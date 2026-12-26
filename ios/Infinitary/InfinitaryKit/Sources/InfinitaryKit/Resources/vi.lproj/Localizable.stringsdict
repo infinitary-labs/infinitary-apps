@@ -4886,7 +4886,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$ld bộ xử lý · khai báo %1$@ GB</string>
+      <string>%2$ld bộ xử lý khai báo %1$@ GB</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunFree</key>
@@ -4928,7 +4928,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>Chương trình đã kết thúc trên máy tính này · còn %1$ld tiến trình</string>
+      <string>Chương trình đã kết thúc trên máy tính này còn %1$ld tiến trình</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

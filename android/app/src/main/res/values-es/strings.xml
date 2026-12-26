@@ -936,7 +936,7 @@
     <string name="cardBrowserGoogleRefused">Google rechaza el inicio de sesión en navegadores integrados en apps. Con Google Chrome en la computadora del navegador, los navegadores de tareas lo usan.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google rechaza el inicio de sesión en navegadores integrados en apps. Instala Google Chrome en la computadora del navegador y devuelve el control.</string>
     <string name="cardBrowserHandFailed">%1$s no pudo ceder el navegador en este momento.</string>
-    <string name="cardBrowserHidePage">Ocultar esta página al tripulante · para una página que muestra una clave o un código nuevos</string>
+    <string name="cardBrowserHidePage">Ocultar esta página al tripulante\u2003para una página que muestra una clave o un código nuevos</string>
     <string name="cardBrowserHttpUpdate">Infinitary en la computadora donde se ejecuta este navegador necesita una actualización antes de poder abrir un sitio por http.</string>
     <string name="cardBrowserManage">Administrar</string>
     <string name="cardBrowserMore">Más</string>
@@ -1389,10 +1389,10 @@
     <string name="cardRecordProjectRepository">%1$s\u2003%2$s</string>
     <string name="cardRecordRunsOn">Se ejecuta en</string>
     <string name="cardRecordSpend">Gasto</string>
-    <string name="cardRecordSpendDetailApp">Estimado · Incluye todas las partes · Límite de la app</string>
-    <string name="cardRecordSpendDetailProject">Estimado · Incluye todas las partes · Límite del proyecto</string>
-    <string name="cardRecordSpendDetailTask">Estimado · Incluye todas las partes · Límite de la tarea</string>
-    <string name="cardRecordSpendNoLimit">%1$s · Sin límite</string>
+    <string name="cardRecordSpendDetailApp">Estimado\u2003Incluye todas las partes\u2003Límite de la app</string>
+    <string name="cardRecordSpendDetailProject">Estimado\u2003Incluye todas las partes\u2003Límite del proyecto</string>
+    <string name="cardRecordSpendDetailTask">Estimado\u2003Incluye todas las partes\u2003Límite de la tarea</string>
+    <string name="cardRecordSpendNoLimit">%1$s\u2003Sin límite</string>
     <string name="cardRecordSpendOfLimit">%2$s de %1$s</string>
     <plurals name="cardRecordSpendUnpriced">
         <item quantity="one">%1$s respuesta sin precio</item>
@@ -3943,8 +3943,8 @@
     <string name="nowPanelBoardAskQueue">¿Iniciar automáticamente? %1$s puede empezar al instante y gasta la asignación de tu plan.</string>
     <string name="nowPanelBoardAskStart">¿Iniciar %1$s ahora? Gasta la asignación de tu plan; antes se vuelve a comprobar lo que espera.</string>
     <string name="nowPanelBoardAskStartAgain">¿Volver a iniciar %1$s? Su tripulante sigue en la misma conversación y gasta la asignación de tu plan.</string>
-    <string name="nowPanelBoardAskedAt">Pediste · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Flechas mueven · %1$s abre</string>
+    <string name="nowPanelBoardAskedAt">Pediste\u2003%1$s</string>
+    <string name="nowPanelBoardAsksHint">Flechas mueven\u2003%1$s abre</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="one">Tus peticiones, %1$s mensaje</item>
         <item quantity="many">Tus peticiones, %1$s de mensajes</item>
@@ -3976,6 +3976,7 @@
     <string name="nowPanelBoardEarlierCapped">La búsqueda se detiene en sus coincidencias más recientes. Escribe más de una clave o un título para acotarlas.</string>
     <string name="nowPanelBoardEarlierReading">Buscando tareas anteriores…</string>
     <string name="nowPanelBoardEarlierUnavailable">Los resultados anteriores no están disponibles ahora. “Terminadas, últimos 7 días” sigue listando las de esta semana.</string>
+    <string name="nowPanelBoardEmptyAsks">Ninguno de tus mensajes tiene trabajo en el tablero</string>
     <string name="nowPanelBoardEmptyBacklog">Nada en pendientes</string>
     <string name="nowPanelBoardEmptyDropped">Nada abandonado esta semana</string>
     <string name="nowPanelBoardEmptyEarlier">Ninguna tarea anterior coincide</string>
@@ -4056,8 +4057,8 @@
     <string name="nowPanelBoardReadOnly">Solo lectura</string>
     <string name="nowPanelBoardReleaseInApp">En tu app</string>
     <string name="nowPanelBoardReleaseNone">Aún en ninguna versión</string>
-    <string name="nowPanelBoardReleaseNotInApp">Aún no está en tu app · usas %1$s</string>
-    <string name="nowPanelBoardReleaseNotOn">En tu app · aún no en %1$s</string>
+    <string name="nowPanelBoardReleaseNotInApp">Aún no está en tu app\u2003usas %1$s</string>
+    <string name="nowPanelBoardReleaseNotOn">En tu app\u2003aún no en %1$s</string>
     <string name="nowPanelBoardReleaseTag">En %1$s</string>
     <plurals name="nowPanelBoardShowAll">
         <item quantity="one">Mostrar todas (%1$s)</item>
@@ -7710,6 +7711,7 @@
     <string name="settingsDevicesAddedRemoveFailed">No se pudo quitar esa dirección. Inténtalo de nuevo.</string>
     <string name="settingsDevicesAddedRemoveNamed">Quitar %1$s</string>
     <string name="settingsDevicesAddedSay">Tus dispositivos las prueban después de las direcciones de %1$s, que no escucha en ellas: cada una llega a ella a través de algo intermedio, como un puerto reenviado.</string>
+    <string name="settingsDevicesAddedSayHere">Tus dispositivos las prueban después de las direcciones de esta computadora, que no escucha en ellas: cada una llega a ella a través de algo intermedio, como un puerto reenviado.</string>
     <string name="settingsDevicesAddingDetail">una computadora\u2003%1$s</string>
     <string name="settingsDevicesAddressAddSay">La dirección que usas con SSH para conectarte a ella. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">La dirección que usas con SSH para conectarte a ella, como %2$s. %1$s</string>
@@ -8234,7 +8236,8 @@
     <string name="settingsGeneralDictationDescription">Presiona o mantén la tecla para hablar. Tus palabras se transcriben en %1$s.</string>
     <string name="settingsGeneralDictationKey">Tecla de dictado</string>
     <string name="settingsGeneralDictationOnView">Presiona la tecla o mantenla presionada para dictar. El audio, la tecla y el interruptor se quedan en esta computadora.</string>
-    <string name="settingsGeneralDictationPicking">Presiona %1$s para elegir la tecla que mantendrás para dictar. Esc conserva %2$s.</string>
+    <string name="settingsGeneralDictationPicking">Presiona %1$s derecha, %3$s derecha o %4$s derecha para elegir la tecla que mantendrás para dictar. Esc conserva %2$s derecha.</string>
+    <string name="settingsGeneralDictationPickingKey">presiona una tecla…</string>
     <string name="settingsGeneralDictationRight">derecha</string>
     <string name="settingsGeneralFirstMateModel">Modelo del primer oficial</string>
     <string name="settingsGeneralFirstMateModelAccount">Modelo y cuenta del primer oficial</string>
@@ -8391,7 +8394,7 @@
     <string name="settingsHooksCallsWeb">lecturas web</string>
     <string name="settingsHooksCallsWrite">archivos nuevos</string>
     <string name="settingsHooksChangedNote">Este hook cambió desde que lo activaste. La copia que aprobaste, abajo, se sigue ejecutando hasta que lo vuelvas a activar.</string>
-    <string name="settingsHooksDescription">Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante, en cualquier modelo. Un hook puede detener una llamada o dar su resultado por fallido. No se ejecuta nada hasta que actives un hook abajo.</string>
+    <string name="settingsHooksDescription">Ejecuta tus propios hooks de Claude Code antes y después de cada llamada de un tripulante.</string>
     <string name="settingsHooksFile">%2$s\u2003%1$s</string>
     <string name="settingsHooksFileNotText">Este archivo no es texto.</string>
     <string name="settingsHooksFileUnreadable">No se pudo leer este archivo.</string>
@@ -8556,7 +8559,6 @@
     <string name="settingsKeepHomeSay">%1$s también dice que ejecuta a tu primer oficial, con el número de este.</string>
     <string name="settingsKeepHomeWaits">Las fusiones, las inserciones y los usos de secretos esperan hasta que conserves uno. El que no conserves deja de ejecutar a tu primer oficial y guarda una copia del otro.</string>
     <string name="settingsKeyboardAddBeside">Agregar junto a las demás</string>
-    <string name="settingsKeyboardAnywhere">En cualquier lugar</string>
     <string name="settingsKeyboardCallMute">Silenciar una llamada desde cualquier app</string>
     <string name="settingsKeyboardCallMuteChangeLabel">Cambiar la tecla que silencia una llamada desde cualquier app</string>
     <string name="settingsKeyboardCallMuteDescription">Durante una llamada, pulsa %1$s en cualquier app, incluso en un juego a pantalla completa, para silenciar o activar tu micrófono. Funciona mientras las tarjetas sobre otras apps están activadas.</string>
@@ -9102,7 +9104,7 @@
     <string name="settingsPolicyRemoteKindUsers">otros usuarios de esta computadora</string>
     <string name="settingsPolicyRemoteKindWindows">ventanas de otras computadoras</string>
     <string name="settingsPolicyRemoteKindWork">trabajo en otras computadoras</string>
-    <string name="settingsPolicyRemoteLine">%2$s · %3$s: %1$s</string>
+    <string name="settingsPolicyRemoteLine">%2$s\u2003%3$s: %1$s</string>
     <string name="settingsPolicyRemoteOff">Desactivado. Solo la ventana y la línea de comandos de esta computadora llegan a tu primer oficial.</string>
     <string name="settingsPolicyReporting">Informes de uso y errores</string>
     <string name="settingsPolicyReportingTo">Se envían a %1$s, que indican los ajustes de Claude Code de tu organización.</string>
@@ -10113,7 +10115,6 @@
     <string name="settingsUsageDailyChartTokens">Totales diarios de tokens del período seleccionado</string>
     <string name="settingsUsageDailyChartUsd">Totales diarios estimados en dólares del período seleccionado</string>
     <string name="settingsUsageDailyHeading">Uso diario</string>
-    <string name="settingsUsageDailyPartial">%1$s\u2003Hoy está incompleto</string>
     <string name="settingsUsageDailyValues">Valores diarios</string>
     <string name="settingsUsageDayValue">%1$s: %2$s</string>
     <string name="settingsUsageEmptyLead">El uso aparece cuando el primer oficial o un tripulante termina una respuesta de un modelo.</string>
@@ -10405,12 +10406,12 @@
     <string name="settleChecksLabel">Comprobaciones</string>
     <string name="settleChecksNotRead">aún sin leer</string>
     <string name="settleChecksQueuedFor">esperando en la cola de su CI desde hace %1$s</string>
-    <string name="settleChecksRestAfter">%1$s tras %2$s · inicio %4$s · lectura %3$s</string>
-    <string name="settleChecksRestCounts">%1$s · lectura %2$s</string>
-    <string name="settleChecksRestFor">%1$s durante %2$s · inicio %4$s · lectura %3$s</string>
-    <string name="settleChecksRestIn">%1$s en %2$s · inicio %4$s · lectura %3$s</string>
+    <string name="settleChecksRestAfter">%1$s tras %2$s\u2003inicio %4$s\u2003lectura %3$s</string>
+    <string name="settleChecksRestCounts">%1$s\u2003lectura %2$s</string>
+    <string name="settleChecksRestFor">%1$s durante %2$s\u2003inicio %4$s\u2003lectura %3$s</string>
+    <string name="settleChecksRestIn">%1$s en %2$s\u2003inicio %4$s\u2003lectura %3$s</string>
     <string name="settleChecksRestRead">lectura %1$s</string>
-    <string name="settleChecksRestStarted">inicio %2$s · lectura %1$s</string>
+    <string name="settleChecksRestStarted">inicio %2$s\u2003lectura %1$s</string>
     <string name="settleCouldNotDiscard">No se pudo descartar: %1$s</string>
     <string name="settleDiscardedPullOpen">Descartada. Su solicitud de incorporación de cambios sigue abierta donde se aloja el proyecto: %1$s</string>
     <string name="settleDiscardedPullOpenThen">Descartada. Su solicitud de incorporación de cambios sigue abierta donde se aloja el proyecto: %2$s. %1$s</string>
@@ -10484,11 +10485,12 @@
     <string name="settleIntoBranch">a %1$s</string>
     <string name="settleLinesGenerated">%1$s generadas</string>
     <string name="settleLinesGeneratedRest">%1$s en archivos generados</string>
-    <string name="settleLinesRest">+%1$s agregadas · −%2$s eliminadas</string>
+    <string name="settleLinesRest">+%1$s agregadas\u2003−%2$s eliminadas</string>
     <string name="settleMerging">Fusionando</string>
     <string name="settleMergingAfterTurn">Fusionando cuando su tripulante termine lo que está haciendo</string>
     <string name="settleMergingChange">Fusionando %1$s</string>
     <string name="settleMergingChangeAfterTurn">Fusionando %1$s cuando su tripulante termine lo que está haciendo</string>
+    <string name="settleOverrideLabel">Excepción</string>
     <string name="settleProblemConflict">choca con trabajo más reciente del proyecto: su tripulante tiene que actualizarla</string>
     <string name="settleProblemDetachedHead">tu proyecto no está en una rama con nombre: cambia a una primero</string>
     <string name="settleProblemHostRefused">el sitio que aloja el proyecto no lo permitió: pide acceso a quien es dueño del proyecto</string>
@@ -10512,11 +10514,11 @@
     <string name="settleReviewPassed">superada</string>
     <string name="settleReviewRestAt">%2$s %1$s</string>
     <string name="settleReviewRestAtEnd">%2$s %1$s.</string>
-    <string name="settleReviewRestAtRisk">%3$s %1$s · riesgo %2$s</string>
-    <string name="settleReviewRestAtRiskEnd">%3$s %1$s · riesgo %2$s.</string>
+    <string name="settleReviewRestAtRisk">%3$s %1$s\u2003riesgo %2$s</string>
+    <string name="settleReviewRestAtRiskEnd">%3$s %1$s\u2003riesgo %2$s.</string>
     <string name="settleReviewRestEnd">%1$s.</string>
-    <string name="settleReviewRestRisk">%2$s · riesgo %1$s</string>
-    <string name="settleReviewRestRiskEnd">%2$s · riesgo %1$s.</string>
+    <string name="settleReviewRestRisk">%2$s\u2003riesgo %1$s</string>
+    <string name="settleReviewRestRiskEnd">%2$s\u2003riesgo %1$s.</string>
     <string name="settleReviewUncovered">No cubre %1$s, la versión propuesta.</string>
     <string name="settleRunRest">Ejecución %3$s solicitada en %2$s, que la app vigila; leída %1$s</string>
     <string name="settleRunningFor">en ejecución durante %1$s</string>
@@ -11327,6 +11329,12 @@
     <string name="uiTaskResourceMemoryGb">%1$s GB de memoria</string>
     <string name="uiTaskResourceMemoryMb">%1$s MB de memoria</string>
     <string name="uiTaskResourceRun">Ejecución</string>
+    <string name="uiTaskResourceRunAhead">%1$s por delante</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="one">%2$s procesador\u2003%1$s GB declarados</item>
+        <item quantity="many">%2$s procesadores\u2003%1$s GB declarados</item>
+        <item quantity="other">%2$s procesadores\u2003%1$s GB declarados</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">esperando espacio en disco\u2003%1$s GB libres</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">primero en la fila\u2003%2$s procesador y %1$s GB libres</item>
@@ -11342,9 +11350,9 @@
         <item quantity="other">Programa terminado en %1$s\u2003quedan %2$s procesos</item>
     </plurals>
     <plurals name="uiTaskResourceRunProgramEndedHere">
-        <item quantity="one">Programa terminado en esta computadora · queda %1$s proceso</item>
-        <item quantity="many">Programa terminado en esta computadora · quedan %1$s procesos</item>
-        <item quantity="other">Programa terminado en esta computadora · quedan %1$s procesos</item>
+        <item quantity="one">Programa terminado en esta computadora\u2003queda %1$s proceso</item>
+        <item quantity="many">Programa terminado en esta computadora\u2003quedan %1$s procesos</item>
+        <item quantity="other">Programa terminado en esta computadora\u2003quedan %1$s procesos</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">sin lecturas</string>
     <string name="uiTaskResourceRunRunning">Ejecutándose en %1$s</string>

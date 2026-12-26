@@ -316,9 +316,10 @@ describe("the head above the goal", () => {
     const cost = { usd: 12, unpriced: 1, limit: { usd: 50 }, source: "project" as const };
     const html = renderToStaticMarkup(<RecordCost cost={cost} />);
     const amount = find(html, "data-record-cost");
-    const words = taskCostWords(cost);
-    expect(textOf(amount)).toBe(words.amount);
-    expect(amount?.attribs?.["aria-label"]).toBe(`${words.amount}, ${words.detail}`);
+    expect(textOf(amount)).toBe("$12 of $50");
+    expect(amount?.attribs?.["aria-label"]).toBe(
+      "$12 of $50, Estimated\u2003Includes all parts\u2003Project limit\u20031 unpriced response",
+    );
     expect(amount?.attribs?.tabindex).toBe("0");
     expect(amount?.attribs?.role).toBe("img");
   });
@@ -335,10 +336,10 @@ describe("the head above the goal", () => {
           ],
       );
     expect(spoken({ usd: 12.5, unpriced: 3, limit: { usd: 50 }, source: "app" })).toBe(
-      "12,50\u00a0$ von 50\u00a0$ · Geschätzt · Alle Teile eingerechnet · Grenze der App · 3 Antworten ohne Preis",
+      "12,50\u00a0$ von 50\u00a0$, Geschätzt\u2003Alle Teile eingerechnet\u2003Grenze der App\u20033 Antworten ohne Preis",
     );
     expect(spoken({ usd: 0, unpriced: 0, limit: { none: true }, source: "task" })).toBe(
-      "0\u00a0$ · Keine Grenze · Geschätzt · Alle Teile eingerechnet · Grenze der Aufgabe",
+      "0\u00a0$\u2003Keine Grenze, Geschätzt\u2003Alle Teile eingerechnet\u2003Grenze der Aufgabe",
     );
   });
 

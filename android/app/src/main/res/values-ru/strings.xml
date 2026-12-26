@@ -976,7 +976,7 @@
     <string name="cardBrowserGoogleRefused">Google отклоняет вход в браузерах, встроенных в приложения. Если на компьютере браузера есть Google Chrome, браузеры задач используют его.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google отклоняет вход в браузерах, встроенных в приложения. Установите Google Chrome на компьютер браузера и верните управление.</string>
     <string name="cardBrowserHandFailed">%1$s сейчас не может передать браузер.</string>
-    <string name="cardBrowserHidePage">Скрыть эту страницу от члена экипажа · для страницы, где показан новый ключ или код</string>
+    <string name="cardBrowserHidePage">Скрыть эту страницу от члена экипажа\u2003для страницы, где показан новый ключ или код</string>
     <string name="cardBrowserHttpUpdate">Чтобы открывать сайты по http, нужно обновить Infinitary на компьютере, где работает этот браузер.</string>
     <string name="cardBrowserManage">Управлять</string>
     <string name="cardBrowserMore">Ещё</string>
@@ -1452,10 +1452,10 @@
     <string name="cardRecordProjectRepository">%1$s\u2003%2$s</string>
     <string name="cardRecordRunsOn">Работает на</string>
     <string name="cardRecordSpend">Расходы</string>
-    <string name="cardRecordSpendDetailApp">Оценка · Включая все части · Лимит приложения</string>
-    <string name="cardRecordSpendDetailProject">Оценка · Включая все части · Лимит проекта</string>
-    <string name="cardRecordSpendDetailTask">Оценка · Включая все части · Лимит задачи</string>
-    <string name="cardRecordSpendNoLimit">%1$s · Без лимита</string>
+    <string name="cardRecordSpendDetailApp">Оценка\u2003Включая все части\u2003Лимит приложения</string>
+    <string name="cardRecordSpendDetailProject">Оценка\u2003Включая все части\u2003Лимит проекта</string>
+    <string name="cardRecordSpendDetailTask">Оценка\u2003Включая все части\u2003Лимит задачи</string>
+    <string name="cardRecordSpendNoLimit">%1$s\u2003Без лимита</string>
     <string name="cardRecordSpendOfLimit">%2$s из %1$s</string>
     <plurals name="cardRecordSpendUnpriced">
         <item quantity="one">%1$s ответ без цены</item>
@@ -4069,8 +4069,8 @@
     <string name="nowPanelBoardAskQueue">Запускать автоматически? Задача %1$s может начаться сразу и расходует лимит вашего тарифа.</string>
     <string name="nowPanelBoardAskStart">Запустить задачу %1$s сейчас? Она расходует лимит вашего тарифа; сначала будет заново проверено то, чего она ждёт.</string>
     <string name="nowPanelBoardAskStartAgain">Запустить задачу %1$s снова? Её член экипажа продолжит в том же разговоре и будет расходовать лимит вашего тарифа.</string>
-    <string name="nowPanelBoardAskedAt">Вы просили · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Стрелки — перемещение · %1$s — открыть</string>
+    <string name="nowPanelBoardAskedAt">Вы просили\u2003%1$s</string>
+    <string name="nowPanelBoardAsksHint">Стрелки — перемещение\u2003%1$s — открыть</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="one">Ваши просьбы, %1$s сообщение</item>
         <item quantity="few">Ваши просьбы, %1$s сообщения</item>
@@ -4104,6 +4104,7 @@
     <string name="nowPanelBoardEarlierCapped">Поиск показывает только самые новые совпадения. Введите номер или название подробнее, чтобы сузить их.</string>
     <string name="nowPanelBoardEarlierReading">Поиск более ранних задач…</string>
     <string name="nowPanelBoardEarlierUnavailable">Более ранние результаты сейчас недоступны. В «Готово, за 7 дней» по-прежнему есть задачи этой недели.</string>
+    <string name="nowPanelBoardEmptyAsks">Ни у одного вашего сообщения нет работы на доске</string>
     <string name="nowPanelBoardEmptyBacklog">В бэклоге пусто</string>
     <string name="nowPanelBoardEmptyDropped">На этой неделе ничего не снято</string>
     <string name="nowPanelBoardEmptyEarlier">Нет подходящих более ранних задач</string>
@@ -4187,8 +4188,8 @@
     <string name="nowPanelBoardReadOnly">Только чтение</string>
     <string name="nowPanelBoardReleaseInApp">В вашем приложении</string>
     <string name="nowPanelBoardReleaseNone">Пока ни в одном выпуске</string>
-    <string name="nowPanelBoardReleaseNotInApp">Пока не в вашем приложении · у вас %1$s</string>
-    <string name="nowPanelBoardReleaseNotOn">В вашем приложении · пока не на %1$s</string>
+    <string name="nowPanelBoardReleaseNotInApp">Пока не в вашем приложении\u2003у вас %1$s</string>
+    <string name="nowPanelBoardReleaseNotOn">В вашем приложении\u2003пока не на %1$s</string>
     <string name="nowPanelBoardReleaseTag">В %1$s</string>
     <plurals name="nowPanelBoardShowAll">
         <item quantity="one">Показать все %1$s</item>
@@ -7962,6 +7963,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Не удалось удалить этот адрес. Попробуйте ещё раз.</string>
     <string name="settingsDevicesAddedRemoveNamed">Удалить %1$s</string>
     <string name="settingsDevicesAddedSay">Ваши устройства пробуют эти адреса после адресов компьютера %1$s, который их не прослушивает: каждый ведёт к нему через что-то посередине, например через перенаправленный порт.</string>
+    <string name="settingsDevicesAddedSayHere">Ваши устройства пробуют эти адреса после адресов этого компьютера, который их не прослушивает: каждый ведёт к нему через что-то посередине, например через перенаправленный порт.</string>
     <string name="settingsDevicesAddingDetail">компьютер\u2003%1$s</string>
     <string name="settingsDevicesAddressAddSay">Адрес, который вы используете для него в SSH. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">Адрес, который вы используете для него в SSH, входя как %2$s. %1$s</string>
@@ -8497,7 +8499,8 @@
     <string name="settingsGeneralDictationDescription">Нажмите или удерживайте клавишу, чтобы говорить. Речь распознаёт %1$s.</string>
     <string name="settingsGeneralDictationKey">Клавиша диктовки</string>
     <string name="settingsGeneralDictationOnView">Нажмите или удерживайте клавишу, чтобы диктовать. Звук не покидает этот компьютер, а клавиша и переключатель действуют только на нём.</string>
-    <string name="settingsGeneralDictationPicking">Нажмите %1$s — эту клавишу вы будете удерживать для диктовки. Esc оставит %2$s.</string>
+    <string name="settingsGeneralDictationPicking">Нажмите правый %1$s, правый %3$s или правый %4$s — эту клавишу вы будете удерживать для диктовки. Esc оставит правый %2$s.</string>
+    <string name="settingsGeneralDictationPickingKey">нажмите клавишу…</string>
     <string name="settingsGeneralDictationRight">правый</string>
     <string name="settingsGeneralFirstMateModel">Модель старпома</string>
     <string name="settingsGeneralFirstMateModelAccount">Модель и аккаунт старпома</string>
@@ -8665,7 +8668,7 @@
     <string name="settingsHooksCallsWeb">чтение веб-страниц</string>
     <string name="settingsHooksCallsWrite">новые файлы</string>
     <string name="settingsHooksChangedNote">Этот хук изменился с тех пор, как вы его включили. Одобренная вами копия, показанная ниже, продолжает работать, пока вы не включите его снова.</string>
-    <string name="settingsHooksDescription">Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа, на любой модели. Хук может остановить вызов или признать его результат неудачным. Ничего не запускается, пока вы не включите хук ниже.</string>
+    <string name="settingsHooksDescription">Запускайте собственные хуки Claude Code до и после каждого вызова члена экипажа.</string>
     <string name="settingsHooksFile">%2$s\u2003%1$s</string>
     <string name="settingsHooksFileNotText">Этот файл не текстовый.</string>
     <string name="settingsHooksFileUnreadable">Не удалось прочитать этот файл.</string>
@@ -8834,7 +8837,6 @@
     <string name="settingsKeepHomeSay">Компьютер %1$s тоже сообщает, что запускает вашего старпома, — с номером этого компьютера.</string>
     <string name="settingsKeepHomeWaits">Слияния, отправки и использование секретов ждут, пока вы не выберете, какой оставить. Тот, что вы не оставите, перестанет запускать вашего старпома и сохранит копию другого.</string>
     <string name="settingsKeyboardAddBeside">Добавить к остальным</string>
-    <string name="settingsKeyboardAnywhere">Везде</string>
     <string name="settingsKeyboardCallMute">Выключать микрофон в звонке из любого приложения</string>
     <string name="settingsKeyboardCallMuteChangeLabel">Изменить клавишу, которая выключает микрофон в звонке из любого приложения</string>
     <string name="settingsKeyboardCallMuteDescription">Во время звонка нажмите %1$s в любом приложении, даже в полноэкранной игре, чтобы выключить или включить микрофон. Работает, пока включён показ карточек поверх других приложений.</string>
@@ -9386,7 +9388,7 @@
     <string name="settingsPolicyRemoteKindUsers">другие пользователи этого компьютера</string>
     <string name="settingsPolicyRemoteKindWindows">окна других компьютеров</string>
     <string name="settingsPolicyRemoteKindWork">работа на других компьютерах</string>
-    <string name="settingsPolicyRemoteLine">%2$s · %3$s: %1$s</string>
+    <string name="settingsPolicyRemoteLine">%2$s\u2003%3$s: %1$s</string>
     <string name="settingsPolicyRemoteOff">Отключены. Связаться со старпомом можно только через окно приложения или командную строку на этом компьютере.</string>
     <string name="settingsPolicyReporting">Отчёты об использовании и ошибках</string>
     <string name="settingsPolicyReportingTo">Отправляются на сервер %1$s, который указан в настройках Claude Code вашей организации.</string>
@@ -10422,7 +10424,6 @@
     <string name="settingsUsageDailyChartTokens">Токены по дням за выбранный период</string>
     <string name="settingsUsageDailyChartUsd">Оценка в долларах по дням за выбранный период</string>
     <string name="settingsUsageDailyHeading">Использование по дням</string>
-    <string name="settingsUsageDailyPartial">%1$s\u2003Сегодняшний день неполный</string>
     <string name="settingsUsageDailyValues">Значения по дням</string>
     <string name="settingsUsageDayValue">%1$s: %2$s</string>
     <string name="settingsUsageEmptyLead">Данные об использовании появятся, когда старпом или член экипажа получит ответ модели.</string>
@@ -10721,12 +10722,12 @@
     <string name="settleChecksLabel">Проверки</string>
     <string name="settleChecksNotRead">ещё не прочитаны</string>
     <string name="settleChecksQueuedFor">ждёт в очереди своей CI уже %1$s</string>
-    <string name="settleChecksRestAfter">%1$s через %2$s · начало %4$s · прочитано %3$s</string>
-    <string name="settleChecksRestCounts">%1$s · прочитано %2$s</string>
-    <string name="settleChecksRestFor">%1$s уже %2$s · начало %4$s · прочитано %3$s</string>
-    <string name="settleChecksRestIn">%1$s за %2$s · начало %4$s · прочитано %3$s</string>
+    <string name="settleChecksRestAfter">%1$s через %2$s\u2003начало %4$s\u2003прочитано %3$s</string>
+    <string name="settleChecksRestCounts">%1$s\u2003прочитано %2$s</string>
+    <string name="settleChecksRestFor">%1$s уже %2$s\u2003начало %4$s\u2003прочитано %3$s</string>
+    <string name="settleChecksRestIn">%1$s за %2$s\u2003начало %4$s\u2003прочитано %3$s</string>
     <string name="settleChecksRestRead">прочитано %1$s</string>
-    <string name="settleChecksRestStarted">начало %2$s · прочитано %1$s</string>
+    <string name="settleChecksRestStarted">начало %2$s\u2003прочитано %1$s</string>
     <string name="settleCouldNotDiscard">Не удалось отбросить: %1$s</string>
     <string name="settleDiscardedPullOpen">Отброшено. Пул-реквест всё ещё открыт там, где размещён проект: %1$s</string>
     <string name="settleDiscardedPullOpenThen">Отброшено. Пул-реквест всё ещё открыт там, где размещён проект: %2$s. %1$s</string>
@@ -10802,11 +10803,12 @@
     <string name="settleIntoBranch">в %1$s</string>
     <string name="settleLinesGenerated">сгенерировано %1$s</string>
     <string name="settleLinesGeneratedRest">%1$s в сгенерированных файлах</string>
-    <string name="settleLinesRest">+%1$s добавлено · −%2$s удалено</string>
+    <string name="settleLinesRest">+%1$s добавлено\u2003−%2$s удалено</string>
     <string name="settleMerging">Идёт слияние</string>
     <string name="settleMergingAfterTurn">Слияние выполнится, когда член экипажа закончит текущую работу</string>
     <string name="settleMergingChange">Идёт слияние %1$s</string>
     <string name="settleMergingChangeAfterTurn">Слияние %1$s выполнится, когда член экипажа закончит текущую работу</string>
+    <string name="settleOverrideLabel">Исключение</string>
     <string name="settleProblemConflict">она расходится с более новой работой в проекте — её член экипажа должен её обновить</string>
     <string name="settleProblemDetachedHead">ваш проект не на именованной ветке — сначала переключитесь на какую-нибудь</string>
     <string name="settleProblemHostRefused">хостинг проекта этого не разрешил — попросите доступ у владельца проекта</string>
@@ -10830,11 +10832,11 @@
     <string name="settleReviewPassed">пройдено</string>
     <string name="settleReviewRestAt">%2$s %1$s</string>
     <string name="settleReviewRestAtEnd">%2$s %1$s.</string>
-    <string name="settleReviewRestAtRisk">%3$s %1$s · риск: %2$s</string>
-    <string name="settleReviewRestAtRiskEnd">%3$s %1$s · риск: %2$s.</string>
+    <string name="settleReviewRestAtRisk">%3$s %1$s\u2003риск: %2$s</string>
+    <string name="settleReviewRestAtRiskEnd">%3$s %1$s\u2003риск: %2$s.</string>
     <string name="settleReviewRestEnd">%1$s.</string>
-    <string name="settleReviewRestRisk">%2$s · риск: %1$s</string>
-    <string name="settleReviewRestRiskEnd">%2$s · риск: %1$s.</string>
+    <string name="settleReviewRestRisk">%2$s\u2003риск: %1$s</string>
+    <string name="settleReviewRestRiskEnd">%2$s\u2003риск: %1$s.</string>
     <string name="settleReviewUncovered">Оно не распространяется на предложенную версию %1$s.</string>
     <string name="settleRunRest">Запрошенный запуск %3$s на %2$s, за которым следит приложение; прочитано %1$s</string>
     <string name="settleRunningFor">выполняется %1$s</string>
@@ -11675,6 +11677,13 @@
     <string name="uiTaskResourceMemoryGb">%1$s ГБ памяти</string>
     <string name="uiTaskResourceMemoryMb">%1$s МБ памяти</string>
     <string name="uiTaskResourceRun">Запуск</string>
+    <string name="uiTaskResourceRunAhead">впереди: %1$s</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="one">%2$s процессор\u2003заявлено %1$s ГБ</item>
+        <item quantity="few">%2$s процессора\u2003заявлено %1$s ГБ</item>
+        <item quantity="many">%2$s процессоров\u2003заявлено %1$s ГБ</item>
+        <item quantity="other">%2$s процессора\u2003заявлено %1$s ГБ</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">ждёт места на диске\u2003свободно: %1$s ГБ</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">первый в очереди\u2003свободно: %2$s процессор и %1$s ГБ</item>
@@ -11692,10 +11701,10 @@
         <item quantity="other">Программа завершилась на компьютере %1$s\u2003осталось %2$s процесса</item>
     </plurals>
     <plurals name="uiTaskResourceRunProgramEndedHere">
-        <item quantity="one">Программа завершилась на этом компьютере · остался %1$s процесс</item>
-        <item quantity="few">Программа завершилась на этом компьютере · осталось %1$s процесса</item>
-        <item quantity="many">Программа завершилась на этом компьютере · осталось %1$s процессов</item>
-        <item quantity="other">Программа завершилась на этом компьютере · осталось %1$s процесса</item>
+        <item quantity="one">Программа завершилась на этом компьютере\u2003остался %1$s процесс</item>
+        <item quantity="few">Программа завершилась на этом компьютере\u2003осталось %1$s процесса</item>
+        <item quantity="many">Программа завершилась на этом компьютере\u2003осталось %1$s процессов</item>
+        <item quantity="other">Программа завершилась на этом компьютере\u2003осталось %1$s процесса</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">показания недоступны</string>
     <string name="uiTaskResourceRunRunning">Выполняется на компьютере %1$s</string>

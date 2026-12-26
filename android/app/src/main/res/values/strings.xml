@@ -896,7 +896,7 @@
     <string name="cardBrowserGoogleRefused">Google refuses sign-in in browsers built into apps. Once Google Chrome is on the browser\'s computer, task browsers use it.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google refuses sign-in in browsers built into apps. Install Google Chrome on the browser\'s computer, then return control.</string>
     <string name="cardBrowserHandFailed">%1$s could not hand the browser over right now.</string>
-    <string name="cardBrowserHidePage">Hide this page from the crewmate · for a page that shows a new key or code</string>
+    <string name="cardBrowserHidePage">Hide this page from the crewmate\u2003for a page that shows a new key or code</string>
     <string name="cardBrowserHttpUpdate">Infinitary on the computer this browser runs on needs an update before it can open a site over http.</string>
     <string name="cardBrowserManage">Manage</string>
     <string name="cardBrowserMore">More</string>
@@ -1326,10 +1326,10 @@
     <string name="cardRecordProjectRepository">%1$s\u2003%2$s</string>
     <string name="cardRecordRunsOn">Runs on</string>
     <string name="cardRecordSpend">Spend</string>
-    <string name="cardRecordSpendDetailApp">Estimated · Includes all parts · App limit</string>
-    <string name="cardRecordSpendDetailProject">Estimated · Includes all parts · Project limit</string>
-    <string name="cardRecordSpendDetailTask">Estimated · Includes all parts · Task limit</string>
-    <string name="cardRecordSpendNoLimit">%1$s · No limit</string>
+    <string name="cardRecordSpendDetailApp">Estimated\u2003Includes all parts\u2003App limit</string>
+    <string name="cardRecordSpendDetailProject">Estimated\u2003Includes all parts\u2003Project limit</string>
+    <string name="cardRecordSpendDetailTask">Estimated\u2003Includes all parts\u2003Task limit</string>
+    <string name="cardRecordSpendNoLimit">%1$s\u2003No limit</string>
     <string name="cardRecordSpendOfLimit">%2$s of %1$s</string>
     <plurals name="cardRecordSpendUnpriced">
         <item quantity="one">%1$s unpriced response</item>
@@ -3817,8 +3817,8 @@
     <string name="nowPanelBoardAskQueue">Start automatically? %1$s can begin at once and spends your plan\'s allowance.</string>
     <string name="nowPanelBoardAskStart">Start %1$s now? It spends your plan\'s allowance; what it waits on is checked again first.</string>
     <string name="nowPanelBoardAskStartAgain">Start %1$s again? Its crewmate carries on in the same conversation and spends your plan\'s allowance.</string>
-    <string name="nowPanelBoardAskedAt">You asked · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Arrows move · %1$s opens</string>
+    <string name="nowPanelBoardAskedAt">You asked\u2003%1$s</string>
+    <string name="nowPanelBoardAsksHint">Arrows move\u2003%1$s opens</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="one">Your asks, %1$s message</item>
         <item quantity="other">Your asks, %1$s messages</item>
@@ -3848,6 +3848,7 @@
     <string name="nowPanelBoardEarlierCapped">The search stops at its newest matches. Type more of a key or title to narrow them.</string>
     <string name="nowPanelBoardEarlierReading">Looking for earlier tasks…</string>
     <string name="nowPanelBoardEarlierUnavailable">Earlier results are unavailable right now. The “Done, last 7 days” view still lists this week’s.</string>
+    <string name="nowPanelBoardEmptyAsks">None of your messages has work on the board</string>
     <string name="nowPanelBoardEmptyBacklog">Nothing in the backlog</string>
     <string name="nowPanelBoardEmptyDropped">Nothing dropped this week</string>
     <string name="nowPanelBoardEmptyEarlier">No earlier tasks match</string>
@@ -3925,8 +3926,8 @@
     <string name="nowPanelBoardReadOnly">Read-only</string>
     <string name="nowPanelBoardReleaseInApp">In your app</string>
     <string name="nowPanelBoardReleaseNone">Not in a release yet</string>
-    <string name="nowPanelBoardReleaseNotInApp">Not in your app yet · you run %1$s</string>
-    <string name="nowPanelBoardReleaseNotOn">In your app · not yet on %1$s</string>
+    <string name="nowPanelBoardReleaseNotInApp">Not in your app yet\u2003you run %1$s</string>
+    <string name="nowPanelBoardReleaseNotOn">In your app\u2003not yet on %1$s</string>
     <string name="nowPanelBoardReleaseTag">In %1$s</string>
     <plurals name="nowPanelBoardShowAll">
         <item quantity="one">Show all %1$s</item>
@@ -7458,6 +7459,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Could not remove that address. Please try again.</string>
     <string name="settingsDevicesAddedRemoveNamed">Remove %1$s</string>
     <string name="settingsDevicesAddedSay">Your devices try these after the addresses of %1$s, which does not listen on them: each reaches it through something in between, such as a forwarded port.</string>
+    <string name="settingsDevicesAddedSayHere">Your devices try these after the addresses of this computer, which does not listen on them: each reaches it through something in between, such as a forwarded port.</string>
     <string name="settingsDevicesAddingDetail">a computer\u2003%1$s</string>
     <string name="settingsDevicesAddressAddSay">The address you use with SSH for it. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">The address you use with SSH for it, as %2$s. %1$s</string>
@@ -7971,7 +7973,8 @@
     <string name="settingsGeneralDictationDescription">Press or hold the key to talk. Your words are transcribed on %1$s.</string>
     <string name="settingsGeneralDictationKey">Dictation key</string>
     <string name="settingsGeneralDictationOnView">Press or hold the key to dictate. Your audio, key and switch stay on this computer.</string>
-    <string name="settingsGeneralDictationPicking">Press %1$s to hold for dictation. Esc keeps %2$s.</string>
+    <string name="settingsGeneralDictationPicking">Press right %1$s, right %3$s or right %4$s to hold for dictation. Esc keeps right %2$s.</string>
+    <string name="settingsGeneralDictationPickingKey">press a key…</string>
     <string name="settingsGeneralDictationRight">right</string>
     <string name="settingsGeneralFirstMateModel">First mate model</string>
     <string name="settingsGeneralFirstMateModelAccount">First mate model and account</string>
@@ -8117,7 +8120,7 @@
     <string name="settingsHooksCallsWeb">web reads</string>
     <string name="settingsHooksCallsWrite">new files</string>
     <string name="settingsHooksChangedNote">This hook changed since you turned it on. The copy you approved, below, keeps running until you turn it on again.</string>
-    <string name="settingsHooksDescription">Run your own Claude Code hooks before and after each crewmate call, on every model. A hook can stop a call or fail its result. Nothing runs until you turn on a hook below.</string>
+    <string name="settingsHooksDescription">Run your own Claude Code hooks before and after each crewmate call.</string>
     <string name="settingsHooksFile">%2$s\u2003%1$s</string>
     <string name="settingsHooksFileNotText">This file is not text.</string>
     <string name="settingsHooksFileUnreadable">This file could not be read.</string>
@@ -8278,7 +8281,6 @@
     <string name="settingsKeepHomeSay">%1$s also says it runs your first mate, with this one\'s number.</string>
     <string name="settingsKeepHomeWaits">Merges, pushes and secret uses wait until you keep one. The one you do not keep stops running your first mate and keeps a copy of the other.</string>
     <string name="settingsKeyboardAddBeside">Add beside the others</string>
-    <string name="settingsKeyboardAnywhere">Anywhere</string>
     <string name="settingsKeyboardCallMute">Mute a call from any app</string>
     <string name="settingsKeyboardCallMuteChangeLabel">Change the key that mutes a call from any app</string>
     <string name="settingsKeyboardCallMuteDescription">During a call, press %1$s in any app, even a full-screen game, to mute or unmute your microphone. It works while cards over other apps are on.</string>
@@ -8818,7 +8820,7 @@
     <string name="settingsPolicyRemoteKindUsers">other users on this computer</string>
     <string name="settingsPolicyRemoteKindWindows">other computers\' windows</string>
     <string name="settingsPolicyRemoteKindWork">work on other computers</string>
-    <string name="settingsPolicyRemoteLine">%2$s · %3$s: %1$s</string>
+    <string name="settingsPolicyRemoteLine">%2$s\u2003%3$s: %1$s</string>
     <string name="settingsPolicyRemoteOff">Off. Only this computer\'s window and command line reach your first mate.</string>
     <string name="settingsPolicyReporting">Usage and error reports</string>
     <string name="settingsPolicyReportingTo">Sent to %1$s, which your organization’s Claude Code settings name.</string>
@@ -9804,7 +9806,6 @@
     <string name="settingsUsageDailyChartTokens">Daily token totals for the selected period</string>
     <string name="settingsUsageDailyChartUsd">Daily estimated dollar totals for the selected period</string>
     <string name="settingsUsageDailyHeading">Daily usage</string>
-    <string name="settingsUsageDailyPartial">%1$s\u2003Today is partial</string>
     <string name="settingsUsageDailyValues">Daily values</string>
     <string name="settingsUsageDayValue">%1$s: %2$s</string>
     <string name="settingsUsageEmptyLead">Usage appears after the first mate or a crewmate finishes a model response.</string>
@@ -10089,12 +10090,12 @@
     <string name="settleChecksLabel">Checks</string>
     <string name="settleChecksNotRead">not read yet</string>
     <string name="settleChecksQueuedFor">waiting in its CI\'s queue for %1$s</string>
-    <string name="settleChecksRestAfter">%1$s after %2$s · started %4$s · read %3$s</string>
-    <string name="settleChecksRestCounts">%1$s · read %2$s</string>
-    <string name="settleChecksRestFor">%1$s for %2$s · started %4$s · read %3$s</string>
-    <string name="settleChecksRestIn">%1$s in %2$s · started %4$s · read %3$s</string>
+    <string name="settleChecksRestAfter">%1$s after %2$s\u2003started %4$s\u2003read %3$s</string>
+    <string name="settleChecksRestCounts">%1$s\u2003read %2$s</string>
+    <string name="settleChecksRestFor">%1$s for %2$s\u2003started %4$s\u2003read %3$s</string>
+    <string name="settleChecksRestIn">%1$s in %2$s\u2003started %4$s\u2003read %3$s</string>
     <string name="settleChecksRestRead">read %1$s</string>
-    <string name="settleChecksRestStarted">started %2$s · read %1$s</string>
+    <string name="settleChecksRestStarted">started %2$s\u2003read %1$s</string>
     <string name="settleCouldNotDiscard">Could not discard: %1$s</string>
     <string name="settleDiscardedPullOpen">Discarded. Its pull request is still open where the project lives: %1$s</string>
     <string name="settleDiscardedPullOpenThen">Discarded. Its pull request is still open where the project lives: %2$s. %1$s</string>
@@ -10166,11 +10167,12 @@
     <string name="settleIntoBranch">into %1$s</string>
     <string name="settleLinesGenerated">%1$s generated</string>
     <string name="settleLinesGeneratedRest">%1$s in generated files</string>
-    <string name="settleLinesRest">+%1$s added · −%2$s deleted</string>
+    <string name="settleLinesRest">+%1$s added\u2003−%2$s deleted</string>
     <string name="settleMerging">Merging</string>
     <string name="settleMergingAfterTurn">Merging once its crewmate finishes what it is doing</string>
     <string name="settleMergingChange">Merging %1$s</string>
     <string name="settleMergingChangeAfterTurn">Merging %1$s once its crewmate finishes what it is doing</string>
+    <string name="settleOverrideLabel">Override</string>
     <string name="settleProblemConflict">it conflicts with newer work in the project - its crewmate needs to bring it up to date</string>
     <string name="settleProblemDetachedHead">your project is not on a named branch - switch to one first</string>
     <string name="settleProblemHostRefused">the project\'s host did not allow it - ask the project\'s owner for access</string>
@@ -10194,11 +10196,11 @@
     <string name="settleReviewPassed">passed</string>
     <string name="settleReviewRestAt">%2$s %1$s</string>
     <string name="settleReviewRestAtEnd">%2$s %1$s.</string>
-    <string name="settleReviewRestAtRisk">%3$s %1$s · risk %2$s</string>
-    <string name="settleReviewRestAtRiskEnd">%3$s %1$s · risk %2$s.</string>
+    <string name="settleReviewRestAtRisk">%3$s %1$s\u2003risk %2$s</string>
+    <string name="settleReviewRestAtRiskEnd">%3$s %1$s\u2003risk %2$s.</string>
     <string name="settleReviewRestEnd">%1$s.</string>
-    <string name="settleReviewRestRisk">%2$s · risk %1$s</string>
-    <string name="settleReviewRestRiskEnd">%2$s · risk %1$s.</string>
+    <string name="settleReviewRestRisk">%2$s\u2003risk %1$s</string>
+    <string name="settleReviewRestRiskEnd">%2$s\u2003risk %1$s.</string>
     <string name="settleReviewUncovered">It does not cover %1$s, the version on offer.</string>
     <string name="settleRunRest">Requested run %3$s at %2$s, which the app watches; read %1$s</string>
     <string name="settleRunningFor">running for %1$s</string>
@@ -10979,6 +10981,11 @@
     <string name="uiTaskResourceMemoryGb">%1$s GB memory</string>
     <string name="uiTaskResourceMemoryMb">%1$s MB memory</string>
     <string name="uiTaskResourceRun">Run</string>
+    <string name="uiTaskResourceRunAhead">%1$s ahead</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="one">%2$s processor\u2003%1$s GB declared</item>
+        <item quantity="other">%2$s processors\u2003%1$s GB declared</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">waiting for disk space\u2003%1$s GB free</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">first in line\u2003%2$s processor and %1$s GB free</item>
@@ -10992,8 +10999,8 @@
         <item quantity="other">Program ended on %1$s\u2003%2$s processes left</item>
     </plurals>
     <plurals name="uiTaskResourceRunProgramEndedHere">
-        <item quantity="one">Program ended on this computer · %1$s process left</item>
-        <item quantity="other">Program ended on this computer · %1$s processes left</item>
+        <item quantity="one">Program ended on this computer\u2003%1$s process left</item>
+        <item quantity="other">Program ended on this computer\u2003%1$s processes left</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">readings unavailable</string>
     <string name="uiTaskResourceRunRunning">Running on %1$s</string>

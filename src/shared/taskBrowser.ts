@@ -976,6 +976,8 @@ export function canOpenAgain(fact: TaskBrowserFact): boolean {
 export const SIGN_IN_CAPTION = "temporary, none of your sign-ins";
 /** The caption while the captain drives: what returning control shares. */
 export const CAPTAIN_CAPTION = "temporary, returning control shares this page";
+/** The same with the page ticked to be hidden, which returning control then does not share. */
+const CAPTAIN_HIDES_CAPTION = "temporary";
 /** The caption on a browser his own click opened: no crewmate ever reads it. */
 export const OWN_CAPTION = "temporary, the crewmate never sees this page";
 /** The caption once he handed it back: what it holds of his, and for how long. */

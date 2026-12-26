@@ -161,6 +161,11 @@
   "uiTaskResourceMemoryGb": "메모리 {size}GB",
   "uiTaskResourceMemoryMb": "메모리 {size}MB",
   "uiTaskResourceRun": "실행",
+  "uiTaskResourceRunAhead": "앞에 {ahead}개",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "other": "프로세서 {processors}개\u2003{memory}GB 선언"
+  },
   "uiTaskResourceRunDisk": "디스크 공간 대기 중\u2003{space}GB 여유",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -175,7 +180,7 @@
   },
   "uiTaskResourceRunProgramEndedHere": {
     "plural": "processes",
-    "other": "이 컴퓨터에서 프로그램 종료 · 남은 프로세스 {processes}개"
+    "other": "이 컴퓨터에서 프로그램 종료\u2003남은 프로세스 {processes}개"
   },
   "uiTaskResourceRunReadingsUnavailable": "측정값 없음",
   "uiTaskResourceRunRunning": "{computer}에서 실행 중",

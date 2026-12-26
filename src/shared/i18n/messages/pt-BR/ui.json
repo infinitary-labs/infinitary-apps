@@ -173,6 +173,13 @@
   "uiTaskResourceMemoryGb": "{size} GB de memória",
   "uiTaskResourceMemoryMb": "{size} MB de memória",
   "uiTaskResourceRun": "Execução",
+  "uiTaskResourceRunAhead": "{ahead} à frente",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "one": "{processors} processador\u2003{memory} GB declarados",
+    "many": "{processors} processadores\u2003{memory} GB declarados",
+    "other": "{processors} processadores\u2003{memory} GB declarados"
+  },
   "uiTaskResourceRunDisk": "aguardando espaço em disco\u2003{space} GB livres",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -191,9 +198,9 @@
   },
   "uiTaskResourceRunProgramEndedHere": {
     "plural": "processes",
-    "one": "Programa encerrado neste computador · resta {processes} processo",
-    "many": "Programa encerrado neste computador · restam {processes} processos",
-    "other": "Programa encerrado neste computador · restam {processes} processos"
+    "one": "Programa encerrado neste computador\u2003resta {processes} processo",
+    "many": "Programa encerrado neste computador\u2003restam {processes} processos",
+    "other": "Programa encerrado neste computador\u2003restam {processes} processos"
   },
   "uiTaskResourceRunReadingsUnavailable": "leituras indisponíveis",
   "uiTaskResourceRunRunning": "Executando em {computer}",

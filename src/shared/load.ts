@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { HERE } from "./deviceNames.ts";
 import { FACT_GAP } from "./factGap.ts";
 import { formatNumber } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
@@ -350,13 +351,17 @@ export const loadOrders = {
   },
 } as const;
 
-/** Reservations and observed Use have different names: a hold is not measured memory. */
-export function loadRunWords(run: LoadRun, computer: string): string {
-  const demand = `${run.demand.cpu} ${run.demand.cpu === 1 ? "processor" : "processors"}${FACT_GAP}${(run.demand.memoryBytes / 1024 ** 3).toFixed(2)} GB declared`;
-  if (run.state === "running")
-    return run.processesLeft
-      ? `${m.uiTaskResourceRunProgramEnded({ computer, processes: run.processesLeft })}${FACT_GAP}${demand}`
-      : `Running on ${computer}${FACT_GAP}${demand}`;
+/**
+ * Reservations and observed Use have different names: a hold is not measured memory.
+ * `label` is the computer's name, or `HERE.this` for the home before its name is
+ * known, which words it as this computer in the language spoken.
+ */
+export function loadRunWords(run: LoadRun, label: string): string {
+  const demand = m.uiTaskResourceRunDeclared({
+    processors: run.demand.cpu,
+    memory: gigabytes(run.demand.memoryBytes),
+  });
+  if (run.state === "running") return `${loadRunPlace(run, label)}${FACT_GAP}${demand}`;
   const reason =
     run.diskFreeBytes !== undefined
       ? m.uiTaskResourceRunDisk({ space: gigabytes(run.diskFreeBytes) })
@@ -372,7 +377,34 @@ export function loadRunWords(run: LoadRun, computer: string): string {
             : m.uiTaskResourceRunAhead({ ahead: formatNumber(run.ahead) });
   const waited = run.ageMs === undefined ? undefined : loadWaitedWords(run.ageMs);
   const priority = loadPriorityWords(run.priority);
-  return `Waiting in line to run on ${computer}${FACT_GAP}${priority ? `${priority}${FACT_GAP}` : ""}${waited ? `${waited}${FACT_GAP}` : ""}${reason}${FACT_GAP}${demand}`;
+  return [loadRunPlace(run, label), priority, waited, reason, demand]
+    .filter(Boolean)
+    .join(FACT_GAP);
+}
+
+/** Where a run is, which leads its line, as `loadRunWords` takes the computer. */
+function loadRunPlace(run: LoadRun, label: string): string {
+  if (label === HERE.this)
+    return run.state === "waiting"
+      ? m.uiTaskResourceRunWaitingHere()
+      : run.processesLeft
+        ? m.uiTaskResourceRunProgramEndedHere({ processes: run.processesLeft })
+        : m.uiTaskResourceRunRunningHere();
+  // First-strong isolates, or in a right-to-left language a Latin name takes the
+  // figures after it into its own run and the line reads out of order.
+  const computer = `\u2068${label}\u2069`;
+  return run.state === "waiting"
+    ? m.uiTaskResourceRunWaiting({ computer })
+    : run.processesLeft
+      ? m.uiTaskResourceRunProgramEnded({ computer, processes: run.processesLeft })
+      : m.uiTaskResourceRunRunning({ computer });
+}
+
+/** A computer's load line could not be read, as `loadRunWords` takes the computer. */
+export function loadRunUnavailableWords(label: string): string {
+  return label === HERE.this
+    ? m.uiTaskResourceRunUnavailableHere()
+    : m.uiTaskResourceRunUnavailable({ computer: `\u2068${label}\u2069` });
 }
 
 function gigabytes(bytes: number): string {

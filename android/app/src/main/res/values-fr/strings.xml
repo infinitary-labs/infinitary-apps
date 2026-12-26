@@ -936,7 +936,7 @@
     <string name="cardBrowserGoogleRefused">Google refuse la connexion dans les navigateurs intégrés aux apps. Avec Google Chrome sur l’ordinateur du navigateur, les navigateurs de tâche l’utilisent.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google refuse la connexion dans les navigateurs intégrés aux apps. Installez Google Chrome sur l’ordinateur du navigateur, puis rendez le contrôle.</string>
     <string name="cardBrowserHandFailed">%1$s n’a pas pu céder le navigateur pour l’instant.</string>
-    <string name="cardBrowserHidePage">Masquer cette page à l’équipier · pour une page qui affiche une nouvelle clé ou un nouveau code</string>
+    <string name="cardBrowserHidePage">Masquer cette page à l’équipier\u2003pour une page qui affiche une nouvelle clé ou un nouveau code</string>
     <string name="cardBrowserHttpUpdate">Infinitary sur l’ordinateur où tourne ce navigateur doit être mis à jour avant de pouvoir ouvrir un site en http.</string>
     <string name="cardBrowserManage">Gérer</string>
     <string name="cardBrowserMore">Plus</string>
@@ -1389,10 +1389,10 @@
     <string name="cardRecordProjectRepository">%1$s\u2003%2$s</string>
     <string name="cardRecordRunsOn">S’exécute sur</string>
     <string name="cardRecordSpend">Dépense</string>
-    <string name="cardRecordSpendDetailApp">Estimation · Toutes les parties comprises · Plafond de l’app</string>
-    <string name="cardRecordSpendDetailProject">Estimation · Toutes les parties comprises · Plafond du projet</string>
-    <string name="cardRecordSpendDetailTask">Estimation · Toutes les parties comprises · Plafond de la tâche</string>
-    <string name="cardRecordSpendNoLimit">%1$s · Aucun plafond</string>
+    <string name="cardRecordSpendDetailApp">Estimation\u2003Toutes les parties comprises\u2003Plafond de l’app</string>
+    <string name="cardRecordSpendDetailProject">Estimation\u2003Toutes les parties comprises\u2003Plafond du projet</string>
+    <string name="cardRecordSpendDetailTask">Estimation\u2003Toutes les parties comprises\u2003Plafond de la tâche</string>
+    <string name="cardRecordSpendNoLimit">%1$s\u2003Aucun plafond</string>
     <string name="cardRecordSpendOfLimit">%2$s sur %1$s</string>
     <plurals name="cardRecordSpendUnpriced">
         <item quantity="one">%1$s réponse sans prix</item>
@@ -3943,8 +3943,8 @@
     <string name="nowPanelBoardAskQueue">Démarrer automatiquement ? %1$s peut commencer immédiatement et consomme l’allocation de votre forfait.</string>
     <string name="nowPanelBoardAskStart">Démarrer %1$s maintenant ? Elle consomme l’allocation de votre forfait ; ce qu’elle attend est d’abord revérifié.</string>
     <string name="nowPanelBoardAskStartAgain">Redémarrer %1$s ? Son équipier poursuit dans la même conversation et consomme l’allocation de votre forfait.</string>
-    <string name="nowPanelBoardAskedAt">Vous avez demandé · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Flèches : déplacer · %1$s : ouvrir</string>
+    <string name="nowPanelBoardAskedAt">Vous avez demandé\u2003%1$s</string>
+    <string name="nowPanelBoardAsksHint">Flèches : déplacer\u2003%1$s : ouvrir</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="one">Vos demandes, %1$s message</item>
         <item quantity="many">Vos demandes, %1$s messages</item>
@@ -3976,6 +3976,7 @@
     <string name="nowPanelBoardEarlierCapped">La recherche s’arrête à ses résultats les plus récents. Tapez davantage d’une clé ou d’un titre pour les affiner.</string>
     <string name="nowPanelBoardEarlierReading">Recherche de tâches plus anciennes…</string>
     <string name="nowPanelBoardEarlierUnavailable">Les résultats plus anciens sont indisponibles pour l’instant. « Terminées, 7 derniers jours » liste toujours celles de cette semaine.</string>
+    <string name="nowPanelBoardEmptyAsks">Aucun de vos messages n’a de travail sur le tableau</string>
     <string name="nowPanelBoardEmptyBacklog">Rien dans la réserve</string>
     <string name="nowPanelBoardEmptyDropped">Rien d’écarté cette semaine</string>
     <string name="nowPanelBoardEmptyEarlier">Aucune tâche plus ancienne ne correspond</string>
@@ -4056,8 +4057,8 @@
     <string name="nowPanelBoardReadOnly">Lecture seule</string>
     <string name="nowPanelBoardReleaseInApp">Dans votre app</string>
     <string name="nowPanelBoardReleaseNone">Dans aucune version pour l’instant</string>
-    <string name="nowPanelBoardReleaseNotInApp">Pas encore dans votre app · vous utilisez %1$s</string>
-    <string name="nowPanelBoardReleaseNotOn">Dans votre app · pas encore sur %1$s</string>
+    <string name="nowPanelBoardReleaseNotInApp">Pas encore dans votre app\u2003vous utilisez %1$s</string>
+    <string name="nowPanelBoardReleaseNotOn">Dans votre app\u2003pas encore sur %1$s</string>
     <string name="nowPanelBoardReleaseTag">Dans %1$s</string>
     <plurals name="nowPanelBoardShowAll">
         <item quantity="one">Tout afficher (%1$s)</item>
@@ -7710,6 +7711,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Impossible de retirer cette adresse. Veuillez réessayer.</string>
     <string name="settingsDevicesAddedRemoveNamed">Retirer %1$s</string>
     <string name="settingsDevicesAddedSay">Vos appareils les essaient après les adresses de %1$s, qui n’écoute pas sur elles : chacune le joint par un intermédiaire, comme un port redirigé.</string>
+    <string name="settingsDevicesAddedSayHere">Vos appareils les essaient après les adresses de cet ordinateur, qui n’écoute pas sur elles : chacune le joint par un intermédiaire, comme un port redirigé.</string>
     <string name="settingsDevicesAddingDetail">un ordinateur\u2003%1$s</string>
     <string name="settingsDevicesAddressAddSay">L’adresse que vous utilisez avec SSH pour lui. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">L’adresse que vous utilisez avec SSH pour lui, sous %2$s. %1$s</string>
@@ -8234,7 +8236,8 @@
     <string name="settingsGeneralDictationDescription">Appuyez sur la touche ou maintenez-la pour parler. Vos paroles sont transcrites sur %1$s.</string>
     <string name="settingsGeneralDictationKey">Touche de dictée</string>
     <string name="settingsGeneralDictationOnView">Appuyez sur la touche ou maintenez-la pour dicter. Le son, la touche et le réglage restent sur cet ordinateur.</string>
-    <string name="settingsGeneralDictationPicking">Appuyez sur %1$s pour choisir la touche à maintenir pendant la dictée. Esc conserve %2$s.</string>
+    <string name="settingsGeneralDictationPicking">Appuyez sur %1$s droite, %3$s droite ou %4$s droite pour choisir la touche à maintenir pendant la dictée. Esc conserve %2$s droite.</string>
+    <string name="settingsGeneralDictationPickingKey">appuyez sur une touche…</string>
     <string name="settingsGeneralDictationRight">droite</string>
     <string name="settingsGeneralFirstMateModel">Modèle du second</string>
     <string name="settingsGeneralFirstMateModelAccount">Modèle et compte du second</string>
@@ -8391,7 +8394,7 @@
     <string name="settingsHooksCallsWeb">lectures web</string>
     <string name="settingsHooksCallsWrite">nouveaux fichiers</string>
     <string name="settingsHooksChangedNote">Ce hook a changé depuis que vous l’avez activé. La copie que vous avez approuvée, ci-dessous, continue de s’exécuter jusqu’à ce que vous le réactiviez.</string>
-    <string name="settingsHooksDescription">Exécutez vos propres hooks Claude Code avant et après chaque appel d’un équipier, sur tous les modèles. Un hook peut arrêter un appel ou faire échouer son résultat. Rien ne s’exécute tant que vous n’activez pas un hook ci-dessous.</string>
+    <string name="settingsHooksDescription">Exécutez vos propres hooks Claude Code avant et après chaque appel d’un équipier.</string>
     <string name="settingsHooksFile">%2$s\u2003%1$s</string>
     <string name="settingsHooksFileNotText">Ce fichier n\'est pas du texte.</string>
     <string name="settingsHooksFileUnreadable">Ce fichier n\'a pas pu être lu.</string>
@@ -8556,7 +8559,6 @@
     <string name="settingsKeepHomeSay">%1$s dit aussi faire tourner votre second, avec le numéro de celui-ci.</string>
     <string name="settingsKeepHomeWaits">Les fusions, les poussées et les usages de secrets attendent que vous en gardiez un. Celui que vous ne gardez pas cesse de faire tourner votre second et garde une copie de l’autre.</string>
     <string name="settingsKeyboardAddBeside">Ajouter à côté des autres</string>
-    <string name="settingsKeyboardAnywhere">Partout</string>
     <string name="settingsKeyboardCallMute">Couper le micro d’un appel depuis n’importe quelle app</string>
     <string name="settingsKeyboardCallMuteChangeLabel">Changer le raccourci qui coupe le micro d’un appel depuis n’importe quelle app</string>
     <string name="settingsKeyboardCallMuteDescription">Pendant un appel, appuyez sur %1$s dans n’importe quelle app, même un jeu en plein écran, pour couper ou rétablir votre micro. Cela marche tant que les cartes par-dessus les autres apps sont activées.</string>
@@ -9102,7 +9104,7 @@
     <string name="settingsPolicyRemoteKindUsers">autres utilisateurs de cet ordinateur</string>
     <string name="settingsPolicyRemoteKindWindows">fenêtres d’autres ordinateurs</string>
     <string name="settingsPolicyRemoteKindWork">travail sur d’autres ordinateurs</string>
-    <string name="settingsPolicyRemoteLine">%2$s · %3$s : %1$s</string>
+    <string name="settingsPolicyRemoteLine">%2$s\u2003%3$s : %1$s</string>
     <string name="settingsPolicyRemoteOff">Désactivées. Seules la fenêtre et la ligne de commande de cet ordinateur atteignent votre second.</string>
     <string name="settingsPolicyReporting">Rapports d’utilisation et d’erreurs</string>
     <string name="settingsPolicyReportingTo">Envoyés à %1$s, que nomment les réglages Claude Code de votre organisation.</string>
@@ -10113,7 +10115,6 @@
     <string name="settingsUsageDailyChartTokens">Totaux quotidiens de jetons pour la période sélectionnée</string>
     <string name="settingsUsageDailyChartUsd">Totaux quotidiens estimés en dollars pour la période sélectionnée</string>
     <string name="settingsUsageDailyHeading">Utilisation quotidienne</string>
-    <string name="settingsUsageDailyPartial">%1$s\u2003Aujourd’hui est incomplet</string>
     <string name="settingsUsageDailyValues">Valeurs quotidiennes</string>
     <string name="settingsUsageDayValue">%1$s : %2$s</string>
     <string name="settingsUsageEmptyLead">L’utilisation apparaît dès que le second ou un équipier termine une réponse d’un modèle.</string>
@@ -10405,12 +10406,12 @@
     <string name="settleChecksLabel">Vérifications</string>
     <string name="settleChecksNotRead">pas encore lues</string>
     <string name="settleChecksQueuedFor">en attente dans la file de sa CI depuis %1$s</string>
-    <string name="settleChecksRestAfter">%1$s après %2$s · début %4$s · lecture %3$s</string>
-    <string name="settleChecksRestCounts">%1$s · lecture %2$s</string>
-    <string name="settleChecksRestFor">%1$s depuis %2$s · début %4$s · lecture %3$s</string>
-    <string name="settleChecksRestIn">%1$s en %2$s · début %4$s · lecture %3$s</string>
+    <string name="settleChecksRestAfter">%1$s après %2$s\u2003début %4$s\u2003lecture %3$s</string>
+    <string name="settleChecksRestCounts">%1$s\u2003lecture %2$s</string>
+    <string name="settleChecksRestFor">%1$s depuis %2$s\u2003début %4$s\u2003lecture %3$s</string>
+    <string name="settleChecksRestIn">%1$s en %2$s\u2003début %4$s\u2003lecture %3$s</string>
     <string name="settleChecksRestRead">lecture %1$s</string>
-    <string name="settleChecksRestStarted">début %2$s · lecture %1$s</string>
+    <string name="settleChecksRestStarted">début %2$s\u2003lecture %1$s</string>
     <string name="settleCouldNotDiscard">Abandon impossible : %1$s</string>
     <string name="settleDiscardedPullOpen">Abandonnée. Sa demande de tirage est toujours ouverte là où le projet est hébergé : %1$s</string>
     <string name="settleDiscardedPullOpenThen">Abandonnée. Sa demande de tirage est toujours ouverte là où le projet est hébergé : %2$s. %1$s</string>
@@ -10484,11 +10485,12 @@
     <string name="settleIntoBranch">vers %1$s</string>
     <string name="settleLinesGenerated">%1$s générées</string>
     <string name="settleLinesGeneratedRest">%1$s dans des fichiers générés</string>
-    <string name="settleLinesRest">+%1$s ajoutées · −%2$s supprimées</string>
+    <string name="settleLinesRest">+%1$s ajoutées\u2003−%2$s supprimées</string>
     <string name="settleMerging">Fusion en cours</string>
     <string name="settleMergingAfterTurn">Fusion dès que son équipier aura fini ce qu’il fait</string>
     <string name="settleMergingChange">Fusion de %1$s</string>
     <string name="settleMergingChangeAfterTurn">Fusion de %1$s dès que son équipier aura fini ce qu’il fait</string>
+    <string name="settleOverrideLabel">Dérogation</string>
     <string name="settleProblemConflict">elle ne s’accorde pas avec un travail plus récent du projet – son équipier doit la mettre à jour</string>
     <string name="settleProblemDetachedHead">votre projet n’est pas sur une branche nommée – passez d’abord sur l’une d’elles</string>
     <string name="settleProblemHostRefused">l’hébergeur du projet ne l’a pas autorisé – demandez l’accès au propriétaire du projet</string>
@@ -10512,11 +10514,11 @@
     <string name="settleReviewPassed">réussie</string>
     <string name="settleReviewRestAt">%2$s %1$s</string>
     <string name="settleReviewRestAtEnd">%2$s %1$s.</string>
-    <string name="settleReviewRestAtRisk">%3$s %1$s · risque %2$s</string>
-    <string name="settleReviewRestAtRiskEnd">%3$s %1$s · risque %2$s.</string>
+    <string name="settleReviewRestAtRisk">%3$s %1$s\u2003risque %2$s</string>
+    <string name="settleReviewRestAtRiskEnd">%3$s %1$s\u2003risque %2$s.</string>
     <string name="settleReviewRestEnd">%1$s.</string>
-    <string name="settleReviewRestRisk">%2$s · risque %1$s</string>
-    <string name="settleReviewRestRiskEnd">%2$s · risque %1$s.</string>
+    <string name="settleReviewRestRisk">%2$s\u2003risque %1$s</string>
+    <string name="settleReviewRestRiskEnd">%2$s\u2003risque %1$s.</string>
     <string name="settleReviewUncovered">Elle ne couvre pas %1$s, la version proposée.</string>
     <string name="settleRunRest">Exécution %3$s demandée sur %2$s, que l’app surveille ; lue %1$s</string>
     <string name="settleRunningFor">en cours depuis %1$s</string>
@@ -11327,6 +11329,12 @@
     <string name="uiTaskResourceMemoryGb">%1$s Go de mémoire</string>
     <string name="uiTaskResourceMemoryMb">%1$s Mo de mémoire</string>
     <string name="uiTaskResourceRun">Exécution</string>
+    <string name="uiTaskResourceRunAhead">%1$s devant</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="one">%2$s processeur\u2003%1$s Go déclarés</item>
+        <item quantity="many">%2$s processeurs\u2003%1$s Go déclarés</item>
+        <item quantity="other">%2$s processeurs\u2003%1$s Go déclarés</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">en attente d’espace disque\u2003%1$s Go libres</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">premier dans la file\u2003%2$s processeur et %1$s Go libres</item>
@@ -11342,9 +11350,9 @@
         <item quantity="other">Programme terminé sur %1$s\u2003%2$s processus restants</item>
     </plurals>
     <plurals name="uiTaskResourceRunProgramEndedHere">
-        <item quantity="one">Programme terminé sur cet ordinateur · %1$s processus restant</item>
-        <item quantity="many">Programme terminé sur cet ordinateur · %1$s processus restants</item>
-        <item quantity="other">Programme terminé sur cet ordinateur · %1$s processus restants</item>
+        <item quantity="one">Programme terminé sur cet ordinateur\u2003%1$s processus restant</item>
+        <item quantity="many">Programme terminé sur cet ordinateur\u2003%1$s processus restants</item>
+        <item quantity="other">Programme terminé sur cet ordinateur\u2003%1$s processus restants</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">aucune mesure</string>
     <string name="uiTaskResourceRunRunning">En cours sur %1$s</string>

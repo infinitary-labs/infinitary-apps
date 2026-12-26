@@ -6974,13 +6974,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$ld процессор · заявлено %1$@ ГБ</string>
+      <string>%2$ld процессор заявлено %1$@ ГБ</string>
       <key>few</key>
-      <string>%2$ld процессора · заявлено %1$@ ГБ</string>
+      <string>%2$ld процессора заявлено %1$@ ГБ</string>
       <key>many</key>
-      <string>%2$ld процессоров · заявлено %1$@ ГБ</string>
+      <string>%2$ld процессоров заявлено %1$@ ГБ</string>
       <key>other</key>
-      <string>%2$ld процессора · заявлено %1$@ ГБ</string>
+      <string>%2$ld процессора заявлено %1$@ ГБ</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunFree</key>
@@ -7034,13 +7034,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Программа завершилась на этом компьютере · остался %1$ld процесс</string>
+      <string>Программа завершилась на этом компьютере остался %1$ld процесс</string>
       <key>few</key>
-      <string>Программа завершилась на этом компьютере · осталось %1$ld процесса</string>
+      <string>Программа завершилась на этом компьютере осталось %1$ld процесса</string>
       <key>many</key>
-      <string>Программа завершилась на этом компьютере · осталось %1$ld процессов</string>
+      <string>Программа завершилась на этом компьютере осталось %1$ld процессов</string>
       <key>other</key>
-      <string>Программа завершилась на этом компьютере · осталось %1$ld процесса</string>
+      <string>Программа завершилась на этом компьютере осталось %1$ld процесса</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

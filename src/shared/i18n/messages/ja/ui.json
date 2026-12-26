@@ -161,6 +161,11 @@
   "uiTaskResourceMemoryGb": "メモリ {size} GB",
   "uiTaskResourceMemoryMb": "メモリ {size} MB",
   "uiTaskResourceRun": "実行",
+  "uiTaskResourceRunAhead": "前に {ahead} 件",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "other": "{processors} プロセッサ・{memory} GB を申告"
+  },
   "uiTaskResourceRunDisk": "ディスクの空き待ち\u2003空き {space} GB",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -175,7 +180,7 @@
   },
   "uiTaskResourceRunProgramEndedHere": {
     "plural": "processes",
-    "other": "このコンピューターでプログラム終了 · 残りのプロセス {processes} 個"
+    "other": "このコンピューターでプログラム終了\u2003残りのプロセス {processes} 個"
   },
   "uiTaskResourceRunReadingsUnavailable": "読み取りなし",
   "uiTaskResourceRunRunning": "{computer} で実行中",

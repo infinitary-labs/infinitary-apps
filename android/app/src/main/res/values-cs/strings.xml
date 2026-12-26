@@ -976,7 +976,7 @@
     <string name="cardBrowserGoogleRefused">Google nepovoluje přihlášení v prohlížečích zabudovaných do aplikací. Jakmile bude na počítači s prohlížečem Google Chrome, prohlížeče úkolů ho budou používat.</string>
     <string name="cardBrowserGoogleRefusedHeld">Google nepovoluje přihlášení v prohlížečích zabudovaných do aplikací. Nainstalujte Google Chrome na počítač s prohlížečem a pak vraťte ovládání.</string>
     <string name="cardBrowserHandFailed">%1$s teď nemohl předat prohlížeč.</string>
-    <string name="cardBrowserHidePage">Skrýt tuto stránku před členem posádky · pro stránku, která ukazuje nový klíč nebo kód</string>
+    <string name="cardBrowserHidePage">Skrýt tuto stránku před členem posádky\u2003pro stránku, která ukazuje nový klíč nebo kód</string>
     <string name="cardBrowserHttpUpdate">Aplikaci Infinitary na počítači, na kterém tento prohlížeč běží, je potřeba aktualizovat, než bude moct otevřít web přes http.</string>
     <string name="cardBrowserManage">Spravovat</string>
     <string name="cardBrowserMore">Další</string>
@@ -1452,10 +1452,10 @@
     <string name="cardRecordProjectRepository">%1$s\u2003%2$s</string>
     <string name="cardRecordRunsOn">Běží na</string>
     <string name="cardRecordSpend">Náklady</string>
-    <string name="cardRecordSpendDetailApp">Odhad · Včetně všech částí · Limit aplikace</string>
-    <string name="cardRecordSpendDetailProject">Odhad · Včetně všech částí · Limit projektu</string>
-    <string name="cardRecordSpendDetailTask">Odhad · Včetně všech částí · Limit úkolu</string>
-    <string name="cardRecordSpendNoLimit">%1$s · Bez limitu</string>
+    <string name="cardRecordSpendDetailApp">Odhad\u2003Včetně všech částí\u2003Limit aplikace</string>
+    <string name="cardRecordSpendDetailProject">Odhad\u2003Včetně všech částí\u2003Limit projektu</string>
+    <string name="cardRecordSpendDetailTask">Odhad\u2003Včetně všech částí\u2003Limit úkolu</string>
+    <string name="cardRecordSpendNoLimit">%1$s\u2003Bez limitu</string>
     <string name="cardRecordSpendOfLimit">%2$s z %1$s</string>
     <plurals name="cardRecordSpendUnpriced">
         <item quantity="one">%1$s odpověď bez ceny</item>
@@ -4069,8 +4069,8 @@
     <string name="nowPanelBoardAskQueue">Spustit automaticky? Úkol %1$s může začít hned a čerpá limit vašeho tarifu.</string>
     <string name="nowPanelBoardAskStart">Spustit úkol %1$s hned? Čerpá limit vašeho tarifu; nejdřív se znovu ověří, na co čeká.</string>
     <string name="nowPanelBoardAskStartAgain">Spustit úkol %1$s znovu? Jeho člen posádky pokračuje ve stejné konverzaci a čerpá limit vašeho tarifu.</string>
-    <string name="nowPanelBoardAskedAt">Požádali jste · %1$s</string>
-    <string name="nowPanelBoardAsksHint">Šipky přesouvají · %1$s otevře</string>
+    <string name="nowPanelBoardAskedAt">Požádali jste\u2003%1$s</string>
+    <string name="nowPanelBoardAsksHint">Šipky přesouvají\u2003%1$s otevře</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="one">Vaše žádosti, %1$s zpráva</item>
         <item quantity="few">Vaše žádosti, %1$s zprávy</item>
@@ -4104,6 +4104,7 @@
     <string name="nowPanelBoardEarlierCapped">Hledání končí u nejnovějších shod. Pro zúžení napište víc ze zkratky nebo názvu.</string>
     <string name="nowPanelBoardEarlierReading">Hledají se starší úkoly…</string>
     <string name="nowPanelBoardEarlierUnavailable">Starší výsledky teď nejsou k dispozici. „Hotovo, posledních 7 dní“ dál ukazuje úkoly z tohoto týdne.</string>
+    <string name="nowPanelBoardEmptyAsks">Žádná z vašich zpráv nemá na nástěnce práci</string>
     <string name="nowPanelBoardEmptyBacklog">V backlogu nic není</string>
     <string name="nowPanelBoardEmptyDropped">Tento týden nebylo nic vzdáno</string>
     <string name="nowPanelBoardEmptyEarlier">Žádné odpovídající starší úkoly</string>
@@ -4187,8 +4188,8 @@
     <string name="nowPanelBoardReadOnly">Jen ke čtení</string>
     <string name="nowPanelBoardReleaseInApp">Ve vaší aplikaci</string>
     <string name="nowPanelBoardReleaseNone">Zatím v žádném vydání</string>
-    <string name="nowPanelBoardReleaseNotInApp">Ve vaší aplikaci zatím není · používáte %1$s</string>
-    <string name="nowPanelBoardReleaseNotOn">Ve vaší aplikaci · zatím ne na %1$s</string>
+    <string name="nowPanelBoardReleaseNotInApp">Ve vaší aplikaci zatím není\u2003používáte %1$s</string>
+    <string name="nowPanelBoardReleaseNotOn">Ve vaší aplikaci\u2003zatím ne na %1$s</string>
     <string name="nowPanelBoardReleaseTag">Ve %1$s</string>
     <plurals name="nowPanelBoardShowAll">
         <item quantity="one">Zobrazit %1$s</item>
@@ -7962,6 +7963,7 @@
     <string name="settingsDevicesAddedRemoveFailed">Tuto adresu se nepodařilo odebrat. Zkuste to prosím znovu.</string>
     <string name="settingsDevicesAddedRemoveNamed">Odebrat adresu %1$s</string>
     <string name="settingsDevicesAddedSay">Vaše zařízení je zkoušejí po adresách počítače %1$s, který na nich nenaslouchá: každá k němu vede přes nějakého prostředníka, například přesměrovaný port.</string>
+    <string name="settingsDevicesAddedSayHere">Vaše zařízení je zkoušejí po adresách tohoto počítače, který na nich nenaslouchá: každá k němu vede přes nějakého prostředníka, například přesměrovaný port.</string>
     <string name="settingsDevicesAddingDetail">počítač\u2003%1$s</string>
     <string name="settingsDevicesAddressAddSay">Adresa, kterou pro něj používáte v SSH. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">Adresa, kterou pro něj používáte v SSH, jako %2$s. %1$s</string>
@@ -8497,7 +8499,8 @@
     <string name="settingsGeneralDictationDescription">Stiskněte nebo podržte klávesu a mluvte. Přepis zajišťuje %1$s.</string>
     <string name="settingsGeneralDictationKey">Klávesa pro diktování</string>
     <string name="settingsGeneralDictationOnView">Stiskněte nebo podržte klávesu a diktujte. Zvuk, zvolená klávesa i stav přepínače zůstávají na tomto počítači.</string>
-    <string name="settingsGeneralDictationPicking">Stiskněte klávesu, kterou budete při diktování držet: %1$s. Esc ponechá %2$s.</string>
+    <string name="settingsGeneralDictationPicking">Stiskněte klávesu, kterou budete při diktování držet: pravý %1$s, pravý %3$s nebo pravý %4$s. Esc ponechá pravý %2$s.</string>
+    <string name="settingsGeneralDictationPickingKey">stiskněte klávesu…</string>
     <string name="settingsGeneralDictationRight">pravý</string>
     <string name="settingsGeneralFirstMateModel">Model prvního důstojníka</string>
     <string name="settingsGeneralFirstMateModelAccount">Model a účet prvního důstojníka</string>
@@ -8665,7 +8668,7 @@
     <string name="settingsHooksCallsWeb">čtení webu</string>
     <string name="settingsHooksCallsWrite">nové soubory</string>
     <string name="settingsHooksChangedNote">Tento hook se od zapnutí změnil. Schválená kopie níže se spouští dál, dokud ho znovu nezapnete.</string>
-    <string name="settingsHooksDescription">Vlastní hooky Claude Code se spouštějí před každým voláním člena posádky a po něm, na každém modelu. Hook může volání zastavit nebo jeho výsledek označit za neúspěšný. Nic se nespustí, dokud níže nezapnete některý hook.</string>
+    <string name="settingsHooksDescription">Spouštějte vlastní hooky Claude Code před každým voláním člena posádky a po něm.</string>
     <string name="settingsHooksFile">%2$s\u2003%1$s</string>
     <string name="settingsHooksFileNotText">Tento soubor není textový.</string>
     <string name="settingsHooksFileUnreadable">Tento soubor se nepodařilo přečíst.</string>
@@ -8834,7 +8837,6 @@
     <string name="settingsKeepHomeSay">Počítač %1$s také tvrdí, že spouští vašeho prvního důstojníka, a to se stejným číslem jako tento.</string>
     <string name="settingsKeepHomeWaits">Slučování, pushování a použití tajných údajů počká, dokud jednoho neponecháte. Ten, kterého neponecháte, přestane spouštět vašeho prvního důstojníka a ponechá si kopii toho druhého.</string>
     <string name="settingsKeyboardAddBeside">Přidat k ostatním</string>
-    <string name="settingsKeyboardAnywhere">Kdekoli</string>
     <string name="settingsKeyboardCallMute">Ztlumit hovor z libovolné aplikace</string>
     <string name="settingsKeyboardCallMuteChangeLabel">Změnit klávesu, která ztlumí hovor z libovolné aplikace</string>
     <string name="settingsKeyboardCallMuteDescription">Během hovoru stiskněte %1$s v libovolné aplikaci, i ve hře na celou obrazovku, a ztlumíte mikrofon nebo zrušíte jeho ztlumení. Funguje to, když jsou karty nad jinými aplikacemi zapnuté.</string>
@@ -9386,7 +9388,7 @@
     <string name="settingsPolicyRemoteKindUsers">ostatní uživatelé tohoto počítače</string>
     <string name="settingsPolicyRemoteKindWindows">okna jiných počítačů</string>
     <string name="settingsPolicyRemoteKindWork">práce na jiných počítačích</string>
-    <string name="settingsPolicyRemoteLine">%2$s · %3$s: %1$s</string>
+    <string name="settingsPolicyRemoteLine">%2$s\u2003%3$s: %1$s</string>
     <string name="settingsPolicyRemoteOff">Vypnuto. K vašemu prvnímu důstojníkovi má přístup jen okno a příkazový řádek tohoto počítače.</string>
     <string name="settingsPolicyReporting">Hlášení o využití a chybách</string>
     <string name="settingsPolicyReportingTo">Odesílá se na server %1$s, který uvádí nastavení Claude Code vaší organizace.</string>
@@ -10422,7 +10424,6 @@
     <string name="settingsUsageDailyChartTokens">Denní součty tokenů za vybrané období</string>
     <string name="settingsUsageDailyChartUsd">Denní součty odhadovaných dolarů za vybrané období</string>
     <string name="settingsUsageDailyHeading">Denní využití</string>
-    <string name="settingsUsageDailyPartial">%1$s\u2003Dnešek je neúplný</string>
     <string name="settingsUsageDailyValues">Denní hodnoty</string>
     <string name="settingsUsageDayValue">%1$s: %2$s</string>
     <string name="settingsUsageEmptyLead">Využití se zobrazí, jakmile první důstojník nebo člen posádky dokončí odpověď modelu.</string>
@@ -10721,12 +10722,12 @@
     <string name="settleChecksLabel">Kontroly</string>
     <string name="settleChecksNotRead">zatím nenačteny</string>
     <string name="settleChecksQueuedFor">čeká ve frontě svého CI již %1$s</string>
-    <string name="settleChecksRestAfter">%1$s po %2$s · začátek %4$s · načteno %3$s</string>
-    <string name="settleChecksRestCounts">%1$s · načteno %2$s</string>
-    <string name="settleChecksRestFor">%1$s již %2$s · začátek %4$s · načteno %3$s</string>
-    <string name="settleChecksRestIn">%1$s za %2$s · začátek %4$s · načteno %3$s</string>
+    <string name="settleChecksRestAfter">%1$s po %2$s\u2003začátek %4$s\u2003načteno %3$s</string>
+    <string name="settleChecksRestCounts">%1$s\u2003načteno %2$s</string>
+    <string name="settleChecksRestFor">%1$s již %2$s\u2003začátek %4$s\u2003načteno %3$s</string>
+    <string name="settleChecksRestIn">%1$s za %2$s\u2003začátek %4$s\u2003načteno %3$s</string>
     <string name="settleChecksRestRead">načteno %1$s</string>
-    <string name="settleChecksRestStarted">začátek %2$s · načteno %1$s</string>
+    <string name="settleChecksRestStarted">začátek %2$s\u2003načteno %1$s</string>
     <string name="settleCouldNotDiscard">Nepodařilo se zahodit: %1$s</string>
     <string name="settleDiscardedPullOpen">Zahozeno. Jeho pull request je tam, kde projekt sídlí, stále otevřený: %1$s</string>
     <string name="settleDiscardedPullOpenThen">Zahozeno. Jeho pull request je tam, kde projekt sídlí, stále otevřený: %2$s. %1$s</string>
@@ -10802,11 +10803,12 @@
     <string name="settleIntoBranch">do větve %1$s</string>
     <string name="settleLinesGenerated">generované: %1$s</string>
     <string name="settleLinesGeneratedRest">%1$s v generovaných souborech</string>
-    <string name="settleLinesRest">přidáno +%1$s · smazáno −%2$s</string>
+    <string name="settleLinesRest">přidáno +%1$s\u2003smazáno −%2$s</string>
     <string name="settleMerging">Slučuje se</string>
     <string name="settleMergingAfterTurn">Sloučí se, až jeho člen posádky dokončí, co právě dělá</string>
     <string name="settleMergingChange">Slučuje se %1$s</string>
     <string name="settleMergingChangeAfterTurn">%1$s se sloučí, až jeho člen posádky dokončí, co právě dělá</string>
+    <string name="settleOverrideLabel">Výjimka</string>
     <string name="settleProblemConflict">koliduje s novější prací v projektu – její člen posádky ji musí aktualizovat</string>
     <string name="settleProblemDetachedHead">váš projekt není na pojmenované větvi – nejdřív na nějakou přepněte</string>
     <string name="settleProblemHostRefused">hostitel projektu to nepovolil – požádejte vlastníka projektu o přístup</string>
@@ -10830,11 +10832,11 @@
     <string name="settleReviewPassed">prošlo</string>
     <string name="settleReviewRestAt">%2$s %1$s</string>
     <string name="settleReviewRestAtEnd">%2$s %1$s.</string>
-    <string name="settleReviewRestAtRisk">%3$s %1$s · riziko %2$s</string>
-    <string name="settleReviewRestAtRiskEnd">%3$s %1$s · riziko %2$s.</string>
+    <string name="settleReviewRestAtRisk">%3$s %1$s\u2003riziko %2$s</string>
+    <string name="settleReviewRestAtRiskEnd">%3$s %1$s\u2003riziko %2$s.</string>
     <string name="settleReviewRestEnd">%1$s.</string>
-    <string name="settleReviewRestRisk">%2$s · riziko %1$s</string>
-    <string name="settleReviewRestRiskEnd">%2$s · riziko %1$s.</string>
+    <string name="settleReviewRestRisk">%2$s\u2003riziko %1$s</string>
+    <string name="settleReviewRestRiskEnd">%2$s\u2003riziko %1$s.</string>
     <string name="settleReviewUncovered">Neplatí pro nabízenou verzi %1$s.</string>
     <string name="settleRunRest">Vyžádaný běh %3$s na %2$s, který aplikace sleduje; načteno %1$s</string>
     <string name="settleRunningFor">běží %1$s</string>
@@ -11675,6 +11677,13 @@
     <string name="uiTaskResourceMemoryGb">%1$s GB paměti</string>
     <string name="uiTaskResourceMemoryMb">%1$s MB paměti</string>
     <string name="uiTaskResourceRun">Běh</string>
+    <string name="uiTaskResourceRunAhead">před ním: %1$s</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="one">%2$s procesor\u2003deklarováno %1$s GB</item>
+        <item quantity="few">%2$s procesory\u2003deklarováno %1$s GB</item>
+        <item quantity="many">%2$s procesoru\u2003deklarováno %1$s GB</item>
+        <item quantity="other">%2$s procesorů\u2003deklarováno %1$s GB</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">čeká na místo na disku\u2003volno: %1$s GB</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="one">první na řadě\u2003volno: %2$s procesor a %1$s GB</item>
@@ -11692,10 +11701,10 @@
         <item quantity="other">Program na počítači %1$s skončil\u2003zbývá %2$s procesů</item>
     </plurals>
     <plurals name="uiTaskResourceRunProgramEndedHere">
-        <item quantity="one">Program na tomto počítači skončil · zbývá %1$s proces</item>
-        <item quantity="few">Program na tomto počítači skončil · zbývají %1$s procesy</item>
-        <item quantity="many">Program na tomto počítači skončil · zbývá %1$s procesu</item>
-        <item quantity="other">Program na tomto počítači skončil · zbývá %1$s procesů</item>
+        <item quantity="one">Program na tomto počítači skončil\u2003zbývá %1$s proces</item>
+        <item quantity="few">Program na tomto počítači skončil\u2003zbývají %1$s procesy</item>
+        <item quantity="many">Program na tomto počítači skončil\u2003zbývá %1$s procesu</item>
+        <item quantity="other">Program na tomto počítači skončil\u2003zbývá %1$s procesů</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">údaje nejsou k dispozici</string>
     <string name="uiTaskResourceRunRunning">Běží na počítači %1$s</string>

@@ -956,7 +956,7 @@ While the captain holds it:
 
 The hiding in "A signed-in page" is a floor: a key in a format it does not know, or a recovery code the page does not name in English, still reads.
 So the row under the address carries a tick,
-`Hide this page from the crewmate · for a page that shows a new key or code`,
+`Hide this page from the crewmate for a page that shows a new key or code`,
 under the sharing notice and any sign-in rule (INF-4121's plan,
 the captain's pick "Both").
 It starts unticked at each take, Tab reaches it, and it clears when the captain moves to another page, or an address that differs before its `#`.
@@ -1231,8 +1231,11 @@ one without the change looks the sign-in up itself,
 so the home asks it only while its newest fact still offers the one the button named.
 The crewmate is woken once on its durable lane, the `browser-returned` wake with `saved`, named by the run, the browser and the site, so one browser is granted a site once.
 A kept site offered on a page under another name, such as the shared sign-in page it passed through, is named with that page wherever the grant speaks: the crewmate's notice, the timeline line (`you let it use your sign-in at <site> on its page at <page>`) and the wake, whose `kept` names the kept site beside the page's `site`.
-The shell opens the view, where the foot line reads `signed in on <site> kept on this computer`; the captain never takes control and types nothing.
-A grant that cannot be made - the browser no longer waits, the site is no longer listed, or the kept profile could not open - leaves it paused for the captain, and the feed says why.
+The shell opens the view, where the foot line reads `signed in on <site> kept on this computer`; the captain never takes control and types nothing.
+A grant that cannot be made - the browser no longer waits,
+the sign-in the button named is no longer listed or no longer covers the page,
+or the kept profile could not open - leaves it paused for the captain,
+and the feed says why.
 A grant whose browser is gone tells its crewmate as the open-browser action's click does ("Asking for help").
 A browser using a signed-in site keeps what "A signed-in page" keeps: a picture needs the crewmate's reason.
 

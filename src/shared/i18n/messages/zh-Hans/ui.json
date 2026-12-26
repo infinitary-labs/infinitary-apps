@@ -161,6 +161,11 @@
   "uiTaskResourceMemoryGb": "{size} GB 内存",
   "uiTaskResourceMemoryMb": "{size} MB 内存",
   "uiTaskResourceRun": "运行",
+  "uiTaskResourceRunAhead": "前面还有 {ahead} 个",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "other": "{processors} 个处理器\u2003申报 {memory} GB"
+  },
   "uiTaskResourceRunDisk": "等待磁盘空间\u2003空闲 {space} GB",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -175,7 +180,7 @@
   },
   "uiTaskResourceRunProgramEndedHere": {
     "plural": "processes",
-    "other": "这台电脑上的命令已结束 · 剩余 {processes} 个进程"
+    "other": "这台电脑上的命令已结束\u2003剩余 {processes} 个进程"
   },
   "uiTaskResourceRunReadingsUnavailable": "没有读数",
   "uiTaskResourceRunRunning": "正在 {computer} 上运行",

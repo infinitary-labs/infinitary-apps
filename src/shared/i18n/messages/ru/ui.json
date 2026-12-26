@@ -179,6 +179,14 @@
   "uiTaskResourceMemoryGb": "{size} ГБ памяти",
   "uiTaskResourceMemoryMb": "{size} МБ памяти",
   "uiTaskResourceRun": "Запуск",
+  "uiTaskResourceRunAhead": "впереди: {ahead}",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "one": "{processors} процессор\u2003заявлено {memory} ГБ",
+    "few": "{processors} процессора\u2003заявлено {memory} ГБ",
+    "many": "{processors} процессоров\u2003заявлено {memory} ГБ",
+    "other": "{processors} процессора\u2003заявлено {memory} ГБ"
+  },
   "uiTaskResourceRunDisk": "ждёт места на диске\u2003свободно: {space} ГБ",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -199,10 +207,10 @@
   },
   "uiTaskResourceRunProgramEndedHere": {
     "plural": "processes",
-    "one": "Программа завершилась на этом компьютере · остался {processes} процесс",
-    "few": "Программа завершилась на этом компьютере · осталось {processes} процесса",
-    "many": "Программа завершилась на этом компьютере · осталось {processes} процессов",
-    "other": "Программа завершилась на этом компьютере · осталось {processes} процесса"
+    "one": "Программа завершилась на этом компьютере\u2003остался {processes} процесс",
+    "few": "Программа завершилась на этом компьютере\u2003осталось {processes} процесса",
+    "many": "Программа завершилась на этом компьютере\u2003осталось {processes} процессов",
+    "other": "Программа завершилась на этом компьютере\u2003осталось {processes} процесса"
   },
   "uiTaskResourceRunReadingsUnavailable": "показания недоступны",
   "uiTaskResourceRunRunning": "Выполняется на компьютере {computer}",

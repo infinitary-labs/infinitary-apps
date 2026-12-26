@@ -1,13 +1,6 @@
 import { isCustomApiProvider } from "@shared/customApi";
 import { HERE } from "@shared/deviceNames";
-import {
-  DICTATION_KEY_PICKING,
-  type DictationSettings,
-  dictationKeyCap,
-  dictationKeyChoices,
-  dictationKeyLabel,
-  dictationKeySchema,
-} from "@shared/dictation";
+import { type DictationSettings, dictationKeyCap, dictationKeySchema } from "@shared/dictation";
 import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import { catalogEntry, catalogServesRole } from "@shared/providers";

@@ -93,8 +93,8 @@ a row of buttons:
 Board,
 Backlog with its count (and `N new`,
 then `N could not start`),
-Done,
-last 7 days with its count,
+Done, last 7 days with its count,
+Your asks with its count,
 By tag while one project's tags apply,
 and Earlier matches with its count only while Find has words.
 The pressed one is the view shown; Board opens first.
@@ -116,6 +116,7 @@ Every view but By tag and Your asks draws Waiting on you above it, at most three
   the rows scrolling between while the list has the room.
   A child whose parent is on another page stands alone there as part of it, so paging never hides or repeats a task.
   At either end of a lane, Previous or Next stays, dim, so focus stays on it.
+- **Your asks**: each of your messages that started work, newest first, ten a page, with Previous and Next above and the range below ("Your asks" below).
 - **By tag**: a table, "Tasks by tag", of each of the project's tags, then No tag, against Waiting on you, Backlog, Queued, Working and Done, last 7 days (`boardTagRowsOf`).
   Its counts are whole, never paged: a task with two tags counts in both rows, and the project chip and Find narrow them.
   Its rows are one Tab stop: ↑ and ↓ move, Home and End go to the ends, and Enter or a click opens the Board view with that tag pressed.
@@ -176,7 +177,7 @@ A merged or landed task's release line is read with git in its project's folder,
 - Where the folder's history holds the commit the first mate's computer runs,
   the line says In your app,
   or Not in your app yet with the version you run,
-  and names each connected computer whose build does not hold the merge yet ("In your app · not yet on …").
+  and names each connected computer whose build does not hold the merge yet ("In your app not yet on …").
 - Elsewhere it names the earliest tag of any name holding the merge ("In v1.4.0"), or Not in a release yet; while the project's tags cannot be read it says nothing.
 
 A message stays until seven days after all its work is closed and in effect:
@@ -356,8 +357,37 @@ When a live change takes the focused tile away - another surface moved its task,
 
 ## Tests
 
-- Unit: `src/panels/now/boardTiles.test.ts` (lanes, words, chips, tags, counts, pages, earlier matches and the arrows), `boardMoves.test.ts` (every drop and the menu, on the moves the app's own rule gives each row), `src/core/personal/appPanels.test.ts` (the folder compiles for the frame realm on the panel library alone, its card view as the app lists it, and the lint passes), `src/renderer/src/app/stackActions.test.ts` (a panel card's aim as the turn's hint), `src/renderer/src/plugins/panelCards.test.ts` (a card put up again is one more revision), `src/shared/keymap.test.ts` (keys saved under `tasks.board*` carried over); `src/core/tasks/taskService.graph.test.ts` and `src/core/orchestrator/hostOps.start.test.ts` (queue and unqueue, and a refused Start's text); `src/core/tasks/taskProtocol.detail.test.ts` (the search's limit of 50).
+- Unit:
+  `src/panels/now/boardAsks.test.ts` (Your asks' rows,
+  folds,
+  release words,
+  narrowing and pages,
+  and a bounded check that each task shows once),
+  `src/core/tasks/taskAsks.test.ts` (which messages the read lists,
+  the cut,
+  the 200 and the seven days after work is in effect),
+  `src/core/tasks/releaseFacts.integration.test.ts` (release facts read with git),
+  `src/panels/now/boardTiles.test.ts` (lanes,
+  words,
+  chips,
+  tags,
+  counts,
+  pages,
+  earlier matches and the arrows),
+  `boardMoves.test.ts` (every drop and the menu,
+  on the moves the app's own rule gives each row),
+  `src/core/personal/appPanels.test.ts` (the folder compiles for the frame realm on the panel library alone,
+  its card view as the app lists it,
+  and the lint passes),
+  `src/renderer/src/app/stackActions.test.ts` (a panel card's aim as the turn's hint),
+  `src/renderer/src/plugins/panelCards.test.ts` (a card put up again is one more revision),
+  `src/shared/keymap.test.ts` (keys saved under `tasks.board*` carried over);
+  `src/core/tasks/taskService.graph.test.ts` and `src/core/orchestrator/hostOps.start.test.ts` (queue and unqueue,
+  and a refused Start's text);
+  `src/core/tasks/taskProtocol.detail.test.ts` (the search's limit of 50).
 - E2E:
+  `tests/e2e/task-board-asks.spec.ts`,
+  Your asks opened by command and driven by keys,
   `tests/e2e/task-board.spec.ts`,
   the journey by keys with a decision waiting behind the board,
   the window coming forward included,
@@ -369,8 +399,7 @@ When a live change takes the focused tile away - another surface moved its task,
   the board's controls naming the keys its commands are given,
   changed and removed in Keyboard settings,
   `tests/e2e/key-reminder.spec.ts`,
-  a mouse click on Backlog and Done,
-  last 7 days naming their keys at the bottom of the window,
+  a mouse click on Backlog and Done, last 7 days naming their keys at the bottom of the window,
   and `tests/e2e/tasks-from-elsewhere.spec.ts`,
   the same folder added from elsewhere under another id running the board's journey by keys,
   drag and menu.

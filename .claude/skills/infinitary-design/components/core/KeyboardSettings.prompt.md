@@ -22,9 +22,11 @@ When saved keys could not be read, one line at `--text-sm` / `--warn` says so ab
 One `--bg-1` panel with a `--line-1` hairline and `--radius-m`, its rows parted by `--line-1` hairlines, each one line.
 A row reads left to right: the command's words at `--text-base` / `--fg-1` / 500, a neutral `Badge` "Changed" beside them when a person changed its keys, and where it works at `--text-sm` / `--fg-3` only when that is not the whole window ("In the main message and a card's reply", "In the main message").
 Then its keys, one `KeyCap` each, a two-key shortcut's two caps side by side with `--space-1` between, or "No key" at `--text-sm` / `--fg-3`.
-Then a secondary `Button` sm "Record", and ghost `Button`s sm "Remove" (disabled with no key) and "Reset" (disabled unless changed).
-Each button names its command for assistive technology ("Record a key for Show the next card").
-A panel's own commands follow the app's in the same list, each saying where it works as its panel's title, then "anywhere in the window" ("Reading list anywhere in the window"); the search finds them by the panel's title too.
+Then a secondary `Button` sm "Record" and a `RowMenu` with the row's rarer controls: where its key works (below), Remove while it has a key and Reset while it is changed; the menu is absent when it would be empty.
+Both name their command for assistive technology ("Record a key for Show the next card", "More for Show the next card").
+A command with no key and no change waits behind one ghost `Button` under the list, "Show 87 commands with no key", which opens them in place below it and then reads "Hide commands with no key".
+A search looks through every command, and a row a person is working on keeps its place while they stay on the tab.
+A panel's own commands follow the app's in the same list, each saying its panel's title ("Reading list anywhere in the window"); the search finds them by the panel's title too.
 The key a panel suggests is theirs only where no other command already uses it, and a key of a person's own is recorded on the row like any other.
 A search that matches nothing leaves "No command matches" in the panel.
 Commands a newer version saved keys for follow in a second panel: the id in mono, "Not in this version of Infinitary.

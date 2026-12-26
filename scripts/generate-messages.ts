@@ -624,7 +624,8 @@ function androidText(text: string, first: boolean, last: boolean): string {
     else if (char === "<") out += "&lt;";
     else if (char === ">") out += "&gt;";
     else if ((char === "@" || char === "?") && first && at === 0) out += `\\${char}`;
-    else if (char.charCodeAt(0) < 0x20 || char === FACT_GAP) out += `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`;
+    else if (char.charCodeAt(0) < 0x20 || /[\u1680\u2000-\u2006\u2008-\u200a\u2028\u2029\u205f\u3000]/.test(char))
+      out += `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`;
     else out += char;
   });
   return out;

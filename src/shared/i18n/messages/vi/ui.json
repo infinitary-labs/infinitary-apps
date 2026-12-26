@@ -161,6 +161,11 @@
   "uiTaskResourceMemoryGb": "{size} GB bộ nhớ",
   "uiTaskResourceMemoryMb": "{size} MB bộ nhớ",
   "uiTaskResourceRun": "Lượt chạy",
+  "uiTaskResourceRunAhead": "{ahead} lượt phía trước",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "other": "{processors} bộ xử lý\u2003khai báo {memory} GB"
+  },
   "uiTaskResourceRunDisk": "đang chờ dung lượng đĩa\u2003còn trống {space} GB",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -175,7 +180,7 @@
   },
   "uiTaskResourceRunProgramEndedHere": {
     "plural": "processes",
-    "other": "Chương trình đã kết thúc trên máy tính này · còn {processes} tiến trình"
+    "other": "Chương trình đã kết thúc trên máy tính này\u2003còn {processes} tiến trình"
   },
   "uiTaskResourceRunReadingsUnavailable": "không có số đo",
   "uiTaskResourceRunRunning": "Đang chạy trên {computer}",

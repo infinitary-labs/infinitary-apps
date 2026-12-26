@@ -5582,9 +5582,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$ld processor · %1$@ GB declared</string>
+      <string>%2$ld processor %1$@ GB declared</string>
       <key>other</key>
-      <string>%2$ld processors · %1$@ GB declared</string>
+      <string>%2$ld processors %1$@ GB declared</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunFree</key>
@@ -5630,9 +5630,9 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Program ended on this computer · %1$ld process left</string>
+      <string>Program ended on this computer %1$ld process left</string>
       <key>other</key>
-      <string>Program ended on this computer · %1$ld processes left</string>
+      <string>Program ended on this computer %1$ld processes left</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

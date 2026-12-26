@@ -274,9 +274,7 @@ export function DevicesTabView(
         <SectionLabel>{m.settingsDevicesLabel()}</SectionLabel>
         {(!given.policyPending || given.policyFailed) && (
           <div className="fm-devices-say" data-devices-remote-policy="" role="status">
-            {given.policyFailed
-              ? m.settingsPolicyUnreadable()
-              : `${m.settingsPolicyHeading()}${FACT_GAP}${m.settingsPolicyRemote()}: ${m.settingsPolicyRemoteOff()}`}
+            {given.policyFailed ? m.settingsPolicyUnreadable() : remoteAllowsLine([])}
           </div>
         )}
         {problem && <SettingError error={here(problem)} surface="devices" />}

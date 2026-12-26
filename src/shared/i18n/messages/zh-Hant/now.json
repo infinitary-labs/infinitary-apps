@@ -10,8 +10,8 @@
   "nowPanelBoardAskQueue": "要自動開始嗎？{key} 可能會立即開始，並使用你的方案額度。",
   "nowPanelBoardAskStart": "現在開始 {key} 嗎？這會使用你的方案額度；它等待的項目會先重新確認。",
   "nowPanelBoardAskStartAgain": "再次開始 {key} 嗎？船員會在同一段對話中繼續，並使用你的方案額度。",
-  "nowPanelBoardAskedAt": "你的請求 · {when}",
-  "nowPanelBoardAsksHint": "方向鍵移動 · {enter} 開啟",
+  "nowPanelBoardAskedAt": "你的請求\u2003{when}",
+  "nowPanelBoardAsksHint": "方向鍵移動\u2003{enter} 開啟",
   "nowPanelBoardAsksLabel": {
     "plural": "count",
     "other": "你的請求，{count} 則訊息"
@@ -41,6 +41,7 @@
   "nowPanelBoardEarlierCapped": "搜尋只會顯示最新的相符項目。多輸入一些編號或標題來縮小範圍。",
   "nowPanelBoardEarlierReading": "正在尋找較早的任務…",
   "nowPanelBoardEarlierUnavailable": "目前無法取得較早的結果。「已完成，最近 7 天」仍會列出本週的任務。",
+  "nowPanelBoardEmptyAsks": "你的訊息在看板上都沒有工作",
   "nowPanelBoardEmptyBacklog": "待辦清單是空的",
   "nowPanelBoardEmptyDropped": "本週沒有放棄的任務",
   "nowPanelBoardEmptyEarlier": "沒有相符的較早任務",
@@ -118,8 +119,8 @@
   "nowPanelBoardReadOnly": "唯讀",
   "nowPanelBoardReleaseInApp": "已在你的 App 中",
   "nowPanelBoardReleaseNone": "尚未進入任何版本",
-  "nowPanelBoardReleaseNotInApp": "尚未在你的 App 中 · 你執行的是 {version}",
-  "nowPanelBoardReleaseNotOn": "已在你的 App 中 · {names} 上還沒有",
+  "nowPanelBoardReleaseNotInApp": "尚未在你的 App 中\u2003你執行的是 {version}",
+  "nowPanelBoardReleaseNotOn": "已在你的 App 中\u2003{names} 上還沒有",
   "nowPanelBoardReleaseTag": "包含於 {tag}",
   "nowPanelBoardShowAll": {
     "plural": "count",

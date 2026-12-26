@@ -179,6 +179,14 @@
   "uiTaskResourceMemoryGb": "{size} GB pamięci",
   "uiTaskResourceMemoryMb": "{size} MB pamięci",
   "uiTaskResourceRun": "Uruchomienie",
+  "uiTaskResourceRunAhead": "przed nim: {ahead}",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "one": "{processors} procesor\u2003zadeklarowano {memory} GB",
+    "few": "{processors} procesory\u2003zadeklarowano {memory} GB",
+    "many": "{processors} procesorów\u2003zadeklarowano {memory} GB",
+    "other": "{processors} procesora\u2003zadeklarowano {memory} GB"
+  },
   "uiTaskResourceRunDisk": "czeka na miejsce na dysku\u2003wolne: {space} GB",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -199,10 +207,10 @@
   },
   "uiTaskResourceRunProgramEndedHere": {
     "plural": "processes",
-    "one": "Program zakończył się na tym komputerze · pozostał {processes} proces",
-    "few": "Program zakończył się na tym komputerze · pozostały {processes} procesy",
-    "many": "Program zakończył się na tym komputerze · pozostało {processes} procesów",
-    "other": "Program zakończył się na tym komputerze · pozostało {processes} procesu"
+    "one": "Program zakończył się na tym komputerze\u2003pozostał {processes} proces",
+    "few": "Program zakończył się na tym komputerze\u2003pozostały {processes} procesy",
+    "many": "Program zakończył się na tym komputerze\u2003pozostało {processes} procesów",
+    "other": "Program zakończył się na tym komputerze\u2003pozostało {processes} procesu"
   },
   "uiTaskResourceRunReadingsUnavailable": "brak odczytów",
   "uiTaskResourceRunRunning": "Działa na komputerze {computer}",

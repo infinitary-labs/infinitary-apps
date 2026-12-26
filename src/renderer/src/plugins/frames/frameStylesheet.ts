@@ -210,7 +210,7 @@ export const FRAME_BASE_STYLE = `
   }
   .inf-compare-ends {
     position: absolute; inset-inline-start: var(--space-2); margin-top: var(--space-1);
-    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap;
+    font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap;
   }
   .inf-compare-layer[data-inf-compare-side="after"] > .inf-compare-ends { inset-inline-start: auto; inset-inline-end: var(--space-2); }
   .inf-compare-line { position: absolute; inset: 0; z-index: 3; transform: translateX(var(--inf-compare-split)); pointer-events: none; }

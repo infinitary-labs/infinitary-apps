@@ -339,8 +339,7 @@ describe("ModelsSection - Decisions and Live voice beside Models", () => {
     const html = render(slots, pinned("fallback"));
     expect(row(html)).not.toContain("GPT-6 Luna");
     expect(row(html)).toContain("chosen model unavailable, using your cheapest slotted model");
-    expect(header(html)).toContain("decisions auto");
-    expect(header(html)).not.toContain("gpt-6-luna");
+    expect(html).not.toContain("decisions auto");
   });
 
   // The captain's version rule: a controlling computer shows the Uses list

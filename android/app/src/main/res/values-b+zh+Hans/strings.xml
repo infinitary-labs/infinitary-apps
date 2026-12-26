@@ -856,7 +856,7 @@
     <string name="cardBrowserGoogleRefused">Google 拒绝在内置于应用的浏览器中登录。浏览器所在电脑装有 Google Chrome 时，任务浏览器会使用它。</string>
     <string name="cardBrowserGoogleRefusedHeld">Google 拒绝在内置于应用的浏览器中登录。请在浏览器所在电脑上安装 Google Chrome，然后交还控制。</string>
     <string name="cardBrowserHandFailed">%1$s 暂时无法交出浏览器。</string>
-    <string name="cardBrowserHidePage">对船员隐藏此网页 · 适用于显示新密钥或新代码的网页</string>
+    <string name="cardBrowserHidePage">对船员隐藏此网页\u2003适用于显示新密钥或新代码的网页</string>
     <string name="cardBrowserHttpUpdate">运行这个浏览器的电脑上的 Infinitary 需要更新，才能通过 http 打开网站。</string>
     <string name="cardBrowserManage">管理</string>
     <string name="cardBrowserMore">更多</string>
@@ -1263,10 +1263,10 @@
     <string name="cardRecordProjectRepository">%1$s\u2003%2$s</string>
     <string name="cardRecordRunsOn">运行于</string>
     <string name="cardRecordSpend">花费</string>
-    <string name="cardRecordSpendDetailApp">估算 · 包含所有部分 · 应用上限</string>
-    <string name="cardRecordSpendDetailProject">估算 · 包含所有部分 · 项目上限</string>
-    <string name="cardRecordSpendDetailTask">估算 · 包含所有部分 · 任务上限</string>
-    <string name="cardRecordSpendNoLimit">%1$s · 不设上限</string>
+    <string name="cardRecordSpendDetailApp">估算\u2003包含所有部分\u2003应用上限</string>
+    <string name="cardRecordSpendDetailProject">估算\u2003包含所有部分\u2003项目上限</string>
+    <string name="cardRecordSpendDetailTask">估算\u2003包含所有部分\u2003任务上限</string>
+    <string name="cardRecordSpendNoLimit">%1$s\u2003不设上限</string>
     <string name="cardRecordSpendOfLimit">%2$s，上限 %1$s</string>
     <plurals name="cardRecordSpendUnpriced">
         <item quantity="other">%1$s 条回复无价格</item>
@@ -3691,8 +3691,8 @@
     <string name="nowPanelBoardAskQueue">要自动开始吗？%1$s 可能会立即开始，并消耗你的套餐额度。</string>
     <string name="nowPanelBoardAskStart">现在开始 %1$s 吗？这会消耗你的套餐额度；它所等待的内容会先重新确认。</string>
     <string name="nowPanelBoardAskStartAgain">再次开始 %1$s 吗？它的船员会在同一段对话中继续，并消耗你的套餐额度。</string>
-    <string name="nowPanelBoardAskedAt">你的请求 · %1$s</string>
-    <string name="nowPanelBoardAsksHint">方向键移动 · %1$s 打开</string>
+    <string name="nowPanelBoardAskedAt">你的请求\u2003%1$s</string>
+    <string name="nowPanelBoardAsksHint">方向键移动\u2003%1$s 打开</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="other">你的请求，%1$s 条消息</item>
     </plurals>
@@ -3720,6 +3720,7 @@
     <string name="nowPanelBoardEarlierCapped">搜索只显示最新的匹配。多输入一些编号或标题来缩小范围。</string>
     <string name="nowPanelBoardEarlierReading">正在查找更早的任务…</string>
     <string name="nowPanelBoardEarlierUnavailable">目前无法获取更早的结果。“已完成，最近 7 天”仍会列出本周的任务。</string>
+    <string name="nowPanelBoardEmptyAsks">你的消息在看板上都没有工作</string>
     <string name="nowPanelBoardEmptyBacklog">待办列表为空</string>
     <string name="nowPanelBoardEmptyDropped">本周没有放弃的任务</string>
     <string name="nowPanelBoardEmptyEarlier">没有匹配的更早任务</string>
@@ -3794,8 +3795,8 @@
     <string name="nowPanelBoardReadOnly">只读</string>
     <string name="nowPanelBoardReleaseInApp">已在你的应用中</string>
     <string name="nowPanelBoardReleaseNone">尚未进入任何版本</string>
-    <string name="nowPanelBoardReleaseNotInApp">尚未在你的应用中 · 你运行的是 %1$s</string>
-    <string name="nowPanelBoardReleaseNotOn">已在你的应用中 · %1$s 上还没有</string>
+    <string name="nowPanelBoardReleaseNotInApp">尚未在你的应用中\u2003你运行的是 %1$s</string>
+    <string name="nowPanelBoardReleaseNotOn">已在你的应用中\u2003%1$s 上还没有</string>
     <string name="nowPanelBoardReleaseTag">包含于 %1$s</string>
     <plurals name="nowPanelBoardShowAll">
         <item quantity="other">显示全部 %1$s 个</item>
@@ -7206,6 +7207,7 @@
     <string name="settingsDevicesAddedRemoveFailed">无法移除该地址。请重试。</string>
     <string name="settingsDevicesAddedRemoveNamed">移除 %1$s</string>
     <string name="settingsDevicesAddedSay">你的设备会在 %1$s 自己的地址之后尝试这些地址。%1$s 不在这些地址上监听：每个地址都经过中间的某个东西到达它，例如转发的端口。</string>
+    <string name="settingsDevicesAddedSayHere">你的设备会在这台电脑自己的地址之后尝试这些地址。这台电脑不在这些地址上监听：每个地址都经过中间的某个东西到达它，例如转发的端口。</string>
     <string name="settingsDevicesAddingDetail">一台电脑\u2003%1$s</string>
     <string name="settingsDevicesAddressAddSay">你用 SSH 连接它的地址。%1$s</string>
     <string name="settingsDevicesAddressAddSayAs">你用 SSH 以 %2$s 身份连接它的地址。%1$s</string>
@@ -7708,7 +7710,8 @@
     <string name="settingsGeneralDictationDescription">按下或按住这个键即可说话。你的话会在 %1$s 上转写。</string>
     <string name="settingsGeneralDictationKey">听写键</string>
     <string name="settingsGeneralDictationOnView">按下或按住这个键即可听写。音频不会离开这台电脑，按键和开关设置也只对这台电脑生效。</string>
-    <string name="settingsGeneralDictationPicking">按 %1$s 设为按住听写的键。按 Esc 保留 %2$s。</string>
+    <string name="settingsGeneralDictationPicking">按右侧 %1$s、右侧 %3$s 或右侧 %4$s 设为按住听写的键。按 Esc 保留右侧 %2$s。</string>
+    <string name="settingsGeneralDictationPickingKey">请按一个键…</string>
     <string name="settingsGeneralDictationRight">右侧</string>
     <string name="settingsGeneralFirstMateModel">大副模型</string>
     <string name="settingsGeneralFirstMateModelAccount">大副模型和账户</string>
@@ -7843,7 +7846,7 @@
     <string name="settingsHooksCallsWeb">读取网页</string>
     <string name="settingsHooksCallsWrite">新建文件</string>
     <string name="settingsHooksChangedNote">这个钩子在你打开后已更改。在你重新打开之前，下方你批准的副本会继续运行。</string>
-    <string name="settingsHooksDescription">在每个模型上，于每次船员调用前后运行你自己的 Claude Code 钩子。钩子可以停止一次调用，或把它的结果判为失败。在你于下方打开某个钩子之前，什么都不会运行。</string>
+    <string name="settingsHooksDescription">在每次船员调用前后运行你自己的 Claude Code 钩子。</string>
     <string name="settingsHooksFile">%2$s\u2003%1$s</string>
     <string name="settingsHooksFileNotText">此文件不是文本。</string>
     <string name="settingsHooksFileUnreadable">无法读取此文件。</string>
@@ -8000,7 +8003,6 @@
     <string name="settingsKeepHomeSay">%1$s 也以这台的编号说它在运行你的大副。</string>
     <string name="settingsKeepHomeWaits">在你保留其中一个之前，合并、推送和使用机密都会等待。没有保留的那个会停止运行你的大副，并改为保留另一个的副本。</string>
     <string name="settingsKeyboardAddBeside">添加到其他按键旁</string>
-    <string name="settingsKeyboardAnywhere">任何地方</string>
     <string name="settingsKeyboardCallMute">在任何应用中静音通话</string>
     <string name="settingsKeyboardCallMuteChangeLabel">更改在任何应用中静音通话的按键</string>
     <string name="settingsKeyboardCallMuteDescription">通话时在任何应用中按 %1$s，即使在全屏游戏中，也能静音或取消静音麦克风。在其他应用上方显示卡片开启时可用。</string>
@@ -8534,7 +8536,7 @@
     <string name="settingsPolicyRemoteKindUsers">这台电脑上的其他用户</string>
     <string name="settingsPolicyRemoteKindWindows">其他电脑的窗口</string>
     <string name="settingsPolicyRemoteKindWork">其他电脑上的工作</string>
-    <string name="settingsPolicyRemoteLine">%2$s · %3$s：%1$s</string>
+    <string name="settingsPolicyRemoteLine">%2$s\u2003%3$s：%1$s</string>
     <string name="settingsPolicyRemoteOff">已关闭。只有这台电脑的窗口和命令行能连到你的大副。</string>
     <string name="settingsPolicyReporting">用量和错误报告</string>
     <string name="settingsPolicyReportingTo">发送到你的组织的 Claude Code 设置指定的 %1$s。</string>
@@ -9495,7 +9497,6 @@
     <string name="settingsUsageDailyChartTokens">所选时段内每日的 token 总计</string>
     <string name="settingsUsageDailyChartUsd">所选时段内每日的估算美元总计</string>
     <string name="settingsUsageDailyHeading">每日用量</string>
-    <string name="settingsUsageDailyPartial">%1$s\u2003今天尚未结束</string>
     <string name="settingsUsageDailyValues">每日数值</string>
     <string name="settingsUsageDayValue">%1$s：%2$s</string>
     <string name="settingsUsageEmptyLead">大副或船员完成一次模型回复后，这里会显示用量。</string>
@@ -9773,12 +9774,12 @@
     <string name="settleChecksLabel">检查</string>
     <string name="settleChecksNotRead">尚未读取</string>
     <string name="settleChecksQueuedFor">已在 CI 队列中等待 %1$s</string>
-    <string name="settleChecksRestAfter">%1$s，运行 %2$s后结束 · %4$s 开始 · %3$s 读取</string>
-    <string name="settleChecksRestCounts">%1$s · %2$s 读取</string>
-    <string name="settleChecksRestFor">%1$s，已持续 %2$s · %4$s 开始 · %3$s 读取</string>
-    <string name="settleChecksRestIn">%1$s，用时 %2$s · %4$s 开始 · %3$s 读取</string>
+    <string name="settleChecksRestAfter">%1$s，运行 %2$s后结束\u2003%4$s 开始\u2003%3$s 读取</string>
+    <string name="settleChecksRestCounts">%1$s\u2003%2$s 读取</string>
+    <string name="settleChecksRestFor">%1$s，已持续 %2$s\u2003%4$s 开始\u2003%3$s 读取</string>
+    <string name="settleChecksRestIn">%1$s，用时 %2$s\u2003%4$s 开始\u2003%3$s 读取</string>
     <string name="settleChecksRestRead">%1$s 读取</string>
-    <string name="settleChecksRestStarted">%2$s 开始 · %1$s 读取</string>
+    <string name="settleChecksRestStarted">%2$s 开始\u2003%1$s 读取</string>
     <string name="settleCouldNotDiscard">无法丢弃：%1$s</string>
     <string name="settleDiscardedPullOpen">已丢弃。它的拉取请求在项目托管处仍处于打开状态：%1$s</string>
     <string name="settleDiscardedPullOpenThen">已丢弃。它的拉取请求在项目托管处仍处于打开状态：%2$s。%1$s</string>
@@ -9848,11 +9849,12 @@
     <string name="settleIntoBranch">合入 %1$s</string>
     <string name="settleLinesGenerated">生成文件 %1$s</string>
     <string name="settleLinesGeneratedRest">生成文件中 %1$s</string>
-    <string name="settleLinesRest">新增 +%1$s 行 · 删除 −%2$s 行</string>
+    <string name="settleLinesRest">新增 +%1$s 行\u2003删除 −%2$s 行</string>
     <string name="settleMerging">正在合并</string>
     <string name="settleMergingAfterTurn">等它的船员做完手头的事，就合并</string>
     <string name="settleMergingChange">正在合并 %1$s</string>
     <string name="settleMergingChangeAfterTurn">等它的船员做完手头的事，就合并 %1$s</string>
+    <string name="settleOverrideLabel">越过暂缓</string>
     <string name="settleProblemConflict">它与项目中较新的工作有冲突——它的船员需要把它更新到最新</string>
     <string name="settleProblemDetachedHead">你的项目不在任何有名称的分支上——请先切换到一个分支</string>
     <string name="settleProblemHostRefused">项目的托管平台不允许这样做——请向项目所有者申请访问权限</string>
@@ -9876,11 +9878,11 @@
     <string name="settleReviewPassed">已通过</string>
     <string name="settleReviewRestAt">%2$s %1$s</string>
     <string name="settleReviewRestAtEnd">%2$s %1$s。</string>
-    <string name="settleReviewRestAtRisk">%3$s %1$s · 风险 %2$s</string>
-    <string name="settleReviewRestAtRiskEnd">%3$s %1$s · 风险 %2$s。</string>
+    <string name="settleReviewRestAtRisk">%3$s %1$s\u2003风险 %2$s</string>
+    <string name="settleReviewRestAtRiskEnd">%3$s %1$s\u2003风险 %2$s。</string>
     <string name="settleReviewRestEnd">%1$s。</string>
-    <string name="settleReviewRestRisk">%2$s · 风险 %1$s</string>
-    <string name="settleReviewRestRiskEnd">%2$s · 风险 %1$s。</string>
+    <string name="settleReviewRestRisk">%2$s\u2003风险 %1$s</string>
+    <string name="settleReviewRestRiskEnd">%2$s\u2003风险 %1$s。</string>
     <string name="settleReviewUncovered">它不涵盖待合并的版本 %1$s。</string>
     <string name="settleRunRest">在 %2$s 请求的运行 %3$s，应用正在关注；%1$s读取</string>
     <string name="settleRunningFor">已运行 %1$s</string>
@@ -10631,6 +10633,10 @@
     <string name="uiTaskResourceMemoryGb">%1$s GB 内存</string>
     <string name="uiTaskResourceMemoryMb">%1$s MB 内存</string>
     <string name="uiTaskResourceRun">运行</string>
+    <string name="uiTaskResourceRunAhead">前面还有 %1$s 个</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="other">%2$s 个处理器\u2003申报 %1$s GB</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">等待磁盘空间\u2003空闲 %1$s GB</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="other">排在最前\u2003空闲 %2$s 个处理器和 %1$s GB</item>
@@ -10642,7 +10648,7 @@
         <item quantity="other">%1$s 上的命令已结束\u2003剩余 %2$s 个进程</item>
     </plurals>
     <plurals name="uiTaskResourceRunProgramEndedHere">
-        <item quantity="other">这台电脑上的命令已结束 · 剩余 %1$s 个进程</item>
+        <item quantity="other">这台电脑上的命令已结束\u2003剩余 %1$s 个进程</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">没有读数</string>
     <string name="uiTaskResourceRunRunning">正在 %1$s 上运行</string>

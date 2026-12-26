@@ -1,4 +1,5 @@
 import { FACT_GAP } from "@shared/factGap";
+import { inLanguage } from "@shared/i18n/current";
 import { formatNumber } from "@shared/i18n/format";
 import { SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import * as m from "@shared/i18n/messages.generated";
@@ -391,11 +392,11 @@ export function pressureLine(
     undefined,
   );
   if (!other) return `${heading}${FACT_GAP}Task use unavailable`;
-  if (!runaway && other.residentBytes > (top?.residentBytes ?? 0))
-    return `${heading}${FACT_GAP}Programs not linked to open tasks use the most: ${taskResourceWords(other)}`;
+  if (!runaway && memoryHeld(other) > (top ? memoryHeld(top) : 0))
+    return `${heading}${FACT_GAP}Programs not linked to open tasks use the most: ${englishUse(other)}`;
   if (!top) return heading;
   const who = tasks.length === 1 ? top.key : `${top.key} uses the most of ${tasks.length} tasks`;
-  return `${heading}${FACT_GAP}${who}: ${taskResourceWords(top)}`;
+  return `${heading}${FACT_GAP}${who}: ${englishUse(top)}`;
 }
 
 type ProcessShare = Extract<ProcessResources, { status: "sampled" }>["other"];

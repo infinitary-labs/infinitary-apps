@@ -179,6 +179,14 @@
   "uiTaskResourceMemoryGb": "{size} GB paměti",
   "uiTaskResourceMemoryMb": "{size} MB paměti",
   "uiTaskResourceRun": "Běh",
+  "uiTaskResourceRunAhead": "před ním: {ahead}",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "one": "{processors} procesor\u2003deklarováno {memory} GB",
+    "few": "{processors} procesory\u2003deklarováno {memory} GB",
+    "many": "{processors} procesoru\u2003deklarováno {memory} GB",
+    "other": "{processors} procesorů\u2003deklarováno {memory} GB"
+  },
   "uiTaskResourceRunDisk": "čeká na místo na disku\u2003volno: {space} GB",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -199,10 +207,10 @@
   },
   "uiTaskResourceRunProgramEndedHere": {
     "plural": "processes",
-    "one": "Program na tomto počítači skončil · zbývá {processes} proces",
-    "few": "Program na tomto počítači skončil · zbývají {processes} procesy",
-    "many": "Program na tomto počítači skončil · zbývá {processes} procesu",
-    "other": "Program na tomto počítači skončil · zbývá {processes} procesů"
+    "one": "Program na tomto počítači skončil\u2003zbývá {processes} proces",
+    "few": "Program na tomto počítači skončil\u2003zbývají {processes} procesy",
+    "many": "Program na tomto počítači skončil\u2003zbývá {processes} procesu",
+    "other": "Program na tomto počítači skončil\u2003zbývá {processes} procesů"
   },
   "uiTaskResourceRunReadingsUnavailable": "údaje nejsou k dispozici",
   "uiTaskResourceRunRunning": "Běží na počítači {computer}",

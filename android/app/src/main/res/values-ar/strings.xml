@@ -1056,7 +1056,7 @@
     <string name="cardBrowserGoogleRefused">ترفض Google تسجيل الدخول في المتصفحات المدمجة في التطبيقات. حين يكون Google Chrome على حاسوب المتصفح، تستخدمه متصفحات المهام.</string>
     <string name="cardBrowserGoogleRefusedHeld">ترفض Google تسجيل الدخول في المتصفحات المدمجة في التطبيقات. ثبّت Google Chrome على حاسوب المتصفح، ثم أعد التحكم.</string>
     <string name="cardBrowserHandFailed">تعذّر على %1$s تسليم المتصفح الآن.</string>
-    <string name="cardBrowserHidePage">إخفاء هذه الصفحة عن فرد الطاقم · لصفحة تعرض مفتاحًا أو رمزًا جديدًا</string>
+    <string name="cardBrowserHidePage">إخفاء هذه الصفحة عن فرد الطاقم\u2003لصفحة تعرض مفتاحًا أو رمزًا جديدًا</string>
     <string name="cardBrowserHttpUpdate">يحتاج Infinitary على الكمبيوتر الذي يعمل عليه هذا المتصفح إلى تحديث قبل أن يتمكن من فتح موقع عبر http.</string>
     <string name="cardBrowserManage">إدارة</string>
     <string name="cardBrowserMore">المزيد</string>
@@ -1578,10 +1578,10 @@
     <string name="cardRecordProjectRepository">%1$s\u2003%2$s</string>
     <string name="cardRecordRunsOn">تعمل على</string>
     <string name="cardRecordSpend">الإنفاق</string>
-    <string name="cardRecordSpendDetailApp">تقديري · يشمل كل الأجزاء · حد التطبيق</string>
-    <string name="cardRecordSpendDetailProject">تقديري · يشمل كل الأجزاء · حد المشروع</string>
-    <string name="cardRecordSpendDetailTask">تقديري · يشمل كل الأجزاء · حد المهمة</string>
-    <string name="cardRecordSpendNoLimit">%1$s · بلا حد</string>
+    <string name="cardRecordSpendDetailApp">تقديري\u2003يشمل كل الأجزاء\u2003حد التطبيق</string>
+    <string name="cardRecordSpendDetailProject">تقديري\u2003يشمل كل الأجزاء\u2003حد المشروع</string>
+    <string name="cardRecordSpendDetailTask">تقديري\u2003يشمل كل الأجزاء\u2003حد المهمة</string>
+    <string name="cardRecordSpendNoLimit">%1$s\u2003بلا حد</string>
     <string name="cardRecordSpendOfLimit">%2$s من %1$s</string>
     <plurals name="cardRecordSpendUnpriced">
         <item quantity="zero">%1$s رد بلا سعر</item>
@@ -4321,8 +4321,8 @@
     <string name="nowPanelBoardAskQueue">البدء تلقائيًا؟ يمكن أن تبدأ %1$s فورًا وتستهلك من رصيد باقتك.</string>
     <string name="nowPanelBoardAskStart">بدء %1$s الآن؟ تستهلك من رصيد باقتك، ويُتحقق أولًا مجددًا مما تنتظره.</string>
     <string name="nowPanelBoardAskStartAgain">بدء %1$s من جديد؟ يواصل فرد الطاقم في المحادثة نفسها ويستهلك من رصيد باقتك.</string>
-    <string name="nowPanelBoardAskedAt">طلبتَ · %1$s</string>
-    <string name="nowPanelBoardAsksHint">الأسهم للتنقل · %1$s للفتح</string>
+    <string name="nowPanelBoardAskedAt">طلبتَ\u2003%1$s</string>
+    <string name="nowPanelBoardAsksHint">الأسهم للتنقل\u2003%1$s للفتح</string>
     <plurals name="nowPanelBoardAsksLabel">
         <item quantity="zero">طلباتك، %1$s رسالة</item>
         <item quantity="one">طلباتك، %1$s رسالة</item>
@@ -4360,6 +4360,7 @@
     <string name="nowPanelBoardEarlierCapped">يتوقف البحث عند أحدث نتائجه. اكتب المزيد من معرّف أو عنوان لتضييقها.</string>
     <string name="nowPanelBoardEarlierReading">جارٍ البحث عن مهام أقدم…</string>
     <string name="nowPanelBoardEarlierUnavailable">النتائج الأقدم غير متاحة الآن. لا تزال «تمّت، آخر 7 أيام» تعرض مهام هذا الأسبوع.</string>
+    <string name="nowPanelBoardEmptyAsks">لا توجد لأيٍّ من رسائلك مهام على اللوحة</string>
     <string name="nowPanelBoardEmptyBacklog">لا شيء في المهام المؤجلة</string>
     <string name="nowPanelBoardEmptyDropped">لم يُسقط شيء هذا الأسبوع</string>
     <string name="nowPanelBoardEmptyEarlier">لا توجد مهام أقدم مطابقة</string>
@@ -4449,8 +4450,8 @@
     <string name="nowPanelBoardReadOnly">للقراءة فقط</string>
     <string name="nowPanelBoardReleaseInApp">في تطبيقك</string>
     <string name="nowPanelBoardReleaseNone">ليس في أي إصدار بعد</string>
-    <string name="nowPanelBoardReleaseNotInApp">ليس في تطبيقك بعد · لديك %1$s</string>
-    <string name="nowPanelBoardReleaseNotOn">في تطبيقك · ليس بعد على %1$s</string>
+    <string name="nowPanelBoardReleaseNotInApp">ليس في تطبيقك بعد\u2003لديك %1$s</string>
+    <string name="nowPanelBoardReleaseNotOn">في تطبيقك\u2003ليس بعد على %1$s</string>
     <string name="nowPanelBoardReleaseTag">في %1$s</string>
     <plurals name="nowPanelBoardShowAll">
         <item quantity="zero">عرض الكل (%1$s)</item>
@@ -8466,6 +8467,7 @@
     <string name="settingsDevicesAddedRemoveFailed">تعذّرت إزالة هذا العنوان. يُرجى المحاولة مرة أخرى.</string>
     <string name="settingsDevicesAddedRemoveNamed">إزالة %1$s</string>
     <string name="settingsDevicesAddedSay">تجرّب أجهزتك هذه بعد عناوين %1$s، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.</string>
+    <string name="settingsDevicesAddedSayHere">تجرّب أجهزتك هذه بعد عناوين هذا الحاسوب، الذي لا يستمع عليها: كل عنوان يصل إليه عبر شيء في المنتصف، مثل منفذ مُعاد توجيهه.</string>
     <string name="settingsDevicesAddingDetail">حاسوب\u2003%1$s</string>
     <string name="settingsDevicesAddressAddSay">العنوان الذي تستخدمه معه عبر SSH. %1$s</string>
     <string name="settingsDevicesAddressAddSayAs">العنوان الذي تستخدمه معه عبر SSH، باسم %2$s. %1$s</string>
@@ -9023,7 +9025,8 @@
     <string name="settingsGeneralDictationDescription">اضغط المفتاح أو اضغط عليه مطولًا لتتحدث. يُحوَّل كلامك إلى نص على %1$s.</string>
     <string name="settingsGeneralDictationKey">مفتاح الإملاء</string>
     <string name="settingsGeneralDictationOnView">اضغط على المفتاح أو اضغط عليه مطولًا للإملاء. لا يغادر الصوت هذا الحاسوب، ولا يسري إعداد المفتاح وزر التشغيل إلا عليه.</string>
-    <string name="settingsGeneralDictationPicking">اضغط %1$s ليصبح المفتاح الذي تضغط عليه مطولًا للإملاء. Esc يُبقي %2$s.</string>
+    <string name="settingsGeneralDictationPicking">اضغط %1$s الأيمن أو %3$s الأيمن أو %4$s الأيمن ليصبح المفتاح الذي تضغط عليه مطولًا للإملاء. Esc يُبقي %2$s الأيمن.</string>
+    <string name="settingsGeneralDictationPickingKey">اضغط مفتاحًا…</string>
     <string name="settingsGeneralDictationRight">الأيمن</string>
     <string name="settingsGeneralFirstMateModel">نموذج نائب القبطان</string>
     <string name="settingsGeneralFirstMateModelAccount">نموذج نائب القبطان وحسابه</string>
@@ -9213,7 +9216,7 @@
     <string name="settingsHooksCallsWeb">قراءة الويب</string>
     <string name="settingsHooksCallsWrite">الملفات الجديدة</string>
     <string name="settingsHooksChangedNote">تغيّر هذا الخطاف منذ أن شغّلته. تبقى النسخة التي وافقت عليها، أدناه، تعمل حتى تشغّله مجددًا.</string>
-    <string name="settingsHooksDescription">شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده، على كل نموذج. يمكن للخطاف أن يوقف الاستدعاء أو أن يجعل نتيجته فاشلة. لا يعمل شيء حتى تشغّل خطافًا أدناه.</string>
+    <string name="settingsHooksDescription">شغّل خطافات Claude Code الخاصة بك قبل كل استدعاء من أفراد الطاقم وبعده.</string>
     <string name="settingsHooksFile">%2$s\u2003%1$s</string>
     <string name="settingsHooksFileNotText">هذا الملف ليس نصًا.</string>
     <string name="settingsHooksFileUnreadable">تعذّرت قراءة هذا الملف.</string>
@@ -9390,7 +9393,6 @@
     <string name="settingsKeepHomeSay">يقول %1$s أيضًا إنه يشغّل نائب القبطان، برقم هذا الحاسوب نفسه.</string>
     <string name="settingsKeepHomeWaits">ينتظر الدمج والدفع واستخدام الأسرار حتى تُبقي على واحد. الذي لا تُبقي عليه يتوقف عن تشغيل نائب القبطان ويحتفظ بنسخة من الآخر.</string>
     <string name="settingsKeyboardAddBeside">إضافة بجانب المفاتيح الأخرى</string>
-    <string name="settingsKeyboardAnywhere">في أي مكان</string>
     <string name="settingsKeyboardCallMute">كتم صوت المكالمة من أي تطبيق</string>
     <string name="settingsKeyboardCallMuteChangeLabel">تغيير المفتاح الذي يكتم صوت المكالمة من أي تطبيق</string>
     <string name="settingsKeyboardCallMuteDescription">أثناء المكالمة، اضغط %1$s في أي تطبيق، حتى في لعبة بملء الشاشة، لكتم الميكروفون أو إعادة تشغيله. يعمل ما دام إظهار البطاقات فوق التطبيقات الأخرى مفعّلًا.</string>
@@ -9954,7 +9956,7 @@
     <string name="settingsPolicyRemoteKindUsers">المستخدمون الآخرون على هذا الحاسوب</string>
     <string name="settingsPolicyRemoteKindWindows">نوافذ الحواسيب الأخرى</string>
     <string name="settingsPolicyRemoteKindWork">العمل على الحواسيب الأخرى</string>
-    <string name="settingsPolicyRemoteLine">%2$s · %3$s: %1$s</string>
+    <string name="settingsPolicyRemoteLine">%2$s\u2003%3$s: %1$s</string>
     <string name="settingsPolicyRemoteOff">متوقفة. لا يصل إلى نائب القبطان إلا نافذة هذا الحاسوب وسطر أوامره.</string>
     <string name="settingsPolicyReporting">تقارير الاستخدام والأخطاء</string>
     <string name="settingsPolicyReportingTo">تُرسل إلى %1$s، وهو ما تحدده إعدادات Claude Code الخاصة بمؤسستك.</string>
@@ -11040,7 +11042,6 @@
     <string name="settingsUsageDailyChartTokens">مجاميع الرموز اليومية للمدة المحددة</string>
     <string name="settingsUsageDailyChartUsd">مجاميع الدولارات التقديرية اليومية للمدة المحددة</string>
     <string name="settingsUsageDailyHeading">الاستخدام اليومي</string>
-    <string name="settingsUsageDailyPartial">%1$s\u2003اليوم غير مكتمل</string>
     <string name="settingsUsageDailyValues">القيم اليومية</string>
     <string name="settingsUsageDayValue">%1$s: %2$s</string>
     <string name="settingsUsageEmptyLead">يظهر الاستخدام بعد أن يُنهي نائب القبطان أو فرد من الطاقم ردًّا من نموذج.</string>
@@ -11353,12 +11354,12 @@
     <string name="settleChecksLabel">الفحوصات</string>
     <string name="settleChecksNotRead">لم تُقرأ بعد</string>
     <string name="settleChecksQueuedFor">بانتظار دوره في طابور CI منذ %1$s</string>
-    <string name="settleChecksRestAfter">%1$s بعد %2$s · البدء %4$s · القراءة %3$s</string>
-    <string name="settleChecksRestCounts">%1$s · القراءة %2$s</string>
-    <string name="settleChecksRestFor">%1$s منذ %2$s · البدء %4$s · القراءة %3$s</string>
-    <string name="settleChecksRestIn">%1$s خلال %2$s · البدء %4$s · القراءة %3$s</string>
+    <string name="settleChecksRestAfter">%1$s بعد %2$s\u2003البدء %4$s\u2003القراءة %3$s</string>
+    <string name="settleChecksRestCounts">%1$s\u2003القراءة %2$s</string>
+    <string name="settleChecksRestFor">%1$s منذ %2$s\u2003البدء %4$s\u2003القراءة %3$s</string>
+    <string name="settleChecksRestIn">%1$s خلال %2$s\u2003البدء %4$s\u2003القراءة %3$s</string>
     <string name="settleChecksRestRead">القراءة %1$s</string>
-    <string name="settleChecksRestStarted">البدء %2$s · القراءة %1$s</string>
+    <string name="settleChecksRestStarted">البدء %2$s\u2003القراءة %1$s</string>
     <string name="settleCouldNotDiscard">تعذّر التجاهل: %1$s</string>
     <string name="settleDiscardedPullOpen">تم التجاهل. لا يزال طلب السحب الخاص بها مفتوحًا حيث يُستضاف المشروع: %1$s</string>
     <string name="settleDiscardedPullOpenThen">تم التجاهل. لا يزال طلب السحب الخاص بها مفتوحًا حيث يُستضاف المشروع: %2$s. %1$s</string>
@@ -11438,11 +11439,12 @@
     <string name="settleIntoBranch">إلى الفرع %1$s</string>
     <string name="settleLinesGenerated">%1$s مولّدة</string>
     <string name="settleLinesGeneratedRest">%1$s في ملفات مولّدة</string>
-    <string name="settleLinesRest">+%1$s مضافة · −%2$s محذوفة</string>
+    <string name="settleLinesRest">+%1$s مضافة\u2003−%2$s محذوفة</string>
     <string name="settleMerging">جارٍ الدمج</string>
     <string name="settleMergingAfterTurn">سيتم الدمج بعد أن ينهي فرد الطاقم ما يفعله</string>
     <string name="settleMergingChange">جارٍ دمج %1$s</string>
     <string name="settleMergingChangeAfterTurn">سيُدمج %1$s بعد أن ينهي فرد الطاقم ما يفعله</string>
+    <string name="settleOverrideLabel">استثناء</string>
     <string name="settleProblemConflict">تتعارض مع عمل أحدث في المشروع - على فرد الطاقم الخاص بها أن يحدّثها بآخر التغييرات</string>
     <string name="settleProblemDetachedHead">مشروعك ليس على فرع له اسم - انتقل إلى فرع أولًا</string>
     <string name="settleProblemHostRefused">لم يسمح مستضيف المشروع بذلك - اطلب إذن الوصول من مالك المشروع</string>
@@ -11466,11 +11468,11 @@
     <string name="settleReviewPassed">اجتازت</string>
     <string name="settleReviewRestAt">%2$s %1$s</string>
     <string name="settleReviewRestAtEnd">%2$s %1$s.</string>
-    <string name="settleReviewRestAtRisk">%3$s %1$s · المخاطر %2$s</string>
-    <string name="settleReviewRestAtRiskEnd">%3$s %1$s · المخاطر %2$s.</string>
+    <string name="settleReviewRestAtRisk">%3$s %1$s\u2003المخاطر %2$s</string>
+    <string name="settleReviewRestAtRiskEnd">%3$s %1$s\u2003المخاطر %2$s.</string>
     <string name="settleReviewRestEnd">%1$s.</string>
-    <string name="settleReviewRestRisk">%2$s · المخاطر %1$s</string>
-    <string name="settleReviewRestRiskEnd">%2$s · المخاطر %1$s.</string>
+    <string name="settleReviewRestRisk">%2$s\u2003المخاطر %1$s</string>
+    <string name="settleReviewRestRiskEnd">%2$s\u2003المخاطر %1$s.</string>
     <string name="settleReviewUncovered">لا تشمل %1$s، النسخة المعروضة.</string>
     <string name="settleRunRest">التشغيل المطلوب %3$s على %2$s، ويراقبه التطبيق؛ قُرئ %1$s</string>
     <string name="settleRunningFor">قيد التشغيل منذ %1$s</string>
@@ -12371,6 +12373,15 @@
     <string name="uiTaskResourceMemoryGb">الذاكرة: %1$s غيغابايت</string>
     <string name="uiTaskResourceMemoryMb">الذاكرة: %1$s ميغابايت</string>
     <string name="uiTaskResourceRun">التشغيل</string>
+    <string name="uiTaskResourceRunAhead">أمامه في الدور: %1$s</string>
+    <plurals name="uiTaskResourceRunDeclared">
+        <item quantity="zero">%2$s معالج\u2003%1$s غيغابايت مُعلنة</item>
+        <item quantity="one">%2$s معالج\u2003%1$s غيغابايت مُعلنة</item>
+        <item quantity="two">%2$s معالج\u2003%1$s غيغابايت مُعلنة</item>
+        <item quantity="few">%2$s معالج\u2003%1$s غيغابايت مُعلنة</item>
+        <item quantity="many">%2$s معالج\u2003%1$s غيغابايت مُعلنة</item>
+        <item quantity="other">%2$s معالج\u2003%1$s غيغابايت مُعلنة</item>
+    </plurals>
     <string name="uiTaskResourceRunDisk">بانتظار مساحة على القرص\u2003المتاح: %1$s غيغابايت</string>
     <plurals name="uiTaskResourceRunFree">
         <item quantity="zero">الأول في الدور\u2003المتاح: %2$s معالج و%1$s غيغابايت</item>
@@ -12392,12 +12403,12 @@
         <item quantity="other">انتهى البرنامج على %1$s\u2003بقيت %2$s عملية</item>
     </plurals>
     <plurals name="uiTaskResourceRunProgramEndedHere">
-        <item quantity="zero">انتهى البرنامج على هذا الحاسوب · بقيت %1$s عملية</item>
-        <item quantity="one">انتهى البرنامج على هذا الحاسوب · بقيت عملية واحدة</item>
-        <item quantity="two">انتهى البرنامج على هذا الحاسوب · بقيت عمليتان</item>
-        <item quantity="few">انتهى البرنامج على هذا الحاسوب · بقيت %1$s عمليات</item>
-        <item quantity="many">انتهى البرنامج على هذا الحاسوب · بقيت %1$s عملية</item>
-        <item quantity="other">انتهى البرنامج على هذا الحاسوب · بقيت %1$s عملية</item>
+        <item quantity="zero">انتهى البرنامج على هذا الحاسوب\u2003بقيت %1$s عملية</item>
+        <item quantity="one">انتهى البرنامج على هذا الحاسوب\u2003بقيت عملية واحدة</item>
+        <item quantity="two">انتهى البرنامج على هذا الحاسوب\u2003بقيت عمليتان</item>
+        <item quantity="few">انتهى البرنامج على هذا الحاسوب\u2003بقيت %1$s عمليات</item>
+        <item quantity="many">انتهى البرنامج على هذا الحاسوب\u2003بقيت %1$s عملية</item>
+        <item quantity="other">انتهى البرنامج على هذا الحاسوب\u2003بقيت %1$s عملية</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">القراءات غير متاحة</string>
     <string name="uiTaskResourceRunRunning">يعمل على %1$s</string>

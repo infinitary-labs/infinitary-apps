@@ -1505,7 +1505,7 @@ struct PhoneCardPane: View {
                     ViewThatFits(in: .horizontal) { key; Color.clear.frame(width: 0, height: 0) }.layoutPriority(1)
                 }
             }
-            if let place = card.value["place"].text {
+            if count == nil, let place = card.value["place"].text {
                 Text(place).font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).lineLimit(1).truncationMode(.tail)
                     .layoutPriority(-1).accessibilityIdentifier("card-place")
             }

@@ -1724,7 +1724,7 @@ export function TaskBrowserView({
             </button>
             <span data-browser-sign-ins="" style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>
               {FACT_GAP}
-              {signInCaption(fact, captain, signInPlace(fact, place))}
+              {signInCaption(fact, captain, signInPlace(fact, place), hidePage)}
             </span>
           </div>
           {(refusal || saveWarning || (captain && offNote)) && (

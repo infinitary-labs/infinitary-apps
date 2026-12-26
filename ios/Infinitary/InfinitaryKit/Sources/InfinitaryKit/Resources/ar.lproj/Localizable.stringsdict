@@ -8366,17 +8366,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+      <string>%2$ld معالج %1$@ غيغابايت مُعلنة</string>
       <key>one</key>
-      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+      <string>%2$ld معالج %1$@ غيغابايت مُعلنة</string>
       <key>two</key>
-      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+      <string>%2$ld معالج %1$@ غيغابايت مُعلنة</string>
       <key>few</key>
-      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+      <string>%2$ld معالج %1$@ غيغابايت مُعلنة</string>
       <key>many</key>
-      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+      <string>%2$ld معالج %1$@ غيغابايت مُعلنة</string>
       <key>other</key>
-      <string>%2$ld معالج · %1$@ غيغابايت مُعلنة</string>
+      <string>%2$ld معالج %1$@ غيغابايت مُعلنة</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunFree</key>
@@ -8438,17 +8438,17 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>zero</key>
-      <string>انتهى البرنامج على هذا الحاسوب · بقيت %1$ld عملية</string>
+      <string>انتهى البرنامج على هذا الحاسوب بقيت %1$ld عملية</string>
       <key>one</key>
-      <string>انتهى البرنامج على هذا الحاسوب · بقيت عملية واحدة</string>
+      <string>انتهى البرنامج على هذا الحاسوب بقيت عملية واحدة</string>
       <key>two</key>
-      <string>انتهى البرنامج على هذا الحاسوب · بقيت عمليتان</string>
+      <string>انتهى البرنامج على هذا الحاسوب بقيت عمليتان</string>
       <key>few</key>
-      <string>انتهى البرنامج على هذا الحاسوب · بقيت %1$ld عمليات</string>
+      <string>انتهى البرنامج على هذا الحاسوب بقيت %1$ld عمليات</string>
       <key>many</key>
-      <string>انتهى البرنامج على هذا الحاسوب · بقيت %1$ld عملية</string>
+      <string>انتهى البرنامج على هذا الحاسوب بقيت %1$ld عملية</string>
       <key>other</key>
-      <string>انتهى البرنامج على هذا الحاسوب · بقيت %1$ld عملية</string>
+      <string>انتهى البرنامج على هذا الحاسوب بقيت %1$ld عملية</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

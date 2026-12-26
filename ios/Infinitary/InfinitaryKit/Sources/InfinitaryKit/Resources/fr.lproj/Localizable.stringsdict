@@ -6278,11 +6278,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%2$ld processeur · %1$@ Go déclarés</string>
+      <string>%2$ld processeur %1$@ Go déclarés</string>
       <key>many</key>
-      <string>%2$ld processeurs · %1$@ Go déclarés</string>
+      <string>%2$ld processeurs %1$@ Go déclarés</string>
       <key>other</key>
-      <string>%2$ld processeurs · %1$@ Go déclarés</string>
+      <string>%2$ld processeurs %1$@ Go déclarés</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunFree</key>
@@ -6332,11 +6332,11 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>Programme terminé sur cet ordinateur · %1$ld processus restant</string>
+      <string>Programme terminé sur cet ordinateur %1$ld processus restant</string>
       <key>many</key>
-      <string>Programme terminé sur cet ordinateur · %1$ld processus restants</string>
+      <string>Programme terminé sur cet ordinateur %1$ld processus restants</string>
       <key>other</key>
-      <string>Programme terminé sur cet ordinateur · %1$ld processus restants</string>
+      <string>Programme terminé sur cet ordinateur %1$ld processus restants</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

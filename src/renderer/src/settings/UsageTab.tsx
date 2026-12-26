@@ -1,3 +1,4 @@
+import { FACT_GAP } from "@shared/factGap";
 import * as m from "@shared/i18n/messages.generated";
 import {
   type CostSelection,
@@ -322,21 +323,7 @@ function UsageBody({
         </div>
       ) : (
         <>
-          <div className="fm-usage-readouts">
-            {readouts(summary, unit).map((readout, index) => (
-              <div
-                key={readout.label}
-                className="fm-usage-readout"
-                data-usage-readout={["usage", "finished", "models"][index]}
-              >
-                <span className="fm-usage-readout-label">{readout.label}</span>
-                <span className={`fm-usage-readout-value ${figureFont(readout.value) ?? ""}`}>
-                  {readout.value}
-                </span>
-                <span className="fm-usage-muted">{readout.note}</span>
-              </div>
-            ))}
-          </div>
+          <UsageTotal summary={summary} unit={unit} />
           <DailyUsage summary={summary} unit={unit} />
           <div className="fm-usage-columns">
             <ModelList summary={summary} unit={unit} open={model?.id ?? null} onModel={onModel} />
@@ -938,7 +925,7 @@ export function RecentTasksView({
                   <div className="fm-usage-task-name">
                     <span className="fm-usage-row-name">{each.task.title}</span>
                     <span className="fm-usage-muted">
-                      {each.task.project ? `${each.task.project} · ` : ""}
+                      {each.task.project ? `${each.task.project}${FACT_GAP}` : ""}
                       <span className="fm-usage-mono">
                         <KeyedText text={each.task.key} look="quiet" />
                       </span>

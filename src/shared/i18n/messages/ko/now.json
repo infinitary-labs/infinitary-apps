@@ -10,8 +10,8 @@
   "nowPanelBoardAskQueue": "자동으로 시작할까요? {key}은(는) 바로 시작될 수 있고 사용 한도를 써요.",
   "nowPanelBoardAskStart": "{key}을(를) 지금 시작할까요? 사용 한도를 쓰고, 기다리는 작업은 먼저 다시 확인해요.",
   "nowPanelBoardAskStartAgain": "{key}을(를) 다시 시작할까요? 선원이 같은 대화에서 이어서 하고 사용 한도를 써요.",
-  "nowPanelBoardAskedAt": "요청함 · {when}",
-  "nowPanelBoardAsksHint": "화살표로 이동 · {enter} 열기",
+  "nowPanelBoardAskedAt": "요청함\u2003{when}",
+  "nowPanelBoardAsksHint": "화살표로 이동\u2003{enter} 열기",
   "nowPanelBoardAsksLabel": {
     "plural": "count",
     "other": "내 요청, 메시지 {count}개"
@@ -41,6 +41,7 @@
   "nowPanelBoardEarlierCapped": "검색은 가장 최근 결과까지만 보여 줘요. 키나 제목을 더 입력해 범위를 좁히세요.",
   "nowPanelBoardEarlierReading": "이전 작업을 찾는 중…",
   "nowPanelBoardEarlierUnavailable": "지금은 이전 결과를 볼 수 없어요. “완료, 최근 7일”에는 이번 주 작업이 그대로 나와요.",
+  "nowPanelBoardEmptyAsks": "보드에 작업이 있는 메시지가 없어요",
   "nowPanelBoardEmptyBacklog": "백로그가 비어 있어요",
   "nowPanelBoardEmptyDropped": "이번 주에 중단한 것이 없어요",
   "nowPanelBoardEmptyEarlier": "일치하는 이전 작업이 없어요",
@@ -118,8 +119,8 @@
   "nowPanelBoardReadOnly": "읽기 전용",
   "nowPanelBoardReleaseInApp": "앱에 반영됨",
   "nowPanelBoardReleaseNone": "아직 어느 릴리스에도 없음",
-  "nowPanelBoardReleaseNotInApp": "아직 앱에 없음 · 현재 {version}",
-  "nowPanelBoardReleaseNotOn": "앱에 반영됨 · {names}에는 아직",
+  "nowPanelBoardReleaseNotInApp": "아직 앱에 없음\u2003현재 {version}",
+  "nowPanelBoardReleaseNotOn": "앱에 반영됨\u2003{names}에는 아직",
   "nowPanelBoardReleaseTag": "{tag}에 포함",
   "nowPanelBoardShowAll": {
     "plural": "count",

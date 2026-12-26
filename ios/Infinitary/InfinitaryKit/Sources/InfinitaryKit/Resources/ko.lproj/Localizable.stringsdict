@@ -4858,7 +4858,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>프로세서 %2$ld개 · %1$@GB 선언</string>
+      <string>프로세서 %2$ld개 %1$@GB 선언</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunFree</key>
@@ -4900,7 +4900,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>이 컴퓨터에서 프로그램 종료 · 남은 프로세스 %1$ld개</string>
+      <string>이 컴퓨터에서 프로그램 종료 남은 프로세스 %1$ld개</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

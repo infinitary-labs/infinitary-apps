@@ -1,4 +1,3 @@
-import { FACT_GAP } from "./factGap.ts";
 import { sameRequestLink } from "./forge.ts";
 import {
   englishOf,
@@ -494,7 +493,23 @@ export function overrideCellSaid(holds: readonly string[]): SaidPart {
 }
 
 export function overrideCellWords(holds: readonly OverridableHold[]): string {
-  return holds.map((kind) => HOLDS[kind]?.name ?? "retired hold").join(FACT_GAP);
+  return englishOf(overrideCellSaid(holds));
+}
+
+/**
+ * `overrideWords` as the strip's override cell keeps it for rest, a fact
+ * each window words in its own language; the captain's words stay as they
+ * wrote them. Its list leaves out a retired hold beside one that still
+ * holds, as `holdNames` does.
+ */
+export function overrideRestSaid(override: Pick<HoldOverride, "words" | "holds" | "until">): Said {
+  const known = override.holds.filter((kind) => Object.hasOwn(HOLD_SAID, kind));
+  return said(
+    override.until === "task"
+      ? "recordNoteHostOverrideForTask"
+      : "recordNoteHostOverrideForVersion",
+    { holds: holdsSaid(known.length > 0 ? known : override.holds), words: override.words },
+  );
 }
 
 /**

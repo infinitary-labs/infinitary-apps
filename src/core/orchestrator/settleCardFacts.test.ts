@@ -355,35 +355,35 @@ describe("a merge card's status line (INF-3709)", () => {
     const time = (at: number) => formatTime(at, { hour: "numeric", minute: "2-digit" });
     const de = drawn("de", html);
     expect(de).toContain("Review Anmerkungen");
-    expect(de).toContain("Anmerkungen 5b69b7e · Risiko mittel. one production line moves.");
+    expect(de).toContain("Anmerkungen 5b69b7e Risiko mittel. one production line moves.");
     expect(de).toContain("phone seit 4 Min. eingereiht");
     expect(de).toContain(
       "Angeforderter Lauf 42556230196 bei 5b69b7e, den die App beobachtet; gelesen vor 1 Min.",
     );
-    expect(de).toContain("Überprüfungen erfolgreich · vor 10 Min.");
+    expect(de).toContain("Überprüfungen erfolgreich vor 10 Min.");
     expect(de).toContain(
       inLanguage(
         "de",
         () =>
-          `3 übersprungen · 1 erfolgreich in 7 Min. · gestartet ${time(startedAt)} · gelesen ${time(readAt)}`,
+          `3 übersprungen 1 erfolgreich in 7 Min. gestartet ${time(startedAt)} gelesen ${time(readAt)}`,
       ),
     );
     const titles = inLanguage("de", () => wordSaidBody(html).body);
     expect(titles).toContain(
-      'title="Anmerkungen 5b69b7e · Risiko mittel. one production line moves."',
+      'title="Anmerkungen 5b69b7e\u2003Risiko mittel. one production line moves."',
     );
     const ja = drawn("ja", html);
     expect(ja).toContain("レビュー 指摘あり");
     expect(ja).toContain("phone 4分待機中");
-    expect(ja).toContain("チェック 合格 · 10分前");
-    expect(ja).toContain("指摘あり 5b69b7e · リスク 中。 one production line moves.");
+    expect(ja).toContain("チェック 合格 10分前");
+    expect(ja).toContain("指摘あり 5b69b7e リスク 中。 one production line moves.");
   });
 
   it("keeps every word's English as saved, the words the crew and an English window read", () => {
     const html = inLanguage("de", () => strip());
     expect(inLanguage("en", () => wordSaidBody(html).body)).toBe(html);
     expect(drawn("en", html)).toContain("phone queued for 4m");
-    expect(drawn("en", html)).toContain("Checks passed · 10m ago");
+    expect(drawn("en", html)).toContain("Checks passed 10m ago");
   });
 });
 
@@ -494,7 +494,7 @@ describe("a merge card's other states in the reader's language", () => {
     expect(drawn("ja", html)).toContain("チェック CI のキューで40分待機中");
     const time = (at: number) => formatTime(at, { hour: "numeric", minute: "2-digit" });
     expect(drawn("de", html)).toContain(
-      inLanguage("de", () => `Gestartet ${time(queuedAt)} · gelesen ${time(now - 60_000)}`),
+      inLanguage("de", () => `Gestartet ${time(queuedAt)} gelesen ${time(now - 60_000)}`),
     );
   });
 
@@ -1733,9 +1733,9 @@ describe("a merge card's Lines cell", () => {
   });
 
   it("words the lines on rest in the reader's language", () => {
-    expect(germanRest()).toBe("+1,530 hinzugefügt · −214 gelöscht");
+    expect(germanRest()).toBe("+1,530 hinzugefügt\u2003−214 gelöscht");
     expect(germanRest({ added: 602375, deleted: 2906 })).toBe(
-      "+1,530 hinzugefügt · −214 gelöscht · +602,375 hinzugefügt · −2,906 gelöscht in generierten Dateien",
+      "+1,530 hinzugefügt\u2003−214 gelöscht\u2003+602,375 hinzugefügt\u2003−2,906 gelöscht in generierten Dateien",
     );
   });
 });

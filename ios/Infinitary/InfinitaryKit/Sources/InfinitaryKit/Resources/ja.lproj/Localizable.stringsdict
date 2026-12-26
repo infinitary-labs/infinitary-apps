@@ -4928,7 +4928,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>このコンピューターでプログラム終了 · 残りのプロセス %1$ld 個</string>
+      <string>このコンピューターでプログラム終了 残りのプロセス %1$ld 個</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

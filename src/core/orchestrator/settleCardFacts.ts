@@ -650,7 +650,7 @@ export class SettleFacts {
             : countsSaid;
       const age =
         span?.finishedAt != null
-          ? `<span class="inf-foot-age">${FACT_GAP}${checksFinishedAgo(span.finishedAt, now)}</span>`
+          ? `<span class="inf-foot-age">${FACT_GAP}${saidMark(checksFinishedAgoSaid(span.finishedAt, now))}</span>`
           : "";
       const alone = STANDALONE_CHECK_WORDS.has(word);
       // On rest the counts and how long the checks took lead, unless the
@@ -742,9 +742,14 @@ export class SettleFacts {
                   : verdict,
           ),
           [
-            `${capital(REVIEW_WORDS[review.reviewVerdict])}${review.reviewSha ? ` ${review.reviewSha.slice(0, 7)}` : ""}${review.reviewRisk ? `, risk ${review.reviewRisk}` : ""}${uncovered || sameFiles || review.reviewRiskNote ? "." : ""}`,
-            ...(uncovered
-              ? [`It does not cover ${offered.slice(0, 7)}, the version on offer.`]
+            reviewRestSaid(verdict, review.reviewSha?.slice(0, 7), review.reviewRisk, more),
+            ...(uncovered ? [said("settleReviewUncovered", { head: offered.slice(0, 7) })] : []),
+            ...(sameFiles
+              ? [
+                  offered
+                    ? said("recordReviewSameFilesCovers", { head: offered.slice(0, 7) })
+                    : said("recordReviewSameFilesHere"),
+                ]
               : []),
             ...(review.reviewRiskNote ? [review.reviewRiskNote] : []),
           ],
@@ -889,8 +894,14 @@ export class SettleFacts {
           ? `${changeLinesShortWords(lines.added, lines.deleted)}${FACT_GAP}${saidMark(said("settleLinesGenerated", { lines: changeLinesShortWords(made.added, made.deleted) }))}`
           : changeLinesShortWords(lines.added, lines.deleted),
         made
-          ? `${changeLinesWords(lines.added, lines.deleted)}${FACT_GAP}${englishOf(said("settleLinesGeneratedRest", { lines: changeLinesWords(made.added, made.deleted) }))}`
-          : changeLinesWords(lines.added, lines.deleted),
+          ? [
+              changeLinesSaid(lines.added, lines.deleted),
+              FACT_GAP,
+              said("settleLinesGeneratedRest", {
+                lines: changeLinesSaid(made.added, made.deleted),
+              }),
+            ]
+          : [changeLinesSaid(lines.added, lines.deleted)],
       );
     }
     // What merging changes in the repository's own rules (docs/project-files.md,
@@ -1475,7 +1486,7 @@ const RISK_SAID = {
 
 /**
  * A review's verdict on rest, with the version it read and its risk where
- * they are known, `Passed 0123456 · risk low`, ending its sentence when
+ * they are known, `Passed 0123456  risk low`, ending its sentence when
  * more follows it (`more`).
  */
 function reviewRestSaid(

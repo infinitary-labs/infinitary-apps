@@ -4886,7 +4886,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>%2$ld 個處理器 · 申報 %1$@ GB</string>
+      <string>%2$ld 個處理器 申報 %1$@ GB</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunFree</key>
@@ -4928,7 +4928,7 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>這台電腦上的命令已結束 · 剩餘 %1$ld 個處理程序</string>
+      <string>這台電腦上的命令已結束 剩餘 %1$ld 個處理程序</string>
     </dict>
   </dict>
   <key>uiTaskResourceRunWaited</key>

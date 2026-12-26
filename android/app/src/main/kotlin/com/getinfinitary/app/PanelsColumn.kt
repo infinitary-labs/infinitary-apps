@@ -131,7 +131,7 @@ private fun PanelSection(model: PanelsModel, panel: PhonePanel, page: PanelPage,
         // shows only while its body does (`headerButtons`).
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                panel.title, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                panel.shownTitle, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.heightIn(min = 48.dp).clickable(onClick = fold).padding(vertical = 16.dp)
                     .testTag("panel-header-${panel.id}").semantics { stateDescription = if (folded) "folded" else "open" },
             )

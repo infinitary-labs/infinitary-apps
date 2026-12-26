@@ -29301,37 +29301,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardBrowserHidePage() {
     switch (currentLanguage()) {
       case "ar":
-        return `إخفاء هذه الصفحة عن فرد الطاقم · لصفحة تعرض مفتاحًا أو رمزًا جديدًا`;
+        return `إخفاء هذه الصفحة عن فرد الطاقم لصفحة تعرض مفتاحًا أو رمزًا جديدًا`;
       case "cs":
-        return `Skrýt tuto stránku před členem posádky · pro stránku, která ukazuje nový klíč nebo kód`;
+        return `Skrýt tuto stránku před členem posádky pro stránku, která ukazuje nový klíč nebo kód`;
       case "de":
-        return `Diese Seite vor dem Crewmitglied verbergen · für eine Seite, die einen neuen Schlüssel oder Code zeigt`;
+        return `Diese Seite vor dem Crewmitglied verbergen für eine Seite, die einen neuen Schlüssel oder Code zeigt`;
       case "es":
-        return `Ocultar esta página al tripulante · para una página que muestra una clave o un código nuevos`;
+        return `Ocultar esta página al tripulante para una página que muestra una clave o un código nuevos`;
       case "fr":
-        return `Masquer cette page à l’équipier · pour une page qui affiche une nouvelle clé ou un nouveau code`;
+        return `Masquer cette page à l’équipier pour une page qui affiche une nouvelle clé ou un nouveau code`;
       case "ja":
-        return `このページを乗組員に見せない · 新しいキーやコードが表示されているページ向け`;
+        return `このページを乗組員に見せない 新しいキーやコードが表示されているページ向け`;
       case "ko":
-        return `선원에게 이 페이지 숨기기 · 새 키나 코드가 표시된 페이지용`;
+        return `선원에게 이 페이지 숨기기 새 키나 코드가 표시된 페이지용`;
       case "pl":
-        return `Ukryj tę stronę przed członkiem załogi · dla strony, która pokazuje nowy klucz lub kod`;
+        return `Ukryj tę stronę przed członkiem załogi dla strony, która pokazuje nowy klucz lub kod`;
       case "pt-BR":
-        return `Ocultar esta página do tripulante · para uma página que mostra uma chave ou um código novo`;
+        return `Ocultar esta página do tripulante para uma página que mostra uma chave ou um código novo`;
       case "ru":
-        return `Скрыть эту страницу от члена экипажа · для страницы, где показан новый ключ или код`;
+        return `Скрыть эту страницу от члена экипажа для страницы, где показан новый ключ или код`;
       case "vi":
-        return `Ẩn trang này với thủy thủ · dành cho trang hiển thị khóa hoặc mã mới`;
+        return `Ẩn trang này với thủy thủ dành cho trang hiển thị khóa hoặc mã mới`;
       case "zh-Hans":
-        return `对船员隐藏此网页 · 适用于显示新密钥或新代码的网页`;
+        return `对船员隐藏此网页 适用于显示新密钥或新代码的网页`;
       case "zh-Hant":
-        return `對船員隱藏這個網頁 · 適用於顯示新金鑰或新代碼的網頁`;
+        return `對船員隱藏這個網頁 適用於顯示新金鑰或新代碼的網頁`;
       case "en-XA":
-        return `[Ĥîðé ţĥîš þáĝé ƒŕöɱ ţĥé çŕéŵɱáţé · ƒöŕ á þáĝé ţĥáţ šĥöŵš á ñéŵ ķéý öŕ çöðé ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Ĥîðé ţĥîš þáĝé ƒŕöɱ ţĥé çŕéŵɱáţé ƒöŕ á þáĝé ţĥáţ šĥöŵš á ñéŵ ķéý öŕ çöðé ~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Hide this page from the crewmate · for a page that shows a new key or code‬`;
+        return `‮Hide this page from the crewmate for a page that shows a new key or code‬`;
     }
-    return `Hide this page from the crewmate · for a page that shows a new key or code`;
+    return `Hide this page from the crewmate for a page that shows a new key or code`;
   }
   function cardBrowserHttpUpdate() {
     switch (currentLanguage()) {
@@ -44317,143 +44317,143 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function cardRecordSpendDetailApp() {
     switch (currentLanguage()) {
       case "ar":
-        return `تقديري · يشمل كل الأجزاء · حد التطبيق`;
+        return `تقديري يشمل كل الأجزاء حد التطبيق`;
       case "cs":
-        return `Odhad · Včetně všech částí · Limit aplikace`;
+        return `Odhad Včetně všech částí Limit aplikace`;
       case "de":
-        return `Geschätzt · Alle Teile eingerechnet · Grenze der App`;
+        return `Geschätzt Alle Teile eingerechnet Grenze der App`;
       case "es":
-        return `Estimado · Incluye todas las partes · Límite de la app`;
+        return `Estimado Incluye todas las partes Límite de la app`;
       case "fr":
-        return `Estimation · Toutes les parties comprises · Plafond de l’app`;
+        return `Estimation Toutes les parties comprises Plafond de l’app`;
       case "ja":
-        return `推定 · すべてのパートを含む · アプリの上限`;
+        return `推定 すべてのパートを含む アプリの上限`;
       case "ko":
-        return `추정 · 모든 부분 포함 · 앱 한도`;
+        return `추정 모든 부분 포함 앱 한도`;
       case "pl":
-        return `Szacunek · Obejmuje wszystkie części · Limit aplikacji`;
+        return `Szacunek Obejmuje wszystkie części Limit aplikacji`;
       case "pt-BR":
-        return `Estimado · Inclui todas as partes · Limite do app`;
+        return `Estimado Inclui todas as partes Limite do app`;
       case "ru":
-        return `Оценка · Включая все части · Лимит приложения`;
+        return `Оценка Включая все части Лимит приложения`;
       case "vi":
-        return `Ước tính · Gồm tất cả các phần · Giới hạn của ứng dụng`;
+        return `Ước tính Gồm tất cả các phần Giới hạn của ứng dụng`;
       case "zh-Hans":
-        return `估算 · 包含所有部分 · 应用上限`;
+        return `估算 包含所有部分 应用上限`;
       case "zh-Hant":
-        return `估計 · 包含所有部分 · 程式上限`;
+        return `估計 包含所有部分 程式上限`;
       case "en-XA":
-        return `[Éšţîɱáţéð · Îñçļûðéš áļļ þáŕţš · Åþþ ļîɱîţ ~~~~~~~~~~~~~~]`;
+        return `[Éšţîɱáţéð Îñçļûðéš áļļ þáŕţš Åþþ ļîɱîţ ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Estimated · Includes all parts · App limit‬`;
+        return `‮Estimated Includes all parts App limit‬`;
     }
-    return `Estimated · Includes all parts · App limit`;
+    return `Estimated Includes all parts App limit`;
   }
   function cardRecordSpendDetailProject() {
     switch (currentLanguage()) {
       case "ar":
-        return `تقديري · يشمل كل الأجزاء · حد المشروع`;
+        return `تقديري يشمل كل الأجزاء حد المشروع`;
       case "cs":
-        return `Odhad · Včetně všech částí · Limit projektu`;
+        return `Odhad Včetně všech částí Limit projektu`;
       case "de":
-        return `Geschätzt · Alle Teile eingerechnet · Grenze des Projekts`;
+        return `Geschätzt Alle Teile eingerechnet Grenze des Projekts`;
       case "es":
-        return `Estimado · Incluye todas las partes · Límite del proyecto`;
+        return `Estimado Incluye todas las partes Límite del proyecto`;
       case "fr":
-        return `Estimation · Toutes les parties comprises · Plafond du projet`;
+        return `Estimation Toutes les parties comprises Plafond du projet`;
       case "ja":
-        return `推定 · すべてのパートを含む · プロジェクトの上限`;
+        return `推定 すべてのパートを含む プロジェクトの上限`;
       case "ko":
-        return `추정 · 모든 부분 포함 · 프로젝트 한도`;
+        return `추정 모든 부분 포함 프로젝트 한도`;
       case "pl":
-        return `Szacunek · Obejmuje wszystkie części · Limit projektu`;
+        return `Szacunek Obejmuje wszystkie części Limit projektu`;
       case "pt-BR":
-        return `Estimado · Inclui todas as partes · Limite do projeto`;
+        return `Estimado Inclui todas as partes Limite do projeto`;
       case "ru":
-        return `Оценка · Включая все части · Лимит проекта`;
+        return `Оценка Включая все части Лимит проекта`;
       case "vi":
-        return `Ước tính · Gồm tất cả các phần · Giới hạn của dự án`;
+        return `Ước tính Gồm tất cả các phần Giới hạn của dự án`;
       case "zh-Hans":
-        return `估算 · 包含所有部分 · 项目上限`;
+        return `估算 包含所有部分 项目上限`;
       case "zh-Hant":
-        return `估計 · 包含所有部分 · 專案上限`;
+        return `估計 包含所有部分 專案上限`;
       case "en-XA":
-        return `[Éšţîɱáţéð · Îñçļûðéš áļļ þáŕţš · Þŕöĵéçţ ļîɱîţ ~~~~~~~~~~~~~~~~]`;
+        return `[Éšţîɱáţéð Îñçļûðéš áļļ þáŕţš Þŕöĵéçţ ļîɱîţ ~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Estimated · Includes all parts · Project limit‬`;
+        return `‮Estimated Includes all parts Project limit‬`;
     }
-    return `Estimated · Includes all parts · Project limit`;
+    return `Estimated Includes all parts Project limit`;
   }
   function cardRecordSpendDetailTask() {
     switch (currentLanguage()) {
       case "ar":
-        return `تقديري · يشمل كل الأجزاء · حد المهمة`;
+        return `تقديري يشمل كل الأجزاء حد المهمة`;
       case "cs":
-        return `Odhad · Včetně všech částí · Limit úkolu`;
+        return `Odhad Včetně všech částí Limit úkolu`;
       case "de":
-        return `Geschätzt · Alle Teile eingerechnet · Grenze der Aufgabe`;
+        return `Geschätzt Alle Teile eingerechnet Grenze der Aufgabe`;
       case "es":
-        return `Estimado · Incluye todas las partes · Límite de la tarea`;
+        return `Estimado Incluye todas las partes Límite de la tarea`;
       case "fr":
-        return `Estimation · Toutes les parties comprises · Plafond de la tâche`;
+        return `Estimation Toutes les parties comprises Plafond de la tâche`;
       case "ja":
-        return `推定 · すべてのパートを含む · タスクの上限`;
+        return `推定 すべてのパートを含む タスクの上限`;
       case "ko":
-        return `추정 · 모든 부분 포함 · 작업 한도`;
+        return `추정 모든 부분 포함 작업 한도`;
       case "pl":
-        return `Szacunek · Obejmuje wszystkie części · Limit zadania`;
+        return `Szacunek Obejmuje wszystkie części Limit zadania`;
       case "pt-BR":
-        return `Estimado · Inclui todas as partes · Limite da tarefa`;
+        return `Estimado Inclui todas as partes Limite da tarefa`;
       case "ru":
-        return `Оценка · Включая все части · Лимит задачи`;
+        return `Оценка Включая все части Лимит задачи`;
       case "vi":
-        return `Ước tính · Gồm tất cả các phần · Giới hạn của tác vụ`;
+        return `Ước tính Gồm tất cả các phần Giới hạn của tác vụ`;
       case "zh-Hans":
-        return `估算 · 包含所有部分 · 任务上限`;
+        return `估算 包含所有部分 任务上限`;
       case "zh-Hant":
-        return `估計 · 包含所有部分 · 任務上限`;
+        return `估計 包含所有部分 任務上限`;
       case "en-XA":
-        return `[Éšţîɱáţéð · Îñçļûðéš áļļ þáŕţš · Ţášķ ļîɱîţ ~~~~~~~~~~~~~~~]`;
+        return `[Éšţîɱáţéð Îñçļûðéš áļļ þáŕţš Ţášķ ļîɱîţ ~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Estimated · Includes all parts · Task limit‬`;
+        return `‮Estimated Includes all parts Task limit‬`;
     }
-    return `Estimated · Includes all parts · Task limit`;
+    return `Estimated Includes all parts Task limit`;
   }
   function cardRecordSpendNoLimit(input2) {
     const spent = input2.spent;
     switch (currentLanguage()) {
       case "ar":
-        return `${spent} · بلا حد`;
+        return `${spent} بلا حد`;
       case "cs":
-        return `${spent} · Bez limitu`;
+        return `${spent} Bez limitu`;
       case "de":
-        return `${spent} · Keine Grenze`;
+        return `${spent} Keine Grenze`;
       case "es":
-        return `${spent} · Sin límite`;
+        return `${spent} Sin límite`;
       case "fr":
-        return `${spent} · Aucun plafond`;
+        return `${spent} Aucun plafond`;
       case "ja":
-        return `${spent} · 上限なし`;
+        return `${spent} 上限なし`;
       case "ko":
-        return `${spent} · 한도 없음`;
+        return `${spent} 한도 없음`;
       case "pl":
-        return `${spent} · Bez limitu`;
+        return `${spent} Bez limitu`;
       case "pt-BR":
-        return `${spent} · Sem limite`;
+        return `${spent} Sem limite`;
       case "ru":
-        return `${spent} · Без лимита`;
+        return `${spent} Без лимита`;
       case "vi":
-        return `${spent} · Không giới hạn`;
+        return `${spent} Không giới hạn`;
       case "zh-Hans":
-        return `${spent} · 不设上限`;
+        return `${spent} 不设上限`;
       case "zh-Hant":
-        return `${spent} · 不設上限`;
+        return `${spent} 不設上限`;
       case "en-XA":
-        return `[${spent} · Ñö ļîɱîţ ~~~~]`;
+        return `[${spent} Ñö ļîɱîţ ~~~]`;
       case "ar-XB":
-        return `${spent}‮ · No limit‬`;
+        return `${spent}‮ No limit‬`;
     }
-    return `${spent} · No limit`;
+    return `${spent} No limit`;
   }
   function cardRecordSpendOfLimit(input2) {
     const limit = input2.limit;
@@ -258931,37 +258931,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const row = input2.row;
     switch (currentLanguage()) {
       case "ar":
-        return `${heading} · ${row}: ${allows}`;
+        return `${heading} ${row}: ${allows}`;
       case "cs":
-        return `${heading} · ${row}: ${allows}`;
+        return `${heading} ${row}: ${allows}`;
       case "de":
-        return `${heading} · ${row}: ${allows}`;
+        return `${heading} ${row}: ${allows}`;
       case "es":
-        return `${heading} · ${row}: ${allows}`;
+        return `${heading} ${row}: ${allows}`;
       case "fr":
-        return `${heading} · ${row} : ${allows}`;
+        return `${heading} ${row} : ${allows}`;
       case "ja":
-        return `${heading} · ${row}：${allows}`;
+        return `${heading} ${row}：${allows}`;
       case "ko":
-        return `${heading} · ${row}: ${allows}`;
+        return `${heading} ${row}: ${allows}`;
       case "pl":
-        return `${heading} · ${row}: ${allows}`;
+        return `${heading} ${row}: ${allows}`;
       case "pt-BR":
-        return `${heading} · ${row}: ${allows}`;
+        return `${heading} ${row}: ${allows}`;
       case "ru":
-        return `${heading} · ${row}: ${allows}`;
+        return `${heading} ${row}: ${allows}`;
       case "vi":
-        return `${heading} · ${row}: ${allows}`;
+        return `${heading} ${row}: ${allows}`;
       case "zh-Hans":
-        return `${heading} · ${row}：${allows}`;
+        return `${heading} ${row}：${allows}`;
       case "zh-Hant":
-        return `${heading} · ${row}：${allows}`;
+        return `${heading} ${row}：${allows}`;
       case "en-XA":
-        return `[${heading} · ${row}: ${allows} ~~]`;
+        return `[${heading} ${row}: ${allows} ~]`;
       case "ar-XB":
-        return `${heading}‮ · ‬${row}‮: ‬${allows}`;
+        return `${heading}‮ ‬${row}‮: ‬${allows}`;
     }
-    return `${heading} · ${row}: ${allows}`;
+    return `${heading} ${row}: ${allows}`;
   }
   function settingsPolicyRemoteOff() {
     switch (currentLanguage()) {
@@ -293522,42 +293522,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Daily usage`;
   }
-  function settingsUsageDailyPartial(input2) {
-    const unit = input2.unit;
-    switch (currentLanguage()) {
-      case "ar":
-        return `${unit} اليوم غير مكتمل`;
-      case "cs":
-        return `${unit} Dnešek je neúplný`;
-      case "de":
-        return `${unit} Heute ist unvollständig`;
-      case "es":
-        return `${unit} Hoy está incompleto`;
-      case "fr":
-        return `${unit} Aujourd’hui est incomplet`;
-      case "ja":
-        return `${unit} 今日はまだ途中です`;
-      case "ko":
-        return `${unit} 오늘은 아직 진행 중`;
-      case "pl":
-        return `${unit} Dzisiejszy dzień jest niepełny`;
-      case "pt-BR":
-        return `${unit} Hoje está incompleto`;
-      case "ru":
-        return `${unit} Сегодняшний день неполный`;
-      case "vi":
-        return `${unit} Hôm nay chưa hết ngày`;
-      case "zh-Hans":
-        return `${unit} 今天尚未结束`;
-      case "zh-Hant":
-        return `${unit} 今天尚未結束`;
-      case "en-XA":
-        return `[${unit} Ţöðáý îš þáŕţîáļ ~~~~~~]`;
-      case "ar-XB":
-        return `${unit}‮ Today is partial‬`;
-    }
-    return `${unit} Today is partial`;
-  }
   function settingsUsageDailyValues() {
     switch (currentLanguage()) {
       case "ar":
@@ -303529,74 +303493,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const started = input2.started;
     switch (currentLanguage()) {
       case "ar":
-        return `${counts} بعد ${duration2} · البدء ${started} · القراءة ${read}`;
+        return `${counts} بعد ${duration2} البدء ${started} القراءة ${read}`;
       case "cs":
-        return `${counts} po ${duration2} · začátek ${started} · načteno ${read}`;
+        return `${counts} po ${duration2} začátek ${started} načteno ${read}`;
       case "de":
-        return `${counts} nach ${duration2} · gestartet ${started} · gelesen ${read}`;
+        return `${counts} nach ${duration2} gestartet ${started} gelesen ${read}`;
       case "es":
-        return `${counts} tras ${duration2} · inicio ${started} · lectura ${read}`;
+        return `${counts} tras ${duration2} inicio ${started} lectura ${read}`;
       case "fr":
-        return `${counts} après ${duration2} · début ${started} · lecture ${read}`;
+        return `${counts} après ${duration2} début ${started} lecture ${read}`;
       case "ja":
-        return `${counts}（${duration2}後に終了） · 開始 ${started} · 取得 ${read}`;
+        return `${counts}（${duration2}後に終了） 開始 ${started} 取得 ${read}`;
       case "ko":
-        return `${counts} · ${duration2} 후 종료 · ${started} 시작 · ${read} 읽음`;
+        return `${counts} ${duration2} 후 종료 ${started} 시작 ${read} 읽음`;
       case "pl":
-        return `${counts} po ${duration2} · start ${started} · odczyt ${read}`;
+        return `${counts} po ${duration2} start ${started} odczyt ${read}`;
       case "pt-BR":
-        return `${counts} após ${duration2} · início ${started} · leitura ${read}`;
+        return `${counts} após ${duration2} início ${started} leitura ${read}`;
       case "ru":
-        return `${counts} через ${duration2} · начало ${started} · прочитано ${read}`;
+        return `${counts} через ${duration2} начало ${started} прочитано ${read}`;
       case "vi":
-        return `${counts} sau ${duration2} · bắt đầu ${started} · đọc ${read}`;
+        return `${counts} sau ${duration2} bắt đầu ${started} đọc ${read}`;
       case "zh-Hans":
-        return `${counts}，运行 ${duration2}后结束 · ${started} 开始 · ${read} 读取`;
+        return `${counts}，运行 ${duration2}后结束 ${started} 开始 ${read} 读取`;
       case "zh-Hant":
-        return `${counts}，執行 ${duration2}後結束 · ${started} 開始 · ${read} 讀取`;
+        return `${counts}，執行 ${duration2}後結束 ${started} 開始 ${read} 讀取`;
       case "en-XA":
-        return `[${counts} áƒţéŕ ${duration2} · šţáŕţéð ${started} · ŕéáð ${read} ~~~~~~~~~]`;
+        return `[${counts} áƒţéŕ ${duration2} šţáŕţéð ${started} ŕéáð ${read} ~~~~~~~~]`;
       case "ar-XB":
-        return `${counts}‮ after ‬${duration2}‮ · started ‬${started}‮ · read ‬${read}`;
+        return `${counts}‮ after ‬${duration2}‮ started ‬${started}‮ read ‬${read}`;
     }
-    return `${counts} after ${duration2} · started ${started} · read ${read}`;
+    return `${counts} after ${duration2} started ${started} read ${read}`;
   }
   function settleChecksRestCounts(input2) {
     const counts = input2.counts;
     const read = input2.read;
     switch (currentLanguage()) {
       case "ar":
-        return `${counts} · القراءة ${read}`;
+        return `${counts} القراءة ${read}`;
       case "cs":
-        return `${counts} · načteno ${read}`;
+        return `${counts} načteno ${read}`;
       case "de":
-        return `${counts} · gelesen ${read}`;
+        return `${counts} gelesen ${read}`;
       case "es":
-        return `${counts} · lectura ${read}`;
+        return `${counts} lectura ${read}`;
       case "fr":
-        return `${counts} · lecture ${read}`;
+        return `${counts} lecture ${read}`;
       case "ja":
-        return `${counts} · 取得 ${read}`;
+        return `${counts} 取得 ${read}`;
       case "ko":
-        return `${counts} · ${read} 읽음`;
+        return `${counts} ${read} 읽음`;
       case "pl":
-        return `${counts} · odczyt ${read}`;
+        return `${counts} odczyt ${read}`;
       case "pt-BR":
-        return `${counts} · leitura ${read}`;
+        return `${counts} leitura ${read}`;
       case "ru":
-        return `${counts} · прочитано ${read}`;
+        return `${counts} прочитано ${read}`;
       case "vi":
-        return `${counts} · đọc ${read}`;
+        return `${counts} đọc ${read}`;
       case "zh-Hans":
-        return `${counts} · ${read} 读取`;
+        return `${counts} ${read} 读取`;
       case "zh-Hant":
-        return `${counts} · ${read} 讀取`;
+        return `${counts} ${read} 讀取`;
       case "en-XA":
-        return `[${counts} · ŕéáð ${read} ~~~]`;
+        return `[${counts} ŕéáð ${read} ~~]`;
       case "ar-XB":
-        return `${counts}‮ · read ‬${read}`;
+        return `${counts}‮ read ‬${read}`;
     }
-    return `${counts} · read ${read}`;
+    return `${counts} read ${read}`;
   }
   function settleChecksRestFor(input2) {
     const counts = input2.counts;
@@ -303605,37 +303569,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const started = input2.started;
     switch (currentLanguage()) {
       case "ar":
-        return `${counts} منذ ${duration2} · البدء ${started} · القراءة ${read}`;
+        return `${counts} منذ ${duration2} البدء ${started} القراءة ${read}`;
       case "cs":
-        return `${counts} již ${duration2} · začátek ${started} · načteno ${read}`;
+        return `${counts} již ${duration2} začátek ${started} načteno ${read}`;
       case "de":
-        return `${counts} seit ${duration2} · gestartet ${started} · gelesen ${read}`;
+        return `${counts} seit ${duration2} gestartet ${started} gelesen ${read}`;
       case "es":
-        return `${counts} durante ${duration2} · inicio ${started} · lectura ${read}`;
+        return `${counts} durante ${duration2} inicio ${started} lectura ${read}`;
       case "fr":
-        return `${counts} depuis ${duration2} · début ${started} · lecture ${read}`;
+        return `${counts} depuis ${duration2} début ${started} lecture ${read}`;
       case "ja":
-        return `${counts}（${duration2}経過） · 開始 ${started} · 取得 ${read}`;
+        return `${counts}（${duration2}経過） 開始 ${started} 取得 ${read}`;
       case "ko":
-        return `${counts} · ${duration2} 경과 · ${started} 시작 · ${read} 읽음`;
+        return `${counts} ${duration2} 경과 ${started} 시작 ${read} 읽음`;
       case "pl":
-        return `${counts} od ${duration2} · start ${started} · odczyt ${read}`;
+        return `${counts} od ${duration2} start ${started} odczyt ${read}`;
       case "pt-BR":
-        return `${counts} há ${duration2} · início ${started} · leitura ${read}`;
+        return `${counts} há ${duration2} início ${started} leitura ${read}`;
       case "ru":
-        return `${counts} уже ${duration2} · начало ${started} · прочитано ${read}`;
+        return `${counts} уже ${duration2} начало ${started} прочитано ${read}`;
       case "vi":
-        return `${counts} được ${duration2} · bắt đầu ${started} · đọc ${read}`;
+        return `${counts} được ${duration2} bắt đầu ${started} đọc ${read}`;
       case "zh-Hans":
-        return `${counts}，已持续 ${duration2} · ${started} 开始 · ${read} 读取`;
+        return `${counts}，已持续 ${duration2} ${started} 开始 ${read} 读取`;
       case "zh-Hant":
-        return `${counts}，已持續 ${duration2} · ${started} 開始 · ${read} 讀取`;
+        return `${counts}，已持續 ${duration2} ${started} 開始 ${read} 讀取`;
       case "en-XA":
-        return `[${counts} ƒöŕ ${duration2} · šţáŕţéð ${started} · ŕéáð ${read} ~~~~~~~~]`;
+        return `[${counts} ƒöŕ ${duration2} šţáŕţéð ${started} ŕéáð ${read} ~~~~~~~]`;
       case "ar-XB":
-        return `${counts}‮ for ‬${duration2}‮ · started ‬${started}‮ · read ‬${read}`;
+        return `${counts}‮ for ‬${duration2}‮ started ‬${started}‮ read ‬${read}`;
     }
-    return `${counts} for ${duration2} · started ${started} · read ${read}`;
+    return `${counts} for ${duration2} started ${started} read ${read}`;
   }
   function settleChecksRestIn(input2) {
     const counts = input2.counts;
@@ -303644,37 +303608,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const started = input2.started;
     switch (currentLanguage()) {
       case "ar":
-        return `${counts} خلال ${duration2} · البدء ${started} · القراءة ${read}`;
+        return `${counts} خلال ${duration2} البدء ${started} القراءة ${read}`;
       case "cs":
-        return `${counts} za ${duration2} · začátek ${started} · načteno ${read}`;
+        return `${counts} za ${duration2} začátek ${started} načteno ${read}`;
       case "de":
-        return `${counts} in ${duration2} · gestartet ${started} · gelesen ${read}`;
+        return `${counts} in ${duration2} gestartet ${started} gelesen ${read}`;
       case "es":
-        return `${counts} en ${duration2} · inicio ${started} · lectura ${read}`;
+        return `${counts} en ${duration2} inicio ${started} lectura ${read}`;
       case "fr":
-        return `${counts} en ${duration2} · début ${started} · lecture ${read}`;
+        return `${counts} en ${duration2} début ${started} lecture ${read}`;
       case "ja":
-        return `${counts}（所要 ${duration2}） · 開始 ${started} · 取得 ${read}`;
+        return `${counts}（所要 ${duration2}） 開始 ${started} 取得 ${read}`;
       case "ko":
-        return `${counts} · ${duration2} 걸림 · ${started} 시작 · ${read} 읽음`;
+        return `${counts} ${duration2} 걸림 ${started} 시작 ${read} 읽음`;
       case "pl":
-        return `${counts} w ${duration2} · start ${started} · odczyt ${read}`;
+        return `${counts} w ${duration2} start ${started} odczyt ${read}`;
       case "pt-BR":
-        return `${counts} em ${duration2} · início ${started} · leitura ${read}`;
+        return `${counts} em ${duration2} início ${started} leitura ${read}`;
       case "ru":
-        return `${counts} за ${duration2} · начало ${started} · прочитано ${read}`;
+        return `${counts} за ${duration2} начало ${started} прочитано ${read}`;
       case "vi":
-        return `${counts} trong ${duration2} · bắt đầu ${started} · đọc ${read}`;
+        return `${counts} trong ${duration2} bắt đầu ${started} đọc ${read}`;
       case "zh-Hans":
-        return `${counts}，用时 ${duration2} · ${started} 开始 · ${read} 读取`;
+        return `${counts}，用时 ${duration2} ${started} 开始 ${read} 读取`;
       case "zh-Hant":
-        return `${counts}，耗時 ${duration2} · ${started} 開始 · ${read} 讀取`;
+        return `${counts}，耗時 ${duration2} ${started} 開始 ${read} 讀取`;
       case "en-XA":
-        return `[${counts} îñ ${duration2} · šţáŕţéð ${started} · ŕéáð ${read} ~~~~~~~~]`;
+        return `[${counts} îñ ${duration2} šţáŕţéð ${started} ŕéáð ${read} ~~~~~~~]`;
       case "ar-XB":
-        return `${counts}‮ in ‬${duration2}‮ · started ‬${started}‮ · read ‬${read}`;
+        return `${counts}‮ in ‬${duration2}‮ started ‬${started}‮ read ‬${read}`;
     }
-    return `${counts} in ${duration2} · started ${started} · read ${read}`;
+    return `${counts} in ${duration2} started ${started} read ${read}`;
   }
   function settleChecksRestRead(input2) {
     const read = input2.read;
@@ -303717,37 +303681,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const started = input2.started;
     switch (currentLanguage()) {
       case "ar":
-        return `البدء ${started} · القراءة ${read}`;
+        return `البدء ${started} القراءة ${read}`;
       case "cs":
-        return `začátek ${started} · načteno ${read}`;
+        return `začátek ${started} načteno ${read}`;
       case "de":
-        return `gestartet ${started} · gelesen ${read}`;
+        return `gestartet ${started} gelesen ${read}`;
       case "es":
-        return `inicio ${started} · lectura ${read}`;
+        return `inicio ${started} lectura ${read}`;
       case "fr":
-        return `début ${started} · lecture ${read}`;
+        return `début ${started} lecture ${read}`;
       case "ja":
-        return `開始 ${started} · 取得 ${read}`;
+        return `開始 ${started} 取得 ${read}`;
       case "ko":
-        return `${started} 시작 · ${read} 읽음`;
+        return `${started} 시작 ${read} 읽음`;
       case "pl":
-        return `start ${started} · odczyt ${read}`;
+        return `start ${started} odczyt ${read}`;
       case "pt-BR":
-        return `início ${started} · leitura ${read}`;
+        return `início ${started} leitura ${read}`;
       case "ru":
-        return `начало ${started} · прочитано ${read}`;
+        return `начало ${started} прочитано ${read}`;
       case "vi":
-        return `bắt đầu ${started} · đọc ${read}`;
+        return `bắt đầu ${started} đọc ${read}`;
       case "zh-Hans":
-        return `${started} 开始 · ${read} 读取`;
+        return `${started} 开始 ${read} 读取`;
       case "zh-Hant":
-        return `${started} 開始 · ${read} 讀取`;
+        return `${started} 開始 ${read} 讀取`;
       case "en-XA":
-        return `[šţáŕţéð ${started} · ŕéáð ${read} ~~~~~~]`;
+        return `[šţáŕţéð ${started} ŕéáð ${read} ~~~~~]`;
       case "ar-XB":
-        return `‮started ‬${started}‮ · read ‬${read}`;
+        return `‮started ‬${started}‮ read ‬${read}`;
     }
-    return `started ${started} · read ${read}`;
+    return `started ${started} read ${read}`;
   }
   function settleCouldNotDiscard(input2) {
     const problem = input2.problem;
@@ -306237,37 +306201,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const deleted = input2.deleted;
     switch (currentLanguage()) {
       case "ar":
-        return `+${added} مضافة · −${deleted} محذوفة`;
+        return `+${added} مضافة −${deleted} محذوفة`;
       case "cs":
-        return `přidáno +${added} · smazáno −${deleted}`;
+        return `přidáno +${added} smazáno −${deleted}`;
       case "de":
-        return `+${added} hinzugefügt · −${deleted} gelöscht`;
+        return `+${added} hinzugefügt −${deleted} gelöscht`;
       case "es":
-        return `+${added} agregadas · −${deleted} eliminadas`;
+        return `+${added} agregadas −${deleted} eliminadas`;
       case "fr":
-        return `+${added} ajoutées · −${deleted} supprimées`;
+        return `+${added} ajoutées −${deleted} supprimées`;
       case "ja":
-        return `+${added} 行追加 · −${deleted} 行削除`;
+        return `+${added} 行追加 −${deleted} 行削除`;
       case "ko":
-        return `+${added}줄 추가 · −${deleted}줄 삭제`;
+        return `+${added}줄 추가 −${deleted}줄 삭제`;
       case "pl":
-        return `dodano +${added} · usunięto −${deleted}`;
+        return `dodano +${added} usunięto −${deleted}`;
       case "pt-BR":
-        return `+${added} adicionadas · −${deleted} excluídas`;
+        return `+${added} adicionadas −${deleted} excluídas`;
       case "ru":
-        return `+${added} добавлено · −${deleted} удалено`;
+        return `+${added} добавлено −${deleted} удалено`;
       case "vi":
-        return `thêm +${added} dòng · xóa −${deleted} dòng`;
+        return `thêm +${added} dòng xóa −${deleted} dòng`;
       case "zh-Hans":
-        return `新增 +${added} 行 · 删除 −${deleted} 行`;
+        return `新增 +${added} 行 删除 −${deleted} 行`;
       case "zh-Hant":
-        return `新增 +${added} 行 · 刪除 −${deleted} 行`;
+        return `新增 +${added} 行 刪除 −${deleted} 行`;
       case "en-XA":
-        return `[+${added} áððéð · −${deleted} ðéļéţéð ~~~~~~~]`;
+        return `[+${added} áððéð −${deleted} ðéļéţéð ~~~~~~]`;
       case "ar-XB":
-        return `‮+‬${added}‮ added · −‬${deleted}‮ deleted‬`;
+        return `‮+‬${added}‮ added −‬${deleted}‮ deleted‬`;
     }
-    return `+${added} added · −${deleted} deleted`;
+    return `+${added} added −${deleted} deleted`;
   }
   function settleMerging() {
     switch (currentLanguage()) {
@@ -307262,37 +307226,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const verdict = input2.verdict;
     switch (currentLanguage()) {
       case "ar":
-        return `${verdict} ${head2} · المخاطر ${risk}`;
+        return `${verdict} ${head2} المخاطر ${risk}`;
       case "cs":
-        return `${verdict} ${head2} · riziko ${risk}`;
+        return `${verdict} ${head2} riziko ${risk}`;
       case "de":
-        return `${verdict} ${head2} · Risiko ${risk}`;
+        return `${verdict} ${head2} Risiko ${risk}`;
       case "es":
-        return `${verdict} ${head2} · riesgo ${risk}`;
+        return `${verdict} ${head2} riesgo ${risk}`;
       case "fr":
-        return `${verdict} ${head2} · risque ${risk}`;
+        return `${verdict} ${head2} risque ${risk}`;
       case "ja":
-        return `${verdict} ${head2} · リスク ${risk}`;
+        return `${verdict} ${head2} リスク ${risk}`;
       case "ko":
-        return `${verdict} ${head2} · 위험도 ${risk}`;
+        return `${verdict} ${head2} 위험도 ${risk}`;
       case "pl":
-        return `${verdict} ${head2} · ryzyko ${risk}`;
+        return `${verdict} ${head2} ryzyko ${risk}`;
       case "pt-BR":
-        return `${verdict} ${head2} · risco ${risk}`;
+        return `${verdict} ${head2} risco ${risk}`;
       case "ru":
-        return `${verdict} ${head2} · риск: ${risk}`;
+        return `${verdict} ${head2} риск: ${risk}`;
       case "vi":
-        return `${verdict} ${head2} · rủi ro ${risk}`;
+        return `${verdict} ${head2} rủi ro ${risk}`;
       case "zh-Hans":
-        return `${verdict} ${head2} · 风险 ${risk}`;
+        return `${verdict} ${head2} 风险 ${risk}`;
       case "zh-Hant":
-        return `${verdict} ${head2} · 風險：${risk}`;
+        return `${verdict} ${head2} 風險：${risk}`;
       case "en-XA":
-        return `[${verdict} ${head2} · ŕîšķ ${risk} ~~~]`;
+        return `[${verdict} ${head2} ŕîšķ ${risk} ~~~]`;
       case "ar-XB":
-        return `${verdict}‮ ‬${head2}‮ · risk ‬${risk}`;
+        return `${verdict}‮ ‬${head2}‮ risk ‬${risk}`;
     }
-    return `${verdict} ${head2} · risk ${risk}`;
+    return `${verdict} ${head2} risk ${risk}`;
   }
   function settleReviewRestAtRiskEnd(input2) {
     const head2 = input2.head;
@@ -307300,37 +307264,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const verdict = input2.verdict;
     switch (currentLanguage()) {
       case "ar":
-        return `${verdict} ${head2} · المخاطر ${risk}.`;
+        return `${verdict} ${head2} المخاطر ${risk}.`;
       case "cs":
-        return `${verdict} ${head2} · riziko ${risk}.`;
+        return `${verdict} ${head2} riziko ${risk}.`;
       case "de":
-        return `${verdict} ${head2} · Risiko ${risk}.`;
+        return `${verdict} ${head2} Risiko ${risk}.`;
       case "es":
-        return `${verdict} ${head2} · riesgo ${risk}.`;
+        return `${verdict} ${head2} riesgo ${risk}.`;
       case "fr":
-        return `${verdict} ${head2} · risque ${risk}.`;
+        return `${verdict} ${head2} risque ${risk}.`;
       case "ja":
-        return `${verdict} ${head2} · リスク ${risk}。`;
+        return `${verdict} ${head2} リスク ${risk}。`;
       case "ko":
-        return `${verdict} ${head2} · 위험도 ${risk}.`;
+        return `${verdict} ${head2} 위험도 ${risk}.`;
       case "pl":
-        return `${verdict} ${head2} · ryzyko ${risk}.`;
+        return `${verdict} ${head2} ryzyko ${risk}.`;
       case "pt-BR":
-        return `${verdict} ${head2} · risco ${risk}.`;
+        return `${verdict} ${head2} risco ${risk}.`;
       case "ru":
-        return `${verdict} ${head2} · риск: ${risk}.`;
+        return `${verdict} ${head2} риск: ${risk}.`;
       case "vi":
-        return `${verdict} ${head2} · rủi ro ${risk}.`;
+        return `${verdict} ${head2} rủi ro ${risk}.`;
       case "zh-Hans":
-        return `${verdict} ${head2} · 风险 ${risk}。`;
+        return `${verdict} ${head2} 风险 ${risk}。`;
       case "zh-Hant":
-        return `${verdict} ${head2} · 風險：${risk}。`;
+        return `${verdict} ${head2} 風險：${risk}。`;
       case "en-XA":
-        return `[${verdict} ${head2} · ŕîšķ ${risk}. ~~~~]`;
+        return `[${verdict} ${head2} ŕîšķ ${risk}. ~~~]`;
       case "ar-XB":
-        return `${verdict}‮ ‬${head2}‮ · risk ‬${risk}‮.‬`;
+        return `${verdict}‮ ‬${head2}‮ risk ‬${risk}‮.‬`;
     }
-    return `${verdict} ${head2} · risk ${risk}.`;
+    return `${verdict} ${head2} risk ${risk}.`;
   }
   function settleReviewRestEnd(input2) {
     const verdict = input2.verdict;
@@ -307373,74 +307337,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const verdict = input2.verdict;
     switch (currentLanguage()) {
       case "ar":
-        return `${verdict} · المخاطر ${risk}`;
+        return `${verdict} المخاطر ${risk}`;
       case "cs":
-        return `${verdict} · riziko ${risk}`;
+        return `${verdict} riziko ${risk}`;
       case "de":
-        return `${verdict} · Risiko ${risk}`;
+        return `${verdict} Risiko ${risk}`;
       case "es":
-        return `${verdict} · riesgo ${risk}`;
+        return `${verdict} riesgo ${risk}`;
       case "fr":
-        return `${verdict} · risque ${risk}`;
+        return `${verdict} risque ${risk}`;
       case "ja":
-        return `${verdict} · リスク ${risk}`;
+        return `${verdict} リスク ${risk}`;
       case "ko":
-        return `${verdict} · 위험도 ${risk}`;
+        return `${verdict} 위험도 ${risk}`;
       case "pl":
-        return `${verdict} · ryzyko ${risk}`;
+        return `${verdict} ryzyko ${risk}`;
       case "pt-BR":
-        return `${verdict} · risco ${risk}`;
+        return `${verdict} risco ${risk}`;
       case "ru":
-        return `${verdict} · риск: ${risk}`;
+        return `${verdict} риск: ${risk}`;
       case "vi":
-        return `${verdict} · rủi ro ${risk}`;
+        return `${verdict} rủi ro ${risk}`;
       case "zh-Hans":
-        return `${verdict} · 风险 ${risk}`;
+        return `${verdict} 风险 ${risk}`;
       case "zh-Hant":
-        return `${verdict} · 風險：${risk}`;
+        return `${verdict} 風險：${risk}`;
       case "en-XA":
-        return `[${verdict} · ŕîšķ ${risk} ~~~]`;
+        return `[${verdict} ŕîšķ ${risk} ~~]`;
       case "ar-XB":
-        return `${verdict}‮ · risk ‬${risk}`;
+        return `${verdict}‮ risk ‬${risk}`;
     }
-    return `${verdict} · risk ${risk}`;
+    return `${verdict} risk ${risk}`;
   }
   function settleReviewRestRiskEnd(input2) {
     const risk = input2.risk;
     const verdict = input2.verdict;
     switch (currentLanguage()) {
       case "ar":
-        return `${verdict} · المخاطر ${risk}.`;
+        return `${verdict} المخاطر ${risk}.`;
       case "cs":
-        return `${verdict} · riziko ${risk}.`;
+        return `${verdict} riziko ${risk}.`;
       case "de":
-        return `${verdict} · Risiko ${risk}.`;
+        return `${verdict} Risiko ${risk}.`;
       case "es":
-        return `${verdict} · riesgo ${risk}.`;
+        return `${verdict} riesgo ${risk}.`;
       case "fr":
-        return `${verdict} · risque ${risk}.`;
+        return `${verdict} risque ${risk}.`;
       case "ja":
-        return `${verdict} · リスク ${risk}。`;
+        return `${verdict} リスク ${risk}。`;
       case "ko":
-        return `${verdict} · 위험도 ${risk}.`;
+        return `${verdict} 위험도 ${risk}.`;
       case "pl":
-        return `${verdict} · ryzyko ${risk}.`;
+        return `${verdict} ryzyko ${risk}.`;
       case "pt-BR":
-        return `${verdict} · risco ${risk}.`;
+        return `${verdict} risco ${risk}.`;
       case "ru":
-        return `${verdict} · риск: ${risk}.`;
+        return `${verdict} риск: ${risk}.`;
       case "vi":
-        return `${verdict} · rủi ro ${risk}.`;
+        return `${verdict} rủi ro ${risk}.`;
       case "zh-Hans":
-        return `${verdict} · 风险 ${risk}。`;
+        return `${verdict} 风险 ${risk}。`;
       case "zh-Hant":
-        return `${verdict} · 風險：${risk}。`;
+        return `${verdict} 風險：${risk}。`;
       case "en-XA":
-        return `[${verdict} · ŕîšķ ${risk}. ~~~]`;
+        return `[${verdict} ŕîšķ ${risk}. ~~~]`;
       case "ar-XB":
-        return `${verdict}‮ · risk ‬${risk}‮.‬`;
+        return `${verdict}‮ risk ‬${risk}‮.‬`;
     }
-    return `${verdict} · risk ${risk}.`;
+    return `${verdict} risk ${risk}.`;
   }
   function settleReviewUncovered(input2) {
     const head2 = input2.head;
@@ -334762,53 +334726,53 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.processors)) {
           case "zero":
-            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+            return `${processors} معالج ${memory} غيغابايت مُعلنة`;
           case "one":
-            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+            return `${processors} معالج ${memory} غيغابايت مُعلنة`;
           case "two":
-            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+            return `${processors} معالج ${memory} غيغابايت مُعلنة`;
           case "few":
-            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+            return `${processors} معالج ${memory} غيغابايت مُعلنة`;
           case "many":
-            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+            return `${processors} معالج ${memory} غيغابايت مُعلنة`;
           default:
-            return `${processors} معالج · ${memory} غيغابايت مُعلنة`;
+            return `${processors} معالج ${memory} غيغابايت مُعلنة`;
         }
       case "cs":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `${processors} procesor · deklarováno ${memory} GB`;
+            return `${processors} procesor deklarováno ${memory} GB`;
           case "few":
-            return `${processors} procesory · deklarováno ${memory} GB`;
+            return `${processors} procesory deklarováno ${memory} GB`;
           case "many":
-            return `${processors} procesoru · deklarováno ${memory} GB`;
+            return `${processors} procesoru deklarováno ${memory} GB`;
           default:
-            return `${processors} procesorů · deklarováno ${memory} GB`;
+            return `${processors} procesorů deklarováno ${memory} GB`;
         }
       case "de":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `${processors} Prozessor · ${memory} GB angegeben`;
+            return `${processors} Prozessor ${memory} GB angegeben`;
           default:
-            return `${processors} Prozessoren · ${memory} GB angegeben`;
+            return `${processors} Prozessoren ${memory} GB angegeben`;
         }
       case "es":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `${processors} procesador · ${memory} GB declarados`;
+            return `${processors} procesador ${memory} GB declarados`;
           case "many":
-            return `${processors} procesadores · ${memory} GB declarados`;
+            return `${processors} procesadores ${memory} GB declarados`;
           default:
-            return `${processors} procesadores · ${memory} GB declarados`;
+            return `${processors} procesadores ${memory} GB declarados`;
         }
       case "fr":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `${processors} processeur · ${memory} Go déclarés`;
+            return `${processors} processeur ${memory} Go déclarés`;
           case "many":
-            return `${processors} processeurs · ${memory} Go déclarés`;
+            return `${processors} processeurs ${memory} Go déclarés`;
           default:
-            return `${processors} processeurs · ${memory} Go déclarés`;
+            return `${processors} processeurs ${memory} Go déclarés`;
         }
       case "ja":
         switch (pluralCategory(input2.processors)) {
@@ -334818,74 +334782,74 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ko":
         switch (pluralCategory(input2.processors)) {
           default:
-            return `프로세서 ${processors}개 · ${memory}GB 선언`;
+            return `프로세서 ${processors}개 ${memory}GB 선언`;
         }
       case "pl":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `${processors} procesor · zadeklarowano ${memory} GB`;
+            return `${processors} procesor zadeklarowano ${memory} GB`;
           case "few":
-            return `${processors} procesory · zadeklarowano ${memory} GB`;
+            return `${processors} procesory zadeklarowano ${memory} GB`;
           case "many":
-            return `${processors} procesorów · zadeklarowano ${memory} GB`;
+            return `${processors} procesorów zadeklarowano ${memory} GB`;
           default:
-            return `${processors} procesora · zadeklarowano ${memory} GB`;
+            return `${processors} procesora zadeklarowano ${memory} GB`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `${processors} processador · ${memory} GB declarados`;
+            return `${processors} processador ${memory} GB declarados`;
           case "many":
-            return `${processors} processadores · ${memory} GB declarados`;
+            return `${processors} processadores ${memory} GB declarados`;
           default:
-            return `${processors} processadores · ${memory} GB declarados`;
+            return `${processors} processadores ${memory} GB declarados`;
         }
       case "ru":
         switch (pluralCategory(input2.processors)) {
           case "one":
-            return `${processors} процессор · заявлено ${memory} ГБ`;
+            return `${processors} процессор заявлено ${memory} ГБ`;
           case "few":
-            return `${processors} процессора · заявлено ${memory} ГБ`;
+            return `${processors} процессора заявлено ${memory} ГБ`;
           case "many":
-            return `${processors} процессоров · заявлено ${memory} ГБ`;
+            return `${processors} процессоров заявлено ${memory} ГБ`;
           default:
-            return `${processors} процессора · заявлено ${memory} ГБ`;
+            return `${processors} процессора заявлено ${memory} ГБ`;
         }
       case "vi":
         switch (pluralCategory(input2.processors)) {
           default:
-            return `${processors} bộ xử lý · khai báo ${memory} GB`;
+            return `${processors} bộ xử lý khai báo ${memory} GB`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.processors)) {
           default:
-            return `${processors} 个处理器 · 申报 ${memory} GB`;
+            return `${processors} 个处理器 申报 ${memory} GB`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.processors)) {
           default:
-            return `${processors} 個處理器 · 申報 ${memory} GB`;
+            return `${processors} 個處理器 申報 ${memory} GB`;
         }
       case "en-XA":
         switch (pluralCategory(input2.processors, "en")) {
           case "one":
-            return `[${processors} þŕöçéššöŕ · ${memory} ĜƁ ðéçļáŕéð ~~~~~~~~~]`;
+            return `[${processors} þŕöçéššöŕ ${memory} ĜƁ ðéçļáŕéð ~~~~~~~~]`;
           default:
-            return `[${processors} þŕöçéššöŕš · ${memory} ĜƁ ðéçļáŕéð ~~~~~~~~~]`;
+            return `[${processors} þŕöçéššöŕš ${memory} ĜƁ ðéçļáŕéð ~~~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.processors, "en")) {
           case "one":
-            return `${processors}‮ processor · ‬${memory}‮ GB declared‬`;
+            return `${processors}‮ processor ‬${memory}‮ GB declared‬`;
           default:
-            return `${processors}‮ processors · ‬${memory}‮ GB declared‬`;
+            return `${processors}‮ processors ‬${memory}‮ GB declared‬`;
         }
     }
     switch (pluralCategory(input2.processors)) {
       case "one":
-        return `${processors} processor · ${memory} GB declared`;
+        return `${processors} processor ${memory} GB declared`;
       default:
-        return `${processors} processors · ${memory} GB declared`;
+        return `${processors} processors ${memory} GB declared`;
     }
   }
   function uiTaskResourceRunDisk(input2) {
@@ -335301,130 +335265,130 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       case "ar":
         switch (pluralCategory(input2.processes)) {
           case "zero":
-            return `انتهى البرنامج على هذا الحاسوب · بقيت ${processes} عملية`;
+            return `انتهى البرنامج على هذا الحاسوب بقيت ${processes} عملية`;
           case "one":
-            return `انتهى البرنامج على هذا الحاسوب · بقيت عملية واحدة`;
+            return `انتهى البرنامج على هذا الحاسوب بقيت عملية واحدة`;
           case "two":
-            return `انتهى البرنامج على هذا الحاسوب · بقيت عمليتان`;
+            return `انتهى البرنامج على هذا الحاسوب بقيت عمليتان`;
           case "few":
-            return `انتهى البرنامج على هذا الحاسوب · بقيت ${processes} عمليات`;
+            return `انتهى البرنامج على هذا الحاسوب بقيت ${processes} عمليات`;
           case "many":
-            return `انتهى البرنامج على هذا الحاسوب · بقيت ${processes} عملية`;
+            return `انتهى البرنامج على هذا الحاسوب بقيت ${processes} عملية`;
           default:
-            return `انتهى البرنامج على هذا الحاسوب · بقيت ${processes} عملية`;
+            return `انتهى البرنامج على هذا الحاسوب بقيت ${processes} عملية`;
         }
       case "cs":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Program na tomto počítači skončil · zbývá ${processes} proces`;
+            return `Program na tomto počítači skončil zbývá ${processes} proces`;
           case "few":
-            return `Program na tomto počítači skončil · zbývají ${processes} procesy`;
+            return `Program na tomto počítači skončil zbývají ${processes} procesy`;
           case "many":
-            return `Program na tomto počítači skončil · zbývá ${processes} procesu`;
+            return `Program na tomto počítači skončil zbývá ${processes} procesu`;
           default:
-            return `Program na tomto počítači skončil · zbývá ${processes} procesů`;
+            return `Program na tomto počítači skončil zbývá ${processes} procesů`;
         }
       case "de":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Programm auf diesem Computer beendet · ${processes} Prozess übrig`;
+            return `Programm auf diesem Computer beendet ${processes} Prozess übrig`;
           default:
-            return `Programm auf diesem Computer beendet · ${processes} Prozesse übrig`;
+            return `Programm auf diesem Computer beendet ${processes} Prozesse übrig`;
         }
       case "es":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Programa terminado en esta computadora · queda ${processes} proceso`;
+            return `Programa terminado en esta computadora queda ${processes} proceso`;
           case "many":
-            return `Programa terminado en esta computadora · quedan ${processes} procesos`;
+            return `Programa terminado en esta computadora quedan ${processes} procesos`;
           default:
-            return `Programa terminado en esta computadora · quedan ${processes} procesos`;
+            return `Programa terminado en esta computadora quedan ${processes} procesos`;
         }
       case "fr":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Programme terminé sur cet ordinateur · ${processes} processus restant`;
+            return `Programme terminé sur cet ordinateur ${processes} processus restant`;
           case "many":
-            return `Programme terminé sur cet ordinateur · ${processes} processus restants`;
+            return `Programme terminé sur cet ordinateur ${processes} processus restants`;
           default:
-            return `Programme terminé sur cet ordinateur · ${processes} processus restants`;
+            return `Programme terminé sur cet ordinateur ${processes} processus restants`;
         }
       case "ja":
         switch (pluralCategory(input2.processes)) {
           default:
-            return `このコンピューターでプログラム終了 · 残りのプロセス ${processes} 個`;
+            return `このコンピューターでプログラム終了 残りのプロセス ${processes} 個`;
         }
       case "ko":
         switch (pluralCategory(input2.processes)) {
           default:
-            return `이 컴퓨터에서 프로그램 종료 · 남은 프로세스 ${processes}개`;
+            return `이 컴퓨터에서 프로그램 종료 남은 프로세스 ${processes}개`;
         }
       case "pl":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Program zakończył się na tym komputerze · pozostał ${processes} proces`;
+            return `Program zakończył się na tym komputerze pozostał ${processes} proces`;
           case "few":
-            return `Program zakończył się na tym komputerze · pozostały ${processes} procesy`;
+            return `Program zakończył się na tym komputerze pozostały ${processes} procesy`;
           case "many":
-            return `Program zakończył się na tym komputerze · pozostało ${processes} procesów`;
+            return `Program zakończył się na tym komputerze pozostało ${processes} procesów`;
           default:
-            return `Program zakończył się na tym komputerze · pozostało ${processes} procesu`;
+            return `Program zakończył się na tym komputerze pozostało ${processes} procesu`;
         }
       case "pt-BR":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Programa encerrado neste computador · resta ${processes} processo`;
+            return `Programa encerrado neste computador resta ${processes} processo`;
           case "many":
-            return `Programa encerrado neste computador · restam ${processes} processos`;
+            return `Programa encerrado neste computador restam ${processes} processos`;
           default:
-            return `Programa encerrado neste computador · restam ${processes} processos`;
+            return `Programa encerrado neste computador restam ${processes} processos`;
         }
       case "ru":
         switch (pluralCategory(input2.processes)) {
           case "one":
-            return `Программа завершилась на этом компьютере · остался ${processes} процесс`;
+            return `Программа завершилась на этом компьютере остался ${processes} процесс`;
           case "few":
-            return `Программа завершилась на этом компьютере · осталось ${processes} процесса`;
+            return `Программа завершилась на этом компьютере осталось ${processes} процесса`;
           case "many":
-            return `Программа завершилась на этом компьютере · осталось ${processes} процессов`;
+            return `Программа завершилась на этом компьютере осталось ${processes} процессов`;
           default:
-            return `Программа завершилась на этом компьютере · осталось ${processes} процесса`;
+            return `Программа завершилась на этом компьютере осталось ${processes} процесса`;
         }
       case "vi":
         switch (pluralCategory(input2.processes)) {
           default:
-            return `Chương trình đã kết thúc trên máy tính này · còn ${processes} tiến trình`;
+            return `Chương trình đã kết thúc trên máy tính này còn ${processes} tiến trình`;
         }
       case "zh-Hans":
         switch (pluralCategory(input2.processes)) {
           default:
-            return `这台电脑上的命令已结束 · 剩余 ${processes} 个进程`;
+            return `这台电脑上的命令已结束 剩余 ${processes} 个进程`;
         }
       case "zh-Hant":
         switch (pluralCategory(input2.processes)) {
           default:
-            return `這台電腦上的命令已結束 · 剩餘 ${processes} 個處理程序`;
+            return `這台電腦上的命令已結束 剩餘 ${processes} 個處理程序`;
         }
       case "en-XA":
         switch (pluralCategory(input2.processes, "en")) {
           case "one":
-            return `[Þŕöĝŕáɱ éñðéð öñ ţĥîš çöɱþûţéŕ · ${processes} þŕöçéšš ļéƒţ ~~~~~~~~~~~~~~~~]`;
+            return `[Þŕöĝŕáɱ éñðéð öñ ţĥîš çöɱþûţéŕ ${processes} þŕöçéšš ļéƒţ ~~~~~~~~~~~~~~~]`;
           default:
-            return `[Þŕöĝŕáɱ éñðéð öñ ţĥîš çöɱþûţéŕ · ${processes} þŕöçéššéš ļéƒţ ~~~~~~~~~~~~~~~~]`;
+            return `[Þŕöĝŕáɱ éñðéð öñ ţĥîš çöɱþûţéŕ ${processes} þŕöçéššéš ļéƒţ ~~~~~~~~~~~~~~~~]`;
         }
       case "ar-XB":
         switch (pluralCategory(input2.processes, "en")) {
           case "one":
-            return `‮Program ended on this computer · ‬${processes}‮ process left‬`;
+            return `‮Program ended on this computer ‬${processes}‮ process left‬`;
           default:
-            return `‮Program ended on this computer · ‬${processes}‮ processes left‬`;
+            return `‮Program ended on this computer ‬${processes}‮ processes left‬`;
         }
     }
     switch (pluralCategory(input2.processes)) {
       case "one":
-        return `Program ended on this computer · ${processes} process left`;
+        return `Program ended on this computer ${processes} process left`;
       default:
-        return `Program ended on this computer · ${processes} processes left`;
+        return `Program ended on this computer ${processes} processes left`;
     }
   }
   function uiTaskResourceRunReadingsUnavailable() {
@@ -361872,7 +361836,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       if (worded === void 0) return void 0;
       words2.push(worded);
     }
-    const line2 = words2.join(" ");
+    const line2 = words2.join(" ").replaceAll(` ${FACT_GAP} `, FACT_GAP);
     return line2.charAt(0).toLocaleUpperCase(languageLocale()) + line2.slice(1);
   }
   const MARKED = new RegExp(
@@ -368868,7 +368832,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-4JHuDwBSq82+7or4qQJbpHAT4ZXMjESEMX92dboxrsU=";
+  const FRAME_BRIDGE_SHA256 = "sha256-pDJT+3xVgZ2JOAaS8d9srk9PTYHw5BB/2a5JtUCHHxA=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -375715,7 +375679,7 @@ a:hover {
   }
   .inf-compare-ends {
     position: absolute; inset-inline-start: var(--space-2); margin-top: var(--space-1);
-    font-family: var(--font-mono); font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap;
+    font-size: var(--text-xs); color: var(--fg-3); white-space: nowrap;
   }
   .inf-compare-layer[data-inf-compare-side="after"] > .inf-compare-ends { inset-inline-start: auto; inset-inline-end: var(--space-2); }
   .inf-compare-line { position: absolute; inset: 0; z-index: 3; transform: translateX(var(--inf-compare-split)); pointer-events: none; }
@@ -379161,6 +379125,35 @@ ${startersHtml()}`;
       })
     )
   });
+  const batchPushingSchema = object({
+    branch: string(),
+    origin: string().nullable(),
+    head: string(),
+    base: string(),
+    /** The version the branch had where the project lives, or null for a new branch. */
+    expected: string().nullable(),
+    /** When it was combined (epoch ms), which the project's batch gap counts from. */
+    at: number(),
+    /** The open batch combined again, rather than a new batch from the line. */
+    again: literal(true).optional(),
+    members: array(batchMemberSchema),
+    /** Each change the combine left out, with why, as `Combined.leftOut` (src/core/batches/combine.ts). */
+    leftOut: array(
+      object({
+        change: batchChangeSchema,
+        reason: string(),
+        ahead: string().optional(),
+        clash: literal(true).optional(),
+        stackFrom: string().optional(),
+        stackMain: object({ branch: string(), head: string() }).optional(),
+        stackLanded: literal(true).optional(),
+        alone: literal(true).optional(),
+        behind: literal(true).optional(),
+        stacked: literal(true).optional()
+      })
+    ),
+    waiting: array(batchChangeSchema).optional()
+  });
   const batchRecordShape = object({
     line: array(batchChangeSchema),
     open: openBatchSchema.optional(),
@@ -379253,7 +379246,8 @@ ${startersHtml()}`;
      */
     practiced: array(string()).optional(),
     /** The last finished check of the line, replaced by the next. An older app ignores it. */
-    checked: batchCheckedSchema.optional()
+    checked: batchCheckedSchema.optional(),
+    pushing: batchPushingSchema.optional()
   });
   const batchRecordSchema = batchRecordShape;
   discriminatedUnion("action", [

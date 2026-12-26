@@ -195,7 +195,7 @@ describe("a memory warning in the feed", () => {
     ];
     hold(pressure, clock, () => view("warning", 1, held, "Kun's Mac mini"));
     expect(activity).toEqual([
-      "Kun's Mac mini · Memory pressure warning · SCR-3109 uses the most of 2 tasks: 1.50 processors · 36.00 GB memory · 3 processes",
+      "Kun's Mac mini\u2003Memory pressure warning\u2003SCR-3109 uses the most of 2 tasks: 1.50 processors\u200336.00 GB memory\u20033 processes",
     ]);
     expect(wakes[0]?.facts).toMatchObject({
       tasks: [{ taskId: "INF-2025" }, { taskId: "SCR-3109", heldBytes: 36 * 1024 * MB }],
@@ -241,7 +241,7 @@ describe("a memory warning in the feed", () => {
       hold(pressure, clock, () => view("warning", 1, [task], "Kun's Mac mini")),
     );
     expect(activity).toEqual([
-      "Kun's Mac mini · Memory pressure warning · INF-3060: 0.14 processors · 834.0 MB resident · 30 processes",
+      "Kun's Mac mini\u2003Memory pressure warning\u2003INF-3060: 0.14 processors\u2003834.0 MB resident\u200330 processes",
     ]);
   });
 

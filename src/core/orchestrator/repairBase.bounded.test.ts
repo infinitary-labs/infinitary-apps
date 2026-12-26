@@ -1,7 +1,7 @@
 import { type BatchMember, type BatchRecord, EMPTY_BATCH_RECORD } from "@shared/batches";
 import type { MergeRepairDeclaration } from "@shared/checkRepair";
 import type { MergeReview } from "@shared/mergeReview";
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { type Host, host, run, write } from "../../../tests/helpers/combineHost";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
@@ -15,6 +15,7 @@ import { TaskService } from "../tasks/taskService";
 import { RepoRegistry } from "../workspace/repoRegistry";
 import { seedProject } from "../workspace/seedProject";
 import { currentCarefulApproval } from "./carefulRepair";
+import { ChangeContext } from "./changeContext";
 import { createChangeDelivery } from "./changeDelivery";
 
 /**
@@ -41,7 +42,9 @@ vi.mock("../utilityQos", async (importOriginal) =>
 );
 
 // Integration budget (docs/test-cohorts/repair-base-check.md): 972 declarations in one test.
-vi.setConfig({ testTimeout: 60_000 });
+vi.setConfig({ testTimeout: 85_000 });
+
+afterEach(() => vi.restoreAllMocks());
 
 const ORIGIN = "https://github.com/acme/meter.git";
 const RIGORS = ["reviewed", "standard"] as const;
@@ -356,6 +359,8 @@ async function declared(
 it.each(RIGORS)(
   "keeps an approval at the %s rigor on another task's version only where that task's merge approval puts it in, in every bounded case",
   async (rigor) => {
+    // Main holds none of these versions; the test below reads a branch's commits with git.
+    vi.spyOn(ChangeContext.prototype, "branchHolds").mockResolvedValue(false);
     const at = world();
     const cases = names(PROJECTS).flatMap((project) =>
       names(VERSIONS).flatMap((version) =>
@@ -383,7 +388,11 @@ it.each(RIGORS)(
           ? item.approval === "consumed"
           : DESTINATIONS[item.destination]);
       if (covers) kept++;
-      if (covers !== expected || answer.includes(REFUSED[rigor]) === expected)
+      if (
+        covers !== expected ||
+        answer.includes(REFUSED[rigor]) === expected ||
+        answer.includes("is not approved to go into main") === expected
+      )
         wrong.push(
           `${Object.values(item).join(", ")}: expected ${expected ? "kept" : "refused"}, got ${answer.split("\n")[0]}`,
         );

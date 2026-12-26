@@ -193,7 +193,7 @@ Settings, the first mate's proposal and its card all save through it.
   Only links: `git worktree repair` in the new folder, then both ends of each copy's submodules, which git leaves alone.
   A copy keeps its place, commit, branch, index, files and any rebase or merge under way.
   Git also repairs copies the repository lists that have become another project's, so those links are put back.
-  Every copy is then read from its own folder, and one that does not read puts every link file back byte for byte.
+  Every started task's copy is then read from its own folder, and one that does not read puts every link file back byte for byte.
 - **What changes in the record.**
   The project's folder and the folder on every task that names the old one, open and closed, in one write and in the project's own spelling (`TaskService.followFolder`).
   When that write fails, the links are put back too.

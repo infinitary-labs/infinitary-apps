@@ -47,6 +47,9 @@ const EDITS = ["none", "staged, unstaged, new and ignored"] as const;
 
 type Links = (typeof LINKS)[number];
 
+/** What git says of a copy whose repository is gone; Git for Windows has words of its own. */
+const UNREADABLE = /not a git repository|gitfile does not point to a valid repository/;
+
 const as = ["-c", "user.name=Crew", "-c", "user.email=crew@localhost"];
 
 async function commit(dir: string, file: string, text: string): Promise<void> {
@@ -160,7 +163,7 @@ describe("a moved folder's working copies follow it", () => {
 
         const moved = move(holder, folder, how);
         for (const { cwd, what } of made)
-          await expect(git(cwd, ["status"]), what).rejects.toThrow(/not a git repository/);
+          await expect(git(cwd, ["status"]), what).rejects.toThrow(UNREADABLE);
         const follow = await followFolder(moved, made);
         expect(follow.missing).toBeUndefined();
 

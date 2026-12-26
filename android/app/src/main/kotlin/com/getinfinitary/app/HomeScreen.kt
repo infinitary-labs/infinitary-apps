@@ -1608,6 +1608,7 @@ private fun ConfirmQuestion(words: String, yes: String, danger: Boolean, tag: St
     val cancel = remember { FocusRequester() }
     val whole = remember { BringIntoViewRequester() }
     val buttons = remember { BringIntoViewRequester() }
+    val chrome = LocalHomeChrome.current
     Column(Modifier.fillMaxWidth().bringIntoViewRequester(whole).padding(horizontal = PhoneTheme.space3, vertical = PhoneTheme.space2)) {
         Text(words, color = LocalPalette.current.secondary)
         FlowRow(Modifier.fillMaxWidth().bringIntoViewRequester(buttons), horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2, Alignment.End)) {
@@ -1621,8 +1622,12 @@ private fun ConfirmQuestion(words: String, yes: String, danger: Boolean, tag: St
     }
     LaunchedEffect(cancel) {
         cancel.requestFocus()
-        // The scroller learns the question's height as the frame that first draws it lays out.
-        withFrameNanos {}
+        // While reading holds the chrome aside, the card's drawn edge stands above its scroller's own bottom, where the
+        // buttons would come into view behind the bottom row, so the chrome comes back first and its room settles.
+        chrome?.showAll()
+        if (chrome != null) snapshotFlow { chrome.hidden || chrome.fold == 0f }.first { it }
+        // The first frame lays out that room and the question's height, which the scroller reads in the second.
+        repeat(2) { withFrameNanos {} }
         whole.bringIntoView()
         buttons.bringIntoView()
     }

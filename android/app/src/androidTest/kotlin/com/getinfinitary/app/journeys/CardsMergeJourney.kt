@@ -1,5 +1,6 @@
 package com.getinfinitary.app.journeys
 
+import android.graphics.Point
 import android.graphics.Rect
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
@@ -88,6 +89,46 @@ class CardsMergeJourney : Journey() {
         tap(By.res("card-careful-cancel"))
         requireVisible(By.res("card-action-review-carefully"), "the choices back after Cancel")
         requireAbsent(By.res("card-careful-cancel"), "Cancel sends nothing and the question goes")
+        questionShortOfTheEnd(tall)
+    }
+
+    /**
+     * INF-16705's approved plan, part 1, Review carefully "should display a confirmation", which opens with its buttons
+     * in view wherever the captain stopped reading. Data: the home's `their-long-card`, longer than a phone's room.
+     * Reading it steps the top bar and the bottom row aside (docs/android/reading-nearly-full-screen.md); stopped just
+     * short of its end, with the row part way back in and the card's edge risen with it, the question's buttons must
+     * stand whole above the row.
+     */
+    private fun questionShortOfTheEnd(tall: Int) {
+        val title = home("their-long-card").getString("title")
+        showCard(title)
+        cardTitle(title)
+        waitForShownBodyRevealed(page = pageOf(title))
+        val careful = By.res("card-action-review-carefully")
+        val area = requireVisible(By.res("card-scroll"), "the long card's scroller").visibleBounds
+        fun read(by: Int) {
+            val from = area.centerY() + by / 2
+            device.swipe(arrayOf(Point(area.centerX(), from), Point(area.centerX(), from - by), Point(area.centerX(), from - by)), 60)
+            CardNodes.awaitSettled()
+        }
+        for (step in 0 until 40) {
+            if (placeOf(careful)?.let { it.height() >= tall } == true) break
+            read(dp(60))
+        }
+        // The row rides in over about 100 dp of the card's last scroll, so this stops it part way.
+        read(dp(48))
+        requireAbsent(By.res("settings-button"), "The top bar is still aside just short of the card's end")
+        picture("their-pull-request-short-of-the-end")
+        tap(careful)
+        assertTrue("The question's buttons open whole above the bottom row\n${dump()}", CardNodes.waitUntil(WAIT_MS) {
+            val row = placeOf(By.res("message-box"))
+            row != null && listOf("card-careful-cancel", "card-careful-confirm").all {
+                placeOf(By.res(it))?.let { place -> place.height() >= tall && place.bottom <= row.top } == true
+            }
+        })
+        picture("their-pull-request-short-of-the-end-confirm")
+        tap(By.res("card-careful-cancel"))
+        assertTrue("Cancel left the long card's question up\n${dump()}", waitForGone(By.res("card-careful-cancel")))
     }
 
     private fun mergeCardFromItsRow() {

@@ -240,7 +240,7 @@ describe("the first mate's own close, told which question it took down", () => {
   ] as const)("%s", async (_how, status, tool, args) => {
     const { f, call, asks } = await seat();
     const task = asks("charts", status);
-    const answer = await call(tool, task.key, args);
+    const answer = await call(tool, task.id, args);
     await firstmate.tick();
 
     expect(answer).toContain(told("card-charts"));

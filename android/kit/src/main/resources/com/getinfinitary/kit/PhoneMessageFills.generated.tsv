@@ -3630,6 +3630,7 @@ panelChangeDeviceTryAgain
 panelChangeDictation		
 panelChangeFirstmateAccount		
 panelChangeFirstmateModel		
+panelChangeFirstmateSummaryPoint		
 panelChangeFont		
 panelChangeHomeMoveCancel		
 panelChangeHomeOnly	setting	
@@ -7111,6 +7112,14 @@ settingsFirstMatesSay
 settingsFirstMatesSwitch		
 settingsFirstMatesSwitchNamed	name	
 settingsFirstMatesTakeOverNamed	name	
+settingsFirstmateSummaryPointDescriptionAutomatic	tokens	
+settingsFirstmateSummaryPointDescriptionModelLimit		
+settingsFirstmateSummaryPointDescriptionShared		
+settingsFirstmateSummaryPointDescriptionTokens	tokens	
+settingsFirstmateSummaryPointDescriptionUnread		
+settingsFirstmateSummaryPointSaveFailed		
+settingsFirstmateSummaryPointShared		
+settingsFirstmateSummaryPointTitle		
 settingsFontApp		
 settingsFontAppDescription		
 settingsFontCode		
@@ -8744,6 +8753,9 @@ settingsSubscriptionsUseOnLegend	account
 settingsSubscriptionsUseOnTagTitle	projects	
 settingsSummaryPointAutomatic		
 settingsSummaryPointDescriptionAutomatic	tokens	
+settingsSummaryPointDescriptionCrewAutomatic	tokens	
+settingsSummaryPointDescriptionCrewModelLimit		
+settingsSummaryPointDescriptionCrewTokens	tokens	
 settingsSummaryPointDescriptionModelLimit		
 settingsSummaryPointDescriptionTokens	tokens	
 settingsSummaryPointDescriptionUnread		

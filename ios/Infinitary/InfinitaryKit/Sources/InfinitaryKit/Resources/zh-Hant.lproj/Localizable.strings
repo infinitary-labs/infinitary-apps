@@ -3493,6 +3493,7 @@
 "panelChangeDictation" = "聽寫";
 "panelChangeFirstmateAccount" = "大副的帳號";
 "panelChangeFirstmateModel" = "大副的模型";
+"panelChangeFirstmateSummaryPoint" = "大副何時摘要";
 "panelChangeFont" = "字體";
 "panelChangeHomeMoveCancel" = "取消記錄的遷移";
 "panelChangeHomeOnly" = "%1$@屬於執行大副的那台電腦。請在那台電腦的 Infinitary 視窗中變更。沒有任何更改。";
@@ -6849,6 +6850,14 @@
 "settingsFirstMatesSwitch" = "切換";
 "settingsFirstMatesSwitchNamed" = "切換到 %1$@";
 "settingsFirstMatesTakeOverNamed" = "從 %1$@ 接手";
+"settingsFirstmateSummaryPointDescriptionAutomatic" = "你的大副會在對話達到 %1$@ 個 token 時摘要；船員多時會晚一點，若模型在更低的位置開始加價則會提早。";
+"settingsFirstmateSummaryPointDescriptionModelLimit" = "你的大副只在接近其模型本身的上限時才摘要對話，可能多達一百萬個 token。";
+"settingsFirstmateSummaryPointDescriptionShared" = "你的大副按照上面的位置摘要。";
+"settingsFirstmateSummaryPointDescriptionTokens" = "你的大副會在對話達到 %1$@ 個 token 時摘要；若其模型本身的上限更小，就在其上限處摘要。";
+"settingsFirstmateSummaryPointDescriptionUnread" = "可以為你的大副單獨設定摘要位置。";
+"settingsFirstmateSummaryPointSaveFailed" = "無法儲存大副的摘要位置。請再試一次。";
+"settingsFirstmateSummaryPointShared" = "與上面相同";
+"settingsFirstmateSummaryPointTitle" = "大副的對話在此處摘要";
 "settingsFontApp" = "應用程式字體";
 "settingsFontAppDescription" = "視窗裡的文字：面板、按鈕和設定。";
 "settingsFontCode" = "程式碼字體";
@@ -8442,6 +8451,9 @@
 "settingsSubscriptionsUseOnTagTitle" = "僅用於 %1$@";
 "settingsSummaryPointAutomatic" = "自動";
 "settingsSummaryPointDescriptionAutomatic" = "船員會在對話達到 %1$@ 個 token 時摘要；船員多時，你的大副會晚一點才摘要。若模型在更低的位置開始加價，兩者都會提早摘要。";
+"settingsSummaryPointDescriptionCrewAutomatic" = "船員會在對話達到 %1$@ 個 token 時摘要；若模型在更低的位置開始加價，就會提早摘要。";
+"settingsSummaryPointDescriptionCrewModelLimit" = "船員只在接近各模型本身的上限時才摘要對話，可能多達一百萬個 token。";
+"settingsSummaryPointDescriptionCrewTokens" = "船員會在對話達到 %1$@ 個 token 時摘要；若模型本身的上限更小，就在其上限處摘要。";
 "settingsSummaryPointDescriptionModelLimit" = "你的大副和船員只在接近各模型本身的上限時才摘要對話，可能多達一百萬個 token。";
 "settingsSummaryPointDescriptionTokens" = "你的大副和船員會在對話達到 %1$@ 個 token 時摘要；若模型本身的上限更小，就在其上限處摘要。";
 "settingsSummaryPointDescriptionUnread" = "你的大副和船員會摘要長對話，讓花費更少、也放得進模型。";

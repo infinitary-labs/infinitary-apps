@@ -3493,6 +3493,7 @@
 "panelChangeDictation" = "音声入力";
 "panelChangeFirstmateAccount" = "一等航海士のアカウント";
 "panelChangeFirstmateModel" = "一等航海士のモデル";
+"panelChangeFirstmateSummaryPoint" = "一等航海士が要約するタイミング";
 "panelChangeFont" = "フォント";
 "panelChangeHomeMoveCancel" = "記録の移動を取り消す";
 "panelChangeHomeOnly" = "%1$@は一等航海士が動いているコンピュータのものです。そのコンピュータのInfinitaryのウインドウで変更してください。何も変更されていません。";
@@ -6849,6 +6850,14 @@
 "settingsFirstMatesSwitch" = "切り替え";
 "settingsFirstMatesSwitchNamed" = "%1$@ に切り替え";
 "settingsFirstMatesTakeOverNamed" = "%1$@ から引き継ぐ";
+"settingsFirstmateSummaryPointDescriptionAutomatic" = "一等航海士は会話が %1$@ トークンに達すると要約します。乗組員が多いときはそれより後に、それより手前で料金が上がるモデルではその前に要約します。";
+"settingsFirstmateSummaryPointDescriptionModelLimit" = "一等航海士はモデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。";
+"settingsFirstmateSummaryPointDescriptionShared" = "一等航海士は上の位置に従います。";
+"settingsFirstmateSummaryPointDescriptionTokens" = "一等航海士は会話が %1$@ トークンに達すると要約します。モデルの上限のほうが小さい場合は、その上限で要約します。";
+"settingsFirstmateSummaryPointDescriptionUnread" = "一等航海士には専用の要約位置を設定できます。";
+"settingsFirstmateSummaryPointSaveFailed" = "一等航海士が要約する位置を保存できませんでした。もう一度お試しください。";
+"settingsFirstmateSummaryPointShared" = "上と同じ";
+"settingsFirstmateSummaryPointTitle" = "一等航海士が要約する位置";
 "settingsFontApp" = "アプリのフォント";
 "settingsFontAppDescription" = "ウインドウの言葉です。パネル、ボタン、設定に使われます。";
 "settingsFontCode" = "コードのフォント";
@@ -8442,6 +8451,9 @@
 "settingsSubscriptionsUseOnTagTitle" = "%1$@ でのみ使用";
 "settingsSummaryPointAutomatic" = "自動";
 "settingsSummaryPointDescriptionAutomatic" = "乗組員は会話が %1$@ トークンに達すると要約し、一等航海士は乗組員が多いときはそれより後に要約します。それより手前で料金が上がるモデルでは、どちらもその前に要約します。";
+"settingsSummaryPointDescriptionCrewAutomatic" = "乗組員は会話が %1$@ トークンに達すると要約します。それより手前で料金が上がるモデルでは、その前に要約します。";
+"settingsSummaryPointDescriptionCrewModelLimit" = "乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。";
+"settingsSummaryPointDescriptionCrewTokens" = "乗組員は会話が %1$@ トークンに達すると要約します。モデルの上限のほうが小さい場合は、その上限で要約します。";
 "settingsSummaryPointDescriptionModelLimit" = "一等航海士と乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。";
 "settingsSummaryPointDescriptionTokens" = "一等航海士と乗組員は会話が %1$@ トークンに達すると要約します。モデルの上限のほうが小さい場合は、その上限で要約します。";
 "settingsSummaryPointDescriptionUnread" = "一等航海士と乗組員は長い会話を要約し、費用を抑えてモデルに収めます。";

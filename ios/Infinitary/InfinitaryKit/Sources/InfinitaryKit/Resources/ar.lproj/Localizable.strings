@@ -3493,6 +3493,7 @@
 "panelChangeDictation" = "الإملاء";
 "panelChangeFirstmateAccount" = "حساب نائب القبطان";
 "panelChangeFirstmateModel" = "نموذج نائب القبطان";
+"panelChangeFirstmateSummaryPoint" = "متى يلخّص نائب القبطان";
 "panelChangeFont" = "الخطوط";
 "panelChangeHomeMoveCancel" = "إلغاء نقل السجل";
 "panelChangeHomeOnly" = "%1$@ يبقى على الحاسوب الذي يعمل عليه نائب القبطان. غيّره في نافذة Infinitary هناك. لم يتغير شيء.";
@@ -6849,6 +6850,14 @@
 "settingsFirstMatesSwitch" = "تبديل";
 "settingsFirstMatesSwitchNamed" = "التبديل إلى %1$@";
 "settingsFirstMatesTakeOverNamed" = "التولي بدلًا من %1$@";
+"settingsFirstmateSummaryPointDescriptionAutomatic" = "يلخّص نائب القبطان محادثته عند %1$@ من الرموز، وبعد ذلك حين يكون طاقمه كبيرًا، وقبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.";
+"settingsFirstmateSummaryPointDescriptionModelLimit" = "يلخّص نائب القبطان محادثته فقط قرب حدّ نموذجه، وقد يبلغ مليون رمز.";
+"settingsFirstmateSummaryPointDescriptionShared" = "يتبع نائب القبطان النقطة المحددة في الأعلى.";
+"settingsFirstmateSummaryPointDescriptionTokens" = "يلخّص نائب القبطان محادثته عند %1$@ من الرموز، أو عند حدّ نموذجه إن كان أصغر.";
+"settingsFirstmateSummaryPointDescriptionUnread" = "يمكن أن تكون لنائب القبطان نقطة تلخيص خاصة به.";
+"settingsFirstmateSummaryPointSaveFailed" = "تعذّر حفظ موضع تلخيص محادثة نائب القبطان. أعِد المحاولة.";
+"settingsFirstmateSummaryPointShared" = "كما في الأعلى";
+"settingsFirstmateSummaryPointTitle" = "تلخيص محادثة نائب القبطان عند";
 "settingsFontApp" = "خط التطبيق";
 "settingsFontAppDescription" = "كلمات النافذة: لوحاتها وأزرارها والإعدادات.";
 "settingsFontCode" = "خط الشيفرة";
@@ -8442,6 +8451,9 @@
 "settingsSubscriptionsUseOnTagTitle" = "يُستخدم فقط في %1$@";
 "settingsSummaryPointAutomatic" = "تلقائي";
 "settingsSummaryPointDescriptionAutomatic" = "يلخّص الطاقم المحادثة عند %1$@ من الرموز، ويلخّصها نائب القبطان بعد ذلك حين يكون طاقمه كبيرًا. ويلخّص كلاهما قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.";
+"settingsSummaryPointDescriptionCrewAutomatic" = "يلخّص الطاقم المحادثة عند %1$@ من الرموز، أو قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.";
+"settingsSummaryPointDescriptionCrewModelLimit" = "يلخّص الطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.";
+"settingsSummaryPointDescriptionCrewTokens" = "يلخّص الطاقم المحادثة عند %1$@ من الرموز، أو عند حدّ النموذج نفسه إن كان أصغر.";
 "settingsSummaryPointDescriptionModelLimit" = "يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.";
 "settingsSummaryPointDescriptionTokens" = "يلخّص نائب القبطان والطاقم المحادثة عند %1$@ من الرموز، أو عند حدّ النموذج نفسه إن كان أصغر.";
 "settingsSummaryPointDescriptionUnread" = "يلخّص نائب القبطان والطاقم المحادثات الطويلة لتقلّ كلفتها وتتسع في النموذج.";

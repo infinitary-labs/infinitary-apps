@@ -435,6 +435,8 @@ En **Inteligencia**, **Resumir conversaciones largas a los** fija dónde ocurre.
 - **150.000 tokens**, **200.000 tokens**, **300.000 tokens** o **500.000 tokens** resume en ese número, o en el límite propio del modelo si es menor.
 - **El límite de cada modelo** resume solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.
 
+**Resumir a tu primer oficial a los**, la fila de debajo, le da a tu primer oficial un punto propio con las mismas opciones. Empieza en **Igual que arriba**, que sigue el punto de tu tripulación; elegir otro deja a tus tripulantes como están.
+
 Cerca del límite propio de un modelo, una conversación resume un poco antes de su punto, mientras el resumen todavía tiene espacio para escribirse.
 Un número más bajo cuesta menos; uno más alto conserva completa una parte mayor de la conversación.
 Cuando el número que eliges deja que un modelo pase de un punto en el que sus solicitudes cuestan más, la fila nombra ese modelo y ese punto.

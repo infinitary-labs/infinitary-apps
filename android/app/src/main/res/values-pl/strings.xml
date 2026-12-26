@@ -4324,6 +4324,7 @@
     <string name="panelChangeDictation">Dyktowanie</string>
     <string name="panelChangeFirstmateAccount">Konto pierwszego oficera</string>
     <string name="panelChangeFirstmateModel">Model pierwszego oficera</string>
+    <string name="panelChangeFirstmateSummaryPoint">Kiedy pierwszy oficer streszcza rozmowę</string>
     <string name="panelChangeFont">Czcionki</string>
     <string name="panelChangeHomeMoveCancel">Anulowanie przeniesienia dziennika</string>
     <string name="panelChangeHomeOnly">Ustawienie „%1$s” pozostaje przy komputerze, na którym działa twój pierwszy oficer. Zmień je tam, w oknie Infinitary. Niczego nie zmieniono.</string>
@@ -8430,6 +8431,14 @@
     <string name="settingsFirstMatesSwitch">Przełącz</string>
     <string name="settingsFirstMatesSwitchNamed">Przełącz na komputer %1$s</string>
     <string name="settingsFirstMatesTakeOverNamed">Przejmij rolę od komputera %1$s</string>
+    <string name="settingsFirstmateSummaryPointDescriptionAutomatic">Twój pierwszy oficer streszcza swoją rozmowę przy %1$s tokenów, później, gdy załoga jest duża, i wcześniej, jeśli model powyżej niższego progu liczy drożej.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionModelLimit">Twój pierwszy oficer streszcza swoją rozmowę dopiero blisko własnego limitu swojego modelu, który może wynosić milion tokenów.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionShared">Twój pierwszy oficer stosuje próg powyżej.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionTokens">Twój pierwszy oficer streszcza swoją rozmowę przy %1$s tokenów albo przy własnym limicie swojego modelu, jeśli jest on mniejszy.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionUnread">Twój pierwszy oficer może mieć własny próg streszczania.</string>
+    <string name="settingsFirstmateSummaryPointSaveFailed">Nie udało się zapisać progu streszczania pierwszego oficera. Spróbuj ponownie.</string>
+    <string name="settingsFirstmateSummaryPointShared">Jak wyżej</string>
+    <string name="settingsFirstmateSummaryPointTitle">Streszczaj rozmowę pierwszego oficera przy</string>
     <string name="settingsFontApp">Czcionka aplikacji</string>
     <string name="settingsFontAppDescription">Tekst w oknie: w panelach, na przyciskach i w Ustawieniach.</string>
     <string name="settingsFontCode">Czcionka kodu</string>
@@ -10263,6 +10272,9 @@
     <string name="settingsSubscriptionsUseOnTagTitle">Używane tylko w: %1$s</string>
     <string name="settingsSummaryPointAutomatic">Automatycznie</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Załoga streszcza rozmowę przy %1$s tokenów, a Twój pierwszy oficer później, gdy załoga jest duża. Jedno i drugie następuje wcześniej, jeśli model powyżej niższego progu liczy drożej.</string>
+    <string name="settingsSummaryPointDescriptionCrewAutomatic">Załoga streszcza rozmowę przy %1$s tokenów albo wcześniej, jeśli model powyżej niższego progu liczy drożej.</string>
+    <string name="settingsSummaryPointDescriptionCrewModelLimit">Załoga streszcza rozmowę dopiero blisko własnego limitu każdego modelu, który może wynosić milion tokenów.</string>
+    <string name="settingsSummaryPointDescriptionCrewTokens">Załoga streszcza rozmowę przy %1$s tokenów albo przy własnym limicie modelu, jeśli jest on mniejszy.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Twój pierwszy oficer i załoga streszczają rozmowę dopiero blisko własnego limitu każdego modelu, który może wynosić milion tokenów.</string>
     <string name="settingsSummaryPointDescriptionTokens">Twój pierwszy oficer i załoga streszczają rozmowę przy %1$s tokenów albo przy własnym limicie modelu, jeśli jest on mniejszy.</string>
     <string name="settingsSummaryPointDescriptionUnread">Twój pierwszy oficer i załoga streszczają długie rozmowy, żeby kosztowały mniej i mieściły się w modelu.</string>

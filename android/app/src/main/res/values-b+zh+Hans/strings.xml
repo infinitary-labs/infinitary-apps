@@ -3910,6 +3910,7 @@
     <string name="panelChangeDictation">听写</string>
     <string name="panelChangeFirstmateAccount">大副的账号</string>
     <string name="panelChangeFirstmateModel">大副的模型</string>
+    <string name="panelChangeFirstmateSummaryPoint">大副何时总结</string>
     <string name="panelChangeFont">字体</string>
     <string name="panelChangeHomeMoveCancel">取消记录的迁移</string>
     <string name="panelChangeHomeOnly">%1$s属于运行大副的那台电脑。请在那台电脑的 Infinitary 窗口中更改。没有任何更改。</string>
@@ -7641,6 +7642,14 @@
     <string name="settingsFirstMatesSwitch">切换</string>
     <string name="settingsFirstMatesSwitchNamed">切换到 %1$s</string>
     <string name="settingsFirstMatesTakeOverNamed">从 %1$s 接手</string>
+    <string name="settingsFirstmateSummaryPointDescriptionAutomatic">你的大副在对话达到 %1$s 个 token 时总结；船员多时会晚一些，若模型在更低的位置开始加价则会提前。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionModelLimit">你的大副只在接近其模型自身的上限时才总结对话，这可能多达一百万个 token。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionShared">你的大副按上面的位置总结。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionTokens">你的大副在对话达到 %1$s 个 token 时总结；若其模型自身的上限更小，则在其上限处总结。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionUnread">可以为你的大副单独设置总结位置。</string>
+    <string name="settingsFirstmateSummaryPointSaveFailed">无法保存大副的总结位置。请重试。</string>
+    <string name="settingsFirstmateSummaryPointShared">与上面相同</string>
+    <string name="settingsFirstmateSummaryPointTitle">大副的对话在此处总结</string>
     <string name="settingsFontApp">应用字体</string>
     <string name="settingsFontAppDescription">窗口里的文字：面板、按钮和设置。</string>
     <string name="settingsFontCode">代码字体</string>
@@ -9354,6 +9363,9 @@
     <string name="settingsSubscriptionsUseOnTagTitle">仅用于 %1$s</string>
     <string name="settingsSummaryPointAutomatic">自动</string>
     <string name="settingsSummaryPointDescriptionAutomatic">船员在对话达到 %1$s 个 token 时总结；船员多时，你的大副会晚一些再总结。若模型在更低的位置开始加价，两者都会提前总结。</string>
+    <string name="settingsSummaryPointDescriptionCrewAutomatic">船员在对话达到 %1$s 个 token 时总结；若模型在更低的位置开始加价，则会提前总结。</string>
+    <string name="settingsSummaryPointDescriptionCrewModelLimit">船员只在接近各模型自身的上限时才总结对话，这可能多达一百万个 token。</string>
+    <string name="settingsSummaryPointDescriptionCrewTokens">船员在对话达到 %1$s 个 token 时总结；若模型自身的上限更小，则在其上限处总结。</string>
     <string name="settingsSummaryPointDescriptionModelLimit">你的大副和船员只在接近各模型自身的上限时才总结对话，这可能多达一百万个 token。</string>
     <string name="settingsSummaryPointDescriptionTokens">你的大副和船员在对话达到 %1$s 个 token 时总结；若模型自身的上限更小，则在其上限处总结。</string>
     <string name="settingsSummaryPointDescriptionUnread">你的大副和船员会总结长对话，让花费更少、并能放进模型。</string>

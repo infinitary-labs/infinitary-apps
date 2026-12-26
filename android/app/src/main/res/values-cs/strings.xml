@@ -4324,6 +4324,7 @@
     <string name="panelChangeDictation">Diktování</string>
     <string name="panelChangeFirstmateAccount">Účet prvního důstojníka</string>
     <string name="panelChangeFirstmateModel">Model prvního důstojníka</string>
+    <string name="panelChangeFirstmateSummaryPoint">Kdy shrnuje první důstojník</string>
     <string name="panelChangeFont">Písma</string>
     <string name="panelChangeHomeMoveCancel">Zrušit přesun záznamu</string>
     <string name="panelChangeHomeOnly">Nastavení %1$s zůstává na počítači, na kterém běží váš první důstojník. Změňte ho tam v okně aplikace Infinitary. Nic se nezměnilo.</string>
@@ -8430,6 +8431,14 @@
     <string name="settingsFirstMatesSwitch">Přepnout</string>
     <string name="settingsFirstMatesSwitchNamed">Přepnout na %1$s</string>
     <string name="settingsFirstMatesTakeOverNamed">Převzít od počítače %1$s</string>
+    <string name="settingsFirstmateSummaryPointDescriptionAutomatic">Váš první důstojník shrnuje svou konverzaci po dosažení %1$s tokenů, později, když je posádka velká, a dřív tam, kde model účtuje víc už od nižší hranice.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionModelLimit">Váš první důstojník shrnuje svou konverzaci až blízko vlastního limitu svého modelu, který může být až milion tokenů.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionShared">Váš první důstojník se řídí hranicí výše.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionTokens">Váš první důstojník shrnuje svou konverzaci po dosažení %1$s tokenů, nebo u vlastního limitu svého modelu, pokud je menší.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionUnread">Váš první důstojník může mít vlastní hranici pro shrnutí.</string>
+    <string name="settingsFirstmateSummaryPointSaveFailed">Nastavení shrnování prvního důstojníka se nepodařilo uložit. Zkuste to znovu.</string>
+    <string name="settingsFirstmateSummaryPointShared">Stejně jako výše</string>
+    <string name="settingsFirstmateSummaryPointTitle">Kdy shrnovat konverzaci prvního důstojníka</string>
     <string name="settingsFontApp">Písmo aplikace</string>
     <string name="settingsFontAppDescription">Texty okna: jeho panely, tlačítka a Nastavení.</string>
     <string name="settingsFontCode">Písmo kódu</string>
@@ -10263,6 +10272,9 @@
     <string name="settingsSubscriptionsUseOnTagTitle">Používá se jen pro: %1$s</string>
     <string name="settingsSummaryPointAutomatic">Automaticky</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Posádka shrnuje konverzaci po dosažení %1$s tokenů a váš první důstojník později, když je posádka velká. Obojí nastane dřív tam, kde model účtuje víc už od nižší hranice.</string>
+    <string name="settingsSummaryPointDescriptionCrewAutomatic">Posádka shrnuje konverzaci po dosažení %1$s tokenů, nebo dřív tam, kde model účtuje víc už od nižší hranice.</string>
+    <string name="settingsSummaryPointDescriptionCrewModelLimit">Posádka shrnuje konverzaci až blízko vlastního limitu každého modelu, který může být až milion tokenů.</string>
+    <string name="settingsSummaryPointDescriptionCrewTokens">Posádka shrnuje konverzaci po dosažení %1$s tokenů, nebo u vlastního limitu modelu, pokud je menší.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Váš první důstojník a posádka shrnují konverzaci až blízko vlastního limitu každého modelu, který může být až milion tokenů.</string>
     <string name="settingsSummaryPointDescriptionTokens">Váš první důstojník a posádka shrnují konverzaci po dosažení %1$s tokenů, nebo u vlastního limitu modelu, pokud je menší.</string>
     <string name="settingsSummaryPointDescriptionUnread">Váš první důstojník a posádka shrnují dlouhé konverzace, aby stály méně a vešly se do modelu.</string>

@@ -217,7 +217,12 @@ import type {
 import type { SharingAskAnswer, SharingChannel, SharingPreview, SharingView } from "./sharing";
 import type { DeviceSignInEvent, DeviceSignIns } from "./signIns";
 import type { StandbyReady, StandbyViews } from "./standby";
-import type { SummaryPoint, SummaryPointView } from "./summaryPoint";
+import type {
+  FirstmateSummaryPoint,
+  FirstmateSummaryPointView,
+  SummaryPoint,
+  SummaryPointView,
+} from "./summaryPoint";
 import type { TagCheckChange, TagCheckRead, TagCheckView } from "./tagCheck";
 import type { TagSuggestionRequest, TagSuggestionResult } from "./tagSuggestion";
 import type { ProjectTagChange, ProjectTagChangeResult } from "./tags";
@@ -1168,6 +1173,9 @@ export type FirstmateApi = {
     /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
     getSummaryPoint: () => Promise<SummaryPointView>;
     setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;
+    /** The first mate's own summary point; a home without it refuses both. */
+    getFirstmateSummaryPoint: () => Promise<FirstmateSummaryPointView>;
+    setFirstmateSummaryPoint: (point: FirstmateSummaryPoint) => Promise<FirstmateSummaryPointView>;
     /** The Image generation list (docs/image-generation.md). */
     getImageGeneration: () => Promise<ImageGenerationView>;
     setImageGeneration: (row: ImageGenerationRow, allowed: boolean) => Promise<ImageGenerationView>;

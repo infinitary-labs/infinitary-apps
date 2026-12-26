@@ -1,9 +1,11 @@
 import * as m from "@shared/i18n/messages.generated";
-import { type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
+import { firstmateSummaryPointSchema, summaryPointSchema } from "@shared/summaryPoint";
 import { useEffect } from "react";
 import { FIRSTMATE_SELECT_STYLE } from "./GeneralTab";
 import { SETTINGS_QUIET_TEXT, SettingRow } from "./settingRows";
 import {
+  firstmateSummaryPointChoices,
+  firstmateSummaryPointDescription,
   SUMMARY_POINT_WORDS,
   summaryPointChoices,
   summaryPointDescription,
@@ -12,55 +14,105 @@ import {
 import { useSettingSave } from "./useSettingSave";
 
 /**
- * Where the first mate's and the crew's long conversations summarize
- * (docs/firstmate-runaway-hardening.md, "Conversation length"): Automatic,
- * a number of tokens, or each model's own limit. A native select, so Tab
- * reaches it and the arrows or a first letter pick a point.
+ * Where long conversations summarize, and the first mate's own point beside it
+ * (docs/firstmate-runaway-hardening.md, "Conversation length"). Each is a
+ * native select, so Tab reaches it and the arrows or a first letter pick a point.
  */
-export function SummaryPointRow() {
-  const save = useSettingSave(() => window.infinitary.settings.getSummaryPoint());
+export function SummaryPointRows() {
+  const shared = useSettingSave(() => window.infinitary.settings.getSummaryPoint());
+  const own = useSettingSave(() => window.infinitary.settings.getFirstmateSummaryPoint());
   useEffect(() => {
-    void save.refresh();
-  }, [save.refresh]);
-  const view = save.value;
-  const steps = summaryPointSteps(view);
+    void shared.refresh();
+    void own.refresh();
+  }, [shared.refresh, own.refresh]);
+  const ownPoint = own.value?.point ?? "shared";
+  return (
+    <>
+      <PointRow
+        id="summary-point"
+        title={SUMMARY_POINT_WORDS.title}
+        description={summaryPointDescription(shared.value, ownPoint !== "shared")}
+        steps={summaryPointSteps(shared.value)}
+        error={shared.error}
+        choices={summaryPointChoices()}
+        point={shared.value?.point}
+        saving={shared.saving}
+        onPick={(value) => {
+          const parsed = summaryPointSchema.safeParse(value);
+          if (!parsed.success || parsed.data === shared.value?.point) return;
+          // The core refuses only a point this build does not offer, so a
+          // refusal carries no reason worth showing beyond the catalog's words.
+          void shared.save(() =>
+            window.infinitary.settings.setSummaryPoint(parsed.data).catch(() => {
+              throw new Error(m.settingsSummaryPointSaveFailed());
+            }),
+          );
+        }}
+      />
+      {/* A home without the first mate's own point refuses the read: no row. */}
+      {own.value === null && own.error !== null ? null : (
+        <PointRow
+          id="firstmate-summary-point"
+          title={SUMMARY_POINT_WORDS.firstmateTitle}
+          description={firstmateSummaryPointDescription(own.value)}
+          steps={summaryPointSteps(own.value)}
+          error={own.error}
+          choices={firstmateSummaryPointChoices()}
+          point={own.value?.point}
+          saving={own.saving}
+          onPick={(value) => {
+            const parsed = firstmateSummaryPointSchema.safeParse(value);
+            if (!parsed.success || parsed.data === own.value?.point) return;
+            void own.save(() =>
+              window.infinitary.settings.setFirstmateSummaryPoint(parsed.data).catch(() => {
+                throw new Error(m.settingsFirstmateSummaryPointSaveFailed());
+              }),
+            );
+          }}
+        />
+      )}
+    </>
+  );
+}
+
+function PointRow(props: {
+  id: string;
+  title: string;
+  description: string;
+  /** The models that charge more past this row's point, when any do. */
+  steps: string | null;
+  error: string | null;
+  choices: { point: string | number; label: string }[];
+  point: string | number | undefined;
+  saving: boolean;
+  onPick: (value: unknown) => void;
+}) {
   return (
     <SettingRow
-      id="summary-point"
-      error={save.error}
-      title={SUMMARY_POINT_WORDS.title}
-      description={summaryPointDescription(view)}
+      id={props.id}
+      error={props.error}
+      title={props.title}
+      description={props.description}
       detail={
-        steps ? (
+        props.steps ? (
           <div
             data-summary-point-steps=""
             style={{ fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}
           >
-            {steps}
+            {props.steps}
           </div>
         ) : null
       }
       control={
         <select
-          aria-label={SUMMARY_POINT_WORDS.title}
-          value={view ? String(view.point) : ""}
-          disabled={view === null || save.saving}
-          onChange={(event) => {
-            const parsed = summaryPointSchema.safeParse(choiceValue(event.target.value));
-            if (!parsed.success || parsed.data === view?.point) return;
-            const point: SummaryPoint = parsed.data;
-            // The core refuses only a point this build does not offer, so a
-            // refusal carries no reason worth showing beyond the catalog's words.
-            void save.save(() =>
-              window.infinitary.settings.setSummaryPoint(point).catch(() => {
-                throw new Error(m.settingsSummaryPointSaveFailed());
-              }),
-            );
-          }}
+          aria-label={props.title}
+          value={props.point === undefined ? "" : String(props.point)}
+          disabled={props.point === undefined || props.saving}
+          onChange={(event) => props.onPick(choiceValue(event.target.value))}
           style={FIRSTMATE_SELECT_STYLE}
         >
-          {view === null ? <option value="" /> : null}
-          {summaryPointChoices().map((choice) => (
+          {props.point === undefined ? <option value="" /> : null}
+          {props.choices.map((choice) => (
             <option key={String(choice.point)} value={String(choice.point)}>
               {choice.label}
             </option>

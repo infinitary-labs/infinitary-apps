@@ -4048,6 +4048,7 @@
     <string name="panelChangeDictation">Diktat</string>
     <string name="panelChangeFirstmateAccount">Konto des Ersten Offiziers</string>
     <string name="panelChangeFirstmateModel">Modell des Ersten Offiziers</string>
+    <string name="panelChangeFirstmateSummaryPoint">Wann dein erster Offizier zusammenfasst</string>
     <string name="panelChangeFont">Schriften</string>
     <string name="panelChangeHomeMoveCancel">Umzug der Aufzeichnung abbrechen</string>
     <string name="panelChangeHomeOnly">%1$s gehört zu dem Computer, auf dem dein erster Offizier läuft. Ändere es dort im Fenster von Infinitary. Nichts wurde geändert.</string>
@@ -7904,6 +7905,14 @@
     <string name="settingsFirstMatesSwitch">Wechseln</string>
     <string name="settingsFirstMatesSwitchNamed">Zu %1$s wechseln</string>
     <string name="settingsFirstMatesTakeOverNamed">Von %1$s übernehmen</string>
+    <string name="settingsFirstmateSummaryPointDescriptionAutomatic">Dein erster Offizier fasst seine Unterhaltung bei %1$s Tokens zusammen, bei einer großen Crew später und früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionModelLimit">Dein erster Offizier fasst seine Unterhaltung erst nahe der eigenen Grenze seines Modells zusammen, die bei einer Million Tokens liegen kann.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionShared">Dein erster Offizier folgt dem Punkt oben.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionTokens">Dein erster Offizier fasst seine Unterhaltung bei %1$s Tokens zusammen, oder an der eigenen Grenze seines Modells, wenn sie kleiner ist.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionUnread">Dein erster Offizier kann an einem eigenen Punkt zusammenfassen.</string>
+    <string name="settingsFirstmateSummaryPointSaveFailed">Wo dein erster Offizier zusammenfasst, konnte nicht gespeichert werden. Versuch es noch einmal.</string>
+    <string name="settingsFirstmateSummaryPointShared">Wie oben</string>
+    <string name="settingsFirstmateSummaryPointTitle">Ersten Offizier zusammenfassen bei</string>
     <string name="settingsFontApp">App-Schrift</string>
     <string name="settingsFontAppDescription">Die Wörter des Fensters: seine Panels, Schaltflächen und Einstellungen.</string>
     <string name="settingsFontCode">Code-Schrift</string>
@@ -9657,6 +9666,9 @@
     <string name="settingsSubscriptionsUseOnTagTitle">Nur für %1$s verwendet</string>
     <string name="settingsSummaryPointAutomatic">Automatisch</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Deine Crew fasst eine Unterhaltung bei %1$s Tokens zusammen, dein erster Offizier bei einer großen Crew später. Beide tun es früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.</string>
+    <string name="settingsSummaryPointDescriptionCrewAutomatic">Deine Crew fasst eine Unterhaltung bei %1$s Tokens zusammen, oder früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.</string>
+    <string name="settingsSummaryPointDescriptionCrewModelLimit">Deine Crew fasst eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.</string>
+    <string name="settingsSummaryPointDescriptionCrewTokens">Deine Crew fasst eine Unterhaltung bei %1$s Tokens zusammen, oder an der eigenen Grenze des Modells, wenn sie kleiner ist.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Dein erster Offizier und die Crew fassen eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.</string>
     <string name="settingsSummaryPointDescriptionTokens">Dein erster Offizier und die Crew fassen eine Unterhaltung bei %1$s Tokens zusammen, oder an der eigenen Grenze des Modells, wenn sie kleiner ist.</string>
     <string name="settingsSummaryPointDescriptionUnread">Dein erster Offizier und die Crew fassen lange Unterhaltungen zusammen, damit sie weniger kosten und ins Modell passen.</string>

@@ -435,6 +435,8 @@ Sous **Intelligence**, **Résumer les longues conversations à** fixe le moment 
 - **150 000 jetons**, **200 000 jetons**, **300 000 jetons** ou **500 000 jetons** résume à ce nombre, ou à la limite propre du modèle si elle est plus petite.
 - **La limite de chaque modèle** ne résume que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.
 
+**Résumer pour votre second à**, la ligne du dessous, donne à votre second un seuil qui lui est propre, avec les mêmes choix. Elle commence sur **Comme ci-dessus**, qui suit le seuil de l’équipage ; en choisir un autre ne change rien pour vos équipiers.
+
 Près de la limite propre d’un modèle, une conversation résume un peu avant son seuil, tant que le résumé a encore la place d’être écrit.
 Un nombre plus bas coûte moins ; un nombre plus haut garde une plus grande part de la conversation en entier.
 Quand le nombre choisi laisse un modèle dépasser un seuil où ses requêtes coûtent plus cher, la ligne nomme ce modèle et ce seuil.

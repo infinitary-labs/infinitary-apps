@@ -435,6 +435,8 @@ Dưới **Trí tuệ**, **Tóm tắt cuộc trò chuyện dài ở mốc** đặ
 - **150.000 token**, **200.000 token**, **300.000 token** hoặc **500.000 token** tóm tắt ở con số đó, hoặc ở giới hạn riêng của mô hình khi giới hạn đó nhỏ hơn.
 - **Giới hạn của từng mô hình** chỉ tóm tắt khi gần chạm giới hạn riêng của từng mô hình, có thể lên tới một triệu token.
 
+**Tóm tắt cho thuyền phó ở mốc**, hàng bên dưới, đặt cho thuyền phó một mốc riêng với cùng các lựa chọn. Mặc định là **Giống mục trên**, tức theo mốc của thủy thủ đoàn; chọn mốc khác không làm đổi mốc của thủy thủ.
+
 Khi gần chạm giới hạn riêng của mô hình, cuộc trò chuyện tóm tắt sớm hơn mốc của nó một chút, trong lúc bản tóm tắt vẫn còn chỗ để viết.
 Con số thấp hơn tốn ít chi phí hơn; con số cao hơn giữ được nhiều phần của cuộc trò chuyện ở dạng đầy đủ hơn.
 Khi con số bạn chọn để một mô hình chạy quá một ngưỡng mà ở đó yêu cầu của nó tốn nhiều chi phí hơn, hàng sẽ nêu tên mô hình đó và ngưỡng đó.

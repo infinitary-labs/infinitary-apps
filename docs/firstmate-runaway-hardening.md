@@ -154,13 +154,27 @@ and a session served tools keeps 300,000,
 the first mate as the floor its own point rises from.
 Four characters a token counts a schema's dense JSON as fewer tokens than a provider does, so the point never falls below where a session served tools would summarize.
 A number (150,000, 200,000, 300,000 or 500,000) is a ceiling that wins over price steps (the captain's answer on INF-6693's plan), the same for every session, and the row names the models on the person's accounts that charge more past it (`priceSteps`, Copilot's left out); "Each model's limit" states no rule, so Pi's own trigger applies (`summaryCompaction`).
-The first mate's seat and a crewmate at home read the setting at every prompt,
+The first mate can have a point of its own,
+under "Summarize your first mate at" (the `firstmate-summary-point` setting):
+the same choices,
+or "Same as above",
+the default,
+which follows the point above.
+Its own pick replaces the shared one for its seat alone (`SeatSummaryPoint`), and its Automatic is the first mate's own rule; crewmates never read it.
+A view shows the row only on a home that serves it (`firstmate-summary-point.md`).
+The first mate's seat and a crewmate at home read their setting at every prompt,
 so a changed point reaches a conversation already open at its next message;
 a Claude session takes it when it next attaches,
 which for the first mate is its next turn once the point moved by 25,000 tokens or more ("The first mate's own point" below).
 A crewmate's open and each of its messages on a computer that runs work carry the rule as it stands (`compaction`, `summary-point.md`), so a changed point reaches it at its next message too; a message carrying none keeps the last rule, and a computer or home without that change keeps the app's own rule.
-The row is a native select, one Tab stop whose arrows and first letters pick a point; it is chosen now and then, so it adds no command (`docs/keyboard.md`, "A new feature"), and the phone shows no such row.
-The first mate changes it when asked through the `summary-point` action line (`src/shared/summaryPointActions.ts`), whose current value is the point and the price steps the row names.
+Each row is a native select,
+one Tab stop whose arrows and first letters pick a point;
+they are chosen now and then,
+so they add no command (`docs/keyboard.md`,
+"A new feature"),
+and the phone shows neither row.
+The first mate changes them when asked through the `summary-point` and `firstmate-summary-point` action lines (`src/shared/summaryPointActions.ts`),
+whose current value is the point and the price steps the row names.
 Pi recomputes its reserve at every prompt boundary: the larger of its existing model budget and `contextWindow` less the lower of the two limits.
 A smaller model keeps its earlier trigger, including the custom connection and local model budgets.
 Pi's own compactor observes usage after a response and compacts when that count exceeds its trigger; this is not a hard per-request input cap.

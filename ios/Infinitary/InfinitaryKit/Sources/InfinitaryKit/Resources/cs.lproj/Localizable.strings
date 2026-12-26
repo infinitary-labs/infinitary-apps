@@ -3493,6 +3493,7 @@
 "panelChangeDictation" = "Diktování";
 "panelChangeFirstmateAccount" = "Účet prvního důstojníka";
 "panelChangeFirstmateModel" = "Model prvního důstojníka";
+"panelChangeFirstmateSummaryPoint" = "Kdy shrnuje první důstojník";
 "panelChangeFont" = "Písma";
 "panelChangeHomeMoveCancel" = "Zrušit přesun záznamu";
 "panelChangeHomeOnly" = "Nastavení %1$@ zůstává na počítači, na kterém běží váš první důstojník. Změňte ho tam v okně aplikace Infinitary. Nic se nezměnilo.";
@@ -6849,6 +6850,14 @@
 "settingsFirstMatesSwitch" = "Přepnout";
 "settingsFirstMatesSwitchNamed" = "Přepnout na %1$@";
 "settingsFirstMatesTakeOverNamed" = "Převzít od počítače %1$@";
+"settingsFirstmateSummaryPointDescriptionAutomatic" = "Váš první důstojník shrnuje svou konverzaci po dosažení %1$@ tokenů, později, když je posádka velká, a dřív tam, kde model účtuje víc už od nižší hranice.";
+"settingsFirstmateSummaryPointDescriptionModelLimit" = "Váš první důstojník shrnuje svou konverzaci až blízko vlastního limitu svého modelu, který může být až milion tokenů.";
+"settingsFirstmateSummaryPointDescriptionShared" = "Váš první důstojník se řídí hranicí výše.";
+"settingsFirstmateSummaryPointDescriptionTokens" = "Váš první důstojník shrnuje svou konverzaci po dosažení %1$@ tokenů, nebo u vlastního limitu svého modelu, pokud je menší.";
+"settingsFirstmateSummaryPointDescriptionUnread" = "Váš první důstojník může mít vlastní hranici pro shrnutí.";
+"settingsFirstmateSummaryPointSaveFailed" = "Nastavení shrnování prvního důstojníka se nepodařilo uložit. Zkuste to znovu.";
+"settingsFirstmateSummaryPointShared" = "Stejně jako výše";
+"settingsFirstmateSummaryPointTitle" = "Kdy shrnovat konverzaci prvního důstojníka";
 "settingsFontApp" = "Písmo aplikace";
 "settingsFontAppDescription" = "Texty okna: jeho panely, tlačítka a Nastavení.";
 "settingsFontCode" = "Písmo kódu";
@@ -8442,6 +8451,9 @@
 "settingsSubscriptionsUseOnTagTitle" = "Používá se jen pro: %1$@";
 "settingsSummaryPointAutomatic" = "Automaticky";
 "settingsSummaryPointDescriptionAutomatic" = "Posádka shrnuje konverzaci po dosažení %1$@ tokenů a váš první důstojník později, když je posádka velká. Obojí nastane dřív tam, kde model účtuje víc už od nižší hranice.";
+"settingsSummaryPointDescriptionCrewAutomatic" = "Posádka shrnuje konverzaci po dosažení %1$@ tokenů, nebo dřív tam, kde model účtuje víc už od nižší hranice.";
+"settingsSummaryPointDescriptionCrewModelLimit" = "Posádka shrnuje konverzaci až blízko vlastního limitu každého modelu, který může být až milion tokenů.";
+"settingsSummaryPointDescriptionCrewTokens" = "Posádka shrnuje konverzaci po dosažení %1$@ tokenů, nebo u vlastního limitu modelu, pokud je menší.";
 "settingsSummaryPointDescriptionModelLimit" = "Váš první důstojník a posádka shrnují konverzaci až blízko vlastního limitu každého modelu, který může být až milion tokenů.";
 "settingsSummaryPointDescriptionTokens" = "Váš první důstojník a posádka shrnují konverzaci po dosažení %1$@ tokenů, nebo u vlastního limitu modelu, pokud je menší.";
 "settingsSummaryPointDescriptionUnread" = "Váš první důstojník a posádka shrnují dlouhé konverzace, aby stály méně a vešly se do modelu.";

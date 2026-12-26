@@ -99,7 +99,14 @@ import {
   UNKNOWN_RELEASE_TRACKING,
 } from "@shared/releaseTracking";
 import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
-import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
+import {
+  DEFAULT_FIRSTMATE_SUMMARY_POINT,
+  DEFAULT_SUMMARY_POINT,
+  type FirstmateSummaryPoint,
+  firstmateSummaryPointSchema,
+  type SummaryPoint,
+  summaryPointSchema,
+} from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
 import {
   isSearchService,
@@ -1139,6 +1146,19 @@ export class SettingsStore {
 
   setSummaryPoint(point: SummaryPoint): void {
     this.set("summary-point", summaryPointSchema.parse(point));
+  }
+
+  /**
+   * The first mate's own summary point, following the shared one until the
+   * person picks. A value this build does not offer follows it too.
+   */
+  getFirstmateSummaryPoint(): FirstmateSummaryPoint {
+    const parsed = firstmateSummaryPointSchema.safeParse(this.get("firstmate-summary-point"));
+    return parsed.success ? parsed.data : DEFAULT_FIRSTMATE_SUMMARY_POINT;
+  }
+
+  setFirstmateSummaryPoint(point: FirstmateSummaryPoint): void {
+    this.set("firstmate-summary-point", firstmateSummaryPointSchema.parse(point));
   }
 
   /**

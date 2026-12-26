@@ -3910,6 +3910,7 @@
     <string name="panelChangeDictation">聽寫</string>
     <string name="panelChangeFirstmateAccount">大副的帳號</string>
     <string name="panelChangeFirstmateModel">大副的模型</string>
+    <string name="panelChangeFirstmateSummaryPoint">大副何時摘要</string>
     <string name="panelChangeFont">字體</string>
     <string name="panelChangeHomeMoveCancel">取消記錄的遷移</string>
     <string name="panelChangeHomeOnly">%1$s屬於執行大副的那台電腦。請在那台電腦的 Infinitary 視窗中變更。沒有任何更改。</string>
@@ -7641,6 +7642,14 @@
     <string name="settingsFirstMatesSwitch">切換</string>
     <string name="settingsFirstMatesSwitchNamed">切換到 %1$s</string>
     <string name="settingsFirstMatesTakeOverNamed">從 %1$s 接手</string>
+    <string name="settingsFirstmateSummaryPointDescriptionAutomatic">你的大副會在對話達到 %1$s 個 token 時摘要；船員多時會晚一點，若模型在更低的位置開始加價則會提早。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionModelLimit">你的大副只在接近其模型本身的上限時才摘要對話，可能多達一百萬個 token。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionShared">你的大副按照上面的位置摘要。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionTokens">你的大副會在對話達到 %1$s 個 token 時摘要；若其模型本身的上限更小，就在其上限處摘要。</string>
+    <string name="settingsFirstmateSummaryPointDescriptionUnread">可以為你的大副單獨設定摘要位置。</string>
+    <string name="settingsFirstmateSummaryPointSaveFailed">無法儲存大副的摘要位置。請再試一次。</string>
+    <string name="settingsFirstmateSummaryPointShared">與上面相同</string>
+    <string name="settingsFirstmateSummaryPointTitle">大副的對話在此處摘要</string>
     <string name="settingsFontApp">應用程式字體</string>
     <string name="settingsFontAppDescription">視窗裡的文字：面板、按鈕和設定。</string>
     <string name="settingsFontCode">程式碼字體</string>
@@ -9354,6 +9363,9 @@
     <string name="settingsSubscriptionsUseOnTagTitle">僅用於 %1$s</string>
     <string name="settingsSummaryPointAutomatic">自動</string>
     <string name="settingsSummaryPointDescriptionAutomatic">船員會在對話達到 %1$s 個 token 時摘要；船員多時，你的大副會晚一點才摘要。若模型在更低的位置開始加價，兩者都會提早摘要。</string>
+    <string name="settingsSummaryPointDescriptionCrewAutomatic">船員會在對話達到 %1$s 個 token 時摘要；若模型在更低的位置開始加價，就會提早摘要。</string>
+    <string name="settingsSummaryPointDescriptionCrewModelLimit">船員只在接近各模型本身的上限時才摘要對話，可能多達一百萬個 token。</string>
+    <string name="settingsSummaryPointDescriptionCrewTokens">船員會在對話達到 %1$s 個 token 時摘要；若模型本身的上限更小，就在其上限處摘要。</string>
     <string name="settingsSummaryPointDescriptionModelLimit">你的大副和船員只在接近各模型本身的上限時才摘要對話，可能多達一百萬個 token。</string>
     <string name="settingsSummaryPointDescriptionTokens">你的大副和船員會在對話達到 %1$s 個 token 時摘要；若模型本身的上限更小，就在其上限處摘要。</string>
     <string name="settingsSummaryPointDescriptionUnread">你的大副和船員會摘要長對話，讓花費更少、也放得進模型。</string>

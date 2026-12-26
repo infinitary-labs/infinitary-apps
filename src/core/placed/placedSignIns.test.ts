@@ -174,12 +174,14 @@ it("carries only the opt-in to the running computer, which reads its own local f
 // INF-6693's plan: the person's summary point reaches the work sent to a
 // computer that runs work, which opens the conversation with it; the
 // captain's answer on its review: a changed point reaches that conversation
-// at its next message, as on the home's own computer.
+// at its next message, as on the home's own computer. Issue 2469: the first
+// mate's own point never reaches a crewmate.
 it("sends the home's summary point to the running computer with the open and each message", async () => {
   const at = await world();
   const sent = vi.spyOn(at.home().devices, "ask");
   const settings = new SettingsStore(at.home().db);
   settings.setSummaryPoint(150_000);
+  settings.setFirstmateSummaryPoint(200_000);
   model([
     { text: "Started on the footer." },
     { tools: [{ name: "report", args: { text: "Summary point served.", summary: "Served." } }] },

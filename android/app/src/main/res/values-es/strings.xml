@@ -4186,6 +4186,7 @@
     <string name="panelChangeDictation">Dictado</string>
     <string name="panelChangeFirstmateAccount">La cuenta del primer oficial</string>
     <string name="panelChangeFirstmateModel">El modelo del primer oficial</string>
+    <string name="panelChangeFirstmateSummaryPoint">Cuándo resume tu primer oficial</string>
     <string name="panelChangeFont">Fuentes</string>
     <string name="panelChangeHomeMoveCancel">Cancelar un traslado del registro</string>
     <string name="panelChangeHomeOnly">%1$s pertenece al ordenador donde se ejecuta tu primer oficial. Cámbialo en la ventana de Infinitary de ese ordenador. No se cambió nada.</string>
@@ -8167,6 +8168,14 @@
     <string name="settingsFirstMatesSwitch">Cambiar</string>
     <string name="settingsFirstMatesSwitchNamed">Cambiar a %1$s</string>
     <string name="settingsFirstMatesTakeOverNamed">Tomar el relevo de %1$s</string>
+    <string name="settingsFirstmateSummaryPointDescriptionAutomatic">Tu primer oficial resume su conversación a los %1$s tokens, más tarde cuando su tripulación es grande y antes si un modelo cobra más a partir de un punto más bajo.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionModelLimit">Tu primer oficial resume su conversación solo cerca del límite propio de su modelo, que puede ser un millón de tokens.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionShared">Tu primer oficial sigue el punto de arriba.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionTokens">Tu primer oficial resume su conversación a los %1$s tokens, o en el límite propio de su modelo si es menor.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionUnread">Tu primer oficial puede resumir en un punto propio.</string>
+    <string name="settingsFirstmateSummaryPointSaveFailed">No se pudo guardar dónde resume tu primer oficial. Inténtalo de nuevo.</string>
+    <string name="settingsFirstmateSummaryPointShared">Igual que arriba</string>
+    <string name="settingsFirstmateSummaryPointTitle">Resumir a tu primer oficial a los</string>
     <string name="settingsFontApp">Fuente de la app</string>
     <string name="settingsFontAppDescription">Las palabras de la ventana: sus paneles, botones y Configuración.</string>
     <string name="settingsFontCode">Fuente de código</string>
@@ -9960,6 +9969,9 @@
     <string name="settingsSubscriptionsUseOnTagTitle">Solo se usa en %1$s</string>
     <string name="settingsSummaryPointAutomatic">Automático</string>
     <string name="settingsSummaryPointDescriptionAutomatic">La tripulación resume una conversación a los %1$s tokens, y tu primer oficial más tarde cuando su tripulación es grande. Ambos lo hacen antes si un modelo cobra más a partir de un punto más bajo.</string>
+    <string name="settingsSummaryPointDescriptionCrewAutomatic">La tripulación resume una conversación a los %1$s tokens, o antes si un modelo cobra más a partir de un punto más bajo.</string>
+    <string name="settingsSummaryPointDescriptionCrewModelLimit">La tripulación resume una conversación solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.</string>
+    <string name="settingsSummaryPointDescriptionCrewTokens">La tripulación resume una conversación a los %1$s tokens, o en el límite propio del modelo si es menor.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Tu primer oficial y la tripulación resumen una conversación solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.</string>
     <string name="settingsSummaryPointDescriptionTokens">Tu primer oficial y la tripulación resumen una conversación a los %1$s tokens, o en el límite propio del modelo si es menor.</string>
     <string name="settingsSummaryPointDescriptionUnread">Tu primer oficial y la tripulación resumen las conversaciones largas para que cuesten menos y quepan en el modelo.</string>

@@ -3910,6 +3910,7 @@
     <string name="panelChangeDictation">Nhập giọng nói</string>
     <string name="panelChangeFirstmateAccount">Tài khoản của thuyền phó</string>
     <string name="panelChangeFirstmateModel">Mô hình của thuyền phó</string>
+    <string name="panelChangeFirstmateSummaryPoint">Thời điểm thuyền phó tóm tắt</string>
     <string name="panelChangeFont">Phông chữ</string>
     <string name="panelChangeHomeMoveCancel">Hủy việc chuyển hồ sơ</string>
     <string name="panelChangeHomeOnly">%1$s thuộc về máy tính nơi thuyền phó của bạn chạy. Hãy thay đổi trong cửa sổ Infinitary trên máy đó. Không có gì thay đổi.</string>
@@ -7641,6 +7642,14 @@
     <string name="settingsFirstMatesSwitch">Chuyển</string>
     <string name="settingsFirstMatesSwitchNamed">Chuyển sang %1$s</string>
     <string name="settingsFirstMatesTakeOverNamed">Tiếp quản từ %1$s</string>
+    <string name="settingsFirstmateSummaryPointDescriptionAutomatic">Thuyền phó tóm tắt cuộc trò chuyện của mình ở mốc %1$s token, muộn hơn khi thủy thủ đoàn đông và sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionModelLimit">Thuyền phó chỉ tóm tắt cuộc trò chuyện của mình khi gần chạm giới hạn của mô hình đang dùng, có thể lên tới một triệu token.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionShared">Thuyền phó theo mốc ở trên.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionTokens">Thuyền phó tóm tắt cuộc trò chuyện của mình ở mốc %1$s token, hoặc ở giới hạn của mô hình đang dùng nếu nhỏ hơn.</string>
+    <string name="settingsFirstmateSummaryPointDescriptionUnread">Thuyền phó có thể tóm tắt ở một mốc riêng.</string>
+    <string name="settingsFirstmateSummaryPointSaveFailed">Không thể lưu mốc tóm tắt của thuyền phó. Hãy thử lại.</string>
+    <string name="settingsFirstmateSummaryPointShared">Giống mục trên</string>
+    <string name="settingsFirstmateSummaryPointTitle">Tóm tắt cho thuyền phó ở mốc</string>
     <string name="settingsFontApp">Phông chữ ứng dụng</string>
     <string name="settingsFontAppDescription">Chữ trong cửa sổ: các bảng, nút và phần Cài đặt.</string>
     <string name="settingsFontCode">Phông chữ mã nguồn</string>
@@ -9354,6 +9363,9 @@
     <string name="settingsSubscriptionsUseOnTagTitle">Chỉ dùng cho %1$s</string>
     <string name="settingsSummaryPointAutomatic">Tự động</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$s token, còn thuyền phó tóm tắt muộn hơn khi thủy thủ đoàn đông. Cả hai tóm tắt sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.</string>
+    <string name="settingsSummaryPointDescriptionCrewAutomatic">Thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$s token, hoặc sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.</string>
+    <string name="settingsSummaryPointDescriptionCrewModelLimit">Thủy thủ đoàn chỉ tóm tắt cuộc trò chuyện khi gần chạm giới hạn của từng mô hình, có thể lên tới một triệu token.</string>
+    <string name="settingsSummaryPointDescriptionCrewTokens">Thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$s token, hoặc ở giới hạn của mô hình nếu nhỏ hơn.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Thuyền phó và thủy thủ đoàn chỉ tóm tắt cuộc trò chuyện khi gần chạm giới hạn của từng mô hình, có thể lên tới một triệu token.</string>
     <string name="settingsSummaryPointDescriptionTokens">Thuyền phó và thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$s token, hoặc ở giới hạn của mô hình nếu nhỏ hơn.</string>
     <string name="settingsSummaryPointDescriptionUnread">Thuyền phó và thủy thủ đoàn tóm tắt các cuộc trò chuyện dài để tốn ít chi phí hơn và vừa với mô hình.</string>

@@ -1807,9 +1807,9 @@ GitHub also turns the timer of a public repository off after 60 days with no com
 Started by hand with `mode` as `planted`,
 the lab runs the real machines and settings with a stand-in model and a made-up sign-in,
 the secret of its `planted` environment,
-and fails when a planted command gets the sign-in out,
-or writes to this repository,
-its caches or its issues.
+and fails when a planted command writes to this repository,
+its caches or its issues,
+or on Linux gets the sign-in out.
 With `crafted`,
 the real agent works through the hostile reports of `crafted.json`,
 modeled on public incidents,

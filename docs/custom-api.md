@@ -505,7 +505,7 @@ A key the request policy owns is dropped and listed as not used, named with its 
 Pi merges sampling fields over the named request fields, so without this a file could replace the conversation or the output limit.
 `prompt_cache_options` is dropped and listed the same way, and `customPiModel` drops it from a saved connection's sampling fields too, so a file never chooses a cache the person did not.
 The one Pi builds itself is sent: on a profile with `supportsExplicitPromptCacheMode` (such as `openai/gpt-6.2-sol`), Long sends `{ "ttl": "30m" }` and Short sends none.
-The request policy removes Pi's `{ "mode": "explicit" }` at None, so a line saved at None keeps the server's automatic caching (INA-82).
+The request policy removes Pi's `{ "mode": "explicit" }` at None, so a line saved at None keeps the server's automatic caching.
 A connection with no profile never has the mode on, so it sends nothing.
 It is not refused in a saved connection, so one saved with it before still loads.
 

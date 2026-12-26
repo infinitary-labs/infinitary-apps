@@ -230,7 +230,6 @@ function enforcePolicy(input: CustomGeneration, payload: unknown): Record<string
     delete body.prompt_cache_options;
     delete body.prompt_cache_key;
     delete body.prompt_cache_retention;
-    // Pi's explicit off is allowed: it requests no caching, never server storage.
   }
   return body;
 }

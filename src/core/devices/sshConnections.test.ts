@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:net";
 import { dirname, join } from "node:path";
 import { type DeviceSsh, deviceLabel } from "@shared/devices";
 import {
@@ -115,15 +116,21 @@ async function home(
     ...(options.now ? { now: options.now } : {}),
   });
   pairings.push(pairing);
-  const connection = startConnection({
-    dispatch: standIn,
-    events: new CoreEventBus(),
-    devices: pairing,
-    port,
-  });
-  connections.push(connection);
   const work = new WorkDevices();
-  work.attach(connection);
+  const connect = () => {
+    const connection = startConnection({
+      dispatch: standIn,
+      events: new CoreEventBus(),
+      devices: pairing,
+      port,
+      bindRetryMs: [50],
+      onProblem: () => {},
+    });
+    connections.push(connection);
+    work.attach(connection);
+    return connection;
+  };
+  const connection = connect();
   const record = join(scratchDir("infinitary-ssh-record-"), "started");
   const said: DeviceConnectionEvent[] = [];
   const lines: string[] = [];
@@ -174,6 +181,8 @@ async function home(
   return {
     pairing,
     port,
+    connection,
+    connect,
     work,
     remote,
     connections: ssh2,
@@ -401,6 +410,28 @@ describe.runIf(SSH_SERVER_AVAILABLE)(
       });
       await vi.waitFor(() => expect(at.said.at(-1)?.text).toBe(sshConnectionWords.back(device)));
       await client.close();
+    });
+
+    // Issue 1357: every SSH computer stayed on reconnecting until a pairing change.
+    it("connects by itself once a port that was busy when listening started is free", async () => {
+      const sshd = await server();
+      const at = await home(sshd.ssh({ remote: otherUser().env }));
+      const stop = at.start();
+      await addChecked(at.remote, sshd.address);
+      await vi.waitFor(() => expect(at.up()).toBe(true), { timeout: 10_000 });
+      await stop();
+      await at.connection.close();
+
+      const busy = createServer();
+      await new Promise<void>((resolve) => busy.listen(at.port, "127.0.0.1", resolve));
+      const again = at.connect();
+      await again.settled();
+      expect(again.listening()).toEqual([]);
+      const stopAgain = at.start();
+      await new Promise((resolve) => busy.close(resolve));
+      await vi.waitFor(() => expect(at.forwards()).toBe(2), { timeout: 10_000 });
+      await vi.waitFor(() => expect(at.up()).toBe(true), { timeout: 10_000 });
+      await stopAgain();
     });
 
     it("a key its app did not approve: its own reason, said once, tried again quietly, and back by itself once approved", async () => {

@@ -1,8 +1,9 @@
+import { createServer } from "node:net";
 import type { NetworkInterfaceInfo } from "node:os";
 import { PROTOCOL_VERSION } from "@shared/ipc";
 import { expect, it, vi } from "vitest";
 import { connectClient } from "../../../tests/helpers/connectionClient";
-import { home } from "../../../tests/helpers/connectionHome";
+import { answersAt, home } from "../../../tests/helpers/connectionHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 
 // The captain's ask: when this Mac gains or loses an address, keep the links
@@ -57,4 +58,31 @@ it("keeps a device that came in on loopback while an address comes and goes", as
     protocolVersion: PROTOCOL_VERSION,
   });
   expect(closed).toBe(false);
+});
+
+// Issue 1357: an address that cannot be listened on takes no other with it,
+// and one that frees up is listened on with no change to what is paired.
+it("listens on loopback beside an address it cannot listen on, and again once a busy loopback frees", async () => {
+  const problems: string[] = [];
+  const at = await home({
+    address: () => ["127.0.0.1", bridge.address],
+    localDoor: scratchDir("busy-port-local-"),
+    onProblem: (text) => problems.push(text),
+    bindRetryMs: [20],
+  });
+  const busy = createServer();
+  await new Promise<void>((resolve) => busy.listen(at.port, "127.0.0.1", resolve));
+  shown.bridge = true;
+  try {
+    at.link();
+    await at.connection.settled();
+    expect(at.connection.listening()).toEqual([]);
+    await new Promise((resolve) => busy.close(resolve));
+    await expect.poll(() => at.connection.listening()).toEqual([`127.0.0.1:${at.port}`]);
+    expect(await answersAt(at.port)).toBe(true);
+    expect(problems.filter((problem) => problem.includes("EADDRINUSE"))).toHaveLength(1);
+  } finally {
+    shown.bridge = false;
+    if (busy.listening) busy.close();
+  }
 });

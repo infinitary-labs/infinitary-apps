@@ -46,7 +46,8 @@ With `allowRemoteAccess` it admits only the kinds the list allows ("Who gets in"
   WebSocket upgrades go to `CONNECTION_PATH` (`/connection`); a request there that is not an upgrade is answered 426.
   A device uses its link once at `PAIR_PATH` (`/pair`, `docs/devices.md`, "Joining").
   Any other path is 404.
-- **A refused address or a failed bind is one log line;** the connection stays off and tries again on the next change to what is paired.
+- **An address it cannot listen on takes no other with it.**
+  Each address is opened on its own, so one that is busy or gone is one log line while the rest listen.
   A port refused as in use is tried again first,
   since the app may hold it itself:
   a program starting on the programs' thread (`docs/freeze-recorder.md`,
@@ -55,6 +56,15 @@ With `allowRemoteAccess` it admits only the kinds the list allows ("Who gets in"
   So a home that closed its port and listens there again waits until the programs that were starting have started,
   then tries up to four more times within about 0.3 seconds (`src/core/connection/listenPastStarts.ts`).
   The browser door does the same.
+  While any address is still missing the connection tries those again by itself,
+  after 1, 2, 4, 8 and 15 seconds and then every 30 (`BindRetry`, `src/core/connection/bindRetry.ts`),
+  at once when this computer wakes,
+  and at each change to what is paired or to its addresses.
+  The same failure again is not logged again.
+  It never waits for a closed listener's `close` event first: the port is free as soon as `close()` returns,
+  while the event waits for every connection that came through it.
+  The tries end once every address is open, nothing is paired, the policy refuses remote access or the connection closes.
+  A chosen address `listenAddresses` refuses is one log line, and is looked at again only at the next change to what is paired.
 
 ## Who gets in
 

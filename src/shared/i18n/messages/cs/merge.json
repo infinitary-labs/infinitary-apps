@@ -56,6 +56,7 @@
   "mergeRepairValidationEarlier": "Dřívější důkaz: {result}",
   "mergeRepairValidationLabel": "Ověření opravy",
   "mergeRepairValidationLine": "Autor změny zkontroloval verzi {repair}; nezávislé posouzení četlo verzi {review} a dřívější záznam ověření se týká verze {proof}.",
+  "mergeReplaysWords": "Každý commit se přehraje, takže název a popis změny se do historie nezapíšou.",
   "mergeReviewChangesRunbook": "{who} požaduje změny v pull requestu. Vaše posádka čeká na vaše slovo. Pokud má na komentáře z posouzení odpovídat sama, zapněte „Komentáře k pull requestům“ v Nastavení v části Postupy.",
   "mergeReviewChangesRunbookUnnamed": "Posuzovatel požaduje změny v pull requestu. Vaše posádka čeká na vaše slovo. Pokud má na komentáře z posouzení odpovídat sama, zapněte „Komentáře k pull requestům“ v Nastavení v části Postupy.",
   "mergeRuleCodeQuality": "výsledky kvality kódu",

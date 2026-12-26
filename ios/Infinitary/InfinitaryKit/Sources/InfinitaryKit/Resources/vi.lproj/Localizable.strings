@@ -3195,6 +3195,7 @@
 "mergeRepairValidationEarlier" = "Kiểm chứng trước đó: %1$@";
 "mergeRepairValidationLabel" = "Xác thực bản sửa";
 "mergeRepairValidationLine" = "Thành viên phi hành đoàn đã kiểm tra %2$@; đánh giá độc lập xem xét %3$@ và hồ sơ kiểm chứng trước đó thuộc về %1$@.";
+"mergeReplaysWords" = "Từng commit được áp dụng lại, nên tiêu đề và mô tả của thay đổi không được ghi vào lịch sử.";
 "mergeReviewChangesRunbook" = "%1$@ đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.";
 "mergeReviewChangesRunbookUnnamed" = "Một người rà soát đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.";
 "mergeRuleCodeQuality" = "kết quả chất lượng mã";
@@ -4606,6 +4607,8 @@
 "projectFilesMergeScopeRemoved" = "Gộp sẽ đưa phạm vi của kho lưu trữ này về giá trị đã lưu trong ứng dụng.";
 "projectFilesMergeSettings" = "Gộp sẽ thay đổi tệp cài đặt của dự án.";
 "projectFilesMergeTimes" = "Gộp sẽ thay đổi tên hoặc thời gian của quy tắc %1$@.";
+"projectFilesMergeWay" = "Gộp sẽ đặt cách ghi lần gộp của kho lưu trữ này: %1$@.";
+"projectFilesMergeWayRemoved" = "Gộp sẽ đưa cách ghi lần gộp của kho lưu trữ này về lựa chọn đã lưu trong ứng dụng.";
 "projectFilesMergeWorkingBranch" = "Gộp sẽ đặt nhánh làm việc của kho lưu trữ này thành %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "Gộp sẽ đưa nhánh làm việc của kho lưu trữ này về nhánh đã lưu trong ứng dụng.";
 "projectFilesPending" = "Tệp đã thay đổi tại %1$@ trong một thay đổi bạn chưa gộp. Tự động hóa vẫn chạy nội dung bạn đã phê duyệt cho đến khi bạn áp dụng thay đổi này.";
@@ -7793,6 +7796,11 @@
 "settingsProjectsIntegrationsNone" = "Không có. Công việc của dự án chỉ dùng được các kết nối đặt Tất cả dự án.";
 "settingsProjectsIntro" = "Thêm dự án tại đây hoặc nhờ thuyền phó, và mở một dự án để chỉnh cách vận hành. Mỗi dòng chỉ nêu những điểm khác với dự án mới: mặc định dự án mới được đề xuất dưới dạng pull request tại nơi lưu trữ, chờ bạn đồng ý trước khi gộp, dùng Độ kỹ lưỡng Mặc định và chạy trên máy tính được chọn tự động.";
 "settingsProjectsLabel" = "Dự án";
+"settingsProjectsMergeWay" = "Cách ghi một lần gộp";
+"settingsProjectsMergeWayDescription" = "Cách ghi phần việc của một tác vụ đã xong khi được gộp trên máy tính của bạn. Commit gộp giữ tiêu đề và mô tả của thay đổi trong lịch sử. Áp dụng lại từng commit thì không giữ chúng.";
+"settingsProjectsMergeWayMerge" = "Một commit gộp";
+"settingsProjectsMergeWayRebase" = "Áp dụng lại từng commit";
+"settingsProjectsMergeWaySquash" = "Mỗi tác vụ một commit";
 "settingsProjectsMoveChoose" = "Chọn một dự án";
 "settingsProjectsMoveConfirm" = "Di chuyển";
 "settingsProjectsMoveFailed" = "Không thể di chuyển kho lưu trữ này.";
@@ -8867,6 +8875,7 @@
 "settleProblemUnknown" = "đã có lỗi xảy ra - hãy thử lại";
 "settleProjectAddressChanged" = "Địa chỉ dự án đã thay đổi. Hãy hiển thị một thẻ gộp mới.";
 "settleQueuedFor" = "đã xếp hàng %1$@";
+"settleRebaseRefused" = "không thể cập nhật lên bản mới nhất - git không bắt đầu, lý do nằm trong dòng thời gian của tác vụ";
 "settleReviewBlocked" = "bị chặn";
 "settleReviewEarlier" = "đã qua ở phiên bản cũ hơn";
 "settleReviewFindings" = "phát hiện";
@@ -8883,6 +8892,8 @@
 "settleReviewUncovered" = "Lượt rà soát không áp dụng cho %1$@, phiên bản đang đề xuất.";
 "settleRunRest" = "Lượt chạy %3$@ được yêu cầu tại %2$@, ứng dụng đang theo dõi; đọc %1$@";
 "settleRunningFor" = "đang chạy được %1$@";
+"settleTaskWorktreeOtherBranch" = "thư mục của tác vụ này đang ở nhánh khác - hãy đưa nó về nhánh của tác vụ trước";
+"settleTaskWorktreeUncommitted" = "thư mục của tác vụ này có thay đổi chưa được commit - hãy commit hoặc tạm cất chúng trước";
 "settleVerdictBaselineBlocked" = "Cũng hỏng trên nhánh chính";
 "settleVerdictFailsOnMain" = "Cũng thất bại trên nhánh chính";
 "settleVerdictMainLine" = "Lượt chạy mới nhất của kiểm tra này trên nhánh chính cũng thất bại, tại %2$@, đọc %1$@, nên lỗi nằm ngoài thay đổi này; ứng dụng đang theo dõi lượt chạy đó trên nhánh chính.";

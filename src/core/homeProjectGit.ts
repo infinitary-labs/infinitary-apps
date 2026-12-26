@@ -15,13 +15,16 @@ export function homeProjectWorkspace(
   tasks: () => TaskService,
   repos: () => RepoRegistry,
 ) {
-  return homeCopyKeeper(paths, knownHosts, (repoDir, taskId) =>
-    branchWorkGoesInto(
-      taskId ? tasks().get(taskId) : undefined,
-      repos()
-        .list()
-        .find((repo) => resolve(repo.path) === resolve(repoDir)),
-    ),
+  const repoAt = (repoDir: string) =>
+    repos()
+      .list()
+      .find((repo) => resolve(repo.path) === resolve(repoDir));
+  return homeCopyKeeper(
+    paths,
+    knownHosts,
+    (repoDir, taskId) =>
+      branchWorkGoesInto(taskId ? tasks().get(taskId) : undefined, repoAt(repoDir)),
+    (repoDir) => repoAt(repoDir)?.mergeWay,
   );
 }
 

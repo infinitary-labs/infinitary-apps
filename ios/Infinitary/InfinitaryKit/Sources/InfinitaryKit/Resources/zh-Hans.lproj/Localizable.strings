@@ -3195,6 +3195,7 @@
 "mergeRepairValidationEarlier" = "先前的验证：%1$@";
 "mergeRepairValidationLabel" = "修复验证";
 "mergeRepairValidationLine" = "船员检查了 %2$@；独立审查针对 %3$@，先前的验证记录对应 %1$@。";
+"mergeReplaysWords" = "提交会逐个重放，因此变更的标题和说明不会写入历史。";
 "mergeReviewChangesRunbook" = "%1$@ 要求对拉取请求进行修改。你的船员会等你的指示。要让它自行回应审查评论，请在设置的操作手册中打开“拉取请求评论”。";
 "mergeReviewChangesRunbookUnnamed" = "一位审查者要求对拉取请求进行修改。你的船员会等你的指示。要让它自行回应审查评论，请在设置的操作手册中打开“拉取请求评论”。";
 "mergeRuleCodeQuality" = "代码质量结果";
@@ -4606,6 +4607,8 @@
 "projectFilesMergeScopeRemoved" = "合并后，此仓库的范围恢复为应用中保存的范围。";
 "projectFilesMergeSettings" = "合并会更改项目的设置文件。";
 "projectFilesMergeTimes" = "合并会更改规则“%1$@”的名称或时间。";
+"projectFilesMergeWay" = "合并后，此仓库的合并写法设为“%1$@”。";
+"projectFilesMergeWayRemoved" = "合并后，此仓库的合并写法恢复为应用中保存的选项。";
 "projectFilesMergeWorkingBranch" = "合并后，此仓库的工作分支设为%1$@。";
 "projectFilesMergeWorkingBranchRemoved" = "合并后，此仓库的工作分支恢复为应用中保存的分支。";
 "projectFilesPending" = "文件在提交 %1$@ 中被更改，该更改不是你合并的。在你应用此更改之前，自动化会运行你批准过的文本。";
@@ -7793,6 +7796,11 @@
 "settingsProjectsIntegrationsNone" = "没有。它的工作只能使用“用于”为所有项目的连接。";
 "settingsProjectsIntro" = "在这里添加项目或询问你的大副，打开一个项目即可更改它的工作方式。每一行只显示与新项目不同的设置；新项目默认在项目托管处以拉取请求提交、合并前等你确认、使用默认把关，并在自动选择的电脑上运行。";
 "settingsProjectsLabel" = "项目";
+"settingsProjectsMergeWay" = "合并的写法";
+"settingsProjectsMergeWayDescription" = "已完成任务的工作在你的电脑上合并时如何写入。合并提交会在历史中保留变更的标题和说明。逐个重放提交则不会保留。";
+"settingsProjectsMergeWayMerge" = "合并提交";
+"settingsProjectsMergeWayRebase" = "逐个重放提交";
+"settingsProjectsMergeWaySquash" = "每个任务一个提交";
 "settingsProjectsMoveChoose" = "选择项目";
 "settingsProjectsMoveConfirm" = "移动";
 "settingsProjectsMoveFailed" = "无法移动这个仓库。";
@@ -8867,6 +8875,7 @@
 "settleProblemUnknown" = "出了点问题——请重试";
 "settleProjectAddressChanged" = "项目地址已更改。请显示一张新的合并卡片。";
 "settleQueuedFor" = "已排队 %1$@";
+"settleRebaseRefused" = "无法更新到最新——git 没有开始，原因在任务的动态里";
 "settleReviewBlocked" = "受阻";
 "settleReviewEarlier" = "已在较早的版本中通过";
 "settleReviewFindings" = "有待修复";
@@ -8883,6 +8892,8 @@
 "settleReviewUncovered" = "它不涵盖待合并的版本 %1$@。";
 "settleRunRest" = "在 %2$@ 请求的运行 %3$@，应用正在关注；%1$@读取";
 "settleRunningFor" = "已运行 %1$@";
+"settleTaskWorktreeOtherBranch" = "这个任务所在的文件夹在另一个分支上——请先把它切回任务的分支";
+"settleTaskWorktreeUncommitted" = "这个任务的文件夹有尚未提交的改动——请先提交或暂存它们";
 "settleVerdictBaselineBlocked" = "主分支上也已损坏";
 "settleVerdictFailsOnMain" = "主分支上也未通过";
 "settleVerdictMainLine" = "主分支上这项检查最新的一次运行也未通过，版本 %2$@，%1$@读取，所以失败与这个改动无关；应用会关注主分支上的这项检查。";

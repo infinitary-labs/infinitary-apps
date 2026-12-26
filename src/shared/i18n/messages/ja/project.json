@@ -49,6 +49,8 @@
   "projectFilesMergeScopeRemoved": "マージすると、このリポジトリの範囲がアプリに保存されたものに戻ります。",
   "projectFilesMergeSettings": "マージするとプロジェクトの設定ファイルが変わります。",
   "projectFilesMergeTimes": "マージするとルール「{rule}」の名前または時刻が変わります。",
+  "projectFilesMergeWay": "マージすると、このリポジトリのマージの書き方が「{way}」になります。",
+  "projectFilesMergeWayRemoved": "マージすると、このリポジトリのマージの書き方がアプリに保存された設定に戻ります。",
   "projectFilesMergeWorkingBranch": "マージすると、このリポジトリの作業ブランチが{branch}になります。",
   "projectFilesMergeWorkingBranchRemoved": "マージすると、このリポジトリの作業ブランチがアプリに保存されたものに戻ります。",
   "projectFilesPending": "あなたがマージしていない変更で、コミット {commit} でファイルが変わりました。この変更を適用するまで、自動化はあなたが承認したテキストで実行されます。",

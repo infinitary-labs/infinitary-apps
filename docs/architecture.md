@@ -191,7 +191,25 @@ The per-turn project index and project filter line do not repeat them, and the h
 **Crewmates** are multi-turn model sessions opened from the crewmate preset on the same session factories (only when the agent commissions work): worktree per task, the backend's full coding toolset including bash (`builtins: "coding"`; isolation is social, §4), quota-routed model and account, on Pi or Claude by the account's provider.
 A completed turn leaves the task idle and steerable - follow-ups continue the same crewmate; Done on the task card decommissions it.
 Each runtime's `CrewTurn` owns one phase for opening, preparing, prompted work, provider continuations, idle or stopped preparation, together with the inbox batch and any requested end or move that phase carries (`docs/inbox.md`, "Preparing a crewmate's first turn").
-A local-only finish goes in with `land` (`WorkspaceService.landTaskWork`): a local git merge into the branch work goes into, the task's own branch when it names one (`docs/forge.md`, "A task's own branch"), else the project's working branch when Settings names one, and otherwise the default branch, the one a task with no remote starts from (`dispatchBase`), whichever branch the folder has checked out when neither is a local branch - fast-forward when possible, a merge commit otherwise, written without touching the folder's files when it is on another branch, and nothing written for a branch already in - and a conflict read with `git merge-tree` before writing or from unmerged paths before aborting an in-folder merge goes back to the card’s author for repair and a fresh merge choice.
+A local-only finish goes in with `land` (`WorkspaceService.landTaskWork`) into the branch work goes into,
+the task's own branch when it names one (`docs/forge.md`,
+"A task's own branch"),
+else the project's working branch when Settings names one,
+and otherwise the default branch,
+the one a task with no remote starts from (`dispatchBase`),
+whichever branch the folder has checked out when neither is a local branch.
+The repository's merge way (`docs/project-files.md`,
+"Settings") says what it writes:
+a merge commit's way,
+the default,
+fast-forwards when possible and writes a merge commit otherwise;
+squash makes the task's work one commit that carries its story's words;
+rebase replays the task's commits,
+so those words reach no commit and the merge card says so.
+Both rewriting ways fast-forward the branch and move the task's branch to what landed, and refuse a task worktree holding work not committed.
+Nothing is written for a branch already in,
+a branch the folder is not on is written without touching the folder's files,
+and a conflict read with `git merge-tree` before writing or from unmerged paths before aborting a merge or rebase goes back to the card's author for repair and a fresh merge choice.
 A tracked edit in the folder or an untracked file where the merge would write still refuses the merge (`requireFolderTakesMerge`), while any other untracked file stays where it is; the answer names the branch it merged into.
 A direct-pr finish on GitHub goes in with `merge-pr` (`GitHubForge.putIn`), which calls GitHub's merge endpoint (`PUT /repos/{owner}/{repo}/pulls/{n}/merge`, squash); a plain host pushes the checked head to that same branch instead (`PlainGitForge.putIn`).
 The session factory is the seam a session placed on another computer opens through, without rearchitecting (decision D-11, §9).

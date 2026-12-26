@@ -56,6 +56,7 @@ Cada uno es opcional:
   `false` indica que el repositorio no ejecuta comprobaciones en sus solicitudes de incorporación de cambios, así que sus cambios se fusionan sin esperar comprobaciones.
 - `workingBranch` es su **Rama de trabajo**: la rama de la que parte el trabajo nuevo y a la que va.
   El propio archivo se sigue leyendo de la rama predeterminada.
+- `mergeWay` es **Cómo se escribe una fusión** para una fusión en tu computadora: `merge`, `squash` o `rebase`.
 
 Un ajuste que el archivo nombra aparece en la página del proyecto con el archivo y la versión de la que viene, y solo cambia en el archivo.
 Un ajuste que el archivo omite sigue siendo tuyo para cambiarlo en Configuración, y quitar un ajuste del archivo devuelve el valor que guardó Configuración.

@@ -3195,6 +3195,7 @@
 "mergeRepairValidationEarlier" = "以前の検証結果：%1$@";
 "mergeRepairValidationLabel" = "修復の検証";
 "mergeRepairValidationLine" = "クルーは %2$@ を確認しました。独立レビューの対象は %3$@、以前の検証記録の対象は %1$@ です。";
+"mergeReplaysWords" = "コミットを1つずつ適用し直すため、変更のタイトルと説明は履歴に書き込まれません。";
 "mergeReviewChangesRunbook" = "%1$@ がプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。";
 "mergeReviewChangesRunbookUnnamed" = "レビュアーがプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。";
 "mergeRuleCodeQuality" = "コード品質の結果";
@@ -4606,6 +4607,8 @@
 "projectFilesMergeScopeRemoved" = "マージすると、このリポジトリの範囲がアプリに保存されたものに戻ります。";
 "projectFilesMergeSettings" = "マージするとプロジェクトの設定ファイルが変わります。";
 "projectFilesMergeTimes" = "マージするとルール「%1$@」の名前または時刻が変わります。";
+"projectFilesMergeWay" = "マージすると、このリポジトリのマージの書き方が「%1$@」になります。";
+"projectFilesMergeWayRemoved" = "マージすると、このリポジトリのマージの書き方がアプリに保存された設定に戻ります。";
 "projectFilesMergeWorkingBranch" = "マージすると、このリポジトリの作業ブランチが%1$@になります。";
 "projectFilesMergeWorkingBranchRemoved" = "マージすると、このリポジトリの作業ブランチがアプリに保存されたものに戻ります。";
 "projectFilesPending" = "あなたがマージしていない変更で、コミット %1$@ でファイルが変わりました。この変更を適用するまで、自動化はあなたが承認したテキストで実行されます。";
@@ -7793,6 +7796,11 @@
 "settingsProjectsIntegrationsNone" = "ありません。作業が使えるのは、使用先がすべてのプロジェクトの接続だけです。";
 "settingsProjectsIntro" = "ここでプロジェクトを追加するか、一等航海士に頼んでください。プロジェクトを開くと動作を変更できます。各行には、新しいプロジェクトと異なる設定だけが表示されます。新しいプロジェクトは、保管先でプルリクエストとして出され、マージ前にあなたの承認を待ち、慎重さは標準で、自動で選ばれたコンピューターで実行されます。";
 "settingsProjectsLabel" = "プロジェクト";
+"settingsProjectsMergeWay" = "マージの書き方";
+"settingsProjectsMergeWayDescription" = "完了したタスクの作業を、このコンピュータでマージするときの書き方です。マージコミットは、変更のタイトルと説明を履歴に残します。コミットを1つずつ適用し直すと、どちらも残りません。";
+"settingsProjectsMergeWayMerge" = "マージコミット";
+"settingsProjectsMergeWayRebase" = "コミットを1つずつ適用";
+"settingsProjectsMergeWaySquash" = "タスクごとに1コミット";
 "settingsProjectsMoveChoose" = "プロジェクトを選択";
 "settingsProjectsMoveConfirm" = "移動";
 "settingsProjectsMoveFailed" = "このリポジトリを移動できませんでした。";
@@ -8867,6 +8875,7 @@
 "settleProblemUnknown" = "問題が発生しました - もう一度お試しください";
 "settleProjectAddressChanged" = "プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。";
 "settleQueuedFor" = "%1$@待機中";
+"settleRebaseRefused" = "最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります";
 "settleReviewBlocked" = "ブロック";
 "settleReviewEarlier" = "以前のバージョンで合格";
 "settleReviewFindings" = "指摘あり";
@@ -8883,6 +8892,8 @@
 "settleReviewUncovered" = "提示中のバージョン %1$@ には適用されません。";
 "settleRunRest" = "%2$@ で依頼した実行 %3$@ をアプリが見守っています。取得：%1$@";
 "settleRunningFor" = "%1$@実行中";
+"settleTaskWorktreeOtherBranch" = "このタスクのフォルダーは別のブランチにあります。まずタスクのブランチに戻してください";
+"settleTaskWorktreeUncommitted" = "このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください";
 "settleVerdictBaselineBlocked" = "メインブランチでも壊れている";
 "settleVerdictFailsOnMain" = "メインブランチでも失敗";
 "settleVerdictMainLine" = "メインブランチでのこのチェックの最新の実行も %2$@ で失敗しました（取得：%1$@）。そのため失敗はこの変更の外にあります。アプリはメインブランチでのこのチェックの実行を見守っています。";

@@ -1,5 +1,6 @@
 import type { AccountView, CredentialKind } from "@shared/accounts";
 import type { AllowanceReaderCheck } from "@shared/allowanceReader";
+import type { MergeWay } from "@shared/batches";
 import type { SetupClient } from "@shared/clientSetup";
 import type {
   CustomApiAddress,
@@ -289,18 +290,20 @@ export class ComputerPort {
 /**
  * The home's copy keeper: the hosts the person
  * signs in to, the pool's own limits, the dispatch fetch's bound and each
- * project's working branch.
+ * project's working branch and merge way.
  */
 export function homeCopyKeeper(
   paths: WorkspacePaths,
   knownHosts: () => readonly KnownForgeHost[],
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
+  mergeWay?: (repoDir: string) => MergeWay | undefined,
 ): WorkspaceService {
   return copyKeeper(paths, {
     knownHosts,
     pool: {},
     fetchTimeoutMs: REMOTE_TIMEOUT_MS,
     ...(workingBranch ? { workingBranch } : {}),
+    ...(mergeWay ? { mergeWay } : {}),
   });
 }
 

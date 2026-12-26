@@ -193,6 +193,14 @@ Phần chi tiết của tác vụ và thẻ gộp của nó ghi tên nhánh đó
 
 Một dự án chỉ nằm trên máy tính nơi thuyền phó của bạn sống chỉ có lựa chọn **Gộp cục bộ**.
 
+**Cách ghi một lần gộp** quyết định một lần gộp cục bộ để lại gì trong lịch sử:
+
+- **Một commit gộp**, mặc định: các commit của tác vụ được giữ lại, và khi nhánh của bạn đã tiến thêm thì được nối bằng một commit gộp mang tiêu đề và mô tả của thay đổi.
+- **Mỗi tác vụ một commit**: phần việc của tác vụ thành một commit với tiêu đề và mô tả đó.
+- **Áp dụng lại từng commit**: các commit của tác vụ được đặt lần lượt lên nhánh của bạn. Tiêu đề và mô tả của thay đổi không được ghi vào lịch sử, và thẻ gộp nói rõ điều đó.
+
+Hai cách sau giữ lịch sử thành một đường thẳng, và cả hai không ghi gì khi thư mục của tác vụ còn chỉnh sửa chưa commit.
+
 Khi một thay đổi đã sẵn sàng, thủy thủ của nó mang đến cho bạn một thẻ gộp.
 Nút của thẻ cho biết nó làm gì, chẳng hạn **Gộp pull request**, **Gộp nhánh** hoặc **Gộp trong lô tiếp theo**.
 Nếu các kiểm tra vẫn đang chạy, nút sẽ ghi **Gộp khi các kiểm tra đạt**, và Infinitary sẽ gộp khi chúng đạt.
@@ -256,7 +264,7 @@ Hãy sửa dòng đó và nhấn **Lưu**, hoặc tắt công tắc để bỏ d
 
 ## Cài đặt từ các tệp của dự án {#settings-from-a-projects-files}
 
-Một kho lưu trữ có thể tự đặt **Phạm vi**, **Độ kỹ lưỡng**, **Yêu cầu các kiểm tra pull request** và **Nhánh làm việc** trong `.infinitary/settings.json` trên nhánh mặc định của nó, để mọi người làm việc trên đó cùng dùng chung.
+Một kho lưu trữ có thể tự đặt **Phạm vi**, **Độ kỹ lưỡng**, **Yêu cầu các kiểm tra pull request**, **Nhánh làm việc** và **Cách ghi một lần gộp** trong `.infinitary/settings.json` trên nhánh mặc định của nó, để mọi người làm việc trên đó cùng dùng chung.
 Một cài đặt mà tệp nêu ra sẽ hiển thị trên trang của dự án cùng với tệp và phiên bản mà nó lấy từ đó, và chỉ thay đổi được trong tệp.
 Một thay đổi không do Infinitary gộp sẽ chờ **Áp dụng** trên trang của dự án.
 Xem [Tệp của dự án](/vi/project-files/) để biết từng cài đặt, một ví dụ và những gì vẫn ở trong Cài đặt.

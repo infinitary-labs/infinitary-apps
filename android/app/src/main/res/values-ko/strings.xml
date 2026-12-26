@@ -3570,6 +3570,7 @@
     <string name="mergeRepairValidationEarlier">이전 검증: %1$s</string>
     <string name="mergeRepairValidationLabel">수정 검증</string>
     <string name="mergeRepairValidationLine">크루가 %2$s을(를) 확인했습니다. 독립 검토는 %3$s에, 이전 검증 기록은 %1$s에 해당합니다.</string>
+    <string name="mergeReplaysWords">커밋을 하나씩 다시 적용하므로 변경의 제목과 설명은 기록에 남지 않습니다.</string>
     <string name="mergeReviewChangesRunbook">%1$s님이 끌어오기 요청에 변경을 요청했어요. 크루는 지시를 기다려요. 검토 댓글에 크루가 직접 대응하게 하려면 설정의 런북에서 \'끌어오기 요청 댓글\'을 켜세요.</string>
     <string name="mergeReviewChangesRunbookUnnamed">검토자가 끌어오기 요청에 변경을 요청했어요. 크루는 지시를 기다려요. 검토 댓글에 크루가 직접 대응하게 하려면 설정의 런북에서 \'끌어오기 요청 댓글\'을 켜세요.</string>
     <string name="mergeRuleCodeQuality">코드 품질 결과</string>
@@ -5122,6 +5123,8 @@
     <string name="projectFilesMergeScopeRemoved">병합하면 이 저장소의 범위가 앱에 저장된 범위로 돌아갑니다.</string>
     <string name="projectFilesMergeSettings">병합하면 프로젝트 설정 파일이 바뀌어요.</string>
     <string name="projectFilesMergeTimes">병합하면 규칙 %1$s의 이름이나 시간이 바뀌어요.</string>
+    <string name="projectFilesMergeWay">병합하면 이 저장소의 병합 기록 방식이 설정됩니다: %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">병합하면 이 저장소의 병합 기록 방식이 앱에 저장된 선택으로 돌아갑니다.</string>
     <string name="projectFilesMergeWorkingBranch">병합하면 이 저장소의 작업 브랜치가 %1$s(으)로 설정됩니다.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">병합하면 이 저장소의 작업 브랜치가 앱에 저장된 브랜치로 돌아갑니다.</string>
     <string name="projectFilesPending">직접 병합하지 않은 변경으로 커밋 %1$s에서 파일이 바뀌었어요. 이 변경을 적용할 때까지 자동화는 승인한 텍스트로 실행돼요.</string>
@@ -8666,6 +8669,11 @@
     <string name="settingsProjectsIntegrationsNone">없습니다. 작업은 사용 범위가 모든 프로젝트인 연결만 쓸 수 있습니다.</string>
     <string name="settingsProjectsIntro">여기서 프로젝트를 추가하거나 일등항해사에게 부탁하고, 프로젝트를 열어 작동 방식을 바꾸세요. 각 행에는 새 프로젝트와 다르게 설정된 것만 표시돼요. 새 프로젝트는 프로젝트가 있는 곳에 끌어오기 요청으로 올라가고, 병합 전에 선장님의 말을 기다리고, 기본 주의 수준을 쓰며, 자동으로 고른 컴퓨터에서 실행돼요.</string>
     <string name="settingsProjectsLabel">프로젝트</string>
+    <string name="settingsProjectsMergeWay">병합 기록 방식</string>
+    <string name="settingsProjectsMergeWayDescription">완료된 작업을 내 컴퓨터에서 병합할 때 기록하는 방식입니다. 병합 커밋은 변경의 제목과 설명을 기록에 남깁니다. 커밋을 하나씩 다시 적용하면 남지 않습니다.</string>
+    <string name="settingsProjectsMergeWayMerge">병합 커밋</string>
+    <string name="settingsProjectsMergeWayRebase">커밋을 하나씩 다시 적용</string>
+    <string name="settingsProjectsMergeWaySquash">작업마다 커밋 하나</string>
     <string name="settingsProjectsMoveChoose">프로젝트 선택</string>
     <string name="settingsProjectsMoveConfirm">옮기기</string>
     <string name="settingsProjectsMoveFailed">이 저장소를 옮길 수 없어요.</string>
@@ -9821,6 +9829,7 @@
     <string name="settleProblemUnknown">문제가 생겼어요. 다시 시도하세요</string>
     <string name="settleProjectAddressChanged">프로젝트 주소가 변경되었습니다. 새 병합 카드를 표시하세요.</string>
     <string name="settleQueuedFor">%1$s 대기 중</string>
+    <string name="settleRebaseRefused">최신 상태로 만들지 못했어요. git이 작업을 시작하지 않았고, 이유는 작업 타임라인에 있어요</string>
     <string name="settleReviewBlocked">막힘</string>
     <string name="settleReviewEarlier">이전 버전에서 통과</string>
     <string name="settleReviewFindings">고칠 점 있음</string>
@@ -9837,6 +9846,8 @@
     <string name="settleReviewUncovered">제안된 버전 %1$s에는 적용되지 않아요.</string>
     <string name="settleRunRest">%2$s에서 요청한 실행 %3$s, 앱이 지켜보고 있어요. %1$s 읽음</string>
     <string name="settleRunningFor">%1$s 실행 중</string>
+    <string name="settleTaskWorktreeOtherBranch">이 작업의 폴더가 다른 브랜치에 있어요. 먼저 작업 브랜치로 되돌리세요</string>
+    <string name="settleTaskWorktreeUncommitted">이 작업의 폴더에 아직 커밋하지 않은 변경이 있어요. 커밋하거나 잠시 치워 두세요</string>
     <string name="settleVerdictBaselineBlocked">기본 분기에서도 깨져 있음</string>
     <string name="settleVerdictFailsOnMain">기본 분기에서도 실패</string>
     <string name="settleVerdictMainLine">기본 분기에서 이 검사의 최신 실행도 %2$s에서 실패했어요(%1$s 읽음). 그래서 이 실패는 이 변경과 무관해요. 앱이 기본 분기의 이 검사 실행을 지켜봐요.</string>

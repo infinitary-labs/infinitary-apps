@@ -3818,6 +3818,7 @@
     <string name="mergeRepairValidationEarlier">Prueba anterior: %1$s</string>
     <string name="mergeRepairValidationLabel">Validación de la reparación</string>
     <string name="mergeRepairValidationLine">El miembro de la tripulación comprobó %2$s; la revisión independiente examinó %3$s y el registro anterior de validación corresponde a %1$s.</string>
+    <string name="mergeReplaysWords">Cada confirmación se vuelve a aplicar, así que el título y la descripción del cambio no quedan en el historial.</string>
     <string name="mergeReviewChangesRunbook">%1$s pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Un revisor pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.</string>
     <string name="mergeRuleCodeQuality">resultados de la calidad del código</string>
@@ -5464,6 +5465,8 @@
     <string name="projectFilesMergeScopeRemoved">Al fusionar, el alcance de este repositorio vuelve al guardado en la app.</string>
     <string name="projectFilesMergeSettings">Fusionar cambia el archivo de ajustes del proyecto.</string>
     <string name="projectFilesMergeTimes">Fusionar cambia el nombre o los horarios de la regla %1$s.</string>
+    <string name="projectFilesMergeWay">Al fusionar, la forma de escribir una fusión en este repositorio queda así: %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">Al fusionar, la forma de escribir una fusión en este repositorio vuelve a la opción guardada en la app.</string>
     <string name="projectFilesMergeWorkingBranch">Al fusionar, la rama de trabajo de este repositorio pasa a %1$s.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">Al fusionar, la rama de trabajo de este repositorio vuelve a la guardada en la app.</string>
     <string name="projectFilesPending">El archivo cambió en %1$s con un cambio que no fusionaste tú. La automatización usa el texto que aprobaste hasta que apliques este cambio.</string>
@@ -9246,6 +9249,11 @@
     <string name="settingsProjectsIntegrationsNone">Ninguna. Su trabajo solo llega a conexiones en Todos los proyectos.</string>
     <string name="settingsProjectsIntro">Agrega un proyecto aquí o pídeselo a tu primer oficial, y abre uno para cambiar cómo funciona. Una fila solo indica lo que difiere de un proyecto nuevo, que se ofrece como solicitudes de incorporación de cambios donde se aloja, espera tu palabra antes de fusionar, usa el cuidado Predeterminado y se ejecuta en una computadora elegida automáticamente.</string>
     <string name="settingsProjectsLabel">Proyectos</string>
+    <string name="settingsProjectsMergeWay">Cómo se escribe una fusión</string>
+    <string name="settingsProjectsMergeWayDescription">Cómo se escribe el trabajo de una tarea terminada cuando se fusiona en tu ordenador. Una confirmación de fusión conserva en el historial el título y la descripción del cambio. Reaplicar cada confirmación los deja fuera.</string>
+    <string name="settingsProjectsMergeWayMerge">Una confirmación de fusión</string>
+    <string name="settingsProjectsMergeWayRebase">Reaplicar cada confirmación</string>
+    <string name="settingsProjectsMergeWaySquash">Una confirmación por tarea</string>
     <string name="settingsProjectsMoveChoose">Elige un proyecto</string>
     <string name="settingsProjectsMoveConfirm">Mover</string>
     <string name="settingsProjectsMoveFailed">No se pudo mover este repositorio.</string>
@@ -10455,6 +10463,7 @@
     <string name="settleProblemUnknown">algo salió mal: inténtalo de nuevo</string>
     <string name="settleProjectAddressChanged">La dirección del proyecto cambió. Muestra una nueva tarjeta de fusión.</string>
     <string name="settleQueuedFor">en cola durante %1$s</string>
+    <string name="settleRebaseRefused">no se pudo poner al día - git no lo inició, y el motivo está en la cronología de la tarea</string>
     <string name="settleReviewBlocked">bloqueada</string>
     <string name="settleReviewEarlier">superada en una versión anterior</string>
     <string name="settleReviewFindings">hallazgos</string>
@@ -10471,6 +10480,8 @@
     <string name="settleReviewUncovered">No cubre %1$s, la versión propuesta.</string>
     <string name="settleRunRest">Ejecución %3$s solicitada en %2$s, que la app vigila; leída %1$s</string>
     <string name="settleRunningFor">en ejecución durante %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">la carpeta de esta tarea está en otra rama: vuelve a ponerla en la rama de la tarea primero</string>
+    <string name="settleTaskWorktreeUncommitted">la carpeta de esta tarea tiene cambios sin confirmar: confírmalos o guárdalos aparte primero</string>
     <string name="settleVerdictBaselineBlocked">También roto en la rama principal</string>
     <string name="settleVerdictFailsOnMain">También falla en la rama principal</string>
     <string name="settleVerdictMainLine">La ejecución más reciente de esta comprobación en la rama principal también falló, en %2$s, leída %1$s, así que el fallo está fuera de este cambio; la app vigila la ejecución de la rama principal.</string>

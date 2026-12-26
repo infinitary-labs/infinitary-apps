@@ -50,6 +50,8 @@
   "projectFilesMergeScopeRemoved": "Merging returns this repository's scope to the one saved in the app.",
   "projectFilesMergeSettings": "Merging changes the project's settings file.",
   "projectFilesMergeTimes": "Merging changes the {rule} rule's name or times.",
+  "projectFilesMergeWay": "Merging sets how this repository writes a merge: {way}.",
+  "projectFilesMergeWayRemoved": "Merging returns how this repository writes a merge to the choice saved in the app.",
   "projectFilesMergeWorkingBranch": "Merging sets this repository's working branch to {branch}.",
   "projectFilesMergeWorkingBranchRemoved": "Merging returns this repository's working branch to the one saved in the app.",
   "projectFilesPending": "The file changed at {commit} in a change you did not merge. The automation runs the text you approved until you apply this change.",

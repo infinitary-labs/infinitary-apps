@@ -913,6 +913,12 @@ export class SettleFacts {
             lines.projectSettings ?? [],
           )
         : "";
+    // Said before the click: a replay writes no commit that could carry the change's words.
+    // Never a `div`: the fact strip ends at the first `</div>` (`splitSettleFacts`).
+    const replayLine =
+      part === "whole" && delivery === "local-only" && repo?.mergeWay === "rebase"
+        ? `<p class="inf-foot-files" data-merge-way>${saidMark(said("mergeReplaysWords"))}</p>`
+        : "";
     if (!scoped) this.readChangeLines(record);
     // The stamped tier is the care this task actually ran at, including
     // the captain's per-task ask, not the project's standing setting; it
@@ -936,7 +942,7 @@ export class SettleFacts {
             .map((each) => each.html)
             .join("")}</span>`
         : ""
-    }<span class="inf-foot-ref">${refs.join("")}</span></p>${filesLine}`;
+    }<span class="inf-foot-ref">${refs.join("")}</span></p>${filesLine}${replayLine}`;
     // The host's own buttons beside the merge carry English labels, which
     // the served record and the crew read; the facts they were worded from
     // ride the strip, so each window and phone words them in its own

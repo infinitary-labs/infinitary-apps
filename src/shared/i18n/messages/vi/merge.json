@@ -56,6 +56,7 @@
   "mergeRepairValidationEarlier": "Kiểm chứng trước đó: {result}",
   "mergeRepairValidationLabel": "Xác thực bản sửa",
   "mergeRepairValidationLine": "Thành viên phi hành đoàn đã kiểm tra {repair}; đánh giá độc lập xem xét {review} và hồ sơ kiểm chứng trước đó thuộc về {proof}.",
+  "mergeReplaysWords": "Từng commit được áp dụng lại, nên tiêu đề và mô tả của thay đổi không được ghi vào lịch sử.",
   "mergeReviewChangesRunbook": "{who} đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.",
   "mergeReviewChangesRunbookUnnamed": "Một người rà soát đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.",
   "mergeRuleCodeQuality": "kết quả chất lượng mã",

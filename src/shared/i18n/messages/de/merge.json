@@ -56,6 +56,7 @@
   "mergeRepairValidationEarlier": "Früherer Nachweis: {result}",
   "mergeRepairValidationLabel": "Validierung der Korrektur",
   "mergeRepairValidationLine": "Das Crewmitglied prüfte {repair}; die unabhängige Prüfung betraf {review}, der frühere Validierungsnachweis {proof}.",
+  "mergeReplaysWords": "Jeder Commit wird einzeln neu aufgesetzt, daher stehen Titel und Beschreibung der Änderung nicht im Verlauf.",
   "mergeReviewChangesRunbook": "{who} hat Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.",
   "mergeReviewChangesRunbookUnnamed": "Jemand hat im Review Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.",
   "mergeRuleCodeQuality": "Ergebnisse der Codequalität",

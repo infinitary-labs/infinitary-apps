@@ -3818,6 +3818,7 @@
     <string name="mergeRepairValidationEarlier">Prova anterior: %1$s</string>
     <string name="mergeRepairValidationLabel">Validação do reparo</string>
     <string name="mergeRepairValidationLine">O tripulante verificou %2$s; a revisão independente analisou %3$s e o registro de validação anterior corresponde a %1$s.</string>
+    <string name="mergeReplaysWords">Cada commit é reaplicado, então o título e a descrição da mudança não são gravados no histórico.</string>
     <string name="mergeReviewChangesRunbook">%1$s pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Um revisor pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.</string>
     <string name="mergeRuleCodeQuality">resultados da qualidade do código</string>
@@ -5464,6 +5465,8 @@
     <string name="projectFilesMergeScopeRemoved">A mesclagem devolve o escopo deste repositório ao salvo no app.</string>
     <string name="projectFilesMergeSettings">Mesclar altera o arquivo de ajustes do projeto.</string>
     <string name="projectFilesMergeTimes">Mesclar altera o nome ou os horários da regra %1$s.</string>
+    <string name="projectFilesMergeWay">A mesclagem define como este repositório grava uma mesclagem: %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">A mesclagem devolve o modo de gravar uma mesclagem deste repositório à opção salva no app.</string>
     <string name="projectFilesMergeWorkingBranch">A mesclagem define o branch de trabalho deste repositório como %1$s.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">A mesclagem devolve o branch de trabalho deste repositório ao salvo no app.</string>
     <string name="projectFilesPending">O arquivo mudou no commit %1$s, em uma alteração que você não mesclou. A automação usa o texto que você aprovou até você aplicar esta alteração.</string>
@@ -9246,6 +9249,11 @@
     <string name="settingsProjectsIntegrationsNone">Nenhuma. O trabalho só alcança conexões em Todos os projetos.</string>
     <string name="settingsProjectsIntro">Adicione um projeto aqui ou peça ao seu imediato, e abra um para mudar como ele funciona. Uma linha mostra só o que está diferente de um projeto novo, que é oferecido como solicitações de pull onde fica, espera sua palavra antes de mesclar, usa o cuidado Padrão e roda em um computador escolhido automaticamente.</string>
     <string name="settingsProjectsLabel">Projetos</string>
+    <string name="settingsProjectsMergeWay">Como uma mesclagem é gravada</string>
+    <string name="settingsProjectsMergeWayDescription">Como o trabalho de uma tarefa concluída é gravado quando é mesclado no seu computador. Um commit de mesclagem mantém no histórico o título e a descrição da mudança. Reaplicar cada commit os deixa de fora.</string>
+    <string name="settingsProjectsMergeWayMerge">Um commit de mesclagem</string>
+    <string name="settingsProjectsMergeWayRebase">Cada commit reaplicado</string>
+    <string name="settingsProjectsMergeWaySquash">Um commit por tarefa</string>
     <string name="settingsProjectsMoveChoose">Escolha um projeto</string>
     <string name="settingsProjectsMoveConfirm">Mover</string>
     <string name="settingsProjectsMoveFailed">Não foi possível mover este repositório.</string>
@@ -10455,6 +10463,7 @@
     <string name="settleProblemUnknown">algo deu errado - tente de novo</string>
     <string name="settleProjectAddressChanged">O endereço do projeto mudou. Mostre um novo cartão de mesclagem.</string>
     <string name="settleQueuedFor">na fila há %1$s</string>
+    <string name="settleRebaseRefused">não foi possível colocá-lo em dia - o git não iniciou e o motivo está na linha do tempo da tarefa</string>
     <string name="settleReviewBlocked">bloqueada</string>
     <string name="settleReviewEarlier">aprovada em uma versão anterior</string>
     <string name="settleReviewFindings">com apontamentos</string>
@@ -10471,6 +10480,8 @@
     <string name="settleReviewUncovered">Ela não cobre %1$s, a versão oferecida.</string>
     <string name="settleRunRest">Execução %3$s solicitada em %2$s, que o app acompanha; lida %1$s</string>
     <string name="settleRunningFor">em execução há %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">a pasta desta tarefa está em outro branch - volte-a primeiro para o branch da tarefa</string>
+    <string name="settleTaskWorktreeUncommitted">a pasta desta tarefa tem alterações que ainda não foram confirmadas - confirme-as ou guarde-as primeiro</string>
     <string name="settleVerdictBaselineBlocked">Quebrado também no branch principal</string>
     <string name="settleVerdictFailsOnMain">Falha também no branch principal</string>
     <string name="settleVerdictMainLine">A execução mais recente desta verificação no branch principal também falhou, em %2$s, lida %1$s, então a falha está fora desta alteração; o app acompanha a execução do branch principal.</string>

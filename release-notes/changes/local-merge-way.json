@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "id": "local-merge-way",
+      "kind": "feature",
+      "area": "projects",
+      "title": "Choose how a merge on your computer writes history",
+      "body": "A project that merges on your computer now has How a merge is written in its settings: a merge commit, as before, one commit per task, or each commit replayed. The last two keep your history in one line. A repository can also set it in its settings file.",
+      "picture": {
+        "dark": "local-merge-way-dark.webp",
+        "light": "local-merge-way-light.webp",
+        "alt": "A project's settings with How a merge is written under Working branch, offering A merge commit, One commit per task and Each commit replayed"
+      },
+      "docsSite": [
+        "projects",
+        "project-files"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

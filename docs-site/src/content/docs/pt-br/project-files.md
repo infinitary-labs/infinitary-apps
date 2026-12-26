@@ -56,6 +56,7 @@ Cada um é opcional:
   `false` diz que o repositório não roda verificações nas suas solicitações de pull, então as suas alterações são mescladas sem esperar verificações.
 - `workingBranch` é o seu **Branch de trabalho**: o branch de onde o trabalho novo parte e para onde vai.
   O próprio arquivo continua sendo lido do branch padrão.
+- `mergeWay` é **Como uma mesclagem é gravada** para uma mesclagem no seu computador: `merge`, `squash` ou `rebase`.
 
 Um ajuste que o arquivo nomeia aparece na página do projeto com o arquivo e a versão de onde veio, e só muda no arquivo.
 Um ajuste que o arquivo deixa de fora continua sendo seu para mudar em Ajustes, e remover um ajuste do arquivo traz de volta o valor que Ajustes guardou.

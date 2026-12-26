@@ -51,6 +51,8 @@
   "projectFilesMergeScopeRemoved": "Al fusionar, el alcance de este repositorio vuelve al guardado en la app.",
   "projectFilesMergeSettings": "Fusionar cambia el archivo de ajustes del proyecto.",
   "projectFilesMergeTimes": "Fusionar cambia el nombre o los horarios de la regla {rule}.",
+  "projectFilesMergeWay": "Al fusionar, la forma de escribir una fusión en este repositorio queda así: {way}.",
+  "projectFilesMergeWayRemoved": "Al fusionar, la forma de escribir una fusión en este repositorio vuelve a la opción guardada en la app.",
   "projectFilesMergeWorkingBranch": "Al fusionar, la rama de trabajo de este repositorio pasa a {branch}.",
   "projectFilesMergeWorkingBranchRemoved": "Al fusionar, la rama de trabajo de este repositorio vuelve a la guardada en la app.",
   "projectFilesPending": "El archivo cambió en {commit} con un cambio que no fusionaste tú. La automatización usa el texto que aprobaste hasta que apliques este cambio.",

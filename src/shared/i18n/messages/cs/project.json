@@ -52,6 +52,8 @@
   "projectFilesMergeScopeRemoved": "Sloučení vrátí rozsah tohoto repozitáře na ten, který je uložený v aplikaci.",
   "projectFilesMergeSettings": "Sloučení změní soubor nastavení projektu.",
   "projectFilesMergeTimes": "Sloučení změní název nebo časy pravidla {rule}.",
+  "projectFilesMergeWay": "Sloučení nastaví způsob zápisu sloučení v tomto repozitáři: {way}.",
+  "projectFilesMergeWayRemoved": "Sloučení vrátí způsob zápisu sloučení v tomto repozitáři na volbu uloženou v aplikaci.",
   "projectFilesMergeWorkingBranch": "Sloučení nastaví pracovní větev tohoto repozitáře na {branch}.",
   "projectFilesMergeWorkingBranchRemoved": "Sloučení vrátí pracovní větev tohoto repozitáře na tu, která je uložená v aplikaci.",
   "projectFilesPending": "Soubor se změnil ve verzi {commit}, a to ve změně, která nebyla sloučena. Automatizace pracuje s vámi schváleným textem, dokud tuto změnu nepoužijete.",

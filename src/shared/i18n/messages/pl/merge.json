@@ -56,6 +56,7 @@
   "mergeRepairValidationEarlier": "Wcześniejsze potwierdzenie: {result}",
   "mergeRepairValidationLabel": "Sprawdzenie naprawy",
   "mergeRepairValidationLine": "Członek załogi sprawdził {repair}; niezależna recenzja dotyczy {review}, a wcześniejszy zapis sprawdzenia – {proof}.",
+  "mergeReplaysWords": "Każdy commit jest odtwarzany, więc tytuł i opis zmiany nie trafiają do historii.",
   "mergeReviewChangesRunbook": "{who} prosi o zmiany w pull requeście. Twoja załoga czeka na twoje słowo. Aby mogła sama odpowiadać na komentarze z recenzji, włącz „Komentarze do pull requestów” w sekcji Ustawienia → Procedury.",
   "mergeReviewChangesRunbookUnnamed": "Recenzent prosi o zmiany w pull requeście. Twoja załoga czeka na twoje słowo. Aby mogła sama odpowiadać na komentarze z recenzji, włącz „Komentarze do pull requestów” w sekcji Ustawienia → Procedury.",
   "mergeRuleCodeQuality": "wyniki jakości kodu",

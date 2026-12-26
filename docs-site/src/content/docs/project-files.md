@@ -56,6 +56,7 @@ Each one is optional:
   `false` says the repository runs no checks on its pull requests, so its changes merge without waiting for checks.
 - `workingBranch` is its **Working branch**: the branch new work starts from and goes into.
   The file itself is still read from the default branch.
+- `mergeWay` is **How a merge is written** for a merge on your computer: `merge`, `squash` or `rebase`.
 
 A setting the file names shows on the project's page with the file and the version it came from, and changes only in the file.
 A setting the file leaves out stays yours to change in Settings, and removing a setting from the file brings back the value Settings kept.

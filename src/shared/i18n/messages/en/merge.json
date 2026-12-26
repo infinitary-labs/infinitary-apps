@@ -56,6 +56,7 @@
   "mergeRepairValidationEarlier": "Earlier proof: {result}",
   "mergeRepairValidationLabel": "Repair validation",
   "mergeRepairValidationLine": "The builder checked {repair}; independent review read {review}, and the earlier validation record is for {proof}.",
+  "mergeReplaysWords": "Each commit is replayed, so the change's title and description are not written into the history.",
   "mergeReviewChangesRunbook": "{who} asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.",
   "mergeReviewChangesRunbookUnnamed": "A reviewer asked for changes on the pull request. Your crew waits for your word. To let it answer review comments on its own, turn on Pull request comments in Settings, Runbooks.",
   "mergeRuleCodeQuality": "code quality results",

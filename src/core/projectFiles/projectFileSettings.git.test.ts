@@ -405,6 +405,39 @@ describe("settings from a repository's own files", () => {
     expect(view(repo).workingBranch).toBe("release");
   });
 
+  // The captain's ask, a project setting for a local linear history, set in
+  // the repository's own file: it wins over the app's saved choice and says
+  // what merging a change to it does.
+  it("takes the file's merge way over the app's, says what merging changes it to, and returns the app's when the key goes", async () => {
+    const repo = repository("harbour");
+    const { read, view, registry } = world([repo]);
+    await read(repo);
+    registry.configure(repo.id, { mergeWay: "squash" });
+    const base = repo.head();
+    repo.captainSquash({ mergeWay: "rebase" });
+    await read(repo);
+    expect(view(repo).mergeWay).toBe("rebase");
+    expect(view(repo).fileSettings).toMatchObject({
+      settings: { mergeWay: "rebase" },
+      saved: { mergeWay: "squash" },
+    });
+    expect(() => registry.configure(repo.id, { mergeWay: "merge" })).toThrow(
+      ".infinitary/settings.json sets mergeWay for harbour",
+    );
+    const set = repo.head();
+    const changes = await projectFolderChanges(repo.dir, base, set);
+    expect(changes.projectSettings?.map((change) => englishOf(projectSettingSaid(change)))).toEqual(
+      ["Merging sets how this repository writes a merge: Each commit replayed."],
+    );
+    repo.captainSquash({});
+    await read(repo);
+    expect(view(repo).mergeWay).toBe("squash");
+    const removed = await projectFolderChanges(repo.dir, set, repo.head());
+    expect(removed.projectSettings?.map((change) => englishOf(projectSettingSaid(change)))).toEqual(
+      ["Merging returns how this repository writes a merge to the choice saved in the app."],
+    );
+  });
+
   // #336: a task in the project starts from the branch the file names, as
   // the home wires the workspace's working branch to the registry's view.
   it("starts a new task's working copy from the branch the file names", async () => {

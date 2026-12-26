@@ -49,6 +49,8 @@
   "projectFilesMergeScopeRemoved": "合併後，此存放庫的範圍恢復為應用程式中儲存的範圍。",
   "projectFilesMergeSettings": "合併會變更專案的設定檔。",
   "projectFilesMergeTimes": "合併會變更規則「{rule}」的名稱或時間。",
+  "projectFilesMergeWay": "合併後，此存放庫的合併寫法設為「{way}」。",
+  "projectFilesMergeWayRemoved": "合併後，此存放庫的合併寫法恢復為應用程式中儲存的選項。",
   "projectFilesMergeWorkingBranch": "合併後，此存放庫的工作分支設為{branch}。",
   "projectFilesMergeWorkingBranchRemoved": "合併後，此存放庫的工作分支恢復為應用程式中儲存的分支。",
   "projectFilesPending": "檔案在提交 {commit} 中被變更，這項變更不是你合併的。在你套用這項變更之前，自動化會執行你核准過的文字。",

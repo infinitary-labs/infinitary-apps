@@ -3818,6 +3818,7 @@
     <string name="mergeRepairValidationEarlier">Preuve antérieure : %1$s</string>
     <string name="mergeRepairValidationLabel">Validation de la réparation</string>
     <string name="mergeRepairValidationLine">Le membre d’équipage a vérifié %2$s ; la revue indépendante a examiné %3$s et le relevé de validation précédent concerne %1$s.</string>
+    <string name="mergeReplaysWords">Chaque commit est rejoué : le titre et la description du changement ne sont pas écrits dans l’historique.</string>
     <string name="mergeReviewChangesRunbook">%1$s a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Un relecteur a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.</string>
     <string name="mergeRuleCodeQuality">résultats de la qualité du code</string>
@@ -5464,6 +5465,8 @@
     <string name="projectFilesMergeScopeRemoved">La fusion rend à ce dépôt le périmètre enregistré dans l’app.</string>
     <string name="projectFilesMergeSettings">La fusion modifie le fichier de réglages du projet.</string>
     <string name="projectFilesMergeTimes">La fusion modifie le nom ou les horaires de la règle %1$s.</string>
+    <string name="projectFilesMergeWay">La fusion règle l’écriture d’une fusion dans ce dépôt : %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">La fusion rend à l’écriture d’une fusion de ce dépôt le choix enregistré dans l’app.</string>
     <string name="projectFilesMergeWorkingBranch">La fusion règle la branche de travail de ce dépôt sur %1$s.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">La fusion rend à ce dépôt la branche de travail enregistrée dans l’app.</string>
     <string name="projectFilesPending">Le fichier a changé au commit %1$s, dans une modification que vous n\'avez pas fusionnée. L\'automatisation utilise le texte que vous avez approuvé jusqu\'à ce que vous appliquiez cette modification.</string>
@@ -9246,6 +9249,11 @@
     <string name="settingsProjectsIntegrationsNone">Aucune. Son travail n’atteint que les connexions sur Tous les projets.</string>
     <string name="settingsProjectsIntro">Ajoutez un projet ici ou demandez-le à votre second, et ouvrez-en un pour changer son fonctionnement. Une ligne indique seulement ce qui diffère d’un nouveau projet, qui est proposé en demandes de tirage là où il est hébergé, attend votre accord avant de fusionner, prend le soin Par défaut et s’exécute sur un ordinateur choisi automatiquement.</string>
     <string name="settingsProjectsLabel">Projets</string>
+    <string name="settingsProjectsMergeWay">Comment une fusion est écrite</string>
+    <string name="settingsProjectsMergeWayDescription">Comment le travail d’une tâche terminée est écrit lorsqu’il est fusionné sur votre ordinateur. Un commit de fusion garde dans l’historique le titre et la description du changement. Rejouer chaque commit les laisse de côté.</string>
+    <string name="settingsProjectsMergeWayMerge">Un commit de fusion</string>
+    <string name="settingsProjectsMergeWayRebase">Chaque commit rejoué</string>
+    <string name="settingsProjectsMergeWaySquash">Un commit par tâche</string>
     <string name="settingsProjectsMoveChoose">Choisir un projet</string>
     <string name="settingsProjectsMoveConfirm">Déplacer</string>
     <string name="settingsProjectsMoveFailed">Impossible de déplacer ce dépôt.</string>
@@ -10455,6 +10463,7 @@
     <string name="settleProblemUnknown">un problème est survenu – réessayez</string>
     <string name="settleProjectAddressChanged">L’adresse du projet a changé. Affichez une nouvelle carte de fusion.</string>
     <string name="settleQueuedFor">en attente depuis %1$s</string>
+    <string name="settleRebaseRefused">impossible de le mettre à jour – git ne l\'a pas commencé, la raison figure dans la chronologie de la tâche</string>
     <string name="settleReviewBlocked">bloquée</string>
     <string name="settleReviewEarlier">réussie sur une version antérieure</string>
     <string name="settleReviewFindings">constats</string>
@@ -10471,6 +10480,8 @@
     <string name="settleReviewUncovered">Elle ne couvre pas %1$s, la version proposée.</string>
     <string name="settleRunRest">Exécution %3$s demandée sur %2$s, que l’app surveille ; lue %1$s</string>
     <string name="settleRunningFor">en cours depuis %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">le dossier de cette tâche est sur une autre branche – remettez-le d\'abord sur la branche de la tâche</string>
+    <string name="settleTaskWorktreeUncommitted">le dossier de cette tâche a des modifications non validées – validez-les ou mettez-les de côté d\'abord</string>
     <string name="settleVerdictBaselineBlocked">Cassé aussi sur la branche principale</string>
     <string name="settleVerdictFailsOnMain">Échoue aussi sur la branche principale</string>
     <string name="settleVerdictMainLine">La dernière exécution de cette vérification sur la branche principale a aussi échoué, sur %2$s, lue %1$s : l’échec est donc extérieur à cette modification ; l’app surveille l’exécution de la branche principale.</string>

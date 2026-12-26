@@ -56,6 +56,7 @@
   "mergeRepairValidationEarlier": "الدليل السابق: {result}",
   "mergeRepairValidationLabel": "التحقق من الإصلاح",
   "mergeRepairValidationLine": "تحقّق عضو الطاقم من {repair}؛ وراجعت جهة مستقلة {review}، وسجل التحقق السابق يخص {proof}.",
+  "mergeReplaysWords": "يُعاد تطبيق كل إيداع، لذلك لا يُكتب عنوان التغيير ووصفه في السجل.",
   "mergeReviewChangesRunbook": "طلب {who} تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.",
   "mergeReviewChangesRunbookUnnamed": "طلب أحد المراجعين تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.",
   "mergeRuleCodeQuality": "نتائج جودة الشيفرة",

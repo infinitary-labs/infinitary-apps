@@ -3195,6 +3195,7 @@
 "mergeRepairValidationEarlier" = "Wcześniejsze potwierdzenie: %1$@";
 "mergeRepairValidationLabel" = "Sprawdzenie naprawy";
 "mergeRepairValidationLine" = "Członek załogi sprawdził %2$@; niezależna recenzja dotyczy %3$@, a wcześniejszy zapis sprawdzenia – %1$@.";
+"mergeReplaysWords" = "Każdy commit jest odtwarzany, więc tytuł i opis zmiany nie trafiają do historii.";
 "mergeReviewChangesRunbook" = "%1$@ prosi o zmiany w pull requeście. Twoja załoga czeka na twoje słowo. Aby mogła sama odpowiadać na komentarze z recenzji, włącz „Komentarze do pull requestów” w sekcji Ustawienia → Procedury.";
 "mergeReviewChangesRunbookUnnamed" = "Recenzent prosi o zmiany w pull requeście. Twoja załoga czeka na twoje słowo. Aby mogła sama odpowiadać na komentarze z recenzji, włącz „Komentarze do pull requestów” w sekcji Ustawienia → Procedury.";
 "mergeRuleCodeQuality" = "wyniki jakości kodu";
@@ -4606,6 +4607,8 @@
 "projectFilesMergeScopeRemoved" = "Scalenie przywraca temu repozytorium zakres zapisany w aplikacji.";
 "projectFilesMergeSettings" = "Scalenie zmienia plik ustawień projektu.";
 "projectFilesMergeTimes" = "Scalenie zmienia nazwę lub godziny reguły %1$@.";
+"projectFilesMergeWay" = "Scalenie ustawia sposób zapisu scalenia w tym repozytorium: %1$@.";
+"projectFilesMergeWayRemoved" = "Scalenie przywraca sposób zapisu scalenia w tym repozytorium do wyboru zapisanego w aplikacji.";
 "projectFilesMergeWorkingBranch" = "Scalenie ustawia gałąź roboczą tego repozytorium na %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "Scalenie przywraca temu repozytorium gałąź roboczą zapisaną w aplikacji.";
 "projectFilesPending" = "Plik zmienił się w wersji %1$@, w zmianie scalonej bez twojego udziału. Automatyzacja używa zatwierdzonego przez ciebie tekstu, dopóki nie zastosujesz tej zmiany.";
@@ -7793,6 +7796,11 @@
 "settingsProjectsIntegrationsNone" = "Brak. Praca w tym projekcie korzysta tylko z połączeń ustawionych na Wszystkie projekty.";
 "settingsProjectsIntro" = "Dodaj projekt tutaj lub poproś o to pierwszego oficera, a potem otwórz projekt, aby zmienić sposób jego działania. Wiersz pokazuje tylko to, co ustawiono inaczej niż w nowym projekcie, którego zmiany są proponowane jako pull requesty tam, gdzie się znajduje, który czeka na twoje słowo przed scaleniem, ma staranność „Standardowo” i działa na komputerze wybieranym automatycznie.";
 "settingsProjectsLabel" = "Projekty";
+"settingsProjectsMergeWay" = "Jak zapisuje się scalenie";
+"settingsProjectsMergeWayDescription" = "Jak zapisuje się praca ukończonego zadania, gdy jest scalana na twoim komputerze. Commit scalający zachowuje w historii tytuł i opis zmiany. Odtworzenie każdego commita je pomija.";
+"settingsProjectsMergeWayMerge" = "Commit scalający";
+"settingsProjectsMergeWayRebase" = "Każdy commit odtworzony";
+"settingsProjectsMergeWaySquash" = "Jeden commit na zadanie";
 "settingsProjectsMoveChoose" = "Wybierz projekt";
 "settingsProjectsMoveConfirm" = "Przenieś";
 "settingsProjectsMoveFailed" = "Nie udało się przenieść tego repozytorium.";
@@ -8867,6 +8875,7 @@
 "settleProblemUnknown" = "coś poszło nie tak – spróbuj ponownie";
 "settleProjectAddressChanged" = "Adres projektu się zmienił. Pokaż nową kartę scalenia.";
 "settleQueuedFor" = "w kolejce od %1$@";
+"settleRebaseRefused" = "nie udało się zaktualizować – git nie rozpoczął operacji, a powód jest na osi czasu zadania";
 "settleReviewBlocked" = "zablokowana";
 "settleReviewEarlier" = "zaliczona w starszej wersji";
 "settleReviewFindings" = "ustalenia";
@@ -8883,6 +8892,8 @@
 "settleReviewUncovered" = "Nie obejmuje %1$@, czyli proponowanej wersji.";
 "settleRunRest" = "Zlecony przebieg %3$@ na %2$@, który aplikacja obserwuje; odczyt %1$@";
 "settleRunningFor" = "w toku od %1$@";
+"settleTaskWorktreeOtherBranch" = "folder tego zadania jest na innej gałęzi – najpierw przełącz go z powrotem na gałąź zadania";
+"settleTaskWorktreeUncommitted" = "folder tego zadania ma zmiany, które nie są jeszcze zatwierdzone – najpierw je zatwierdź lub odłóż na bok";
 "settleVerdictBaselineBlocked" = "Zepsute także na gałęzi głównej";
 "settleVerdictFailsOnMain" = "Nie przechodzi także na gałęzi głównej";
 "settleVerdictMainLine" = "Najnowszy przebieg tej kontroli na gałęzi głównej też się nie powiódł, na %2$@, odczyt %1$@, więc błąd leży poza tą zmianą; aplikacja obserwuje przebieg na gałęzi głównej.";

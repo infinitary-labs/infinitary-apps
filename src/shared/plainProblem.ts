@@ -135,8 +135,9 @@ const ALLOWANCE_LINE = "your plan's allowance ran out - it comes back when it re
 /**
  * Git and GitHub failures, checked FIRST so a project's host never reads as
  * the AI provider: git's and gh's own words for a sign-in the host refused,
- * a project it cannot find, and a host it cannot reach, plus the four
- * refusals the local put-in writes itself (`WorkspaceService.landTaskWork`).
+ * a project it cannot find, and a host it cannot reach, plus the seven
+ * refusals the local put-in writes itself (`WorkspaceService.landTaskWork`
+ * and `localLand.ts`).
  * Keyed on the exact texts those programs print, never on loose words.
  */
 const GIT_RULES: readonly WordedRule[] = [
@@ -198,6 +199,12 @@ const GIT_RULES: readonly WordedRule[] = [
     line: saidPart("settleProblemDetachedHead"),
   },
   {
+    // A rebase git never started, such as a hook or a lock refusing: the raw
+    // line names no file to resolve, so the feed says what happened instead.
+    test: (error) => /^Rebasing .+ onto .+ failed: /m.test(error),
+    line: saidPart("settleRebaseRefused"),
+  },
+  {
     test: (error) => /hit a conflict; resolve it manually/.test(error),
     line: saidPart("settleProblemLocalConflict"),
   },
@@ -205,6 +212,14 @@ const GIT_RULES: readonly WordedRule[] = [
     test: (error) =>
       /^\S+ is checked out at .+; switch that folder to another branch first\./m.test(error),
     line: saidPart("settleBranchOpenElsewhere"),
+  },
+  {
+    test: (error) => /^The task's worktree has uncommitted changes/m.test(error),
+    line: saidPart("settleTaskWorktreeUncommitted"),
+  },
+  {
+    test: (error) => /^The task's worktree is on .+, not /.test(error),
+    line: saidPart("settleTaskWorktreeOtherBranch"),
   },
 ];
 

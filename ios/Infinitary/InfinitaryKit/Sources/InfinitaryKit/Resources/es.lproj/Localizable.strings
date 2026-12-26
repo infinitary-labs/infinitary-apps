@@ -3195,6 +3195,7 @@
 "mergeRepairValidationEarlier" = "Prueba anterior: %1$@";
 "mergeRepairValidationLabel" = "Validación de la reparación";
 "mergeRepairValidationLine" = "El miembro de la tripulación comprobó %2$@; la revisión independiente examinó %3$@ y el registro anterior de validación corresponde a %1$@.";
+"mergeReplaysWords" = "Cada confirmación se vuelve a aplicar, así que el título y la descripción del cambio no quedan en el historial.";
 "mergeReviewChangesRunbook" = "%1$@ pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.";
 "mergeReviewChangesRunbookUnnamed" = "Un revisor pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.";
 "mergeRuleCodeQuality" = "resultados de la calidad del código";
@@ -4606,6 +4607,8 @@
 "projectFilesMergeScopeRemoved" = "Al fusionar, el alcance de este repositorio vuelve al guardado en la app.";
 "projectFilesMergeSettings" = "Fusionar cambia el archivo de ajustes del proyecto.";
 "projectFilesMergeTimes" = "Fusionar cambia el nombre o los horarios de la regla %1$@.";
+"projectFilesMergeWay" = "Al fusionar, la forma de escribir una fusión en este repositorio queda así: %1$@.";
+"projectFilesMergeWayRemoved" = "Al fusionar, la forma de escribir una fusión en este repositorio vuelve a la opción guardada en la app.";
 "projectFilesMergeWorkingBranch" = "Al fusionar, la rama de trabajo de este repositorio pasa a %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "Al fusionar, la rama de trabajo de este repositorio vuelve a la guardada en la app.";
 "projectFilesPending" = "El archivo cambió en %1$@ con un cambio que no fusionaste tú. La automatización usa el texto que aprobaste hasta que apliques este cambio.";
@@ -7793,6 +7796,11 @@
 "settingsProjectsIntegrationsNone" = "Ninguna. Su trabajo solo llega a conexiones en Todos los proyectos.";
 "settingsProjectsIntro" = "Agrega un proyecto aquí o pídeselo a tu primer oficial, y abre uno para cambiar cómo funciona. Una fila solo indica lo que difiere de un proyecto nuevo, que se ofrece como solicitudes de incorporación de cambios donde se aloja, espera tu palabra antes de fusionar, usa el cuidado Predeterminado y se ejecuta en una computadora elegida automáticamente.";
 "settingsProjectsLabel" = "Proyectos";
+"settingsProjectsMergeWay" = "Cómo se escribe una fusión";
+"settingsProjectsMergeWayDescription" = "Cómo se escribe el trabajo de una tarea terminada cuando se fusiona en tu ordenador. Una confirmación de fusión conserva en el historial el título y la descripción del cambio. Reaplicar cada confirmación los deja fuera.";
+"settingsProjectsMergeWayMerge" = "Una confirmación de fusión";
+"settingsProjectsMergeWayRebase" = "Reaplicar cada confirmación";
+"settingsProjectsMergeWaySquash" = "Una confirmación por tarea";
 "settingsProjectsMoveChoose" = "Elige un proyecto";
 "settingsProjectsMoveConfirm" = "Mover";
 "settingsProjectsMoveFailed" = "No se pudo mover este repositorio.";
@@ -8867,6 +8875,7 @@
 "settleProblemUnknown" = "algo salió mal: inténtalo de nuevo";
 "settleProjectAddressChanged" = "La dirección del proyecto cambió. Muestra una nueva tarjeta de fusión.";
 "settleQueuedFor" = "en cola durante %1$@";
+"settleRebaseRefused" = "no se pudo poner al día - git no lo inició, y el motivo está en la cronología de la tarea";
 "settleReviewBlocked" = "bloqueada";
 "settleReviewEarlier" = "superada en una versión anterior";
 "settleReviewFindings" = "hallazgos";
@@ -8883,6 +8892,8 @@
 "settleReviewUncovered" = "No cubre %1$@, la versión propuesta.";
 "settleRunRest" = "Ejecución %3$@ solicitada en %2$@, que la app vigila; leída %1$@";
 "settleRunningFor" = "en ejecución durante %1$@";
+"settleTaskWorktreeOtherBranch" = "la carpeta de esta tarea está en otra rama: vuelve a ponerla en la rama de la tarea primero";
+"settleTaskWorktreeUncommitted" = "la carpeta de esta tarea tiene cambios sin confirmar: confírmalos o guárdalos aparte primero";
 "settleVerdictBaselineBlocked" = "También roto en la rama principal";
 "settleVerdictFailsOnMain" = "También falla en la rama principal";
 "settleVerdictMainLine" = "La ejecución más reciente de esta comprobación en la rama principal también falló, en %2$@, leída %1$@, así que el fallo está fuera de este cambio; la app vigila la ejecución de la rama principal.";

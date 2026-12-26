@@ -50,6 +50,8 @@
   "projectFilesMergeScopeRemoved": "Das Zusammenführen setzt den Umfang dieses Repositorys auf den in der App gespeicherten zurück.",
   "projectFilesMergeSettings": "Das Zusammenführen ändert die Einstellungsdatei des Projekts.",
   "projectFilesMergeTimes": "Das Zusammenführen ändert den Namen oder die Zeiten der Regel {rule}.",
+  "projectFilesMergeWay": "Das Zusammenführen legt fest, wie dieses Repository eine Zusammenführung schreibt: {way}.",
+  "projectFilesMergeWayRemoved": "Das Zusammenführen setzt die Schreibweise einer Zusammenführung für dieses Repository auf die in der App gespeicherte Wahl zurück.",
   "projectFilesMergeWorkingBranch": "Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf {branch}.",
   "projectFilesMergeWorkingBranchRemoved": "Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf den in der App gespeicherten zurück.",
   "projectFilesPending": "Die Datei hat sich bei {commit} durch eine Änderung geändert, die du nicht zusammengeführt hast. Die Automatisierung läuft mit dem Text, den du freigegeben hast, bis du diese Änderung übernimmst.",

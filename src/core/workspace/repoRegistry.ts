@@ -950,6 +950,11 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET working_branch = ? WHERE id = ?")
             .run(changes.workingBranch, id);
+        if (changes.mergeWay !== undefined && !fileManages(repo, "mergeWay"))
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET merge_way = ? WHERE id = ?")
+            .run(changes.mergeWay, id);
         this.projects.renameForRepo(id, name);
         if (origin !== repo.origin)
           for (const listener of this.addressListeners) listener(repo, origin);

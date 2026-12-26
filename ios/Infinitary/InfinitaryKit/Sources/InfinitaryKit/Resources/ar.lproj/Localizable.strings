@@ -3195,6 +3195,7 @@
 "mergeRepairValidationEarlier" = "الدليل السابق: %1$@";
 "mergeRepairValidationLabel" = "التحقق من الإصلاح";
 "mergeRepairValidationLine" = "تحقّق عضو الطاقم من %2$@؛ وراجعت جهة مستقلة %3$@، وسجل التحقق السابق يخص %1$@.";
+"mergeReplaysWords" = "يُعاد تطبيق كل إيداع، لذلك لا يُكتب عنوان التغيير ووصفه في السجل.";
 "mergeReviewChangesRunbook" = "طلب %1$@ تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.";
 "mergeReviewChangesRunbookUnnamed" = "طلب أحد المراجعين تغييرات على طلب السحب. ينتظر طاقمك كلمتك. لكي يرد بنفسه على تعليقات المراجعة، شغّل «تعليقات طلبات السحب» من الإعدادات، أدلة التشغيل.";
 "mergeRuleCodeQuality" = "نتائج جودة الشيفرة";
@@ -4606,6 +4607,8 @@
 "projectFilesMergeScopeRemoved" = "الدمج يعيد نطاق هذا المستودع إلى النطاق المحفوظ في التطبيق.";
 "projectFilesMergeSettings" = "الدمج يغيّر ملف إعدادات المشروع.";
 "projectFilesMergeTimes" = "الدمج يغيّر اسم القاعدة %1$@ أو أوقاتها.";
+"projectFilesMergeWay" = "الدمج يضبط طريقة كتابة الدمج في هذا المستودع: %1$@.";
+"projectFilesMergeWayRemoved" = "الدمج يعيد طريقة كتابة الدمج في هذا المستودع إلى الخيار المحفوظ في التطبيق.";
 "projectFilesMergeWorkingBranch" = "الدمج يضبط فرع العمل لهذا المستودع على %1$@.";
 "projectFilesMergeWorkingBranchRemoved" = "الدمج يعيد فرع العمل لهذا المستودع إلى الفرع المحفوظ في التطبيق.";
 "projectFilesPending" = "تغيّر الملف عند الإيداع %1$@ في تغيير لم تدمجه أنت. تعمل الأتمتة بالنص الذي وافقت عليه حتى تطبّق هذا التغيير.";
@@ -7793,6 +7796,11 @@
 "settingsProjectsIntegrationsNone" = "لا شيء. لا يصل عمله إلا إلى الاتصالات المضبوطة على كل المشاريع.";
 "settingsProjectsIntro" = "أضف مشروعًا هنا أو اطلب ذلك من نائب القبطان، وافتح مشروعًا لتغيير طريقة عمله. لا يذكر الصف إلا ما يختلف عن المشروع الجديد، الذي يُقدَّم كطلبات سحب حيث يُستضاف، وينتظر كلمتك قبل الدمج، ويأخذ العناية الافتراضية، ويعمل على حاسوب يُختار تلقائيًا.";
 "settingsProjectsLabel" = "المشاريع";
+"settingsProjectsMergeWay" = "طريقة كتابة الدمج";
+"settingsProjectsMergeWayDescription" = "كيف يُكتب عمل المهمة المنتهية عند دمجه على حاسوبك. يحفظ إيداع الدمج عنوان التغيير ووصفه في السجل. أما إعادة تطبيق كل إيداع فلا تحفظهما.";
+"settingsProjectsMergeWayMerge" = "إيداع دمج";
+"settingsProjectsMergeWayRebase" = "إعادة تطبيق كل إيداع";
+"settingsProjectsMergeWaySquash" = "إيداع واحد لكل مهمة";
 "settingsProjectsMoveChoose" = "اختر مشروعًا";
 "settingsProjectsMoveConfirm" = "نقل";
 "settingsProjectsMoveFailed" = "تعذّر نقل هذا المستودع.";
@@ -8867,6 +8875,7 @@
 "settleProblemUnknown" = "حدث خطأ - حاول مرة أخرى";
 "settleProjectAddressChanged" = "تغيّر عنوان المشروع. اعرض بطاقة دمج جديدة.";
 "settleQueuedFor" = "في قائمة الانتظار منذ %1$@";
+"settleRebaseRefused" = "تعذّر تحديثه إلى الأحدث - لم يبدأ git، والسبب في سجل المهمة";
 "settleReviewBlocked" = "تعذّرت";
 "settleReviewEarlier" = "اجتازت في نسخة أقدم";
 "settleReviewFindings" = "ملاحظات";
@@ -8883,6 +8892,8 @@
 "settleReviewUncovered" = "لا تشمل %1$@، النسخة المعروضة.";
 "settleRunRest" = "التشغيل المطلوب %3$@ على %2$@، ويراقبه التطبيق؛ قُرئ %1$@";
 "settleRunningFor" = "قيد التشغيل منذ %1$@";
+"settleTaskWorktreeOtherBranch" = "مجلد هذه المهمة على فرع آخر - أعده أولًا إلى فرع المهمة";
+"settleTaskWorktreeUncommitted" = "في مجلد هذه المهمة تعديلات لم تُحفظ بعد - احفظها أو ضعها جانبًا أولًا";
 "settleVerdictBaselineBlocked" = "معطّل على الفرع الرئيسي أيضًا";
 "settleVerdictFailsOnMain" = "يفشل على الفرع الرئيسي أيضًا";
 "settleVerdictMainLine" = "فشل أحدث تشغيل لهذا الفحص على الفرع الرئيسي أيضًا، عند %2$@، وقُرئ %1$@، لذا فالفشل خارج هذا التغيير؛ يراقب التطبيق تشغيله على الفرع الرئيسي.";

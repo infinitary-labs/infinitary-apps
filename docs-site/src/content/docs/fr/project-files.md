@@ -56,6 +56,7 @@ Chacun est facultatif :
   `false` indique que le dépôt n’exécute aucune vérification sur ses demandes de tirage, donc ses modifications sont fusionnées sans attendre de vérifications.
 - `workingBranch` est sa **Branche de travail** : la branche d’où part le nouveau travail et où il va.
   Le fichier lui-même reste lu sur la branche par défaut.
+- `mergeWay` est **Comment une fusion est écrite** pour une fusion sur votre ordinateur : `merge`, `squash` ou `rebase`.
 
 Un réglage que le fichier nomme apparaît sur la page du projet avec le fichier et la version dont il vient, et ne change que dans le fichier.
 Un réglage que le fichier omet reste modifiable dans les Réglages, et retirer un réglage du fichier rend la valeur que les Réglages ont gardée.

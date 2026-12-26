@@ -1,3 +1,6 @@
+import { mkdtemp, rm, stat } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { defaultBranchName, resolveCommit } from "./changeReading";
 import { git } from "./git";
@@ -240,7 +243,7 @@ async function paths(repoDir: string, args: string[]): Promise<string[]> {
  * here only on another branch, so holding `branch` now means the person
  * switched it during the merge.
  */
-async function checkedOutAt(repo: string, branch: string): Promise<string | undefined> {
+export async function checkedOutAt(repo: string, branch: string): Promise<string | undefined> {
   const list = await git(repo, ["worktree", "list", "--porcelain"]).catch(() => "");
   const held = `refs/heads/${branch}`;
   for (const entry of list.split("\n\n")) {
@@ -250,6 +253,192 @@ async function checkedOutAt(repo: string, branch: string): Promise<string | unde
       return path;
   }
   return undefined;
+}
+
+/** The refusal's words; plainProblem reads the line the person sees from their opening. */
+// i18n-exempt: an error line matched by plainProblem, which shows the person its catalog words.
+export const TASK_WORKTREE_DIRTY_REFUSAL =
+  "The task's worktree has uncommitted changes; commit or stash them first.";
+
+/**
+ * Replays `branch`'s commits onto `target` and answers the branch's head,
+ * `head` itself when it descends from `target` already: in the worktree that
+ * holds `branch`, so its files follow the replay, or, when no worktree here
+ * holds it (a task that ran on another computer), in a scratch worktree the
+ * branch is moved from afterwards. A conflict aborts the rebase, so the
+ * branch reads as it did before, and throws the words the landing reports.
+ */
+export async function rebaseOnto(input: {
+  repoDir: string;
+  branch: string;
+  into: string;
+  target: string;
+  head: string;
+}): Promise<string> {
+  const { repoDir, branch, into, target, head } = input;
+  if (await isAncestor(repoDir, target, head)) return head;
+  const holder = await checkedOutAt(repoDir, branch);
+  if (!holder) return replayInScratchWorktree(input);
+  await requireTaskFolderClean(holder, branch);
+  try {
+    await git(holder, ["rebase", target]);
+  } catch (failure) {
+    throw await conflictAt(holder, input, failure);
+  }
+  return git(holder, ["rev-parse", "HEAD"]);
+}
+
+/**
+ * Refuses before a rewrite of `branch` moves the files of the worktree
+ * holding it: one on another branch, or with work not committed.
+ */
+async function requireTaskFolderClean(holder: string, branch: string): Promise<void> {
+  const current = await git(holder, ["symbolic-ref", "--quiet", "--short", "HEAD"]).catch(() => "");
+  if (current !== branch)
+    throw new Error(`The task's worktree is on ${current || "no branch"}, not ${branch}.`);
+  if (await git(holder, ["status", "--porcelain"])) throw new Error(TASK_WORKTREE_DIRTY_REFUSAL);
+}
+
+/**
+ * The one commit a squash lands: `head`'s work on `target` under `message`,
+ * or undefined when `target` holds that work already, so a land resumed after
+ * the target moved writes nothing. It moves no branch. A conflict throws
+ * `LocalMergeConflict`.
+ */
+export async function squashOnto(input: {
+  repoDir: string;
+  branch: string;
+  into: string;
+  target: string;
+  head: string;
+  message: string;
+}): Promise<string | undefined> {
+  const { repoDir, branch, into, target, head, message } = input;
+  const holder = await checkedOutAt(repoDir, branch);
+  if (holder) await requireTaskFolderClean(holder, branch);
+  const tree = (await isAncestor(repoDir, target, head))
+    ? await git(repoDir, ["rev-parse", `${head}^{tree}`])
+    : await localMergeTree(repoDir, into, target, head);
+  if (tree === (await git(repoDir, ["rev-parse", `${target}^{tree}`]))) return undefined;
+  return git(repoDir, ["commit-tree", tree, "-p", target, "-m", message]);
+}
+
+/**
+ * Points the task's branch at the commit that now holds its work, so that
+ * work reads as landed; the worktree holding it follows.
+ */
+export async function moveTaskBranch(input: {
+  repoDir: string;
+  branch: string;
+  from: string;
+  to: string;
+}): Promise<void> {
+  const { repoDir, branch, from, to } = input;
+  const holder = await checkedOutAt(repoDir, branch);
+  if (holder) {
+    await git(holder, ["reset", "--keep", "--quiet", to]);
+    return;
+  }
+  // i18n-exempt: the reflog's line, read only through git.
+  const reason = `infinitary: squash ${branch}`;
+  await git(repoDir, ["update-ref", "-m", reason, `refs/heads/${branch}`, to, from]);
+}
+
+async function replayInScratchWorktree(input: {
+  repoDir: string;
+  branch: string;
+  into: string;
+  target: string;
+  head: string;
+}): Promise<string> {
+  const { repoDir, branch, into, target, head } = input;
+  const scratch = await mkdtemp(join(tmpdir(), "infinitary-land-"));
+  try {
+    await git(repoDir, ["worktree", "add", "--quiet", "--detach", scratch, head]);
+    try {
+      await git(scratch, ["rebase", target]);
+    } catch (failure) {
+      throw await conflictAt(scratch, input, failure);
+    }
+    const landed = await git(scratch, ["rev-parse", "HEAD"]);
+    // The branch follows its replayed commits, so its work reads as landed.
+    await git(repoDir, [
+      "update-ref",
+      "-m",
+      // i18n-exempt: the reflog's line, read only through git.
+      `infinitary: rebase ${branch}`,
+      `refs/heads/${branch}`,
+      landed,
+      head,
+    ]);
+    return landed;
+  } finally {
+    await git(repoDir, ["worktree", "remove", "--force", scratch]).catch(() => {});
+    await rm(scratch, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+/**
+ * The words for a rebase that stopped: a rebase in progress is aborted and
+ * its clashing paths named; one git never started, such as a hook or a lock
+ * refusing, keeps the branch as it was and reports git's own first line, so it
+ * never reads as a conflict. A clash that names its paths goes back to the
+ * card's author for repair (`LocalMergeConflict`).
+ */
+async function conflictAt(
+  worktree: string,
+  clash: Omit<LocalConflict, "files"> & { branch: string },
+  failure: unknown,
+): Promise<Error> {
+  const { branch, into, target, head } = clash;
+  const paths = await git(worktree, ["diff", "--name-only", "--diff-filter=U"]).catch(() => "");
+  const files = paths
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (!files.length && !(await rebaseInProgress(worktree)))
+    return new Error(
+      // i18n-exempt: git's own line for the task's record, never shown as app words.
+      `Rebasing ${branch} onto ${into} failed: ${gitFirstLine(failure)}`,
+    );
+  await git(worktree, ["rebase", "--abort"]).catch(() => {});
+  if (files.length) return new LocalMergeConflict({ into, target, head, files });
+  return new Error(`Rebasing ${branch} onto ${into} hit a conflict; resolve it manually.`);
+}
+
+/** Whether `worktree` holds a rebase git stopped partway, at a conflict or an edit. */
+export async function rebaseInProgress(worktree: string): Promise<boolean> {
+  for (const state of ["rebase-merge", "rebase-apply"]) {
+    const dir = await git(worktree, [
+      "rev-parse",
+      "--path-format=absolute",
+      "--git-path",
+      state,
+    ]).catch(() => "");
+    if (
+      dir &&
+      (await stat(dir).then(
+        () => true,
+        () => false,
+      ))
+    )
+      return true;
+  }
+  return false;
+}
+
+/**
+ * Git's own first line about a failure: gitProcess writes the command it ran,
+ * then what git said, which is the part a person can act on.
+ */
+function gitFirstLine(failure: unknown): string {
+  const message = failure instanceof Error ? failure.message : String(failure);
+  const lines = message
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  // i18n-exempt: gitProcess's prefix on what git said, matched rather than shown.
+  return lines.find((line) => !line.startsWith("Command failed:")) ?? "";
 }
 
 async function isAncestor(repo: string, ancestor: string, descendant: string): Promise<boolean> {

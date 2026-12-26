@@ -10,7 +10,7 @@ Everything the app grants stays in the app; a file can declare a rule but never 
 
 ```
 .infinitary/
-  settings.json         the repository's scope, rigor, requireChecks, workingBranch and ownPlaceCommands
+  settings.json         the repository's scope, rigor, requireChecks, workingBranch, mergeWay and ownPlaceCommands
   rules/
     outside-intake.json  the rule's name and when it runs
     outside-intake.md    its prompt, as the first mate gets it
@@ -55,6 +55,7 @@ Its JSON Schemas for editors are rendered from it into `docs-site/public/schemas
   "rigor": "reviewed",
   "requireChecks": true,
   "workingBranch": "staging",
+  "mergeWay": "merge",
   "ownPlaceCommands": ["pnpm check:changed", "pnpm test:repeats"]
 }
 ```
@@ -64,6 +65,12 @@ Its JSON Schemas for editors are rendered from it into `docs-site/public/schemas
 - `requireChecks`: Require pull request checks; `false` reads as the record that the repository runs none, so its changes merge without waiting for checks.
 - `workingBranch`: its Working branch, the branch new work starts from, is brought up to date with, and is offered onto (`docs/forge.md`, "The working branch"); a git branch name of at most 250 characters.
   The file itself is still read from the default branch, and the name is not checked against where the project lives until work starts from it, which a missing branch refuses.
+- `mergeWay`:
+  how a merge on the person's computer is written,
+  `merge` (a merge commit,
+  the default),
+  `squash` (one commit per task) or `rebase` (each commit replayed);
+  Settings calls it How a merge is written and it changes nothing where changes go in as pull requests.
 
 It may also list `ownPlaceCommands`: the commands that take their own place in a computer's load line, each the program and its leading arguments.
 The list is no setting the app lays over its own, so Settings shows nothing for it and no Apply waits on it: only `infinitary-load-axi run` reads it, from the working copy it runs in, and starts a listed command at once, with no hold (`docs/heavy-runs.md`, "A listed command").
@@ -235,6 +242,7 @@ Its History names, under each run's details, the file and commit that run took i
 `automation-edit` and Save refuse a change to a file rule's name, schedule, prompt or project, naming its files, and `automation-delete` and `cancel_schedule` refuse to delete it; pausing and resuming work as for any rule.
 A computer or phone on a build from before file rules does not see them, and its save of one is refused (`src/core/connection/automationCompatibility.ts`).
 A window on a build from before the file's `workingBranch` reads the repository without it in the file's settings and without a waiting change that moves it, and shows the branch in effect in its own field; a computer that runs work leaves its merge-card line out for such a home (`src/core/connection/projectFileCompatibility.ts`).
+The same holds for a window on a build from before the file's `mergeWay`.
 The phone's rule page shows the source line, the waiting change and Apply.
 
 ## On a merge card
@@ -252,4 +260,8 @@ that task's own merge card names the rest.
 
 The first mate's prompt for a file rule's run names the repository, the file and the commit it was declared at.
 `automation.list` gives each file rule its `source` and any waiting change (`pending`), and `files` lists each repository's faults.
-The scope, rigor and working branch the first mate reads for a repository are those in effect; `project-settings`'s current value adds `fileSettings`, what the file sets and any waiting change.
+The scope,
+rigor,
+working branch and merge way the first mate reads for a repository are those in effect;
+`project-settings`'s current value adds `fileSettings`,
+what the file sets and any waiting change.

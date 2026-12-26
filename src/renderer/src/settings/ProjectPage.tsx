@@ -15,6 +15,7 @@ import { DECISION_CARDS, DECISION_CARDS_WORDS, decisionCardsOf } from "@shared/d
 import { forgeOf, hasChangeRequests } from "@shared/forge";
 import type { ForgesView } from "@shared/forges";
 import * as m from "@shared/i18n/messages.generated";
+import { mergeWaySchema } from "@shared/mergeWay";
 import {
   hostTakesBatches,
   ownsBatches,
@@ -52,6 +53,7 @@ import {
   FileSettingsWaiting,
   FileSettingValue,
   fromFile,
+  mergeWayWords,
 } from "./ProjectFileSettings";
 import { ProjectIntegrations } from "./ProjectIntegrations";
 import { ProjectTags } from "./ProjectTags";
@@ -647,6 +649,7 @@ function RepositorySettings({
       {!personal && <FileSettingsWaiting repo={repo} />}
       {!personal && <ForgeAccountField repo={repo} onPatch={onPatch} />}
       {!personal && <WorkingBranchField repo={repo} onPatch={onPatch} />}
+      {!personal && <MergeWayRow repo={repo} onPatch={onPatch} />}
       <PolicyRow
         // The personal workspace is a workspace kind, not a posture, so
         // its first row is not a Delivery at all - naming it one is the
@@ -1276,6 +1279,42 @@ function WorkingBranchField({
         </p>
       )}
     </>
+  );
+}
+
+/** How a finished task's work is written where it merges on this computer (`landTaskWork`). */
+function MergeWayRow({
+  repo,
+  onPatch,
+}: {
+  repo: RepoView;
+  onPatch: (changes: RepoPolicyPatch) => void;
+}) {
+  const way = repo.mergeWay ?? "merge";
+  const managed = fromFile(repo, "mergeWay");
+  return (
+    <PolicyRow
+      title={m.settingsProjectsMergeWay()}
+      note={managed ? undefined : m.settingsProjectsMergeWayDescription()}
+      line={managed && <FileSettingLine repo={repo} setting="mergeWay" />}
+      wrapsBesideControl
+      control={
+        managed ? (
+          <FileSettingValue>{mergeWayWords(way)}</FileSettingValue>
+        ) : (
+          <GroupedPills
+            name={m.settingsProjectsMergeWay()}
+            htmlName={`merge-way-${repo.id}`}
+            value={way}
+            options={mergeWaySchema.options.map((value) => ({
+              value,
+              label: mergeWayWords(value),
+            }))}
+            onChange={(value) => onPatch({ mergeWay: mergeWaySchema.parse(value) })}
+          />
+        )
+      }
+    />
   );
 }
 

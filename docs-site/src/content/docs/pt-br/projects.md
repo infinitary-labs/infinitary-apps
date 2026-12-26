@@ -193,6 +193,14 @@ Os detalhes da tarefa e o cartão de mesclagem dela nomeiam esse branch.
 
 Um projeto que fica só no computador onde seu imediato mora oferece apenas **mesclagem local**.
 
+**Como uma mesclagem é gravada** define o que uma mesclagem local deixa no seu histórico:
+
+- **Um commit de mesclagem**, o padrão: os commits da tarefa ficam, unidos por um commit de mesclagem com o título e a descrição da mudança quando o seu branch avançou.
+- **Um commit por tarefa**: o trabalho da tarefa vira um único commit com esse título e essa descrição.
+- **Cada commit reaplicado**: os commits da tarefa são colocados um a um sobre o seu branch. O título e a descrição da mudança não são gravados no histórico, e o cartão de mesclagem diz isso.
+
+As duas últimas mantêm o seu histórico em uma linha só, e nenhuma grava nada enquanto a pasta da tarefa tiver alterações sem commit.
+
 Quando uma mudança está pronta, o tripulante dela traz um cartão de mesclagem.
 O botão do cartão diz o que ele faz, como **Mesclar a solicitação de pull**, **Mesclar o branch** ou **Mesclar no próximo lote**.
 Se as verificações ainda estiverem em execução, o botão diz **Mesclar quando as verificações passarem**, e o Infinitary mescla assim que elas passarem.
@@ -256,7 +264,7 @@ Mude a linha e pressione **Salvar**, ou desligue a chave para deixá-la de fora.
 
 ## Ajustes a partir dos arquivos de um projeto {#settings-from-a-projects-files}
 
-Um repositório pode definir seu próprio **Escopo**, **Cuidado**, **Exigir verificações nas solicitações de pull** e **Branch de trabalho** em `.infinitary/settings.json` no seu branch padrão, para que todos que trabalham nele os compartilhem.
+Um repositório pode definir seu próprio **Escopo**, **Cuidado**, **Exigir verificações nas solicitações de pull**, **Branch de trabalho** e **Como uma mesclagem é gravada** em `.infinitary/settings.json` no seu branch padrão, para que todos que trabalham nele os compartilhem.
 Um ajuste que o arquivo nomeia aparece na página do projeto com o arquivo e a versão de onde veio, e só muda no arquivo.
 Uma alteração que o Infinitary não mesclou espera por **Aplicar** na página do projeto.
 Veja [Arquivos do projeto](/pt-br/project-files/) para cada ajuste, um exemplo e o que fica em Ajustes.

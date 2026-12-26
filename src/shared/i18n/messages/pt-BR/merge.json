@@ -56,6 +56,7 @@
   "mergeRepairValidationEarlier": "Prova anterior: {result}",
   "mergeRepairValidationLabel": "Validação do reparo",
   "mergeRepairValidationLine": "O tripulante verificou {repair}; a revisão independente analisou {review} e o registro de validação anterior corresponde a {proof}.",
+  "mergeReplaysWords": "Cada commit é reaplicado, então o título e a descrição da mudança não são gravados no histórico.",
   "mergeReviewChangesRunbook": "{who} pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.",
   "mergeReviewChangesRunbookUnnamed": "Um revisor pediu mudanças na solicitação de pull. Sua tripulação espera sua palavra. Para que ela responda sozinha aos comentários de revisão, ative Comentários de solicitações de pull em Ajustes, Manuais.",
   "mergeRuleCodeQuality": "resultados da qualidade do código",

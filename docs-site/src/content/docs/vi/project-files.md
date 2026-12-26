@@ -56,6 +56,7 @@ Mỗi cài đặt đều không bắt buộc:
   `false` cho biết kho lưu trữ không chạy kiểm tra nào trên các pull request của nó, nên các thay đổi của nó được gộp mà không chờ kiểm tra.
 - `workingBranch` là **Nhánh làm việc** của nó: nhánh mà công việc mới bắt đầu từ đó và đi vào đó.
   Bản thân tệp vẫn được đọc từ nhánh mặc định.
+- `mergeWay` là **Cách ghi một lần gộp** cho lần gộp trên máy tính của bạn: `merge`, `squash` hoặc `rebase`.
 
 Một cài đặt mà tệp nêu ra sẽ hiển thị trên trang của dự án cùng với tệp và phiên bản mà nó lấy từ đó, và chỉ thay đổi được trong tệp.
 Một cài đặt mà tệp bỏ qua vẫn do bạn thay đổi trong Cài đặt, và việc gỡ một cài đặt khỏi tệp sẽ đưa lại giá trị mà Cài đặt đã giữ.

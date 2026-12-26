@@ -3570,6 +3570,7 @@
     <string name="mergeRepairValidationEarlier">以前の検証結果：%1$s</string>
     <string name="mergeRepairValidationLabel">修復の検証</string>
     <string name="mergeRepairValidationLine">クルーは %2$s を確認しました。独立レビューの対象は %3$s、以前の検証記録の対象は %1$s です。</string>
+    <string name="mergeReplaysWords">コミットを1つずつ適用し直すため、変更のタイトルと説明は履歴に書き込まれません。</string>
     <string name="mergeReviewChangesRunbook">%1$s がプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。</string>
     <string name="mergeReviewChangesRunbookUnnamed">レビュアーがプルリクエストに変更を求めました。クルーはあなたの指示を待ちます。レビューのコメントにクルーが自分で対応するようにするには、設定のランブックで「プルリクエストのコメント」をオンにしてください。</string>
     <string name="mergeRuleCodeQuality">コード品質の結果</string>
@@ -5122,6 +5123,8 @@
     <string name="projectFilesMergeScopeRemoved">マージすると、このリポジトリの範囲がアプリに保存されたものに戻ります。</string>
     <string name="projectFilesMergeSettings">マージするとプロジェクトの設定ファイルが変わります。</string>
     <string name="projectFilesMergeTimes">マージするとルール「%1$s」の名前または時刻が変わります。</string>
+    <string name="projectFilesMergeWay">マージすると、このリポジトリのマージの書き方が「%1$s」になります。</string>
+    <string name="projectFilesMergeWayRemoved">マージすると、このリポジトリのマージの書き方がアプリに保存された設定に戻ります。</string>
     <string name="projectFilesMergeWorkingBranch">マージすると、このリポジトリの作業ブランチが%1$sになります。</string>
     <string name="projectFilesMergeWorkingBranchRemoved">マージすると、このリポジトリの作業ブランチがアプリに保存されたものに戻ります。</string>
     <string name="projectFilesPending">あなたがマージしていない変更で、コミット %1$s でファイルが変わりました。この変更を適用するまで、自動化はあなたが承認したテキストで実行されます。</string>
@@ -8666,6 +8669,11 @@
     <string name="settingsProjectsIntegrationsNone">ありません。作業が使えるのは、使用先がすべてのプロジェクトの接続だけです。</string>
     <string name="settingsProjectsIntro">ここでプロジェクトを追加するか、一等航海士に頼んでください。プロジェクトを開くと動作を変更できます。各行には、新しいプロジェクトと異なる設定だけが表示されます。新しいプロジェクトは、保管先でプルリクエストとして出され、マージ前にあなたの承認を待ち、慎重さは標準で、自動で選ばれたコンピューターで実行されます。</string>
     <string name="settingsProjectsLabel">プロジェクト</string>
+    <string name="settingsProjectsMergeWay">マージの書き方</string>
+    <string name="settingsProjectsMergeWayDescription">完了したタスクの作業を、このコンピュータでマージするときの書き方です。マージコミットは、変更のタイトルと説明を履歴に残します。コミットを1つずつ適用し直すと、どちらも残りません。</string>
+    <string name="settingsProjectsMergeWayMerge">マージコミット</string>
+    <string name="settingsProjectsMergeWayRebase">コミットを1つずつ適用</string>
+    <string name="settingsProjectsMergeWaySquash">タスクごとに1コミット</string>
     <string name="settingsProjectsMoveChoose">プロジェクトを選択</string>
     <string name="settingsProjectsMoveConfirm">移動</string>
     <string name="settingsProjectsMoveFailed">このリポジトリを移動できませんでした。</string>
@@ -9821,6 +9829,7 @@
     <string name="settleProblemUnknown">問題が発生しました - もう一度お試しください</string>
     <string name="settleProjectAddressChanged">プロジェクトのアドレスが変更されました。新しいマージカードを表示してください。</string>
     <string name="settleQueuedFor">%1$s待機中</string>
+    <string name="settleRebaseRefused">最新の状態にできませんでした。git が処理を始めず、理由はタスクのタイムラインにあります</string>
     <string name="settleReviewBlocked">ブロック</string>
     <string name="settleReviewEarlier">以前のバージョンで合格</string>
     <string name="settleReviewFindings">指摘あり</string>
@@ -9837,6 +9846,8 @@
     <string name="settleReviewUncovered">提示中のバージョン %1$s には適用されません。</string>
     <string name="settleRunRest">%2$s で依頼した実行 %3$s をアプリが見守っています。取得：%1$s</string>
     <string name="settleRunningFor">%1$s実行中</string>
+    <string name="settleTaskWorktreeOtherBranch">このタスクのフォルダーは別のブランチにあります。まずタスクのブランチに戻してください</string>
+    <string name="settleTaskWorktreeUncommitted">このタスクのフォルダーに未コミットの変更があります。コミットするか退避してください</string>
     <string name="settleVerdictBaselineBlocked">メインブランチでも壊れている</string>
     <string name="settleVerdictFailsOnMain">メインブランチでも失敗</string>
     <string name="settleVerdictMainLine">メインブランチでのこのチェックの最新の実行も %2$s で失敗しました（取得：%1$s）。そのため失敗はこの変更の外にあります。アプリはメインブランチでのこのチェックの実行を見守っています。</string>

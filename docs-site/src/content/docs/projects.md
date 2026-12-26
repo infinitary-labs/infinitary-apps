@@ -193,6 +193,14 @@ The task's details and its merge card name that branch.
 
 A project that lives only on the computer where your first mate lives offers **local merge** alone.
 
+**How a merge is written** sets what a local merge leaves in your history:
+
+- **A merge commit**, the default: the task's commits stay, joined by a merge commit that carries the change's title and description when your branch has moved on.
+- **One commit per task**: the task's work becomes one commit with that title and description.
+- **Each commit replayed**: the task's commits are put on top of your branch one by one. The change's title and description are not written into the history, and the merge card says so.
+
+The last two keep your history in one line, and neither writes anything when the task's folder has edits that are not committed.
+
 When a change is ready, its crewmate brings you a merge card.
 The card's button says what it does, such as **Merge the pull request**, **Merge the branch** or **Merge in the next batch**.
 If the checks are still running, the button reads **Merge when checks pass**, and Infinitary merges once they pass.
@@ -256,7 +264,7 @@ Change the line and press **Save**, or turn the switch off to leave it out.
 
 ## Settings from a project's files
 
-A repository can set its own **Scope**, **Rigor**, **Require pull request checks** and **Working branch** in `.infinitary/settings.json` on its default branch, so everyone who works on it shares them.
+A repository can set its own **Scope**, **Rigor**, **Require pull request checks**, **Working branch** and **How a merge is written** in `.infinitary/settings.json` on its default branch, so everyone who works on it shares them.
 A setting the file names shows on the project's page with the file and the version it came from, and changes only in the file.
 A change Infinitary did not merge waits for **Apply** on the project's page.
 See [Project files](/project-files/) for each setting, an example and what stays in Settings.

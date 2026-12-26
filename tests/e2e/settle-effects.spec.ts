@@ -1,17 +1,24 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { keptFeedLine } from "../../src/core/orchestrator/mergeAuthorization";
 import { cannotMergeText, settlingText } from "../../src/core/orchestrator/settleWords";
 import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
+import { TASK_WORKTREE_DIRTY_REFUSAL } from "../../src/core/workspace/localLand";
+import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
+import type { MergeWay } from "../../src/shared/batches";
+import { SETTLE_FACTS_OPEN } from "../../src/shared/cards";
+import { englishOf, said } from "../../src/shared/i18n/said";
+import { plainProblem } from "../../src/shared/plainProblem";
 import type { TaskDetail } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedDelivery } from "../helpers/taskDelivery";
 import { launchClaudeCrew } from "./claudeCrew";
+import { cardBody } from "./frames";
 import {
   type GitHubStub,
   seedGitHubSignIn,
@@ -21,8 +28,9 @@ import {
 import { type LaunchedApp, launchApp } from "./launch";
 import { recordAppTrace } from "./launchDiagnostics";
 import { SPAWN_PROMPT_MARKER } from "./mockProvider";
-import { regionShot } from "./pictures";
+import { heroShot, regionShot } from "./pictures";
 import { seedHostedOrigins, seedProject } from "./projectSeed";
+import { projectLine, projectSettings } from "./projects";
 import { promptInput } from "./prompt";
 import { providerMessages } from "./providerRequest";
 import { dockRegion, expandDock, noteLines, putInLine, taskKey } from "./rails";
@@ -49,9 +57,11 @@ import {
   completionAction,
   expectCardSeen,
   expectNoCard,
+  factsStrip,
   showCard,
   shownCard,
 } from "./stack";
+import { pressKey } from "./windowKeys";
 
 /**
  * Cards/tasks/agents P1 exit check: a completion card carries ONE merge
@@ -122,6 +132,7 @@ function seedCompletionCard(
   taskId: string,
   mergeLabel: "Merge the pull request" | "Merge the branch",
   offerId?: string,
+  body = "<p>The work is ready to settle.</p><ul><li>CI is green on the head commit. https://github.com/o/r/pull/55</li></ul>",
 ) {
   new CardStore(db).upsert({
     id: `card-${taskId}-1`,
@@ -132,7 +143,7 @@ function seedCompletionCard(
     priority: 30,
     title: READY_CARD_TITLE,
     meta: "crewmate 1",
-    body: "<p>The work is ready to settle.</p><ul><li>CI is green on the head commit. https://github.com/o/r/pull/55</li></ul>",
+    body,
     status: "ready",
     createdAt: Date.now(),
     actions: [
@@ -597,6 +608,193 @@ test("the same settle merge effect on a local-only task lands the branch into th
   } finally {
     await launched.close();
     await github.close();
+  }
+});
+
+/**
+ * Landing task work after the checkout's branch moved on. The captain's ask is
+ * a project setting for a local linear history: unset, the landing writes its
+ * merge commit; set to replay, it writes none. Real git repository, real task
+ * worktree, the real click.
+ */
+function seedLocalLanding(label: string, taskId: string, title: string, mergeWay?: MergeWay) {
+  const userDataDir = scratchDir(label);
+  const repo = seedRepo(userDataDir, taskId);
+  const git = (...args: string[]) => execFileSync("git", args, { stdio: "pipe" }).toString();
+  // e2e-fixture: input -- Another change reaches main after the task branched, so a merge would be needed.
+  writeFileSync(join(repo.repoDir, "elsewhere.txt"), "Landed by someone else.\n");
+  git("-C", repo.repoDir, "add", "elsewhere.txt");
+  git("-C", repo.repoDir, "commit", "-m", "feat: work that landed meanwhile");
+  const mainBefore = git("-C", repo.repoDir, "rev-parse", "main").trim();
+  const originalBranchHead = repo.branchHead();
+  const db = openDatabase(userDataDir);
+  seedProject(db, {
+    id: "repo-meterlab",
+    path: repo.repoDir,
+    name: "meterlab",
+    setupKind: "clone",
+    runsOn: null,
+  });
+  if (mergeWay)
+    new RepoRegistry(db, join(userDataDir, "fleet")).configure("repo-meterlab", { mergeWay });
+  seedTask(new TaskService({ db, strict: true }), {
+    id: taskId,
+    title,
+    status: "idle",
+    repoId: "repo-meterlab",
+    repoDir: repo.repoDir,
+    worktreeDir: repo.worktreeDir,
+    branch: repo.branch,
+  });
+  seedCompletionCard(
+    db,
+    taskId,
+    "Merge the branch",
+    undefined,
+    `<p>The work is ready to settle.</p>${SETTLE_FACTS_OPEN}</div>`,
+  );
+  db.close();
+  return { userDataDir, repo, git, mainBefore, originalBranchHead };
+}
+
+/** The card's line about a replayed history, as the English catalog words it. */
+const REPLAYS_LINE = englishOf(said("mergeReplaysWords"));
+
+async function mergeTheBranch(page: Page, taskId: string, title: string): Promise<void> {
+  await page.getByRole("button", { name: "Merge the branch", exact: true }).click();
+  await expectNoCard(page, READY_CARD_TITLE);
+  await expect(putInLine(page, await taskKey(page, title))).toBeVisible({ timeout: 20_000 });
+  await expect
+    .poll(() => page.evaluate((id) => window.infinitary.tasks.detail(id), taskId))
+    .toMatchObject({ status: "done", closedReason: "landed" });
+}
+
+test("landing a task after main moved on writes a merge commit when the project sets no way", async () => {
+  const taskId = "mergetask";
+  const { userDataDir, repo, git, mainBefore, originalBranchHead } = seedLocalLanding(
+    "infinitary-settle-mergeway-default-",
+    taskId,
+    "Merge the branch as built",
+  );
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { page } = launched;
+    await expandDock(page, "activity");
+    const facts = factsStrip(cardBody(page, READY_CARD_TITLE)).page.locator("body");
+    await expect(facts).toContainText("meterlab");
+    await expect(facts).not.toContainText(REPLAYS_LINE);
+    await mergeTheBranch(page, taskId, "Merge the branch as built");
+    expect(git("-C", repo.repoDir, "log", "-1", "--format=%P", "main").trim()).toBe(
+      `${mainBefore} ${originalBranchHead}`,
+    );
+  } finally {
+    await launched.close();
+  }
+});
+
+test("a project set to replay each commit says so on the card, then lands with no merge commit", async () => {
+  const taskId = "replaytask";
+  const { userDataDir, repo, git, mainBefore, originalBranchHead } = seedLocalLanding(
+    "infinitary-settle-replay-",
+    taskId,
+    "Replay the branch",
+  );
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { page } = launched;
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("tab", { name: "Projects", exact: true }).click();
+    await pressKey(projectLine(page, "repo-meterlab").getByRole("button"), "Enter");
+    const ways = projectSettings(page, "repo-meterlab").getByRole("radiogroup", {
+      name: "How a merge is written",
+    });
+    await expect(ways.getByRole("radio", { name: "A merge commit" })).toBeChecked();
+    if (test.info().repeatEachIndex === 0 && process.env.INFINITARY_TASK_EVIDENCE_DIR) {
+      const settings = projectSettings(page, "repo-meterlab");
+      // The row, not the pills: the padded crop has to end on a whole row.
+      const policyRow = (title: string) =>
+        settings
+          .getByText(title, { exact: true })
+          .locator("xpath=ancestor::div[contains(@style,'border-top')][1]");
+      const changes = page.locator("[data-project-group-label]").filter({ hasText: "Changes" });
+      await heroShot(launched.app, page, {
+        region: policyRow("How a merge is written"),
+        anchors: [
+          changes,
+          policyRow("Working branch"),
+          policyRow("Where changes go"),
+          policyRow("Ask before merging"),
+          policyRow("Rigor"),
+          policyRow("Runs on"),
+        ],
+        name: "local-merge-way",
+        ready: async () => {
+          await changes.scrollIntoViewIfNeeded();
+        },
+      });
+    }
+    await pressKey(ways.getByRole("radio", { name: "Each commit replayed" }), "Space");
+    await expect(ways.getByRole("radio", { name: "Each commit replayed" })).toBeChecked();
+    // The first Escape leaves the project's page, the second Settings.
+    await page.keyboard.press("Escape");
+    await expect(projectLine(page, "repo-meterlab")).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await expandDock(page, "activity");
+    await expect(factsStrip(cardBody(page, READY_CARD_TITLE)).page.locator("body")).toContainText(
+      REPLAYS_LINE,
+    );
+    // A refreshed card keeps the host's lines in its fact strip, none left behind in the author's words.
+    await expect(cardBody(page, READY_CARD_TITLE).locator("body")).not.toContainText(
+      englishOf(said("mergeLineCloses")),
+    );
+    await mergeTheBranch(page, taskId, "Replay the branch");
+    const subjects = git("-C", repo.repoDir, "log", "--format=%s", "main").trim().split("\n");
+    expect(subjects).toEqual([
+      "feat: the crewmate's work",
+      "feat: work that landed meanwhile",
+      "init",
+    ]);
+    expect(git("-C", repo.repoDir, "rev-list", "--merges", "main").trim()).toBe("");
+    // The replayed commit sits directly on what main held before the landing.
+    expect(git("-C", repo.repoDir, "rev-parse", "main~1").trim()).toBe(mainBefore);
+    // Closing a landed task deletes its branch, so main is compared with the branch's original head, not read from it.
+    expect(git("-C", repo.repoDir, "rev-parse", "main").trim()).not.toBe(originalBranchHead);
+  } finally {
+    await launched.close();
+  }
+});
+
+test("landing a task whose folder holds an uncommitted edit says so in plain words and moves nothing", async () => {
+  const taskId = "dirtytask";
+  const { userDataDir, repo, git, mainBefore } = seedLocalLanding(
+    "infinitary-settle-dirty-",
+    taskId,
+    "Land the dirty branch",
+    "rebase",
+  );
+  // e2e-fixture: input -- An edit the crewmate has not committed.
+  writeFileSync(join(repo.worktreeDir, "feature.txt"), "An edit not committed yet.\n");
+  const launched = await launchApp({ userDataDir });
+  try {
+    const { page } = launched;
+    await expandDock(page, "activity");
+    await page.getByRole("button", { name: "Merge the branch", exact: true }).click();
+    const key = await taskKey(page, "Land the dirty branch");
+    // The words the landing refuses with, which plainProblem owns the line for.
+    await expect(noteLines(page, key)).toContainText(plainProblem(TASK_WORKTREE_DIRTY_REFUSAL), {
+      timeout: 20_000,
+    });
+    await expect(noteLines(page, key)).not.toContainText(plainProblem("An unmapped failure."));
+    await expect(putInLine(page, key)).toHaveCount(0);
+    expect(git("-C", repo.repoDir, "rev-parse", "main").trim()).toBe(mainBefore);
+    expect(existsSync(repo.worktreeDir)).toBe(true);
+    expect(await page.evaluate((id) => window.infinitary.tasks.detail(id), taskId)).toMatchObject({
+      status: "active",
+      closedReason: null,
+    });
+  } finally {
+    await launched.close();
   }
 });
 

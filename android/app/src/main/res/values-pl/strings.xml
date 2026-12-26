@@ -3942,6 +3942,7 @@
     <string name="mergeRepairValidationEarlier">Wcześniejsze potwierdzenie: %1$s</string>
     <string name="mergeRepairValidationLabel">Sprawdzenie naprawy</string>
     <string name="mergeRepairValidationLine">Członek załogi sprawdził %2$s; niezależna recenzja dotyczy %3$s, a wcześniejszy zapis sprawdzenia – %1$s.</string>
+    <string name="mergeReplaysWords">Każdy commit jest odtwarzany, więc tytuł i opis zmiany nie trafiają do historii.</string>
     <string name="mergeReviewChangesRunbook">%1$s prosi o zmiany w pull requeście. Twoja załoga czeka na twoje słowo. Aby mogła sama odpowiadać na komentarze z recenzji, włącz „Komentarze do pull requestów” w sekcji Ustawienia → Procedury.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Recenzent prosi o zmiany w pull requeście. Twoja załoga czeka na twoje słowo. Aby mogła sama odpowiadać na komentarze z recenzji, włącz „Komentarze do pull requestów” w sekcji Ustawienia → Procedury.</string>
     <string name="mergeRuleCodeQuality">wyniki jakości kodu</string>
@@ -5635,6 +5636,8 @@
     <string name="projectFilesMergeScopeRemoved">Scalenie przywraca temu repozytorium zakres zapisany w aplikacji.</string>
     <string name="projectFilesMergeSettings">Scalenie zmienia plik ustawień projektu.</string>
     <string name="projectFilesMergeTimes">Scalenie zmienia nazwę lub godziny reguły %1$s.</string>
+    <string name="projectFilesMergeWay">Scalenie ustawia sposób zapisu scalenia w tym repozytorium: %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">Scalenie przywraca sposób zapisu scalenia w tym repozytorium do wyboru zapisanego w aplikacji.</string>
     <string name="projectFilesMergeWorkingBranch">Scalenie ustawia gałąź roboczą tego repozytorium na %1$s.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">Scalenie przywraca temu repozytorium gałąź roboczą zapisaną w aplikacji.</string>
     <string name="projectFilesPending">Plik zmienił się w wersji %1$s, w zmianie scalonej bez twojego udziału. Automatyzacja używa zatwierdzonego przez ciebie tekstu, dopóki nie zastosujesz tej zmiany.</string>
@@ -9536,6 +9539,11 @@
     <string name="settingsProjectsIntegrationsNone">Brak. Praca w tym projekcie korzysta tylko z połączeń ustawionych na Wszystkie projekty.</string>
     <string name="settingsProjectsIntro">Dodaj projekt tutaj lub poproś o to pierwszego oficera, a potem otwórz projekt, aby zmienić sposób jego działania. Wiersz pokazuje tylko to, co ustawiono inaczej niż w nowym projekcie, którego zmiany są proponowane jako pull requesty tam, gdzie się znajduje, który czeka na twoje słowo przed scaleniem, ma staranność „Standardowo” i działa na komputerze wybieranym automatycznie.</string>
     <string name="settingsProjectsLabel">Projekty</string>
+    <string name="settingsProjectsMergeWay">Jak zapisuje się scalenie</string>
+    <string name="settingsProjectsMergeWayDescription">Jak zapisuje się praca ukończonego zadania, gdy jest scalana na twoim komputerze. Commit scalający zachowuje w historii tytuł i opis zmiany. Odtworzenie każdego commita je pomija.</string>
+    <string name="settingsProjectsMergeWayMerge">Commit scalający</string>
+    <string name="settingsProjectsMergeWayRebase">Każdy commit odtworzony</string>
+    <string name="settingsProjectsMergeWaySquash">Jeden commit na zadanie</string>
     <string name="settingsProjectsMoveChoose">Wybierz projekt</string>
     <string name="settingsProjectsMoveConfirm">Przenieś</string>
     <string name="settingsProjectsMoveFailed">Nie udało się przenieść tego repozytorium.</string>
@@ -10772,6 +10780,7 @@
     <string name="settleProblemUnknown">coś poszło nie tak – spróbuj ponownie</string>
     <string name="settleProjectAddressChanged">Adres projektu się zmienił. Pokaż nową kartę scalenia.</string>
     <string name="settleQueuedFor">w kolejce od %1$s</string>
+    <string name="settleRebaseRefused">nie udało się zaktualizować – git nie rozpoczął operacji, a powód jest na osi czasu zadania</string>
     <string name="settleReviewBlocked">zablokowana</string>
     <string name="settleReviewEarlier">zaliczona w starszej wersji</string>
     <string name="settleReviewFindings">ustalenia</string>
@@ -10788,6 +10797,8 @@
     <string name="settleReviewUncovered">Nie obejmuje %1$s, czyli proponowanej wersji.</string>
     <string name="settleRunRest">Zlecony przebieg %3$s na %2$s, który aplikacja obserwuje; odczyt %1$s</string>
     <string name="settleRunningFor">w toku od %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">folder tego zadania jest na innej gałęzi – najpierw przełącz go z powrotem na gałąź zadania</string>
+    <string name="settleTaskWorktreeUncommitted">folder tego zadania ma zmiany, które nie są jeszcze zatwierdzone – najpierw je zatwierdź lub odłóż na bok</string>
     <string name="settleVerdictBaselineBlocked">Zepsute także na gałęzi głównej</string>
     <string name="settleVerdictFailsOnMain">Nie przechodzi także na gałęzi głównej</string>
     <string name="settleVerdictMainLine">Najnowszy przebieg tej kontroli na gałęzi głównej też się nie powiódł, na %2$s, odczyt %1$s, więc błąd leży poza tą zmianą; aplikacja obserwuje przebieg na gałęzi głównej.</string>

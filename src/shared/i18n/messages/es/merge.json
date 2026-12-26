@@ -56,6 +56,7 @@
   "mergeRepairValidationEarlier": "Prueba anterior: {result}",
   "mergeRepairValidationLabel": "Validación de la reparación",
   "mergeRepairValidationLine": "El miembro de la tripulación comprobó {repair}; la revisión independiente examinó {review} y el registro anterior de validación corresponde a {proof}.",
+  "mergeReplaysWords": "Cada confirmación se vuelve a aplicar, así que el título y la descripción del cambio no quedan en el historial.",
   "mergeReviewChangesRunbook": "{who} pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.",
   "mergeReviewChangesRunbookUnnamed": "Un revisor pidió cambios en la solicitud de incorporación de cambios. Tu tripulación espera tu indicación. Para que responda sola a los comentarios de revisión, activa Comentarios de solicitudes de incorporación de cambios en Configuración, Manuales.",
   "mergeRuleCodeQuality": "resultados de la calidad del código",

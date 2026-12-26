@@ -3570,6 +3570,7 @@
     <string name="mergeRepairValidationEarlier">Kiểm chứng trước đó: %1$s</string>
     <string name="mergeRepairValidationLabel">Xác thực bản sửa</string>
     <string name="mergeRepairValidationLine">Thành viên phi hành đoàn đã kiểm tra %2$s; đánh giá độc lập xem xét %3$s và hồ sơ kiểm chứng trước đó thuộc về %1$s.</string>
+    <string name="mergeReplaysWords">Từng commit được áp dụng lại, nên tiêu đề và mô tả của thay đổi không được ghi vào lịch sử.</string>
     <string name="mergeReviewChangesRunbook">%1$s đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Một người rà soát đã yêu cầu chỉnh sửa trên pull request. Thủy thủ đoàn của bạn đang chờ lệnh của bạn. Để thủy thủ đoàn tự trả lời bình luận rà soát, hãy bật Bình luận pull request trong Cài đặt, Quy trình.</string>
     <string name="mergeRuleCodeQuality">kết quả chất lượng mã</string>
@@ -5122,6 +5123,8 @@
     <string name="projectFilesMergeScopeRemoved">Gộp sẽ đưa phạm vi của kho lưu trữ này về giá trị đã lưu trong ứng dụng.</string>
     <string name="projectFilesMergeSettings">Gộp sẽ thay đổi tệp cài đặt của dự án.</string>
     <string name="projectFilesMergeTimes">Gộp sẽ thay đổi tên hoặc thời gian của quy tắc %1$s.</string>
+    <string name="projectFilesMergeWay">Gộp sẽ đặt cách ghi lần gộp của kho lưu trữ này: %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">Gộp sẽ đưa cách ghi lần gộp của kho lưu trữ này về lựa chọn đã lưu trong ứng dụng.</string>
     <string name="projectFilesMergeWorkingBranch">Gộp sẽ đặt nhánh làm việc của kho lưu trữ này thành %1$s.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">Gộp sẽ đưa nhánh làm việc của kho lưu trữ này về nhánh đã lưu trong ứng dụng.</string>
     <string name="projectFilesPending">Tệp đã thay đổi tại %1$s trong một thay đổi bạn chưa gộp. Tự động hóa vẫn chạy nội dung bạn đã phê duyệt cho đến khi bạn áp dụng thay đổi này.</string>
@@ -8666,6 +8669,11 @@
     <string name="settingsProjectsIntegrationsNone">Không có. Công việc của dự án chỉ dùng được các kết nối đặt Tất cả dự án.</string>
     <string name="settingsProjectsIntro">Thêm dự án tại đây hoặc nhờ thuyền phó, và mở một dự án để chỉnh cách vận hành. Mỗi dòng chỉ nêu những điểm khác với dự án mới: mặc định dự án mới được đề xuất dưới dạng pull request tại nơi lưu trữ, chờ bạn đồng ý trước khi gộp, dùng Độ kỹ lưỡng Mặc định và chạy trên máy tính được chọn tự động.</string>
     <string name="settingsProjectsLabel">Dự án</string>
+    <string name="settingsProjectsMergeWay">Cách ghi một lần gộp</string>
+    <string name="settingsProjectsMergeWayDescription">Cách ghi phần việc của một tác vụ đã xong khi được gộp trên máy tính của bạn. Commit gộp giữ tiêu đề và mô tả của thay đổi trong lịch sử. Áp dụng lại từng commit thì không giữ chúng.</string>
+    <string name="settingsProjectsMergeWayMerge">Một commit gộp</string>
+    <string name="settingsProjectsMergeWayRebase">Áp dụng lại từng commit</string>
+    <string name="settingsProjectsMergeWaySquash">Mỗi tác vụ một commit</string>
     <string name="settingsProjectsMoveChoose">Chọn một dự án</string>
     <string name="settingsProjectsMoveConfirm">Di chuyển</string>
     <string name="settingsProjectsMoveFailed">Không thể di chuyển kho lưu trữ này.</string>
@@ -9821,6 +9829,7 @@
     <string name="settleProblemUnknown">đã có lỗi xảy ra - hãy thử lại</string>
     <string name="settleProjectAddressChanged">Địa chỉ dự án đã thay đổi. Hãy hiển thị một thẻ gộp mới.</string>
     <string name="settleQueuedFor">đã xếp hàng %1$s</string>
+    <string name="settleRebaseRefused">không thể cập nhật lên bản mới nhất - git không bắt đầu, lý do nằm trong dòng thời gian của tác vụ</string>
     <string name="settleReviewBlocked">bị chặn</string>
     <string name="settleReviewEarlier">đã qua ở phiên bản cũ hơn</string>
     <string name="settleReviewFindings">phát hiện</string>
@@ -9837,6 +9846,8 @@
     <string name="settleReviewUncovered">Lượt rà soát không áp dụng cho %1$s, phiên bản đang đề xuất.</string>
     <string name="settleRunRest">Lượt chạy %3$s được yêu cầu tại %2$s, ứng dụng đang theo dõi; đọc %1$s</string>
     <string name="settleRunningFor">đang chạy được %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">thư mục của tác vụ này đang ở nhánh khác - hãy đưa nó về nhánh của tác vụ trước</string>
+    <string name="settleTaskWorktreeUncommitted">thư mục của tác vụ này có thay đổi chưa được commit - hãy commit hoặc tạm cất chúng trước</string>
     <string name="settleVerdictBaselineBlocked">Cũng hỏng trên nhánh chính</string>
     <string name="settleVerdictFailsOnMain">Cũng thất bại trên nhánh chính</string>
     <string name="settleVerdictMainLine">Lượt chạy mới nhất của kiểm tra này trên nhánh chính cũng thất bại, tại %2$s, đọc %1$s, nên lỗi nằm ngoài thay đổi này; ứng dụng đang theo dõi lượt chạy đó trên nhánh chính.</string>

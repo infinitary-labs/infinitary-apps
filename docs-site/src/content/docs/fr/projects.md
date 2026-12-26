@@ -193,6 +193,14 @@ Les détails de la tâche et sa carte de fusion nomment cette branche.
 
 Un projet qui n’existe que sur l’ordinateur où vit votre second ne propose que **fusion locale**.
 
+**Comment une fusion est écrite** fixe ce qu’une fusion locale laisse dans votre historique :
+
+- **Un commit de fusion**, par défaut : les commits de la tâche restent, réunis par un commit de fusion qui porte le titre et la description du changement quand votre branche a avancé.
+- **Un commit par tâche** : le travail de la tâche devient un seul commit avec ce titre et cette description.
+- **Chaque commit rejoué** : les commits de la tâche sont posés un à un sur votre branche. Le titre et la description du changement ne sont pas écrits dans l’historique, et la carte de fusion le dit.
+
+Les deux dernières gardent votre historique sur une seule ligne, et aucune n’écrit quoi que ce soit tant que le dossier de la tâche contient des modifications non validées.
+
 Quand un changement est prêt, son équipier vous apporte une carte de fusion.
 Le bouton de la carte dit ce qu’il fait, comme **Fusionner la demande de tirage**, **Fusionner la branche** ou **Fusionner dans le prochain lot**.
 Si les vérifications sont encore en cours, le bouton indique **Fusionner une fois les vérifications réussies**, et Infinitary fusionne dès qu’elles réussissent.
@@ -256,7 +264,7 @@ Modifiez la ligne et appuyez sur **Enregistrer**, ou désactivez l’interrupteu
 
 ## Réglages depuis les fichiers d’un projet {#settings-from-a-projects-files}
 
-Un dépôt peut définir son propre **Périmètre**, son **Soin**, **Exiger les vérifications des demandes de tirage** et sa **Branche de travail** dans `.infinitary/settings.json` sur sa branche par défaut, pour que tous ceux qui y travaillent les partagent.
+Un dépôt peut définir son propre **Périmètre**, son **Soin**, **Exiger les vérifications des demandes de tirage**, sa **Branche de travail** et **Comment une fusion est écrite** dans `.infinitary/settings.json` sur sa branche par défaut, pour que tous ceux qui y travaillent les partagent.
 Un réglage que le fichier nomme apparaît sur la page du projet avec le fichier et la version dont il vient, et ne change que dans le fichier.
 Une modification qu’Infinitary n’a pas fusionnée attend **Appliquer** sur la page du projet.
 Voir [Fichiers du projet](/fr/project-files/) pour chaque réglage, un exemple et ce qui reste dans les Réglages.

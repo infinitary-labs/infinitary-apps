@@ -56,6 +56,7 @@
   "mergeRepairValidationEarlier": "Preuve antérieure : {result}",
   "mergeRepairValidationLabel": "Validation de la réparation",
   "mergeRepairValidationLine": "Le membre d’équipage a vérifié {repair} ; la revue indépendante a examiné {review} et le relevé de validation précédent concerne {proof}.",
+  "mergeReplaysWords": "Chaque commit est rejoué : le titre et la description du changement ne sont pas écrits dans l’historique.",
   "mergeReviewChangesRunbook": "{who} a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.",
   "mergeReviewChangesRunbookUnnamed": "Un relecteur a demandé des modifications sur la demande de tirage. Votre équipage attend votre consigne. Pour qu’il réponde seul aux commentaires de revue, activez Commentaires de demande de tirage dans Réglages, Procédures.",
   "mergeRuleCodeQuality": "résultats de la qualité du code",

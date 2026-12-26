@@ -3318,6 +3318,7 @@ mergeRefusedUnpushed
 mergeRepairValidationEarlier	result	
 mergeRepairValidationLabel		
 mergeRepairValidationLine	proof,repair,review	
+mergeReplaysWords		
 mergeReviewChangesRunbook	who	
 mergeReviewChangesRunbookUnnamed		
 mergeRuleCodeQuality		
@@ -4776,6 +4777,8 @@ projectFilesMergeScope
 projectFilesMergeScopeRemoved		
 projectFilesMergeSettings		
 projectFilesMergeTimes	rule	
+projectFilesMergeWay	way	
+projectFilesMergeWayRemoved		
 projectFilesMergeWorkingBranch	branch	
 projectFilesMergeWorkingBranchRemoved		
 projectFilesPending	commit	
@@ -8082,6 +8085,11 @@ settingsProjectsIntegrationsDescription
 settingsProjectsIntegrationsNone		
 settingsProjectsIntro		
 settingsProjectsLabel		
+settingsProjectsMergeWay		
+settingsProjectsMergeWayDescription		
+settingsProjectsMergeWayMerge		
+settingsProjectsMergeWayRebase		
+settingsProjectsMergeWaySquash		
 settingsProjectsMoveChoose		
 settingsProjectsMoveConfirm		
 settingsProjectsMoveFailed		
@@ -9183,6 +9191,7 @@ settleProblemUncommittedEdits
 settleProblemUnknown		
 settleProjectAddressChanged		
 settleQueuedFor	duration	
+settleRebaseRefused		
 settleReviewBlocked		
 settleReviewEarlier		
 settleReviewFindings		
@@ -9199,6 +9208,8 @@ settleReviewRestRiskEnd	risk,verdict
 settleReviewUncovered	head	
 settleRunRest	age,head,run	
 settleRunningFor	duration	
+settleTaskWorktreeOtherBranch		
+settleTaskWorktreeUncommitted		
 settleVerdictBaselineBlocked		
 settleVerdictFailsOnMain		
 settleVerdictMainLine	age,head	

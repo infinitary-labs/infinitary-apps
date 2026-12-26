@@ -193,6 +193,14 @@ Die Details der Aufgabe und ihre Merge-Karte nennen diesen Branch.
 
 Ein Projekt, das nur auf dem Computer liegt, auf dem dein erster Offizier lebt, bietet allein **Lokal zusammenführen**.
 
+**Wie eine Zusammenführung geschrieben wird** legt fest, was eine lokale Zusammenführung in deinem Verlauf hinterlässt:
+
+- **Ein Merge-Commit**, die Voreinstellung: Die Commits der Aufgabe bleiben, verbunden durch einen Merge-Commit, der Titel und Beschreibung der Änderung trägt, wenn dein Branch inzwischen weiter ist.
+- **Ein Commit pro Aufgabe**: Die Arbeit der Aufgabe wird zu einem Commit mit diesem Titel und dieser Beschreibung.
+- **Jeden Commit neu aufsetzen**: Die Commits der Aufgabe werden einzeln auf deinen Branch gesetzt. Titel und Beschreibung der Änderung stehen dann nicht im Verlauf, und die Karte zum Zusammenführen sagt das.
+
+Die letzten beiden halten deinen Verlauf in einer Linie, und keiner schreibt etwas, solange der Ordner der Aufgabe Änderungen hat, die nicht committet sind.
+
 Wenn eine Änderung bereit ist, bringt dir ihr Crewmitglied eine Karte zum Zusammenführen.
 Die Schaltfläche der Karte sagt, was sie tut, etwa **Pull Request zusammenführen**, **Branch zusammenführen** oder **Im nächsten Bündel zusammenführen**.
 Laufen die Überprüfungen noch, steht auf der Schaltfläche **Zusammenführen, sobald die Überprüfungen erfolgreich sind**, und Infinitary führt zusammen, sobald sie erfolgreich waren.
@@ -256,7 +264,7 @@ Wenn ein Crewmitglied den Pull Request einer anderen Person prüft, beginnt sein
 
 ## Einstellungen aus den Dateien eines Projekts {#settings-from-a-projects-files}
 
-Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt**, **Überprüfungen für Pull Requests verlangen** und seinen **Arbeitsbranch** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen, damit alle, die daran arbeiten, sie teilen.
+Ein Repository kann seinen eigenen **Umfang**, seine **Sorgfalt**, **Überprüfungen für Pull Requests verlangen**, seinen **Arbeitsbranch** und **Wie eine Zusammenführung geschrieben wird** in `.infinitary/settings.json` auf seinem Standard-Branch festlegen, damit alle, die daran arbeiten, sie teilen.
 Eine Einstellung, die die Datei nennt, steht auf der Seite des Projekts mit der Datei und der Version, aus der sie stammt, und ändert sich nur in der Datei.
 Eine Änderung, die Infinitary nicht zusammengeführt hat, wartet auf der Seite des Projekts auf **Übernehmen**.
 Unter [Projektdateien](/de/project-files/) findest du jede Einstellung, ein Beispiel und was in den Einstellungen bleibt.

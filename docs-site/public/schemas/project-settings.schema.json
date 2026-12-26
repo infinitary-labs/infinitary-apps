@@ -26,6 +26,14 @@
       "minLength": 1,
       "maxLength": 250
     },
+    "mergeWay": {
+      "type": "string",
+      "enum": [
+        "merge",
+        "squash",
+        "rebase"
+      ]
+    },
     "ownPlaceCommands": {
       "type": "array",
       "items": {

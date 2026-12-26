@@ -3570,6 +3570,7 @@
     <string name="mergeRepairValidationEarlier">先前的驗證：%1$s</string>
     <string name="mergeRepairValidationLabel">修復驗證</string>
     <string name="mergeRepairValidationLine">船員檢查了 %2$s；獨立審查針對 %3$s，先前的驗證記錄對應 %1$s。</string>
+    <string name="mergeReplaysWords">提交會逐一重播，因此變更的標題和說明不會寫入歷史。</string>
     <string name="mergeReviewChangesRunbook">%1$s 要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。</string>
     <string name="mergeReviewChangesRunbookUnnamed">一位審查者要求修改這個 pull request。你的船員會等你的指示。若要讓它自行回應審查留言，請在設定的作業手冊中開啟「pull request 留言」。</string>
     <string name="mergeRuleCodeQuality">程式碼品質結果</string>
@@ -5122,6 +5123,8 @@
     <string name="projectFilesMergeScopeRemoved">合併後，此存放庫的範圍恢復為應用程式中儲存的範圍。</string>
     <string name="projectFilesMergeSettings">合併會變更專案的設定檔。</string>
     <string name="projectFilesMergeTimes">合併會變更規則「%1$s」的名稱或時間。</string>
+    <string name="projectFilesMergeWay">合併後，此存放庫的合併寫法設為「%1$s」。</string>
+    <string name="projectFilesMergeWayRemoved">合併後，此存放庫的合併寫法恢復為應用程式中儲存的選項。</string>
     <string name="projectFilesMergeWorkingBranch">合併後，此存放庫的工作分支設為%1$s。</string>
     <string name="projectFilesMergeWorkingBranchRemoved">合併後，此存放庫的工作分支恢復為應用程式中儲存的分支。</string>
     <string name="projectFilesPending">檔案在提交 %1$s 中被變更，這項變更不是你合併的。在你套用這項變更之前，自動化會執行你核准過的文字。</string>
@@ -8666,6 +8669,11 @@
     <string name="settingsProjectsIntegrationsNone">沒有。它的工作只能使用「用於」為所有專案的連線。</string>
     <string name="settingsProjectsIntro">在這裡加入專案或請你的大副加入，開啟專案就能更改它的運作方式。每一列只顯示和新專案不同的設定；新專案預設在專案所在處以 pull request 提出、合併前等你同意、使用預設謹慎度，並在自動選擇的電腦上執行。</string>
     <string name="settingsProjectsLabel">專案</string>
+    <string name="settingsProjectsMergeWay">合併的寫法</string>
+    <string name="settingsProjectsMergeWayDescription">已完成任務的工作在你的電腦上合併時如何寫入。合併提交會在歷史中保留變更的標題和說明。逐一重播提交則不會保留。</string>
+    <string name="settingsProjectsMergeWayMerge">合併提交</string>
+    <string name="settingsProjectsMergeWayRebase">逐一重播提交</string>
+    <string name="settingsProjectsMergeWaySquash">每個任務一個提交</string>
     <string name="settingsProjectsMoveChoose">選擇專案</string>
     <string name="settingsProjectsMoveConfirm">移動</string>
     <string name="settingsProjectsMoveFailed">無法移動這個存放庫。</string>
@@ -9821,6 +9829,7 @@
     <string name="settleProblemUnknown">出了點問題，請再試一次</string>
     <string name="settleProjectAddressChanged">專案位址已變更。請顯示一張新的合併卡片。</string>
     <string name="settleQueuedFor">已排入佇列 %1$s</string>
+    <string name="settleRebaseRefused">無法更新到最新，git 沒有開始，原因在任務的動態裡</string>
     <string name="settleReviewBlocked">受阻</string>
     <string name="settleReviewEarlier">已在較早的版本中通過</string>
     <string name="settleReviewFindings">有待修正</string>
@@ -9837,6 +9846,8 @@
     <string name="settleReviewUncovered">它不涵蓋待合併的版本 %1$s。</string>
     <string name="settleRunRest">在 %2$s 請求的執行 %3$s，Infinitary 正在關注；%1$s讀取</string>
     <string name="settleRunningFor">已執行 %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">這個任務所在的資料夾在另一個分支上，請先把它切回任務的分支</string>
+    <string name="settleTaskWorktreeUncommitted">這個任務的資料夾有尚未提交的變更，請先提交或暫存它們</string>
     <string name="settleVerdictBaselineBlocked">主分支上也已損壞</string>
     <string name="settleVerdictFailsOnMain">主分支上也未通過</string>
     <string name="settleVerdictMainLine">主分支上這項檢查最新的一次執行也未通過，版本 %2$s，%1$s讀取，所以失敗與這項變更無關；Infinitary 會關注主分支上的這項檢查。</string>

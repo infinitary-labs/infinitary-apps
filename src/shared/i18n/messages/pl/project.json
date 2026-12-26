@@ -52,6 +52,8 @@
   "projectFilesMergeScopeRemoved": "Scalenie przywraca temu repozytorium zakres zapisany w aplikacji.",
   "projectFilesMergeSettings": "Scalenie zmienia plik ustawień projektu.",
   "projectFilesMergeTimes": "Scalenie zmienia nazwę lub godziny reguły {rule}.",
+  "projectFilesMergeWay": "Scalenie ustawia sposób zapisu scalenia w tym repozytorium: {way}.",
+  "projectFilesMergeWayRemoved": "Scalenie przywraca sposób zapisu scalenia w tym repozytorium do wyboru zapisanego w aplikacji.",
   "projectFilesMergeWorkingBranch": "Scalenie ustawia gałąź roboczą tego repozytorium na {branch}.",
   "projectFilesMergeWorkingBranchRemoved": "Scalenie przywraca temu repozytorium gałąź roboczą zapisaną w aplikacji.",
   "projectFilesPending": "Plik zmienił się w wersji {commit}, w zmianie scalonej bez twojego udziału. Automatyzacja używa zatwierdzonego przez ciebie tekstu, dopóki nie zastosujesz tej zmiany.",

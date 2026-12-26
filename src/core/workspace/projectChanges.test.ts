@@ -135,6 +135,30 @@ describe("the app's exact-change card", () => {
     ).toEqual(["On", "Off"]);
   });
 
+  // The request behind the setting: people choose how a local merge writes
+  // history, so the card proposing a choice names it as Settings does.
+  it("words a project's merge way from the project's record and the change", async () => {
+    const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
+    const changes = new ProjectChanges({
+      repos: { get: () => WEBSITE, checkDetails: async () => {} } as unknown as RepoRegistry,
+      devices: () => [],
+      raiseCard: (card) => raised.push(card),
+      tell: () => {},
+    });
+    changes.bindDispatch((async (channel: string) => {
+      if (channel === "inf:repos:list") return [WEBSITE];
+      throw new Error(`No ${channel} here.`);
+    }) as CoreDispatch);
+    await changes.request(
+      "project-settings",
+      { repoId: WEBSITE.id, changes: { mergeWay: "rebase" } },
+      { kind: "firstmate", wake: "other" },
+    );
+    expect(raised[0]?.body).toMatch(
+      /<tr><th>How a merge is written<\/th><td[^>]*>A merge commit<\/td><td[^>]*>Each commit replayed<\/td><\/tr>/,
+    );
+  });
+
   it("offers a primary Apply change as the default and a ghost Not now", async () => {
     const raised: Omit<Card, "author" | "priority" | "status" | "createdAt">[] = [];
     const changes = new ProjectChanges({

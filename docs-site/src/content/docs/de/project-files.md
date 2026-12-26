@@ -56,6 +56,7 @@ Jede ist optional:
   `false` sagt, dass das Repository keine Überprüfungen für seine Pull Requests ausführt, deshalb werden seine Änderungen zusammengeführt, ohne auf Überprüfungen zu warten.
 - `workingBranch` ist sein **Arbeitsbranch**: der Branch, von dem neue Arbeit ausgeht und in den sie geht.
   Die Datei selbst wird weiterhin vom Standard-Branch gelesen.
+- `mergeWay` ist **Wie eine Zusammenführung geschrieben wird** für eine Zusammenführung auf deinem Computer: `merge`, `squash` oder `rebase`.
 
 Eine Einstellung, die die Datei nennt, steht auf der Seite des Projekts mit der Datei und der Version, aus der sie stammt, und ändert sich nur in der Datei.
 Eine Einstellung, die die Datei weglässt, änderst du weiter in den Einstellungen, und wenn du eine Einstellung aus der Datei entfernst, gilt wieder der Wert, den die Einstellungen behalten haben.

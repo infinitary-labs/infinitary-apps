@@ -3942,6 +3942,7 @@
     <string name="mergeRepairValidationEarlier">Dřívější důkaz: %1$s</string>
     <string name="mergeRepairValidationLabel">Ověření opravy</string>
     <string name="mergeRepairValidationLine">Autor změny zkontroloval verzi %2$s; nezávislé posouzení četlo verzi %3$s a dřívější záznam ověření se týká verze %1$s.</string>
+    <string name="mergeReplaysWords">Každý commit se přehraje, takže název a popis změny se do historie nezapíšou.</string>
     <string name="mergeReviewChangesRunbook">%1$s požaduje změny v pull requestu. Vaše posádka čeká na vaše slovo. Pokud má na komentáře z posouzení odpovídat sama, zapněte „Komentáře k pull requestům“ v Nastavení v části Postupy.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Posuzovatel požaduje změny v pull requestu. Vaše posádka čeká na vaše slovo. Pokud má na komentáře z posouzení odpovídat sama, zapněte „Komentáře k pull requestům“ v Nastavení v části Postupy.</string>
     <string name="mergeRuleCodeQuality">výsledky kvality kódu</string>
@@ -5635,6 +5636,8 @@
     <string name="projectFilesMergeScopeRemoved">Sloučení vrátí rozsah tohoto repozitáře na ten, který je uložený v aplikaci.</string>
     <string name="projectFilesMergeSettings">Sloučení změní soubor nastavení projektu.</string>
     <string name="projectFilesMergeTimes">Sloučení změní název nebo časy pravidla %1$s.</string>
+    <string name="projectFilesMergeWay">Sloučení nastaví způsob zápisu sloučení v tomto repozitáři: %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">Sloučení vrátí způsob zápisu sloučení v tomto repozitáři na volbu uloženou v aplikaci.</string>
     <string name="projectFilesMergeWorkingBranch">Sloučení nastaví pracovní větev tohoto repozitáře na %1$s.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">Sloučení vrátí pracovní větev tohoto repozitáře na tu, která je uložená v aplikaci.</string>
     <string name="projectFilesPending">Soubor se změnil ve verzi %1$s, a to ve změně, která nebyla sloučena. Automatizace pracuje s vámi schváleným textem, dokud tuto změnu nepoužijete.</string>
@@ -9536,6 +9539,11 @@
     <string name="settingsProjectsIntegrationsNone">Žádná. Práce tohoto projektu má přístup jen k připojením nastaveným na „Všechny projekty“.</string>
     <string name="settingsProjectsIntro">Projekt přidejte tady nebo požádejte prvního důstojníka; otevřením projektu změníte, jak funguje. Řádek uvádí jen to, co je nastavené jinak než u nového projektu: ten se nabízí jako pull requesty tam, kde sídlí, před sloučením čeká na vaše slovo, má důkladnost Výchozí a běží na automaticky vybraném počítači.</string>
     <string name="settingsProjectsLabel">Projekty</string>
+    <string name="settingsProjectsMergeWay">Jak se zapíše sloučení</string>
+    <string name="settingsProjectsMergeWayDescription">Jak se zapíše práce dokončeného úkolu, když se sloučí ve vašem počítači. Merge commit uchová v historii název a popis změny. Přehrání jednotlivých commitů je vynechá.</string>
+    <string name="settingsProjectsMergeWayMerge">Merge commit</string>
+    <string name="settingsProjectsMergeWayRebase">Přehrát každý commit</string>
+    <string name="settingsProjectsMergeWaySquash">Jeden commit na úkol</string>
     <string name="settingsProjectsMoveChoose">Vyberte projekt</string>
     <string name="settingsProjectsMoveConfirm">Přesunout</string>
     <string name="settingsProjectsMoveFailed">Tento repozitář se nepodařilo přesunout.</string>
@@ -10772,6 +10780,7 @@
     <string name="settleProblemUnknown">něco se pokazilo – zkuste to znovu</string>
     <string name="settleProjectAddressChanged">Adresa projektu se změnila. Zobrazte novou kartu sloučení.</string>
     <string name="settleQueuedFor">ve frontě %1$s</string>
+    <string name="settleRebaseRefused">nepodařilo se ji aktualizovat – git s tím nezačal a důvod je na časové ose úkolu</string>
     <string name="settleReviewBlocked">blokováno</string>
     <string name="settleReviewEarlier">prošlo v dřívější verzi</string>
     <string name="settleReviewFindings">zjištění</string>
@@ -10788,6 +10797,8 @@
     <string name="settleReviewUncovered">Neplatí pro nabízenou verzi %1$s.</string>
     <string name="settleRunRest">Vyžádaný běh %3$s na %2$s, který aplikace sleduje; načteno %1$s</string>
     <string name="settleRunningFor">běží %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">složka úkolu je na jiné větvi – nejdřív ji přepněte zpět na větev úkolu</string>
+    <string name="settleTaskWorktreeUncommitted">složka úkolu má úpravy, které ještě nejsou commitnuté – nejdřív je commitněte nebo odložte stranou</string>
     <string name="settleVerdictBaselineBlocked">Rozbité i na hlavní větvi</string>
     <string name="settleVerdictFailsOnMain">Selhává i na hlavní větvi</string>
     <string name="settleVerdictMainLine">Nejnovější běh této kontroly na hlavní větvi také selhal, na %2$s, načteno %1$s, takže selhání leží mimo tuto změnu; aplikace běh na hlavní větvi sleduje.</string>

@@ -3694,6 +3694,7 @@
     <string name="mergeRepairValidationEarlier">Früherer Nachweis: %1$s</string>
     <string name="mergeRepairValidationLabel">Validierung der Korrektur</string>
     <string name="mergeRepairValidationLine">Das Crewmitglied prüfte %2$s; die unabhängige Prüfung betraf %3$s, der frühere Validierungsnachweis %1$s.</string>
+    <string name="mergeReplaysWords">Jeder Commit wird einzeln neu aufgesetzt, daher stehen Titel und Beschreibung der Änderung nicht im Verlauf.</string>
     <string name="mergeReviewChangesRunbook">%1$s hat Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.</string>
     <string name="mergeReviewChangesRunbookUnnamed">Jemand hat im Review Änderungen am Pull Request angefordert. Deine Crew wartet auf dein Wort. Damit sie selbst auf Review-Kommentare eingeht, schalte Pull-Request-Kommentare unter Einstellungen, Leitfäden ein.</string>
     <string name="mergeRuleCodeQuality">Ergebnisse der Codequalität</string>
@@ -5293,6 +5294,8 @@
     <string name="projectFilesMergeScopeRemoved">Das Zusammenführen setzt den Umfang dieses Repositorys auf den in der App gespeicherten zurück.</string>
     <string name="projectFilesMergeSettings">Das Zusammenführen ändert die Einstellungsdatei des Projekts.</string>
     <string name="projectFilesMergeTimes">Das Zusammenführen ändert den Namen oder die Zeiten der Regel %1$s.</string>
+    <string name="projectFilesMergeWay">Das Zusammenführen legt fest, wie dieses Repository eine Zusammenführung schreibt: %1$s.</string>
+    <string name="projectFilesMergeWayRemoved">Das Zusammenführen setzt die Schreibweise einer Zusammenführung für dieses Repository auf die in der App gespeicherte Wahl zurück.</string>
     <string name="projectFilesMergeWorkingBranch">Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf %1$s.</string>
     <string name="projectFilesMergeWorkingBranchRemoved">Das Zusammenführen setzt den Arbeitsbranch dieses Repositorys auf den in der App gespeicherten zurück.</string>
     <string name="projectFilesPending">Die Datei hat sich bei %1$s durch eine Änderung geändert, die du nicht zusammengeführt hast. Die Automatisierung läuft mit dem Text, den du freigegeben hast, bis du diese Änderung übernimmst.</string>
@@ -8956,6 +8959,11 @@
     <string name="settingsProjectsIntegrationsNone">Keine. Seine Arbeit erreicht nur Verbindungen auf Alle Projekte.</string>
     <string name="settingsProjectsIntro">Füg hier ein Projekt hinzu oder frag deinen ersten Offizier, und öffne eines, um zu ändern, wie es arbeitet. Eine Zeile nennt nur, was anders eingestellt ist als bei einem neuen Projekt: Das wird als Pull Requests dort angeboten, wo es liegt, wartet vor dem Zusammenführen auf dein Wort, nutzt Sorgfalt Standard und läuft auf einem automatisch gewählten Computer.</string>
     <string name="settingsProjectsLabel">Projekte</string>
+    <string name="settingsProjectsMergeWay">Wie eine Zusammenführung geschrieben wird</string>
+    <string name="settingsProjectsMergeWayDescription">Wie die Arbeit einer fertigen Aufgabe geschrieben wird, wenn sie auf deinem Computer zusammengeführt wird. Ein Merge-Commit behält Titel und Beschreibung der Änderung im Verlauf. Werden die Commits einzeln neu aufgesetzt, fehlen sie.</string>
+    <string name="settingsProjectsMergeWayMerge">Ein Merge-Commit</string>
+    <string name="settingsProjectsMergeWayRebase">Jeden Commit neu aufsetzen</string>
+    <string name="settingsProjectsMergeWaySquash">Ein Commit pro Aufgabe</string>
     <string name="settingsProjectsMoveChoose">Projekt wählen</string>
     <string name="settingsProjectsMoveConfirm">Verschieben</string>
     <string name="settingsProjectsMoveFailed">Dieses Repository konnte nicht verschoben werden.</string>
@@ -10138,6 +10146,7 @@
     <string name="settleProblemUnknown">etwas ist schiefgelaufen – versuche es erneut</string>
     <string name="settleProjectAddressChanged">Die Projektadresse hat sich geändert. Zeige eine neue Merge-Karte an.</string>
     <string name="settleQueuedFor">seit %1$s eingereiht</string>
+    <string name="settleRebaseRefused">konnte nicht auf den neuesten Stand gebracht werden – git hat nicht damit begonnen, der Grund steht in der Zeitleiste der Aufgabe</string>
     <string name="settleReviewBlocked">blockiert</string>
     <string name="settleReviewEarlier">bestanden in einer früheren Version</string>
     <string name="settleReviewFindings">Anmerkungen</string>
@@ -10154,6 +10163,8 @@
     <string name="settleReviewUncovered">Es gilt nicht für %1$s, die angebotene Version.</string>
     <string name="settleRunRest">Angeforderter Lauf %3$s bei %2$s, den die App beobachtet; gelesen %1$s</string>
     <string name="settleRunningFor">laufend seit %1$s</string>
+    <string name="settleTaskWorktreeOtherBranch">der Ordner dieser Aufgabe ist auf einem anderen Branch – wechsle ihn zuerst zurück auf den Branch der Aufgabe</string>
+    <string name="settleTaskWorktreeUncommitted">der Ordner dieser Aufgabe hat Änderungen, die noch nicht committet sind – committe sie oder lege sie beiseite</string>
     <string name="settleVerdictBaselineBlocked">Auch auf dem Hauptbranch kaputt</string>
     <string name="settleVerdictFailsOnMain">Schlägt auch auf dem Hauptbranch fehl</string>
     <string name="settleVerdictMainLine">Der neueste Lauf dieser Überprüfung auf dem Hauptbranch ist ebenfalls fehlgeschlagen, bei %2$s, gelesen %1$s; der Fehler liegt also außerhalb dieser Änderung. Die App beobachtet den Lauf auf dem Hauptbranch.</string>

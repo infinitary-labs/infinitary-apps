@@ -249,11 +249,8 @@ Execution checks only the actual account and model on the computer running the w
 A request that cannot use the saved speed uses Standard on that same account and model and explains why in the feed and the task’s Activity.
 Requested, sent and provider-confirmed speeds are separate facts; an absent provider confirmation is not success evidence.
 A `default` tier confirms Standard only under an offer whose `defaultNamesSpeed` is true (Grok).
-OpenAI ends every Codex reply with `default`:
-in 66 timed requests on a ChatGPT Pro sign-in on December 25,
-2026 it did so at every speed,
-while Fast ran a median 1.5 times quicker than Standard on GPT-6.3 Astra and GPT-6.2 Sol,
-in every one of 24 pairs.
+OpenAI ends every Codex reply with `default`, at every speed: 66 timed requests on a ChatGPT Pro sign-in in December 2026 all did.
+In the same requests Fast ran a median 1.5 times quicker than Standard on GPT-6.3 Astra and GPT-6.2 Sol, in all 24 pairs.
 So a Codex `default` is never kept as a confirmation (`tierConfirmsSpeed` in `src/shared/crewSpeed.ts`),
 and the task's record says the speed was requested and sent and that Codex does not say which speed it used;
 a reply naming `priority` or `ultrafast` still confirms.

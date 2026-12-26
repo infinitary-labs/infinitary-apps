@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:f
 import type { NetworkInterfaceInfo } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { OWN_IDENTITY, type Spelling, workLabelOf, workLabels } from "@shared/codeNames";
-import { automaticStartupSchema } from "@shared/devices";
+import { type AutomaticStartup, automaticStartupSchema } from "@shared/devices";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import { z } from "zod";
 import { writePrivate } from "../devices/identity";
@@ -132,6 +132,12 @@ export function readAutomaticStartup(dataDir: string) {
   } catch {
     return undefined;
   }
+}
+
+/** What a home reads of a start; one that is Windows' alone to give says nothing of a computer's startup. */
+export function automaticStartupOf(state: InBackgroundNow): AutomaticStartup {
+  if (state === "running") return "available";
+  return state === "starting" || state === "held" ? "unknown" : state;
 }
 
 function writeAutomaticStartup(
@@ -625,8 +631,7 @@ export async function moveInBackground(
       app: options.app,
     });
     const state = await adapter.load(context, service);
-    if ("systemctl" in context)
-      writeAutomaticStartup(context.dataDir, state === "running" ? "available" : state);
+    if ("systemctl" in context) writeAutomaticStartup(context.dataDir, automaticStartupOf(state));
     return { state, retire: nothing };
   }
   const takeAway = async () => {
@@ -637,8 +642,7 @@ export async function moveInBackground(
   try {
     adapter.write(context, service, text);
     state = await adapter.load(context, service);
-    if ("systemctl" in context)
-      writeAutomaticStartup(context.dataDir, state === "running" ? "available" : state);
+    if ("systemctl" in context) writeAutomaticStartup(context.dataDir, automaticStartupOf(state));
   } catch (error) {
     await takeAway().catch(() => undefined);
     throw error;

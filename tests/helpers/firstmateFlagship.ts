@@ -7,6 +7,7 @@ import type { QuotaSavedResetsView } from "@shared/quota";
 import { vi } from "vitest";
 import { createClaudeSessionFactory } from "../../src/core/claude/session";
 import { CrewSupervisor } from "../../src/core/orchestrator/crewSupervisor";
+import type { firstmateUsage } from "../../src/core/orchestrator/firstmateUsage";
 import {
   Flagship,
   type FlagshipOptions,
@@ -101,8 +102,8 @@ export function setupWithFlagship(options: {
   appToolCommands?: Parameters<typeof createTrackedAgent>[0]["appToolCommands"];
   /** The automations the first mate's seat reads at a move. */
   scheduler?: Parameters<typeof createTrackedAgent>[0]["scheduler"];
-  /** When the conversation's last request began, as the usage ledger says. */
-  lastRequestAt?: Parameters<typeof createTrackedAgent>[0]["lastRequestAt"];
+  /** The first mate's side of a usage ledger: a real one's records (`firstmateUsage`) replace `usages`. */
+  usage?: Partial<ReturnType<typeof firstmateUsage>>;
 }) {
   const realClaude = typeof options.claudeSeat === "object" ? options.claudeSeat : undefined;
   const paths = appPathsFor(realClaude?.userData ?? scratchDir("infinitary-agent-"));
@@ -236,7 +237,6 @@ export function setupWithFlagship(options: {
     ...(options.savedResetsSpent ? { savedResetsSpent: options.savedResetsSpent } : {}),
     ...(options.appToolCommands ? { appToolCommands: options.appToolCommands } : {}),
     ...(options.scheduler ? { scheduler: options.scheduler } : {}),
-    ...(options.lastRequestAt ? { lastRequestAt: options.lastRequestAt } : {}),
     availableModels: () => options.availableModels ?? [{ provider: "openai-codex", id: "gpt-5.5" }],
     quotaModels: () => (options.catalog ? { generatedAt: "", models: options.catalog } : undefined),
     quotaLine: () => "quota",
@@ -246,6 +246,7 @@ export function setupWithFlagship(options: {
     broadcastEvent: (event) => events.push(event),
     selfSourceDir: join(paths.userData, "self-source"),
     recordUsage: (input) => usages.push(input),
+    ...options.usage,
     // The vault's own rules, as S7 records them: a refusal or a lost
     // sign-in withholds the account; a spent allowance stands until its reset.
     noteCutOff: (accountId, cutOff) => {

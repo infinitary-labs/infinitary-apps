@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
+import { DEFAULT_COST_LIMIT } from "@shared/costLimit";
 import { frameServedInput, typedWords } from "@shared/servedFrame";
 import { Type } from "typebox";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -23,14 +24,17 @@ import {
   claudeSeatBox,
   seatBoxesFlushed,
 } from "../../../tests/helpers/claudeSeatHarness";
+import { freshDatabase } from "../../../tests/helpers/database";
 import {
   CLAUDE_MODEL,
   claudeLogin,
   setupWithFlagship,
 } from "../../../tests/helpers/firstmateFlagship";
 import { CUT_RECOVERY } from "../orchestrator/contextRecovery";
+import { firstmateUsage } from "../orchestrator/firstmateUsage";
 import type { ModelSession, SessionEvent, SessionResume } from "../session/session";
 import { boundTool } from "../session/tools";
+import { homeUsage } from "../storage/homeUsage";
 import { seedTask } from "../tasks/seedTask";
 import { resolveClaudeExecutable } from "./claudeCli";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
@@ -63,6 +67,7 @@ beforeEach(async () => {
   api = await startStubApi();
 });
 afterEach(async () => {
+  vi.useRealTimers();
   try {
     await seatBoxesFlushed();
   } finally {
@@ -306,15 +311,24 @@ describe("a late first mate turn on the real Claude client", () => {
     await close(session);
   });
 
-  // The whole way: the agent, its seat and its own tools over the client, an hour apart.
+  // The whole way: the agent, its seat, its own tools and the usage ledger over the client, an hour apart.
   it("cuts the running first mate's conversation an hour after its last request", async () => {
     const b = box();
-    let quiet = 0;
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
+    const db = freshDatabase();
+    const usage = firstmateUsage(
+      homeUsage(db, {
+        appLimit: () => DEFAULT_COST_LIMIT,
+        projectLimit: () => null,
+        isTask: () => false,
+        hearEvents: () => {},
+      }),
+    );
     const t = setupWithFlagship({
       claudeSeat: { userData: b.home, sessions: b.sessions },
       accounts: [claudeLogin()],
       availableModels: [CLAUDE_MODEL],
-      lastRequestAt: () => Date.now() - quiet,
+      usage,
     });
     t.settings.setFirstmateModel(CLAUDE_MODEL);
     t.setHeadroom(claudeLogin().id, 80);
@@ -336,14 +350,15 @@ describe("a late first mate turn on the real Claude client", () => {
     };
     for (let turn = 1; turn <= 10; turn += 1) await says(`Captain's words in turn ${turn}.`);
     const from = t.settings.getFirstmateClaudeSession() as string;
-    quiet = 60 * 60_000 - 5_000;
+    const quietFor = (ms: number) => vi.setSystemTime((usage.lastRequestAt() as number) + ms);
+    quietFor(59 * 60_000);
     const whole = await says("Fifty-nine minutes on.");
     expect(t.settings.getFirstmateClaudeSession()).toBe(from);
     expect(read(whole)).not.toContain("You ran `crew_status`");
 
     const file = clientFile(b, from);
     const before = readFileSync(file, "utf8");
-    quiet = 60 * 60_000;
+    quietFor(60 * 60_000);
     const cut = await says("An hour on.");
     expect(t.settings.getFirstmateClaudeSession()).not.toBe(from);
     expect((size(whole) - size(cut)) / 2.4).toBeGreaterThan(20_000);

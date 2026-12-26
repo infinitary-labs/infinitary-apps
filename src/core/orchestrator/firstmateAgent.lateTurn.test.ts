@@ -40,7 +40,7 @@ async function seat() {
     claudeSeat: true,
     accounts: [claudeLogin()],
     availableModels: [CLAUDE_MODEL],
-    lastRequestAt: () => lastRequestAt,
+    usage: { lastRequestAt: () => lastRequestAt },
   });
   t.settings.setFirstmateModel(CLAUDE_MODEL);
   t.setHeadroom(claudeLogin().id, 80);

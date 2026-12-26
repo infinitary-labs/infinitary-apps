@@ -628,7 +628,7 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
   // Before the moving witnesses: a job, a check watch or a timer can run for
   // hours, and none of them puts the owed card up. Guidance and a settle start
   // the crewmate's next turn, which ends the declared wait, so they come first.
-  // A gate the report did not ask for leaves it routine: only its own words wake.
+  // A gate this report did not ask for wakes only below the moving witnesses.
   if (facts.captainGateOwed && facts.declaresWait && !facts.deliverable && !facts.pendingSettle) {
     return CARD_OWED;
   }

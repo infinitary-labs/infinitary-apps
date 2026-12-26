@@ -1284,7 +1284,7 @@ describe("a task that runs on a computer that runs work", () => {
   });
 
   // INF-18706: a change's begun mark waits for the disk off the main thread,
-  // where the turn goes on sending (docs/helper.md, "Work requests"): what
+  // where the turn goes on sending (docs/helper/kept-answers-off-the-main-thread.md): what
   // happened after the change was asked is still heard after it.
   it("takes the turn's next events only after a change whose begun mark still waits for the disk", async () => {
     const at = await world();

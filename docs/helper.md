@@ -1015,10 +1015,8 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   A callback asks under one `callId` and asks again under it after every drop until the home answers or the callback's deadline expires (`HomeLink.ask`); the home keeps each answer and answers a repeat from it, but for an audit event, which is answered again each time it is asked and reaches the collector again under the same `infinitary.audit.id`, by which a collector can drop it (`docs/audit-stream.md`).
   Before a change,
   once its conversation or receiving service is ready,
-  the home appends that id to `crewmates/<task>/placed/begun.jsonl` and syncs the file to disk,
-  both off its main thread,
-  and the change waits for that (`PlacedLedger.begin`).
-  While one waits, the task's callbacks asked after it and its events sent after it wait too, so each starts in the order it came.
+  the home appends that id to `crewmates/<task>/placed/begun.jsonl` and syncs the file to disk (`PlacedLedger.begin`;
+  `docs/helper/kept-answers-off-the-main-thread.md`).
   A repeat with a begun mark but no kept answer does nothing: it keeps and returns a warning that the change may already be done, naming the operation and what to check before trying again, never a raw channel id.
   Reads, and a change whose request declares that it repeats safely, leave no begun mark; a picture, a demo piece, a font and a knowledge write are those changes, and knowledge keeps its own request id.
   A begun-only report is never replayed into an adopting turn.
@@ -1159,11 +1157,7 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
 - **Work requests.**
   The home refuses one about a task its record does not place on the computer that asks, or one closed here.
   Each callback is done once, by the task's open session's callbacks, and its answer - or its refusal - is kept in `crewmates/<task>/placed/calls.jsonl` before it is returned, so one asked again is answered from there (`PlacedLedger`).
-  Its line is written and synced to disk in the thread pool, in the order the answers were kept, and the answer returns, and reads as kept, only once the sync is done (`AppendLog.appendAway`).
-  The write waits there too, because on macOS a write that makes a file longer waits for any sync under way on that disk, another program's included, for up to seconds.
-  Clearing words from outside rewrites that file in place, so it takes its turn among the answers' writes and none is written while it runs (`PlacedLedger.rewriteCalls`).
-  A quit of the home waits until every answer is in the file.
-  A crash of the home can come after a callback's change and before its answer is in the file, as it can during the change itself; asked again, that callback gets the begun mark's warning.
+  Its line is written and synced to disk off the home's main thread, and the answer returns, and reads as kept, only once the sync is done (`docs/helper/kept-answers-off-the-main-thread.md`).
   The home holds only where each answer sits in the file, and a report's words, and reads an answer back off the main thread when its callback is asked again, since a long conversation's answers run to tens of megabytes, and held parsed for every task the home loads they would take gigabytes of its script heap; a load reads the file as bytes outside that heap and parses one line at a time.
   Only a missing file holds no answers: while it cannot be read, a callback asked fails with the read's error, so nothing is done again or kept over the answers it holds.
   A computer that runs work sends a project font only to a home on protocol 8.9 or later (`CARD_TYPEFACES_SINCE`); to an older home it refuses the card itself, in words saying to draw the preview in the app's own typefaces until the home is updated.

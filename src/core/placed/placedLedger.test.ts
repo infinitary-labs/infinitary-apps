@@ -233,7 +233,7 @@ describe("a placed task's kept answers", () => {
 
   // INF-18706: answers left the main thread, on which nothing came between a
   // rewrite's last look at the file and its rename.
-  // Rule (docs/helper.md, "Work requests" and "A task's stay";
+  // Rule (docs/helper/kept-answers-off-the-main-thread.md;
   // docs/task-retention.md, "Words from outside"): every answer kept is in the
   // file of the conversation it was kept under, once and in keep order, and
   // answered from there, and a rewrite clears every answer kept before it.
@@ -457,7 +457,7 @@ describe("a placed task's kept answers", () => {
 });
 
 describe("a placed task's begun changes", () => {
-  // Rule (docs/helper.md, "Work requests"): a change starts only once its mark
+  // Rule (docs/helper/kept-answers-off-the-main-thread.md): a change starts only once its mark
   // is synced, so a crash or power loss never leaves an effect without one,
   // and every request starts in the order it was asked, as each did when the
   // mark was synced on the main thread (INF-18706). Bounded check: every order

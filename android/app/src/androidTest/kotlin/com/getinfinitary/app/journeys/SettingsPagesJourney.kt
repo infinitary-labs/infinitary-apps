@@ -1,5 +1,6 @@
 package com.getinfinitary.app.journeys
 
+import android.os.Build
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inspector.WindowInspector
@@ -786,16 +787,26 @@ class SettingsPagesJourney : TalkJourney() {
 
     /** Presses `code` until `selector` holds the keyboard's focus, as a person steps with the arrows or Tab. */
     private fun keyTo(selector: BySelector, code: Int) {
+        val stops = mutableListOf<String>()
         repeat(MOST_KEYS) {
             if (runCatching { focusedIn(selector) }.getOrNull() == true) return
+            stops += runCatching { focusedStop() }.getOrElse { "a stop redrawn as it was read" }
             key(code)
         }
-        requireThat(focusedIn(selector), "${KeyEvent.keyCodeToString(code)} never reached $selector")
+        requireThat(focusedIn(selector), "${KeyEvent.keyCodeToString(code)} never reached $selector, only ${stops.distinct()}")
     }
 
+    private fun focusedStop(): String = device.findObject(By.focused(true))?.let { stop ->
+        "${stop.resourceName ?: stop.contentDescription ?: stop.findObject(By.desc(Pattern.compile(".+")))?.contentDescription ?: stop.className} at ${stop.visibleBounds.toShortString()}"
+    } ?: "nothing focused"
+
     // A switch's row is tagged around the switch, which is the part that takes the focus.
-    private fun focusedIn(selector: BySelector): Boolean =
-        device.findObject(selector)?.let { it.isFocused || it.findObject(By.focused(true)) != null } == true
+    // Compose need not send a scroll event when instrumentation is the only accessibility listener, so a stop that a key
+    // scrolled into view can be missing from the cached nodes.
+    private fun focusedIn(selector: BySelector): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) instrumentation.uiAutomation.clearCache()
+        return device.findObject(selector)?.let { it.isFocused || it.findObject(By.focused(true)) != null } == true
+    }
 
     // A page's nodes are found once it is laid out, which on an emulator drawing in software can be a frame or more
     // before the screen shows it: a picture taken then caught the page it left. Each picture waits until every window

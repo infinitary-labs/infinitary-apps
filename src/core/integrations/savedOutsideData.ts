@@ -84,10 +84,16 @@ export type OutsideDue = { kinds: readonly DueKind[]; legacy: readonly LegacyCal
 export type SetAsideOutside = {
   /** Replaces what is due wherever it was not looked for within the hour. */
   sweep: (due: OutsideDue) => Promise<void>;
-  /** Replaces what is due everywhere now, and answers the tasks whose copies changed. */
-  delete: (due: OutsideDue) => Promise<ReadonlySet<string>>;
+  /** Replaces what is due everywhere now. */
+  delete: (due: OutsideDue) => Promise<SetAsideDeleted>;
   /** Removes files from outside, by kept name, from a task's hand-over folders set aside here, and answers those one could not let go of. */
   deleteFiles: (taskId: string, files: readonly string[]) => Promise<readonly string[]>;
+};
+
+/** The tasks whose copies a delete changed, and those with one on a computer that follows later. */
+export type SetAsideDeleted = {
+  changed: ReadonlySet<string>;
+  later: readonly (Later & { reader: string })[];
 };
 
 export type SavedOutsideDataOptions = {
@@ -176,7 +182,8 @@ export class SavedOutsideData {
    * conversation, now, or once a working one pauses or its computer is
    * back in reach or updated. With a kind's label, only that kind's words
    * go, as when a row of that kind is removed. A conversation whose
-   * set-aside copy changed counts as one deleted from, once.
+   * set-aside copy changed counts as one deleted from, once, and one that
+   * follows on some computer as deleted from there once it has.
    */
   async deleteNow(label?: string): Promise<OutsideDataDeleted> {
     const { readers, visits, aside } = await this.queue(async () => {
@@ -192,23 +199,35 @@ export class SavedOutsideData {
       const readers = [FIRSTMATE_READER, ...this.options.tasks().map((task) => task.id)];
       return { readers, visits: await this.visitAll(readers, { full: true }), aside };
     });
-    const changed = new Set(await aside);
-    const later = new Map<string, Later & { conversations: number }>();
+    const left = await aside;
+    const changed = new Set(left?.changed);
+    const later = new Map<string, Later & { readers: Set<string> }>();
+    const follows = (reader: string, { computer, until }: Later) => {
+      // It follows, so it is not counted as deleted from yet.
+      changed.delete(reader);
+      const key = `${until}:${computer}`;
+      const counted = later.get(key) ?? { computer, until, readers: new Set() };
+      counted.readers.add(reader);
+      later.set(key, counted);
+    };
     for (const [index, visit] of visits.entries()) {
       const reader = readers[index] ?? "";
       if (visit === "changed") changed.add(reader);
-      // It follows, so it is not counted as deleted from yet.
-      else if (visit === "waiting" || typeof visit === "object") changed.delete(reader);
-      if (typeof visit !== "object") continue;
-      const key = `${visit.until}:${visit.computer}`;
-      const counted = later.get(key) ?? { ...visit, conversations: 0 };
-      counted.conversations += 1;
-      later.set(key, counted);
+      else if (visit === "waiting") changed.delete(reader);
+      else if (typeof visit === "object") follows(reader, visit);
     }
+    for (const { reader, ...where } of left?.later ?? []) follows(reader, where);
     return {
       conversations: changed.size,
       waiting: visits.filter((visit) => visit === "waiting").length,
-      ...(later.size > 0 ? { elsewhere: [...later.values()] } : {}),
+      ...(later.size > 0
+        ? {
+            elsewhere: [...later.values()].map(({ readers, ...where }) => ({
+              ...where,
+              conversations: readers.size,
+            })),
+          }
+        : {}),
     };
   }
 

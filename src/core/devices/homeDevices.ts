@@ -982,7 +982,7 @@ export async function startHomeDevices(options: {
         devices,
         now,
         { terminalFolder: defaultClaudeConfigDir, currentSession },
-        (taskId) => tasks.get(taskId),
+        tasks,
       ),
     takesNoWorkUntilUpdated: (deviceId) => computers?.takesNoWorkUntilUpdated(deviceId) === true,
     updatingOf: (deviceId) => computers?.updatingOf(deviceId) === true,

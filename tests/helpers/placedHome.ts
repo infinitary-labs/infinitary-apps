@@ -708,7 +708,7 @@ export function startPlacedHome(options: {
             options.pairing(),
             now,
             { terminalFolder: () => join(options.userData, "claude") },
-            (taskId) => tasks.get(taskId),
+            tasks,
           ),
           runs: { rewrite: () => 0 },
           inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },

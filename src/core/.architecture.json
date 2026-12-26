@@ -2816,7 +2816,7 @@
     {
       "from": "homeMove",
       "to": "integrations",
-      "why": "finds the programs of MCP servers and the integrations a host's sign-in serves, and replaces words from outside in what was set aside"
+      "why": "finds the programs of MCP servers and the integrations a host's sign-in serves, and replaces words from outside in what was set aside and what moved tasks left"
     },
     {
       "from": "homeMove",
@@ -2851,7 +2851,7 @@
     {
       "from": "homeMove",
       "to": "tasks",
-      "why": "hands over tasks, their placements and stops, and names each kept job under the computer it runs on"
+      "why": "hands over tasks, their placements and stops, names each kept job under the computer it runs on, and finds the conversations moved tasks left"
     },
     {
       "from": "dispatcher",

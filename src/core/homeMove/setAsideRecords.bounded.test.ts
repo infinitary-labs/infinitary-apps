@@ -169,20 +169,25 @@ const STUDIO = "studio";
 const RUNS = {
   "the first mate's computer": async (at: Computer, until: number, lives: Lives = {}) =>
     [
-      ...(await homeSetAsideWords(
-        at.homeData,
-        { inReach: () => false, version: () => undefined, ask: async () => ({ tasks: [] }) },
-        { list: () => [{ id: STUDIO, kind: "work" }] },
-        () => LATER_AT,
-        {
-          terminalFolder: () => {
-            lives.whileRead?.();
-            return at.terminal;
+      ...(
+        await homeSetAsideWords(
+          at.homeData,
+          { inReach: () => false, version: () => undefined, ask: async () => ({ tasks: [] }) },
+          { list: () => [{ id: STUDIO, kind: "work", name: "studio" }] },
+          () => LATER_AT,
+          {
+            terminalFolder: () => {
+              lives.whileRead?.();
+              return at.terminal;
+            },
+            currentSession: () => lives.currentSession ?? null,
           },
-          currentSession: () => lives.currentSession ?? null,
-        },
-        () => (lives.runsOn === undefined ? undefined : { deviceId: lives.runsOn }),
-      ).delete(due(until))),
+          {
+            get: () => (lives.runsOn === undefined ? undefined : { deviceId: lives.runsOn }),
+            archive: { movedSessions: () => [], resumableConversations: () => [] },
+          },
+        ).delete(due(until))
+      ).changed,
     ].sort(),
   "a computer that runs work": async (at: Computer, until: number, lives: Lives = {}) =>
     setAsideWordsOrders[SET_ASIDE_WORDS_ORDER].response

@@ -89,7 +89,7 @@ it("keeps a due file listed for the next sweep exactly while a place that can be
           inbox: { rewrite: () => 0 },
           setAside: {
             sweep: async () => {},
-            delete: async () => new Set(),
+            delete: async () => ({ changed: new Set(), later: [] }),
             deleteFiles: async () => aside,
           },
           now: () => now,

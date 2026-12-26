@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "moved-task-words",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Google content is deleted from the computers a task moved away from too",
+      "body": "When a task moves to another computer, Claude keeps its files of the earlier conversation on the computer the task left. Google and X content in them could stay past its 30 days, and Delete Google content missed it. Both now reach those files on every computer the task ran on, once that computer is in reach and its Infinitary is up to date. If one is not, Delete Google content now names it.",
+      "noPicture": "Nothing on screen changes its look; the words go from files on disk, and the answer to a delete already had a sentence for a computer that follows later.",
+      "noDocsSite": "The integrations page already says what your first mate and crew read is replaced by a note after 30 days, or at once when you delete it, and this makes that true of the files a moved task leaves behind.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

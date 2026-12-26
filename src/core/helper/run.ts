@@ -370,6 +370,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
   });
   const setAsideWords = setAsideWordsOnWork(dataDir, log, {
     terminalFolder: defaultClaudeConfigDir,
+    openHere: (task) => conversationsHeld?.host.openConversation(task) ?? [],
   });
   const resources = new ResourceSampler({
     ...(options.someoneUsing ? { someoneUsing: options.someoneUsing } : {}),

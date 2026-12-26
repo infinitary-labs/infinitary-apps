@@ -4,13 +4,19 @@ A computer that runs work replaces the words from outside in what a move or a jo
 beside its work folder:
 the task folders,
 a first mate's own record,
-and the Claude client's files for both,
+and the Claude client's files for both and for the conversations of tasks that moved to another computer,
 on the home's `inf:computer:set-aside-words` order (`setAsideWordsOnWork`,
 `src/core/homeMove/outsideWordsSetAside.ts`;
 `docs/task-retention.md`,
 "Words from outside").
-The order carries the same kinds, moments, notes and older calls as `inf:session:delete-outside` and names no task, since the home's record does not say what went aside there.
-The answer names the tasks whose set-aside copies changed, and `firstmate` for a first mate's, so a delete counts a conversation once.
+The order carries the same kinds, moments, notes and older calls as `inf:session:delete-outside` and names no task for what was set aside, since the home's record does not say what went aside there.
+To a computer that lists `left-claude-words` it names,
+in `left`,
+the Claude sessions of tasks that moved,
+since the task's folder left with it and only the client's own files stay;
+one that is open there is left until it closes,
+and one that was never there changes nothing.
+The answer names the tasks whose set-aside copies or left conversations changed, and `firstmate` for a first mate's, so a delete counts a conversation once.
 It touches nothing and answers none where a first mate lives in that data folder, whose own app cleans them, while one is arriving there, and where its work folder is not the app's own `work`.
 It removes the Antigravity sign-ins left in those folders as its run starts, under the same rule, and needs no home for that.
 No turn runs on a set-aside copy, so the order never waits for one, and a last line that was cut is cleaned too.

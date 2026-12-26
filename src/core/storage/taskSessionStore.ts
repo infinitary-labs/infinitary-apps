@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { LOCAL_MACHINE_ID } from "../session/session";
 import type { AppDatabase } from "./db";
 import { prepared } from "./statements";
 
@@ -18,6 +19,9 @@ export const taskSessionSchema = z.object({
   began: z.string(),
 });
 export type TaskSession = z.infer<typeof taskSessionSchema>;
+
+/** A conversation of a task that moved, and the computer it was on. */
+export type MovedTaskSession = { taskId: string; conversation: string; deviceId: string };
 
 /** Only TaskService writes this table. Resuming a conversation never adds another row. */
 export class TaskSessionStore {
@@ -99,6 +103,30 @@ export class TaskSessionStore {
       FROM task_sessions WHERE task_id = ? ORDER BY opened_at, rowid
     `)
       .all(taskId) as TaskSession[];
+  }
+
+  /**
+   * One provider's conversations of every task that ran on more than one
+   * computer, each with the computer it was on. A row names that computer as
+   * it was known then, the home by `LOCAL_MACHINE_ID` wherever the first
+   * mate lived: it tells that a task moved, never surely where a file is.
+   */
+  ofMovedTasks(provider: string): MovedTaskSession[] {
+    return prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT task_id AS taskId, conversation, COALESCE(device_id, @here) AS deviceId
+       FROM task_sessions
+       WHERE COALESCE(provider, @provider) = @provider AND task_id IN (
+         SELECT task_id FROM task_sessions
+         GROUP BY task_id HAVING COUNT(DISTINCT COALESCE(device_id, @here)) > 1
+         UNION
+         SELECT moved.task_id FROM task_sessions moved
+         JOIN task_execution runs ON runs.task_id = moved.task_id
+         WHERE COALESCE(moved.device_id, @here) <> runs.device_id
+       )
+       ORDER BY task_id, opened_at, conversation`,
+    ).all({ provider, here: LOCAL_MACHINE_ID }) as MovedTaskSession[];
   }
 
   /** One task's conversations, gone with a spawn that never ran. */

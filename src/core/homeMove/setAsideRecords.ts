@@ -17,6 +17,22 @@ export type SetAsideRecord = {
 };
 
 /**
+ * A Claude conversation a task that moved to another computer may have left
+ * on this one: the client's own files are all of it that stays, since the
+ * task's folder went with it.
+ */
+export type LeftConversation = {
+  taskId: string;
+  session: string;
+  dir?: undefined;
+  /** Its name in what a pass keeps, apart from every folder's under `moved-away/`. */
+  at: string;
+};
+
+/** Whose sessions are asked about: a task's, a first mate's without one, or the one a moved task left. */
+type SessionsOf = { taskId?: string | undefined; session?: string | undefined };
+
+/**
  * Every first mate's record set aside under a main data folder: the one a
  * move's folder holds (`setAsideRecord`), and what was made again in its
  * place before that move was undone (`restoreAside`).
@@ -71,15 +87,22 @@ export type ClaudeClient = {
    * computer it asks that one, and its folder here is only a copy.
    */
   cleansHere?: (taskId: string) => boolean;
+  /**
+   * The sessions a task's conversation here is in, or can open again, asked
+   * for a conversation the task left here when it moved: its other sessions
+   * no run opens any more, though the task runs here again.
+   */
+  openHere?: (taskId: string) => readonly string[];
   /** Whether a first mate lives here or is arriving, whose own app then cleans; absent where the pass is that app's. */
   firstMateHere?: () => boolean;
 };
 
 /**
  * The Claude client's own files for conversations set aside on this
- * computer. A move copies them to the new home and leaves these, in every
- * login's folder. One live here too, such as that of a first mate that came
- * back or a task that runs here, is left to that conversation's own pass.
+ * computer, and for those of tasks that moved to another one. Neither move
+ * takes them away, and they stand in every login's folder. One live here
+ * too, such as that of a first mate that came back or a task that runs
+ * here, is left to that conversation's own pass.
  */
 export class LeftClaudeFiles {
   private listed: Promise<ClaudeFiles> | undefined;
@@ -89,8 +112,7 @@ export class LeftClaudeFiles {
     private readonly client: ClaudeClient,
   ) {}
 
-  /** The files of these sessions of a task, or of the first mate with no `taskId`. */
-  async of(sessions: readonly string[], taskId?: string): Promise<string[]> {
+  async of(sessions: readonly string[]): Promise<string[]> {
     const files: string[] = [];
     for (const session of new Set(sessions)) {
       // Listed once, when a folder first needs it: a login holds thousands of project folders.
@@ -101,7 +123,11 @@ export class LeftClaudeFiles {
   }
 
   /** The sessions among these that are live here, whose files their own pass cleans. */
-  live(sessions: readonly string[], taskId?: string): string[] {
+  live(sessions: readonly string[], { taskId, session }: SessionsOf): string[] {
+    if (taskId !== undefined && session !== undefined) {
+      const open = this.client.openHere?.(taskId) ?? [];
+      return sessions.filter((each) => open.includes(each));
+    }
     const paths = appPathsFor(this.homeData);
     const folders =
       taskId === undefined
@@ -112,11 +138,11 @@ export class LeftClaudeFiles {
           ];
     const held = new Set(folders.flatMap((folder) => sessionIdsIn(folder)));
     const current = this.client.currentSession?.();
-    return sessions.filter((session) => session === current || held.has(session));
+    return sessions.filter((each) => each === current || held.has(each));
   }
 
   /** Whether files read for these sessions may no longer be written, asked with nothing between it and the write. */
-  taken(sessions: readonly string[], taskId?: string): boolean {
-    return this.client.firstMateHere?.() === true || this.live(sessions, taskId).length > 0;
+  taken(sessions: readonly string[], of: SessionsOf): boolean {
+    return this.client.firstMateHere?.() === true || this.live(sessions, of).length > 0;
   }
 }

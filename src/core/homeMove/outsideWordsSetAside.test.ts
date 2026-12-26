@@ -1,31 +1,31 @@
 import {
   chmodSync,
   existsSync,
-  mkdirSync,
   readdirSync,
   readFileSync,
   rmSync,
   statSync,
   symlinkSync,
   utimesSync,
-  writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
-import type { DeviceView } from "@shared/devices";
 import { GOOGLE_DATA_KEPT } from "@shared/integrations";
-import { fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
+import { GOOGLE_DATA_FENCE } from "@shared/outsideData";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { beforeAll, describe, expect, it } from "vitest";
+import {
+  computer,
+  fenced,
+  homeOf,
+  put,
+  type WorkComputer,
+} from "../../../tests/helpers/outsideWordsHome";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ANTIGRAVITY_TOKEN_FILE_NAME } from "../antigravity/antigravityFolder";
-import { OutsideReads } from "../integrations";
-import { startHomeSavedOutsideData } from "../integrations/homeSavedOutsideData";
-import { appPathsFor } from "../paths";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { setAsideWordsOnWork } from "./outsideWordsSetAside";
-import { homeSetAsideWords } from "./outsideWordsSetAsideHome";
 
 /**
  * INF-17476: "Google content past its 30 days, content the person deletes
@@ -43,16 +43,6 @@ const NOTE = outsideDataDeletedNote(GOOGLE_DATA_KEPT.what);
 const TASK = "t-lena";
 /** A computer whose Claude client kept nothing (`setAsideRecords.bounded.test.ts` covers one that did). */
 const NO_CLIENT = { terminalFolder: () => "/no-claude-client/.claude" };
-
-function put(path: string, text: string): string {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, text);
-  return path;
-}
-
-/** Google's words between their marks, as an agent is handed them. */
-const fenced = (words: string, at: number) =>
-  fencedAnswer(words, { label: GOOGLE_DATA_FENCE, value: "0123456789abcdef", at });
 
 /** A saved tool result holding Google's words, as Pi writes one. */
 function answer(words: string, at: number): string {
@@ -84,92 +74,7 @@ beforeAll(() => {
   seedTask(tasks, { id: TASK, title: "Answer Lena", status: "cancelled" });
 });
 
-/** A computer that runs work for the home: its work run's answer, whether it is in reach, and what it was asked. */
-function computer(id: string) {
-  const homeData = join(scratchDir("infinitary-set-aside-computer-"), "userData");
-  mkdirSync(join(homeData, "work"), { recursive: true });
-  return {
-    id,
-    homeData,
-    answer: setAsideWordsOnWork(join(homeData, "work"), () => {}, NO_CLIENT),
-    inReach: true,
-    changes: ["set-aside-words"],
-    asked: 0,
-  };
-}
-
-function home(computers: ReturnType<typeof computer>[] = []) {
-  const paths = appPathsFor(join(scratchDir("infinitary-set-aside-home-"), "userData"));
-  const clock = { now: READ_AT + DAY };
-  const outsideReads = new OutsideReads(paths.integrationsDir);
-  let tick: () => unknown = () => {};
-  const at = (id: string) => computers.find((each) => each.id === id);
-  const start = () =>
-    startHomeSavedOutsideData({
-      paths,
-      outsideReads,
-      tasks,
-      integrations: {
-        kept: () => [{ label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT }],
-        legacyCalls: () => [],
-      },
-      claudeLoginFolders: () => [],
-      settings: { getFirstmateClaudeSession: () => null },
-      firstmate: {
-        conversationBusy: () => false,
-        releaseConversation: async () => true,
-        conversationHeld: () => false,
-      },
-      supervisor: {
-        sessions: {
-          conversationBusy: () => false,
-          releaseConversation: async () => true,
-          conversationHeld: () => false,
-        },
-      },
-      placed: { deleteOutside: async () => "gone" },
-      setAside: homeSetAsideWords(
-        paths.userData,
-        {
-          inReach: (id) => at(id)?.inReach ?? false,
-          version: (id) => ({ contract: "1.0.0", takesWork: true, changes: at(id)?.changes }),
-          ask: async (id, _channel, args) => {
-            const asked = at(id);
-            if (!asked) throw new Error("No such computer.");
-            asked.asked += 1;
-            return asked.answer(args);
-          },
-        },
-        {
-          list: () =>
-            computers.map(({ id }): Pick<DeviceView, "id" | "kind"> => ({ id, kind: "work" })),
-        },
-        () => clock.now,
-        NO_CLIENT,
-        (taskId) => tasks.get(taskId),
-      ),
-      scheduleStore: { rewriteRuns: () => 0 },
-      inbox: { rewritePending: () => 0 },
-      panelOutside: { sweep: () => 0, deleteAll: () => 0 },
-      ticker: {
-        now: () => clock.now,
-        register: (_name: string, _every: number, run: () => unknown) => {
-          tick = run;
-        },
-      },
-    } as unknown as Parameters<typeof startHomeSavedOutsideData>[0]);
-  const saved = start();
-  return {
-    homeData: paths.userData,
-    clock,
-    outsideReads,
-    saved,
-    /** The app quit and started again. */
-    restart: start,
-    /** The minute's pass, to its end. */
-    tick: async () => void (await tick()),
-  };
-}
+const home = (computers: WorkComputer[] = []) => homeOf(tasks, READ_AT + DAY, computers);
 
 describe("Google content in the task folders a move set aside on the first mate's computer", () => {
   it("goes from every place 30 days after it was read, and what was read later stays until its own 30 days", async () => {

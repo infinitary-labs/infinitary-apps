@@ -398,6 +398,7 @@ Once they pass, a note, `[Google content deleted]`, takes the place of each pass
 Delete Google content, in Settings → Integrations' Data section, does the same at once for Google's words read so far, and only Google's (`inf:retention:delete-outside` with the kind's label), and the captain can ask the first mate to delete one kind's, Google's or X's, or every kind's (`delete-outside` with its `kind`, or none for every kind); a home without the `x-integration` change offers one row that deletes every kind's.
 Removing Google from Settings → Integrations deletes at once Google's words read so far, and only Google's, since Google's user data policy keeps nothing a tool read once it is disconnected (`IntegrationsServiceOptions.deleteOutside`, by the kind's label).
 Its answer says how many conversations changed, how many are cleaned once their work pauses, and how many on each computer that runs work follow once it is back in reach or Infinitary there is updated (`elsewhere`).
+A task with a conversation still to follow anywhere, one it left on a computer before it moved included, counts among those that follow and not yet among those that changed.
 
 X's words (`x-data`) follow the same clock under X's own label: 30 days (`X_DATA_KEPT_DAYS`, the captain's answer on the X plan), a note naming X content in their place, the Data section's own Delete X content row, shown while an X row is there, which deletes only X's words, and, when an X row is removed, a delete of X's words read so far, and only X's, which leaves Google's to their days ([Integrations](integrations.md#x)).
 
@@ -518,6 +519,19 @@ One that a conversation living on that computer now also holds is left to that c
 and the folder is read again once it lives there no longer.
 On this Mac a task that runs on another computer is no such conversation:
 its folder here is only a copy (`LeftClaudeFiles.live`).
+A task that moves to another computer starts a new conversation there and its folder goes with it,
+while the client's own files of the conversation it left stay on the computer it left.
+No folder there tells of them,
+so the home names them from its own record (`TaskArchive.movedSessions`):
+every Claude session of each task that ran on more than one computer,
+less the ones a run at that place can open (`TaskArchive.resumableConversations`),
+which the task's own pass cleans.
+It names each to every place,
+itself included,
+since the record names a computer as it was known then,
+and a first mate's move or a new join changes that.
+A session a computer holds no files for changes nothing,
+and one open there is left until it closes.
 Right before the files are written the pass asks again,
 and leaves the folder to the next one when a first mate or a task came back meanwhile.
 
@@ -530,6 +544,8 @@ size and newest change and when the earliest words left in it,
 or in the client's files for it,
 were read (`SetAsideWords`,
 `src/core/homeMove/outsideWordsSetAside.ts`).
+A conversation a moved task left has a note of its own there,
+since no run writes in it again.
 A later pass reads only a folder that changed, holds words now due, or held something the last one could not finish, such as a file it could not read.
 That file holds none of the words, and it stays beside the moves' folders, never in one, so it neither changes a move's folder nor brings back one that was removed.
 A due answer that names a file saved from outside takes that file with it, since no ledger lists the files in a hand-over folder set aside.
@@ -545,6 +561,7 @@ and all of them at once on a delete,
 whose answer counts a conversation once however many copies of it changed.
 A computer out of reach at a delete is asked at the first sweep after it is back.
 A computer that does not list `set-aside-words` keeps those words until Infinitary there is updated,
+one that does not list `left-claude-words` keeps those of the conversations moved tasks left there,
 and one that only controls this Mac,
 or whose first mate ran by a command that ended for good,
 runs nothing that could remove them.
@@ -575,6 +592,8 @@ A computer that runs work reads every file of a conversation at each visit, sinc
 `src/core/homeMove/setAsideRecords.bounded.test.ts` holds it over a first mate's record set aside and the Claude client's files left beside it,
 on both kinds of computer,
 in every place such words are kept.
+`src/core/homeMove/leftConversations.bounded.test.ts` holds it over the client's files of the conversations a moved task left,
+for every walk of two or three stays across the home and two computers that run work.
 
 ## Notes moved from AGENTS.md
 

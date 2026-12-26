@@ -420,8 +420,9 @@ export function publishedContract() {
       ),
     },
     // The order a home asks a computer that runs work about the task folders
-    // a move or join set aside there (`src/shared/outsideWordsSetAside.ts`),
-    // of one that lists `set-aside-words`.
+    // a move or join set aside there, and the conversations moved tasks left
+    // there (`src/shared/outsideWordsSetAside.ts`), of one that lists
+    // `set-aside-words`.
     setAsideWordsOrders: {
       change: SET_ASIDE_WORDS_CHANGE,
       requests: Object.fromEntries(

@@ -996,6 +996,13 @@ export class SessionHost {
       this.tellWorking();
   }
 
+  /** The token of the conversation open for the task here, when one is. */
+  openConversation(task: string): string[] {
+    const session = this.held.get(task)?.session;
+    const token = session ? crewmateResumeToken(session.resume()) : undefined;
+    return token ? [token] : [];
+  }
+
   /** Whether a turn, or background work of its client, runs for the task here now. */
   working(task: string): boolean {
     const held = this.held.get(task);

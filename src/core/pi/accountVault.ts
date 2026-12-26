@@ -187,8 +187,8 @@ export class AccountVault {
       // A provider-scoped override inside `pi` (Mistral Vibe) must not replace
       // the Pi backend itself; only its provider ids route to it.
       if (!this.backends.has(backend.id)) this.backends.set(backend.id, backend);
-      for (const providerId of backend.providers ?? [])
-        this.providerBackends.set(providerId, backend);
+      if (Array.isArray(backend.providers))
+        for (const providerId of backend.providers) this.providerBackends.set(providerId, backend);
     }
     this.customConnections = new AccountVaultCustom(this.pi.custom, {
       registry: () => this.registry,

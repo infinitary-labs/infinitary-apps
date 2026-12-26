@@ -34,6 +34,11 @@ const destroy =
     computer.events.push({ by: owner, did: "answered", handle: "" });
   };
 
+/** Long enough for another actor's step to go first, so a driver that waits for one sees it move. */
+const aTurn = async () => {
+  for (let turn = 0; turn < 3; turn++) await new Promise((resolve) => setImmediate(resolve));
+};
+
 type Ended = { value?: unknown; refusedAs?: string | undefined; kind?: string };
 
 /** How an act ended. Anything but a failure of the standard's own shape breaks the check. */
@@ -62,16 +67,19 @@ function expectNeighbours(computer: MemoryComputer): void {
   }
 }
 
-/** Runs the acts at once, in every order with up to three switches of the turn. */
+/** Runs the acts at once, in every order with up to three switches of the turn. `before` runs ahead of them. */
 function together(
   acts: Record<string, Act>,
   check: (computer: MemoryComputer, ends: Record<string, Ended>) => void | Promise<void>,
+  before?: Act,
 ): Promise<number> {
   return everyOrder({ switches: 3 }, async (step) => {
     const computer = await withNeighbours();
+    await before?.(new ContainerDriver(computer.runtime("before"), computer.ledger()), computer);
     const entries = Object.entries(acts).map(async ([actor, act]) => {
       const wait = () => step(actor);
-      const driver = new ContainerDriver(computer.runtime(actor, wait), computer.ledger(wait));
+      const runtime = computer.runtime(actor, wait, { removing: wait });
+      const driver = new ContainerDriver(runtime, computer.ledger(wait), aTurn);
       return [actor, await ended(act(driver, computer))] as const;
     });
     await check(computer, Object.fromEntries(await Promise.all(entries)));
@@ -129,6 +137,26 @@ describe("the container driver, in every order", () => {
       expect(after).not.toContain("start");
       expect(after).not.toContain("run");
     });
+  });
+
+  it("removes one environment for two callers at once, and answers neither before it is gone", async () => {
+    const list: Act = (driver) => driver.list("mine");
+    for (const other of [destroy("mine"), list]) {
+      await together(
+        {
+          first: async (driver, computer) => {
+            await destroy("mine")(driver, computer);
+            expect(computer.containers.has(nameOf(ID))).toBe(false);
+          },
+          second: other,
+        },
+        (computer, { first, second }) => {
+          expect([first?.kind, second?.kind]).toEqual([undefined, undefined]);
+          expect(did(computer, "remove")).toHaveLength(1);
+        },
+        create(SPEC),
+      );
+    }
   });
 
   it("removes nothing for a caller that is not the owner", async () => {

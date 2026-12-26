@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { rm, stat, writeFile } from "node:fs/promises";
 import { isAbsolute, join } from "node:path";
+import { setTimeout } from "node:timers/promises";
 import {
   asked,
   type DriverFacts,
@@ -25,6 +26,8 @@ const OWNER = "workenv.owner";
 const FACTS = "workenv.facts";
 const DEFAULT_CPUS = 2;
 const DEFAULT_MEMORY_MIB = 4096;
+const REMOVAL_PAUSE_MS = 100;
+const REMOVAL_LOOKS = 100;
 
 /**
  * The container's first process. It holds the container open, keeps the lease
@@ -72,12 +75,18 @@ function factsOf(found: Found): Facts | undefined {
 export class ContainerDriver {
   readonly #runtime: Runtime;
   readonly #ledger: Ledger;
+  readonly #pause: () => Promise<void>;
   /** Creates in flight here, so that a repeat waits for the first instead of racing its setup. */
   readonly #creating = new Map<string, Promise<Environment>>();
 
-  constructor(runtime: Runtime, ledger: Ledger) {
+  constructor(
+    runtime: Runtime,
+    ledger: Ledger,
+    pause: () => Promise<void> = () => setTimeout(REMOVAL_PAUSE_MS),
+  ) {
     this.#runtime = runtime;
     this.#ledger = ledger;
+    this.#pause = pause;
   }
 
   handlers(): Handlers {
@@ -357,8 +366,13 @@ export class ContainerDriver {
     try {
       await this.#runtime.remove(handle);
     } catch (error) {
-      const left = await this.#runtime.inspect(nameOf(id));
-      if (left?.handle === handle) throw error;
+      // Another caller's removal refuses this one, and shows the container until it ends.
+      for (let look = 0; look < REMOVAL_LOOKS; look++) {
+        const left = await this.#runtime.inspect(nameOf(id));
+        if (left?.handle !== handle) return;
+        await this.#pause();
+      }
+      throw error;
     }
   }
 

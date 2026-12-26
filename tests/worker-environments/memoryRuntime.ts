@@ -9,7 +9,12 @@ import type {
 import { providerFailed } from "../../worker-environments/lib/protocol.ts";
 
 /** What the real engines do, as probed: one container for a name, and a removed one is gone for start and exec. */
-type Container = NewContainer & { handle: string; running: boolean; startedAt?: string };
+type Container = NewContainer & {
+  handle: string;
+  running: boolean;
+  startedAt?: string;
+  removing?: true;
+};
 
 export type Event = {
   by: string;
@@ -40,11 +45,19 @@ export class MemoryComputer {
     throw providerFailed("no such container", true);
   }
 
-  /** One driver process. `step` runs before each operation, which itself is never cut in half. */
+  /**
+   * One driver process. `step` runs before each operation, which itself is
+   * never cut in half but for a removal: an engine takes a while over one,
+   * shows the container until its end and refuses a second. `removing` is
+   * that while.
+   */
   runtime(
     by: string,
     step: () => Promise<void> = async () => {},
-    more: Partial<Pick<Runtime, "isolation" | "wholeCpus">> & { host?: Partial<RuntimeHost> } = {},
+    more: Partial<Pick<Runtime, "isolation" | "wholeCpus">> & {
+      host?: Partial<RuntimeHost>;
+      removing?: () => Promise<void>;
+    } = {},
   ): Runtime {
     const saw = (did: Event["did"], handle: string) => this.events.push({ by, did, handle });
     const found = ({ handle, labels, running, startedAt }: Container): Found => ({
@@ -91,8 +104,12 @@ export class MemoryComputer {
       },
       remove: async (handle) => {
         await step();
-        const { name } = this.#byHandle(handle);
-        this.containers.delete(name);
+        const one = this.#byHandle(handle);
+        if (one.removing) throw providerFailed("its removal is already in progress", true);
+        one.removing = true;
+        one.running = false;
+        await more.removing?.();
+        this.containers.delete(one.name);
         saw("remove", handle);
       },
       execArgs: () => [],

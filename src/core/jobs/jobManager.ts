@@ -130,6 +130,8 @@ type RunningJob = {
   windows: boolean;
   /** On Windows, the shell's birth `WindowsJobs.lead` answered: the shell leads a job of its own. */
   led?: string;
+  /** On Linux, its shell runs under a keeper, the one child of the process started (`asTaskProgram`). */
+  kept?: true;
   output: { text: string; truncated: boolean; overflowFile?: string };
   /**
    * Who ended it. Its task's end (`owner`) or the app's quit: the exit is
@@ -357,6 +359,7 @@ export class JobManager {
       child,
       windows,
       ...(led === undefined ? {} : { led }),
+      ...(command.kept ? { kept: true } : {}),
       output: { text: "", truncated: false },
     };
     const append = (chunk: Buffer) => {
@@ -554,7 +557,9 @@ export class JobManager {
    * What a stop reaches, from one reading of the table: the groups, other
    * than the job's own, whose leader descends from the job's shell, each
    * with its leader's birth stamp, and every living process in the job's
-   * group or one of those. On Windows no group is below: every process in
+   * group or one of those. The keeper's own group is not among them: it is
+   * no program of the job's, and a kill would leave what it still holds with
+   * the person's service manager. On Windows no group is below: every process in
    * the job the shell leads, a heavy run's job inside it included, and
    * with no such job each one the shell started by its parents. Undefined
    * when the table could not be read.
@@ -591,6 +596,7 @@ export class JobManager {
               (row) =>
                 row.group === row.pid &&
                 row.group !== root &&
+                !(job.kept && row.parent === root) &&
                 !row.exited &&
                 descendsFrom(row.pid, root, byPid) === true,
             )

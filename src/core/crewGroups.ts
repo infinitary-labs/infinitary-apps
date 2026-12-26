@@ -385,8 +385,7 @@ export function forgetCrewProgram(unit: string): void {
 /**
  * The words that start `file args` in the task's group, or undefined where the
  * groups are off. `systemd-run` makes the scope, moves itself into it and execs
- * the program, so the pid, signals, output and exit status stay the program's
- * own. `runtimeDir` is where `systemd-run` reaches the person's systemd, for a
+ * the program in its place. `runtimeDir` is where `systemd-run` reaches the person's systemd, for a
  * caller whose environment lacks `XDG_RUNTIME_DIR`.
  */
 export function inTaskGroup(

@@ -944,7 +944,7 @@ Its order shares the resource feed's cadence and is asked of every computer that
 On Linux, when memory and swap run out, the kernel's out-of-memory killer stops the process with the highest score; the app itself still stops nothing.
 Every program the app starts for a task starts at score 500 (`asTaskProgram`, `src/core/taskPrograms.ts`): a crewmate's shell commands and the first mate's own, a coding Claude client, an Antigravity crewmate's program, a hook and a task page's start, and everything each of them starts after.
 So the killer stops a runaway task program before the app's own processes and the desktop's, which run lower.
-`/bin/sh` raises its own score, then execs the program, so the program keeps its process number, signals, output and exit status; a score already higher is kept, and a `/proc` that refuses the write leaves the score as it was.
+`/bin/sh` raises its own score, then execs what comes next, the keeper (`docs/helper/leftover-parent.md`) or the program itself; a score already higher is kept, and a `/proc` that refuses the write leaves the score as it was.
 Raising one's own score needs no privilege and no systemd, so a container and WSL get it too.
 The first mate's own model client, git, installs and sign-in checks keep the app's score.
 The run and work services carry `OOMPolicy=continue`, so systemd keeps the app running once the killer stopped a task program, and whatever started that program sees it killed by a signal (status 137 in a shell).
@@ -965,7 +965,7 @@ infinitary.slice                          CPUWeight=20
 - **Which programs.**
   The same ones that start at score 500 above, through the same seam (`asTaskProgram`); the first mate's own shell commands go in a slice of their own.
   The app's own processes, the first mate's model client, git, installs and sign-in checks stay in the app's group.
-  `systemd-run` makes the scope, moves itself into it and execs the program, so the program keeps its process number, signals, output and exit status.
+  `systemd-run` makes the scope, moves itself into it and execs the keeper, so the keeper and every leftover it holds are in the scope too.
 - **Processor.**
   `infinitary.slice` runs at `CPUWeight=20` against the default 100 of its siblings, the app's own service and the desktop's session, Linux's counterpart of the Mac's below-the-UI clamp.
   A weight divides processor time only among siblings, so it sits on `infinitary.slice`, whose one child is the crew slice, which carries the same weight.

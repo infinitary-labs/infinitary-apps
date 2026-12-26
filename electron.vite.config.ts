@@ -7,6 +7,7 @@ import {
   buildFolderWatchHelper,
   buildFseventsdRestartHelper,
   buildLoadSupervisor,
+  buildTaskKeeper,
 } from "./scripts/build-load-supervisor";
 import { BUNDLED_PACKAGES, bundledPackagesPlugin } from "./scripts/bundled-packages";
 import { frameLibPlugin } from "./scripts/frame-lib";
@@ -126,6 +127,7 @@ export default defineConfig({
           buildLoadSupervisor();
           buildFseventsdRestartHelper();
           buildFolderWatchHelper();
+          buildTaskKeeper();
         },
       },
       bundledPackagesPlugin(__dirname),

@@ -37,6 +37,7 @@ import { errorText } from "./processErrors";
 import { followProcessesGone } from "./processesGone";
 import { openWindowOnReopen } from "./runReopen";
 import { onStopSignals } from "./stopSignals";
+import { keepThroughShippedProgram } from "./taskKeeper";
 import { windowsStdin } from "./windowsStdin";
 import { workContext } from "./workContext";
 
@@ -196,6 +197,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
   // in now, whose `chromium/` the one-time move leaves behind.
   app.setPath("userData", join(place.dataDir, "chromium"));
   watchThroughShippedProgram();
+  keepThroughShippedProgram();
   const letGoOfCrashFiles = args[0] === "run" ? keepCrashFile() : undefined;
   // Terminal shows only what the work mode says to its person; the notes
   // its parts leave go to the folder's own log, in the folder the work is

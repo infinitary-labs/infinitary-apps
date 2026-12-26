@@ -148,6 +148,7 @@ import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
+import { keepThroughShippedProgram } from "./taskKeeper";
 import { showTrayIcon } from "./trayIcon";
 import {
   chooseUserDataDir,
@@ -647,6 +648,7 @@ export async function startApp(
     }
   } else {
     watchThroughShippedProgram();
+    keepThroughShippedProgram();
     // A folder move's profile is thrown away, its crash files with it.
     if (!move) keepCrashFile();
     // On a Windows PC, whose lock names no holder, a command holds a pipe of its own from once it

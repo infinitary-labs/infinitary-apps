@@ -10,6 +10,8 @@ The write waits there as well as the sync, because on macOS a write that makes a
   Clearing words from outside writes `calls.jsonl` again in place,
   so it runs among the answers' writes and none is written while it runs (`PlacedLedger.rewriteCalls`):
   one written between its last look at the file and its rename would be lost.
+  The pass over the answers of conversations that ended writes files no ledger here keeps new answers in,
+  so it only waits first for the ones still being written (`setAsideEnded`, `src/core/placed/placedState.ts`).
 - **A folder set aside.**
   An answer still waiting when its place is set aside, or when its stay ends, goes where the folder went, never into what is kept at the old place next (`PlacedLedger.setAside`, `left`).
 - **A quit.**

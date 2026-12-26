@@ -978,13 +978,17 @@ export class FirstmateAgent {
   /**
    * The purge control resets the rolling session (captain decision Q4) and
    * deletes every message sent until then: one still on its way to a turn is
-   * dropped once its record is gone (`TakeBacks.dropped`).
+   * dropped once its record is gone (`TakeBacks.dropped`). What the old
+   * conversation still had coming goes too: its commands' answers, and the
+   * line about a turn its time limit cut.
    */
   async reset(): Promise<void> {
     this.lane.clearCoalesceTimer();
     await this.seat.forget(() => {
       this.options.inbox.deleteFor(FIRSTMATE_RECIPIENT);
       this.options.tasks.archive.purgeOpenAsks();
+      this.commandWaits.forgetAll();
+      this.events.limitCut = undefined;
       this.delivery.lanePurged();
     });
   }
@@ -1749,10 +1753,12 @@ export class FirstmateAgent {
    * One turn on the digest a seat move carries across (Q4 b,
    * `seatDigest.ts`): who it answered, the captain's words, the tools it
    * called and its closing words - capped, and never a turn's transcript.
+   * A turn the purge cuts ends after the purge emptied the digest, so it
+   * leaves no line.
    */
   private recordDigest(failed: boolean): void {
     const seat = this.seat.boundSeat;
-    if (!seat) return;
+    if (!seat || this.seat.forgetting) return;
     const asked = this.heldWords();
     keepDigest(
       this.options.settings,

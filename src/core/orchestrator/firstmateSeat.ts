@@ -138,6 +138,10 @@ export class FirstmateSeat {
   creating: Promise<ModelSession | undefined> | undefined;
   /** The purge under way, which stops the attach in flight and holds back the next (`forget`). */
   private purging: Promise<void> | undefined;
+  /** The conversation is being purged: a turn that ends now belongs to no conversation that goes on. */
+  get forgetting(): boolean {
+    return this.purging !== undefined;
+  }
   private unsubscribe: (() => void) | undefined;
   /** Set by the quit: no attach goes on after it (`dispose`). */
   private disposed = false;

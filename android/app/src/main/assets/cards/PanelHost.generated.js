@@ -364384,6 +364384,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }),
     object({ fm: fmMarker, type: literal("selection-cleared"), document: string() }),
     object({ fm: fmMarker, type: literal("pointer-down"), document: string() }),
+    /**
+     * A mouse drag-selection in the frame began (`on: true`) or ended (`on: false`). The frame repeats `on: true` on every
+     * move of a held press over it, which the host reads as "the drag is back over the frame": the frame stops hearing the
+     * pointer past the part of it the card shows.
+     */
+    object({ fm: fmMarker, type: literal("selecting"), document: string(), on: boolean() }),
     object({
       fm: fmMarker,
       type: literal("revealed"),
@@ -368969,6 +368975,8 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
       pressMoved();
     } else if (data.type === "activate") {
       activate();
+    } else if (data.type === "extend-selection") {
+      extendSelection(data.x, data.y);
     } else if (data.type === "markup") {
       // A new revision ends visual mode, since the words it moved through are gone.
       visualEnd(false, true);
@@ -369078,7 +369086,23 @@ ${FRAME_EXPAND_SCRIPT}${FRAME_SOUND_SCRIPT}
   ).join(" ")}
 ${FRAME_PICTURE_SCRIPT}
 ${FRAME_COMPARE_SCRIPT}${FRAME_PRESS_SCRIPT}
-${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: null };
+${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, selecting: false, drag: null };
+  var NO_SELECT_DRAG = "input, textarea, select, option, button, video, audio, canvas, [draggable=true], [contenteditable]:not([contenteditable=false]), [role=slider], .inf-compare-stage";
+  function canSelectText(target) {
+    var el = target && target.nodeType === 1 ? target : target && target.parentElement;
+    if (!el || el.closest(NO_SELECT_DRAG)) return false;
+    var style = getComputedStyle(el);
+    return (style.userSelect || style.webkitUserSelect) !== "none";
+  }
+  // The pointer is held past the card's visible part, where the frame hears nothing, so the host
+  // scrolls the card and says where the pointer is now.
+  function extendSelection(x, y) {
+    var selection = getSelection();
+    if (!pressed.selecting || !selection.rangeCount || !isFinite(x) || !isFinite(y)) return;
+    var caret = document.caretPositionFromPoint(
+      Math.min(Math.max(0, x), innerWidth - 1), Math.min(Math.max(0, y), innerHeight - 1));
+    if (caret) selection.extend(caret.offsetNode, caret.offset);
+  }
   function selectionEnds(selection) {
     return [selection.anchorNode, selection.anchorOffset, selection.focusNode, selection.focusOffset];
   }
@@ -369093,8 +369117,10 @@ ${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: 
     var mouse = event.pointerType === "mouse";
     var drawing = mouse && event.isTrusted && event.button === 0 && caps.pictures && !event.target.closest?.(DRAWING_CONTROL)
       ? outermostDrawing(event.target) : null;
+    var selecting = mouse && event.isTrusted && event.button === 0 && canSelectText(event.target);
+    if (selecting) post({ type: "selecting", on: true });
     pressed = {
-      ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse,
+      ends: selectionEnds(getSelection()), x: event.clientX, y: event.clientY, mouse: mouse, selecting: selecting,
       drag: isDiagram(drawing)
         ? { drawing: drawing, pointer: event.pointerId, range: null, backward: false, overWords: !!event.target.closest(DRAWING_WORDS) }
         : null
@@ -369120,8 +369146,21 @@ ${FRAME_COPY_SCRIPT}  var pressed = { ends: [], x: 0, y: 0, mouse: false, drag: 
     drag.range = range.cloneRange();
     drag.backward = selection.anchorNode === range.endContainer && selection.anchorOffset === range.endOffset;
   }, true);
+  document.addEventListener("pointermove", function (event) {
+    if (pressed.selecting && event.isTrusted && event.pointerType === "mouse" && event.buttons === 1) post({ type: "selecting", on: true });
+  }, true);
+  document.addEventListener("pointerup", function (event) {
+    if (event.isTrusted && event.pointerType === "mouse") {
+      if (pressed.selecting) post({ type: "selecting", on: false });
+      pressed.selecting = false;
+    }
+  }, true);
   document.addEventListener("pointercancel", function (event) {
     if (event.isTrusted && pressed.drag?.pointer === event.pointerId) pressed.drag = null;
+    if (event.isTrusted && event.pointerType === "mouse" && pressed.selecting) {
+      pressed.selecting = false;
+      post({ type: "selecting", on: false });
+    }
   }, true);
   document.addEventListener("pointerup", function (event) {
     var drag = pressed.drag;
@@ -369347,7 +369386,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-LDOG5yv0C7cr/KXsT53j3MmHTkY1qYjSVgq8zBxVR3M=";
+  const FRAME_BRIDGE_SHA256 = "sha256-pw90i1CTYFvQfVKDHXddjvphqBZboh2MI9auvF4gjuw=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -382054,6 +382093,10 @@ ${FRAME_KEYBOARD_SCRIPT}
       this.spec = { ...this.spec, ...width ? { width } : {}, maximized };
       if (this.ready && width) this.port.post(widthMessage(width, maximized));
     }
+    /** Ends a held drag-selection at this point of the document (CSS pixels from its top left). */
+    extendSelection(x, y) {
+      if (this.ready) this.port.post({ fm: V, type: "extend-selection", x, y });
+    }
     /** Pushes the chrome's box over the document; a document not yet born gets it on its `ready`. */
     setInset(inset) {
       const before = this.spec.inset;
@@ -382203,6 +382246,9 @@ ${FRAME_KEYBOARD_SCRIPT}
           return;
         case "pointer-down":
           this.spec.onPointerDown?.();
+          return;
+        case "selecting":
+          this.spec.onSelecting?.(message.on);
           return;
         case "revealed": {
           const pending = this.revealing;

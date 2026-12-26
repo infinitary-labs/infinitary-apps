@@ -46,6 +46,14 @@ static long now_ms(void) {
   return at.tv_sec * 1000L + at.tv_nsec / 1000000L;
 }
 
+/* Not strtol or sscanf: built on a newer system, those ask for a libc that some
+ * systems the app runs on do not have yet. 0 for what is no number. */
+static pid_t number(const char *text) {
+  long value = 0;
+  for (; *text >= '0' && *text <= '9'; text++) value = value * 10 + (*text - '0');
+  return (pid_t)value;
+}
+
 struct row { pid_t pid, parent; };
 
 static struct row *read_table(size_t *count) {
@@ -54,7 +62,7 @@ static struct row *read_table(size_t *count) {
   size_t used = 0, room = 0;
   if (!proc) return NULL;
   for (struct dirent *entry; (entry = readdir(proc));) {
-    pid_t pid = (pid_t)strtol(entry->d_name, NULL, 10);
+    pid_t pid = number(entry->d_name);
     if (pid <= 0) continue;
     char path[64], text[512];
     snprintf(path, sizeof(path), "/proc/%ld/stat", (long)pid);
@@ -66,14 +74,14 @@ static struct row *read_table(size_t *count) {
     text[size] = 0;
     /* A program's name may hold spaces and brackets: its last one ends it. */
     char *after = strrchr(text, ')');
-    long parent;
-    if (!after || sscanf(after + 1, " %*c %ld", &parent) != 1) continue;
+    /* What follows it is ") S 123 ": one letter, then the parent. */
+    if (!after || strlen(after) < 5) continue;
     if (used == room) {
       struct row *more = realloc(rows, (room = room ? room * 2 : 256) * sizeof(*rows));
       if (!more) break;
       rows = more;
     }
-    rows[used++] = (struct row){ pid, (pid_t)parent };
+    rows[used++] = (struct row){ pid, number(after + 4) };
   }
   closedir(proc);
   *count = used;

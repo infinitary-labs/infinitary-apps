@@ -64,16 +64,28 @@ export function onSearchPath(name: string, env: NodeJS.ProcessEnv, platform: str
   return searchPathFiles(name, env, platform).some(isExecutable);
 }
 
+/**
+ * Where program `name` is on the search path, as `programFiles` names its
+ * files, without holding the thread while each file is checked.
+ */
+export async function programOnSearchPathLater(
+  name: string,
+  env: NodeJS.ProcessEnv,
+  platform: string,
+): Promise<string | undefined> {
+  for (const file of searchPathFiles(name, env, platform)) {
+    if (await isExecutableLater(file)) return file;
+  }
+  return undefined;
+}
+
 /** `onSearchPath` without holding the thread while each file is checked. */
 export async function onSearchPathLater(
   name: string,
   env: NodeJS.ProcessEnv,
   platform: string,
 ): Promise<boolean> {
-  for (const file of searchPathFiles(name, env, platform)) {
-    if (await isExecutableLater(file)) return true;
-  }
-  return false;
+  return (await programOnSearchPathLater(name, env, platform)) !== undefined;
 }
 
 export function findOnPath(name: string, env: NodeJS.ProcessEnv): string | undefined {

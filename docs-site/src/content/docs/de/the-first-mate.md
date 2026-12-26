@@ -60,6 +60,8 @@ Zieh Dateien auf das Nachrichtenfeld oder drück auf **Dateien hinzufügen**.
 Bilder gehen mit deiner Nachricht mit, zusammen bis zu 25 MB und je bis zu 5 MB, Textdateien bis zu vier.
 Der erste Offizier sieht die ersten vier Bilder; ein Crewmitglied, das er aus deiner Nachricht startet oder lenkt, bekommt alle.
 Bei anderen Dateiarten, etwa einem PDF oder einer Textdatei über 5 MB, fügt das Feld einen Datei-Chip hinzu (zusammen bis zu 25 MB) und behält eine Kopie bei deiner Nachricht; ein Crewmitglied, das aus der Nachricht gestartet oder gelenkt wird, bekommt diese Kopie auf dem Computer, auf dem es läuft. Auf dem Computer deines Ersten Offiziers oder auf einem anderen Computer, der Arbeit ausführt, wird eine Datei über 25 MB bis zu 1 GB (oder eine, die nicht mehr ins 25-MB-Limit passt) zu einem Chip, der auf seinem Computer bleibt, ohne beim Senden kopiert zu werden; das Crewmitglied kopiert sie bei Bedarf direkt von dort. Auf einem Computer, der deinen Ersten Offizier nur steuert, wird sie mit einem 25-MB-Hinweis abgelehnt.
+Ein Video (MP4, MOV, WebM, M4V oder MKV) erreicht ein Crewmitglied, das aus deiner Nachricht startet, außerdem als Bilder: über das Video verteilte Einzelbilder, vier pro Bild, jedes mit der Sekunde, in der es aufgenommen wurde, auf den Plätzen, die deine eigenen Bilder frei lassen.
+Dafür muss FFmpeg auf dem Computer deines Ersten Offiziers installiert sein, und ein Video über 25 MB muss auf diesem Computer liegen; sonst bekommt das Crewmitglied nur die Videodatei.
 
 Bevor du sendest, wartet jedes Bild im Feld mit einer Vorschau, seinem Namen und seiner Größe.
 Lass den Zeiger auf der Vorschau ruhen, oder geh mit Tab hin, um das Bild größer direkt über dem Feld zu sehen.

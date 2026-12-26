@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AttachmentRef } from "@shared/attachments";
 import { alreadyAllowedWords } from "@shared/captainAllowances";
-import type { TurnImage } from "@shared/cards";
+import { TURN_IMAGES_MAX, type TurnImage } from "@shared/cards";
 import { hasChangeRequests } from "@shared/forge";
 import { inheritedOverrideWords } from "@shared/holds";
 import { NO_POLICY } from "@shared/managedPolicy";
@@ -34,9 +34,16 @@ import { alreadyAllowed, inheritedOverride } from "../tasks/alreadyAllowed";
 import { sha256OfFile } from "../tasks/handoverFiles";
 import { TaskGraph } from "../tasks/taskGraph";
 import type { TaskService } from "../tasks/taskService";
+import { isVideoName } from "../videoFrames";
 import { isAncestor, resolveCommit } from "../workspace/changeReading";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
 import { decisionCardsBriefLine } from "./automaticChoice";
+import {
+  briefVideoFrames,
+  framedInPlace,
+  framesElsewhereLines,
+  videoStaysHere,
+} from "./briefVideoFrames";
 import type { CardService } from "./cardService";
 import { otherCheckedOutBranch } from "./checkedOutHead";
 import { programsWithheld } from "./crewmatePrograms";
@@ -136,23 +143,34 @@ function briefPictureRefs(
  * (`CrewBrief.briefPictures`), from the same sources. Routing reads it as
  * the turn's need, so a model whose def takes text only is skipped with its
  * reason instead of taking the task and refusing them at its first prompt
- * (docs/routing.md, "Pictures"). A copy that is gone rides no turn, so it
- * asks for nothing.
+ * (docs/routing.md, "Pictures"). A picture whose copy is gone rides no turn,
+ * so it asks for nothing. A video's frames ride as pictures, and it is read
+ * from its message's record alone: a file read here would hold the main
+ * thread (docs/freeze-recorder.md).
  */
 export function briefCarriesPictures(
   tasks: TaskService,
   taskId: string,
   shape: { basis?: string } | undefined,
   extra: readonly AttachmentRef[] = [],
+  extraFiles: readonly MessageFile[] = [],
 ): boolean {
   const sources = briefSources(tasks, taskId, shape?.basis);
-  return briefPictureRefs(tasks, sources, extra).some((ref) => {
+  const pictures = briefPictureRefs(tasks, sources, extra).some((ref) => {
     try {
       return existsSync(attachmentPath(ref));
     } catch {
       return false;
     }
   });
+  return (
+    pictures ||
+    [...sources.flatMap((id) => tasks.capture.messageFiles(id)), ...extraFiles].some((file) =>
+      file.kind === "reference"
+        ? videoStaysHere(file)
+        : file.kind === "file" && isVideoName(file.name),
+    )
+  );
 }
 
 /** What a brief reads of the supervisor beyond its options. */
@@ -252,6 +270,20 @@ export class CrewBrief {
     }
     const binaryHanded =
       binaryFiles.length > 0 ? await handOverFiles(host, binaryFiles) : undefined;
+    const handedNames = new Set(binaryHanded?.handed.map((file) => file.name));
+    const inPlace = await Promise.all(
+      referencedFiles.map(async (file) =>
+        (await framedInPlace(file))
+          ? [{ name: file.name, path: file.path, stays: true as const }]
+          : [],
+      ),
+    );
+    const videos = await briefVideoFrames(
+      [...binaryFiles.filter((file) => handedNames.has(file.name)), ...inPlace.flat()],
+      TURN_IMAGES_MAX - riding.length,
+    );
+    riding.push(...videos.riding);
+    images.push(...videos.images);
     const textLines = await Promise.all(
       textFiles.map(async (file) => {
         if ((await sha256OfFile(file.path)) !== file.sha256)
@@ -264,6 +296,8 @@ export class CrewBrief {
       section: [
         renderPicturesSection(facts),
         binaryHanded ? handedFilesLines(binaryHanded.handed, binaryHanded.missing) : "",
+        ...videos.lines,
+        ...framesElsewhereLines(referencedFiles),
         refLines,
         ...textLines,
       ]

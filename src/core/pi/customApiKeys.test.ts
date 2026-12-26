@@ -129,6 +129,8 @@ describe("giving a kept secret to a new custom API connection", () => {
     });
     expect(stated.state).toBe("given");
     for (const limit of ["65,536", "1,024"]) expect(stated.card?.body).toContain(limit);
+    // Intent: AGENTS.md, "Every change" 2: the card names the protocol as the form does.
+    expect(stated.card?.body).toContain("Chat Completions");
     expect(
       world.vault.customViews().map(({ label, models }) => [label, models[0]?.context]),
     ).toEqual([

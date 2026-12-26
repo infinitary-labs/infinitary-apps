@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { type CustomApiInput, customProtocolSchema } from "@shared/customApi";
+import {
+  CUSTOM_PROTOCOL_NAMES,
+  type CustomApiInput,
+  customProtocolSchema,
+} from "@shared/customApi";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { SecretConsumer } from "@shared/secrets";
@@ -225,7 +229,7 @@ function place(deps: CustomApiKeysDeps): KeyPlace {
       replaces: false,
       details: [
         { name: m.accountsCustomApiAddressLabel(), value: destination },
-        { name: m.accountsCustomApiProtocol(), value: protocol.data },
+        { name: m.accountsCustomApiProtocol(), value: CUSTOM_PROTOCOL_NAMES[protocol.data] },
         { name: m.accountsCustomApiModelsTitle(), value: models.join(", ") },
         ...(limits.context
           ? [{ name: m.accountsCustomApiContext(), value: formatNumber(limits.context) }]

@@ -1,5 +1,6 @@
 import { type AccountBudget, type BudgetPeriod, budgetCounts, SPEND_PERIODS } from "@shared/budget";
 import {
+  CUSTOM_PROTOCOL_NAMES,
   type CustomApiAddress,
   type CustomApiConnectInput,
   type CustomApiView,
@@ -1260,12 +1261,11 @@ export function CustomApiForm({
                 );
               }}
             >
-              {/* i18n-exempt: the API protocols' own names */}
-              <option value="openai-completions">Chat Completions</option>
-              {/* i18n-exempt: the API protocols' own names */}
-              <option value="openai-responses">Responses</option>
-              {/* i18n-exempt: the API protocols' own names */}
-              <option value="anthropic-messages">Anthropic Messages</option>
+              {Object.entries(CUSTOM_PROTOCOL_NAMES).map(([value, name]) => (
+                <option key={value} value={value}>
+                  {name}
+                </option>
+              ))}
             </select>
           </div>
         </div>

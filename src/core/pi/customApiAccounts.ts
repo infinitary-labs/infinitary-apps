@@ -623,7 +623,7 @@ export class CustomApiAccountOwner {
   /** A draft of a saved connection with one value given: its key, or its secret header of this name. */
   async draftWith(
     accountId: string,
-    /** Its name now: a rename changes the account's alone, and a save writes the draft's over it. */
+    /** Its name now, so the settings a save keeps and the record it returns do not hold an earlier one. */
     label: string,
     header: string | undefined,
     value: string,

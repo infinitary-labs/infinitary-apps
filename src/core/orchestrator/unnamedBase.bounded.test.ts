@@ -27,7 +27,7 @@ vi.mock("../utilityQos", async (importOriginal) =>
 );
 
 // Integration budget (docs/test-cohorts.md): real git, up to 40 lines and batches to a test.
-vi.setConfig({ testTimeout: 200_000, hookTimeout: 60_000 });
+vi.setConfig({ testTimeout: 190_000, hookTimeout: 60_000 });
 
 /**
  * Intent: INF-18663's goal: "A change whose crewmate moved its branch onto another task's approved

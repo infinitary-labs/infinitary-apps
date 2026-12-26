@@ -284,6 +284,7 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
         changed,
         version: "0.0.0-test",
         reach: discord.url,
+        now: Date.now,
       }),
     );
     return {
@@ -316,6 +317,7 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
         endpoints: setup.endpoints,
         open: async (url) => void (await fetch(url)),
         changed,
+        now: Date.now,
       }),
     );
     return {
@@ -343,7 +345,7 @@ export const PLACES: Record<string, (h: Home) => Promise<Joined>> = {
       mcpIntegration({
         root: h.root,
         env: () => hostEnv(),
-        belowUi: (file, args) => ({ file, args }),
+        belowUi: (file, args) => ({ file, args: [...args] }),
         cwd: () => h.root,
         version: "0.0.0-test",
         changed,

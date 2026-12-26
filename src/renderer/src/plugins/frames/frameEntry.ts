@@ -14,7 +14,6 @@ import {
   noteTaker,
   pageLostFocus,
   pageTookFocus,
-  refuseFrame,
   saysPresses,
   startAdmitting,
   tabStayed,
@@ -95,7 +94,6 @@ export function guardFrameEntry(): () => void {
     void Promise.all([soon, tabSaid]).then(() => {
       if (asked === frame) asked = null;
       if (focused() !== frame) {
-        refuseFrame(frame, from);
         decide();
         return;
       }
@@ -105,7 +103,6 @@ export function guardFrameEntry(): () => void {
         admitFrame(frame, moved);
         return;
       }
-      refuseFrame(frame, from);
       giveBackFrom(frame, admittedFrame() ?? takenFrom);
       // A slow frame may still have a press of the captain's to say: only its answer tells that from a take.
       void said.then((pressed) => {

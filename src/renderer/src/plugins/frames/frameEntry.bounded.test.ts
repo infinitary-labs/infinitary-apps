@@ -474,44 +474,68 @@ const AWAY: Act[] = [
 
 /**
  * The first key after a pause, pressed while the card's script stalls the page: the card hears it once it took
- * focus, and says so `late` milliseconds after, by when focus may have gone back.
+ * focus, and says so `late` milliseconds after, by when focus may have gone back, or before the page heard of the take.
  */
-const FIRST_KEY = [0, 10].map((late): Act[] => [
-  act("press the message box"),
-  act("wait 6 seconds"),
-  {
-    name: `the card's script stalls the page as a key is pressed, takes focus and says the key after ${late} ms`,
-    run: (world) => {
-      const pressedAt = Date.now();
-      vi.advanceTimersByTime(1);
-      act("the card's script takes focus").run(world);
-      const { port } = world.frames[0];
-      if (late) setTimeout(() => port.say("key", 0, pressedAt), late);
-      else port.say("key", 1, pressedAt);
-    },
-    means: (held, { frames }) => {
-      held.takers.add(frames[0]);
-    },
+const firstKey = (late: number | "before"): Act => ({
+  name: `the card's script stalls the page as a key is pressed, takes focus and says the key, late: ${late}`,
+  run: (world) => {
+    const pressedAt = Date.now();
+    const { port } = world.frames[0];
+    vi.advanceTimersByTime(1);
+    if (late === "before") port.say("key", 0, pressedAt);
+    act("the card's script takes focus").run(world);
+    if (late !== "before") setTimeout(() => port.say("key", 0, pressedAt), late);
   },
-  act("press in the card"),
-]);
+  means: (held, { frames }) => {
+    held.takers.add(frames[0]);
+  },
+});
+/** The same, and the window moves focus into the card before it said the key. */
+const firstKeyThenMoved: Act = {
+  name: "the card's script takes focus and a waiting key, and says so after the window moved focus into the card",
+  run: (world) => {
+    firstKey(20).run(world);
+    vi.advanceTimersByTime(1);
+    act("press the message box").run(world);
+    vi.advanceTimersByTime(1);
+    world.frames[0].focus();
+  },
+  means: (held, { frames }) => {
+    held.takers.add(frames[0]);
+    held.by = frames[0];
+  },
+};
+const paused = [act("press the message box"), act("wait 6 seconds")];
+const take = act("the card's script takes focus");
+const pressIt = act("press in the card");
+const FIRST_KEY = [
+  [...paused, firstKeyThenMoved],
+  ...[1, 10, "before" as const].flatMap((late): Act[][] => [
+    [...paused, firstKey(late), pressIt],
+    // It took focus before, while nobody typed, and the captain has pressed in it since.
+    [...paused, take, pressIt, ...paused, firstKey(late), pressIt],
+    // It takes focus once more before the captain presses in it.
+    [...paused, firstKey(late), ...paused, take, pressIt],
+  ]),
+];
 /** A key the card heard while the captain had put focus in it says nothing of a later take. */
 const OWN_KEY: Act[] = [
-  act("press in the card"),
+  pressIt,
   {
-    name: "type a key in the card, said only after a press in the message box",
+    name: "type a key in the card, press the message box, the card's script takes focus and says the key only then",
     run: (world) => {
       const pressedAt = Date.now();
       vi.advanceTimersByTime(1);
-      setTimeout(() => world.frames[0].port.say("key", 0, pressedAt), 10);
       act("press the message box").run(world);
+      vi.advanceTimersByTime(1);
+      take.run(world);
+      setTimeout(() => world.frames[0].port.say("key", 0, pressedAt), 10);
     },
     means: (held, { box }) => {
       held.by = box;
     },
   },
-  act("the card's script takes focus"),
-  act("press in the card"),
+  pressIt,
 ];
 
 let entry: typeof import("./frameEntry");

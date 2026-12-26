@@ -36,7 +36,6 @@ type Doubt = {
   until: number;
   /** The first key the frame heard between the two: one meant for what had focus before. */
   keyAt: number;
-  refused: boolean;
 };
 
 type Channel = {
@@ -165,17 +164,15 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
       channel.asked.shift()?.();
       return;
     }
-    const { doubt } = channel;
     if (word === "key") {
+      const { doubt } = channel;
       channel.keyAt = at;
       if (doubt && at > doubt.since) doubt.keyAt = Math.min(doubt.keyAt, at);
       settleDoubt(frame);
       return;
     }
-    if (word === "press") {
-      channel.pressedAt = at;
-      if (doubt && at > doubt.since) doubt.until = Math.min(doubt.until, at);
-    } else if (word === "tab") channel.tabbedAt = at;
+    if (word === "press") channel.pressedAt = at;
+    else if (word === "tab") channel.tabbedAt = at;
     else if (word === "kept") channel.tabbedAt = Number.NEGATIVE_INFINITY;
     else if (word === "blur") {
       holding.delete(frame);
@@ -298,26 +295,19 @@ export function doubtFrame(frame: HTMLIFrameElement): void {
   channel.doubt = {
     since: actedAt,
     until: Number.POSITIVE_INFINITY,
+    // Its word can come before the page hears that it lost focus.
     keyAt: channel.keyAt > actedAt ? channel.keyAt : Number.POSITIVE_INFINITY,
-    refused: false,
   };
 }
 
-/** Focus `frame` took from `from` was not the captain's, unless a Tab in `from` has said since that it was. */
-export function refuseFrame(frame: HTMLIFrameElement, from: HTMLElement | null): void {
-  const doubt = channels.get(frame)?.doubt;
-  if (!doubt) return;
-  const tabbed = from instanceof HTMLIFrameElement ? channels.get(from)?.tabbedAt : undefined;
-  if (tabbed !== undefined && tabbed > doubt.since) doubt.until = Math.min(doubt.until, tabbed);
-  doubt.refused = true;
-  settleDoubt(frame);
-}
-
-/** The word of a key can come long after focus went back, so each word and each move settles it anew. */
+/**
+ * The word of a key can come long after focus went back, so each word and each move settles it anew.
+ * Until an act puts focus in the frame nothing it asks for counts, so nothing is settled before.
+ */
 function settleDoubt(frame: HTMLIFrameElement): void {
   const doubt = channels.get(frame)?.doubt;
-  if (!doubt || doubt.keyAt >= doubt.until) return;
-  if (doubt.refused || doubt.until < Number.POSITIVE_INFINITY) noteTaker(frame);
+  if (doubt && doubt.until < Number.POSITIVE_INFINITY && doubt.keyAt < doubt.until)
+    noteTaker(frame);
 }
 
 /** From here until its next document, nothing `frame` asks for counts as the captain's own press. */

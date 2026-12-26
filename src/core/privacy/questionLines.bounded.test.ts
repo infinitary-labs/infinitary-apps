@@ -186,11 +186,5 @@ it("closes every waiting line exactly once, in every order", { timeout: 120_000 
   }
   // Every kind of end was reached, so none of the orders above passed by telling nothing.
   expect(waited).toBeGreaterThan(1_000);
-  expect([...closings].sort()).toEqual([
-    "allowed",
-    "other",
-    "refused",
-    "stopped",
-    "unheard",
-  ]);
+  expect([...closings].sort()).toEqual(["allowed", "other", "refused", "stopped", "unheard"]);
 });

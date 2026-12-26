@@ -142,7 +142,10 @@ it("gives a task's next question its own pair of lines", () => {
   const next = { ...wait, id: "b1c7a0de-95f2-4c36-8f3b-2a7d90e41c55" };
   observe([wait]);
   observe([next, { ...wait, state: "allowed" }]);
-  observe([{ ...next, state: "refused" }, { ...wait, state: "allowed" }]);
+  observe([
+    { ...next, state: "refused" },
+    { ...wait, state: "allowed" },
+  ]);
   expect(written().filter((text) => text === ASKS)).toHaveLength(2);
   expect(written()).toHaveLength(4);
 });

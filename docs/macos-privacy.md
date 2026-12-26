@@ -71,8 +71,9 @@ Another question is one more entry there and its catalog message.
 2. A request with no answer after half a second (`ANSWER_WAIT_MS`) is a wait, the app's own read included; one whose prompting line comes first is a wait then.
    A request macOS answers from an earlier choice shows no question and is never told.
 3. It finds the program's task by what the app started, else by its working folder (`taskOfProgram`).
-4. A program with a Full Disk Access check and no line of its own a second later (`HELD_AFTER_MS`) may be held behind another's question.
-   macOS also refuses that check silently and the program goes on, so the watch reads the program's stack with macOS's `sample` (`heldInOpen`): it is a wait only when one thread stayed inside `open` for the whole second.
+4. A program with a Full Disk Access check and no line of its own a second later (`HELD_AFTER_MS`) may be held behind another's question. macOS also refuses that check silently and the program goes on,
+   so the watch reads the program's stack with macOS's `sample` (`heldInOpen`):
+   it is a wait only when one thread stayed inside `open` for the whole second.
    It takes the standing question's name when only one stands, else the general one.
    Its stack is read again every 10 seconds, and its wait closes once it goes on.
 5. A wait ends once:

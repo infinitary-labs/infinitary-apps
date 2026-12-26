@@ -165,7 +165,8 @@ it("follows the whole evening: five programs held, two questions, both answered 
   watch.stop();
 });
 
-const loggedAt = (line: string) => Date.parse((JSON.parse(line) as { timestamp: string }).timestamp);
+const loggedAt = (line: string) =>
+  Date.parse((JSON.parse(line) as { timestamp: string }).timestamp);
 
 it("says nothing of a search macOS refuses Full Disk Access and answers at once, at the log's own times", async () => {
   const { watch, goingOn, told, work } = watching({

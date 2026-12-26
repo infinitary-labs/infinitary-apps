@@ -2,8 +2,8 @@ import { runTool } from "./privacyLog";
 
 /** A stack read with fewer looks than this says nothing: a busy program opens files too. */
 const LOOKS_MIN = 10;
-/** `sample` looks for a second, then names what it saw, which takes seconds on a busy Mac. */
-const READ_LIMIT_MS = 30_000;
+/** `sample` looks for a second, then names what it saw, which can take many seconds on a busy Mac. */
+const READ_LIMIT_MS = 60_000;
 
 /**
  * Whether one thread was inside `open` at every look, by a report of macOS's

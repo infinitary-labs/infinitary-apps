@@ -323,6 +323,7 @@
         "!tests/helpers/sshServer.ts",
         "!src/core/pi/bedrockConnection.integration.test.ts",
         "!src/core/privacy/captureWatch.integration.test.ts",
+        "!src/core/privacy/heldInOpen.integration.test.ts",
         "!src/core/policy/readPolicy.plist.integration.test.ts",
         "!src/core/policy/policySamples.plist.integration.test.ts",
         "!src/core/policy/readPolicy.registry.integration.test.ts",

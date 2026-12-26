@@ -185343,37 +185343,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   function secretsGiveConfirm() {
     switch (currentLanguage()) {
       case "ar":
-        return `السماح للاتصال المعروض في Infinitary بالاحتفاظ بهذا السر واستخدامه عند كل بدء.`;
+        return `السماح للاتصال أو الخدمة المعروضة في Infinitary بالاحتفاظ بهذا السر واستخدامه دون أي سؤال آخر.`;
       case "cs":
-        return `Povolit připojení, které zobrazuje aplikace Infinitary, ponechat si tento tajný údaj a používat ho při každém spuštění.`;
+        return `Povolit připojení nebo službě, které zobrazuje aplikace Infinitary, ponechat si tento tajný údaj a používat ho bez dalšího dotazu.`;
       case "de":
-        return `Erlaube der in Infinitary gezeigten Verbindung, dieses Geheimnis zu behalten und bei jedem Start zu nutzen.`;
+        return `Erlaube der in Infinitary gezeigten Verbindung oder dem gezeigten Dienst, dieses Geheimnis zu behalten und ohne weitere Rückfrage zu nutzen.`;
       case "es":
-        return `Permite que la conexión que muestra Infinitary conserve este secreto y lo use en cada inicio.`;
+        return `Permite que la conexión o el servicio que muestra Infinitary conserve este secreto y lo use sin más preguntas.`;
       case "fr":
-        return `Autoriser la connexion affichée dans Infinitary à conserver ce secret et à l’utiliser à chaque démarrage.`;
+        return `Autoriser la connexion ou le service affiché dans Infinitary à conserver ce secret et à l’utiliser sans autre question.`;
       case "ja":
-        return `Infinitary に表示された接続に、このシークレットを保持し、起動のたびに使うことを許可します。`;
+        return `Infinitary に表示された接続またはサービスに、このシークレットを保持し、以後は確認なしで使うことを許可します。`;
       case "ko":
-        return `Infinitary에 표시된 연결이 이 비밀 정보를 보관하고 시작할 때마다 쓰도록 허용합니다.`;
+        return `Infinitary에 표시된 연결 또는 서비스가 이 비밀 정보를 보관하고 더 묻지 않고 쓰도록 허용합니다.`;
       case "pl":
-        return `Zezwól połączeniu pokazanemu w Infinitary na zachowanie tego sekretu i używanie go przy każdym uruchomieniu.`;
+        return `Zezwól połączeniu lub usłudze pokazanej w Infinitary na zachowanie tego sekretu i używanie go bez dalszych pytań.`;
       case "pt-BR":
-        return `Permitir que a conexão mostrada no Infinitary guarde este segredo e o use em cada início.`;
+        return `Permitir que a conexão ou o serviço mostrado no Infinitary guarde este segredo e o use sem mais perguntas.`;
       case "ru":
-        return `Разрешить показанному в Infinitary подключению хранить этот секрет и использовать его при каждом запуске.`;
+        return `Разрешить показанному в Infinitary подключению или сервису хранить этот секрет и использовать его без дальнейших вопросов.`;
       case "vi":
-        return `Cho phép kết nối hiển thị trong Infinitary giữ bí mật này và dùng nó mỗi lần khởi chạy.`;
+        return `Cho phép kết nối hoặc dịch vụ hiển thị trong Infinitary giữ bí mật này và dùng nó mà không hỏi thêm.`;
       case "zh-Hans":
-        return `允许 Infinitary 中显示的连接保留此机密，并在每次启动时使用。`;
+        return `允许 Infinitary 中显示的连接或服务保留此机密，并在使用时不再询问。`;
       case "zh-Hant":
-        return `允許 Infinitary 中顯示的連線保留此機密，並在每次啟動時使用。`;
+        return `允許 Infinitary 中顯示的連線或服務保留此機密，並在使用時不再詢問。`;
       case "en-XA":
-        return `[Åļļöŵ ţĥé çöññéçţîöñ šĥöŵñ îñ Îñƒîñîţáŕý ţö ķééþ ţĥîš šéçŕéţ áñð ûšé îţ áţ éṽéŕý šţáŕţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Åļļöŵ ţĥé çöññéçţîöñ öŕ šéŕṽîçé šĥöŵñ îñ Îñƒîñîţáŕý ţö ķééþ ţĥîš šéçŕéţ áñð ûšé îţ ŵîţĥ ñö ƒûŕţĥéŕ ǫûéšţîöñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Allow the connection shown in Infinitary to keep this secret and use it at every start.‬`;
+        return `‮Allow the connection or service shown in Infinitary to keep this secret and use it with no further question.‬`;
     }
-    return `Allow the connection shown in Infinitary to keep this secret and use it at every start.`;
+    return `Allow the connection or service shown in Infinitary to keep this secret and use it with no further question.`;
   }
   function secretsGiveConnection() {
     switch (currentLanguage()) {
@@ -185451,37 +185451,72 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const connections = input2.connections;
     switch (currentLanguage()) {
       case "ar":
-        return `تبقى نسخة لدى ${connections}، ولا يُنهي نسيان السر استخدامه هناك. لإنهاء ذلك، أزل الاتصال من الإعدادات.`;
+        return `تبقى نسخة لدى ${connections}، ولا يُنهي نسيان السر استخدامه هناك. لإنهاء ذلك، أزله من هناك في الإعدادات.`;
       case "cs":
-        return `Kopie zůstává zde: ${connections}. Zapomenutí tajného údaje jeho používání tam neukončí. Chcete-li ho ukončit, odeberte připojení v Nastavení.`;
+        return `Kopie zůstává zde: ${connections}. Zapomenutí tajného údaje jeho používání tam neukončí. Chcete-li ho ukončit, odeberte ho tam v Nastavení.`;
       case "de":
-        return `Eine Kopie bleibt bei ${connections}, und das Vergessen des Geheimnisses beendet die Nutzung dort nicht. Um sie zu beenden, entferne die Verbindung in den Einstellungen.`;
+        return `Eine Kopie bleibt bei ${connections}, und das Vergessen des Geheimnisses beendet die Nutzung dort nicht. Um sie zu beenden, entferne es dort in den Einstellungen.`;
       case "es":
-        return `Queda una copia en ${connections}, y olvidar el secreto no pone fin a su uso allí. Para ponerle fin, elimina la conexión en Configuración.`;
+        return `Queda una copia en ${connections}, y olvidar el secreto no pone fin a su uso allí. Para ponerle fin, quítalo de allí en Configuración.`;
       case "fr":
-        return `Une copie reste dans ${connections}, et oublier le secret ne met pas fin à son utilisation là-bas. Pour y mettre fin, supprimez la connexion dans Réglages.`;
+        return `Une copie reste dans ${connections}, et oublier le secret ne met pas fin à son utilisation là-bas. Pour y mettre fin, retirez-le de là dans Réglages.`;
       case "ja":
-        return `コピーが ${connections} に残り、シークレットを削除してもそこでの使用は終わりません。終わらせるには、設定で接続を削除してください。`;
+        return `コピーが ${connections} に残り、シークレットを削除してもそこでの使用は終わりません。終わらせるには、設定でそこから削除してください。`;
       case "ko":
-        return `사본이 ${connections}에 남아 있고, 비밀 정보를 지워도 그곳에서의 사용은 끝나지 않아요. 끝내려면 설정에서 연결을 제거하세요.`;
+        return `사본이 ${connections}에 남아 있고, 비밀 정보를 지워도 그곳에서의 사용은 끝나지 않아요. 끝내려면 설정에서 그곳의 사본을 제거하세요.`;
       case "pl":
-        return `Kopia pozostaje tutaj: ${connections}. Zapomnienie sekretu nie kończy jego używania w tym miejscu. Aby je zakończyć, usuń połączenie w Ustawieniach.`;
+        return `Kopia pozostaje tutaj: ${connections}. Zapomnienie sekretu nie kończy jego używania w tym miejscu. Aby je zakończyć, usuń go stamtąd w Ustawieniach.`;
       case "pt-BR":
-        return `Uma cópia fica em ${connections}, e esquecer o segredo não encerra o uso dele ali. Para encerrar, remova a conexão em Ajustes.`;
+        return `Uma cópia fica em ${connections}, e esquecer o segredo não encerra o uso dele ali. Para encerrar, remova-o dali em Ajustes.`;
       case "ru":
-        return `Копия остаётся здесь: ${connections}. Если забыть секрет, его использование там не прекратится. Чтобы прекратить его, удалите подключение в Настройках.`;
+        return `Копия остаётся здесь: ${connections}. Если забыть секрет, его использование там не прекратится. Чтобы прекратить его, удалите его оттуда в Настройках.`;
       case "vi":
-        return `Một bản sao vẫn ở ${connections}, và việc quên bí mật không chấm dứt việc dùng nó ở đó. Để chấm dứt, hãy gỡ kết nối trong Cài đặt.`;
+        return `Một bản sao vẫn ở ${connections}, và việc quên bí mật không chấm dứt việc dùng nó ở đó. Để chấm dứt, hãy gỡ nó khỏi đó trong Cài đặt.`;
       case "zh-Hans":
-        return `${connections} 中仍留有副本，忘记此机密不会终止它在那里的使用。要终止，请在设置中移除该连接。`;
+        return `${connections} 中仍留有副本，忘记此机密不会终止它在那里的使用。要终止，请在设置中将其从那里移除。`;
       case "zh-Hant":
-        return `${connections} 中仍留有副本，忘記此機密不會終止它在那裡的使用。若要終止，請在設定中移除該連線。`;
+        return `${connections} 中仍留有副本，忘記此機密不會終止它在那裡的使用。若要終止，請在設定中將它從那裡移除。`;
       case "en-XA":
-        return `[Å çöþý šţáýš ŵîţĥ ${connections}, áñð ƒöŕĝéţţîñĝ ţĥé šéçŕéţ ðöéš ñöţ éñð îţš ûšé ţĥéŕé. Ţö éñð ţĥáţ, ŕéɱöṽé ţĥé çöññéçţîöñ îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Å çöþý šţáýš ŵîţĥ ${connections}, áñð ƒöŕĝéţţîñĝ ţĥé šéçŕéţ ðöéš ñöţ éñð îţš ûšé ţĥéŕé. Ţö éñð ţĥáţ, ŕéɱöṽé îţ ƒŕöɱ ţĥéŕé îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮A copy stays with ‬${connections}‮, and forgetting the secret does not end its use there. To end that, remove the connection in Settings.‬`;
+        return `‮A copy stays with ‬${connections}‮, and forgetting the secret does not end its use there. To end that, remove it from there in Settings.‬`;
     }
-    return `A copy stays with ${connections}, and forgetting the secret does not end its use there. To end that, remove the connection in Settings.`;
+    return `A copy stays with ${connections}, and forgetting the secret does not end its use there. To end that, remove it from there in Settings.`;
+  }
+  function secretsGiveGoesTo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يذهب إلى`;
+      case "cs":
+        return `Kam jde`;
+      case "de":
+        return `Geht an`;
+      case "es":
+        return `Va a`;
+      case "fr":
+        return `Destination`;
+      case "ja":
+        return `渡す先`;
+      case "ko":
+        return `받는 곳`;
+      case "pl":
+        return `Trafia do`;
+      case "pt-BR":
+        return `Vai para`;
+      case "ru":
+        return `Куда`;
+      case "vi":
+        return `Chuyển đến`;
+      case "zh-Hans":
+        return `交给`;
+      case "zh-Hant":
+        return `交給`;
+      case "en-XA":
+        return `[Ĝöéš ţö ~~~]`;
+      case "ar-XB":
+        return `‮Goes to‬`;
+    }
+    return `Goes to`;
   }
   function secretsGiveKeep() {
     switch (currentLanguage()) {
@@ -185587,6 +185622,149 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮No Allow here? Update Infinitary on this computer.‬`;
     }
     return `No Allow here? Update Infinitary on this computer.`;
+  }
+  function secretsGivePlaceFailed(input2) {
+    const connection = input2.connection;
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يقبل ${connection} ${name}: رُفض هناك أو تعذّرت تجربته، أو تغيّر شيء قبل ذلك. لم يُعطَ أي شيء، وهو يعمل كما كان.`;
+      case "cs":
+        return `${connection} údaj ${name} nepřijalo: bylo to tam odmítnuto, nešlo to vyzkoušet, nebo se mezitím něco změnilo. Nic se nepředalo a vše funguje jako dřív.`;
+      case "de":
+        return `${connection} hat ${name} nicht angenommen: Es wurde dort abgelehnt, konnte nicht geprüft werden, oder vorher hat sich etwas geändert. Es wurde nichts übergeben, und alles funktioniert wie zuvor.`;
+      case "es":
+        return `${connection} no aceptó ${name}: allí se rechazó o no se pudo probar, o algo cambió antes. No se dio nada y funciona como antes.`;
+      case "fr":
+        return `${connection} n’a pas accepté ${name} : il y a été refusé ou n’a pas pu être essayé, ou quelque chose a changé entre-temps. Rien n’a été donné, et tout fonctionne comme avant.`;
+      case "ja":
+        return `${connection} は ${name} を受け付けませんでした。そこで拒否されたか、試せなかったか、その前に何かが変わりました。何も渡しておらず、これまでどおり動作します。`;
+      case "ko":
+        return `${connection}이(가) ${name}을(를) 받지 않았어요. 그곳에서 거부되었거나 시험할 수 없었거나 그 전에 무언가 바뀌었어요. 아무것도 주지 않았고, 이전처럼 작동해요.`;
+      case "pl":
+        return `${connection} nie przyjmuje sekretu ${name}: został tam odrzucony, nie dało się go wypróbować albo wcześniej coś się zmieniło. Nic nie przekazano i wszystko działa jak dotąd.`;
+      case "pt-BR":
+        return `${connection} não aceitou ${name}: foi recusado ali ou não pôde ser testado, ou algo mudou antes disso. Nada foi dado, e tudo funciona como antes.`;
+      case "ru":
+        return `${connection} не принимает секрет ${name}: там его отклонили, не удалось проверить или до этого что-то изменилось. Ничего не передано, и всё работает как раньше.`;
+      case "vi":
+        return `${connection} không nhận ${name}: nó bị từ chối ở đó hoặc không thử được, hoặc có gì đó đã thay đổi trước. Chưa cấp gì cả, và mọi thứ vẫn hoạt động như trước.`;
+      case "zh-Hans":
+        return `${connection} 未接受 ${name}：它在那里被拒绝或无法试用，或在此之前有内容发生了变化。没有交出任何内容，一切仍照常工作。`;
+      case "zh-Hant":
+        return `${connection} 未接受 ${name}：它在那裡被拒絕或無法試用，或在此之前有內容變更。沒有交出任何內容，一切仍照常運作。`;
+      case "en-XA":
+        return `[${connection} ðîð ñöţ ţáķé ţĥé ${name}: îţ ŵáš ŕéƒûšéð ţĥéŕé öŕ çöûļð ñöţ ƀé ţŕîéð, öŕ šöɱéţĥîñĝ çĥáñĝéð ƒîŕšţ. Ñöţĥîñĝ ŵáš ĝîṽéñ, áñð îţ ŵöŕķš áš ƀéƒöŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${connection}‮ did not take the ‬${name}‮: it was refused there or could not be tried, or something changed first. Nothing was given, and it works as before.‬`;
+    }
+    return `${connection} did not take the ${name}: it was refused there or could not be tried, or something changed first. Nothing was given, and it works as before.`;
+  }
+  function secretsGivePlaceKeep() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجرّب Infinitary السر هناك أولًا ولا يحتفظ بنسخة إلا إذا نجح. تبقى النسخة حتى تزيلها من الإعدادات.`;
+      case "cs":
+        return `Infinitary tam tajný údaj nejdřív vyzkouší a kopii si nechá, jen když funguje. Kopie zůstane, dokud ji neodeberete v Nastavení.`;
+      case "de":
+        return `Infinitary probiert das Geheimnis dort zuerst aus und behält nur eine Kopie, wenn es funktioniert. Die Kopie bleibt, bis du sie in den Einstellungen entfernst.`;
+      case "es":
+        return `Infinitary prueba primero el secreto allí y guarda una copia solo si funciona. La copia se queda hasta que la quites en Configuración.`;
+      case "fr":
+        return `Infinitary essaie d’abord le secret là-bas et n’en garde une copie que s’il fonctionne. La copie reste jusqu’à ce que vous la retiriez dans Réglages.`;
+      case "ja":
+        return `Infinitary はまずそこでシークレットを試し、使えた場合だけコピーを保持します。コピーは設定で削除するまで残ります。`;
+      case "ko":
+        return `Infinitary가 먼저 그곳에서 비밀 정보를 시험하고, 작동할 때만 사본을 보관해요. 사본은 설정에서 제거할 때까지 남아요.`;
+      case "pl":
+        return `Infinitary najpierw wypróbowuje tam sekret i zachowuje kopię tylko wtedy, gdy działa. Kopia pozostaje, dopóki nie usuniesz jej w Ustawieniach.`;
+      case "pt-BR":
+        return `O Infinitary testa o segredo ali primeiro e só guarda uma cópia se funcionar. A cópia fica até você removê-la em Ajustes.`;
+      case "ru":
+        return `Infinitary сначала пробует секрет там и хранит копию, только если он подошёл. Копия остаётся, пока вы не удалите её в Настройках.`;
+      case "vi":
+        return `Infinitary thử bí mật ở đó trước và chỉ giữ bản sao nếu nó hoạt động. Bản sao ở lại cho đến khi bạn gỡ nó trong Cài đặt.`;
+      case "zh-Hans":
+        return `Infinitary 会先在那里试用此机密，只有可用时才保留副本。副本会一直保留，直到你在设置中移除它。`;
+      case "zh-Hant":
+        return `Infinitary 會先在那裡試用此機密，只有可用時才保留副本。副本會一直保留，直到你在設定中移除它。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ţŕîéš ţĥé šéçŕéţ ţĥéŕé ƒîŕšţ áñð ķééþš á çöþý öñļý îƒ îţ ŵöŕķš. Ţĥé çöþý šţáýš ûñţîļ ýöû ŕéɱöṽé îţ îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary tries the secret there first and keeps a copy only if it works. The copy stays until you remove it in Settings.‬`;
+    }
+    return `Infinitary tries the secret there first and keeps a copy only if it works. The copy stays until you remove it in Settings.`;
+  }
+  function secretsGivePlaceReplacesValue(input2) {
+    const field = input2.field;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${field} المستخدم الآن`;
+      case "cs":
+        return `${field}, co se používá teď`;
+      case "de":
+        return `Bisher dort genutzt: ${field}`;
+      case "es":
+        return `Lo que usa ahora: ${field}`;
+      case "fr":
+        return `Utilisé aujourd’hui : ${field}`;
+      case "ja":
+        return `現在使っている${field}`;
+      case "ko":
+        return `지금 쓰는 ${field}`;
+      case "pl":
+        return `Używane teraz: ${field}`;
+      case "pt-BR":
+        return `Em uso agora: ${field}`;
+      case "ru":
+        return `Сейчас используется: ${field}`;
+      case "vi":
+        return `${field} đang dùng`;
+      case "zh-Hans":
+        return `目前使用的 ${field}`;
+      case "zh-Hant":
+        return `目前使用的 ${field}`;
+      case "en-XA":
+        return `[Ţĥé ${field} îţ ûšéš ñöŵ ~~~~~~]`;
+      case "ar-XB":
+        return `‮The ‬${field}‮ it uses now‬`;
+    }
+    return `The ${field} it uses now`;
+  }
+  function secretsGivePlaceUsedValue() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلما لزم الأمر، دون أي سؤال آخر`;
+      case "cs":
+        return `Kdykoli je potřeba, bez dalšího dotazu`;
+      case "de":
+        return `Immer wenn es gebraucht wird, ohne weitere Rückfrage`;
+      case "es":
+        return `Cada vez que haga falta, sin más preguntas`;
+      case "fr":
+        return `Chaque fois que nécessaire, sans autre question`;
+      case "ja":
+        return `必要になるたびに、以後は確認なし`;
+      case "ko":
+        return `필요할 때마다, 더 묻지 않고`;
+      case "pl":
+        return `Zawsze, gdy jest potrzebny, bez dalszych pytań`;
+      case "pt-BR":
+        return `Sempre que necessário, sem mais perguntas`;
+      case "ru":
+        return `Каждый раз, когда нужно, без дальнейших вопросов`;
+      case "vi":
+        return `Mỗi khi cần, không hỏi thêm`;
+      case "zh-Hans":
+        return `每次需要时，不再询问`;
+      case "zh-Hant":
+        return `每次需要時，不再詢問`;
+      case "en-XA":
+        return `[Éṽéŕý ţîɱé îţ îš ñééðéð, ŵîţĥ ñö ƒûŕţĥéŕ ǫûéšţîöñ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Every time it is needed, with no further question‬`;
+    }
+    return `Every time it is needed, with no further question`;
   }
   function secretsGiveReplaces() {
     switch (currentLanguage()) {
@@ -185730,6 +185908,76 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Saved, and updated in ‬${connections}‮.‬`;
     }
     return `Saved, and updated in ${connections}.`;
+  }
+  function secretsGiveSentTo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُرسل إلى`;
+      case "cs":
+        return `Odesílá se na`;
+      case "de":
+        return `Gesendet an`;
+      case "es":
+        return `Se envía a`;
+      case "fr":
+        return `Envoyé à`;
+      case "ja":
+        return `送信先`;
+      case "ko":
+        return `보내는 주소`;
+      case "pl":
+        return `Wysyłany do`;
+      case "pt-BR":
+        return `Enviado para`;
+      case "ru":
+        return `Отправляется на`;
+      case "vi":
+        return `Gửi đến`;
+      case "zh-Hans":
+        return `发送到`;
+      case "zh-Hant":
+        return `傳送到`;
+      case "en-XA":
+        return `[Šéñţ ţö ~~~]`;
+      case "ar-XB":
+        return `‮Sent to‬`;
+    }
+    return `Sent to`;
+  }
+  function secretsGiveSetTo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يُستخدم كـ`;
+      case "cs":
+        return `Použije se jako`;
+      case "de":
+        return `Genutzt als`;
+      case "es":
+        return `Se usa como`;
+      case "fr":
+        return `Utilisé comme`;
+      case "ja":
+        return `用途`;
+      case "ko":
+        return `쓰임`;
+      case "pl":
+        return `Używany jako`;
+      case "pt-BR":
+        return `Usado como`;
+      case "ru":
+        return `Используется как`;
+      case "vi":
+        return `Dùng làm`;
+      case "zh-Hans":
+        return `用作`;
+      case "zh-Hant":
+        return `用作`;
+      case "en-XA":
+        return `[Ûšéð áš ~~~]`;
+      case "ar-XB":
+        return `‮Used as‬`;
+    }
+    return `Used as`;
   }
   function secretsGiveStays() {
     switch (currentLanguage()) {
@@ -204473,6 +204721,149 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your crew runs under ‬${mode}‮, the nearest mode your organization allows.‬`;
     }
     return `Your crew runs under ${mode}, the nearest mode your organization allows.`;
+  }
+  function settingsCustomApiKeptLabel(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتاح ${name}`;
+      case "cs":
+        return `Klíč pro ${name}`;
+      case "de":
+        return `Schlüssel für ${name}`;
+      case "es":
+        return `Clave de ${name}`;
+      case "fr":
+        return `Clé ${name}`;
+      case "ja":
+        return `${name} キー`;
+      case "ko":
+        return `${name} 키`;
+      case "pl":
+        return `Klucz ${name}`;
+      case "pt-BR":
+        return `Chave de ${name}`;
+      case "ru":
+        return `Ключ для ${name}`;
+      case "vi":
+        return `Khóa ${name}`;
+      case "zh-Hans":
+        return `${name} 密钥`;
+      case "zh-Hant":
+        return `${name} 金鑰`;
+      case "en-XA":
+        return `[${name} ķéý ~~]`;
+      case "ar-XB":
+        return `${name}‮ key‬`;
+    }
+    return `${name} key`;
+  }
+  function settingsCustomApiUseOperation(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إرسال العمل إلى ${name}`;
+      case "cs":
+        return `Odeslat práci do ${name}`;
+      case "de":
+        return `Arbeit an ${name} senden`;
+      case "es":
+        return `Enviar trabajo a ${name}`;
+      case "fr":
+        return `Envoyer du travail à ${name}`;
+      case "ja":
+        return `${name} に作業を送る`;
+      case "ko":
+        return `${name}에 작업 보내기`;
+      case "pl":
+        return `Wyślij pracę do ${name}`;
+      case "pt-BR":
+        return `Enviar trabalho para ${name}`;
+      case "ru":
+        return `Отправить работу в ${name}`;
+      case "vi":
+        return `Gửi công việc đến ${name}`;
+      case "zh-Hans":
+        return `将工作发送到 ${name}`;
+      case "zh-Hant":
+        return `將工作傳送到 ${name}`;
+      case "en-XA":
+        return `[Šéñð ŵöŕķ ţö ${name} ~~~~~]`;
+      case "ar-XB":
+        return `‮Send work to ‬${name}`;
+    }
+    return `Send work to ${name}`;
+  }
+  function settingsCustomApiUseReason(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يرسل Infinitary إلى ${name} مفتاحه مع كل طلب، كما سمحت عند إعطائه من الأسرار.`;
+      case "cs":
+        return `Infinitary posílá do ${name} jeho klíč s každým požadavkem, jak jste povolili při předání z Tajných údajů.`;
+      case "de":
+        return `Infinitary sendet ${name} bei jeder Anfrage den Schlüssel, wie du es bei der Übergabe aus Geheimnisse erlaubt hast.`;
+      case "es":
+        return `Infinitary envía a ${name} su clave con cada solicitud, como permitiste al dársela desde Secretos.`;
+      case "fr":
+        return `Infinitary envoie à ${name} sa clé avec chaque requête, comme vous l’avez autorisé en la donnant depuis Secrets.`;
+      case "ja":
+        return `シークレットから渡したときに許可されたとおり、Infinitary はリクエストのたびに ${name} のキーを送ります。`;
+      case "ko":
+        return `비밀 정보에서 줄 때 허용한 대로, Infinitary가 요청마다 ${name}에 키를 보내요.`;
+      case "pl":
+        return `Infinitary wysyła do ${name} jego klucz z każdym żądaniem, zgodnie z twoją zgodą przy przekazaniu go z Sekretów.`;
+      case "pt-BR":
+        return `O Infinitary envia a ${name} a chave em cada solicitação, como você permitiu ao dá-la a partir de Segredos.`;
+      case "ru":
+        return `Infinitary отправляет в ${name} ключ с каждым запросом, как вы разрешили, передав его из Секретов.`;
+      case "vi":
+        return `Infinitary gửi khóa cho ${name} trong mỗi yêu cầu, như bạn đã cho phép khi cấp khóa từ Bí mật.`;
+      case "zh-Hans":
+        return `按你从机密交出密钥时的许可，Infinitary 会在每次请求时向 ${name} 发送其密钥。`;
+      case "zh-Hant":
+        return `依你從機密交出金鑰時的許可，Infinitary 會在每次要求時向 ${name} 傳送其金鑰。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý šéñðš ${name} îţš ķéý ŵîţĥ éáçĥ ŕéǫûéšţ, áš ýöû áļļöŵéð ŵĥéñ îţ ŵáš ĝîṽéñ ƒŕöɱ Šéçŕéţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary sends ‬${name}‮ its key with each request, as you allowed when it was given from Secrets.‬`;
+    }
+    return `Infinitary sends ${name} its key with each request, as you allowed when it was given from Secrets.`;
+  }
+  function settingsCustomApiUseResult() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إجابات الاتصال`;
+      case "cs":
+        return `Odpovědi připojení`;
+      case "de":
+        return `Die Antworten der Verbindung`;
+      case "es":
+        return `Las respuestas de la conexión`;
+      case "fr":
+        return `Les réponses de la connexion`;
+      case "ja":
+        return `接続からの応答`;
+      case "ko":
+        return `연결의 응답`;
+      case "pl":
+        return `Odpowiedzi połączenia`;
+      case "pt-BR":
+        return `As respostas da conexão`;
+      case "ru":
+        return `Ответы подключения`;
+      case "vi":
+        return `Câu trả lời của kết nối`;
+      case "zh-Hans":
+        return `该连接的回答`;
+      case "zh-Hant":
+        return `該連線的回答`;
+      case "en-XA":
+        return `[Ţĥé çöññéçţîöñ'š áñšŵéŕš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The connection's answers‬`;
+    }
+    return `The connection's answers`;
   }
   function settingsDecisionUseActionReviewDoes() {
     switch (currentLanguage()) {
@@ -278139,6 +278530,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `History exported.`;
   }
+  function settingsSecretsKeptCustomApi() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحتفظ Infinitary بهذا المفتاح لاتصال API مخصصة ويرسله إلى عنوان ذلك الاتصال دون أن يسألك: السماح به على البطاقة كان موافقتك. استبدله أو أزل الاتصال في الإعدادات ← الذكاء.`;
+      case "cs":
+        return `Infinitary tento klíč uchovává pro připojení k vlastnímu API a odesílá ho na adresu tohoto připojení bez ptaní: jeho povolení na kartě bylo vaším souhlasem. Nahraďte ho nebo odeberte připojení v Nastavení → Inteligence.`;
+      case "de":
+        return `Infinitary bewahrt diesen Schlüssel für eine Verbindung zu einer eigenen API auf und sendet ihn ohne Rückfrage an deren Adresse: Das Erlauben auf der Karte war deine Zustimmung. Ersetze ihn oder entferne die Verbindung unter Einstellungen → Intelligenz.`;
+      case "es":
+        return `Infinitary guarda esta clave para una conexión de API personalizada y la envía a la dirección de esa conexión sin preguntar: permitirla en la tarjeta fue tu consentimiento. Reemplázala o elimina la conexión en Configuración → Inteligencia.`;
+      case "fr":
+        return `Infinitary garde cette clé pour une connexion à une API personnalisée et l’envoie à l’adresse de cette connexion sans demander : l’autoriser sur la carte valait accord. Remplacez-la ou retirez la connexion dans Réglages → Intelligence.`;
+      case "ja":
+        return `Infinitary はカスタム API の接続のためにこのキーを保管し、その接続のアドレスへ確認せずに送信します。カードで許可したことが同意です。置き換えや接続の削除は 設定 → インテリジェンス で行ってください。`;
+      case "ko":
+        return `Infinitary는 사용자 지정 API 연결을 위해 이 키를 보관하고 그 연결의 주소로 묻지 않고 보냅니다. 카드에서 허용한 것이 동의입니다. 설정 → 지능에서 키를 바꾸거나 연결을 제거하세요.`;
+      case "pl":
+        return `Infinitary przechowuje ten klucz dla połączenia z własnym API i wysyła go na adres tego połączenia bez pytania: zezwolenie na karcie było twoją zgodą. Zastąp go lub usuń połączenie w sekcji Ustawienia → Inteligencja.`;
+      case "pt-BR":
+        return `O Infinitary guarda esta chave para uma conexão de API personalizada e a envia ao endereço dessa conexão sem perguntar: permitir no cartão foi o seu consentimento. Substitua-a ou remova a conexão em Ajustes → Inteligência.`;
+      case "ru":
+        return `Infinitary хранит этот ключ для подключения к своему API и отправляет его на адрес этого подключения, не спрашивая: разрешив его на карточке, вы дали согласие. Замените его или удалите подключение в разделе Настройки → Интеллект.`;
+      case "vi":
+        return `Infinitary giữ khóa này cho một kết nối API tùy chỉnh và gửi đến địa chỉ của kết nối đó mà không hỏi lại: việc cho phép trên thẻ là sự đồng ý của bạn. Thay khóa hoặc gỡ kết nối trong Cài đặt → Trí tuệ.`;
+      case "zh-Hans":
+        return `Infinitary 为一个自定义 API 连接保存此密钥，并在发送到该连接的地址时不再询问：在卡片上允许它即表示你已同意。在设置 → 智能中替换它或移除该连接。`;
+      case "zh-Hant":
+        return `Infinitary 為一個自訂 API 連線保存此金鑰，並在傳送到該連線的位址時不再詢問：在卡片上允許它即表示你已同意。在設定 → 智慧等級 中更換它或移除該連線。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķééþš ţĥîš ķéý ƒöŕ á çûšţöɱ ÅÞÎ çöññéçţîöñ áñð šéñðš îţ ţö ţĥáţ çöññéçţîöñ'š áððŕéšš ŵîţĥöûţ ášķîñĝ: áļļöŵîñĝ îţ öñ ţĥé çáŕð ŵáš ýöûŕ çöñšéñţ. Ŕéþļáçé îţ öŕ ŕéɱöṽé ţĥé çöññéçţîöñ îñ Šéţţîñĝš → Îñţéļļîĝéñçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary keeps this key for a custom API connection and sends it to that connection's address without asking: allowing it on the card was your consent. Replace it or remove the connection in Settings → Intelligence.‬`;
+    }
+    return `Infinitary keeps this key for a custom API connection and sends it to that connection's address without asking: allowing it on the card was your consent. Replace it or remove the connection in Settings → Intelligence.`;
+  }
   function settingsSecretsKeptDecisionModels() {
     switch (currentLanguage()) {
       case "ar":
@@ -351507,13 +351933,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     secretsGiveConnection,
     secretsGiveFailed,
     secretsGiveForgetHolds,
+    secretsGiveGoesTo,
     secretsGiveKeep,
     secretsGiveNoAllow,
     secretsGiveNoAllowUpdate,
+    secretsGivePlaceFailed,
+    secretsGivePlaceKeep,
+    secretsGivePlaceReplacesValue,
+    secretsGivePlaceUsedValue,
     secretsGiveReplaces,
     secretsGiveReplacesValue,
     secretsGiveSavedHeld,
     secretsGiveSavedUpdated,
+    secretsGiveSentTo,
+    secretsGiveSetTo,
     secretsGiveStays,
     secretsGiveStaysActions,
     secretsGiveStaysChanges,
@@ -352003,6 +352436,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsCrewActionsFull,
     settingsCrewActionsFullDoes,
     settingsCrewActionsRunsAs,
+    settingsCustomApiKeptLabel,
+    settingsCustomApiUseOperation,
+    settingsCustomApiUseReason,
+    settingsCustomApiUseResult,
     settingsDecisionUseActionReviewDoes,
     settingsDecisionUseActionReviewName,
     settingsDecisionUseActionReviewReads,
@@ -353953,6 +354390,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSecretsForgetRemovesThere,
     settingsSecretsForgottenThere,
     settingsSecretsHistoryExported,
+    settingsSecretsKeptCustomApi,
     settingsSecretsKeptDecisionModels,
     settingsSecretsKeptForProgram,
     settingsSecretsKeptLeftOver,
@@ -360340,13 +360778,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "secretsGiveConnection": [],
     "secretsGiveFailed": ["connection", "name"],
     "secretsGiveForgetHolds": ["connections"],
+    "secretsGiveGoesTo": [],
     "secretsGiveKeep": [],
     "secretsGiveNoAllow": [],
     "secretsGiveNoAllowUpdate": [],
+    "secretsGivePlaceFailed": ["connection", "name"],
+    "secretsGivePlaceKeep": [],
+    "secretsGivePlaceReplacesValue": ["field"],
+    "secretsGivePlaceUsedValue": [],
     "secretsGiveReplaces": [],
     "secretsGiveReplacesValue": ["variable"],
     "secretsGiveSavedHeld": ["connections"],
     "secretsGiveSavedUpdated": ["connections"],
+    "secretsGiveSentTo": [],
+    "secretsGiveSetTo": [],
     "secretsGiveStays": [],
     "secretsGiveStaysActions": ["actions"],
     "secretsGiveStaysChanges": [],
@@ -360836,6 +361281,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsCrewActionsFull": [],
     "settingsCrewActionsFullDoes": [],
     "settingsCrewActionsRunsAs": ["mode"],
+    "settingsCustomApiKeptLabel": ["name"],
+    "settingsCustomApiUseOperation": ["name"],
+    "settingsCustomApiUseReason": ["name"],
+    "settingsCustomApiUseResult": [],
     "settingsDecisionUseActionReviewDoes": [],
     "settingsDecisionUseActionReviewName": [],
     "settingsDecisionUseActionReviewReads": [],
@@ -362786,6 +363235,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSecretsForgetRemovesThere": ["mac"],
     "settingsSecretsForgottenThere": ["mac"],
     "settingsSecretsHistoryExported": [],
+    "settingsSecretsKeptCustomApi": [],
     "settingsSecretsKeptDecisionModels": [],
     "settingsSecretsKeptForProgram": [],
     "settingsSecretsKeptLeftOver": [],

@@ -78,9 +78,12 @@ export async function asker(
   if (!bin) throw new Error("The task channel supplied no command folder.");
   const said: string[] = [];
   const run = async (...args: string[]) => {
+    // A refusal exits nonzero with its words on stdout, which execFile's own error leaves out.
     const { stdout } = await promisify(execFile)(join(bin, SECRETS_COMMAND), args, {
       env: { ...hostEnv(), ...shell.env, PATH: [...shell.path, hostEnv().PATH].join(":") },
       encoding: "utf8",
+    }).catch((error: Error & { stdout?: string }) => {
+      throw new Error(`${SECRETS_COMMAND} ${args[0]} refused: ${error.stdout || error.message}`);
     });
     said.push(stdout);
     return decode(stdout);

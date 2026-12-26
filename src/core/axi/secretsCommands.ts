@@ -88,23 +88,34 @@ function invalid(): never {
   throw new AxiError("The request is not valid. Use this command's --help.", "VALIDATION_ERROR");
 }
 
-/** This interface accepts a flat JSON string map; duplicate decoded keys refuse. */
-function mapping(raw: string): Record<string, string> {
+type TextMap = Record<string, string>;
+
+const isMap = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const stringsIn = (value: unknown): number =>
+  isMap(value)
+    ? Object.values(value).reduce<number>((count, one) => count + 1 + stringsIn(one), 0)
+    : 1;
+
+/**
+ * A JSON map whose values are all text, or, for the one key `nested` names, a
+ * map of text. JSON.parse keeps the last of two equal keys without a word, so
+ * fewer strings parsed than written means a duplicate, which refuses.
+ */
+function mapping(raw: string): TextMap;
+function mapping(raw: string, nested: string): Record<string, string | TextMap>;
+function mapping(raw: string, nested?: string): Record<string, unknown> {
   const parsed: unknown = JSON.parse(raw);
-  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) invalid();
-  const keys = new Set<string>();
+  if (!isMap(parsed)) invalid();
   // JSON.parse already checked syntax. Tokenize strings, skipping their escaped contents.
   const strings = raw.match(/"(?:[^"\\]|\\.)*"/g) ?? [];
-  if (strings.length !== Object.keys(parsed).length * 2) invalid();
-  for (let i = 0; i < strings.length; i += 2) {
-    const token = strings[i];
-    if (token === undefined) invalid();
-    const key = JSON.parse(token) as string;
-    if (keys.has(key)) invalid();
-    keys.add(key);
-  }
-  if (Object.values(parsed).some((value) => typeof value !== "string")) invalid();
-  return parsed as Record<string, string>;
+  if (strings.length !== stringsIn(parsed)) invalid();
+  const text = (value: unknown) => typeof value === "string";
+  for (const [key, value] of Object.entries(parsed))
+    if (!text(value) && !(key === nested && isMap(value) && Object.values(value).every(text)))
+      invalid();
+  return parsed;
 }
 
 const COMMANDS: Record<string, AxiCommand<SecretsConnection>> = {
@@ -222,7 +233,7 @@ const COMMANDS: Record<string, AxiCommand<SecretsConnection>> = {
       if (args.positional.length !== 1) invalid();
       let to: unknown;
       try {
-        to = mapping(String(args.flags["--to"]));
+        to = mapping(String(args.flags["--to"]), "with");
       } catch {
         invalid();
       }

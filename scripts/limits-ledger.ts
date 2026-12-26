@@ -432,6 +432,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "Automic Vault holds at most 1 MiB per secret; a larger value arrives unticked as too large and stays where it is",
     ),
   },
+  "src/core/secrets/keyPlaces.ts": {
+    SETTING_MAX: physical(
+      "a longer name, field or setting is refused as not valid; no service's address or client ID comes near it",
+    ),
+  },
   "src/core/secrets/bringJson.ts": {
     JSON_DEPTH_MAX: physical("invalid source; ask the tool for a flat object with the names to keep"),
   },
@@ -719,6 +724,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/shared/discord.ts": {
     DISCORD_MESSAGE_MAX: outside("the crew splits longer words into several messages"),
     DISCORD_READ_MAX: outside("the crew reads further with before, after or around"),
+  },
+  "src/core/integrations/providers/mcp/ownAppPlace.ts": {
+    CLIENT_ID_MAX: physical("the saved sign-in holds no longer client ID; the refusal asks for the app's own"),
   },
   "src/core/integrations/providers/mcp/store.ts": {
     SCOPE_MAX: outside(

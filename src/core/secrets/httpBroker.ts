@@ -102,6 +102,7 @@ export function httpSecretBroker(options: {
             else if (delivery.kind === "basic")
               sentHeaders.set(
                 "authorization",
+                // i18n-exempt: an HTTP header, never shown to a person
                 `Basic ${Buffer.from(`${delivery.user}:${value.toString("utf8")}`, "utf8").toString("base64")}`,
               );
             else form.set(delivery.name, value.toString("utf8"));

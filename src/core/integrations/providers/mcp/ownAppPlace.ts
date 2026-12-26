@@ -41,6 +41,7 @@ async function takesApp(
     "content-type": "application/x-www-form-urlencoded",
   };
   if (to.clientAuth === "client_secret_basic")
+    // i18n-exempt: an HTTP header, never shown to a person
     headers.authorization = `Basic ${Buffer.from(`${clientId}:${secret}`, "utf8").toString("base64")}`;
   else {
     form.set("client_id", clientId);

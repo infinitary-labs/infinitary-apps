@@ -21,6 +21,7 @@ import {
 } from "@shared/customApi";
 import type { CustomFileDefinition, CustomHomeConnection } from "@shared/customApiFile";
 import { customCheckRetry, customChecksAtOnce, runCustomChecks } from "@shared/customCheckPool";
+import { integrationsMcpKeyUnreadable } from "@shared/i18n/messages.generated";
 import type { WebSocket } from "ws";
 import type { AccountRef } from "../accounts/accountBackend";
 import {
@@ -1570,8 +1571,7 @@ function onOpenAiHost(baseUrl: string): boolean {
 class CustomKeyUnread extends CustomApiError {
   constructor() {
     super("credential");
-    this.message =
-      "Secrets could not give this connection its key. Open Settings, then Secrets, and try again.";
+    this.message = integrationsMcpKeyUnreadable();
   }
 }
 function refsOf(kept: CustomKept | undefined): string[] {

@@ -1,7 +1,6 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { forgeSignInStateSchema } from "@shared/forges";
 import { z } from "zod";
+import { readSaved, saveWhile, saveWhole } from "./savedFile";
 
 /**
  * The MCP servers the person added (docs/integrations.md, "Where it
@@ -109,7 +108,7 @@ export class McpServerStore {
   read(): McpSavedServer[] | undefined {
     let raw: string;
     try {
-      raw = readFileSync(join(this.root, MCP_FILE), "utf8");
+      raw = readSaved(this.root, MCP_FILE);
     } catch (error) {
       return (error as NodeJS.ErrnoException).code === "ENOENT" ? [] : undefined;
     }
@@ -144,7 +143,7 @@ export class McpServerStore {
    */
   private readNoResources(): Set<string> {
     try {
-      const raw = readFileSync(join(this.root, NO_RESOURCES_FILE), "utf8");
+      const raw = readSaved(this.root, NO_RESOURCES_FILE);
       return new Set(noResourcesSchema.parse(JSON.parse(raw)).servers);
     } catch {
       return new Set();
@@ -154,7 +153,7 @@ export class McpServerStore {
   /** Each server's destructive tools by its own names; a missing or unreadable file marks none. */
   private readDestructive(): Map<string, Set<string>> {
     try {
-      const raw = readFileSync(join(this.root, DESTRUCTIVE_FILE), "utf8");
+      const raw = readSaved(this.root, DESTRUCTIVE_FILE);
       return new Map(
         destructiveSchema
           .parse(JSON.parse(raw))
@@ -175,7 +174,6 @@ export class McpServerStore {
    * a group's standing rule unmarked.
    */
   write(servers: readonly McpSavedServer[]): void {
-    mkdirSync(this.root, { recursive: true, mode: 0o700 });
     const marked = servers.filter((server) => server.noResources).map((server) => server.id);
     const destructive = servers.flatMap((server) => {
       const tools = server.tools.filter((tool) => tool.destructive).map((tool) => tool.tool);
@@ -185,18 +183,9 @@ export class McpServerStore {
       ...server,
       tools: server.tools.map(({ destructive: _destructive, ...tool }) => tool),
     }));
-    if (destructive.length > 0) this.writeWhole(DESTRUCTIVE_FILE, { servers: destructive });
-    else rmSync(join(this.root, DESTRUCTIVE_FILE), { force: true });
-    this.writeWhole(MCP_FILE, { servers: kept });
-    if (marked.length > 0) this.writeWhole(NO_RESOURCES_FILE, { servers: marked });
-    else rmSync(join(this.root, NO_RESOURCES_FILE), { force: true });
-  }
-
-  private writeWhole(name: string, value: unknown): void {
-    const file = join(this.root, name);
-    const temp = `${file}.${process.pid}.tmp`;
-    writeFileSync(temp, `${JSON.stringify(value)}\n`, { mode: 0o600 });
-    renameSync(temp, file);
+    saveWhile(destructive.length > 0, this.root, DESTRUCTIVE_FILE, { servers: destructive });
+    saveWhole(this.root, MCP_FILE, { servers: kept });
+    saveWhile(marked.length > 0, this.root, NO_RESOURCES_FILE, { servers: marked });
   }
 }
 
@@ -334,7 +323,7 @@ export class McpSignInStore {
     this.unread = [];
     let raw: string;
     try {
-      raw = readFileSync(join(this.root, SIGN_INS_FILE), "utf8");
+      raw = readSaved(this.root, SIGN_INS_FILE);
     } catch (error) {
       return (error as NodeJS.ErrnoException).code === "ENOENT" ? [] : undefined;
     }
@@ -389,7 +378,7 @@ export class McpSignInStore {
 
   private readAccounts(): Map<string, string> {
     try {
-      const raw = readFileSync(join(this.root, ACCOUNTS_FILE), "utf8");
+      const raw = readSaved(this.root, ACCOUNTS_FILE);
       return new Map(
         accountsSchema.parse(JSON.parse(raw)).accounts.map((entry) => [entry.id, entry.account]),
       );
@@ -400,7 +389,7 @@ export class McpSignInStore {
 
   private readMarked(file: string): Set<string> {
     try {
-      const raw = readFileSync(join(this.root, file), "utf8");
+      const raw = readSaved(this.root, file);
       return new Set(markedSchema.parse(JSON.parse(raw)).servers);
     } catch {
       return new Set();
@@ -413,11 +402,10 @@ export class McpSignInStore {
    * earlier mark file, which the next write replaces.
    */
   write(signIns: readonly McpSavedSignIn[]): void {
-    mkdirSync(this.root, { recursive: true, mode: 0o700 });
     const accounts = signIns.flatMap((signIn) =>
       signIn.account ? [{ id: signIn.id, account: signIn.account }] : [],
     );
-    this.writeWhole(SIGN_INS_FILE, {
+    saveWhole(this.root, SIGN_INS_FILE, {
       signIns: [
         ...signIns.map(({ ownApp: _mark, rawKey: _raw, account: _account, ...signIn }) =>
           storedSignIn(signIn),
@@ -429,16 +417,7 @@ export class McpSignInStore {
       [OWN_APPS_FILE, signIns.filter((signIn) => signIn.ownApp)],
       [RAW_KEYS_FILE, signIns.filter((signIn) => signIn.rawKey)],
     ] as const)
-      if (marked.length > 0) this.writeWhole(file, { servers: marked.map((signIn) => signIn.id) });
-      else rmSync(join(this.root, file), { force: true });
-    if (accounts.length > 0) this.writeWhole(ACCOUNTS_FILE, { accounts });
-    else rmSync(join(this.root, ACCOUNTS_FILE), { force: true });
-  }
-
-  private writeWhole(name: string, value: unknown): void {
-    const file = join(this.root, name);
-    const temp = `${file}.${process.pid}.tmp`;
-    writeFileSync(temp, `${JSON.stringify(value)}\n`, { mode: 0o600 });
-    renameSync(temp, file);
+      saveWhile(marked.length > 0, this.root, file, { servers: marked.map((signIn) => signIn.id) });
+    saveWhile(accounts.length > 0, this.root, ACCOUNTS_FILE, { accounts });
   }
 }

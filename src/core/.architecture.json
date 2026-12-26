@@ -195,7 +195,7 @@
     {
       "name": "secrets",
       "path": "src/core/secrets",
-      "about": "Approved uses of the person's secrets",
+      "about": "Approved uses of the person's secrets, and the one list of places a kept secret can go",
       "group": "A crewmate's reach"
     },
     {
@@ -767,7 +767,7 @@
     {
       "from": "forge",
       "to": "secrets",
-      "why": "keeps each sign-in's lasting value as a hidden entry, spent through its broker"
+      "why": "keeps each sign-in's lasting value, typed or handed over from Secrets, as a hidden entry, spent through its broker"
     },
     {
       "from": "forge",
@@ -1182,7 +1182,7 @@
     {
       "from": "pi",
       "to": "secrets",
-      "why": "tells the crew about secrets"
+      "why": "tells the crew about secrets and takes a kept one as a custom connection's key"
     },
     {
       "from": "pi",
@@ -1387,7 +1387,7 @@
     {
       "from": "secrets",
       "to": "integrations",
-      "why": "hands a kept secret to a connection's program"
+      "why": "hands a kept secret to a connection's program or to an integration's key field"
     },
     {
       "from": "secrets",
@@ -1592,7 +1592,7 @@
     {
       "from": "decisions",
       "to": "secrets",
-      "why": "digests a decision's facts in canonical form"
+      "why": "digests a decision's facts in canonical form and keeps each decision model's key, typed or handed over"
     },
     {
       "from": "devices",
@@ -2067,7 +2067,7 @@
     {
       "from": "integrations",
       "to": "secrets",
-      "why": "passes secrets through their HTTP and program brokers"
+      "why": "passes secrets through their HTTP and program brokers and says which keys an integration takes from Secrets"
     },
     {
       "from": "pi",
@@ -2472,7 +2472,7 @@
     {
       "from": "usageReport",
       "to": "secrets",
-      "why": "keeps the reporting connection's header values and sends each batch through its broker"
+      "why": "keeps the reporting connection's header values, typed or handed over, and sends each batch through its broker"
     },
     {
       "from": "usageReport",

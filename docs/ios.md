@@ -517,7 +517,7 @@ A lone or marked card stays; an ordinary reply with another card declares its de
 Settings and browser doors name the computer where they must be used and send no action, and so do a Secrets card's own choices, which need the computer's confirmation, except a bring's Don't bring and Read it, which hand nothing out and are sent like any other choice.
 A Secrets use's approval card instead shows the phone's own Only this time and Not now,
 and Allow for this task when the home's `formats` lists the task kind and every use on the card can take it;
-a card that gives a secret to a connection shows its one Allow instead of both;
+a card that gives a secret to a connection or a key field shows its one Allow instead of both;
 the phone signs each allow with Face ID and sends Not now itself (`docs/secrets.md`,
 "Remote decisions").
 An ask to keep a secret draws one masked field per secret above its buttons (`PhoneSecretAsk`,

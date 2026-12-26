@@ -1,7 +1,6 @@
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
 import { z } from "zod";
 import type { IntegrationKeys } from "../../secrets";
+import { readSaved, saveWhile } from "./savedFile";
 import type { McpSavedSignIn } from "./store";
 
 const GIVEN_APPS_FILE = "mcp-given-apps.json";
@@ -99,8 +98,7 @@ export class McpGivenApps {
 
   private read(): McpGivenApp[] | undefined {
     try {
-      return fileSchema.parse(JSON.parse(readFileSync(join(this.root, GIVEN_APPS_FILE), "utf8")))
-        .apps;
+      return fileSchema.parse(JSON.parse(readSaved(this.root, GIVEN_APPS_FILE))).apps;
     } catch (error) {
       return (error as NodeJS.ErrnoException).code === "ENOENT" ? [] : undefined;
     }
@@ -108,14 +106,7 @@ export class McpGivenApps {
 
   private write(apps: McpGivenApp[]): void {
     if (!this.apps) throw new Error("The given apps file could not be read.");
-    const file = join(this.root, GIVEN_APPS_FILE);
-    if (apps.length === 0) rmSync(file, { force: true });
-    else {
-      mkdirSync(this.root, { recursive: true, mode: 0o700 });
-      const temp = `${file}.${process.pid}.tmp`;
-      writeFileSync(temp, `${JSON.stringify({ apps })}\n`, { mode: 0o600 });
-      renameSync(temp, file);
-    }
+    saveWhile(apps.length > 0, this.root, GIVEN_APPS_FILE, { apps });
     this.apps = apps;
   }
 }

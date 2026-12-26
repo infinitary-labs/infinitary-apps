@@ -121,10 +121,12 @@ export class KeyPlaces {
           .join("; ")}. Ask with a new id.`,
       };
     const other = Object.keys(to.with ?? {}).find((name) => !found.settings?.includes(name));
+    // i18n-exempt: served to the asking agent, which reads English
     if (other !== undefined) return refusedAt(found, `it has no setting ${other}`);
     const unread = (["name", "field"] as const).find(
       (one) => to[one] !== undefined && !found.reads?.includes(one),
     );
+    // i18n-exempt: served to the asking agent, which reads English
     if (unread !== undefined) return refusedAt(found, `it has no ${unread}`);
     const target = await found.find(to, caller);
     return "refused" in target ? refusedAt(found, target.refused) : target;

@@ -28,6 +28,7 @@ export function decisionPlace({
     gives: {
       create,
       on: () => on,
+      // i18n-exempt: the stand-in service's own words, never shown to a person
       shares: () => "Questions can include task details",
       given: () => {
         on = true;
@@ -44,7 +45,9 @@ export function decisionPlace({
         {
           door: {
             type: "choice",
+            // i18n-exempt: a test question for the stand-in model, never shown to a person
             instructions: "Which way?",
+            // i18n-exempt: a test question for the stand-in model, never shown to a person
             criteria: { left: "to the door", right: "away" },
             abstain: "unclear",
             version: "door1",

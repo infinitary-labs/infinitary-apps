@@ -119,7 +119,7 @@ function giveTool(
       place: Type.Optional(Type.String()),
       name: Type.Optional(Type.String()),
       field: Type.Optional(Type.String()),
-      with: Type.Optional(Type.Record(Type.String(), Type.String())),
+      with: Type.Optional(Type.Unsafe<Record<string, string>>({ type: "object" })),
       cancel: Type.Optional(Type.Boolean()),
     }),
     run: async (params) => {

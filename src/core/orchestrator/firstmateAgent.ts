@@ -430,7 +430,7 @@ export class FirstmateAgent {
       delivery: this.delivery,
       takeBacks: this.takeBacks,
       pictures: this.pictures,
-      announceLimitCut: () => this.announceLimitCut(),
+      announceLimitCut: () => this.events.announceLimitCut(),
       sourceFacts: (forCaptain) =>
         forCaptain ? this.sourceRead.forCaptain() : this.sourceRead.fresh(),
       runTurn: (...turn) => this.runTurn(...turn),
@@ -828,7 +828,7 @@ export class FirstmateAgent {
       return;
     }
     this.seat.serveInstructionsAt(admitted);
-    this.announceLimitCut();
+    this.events.announceLimitCut();
     // WI-13 (captain ruling D5): judgment where the captain is watching.
     admitted.setThinkingLevel(this.captainThinking);
     // The wake diet: a captain turn is never delayed and carries the pending
@@ -867,24 +867,6 @@ export class FirstmateAgent {
       pending.length > 0
         ? pending.map((row) => ({ id: row.id, attempts: row.attempts }))
         : undefined,
-    );
-  }
-
-  /**
-   * The turn about to be served opens with why the last one stopped, when
-   * the seat's own time limit cut it: the row is queued here, not at the
-   * cut, so it rides that turn instead of draining as a turn of its own.
-   */
-  private announceLimitCut(): void {
-    const limit = this.events.limitCut;
-    if (!limit) return;
-    this.events.limitCut = undefined;
-    // Always a new row: a second cut soon after the first is a fact of its own.
-    this.options.inbox.enqueue(
-      FIRSTMATE_RECIPIENT,
-      { facts: { kind: "turn-resumed", stopped: "time-limit", limit } },
-      undefined,
-      "agent",
     );
   }
 
@@ -1753,12 +1735,10 @@ export class FirstmateAgent {
    * One turn on the digest a seat move carries across (Q4 b,
    * `seatDigest.ts`): who it answered, the captain's words, the tools it
    * called and its closing words - capped, and never a turn's transcript.
-   * A turn the purge cuts ends after the purge emptied the digest, so it
-   * leaves no line.
    */
   private recordDigest(failed: boolean): void {
-    const seat = this.seat.boundSeat;
-    if (!seat || this.seat.forgetting) return;
+    const seat = this.seat.digestSeat;
+    if (!seat) return;
     const asked = this.heldWords();
     keepDigest(
       this.options.settings,

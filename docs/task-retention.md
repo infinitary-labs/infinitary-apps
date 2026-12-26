@@ -175,7 +175,8 @@ Nothing else of the old conversation reaches the next one either:
 a command it left running answers no one, now or at the next start (`CommandWaits.forgetAll`),
 a turn the purge cuts adds no line to the digest of recent turns,
 and the line about a turn its time limit cut goes unsaid.
-`src/core/orchestrator/firstmateOwnTurns.bounded.test.ts` runs the purge against every place such a message can be, and `src/core/orchestrator/commandWaits.test.ts` against every point of a command's run.
+`src/core/orchestrator/firstmateOwnTurns.bounded.test.ts` runs the purge against every place such a message can be,
+and `src/core/orchestrator/commandWaits.test.ts` against every point of a command's run.
 The Claude client's own copies under `~/.claude/projects/`, and under `projects/` in each Claude account's own folder, stay; the client sweeps those after 30 days (`docs/claude-client.md`).
 `src/core/tasks/closedTaskFiles.test.ts` holds the rule over a scratch userData.
 

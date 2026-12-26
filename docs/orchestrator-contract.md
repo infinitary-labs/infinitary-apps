@@ -9,15 +9,28 @@ Card authoring is `docs/card-authoring.md`; threads are `docs/card-threads.md`.
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - Contract revisions live in `src/core/prompts/contract-revisions/`, one file each; `FIRSTMATE_CONTRACT_VERSION` counts them, and that folder's README keeps the ledger through 4.72.
-  The first mate persona's pin lists its typed tools (`FIRSTMATE_TOOLS` in `src/core/session/tools.ts`, which `scripts/generate-self-source.mjs` reads and its test holds to the live tools), and a seat serves exactly those - no bash, no read/ls/grep/find, and no read of a project's folder, which only its commands hold.
-  While its runtime's switch is on, the seat serves them as commands through one tool instead, and the prompt, the tools' words, wakes and refusals name those commands (`docs/axi-commands.md`, "The first mate's commands"); write served text with the tool's name, through `seatTool` or `seatWords` where it is built as it is sent.
+  The first mate persona's pin lists its tools (`FIRSTMATE_TOOLS` in `src/core/session/tools.ts`,
+  which `scripts/generate-self-source.mjs` reads and its test holds to the live tools),
+  and a seat serves exactly those - no bash,
+  no read/ls/grep/find.
+  The seat serves them as commands through one tool,
+  and the prompt,
+  the tools' words,
+  wakes and refusals name those commands (`docs/axi-commands.md`,
+  "The first mate's commands");
+  write served text with the tool's name,
+  through `seatTool` or `inSeatCommands` where it is built as it is sent.
   The tools come from the one tool spec (`src/core/session/tools.ts`, runtime-neutral): each factory returns a bound tool (name, label, description, parameters, `run`, and optional `refusalHints`: words by top-level parameter that the shared argument check, `validateToolArgs`, adds when it refuses that parameter, so they cost the served schema nothing), `buildFirstmateTools` (`src/core/orchestrator/firstmateTools.ts`) binds them to the host, and each runtime generates its own tool from that one list - `piToolOf` (`src/core/pi/toolSpec.ts`) at the Pi session factory's boundary, `claudeToolsOf` (`src/core/claude/claudeTaskTools.ts`) for a Claude seat - so a new first mate tool is one entry both seats and the pin pick up.
   The offline readers keep their own lists of those tools, which the same change updates (`docs/dispatch-extractor.md` "Tests", `docs/replay-harness.md` "What it replays").
   The self-source test reads the live agent's list (`tests/helpers/firstmateTools.ts`) and holds both runtimes' generated names to the pin, and the stamp's `toolsSha` fingerprints every tool's name, description and schema (`firstmateAgent.provenance.test.ts` holds that each moves it), so a change to the tool words always shows in the record.
   A first mate tool rule lives in a tool description or a top-level parameter's, never only a nested one, because no app tool describes a nested parameter (`docs/claude-client.md`).
   The seat itself is backend-neutral (`src/core/orchestrator/seat.ts`, `docs/architecture.md` §2 "The seat seam"): the spec carries the binding, the spec tools and a per-backend resume, and a seat speaks `FmEvent`s plus `turn_closed`, so nothing in `src/core/orchestrator/` reads a Pi event.
   The answer move is answer-with-default: an answer that leaves the captain a step is ONE `decision` whose proposed step is its `default` action; one that leaves them none is a `note` naming the crew's next step; an active crewmate shows what the captain must see or decide on its own card, and the first mate acts on its report rather than relaying it; there is no seventh move, no propose tool, no recommendation kind.
-  While its runtime's switch is on, the first mate also reads a project's folder itself, through two read-only verbs, `infinitary-project-axi read` and `search`, which it holds as commands alone, never as typed tools (`src/core/pi/projectReadTools.ts`; `docs/axi-commands.md`, "The first mate's reads").
+  The first mate also reads a project's folder itself,
+  through two read-only verbs,
+  `infinitary-project-axi read` and `search` (`src/core/pi/projectReadTools.ts`;
+  `docs/axi-commands.md`,
+  "The first mate's reads").
   When it reads rather than hands the ask on is its judgment, said once in the read verb's description: an ask that names its files, or that a few reads settle, it answers itself; a wider survey, anything that changes a file and anything that needs a program run is an investigation or a build spawn.
   With the switch off it holds no read, and anything needing code, files, logs, git history, builds or reproduction is an investigation spawn (the standing rule in the prompt).
   On a task whose crewmate has a card open, the first mate's new `emit_card` is refused with "write on that card instead of a second one beside it", unless it is declared `answering` in a turn that read a message the captain typed in the main message box, and every emitter writes on an overlapping open card in place, its own or someone else's (`docs/card-threads.md`, "Shared cards"; no one-card-per-topic cap).
@@ -222,8 +235,10 @@ A rule that the core, a tool description and a parameter each stated is said onc
 
 The first mate's budget is derived: the 65,536-token floor, minus the 12,288 reserve, minus a promised 31,428-token conversation, is 21,820: the 19,772 its situational guides' move behind a read reached, raised by 2,048 until the AXI change brings the prompt back down.
 A crewmate's budget, for each runtime and kind of work, is derived from the same floor and reserve: the conversation is promised at least as much room as the fixed part takes, so the budget is half of what the floor leaves after the reserve, 26,624, and the captain raised that by 4,096 to 30,720 after per-task notes were counted and by a further 3,072 to 33,792 when the next trim stopped short of 90%, which leaves the conversation 19,456.
-The budget measures the typed tools, the larger of the two ways the first mate is served.
-A crewmate's reading counts what its session on tools is served: the typed tools it holds (`servedAsTools`) and, for a command-only tool such as `sql`, the shell note that names it (`commandOnlyNote`), never that tool's schema.
+The first mate's reading counts every one of its tools' schemas,
+though its session is served them as commands and pays less:
+the served size is the seat summary point's to read ("The first mate's commands" in `docs/axi-commands.md`).
+A crewmate's reading counts what its session is served: the prompt with its commands note (`appCommandsNote`) and the schemas of the tools it still holds by name, never a bridged tool's schema.
 `tests/helpers/promptBudget.ts` is the one measurement both read.
 Each budget has two lines (`docs/testing.md`, "The prompt budget's two lines").
 `tests/firstmate-fixed-context.test.ts` and `tests/crewmate-fixed-context.test.ts` fail a change only past the hard line: a quarter over the first mate's budget, 24,715, and one and a half times a crewmate's raised budget, 50,688.

@@ -1124,7 +1124,7 @@ export async function runEvaluation(
                 let images: ToolOutput["images"];
                 let hostText: string | undefined;
                 // The app tool a stand-in shell call reached, which the call is recorded and
-                // scored as (docs/account-evaluation.md, "Tools or commands").
+                // scored as (docs/account-evaluation.md, "The app's tools as commands").
                 let called = { name: tool.name as string, args: args as unknown };
                 let shell: ReturnType<typeof shellCallOf>;
                 // Each tool a stand-in line reached, in order, with its own result: a line may

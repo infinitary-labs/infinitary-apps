@@ -173,7 +173,7 @@ test("stable and alpha share Knowledge reads, tools, citations and purge", async
     const alpha = await launch(userDataDir, ALPHA, mockProvider);
     try {
       const requests = await say(alpha, KNOWLEDGE_FACT_PROMPT_MARKER);
-      // An alpha's first mate holds its tools as commands (docs/axi-commands.md, "The switch").
+      // The first mate holds its tools as commands (docs/axi-commands.md, "Served as commands").
       expect(firstmateToolNames(requests[0] ?? "")).toEqual(
         expect.arrayContaining(["knowledge", "record_knowledge"]),
       );

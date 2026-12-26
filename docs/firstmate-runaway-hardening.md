@@ -49,7 +49,7 @@ the turn reads that it is still running and goes on,
 the command goes on by itself,
 and its answer or refusal arrives once,
 as a `command-answered` wake on the first mate's lane.
-`CommandWaits` (`src/core/orchestrator/commandWaits.ts`) wraps every tool `buildFirstmateTools` serves, so typed tools and commands are bounded alike.
+`CommandWaits` (`src/core/orchestrator/commandWaits.ts`) wraps every tool `buildFirstmateTools` serves, so every command is bounded.
 
 - **It is never run twice because its first answer was late.**
   While a command runs outside its turn, and until its wake is handed to a turn, the same call runs nothing: it reads that the command still runs, or takes the answer in place of the wake.
@@ -144,9 +144,23 @@ as its context grows ("The first mate's own point" below),
 or before the context reaches a price step in the model's listed prices (`inputTokensAbove`),
 where every input token costs more,
 when that comes sooner.
-A crewmate served the app's tools as commands (`docs/axi-commands.md`, "The switch") carries fewer tokens than one served them as tools, so under Automatic its point comes sooner by the difference, read from what its own session was served: each bridged tool's name, description and schema, less the command lines served in their place, at four characters a token (`unservedToolTokens`, `automaticCompaction`).
-The first mate served commands (`docs/axi-commands.md`, "The first mate's commands") does the same on Claude and on Pi: its point comes sooner by the typed tools and prompt a seat served tools would be sent, less its command tool, `read_more` and the prompt that lists the commands (`seatUnservedToolTokens`), about 9,000 tokens at four characters a token.
-Each then summarizes after the same work as a session served tools,
+A crewmate is served the app's tools as commands (`docs/axi-commands.md`,
+"Served as commands"),
+which take fewer tokens than the tools served by name would,
+so under Automatic its point comes sooner by the difference,
+read from what its own session was served:
+each bridged tool's name,
+description and schema,
+less the command lines served in their place,
+at four characters a token (`unservedToolTokens`,
+`automaticCompaction`).
+The first mate (`docs/axi-commands.md`,
+"The first mate's commands") does the same on Claude and on Pi:
+its point comes sooner by what its tools would take served by name,
+less its command tool,
+`read_more` and the prompt that lists the commands (`seatUnservedToolTokens`),
+about 9,000 tokens at four characters a token.
+Each then summarizes after about the same work as before commands,
 and its smaller start holds on every call;
 a price step stays where it is,
 since it prices the tokens actually sent,

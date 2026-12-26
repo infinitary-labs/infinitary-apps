@@ -21,9 +21,17 @@ A real guard that grows stronger then meets the same valid input it meets in use
   Every call a stand-in model makes (`ScriptedCall`, `tests/helpers/scriptedCalls.ts`: the mock provider, `scriptFirstmateTurn`, the Ollama fixture through `nativeCall`, the Claude seat harness) takes its name and arguments from the tools the app actually serves - the first mate's as `FirstmateAgent` builds them, `CREWMATE_TOOLS`, the coding builtins - and an `app_change` value from its action-catalog line.
   A retired tool, argument or action fails `pnpm typecheck` in the PR checks, not only the Mac e2e run.
   Write a call where the type reaches it (a typed array, `satisfies ScriptedCall`), never as a widened `{ name: string }`.
-  A scenario names the app's tools, and the stand-in sends each as the command its session is served (`docs/axi-commands.md`), through the request's command tool where it offers one and a crewmate's shell otherwise.
-  That one translation is `appCommandLine` (`tests/helpers/scriptedCalls.ts`), which the mock provider and `nativeCall` both write through; a call the request offers by its own name goes out as written.
-  The readers match it: `calledTool` and `toolCallCount` count a command as a call of the tool it runs, `providerToolCalls` reads it as that call with its arguments, and `firstmateToolNames` and `crewmateToolNames` read the tools a request's instructions list (`tests/e2e/providerRequest.ts`; `tests/mockProvider.readers.test.ts`).
+  A scenario names the app's tools,
+  and the stand-in sends each as the command its session is served (`docs/axi-commands.md`),
+  through the request's command tool where it offers one and a crewmate's shell otherwise.
+  That one translation is `appCommandLine` (`tests/helpers/scriptedCalls.ts`),
+  which the mock provider and `nativeCall` both write through;
+  a call the request offers by its own name goes out as written.
+  The readers match it:
+  `calledTool` and `toolCallCount` count a command as a call of the tool it runs,
+  `providerToolCalls` reads it as that call with its arguments,
+  and `firstmateToolNames` and `crewmateToolNames` read the tools a request's instructions list (`tests/e2e/providerRequest.ts`;
+  `tests/mockProvider.readers.test.ts`).
   A tool's answer reads as its command prints it.
 - **A deliberately invalid input is its own named refusal test.**
   A wrong or missing title, a head this Mac lacks, a moved head and failing checks each have a case in `settle-effects.spec.ts` and `tests/githubStub.test.ts`, never an accidentally malformed happy path.

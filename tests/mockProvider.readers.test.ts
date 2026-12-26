@@ -9,6 +9,7 @@
 import { frameServedInput } from "@shared/servedFrame";
 import { encode } from "@toon-format/toon";
 import { describe, expect, it } from "vitest";
+import { shapeAppToolAnswer } from "../src/core/axi/appToolAnswers";
 import { SEAT_COMMAND_TOOL_NAME, seatCommandsNote } from "../src/core/axi/seatCommands";
 import { BROWSER_COMMAND } from "../src/core/browser/commandWords";
 import {
@@ -51,6 +52,7 @@ import {
   spawnedTaskOf,
   toolCallCount,
 } from "./e2e/providerRequest";
+import { asScripted } from "./e2e/scriptedView";
 import { firstmateTools } from "./helpers/firstmateTools";
 
 /** A chat-completions tool loop's two legs, as Pi sends them. */
@@ -242,7 +244,7 @@ describe("calledTool reads a first mate's command as a call of the tool it runs"
 
 // Intent: INF-15554's brief: "Make providerToolCalls in tests/e2e/providerRequest.ts read a first
 // mate's command lines as the calls they run, as firstmateToolNames and calledTool do", since a
-// release build now serves a Claude first mate commands (docs/axi-commands.md, "The switch").
+// release build now serves a Claude first mate commands (docs/axi-commands.md, "Served as commands").
 describe("providerToolCalls reads a first mate's command as the call it runs", () => {
   const ask = { role: "user", content: "file the gauge repair" };
   const line = (command: string, id: string) => [
@@ -883,5 +885,59 @@ describe("newestOpenAsk names the message the served turn carries", () => {
     expect(
       newestOpenAsk(served(complete([inTurn, earlier]), changes({ removed: ["5ca3c26b"] }))),
     ).toBeUndefined();
+  });
+});
+
+// Intent: INF-15557's ask, "Give the scripted stand-in model one translation that writes each
+// scripted typed call as the command line the session is served": the scripts keep reading a
+// call and its answer as its tool gives them, whatever shape the command prints.
+describe("asScripted reads a command a script's call was written as back as that call", () => {
+  const RUNS = {
+    status: 200,
+    ok: true,
+    body: { workflow_runs: [{ id: 7, status: "completed", conclusion: "failure" }] },
+  };
+  const read = {
+    path: "/repos/acme/site/actions/runs",
+    fields: ["workflow_runs.id", "workflow_runs.status"],
+  };
+  /** What `infinitary-forge-axi read` prints of the read's answer in a Pi crewmate's shell. */
+  const printed = () => {
+    const shaped = shapeAppToolAnswer(
+      "infinitary-forge-axi",
+      "read",
+      "github_read",
+      read,
+      JSON.stringify(RUNS),
+    );
+    return `exit 0\n${encode({ ...shaped.data, help: ["Read one run by its id"] })}\n`;
+  };
+
+  it("names the call's tool and gives the answer its tool gave, with no exit code or help", () => {
+    const body = JSON.stringify({
+      messages: [
+        { role: "user", content: "find the failed run" },
+        chatCall("bash", {
+          command: `infinitary-forge-axi read --input '${JSON.stringify(read)}'`,
+        }),
+        chatResult(printed()),
+      ],
+    });
+    expect(printed()).not.toContain('"workflow_runs"');
+    const scripted = asScripted(body);
+    expect(providerToolCalls(scripted)).toEqual([{ name: "github_read", args: read }]);
+    const { messages } = JSON.parse(scripted) as { messages: { content: string }[] };
+    expect(JSON.parse(messages[2]!.content)).toEqual(RUNS);
+  });
+
+  it("leaves a line a script wrote with flags, and its answer, as they were", () => {
+    const body = JSON.stringify({
+      messages: [
+        { role: "user", content: "find the failed run" },
+        chatCall("bash", { command: "infinitary-forge-axi read --path /repos/acme/site" }),
+        chatResult(printed()),
+      ],
+    });
+    expect(asScripted(body)).toBe(body);
   });
 });

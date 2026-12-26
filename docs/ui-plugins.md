@@ -466,7 +466,7 @@ The typed reads stay for now; retiring them, one at a time once their consumers 
 ### Agents' queries
 
 The first mate and crewmates count, group and join across the record with `infinitary-task-axi sql --query "<one SELECT>" [--param <value> ...] [--out <file>]` (`src/core/pi/sqlTool.ts`, `src/core/sql/agentSql.ts`).
-It is a command only, never a typed tool: every crewmate but an unsafe data reader holds it, and the first mate where its seat serves commands.
+Every crewmate but an unsafe data reader holds it, and the first mate.
 A query reads every published view but `v_feed_v1`, which holds the captain's recent words to the first mate (`SQL_AGENT_VIEWS`, `src/shared/sql.ts`), each by its plain name.
 Concise help names the views, and `--help --full` gives their columns.
 A refusal of a view names the views a query may read, and a refusal of a column names the columns of each view the query's text names (`SqlEngine.refusalFor`).

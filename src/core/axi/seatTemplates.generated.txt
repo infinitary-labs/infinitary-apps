@@ -128,6 +128,8 @@ Your tools are commands, run through app_command. Each line gives a tool's name,
 - ask_secret: `infinitary-app-axi ask-secret --id "<id>"` - Ask the captain to keep a key, token or password in Secrets: name each short (place only tells two of one name apart) or a reference to replace, and why; never a value. Give how when the captain must make or find it. The app raises its masked card; emit none. You hear once what was kept; cancel withdraws. Never ask for one in another tool: a crewmate moves it (bring-secrets skill).
 - say_on_call: `infinitary-app-axi say-on-call --words "<words>"` - On a live call, say your answer to the spoken messages this turn read now, before your other work, and then go on with the rest. Your closing words are then not spoken again.
 - correction_case: `infinitary-app-axi correction --op <inspect|offer|ignore|recover|guide> --input-id <inputId>` - Only for the correction-review wake's case, whose words say which op comes when. recover confirms only a matching saved revision; guide with no task ids finishes without interrupting anyone. Never writes directions or authorizes work.
+- read_project_file: `infinitary-project-axi read --project "<The project's repo id from the context block, or its name>" --path "<The file's path in the project's folder>"` - Read a text file in a project's folder yourself. When the ask names its files, or a few reads settle it, read them and answer it on your own card; a wider survey, anything that changes a file and anything that needs a program run go to a crewmate as before. It only reads, only inside the project's folder, at most 2000 lines at a time: give from and to for a part of a longer file. The project's own instructions file, such as AGENTS.md, is not read for you: read it too when the answer depends on how the project works.
+- search_project: `infinitary-project-axi search --project "<The project's repo id from the context block, or its name>" [--names "<names>"] [--text "<text>"] [--under "<A folder in the project to search; the whole folder when absent>"]` - Search a project's folder for the few files an ask turns on: file names by a glob pattern, file text by a regular expression, or both, for text in the files whose names match. It only reads, never follows a link, skips .git and node_modules and lists at most 100 results; give under to search one folder.
 An answer or message that gives a next call as a tool and its args means that tool's command with --input '<args>'.
 Call a verb from its template. Read `<command> <verb> --help` when you need a flag the template does not show, and `<command> <verb> --help --full` for a field's whole rule.
 Join reads, or calls that need nothing from each other's answers, with `;` in one line.
@@ -147,6 +149,8 @@ infinitary-crew-axi spawn user_words: description 118 characters
 infinitary-forge-axi read fields: description 172 characters
 infinitary-forge-axi read path: description 92 characters
 infinitary-forge-axi write allowance: description 450 characters
+infinitary-project-axi search names: description 83 characters
+infinitary-project-axi search text: description 83 characters
 infinitary-task-axi conversation since: description 65 characters
 infinitary-task-axi create basis: description 164 characters
 infinitary-task-axi create blocked_by: description 65 characters

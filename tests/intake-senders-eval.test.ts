@@ -14,7 +14,7 @@ vi.mock("../src/core/utilityQos", async (importOriginal) =>
 describe("thank-you sender evaluation preparation", () => {
   // Intent: INF-10453 - at 9 requests INF-10405's runs cut three of the four thank-you senders before
   // their report on both runtimes. Each sender asks for 16, the most a builder case may, and the
-  // module's run ceiling holds all four at that allowance in the tools arm, whose prompts are larger.
+  // module's run ceiling holds all four at that allowance.
   it("plans every thank-you sender its full 16 requests within the module's run ceiling", async () => {
     const root = scratchDir("intake-senders-plan-");
     const measured: { role: "builder" | "firstmate"; bytes: number; maxCalls?: number }[] = [];

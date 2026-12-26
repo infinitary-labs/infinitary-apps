@@ -27,17 +27,17 @@ import {
 import { crewmateToolDelegate } from "./helpers/crewmateToolDelegate.ts";
 import { scratchDir } from "./helpers/scratchDirs.ts";
 
-// Three client starts in turn (one recorded session, two forks of it); the boxed client starts in
+// Two client starts in turn (one recorded session and a fork of it); the boxed client starts in
 // about 2 s on the Linux checks (claudeCrewAgents), so 40 s as claudeCrewContract sizes four.
 vi.setConfig({ testTimeout: 40_000 });
 
 /**
  * Intent: INF-9584's approved plan (part eval-gate) measures the command form by forking a real
- * Claude crewmate session in the words the command switch serves. The client resumes a session on
+ * Claude crewmate session in the words a commands seat is served. The client resumes a session on
  * the system prompt and tool list its `prompt_snapshot` recorded, not on the ones it is handed
  * (docs/claude-client.md), so this runs the next-call driver on the client the product would run,
- * boxed against a local stub API, over a session that client recorded itself: the commands fork's
- * request must carry the switch's words and no bridged tool, and the tools fork's the recorded ones.
+ * boxed against a local stub API, over a session that client recorded itself: the fork's
+ * request must carry the commands' words and no bridged tool.
  */
 
 const MODEL = "claude-haiku-4-5";
@@ -56,8 +56,8 @@ afterAll(async () => {
 });
 
 /**
- * A crewmate session the boxed client records in a task's worktree, as the app runs one: a progress
- * note, a read of the run, an answer.
+ * A crewmate session the boxed client records in a task's worktree, holding the app's tools by name
+ * as the sessions this evaluation reads do: a progress note, a read of the run, an answer.
  */
 async function recordedSession(home: string, executable: string) {
   const configDir = join(home, ".claude");
@@ -90,7 +90,7 @@ async function recordedSession(home: string, executable: string) {
     records: () => store,
   });
   const { calls: _calls, ...delegate } = crewmateToolDelegate();
-  const spec = crewmateSessionSpec(
+  const { appCommands = [], ...spec } = crewmateSessionSpec(
     paths,
     {
       ...delegate,
@@ -116,7 +116,7 @@ async function recordedSession(home: string, executable: string) {
     writeAnthropicToolUse(res, 0, call);
     finishAnthropicStream(res, "tool_use", 7);
   });
-  const session = await factory.open(spec);
+  const session = await factory.open({ ...spec, tools: [...spec.tools, ...appCommands] });
   await session.prompt("Find why the site's check failed.");
   const sessionId = session.sessionId;
   session.dispose();

@@ -32,7 +32,7 @@ import { shownCard } from "./stack";
  * INF-14533's answer `claude-release`: a release build serves Claude crewmates the app's tools
  * as commands; INF-15553's answer `switch-now` serves them to a Claude first mate there too, and
  * to a Pi one since INF-16711's rerun passed. The app runs at the repository's own version, which
- * is no alpha, and reads the shipped switch (docs/axi-commands.md, "The switch"). The crewmate's
+ * is no alpha, and serves every seat commands (docs/axi-commands.md, "Served as commands"). The crewmate's
  * report crosses the real Claude client's shell and the task command channel to land on its task.
  */
 

@@ -146,7 +146,7 @@ function isCrewmateTurn(kind: IntakeCase["turn"]["kind"]): boolean {
 
 /**
  * A thank-you send task's request allowance (`scripts/evals/intakeSenders.ts`), the most a builder
- * case may ask. At 9, INF-10405's runs cut three of the four senders in both arms on both runtimes
+ * case may ask. At 9, INF-10405's runs cut three of the four senders on both runtimes
  * before their report: a send reads its waiting tasks' work, the tag and its release, checks each
  * draft, writes each thank-you and reports.
  */

@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { AppDatabase } from "./db";
+import { indexedBy } from "./indexReadiness";
 import { prepared } from "./statements";
 
 /** One conversation, independent of the task's mutable resume pointer. */
@@ -27,6 +28,9 @@ export type MovedTaskSession = {
   deviceId: string;
   ranAt: number;
 };
+
+/** A conversation that ran on another computer than the home, as `task_sessions_elsewhere` holds them. */
+export const RAN_ELSEWHERE = `device_id <> '${LOCAL_MACHINE_ID}'`;
 
 /** Only TaskService writes this table. Resuming a conversation never adds another row. */
 export class TaskSessionStore {
@@ -111,28 +115,44 @@ export class TaskSessionStore {
   }
 
   /**
-   * One provider's conversations of every task that ran on more than one
-   * computer, each with the computer it was on. A row names that computer as
-   * it was known then, the home by `LOCAL_MACHINE_ID` wherever the first
-   * mate lived: it tells that a task moved, never surely where a file is.
+   * One provider's conversations of every task that ran on another computer
+   * than the one it runs on now, each with the computer it was on. A row
+   * names that computer as it was known then, the home by
+   * `LOCAL_MACHINE_ID` wherever the first mate lived: it tells that a task
+   * moved, never surely where a file is. So one conversation elsewhere tells
+   * of a task back at the home only where `computers`, the home's list now,
+   * still names that computer: any other name may be the home's own from
+   * before a first mate's move.
    */
-  ofMovedTasks(provider: string): MovedTaskSession[] {
+  ofMovedTasks(provider: string, computers: readonly string[]): MovedTaskSession[] {
     return prepared(
       this.db,
       // i18n-exempt: SQL, never shown to a person
-      `SELECT task_id AS taskId, conversation, COALESCE(device_id, @here) AS deviceId,
-         last_at AS ranAt
-       FROM task_sessions
-       WHERE COALESCE(provider, @provider) = @provider AND task_id IN (
-         SELECT task_id FROM task_sessions
-         GROUP BY task_id HAVING COUNT(DISTINCT COALESCE(device_id, @here)) > 1
+      `WITH away AS (
+         SELECT task_id FROM task_sessions ${indexedBy(this.db, "task_sessions_elsewhere")}
+         WHERE device_id > '' AND ${RAN_ELSEWHERE}
          UNION
-         SELECT moved.task_id FROM task_sessions moved
-         JOIN task_execution runs ON runs.task_id = moved.task_id
-         WHERE COALESCE(moved.device_id, @here) <> runs.device_id
+         SELECT task_id FROM task_execution ${indexedBy(this.db, "task_execution_device")}
+         WHERE device_id > ''
        )
-       ORDER BY task_id, opened_at, conversation`,
-    ).all({ provider, here: LOCAL_MACHINE_ID }) as MovedTaskSession[];
+       SELECT ran.task_id AS taskId, ran.conversation,
+         COALESCE(ran.device_id, @here) AS deviceId, ran.last_at AS ranAt
+       FROM away
+       CROSS JOIN task_sessions ran ON ran.task_id = away.task_id
+       LEFT JOIN task_execution runs ON runs.task_id = ran.task_id
+       WHERE COALESCE(ran.provider, @provider) = @provider AND (
+         COALESCE(ran.device_id, @here) <> COALESCE(runs.device_id, CASE
+           WHEN ran.device_id IN (SELECT value FROM json_each(@computers)) THEN @here END)
+         OR EXISTS (
+           SELECT 1 FROM task_sessions other WHERE other.task_id = ran.task_id
+             AND COALESCE(other.device_id, @here) <> COALESCE(ran.device_id, @here)
+         )
+       )`,
+    ).all({
+      provider,
+      here: LOCAL_MACHINE_ID,
+      computers: JSON.stringify(computers),
+    }) as MovedTaskSession[];
   }
 
   /** One task's conversations, gone with a spawn that never ran. */

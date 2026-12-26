@@ -22,7 +22,8 @@ import { TaskService } from "../tasks/taskService";
  * on before it moved to another one, the first mate's computer included."
  *
  * The rule, over every walk of two or three stays across the home and two
- * computers that run work: a passage in the client's files of a conversation
+ * computers that run work, whether or not the task has opened a conversation
+ * in the last one yet: a passage in the client's files of a conversation
  * a task left on a computer is replaced there exactly when it is due, once
  * that computer is in reach, and never while that conversation is open there.
  */
@@ -92,8 +93,8 @@ function moveTask(tasks: TaskService, from: string, to: string): void {
   });
 }
 
-/** A task that ran its stays in `walk`, one conversation in each, and one that never moved off the studio. */
-function moved(walk: readonly string[]) {
+/** A task that ran its stays in `walk`, one conversation in each but a last one not `opened` yet, and one that never moved off the studio. */
+function moved(walk: readonly string[], opened = true) {
   let recordedAt = READ_AT;
   const tasks = new TaskService({
     db: openInMemoryDatabase(),
@@ -115,18 +116,16 @@ function moved(walk: readonly string[]) {
       status: "running",
       ...(place === HOME ? {} : { deviceId: place }),
     });
-  const stays = walk.map((place, stay) => {
+  const stays = walk.flatMap((place, stay) => {
     const before = walk[stay - 1];
     if (before) moveTask(tasks, before, place);
+    const left = stay < walk.length - 1;
+    if (!left && !opened) return [];
     recordSession(tasks, TASK, sessionOf(stay), place);
     // The home keeps a copy of every conversation, wherever it ran.
     put(join(home.homeData, "crewmates", TASK, "sessions", `${sessionOf(stay)}.jsonl`), LINES);
-    return {
-      place,
-      session: sessionOf(stay),
-      left: stay < walk.length - 1,
-      files: clientFiles(terminalAt(place), sessionOf(stay)),
-    };
+    const session = sessionOf(stay);
+    return [{ place, session, left, files: clientFiles(terminalAt(place), session) }];
   });
   recordSession(tasks, STAYED, sessionOf(8), "studio");
   // Neither is a moved task's: a conversation still where it ran, which its own pass cleans, and another program's.
@@ -157,23 +156,32 @@ const held = (files: readonly string[]) =>
 const all = (files: readonly string[], texts: boolean[]) => files.map(() => texts);
 const WHOLE = [true, true, false, true];
 
+const LAST = ["opened", "not opened yet"] as const;
+type Case = {
+  walk: string[];
+  last: (typeof LAST)[number];
+  when: keyof typeof PASSES;
+  there: (typeof MEANWHILE)[number];
+};
 const CASES = WALKS.flatMap((walk) =>
-  Object.keys(PASSES).flatMap((when) => MEANWHILE.map((there) => ({ walk, when, there }))),
-) as { walk: string[]; when: keyof typeof PASSES; there: (typeof MEANWHILE)[number] }[];
+  LAST.flatMap((last) =>
+    Object.keys(PASSES).flatMap((when) => MEANWHILE.map((there) => ({ walk, last, when, there }))),
+  ),
+) as Case[];
 
 describe("words from outside in the Claude client's files of a conversation a task left as it moved", () => {
   it.each(CASES)(
-    "after $walk, with a computer it left $there, go exactly when due: $when",
-    async ({ walk, when, there }) => {
+    "after $walk, the last $last, with a computer it left $there, go exactly when due: $when",
+    async ({ walk, last, when, there }) => {
       const pass = PASSES[when];
-      const { home, computers, stays, others } = moved(walk);
+      const { home, computers, stays, others } = moved(walk, last === "opened");
       const left = stays.filter((stay) => stay.left);
       const leftOnWork = left.filter(({ place }) => place !== HOME);
       const due = [pass.older, pass.later, !pass.older, true];
       for (const at of computers) {
         if (there === "out of reach") at.inReach = false;
-        const last = leftOnWork.findLast(({ place }) => place === at.id);
-        if (there === "still in it" && last) at.open.set(TASK, last.session);
+        const latest = leftOnWork.findLast(({ place }) => place === at.id);
+        if (there === "still in it" && latest) at.open.set(TASK, latest.session);
       }
 
       if ("now" in pass) home.clock.now = pass.now;
@@ -207,7 +215,7 @@ describe("words from outside in the Claude client's files of a conversation a ta
       for (const { files } of left) expect(held(files)).toEqual(all(files, due));
 
       // The conversation it is in now has its own pass, which a delete runs at the home too.
-      const current = stays.at(-1)?.files ?? [];
+      const current = stays.find((stay) => !stay.left)?.files ?? [];
       const own = walk.at(-1) === HOME && "deletes" in pass;
       expect(held(current)).toEqual(all(current, own ? due : WHOLE));
       expect(held(others)).toEqual(all(others, WHOLE));

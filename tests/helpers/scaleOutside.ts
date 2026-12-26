@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { encodeClaudeProjectDir } from "@core/claude/claudeTranscript";
+import { homeSetAsideWords } from "@core/homeMove/outsideWordsSetAsideHome";
 import { hostEnv } from "@core/hostEnv";
 import {
   ClaudeFiles,
@@ -13,11 +14,21 @@ import {
 } from "@core/integrations";
 import { McpServerStore } from "@core/integrations/providers/mcp/store";
 import type { AppPaths } from "@core/paths";
+import { LOCAL_MACHINE_ID } from "@core/session/session";
+import type { AppDatabase } from "@core/storage/db";
+import { TaskSessionStore } from "@core/storage/taskSessionStore";
 import type { TaskService } from "@core/tasks/taskService";
 import { atUtilityQos } from "@core/utilityQos";
 import { fencedAnswer } from "@shared/outsideData";
+import {
+  LEFT_CLAUDE_WORDS_CHANGE,
+  type MovedConversation,
+  SET_ASIDE_WORDS_CHANGE,
+} from "@shared/outsideWordsSetAside";
+import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { expect, vi } from "vitest";
 import type { scaleMeter } from "./scaleWork";
+import { seedOutsideCensus } from "./statementCheck";
 
 type Meter = ReturnType<typeof scaleMeter>;
 
@@ -183,4 +194,71 @@ export async function measureLogins(
   } finally {
     builds.mockRestore();
   }
+}
+
+/** The closed tasks that ran on the work computer before the home. */
+const MOVED = 3;
+
+// INF-18567: each hour's pass over what moved tasks left in the Claude
+// client's files, a few of them among closed tasks that never moved.
+export async function measureMoved(
+  { measure }: Meter,
+  paths: AppPaths,
+  db: AppDatabase,
+  tasks: TaskService,
+  closed: number,
+  workComputer: string,
+) {
+  const sessions = new TaskSessionStore(db);
+  const ran = (index: number, stay: number, device: string) => {
+    const conversation = `${index.toString(16).padStart(8, "0")}-1ae0-4fc3-b4e1-3c8a1780741${stay}`;
+    sessions.record(`closed-${index}`, {
+      conversation,
+      resume_token: conversation,
+      file: `${conversation}.jsonl`,
+      computer: null,
+      device_id: device,
+      provider: CLAUDE_PROVIDER_ID,
+      model: "claude-opus-5",
+      account_id: null,
+      opened_at: Date.now(),
+      last_at: Date.now(),
+      began: "start",
+    });
+  };
+  seedOutsideCensus(
+    db,
+    db.transaction(() => {
+      for (let index = 0; index < MOVED; index += 1) ran(index, 0, workComputer);
+      for (let index = 0; index < closed; index += 1) ran(index, 1, LOCAL_MACHINE_ID);
+    }),
+  );
+  let named: readonly MovedConversation[] = [];
+  const setAside = homeSetAsideWords(
+    paths.userData,
+    {
+      inReach: () => true,
+      version: () => ({
+        contract: "1.0.0",
+        takesWork: true,
+        changes: [SET_ASIDE_WORDS_CHANGE, LEFT_CLAUDE_WORDS_CHANGE],
+      }),
+      ask: async (_deviceId, _channel, args) => {
+        [{ left: named }] = args as [{ left: MovedConversation[] }];
+        return { tasks: [] };
+      },
+    },
+    { list: () => [{ id: workComputer, kind: "work", name: "Work computer" }] },
+    () => Date.now(),
+    { terminalFolder: () => join(paths.userData, ".claude") },
+    tasks,
+  );
+  await measure("moved tasks' conversations", async () => {
+    await setAside.sweep({
+      kinds: [{ label: "google-data", until: Date.now(), note: "[Google content deleted]" }],
+      legacy: [],
+    });
+    return MOVED;
+  });
+  expect(named).toHaveLength(2 * MOVED);
 }

@@ -34,7 +34,7 @@ import { computerSelectors } from "./helpers/accountSelectors";
 import { freshDatabase } from "./helpers/database";
 import { fakeBinding, fakeSessionFactory } from "./helpers/fakeSession";
 import { lineGrowth, measureBatches } from "./helpers/scaleBatches";
-import { measureLogins, measureTracker } from "./helpers/scaleOutside";
+import { measureLogins, measureMoved, measureTracker } from "./helpers/scaleOutside";
 import { measureProjects } from "./helpers/scaleProjects";
 import { growth, liveDebt, scaleMeter } from "./helpers/scaleWork";
 import { scratchDir } from "./helpers/scratchDirs";
@@ -652,6 +652,7 @@ async function sample(large: boolean, closed: number) {
     await measureProjects(meter, db, paths, repos, tasks, large ? LONG.projects : 2);
     await measureTracker(meter, paths, large);
     await measureLogins(meter, paths, tasks, large);
+    await measureMoved(meter, paths, db, tasks, closed, WORK_COMPUTER);
     console.info(
       "scale",
       JSON.stringify(

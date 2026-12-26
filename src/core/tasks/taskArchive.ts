@@ -54,9 +54,9 @@ export class TaskArchive {
     return this.writer.store.execution.get(id).conversation;
   }
 
-  /** One provider's conversations of every task that ran on more than one computer. */
-  movedSessions(provider: string): MovedTaskSession[] {
-    return this.writer.conversations.ofMovedTasks(provider);
+  /** One provider's conversations of every task that ran on another computer than it does now; `computers` is the home's list. */
+  movedSessions(provider: string, computers: readonly string[]): MovedTaskSession[] {
+    return this.writer.conversations.ofMovedTasks(provider, computers);
   }
 
   /** The conversations a task's next open can resume: the one its record names, and its builder's and repair's. */

@@ -8,7 +8,7 @@ export const SET_ASIDE_WORDS_CHANGE = "set-aside-words";
 export const LEFT_CLAUDE_WORDS_CHANGE = "left-claude-words";
 
 /**
- * A conversation of a task that ran on more than one computer, by the Claude
+ * A conversation of a task that moved to another computer, by the Claude
  * client's session id. The task's folder goes with it to the next computer
  * and the client's own files stay.
  */

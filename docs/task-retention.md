@@ -523,7 +523,8 @@ A task that moves to another computer starts a new conversation there and its fo
 while the client's own files of the conversation it left stay on the computer it left.
 No folder there tells of them,
 so the home names them from its own record (`TaskArchive.movedSessions`):
-every Claude session of each task that ran on more than one computer,
+every Claude session of each task that ran on another computer than the one it runs on now,
+one back at the home before it opened a conversation there included,
 less the ones a run at that place can open (`TaskArchive.resumableConversations`),
 which the task's own pass cleans.
 It names each to every place,

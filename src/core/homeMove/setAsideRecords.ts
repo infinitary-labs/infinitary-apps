@@ -125,6 +125,7 @@ export class LeftClaudeFiles {
 
   /** The sessions among these that are live here, whose files their own pass cleans. */
   live(sessions: readonly string[], { taskId, session }: SessionsOf): string[] {
+    if (sessions.length === 0) return [];
     if (taskId !== undefined && session !== undefined) {
       const open = this.client.openHere?.(taskId) ?? [];
       return sessions.filter((each) => open.includes(each));

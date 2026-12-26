@@ -16,6 +16,7 @@ import { UNFILED_CHAIN, UNRESOLVED_SEND } from "./taskDeliveryStore";
 import { COMPACTION_CANDIDATE } from "./taskEventCompaction";
 import { ORIGIN_EVENT, START_GO_LINE, STEER_READS } from "./taskEventStore";
 import { EVERY_STATUS, everyTask, MISSING_INVARIANTS } from "./taskInvariants";
+import { RAN_ELSEWHERE } from "./taskSessionStore";
 import { STOP_LINE } from "./taskStopLine";
 
 /**
@@ -39,6 +40,7 @@ export const WARM_TABLE_COLUMNS = {
   card_messages: "rowid",
   task_placement_requests: "value_json",
   task_contracts: "value_json",
+  task_sessions: "device_id",
 } as const;
 
 export type WarmableTable = keyof typeof WARM_TABLE_COLUMNS;
@@ -155,6 +157,10 @@ const OBSOLETE_QUERY_INDEXES = ["task_contracts_issue"] as const;
  * The reader index holds only the unsafe data readers, which each agent's
  * query over the record's views reads to know whose words to hold
  * (`TaskOwnedShapeStore.readerTasks`), instead of every task's contract.
+ * The elsewhere index holds only the conversations that ran on another
+ * computer, which each hour's pass over the words moved tasks left reads
+ * (`TaskSessionStore.ofMovedTasks`), instead of every conversation: a
+ * person with one computer has none.
  *
  * `openCheckedDatabase(..., { deferQueryIndexes: true })` leaves missing or
  * changed indexes for `schedulePendingQueryIndexes` after the core runs, so
@@ -177,6 +183,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "task_execution_device",
     table: "task_execution",
     sql: "CREATE INDEX task_execution_device ON task_execution (device_id, task_id) WHERE device_id IS NOT NULL",
+  },
+  {
+    name: "task_sessions_elsewhere",
+    table: "task_sessions",
+    sql: `CREATE INDEX task_sessions_elsewhere ON task_sessions (device_id, task_id) WHERE ${RAN_ELSEWHERE}`,
   },
   {
     name: "tasks_live_id",

@@ -187,16 +187,23 @@ export function homeSetAsideWords(
     (place === HERE ? cleansHere(taskId) : tasks.get(taskId)?.deviceId === place)
       ? tasks.archive.resumableConversations(taskId)
       : [];
-  const left = (place: string) =>
-    tasks.archive
-      .movedSessions(CLAUDE_PROVIDER_ID)
-      .filter(({ taskId, conversation }) => !openAt(place, taskId).includes(conversation))
+  const left = (place: string) => {
+    const sessions = tasks.archive.movedSessions(
+      CLAUDE_PROVIDER_ID,
+      computers().map(({ id }) => id),
+    );
+    const open = new Map(
+      [...new Set(sessions.map(({ taskId }) => taskId))].map((id) => [id, openAt(place, id)]),
+    );
+    return sessions
+      .filter(({ taskId, conversation }) => !open.get(taskId)?.includes(conversation))
       .map(({ taskId, conversation, ranAt, deviceId }) => ({
         task: taskId,
         session: conversation,
         ranAt,
         deviceId,
       }));
+  };
   return new SetAsideEverywhere({
     here: new SetAsideWords(homeData, log, {
       ...client,

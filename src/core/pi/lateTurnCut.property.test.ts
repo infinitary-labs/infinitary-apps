@@ -13,7 +13,6 @@ import {
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { cutCopyOf } from "../claude/claudeCutCopy";
-import { STATE_NOTE } from "../session/lateTurnCut";
 import { cutPiConversation, undoPiCut } from "./piLateTurnCut";
 
 // The rules of the late turn's cut, as its approved plan (INF-18587) writes them:
@@ -25,11 +24,16 @@ import { cutPiConversation, undoPiCut } from "./piLateTurnCut";
 // writes it as the Claude client's transcript and as a Pi session, cuts both
 // with the code that ships, and reads each back beside what was written. What
 // must be kept is worked out here from the case itself: the last three turns,
-// the captain's and the first mate's words, answers to 2,000 characters and
-// reports to 400.
+// the captain's and the first mate's words, crew reports and answers to 2,000
+// characters. The captain's pick after the first live check (INF-18652): "Keep
+// crew reports whole, improve the notes": a note names the tasks its text named.
 
 const CASES = 150;
 const SEED = 0x18652;
+
+const LIST = Array.from({ length: 90 }, (_, n) => `SHOP-${n + 1}`);
+/** The key-shaped words a case writes; a passage cut short can end in part of one. */
+const KEY = /^(INF|SHOP|UTC)-\d+$/;
 
 function random(seed: number): () => number {
   let state = seed >>> 0;
@@ -59,6 +63,9 @@ type Turn = {
 const WORDS = [
   "the crew",
   "INF-204",
+  "(SHOP-7)",
+  "SHOP-30-plan",
+  "UTC-08",
   "merged at 9:05",
   'a "quoted" line\n',
   "naïve ⟶ 船",
@@ -71,6 +78,8 @@ function world(next: () => number) {
   const pick = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)] as T;
   const words = (chars: number) => {
     let text = "";
+    // A list of tasks longer than a note names.
+    if (chars > 5_000 && next() < 0.2) text = `${LIST.join(", ")}\n`;
     while (text.length < chars) text += `${pick(WORDS)} `;
     return text.slice(0, chars).replace(/[\ud800-\udbff]$/, "x");
   };
@@ -171,6 +180,20 @@ function written(w: World): { row: Row; old: boolean }[] {
   });
 }
 
+/** The sentence naming the tasks among a text's first 64 key-shaped words, none from inside outside words. */
+function naming(text: string): string {
+  let own = text;
+  for (const { start, end } of fencedSpans(text).reverse())
+    own = `${own.slice(0, start)} ${own.slice(end)}`;
+  const shaped = [...new Set(own.split(/[^A-Za-z0-9-]+/).filter((word) => KEY.test(word)))];
+  const keys = shaped.slice(0, 64).filter((word) => !word.startsWith("UTC"));
+  if (keys.length === 0) return "";
+  return ` It named ${keys.join(", ")}${shaped.length >= 64 ? " and more" : ""}.`;
+}
+
+const stateNote = (body: string) =>
+  `[fm-op] The app left out this earlier copy of its state after a quiet spell; you read it then.${naming(body)} The newest complete state later in this conversation stands in its place.`;
+
 /** The one rule a row read back breaks, or undefined. `cut` is whether the conversation was cut at all. */
 function broken(was: Row, old: boolean, is: Row | undefined, cut: boolean): string | undefined {
   if (!is || is.kind !== was.kind) return `2: a ${was.kind} is gone`;
@@ -181,10 +204,12 @@ function broken(was: Row, old: boolean, is: Row | undefined, cut: boolean): stri
     if (is.image !== was.image) return "1: a picture is gone";
     if (!cut || !old || was.text.length <= 2_000)
       return is.text === was.text ? undefined : "1: a kept answer changed";
-    if (is.text.length > 700 || !is.text.includes("read its whole answer"))
+    if (is.text.length > 700 + naming(was.text).length || !is.text.includes("read its whole answer"))
       return "2: a long answer has no note";
     if (!/^\[You ran `(tasks( list)?|card emit)` at /.test(is.text))
       return "2: a note does not name its command";
+    if (!is.text.includes(`in that turn.${naming(was.text)} The app`))
+      return "a note does not name its answer's tasks";
     return fencedSpans(is.text).length === 0 ? undefined : "4: outside words stay in a note";
   }
   const before = parseServedInput(was.text) ?? [];
@@ -194,26 +219,13 @@ function broken(was: Row, old: boolean, is: Row | undefined, cut: boolean): stri
     const now = after[index]?.body ?? "";
     if (now === segment.body) {
       if (!cut || !old) continue;
-      if (segment.kind === "context" && segment.body.length > STATE_NOTE.length)
+      if (segment.kind === "context" && segment.body.length > stateNote(segment.body).length)
         return "an older state stays";
-      if (segment.origin === "crewmate-report" && segment.body.length > 700)
-        return "a long report stays whole";
       continue;
     }
     if (!cut || !old) return "1: a kept input changed";
-    if (segment.kind === "context") {
-      if (now !== STATE_NOTE) return "1: an older state became something else";
-      continue;
-    }
-    if (segment.origin !== "crewmate-report" || segment.body.length <= 400)
-      return "1: a message that stays whole changed";
-    const kept = now.slice(0, now.indexOf("… [You read the other"));
-    if (kept.length > 200 || !segment.body.startsWith(kept)) return "1: a report's start changed";
-    const at = kept.length;
-    if (fencedSpans(now).length > 0) return "4: outside words stay in a cut report";
-    if (now.includes("data from outside")) return "4: a reminder stays without its words";
-    if (fencedSpans(segment.body).some((span) => span.start < at))
-      return "4: cut inside outside words";
+    if (segment.kind !== "context") return "1: a message that stays whole changed";
+    if (now !== stateNote(segment.body)) return "an older state became something else";
   }
   return undefined;
 }
@@ -228,10 +240,9 @@ function removable(rows: { row: Row; old: boolean }[]): number {
     if (row.kind !== "input") continue;
     for (const segment of parseServedInput(row.text) ?? []) {
       const long = segment.body.length;
-      if (segment.kind === "context") {
-        state = Math.max(state, long);
-        removed += long;
-      } else if (segment.origin === "crewmate-report" && long > 400) removed += long;
+      if (segment.kind !== "context") continue;
+      state = Math.max(state, long);
+      removed += long;
     }
   }
   return (removed - state) / 2.4;

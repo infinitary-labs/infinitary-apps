@@ -29,7 +29,6 @@ export type FirstmateSessionEventsHost = {
   asks: AskCapture;
   decisions: DecisionCapture;
   quiet: FirstmateQuiet;
-  now(): number;
   running(): boolean;
   contextRecoveryAttempted(): boolean;
   servedSources(): ReadonlyMap<number, HeldRead>;
@@ -119,7 +118,7 @@ export class FirstmateSessionEvents {
       return;
     }
     if (event.type === "request_started") {
-      this.requestStartedAt = this.host.now();
+      this.requestStartedAt = this.host.options.now?.() ?? Date.now();
       this.marks.restart();
       this.writingFrom = 0;
       this.written = "";

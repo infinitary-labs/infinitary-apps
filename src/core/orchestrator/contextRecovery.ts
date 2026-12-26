@@ -18,7 +18,7 @@ export const FOLD_RECOVERY =
  */
 export const CUT_RECOVERY =
   // i18n-exempt: served to the first mate model, not shown to a person
-  "This conversation was quiet for an hour or more, so the app has just shortened its older part: long tool answers, crew reports and earlier copies of this state are now short notes there. You read all of them in full when they came, and what you said and did from them stands: never say you did not read, check or see one. One of them can have covered tasks and facts its note does not name, so finding no trace of something is no sign you never read it: look it up before you answer. This context is complete again. When you need a detail a note no longer holds, run its command again or read its task, then answer.";
+  "This conversation was quiet for an hour or more, so the app has just shortened its older part: long tool answers and earlier copies of this state are now short notes there. You read all of them in full when they came, and what you said and did from them stands: never say you did not read, check or see one. Each note names tasks its text named, but not every fact in it, so finding no trace of something is no sign you never read it: look it up before you answer. This context is complete again. When you need a detail a note no longer holds, run its command again or read its task, then answer.";
 
 /**
  * Why the next context is complete again, said with it until an input that

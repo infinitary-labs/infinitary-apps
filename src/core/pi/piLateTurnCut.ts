@@ -62,7 +62,7 @@ export async function cutPiConversation(
     if (message.role === "toolResult" && isLongAnswer(words)) {
       const note = answerNote(
         calls.get(String(message.toolCallId)),
-        words.length,
+        words,
         Number(message.timestamp),
       );
       tally.removed += words.length - note.length;

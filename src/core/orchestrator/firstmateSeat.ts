@@ -107,7 +107,7 @@ export function seatSiblingLine(to: string, why: string): string {
  * (`FirstmateSeatHost`).
  */
 
-type FirstmateSeatHost = {
+export type FirstmateSeatHost = {
   now(): number;
   /** A turn is running: a change waits for its idle boundary. */
   running(): boolean;

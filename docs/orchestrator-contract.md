@@ -447,17 +447,18 @@ The count is an estimate from characters, less the state sent again.
 **What goes.**
 Everything before the last three turns is cut:
 
-- A tool answer over 2,000 characters becomes a note that names the command, when it ran and the answer's length, says the first mate read it then, and says to make the call again for a detail.
-- Each context the app served becomes one line, and the turn's own input carries the whole state again, compact as after a fold.
-- A crew report over 400 characters keeps its first 200 and names the task to read for the rest.
+- A tool answer over 2,000 characters becomes a note that names the command, when it ran, the answer's length and the tasks it named, says the first mate read it then, and says to make the call again for a detail.
+- Each context the app served becomes one line that names the tasks it named, and the turn's own input carries the whole state again, compact as after a fold.
+
+A note names at most 64 tasks (`TASK_KEYS_MAX`), and none from inside words from outside.
 
 **What stays, byte for byte.**
-The captain's words, the first mate's own words and calls, shorter answers, pictures, every other wake, the last summary and the last three turns.
+The captain's words, the first mate's own words and calls, shorter answers, pictures, every wake, crew reports included, the last summary and the last three turns.
 On Claude a turn is a prompt the app served;
 on Pi,
 whose transcript keeps a message sent into a running turn as a plain message,
 one read after the first mate had finished answering counts as a turn too.
-Words from outside go whole or stay whole: a report's kept start ends before the first passage from outside, reminder included.
+Words from outside go whole or stay whole, since the cut takes a whole answer or a whole context.
 
 **What the first mate hears.**
 That first input carries `recovery` (`CUT_RECOVERY`,
@@ -465,7 +466,7 @@ That first input carries `recovery` (`CUT_RECOVERY`,
 it read all of it in full when it came,
 what it said and did from it stands,
 and a detail a note no longer holds is one command away.
-It hears too that an answer can have covered a task its note does not name, so finding no trace of one is a reason to look, not to deny.
+It hears too that a note names tasks but not every fact, so finding no trace of something is a reason to look, not to deny.
 The words lead with the reading, since a model that finds only the notes can deny it ever read what they stand for.
 
 **How it is applied.**

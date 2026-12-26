@@ -1,7 +1,7 @@
 import { servedNumber } from "@shared/i18n/format";
-import { FENCE_OPENING, fenceReminder } from "@shared/outsideData";
+import { fencedSpans } from "@shared/outsideData";
 import { parseServedInput } from "@shared/servedFrame";
-import { cutText } from "@shared/textCut";
+import { TASK_KEYS_MAX, taskKeysIn } from "@shared/taskKeys";
 import { APP_COMMAND_TOOL_NAME } from "../axi/names";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import { bareToolName } from "../storage/sessionReader";
@@ -11,10 +11,11 @@ import { bareToolName } from "../storage/sessionReader";
  * "A late turn's cut"). A turn that starts an hour or more after the last
  * request finds no prompt cache on any provider, so the provider reads the
  * whole conversation at full price; the turn goes on in a cut copy instead.
- * Long tool answers and older app state become notes, and a long crew report
- * keeps its start. Everything else stays as it was: the captain's words, the
- * first mate's own words and calls, short answers, the last summary and the
- * last turns.
+ * Long tool answers and older app state become notes that name the tasks they
+ * named. Everything else stays as it was: the captain's words, the first
+ * mate's own words and calls, crew reports, short answers, the last summary
+ * and the last turns. Reports stay because cutting them saved 6% and caused
+ * most of what the first mate then missed (INF-18652's live check).
  *
  * This file decides on text alone. `claudeCutCopy.ts` and `piLateTurnCut.ts`
  * apply it to a saved conversation in each backend's own shape.
@@ -26,10 +27,6 @@ export const LATE_TURN_MS = 60 * 60_000;
 /** A tool answer longer than this goes. */
 export const LONG_ANSWER_CHARS = 2_000;
 
-/** A crew report longer than this keeps only its start. */
-export const LONG_REPORT_CHARS = 400;
-export const REPORT_KEPT_CHARS = 200;
-
 /** How many of the last turns stay whole. */
 export const WHOLE_TURNS = 3;
 
@@ -39,9 +36,31 @@ export const CUT_LEAST_TOKENS = 25_000;
 /** Characters a token holds in tool answers and app state, measured over the first mate's own requests (INF-18587). */
 const CHARS_PER_TOKEN = 2.4;
 
-export const STATE_NOTE =
+/** The note in an earlier state's place. */
+export function stateNote(body: string): string {
   // i18n-exempt: read by the first mate in its own conversation, never by a person
-  "[fm-op] The app left out this earlier copy of its state after a quiet spell; you read it then. The newest complete state later in this conversation stands in its place.";
+  return `[fm-op] The app left out this earlier copy of its state after a quiet spell; you read it then.${namedKeys(body)} The newest complete state later in this conversation stands in its place.`;
+}
+
+/**
+ * The task keys a text names, as a note's sentence. The first mate looks for
+ * a task by its key, and a note without it reads as if the task had never
+ * come up. Words from outside go whole, so a key inside them is not named.
+ */
+function namedKeys(text: string): string {
+  let own = "";
+  let at = 0;
+  for (const span of fencedSpans(text)) {
+    own += `${text.slice(at, span.start)}\n`;
+    at = span.end;
+  }
+  const found = taskKeysIn(own + text.slice(at));
+  // A time zone (UTC-08) and a year's month (2026-12) have a key's shape too.
+  const keys = found.filter((key) => /[A-Z].*-[1-9]/.test(key));
+  if (keys.length === 0) return "";
+  // i18n-exempt: read by the first mate in its own conversation, never by a person
+  return ` It named ${keys.join(", ")}${found.length === TASK_KEYS_MAX ? " and more" : ""}.`;
+}
 
 /** The tool call an answer belongs to, as either backend keeps it. */
 export type AnsweredCall = { name: string; input: unknown };
@@ -70,11 +89,11 @@ export function isLongAnswer(text: string): boolean {
  * The note in a long answer's place. It says first that the answer was read,
  * since a model that finds only "left out" concludes it never saw it.
  */
-export function answerNote(call: AnsweredCall | undefined, chars: number, at: number): string {
+export function answerNote(call: AnsweredCall | undefined, answer: string, at: number): string {
   // i18n-exempt: read by the first mate in its own conversation, never by a person
   const ran = call ? `\`${commandName(call)}\`` : "this call";
   // i18n-exempt: read by the first mate in its own conversation, never by a person
-  return `[You ran ${ran}${whenRan(at)} and read its whole answer, ${servedNumber(chars)} characters, in that turn. The app has since put this note in the answer's place, after a quiet spell. What you said and did from it stands: never say you did not read it. For a detail you no longer hold, make the same call again.]`;
+  return `[You ran ${ran}${whenRan(at)} and read its whole answer, ${servedNumber(answer.length)} characters, in that turn.${namedKeys(answer)} The app has since put this note in the answer's place, after a quiet spell. What you said and did from it stands: never say you did not read it. For a detail you no longer hold, make the same call again.]`;
 }
 
 function whenRan(at: number): string {
@@ -98,50 +117,21 @@ function commandName(call: AnsweredCall): string {
 export type TextEdit = { start: number; end: number; text: string };
 
 /**
- * What goes from one input the app served: each state message, and the rest
- * of each long crew report. Every other segment, the frame's own headers
- * included, stays. Text that is no served input is left whole.
+ * What goes from one input the app served: each state message. Every other
+ * segment, the frame's own headers included, stays. Text that is no served
+ * input is left whole.
  */
 export function inputEdits(text: string, tally: CutTally): TextEdit[] {
   const edits: TextEdit[] = [];
   for (const segment of parseServedInput(text) ?? []) {
-    let edit: TextEdit | undefined;
-    if (segment.kind === "context") {
-      tally.state = Math.max(tally.state, segment.body.length);
-      edit = { start: segment.start, end: segment.end, text: STATE_NOTE };
-    } else if (segment.origin === "crewmate-report" && segment.body.length > LONG_REPORT_CHARS) {
-      const kept = reportStart(segment.body);
-      edit = {
-        start: segment.start + kept.length,
-        end: segment.end,
-        text: reportNote(segment.body, segment.body.length - kept.length),
-      };
-    }
-    if (!edit || edit.text.length >= edit.end - edit.start) continue;
+    if (segment.kind !== "context") continue;
+    tally.state = Math.max(tally.state, segment.body.length);
+    const edit = { start: segment.start, end: segment.end, text: stateNote(segment.body) };
+    if (edit.text.length >= edit.end - edit.start) continue;
     tally.removed += edit.end - edit.start - edit.text.length;
     edits.push(edit);
   }
   return edits;
-}
-
-/** A report's first characters, ending before any passage from outside rather than inside it. */
-function reportStart(body: string): string {
-  let end = cutText(body, REPORT_KEPT_CHARS).length;
-  for (const found of body.matchAll(new RegExp(FENCE_OPENING.source, "g"))) {
-    const reminder = `${fenceReminder(found[1] ?? "", found[2] ?? "")}\n`;
-    const at = found.index - reminder.length;
-    end = Math.min(end, at >= 0 && body.startsWith(reminder, at) ? at : found.index);
-  }
-  return body.slice(0, end);
-}
-
-/** The task a crew report names in the app's own opening words (`reportWakes.ts`). */
-const REPORT_TASK = /\btask ([0-9a-f]{8}|[A-Z][A-Z0-9]*-\d+)\b/;
-
-function reportNote(body: string, chars: number): string {
-  const task = REPORT_TASK.exec(body)?.[1];
-  // i18n-exempt: read by the first mate in its own conversation, never by a person
-  return `… [You read the other ${servedNumber(chars)} characters of this report then; the app has since left them out. ${task ? `Read task ${task}` : "Read its task"} for them.]`;
 }
 
 /**

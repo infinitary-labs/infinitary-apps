@@ -341,11 +341,7 @@ export class FirstmateAgent {
         buildFirstmateTools(this.toolHost(), answerWhole, writingModel, commands),
       waitingOn: () => this.commandWaits.waitingOn(),
       sequences: () => this.inWords(() => this.context.servedSequences()),
-      contextChanged: () => this.context.delivery.reset(),
-      sessionOpened: (conversation) => this.context.sessionOpened(conversation),
-      conversationCut: (conversation) =>
-        this.context.noteCut(conversation, () => this.disposed || this.running),
-      conversationWhole: (conversation) => this.context.noteWhole(conversation),
+      ...this.context.conversationHost(() => this.disposed || this.running),
       onSessionEvent: (event) => this.inWords(() => this.sessionEvent(event)),
       sessionReleased: () => this.inWords(() => this.ownTurns.released()),
       drain: () => this.drainInbox(),
@@ -441,7 +437,6 @@ export class FirstmateAgent {
       drain: () => this.drainInbox(),
     });
     this.events = new FirstmateSessionEvents({
-      now: () => this.now(),
       options,
       turn: this.turn,
       seat: this.seat,

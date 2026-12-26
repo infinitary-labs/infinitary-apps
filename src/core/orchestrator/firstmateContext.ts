@@ -76,6 +76,7 @@ import {
 import { ContextReadAhead, type OpenAskRows } from "./contextReadAhead";
 import { ContextRecovery } from "./contextRecovery";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
+import type { FirstmateSeatHost } from "./firstmateSeat";
 import { askLine, asksInTurn, cardLine, IN_TURN, lineText, openWorkHost } from "./openWork";
 import type { ProjectFilter } from "./projectFilter";
 import {
@@ -304,13 +305,28 @@ export class FirstmateContext {
     this.recovery.folded();
   }
 
+  /** What the seat tells of its conversation (`FirstmateSeatHost`); `stopped` ends a read ahead. */
+  conversationHost(
+    stopped: () => boolean,
+  ): Pick<
+    FirstmateSeatHost,
+    "contextChanged" | "sessionOpened" | "conversationCut" | "conversationWhole"
+  > {
+    return {
+      contextChanged: () => this.delivery.reset(),
+      sessionOpened: (conversation) => this.sessionOpened(conversation),
+      conversationCut: (conversation) => this.noteCut(conversation, stopped),
+      conversationWhole: (conversation) => this.noteWhole(conversation),
+    };
+  }
+
   /**
    * The conversation goes on in its cut copy, `conversation`: the state it
    * read there became notes, so the next input is complete, as compact as
    * after a fold, and says so until one is read. The rows read ahead were for
    * the context this one replaces, so they are read again, until `stopped`.
    */
-  async noteCut(conversation: string, stopped: () => boolean): Promise<void> {
+  private async noteCut(conversation: string, stopped: () => boolean): Promise<void> {
     this.delivery.carry(conversation);
     this.delivery.reset("compact");
     this.recovery.cut();
@@ -318,13 +334,13 @@ export class FirstmateContext {
   }
 
   /** The cut copy did not serve: the conversation goes on whole, as `conversation`. */
-  noteWhole(conversation: string): void {
+  private noteWhole(conversation: string): void {
     this.delivery.carry(conversation);
     this.recovery.uncut();
   }
 
   /** A session opened on `conversation` (`ContextDelivery.attach`). */
-  sessionOpened(conversation: string): void {
+  private sessionOpened(conversation: string): void {
     if (this.delivery.attach(conversation)) this.recovery.uncut();
   }
 

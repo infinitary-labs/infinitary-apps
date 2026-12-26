@@ -162,7 +162,7 @@ function cutEntry(
     if (result?.type !== "tool_result") return part;
     const words = textBlocks(result.content).join("");
     if (!isLongAnswer(words)) return part;
-    note = answerNote(calls.get(String(result.tool_use_id)), words.length, at);
+    note = answerNote(calls.get(String(result.tool_use_id)), words, at);
     tally.removed += words.length - note.length;
     return { ...result, content: answerContent(result.content, note) };
   });

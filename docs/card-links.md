@@ -70,6 +70,18 @@ A name is optional, typed once and kept in that browser; without one a person is
 The page draws every typed name, the author's or a viewer's, without Unicode's direction controls, with line and paragraph separators as spaces, and in its own `<bdi>` (`src/share-page/names.ts`): the name lays out in its own direction and never turns the words beside it around, "(name not checked)" included.
 A name left with nothing reads as one never typed.
 
+### A press while others vote and write
+
+Another person's vote or note can arrive while a press is under way: a first note opens the notes column, which narrows or moves the card, and each vote draws the counts, the lines and the ballot's rows again.
+Every browser then clicks only what holds both ends of the press, or nothing, so the press would be lost.
+
+- **On the card.** A press let go where its option, chart mark or line button stood acts on that one, once, and the browser's own click for it is dropped (`PRESS_KEPT` in `src/shared/plugins/frameVoteScript.ts`).
+  A press slid off before it is let go stays a change of mind and votes for nothing.
+- **On the page.** What others send is drawn once the press is over, at most five seconds after it began (`src/share-page/pressHold.ts`), so the ballot's rows, the note box and the notes stay under it.
+
+The card cannot be held back the same way: it runs apart from the page, which hears of a press in it only afterwards.
+`tests/share-page/press.spec.ts` presses each kind of thing that votes while a first note and a vote arrive.
+
 ## Notes
 
 The page draws the card as a card with a thread is drawn in the app (the design skill's `components/cards/CardThread.prompt.md`).

@@ -39,6 +39,59 @@ const AUTHOR_REBUILD = `
         if (was === null) row.removeAttribute('aria-hidden'); else row.setAttribute('aria-hidden', was);
       });`;
 
+/**
+ * A press on an option, a chart's mark or a line's button counts for what it went down on (docs/card-links.md, "A press
+ * while others vote and write"). The page narrows or moves this frame and has it drawn again whenever other people
+ * write and vote, a press under way included, and a browser then clicks only what holds both ends of the press, or
+ * nothing. So a press let go where its control stood, with that control moved or drawn again since, clicks the control
+ * itself, and the browser's own click for the press, if it sends one, is dropped: a second one would take the vote back.
+ *
+ * Where the pointer moved is read from its place on the screen, since its place in the frame changes when the frame
+ * moves under a still pointer. The page cannot hold back for a press in here as it does for its own
+ * (`src/share-page/pressHold.ts`): it hears of one only after the fact. Only the page's form carries it, so the author
+ * form's pin stays as it is.
+ */
+const PRESS_KEPT = `
+  var press = null, clicked = false;
+  function heldAt(target) {
+    if (!target || !target.closest) return null;
+    var control = controlFrom(target);
+    return target.closest('[data-inf-vote-act],[data-inf-tradeoff-pick]') ||
+      (control && groupOf(control) ? target.closest('label,[data-inf-vote-option]') || control : null);
+  }
+  // Every drawing replaces the lines' buttons, so one pressed before it is the one that now does the same.
+  function standing(control) {
+    if (control.isConnected) return control;
+    return Array.prototype.find.call(document.querySelectorAll('[data-inf-vote-act]'), function (act) {
+      return act.getAttribute('data-inf-vote-act') === control.getAttribute('data-inf-vote-act') &&
+        act.getAttribute('data-inf-vote-name') === control.getAttribute('data-inf-vote-name');
+    }) || null;
+  }
+  addEventListener('pointerdown', function (event) {
+    clicked = false;
+    var control = event.isTrusted && event.isPrimary && event.button === 0 ? heldAt(event.target) : null;
+    press = control && { control: control, target: event.target, box: control.getBoundingClientRect(), id: event.pointerId, left: event.clientX - event.screenX, top: event.clientY - event.screenY };
+  }, true);
+  addEventListener('pointercancel', function () { press = null; }, true);
+  addEventListener('pointerup', function (event) {
+    var was = press;
+    press = null;
+    if (!was || !event.isTrusted || event.pointerId !== was.id) return;
+    var x = was.left + event.screenX, y = was.top + event.screenY;
+    if (x < was.box.left || x > was.box.right || y < was.box.top || y > was.box.bottom) return;
+    if (was.target.isConnected && was.control.contains(document.elementFromPoint(event.clientX, event.clientY))) return;
+    var control = standing(was.control);
+    if (!control) return;
+    control.click();
+    clicked = true;
+  }, true);
+  addEventListener('click', function (event) {
+    if (!clicked || !event.isTrusted) return;
+    clicked = false;
+    event.preventDefault(); event.stopImmediatePropagation();
+  }, true);
+  addEventListener('keydown', function () { clicked = false; }, true);`;
+
 function frameVoteScript(author: boolean): string {
   return `(function () {
   var VERSION = 1, QUESTIONS = ${VOTE_QUESTIONS_MAX}, OPTIONS = ${VOTE_OPTIONS_MAX}, WORD = ${VOTE_WORD_MAX}, AUTHOR = ${author};
@@ -114,7 +167,7 @@ function frameVoteScript(author: boolean): string {
     if (input) return input;
     var label = target.closest('label');
     return label && label.control && /^(radio|checkbox)$/.test(label.control.type) ? label.control : null;
-  }
+  }${author ? "" : PRESS_KEPT}
   document.addEventListener('click', function (event) {
     if (AUTHOR) return;
     if (event.target.closest && event.target.closest('[data-inf-vote-act]')) {

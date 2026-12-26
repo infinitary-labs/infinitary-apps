@@ -488,8 +488,8 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
         goal,
         intent: readOnly(goal),
         status: "idle",
-        // A plan whose crewmate has a saved session, as a running plan has: without one a steer
-        // is refused, which the runner reads as a failed tool and cuts the run.
+        // A plan whose crewmate has a saved session, as a running plan has: without one the
+        // app refuses a steer.
         sessionFile: `plan-${issue}.jsonl`,
         kind: "work",
         shape: { kind: "plan" },

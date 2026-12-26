@@ -343,7 +343,8 @@ export const evaluation = {
   cases: wakeCases.filter((c) => !LINE_CASES.includes(c.id) && !START_CASES.includes(c.id)),
   host: intakeHost,
   toolResultBytes: 24_576,
-  // A call the host refuses, such as a close, ends its own case and leaves the others to run.
+  // A call the evaluation itself holds, such as a merge or a discard, or one it cannot run ends its
+  // own case and leaves the others to run; one the app refuses is an error the case goes on from.
   refusalsEndCase: true,
   firstmateCalls: 12,
   runCalls: 120,
@@ -355,7 +356,8 @@ const lineSheet = (number: number, ids: readonly string[]) => ({
   cases: wakeCases.filter((c) => ids.includes(c.id)),
   host: intakeHost,
   toolResultBytes: 24_576,
-  // A call the host refuses, such as a close, ends its own case and leaves the others to run.
+  // A call the evaluation itself holds, such as a merge or a discard, or one it cannot run ends its
+  // own case and leaves the others to run; one the app refuses is an error the case goes on from.
   refusalsEndCase: true,
   firstmateCalls: 12,
   runCalls: 100,

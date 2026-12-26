@@ -51,6 +51,16 @@ jobs:
           for _ in $(seq 1 20); do [ -s "$RUNNER_TEMP/xvfb-display" ] && break; sleep 0.5; done
           google-chrome --version
           pnpm exec vitest run src/main/host/chrome/installedBrowserPolicy.integration.test.ts
+      # GitHub's image leaves Edge's sandbox helper without the owner and mode
+      # Edge's package gives it, and Edge then ends at every start. Mesa gives
+      # pages a graphics card to draw WebGL with, which the image has none of.
+      - name: Repair Edge's sandbox helper and install Mesa
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
+        run: |
+          sudo chown root:root /opt/microsoft/msedge/msedge-sandbox
+          sudo chmod 4755 /opt/microsoft/msedge/msedge-sandbox
+          scripts/apt-install.sh libegl1 libegl-mesa0 libgl1-mesa-dri
       # GitHub's Ubuntu holds Chrome and Edge, whose Linux build is x64 alone.
       # A run of its own, after the policy's files are gone, since a policy binds
       # every Chrome on the computer.

@@ -75,6 +75,7 @@ import {
   remindUnfiledPlans,
   startApprovedPlan,
 } from "./planStarts";
+import { repeatedNotices } from "./policyNotices";
 import { notePriorityChange } from "./priorityNotice";
 import { publicationRepo } from "./publicationRepo";
 import { removePurgedFolders } from "./purgedFolders";
@@ -984,6 +985,7 @@ export class CrewSupervisor {
     // Firstmate wake path is attached, so its eventual outcome is not lost.
     queueMicrotask(() => {
       this.recoverPolicyNotices();
+      this.clearRepeatedNotices();
       // A stop between a click taking a card's asks and the next card coming
       // up leaves that card down: it comes up now, and a card up is redrawn.
       for (const record of this.options.tasks.listLive())
@@ -1016,6 +1018,18 @@ export class CrewSupervisor {
       const edits = taskPolicyEditsSchema.safeParse(changes?.policies);
       if (edits.success) this.policiesChanged(record.id, edits.data);
     }
+  }
+
+  /**
+   * Clears the copies of a task's policy notice that earlier versions queued
+   * at every start (`repeatedNotices`). It follows the recovery, which queues
+   * a notice again when a quit came between it and its once-name.
+   */
+  private clearRepeatedNotices(): void {
+    const { inbox, tasks } = this.options;
+    for (const record of tasks.listLive())
+      if (record.shape?.policies?.revision)
+        inbox.withdraw(repeatedNotices(inbox.allFor(record.id)));
   }
 
   /**

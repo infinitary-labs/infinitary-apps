@@ -389,6 +389,8 @@ Queued, interrupted and waiting work stays in place; the existing durable inbox 
 A restart recovers a notice from the committed event if the app quit before enqueueing it (`CrewSupervisor.recoverPolicyNotices`).
 The edit's once-name, `task-policies:<revision>`, is saved after its notice and everything else the edit does, such as ending kept merge approvals, so a quit partway has the next start do all of it again.
 A start sends nothing for an edit whose name is saved and reads none of its task's history; for any other it reads the task's newest policy edit alone.
+A start also clears the copies of a notice that earlier versions queued at every start, which kept later messages from an idle task.
+The newest copy stays, and so does any copy that carries a delivery mark, such as a crash hold (`src/core/orchestrator/policyNotices.ts`).
 Newly closed work snapshots its effective policies beside the closed outcome (`delivery.closedPolicies`), without creating or rewriting a routing shape; policy edits refuse closed tasks, reviews, answers and the personal workspace.
 The merge and care semantics, including the final asynchronous boundary, are in `docs/delivery-rigor.md`, “Changing policy on open work”.
 

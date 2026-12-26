@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "repeated-policy-notices",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Idle tasks hear new messages again after many restarts",
+      "body": "Earlier versions told a task about the same settings change again each time Infinitary started, and the repeats could pile up on an idle task until newer messages no longer reached it. The next start now clears the repeats still waiting, so the messages behind them go through.",
+      "noPicture": "Nothing on screen changes; waiting messages now reach the task.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

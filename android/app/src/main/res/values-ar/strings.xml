@@ -474,6 +474,19 @@
     <string name="accountsSignInNoAnswer">لم يستجب %1$s خلال دقيقة، لذا لم يبدأ تسجيل الدخول. حاول مرة أخرى.</string>
     <string name="accountsStopCommand">إيقاف الأمر</string>
     <string name="accountsUseSavedResetsSignInFirst">لم يسجّل Codex الدخول إلى %1$s بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.</string>
+    <string name="accountsVibeHealthProbeFailed">تعذّر سؤال Mistral Vibe عن تسجيل الدخول.</string>
+    <string name="accountsVibeHealthUnreported">لم يبلّغ Mistral Vibe عن حالة تسجيل الدخول.</string>
+    <string name="accountsVibeInstallLink">ثبّت Mistral Vibe CLI</string>
+    <string name="accountsVibeMissing">لم يُثبَّت Mistral Vibe CLI ‏(vibe-acp) على %1$s. ثبّته لاستخدام خطة Mistral Vibe هنا.</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
+    <string name="accountsVibeNotInstalled">لم يُثبَّت Mistral Vibe</string>
+    <string name="accountsVibeRuntimeMissing">برنامج vibe-acp غير مثبّت أو ليس على PATH ‏(%1$s). ثبّت Mistral Vibe ‏(uv tool install mistral-vibe) أو وجّه VIBE_ACP_BIN إلى الملف الثنائي.</string>
+    <string name="accountsVibeSignIn">سجّل الدخول إلى Mistral Vibe.</string>
+    <string name="accountsVibeSignInPrompt">أكمل تسجيل الدخول إلى Mistral Vibe في متصفحك.</string>
+    <string name="accountsVibeSignInUnavailable">لا يوفّر ملف Mistral Vibe الثنائي هذا تسجيل الدخول عبر المتصفح. شغّل vibe --setup في طرفية أو حدّث mistral-vibe.</string>
+    <string name="accountsVibeSignInUrlMissing">لم يُعِد Mistral Vibe عنوان تسجيل دخول عبر المتصفح.</string>
+    <string name="accountsVibeSignedOut">لم يُسجَّل الدخول إلى Mistral Vibe. سجّل الدخول إلى Mistral Vibe في الإعدادات.</string>
+    <string name="accountsVibeSignedOutDetail">لم يُسجَّل الدخول إلى Mistral Vibe ‏(%1$s). سجّل الدخول إلى Mistral Vibe في الإعدادات.</string>
     <string name="activityMadeAPicture">صنع صورة</string>
     <string name="activityMadePicture">صنع صورة: %1$s</string>
     <string name="activityPanelLinesLabel">أسطر النشاط</string>
@@ -10867,6 +10880,7 @@
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">استخدام %1$s في</string>
     <string name="settingsSubscriptionsUseOnTagTitle">يُستخدم فقط في %1$s</string>
+    <string name="settingsSubscriptionsWindowMonthly">خطة Vibe</string>
     <string name="settingsSummaryPointAutomatic">تلقائي</string>
     <string name="settingsSummaryPointDescriptionAutomatic">يلخّص الطاقم المحادثة عند %1$s من الرموز، ويلخّصها نائب القبطان بعد ذلك حين يكون طاقمه كبيرًا. ويلخّص كلاهما قبل ذلك حين يرفع النموذج سعره بعد نقطة أدنى.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">يلخّص نائب القبطان والطاقم المحادثة فقط قرب حدّ كل نموذج، وقد يبلغ مليون رمز.</string>

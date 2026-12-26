@@ -1,0 +1,710 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { hostEnv } from "../hostEnv";
+import {
+  type Api,
+  type AssistantMessage,
+  type AssistantMessageEventStream,
+  type AuthContext,
+  clampThinkingLevel,
+  createAssistantMessageEventStream,
+  createProvider,
+  estimateTokens,
+  getCurrentTools,
+  type Message,
+  type Model,
+  type ModelThinkingLevel,
+  type Provider,
+  type ProviderEnv,
+  type SimpleStreamOptions,
+  type ToolCall,
+  type TranscriptContext,
+} from "../pi/vibeSeam";
+import { debugLog } from "./debug";
+import {
+  type Disclosure,
+  DisclosureLedger,
+  promptSectionsStrippedDisclosure,
+  strictDisclosures,
+  thinkingLevelClampedDisclosure,
+  unsupportedControlDisclosure,
+  unsupportedControls,
+} from "./disclosures";
+import { readEnvVar } from "./env";
+import type { AcpClientCapabilities } from "./protocol";
+import {
+  discoverVibeModels,
+  isVibeAcpAvailable,
+  VIBE_API_ID,
+  VIBE_BASE_URL,
+  VIBE_PROVIDER_ID,
+  type VibeModel,
+} from "./provider-models";
+import type { VibeProviderTurnResult, VibeSessionPool } from "./provider-session";
+import { type BridgeToolDef, type ProviderToolSource, projectBridgeTools } from "./provider-tools";
+import { buildVibeSystemPrompt, strippedPromptSections } from "./system-prompt";
+
+/** Coalesce rapid Vibe chunks before pushing to Pi so the TUI does not re-render per token. */
+const STREAM_COALESCE_MS = 40;
+
+const PROVIDER_ENV_NAMES = [
+  "VIBE_ACP_BIN",
+  "PI_VIBE_ACP_CLIENT_NAME",
+  "PI_VIBE_ACP_MODE",
+  "PI_VIBE_ACP_CLIENT_TOOLS",
+] as const;
+
+/** Vibe agent profile written for bridge-only mode in the account's folder. */
+const BRIDGE_ONLY_AGENT_NAME = "pi-bridge";
+// i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+const BRIDGE_ONLY_PROFILE = `display_name = "Pi Bridge"
+description = "Vibe's model with Pi's bridged tools only; Vibe's native tools are disabled."
+enabled_tools = [
+  "pi_*",
+  "mcp_pi.*",
+]
+`;
+
+/** Write the bridge-only profile beside the account's Vibe home and return its folder. */
+export async function ensureBridgeOnlyProfile(env: NodeJS.ProcessEnv): Promise<string> {
+  const home = readEnvVar(env, "VIBE_HOME")?.trim();
+  if (!home) throw new Error("VIBE_HOME is required for bridge-only Vibe sessions.");
+  const dir = join(home, "..", "pi-bridge");
+  await mkdir(dir, { recursive: true, mode: 0o700 });
+  const file = join(dir, "pi-bridge.toml");
+  await writeFile(file, BRIDGE_ONLY_PROFILE, { encoding: "utf8", mode: 0o600 });
+  return dir;
+}
+
+export interface VibeProviderRuntimeSettings {
+  mode?: string;
+}
+
+export interface CreateVibeProviderOptions {
+  pool: VibeSessionPool;
+  getCwd: () => string;
+  /** A turn's own workspace, looked up from Pi's session id. */
+  getCwdForSession?: (sessionId?: string) => string | undefined;
+  /** The account's fixed environment (its VIBE_HOME and binary), when the host supplies one. */
+  env?: NodeJS.ProcessEnv;
+  /** Pi session id fallback for callers that do not pass one in stream options. */
+  getSessionId?: () => string | undefined;
+  getSettings: () => VibeProviderRuntimeSettings;
+  /** Adopt a persisted Vibe session before the first turn of this Pi session. */
+  onBeforeTurn?: (piSessionId: string, cwd: string) => void | Promise<void>;
+  /** Override for tests. */
+  discoverModels?: typeof discoverVibeModels;
+  /** Override for tests. */
+  checkAvailable?: typeof isVibeAcpAvailable;
+  /** Extra args passed to the ACP binary (used by tests with fake-agent). */
+  args?: string[];
+  abortGraceMs?: number;
+}
+
+async function readProviderEnv(ctx: AuthContext): Promise<ProviderEnv | undefined> {
+  const env: ProviderEnv = {};
+  await Promise.all(
+    PROVIDER_ENV_NAMES.map(async (name) => {
+      const value = await ctx.env(name);
+      if (value !== undefined) env[name] = value;
+    }),
+  );
+  return Object.keys(env).length ? env : undefined;
+}
+
+function setEnvValue(env: NodeJS.ProcessEnv, name: string, value: string): void {
+  const wanted = name.toUpperCase();
+  for (const key of Object.keys(env)) {
+    if (key.toUpperCase() === wanted) delete env[key];
+  }
+  env[name] = value;
+}
+
+/**
+ * Point the spawned Vibe process at the account's bridge-only agent profile.
+ *
+ * Both settings go through Vibe's own environment config layer, so nothing is
+ * written to a shared home's config. Existing `VIBE_AGENT_PATHS` entries are
+ * preserved.
+ */
+export async function applyBridgeOnlyEnv(env: NodeJS.ProcessEnv): Promise<NodeJS.ProcessEnv> {
+  const rawPaths = readEnvVar(env, "VIBE_AGENT_PATHS");
+  const paths: string[] = [];
+  if (rawPaths) {
+    try {
+      const parsed = JSON.parse(rawPaths);
+      if (Array.isArray(parsed)) {
+        for (const entry of parsed) {
+          if (typeof entry === "string" && entry) paths.push(entry);
+        }
+      }
+    } catch {
+      // Vibe parses this list as JSON; an unreadable value was already ignored.
+    }
+  }
+  const profileDir = await ensureBridgeOnlyProfile(env);
+  if (!paths.includes(profileDir)) paths.push(profileDir);
+  setEnvValue(env, "VIBE_DEFAULT_AGENT", BRIDGE_ONLY_AGENT_NAME);
+  setEnvValue(env, "VIBE_AGENT_PATHS", JSON.stringify(paths));
+  return env;
+}
+
+/** Project the transcript's current Pi tools into bridge definitions. */
+export function bridgeToolsForMessages(messages: readonly Message[]): BridgeToolDef[] {
+  return projectBridgeTools(getCurrentTools(messages) as unknown as ProviderToolSource[]);
+}
+
+function resolveThinkingLevel(
+  model: Model<Api>,
+  options: SimpleStreamOptions | undefined,
+): { value?: string; clamped?: { requested: string; applied?: string } } {
+  const reasoning = options?.reasoning;
+  // No explicit level means Pi did not pick one: leave Vibe's own thinking
+  // setting alone rather than overwriting a preference the user set in the CLI.
+  if (!reasoning) return {};
+  const mapped = model.thinkingLevelMap?.[reasoning];
+  if (typeof mapped === "string" && mapped) return { value: mapped };
+  // An explicit level this model does not offer used to send nothing, which
+  // left Vibe at whatever its own config persisted — so asking for
+  // "low" against a model that only has off/high ran at high. Snap to the
+  // nearest level the model does offer, the same way Pi clamps levels for its
+  // own providers, so the choice on screen is the choice that runs.
+  const snapped = clampThinkingLevel(model, reasoning as ModelThinkingLevel);
+  const snappedValue = model.thinkingLevelMap?.[snapped];
+  if (typeof snappedValue === "string" && snappedValue) {
+    return { value: snappedValue, clamped: { requested: reasoning, applied: snapped } };
+  }
+  return { clamped: { requested: reasoning } };
+}
+
+/**
+ * The Pi tools this turn can actually run.
+ *
+ * Pi declares tools on system messages and can add or remove them later, so the
+ * live set is the replay of every `toolsAdded`/`toolsRemoved` in order. Reading
+ * it here — rather than assuming a fixed toolset — is what keeps the agent from
+ * delegating work this session has no tool for.
+ */
+export function availableToolNames(messages: readonly Message[]): Set<string> {
+  const names = new Set<string>();
+  for (const message of messages) {
+    if (message.role !== "system") continue;
+    for (const tool of message.toolsAdded ?? []) names.add(tool.name);
+    for (const removed of message.toolsRemoved ?? []) names.delete(removed.name);
+  }
+  return names;
+}
+
+/**
+ * Client tools to delegate, limited to what Pi can execute.
+ *
+ * Reads stay with the agent on purpose: Pi's `read` truncates, and content
+ * truncated on the way to the model could be written back over the real file.
+ * Writes and shell commands are the actions with side effects, so those become
+ * Pi tool calls that Pi approves, logs, and renders like any other.
+ */
+export function deriveCapabilities(
+  messages: readonly Message[],
+): AcpClientCapabilities | undefined {
+  return capabilitiesFromToolNames(availableToolNames(messages));
+}
+
+/**
+ * The capabilities a turn with this tool set advertises.
+ *
+ * Split out from the transcript replay so the turn can describe the set from
+ * Pi's live tool list: an agent opened before its first prompt is adopted only
+ * when the tools it was opened with match the ones the turn will offer, and a
+ * mismatch throws away the handshake the user already waited through.
+ */
+export function capabilitiesFromToolNames(
+  names: ReadonlySet<string>,
+): AcpClientCapabilities | undefined {
+  const capabilities: AcpClientCapabilities = {
+    fs: names.has("write") ? { writeTextFile: true } : undefined,
+    terminal: names.has("bash"),
+  };
+  if (!capabilities.fs && !capabilities.terminal) return undefined;
+  return capabilities;
+}
+
+function emptyUsage(): AssistantMessage["usage"] {
+  return {
+    input: 0,
+    output: 0,
+    cacheRead: 0,
+    cacheWrite: 0,
+    totalTokens: 0,
+    cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+  };
+}
+
+function applyTurnUsage(
+  output: AssistantMessage,
+  result: VibeProviderTurnResult,
+  messages: readonly Message[],
+): void {
+  const replyEstimate = estimateTokens(output);
+  const occupied =
+    result.contextTokens ??
+    (result.cancelled
+      ? 0
+      : messages.reduce((sum, message) => sum + estimateTokens(message), replyEstimate));
+  // Pi uses totalTokens for the meter and input + cacheRead for silent
+  // overflow detection. Neither may carry Vibe's multi-call spend. ACP
+  // reports only combined occupancy, so estimate the visible reply portion
+  // and do not invent a cache split for the last model call, even when
+  // the turn-wide spend fits inside that occupancy.
+  output.usage.output = Math.min(occupied, replyEstimate);
+  output.usage.input = occupied - output.usage.output;
+  output.usage.totalTokens = occupied;
+}
+
+/**
+ * The `vibe` provider, plus the seam tests use to supply the provider environment.
+ *
+ * In production `auth.apiKey.check`/`.resolve` read that environment out of Pi's auth
+ * context on every turn. Tests set it directly instead of fabricating an
+ * `AuthContext`, so a change to Pi's auth plumbing cannot break them.
+ */
+export type VibeProviderHandle = Provider<typeof VIBE_API_ID> & {
+  /** Replace the env overlay used by turns and by model discovery. */
+  setEnv(env: NodeJS.ProcessEnv | undefined): void;
+};
+
+export function createVibeProvider(deps: CreateVibeProviderOptions): VibeProviderHandle {
+  return createVibeRuntime(deps).provider;
+}
+
+/** The provider handle for the Vibe account. */
+export function createVibeRuntime(deps: CreateVibeProviderOptions): {
+  provider: VibeProviderHandle;
+} {
+  let lastProviderEnv: NodeJS.ProcessEnv | ProviderEnv | undefined;
+  let discoveredIds: Set<string> | undefined;
+
+  // Read this overlay through `readEnvVar`, not `env.NAME`: spreading
+  // `process.env` drops the Windows proxy's case folding, so the real key may be
+  // spelled `Path` while `env.PATH` is undefined.
+  const mergedEnv = (): NodeJS.ProcessEnv => {
+    const env = hostEnv({ ...(deps.env ?? {}), ...(lastProviderEnv ?? {}) });
+    if (!readEnvVar(env, "VIBE_HOME")) {
+      const home = deps.pool.vibeHome;
+      if (home) env.VIBE_HOME = home;
+    }
+    return env;
+  };
+  const cwdFor = (sessionId?: string): string =>
+    (sessionId ? deps.getCwdForSession?.(sessionId) : undefined) ?? deps.getCwd();
+  const disclosureLedger = new DisclosureLedger();
+
+  const disclose = (disclosure: Disclosure, env: NodeJS.ProcessEnv, sessionId?: string): void => {
+    disclosureLedger.emit(disclosure, {
+      sessionId: sessionId ?? deps.getSessionId?.(),
+      strict: strictDisclosures(env),
+    });
+  };
+
+  /**
+   * Everything a turn needs from settings, environment, and the model.
+   *
+   * Shared by every turn of the session, so each turn negotiates the same
+   * contract the first turn asked for.
+   */
+  const resolveRuntime = async (
+    model: Model<Api>,
+    options?: SimpleStreamOptions,
+  ): Promise<{
+    env: NodeJS.ProcessEnv;
+    mode: string | undefined;
+    thinking: string | undefined;
+    thinkingClamped?: { requested: string; applied?: string };
+  }> => {
+    const env = mergedEnv();
+    const settings = deps.getSettings();
+    // Every Vibe worker runs the bridge-only profile: Vibe's native tools are
+    // off, Pi's active tools travel over the per-session loopback bridge, and
+    // Pi's beforeToolCall gate decides every action. No env switch or setting
+    // may reopen Vibe-native tools around that gate.
+    await applyBridgeOnlyEnv(env);
+    const resolvedThinking = resolveThinkingLevel(model, options);
+    return {
+      env,
+      mode: settings.mode ?? (readEnvVar(env, "PI_VIBE_ACP_MODE")?.trim() || undefined),
+      thinking: resolvedThinking.value,
+      ...(resolvedThinking.clamped ? { thinkingClamped: resolvedThinking.clamped } : {}),
+    };
+  };
+
+  const discover = deps.discoverModels ?? discoverVibeModels;
+  const checkAvailable = deps.checkAvailable ?? isVibeAcpAvailable;
+
+  function streamVibe(
+    model: Model<Api>,
+    context: TranscriptContext,
+    options?: SimpleStreamOptions,
+  ): AssistantMessageEventStream {
+    const stream = createAssistantMessageEventStream();
+
+    void (async () => {
+      const output: AssistantMessage = {
+        role: "assistant",
+        content: [],
+        api: model.api,
+        provider: model.provider,
+        model: model.id,
+        usage: emptyUsage(),
+        stopReason: "stop",
+        timestamp: Date.now(),
+      };
+
+      const signal = options?.signal;
+
+      let thinkingIndex = -1;
+      let textIndex = -1;
+      let pendingDelta: { kind: "thinking" | "text"; index: number; delta: string } | undefined;
+      let deltaTimer: NodeJS.Timeout | undefined;
+      let lastEmittedIndex = -1;
+      let lastFlushAt = 0;
+
+      const clearDeltaTimer = (): void => {
+        if (!deltaTimer) return;
+        clearTimeout(deltaTimer);
+        deltaTimer = undefined;
+      };
+
+      const flushPendingDelta = (): void => {
+        clearDeltaTimer();
+        if (!pendingDelta) return;
+        const pending = pendingDelta;
+        pendingDelta = undefined;
+        lastEmittedIndex = pending.index;
+        lastFlushAt = Date.now();
+        if (pending.kind === "thinking") {
+          stream.push({
+            type: "thinking_delta",
+            contentIndex: pending.index,
+            delta: pending.delta,
+            partial: output,
+          });
+        } else {
+          stream.push({
+            type: "text_delta",
+            contentIndex: pending.index,
+            delta: pending.delta,
+            partial: output,
+          });
+        }
+      };
+
+      const queueDelta = (kind: "thinking" | "text", index: number, delta: string): void => {
+        if (pendingDelta && (pendingDelta.kind !== kind || pendingDelta.index !== index)) {
+          flushPendingDelta();
+        }
+        if (pendingDelta) pendingDelta.delta += delta;
+        else pendingDelta = { kind, index, delta };
+        // Open a block immediately (time to first token), show a chunk that
+        // arrives after a quiet gap immediately, and coalesce bursts into one
+        // delta per STREAM_COALESCE_MS window so Pi does not re-render per token.
+        const now = Date.now();
+        const sinceFlush = now - lastFlushAt;
+        if (lastEmittedIndex !== index || sinceFlush >= STREAM_COALESCE_MS) {
+          flushPendingDelta();
+        } else if (!deltaTimer) {
+          deltaTimer = setTimeout(
+            () => {
+              deltaTimer = undefined;
+              flushPendingDelta();
+            },
+            Math.max(1, STREAM_COALESCE_MS - sinceFlush),
+          );
+          deltaTimer.unref?.();
+        }
+      };
+
+      const ensureThinking = (): number => {
+        if (thinkingIndex !== -1) return thinkingIndex;
+        // Vibe reasons again between steps: a thought after text closes that
+        // text so the next one gets its own block.
+        // shortcut: a thought arriving mid-text splits the reply in two, which
+        // breaks an open code fence, split on fences if agents reason mid-text.
+        closeText();
+        thinkingIndex = output.content.length;
+        output.content.push({ type: "thinking", thinking: "" });
+        stream.push({ type: "thinking_start", contentIndex: thinkingIndex, partial: output });
+        return thinkingIndex;
+      };
+
+      const closeThinking = (): void => {
+        if (thinkingIndex === -1) return;
+        flushPendingDelta();
+        const block = output.content[thinkingIndex] as { type: "thinking"; thinking: string };
+        stream.push({
+          type: "thinking_end",
+          contentIndex: thinkingIndex,
+          content: block.thinking,
+          partial: output,
+        });
+        thinkingIndex = -1;
+      };
+
+      const ensureText = (): number => {
+        if (textIndex !== -1) return textIndex;
+        closeThinking();
+        textIndex = output.content.length;
+        output.content.push({ type: "text", text: "" });
+        stream.push({ type: "text_start", contentIndex: textIndex, partial: output });
+        return textIndex;
+      };
+
+      const closeText = (): void => {
+        if (textIndex === -1) return;
+        flushPendingDelta();
+        const block = output.content[textIndex] as { type: "text"; text: string };
+        stream.push({
+          type: "text_end",
+          contentIndex: textIndex,
+          content: block.text,
+          partial: output,
+        });
+        textIndex = -1;
+      };
+
+      const turnStartedAt = Date.now();
+      try {
+        stream.push({ type: "start", partial: output });
+
+        const runtime = await resolveRuntime(model, options);
+        debugLog("turn.start", { model: model.id, thinking: runtime.thinking });
+        const { env, mode, thinking } = runtime;
+        const sessionId = options?.sessionId ?? deps.getSessionId?.();
+        if (sessionId) await deps.onBeforeTurn?.(sessionId, cwdFor(sessionId));
+        for (const control of unsupportedControls(options)) {
+          disclose(unsupportedControlDisclosure(control), env, sessionId);
+        }
+        if (runtime.thinkingClamped) {
+          disclose(
+            thinkingLevelClampedDisclosure(
+              model.id,
+              runtime.thinkingClamped.requested,
+              runtime.thinkingClamped.applied,
+            ),
+            env,
+            sessionId,
+          );
+        }
+        // Off by default: advertising a capability changes what the agent is
+        // allowed to hand us, and vibe-acp 3.1.5-3.2.1 never delegates (see README).
+        // Opting in is how a future agent, or a different one, gets Pi's tools.
+        const capabilities =
+          readEnvVar(env, "PI_VIBE_ACP_CLIENT_TOOLS")?.trim() === "1"
+            ? deriveCapabilities(context.messages)
+            : undefined;
+        const delegated = [
+          ...(capabilities?.fs?.writeTextFile ? ["write"] : []),
+          ...(capabilities?.terminal ? ["bash"] : []),
+        ];
+        const bridgeTools = bridgeToolsForMessages(context.messages);
+        const bridged = bridgeTools.map((tool) => tool.name);
+        const strippedSections = strippedPromptSections(context.messages, { bridged });
+        if (strippedSections.length > 0) {
+          disclose(promptSectionsStrippedDisclosure(strippedSections), env, sessionId);
+        }
+        const systemPrompt = buildVibeSystemPrompt(context.messages, {
+          delegated,
+          bridged,
+          bridgeOnly: true,
+        });
+
+        const result = await deps.pool.runTurn({
+          cwd: cwdFor(sessionId),
+          sessionId,
+          messages: context.messages,
+          systemPrompt,
+          model: model.id,
+          contextWindow: model.contextWindow,
+          thinking,
+          mode,
+          capabilities,
+          bridgeTools,
+          command: readEnvVar(env, "VIBE_ACP_BIN"),
+          args: deps.args,
+          env,
+          clientName: readEnvVar(env, "PI_VIBE_ACP_CLIENT_NAME") ?? "pi",
+          signal,
+          abortGraceMs: deps.abortGraceMs,
+          onThinkingDelta: (delta) => {
+            // The first reasoning chunk is the end of the dead air at turn start.
+            const idx = ensureThinking();
+            const block = output.content[idx] as { type: "thinking"; thinking: string };
+            block.thinking += delta;
+            queueDelta("thinking", idx, delta);
+          },
+          onTextDelta: (delta) => {
+            const idx = ensureText();
+            const block = output.content[idx] as { type: "text"; text: string };
+            block.text += delta;
+            queueDelta("text", idx, delta);
+          },
+          onDisclosure: (disclosure) => disclose(disclosure, env, sessionId),
+        });
+
+        debugLog("turn.answered", { model: model.id, ms: Date.now() - turnStartedAt });
+
+        if (result.parks && result.parks.length > 0) {
+          // Vibe asked Pi to act in its place. Emit the calls for real: Pi runs
+          // them with its own permissions and rendering, and the tool results
+          // resume this same Vibe turn on the next request.
+          closeThinking();
+          closeText();
+          for (const park of result.parks) {
+            const toolCall: ToolCall = {
+              type: "toolCall",
+              id: park.id,
+              name: park.tool,
+              arguments: park.arguments,
+            };
+            output.content.push(toolCall);
+            const contentIndex = output.content.length - 1;
+            stream.push({ type: "toolcall_start", contentIndex, partial: output });
+            stream.push({ type: "toolcall_end", contentIndex, toolCall, partial: output });
+          }
+          applyTurnUsage(output, result, context.messages);
+          output.stopReason = "toolUse";
+          stream.push({ type: "done", reason: "toolUse", message: output });
+          stream.end();
+          return;
+        }
+
+        closeThinking();
+        closeText();
+
+        // A thought or a tool call may have closed the reply block already;
+        // only a turn that never produced one needs the fallback.
+        if (!result.cancelled && !output.content.some((block) => block.type === "text")) {
+          const idx = ensureText();
+          // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+          const fallback = result.text || "(Vibe returned no text)";
+          const block = output.content[idx] as { type: "text"; text: string };
+          block.text = fallback;
+          stream.push({ type: "text_delta", contentIndex: idx, delta: fallback, partial: output });
+          stream.push({ type: "text_end", contentIndex: idx, content: fallback, partial: output });
+        }
+
+        applyTurnUsage(output, result, context.messages);
+
+        if (result.cancelled) {
+          output.stopReason = "aborted";
+          // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+          output.errorMessage = "Request was aborted";
+          stream.push({ type: "error", reason: "aborted", error: output });
+          stream.end();
+          return;
+        }
+
+        output.stopReason = result.stopReason === "max_tokens" ? "length" : "stop";
+        await result.commitSync(output);
+        stream.push({ type: "done", reason: output.stopReason, message: output });
+        stream.end();
+      } catch (error) {
+        // Listeners saw every chunk up to here except a coalesced tail; send it.
+        flushPendingDelta();
+        const aborted = Boolean(signal?.aborted);
+        output.stopReason = aborted ? "aborted" : "error";
+        output.errorMessage = error instanceof Error ? error.message : String(error);
+        stream.push({ type: "error", reason: output.stopReason, error: output });
+        stream.end();
+      } finally {
+        clearDeltaTimer();
+        pendingDelta = undefined;
+      }
+    })();
+
+    return stream;
+  }
+
+  const provider = Object.assign(
+    createProvider({
+      id: VIBE_PROVIDER_ID,
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      name: "Mistral Vibe (ACP)",
+      baseUrl: VIBE_BASE_URL,
+      auth: {
+        apiKey: {
+          // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+          name: "Mistral Vibe CLI",
+          async check({ ctx }) {
+            const startedAt = Date.now();
+            lastProviderEnv = deps.env ?? (await readProviderEnv(ctx));
+            const env = mergedEnv();
+            const available = checkAvailable(readEnvVar(env, "VIBE_ACP_BIN"), env);
+            debugLog("auth.check", { ms: Date.now() - startedAt, available });
+            if (!available) return undefined;
+            return {
+              type: "api_key",
+              // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+              source: "Mistral Vibe CLI",
+            };
+          },
+          async resolve({ ctx, signal }) {
+            signal.throwIfAborted();
+            const providerEnv = deps.env ?? (await readProviderEnv(ctx));
+            lastProviderEnv = providerEnv;
+            const env: ProviderEnv = {};
+            for (const [name, value] of Object.entries(providerEnv ?? hostEnv())) {
+              if (typeof value === "string") env[name] = value;
+            }
+            return {
+              auth: { apiKey: "external-process" },
+              env,
+              // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+              source: "Mistral Vibe CLI",
+            };
+          },
+        },
+      },
+      // No static catalogue: see the note on `DiscoveredVibeModel`. Pi restores its
+      // cache of the last discovery first and then refreshes from the live binary, so
+      // an offline start still offers real models without inventing any.
+      models: [],
+      async fetchModels({ signal, force }) {
+        const startedAt = Date.now();
+        const env = mergedEnv();
+        const models: VibeModel[] = await discover({
+          cwd: cwdFor(undefined),
+          command: readEnvVar(env, "VIBE_ACP_BIN"),
+          args: deps.args,
+          env,
+          clientName: readEnvVar(env, "PI_VIBE_ACP_CLIENT_NAME") ?? "pi",
+          signal,
+          fresh: force === true,
+        });
+        // Accept removals as well as additions when explicitly refreshing, even
+        // when the fresh catalogue is empty (all models retired).
+        if (models.length > 0 || force === true) {
+          discoveredIds = new Set(models.map((model) => model.id));
+        }
+        debugLog("models.fetched", { ms: Date.now() - startedAt, count: models.length });
+        return models;
+      },
+      filterModels(models) {
+        // Also prunes Pi's cache of an older discovery, so a model Vibe retired (or one
+        // cached before an upgrade) stops being offered as soon as the binary answers.
+        const ids = discoveredIds;
+        return ids ? models.filter((model) => ids.has(model.id)) : models;
+      },
+      api: {
+        stream: streamVibe,
+        streamSimple: streamVibe,
+      },
+    }),
+    {
+      setEnv(env: NodeJS.ProcessEnv | undefined) {
+        lastProviderEnv = env;
+      },
+    },
+  ) as VibeProviderHandle;
+  return { provider };
+}
+
+export { VIBE_API_ID, VIBE_PROVIDER_ID };

@@ -10,8 +10,9 @@ import {
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { MISTRAL_VIBE_PROVIDER_ID } from "@shared/providers";
 import type { QuotaProviderView } from "@shared/quota";
-import { KEYCHAIN_VALUE_FAILURE_DETAIL } from "@shared/quota";
+import { formatResetText, KEYCHAIN_VALUE_FAILURE_DETAIL } from "@shared/quota";
 import { describe, expect, it } from "vitest";
 import { accountSettingItems, keepGoingItem } from "./AccountRow";
 import { offersKeepGoing } from "./accountRows";
@@ -888,5 +889,54 @@ describe("a Claude row still on the Terminal's login", () => {
     expect(rowView({ ...terminal, claudeLogin: "own-folder" }, undefined, now).signIn).toBeFalsy();
     expect(rowView({ ...terminal, enabled: false }, undefined, now).signIn).toBeFalsy();
     expect(rowView({ ...terminal, access: "organization" }, undefined, now).signIn).toBeFalsy();
+  });
+});
+
+// INA-3: a Mistral Vibe row shows the plan title from `_account/read` and the
+// monthly allowance window labeled "Vibe plan", with no zero for unknown data.
+describe("Subscriptions rowView: Mistral Vibe plan and monthly budget", () => {
+  const now = 1_800_000_000_000;
+  const resetAt = now + 10 * 24 * 60 * 60 * 1000;
+  const resetText = formatResetText(resetAt, now);
+  const vibe: AccountView = {
+    ...account,
+    id: "acct_vibe",
+    providerId: MISTRAL_VIBE_PROVIDER_ID,
+    kind: "subscription_oauth",
+    plan: "Mistral Pro",
+  };
+  const quota = (percentRemaining?: number): QuotaProviderView => ({
+    provider: "vibe",
+    label: "Mistral Vibe",
+    accountId: vibe.id,
+    status: "ok",
+    stale: false,
+    windows: [
+      {
+        id: "monthly",
+        label: m.settingsSubscriptionsWindowMonthly(),
+        ...(percentRemaining !== undefined ? { percentRemaining } : {}),
+        resetsAtMs: resetAt,
+        resetText,
+      },
+    ],
+  });
+
+  it("shows the plan name on the row and one monthly meter with its reset", () => {
+    const view = rowView(vibe, quota(58.4), now);
+    expect(view.kind).toBe("ok");
+    expect(view.sub).toBe("Mistral Pro");
+    expect(view.meters).toHaveLength(1);
+    expect(view.meters[0]).toMatchObject({
+      id: "monthly",
+      label: m.settingsSubscriptionsWindowMonthly(),
+      percent: 58.4,
+    });
+    expect(view.meters[0]?.resetText).toBe(resetText);
+  });
+
+  it("shows no zero meter when the account read reports no budget", () => {
+    const view = rowView(vibe, quota(undefined), now);
+    expect(view.meters[0]?.percent).toBeUndefined();
   });
 });

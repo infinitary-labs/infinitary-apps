@@ -434,6 +434,19 @@
     <string name="accountsSignInNoAnswer">%1$s không phản hồi trong một phút, nên việc đăng nhập chưa bắt đầu. Hãy thử lại.</string>
     <string name="accountsStopCommand">Dừng lệnh</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex chưa đăng nhập vào %1$s, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.</string>
+    <string name="accountsVibeHealthProbeFailed">Không thể hỏi Mistral Vibe về trạng thái đăng nhập.</string>
+    <string name="accountsVibeHealthUnreported">Mistral Vibe không báo trạng thái đăng nhập.</string>
+    <string name="accountsVibeInstallLink">Cài đặt Mistral Vibe CLI</string>
+    <string name="accountsVibeMissing">Mistral Vibe CLI (vibe-acp) chưa được cài trên %1$s. Hãy cài đặt để dùng gói Mistral Vibe tại đây.</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
+    <string name="accountsVibeNotInstalled">Mistral Vibe chưa được cài đặt</string>
+    <string name="accountsVibeRuntimeMissing">vibe-acp chưa được cài hoặc không có trong PATH (%1$s). Hãy cài Mistral Vibe (uv tool install mistral-vibe) hoặc trỏ VIBE_ACP_BIN tới tệp thực thi.</string>
+    <string name="accountsVibeSignIn">Đăng nhập vào Mistral Vibe.</string>
+    <string name="accountsVibeSignInPrompt">Hoàn tất đăng nhập Mistral Vibe trong trình duyệt.</string>
+    <string name="accountsVibeSignInUnavailable">Tệp thực thi Mistral Vibe này không hỗ trợ đăng nhập qua trình duyệt. Chạy vibe --setup trong terminal hoặc nâng cấp mistral-vibe.</string>
+    <string name="accountsVibeSignInUrlMissing">Mistral Vibe không trả về địa chỉ đăng nhập qua trình duyệt.</string>
+    <string name="accountsVibeSignedOut">Mistral Vibe chưa đăng nhập. Hãy đăng nhập Mistral Vibe trong Cài đặt.</string>
+    <string name="accountsVibeSignedOutDetail">Mistral Vibe chưa đăng nhập (%1$s). Hãy đăng nhập Mistral Vibe trong Cài đặt.</string>
     <string name="activityMadeAPicture">Đã tạo hình ảnh</string>
     <string name="activityMadePicture">Đã tạo hình ảnh: %1$s</string>
     <string name="activityPanelLinesLabel">Các dòng hoạt động</string>
@@ -9352,6 +9365,7 @@
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">Dùng %1$s cho</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Chỉ dùng cho %1$s</string>
+    <string name="settingsSubscriptionsWindowMonthly">Gói Vibe</string>
     <string name="settingsSummaryPointAutomatic">Tự động</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Thủy thủ đoàn tóm tắt cuộc trò chuyện ở mốc %1$s token, còn thuyền phó tóm tắt muộn hơn khi thủy thủ đoàn đông. Cả hai tóm tắt sớm hơn khi mô hình tính phí cao hơn sau một ngưỡng thấp hơn.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Thuyền phó và thủy thủ đoàn chỉ tóm tắt cuộc trò chuyện khi gần chạm giới hạn của từng mô hình, có thể lên tới một triệu token.</string>

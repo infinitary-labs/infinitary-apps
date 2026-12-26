@@ -261,6 +261,9 @@ export const TRACKED_FAMILIES: Readonly<
   "github-copilot": "every",
   // OpenCode Go serves many makers' families too.
   "opencode-go": "every",
+  // Mistral Vibe serves whatever the account's live vibe-acp reports, so
+  // every family it advertises gets its newest generation as a row.
+  "mistral-vibe": "every",
   // OpenRouter lists 388 ids from 47 vendors. Its own `~…-latest` aliases
   // already follow each family's newest generation, so the rows are those
   // aliases for the families Infinitary itself serves.

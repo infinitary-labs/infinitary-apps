@@ -129,6 +129,8 @@ export type { AccountBinding, AccountStatus };
 export class AccountVault {
   private registry: Registry;
   private readonly backends = new Map<BackendId, AccountBackend>();
+  /** Provider-specific account backends that override a backend id for named providers. */
+  private readonly providerBackends = new Map<string, AccountBackend>();
   /** Last-known status per account, for synchronous selection-time reads. */
   private readonly lastStatus = new Map<string, AccountStatus>();
   /** When each status was read, so a polling UI does not re-read constantly. */
@@ -180,8 +182,13 @@ export class AccountVault {
       if (isCustomApiProvider(account.providerId))
         this.pi.custom.attach(this.refFor(account), account.enabled);
     }
-    for (const backend of [this.pi, ...(options.backends ?? [])]) {
-      this.backends.set(backend.id, backend);
+    const backends: AccountBackend[] = [this.pi, ...(options.backends ?? [])];
+    for (const backend of backends) {
+      // A provider-scoped override inside `pi` (Mistral Vibe) must not replace
+      // the Pi backend itself; only its provider ids route to it.
+      if (!this.backends.has(backend.id)) this.backends.set(backend.id, backend);
+      if (Array.isArray(backend.providers))
+        for (const providerId of backend.providers) this.providerBackends.set(providerId, backend);
     }
     this.customConnections = new AccountVaultCustom(this.pi.custom, {
       registry: () => this.registry,
@@ -988,10 +995,22 @@ export class AccountVault {
   /** The account's own ModelRuntime (cached): the in-process Pi injection. */
   runtimeFor(accountId: string): Promise<ModelRuntime> {
     const account = this.requireAccount(accountId);
+    const backend = this.providerBackends.get(account.providerId);
+    if (backend?.runtimeFor) return backend.runtimeFor(this.refFor(account));
     if (backendForProvider(account.providerId) !== "pi") {
       throw new Error(`Account "${accountId}" does not run on Pi.`);
     }
     return this.pi.runtimeFor(this.refFor(account));
+  }
+
+  /** The settled runtime of one Pi-backed account, including a provider-owned one. */
+  private settledRuntimeOf(accountId: string): ModelRuntime | undefined {
+    const account = this.get(accountId);
+    if (!account) return undefined;
+    const backend = this.providerBackends.get(account.providerId);
+    return backend?.settledRuntime
+      ? backend.settledRuntime(accountId)
+      : this.pi.settledRuntime(accountId);
   }
 
   /**
@@ -1082,7 +1101,7 @@ export class AccountVault {
       (account) =>
         !account.enabled ||
         (backendForProvider(account.providerId) === "pi"
-          ? this.pi.settledRuntime(account.id) !== undefined
+          ? this.settledRuntimeOf(account.id) !== undefined
           : this.lastStatus.has(account.id)),
     );
   }
@@ -1138,7 +1157,7 @@ export class AccountVault {
           }) ?? []),
         );
       } else {
-        const runtime = this.pi.settledRuntime(account.id);
+        const runtime = this.settledRuntimeOf(account.id);
         if (!runtime) continue;
         const filter = this.options.piModelFilter?.(account.id);
         const defOf = modelLookup(runtime);
@@ -1191,7 +1210,7 @@ export class AccountVault {
   piCatalogIds(accountId: string): string[] | undefined {
     const account = this.get(accountId);
     if (!account || backendForProvider(account.providerId) !== "pi") return undefined;
-    const runtime = this.pi.settledRuntime(accountId);
+    const runtime = this.settledRuntimeOf(accountId);
     if (!runtime) return undefined;
     return runtime
       .getAvailableSnapshot()
@@ -1209,7 +1228,10 @@ export class AccountVault {
     if (!account || backendForProvider(account.providerId) !== "pi") {
       return Promise.resolve(undefined);
     }
-    return this.pi.catalogDate(this.refFor(account));
+    const backend = this.providerBackends.get(account.providerId);
+    return backend?.catalogDate
+      ? backend.catalogDate(this.refFor(account))
+      : this.pi.catalogDate(this.refFor(account));
   }
 
   /**
@@ -1223,7 +1245,7 @@ export class AccountVault {
     for (const account of this.liveAccounts()) {
       if (!account.enabled) continue;
       if (backendForProvider(account.providerId) !== "pi") continue;
-      const runtime = this.pi.settledRuntime(account.id);
+      const runtime = this.settledRuntimeOf(account.id);
       if (runtime) runtimes.push(runtime);
     }
     return runtimes;
@@ -1238,10 +1260,32 @@ export class AccountVault {
     return Promise.all(
       this.liveAccounts()
         .filter((account) => account.enabled && backendForProvider(account.providerId) === "pi")
-        .map((account) =>
-          this.pi.refreshCatalog({ accountId: account.id, providerId: account.providerId }),
-        ),
+        .map((account) => this.refreshPiCatalog(account.id).catch(() => false)),
     ).then(() => undefined);
+  }
+
+  /**
+   * Refresh one Pi-backed account's served catalog now, through the backend
+   * that owns its runtime (Vibe's own ACP discovery, or Pi's overlay).
+   */
+  async refreshPiCatalog(accountId: string, options: { force?: boolean } = {}): Promise<boolean> {
+    const account = this.get(accountId);
+    if (!account || backendForProvider(account.providerId) !== "pi") return false;
+    const backend = this.providerBackends.get(account.providerId);
+    if (backend?.refreshCatalog) {
+      return backend.refreshCatalog(
+        {
+          accountId: account.id,
+          providerId: account.providerId,
+          dir: this.storeDir(account.providerId, account.id),
+        },
+        options,
+      );
+    }
+    return this.pi.refreshCatalog(
+      { accountId: account.id, providerId: account.providerId },
+      options,
+    );
   }
 
   rename(accountId: string, label: string): void {
@@ -1606,7 +1650,8 @@ export class AccountVault {
   }
 
   private requireBackend(providerId: string): AccountBackend {
-    const backend = this.backends.get(backendForProvider(providerId));
+    const backend =
+      this.providerBackends.get(providerId) ?? this.backends.get(backendForProvider(providerId));
     if (!backend) throw new Error("This provider is not available to connect.");
     return backend;
   }

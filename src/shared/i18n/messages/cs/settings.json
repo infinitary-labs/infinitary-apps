@@ -3036,6 +3036,7 @@
   },
   "settingsSubscriptionsUseOnLegend": "Použít účet {account} pro",
   "settingsSubscriptionsUseOnTagTitle": "Používá se jen pro: {projects}",
+  "settingsSubscriptionsWindowMonthly": "Tarif Vibe",
   "settingsSummaryPointAutomatic": "Automaticky",
   "settingsSummaryPointDescriptionAutomatic": "Posádka shrnuje konverzaci po dosažení {tokens} tokenů a váš první důstojník později, když je posádka velká. Obojí nastane dřív tam, kde model účtuje víc už od nižší hranice.",
   "settingsSummaryPointDescriptionModelLimit": "Váš první důstojník a posádka shrnují konverzaci až blízko vlastního limitu každého modelu, který může být až milion tokenů.",

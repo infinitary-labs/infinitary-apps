@@ -1608,4 +1608,73 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "messages past it wait on the crew job's port for the next look, five seconds later",
     ),
   },
+  "src/core/vibe/acp-client.ts": {
+    MAX_FRAME_BYTES: physical(
+      "a frame over 16 MiB fails its read and the turn reports the oversized frame; the agent sends smaller frames",
+    ),
+    PROMPT_MAX_TIMEOUT_ENV: record(
+      "the variable names the prompt ceiling; a caller sets it to 0 to remove the wall-clock limit, or to a number of milliseconds",
+    ),
+    DEFAULT_PROMPT_MAX_TIMEOUT_MS: record(
+      "a caller passes timeoutMs or sets PI_VIBE_ACP_MAX_PROMPT_MS, including 0 to remove the wall-clock limit while the silence deadline remains",
+    ),
+  },
+  "src/core/vibe/client-bridge.ts": {
+    MAX_TERMINALS: physical(
+      "the oldest terminal record is evicted when a new one is created past 64; the agent reads output as commands finish",
+    ),
+  },
+  "src/core/vibe/compaction.ts": {
+    VIBE_MIN_CONTEXT_WINDOW: outside(
+      "below Vibe's minimum context window no config threshold is written; Pi still owns compaction",
+    ),
+    VIBE_SUMMARY_HEADROOM_CAP: outside(
+      "the headroom over Vibe's largest compaction threshold stays 24,000 characters; a smaller window keeps a quarter as headroom",
+    ),
+  },
+  "src/core/vibe/mcp-bridge.ts": {
+    MAX_BODY_BYTES: physical(
+      "a bridge request body over 1 MiB is refused as invalid JSON; the caller sends a smaller request",
+    ),
+    MAX_RESULT_CHARS: physical(
+      "a bridged result is cut to 64,000 characters with its truncation disclosed; the agent reads smaller ranges",
+    ),
+  },
+  "src/core/vibe/mcp-transport.ts": {
+    MAX_BATCH_ENTRIES: physical(
+      "a batch over 32 entries is refused whole with Invalid request; the caller sends fewer requests per batch",
+    ),
+    MAX_BATCH_RESPONSE_BYTES: physical(
+      "replies past 2 MiB stop the batch and its remaining entries answer with the budget error; the caller sends smaller batches",
+    ),
+  },
+  "src/core/vibe/provider-models.ts": {
+    DEFAULT_MAX_TOKENS: outside(
+      "a model whose discovery names maxTokens uses that; only discovery without one falls back to 32,000 tokens",
+    ),
+  },
+  "src/core/vibe/provider-tools.ts": {
+    MAX_BRIDGED_TOOLS: physical(
+      "tools past the 100th are omitted from the bridge; the agent uses the remaining tools or Pi narrows the active tools",
+    ),
+  },
+  "src/core/vibe/sessionCwd.ts": {
+    MAX_SESSIONS: physical(
+      "remembering a new session forgets the least recently used past 500; a later turn falls back to the account folder as its working directory",
+    ),
+  },
+  "src/core/vibe/vibe.ts": {
+    MIN_TIMEOUT_MS: record(
+      "a caller timeout is clamped to at least 1 ms; the tool schema already offers a floor of 5 seconds",
+    ),
+    MAX_TIMEOUT_MS: record(
+      "a caller timeout is clamped to one hour; the agent shortens the task or raises its own deadline",
+    ),
+    TEXT_LIMIT: physical(
+      "answer text stops at 60,000 characters and is marked truncated in the Vibe run result",
+    ),
+    THINKING_LIMIT: physical(
+      "streamed thinking keeps its most recent 12,000 characters; older reasoning is dropped from the progress report only",
+    ),
+  },
 };

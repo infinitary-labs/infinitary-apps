@@ -2974,6 +2974,7 @@
   },
   "settingsSubscriptionsUseOnLegend": "Utiliser {account} pour",
   "settingsSubscriptionsUseOnTagTitle": "Utilisé seulement pour {projects}",
+  "settingsSubscriptionsWindowMonthly": "Forfait Vibe",
   "settingsSummaryPointAutomatic": "Automatique",
   "settingsSummaryPointDescriptionAutomatic": "L’équipage résume une conversation à {tokens} jetons, et votre second plus tard quand son équipage est nombreux. Les deux le font plus tôt quand un modèle facture davantage au-delà d’un seuil plus bas.",
   "settingsSummaryPointDescriptionModelLimit": "Votre second et l’équipage ne résument une conversation que près de la limite propre de chaque modèle, qui peut atteindre un million de jetons.",

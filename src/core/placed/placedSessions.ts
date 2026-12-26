@@ -33,6 +33,8 @@ import type { OutsideDue, PlacedOutsideVisit } from "../integrations";
 import type { SaveThere } from "../orchestrator/crewUpdates";
 import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir } from "../paths";
 import { errorText } from "../personal/errorText";
+import type { ControlProfiles } from "../pi/controlProfile";
+import { controlProfileForPlaced } from "../pi/controlProfile";
 import type { ServedPool } from "../routing/computerPool";
 import type { PersonalVersion } from "../session/personalSet";
 import type {
@@ -159,7 +161,7 @@ export type PlacedSessionsOptions = {
   /** The home's record of kept jobs, at `<userData>/kept` when absent (docs/leftover-programs.md). */
   keptJobs?: KeptJobs;
   /** Each backend's control plane on this Mac, which it presents from there. */
-  profiles: { pi: ControlProfile; claude?: ControlProfile; antigravity?: ControlProfile };
+  profiles: ControlProfiles;
   /** A paired computer's name, as Devices lists it. */
   deviceName: (deviceId: string) => string | undefined;
   /** A paired computer as the list shows it (`ownNameOf`, `ownWordOf`, `takesNewWork`). */
@@ -939,7 +941,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
   }
 
   private factory(deviceId: string, backend: SessionBackend): SessionFactory | undefined {
-    const profile = this.options.profiles[backend];
+    const profile = controlProfileForPlaced(this.options.profiles, backend, undefined);
     if (!profile) return undefined;
     // The computer's own background work is out of this Mac's sight: the
     // stall clock watches it, as for Claude here.
@@ -947,7 +949,13 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return {
       backend,
       controlProfile,
-      open: (spec) => this.open(deviceId, backend, controlProfile, spec),
+      controlProfileFor: (providerId) =>
+        controlProfileForPlaced(this.options.profiles, backend, providerId) ?? profile,
+      open: (spec) => {
+        const selected =
+          controlProfileForPlaced(this.options.profiles, backend, spec.model?.provider) ?? profile;
+        return this.open(deviceId, backend, { ...selected, backgroundWork: "client" }, spec);
+      },
     };
   }
 

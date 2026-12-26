@@ -71,6 +71,14 @@ A call runs as an app tool when the tool name the program sets on it names one o
 Infinitary's reviewer stays on for Antigravity, since nothing tells the app that the program is forced to review calls on its own: the program runs on the crewmate's own settings folder, the app reads no review mode from it, and the hooks file makes it ask about every call rather than decide one alone.
 A call the program refuses on its own still never runs.
 
+### Mistral Vibe
+
+A Mistral Vibe crewmate is a Pi session on Pi's own in-process runtime (`docs/mistral-vibe.md`):
+every action reaches the app's tools over the bridge-only loopback MCP path,
+never through Vibe's native tools,
+and Pi's `beforeToolCall` asks the gate before each call.
+The bridge answers permission requests for its own bridged tools automatically and declines every other Vibe permission request, so a Vibe-native action cannot run outside Pi's gate.
+
 ## The reviewer
 
 Under Automatic review a call with no first-step pass goes to the reviewer, a decision model use, `action-review` (`src/core/decisions/actionReview.ts`, [decision models](decision-models.md)).

@@ -1,3 +1,4 @@
+import { MISTRAL_VIBE_PROVIDER_ID } from "@shared/providers";
 import { beforeEach, expect, it, vi } from "vitest";
 import { fakeBinding, fakeSession, fakeSessionFactory } from "../../../tests/helpers/fakeSession";
 import { questionSessionSpec } from "../session/questionSession";
@@ -62,4 +63,28 @@ it("propagates an open refusal without poisoning the factory's next open", async
   expect(calls.open).toHaveBeenCalledTimes(2);
   session.dispose();
   await session.closed();
+});
+
+it("gives a Vibe session the followup-queue profile and remembers its workspace until closed", async () => {
+  const { createPiSessionFactory } = await import("./sessionFactory");
+  const { vibeSessionCwd } = await import("../vibe/sessionCwd");
+  const factory = createPiSessionFactory({ agentDir: "/unused-fixture-store" });
+  const opened = fakeSession({ sessionId: "vibe-factory-test" });
+  calls.open.mockResolvedValueOnce(opened);
+  const vibeSpec = {
+    ...spec(),
+    model: { provider: MISTRAL_VIBE_PROVIDER_ID, id: "devstral" },
+    cwd: "/fixture/workspace",
+    needs: { steer: "followup-queue" as const },
+  };
+  const session = await factory.open(vibeSpec);
+  expect(session.controlProfile.steer).toBe("followup-queue");
+  expect(vibeSessionCwd("vibe-factory-test")).toBe("/fixture/workspace");
+  const forwarded = calls.open.mock.calls.at(-1)?.[0];
+  expect(forwarded?.needs).toBeUndefined();
+  expect(forwarded?.cwd).toBe("/fixture/workspace");
+  session.dispose();
+  await session.closed();
+  await Promise.resolve();
+  expect(vibeSessionCwd("vibe-factory-test")).toBeUndefined();
 });

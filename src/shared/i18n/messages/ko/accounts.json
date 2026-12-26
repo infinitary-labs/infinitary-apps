@@ -438,5 +438,18 @@
   "accountsSavedResetUsedChecking": "{account}의 저장된 재설정을 사용했어요. Infinitary가 사용량을 다시 확인하고 있어요.",
   "accountsSignInNoAnswer": "{name}이(가) 1분 안에 응답하지 않아 로그인이 시작되지 않았어요. 다시 시도해 주세요.",
   "accountsStopCommand": "명령 중단",
-  "accountsUseSavedResetsSignInFirst": "Codex가 아직 {account}에 로그인하지 않아 ‘저장된 재설정 자동 사용’은 꺼져 있어요. 설정에서 계정 행에서 켜면 Codex에 로그인해요."
+  "accountsUseSavedResetsSignInFirst": "Codex가 아직 {account}에 로그인하지 않아 ‘저장된 재설정 자동 사용’은 꺼져 있어요. 설정에서 계정 행에서 켜면 Codex에 로그인해요.",
+  "accountsVibeHealthProbeFailed": "Mistral Vibe에 로그인 상태를 묻지 못했습니다.",
+  "accountsVibeHealthUnreported": "Mistral Vibe가 로그인 상태를 보고하지 않았습니다.",
+  "accountsVibeInstallLink": "Mistral Vibe CLI 설치",
+  "accountsVibeMissing": "{here}에 Mistral Vibe CLI(vibe-acp)가 설치되어 있지 않습니다. 여기서 Mistral Vibe 요금제를 쓰려면 설치하세요.",
+  "accountsVibeName": "Mistral Vibe",
+  "accountsVibeNotInstalled": "Mistral Vibe가 설치되어 있지 않습니다",
+  "accountsVibeRuntimeMissing": "vibe-acp가 설치되어 있지 않거나 PATH에 없습니다({detail}). Mistral Vibe를 설치(uv tool install mistral-vibe)하거나 VIBE_ACP_BIN을 실행 파일로 지정하세요.",
+  "accountsVibeSignIn": "Mistral Vibe에 로그인하세요.",
+  "accountsVibeSignInPrompt": "브라우저에서 Mistral Vibe 로그인을 마치세요.",
+  "accountsVibeSignInUnavailable": "이 Mistral Vibe 실행 파일은 브라우저 로그인을 제공하지 않습니다. 터미널에서 vibe --setup을 실행하거나 mistral-vibe를 업그레이드하세요.",
+  "accountsVibeSignInUrlMissing": "Mistral Vibe가 브라우저 로그인 주소를 반환하지 않았습니다.",
+  "accountsVibeSignedOut": "Mistral Vibe에 로그인되어 있지 않습니다. 설정에서 Mistral Vibe에 로그인하세요.",
+  "accountsVibeSignedOutDetail": "Mistral Vibe에 로그인되어 있지 않습니다({detail}). 설정에서 Mistral Vibe에 로그인하세요."
 }

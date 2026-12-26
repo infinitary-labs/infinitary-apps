@@ -11,7 +11,7 @@ description: 如何加入你的 AI 訂閱方案、查看方案額度還剩多少
 ## 加入訂閱方案 {#add-a-subscription}
 
 1. 打開設定，選擇 **智慧等級**。
-2. 在 **AI 訂閱方案** 底部的 **新增帳號** 底下，選擇你的供應商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter 或 Amazon Bedrock。
+2. 在 **AI 訂閱方案** 底部的 **新增帳號** 底下，選擇你的供應商：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、OpenRouter、Mistral Vibe 或 Amazon Bedrock。
    如果缺少 Claude Code 或 Codex CLI，請選擇供應商旁的**安裝**，啟動任務，在指定電腦上執行供應商的安裝程式，無需管理員權限。
 3. 依照供應商的要求登入。
    有些會打開你的瀏覽器，有些會顯示一組要在它們網站上輸入的代碼，有些則要你貼上一組金鑰。
@@ -106,6 +106,11 @@ Google 為每組模型分別設定每週額度，因此該列會為 Gemini 模�
 每個帳號都會為它供應商的每一種額度顯示一個小量表，例如每次對話和每週。
 數字是還剩多少。
 把指標停在量表上，就能看到它何時重設。
+
+Mistral Vibe 帳號會在它的列上顯示方案名稱，並用一個 **Vibe 方案** 量表顯示你 Vibe 方案的每月預算；讀數來自已安裝的 Mistral Vibe 程式，不會傳送提示。
+打開智慧等級、按重新整理或重新檢查額度、登入，以及 Infinitary 執行期間每五分鐘，都會再次讀取。
+當每月預算顯示剩餘 0% 時，無論你在 Mistral Vibe 的依用量付費設定為何，該帳號都會等到重設；沒有預算的讀數不會顯示量表，而不是顯示零。
+沒有 Mistral Vibe 程式時，**Mistral Vibe** 按鈕和標示 **僅限船員** 的訂閱方案放在一起，呈灰色，它的安裝連結會開啟 Mistral 的安裝說明。
 
 - 當你用得比時間快時，長條會變成琥珀色：以這個速度花用，撐不到重設的時候。
 - 數字低於一半時會變成琥珀色，低於五分之一時會變成紅色。

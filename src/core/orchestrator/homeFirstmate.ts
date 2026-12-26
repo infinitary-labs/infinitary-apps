@@ -41,6 +41,7 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { SettingsStore } from "../storage/settingsStore";
 import type { KeptJobs } from "../tasks/keptJobs";
 import type { TaskService } from "../tasks/taskService";
+import type { VibeHome } from "../vibe/vibeHome";
 import type { ProjectChanges } from "../workspace/projectChanges";
 import type { ProjectSetups } from "../workspace/projectSetups";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -87,6 +88,7 @@ export function startHomeFirstmate({
   flagship,
   quota,
   antigravity,
+  vibe,
   vault,
   setKeepGoingOnCredits,
   redeemSavedReset,
@@ -148,6 +150,8 @@ export function startHomeFirstmate({
   quota: Pick<QuotaService, "refresh" | "latestModels">;
   /** Its allowance, read only on the person's press (docs/quota.md). */
   antigravity: Pick<AntigravityHome, "press">;
+  /** Mistral Vibe's allowance, read on the person's press with no model turn. */
+  vibe: Pick<VibeHome, "press">;
   vault: AccountVault;
   /** Late-bound: the credits cards are built after the first mate. */
   setKeepGoingOnCredits: CoreServices["setKeepGoingOnCredits"];
@@ -233,7 +237,10 @@ export function startHomeFirstmate({
       ),
     modelRuntime: auth.modelRuntime,
     flagship,
-    recheckAllowance: () => antigravity.press().then(() => quota.refresh("demand")),
+    recheckAllowance: async () => {
+      await Promise.all([antigravity.press(), vibe.press()]);
+      return quota.refresh("demand");
+    },
     // A run-out card's button names a computer's account by its key (`accountKey`).
     keepGoingOnCredits: (arg) => {
       const there = vault.get(arg) ? undefined : parseAccountKey(arg);

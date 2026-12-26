@@ -24794,6 +24794,7 @@ ${events}` : prompt;
   const BEDROCK_PROVIDER_ID = "amazon-bedrock";
   const OPENCODE_GO_PROVIDER_ID = "opencode-go";
   const BEDROCK_PROFILE_UNAVAILABLE = "bedrock_profile_unavailable";
+  const MISTRAL_VIBE_PROVIDER_ID = "mistral-vibe";
   const PROVIDER_CATALOG = [
     {
       id: "openai-codex",
@@ -24913,6 +24914,19 @@ ${events}` : prompt;
       // The program's own search tool (INF-10079).
       crewSearch: { tool: "search_web" }
       // i18n-exempt: a tool's own name
+    },
+    {
+      // Mistral Vibe's installed `vibe-acp` agent, reached as a Pi provider on
+      // the account's own VIBE_HOME: crewmates only, because Vibe cannot serve
+      // the native mid-turn steer the Firstmate seat requires.
+      id: MISTRAL_VIBE_PROVIDER_ID,
+      name: "Mistral Vibe",
+      // i18n-exempt: a product's own name
+      tier: "subscription",
+      backend: "pi",
+      roles: ["crewmate"],
+      accountMode: "spread",
+      crewSearch: null
     },
     {
       id: "openrouter",
@@ -25281,7 +25295,8 @@ ${events}` : prompt;
     copilot: "github-copilot",
     // Its own name in both worlds: "opencode" is Pi's id for OpenCode Zen.
     "opencode-go": "opencode-go",
-    antigravity: "google-antigravity"
+    antigravity: "google-antigravity",
+    vibe: "mistral-vibe"
   };
   function allowanceProviderOf(provider) {
     return Object.keys(QUOTA_TO_PI_PROVIDER).find((id) => QUOTA_TO_PI_PROVIDER[id] === provider);

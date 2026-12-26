@@ -1,0 +1,281 @@
+import { hostEnv } from "../hostEnv";
+import type { Message } from "../pi/vibeSeam";
+import { readEnvVar } from "./env";
+import { CUMULATIVE_USAGE_VERSIONS, PER_TURN_USAGE_VERSIONS } from "./usage-version";
+
+/**
+ * Ledger for everything the ACP transport cannot honor verbatim.
+ *
+ * Every occurrence is warned to the console once per Pi session and cause.
+ * Setting `PI_VIBE_ACP_STRICT=1` turns any disclosure into an immediate
+ * refusal instead of a silent degradation.
+ */
+
+export const STRICT_DISCLOSURES_ENV = "PI_VIBE_ACP_STRICT";
+
+export type DisclosureSurface = "screen" | "log";
+
+export interface Disclosure {
+  key: string;
+  message: string;
+  surface: DisclosureSurface;
+  /** Dedupes once per session by default; `false` warns every occurrence. */
+  dedupe?: boolean;
+  detail?: Record<string, unknown>;
+}
+
+export interface DisclosureSinkOptions {
+  sessionId?: string;
+  strict?: boolean;
+}
+
+/** Whether strict mode refuses any degradation instead of disclosing it. */
+export function strictDisclosures(env: NodeJS.ProcessEnv = hostEnv()): boolean {
+  return readEnvVar(env, STRICT_DISCLOSURES_ENV)?.trim() === "1";
+}
+
+export class DisclosureLedger {
+  private readonly seen = new Map<string, Set<string>>();
+
+  private markSeen(sessionId: string, key: string): boolean {
+    const seen = this.seen.get(sessionId) ?? new Set<string>();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    this.seen.set(sessionId, seen);
+    return true;
+  }
+
+  emit(disclosure: Disclosure, options: DisclosureSinkOptions = {}): void {
+    const scope = options.sessionId ?? "";
+    const dedupe = disclosure.dedupe !== false;
+    // Both surfaces warn to the console only, and strict mode throws instead.
+    // Each dedupes once per session by its key (a key encodes the cause);
+    // `dedupe: false` warns every occurrence. The branches differ only in
+    // check order, not in outcome.
+    if (disclosure.surface === "log") {
+      if (dedupe && !this.markSeen(scope, disclosure.key)) {
+        if (options.strict) throw new Error(disclosure.message);
+        return;
+      }
+      if (options.strict) throw new Error(disclosure.message);
+      console.warn(`[pi-vibe-acp] ${disclosure.message}`);
+      return;
+    }
+    if (options.strict) throw new Error(disclosure.message);
+    if (dedupe && !this.markSeen(scope, disclosure.key)) return;
+    console.warn(`[pi-vibe-acp] ${disclosure.message}`);
+  }
+}
+
+export function unsupportedControlDisclosure(control: string): Disclosure {
+  return {
+    key: `vibe-unsupported-control:${control}`,
+    surface: "screen",
+    // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+    message: `Mistral Vibe ACP does not honor Pi's explicit ${control} override; proceeding with Vibe's default.`,
+  };
+}
+
+export function thinkingLevelClampedDisclosure(
+  modelId: string,
+  requested: string,
+  applied: string | undefined,
+): Disclosure {
+  return {
+    key: `vibe-thinking-level-clamped:${requested}:${applied ?? "default"}`,
+    surface: "screen",
+    detail: { model: modelId, requested, applied: applied ?? null },
+    message: applied
+      ? // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+        `Mistral Vibe model ${modelId} does not offer thinking level "${requested}"; Pi snapped it to "${applied}".`
+      : // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+        `Mistral Vibe model ${modelId} does not offer thinking level "${requested}"; the request was sent without a thinking level, so Vibe's configured default applies.`,
+  };
+}
+
+export function promptSectionsStrippedDisclosure(sections: readonly string[]): Disclosure {
+  return {
+    key: "vibe-prompt-sections-stripped",
+    surface: "screen",
+    detail: { sections: [...sections] },
+    message:
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      `Pi's prompt sections (${sections.join(", ")}) were dropped before sending to Vibe because the MCP bridge is off; ` +
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      "Vibe's model does not see Pi's tool inventory or tool rules.",
+  };
+}
+
+export function promptImagesFlattenedDisclosure(count: number): Disclosure {
+  return {
+    key: "vibe-prompt-images-flattened",
+    surface: "screen",
+    detail: { images: count },
+    message:
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      `${count} image${count === 1 ? "" : "s"} attached to the conversation reached Vibe only as text placeholders ` +
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      '("[image attached]" / "[image output]"); ACP prompt text carries no image content.',
+  };
+}
+
+export function promptThinkingOmittedDisclosure(count: number): Disclosure {
+  return {
+    key: "vibe-prompt-thinking-omitted",
+    surface: "screen",
+    detail: { messages: count },
+    message:
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      `${count} prior assistant thinking block${count === 1 ? "" : "s"} were omitted when Pi replayed the conversation to Vibe; ` +
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      "ACP has no role-preserving history import.",
+  };
+}
+
+export function unqualifiedUsageVersionDisclosure(agentVersion: string | undefined): Disclosure {
+  const label = agentVersion?.trim() || "unknown";
+  return {
+    key: `vibe-unqualified-usage-version:${label}`,
+    surface: "log",
+    dedupe: true,
+    detail: {
+      agentVersion: label,
+      qualifiedPerTurnVersions: [...PER_TURN_USAGE_VERSIONS],
+      qualifiedCumulativeVersions: [...CUMULATIVE_USAGE_VERSIONS],
+      assumedSemantics: "per-turn-delta",
+    },
+    message:
+      `Mistral Vibe ACP reported unverified version "${label}" (verified usage formats: cumulative ${[...CUMULATIVE_USAGE_VERSIONS].join(", ")}; ` +
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      `per-turn ${[...PER_TURN_USAGE_VERSIONS].join(", ")}); counters are reconciled by shape and this version is flagged unverified.`,
+  };
+}
+
+export function vibeInvocationQuotedDisclosure(quoted: {
+  total: number;
+  leading: number;
+  mentions: number;
+}): Disclosure {
+  return {
+    key: "vibe-invocation-quoted",
+    surface: "log",
+    dedupe: false,
+    detail: { ...quoted },
+    message:
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      `Mistral Vibe treats a leading /command or /loop and /skill mentions in prompt text as instructions; ` +
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      `wrapped ${quoted.total} token(s) in backticks so the text reached the model literally.`,
+  };
+}
+
+export function vibeResumeFallbackDisclosure(): Disclosure {
+  return {
+    key: "vibe-resume-fallback",
+    surface: "screen",
+    // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+    message:
+      "The saved Mistral Vibe session could not be reloaded; this turn started a fresh Vibe session.",
+  };
+}
+
+export function vibeCompactionDisclosure(): Disclosure {
+  return {
+    key: "vibe-compaction-intercepted",
+    surface: "screen",
+    message:
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      "Mistral Vibe started its own internal compaction; the turn was cancelled and reported as a context overflow " +
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      "so Pi compacts its own transcript and retries instead of the model answering from Vibe's summary.",
+  };
+}
+
+export function toolResultTruncatedDisclosure(
+  tool: string,
+  chars: number,
+  limit: number,
+): Disclosure {
+  return {
+    key: "vibe-bridge-result-truncated",
+    surface: "screen",
+    detail: { tool, chars, limit },
+    message:
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      `Tool result for ${tool} is ${chars} characters, over the ${limit}-character bridge limit; ` +
+      // i18n-exempt: ported pi-vibe-acp transport, model or diagnostic text; visible copy moves to the catalog with the Vibe surface
+      `the result sent to Vibe was truncated to ${limit} characters (Pi kept the full result).`,
+  };
+}
+
+export interface PromptOmissions {
+  /** Image (or other non-text) blocks that render as placeholders. */
+  images: number;
+  /** Assistant thinking blocks that render as nothing. */
+  thinkingBlocks: number;
+}
+
+/**
+ * Count the blocks `extractMessageText` cannot carry verbatim.
+ *
+ * The prompt renderers flatten user/toolResult non-text blocks to placeholder
+ * text and skip assistant thinking blocks; this counts what a given slice of
+ * messages loses before it is sent.
+ */
+export function promptOmissions(messages: readonly Message[]): PromptOmissions {
+  let images = 0;
+  let thinkingBlocks = 0;
+  for (const message of messages) {
+    if (message.role === "system") continue;
+    if (message.role === "assistant") {
+      for (const block of message.content) {
+        if (block.type === "thinking") thinkingBlocks += 1;
+      }
+      continue;
+    }
+    if (typeof message.content === "string") continue;
+    for (const block of message.content) {
+      if (block.type !== "text") images += 1;
+    }
+  }
+  return { images, thinkingBlocks };
+}
+
+/** Emit the disclosures for one rendered prompt slice. */
+export function emitPromptOmissions(
+  messages: readonly Message[],
+  onDisclosure: ((disclosure: Disclosure) => void) | undefined,
+): void {
+  if (!onDisclosure) return;
+  const { images, thinkingBlocks } = promptOmissions(messages);
+  if (images > 0) onDisclosure(promptImagesFlattenedDisclosure(images));
+  if (thinkingBlocks > 0) onDisclosure(promptThinkingOmittedDisclosure(thinkingBlocks));
+}
+
+/** Pi `SimpleStreamOptions` controls Vibe ACP cannot honor; returns the ones set. */
+export function unsupportedControls(
+  options:
+    | {
+        temperature?: number;
+        maxTokens?: number;
+        samplingParams?: object;
+        toolChoice?: unknown;
+        deferred?: unknown;
+        thinkingBudgets?: object;
+      }
+    | undefined,
+): string[] {
+  if (!options) return [];
+  const controls: string[] = [];
+  if (typeof options.temperature === "number") controls.push("temperature");
+  if (typeof options.maxTokens === "number" && options.maxTokens > 0) controls.push("maxTokens");
+  if (options.samplingParams && Object.keys(options.samplingParams).length > 0) {
+    controls.push("samplingParams");
+  }
+  if (options.toolChoice !== undefined) controls.push("toolChoice");
+  if (options.deferred !== undefined) controls.push("deferred");
+  if (options.thinkingBudgets && Object.keys(options.thinkingBudgets).length > 0) {
+    controls.push("thinkingBudgets");
+  }
+  return controls;
+}

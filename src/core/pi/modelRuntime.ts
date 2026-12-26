@@ -1,5 +1,9 @@
 import { dirname, join } from "node:path";
-import { InMemoryCredentialStore, type ThinkingLevelMap } from "@earendil-works/pi-ai";
+import {
+  InMemoryCredentialStore,
+  type Provider,
+  type ThinkingLevelMap,
+} from "@earendil-works/pi-ai";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 
 import { BEDROCK_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
@@ -81,6 +85,8 @@ export type ModelRuntimeOptions = {
   onCatalogRefreshed?: () => void;
   /** A connection-owned runtime reads no ambient credentials/config/catalog. */
   connectionProvider?: string;
+  /** Native providers this runtime adds itself, with no store of their own (Mistral Vibe). */
+  nativeProviders?: readonly Provider[];
   /** Only a connected Bedrock account can own this runtime. */
   bedrockAccount?: boolean;
   bedrockUrl?: string;
@@ -155,7 +161,16 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
       const work = tracked(
         refresh(
           options.connectionProvider
-            ? { ...refreshOptions, allowNetwork: false, providers: [options.connectionProvider] }
+            ? {
+                ...refreshOptions,
+                // A native provider's catalog comes from its own process (Vibe's
+                // `vibe-acp`), never pi.dev; keep the caller's network switch so
+                // `fetchModels` runs when a refresh asks for it.
+                ...(options.nativeProviders?.length === 0 || !options.nativeProviders
+                  ? { allowNetwork: false }
+                  : {}),
+                providers: [options.connectionProvider],
+              }
             : refreshOptions,
         ),
       );
@@ -166,7 +181,9 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
   const allows = (model: ModelDef) =>
     options.bedrockAccount
       ? model.provider === BEDROCK_PROVIDER_ID && model.api === "bedrock-converse-stream"
-      : model.provider !== BEDROCK_PROVIDER_ID && model.api !== "bedrock-converse-stream";
+      : options.connectionProvider
+        ? model.provider === options.connectionProvider
+        : model.provider !== BEDROCK_PROVIDER_ID && model.api !== "bedrock-converse-stream";
   runtime.getAvailableSnapshot = () =>
     options.bedrockRecheckPending?.() ? [] : snapshot().filter(allows);
   // Until an availability pass runs, a provider just registered is listed
@@ -207,10 +224,18 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
   } else if (!options.connectionProvider) {
     await settleRegistrations(() => keepKeysInTheStore(runtime));
   }
+  if (options.nativeProviders && options.nativeProviders.length > 0) {
+    await settleRegistrations(() => {
+      for (const provider of options.nativeProviders ?? [])
+        runtime.registerNativeProvider(provider);
+    });
+  }
   const getAuth = runtime.getAuth.bind(runtime);
   runtime.getAuth = ((model, overrides) => {
     const provider = typeof model === "string" ? model : model.provider;
     if (Boolean(options.bedrockAccount) !== (provider === BEDROCK_PROVIDER_ID))
+      return Promise.resolve(undefined);
+    if (options.connectionProvider && provider !== options.connectionProvider)
       return Promise.resolve(undefined);
     if (typeof model !== "string" && model.api === "bedrock-converse-stream") {
       if (
@@ -234,7 +259,7 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
       ? withHonestReasoning(model)
       : undefined;
   };
-  if (!options.connectionProvider && !options.bedrockAccount)
+  if (!options.connectionProvider && !options.bedrockAccount && !options.nativeProviders?.length)
     void refreshCatalogInBackground(runtime, options.onCatalogRefreshed);
   return runtime;
 }

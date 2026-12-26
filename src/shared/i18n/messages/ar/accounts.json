@@ -478,5 +478,18 @@
   "accountsSavedResetUsedChecking": "استُخدمت إعادة تعيين محفوظة لـ {account}. يعيد Infinitary التحقق من رصيده.",
   "accountsSignInNoAnswer": "لم يستجب {name} خلال دقيقة، لذا لم يبدأ تسجيل الدخول. حاول مرة أخرى.",
   "accountsStopCommand": "إيقاف الأمر",
-  "accountsUseSavedResetsSignInFirst": "لم يسجّل Codex الدخول إلى {account} بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول."
+  "accountsUseSavedResetsSignInFirst": "لم يسجّل Codex الدخول إلى {account} بعد، لذا يبقى «استخدام إعادات التعيين المحفوظة تلقائيًا» متوقفًا. شغّله من صف الحساب في الإعدادات ليسجّل Codex الدخول.",
+  "accountsVibeHealthProbeFailed": "تعذّر سؤال Mistral Vibe عن تسجيل الدخول.",
+  "accountsVibeHealthUnreported": "لم يبلّغ Mistral Vibe عن حالة تسجيل الدخول.",
+  "accountsVibeInstallLink": "ثبّت Mistral Vibe CLI",
+  "accountsVibeMissing": "لم يُثبَّت Mistral Vibe CLI ‏(vibe-acp) على {here}. ثبّته لاستخدام خطة Mistral Vibe هنا.",
+  "accountsVibeName": "Mistral Vibe",
+  "accountsVibeNotInstalled": "لم يُثبَّت Mistral Vibe",
+  "accountsVibeRuntimeMissing": "برنامج vibe-acp غير مثبّت أو ليس على PATH ‏({detail}). ثبّت Mistral Vibe ‏(uv tool install mistral-vibe) أو وجّه VIBE_ACP_BIN إلى الملف الثنائي.",
+  "accountsVibeSignIn": "سجّل الدخول إلى Mistral Vibe.",
+  "accountsVibeSignInPrompt": "أكمل تسجيل الدخول إلى Mistral Vibe في متصفحك.",
+  "accountsVibeSignInUnavailable": "لا يوفّر ملف Mistral Vibe الثنائي هذا تسجيل الدخول عبر المتصفح. شغّل vibe --setup في طرفية أو حدّث mistral-vibe.",
+  "accountsVibeSignInUrlMissing": "لم يُعِد Mistral Vibe عنوان تسجيل دخول عبر المتصفح.",
+  "accountsVibeSignedOut": "لم يُسجَّل الدخول إلى Mistral Vibe. سجّل الدخول إلى Mistral Vibe في الإعدادات.",
+  "accountsVibeSignedOutDetail": "لم يُسجَّل الدخول إلى Mistral Vibe ‏({detail}). سجّل الدخول إلى Mistral Vibe في الإعدادات."
 }

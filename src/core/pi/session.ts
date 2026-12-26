@@ -20,7 +20,7 @@ import {
 import type { CrewSpeed } from "@shared/crewSpeed";
 import { isCustomApiProvider } from "@shared/customApi";
 import type { BashOutcome } from "../jobs/jobManager";
-import { requestTimeoutErrorMessage } from "../session/bounds";
+import { requestCutOf } from "../session/bounds";
 import { personalPluginSource, personalResources } from "../session/personalResources";
 import { projectSkillFolders } from "../session/projectResources";
 import {
@@ -160,11 +160,6 @@ export const PI_PROVIDER_TIMEOUT_MS = 180_000;
  * model can take minutes to answer at all.
  */
 const LOCAL_PROVIDER_TIMEOUT_MS = 300_000;
-
-function requestCutOf(spec: Pick<SessionSpec, "bounds">): { requestCut?: string } {
-  const ms = spec.bounds?.watched?.requestTimeoutMs ?? 0;
-  return ms > 0 ? { requestCut: requestTimeoutErrorMessage(ms) } : {};
-}
 
 /** Pi derives the request's output budget from model.maxTokens: a copy with the cap bounds every assistant message. */
 function boundedModel<M extends { maxTokens?: number }>(

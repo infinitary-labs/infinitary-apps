@@ -407,6 +407,19 @@
 "accountsSignInNoAnswer" = "%1$@ が 1 分以内に応答しなかったため、サインインは始まりませんでした。もう一度お試しください。";
 "accountsStopCommand" = "コマンドを停止";
 "accountsUseSavedResetsSignInFirst" = "Codex はまだ %1$@ にサインインしていないため、「保存済みのリセットを自動で使う」はオフのままです。設定でこのアカウントの行からオンにすると、Codex がサインインします。";
+"accountsVibeHealthProbeFailed" = "Mistral Vibe にサインインを問い合わせられませんでした。";
+"accountsVibeHealthUnreported" = "Mistral Vibe がサインイン状態を報告しませんでした。";
+"accountsVibeInstallLink" = "Mistral Vibe CLI をインストール";
+"accountsVibeMissing" = "%1$@ に Mistral Vibe CLI（vibe-acp）がインストールされていません。ここで Mistral Vibe プランを使うにはインストールしてください。";
+"accountsVibeName" = "Mistral Vibe";
+"accountsVibeNotInstalled" = "Mistral Vibe がインストールされていません";
+"accountsVibeRuntimeMissing" = "vibe-acp がインストールされていないか PATH 上にありません（%1$@）。Mistral Vibe をインストールする（uv tool install mistral-vibe）か、VIBE_ACP_BIN を実行ファイルに設定してください。";
+"accountsVibeSignIn" = "Mistral Vibe にサインインしてください。";
+"accountsVibeSignInPrompt" = "ブラウザーで Mistral Vibe のサインインを完了してください。";
+"accountsVibeSignInUnavailable" = "この Mistral Vibe の実行ファイルはブラウザーサインインに対応していません。ターミナルで vibe --setup を実行するか、mistral-vibe を更新してください。";
+"accountsVibeSignInUrlMissing" = "Mistral Vibe からブラウザーサインインのアドレスが返されませんでした。";
+"accountsVibeSignedOut" = "Mistral Vibe にサインインしていません。設定で Mistral Vibe にサインインしてください。";
+"accountsVibeSignedOutDetail" = "Mistral Vibe にサインインしていません（%1$@）。設定で Mistral Vibe にサインインしてください。";
 "activityMadeAPicture" = "画像を作成";
 "activityMadePicture" = "画像を作成：%1$@";
 "activityPanelLinesLabel" = "アクティビティの行";
@@ -8440,6 +8453,7 @@
 "settingsSubscriptionsUseOnAll" = "すべてのプロジェクト";
 "settingsSubscriptionsUseOnLegend" = "%1$@ の使用先";
 "settingsSubscriptionsUseOnTagTitle" = "%1$@ でのみ使用";
+"settingsSubscriptionsWindowMonthly" = "Vibe プラン";
 "settingsSummaryPointAutomatic" = "自動";
 "settingsSummaryPointDescriptionAutomatic" = "乗組員は会話が %1$@ トークンに達すると要約し、一等航海士は乗組員が多いときはそれより後に要約します。それより手前で料金が上がるモデルでは、どちらもその前に要約します。";
 "settingsSummaryPointDescriptionModelLimit" = "一等航海士と乗組員は各モデルの上限の近くでだけ会話を要約します。上限は 100 万トークンになることもあります。";

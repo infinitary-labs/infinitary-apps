@@ -2974,6 +2974,7 @@
   },
   "settingsSubscriptionsUseOnLegend": "Usar {account} em",
   "settingsSubscriptionsUseOnTagTitle": "Usada só em {projects}",
+  "settingsSubscriptionsWindowMonthly": "Plano Vibe",
   "settingsSummaryPointAutomatic": "Automático",
   "settingsSummaryPointDescriptionAutomatic": "A tripulação resume uma conversa em {tokens} tokens, e seu imediato mais tarde quando a tripulação é grande. Os dois resumem antes quando um modelo cobra mais a partir de um ponto mais baixo.",
   "settingsSummaryPointDescriptionModelLimit": "Seu imediato e a tripulação só resumem uma conversa perto do limite de cada modelo, que pode chegar a um milhão de tokens.",

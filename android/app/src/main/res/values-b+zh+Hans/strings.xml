@@ -434,6 +434,19 @@
     <string name="accountsSignInNoAnswer">%1$s 在一分钟内没有响应，因此登录没有开始。请再试一次。</string>
     <string name="accountsStopCommand">停止命令</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex 尚未登录 %1$s，因此“自动使用已保存的重置”保持关闭。请在设置中该账户那一行打开它，让 Codex 登录。</string>
+    <string name="accountsVibeHealthProbeFailed">无法向 Mistral Vibe 询问登录状态。</string>
+    <string name="accountsVibeHealthUnreported">Mistral Vibe 未报告登录状态。</string>
+    <string name="accountsVibeInstallLink">安装 Mistral Vibe CLI</string>
+    <string name="accountsVibeMissing">%1$s 上未安装 Mistral Vibe CLI（vibe-acp）。请安装后在此使用你的 Mistral Vibe 套餐。</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
+    <string name="accountsVibeNotInstalled">未安装 Mistral Vibe</string>
+    <string name="accountsVibeRuntimeMissing">vibe-acp 未安装或不在 PATH 中（%1$s）。请安装 Mistral Vibe（uv tool install mistral-vibe），或将 VIBE_ACP_BIN 指向该二进制文件。</string>
+    <string name="accountsVibeSignIn">登录 Mistral Vibe。</string>
+    <string name="accountsVibeSignInPrompt">请在浏览器中完成 Mistral Vibe 登录。</string>
+    <string name="accountsVibeSignInUnavailable">此 Mistral Vibe 二进制文件不提供浏览器登录。请在终端运行 vibe --setup，或升级 mistral-vibe。</string>
+    <string name="accountsVibeSignInUrlMissing">Mistral Vibe 未返回浏览器登录地址。</string>
+    <string name="accountsVibeSignedOut">Mistral Vibe 未登录。请在设置中登录 Mistral Vibe。</string>
+    <string name="accountsVibeSignedOutDetail">Mistral Vibe 未登录（%1$s）。请在设置中登录 Mistral Vibe。</string>
     <string name="activityMadeAPicture">生成了图片</string>
     <string name="activityMadePicture">生成了图片：%1$s</string>
     <string name="activityPanelLinesLabel">动态条目</string>
@@ -9352,6 +9365,7 @@
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">%1$s 用于</string>
     <string name="settingsSubscriptionsUseOnTagTitle">仅用于 %1$s</string>
+    <string name="settingsSubscriptionsWindowMonthly">Vibe 套餐</string>
     <string name="settingsSummaryPointAutomatic">自动</string>
     <string name="settingsSummaryPointDescriptionAutomatic">船员在对话达到 %1$s 个 token 时总结；船员多时，你的大副会晚一些再总结。若模型在更低的位置开始加价，两者都会提前总结。</string>
     <string name="settingsSummaryPointDescriptionModelLimit">你的大副和船员只在接近各模型自身的上限时才总结对话，这可能多达一百万个 token。</string>

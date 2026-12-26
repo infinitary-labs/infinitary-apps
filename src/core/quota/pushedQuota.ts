@@ -1,3 +1,4 @@
+import * as m from "@shared/i18n/messages.generated";
 import {
   type QuotaCreditsView,
   type QuotaProviderView,
@@ -59,6 +60,7 @@ const WINDOW_LABELS: Record<string, string> = {
 };
 
 function windowLabel(windowId: string): string {
+  if (windowId === "monthly") return m.settingsSubscriptionsWindowMonthly();
   const known = WINDOW_LABELS[windowId];
   if (known) return known;
   // A model group's weekly limit (`groupWindowId`, Antigravity) by the families it names.

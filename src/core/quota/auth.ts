@@ -107,6 +107,9 @@ export const QUOTA_PROVIDERS = (
     // (docs/antigravity-client.md, "The allowance"), so no sensor polls it.
     // i18n-exempt: a product's own name
     { quotaId: "antigravity", label: "Antigravity", sensed: false },
+    // Read from Vibe's own `_account/read` over ACP, never an HTTP sensor.
+    // i18n-exempt: a product's own name
+    { quotaId: "vibe", label: "Mistral Vibe", sensed: false },
   ] as const
 ).map((entry) => ({ ...entry, piId: servedProviderOf(entry.quotaId) }));
 

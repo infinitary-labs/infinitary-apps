@@ -95,7 +95,7 @@ import { startLocalYes } from "./policy/localYesWiring";
 import { ShellPreferencesService } from "./preferences/shellPreferences";
 import { type BudgetCopy, budgetCopiesOf, withBudgetRows } from "./quota/budgetRows";
 import { lateHomeCredits, startHomeCredits } from "./quota/homeCredits";
-import { claudeLoginFoldersOf, startHomeQuota } from "./quota/homeQuota";
+import { claudeLoginFoldersOf, openedAllowance, startHomeQuota } from "./quota/homeQuota";
 import { RecordReader } from "./recordReads/recordReader";
 import { restClock } from "./restClock";
 import { startHomeRouting } from "./routing/homeRouting";
@@ -229,7 +229,7 @@ async function buildServices(
     onCatalogSettled: () => onCatalogSettled(),
     newModels: boardNewModels,
   });
-  const { vault, served, checkAccount, readStale, antigravity } = own;
+  const { vault, served, checkAccount, readStale, antigravity, vibe } = own;
   startTimings.mark("pi-accounts");
   await vault.warm();
   startTimings.mark("account-warm");
@@ -454,15 +454,14 @@ async function buildServices(
     copies: () => budgetCopies(),
     computers: () => workComputers(),
   });
-  const quota = homeQuota.quota;
+  const { quota, catalogModels: quotaCatalogModels, noteCutOff, recordClaudeRateLimit } = homeQuota;
   const laidBudgets = (signIns: ComputerSignIns | null) =>
     withBudgetRows(signIns, homeQuota.budgetRowOf, (id) => vault.cutOff(id), ticker.now());
   antigravity.connect(vault, homeQuota.pushed, quota, homeQuota.noteCutOff, {
     served,
     accountsDir: paths.accountsDir,
   });
-  const quotaCatalogModels = homeQuota.catalogModels;
-  const { recordClaudeRateLimit, noteCutOff } = homeQuota;
+  vibe.connect(vault, homeQuota.pushed, quota, homeQuota.noteCutOff, paths.accountsDir);
   const savedQuota = quota.latest();
   if (savedQuota) placedWork.observe("home", savedQuota);
   // The run-out cards and saved-reset use (docs/quota.md); attached once the
@@ -1204,6 +1203,7 @@ async function buildServices(
     flagship,
     quota,
     antigravity,
+    vibe,
     vault,
     setKeepGoingOnCredits: credits.setKeepGoingOnCredits,
     redeemSavedReset: credits.redeemSavedReset,
@@ -1666,10 +1666,9 @@ async function buildServices(
     quota,
     // Opening Settings reads each account's list unless it was tried in the
     // last ten periods (ten minutes in a packaged app); nothing waits on it.
-    allowanceOpened: () => {
-      void readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs);
-      return antigravity.opened();
-    },
+    allowanceOpened: openedAllowance(antigravity, vibe, () =>
+      readStale(SETTINGS_READ_GAP_TICKS * ticker.periodMs),
+    ),
     checkModels: checkAccount,
     ...settingsAndRunbooks,
     preferences,

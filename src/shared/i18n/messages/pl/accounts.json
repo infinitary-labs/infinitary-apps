@@ -462,5 +462,18 @@
   "accountsSavedResetUsedChecking": "Wykorzystano zapisany reset na koncie {account}. Infinitary ponownie sprawdza jego limit.",
   "accountsSignInNoAnswer": "Dostawca {name} nie odpowiedział w ciągu minuty, więc jego logowanie w ogóle się nie rozpoczęło. Spróbuj ponownie.",
   "accountsStopCommand": "Zatrzymaj polecenie",
-  "accountsUseSavedResetsSignInFirst": "Codex nie jest jeszcze zalogowany na konto {account}, więc przełącznik „Samodzielnie używaj zapisanych resetów” pozostaje wyłączony. Włącz go w wierszu konta w Ustawieniach, aby zalogować Codex."
+  "accountsUseSavedResetsSignInFirst": "Codex nie jest jeszcze zalogowany na konto {account}, więc przełącznik „Samodzielnie używaj zapisanych resetów” pozostaje wyłączony. Włącz go w wierszu konta w Ustawieniach, aby zalogować Codex.",
+  "accountsVibeHealthProbeFailed": "Nie udało się zapytać Mistral Vibe o logowanie.",
+  "accountsVibeHealthUnreported": "Mistral Vibe nie zgłosił stanu logowania.",
+  "accountsVibeInstallLink": "Zainstaluj Mistral Vibe CLI",
+  "accountsVibeMissing": "Mistral Vibe CLI (vibe-acp) nie jest zainstalowany na {here}. Zainstaluj go, aby używać tutaj planu Mistral Vibe.",
+  "accountsVibeName": "Mistral Vibe",
+  "accountsVibeNotInstalled": "Mistral Vibe nie jest zainstalowany",
+  "accountsVibeRuntimeMissing": "vibe-acp nie jest zainstalowany lub nie ma go w PATH ({detail}). Zainstaluj Mistral Vibe (uv tool install mistral-vibe) lub wskaż VIBE_ACP_BIN na plik binarny.",
+  "accountsVibeSignIn": "Zaloguj się do Mistral Vibe.",
+  "accountsVibeSignInPrompt": "Dokończ logowanie do Mistral Vibe w przeglądarce.",
+  "accountsVibeSignInUnavailable": "Ten plik binarny Mistral Vibe nie oferuje logowania w przeglądarce. Uruchom vibe --setup w terminalu lub zaktualizuj mistral-vibe.",
+  "accountsVibeSignInUrlMissing": "Mistral Vibe nie zwrócił adresu logowania w przeglądarce.",
+  "accountsVibeSignedOut": "Mistral Vibe nie jest zalogowany. Zaloguj się do Mistral Vibe w Ustawieniach.",
+  "accountsVibeSignedOutDetail": "Mistral Vibe nie jest zalogowany ({detail}). Zaloguj się do Mistral Vibe w Ustawieniach."
 }

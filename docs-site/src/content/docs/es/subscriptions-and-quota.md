@@ -11,7 +11,7 @@ Un punto tras el nombre de una computadora significa que una cuenta allí necesi
 ## Agregar una suscripción {#add-a-subscription}
 
 1. Abre Configuración y elige **Inteligencia**.
-2. Al pie de **Suscripciones de IA**, en **Agregar cuenta**, elige tu proveedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter o Amazon Bedrock.
+2. Al pie de **Suscripciones de IA**, en **Agregar cuenta**, elige tu proveedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral Vibe o Amazon Bedrock.
    Si falta Claude Code o la CLI de Codex, pulsa **Instalar** junto al proveedor para iniciar una tarea que ejecuta su instalador en la computadora indicada sin permisos de administrador.
 3. Inicia sesión como te lo pida el proveedor.
    Algunos abren tu navegador, algunos muestran un código para escribir en su sitio, y algunos reciben una clave que pegas.
@@ -106,6 +106,11 @@ Cuando un grupo se agota, solo se pausan los tripulantes que usan los modelos de
 Cada cuenta muestra un pequeño medidor por cada asignación que tiene su proveedor, como una sesión y una semana.
 El número es cuánto queda.
 Deja el puntero sobre un medidor para ver cuándo se renueva.
+
+Una cuenta de Mistral Vibe muestra el nombre del plan en su fila y un medidor **Plan Vibe** de la asignación mensual de tu plan de Vibe, leída del programa Mistral Vibe instalado sin enviar un prompt.
+Se vuelve a leer al abrir Inteligencia, pulsar Actualizar o Revisar asignación, iniciar sesión y cada cinco minutos mientras Infinitary se ejecuta.
+Cuando la asignación mensual marca un 0 % restante, la cuenta espera a su renovación, diga lo que diga tu ajuste de pago por uso de Mistral Vibe; una lectura sin asignación no muestra medidor en vez de un cero.
+Sin el programa Mistral Vibe, el chip **Mistral Vibe** aparece con las suscripciones marcadas **solo tripulación**, atenuado, y su enlace de instalación abre las instrucciones de instalación de Mistral.
 
 - La barra se vuelve ámbar cuando vas por delante del reloj: gastas más rápido de lo que un ritmo parejo duraría hasta la renovación.
 - El número se vuelve ámbar por debajo de la mitad, y rojo por debajo de una quinta parte.

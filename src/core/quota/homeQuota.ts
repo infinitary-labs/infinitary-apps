@@ -767,3 +767,16 @@ function lineParts(
   });
   return [...parts, ...unreadClaude, ...unreadCustom];
 }
+
+/** The allowance view after opening Antigravity's and Vibe's readers together, preferring Vibe's fresh pushed snapshot. */
+export function openedAllowance(
+  antigravity: { opened: () => Promise<QuotaSnapshotView | undefined> },
+  vibe: { opened: () => Promise<QuotaSnapshotView | undefined> },
+  readStale: () => void,
+): () => Promise<QuotaSnapshotView | undefined> {
+  return async () => {
+    readStale();
+    const [fromAntigravity, fromVibe] = await Promise.all([antigravity.opened(), vibe.opened()]);
+    return fromVibe ?? fromAntigravity;
+  };
+}

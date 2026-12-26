@@ -2974,6 +2974,7 @@
   },
   "settingsSubscriptionsUseOnLegend": "Usar {account} en",
   "settingsSubscriptionsUseOnTagTitle": "Solo se usa en {projects}",
+  "settingsSubscriptionsWindowMonthly": "Plan Vibe",
   "settingsSummaryPointAutomatic": "Automático",
   "settingsSummaryPointDescriptionAutomatic": "La tripulación resume una conversación a los {tokens} tokens, y tu primer oficial más tarde cuando su tripulación es grande. Ambos lo hacen antes si un modelo cobra más a partir de un punto más bajo.",
   "settingsSummaryPointDescriptionModelLimit": "Tu primer oficial y la tripulación resumen una conversación solo cerca del límite propio de cada modelo, que puede ser un millón de tokens.",

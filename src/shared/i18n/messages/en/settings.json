@@ -2912,6 +2912,7 @@
   },
   "settingsSubscriptionsUseOnLegend": "Use {account} on",
   "settingsSubscriptionsUseOnTagTitle": "Used only on {projects}",
+  "settingsSubscriptionsWindowMonthly": "Vibe plan",
   "settingsSummaryPointAutomatic": "Automatic",
   "settingsSummaryPointDescriptionAutomatic": "Your crew summarize a conversation at {tokens} tokens, and your first mate later when its crew is large. Both do so sooner where a model charges more past a lower point.",
   "settingsSummaryPointDescriptionModelLimit": "Your first mate and crew summarize a conversation only near each model's own limit, which can be a million tokens.",

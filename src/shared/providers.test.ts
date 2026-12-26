@@ -8,6 +8,7 @@ import {
   isOfferedProvider,
   isPiProvider,
   isRetiredProvider,
+  MISTRAL_VIBE_PROVIDER_ID,
   PROVIDER_CATALOG,
   providerServesRole,
   providerSignInNote,
@@ -24,6 +25,7 @@ describe("PROVIDER_CATALOG", () => {
       "github-copilot",
       "opencode-go",
       ANTIGRAVITY_PROVIDER_ID,
+      MISTRAL_VIBE_PROVIDER_ID,
       "openrouter",
       BEDROCK_PROVIDER_ID,
     ]);
@@ -36,6 +38,7 @@ describe("PROVIDER_CATALOG", () => {
       "Copilot",
       "OpenCode Go",
       "Antigravity",
+      "Mistral Vibe",
       "OpenRouter",
       "Amazon Bedrock",
     ]);
@@ -101,15 +104,20 @@ describe("PROVIDER_CATALOG", () => {
     expect(githubEnterpriseHost("company")).toBeNull();
   });
 
-  // Intent: INF-11256's approved plan - Antigravity runs crewmates only.
-  it("lets every offered provider run the crew, and every one but Antigravity the Firstmate, Claude (W1) included", () => {
+  // Intent: INF-11256's approved plan - Antigravity runs crewmates only;
+  // Mistral Vibe runs crewmates only because it cannot serve the Firstmate steer.
+  it("lets every offered provider run the crew, and every one but Antigravity and Mistral Vibe the Firstmate, Claude (W1) included", () => {
     for (const entry of PROVIDER_CATALOG) {
-      expect(providerServesRole(entry.id, "firstmate")).toBe(entry.id !== ANTIGRAVITY_PROVIDER_ID);
+      expect(providerServesRole(entry.id, "firstmate")).toBe(
+        entry.id !== ANTIGRAVITY_PROVIDER_ID && entry.id !== MISTRAL_VIBE_PROVIDER_ID,
+      );
       expect(providerServesRole(entry.id, "crewmate")).toBe(true);
     }
     expect(providerServesRole(CLAUDE_PROVIDER_ID, "firstmate")).toBe(true);
     expect(providerServesRole(ANTIGRAVITY_PROVIDER_ID, "firstmate")).toBe(false);
     expect(providerServesRole(ANTIGRAVITY_PROVIDER_ID, "crewmate")).toBe(true);
+    expect(providerServesRole(MISTRAL_VIBE_PROVIDER_ID, "firstmate")).toBe(false);
+    expect(providerServesRole(MISTRAL_VIBE_PROVIDER_ID, "crewmate")).toBe(true);
     // A custom provider from models.json is outside the catalog but rides
     // the base Pi runtime, so it serves both roles; a retired one serves none.
     expect(providerServesRole("fm-mock", "firstmate")).toBe(true);

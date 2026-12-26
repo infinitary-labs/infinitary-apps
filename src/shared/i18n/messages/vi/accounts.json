@@ -438,5 +438,18 @@
   "accountsSavedResetUsedChecking": "Đã dùng một lượt đặt lại đã lưu trên {account}. Infinitary đang kiểm tra lại hạn mức.",
   "accountsSignInNoAnswer": "{name} không phản hồi trong một phút, nên việc đăng nhập chưa bắt đầu. Hãy thử lại.",
   "accountsStopCommand": "Dừng lệnh",
-  "accountsUseSavedResetsSignInFirst": "Codex chưa đăng nhập vào {account}, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex."
+  "accountsUseSavedResetsSignInFirst": "Codex chưa đăng nhập vào {account}, nên Tự động dùng lượt đặt lại đã lưu vẫn tắt. Hãy bật tùy chọn này trên dòng của tài khoản trong Cài đặt để đăng nhập Codex.",
+  "accountsVibeHealthProbeFailed": "Không thể hỏi Mistral Vibe về trạng thái đăng nhập.",
+  "accountsVibeHealthUnreported": "Mistral Vibe không báo trạng thái đăng nhập.",
+  "accountsVibeInstallLink": "Cài đặt Mistral Vibe CLI",
+  "accountsVibeMissing": "Mistral Vibe CLI (vibe-acp) chưa được cài trên {here}. Hãy cài đặt để dùng gói Mistral Vibe tại đây.",
+  "accountsVibeName": "Mistral Vibe",
+  "accountsVibeNotInstalled": "Mistral Vibe chưa được cài đặt",
+  "accountsVibeRuntimeMissing": "vibe-acp chưa được cài hoặc không có trong PATH ({detail}). Hãy cài Mistral Vibe (uv tool install mistral-vibe) hoặc trỏ VIBE_ACP_BIN tới tệp thực thi.",
+  "accountsVibeSignIn": "Đăng nhập vào Mistral Vibe.",
+  "accountsVibeSignInPrompt": "Hoàn tất đăng nhập Mistral Vibe trong trình duyệt.",
+  "accountsVibeSignInUnavailable": "Tệp thực thi Mistral Vibe này không hỗ trợ đăng nhập qua trình duyệt. Chạy vibe --setup trong terminal hoặc nâng cấp mistral-vibe.",
+  "accountsVibeSignInUrlMissing": "Mistral Vibe không trả về địa chỉ đăng nhập qua trình duyệt.",
+  "accountsVibeSignedOut": "Mistral Vibe chưa đăng nhập. Hãy đăng nhập Mistral Vibe trong Cài đặt.",
+  "accountsVibeSignedOutDetail": "Mistral Vibe chưa đăng nhập ({detail}). Hãy đăng nhập Mistral Vibe trong Cài đặt."
 }

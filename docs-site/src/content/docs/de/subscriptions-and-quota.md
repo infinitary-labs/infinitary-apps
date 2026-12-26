@@ -11,7 +11,7 @@ Ein Punkt nach dem Namen eines Computers heißt, dass ein Konto dort deine Anmel
 ## Ein Abo hinzufügen {#add-a-subscription}
 
 1. Öffne die Einstellungen und wähl **Intelligenz**.
-2. Wähl am Ende von **KI-Abos** unter **Konto hinzufügen** deinen Anbieter: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter oder Amazon Bedrock.
+2. Wähl am Ende von **KI-Abos** unter **Konto hinzufügen** deinen Anbieter: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral Vibe oder Amazon Bedrock.
    Fehlt Claude Code oder die Codex CLI, starte mit **Installieren** neben dem Anbieter eine Aufgabe, die das Installationsprogramm des Anbieters auf dem genannten Computer ohne Administratorrechte ausführt.
 3. Melde dich so an, wie der Anbieter es verlangt.
    Manche öffnen deinen Browser, manche zeigen einen Code, den du auf ihrer Seite eingibst, und manche nehmen einen Schlüssel, den du einfügst.
@@ -106,6 +106,11 @@ Ist eine Gruppe aufgebraucht, pausieren nur die Crewmitglieder auf den Modellen 
 Jedes Konto zeigt für jedes Kontingent, das sein Anbieter hat, eine kleine Anzeige, etwa für eine Sitzung und eine Woche.
 Die Zahl sagt, wie viel übrig ist.
 Halt den Zeiger auf eine Anzeige, um zu sehen, wann sie zurückgesetzt wird.
+
+Ein Mistral-Vibe-Konto zeigt den Tarifnamen in seiner Zeile und eine Anzeige **Vibe-Tarif** aus dem Monatsbudget deines Vibe-Tarifs, gelesen vom installierten Mistral-Vibe-Programm, ohne einen Prompt zu senden.
+Beim Öffnen von Intelligenz, Drücken von Aktualisieren oder Kontingent erneut prüfen, bei der Anmeldung und alle fünf Minuten, während Infinitary läuft, wird sie erneut gelesen.
+Wenn das Monatsbudget 0 % Rest anzeigt, wartet das Konto auf seinen Reset, egal was deine Mistral-Vibe-Einstellung für nutzungsbasiertes Bezahlen sagt; eine Ablesung ohne Budget zeigt keine Anzeige statt einer Null.
+Ohne das Mistral-Vibe-Programm steht der Chip **Mistral Vibe** bei den Abos mit **nur für die Crew**, ausgegraut, und sein Installationslink öffnet Mistrals Installationsanleitung.
 
 - Der Balken wird gelb, wenn du der Uhr voraus bist: Du verbrauchst schneller, als es bei gleichmäßigem Tempo bis zum Zurücksetzen reichen würde.
 - Die Zahl wird unter der Hälfte gelb und unter einem Fünftel rot.

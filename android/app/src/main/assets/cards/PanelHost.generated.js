@@ -22271,6 +22271,464 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Codex is not signed in to ${account} yet, so Use saved resets on their own stays off. Turn it on from the account's row in Settings to sign Codex in.`;
   }
+  function accountsVibeHealthProbeFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر سؤال Mistral Vibe عن تسجيل الدخول.`;
+      case "cs":
+        return `Mistral Vibe nešlo dotázat na přihlášení.`;
+      case "de":
+        return `Mistral Vibe konnte nicht nach seiner Anmeldung gefragt werden.`;
+      case "es":
+        return `No se pudo preguntar a Mistral Vibe por su inicio de sesión.`;
+      case "fr":
+        return `Impossible de demander à Mistral Vibe l’état de sa connexion.`;
+      case "ja":
+        return `Mistral Vibe にサインインを問い合わせられませんでした。`;
+      case "ko":
+        return `Mistral Vibe에 로그인 상태를 묻지 못했습니다.`;
+      case "pl":
+        return `Nie udało się zapytać Mistral Vibe o logowanie.`;
+      case "pt-BR":
+        return `Não foi possível perguntar ao Mistral Vibe sobre o login.`;
+      case "ru":
+        return `Не удалось спросить Mistral Vibe о входе.`;
+      case "vi":
+        return `Không thể hỏi Mistral Vibe về trạng thái đăng nhập.`;
+      case "zh-Hans":
+        return `无法向 Mistral Vibe 询问登录状态。`;
+      case "zh-Hant":
+        return `無法向 Mistral Vibe 詢問登入狀態。`;
+      case "en-XA":
+        return `[Ṁîšţŕáļ Ṽîƀé çöûļð ñöţ ƀé ášķéð áƀöûţ îţš šîĝñ-îñ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mistral Vibe could not be asked about its sign-in.‬`;
+    }
+    return `Mistral Vibe could not be asked about its sign-in.`;
+  }
+  function accountsVibeHealthUnreported() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبلّغ Mistral Vibe عن حالة تسجيل الدخول.`;
+      case "cs":
+        return `Mistral Vibe nenahlásilo stav přihlášení.`;
+      case "de":
+        return `Mistral Vibe hat seinen Anmeldestatus nicht gemeldet.`;
+      case "es":
+        return `Mistral Vibe no informó del estado de su sesión.`;
+      case "fr":
+        return `Mistral Vibe n’a pas indiqué l’état de sa connexion.`;
+      case "ja":
+        return `Mistral Vibe がサインイン状態を報告しませんでした。`;
+      case "ko":
+        return `Mistral Vibe가 로그인 상태를 보고하지 않았습니다.`;
+      case "pl":
+        return `Mistral Vibe nie zgłosił stanu logowania.`;
+      case "pt-BR":
+        return `O Mistral Vibe não informou o estado de login.`;
+      case "ru":
+        return `Mistral Vibe не сообщил состояние входа.`;
+      case "vi":
+        return `Mistral Vibe không báo trạng thái đăng nhập.`;
+      case "zh-Hans":
+        return `Mistral Vibe 未报告登录状态。`;
+      case "zh-Hant":
+        return `Mistral Vibe 未回報登入狀態。`;
+      case "en-XA":
+        return `[Ṁîšţŕáļ Ṽîƀé ðîð ñöţ ŕéþöŕţ îţš šîĝñ-îñ šţáţûš. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mistral Vibe did not report its sign-in status.‬`;
+    }
+    return `Mistral Vibe did not report its sign-in status.`;
+  }
+  function accountsVibeInstallLink() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ثبّت Mistral Vibe CLI`;
+      case "cs":
+        return `Nainstalovat Mistral Vibe CLI`;
+      case "de":
+        return `Mistral Vibe CLI installieren`;
+      case "es":
+        return `Instalar Mistral Vibe CLI`;
+      case "fr":
+        return `Installer Mistral Vibe CLI`;
+      case "ja":
+        return `Mistral Vibe CLI をインストール`;
+      case "ko":
+        return `Mistral Vibe CLI 설치`;
+      case "pl":
+        return `Zainstaluj Mistral Vibe CLI`;
+      case "pt-BR":
+        return `Instalar o Mistral Vibe CLI`;
+      case "ru":
+        return `Установить Mistral Vibe CLI`;
+      case "vi":
+        return `Cài đặt Mistral Vibe CLI`;
+      case "zh-Hans":
+        return `安装 Mistral Vibe CLI`;
+      case "zh-Hant":
+        return `安裝 Mistral Vibe CLI`;
+      case "en-XA":
+        return `[Îñšţáļļ Ṁîšţŕáļ Ṽîƀé ÇĻÎ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Install Mistral Vibe CLI‬`;
+    }
+    return `Install Mistral Vibe CLI`;
+  }
+  function accountsVibeMissing(input2) {
+    const here = input2.here;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُثبَّت Mistral Vibe CLI ‏(vibe-acp) على ${here}. ثبّته لاستخدام خطة Mistral Vibe هنا.`;
+      case "cs":
+        return `Mistral Vibe CLI (vibe-acp) není na ${here} nainstalováno. Nainstalujte ho, chcete-li zde používat svůj tarif Mistral Vibe.`;
+      case "de":
+        return `Mistral Vibe CLI (vibe-acp) ist auf ${here} nicht installiert. Installiere es, um deinen Mistral-Vibe-Tarif hier zu nutzen.`;
+      case "es":
+        return `Mistral Vibe CLI (vibe-acp) no está instalado en ${here}. Instálalo para usar aquí tu plan de Mistral Vibe.`;
+      case "fr":
+        return `Mistral Vibe CLI (vibe-acp) n’est pas installé sur ${here}. Installez-le pour utiliser ici votre forfait Mistral Vibe.`;
+      case "ja":
+        return `${here} に Mistral Vibe CLI（vibe-acp）がインストールされていません。ここで Mistral Vibe プランを使うにはインストールしてください。`;
+      case "ko":
+        return `${here}에 Mistral Vibe CLI(vibe-acp)가 설치되어 있지 않습니다. 여기서 Mistral Vibe 요금제를 쓰려면 설치하세요.`;
+      case "pl":
+        return `Mistral Vibe CLI (vibe-acp) nie jest zainstalowany na ${here}. Zainstaluj go, aby używać tutaj planu Mistral Vibe.`;
+      case "pt-BR":
+        return `O Mistral Vibe CLI (vibe-acp) não está instalado em ${here}. Instale-o para usar aqui seu plano Mistral Vibe.`;
+      case "ru":
+        return `Mistral Vibe CLI (vibe-acp) не установлен на ${here}. Установите его, чтобы использовать здесь тариф Mistral Vibe.`;
+      case "vi":
+        return `Mistral Vibe CLI (vibe-acp) chưa được cài trên ${here}. Hãy cài đặt để dùng gói Mistral Vibe tại đây.`;
+      case "zh-Hans":
+        return `${here} 上未安装 Mistral Vibe CLI（vibe-acp）。请安装后在此使用你的 Mistral Vibe 套餐。`;
+      case "zh-Hant":
+        return `${here} 上未安裝 Mistral Vibe CLI（vibe-acp）。請安裝後在此使用你的 Mistral Vibe 方案。`;
+      case "en-XA":
+        return `[Ṁîšţŕáļ Ṽîƀé ÇĻÎ (ṽîƀé-áçþ) îšñ'ţ îñšţáļļéð öñ ${here}. Îñšţáļļ îţ ţö ûšé ýöûŕ Ṁîšţŕáļ Ṽîƀé þļáñ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mistral Vibe CLI (vibe-acp) isn't installed on ‬${here}‮. Install it to use your Mistral Vibe plan here.‬`;
+    }
+    return `Mistral Vibe CLI (vibe-acp) isn't installed on ${here}. Install it to use your Mistral Vibe plan here.`;
+  }
+  function accountsVibeName() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `Mistral Vibe`;
+      case "cs":
+        return `Mistral Vibe`;
+      case "de":
+        return `Mistral Vibe`;
+      case "es":
+        return `Mistral Vibe`;
+      case "fr":
+        return `Mistral Vibe`;
+      case "ja":
+        return `Mistral Vibe`;
+      case "ko":
+        return `Mistral Vibe`;
+      case "pl":
+        return `Mistral Vibe`;
+      case "pt-BR":
+        return `Mistral Vibe`;
+      case "ru":
+        return `Mistral Vibe`;
+      case "vi":
+        return `Mistral Vibe`;
+      case "zh-Hans":
+        return `Mistral Vibe`;
+      case "zh-Hant":
+        return `Mistral Vibe`;
+      case "en-XA":
+        return `[Ṁîšţŕáļ Ṽîƀé ~~~~]`;
+      case "ar-XB":
+        return `‮Mistral Vibe‬`;
+    }
+    return `Mistral Vibe`;
+  }
+  function accountsVibeNotInstalled() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُثبَّت Mistral Vibe`;
+      case "cs":
+        return `Mistral Vibe není nainstalováno`;
+      case "de":
+        return `Mistral Vibe ist nicht installiert`;
+      case "es":
+        return `Mistral Vibe no está instalado`;
+      case "fr":
+        return `Mistral Vibe n’est pas installé`;
+      case "ja":
+        return `Mistral Vibe がインストールされていません`;
+      case "ko":
+        return `Mistral Vibe가 설치되어 있지 않습니다`;
+      case "pl":
+        return `Mistral Vibe nie jest zainstalowany`;
+      case "pt-BR":
+        return `O Mistral Vibe não está instalado`;
+      case "ru":
+        return `Mistral Vibe не установлен`;
+      case "vi":
+        return `Mistral Vibe chưa được cài đặt`;
+      case "zh-Hans":
+        return `未安装 Mistral Vibe`;
+      case "zh-Hant":
+        return `未安裝 Mistral Vibe`;
+      case "en-XA":
+        return `[Ṁîšţŕáļ Ṽîƀé îšñ'ţ îñšţáļļéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mistral Vibe isn't installed‬`;
+    }
+    return `Mistral Vibe isn't installed`;
+  }
+  function accountsVibeRuntimeMissing(input2) {
+    const detail = input2.detail;
+    switch (currentLanguage()) {
+      case "ar":
+        return `برنامج vibe-acp غير مثبّت أو ليس على PATH ‏(${detail}). ثبّت Mistral Vibe ‏(uv tool install mistral-vibe) أو وجّه VIBE_ACP_BIN إلى الملف الثنائي.`;
+      case "cs":
+        return `vibe-acp není nainstalováno nebo není v PATH (${detail}). Nainstalujte Mistral Vibe (uv tool install mistral-vibe) nebo namiřte VIBE_ACP_BIN na binárku.`;
+      case "de":
+        return `vibe-acp ist nicht installiert oder nicht in PATH (${detail}). Installiere Mistral Vibe (uv tool install mistral-vibe) oder setze VIBE_ACP_BIN auf die Binärdatei.`;
+      case "es":
+        return `vibe-acp no está instalado o no está en PATH (${detail}). Instala Mistral Vibe (uv tool install mistral-vibe) o apunta VIBE_ACP_BIN al binario.`;
+      case "fr":
+        return `vibe-acp n’est pas installé ou absent de PATH (${detail}). Installez Mistral Vibe (uv tool install mistral-vibe) ou pointez VIBE_ACP_BIN vers le binaire.`;
+      case "ja":
+        return `vibe-acp がインストールされていないか PATH 上にありません（${detail}）。Mistral Vibe をインストールする（uv tool install mistral-vibe）か、VIBE_ACP_BIN を実行ファイルに設定してください。`;
+      case "ko":
+        return `vibe-acp가 설치되어 있지 않거나 PATH에 없습니다(${detail}). Mistral Vibe를 설치(uv tool install mistral-vibe)하거나 VIBE_ACP_BIN을 실행 파일로 지정하세요.`;
+      case "pl":
+        return `vibe-acp nie jest zainstalowany lub nie ma go w PATH (${detail}). Zainstaluj Mistral Vibe (uv tool install mistral-vibe) lub wskaż VIBE_ACP_BIN na plik binarny.`;
+      case "pt-BR":
+        return `O vibe-acp não está instalado ou não está no PATH (${detail}). Instale o Mistral Vibe (uv tool install mistral-vibe) ou aponte VIBE_ACP_BIN para o binário.`;
+      case "ru":
+        return `vibe-acp не установлен или отсутствует в PATH (${detail}). Установите Mistral Vibe (uv tool install mistral-vibe) или укажите VIBE_ACP_BIN на бинарный файл.`;
+      case "vi":
+        return `vibe-acp chưa được cài hoặc không có trong PATH (${detail}). Hãy cài Mistral Vibe (uv tool install mistral-vibe) hoặc trỏ VIBE_ACP_BIN tới tệp thực thi.`;
+      case "zh-Hans":
+        return `vibe-acp 未安装或不在 PATH 中（${detail}）。请安装 Mistral Vibe（uv tool install mistral-vibe），或将 VIBE_ACP_BIN 指向该二进制文件。`;
+      case "zh-Hant":
+        return `vibe-acp 未安裝或不在 PATH 中（${detail}）。請安裝 Mistral Vibe（uv tool install mistral-vibe），或將 VIBE_ACP_BIN 指向該二進位檔。`;
+      case "en-XA":
+        return `[ṽîƀé-áçþ îš ñöţ îñšţáļļéð öŕ ñöţ öñ ÞÅŢĤ (${detail}). Îñšţáļļ Ṁîšţŕáļ Ṽîƀé (ûṽ ţööļ îñšţáļļ ɱîšţŕáļ-ṽîƀé) öŕ þöîñţ ṼÎƁÉ_ÅÇÞ_ƁÎÑ áţ ţĥé ƀîñáŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮vibe-acp is not installed or not on PATH (‬${detail}‮). Install Mistral Vibe (uv tool install mistral-vibe) or point VIBE_ACP_BIN at the binary.‬`;
+    }
+    return `vibe-acp is not installed or not on PATH (${detail}). Install Mistral Vibe (uv tool install mistral-vibe) or point VIBE_ACP_BIN at the binary.`;
+  }
+  function accountsVibeSignIn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجّل الدخول إلى Mistral Vibe.`;
+      case "cs":
+        return `Přihlaste se k Mistral Vibe.`;
+      case "de":
+        return `Bei Mistral Vibe anmelden.`;
+      case "es":
+        return `Inicia sesión en Mistral Vibe.`;
+      case "fr":
+        return `Connectez-vous à Mistral Vibe.`;
+      case "ja":
+        return `Mistral Vibe にサインインしてください。`;
+      case "ko":
+        return `Mistral Vibe에 로그인하세요.`;
+      case "pl":
+        return `Zaloguj się do Mistral Vibe.`;
+      case "pt-BR":
+        return `Entre no Mistral Vibe.`;
+      case "ru":
+        return `Войдите в Mistral Vibe.`;
+      case "vi":
+        return `Đăng nhập vào Mistral Vibe.`;
+      case "zh-Hans":
+        return `登录 Mistral Vibe。`;
+      case "zh-Hant":
+        return `登入 Mistral Vibe。`;
+      case "en-XA":
+        return `[Šîĝñ îñ ţö Ṁîšţŕáļ Ṽîƀé. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sign in to Mistral Vibe.‬`;
+    }
+    return `Sign in to Mistral Vibe.`;
+  }
+  function accountsVibeSignInPrompt() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أكمل تسجيل الدخول إلى Mistral Vibe في متصفحك.`;
+      case "cs":
+        return `Dokončete přihlášení k Mistral Vibe v prohlížeči.`;
+      case "de":
+        return `Schließe die Anmeldung bei Mistral Vibe im Browser ab.`;
+      case "es":
+        return `Termina de iniciar sesión en Mistral Vibe en tu navegador.`;
+      case "fr":
+        return `Terminez la connexion à Mistral Vibe dans votre navigateur.`;
+      case "ja":
+        return `ブラウザーで Mistral Vibe のサインインを完了してください。`;
+      case "ko":
+        return `브라우저에서 Mistral Vibe 로그인을 마치세요.`;
+      case "pl":
+        return `Dokończ logowanie do Mistral Vibe w przeglądarce.`;
+      case "pt-BR":
+        return `Conclua o login no Mistral Vibe no seu navegador.`;
+      case "ru":
+        return `Завершите вход в Mistral Vibe в браузере.`;
+      case "vi":
+        return `Hoàn tất đăng nhập Mistral Vibe trong trình duyệt.`;
+      case "zh-Hans":
+        return `请在浏览器中完成 Mistral Vibe 登录。`;
+      case "zh-Hant":
+        return `請在瀏覽器中完成 Mistral Vibe 登入。`;
+      case "en-XA":
+        return `[Ƒîñîšĥ šîĝñîñĝ îñ ŵîţĥ Ṁîšţŕáļ Ṽîƀé îñ ýöûŕ ƀŕöŵšéŕ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Finish signing in with Mistral Vibe in your browser.‬`;
+    }
+    return `Finish signing in with Mistral Vibe in your browser.`;
+  }
+  function accountsVibeSignInUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوفّر ملف Mistral Vibe الثنائي هذا تسجيل الدخول عبر المتصفح. شغّل vibe --setup في طرفية أو حدّث mistral-vibe.`;
+      case "cs":
+        return `Tato binárka Mistral Vibe nenabízí přihlášení přes prohlížeč. Spusťte v terminálu vibe --setup nebo aktualizujte mistral-vibe.`;
+      case "de":
+        return `Diese Mistral-Vibe-Binärdatei bietet keine Browser-Anmeldung. Führe vibe --setup in einem Terminal aus oder aktualisiere mistral-vibe.`;
+      case "es":
+        return `Este binario de Mistral Vibe no ofrece inicio de sesión en el navegador. Ejecuta vibe --setup en una terminal o actualiza mistral-vibe.`;
+      case "fr":
+        return `Ce binaire Mistral Vibe ne propose pas de connexion par navigateur. Exécutez vibe --setup dans un terminal ou mettez à jour mistral-vibe.`;
+      case "ja":
+        return `この Mistral Vibe の実行ファイルはブラウザーサインインに対応していません。ターミナルで vibe --setup を実行するか、mistral-vibe を更新してください。`;
+      case "ko":
+        return `이 Mistral Vibe 실행 파일은 브라우저 로그인을 제공하지 않습니다. 터미널에서 vibe --setup을 실행하거나 mistral-vibe를 업그레이드하세요.`;
+      case "pl":
+        return `Ten plik binarny Mistral Vibe nie oferuje logowania w przeglądarce. Uruchom vibe --setup w terminalu lub zaktualizuj mistral-vibe.`;
+      case "pt-BR":
+        return `Este binário do Mistral Vibe não oferece login pelo navegador. Execute vibe --setup em um terminal ou atualize o mistral-vibe.`;
+      case "ru":
+        return `Этот бинарный файл Mistral Vibe не поддерживает вход через браузер. Выполните vibe --setup в терминале или обновите mistral-vibe.`;
+      case "vi":
+        return `Tệp thực thi Mistral Vibe này không hỗ trợ đăng nhập qua trình duyệt. Chạy vibe --setup trong terminal hoặc nâng cấp mistral-vibe.`;
+      case "zh-Hans":
+        return `此 Mistral Vibe 二进制文件不提供浏览器登录。请在终端运行 vibe --setup，或升级 mistral-vibe。`;
+      case "zh-Hant":
+        return `此 Mistral Vibe 二進位檔不提供瀏覽器登入。請在終端機執行 vibe --setup，或升級 mistral-vibe。`;
+      case "en-XA":
+        return `[Ţĥîš Ṁîšţŕáļ Ṽîƀé ƀîñáŕý ðöéš ñöţ öƒƒéŕ ƀŕöŵšéŕ šîĝñ-îñ. Ŕûñ ṽîƀé --šéţûþ îñ á ţéŕɱîñáļ öŕ ûþĝŕáðé ɱîšţŕáļ-ṽîƀé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This Mistral Vibe binary does not offer browser sign-in. Run vibe --setup in a terminal or upgrade mistral-vibe.‬`;
+    }
+    return `This Mistral Vibe binary does not offer browser sign-in. Run vibe --setup in a terminal or upgrade mistral-vibe.`;
+  }
+  function accountsVibeSignInUrlMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُعِد Mistral Vibe عنوان تسجيل دخول عبر المتصفح.`;
+      case "cs":
+        return `Mistral Vibe nevrátil adresu pro přihlášení přes prohlížeč.`;
+      case "de":
+        return `Mistral Vibe hat keine Browser-Anmeldeadresse zurückgegeben.`;
+      case "es":
+        return `Mistral Vibe no devolvió una dirección de inicio de sesión en el navegador.`;
+      case "fr":
+        return `Mistral Vibe n’a pas renvoyé d’adresse de connexion par navigateur.`;
+      case "ja":
+        return `Mistral Vibe からブラウザーサインインのアドレスが返されませんでした。`;
+      case "ko":
+        return `Mistral Vibe가 브라우저 로그인 주소를 반환하지 않았습니다.`;
+      case "pl":
+        return `Mistral Vibe nie zwrócił adresu logowania w przeglądarce.`;
+      case "pt-BR":
+        return `O Mistral Vibe não retornou um endereço de login pelo navegador.`;
+      case "ru":
+        return `Mistral Vibe не вернул адрес для входа через браузер.`;
+      case "vi":
+        return `Mistral Vibe không trả về địa chỉ đăng nhập qua trình duyệt.`;
+      case "zh-Hans":
+        return `Mistral Vibe 未返回浏览器登录地址。`;
+      case "zh-Hant":
+        return `Mistral Vibe 未回傳瀏覽器登入網址。`;
+      case "en-XA":
+        return `[Ṁîšţŕáļ Ṽîƀé ðîð ñöţ ŕéţûŕñ á ƀŕöŵšéŕ šîĝñ-îñ áððŕéšš. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mistral Vibe did not return a browser sign-in address.‬`;
+    }
+    return `Mistral Vibe did not return a browser sign-in address.`;
+  }
+  function accountsVibeSignedOut() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُسجَّل الدخول إلى Mistral Vibe. سجّل الدخول إلى Mistral Vibe في الإعدادات.`;
+      case "cs":
+        return `Mistral Vibe není přihlášeno. Přihlaste se k Mistral Vibe v nastavení.`;
+      case "de":
+        return `Mistral Vibe ist nicht angemeldet. Melde dich in den Einstellungen bei Mistral Vibe an.`;
+      case "es":
+        return `Mistral Vibe no tiene sesión iniciada. Inicia sesión en Mistral Vibe en Ajustes.`;
+      case "fr":
+        return `Mistral Vibe n’est pas connecté. Connectez-vous à Mistral Vibe dans Réglages.`;
+      case "ja":
+        return `Mistral Vibe にサインインしていません。設定で Mistral Vibe にサインインしてください。`;
+      case "ko":
+        return `Mistral Vibe에 로그인되어 있지 않습니다. 설정에서 Mistral Vibe에 로그인하세요.`;
+      case "pl":
+        return `Mistral Vibe nie jest zalogowany. Zaloguj się do Mistral Vibe w Ustawieniach.`;
+      case "pt-BR":
+        return `O Mistral Vibe não está conectado. Entre no Mistral Vibe em Ajustes.`;
+      case "ru":
+        return `Вход в Mistral Vibe не выполнен. Войдите в Mistral Vibe в настройках.`;
+      case "vi":
+        return `Mistral Vibe chưa đăng nhập. Hãy đăng nhập Mistral Vibe trong Cài đặt.`;
+      case "zh-Hans":
+        return `Mistral Vibe 未登录。请在设置中登录 Mistral Vibe。`;
+      case "zh-Hant":
+        return `Mistral Vibe 未登入。請在設定中登入 Mistral Vibe。`;
+      case "en-XA":
+        return `[Ṁîšţŕáļ Ṽîƀé îš ñöţ šîĝñéð îñ. Šîĝñ îñ ţö Ṁîšţŕáļ Ṽîƀé îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mistral Vibe is not signed in. Sign in to Mistral Vibe in Settings.‬`;
+    }
+    return `Mistral Vibe is not signed in. Sign in to Mistral Vibe in Settings.`;
+  }
+  function accountsVibeSignedOutDetail(input2) {
+    const detail = input2.detail;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُسجَّل الدخول إلى Mistral Vibe ‏(${detail}). سجّل الدخول إلى Mistral Vibe في الإعدادات.`;
+      case "cs":
+        return `Mistral Vibe není přihlášeno (${detail}). Přihlaste se k Mistral Vibe v nastavení.`;
+      case "de":
+        return `Mistral Vibe ist nicht angemeldet (${detail}). Melde dich in den Einstellungen bei Mistral Vibe an.`;
+      case "es":
+        return `Mistral Vibe no tiene sesión iniciada (${detail}). Inicia sesión en Mistral Vibe en Ajustes.`;
+      case "fr":
+        return `Mistral Vibe n’est pas connecté (${detail}). Connectez-vous à Mistral Vibe dans Réglages.`;
+      case "ja":
+        return `Mistral Vibe にサインインしていません（${detail}）。設定で Mistral Vibe にサインインしてください。`;
+      case "ko":
+        return `Mistral Vibe에 로그인되어 있지 않습니다(${detail}). 설정에서 Mistral Vibe에 로그인하세요.`;
+      case "pl":
+        return `Mistral Vibe nie jest zalogowany (${detail}). Zaloguj się do Mistral Vibe w Ustawieniach.`;
+      case "pt-BR":
+        return `O Mistral Vibe não está conectado (${detail}). Entre no Mistral Vibe em Ajustes.`;
+      case "ru":
+        return `Вход в Mistral Vibe не выполнен (${detail}). Войдите в Mistral Vibe в настройках.`;
+      case "vi":
+        return `Mistral Vibe chưa đăng nhập (${detail}). Hãy đăng nhập Mistral Vibe trong Cài đặt.`;
+      case "zh-Hans":
+        return `Mistral Vibe 未登录（${detail}）。请在设置中登录 Mistral Vibe。`;
+      case "zh-Hant":
+        return `Mistral Vibe 未登入（${detail}）。請在設定中登入 Mistral Vibe。`;
+      case "en-XA":
+        return `[Ṁîšţŕáļ Ṽîƀé îš ñöţ šîĝñéð îñ (${detail}). Šîĝñ îñ ţö Ṁîšţŕáļ Ṽîƀé îñ Šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Mistral Vibe is not signed in (‬${detail}‮). Sign in to Mistral Vibe in Settings.‬`;
+    }
+    return `Mistral Vibe is not signed in (${detail}). Sign in to Mistral Vibe in Settings.`;
+  }
   function activityMadeAPicture() {
     switch (currentLanguage()) {
       case "ar":
@@ -288501,6 +288959,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Used only on ${projects}`;
   }
+  function settingsSubscriptionsWindowMonthly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خطة Vibe`;
+      case "cs":
+        return `Tarif Vibe`;
+      case "de":
+        return `Vibe-Tarif`;
+      case "es":
+        return `Plan Vibe`;
+      case "fr":
+        return `Forfait Vibe`;
+      case "ja":
+        return `Vibe プラン`;
+      case "ko":
+        return `Vibe 요금제`;
+      case "pl":
+        return `Plan Vibe`;
+      case "pt-BR":
+        return `Plano Vibe`;
+      case "ru":
+        return `Тариф Vibe`;
+      case "vi":
+        return `Gói Vibe`;
+      case "zh-Hans":
+        return `Vibe 套餐`;
+      case "zh-Hant":
+        return `Vibe 方案`;
+      case "en-XA":
+        return `[Ṽîƀé þļáñ ~~~]`;
+      case "ar-XB":
+        return `‮Vibe plan‬`;
+    }
+    return `Vibe plan`;
+  }
   function settingsSummaryPointAutomatic() {
     switch (currentLanguage()) {
       case "ar":
@@ -344215,6 +344708,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsSignInNoAnswer,
     accountsStopCommand,
     accountsUseSavedResetsSignInFirst,
+    accountsVibeHealthProbeFailed,
+    accountsVibeHealthUnreported,
+    accountsVibeInstallLink,
+    accountsVibeMissing,
+    accountsVibeName,
+    accountsVibeNotInstalled,
+    accountsVibeRuntimeMissing,
+    accountsVibeSignIn,
+    accountsVibeSignInPrompt,
+    accountsVibeSignInUnavailable,
+    accountsVibeSignInUrlMissing,
+    accountsVibeSignedOut,
+    accountsVibeSignedOutDetail,
     activityMadeAPicture,
     activityMadePicture,
     activitySearchedWebWith,
@@ -351130,6 +351636,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSubscriptionsUseOnCount,
     settingsSubscriptionsUseOnLegend,
     settingsSubscriptionsUseOnTagTitle,
+    settingsSubscriptionsWindowMonthly,
     settingsSummaryPointAutomatic,
     settingsSummaryPointDescriptionAutomatic,
     settingsSummaryPointDescriptionModelLimit,
@@ -352961,6 +353468,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsSignInNoAnswer": ["name"],
     "accountsStopCommand": [],
     "accountsUseSavedResetsSignInFirst": ["account"],
+    "accountsVibeHealthProbeFailed": [],
+    "accountsVibeHealthUnreported": [],
+    "accountsVibeInstallLink": [],
+    "accountsVibeMissing": ["here"],
+    "accountsVibeName": [],
+    "accountsVibeNotInstalled": [],
+    "accountsVibeRuntimeMissing": ["detail"],
+    "accountsVibeSignIn": [],
+    "accountsVibeSignInPrompt": [],
+    "accountsVibeSignInUnavailable": [],
+    "accountsVibeSignInUrlMissing": [],
+    "accountsVibeSignedOut": [],
+    "accountsVibeSignedOutDetail": ["detail"],
     "activityMadeAPicture": [],
     "activityMadePicture": ["path"],
     "activitySearchedWebWith": ["query", "source"],
@@ -359876,6 +360396,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSubscriptionsUseOnCount": ["count"],
     "settingsSubscriptionsUseOnLegend": ["account"],
     "settingsSubscriptionsUseOnTagTitle": ["projects"],
+    "settingsSubscriptionsWindowMonthly": [],
     "settingsSummaryPointAutomatic": [],
     "settingsSummaryPointDescriptionAutomatic": ["tokens"],
     "settingsSummaryPointDescriptionModelLimit": [],

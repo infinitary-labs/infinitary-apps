@@ -12,6 +12,7 @@ import {
 } from "../connection/contractChanges";
 import { crewmateResumeToken } from "../orchestrator/crewSession";
 import { errorText } from "../personal/errorText";
+import { controlProfileForPlaced } from "../pi/controlProfile";
 import { compactionNow } from "../session/compaction";
 import { onConversationTurn } from "../session/conversationTurns";
 import type { ControlProfile, SessionBackend, SessionSpec } from "../session/session";
@@ -190,14 +191,12 @@ export class PlacedOpens {
     let acceptedReplacement = outcome.browserlessReplacement ?? refresh;
     placed.reopenOwed = state.streaming;
     // The conversation as it lives there: a live one kept on another backend
-    // than this asked for resumes and is followed as that backend's.
-    const live =
-      state.backend === backend
-        ? controlProfile
-        : {
-            ...(this.options.profiles[state.backend] ?? state.controlProfile),
-            backgroundWork: "client" as const,
-          };
+    // than this asked for resumes and is followed as that backend's. Its
+    // control profile follows the model it serves (Mistral Vibe queues steers).
+    const liveProfile =
+      controlProfileForPlaced(this.options.profiles, state.backend, state.model?.provider) ??
+      (state.backend === backend ? controlProfile : state.controlProfile);
+    const live: ControlProfile = { ...liveProfile, backgroundWork: "client" };
     let turnOrigin: string | undefined;
     const session: PlacedSession = new PlacedSession(
       {

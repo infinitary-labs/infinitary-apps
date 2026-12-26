@@ -2850,6 +2850,7 @@
   },
   "settingsSubscriptionsUseOnLegend": "{account} 用於",
   "settingsSubscriptionsUseOnTagTitle": "僅用於 {projects}",
+  "settingsSubscriptionsWindowMonthly": "Vibe 方案",
   "settingsSummaryPointAutomatic": "自動",
   "settingsSummaryPointDescriptionAutomatic": "船員會在對話達到 {tokens} 個 token 時摘要；船員多時，你的大副會晚一點才摘要。若模型在更低的位置開始加價，兩者都會提早摘要。",
   "settingsSummaryPointDescriptionModelLimit": "你的大副和船員只在接近各模型本身的上限時才摘要對話，可能多達一百萬個 token。",

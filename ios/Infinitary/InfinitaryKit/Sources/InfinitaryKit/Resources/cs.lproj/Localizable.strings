@@ -407,6 +407,19 @@
 "accountsSignInNoAnswer" = "Poskytovatel %1$@ do minuty neodpověděl, a proto se jeho přihlášení vůbec nespustilo. Zkuste to znovu.";
 "accountsStopCommand" = "Zastavit příkaz";
 "accountsUseSavedResetsSignInFirst" = "Codex ještě není přihlášen k účtu %1$@, takže volba „Uplatňovat uložené resety automaticky“ zůstává vypnutá. Zapnutím na řádku účtu v Nastavení Codex přihlásíte.";
+"accountsVibeHealthProbeFailed" = "Mistral Vibe nešlo dotázat na přihlášení.";
+"accountsVibeHealthUnreported" = "Mistral Vibe nenahlásilo stav přihlášení.";
+"accountsVibeInstallLink" = "Nainstalovat Mistral Vibe CLI";
+"accountsVibeMissing" = "Mistral Vibe CLI (vibe-acp) není na %1$@ nainstalováno. Nainstalujte ho, chcete-li zde používat svůj tarif Mistral Vibe.";
+"accountsVibeName" = "Mistral Vibe";
+"accountsVibeNotInstalled" = "Mistral Vibe není nainstalováno";
+"accountsVibeRuntimeMissing" = "vibe-acp není nainstalováno nebo není v PATH (%1$@). Nainstalujte Mistral Vibe (uv tool install mistral-vibe) nebo namiřte VIBE_ACP_BIN na binárku.";
+"accountsVibeSignIn" = "Přihlaste se k Mistral Vibe.";
+"accountsVibeSignInPrompt" = "Dokončete přihlášení k Mistral Vibe v prohlížeči.";
+"accountsVibeSignInUnavailable" = "Tato binárka Mistral Vibe nenabízí přihlášení přes prohlížeč. Spusťte v terminálu vibe --setup nebo aktualizujte mistral-vibe.";
+"accountsVibeSignInUrlMissing" = "Mistral Vibe nevrátil adresu pro přihlášení přes prohlížeč.";
+"accountsVibeSignedOut" = "Mistral Vibe není přihlášeno. Přihlaste se k Mistral Vibe v nastavení.";
+"accountsVibeSignedOutDetail" = "Mistral Vibe není přihlášeno (%1$@). Přihlaste se k Mistral Vibe v nastavení.";
 "activityMadeAPicture" = "Vytvořil obrázek";
 "activityMadePicture" = "Vytvořil obrázek: %1$@";
 "activityPanelLinesLabel" = "Řádky aktivity";
@@ -8440,6 +8453,7 @@
 "settingsSubscriptionsUseOnAll" = "Všechny projekty";
 "settingsSubscriptionsUseOnLegend" = "Použít účet %1$@ pro";
 "settingsSubscriptionsUseOnTagTitle" = "Používá se jen pro: %1$@";
+"settingsSubscriptionsWindowMonthly" = "Tarif Vibe";
 "settingsSummaryPointAutomatic" = "Automaticky";
 "settingsSummaryPointDescriptionAutomatic" = "Posádka shrnuje konverzaci po dosažení %1$@ tokenů a váš první důstojník později, když je posádka velká. Obojí nastane dřív tam, kde model účtuje víc už od nižší hranice.";
 "settingsSummaryPointDescriptionModelLimit" = "Váš první důstojník a posádka shrnují konverzaci až blízko vlastního limitu každého modelu, který může být až milion tokenů.";

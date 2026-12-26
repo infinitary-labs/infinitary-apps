@@ -458,6 +458,19 @@
     <string name="accountsSignInNoAnswer">%1$s не ответил за минуту, поэтому вход так и не начался. Попробуйте снова.</string>
     <string name="accountsStopCommand">Остановить команду</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex ещё не вошёл в аккаунт %1$s, поэтому «Использовать сохранённые сбросы автоматически» остаётся выключенным. Включите эту настройку в строке аккаунта в Настройках, чтобы войти в Codex.</string>
+    <string name="accountsVibeHealthProbeFailed">Не удалось спросить Mistral Vibe о входе.</string>
+    <string name="accountsVibeHealthUnreported">Mistral Vibe не сообщил состояние входа.</string>
+    <string name="accountsVibeInstallLink">Установить Mistral Vibe CLI</string>
+    <string name="accountsVibeMissing">Mistral Vibe CLI (vibe-acp) не установлен на %1$s. Установите его, чтобы использовать здесь тариф Mistral Vibe.</string>
+    <string name="accountsVibeName">Mistral Vibe</string>
+    <string name="accountsVibeNotInstalled">Mistral Vibe не установлен</string>
+    <string name="accountsVibeRuntimeMissing">vibe-acp не установлен или отсутствует в PATH (%1$s). Установите Mistral Vibe (uv tool install mistral-vibe) или укажите VIBE_ACP_BIN на бинарный файл.</string>
+    <string name="accountsVibeSignIn">Войдите в Mistral Vibe.</string>
+    <string name="accountsVibeSignInPrompt">Завершите вход в Mistral Vibe в браузере.</string>
+    <string name="accountsVibeSignInUnavailable">Этот бинарный файл Mistral Vibe не поддерживает вход через браузер. Выполните vibe --setup в терминале или обновите mistral-vibe.</string>
+    <string name="accountsVibeSignInUrlMissing">Mistral Vibe не вернул адрес для входа через браузер.</string>
+    <string name="accountsVibeSignedOut">Вход в Mistral Vibe не выполнен. Войдите в Mistral Vibe в настройках.</string>
+    <string name="accountsVibeSignedOutDetail">Вход в Mistral Vibe не выполнен (%1$s). Войдите в Mistral Vibe в настройках.</string>
     <string name="activityMadeAPicture">Создал изображение</string>
     <string name="activityMadePicture">Создал изображение: %1$s</string>
     <string name="activityPanelLinesLabel">Строки активности</string>
@@ -10261,6 +10274,7 @@
     </plurals>
     <string name="settingsSubscriptionsUseOnLegend">Где использовать аккаунт %1$s</string>
     <string name="settingsSubscriptionsUseOnTagTitle">Используется только в проектах: %1$s</string>
+    <string name="settingsSubscriptionsWindowMonthly">Тариф Vibe</string>
     <string name="settingsSummaryPointAutomatic">Автоматически</string>
     <string name="settingsSummaryPointDescriptionAutomatic">Экипаж делает сводку разговора, когда в нём набирается %1$s токенов, а ваш старпом — позже, если экипаж большой. У моделей, которые после меньшего порога берут дороже, сводка в обоих случаях делается раньше.</string>
     <string name="settingsSummaryPointDescriptionModelLimit">Ваш старпом и экипаж делают сводку разговора, только когда он подходит к пределу самой модели, а это может быть миллион токенов.</string>

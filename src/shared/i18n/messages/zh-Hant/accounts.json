@@ -438,5 +438,18 @@
   "accountsSavedResetUsedChecking": "已使用 {account} 的一次已儲存的重設。Infinitary 正在重新檢查它的額度。",
   "accountsSignInNoAnswer": "{name} 在一分鐘內沒有回應，因此登入沒有開始。請再試一次。",
   "accountsStopCommand": "停止指令",
-  "accountsUseSavedResetsSignInFirst": "Codex 尚未登入 {account}，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。"
+  "accountsUseSavedResetsSignInFirst": "Codex 尚未登入 {account}，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。",
+  "accountsVibeHealthProbeFailed": "無法向 Mistral Vibe 詢問登入狀態。",
+  "accountsVibeHealthUnreported": "Mistral Vibe 未回報登入狀態。",
+  "accountsVibeInstallLink": "安裝 Mistral Vibe CLI",
+  "accountsVibeMissing": "{here} 上未安裝 Mistral Vibe CLI（vibe-acp）。請安裝後在此使用你的 Mistral Vibe 方案。",
+  "accountsVibeName": "Mistral Vibe",
+  "accountsVibeNotInstalled": "未安裝 Mistral Vibe",
+  "accountsVibeRuntimeMissing": "vibe-acp 未安裝或不在 PATH 中（{detail}）。請安裝 Mistral Vibe（uv tool install mistral-vibe），或將 VIBE_ACP_BIN 指向該二進位檔。",
+  "accountsVibeSignIn": "登入 Mistral Vibe。",
+  "accountsVibeSignInPrompt": "請在瀏覽器中完成 Mistral Vibe 登入。",
+  "accountsVibeSignInUnavailable": "此 Mistral Vibe 二進位檔不提供瀏覽器登入。請在終端機執行 vibe --setup，或升級 mistral-vibe。",
+  "accountsVibeSignInUrlMissing": "Mistral Vibe 未回傳瀏覽器登入網址。",
+  "accountsVibeSignedOut": "Mistral Vibe 未登入。請在設定中登入 Mistral Vibe。",
+  "accountsVibeSignedOutDetail": "Mistral Vibe 未登入（{detail}）。請在設定中登入 Mistral Vibe。"
 }

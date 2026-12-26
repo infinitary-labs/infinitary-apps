@@ -3036,6 +3036,7 @@
   },
   "settingsSubscriptionsUseOnLegend": "Gdzie używać konta {account}",
   "settingsSubscriptionsUseOnTagTitle": "Używane tylko w: {projects}",
+  "settingsSubscriptionsWindowMonthly": "Plan Vibe",
   "settingsSummaryPointAutomatic": "Automatycznie",
   "settingsSummaryPointDescriptionAutomatic": "Załoga streszcza rozmowę przy {tokens} tokenów, a Twój pierwszy oficer później, gdy załoga jest duża. Jedno i drugie następuje wcześniej, jeśli model powyżej niższego progu liczy drożej.",
   "settingsSummaryPointDescriptionModelLimit": "Twój pierwszy oficer i załoga streszczają rozmowę dopiero blisko własnego limitu każdego modelu, który może wynosić milion tokenów.",

@@ -2912,6 +2912,7 @@
   },
   "settingsSubscriptionsUseOnLegend": "{account} verwenden für",
   "settingsSubscriptionsUseOnTagTitle": "Nur für {projects} verwendet",
+  "settingsSubscriptionsWindowMonthly": "Vibe-Tarif",
   "settingsSummaryPointAutomatic": "Automatisch",
   "settingsSummaryPointDescriptionAutomatic": "Deine Crew fasst eine Unterhaltung bei {tokens} Tokens zusammen, dein erster Offizier bei einer großen Crew später. Beide tun es früher, wo ein Modell schon ab einem niedrigeren Punkt mehr berechnet.",
   "settingsSummaryPointDescriptionModelLimit": "Dein erster Offizier und die Crew fassen eine Unterhaltung erst nahe der eigenen Grenze des jeweiligen Modells zusammen, die bei einer Million Tokens liegen kann.",

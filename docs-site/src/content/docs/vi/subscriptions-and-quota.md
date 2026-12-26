@@ -11,7 +11,7 @@ Dấu chấm sau tên một máy tính nghĩa là một tài khoản ở đó c�
 ## Thêm một gói đăng ký {#add-a-subscription}
 
 1. Mở Cài đặt và chọn **Trí tuệ**.
-2. Ở cuối **Gói đăng ký AI**, dưới **Thêm tài khoản**, chọn nhà cung cấp của bạn: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter hoặc Amazon Bedrock.
+2. Ở cuối **Gói đăng ký AI**, dưới **Thêm tài khoản**, chọn nhà cung cấp của bạn: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral Vibe hoặc Amazon Bedrock.
    Nếu thiếu Claude Code hoặc Codex CLI, hãy chọn **Cài** cạnh nhà cung cấp để bắt đầu tác vụ chạy trình cài đặt của họ trên máy tính được chỉ định mà không cần quyền quản trị.
 3. Đăng nhập theo cách nhà cung cấp yêu cầu.
    Một số nhà cung cấp mở trình duyệt của bạn, một số hiển thị một mã để nhập trên trang của họ, và một số nhận một khóa bạn dán vào.
@@ -106,6 +106,11 @@ Khi một nhóm hết hạn mức, chỉ những thủy thủ đang dùng mô h�
 Mỗi tài khoản hiển thị một đồng hồ nhỏ cho mỗi hạn mức mà nhà cung cấp có, chẳng hạn theo phiên và theo tuần.
 Con số là phần còn lại.
 Đặt con trỏ lên một đồng hồ để xem khi nào hạn mức được đặt lại.
+
+Một tài khoản Mistral Vibe hiển thị tên gói trên hàng của nó và một đồng hồ **Gói Vibe** từ ngân sách hằng tháng trong gói Vibe của bạn, được đọc từ chương trình Mistral Vibe đã cài mà không gửi lời nhắc nào.
+Nó được đọc lại khi mở Trí tuệ, khi nhấn Làm mới hoặc Kiểm tra lại hạn mức, khi đăng nhập, và mỗi năm phút trong lúc Infinitary chạy.
+Khi ngân sách hằng tháng báo còn 0%, tài khoản chờ cửa đặt lại của nó, bất kể thiết lập trả theo mức dùng trong Mistral Vibe của bạn nói gì; lần đọc không có ngân sách hiển thị không có đồng hồ thay vì số không.
+Không có chương trình Mistral Vibe, thẻ **Mistral Vibe** nằm ở chỗ chỉ dành cho thủy thủ đoàn, bị làm mờ, và liên kết cài đặt của nó mở hướng dẫn cài đặt của Mistral.
 
 - Thanh chuyển sang màu hổ phách khi bạn đi nhanh hơn thời gian: dùng nhanh hơn mức đều đặn đủ kéo dài đến lúc đặt lại.
 - Con số chuyển sang màu hổ phách khi dưới một nửa, và màu đỏ khi dưới một phần năm.

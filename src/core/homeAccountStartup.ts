@@ -56,6 +56,9 @@ export function startHomeAccounts({
     // routing's start refresh. A development or end-to-end run may name its
     // own file; a packaged app never reads that setting.
     servedStarters: { store: settings, url: standIns.startersUrl, starters: true },
+    // Mistral Vibe's live ACP discovery settles into the model lists and news
+    // the same way Pi's catalog refresh does.
+    vibe: { onCatalogRefreshed: onCatalogSettled },
     store: {
       pi: piBackend,
       backends: [claudeBackend],

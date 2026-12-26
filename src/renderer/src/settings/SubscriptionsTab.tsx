@@ -9,6 +9,7 @@ import type {
   QuotaSnapshotView,
   RoutingSettings,
 } from "@shared/quota";
+import { providerLabel } from "@shared/vibe";
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CustomApiAccountsSection } from "../accounts/CustomApiConnections";
@@ -740,7 +741,10 @@ export function SubscriptionsTab() {
   };
 
   const providerName = (id: string) =>
-    providers.find((provider) => provider.id === id)?.name ?? catalogEntry(id)?.name ?? id;
+    providerLabel(
+      id,
+      providers.find((provider) => provider.id === id)?.name ?? catalogEntry(id)?.name ?? id,
+    );
   const quotaRowFor = (account: AccountView): QuotaProviderView | undefined =>
     snapshot?.providers.find((row) => row.accountId === account.id);
   const seatProvider =

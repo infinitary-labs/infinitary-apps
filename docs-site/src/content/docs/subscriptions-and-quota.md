@@ -11,7 +11,7 @@ A dot after a computer's name means an account there needs you to sign in, or th
 ## Add a subscription
 
 1. Open Settings and choose **Intelligence**.
-2. At the foot of **AI subscriptions**, under **Add account**, choose your provider: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter or Amazon Bedrock.
+2. At the foot of **AI subscriptions**, under **Add account**, choose your provider: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral Vibe or Amazon Bedrock.
    For a missing Claude Code or Codex CLI, choose **Install** beside the provider to start a task that runs the vendor’s installer on the named computer without administrator rights.
 3. Sign in the way the provider asks.
    Some open your browser, some show a code to enter on their site, and some take a key you paste.
@@ -106,6 +106,11 @@ When one group runs out, only the crewmates on that group's models pause until i
 Each account shows a small meter for every allowance its provider has, such as a session and a week.
 The number is how much is left.
 Rest the pointer on a meter to see when it resets.
+
+A Mistral Vibe account shows the plan name on its row and one **Vibe plan** meter from the monthly budget in your Vibe plan, read from the installed Mistral Vibe program without sending a prompt.
+Opening Intelligence, pressing Refresh or Recheck allowance, signing in and each five minutes while Infinitary runs read it again.
+When the monthly budget reads 0% left, the account waits for its reset, whatever your Mistral Vibe pay-as-you-go setting says; a reading without a budget shows no meter rather than a zero.
+Without the Mistral Vibe program, the **Mistral Vibe** chip sits with crewmates only, greyed out, and its install link opens Mistral's install instructions.
 
 - The bar turns amber when you are ahead of the clock: spending faster than an even pace would last until the reset.
 - The number turns amber below half, and red below a fifth.

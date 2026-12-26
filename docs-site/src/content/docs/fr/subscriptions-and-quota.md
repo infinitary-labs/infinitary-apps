@@ -11,7 +11,7 @@ Un point après le nom d’un ordinateur signifie qu’un compte y demande votre
 ## Ajouter un abonnement {#add-a-subscription}
 
 1. Ouvrez les Réglages et choisissez **Intelligence**.
-2. Au bas de **Abonnements d’IA**, sous **Ajouter un compte**, choisissez votre fournisseur : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter ou Amazon Bedrock.
+2. Au bas de **Abonnements d’IA**, sous **Ajouter un compte**, choisissez votre fournisseur : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral Vibe ou Amazon Bedrock.
    Si Claude Code ou Codex CLI manque, choisissez **Installer** à côté du fournisseur pour lancer une tâche qui exécute son programme d’installation sur l’ordinateur indiqué sans droits d’administration.
 3. Connectez-vous de la façon que demande le fournisseur.
    Certains ouvrent votre navigateur, d’autres affichent un code à saisir sur leur site, et d’autres demandent une clé que vous collez.
@@ -106,6 +106,11 @@ Quand un groupe est épuisé, seuls les équipiers sur les modèles de ce groupe
 Chaque compte affiche une petite jauge pour chaque allocation de son fournisseur, comme une session et une semaine.
 Le nombre indique ce qui reste.
 Laissez le pointeur sur une jauge pour voir quand elle se réinitialise.
+
+Un compte Mistral Vibe affiche le nom de son forfait sur sa ligne et une jauge **Forfait Vibe** de l’allocation mensuelle de votre forfait Vibe, lue depuis le programme Mistral Vibe installé sans envoyer de prompt.
+Elle est relue à l’ouverture d’Intelligence, sur Actualiser ou Revérifier l’allocation, à la connexion et toutes les cinq minutes tant qu’Infinitary tourne.
+Quand l’allocation mensuelle indique 0 % restant, le compte attend sa réinitialisation, quel que soit le réglage de paiement à l’usage de votre Mistral Vibe ; une lecture sans allocation n’affiche pas de jauge plutôt qu’un zéro.
+Sans le programme Mistral Vibe, la puce **Mistral Vibe** figure parmi les abonnements marqués **équipage seulement**, grisée, et son lien d’installation ouvre les instructions d’installation de Mistral.
 
 - La barre devient orange quand vous êtes en avance sur l’horloge : vous dépensez plus vite qu’un rythme régulier qui durerait jusqu’à la réinitialisation.
 - Le nombre devient orange sous la moitié, et rouge sous un cinquième.

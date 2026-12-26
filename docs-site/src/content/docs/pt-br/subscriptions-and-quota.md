@@ -11,7 +11,7 @@ Um ponto depois do nome de um computador quer dizer que uma conta lá precisa qu
 ## Adicionar uma assinatura {#add-a-subscription}
 
 1. Abra os Ajustes e escolha **Inteligência**.
-2. No pé de **Assinaturas de IA**, em **Adicionar conta**, escolha seu provedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter ou Amazon Bedrock.
+2. No pé de **Assinaturas de IA**, em **Adicionar conta**, escolha seu provedor: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter, Mistral Vibe ou Amazon Bedrock.
    Se faltar o Claude Code ou a CLI do Codex, escolha **Instalar** ao lado do provedor para iniciar uma tarefa que executa o instalador dele no computador indicado sem direitos de administrador.
 3. Faça login do jeito que o provedor pedir.
    Alguns abrem seu navegador, alguns mostram um código para digitar no site deles, e alguns pedem uma chave que você cola.
@@ -106,6 +106,11 @@ Quando um grupo se esgota, só os tripulantes nos modelos desse grupo pausam at�
 Cada conta mostra um pequeno medidor para cada franquia que o provedor dela tem, como a de uma sessão e a de uma semana.
 O número é quanto resta.
 Deixe o ponteiro sobre um medidor para ver quando ele renova.
+
+Uma conta do Mistral Vibe mostra o nome do plano na linha e um medidor **Plano Vibe** da franquia mensal do seu plano do Vibe, lida do programa Mistral Vibe instalado sem enviar um prompt.
+Ele é lido de novo ao abrir Inteligência, ao apertar Atualizar ou Revisar franquia, ao entrar e a cada cinco minutos enquanto o Infinitary roda.
+Quando a franquia mensal marca 0% restante, a conta espera a renovação, qualquer que seja seu ajuste de pagamento conforme o uso no Mistral Vibe; uma leitura sem franquia não mostra medidor em vez de zero.
+Sem o programa Mistral Vibe, o chip **Mistral Vibe** fica com as assinaturas marcadas **só tripulação**, acinzentado, e o link de instalação abre as instruções de instalação da Mistral.
 
 - A barra fica âmbar quando você está à frente do relógio: gastando mais rápido do que um ritmo constante duraria até a renovação.
 - O número fica âmbar abaixo da metade e vermelho abaixo de um quinto.

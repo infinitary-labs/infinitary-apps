@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s todavía no tiene la sesión iniciada en %1$s.</string>
     <string name="accountsConnectOpenFailed">No se pudo abrir un navegador para este enlace.</string>
     <string name="accountsConnectOpenSignIn">Abrir la página de inicio de sesión</string>
+    <string name="accountsConnectPasteKey">Pega tu clave de API de %1$s.</string>
     <string name="accountsConnectProvider">Conectar %1$s</string>
     <string name="accountsConnectSubmit">Enviar</string>
     <string name="accountsConnectUpdateThere">primero actualiza Infinitary allí</string>
@@ -414,6 +415,8 @@
     <string name="accountsInstalling">Instalando…</string>
     <string name="accountsLocalNetworkOn">%1$s necesita acceso a la red local. Permite el acceso de Infinitary en Configuración del Sistema › Privacidad y seguridad › Red local.</string>
     <string name="accountsMacPromptFailed">Revisa la pregunta en %1$s e inténtalo de nuevo.</string>
+    <string name="accountsMistralBlankKey">Introduce una clave de API.</string>
+    <string name="accountsMistralLegacyRoute">Tu models.json ya define Mistral. Quita esa entrada para iniciar sesión con una clave de Mistral.</string>
     <string name="accountsOpenScreenSharing">Abrir Compartir Pantalla</string>
     <string name="accountsPanelPlace">Cuenta %1$s</string>
     <string name="accountsPrivacyOn">macOS espera tu respuesta en %1$s. Permite allí el acceso a los datos de otras apps o detén este comando.</string>
@@ -1174,6 +1177,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Para elegir otro modelo para tu primer oficial, abre Configuración → Inteligencia.</string>
     <string name="cardFirstmateCrewOnlyOpen">Abrir Configuración</string>
     <string name="cardFirstmateCrewOnlyTitle">Tu primer oficial pasó a %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Tu primer oficial necesita una suscripción con la sesión iniciada para responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API, Mistral con una clave de API o Amazon Bedrock con tu inicio de sesión de AWS.</string>
     <string name="cardGateStripHeading">%1$s deja que esta llamada detenida se ejecute una vez</string>
     <string name="cardGateStripNote">Nada se ejecuta antes de tu clic. La misma llamada otra vez necesita otro sí.</string>
     <string name="cardGotIt">Entendido</string>
@@ -1728,7 +1732,7 @@
     <string name="closedMerged">%1$s fusionada</string>
     <string name="closedReleased">%1$s publicada</string>
     <string name="commandAllowanceBudget">Configurar un presupuesto de gasto</string>
-    <string name="commandAllowanceBudgetWords">presupuesto, gasto, costo, dólares, dinero, límite, pagar, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">presupuesto, gasto, costo, dólares, dinero, límite, pagar, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Configurar un lector de asignación</string>
     <string name="commandAllowanceReaderWords">cuota, hub, gateway, uso, límite, comando, medir</string>
     <string name="commandAllowanceRecheck">Volver a consultar la asignación</string>
@@ -10779,7 +10783,7 @@
     <string name="shellGateRecoveryTitle">Configura tu primer oficial en esta computadora</string>
     <string name="shellGateRunLine">Conecta una para tu primer oficial en %1$s. Inicia sesión desde aquí.</string>
     <string name="shellGateStaysOn">Elige una computadora que se quede encendida. Las otras computadoras la necesitan despierta.</string>
-    <string name="shellGateStillNeeds">Tu primer oficial todavía necesita una cuenta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API o Amazon Bedrock con tu inicio de sesión de AWS.</string>
+    <string name="shellGateStillNeeds">Tu primer oficial todavía necesita una cuenta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter con una clave de API, Mistral con una clave de API o Amazon Bedrock con tu inicio de sesión de AWS.</string>
     <string name="shellGateTitle">Conecta una suscripción para empezar</string>
     <string name="shellGateWhere">¿Dónde debo vivir? Elige una computadora que esté encendida el mayor tiempo posible.</string>
     <string name="shellKeyReminderHint">presiónala una vez y esto deja de salir</string>

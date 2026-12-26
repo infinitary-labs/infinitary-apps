@@ -1,5 +1,9 @@
 import { dirname, join } from "node:path";
-import { InMemoryCredentialStore, type ThinkingLevelMap } from "@earendil-works/pi-ai";
+import {
+  InMemoryCredentialStore,
+  type Provider,
+  type ThinkingLevelMap,
+} from "@earendil-works/pi-ai";
 import { ModelRuntime } from "@earendil-works/pi-coding-agent";
 
 import { BEDROCK_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
@@ -79,6 +83,13 @@ export type ModelRuntimeOptions = {
   catalogBaseUrl?: string;
   /** Called once the background refresh has settled, landed or not. */
   onCatalogRefreshed?: () => void;
+  /**
+   * Whether a provider keeps Pi's environment-variable key fallback while
+   * the models.json Pi loaded routes it (issue #692). Only the account-less
+   * base runtime passes one. Pi asks on every composition, so a reload that
+   * drops the route or fails to load the file takes the fallback away.
+   */
+  keepsEnvironmentKeyWhenRouted?: (providerId: string) => boolean;
   /** A connection-owned runtime reads no ambient credentials/config/catalog. */
   connectionProvider?: string;
   /** Only a connected Bedrock account can own this runtime. */
@@ -141,6 +152,9 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
       : {}),
     ...(options.modelsStorePath ? { modelsStorePath: options.modelsStorePath } : {}),
     ...(catalogBaseUrl ? { catalogBaseUrl } : {}),
+    ...(!options.connectionProvider && !options.bedrockAccount
+      ? { shapeBaseProvider: keyFromTheStore(options.keepsEnvironmentKeyWhenRouted) }
+      : {}),
   };
   // Offline: the bundled catalog and this store's last overlay, no network.
   const runtime = await ModelRuntime.create({ ...base, allowModelNetwork: false });
@@ -204,8 +218,6 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
         }),
       ),
     );
-  } else if (!options.connectionProvider) {
-    await settleRegistrations(() => keepKeysInTheStore(runtime));
   }
   const getAuth = runtime.getAuth.bind(runtime);
   runtime.getAuth = ((model, overrides) => {
@@ -241,19 +253,29 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
 
 /**
  * Every offered Pi provider signed in with a key takes it from the account's
- * own store alone (`storedKeyOnly`). Pi keeps its own registration of a
- * provider that does not change, such as Codex in an installed app. Amazon
+ * own store alone (`storedKeyOnly`). Pi applies it to the provider's own
+ * definition on every composition, with whether the loaded models.json
+ * routes it, so a reload sees the file as it is now. Amazon
  * Bedrock is left out: its account runtime registers its own sign-in and
  * address (`bedrock.ts`), and no other runtime serves it.
  */
-function keepKeysInTheStore(runtime: ModelRuntime): void {
-  for (const entry of PROVIDER_CATALOG) {
-    if (entry.backend !== "pi" || entry.id === BEDROCK_PROVIDER_ID) continue;
-    const stock = runtime.getProvider(entry.id);
-    if (!stock) continue;
-    const served = storedKeyOnly(stock);
-    if (served !== stock) runtime.registerNativeProvider(served);
-  }
+function keyFromTheStore(
+  keepsEnvironmentKeyWhenRouted: ((providerId: string) => boolean) | undefined,
+): (provider: Provider, context: { routed: boolean }) => Provider {
+  const shaped = new Set(
+    PROVIDER_CATALOG.filter(
+      (entry) => entry.backend === "pi" && entry.id !== BEDROCK_PROVIDER_ID,
+    ).map((entry) => entry.id),
+  );
+  return (provider, { routed }) =>
+    shaped.has(provider.id)
+      ? storedKeyOnly(
+          provider,
+          routed && keepsEnvironmentKeyWhenRouted?.(provider.id) === true
+            ? () => true
+            : undefined,
+        )
+      : provider;
 }
 
 /**

@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">На %1$s ещё не выполнен вход в %2$s.</string>
     <string name="accountsConnectOpenFailed">Не удалось открыть браузер для этой ссылки.</string>
     <string name="accountsConnectOpenSignIn">Открыть страницу входа</string>
+    <string name="accountsConnectPasteKey">Вставьте ключ API %1$s.</string>
     <string name="accountsConnectProvider">Подключить %1$s</string>
     <string name="accountsConnectSubmit">Отправить</string>
     <string name="accountsConnectUpdateThere">сначала обновите там Infinitary</string>
@@ -420,6 +421,8 @@
     <string name="accountsInstalling">Установка…</string>
     <string name="accountsLocalNetworkOn">Для %1$s нужен доступ к локальной сети. Разрешите его для Infinitary в разделе «Системные настройки» › «Конфиденциальность и безопасность» › «Локальная сеть».</string>
     <string name="accountsMacPromptFailed">Проверьте запрос на %1$s и повторите попытку.</string>
+    <string name="accountsMistralBlankKey">Введите ключ API.</string>
+    <string name="accountsMistralLegacyRoute">Ваш models.json уже определяет Mistral. Удалите эту запись, чтобы войти с ключом Mistral.</string>
     <string name="accountsOpenScreenSharing">Открыть «Общий экран»</string>
     <string name="accountsPanelPlace">Аккаунт %1$s</string>
     <string name="accountsPrivacyOn">macOS ждёт вашего ответа на %1$s. Разрешите там доступ к данным других приложений или остановите команду.</string>
@@ -1227,6 +1230,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.</string>
     <string name="cardFirstmateCrewOnlyOpen">Открыть настройки</string>
     <string name="cardFirstmateCrewOnlyTitle">Старпом перешёл на %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Вашему старпому нужна подписка с выполненным входом, чтобы отвечать: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.</string>
     <string name="cardGateStripHeading">«%1$s» разрешает один раз выполнить этот остановленный вызов</string>
     <string name="cardGateStripNote">До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.</string>
     <string name="cardGotIt">Понятно</string>
@@ -1811,7 +1815,7 @@
     <string name="closedMerged">Задача %1$s слита</string>
     <string name="closedReleased">Задача %1$s вошла в релиз</string>
     <string name="commandAllowanceBudget">Задать бюджет расходов</string>
-    <string name="commandAllowanceBudgetWords">бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Настроить чтение лимита</string>
     <string name="commandAllowanceReaderWords">квота, хаб, шлюз, использование, лимит, команда, измерить</string>
     <string name="commandAllowanceRecheck">Перепроверить лимит</string>
@@ -11104,7 +11108,7 @@
     <string name="shellGateRecoveryTitle">Настройте старпома на этом компьютере</string>
     <string name="shellGateRunLine">Подключите подписку для старпома на компьютере %1$s. Вход выполняется отсюда.</string>
     <string name="shellGateStaysOn">Выберите компьютер, который всегда включён. Другим компьютерам нужно, чтобы он не спал.</string>
-    <string name="shellGateStillNeeds">Вашему старпому всё ещё нужен аккаунт, который отвечает: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API или Amazon Bedrock с вашим входом в AWS.</string>
+    <string name="shellGateStillNeeds">Вашему старпому всё ещё нужен аккаунт, который отвечает: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.</string>
     <string name="shellGateTitle">Чтобы начать, подключите подписку</string>
     <string name="shellGateWhere">Где мне жить? Выберите компьютер, который включён как можно дольше.</string>
     <string name="shellKeyReminderHint">нажмите её один раз, и напоминание исчезнет</string>

@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s 尚未在 %1$s 上登录。</string>
     <string name="accountsConnectOpenFailed">无法在浏览器中打开此链接。</string>
     <string name="accountsConnectOpenSignIn">打开登录页面</string>
+    <string name="accountsConnectPasteKey">粘贴你的 %1$s API 密钥。</string>
     <string name="accountsConnectProvider">连接 %1$s</string>
     <string name="accountsConnectSubmit">提交</string>
     <string name="accountsConnectUpdateThere">请先在那里更新 Infinitary</string>
@@ -402,6 +403,8 @@
     <string name="accountsInstalling">正在安装…</string>
     <string name="accountsLocalNetworkOn">%1$s 需要访问本地网络。请在“系统设置”›“隐私与安全性”›“本地网络”中允许 Infinitary 访问。</string>
     <string name="accountsMacPromptFailed">请查看 %1$s 上的提示后重试。</string>
+    <string name="accountsMistralBlankKey">请输入 API 密钥。</string>
+    <string name="accountsMistralLegacyRoute">你的 models.json 已定义 Mistral。请删除该条目，再用 Mistral 密钥登录。</string>
     <string name="accountsOpenScreenSharing">打开屏幕共享</string>
     <string name="accountsPanelPlace">账户 %1$s</string>
     <string name="accountsPrivacyOn">macOS 正在 %1$s 上等你答复。你可以在那里允许访问其他 App 的数据，或停止此命令。</string>
@@ -1068,6 +1071,7 @@
     <string name="cardFirstmateCrewOnlyChoose">要为大副选择其他模型，请打开 设置 → 智能。</string>
     <string name="cardFirstmateCrewOnlyOpen">打开设置</string>
     <string name="cardFirstmateCrewOnlyTitle">你的大副已换到 %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">你的大副需要一个已登录的订阅才能应答：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter、使用 API 密钥的 Mistral，或使用 AWS 登录的 Amazon Bedrock。</string>
     <string name="cardGateStripHeading">“%1$s”让这个被拦下的调用运行一次</string>
     <string name="cardGateStripNote">点击之前不会运行任何内容。同一调用再次运行需要再次同意。</string>
     <string name="cardGotIt">知道了</string>
@@ -1562,7 +1566,7 @@
     <string name="closedMerged">%1$s 已合并</string>
     <string name="closedReleased">%1$s 已发布</string>
     <string name="commandAllowanceBudget">设置支出预算</string>
-    <string name="commandAllowanceBudgetWords">预算, 支出, 费用, 美元, 钱, 限制, 付费, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">预算, 支出, 费用, 美元, 钱, 限制, 付费, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">设置额度读取器</string>
     <string name="commandAllowanceReaderWords">额度, 中心, 网关, 用量, 限制, 命令, 测量</string>
     <string name="commandAllowanceRecheck">重新检查额度</string>
@@ -10129,7 +10133,7 @@
     <string name="shellGateRecoveryTitle">在这台电脑上设置你的大副</string>
     <string name="shellGateRunLine">为 %1$s 上的大副连接一个订阅。它会从这里登录。</string>
     <string name="shellGateStaysOn">请选一台保持开机的电脑。其他电脑需要它保持运行。</string>
-    <string name="shellGateStillNeeds">你的大副还需要一个能应答的账号：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter，或使用 AWS 登录的 Amazon Bedrock。</string>
+    <string name="shellGateStillNeeds">你的大副还需要一个能应答的账号：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter、使用 API 密钥的 Mistral，或使用 AWS 登录的 Amazon Bedrock。</string>
     <string name="shellGateTitle">连接一个订阅即可开始</string>
     <string name="shellGateWhere">我应该住在哪里？请选一台尽量保持开机的电脑。</string>
     <string name="shellKeyReminderHint">按一次后不再显示</string>

@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s chưa đăng nhập trên %1$s.</string>
     <string name="accountsConnectOpenFailed">Không thể mở trình duyệt cho liên kết này.</string>
     <string name="accountsConnectOpenSignIn">Mở trang đăng nhập</string>
+    <string name="accountsConnectPasteKey">Dán khóa API %1$s của bạn.</string>
     <string name="accountsConnectProvider">Kết nối %1$s</string>
     <string name="accountsConnectSubmit">Gửi</string>
     <string name="accountsConnectUpdateThere">hãy cập nhật Infinitary ở đó trước</string>
@@ -402,6 +403,8 @@
     <string name="accountsInstalling">Đang cài đặt…</string>
     <string name="accountsLocalNetworkOn">%1$s cần quyền truy cập mạng cục bộ. Hãy cho phép Infinitary trong Cài đặt hệ thống › Quyền riêng tư &amp; Bảo mật › Mạng cục bộ.</string>
     <string name="accountsMacPromptFailed">Kiểm tra yêu cầu trên %1$s rồi thử lại.</string>
+    <string name="accountsMistralBlankKey">Hãy nhập khóa API.</string>
+    <string name="accountsMistralLegacyRoute">models.json của bạn đã định nghĩa Mistral. Hãy xóa mục đó để đăng nhập bằng khóa Mistral.</string>
     <string name="accountsOpenScreenSharing">Mở Chia sẻ màn hình</string>
     <string name="accountsPanelPlace">Tài khoản %1$s</string>
     <string name="accountsPrivacyOn">macOS đang chờ bạn trả lời trên %1$s. Hãy cho phép truy cập dữ liệu của ứng dụng khác ở đó hoặc dừng lệnh này.</string>
@@ -1068,6 +1071,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Để chọn mô hình khác cho thuyền phó, hãy mở Cài đặt → Trí tuệ.</string>
     <string name="cardFirstmateCrewOnlyOpen">Mở Cài đặt</string>
     <string name="cardFirstmateCrewOnlyTitle">Thuyền phó của bạn đã chuyển sang %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Thuyền phó của bạn cần một gói đăng ký đã đăng nhập để trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, Mistral kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.</string>
     <string name="cardGateStripHeading">%1$s cho lệnh gọi bị dừng này chạy một lần</string>
     <string name="cardGateStripNote">Không có gì chạy trước khi bạn nhấp. Cùng lệnh gọi đó lần sau cần một lần đồng ý khác.</string>
     <string name="cardGotIt">Đã hiểu</string>
@@ -1562,7 +1566,7 @@
     <string name="closedMerged">%1$s đã gộp</string>
     <string name="closedReleased">%1$s đã phát hành</string>
     <string name="commandAllowanceBudget">Đặt ngân sách chi tiêu</string>
-    <string name="commandAllowanceBudgetWords">ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">ngân sách, chi tiêu, chi phí, đô la, tiền, giới hạn, thanh toán, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Đặt trình đọc hạn mức</string>
     <string name="commandAllowanceReaderWords">hạn mức, hub, cổng kết nối, sử dụng, giới hạn, lệnh, đo</string>
     <string name="commandAllowanceRecheck">Kiểm tra lại hạn mức</string>
@@ -10129,7 +10133,7 @@
     <string name="shellGateRecoveryTitle">Thiết lập thuyền phó của bạn trên máy tính này</string>
     <string name="shellGateRunLine">Kết nối một tài khoản cho thuyền phó của bạn trên %1$s. Việc đăng nhập thực hiện từ đây.</string>
     <string name="shellGateStaysOn">Chọn một máy tính luôn bật. Các máy tính khác cần máy này luôn thức.</string>
-    <string name="shellGateStillNeeds">Thuyền phó của bạn vẫn cần một tài khoản có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.</string>
+    <string name="shellGateStillNeeds">Thuyền phó của bạn vẫn cần một tài khoản có thể trả lời: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter kèm khóa API, Mistral kèm khóa API, hoặc Amazon Bedrock với đăng nhập AWS của bạn.</string>
     <string name="shellGateTitle">Kết nối gói đăng ký để bắt đầu</string>
     <string name="shellGateWhere">Tôi nên hoạt động ở đâu? Hãy chọn máy tính luôn bật càng nhiều càng tốt.</string>
     <string name="shellKeyReminderHint">nhấn một lần để ẩn gợi ý này</string>

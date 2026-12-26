@@ -88,6 +88,7 @@
 "accountsConnectNotSignedInYet" = "لم يُسجَّل الدخول إلى %2$@ على %1$@ بعد.";
 "accountsConnectOpenFailed" = "تعذّر فتح متصفح لهذا الرابط.";
 "accountsConnectOpenSignIn" = "فتح صفحة تسجيل الدخول";
+"accountsConnectPasteKey" = "الصق مفتاح API الخاص بـ %1$@.";
 "accountsConnectProvider" = "ربط %1$@";
 "accountsConnectSubmit" = "إرسال";
 "accountsConnectUpdateThere" = "حدّث Infinitary هناك أولًا";
@@ -381,6 +382,8 @@
 "accountsInstalling" = "جارٍ التثبيت…";
 "accountsLocalNetworkOn" = "يحتاج %1$@ إلى الوصول إلى الشبكة المحلية. اسمح لتطبيق Infinitary بذلك في إعدادات النظام › الخصوصية والأمن › الشبكة المحلية.";
 "accountsMacPromptFailed" = "راجع الطلب على %1$@ وحاول مجددًا.";
+"accountsMistralBlankKey" = "أدخل مفتاح API.";
+"accountsMistralLegacyRoute" = "ملف models.json لديك يعرّف Mistral بالفعل. احذف هذا الإدخال لتسجّل الدخول بمفتاح Mistral.";
 "accountsOpenScreenSharing" = "فتح مشاركة الشاشة";
 "accountsPanelPlace" = "الحساب %1$@";
 "accountsPrivacyOn" = "ينتظر macOS ردك على %1$@. اسمح هناك بالوصول إلى بيانات التطبيقات الأخرى أو أوقف هذا الأمر.";
@@ -906,6 +909,7 @@
 "cardFirstmateCrewOnlyChoose" = "لاختيار نموذج آخر لنائب القبطان، افتح الإعدادات ← الذكاء.";
 "cardFirstmateCrewOnlyOpen" = "افتح الإعدادات";
 "cardFirstmateCrewOnlyTitle" = "انتقل نائب القبطان إلى %1$@";
+"cardFirstmateNoProviderSignIn" = "يحتاج نائب القبطان إلى اشتراك مسجَّل الدخول كي يجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.";
 "cardGateStripHeading" = "%1$@ يسمح بتشغيل هذا الاستدعاء الموقوف مرة واحدة";
 "cardGateStripNote" = "لا يعمل شيء قبل نقرتك. ويحتاج الاستدعاء نفسه مرة أخرى إلى موافقة أخرى.";
 "cardGotIt" = "فهمت";
@@ -1310,7 +1314,7 @@
 "closedMerged" = "دُمجت %1$@";
 "closedReleased" = "أُصدرت %1$@";
 "commandAllowanceBudget" = "تعيين ميزانية إنفاق";
-"commandAllowanceBudgetWords" = "ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "ميزانية, إنفاق, تكلفة, دولار, مال, حد, دفع, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "تعيين قارئ الرصيد";
 "commandAllowanceReaderWords" = "حصة, مركز, بوابة, استخدام, حد, أمر, قياس";
 "commandAllowanceRecheck" = "إعادة التحقق من الرصيد";
@@ -9151,7 +9155,7 @@
 "shellGateRecoveryTitle" = "إعداد نائب القبطان على هذا الحاسوب";
 "shellGateRunLine" = "اربط اشتراكًا لنائب القبطان على %1$@. يُسجَّل الدخول إليه من هنا.";
 "shellGateStaysOn" = "اختر حاسوبًا يبقى قيد التشغيل. الحواسيب الأخرى تحتاج إليه مستيقظًا.";
-"shellGateStillNeeds" = "لا يزال نائب القبطان يحتاج إلى حساب يستجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.";
+"shellGateStillNeeds" = "لا يزال نائب القبطان يحتاج إلى حساب يستجيب: Codex أو Grok أو Claude أو Kimi Code أو Copilot أو OpenCode Go أو OpenRouter بمفتاح API أو Mistral بمفتاح API أو Amazon Bedrock بتسجيل دخول AWS.";
 "shellGateTitle" = "اربط اشتراكًا للبدء";
 "shellGateWhere" = "أين أسكن؟ اختر حاسوبًا يبقى قيد التشغيل قدر الإمكان.";
 "shellKeyReminderHint" = "اضغطه مرة واحدة ولن يظهر هذا بعدها";

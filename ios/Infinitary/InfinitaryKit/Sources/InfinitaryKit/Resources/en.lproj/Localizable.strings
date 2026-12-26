@@ -88,6 +88,7 @@
 "accountsConnectNotSignedInYet" = "%2$@ is not signed in on %1$@ yet.";
 "accountsConnectOpenFailed" = "Could not open a browser for this link.";
 "accountsConnectOpenSignIn" = "Open the sign-in page";
+"accountsConnectPasteKey" = "Paste your %1$@ API key.";
 "accountsConnectProvider" = "Connect %1$@";
 "accountsConnectSubmit" = "Submit";
 "accountsConnectUpdateThere" = "update Infinitary there first";
@@ -381,6 +382,8 @@
 "accountsInstalling" = "Installing…";
 "accountsLocalNetworkOn" = "%1$@ needs Local Network access. Allow Infinitary in System Settings › Privacy & Security › Local Network.";
 "accountsMacPromptFailed" = "Check the question on %1$@ and try again.";
+"accountsMistralBlankKey" = "Enter an API key.";
+"accountsMistralLegacyRoute" = "Your models.json already defines Mistral. Remove that entry to sign in with a Mistral key.";
 "accountsOpenScreenSharing" = "Open Screen Sharing";
 "accountsPanelPlace" = "Account %1$@";
 "accountsPrivacyOn" = "macOS is waiting for you on %1$@. Allow access to other apps’ data there or stop this command.";
@@ -906,6 +909,7 @@
 "cardFirstmateCrewOnlyChoose" = "To choose another model for your first mate, open Settings → Intelligence.";
 "cardFirstmateCrewOnlyOpen" = "Open settings";
 "cardFirstmateCrewOnlyTitle" = "Your first mate moved to %1$@";
+"cardFirstmateNoProviderSignIn" = "Your first mate needs a signed-in subscription to answer: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.";
 "cardGateStripHeading" = "%1$@ lets this stopped call run once";
 "cardGateStripNote" = "Nothing runs before your click. The same call again needs another yes.";
 "cardGotIt" = "Got it";
@@ -1310,7 +1314,7 @@
 "closedMerged" = "%1$@ merged";
 "closedReleased" = "%1$@ released";
 "commandAllowanceBudget" = "Set a spending budget";
-"commandAllowanceBudgetWords" = "budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "Set an allowance reader";
 "commandAllowanceReaderWords" = "quota, hub, gateway, usage, limit, command, measure";
 "commandAllowanceRecheck" = "Recheck allowance";
@@ -9151,7 +9155,7 @@
 "shellGateRecoveryTitle" = "Set up your first mate on this computer";
 "shellGateRunLine" = "Connect one for your first mate on %1$@. It signs in from here.";
 "shellGateStaysOn" = "Pick a computer that stays on. Other computers need it awake.";
-"shellGateStillNeeds" = "Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.";
+"shellGateStillNeeds" = "Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.";
 "shellGateTitle" = "Connect a subscription to begin";
 "shellGateWhere" = "Where should I live? Pick a computer that stays on as much as possible.";
 "shellKeyReminderHint" = "press it once and this stops";

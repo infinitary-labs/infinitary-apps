@@ -88,6 +88,7 @@
 "accountsConnectNotSignedInYet" = "На %1$@ ещё не выполнен вход в %2$@.";
 "accountsConnectOpenFailed" = "Не удалось открыть браузер для этой ссылки.";
 "accountsConnectOpenSignIn" = "Открыть страницу входа";
+"accountsConnectPasteKey" = "Вставьте ключ API %1$@.";
 "accountsConnectProvider" = "Подключить %1$@";
 "accountsConnectSubmit" = "Отправить";
 "accountsConnectUpdateThere" = "сначала обновите там Infinitary";
@@ -381,6 +382,8 @@
 "accountsInstalling" = "Установка…";
 "accountsLocalNetworkOn" = "Для %1$@ нужен доступ к локальной сети. Разрешите его для Infinitary в разделе «Системные настройки» › «Конфиденциальность и безопасность» › «Локальная сеть».";
 "accountsMacPromptFailed" = "Проверьте запрос на %1$@ и повторите попытку.";
+"accountsMistralBlankKey" = "Введите ключ API.";
+"accountsMistralLegacyRoute" = "Ваш models.json уже определяет Mistral. Удалите эту запись, чтобы войти с ключом Mistral.";
 "accountsOpenScreenSharing" = "Открыть «Общий экран»";
 "accountsPanelPlace" = "Аккаунт %1$@";
 "accountsPrivacyOn" = "macOS ждёт вашего ответа на %1$@. Разрешите там доступ к данным других приложений или остановите команду.";
@@ -906,6 +909,7 @@
 "cardFirstmateCrewOnlyChoose" = "Чтобы выбрать для старпома другую модель, откройте Настройки → Интеллект.";
 "cardFirstmateCrewOnlyOpen" = "Открыть настройки";
 "cardFirstmateCrewOnlyTitle" = "Старпом перешёл на %1$@";
+"cardFirstmateNoProviderSignIn" = "Вашему старпому нужна подписка с выполненным входом, чтобы отвечать: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.";
 "cardGateStripHeading" = "«%1$@» разрешает один раз выполнить этот остановленный вызов";
 "cardGateStripNote" = "До вашего нажатия ничего не выполняется. Для повторного такого же вызова нужно новое согласие.";
 "cardGotIt" = "Понятно";
@@ -1310,7 +1314,7 @@
 "closedMerged" = "Задача %1$@ слита";
 "closedReleased" = "Задача %1$@ вошла в релиз";
 "commandAllowanceBudget" = "Задать бюджет расходов";
-"commandAllowanceBudgetWords" = "бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "бюджет, расходы, стоимость, доллары, деньги, лимит, оплата, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "Настроить чтение лимита";
 "commandAllowanceReaderWords" = "квота, хаб, шлюз, использование, лимит, команда, измерить";
 "commandAllowanceRecheck" = "Перепроверить лимит";
@@ -9151,7 +9155,7 @@
 "shellGateRecoveryTitle" = "Настройте старпома на этом компьютере";
 "shellGateRunLine" = "Подключите подписку для старпома на компьютере %1$@. Вход выполняется отсюда.";
 "shellGateStaysOn" = "Выберите компьютер, который всегда включён. Другим компьютерам нужно, чтобы он не спал.";
-"shellGateStillNeeds" = "Вашему старпому всё ещё нужен аккаунт, который отвечает: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API или Amazon Bedrock с вашим входом в AWS.";
+"shellGateStillNeeds" = "Вашему старпому всё ещё нужен аккаунт, который отвечает: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter с ключом API, Mistral с ключом API или Amazon Bedrock с вашим входом в AWS.";
 "shellGateTitle" = "Чтобы начать, подключите подписку";
 "shellGateWhere" = "Где мне жить? Выберите компьютер, который включён как можно дольше.";
 "shellKeyReminderHint" = "нажмите её один раз, и напоминание исчезнет";

@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s n’est pas encore connecté sur %1$s.</string>
     <string name="accountsConnectOpenFailed">Impossible d’ouvrir un navigateur pour ce lien.</string>
     <string name="accountsConnectOpenSignIn">Ouvrir la page de connexion</string>
+    <string name="accountsConnectPasteKey">Collez votre clé API %1$s.</string>
     <string name="accountsConnectProvider">Connecter %1$s</string>
     <string name="accountsConnectSubmit">Envoyer</string>
     <string name="accountsConnectUpdateThere">mettez d’abord Infinitary à jour là-bas</string>
@@ -414,6 +415,8 @@
     <string name="accountsInstalling">Installation…</string>
     <string name="accountsLocalNetworkOn">%1$s a besoin d’accéder au réseau local. Autorisez Infinitary dans Réglages Système › Confidentialité et sécurité › Réseau local.</string>
     <string name="accountsMacPromptFailed">Vérifiez la demande sur %1$s et réessayez.</string>
+    <string name="accountsMistralBlankKey">Saisissez une clé API.</string>
+    <string name="accountsMistralLegacyRoute">Votre models.json définit déjà Mistral. Retirez cette entrée pour vous connecter avec une clé Mistral.</string>
     <string name="accountsOpenScreenSharing">Ouvrir Partage d’écran</string>
     <string name="accountsPanelPlace">Compte %1$s</string>
     <string name="accountsPrivacyOn">macOS attend votre réponse sur %1$s. Autorisez-y l’accès aux données des autres apps ou arrêtez cette commande.</string>
@@ -1174,6 +1177,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Pour choisir un autre modèle pour votre second, ouvrez Réglages → Intelligence.</string>
     <string name="cardFirstmateCrewOnlyOpen">Ouvrir les Réglages</string>
     <string name="cardFirstmateCrewOnlyTitle">Votre second est passé à %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Votre second a besoin d’un abonnement connecté pour répondre : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, Mistral avec une clé API, ou Amazon Bedrock avec votre connexion AWS.</string>
     <string name="cardGateStripHeading">%1$s laisse cet appel arrêté s’exécuter une fois</string>
     <string name="cardGateStripNote">Rien ne s’exécute avant votre clic. Le même appel une autre fois demande un autre oui.</string>
     <string name="cardGotIt">Compris</string>
@@ -1728,7 +1732,7 @@
     <string name="closedMerged">%1$s fusionnée</string>
     <string name="closedReleased">%1$s publiée</string>
     <string name="commandAllowanceBudget">Définir un budget de dépenses</string>
-    <string name="commandAllowanceBudgetWords">budget, dépense, coût, dollars, argent, limite, payer, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">budget, dépense, coût, dollars, argent, limite, payer, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Définir un lecteur d’allocation</string>
     <string name="commandAllowanceReaderWords">quota, hub, passerelle, utilisation, limite, commande, mesurer</string>
     <string name="commandAllowanceRecheck">Revérifier l’allocation</string>
@@ -10779,7 +10783,7 @@
     <string name="shellGateRecoveryTitle">Configurez votre second sur cet ordinateur</string>
     <string name="shellGateRunLine">Connectez-en un pour votre second sur %1$s. La connexion se fait depuis ici.</string>
     <string name="shellGateStaysOn">Choisissez un ordinateur qui reste allumé. Les autres ordinateurs ont besoin qu’il soit éveillé.</string>
-    <string name="shellGateStillNeeds">Votre second a encore besoin d’un compte qui répond : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, ou Amazon Bedrock avec votre connexion AWS.</string>
+    <string name="shellGateStillNeeds">Votre second a encore besoin d’un compte qui répond : Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter avec une clé API, Mistral avec une clé API, ou Amazon Bedrock avec votre connexion AWS.</string>
     <string name="shellGateTitle">Connectez un abonnement pour commencer</string>
     <string name="shellGateWhere">Où dois-je vivre ? Choisissez un ordinateur qui reste allumé le plus possible.</string>
     <string name="shellKeyReminderHint">appuyez une fois et ce rappel s’arrête</string>

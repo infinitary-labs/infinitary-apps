@@ -88,6 +88,7 @@
 "accountsConnectNotSignedInYet" = "%2$@ ist auf %1$@ noch nicht angemeldet.";
 "accountsConnectOpenFailed" = "Für diesen Link konnte kein Browser geöffnet werden.";
 "accountsConnectOpenSignIn" = "Anmeldeseite öffnen";
+"accountsConnectPasteKey" = "Füge deinen %1$@-API-Schlüssel ein.";
 "accountsConnectProvider" = "%1$@ verbinden";
 "accountsConnectSubmit" = "Senden";
 "accountsConnectUpdateThere" = "dort zuerst Infinitary aktualisieren";
@@ -381,6 +382,8 @@
 "accountsInstalling" = "Installation läuft…";
 "accountsLocalNetworkOn" = "%1$@ braucht Zugriff auf das lokale Netzwerk. Erlaube Infinitary den Zugriff unter Systemeinstellungen › Datenschutz & Sicherheit › Lokales Netzwerk.";
 "accountsMacPromptFailed" = "Prüfe die Anfrage auf %1$@ und versuche es erneut.";
+"accountsMistralBlankKey" = "Gib einen API-Schlüssel ein.";
+"accountsMistralLegacyRoute" = "Deine models.json definiert Mistral bereits. Entferne diesen Eintrag, um dich mit einem Mistral-Schlüssel anzumelden.";
 "accountsOpenScreenSharing" = "Bildschirmfreigabe öffnen";
 "accountsPanelPlace" = "Konto %1$@";
 "accountsPrivacyOn" = "macOS wartet auf %1$@ auf deine Antwort. Erlaube dort den Zugriff auf Daten anderer Apps oder stoppe diesen Befehl.";
@@ -906,6 +909,7 @@
 "cardFirstmateCrewOnlyChoose" = "Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.";
 "cardFirstmateCrewOnlyOpen" = "Einstellungen öffnen";
 "cardFirstmateCrewOnlyTitle" = "Dein erster Offizier ist zu %1$@ gewechselt";
+"cardFirstmateNoProviderSignIn" = "Dein erster Offizier braucht ein angemeldetes Abo, um zu antworten: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel, Mistral mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.";
 "cardGateStripHeading" = "%1$@ lässt diesen gestoppten Aufruf einmal laufen";
 "cardGateStripNote" = "Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.";
 "cardGotIt" = "Verstanden";
@@ -1310,7 +1314,7 @@
 "closedMerged" = "%1$@ zusammengeführt";
 "closedReleased" = "%1$@ veröffentlicht";
 "commandAllowanceBudget" = "Ausgabenbudget festlegen";
-"commandAllowanceBudgetWords" = "Budget, ausgeben, Kosten, Dollar, Geld, Limit, bezahlen, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "Budget, ausgeben, Kosten, Dollar, Geld, Limit, bezahlen, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "Kontingent-Leser festlegen";
 "commandAllowanceReaderWords" = "Kontingent, Hub, Gateway, Nutzung, Limit, Befehl, messen";
 "commandAllowanceRecheck" = "Kontingent erneut prüfen";
@@ -9151,7 +9155,7 @@
 "shellGateRecoveryTitle" = "Richte deinen ersten Offizier auf diesem Computer ein";
 "shellGateRunLine" = "Verbinde eins für deinen ersten Offizier auf %1$@. Die Anmeldung läuft von hier aus.";
 "shellGateStaysOn" = "Wähl einen Computer, der eingeschaltet bleibt. Andere Computer brauchen ihn wach.";
-"shellGateStillNeeds" = "Dein erster Offizier braucht noch ein Konto, das antwortet: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.";
+"shellGateStillNeeds" = "Dein erster Offizier braucht noch ein Konto, das antwortet: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel, Mistral mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.";
 "shellGateTitle" = "Verbinde ein Abo, um anzufangen";
 "shellGateWhere" = "Wo soll ich wohnen? Wähl einen Computer, der möglichst immer eingeschaltet bleibt.";
 "shellKeyReminderHint" = "einmal drücken, dann endet dieser Hinweis";

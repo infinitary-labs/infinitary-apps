@@ -88,6 +88,7 @@
 "accountsConnectNotSignedInYet" = "%2$@ ainda não tem login feito em %1$@.";
 "accountsConnectOpenFailed" = "Não foi possível abrir um navegador para este link.";
 "accountsConnectOpenSignIn" = "Abrir a página de login";
+"accountsConnectPasteKey" = "Cole sua chave de API do %1$@.";
 "accountsConnectProvider" = "Conectar %1$@";
 "accountsConnectSubmit" = "Enviar";
 "accountsConnectUpdateThere" = "atualize o Infinitary lá primeiro";
@@ -381,6 +382,8 @@
 "accountsInstalling" = "Instalando…";
 "accountsLocalNetworkOn" = "%1$@ precisa acessar a rede local. Permita o acesso do Infinitary em Ajustes do Sistema › Privacidade e Segurança › Rede Local.";
 "accountsMacPromptFailed" = "Confira a solicitação em %1$@ e tente de novo.";
+"accountsMistralBlankKey" = "Digite uma chave de API.";
+"accountsMistralLegacyRoute" = "Seu models.json já define o Mistral. Remova essa entrada para entrar com uma chave do Mistral.";
 "accountsOpenScreenSharing" = "Abrir Compartilhamento de Tela";
 "accountsPanelPlace" = "Conta %1$@";
 "accountsPrivacyOn" = "O macOS espera sua resposta em %1$@. Permita lá o acesso aos dados de outros apps ou pare este comando.";
@@ -906,6 +909,7 @@
 "cardFirstmateCrewOnlyChoose" = "Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.";
 "cardFirstmateCrewOnlyOpen" = "Abrir Ajustes";
 "cardFirstmateCrewOnlyTitle" = "Seu imediato passou para %1$@";
+"cardFirstmateNoProviderSignIn" = "Seu imediato precisa de uma assinatura conectada para responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API, Mistral com uma chave de API ou Amazon Bedrock com seu login da AWS.";
 "cardGateStripHeading" = "%1$@ deixa esta chamada interrompida rodar uma vez";
 "cardGateStripNote" = "Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.";
 "cardGotIt" = "Entendi";
@@ -1310,7 +1314,7 @@
 "closedMerged" = "%1$@ mesclada";
 "closedReleased" = "%1$@ publicada";
 "commandAllowanceBudget" = "Definir um orçamento de gastos";
-"commandAllowanceBudgetWords" = "orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "Definir um leitor de franquia";
 "commandAllowanceReaderWords" = "cota, hub, gateway, uso, limite, comando, medir";
 "commandAllowanceRecheck" = "Verificar a franquia de novo";
@@ -9151,7 +9155,7 @@
 "shellGateRecoveryTitle" = "Configure seu imediato neste computador";
 "shellGateRunLine" = "Conecte uma para o seu imediato em %1$@. O login é feito daqui.";
 "shellGateStaysOn" = "Escolha um computador que fique ligado. Os outros computadores precisam dele acordado.";
-"shellGateStillNeeds" = "Seu imediato ainda precisa de uma conta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API ou Amazon Bedrock com seu login da AWS.";
+"shellGateStillNeeds" = "Seu imediato ainda precisa de uma conta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API, Mistral com uma chave de API ou Amazon Bedrock com seu login da AWS.";
 "shellGateTitle" = "Conecte uma assinatura para começar";
 "shellGateWhere" = "Onde devo morar? Escolha um computador que fique ligado o máximo possível.";
 "shellKeyReminderHint" = "pressione uma vez e isto para";

@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">%1$s ではまだ %2$s にサインインしていません。</string>
     <string name="accountsConnectOpenFailed">このリンクをブラウザーで開けませんでした。</string>
     <string name="accountsConnectOpenSignIn">サインインページを開く</string>
+    <string name="accountsConnectPasteKey">%1$s の API キーを貼り付けてください。</string>
     <string name="accountsConnectProvider">%1$s に接続</string>
     <string name="accountsConnectSubmit">送信</string>
     <string name="accountsConnectUpdateThere">先にそちらの Infinitary をアップデートしてください</string>
@@ -402,6 +403,8 @@
     <string name="accountsInstalling">インストール中…</string>
     <string name="accountsLocalNetworkOn">%1$s でローカルネットワークへのアクセスが必要です。「システム設定」›「プライバシーとセキュリティ」›「ローカルネットワーク」で Infinitary を許可してください。</string>
     <string name="accountsMacPromptFailed">%1$s の確認画面を見て、もう一度お試しください。</string>
+    <string name="accountsMistralBlankKey">API キーを入力してください。</string>
+    <string name="accountsMistralLegacyRoute">models.json にはすでに Mistral が定義されています。Mistral のキーでサインインするには、そのエントリを削除してください。</string>
     <string name="accountsOpenScreenSharing">画面共有を開く</string>
     <string name="accountsPanelPlace">アカウント %1$s</string>
     <string name="accountsPrivacyOn">%1$s で macOS が回答を待っています。そこでほかのアプリのデータへのアクセスを許可するか、このコマンドを停止してください。</string>
@@ -1068,6 +1071,7 @@
     <string name="cardFirstmateCrewOnlyChoose">一等航海士の別のモデルを選ぶには、設定 → インテリジェンス を開いてください。</string>
     <string name="cardFirstmateCrewOnlyOpen">設定を開く</string>
     <string name="cardFirstmateCrewOnlyTitle">一等航海士が %1$s に移りました</string>
+    <string name="cardFirstmateNoProviderSignIn">一等航海士が応答するには、サインイン済みのサブスクリプションが必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、API キーを使う Mistral、または AWS でサインインする Amazon Bedrock を使えます。</string>
     <string name="cardGateStripHeading">%1$s で、止められたこの呼び出しを一度だけ実行します</string>
     <string name="cardGateStripNote">クリックするまで何も実行されません。同じ呼び出しをもう一度行うには、改めて許可が必要です。</string>
     <string name="cardGotIt">了解</string>
@@ -1562,7 +1566,7 @@
     <string name="closedMerged">%1$s マージ済み</string>
     <string name="closedReleased">%1$s リリース済み</string>
     <string name="commandAllowanceBudget">支出予算を設定</string>
-    <string name="commandAllowanceBudgetWords">予算, 支出, コスト, ドル, お金, 上限, 支払い, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">予算, 支出, コスト, ドル, お金, 上限, 支払い, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">利用枠リーダーを設定</string>
     <string name="commandAllowanceReaderWords">利用枠, ハブ, ゲートウェイ, 使用量, 上限, コマンド, 測定</string>
     <string name="commandAllowanceRecheck">利用枠を再確認</string>
@@ -10129,7 +10133,7 @@
     <string name="shellGateRecoveryTitle">このコンピューターで一等航海士を準備</string>
     <string name="shellGateRunLine">%1$s の一等航海士用に1つ接続してください。サインインはここから行います。</string>
     <string name="shellGateStaysOn">電源が入ったままのコンピューターを選んでください。ほかのコンピューターは、それが起きていることを必要とします。</string>
-    <string name="shellGateStillNeeds">一等航海士には、応答するアカウントがまだ必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、または AWS でサインインする Amazon Bedrock を接続してください。</string>
+    <string name="shellGateStillNeeds">一等航海士には、応答するアカウントがまだ必要です。Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、API キーを使う OpenRouter、API キーを使う Mistral、または AWS でサインインする Amazon Bedrock を接続してください。</string>
     <string name="shellGateTitle">始めるにはサブスクリプションを接続してください</string>
     <string name="shellGateWhere">私はどこに住めばよいですか？できるだけ電源が入ったままのコンピューターを選んでください。</string>
     <string name="shellKeyReminderHint">一度押すとこの表示は出なくなります</string>

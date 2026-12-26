@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s is not signed in on %1$s yet.</string>
     <string name="accountsConnectOpenFailed">Could not open a browser for this link.</string>
     <string name="accountsConnectOpenSignIn">Open the sign-in page</string>
+    <string name="accountsConnectPasteKey">Paste your %1$s API key.</string>
     <string name="accountsConnectProvider">Connect %1$s</string>
     <string name="accountsConnectSubmit">Submit</string>
     <string name="accountsConnectUpdateThere">update Infinitary there first</string>
@@ -408,6 +409,8 @@
     <string name="accountsInstalling">Installing…</string>
     <string name="accountsLocalNetworkOn">%1$s needs Local Network access. Allow Infinitary in System Settings › Privacy &amp; Security › Local Network.</string>
     <string name="accountsMacPromptFailed">Check the question on %1$s and try again.</string>
+    <string name="accountsMistralBlankKey">Enter an API key.</string>
+    <string name="accountsMistralLegacyRoute">Your models.json already defines Mistral. Remove that entry to sign in with a Mistral key.</string>
     <string name="accountsOpenScreenSharing">Open Screen Sharing</string>
     <string name="accountsPanelPlace">Account %1$s</string>
     <string name="accountsPrivacyOn">macOS is waiting for you on %1$s. Allow access to other apps’ data there or stop this command.</string>
@@ -1121,6 +1124,7 @@
     <string name="cardFirstmateCrewOnlyChoose">To choose another model for your first mate, open Settings → Intelligence.</string>
     <string name="cardFirstmateCrewOnlyOpen">Open settings</string>
     <string name="cardFirstmateCrewOnlyTitle">Your first mate moved to %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Your first mate needs a signed-in subscription to answer: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.</string>
     <string name="cardGateStripHeading">%1$s lets this stopped call run once</string>
     <string name="cardGateStripNote">Nothing runs before your click. The same call again needs another yes.</string>
     <string name="cardGotIt">Got it</string>
@@ -1645,7 +1649,7 @@
     <string name="closedMerged">%1$s merged</string>
     <string name="closedReleased">%1$s released</string>
     <string name="commandAllowanceBudget">Set a spending budget</string>
-    <string name="commandAllowanceBudgetWords">budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">budget, spend, cost, dollars, money, limit, pay, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Set an allowance reader</string>
     <string name="commandAllowanceReaderWords">quota, hub, gateway, usage, limit, command, measure</string>
     <string name="commandAllowanceRecheck">Recheck allowance</string>
@@ -10454,7 +10458,7 @@
     <string name="shellGateRecoveryTitle">Set up your first mate on this computer</string>
     <string name="shellGateRunLine">Connect one for your first mate on %1$s. It signs in from here.</string>
     <string name="shellGateStaysOn">Pick a computer that stays on. Other computers need it awake.</string>
-    <string name="shellGateStillNeeds">Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, or Amazon Bedrock with your AWS sign-in.</string>
+    <string name="shellGateStillNeeds">Your first mate still needs an account that answers: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter with an API key, Mistral with an API key, or Amazon Bedrock with your AWS sign-in.</string>
     <string name="shellGateTitle">Connect a subscription to begin</string>
     <string name="shellGateWhere">Where should I live? Pick a computer that stays on as much as possible.</string>
     <string name="shellKeyReminderHint">press it once and this stops</string>

@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s ist auf %1$s noch nicht angemeldet.</string>
     <string name="accountsConnectOpenFailed">Für diesen Link konnte kein Browser geöffnet werden.</string>
     <string name="accountsConnectOpenSignIn">Anmeldeseite öffnen</string>
+    <string name="accountsConnectPasteKey">Füge deinen %1$s-API-Schlüssel ein.</string>
     <string name="accountsConnectProvider">%1$s verbinden</string>
     <string name="accountsConnectSubmit">Senden</string>
     <string name="accountsConnectUpdateThere">dort zuerst Infinitary aktualisieren</string>
@@ -408,6 +409,8 @@
     <string name="accountsInstalling">Installation läuft…</string>
     <string name="accountsLocalNetworkOn">%1$s braucht Zugriff auf das lokale Netzwerk. Erlaube Infinitary den Zugriff unter Systemeinstellungen › Datenschutz &amp; Sicherheit › Lokales Netzwerk.</string>
     <string name="accountsMacPromptFailed">Prüfe die Anfrage auf %1$s und versuche es erneut.</string>
+    <string name="accountsMistralBlankKey">Gib einen API-Schlüssel ein.</string>
+    <string name="accountsMistralLegacyRoute">Deine models.json definiert Mistral bereits. Entferne diesen Eintrag, um dich mit einem Mistral-Schlüssel anzumelden.</string>
     <string name="accountsOpenScreenSharing">Bildschirmfreigabe öffnen</string>
     <string name="accountsPanelPlace">Konto %1$s</string>
     <string name="accountsPrivacyOn">macOS wartet auf %1$s auf deine Antwort. Erlaube dort den Zugriff auf Daten anderer Apps oder stoppe diesen Befehl.</string>
@@ -1121,6 +1124,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Um ein anderes Modell für deinen ersten Offizier zu wählen, öffne Einstellungen → Intelligenz.</string>
     <string name="cardFirstmateCrewOnlyOpen">Einstellungen öffnen</string>
     <string name="cardFirstmateCrewOnlyTitle">Dein erster Offizier ist zu %1$s gewechselt</string>
+    <string name="cardFirstmateNoProviderSignIn">Dein erster Offizier braucht ein angemeldetes Abo, um zu antworten: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel, Mistral mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.</string>
     <string name="cardGateStripHeading">%1$s lässt diesen gestoppten Aufruf einmal laufen</string>
     <string name="cardGateStripNote">Vor deinem Klick läuft nichts. Derselbe Aufruf braucht beim nächsten Mal erneut ein Ja.</string>
     <string name="cardGotIt">Verstanden</string>
@@ -1645,7 +1649,7 @@
     <string name="closedMerged">%1$s zusammengeführt</string>
     <string name="closedReleased">%1$s veröffentlicht</string>
     <string name="commandAllowanceBudget">Ausgabenbudget festlegen</string>
-    <string name="commandAllowanceBudgetWords">Budget, ausgeben, Kosten, Dollar, Geld, Limit, bezahlen, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">Budget, ausgeben, Kosten, Dollar, Geld, Limit, bezahlen, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Kontingent-Leser festlegen</string>
     <string name="commandAllowanceReaderWords">Kontingent, Hub, Gateway, Nutzung, Limit, Befehl, messen</string>
     <string name="commandAllowanceRecheck">Kontingent erneut prüfen</string>
@@ -10454,7 +10458,7 @@
     <string name="shellGateRecoveryTitle">Richte deinen ersten Offizier auf diesem Computer ein</string>
     <string name="shellGateRunLine">Verbinde eins für deinen ersten Offizier auf %1$s. Die Anmeldung läuft von hier aus.</string>
     <string name="shellGateStaysOn">Wähl einen Computer, der eingeschaltet bleibt. Andere Computer brauchen ihn wach.</string>
-    <string name="shellGateStillNeeds">Dein erster Offizier braucht noch ein Konto, das antwortet: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.</string>
+    <string name="shellGateStillNeeds">Dein erster Offizier braucht noch ein Konto, das antwortet: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter mit einem API-Schlüssel, Mistral mit einem API-Schlüssel oder Amazon Bedrock mit deiner AWS-Anmeldung.</string>
     <string name="shellGateTitle">Verbinde ein Abo, um anzufangen</string>
     <string name="shellGateWhere">Wo soll ich wohnen? Wähl einen Computer, der möglichst immer eingeschaltet bleibt.</string>
     <string name="shellKeyReminderHint">einmal drücken, dann endet dieser Hinweis</string>

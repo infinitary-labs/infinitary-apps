@@ -91,6 +91,7 @@
     <string name="accountsConnectNotSignedInYet">%2$s ainda não tem login feito em %1$s.</string>
     <string name="accountsConnectOpenFailed">Não foi possível abrir um navegador para este link.</string>
     <string name="accountsConnectOpenSignIn">Abrir a página de login</string>
+    <string name="accountsConnectPasteKey">Cole sua chave de API do %1$s.</string>
     <string name="accountsConnectProvider">Conectar %1$s</string>
     <string name="accountsConnectSubmit">Enviar</string>
     <string name="accountsConnectUpdateThere">atualize o Infinitary lá primeiro</string>
@@ -414,6 +415,8 @@
     <string name="accountsInstalling">Instalando…</string>
     <string name="accountsLocalNetworkOn">%1$s precisa acessar a rede local. Permita o acesso do Infinitary em Ajustes do Sistema › Privacidade e Segurança › Rede Local.</string>
     <string name="accountsMacPromptFailed">Confira a solicitação em %1$s e tente de novo.</string>
+    <string name="accountsMistralBlankKey">Digite uma chave de API.</string>
+    <string name="accountsMistralLegacyRoute">Seu models.json já define o Mistral. Remova essa entrada para entrar com uma chave do Mistral.</string>
     <string name="accountsOpenScreenSharing">Abrir Compartilhamento de Tela</string>
     <string name="accountsPanelPlace">Conta %1$s</string>
     <string name="accountsPrivacyOn">O macOS espera sua resposta em %1$s. Permita lá o acesso aos dados de outros apps ou pare este comando.</string>
@@ -1174,6 +1177,7 @@
     <string name="cardFirstmateCrewOnlyChoose">Para escolher outro modelo para o seu imediato, abra Ajustes → Inteligência.</string>
     <string name="cardFirstmateCrewOnlyOpen">Abrir Ajustes</string>
     <string name="cardFirstmateCrewOnlyTitle">Seu imediato passou para %1$s</string>
+    <string name="cardFirstmateNoProviderSignIn">Seu imediato precisa de uma assinatura conectada para responder: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API, Mistral com uma chave de API ou Amazon Bedrock com seu login da AWS.</string>
     <string name="cardGateStripHeading">%1$s deixa esta chamada interrompida rodar uma vez</string>
     <string name="cardGateStripNote">Nada roda antes do seu clique. A mesma chamada de novo precisa de outro sim.</string>
     <string name="cardGotIt">Entendi</string>
@@ -1728,7 +1732,7 @@
     <string name="closedMerged">%1$s mesclada</string>
     <string name="closedReleased">%1$s publicada</string>
     <string name="commandAllowanceBudget">Definir um orçamento de gastos</string>
-    <string name="commandAllowanceBudgetWords">orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock</string>
+    <string name="commandAllowanceBudgetWords">orçamento, gasto, custo, dólares, dinheiro, limite, pagar, OpenRouter, Bedrock, Mistral</string>
     <string name="commandAllowanceReader">Definir um leitor de franquia</string>
     <string name="commandAllowanceReaderWords">cota, hub, gateway, uso, limite, comando, medir</string>
     <string name="commandAllowanceRecheck">Verificar a franquia de novo</string>
@@ -10779,7 +10783,7 @@
     <string name="shellGateRecoveryTitle">Configure seu imediato neste computador</string>
     <string name="shellGateRunLine">Conecte uma para o seu imediato em %1$s. O login é feito daqui.</string>
     <string name="shellGateStaysOn">Escolha um computador que fique ligado. Os outros computadores precisam dele acordado.</string>
-    <string name="shellGateStillNeeds">Seu imediato ainda precisa de uma conta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API ou Amazon Bedrock com seu login da AWS.</string>
+    <string name="shellGateStillNeeds">Seu imediato ainda precisa de uma conta que responda: Codex, Grok, Claude, Kimi Code, Copilot, OpenCode Go, OpenRouter com uma chave de API, Mistral com uma chave de API ou Amazon Bedrock com seu login da AWS.</string>
     <string name="shellGateTitle">Conecte uma assinatura para começar</string>
     <string name="shellGateWhere">Onde devo morar? Escolha um computador que fique ligado o máximo possível.</string>
     <string name="shellKeyReminderHint">pressione uma vez e isto para</string>

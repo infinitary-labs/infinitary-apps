@@ -88,6 +88,7 @@
 "accountsConnectNotSignedInYet" = "%2$@ 尚未在 %1$@ 上登录。";
 "accountsConnectOpenFailed" = "无法在浏览器中打开此链接。";
 "accountsConnectOpenSignIn" = "打开登录页面";
+"accountsConnectPasteKey" = "粘贴你的 %1$@ API 密钥。";
 "accountsConnectProvider" = "连接 %1$@";
 "accountsConnectSubmit" = "提交";
 "accountsConnectUpdateThere" = "请先在那里更新 Infinitary";
@@ -381,6 +382,8 @@
 "accountsInstalling" = "正在安装…";
 "accountsLocalNetworkOn" = "%1$@ 需要访问本地网络。请在“系统设置”›“隐私与安全性”›“本地网络”中允许 Infinitary 访问。";
 "accountsMacPromptFailed" = "请查看 %1$@ 上的提示后重试。";
+"accountsMistralBlankKey" = "请输入 API 密钥。";
+"accountsMistralLegacyRoute" = "你的 models.json 已定义 Mistral。请删除该条目，再用 Mistral 密钥登录。";
 "accountsOpenScreenSharing" = "打开屏幕共享";
 "accountsPanelPlace" = "账户 %1$@";
 "accountsPrivacyOn" = "macOS 正在 %1$@ 上等你答复。你可以在那里允许访问其他 App 的数据，或停止此命令。";
@@ -906,6 +909,7 @@
 "cardFirstmateCrewOnlyChoose" = "要为大副选择其他模型，请打开 设置 → 智能。";
 "cardFirstmateCrewOnlyOpen" = "打开设置";
 "cardFirstmateCrewOnlyTitle" = "你的大副已换到 %1$@";
+"cardFirstmateNoProviderSignIn" = "你的大副需要一个已登录的订阅才能应答：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter、使用 API 密钥的 Mistral，或使用 AWS 登录的 Amazon Bedrock。";
 "cardGateStripHeading" = "“%1$@”让这个被拦下的调用运行一次";
 "cardGateStripNote" = "点击之前不会运行任何内容。同一调用再次运行需要再次同意。";
 "cardGotIt" = "知道了";
@@ -1310,7 +1314,7 @@
 "closedMerged" = "%1$@ 已合并";
 "closedReleased" = "%1$@ 已发布";
 "commandAllowanceBudget" = "设置支出预算";
-"commandAllowanceBudgetWords" = "预算, 支出, 费用, 美元, 钱, 限制, 付费, OpenRouter, Bedrock";
+"commandAllowanceBudgetWords" = "预算, 支出, 费用, 美元, 钱, 限制, 付费, OpenRouter, Bedrock, Mistral";
 "commandAllowanceReader" = "设置额度读取器";
 "commandAllowanceReaderWords" = "额度, 中心, 网关, 用量, 限制, 命令, 测量";
 "commandAllowanceRecheck" = "重新检查额度";
@@ -9151,7 +9155,7 @@
 "shellGateRecoveryTitle" = "在这台电脑上设置你的大副";
 "shellGateRunLine" = "为 %1$@ 上的大副连接一个订阅。它会从这里登录。";
 "shellGateStaysOn" = "请选一台保持开机的电脑。其他电脑需要它保持运行。";
-"shellGateStillNeeds" = "你的大副还需要一个能应答的账号：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter，或使用 AWS 登录的 Amazon Bedrock。";
+"shellGateStillNeeds" = "你的大副还需要一个能应答的账号：Codex、Grok、Claude、Kimi Code、Copilot、OpenCode Go、使用 API 密钥的 OpenRouter、使用 API 密钥的 Mistral，或使用 AWS 登录的 Amazon Bedrock。";
 "shellGateTitle" = "连接一个订阅即可开始";
 "shellGateWhere" = "我应该住在哪里？请选一台尽量保持开机的电脑。";
 "shellKeyReminderHint" = "按一次后不再显示";

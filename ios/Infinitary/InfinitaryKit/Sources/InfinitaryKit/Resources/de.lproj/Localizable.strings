@@ -670,6 +670,7 @@
 "cardAntigravityOwnFolderKeeps" = "Melde dich einmal an, dann wechselt %1$@ in einen eigenen Ordner. Die Antigravity-Anmeldung deines Terminals bleibt unverändert.";
 "cardAntigravityOwnFolderKeepsThere" = "Melde dich einmal mit einem eingefügten Code an, dann wechselt %1$@ dort in einen eigenen Ordner. Die Terminal-Anmeldung dieses Computers bleibt unverändert.";
 "cardAntigravityOwnFolderMoved" = "Es hat jetzt einen eigenen Antigravity-Ordner";
+"cardAskChanged" = "Geändert, während diese Karte wartete";
 "cardAskNoticeAskAgain" = "Erneut fragen";
 "cardAskNoticeCardRefused" = "Dein erster Offizier wollte mit einer Karte antworten, die die App abgelehnt hat.";
 "cardAskNoticeClosedCard" = "Dein erster Offizier hat dir dafür „%1$@“ gezeigt und diese Karte dann geschlossen, bevor du gewählt hast.";
@@ -690,7 +691,13 @@
 "cardAskedYouChose" = "Du hast gewählt";
 "cardAskedYouReplied" = "Du hast geantwortet";
 "cardAskedYouSaid" = "Du hast gesagt";
+"cardAsksCrewmateHow" = "Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann der Grund des Crewmitglieds. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.";
+"cardAsksCrewmateLead" = "Das Crewmitglied an „%2$@“ möchte diese Aufrufe bei %1$@ ausführen.";
+"cardAsksFirstmateHow" = "Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann der Grund deines ersten Offiziers. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.";
+"cardAsksFirstmateLead" = "Dein erster Offizier möchte diese Aufrufe bei %1$@ ausführen.";
 "cardAsksMoreHow" = "Sie erscheinen auf einer eigenen Karte, sobald du diese beantwortest. Keiner wird verworfen, bevor du ihn siehst.";
+"cardAsksPanelHow" = "Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann wofür das Panel ihn braucht. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.";
+"cardAsksPanelLead" = "Dein Panel „%1$@“ möchte diese Aufrufe bei %2$@ ausführen.";
 "cardBodyDrawingsOff" = "Diese Karte ist zu groß, um ihre Zeichnungen auszuführen, deshalb sind sie aus. Ihre Wörter und Bilder stehen unten.";
 "cardBodyFailed" = "Es sind zu viele Karten mit Zeichnungen offen, um diese zu zeichnen.";
 "cardBodyFrameTitle" = "Inhalt von %1$@";

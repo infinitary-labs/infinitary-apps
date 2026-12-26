@@ -781,6 +781,7 @@
     <string name="cardAntigravityOwnFolderKeeps">登录一次，%1$s 就会移入自己的文件夹。终端的 Antigravity 登录保持不变。</string>
     <string name="cardAntigravityOwnFolderKeepsThere">用粘贴的代码登录一次，%1$s 就会移入那里它自己的文件夹。那台电脑终端的登录保持不变。</string>
     <string name="cardAntigravityOwnFolderMoved">它现在有了自己的 Antigravity 文件夹</string>
+    <string name="cardAskChanged">在此卡片等待期间已更改</string>
     <string name="cardAskNoticeAskAgain">再次询问</string>
     <string name="cardAskNoticeCardRefused">你的大副试图用一张被应用拒绝的卡片回答。</string>
     <string name="cardAskNoticeClosedCard">你的大副为它给你看了“%1$s”，然后在你选择前关闭了那张卡片。</string>
@@ -790,6 +791,9 @@
     <string name="cardAskNoticeNothingSeen">应用没有看到你的大副为它发出的卡片或回复。</string>
     <string name="cardAskNoticeQuoteLabel">你的消息，%1$s</string>
     <string name="cardAskNoticeTitle">你的大副可能漏看了你的消息</string>
+    <plurals name="cardAskShowAll">
+        <item quantity="other">显示全部 %1$s 个字符</item>
+    </plurals>
     <string name="cardAskedAutomation">由自动化运行</string>
     <string name="cardAskedChoseOn">你在“%1$s”上选择了</string>
     <string name="cardAskedFrom">来自 %1$s</string>
@@ -804,10 +808,16 @@
     <string name="cardAskedYouChose">你选择了</string>
     <string name="cardAskedYouReplied">你回复了</string>
     <string name="cardAskedYouSaid">你说了</string>
+    <string name="cardAsksCrewmateHow">每一行是一次调用：先是它运行的输入，然后是船员的理由。每一行默认已勾选；取消勾选你不想运行的行。</string>
+    <string name="cardAsksCrewmateLead">处理“%2$s”的船员请求在 %1$s 上运行这些调用。</string>
+    <string name="cardAsksFirstmateHow">每一行是一次调用：先是它运行的输入，然后是大副的理由。每一行默认已勾选；取消勾选你不想运行的行。</string>
+    <string name="cardAsksFirstmateLead">你的大副请求在 %1$s 上运行这些调用。</string>
     <string name="cardAsksMoreHow">你回答这张卡片后，它们会出现在一张单独的卡片上。在你看到之前，不会丢弃任何一个。</string>
     <plurals name="cardAsksMoreWaiting">
         <item quantity="other">还有 %1$s 个调用在等待</item>
     </plurals>
+    <string name="cardAsksPanelHow">每一行是一次调用：先是它运行的输入，然后是面板需要它的原因。每一行默认已勾选；取消勾选你不想运行的行。</string>
+    <string name="cardAsksPanelLead">你的面板“%1$s”请求在 %2$s 上运行这些调用。</string>
     <string name="cardBodyDrawingsOff">这张卡片太大，无法运行其中的绘图，所以绘图已关闭。它的文字和图片在下方。</string>
     <string name="cardBodyFailed">打开的带绘图卡片太多，无法绘制这张卡片。</string>
     <string name="cardBodyFrameTitle">%1$s 正文</string>

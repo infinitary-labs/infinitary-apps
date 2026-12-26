@@ -507,6 +507,20 @@
       <string>待回答 %1$ld</string>
     </dict>
   </dict>
+  <key>cardAskShowAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>显示全部 %1$ld 个字符</string>
+    </dict>
+  </dict>
   <key>cardAskedThrough</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

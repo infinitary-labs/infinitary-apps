@@ -18,6 +18,13 @@ export const CARD_MAX_ANSWER_VALUES = 256;
 /** A question's name, as a control's `name` or `inf.stage` gives it. */
 export const CARD_ANSWER_NAME_MAX = 200;
 /**
+ * What a draft's entry for an opened text starts with, before the text's own
+ * `data-inf-fold` mark. The bridge writes it into its readings beside the
+ * questions, so a text the captain opened is open again in the card's next
+ * version on every screen; it counts as no question and no press carries it.
+ */
+export const OPENED_TEXT_ANSWER = "inf-opened:";
+/**
  * One value or one label of an answer. The frame's reading is the shell's
  * draft and is bounded per value; what a footer click may SEND is
  * CARD_ANSWERS_MAX_BYTES on the whole set.

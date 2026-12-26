@@ -889,6 +889,7 @@
     <string name="cardAntigravityOwnFolderKeeps">Войдите один раз, и аккаунт %1$s переедет в свою папку. Вход в Antigravity в вашем терминале останется как есть.</string>
     <string name="cardAntigravityOwnFolderKeepsThere">Войдите один раз с помощью вставленного кода, и аккаунт %1$s переедет там в свою папку. Вход в терминале того компьютера останется как есть.</string>
     <string name="cardAntigravityOwnFolderMoved">Теперь у него своя папка Antigravity</string>
+    <string name="cardAskChanged">Изменено, пока карточка ждала</string>
     <string name="cardAskNoticeAskAgain">Спросить снова</string>
     <string name="cardAskNoticeCardRefused">Ваш старпом попытался ответить карточкой, которую приложение отклонило.</string>
     <string name="cardAskNoticeClosedCard">Ваш старпом показал вам карточку «%1$s», а затем закрыл её до того, как вы сделали выбор.</string>
@@ -898,6 +899,12 @@
     <string name="cardAskNoticeNothingSeen">Приложение не увидело от вашего старпома ни карточки, ни ответа на это.</string>
     <string name="cardAskNoticeQuoteLabel">Ваше сообщение, %1$s</string>
     <string name="cardAskNoticeTitle">Ваш старпом мог пропустить ваше сообщение</string>
+    <plurals name="cardAskShowAll">
+        <item quantity="one">Показать весь %1$s символ</item>
+        <item quantity="few">Показать все %1$s символа</item>
+        <item quantity="many">Показать все %1$s символов</item>
+        <item quantity="other">Показать все %1$s символа</item>
+    </plurals>
     <string name="cardAskedAutomation">Запущено автоматизацией</string>
     <string name="cardAskedChoseOn">Вы выбрали в карточке «%1$s»</string>
     <string name="cardAskedFrom">Из задачи %1$s</string>
@@ -915,6 +922,10 @@
     <string name="cardAskedYouChose">Вы выбрали</string>
     <string name="cardAskedYouReplied">Вы ответили</string>
     <string name="cardAskedYouSaid">Вы сказали</string>
+    <string name="cardAsksCrewmateHow">Каждая строка — один вызов: данные, с которыми он выполняется, затем причина члена экипажа. Во всех строках стоят галочки; снимите их там, где выполнять не нужно.</string>
+    <string name="cardAsksCrewmateLead">Член экипажа, работающий над «%2$s», просит выполнить эти вызовы в %1$s.</string>
+    <string name="cardAsksFirstmateHow">Каждая строка — один вызов: данные, с которыми он выполняется, затем причина старпома. Во всех строках стоят галочки; снимите их там, где выполнять не нужно.</string>
+    <string name="cardAsksFirstmateLead">Ваш старпом просит выполнить эти вызовы в %1$s.</string>
     <string name="cardAsksMoreHow">Они появятся на отдельной карточке, как только вы ответите на эту. Ни один не пропадёт, пока вы его не увидите.</string>
     <plurals name="cardAsksMoreWaiting">
         <item quantity="one">Ещё %1$s вызов ждёт</item>
@@ -922,6 +933,8 @@
         <item quantity="many">Ещё %1$s вызовов ждут</item>
         <item quantity="other">Ещё %1$s вызова ждут</item>
     </plurals>
+    <string name="cardAsksPanelHow">Каждая строка — один вызов: данные, с которыми он выполняется, затем зачем он нужен панели. Во всех строках стоят галочки; снимите их там, где выполнять не нужно.</string>
+    <string name="cardAsksPanelLead">Ваша панель «%1$s» просит выполнить эти вызовы в %2$s.</string>
     <string name="cardBodyDrawingsOff">Эта карточка слишком большая, чтобы запускать её рисунки, поэтому они выключены. Её текст и изображения ниже.</string>
     <string name="cardBodyFailed">Открыто слишком много карточек с рисунками, чтобы отрисовать эту.</string>
     <string name="cardBodyFrameTitle">Содержимое карточки «%1$s»</string>

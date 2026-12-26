@@ -1502,7 +1502,7 @@ export class CardService {
    * review, docs/card-authoring.md): a card with actions on a task places
    * the captain gate there, naming the card; a host card with actions and
    * no task files an operation row to gate, so "waiting on you" counts the
-   * host's own asks too. A note places nothing.
+   * host's own asks too, and that row keeps the card's current title. A note places nothing.
    */
   private placed(card: Card): void {
     this.ended.close(card.id); // Back under an ended card's id, it is open again.
@@ -1520,7 +1520,11 @@ export class CardService {
     if (listed.length > 0 || card.author !== "host" || cardWord(card) !== "decision") return;
     // A run card's rows are each on its own task, whose gate counts it.
     if (isRunCard(card.id)) return;
-    if (this.host.tasks.capture.openCardTaskFor(card.id)) return;
+    const row = this.host.tasks.capture.openCardTaskFor(card.id);
+    if (row) {
+      this.host.tasks.capture.retitleHostCardTask(row.id, shortTaskTitle(card.title));
+      return;
+    }
     this.host.tasks.capture.fileHostCardTask({
       id: randomUUID().slice(0, 8),
       title: shortTaskTitle(card.title),

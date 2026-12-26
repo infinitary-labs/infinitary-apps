@@ -670,6 +670,7 @@
 "cardAntigravityOwnFolderKeeps" = "Stačí se jednou přihlásit a účet %1$@ se přesune do vlastní složky. Přihlášení k Antigravity ve vašem Terminálu zůstane, jak je.";
 "cardAntigravityOwnFolderKeepsThere" = "Stačí se jednou přihlásit vloženým kódem a účet %1$@ se tam přesune do vlastní složky. Přihlášení v Terminálu na tom počítači zůstane, jak je.";
 "cardAntigravityOwnFolderMoved" = "Teď má vlastní složku Antigravity";
+"cardAskChanged" = "Změněno, zatímco tato karta čekala";
 "cardAskNoticeAskAgain" = "Zeptat se znovu";
 "cardAskNoticeCardRefused" = "Váš první důstojník se pokusil odpovědět kartou, kterou aplikace odmítla.";
 "cardAskNoticeClosedCard" = "Váš první důstojník vám k tomu ukázal kartu „%1$@“, ale zavřel ji dřív, než padla vaše volba.";
@@ -690,7 +691,13 @@
 "cardAskedYouChose" = "Vaše volba";
 "cardAskedYouReplied" = "Vaše odpověď";
 "cardAskedYouSaid" = "Vaše zpráva";
+"cardAsksCrewmateHow" = "Každý řádek je jedno volání: vstup, se kterým se spustí, a pak důvod člena posádky. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.";
+"cardAsksCrewmateLead" = "Člen posádky pracující na „%2$@“ žádá o spuštění těchto volání v %1$@.";
+"cardAsksFirstmateHow" = "Každý řádek je jedno volání: vstup, se kterým se spustí, a pak důvod prvního důstojníka. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.";
+"cardAsksFirstmateLead" = "Váš první důstojník žádá o spuštění těchto volání v %1$@.";
 "cardAsksMoreHow" = "Objeví se na vlastní kartě, jakmile odpovíte na tuto. Žádné nebude zahozeno dřív, než ho uvidíte.";
+"cardAsksPanelHow" = "Každý řádek je jedno volání: vstup, se kterým se spustí, a pak proč ho panel potřebuje. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.";
+"cardAsksPanelLead" = "Váš panel „%1$@“ žádá o spuštění těchto volání v %2$@.";
 "cardBodyDrawingsOff" = "Tato karta je příliš velká na to, aby spustila své kresby, proto jsou vypnuté. Její text a obrázky najdete níže.";
 "cardBodyFailed" = "Je otevřeno příliš mnoho karet s kresbami, takže tuto nelze vykreslit.";
 "cardBodyFrameTitle" = "Obsah karty %1$@";

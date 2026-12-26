@@ -430,6 +430,12 @@ export class IntegrationsService {
      * write once.
      */
     reviewed?: ReviewVerdict,
+    /**
+     * The caller's own waiting ask this call takes the place of on its card.
+     * It always waits there, even under a yes that would let it run: running
+     * it would leave the earlier version waiting to run as well.
+     */
+    replaces?: string,
   ): Promise<IntegrationAnswer> {
     if (!(await this.keysReady())) return { text: KEYS_NOT_READY_WORDS, refused: "refused" };
     const checked = await this.checked(caller, name, action, input);
@@ -469,11 +475,12 @@ export class IntegrationsService {
           ...(mode ? { mode } : {}),
         },
         this.options.asks,
+        replaces,
       );
-    const yes = "goes" in covered ? covered.goes : undefined;
+    const yes = "goes" in covered && replaces === undefined ? covered.goes : undefined;
     const runs = yes !== undefined;
     const placed =
-      "screen" in covered && covered.screen && caller.kind === "task"
+      replaces === undefined && "screen" in covered && covered.screen && caller.kind === "task"
         ? await this.insideJob(caller.taskId, row, view.name, spec, parsed, reason)
         : undefined;
     if (!runs && !placed) return audit(asks(), checked, "none", "asked");
@@ -1121,8 +1128,8 @@ Do not repeat this call; read ${name} to check what happened first.`
       // Use on leaves out of the list every connection this task's project may not use.
       list: async () => this.roster((row) => !this.useOn.refused(caller, row)),
       show: async (name) => this.show(name, caller),
-      call: (name, action, input, _signal, reason) =>
-        this.call({ kind: "task", taskId }, name, action, input, reason),
+      call: (name, action, input, _signal, reason, replaces) =>
+        this.call(caller, name, action, input, reason, undefined, undefined, replaces),
       ahead: (rows) => this.ahead(taskId, rows),
     };
   }
@@ -1137,7 +1144,8 @@ Do not repeat this call; read ${name} to check what happened first.`
       rosterEntry: (row) => this.rosterEntry(row),
       listedAction,
       show: (name) => this.show(name),
-      call: (caller, name, action, input, reason) => this.call(caller, name, action, input, reason),
+      call: (caller, name, action, input, reason, replaces) =>
+        this.call(caller, name, action, input, reason, undefined, undefined, replaces),
       ahead: (rows) => this.ahead(taskId, rows),
     });
   }

@@ -670,6 +670,7 @@
 "cardAntigravityOwnFolderKeeps" = "登录一次，%1$@ 就会移入自己的文件夹。终端的 Antigravity 登录保持不变。";
 "cardAntigravityOwnFolderKeepsThere" = "用粘贴的代码登录一次，%1$@ 就会移入那里它自己的文件夹。那台电脑终端的登录保持不变。";
 "cardAntigravityOwnFolderMoved" = "它现在有了自己的 Antigravity 文件夹";
+"cardAskChanged" = "在此卡片等待期间已更改";
 "cardAskNoticeAskAgain" = "再次询问";
 "cardAskNoticeCardRefused" = "你的大副试图用一张被应用拒绝的卡片回答。";
 "cardAskNoticeClosedCard" = "你的大副为它给你看了“%1$@”，然后在你选择前关闭了那张卡片。";
@@ -690,7 +691,13 @@
 "cardAskedYouChose" = "你选择了";
 "cardAskedYouReplied" = "你回复了";
 "cardAskedYouSaid" = "你说了";
+"cardAsksCrewmateHow" = "每一行是一次调用：先是它运行的输入，然后是船员的理由。每一行默认已勾选；取消勾选你不想运行的行。";
+"cardAsksCrewmateLead" = "处理“%2$@”的船员请求在 %1$@ 上运行这些调用。";
+"cardAsksFirstmateHow" = "每一行是一次调用：先是它运行的输入，然后是大副的理由。每一行默认已勾选；取消勾选你不想运行的行。";
+"cardAsksFirstmateLead" = "你的大副请求在 %1$@ 上运行这些调用。";
 "cardAsksMoreHow" = "你回答这张卡片后，它们会出现在一张单独的卡片上。在你看到之前，不会丢弃任何一个。";
+"cardAsksPanelHow" = "每一行是一次调用：先是它运行的输入，然后是面板需要它的原因。每一行默认已勾选；取消勾选你不想运行的行。";
+"cardAsksPanelLead" = "你的面板“%1$@”请求在 %2$@ 上运行这些调用。";
 "cardBodyDrawingsOff" = "这张卡片太大，无法运行其中的绘图，所以绘图已关闭。它的文字和图片在下方。";
 "cardBodyFailed" = "打开的带绘图卡片太多，无法绘制这张卡片。";
 "cardBodyFrameTitle" = "%1$@ 正文";

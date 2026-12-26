@@ -670,6 +670,7 @@
 "cardAntigravityOwnFolderKeeps" = "一度サインインすると、%1$@ は専用フォルダに移ります。ターミナルの Antigravity サインインはそのまま残ります。";
 "cardAntigravityOwnFolderKeepsThere" = "コードを貼り付けて一度サインインすると、%1$@ はあちらの専用フォルダに移ります。そのコンピュータのターミナルのサインインはそのまま残ります。";
 "cardAntigravityOwnFolderMoved" = "専用の Antigravity フォルダに移りました";
+"cardAskChanged" = "このカードが待っている間に変更";
 "cardAskNoticeAskAgain" = "もう一度尋ねる";
 "cardAskNoticeCardRefused" = "一等航海士はアプリが拒否したカードで答えようとしました。";
 "cardAskNoticeClosedCard" = "一等航海士はこのメッセージに「%1$@」を表示しましたが、あなたが選ぶ前にそのカードを閉じました。";
@@ -690,7 +691,13 @@
 "cardAskedYouChose" = "あなたの選択";
 "cardAskedYouReplied" = "あなたの返信";
 "cardAskedYouSaid" = "あなたの発言";
+"cardAsksCrewmateHow" = "各行は 1 回の呼び出しで、実行する入力と乗組員の理由を示します。各行は最初からチェックされています。実行したくない行はチェックを外してください。";
+"cardAsksCrewmateLead" = "「%2$@」を担当する乗組員が %1$@ でこれらの実行を求めています。";
+"cardAsksFirstmateHow" = "各行は 1 回の呼び出しで、実行する入力と一等航海士の理由を示します。各行は最初からチェックされています。実行したくない行はチェックを外してください。";
+"cardAsksFirstmateLead" = "一等航海士が %1$@ でこれらの実行を求めています。";
 "cardAsksMoreHow" = "このカードに答えると、別のカードに表示されます。あなたが見る前に取り下げられるものはありません。";
+"cardAsksPanelHow" = "各行は 1 回の呼び出しで、実行する入力とパネルがそれを必要とする理由を示します。各行は最初からチェックされています。実行したくない行はチェックを外してください。";
+"cardAsksPanelLead" = "パネル「%1$@」が %2$@ でこれらの実行を求めています。";
 "cardBodyDrawingsOff" = "このカードは大きすぎて描画を実行できないため、描画はオフになっています。言葉と画像は下にあります。";
 "cardBodyFailed" = "描画のあるカードが多く開いているため、このカードを描画できません。";
 "cardBodyFrameTitle" = "%1$@ の本文";

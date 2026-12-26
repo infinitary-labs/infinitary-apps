@@ -45,6 +45,7 @@
   "cardAntigravityOwnFolderKeeps": "Entre uma vez e {account} passa para a própria pasta. O login do Antigravity do seu Terminal continua como está.",
   "cardAntigravityOwnFolderKeepsThere": "Entre uma vez com um código colado e {account} passa para a própria pasta lá. O login do Terminal desse computador continua como está.",
   "cardAntigravityOwnFolderMoved": "Agora ela tem a própria pasta do Antigravity",
+  "cardAskChanged": "Alterado enquanto este cartão esperava",
   "cardAskNoticeAskAgain": "Perguntar de novo",
   "cardAskNoticeCardRefused": "Seu imediato tentou responder com um cartão que o app recusou.",
   "cardAskNoticeClosedCard": "Seu imediato mostrou “{title}” para ela e depois fechou esse cartão antes de você escolher.",
@@ -54,6 +55,12 @@
   "cardAskNoticeNothingSeen": "O app não viu nenhum cartão nem resposta do seu imediato para ela.",
   "cardAskNoticeQuoteLabel": "Sua mensagem, {time}",
   "cardAskNoticeTitle": "Seu imediato pode ter deixado passar sua mensagem",
+  "cardAskShowAll": {
+    "plural": "count",
+    "one": "Mostrar o {count} caractere",
+    "many": "Mostrar os {count} de caracteres",
+    "other": "Mostrar os {count} caracteres"
+  },
   "cardAskedAutomation": "Executado por uma automação",
   "cardAskedChoseOn": "Você escolheu em “{card}”",
   "cardAskedFrom": "De {key}",
@@ -71,6 +78,10 @@
   "cardAskedYouChose": "Você escolheu",
   "cardAskedYouReplied": "Você respondeu",
   "cardAskedYouSaid": "Você disse",
+  "cardAsksCrewmateHow": "Cada linha é uma chamada: a entrada que ela executa e depois o motivo do tripulante. Todas as linhas vêm marcadas; desmarque as que você não quer executar.",
+  "cardAsksCrewmateLead": "O tripulante em “{task}” pede para executar estas chamadas em {place}.",
+  "cardAsksFirstmateHow": "Cada linha é uma chamada: a entrada que ela executa e depois o motivo do seu imediato. Todas as linhas vêm marcadas; desmarque as que você não quer executar.",
+  "cardAsksFirstmateLead": "Seu imediato pede para executar estas chamadas em {place}.",
   "cardAsksMoreHow": "Elas aparecem em um cartão próprio assim que você responder a este. Nenhuma é descartada antes de você vê-la.",
   "cardAsksMoreWaiting": {
     "plural": "count",
@@ -78,6 +89,8 @@
     "many": "Mais {count} chamadas esperam",
     "other": "Mais {count} chamadas esperam"
   },
+  "cardAsksPanelHow": "Cada linha é uma chamada: a entrada que ela executa e depois por que o painel precisa dela. Todas as linhas vêm marcadas; desmarque as que você não quer executar.",
+  "cardAsksPanelLead": "Seu painel “{panel}” pede para executar estas chamadas em {place}.",
   "cardBodyDrawingsOff": "Este cartão é grande demais para executar seus desenhos, então eles estão desligados. As palavras e imagens dele estão abaixo.",
   "cardBodyFailed": "Há cartões com desenhos demais abertos para desenhar este.",
   "cardBodyFrameTitle": "Corpo de {title}",

@@ -579,6 +579,22 @@
       <string>%1$ld to answer</string>
     </dict>
   </dict>
+  <key>cardAskShowAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Show the %1$ld character</string>
+      <key>other</key>
+      <string>Show all %1$ld characters</string>
+    </dict>
+  </dict>
   <key>cardAskedThrough</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

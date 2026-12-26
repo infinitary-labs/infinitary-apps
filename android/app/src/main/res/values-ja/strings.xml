@@ -781,6 +781,7 @@
     <string name="cardAntigravityOwnFolderKeeps">一度サインインすると、%1$s は専用フォルダに移ります。ターミナルの Antigravity サインインはそのまま残ります。</string>
     <string name="cardAntigravityOwnFolderKeepsThere">コードを貼り付けて一度サインインすると、%1$s はあちらの専用フォルダに移ります。そのコンピュータのターミナルのサインインはそのまま残ります。</string>
     <string name="cardAntigravityOwnFolderMoved">専用の Antigravity フォルダに移りました</string>
+    <string name="cardAskChanged">このカードが待っている間に変更</string>
     <string name="cardAskNoticeAskAgain">もう一度尋ねる</string>
     <string name="cardAskNoticeCardRefused">一等航海士はアプリが拒否したカードで答えようとしました。</string>
     <string name="cardAskNoticeClosedCard">一等航海士はこのメッセージに「%1$s」を表示しましたが、あなたが選ぶ前にそのカードを閉じました。</string>
@@ -790,6 +791,9 @@
     <string name="cardAskNoticeNothingSeen">アプリはこのメッセージに対する一等航海士のカードも返信も確認できませんでした。</string>
     <string name="cardAskNoticeQuoteLabel">あなたのメッセージ、%1$s</string>
     <string name="cardAskNoticeTitle">一等航海士があなたのメッセージを見落としたかもしれません</string>
+    <plurals name="cardAskShowAll">
+        <item quantity="other">全 %1$s 文字を表示</item>
+    </plurals>
     <string name="cardAskedAutomation">自動化による実行</string>
     <string name="cardAskedChoseOn">「%1$s」で選択</string>
     <string name="cardAskedFrom">%1$s から</string>
@@ -804,10 +808,16 @@
     <string name="cardAskedYouChose">あなたの選択</string>
     <string name="cardAskedYouReplied">あなたの返信</string>
     <string name="cardAskedYouSaid">あなたの発言</string>
+    <string name="cardAsksCrewmateHow">各行は 1 回の呼び出しで、実行する入力と乗組員の理由を示します。各行は最初からチェックされています。実行したくない行はチェックを外してください。</string>
+    <string name="cardAsksCrewmateLead">「%2$s」を担当する乗組員が %1$s でこれらの実行を求めています。</string>
+    <string name="cardAsksFirstmateHow">各行は 1 回の呼び出しで、実行する入力と一等航海士の理由を示します。各行は最初からチェックされています。実行したくない行はチェックを外してください。</string>
+    <string name="cardAsksFirstmateLead">一等航海士が %1$s でこれらの実行を求めています。</string>
     <string name="cardAsksMoreHow">このカードに答えると、別のカードに表示されます。あなたが見る前に取り下げられるものはありません。</string>
     <plurals name="cardAsksMoreWaiting">
         <item quantity="other">ほかに %1$s 件の呼び出しが待っています</item>
     </plurals>
+    <string name="cardAsksPanelHow">各行は 1 回の呼び出しで、実行する入力とパネルがそれを必要とする理由を示します。各行は最初からチェックされています。実行したくない行はチェックを外してください。</string>
+    <string name="cardAsksPanelLead">パネル「%1$s」が %2$s でこれらの実行を求めています。</string>
     <string name="cardBodyDrawingsOff">このカードは大きすぎて描画を実行できないため、描画はオフになっています。言葉と画像は下にあります。</string>
     <string name="cardBodyFailed">描画のあるカードが多く開いているため、このカードを描画できません。</string>
     <string name="cardBodyFrameTitle">%1$s の本文</string>

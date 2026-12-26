@@ -781,6 +781,7 @@
     <string name="cardAntigravityOwnFolderKeeps">Đăng nhập một lần và %1$s sẽ chuyển sang thư mục riêng của nó. Đăng nhập Antigravity của Terminal vẫn giữ nguyên.</string>
     <string name="cardAntigravityOwnFolderKeepsThere">Đăng nhập một lần bằng mã đã dán và %1$s sẽ chuyển sang thư mục riêng ở đó. Đăng nhập Terminal trên máy tính đó vẫn giữ nguyên.</string>
     <string name="cardAntigravityOwnFolderMoved">Tài khoản này giờ đã có thư mục Antigravity riêng</string>
+    <string name="cardAskChanged">Đã thay đổi trong lúc thẻ này chờ</string>
     <string name="cardAskNoticeAskAgain">Hỏi lại</string>
     <string name="cardAskNoticeCardRefused">Thuyền phó của bạn đã cố trả lời bằng một thẻ nhưng ứng dụng không chấp nhận.</string>
     <string name="cardAskNoticeClosedCard">Thuyền phó của bạn đã hiện thẻ “%1$s” cho tin nhắn đó, rồi đóng thẻ lại trước khi bạn chọn.</string>
@@ -790,6 +791,9 @@
     <string name="cardAskNoticeNothingSeen">Ứng dụng không thấy thẻ hay phản hồi nào từ thuyền phó của bạn cho tin nhắn đó.</string>
     <string name="cardAskNoticeQuoteLabel">Tin nhắn của bạn, %1$s</string>
     <string name="cardAskNoticeTitle">Thuyền phó của bạn có thể đã bỏ lỡ tin nhắn của bạn</string>
+    <plurals name="cardAskShowAll">
+        <item quantity="other">Hiện tất cả %1$s ký tự</item>
+    </plurals>
     <string name="cardAskedAutomation">Chạy bởi một tự động hóa</string>
     <string name="cardAskedChoseOn">Bạn đã chọn trên “%1$s”</string>
     <string name="cardAskedFrom">Từ %1$s</string>
@@ -804,10 +808,16 @@
     <string name="cardAskedYouChose">Bạn đã chọn</string>
     <string name="cardAskedYouReplied">Bạn đã trả lời</string>
     <string name="cardAskedYouSaid">Bạn đã nói</string>
+    <string name="cardAsksCrewmateHow">Mỗi dòng là một lệnh gọi: dữ liệu đầu vào mà nó chạy, rồi đến lý do của thủy thủ. Mọi dòng đều được chọn sẵn; hãy bỏ chọn bất kỳ dòng nào bạn không muốn chạy.</string>
+    <string name="cardAsksCrewmateLead">Thủy thủ đang làm “%2$s” xin chạy các lệnh gọi này trên %1$s.</string>
+    <string name="cardAsksFirstmateHow">Mỗi dòng là một lệnh gọi: dữ liệu đầu vào mà nó chạy, rồi đến lý do của thuyền phó. Mọi dòng đều được chọn sẵn; hãy bỏ chọn bất kỳ dòng nào bạn không muốn chạy.</string>
+    <string name="cardAsksFirstmateLead">Thuyền phó của bạn xin chạy các lệnh gọi này trên %1$s.</string>
     <string name="cardAsksMoreHow">Chúng sẽ xuất hiện trên thẻ riêng sau khi bạn trả lời thẻ này. Không có lệnh gọi nào bị bỏ qua trước khi bạn xem.</string>
     <plurals name="cardAsksMoreWaiting">
         <item quantity="other">Còn %1$s lệnh gọi nữa đang chờ</item>
     </plurals>
+    <string name="cardAsksPanelHow">Mỗi dòng là một lệnh gọi: dữ liệu đầu vào mà nó chạy, rồi đến lý do bảng cần nó. Mọi dòng đều được chọn sẵn; hãy bỏ chọn bất kỳ dòng nào bạn không muốn chạy.</string>
+    <string name="cardAsksPanelLead">Bảng “%1$s” của bạn xin chạy các lệnh gọi này trên %2$s.</string>
     <string name="cardBodyDrawingsOff">Thẻ này quá lớn để chạy phần hình vẽ nên phần hình vẽ đã tắt. Chữ và ảnh của thẻ ở bên dưới.</string>
     <string name="cardBodyFailed">Đang mở quá nhiều thẻ có hình vẽ nên không thể vẽ thẻ này.</string>
     <string name="cardBodyFrameTitle">Nội dung %1$s</string>

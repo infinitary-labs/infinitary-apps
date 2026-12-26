@@ -817,6 +817,7 @@
     <string name="cardAntigravityOwnFolderKeeps">Melde dich einmal an, dann wechselt %1$s in einen eigenen Ordner. Die Antigravity-Anmeldung deines Terminals bleibt unverändert.</string>
     <string name="cardAntigravityOwnFolderKeepsThere">Melde dich einmal mit einem eingefügten Code an, dann wechselt %1$s dort in einen eigenen Ordner. Die Terminal-Anmeldung dieses Computers bleibt unverändert.</string>
     <string name="cardAntigravityOwnFolderMoved">Es hat jetzt einen eigenen Antigravity-Ordner</string>
+    <string name="cardAskChanged">Geändert, während diese Karte wartete</string>
     <string name="cardAskNoticeAskAgain">Erneut fragen</string>
     <string name="cardAskNoticeCardRefused">Dein erster Offizier wollte mit einer Karte antworten, die die App abgelehnt hat.</string>
     <string name="cardAskNoticeClosedCard">Dein erster Offizier hat dir dafür „%1$s“ gezeigt und diese Karte dann geschlossen, bevor du gewählt hast.</string>
@@ -826,6 +827,10 @@
     <string name="cardAskNoticeNothingSeen">Die App hat dafür keine Karte und keine Antwort deines ersten Offiziers gesehen.</string>
     <string name="cardAskNoticeQuoteLabel">Deine Nachricht, %1$s</string>
     <string name="cardAskNoticeTitle">Dein erster Offizier hat deine Nachricht vielleicht übersehen</string>
+    <plurals name="cardAskShowAll">
+        <item quantity="one">%1$s Zeichen anzeigen</item>
+        <item quantity="other">Alle %1$s Zeichen anzeigen</item>
+    </plurals>
     <string name="cardAskedAutomation">Von einer Automatisierung ausgelöst</string>
     <string name="cardAskedChoseOn">Du hast auf „%1$s“ gewählt</string>
     <string name="cardAskedFrom">Von %1$s</string>
@@ -841,11 +846,17 @@
     <string name="cardAskedYouChose">Du hast gewählt</string>
     <string name="cardAskedYouReplied">Du hast geantwortet</string>
     <string name="cardAskedYouSaid">Du hast gesagt</string>
+    <string name="cardAsksCrewmateHow">Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann der Grund des Crewmitglieds. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.</string>
+    <string name="cardAsksCrewmateLead">Das Crewmitglied an „%2$s“ möchte diese Aufrufe bei %1$s ausführen.</string>
+    <string name="cardAsksFirstmateHow">Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann der Grund deines ersten Offiziers. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.</string>
+    <string name="cardAsksFirstmateLead">Dein erster Offizier möchte diese Aufrufe bei %1$s ausführen.</string>
     <string name="cardAsksMoreHow">Sie erscheinen auf einer eigenen Karte, sobald du diese beantwortest. Keiner wird verworfen, bevor du ihn siehst.</string>
     <plurals name="cardAsksMoreWaiting">
         <item quantity="one">%1$s weiterer Aufruf wartet</item>
         <item quantity="other">%1$s weitere Aufrufe warten</item>
     </plurals>
+    <string name="cardAsksPanelHow">Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann wofür das Panel ihn braucht. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.</string>
+    <string name="cardAsksPanelLead">Dein Panel „%1$s“ möchte diese Aufrufe bei %2$s ausführen.</string>
     <string name="cardBodyDrawingsOff">Diese Karte ist zu groß, um ihre Zeichnungen auszuführen, deshalb sind sie aus. Ihre Wörter und Bilder stehen unten.</string>
     <string name="cardBodyFailed">Es sind zu viele Karten mit Zeichnungen offen, um diese zu zeichnen.</string>
     <string name="cardBodyFrameTitle">Inhalt von %1$s</string>

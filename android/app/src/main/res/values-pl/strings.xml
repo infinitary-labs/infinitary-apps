@@ -889,6 +889,7 @@
     <string name="cardAntigravityOwnFolderKeeps">Zaloguj się raz, a konto %1$s przeniesie się do własnego folderu. Logowanie Antigravity w twoim Terminalu zostaje bez zmian.</string>
     <string name="cardAntigravityOwnFolderKeepsThere">Zaloguj się raz, wklejając kod, a konto %1$s przeniesie się tam do własnego folderu. Logowanie w Terminalu tamtego komputera zostaje bez zmian.</string>
     <string name="cardAntigravityOwnFolderMoved">Ma już własny folder Antigravity</string>
+    <string name="cardAskChanged">Zmienione, gdy ta karta czekała</string>
     <string name="cardAskNoticeAskAgain">Zapytaj ponownie</string>
     <string name="cardAskNoticeCardRefused">Twój pierwszy oficer próbował odpowiedzieć kartą, którą aplikacja odrzuciła.</string>
     <string name="cardAskNoticeClosedCard">Twój pierwszy oficer pokazał ci w tej sprawie kartę „%1$s”, a potem zamknął ją, zanim padł twój wybór.</string>
@@ -898,6 +899,12 @@
     <string name="cardAskNoticeNothingSeen">Aplikacja nie zauważyła w tej sprawie żadnej karty ani odpowiedzi od twojego pierwszego oficera.</string>
     <string name="cardAskNoticeQuoteLabel">Twoja wiadomość, %1$s</string>
     <string name="cardAskNoticeTitle">Twój pierwszy oficer mógł przeoczyć twoją wiadomość</string>
+    <plurals name="cardAskShowAll">
+        <item quantity="one">Pokaż %1$s znak</item>
+        <item quantity="few">Pokaż wszystkie %1$s znaki</item>
+        <item quantity="many">Pokaż wszystkie %1$s znaków</item>
+        <item quantity="other">Pokaż wszystkie %1$s znaku</item>
+    </plurals>
     <string name="cardAskedAutomation">Uruchomione przez automatyzację</string>
     <string name="cardAskedChoseOn">Twój wybór na karcie „%1$s”</string>
     <string name="cardAskedFrom">Z zadania %1$s</string>
@@ -915,6 +922,10 @@
     <string name="cardAskedYouChose">Twój wybór</string>
     <string name="cardAskedYouReplied">Twoja odpowiedź</string>
     <string name="cardAskedYouSaid">Twoje słowa</string>
+    <string name="cardAsksCrewmateHow">Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód podany przez członka załogi. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.</string>
+    <string name="cardAsksCrewmateLead">Członek załogi pracujący nad „%2$s” prosi o uruchomienie tych wywołań w %1$s.</string>
+    <string name="cardAsksFirstmateHow">Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód podany przez pierwszego oficera. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.</string>
+    <string name="cardAsksFirstmateLead">Twój pierwszy oficer prosi o uruchomienie tych wywołań w %1$s.</string>
     <string name="cardAsksMoreHow">Pojawią się na osobnej karcie, gdy odpowiesz na tę. Żadne nie zostanie pominięte, zanim je zobaczysz.</string>
     <plurals name="cardAsksMoreWaiting">
         <item quantity="one">Czeka jeszcze %1$s wywołanie</item>
@@ -922,6 +933,8 @@
         <item quantity="many">Czeka jeszcze %1$s wywołań</item>
         <item quantity="other">Czeka jeszcze %1$s wywołania</item>
     </plurals>
+    <string name="cardAsksPanelHow">Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód, dla którego panel go potrzebuje. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.</string>
+    <string name="cardAsksPanelLead">Twój panel „%1$s” prosi o uruchomienie tych wywołań w %2$s.</string>
     <string name="cardBodyDrawingsOff">Ta karta jest zbyt duża, aby uruchomić jej rysunki, więc są wyłączone. Jej tekst i obrazy znajdziesz poniżej.</string>
     <string name="cardBodyFailed">Zbyt wiele kart z rysunkami jest otwartych, aby narysować tę.</string>
     <string name="cardBodyFrameTitle">Treść karty „%1$s”</string>

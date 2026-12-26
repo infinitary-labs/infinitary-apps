@@ -27,6 +27,11 @@
  * `data-inf-options-only` has no row; the mark is for the card lint, and the
  * bridge draws nothing for it.
  *
+ * A text the card opens in place (`<details data-inf-fold="its mark">`) is
+ * kept open the same way: each reading but a collect names the opened ones
+ * beside the questions (`OPENED_TEXT_ANSWER`), so the next version of the
+ * card, whose own text keeps its mark, draws it open.
+ *
  * A `data-inf-check-all` checkbox is the bridge's too: it ticks or clears
  * every named checkbox in its own fieldset, and shows ticked once all of
  * them are. It carries no name, so it is no question. The bridge, not a
@@ -339,6 +344,28 @@ ${FRAME_QUESTION_SCRIPT}
     var steps = askable().length;
     if (steps !== form.steps) readForm(undefined, steps);
   }
+  // The texts opened in the body (details[data-inf-fold]), as entries of the
+  // draft beside its questions; one closed again says so, so the draft drops it.
+  function openedTexts() {
+    var entries = [];
+    document.querySelectorAll("details[data-inf-fold]").forEach(function (text) {
+      var name = OPENED + text.getAttribute("data-inf-fold");
+      if (name.length > NAME_MAX || (!text.open && !form.opened[name])) return;
+      form.opened[name] = true;
+      entries.push({ name: name, values: text.open ? ["open"] : [], changed: text.open });
+    });
+    return entries;
+  }
+  function fillOpened(answers) {
+    var values = {};
+    answers.forEach(function (answer) {
+      if (answer && typeof answer.name === "string" && answer.name.indexOf(OPENED) === 0 && Array.isArray(answer.values)) values[answer.name] = answer.values;
+    });
+    document.querySelectorAll("details[data-inf-fold]").forEach(function (text) {
+      var opened = values[OPENED + text.getAttribute("data-inf-fold")];
+      if (opened) text.open = opened.length > 0;
+    });
+  }
   function readForm(seq, steps) {
     var answers = [];
     var answered = 0;
@@ -364,6 +391,8 @@ ${FRAME_QUESTION_SCRIPT}
     });
     form.steps = steps === undefined ? askable(groups).length : steps;
     var message = { type: "answers", answered: answered, of: answers.length, steps: form.steps, changed: changed, picked: picked, defaults: defaults, answers: answers };
+    var opened = openedTexts().slice(0, ANSWERS_MAX - answers.length);
+    if (seq === undefined) message.answers = answers.concat(opened);
     var key = JSON.stringify(message);
     if (seq === undefined && key === form.last) return;
     form.last = key;
@@ -381,8 +410,9 @@ ${FRAME_QUESTION_SCRIPT}
     }
     post(message);
     // The host keeps the newest reading as the draft a redrawn body fills
-    // from: one that left words out is followed at once by one that keeps them.
-    if (withheld) {
+    // from: one that left words or opened texts out is followed at once by one
+    // that keeps them.
+    if (withheld || (seq !== undefined && opened.length > 0)) {
       form.last = "";
       readForm();
     }
@@ -424,6 +454,7 @@ ${FRAME_QUESTION_SCRIPT}
   // change to the body on screen (\`live\` true), which waits on the
   // question being typed in and takes back a field emptied to its proposal.
   function fillForm(answers, live) {
+    fillOpened(answers);
     var byName = {};
     questions().forEach(function (group) { byName[group.name] = group; });
     var touched = [];
@@ -694,6 +725,10 @@ ${FRAME_TAG_SCRIPT}
       document.addEventListener("input", watch, true);
       document.addEventListener("change", watch, true);
       document.addEventListener("change", focusWriteIn);
+      // A toggle never bubbles, so only a capturing listener hears one.
+      document.addEventListener("toggle", function (event) {
+        if (event.target && event.target.hasAttribute && event.target.hasAttribute("data-inf-fold")) readForm();
+      }, true);
       document.addEventListener("click", pickTradeoff);
       // A charted option's control is out of view; its mark shows the focus.
       document.addEventListener("focusin", tagTradeoffs);

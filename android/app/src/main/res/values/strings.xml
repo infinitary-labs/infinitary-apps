@@ -817,6 +817,7 @@
     <string name="cardAntigravityOwnFolderKeeps">Sign in once and %1$s moves into its own folder. Your Terminal\'s Antigravity sign-in stays as it is.</string>
     <string name="cardAntigravityOwnFolderKeepsThere">Sign in once with a pasted code and %1$s moves into its own folder there. That computer\'s Terminal sign-in stays as it is.</string>
     <string name="cardAntigravityOwnFolderMoved">It has its own Antigravity folder now</string>
+    <string name="cardAskChanged">Changed while this card waited</string>
     <string name="cardAskNoticeAskAgain">Ask again</string>
     <string name="cardAskNoticeCardRefused">Your first mate tried to answer with a card the app refused.</string>
     <string name="cardAskNoticeClosedCard">Your first mate showed you “%1$s” for it, then closed that card before you chose.</string>
@@ -826,6 +827,10 @@
     <string name="cardAskNoticeNothingSeen">The app saw no card or reply from your first mate for it.</string>
     <string name="cardAskNoticeQuoteLabel">Your message, %1$s</string>
     <string name="cardAskNoticeTitle">Your first mate may have missed your message</string>
+    <plurals name="cardAskShowAll">
+        <item quantity="one">Show the %1$s character</item>
+        <item quantity="other">Show all %1$s characters</item>
+    </plurals>
     <string name="cardAskedAutomation">Run by an automation</string>
     <string name="cardAskedChoseOn">You chose on “%1$s”</string>
     <string name="cardAskedFrom">From %1$s</string>
@@ -841,11 +846,17 @@
     <string name="cardAskedYouChose">You chose</string>
     <string name="cardAskedYouReplied">You replied</string>
     <string name="cardAskedYouSaid">You said</string>
+    <string name="cardAsksCrewmateHow">Each row is one call: the input it runs, then the crewmate\'s reason. Every row comes ticked; untick any you do not want to run.</string>
+    <string name="cardAsksCrewmateLead">The crewmate on “%2$s” asks to run these on %1$s.</string>
+    <string name="cardAsksFirstmateHow">Each row is one call: the input it runs, then your first mate\'s reason. Every row comes ticked; untick any you do not want to run.</string>
+    <string name="cardAsksFirstmateLead">Your first mate asks to run these on %1$s.</string>
     <string name="cardAsksMoreHow">They come up on a card of their own once you answer this one. None is dropped before you see it.</string>
     <plurals name="cardAsksMoreWaiting">
         <item quantity="one">%1$s more call waits</item>
         <item quantity="other">%1$s more calls wait</item>
     </plurals>
+    <string name="cardAsksPanelHow">Each row is one call: the input it runs, then why the panel needs it. Every row comes ticked; untick any you do not want to run.</string>
+    <string name="cardAsksPanelLead">Your panel “%1$s” asks to run these on %2$s.</string>
     <string name="cardBodyDrawingsOff">This card is too large to run its drawings, so they are off. Its words and pictures are below.</string>
     <string name="cardBodyFailed">Too many cards with drawings are open to draw this one.</string>
     <string name="cardBodyFrameTitle">%1$s body</string>

@@ -42,6 +42,7 @@
   "cardAntigravityOwnFolderKeeps": "Melde dich einmal an, dann wechselt {account} in einen eigenen Ordner. Die Antigravity-Anmeldung deines Terminals bleibt unverändert.",
   "cardAntigravityOwnFolderKeepsThere": "Melde dich einmal mit einem eingefügten Code an, dann wechselt {account} dort in einen eigenen Ordner. Die Terminal-Anmeldung dieses Computers bleibt unverändert.",
   "cardAntigravityOwnFolderMoved": "Es hat jetzt einen eigenen Antigravity-Ordner",
+  "cardAskChanged": "Geändert, während diese Karte wartete",
   "cardAskNoticeAskAgain": "Erneut fragen",
   "cardAskNoticeCardRefused": "Dein erster Offizier wollte mit einer Karte antworten, die die App abgelehnt hat.",
   "cardAskNoticeClosedCard": "Dein erster Offizier hat dir dafür „{title}“ gezeigt und diese Karte dann geschlossen, bevor du gewählt hast.",
@@ -51,6 +52,11 @@
   "cardAskNoticeNothingSeen": "Die App hat dafür keine Karte und keine Antwort deines ersten Offiziers gesehen.",
   "cardAskNoticeQuoteLabel": "Deine Nachricht, {time}",
   "cardAskNoticeTitle": "Dein erster Offizier hat deine Nachricht vielleicht übersehen",
+  "cardAskShowAll": {
+    "plural": "count",
+    "one": "{count} Zeichen anzeigen",
+    "other": "Alle {count} Zeichen anzeigen"
+  },
   "cardAskedAutomation": "Von einer Automatisierung ausgelöst",
   "cardAskedChoseOn": "Du hast auf „{card}“ gewählt",
   "cardAskedFrom": "Von {key}",
@@ -67,12 +73,18 @@
   "cardAskedYouChose": "Du hast gewählt",
   "cardAskedYouReplied": "Du hast geantwortet",
   "cardAskedYouSaid": "Du hast gesagt",
+  "cardAsksCrewmateHow": "Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann der Grund des Crewmitglieds. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.",
+  "cardAsksCrewmateLead": "Das Crewmitglied an „{task}“ möchte diese Aufrufe bei {place} ausführen.",
+  "cardAsksFirstmateHow": "Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann der Grund deines ersten Offiziers. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.",
+  "cardAsksFirstmateLead": "Dein erster Offizier möchte diese Aufrufe bei {place} ausführen.",
   "cardAsksMoreHow": "Sie erscheinen auf einer eigenen Karte, sobald du diese beantwortest. Keiner wird verworfen, bevor du ihn siehst.",
   "cardAsksMoreWaiting": {
     "plural": "count",
     "one": "{count} weiterer Aufruf wartet",
     "other": "{count} weitere Aufrufe warten"
   },
+  "cardAsksPanelHow": "Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann wofür das Panel ihn braucht. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.",
+  "cardAsksPanelLead": "Dein Panel „{panel}“ möchte diese Aufrufe bei {place} ausführen.",
   "cardBodyDrawingsOff": "Diese Karte ist zu groß, um ihre Zeichnungen auszuführen, deshalb sind sie aus. Ihre Wörter und Bilder stehen unten.",
   "cardBodyFailed": "Es sind zu viele Karten mit Zeichnungen offen, um diese zu zeichnen.",
   "cardBodyFrameTitle": "Inhalt von {title}",

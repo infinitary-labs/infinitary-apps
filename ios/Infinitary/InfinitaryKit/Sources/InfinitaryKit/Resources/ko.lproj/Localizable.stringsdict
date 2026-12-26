@@ -507,6 +507,20 @@
       <string>%1$ld개 답해야 함</string>
     </dict>
   </dict>
+  <key>cardAskShowAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld자 모두 보기</string>
+    </dict>
+  </dict>
   <key>cardAskedThrough</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

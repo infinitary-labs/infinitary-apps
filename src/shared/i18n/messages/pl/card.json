@@ -48,6 +48,7 @@
   "cardAntigravityOwnFolderKeeps": "Zaloguj się raz, a konto {account} przeniesie się do własnego folderu. Logowanie Antigravity w twoim Terminalu zostaje bez zmian.",
   "cardAntigravityOwnFolderKeepsThere": "Zaloguj się raz, wklejając kod, a konto {account} przeniesie się tam do własnego folderu. Logowanie w Terminalu tamtego komputera zostaje bez zmian.",
   "cardAntigravityOwnFolderMoved": "Ma już własny folder Antigravity",
+  "cardAskChanged": "Zmienione, gdy ta karta czekała",
   "cardAskNoticeAskAgain": "Zapytaj ponownie",
   "cardAskNoticeCardRefused": "Twój pierwszy oficer próbował odpowiedzieć kartą, którą aplikacja odrzuciła.",
   "cardAskNoticeClosedCard": "Twój pierwszy oficer pokazał ci w tej sprawie kartę „{title}”, a potem zamknął ją, zanim padł twój wybór.",
@@ -57,6 +58,13 @@
   "cardAskNoticeNothingSeen": "Aplikacja nie zauważyła w tej sprawie żadnej karty ani odpowiedzi od twojego pierwszego oficera.",
   "cardAskNoticeQuoteLabel": "Twoja wiadomość, {time}",
   "cardAskNoticeTitle": "Twój pierwszy oficer mógł przeoczyć twoją wiadomość",
+  "cardAskShowAll": {
+    "plural": "count",
+    "one": "Pokaż {count} znak",
+    "few": "Pokaż wszystkie {count} znaki",
+    "many": "Pokaż wszystkie {count} znaków",
+    "other": "Pokaż wszystkie {count} znaku"
+  },
   "cardAskedAutomation": "Uruchomione przez automatyzację",
   "cardAskedChoseOn": "Twój wybór na karcie „{card}”",
   "cardAskedFrom": "Z zadania {key}",
@@ -75,6 +83,10 @@
   "cardAskedYouChose": "Twój wybór",
   "cardAskedYouReplied": "Twoja odpowiedź",
   "cardAskedYouSaid": "Twoje słowa",
+  "cardAsksCrewmateHow": "Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód podany przez członka załogi. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.",
+  "cardAsksCrewmateLead": "Członek załogi pracujący nad „{task}” prosi o uruchomienie tych wywołań w {place}.",
+  "cardAsksFirstmateHow": "Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód podany przez pierwszego oficera. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.",
+  "cardAsksFirstmateLead": "Twój pierwszy oficer prosi o uruchomienie tych wywołań w {place}.",
   "cardAsksMoreHow": "Pojawią się na osobnej karcie, gdy odpowiesz na tę. Żadne nie zostanie pominięte, zanim je zobaczysz.",
   "cardAsksMoreWaiting": {
     "plural": "count",
@@ -83,6 +95,8 @@
     "many": "Czeka jeszcze {count} wywołań",
     "other": "Czeka jeszcze {count} wywołania"
   },
+  "cardAsksPanelHow": "Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód, dla którego panel go potrzebuje. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.",
+  "cardAsksPanelLead": "Twój panel „{panel}” prosi o uruchomienie tych wywołań w {place}.",
   "cardBodyDrawingsOff": "Ta karta jest zbyt duża, aby uruchomić jej rysunki, więc są wyłączone. Jej tekst i obrazy znajdziesz poniżej.",
   "cardBodyFailed": "Zbyt wiele kart z rysunkami jest otwartych, aby narysować tę.",
   "cardBodyFrameTitle": "Treść karty „{title}”",

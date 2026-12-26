@@ -1584,6 +1584,9 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     ),
   },
   "src/shared/writeAsk.ts": {
+    APPROVAL_ROW_LIMIT: physical(
+      "the next ask starts another card, so none is dropped; a click carries at most 256 answers",
+    ),
     WRITE_ASK_CAP: physical(
       "answered asks drop first; a waiting one that drops is refused at once; ask again",
     ),

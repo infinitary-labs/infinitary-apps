@@ -961,6 +961,7 @@
     <string name="cardAntigravityOwnFolderKeeps">سجّل الدخول مرة واحدة لينتقل %1$s إلى مجلده الخاص. يبقى تسجيل دخول Antigravity في الطرفية كما هو.</string>
     <string name="cardAntigravityOwnFolderKeepsThere">سجّل الدخول مرة واحدة برمز ملصق لينتقل %1$s إلى مجلده الخاص هناك. يبقى تسجيل دخول طرفية ذلك الحاسوب كما هو.</string>
     <string name="cardAntigravityOwnFolderMoved">أصبح له مجلد Antigravity خاص به الآن</string>
+    <string name="cardAskChanged">تغيّر أثناء انتظار هذه البطاقة</string>
     <string name="cardAskNoticeAskAgain">الطلب مجددًا</string>
     <string name="cardAskNoticeCardRefused">حاول نائب القبطان الرد ببطاقة رفضها التطبيق.</string>
     <string name="cardAskNoticeClosedCard">عرض عليك نائب القبطان «%1$s» من أجلها، ثم أغلق تلك البطاقة قبل أن تختار.</string>
@@ -970,6 +971,14 @@
     <string name="cardAskNoticeNothingSeen">لم يرَ التطبيق أي بطاقة أو رد من نائب القبطان من أجلها.</string>
     <string name="cardAskNoticeQuoteLabel">رسالتك، %1$s</string>
     <string name="cardAskNoticeTitle">ربما فات نائب القبطان رسالتك</string>
+    <plurals name="cardAskShowAll">
+        <item quantity="zero">عرض %1$s حرف</item>
+        <item quantity="one">عرض حرف واحد</item>
+        <item quantity="two">عرض الحرفين</item>
+        <item quantity="few">عرض كل الأحرف وعددها %1$s</item>
+        <item quantity="many">عرض كل الأحرف وعددها %1$s</item>
+        <item quantity="other">عرض كل الأحرف وعددها %1$s</item>
+    </plurals>
     <string name="cardAskedAutomation">شغّلته أتمتة</string>
     <string name="cardAskedChoseOn">اخترت في «%1$s»</string>
     <string name="cardAskedFrom">من %1$s</string>
@@ -989,6 +998,10 @@
     <string name="cardAskedYouChose">اخترت</string>
     <string name="cardAskedYouReplied">رددت</string>
     <string name="cardAskedYouSaid">قلت</string>
+    <string name="cardAsksCrewmateHow">كل صف هو استدعاء واحد: المدخلات التي يشغّلها، ثم سبب فرد الطاقم. تأتي كل الصفوف محددة؛ ألغِ تحديد ما لا تريد تشغيله.</string>
+    <string name="cardAsksCrewmateLead">يطلب فرد الطاقم الذي يعمل على «%2$s» تشغيل هذه الاستدعاءات على %1$s.</string>
+    <string name="cardAsksFirstmateHow">كل صف هو استدعاء واحد: المدخلات التي يشغّلها، ثم سبب نائب القبطان. تأتي كل الصفوف محددة؛ ألغِ تحديد ما لا تريد تشغيله.</string>
+    <string name="cardAsksFirstmateLead">يطلب نائب القبطان تشغيل هذه الاستدعاءات على %1$s.</string>
     <string name="cardAsksMoreHow">تظهر على بطاقة خاصة بها بمجرد أن تجيب على هذه البطاقة. لا يُسقَط أي منها قبل أن تراه.</string>
     <plurals name="cardAsksMoreWaiting">
         <item quantity="zero">لا تنتظر استدعاءات أخرى</item>
@@ -998,6 +1011,8 @@
         <item quantity="many">ينتظر %1$s استدعاءً آخر</item>
         <item quantity="other">ينتظر %1$s استدعاء آخر</item>
     </plurals>
+    <string name="cardAsksPanelHow">كل صف هو استدعاء واحد: المدخلات التي يشغّلها، ثم سبب حاجة اللوحة إليه. تأتي كل الصفوف محددة؛ ألغِ تحديد ما لا تريد تشغيله.</string>
+    <string name="cardAsksPanelLead">تطلب لوحتك «%1$s» تشغيل هذه الاستدعاءات على %2$s.</string>
     <string name="cardBodyDrawingsOff">هذه البطاقة أكبر من أن تُشغَّل رسومها، لذا أُوقفت. كلماتها وصورها في الأسفل.</string>
     <string name="cardBodyFailed">توجد بطاقات مفتوحة كثيرة فيها رسوم، فلا يمكن رسم هذه البطاقة.</string>
     <string name="cardBodyFrameTitle">نص %1$s</string>

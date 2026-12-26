@@ -26537,6 +26537,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `It has its own Antigravity folder now`;
   }
+  function cardAskChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تغيّر أثناء انتظار هذه البطاقة`;
+      case "cs":
+        return `Změněno, zatímco tato karta čekala`;
+      case "de":
+        return `Geändert, während diese Karte wartete`;
+      case "es":
+        return `Cambió mientras esta tarjeta esperaba`;
+      case "fr":
+        return `Modifié pendant que cette carte attendait`;
+      case "ja":
+        return `このカードが待っている間に変更`;
+      case "ko":
+        return `이 카드가 기다리는 동안 변경됨`;
+      case "pl":
+        return `Zmienione, gdy ta karta czekała`;
+      case "pt-BR":
+        return `Alterado enquanto este cartão esperava`;
+      case "ru":
+        return `Изменено, пока карточка ждала`;
+      case "vi":
+        return `Đã thay đổi trong lúc thẻ này chờ`;
+      case "zh-Hans":
+        return `在此卡片等待期间已更改`;
+      case "zh-Hant":
+        return `在此卡片等待期間已變更`;
+      case "en-XA":
+        return `[Çĥáñĝéð ŵĥîļé ţĥîš çáŕð ŵáîţéð ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Changed while this card waited‬`;
+    }
+    return `Changed while this card waited`;
+  }
   function cardAskNoticeAskAgain() {
     switch (currentLanguage()) {
       case "ar":
@@ -26853,6 +26888,138 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Your first mate may have missed your message‬`;
     }
     return `Your first mate may have missed your message`;
+  }
+  function cardAskShowAll(input2) {
+    const count = formatNumber(input2.count);
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input2.count)) {
+          case "zero":
+            return `عرض ${count} حرف`;
+          case "one":
+            return `عرض حرف واحد`;
+          case "two":
+            return `عرض الحرفين`;
+          case "few":
+            return `عرض كل الأحرف وعددها ${count}`;
+          case "many":
+            return `عرض كل الأحرف وعددها ${count}`;
+          default:
+            return `عرض كل الأحرف وعددها ${count}`;
+        }
+      case "cs":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Zobrazit ${count} znak`;
+          case "few":
+            return `Zobrazit všechny ${count} znaky`;
+          case "many":
+            return `Zobrazit všech ${count} znaku`;
+          default:
+            return `Zobrazit všech ${count} znaků`;
+        }
+      case "de":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `${count} Zeichen anzeigen`;
+          default:
+            return `Alle ${count} Zeichen anzeigen`;
+        }
+      case "es":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mostrar el ${count} carácter`;
+          case "many":
+            return `Mostrar los ${count} de caracteres`;
+          default:
+            return `Mostrar los ${count} caracteres`;
+        }
+      case "fr":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Afficher le ${count} caractère`;
+          case "many":
+            return `Afficher les ${count} de caractères`;
+          default:
+            return `Afficher les ${count} caractères`;
+        }
+      case "ja":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `全 ${count} 文字を表示`;
+        }
+      case "ko":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `${count}자 모두 보기`;
+        }
+      case "pl":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Pokaż ${count} znak`;
+          case "few":
+            return `Pokaż wszystkie ${count} znaki`;
+          case "many":
+            return `Pokaż wszystkie ${count} znaków`;
+          default:
+            return `Pokaż wszystkie ${count} znaku`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Mostrar o ${count} caractere`;
+          case "many":
+            return `Mostrar os ${count} de caracteres`;
+          default:
+            return `Mostrar os ${count} caracteres`;
+        }
+      case "ru":
+        switch (pluralCategory(input2.count)) {
+          case "one":
+            return `Показать весь ${count} символ`;
+          case "few":
+            return `Показать все ${count} символа`;
+          case "many":
+            return `Показать все ${count} символов`;
+          default:
+            return `Показать все ${count} символа`;
+        }
+      case "vi":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `Hiện tất cả ${count} ký tự`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `显示全部 ${count} 个字符`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input2.count)) {
+          default:
+            return `顯示全部 ${count} 個字元`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `[Šĥöŵ ţĥé ${count} çĥáŕáçţéŕ ~~~~~~~]`;
+          default:
+            return `[Šĥöŵ áļļ ${count} çĥáŕáçţéŕš ~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input2.count, "en")) {
+          case "one":
+            return `‮Show the ‬${count}‮ character‬`;
+          default:
+            return `‮Show all ‬${count}‮ characters‬`;
+        }
+    }
+    switch (pluralCategory(input2.count)) {
+      case "one":
+        return `Show the ${count} character`;
+      default:
+        return `Show all ${count} characters`;
+    }
   }
   function cardAskedAutomation() {
     switch (currentLanguage()) {
@@ -27374,6 +27541,77 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `You said`;
   }
+  function cardAsksFirstmateHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل صف هو استدعاء واحد: المدخلات التي يشغّلها، ثم سبب نائب القبطان. تأتي كل الصفوف محددة؛ ألغِ تحديد ما لا تريد تشغيله.`;
+      case "cs":
+        return `Každý řádek je jedno volání: vstup, se kterým se spustí, a pak důvod prvního důstojníka. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.`;
+      case "de":
+        return `Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann der Grund deines ersten Offiziers. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.`;
+      case "es":
+        return `Cada fila es una llamada: la entrada que ejecuta y luego el motivo de tu primer oficial. Todas las filas vienen marcadas; desmarca las que no quieras ejecutar.`;
+      case "fr":
+        return `Chaque ligne est un appel : l’entrée qu’il exécute, puis la raison de votre second. Toutes les lignes arrivent cochées ; décochez celles que vous ne voulez pas lancer.`;
+      case "ja":
+        return `各行は 1 回の呼び出しで、実行する入力と一等航海士の理由を示します。各行は最初からチェックされています。実行したくない行はチェックを外してください。`;
+      case "ko":
+        return `각 행은 한 번의 호출로, 실행할 입력과 일등항해사의 이유를 보여 줍니다. 모든 행은 체크된 상태로 옵니다. 실행하지 않을 행은 체크를 해제하세요.`;
+      case "pl":
+        return `Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód podany przez pierwszego oficera. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.`;
+      case "pt-BR":
+        return `Cada linha é uma chamada: a entrada que ela executa e depois o motivo do seu imediato. Todas as linhas vêm marcadas; desmarque as que você não quer executar.`;
+      case "ru":
+        return `Каждая строка — один вызов: данные, с которыми он выполняется, затем причина старпома. Во всех строках стоят галочки; снимите их там, где выполнять не нужно.`;
+      case "vi":
+        return `Mỗi dòng là một lệnh gọi: dữ liệu đầu vào mà nó chạy, rồi đến lý do của thuyền phó. Mọi dòng đều được chọn sẵn; hãy bỏ chọn bất kỳ dòng nào bạn không muốn chạy.`;
+      case "zh-Hans":
+        return `每一行是一次调用：先是它运行的输入，然后是大副的理由。每一行默认已勾选；取消勾选你不想运行的行。`;
+      case "zh-Hant":
+        return `每一列是一次呼叫：先是它執行的輸入，然後是大副的理由。每一列預設已勾選；取消勾選你不想執行的列。`;
+      case "en-XA":
+        return `[Éáçĥ ŕöŵ îš öñé çáļļ: ţĥé îñþûţ îţ ŕûñš, ţĥéñ ýöûŕ ƒîŕšţ ɱáţé'š ŕéášöñ. Éṽéŕý ŕöŵ çöɱéš ţîçķéð; ûñţîçķ áñý ýöû ðö ñöţ ŵáñţ ţö ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each row is one call: the input it runs, then your first mate's reason. Every row comes ticked; untick any you do not want to run.‬`;
+    }
+    return `Each row is one call: the input it runs, then your first mate's reason. Every row comes ticked; untick any you do not want to run.`;
+  }
+  function cardAsksFirstmateLead(input2) {
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب نائب القبطان تشغيل هذه الاستدعاءات على ${place}.`;
+      case "cs":
+        return `Váš první důstojník žádá o spuštění těchto volání v ${place}.`;
+      case "de":
+        return `Dein erster Offizier möchte diese Aufrufe bei ${place} ausführen.`;
+      case "es":
+        return `Tu primer oficial pide ejecutar estas llamadas en ${place}.`;
+      case "fr":
+        return `Votre second demande à lancer ces appels sur ${place}.`;
+      case "ja":
+        return `一等航海士が ${place} でこれらの実行を求めています。`;
+      case "ko":
+        return `일등항해사가 ${place}에서 다음 호출을 실행하려고 합니다.`;
+      case "pl":
+        return `Twój pierwszy oficer prosi o uruchomienie tych wywołań w ${place}.`;
+      case "pt-BR":
+        return `Seu imediato pede para executar estas chamadas em ${place}.`;
+      case "ru":
+        return `Ваш старпом просит выполнить эти вызовы в ${place}.`;
+      case "vi":
+        return `Thuyền phó của bạn xin chạy các lệnh gọi này trên ${place}.`;
+      case "zh-Hans":
+        return `你的大副请求在 ${place} 上运行这些调用。`;
+      case "zh-Hant":
+        return `你的大副請求在 ${place} 上執行這些呼叫。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ášķš ţö ŕûñ ţĥéšé öñ ${place}. ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate asks to run these on ‬${place}‮.‬`;
+    }
+    return `Your first mate asks to run these on ${place}.`;
+  }
   function cardAsksMoreHow() {
     switch (currentLanguage()) {
       case "ar":
@@ -27540,6 +27778,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
       default:
         return `${count} more calls wait`;
     }
+  }
+  function cardAsksPanelHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل صف هو استدعاء واحد: المدخلات التي يشغّلها، ثم سبب حاجة اللوحة إليه. تأتي كل الصفوف محددة؛ ألغِ تحديد ما لا تريد تشغيله.`;
+      case "cs":
+        return `Každý řádek je jedno volání: vstup, se kterým se spustí, a pak proč ho panel potřebuje. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.`;
+      case "de":
+        return `Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann wofür das Panel ihn braucht. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.`;
+      case "es":
+        return `Cada fila es una llamada: la entrada que ejecuta y luego por qué la necesita el panel. Todas las filas vienen marcadas; desmarca las que no quieras ejecutar.`;
+      case "fr":
+        return `Chaque ligne est un appel : l’entrée qu’il exécute, puis pourquoi le panneau en a besoin. Toutes les lignes arrivent cochées ; décochez celles que vous ne voulez pas lancer.`;
+      case "ja":
+        return `各行は 1 回の呼び出しで、実行する入力とパネルがそれを必要とする理由を示します。各行は最初からチェックされています。実行したくない行はチェックを外してください。`;
+      case "ko":
+        return `각 행은 한 번의 호출로, 실행할 입력과 패널에 필요한 이유를 보여 줍니다. 모든 행은 체크된 상태로 옵니다. 실행하지 않을 행은 체크를 해제하세요.`;
+      case "pl":
+        return `Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód, dla którego panel go potrzebuje. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.`;
+      case "pt-BR":
+        return `Cada linha é uma chamada: a entrada que ela executa e depois por que o painel precisa dela. Todas as linhas vêm marcadas; desmarque as que você não quer executar.`;
+      case "ru":
+        return `Каждая строка — один вызов: данные, с которыми он выполняется, затем зачем он нужен панели. Во всех строках стоят галочки; снимите их там, где выполнять не нужно.`;
+      case "vi":
+        return `Mỗi dòng là một lệnh gọi: dữ liệu đầu vào mà nó chạy, rồi đến lý do bảng cần nó. Mọi dòng đều được chọn sẵn; hãy bỏ chọn bất kỳ dòng nào bạn không muốn chạy.`;
+      case "zh-Hans":
+        return `每一行是一次调用：先是它运行的输入，然后是面板需要它的原因。每一行默认已勾选；取消勾选你不想运行的行。`;
+      case "zh-Hant":
+        return `每一列是一次呼叫：先是它執行的輸入，然後是面板需要它的原因。每一列預設已勾選；取消勾選你不想執行的列。`;
+      case "en-XA":
+        return `[Éáçĥ ŕöŵ îš öñé çáļļ: ţĥé îñþûţ îţ ŕûñš, ţĥéñ ŵĥý ţĥé þáñéļ ñééðš îţ. Éṽéŕý ŕöŵ çöɱéš ţîçķéð; ûñţîçķ áñý ýöû ðö ñöţ ŵáñţ ţö ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each row is one call: the input it runs, then why the panel needs it. Every row comes ticked; untick any you do not want to run.‬`;
+    }
+    return `Each row is one call: the input it runs, then why the panel needs it. Every row comes ticked; untick any you do not want to run.`;
+  }
+  function cardAsksPanelLead(input2) {
+    const panel = input2.panel;
+    const place = input2.place;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تطلب لوحتك «${panel}» تشغيل هذه الاستدعاءات على ${place}.`;
+      case "cs":
+        return `Váš panel „${panel}“ žádá o spuštění těchto volání v ${place}.`;
+      case "de":
+        return `Dein Panel „${panel}“ möchte diese Aufrufe bei ${place} ausführen.`;
+      case "es":
+        return `Tu panel «${panel}» pide ejecutar estas llamadas en ${place}.`;
+      case "fr":
+        return `Votre panneau « ${panel} » demande à lancer ces appels sur ${place}.`;
+      case "ja":
+        return `パネル「${panel}」が ${place} でこれらの実行を求めています。`;
+      case "ko":
+        return `패널 "${panel}"이(가) ${place}에서 다음 호출을 실행하려고 합니다.`;
+      case "pl":
+        return `Twój panel „${panel}” prosi o uruchomienie tych wywołań w ${place}.`;
+      case "pt-BR":
+        return `Seu painel “${panel}” pede para executar estas chamadas em ${place}.`;
+      case "ru":
+        return `Ваша панель «${panel}» просит выполнить эти вызовы в ${place}.`;
+      case "vi":
+        return `Bảng “${panel}” của bạn xin chạy các lệnh gọi này trên ${place}.`;
+      case "zh-Hans":
+        return `你的面板“${panel}”请求在 ${place} 上运行这些调用。`;
+      case "zh-Hant":
+        return `你的面板「${panel}」請求在 ${place} 上執行這些呼叫。`;
+      case "en-XA":
+        return `[Ýöûŕ þáñéļ “${panel}” ášķš ţö ŕûñ ţĥéšé öñ ${place}. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your panel “‬${panel}‮” asks to run these on ‬${place}‮.‬`;
+    }
+    return `Your panel “${panel}” asks to run these on ${place}.`;
   }
   function cardBodyDrawingsOff() {
     switch (currentLanguage()) {
@@ -347427,6 +347737,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAntigravityOwnFolderKeeps,
     cardAntigravityOwnFolderKeepsThere,
     cardAntigravityOwnFolderMoved,
+    cardAskChanged,
     cardAskNoticeAskAgain,
     cardAskNoticeCardRefused,
     cardAskNoticeClosedCard,
@@ -347436,6 +347747,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAskNoticeNothingSeen,
     cardAskNoticeQuoteLabel,
     cardAskNoticeTitle,
+    cardAskShowAll,
     cardAskedAutomation,
     cardAskedChoseOn,
     cardAskedFrom,
@@ -347448,8 +347760,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAskedYouChose,
     cardAskedYouReplied,
     cardAskedYouSaid,
+    cardAsksFirstmateHow,
+    cardAsksFirstmateLead,
     cardAsksMoreHow,
     cardAsksMoreWaiting,
+    cardAsksPanelHow,
+    cardAsksPanelLead,
     cardBodyDrawingsOff,
     cardBodyFailed,
     cardBodyFrameTitle,
@@ -356260,6 +356576,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAntigravityOwnFolderKeeps": ["account"],
     "cardAntigravityOwnFolderKeepsThere": ["account"],
     "cardAntigravityOwnFolderMoved": [],
+    "cardAskChanged": [],
     "cardAskNoticeAskAgain": [],
     "cardAskNoticeCardRefused": [],
     "cardAskNoticeClosedCard": ["title"],
@@ -356269,6 +356586,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAskNoticeNothingSeen": [],
     "cardAskNoticeQuoteLabel": ["time"],
     "cardAskNoticeTitle": [],
+    "cardAskShowAll": ["count"],
     "cardAskedAutomation": [],
     "cardAskedChoseOn": ["card"],
     "cardAskedFrom": ["key"],
@@ -356281,8 +356599,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAskedYouChose": [],
     "cardAskedYouReplied": [],
     "cardAskedYouSaid": [],
+    "cardAsksFirstmateHow": [],
+    "cardAsksFirstmateLead": ["place"],
     "cardAsksMoreHow": [],
     "cardAsksMoreWaiting": ["count"],
+    "cardAsksPanelHow": [],
+    "cardAsksPanelLead": ["panel", "place"],
     "cardBodyDrawingsOff": [],
     "cardBodyFailed": [],
     "cardBodyFrameTitle": ["title"],
@@ -364743,6 +365065,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const CARD_MAX_ANSWERS = 256;
   const CARD_MAX_ANSWER_VALUES = 256;
   const CARD_ANSWER_NAME_MAX = 200;
+  const OPENED_TEXT_ANSWER = "inf-opened:";
   const CARD_ANSWER_TEXT_MAX = 16384;
   const CARD_ANSWERS_MAX_BYTES = 64 * 1024;
   `The card's answers must be JSON no larger than ${servedNumber(CARD_ANSWERS_MAX_BYTES)} bytes.`;
@@ -369014,6 +369337,28 @@ ${FRAME_QUESTION_SCRIPT}
     var steps = askable().length;
     if (steps !== form.steps) readForm(undefined, steps);
   }
+  // The texts opened in the body (details[data-inf-fold]), as entries of the
+  // draft beside its questions; one closed again says so, so the draft drops it.
+  function openedTexts() {
+    var entries = [];
+    document.querySelectorAll("details[data-inf-fold]").forEach(function (text) {
+      var name = OPENED + text.getAttribute("data-inf-fold");
+      if (name.length > NAME_MAX || (!text.open && !form.opened[name])) return;
+      form.opened[name] = true;
+      entries.push({ name: name, values: text.open ? ["open"] : [], changed: text.open });
+    });
+    return entries;
+  }
+  function fillOpened(answers) {
+    var values = {};
+    answers.forEach(function (answer) {
+      if (answer && typeof answer.name === "string" && answer.name.indexOf(OPENED) === 0 && Array.isArray(answer.values)) values[answer.name] = answer.values;
+    });
+    document.querySelectorAll("details[data-inf-fold]").forEach(function (text) {
+      var opened = values[OPENED + text.getAttribute("data-inf-fold")];
+      if (opened) text.open = opened.length > 0;
+    });
+  }
   function readForm(seq, steps) {
     var answers = [];
     var answered = 0;
@@ -369039,6 +369384,8 @@ ${FRAME_QUESTION_SCRIPT}
     });
     form.steps = steps === undefined ? askable(groups).length : steps;
     var message = { type: "answers", answered: answered, of: answers.length, steps: form.steps, changed: changed, picked: picked, defaults: defaults, answers: answers };
+    var opened = openedTexts().slice(0, ANSWERS_MAX - answers.length);
+    if (seq === undefined) message.answers = answers.concat(opened);
     var key = JSON.stringify(message);
     if (seq === undefined && key === form.last) return;
     form.last = key;
@@ -369056,8 +369403,9 @@ ${FRAME_QUESTION_SCRIPT}
     }
     post(message);
     // The host keeps the newest reading as the draft a redrawn body fills
-    // from: one that left words out is followed at once by one that keeps them.
-    if (withheld) {
+    // from: one that left words or opened texts out is followed at once by one
+    // that keeps them.
+    if (withheld || (seq !== undefined && opened.length > 0)) {
       form.last = "";
       readForm();
     }
@@ -369099,6 +369447,7 @@ ${FRAME_QUESTION_SCRIPT}
   // change to the body on screen (\`live\` true), which waits on the
   // question being typed in and takes back a field emptied to its proposal.
   function fillForm(answers, live) {
+    fillOpened(answers);
     var byName = {};
     questions().forEach(function (group) { byName[group.name] = group; });
     var touched = [];
@@ -369369,6 +369718,10 @@ ${FRAME_TAG_SCRIPT}
       document.addEventListener("input", watch, true);
       document.addEventListener("change", watch, true);
       document.addEventListener("change", focusWriteIn);
+      // A toggle never bubbles, so only a capturing listener hears one.
+      document.addEventListener("toggle", function (event) {
+        if (event.target && event.target.hasAttribute && event.target.hasAttribute("data-inf-fold")) readForm();
+      }, true);
       document.addEventListener("click", pickTradeoff);
       // A charted option's control is out of view; its mark shows the focus.
       document.addEventListener("focusin", tagTradeoffs);
@@ -371585,6 +371938,9 @@ ${FRAME_PRIVATE_FINDER}
   const FRAME_BRIDGE_SCRIPT = `${CLASSIC_WEBRTC_GUARD}(function () {
   var VERSION = ${FRAME_BRIDGE_VERSION};
   var LABEL_MAX = ${CARD_QUESTION_LABEL_MAX};
+  var ANSWERS_MAX = ${CARD_MAX_ANSWERS};
+  var NAME_MAX = ${CARD_ANSWER_NAME_MAX};
+  var OPENED = ${JSON.stringify(OPENED_TEXT_ANSWER)};
   var QUESTIONS_MAX_BYTES = ${CARD_QUESTIONS_MAX_BYTES};
   var WRITTEN_MAX = ${CARD_WRITTEN_MAX};
   var WRITTEN_COUNT_FROM = ${Math.ceil(COMPOSER_COUNT_FROM * CARD_WRITTEN_MAX)};
@@ -371607,7 +371963,7 @@ ${FRAME_PRIVATE_FINDER}
   var documentId = Date.now().toString(36) + Math.random().toString(36).slice(2);
   var capped = new WeakSet();
   var theme = document.documentElement.getAttribute("data-theme") || "dark";
-  var form = { on: false, locked: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), counts: new WeakMap(), current: null };
+  var form = { on: false, locked: false, fill: null, filling: false, applying: false, staged: {}, appliers: {}, waiting: {}, unshown: {}, touched: {}, opened: {}, first: new WeakMap(), last: "", steps: undefined, fields: new WeakMap(), counts: new WeakMap(), current: null };
   var KEY_IN_TEXT = new RegExp(${JSON.stringify(`${TASK_KEY_IN_TEXT}|${KNOWLEDGE_ID_IN_TEXT}`)}, "g");
   var UNLINKED = "a, button, summary, input, select, option, textarea, script, style, svg, [role=button], [data-inf-action], [data-inf-draft], [contenteditable]";
   var ADDRESS_IN_TEXT = new RegExp(${JSON.stringify(URL_IN_TEXT)}, "gi");
@@ -379675,6 +380031,20 @@ a:hover {
   dl.inf-ask-input { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); }
   .inf-ask-input dt { color: var(--fg-3); }
   .inf-ask-input dd { margin: 0; overflow-wrap: anywhere; }
+  /* Fields inside a field, and a list's items, step in behind a hairline. */
+  .inf-ask-input dl { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--space-3); margin: 0; }
+  ul.inf-ask-input, .inf-ask-input ul { list-style: none; }
+  .inf-ask-input ul { margin: 0; padding: 0; }
+  .inf-ask-input li { margin: 0; }
+  .inf-ask-input :is(dd, li) > dl { padding-inline-start: var(--space-2); border-inline-start: 1px solid var(--line-1); }
+  .inf-ask-input li + li:has(> :is(dl, ul)) { margin-top: var(--space-1); }
+  /* A long value shows its first two lines and opens in place, its opener in the interface's face. */
+  .inf-ask-long { border: 0; padding: 0; margin: 0; }
+  .inf-ask-long > summary { display: block; }
+  .inf-ask-long > summary::before { content: none; }
+  .inf-ask-start { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--fg-1); }
+  :is(.inf-ask-all, .inf-ask-less) { font-family: var(--font-ui); color: var(--accent); }
+  .inf-ask-long:not([open]) .inf-ask-less, .inf-ask-long[open] :is(.inf-ask-start, .inf-ask-all) { display: none; }
   /* A consent card's rows (ConsentDialog.prompt.md, "On a card"): what is added, a label beside
      each value; a panel's permission lines under its name; one quiet line under the rows and
      Full details folded below it, borderless. */

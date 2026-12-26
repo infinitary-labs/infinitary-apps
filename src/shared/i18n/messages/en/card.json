@@ -42,6 +42,7 @@
   "cardAntigravityOwnFolderKeeps": "Sign in once and {account} moves into its own folder. Your Terminal's Antigravity sign-in stays as it is.",
   "cardAntigravityOwnFolderKeepsThere": "Sign in once with a pasted code and {account} moves into its own folder there. That computer's Terminal sign-in stays as it is.",
   "cardAntigravityOwnFolderMoved": "It has its own Antigravity folder now",
+  "cardAskChanged": "Changed while this card waited",
   "cardAskNoticeAskAgain": "Ask again",
   "cardAskNoticeCardRefused": "Your first mate tried to answer with a card the app refused.",
   "cardAskNoticeClosedCard": "Your first mate showed you “{title}” for it, then closed that card before you chose.",
@@ -51,6 +52,11 @@
   "cardAskNoticeNothingSeen": "The app saw no card or reply from your first mate for it.",
   "cardAskNoticeQuoteLabel": "Your message, {time}",
   "cardAskNoticeTitle": "Your first mate may have missed your message",
+  "cardAskShowAll": {
+    "plural": "count",
+    "one": "Show the {count} character",
+    "other": "Show all {count} characters"
+  },
   "cardAskedAutomation": "Run by an automation",
   "cardAskedChoseOn": "You chose on “{card}”",
   "cardAskedFrom": "From {key}",
@@ -67,12 +73,18 @@
   "cardAskedYouChose": "You chose",
   "cardAskedYouReplied": "You replied",
   "cardAskedYouSaid": "You said",
+  "cardAsksCrewmateHow": "Each row is one call: the input it runs, then the crewmate's reason. Every row comes ticked; untick any you do not want to run.",
+  "cardAsksCrewmateLead": "The crewmate on “{task}” asks to run these on {place}.",
+  "cardAsksFirstmateHow": "Each row is one call: the input it runs, then your first mate's reason. Every row comes ticked; untick any you do not want to run.",
+  "cardAsksFirstmateLead": "Your first mate asks to run these on {place}.",
   "cardAsksMoreHow": "They come up on a card of their own once you answer this one. None is dropped before you see it.",
   "cardAsksMoreWaiting": {
     "plural": "count",
     "one": "{count} more call waits",
     "other": "{count} more calls wait"
   },
+  "cardAsksPanelHow": "Each row is one call: the input it runs, then why the panel needs it. Every row comes ticked; untick any you do not want to run.",
+  "cardAsksPanelLead": "Your panel “{panel}” asks to run these on {place}.",
   "cardBodyDrawingsOff": "This card is too large to run its drawings, so they are off. Its words and pictures are below.",
   "cardBodyFailed": "Too many cards with drawings are open to draw this one.",
   "cardBodyFrameTitle": "{title} body",

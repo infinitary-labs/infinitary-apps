@@ -45,6 +45,7 @@
   "cardAntigravityOwnFolderKeeps": "Inicia sesión una vez y {account} pasará a su propia carpeta. El inicio de sesión de Antigravity de tu Terminal sigue igual.",
   "cardAntigravityOwnFolderKeepsThere": "Inicia sesión una vez con un código pegado y {account} pasará a su propia carpeta allí. El inicio de sesión del Terminal de ese equipo sigue igual.",
   "cardAntigravityOwnFolderMoved": "Ahora tiene su propia carpeta de Antigravity",
+  "cardAskChanged": "Cambió mientras esta tarjeta esperaba",
   "cardAskNoticeAskAgain": "Volver a preguntar",
   "cardAskNoticeCardRefused": "Tu primer oficial intentó responder con una tarjeta que la app rechazó.",
   "cardAskNoticeClosedCard": "Tu primer oficial te mostró «{title}» para él y luego cerró esa tarjeta antes de que eligieras.",
@@ -54,6 +55,12 @@
   "cardAskNoticeNothingSeen": "La app no vio ninguna tarjeta ni respuesta de tu primer oficial para él.",
   "cardAskNoticeQuoteLabel": "Tu mensaje, {time}",
   "cardAskNoticeTitle": "Puede que tu primer oficial no haya visto tu mensaje",
+  "cardAskShowAll": {
+    "plural": "count",
+    "one": "Mostrar el {count} carácter",
+    "many": "Mostrar los {count} de caracteres",
+    "other": "Mostrar los {count} caracteres"
+  },
   "cardAskedAutomation": "Ejecutado por una automatización",
   "cardAskedChoseOn": "Elegiste en «{card}»",
   "cardAskedFrom": "De {key}",
@@ -71,6 +78,10 @@
   "cardAskedYouChose": "Elegiste",
   "cardAskedYouReplied": "Respondiste",
   "cardAskedYouSaid": "Dijiste",
+  "cardAsksCrewmateHow": "Cada fila es una llamada: la entrada que ejecuta y luego el motivo del tripulante. Todas las filas vienen marcadas; desmarca las que no quieras ejecutar.",
+  "cardAsksCrewmateLead": "El tripulante de «{task}» pide ejecutar estas llamadas en {place}.",
+  "cardAsksFirstmateHow": "Cada fila es una llamada: la entrada que ejecuta y luego el motivo de tu primer oficial. Todas las filas vienen marcadas; desmarca las que no quieras ejecutar.",
+  "cardAsksFirstmateLead": "Tu primer oficial pide ejecutar estas llamadas en {place}.",
   "cardAsksMoreHow": "Aparecen en una tarjeta propia en cuanto respondas esta. Ninguna se descarta antes de que la veas.",
   "cardAsksMoreWaiting": {
     "plural": "count",
@@ -78,6 +89,8 @@
     "many": "{count} llamadas más esperan",
     "other": "{count} llamadas más esperan"
   },
+  "cardAsksPanelHow": "Cada fila es una llamada: la entrada que ejecuta y luego por qué la necesita el panel. Todas las filas vienen marcadas; desmarca las que no quieras ejecutar.",
+  "cardAsksPanelLead": "Tu panel «{panel}» pide ejecutar estas llamadas en {place}.",
   "cardBodyDrawingsOff": "Esta tarjeta es demasiado grande para ejecutar sus dibujos, así que están desactivados. Sus palabras e imágenes están abajo.",
   "cardBodyFailed": "Hay demasiadas tarjetas con dibujos abiertas para dibujar esta.",
   "cardBodyFrameTitle": "Cuerpo de {title}",

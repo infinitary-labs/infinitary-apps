@@ -711,6 +711,7 @@ public enum PhoneMessages {
     public static func `cardAntigravityOwnFolderKeeps`(`account`: String) -> String { PhoneWords.format("cardAntigravityOwnFolderKeeps", [`account`]) }
     public static func `cardAntigravityOwnFolderKeepsThere`(`account`: String) -> String { PhoneWords.format("cardAntigravityOwnFolderKeepsThere", [`account`]) }
     public static func `cardAntigravityOwnFolderMoved`() -> String { PhoneWords.format("cardAntigravityOwnFolderMoved", []) }
+    public static func `cardAskChanged`() -> String { PhoneWords.format("cardAskChanged", []) }
     public static func `cardAskNoticeAskAgain`() -> String { PhoneWords.format("cardAskNoticeAskAgain", []) }
     public static func `cardAskNoticeCardRefused`() -> String { PhoneWords.format("cardAskNoticeCardRefused", []) }
     public static func `cardAskNoticeClosedCard`(`title`: String) -> String { PhoneWords.format("cardAskNoticeClosedCard", [`title`]) }
@@ -720,6 +721,7 @@ public enum PhoneMessages {
     public static func `cardAskNoticeNothingSeen`() -> String { PhoneWords.format("cardAskNoticeNothingSeen", []) }
     public static func `cardAskNoticeQuoteLabel`(`time`: String) -> String { PhoneWords.format("cardAskNoticeQuoteLabel", [`time`]) }
     public static func `cardAskNoticeTitle`() -> String { PhoneWords.format("cardAskNoticeTitle", []) }
+    public static func `cardAskShowAll`(`count`: Int) -> String { PhoneWords.format("cardAskShowAll", [`count`]) }
     public static func `cardAskedAutomation`() -> String { PhoneWords.format("cardAskedAutomation", []) }
     public static func `cardAskedChoseOn`(`card`: String) -> String { PhoneWords.format("cardAskedChoseOn", [`card`]) }
     public static func `cardAskedFrom`(`key`: String) -> String { PhoneWords.format("cardAskedFrom", [`key`]) }
@@ -732,8 +734,14 @@ public enum PhoneMessages {
     public static func `cardAskedYouChose`() -> String { PhoneWords.format("cardAskedYouChose", []) }
     public static func `cardAskedYouReplied`() -> String { PhoneWords.format("cardAskedYouReplied", []) }
     public static func `cardAskedYouSaid`() -> String { PhoneWords.format("cardAskedYouSaid", []) }
+    public static func `cardAsksCrewmateHow`() -> String { PhoneWords.format("cardAsksCrewmateHow", []) }
+    public static func `cardAsksCrewmateLead`(`place`: String, `task`: String) -> String { PhoneWords.format("cardAsksCrewmateLead", [`place`, `task`]) }
+    public static func `cardAsksFirstmateHow`() -> String { PhoneWords.format("cardAsksFirstmateHow", []) }
+    public static func `cardAsksFirstmateLead`(`place`: String) -> String { PhoneWords.format("cardAsksFirstmateLead", [`place`]) }
     public static func `cardAsksMoreHow`() -> String { PhoneWords.format("cardAsksMoreHow", []) }
     public static func `cardAsksMoreWaiting`(`count`: Int) -> String { PhoneWords.format("cardAsksMoreWaiting", [`count`]) }
+    public static func `cardAsksPanelHow`() -> String { PhoneWords.format("cardAsksPanelHow", []) }
+    public static func `cardAsksPanelLead`(`panel`: String, `place`: String) -> String { PhoneWords.format("cardAsksPanelLead", [`panel`, `place`]) }
     public static func `cardBodyDrawingsOff`() -> String { PhoneWords.format("cardBodyDrawingsOff", []) }
     public static func `cardBodyFailed`() -> String { PhoneWords.format("cardBodyFailed", []) }
     public static func `cardBodyFrameTitle`(`title`: String) -> String { PhoneWords.format("cardBodyFrameTitle", [`title`]) }
@@ -10959,6 +10967,7 @@ extension PhoneWords {
         "cardAntigravityOwnFolderKeeps": ["account"],
         "cardAntigravityOwnFolderKeepsThere": ["account"],
         "cardAntigravityOwnFolderMoved": [],
+        "cardAskChanged": [],
         "cardAskNoticeAskAgain": [],
         "cardAskNoticeCardRefused": [],
         "cardAskNoticeClosedCard": ["title"],
@@ -10968,6 +10977,7 @@ extension PhoneWords {
         "cardAskNoticeNothingSeen": [],
         "cardAskNoticeQuoteLabel": ["time"],
         "cardAskNoticeTitle": [],
+        "cardAskShowAll": ["count"],
         "cardAskedAutomation": [],
         "cardAskedChoseOn": ["card"],
         "cardAskedFrom": ["key"],
@@ -10980,8 +10990,14 @@ extension PhoneWords {
         "cardAskedYouChose": [],
         "cardAskedYouReplied": [],
         "cardAskedYouSaid": [],
+        "cardAsksCrewmateHow": [],
+        "cardAsksCrewmateLead": ["place", "task"],
+        "cardAsksFirstmateHow": [],
+        "cardAsksFirstmateLead": ["place"],
         "cardAsksMoreHow": [],
         "cardAsksMoreWaiting": ["count"],
+        "cardAsksPanelHow": [],
+        "cardAsksPanelLead": ["panel", "place"],
         "cardBodyDrawingsOff": [],
         "cardBodyFailed": [],
         "cardBodyFrameTitle": ["title"],
@@ -20535,6 +20551,7 @@ extension PhoneWords {
         "cardAfterMergeWait": "count",
         "cardAnswersDefaults": "count",
         "cardAnswersToAnswer": "count",
+        "cardAskShowAll": "count",
         "cardAskedThrough": "count",
         "cardAsksMoreWaiting": "count",
         "cardBrowserFullOpen": "count",

@@ -670,6 +670,7 @@
 "cardAntigravityOwnFolderKeeps" = "Đăng nhập một lần và %1$@ sẽ chuyển sang thư mục riêng của nó. Đăng nhập Antigravity của Terminal vẫn giữ nguyên.";
 "cardAntigravityOwnFolderKeepsThere" = "Đăng nhập một lần bằng mã đã dán và %1$@ sẽ chuyển sang thư mục riêng ở đó. Đăng nhập Terminal trên máy tính đó vẫn giữ nguyên.";
 "cardAntigravityOwnFolderMoved" = "Tài khoản này giờ đã có thư mục Antigravity riêng";
+"cardAskChanged" = "Đã thay đổi trong lúc thẻ này chờ";
 "cardAskNoticeAskAgain" = "Hỏi lại";
 "cardAskNoticeCardRefused" = "Thuyền phó của bạn đã cố trả lời bằng một thẻ nhưng ứng dụng không chấp nhận.";
 "cardAskNoticeClosedCard" = "Thuyền phó của bạn đã hiện thẻ “%1$@” cho tin nhắn đó, rồi đóng thẻ lại trước khi bạn chọn.";
@@ -690,7 +691,13 @@
 "cardAskedYouChose" = "Bạn đã chọn";
 "cardAskedYouReplied" = "Bạn đã trả lời";
 "cardAskedYouSaid" = "Bạn đã nói";
+"cardAsksCrewmateHow" = "Mỗi dòng là một lệnh gọi: dữ liệu đầu vào mà nó chạy, rồi đến lý do của thủy thủ. Mọi dòng đều được chọn sẵn; hãy bỏ chọn bất kỳ dòng nào bạn không muốn chạy.";
+"cardAsksCrewmateLead" = "Thủy thủ đang làm “%2$@” xin chạy các lệnh gọi này trên %1$@.";
+"cardAsksFirstmateHow" = "Mỗi dòng là một lệnh gọi: dữ liệu đầu vào mà nó chạy, rồi đến lý do của thuyền phó. Mọi dòng đều được chọn sẵn; hãy bỏ chọn bất kỳ dòng nào bạn không muốn chạy.";
+"cardAsksFirstmateLead" = "Thuyền phó của bạn xin chạy các lệnh gọi này trên %1$@.";
 "cardAsksMoreHow" = "Chúng sẽ xuất hiện trên thẻ riêng sau khi bạn trả lời thẻ này. Không có lệnh gọi nào bị bỏ qua trước khi bạn xem.";
+"cardAsksPanelHow" = "Mỗi dòng là một lệnh gọi: dữ liệu đầu vào mà nó chạy, rồi đến lý do bảng cần nó. Mọi dòng đều được chọn sẵn; hãy bỏ chọn bất kỳ dòng nào bạn không muốn chạy.";
+"cardAsksPanelLead" = "Bảng “%1$@” của bạn xin chạy các lệnh gọi này trên %2$@.";
 "cardBodyDrawingsOff" = "Thẻ này quá lớn để chạy phần hình vẽ nên phần hình vẽ đã tắt. Chữ và ảnh của thẻ ở bên dưới.";
 "cardBodyFailed" = "Đang mở quá nhiều thẻ có hình vẽ nên không thể vẽ thẻ này.";
 "cardBodyFrameTitle" = "Nội dung %1$@";

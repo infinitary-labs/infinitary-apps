@@ -48,6 +48,7 @@
   "cardAntigravityOwnFolderKeeps": "Stačí se jednou přihlásit a účet {account} se přesune do vlastní složky. Přihlášení k Antigravity ve vašem Terminálu zůstane, jak je.",
   "cardAntigravityOwnFolderKeepsThere": "Stačí se jednou přihlásit vloženým kódem a účet {account} se tam přesune do vlastní složky. Přihlášení v Terminálu na tom počítači zůstane, jak je.",
   "cardAntigravityOwnFolderMoved": "Teď má vlastní složku Antigravity",
+  "cardAskChanged": "Změněno, zatímco tato karta čekala",
   "cardAskNoticeAskAgain": "Zeptat se znovu",
   "cardAskNoticeCardRefused": "Váš první důstojník se pokusil odpovědět kartou, kterou aplikace odmítla.",
   "cardAskNoticeClosedCard": "Váš první důstojník vám k tomu ukázal kartu „{title}“, ale zavřel ji dřív, než padla vaše volba.",
@@ -57,6 +58,13 @@
   "cardAskNoticeNothingSeen": "Aplikace k tomu od vašeho prvního důstojníka nezaznamenala žádnou kartu ani odpověď.",
   "cardAskNoticeQuoteLabel": "Vaše zpráva, {time}",
   "cardAskNoticeTitle": "Váš první důstojník možná přehlédl vaši zprávu",
+  "cardAskShowAll": {
+    "plural": "count",
+    "one": "Zobrazit {count} znak",
+    "few": "Zobrazit všechny {count} znaky",
+    "many": "Zobrazit všech {count} znaku",
+    "other": "Zobrazit všech {count} znaků"
+  },
   "cardAskedAutomation": "Spuštěno automatizací",
   "cardAskedChoseOn": "Vaše volba na kartě „{card}“",
   "cardAskedFrom": "Z úkolu {key}",
@@ -75,6 +83,10 @@
   "cardAskedYouChose": "Vaše volba",
   "cardAskedYouReplied": "Vaše odpověď",
   "cardAskedYouSaid": "Vaše zpráva",
+  "cardAsksCrewmateHow": "Každý řádek je jedno volání: vstup, se kterým se spustí, a pak důvod člena posádky. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.",
+  "cardAsksCrewmateLead": "Člen posádky pracující na „{task}“ žádá o spuštění těchto volání v {place}.",
+  "cardAsksFirstmateHow": "Každý řádek je jedno volání: vstup, se kterým se spustí, a pak důvod prvního důstojníka. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.",
+  "cardAsksFirstmateLead": "Váš první důstojník žádá o spuštění těchto volání v {place}.",
   "cardAsksMoreHow": "Objeví se na vlastní kartě, jakmile odpovíte na tuto. Žádné nebude zahozeno dřív, než ho uvidíte.",
   "cardAsksMoreWaiting": {
     "plural": "count",
@@ -83,6 +95,8 @@
     "many": "Čeká ještě {count} volání",
     "other": "Čeká ještě {count} volání"
   },
+  "cardAsksPanelHow": "Každý řádek je jedno volání: vstup, se kterým se spustí, a pak proč ho panel potřebuje. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.",
+  "cardAsksPanelLead": "Váš panel „{panel}“ žádá o spuštění těchto volání v {place}.",
   "cardBodyDrawingsOff": "Tato karta je příliš velká na to, aby spustila své kresby, proto jsou vypnuté. Její text a obrázky najdete níže.",
   "cardBodyFailed": "Je otevřeno příliš mnoho karet s kresbami, takže tuto nelze vykreslit.",
   "cardBodyFrameTitle": "Obsah karty {title}",

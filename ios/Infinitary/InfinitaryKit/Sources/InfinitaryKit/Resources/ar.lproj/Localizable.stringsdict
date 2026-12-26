@@ -867,6 +867,30 @@
       <string>بقي %1$ld للإجابة</string>
     </dict>
   </dict>
+  <key>cardAskShowAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>عرض %1$ld حرف</string>
+      <key>one</key>
+      <string>عرض حرف واحد</string>
+      <key>two</key>
+      <string>عرض الحرفين</string>
+      <key>few</key>
+      <string>عرض كل الأحرف وعددها %1$ld</string>
+      <key>many</key>
+      <string>عرض كل الأحرف وعددها %1$ld</string>
+      <key>other</key>
+      <string>عرض كل الأحرف وعددها %1$ld</string>
+    </dict>
+  </dict>
   <key>cardAskedThrough</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

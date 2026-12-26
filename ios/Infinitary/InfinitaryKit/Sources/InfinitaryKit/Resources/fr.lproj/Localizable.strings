@@ -670,6 +670,7 @@
 "cardAntigravityOwnFolderKeeps" = "Connectez-vous une fois et %1$@ passera dans son propre dossier. La connexion Antigravity de votre Terminal reste inchangée.";
 "cardAntigravityOwnFolderKeepsThere" = "Connectez-vous une fois avec un code collé et %1$@ passera dans son propre dossier là-bas. La connexion du Terminal de cet ordinateur reste inchangée.";
 "cardAntigravityOwnFolderMoved" = "Il dispose désormais de son propre dossier Antigravity";
+"cardAskChanged" = "Modifié pendant que cette carte attendait";
 "cardAskNoticeAskAgain" = "Redemander";
 "cardAskNoticeCardRefused" = "Votre second a essayé de répondre avec une carte que l’app a refusée.";
 "cardAskNoticeClosedCard" = "Votre second vous a montré « %1$@ » pour ce message, puis a fermé cette carte avant que vous choisissiez.";
@@ -690,7 +691,13 @@
 "cardAskedYouChose" = "Vous avez choisi";
 "cardAskedYouReplied" = "Vous avez répondu";
 "cardAskedYouSaid" = "Vous avez dit";
+"cardAsksCrewmateHow" = "Chaque ligne est un appel : l’entrée qu’il exécute, puis la raison de l’équipier. Toutes les lignes arrivent cochées ; décochez celles que vous ne voulez pas lancer.";
+"cardAsksCrewmateLead" = "L’équipier sur « %2$@ » demande à lancer ces appels sur %1$@.";
+"cardAsksFirstmateHow" = "Chaque ligne est un appel : l’entrée qu’il exécute, puis la raison de votre second. Toutes les lignes arrivent cochées ; décochez celles que vous ne voulez pas lancer.";
+"cardAsksFirstmateLead" = "Votre second demande à lancer ces appels sur %1$@.";
 "cardAsksMoreHow" = "Ils apparaissent sur une carte à eux dès que vous répondez à celle-ci. Aucun n’est écarté avant que vous l’ayez vu.";
+"cardAsksPanelHow" = "Chaque ligne est un appel : l’entrée qu’il exécute, puis pourquoi le panneau en a besoin. Toutes les lignes arrivent cochées ; décochez celles que vous ne voulez pas lancer.";
+"cardAsksPanelLead" = "Votre panneau « %1$@ » demande à lancer ces appels sur %2$@.";
 "cardBodyDrawingsOff" = "Cette carte est trop grande pour exécuter ses dessins, ils sont donc désactivés. Ses mots et ses images figurent ci-dessous.";
 "cardBodyFailed" = "Trop de cartes avec des dessins sont ouvertes pour dessiner celle-ci.";
 "cardBodyFrameTitle" = "Corps de %1$@";

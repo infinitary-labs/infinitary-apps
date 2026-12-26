@@ -54,6 +54,7 @@
   "cardAntigravityOwnFolderKeeps": "سجّل الدخول مرة واحدة لينتقل {account} إلى مجلده الخاص. يبقى تسجيل دخول Antigravity في الطرفية كما هو.",
   "cardAntigravityOwnFolderKeepsThere": "سجّل الدخول مرة واحدة برمز ملصق لينتقل {account} إلى مجلده الخاص هناك. يبقى تسجيل دخول طرفية ذلك الحاسوب كما هو.",
   "cardAntigravityOwnFolderMoved": "أصبح له مجلد Antigravity خاص به الآن",
+  "cardAskChanged": "تغيّر أثناء انتظار هذه البطاقة",
   "cardAskNoticeAskAgain": "الطلب مجددًا",
   "cardAskNoticeCardRefused": "حاول نائب القبطان الرد ببطاقة رفضها التطبيق.",
   "cardAskNoticeClosedCard": "عرض عليك نائب القبطان «{title}» من أجلها، ثم أغلق تلك البطاقة قبل أن تختار.",
@@ -63,6 +64,15 @@
   "cardAskNoticeNothingSeen": "لم يرَ التطبيق أي بطاقة أو رد من نائب القبطان من أجلها.",
   "cardAskNoticeQuoteLabel": "رسالتك، {time}",
   "cardAskNoticeTitle": "ربما فات نائب القبطان رسالتك",
+  "cardAskShowAll": {
+    "plural": "count",
+    "zero": "عرض {count} حرف",
+    "one": "عرض حرف واحد",
+    "two": "عرض الحرفين",
+    "few": "عرض كل الأحرف وعددها {count}",
+    "many": "عرض كل الأحرف وعددها {count}",
+    "other": "عرض كل الأحرف وعددها {count}"
+  },
   "cardAskedAutomation": "شغّلته أتمتة",
   "cardAskedChoseOn": "اخترت في «{card}»",
   "cardAskedFrom": "من {key}",
@@ -83,6 +93,10 @@
   "cardAskedYouChose": "اخترت",
   "cardAskedYouReplied": "رددت",
   "cardAskedYouSaid": "قلت",
+  "cardAsksCrewmateHow": "كل صف هو استدعاء واحد: المدخلات التي يشغّلها، ثم سبب فرد الطاقم. تأتي كل الصفوف محددة؛ ألغِ تحديد ما لا تريد تشغيله.",
+  "cardAsksCrewmateLead": "يطلب فرد الطاقم الذي يعمل على «{task}» تشغيل هذه الاستدعاءات على {place}.",
+  "cardAsksFirstmateHow": "كل صف هو استدعاء واحد: المدخلات التي يشغّلها، ثم سبب نائب القبطان. تأتي كل الصفوف محددة؛ ألغِ تحديد ما لا تريد تشغيله.",
+  "cardAsksFirstmateLead": "يطلب نائب القبطان تشغيل هذه الاستدعاءات على {place}.",
   "cardAsksMoreHow": "تظهر على بطاقة خاصة بها بمجرد أن تجيب على هذه البطاقة. لا يُسقَط أي منها قبل أن تراه.",
   "cardAsksMoreWaiting": {
     "plural": "count",
@@ -93,6 +107,8 @@
     "many": "ينتظر {count} استدعاءً آخر",
     "other": "ينتظر {count} استدعاء آخر"
   },
+  "cardAsksPanelHow": "كل صف هو استدعاء واحد: المدخلات التي يشغّلها، ثم سبب حاجة اللوحة إليه. تأتي كل الصفوف محددة؛ ألغِ تحديد ما لا تريد تشغيله.",
+  "cardAsksPanelLead": "تطلب لوحتك «{panel}» تشغيل هذه الاستدعاءات على {place}.",
   "cardBodyDrawingsOff": "هذه البطاقة أكبر من أن تُشغَّل رسومها، لذا أُوقفت. كلماتها وصورها في الأسفل.",
   "cardBodyFailed": "توجد بطاقات مفتوحة كثيرة فيها رسوم، فلا يمكن رسم هذه البطاقة.",
   "cardBodyFrameTitle": "نص {title}",

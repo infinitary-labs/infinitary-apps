@@ -33,7 +33,6 @@ import { browserPolicyResult, isOpenBrowser } from "../browser/browserPolicy";
 import type { BrowserReturned, BrowserSlotFree, PageUnanswered } from "../browser/taskBrowsers";
 import { CARD_DRAFTS_CHANGE } from "../connection/cardCompatibility";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
-import type { IntegrationAskTaken } from "../integrations";
 import { MOVE_FROM_A_VIEW, SECRETS_FROM_A_VIEW } from "../secrets/fromAWindow";
 import { checklistApprovesNothing, StaleValidationDecisionError } from "../tasks/liveValidation";
 import { TaskService } from "../tasks/taskService";
@@ -58,12 +57,13 @@ import {
   type NotePress,
   withoutCarried,
 } from "./cardSubmissionValue";
-import { CardWriteAsks, type TakenCard } from "./cardWriteAsks";
+import { CardWriteAsks } from "./cardWriteAsks";
 import { recordMergeClick } from "./carefulRepair";
 import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
 import { currentHandoff } from "./draftHandoff";
 import type { WriteAskSent } from "./githubGateway";
+import type { TakenCard } from "./integrationAsks";
 import { standingAuthorization } from "./mergeAuthorization";
 import { MergeCardActions } from "./mergeCardActions";
 import { filesRefusal as taskFilesRefusal } from "./messageHandover";
@@ -691,17 +691,12 @@ export class CardActions {
         throw new CardChoiceUnavailableError("action-changed");
       }
     }
-    // A crewmate's approval card lists the asks that joined it while it
+    // An approval card, whoever asked, lists the asks that joined it while it
     // waited (INF-2993 piece 2): a click answers exactly the asks of the
     // offer it showed, so a click on an older offer, or a yes that names no
     // offer, is refused and the card shows its current list. A Not now that
     // names no offer stands: it refuses only the card's own asks.
-    if (
-      card.taskId &&
-      card.author === "host" &&
-      effect?.kind === "request_write" &&
-      effect.integration
-    ) {
+    if (card.author === "host" && effect?.kind === "request_write" && effect.integration) {
       const gesture = submission === undefined ? undefined : gestureSchema.safeParse(submission);
       if (
         gesture === undefined
@@ -716,14 +711,15 @@ export class CardActions {
     // when the app stopped between keeping an ask and drawing it: the click
     // is refused before it resolves the card, so its saved picks stay, and
     // the card is drawn again from the asks now naming it.
+    const askedOn = card.taskId ?? associated?.id;
     if (
-      card.taskId &&
+      askedOn !== undefined &&
       card.author === "host" &&
       effect?.kind === "request_write" &&
       effect.integration &&
-      !this.core.integrationAsks.drewAsks(card.taskId, card.id, card.body, effect.ask)
+      !this.core.integrationAsks.drewAsks(askedOn, card.id, card.body, effect.ask)
     ) {
-      this.core.integrationAsks.showAsks(card.taskId, card.id);
+      this.core.integrationAsks.showAsks(askedOn, card.id);
       throw new CardChoiceUnavailableError("action-changed");
     }
     // A rule's run card answers only the rows the offer it showed drew, and
@@ -746,9 +742,9 @@ export class CardActions {
         throw new CardChoiceUnavailableError("not-ready");
       }
     }
-    // INF-1108: the first mate's held call waits on its card's own row, which
-    // this resolution closes, so the click takes it in the same transaction.
-    const firstmateAsk =
+    // INF-1108: the first mate's and a panel's held calls wait on their card's
+    // own row, which this resolution closes.
+    const hostCard =
       !card.taskId &&
       associated &&
       card.author === "host" &&
@@ -764,9 +760,8 @@ export class CardActions {
             declined: chosen.declines === true || effect.integration === "deny",
           }
         : undefined;
-    let takenFirstmateAsk: IntegrationAskTaken | undefined;
-    // A crewmate's approval card: the click takes its rows in the write that
-    // resolves it, so a stop after the click never offers them again.
+    // An approval card: the click takes its rows in the write that resolves
+    // it, so a stop after the click never offers them again.
     let takenCard: TakenCard | undefined;
     // INF-4446: the captain's yes to a check, kept with their other yeses.
     let checkYes = false;
@@ -809,13 +804,9 @@ export class CardActions {
               card.offerId,
               merge ? { kind: "approved" } : { kind: "chose", button: chosen.label },
             );
-          if (firstmateAsk)
-            takenFirstmateAsk = this.core.options.tasks.delivery.takeWriteAsk(
-              firstmateAsk.rowId,
-              firstmateAsk.ask,
-            );
+          const rowsOn = hostCard?.rowId ?? card.taskId;
           if (
-            card.taskId &&
+            rowsOn &&
             captains &&
             card.author === "host" &&
             effect?.kind === "request_write" &&
@@ -823,7 +814,7 @@ export class CardActions {
           )
             takenCard = this.writeAsks.takeIntegrationCard(
               card.id,
-              card.taskId,
+              rowsOn,
               effect.integration,
               notAllowedAsks(answers),
             );
@@ -1034,15 +1025,19 @@ export class CardActions {
       case "request_write": {
         // The declaration sent nothing. Only this chrome click sends the
         // kept write, once; the crewmate hears what came of it once.
-        if (firstmateAsk && takenFirstmateAsk) {
-          this.core.integrationAsks.answerFirstmateAsk(
-            firstmateAsk.rowId,
-            firstmateAsk.ask,
-            takenFirstmateAsk,
-            firstmateAsk.choice,
-            firstmateAsk.pick,
-            firstmateAsk.declined,
-          );
+        if (hostCard && takenCard) {
+          void this.core.integrationAsks
+            .answerHostCard(
+              hostCard.rowId,
+              hostCard.ask,
+              takenCard,
+              hostCard.choice,
+              hostCard.pick,
+              hostCard.declined,
+            )
+            .catch((caught: unknown) => {
+              console.warn("[crew] an approval card's outcomes were not delivered:", caught);
+            });
           return {};
         }
         if (!card.taskId || !captains) return {};

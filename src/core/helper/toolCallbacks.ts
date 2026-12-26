@@ -29,7 +29,7 @@ import type { SecretsCatalog } from "../secrets/requests";
 import { answersInWords, fieldsOf, forwardedCallbacks } from "../session/toolCrossing";
 import { CardRefusedError, type CrewmateToolDelegate, callWithSignal } from "../session/tools";
 import { HANDOVER_OUT_DIR_NAME } from "../tasks/handoverFiles";
-import { integrationsAskedOfHome } from "./integrationsThere";
+import { CALL_REPLACES_REFUSAL, integrationsAskedOfHome } from "./integrationsThere";
 import {
   carryStory,
   ownCardLibraries,
@@ -521,6 +521,22 @@ export function toolCallbacks(
                 ),
         }
       : {}),
+    ...(forwarded.onUseIntegration
+      ? {
+          onUseIntegration: (
+            input: Parameters<NonNullable<typeof forwarded.onUseIntegration>>[0],
+            signal?: AbortSignal,
+          ) =>
+            input.replaces !== undefined &&
+            !listsChange(options.homeChanges?.() ?? null, INTEGRATION_CALL_REPLACES)
+              ? Promise.resolve(CALL_REPLACES_REFUSAL)
+              : callWithSignal(
+                  forwarded.onUseIntegration as NonNullable<typeof forwarded.onUseIntegration>,
+                  [input],
+                  signal,
+                ),
+        }
+      : {}),
     onGithubRead: (input, signal) => {
       // An older home drops fields it does not know and would answer whole.
       if (
@@ -635,11 +651,14 @@ export function integrationsCommand(
         signal,
       ),
     () => listsChange(homeChanges?.() ?? null, INTEGRATIONS_ASK_AHEAD),
+    () => listsChange(homeChanges?.() ?? null, INTEGRATION_CALL_REPLACES),
   );
 }
 
 /** A home that keeps rows asked ahead (`integrations-ask-ahead.md`). */
 const INTEGRATIONS_ASK_AHEAD = contractChange("integrations-ask-ahead");
+/** A home that reads a changed call's `replaces` (`integration-call-replaces.md`). */
+const INTEGRATION_CALL_REPLACES = contractChange("integration-call-replaces");
 
 /**
  * The secrets a task's command lists here (docs/secrets.md, "Current

@@ -889,6 +889,7 @@
     <string name="cardAntigravityOwnFolderKeeps">Stačí se jednou přihlásit a účet %1$s se přesune do vlastní složky. Přihlášení k Antigravity ve vašem Terminálu zůstane, jak je.</string>
     <string name="cardAntigravityOwnFolderKeepsThere">Stačí se jednou přihlásit vloženým kódem a účet %1$s se tam přesune do vlastní složky. Přihlášení v Terminálu na tom počítači zůstane, jak je.</string>
     <string name="cardAntigravityOwnFolderMoved">Teď má vlastní složku Antigravity</string>
+    <string name="cardAskChanged">Změněno, zatímco tato karta čekala</string>
     <string name="cardAskNoticeAskAgain">Zeptat se znovu</string>
     <string name="cardAskNoticeCardRefused">Váš první důstojník se pokusil odpovědět kartou, kterou aplikace odmítla.</string>
     <string name="cardAskNoticeClosedCard">Váš první důstojník vám k tomu ukázal kartu „%1$s“, ale zavřel ji dřív, než padla vaše volba.</string>
@@ -898,6 +899,12 @@
     <string name="cardAskNoticeNothingSeen">Aplikace k tomu od vašeho prvního důstojníka nezaznamenala žádnou kartu ani odpověď.</string>
     <string name="cardAskNoticeQuoteLabel">Vaše zpráva, %1$s</string>
     <string name="cardAskNoticeTitle">Váš první důstojník možná přehlédl vaši zprávu</string>
+    <plurals name="cardAskShowAll">
+        <item quantity="one">Zobrazit %1$s znak</item>
+        <item quantity="few">Zobrazit všechny %1$s znaky</item>
+        <item quantity="many">Zobrazit všech %1$s znaku</item>
+        <item quantity="other">Zobrazit všech %1$s znaků</item>
+    </plurals>
     <string name="cardAskedAutomation">Spuštěno automatizací</string>
     <string name="cardAskedChoseOn">Vaše volba na kartě „%1$s“</string>
     <string name="cardAskedFrom">Z úkolu %1$s</string>
@@ -915,6 +922,10 @@
     <string name="cardAskedYouChose">Vaše volba</string>
     <string name="cardAskedYouReplied">Vaše odpověď</string>
     <string name="cardAskedYouSaid">Vaše zpráva</string>
+    <string name="cardAsksCrewmateHow">Každý řádek je jedno volání: vstup, se kterým se spustí, a pak důvod člena posádky. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.</string>
+    <string name="cardAsksCrewmateLead">Člen posádky pracující na „%2$s“ žádá o spuštění těchto volání v %1$s.</string>
+    <string name="cardAsksFirstmateHow">Každý řádek je jedno volání: vstup, se kterým se spustí, a pak důvod prvního důstojníka. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.</string>
+    <string name="cardAsksFirstmateLead">Váš první důstojník žádá o spuštění těchto volání v %1$s.</string>
     <string name="cardAsksMoreHow">Objeví se na vlastní kartě, jakmile odpovíte na tuto. Žádné nebude zahozeno dřív, než ho uvidíte.</string>
     <plurals name="cardAsksMoreWaiting">
         <item quantity="one">Čeká ještě %1$s volání</item>
@@ -922,6 +933,8 @@
         <item quantity="many">Čeká ještě %1$s volání</item>
         <item quantity="other">Čeká ještě %1$s volání</item>
     </plurals>
+    <string name="cardAsksPanelHow">Každý řádek je jedno volání: vstup, se kterým se spustí, a pak proč ho panel potřebuje. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.</string>
+    <string name="cardAsksPanelLead">Váš panel „%1$s“ žádá o spuštění těchto volání v %2$s.</string>
     <string name="cardBodyDrawingsOff">Tato karta je příliš velká na to, aby spustila své kresby, proto jsou vypnuté. Její text a obrázky najdete níže.</string>
     <string name="cardBodyFailed">Je otevřeno příliš mnoho karet s kresbami, takže tuto nelze vykreslit.</string>
     <string name="cardBodyFrameTitle">Obsah karty %1$s</string>

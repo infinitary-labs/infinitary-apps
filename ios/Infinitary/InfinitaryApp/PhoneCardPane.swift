@@ -87,6 +87,9 @@ struct PhoneCardPane: View {
     /// The scroller a voice move scrolls, and where it stood at its last change.
     @State var voicePosition = ScrollPosition()
     @State var voiceScroll = PhoneVoiceScroll()
+    /// Where the card's last version was being read, until this one's body is tall enough to go back there or a finger
+    /// moves the card (`keepPlace`).
+    @State var placeToKeep: Double?
     /// The back's thread, scrolled by the top bar's leaving and return as the face's words are.
     @State var backPosition = ScrollPosition()
     /// Keep each side's words still while the top bar's leaving or return moves the card's top (`PhoneWordsHold`).
@@ -190,6 +193,9 @@ struct PhoneCardPane: View {
         // The draft is read only to make a body, so a pick on it never draws the view that makes this pane.
         let made = { Self.bodyHost(card, session, card.isPast ? card.value["answers"] : session.cardDrafts.fill(card.id)) }
         _host = State(initialValue: bodies?.body(card, make: made) ?? made())
+        if let place = desk.place, place.offer != card.offerID ?? card.body, place.fromTop > 0 {
+            _placeToKeep = State(initialValue: place.fromTop)
+        }
         // A pane built again while its back shows starts on the back, with no turn.
         let showsBack = desk.side.turned && Self.hasBack(card, Self.messages(card, session))
         _flipped = State(initialValue: showsBack); _backMounted = State(initialValue: showsBack)
@@ -536,9 +542,22 @@ struct PhoneCardPane: View {
         if bounces != bouncesUntilRest { bouncesUntilRest = bounces }
         // INF-2568, the captain: "scrolling a card should dismiss the keyboard if keyboard is up".
         if phase == .interacting && messageContext.keyboardUp { dismissPhoneKeyboard() }
+        if phase == .interacting { placeToKeep = nil }
         if shown {
             messageContext.readerScrolls = phase == .tracking || phase == .interacting || phase == .decelerating
         }
+    }
+
+    /// A row joining an approval card while its words are read is a new version of the card, whose pane starts at its top:
+    /// it goes back to where the last version was being read as soon as its body has drawn that far.
+    func keepPlace(_ at: PhoneVoiceScroll) {
+        guard let place = placeToKeep else {
+            if !card.isPast { desk.place = (offer, at.offset - at.top) }
+            return
+        }
+        guard at.end - at.top >= place else { return }
+        placeToKeep = nil
+        voicePosition.scrollTo(y: place + at.top)
     }
 
     /// INF-2737: a scroller only starts a drag when its content overflows or it bounces, so while the keyboard is up a
@@ -647,7 +666,7 @@ struct PhoneCardPane: View {
                 } action: { _, reading in
                     if tucked && !showsBack { messageContext.chromeScrolled(offset: reading[0], travel: reading[1], zone: endZone) }
                 }
-                .onScrollGeometryChange(for: PhoneVoiceScroll.self) { $0.voiceScroll } action: { _, at in voiceScroll = at }
+                .onScrollGeometryChange(for: PhoneVoiceScroll.self) { $0.voiceScroll } action: { _, at in voiceScroll = at; keepPlace(at) }
                 .scrollBounceBehavior(bounce)
                 // A body that fits and is pulled down past its top, as it bounces, still has nothing below the choices.
                 .onScrollGeometryChange(for: Bool.self) { geometry in

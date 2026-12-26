@@ -853,6 +853,7 @@
     <string name="cardAntigravityOwnFolderKeeps">Entre uma vez e %1$s passa para a própria pasta. O login do Antigravity do seu Terminal continua como está.</string>
     <string name="cardAntigravityOwnFolderKeepsThere">Entre uma vez com um código colado e %1$s passa para a própria pasta lá. O login do Terminal desse computador continua como está.</string>
     <string name="cardAntigravityOwnFolderMoved">Agora ela tem a própria pasta do Antigravity</string>
+    <string name="cardAskChanged">Alterado enquanto este cartão esperava</string>
     <string name="cardAskNoticeAskAgain">Perguntar de novo</string>
     <string name="cardAskNoticeCardRefused">Seu imediato tentou responder com um cartão que o app recusou.</string>
     <string name="cardAskNoticeClosedCard">Seu imediato mostrou “%1$s” para ela e depois fechou esse cartão antes de você escolher.</string>
@@ -862,6 +863,11 @@
     <string name="cardAskNoticeNothingSeen">O app não viu nenhum cartão nem resposta do seu imediato para ela.</string>
     <string name="cardAskNoticeQuoteLabel">Sua mensagem, %1$s</string>
     <string name="cardAskNoticeTitle">Seu imediato pode ter deixado passar sua mensagem</string>
+    <plurals name="cardAskShowAll">
+        <item quantity="one">Mostrar o %1$s caractere</item>
+        <item quantity="many">Mostrar os %1$s de caracteres</item>
+        <item quantity="other">Mostrar os %1$s caracteres</item>
+    </plurals>
     <string name="cardAskedAutomation">Executado por uma automação</string>
     <string name="cardAskedChoseOn">Você escolheu em “%1$s”</string>
     <string name="cardAskedFrom">De %1$s</string>
@@ -878,12 +884,18 @@
     <string name="cardAskedYouChose">Você escolheu</string>
     <string name="cardAskedYouReplied">Você respondeu</string>
     <string name="cardAskedYouSaid">Você disse</string>
+    <string name="cardAsksCrewmateHow">Cada linha é uma chamada: a entrada que ela executa e depois o motivo do tripulante. Todas as linhas vêm marcadas; desmarque as que você não quer executar.</string>
+    <string name="cardAsksCrewmateLead">O tripulante em “%2$s” pede para executar estas chamadas em %1$s.</string>
+    <string name="cardAsksFirstmateHow">Cada linha é uma chamada: a entrada que ela executa e depois o motivo do seu imediato. Todas as linhas vêm marcadas; desmarque as que você não quer executar.</string>
+    <string name="cardAsksFirstmateLead">Seu imediato pede para executar estas chamadas em %1$s.</string>
     <string name="cardAsksMoreHow">Elas aparecem em um cartão próprio assim que você responder a este. Nenhuma é descartada antes de você vê-la.</string>
     <plurals name="cardAsksMoreWaiting">
         <item quantity="one">Mais %1$s chamada espera</item>
         <item quantity="many">Mais %1$s chamadas esperam</item>
         <item quantity="other">Mais %1$s chamadas esperam</item>
     </plurals>
+    <string name="cardAsksPanelHow">Cada linha é uma chamada: a entrada que ela executa e depois por que o painel precisa dela. Todas as linhas vêm marcadas; desmarque as que você não quer executar.</string>
+    <string name="cardAsksPanelLead">Seu painel “%1$s” pede para executar estas chamadas em %2$s.</string>
     <string name="cardBodyDrawingsOff">Este cartão é grande demais para executar seus desenhos, então eles estão desligados. As palavras e imagens dele estão abaixo.</string>
     <string name="cardBodyFailed">Há cartões com desenhos demais abertos para desenhar este.</string>
     <string name="cardBodyFrameTitle">Corpo de %1$s</string>

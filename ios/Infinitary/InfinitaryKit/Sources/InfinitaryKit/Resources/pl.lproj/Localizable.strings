@@ -670,6 +670,7 @@
 "cardAntigravityOwnFolderKeeps" = "Zaloguj się raz, a konto %1$@ przeniesie się do własnego folderu. Logowanie Antigravity w twoim Terminalu zostaje bez zmian.";
 "cardAntigravityOwnFolderKeepsThere" = "Zaloguj się raz, wklejając kod, a konto %1$@ przeniesie się tam do własnego folderu. Logowanie w Terminalu tamtego komputera zostaje bez zmian.";
 "cardAntigravityOwnFolderMoved" = "Ma już własny folder Antigravity";
+"cardAskChanged" = "Zmienione, gdy ta karta czekała";
 "cardAskNoticeAskAgain" = "Zapytaj ponownie";
 "cardAskNoticeCardRefused" = "Twój pierwszy oficer próbował odpowiedzieć kartą, którą aplikacja odrzuciła.";
 "cardAskNoticeClosedCard" = "Twój pierwszy oficer pokazał ci w tej sprawie kartę „%1$@”, a potem zamknął ją, zanim padł twój wybór.";
@@ -690,7 +691,13 @@
 "cardAskedYouChose" = "Twój wybór";
 "cardAskedYouReplied" = "Twoja odpowiedź";
 "cardAskedYouSaid" = "Twoje słowa";
+"cardAsksCrewmateHow" = "Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód podany przez członka załogi. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.";
+"cardAsksCrewmateLead" = "Członek załogi pracujący nad „%2$@” prosi o uruchomienie tych wywołań w %1$@.";
+"cardAsksFirstmateHow" = "Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód podany przez pierwszego oficera. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.";
+"cardAsksFirstmateLead" = "Twój pierwszy oficer prosi o uruchomienie tych wywołań w %1$@.";
 "cardAsksMoreHow" = "Pojawią się na osobnej karcie, gdy odpowiesz na tę. Żadne nie zostanie pominięte, zanim je zobaczysz.";
+"cardAsksPanelHow" = "Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód, dla którego panel go potrzebuje. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.";
+"cardAsksPanelLead" = "Twój panel „%1$@” prosi o uruchomienie tych wywołań w %2$@.";
 "cardBodyDrawingsOff" = "Ta karta jest zbyt duża, aby uruchomić jej rysunki, więc są wyłączone. Jej tekst i obrazy znajdziesz poniżej.";
 "cardBodyFailed" = "Zbyt wiele kart z rysunkami jest otwartych, aby narysować tę.";
 "cardBodyFrameTitle" = "Treść karty „%1$@”";

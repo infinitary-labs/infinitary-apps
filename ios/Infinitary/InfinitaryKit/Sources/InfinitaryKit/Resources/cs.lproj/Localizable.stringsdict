@@ -723,6 +723,26 @@
       <string>%1$ld k zodpovězení</string>
     </dict>
   </dict>
+  <key>cardAskShowAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zobrazit %1$ld znak</string>
+      <key>few</key>
+      <string>Zobrazit všechny %1$ld znaky</string>
+      <key>many</key>
+      <string>Zobrazit všech %1$ld znaku</string>
+      <key>other</key>
+      <string>Zobrazit všech %1$ld znaků</string>
+    </dict>
+  </dict>
   <key>cardAskedThrough</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

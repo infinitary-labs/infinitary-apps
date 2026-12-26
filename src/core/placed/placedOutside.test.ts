@@ -19,6 +19,7 @@ import type { Card } from "@shared/cards";
 import { FILES_COMMAND } from "@shared/files";
 import { AHEAD_CARD_WORDS, GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
 import { PROTOCOL_VERSION } from "@shared/ipc";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { secretBringRows } from "@shared/secretBring";
 import { secretKeepFields } from "@shared/secrets";
@@ -47,7 +48,11 @@ import { ABILITIES_FILE, LIST_FILE } from "../devices/pairingRecords";
 import { CardFileReads } from "../files/cardFileReads";
 import { saveIntoDownloads } from "../files/downloadsSave";
 import * as hostEnvironment from "../hostEnv";
-import { CREWMATE_INTEGRATIONS_LINE, INTEGRATIONS_COMMAND } from "../integrations";
+import {
+  CREWMATE_INTEGRATIONS_LINE,
+  INTEGRATIONS_COMMAND,
+  type SavedOutsideData,
+} from "../integrations";
 import { READ_HOUR_MS } from "../integrations/outsideReads";
 import { renderWake } from "../orchestrator/wakes";
 import { crewmatePlacedDir, crewmateSessionsDir, crewmateTempDir } from "../paths";
@@ -1005,6 +1010,7 @@ describe("Google content on a computer that runs work", () => {
   // stays, 30 days after it was read.
   const NOTE = outsideDataDeletedNote(GOOGLE_DATA_KEPT.what);
   const DAY = 24 * 60 * 60 * 1000;
+  const CALLS = "calls.jsonl";
   const LENA = {
     from: "Lena Ortiz <lena@ortiz-studio.com>",
     subject: "Invoice 2214 for the October shoot",
@@ -1363,6 +1369,40 @@ describe("Google content on a computer that runs work", () => {
     expect(filesHolding(there, NOTE)).not.toEqual([]);
     expect(filesHolding(dirname(here), LENA.subject)).toEqual([]);
   });
+
+  // INF-18774: Google content past its days, or deleted by the person, "also
+  // goes from the answers the first mate's computer kept for a conversation
+  // on a computer its task has since left".
+  it.each([
+    ["on the captain's delete", (pass: SavedOutsideData) => pass.deleteNow()],
+    [
+      "once it is past its days",
+      (pass: SavedOutsideData) => {
+        ahead = GOOGLE_DATA_KEPT.days * DAY + READ_HOUR_MS;
+        return pass.sweep();
+      },
+    ],
+  ] as const)(
+    "goes from the answers kept here for a conversation there once its task moved home, %s",
+    async (_when, due) => {
+      const { home, outsideData, here } = await readThere();
+      const kept = dirname(here);
+      model([{ text: "Carrying on here." }]);
+      const { moves } = home.supervisor;
+      expect(await moves.requestComputerMove("t-lena", RUNS_ON_THIS_MAC, "captain")).toMatchObject({
+        ok: true,
+      });
+      await expect.poll(() => home.tasks.get("t-lena")?.shape?.computer_move).toBeUndefined();
+      await expect.poll(() => home.tasks.get("t-lena")?.activity).toBe("idle");
+      expect(home.tasks.get("t-lena")?.deviceId).toBeUndefined();
+      const answers = filesHolding(kept, LENA.subject).filter((name) => name.endsWith(CALLS));
+      expect(answers).toHaveLength(1);
+
+      await due(outsideData);
+      expect(filesHolding(kept, LENA.subject)).toEqual([]);
+      expect(readFileSync(join(kept, answers[0] ?? ""), "utf8")).toContain(NOTE);
+    },
+  );
 
   // INF-17476: Google content also goes "from the task folders a move or join
   // set aside under moved-away", on the computer the first mate left too. The

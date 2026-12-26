@@ -703,12 +703,13 @@ export function startPlacedHome(options: {
           placed: (record, due, files, filesOnly) =>
             placed.deleteOutside(record, due, files, filesOnly),
           setAside: homeSetAsideWords(
-            paths.userData,
+            paths,
             devices,
             options.pairing(),
             now,
             { terminalFolder: () => join(options.userData, "claude") },
-            (taskId) => tasks.get(taskId),
+            tasks,
+            placed,
           ),
           runs: { rewrite: () => 0 },
           inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },

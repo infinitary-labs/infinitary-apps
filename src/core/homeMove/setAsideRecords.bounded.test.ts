@@ -17,9 +17,11 @@ import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { OutsideDue } from "../integrations";
+import { appPathsFor } from "../paths";
 import { openDatabase } from "../storage/db";
 import { encodeWake, FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import { SettingsStore } from "../storage/settingsStore";
+import type { TaskRecord } from "../storage/taskRecords";
 import { setAsideWordsOnWork } from "./outsideWordsSetAside";
 import { homeSetAsideWords } from "./outsideWordsSetAsideHome";
 
@@ -170,9 +172,9 @@ const RUNS = {
   "the first mate's computer": async (at: Computer, until: number, lives: Lives = {}) =>
     [
       ...(await homeSetAsideWords(
-        at.homeData,
+        appPathsFor(at.homeData),
         { inReach: () => false, version: () => undefined, ask: async () => ({ tasks: [] }) },
-        { list: () => [{ id: STUDIO, kind: "work" }] },
+        { list: () => [{ id: STUDIO, kind: "work" }], knowsComputers: () => true },
         () => LATER_AT,
         {
           terminalFolder: () => {
@@ -181,7 +183,12 @@ const RUNS = {
           },
           currentSession: () => lives.currentSession ?? null,
         },
-        () => (lives.runsOn === undefined ? undefined : { deviceId: lives.runsOn }),
+        {
+          get: () =>
+            lives.runsOn === undefined ? undefined : ({ deviceId: lives.runsOn } as TaskRecord),
+          retentionFields: () => [],
+        },
+        { setAsideEnded: async () => {} },
       ).delete(due(until))),
     ].sort(),
   "a computer that runs work": async (at: Computer, until: number, lives: Lives = {}) =>

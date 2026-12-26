@@ -31,7 +31,7 @@ import { frameRoom } from "../connection/orderFrame";
 import { saveThereFor } from "../devices/saveThere";
 import type { OutsideDue, PlacedOutsideVisit } from "../integrations";
 import type { SaveThere } from "../orchestrator/crewUpdates";
-import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir } from "../paths";
+import { type AppPaths, crewmateSessionsDir, endedPlacedDir } from "../paths";
 import { errorText } from "../personal/errorText";
 import type { ServedPool } from "../routing/computerPool";
 import type { PersonalVersion } from "../session/personalSet";
@@ -77,6 +77,7 @@ import {
   nextMark,
   type Placed,
   recordedOn,
+  setAsideEnded,
 } from "./placedState";
 import type { PlacedWork } from "./placedWork";
 import { RecordCopy } from "./recordCopy";
@@ -800,6 +801,12 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     );
   }
 
+  /** Sets aside the answers kept here of a conversation of these tasks that ended (`placedState.ts`). */
+  setAsideEnded(taskIds: readonly string[]): Promise<void> {
+    const stayOf = (task: string) => this.options.tasks.placement.stayOf(task).stay;
+    return setAsideEnded(taskIds, this.placed, this.options, stayOf, this.log);
+  }
+
   servingAccount(session: ModelSession): string | undefined {
     return this.accounts.servingAccount(session);
   }
@@ -1213,11 +1220,10 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
    */
   private takeCount(placed: Placed, through: number, counted: number): void {
     const was = placed.through;
-    const dir = crewmatePlacedDir(this.options.paths, placed.task);
     // Marked first: a quit before the place below is kept still reads it
     // as taken up from that computer's count, so nothing it sends is skipped.
     placed.ledger.keepCounted(true);
-    placed.ledger.setAside(`${dir}-before-${this.options.now()}`);
+    placed.ledger.setAside(endedPlacedDir(this.options.paths, placed.task, this.options.now()));
     placed.through = through;
     placed.kept = through;
     placed.ended = through;

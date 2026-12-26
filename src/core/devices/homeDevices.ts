@@ -201,10 +201,15 @@ export type HomeDevices = {
   signIns: DeviceSignIns;
   /**
    * The words from outside in the task folders moves and joins set aside,
-   * here and on these computers. The call also removes the sign-ins left in
+   * here and on these computers, and in the answers kept here for
+   * conversations that ended. The call also removes the sign-ins left in
    * the folders set aside here.
    */
-  setAsideWords: (now: () => number, currentSession: () => string | null) => SetAsideOutside;
+  setAsideWords: (
+    now: () => number,
+    currentSession: () => string | null,
+    answers: Pick<PlacedSessions, "setAsideEnded">,
+  ) => SetAsideOutside;
   /** A computer connected on an older Firstmate takes no new work: answered by Your devices. */
   takesNoWorkUntilUpdated: (deviceId: string) => boolean;
   /** The home follows that computer's update now (`Computers.updatingOf`): it reads updating. */
@@ -975,14 +980,15 @@ export async function startHomeDevices(options: {
     stopPhoneDoor,
     privacyWatch,
     signIns: deviceSignIns,
-    setAsideWords: (now, currentSession) =>
+    setAsideWords: (now, currentSession, answers) =>
       homeSetAsideWords(
-        paths.userData,
+        paths,
         workDevices,
         devices,
         now,
         { terminalFolder: defaultClaudeConfigDir, currentSession },
-        (taskId) => tasks.get(taskId),
+        tasks,
+        answers,
       ),
     takesNoWorkUntilUpdated: (deviceId) => computers?.takesNoWorkUntilUpdated(deviceId) === true,
     updatingOf: (deviceId) => computers?.updatingOf(deviceId) === true,

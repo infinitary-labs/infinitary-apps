@@ -1,4 +1,4 @@
-import { lstat, readFile, utimes } from "node:fs/promises";
+import { lstat, mkdir, readFile, utimes } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { SET_ASIDE_WORDS_ORDER, setAsideWordsOrders } from "@shared/outsideWordsSetAside";
@@ -33,6 +33,7 @@ import {
 } from "./setAsideRecords";
 import {
   foldersIn,
+  keptAnswersIn,
   removeSetAsideSignIns,
   type SetAsideTask,
   setAsideTasks,
@@ -67,10 +68,11 @@ const readFileSchema = z.object({
 /**
  * The words from outside in what moves and joins set aside on one computer
  * (docs/task-retention.md, "Words from outside"): each first mate's own
- * record, each task folder, and what the Claude client keeps of both. No run
- * opens those copies and no ledger names them, so the first pass reads each
- * whole and keeps when what it left there is due; a later one reads only a
- * folder with something due, or one that changed.
+ * record, each task folder, and what the Claude client keeps of both; and on
+ * the first mate's own, in the answers it kept for conversations that ended.
+ * No run opens those copies and no ledger names them, so the first pass
+ * reads each whole and keeps when what it left there is due; a later one
+ * reads only a folder with something due, or one that changed.
  */
 export class SetAsideWords {
   private pass: Promise<unknown> = Promise.resolve();
@@ -79,6 +81,8 @@ export class SetAsideWords {
     private readonly homeData: string,
     private readonly log: (line: string) => void,
     private readonly client: ClaudeClient,
+    /** The folders of answers kept here for conversations that ended (`endedAnswers`); a computer that only runs work keeps none. */
+    private readonly answers: () => Promise<readonly SetAsideTask[]> = async () => [],
   ) {}
 
   /**
@@ -89,8 +93,9 @@ export class SetAsideWords {
   delete(due: OutsideDue): Promise<string[]> {
     const run = async () => {
       const folders = [
-        ...(await setAsideRecords(this.homeData)),
-        ...(await setAsideTasks(this.homeData)),
+        ...withFiles(await setAsideRecords(this.homeData), recordFiles),
+        ...withFiles(await setAsideTasks(this.homeData), wordFiles),
+        ...withFiles(await this.answers(), textFilesUnder),
       ];
       if (folders.length === 0) return [];
       const kinds = JSON.stringify([
@@ -102,11 +107,11 @@ export class SetAsideWords {
       const read: Record<string, FolderRead> = {};
       const changed = new Set<string>();
       const client = new LeftClaudeFiles(this.homeData, this.client);
-      for (const folder of folders) {
+      for (const { folder, filesIn } of folders) {
         await nextTurn();
         const reader = folder.taskId ?? FIRSTMATE_READER;
         try {
-          const done = await readFolder(folder, due, last[folder.at], client);
+          const done = await readFolder(folder, filesIn, due, last[folder.at], client);
           if (done.changed) changed.add(reader);
           if (done.unread.length > 0) throw new Error(done.unread.join("; "));
           read[folder.at] = done.read;
@@ -115,7 +120,7 @@ export class SetAsideWords {
           this.fault(reader, error);
         }
       }
-      this.keep({ kinds, folders: read });
+      await this.keep({ kinds, folders: read });
       return [...changed];
     };
     const next = this.pass.then(run, run);
@@ -159,8 +164,10 @@ export class SetAsideWords {
     }
   }
 
-  private keep(read: z.infer<typeof readFileSchema>): void {
+  private async keep(read: z.infer<typeof readFileSchema>): Promise<void> {
     try {
+      // A computer no move or join touched has kept answers but no folder of theirs yet.
+      await mkdir(dirname(this.file), { recursive: true, mode: 0o700 });
       writePrivate(this.file, `${JSON.stringify(read)}\n`);
     } catch (error) {
       this.log(`[outside-data] ${READ_FILE} was not kept: ${String(error)}`);
@@ -187,7 +194,7 @@ async function wordFiles(dir: string): Promise<string[]> {
   const temp = join(dir, TEMP_DIR_NAME);
   const folders = [
     join(dir, "sessions"),
-    join(dir, "placed"),
+    ...(await keptAnswersIn(dir)).map(({ name }) => join(dir, name)),
     join(dir, COMMAND_OUTPUT_DIR_NAME),
     answersDir(temp),
     ...(await clientOutputs(temp)),
@@ -228,15 +235,22 @@ async function factsOf(files: readonly string[]): Promise<Omit<FolderRead, "left
 /** The kept names of saved files that words from outside name, as an answer that saved one does. */
 const NAMED_FILES = new RegExp(HANDOVER_FILE_NAME.source.slice(1, -1), "g");
 
+/** Lists the text files of one folder that words from outside can be in. */
+type FilesIn = (dir: string) => string[] | Promise<string[]>;
+
+const withFiles = (folders: readonly (SetAsideTask | SetAsideRecord)[], filesIn: FilesIn) =>
+  folders.map((folder) => ({ folder, filesIn }));
+
 async function readFolder(
   folder: SetAsideTask | SetAsideRecord,
+  filesIn: FilesIn,
   due: OutsideDue,
   last: FolderRead | undefined,
   client: LeftClaudeFiles,
 ): Promise<{ read: FolderRead; changed: boolean; unread: string[] }> {
   const { dir, taskId } = folder;
   const database = taskId === undefined ? join(dir, DATABASE_FILE) : undefined;
-  const kept = taskId === undefined ? await recordFiles(dir) : await wordFiles(dir);
+  const kept = await filesIn(dir);
   // The log beside a database holds its newest rows until the database is next closed.
   const facts = async () => factsOf([...kept, ...(await standing(database))]);
   const before = await facts();

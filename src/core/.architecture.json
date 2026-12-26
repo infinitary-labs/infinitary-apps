@@ -2316,7 +2316,7 @@
     {
       "from": "homeMove",
       "to": "placed",
-      "why": "finds and ends the git a stopped app left copying a project"
+      "why": "finds and ends the git a stopped app left copying a project, and sets aside the answers kept for a conversation that ended"
     },
     {
       "from": "dispatcher",

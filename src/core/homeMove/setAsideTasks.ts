@@ -1,14 +1,16 @@
 import type { Dirent } from "node:fs";
 import { join } from "node:path";
+import { setImmediate as nextTurn } from "node:timers/promises";
 import { removeCrewSignIns } from "../antigravity/antigravityHomes";
+import { type AppPaths, placedDirKind } from "../paths";
 import { readdir } from "../plainFs";
 import { MOVED_AWAY_DIR } from "./record";
 
-/** One task's folder a move, join or takeover set aside: a copy no run opens where it is. */
+/** A folder of one task's that no run opens where it is: one a move, join or takeover set aside, or the answers of a conversation that ended. */
 export type SetAsideTask = {
   taskId: string;
   dir: string;
-  /** Its place under `moved-away/`, by `/`, the same on every system. */
+  /** Its place from `moved-away/`, by `/`, the same on every system. */
   at: string;
 };
 
@@ -52,6 +54,42 @@ export async function setAsideTasks(homeData: string): Promise<SetAsideTask[]> {
           at: [move, ...parents, taskId].join("/"),
         });
     }
+  return found;
+}
+
+/** The folders of `taskDir` that keep its callbacks' answers for a conversation on another computer. */
+export async function keptAnswersIn(taskDir: string): Promise<{ name: string; ended: boolean }[]> {
+  return (await foldersIn(taskDir)).flatMap((name) => {
+    const kind = placedDirKind(name);
+    return kind ? [{ name, ended: kind === "ended" }] : [];
+  });
+}
+
+/**
+ * The answers kept here for conversations on other computers that ended, in
+ * the first mate's own task folders: each earlier conversation's
+ * (`endedPlacedDir`), and the newest one's of a task `followed` leaves out.
+ * The folders are listed after `followed` is asked, since it may set one aside.
+ */
+export async function endedAnswers(
+  { crewmatesDir }: Pick<AppPaths, "crewmatesDir">,
+  followed: (taskIds: readonly string[]) => Promise<ReadonlySet<string>>,
+): Promise<SetAsideTask[]> {
+  const keeping: { taskId: string; newest: boolean }[] = [];
+  for (const taskId of await foldersIn(crewmatesDir)) {
+    await nextTurn();
+    const kept = await keptAnswersIn(join(crewmatesDir, taskId));
+    if (kept.length > 0) keeping.push({ taskId, newest: kept.some(({ ended }) => !ended) });
+  }
+  const running = await followed(keeping.flatMap(({ taskId, newest }) => (newest ? taskId : [])));
+  const found: SetAsideTask[] = [];
+  for (const { taskId, newest } of keeping) {
+    const dir = join(crewmatesDir, taskId);
+    // One made since `followed` was asked is a new conversation's.
+    for (const { name, ended } of await keptAnswersIn(dir))
+      if (ended || (newest && !running.has(taskId)))
+        found.push({ taskId, dir: join(dir, name), at: `../crewmates/${taskId}/${name}` });
+  }
   return found;
 }
 

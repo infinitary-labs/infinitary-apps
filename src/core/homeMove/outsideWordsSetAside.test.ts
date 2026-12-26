@@ -4,23 +4,34 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   symlinkSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import type { DeviceView } from "@shared/devices";
 import { GOOGLE_DATA_KEPT } from "@shared/integrations";
 import { fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
+import { X_DATA_FENCE } from "@shared/x";
 import { beforeAll, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { ANTIGRAVITY_TOKEN_FILE_NAME } from "../antigravity/antigravityFolder";
 import { OutsideReads } from "../integrations";
 import { startHomeSavedOutsideData } from "../integrations/homeSavedOutsideData";
-import { appPathsFor } from "../paths";
+import { X_KEPT } from "../integrations/providers/mcp/xRow";
+import { appPathsFor, crewmatePlacedDir, endedPlacedDir } from "../paths";
+import { type CallLine, PlacedLedger } from "../placed/placedLedger";
+import {
+  ledgerOfStay,
+  loadPlaced,
+  type Placed,
+  type PlacedHome,
+  setAsideEnded,
+} from "../placed/placedState";
 import { openInMemoryDatabase } from "../storage/db";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
@@ -50,9 +61,9 @@ function put(path: string, text: string): string {
   return path;
 }
 
-/** Google's words between their marks, as an agent is handed them. */
-const fenced = (words: string, at: number) =>
-  fencedAnswer(words, { label: GOOGLE_DATA_FENCE, value: "0123456789abcdef", at });
+/** Google's words between their marks, or another kind's, as an agent is handed them. */
+const fenced = (words: string, at: number, label = GOOGLE_DATA_FENCE) =>
+  fencedAnswer(words, { label, value: "0123456789abcdef", at });
 
 /** A saved tool result holding Google's words, as Pi writes one. */
 function answer(words: string, at: number): string {
@@ -101,6 +112,10 @@ function computer(id: string) {
 function home(computers: ReturnType<typeof computer>[] = []) {
   const paths = appPathsFor(join(scratchDir("infinitary-set-aside-home-"), "userData"));
   const clock = { now: READ_AT + DAY };
+  const list = { known: true };
+  const placedHome = { paths, now: () => clock.now, devices: {} } as PlacedHome;
+  const known = new Map<string, Placed>();
+  const stayOf = (id: string) => tasks.placement.stayOf(id).stay;
   const outsideReads = new OutsideReads(paths.integrationsDir);
   let tick: () => unknown = () => {};
   const at = (id: string) => computers.find((each) => each.id === id);
@@ -110,7 +125,10 @@ function home(computers: ReturnType<typeof computer>[] = []) {
       outsideReads,
       tasks,
       integrations: {
-        kept: () => [{ label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT }],
+        kept: () => [
+          { label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT },
+          { label: X_DATA_FENCE, ...X_KEPT },
+        ],
         legacyCalls: () => [],
       },
       claudeLoginFolders: () => [],
@@ -129,7 +147,7 @@ function home(computers: ReturnType<typeof computer>[] = []) {
       },
       placed: { deleteOutside: async () => "gone" },
       setAside: homeSetAsideWords(
-        paths.userData,
+        paths,
         {
           inReach: (id) => at(id)?.inReach ?? false,
           version: (id) => ({ contract: "1.0.0", takesWork: true, changes: at(id)?.changes }),
@@ -142,11 +160,15 @@ function home(computers: ReturnType<typeof computer>[] = []) {
         },
         {
           list: () =>
-            computers.map(({ id }): Pick<DeviceView, "id" | "kind"> => ({ id, kind: "work" })),
+            list.known
+              ? computers.map(({ id }): Pick<DeviceView, "id" | "kind"> => ({ id, kind: "work" }))
+              : [],
+          knowsComputers: () => list.known,
         },
         () => clock.now,
         NO_CLIENT,
-        (taskId) => tasks.get(taskId),
+        tasks,
+        { setAsideEnded: (ids) => setAsideEnded(ids, known, placedHome, stayOf, () => {}) },
       ),
       scheduleStore: { rewriteRuns: () => 0 },
       inbox: { rewritePending: () => 0 },
@@ -161,7 +183,17 @@ function home(computers: ReturnType<typeof computer>[] = []) {
   const saved = start();
   return {
     homeData: paths.userData,
+    paths,
     clock,
+    /** The list of computers, which nothing can read while it is not `known`. */
+    list,
+    /** The answers kept for a task, as whatever hears its computer opens them (`PlacedSessions`). */
+    ledger: (id: string) => {
+      const { stay, on } = tasks.placement.stayOf(id);
+      return on === null
+        ? ledgerOfStay(id, stay, placedHome, () => {}, known.get(id)?.ledger)
+        : loadPlaced(known, id, on, placedHome, () => {}, stay).ledger;
+    },
     outsideReads,
     saved,
     /** The app quit and started again. */
@@ -383,6 +415,201 @@ describe("Google content in the task folders a move set aside on the first mate'
     await at.tick();
     await at.saved.deleteNow();
     expect(existsSync(join(at.homeData, "moved-away/joined-1"))).toBe(false);
+  });
+});
+
+/**
+ * INF-18774: "Google or X content past its days, or deleted by the person,
+ * also goes from the answers the first mate's computer kept for a
+ * conversation on a computer its task has since left".
+ */
+describe("Google and X content in the answers kept here for a conversation that ended on another computer", () => {
+  const POST = "Doors open at seven for the shutter workshop.";
+  const X_NOTE = outsideDataDeletedNote(X_KEPT.what);
+
+  /** An integration's answer as the home keeps it for a callback (`PlacedLedger`). */
+  const kept = (callId: string, text: string): CallLine => ({
+    callId,
+    channel: "inf:work:use-integration",
+    after: 1,
+    answer: { text },
+  });
+  const LISTED: CallLine = {
+    callId: "files-1",
+    channel: "inf:work:files",
+    after: 2,
+    answer: { entries: ["shot-list.md"] },
+  };
+
+  /** A home, and one task whose crewmate read a mail and a post in its conversation on `macbook`. */
+  async function readThere(id: string) {
+    const macbook = computer("macbook");
+    const at = home([macbook]);
+    seedTask(tasks, { id, title: "Answer Lena", status: "running" });
+    /** The task goes on on `deviceId`, or on the first mate's computer. */
+    const goesOn = (deviceId: string | null) => {
+      at.clock.now += 60_000;
+      tasks.placement.setDevice(id, deviceId);
+      tasks.starts.beginStay(id, deviceId);
+    };
+    const ledger = () => at.ledger(id);
+    goesOn("macbook");
+    const first = ledger();
+    await first.keep(kept("mail-1", fenced(WORDS, READ_AT)));
+    await first.keep(kept("post-1", fenced(POST, READ_AT, X_DATA_FENCE)));
+    await first.keep(LISTED);
+    const dir = join(at.homeData, "crewmates", id);
+    /** Each file of kept answers, by the folder it is in. */
+    const answers = () =>
+      readdirSync(dir)
+        .map((name) => join(dir, name, "calls.jsonl"))
+        .filter((file) => existsSync(file));
+    const holdingAny = () =>
+      answers().filter((file) => [WORDS, POST].some((words) => holding([file], words)[0]));
+    return { ...at, macbook, goesOn, ledger, first, dir, answers, holdingAny };
+  }
+
+  it("goes 30 days after it was read, and every other answer and what was read later stays", async () => {
+    const at = await readThere("t-days");
+    await at.first.keep(kept("mail-2", fenced(LATER_WORDS, READ_AT + 10 * DAY)));
+    at.goesOn(null);
+    at.ledger();
+    const [ended = ""] = at.answers();
+    expect(ended).toMatch(/placed-before-\d+/);
+
+    at.clock.now = READ_AT + 30 * DAY - HOUR;
+    await at.tick();
+    expect(at.holdingAny()).toEqual([ended]);
+
+    at.clock.now = READ_AT + 30 * DAY;
+    await at.tick();
+    expect(at.holdingAny()).toEqual([]);
+    expect(holding([ended, ended], NOTE)).toEqual([true, true]);
+    expect(holding([ended], X_NOTE)).toEqual([true]);
+    expect(holding([ended], LATER_WORDS)).toEqual([true]);
+    expect(await new PlacedLedger(dirname(ended)).answered(LISTED.callId)).toEqual(LISTED);
+
+    at.clock.now = READ_AT + 40 * DAY;
+    await at.tick();
+    expect(holding([ended], LATER_WORDS)).toEqual([false]);
+  });
+
+  // docs/task-retention.md, "Words from outside": "A later pass reads only a folder that changed".
+  it("keeps what a pass read of them for the next one, on a computer no move of the first mate set a folder aside on", async () => {
+    const at = await readThere("t-noted");
+    at.goesOn(null);
+    at.ledger();
+    expect(existsSync(join(at.homeData, "moved-away"))).toBe(false);
+    await at.tick();
+    const noted = JSON.parse(
+      readFileSync(join(at.homeData, "moved-away", "outside-words.json"), "utf8"),
+    ) as { folders: Record<string, unknown> };
+    expect(Object.keys(noted.folders)).toContain(
+      `../crewmates/t-noted/${basename(dirname(at.answers()[0] ?? ""))}`,
+    );
+  });
+
+  it("goes at once when the person deletes it, from every conversation that ended, and counts the task once", async () => {
+    const at = await readThere("t-deleted");
+    at.goesOn(null);
+    at.goesOn("macbook");
+    await at.ledger().keep(kept("mail-2", fenced(WORDS, at.clock.now)));
+    at.goesOn(null);
+    at.ledger();
+    expect(at.holdingAny()).toHaveLength(2);
+    expect(await at.saved.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
+    expect(at.holdingAny()).toEqual([]);
+    expect(await at.saved.deleteNow()).toEqual({ conversations: 0, waiting: 0 });
+  });
+
+  it("goes at once from a conversation that ended while nothing had opened its answers since", async () => {
+    const at = await readThere("t-unopened");
+    // The task went on in a new conversation there, whose own visit reads only the new one's answers.
+    at.goesOn(null);
+    at.goesOn("macbook");
+    expect(at.answers()).toEqual([join(crewmatePlacedDir(at.paths, "t-unopened"), "calls.jsonl")]);
+    await at.saved.deleteNow();
+    expect(at.holdingAny()).toEqual([]);
+    expect(at.answers()).toHaveLength(1);
+  });
+
+  // docs/helper/kept-answers-off-the-main-thread.md: "An answer still waiting when its place is set
+  // aside, or when its stay ends, goes where the folder went, never into what is kept at the old
+  // place next".
+  it("goes from an answer still being written when the pass finds its conversation ended", async () => {
+    const at = await readThere("t-writing");
+    let diskIsFree = () => {};
+    const waiting = at.first.rewriteCalls(
+      () =>
+        new Promise((resolve) => {
+          diskIsFree = () => resolve(0);
+        }),
+    );
+    const keeping = at.first.keep(kept("mail-2", fenced(LATER_WORDS, at.clock.now)));
+    at.goesOn(null);
+    at.goesOn("macbook");
+    const deleting = at.saved.deleteNow();
+    await expect.poll(() => readdirSync(at.dir).sort()).toHaveLength(2);
+    diskIsFree();
+    await Promise.all([waiting, keeping, deleting]);
+
+    const [ended = "", ...others] = at.answers();
+    expect(others).toEqual([]);
+    expect(ended).toMatch(/placed-before-\d+/);
+    expect(holding([ended], LATER_WORDS)).toEqual([false]);
+    expect((await new PlacedLedger(dirname(ended)).lines()).map(({ callId }) => callId)).toEqual([
+      "mail-1",
+      "post-1",
+      LISTED.callId,
+      "mail-2",
+    ]);
+  });
+
+  it("goes from a conversation on a computer that was taken off the list, once that list can be read", async () => {
+    const at = await readThere("t-removed");
+    at.list.known = false;
+    await at.saved.deleteNow();
+    // A computer in a list nothing can read may be there: its task's answers wait for its own visit.
+    expect(at.holdingAny()).toHaveLength(1);
+
+    at.list.known = true;
+    at.goesOn("mini-sold");
+    await at.ledger().keep(kept("mail-2", fenced(WORDS, at.clock.now)));
+    await at.saved.deleteNow();
+    expect(at.holdingAny()).toEqual([]);
+  });
+
+  it("goes from the answers an older computer's count set aside, which a call asked again still finds", async () => {
+    const at = await readThere("t-counted");
+    at.first.setAside(endedPlacedDir(at.paths, "t-counted", at.clock.now));
+    await at.first.keep(kept("files-2", "The studio is booked."));
+    await at.saved.deleteNow();
+    expect(at.holdingAny()).toEqual([]);
+
+    expect(await at.first.answered(LISTED.callId)).toEqual(LISTED);
+    expect(await at.first.answered("mail-1")).toMatchObject({
+      callId: "mail-1",
+      answer: { text: expect.stringContaining(NOTE) },
+    });
+    // The visit to the conversation itself has the ledger read its newest file again (`deleteOutside`).
+    await at.first.rewriteCalls(async () => 1);
+    expect(await at.first.answered("mail-1")).toBeDefined();
+    expect(await at.first.answered("files-2")).toBeDefined();
+  });
+
+  it("goes from the ones in a task folder a move of the first mate set aside", async () => {
+    const at = await readThere("t-carried");
+    at.goesOn(null);
+    at.ledger();
+    const aside = join(at.homeData, "moved-away/joined-1/crewmates/t-carried");
+    mkdirSync(dirname(aside), { recursive: true });
+    renameSync(at.dir, aside);
+    await at.saved.deleteNow();
+    const files = readdirSync(aside).map((name) => join(aside, name, "calls.jsonl"));
+    const read = files.filter((file) => existsSync(file));
+    expect(read).toHaveLength(1);
+    expect(holding(read, WORDS)).toEqual([false]);
+    expect(holding(read, NOTE)).toEqual([true]);
   });
 });
 

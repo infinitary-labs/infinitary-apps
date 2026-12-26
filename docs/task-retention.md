@@ -481,12 +481,27 @@ The answers this Mac kept for that conversation's callbacks (`crewmates/<taskId>
 A computer out of reach or on another contract major is asked again on a later sweep: its own record, and this Mac's copy of it, keep the words until then, since this Mac's copy follows that record by where each file ends and can only take it whole once that computer has replaced them; the answers kept for its callbacks go at once.
 A computer no longer on the list has nothing more to copy, so this Mac's copy is replaced here, as a task of its own is.
 
+The answers kept for a conversation that ended there, because its task moved on or its computer left the list, go from this Mac at once on a delete, and otherwise within the hour they come due.
+Each such conversation's are in a folder of their own beside `placed/`,
+`crewmates/<taskId>/placed-before-<time>/` (`endedPlacedDir`),
+and the newest one's stay in `placed/` when its computer left the list (`endedAnswers`,
+`src/core/homeMove/setAsideTasks.ts`).
+The pass over what moves and joins set aside, below, reads them with it and counts a task they changed for once.
+It first sets aside what an ended conversation left in `placed/` when nothing read it since,
+and waits until every answer still being written is in its file (`setAsideEnded`,
+`src/core/placed/placedState.ts`).
+It leaves `placed/` alone for a conversation still on a listed computer,
+whose own visit reads it,
+and for every task while the list cannot be read.
+A callback asked again after its answer was rewritten in either folder is still answered from there (`PlacedLedger`).
+`src/core/homeMove/endedAnswers.bounded.test.ts` holds this over every walk of up to three steps after a read, and `src/core/placed/placedOutside.test.ts` across the real connection.
+
 What a move or a join set aside is read too, on this Mac and on each computer that runs work (`SetAsideEverywhere`, `src/core/homeMove/outsideWordsSetAsideHome.ts`).
 Under `moved-away/<move>/` the task folders are those in `crewmates/`,
 `made-since/crewmates/`,
 `handed-over/crewmates/` and `work/tasks/`,
 and in each the conversations in `sessions/`,
-the answers kept in `placed/`,
+the answers kept in `placed/` and `placed-before-<time>/`,
 the outputs saved apart from a conversation,
 and the files from outside in its hand-over folder.
 Those outputs are a command's in `command-output/`,

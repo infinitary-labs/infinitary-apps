@@ -392,8 +392,26 @@ export function crewmateHandoverDir(paths: AppPaths, taskId: string): string {
  * to every callback it asked (`calls.jsonl`), change ids synced before their
  * effects (`begun.jsonl`), and the newest event the home keeps (`state.json`).
  */
-export function crewmatePlacedDir(paths: AppPaths, taskId: string): string {
-  return join(paths.crewmatesDir, taskId, "placed");
+export function crewmatePlacedDir(paths: Pick<AppPaths, "crewmatesDir">, taskId: string): string {
+  return join(paths.crewmatesDir, taskId, PLACED_DIR_NAME);
+}
+
+const PLACED_DIR_NAME = "placed";
+const ENDED_PLACED_PREFIX = `${PLACED_DIR_NAME}-before-`;
+
+/** Where what `crewmatePlacedDir` held goes once that conversation is an earlier one, beside it, named by when. */
+export function endedPlacedDir(
+  paths: Pick<AppPaths, "crewmatesDir">,
+  taskId: string,
+  at: number,
+): string {
+  return join(paths.crewmatesDir, taskId, `${ENDED_PLACED_PREFIX}${at}`);
+}
+
+/** Whether a folder of a task's, by name, is `crewmatePlacedDir`'s ("current") or an `endedPlacedDir`'s ("ended"). */
+export function placedDirKind(name: string): "current" | "ended" | undefined {
+  if (name === PLACED_DIR_NAME) return "current";
+  return name.startsWith(ENDED_PLACED_PREFIX) ? "ended" : undefined;
 }
 
 /** Author-editable card bodies, separate from host picture copies and evidence. */

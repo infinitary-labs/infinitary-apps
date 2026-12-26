@@ -6,11 +6,13 @@ import {
 } from "@shared/outsideWordsSetAside";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { type OutsideDue, READ_HOUR_MS, type SetAsideOutside } from "../integrations";
+import type { AppPaths } from "../paths";
+import type { PlacedSessions } from "../placed/placedSessions";
 import type { WorkDevices } from "../placed/workDevices";
-import type { TaskRecord } from "../storage/taskRecords";
+import type { TaskService } from "../tasks/taskService";
 import { SetAsideWords } from "./outsideWordsSetAside";
 import type { ClaudeClient } from "./setAsideRecords";
-import { removeSetAsideSignIns } from "./setAsideTasks";
+import { endedAnswers, removeSetAsideSignIns } from "./setAsideTasks";
 
 /** Computers that replace words from outside in the task folders set aside there (`set-aside-words.md`). */
 const SET_ASIDE_WORDS = contractChange(SET_ASIDE_WORDS_CHANGE);
@@ -19,7 +21,8 @@ const SET_ASIDE_WORDS = contractChange(SET_ASIDE_WORDS_CHANGE);
 const HERE = "";
 
 /**
- * The words from outside in what moves and joins set aside, on
+ * The words from outside in what moves and joins set aside, and in the
+ * answers the home kept for conversations that ended, on
  * the home and on each computer in reach that runs work
  * (docs/task-retention.md, "Words from outside"). Each place is read once
  * an hour, and at once on a delete; a computer out of reach or not updated
@@ -109,18 +112,26 @@ export class SetAsideEverywhere implements SetAsideOutside {
 /**
  * The task folders set aside, as the home cleans them: the sign-ins of those
  * here go now, since a move or join sets folders aside only around a start,
- * and the words from outside of every place at the outside-data pass.
+ * and the words from outside of every place at the outside-data pass, with
+ * those in the answers kept here for conversations that ended. The answers
+ * of a conversation still on a computer that runs work go with that
+ * conversation's own visit (`placedOutside.ts`), which rewrites the same file.
  */
 export function homeSetAsideWords(
-  homeData: string,
+  paths: Pick<AppPaths, "crewmatesDir" | "userData">,
   work: Pick<WorkDevices, "ask" | "inReach" | "version">,
-  devices: { list(): readonly Pick<DeviceView, "id" | "kind">[] },
+  devices: {
+    list(): readonly Pick<DeviceView, "id" | "kind">[];
+    /** Whether a computer `list` leaves out is off the list, rather than in a list that could not be read. */
+    knowsComputers(): boolean;
+  },
   now: () => number,
   client: Omit<ClaudeClient, "cleansHere" | "firstMateHere">,
-  task: (taskId: string) => Pick<TaskRecord, "deviceId"> | undefined,
+  tasks: Pick<TaskService, "get" | "retentionFields">,
+  answers: Pick<PlacedSessions, "setAsideEnded">,
 ): SetAsideOutside {
   const log = (line: string) => console.warn(`[infinitary] ${line}`);
-  void removeSetAsideSignIns(homeData);
+  void removeSetAsideSignIns(paths.userData);
   const computers = () =>
     devices
       .list()
@@ -128,11 +139,25 @@ export function homeSetAsideWords(
       .map((device) => device.id);
   // As `SavedOutsideData` visits a task: one on a computer no longer on the list has only its copy here.
   const cleansHere = (taskId: string) => {
-    const record = task(taskId);
+    const record = tasks.get(taskId);
     return record !== undefined && !computers().some((id) => id === record.deviceId);
   };
+  /** The tasks whose newest answers here are of a conversation still on its computer. */
+  const followed = async (taskIds: readonly string[]) => {
+    await answers.setAsideEnded(taskIds);
+    if (!devices.knowsComputers()) return new Set(taskIds);
+    const listed = computers();
+    return new Set(
+      tasks
+        .retentionFields(taskIds)
+        .filter(({ deviceId }) => listed.some((id) => id === deviceId))
+        .map(({ id }) => id),
+    );
+  };
   return new SetAsideEverywhere({
-    here: new SetAsideWords(homeData, log, { ...client, cleansHere }),
+    here: new SetAsideWords(paths.userData, log, { ...client, cleansHere }, () =>
+      endedAnswers(paths, followed),
+    ),
     work,
     computers,
     now,

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "ended-conversation-answers-words",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Google content is deleted from what is kept after a task leaves a computer",
+      "body": "While a task runs on another computer, your first mate's computer keeps the answers it gives that task, such as a Gmail message it read. Once the task moved on, or you removed that computer, those answers kept Google and X content past its 30 days, and Delete Google content missed it. The content now goes from them too, with the next delete at once.",
+      "noPicture": "Nothing on screen changes; the content goes from files on disk.",
+      "noDocsSite": "The integrations page already says what your first mate and crew read is replaced by a note after 30 days, or at once when you delete it, and this makes that true of these answers.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

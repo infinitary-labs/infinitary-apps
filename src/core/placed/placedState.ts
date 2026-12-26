@@ -1,6 +1,7 @@
+import { setImmediate as nextTurn } from "node:timers/promises";
 import type { ServedRunbook } from "@shared/runbooks";
 import type { PlacedRosterTask, PlacedSpec } from "@shared/work";
-import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir } from "../paths";
+import { type AppPaths, crewmatePlacedDir, crewmateSessionsDir, endedPlacedDir } from "../paths";
 import { errorText } from "../personal/errorText";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
@@ -233,7 +234,7 @@ export function ledgerOfStay(
   const ledger = new PlacedLedger(dir);
   if (stay === 0 || ledger.stay() === stay) return ledger;
   const ended = ledger.stay();
-  const aside = `${dir}-before-${home.now()}`;
+  const aside = endedPlacedDir(home.paths, task, home.now());
   const gone = ledger.leave(aside, (problem) =>
     // i18n-exempt: a log line, never shown to a person
     log(`could not set aside ${task}'s place of its stay ${ended}: ${errorText(problem)}`),
@@ -250,6 +251,30 @@ export function ledgerOfStay(
     log(`could not mark ${task}'s place as its stay ${stay}'s: ${errorText(caught)}`);
   }
   return fresh;
+}
+
+/**
+ * Sets aside what an ended stay of each of these tasks left at its place, as
+ * the next use of that place would, and resolves once every answer asked to
+ * be kept by then is in its file: a pass over the folders set aside writes
+ * them again without taking its turn among the answers' writes
+ * (`PlacedLedger.rewriteCalls`).
+ */
+export async function setAsideEnded(
+  taskIds: readonly string[],
+  known: ReadonlyMap<string, Placed>,
+  home: Pick<PlacedHome, "paths" | "now">,
+  stayOf: (task: string) => number,
+  log: (line: string) => void,
+): Promise<void> {
+  for (const task of taskIds) {
+    await nextTurn();
+    // Asked in the same step as the rename: a stay that began meanwhile keeps its own place.
+    const stay = stayOf(task);
+    const held = known.get(task);
+    if (held?.stay !== stay) ledgerOfStay(task, stay, home, log, held?.ledger);
+  }
+  await Promise.all([...known.values()].map(({ ledger }) => ledger.written()));
 }
 
 /**

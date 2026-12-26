@@ -33,6 +33,8 @@ export type GithubIntegrationGateway = {
     taskId: string,
     input: GithubReadInput,
     through: "account" | { host: string },
+    /** The captain's click on its approval card sends it. */
+    clicked?: boolean,
   ) => Promise<string>;
   write: (
     taskId: string,
@@ -52,7 +54,7 @@ export type GithubIntegrationGateway = {
     through: "account" | { host: string },
   ) => Promise<string | undefined>;
   /** The first mate's read: it has no task, so its calls count as the seat's own. */
-  readAsSeat: (input: GithubReadInput, signIn?: string) => Promise<string>;
+  readAsSeat: (input: GithubReadInput, signIn?: string, clicked?: boolean) => Promise<string>;
   /**
    * The first mate's change, once the integration's approval let it run
    * (INF-1108): its calls count as the seat's own, under the same guards.
@@ -362,8 +364,8 @@ export function githubIntegration(
         return {
           text:
             caller.kind === "task"
-              ? await options.gateway.read(caller.taskId, read, through(key))
-              : await options.gateway.readAsSeat(read, signIn(key)),
+              ? await options.gateway.read(caller.taskId, read, through(key), caller.clicked)
+              : await options.gateway.readAsSeat(read, signIn(key), caller.clicked),
         };
       }
       return {

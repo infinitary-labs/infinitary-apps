@@ -15,11 +15,11 @@ export function integrationGateway(
     forgeHost ? { host: forgeHost } : named;
   const at = (signIn?: string) => forgeHost ?? signIn;
   return {
-    read: (taskId, input, named) => gateway.read(taskId, input, through(named)),
+    read: (taskId, input, named, clicked) => gateway.read(taskId, input, through(named), clicked),
     write: (taskId, input, named, clicked) =>
       gateway.write(taskId, input, through(named), true, clicked),
     ownCall: (taskId, input, named) => gateway.ownCall(taskId, input, through(named)),
-    readAsSeat: (input, signIn) => gateway.readAsSeat(input, at(signIn)),
+    readAsSeat: (input, signIn, clicked) => gateway.readAsSeat(input, at(signIn), clicked),
     writeAsSeat: (input, signIn, clicked) => gateway.writeAsSeat(input, at(signIn), clicked),
     readAsPanel: (panel, input, signIn) => gateway.readAsPanel(panel, input, at(signIn)),
     writeAsPanel: (panel, input, signIn) => gateway.writeAsPanel(panel, input, at(signIn)),

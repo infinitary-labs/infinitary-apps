@@ -288,7 +288,7 @@ export class GithubGatewayService {
         // Marked before the read: once it is asked for, its answer may reach the reader.
         if (!publicProjectRead(target.forge.kind, route.rest))
           this.options.tasks.delivery.markReaderHolds(taskId, projectReadHeld(route.rest));
-        const answer = await this.readOn(taskId, api, input, READER_ANSWER_MAX);
+        const answer = await this.readOn(taskId, api, input, { most: READER_ANSWER_MAX });
         const fenced = this.readerFenced(answer, target.forge.kind);
         // Breaking a copied mark lengthens the words by one character each.
         if (fenced.length > ANSWER_WHOLE_MAX_CHARACTERS)
@@ -356,9 +356,14 @@ export class GithubGatewayService {
     taskId: string,
     input: GithubReadInput,
     through?: "account" | { host: string },
+    clicked = false,
   ): Promise<string> {
     if (this.isReader(taskId)) return this.readerRead(taskId, input, through);
-    return this.answer(taskId, ({ api }) => this.readOn(taskId, api, input), through);
+    return this.answer(
+      taskId,
+      ({ api }) => this.readOn(taskId, api, input, { kept: clicked }),
+      through,
+    );
   }
 
   /** Transient failures reach the crewmate's bounded retry; refusals remain answers. */
@@ -380,11 +385,11 @@ export class GithubGatewayService {
    * as the way: served, it would arrive as a page that ends partway through
    * its JSON (`pageToolAnswers`).
    */
-  readAsSeat(input: GithubReadInput, host?: string): Promise<string> {
+  readAsSeat(input: GithubReadInput, host?: string, clicked = false): Promise<string> {
     return this.answerWith(
       () => this.accountTarget(host),
       async ({ api }) => {
-        const answer = await this.readOn(SEAT_CALLS, api, input);
+        const answer = await this.readOn(SEAT_CALLS, api, input, { kept: clicked });
         if (!fitsWhole(answer, CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS))
           throw new ForgeError(
             "refused",
@@ -497,13 +502,14 @@ export class GithubGatewayService {
    * `most` bounds the answer as served, in characters: an unsafe data reader's
    * answer must reach its model whole (`READER_ANSWER_MAX`), so a longer one
    * is paged the same way as one past the JSON cap, and refused when no
-   * smaller page would fit.
+   * smaller page would fit. A `kept` read, a click's, goes whatever is left,
+   * at every page it tries (`HostCallShare.admit`).
    */
   private async readOn(
     caller: string,
     api: ForgeApi,
     input: GithubReadInput,
-    most?: number,
+    { most, kept }: { most?: number; kept?: boolean } = {},
   ): Promise<string> {
     const route = api.route(input.method ?? "GET", input.path);
     if (route.write)
@@ -549,7 +555,10 @@ export class GithubGatewayService {
       };
       let outcome: string | OversizedAnswer;
       try {
-        const response = fromPlace(await this.send(caller, api, route.method, path), skip);
+        const response = fromPlace(
+          await this.send(caller, api, route.method, path, { kept }),
+          skip,
+        );
         // A look is the host's own timed read: any forge refusing it for its
         // rate limit is a wait the rule keeps, never an answer to read.
         const limited =

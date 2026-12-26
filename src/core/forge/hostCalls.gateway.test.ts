@@ -232,7 +232,7 @@ const comment = (repo: string) => ({
   body: '{"body":"Done."}',
 });
 
-/** A home in the hour's last tenth, where a comment with no click waits, with the connection's approval cards. */
+/** A home in the hour's last tenth, where a comment or a read with no click waits, with the connection's approval cards. */
 async function lastTenth() {
   const counts = { runs: count(4600, 50), pulls: count(0, 60), graphql: count(0, 60) };
   const { ctx, gateway, forges, sent } = await home("github", github(counts));
@@ -257,12 +257,16 @@ async function lastTenth() {
       record: (taskId, askId, outcome) => delivery.recordWriteAskOutcome(taskId, askId, outcome),
     },
   });
-  // The first answer places comments on the count that has run low.
+  // The first answers place comments and runs on the count that has run low.
   await gateway.write("task-1", comment("meter"));
+  await gateway.read("task-1", { path: RUNS });
   sent.length = 0;
   expect(await gateway.write("task-1", comment("meter"))).toContain("the last tenth is kept");
   await expect(gateway.writeAsSeat(comment("meter"), AT)).rejects.toThrow("the last tenth is kept");
-  const newestAsk = () => ctx.tasks.get("task-1")?.delivery?.writeAsks?.at(-1)?.id ?? "";
+  expect(await gateway.read("task-1", { path: RUNS })).toContain("the last tenth is kept");
+  // A task with no project has no github_read of its own for this host, so its read asks.
+  seedTask(ctx.tasks, { id: "task-2", title: "Answer", status: "idle" });
+  const newestAsk = (id = "task-1") => ctx.tasks.get(id)?.delivery?.writeAsks?.at(-1)?.id ?? "";
   const row = integrations.view().integrations[0]?.id ?? "";
   return { gateway, integrations, row, firstmateAsks, newestAsk, sent };
 }
@@ -294,6 +298,26 @@ it("sends the first mate's integration call the captain clicks in the last tenth
   if (!ask) throw new Error("the first mate's ask was not kept");
   expect(await integrations.sendTaken("", { ask })).toMatchObject({ ok: true });
   expect(sent).toEqual([`POST ${comment("gauge").path}`]);
+});
+
+it("sends a task's integration read the captain clicks in the last tenth", async () => {
+  const { integrations, row, newestAsk, sent } = await lastTenth();
+  const crew = integrations.forTask("task-2");
+  await crew.call(row, "read", { path: RUNS }, undefined, "To see the runs.");
+  expect(sent).toEqual([]);
+  expect(await integrations.sendAsk("task-2", newestAsk("task-2"))).toMatchObject({ ok: true });
+  expect(sent).toEqual([`GET ${RUNS}`]);
+});
+
+it("sends the first mate's integration read the captain clicks in the last tenth", async () => {
+  const { integrations, row, firstmateAsks, sent } = await lastTenth();
+  const why = "To see the runs.";
+  await integrations.call({ kind: "firstmate" }, row, "read", { path: RUNS }, why);
+  expect(sent).toEqual([]);
+  const [ask] = firstmateAsks;
+  if (!ask) throw new Error("the first mate's ask was not kept");
+  expect(await integrations.sendTaken("", { ask })).toMatchObject({ ok: true });
+  expect(sent).toEqual([`GET ${RUNS}`]);
 });
 
 it("starts and reruns a project's checks for the first mate in the last tenth, with no click", async () => {

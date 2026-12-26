@@ -12,6 +12,7 @@ import {
   homeNoticeParts,
   homeUpdateView,
 } from "../settings/homeUpdateWords";
+import { modalOpen } from "./focusRecovery";
 import {
   askHomeUpdate,
   checkHomeUpdate,
@@ -87,14 +88,15 @@ export function HomeUpdateIndicator({ mac }: { mac: ViewMac }) {
       if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
     };
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      // A dialog over the window is above the notice and owns its own Escape.
+      if (event.key === "Escape" && !modalOpen()) {
         event.stopPropagation();
         setOpen(false);
         buttonRef.current?.focus();
       }
     };
     window.addEventListener("pointerdown", onPointerDown);
-    // Capture, so what lies under the notice, a question in Settings included, never hears it.
+    // Capture, so nothing under the notice hears it, a question in Settings included.
     document.addEventListener("keydown", onKey, true);
     return () => {
       window.removeEventListener("pointerdown", onPointerDown);

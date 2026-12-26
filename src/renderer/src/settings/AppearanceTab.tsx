@@ -11,6 +11,7 @@ import { usePresence } from "../ambient/presence";
 import { describeOwnStyle, STYLE_GROUPS, STYLE_WORDS, styleWords } from "../ambient/styleList";
 import type { AppearanceChoice } from "../app/appearance";
 import { useCrewGroupingShown } from "../app/crewGroupingShown";
+import { modalOpen } from "../app/focusRecovery";
 import { useCommandKeys } from "../app/keyHints";
 import { notePickerChange, takePickerFocus, windowDefaultLanguage } from "../app/language";
 import { useShellStore } from "../app/store";
@@ -397,7 +398,7 @@ function SoundRows() {
       if (event.key !== "Escape" || event.defaultPrevented || event.isComposing) return;
       // A menu or dialog above the question listens on this node too and owns its Escape.
       const from = event.target instanceof Element ? event.target : null;
-      if (from?.closest('[role="menu"], [role="dialog"]')) return;
+      if (modalOpen() || from?.closest('[role="menu"]')) return;
       event.preventDefault();
       event.stopPropagation();
       answered.current = true;

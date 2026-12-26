@@ -5,7 +5,8 @@ import { DEFAULT_AMBIENT_STYLE } from "@shared/preferences";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import lofi from "../../src/renderer/src/ambient/own-samples/lofi.json";
-import { fakeBridge } from "./bridge";
+import { useShellStore } from "../../src/renderer/src/app/store";
+import { type FakeBridge, fakeBridge } from "./bridge";
 import { freshHome } from "./freshHome";
 import { openSize, openWindow } from "./window";
 
@@ -19,6 +20,23 @@ const button = (name: string) =>
   [...row("ambient-own").querySelectorAll("button")].find((b) => b.textContent?.trim() === name);
 const remove = () => button(m.settingsSoundOwnRemove())!;
 const cancel = () => button(m.settingsProjectsRemoveCancel());
+
+/** Another device's ask arrives over what is open: the next Escape is the dialog's. */
+async function escapeLeavesToTheDialog(bridge: FakeBridge, refusals: unknown[]) {
+  const sheet = () => document.querySelector("[data-local-yes-sheet]");
+  const ask = {
+    id: "0b6f9c1e-4a57-4d0e-9a43-6f1f0f2d7c11",
+    deviceId: "desk-laptop",
+    device: "Desk laptop",
+    kind: "session" as const,
+    at: 1,
+  };
+  bridge.push("inf:local-yes", { version: 1, required: true, asks: [ask], yeses: [] });
+  await expect.poll(sheet).toBeTruthy();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(sheet).toBeNull();
+  expect(refusals).toEqual([[ask.id, "not-now"]]);
+}
 
 // Outside request #2688: Remove of an own ambient style deleted it from every
 // computer with no question. The row asks first, and only the question's own
@@ -57,6 +75,20 @@ test("Remove asks in its row before an own style goes from every computer", asyn
     look = { ...look, ambientOwnStyles: styles };
     return { styles, themes: [] };
   });
+  const refusals: unknown[] = [];
+  bridge.answer("inf:local-yes:answer", (id, said) => {
+    refusals.push([id, said]);
+    return { version: 1, required: true, asks: [], yeses: [] };
+  });
+  bridge.answer("inf:home-update:status", () => ({
+    version: "9.9.9",
+    channel: "stable",
+    offered: "9.9.10",
+    step: "offered",
+    waitingFor: [],
+    stops: { tasks: [], jobs: 0 },
+    problem: null,
+  }));
   await openSize();
   await openWindow(bridge);
   await userEvent.click(page.getByRole("button", { name: m.shellTopBarSettings(), exact: true }));
@@ -121,6 +153,10 @@ test("Remove asks in its row before an own style goes from every computer", asyn
   await expect.poll(cancel).toBeTruthy();
   await userEvent.click(page.getByRole("button", { name: /Update available/ }));
   await expect.poll(notice).toBeTruthy();
+  await escapeLeavesToTheDialog(bridge, refusals);
+  expect(notice()).toBeTruthy();
+  expect(cancel()).toBeTruthy();
+
   await userEvent.keyboard("{Escape}");
   await expect.poll(notice).toBeNull();
   settingsStays();
@@ -171,4 +207,29 @@ test("Remove asks in its row before an own style goes from every computer", asyn
   expect(others).toEqual(before);
   expect(ambientStyle).toBe(DEFAULT_AMBIENT_STYLE);
   expect(ambientOwnStyles?.map((style) => style.id)).toEqual([RAINY_DESK]);
+
+  // A window on another computer shows that computer's notice, with its own Escape.
+  useShellStore.setState({
+    thisMac: {
+      role: "view",
+      name: "Mac mini",
+      address: "192.168.1.20",
+      joinedAt: 1,
+      contact: "in-reach",
+      readOnly: null,
+      heardAt: 1,
+      caughtUp: 0,
+      homeUpdates: true,
+      homeUpdateChecks: true,
+    },
+  });
+  const homeNotice = () => document.querySelector("[data-home-update-notice]");
+  await userEvent.click(page.getByRole("button", { name: /Update available/ }));
+  await expect.poll(homeNotice).toBeTruthy();
+  refusals.length = 0;
+  await escapeLeavesToTheDialog(bridge, refusals);
+  expect(homeNotice()).toBeTruthy();
+  await userEvent.keyboard("{Escape}");
+  await expect.poll(homeNotice).toBeNull();
+  settingsStays();
 });

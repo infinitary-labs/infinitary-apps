@@ -557,7 +557,6 @@ export class AxiChannel {
           keyFile: "",
           digest: "",
           tools,
-          appToolWords: "tools",
           parked: new Map(),
         },
         {

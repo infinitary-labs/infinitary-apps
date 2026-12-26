@@ -57,9 +57,9 @@ const BROWSER_POLICY = contractChange("task-browser-policy");
 /** A computer that builds an unsafe data reader's fence (`fenced-reader.md`). */
 export const FENCED_READER = contractChange("fenced-reader");
 /** A computer that serves a crewmate the app's commands in its shell (`app-tool-commands.md`). */
-export const APP_TOOL_COMMANDS = contractChange("app-tool-commands");
+export const SERVES_APP_COMMANDS = contractChange("app-tool-commands");
 /** A computer that serves them through a command tool over the tools it holds (`app-command-tool.md`). */
-const APP_COMMAND_TOOL = contractChange("app-command-tool");
+const SERVES_COMMAND_TOOL = contractChange("app-command-tool");
 
 /**
  * The refusal for a computer that cannot serve a crewmate the app's commands
@@ -71,7 +71,7 @@ export function appCommandsRefusal(
   { deviceId, name }: { deviceId: string; name: string },
   lists: (change: ContractChangeName) => boolean,
 ): ComputerBehindError | undefined {
-  const change = spec.appCommandTool ? APP_COMMAND_TOOL : APP_TOOL_COMMANDS;
+  const change = spec.appCommandTool ? SERVES_COMMAND_TOOL : SERVES_APP_COMMANDS;
   if (lists(change)) return undefined;
   return new ComputerBehindError(
     // i18n-exempt: served to the first mate, which words it for the captain.

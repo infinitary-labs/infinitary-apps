@@ -36,7 +36,7 @@ const DESCRIPTION = () =>
   [
     "Run one read-only SELECT over the record's views and read its rows as a table.",
     "Call it to count, group, sum or join across many tasks, their events, usage, links or tags, such as merged tasks per project last week, in one call.",
-    `For one task's facts use \`${appTool("tasks", "commands")} --key\`, and to find tasks by their words \`${appTool("tasks", "commands")} --text\`.`,
+    `For one task's facts use \`${appTool("tasks")} --key\`, and to find tasks by their words \`${appTool("tasks")} --text\`.`,
     `An answer shows at most ${servedNumber(SERVED_CHARACTERS)} characters, cut at a whole row, and each cell at most ${CELL_CHARACTERS}: let SQL do the counting.`,
   ].join(" ");
 

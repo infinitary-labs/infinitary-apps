@@ -1,4 +1,4 @@
-import { APP_TOOL_COMMANDS } from "../placed/placedSpecs";
+import { SERVES_APP_COMMANDS } from "../placed/placedSpecs";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
@@ -26,7 +26,7 @@ export function appCommandsCarrier(
     return reach.taskCommands?.grantAppTools !== undefined ? "shell" : "tool";
   const machines = reach.machines;
   return machines?.keepsTaskCommands?.(crewmate.machineId) === true &&
-    machines.listsChange?.(crewmate.machineId, APP_TOOL_COMMANDS) === true
+    machines.listsChange?.(crewmate.machineId, SERVES_APP_COMMANDS) === true
     ? "shell"
     : "tool";
 }

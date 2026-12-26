@@ -564,9 +564,7 @@ export function browserCommands(): Record<string, AxiCommand<BrowserConnection>>
   };
 }
 
-export const BROWSER_COMMANDS: Record<string, AxiCommand<BrowserConnection>> = browserCommands(
-  "tools",
-);
+export const BROWSER_COMMANDS: Record<string, AxiCommand<BrowserConnection>> = browserCommands();
 
 /**
  * The home view (AXI's content first): the page as it is now with how to

@@ -10,6 +10,7 @@ import {
   type WorkDeviceVersion,
 } from "../connection/connection";
 import { contractChange, listsChange } from "../connection/contractChanges";
+import { SERVES_APP_COMMANDS } from "./placedSpecs";
 import { STAY_NUMBERS, stampStay } from "./stays";
 
 /** The channels of the orders a task's working copy takes (src/shared/work.ts). */
@@ -328,15 +329,16 @@ export class WorkDevices {
    * Whether the connected computer's hello did not list a change every
    * crewmate there needs: confirming the project's address before a turn
    * (`FOLLOWS_PROJECT_ADDRESS`), or serving the app's tools as commands
-   * (`APP_TOOL_COMMANDS`, `appCommandsRefusal`). A task started there would
-   * only be refused as behind (`ComputerBehindError`) and wait for its update; false while none of its connections is up, which says nothing of
-   * its version.
+   * (`SERVES_APP_COMMANDS`, `appCommandsRefusal`). A task started there would
+   * only be refused as behind (`ComputerBehindError`) and wait for its update;
+   * false while none of its connections is up, which says nothing of its
+   * version.
    */
   lacksTurnChange(deviceId: string): boolean {
     const version = this.versions.get(deviceId);
     return (
       !!version &&
-      [FOLLOWS_PROJECT_ADDRESS, APP_TOOL_COMMANDS].some(
+      [FOLLOWS_PROJECT_ADDRESS, SERVES_APP_COMMANDS].some(
         (change) => !listsChange(version.changes, change),
       )
     );

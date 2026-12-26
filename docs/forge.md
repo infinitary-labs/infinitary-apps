@@ -2863,7 +2863,8 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   so the idle ladder nudges nobody and shows no stall card,
   the task reads Waiting for checks,
   a reworked merge card stays aside and the quiet look goes on.
-  That ends 24 hours after the watch began, as every watch does, so a run that never ends is heard of again.
+  A read refused then, such as after a lost sign-in, tells the crewmate once with the `unreadable` wake, and the task stops waiting on its checks until a reading comes back.
+  The wait ends 24 hours after the watch began, as every watch does, so a run that never ends is heard of again.
   A plain report wakes nobody meanwhile, so the bound's wake and `check_change` ask for `needs_firstmate` when the checks will never finish, and both say what the app still sends (`stillReadWords`).
 - **A branch-only change** (INF-6241),
   the pushed branch of a project that merges in batches of its own,

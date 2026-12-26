@@ -31,7 +31,7 @@ import {
   type Forge,
   type ForgeChange,
   type ForgeCheckState,
-  type ForgeError,
+  ForgeError,
   type ForgePull,
   presentationCardBody,
 } from "../forge";
@@ -887,17 +887,71 @@ describe('the host\'s check watch (docs/forge.md, "The check watch")', () => {
     expect(supervisor.postures.workPosture(record()).reason).not.toBe("checks");
   });
 
-  it("speaks again about checks that still run a day after their watch began", async () => {
-    const { crewmate, taskId, tasks, supervisor, at } = await waiting();
+  it.each([
+    ["reads work", undefined],
+    ["every read fails", new ForgeError("transient", "could not reach GitHub: ECONNRESET")],
+  ])(
+    "nudges the crewmate about checks that still run a day after their watch began, while %s",
+    async (_name, failure) => {
+      const { crewmate, forge, taskId, tasks, supervisor, at } = await waiting();
+      await at(minutes(120));
+      crewmate.emit({ type: "turn_end", taskId });
+      crewmate.finishPrompt();
+      await tick();
+      const prompts = crewmate.promptCalls.length;
+      const pass = async (from: number, to: number) => {
+        for (let minute = from; minute <= to; minute += 5) {
+          forge.failNext = failure;
+          await at(minutes(minute));
+        }
+      };
+      await pass(125, 24 * 60 - 5);
+      expect(crewmate.promptCalls).toHaveLength(prompts);
+      await pass(24 * 60, 24 * 60 + 15);
+      expect(crewmate.promptCalls).toHaveLength(prompts + 1);
+      expect(watchWakes(crewmate.promptCalls.slice(prompts))).toEqual([]);
+      const record = tasks.get(taskId) as TaskRecord;
+      expect(supervisor.postures.workPosture(record).reason).not.toBe("checks");
+    },
+  );
+
+  // Outside request #1748's plan: past the bound the crewmate waits for news only a read brings.
+  it("tells the crewmate once when the checks it waits on past the bound can no longer be read", async () => {
+    const { crewmate, forge, taskId, tasks, supervisor, at } = await waiting();
+    const endTurn = async () => {
+      crewmate.emit({ type: "turn_end", taskId });
+      crewmate.finishPrompt();
+      await tick();
+    };
     await at(minutes(120));
-    crewmate.emit({ type: "turn_end", taskId });
-    crewmate.finishPrompt();
-    await tick();
-    await at(minutes(23 * 60));
+    await endTurn();
+    await at(minutes(125));
+    const prompts = crewmate.promptCalls.length;
+    const refused = async (from: number, to: number) => {
+      for (let minute = from; minute <= to; minute++) {
+        forge.failNext = new ForgeError("sign-in", "Not signed in to GitHub (github.com)");
+        await at(minutes(minute));
+      }
+    };
+    await refused(126, 131);
+    expect(crewmate.promptCalls).toHaveLength(prompts + 1);
+    expect(crewmate.promptCalls.at(-1)).toContain("The app could not read the checks on");
+    await endTurn();
     const reason = () => supervisor.postures.workPosture(tasks.get(taskId) as TaskRecord).reason;
-    expect(reason()).toBe("checks");
-    await at(minutes(24 * 60 + 5));
     expect(reason()).not.toBe("checks");
+    await refused(132, 139);
+    expect(crewmate.promptCalls).toHaveLength(prompts + 1);
+    // Signed in again: the checks still run, so after the idle ladder's nudge the task waits on
+    // them again, with no notice about checks.
+    forge.failNext = undefined;
+    for (let minute = 140; minute <= 146; minute++) await at(minutes(minute));
+    await endTurn();
+    await at(minutes(147));
+    expect(reason()).toBe("checks");
+    const later = crewmate.promptCalls.slice(prompts + 1);
+    expect(later).toHaveLength(1);
+    expect(later[0]).not.toContain("the checks on");
+    expect(tasks.get(taskId)?.delivery?.ciWatch).toBeUndefined();
   });
 
   it("a new push re-arms the watch for the new head, and only the new head is woken about", async () => {

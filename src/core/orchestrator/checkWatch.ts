@@ -3,6 +3,7 @@ import { allowanceResetOf, BATCH_CHECK, type ForgeReadiness, isRedCheckState } f
 import { REQUEST_QUIET_MS, underSignal } from "../session/requestLimit";
 import type { InboxStore } from "../storage/inboxStore";
 import type { CiWatch, TaskRecord } from "../storage/taskRecords";
+import { checksFollowed } from "../tasks/checksFollowed";
 import { TaskService } from "../tasks/taskService";
 import { onlyStillRunning, toldRunningAt } from "./checksToldRunning";
 import {
@@ -14,7 +15,7 @@ import {
 } from "./mergeAuthorization";
 import type { ReadingTurns } from "./readingTurns";
 import type { TypedWake, WakeFacts } from "./wakes";
-import { queueAfter, watchTimedOut } from "./watchQueue";
+import { queueAfter, WATCH_LIMIT_MS, watchTimedOut } from "./watchQueue";
 
 /**
  * The check watch (docs/forge.md, "The check watch"): the host reads a
@@ -302,7 +303,15 @@ export class CheckWatcher {
 
   /** One pass on the shared tick: every watch that is due reads once. */
   async poll(now: number): Promise<void> {
-    const due = this.host.tasks.listLive().filter((record) => this.due(record, now));
+    const live = this.host.tasks.listLive();
+    for (const { id, delivery } of live) {
+      const told = delivery?.ciToldRunning;
+      if (told && !told.over && now - told.since >= WATCH_LIMIT_MS)
+        this.host.tasks.delivery.recordChangeEvidence(id, {
+          ciToldRunning: { ...told, over: true },
+        });
+    }
+    const due = live.filter((record) => this.due(record, now));
     await Promise.all(due.map((record) => this.pollGuarded(record, now)));
   }
 
@@ -488,6 +497,34 @@ export class CheckWatcher {
       return;
     }
     const told = after.delivery?.ciToldRunning;
+    if (
+      read.kind === "failed" &&
+      !read.transient &&
+      !read.recorded &&
+      told &&
+      checksFollowed(after.delivery)
+    ) {
+      // The crewmate waits for news the app can no longer read: told once, and
+      // no longer moving until a reading comes back.
+      this.host.tasks.delivery.recordChangeEvidence(taskId, {
+        ciToldRunning: { ...told, at: now },
+      });
+      this.notifyObservation(
+        taskId,
+        {
+          facts: {
+            kind: "checks-settled",
+            outcome: "unreadable",
+            problem: read.problem,
+            ...(read.signIn ? { signIn: true } : {}),
+            ...branchOnlyOf(read),
+          },
+          once: `check-unreadable:${told.head}:${now}`,
+        },
+        undefined,
+      );
+      return;
+    }
     const checks = after.delivery?.checks;
     const onPull = after.delivery?.prNumber !== undefined;
     let arms = false;

@@ -1052,8 +1052,13 @@ export type ChecksToldRunning = {
   head: string;
   /** When the watch that ended began. */
   since: number;
-  /** When it ended: a reading from then on says the checks can still be read. */
+  /**
+   * When it ended, or when a read was last refused since: a reading from
+   * then on says the checks can still be read.
+   */
   at: number;
+  /** `WATCH_LIMIT_MS` passed since the watch began: the checks no longer keep their task moving. */
+  over?: true;
   checks: { name: string; state: string; manual?: boolean }[];
 };
 

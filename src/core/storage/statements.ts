@@ -86,7 +86,8 @@ export function zeroed<T>(db: AppDatabase, work: () => T): T {
  */
 export function openRecord(path: string): AppDatabase {
   const db = new Database(path);
-  const prepare = (source: string) => Database.prototype.prepare.call(db, source);
+  const prepare = (source: string) =>
+    Database.prototype.prepare.call(db, source) as Statement<unknown[]>;
   db.prepare = ((source: string) => {
     const statement = prepare(source);
     if (statement.readonly || !NAMES_ONE.test(source)) return statement;

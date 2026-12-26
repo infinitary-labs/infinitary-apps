@@ -1,13 +1,20 @@
-import { writeFileSync } from "node:fs";
+import { renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { scratchDir } from "../helpers/scratchDirs";
 
 /** The file whose arrival in a `wordsHeldIn` folder lets one recording's words go. */
 const WORDS_LET_GO = "words-let-go";
 
-/** Lets the words of the recording the stand-in holds in `folder` go to the window. */
-export function letWordsGo(folder: string): void {
-  writeFileSync(join(folder, WORDS_LET_GO), "");
+/**
+ * Lets the words of the recording the stand-in holds in `folder` go to the
+ * window: its own `text`, or `words` in its place, empty for a recording
+ * with nothing to hear.
+ */
+export function letWordsGo(folder: string, words?: string): void {
+  // Renamed once whole, so the stand-in never reads half of it.
+  const written = join(folder, "words-written");
+  writeFileSync(written, JSON.stringify(words ?? null));
+  renameSync(written, join(folder, WORDS_LET_GO));
 }
 
 /**
@@ -39,7 +46,7 @@ export function writeVoiceHelperStandIn(
   const entry = join(scratchDir("infinitary-voice-helper-"), "voiceHelperStandIn.mjs");
   writeFileSync(
     entry,
-    `import { appendFileSync, existsSync, rmSync, writeFileSync } from "node:fs";
+    `import { appendFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 const text = ${JSON.stringify(text)};
 const stuckOnce = ${JSON.stringify(stuckOnce ?? null)};
@@ -65,8 +72,9 @@ port.on("message", ({ data }) => {
     const waiting = setInterval(() => {
       if (!existsSync(release)) return;
       clearInterval(waiting);
+      const words = JSON.parse(readFileSync(release, "utf8"));
       rmSync(release);
-      port.postMessage({ id: data.id, type: "result", text });
+      port.postMessage({ id: data.id, type: "result", text: words ?? text });
     }, 10);
   } else {
     port.postMessage({ id: data.id, type: "error", message: "No recording arrived." });

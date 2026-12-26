@@ -233,6 +233,7 @@
   "shellVoiceMicUnavailable": "Mikrofon není k dispozici. Psát můžete i tak.",
   "shellVoiceModelSize": "1,6 GB",
   "shellVoiceNotNow": "Teď ne",
+  "shellVoiceNothingHeard": "Nebylo nic slyšet, takže se zpráva neodeslala.",
   "shellVoiceOpenSettings": "Otevřít Nastavení systému",
   "shellVoiceOpenWindowsSettings": "Otevřít Nastavení Windows"
 }

@@ -324,8 +324,8 @@ describe("Enter while the words come back", () => {
     expect(state()).toMatchObject({ recording: false, transcribing: true });
   };
 
-  /** The recording's words come back. */
-  const wordsLand = async (recording: number, text: string) => {
+  /** The recording's words come back, or null when it held none. */
+  const wordsLand = async (recording: number, text: string | null) => {
     recordings[recording]?.resolve(text);
     await settle();
   };
@@ -377,6 +377,24 @@ describe("Enter while the words come back", () => {
       inputText: "Look at the failing check ",
       voiceNotice: { kind: "error", message: TRANSCRIBE_FAILED },
     });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("sends a long recording whose last piece is silent, with the words that landed before it", async () => {
+    await dictate();
+    state().submit();
+    listeners[0]?.onPiece("the failing check");
+    await wordsLand(0, null);
+
+    expect(send).toHaveBeenCalledWith("Look at the failing check");
+    expect(state().voiceNotice).toBeNull();
+  });
+
+  it("says nothing about a silent recording that no message waited for", async () => {
+    await dictate();
+    await wordsLand(0, null);
+
+    expect(state()).toMatchObject({ inputText: "Look at", voiceNotice: null });
     expect(send).not.toHaveBeenCalled();
   });
 

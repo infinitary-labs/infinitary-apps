@@ -43,7 +43,9 @@ export type VoiceSlice = {
     | { kind: "error"; message: string }
     | { kind: "mic"; line: MicLine }
     /** The recording guard ended a recording; its words still land. */
-    | { kind: "limit"; minutes: number };
+    | { kind: "limit"; minutes: number }
+    /** A message waited for words that never came, so it stayed; it goes once the message does. */
+    | { kind: "nothing-heard" };
   transcribing: boolean;
   /**
    * The recording guard ended a tapped recording, so the next press of the
@@ -72,6 +74,13 @@ export type VoiceSlice = {
 };
 
 export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
+  // Whether the newest recording has put any words in: a long one's earlier
+  // pieces land before its end, which can be silent.
+  let wordsLanded = false;
+  const land = (text: string) => {
+    wordsLanded = true;
+    insertWords(set, get, text);
+  };
   return {
     recording: false,
     dictation: null,
@@ -160,6 +169,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         // A line about microphone access stays until a hold works.
         voiceNotice: s.voiceNotice?.kind === "mic" ? s.voiceNotice : null,
       }));
+      wordsLanded = false;
       const generation = get().voiceGeneration;
       const current = () => generation === get().voiceGeneration && get().dictation?.enabled;
       const stopWith = (voiceNotice: ShellState["voiceNotice"]) =>
@@ -177,7 +187,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         try {
           await voiceController.start({
             onPiece: (text) => {
-              if (current()) insertWords(set, get, text);
+              if (current()) land(text);
             },
             // The message never leaves by itself without words it lost.
             onPieceFailed: (error) => {
@@ -227,8 +237,12 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         .finish(held)
         .then(async (text) => {
           if (!get().dictation?.enabled || !current()) return;
-          if (text) insertWords(set, get, text);
+          if (text) land(text);
           if (!get().queuedSend) return;
+          if (!wordsLanded) {
+            set({ queuedSend: null, voiceNotice: { kind: "nothing-heard" } });
+            return;
+          }
           // A queued send still waits for every file to be ready.
           await whenPrepared(MAIN_FILES_KEY);
           if (!current() || !get().queuedSend) return;

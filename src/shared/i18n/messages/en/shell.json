@@ -225,6 +225,7 @@
   "shellVoiceMicUnavailable": "The microphone is unavailable. You can still type.",
   "shellVoiceModelSize": "1.6 GB",
   "shellVoiceNotNow": "Not now",
+  "shellVoiceNothingHeard": "Nothing was heard, so your message was not sent.",
   "shellVoiceOpenSettings": "Open System Settings",
   "shellVoiceOpenWindowsSettings": "Open Windows Settings"
 }

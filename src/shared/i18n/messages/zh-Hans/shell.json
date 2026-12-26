@@ -221,6 +221,7 @@
   "shellVoiceMicUnavailable": "麦克风不可用。你仍然可以打字。",
   "shellVoiceModelSize": "1.6 GB",
   "shellVoiceNotNow": "暂不",
+  "shellVoiceNothingHeard": "没有听到任何话，所以你的消息没有发送。",
   "shellVoiceOpenSettings": "打开系统设置",
   "shellVoiceOpenWindowsSettings": "打开 Windows 设置"
 }

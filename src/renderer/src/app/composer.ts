@@ -588,6 +588,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         attachedFiles: [],
         inputCaret: null,
         composerNotice: null,
+        voiceNotice: s.voiceNotice?.kind === "nothing-heard" ? null : s.voiceNotice,
         lastSent: sent,
         replacing: null,
         submitted: s.submitted + 1,

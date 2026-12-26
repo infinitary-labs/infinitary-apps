@@ -534,7 +534,12 @@ The waiting send is `queuedSend` in `src/renderer/src/app/composer.ts`; it lives
 - Esc in the box takes the send back, before it drops a replacing draft's mark; so does editing the draft, recalling the last message or starting a draft with words.
   A click on Submit hands the focus to the box, so Esc reaches it then too.
   The dictated words still land and wait for Enter, and Enter before they land sends it off again.
-- A message never leaves without its words: a transcription or a piece of one that fails, a newer recording and dictation turned off each drop the waiting send and keep the draft.
+- A message never leaves without its words:
+  a transcription or a piece of one that fails,
+  a recording with nothing heard,
+  a newer recording and dictation turned off each drop the waiting send and keep the draft.
+  With nothing heard, a line under the box says so and that the message was not sent (`shellVoiceNothingHeard`); it goes with Close, the next recording or the message being sent.
+  A long recording whose earlier pieces brought words still sends when its last piece is silent, and a silent recording nobody pressed Enter for says nothing.
 - A card's reply, a note's comment and the crewmate's message box wait for their words as before.
 
 ### Talking for a long time
@@ -767,6 +772,7 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   from an empty box and with a draft,
   Esc taking it back after Enter and after a click on Submit,
   words left waiting without Enter,
+  a silent recording keeping the draft and saying so,
   and focus leaving a card's button),
   the desktop lane's `voice-fields.spec.ts` (the dictation key writes into a card's reply by a hold and a note's comment by taps,
   at their caret with the focus kept,
@@ -774,7 +780,8 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   the voice journeys supply their speech through `tests/e2e/speech.ts`),
   `src/renderer/src/app/store.voice.test.ts` (a recording into the focused field never touches the main message,
   a field that leaves first hands its words to the main message,
-  and what drops a send waiting for its words),
+  what drops a send waiting for its words,
+  and a silent last piece that does not),
   `tests/browser/stage-reveals-reply-focus.test.tsx` (after a reply by Enter or by Chat,
   the next reply is typed straight into the field),
   `tests/browser/waiting-pictures.test.tsx` (a waiting picture's thumbnail at its shape,

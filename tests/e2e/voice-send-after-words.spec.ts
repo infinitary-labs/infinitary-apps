@@ -128,6 +128,22 @@ test("Enter while the words come back sends the message once they are in", async
       await page.keyboard.press("Enter");
       await expect.poll(() => messagesSent(page)).toHaveLength(3);
     });
+
+    await test.step("a recording with nothing to hear keeps the draft and says so, until Enter sends it", async () => {
+      await prompt.fill(DRAFT);
+      await dictate(page);
+      await page.keyboard.press("Enter");
+      await expect(queuedHint(page)).toBeVisible();
+      letWordsGo(wordsHeldIn, "");
+      const unheard = page.getByText(m.shellVoiceNothingHeard(), { exact: true });
+      await expect(unheard).toBeVisible();
+      await expect(queuedHint(page)).toHaveCount(0);
+      await expect(prompt).toHaveValue(DRAFT);
+      expect(await messagesSent(page)).toHaveLength(3);
+      await page.keyboard.press("Enter");
+      await expect.poll(async () => (await messagesSent(page)).slice(3)).toEqual([DRAFT]);
+      await expect(unheard).toHaveCount(0);
+    });
   } finally {
     await launched.close();
   }

@@ -241,6 +241,7 @@
   "shellVoiceMicUnavailable": "الميكروفون غير متاح. لا يزال بإمكانك الكتابة.",
   "shellVoiceModelSize": "1.6 غ.ب",
   "shellVoiceNotNow": "ليس الآن",
+  "shellVoiceNothingHeard": "لم يُسمع أي كلام، لذلك لم تُرسل رسالتك.",
   "shellVoiceOpenSettings": "فتح إعدادات النظام",
   "shellVoiceOpenWindowsSettings": "فتح إعدادات Windows"
 }

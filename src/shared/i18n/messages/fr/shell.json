@@ -229,6 +229,7 @@
   "shellVoiceMicUnavailable": "Le micro est indisponible. Vous pouvez toujours taper.",
   "shellVoiceModelSize": "1,6 Go",
   "shellVoiceNotNow": "Pas maintenant",
+  "shellVoiceNothingHeard": "Rien n’a été entendu, votre message n’a donc pas été envoyé.",
   "shellVoiceOpenSettings": "Ouvrir Réglages Système",
   "shellVoiceOpenWindowsSettings": "Ouvrir les Paramètres Windows"
 }

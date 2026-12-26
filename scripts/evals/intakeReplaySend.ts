@@ -543,6 +543,8 @@ const sheet = (part: number, ids: readonly string[]) => ({
   cases: sendTaskCases.filter((test) => ids.includes(test.id)),
   host: intakeHost,
   toolResultBytes: 24_576,
+  // A refused or failed command ends its own case and leaves the others to run.
+  refusalsEndCase: true,
   builderCalls: 16,
   runCalls: 140,
   runInputTokens: 32_000_000,

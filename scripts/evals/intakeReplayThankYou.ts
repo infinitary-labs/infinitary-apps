@@ -50,6 +50,8 @@ export const evaluation = {
   cases: thankYouCases,
   host: intakeHost,
   toolResultBytes: 24_576,
+  // A refused or failed command ends its own case and leaves the others to run.
+  refusalsEndCase: true,
   builderCalls: 16,
   runCalls: 40,
   runInputTokens: 12_000_000,

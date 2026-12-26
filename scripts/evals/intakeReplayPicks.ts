@@ -168,6 +168,8 @@ export const evaluation = {
   cases: picksCases,
   host: intakeHost,
   toolResultBytes: 8_192,
+  // A refused or failed command ends its own case and leaves the others to run.
+  refusalsEndCase: true,
   // A card with all 8 places takes 8,000 to 10,500 tokens when written in one answer.
   builderOutputTokens: 16_384,
   builderCalls: 16,

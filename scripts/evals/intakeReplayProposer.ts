@@ -632,6 +632,8 @@ const sheet = (part: number, ids: readonly string[], runCalls: number, runInputT
   cases: proposerCases.filter((test) => ids.includes(test.id)),
   host: intakeHost,
   toolResultBytes: 8_192,
+  // A refused or failed command ends its own case and leaves the others to run.
+  refusalsEndCase: true,
   builderCalls: 16,
   runCalls,
   runInputTokens,

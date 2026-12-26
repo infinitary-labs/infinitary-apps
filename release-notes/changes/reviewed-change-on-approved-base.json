@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "reviewed-change-on-approved-base",
+      "kind": "fix",
+      "area": "projects",
+      "title": "A carefully reviewed change keeps your approval when it moves onto another approved change",
+      "body": "When a crewmate moved a carefully reviewed change onto another task's change you had already approved, the app could refuse to carry your approval over, even though nothing in the change was different. The change then waited for the other one to merge or needed a second click. It now keeps its place in your next batch.",
+      "noPicture": "Nothing on screen changes: the approved change joins its batch instead of waiting.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

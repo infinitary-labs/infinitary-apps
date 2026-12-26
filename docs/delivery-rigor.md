@@ -857,6 +857,14 @@ A failed batch still needs a repair.
   They say only what an approved version was built on:
   a repair's `newBase` is checked against the other versions alone (`changeBaseCandidates`),
   so a repair that sits on an ended batch's version is refused.
+  On a Careful change, `newBase` is one of those versions,
+  the newest commit of the branch the change merges into,
+  or another task's version that no record of the change names (`CheckChangeTool.baseAtTarget`, INF-18671).
+  Such a version counts only while a merge approval of its task puts it into that same branch:
+  the approval covers that version and stands or was spent by its merge,
+  and the task did not close without its work merging (`TaskGraph.approvedBy`).
+  Any other is refused,
+  since a repair is read from its new base and the work under it would go in unnamed.
   Another task's version under the approved head is read as the base too when no record of the change names it, since a crewmate may move its branch onto one by itself (`stackedOnVersions`, INF-17265): the nearest version recorded on another task's change in the project that holds the base above and each other such version.
   It counts only while that work goes in by itself: that task's change had a merge approval at one of its versions, the task did not close without its work merging, and the version carries no earlier version of this change.
   Any other work under the approved head goes in with it, so its paths count as the approved change's own.

@@ -903,6 +903,22 @@ export class TaskGraph {
   }
 
   /**
+   * The other tasks in this task's project that a merge approval puts in at
+   * `version`: one that stands or that its merge spent, and never one whose
+   * task closed without its work merging, since nothing puts that work in.
+   */
+  approvedBy(record: Pick<TaskRecord, "id" | "repoId">, version: string): TaskRecord[] {
+    const { repoId } = record;
+    if (!repoId) return [];
+    return this.writer.store.changes.recordedAt(repoId, [version]).flatMap(({ taskId }) => {
+      const task = taskId === record.id ? undefined : this.tasks.get(taskId);
+      if (!task || (TaskService.isClosed(task) && !TaskGraph.workMerged(task))) return [];
+      const covered = approvedVersions(task.delivery?.mergeAuthorization, repoId);
+      return covered.some(({ head }) => head === version) ? [task] : [];
+    });
+  }
+
+  /**
    * The versions merge approvals of other tasks cover in this task's project,
    * live work's first, then those that closed since this task began, the last
    * closed first; at most `limit`. A rebase gives the approved work under a

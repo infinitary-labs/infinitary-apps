@@ -2,13 +2,13 @@ import { repairTrialOf } from "@shared/batches";
 import type { CheckChangeInput, MergeRepairDeclaration } from "@shared/checkRepair";
 import { checksThatRan } from "@shared/checkSnapshot";
 import { said } from "@shared/i18n/said";
-import { deliveryForRecord, opensPullRequest } from "@shared/repos";
+import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import { branchWorkGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import { type BatchPassedRefusal, NO_DECLARED_FIX_REFUSAL } from "../batches/batches";
 import { keepsHeldVersion } from "../batches/line";
 import { type Forge, type ForgeChange, isSignInForgeFailure } from "../forge";
-import type { TaskRecord } from "../storage/taskRecords";
+import type { CarefulApproval, TaskRecord } from "../storage/taskRecords";
 import { readChangeReading } from "../workspace/changeReading";
 import { git } from "../workspace/git";
 import { landingBranch } from "../workspace/localLand";
@@ -443,10 +443,11 @@ export class CheckChangeTool {
             () => false,
           )) &&
           (newBases.includes(conflictRepair.newBase.trim()) ||
-            (await this.context
-              .workBranch(repo, forge, record)
-              .then((base) => forge.branchHead?.(careful.target.base ?? base))
-              .catch(() => undefined)) === conflictRepair.newBase.trim()),
+            (await this.baseAtTarget(
+              { record, repo, forge },
+              careful.target,
+              conflictRepair.newBase.trim(),
+            ).catch(() => false))),
       );
       // Only a check that asked this change's story for the record holds the
       // repair on it; a project whose check files merely name the record lets
@@ -463,7 +464,7 @@ export class CheckChangeTool {
       const sameCareful = currentCarefulApproval(currentRecord)?.offerId === careful?.offerId;
       if (careful && sameCareful && !atTarget && conflictRepair.impact !== "changed-work")
         // i18n-exempt: tool refusal served only to the crewmate
-        return "Repair declaration refused: the host could not verify the repaired head and its base at the approved destination.";
+        return "Repair declaration refused: the host could not verify the repaired head and its base at the approved destination. toHead must be the head pushed there, and newBase the newest commit of the branch it merges into, a version this change's record names, or a version of another task that its own merge approval covers for that branch.";
       if (careful && sameCareful && requiresAttestation) {
         requireRepairAttestation(
           this.options.tasks,
@@ -779,6 +780,39 @@ export class CheckChangeTool {
     return batch.fix === true
       ? BATCH_DECLARATION_WORDS.fixAndSentBack(changes.length)
       : BATCH_DECLARATION_WORDS.sentBack(changes.length);
+  }
+
+  /**
+   * Whether `newBase`, which the change's record does not name, is where a
+   * repair may sit at its approval's destination: the newest commit of the
+   * branch it merges into, or another task's version that a merge approval
+   * puts into that same branch, since a crewmate may move its branch onto one
+   * by itself (INF-18671). A repair's paths are read from its new base, so
+   * work under it that nobody approved there would go in unnamed.
+   */
+  private async baseAtTarget(
+    at: { record: TaskRecord; repo: RepoView; forge: Forge },
+    target: CarefulApproval["target"],
+    newBase: string,
+  ): Promise<boolean> {
+    const { record, repo, forge } = at;
+    const into = target.base ?? (await this.context.workBranch(repo, forge, record));
+    for (const task of this.options.tasks.graph.approvedBy(
+      { id: record.id, repoId: target.repoId },
+      newBase,
+    )) {
+      if (publicationRepo(task, repo).origin !== target.origin) continue;
+      const change = this.options.tasks
+        .changesFor(task.id)
+        .find(
+          (item) =>
+            item.repoId === target.repoId &&
+            item.versions.some((version) => version.head === newBase),
+        );
+      if ((change?.base ?? (await this.context.workBranch(repo, forge, task))) === into)
+        return true;
+    }
+    return (await forge.branchHead?.(into)) === newBase;
   }
 
   private recordDetachedRepair(

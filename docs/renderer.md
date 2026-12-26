@@ -483,9 +483,10 @@ One inside a folded section, a panel, a grid, a row, a list item, a table cell, 
 A table with a fixed layout, such as a change story's Before and After, takes the whole room so its columns stay even, and a picture stands up to 720px tall instead of 360px, in a table cell too.
 A body with change bars is wider by their gutter so its text stays centered, and a bar beside a part that breaks out moves left with that part.
 A preview keeps the layout its author wrote for a Full card: the whole body is centered at 1,040px.
+The box that shows what a held request sends (`.inf-call pre`), at most 240px tall on the stage, grows to its whole text; the desktop adds that rule to the card's style itself, so the phone apps' card files stay as they are.
 Cards on the stage never carry the mark, so they lay out as before; a panel's card and a task's browser have no card body and keep their whole width.
 The iPhone and iPad app's maximized card (an iPad on its side, an open Duo) sends no mark, so its body lays out as before.
-`tests/browser/card-maximize-wide.test.tsx` checks the layout at an ultrawide window.
+`tests/browser/card-maximize-wide.test.tsx` checks the layout at an ultrawide window, and `tests/browser/held-request-whole.test.tsx` the held request's box.
 The keyboard side is `docs/keyboard.md` ("Cards and frames").
 
 ## Whole-window size (FI3-489)

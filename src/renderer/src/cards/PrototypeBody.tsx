@@ -91,6 +91,15 @@ import { type TaskLinks, taskKeyGesture, useTaskLinks } from "./taskLinks";
 const MIN_BODY_HEIGHT = 48;
 
 /**
+ * A maximized card shows the whole text a held request sends (issue #859): the
+ * box keeps its 240px cap on the stage. The rule sits beside the desktop's own
+ * frame style, not in the shared card stylesheet, so the phone apps' generated
+ * card files, whose maximized card never carries `data-inf-maximized`, take no
+ * rule they cannot use (docs/renderer.md, "Maximized cards").
+ */
+const HELD_REQUEST_MAXIMIZED_STYLE = "html[data-inf-maximized] .inf-call pre { max-height: none; }";
+
+/**
  * A part of a body asked to open full screen (`inf.expand`;
  * docs/card-authoring.md, "A part full screen"): which `[data-inf-expand]`
  * part, its state as JSON, the body it is a part of, and the way to hand the
@@ -1053,7 +1062,7 @@ function SrcdocCardBody(props: SrcdocProps) {
         body,
         theme,
         props.marks,
-        `${fontFrameStyle()}\n${themeFrameStyle(theme)}`,
+        `${fontFrameStyle()}\n${themeFrameStyle(theme)}\n${HELD_REQUEST_MAXIMIZED_STYLE}`,
         shared,
       ),
     [body, theme, marksKey, fontsDrawn, shared],
@@ -1207,7 +1216,7 @@ function ScriptedCardBody(props: SrcdocProps) {
         // A longer title is shortened to what the mount takes (INF-3887).
         title: frameTitle(title),
         theme,
-        style: `${cardStylesheet()}\n${fontFrameStyle()}\n${themeFrameStyle(theme)}`,
+        style: `${cardStylesheet()}\n${fontFrameStyle()}\n${themeFrameStyle(theme)}\n${HELD_REQUEST_MAXIMIZED_STYLE}`,
         // The markup the agent wrote, unchanged. The host finds its inline
         // scripts and pins each one's hash into that mount's own CSP.
         template,

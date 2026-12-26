@@ -79,27 +79,78 @@ export function panelSignInNames(
   return [...named.values()];
 }
 
-/** The names in force now: each known sign-in's, and how many Claude accounts the home lists. */
-export type ClaudeNames = { signIns: readonly PanelSignInName[]; here: number };
+/** A Claude account with the organization its client last said it signs in under, when it said one. */
+type ClaudeAccount = ClaudeSignIn & { organization?: string | undefined };
+
+/** The names in force now: each known sign-in's, and the home's own Claude accounts in their places. */
+export type ClaudeNames = {
+  signIns: readonly PanelSignInName[];
+  here: readonly ClaudeAccount[];
+};
 
 /**
- * Names the Claude accounts of computers that run work, asked in the order
- * they are listed: the name its sign-in goes by, the same one under every
- * computer, or for an account that has said no email the next place no other
- * account holds.
+ * Names the Claude accounts of computers that run work, each computer's in the
+ * order it lists them. An account is the home's, or another computer's, only
+ * when their sign-in and organization agree: one email can hold a work seat
+ * and a personal plan, two allowances (`ClaudeAuth`). One that has not said
+ * its organization is the email's only known account, or its own while the
+ * email has several. A computer never holds one login twice, so accounts it
+ * lists that cannot be told apart are each their own. An account new to the
+ * home takes the name its sign-in goes by in the feed's lines while no other
+ * account has it, or the next place no account holds.
  */
-export function claudeNamer(names: ClaudeNames): (account: ClaudeSignIn) => string {
-  const bySignIn = new Map(names.signIns.map((entry) => [entry.signIn.toLowerCase(), entry.name]));
-  const held = new Set(bySignIn.values());
-  let place = names.here;
-  return (account) => {
-    const known = signInsOf(account)
-      .map((signIn) => bySignIn.get(signIn.toLowerCase()))
-      .find((name) => name !== undefined);
-    if (known !== undefined) return known;
-    while (held.has(placeName(place))) place++;
-    return placeName(place++);
+export function claudeAccountNames(
+  names: ClaudeNames,
+  there: readonly (readonly ClaudeAccount[])[],
+): string[][] {
+  const organizations = new Map<string, Set<string>>();
+  for (const account of [names.here, ...there].flat()) {
+    const signIn = signInOf(account);
+    if (signIn === undefined || !account.organization) continue;
+    const known = organizations.get(signIn) ?? new Set();
+    organizations.set(signIn, known.add(account.organization));
+  }
+  const loginOf = (account: ClaudeAccount): string | undefined => {
+    const signIn = signInOf(account);
+    if (signIn === undefined) return undefined;
+    const known = [...(organizations.get(signIn) ?? [])];
+    if (!account.organization && known.length > 1) return undefined;
+    return JSON.stringify([signIn, account.organization || known[0]]);
   };
+  const here = names.here.map(loginOf);
+  const logins = there.map((accounts) => accounts.map(loginOf));
+  const unclear = new Set(
+    [here, ...logins].flatMap((listed) =>
+      listed.filter((login, index) => listed.indexOf(login) !== index),
+    ),
+  );
+  const byLogin = new Map(here.map((login, place) => [login, placeName(place)]));
+  const bySignIn = new Map(names.signIns.map((entry) => [entry.signIn.toLowerCase(), entry.name]));
+  const taken = new Set(names.here.map((_account, place) => placeName(place)));
+  const kept = new Set(bySignIn.values());
+  let next = names.here.length;
+  const newName = (account: ClaudeAccount): string => {
+    let name = bySignIn.get(signInOf(account) ?? "");
+    if (name === undefined || taken.has(name)) {
+      while (kept.has(placeName(next))) next++;
+      name = placeName(next++);
+    }
+    taken.add(name);
+    return name;
+  };
+  return there.map((accounts, computer) =>
+    accounts.map((account, index) => {
+      const login = logins[computer]?.[index];
+      if (login === undefined || unclear.has(login)) return newName(account);
+      const name = byLogin.get(login) ?? newName(account);
+      byLogin.set(login, name);
+      return name;
+    }),
+  );
+}
+
+function signInOf(account: ClaudeSignIn): string | undefined {
+  return signInsOf(account).at(-1)?.toLowerCase();
 }
 
 function signInsOf(account: ClaudeSignIn): string[] {

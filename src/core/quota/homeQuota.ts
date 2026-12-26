@@ -191,12 +191,15 @@ export function startHomeQuota(options: {
   const pushedQuota = new PushedQuotaStore(db);
   const usage = new UsageStore(db);
   let signInNames: PanelSignInName[] = [];
+  const claudeHere = () =>
+    vault.list(CLAUDE_PROVIDER_ID).map((account) => ({
+      label: account.label,
+      identity: vault.identitySync(account.id),
+      organization: vault.organizationSync(account.id),
+    }));
   const namesAfter = (earlier: readonly PanelSignInName[]) =>
     panelSignInNames(
-      vault.list(CLAUDE_PROVIDER_ID).map((account) => ({
-        label: account.label,
-        identity: vault.identitySync(account.id),
-      })),
+      claudeHere(),
       (options.computers?.() ?? [])
         .flatMap((computer) => computer.signIns.now()?.accounts ?? [])
         .filter((account) => account.providerId === CLAUDE_PROVIDER_ID),
@@ -561,10 +564,7 @@ export function startHomeQuota(options: {
       if (ended.length > 0) quota.restamp();
       return lines;
     },
-    claudeNames: () => ({
-      signIns: namesAfter(signInNames),
-      here: vault.list(CLAUDE_PROVIDER_ID).length,
-    }),
+    claudeNames: () => ({ signIns: namesAfter(signInNames), here: claudeHere() }),
     contextLine: () => allowanceLine(allowanceComputers(), options.allowanceReaderOffers?.() ?? {}),
     contextState: () =>
       allowanceState(allowanceComputers(), options.allowanceReaderOffers?.() ?? {}),

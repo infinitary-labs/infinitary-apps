@@ -151,7 +151,7 @@ A panel or a card reads the allowance of the home and of each computer that runs
 served by `inf:quota:computers` and its same-named value push (`src/core/quota/computerQuotas.ts`).
 Its `computers` array lists the home first, with `computerId` null, then each computer by the id and label `computers.resources` gives it.
 A `reading` is `known`,
-with `fetchedAt` and the rows `quota.snapshot` would give,
+with `fetchedAt` and rows shaped as `quota.snapshot`'s,
 or `unknown` with a typed reason,
 and never a zero:
 `missing` (nothing heard or read yet),
@@ -161,13 +161,17 @@ or `unavailable` (it was asked and could not say).
 A computer out of reach gives no last reading, since a percentage hours old would pass for a current one.
 
 The home composes the value, already narrowed for a panel, so no sign-in email, organization, account id or credits crosses to a window or a phone with it.
-A computer names its own Claude accounts by its own places,
-so the home names them instead (`claudeNamer`,
-`src/core/quota/panelAccountLabels.ts`):
-the same sign-in goes by one name under every computer,
-the one its lines in the activity feed use,
-and an account that has said no email takes the next free place.
-Free text in a row, such as an account name or an allowance reader's sentence, has each Claude email the home knows written as its account's name, and is left out whole when it still holds an address.
+The home alone names Claude accounts for a panel (`claudeAccountNames`, `src/core/quota/panelAccountLabels.ts`), since a computer sends its own by sign-in email:
+the same sign-in under the same organization goes by one name under every computer,
+while two seats that share an email, such as a work seat and a personal plan, keep two names.
+An account the home does not hold takes the name the activity feed's lines use for its email while no other account has it, or else the next free place.
+Free text in a row,
+such as an account name or an allowance reader's sentence or window label,
+is left out whole when it holds an address,
+an organization or an account id;
+a window's label then falls back to its id,
+and its id to its position.
+Windows paid past the plan (`boundsNothing`) are left out too.
 The home composes again when its own reading, a computer's sign-ins, its reach or its name moves, and pushes only when the value did (`ComputerQuotas`).
 `quota.snapshot` stays the home's own reading alone.
 

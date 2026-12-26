@@ -20,6 +20,8 @@ internal object PhoneHello {
         PhoneContract.cardAnnotations,
         // A panel that reads the computer's settings is sent to a phone that says it reads them.
         PhoneContract.settingsCurrent,
+        // A panel that reads every computer's limits, sent to a phone that says it reads them.
+        PhoneContract.panelQuotaComputers,
         PhoneGoogleWords.signInReturn, PhoneGoogleWords.accounts,
         // The look's crew grouping, which a computer leaves out of the look for a phone that does not list it, and
         // No grouping in it, which a computer sends a phone that does not list it as by computer.

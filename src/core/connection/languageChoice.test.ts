@@ -350,6 +350,76 @@ it("leaves the panels that read settings out of the panel list a view without se
   await current.close();
 });
 
+// The review of issue #461's change (`panel-quota-computers`): the same closed list, so a panel
+// or a draft reading `quota.computers` is left out for a view that does not list the change, in
+// the list it is answered, pushed and replayed, and each change leaves out its own panels alone.
+it("leaves the panels that read every computer's limits out of the panel list a view without panel-quota-computers is answered, pushed or replayed", async () => {
+  const panel = (id: string, reads: PersonalExtensionView["reads"]): PersonalExtensionView => ({
+    id,
+    source: "yours",
+    by: null,
+    title: id,
+    placement: { x: "left", y: "top" },
+    order: 100,
+    size: "content",
+    present: true,
+    ownPresence: false,
+    moves: false,
+    running: false,
+    reads,
+    sql: [],
+    panel: null,
+    frame: { version: "0".repeat(16) },
+    server: null,
+    cardViews: [],
+    cards: {},
+    header: [],
+    commands: [],
+    error: null,
+  });
+  const notes = panel("notes", ["quota.snapshot"]);
+  const music = panel("music", ["settings.current"]);
+  const limits = panel("limits", ["quota.snapshot", "quota.computers"]);
+  const panels = personalSnapshotSchema.parse({
+    extensions: [notes, music, limits],
+    drafts: [{ ...limits, id: "limits-being-built", running: true }],
+  });
+  const at = await home({
+    dispatch: (async (channel) => {
+      if (channel === "inf:plugins:personal:list") return panels;
+      throw new Error("Unexpected request");
+    }) as CoreDispatch,
+  });
+  const grant = await at.join();
+  const older = await connectClient(grant, { changes: ["settings-current"] });
+  const current = await connectClient(grant, {
+    changes: ["settings-current", "panel-quota-computers"],
+  });
+  const withoutLimits = { extensions: [notes, music], drafts: [] };
+  expect(await older.invoke("inf:plugins:personal:list", [])).toEqual(withoutLimits);
+  expect(await current.invoke("inf:plugins:personal:list", [])).toEqual(panels);
+  const cursors = [older.cursor(), current.cursor()] as const;
+  at.events.emit("inf:plugins:personal", panels);
+  const isPanels = (push: { channel: string }) => push.channel === "inf:plugins:personal";
+  expect((await older.push(isPanels)).payload).toEqual(withoutLimits);
+  expect((await current.push(isPanels)).payload).toEqual(panels);
+  await older.close();
+  await current.close();
+  // Both missed that push, and are replayed it from the number they held.
+  const olderBack = await connectClient(grant, {
+    changes: ["settings-current"],
+    cursor: cursors[0],
+  });
+  const currentBack = await connectClient(grant, {
+    changes: ["settings-current", "panel-quota-computers"],
+    cursor: cursors[1],
+  });
+  expect((await olderBack.push(isPanels)).payload).toEqual(withoutLimits);
+  expect((await currentBack.push(isPanels)).payload).toEqual(panels);
+  await olderBack.close();
+  await currentBack.close();
+});
+
 // The approved plan for color themes (INF-6888, part 1, `color-theme`): a view whose hello does
 // not list the change is never pushed or answered the chosen theme, which its stricter reading
 // of the look would refuse; it still reads the theme's base. One naming it reads the whole look.

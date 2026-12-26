@@ -1,18 +1,19 @@
 import { type ComputerReach, deviceLabel } from "@shared/devices";
-import { panelNamer } from "@shared/panelSignIns";
 import type {
   PanelComputerQuotaReading,
   PanelComputerQuotas,
   PanelQuotaProvider,
+  PanelQuotaWindow,
 } from "@shared/personal/contracts";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { panelQuotaSnapshot, type QuotaSnapshotView, servedProviderOf } from "@shared/quota";
+import { boundsNothing } from "@shared/quotaSignals";
 import type { ComputerSignIns } from "@shared/signIns";
 import type { DeviceSignIns } from "../devices/deviceSignIns";
 import type { HomeDevices } from "../devices/homeDevices";
 import type { CoreEventSink } from "../events";
 import type { HomeQuota } from "./homeQuota";
-import { type ClaudeNames, claudeNamer } from "./panelAccountLabels";
+import { type ClaudeNames, claudeAccountNames } from "./panelAccountLabels";
 
 /** One computer that runs work, as its sign-ins view says it now. */
 export type QuotaComputer = {
@@ -27,24 +28,34 @@ export type QuotaComputer = {
 /**
  * What a panel or a card reading `quota.computers` is handed (docs/quota.md,
  * "Every computer's allowance"): the home, then each computer that runs
- * work, each row through `panelQuotaSnapshot` as `quota.snapshot`'s is. A
- * computer's own snapshot names its Claude accounts by sign-in email, so
- * they are named here, by the home's one list of names.
+ * work, each row through `panelQuotaSnapshot` as `quota.snapshot`'s is. The
+ * home alone names Claude accounts for a panel, so a computer's are named
+ * here, by the home's one list of names.
  */
 export function computerQuotas(
   home: { label: string; snapshot: QuotaSnapshotView | undefined },
   computers: readonly QuotaComputer[],
   names: ClaudeNames,
 ): PanelComputerQuotas {
-  const nameOf = claudeNamer(names);
-  const plain = withoutAddresses(names);
+  // Every Claude account is named in the order it is listed, one with no
+  // reading or on a computer out of reach included, so no place moves when a
+  // reading arrives or a connection drops.
+  const claude = computers.map(({ signIns }) =>
+    (signIns?.accounts ?? []).filter((account) => account.providerId === CLAUDE_PROVIDER_ID),
+  );
+  const named = claudeAccountNames(names, claude);
+  const plain = withoutIdentity(home.snapshot, computers, names);
   return {
     computers: [
       { computerId: null, label: home.label, reading: known(home.snapshot, plain) },
-      ...computers.map((computer) => ({
+      ...computers.map((computer, index) => ({
         computerId: computer.computerId,
         label: computer.label,
-        reading: readingOf(computer, nameOf, plain),
+        reading: readingOf(
+          computer,
+          new Map(claude[index]?.map((account, at) => [account.id, named[index]?.[at]])),
+          plain,
+        ),
       })),
     ],
   };
@@ -52,21 +63,14 @@ export function computerQuotas(
 
 function readingOf(
   computer: QuotaComputer,
-  nameOf: ReturnType<typeof claudeNamer>,
+  claude: ReadonlyMap<string, string | undefined>,
   plain: Plain,
 ): PanelComputerQuotaReading {
   if (computer.reach === "out-of-reach") return { status: "unknown", reason: "out-of-reach" };
   if (computer.reach !== "in-reach") return { status: "unknown", reason: "connecting" };
   if (!computer.signIns)
     return { status: "unknown", reason: computer.unanswered ? "unavailable" : "missing" };
-  const { accounts, quota } = computer.signIns;
-  // Every Claude account is named in the order it is listed, one with no
-  // reading included, so its place does not move when its reading arrives.
-  const claude = new Map(
-    accounts
-      .filter((account) => account.providerId === CLAUDE_PROVIDER_ID)
-      .map((account) => [account.id, nameOf(account)]),
-  );
+  const { quota } = computer.signIns;
   if (!quota) return { status: "unknown", reason: "missing" };
   return known(
     {
@@ -89,27 +93,46 @@ function known(snapshot: QuotaSnapshotView | undefined, plain: Plain): PanelComp
   return {
     status: "known",
     fetchedAt: panel.fetchedAt,
-    providers: panel.providers.map((row) => withoutAddress(row, plain)),
+    providers: panel.providers.map((row) => plainRow(row, plain)),
   };
 }
 
+/** The text as it is, or undefined when it says who an account belongs to. */
 type Plain = (text: string | undefined) => string | undefined;
 
 /**
- * A row's free text can hold an address: a name the captain typed, or a
- * sentence an allowance reader's own command printed. A Claude sign-in the
- * home knows is written as its account's name; text still holding an address
- * after that is left out whole.
+ * A row's free text can say whose account it is: a name the captain typed, or
+ * a label or sentence an allowance reader's own command printed. Text holding
+ * an address, or an organization or account id any computer here knows, is
+ * left out whole.
  */
-function withoutAddresses(names: ClaudeNames): Plain {
-  const named = panelNamer(names.signIns);
-  return (text) => {
-    const said = text === undefined ? undefined : named(text);
-    return said === undefined || /\S@\S/.test(said) ? undefined : said;
-  };
+function withoutIdentity(
+  home: QuotaSnapshotView | undefined,
+  computers: readonly QuotaComputer[],
+  names: ClaudeNames,
+): Plain {
+  const accounts = computers.flatMap(({ signIns }) => signIns?.accounts ?? []);
+  const rows = [home, ...computers.map(({ signIns }) => signIns?.quota)].flatMap(
+    (quota) => quota?.providers ?? [],
+  );
+  const identities = [
+    ...names.here.map((account) => account.organization),
+    ...accounts.flatMap((account) => [account.id, account.organization]),
+    ...rows.flatMap((row) => [row.accountId, row.account]),
+  ].flatMap((said) => (said?.trim() ? [said.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")] : []));
+  // Whole words only: an organization named "Ace" is not in "pace".
+  const held =
+    identities.length === 0
+      ? undefined
+      : new RegExp(
+          `(?<![\\p{L}\\p{N}])(?:${[...new Set(identities)].join("|")})(?![\\p{L}\\p{N}])`,
+          "iu",
+        );
+  return (text) =>
+    text === undefined || /\S@\S/.test(text) || held?.test(text) ? undefined : text;
 }
 
-function withoutAddress(row: PanelQuotaProvider, plain: Plain): PanelQuotaProvider {
+function plainRow(row: PanelQuotaProvider, plain: Plain): PanelQuotaProvider {
   const { accountLabel: _label, plan: _plan, detail: _detail, ...rest } = row;
   const accountLabel = plain(row.accountLabel);
   const plan = plain(row.plan);
@@ -120,6 +143,22 @@ function withoutAddress(row: PanelQuotaProvider, plain: Plain): PanelQuotaProvid
     ...(accountLabel === undefined ? {} : { accountLabel }),
     ...(plan === undefined ? {} : { plan }),
     ...(detail === undefined ? {} : { detail }),
+    // What is paid past the plan is no limit of the subscription.
+    windows: row.windows
+      .filter((window) => !boundsNothing(window.id))
+      .map((window, index) => plainWindow(window, `window_${index + 1}`, plain)),
+  };
+}
+
+function plainWindow(window: PanelQuotaWindow, place: string, plain: Plain): PanelQuotaWindow {
+  const { resetText: _reset, ...rest } = window;
+  const id = plain(window.id) ?? place;
+  const resetText = plain(window.resetText);
+  return {
+    ...rest,
+    id,
+    label: plain(window.label) ?? id,
+    ...(resetText === undefined ? {} : { resetText }),
   };
 }
 

@@ -33,8 +33,8 @@ const [quotas, setQuotas] = useState<PanelComputerQuotas>({ computers: [] });
 useEffect(() => reads.subscribe("quota.computers", setQuotas), [reads]);
 ```
 
-A `known` reading carries `fetchedAt` and the same rows as the snapshot. An
-`unknown` one carries a `reason` in place of numbers: `missing` (nothing read
+A `known` reading carries `fetchedAt` and rows of the snapshot's shape, without
+the windows paid past the plan. An `unknown` one carries a `reason` in place of numbers: `missing` (nothing read
 yet), `connecting`, `out-of-reach` or `unavailable`. Say it in the captain's
 language, such as "Out of reach", and never draw a bar for it. One Claude
 account signed in on two computers has the same `accountLabel` under both, so

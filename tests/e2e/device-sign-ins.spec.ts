@@ -736,6 +736,7 @@ test("a panel draws every computer's limits as Settings shows them, follows a ne
   const there = panel.locator(`[data-computer="${deviceId}"]`);
   await expect(home).toContainText(`${HOME_LEFT}%`, { timeout: 30_000 });
   await expect(there).toContainText(PLACE.who);
+  await expect(there.locator("[data-reason]")).toHaveText("missing");
   await expect(there).not.toContainText("%");
 
   const settings =
@@ -790,6 +791,19 @@ test("a panel draws every computer's limits as Settings shows them, follows a ne
       "credits",
     ])
       expect(value).not.toContain(kept);
+  });
+
+  await test.step("quota.snapshot still gives the home's own reading alone", async () => {
+    const snapshot = await page.evaluate(() =>
+      window.infinitary.plugins.read("quota.snapshot", {}),
+    );
+    expect(
+      snapshot?.providers.map((row) => [
+        row.provider,
+        row.accountLabel,
+        row.windows.map((window) => window.percentRemaining),
+      ]),
+    ).toEqual([["grok", "Crew", [HOME_LEFT]]]);
   });
 
   await test.step("a computer out of reach gives its reason in place of its numbers", async () => {

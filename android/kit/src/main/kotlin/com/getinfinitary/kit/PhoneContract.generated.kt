@@ -22,6 +22,7 @@ object PhoneContract {
     const val cardAnswerSkipped = "card-answer-skipped"
     const val cardAnsweredByCrewmate = "card-answered-by-crewmate"
     const val settingsCurrent = "settings-current"
+    const val panelQuotaComputers = "panel-quota-computers"
     const val cardDrafts = "card-drafts"
     const val feedPushStamp = "feed-push-stamp"
     const val choiceAttachments = "choice-attachments"

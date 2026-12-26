@@ -1,5 +1,4 @@
 import { type AccountView, accountViewSchema } from "@shared/accounts";
-import { panelNamer } from "@shared/panelSignIns";
 import type { PanelComputerQuotas } from "@shared/personal/contracts";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import {
@@ -14,7 +13,13 @@ import {
   type QuotaComputer,
   startComputerQuotas,
 } from "./computerQuotas";
-import { type ClaudeNames, panelSignInNames, stampPanelAccountLabels } from "./panelAccountLabels";
+import {
+  type ClaudeNames,
+  claudeAccountNames,
+  panelSignInNames,
+  stampPanelAccountLabels,
+} from "./panelAccountLabels";
+import { parseClaudeUsage } from "./providers/claude";
 
 /**
  * The ask (issue #461): a panel reads the subscription limits of the main
@@ -26,21 +31,29 @@ const READ_AT = 1_797_840_000_000;
 const RESETS_AT = READ_AT + 2 * 3_600_000;
 
 /** A Claude account as a vault keeps it: labelled with the email its client reports. */
-const claudeAccount = (id: string, label: string): AccountView =>
+const claudeAccount = (
+  id: string,
+  label: string,
+  organization: string | undefined = "Builder's Studio",
+): AccountView =>
   accountViewSchema.parse({
     id,
     providerId: CLAUDE_PROVIDER_ID,
     kind: "subscription_oauth",
     label,
     ...(label.includes("@") ? { identity: label } : {}),
-    organization: "Builder's Studio",
+    ...(organization ? { organization } : {}),
     enabled: true,
     connected: true,
     pinned: false,
     createdAt: READ_AT,
   });
 
-/** A Claude row as a computer sends it, named by the computer's own places, which the home must not show. */
+/**
+ * A Claude row as a vault's computer reads it. No computer sends a
+ * `panelAccountLabel`: the home alone lays it on. It is here so a computer
+ * that ever sent one could not name an account for a panel.
+ */
 const claudeRow = (accountId: string, email: string, left: number): QuotaProviderView => ({
   provider: "claude",
   label: "Claude",
@@ -82,7 +95,7 @@ const homeReading = stampPanelAccountLabels(
 
 const namesFor = (there: readonly AccountView[]): ClaudeNames => ({
   signIns: panelSignInNames(HOME, there),
-  here: HOME.length,
+  here: HOME,
 });
 
 const computer = (
@@ -191,50 +204,74 @@ describe("computerQuotas", () => {
     ]);
   });
 
-  it("carries no email, organization, account id or credits, wherever the reading holds one", () => {
-    const accounts = [claudeAccount("acct-mini-work", "sam@work.example.org")];
-    const quotas = compose(
-      computer(
-        "mini",
-        accounts,
-        reading(
-          claudeRow("acct-mini-work", "sam@work.example.org", 73),
-          {
-            provider: "codex",
-            label: "Codex",
-            accountId: "acct-mini-codex",
-            accountLabel: "someone@else.example.net",
-            status: "not_measured",
-            stale: false,
-            detail: "No usage for sam@work.example.org",
-            windows: [],
-          },
-          {
-            provider: "openrouter",
-            label: "OpenRouter",
-            accountId: "acct-mini-router",
-            accountLabel: "Team key",
-            status: "error",
-            stale: false,
-            detail: "The reader said billing@else.example.net has no plan",
-            windows: [],
-          },
-        ),
-      ),
-    );
-    const said = JSON.stringify(quotas);
-    expect(said).not.toMatch(/@/);
-    expect(said).not.toMatch(/acct-|Builder's Studio|credits|keepGoing/i);
-    const there = quotas.computers[1]?.reading;
-    expect(there?.status === "known" && there.providers.slice(1)).toEqual([
+  // The same email, organization and ids in every place a reading has free text, on both sides.
+  it("carries no email, organization or account id, wherever the reading holds one", () => {
+    const window = (id: string, label: string) => ({ id, label, percentRemaining: 62 });
+    const telling = (accountId: string): QuotaProviderView[] => [
+      {
+        ...claudeRow(accountId, "sam@work.example.org", 73),
+        // What an allowance reader's command printed: its labels are any short text.
+        windows: [
+          window("session", "session"),
+          window("reader_1", "sam@work.example.org weekly"),
+          window("reader_2", "builder's studio pool"),
+          window(`left-${accountId}`, `of ${accountId}`),
+          { ...window("reader_4", "Team pool"), resetText: "ask billing@else.example.net" },
+        ],
+      },
       {
         provider: "codex",
-        label: "Codex",
+        label: "Codex for Builder's Studio",
+        accountId: `${accountId}-codex`,
+        accountLabel: "someone@else.example.net",
+        plan: "Builder's Studio seat",
         status: "not_measured",
         stale: false,
-        detail: "No usage for Account 2",
+        detail: "No usage for sam@work.example.org",
         windows: [],
       },
+      {
+        provider: "openrouter",
+        label: "OpenRouter",
+        accountId: `${accountId}-router`,
+        accountLabel: "Team key",
+        account: "Northwind",
+        status: "error",
+        stale: false,
+        detail: "The reader said Northwind has no plan",
+        windows: [],
+      },
+    ];
+    const accounts = [claudeAccount("acct-mini-work", "sam@work.example.org")];
+    const quotas = computerQuotas(
+      {
+        label: "MacBook Pro",
+        snapshot: stampPanelAccountLabels(reading(...telling("acct-home-sam")), ["acct-home-sam"]),
+      },
+      [computer("mini", accounts, reading(...telling("acct-mini-work")))],
+      namesFor(accounts),
+    );
+    expect(JSON.stringify(quotas)).not.toMatch(
+      /@|acct-|builder's studio|northwind|credits|keepGoing/i,
+    );
+    const rows = (accountLabel: string) => [
+      {
+        provider: "claude",
+        label: "Claude",
+        accountLabel,
+        plan: "max",
+        status: "ok",
+        stale: false,
+        measuredAt: READ_AT,
+        windows: [
+          window("session", "session"),
+          window("reader_1", "reader_1"),
+          window("reader_2", "reader_2"),
+          window("window_4", "window_4"),
+          window("reader_4", "Team pool"),
+        ],
+      },
+      { provider: "codex", label: "codex", status: "not_measured", stale: false, windows: [] },
       {
         provider: "openrouter",
         label: "OpenRouter",
@@ -243,9 +280,63 @@ describe("computerQuotas", () => {
         stale: false,
         windows: [],
       },
+    ];
+    expect(quotas.computers.map((entry) => entry.reading)).toEqual([
+      { status: "known", fetchedAt: READ_AT, providers: rows("Account 1") },
+      { status: "known", fetchedAt: READ_AT, providers: rows("Account 2") },
     ]);
-    // The name in the sentence is the one every other line about that account uses.
-    expect(panelNamer(namesFor(accounts).signIns)("sam@work.example.org")).toBe("Account 2");
+  });
+
+  // The ask is the subscription's limits: what is paid past them is credits, as a window too.
+  it("leaves out the windows paid past the plan, which Claude reports beside the included ones", () => {
+    const { windows } = parseClaudeUsage(
+      {
+        five_hour: { utilization: 27, resets_at: new Date(RESETS_AT).toISOString() },
+        seven_day: { utilization: 41, resets_at: new Date(RESETS_AT).toISOString() },
+        extra_usage: { is_enabled: true, monthly_limit: 5000, used_credits: 1250, utilization: 25 },
+      },
+      READ_AT,
+    );
+    expect(windows.map((window) => window.id)).toContain("extra_usage");
+    const paid = { ...claudeRow("acct-mini-work", "sam@work.example.org", 73), windows };
+    const accounts = [claudeAccount("acct-mini-work", "sam@work.example.org")];
+    const [there] = compose(computer("mini", accounts, reading(paid))).computers.slice(1);
+    expect(
+      there?.reading.status === "known" &&
+        there.reading.providers[0]?.windows.map((window) => [window.id, window.percentRemaining]),
+    ).toEqual([
+      ["five_hour", 73],
+      ["seven_day", 59],
+    ]);
+  });
+
+  // The review of issue #461's change: one email can hold a work seat and a personal plan.
+  it("keeps two seats that share an email apart, and names one seat alike on two computers", () => {
+    const email = "sam@example.com";
+    const seats = (id: string, ...organizations: (string | undefined)[]) =>
+      organizations.map((organization, index) =>
+        claudeAccount(`${id}-${index}`, email, organization ?? ""),
+      );
+    const named = (here: AccountView[], ...there: AccountView[][]) =>
+      claudeAccountNames({ signIns: panelSignInNames(here, there.flat()), here }, there);
+    // The home holds the work seat; both computers hold both, listed either way round.
+    expect(
+      named(seats("home", "Work"), seats("mini", "Own", "Work"), seats("studio", "Work", "Own")),
+    ).toEqual([
+      ["Account 2", "Account 1"],
+      ["Account 1", "Account 2"],
+    ]);
+    // Neither seat is the home's: the name its feed lines use goes to one of them alone.
+    expect(named([], seats("mini", "Work", "Own"), seats("studio", "Own"))).toEqual([
+      ["Account 1", "Account 2"],
+      ["Account 2"],
+    ]);
+    // An account that has not said its organization is the email's one seat, or its own among several.
+    expect(named(seats("home", "Work"), seats("mini", undefined))).toEqual([["Account 1"]]);
+    expect(named(seats("home", "Work", "Own"), seats("mini", undefined))).toEqual([["Account 3"]]);
+    expect(named(seats("home", undefined), seats("mini", undefined, undefined))).toEqual([
+      ["Account 2", "Account 3"],
+    ]);
   });
 
   it("says why a computer has no reading, and never a number for it", () => {

@@ -22,9 +22,9 @@ import type { BatchBranchVersion } from "./branchVersions";
 import { type OwnWork, ownWork } from "./ownEarlier";
 import { ownLanding } from "./ownLanding";
 import {
+  holdingBase,
   mergedTree,
   readRemote,
-  rebased,
   type Settled,
   type StackReplay,
   settledTree,
@@ -521,7 +521,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
       }
       const own = await settledTree(
         input.repoDir,
-        await rebased(input.repoDir, head, work.from),
+        await holdingBase(input.repoDir, head, work.from),
         work.theirs,
         regenerates,
       );
@@ -674,7 +674,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
     const ownFrom = work?.from ?? parent?.head;
     const settled = await settledTree(
       input.repoDir,
-      ownFrom ? await rebased(input.repoDir, head, ownFrom) : head,
+      ownFrom ? await holdingBase(input.repoDir, head, ownFrom) : head,
       work?.theirs ?? change.head,
       regenerates,
     );
@@ -1226,7 +1226,7 @@ async function ownClash(
   /** As `CombineInput.regenerates`. */
   regenerates?: boolean,
 ) {
-  const onto = from ? await rebased(repoDir, ours, from) : ours;
+  const onto = from ? await holdingBase(repoDir, ours, from) : ours;
   return (await settledTree(repoDir, onto, theirs, regenerates)) === null;
 }
 

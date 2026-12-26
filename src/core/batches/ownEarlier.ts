@@ -1,6 +1,6 @@
 import type { BatchRebuild } from "@shared/batches";
 import { generatedPaths, git } from "../workspace/git";
-import { rebased, settledTree } from "./stackReplay";
+import { holdingBase, rebased, settledTree } from "./stackReplay";
 
 /** What a change built on a batch version is carried as: the difference `from` to `theirs`. */
 export type OwnWork = {
@@ -77,7 +77,7 @@ export async function ownWork(input: {
   }
   return {
     from: without,
-    theirs: await rebased(repoDir, theirs, without),
+    theirs: await holdingBase(repoDir, theirs, without),
     earlier,
     kept: [...kept].sort(),
   };

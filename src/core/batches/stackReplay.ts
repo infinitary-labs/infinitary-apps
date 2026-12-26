@@ -12,19 +12,37 @@ export type StackReplay = { original: Endpoint; steps: Endpoint[] };
 /**
  * A commit with `ours`'s tree whose only parent is `base`, so merging a
  * branch built on `base` onto it applies just that branch's difference from
- * `base`, as a cherry-pick does: their merge base is `base` itself. It needs
- * no newer git than `merge-tree --write-tree` does.
+ * `base`, as a cherry-pick does: their merge base is `base` itself. Each of
+ * `more` is a parent beside it. It needs no newer git than
+ * `merge-tree --write-tree` does.
  */
-export async function rebased(repoDir: string, ours: string, base: string): Promise<string> {
+export async function rebased(
+  repoDir: string,
+  ours: string,
+  base: string,
+  ...more: string[]
+): Promise<string> {
   return git(repoDir, [
     ...APP_GIT_IDENTITY,
     "commit-tree",
     `${ours}^{tree}`,
-    "-p",
-    base,
+    ...[base, ...more].flatMap((parent) => ["-p", parent]),
     "-m",
     "batch",
   ]);
+}
+
+/**
+ * `ours` as a commit that holds `base` too, so merging a branch built on
+ * `base` onto it applies just the work that is the branch's own. `rebased`
+ * says `base` is all the two share, which is wrong once the branch was brought
+ * up to date after `base`: the default branch's commits it merged then count
+ * as its own, clash with what that branch made of the same lines later, and
+ * bring back what it took out. `ours` stays a parent, so git reads every
+ * commit both hold as shared.
+ */
+export async function holdingBase(repoDir: string, ours: string, base: string): Promise<string> {
+  return rebased(repoDir, ours, base, ours);
 }
 
 export async function mergedTree(

@@ -168,6 +168,7 @@ export function phoneBigHome(core: Core, frameLib: { dir: string; pins: Record<s
   return {
     /** Fills the home. Call it once, on an emptied stack. */
     async seed() {
+      const ids: string[] = [];
       // The home starts with work of its own, which counts toward the board's size.
       const open = { closed: false } as const;
       const own = (await core.dispatch("inf:tasks:board", [open])).tasks.length;
@@ -180,6 +181,7 @@ export function phoneBigHome(core: Core, frameLib: { dir: string; pins: Record<s
         const aside = n < BIG_HOME.asideCards;
         const id = card(task, n, aside ? body(BIG_HOME.asideCharacters) : body(1_500));
         if (aside) cards.setMinimized(id, true);
+        ids.push(id);
       }
       for (let n = 0; n < BIG_HOME.working; n++) {
         const id = `big-working-${n}`;
@@ -205,7 +207,7 @@ export function phoneBigHome(core: Core, frameLib: { dir: string; pins: Record<s
         cards: cardsOpen.length,
         aside: aside.length,
         asideCharacters: aside.reduce((all, each) => all + each.body.length, 0),
-        asideTitle: cards.snapshot().find((each) => each.id === "big-card-0")?.title,
+        asideTitle: cards.snapshot().find((each) => each.id === ids[0])?.title,
       };
     },
     async command(command: string, request: () => Promise<string>): Promise<unknown> {
@@ -223,6 +225,10 @@ export function phoneBigHome(core: Core, frameLib: { dir: string; pins: Record<s
         case "POST big-home-quiet":
           clearInterval(pump);
           return { sent };
+        // The part's readings, kept in the check's log whether or not it passes.
+        case "POST big-home-reading":
+          console.log(`big-home reading: ${await request()}`);
+          return { ok: true };
         // The Android journey reads its own processor use around this wait.
         case "POST big-home-window": {
           const { seconds } = JSON.parse(await request()) as { seconds: number };

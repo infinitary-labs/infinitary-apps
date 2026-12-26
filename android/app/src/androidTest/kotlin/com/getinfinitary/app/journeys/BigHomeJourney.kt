@@ -5,7 +5,6 @@ import android.os.Process
 import android.os.SystemClock
 import android.system.Os
 import android.system.OsConstants
-import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
@@ -82,7 +81,7 @@ class BigHomeJourney : TalkJourney() {
             }
             val held = synchronized(holds) { holds.filter { it.first >= began }.map { it.second } }
             val worst = held.maxOrNull() ?: 0
-            Log.i(TAG, "open $screen: longest hold $worst ms, all holds ${held.sum()} ms")
+            home("big-home-reading", body = "open $screen: longest hold $worst ms, all holds ${held.sum()} ms")
             opened += screen to worst
         }
 
@@ -117,7 +116,7 @@ class BigHomeJourney : TalkJourney() {
             val updates = home("big-home-window", body = "{\"seconds\":$REST_SECONDS}").getInt("updates")
             val used = processorMillis().entries.sumOf { (pid, millis) -> millis - (before[pid] ?: 0) }
             val percent = used * 100.0 / (SystemClock.uptimeMillis() - started)
-            Log.i(TAG, "updates on $screen: $percent% of one core")
+            home("big-home-reading", body = "updates on $screen: $percent% of one core, $updates updates")
             // A reading with no updates arriving would pass an app that redraws everything on each one.
             requireThat(updates >= 20, "The updates arrived while $screen was read: $updates")
             resting += screen to percent
@@ -158,7 +157,6 @@ class BigHomeJourney : TalkJourney() {
     }
 
     private companion object {
-        const val TAG = "BigHome"
         const val SEED_MS = 300_000
         const val OPEN_MS = 120_000L
         const val SETTLE_MS = 10_000L

@@ -29,7 +29,7 @@ extension PhoneJourney {
                                          until: { $0.allSatisfy { $0 < 50 } })
             let held = try mainThreadHolds(holds, since: began)
             let worst = held.max() ?? 0
-            print("BIG-HOME open \(screen): longest hold \(Int(worst)) ms, all holds \(Int(held.reduce(0, +))) ms")
+            _ = try await home("big-home-reading", body: "open \(screen): longest hold \(Int(worst)) ms, all holds \(Int(held.reduce(0, +))) ms")
             opened.append((screen, worst))
         }
 
@@ -65,7 +65,7 @@ extension PhoneJourney {
         func readAtRest(_ screen: String) async throws {
             let used = try await home("big-home-processors", body: "{\"simulator\":\"\(simulator)\",\"seconds\":20}")
             let percent = try XCTUnwrap((used["percent"] as? NSNumber)?.doubleValue)
-            print("BIG-HOME updates on \(screen): \(percent)% of one core, \(used)")
+            _ = try await home("big-home-reading", body: "updates on \(screen): \(percent)% of one core, \(used)")
             // A reading with no updates arriving would pass an app that redraws everything on each one.
             XCTAssertGreaterThanOrEqual(used["updates"] as? Int ?? 0, 20, "The updates arrived while \(screen) was read")
             resting.append((screen, percent))

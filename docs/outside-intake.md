@@ -346,7 +346,10 @@ goes in a digest batch instead,
 `Digest batch, run R, artifact A, file F` and its item numbers,
 which needs no read.
 A hand-off the script cannot read leaves its issues in ordinary batches.
-It also runs `node scripts/intake/rule-text.mjs --check --saved "SAVED RULE" --directions "DIRECTIONS"` with the brief's "Saved rule:" and "Intake directions:" lines, and its report repeats each mismatch line as printed:
+It also runs `node scripts/intake/rule-text.mjs --check --saved "SAVED RULE" --directions "DIRECTIONS"` with the brief's "Saved rule:"
+and "Intake directions:"
+lines,
+and its report repeats each mismatch line as printed:
 a saved rule that differs from main's,
 or a direction the page lacks or holds at an older revision ("The maintainer's directions").
 Its report gives the batches by their numbers alone and each digest batch's line as printed,
@@ -1274,7 +1277,17 @@ The proposer puts these in its asks follow-up for the picks card, and the send t
 ## When the work ends
 
 An issue the crew promised work on always ends with one more reply, and a task of the crew's sends it, never a round.
-When the captain files an issue's offer row, the app's notice gives the first mate the issue's address, and the first mate files the issue's waiting task as the Outside work items runbook says ("The rule"): a read-only side-effect task, filed as an unsafe data reader since strangers write issues, with `moment` tag and `moment_tag` matching the desktop app's tags, or, for work that ships in a phone app alone, that app's own tags (`phone-v*` for iPhone and iPad, `android-v*` for Android), whose goal names the issue's address and this section as how it replies and closes.
+When the captain files an issue's offer row,
+the app's notice gives the first mate the issue's address,
+and the first mate files the issue's waiting task as the Outside work items runbook says ("The rule"):
+a read-only side-effect task,
+filed as an unsafe data reader since strangers write issues,
+with `moment` tag and `moment_tag` matching the desktop app's tags,
+or,
+for work that ships in a phone app alone,
+that app's own tags (`phone-v*` for iPhone and iPad,
+`android-v*` for Android),
+whose goal names the issue's address and this section as how it replies and closes.
 It is filed on request, with `start_policy` `on-request` named at filing, since a task filed without one waits only until it is ready, so neither a tag nor a merge starts it: it is the issue's record of the work it waits on, the first mate starts it only for stopped work on the maintainer's word (below), and the thank-you send task answers it once the work shipped.
 While it waits on merged work, the host reads with git whether one of the project's tags matching that expression holds it (`docs/task-record.md`, "A tag wait"); each merged wait counts, and each merged part under a wait the host closed when its last part merged (`docs/task-graph.md`, "A side-effect task").
 A waiting task that started by itself posts nothing on its issue:

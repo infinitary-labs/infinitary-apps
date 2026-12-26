@@ -112,7 +112,10 @@ describe("outside intake's page marks every section for the side that works by i
     .filter((line) => line.startsWith("| "))
     .slice(2)
     .map((line) => {
-      const [section, side, onGitHub, why] = line.split("|").slice(1, -1).map((c) => c.trim());
+      const [section, side, onGitHub, why] = line
+        .split("|")
+        .slice(1, -1)
+        .map((c) => c.trim());
       const appliers = [...onGitHub!.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
       return { section: section!, side: side!, appliers, why: why! };
     });

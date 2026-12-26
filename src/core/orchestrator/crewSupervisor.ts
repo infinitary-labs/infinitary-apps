@@ -723,8 +723,6 @@ export class CrewSupervisor {
       },
       disposed: () => this.disposed,
     });
-    // A task that now carries on earlier work reads that work's yeses too (INF-3170 piece 2).
-    // The notice writes, so it runs after the change notification, never inside it.
     this.stopReportsHeard = options.inbox.onHandled((rows) => {
       for (const { recipient, facts } of rows)
         if (
@@ -737,6 +735,8 @@ export class CrewSupervisor {
             ...(facts.endedHold ? { holdEndedAt: facts.endedHold.at } : {}),
           });
     });
+    // A task that now carries on earlier work reads that work's yeses too (INF-3170 piece 2).
+    // The notice writes, so it runs after the change notification, never inside it.
     this.stopAllowedLinks = options.tasks.onChange(({ events }) => {
       const carriers = events
         .filter((event) => event.kind === "linked" && event.data?.type === "replaced-by")

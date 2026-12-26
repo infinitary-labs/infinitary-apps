@@ -76,18 +76,21 @@ import type { CarefulReviewOwed, UnstartedReview } from "./carefulReview";
  *     it declared no shape (INF-799 piece 2, docs/programs.md): the
  *     PROGRAM's turn. No wake; the runner reads the answer and closes the
  *     part. The runner's own typed fact, never a reading of the words.
- *  2c. The task is held for the captain by its gate and no card is up (a
- *     wait its crewmate declared with nothing on his screen to answer): the
- *     FIRSTMATE's turn, which owes that card. Wake, whatever job, check
- *     watch, timer or other work still moves (#2004): none of them puts the
- *     card up. Only guidance a turn would serve and a captured settle keep
- *     it at step 3: either starts the crewmate's next turn, which ends the
- *     wait it declared.
+ *  2c. This report declares a wait on the captain and no card is up for him
+ *     to answer: the FIRSTMATE's turn, which owes that card. Wake, whatever
+ *     job, check watch, timer or other work still moves (#2004): none of
+ *     them puts the card up. Only guidance a turn would serve and a captured
+ *     settle keep it at step 3: either starts the crewmate's next turn,
+ *     which ends the wait it declared.
  *  3. The crewmate is provably still moving - a job running inside its
  *     bound, guidance a turn would serve inside its bound, a captured settle, a
  *     timed wait on its gate, or a wait on work underway (FI3-250) whose
  *     close the sweep turns into its steer: the CREWMATE's turn. No wake;
  *     its next report runs this rule again.
+ *  4. The gate holds the task for the captain with no card up, and this
+ *     report declares no wait itself, as while its reviewer's question card
+ *     is still being written: the FIRSTMATE's turn. Wake, but only once
+ *     nothing of step 3 moves, so a routine report stays quiet.
  *  4r. The turn left a typed work stall or read-only recovery findings
  *     (INF-1550), and no witness above owns the wait: the FIRSTMATE's
  *     turn, which takes the next consent-free way. Wake. A check-back
@@ -417,6 +420,8 @@ export type ReportSortFacts = Witnesses & {
    * finding 1).
    */
   checkBack?: boolean;
+  /** This report itself declares a wait on the captain (`waiting_on_captain`). */
+  declaresWait?: boolean;
   /**
    * Whether every way this crewmate's work continues is visible to the
    * host (`ControlProfile.backgroundWork === "host"`). False for a
@@ -439,6 +444,13 @@ export type ReportSortResult = {
   wake: boolean;
   /** The record's summary: why this report was sorted the way it was. */
   reason: string;
+};
+
+const CARD_OWED: ReportSortResult = {
+  rule: "captain-gate",
+  verdict: "captain",
+  wake: true,
+  reason: "the task is held for the captain and no card is up; the first mate owes the card.",
 };
 
 export function sortReport(facts: ReportSortFacts): ReportSortResult {
@@ -616,13 +628,9 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
   // Before the moving witnesses: a job, a check watch or a timer can run for
   // hours, and none of them puts the owed card up. Guidance and a settle start
   // the crewmate's next turn, which ends the declared wait, so they come first.
-  if (facts.captainGateOwed && !facts.deliverable && !facts.pendingSettle) {
-    return {
-      rule: "captain-gate",
-      verdict: "captain",
-      wake: true,
-      reason: "the task is held for the captain and no card is up; the first mate owes the card.",
-    };
+  // A gate the report did not ask for leaves it routine: only its own words wake.
+  if (facts.captainGateOwed && facts.declaresWait && !facts.deliverable && !facts.pendingSettle) {
+    return CARD_OWED;
   }
   if (stillMoving(facts)) {
     return {
@@ -646,6 +654,7 @@ export function sortReport(facts: ReportSortFacts): ReportSortResult {
   }
   // A cut-off holds only the crewmate's own turn: a card the Firstmate owes
   // is still owed, so the gate is read first.
+  if (facts.captainGateOwed) return CARD_OWED;
   if (facts.accountHeld) {
     return {
       rule: "still-moving",
@@ -766,8 +775,8 @@ export function workStillRuns(
  *  - `owed`: held for the captain with no card up - the Firstmate's turn,
  *    so the ladder's wakes and its card apply and its nudge never does.
  *    Before a cut-off on its account, which holds only the crewmate's turn.
- *    The one place the order differs from the sort: a report owing a card
- *    wakes past a moving witness (row 2c), while the ladder still reads
+ *    The one place the order differs from the sort: a report declaring the
+ *    wait wakes past a moving witness (row 2c), while the ladder still reads
  *    `moving` first, since that report's wake already asked for the card.
  *  - `nobody`: the ladder climbs from its nudge.
  *

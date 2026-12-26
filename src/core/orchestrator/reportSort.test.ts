@@ -729,7 +729,9 @@ describe("sortReport", () => {
   });
 
   // Issue #2004: a check watch ran for hours over a wait nobody had put to the
-  // captain. None of these witnesses puts the owed card up.
+  // captain. None of these witnesses puts the owed card up. Its accepted fix adds
+  // "no new wake for a routine report", so a report that declares no wait stays
+  // quiet while one of them moves, as while its reviewer still writes a question card.
   it.each([
     "jobsRunning",
     "checksWatched",
@@ -738,21 +740,35 @@ describe("sortReport", () => {
     "accountHeld",
     "outOfReach",
     "waitsOnUnderway",
-  ] as const)("an owed card wakes the first mate while %s still moves (#2004)", (moving) => {
-    expect(sortReport(facts({ [moving]: true })).wake).toBe(false);
-    expect(sortReport(facts({ captainGateOwed: true, [moving]: true }))).toMatchObject({
-      rule: "captain-gate",
-      verdict: "captain",
-      wake: true,
-    });
-  });
+  ] as const)(
+    "only a declared wait wakes the first mate while %s still moves (#2004)",
+    (moving) => {
+      const owed = facts({ captainGateOwed: true, [moving]: true });
+      const cutOff = moving === "accountHeld" || moving === "outOfReach";
+      expect(sortReport(owed)).toMatchObject(
+        cutOff ? { rule: "captain-gate", wake: true } : { rule: "still-moving", wake: false },
+      );
+      expect(sortReport({ ...owed, declaresWait: true })).toMatchObject({
+        rule: "captain-gate",
+        verdict: "captain",
+        wake: true,
+      });
+    },
+  );
 
   // Issue #2004: the crewmate's next turn ends the wait it declared.
   it.each(["deliverable", "pendingSettle"] as const)(
     "an owed card stays its crewmate's turn while %s starts it again (#2004)",
     (starts) => {
       expect(
-        sortReport(facts({ captainGateOwed: true, checksWatched: true, [starts]: true })),
+        sortReport(
+          facts({
+            captainGateOwed: true,
+            declaresWait: true,
+            checksWatched: true,
+            [starts]: true,
+          }),
+        ),
       ).toMatchObject({ rule: "still-moving", wake: false });
     },
   );

@@ -22,6 +22,10 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { idleLadderHarness, minutes, settle } from "../../../tests/helpers/idleLadderHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { EMIT_CARD_TOOL } from "../pi/cardTool";
+import { bindTool } from "../session/tools";
+import { seedTask } from "../tasks/seedTask";
+import type { CrewmateSpec } from "./crewSession";
 import { unseenWaitReceipt } from "./reportIntake";
 import { type ReportSortFacts, sortReport } from "./reportSort";
 
@@ -42,7 +46,7 @@ describe("the receipt and the sort of a wait with no card up", () => {
   const STARTS = ["deliverable", "pendingSettle"] as const;
   /** What an earlier rule than the owed card's answers with nobody woken. */
   const QUIET = ["threadAwaitingAuthor", "inBacklog", "putOff", "programPart"] as const;
-  /** What wakes the first mate whether or not a card is owed. */
+  /** What wakes the first mate without an owed card, recovery only once nothing moves. */
   const WAKES = ["needsFirstmate", "waitedOn", "filedFollowups", "recovery"] as const;
   const FLAGS = [...MOVING, ...STARTS, ...QUIET, ...WAKES] as const;
 
@@ -53,6 +57,7 @@ describe("the receipt and the sort of a wait with no card up", () => {
       const facts: ReportSortFacts = {
         decisionCardOpen: false,
         captainGateOwed: true,
+        declaresWait: true,
         waitsOnUnstarted: false,
         workObservable: true,
         ...(Object.fromEntries(FLAGS.map((flag) => [flag, on(flag)])) as Record<
@@ -71,8 +76,7 @@ describe("the receipt and the sort of a wait with no card up", () => {
           ((on("inBacklog") && !on("filedFollowups")) ||
             (!on("waitedOn") && !on("filedFollowups") && (on("putOff") || on("programPart")))));
       const asked = on("needsFirstmate") || on("waitedOn") || on("filedFollowups");
-      const startsAgain =
-        !nobody && !asked && !on("recovery") && (on("deliverable") || on("pendingSettle"));
+      const startsAgain = !nobody && !asked && (on("deliverable") || on("pendingSettle"));
 
       const ok = nobody
         ? !sort.wake && NOBODY.test(receipt) && !WOKEN.test(receipt)
@@ -98,13 +102,34 @@ describe("a wait with no card up, from its receipt to its turn's end", () => {
       ciWatch: { head: HEAD, since: clock.now, nextAt: clock.now + minutes(1), tries: 0 },
     });
 
-  /** One turn that declares the wait, with `beside` played before the call and `after` before its end. */
+  const goOn = async ({ supervisor, taskId }: Harness) => {
+    await supervisor.steer.steerCrewmate(taskId, "Go on.");
+    await settle();
+  };
+
+  /** A question card of the crewmate's, up once the turn that wrote it ended. */
+  async function asks(harness: Harness, actions: Record<string, unknown>[]): Promise<string> {
+    const { supervisor, crewmate, taskId, specs } = harness;
+    await goOn(harness);
+    await bindTool(EMIT_CARD_TOOL, specs.at(-1) as CrewmateSpec).run({
+      id: "owner",
+      title: "Who owns the plan?",
+      body: "<p>The plan names no owner yet.</p>",
+      actions,
+    });
+    await endTurn(crewmate, taskId, "The question is up.");
+    const card = supervisor.cards.snapshot().find((entry) => entry.taskId === taskId);
+    if (!card) throw new Error("the question is not up");
+    return card.id;
+  }
+
+  /** One turn, opened by `opens`, that declares the wait, with `beside` played before the call and `after` before its end. */
   async function declares(
     harness: Harness,
-    { beside, after, needsFirstmate }: Case,
+    { opens = goOn, beside, after, needsFirstmate }: Case,
   ): Promise<{ receipt: string; wakes: string[]; rule?: string }> {
-    const { supervisor, crewmate, taskId, specs, ops, sorts } = harness;
-    await supervisor.steer.steerCrewmate(taskId, "Go on.");
+    const { crewmate, taskId, specs, ops, sorts } = harness;
+    await opens(harness);
     await settle();
     await beside?.(harness);
     const from = ops.length;
@@ -124,6 +149,7 @@ describe("a wait with no card up, from its receipt to its turn's end", () => {
   }
 
   type Case = {
+    opens?: (harness: Harness) => unknown;
     beside?: (harness: Harness) => unknown;
     after?: (harness: Harness) => unknown;
     needsFirstmate?: string;
@@ -166,5 +192,82 @@ describe("a wait with no card up, from its receipt to its turn's end", () => {
     expect(told.receipt).toContain(
       "guidance or a settle waiting on your task starts your next turn",
     );
+  });
+
+  it.each<[string, (harness: Harness) => unknown, string]>([
+    [
+      "its task is in the backlog",
+      async (harness) => {
+        harness.supervisor.hostOps.moveToBacklog(harness.taskId, {
+          actor: "firstmate",
+          via: "tool",
+          decision: null,
+        });
+        await settle();
+        await goOn(harness);
+      },
+      "in-backlog",
+    ],
+    [
+      "the captain put its card off",
+      async (harness) => {
+        const card = await asks(harness, [
+          { id: "mine", label: "I own it", default: true },
+          { id: "later", label: "Not until I say so", until: { kind: "word" } },
+        ]);
+        harness.supervisor.cardActions.act(card, "later");
+      },
+      "put-off",
+    ],
+    [
+      "the captain's reply on its card still waits for an answer",
+      async (harness) => {
+        const card = await asks(harness, [
+          { id: "mine", label: "I own it", default: true },
+          { id: "yours", label: "You choose" },
+        ]);
+        harness.supervisor.cardActions.replyToCard(card, "Who owned the last one?");
+      },
+      "thread-unanswered",
+    ],
+  ])("while %s, wakes nobody and says so", async (_name, opens, rule) => {
+    const told = await declares(await stopped(), { opens });
+    expect(told).toMatchObject({ rule, wakes: [] });
+    expect(told.receipt).toMatch(NOBODY);
+  });
+
+  // The fix's "no new wake for a routine report": a reviewer's question card its
+  // turn has not closed out yet holds the builder's gate, and the builder asked nothing.
+  it("leaves a routine report quiet while its reviewer still writes a question card", async () => {
+    const harness = await stopped();
+    const { supervisor, crewmate, tasks, taskId, specs, ops, sorts } = harness;
+    seedTask(tasks, {
+      id: "review-1",
+      title: "Review",
+      status: "idle",
+      parentId: taskId,
+      shape: { kind: "review", kind_source: "host:review", basis: taskId },
+    });
+    supervisor.cards.emitCrewmateCard(
+      "review-1",
+      {
+        id: "owner",
+        title: "Review: who owns the plan?",
+        body: "<p>The plan names no owner yet.</p>",
+        actions: [
+          { id: "send", label: "Send my answer", default: true },
+          { id: "not-now", label: "Not now", declines: true },
+        ],
+      },
+      "m",
+    );
+    expect(supervisor["ladder"].witnesses(taskId, clock.now).captainGateOwed).toBe(true);
+    await goOn(harness);
+    watchChecks(harness);
+    const from = ops.length;
+    await specs[0]?.onReport?.("Pushed the plan; its checks run.");
+    await endTurn(crewmate, taskId, "Reported.");
+    expect(sorts.at(-1)).toMatchObject({ taskId, rule: "still-moving" });
+    expect(ops.slice(from)).toEqual([]);
   });
 });

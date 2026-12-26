@@ -758,6 +758,25 @@ describe("Critique on a ready plan card", () => {
     expect(h.shown()?.body).toContain(m.cardPlanCritiqueRunning({ model: CRITIC_MODEL }));
   });
 
+  // Issue #2004's accepted fix: "receipt and sort must agree in every case". The
+  // report that settles a critique is its planner's to hear, never sorted.
+  it("tells a critic that waits on the captain its report goes to the plan it checks", async () => {
+    const h = await planned();
+    h.press();
+    await briefed(h.critic);
+    const critique = h.critiques()[0];
+    if (!critique) throw new Error("no critique started");
+    const receipt = await h.specs[1]?.onReport?.("Critiqued the plan.", undefined, {
+      result: VERDICT,
+      wait: { reason: "read the critique" },
+    });
+    await reportTurn(h.critic, critique.id, "Critiqued the plan.");
+    await tick();
+    expect(receipt).toContain("your report goes to the work it checks");
+    expect(h.sorts.filter((sort) => sort.taskId === critique.id)).toEqual([]);
+    expect(h.tasks.get(h.taskId)?.delivery?.planCritique?.run.state).toBe("done");
+  });
+
   it("says no model can take the critique when routing chose none and no runtime serves one", async () => {
     // The planner started while the runtime served one; by the press it serves none.
     let serves = true;

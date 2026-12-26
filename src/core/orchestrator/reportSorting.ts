@@ -516,6 +516,7 @@ export class ReportSorting {
       answerHeard: this.core.options.inbox.woken(task.id, ANSWER_UP_ONCE),
       needsFirstmate: declared?.needsFirstmate !== undefined,
       recovery: stall !== undefined || recoveryWays !== undefined,
+      declaresWait: declared?.wait !== undefined,
       waitedOn: waiting.length > 0,
       closingText: turn.closingText === true,
       checkBack: declared?.checkBack !== undefined,

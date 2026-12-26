@@ -1294,6 +1294,27 @@ describe("programs (INF-799 piece 2)", () => {
     COMBINE_BUDGET,
   );
 
+  // Issue #2004's accepted fix: "receipt and sort must agree in every case". A part's
+  // checked result is its program's to read, whatever wait it declares beside it.
+  it("tells a part that hands on its result that its wait on the captain wakes nobody", async () => {
+    const h = await programHarness(
+      `return await task("List the meter's files.", { schema: ${JSON.stringify(FILES)} });`,
+      1,
+    );
+    const part = await h.part(0);
+    const receipt = await h.specs[0]?.onReport?.("Listed the files.", undefined, {
+      result: { files: ["meter.ts"] },
+      wait: { reason: "read the list" },
+    });
+    h.sessions[0]?.emit({ type: "turn_end", taskId: part.id });
+    h.sessions[0]?.finishPrompt();
+    await vi.waitFor(() => expect(h.tasks.get(h.program.id)?.status).toBe("done"), PROGRAM_WAIT);
+    expect(receipt).toContain("this wait wakes nobody when your turn ends");
+    expect(h.sorts.filter((sort) => sort.taskId === part.id)).toEqual([
+      { taskId: part.id, verdict: "routine", rule: "program-part" },
+    ]);
+  });
+
   // INF-8592 finding 3 part 1: the captain asked why a program needed a project; its parts
   // run in working copies of the default workspace instead.
   it("files a program outside a project, for the default workspace", () => {

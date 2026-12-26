@@ -27811,6 +27811,78 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `You said`;
   }
+  function cardAsksCrewmateHow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كل صف هو استدعاء واحد: المدخلات التي يشغّلها، ثم سبب فرد الطاقم. تأتي كل الصفوف محددة؛ ألغِ تحديد ما لا تريد تشغيله.`;
+      case "cs":
+        return `Každý řádek je jedno volání: vstup, se kterým se spustí, a pak důvod člena posádky. Všechny řádky jsou zaškrtnuté; zrušte zaškrtnutí u těch, které nechcete spustit.`;
+      case "de":
+        return `Jede Zeile ist ein Aufruf: die Eingabe, die er ausführt, dann der Grund des Crewmitglieds. Jede Zeile ist angehakt; entferne den Haken bei allen, die nicht laufen sollen.`;
+      case "es":
+        return `Cada fila es una llamada: la entrada que ejecuta y luego el motivo del tripulante. Todas las filas vienen marcadas; desmarca las que no quieras ejecutar.`;
+      case "fr":
+        return `Chaque ligne est un appel : l’entrée qu’il exécute, puis la raison de l’équipier. Toutes les lignes arrivent cochées ; décochez celles que vous ne voulez pas lancer.`;
+      case "ja":
+        return `各行は 1 回の呼び出しで、実行する入力と乗組員の理由を示します。各行は最初からチェックされています。実行したくない行はチェックを外してください。`;
+      case "ko":
+        return `각 행은 한 번의 호출로, 실행할 입력과 선원의 이유를 보여 줍니다. 모든 행은 체크된 상태로 옵니다. 실행하지 않을 행은 체크를 해제하세요.`;
+      case "pl":
+        return `Każdy wiersz to jedno wywołanie: dane, z którymi zostanie uruchomione, a potem powód podany przez członka załogi. Każdy wiersz jest od razu zaznaczony; odznacz te, których nie chcesz uruchamiać.`;
+      case "pt-BR":
+        return `Cada linha é uma chamada: a entrada que ela executa e depois o motivo do tripulante. Todas as linhas vêm marcadas; desmarque as que você não quer executar.`;
+      case "ru":
+        return `Каждая строка — один вызов: данные, с которыми он выполняется, затем причина члена экипажа. Во всех строках стоят галочки; снимите их там, где выполнять не нужно.`;
+      case "vi":
+        return `Mỗi dòng là một lệnh gọi: dữ liệu đầu vào mà nó chạy, rồi đến lý do của thủy thủ. Mọi dòng đều được chọn sẵn; hãy bỏ chọn bất kỳ dòng nào bạn không muốn chạy.`;
+      case "zh-Hans":
+        return `每一行是一次调用：先是它运行的输入，然后是船员的理由。每一行默认已勾选；取消勾选你不想运行的行。`;
+      case "zh-Hant":
+        return `每一列是一次呼叫：先是它執行的輸入，然後是船員的理由。每一列預設已勾選；取消勾選你不想執行的列。`;
+      case "en-XA":
+        return `[Éáçĥ ŕöŵ îš öñé çáļļ: ţĥé îñþûţ îţ ŕûñš, ţĥéñ ţĥé çŕéŵɱáţé'š ŕéášöñ. Éṽéŕý ŕöŵ çöɱéš ţîçķéð; ûñţîçķ áñý ýöû ðö ñöţ ŵáñţ ţö ŕûñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Each row is one call: the input it runs, then the crewmate's reason. Every row comes ticked; untick any you do not want to run.‬`;
+    }
+    return `Each row is one call: the input it runs, then the crewmate's reason. Every row comes ticked; untick any you do not want to run.`;
+  }
+  function cardAsksCrewmateLead(input2) {
+    const place = input2.place;
+    const task = input2.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يطلب فرد الطاقم الذي يعمل على «${task}» تشغيل هذه الاستدعاءات على ${place}.`;
+      case "cs":
+        return `Člen posádky pracující na „${task}“ žádá o spuštění těchto volání v ${place}.`;
+      case "de":
+        return `Das Crewmitglied an „${task}“ möchte diese Aufrufe bei ${place} ausführen.`;
+      case "es":
+        return `El tripulante de «${task}» pide ejecutar estas llamadas en ${place}.`;
+      case "fr":
+        return `L’équipier sur « ${task} » demande à lancer ces appels sur ${place}.`;
+      case "ja":
+        return `「${task}」を担当する乗組員が ${place} でこれらの実行を求めています。`;
+      case "ko":
+        return `"${task}" 작업을 맡은 선원이 ${place}에서 다음 호출을 실행하려고 합니다.`;
+      case "pl":
+        return `Członek załogi pracujący nad „${task}” prosi o uruchomienie tych wywołań w ${place}.`;
+      case "pt-BR":
+        return `O tripulante em “${task}” pede para executar estas chamadas em ${place}.`;
+      case "ru":
+        return `Член экипажа, работающий над «${task}», просит выполнить эти вызовы в ${place}.`;
+      case "vi":
+        return `Thủy thủ đang làm “${task}” xin chạy các lệnh gọi này trên ${place}.`;
+      case "zh-Hans":
+        return `处理“${task}”的船员请求在 ${place} 上运行这些调用。`;
+      case "zh-Hant":
+        return `處理「${task}」的船員請求在 ${place} 上執行這些呼叫。`;
+      case "en-XA":
+        return `[Ţĥé çŕéŵɱáţé öñ “${task}” ášķš ţö ŕûñ ţĥéšé öñ ${place}. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The crewmate on “‬${task}‮” asks to run these on ‬${place}‮.‬`;
+    }
+    return `The crewmate on “${task}” asks to run these on ${place}.`;
+  }
   function cardAsksFirstmateHow() {
     switch (currentLanguage()) {
       case "ar":
@@ -348030,6 +348102,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     cardAskedYouChose,
     cardAskedYouReplied,
     cardAskedYouSaid,
+    cardAsksCrewmateHow,
+    cardAsksCrewmateLead,
     cardAsksFirstmateHow,
     cardAsksFirstmateLead,
     cardAsksMoreHow,
@@ -356869,6 +356943,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "cardAskedYouChose": [],
     "cardAskedYouReplied": [],
     "cardAskedYouSaid": [],
+    "cardAsksCrewmateHow": [],
+    "cardAsksCrewmateLead": ["place", "task"],
     "cardAsksFirstmateHow": [],
     "cardAsksFirstmateLead": ["place"],
     "cardAsksMoreHow": [],

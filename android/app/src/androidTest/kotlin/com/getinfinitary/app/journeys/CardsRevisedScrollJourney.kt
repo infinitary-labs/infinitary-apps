@@ -46,22 +46,56 @@ class CardsRevisedScrollJourney : CardLayoutJourney() {
         problems += revisedScrollProblems("3 revised into folded sections with new parts marked, read at its end", card, first, actions)
 
         requireNoProblems(problems)
+        rowJoinsCardBeingRead()
     }
 
     /**
-     * The crewmate's revision in place, once the phone draws it. The phone builds a card's body anew for each version it
-     * shows, so the revision has reached the card once the body on the screen is no longer the one drawn before it.
+     * INF-18817's approved plan: a waiting call joins its asker's open approval card, and the reader's place stays.
+     * Data: the first mate's eight calls to one connection on one card, then a ninth while the sixth row is read.
+     * Completion: the row being read stands where it stood, and the ninth row says it joined.
      */
-    private fun reviseInPlace(card: Listed, version: String) {
-        val before = requireVisible(By.res("card-${card.id}").hasDescendant(body()), "${card.title} before the $version revision")
+    private fun rowJoinsCardBeingRead() {
+        val fixture = home("approval-card")
+        val title = fixture.getString("title")
+        val row = By.text(fixture.getString("reading"))
+        cardTitle(title)
+        val card = listed(title)
+        waitForBody(card)
+        picture("approval-card-top")
+        reveal(row, "the row being read")
+        CardNodes.awaitSettled()
+        fun place(): Int = requireVisible(row, "the row being read").visibleBounds.top
+        val before = place()
+        picture("approval-card-before-a-row-joins")
+
+        var joined = ""
+        redrawn(card, "a row's joining") { joined = home("approval-card-joins").getString("joined") }
+        CardNodes.waitUntil(REACH_MS) { runCatching { place() }.getOrNull()?.let { kotlin.math.abs(it - before) < dp(2f) } == true }
+        val after = place()
+        if (kotlin.math.abs(after - before) >= dp(2f)) fail("The row being read stood at $before and stands at $after once another joined\n${dump()}")
+        picture("approval-card-after-a-row-joined")
+        reveal(By.text(joined), "the joined row's tag")
+        picture("approval-card-joined-row")
+    }
+
+    /**
+     * A revision in place, once the phone draws it. The phone builds a card's body anew for each version it shows, so the
+     * revision has reached the card once the body on the screen is no longer the one drawn before it.
+     */
+    private fun redrawn(card: Listed, revision: String, revise: () -> Unit) {
+        val before = requireVisible(By.res("card-${card.id}").hasDescendant(body()), "${card.title} before $revision")
             .findObject(body())
-        home("revised-scroll-card-revise", body = """{"version":"$version"}""")
+        revise()
         // A node read before a redraw answers unequal once its view is gone.
         fun rebuilt() = runCatching { frame(card, 1_000)?.findObject(body())?.let { it != before } }.getOrNull() == true
-        if (!CardNodes.waitUntil(REACH_MS, ::rebuilt)) fail("The $version revision never reached the card\n${dump()}")
+        if (!CardNodes.waitUntil(REACH_MS, ::rebuilt)) fail("$revision never reached the card\n${dump()}")
         waitForBody(card)
         CardNodes.awaitSettled()
     }
+
+    /** The crewmate's revision in place. */
+    private fun reviseInPlace(card: Listed, version: String) =
+        redrawn(card, "the $version revision") { home("revised-scroll-card-revise", body = """{"version":"$version"}""") }
 
     /** The shown card after one step, read where it rests and again at its end; the card is left where it rested. */
     private fun revisedScrollProblems(step: String, card: Listed, first: String, actions: List<String>): List<String> {

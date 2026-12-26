@@ -425,11 +425,15 @@ export class Outbox {
    * it, and pings still are, so `whenAnswered` hears the device has it.
    */
   last(text: string): void {
-    const droppedFrames = this.queue.filter((frame) => !frame.begun);
-    this.queue.splice(0, this.queue.length, ...this.queue.filter((frame) => frame.begun));
-    const dropped = droppedFrames.flatMap((frame) => frame.pieces);
+    // A call's frame waits ahead of a begun one, so a wait for the begun one may cover a dropped frame too.
+    const firstDropped = this.queue.findIndex((frame) => !frame.begun);
+    const waits = this.awaited.filter(
+      (wait) => wait.after && firstDropped >= 0 && this.queue.indexOf(wait.after) >= firstDropped,
+    );
+    const begun = this.queue.filter((frame) => frame.begun);
+    const dropped = this.queue.filter((frame) => !frame.begun).flatMap((frame) => frame.pieces);
+    this.queue.splice(0, this.queue.length, ...begun);
     for (const piece of dropped) this.counted(piece, -1);
-    const waits = this.awaited.filter((wait) => wait.after && droppedFrames.includes(wait.after));
     this.send(text);
     // Who waited for a dropped frame waits for `text` instead, which goes in its place.
     for (const wait of waits) this.waitForLast(wait);

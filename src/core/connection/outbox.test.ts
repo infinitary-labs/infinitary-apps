@@ -728,8 +728,9 @@ describe("a call's frame between parts", () => {
  * (`last`) takes its place, and it does hear it before the connection closes.
  * And as INF-17557 asks, so a call's voice never waits for a long board: to a
  * device that reads a call's frame between parts, nothing is written between
- * sending one and its message but the call's own earlier frames and frames
- * sent before it with nothing said of them, which it never passes.
+ * sending one and its message but the call's own earlier frames, frames sent
+ * before it with nothing said of them, which it never passes, and what was
+ * sent before the last of those.
  */
 describe("the outbox's order over every sequence of sends and answers", () => {
   const STEPS = 4;
@@ -797,8 +798,9 @@ describe("the outbox's order over every sequence of sends and answers", () => {
     if (longestPart !== undefined) out.longestPart = longestPart;
     out.callsBetween = callsBetween;
     const sent: { text: string; seq?: number; channel?: string }[] = [];
-    const calls: { text: string; at: number; keptBehind: string[] }[] = [];
+    const calls: { text: string; at: number; keptBehind: string[]; mayGoFirst: string[] }[] = [];
     const orders: string[] = [];
+    let sentByLastOrder = 0;
     let seq = 0;
     // Pings answered so far, in the order they went, and the pieces their pongs say arrived.
     let answered = 0;
@@ -852,9 +854,17 @@ describe("the outbox's order over every sequence of sends and answers", () => {
           text,
           at: socket.pieces.length,
           keptBehind: [...orders, ...calls.map((call) => call.text)],
+          mayGoFirst: sent
+            .slice(0, sentByLastOrder)
+            .flatMap((one) =>
+              one.seq === undefined
+                ? [one.text]
+                : [one.text, replacedFrame(one.seq, "inf:replaced")],
+            ),
         });
       if (step.order) {
         orders.push(text);
+        sentByLastOrder = sent.length;
         out.sendOrder(text);
       } else out.send(text, undefined, step.about);
     }
@@ -870,7 +880,9 @@ describe("the outbox's order over every sequence of sends and answers", () => {
         // Dropped by the closing frame before it was written.
         if (at < 0) continue;
         expect(
-          [...new Set(of.slice(call.at, at))].filter((one) => !call.keptBehind.includes(one ?? "")),
+          [...new Set(of.slice(call.at, at))].filter(
+            (one) => ![...call.keptBehind, ...call.mayGoFirst].includes(one ?? ""),
+          ),
         ).toEqual([]);
         for (const earlier of call.keptBehind) expect(of.lastIndexOf(earlier)).toBeLessThan(at);
       }

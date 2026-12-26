@@ -25,7 +25,7 @@ describe("a move the app asks for a heavy run's wait (INF-16687, real git)", {
     const h = await startedHere();
     // Start now named no computer, so the hours where the app moves it hold again.
     h.tasks.placement.setHoursWatch(h.taskId, { watched: true, startNow: true });
-    let standing: Awaited<ReturnType<AppMoveCheck>>;
+    let standing: Awaited<ReturnType<AppMoveCheck>> = undefined;
     h.supervisor.moves.checksAppMoves(async () => standing);
     h.tasks.placement.waitMoveAsked(h.taskId, { cpu: 4, memoryBytes: 8 * 1024 ** 3 });
     const asked = await h.supervisor.moves.requestComputerMove(

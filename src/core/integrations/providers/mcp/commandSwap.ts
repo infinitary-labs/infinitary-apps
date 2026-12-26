@@ -23,7 +23,7 @@ type Commit = (save: () => void) => void;
 type SwapHost<L> = Pick<ReturnType<typeof mcpProgramKeys>, "keepValues" | "forgetKept"> & {
   keys: () => IntegrationKeys | undefined;
   policyRefusal: (line: string) => string | undefined;
-  /** Each server being edited, by the candidate that would take its place. */
+  /** The candidate that would take each edited server's place, by that server's id. */
   editing: Map<string, string>;
   /** Lines not saved yet, whose keys nothing may forget. */
   adding: Map<string, Pick<McpSavedServer, "name" | "runs" | "network">>;

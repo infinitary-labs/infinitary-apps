@@ -2055,18 +2055,6 @@
         "issues": [
           "fm-devices-name text: Sam's Mac mini"
         ]
-      },
-      {
-        "platform": "linux",
-        "on": [
-          "en-XA settings/devices"
-        ],
-        "issues": [
-          "data-devices horizontal overflow",
-          "data-devices-intro horizontal overflow",
-          "data-settings-section horizontal overflow",
-          "div horizontal overflow"
-        ]
       }
     ],
     "settings/general": [

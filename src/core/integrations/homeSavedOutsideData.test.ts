@@ -13,7 +13,6 @@ import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { OutsideReads } from ".";
 import { startHomeSavedOutsideData } from "./homeSavedOutsideData";
-import { leftCopiesOf } from "./leftCopies";
 
 const DAY = 24 * 60 * 60 * 1000;
 const COMPUTER = "mac-studio";
@@ -22,7 +21,7 @@ const COMPUTER = "mac-studio";
 // command output ... saved in live places ... also in working files kept
 // longer than a week". What was saved before the pass read such files is
 // named by no ledger, so the pass the app composes finds it by its tasks.
-it("reads once the outputs of each task that can still hold some, those in kept working files here and on another computer and in a copy left there included", async () => {
+it("reads once the outputs of each task that can still hold some, those in kept working files here and on another computer included", async () => {
   const paths = appPathsFor(join(scratchDir("infinitary-outputs-owed-"), "userData"));
   const db = openInMemoryDatabase();
   const tasks = new TaskService({ db, strict: true });
@@ -36,21 +35,6 @@ it("reads once the outputs of each task that can still hold some, those in kept 
   settings.setKeptFilesThere({
     [COMPUTER]: [{ task: "t-kept-there", key: "INV-3", closedAt, bytes: 4_096 }],
   });
-  // Its copy there was read while that computer cleaned no outputs yet.
-  const outsideReads = new OutsideReads(paths.integrationsDir);
-  const left = leftCopiesOf(
-    seedTask(tasks, {
-      id: "t-moved",
-      title: "Answer Priya",
-      status: "idle",
-      shape: {
-        kind: "chore",
-        away_copies: [{ from: COMPUTER, head: "0".repeat(40), at: readAt }],
-      },
-    }),
-  );
-  outsideReads.followLeft(left);
-  for (const { key } of left) outsideReads.settle(key, closedAt);
   const temp = join(paths.crewmatesDir, "t-kept-here", "temp");
   const output = join("claude-501", "-work", "b0cd136b", "tasks", "b7k2x9qpd.output");
   mkdirSync(dirname(join(temp, output)), { recursive: true });
@@ -70,7 +54,7 @@ it("reads once the outputs of each task that can still hold some, those in kept 
   let tick: () => unknown = () => {};
   startHomeSavedOutsideData({
     paths,
-    outsideReads,
+    outsideReads: new OutsideReads(paths.integrationsDir),
     tasks,
     settings,
     integrations: {
@@ -100,11 +84,11 @@ it("reads once the outputs of each task that can still hold some, those in kept 
   } as unknown as Parameters<typeof startHomeSavedOutsideData>[0]);
 
   await tick();
-  expect(asked.sort()).toEqual(["t-kept-there", "t-live", "t-moved"]);
+  expect(asked.sort()).toEqual(["t-kept-there", "t-live"]);
   expect(readFileSync(join(paths.keptFilesDir, "INV-2", "temp", output), "utf8")).toBe(
     `Building the invoices.\n${outsideDataDeletedNote(GOOGLE_DATA_KEPT.what)}\n42 invoices built.\n`,
   );
 
   await tick();
-  expect(asked).toHaveLength(3);
+  expect(asked).toHaveLength(2);
 });

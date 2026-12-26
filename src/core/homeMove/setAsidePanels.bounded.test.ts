@@ -1,5 +1,6 @@
 import {
-  mkdirSync,
+  copyFileSync,
+  cpSync,
   readdirSync,
   readFileSync,
   rmSync,
@@ -13,7 +14,7 @@ import { fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
 import { X_CONTENT, X_DATA_FENCE } from "@shared/x";
 import Database from "better-sqlite3";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { OutsideDue } from "../integrations";
 import { draftSlice } from "../personal/draftSlices";
@@ -62,7 +63,6 @@ const saved = (slice: string, when: string) => `${slice} kept its ${when} answer
 
 /** The record a first mate left: each panel's store with an older and a later entry, and a draft of each. */
 function leaveRecord(aside: string): void {
-  mkdirSync(aside, { recursive: true });
   const db = openDatabase(aside);
   let now = OLDER_AT;
   const store = new PersonalStore(db, () => now);
@@ -86,11 +86,18 @@ function leaveRecord(aside: string): void {
   db.close();
 }
 
+/** Made once and copied into each case: making a database takes over a second. */
+let record: string;
+beforeAll(() => {
+  record = scratchDir("infinitary-set-aside-record-");
+  leaveRecord(record);
+});
+
 function computer(place = "move-1") {
   const root = scratchDir("infinitary-set-aside-panels-");
   const homeData = join(root, "userData");
   const aside = join(homeData, "moved-away", place);
-  leaveRecord(aside);
+  cpSync(record, aside, { recursive: true });
   return { homeData, aside, terminalFolder: () => join(root, ".claude") };
 }
 type Computer = ReturnType<typeof computer>;
@@ -136,9 +143,18 @@ const MOMENTS = {
 } satisfies Record<string, { until: number; takes: string[] }>;
 type Moment = keyof typeof MOMENTS;
 
-/** What the panels' stores still hold, by store and entry. */
+const databaseFiles = (aside: string) =>
+  readdirSync(aside).filter((name) => name.startsWith("firstmate.db"));
+
+/**
+ * What the panels' stores still hold, by store and entry. Read from a copy:
+ * opening the record's own database leaves a log beside it, which moves the
+ * folder's time and would bring the next pass back to it whatever it noted.
+ */
 function left(aside: string): string[] {
-  const db = new Database(join(aside, "firstmate.db"), { readonly: true });
+  const copy = scratchDir("infinitary-set-aside-read-");
+  for (const name of databaseFiles(aside)) copyFileSync(join(aside, name), join(copy, name));
+  const db = new Database(join(copy, "firstmate.db"), { readonly: true });
   try {
     return db
       .prepare("SELECT extension_id || ' ' || substr(key, 14) FROM plugin_kv")
@@ -150,8 +166,7 @@ function left(aside: string): string[] {
   }
 }
 const bytes = (aside: string) =>
-  readdirSync(aside)
-    .filter((name) => name.startsWith("firstmate.db"))
+  databaseFiles(aside)
     .map((name) => readFileSync(join(aside, name), "latin1"))
     .join();
 

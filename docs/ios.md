@@ -1312,6 +1312,8 @@ The labels beside those rows share one column, as the crew summary's do (`PhoneF
 The open More's rows share one of their own, which may take half of its row,
 since several languages need nearly that for the longest label (`PhoneRecordMoreFacts`).
 There a policy's source sits beside its value, or under it where the two do not fit on one line.
+In the row of facts, one too wide for the screen, such as Delivery's or a long branch name,
+wraps inside the row on a line of its own, and the facts after it start a new line (`PhoneRecordFactStrip`).
 At the accessibility text sizes the age beside Now and beside a finished plan item goes under its words, which the wider labels leave no room for beside it.
 Cards lists every card the task showed, newest first: an open card shows on Home, one put aside comes back first, and a closed one shows as a past card.
 A closed card's row says how it ended in the phone's language, worded from the fact the Mac saved beside its English (`endingSaid`, read as `PhoneTask.CardRow` decodes it), or in that English from an older Mac.

@@ -233,8 +233,12 @@ function stepPath(step: HandOverStep): string {
 
 /** Writes `bytes` at `path`; a file already there, hidden or not, keeps its own mode. */
 function writeAt(path: string, bytes: Uint8Array, mode = 0o600): void {
-  if (existsSync(path)) writeOver(path, bytes);
-  else writeFileSync(path, bytes, { mode });
+  try {
+    writeOver(path, bytes);
+  } catch (caught) {
+    if ((caught as NodeJS.ErrnoException).code !== "ENOENT") throw caught;
+    writeFileSync(path, bytes, { mode });
+  }
 }
 
 /** Puts back one step; what was made again at a rename's `from` meanwhile goes to `made`, under `aside`. */
@@ -295,9 +299,7 @@ export class HandOverStepLog {
    */
   start(steps: readonly HandOverStep[]): void {
     const partial = `${this.path}.partial`;
-    writeFileSync(partial, steps.map((step) => `${JSON.stringify(step)}\n`).join(""), {
-      mode: 0o600,
-    });
+    writeAt(partial, Buffer.from(steps.map((step) => `${JSON.stringify(step)}\n`).join("")));
     renameSync(partial, this.path);
   }
 

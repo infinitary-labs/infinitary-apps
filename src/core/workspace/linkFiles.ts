@@ -1,4 +1,4 @@
-import { closeSync, ftruncateSync, openSync, writeFileSync } from "node:fs";
+import { truncateSync, writeFileSync } from "node:fs";
 import { sep } from "node:path";
 
 /**
@@ -18,11 +18,6 @@ export function gitPath(path: string): string {
  * start and cut to length.
  */
 export function writeOver(path: string, bytes: Uint8Array): void {
-  const file = openSync(path, "r+");
-  try {
-    writeFileSync(file, bytes);
-    ftruncateSync(file, bytes.length);
-  } finally {
-    closeSync(file);
-  }
+  writeFileSync(path, bytes, { flag: "r+" });
+  truncateSync(path, bytes.length);
 }

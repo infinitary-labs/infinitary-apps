@@ -972,7 +972,7 @@ export class FirstmateAgent {
       this.commandWaits.forgetAll();
       this.events.limitCut = undefined;
       this.delivery.lanePurged();
-      this.context.forgetRunbookGuides();
+      this.context.runbookReads.forget();
     });
   }
 
@@ -1288,7 +1288,7 @@ export class FirstmateAgent {
       decisions: this.decisions.unless(() => this.commandWaits.lateTurn() !== undefined),
       delivery: this.delivery,
       appDispatch: () => this.appDispatch,
-      noteRunbookGuideRead: (id) => this.context.noteRunbookGuideRead(id),
+      noteRunbookGuideRead: (id) => this.context.runbookReads.read(id),
       noteDelivery: (entry, under, answers, scope) =>
         this.noteDelivery(entry, under, answers, scope),
       holdsWords: (askId) => this.holdsWords(askId),

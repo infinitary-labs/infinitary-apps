@@ -10,7 +10,6 @@ import type { ServedSegment } from "@shared/servedFrame";
 import { TASK_TITLE_MAX } from "@shared/taskTitle";
 import { cutText } from "@shared/textCut";
 import { SEAT_COMMAND_TOOL_NAME } from "../../src/core/axi/seatCommands";
-import { seatCommandWords } from "../../src/core/axi/seatRegistry";
 import { CORRECTION_QUESTION } from "../../src/core/decisions/correctionQuestion";
 import { ATTRIBUTING_TOOLS } from "../../src/core/orchestrator/askAttribution";
 import {
@@ -363,21 +362,25 @@ function servedToolName(body: string, name: string): string {
 }
 
 /**
- * A scripted first mate call as the request serves it: while the request
- * offers the command tool (docs/axi-commands.md, "The first mate's
- * commands"), the app tool the script names goes out as that tool's command.
+ * A scripted call as the request serves it (docs/axi-commands.md): an app tool
+ * the script names goes out as its command's line, through the command tool
+ * where the request offers one and the crewmate's shell otherwise. A crewmate
+ * under a sandbox policy is offered both, and its shell cannot reach the app.
+ * The one translation of a journey's typed script; a call of any other tool,
+ * and one the request offers by its own name, go out as they are.
  */
-function asServedToSeat(
+function asServed(
   body: string,
   call: ScriptedCall,
+  isFirstmate: boolean,
 ): Pick<ScriptedCall, "args"> & { name: string } {
   const served = requestToolNames(body);
   const offers = (name: string) =>
     served.includes(name) || served.includes(`${CLAUDE_SEAT_TOOL_PREFIX}${name}`);
-  const words = seatCommandWords(call.name);
-  if (!words || offers(call.name) || !offers(SEAT_COMMAND_TOOL_NAME)) return call;
-  const input = JSON.stringify(call.args).replaceAll("'", "'\\''");
-  return { name: SEAT_COMMAND_TOOL_NAME, args: { command: `${words} --input '${input}'` } };
+  if (offers(call.name)) return call;
+  const command = appCommandLine(call, isFirstmate);
+  const carrier = [SEAT_COMMAND_TOOL_NAME, "bash", CLAUDE_SHELL].find(offers);
+  return command && carrier ? { name: carrier, args: { command } } : call;
 }
 
 /** Work whose title carries this is sorted as a chore by the mock classifier. */
@@ -708,12 +711,12 @@ export async function startMockProvider(
           // mate's own answers name the captain's message they answer, as
           // the prompt asks beside any wake (INF-11307); a spec's scripted
           // calls go as written.
-          const calls = isFirstmate
-            ? (asWritten || !captainAsk
-                ? scripted
-                : scripted.map((call) => namingAsk(call, captainAsk))
-              ).map((call) => asServedToSeat(rawBody, call))
+          const spoken = isFirstmate
+            ? asWritten || !captainAsk
+              ? scripted
+              : scripted.map((call) => namingAsk(call, captainAsk))
             : scripted.map(withDeclaredRisk);
+          const calls = spoken.map((call) => asServed(rawBody, call, isFirstmate));
           if (responsesDialect) {
             beginResponsesStream(res, requestNumber);
             calls.forEach((call, index) => {
@@ -1549,10 +1552,15 @@ export async function startMockProvider(
     releaseHeldCrew: () => {
       for (const [res, opened] of held) {
         held.delete(res);
+        const call = asServed(
+          opened.body,
+          { name: "note_progress", args: { text: MOCK_CLAUDE_HELD_PROGRESS } },
+          false,
+        );
         writeAnthropicToolUse(res, 0, {
           id: `toolu_${opened.request}_held`,
-          name: servedToolName(opened.body, "note_progress"),
-          args: { text: MOCK_CLAUDE_HELD_PROGRESS },
+          name: servedToolName(opened.body, call.name),
+          args: call.args,
         });
         finishAnthropicStream(res, "tool_use", 17);
       }
@@ -1572,10 +1580,11 @@ export async function startMockProvider(
     releaseHeldFirstmate: () => {
       for (const [res, opened] of heldFirstmate) {
         heldFirstmate.delete(res);
+        const call = asServed(opened.body, { name: "crew_status", args: {} }, true);
         writeAnthropicToolUse(res, 0, {
           id: `toolu_${opened.request}_held`,
-          name: servedToolName(opened.body, "crew_status"),
-          args: {},
+          name: servedToolName(opened.body, call.name),
+          args: call.args,
         });
         finishAnthropicStream(res, "tool_use", 17);
       }

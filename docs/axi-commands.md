@@ -452,7 +452,8 @@ A development build and an evaluation run read the release setting, since neithe
 Under a Claude Code policy that turns permission bypass off, a Claude crewmate runs in auto mode, and each of its commands is a `Bash` call the client's own reviewer reads, one reviewer request for a call it allows and two for one it blocks, where the app's tools ran under the app's own allow rule; a call the reviewer blocks never reaches the app.
 Under a Claude Code policy that turns its sandbox on with no unsandboxed commands, in auto mode or in bypass, the sandbox refuses the launcher's call to the task channel on 127.0.0.1, so a crewmate's shell cannot reach the app: a command run there answers that it could not reach Infinitary, and the turn goes on; a Claude crewmate is then served the app's command tool instead ("Under a sandbox policy").
 `claudeBypassPolicy.integration.test.ts` measures both on the real client.
-An evaluation's tools arm, every journey's hermetic start (`hermeticEnv`, `tests/e2e/launch.ts`) and the phone test home (`startPhoneHome`, `tests/helpers/phoneHome.ts`) set `none`, since a journey and the phone test home run at a release version and their stand-in models script tool calls; a journey that reads the shipped switch sets the empty word, as `tests/e2e/claude-crew-commands.spec.ts` does.
+An evaluation's tools arm sets `none`.
+A journey (`hermeticEnv`, `tests/e2e/launch.ts`) and the phone test home (`startPhoneHome`, `tests/helpers/phoneHome.ts`) read the shipped switch at a release version, and their stand-in model writes each scripted tool call as the command line its session is served (`docs/e2e-contracts.md`).
 `CrewSessions.openCrewmate` reads the switch for the binding's backend when a crewmate's conversation opens and records the words mode on the task's runtime.
 `FirstmateSeat` reads it for its binding's backend each time it opens a conversation, so a first mate moved to another runtime follows that runtime's switch.
 A crewmate is served commands in its shell only where a task channel grants them: here, where this Mac's channel opened, and on a computer that runs work, where it lists the `app-tool-commands` contract change and supports a task channel.
@@ -658,7 +659,7 @@ and the write named as its command in what the captain already allowed,
 on the next turn and in a stronger-model retry's brief;
 `firstmateAgent.appToolWords.test.ts` holds the first mate served commands in every build unless the environment setting is `none`,
 and naming its tools in a wake sent from a crewmate's command words;
-`tests/e2e/claude-crew-commands.spec.ts` runs the app at a release version on the shipped switch,
+`tests/e2e/claude-crew-commands.spec.ts` runs the app at a release version,
 where a Claude crewmate reports through `infinitary-task-axi report` in its client's shell beside a Pi first mate served its command tool,
 and a Claude first mate is served its command tool in place of its tools and shows its answer card through `infinitary-card-axi emit`,
 and `tests/e2e/pi-crew-commands.spec.ts` the same for a Pi crewmate in Pi's own shell,

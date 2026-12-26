@@ -16,21 +16,18 @@ import { shownCard } from "./stack";
  * runs nothing else. Each runtime's own client carries the calls: Pi's, and
  * the Claude client through the app's in-process tool server.
  */
-const COMMANDS_ON = { INFINITARY_APP_TOOL_COMMANDS: "all" };
-
 const RUNTIMES = [
   {
     runtime: "Pi",
     prefix: "",
     launch: (mockProvider: MockProviderServer) =>
-      launchApp({ withMockProvider: true, reuseMockProvider: mockProvider, env: COMMANDS_ON }),
+      launchApp({ withMockProvider: true, reuseMockProvider: mockProvider }),
     requests: otherSeatRequests,
   },
   {
     runtime: "Claude",
     prefix: CLAUDE_SEAT_TOOL_PREFIX,
-    launch: (mockProvider: MockProviderServer) =>
-      launchClaudeSeat({ mockProvider, env: COMMANDS_ON }),
+    launch: (mockProvider: MockProviderServer) => launchClaudeSeat({ mockProvider }),
     requests: claudeSeatRequests,
   },
 ] as const;

@@ -1,4 +1,6 @@
-import type { SEAT_COMMAND_TOOL_NAME } from "@core/axi/seatCommands";
+import { appCommandForTool } from "@core/axi/appToolRegistry";
+import { SEAT_COMMAND_TOOL_NAME } from "@core/axi/seatCommands";
+import { seatCommandWords } from "@core/axi/seatRegistry";
 import type { ClaudeCodingBuiltinCall } from "@core/claude/claudeTaskTools";
 import type { buildFirstmateTools } from "@core/orchestrator/firstmateTools";
 import type { CREWMATE_TOOLS } from "@core/pi/crewmateTaskTools";
@@ -54,7 +56,25 @@ export type CrewmateCardArgs = Extract<CrewmateCall, { name: "emit_card" }>["arg
 
 export type ScriptedCardAction = NonNullable<CrewmateCardArgs["actions"]>[number];
 
+/**
+ * The line that runs a scripted app tool as its command (docs/axi-commands.md),
+ * its arguments whole as `--input`: the one translation of a stand-in model's
+ * script. Undefined for a tool that is no command.
+ */
+export function appCommandLine(
+  call: { name: string; args: unknown },
+  isFirstmate: boolean,
+): string | undefined {
+  const entry = isFirstmate ? undefined : appCommandForTool(call.name);
+  const words = isFirstmate
+    ? seatCommandWords(call.name)
+    : entry && `${entry.command} ${entry.verb}`;
+  return words && `${words} --input '${JSON.stringify(call.args).replaceAll("'", "'\\''")}'`;
+}
+
 /** A Firstmate call in Ollama's native wire shape, for a local-model stand-in. */
 export function nativeCall(id: string, call: FirstmateCall) {
-  return { id, function: { name: call.name, arguments: call.args } };
+  const command = appCommandLine(call, true);
+  if (!command) throw new Error(`The first mate runs ${call.name} through no command`);
+  return { id, function: { name: SEAT_COMMAND_TOOL_NAME, arguments: { command } } };
 }

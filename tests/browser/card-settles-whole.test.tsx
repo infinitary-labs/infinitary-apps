@@ -63,8 +63,10 @@ const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() 
 test("a body that grows in the last frames of the card's arrival gets its whole height", async () => {
   const card = stage();
   try {
-    // The arrival eases up to its full size, so its last frames are under half a pixel short of it.
-    card.draw("card", BEFORE, "scale(0.999)");
+    // The arrival eases from `--scale-arrive` up to full size: the card is first sized near its start,
+    // and the body grows in its last frames, which draw the card under half a pixel short.
+    card.draw("card", BEFORE, "scale(0.98)");
+    await nextFrame();
     await nextFrame();
     card.draw("card", CLOSED, "scale(0.999)");
     await nextFrame();

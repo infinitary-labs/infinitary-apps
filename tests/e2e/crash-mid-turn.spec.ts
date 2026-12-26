@@ -9,7 +9,7 @@ import { resizeWindow } from "./layout";
 import { SPAWN_PROMPT_MARKER, startMockProvider } from "./mockProvider";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
-import { providerMessages, requestToolNames } from "./providerRequest";
+import { crewmateToolNames, providerMessages } from "./providerRequest";
 import { openRecord, recordCard } from "./rails";
 import { readSavedData } from "./savedData";
 import { CRASH_REPLAY_PROMPT_MARKER, crashReplay } from "./scenarios/crashReplay";
@@ -53,7 +53,7 @@ test("a crewmate turn the app stops under twice in a row is held with its messag
         (body) =>
           body.includes(CRASH_REPLAY_PROMPT_MARKER) &&
           !body.includes(FIRSTMATE_PERSONA) &&
-          requestToolNames(body).includes("report") &&
+          crewmateToolNames(body).includes("report") &&
           providerMessages(body).at(-1)?.role === "user",
       );
   /** The first mate's model calls that carry the held lane's wake. */

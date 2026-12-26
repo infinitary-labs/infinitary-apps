@@ -34,10 +34,8 @@ test.afterEach(async () => {
 });
 
 test("a Pi first mate and crewmate in a release build work through their commands", async () => {
-  // The empty setting replaces the hermetic start's `none`, so the app reads the shipped switch.
   launched = await launchApp({
     withMockProvider: true,
-    env: { INFINITARY_APP_TOOL_COMMANDS: "" },
     scenarios: [piCrewCommands],
   });
   const { page, mockProvider } = launched;

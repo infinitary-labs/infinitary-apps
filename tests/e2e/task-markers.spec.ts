@@ -196,11 +196,9 @@ test("a crewmate's markers file and find through its shell commands, a one-row m
   db.close();
 
   const heard: string[][] = [];
-  // The empty setting replaces the hermetic start's `none`, so the crewmate is served commands.
   const launched = await launchApp({
     withMockProvider: true,
     userDataDir,
-    env: { INFINITARY_APP_TOOL_COMMANDS: "" },
     scenarios: [taskMarkerCommands(heard)],
   });
   try {

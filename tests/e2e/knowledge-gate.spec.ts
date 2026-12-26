@@ -154,14 +154,12 @@ async function answerAsShown(app: LaunchedApp, taskKey: string, references: numb
   };
 }
 
-/** Each build reads the shipped switch, as it would installed: the empty setting replaces the hermetic start's `none`. */
 async function launch(userDataDir: string, version: string, mockProvider: MockProviderServer) {
   return launchApp({
     packaged: true,
     version,
     userDataDir,
     reuseMockProvider: mockProvider,
-    env: { INFINITARY_APP_TOOL_COMMANDS: "" },
   });
 }
 

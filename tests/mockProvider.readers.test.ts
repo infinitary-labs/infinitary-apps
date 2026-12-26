@@ -326,19 +326,70 @@ describe("providerToolCalls reads a first mate's command as the call it runs", (
     }
   });
 
-  it("keeps a line that names no first mate command, and a typed call, as they were made", () => {
-    const report = "infinitary-task-axi report --text 'Counted the bolts.'";
+  it("keeps a line that names no app command, and a typed call, as they were made", () => {
+    const pages = "infinitary-browser-axi pages";
     const body = JSON.stringify({
       messages: [
         ask,
-        ...line(report, "call_1"),
+        ...line(pages, "call_1"),
         chatCall("emit_card", { title: "Typed" }, "call_2"),
         chatResult("ok", "call_2"),
       ],
     });
     expect(providerToolCalls(body)).toEqual([
-      { name: SEAT_COMMAND_TOOL_NAME, args: { command: report } },
+      { name: SEAT_COMMAND_TOOL_NAME, args: { command: pages } },
       { name: "emit_card", args: { title: "Typed" } },
+    ]);
+  });
+});
+
+// Intent: INF-15557's goal: every seat reaches the app's tools only as commands, and the scenarios
+// that script typed calls stay as they are. One that waits for its own `report` or counts a
+// crewmate's shell calls has to read the shell line the stand-in sent as that call.
+describe("a crewmate's shell line reads as the app calls it runs", () => {
+  const ask = { role: "user", content: "count the bolts" };
+  const body = (name: string, ...commands: string[]) =>
+    JSON.stringify({
+      messages: [
+        ask,
+        ...commands.flatMap((command, at) => [
+          chatCall(name, { command }, `call_${at}`),
+          chatResult("ok", `call_${at}`),
+        ]),
+      ],
+    });
+  const REPORT = `infinitary-task-axi report --input '{"text":"Counted: it'\\''s 40.","summary":"40 bolts"}'`;
+
+  it("on both clients' shells, with its arguments, and as no call of the shell itself", () => {
+    for (const shell of ["bash", "Bash"]) {
+      const sent = body(shell, REPORT);
+      expect(providerToolCalls(sent)).toEqual([
+        { name: "report", args: { text: "Counted: it's 40.", summary: "40 bolts" } },
+      ]);
+      expect(toolCallCount(sent, "report")).toBe(1);
+      expect(toolCallCount(sent, shell)).toBe(0);
+    }
+  });
+
+  it("beside the shell call where the line also runs another program", () => {
+    const line = "git status && infinitary-task-axi progress --text 'Read the tree.'";
+    const sent = body("bash", line, "git log");
+    expect(providerToolCalls(sent)).toEqual([
+      { name: "bash", args: { command: line } },
+      { name: "note_progress", args: { text: "Read the tree." } },
+      { name: "bash", args: { command: "git log" } },
+    ]);
+    expect(toolCallCount(sent, "bash")).toBe(2);
+    expect(toolCallCount(sent, "note_progress")).toBe(1);
+  });
+
+  it("keeps a JSON flag's text where it names a file, which a shell's command reads", () => {
+    const sent = body(
+      "bash",
+      "infinitary-card-axi emit --title 'Bolts' --actions-json @actions.json",
+    );
+    expect(providerToolCalls(sent)).toEqual([
+      { name: "emit_card", args: { title: "Bolts", actions: "@actions.json" } },
     ]);
   });
 });

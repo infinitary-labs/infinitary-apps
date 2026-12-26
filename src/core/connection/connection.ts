@@ -99,7 +99,6 @@ import {
   type HomeConnection,
   LOCAL_CLIENT,
   type PairedDevice,
-  type PairedDevices,
   type RunningDeviceVersion,
   type ViewDeviceContact,
   type WorkDeviceContact,
@@ -331,15 +330,8 @@ function beatOnWallClock(beat: () => void, ms: number): () => void {
 export function startConnection(options: ConnectionOptions): HomeConnection {
   const { dispatch, events, devices, policy, localYes } = options;
   const browsers = options.browsers;
-  // A paired browser is a window held while its key is (docs/browser-door.md):
-  // the list a connection is cut by holds it beside the devices, controlling
-  // and running no work. Listening on the device door still follows devices alone.
-  const holdsAny = (id: string): boolean => devices.holds(id) || (browsers?.holds(id) ?? false);
-  const known: Pick<PairedDevices, "holds" | "controls" | "takesWork"> = {
-    holds: holdsAny,
-    controls: (id) => browsers?.holds(id) === true || devices.controls(id),
-    takesWork: (id) => browsers?.holds(id) !== true && devices.takesWork(id),
-  };
+  // Listening on the device door still follows devices alone.
+  const known = controlOff.withBrowsers(devices, browsers);
   // Which kinds of connection the organization's policy leaves open
   // (docs/connection.md, "Who gets in"): with none, nothing is listened for
   // but the local door; with no network kind, only this computer's loopback.
@@ -1133,7 +1125,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         asked: new Map(),
       };
       clients.add(client);
-      if (!viaDoor && !holdsAny(device.id)) cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
+      if (!viaDoor && !known.holds(device.id)) cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
       ws.on("close", () => {
         clients.delete(client);
         client.catchUp?.gone();
@@ -1190,7 +1182,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       ws.on("error", () => {});
       ws.on("message", (raw, isBinary) => {
         if (client.closing) return;
-        if (!client.local && !holdsAny(client.device.id)) {
+        if (!client.local && !known.holds(client.device.id)) {
           cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
           return;
         }

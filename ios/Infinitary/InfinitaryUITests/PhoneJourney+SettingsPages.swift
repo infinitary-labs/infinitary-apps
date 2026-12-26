@@ -287,7 +287,7 @@ extension PhoneJourney {
         let notes = app.switches["project-merge-notes"]
         XCTAssertEqual(notes.value as? String, "1", "Merge notes start on")
         for _ in 0..<(places + 3) { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
-        app.typeKey(XCUIKeyboardKey.return.rawValue, modifierFlags: [])
+        app.typeKey("\n", modifierFlags: [])
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in notes.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("projects.phone-website.mergeNotes", "false")
         let explains = app.buttons["project-merge-notes-info"]

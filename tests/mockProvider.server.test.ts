@@ -344,6 +344,10 @@ function nextRequest(provider: MockProviderServer): Promise<void> {
   }).finally(() => stop());
 }
 
+/** A first answer's call: the server's own mark, so a reopened app's calls repeat no earlier id, then its place. */
+const ownId = (kind: "call" | "toolu", index: number) =>
+  expect.stringMatching(new RegExp(`^${kind}_[0-9a-f]{8}-1_${index + 1}$`));
+
 describe("the stand-in's own paths", () => {
   it("answers Claude's reachability check, counts card fetches and refuses any other path", async () => {
     const provider = await start();
@@ -446,7 +450,7 @@ describe("each wire carries a text turn and a tool turn the way its client reads
             tool_calls: [
               {
                 index,
-                id: `call_1_${index + 1}`,
+                id: ownId("call", index),
                 type: "function",
                 function: { name: call.name, arguments: "" },
               },
@@ -526,7 +530,7 @@ describe("each wire carries a text turn and a tool turn the way its client reads
     const item = (index: number) => ({
       type: "function_call",
       id: `fc_1_${index + 1}`,
-      call_id: `call_1_${index + 1}`,
+      call_id: ownId("call", index),
       name: CALLS[index]?.name,
     });
     expect(events.slice(1, 4).map(({ data }) => data)).toEqual([
@@ -605,7 +609,7 @@ describe("each wire carries a text turn and a tool turn the way its client reads
     expect(events[1]?.data).toEqual({
       type: "content_block_start",
       index: 0,
-      content_block: { type: "tool_use", id: "toolu_1_1", name: "note_progress", input: {} },
+      content_block: { type: "tool_use", id: ownId("toolu", 0), name: "note_progress", input: {} },
     });
     expect((events.at(-2)!.data as { delta: unknown }).delta).toEqual({
       stop_reason: "tool_use",

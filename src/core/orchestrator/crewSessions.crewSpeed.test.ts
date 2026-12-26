@@ -17,7 +17,9 @@ import {
 fakeCrewTimersEachTest();
 
 const GROK = { provider: "xai", id: "grok-4.7" };
+const GROK_NAMED = { ...GROK, name: "Grok 4.7" };
 const ASTRA = { provider: "openai-codex", id: "gpt-6.3-astra" };
+const ASTRA_NAMED = { ...ASTRA, name: "GPT-6.3 Astra" };
 const KIMI = { provider: "kimi-coding", id: "k3" };
 
 function speedLines(tasks: ReturnType<typeof setup>["tasks"], taskId: string): string[] {
@@ -60,10 +62,9 @@ it("opens a crewmate at Standard where its provider sells no faster speed, and s
 // A work computer on an older version still sends that as a confirmation.
 it("says Codex does not name the speed it used, once, whichever version sent the reply", async () => {
   const { h, taskId } = await startedOn(ASTRA);
-  const model = { ...ASTRA, name: "GPT-6.3 Astra" };
   const speed = h.sessionSpecs[0]?.speed;
-  speed?.record(model, { requested: "fast", sent: "fast" });
-  speed?.record(model, { requested: "fast", sent: "fast", confirmed: "default" });
+  speed?.record(ASTRA_NAMED, { requested: "fast", sent: "fast" });
+  speed?.record(ASTRA_NAMED, { requested: "fast", sent: "fast", confirmed: "default" });
   expect(speedLines(h.tasks, taskId)).toEqual([
     "GPT-6.3 Astra: Fast requested and sent. Codex does not say which speed it used.",
   ]);
@@ -71,18 +72,20 @@ it("says Codex does not name the speed it used, once, whichever version sent the
 
 it("records the speed a reply names, on Codex and on Grok", async () => {
   const codex = await startedOn(ASTRA);
-  codex.h.sessionSpecs[0]?.speed?.record(
-    { ...ASTRA, name: "GPT-6.3 Astra" },
-    { requested: "fast", sent: "fast", confirmed: "priority" },
-  );
+  codex.h.sessionSpecs[0]?.speed?.record(ASTRA_NAMED, {
+    requested: "fast",
+    sent: "fast",
+    confirmed: "priority",
+  });
   expect(speedLines(codex.h.tasks, codex.taskId)).toEqual([
     "GPT-6.3 Astra: Fast requested. Provider confirmed Fast.",
   ]);
   const grok = await startedOn(GROK);
-  grok.h.sessionSpecs[0]?.speed?.record(
-    { ...GROK, name: "Grok 4.7" },
-    { requested: "fast", sent: "fast", confirmed: "default" },
-  );
+  grok.h.sessionSpecs[0]?.speed?.record(GROK_NAMED, {
+    requested: "fast",
+    sent: "fast",
+    confirmed: "default",
+  });
   expect(speedLines(grok.h.tasks, grok.taskId)).toEqual([
     "Grok 4.7: Fast requested. Provider confirmed Standard.",
   ]);

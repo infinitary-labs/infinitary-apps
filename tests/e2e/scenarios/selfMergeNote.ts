@@ -14,8 +14,6 @@ export const SELF_MERGE_NOTE_PROMPT_MARKER = "open the meter fix to merge on its
 /** Beside the marker: a question of the crewmate's is still open when its change merges. */
 export const SELF_MERGE_QUESTION_MARKER = "question up";
 export const MOCK_SELF_MERGE_QUESTION_TITLE = "Keep the old meter readings?";
-/** Beside the marker: GitHub refuses this merge, which the journey's stand-in is told to. */
-export const SELF_MERGE_REFUSED_MARKER = "refused";
 export const MOCK_SELF_MERGE_FAILED_TITLE = "The meter fix did not merge";
 /** Beside the marker: a standing direction leaves this merge to the person. */
 export const SELF_MERGE_ASKS_FIRST_MARKER = "asking first";
@@ -42,13 +40,13 @@ export const selfMergeNote: Scenario =
     latestUserTail,
     hasToolResults,
   }): ScenarioAnswer | undefined => {
-    // The wake a merge that did not go in sends: this first mate tells the person on a card.
+    // GitHub's own words for its refusal: the app's "Cannot merge" and "refused"
+    // are also in the wake for a merge that only waits on an open question.
     if (
       isFirstmate &&
       wantsStream &&
       !hasToolResults &&
-      latestUserTail.includes("Cannot merge") &&
-      latestUserTail.includes(SELF_MERGE_REFUSED_MARKER)
+      latestUserTail.includes("Pull Request has merge conflicts")
     )
       return {
         calls: [

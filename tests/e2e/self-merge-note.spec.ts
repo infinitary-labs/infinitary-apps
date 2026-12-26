@@ -32,7 +32,6 @@ import {
   SELF_MERGE_ASKS_FIRST_MARKER,
   SELF_MERGE_NOTE_PROMPT_MARKER,
   SELF_MERGE_QUESTION_MARKER,
-  SELF_MERGE_REFUSED_MARKER,
   selfMergeNote,
 } from "./scenarios/selfMergeNote";
 import { factsStrip, riskChart, shownCard } from "./stack";
@@ -347,7 +346,7 @@ const STILL_CARDS = {
   },
   refused: {
     needs: "a merge GitHub refuses",
-    marker: SELF_MERGE_REFUSED_MARKER,
+    marker: "refused",
     title: MOCK_SELF_MERGE_FAILED_TITLE,
   },
 } as const;

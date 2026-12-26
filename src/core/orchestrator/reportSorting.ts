@@ -376,8 +376,6 @@ export class ReportSorting {
    */
   waitSorted(task: TaskRuntime): ReportSortResult | "own" {
     const shape = this.core.options.tasks.get(task.id)?.shape;
-    if (shape?.kind === "review" || isRepairAssessment(shape) || isPlanCritique(shape))
-      return "own";
     const declared = task.explicitDeclared;
     const turn = { filed: [...task.filedThisTurn], withdrawn: [...task.withdrawnThisTurn] };
     return this.core.options.tasks.readProjection(() => {

@@ -15,7 +15,7 @@ export type HeldCall = { at: number; text: string; summary: string };
  */
 export function withReportCall(kept: ReportCalls | undefined, eventId: number): ReportCalls {
   const { made, heard, newest } = kept ?? { made: 0, heard: 0, newest: [] };
-  return { made: made + 1, heard, newest: [...newest, eventId].slice(-(UNHEARD_LINES + 1)) };
+  return { made: made + 1, heard, newest: [...newest, eventId].slice(-UNHEARD_LINES) };
 }
 
 /**

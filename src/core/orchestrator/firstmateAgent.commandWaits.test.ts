@@ -159,12 +159,13 @@ describe("a command that still runs as the captain purges task data", () => {
     const before = f.session.prompts.length;
     f.starts[0]?.answer();
     await tick();
+    expect(f.session.prompts.slice(before)).toEqual([]);
     await f.agent.converse("what is the weather like?");
-    await f.finish();
-    const handed = f.session.prompts.slice(before);
-    expect(handed).toHaveLength(1);
-    expect(handed[0]).toContain("what is the weather like?");
-    expect(handed[0]).not.toContain("told to wait for");
+    await tick();
+    const [handed, ...more] = f.session.prompts.slice(before);
+    expect(handed).toContain("what is the weather like?");
+    expect(handed).not.toContain("told to wait for");
+    expect(more).toEqual([]);
     f.agent.dispose();
   });
 });

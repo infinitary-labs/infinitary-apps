@@ -190,10 +190,11 @@ describe("rows asked ahead on the task's cards (INF-7339 piece 3)", () => {
     const rows = inArrival([...first, ...second]);
     const cardId = `integration-ask-${rows[0]?.id}`;
     // Earlier rows of the card, kept naming it already: all but eight of its places.
-    for (let n = 0; n < APPROVAL_ROW_LIMIT - 8; n++)
+    const earlier = Array.from({ length: APPROVAL_ROW_LIMIT - 8 }, (_, n) => `ia-earlier-${n}`);
+    for (const id of earlier)
       h.tasks.delivery.keepWriteAsk(taskId, {
         ...(rows[0] as IntegrationAsk),
-        id: `ia-earlier-${n}`,
+        id,
         card: cardId,
       });
     for (const ask of rows) {
@@ -242,7 +243,7 @@ describe("rows asked ahead on the task's cards (INF-7339 piece 3)", () => {
 
     expect(
       send.mock.calls.map(([, taken, choice]) => `${"ask" in taken && taken.ask.id} ${choice}`),
-    ).toEqual(onCard.slice(0, 7).map((ask) => `${ask.id} task`));
+    ).toEqual([...earlier, ...onCard.slice(0, 7).map((ask) => ask.id)].map((id) => `${id} task`));
     const saved = h.tasks.get(taskId)?.delivery?.writeAsks ?? [];
     expect(saved.find((ask) => ask.id === onCard[7]?.id)?.outcome).toEqual({
       kind: "refused",

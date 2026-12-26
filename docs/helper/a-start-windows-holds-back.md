@@ -26,7 +26,12 @@ With the note it writes a value named for the label under this user's `Run` key,
 so the work starts at their next sign-in while the task may still be Queued;
 a run that finds the note leaves a keeper again,
 since a sign-out ends the one before.
-An Infinitary opened as an administrator starts no run this way, since the run would keep those rights.
+An Infinitary opened as an administrator starts no run this way, since the run would keep those rights:
+its keeper takes no mutex,
+so one from an Infinitary opened normally can start the work,
+and it ends once it noted that the start is held or found a run.
+The launcher that leaves a keeper is given up on after 30 seconds,
+since a run that ends to be started again waits for it.
 
 These leave a keeper to the start:
 
@@ -41,15 +46,21 @@ These leave a keeper to the start:
 
 Once Windows runs the task again, the keeper takes its note and the sign-in value away and ends, and the run it started goes on.
 The task's own run finds the folder busy and waits for that run's end instead of ending at once, so the task stays running rather than starting a second program every minute (`waitBesideHeldStart`).
+It waits for any run that holds the folder, whether or not the keeper's note is still there.
 When the folder is let go it ends, and the task's repeat starts the work within a minute.
 
 A pause turns the task off and a removal deletes it; either ends the keeper and takes the sign-in value away, and the run is asked to stop as any run on Windows is.
+The request is one file, taken away once read,
+so only the run that holds the folder takes it;
+one that waits beside it leaves it there and ends when the folder is let go (`watchWorkRunStop`).
 
 ## When it still does not start
 
 The window reports the work `not-started`, and its notice and the home's row both say that Windows has not started it, with Try again and Fix it (`docs/view.md`, `docs/devices.md`).
-The home reads `not-started` too for a Windows PC whose window found no run once its moment passed,
-and asks that window to check again when a restart or an update of that PC did not bring its work back.
+The home never says so by time alone:
+a Windows PC whose window found no run once its moment passed reads `not-running` there,
+which says that the work has not started yet, with the same Fix it.
+The home asks that window to check again when a restart or an update of that PC did not bring its work back.
 No row of a Windows PC says macOS holds its work on the local network.
 A PC joined by a command, with no window there, tells its own terminal; its home sees only that it is out of reach.
 

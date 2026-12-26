@@ -522,7 +522,8 @@ describe("a Mac whose window is connected and whose work is not in reach", () =>
     computers.heardWorkSetup(deviceId, { state: "starting" });
     expect(imac()?.workSetup).toEqual({ state: "starting" });
     clock.advance(WORK_REACH_GRACE_MS);
-    expect(imac()?.workSetup).toEqual({ state: "blocked", reason: "not-started" });
+    // A slow start may still come up, so time alone never blames Windows.
+    expect(imac()?.workSetup).toEqual({ state: "blocked", reason: "not-running" });
 
     computers.heardWorkSetup(deviceId, { state: "running" });
     clock.advance(WORK_REACH_GRACE_MS);

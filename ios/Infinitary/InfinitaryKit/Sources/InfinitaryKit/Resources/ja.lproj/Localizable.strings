@@ -6831,6 +6831,7 @@
 "settingsDevicesWorkNewerWork" = "作業を開始できません。%1$@ の作業は新しいバージョンの Infinitary が保存しました。その新しい Infinitary をそこにインストールしてください。";
 "settingsDevicesWorkNoBackground" = "作業を開始できません。%1$@ には Infinitary をバックグラウンドで実行する方法がありません。";
 "settingsDevicesWorkNotReached" = "%1$@ で作業は実行中ですが、このコンピューターに届いていません。";
+"settingsDevicesWorkNotRunning" = "%1$@ での作業はまだ開始していません。「修正」を押して再試行するか、%1$@ を再起動してサインインしてください。";
 "settingsDevicesWorkNotStarted" = "%1$@ の Windows が作業を開始していません。「修正」を押して再試行するか、%1$@ を再起動してサインインしてください。";
 "settingsDevicesWorkOffAsk" = "%1$@ に作業を渡すのをやめますか？すでにあるタスクはそこで完了します。新しいタスクはそこで開始しません。";
 "settingsDevicesWorkOffProjects" = "%2$@ の新しいタスクは代わりに %1$@ で開始されます。";
@@ -9678,6 +9679,7 @@
 "viewWorkNoBackground" = "このコンピューターは %1$@ の作業を実行できません。Infinitary をバックグラウンドで実行する方法がありません。";
 "viewWorkNotNow" = "今はしない";
 "viewWorkNotReached" = "このウインドウは %1$@ に届いていますが、このコンピューターがバックグラウンドで実行している作業は届いていません。";
+"viewWorkNotRunning" = "このコンピューターはまだ %1$@ の作業を実行していません。作業が開始していません。再試行するか、このコンピューターを再起動してサインインしてください。";
 "viewWorkNotStarted" = "このコンピューターはまだ %1$@ の作業を実行していません。Windows が作業を開始していません。再試行するか、このコンピューターを再起動してサインインしてください。";
 "viewWorkOtherEntry" = "このコンピューターは %1$@ の作業を実行できません。すでにそちらのデバイス一覧の別のコンピューターとしてその作業を実行しています。そちらでそれを削除してから再試行してください。";
 "viewWorkOtherHome" = "このコンピューターは %1$@ の作業を実行できません。すでに別の一等航海士の作業を実行しています。";

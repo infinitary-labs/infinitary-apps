@@ -1129,9 +1129,10 @@ export class Computers {
     if (this.updatingOf(deviceId)) return {};
     if (this.options.now() - at < WORK_REACH_GRACE_MS) return { workSetup: { state: "starting" } };
     const device = this.options.pairing.list().find((entry) => entry.id === deviceId);
-    // Its window found no run and asked Windows for one: the row never says that work runs.
+    // Its window found no run and Windows took the start: the row never says that work runs, nor
+    // that Windows did not start it, which only a window that read the task held back can say.
     if (report.state === "starting" && device?.system === "windows")
-      return { workSetup: { state: "blocked", reason: "not-started" } };
+      return { workSetup: { state: "blocked", reason: "not-running" } };
     const held = mayBeHeld && device !== undefined && this.heldByMacOs(device);
     return { workSetup: { state: "blocked", reason: held ? "local-network" : "not-reached" } };
   }

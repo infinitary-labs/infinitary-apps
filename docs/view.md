@@ -289,8 +289,8 @@ The home's list says what it reads of this Mac's own row,
 so the window clears the notice once its work is in reach there,
 and shows the home's reading,
 `local-network`,
-`not-started` or `not-reached`,
-while its own check found a run;
+`not-running` or `not-reached`,
+while its own check found a run or started one;
 while the home updates or restarts that work,
 it reads nothing of its reach and the window shows no notice for it (`docs/devices.md`,
 "A Mac that has not finished setting up").

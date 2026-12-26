@@ -7092,6 +7092,7 @@ settingsDevicesWorkJoinFailed
 settingsDevicesWorkNewerWork	device	
 settingsDevicesWorkNoBackground	device	
 settingsDevicesWorkNotReached	device	
+settingsDevicesWorkNotRunning	device	
 settingsDevicesWorkNotStarted	device	
 settingsDevicesWorkOffAsk	device	
 settingsDevicesWorkOffProjects	home,projects	
@@ -10033,6 +10034,7 @@ viewWorkNewerWork	home
 viewWorkNoBackground	home	
 viewWorkNotNow		
 viewWorkNotReached	home	
+viewWorkNotRunning	home	
 viewWorkNotStarted	home	
 viewWorkOtherEntry	home	
 viewWorkOtherHome	home	

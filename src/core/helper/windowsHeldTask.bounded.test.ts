@@ -11,7 +11,8 @@ import type { Schtasks } from "./windowsTask";
  * answers, and has the work started beside the task only while the task reads
  * held back and no run is there. Every combination of what Task Scheduler
  * takes, what its state reads and who starts a run is tried, at a start and at
- * the later reading of the state.
+ * the later reading of the state. A restart is not: it answers once the live
+ * run is asked to end, before the next one holds the folder.
  */
 
 const BOTH = [false, true];
@@ -67,12 +68,10 @@ describe("what the app says of a Windows PC's work", () => {
       const said = await runWorkTask(schtasks, task);
       const heldBack = at.takes && at.read === "held" && !at.before && !at.taskRuns;
       const runs = at.before || (at.takes && at.taskRuns) || (heldBack && at.keeperRuns);
-      // A refused start is the one answer that names no run already there: nothing took the ask.
-      const wanted = !at.takes ? "failed" : runs ? "running" : heldBack ? "held" : "starting";
+      const wanted = runs ? "running" : !at.takes ? "failed" : heldBack ? "held" : "starting";
       expect({ at, said, keeps }).toEqual({ at, said: wanted, keeps: heldBack ? 1 : 0 });
-
-      const later = runs ? "running" : !at.takes ? "failed" : heldBack ? "held" : "starting";
-      expect({ at, later: await workTaskState(schtasks, task) }).toEqual({ at, later });
+      const later = await workTaskState(schtasks, task);
+      expect({ at, later }).toEqual({ at, later: wanted });
       release?.();
       release = null;
     }

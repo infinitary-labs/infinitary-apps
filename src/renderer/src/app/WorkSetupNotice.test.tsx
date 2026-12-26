@@ -64,6 +64,12 @@ describe("the work notice", () => {
     ).toBe(
       "This computer does not run work for MacBook Pro yet: Windows has not started it. Try again, or restart this computer and sign in.",
     );
+    // The home found no run and does not know why: it never says the work runs, nor names Windows.
+    expect(
+      workSetupNoticeText({ ...VIEW, workSetup: { state: "blocked", reason: "not-running" } }),
+    ).toBe(
+      "This computer does not run work for MacBook Pro yet: that work has not started. Try again, or restart this computer and sign in.",
+    );
   });
 
   it("shows nothing while the work starts or runs, or on this computer's own first mate", () => {

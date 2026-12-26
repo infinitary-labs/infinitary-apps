@@ -680,6 +680,11 @@ describe("Settings -> Devices", () => {
       "Windows on WINPC has not started its work. Press Fix it to try again, or restart WINPC and sign in there.",
     );
     expect(render({ devices: [queued] })).toContain(">Fix it<");
+    const slow: DeviceView = { ...queued, workSetup: { state: "blocked", reason: "not-running" } };
+    expect(workSetupLine(slow)).toBe(
+      "The work on WINPC has not started yet. Press Fix it to try again, or restart WINPC and sign in there.",
+    );
+    expect(render({ devices: [slow] })).toContain(">Fix it<");
     const starting: DeviceView = { ...imac, workSetup: { state: "starting" } };
     expect(deviceState(starting)).toEqual({ text: "setting up", tone: "idle" });
     expect(render({ devices: [starting] })).not.toContain(">Fix it<");

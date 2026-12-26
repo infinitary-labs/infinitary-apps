@@ -6831,6 +6831,7 @@
 "settingsDevicesWorkNewerWork" = "Son travail ne peut pas démarrer : une version plus récente d’Infinitary a enregistré son travail sur %1$@. Installez-y cette version plus récente d’Infinitary.";
 "settingsDevicesWorkNoBackground" = "Son travail ne peut pas démarrer : %1$@ n’a aucun moyen de faire fonctionner Infinitary en arrière-plan.";
 "settingsDevicesWorkNotReached" = "Son travail tourne sur %1$@, mais il n’a pas joint cet ordinateur.";
+"settingsDevicesWorkNotRunning" = "Le travail sur %1$@ n’a pas encore démarré. Appuyez sur Réparer pour réessayer, ou redémarrez %1$@ et ouvrez-y une session.";
 "settingsDevicesWorkNotStarted" = "Windows sur %1$@ n’a pas démarré son travail. Appuyez sur Réparer pour réessayer, ou redémarrez %1$@ et ouvrez-y une session.";
 "settingsDevicesWorkOffAsk" = "Ne plus donner de travail à %1$@ ? Les tâches déjà là-bas s’y terminent. Aucune nouvelle tâche n’y démarre.";
 "settingsDevicesWorkOffProjects" = "Les nouvelles tâches de %2$@ démarrent plutôt sur %1$@.";
@@ -9678,6 +9679,7 @@
 "viewWorkNoBackground" = "Cet ordinateur ne peut pas faire de travail pour %1$@ : il n’a aucun moyen de faire fonctionner Infinitary en arrière-plan.";
 "viewWorkNotNow" = "Pas maintenant";
 "viewWorkNotReached" = "Cette fenêtre joint %1$@, mais le travail que cet ordinateur fait tourner en arrière-plan ne l’a pas joint.";
+"viewWorkNotRunning" = "Cet ordinateur ne fait pas encore de travail pour %1$@ : ce travail n’a pas démarré. Réessayez, ou redémarrez cet ordinateur et ouvrez une session.";
 "viewWorkNotStarted" = "Cet ordinateur ne fait pas encore de travail pour %1$@ : Windows ne l’a pas démarré. Réessayez, ou redémarrez cet ordinateur et ouvrez une session.";
 "viewWorkOtherEntry" = "Cet ordinateur ne peut pas faire de travail pour %1$@ : il fait déjà ce travail comme un autre ordinateur de sa liste d’appareils. Retirez celui-là là-bas, puis réessayez.";
 "viewWorkOtherHome" = "Cet ordinateur ne peut pas faire de travail pour %1$@ : il fait déjà le travail d’un autre second.";

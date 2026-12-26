@@ -377,7 +377,8 @@ The row of a Mac whose window is connected and whose work is not in reach carrie
   `local-network` when its work's dial is held on the local network (below,
   "Held on the local network"),
   never of a Windows PC,
-  whose reading is `not-started` when its window found no run,
+  whose reading is `not-running` when its window found no run,
+  since a slow start may still come up and only that window can read that Windows holds it back,
   and `not-reached` otherwise;
 - while this Mac updates or restarts that work (`updatingOf`), its work is out of reach on purpose and the row reads updating, so this Mac reads nothing of its reach, and a run the window found is neither `starting` nor `blocked` until that is over; a reason the window found itself still shows.
 

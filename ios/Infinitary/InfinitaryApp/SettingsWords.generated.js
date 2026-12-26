@@ -26997,6 +26997,7 @@ ${events}` : prompt;
     "no-background",
     "newer-work",
     "not-started",
+    "not-running",
     "local-network",
     "not-reached"
   ]);

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -14,8 +14,8 @@ import {
   stopInBackground,
 } from "./background";
 import { lockFolder } from "./lock";
-import { heldTaskFile, waitBesideHeldStart } from "./windowsHeldTask";
-import { RUN_STOP_FILE, type Schtasks } from "./windowsTask";
+import { waitBesideHeldStart } from "./windowsHeldTask";
+import { RUN_STOP_FILE, type Schtasks, watchWorkRunStop } from "./windowsTask";
 
 /**
  * Outside request #2404: on a Windows 11 PC that runs work, Task Scheduler
@@ -141,11 +141,19 @@ describe("a start Task Scheduler takes and keeps Queued", () => {
 });
 
 describe("the task's own run, once Windows starts it beside the run the app started", () => {
-  it("waits for that run to let the folder go, and only where the keeper left its note", async () => {
+  /** The work folder held by another live process, as the run the app started is: this one's parent. */
+  const workingRun = (dataDir: string) => {
+    const pid = process.ppid;
+    const release = lockFolder(dataDir, { pid });
+    releases.push(release);
+    return { pid, release };
+  };
+
+  // The keeper may take its note away before the task's run looks for it: none is here.
+  it("waits for that run to let the folder go, whether or not the keeper's note is there", async () => {
     const pc = queuedPc({ keeperStarts: true });
-    mkdirSync(pc.dataDir, { recursive: true });
     const never = new Promise(() => {});
-    const release = pc.hold();
+    const { release } = workingRun(pc.dataDir);
     let looks = 0;
     // The other run goes for three looks, then ends.
     const sleep = async () => {
@@ -153,10 +161,28 @@ describe("the task's own run, once Windows starts it beside the run the app star
       if (looks === 3) release();
     };
     await waitBesideHeldStart(pc.dataDir, never, sleep);
-    expect(looks).toBe(0);
-
-    writeFileSync(heldTaskFile(pc.dataDir), '{"version":1,"start":"started"}');
-    await waitBesideHeldStart(pc.dataDir, never, sleep);
     expect(looks).toBe(3);
+  });
+
+  // The investigation of #2404: a pause, a removal and a stop still end a run the app started.
+  it.each([
+    ["pause", pauseInBackground],
+    ["restart", restartInBackground],
+    ["removal", stopInBackground],
+  ] as const)("leaves a %s to the run that works, though it reads first", async (_ask, ask) => {
+    const pc = queuedPc({ keeperStarts: false });
+    await pc.start();
+    const working = workingRun(pc.dataDir);
+    const stopped: string[] = [];
+    const began = new Date(Date.now() - 1_000);
+    const endWaiting = watchWorkRunStop(pc.dataDir, began, () => stopped.push("waiting"));
+    releases.push(endWaiting);
+    await ask(pc.context, pc.service());
+    // The waiting run looks as soon as the request is there: a second one of its own reads at once.
+    releases.push(watchWorkRunStop(pc.dataDir, began, () => stopped.push("waiting")));
+    expect(stopped).toEqual([]);
+    releases.push(watchWorkRunStop(pc.dataDir, began, () => stopped.push("working"), working.pid));
+    expect(stopped).toEqual(["working"]);
+    expect(existsSync(join(pc.dataDir, RUN_STOP_FILE))).toBe(false);
   });
 });

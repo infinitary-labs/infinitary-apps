@@ -7098,6 +7098,7 @@ public enum PhoneMessages {
     public static func `settingsDevicesWorkNewerWork`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkNewerWork", [`device`]) }
     public static func `settingsDevicesWorkNoBackground`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkNoBackground", [`device`]) }
     public static func `settingsDevicesWorkNotReached`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkNotReached", [`device`]) }
+    public static func `settingsDevicesWorkNotRunning`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkNotRunning", [`device`]) }
     public static func `settingsDevicesWorkNotStarted`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkNotStarted", [`device`]) }
     public static func `settingsDevicesWorkOffAsk`(`device`: String) -> String { PhoneWords.format("settingsDevicesWorkOffAsk", [`device`]) }
     public static func `settingsDevicesWorkOffProjects`(`home`: String, `projects`: String) -> String { PhoneWords.format("settingsDevicesWorkOffProjects", [`home`, `projects`]) }
@@ -10039,6 +10040,7 @@ public enum PhoneMessages {
     public static func `viewWorkNoBackground`(`home`: String) -> String { PhoneWords.format("viewWorkNoBackground", [`home`]) }
     public static func `viewWorkNotNow`() -> String { PhoneWords.format("viewWorkNotNow", []) }
     public static func `viewWorkNotReached`(`home`: String) -> String { PhoneWords.format("viewWorkNotReached", [`home`]) }
+    public static func `viewWorkNotRunning`(`home`: String) -> String { PhoneWords.format("viewWorkNotRunning", [`home`]) }
     public static func `viewWorkNotStarted`(`home`: String) -> String { PhoneWords.format("viewWorkNotStarted", [`home`]) }
     public static func `viewWorkOtherEntry`(`home`: String) -> String { PhoneWords.format("viewWorkOtherEntry", [`home`]) }
     public static func `viewWorkOtherHome`(`home`: String) -> String { PhoneWords.format("viewWorkOtherHome", [`home`]) }
@@ -17217,6 +17219,7 @@ extension PhoneWords {
         "settingsDevicesWorkNewerWork": ["device"],
         "settingsDevicesWorkNoBackground": ["device"],
         "settingsDevicesWorkNotReached": ["device"],
+        "settingsDevicesWorkNotRunning": ["device"],
         "settingsDevicesWorkNotStarted": ["device"],
         "settingsDevicesWorkOffAsk": ["device"],
         "settingsDevicesWorkOffProjects": ["home", "projects"],
@@ -20158,6 +20161,7 @@ extension PhoneWords {
         "viewWorkNoBackground": ["home"],
         "viewWorkNotNow": [],
         "viewWorkNotReached": ["home"],
+        "viewWorkNotRunning": ["home"],
         "viewWorkNotStarted": ["home"],
         "viewWorkOtherEntry": ["home"],
         "viewWorkOtherHome": ["home"],

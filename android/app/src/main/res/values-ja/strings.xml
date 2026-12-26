@@ -7620,6 +7620,7 @@
     <string name="settingsDevicesWorkNewerWork">作業を開始できません。%1$s の作業は新しいバージョンの Infinitary が保存しました。その新しい Infinitary をそこにインストールしてください。</string>
     <string name="settingsDevicesWorkNoBackground">作業を開始できません。%1$s には Infinitary をバックグラウンドで実行する方法がありません。</string>
     <string name="settingsDevicesWorkNotReached">%1$s で作業は実行中ですが、このコンピューターに届いていません。</string>
+    <string name="settingsDevicesWorkNotRunning">%1$s での作業はまだ開始していません。「修正」を押して再試行するか、%1$s を再起動してサインインしてください。</string>
     <string name="settingsDevicesWorkNotStarted">%1$s の Windows が作業を開始していません。「修正」を押して再試行するか、%1$s を再起動してサインインしてください。</string>
     <string name="settingsDevicesWorkOffAsk">%1$s に作業を渡すのをやめますか？すでにあるタスクはそこで完了します。新しいタスクはそこで開始しません。</string>
     <string name="settingsDevicesWorkOffProjects">%2$s の新しいタスクは代わりに %1$s で開始されます。</string>
@@ -10749,6 +10750,7 @@
     <string name="viewWorkNoBackground">このコンピューターは %1$s の作業を実行できません。Infinitary をバックグラウンドで実行する方法がありません。</string>
     <string name="viewWorkNotNow">今はしない</string>
     <string name="viewWorkNotReached">このウインドウは %1$s に届いていますが、このコンピューターがバックグラウンドで実行している作業は届いていません。</string>
+    <string name="viewWorkNotRunning">このコンピューターはまだ %1$s の作業を実行していません。作業が開始していません。再試行するか、このコンピューターを再起動してサインインしてください。</string>
     <string name="viewWorkNotStarted">このコンピューターはまだ %1$s の作業を実行していません。Windows が作業を開始していません。再試行するか、このコンピューターを再起動してサインインしてください。</string>
     <string name="viewWorkOtherEntry">このコンピューターは %1$s の作業を実行できません。すでにそちらのデバイス一覧の別のコンピューターとしてその作業を実行しています。そちらでそれを削除してから再試行してください。</string>
     <string name="viewWorkOtherHome">このコンピューターは %1$s の作業を実行できません。すでに別の一等航海士の作業を実行しています。</string>

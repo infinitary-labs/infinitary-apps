@@ -8144,6 +8144,7 @@
     <string name="settingsDevicesWorkNewerWork">Su trabajo no puede empezar: una versión más nueva de Infinitary guardó su trabajo en %1$s. Instala allí esa versión más nueva de Infinitary.</string>
     <string name="settingsDevicesWorkNoBackground">Su trabajo no puede empezar: %1$s no tiene forma de ejecutar Infinitary en segundo plano.</string>
     <string name="settingsDevicesWorkNotReached">Su trabajo está en marcha en %1$s, pero no ha llegado a esta computadora.</string>
+    <string name="settingsDevicesWorkNotRunning">El trabajo en %1$s aún no se ha iniciado. Presiona Arreglar para volver a intentarlo, o reinicia %1$s e inicia sesión allí.</string>
     <string name="settingsDevicesWorkNotStarted">Windows en %1$s no ha iniciado su trabajo. Presiona Arreglar para volver a intentarlo, o reinicia %1$s e inicia sesión allí.</string>
     <string name="settingsDevicesWorkOffAsk">¿Dejar de darle trabajo a %1$s? Las tareas que ya están allí terminan allí. No empieza ninguna tarea nueva allí.</string>
     <string name="settingsDevicesWorkOffProjects">Las tareas nuevas de %2$s empiezan en %1$s en su lugar.</string>
@@ -11461,6 +11462,7 @@
     <string name="viewWorkNoBackground">Esta computadora no puede hacer trabajo para %1$s: no tiene forma de ejecutar Infinitary en segundo plano.</string>
     <string name="viewWorkNotNow">Ahora no</string>
     <string name="viewWorkNotReached">Esta ventana llega a %1$s, pero el trabajo que esta computadora ejecuta en segundo plano no ha llegado.</string>
+    <string name="viewWorkNotRunning">Esta computadora aún no hace trabajo para %1$s: ese trabajo no se ha iniciado. Vuelve a intentarlo, o reinicia esta computadora e inicia sesión.</string>
     <string name="viewWorkNotStarted">Esta computadora aún no hace trabajo para %1$s: Windows no lo ha iniciado. Vuelve a intentarlo, o reinicia esta computadora e inicia sesión.</string>
     <string name="viewWorkOtherEntry">Esta computadora no puede hacer trabajo para %1$s: ya hace ese trabajo como otra computadora de su lista de dispositivos. Quita esa allí y vuelve a intentarlo.</string>
     <string name="viewWorkOtherHome">Esta computadora no puede hacer trabajo para %1$s: ya hace el trabajo de otro primer oficial.</string>

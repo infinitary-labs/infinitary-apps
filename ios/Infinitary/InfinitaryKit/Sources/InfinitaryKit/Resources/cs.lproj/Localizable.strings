@@ -6831,6 +6831,7 @@
 "settingsDevicesWorkNewerWork" = "Jeho práce se nemůže spustit: novější verze aplikace Infinitary uložila jeho práci na počítači %1$@. Nainstalujte tam tuto novější verzi.";
 "settingsDevicesWorkNoBackground" = "Jeho práce se nemůže spustit: počítač %1$@ nemá jak spouštět aplikaci Infinitary na pozadí.";
 "settingsDevicesWorkNotReached" = "Jeho práce běží na počítači %1$@, ale s tímto počítačem se zatím nespojil.";
+"settingsDevicesWorkNotRunning" = "Práce na počítači %1$@ se zatím nespustila. Zkuste to znovu tlačítkem „Opravit“, nebo počítač %1$@ restartujte a přihlaste se tam.";
 "settingsDevicesWorkNotStarted" = "Windows na počítači %1$@ jeho práci nespustil. Zkuste to znovu tlačítkem „Opravit“, nebo počítač %1$@ restartujte a přihlaste se tam.";
 "settingsDevicesWorkOffAsk" = "Přestat přidělovat práci počítači %1$@? Úkoly, které tam už jsou, se tam dokončí. Žádný nový úkol se tam nespustí.";
 "settingsDevicesWorkOffProjects" = "Nové úkoly pro %2$@ se místo toho spustí na počítači %1$@.";
@@ -9678,6 +9679,7 @@
 "viewWorkNoBackground" = "Tento počítač nemůže pracovat pro počítač %1$@: nemá jak spouštět Infinitary na pozadí.";
 "viewWorkNotNow" = "Teď ne";
 "viewWorkNotReached" = "Toto okno se k počítači %1$@ dostane, ale práce, kterou pro něj tento počítač spouští na pozadí, se k němu nedostala.";
+"viewWorkNotRunning" = "Tento počítač zatím nepracuje pro počítač %1$@: tato práce se nespustila. Zkuste to znovu, nebo tento počítač restartujte a přihlaste se.";
 "viewWorkNotStarted" = "Tento počítač zatím nepracuje pro počítač %1$@: Windows tuto práci nespustil. Zkuste to znovu, nebo tento počítač restartujte a přihlaste se.";
 "viewWorkOtherEntry" = "Tento počítač nemůže pracovat pro počítač %1$@: tuto práci už provádí jako jiný počítač v jeho seznamu Zařízení. Odeberte ho tam a zkuste to znovu.";
 "viewWorkOtherHome" = "Tento počítač nemůže pracovat pro počítač %1$@: už provádí práci jiného prvního důstojníka.";

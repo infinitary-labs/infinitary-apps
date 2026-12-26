@@ -1,8 +1,9 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { lockFolder } from "./lock";
 import { windowsWatcherScript } from "./updateTrial";
 import { heldTaskFile, heldTaskScript, windowsHeldStarts } from "./windowsHeldTask";
 
@@ -24,7 +25,7 @@ function runScript(script: string) {
   return spawnSync(
     POWERSHELL,
     ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", file],
-    { encoding: "utf8" },
+    { encoding: "utf8", timeout: 50_000 },
   );
 }
 
@@ -41,6 +42,33 @@ describe.runIf(process.platform === "win32")("a start Windows holds back, under 
     expect(existsSync(heldTaskFile(dataDir))).toBe(false);
     expect(signInStart()).toBe(false);
   }, 60_000);
+
+  // Infinitary opened as an administrator: its keeper once waited for as long as Windows held the
+  // task, and kept the one opened normally from starting the work. The task's state and those
+  // rights are stood in for; the keeper's own steps are Windows'.
+  it.each([
+    ["no run is there", false],
+    ["the work runs", true],
+  ])(
+    "an administrator's keeper ends by itself when %s, and says held only with no run",
+    (_when, runs) => {
+      const dataDir = scratchDir("held-raised-");
+      const release = runs ? lockFolder(dataDir) : null;
+      const script = heldTaskScript({ label, dataDir }).split("\n");
+      expect(script.pop()).toBe("Keep");
+      const ran = runScript(
+        [...script, "function Look { 'queued' }", "function Raised { $true }", "Keep"].join("\n"),
+      );
+      release?.();
+      expect({ status: ran.status, stderr: ran.stderr }).toEqual({ status: 0, stderr: "" });
+      const note = heldTaskFile(dataDir);
+      expect(existsSync(note) ? readFileSync(note, "utf8") : null).toBe(
+        runs ? null : '{"version":1,"start":"held"}',
+      );
+      expect(signInStart()).toBe(false);
+    },
+    60_000,
+  );
 
   it("a removal takes the sign-in start away by itself, and a task that is not queued is not held", async () => {
     execFileSync(REG, ["add", SIGN_IN, "/v", label, "/d", "cmd.exe /c rem", "/f"]);

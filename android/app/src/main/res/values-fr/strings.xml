@@ -8144,6 +8144,7 @@
     <string name="settingsDevicesWorkNewerWork">Son travail ne peut pas démarrer : une version plus récente d’Infinitary a enregistré son travail sur %1$s. Installez-y cette version plus récente d’Infinitary.</string>
     <string name="settingsDevicesWorkNoBackground">Son travail ne peut pas démarrer : %1$s n’a aucun moyen de faire fonctionner Infinitary en arrière-plan.</string>
     <string name="settingsDevicesWorkNotReached">Son travail tourne sur %1$s, mais il n’a pas joint cet ordinateur.</string>
+    <string name="settingsDevicesWorkNotRunning">Le travail sur %1$s n’a pas encore démarré. Appuyez sur Réparer pour réessayer, ou redémarrez %1$s et ouvrez-y une session.</string>
     <string name="settingsDevicesWorkNotStarted">Windows sur %1$s n’a pas démarré son travail. Appuyez sur Réparer pour réessayer, ou redémarrez %1$s et ouvrez-y une session.</string>
     <string name="settingsDevicesWorkOffAsk">Ne plus donner de travail à %1$s ? Les tâches déjà là-bas s’y terminent. Aucune nouvelle tâche n’y démarre.</string>
     <string name="settingsDevicesWorkOffProjects">Les nouvelles tâches de %2$s démarrent plutôt sur %1$s.</string>
@@ -11461,6 +11462,7 @@
     <string name="viewWorkNoBackground">Cet ordinateur ne peut pas faire de travail pour %1$s : il n’a aucun moyen de faire fonctionner Infinitary en arrière-plan.</string>
     <string name="viewWorkNotNow">Pas maintenant</string>
     <string name="viewWorkNotReached">Cette fenêtre joint %1$s, mais le travail que cet ordinateur fait tourner en arrière-plan ne l’a pas joint.</string>
+    <string name="viewWorkNotRunning">Cet ordinateur ne fait pas encore de travail pour %1$s : ce travail n’a pas démarré. Réessayez, ou redémarrez cet ordinateur et ouvrez une session.</string>
     <string name="viewWorkNotStarted">Cet ordinateur ne fait pas encore de travail pour %1$s : Windows ne l’a pas démarré. Réessayez, ou redémarrez cet ordinateur et ouvrez une session.</string>
     <string name="viewWorkOtherEntry">Cet ordinateur ne peut pas faire de travail pour %1$s : il fait déjà ce travail comme un autre ordinateur de sa liste d’appareils. Retirez celui-là là-bas, puis réessayez.</string>
     <string name="viewWorkOtherHome">Cet ordinateur ne peut pas faire de travail pour %1$s : il fait déjà le travail d’un autre second.</string>

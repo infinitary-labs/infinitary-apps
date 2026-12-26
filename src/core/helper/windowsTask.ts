@@ -14,6 +14,7 @@ import { writePrivate } from "../devices/identity";
 import { hostEnv } from "../hostEnv";
 import { ownInterval, type Repeat } from "../restClock";
 import { encodedCommand, windowsPowerShell, windowsPowerShellEnv } from "../storage/ownerOnly";
+import { folderHolder } from "./lock";
 import type { Launchctl, Launcher } from "./serviceLifecycle";
 import type { HeldStarts } from "./windowsHeldTask";
 
@@ -489,6 +490,35 @@ export const RUN_STOP_FILE = "run-stop.json";
  */
 export const RUN_STOP_FOR_FILE = "run-stop-for.json";
 
+/**
+ * `watchRunStop` for a work run on Windows, where two may be alive on one
+ * folder: the one that works and the task's own, waiting beside it
+ * (`waitBesideHeldStart`). A request is taken away once read, so it is left
+ * to the run that holds the folder; the waiting one ends when that one lets
+ * the folder go.
+ */
+export function watchWorkRunStop(
+  dataDir: string,
+  startedAt: Date,
+  stop: () => void,
+  pid: number = process.pid,
+): () => void {
+  const mine = () => {
+    const holder = folderHolder(dataDir);
+    return holder === null || holder === pid;
+  };
+  return watchRunStop(
+    dataDir,
+    startedAt,
+    stop,
+    RUN_STOP_READ_MS,
+    undefined,
+    true,
+    ownInterval,
+    mine,
+  );
+}
+
 /** The run's own record in its data folder, which the window reads as the command's status. */
 export const RUN_RECORD_FILE = "run.json";
 
@@ -565,6 +595,7 @@ export const RUN_STOP_BACKUP_READ_MS = 10_000;
  * naming another run, one naming a run when this one knows no identity, and
  * a file that holds no request are taken away. The ten-second read repeats
  * on `backup`: the app's rest clock in a run, its own interval unless told.
+ * While `mine` answers false, a request is another run's and stays there.
  * Answers what ends the reading.
  */
 export function watchRunStop(
@@ -575,6 +606,7 @@ export function watchRunStop(
   run?: RunInstance,
   anyRun = true,
   backup: Repeat = ownInterval,
+  mine: () => boolean = () => true,
 ): () => void {
   /** The request in `name`, taken away once read; null where there is none. */
   const take = (name: string): Record<string, unknown> | null => {
@@ -598,6 +630,7 @@ export function watchRunStop(
     return Number.isFinite(when) && when >= startedAt.getTime();
   };
   const asked = (): boolean => {
+    if (!mine()) return false;
     const forAny = anyRun ? take(RUN_STOP_FILE) : null;
     const named = take(RUN_STOP_FOR_FILE);
     const forThis =

@@ -67,6 +67,8 @@ function noticeWords(reason: WorkSetupReason, home: string): string {
       return m.viewWorkNewerWork(words);
     case "not-started":
       return m.viewWorkNotStarted(words);
+    case "not-running":
+      return m.viewWorkNotRunning(words);
     case "local-network":
       return m.viewWorkLocalNetwork(words);
     default:

@@ -429,8 +429,9 @@ export async function runCli(args: readonly string[], context: CliContext): Prom
       const runPolicy = owner.remoteAccessSignal(workKinds());
       code = await runCommand(["run"], wrapped, owner);
       if (!runPolicy.aborted) {
-        // The folder was busy with a run the app started while Windows held this task back.
-        if (code === 1) await waitBesideHeldStart(context.place.dataDir, stop);
+        // The folder may be busy, as with a run the app started while Windows held this task back.
+        if (code === 1 && manager && "schtasks" in manager)
+          await waitBesideHeldStart(context.place.dataDir, stop);
         return code;
       }
     }

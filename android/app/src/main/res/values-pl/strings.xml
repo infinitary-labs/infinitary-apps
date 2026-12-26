@@ -8406,6 +8406,7 @@
     <string name="settingsDevicesWorkNewerWork">Jego praca nie może się uruchomić: jego pracę na komputerze %1$s zapisała nowsza wersja Infinitary. Zainstaluj tam tę nowszą wersję Infinitary.</string>
     <string name="settingsDevicesWorkNoBackground">Jego praca nie może się uruchomić: na komputerze %1$s nie da się uruchomić Infinitary w tle.</string>
     <string name="settingsDevicesWorkNotReached">Jego praca działa na komputerze %1$s, ale nie połączyła się jeszcze z tym komputerem.</string>
+    <string name="settingsDevicesWorkNotRunning">Praca na komputerze %1$s jeszcze się nie uruchomiła. Naciśnij „Napraw”, aby spróbować ponownie, albo uruchom komputer %1$s ponownie i zaloguj się tam.</string>
     <string name="settingsDevicesWorkNotStarted">Windows na komputerze %1$s nie uruchomił jego pracy. Naciśnij „Napraw”, aby spróbować ponownie, albo uruchom komputer %1$s ponownie i zaloguj się tam.</string>
     <string name="settingsDevicesWorkOffAsk">Przestać przydzielać pracę komputerowi %1$s? Zadania, które już tam są, zostaną tam dokończone. Żadne nowe zadanie się tam nie uruchomi.</string>
     <string name="settingsDevicesWorkOffProjects">Nowe zadania projektów %2$s będą uruchamiane na komputerze %1$s.</string>
@@ -11817,6 +11818,7 @@
     <string name="viewWorkNoBackground">Ten komputer nie może wykonywać pracy dla komputera %1$s: nie ma jak uruchamiać Infinitary w tle.</string>
     <string name="viewWorkNotNow">Nie teraz</string>
     <string name="viewWorkNotReached">To okno łączy się z komputerem %1$s, ale praca, którą ten komputer wykonuje dla niego w tle, do niego nie dotarła.</string>
+    <string name="viewWorkNotRunning">Ten komputer nie wykonuje jeszcze pracy dla komputera %1$s: ta praca się nie uruchomiła. Spróbuj ponownie albo uruchom ten komputer ponownie i zaloguj się.</string>
     <string name="viewWorkNotStarted">Ten komputer nie wykonuje jeszcze pracy dla komputera %1$s: Windows jej nie uruchomił. Spróbuj ponownie albo uruchom ten komputer ponownie i zaloguj się.</string>
     <string name="viewWorkOtherEntry">Ten komputer nie może wykonywać pracy dla komputera %1$s: wykonuje już tę pracę jako inny komputer na jego liście Urządzeń. Usuń tam tamten komputer, a potem spróbuj ponownie.</string>
     <string name="viewWorkOtherHome">Ten komputer nie może wykonywać pracy dla komputera %1$s: wykonuje już pracę innego pierwszego oficera.</string>

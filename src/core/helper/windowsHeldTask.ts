@@ -91,7 +91,8 @@ export async function startWorkTask(
 /** Starts the work's task and answers once a run holds the work folder, or why none does yet. */
 export async function runWorkTask(schtasks: Schtasks, task: WorkTask): Promise<InBackgroundNow> {
   const started = await startWorkTask(schtasks, task);
-  if (started === "refused") return "failed";
+  // Refused, the work may still run: a run already there holds the folder.
+  if (started === "refused") return folderHolder(task.dataDir) === null ? "failed" : "running";
   const wait = schtasks.startWaitMs ?? (started === "held" ? KEPT_START_WAIT_MS : START_WAIT_MS);
   const until = Date.now() + wait;
   while (folderHolder(task.dataDir) === null) {
@@ -112,22 +113,27 @@ export async function workTaskState(schtasks: Schtasks, task: WorkTask): Promise
 const BESIDE_LOOK_MS = 1_000;
 
 /**
- * The task's own run, once Windows starts it while a run the keeper started
- * holds the folder: it waits for that run's end and then ends itself, so the
- * task's repeat starts the work within a minute. Ended at once instead, it
- * would be started and ended every minute for as long as the other run goes.
+ * The task's own run, once Windows starts it while another run holds the
+ * folder, as one the keeper started does: it waits for that run's end and
+ * then ends itself, so the task's repeat starts the work within a minute.
+ * Ended at once instead, it would be started and ended every minute for as
+ * long as the other run goes. The keeper's note decides nothing here: the
+ * keeper may take it away before this run gets to look.
  */
 export async function waitBesideHeldStart(
   dataDir: string,
   stop: Promise<unknown>,
   sleep: (ms: number) => Promise<unknown> = delay,
 ): Promise<void> {
-  if (!(await startsBesideTask(dataDir))) return;
+  const another = () => {
+    const holder = folderHolder(dataDir);
+    return holder !== null && holder !== process.pid;
+  };
   let stopped = false;
   void stop.then(() => {
     stopped = true;
   });
-  while (!stopped && folderHolder(dataDir) !== null) await sleep(BESIDE_LOOK_MS);
+  while (!stopped && another()) await sleep(BESIDE_LOOK_MS);
 }
 
 /** This PC's own, through Windows PowerShell and Task Scheduler's scripting interface. */
@@ -223,8 +229,10 @@ function heldReadScript(label: string): string {
  * gone, or, where nothing was held back, three minutes passed. A run is the
  * folder's holder only when it started before it wrote the lock, so a process
  * number used again is not taken for it. An Infinitary opened as an
- * administrator starts nothing here, since the run would keep those rights;
- * its note then says the start is held, which an update's watcher reads.
+ * administrator starts nothing here, since the run would keep those rights:
+ * its keeper leaves the mutex to one that can start the work, asks Task
+ * Scheduler alone, and where the task stays Queued with no run notes that the
+ * start is held, which an update's watcher reads, and ends.
  */
 export function heldTaskScript(task: WorkTask, after?: number): string {
   // i18n-exempt: a PowerShell script Windows runs, never shown to a person
@@ -260,8 +268,11 @@ export function heldTaskScript(task: WorkTask, after?: number): string {
           `  $old = Get-Process -Id ${after} -ErrorAction SilentlyContinue`,
           "  if ($old) { [void]$old.WaitForExit(60000) }",
         ]),
-    "  $one = New-Object Threading.Mutex $false, ('Local\\' + $label + '.held')",
-    "  try { if (-not $one.WaitOne(10000)) { return } } catch [Threading.AbandonedMutexException] {}",
+    "  $raised = $(try { Raised } catch { $true })",
+    "  if (-not $raised) {",
+    "    $one = New-Object Threading.Mutex $false, ('Local\\' + $label + '.held')",
+    "    try { if (-not $one.WaitOne(10000)) { return } } catch [Threading.AbandonedMutexException] {}",
+    "  }",
     "  $begun = Get-Date",
     "  $asked = $started = [DateTime]::MinValue",
     "  $mine = $null; $path = ''; $last = ''; $same = 0",
@@ -272,9 +283,13 @@ export function heldTaskScript(task: WorkTask, after?: number): string {
     "    $held = Test-Path -LiteralPath $note",
     "    if (($state -eq 'gone' -or $state -eq 'off') -and $same -ge 2) { Clear-Note; return }",
     `    if ($state -eq 'running' -and $same -ge ${STEADY_READS}) { Clear-Note; return }`,
-    "    if (-not $held -and $state -ne 'queued' -and ($now - $begun).TotalSeconds -gt 180) { return }",
+    "    if (($raised -or -not $held) -and $state -ne 'queued' -and ($now - $begun).TotalSeconds -gt 180) { return }",
     "    $run = Holder",
     "    if (-not $run -and $mine -and -not $mine.HasExited) { $run = $mine }",
+    `    if ($raised -and ($run -or ($state -eq 'queued' -and $same -ge ${STEADY_READS}))) {`,
+    "      if (-not $run -and -not $held) { Write-Note 'held' }",
+    "      return",
+    "    }",
     "    if ($run) {",
     "      if ($held -and $state -eq 'queued') { [void]$run.WaitForExit(60000) } else { Start-Sleep -Seconds 1 }",
     "      continue",
@@ -283,7 +298,6 @@ export function heldTaskScript(task: WorkTask, after?: number): string {
     `    if ($action -and $same -ge ${STEADY_READS} -and (($now - $started).TotalSeconds -ge 60 -or $action.Path -ne $path)) {`,
     "      $started = $now; $path = $action.Path",
     "      try {",
-    "        if (Raised) { throw 'raised' }",
     "        $mine = Start-Process -FilePath $action.Path -ArgumentList $action.Arguments -PassThru",
     "        Write-Note 'started'",
     "        [Microsoft.Win32.Registry]::SetValue($signIn, $label, ('\"' + $action.Path + '\" ' + $action.Arguments))",

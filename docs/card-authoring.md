@@ -1361,6 +1361,15 @@ Nothing in a draft is sent to anyone until the captain presses a button or sends
   since it reads a draft strictly (`src/core/connection/reviewModelDraftCompatibility.ts`);
   a window whose home does not read a pick neither sends nor takes one.
 - The phone follows the same rules, keeping what it changed out of reach in memory only (`docs/ios.md`, "Unsent picks on the phone").
+- A text the card folds under a mark of its own (`<details data-inf-fold="<mark>">`),
+  as an approval card's row does for a long value,
+  is kept open the same way:
+  the bridge names each opened one beside the body's questions (`OPENED_TEXT_ANSWER`,
+  `src/shared/plugins/frameFormScript.ts`),
+  and the card's next version,
+  whose text keeps its mark,
+  draws it open.
+  It is no question: it is never counted as one, and no press or reply carries it.
 
 ## An answer task's card is its deliverable
 
@@ -1865,7 +1874,14 @@ The renderer keeps answers and reply drafts in their existing stores while a car
 A person's own scroll before a saved place is reachable ends the pending restore: a wheel, touch or key the card's own page hears, or a scroll through the body's frame, whose wheel and keys reach only the frame's page, read from the body standing above both where the restore left it and its own end (INF-11003).
 So a body that ends short of its saved place, such as one whose fold read last visit reloads closed, stands at its end and still scrolls to its top.
 Only the shown copy of a live card saves its place or ends its restore: the copy the stage prepares unseen is bare, so its body has less room to scroll, and whatever its scroller does there, such as a restore its final height cuts short, saves nothing, and the restore runs again once the copy is shown (INF-2043).
-A record also keeps the sections the captain opened, per task, and hands them to its frame at birth (`openSections` view state), until the record is closed, which reopens compact; a live card's own `<details>` still reload closed.
+A record also keeps the sections the captain opened,
+per task,
+and hands them to its frame at birth (`openSections` view state),
+until the record is closed,
+which reopens compact;
+a live card's own `<details>` still reload closed,
+except a text marked `data-inf-fold`,
+which the card's draft keeps open ("Unsent picks follow you").
 Bringing it back focuses the card at the default size; after a restart it returns with its picks and without an unsent reply.
 The first mate’s asked `show-card` action uses `inf:cards:show`: an open card returns, and a closed card opens read-only.
 The first mate has no action that puts a card aside.

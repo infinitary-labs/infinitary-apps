@@ -392,6 +392,11 @@ The page itself never hides the body: on iOS 27.0, a frame hidden from accessibi
 Native code reveals the body from the web view's own layout once its bounds hold the drawn height, never from the SwiftUI update that reads it, which runs before that layout; the footer choices and a note's one button enable at the same moment (INF-1574, INF-14163).
 The shown pane publishes `frame-drawn` for journeys from `CardWebHost.cardReady`, the same value its buttons, answers count and swipes read.
 `waitForShownBodyRevealed` requires that marker, or the separate facts host's `facts-drawn` for a merge card's strip.
+A revision of the card being read,
+such as another row joining an approval card,
+builds its pane again,
+which goes back to where the last version was being read once its body is that tall,
+unless a finger moves it first (`PhoneCardPane.keepPlace`).
 In an isolated simulator run the pane also publishes `card-settled` while its scroll phase is idle and the keyboard is between frame changes.
 The keyboard journeys check that signal alongside the field's position and keyboard visibility.
 The marker sits beside the card so it cannot replace `card-frame` or `card-scroll`, takes no touches and stays out of the accessibility tree while VoiceOver runs.

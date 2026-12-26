@@ -189,29 +189,104 @@ So does a call on another host, or through another account than the one the tool
 A path that keeps a placeholder in the project's name is answered with its refusal, since a click could only be refused too (`docs/forge.md`, "The gateway").
 The first mate's and a panel's asks belong to no task and offer no task yes; their Always allow keeps what a crewmate's would: Always allow here with one line naming its place, such as Any add or change in octo/meterlab, the whole action on a read or an action with no place, or, where no lasting yes is offered, nothing, leaving Only this time and Not now.
 A view older than major 15 that does not list the historical `integration-task-allow` change reads the choices strictly, so the home leaves this button out of the cards it sends that view.
-A crewmate's ask that arrives while an unanswered approval card of its task waits for the same connection joins that card instead of raising its own (INF-2993 piece 2): the ask names the card (`IntegrationAsk.card`), and the card is revised in place to list every waiting ask on it, in the order they arrived, marking the rows that joined in that revision.
-Each row leads with the ask's action and its exact input, then the crewmate's reason, and carries an Allow box, ticked as the card comes (`allowFieldOf`, one question per row so a row that joins comes ticked): the captain asked that a selection read positive.
+An ask that arrives while an unanswered approval card of the same asker waits for the same connection joins that card instead of raising its own (INF-2993 piece 2,
+INF-18855):
+one rule for the first mate,
+one crewmate's task and one panel (`sameAsker`,
+`src/shared/writeAsk.ts`),
+which reads no action's,
+connection's or field's name.
+The ask names the card (`IntegrationAsk.card`),
+and the card is revised in place to list every waiting ask on it,
+in the order they arrived,
+marking the rows that joined in that revision;
+earlier ticks,
+texts the captain opened and the reading place stay.
+A first mate's or a panel's ask that joins is kept on the open card's own row, whose title follows the card's.
+A place's own question ("Google") never joins and always has its own card.
+Each row leads with the ask's action and its exact input,
+then the asker's reason,
+and carries an Allow box,
+ticked as the card comes (`allowFieldOf`,
+one question per row so a row that joins comes ticked):
+the captain asked that a selection read positive.
+One drawing shows every call's input,
+whatever the action (`inputLines`,
+`src/core/orchestrator/callInput.ts`),
+and reads only a value's form:
+an object's fields by name,
+a list as its items,
+text that holds fields as those fields,
+and anything else as it was given.
+On a card of several rows a text over 160 characters or two lines shows its first two lines and a line naming how many characters open,
+such as Show all 368 characters;
+one the captain opened stays open when another row joins (`docs/card-authoring.md`,
+"Unsent picks follow you").
+A card of one call shows every value whole.
 A ticked row has a bar on its left; an unticked one loses it and is struck through, and a tally under the rows counts the ticked ones (`.inf-asks` in the frame stylesheet).
 The buttons keep the one-ask card's words, and a legend under the tally says what each does to the rows (`integrationApprovalsButtonLines`).
 When every row offers Allow for this task, the one-ask card's muted line follows the legend: Deleting anything in it still asks when every row is an add or change in a project, and Anything else still asks otherwise.
-A click answers exactly the asks the offer it showed listed: a click on an older offer of the card is refused as `action-changed` and the card shows its current list.
+A click answers exactly the asks the offer it showed listed:
+on every approval card the app raises,
+whoever asked,
+a click on an older offer is refused as `action-changed` and the card shows its current list.
 The click takes every listed ask before the first runs; a row unticked is refused with `NOT_ALLOWED_WHY`, and the others run once each, oldest first, with the choice; a row the click carries no reading of stays allowed.
 A row's box reads ticked only with its one value and unticked only with none, an offer row's pick is one of the choices its offer declares and its From now on box its one value or none: a click carrying any other answer for a row runs nothing and is refused before any row is taken, and the card stays up (`unreadableRowAnswers`), since read either way it could run a write the captain never ticked.
-One `write-answered` steer names every outcome of that click, the waiting asks an allowance ran included (`also`).
-A card holds at most `WRITE_ASK_CAP` rows: an ask that finds the newest card of its connection full names a card of its own (`integration-ask-<id>`), which waits behind the card that is up, and later asks join that one (`IntegrationAsks.joinPage`).
-Only one card of a connection is up at a time; a fold under its rows counts the asks on the cards waiting their turn, and the next comes up once the captain's click takes the card's asks, before any of them runs, or once the card is withdrawn, whose asks never run; the app also brings it up at start, with any ask kept before it named a card, so a stop between keeping an ask and drawing it, or between the click and the next card, strands none, and at start it draws the card already up again when its rows or fold would now read differently, so they name every ask a stop left behind it; a card that would read the same keeps its offer, and a card set aside stays aside either way (`IntegrationAsks.showWaiting`).
+One `write-answered` names every outcome of that click,
+the waiting asks an allowance ran included (`also`):
+a steer for a crewmate,
+a wake for the first mate,
+while a panel hears of each of its rows,
+an unticked one as declined (`IntegrationAsks.answerHostCard`).
+An agent changes a call that still waits by asking again with `replaces`,
+naming its own waiting call of the same connection and action (`replaceableCall`):
+the new call keeps the row's id,
+place and tick,
+an unticked row staying unticked,
+with the next `revision` and a line saying it changed,
+and the old version never runs.
+A `replaces` that names any other call, one already taken included, is refused and nothing is kept.
+A card holds at most `APPROVAL_ROW_LIMIT` rows, 250, since a click carries at most 256 answers.
+A first mate's or a panel's ask that finds its card full raises another beside it, and later asks join that one.
+A crewmate's ask that that finds the newest card of its connection full names a card of its own (`integration-ask-<id>`),
+which waits behind the card that is up,
+and later asks join that one (`IntegrationAsks.joinPage`).
+Only one card of a crewmate's connection is up at a time;
+a fold under its rows counts the asks on the cards waiting their turn,
+and the next comes up once the captain's click takes the card's asks,
+before any of them runs,
+or once the card is withdrawn,
+whose asks never run;
+the app also brings it up at start,
+with any ask kept before it named a card,
+so a stop between keeping an ask and drawing it,
+or between the click and the next card,
+strands none,
+and at start it draws the card already up again when its rows or fold would now read differently,
+so they name every ask a stop left behind it;
+a card that would read the same keeps its offer,
+and a card set aside stays aside either way (`IntegrationAsks.showWaiting`).
 A click's takes commit in the same transaction as the card's answer (`CardWriteAsks.takeIntegrationCard`), so a stop after the click leaves no row it answered sendable again.
 Cards waiting their turn come up in the order their first ask arrived, and a card an older build kept behind a full one (`~2`) right after it (`pagesOf`).
 The fold counts only the cards waiting their turn, never a withdrawn one.
 Each ask names its card when it arrives, so a click answers only the rows its card drew; each row carries its ask's id and the revision of its words (`askKey`), and when the asks naming a card differ from the rows it drew, as when the app stopped between keeping an ask and drawing it, the click is refused as `action-changed` before it resolves the card, so its saved picks stay, and the card is drawn again (`IntegrationAsks.drewAsks`); a card no ask names any more is refused the same way, never answered by its button's ask.
 Any answer but Not now must name the offer it was read from (`CardSubmission.offerId`), from the app, the phone or `infinitary-axi card act --version` with the version `card show` printed, so the words a click allows are the words it showed; Not now reaches only the card's own rows, so it needs none.
-A task keeps every waiting ask: past `WRITE_ASK_CAP` kept asks only the oldest answered ones drop, so no ask the captain has not answered is ever dropped.
-Asks from different tasks or to different connections never share a card, except an unsafe data reader's, whose asks to every connection share its one card.
+A task keeps every waiting ask:
+past `WRITE_ASK_CAP` kept asks only the oldest answered ones drop,
+so no ask the captain has not answered,
+and none taken whose outcome is not kept yet,
+is ever dropped.
+Asks from different askers, two panels included, or to different connections never share a card, except an unsafe data reader's, whose asks to every connection share its one card.
 Rows asked ahead ("Asking ahead") join only a card of rows asked ahead, and a call joins only a card of calls.
 An unsafe data reader's writes where its project lives, and its kept integration calls, join one card of their own the same way, with only Only this time and Not now (`docs/forge.md`, "A reader's writes"; "A reader's integrations").
 The minus only puts the card aside: the ask and its row remain pending, with no grant, refusal or outcome notification.
 The click takes the ask before running it, and the existing `write-answered` steer delivers the outcome once, including refusals.
-The first mate's explicit button choice closes the card's row and takes its ask in the same transaction; its outcome is a `write-answered` wake on the durable inbox, named once by the ask, and an approved call runs as the first mate's own.
+The first mate's explicit button choice closes the card's row and takes every ask on it in the same transaction;
+the outcomes are one `write-answered` wake on the durable inbox,
+named once by the card's first ask,
+and an approved call runs as the first mate's own.
+A stop part way through a click's calls leaves each taken one without an outcome and never runs it again.
+At start each card with no task is drawn again from the asks it holds, and one a stop left without its first ask is taken down (`redrawHostCard`).
 Putting that card aside leaves its row and ask open and sends no outcome wake.
 Grants live in `action-approvals.json` beside the older strict `settings.json`, keyed by connection reference and action, and bound to the action's description, effect and destructive mark.
 A missing or unreadable grant file asks again; an existing connection has no grant until the captain chooses one.
@@ -1031,7 +1106,9 @@ Like Projects, the tab shows on a paired view too, read and changed on the first
 
 The first mate's context block carries one `integrations` line naming each connected integration and who it is signed in as, so an integration nobody uses costs one name; while two rows reach one service, each also names its reference ("Several accounts").
 `integrations` lists them with each action's rule and the input names its schema requires at the top level, or one's actions with their effect, rule and whole input schema; `use_integration` runs one action (`src/core/pi/integrationTools.ts`).
-An action at Asks you needs its `reason`; the app keeps the call and raises its own card, and the first mate emits no card of its own and hears the outcome once as `write-answered` ("The rules").
+An action at Asks you needs its `reason`;
+the app keeps the call and puts it on its approval card,
+and the first mate emits no card of its own and hears the outcome once as `write-answered` ("The rules").
 That card, or a change or send that ran, counts as what its turn did for answer delivery (`docs/task-capture.md`, "Answer delivery").
 Their words never change with what is connected, so a seat never starts over when an integration comes or goes.
 It changes them through `app_change` in the area `integrations`, the same channels the tab writes: `integration-add` hands the captain to the tab for GitHub, GitLab, GitHub Enterprise or Google, with an optional host for either server kind (a sign-in is the captain's to make), refusing a kind this build cannot sign in to, `integration-add` with kind `mcp` hands the captain the MCP form filled in for a server that asks for a sign-in, the call `integration-add-mcp`'s refusal of such a server names, or the Slack setup for Slack's address ("Slack"), `integration-add-mcp` adds an MCP server the captain named, `integration-remove` needs the captain's own words, and `integration-settings`, `integration-check` and `integration-add-mcp` are asked actions.
@@ -1071,14 +1148,30 @@ The first mate and a panel work under no mode.
 
 ## Asking ahead
 
-A crewmate that knows the calls its job needs asks the captain once, before the first (INF-7339 piece 3): `infinitary-integrations-axi ask-ahead` with a JSON list of one to `WRITE_ASK_CAP` rows, as many as a task keeps asks, each an integration, an action, an example input in the action's own shape and a reason (`askAhead`, `src/core/integrations/askAhead.ts`).
+A crewmate that knows the calls its job needs asks the captain once,
+before the first (INF-7339 piece 3):
+`infinitary-integrations-axi ask-ahead` with a JSON list of one to `WRITE_ASK_CAP` rows,
+eight,
+each an integration,
+an action,
+an example input in the action's own shape and a reason (`askAhead`,
+`src/core/integrations/askAhead.ts`).
 Nothing runs.
 Each row is checked as its call would be (`IntegrationsService.checked`): a paused integration, an Off action, an input that does not fit, a file-saving action the task cannot take and a call with no scope are refused on their row, and a row an existing yes covers - Always allowed, a place Always allow here kept, or this task's own - is answered at once with what covers it.
 A row whose connection, action and scope an earlier row of the same request already names is answered as the same.
 A row for a call the crewmate's own `github_read` or `github_write` makes at once is refused with that call and raises no card,
 unless a yes would run it with no reviewer ("The rules").
 Every other row is kept as an ask marked `ahead`, its scope derived from the example input by the action's own scope function, and raises one card per task and connection at a time; a later ask ahead joins that card while it has room, while a call joins only a card of calls.
-A card holds `WRITE_ASK_CAP` rows, as a card of calls does: a later row that finds it full waits on the next card, counted in the card's fold, and that card comes up once the captain answers this one, so one request can span two cards, each click sending its own `write-answered`; the tool's reply tells the crewmate to make only the calls inside a row named allowed, never to ask again for a refused row, and to treat a row no `write-answered` named yet as still waiting.
+A card holds `APPROVAL_ROW_LIMIT` rows,
+as a card of calls does:
+a later row that finds it full waits on the next card,
+counted in the card's fold,
+and that card comes up once the captain answers this one,
+so one request can span two cards,
+each click sending its own `write-answered`;
+the tool's reply tells the crewmate to make only the calls inside a row named allowed,
+never to ask again for a refused row,
+and to treat a row no `write-answered` named yet as still waiting.
 The rows of one request share `ahead.request`, the `at` of its first kept row: every row of a later request is tagged as joined while the card waited, and no row of the request that raised the card is.
 An unsafe data reader cannot ask ahead: its calls wait one at a time ("A reader's integrations").
 
@@ -1120,6 +1213,7 @@ The service serves it through `IntegrationsService.forPanel` with a panel caller
 The core reads what a panel names from its own manifest at each call; the window's request names only the panel and the verb (`inf:plugins:integrations`), and a background call asks the core over the process's own lane (`docs/personal-panels.md`, "Background work runs apart").
 A call follows the action's rule in Settings, as every caller's does: Always allowed, or a place Always allow here kept, runs it, and Asks you keeps it and raises the app's approval card, naming the panel and giving its manifest's why as its reason (`integrationApprovalCard`).
 The panel has no task, so the card is a host card whose own row the host files and keeps the call on, as the first mate's is; the ask is marked `by: "panel"` and its click runs the call as that panel's, and nobody is woken with the outcome.
+Asks for a panel's different actions on one connection share its card, and two panels' never do.
 One ask stands per panel and action at a time (`PanelAsks`, `src/core/integrations/panelAsks.ts`, in `userData/integrations/panel-asks.json`): while its card is up, the panel's next calls answer that they wait on it, and once the captain chooses Not now, or Don't allow on Google's own question, they answer that the captain declined, without a card.
 Putting the card aside instead leaves the ask pending and the next calls waiting on it.
 Meanwhile the panel's status mark says so, and its details hold a line for each such ask with Ask again, which shows the open card again or raises it anew (`inf:plugins:ask-again`; `docs/personal-panels.md`, "The status mark").
@@ -1167,6 +1261,25 @@ and an action turned off reaches nothing.
 `src/core/orchestrator/integrationAsks.reader.test.ts` puts a reader's write and its integration calls on one card with Not now and Only this time, runs only the ticked rows once, and serves the typed tools to a reader alone; `src/core/tasks/readerHolds.test.ts` keeps the first holds mark across a reopen.
 `tests/e2e/reader-integrations.spec.ts`, on Pi and on Claude's own client, has a reader list the integrations and run a stand-in read set to Always allow with no card, marked, while an MCP read set to Always allow, an MCP note and an issue where its project lives wait on its one card; on the captain's keyboard it unticks both changes and chooses Only this time, and sees the MCP read reach the reader marked, the note never added and the issue never opened.
 `src/core/orchestrator/integrationAsks.test.ts` holds the first mate's card: the call waits on the card's own row, an approval button runs it once, Not now refuses it, and either explicit choice wakes the first mate once; putting it aside leaves the call pending without a wake.
+`src/core/orchestrator/joinedAsks.test.ts` holds the shared card for each asker:
+nine calls on one card,
+one press running the ticked rows once each and telling the asker once,
+a failed row stopping no other,
+an older offer refused,
+a changed call,
+and a stop part way.
+`src/core/orchestrator/joinedAsks.rule.test.ts` checks the rule on the real code over every order of asks,
+changes,
+ticks,
+looks,
+presses and restarts up to a bound (`JOINED_ASKS_BOUND` widens it):
+a press runs exactly the ticked rows its card drew,
+each at most once,
+and no other ask.
+`src/core/orchestrator/callInput.test.ts` holds the one drawing of a call's input.
+`tests/e2e/integration-joined-asks.spec.ts` has the first mate ask for calls of several shapes on one stand-in server,
+a made-up tool with nested fields among them,
+and answers their one card from the keyboard.
 It also keeps every row's turn-down from a crewmate's Not now in the click's own write, past a restart and the capped list.
 Its confirmation case raises a place's question on a card of its own that no other ask joins, with the place's words and choices and none picked, and the click carries the captain's pick once.
 `src/core/axi/channel.test.ts` runs the command through the real launcher and channel.

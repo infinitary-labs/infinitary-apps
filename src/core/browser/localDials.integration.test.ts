@@ -154,24 +154,29 @@ describe("a guard's connections to this computer's own servers", () => {
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) % below;
     };
+    // Each chunk is a slice of one random pool, from an offset of its own.
+    const pool = Buffer.alloc(4_000_000);
+    for (let at = 0; at < pool.length; at += 4) pool.writeUInt32LE(random(2 ** 32), at);
     const chunks = (): Buffer[] =>
-      Array.from({ length: random(6) }, () =>
-        Buffer.from(
-          Uint8Array.from({ length: [0, 1, 2, 1_000, 70_000][random(5)] ?? 0 }, () => random(256)),
-        ),
-      );
-    type Case = { sent: Buffer[]; answered: Buffer[]; serverFirst: boolean };
-    let current: Case = { sent: [], answered: [], serverFirst: false };
+      Array.from({ length: random(6) }, () => {
+        const from = random(750_000);
+        const length = [0, 1, 1_000, 70_000, random(250_000)][random(5)] ?? 0;
+        return pool.subarray(from, from + length);
+      });
+    type Case = { sent: Buffer[]; answered: Buffer[]; serverFirst: boolean; readsAfterMs: number };
+    let current: Case = { sent: [], answered: [], serverFirst: false, readsAfterMs: 0 };
     let heard: Promise<Buffer> = Promise.resolve(Buffer.alloc(0));
-    const all = (socket: Socket): Promise<Buffer> =>
+    // The end is heard from the start: an empty answer's comes before a late
+    // reader reads.
+    const all = (socket: Socket, readsAfterMs: number): Promise<Buffer> =>
       new Promise((resolve) => {
         const got: Buffer[] = [];
-        socket.on("data", (data) => got.push(data));
         socket.on("end", () => resolve(Buffer.concat(got)));
+        setTimeout(() => socket.on("data", (data) => got.push(data)), readsAfterMs);
       });
     const { port } = await server((socket) => {
       const { answered, serverFirst } = current;
-      heard = all(socket);
+      heard = all(socket, 0);
       for (const chunk of answered) socket.write(chunk);
       if (serverFirst) socket.end();
       else void heard.then(() => socket.end());
@@ -180,14 +185,23 @@ describe("a guard's connections to this computer's own servers", () => {
     const dials = new LocalDials(spawner, 10_000);
     open.push(() => dials.close());
     for (let index = 0; index < 200; index += 1) {
-      current = { sent: chunks(), answered: chunks(), serverFirst: random(2) === 1 };
+      // A page that reads a large answer late leaves its end waiting in the
+      // helper after the server closed. How much the system itself holds
+      // varies by run, so the sizes span it.
+      const large = random(2) === 1;
+      current = {
+        sent: chunks(),
+        answered: large ? [pool.subarray(0, 250_000 + random(3_750_000))] : chunks(),
+        serverFirst: !large && random(2) === 1,
+        readsAfterMs: large ? 20 : ([0, 5, 20][random(3)] ?? 0),
+      };
       const socket = await dials.dial("127.0.0.1", port);
       if (!socket) throw new Error(`case ${index} did not connect`);
-      const back = all(socket);
       if (!current.serverFirst) {
         for (const chunk of current.sent) socket.write(chunk);
         socket.end();
       }
+      const back = all(socket, current.readsAfterMs);
       expect((await back).equals(Buffer.concat(current.answered)), `case ${index} back`).toBe(true);
       if (!current.serverFirst) {
         const there = Buffer.concat(current.sent);
@@ -195,5 +209,5 @@ describe("a guard's connections to this computer's own servers", () => {
       }
       socket.destroy();
     }
-  });
+  }, 30_000);
 });

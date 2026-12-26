@@ -2,6 +2,7 @@ import type { MoveKey } from "@shared/keyboard";
 import { available } from "../../app/focusRecovery";
 import { hearOut } from "../../app/presses";
 import type { FrameController } from "./frameController";
+import { admitFrame, frameAdmitted, holdsAdmittedFocus } from "./framePress";
 import { GESTURE_FOCUS_FRAMES } from "./gestureFocusFrames";
 
 export { GESTURE_FOCUS_FRAMES } from "./gestureFocusFrames";
@@ -21,8 +22,9 @@ export { GESTURE_FOCUS_FRAMES } from "./gestureFocusFrames";
  *   the window or in the browser, or move the captain's focus (a picture, a
  *   task, a link, leaving the body), counts only while that frame holds the
  *   window's focus, which the captain's own click or key gives it and its
- *   own script cannot take where FRAME_ALLOW holds. A message a script sends while
- *   focus is elsewhere opens nothing.
+ *   own script cannot take where FRAME_ALLOW holds; elsewhere the window
+ *   counts it only with proof (./framePress.ts). A message a script sends
+ *   while focus is elsewhere opens nothing.
  */
 
 type Tracked = { frame: React.RefObject<HTMLIFrameElement | null>; controller: FrameController };
@@ -115,6 +117,7 @@ export function giveFocusBack(target: Element | null): boolean {
  */
 function giveClickedFocusBack(frame: HTMLIFrameElement): boolean {
   if (!available(frame)) return false;
+  admitFrame(frame);
   frame.contentWindow?.focus();
   if (document.activeElement !== frame) return false;
   controllerOf(frame)?.returnFocus();
@@ -133,6 +136,17 @@ export function focusFrame(frame: HTMLIFrameElement | null): void {
   if (!frame) return;
   if (document.activeElement === frame) frame.blur();
   frame.focus({ preventScroll: true });
+}
+
+/**
+ * Takes focus off `frame`, whose own script took it, back to what had it:
+ * a frame the captain's press had put it in, an element of the shell, or
+ * nothing.
+ */
+export function giveBackFrom(frame: HTMLIFrameElement, holder: HTMLElement | null): void {
+  if (holder instanceof HTMLIFrameElement ? giveClickedFocusBack(holder) : giveFocusBack(holder))
+    return;
+  frame.blur();
 }
 
 function restsOnNothing(): boolean {
@@ -158,7 +172,8 @@ let handedFrom: HTMLIFrameElement | null = null;
 export function giveHandedFocusBack(): boolean {
   const frame = handedFrom;
   handedFrom = null;
-  return frame !== null && restsOnNothing() && giveClickedFocusBack(frame);
+  // A frame whose script took focus is not given it back.
+  return frame !== null && frameAdmitted(frame) && restsOnNothing() && giveClickedFocusBack(frame);
 }
 
 /**
@@ -267,7 +282,7 @@ function whenFrameHoldsFocus(
   otherwise?: () => void,
 ): void {
   const element = frame();
-  if (element && document.activeElement === element) {
+  if (holdsAdmittedFocus(element)) {
     then();
     return;
   }

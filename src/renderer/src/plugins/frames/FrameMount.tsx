@@ -26,6 +26,7 @@ import { onResync } from "../reads/resync";
 import { cardBinaryBytes } from "./cardBinary";
 import { FrameController, type FrameMountSpec } from "./frameController";
 import { trackFrame } from "./frameFocus";
+import { expectPresses, hearPresses, holdsAdmittedFocus } from "./framePress";
 import { frameStylesheet, panelStylesheet } from "./frameStylesheet";
 import { postToFrame } from "./postToFrame";
 
@@ -191,7 +192,7 @@ export function useFrameController(
       {
         ...specRef.current,
         onKey: (press) => {
-          if (document.activeElement === frameRef.current)
+          if (holdsAdmittedFocus(frameRef.current))
             offerNotTypingKey(press, frameRef.current?.name);
         },
         // Wired for every frame, since the controller outlives the spec it
@@ -202,9 +203,7 @@ export function useFrameController(
           const frame = frameRef.current;
           if (!frame?.name) return;
           const asked =
-            asks &&
-            document.activeElement === frame &&
-            specRef.current.onQuestionSend !== undefined;
+            asks && holdsAdmittedFocus(frame) && specRef.current.onQuestionSend !== undefined;
           void window.infinitary.keyboard
             .send(press, frame.name, asked)
             .then(({ sent }) => {
@@ -216,10 +215,10 @@ export function useFrameController(
         // A page's word that it draws a shown detail counts only from the frame that holds focus, where a press can
         // show one; a card's own script elsewhere cannot keep the window's Esc hiding (docs/live-prototype-security.md).
         onPrivateShown: (page, shown) => {
-          if (!shown || document.activeElement === frameRef.current) pageShowsPrivate(page, shown);
+          if (!shown || holdsAdmittedFocus(frameRef.current)) pageShowsPrivate(page, shown);
         },
         onPrivateHide: () => {
-          if (document.activeElement === frameRef.current) hideShownPrivate();
+          if (holdsAdmittedFocus(frameRef.current)) hideShownPrivate();
         },
         onTyping: (typing) => {
           if (typing === undefined) forgetTyping();
@@ -301,7 +300,9 @@ export function useFrameController(
     controller.setPrivacy(framePrivacy());
     controllerRef.current = controller;
     const listener = (event: MessageEvent) => {
-      if (event.source !== frameRef.current?.contentWindow) return;
+      const frame = frameRef.current;
+      if (!frame || event.source !== frame.contentWindow) return;
+      if (event.ports[0]) hearPresses(frame, event.ports[0]);
       controller.receive(event.data);
     };
     window.addEventListener("message", listener);
@@ -416,9 +417,10 @@ export function useFrameController(
   // document, before any message task can deliver that document's `ready`,
   // so expecting a birth can never un-ready a document already born.
   useLayoutEffect(() => {
+    expectPresses(frameRef);
     if (documentKey !== undefined) controllerRef.current?.expectDocument();
     else specRef.current.form?.onDocumentChange?.();
-  }, [documentKey]);
+  }, [documentKey, frameRef]);
 
   return controllerRef;
 }

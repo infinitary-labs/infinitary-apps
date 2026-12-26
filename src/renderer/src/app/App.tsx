@@ -10,6 +10,7 @@ import { ViewPill } from "../devices/RemoteControl";
 import { PanelDrafts } from "../personal/PanelDrafts";
 import { closePanelFile, PanelFileViewer } from "../personal/PanelFileViewer";
 import { guardFrameActivation } from "../plugins/frames/frameActivation";
+import { guardFrameEntry } from "../plugins/frames/frameEntry";
 import { giveHandedFocusBack, guardFrameFocus } from "../plugins/frames/frameFocus";
 import { placeSidePanels, pluginHost, useContributions } from "../plugins/host";
 import { PanelRemoveBar } from "../plugins/PanelRemoveBar";
@@ -66,6 +67,7 @@ export function App() {
   }, []);
   useEffect(() => guardFrameFocus(), []);
   useEffect(() => guardFrameActivation(), []);
+  useEffect(() => guardFrameEntry(), []);
   useEffect(() => guardHeldPresses(), []);
   useEffect(() => followShellCommands(), []);
   useEffect(() => followNotTypingKeys(), []);

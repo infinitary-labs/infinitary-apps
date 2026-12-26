@@ -33,8 +33,8 @@ const FRAME_FOCUS_POLICY = "focus-without-user-activation 'none'";
  * shell's own move, gives it. A `focus()`, `window.focus()`, dialog or form
  * check it runs while the captain types in the main message does nothing,
  * so the caret and the next keys stay there. The app and some browsers
- * honour it; a paired browser that does not lets the script take focus
- * (docs/browser-door.md, "Frames").
+ * honour it; in a paired browser that does not, the window gives focus back
+ * (docs/browser-door.md, "Focus in a browser").
  *
  * No sound before the captain's press inside the frame itself
  * (docs/live-prototype-security.md, "Sound"). Every app window holds

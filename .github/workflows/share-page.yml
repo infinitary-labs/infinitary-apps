@@ -22,6 +22,8 @@ on:
       - "src/shared/share/**"
       - "src/core/cardLinks/**"
       - "src/shared/plugins/**"
+      - "src/renderer/src/plugins/frames/**"
+      - "tests/browser/frameFocusPage.ts"
       - "src/shared/i18n/**"
       - "src/shared/linkify.ts"
       - "src/renderer/src/design/tokens/**"

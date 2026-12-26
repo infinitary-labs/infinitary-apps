@@ -230,18 +230,39 @@ Removing the browser forgets its key and ends its mounts; the app's next start m
   so a panel loads the pictures its reads name.
   `scripts/frame-addresses.ts`, part of `pnpm check`, refuses a load site or a frame post that skips the mapping.
 
-Whether a card's or a panel's script can take focus here depends on the browser.
-Chrome and Edge from version 158 honour the rule every frame carries (`FRAME_ALLOW`; `docs/ui-plugins.md`, "Focus and the frames") and refuse it, as the app does.
-Safari, Firefox and older Chromium do not:
-keys typed next go to that frame until the person presses elsewhere,
-and what the window takes only from the frame that holds its focus,
-it then also takes from that script.
-A card's can open a link, put words in the message box and put focus on the card's default button, which the person's next Enter presses;
-a panel's can make the task moves and settings changes the panel was granted.
-Where the browser has no Web Share, such as Chromium on Linux, the window also cannot spend a press made in a frame.
-
 Every frame answer says `nosniff` and `cross-origin` for its resources,
 so the frames' opaque origin reads it,
 and comes only to a request whose `Origin` is the frames' `null`,
 the door's own or absent.
 The file viewer is the desktop program's still: a card file a browser opens says it cannot be viewed here.
+
+## Focus in a browser
+
+The app has Chromium refuse a frame's script the window's focus (`FRAME_ALLOW`; `docs/ui-plugins.md`, "Focus and the frames").
+Chrome and Edge from version 158 refuse it too.
+Safari, Firefox and older Chromium let a card's or a panel's script take focus,
+and with it the keys typed next and everything the window takes only from the frame that holds its focus:
+a link, words for the message box, a step to the card's default button, a panel's task moves.
+
+So in a paired browser the window asks for proof (`guardFrameEntry`, `src/renderer/src/plugins/frames/frameEntry.ts`; `framePress.ts` beside it).
+A frame counts as holding focus only when the captain pressed in it, when Tab moved into it, or when the window moved focus there.
+Each press or Tab explains one move.
+A frame's bridge says its presses on a channel it hands the window with its first message, before any other script of the document runs,
+so a script cannot speak on it.
+
+- Focus a script takes goes back to what had it, once the frame has said which presses it began or a second has passed.
+- A frame that takes focus while the captain types, or from another frame, may have read a key.
+  Nothing it asks for counts until its next document, even after a press in it.
+
+What remains:
+
+- A key typed in the moment before focus goes back can be lost, or land in the frame.
+  While the captain types, nothing that frame then asks for opens.
+  A single first key after two seconds without typing can land there uncounted.
+- A screen reader that moves focus into a frame with no press and no Tab is sent back; F6 and Tab reach every frame.
+- Where the browser has no Web Share, such as Chromium on Linux and Firefox, the window cannot spend a press made in a frame, and this guard alone keeps the rule.
+
+`frameEntry.bounded.test.ts` checks the rule over every order of five acts,
+`tests/share-page/frame-focus.spec.ts` in Chromium, Firefox and WebKit,
+and `tests/e2e/browser-door-focus.spec.ts` with a card in a paired tab.
+

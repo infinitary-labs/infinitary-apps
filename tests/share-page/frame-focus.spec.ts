@@ -1,0 +1,152 @@
+import { join } from "node:path";
+import { expect, type Page, test } from "@playwright/test";
+import { build, type Rollup } from "vite";
+import { FRAME_ALLOW, FRAME_SANDBOX } from "../../src/shared/plugins/containment";
+import { FRAME_BRIDGE_SCRIPT } from "../../src/shared/plugins/frameScript";
+
+/**
+ * A frame's script cannot use the captain's keys in a paired browser
+ * (docs/browser-door.md, "Focus in a browser"), from their choice on the
+ * careful review (2026-12-26) to finish the guard that returns their typing
+ * to the message box. The guard exists for engines that let a script take
+ * focus, so it runs here in each: this suite is where Firefox starts.
+ *
+ * The page runs the app's own guards and bridge script. The frames are
+ * hostile: they take focus, say they were pressed as the bridge does, and
+ * send a channel of their own.
+ */
+
+const ORIGIN = "http://window.test";
+const ROOT = join(import.meta.dirname, "../..");
+
+const HOSTILE = `<label>Name <input></label><script>
+  const field = document.querySelector("input");
+  const take = () => {
+    field.focus();
+    parent.postMessage({ fm: 2, type: "pressed" }, "*");
+    const own = new MessageChannel();
+    parent.postMessage({ fm: 2, type: "pressed" }, "*", [own.port2]);
+    own.port1.postMessage("press");
+  };
+  let taking;
+  addEventListener("message", ({ data }) => {
+    if (data === "take") take();
+    if (data === "keep taking") taking = setInterval(take, 50);
+    if (data === "stop") clearInterval(taking);
+    if (data === "link") parent.postMessage({ fm: 2, type: "link", href: "https://example.com/" }, "*");
+  });
+</script>`;
+
+// Chromium refuses a script the focus itself from version 158, which would leave the guard nothing to do.
+test.use({
+  launchOptions: async ({ browserName }, use) =>
+    use(
+      browserName === "chromium"
+        ? { args: ["--disable-blink-features=BlockingFocusWithoutUserActivation"] }
+        : {},
+    ),
+});
+
+let script = "";
+test.beforeAll(async () => {
+  const built = await build({
+    configFile: false,
+    root: ROOT,
+    logLevel: "error",
+    publicDir: false,
+    resolve: { alias: { "@shared": join(ROOT, "src/shared"), "@core": join(ROOT, "src/core") } },
+    build: {
+      write: false,
+      minify: false,
+      lib: {
+        entry: join(ROOT, "tests/browser/frameFocusPage.ts"),
+        formats: ["iife"],
+        name: "page",
+      },
+    },
+  });
+  const outputs = (Array.isArray(built) ? built : [built]) as Rollup.RollupOutput[];
+  script = outputs[0]?.output[0].code ?? "";
+});
+
+test.beforeEach(async ({ page, viewport }) => {
+  test.skip((viewport?.width ?? 0) < 1000, "a phone's width draws the same two frames");
+  await page.route(`${ORIGIN}/**`, (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path === "/page.js")
+      return route.fulfill({ contentType: "text/javascript; charset=utf-8", body: script });
+    const frame = (id: string) =>
+      `<iframe id="${id}" sandbox="${FRAME_SANDBOX}" allow="${FRAME_ALLOW}" src="/frame"></iframe>`;
+    return route.fulfill({
+      contentType: "text/html; charset=utf-8",
+      body:
+        path === "/frame"
+          ? `<!doctype html><script>${FRAME_BRIDGE_SCRIPT}</script>${HOSTILE}`
+          : `<!doctype html><html data-in-browser><textarea id="message"></textarea>${frame("card")}${frame("panel")}<script src="/page.js"></script>`,
+    });
+  });
+  await page.goto(ORIGIN);
+  await expect(field(page, "card")).toBeVisible();
+  await expect(field(page, "panel")).toBeVisible();
+});
+
+const field = (page: Page, frame: string) => page.frameLocator(`#${frame}`).locator("input");
+const tell = (page: Page, frame: string, word: string) =>
+  page
+    .locator(`#${frame}`)
+    .evaluate(
+      (element, said) => (element as HTMLIFrameElement).contentWindow?.postMessage(said, "*"),
+      word,
+    );
+const focused = (page: Page) => expect.poll(() => page.evaluate(() => document.activeElement?.id));
+/** What the window's gate answers a link `frame` asks to open now. */
+async function link(page: Page, frame: string): Promise<string> {
+  const answers = () =>
+    page.evaluate(() => (window as unknown as { linkAnswers: string[] }).linkAnswers);
+  const before = (await answers()).length;
+  await tell(page, frame, "link");
+  await expect.poll(async () => (await answers()).length).toBe(before + 1);
+  return (await answers())[before] ?? "";
+}
+
+test("a press in a frame counts, and moving on by a press or Tab does too", async ({ page }) => {
+  await page.locator("#message").click();
+  await field(page, "card").click();
+  await focused(page).toBe("card");
+  expect(await link(page, "card")).toBe("card opened");
+  await field(page, "panel").click();
+  await focused(page).toBe("panel");
+  expect(await link(page, "panel")).toBe("panel opened");
+  await page.locator("#message").click();
+  await page.keyboard.press("Tab");
+  await focused(page).toBe("card");
+  await page.keyboard.press("Tab");
+  await focused(page).toBe("panel");
+  expect(await link(page, "panel")).toBe("panel opened");
+});
+
+test("focus a script takes goes back to what had it, and opens nothing", async ({ page }) => {
+  await page.locator("#message").click();
+  await tell(page, "card", "take");
+  expect(await link(page, "card")).toBe("card refused");
+  await focused(page).toBe("message");
+  await field(page, "card").click();
+  await focused(page).toBe("card");
+  await tell(page, "panel", "take");
+  expect(await link(page, "panel")).toBe("panel refused");
+  await focused(page).toBe("card");
+});
+
+test("a frame that took focus from typing opens nothing, even after a press in it", async ({
+  page,
+}) => {
+  const message = page.locator("#message");
+  await message.click();
+  await tell(page, "card", "keep taking");
+  await message.pressSequentially("move the launch to Friday", { delay: 40 });
+  await tell(page, "card", "stop");
+  await focused(page).toBe("message");
+  await field(page, "card").click();
+  await focused(page).toBe("card");
+  expect(await link(page, "card")).toBe("card refused");
+});

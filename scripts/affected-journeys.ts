@@ -215,6 +215,14 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     specs: ["frame-focus.spec.ts", "focus-recovery.spec.ts", "card-task-keys.spec.ts"],
   },
   {
+    paths: [
+      "src/renderer/src/plugins/frames/frameEntry.ts",
+      "src/renderer/src/plugins/frames/framePress.ts",
+    ],
+    specs: ["browser-door-focus.spec.ts"],
+    request: true,
+  },
+  {
     paths: ["src/core/devices/"],
     specs: [
       "devices.spec.ts",

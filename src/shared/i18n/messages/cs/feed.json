@@ -152,7 +152,7 @@
   "feedCrewMemoryRefusedAny": "Program nedostal další paměť: dosažen limit paměti",
   "feedCrewMemoryStopped": "Počítač zastavil program {program}: došla paměť",
   "feedCrewMemoryStoppedAny": "Počítač zastavil program: došla paměť",
-  "feedCustomModelSizes": "{who} změnil model {model} na připojení {connection}: kontext {context}, výstup {output}",
+  "feedCustomModelSizes": "{who}změnil model {model} na připojení {connection}: kontext {context}, výstup {output}",
   "feedDeliveryBatched": "hromadný pull request",
   "feedDeliveryInPlace": "sestaveno přímo ve složce",
   "feedDeliveryLocal": "sloučeno lokálně",

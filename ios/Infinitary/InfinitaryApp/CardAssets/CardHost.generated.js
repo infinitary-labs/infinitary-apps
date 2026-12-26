@@ -94211,37 +94211,37 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     const who = input2.who;
     switch (currentLanguage()) {
       case "ar":
-        return `${who} غيّر ${model} على ${connection}: السياق ${context}، الإخراج ${output}`;
+        return `${who}غيّر ${model} على ${connection}: السياق ${context}، الإخراج ${output}`;
       case "cs":
-        return `${who} změnil model ${model} na připojení ${connection}: kontext ${context}, výstup ${output}`;
+        return `${who}změnil model ${model} na připojení ${connection}: kontext ${context}, výstup ${output}`;
       case "de":
-        return `${who} änderte ${model} bei ${connection}: Kontext ${context}, Ausgabe ${output}`;
+        return `${who}änderte ${model} bei ${connection}: Kontext ${context}, Ausgabe ${output}`;
       case "es":
-        return `${who} cambió ${model} en ${connection}: contexto ${context}, salida ${output}`;
+        return `${who}cambió ${model} en ${connection}: contexto ${context}, salida ${output}`;
       case "fr":
-        return `${who} a modifié ${model} sur ${connection} : contexte ${context}, sortie ${output}`;
+        return `${who}a modifié ${model} sur ${connection} : contexte ${context}, sortie ${output}`;
       case "ja":
-        return `${who}が${connection}の${model}を変更しました：コンテキスト ${context}、出力 ${output}`;
+        return `${who}${connection}の${model}を変更しました：コンテキスト ${context}、出力 ${output}`;
       case "ko":
-        return `${who}이(가) ${connection}의 ${model}을(를) 변경했습니다: 컨텍스트 ${context}, 출력 ${output}`;
+        return `${who}${connection}의 ${model}을(를) 변경했습니다: 컨텍스트 ${context}, 출력 ${output}`;
       case "pl":
-        return `${who} zmienił model ${model} w połączeniu ${connection}: kontekst ${context}, wyjście ${output}`;
+        return `${who}zmienił model ${model} w połączeniu ${connection}: kontekst ${context}, wyjście ${output}`;
       case "pt-BR":
-        return `${who} alterou ${model} em ${connection}: contexto ${context}, saída ${output}`;
+        return `${who}alterou ${model} em ${connection}: contexto ${context}, saída ${output}`;
       case "ru":
-        return `${who} изменил модель ${model} в подключении ${connection}: контекст ${context}, вывод ${output}`;
+        return `${who}изменил модель ${model} в подключении ${connection}: контекст ${context}, вывод ${output}`;
       case "vi":
-        return `${who} đã thay đổi ${model} trên ${connection}: ngữ cảnh ${context}, đầu ra ${output}`;
+        return `${who}đã thay đổi ${model} trên ${connection}: ngữ cảnh ${context}, đầu ra ${output}`;
       case "zh-Hans":
         return `${who}更改了${connection}上的${model}：上下文 ${context}，输出 ${output}`;
       case "zh-Hant":
         return `${who}變更了${connection}上的${model}：上下文 ${context}，輸出 ${output}`;
       case "en-XA":
-        return `[${who} çĥáñĝéð ${model} öñ ${connection}: çöñţéẋţ ${context}, öûţþûţ ${output} ~~~~~~~~~~~]`;
+        return `[${who}çĥáñĝéð ${model} öñ ${connection}: çöñţéẋţ ${context}, öûţþûţ ${output} ~~~~~~~~~~~]`;
       case "ar-XB":
-        return `${who}‮ changed ‬${model}‮ on ‬${connection}‮: context ‬${context}‮, output ‬${output}`;
+        return `${who}‮changed ‬${model}‮ on ‬${connection}‮: context ‬${context}‮, output ‬${output}`;
     }
-    return `${who} changed ${model} on ${connection}: context ${context}, output ${output}`;
+    return `${who}changed ${model} on ${connection}: context ${context}, output ${output}`;
   }
   function feedDeliveryBatched() {
     switch (currentLanguage()) {

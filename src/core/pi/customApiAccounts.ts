@@ -56,6 +56,7 @@ import {
   customApiHostname,
   normalizeCustomApiBase,
 } from "./customApiPolicy";
+import { assertCustomModelLimits } from "./customApiProtocol";
 import { customApiStream } from "./customApiStream";
 import { assertCustomTokenCommand } from "./customApiToken";
 import {
@@ -129,7 +130,7 @@ type Live = {
   active: number;
   /** Its live voice connections, which end with it. */
   voices?: Set<WebSocket>;
-  /** Its fresh check in flight (`recheck`); Disconnect aborts it. */
+  /** A saved-model recheck or size-change check in flight; Disconnect aborts it. */
   rechecking?: AbortController;
   /**
    * Whether what it follows - the connection file's newest reading, or what
@@ -761,13 +762,7 @@ export class CustomApiAccountOwner {
     if (this.source(accountId))
       throw new Error("This connection follows a file or another computer.");
     if (live.rechecking) throw new Error("A connection check is already running.");
-    if (
-      !Number.isSafeInteger(context) ||
-      !Number.isSafeInteger(output) ||
-      output < 1 ||
-      output >= context
-    )
-      throw new Error("Output must be positive and below context.");
+    assertCustomModelLimits({ context, output });
     const stored = live.stored;
     const model = stored.input.models.find((entry) => entry.id === modelId);
     if (!model) throw new Error("This connection has no such model.");

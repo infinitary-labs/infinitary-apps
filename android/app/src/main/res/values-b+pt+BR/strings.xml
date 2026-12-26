@@ -2837,7 +2837,7 @@
     <string name="feedCrewMemoryRefusedAny">Mais memória negada a um programa: limite de memória atingido</string>
     <string name="feedCrewMemoryStopped">O computador parou %1$s: memória esgotada</string>
     <string name="feedCrewMemoryStoppedAny">O computador parou um programa: memória esgotada</string>
-    <string name="feedCustomModelSizes">%5$s alterou %3$s em %1$s: contexto %2$s, saída %4$s</string>
+    <string name="feedCustomModelSizes">%5$salterou %3$s em %1$s: contexto %2$s, saída %4$s</string>
     <string name="feedDeliveryBatched">solicitação de pull em lote</string>
     <string name="feedDeliveryInPlace">feito no local</string>
     <string name="feedDeliveryLocal">mesclado localmente</string>

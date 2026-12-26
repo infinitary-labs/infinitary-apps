@@ -1646,20 +1646,47 @@ it("issue 2535 changes only one approved model's sizes after its check", async (
     { id: "second-model", context: 32768, output: 2048 },
   ]);
   expect(after.proofs["second-model"]).toEqual(before.proofs["second-model"]);
+  const beforeRefusals = api.requests.length;
   await expect(
     world.vault.customSetModelSizes(account.id, "missing", 131072, 4096),
-  ).rejects.toThrow();
+  ).rejects.toThrow("This connection has no such model.");
   await expect(
     world.vault.customSetModelSizes(account.id, "operator-model", 4096, 4096),
-  ).rejects.toThrow();
+  ).rejects.toThrow(new CustomApiError("limits").message);
+  expect(api.requests.length).toBe(beforeRefusals);
   api.refuse(400);
   await expect(
     world.vault.customSetModelSizes(account.id, "operator-model", 262144, 8192),
   ).rejects.toThrow();
   expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(after);
+  api.refuse(200);
   world.vault.setEnabled(account.id, false);
+  const beforePaused = api.requests.length;
   await expect(
     world.vault.customSetModelSizes(account.id, "operator-model", 262144, 8192),
-  ).rejects.toThrow();
+  ).rejects.toThrow("This connection is paused or held.");
+  expect(api.requests.length).toBe(beforePaused);
   expect(JSON.parse(readFileSync(path, "utf8"))).toEqual(after);
+});
+
+it("issue 2535 offers a model when a size change replaces its last outdated check", async () => {
+  const api = await fixture();
+  const first = vault();
+  const draft = first.vault.customPrepare(input(api.baseUrl));
+  await first.vault.customCheck(draft.draftId ?? "", "operator-model");
+  const account = await first.vault.customSave(draft.draftId ?? "", false);
+  const path = join(first.paths.accountsDir, account.providerId, account.id, "custom-auth.json");
+  const saved = JSON.parse(readFileSync(path, "utf8"));
+  saved.proofs["operator-model"].profile = "text-tools-usage-v2";
+  writeFileSync(path, JSON.stringify(saved));
+  const restarted = AccountVault.create(first.paths);
+  vaults.push(restarted);
+  expect(restarted.customUnchecked(account.id)).toEqual(["operator-model"]);
+  expect(restarted.availableModels()).toEqual([]);
+  expect(await restarted.customSetModelSizes(account.id, "operator-model", 131072, 4096)).toBe(
+    true,
+  );
+  expect(restarted.availableModels().map(({ provider, id }) => ({ provider, id }))).toEqual([
+    { provider: account.providerId, id: "operator-model" },
+  ]);
 });

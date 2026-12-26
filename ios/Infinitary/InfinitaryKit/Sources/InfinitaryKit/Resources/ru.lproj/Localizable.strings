@@ -2344,7 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "Программе отказано в памяти: достигнут предел памяти";
 "feedCrewMemoryStopped" = "Компьютер остановил %1$@: закончилась память";
 "feedCrewMemoryStoppedAny" = "Компьютер остановил программу: закончилась память";
-"feedCustomModelSizes" = "%5$@ изменил модель %3$@ в подключении %1$@: контекст %2$@, вывод %4$@";
+"feedCustomModelSizes" = "%5$@изменил модель %3$@ в подключении %1$@: контекст %2$@, вывод %4$@";
 "feedDeliveryBatched" = "пакетный пул-реквест";
 "feedDeliveryInPlace" = "собрано прямо в папке";
 "feedDeliveryLocal" = "слито локально";

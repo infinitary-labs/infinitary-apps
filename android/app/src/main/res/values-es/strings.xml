@@ -2837,7 +2837,7 @@
     <string name="feedCrewMemoryRefusedAny">Se negó más memoria a un programa: límite de memoria alcanzado</string>
     <string name="feedCrewMemoryStopped">El equipo detuvo %1$s: sin memoria</string>
     <string name="feedCrewMemoryStoppedAny">El equipo detuvo un programa: sin memoria</string>
-    <string name="feedCustomModelSizes">%5$s cambió %3$s en %1$s: contexto %2$s, salida %4$s</string>
+    <string name="feedCustomModelSizes">%5$scambió %3$s en %1$s: contexto %2$s, salida %4$s</string>
     <string name="feedDeliveryBatched">solicitud de incorporación de cambios por lotes</string>
     <string name="feedDeliveryInPlace">construido en el lugar</string>
     <string name="feedDeliveryLocal">fusionado localmente</string>

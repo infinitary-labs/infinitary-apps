@@ -2641,7 +2641,7 @@
     <string name="feedCrewMemoryRefusedAny">Đã từ chối thêm bộ nhớ cho một chương trình: chạm giới hạn bộ nhớ</string>
     <string name="feedCrewMemoryStopped">Máy tính đã dừng %1$s: hết bộ nhớ</string>
     <string name="feedCrewMemoryStoppedAny">Máy tính đã dừng một chương trình: hết bộ nhớ</string>
-    <string name="feedCustomModelSizes">%5$s đã thay đổi %3$s trên %1$s: ngữ cảnh %2$s, đầu ra %4$s</string>
+    <string name="feedCustomModelSizes">%5$sđã thay đổi %3$s trên %1$s: ngữ cảnh %2$s, đầu ra %4$s</string>
     <string name="feedDeliveryBatched">pull request theo lô</string>
     <string name="feedDeliveryInPlace">xây dựng tại chỗ</string>
     <string name="feedDeliveryLocal">gộp cục bộ</string>

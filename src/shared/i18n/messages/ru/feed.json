@@ -152,7 +152,7 @@
   "feedCrewMemoryRefusedAny": "Программе отказано в памяти: достигнут предел памяти",
   "feedCrewMemoryStopped": "Компьютер остановил {program}: закончилась память",
   "feedCrewMemoryStoppedAny": "Компьютер остановил программу: закончилась память",
-  "feedCustomModelSizes": "{who} изменил модель {model} в подключении {connection}: контекст {context}, вывод {output}",
+  "feedCustomModelSizes": "{who}изменил модель {model} в подключении {connection}: контекст {context}, вывод {output}",
   "feedDeliveryBatched": "пакетный пул-реквест",
   "feedDeliveryInPlace": "собрано прямо в папке",
   "feedDeliveryLocal": "слито локально",

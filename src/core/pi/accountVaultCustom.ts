@@ -63,6 +63,13 @@ export class AccountVaultCustom {
     if (account.enabled && this.custom.checked(accountId)) await this.host.runtimeFor(accountId);
     return { ...view, label: account.label };
   }
+  async customSetModelSizes(accountId: string, modelId: string, context: number, output: number) {
+    const account = this.host.requireAccount(accountId);
+    const changed = await this.custom.setModelSizes(accountId, modelId, context, output);
+    if (changed && account.enabled && this.custom.checked(accountId))
+      await this.host.runtimeFor(accountId);
+    return changed;
+  }
   /**
    * The connection file's newest good reading, applied to each connection
    * approved from it (`CustomApiAccountOwner.applyDefinition`), whose name

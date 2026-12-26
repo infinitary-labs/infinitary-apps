@@ -2344,7 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "رُفض طلب أحد البرامج لمزيد من الذاكرة: بلغ حد الذاكرة";
 "feedCrewMemoryStopped" = "أوقف الكمبيوتر %1$@: نفدت الذاكرة";
 "feedCrewMemoryStoppedAny" = "أوقف الكمبيوتر برنامجًا: نفدت الذاكرة";
-"feedCustomModelSizes" = "%5$@ غيّر %3$@ على %1$@: السياق %2$@، الإخراج %4$@";
+"feedCustomModelSizes" = "%5$@غيّر %3$@ على %1$@: السياق %2$@، الإخراج %4$@";
 "feedDeliveryBatched" = "طلب سحب مجمّع";
 "feedDeliveryInPlace" = "بناء في المكان";
 "feedDeliveryLocal" = "دمج محلي";

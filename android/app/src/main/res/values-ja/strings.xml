@@ -2641,7 +2641,7 @@
     <string name="feedCrewMemoryRefusedAny">プログラムのメモリ追加を拒否：メモリの上限に達しました</string>
     <string name="feedCrewMemoryStopped">コンピュータが %1$s を停止：メモリ不足</string>
     <string name="feedCrewMemoryStoppedAny">コンピュータがプログラムを停止：メモリ不足</string>
-    <string name="feedCustomModelSizes">%5$sが%1$sの%3$sを変更しました：コンテキスト %2$s、出力 %4$s</string>
+    <string name="feedCustomModelSizes">%5$s%1$sの%3$sを変更しました：コンテキスト %2$s、出力 %4$s</string>
     <string name="feedDeliveryBatched">一括プルリクエスト</string>
     <string name="feedDeliveryInPlace">その場で作成</string>
     <string name="feedDeliveryLocal">ローカルでマージ</string>

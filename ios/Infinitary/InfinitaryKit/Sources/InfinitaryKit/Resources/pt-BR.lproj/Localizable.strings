@@ -2344,7 +2344,7 @@
 "feedCrewMemoryRefusedAny" = "Mais memória negada a um programa: limite de memória atingido";
 "feedCrewMemoryStopped" = "O computador parou %1$@: memória esgotada";
 "feedCrewMemoryStoppedAny" = "O computador parou um programa: memória esgotada";
-"feedCustomModelSizes" = "%5$@ alterou %3$@ em %1$@: contexto %2$@, saída %4$@";
+"feedCustomModelSizes" = "%5$@alterou %3$@ em %1$@: contexto %2$@, saída %4$@";
 "feedDeliveryBatched" = "solicitação de pull em lote";
 "feedDeliveryInPlace" = "feito no local";
 "feedDeliveryLocal" = "mesclado localmente";

@@ -117,7 +117,7 @@ export const PHONE_PARTS = [
   // INF-6136: only a card's one-line top bar stays in place, its minus on that line, and its choices can be pressed.
   { name: "cards-top-bar", test: "testCardTopBar", photos: false },
   // INF-6865: a long card revised in place into folded sections while read at its end still scrolls to its choices.
-  { name: "cards-revised-scroll", test: "testRevisedCardScrollsToItsChoices", photos: false },
+  { name: "cards-revised-scroll", test: "testRevisedCardScrollsToItsChoices", photos: false, devices: ["ipad"], why: "pictures of the approval card on the wide layout" },
   // INF-2820 piece 2: the phone's own project focus, picked from Filter, narrows Tasks, its tag row, Activity and messages.
   { name: "project-filter", test: "testProjectFilter", photos: false, keys: true, devices: ["ipad"], why: "on its side the iPad keeps the release note's hero pair, Tasks narrowed under the focus row beside the wide layout's sidebar" },
   // INF-2820 piece 3: the phone's project focus holds other projects' cards off Home until All projects or a notice's tap.

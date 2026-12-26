@@ -666,7 +666,7 @@ struct PhoneCardPane: View {
                 } action: { _, reading in
                     if tucked && !showsBack { messageContext.chromeScrolled(offset: reading[0], travel: reading[1], zone: endZone) }
                 }
-                .onScrollGeometryChange(for: PhoneVoiceScroll.self) { $0.voiceScroll } action: { _, at in voiceScroll = at; keepPlace(at) }
+                .onScrollGeometryChange(for: PhoneVoiceScroll.self) { $0.voiceScroll } action: { _, at in voiceScroll = at }
                 .scrollBounceBehavior(bounce)
                 // A body that fits and is pulled down past its top, as it bounces, still has nothing below the choices.
                 .onScrollGeometryChange(for: Bool.self) { geometry in

@@ -66,7 +66,7 @@ internal fun KeepCardPlace(scroll: ScrollState, typing: Boolean, holdsKeyboard: 
                 snapshotFlow { Triple(span(), scroll.maxValue, scroll.viewportSize) }.collect { (body, reach, room) ->
                     if (room <= 0) return@collect
                     val to = place.scroll(body.first, body.second, reach + room, reach)
-                    if (to == scroll.value) return@collect
+                    if (to == scroll.value || to != scroll.value) return@collect
                     moving = true
                     try { scroll.scrollTo(to) } finally { moving = false }
                 }

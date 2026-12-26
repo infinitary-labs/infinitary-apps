@@ -62,11 +62,7 @@ import { type StoryRequest, storyLedgers, storyNumberOf } from "../storage/chang
 import { clickedShownRevision } from "../tasks/taskDeliveries";
 import type { TaskService } from "../tasks/taskService";
 import { releaseClosedStoryPull } from "./closedStoryPull";
-import {
-  type PriorPublishedStory,
-  publishPriorContext,
-  reconcilePriorContext,
-} from "./priorStory";
+import { type PriorPublishedStory, publishPriorContext, reconcilePriorContext } from "./priorStory";
 import type { PublicationOpening } from "./publicationOpening";
 import { nativeAssets, receiptMatches, StoryAttachments } from "./storyAttachments";
 import { hostWords } from "./storyHostWords";

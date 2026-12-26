@@ -490,7 +490,7 @@ export class Reviews {
           {
             builder,
             reviewId: assessorId,
-            brief: brief,
+            brief,
             shape: asked,
             route: { ...(avoidProvider ? { avoidProvider } : {}), images },
             started: "repair",

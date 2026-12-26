@@ -17,7 +17,8 @@ import { PUBLISHED_VIEWS } from "../storage/views";
 /**
  * `sql`: one read-only SELECT over the record's views, for the first mate and
  * crewmates (docs/ui-plugins.md, "Agents' queries"). It is served only as a
- * command, `infinitary-task-axi sql`, as every bridged tool is. When to call it, rather than the tasks query, is said once, in its description.
+ * command, `infinitary-task-axi sql`, as every bridged tool is. When to call
+ * it, rather than the tasks query, is said once, in its description.
  */
 
 export const SQL_TOOL_NAME = "sql";

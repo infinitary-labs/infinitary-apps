@@ -116,6 +116,7 @@ test("a card's script in a paired browser takes no keys, opens no link and write
     await expandDock(tab, "now");
     await panelHeaderButton(tab, "now", "search").click();
     await expect(nowFrame(tab).locator("[data-now-query]")).toBeFocused();
+    // e2e-frame-actions: native -- a real press moves focus straight from the panel's page to the card's, which the window must see
     await body.getByRole("link", { name: "Berth map" }).click();
     await expect.poll(() => opened.length).toBe(1);
   } finally {

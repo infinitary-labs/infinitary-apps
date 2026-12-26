@@ -199,6 +199,99 @@ function sendsReasoning(
   );
 }
 
+/** How Pi opens the user message that carries its compaction summary. */
+const COMPACTION_SUMMARY_OPENING = "The conversation history before this point was compacted";
+
+/**
+ * The user message Pi writes at a compaction, opened as Pi opens its
+ * summaries — the latest one, as a conversation can compact twice.
+ */
+function compactionSummary(messages: CustomGeneration["context"]["messages"]) {
+  return messages.findLast((message) => {
+    if (message.role !== "user") return false;
+    if (typeof message.content === "string")
+      return message.content.startsWith(COMPACTION_SUMMARY_OPENING);
+    const lead = message.content[0];
+    return lead?.type === "text" && lead.text.startsWith(COMPACTION_SUMMARY_OPENING);
+  });
+}
+
+/** Pi's Messages writer sends `thinking: {type: "enabled", budget_tokens}` exactly then. */
+function budgetThinking(input: CustomGeneration): boolean {
+  const compat = input.capabilities?.compat as { forceAdaptiveThinking?: boolean } | undefined;
+  // A generation carries no level when thinking is off (the session maps off
+  // to undefined), so an omitted level is the whole "off" case here.
+  return (
+    input.capabilities?.reasoning === true &&
+    input.reasoning !== undefined &&
+    compat?.forceAdaptiveThinking !== true
+  );
+}
+
+/** Whether the Messages writer turns this assistant turn into a wire message at all. */
+function convertsToWire(message: AssistantMessage): boolean {
+  return message.content.some((block) => {
+    if (block.type === "text") return block.text.trim().length > 0;
+    if (block.type === "thinking")
+      return (
+        block.redacted === true ||
+        block.thinking.trim().length > 0 ||
+        (block.thinkingSignature?.trim().length ?? 0) > 0
+      );
+    return block.type === "toolCall";
+  });
+}
+
+/**
+ * Signed thinking blocks are bound to the conversation prefix they were
+ * created under. After a compaction rewrote that prefix, the kept tail's
+ * blocks no longer match, and the Anthropic API refuses the whole request
+ * with an invalid signature (issue #1393). The beta header that would tell
+ * the server to drop stale blocks is never forwarded on a custom connection,
+ * so the connection removes the blocks itself. The session drops them from
+ * its own turns first (withoutCompactedThinking); this is that removal for
+ * the request paths that read their history straight through the policy,
+ * dated the same way: a turn read before Pi's summary loses its signed
+ * block, wherever the kept tail puts it on the wire.
+ *
+ * Nothing else may move. Thinking produced after the summary is bound to the
+ * conversation as sent here, and each block's signature covers every block
+ * before it, so removing a live block turns the ones signed after it stale —
+ * the refusal this strip exists to prevent. Budget thinking is left alone,
+ * keyed as the session's fix keys it: those blocks carry no binding, and a
+ * compaction mid-run keeps a final tool turn that must still start with the
+ * block the loop replayed.
+ */
+function stripUnboundThinking(input: CustomGeneration, messages: unknown): unknown {
+  if (!Array.isArray(messages) || budgetThinking(input)) return messages;
+  const summary = compactionSummary(input.context.messages);
+  if (!summary) return messages;
+  // The kept tail sits after the summary on the wire, so position against it
+  // says nothing; the turns' own timestamps say what the session's fix reads.
+  // The writer turns each assistant message that converts to any block into
+  // one wire message, in order, so a wire assistant message knows its turn.
+  const stale: boolean[] = [];
+  for (const message of input.context.messages) {
+    if (message.role !== "assistant") continue;
+    if (convertsToWire(message)) stale.push(message.timestamp <= summary.timestamp);
+  }
+  if (!stale.some((marked) => marked)) return messages;
+  let seen = -1;
+  return messages.map((message) => {
+    const part = message as Record<string, unknown> | undefined;
+    if (part?.role !== "assistant" || !Array.isArray(part.content)) return message;
+    seen++;
+    if (!stale[seen]) return message;
+    const kept = (part.content as { type?: unknown }[]).filter(
+      (block) => block?.type !== "thinking" && block?.type !== "redacted_thinking",
+    );
+    if (kept.length === (part.content as unknown[]).length) return message;
+    // A reasoning model may end a turn with its thinking alone; the empty
+    // history block left behind still has to carry a shape the API admits.
+    return { ...part, content: kept.length > 0 ? kept : [{ type: "text", text: " " }] };
+  });
+}
+
 /** Narrow transport/storage policy, not a second request serializer. */
 function enforcePolicy(input: CustomGeneration, payload: unknown): Record<string, unknown> {
   if (!payload || typeof payload !== "object" || Array.isArray(payload))
@@ -234,6 +327,7 @@ function enforcePolicy(input: CustomGeneration, payload: unknown): Record<string
     // Pi's adapter owns the request; the connection admits no account tag or routing field.
     delete body.metadata;
     delete body.service_tier;
+    body.messages = stripUnboundThinking(input, body.messages);
   }
   // The connection's compat never lets Pi send these, so only a file's
   // sampling fields could; they would choose a cache the person did not.

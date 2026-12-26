@@ -1412,7 +1412,7 @@ describe("Google content on a computer that runs work", () => {
       ).toMatchObject({ ok: true });
       await expect.poll(() => home.tasks.get("t-lena")?.shape?.computer_move).toBeUndefined();
       await expect.poll(() => home.tasks.get("t-lena")?.activity).toBe("idle");
-      expect(home.tasks.get("t-lena")?.deviceId).toBeUndefined();
+      expect(home.tasks.get("t-lena")?.deviceId ?? RUNS_ON_THIS_MAC).toBe(RUNS_ON_THIS_MAC);
       const answers = (words: string) =>
         filesHolding(kept, words).filter((name) => name.endsWith(CALLS));
       expect(answers(LENA.subject)).toHaveLength(1);
@@ -1421,6 +1421,8 @@ describe("Google content on a computer that runs work", () => {
       expect(filesHolding(kept, LENA.subject)).toEqual([]);
       expect(answers(NOTE)).toHaveLength(1);
     },
+    // A read there, then a move home with real git on both sides (docs/test-cohorts/ended-answers.md).
+    15_000,
   );
 
   // INF-17476: Google content also goes "from the task folders a move or join

@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { cardNavigationParts } from "@shared/cardParts";
 import type { Card } from "@shared/cards";
+import { acceptedValidation } from "@shared/liveValidation";
 import { describe, expect, it, vi } from "vitest";
 import {
   endTurn,
@@ -16,12 +17,21 @@ import {
   typedReview,
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import {
+  later as fixedHead,
+  head as oldHead,
+  scenario,
+} from "../../../tests/helpers/keyboardCloseValidation";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { DeviceOutOfReachError } from "../connection/connection";
+import { crewmateCardPicturesDir } from "../paths";
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
+import { keepValidationEvidence } from "../pi/validationEvidence";
 import type { CrewMachines } from "../placed/crewMachines";
 import { bindTool } from "../session/tools";
+import { validationCodeClearance } from "../tasks/liveValidation";
 import type { CrewmateSpec } from "./crewSession";
 import { IDLE_NUDGE_TEXT } from "./idleWakes";
 import { REVIEW_NEW_HEAD_NEXT, REVIEWER_IDLE_NEXT, reviewFindingsNext } from "./reportWakes";
@@ -855,3 +865,254 @@ describe("a review of plan-built work", () => {
     }
   });
 });
+
+for (const mode of ["initial assignment", "reassignment"] as const) {
+  it(`records fixed code and new proof separately from the earlier failure (${mode})`, async ({
+    annotate,
+  }) => {
+    const repo = gitRepo();
+    try {
+      const [builder, firstReviewer, replacement] = [
+        fakeCrewmate(),
+        fakeCrewmate(),
+        fakeCrewmate(),
+      ];
+      const { supervisor, tasks, repos, specs, workspace, paths } = setup(builder, {
+        crewmates: [firstReviewer, replacement],
+      });
+      const { repo: view } = await repos.setup({ kind: "adopt", path: repo.dir, name: repo.name });
+      repos.configure(view.id, { delivery: "direct-pr" });
+      const { taskId } = await supervisor.intake.commission({
+        title: "Fix keyboard focus",
+        intent: intentOf("Return focus to the message box when the card closes."),
+        repoId: view.id,
+        shape: { rigor_ask: "reviewed" },
+      });
+      await tick();
+      vi.mocked(workspace.branchHead).mockResolvedValue(oldHead);
+      const report = specs[0]?.onReport;
+      if (!report) throw new Error("The builder has no report tool.");
+      const validation = () => tasks.get(taskId)?.delivery?.liveValidation;
+      await report("The keyboard check is planned.", undefined, {
+        validation: {
+          kind: "plan",
+          previousRevision: 0,
+          reason: scenario.source,
+          scenarios: [scenario],
+        },
+      });
+      const evidenceDir = scratchDir("infinitary-keyboard-proof-");
+      const recordRun = async (head: string, result: "pass" | "fail") => {
+        const actual =
+          result === "pass"
+            ? "Focus returned to the message box."
+            : "Focus stayed in the closed card.";
+        const file = join(evidenceDir, `${result}.txt`);
+        writeFileSync(file, actual);
+        const recorded = await keepValidationEvidence(
+          {
+            kind: "run",
+            id: `keyboard-${result}`,
+            head,
+            scenarioRevision: 1,
+            completion: "complete",
+            verdict: result === "pass" ? "go" : "no-go",
+            reason: actual,
+            observations: [
+              {
+                scenario: scenario.id,
+                result,
+                live: true,
+                actual,
+                evidence: [result],
+                standIns: [],
+                unproven: [],
+                attempted: [],
+              },
+            ],
+            evidence: [{ id: result, path: file, description: actual }],
+          },
+          { taskId, worktree: repo.dir, evidenceDir, dir: crewmateCardPicturesDir(paths, taskId) },
+        );
+        return report(actual, undefined, { validation: recorded });
+      };
+      await recordRun(oldHead, "fail");
+      await reportTurn(builder, taskId, "The keyboard check ran on the original version.");
+      const startReview = () =>
+        supervisor.intake.commission({
+          title: "Review keyboard focus",
+          intent: intentOf("Review keyboard focus and its proof."),
+          shape: { review_of: taskId },
+        });
+      let { taskId: reviewId } = await startReview();
+      await tick();
+      let spec = 1;
+      let reviewer = firstReviewer;
+      const judge = (input: Parameters<typeof typedReview>[2]) => {
+        const reportReview = specs[spec]?.onReport;
+        if (!reportReview) throw new Error("The reviewer has no report tool.");
+        return reportReview(input.reason ?? "Reviewed keyboard focus.", undefined, {
+          validation: typedReview(tasks, reviewId, input),
+        });
+      };
+      for (const verdict of ["go", "inconclusive"] as const) {
+        await expect(async () => judge({ code: "clear", verdict })).rejects.toThrow(
+          /Run 1's own record rules out/,
+        );
+      }
+      await judge({
+        code: "findings",
+        verdict: "no-go",
+        findings: [
+          {
+            id: "focus",
+            severity: "error",
+            text: "Focus must return to the message box.",
+            action: "auto-fix",
+          },
+        ],
+      });
+      await reportTurn(reviewer, reviewId, "Focus must return to the message box.");
+      const failedRun = validation()?.runs[0];
+      const failedReview = validation()?.reviews[0];
+      expect(failedRun).toMatchObject({ head: oldHead, revision: 1, verdict: "no-go" });
+      expect(failedReview).toMatchObject({ head: oldHead, revision: 1, verdict: "no-go" });
+      expect(received(builder)).not.toContain("Run live proof once after this code review");
+
+      vi.mocked(workspace.branchHead).mockResolvedValue(fixedHead);
+      if (mode === "initial assignment") {
+        tasks.close(reviewId, { status: "dropped", reason: "cancelled", actor: "host" });
+        ({ taskId: reviewId } = await startReview());
+        reviewer = replacement;
+        spec = 2;
+      } else {
+        await supervisor.steer.steerCrewmate(reviewId, "Review the committed focus fix.");
+      }
+      await tick();
+      for (const input of [{ head: oldHead }, { revision: 1 }]) {
+        await expect(async () =>
+          judge({ code: "clear", verdict: "inconclusive", ...input }),
+        ).rejects.toThrow(/Judge only the version and evidence assigned to this review turn/);
+      }
+      await expect(async () => judge({ code: "clear", verdict: "go" })).rejects.toThrow(
+        /With no assigned evidence/,
+      );
+      expect(received(reviewer)).toContain(`head ${fixedHead} and revision 0`);
+      const findingsReceipt = await judge({
+        code: "findings",
+        verdict: "inconclusive",
+        findings: [
+          {
+            id: "keyboard-close-path",
+            severity: "warning",
+            text: "The keyboard close path may not restore focus.",
+            action: "auto-fix",
+          },
+        ],
+      });
+      expect(findingsReceipt).toContain("evidence revision 0");
+      await reportTurn(reviewer, reviewId, "The keyboard close path may not restore focus.");
+      const fixedFindings = validation()?.reviews.at(-1);
+      expect(fixedFindings).toMatchObject({
+        head: fixedHead,
+        revision: 0,
+        code: "findings",
+        verdict: "inconclusive",
+      });
+      const proofHandoffsBeforeClearance =
+        received(builder).match(/Run live proof once after this code review/g)?.length ?? 0;
+      expect(proofHandoffsBeforeClearance).toBe(0);
+      await reportTurn(
+        builder,
+        taskId,
+        "The keyboard close path calls the same focus restoration.",
+      );
+      await tick();
+      const receipt = await judge({
+        code: "clear",
+        verdict: "inconclusive",
+        head: fixedHead,
+        revision: 0,
+        reason: "The fixed version still needs its keyboard check.",
+      });
+      expect(receipt).toContain("evidence revision 0");
+      await reportTurn(reviewer, reviewId, "The fixed version still needs its keyboard check.");
+      expect(validation()?.reviews.at(-1)).toMatchObject({
+        head: fixedHead,
+        revision: 0,
+        code: "clear",
+        verdict: "inconclusive",
+        scenarioRevision: 1,
+      });
+      expect(validation()?.runs).toEqual([failedRun]);
+      expect(validation()?.reviews[0]).toEqual(failedReview);
+      expect(validationCodeClearance(validation(), fixedHead)?.code).toBe("clear");
+      expect(acceptedValidation(validation(), fixedHead).ready).toBe(false);
+      expect(received(builder).match(/Run live proof once after this code review/g)).toHaveLength(
+        1,
+      );
+
+      expect(tasks.get(reviewId)?.status).toBe("active");
+
+      const waiting = validation()?.reviews.at(-1);
+      const runReceipt = await recordRun(fixedHead, "pass");
+      expect(runReceipt).toContain("evidence revision 2");
+      await reportTurn(builder, taskId, "The keyboard check passed on the fixed version.");
+      await tick();
+      expect(received(reviewer)).toContain(`head ${fixedHead} and revision 2`);
+      const proofReceipt = await judge({
+        code: "clear",
+        verdict: "go",
+        head: fixedHead,
+        revision: 2,
+        reason: "The fixed version returned focus to the message box.",
+      });
+      expect(proofReceipt).toContain("evidence revision 2");
+      await reportTurn(reviewer, reviewId, "The fixed version's keyboard proof passes.");
+      expect(validation()?.runs[0]).toEqual(failedRun);
+      expect(validation()?.reviews[0]).toEqual(failedReview);
+      expect(validation()?.reviews.at(-1)).toMatchObject({
+        head: fixedHead,
+        revision: 2,
+        code: "clear",
+        verdict: "go",
+      });
+      expect(acceptedValidation(validation(), fixedHead).ready).toBe(true);
+      const handoffs = received(builder).match(/Run live proof once after this code review/g);
+      expect(handoffs).toHaveLength(1);
+      await annotate(
+        JSON.stringify({
+          mode,
+          receipts: [findingsReceipt, receipt, runReceipt, proofReceipt],
+          priorRun: {
+            head: failedRun?.head,
+            revision: failedRun?.revision,
+            verdict: failedRun?.verdict,
+            result: failedRun?.observations[0]?.result,
+          },
+          priorRunUnchanged: JSON.stringify(failedRun) === JSON.stringify(validation()?.runs[0]),
+          priorReviewUnchanged:
+            JSON.stringify(failedReview) === JSON.stringify(validation()?.reviews[0]),
+          waiting: waiting && {
+            head: waiting.head,
+            revision: waiting.revision,
+            code: waiting.code,
+            verdict: waiting.verdict,
+          },
+          proofHandoffsBeforeClearance,
+          proofHandoffs: handoffs?.length,
+          reviews: validation()?.reviews.map(({ head, revision, code, verdict }) => ({
+            head,
+            revision,
+            code,
+            verdict,
+          })),
+          finalAcceptance: acceptedValidation(validation(), fixedHead),
+        }),
+        "host-review",
+      );
+    } finally {
+      repo.dispose();
+    }
+  });
+}

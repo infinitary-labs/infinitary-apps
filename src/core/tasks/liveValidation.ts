@@ -19,6 +19,7 @@ import {
   standingGap,
   unprovenRequired,
   type ValidationAllowance,
+  type ValidationAssignment,
   type ValidationObservation,
   type ValidationPermission,
   type ValidationRequest,
@@ -27,6 +28,7 @@ import {
   type ValidationScenario,
   validationEffectActsAt,
   validationRevision,
+  validationRunForReview,
   validationScenarioSchema,
   validationStateRevision,
   verdictContradiction,
@@ -48,7 +50,10 @@ function reviewVerdictProblem(
   verdict: ValidationRun["verdict"],
 ): string | undefined {
   const scenarios = scenariosOfRun(state, run);
-  const problem = verdictContradiction(verdict, run, scenarios);
+  const problem =
+    verdictContradiction(verdict, run, scenarios) ??
+    // i18n-exempt: served only to the reviewer as a report tool refusal
+    (run.verdict === "no-go" && verdict !== "no-go" ? "A no-go run remains no-go." : undefined);
   if (!problem) return undefined;
   const ruled = `${problem} Run ${run.revision}'s own record rules out ${verdict}, so a review of it cannot record it either; record the verdict that run can carry.`;
   if (verdict !== "go" || run.observations.some((item) => item.result === "fail")) return ruled;
@@ -156,13 +161,7 @@ export function recordValidation(
     deviceId: string | null;
     at: number;
     reviewer?: string;
-    assignment?: {
-      head: string;
-      revision: number;
-      scenarioRevision: number;
-      stateRevision?: number;
-      effects: string[];
-    };
+    assignment?: ValidationAssignment;
     decision?: { offer: string; lifecycle?: string };
     /** Current directions, standing override and kept yeses for this task. */
     allowances?: readonly (ValidationAllowance & Pick<CaptainAllowance, "words">)[];
@@ -311,7 +310,13 @@ export function recordValidation(
         fail(
           "Code findings needs a finding that blocks (error, warning or ask-user); report code clear and keep the notes as findings.",
         );
-      const judged = state.runs.find((run) => run.revision === input.revision);
+      const judged = validationRunForReview(state, input.head, input.revision);
+      if (!judged && input.revision !== 0)
+        // i18n-exempt: served only to the reviewer as a report tool refusal
+        fail("The assigned evidence cannot be judged at this commit. Request a fresh review turn.");
+      if (!judged && input.verdict !== "inconclusive")
+        // i18n-exempt: served only to the reviewer as a report tool refusal
+        fail("With no assigned evidence (revision 0), record verdict inconclusive.");
       if (judged) {
         const problem = reviewVerdictProblem(state, judged, input.verdict);
         if (problem) fail(problem);
@@ -322,6 +327,9 @@ export function recordValidation(
         at: context.at,
         scenarioRevision: assigned.scenarioRevision,
         stateRevision: assigned.stateRevision ?? 0,
+        ...(assigned.latestRunRevision !== undefined
+          ? { latestRunRevision: assigned.latestRunRevision }
+          : {}),
       });
       break;
     }
@@ -1000,11 +1008,14 @@ function currentReview(
   state: LiveValidation | undefined,
   head: string,
 ): ValidationReview | undefined {
+  const revision = validationRunForReview(state, head)?.revision ?? 0;
+  const latest = validationRevision(state);
   return state?.reviews.findLast(
     (review) =>
       review.head === head &&
-      review.revision === validationRevision(state) &&
-      review.scenarioRevision === state.scenarioRevision,
+      review.revision === revision &&
+      review.scenarioRevision === state.scenarioRevision &&
+      (review.latestRunRevision ?? review.revision) === latest,
   );
 }
 

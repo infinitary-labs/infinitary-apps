@@ -6,6 +6,7 @@ import {
   proofAwaitingReader,
   proofReadHold,
   runWithCarried,
+  validationAssignment,
 } from "@shared/liveValidation";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { presentationValidation } from "@shared/presentationValidation";
@@ -25,7 +26,12 @@ import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { pipelineAttestationSection } from "../forge/pipelineAttestation";
 import { presentationMarkdownText } from "../forge/presentationText";
 import { validationCard, validationMarkdown } from "../forge/presentationValidation";
-import { decideValidation, recordValidation, validationCodeClearance } from "./liveValidation";
+import {
+  decideValidation,
+  earlyPublication,
+  recordValidation,
+  validationCodeClearance,
+} from "./liveValidation";
 
 // INF-125's accepted plan: proof is exact-version, while a captain's exception covers the unchanged gap.
 describe("Careful's accepted live-validation contract", () => {
@@ -48,6 +54,182 @@ describe("Careful's accepted live-validation contract", () => {
     );
     expect(validationCodeClearance(changed, head)).toBeUndefined();
   });
+
+  it("judges only the assigned run across two commits without substituting older success", () => {
+    const planned = plan();
+    const passed = run(planned, later, false, "earlier-success");
+    const observation = passed.runs[0]?.observations[0];
+    const proof = passed.runs[0];
+    if (!proof || !observation) throw new Error("The fixture must demonstrate one scenario.");
+    const failed = recordValidation(
+      passed,
+      {
+        ...proof,
+        id: "latest-failure",
+        head,
+        verdict: "no-go",
+        observations: [{ ...observation, result: "fail", actual: "Focus stayed in the card." }],
+      },
+      { ...ctx, at: 2 },
+    );
+    const states = [
+      { state: planned, at: head, revision: 0 },
+      { state: planned, at: later, revision: 0 },
+      { state: passed, at: later, revision: 1 },
+      { state: passed, at: head, revision: 1 },
+      { state: failed, at: head, revision: 2 },
+      { state: failed, at: later, revision: 0 },
+    ];
+    for (const { state, at, revision } of states) {
+      expect(validationAssignment(state, at)).toMatchObject({
+        head: at,
+        revision,
+        scenarioRevision: 1,
+        stateRevision: state.stateRevision,
+      });
+    }
+    expect(acceptedValidation(passed, head).ready).toBe(false);
+    expect(acceptedValidation(review(passed, head), head).ready).toBe(true);
+    expect(acceptedValidation(review(passed, head, { verdict: "inconclusive" }), head).ready).toBe(
+      false,
+    );
+    expect(() => review(failed, later)).toThrow("Request a fresh review turn");
+    const sameFiles = () => true;
+    expect(acceptedValidation(failed, later, sameFiles)).toMatchObject({
+      ready: false,
+      by: "crewmate",
+    });
+    expect(proofAwaitingReader(failed, later, sameFiles)).toBeUndefined();
+    expect(proofAwaitingReader(failed, head)).toEqual({ run: 2, head });
+
+    const codeOnly = review(planned, later).reviews[0];
+    if (!codeOnly) throw new Error("The fixture must record code clearance.");
+    const assigned = validationAssignment(failed, later);
+    const nextFailure = recordValidation(
+      failed,
+      {
+        ...proof,
+        id: "next-failure",
+        head,
+        verdict: "no-go",
+        observations: [{ ...observation, result: "fail", actual: "Focus stayed in the card." }],
+      },
+      { ...ctx, at: 3 },
+    );
+    const submit = (state: LiveValidation, assignment = assigned) =>
+      recordValidation(state, codeOnly, {
+        ...ctx,
+        head: later,
+        at: 4,
+        reviewer: "reviewer",
+        assignment,
+      });
+    const delayed = submit(nextFailure);
+    expect(delayed.reviews.at(-1)).toMatchObject({ head: later, revision: 0, code: "clear" });
+    expect(validationCodeClearance(delayed, later)).toBeUndefined();
+    const current = submit(delayed, validationAssignment(delayed, later));
+    expect(validationCodeClearance(current, later)?.code).toBe("clear");
+    expect(acceptedValidation(current, later).ready).toBe(false);
+    expect(validationCodeClearance(run(current, later, false, "new-proof"), later)).toBeUndefined();
+  });
+
+  it.for(["diagnostic", "effect", "publication"] as const)(
+    "refuses to start an approved %s under a delayed revision-zero review",
+    async (kind, { annotate }) => {
+      const publication = { repoId: "disposable-repo", branch: "inf/keyboard-focus" };
+      const fixed = { ...ctx, head: later, publication };
+      const finding = {
+        id: "focus",
+        severity: "warning",
+        action: "auto-fix",
+        text: "Check where focus returns after closing the card.",
+      } as const;
+      const diagnostic = kind === "diagnostic";
+      const opening = kind === "publication";
+      const code = diagnostic ? { code: "findings" as const, findings: [finding] } : {};
+      const request = {
+        kind: "effect" as const,
+        id: kind,
+        head: later,
+        scenario: scenario.id,
+        action: "Record the keyboard check on a test branch.",
+        destination: "Disposable test repository",
+        audience: "Test collaborator",
+        visibility: "others" as const,
+        persistent: true,
+        purpose: "Observe focus recovery.",
+        lastingEffects: "One test branch.",
+        cleanup: "Delete the test branch.",
+        access: "Disposable test identity",
+        preChange: false,
+        prerequisitePublication: opening,
+        ...(opening ? { publication } : {}),
+        ...(diagnostic ? { diagnosticFor: finding.id } : {}),
+      };
+      const asked = recordValidation(
+        review(plan(), later, code),
+        { kind: "request", request },
+        fixed,
+      );
+      const cleared = review(asked, later, code);
+      const report = cleared.reviews.at(-1);
+      if (!report) throw new Error("The fixture must record the effect review.");
+      const approved = approve(cleared, request.id, later);
+      const assignment = validationAssignment(approved, later);
+      const proof = run(plan()).runs[0];
+      const observation = proof?.observations[0];
+      if (!proof || !observation) throw new Error("The fixture must demonstrate one scenario.");
+      const failed = recordValidation(
+        approved,
+        {
+          ...proof,
+          id: "old-failure",
+          verdict: "no-go",
+          observations: [{ ...observation, result: "fail", actual: "Focus stayed in the card." }],
+        },
+        { ...ctx, at: 4 },
+      );
+      const submit = (state: LiveValidation, assigned: typeof assignment) =>
+        recordValidation(state, report, {
+          ...fixed,
+          at: 5,
+          reviewer: "reviewer",
+          assignment: assigned,
+        });
+      const start = (state: LiveValidation) =>
+        recordValidation(
+          state,
+          { kind: "effect-state", request: request.id, state: "started", evidence: "Begin." },
+          fixed,
+        ).permissions[0]?.state;
+      const delayed = submit(failed, assignment);
+      expect(delayed.reviews.at(-1)).toMatchObject({ head: later, revision: 0 });
+      expect(delayed.permissions[0]?.state).toBe("approved");
+      let refusal: string | undefined;
+      try {
+        start(delayed);
+      } catch (error) {
+        if (!(error instanceof Error)) throw error;
+        refusal = error.message;
+      }
+      expect(refusal).toContain(
+        opening ? "The reviewer must clear the code" : "clear this exact action",
+      );
+      const fresh = submit(delayed, validationAssignment(delayed, later));
+      const freshState = start(fresh);
+      expect(freshState).toBe("started");
+      if (opening) {
+        expect(earlyPublication(delayed, later, false, publication)).toBeUndefined();
+        expect(earlyPublication(fresh, later, false, publication)?.request.id).toBe(request.id);
+      }
+      if (diagnostic) {
+        const next = { kind: "request" as const, request: { ...request, id: "next-diagnostic" } };
+        expect(() => recordValidation(delayed, next, fixed)).toThrow("holds no such finding focus");
+        expect(recordValidation(fresh, next, fixed).permissions).toHaveLength(2);
+      }
+      await annotate(JSON.stringify({ kind, refusal, freshState }), "host-review");
+    },
+  );
 
   it("holds missing proof, omitted coverage, a new version and new evidence until the exact pair is reviewed", () => {
     const planned = plan();

@@ -1,6 +1,6 @@
 import {
   validationAssignment,
-  validationRevision,
+  validationRunForReview,
   validationStateRevision,
 } from "@shared/liveValidation";
 import { isHostAssessment } from "@shared/planCritique";
@@ -87,16 +87,18 @@ export class ReviewReads {
     )
       return undefined;
     const head = builder.delivery?.reviewSha;
+    const validation = builder.delivery?.liveValidation;
+    const target = currentHead ?? head;
     return {
       key: open.key || open.id,
       verdict,
       ...(head ? { head } : {}),
-      ...(builder.delivery?.liveValidation
+      ...(validation && target
         ? {
             evidenceRevision: open.delivery?.validationAssignment?.revision ?? 0,
-            currentEvidenceRevision: validationRevision(builder.delivery.liveValidation),
+            currentEvidenceRevision: validationAssignment(validation, target).revision,
             stateRevision: open.delivery?.validationAssignment?.stateRevision ?? 0,
-            currentStateRevision: validationStateRevision(builder.delivery.liveValidation),
+            currentStateRevision: validationStateRevision(validation),
           }
         : {}),
     };
@@ -196,7 +198,14 @@ export class ReviewReads {
       const kept = restarted ? renderKeptAppToolMentions(review.prompt) : "";
       return kept ? { text: kept } : undefined;
     }
-    if (firstAssignment && !restarted && facts.headSha === review.delivery?.headSha)
+    const previousRevision = review.delivery?.validationAssignment?.revision ?? 0;
+    if (
+      firstAssignment &&
+      !restarted &&
+      facts.headSha === review.delivery?.headSha &&
+      (previousRevision === 0 ||
+        validationRunForReview(builder.delivery?.liveValidation, facts.headSha, previousRevision))
+    )
       return this.briefedRead(review, builder, facts);
     const approval = currentCarefulApproval(builder);
     if (

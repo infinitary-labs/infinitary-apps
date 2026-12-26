@@ -66,7 +66,6 @@ export const LINES_PASS = {
         title: "Reproduce issue #401",
         status: "active",
         priority: 1,
-        parent: "ROUND",
       },
       {
         alias: "R402",
@@ -74,7 +73,6 @@ export const LINES_PASS = {
         title: "Reproduce issue #402",
         status: "open",
         priority: 1,
-        parent: "ROUND",
         startPolicy: "on-request",
       },
       {
@@ -200,7 +198,6 @@ export const LINES_PASS = {
         title: "Reproduce issue #501",
         status: "active",
         priority: 1,
-        parent: "ROUND",
       },
       {
         alias: "R502",
@@ -208,7 +205,6 @@ export const LINES_PASS = {
         title: "Reproduce issue #502",
         status: "open",
         priority: 1,
-        parent: "ROUND",
       },
       { alias: "R599", key: "INF-4", title: "Reproduce issue #599", status: "open", priority: 1 },
     ],

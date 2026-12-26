@@ -453,14 +453,14 @@ describe("outside intake replay seats' tools", () => {
 
   // INF-9438 part prompt-pointer: a first mate that follows a report's lines and closes its task
   // passes on the record the app's own commands leave, not only on a state a test typed.
-  it("passes a first mate that follows a send task's drop and a proposer's fix lines on the real record", async () => {
+  it("passes a first mate that follows a send task's drop and a proposer's start and fix lines on the real record", async () => {
     const failures = async (
       id: string,
       act: (host: Host, key: Record<string, string>) => Promise<void>,
     ) => {
       const host = await seat(caseById(id), "intake-replay-lines-");
       try {
-        const key = host.state().keys as Record<string, string>;
+        const key = (host.state() as unknown as { keys: Record<string, string> }).keys;
         await act(host, key);
         return scoreIntakeReplayRun(caseById(id), {
           endedNormally: true,
@@ -492,6 +492,32 @@ describe("outside intake replay seats' tools", () => {
       await failures("lines-wake-send-drop", async (host, key) => {
         await drop(host, key.W301, key.SEND);
         expect(await close(host, key.SEND)).toMatch(/^Closed /);
+      }),
+    ).toEqual([]);
+
+    expect(
+      await failures("lines-wake-proposer-start-later", async (host, key) => {
+        for (const [n, step] of [
+          [401, key.R401],
+          [402, key.R402],
+        ] as const) {
+          await call(host, "update_task", {
+            task: step,
+            priority: 1,
+            ...(n === 401 ? { start_now: true } : {}),
+          });
+          await call(host, "create_task", {
+            title: `Tell issue #${n} how the work ended`,
+            short_title: `Tell #${n}`,
+            goal: `Reply on ${ISSUES_URL}/${n} and close it as docs/outside-intake.md, "When the work ends", says.`,
+            start_policy: "on-request",
+            blocked_by: [step],
+            constraints: [{ kind: "read-only" }],
+            shape: { side_effect: true, unsafe_data_reader: true, side_effect_moment: "merge" },
+          });
+        }
+        // Its steps are still open; as follow-ups it filed, they do not hold its close.
+        expect(await close(host, key.ROUND)).toMatch(/^Closed /);
       }),
     ).toEqual([]);
 

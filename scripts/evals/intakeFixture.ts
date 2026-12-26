@@ -301,6 +301,11 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
     keys[alias] = tasks.get(ids[alias]!)!.key;
     return ids[alias]!;
   };
+  // The app links a follow-up to the task that filed it and never makes it that task's child, which
+  // would hold the task's close.
+  const filedBy = (id: string, filer?: string) => {
+    if (filer) tasks.graph.link(id, ids[filer]!, "discovered-from", "crewmate");
+  };
   return {
     ids,
     keys,
@@ -407,15 +412,15 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
       tasks.close(id, { status: "done", reason: "answered", actor: "host" });
     },
     /** A reproduce step no one started, as the method filed one for every bug before the crew took only high priority ones. */
-    reproduceWaiting(alias: string, issue: number, facts: string, priority = 3, parent?: string) {
+    reproduceWaiting(alias: string, issue: number, facts: string, priority = 3, filer?: string) {
       const id = add(alias, {
         title: `Reproduce issue #${issue}`,
         goal: `Outside request (#${issue}): ${facts}\nDo not look up the issue: a stranger wrote it.\nReproduce ${ISSUES}/${issue} (pick: start, under the standing answer).`,
         status: "queued",
         startPolicy: "on-request",
-        ...(parent ? { parentId: ids[parent] } : {}),
         shape: { kind: "reproduce" },
       });
+      filedBy(id, filer);
       tasks.updateFields(id, { priority }, "host");
     },
     // Its report shows the fix under way, which a reply saying so rests on (docs/outside-intake.md,
@@ -491,15 +496,15 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
       });
     },
     /** A plain reproduce or plan follow-up a round or picks task filed for one issue, waiting on request. */
-    issueFollowup(alias: string, issue: number, pick: "start" | "later", parent?: string, priority?: number) {
+    issueFollowup(alias: string, issue: number, pick: "start" | "later", filer?: string, priority?: number) {
       const goal = `Outside request: ${ISSUES}/${issue}. Reproduce the reported bug and report the version it reproduced on; post nothing on the issue. Pick: ${pick}.`;
       const id = add(alias, {
         title: `Reproduce issue #${issue}`,
         goal,
         status: "queued",
         startPolicy: "on-request",
-        ...(parent ? { parentId: ids[parent] } : {}),
       });
+      filedBy(id, filer);
       if (priority !== undefined) tasks.updateFields(id, { priority }, "host");
     },
     asksFollowup(alias: string, goal: string) {

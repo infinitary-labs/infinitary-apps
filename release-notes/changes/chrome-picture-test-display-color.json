@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "chrome-picture-test-display-color",
+      "reason": "Corrects a test of the installed Chrome's pictures that failed on Macs whose display color profile rounds a color differently; app behavior is unchanged."
+    }
+  ]
+}

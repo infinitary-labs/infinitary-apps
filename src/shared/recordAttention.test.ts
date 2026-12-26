@@ -590,9 +590,9 @@ describe("a closed task's line", () => {
         },
       });
       expect(line("de", onWord)).toEqual([
-        { text: "Abgeschlossen auf dein Wort hin " },
+        { text: "Abgeschlossen auf dein Wort hin (" },
         { at },
-        { text: "." },
+        { text: ")." },
       ]);
       expect(line("ja", onWord)).toEqual([
         { text: "あなたの言葉を受けて完了 " },
@@ -635,9 +635,9 @@ describe("a closed task's line", () => {
         { text: "." },
       ]);
       expect(line("de", carried)).toEqual([
-        { text: "Erledigt durch DEMO-51, geschlossen " },
+        { text: "Erledigt durch DEMO-51, " },
         { at },
-        { text: "." },
+        { text: " geschlossen." },
       ]);
     });
 

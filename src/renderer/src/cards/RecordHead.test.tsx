@@ -5,6 +5,8 @@
 import type { TaskCostView } from "@shared/costLimit";
 import { DELIVERY_BASIS_WORDS, deliveryFactsLabel } from "@shared/deliveryFacts";
 import { inLanguage } from "@shared/i18n/current";
+import { isPseudoLanguage } from "@shared/i18n/languages";
+import { CATALOG_LANGUAGES } from "@shared/i18n/messages.generated";
 import { said, saidLine } from "@shared/i18n/said";
 import type { TaskDetail } from "@shared/tasks";
 import { ElementType, parseDocument } from "htmlparser2";
@@ -264,6 +266,51 @@ describe("the head above the goal", () => {
     );
     const link = line?.children?.find((child) => child.attribs?.href);
     expect([link?.attribs?.href, textOf(link)]).toEqual([url, "Pull Request #57"]);
+  });
+
+  // INF-17311's goal, as above. A short age in German ends in a period of its
+  // own (`46 Min.`), so a sentence that ended on it read `vor 46 Min..`.
+  it("ends the line in one period whichever way the language shortens the time", () => {
+    const at = now - 46 * 60_000;
+    const closes: Partial<TaskDetail>[] = [
+      { closedReason: "merged" },
+      {
+        closedReason: "finished",
+        closing: { at, onWord: true, note: "finished on the captain's word" },
+      },
+      {
+        closedReason: "superseded",
+        closing: {
+          at,
+          note: "Carried on by DEMO-51",
+          noteSaid: { m: "feedCarriedOnBy", a: { key: "DEMO-51" } },
+        },
+      },
+    ];
+    const lines = (language: string) =>
+      inLanguage(language, () =>
+        closes.map((close) =>
+          textOf(
+            find(
+              renderToStaticMarkup(
+                <RecordAttention
+                  detail={task({ status: "done", activity: null, closedAt: at, ...close })}
+                  onOpenChange={() => {}}
+                />,
+              ),
+              "data-record-context",
+            ),
+          ),
+        ),
+      );
+    expect(lines("de")).toEqual([
+      "Zusammengeführt (vor 46 Min.).",
+      "Abgeschlossen auf dein Wort hin (vor 46 Min.).",
+      "Fortgeführt von DEMO-51, vor 46 Min. geschlossen.",
+    ]);
+    for (const language of CATALOG_LANGUAGES)
+      if (!isPseudoLanguage(language))
+        for (const line of lines(language)) expect(line).toMatch(/[^.。][.。]$/);
   });
 
   // INF-17283: "In every language, the desktop task record's Delivered row

@@ -4778,11 +4778,11 @@
 "recordClosedLandedFastForward" = "in den Hauptbranch zusammengeführt (Fast-Forward)";
 "recordClosedLandedMerge" = "in den Hauptbranch zusammengeführt (Merge-Commit)";
 "recordClosedLandedPr" = "in den Hauptbranch zusammengeführt (Pull Request)";
-"recordClosedLineAt" = "%2$@ %1$@.";
+"recordClosedLineAt" = "%2$@ (%1$@).";
 "recordClosedLineBranch" = "Branch %1$@";
-"recordClosedLineCarried" = "%2$@, geschlossen %1$@.";
+"recordClosedLineCarried" = "%2$@, %1$@ geschlossen.";
 "recordClosedLineChecksPassed" = "%1$@ Die Überprüfungen waren erfolgreich.";
-"recordClosedLineMerged" = "Zusammengeführt %1$@.";
+"recordClosedLineMerged" = "Zusammengeführt (%1$@).";
 "recordClosedLineMergedBranch" = "Zusammengeführt %1$@ als %2$@.";
 "recordClosedLineMergedPullRequest" = "Zusammengeführt %1$@ als %2$@.";
 "recordClosedLineOnWord" = "%1$@ auf dein Wort hin";

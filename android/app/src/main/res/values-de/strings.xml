@@ -5553,11 +5553,11 @@
     <string name="recordClosedLandedFastForward">in den Hauptbranch zusammengeführt (Fast-Forward)</string>
     <string name="recordClosedLandedMerge">in den Hauptbranch zusammengeführt (Merge-Commit)</string>
     <string name="recordClosedLandedPr">in den Hauptbranch zusammengeführt (Pull Request)</string>
-    <string name="recordClosedLineAt">%2$s %1$s.</string>
+    <string name="recordClosedLineAt">%2$s (%1$s).</string>
     <string name="recordClosedLineBranch">Branch %1$s</string>
-    <string name="recordClosedLineCarried">%2$s, geschlossen %1$s.</string>
+    <string name="recordClosedLineCarried">%2$s, %1$s geschlossen.</string>
     <string name="recordClosedLineChecksPassed">%1$s Die Überprüfungen waren erfolgreich.</string>
-    <string name="recordClosedLineMerged">Zusammengeführt %1$s.</string>
+    <string name="recordClosedLineMerged">Zusammengeführt (%1$s).</string>
     <string name="recordClosedLineMergedBranch">Zusammengeführt %1$s als %2$s.</string>
     <string name="recordClosedLineMergedPullRequest">Zusammengeführt %1$s als %2$s.</string>
     <string name="recordClosedLineOnWord">%1$s auf dein Wort hin</string>

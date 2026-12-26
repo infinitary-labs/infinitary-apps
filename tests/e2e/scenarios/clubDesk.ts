@@ -1,5 +1,5 @@
 import { WRITE_ANSWERED_LEAD } from "../../../src/core/orchestrator/deliveryWakes";
-import type { Scenario } from "../mockProvider";
+import type { Scenario, ScenarioAnswer } from "../mockProvider";
 import { providerMessages, sinceLastUser } from "../providerRequest";
 import type { StandInCall } from "./mcpNotes";
 
@@ -98,7 +98,7 @@ export function clubDeskFirstmate(seen: ClubDeskSeen): Scenario {
         if (current.results.length === 0) seen.wakes.push(current.user);
         return { text: "The desk has your answers." };
       }
-      const call = ({ action, input, reason }: StandInCall, replaces?: string) => ({
+      const call = ({ action, input, reason }: StandInCall, replaces?: string): ScenarioAnswer => ({
         calls: [
           {
             name: "use_integration",

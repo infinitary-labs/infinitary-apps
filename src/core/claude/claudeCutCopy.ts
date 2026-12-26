@@ -25,7 +25,6 @@ export type CutCopy = {
   text: string;
   /** How many lines came from the original: the ones a reader of both has already read. */
   lines: number;
-  tally: CutTally;
 };
 
 const BOUNDARY = Buffer.from('"subtype":"compact_boundary"');
@@ -66,7 +65,7 @@ export function cutCopyOf(transcript: Buffer, from: string, to: string): CutCopy
   const text = lines
     .map((line) => `${line.replaceAll(`"sessionId":"${from}"`, `"sessionId":"${to}"`)}\n`)
     .join("");
-  return { text, lines: lines.length, tally };
+  return { text, lines: lines.length };
 }
 
 function linesOf(bytes: Buffer): string[] {

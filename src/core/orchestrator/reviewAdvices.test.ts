@@ -231,6 +231,21 @@ describe("Advise on a Review finding card", () => {
     );
   });
 
+  it("shows the advice of an earlier version too when the reviewer closed without hearing it", async () => {
+    const h = await reviewedFinding();
+    h.press();
+    await h.briefed();
+    await h.emit({ ...FINDING_CARD, body: FINDING_CARD.body.replace("first two.", "morning's.") });
+    await endTurn(h.reviewer, h.reviewId, "Revised the card.");
+    await h.closeReview();
+    await h.verdict();
+    expect(h.stacked()).toBe(true);
+    const body = h.shown()?.body ?? "";
+    expect(body).toContain(m.cardReviewAdviceEarlier({ model: BENCH_MODEL }));
+    expect(body).toContain(m.cardReviewAdviceBlock({ model: BENCH_MODEL }));
+    expect(body).toContain("It fixes the days the board is wrong and changes nothing else.");
+  });
+
   it("comes back at the two-hour bound when nothing else brings it", async () => {
     const h = await reviewedFinding();
     h.press();

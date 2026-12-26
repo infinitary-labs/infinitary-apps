@@ -435,6 +435,8 @@ as it keeps its card;
 with no reviewer left to answer,
 the card shows the advice unchanged in a block at the body's end,
 where a new option is chosen by writing it in.
+It does so for advice on an earlier version too when the reviewer closed without hearing it (no `toldAt`);
+a revision after the reviewer heard it is their answer, so the card shows only the line.
 The builder's close ends the advice with the card.
 
 The card carries one Advice line once the captain pressed Advise,

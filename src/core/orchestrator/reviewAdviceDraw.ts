@@ -181,7 +181,8 @@ export function drawnWithAdvice<
 >(card: C, advice: ReviewAdvice, reviewerClosed: boolean): C {
   const { run, version } = advice;
   const authored = card.body.replace(ADVICE_BLOCK, "").replace(ADVICE_LINE, "");
-  const unanswered = reviewerClosed && run?.version === version;
+  // A revision after the reviewer heard the advice is their answer to it; one before it is not.
+  const unanswered = reviewerClosed && (run?.version === version || run?.toldAt === undefined);
   const drawn = [
     ...(unanswered ? [adviceBlock(run, askedQuestions({ ...card, body: authored }))] : []),
     adviceLine(run, version),

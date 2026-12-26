@@ -269,13 +269,19 @@ internal fun CardDeck(
     // comes sooner builds it at the touch.
     val next = under.firstOrNull()
     val nextBuilt = if (built.first == next?.id) built.second else DeckBuilt.Edge
+    // How often a touch or a turn said what stays whole. The preparing below ends only when the deck draws again, so its
+    // next step can still run after one: it would take the page from the card Undo flies back over, which went empty.
+    val claims = remember { intArrayOf(0) }
+    fun staysWhole(id: String) { claims[0]++; built = id to DeckBuilt.Whole }
     LaunchedEffect(next?.id, moving) {
         val id = next?.id ?: return@LaunchedEffect
         if (moving || nextBuilt == DeckBuilt.Whole) return@LaunchedEffect
+        val claim = claims[0]
         delay(DECK_SETTLES_MS)
+        if (claims[0] != claim) return@LaunchedEffect
         built = id to DeckBuilt.Page
         repeat(2) { withFrameNanos {} }
-        built = id to DeckBuilt.Whole
+        if (claims[0] == claim) built = id to DeckBuilt.Whole
     }
 
     fun move(to: Float, done: () -> Unit = {}) {
@@ -295,7 +301,7 @@ internal fun CardDeck(
         jobs[0]?.cancel()
         begins()
         grab = DeckGrab(under.map { it.id }, stage.map { it.id })
-        next?.let { built = it.id to DeckBuilt.Whole }
+        next?.let { staysWhole(it.id) }
         notSent = null; reason = null
     }
 
@@ -326,7 +332,7 @@ internal fun CardDeck(
     SideEffect { bridge.flush = ::flush }
 
     /** The card on screen makes way for another: it keeps the page it has, wherever the deck puts it next. */
-    fun makesWay(to: String) { shownId?.takeIf { it != to }?.let { built = it to DeckBuilt.Whole } }
+    fun makesWay(to: String) { shownId?.takeIf { it != to }?.let(::staysWhole) }
 
     fun undo(): Boolean {
         val effect = hold.undo() as? PhoneSwipeHold.Effect.Undone ?: return false

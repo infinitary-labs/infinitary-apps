@@ -145,6 +145,24 @@ class PhoneSwipeDrawsTest : PhoneScreenFixture() {
         assertEquals("only the card that came back is made", listOf("page:c-1", "body:c-1"), drawn.filter { ':' in it })
     }
 
+    /** The bug: a step of preparing the next card ran after the press of Undo, and the card on screen went empty again. */
+    @Test fun undoAsTheNextCardIsPreparedKeepsTheCardOnScreenDrawn() {
+        joined(cards = 5)
+        val landed = LANDING_FRAMES - PhoneSwipeDecideMotion.FLY_MS / FRAME_MS
+        val settled = DECK_SETTLES_MS.toInt() / FRAME_MS - landed
+        for (late in settled - 8..settled + 8) {
+            swipe("c-1")
+            frames(late) { false }
+            compose.onNodeWithTag("swipe-undo").performClick()
+            frames(LANDING_FRAMES) {
+                compose.onNodeWithTag("card-c-2", useUnmergedTree = true).assertExists("Undo $late frames on: the card on screen went as the held one flew back")
+                false
+            }
+            assertEquals("c-1", shown)
+            rest()
+        }
+    }
+
     @Test fun aCardArrivingMidSwipeWaitsUntilTheNextCardIsInPlace() {
         joined(cards = 4)
         val arrival = card()

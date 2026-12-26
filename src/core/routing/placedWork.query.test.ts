@@ -50,10 +50,24 @@ it("reads each task's newest route once, however often the task was routed", () 
     { provider: "anthropic-claude", model: "model-39", level: "medium", cost: 2 },
   ]);
 
-  // A subquery run again at every route costs the square of a task's routes.
-  for (const sql of [PLACED_WORK_SQL, FINISHED_WORK_SQL]) {
-    const values = sql === FINISHED_WORK_SQL ? [0, at] : [];
-    const plan = db.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...values) as { detail: string }[];
-    expect(plan.map(({ detail }) => detail).filter((d) => d.includes("CORRELATED"))).toEqual([]);
+  // Reading a task's routes again at each of them costs their square (#2467), so
+  // count the decisions each read visits. SQLite finds a temporary view before
+  // the table it is named after.
+  let visited = 0;
+  db.function("visit", () => {
+    visited += 1;
+    return 1;
+  });
+  db.exec("CREATE TEMP VIEW decisions AS SELECT * FROM main.decisions WHERE visit()");
+  const routes = 40 + 1 + 2;
+  for (const read of [
+    () => db.prepare(PLACED_WORK_SQL).all(),
+    () => db.prepare(FINISHED_WORK_SQL).all(0, Date.now()),
+  ]) {
+    visited = 0;
+    expect(read()).not.toEqual([]);
+    expect(visited).toBeGreaterThan(0);
+    // At most once to find the newest and once more to read it.
+    expect(visited).toBeLessThanOrEqual(2 * routes);
   }
 });

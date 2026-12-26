@@ -1374,14 +1374,15 @@ export function builtOnVersions(record: BatchRecord, taskId: string): string[] {
 
 /**
  * The other changes under `on`, a batch or practice version, that must go in
- * by themselves for `taskId`'s change to sit there, or undefined when the
- * record names no such version for it. From a version its crewmate was told
- * to rebuild on, or a held one its fix is carried from, the combine takes the
- * change's own difference alone, so none must, whatever became of them. From
- * any other the record names it may take the whole branch, so every other
- * change that version carried must, at the version it had there: one that
- * has left the batch, or a fix nobody approved yet in an early run, would
- * merge under this change.
+ * by themselves for an approval of `taskId`'s change to move there, or
+ * undefined when the record names no such version for it or cannot say what
+ * that version carried. None must on a version the app itself named to its
+ * crewmate, to rebuild on or to build a held batch's fix on. On any other,
+ * every other change that version carried must, at the version it had there.
+ * The combine brings none of their work back with this change
+ * (`readFrom`, `./versionsUnder`): it takes the change's own difference, or
+ * leaves the change out. An approval still stays off work nobody approves, as
+ * one that has left the batch or a fix not approved yet in an early run.
  */
 export function batchBaseCarries(
   record: BatchRecord,
@@ -1398,12 +1399,12 @@ export function batchBaseCarries(
     ...(fixes.length ? heldVersions(record) : []),
   ];
   if (carriedFrom.includes(on)) return [];
-  return [
+  const members = [
     ...recordedVersions(record),
     ...own.flatMap((entry) => (entry.onBatch ? [entry.onBatch] : [])),
-  ]
-    .find(({ head }) => head === on)
-    ?.members.filter((member) => member.taskId !== taskId);
+  ].find(({ head }) => head === on)?.members;
+  // A version recorded with no changes is one whose work nobody can name, never one with none.
+  return members?.length ? members.filter((member) => member.taskId !== taskId) : undefined;
 }
 
 /** The pending or already verified batch boundaries for the count at an offered version. */

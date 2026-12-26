@@ -447,6 +447,7 @@ export class CheckChangeTool {
             this.context,
             { ...located, record },
             conflictRepair.newBase.trim(),
+            keptBefore,
             careful?.target,
           )
         : undefined;

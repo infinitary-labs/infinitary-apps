@@ -916,8 +916,7 @@ A failed batch still needs a repair.
   and each keeps the tasks whose change it carried at a version that had not merged by then,
   since it is never that change's own base;
   a repair declared later reads the approved change from where the two meet.
-  They say only what an approved version was built on:
-  a repair that sits on an ended batch's version is refused.
+  What a repair may sit on is the rule below.
   At any rigor,
   a repair keeps the approval only on a `newBase` whose work is approved for the branch the change merges into (`repairBaseRefusal`,
   `src/core/orchestrator/repairBase.ts`,
@@ -929,9 +928,10 @@ A failed batch still needs a repair.
   its newest or an older one,
   since the branch moves while a repair is checked;
   a batch or practice version the record names (`batchBaseCarries`),
-  either one the combine carries only the change's own difference from,
-  as one its crewmate was told to rebuild on or a held one its fix is built on,
-  or one whose every other change still goes in at the version it had there;
+  either one the app itself named to the change's crewmate,
+  to rebuild on or to build a held batch's fix on,
+  or one whose every other change still goes in at the version it had there,
+  an ended batch's version included;
   or another task's version,
   the part the change was built on included,
   that a merge approval of its task puts into that same branch,
@@ -940,6 +940,19 @@ A failed batch still needs a repair.
   its task is open or closed with its work merged (`TaskGraph.approvedBy`),
   and the request it names merges into that branch, whatever request the task opened since.
   So a version approved for an earlier request of its branch that the record never saw merge is refused, unless the approval kept that request's review.
+  A version recorded with no changes, as an ended batch's is once they all merged, stands for nobody:
+  the record cannot say whose work it holds.
+  From any batch version the combine takes the change's own difference or leaves the change out,
+  so what lies under a change that version carried is not asked about.
+  Under another task's version every other task's work must go in by the same rule (`stackGoesInto`),
+  since an approval covers its own task's work alone and the whole branch may merge from there:
+  the part that task's record names and the base its approval last moved onto, while the version still holds them and whatever became of them,
+  and any other version that goes in by itself (`stackedOnVersions`), and so on down.
+  A task the change's own record puts it behind is not asked, nor is the work under its version,
+  since the line holds the change until that one merges.
+  Work no approval ever covered, or that a dropped task left and no record names, goes in with the approved version above it, as part of what was approved there.
+  The branch the change itself merges into is read from the approval being repaired in the same way, never from a request its task opened since;
+  once every row of its branch names another request, every repair is refused, since nothing says where the approved one goes.
   A repair on any other base is refused with the bases that pass,
   and so is one whose branch cannot be read where the project lives,
   which its crewmate declares again;

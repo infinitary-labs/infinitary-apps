@@ -79,11 +79,12 @@ export const repair = (
   impact: "none" | "changed-work" | "unknown",
   fromHead = APPROVED,
   changedPaths: string[] = [],
+  newBase = NEW_BASE,
 ): CheckChangeInput => ({
   conflictRepair: {
     fromHead,
     toHead: REPAIRED,
-    newBase: NEW_BASE,
+    newBase,
     impact,
     changedPaths,
     evidence: "git range-diff shows the approved commit unchanged on the newer base",

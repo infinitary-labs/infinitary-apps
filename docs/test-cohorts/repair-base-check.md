@@ -2,7 +2,8 @@
 
 `src/core/orchestrator/repairBase.bounded.test.ts` runs in the integration cohort with a budget of 85 s.
 At each rigor it declares 972 repairs through the check service in one database,
-each with one read of a scratch folder by git that finds nothing (about 17 ms each on hosted Linux),
-and 32 more over a small project in real git,
+each onto a real commit of a small project,
+then 120 onto a version with other tasks' work under it and 40 onto a commit or a batch's version;
+18 more, at the ordinary rigor alone, read the branch a change's own request merges into.
 A stand-in answers the branch each change's work goes into, which git would look for with several more reads per declaration.
-at the run's own priority.
+Everything runs at the run's own priority.

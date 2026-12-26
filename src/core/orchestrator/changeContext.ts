@@ -670,24 +670,22 @@ export class ChangeContext {
   }
 
   /**
-   * Whether the branch `into` holds `commit` where the project lives, read
-   * from its tip there now; throws when that cannot be read.
+   * Where `commit` leaves the branch `into`, read from that branch's tip where
+   * the project lives now: `commit` itself when the branch holds it, undefined
+   * when they share no history. Throws when that cannot be read.
    */
-  async branchHolds(
+  async forkPoint(
     dir: string,
     task: TaskRecord | undefined,
     forge: Forge,
     into: string,
     commit: string,
-  ): Promise<boolean> {
-    return this.defaultRangeBase(dir, task, forge, commit, into).then(
-      (base) => base === commit,
-      (caught: unknown) => {
-        // `git merge-base` ends with 1 for a commit that shares no history with the branch.
-        if ((caught as { code?: unknown }).code === 1) return false;
-        throw caught;
-      },
-    );
+  ): Promise<string | undefined> {
+    return this.defaultRangeBase(dir, task, forge, commit, into).catch((caught: unknown) => {
+      // `git merge-base` ends with 1 for a commit that shares no history with the branch.
+      if ((caught as { code?: unknown }).code === 1) return undefined;
+      throw caught;
+    });
   }
 
   /**

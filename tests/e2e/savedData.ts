@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { KNOWLEDGE_DB_FILE } from "../../src/core/storage/knowledgeStore";
@@ -35,4 +36,16 @@ export function readSavedData<T>(
  */
 export function readKnowledgeData<T>(userDataDir: string, read: (db: Database.Database) => T): T {
   return readSavedData(userDataDir, read, join("knowledge", KNOWLEDGE_DB_FILE));
+}
+
+/**
+ * Which files of the record hold `words` anywhere in their bytes, freed
+ * space included: `firstmate.db` and its log, read as plain files, as
+ * another program on the computer could read them while the app runs.
+ */
+export function recordFilesHolding(userDataDir: string, words: string): string[] {
+  return ["firstmate.db", "firstmate.db-wal"].filter((name) => {
+    const file = join(userDataDir, name);
+    return existsSync(file) && readFileSync(file).includes(words);
+  });
 }

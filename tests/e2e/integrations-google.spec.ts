@@ -40,7 +40,7 @@ import {
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
-import { readSavedData } from "./savedData";
+import { readSavedData, recordFilesHolding } from "./savedData";
 import {
   AUTOMATION_EVENTS_ANSWER,
   type AutomationEventsSeen,
@@ -68,7 +68,8 @@ import { focusOn, pressKey, runFromSearch, typeInto } from "./windowKeys";
  *   Gmail's words were in the first mate's saved conversation and the
  *   rule's run, and the conversation stays (INF-952: "A person can
  *   delete the Gmail and Calendar content Infinitary saved without purging
- *   every task").
+ *   every task"), and none of those words can be read any more from the raw
+ *   bytes of the first mate's database or its log (INF-18776).
  * - Data: the stand-in Google (`tests/helpers/googleStandIn.ts`), answering
  *   in Google's documented shapes, as the run's Google and its client; one
  *   message delivered to its inbox after the rule found its place.
@@ -673,6 +674,7 @@ test("one Google sign-in from Settings by keys, and a message arriving fires a r
     await waitForFirstmateIdle(page);
     expect(saved()).toContain(told);
     expect((await runs()).join("\n")).toContain(told);
+    expect(recordFilesHolding(userDataDir, told)).not.toEqual([]);
 
     await runFromSearch(app, page, "settings.integrations");
     const data = settingsSection(page, "integrations").locator("[data-integrations-data]");
@@ -704,6 +706,8 @@ test("one Google sign-in from Settings by keys, and a message arriving fires a r
     const [prompt = ""] = await runs();
     expect(prompt).not.toContain(told);
     expect(prompt).toContain(note);
+    // Its bytes go too, from the space the delete freed and from the log (INF-18776).
+    await expect.poll(() => recordFilesHolding(userDataDir, told), { timeout: 30_000 }).toEqual([]);
   });
 });
 

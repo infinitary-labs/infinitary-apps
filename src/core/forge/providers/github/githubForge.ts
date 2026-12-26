@@ -5,6 +5,7 @@ import { branchComparePage, forgePlace, GITHUB_COM, isGitHubEnterpriseCloud } fr
 import { notSignedInText } from "@shared/forges";
 import { pullAuthor, withAuthor } from "@shared/mergeReview";
 import type { PullReviewer } from "@shared/pullReview";
+import { pullDiffSchema } from "@shared/upstreamChangeLines";
 import { requestAbort } from "../../../session/requestLimit";
 import {
   type ApiProject,
@@ -161,7 +162,10 @@ type PullStateJson = PullJson & {
   merged?: boolean;
   merge_commit_sha?: string | null;
   draft?: boolean;
-  base: { ref: string };
+  base: { ref: string; sha?: string };
+  additions?: number;
+  deletions?: number;
+  changed_files?: number;
   mergeable?: boolean | null;
   mergeable_state?: string;
   maintainer_can_modify?: boolean;
@@ -466,8 +470,8 @@ export class GitHubForge implements Forge {
     });
   }
 
-  checks(change: ForgeChange, movedPast?: string) {
-    return this.checkReads(change).read(change, movedPast);
+  checks(change: ForgeChange, movedPast?: string, readPull?: () => Promise<ForgePull>) {
+    return this.checkReads(change).read(change, movedPast, readPull);
   }
 
   async runsRunning(): Promise<{ id: number; head: string }[]> {
@@ -1047,6 +1051,12 @@ export class GitHubForge implements Forge {
         ? await this.draftAsks(number, pull.base.ref, pull.user?.login, read.waitsOn ?? [])
         : undefined;
     const review = read && asks ? { ...read, asks } : read;
+    const diff = pullDiffSchema.safeParse({
+      target: pull.base.sha,
+      added: pull.additions,
+      deleted: pull.deletions,
+      files: pull.changed_files,
+    });
     return {
       number: pull.number,
       ...(options?.recipients ? { requestedReviewers: read?.waitsOn } : {}),
@@ -1057,6 +1067,7 @@ export class GitHubForge implements Forge {
       ...(pull.updated_at ? { updatedAt: pull.updated_at } : {}),
       headSha: pull.head.sha,
       base: pull.base.ref,
+      ...(diff.success ? { diff: diff.data } : {}),
       ...(pull.head.ref ? { branch: pull.head.ref } : {}),
       ...(pull.title ? { title: pull.title } : {}),
       ...(options?.description ? { description: pull.body ?? "" } : {}),

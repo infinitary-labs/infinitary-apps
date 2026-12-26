@@ -143,7 +143,7 @@ It is off until you turn it on.
   It starts on **Infinitary**.
 - **Your own music** has **Describe your own**, which starts a message to your first mate.
   Describe the music you want, and your first mate writes it as a style, listed under **Yours** in **Style**.
-  **Remove** shows while one of your own styles is chosen, and takes it off the list.
+  **Remove** shows while one of your own styles is chosen. It first asks in the same row: only the **Remove** beside **Cancel** takes the style off the list.
   Your styles are on every computer too, so **Remove** takes one off all of them, and a computer playing it plays **Infinitary**.
 - **Volume** sets how loud the music plays.
 - **Pause when you're away**, on a Mac or a Windows PC, pauses the music while your screen is off or locked, so it does not keep your computer awake.

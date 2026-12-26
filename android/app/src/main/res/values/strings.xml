@@ -9392,6 +9392,7 @@
     <string name="settingsSoundOwnEveryComputer">Your own styles are on every computer. Removing one takes it off all of them, and a computer playing it goes back to Infinitary.</string>
     <string name="settingsSoundOwnNoWords">A style your first mate wrote for you.</string>
     <string name="settingsSoundOwnRemove">Remove</string>
+    <string name="settingsSoundOwnRemoveAsk">Remove %1$s? It goes from every computer, and you cannot undo it.</string>
     <string name="settingsSoundOwnRemoveNamed">Remove %1$s</string>
     <string name="settingsSoundPauseWhenAway">Pause when you’re away</string>
     <string name="settingsSoundPauseWhenAwayDescription">Pauses while your screen is off or locked, so the music doesn’t keep your computer awake, and plays again when you’re back.</string>

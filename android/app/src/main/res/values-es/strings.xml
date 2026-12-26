@@ -9689,6 +9689,7 @@
     <string name="settingsSoundOwnEveryComputer">Tus estilos propios están en todos los ordenadores. Al quitar uno, desaparece de todos, y un ordenador que lo esté reproduciendo vuelve a Infinitary.</string>
     <string name="settingsSoundOwnNoWords">Un estilo que tu primer oficial escribió para ti.</string>
     <string name="settingsSoundOwnRemove">Quitar</string>
+    <string name="settingsSoundOwnRemoveAsk">¿Quitar %1$s? Desaparece de todos los ordenadores y no puedes deshacerlo.</string>
     <string name="settingsSoundOwnRemoveNamed">Quitar %1$s</string>
     <string name="settingsSoundPauseWhenAway">Pausar cuando no estés</string>
     <string name="settingsSoundPauseWhenAwayDescription">Se pausa mientras tu pantalla está apagada o bloqueada, para que la música no mantenga despierta tu computadora, y vuelve a sonar cuando regresas.</string>

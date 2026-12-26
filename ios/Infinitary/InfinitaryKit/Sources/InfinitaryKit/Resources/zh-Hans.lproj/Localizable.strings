@@ -8201,6 +8201,7 @@
 "settingsSoundOwnEveryComputer" = "你自己的风格在每台电脑上都有。移除一个会从所有电脑上移除它，正在播放它的电脑会回到 Infinitary。";
 "settingsSoundOwnNoWords" = "你的大副为你写的风格。";
 "settingsSoundOwnRemove" = "移除";
+"settingsSoundOwnRemoveAsk" = "移除 %1$@ 吗？它会从每台电脑上消失，且无法撤销。";
 "settingsSoundOwnRemoveNamed" = "移除 %1$@";
 "settingsSoundPauseWhenAway" = "离开时暂停";
 "settingsSoundPauseWhenAwayDescription" = "屏幕关闭或锁定时暂停，以免音乐让你的电脑无法睡眠；你回来后继续播放。";

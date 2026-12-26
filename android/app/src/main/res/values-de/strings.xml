@@ -9392,6 +9392,7 @@
     <string name="settingsSoundOwnEveryComputer">Deine eigenen Stile gibt es auf jedem Computer. Wenn du einen entfernst, verschwindet er von allen, und ein Computer, der ihn spielt, kehrt zu Infinitary zurück.</string>
     <string name="settingsSoundOwnNoWords">Ein Stil, den dein erster Offizier für dich geschrieben hat.</string>
     <string name="settingsSoundOwnRemove">Entfernen</string>
+    <string name="settingsSoundOwnRemoveAsk">%1$s entfernen? Der Stil verschwindet von jedem Computer, und du kannst das nicht rückgängig machen.</string>
     <string name="settingsSoundOwnRemoveNamed">%1$s entfernen</string>
     <string name="settingsSoundPauseWhenAway">Pausieren, wenn du weg bist</string>
     <string name="settingsSoundPauseWhenAwayDescription">Pausiert, solange dein Bildschirm aus oder gesperrt ist, damit die Musik deinen Computer nicht wach hält, und spielt weiter, sobald du zurück bist.</string>

@@ -145,7 +145,7 @@ Sie ist aus, bis du sie einschaltest.
   Am Anfang steht er auf **Infinitary**.
 - **Deine eigene Musik** hat **Eigene beschreiben**, das eine Nachricht an deinen ersten Offizier beginnt.
   Beschreib die Musik, die du möchtest, und dein erster Offizier schreibt sie als Stil, aufgeführt unter **Deine** in **Stil**.
-  **Entfernen** erscheint, solange einer deiner eigenen Stile gewählt ist, und nimmt ihn von der Liste.
+  **Entfernen** erscheint, solange einer deiner eigenen Stile gewählt ist. Es fragt zuerst in derselben Zeile nach: Erst **Entfernen** neben **Abbrechen** nimmt den Stil von der Liste.
   Deine Stile gibt es ebenfalls auf jedem Computer, deshalb nimmt **Entfernen** einen von allen, und ein Computer, der ihn spielte, spielt **Infinitary**.
 - **Lautstärke** legt fest, wie laut die Musik spielt.
 - **Pausieren, wenn du weg bist** pausiert auf einem Mac oder einem Windows-PC die Musik, solange dein Bildschirm aus oder gesperrt ist, damit sie deinen Computer nicht wach hält.

@@ -9095,6 +9095,7 @@
     <string name="settingsSoundOwnEveryComputer">Các kiểu âm thanh của riêng bạn có trên mọi máy tính. Gỡ bỏ một kiểu sẽ xóa nó khỏi tất cả máy tính, và máy tính đang phát kiểu đó sẽ quay lại Infinitary.</string>
     <string name="settingsSoundOwnNoWords">Một phong cách do thuyền phó viết riêng cho bạn.</string>
     <string name="settingsSoundOwnRemove">Gỡ bỏ</string>
+    <string name="settingsSoundOwnRemoveAsk">Gỡ bỏ %1$s? Kiểu này sẽ bị xóa khỏi mọi máy tính và bạn không thể hoàn tác.</string>
     <string name="settingsSoundOwnRemoveNamed">Gỡ bỏ %1$s</string>
     <string name="settingsSoundPauseWhenAway">Tạm dừng khi bạn vắng mặt</string>
     <string name="settingsSoundPauseWhenAwayDescription">Tạm dừng khi màn hình tắt hoặc khóa để nhạc không giữ máy tính thức, và phát lại khi bạn quay lại.</string>

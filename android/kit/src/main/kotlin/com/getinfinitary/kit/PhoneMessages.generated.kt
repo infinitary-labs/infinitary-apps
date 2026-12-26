@@ -8503,6 +8503,7 @@ object PhoneMessages {
     fun `settingsSoundOwnEveryComputer`(): String = PhoneWords.format("settingsSoundOwnEveryComputer", listOf())
     fun `settingsSoundOwnNoWords`(): String = PhoneWords.format("settingsSoundOwnNoWords", listOf())
     fun `settingsSoundOwnRemove`(): String = PhoneWords.format("settingsSoundOwnRemove", listOf())
+    fun `settingsSoundOwnRemoveAsk`(`name`: String): String = PhoneWords.format("settingsSoundOwnRemoveAsk", listOf(`name`))
     fun `settingsSoundOwnRemoveNamed`(`name`: String): String = PhoneWords.format("settingsSoundOwnRemoveNamed", listOf(`name`))
     fun `settingsSoundPauseWhenAway`(): String = PhoneWords.format("settingsSoundPauseWhenAway", listOf())
     fun `settingsSoundPauseWhenAwayDescription`(): String = PhoneWords.format("settingsSoundPauseWhenAwayDescription", listOf())

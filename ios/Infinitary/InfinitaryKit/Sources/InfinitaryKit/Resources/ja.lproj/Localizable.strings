@@ -8201,6 +8201,7 @@
 "settingsSoundOwnEveryComputer" = "自分のスタイルはすべてのコンピュータにあります。削除するとすべてから消え、そのスタイルを再生しているコンピュータは Infinitary に戻ります。";
 "settingsSoundOwnNoWords" = "一等航海士があなたのために書いたスタイルです。";
 "settingsSoundOwnRemove" = "削除";
+"settingsSoundOwnRemoveAsk" = "%1$@ を削除しますか？すべてのコンピュータから消え、元に戻せません。";
 "settingsSoundOwnRemoveNamed" = "%1$@ を削除";
 "settingsSoundPauseWhenAway" = "離席中は一時停止";
 "settingsSoundPauseWhenAwayDescription" = "画面がオフまたはロックされている間は一時停止するので、音楽のせいでコンピューターがスリープできなくなることはありません。戻ると再び再生します。";

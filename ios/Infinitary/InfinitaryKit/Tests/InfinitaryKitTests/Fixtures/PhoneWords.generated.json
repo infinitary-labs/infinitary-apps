@@ -7733,6 +7733,7 @@
   {"said":{"m":"settingsSoundOwnEveryComputer"},"words":"Your own styles are on every computer. Removing one takes it off all of them, and a computer playing it goes back to Infinitary."},
   {"said":{"m":"settingsSoundOwnNoWords"},"words":"A style your first mate wrote for you."},
   {"said":{"m":"settingsSoundOwnRemove"},"words":"Remove"},
+  {"said":{"m":"settingsSoundOwnRemoveAsk","a":{"name":"‹name›"}},"words":"Remove ‹name›? It goes from every computer, and you cannot undo it."},
   {"said":{"m":"settingsSoundOwnRemoveNamed","a":{"name":"‹name›"}},"words":"Remove ‹name›"},
   {"said":{"m":"settingsSoundPauseWhenAway"},"words":"Pause when you’re away"},
   {"said":{"m":"settingsSoundPauseWhenAwayDescription"},"words":"Pauses while your screen is off or locked, so the music doesn’t keep your computer awake, and plays again when you’re back."},

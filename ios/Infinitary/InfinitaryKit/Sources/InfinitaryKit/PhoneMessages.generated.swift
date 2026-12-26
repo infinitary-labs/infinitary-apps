@@ -8503,6 +8503,7 @@ public enum PhoneMessages {
     public static func `settingsSoundOwnEveryComputer`() -> String { PhoneWords.format("settingsSoundOwnEveryComputer", []) }
     public static func `settingsSoundOwnNoWords`() -> String { PhoneWords.format("settingsSoundOwnNoWords", []) }
     public static func `settingsSoundOwnRemove`() -> String { PhoneWords.format("settingsSoundOwnRemove", []) }
+    public static func `settingsSoundOwnRemoveAsk`(`name`: String) -> String { PhoneWords.format("settingsSoundOwnRemoveAsk", [`name`]) }
     public static func `settingsSoundOwnRemoveNamed`(`name`: String) -> String { PhoneWords.format("settingsSoundOwnRemoveNamed", [`name`]) }
     public static func `settingsSoundPauseWhenAway`() -> String { PhoneWords.format("settingsSoundPauseWhenAway", []) }
     public static func `settingsSoundPauseWhenAwayDescription`() -> String { PhoneWords.format("settingsSoundPauseWhenAwayDescription", []) }
@@ -18618,6 +18619,7 @@ extension PhoneWords {
         "settingsSoundOwnEveryComputer": [],
         "settingsSoundOwnNoWords": [],
         "settingsSoundOwnRemove": [],
+        "settingsSoundOwnRemoveAsk": ["name"],
         "settingsSoundOwnRemoveNamed": ["name"],
         "settingsSoundPauseWhenAway": [],
         "settingsSoundPauseWhenAwayDescription": [],

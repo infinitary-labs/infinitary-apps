@@ -2770,6 +2770,7 @@
   "settingsSoundOwnEveryComputer": "Twoje własne style są na każdym komputerze. Usunięcie stylu zabiera go ze wszystkich, a komputer, który go odtwarza, wraca do stylu Infinitary.",
   "settingsSoundOwnNoWords": "Styl napisany dla ciebie przez twojego pierwszego oficera.",
   "settingsSoundOwnRemove": "Usuń",
+  "settingsSoundOwnRemoveAsk": "Usunąć styl {name}? Zniknie ze wszystkich komputerów i nie można tego cofnąć.",
   "settingsSoundOwnRemoveNamed": "Usuń styl {name}",
   "settingsSoundPauseWhenAway": "Pauzuj, gdy cię nie ma",
   "settingsSoundPauseWhenAwayDescription": "Pauzuje muzykę, gdy ekran jest wyłączony lub zablokowany, aby nie utrzymywała komputera w stanie czuwania, i wznawia ją, gdy wrócisz.",

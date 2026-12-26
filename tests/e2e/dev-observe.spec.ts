@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { SEAT_COMMAND_TOOL_NAME } from "../../src/core/axi/seatCommands";
 import { NO_SESSION_YET } from "../../src/shared/observe";
 import { observeBody, observeElement } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
@@ -97,7 +98,7 @@ test("tells the main session and every crewmate apart, then opens the settled ta
     await expect(crew).toContainText(TITLE);
 
     // Main is selected by default: the header names the kind, the transcript
-    // holds the captain's own turn and the spawn.
+    // holds the captain's own turn and the command it spawned through.
     const detail = frame.locator("[data-observe-detail]");
     // e2e-typed-words: the role line is typed in observe.frame.js, a frame script served as text that exports nothing to import
     await expect(detail.locator("[data-observe-role]")).toContainText("The first mate you talk to");
@@ -105,7 +106,10 @@ test("tells the main session and every crewmate apart, then opens the settled ta
       SPAWN_PROMPT_MARKER,
     );
     await expect(
-      detail.locator('[data-observe-turn="tool"]').filter({ hasText: "spawn_crewmate" }).first(),
+      detail
+        .locator('[data-observe-turn="tool"]')
+        .filter({ hasText: SEAT_COMMAND_TOOL_NAME })
+        .first(),
     ).toBeVisible();
 
     // The crewmate: brief, report, and a backend badge - never a blank pane.

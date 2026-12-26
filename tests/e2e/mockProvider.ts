@@ -56,6 +56,7 @@ import {
   type ServedTurn,
   scriptedResponseInput,
 } from "./providerRequest";
+import { asScripted } from "./scriptedView";
 import { starterFor } from "./starters";
 
 /** The token use the stand-in provider reports for every request it answers. */
@@ -677,7 +678,8 @@ export async function startMockProvider(
         // crewmate).
         const isFirstmate = rawBody.includes(FIRSTMATE_PERSONA);
         const claudeClient = req.headers["user-agent"]?.startsWith("claude-cli/") === true;
-        const scriptedInput = scriptedResponseInput(rawBody, !isFirstmate);
+        const asked = asScripted(rawBody);
+        const scriptedInput = scriptedResponseInput(asked, !isFirstmate);
         const body = scriptedInput.body;
         const wantsStream = body.includes('"stream":true') || body.includes('"stream": true');
         // The body carries the whole conversation history, so every check
@@ -1143,13 +1145,13 @@ export async function startMockProvider(
         // with the request as served: the saved-answer notices left in.
         if (isFirstmate && firstScenarios.length > 0) {
           const rawUser = Math.max(
-            rawBody.lastIndexOf('"role":"user"'),
-            rawBody.lastIndexOf('"role": "user"'),
+            asked.lastIndexOf('"role":"user"'),
+            asked.lastIndexOf('"role": "user"'),
           );
           const served = {
             ...scenarioRequest,
-            body: rawBody,
-            latestUserTail: rawUser >= 0 ? rawBody.slice(rawUser) : rawBody,
+            body: asked,
+            latestUserTail: rawUser >= 0 ? asked.slice(rawUser) : asked,
           };
           for (const scenario of firstScenarios) {
             const answer = scenario(served);

@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { basename, join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { reportSummary } from "@shared/feed";
+import { appTool } from "../../src/core/axi/appToolWords";
 import { CLAUDE_CREW_ACCOUNT, launchClaudeCrew } from "./claudeCrew";
 import { claudeQueued } from "./claudeSeat";
 import {
@@ -242,7 +243,10 @@ test("a Claude crew turn shows its card, takes a mid-turn steer, and remains rea
     const detail = frame.locator("[data-observe-detail]");
     await expect(detail.locator("[data-observe-detail-header]")).toContainText("claude");
     await expect(
-      detail.locator('[data-observe-turn="tool"]').filter({ hasText: "emit_card" }).first(),
+      detail
+        .locator('[data-observe-turn="tool"]')
+        .filter({ hasText: appTool("emit_card") })
+        .first(),
     ).toBeVisible();
     await expect(detail.locator("[data-observe-transcript-note]")).toHaveCount(0);
     await page.screenshot({ path: test.info().outputPath("observe-app-copy.png") });

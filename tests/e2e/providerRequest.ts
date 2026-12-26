@@ -282,14 +282,20 @@ function lineCalls(
 /**
  * The tools a request offers the model, by name, whichever dialect carried
  * them: chat completions nest the name under `function`, Anthropic's
- * messages and the Responses API put it on the tool itself.
+ * messages and the Responses API put it on the tool itself, and Pi hands
+ * Codex's newer models their tools as an item of the conversation.
  */
 export function requestToolNames(body: string): string[] {
   if (!body.trimStart().startsWith("{")) return [];
+  type OfferedTool = { name?: string; function?: { name?: string } };
   const request = JSON.parse(body) as {
-    tools?: { name?: string; function?: { name?: string } }[];
+    tools?: OfferedTool[];
+    input?: string | { type?: string; tools?: OfferedTool[] }[];
   };
-  return (request.tools ?? []).flatMap((tool) => {
+  const inConversation = Array.isArray(request.input)
+    ? request.input.flatMap((item) => (item.type === "additional_tools" ? (item.tools ?? []) : []))
+    : [];
+  return [...(request.tools ?? []), ...inConversation].flatMap((tool) => {
     const name = tool.function?.name ?? tool.name;
     return name ? [name] : [];
   });

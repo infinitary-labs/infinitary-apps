@@ -4,7 +4,10 @@ import { scratchDir } from "../helpers/scratchDirs";
 import { launchApp } from "./launch";
 import { promptInput } from "./prompt";
 import { providerMessages } from "./providerRequest";
+import { hideRecord, openRecord, recordBarButton, recordCard } from "./rails";
 import {
+  ANSWER_BESIDE_MARKER,
+  ANSWER_CARD_TITLE,
   answerTwoCards,
   PLAN_CARD_TITLE,
   PLAN_CHOICE,
@@ -87,6 +90,58 @@ test("choosing on one of an answer task's two cards leaves the other working, an
       ),
       contentType: "application/json",
     });
+  } finally {
+    await own.close();
+  }
+});
+
+test("Done on an answer promises a close only once no other card of its task asks", async () => {
+  const own = await launchApp({
+    withMockProvider: true,
+    scenarios: [answerTwoCards],
+    userDataDir: scratchDir("infinitary-answer-beside-question-"),
+  });
+  try {
+    const { page } = own;
+    await promptInput(page).fill(`${ANSWER_BESIDE_MARKER} ${TWO_CARDS_TITLE}`);
+    await promptInput(page).press("Enter");
+    const cards = () => page.evaluate(() => window.infinitary.cards.list());
+    await expect
+      .poll(async () => (await cards()).map((card) => card.title).sort(), { timeout: 30_000 })
+      .toEqual([PRIVATE_CARD_TITLE, ANSWER_CARD_TITLE].sort());
+    const taskId = (await cards())[0]?.taskId;
+    if (!taskId) throw new Error("the cards name no task");
+    const detail = (): Promise<TaskDetail> =>
+      page.evaluate((id) => window.infinitary.tasks.detail(id), taskId);
+    const { key } = await detail();
+    const promisesClose = new RegExp(key);
+
+    const done = () =>
+      shownCard(page, ANSWER_CARD_TITLE).getByRole("button", { name: "Done", exact: true });
+    await showCard(page, ANSWER_CARD_TITLE);
+    await done().hover();
+    await page.screenshot({ path: test.info().outputPath("answer-beside-1-done-hint.png") });
+    await expect(done()).not.toHaveAccessibleDescription(promisesClose);
+    await openRecord(page, key, taskId);
+    const recordDone = recordBarButton(page, "next");
+    await recordDone.hover();
+    await page.screenshot({ path: test.info().outputPath("answer-beside-2-record-hint.png") });
+    await expect(recordDone).toContainText("Done");
+    await expect(recordDone).not.toHaveAccessibleDescription(promisesClose);
+
+    await hideRecord(page).click();
+    await expect(recordCard(page)).toHaveCount(0);
+    await showCard(page, PRIVATE_CARD_TITLE);
+    await shownCard(page, PRIVATE_CARD_TITLE)
+      .getByRole("button", { name: PRIVATE_CHOICE.label })
+      .click();
+    await showCard(page, ANSWER_CARD_TITLE);
+    await expect(done()).toHaveAccessibleDescription(promisesClose);
+    expect(await detail()).toMatchObject({ status: "active", closedReason: null });
+    await done().click();
+    await expect
+      .poll(detail, { timeout: 30_000 })
+      .toMatchObject({ status: "done", closedReason: "answered" });
   } finally {
     await own.close();
   }

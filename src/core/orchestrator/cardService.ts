@@ -420,9 +420,12 @@ export class CardService {
     return this.host.cardStore.closedByCaptain(taskId);
   }
 
-  /** The crewmate's card the captain answered, never a merge decision: what a basis answered. */
-  newestAnswerForTask(taskId: string): Card | undefined {
-    return this.host.cardStore.newestAnswerForTask(taskId);
+  /** The crewmate's cards the captain answered, never a merge decision: what a basis answered. */
+  answersForTask(taskId: string): Card[] {
+    return this.host.cardStore.answersForTask(
+      taskId,
+      this.host.tasks.get(taskId)?.delivery?.requiredActionOffer?.cardId,
+    );
   }
 
   /** When the captain was last offered the card as it stands: its newest offer, else its creation. */
@@ -1485,6 +1488,19 @@ export class CardService {
   /** The card an answer task would stay open for once `answered` is answered (`cardHoldingAnswer`). */
   holdingAnswer(taskId: string, answered: string): CardStillAsking | undefined {
     return cardHoldingAnswer(this.cards.values(), taskId, this.host.tasks, answered);
+  }
+
+  /**
+   * Whether Done on `card` closes its task: it is the task's saved answer and
+   * no other card holds the task. Read before the press, which takes the card
+   * off the stack.
+   */
+  doneClosesTask(card: Card): boolean {
+    return (
+      card.taskId !== undefined &&
+      this.answerNoteForTask(card.taskId)?.id === card.id &&
+      this.holdingAnswer(card.taskId, card.id) === undefined
+    );
   }
 
   /** Every exit from the stack, answered or not, so the tasks a shared card listed are released (`ListedTasks`). */

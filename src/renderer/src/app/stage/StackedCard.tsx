@@ -673,7 +673,8 @@ export function StackedCard({
                 note={
                   noticeCovers
                     ? undefined
-                    : (offWords ?? (filesFirst ? pendingReplyWords : noteWords?.restWords))
+                    : (offWords ??
+                      (filesFirst ? pendingReplyWords : noteWords?.restWords || undefined))
                 }
                 aria-description={offWords ?? undefined}
                 onClick={(event) => {
@@ -1166,7 +1167,7 @@ function AnswerDone({ done }: { done: NonNullable<Card["answerDone"]> }) {
         pending={busy}
         data-answer-done-control=""
         {...doneKeys}
-        note={done.restWords}
+        note={done.restWords || undefined}
         onClick={() => {
           setBusy(true);
           void window.infinitary.task

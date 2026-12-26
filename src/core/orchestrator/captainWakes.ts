@@ -1076,15 +1076,20 @@ function answerReceipt(
         ? { settled: { ...handoff.settled, crewmate: words(handoff.settled.crewmate) } }
         : {}),
       read: { tool: "tasks", arguments: { key: handoff.task.key || handoff.task.id } },
-      next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report, closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF and the plans guide: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${open}${handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}`,
+      ...(open ? { read_card: { tool: "open_work", arguments: { card: handoff.card.id } } } : {}),
+      next: `This receipt is not the plan. For any choice that files, starts or saves work, use read to recover the full report${open ? OWN_CARD_READ_WORDS : ","} closing offer and submitted answers before acting. Judge the choice by meaning, not its label: ${APPROVE_AND_BUILD}, ${START_THE_NEXT_STEP} and ${SAVE_AND_DEFER} are examples, not an allowlist. Routine acknowledgements and choices that abandon work (for example, ${ABANDON}) need no read. Follow HANDOFF and the plans guide: reuse an existing successor for authorized work, save deferred work unstarted, and keep design-only and later gates.${open}${handoff.automatic ? ` ${AUTOMATIC_ANSWER_WORDS}` : ""}`,
     })}${carriedText(sent.carried, "firstmate")}`,
   );
 }
 
+/** Where an open task's answered card is read: the task's own read gives the card answered last. */
+// i18n-exempt: a wake served to the first mate, never shown to a person
+const OWN_CARD_READ_WORDS = ", and read_card this card's";
+
 /** What the first mate does with a choice whose task another card keeps open. */
 // i18n-exempt: a wake served to the first mate, never shown to a person
 const ANSWER_CHOSEN_WORDS =
-  "Act on this choice now. The task stays open while the card in still_asks asks the user, and it closes as answered when they answer its last card: never close the task or that card for this choice.";
+  "Act on this choice now, and never close the task or the card in still_asks for it: the task stays open while that card asks the user. It closes by itself as answered only when the last card they answer is one of its crewmate's own answers. After any other last card, such as an app approval, your own question, a card its crewmate goes on from or a withdrawn card, close it as answered once nothing on it asks and its crewmate has finished.";
 
 /**
  * What a crewmate reads of the card its answer task stays open for: a card

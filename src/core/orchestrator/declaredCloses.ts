@@ -39,7 +39,10 @@ export class DeclaredCloses {
    * choice of theirs (INF-5563).
    * While another card on the task still asks (`cardHoldingAnswer`), none of
    * these closes it (outside #1940): the choice reaches the first mate at
-   * once (`answer-chosen`), and the answer to the last such card closes it.
+   * once (`answer-chosen`), and the close comes from the last of its answers.
+   * When the last card is no answer of its crewmate's - an app approval, the
+   * first mate's own question, a `continues` card or a withdrawn one - the
+   * first mate closes the task once its crewmate has finished.
    * Interrupt, cancel and `update_task drop` keep their own closes.
    */
   closeAnsweredTask(

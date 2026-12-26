@@ -45,6 +45,7 @@ import { FLEET_STARTED_CHANGE_WORDS } from "./crewStartedWords";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { handedFilesLines, referencedFilesLines } from "./handedPictures";
 import {
+  type AnsweredCardFacts,
   type BasisBriefFacts,
   type BriefPart,
   type BriefPictures,
@@ -844,6 +845,30 @@ export class CrewBrief {
           startingRef,
         );
       }
+    }
+    const media = `${facts.taskId ?? facts.key}-media`;
+    const name = facts.key.replace(/[^A-Za-z0-9_-]/g, "-");
+    const saved = await this.savedCard(taskId, facts, name, media);
+    if (!saved.others) return saved;
+    const others: NonNullable<BasisBriefFacts["others"]> = [];
+    // The first card's files keep the task's plain name; each other card's add its place.
+    for (const [index, other] of saved.others.entries())
+      others.push(
+        await this.savedCard(taskId, other, `${name}-${index + 2}`, `${media}-${index + 2}`),
+      );
+    return { ...saved, others };
+  }
+
+  /** One card's body saved as `name`, its pictures and recordings carried to the task's computer first. */
+  private async savedCard<Facts extends AnsweredCardFacts>(
+    taskId: string,
+    facts: Facts,
+    name: string,
+    media: string,
+  ): Promise<Facts> {
+    const machine = this.host.machineOf(taskId);
+    const sourceFile = this.options.machines?.sourceFile?.bind(this.options.machines);
+    if (machine !== LOCAL_MACHINE_ID && sourceFile) {
       const replacements = new Map<string, string>();
       for (const [index, file] of [
         ...(facts.pictures ?? []),
@@ -852,12 +877,7 @@ export class CrewBrief {
         const extension = file.split(".").at(-1) ?? "bin";
         replacements.set(
           file,
-          await machines.sourceFile(
-            machine,
-            taskId,
-            `${facts.taskId ?? facts.key}-media-${index}.${extension}`,
-            file,
-          ),
+          await sourceFile(machine, taskId, `${media}-${index}.${extension}`, file),
         );
       }
       let body = facts.card;
@@ -869,26 +889,19 @@ export class CrewBrief {
         recordings: facts.recordings?.map((file) => replacements.get(file) ?? file),
       };
     }
-    const { card, ...rest } = facts;
-    if (!card) return facts;
+    if (!facts.card) return facts;
     const dir = crewmateSourceCardsDir(this.options.paths, taskId);
-    const file = join(dir, `${facts.key.replace(/[^A-Za-z0-9_-]/g, "-")}.html`);
+    const file = join(dir, `${name}.html`);
     try {
       mkdirSync(dir, { recursive: true });
-      writeFileSync(file, card, "utf8");
+      writeFileSync(file, facts.card, "utf8");
     } catch {
       return facts;
     }
-    if (machine === LOCAL_MACHINE_ID) return { ...rest, cardFile: file };
-    if (!machines?.sourceFile)
-      throw new Error("The source card cannot be copied to that computer.");
-    const remoteFile = await machines.sourceFile(
-      machine,
-      taskId,
-      `${facts.key.replace(/[^A-Za-z0-9_-]/g, "-")}.html`,
-      file,
-    );
-    return { ...rest, cardFile: remoteFile };
+    if (machine === LOCAL_MACHINE_ID) return { ...facts, card: undefined, cardFile: file };
+    if (!sourceFile) throw new Error("The source card cannot be copied to that computer.");
+    const remoteFile = await sourceFile(machine, taskId, `${name}.html`, file);
+    return { ...facts, card: undefined, cardFile: remoteFile };
   }
 
   private codeElsewhere(source: TaskRecord): CodeElsewhere {

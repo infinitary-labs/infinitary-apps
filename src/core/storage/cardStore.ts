@@ -796,15 +796,18 @@ export class CardStore {
   }
 
   /**
-   * The card a task answered with: what a builder grounded on it is handed
+   * The cards a task answered with: what a builder grounded on it is handed
    * as its basis. Only its own crewmate's cards count, never a Firstmate or
    * host card filed under the task, and never a merge decision. A basis that
    * prototyped and then built shows the prototype, sometimes a note, and a
-   * completion card; the builder needs the one the captain chose on. So the
-   * newest card the captain chose one of its actions on, else the newest
-   * card, and the merge decision only when it is all there is.
+   * completion card; the builder needs the one the captain chose on. A task
+   * stays open while another of its cards asks, so the captain may have chosen
+   * on several, and the newest may not be the plan: `offered`, the card the
+   * plan's own offer names, comes alone once they chose on it, and without one
+   * every card they chose on comes, newest first. With no choice at all the
+   * newest card comes, and the merge decision only when it is all there is.
    */
-  newestAnswerForTask(taskId: string): Card | undefined {
+  answersForTask(taskId: string, offered?: string): Card[] {
     const rows = this.db
       .prepare(
         "SELECT * FROM cards WHERE task_id = ? AND author = 'crewmate' ORDER BY created_at DESC, id DESC",
@@ -820,7 +823,11 @@ export class CardStore {
       return card ? [{ card, choice }] : [];
     });
     const answers = cards.filter(({ card }) => !isMergeDecision(card.actions));
-    return (answers.find(({ choice }) => choice !== undefined) ?? answers[0] ?? cards[0])?.card;
+    const chosen = answers.filter(({ choice }) => choice !== undefined);
+    const plan = chosen.filter(({ card }) => card.id === offered);
+    const newest = answers[0] ?? cards[0];
+    const given = plan.length > 0 ? plan : chosen.length > 0 ? chosen : newest ? [newest] : [];
+    return given.map(({ card }) => card);
   }
 
   /**

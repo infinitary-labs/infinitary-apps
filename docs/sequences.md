@@ -121,8 +121,18 @@ The host judges nothing: no dispatch rule reads a row's children.
 - The card goes as a file, never pasted into the brief: at the mint the host saves its body whole - script, style and picture paths included, never cut - to the new task's own `crewmates/<taskId>/source-cards/<key>.html` (`CrewBrief.withCardFile` in `crewBrief.ts`), and the section names that file beside the picture files.
   The choice, the submitted answers and the thread stay words in the brief.
   A discovered-from origin's card goes the same way; a card that cannot be saved rides in the brief whole.
-- The card the basis section carries is the one its own crewmate answered with: the newest of its crewmate's cards the captain chose an action on, else its crewmate's newest card, never a merge decision while another card exists, and never a first mate or host card filed under the task (`CardStore.newestAnswerForTask`).
-  A basis that prototyped and then built hands over its prototype, not its merge card or a note that came after; the thread, the choice and the submitted answers come off that same card.
+- The card the basis section carries is the one its own crewmate answered with,
+  never a merge decision while another card exists,
+  and never a first mate or host card filed under the task (`CardStore.answersForTask`).
+  A task can hold several cards the captain chose on,
+  since it stays open while another of its cards asks:
+  the card the plan's own offer names (`requiredActionOffer.cardId`) goes alone once they chose on it,
+  and with no such offer every card they chose on goes,
+  newest first,
+  each as its own file with its own thread,
+  choice and answers (`BasisBriefFacts.others`).
+  With no choice on any of them, its crewmate's newest card goes.
+  A basis that prototyped and then built hands over its prototype, not its merge card or a note that came after; the thread, the choice and the submitted answers come off the card they belong to.
 - The context index nests live children under their live parent, and a parent with no crewmate says so with its children's counts; a parent and its children count as one row against the caps.
 
 ## The plan's final spec is on the record

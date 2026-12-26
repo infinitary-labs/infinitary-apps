@@ -589,11 +589,15 @@ function closedCardWhy(by: "crewmate" | "duplicate"): string {
  * or, on a card raised before cards listed several, its one ask.
  */
 function waitingOn(asks: readonly WriteAsk[] | undefined, cardId: string): WriteAsk[] {
+  return waitingOnCards(asks).filter((ask) => cardOf(ask) === cardId);
+}
+
+/** Every ask still waiting on any approval card of a crewmate's, one waiting its turn included. */
+export function waitingOnCards(asks: readonly WriteAsk[] | undefined): WriteAsk[] {
   return inArrival(asks).filter(
     (ask) =>
       ask.sentAt === undefined &&
-      ((ask.kind === "integration" && ask.by === undefined) || ask.card !== undefined) &&
-      cardOf(ask) === cardId,
+      ((ask.kind === "integration" && ask.by === undefined) || ask.card !== undefined),
   );
 }
 

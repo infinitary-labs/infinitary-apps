@@ -5,7 +5,7 @@ import { seatWords } from "../axi/appToolWords";
 import type { TaskRecord } from "../storage/taskRecords";
 import { taskHolds } from "../tasks/taskHolds";
 import type { TaskService } from "../tasks/taskService";
-import { asksOnlyPages, listedOn } from "./integrationAsks";
+import { asksOnlyPages, listedOn, waitingOnCards } from "./integrationAsks";
 import { asksAbout, reviewedTaskOf } from "./reviewCard";
 
 /** The card that keeps a task open, as its crewmate and the first mate are told of it. */
@@ -35,10 +35,19 @@ function acts(ask: WriteAsk): boolean {
 }
 
 /**
+ * Whether the app's approval card asks the captain to let something change or
+ * be sent. An ask past the card's cap waits on a later card that is not up
+ * yet, so every ask waiting on the task counts, not only those the card lists.
+ */
+function approvalActs(asks: readonly WriteAsk[] | undefined, cardId: string): boolean {
+  return listedOn(asks, cardId).length > 0 && waitingOnCards(asks).some(acts);
+}
+
+/**
  * The one reader of which open card keeps its task open past a merge
  * (INF-2525) or an answer on another of its cards (outside #1940): a
  * crewmate's or the first mate's question (`keepsTaskOpen`), or the app's
- * approval card while a row waiting on it would change or send something.
+ * approval card while a row waiting on the task would change or send something.
  */
 export function cardKeepingOpen(
   cards: Iterable<Card>,
@@ -46,13 +55,11 @@ export function cardKeepingOpen(
   tasks: Tasks,
   except?: string,
 ): Card | undefined {
-  let asks: readonly WriteAsk[] | undefined;
   for (const card of cards) {
     if (card.id === except || !asksAbout(card, taskId, tasks)) continue;
     if (keepsTaskOpen(card)) return card;
     if (card.author !== "host" || card.taskId !== taskId) continue;
-    asks ??= tasks.get(taskId)?.delivery?.writeAsks ?? [];
-    if (listedOn(asks, card.id).some(acts)) return card;
+    if (approvalActs(tasks.get(taskId)?.delivery?.writeAsks, card.id)) return card;
   }
   return undefined;
 }

@@ -249,17 +249,24 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
   no answer closes it (`cardHoldingAnswer`,
   `src/core/orchestrator/keepsOpen.ts`):
   a crewmate's or the first mate's question,
-  or the app's approval card while a row waiting on it would send or change something.
-  An approval that only reads, a web page to open, a note and a card put off hold nothing, and the captain's own Discard or Drop task closes the task whatever asks on it.
+  or the app's approval card while a row waiting on the task,
+  one on a later card included,
+  would send or change something.
+  An approval that only reads, a web page to open, a note and a card put off hold no answer and no merge, and the captain's own Discard or Drop task closes the task whatever asks on it.
   A choice still acts at once:
   the first mate gets the same handoff as `answer_task_chosen`,
-  with the waiting card as `still_asks` in place of the close,
+  with the waiting card as `still_asks` in place of the close and `read_card` naming the answered card's own offer and answers,
   on a wake filed under the answered card so that the task's later close never takes it unread (`DeclaredCloses.tellChosen`).
   The crewmate hears the choice,
   or the Done,
   once,
   with the card that still asks and to withdraw it if the choice settled that question too;
-  the answer to the last such card closes the task as answered.
+  the task closes as answered by itself when the last card answered is one of its crewmate's own answers.
+  After any other last card,
+  such as an app approval,
+  the first mate's own question,
+  a card marked `continues` or a withdrawn card,
+  the first mate closes it as answered once nothing on it asks and its crewmate has finished.
   The captain's response is accepted per message: for each message whose work or ties include the card's task, or for which the first mate showed the card.
   A choice counts whether it lands before or after the reply that showed the card finishes: `captainResponded` also reads the threads whose reply is still running.
   A decision closed without a choice answers nothing; a reply, a question or a new message keeps the message open.

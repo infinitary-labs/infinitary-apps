@@ -353,6 +353,11 @@ export function RecordCard({
     if (detail?.startAttempt || detail?.status === "active") setOptimisticStart(false);
   }, [detail]);
 
+  // The core decides whether Done closes the task, on the answer note's own button.
+  const answerNoteId = shown?.answerNoteId;
+  const doneCloses = useShellStore(
+    (s) => s.cards.find((card) => card.id === answerNoteId)?.noteDone?.closesTask === true,
+  );
   const minute = useMinute();
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
@@ -469,7 +474,7 @@ export function RecordCard({
             effects={shown.dropEffects ?? null}
             taskId={taskId}
             taskKey={shown.key}
-            answerHeld={Boolean(shown.waitingCardId)}
+            doneCloses={doneCloses}
             revision={shown}
             notice={start?.notice ?? undefined}
             onRun={runOp}

@@ -989,7 +989,7 @@ export type BasisBriefFacts = {
   /**
    * The body of the card it answered with - its crewmate's card the captain
    * chose on, never a merge decision or a Firstmate or host card filed under
-   * it (`CardStore.newestAnswerForTask`) - HTML as offered (the host renders
+   * it (`CardStore.answersForTask`) - HTML as offered (the host renders
    * bodies verbatim). Quoted in the section only when `cardFile` is absent.
    */
   card?: string;
@@ -1035,7 +1035,26 @@ export type BasisBriefFacts = {
    * one line each (`choice-attachments.md`); the pictures ride the brief.
    */
   carried?: string[];
+  /**
+   * The other cards the captain chose on, newest first, each with its own
+   * choice, when no plan offer names the one this work builds.
+   */
+  others?: (AnsweredCardFacts & { title: string })[];
 };
+
+/** What a source hands over of one card the captain answered. */
+export type AnsweredCardFacts = Pick<
+  BasisBriefFacts,
+  | "card"
+  | "cardFile"
+  | "pictures"
+  | "recordings"
+  | "thread"
+  | "choice"
+  | "automatic"
+  | "answers"
+  | "carried"
+>;
 
 /** A source's code in another repository, as the record names it. */
 export type CodeElsewhere = {
@@ -1150,31 +1169,7 @@ export function basisSectionParts(
       ]),
     );
   }
-  if (facts.cardFile) {
-    lines.push(
-      "",
-      "Its card, as the captain read it, is saved whole - any script and style included - in this file on this machine; open it to read the card:",
-      `- ${facts.cardFile}`,
-    );
-  } else if (facts.card) {
-    lines.push("", "Its card, as the captain read it:", facts.card);
-  }
-  if (facts.cardFile || facts.card) {
-    if (facts.pictures?.length) {
-      lines.push(
-        "",
-        "The pictures in that card are files on this machine; open them to see the design the captain saw:",
-        ...facts.pictures.map((file) => `- ${file}`),
-      );
-    }
-    if (facts.recordings?.length) {
-      lines.push(
-        "",
-        "The demo recordings in that card are files on this machine; play them to see what the captain saw:",
-        ...facts.recordings.map((file) => `- ${file}`),
-      );
-    }
-  }
+  lines.push(...cardBodyLines(facts));
   if (facts.startingRef) {
     lines.push(
       "",
@@ -1193,24 +1188,8 @@ export function basisSectionParts(
   } else if (facts.elsewhere) {
     lines.push("", codeElsewhereLine(facts.elsewhere));
   }
-  if (facts.thread && facts.thread.length > 0) {
-    lines.push(
-      "",
-      "What was said under its card, newest last:",
-      ...facts.thread.map((message) => `- ${message.who}: ${message.text}`),
-    );
-  }
-  if (facts.choice) lines.push("", closedByWords(facts));
-  if (facts.answers && facts.answers.length > 0) {
-    lines.push(
-      "",
-      facts.automatic
-        ? AUTOMATIC_ANSWERS_LEAD
-        : "The captain's latest submitted settings/answers (supersede earlier values):",
-      ...facts.answers,
-    );
-  }
-  if (!builderBasis && facts.carried?.length) lines.push("", BRIEF_CARRIED_LEAD, ...facts.carried);
+  lines.push(...cardAnswerLinesOf(builderBasis ? { ...facts, carried: undefined } : facts));
+  lines.push(...otherCardLines(facts));
   if (!facts.userWords && !facts.outcome && !facts.card && !facts.cardFile && !reviewBasis) {
     lines.push("", `Read it with the ${appTool("tasks")} query, key ${facts.key}.`);
   }
@@ -1226,6 +1205,71 @@ export function basisSectionParts(
     lines.map((line) => [line]),
     "\n",
   );
+}
+
+/** Where a source's card is, or its body, with the pictures and recordings it shows. */
+function cardBodyLines(facts: AnsweredCardFacts): string[] {
+  if (!facts.cardFile && !facts.card) return [];
+  // i18n-exempt: served to a crewmate in its brief, stays English
+  return [
+    ...(facts.cardFile
+      ? [
+          "",
+          "Its card, as the captain read it, is saved whole - any script and style included - in this file on this machine; open it to read the card:",
+          `- ${facts.cardFile}`,
+        ]
+      : ["", "Its card, as the captain read it:", facts.card ?? ""]),
+    ...(facts.pictures?.length
+      ? [
+          "",
+          "The pictures in that card are files on this machine; open them to see the design the captain saw:",
+          ...facts.pictures.map((file) => `- ${file}`),
+        ]
+      : []),
+    ...(facts.recordings?.length
+      ? [
+          "",
+          "The demo recordings in that card are files on this machine; play them to see what the captain saw:",
+          ...facts.recordings.map((file) => `- ${file}`),
+        ]
+      : []),
+  ];
+}
+
+/** What was said under a source's card, the choice that closed it, its answers and what was sent with it. */
+function cardAnswerLinesOf(facts: AnsweredCardFacts): string[] {
+  // i18n-exempt: served to a crewmate in its brief, stays English
+  return [
+    ...(facts.thread?.length
+      ? [
+          "",
+          "What was said under its card, newest last:",
+          ...facts.thread.map((message) => `- ${message.who}: ${message.text}`),
+        ]
+      : []),
+    ...(facts.choice ? ["", closedByWords(facts)] : []),
+    ...(facts.answers?.length
+      ? [
+          "",
+          facts.automatic
+            ? AUTOMATIC_ANSWERS_LEAD
+            : "The captain's latest submitted settings/answers (supersede earlier values):",
+          ...facts.answers,
+        ]
+      : []),
+    ...(facts.carried?.length ? ["", BRIEF_CARRIED_LEAD, ...facts.carried] : []),
+  ];
+}
+
+/** Each other card the captain chose on, whole and apart, so no choice reads as another card's. */
+function otherCardLines(facts: Pick<BasisBriefFacts, "key" | "others">): string[] {
+  // i18n-exempt: served to a crewmate in its brief, stays English
+  return (facts.others ?? []).flatMap((other) => [
+    "",
+    `The captain also chose on another card of ${facts.key}, "${other.title}". What follows is that card's own:`,
+    ...cardBodyLines(other),
+    ...cardAnswerLinesOf(other),
+  ]);
 }
 
 /**
@@ -1273,7 +1317,7 @@ export function renderAnswerBasisSection(facts: ApprovalFacts & { pictures?: str
 
 type ApprovalFacts = Pick<
   BasisBriefFacts,
-  "key" | "title" | "cardFile" | "choice" | "automatic" | "answers" | "carried"
+  "key" | "title" | "cardFile" | "choice" | "automatic" | "answers" | "carried" | "others"
 >;
 
 /** A source's saved card, the choice that closed it, its answers and what was sent with it. */
@@ -1298,6 +1342,7 @@ function approvalSection(
       ? ["", facts.automatic ? AUTOMATIC_ANSWERS_LEAD : answersLead, ...facts.answers]
       : []),
     ...(facts.carried?.length ? ["", carriedLead, ...facts.carried] : []),
+    ...otherCardLines(facts),
   ];
   if (lines.some((line) => holdsReaderData(line)))
     lines.push("", fencedListReminder(READER_DATA_LABEL));

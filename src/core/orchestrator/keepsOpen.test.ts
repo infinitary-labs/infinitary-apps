@@ -3,10 +3,13 @@ import {
   endTurn,
   fakeCrewmate,
   fakeCrewTimersEachTest,
+  handedCard,
   intentOf,
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { firstmateUpdateTask } from "../../../tests/helpers/firstmateUpdateTask";
+import { GUARD, plannerWithPlanCard } from "../../../tests/helpers/planCards";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import { seedTask } from "../tasks/seedTask";
 import { renderWake } from "./wakes";
@@ -106,7 +109,8 @@ describe("a choice on an answer task while another of its cards still asks", () 
   it("reaches the first mate and the crewmate once each, naming the card still up, which still works", async () => {
     const h = await answerTask(PRIVATE, PLAN);
     const waiting = h.idOf(PRIVATE.title);
-    h.supervisor.cardActions.act(h.idOf(PLAN.title), "approve");
+    const plan = h.idOf(PLAN.title);
+    h.supervisor.cardActions.act(plan, "approve");
     await settle();
 
     const heard = h.firstmateHeard();
@@ -116,6 +120,8 @@ describe("a choice on an answer task while another of its cards still asks", () 
     expect(heard[0]).toContain(
       `"still_asks":{"id":"${waiting}","title":"Make the repository private?"}`,
     );
+    // Its own card's offer and answers, whichever card is answered after it.
+    expect(heard[0]).toContain(`"read_card":{"tool":"open_work","arguments":{"card":"${plan}"}}`);
     const steered = h.crewmateHeard();
     expect(steered).toHaveLength(1);
     expect(steered[0]).toContain('the user chose "Approve and build" (approve)');
@@ -138,10 +144,10 @@ describe("a choice on an answer task while another of its cards still asks", () 
   it("tells the crewmate alone of Done on its answer, and closes on the last card", async () => {
     const h = await answerTask(PRIVATE, ANSWER);
     const waiting = h.idOf(PRIVATE.title);
-    // Done's hint promises no close while the other card holds the task.
+    // Done carries no hint, which would promise a close, while the other card holds the task.
     expect(h.supervisor.cards.shown(h.idOf(ANSWER.title))?.noteDone).toMatchObject({
       label: "Done",
-      restWords: "Done",
+      restWords: "",
       closesTask: false,
     });
     h.supervisor.pressNote(h.idOf(ANSWER.title));
@@ -208,10 +214,62 @@ describe("the first mate's own drop while a card still asks", () => {
     const taskId = "t-archive";
     seedTask(h.tasks, { id: taskId, title: "Archive the old repository", status: "queued" });
     h.supervisor.addFirstmateCard({ ...PRIVATE, taskId });
-    const own = { reason: "no longer needed", own: true as const };
-    expect(h.supervisor.intake.dropTask(taskId, own)).toContain("still asks the captain");
+    const updateTask = firstmateUpdateTask(h);
+    const drop = { task: taskId, drop: true, reason: "no longer needed" };
+    expect(await updateTask(drop)).toContain("still asks the captain");
     expect(h.tasks.get(taskId)?.status).toBe("open");
-    h.supervisor.intake.dropTask(taskId, { ...own, confirm: true });
+    await updateTask({ ...drop, confirm: true });
     expect(h.tasks.get(taskId)?.status).toBe("dropped");
+  });
+});
+
+describe("a builder briefed from a task whose cards were answered one by one", () => {
+  async function planThenQuestion(declared: Record<string, unknown>) {
+    const h = await plannerWithPlanCard(declared);
+    const planKey = h.tasks.get(h.taskId)?.key as string;
+    // The question is the task's newer card, and its answer the newer choice.
+    vi.setSystemTime(Date.now() + 1_000);
+    await h.specs[0]?.onCard?.(PRIVATE);
+    await settle();
+    const question = h.cardStore.listOpen().find((card) => card.title === PRIVATE.title);
+    h.supervisor.cardActions.act(h.plan.id, "build", "chrome", { answers: [] });
+    await settle();
+    h.supervisor.cardActions.act(question?.id as string, "make-private");
+    await settle();
+    expect(h.tasks.get(h.taskId)).toMatchObject({ status: "done", closedReason: "answered" });
+    const brief = async () => {
+      await h.supervisor.intake.commission({
+        title: "Add the guard",
+        intent: intentOf("build the guard"),
+        shape: { basis: planKey },
+      });
+      await settle();
+      return (
+        h.crewmate.promptCalls
+          .map(String)
+          .find((call) => call.includes(`grounded in ${planKey}`)) ?? ""
+      );
+    };
+    return { brief, planKey };
+  }
+
+  it("hands over the plan the offer names, never the question answered after it", async () => {
+    const h = await planThenQuestion({ parts: [GUARD], required_actions: [] });
+    const brief = await h.brief();
+    expect(handedCard(brief).body).toContain("Part 1 adds the guard.");
+    expect(brief).toContain('by choosing "Approve and build"');
+    expect(brief).not.toContain("Make it private");
+  });
+
+  it("hands over each card with its own choice when the plan offered no parts", async () => {
+    const h = await planThenQuestion({});
+    const brief = await h.brief();
+    const [newest = "", other = ""] = brief.split("The captain also chose on another card of");
+    expect(newest).toContain('by choosing "Make it private"');
+    expect(newest).not.toContain('by choosing "Approve and build"');
+    expect(handedCard(newest).body).toContain("You asked me to make it private.");
+    expect(other).toContain('by choosing "Approve and build"');
+    expect(handedCard(other).file).toContain(`${h.planKey}-2.html`);
+    expect(handedCard(other).body).toContain("Part 1 adds the guard.");
   });
 });

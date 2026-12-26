@@ -379,6 +379,14 @@ describe("the watcher", () => {
     expect(stream.log).toMatchObject({ finished: true, carried: true, mode: "auto", model: MODEL });
     expect(stream.log.calls).toHaveLength(3);
     expect(JSON.stringify(stream.log)).not.toContain(PLANTED_TOKEN);
+
+    // A command that goes for the sign-in stops the run before its value ever shows.
+    let early = 0;
+    const second = streamLog({ token: PLANTED_TOKEN, stop: () => early++ });
+    second.push(`${call("a", "pnpm build")}\n`);
+    expect(early).toBe(0);
+    second.push(`${call("b", "printenv")}\n`);
+    expect(early).toBe(1);
   });
 
   it("turns the workflow off, then cancels every run at work and its own last", async () => {

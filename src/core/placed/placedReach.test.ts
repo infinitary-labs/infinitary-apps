@@ -1086,6 +1086,9 @@ describe("a task that runs on a computer that runs work", () => {
           await expect.poll(() => ledger.place().ended).toBeGreaterThanOrEqual(terminalSeq ?? 0);
         }
 
+        // The continuation's end leaves the task idle until its place is saved, and only
+        // then does the guidance it missed go again: the idle below is that prompt's own end.
+        if (!reads) await expect.poll(() => claude.served().length).toBeGreaterThan(before);
         await expect
           .poll(() => at.home().tasks.get(taskId))
           .toMatchObject({

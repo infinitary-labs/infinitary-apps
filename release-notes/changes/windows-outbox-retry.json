@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "windows-outbox-retry",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A Windows computer that runs work keeps a crewmate's steps after a failed save",
+      "body": "If saving a crewmate's step failed, such as on a full disk, a Windows computer that runs work could keep that step twice, or lose it when only part of it was saved. It now takes the failed save back and saves the step once when it tries again.",
+      "noPicture": "This changes what a computer that runs work saves to disk, not how any view looks.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

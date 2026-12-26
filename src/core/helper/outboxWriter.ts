@@ -111,11 +111,15 @@ function outboxWriter(fs, post, now, retryMs) {
       fs.fsyncSync(fd);
       entry.ended = true;
     } catch (error) {
-      // Taken back, so the next try never writes a line twice.
+      // Taken back, so the next try never writes a line twice. Windows cannot truncate a
+      // descriptor opened for appending (EPERM), so the cut goes by path. A failed cut
+      // may leave a partial line, and the next try must start on a fresh one.
       if (size >= 0) {
         try {
-          fs.ftruncateSync(fd, size);
-        } catch {}
+          fs.truncateSync(file, size);
+        } catch {
+          entry.ended = false;
+        }
       }
       throw error;
     } finally {

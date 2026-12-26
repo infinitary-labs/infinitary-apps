@@ -102,12 +102,12 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:settings:usage-connection:save": [
     "credential",
     // i18n-exempt: an inventory reason the channel parity test reads, never shown
-    "The person's reporting connection carries header values typed into Settings and kept in Secrets; never a first mate operation, since no value may pass through an agent",
+    "The person's reporting connection carries header values typed into Settings and kept in Secrets, where no value passes through an agent; the first mate hands over a kept one by its reference with give_secret",
   ],
   "inf:settings:web-search:add": [
     "credential",
     // i18n-exempt: an inventory reason the channel parity test reads, never shown
-    "Adds a search service with the key the person typed into Settings, kept in Secrets; never a first mate operation, since no key may pass through an agent",
+    "Adds a search service with the key the person typed into Settings, kept in Secrets, where no key passes through an agent; the first mate hands over a kept one by its reference with give_secret",
   ],
   "inf:settings:web-search:remove": [
     "destructive",
@@ -629,7 +629,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     "Picks the model a call's speech goes to; only the person's own approval screen and test call keep a pick",
   ],
-  "inf:live-voice:key:set": ["credential", "Keeps the person's Gemini key in Secrets for calls"],
+  "inf:live-voice:key:set": [
+    "credential",
+    "Keeps the Gemini key the person typed in Secrets for calls; the first mate hands over a kept one by its reference with give_secret",
+  ],
   "inf:live-voice:key:remove": ["credential", "Forgets the Gemini key kept for calls"],
 };
 

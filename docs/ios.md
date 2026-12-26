@@ -1610,7 +1610,14 @@ Turn on saves the draft through `inf:automation:save` with the save the review s
 Usage only shows: the period's total in tokens or estimated dollars, the tasks finished and the milestone, a bar a day, each model's share and where it went, for all work.
 Its period and unit are its only controls and change nothing on the computer; recent tasks and each model's detail stay in the computer's Usage.
 
-Projects lists each project with how it differs from a new one, in the computer's row words, and opens it to its standing choices: where changes go, whether merging asks first, whether work that merges on its own leaves a note, who answers its decision cards, its rigor and its cost limit.
+Projects lists each project with how it differs from a new one,
+in the computer's row words,
+and opens it to its standing choices:
+where changes go,
+whether merging asks first,
+whether work that merges on its own leaves a note,
+who answers its decision cards,
+its rigor and its cost limit.
 What the merge note switch's on and off do waits behind the info mark beside its title, which opens it in a popover and is a keyboard stop of its own.
 The personal workspace sits in a list of its own under the projects, since the Settings row's count leaves it out: the count reads as the first list's rows.
 Each saves through the computer's project settings (`inf:repos:configure`) as it is chosen and reads back what the computer kept; a choice the project's setup fixes shows as fixed, with the computer's reason.

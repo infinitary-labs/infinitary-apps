@@ -5,7 +5,7 @@
  */
 import type { Said } from "@shared/i18n/said";
 import type { TaskBrowserHandle } from "@shared/taskBrowser";
-import type { HostBrowserFrame, HostTaskBrowser } from "../host";
+import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../host";
 import type { BrowserAudit } from "./browserAudit";
 import type { ConnectionGuardHandle, ConnectionGuardOptions, GuardLookup } from "./connectionGuard";
 import type {
@@ -95,6 +95,8 @@ export type TaskBrowsersOptions = {
   session?: string;
   /** Starts a browser's connection guard; the real one on loopback when absent. */
   guard?: (options: ConnectionGuardOptions) => Promise<ConnectionGuardHandle>;
+  /** Starts the process that holds a guard's connections to this computer's own servers (`HostCapabilities.localDialProcess`). */
+  localDialProcess?: HostChildSpawner;
   /** How a guard resolves a name; the system's resolver when absent. */
   lookup?: GuardLookup;
   /** The signed-in sites this computer keeps; with none, nothing is kept or offered. */

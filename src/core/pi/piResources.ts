@@ -604,12 +604,14 @@ export const CREWMATE_LOAD_LINE =
  * INF-3447's approved plan): register a stop in the same command that
  * starts anything that outlives it, keep its files in the temporary folder
  * where the tool allows, delete what the task created and only stop what
- * it borrowed, and never leave cleanup for after the captain's click. A job
+ * it borrowed, stop a server by itself and never by a name or port that also
+ * finds the app (outside requests #772 and #881), and never leave cleanup
+ * for after the captain's click. A job
  * the captain asked to keep gets one pointer to `infinitary-stops-axi keep --help`,
  * which holds how to set it up (INF-4381, INF-9559 piece E).
  */
 // i18n-exempt: served to a crewmate model, never shown to a person
-export const CREWMATE_STOPS_LINE = `Anything you start that outlives its command (VM, simulator, container, server, background program) is yours to stop. In the same command, register its stop with \`${STOPS_COMMAND} add --label "<what it stops>" '<command that stops it>'\`; on task close, the app runs stops newest first, then ends programs still holding your working copy or temp folder. A stop deletes what this task created, such as a machine or simulator it made, and only stops what it borrowed. Keep disks, PID files and logs in your temp folder where allowed. Never leave cleanup for after the captain's click (merge, answer or discard closes the task with no later turn). Before waiting on the captain, stop what rework will not need, run its stop yourself and drop it with \`${STOPS_COMMAND} drop <id>\` (the bare command lists ids). A browser server saved with \`${BROWSER_COMMAND} open <url> --start\` needs no registered stop. For a job the captain's words ask to keep running after the task, register no stop and run \`${STOPS_COMMAND} keep --help\` first.`;
+export const CREWMATE_STOPS_LINE = `Anything you start that outlives its command (VM, simulator, container, server, background program) is yours to stop. In the same command, register its stop with \`${STOPS_COMMAND} add --label "<what it stops>" '<command that stops it>'\`; on task close, the app runs stops newest first, then ends programs still holding your working copy or temp folder. A stop deletes what this task created, such as a machine or simulator it made, and only stops what it borrowed. Stop a server only by its job id, its registered stop or its listener alone (such as \`lsof -tiTCP:<port> -sTCP:LISTEN\`), never by program name or every process on its port, which can end Infinitary or another task's work. Keep disks, PID files and logs in your temp folder where allowed. Never leave cleanup for after the captain's click (merge, answer or discard closes the task with no later turn). Before waiting on the captain, stop what rework will not need, run its stop yourself and drop it with \`${STOPS_COMMAND} drop <id>\` (the bare command lists ids). A browser server saved with \`${BROWSER_COMMAND} open <url> --start\` needs no registered stop. For a job the captain's words ask to keep running after the task, register no stop and run \`${STOPS_COMMAND} keep --help\` first.`;
 
 /** How the Firstmate's prompt names who it is; a scripted stand-in tells its requests by it. */
 export const FIRSTMATE_PERSONA = "You are the first mate aboard Infinitary";

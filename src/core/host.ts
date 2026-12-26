@@ -974,6 +974,15 @@ export type HostCapabilities = {
    * Node. Absent, a file is set aside in the core's own process.
    */
   readonly setAsideProcess?: HostChildSpawner;
+  /**
+   * Starts the process that holds a task browser's connections to this
+   * computer's own servers (src/core/browser/localDialProcess.ts,
+   * docs/task-browser.md "Where a page may go"), so stopping every process
+   * on such a server's port never stops the core. Electron spawns a utility
+   * process; a test forks the same entry with Node. Absent, the core's own
+   * process dials them.
+   */
+  readonly localDialProcess?: HostChildSpawner;
 };
 
 /** A child process the core talks to by messages and may kill at any moment. */

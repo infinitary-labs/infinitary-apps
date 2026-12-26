@@ -30,6 +30,7 @@ import { createDesktopKeychain } from "./electronKeychain";
 import { hostProbes } from "./hostProbes";
 import { openExternalOnLinux } from "./linuxOpenExternal";
 import { createLinuxSecretClipboard } from "./linuxSecretClipboard";
+import { createLocalDialProcessSpawner } from "./localDialProcess";
 import { macUpdateStandIn } from "./macUpdateStandIn";
 import { createMacUpdateDriver } from "./macUpdates";
 import {
@@ -104,6 +105,8 @@ export type ElectronHostOptions = {
   panelProcessPath?: string | undefined;
   /** The built `setAsideProcess` entry: the process one file the files command copies is set aside in. */
   setAsideProcessPath?: string | undefined;
+  /** The built `localDialProcess` entry: the process that holds a task browser's connections to this computer's own servers. */
+  localDialProcessPath?: string | undefined;
   /** The Linux autostart entry's name: this run's data folder's name (`startAtLoginFor`). */
   autostartName?: string | undefined;
   /** The flavor of this run's folders (../workContext.ts `ownRunFlavor`), when the window knows it. */
@@ -219,6 +222,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     programProcessPath,
     panelProcessPath,
     setAsideProcessPath,
+    localDialProcessPath,
     openWindow,
   } = options;
   const startAtLogin = startAtLoginFor(options.autostartName ?? ownAutostartName());
@@ -416,6 +420,9 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
     ...(panelProcessPath ? { panelProcess: createPanelProcessSpawner(panelProcessPath) } : {}),
     ...(setAsideProcessPath
       ? { setAsideProcess: createSetAsideProcessSpawner(setAsideProcessPath) }
+      : {}),
+    ...(localDialProcessPath
+      ? { localDialProcess: createLocalDialProcessSpawner(localDialProcessPath) }
       : {}),
   };
 }

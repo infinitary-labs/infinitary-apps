@@ -81,6 +81,12 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   The device-connection listener accepts no connection from another computer until a device is paired with it or a link to pair one is open; then it listens on loopback and at most one chosen private address of this Mac, never a wildcard, speaks only TLS 1.3 pinned to the home's own key, and refuses browsers and unproven devices before any frame (`docs/connection.md`, `docs/devices.md`).
   The local door listens on loopback alone for as long as the app runs, over TLS 1.3 with a key of its own, and admits only a client that read its key from a folder only this account can open (`docs/connection.md`, "The local door").
   A task browser's connection guard also listens: on loopback alone, only while that browser is open, answering only that browser's session, which signs in with a secret made for it, and carrying nothing but its tunnels to public addresses.
+  Its helper process,
+  which holds its connections to this Mac's own servers,
+  listens on loopback alone too,
+  only while that guard runs,
+  and answers only a caller with the secret that guard sent it (`docs/task-browser.md`,
+  "Where a page may go").
   The one exception is an installed browser opening under the organization's policy key `disableBuiltInBrowserEngine`: Chrome's extension installer never answers the sign-in, so until that open settles, for at most 30 seconds, the guard also carries callers without the sign-in, still only to addresses it checked (`admitUnsigned`; the captain's choice, INF-10824).
   Claude call-cost recording also permits one private loopback receiver per session factory on the computer running work, with an unguessable route per client attachment (`docs/usage.md`, "Claude calls during a turn").
   It accepts only app-scoped cost reports, persists no content or identity data, and stops when its last attachment ends; it grants no general listening permission.

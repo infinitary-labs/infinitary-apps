@@ -106,6 +106,16 @@ the guard dials this Mac's loopback,
 never through a name server,
 only for a host and port its browser registered or the captain allowed with Allow once (`local`),
 and refuses every other as this computer's.
+A helper process holds each of those connections, never the app's own (`LocalDials`, `src/core/browser/localDials.ts`; `src/core/browser/localDialProcess.ts`):
+a stop of every process on a dev server's port,
+as `lsof -ti :PORT` lists them,
+finds both ends of each connection there,
+and an app that dialed the server itself was stopped with it (outside request #881).
+Such a stop ends the helper and the page's connections to that server;
+the guard keeps its address, its sign-in and every check, so nothing passes unguarded meanwhile, and its next connection to this Mac starts another helper.
+Each guard has a helper of its own, started at its first such connection and ended with it, so one task's stop never ends another task's connections.
+The helper listens on loopback alone, carries only a caller that opens with the secret its guard sent it, and decides nothing.
+What either side sends before it finishes reaches the other whole, unchanged and in order.
 WebRTC reaches its peers only through the guard (`disable_non_proxied_udp`), so it never goes around it.
 
 The guard listens on loopback alone, starts when its browser opens and stops when it does, and answers only its own browser: the session signs in with a secret made for that guard, and any other caller is refused before anything is resolved.
@@ -1591,6 +1601,12 @@ It covers every way up to four nest and every set answered first.
 `pageProtocol.layout.test.ts` holds where a drag presses once its first pointer move closed a menu: on the page, in a frame, and in a frame below the menu.
 It covers a crewmate's click and the captain's press, however many of the pointer's moves went astray first.
 The task browser journeys run on either engine, chosen by `journeys.yml`'s `browser_engine` input: they read a task's page through `tests/e2e/taskBrowser.ts`, which asks Electron for a built-in page and, for a Chrome one, the Chrome engine's own list of its pages (`ChromeEngine.pages`), which a source build keeps on `globalThis` under `infinitary.taskBrowser.chromeEngines` and a packaged app never publishes.
+`localDials.integration.test.ts` holds the helper that carries a guard's connections to this Mac's own servers,
+the real process against real servers:
+ending it closes the server's one connection while the same guard still refuses an unregistered port and carries the registered one again,
+a dial made before its end is heard goes through,
+a port nothing listens on answers nothing,
+and 200 generated exchanges arrive byte for byte whichever side finishes first.
 `addresses.test.ts` holds which addresses are public, however they are written, and each address's kind, and `connectionGuard.test.ts` the guard against a stand-in site on loopback: only its own browser's sign-in is answered, a public name tunnels to the one address it checked and is resolved once, a name that leads only to this Mac or a private network is refused before any connection with each answer's kind, a name with public and private answers tunnels to its public one alone, and one whose public answer does not respond reports what it skipped, a private address written out is refused unresolved, this Mac's loopback is carried, unresolved, only to a host and port its browser registered, and a request to a registered port with nothing listening dropped, a server that drops the connection dropping the browser's request too, a name not found and a server that does not answer are told apart, and closing ends its tunnels.
 For Open over http, `destinations.test.ts` holds which typed addresses are offered it, what `captainHttp` reads, and every request in a grid of pages and allowances changing only an allowed origin's own top-level move and its same-origin requests; `connectionGuard.test.ts` holds an allowed host and port carried to its public answer alone, a name with only private answers refused before any connection, every answer list up to three long never dialing a private one, and Return control ending a connection it carried; `taskBrowsers.handoff.test.ts` holds the offer and the allowance ending at Return control, and `tests/e2e/task-browser-handoff.spec.ts` the captain's click letting a held page through while a name that leads only to this computer is never dialed, and the same link stopping again after Return control.
 It also holds a name whose every address the network has no route to told apart from one whose server refused.

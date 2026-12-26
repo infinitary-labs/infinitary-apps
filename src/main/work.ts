@@ -26,6 +26,7 @@ import { askNotification } from "./host/askNotification";
 import { createAxiProcessSpawner } from "./host/axiProcess";
 import { diskDiscovery } from "./host/diskDiscovery";
 import { hostProbes } from "./host/hostProbes";
+import { createLocalDialProcessSpawner } from "./host/localDialProcess";
 import { keepServerUnpaused } from "./host/macPauseMark";
 import { nativeStandbyLock } from "./host/nativeSecrets";
 import { createSetAsideProcessSpawner } from "./host/setAsideProcess";
@@ -335,6 +336,7 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     browser: {
       host: createTaskBrowserHost(),
       spawner: createAxiProcessSpawner(join(mainDir, "axiProcess.js")),
+      localDialProcess: createLocalDialProcessSpawner(join(mainDir, "localDialProcess.js")),
       binDir: app.isPackaged
         ? join(process.resourcesPath, "axi-bin")
         : join(app.getAppPath(), "resources", "axi-bin"),

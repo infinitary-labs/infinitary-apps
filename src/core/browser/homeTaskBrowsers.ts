@@ -76,6 +76,7 @@ export function createHomeBrowserStores(options: HomeBrowserOptions): HomeBrowse
   const privateSites = new PrivateSites(paths.privateSitesFile);
   const localBrowsers = new TaskBrowsers({
     host: host.browser,
+    ...(host.localDialProcess ? { localDialProcess: host.localDialProcess } : {}),
     max: taskBrowserLimit(
       computerSizeStandIn(process.env, host.app.packaged) ?? thisComputerSize(),
     ),

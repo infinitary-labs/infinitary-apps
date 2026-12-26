@@ -102,6 +102,10 @@ export default defineConfig({
           // The process one file the files command copies is set aside in, so
           // its handle's close never drops the app's own locks (src/core/files/).
           setAsideProcess: resolve(__dirname, "src/core/files/setAsideProcess.ts"),
+          // The process that holds a task browser's connections to this
+          // computer's own servers, so stopping one by its port never stops
+          // the app (src/core/browser/).
+          localDialProcess: resolve(__dirname, "src/core/browser/localDialProcess.ts"),
           // The guard that wakes a server the system paused, which only a
           // process outside it can (src/core/silence/).
           silenceGuardProcess: resolve(__dirname, "src/core/silence/guardProcess.ts"),

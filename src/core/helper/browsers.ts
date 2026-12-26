@@ -110,6 +110,8 @@ export type ComputerBrowsersOptions = {
   tell: (channel: WorkInvokeChannel, args: unknown) => Promise<unknown>;
   /** Asked until the home answers, under one call id (`HomeLink.ask`). */
   ask: (channel: WorkInvokeChannel, args: unknown) => Promise<unknown>;
+  /** Starts the process that holds a guard's connections to this computer's own servers (`HostCapabilities.localDialProcess`). */
+  localDialProcess?: HostChildSpawner;
   /** How a guard resolves a name; the system's resolver when absent. */
   lookup?: GuardLookup;
   /** Where this computer keeps its list of signed-in sites; with none, it keeps none. */
@@ -210,6 +212,7 @@ export class ComputerBrowsers {
       evidenceDir: options.evidenceDir,
       ...(options.workingCopy ? { workingCopy: options.workingCopy } : {}),
       ...(options.lookup ? { lookup: options.lookup } : {}),
+      ...(options.localDialProcess ? { localDialProcess: options.localDialProcess } : {}),
       // What happens to a task's browser is news on its record at the home,
       // which hears its English: the event carries words alone.
       note: (task, line) =>

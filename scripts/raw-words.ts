@@ -1013,6 +1013,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/main/host/keychainProcess.ts": 6,
   "src/main/host/keychainProcessRuntime.ts": 2,
   "src/main/host/linuxSecretCustody.ts": 29,
+  "src/main/host/localDialProcess.ts": 1,
   "src/main/host/macUpdates.ts": 2,
   "src/main/host/nativeSecrets.ts": 6,
   "src/main/host/pageProtocol.ts": 3,

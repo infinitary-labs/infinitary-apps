@@ -1119,9 +1119,9 @@ async function hear(name: string): Promise<void> {
     voices: {
       sampleStyle: (pick) => models.sampleStyle(pick),
       refresh: () => models.refresh(),
-      openSample: (pick, setup, events) => {
+      openSample: (pick, style, setup, events) => {
         sessions += 1;
-        return models.openSample(pick, setup, {
+        return models.openSample(pick, style, setup, {
           ...events,
           said: (words, ...rest) => {
             said += words;

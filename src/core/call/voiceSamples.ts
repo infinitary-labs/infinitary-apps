@@ -112,7 +112,7 @@ export class VoiceSamples {
     const kept = this.kept(name);
     if (kept) return heard(kept);
     if (this.reading) return { outcome: "busy" };
-    const sample = this.read(pick).finally(() => {
+    const sample = this.read(pick, style).finally(() => {
       this.reading = undefined;
     });
     this.reading = { name, sample };
@@ -133,12 +133,12 @@ export class VoiceSamples {
     return pcm && playable(pcm) ? pcm : undefined;
   }
 
-  private async read(pick: LiveVoicePick): Promise<LiveVoiceSample> {
+  private async read(pick: LiveVoicePick, asked: LiveVoiceSessionStyle): Promise<LiveVoiceSample> {
     await this.closing;
     const until = Date.now() + this.times.limitMs;
-    let read = await this.session(pick, until, this.times.silentMs);
+    let read = await this.session(pick, asked, until, this.times.silentMs);
     // A silent try says nothing about the voice: GPT-Live passes over about one opening in ten.
-    if (read === "silent") read = await this.session(pick, until, this.times.limitMs);
+    if (read === "silent") read = await this.session(pick, asked, until, this.times.limitMs);
     if (read === "silent") return failed("timeout");
     if (!("pcm" in read)) return read;
     // Kept as it was read: at Standard, where the provider refused the style asked for.
@@ -152,7 +152,12 @@ export class VoiceSamples {
   }
 
   /** One session, answered as soon as its speech is whole and closed once its tokens came. */
-  private async session(pick: LiveVoicePick, until: number, silentMs: number): Promise<Read> {
+  private async session(
+    pick: LiveVoicePick,
+    asked: LiveVoiceSessionStyle,
+    until: number,
+    silentMs: number,
+  ): Promise<Read> {
     await this.closing;
     const { times } = this;
     const pieces: Buffer[] = [];
@@ -214,7 +219,7 @@ export class VoiceSamples {
       },
     };
     try {
-      opened = await this.options.voices.openSample(pick, SAMPLE_SETUP, events);
+      opened = await this.options.voices.openSample(pick, asked, SAMPLE_SETUP, events);
     } catch (error) {
       if (!(error instanceof NoVoice)) return failed("network");
       if (typeof error.why === "string") return failed("no-account");

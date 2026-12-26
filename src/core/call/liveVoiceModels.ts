@@ -616,14 +616,18 @@ export class LiveVoiceModels {
     return this.reachable(pick) ? this.askedStyle(pick) : "unavailable";
   }
 
-  /** Opens one session that reads a sample, in the style saved for the voice (`VoiceSamples`). */
+  /**
+   * Opens one session that reads a sample (`VoiceSamples`), in the style its
+   * press asked for: the settings may have changed since.
+   */
   async openSample(
     pick: LiveVoicePick,
+    style: LiveVoiceSessionStyle,
     setup: VoiceSetup,
     events: VoiceEvents,
   ): Promise<StyledVoice> {
     if (typeof this.sampleStyle(pick) === "string") throw new NoVoice("unavailable");
-    return this.openOn(pick, setup, events);
+    return this.openOn(pick, setup, events, undefined, style);
   }
 
   /** The style saved for the pick, or Standard while its provider's refusal of that style stands. */
@@ -647,8 +651,8 @@ export class LiveVoiceModels {
   }
 
   /**
-   * Opens one session on the pick, in the style saved for it now, so each
-   * session of a quiet call takes the newest. A provider that refuses a setup
+   * Opens one session on the pick, in the style saved for it now unless one
+   * is named, so each session of a quiet call takes the newest. A provider that refuses a setup
    * with a setting away from Standard gets one more at Standard, and the
    * style it refused is kept, so its calls open at Standard until the person
    * changes it. A test call opens at Standard, since it checks the model.
@@ -658,9 +662,8 @@ export class LiveVoiceModels {
     setup: VoiceSetup,
     events: VoiceEvents,
     carry?: Carry,
-    styled = true,
+    asked = this.askedStyle(pick),
   ): Promise<StyledVoice> {
-    const asked = styled ? this.askedStyle(pick) : STANDARD_SESSION_STYLE;
     try {
       return await this.openStyled(pick, setup, events, carry, asked);
     } catch (error) {
@@ -992,7 +995,7 @@ export class LiveVoiceModels {
         { ...CALL_SETUP, typed: TEST_CALL_WORDS },
         events,
         undefined,
-        false,
+        STANDARD_SESSION_STYLE,
       );
     } catch (error) {
       return error instanceof NoVoice && typeof error.why !== "string"

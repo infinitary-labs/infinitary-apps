@@ -147,9 +147,7 @@ it("keeps one sample for every voice, speaker and pace, and never plays one for 
     voices: {
       sampleStyle: (pick) => models.sampleStyle(pick),
       refresh: () => models.refresh(),
-      openSample: async (pick, _setup, events) => {
-        const style = models.sampleStyle(pick);
-        if (typeof style === "string") throw new Error(style);
+      openSample: async (pick, style, _setup, events) => {
         opened += 1;
         // Each session's speech is its own number, so a sample says which session read it.
         const speech = Buffer.alloc(FOUR_SECONDS);
@@ -181,9 +179,9 @@ it("keeps one sample for every voice, speaker and pace, and never plays one for 
     const ids = new Set([null, ...speakers.map(({ id }) => (id === standard ? null : id))]);
     return [...ids].flatMap((speaker) => LIVE_VOICE_PACES.map((pace) => ({ pick, speaker, pace })));
   });
-  // Counted from the providers' lists in docs/live-voice/how-it-sounds.md: two Groks of 26
-  // speakers, GPT-Live's 34, GPT-Realtime's 10, Gemini's 30 and its default, two Novas of 16.
-  expect(cases).toHaveLength((26 * 2 + 34 + 10 + 31 + 16 * 2) * 3);
+  // Counted from the providers' lists in src/shared/liveVoiceStyle.ts: two Groks of 26
+  // speakers, GPT-Live's 39, GPT-Realtime's 10, Gemini's 30 and its default, two Novas of 16.
+  expect(cases).toHaveLength((26 * 2 + 39 + 10 + 31 + 16 * 2) * 3);
   const choose = ({ pick, speaker, pace }: (typeof cases)[number]) => {
     on.choose(pick);
     models.setStyle({ pace, speaker: { ...pick, speaker } });
@@ -195,7 +193,10 @@ it("keeps one sample for every voice, speaker and pace, and never plays one for 
   };
   for (const [index, one] of cases.entries()) {
     choose(one);
-    expect(await read(one.pick)).toBe(index + 1);
+    const heard = read(one.pick);
+    // Another voice and pace chosen as soon as the press is made, before its session opens.
+    choose(cases[(index + 1) % cases.length] as (typeof cases)[number]);
+    expect(await heard).toBe(index + 1);
   }
   for (const [index, one] of cases.entries()) {
     choose(one);
@@ -203,6 +204,28 @@ it("keeps one sample for every voice, speaker and pace, and never plays one for 
   }
   expect(opened).toBe(cases.length);
   expect(readdirSync(dir)).toHaveLength(cases.length);
+});
+
+it("reads the voice and pace that were chosen at the press, though others are chosen before its session opens", async () => {
+  on.choose(GROK);
+  const { samples, models } = await started();
+  models.setStyle({ pace: "slower", speaker: { ...GROK, speaker: "rex" } });
+  const pressed = samples.hear(GROK);
+  models.setStyle({ pace: "faster", speaker: { ...GROK, speaker: "ara" } });
+  const first = await pressed;
+  expect(seconds(first)).toBe(4);
+  const read = () =>
+    on.voice.received.filter((sent) => sent.type === "session.update").map((sent) => sent.session);
+  expect(read()).toHaveLength(1);
+  expect(read()[0]).toMatchObject({ voice: "rex", audio: { output: { speed: 0.85 } } });
+
+  // Kept as what it is, so the voice chosen since is read for itself.
+  await samples.hear(GROK);
+  expect(read()).toHaveLength(2);
+  expect(read()[1]).toMatchObject({ voice: "ara", audio: { output: { speed: 1.2 } } });
+  models.setStyle({ pace: "slower", speaker: { ...GROK, speaker: "rex" } });
+  expect(await samples.hear(GROK)).toEqual(first);
+  expect(read()).toHaveLength(2);
 });
 
 describe("one sample at a time", () => {
@@ -223,16 +246,21 @@ describe("one sample at a time", () => {
   it("closes a sample's session before the next one opens", async () => {
     on.choose(GROK);
     const { samples, models } = await started();
-    await samples.hear(GROK);
-    models.setStyle({ pace: "faster" });
-    let closedBefore = -1;
+    const order: string[] = [];
     const open = models.openSample.bind(models);
-    models.openSample = (...args) => {
-      closedBefore = on.voice.closes;
-      return open(...args);
+    models.openSample = async (...args) => {
+      order.push("opens");
+      const opened = await open(...args);
+      const close = () => {
+        order.push("closes");
+        opened.session.close();
+      };
+      return { ...opened, session: { ...opened.session, close } };
     };
     await samples.hear(GROK);
-    expect(closedBefore).toBe(1);
+    models.setStyle({ pace: "faster" });
+    await samples.hear(GROK);
+    expect(order.slice(0, 3)).toEqual(["opens", "closes", "opens"]);
   });
 });
 

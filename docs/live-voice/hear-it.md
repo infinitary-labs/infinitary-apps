@@ -10,6 +10,7 @@ The button is `HearVoice` (`src/renderer/src/settings/HearVoice.tsx`), the reque
 2. A kept sample of that voice and pace is played, and nothing is opened or spent.
 3. With none kept, one short session opens with the voice's own speaker and pace, no tools, and a setup that asks only for the line (`SAMPLE_SETUP`, `src/core/prompts/liveVoiceCall.ts`).
    At Standard the setup says nothing about pace, as a call's does.
+   The voice and pace are those chosen at the press, whatever is chosen before the session opens.
 4. The window gets the sample whole, at most six seconds of 24 kHz 16-bit mono (`LIVE_VOICE_SAMPLE_MS`, `src/shared/liveVoiceSample.ts`), and plays it on its own speakers through the calls' playback (`CallPlayback`).
    The button is **Stop** while it plays, and choosing another voice or pace stops it.
 

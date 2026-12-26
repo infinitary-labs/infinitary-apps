@@ -346,6 +346,7 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     this.outsideReach = {
       devices: options.devices,
       now: () => this.options.now(),
+      log: this.log,
       computers: () => this.computers(),
       knowsComputers: () => this.options.knowsComputers?.() ?? true,
       nameOf: (deviceId) => this.nameOf(deviceId),

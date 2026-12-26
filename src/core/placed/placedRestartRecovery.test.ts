@@ -1,4 +1,11 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import { fenced } from "@shared/outsideData";
 import type { QuotaSnapshotView } from "@shared/quota";
@@ -1171,13 +1178,29 @@ describe("reopening after a work computer restarts, when the task's model left e
   // Mac's word alone too, and the conversation is opened anew by the next words, never
   // reopened under this Mac, which could not tell that it started over. A computer that
   // cannot do that yet follows once it is updated.
-  it.each([
-    { computer: "current", changes: undefined, words: true },
-    { computer: "current, on this Mac's word alone", changes: undefined, words: false },
+  it.each<{
+    computer: string;
+    changes?: readonly string[];
+    words: boolean;
+    cut?: "copy" | "write";
+  }>([
+    { computer: "current", words: true },
+    { computer: "current, on this Mac's word alone", words: false },
     { computer: "older", changes: BEFORE_STORE_GOES, words: true },
+    { computer: "current, the copy home cut off,", words: true, cut: "copy" },
+    // Windows holds a folder with no permission bits to take away.
+    ...(process.platform === "win32"
+      ? []
+      : [
+          {
+            computer: "current, a file there refusing its change,",
+            words: true,
+            cut: "write" as const,
+          },
+        ]),
   ])(
     "removes the program's store on a $computer computer, or waits for its update",
-    async ({ changes, words }) => {
+    async ({ changes, words, cut }) => {
       const at = await world(undefined, changes ? { changes } : {});
       const taskId = "t-store";
       model([
@@ -1196,7 +1219,10 @@ describe("reopening after a work computer restarts, when the task's model left e
       }
       const record = home.tasks.get(taskId);
       if (!record) throw new Error("no task record");
-      const asked = recordAsks(home);
+      let copyCut = cut === "copy";
+      const asked = recordAsks(home, async (channel) => {
+        if (channel === "inf:session:copy" && copyCut) throw new Error("The connection dropped.");
+      });
       const due = { ...DUE, store: true };
 
       if (changes) {
@@ -1208,10 +1234,24 @@ describe("reopening after a work computer restarts, when the task's model left e
         expect(channels).not.toContain("inf:session:open");
         return;
       }
-      expect(await home.placed.deleteOutside(record, due)).toMatchObject({
-        visit: "changed",
-        storeWent: true,
-      });
+      if (cut) {
+        const refusing = join(at.folders(taskId).sessions, "outputs");
+        if (cut === "write") {
+          mkdirSync(refusing);
+          writeFileSync(join(refusing, "output.txt"), fenced(SECRET, OLD_READ));
+          chmodSync(refusing, 0o500);
+        }
+        expect(await home.placed.deleteOutside(record, due)).toMatchObject({
+          visit: "waiting",
+          storeWent: true,
+        });
+        copyCut = false;
+        if (cut === "write") chmodSync(refusing, 0o700);
+      }
+      // Told that the store went, this Mac asks for the rest of the clean-up alone.
+      expect(await home.placed.deleteOutside(record, cut ? { ...DUE, store: false } : due)).toEqual(
+        cut ? "changed" : { visit: "changed", stays: [], storeWent: true },
+      );
       expect(filesHolding(at.folders(taskId).root, SECRET)).toEqual([]);
       expect(filesHolding(crewmateSessionsDir(home.paths, taskId), SECRET)).toEqual([]);
       expect(asked.map((ask) => ask.channel)).not.toContain("inf:session:open");

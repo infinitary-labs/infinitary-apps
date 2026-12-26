@@ -686,7 +686,13 @@ export class SessionHost {
       due,
       rule,
       asked.legacy,
-    );
+    ).catch((error: unknown) => {
+      // Its home must hear that the store went, or it has the next one removed for nothing.
+      if (!store) throw error;
+      // i18n-exempt: a line in this computer's own log, read in English like its others
+      this.log(`${held.task}'s words from outside stay for now: ${messageOf(error)}`);
+      return { changed: [], replaced: 0, finished: false };
+    });
     // A file it could not read, or that was written again each time its replacement was, keeps its words until the home asks again.
     const status =
       !finished || unread.length > 0 ? "waiting" : store || replaced > 0 ? "changed" : "unchanged";

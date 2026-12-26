@@ -9,6 +9,7 @@ import {
   type PlacedOutsideVisit,
   rewriteOutsideData,
 } from "../integrations";
+import { errorText } from "../personal/errorText";
 import type { TaskRecord } from "../storage/taskRecords";
 import { type PlacedHost, REATTACH_ONLY_OPEN } from "./crewMachines";
 import type { PlacedSession } from "./placedSession";
@@ -31,6 +32,7 @@ const OUTSIDE_FILES_STAY = contractChange(OUTSIDE_FILES_STAY_CHANGE);
 export type OutsideReach = {
   readonly devices: WorkDevices;
   now(): number;
+  log(line: string): void;
   /** The computers that run work on the list, by device id. */
   computers(): readonly string[];
   /** Whether a computer `computers` leaves out is off the list, rather than in a list that could not be read. */
@@ -177,12 +179,19 @@ export async function deleteOutside(
   const storeWent =
     answer.storeWent ?? (storeGoes && due.store === true && answer.status !== "waiting");
   if (answer.status === "waiting") return staying("waiting", answer.stays, storeWent);
-  // This Mac's copy of the store, from before that computer left it out of what it sends.
-  const stood = await removeStore(storeHere);
-  const copied = await placed.record.replaceDue(answer.files, rule, due.legacy);
-  if (copied.short) return staying("waiting", answer.stays, storeWent);
-  const changed = answer.status === "changed" || stood || answers > 0 || copied.any;
-  return staying(changed ? "changed" : "unchanged", answer.stays, storeWent);
+  try {
+    // This Mac's copy of the store, from before that computer left it out of what it sends.
+    const stood = await removeStore(storeHere);
+    const copied = await placed.record.replaceDue(answer.files, rule, due.legacy);
+    if (copied.short) return staying("waiting", answer.stays, storeWent);
+    const changed = answer.status === "changed" || stood || answers > 0 || copied.any;
+    return staying(changed ? "changed" : "unchanged", answer.stays, storeWent);
+  } catch (caught) {
+    // What that computer did stands whatever stops this Mac's copy, so its answer is still told.
+    // i18n-exempt: a line in this computer's own log, read in English like its others
+    reach.log(`${placed.task}'s copy here keeps words from outside for now: ${errorText(caught)}`);
+    return staying("waiting", answer.stays, storeWent);
+  }
 }
 
 /** A visit's answer, naming the due files still in the hand-over folder there when any is, and saying when the program's store went. */

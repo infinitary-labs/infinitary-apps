@@ -327,8 +327,8 @@ test("Google's words go with a Gemini crewmate's own store on the work computer,
 
   const note = outsideDataDeletedNote(GOOGLE_DATA_KEPT.what);
   const kinds = [{ label: GOOGLE_DATA_FENCE, until: readAt + 1, note }];
-  expect(await home.placed.deleteOutside(record, { kinds, legacy: [], store: true })).toBe(
-    "changed",
+  expect(await home.placed.deleteOutside(record, { kinds, legacy: [], store: true })).toMatchObject(
+    { visit: "changed", storeWent: true },
   );
   expect(existsSync(join(there, "antigravity"))).toBe(false);
   expect([...holding(there), ...holding(here)]).toEqual([]);
@@ -342,4 +342,15 @@ test("Google's words go with a Gemini crewmate's own store on the work computer,
   expect(prompts.at(-1)).toContain("your earlier conversation could not be reopened");
   expect(prompts.at(-1)).toContain("Check the alignment of the print proof.");
   expect(prompts.at(-1)).toContain("Check the next page.");
+
+  // The new conversation's store goes with the close, whatever it read.
+  expect(existsSync(join(there, "antigravity"))).toBe(true);
+  home.tasks.close(owner, { status: "done", reason: "answered", actor: "captain" });
+  const closed = home.tasks.get(owner);
+  if (!closed) throw new Error("no task record");
+  await expect
+    .poll(() => home.placed.removeClosedTaskTemp(closed).then(({ status }) => status))
+    .not.toBe("pending");
+  expect(existsSync(join(there, "antigravity"))).toBe(false);
+  expect(readdirSync(there).some((name) => name.endsWith(".jsonl"))).toBe(true);
 });

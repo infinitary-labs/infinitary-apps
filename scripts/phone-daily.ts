@@ -175,7 +175,7 @@ async function earlierChecks(record: Record, source: string): Promise<{ last?: C
 }
 
 const minutes = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 60_000;
-const said = (value: number) => value < 90 ? `${Math.round(value)} minutes` : `${(value / 60).toFixed(1)} hours`;
+const said = (value: number) => value < 90 ? `${Math.round(value)} minute${Math.round(value) === 1 ? "" : "s"}` : `${(value / 60).toFixed(1)} hours`;
 
 /** What the run took: its phone jobs that reached a Mac, their Mac time, and each one's wait for its Mac. A rerun lists
  * the jobs it kept again, with the times they first ran, so a job that started before its listing is left out. */

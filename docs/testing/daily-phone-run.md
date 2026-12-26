@@ -6,7 +6,8 @@ It brings a phone check back to main, which INF-2492 had removed.
 No merge, batch, alpha or release waits for it or reads it, and the phone release keeps its own full run before each TestFlight upload.
 
 `phone-daily.yml` starts a few minutes past 3 AM Pacific, and by hand.
-It calls `phone.yml` as the phone release does, at the ordinary priority: about 17 jobs and 4.5 Mac-hours.
+It calls `phone.yml` as the phone release does, at the ordinary priority.
+The same check took 11 jobs and about 3.3 Mac-hours in the 0.35.0 phone release.
 A run that is still going when the next day's starts holds it until it ends.
 
 ## A day it skips

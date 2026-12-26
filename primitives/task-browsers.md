@@ -43,7 +43,10 @@ Do not add a second store of website sign-ins: each computer's signed-in sites l
 ## Authority
 
 - Connection guard: every request a page makes is checked before it leaves, and every connection off loopback goes through the browser's own guard, which resolves the name itself, refuses it unless every address is public or the name is on the captain's private sites list, and connects to the address it checked.
-- The guard's connections to this computer's own servers are held by a helper process, `LocalDials` ([`../src/core/browser/localDials.ts`](../src/core/browser/localDials.ts)), so a stop of every process on a dev server's port ends the helper and never the app; the next connection starts another.
+- The guard's connections to this computer's own servers are held by a helper process,
+  `LocalDials` ([`../src/core/browser/localDials.ts`](../src/core/browser/localDials.ts)),
+  so a stop of every process on a dev server's port ends the helper and never the app;
+  the next connection starts another.
 - The guard answers only its own browser; a private network or plain http the captain did not list, another server on the computer the crewmate did not open, a file or an app scheme is refused and named in the next answer.
 - A page's own top-level move to a server on the computer, such as a sign-in's return to a program, goes through, and then only a page at that server reaches it again, except a live socket in Google Chrome or Edge, which the guard lets through from any page (`decidePageRequest`, [`../docs/task-browser.md`](../docs/task-browser.md), "Where a page may go").
 - Captain handoff: only the captain's Take control and Return control move control (`TaskBrowsers.takeControl`, `TaskBrowsers.returnControl`); nothing else does - not a click on the page, a sign-in, a redirect, Hide, a card closing or a timer.

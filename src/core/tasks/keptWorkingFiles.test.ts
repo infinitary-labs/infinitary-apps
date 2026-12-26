@@ -1,15 +1,28 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
+import { PROTOCOL_VERSION } from "@shared/ipc";
 import type { KeptFilesKeep, KeptFilesLength } from "@shared/keptFiles";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { OutsideReads } from "../integrations/outsideReads";
 import { type AppPaths, appPathsFor } from "../paths";
 import { openInMemoryDatabase } from "../storage/db";
+import { SettingsStore } from "../storage/settingsStore";
 import { WorkspaceService } from "../workspace/workspaceService";
 import { APP_KEPT_PARTS, CLOSED_TASK_FILES_KEPT_MS, ClosedTaskFiles } from "./closedTaskFiles";
 import { HANDOVER_IN_DIR_NAME } from "./handoverFiles";
+import { startHomeTaskFiles } from "./homeTaskFiles";
+import { KEPT_FILES_THERE } from "./keptFilesElsewhere";
+import { KeptFilesStore } from "./keptFilesStore";
 import { KeptWorkingFiles } from "./keptWorkingFiles";
 import { seedTask } from "./seedTask";
 import { TaskService } from "./taskService";
@@ -268,6 +281,106 @@ describe("a closed task's working files kept longer", () => {
     expect(readdirSync(paths.keptFilesDir)).toEqual(["index.json"]);
     expect(reopened.view()).toMatchObject({ tasks: 0, bytes: 0 });
     expect(readdirSync(paths.worktreeTrashDir)).toEqual([]);
+  });
+
+  // INF-18864: the first task's kept folder that refused removal stopped the Remove a purge makes
+  // too, there and at every later pass. Every set of three tasks' folders.
+  it("go on Remove past every set of folders that refuse, which stay listed for the next Remove", async () => {
+    for (let set = 0; set < 8; set += 1) {
+      const { paths, tasks, kept, workspace, leftovers, pass, closed } = setup("forever");
+      const all = ["one", "two", "three"].map((id) => closed(id));
+      pass(CLOSED_TASK_FILES_KEPT_MS);
+      await leftovers.sweep();
+      const refusing = all.filter((_, place) => set & (1 << place));
+      const folders = refusing.map((task) => keptDir(paths, task.key));
+      const picture = (task: { key: string }) =>
+        join(keptDir(paths, task.key), "evidence", "after.png");
+      expect(all.filter((task) => existsSync(picture(task)))).toEqual(all);
+      for (const folder of folders) chmodSync(folder, 0o500);
+      const refusal = await kept.removeAll().then(
+        () => undefined,
+        (caught: Error) => caught.message,
+      );
+      for (const folder of folders) chmodSync(folder, 0o700);
+
+      expect(all.filter((task) => existsSync(keptDir(paths, task.key)))).toEqual(refusing);
+      expect(kept.view().tasks).toBe(refusing.length);
+      expect(all.filter((task) => existsSync(picture(task)))).toEqual([]);
+      expect(folders.filter((folder) => refusal?.includes(folder))).toHaveLength(
+        refusing.length > 0 ? 1 : 0,
+      );
+      const noted = () =>
+        all.filter((task) => notesWith(tasks, task.id, "keptRemoved").length === 1);
+      expect(noted()).toEqual(all.filter((task) => !refusing.includes(task)));
+
+      await kept.removeAll();
+      await workspace.deletionsSettled();
+      expect(kept.view().tasks).toBe(0);
+      expect(noted()).toEqual(all);
+    }
+  });
+
+  // docs/task-retention.md, "On a computer that runs work": Remove and a purge reach each computer
+  // in reach at once, which a folder stuck on the first mate's own computer kept from them (INF-18864).
+  it("go on the other computers at a Remove that one of this computer's folders refuses", async () => {
+    const { paths, tasks, workspace, reads, now } = setup("forever");
+    const folder = join(paths.crewmatesDir, "hull");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, "build.log"), "48 rivets\n");
+    await new KeptFilesStore(paths.keptFilesDir, paths.worktreeTrashDir, () => {}).keepLeftovers(
+      "hull",
+      folder,
+      ["build.log"],
+      { key: "HUL-1", title: "Rivet the hull", closedAt: 1, until: null, at: 1 },
+    );
+    const asked: unknown[] = [];
+    const settings = new SettingsStore(openInMemoryDatabase());
+    settings.setKeptFilesLength("forever");
+    const control = startHomeTaskFiles(
+      {
+        pairing: {
+          list: () => [{ id: "mini", kind: "helper", name: "Mini" }],
+          readable: () => true,
+        },
+        work: {
+          onWorkDevice: () => () => {},
+          inReach: () => true,
+          version: () => ({
+            contract: PROTOCOL_VERSION,
+            takesWork: true,
+            changes: [KEPT_FILES_THERE],
+          }),
+          ask: async (_deviceId, _channel, args) => {
+            asked.push(...(args as unknown[]));
+            return { tasks: [], removed: [] };
+          },
+        },
+      },
+      () => "Studio",
+      { sessions: { conversationBusy: () => false } },
+      { hasRunningJobs: () => false },
+      {
+        paths,
+        tasks,
+        placed: {
+          removeClosedTaskFiles: () => Promise.reject(new Error("no task ran there")),
+          removeClosedTaskTemp: () => Promise.reject(new Error("no task ran there")),
+        },
+        workspace,
+        leftoverPrograms: { settled: async () => {} },
+        ticker: { now, register: () => () => {} },
+        settings,
+        outsideReads: reads,
+      },
+    );
+    const stuck = join(paths.keptFilesDir, "HUL-1");
+    chmodSync(stuck, 0o500);
+    try {
+      await expect(control.removeAll()).rejects.toThrow(stuck);
+    } finally {
+      chmodSync(stuck, 0o700);
+    }
+    expect(asked.at(-1)).toEqual({ closedBy: null, keptBy: now() });
   });
 
   // The captain's purge answer on INF-8658: Remove deletes kept files, including those an earlier

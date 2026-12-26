@@ -10,6 +10,10 @@ import { FRAME_BRIDGE_SCRIPT } from "../../src/shared/plugins/frameScript";
  * careful review (2026-12-26) to finish the guard that returns their typing
  * to the message box. The guard exists for engines that let a script take
  * focus, so it runs here in each: this suite is where Firefox starts.
+ * Its Firefox is the one people run, STOCK_FIREFOX or the installed one
+ * (docs/card-links.md, "Testing the page"): in Playwright's own build,
+ * focus that goes from a field to a frame is lost to both, and the page can
+ * no longer move it.
  *
  * The page runs the app's own guards and bridge script. The frames are
  * hostile: they take focus, say they were pressed as the bridge does, and
@@ -34,7 +38,7 @@ const HOSTILE = `<label>Name <input></label><script>
     if (data === "take") take();
     if (data === "take and stay busy") {
       take();
-      for (const until = performance.now() + 1500; performance.now() < until; );
+      for (const until = performance.now() + 2500; performance.now() < until; );
     }
     if (data === "keep taking") taking = setInterval(take, 50);
     if (data === "stop") clearInterval(taking);
@@ -48,7 +52,9 @@ test.use({
     use(
       browserName === "chromium"
         ? { args: ["--disable-blink-features=BlockingFocusWithoutUserActivation"] }
-        : {},
+        : browserName === "firefox"
+          ? { channel: "moz-firefox", executablePath: process.env.STOCK_FIREFOX }
+          : {},
     ),
 });
 
@@ -184,15 +190,16 @@ test("the window's own move into a frame counts, and so does a press in another 
 
 test("keys go on to the card after a panel's script takes focus from it", async ({ page }) => {
   for (const enter of [() => field(page, "card").click(), () => moveInto(page, "card")]) {
+    await field(page, "card").fill("");
+    await page.locator("#message").click();
     await enter();
     // The browser forgets the press after five seconds, and with it who may take focus back.
     await page.waitForTimeout(5_500);
     await tell(page, "panel", "take");
     expect(await link(page, "panel")).toBe("panel refused");
     await page.keyboard.type("noon");
-    await expect(field(page, "card")).toHaveValue(/noon$/);
+    await expect(field(page, "card")).toHaveValue("noon");
     await expect(field(page, "panel")).toHaveValue("");
-    await page.locator("#message").click();
   }
 });
 

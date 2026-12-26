@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 /**
  * Which frame counts as holding focus in a paired browser, from the captain's
@@ -24,7 +24,7 @@ const PAUSE_MS = 6_000;
 const PAUSE_BEHIND_MS = 20;
 /** The second the window waits for a frame's answer (docs/browser-door.md), and longer: how long a busy one says nothing. */
 const ANSWER_LIMIT_MS = 1_000;
-const BUSY_MS = 1_500;
+const BUSY_MS = 2_500;
 /** Far less than ANSWER_LIMIT_MS: how long a frame that already took focus may keep it from the page while busy. */
 const AGAIN_MS = 150;
 /** Chromium's own lifespan of a click or key. */
@@ -33,7 +33,8 @@ const ACTIVATION_MS = 5_000;
 /**
  * `chromium` tells the page when the window puts focus on a frame element, and goes on naming that
  * frame when focus then moves straight into another (docs/keyboard.md, "Cards and frames").
- * `firefox` tells the page nothing of a frame element, and names the frame that holds focus.
+ * `firefox` tells the page nothing of a frame element, and names the frame that holds focus, but a
+ * task after the page heard that its window lost it (measured in Firefox 153, 162 and 164).
  */
 const BROWSERS = ["chromium", "firefox"] as const;
 
@@ -157,7 +158,12 @@ class Page {
     const staysNamed = how === "inside" && from instanceof FakeFrame && named === this.movedInto;
     if (this.browser === "firefox" || !staysNamed) {
       if (named) this.document.tell("focusout", { target: named });
-      this.document.activeElement = to;
+      const late = this.browser === "firefox" && how === "inside" && !(from instanceof FakeFrame);
+      this.document.activeElement = late ? null : to;
+      if (late)
+        setTimeout(() => {
+          if (this.at === to) this.document.activeElement = to;
+        }, 0);
     }
     if (!(from instanceof FakeFrame)) this.window.tell("blur");
     if (how === "own") {
@@ -443,7 +449,6 @@ const as = (frame: FakeFrame) => frame as unknown as HTMLIFrameElement;
 vi.mock("../../app/focusRecovery", () => ({ available: () => true }));
 
 beforeAll(async () => {
-  vi.useFakeTimers();
   vi.stubGlobal("HTMLElement", FakeElement);
   vi.stubGlobal("HTMLIFrameElement", FakeFrame);
   vi.stubGlobal("requestAnimationFrame", (run: () => void) => setTimeout(run, 16));
@@ -455,10 +460,14 @@ beforeAll(async () => {
   activation = await import("./frameActivation");
   press = await import("./framePress");
 });
-beforeEach(() => vi.setSystemTime(0));
+beforeEach(() => {
+  vi.useFakeTimers({ now: 0 });
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
 afterAll(() => {
   vi.unstubAllGlobals();
-  vi.useRealTimers();
 });
 
 async function settle(ms: number) {
@@ -558,5 +567,5 @@ it.each(BROWSERS)(
     expect(wrong).toEqual([]);
     expect(orders).toBe(ACTS.length ** ORDER_LIMIT);
   },
-  120_000,
+  300_000,
 );

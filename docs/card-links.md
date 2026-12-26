@@ -292,7 +292,10 @@ The release workflow builds both at the release's version, and its upload job pu
 `pnpm exec playwright test --config playwright.share-page.config.ts` runs the page in Chromium, Firefox and WebKit at 390 and 1280 px.
 `share-page.yml` runs them on GitHub's hosted Linux for each pushed task branch and pull request whose own changes touch the page, its sealing, its frame or its words.
 A pushed branch starts it as `docs/testing/own-files-checks.md` says.
-Firefox starts only there.
+Playwright's own Firefox starts only there.
+`tests/share-page/frame-focus.spec.ts` runs in a Firefox people run instead, which the check downloads from Mozilla at a pinned version and checksum:
+in Playwright's own build, focus that goes from a field of the page to a frame is lost to both, the page hears nothing of it and can no longer move it.
+`STOCK_FIREFOX` names that program elsewhere; without it Playwright looks for an installed Firefox.
 The browsers there come from Playwright's own published image for the version the project locks (`mcr.microsoft.com/playwright:v<version>-noble`), which holds every system library they load, so the check downloads no Ubuntu package, a slow package mirror cannot use up its 30 minutes, and a Playwright upgrade moves the image with it.
 The dependencies install on the runner as in every other check, and only the tests run in the container, as the runner's own user with its home, Node and network.
 A pull of the image that takes seven minutes ends and starts once more, and the check then fails saying the browsers did not arrive.

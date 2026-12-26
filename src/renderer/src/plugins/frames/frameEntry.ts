@@ -45,6 +45,7 @@ export function guardFrameEntry(): () => void {
   let left: HTMLElement | null = null;
   let takenFrom: HTMLElement | null = null;
   let typedAt = Number.NEGATIVE_INFINITY;
+  let leftPageAt = Number.NEGATIVE_INFINITY;
   let asked: HTMLIFrameElement | null = null;
 
   const focused = () => {
@@ -64,7 +65,7 @@ export function guardFrameEntry(): () => void {
     const from = admittedFrame() ?? takenFrom;
     const mayHaveReadKeys =
       from instanceof HTMLIFrameElement ||
-      (from?.matches(TYPING_CONTROL_SELECTOR) === true && performance.now() - typedAt < TYPING_MS);
+      (from?.matches(TYPING_CONTROL_SELECTOR) === true && leftPageAt - typedAt < TYPING_MS);
     const { soon, said } = askPresses(frame);
     // A Tab pressed in the frame focus came from may still be on its way too.
     const tabSaid =
@@ -108,13 +109,16 @@ export function guardFrameEntry(): () => void {
   const blur = (event: FocusEvent) => {
     pageLostFocus(timeOf(event));
     takenFrom = left;
+    leftPageAt = event.timeStamp;
     decide();
+    // Firefox names the frame only once the page has heard this, and a busy frame says nothing yet.
+    window.setTimeout(decide, 0);
   };
   const pointer = (event: PointerEvent) => notePageAct(timeOf(event));
   const key = (event: KeyboardEvent) => {
     const tab = event.key === "Tab";
     notePageAct(timeOf(event), tab);
-    if (!tab) typedAt = performance.now();
+    if (!tab) typedAt = event.timeStamp;
     else
       window.setTimeout(() => {
         if (event.defaultPrevented) tabStayed();

@@ -105,6 +105,8 @@ async function fixture(
     /** The archive storage keeps, served in parts as Azure Blob storage serves a Range. */
     archive?: Buffer;
     route?: (req: IncomingMessage, res: ServerResponse) => boolean;
+    /** The sign-in finished job logs are kept under; none are kept without one. */
+    signInStamp?: string;
   } = {},
 ) {
   const seen: { path: string; auth?: string; range?: string }[] = [];
@@ -196,12 +198,15 @@ async function fixture(
   const rejected = vi.fn();
   const forgeFor = createForgeResolver({
     github: (location) =>
-      new GitHubForge(location, {
-        apiBaseUrl: base,
-        token: async () =>
-          options.token === null ? undefined : (options.token ?? "gho_fixture_owned_by_app"),
-        onSignInRejected: rejected,
-      }),
+      Object.assign(
+        new GitHubForge(location, {
+          apiBaseUrl: base,
+          token: async () =>
+            options.token === null ? undefined : (options.token ?? "gho_fixture_owned_by_app"),
+          onSignInRejected: rejected,
+        }),
+        options.signInStamp ? { signInStamp: () => options.signInStamp } : {},
+      ),
   });
   const cwd = scratchDir("fm-workflow-evidence-");
   const db = openInMemoryDatabase();
@@ -1111,8 +1116,11 @@ describe("a finished job's log downloaded once", () => {
   const LINES = LOG.split("\n");
   const LOGS = `${PREFIX}/actions/jobs/20/logs`;
 
+  const STAMP = "github.com 583231 1766700000000";
+
   async function logged(job: { status: string; conclusion: string | null } = JOB) {
     const f = await fixture({
+      signInStamp: STAMP,
       route: (req, res) => {
         if (req.url?.startsWith("/storage/log")) {
           res.end(LOG);
@@ -1126,7 +1134,6 @@ describe("a finished job's log downloaded once", () => {
         return false;
       },
     });
-    Object.assign(f.forge, { signInStamp: () => "github.com 583231 1766700000000" });
     seedTask(f.tasks, {
       id: "task-2",
       title: "Read the same failure",
@@ -1156,6 +1163,20 @@ describe("a finished job's log downloaded once", () => {
     const other = JSON.parse(await service.read("task-2", { runId: 10, jobId: 20, limit }));
     expect(other.lines).toEqual(LINES.slice(0, limit));
     expect(logCalls()).toBe(1);
+  });
+
+  it("keeps a log read from a contribution's fork as well", async () => {
+    const { service, seen } = await fixture({
+      hostedInFork: true,
+      preparedRoute: CONTRIBUTION,
+      signInStamp: STAMP,
+    });
+    for (const offset of [1, 2]) {
+      const page = JSON.parse(await service.read("task-1", { runId: 10, jobId: 20, offset }));
+      expect(page.run.url).toBe(FORK_RUN.html_url);
+    }
+    const logs = seen.filter(({ path }) => path.endsWith("/logs")).map(({ path }) => path);
+    expect(logs).toEqual([`${FORK_PREFIX}/actions/jobs/20/logs`]);
   });
 
   it("shares one download between reads made at once", async () => {

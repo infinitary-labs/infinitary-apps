@@ -32,7 +32,7 @@ const hearable: LiveVoiceView = {
       standard: "eve",
       speaker: null,
       pace: "field",
-      wait: "field",
+      wait: true,
       sample: true,
     },
   },

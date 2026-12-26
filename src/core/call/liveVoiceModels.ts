@@ -205,8 +205,6 @@ export type OpenedVoice = {
   session: VoiceSession;
   model: { provider: string; id: string };
   accountId?: string;
-  /** How it sounds: Standard where the provider refused the style asked for. */
-  style: LiveVoiceSessionStyle;
   /**
    * The provider names each of the captain's turns as it takes them
    * (`VoiceEvents.taken`), so a call can tell the captain's yes from late
@@ -215,6 +213,9 @@ export type OpenedVoice = {
    */
   namesTurns?: true;
 };
+
+/** A session and how it sounds: Standard where the provider refused the style asked for. */
+export type StyledVoice = OpenedVoice & { style: LiveVoiceSessionStyle };
 
 /** Why no session opened; `cause` keeps the provider's own answer for the call's trace (`failureOf`). */
 export class NoVoice extends Error {
@@ -620,7 +621,7 @@ export class LiveVoiceModels {
     pick: LiveVoicePick,
     setup: VoiceSetup,
     events: VoiceEvents,
-  ): Promise<OpenedVoice> {
+  ): Promise<StyledVoice> {
     if (typeof this.sampleStyle(pick) === "string") throw new NoVoice("unavailable");
     return this.openOn(pick, setup, events);
   }
@@ -658,7 +659,7 @@ export class LiveVoiceModels {
     events: VoiceEvents,
     carry?: Carry,
     styled = true,
-  ): Promise<OpenedVoice> {
+  ): Promise<StyledVoice> {
     const asked = styled ? this.askedStyle(pick) : STANDARD_SESSION_STYLE;
     try {
       return await this.openStyled(pick, setup, events, carry, asked);
@@ -682,7 +683,7 @@ export class LiveVoiceModels {
     events: VoiceEvents,
     carry: Carry | undefined,
     style: LiveVoiceSessionStyle,
-  ): Promise<OpenedVoice> {
+  ): Promise<StyledVoice> {
     const abilities = liveVoiceStyleAbilities(pick);
     const setup = abilities.pace === "words" ? pacedSetup(plain, style.pace) : plain;
     const fields: SessionFields = {
@@ -701,7 +702,7 @@ export class LiveVoiceModels {
     events: VoiceEvents,
     carry: Carry | undefined,
     fields: SessionFields,
-  ): Promise<Omit<OpenedVoice, "style">> {
+  ): Promise<OpenedVoice> {
     switch (pick.source) {
       case "xai":
         return this.openGrok(pick.model, setup, events, carry, fields);
@@ -722,7 +723,7 @@ export class LiveVoiceModels {
     events: VoiceEvents,
     carry: Carry | undefined,
     fields: SessionFields,
-  ): Promise<Omit<OpenedVoice, "style">> {
+  ): Promise<OpenedVoice> {
     await this.refreshBedrock();
     const held = this.bedrock;
     if (!held) throw new NoVoice({ outcome: "unreachable", reason: "no-account" });
@@ -748,7 +749,7 @@ export class LiveVoiceModels {
     events: VoiceEvents,
     carry: Carry | undefined,
     fields: SessionFields,
-  ): Promise<Omit<OpenedVoice, "style">> {
+  ): Promise<OpenedVoice> {
     const accountId = this.options.openAi.accounts()[0];
     if (!accountId) throw new NoVoice({ outcome: "unreachable", reason: "no-account" });
     const open = (voice: OpenAiVoice) => this.options.openAi.socket(accountId, voice);
@@ -785,7 +786,7 @@ export class LiveVoiceModels {
     events: VoiceEvents,
     carry: Carry | undefined,
     fields: SessionFields,
-  ): Promise<Omit<OpenedVoice, "style">> {
+  ): Promise<OpenedVoice> {
     const account = this.openRouterAccount();
     if (!account) throw new NoVoice({ outcome: "unreachable", reason: "no-account" });
     const key = await this.options.openRouter.key(account.id).catch(() => undefined);
@@ -818,7 +819,7 @@ export class LiveVoiceModels {
     events: VoiceEvents,
     carry: Carry | undefined,
     fields: SessionFields,
-  ): Promise<Omit<OpenedVoice, "style">> {
+  ): Promise<OpenedVoice> {
     const account = this.grokAccounts()[0];
     if (!account) throw new NoVoice({ outcome: "unreachable", reason: "no-account" });
     const runtime = await this.options.bindGrok(account.id);
@@ -862,7 +863,7 @@ export class LiveVoiceModels {
     events: VoiceEvents,
     carry: Carry | undefined,
     fields: SessionFields,
-  ): Promise<Omit<OpenedVoice, "style">> {
+  ): Promise<OpenedVoice> {
     const token = await this.options.keys.token();
     if (!token.ok) {
       if (token.why === "rejected") this.geminiKey = "rejected";

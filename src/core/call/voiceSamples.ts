@@ -9,8 +9,8 @@ import {
   type LiveVoiceModels,
   type LiveVoiceModelsOptions,
   NoVoice,
-  type OpenedVoice,
   SILENT_TRY_MS,
+  type StyledVoice,
 } from "./liveVoiceModels";
 import type { VoiceClosed, VoiceEvents } from "./voiceSession";
 
@@ -161,7 +161,7 @@ export class VoiceSamples {
     let spoken = false;
     // Set inside callbacks, so typed as a union TypeScript does not narrow away.
     let ended = undefined as VoiceClosed | undefined;
-    let opened: OpenedVoice | undefined;
+    let opened: StyledVoice | undefined;
     const answered = signal<"whole" | "ended" | "silent" | "late">();
     const over = signal<void>();
     let quiet: NodeJS.Timeout | undefined;
@@ -244,7 +244,7 @@ export class VoiceSamples {
   }
 
   private async close(
-    session: OpenedVoice["session"],
+    session: StyledVoice["session"],
     { turnMs, over }: { turnMs: number; over: Promise<void> },
   ): Promise<void> {
     let timer: NodeJS.Timeout | undefined;

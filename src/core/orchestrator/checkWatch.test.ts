@@ -311,7 +311,10 @@ describe("CheckWatcher", () => {
   // had waited out a spent allowance past its two hours, and the read at the
   // reset, sent beside every other watch's, was refused for the burst.
   it("waits through a burst refusal past its two hours, and lets the next answered read decide", async () => {
-    const { answer, at, steers, reads, watch, start } = setup();
+    const { answer, at, steers, reads, watch, start, tasks } = setup();
+    seedDelivery(tasks, "t1", {
+      checks: { headSha: HEAD, items: [{ name: "linux-checks", state: "pending" }] },
+    });
     const refusedUntil = (ms: number): WatchedReading => ({
       kind: "failed",
       transient: true,
@@ -324,6 +327,8 @@ describe("CheckWatcher", () => {
     await at(minutes(125));
     expect(steers).toEqual([]);
     expect(watch()).toMatchObject({ head: HEAD, nextAt: start + minutes(127) });
+    // Nobody was told these checks run on past the watch.
+    expect(tasks.get("t1")?.delivery?.ciToldRunning).toBeUndefined();
     await at(minutes(126));
     expect(reads).toEqual([minutes(70), minutes(125)]);
     answer({

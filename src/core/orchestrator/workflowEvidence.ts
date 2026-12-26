@@ -538,7 +538,7 @@ export class WorkflowEvidenceService {
       deviceId,
       forge,
       project: publicationPlace(task, repo),
-      fork: forkWorkflows ? fork?.origin : undefined,
+      fork: forkSource ? fork?.origin : undefined,
     };
   }
 

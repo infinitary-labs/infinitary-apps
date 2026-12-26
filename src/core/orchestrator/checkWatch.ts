@@ -807,6 +807,10 @@ export class CheckWatcher {
         },
         read.observationId,
       );
+    // A rate limit says nothing of the checks, so it is waited out, past the
+    // bound too, before anything is told or recorded as told.
+    if (read.kind === "failed" && read.retryAt !== undefined && waitsOutRefusal(current.since, now))
+      return this.readAgain(taskId, watch, current, now, read.retryAt);
     // Before the wake, so a restart between the two never tells it twice.
     const last = after.delivery?.checks;
     const runsOn =
@@ -862,14 +866,8 @@ export class CheckWatcher {
       case "gone":
         return this.end(taskId, current, { outcome: "gone", ...branchOnlyOf(read) });
       case "failed":
-        // A host hiccup is not a verdict: read again, inside the bound. A
-        // rate limit says nothing of the checks, so it is waited out past it.
-        if (
-          read.retryAt !== undefined
-            ? waitsOutRefusal(current.since, now)
-            : read.transient && inBound
-        )
-          return this.readAgain(taskId, watch, current, now, read.retryAt);
+        // A host hiccup is not a verdict: read again, inside the bound.
+        if (read.transient && inBound) return this.readAgain(taskId, watch, current, now);
         return this.end(
           taskId,
           current,

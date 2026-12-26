@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "windows-command-letters",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Letters beyond English stay intact in a task command on Windows",
+      "body": "A command a crewmate runs on Windows, such as a progress note, now keeps Polish, Cyrillic and Chinese letters. Before, those letters lost their marks or became a replacement character before the task saved them.",
+      "noPicture": "No screen or control changes: the same task line now keeps the letters that were typed.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

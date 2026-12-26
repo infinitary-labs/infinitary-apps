@@ -165,6 +165,7 @@ const isolatedUnit = [
   "src/core/helper/sessionHostDeadlines.test.ts",
   "src/core/helper/sessionHostImages.test.ts",
   "src/core/helper/sessionHost.idleLetGo.test.ts",
+  "src/core/helper/sessionHost.leftWords.test.ts",
   "src/core/helper/sessionHostJobs.test.ts",
   "src/core/helper/sessionHostPersonal.test.ts",
   "src/core/helper/sessionHostPolicy.test.ts",

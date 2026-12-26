@@ -15,6 +15,8 @@ export const LEFT_CLAUDE_WORDS_CHANGE = "left-claude-words";
 export const leftConversationSchema = z.object({
   task: z.string().min(1).max(128),
   session: z.string().min(1).max(128),
+  /** When it last ran, in milliseconds: a task back on a computer can open the one it left there again. */
+  ranAt: z.number(),
 });
 export type MovedConversation = z.infer<typeof leftConversationSchema>;
 

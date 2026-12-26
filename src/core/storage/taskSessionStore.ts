@@ -20,8 +20,13 @@ export const taskSessionSchema = z.object({
 });
 export type TaskSession = z.infer<typeof taskSessionSchema>;
 
-/** A conversation of a task that moved, and the computer it was on. */
-export type MovedTaskSession = { taskId: string; conversation: string; deviceId: string };
+/** A conversation of a task that moved, the computer it was on and when it last ran. */
+export type MovedTaskSession = {
+  taskId: string;
+  conversation: string;
+  deviceId: string;
+  ranAt: number;
+};
 
 /** Only TaskService writes this table. Resuming a conversation never adds another row. */
 export class TaskSessionStore {
@@ -115,7 +120,8 @@ export class TaskSessionStore {
     return prepared(
       this.db,
       // i18n-exempt: SQL, never shown to a person
-      `SELECT task_id AS taskId, conversation, COALESCE(device_id, @here) AS deviceId
+      `SELECT task_id AS taskId, conversation, COALESCE(device_id, @here) AS deviceId,
+         last_at AS ranAt
        FROM task_sessions
        WHERE COALESCE(provider, @provider) = @provider AND task_id IN (
          SELECT task_id FROM task_sessions

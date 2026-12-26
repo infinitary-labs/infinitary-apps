@@ -61,6 +61,8 @@ const folderReadSchema = z.object({
   newest: z.number(),
   left: z.record(z.string(), z.number()),
   spared: z.array(z.string()),
+  /** When a conversation a moved task left had last run: one that ran since is read again. */
+  ranAt: z.number().optional(),
 });
 type FolderRead = z.infer<typeof folderReadSchema>;
 
@@ -100,9 +102,10 @@ export class SetAsideWords {
         ...(await setAsideRecords(this.homeData)),
         ...(await setAsideTasks(this.homeData)),
         ...left.map(
-          ({ task, session }): LeftConversation => ({
+          ({ task, session, ranAt }): LeftConversation => ({
             taskId: task,
             session,
+            ranAt,
             at: ["left", task, session].join("/"),
           }),
         ),
@@ -231,7 +234,9 @@ async function clientOutputs(temp: string): Promise<string[]> {
   return found;
 }
 
-async function factsOf(files: readonly string[]): Promise<Omit<FolderRead, "left" | "spared">> {
+async function factsOf(
+  files: readonly string[],
+): Promise<Pick<FolderRead, "files" | "bytes" | "newest">> {
   let bytes = 0;
   let newest = 0;
   for (const file of files) {
@@ -253,8 +258,10 @@ async function holdings(folder: Folder): Promise<{
   sessions: string[];
   database?: string;
   handedOver?: string;
+  ranAt?: number;
 }> {
-  if (folder.dir === undefined) return { kept: [], sessions: [folder.session] };
+  if (folder.dir === undefined)
+    return { kept: [], sessions: [folder.session], ranAt: folder.ranAt };
   const { dir, taskId } = folder;
   if (taskId === undefined)
     return {
@@ -275,7 +282,7 @@ async function readFolder(
   last: FolderRead | undefined,
   client: LeftClaudeFiles,
 ): Promise<{ read: FolderRead; changed: boolean; unread: string[] }> {
-  const { kept, sessions, database, handedOver } = await holdings(folder);
+  const { kept, sessions, database, handedOver, ranAt } = await holdings(folder);
   // The log beside a database holds its newest rows until the database is next closed.
   const facts = async () => factsOf([...kept, ...(await standing(database))]);
   const before = await facts();
@@ -284,6 +291,7 @@ async function readFolder(
     last?.files === before.files &&
     last.bytes === before.bytes &&
     last.newest === before.newest &&
+    last.ranAt === ranAt &&
     !Object.entries(last.left).some(([label, at]) => at <= (until.get(label) ?? -Infinity)) &&
     client.live(last.spared, folder).length === last.spared.length
   )
@@ -334,7 +342,8 @@ async function readFolder(
       );
     replaced += written.replaced;
   }
-  return { read: { ...(await facts()), left, spared }, changed: replaced > 0, unread };
+  const read = { ...(await facts()), left, spared, ...(ranAt === undefined ? {} : { ranAt }) };
+  return { read, changed: replaced > 0, unread };
 }
 
 /** The database's file, and its write-ahead log while it has one. */

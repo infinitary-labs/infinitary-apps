@@ -545,7 +545,9 @@ or in the client's files for it,
 were read (`SetAsideWords`,
 `src/core/homeMove/outsideWordsSetAside.ts`).
 A conversation a moved task left has a note of its own there,
-since no run writes in it again.
+with when it last ran,
+since a task back on that computer can open its builder's conversation again:
+one that ran since is read again.
 A later pass reads only a folder that changed, holds words now due, or held something the last one could not finish, such as a file it could not read.
 That file holds none of the words, and it stays beside the moves' folders, never in one, so it neither changes a move's folder nor brings back one that was removed.
 A due answer that names a file saved from outside takes that file with it, since no ledger lists the files in a hand-over folder set aside.

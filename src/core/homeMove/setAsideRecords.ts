@@ -24,6 +24,7 @@ export type SetAsideRecord = {
 export type LeftConversation = {
   taskId: string;
   session: string;
+  ranAt: number;
   dir?: undefined;
   /** Its name in what a pass keeps, apart from every folder's under `moved-away/`. */
   at: string;

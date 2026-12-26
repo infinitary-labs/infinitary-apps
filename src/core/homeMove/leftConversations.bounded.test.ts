@@ -78,14 +78,32 @@ function recordSession(tasks: TaskService, task: string, session: string, place:
   });
 }
 
+/** Moves the task as the app does, from one computer to the next. */
+function moveTask(tasks: TaskService, from: string, to: string): void {
+  const idOf = (place: string) => (place === HOME ? LOCAL_MACHINE_ID : place);
+  tasks.placement.commitComputerMove(TASK, {
+    deviceId: to === HOME ? null : to,
+    repoDir: "",
+    worktreeDir: "",
+    branch: "",
+    move: { from: idOf(from), to: idOf(to), by: "captain", at: READ_AT, phase: "retiring" },
+    actor: "host",
+    text: "Moved.",
+  });
+}
+
 /** A task that ran its stays in `walk`, one conversation in each, and one that never moved off the studio. */
 function moved(walk: readonly string[]) {
-  const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true });
+  let recordedAt = READ_AT;
+  const tasks = new TaskService({
+    db: openInMemoryDatabase(),
+    strict: true,
+    now: () => ++recordedAt,
+  });
   const computers = PLACES.filter((place) => place !== HOME).map(computer);
   const home = homeOf(tasks, LATER_AT + DAY, computers);
   const terminalAt = (place: string) =>
     computers.find(({ id }) => id === place)?.terminal ?? home.terminal;
-  const deviceOf = (place: string) => (place === HOME ? null : place);
   const [first = HOME] = walk;
   for (const [id, place] of [
     [TASK, first],
@@ -98,16 +116,8 @@ function moved(walk: readonly string[]) {
       ...(place === HOME ? {} : { deviceId: place }),
     });
   const stays = walk.map((place, stay) => {
-    if (stay > 0)
-      tasks.placement.commitComputerMove(TASK, {
-        deviceId: deviceOf(place),
-        repoDir: "",
-        worktreeDir: "",
-        branch: "",
-        move: { from: deviceOf(walk[stay - 1] ?? HOME), to: deviceOf(place), phase: "retiring" },
-        actor: "host",
-        text: "Moved.",
-      });
+    const before = walk[stay - 1];
+    if (before) moveTask(tasks, before, place);
     recordSession(tasks, TASK, sessionOf(stay), place);
     // The home keeps a copy of every conversation, wherever it ran.
     put(join(home.homeData, "crewmates", TASK, "sessions", `${sessionOf(stay)}.jsonl`), LINES);
@@ -218,19 +228,28 @@ describe("words from outside in the Claude client's files of a conversation a ta
     expect(held(builder.files)).toEqual(all(builder.files, WHOLE));
     expect(held(atStudio.files)).toEqual(all(atStudio.files, [false, true, true, true]));
 
-    tasks.placement.commitComputerMove(TASK, {
-      deviceId: "studio",
-      repoDir: "",
-      worktreeDir: "",
-      branch: "",
-      move: { from: null, to: "studio", phase: "retiring" },
-      actor: "host",
-      text: "Moved.",
-    });
+    moveTask(tasks, HOME, "studio");
     home.clock.now += HOUR;
     await home.tick();
     expect(computers.map(({ asked }) => asked)).toEqual([2, 2]);
     expect(held(builder.files)).toEqual(all(builder.files, [false, true, true, true]));
+  });
+
+  it("go from one its task ran in again there and left again before the next pass", async () => {
+    const { tasks, home, stays } = moved(["studio", HOME]);
+    const [atStudio] = stays as [Stay, Stay];
+    await home.saved.deleteNow();
+    expect(held(atStudio.files)).toEqual(all(atStudio.files, [false, false, true, true]));
+
+    moveTask(tasks, HOME, "studio");
+    recordSession(tasks, TASK, atStudio.session, "studio");
+    for (const file of atStudio.files) put(file, file.endsWith(".txt") ? TEXT : LINES);
+    moveTask(tasks, "studio", HOME);
+    recordSession(tasks, TASK, sessionOf(5), HOME);
+
+    home.clock.now += HOUR;
+    await home.saved.deleteNow();
+    expect(held(atStudio.files)).toEqual(all(atStudio.files, [false, false, true, true]));
   });
 
   it("stay in one opened there again since the pass looked, and go once it closed", async () => {

@@ -143,7 +143,11 @@ export class SetAsideEverywhere implements SetAsideOutside {
         {
           ...due,
           ...(this.lists(deviceId, LEFT_CLAUDE_WORDS)
-            ? { left: this.options.left(deviceId).map(({ task, session }) => ({ task, session })) }
+            ? {
+                left: this.options
+                  .left(deviceId)
+                  .map(({ task, session, ranAt }) => ({ task, session, ranAt })),
+              }
             : {}),
         },
       ]),
@@ -187,9 +191,10 @@ export function homeSetAsideWords(
     tasks.archive
       .movedSessions(CLAUDE_PROVIDER_ID)
       .filter(({ taskId, conversation }) => !openAt(place, taskId).includes(conversation))
-      .map(({ taskId, conversation, deviceId }) => ({
+      .map(({ taskId, conversation, ranAt, deviceId }) => ({
         task: taskId,
         session: conversation,
+        ranAt,
         deviceId,
       }));
   return new SetAsideEverywhere({

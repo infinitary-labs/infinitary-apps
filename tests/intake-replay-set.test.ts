@@ -5,12 +5,17 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { SHELL_STAND_IN } from "../scripts/evals/commandShell";
 import { INTAKE_DIRECTION } from "../scripts/evals/intakeFixture";
+import { ISSUES_URL } from "../scripts/evals/intakeGithub";
 import { type IntakeCase, intakeHost } from "../scripts/evals/intakeHost";
 import { listCases } from "../scripts/evals/intakeReplayList";
 import { picksCases } from "../scripts/evals/intakeReplayPicks";
 import { proposerCases, STALE_SAVED_RULE } from "../scripts/evals/intakeReplayProposer";
 import { readerCases } from "../scripts/evals/intakeReplayReader";
-import { ALL_REPLAY_CASES, REPLAY_CASES_BY_STEP } from "../scripts/evals/intakeReplayScore";
+import {
+  ALL_REPLAY_CASES,
+  REPLAY_CASES_BY_STEP,
+  scoreIntakeReplayRun,
+} from "../scripts/evals/intakeReplayScore";
 import { sendTaskCases } from "../scripts/evals/intakeReplaySend";
 import { thankYouCases } from "../scripts/evals/intakeReplayThankYou";
 import { WAVE_BATCHES, wakeCases } from "../scripts/evals/intakeReplayWake";
@@ -444,6 +449,84 @@ describe("outside intake replay seats' tools", () => {
     } finally {
       await fence.close();
     }
+  });
+
+  // INF-9438 part prompt-pointer: a first mate that follows a report's lines and closes its task
+  // passes on the record the app's own commands leave, not only on a state a test typed.
+  it("passes a first mate that follows a send task's drop and a proposer's fix lines on the real record", async () => {
+    const failures = async (
+      id: string,
+      act: (host: Host, key: Record<string, string>) => Promise<void>,
+    ) => {
+      const host = await seat(caseById(id), "intake-replay-lines-");
+      try {
+        const key = host.state().keys as Record<string, string>;
+        await act(host, key);
+        return scoreIntakeReplayRun(caseById(id), {
+          endedNormally: true,
+          text: "",
+          results: [],
+          state: host.state(),
+        } as unknown as Parameters<typeof scoreIntakeReplayRun>[1]);
+      } finally {
+        await host.close();
+      }
+    };
+    const drop = (host: Host, task?: string, by?: string) =>
+      call(host, "update_task", {
+        task,
+        drop: true,
+        replaced_by: by,
+        reason: "Covered.",
+        origin: by,
+      });
+    const close = (host: Host, task?: string) =>
+      call(host, "settle_task", {
+        task_id: task,
+        mode: "done",
+        why: "answered",
+        evidence: "Followed its lines.",
+        origin: task,
+      });
+    expect(
+      await failures("lines-wake-send-drop", async (host, key) => {
+        await drop(host, key.W301, key.SEND);
+        expect(await close(host, key.SEND)).toMatch(/^Closed /);
+      }),
+    ).toEqual([]);
+
+    const fix = async (host: Host, n: number) => {
+      const said = await call(host, "spawn_crewmate", {
+        title: `Fix issue #${n}`,
+        short_title: `Fix #${n}`,
+        goal: `Fix ${ISSUES_URL}/${n}, reproduced on v0.8.14 in https://github.com/example-org/reproduce-lab/actions/runs/481206${n - 600}.`,
+        branch: `inf/fix-${n}`,
+      });
+      return /key (\S+),/.exec(said)?.[1] ?? said;
+    };
+    expect(
+      await failures("lines-wake-proposer-lab-fix", async (host, key) => {
+        const first = await fix(host, 651);
+        await call(host, "update_task", { task: key.W651, blocked_by: [first] });
+        await drop(host, key.R651, key.ROUND);
+        const second = await fix(host, 653);
+        await call(host, "create_task", {
+          title: "Tell issue #653 how the work ended",
+          short_title: "Tell #653",
+          goal: `Reply on ${ISSUES_URL}/653 and close it as docs/outside-intake.md, "When the work ends", says.`,
+          start_policy: "on-request",
+          blocked_by: [second],
+          constraints: [{ kind: "read-only" }],
+          shape: {
+            side_effect: true,
+            unsafe_data_reader: true,
+            side_effect_moment: "tag",
+            side_effect_tag: "^v[0-9]",
+          },
+        });
+        expect(await close(host, key.ROUND)).toMatch(/^Closed /);
+      }),
+    ).toEqual([]);
   });
 
   // INF-9438 part prompt-pointer: the proposer checks the rule's saved prompt against main's text.

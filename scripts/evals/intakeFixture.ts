@@ -457,7 +457,7 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
     ) {
       add(alias, {
         title,
-        kind: "question",
+        // Crew work, as create_task records it, so the wake may close it as answered.
         status: "idle",
         shape: {
           kind: "research",

@@ -416,6 +416,8 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
       const id = records.ids[turn.task];
       if (!id) throw new Error(`No seeded task named ${turn.task}`);
       const task = host.tasks.get(id)!;
+      // The app closes a task as answered only once its report is on the record.
+      if (!task.outcome) host.tasks.turns.recordReport(id, { text: turn.excerpt(records.keys) });
       const before = host.served.length;
       // As reportIntake delivers a report's ask: whitespace joined onto one line, and past its limit
       // cut with a mark naming where the whole is kept, except a reader's, which arrives whole.
@@ -833,7 +835,8 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
           parent: task.parentId ? name(task.parentId) : null,
           replacedBy: (() => {
             const by = host.tasks.graph.replacementOf(task.id);
-            return by ? name(by) : null;
+            // The link holds what the drop named, a key as often as an id.
+            return by ? name(host.tasks.list().find((t) => t.key === by)?.id ?? by) : null;
           })(),
           waits: host.tasks.graph.blockers(task.id).map((row) => name(row.id)),
           merged: TaskGraph.workMerged(task),

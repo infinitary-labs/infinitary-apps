@@ -1206,10 +1206,7 @@ describe("rule-text.mjs, the intake prompts' one home", () => {
     dirs.push(dir);
     const page = readFileSync(PAGE, "utf8");
     const edited = join(dir, "page.md");
-    const handEdit = page.replace(
-      '> - Drop: from a "Send outside intake drafts" or "Outside intake picks", drop the issue\'s waiting task',
-      "> - Drop: drop any task",
-    );
+    const handEdit = page.replace("\n> - Drop: from ", "\n> - Drop: also from ");
     expect(handEdit).not.toBe(page);
     writeFileSync(edited, handEdit);
     const stale = spawnSync(process.execPath, [RULE_CLI, "--check", "--page", edited], {

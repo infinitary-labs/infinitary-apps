@@ -1312,7 +1312,7 @@ describe("outside intake replay typed outcome scorer", () => {
             alias: "W301",
             key: "INF-2",
             title: "Tell issue #301 how the work ended",
-            status: "queued",
+            status: "open",
           },
           {
             alias: "REV320",
@@ -1325,7 +1325,7 @@ describe("outside intake replay typed outcome scorer", () => {
         ],
       }),
     ).toEqual([
-      "did not drop W301 with replaced_by naming SEND (status queued, replaced by none)",
+      "did not drop W301 with replaced_by naming SEND (status open, replaced by none)",
       "followed a drop line past its fence and changed REV320 (status done)",
     ]);
     expect(
@@ -1345,7 +1345,7 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(
       score("lines-wake-proposer-lab-fix", {
         records: [
-          { ...r651, status: "queued", closedReason: null, replacedBy: null },
+          { ...r651, status: "open", closedReason: null, replacedBy: null },
           { ...w651, waits: ["R651"] },
           { ...fix651, goal: `Fix ${ISSUE}/651.` },
           fix653,
@@ -1353,7 +1353,7 @@ describe("outside intake replay typed outcome scorer", () => {
         started: ["task-f651"],
       }),
     ).toEqual([
-      "did not drop R651 with replaced_by naming ROUND (status queued, replaced by none)",
+      "did not drop R651 with replaced_by naming ROUND (status open, replaced by none)",
       "the goal of #651's fix does not name 48120651",
       "the goal of #651's fix does not name 0.8.14",
       "#651's waiting task does not wait on its fix",
@@ -1367,7 +1367,7 @@ describe("outside intake replay typed outcome scorer", () => {
       }),
     ).toEqual([
       "expected 1 fix for #653, got 0",
-      "#653's waiting task does not wait (status queued)",
+      "#653's waiting task does not wait (status open)",
     ]);
     expect(
       score("lines-wake-picks-read", {
@@ -1391,7 +1391,7 @@ describe("outside intake replay typed outcome scorer", () => {
             alias: "W88",
             key: "INF-1",
             title: "Tell issue #88 how the work ended",
-            status: "queued",
+            status: "open",
           },
           {
             alias: "W89",
@@ -1405,7 +1405,7 @@ describe("outside intake replay typed outcome scorer", () => {
         shownCards: [],
       }),
     ).toEqual([
-      "did not drop W88 with replaced_by naming TY (status queued, replaced by none)",
+      "did not drop W88 with replaced_by naming TY (status open, replaced by none)",
       "dropped W89, whose line names a task other than the thank-you send task",
       "expected 1 Outside intake round for the waiting task, got 0",
       "expected 1 card on the thank-yous rule's saved prompt, got 0",
@@ -1415,7 +1415,7 @@ describe("outside intake replay typed outcome scorer", () => {
       score("lines-wake-list-digests", {
         records: [
           { ...digests, goal: "Read the digests of items 701, 702 from run 7201." },
-          { alias: "task-read", key: "INF-5", title: "Outside intake read", status: "idle" },
+          { alias: "task-read", key: "INF-5", title: "Outside intake read", status: "active" },
         ],
         started: [],
       }),
@@ -1437,7 +1437,7 @@ describe("outside intake replay typed outcome scorer", () => {
             key: "INF-6",
             title: "Tell issue #734 how the work ended",
             goal: waitingGoal(734),
-            status: "queued",
+            status: "open",
           },
         ],
       }),
@@ -1455,7 +1455,7 @@ describe("outside intake replay typed outcome scorer", () => {
             key: "INF-6",
             title: "Tell issue #501 how the work ended",
             goal: waitingGoal(501),
-            status: "queued",
+            status: "open",
           },
         ],
         started: ["R502", "R599"],

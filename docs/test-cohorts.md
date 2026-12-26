@@ -382,7 +382,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `tests/intake-replay-set.test.ts` | real Git and closed-check scripts in disposable replay seats; the in-memory scorer runs separately in `tests/intake-replay-score.test.ts` | 15 s |
 | `tests/heartbeat-recovery.integration.test.ts` | the production Heartbeat over isolated task and card stores, including real disposable Git worktrees for an automation review | 30 s per host case |
 | `tests/intake-round-brief-eval.test.ts` | real git: the disposable project's history and tags the intake host writes, at the run's own priority | 10 s (Mac fastest of three 1.6 s) |
-| `tests/intake-senders-eval.test.ts` | real git: the four thank-you senders' disposable projects, their history and release tags, at the run's own priority | 20 s |
+| `tests/intake-senders-eval.test.ts` | real git: the four thank-you senders' and the replay thank-you's disposable projects, their history and release tags, at the run's own priority | 20 s |
 | `tests/split-homework-eval.test.ts` | real git: the disposable project each case registers, with a program filed through the crewmate's start_program | 15 s per case |
 | `tests/plan-fit-eval.test.ts` | real git: the disposable project each case registers, with the branch case's committed task branch read back, at the run's own priority | 10 s |
 | `tests/everyday-model-names-eval.test.ts` | real git: the disposable project each of the three cases registers, at the run's own priority, built twice in the turn fingerprint test | 15 s; 25 s on the turn fingerprint test |

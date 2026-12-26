@@ -13,7 +13,8 @@ import { OWNER_REPO, type Release } from "./intakeGithub.ts";
  * The shell an outside intake replay seat runs the closed-check scripts with
  * (docs/outside-intake.md, "The proposals", "The send task" and "The thank-you send task"):
  * the scripts and the page they read are committed in the disposable project, its origin is a
- * bare copy holding each published release's tag, and the one tool runs only those scripts there.
+ * bare copy holding each published release's tag, and its two tools run only those scripts and one
+ * commit's `git log` there.
  */
 
 export const INTAKE_SCRIPTS = ["release-holds.mjs", "draft-check.mjs"] as const;
@@ -153,6 +154,36 @@ export function intakeScriptTool(folder: string, runs: ScriptRun[]) {
       } finally {
         for (const path of written) rmSync(join(folder, path), { force: true });
       }
+    },
+  });
+}
+
+/**
+ * The seat's shell for the page's own git check ("A fix the report did not lead to"):
+ * `git log -1 --format=<format> <commit>` in the project folder. The two values are typed apart and
+ * the commit follows `--end-of-options`, so a value such as `--output=FILE` is never read as a flag.
+ */
+export function gitLogTool(folder: string, runs: ScriptRun[]) {
+  return boundTool({
+    name: "git_log",
+    label: "Git log",
+    description:
+      "Your shell for git: runs `git log -1 --format=<format> <commit>` in your working copy, which holds every merged commit. Answers with the exit code and what git printed. It runs no other git command.",
+    parameters: Type.Object({
+      format: Type.String({ description: "The value after --format=, unquoted." }),
+      commit: Type.String({ description: "The one commit to read." }),
+    }),
+    run: async ({ format, commit }) => {
+      const asked = ["log", "-1", `--format=${format}`, "--end-of-options", commit, "--"];
+      const { exit, stdout, stderr } = await gitIn(folder, asked).then(
+        (out) => ({ exit: 0, stdout: out, stderr: "" }),
+        (error: { code?: unknown; stdout: string; stderr: string }) => {
+          if (typeof error.code !== "number") throw error;
+          return { exit: error.code, stdout: error.stdout, stderr: error.stderr };
+        },
+      );
+      runs.push({ script: "git log", args: [format, commit], stdin: false, exit, stdout });
+      return { text: [`exit ${exit}`, stdout, ...(stderr.trim() ? ["stderr:", stderr] : [])].join("\n") };
     },
   });
 }

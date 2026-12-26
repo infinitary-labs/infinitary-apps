@@ -30,7 +30,7 @@ import {
   STEP_MODULES,
   sectionsForLines,
 } from "../scripts/intake-replay-map";
-import { caseById } from "./helpers/intakeReplayCase";
+import { call, caseById, type Host, printed, seat } from "./helpers/intakeReplayCase";
 import { scratchDir } from "./helpers/scratchDirs";
 
 vi.setConfig({ testTimeout: 15_000 });
@@ -309,17 +309,6 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
   });
 });
 
-type Host = Awaited<ReturnType<typeof intakeHost>>;
-
-async function seat(test: IntakeCase, prefix: string): Promise<Host> {
-  return intakeHost(
-    test,
-    join(scratchDir(prefix), test.id),
-    { provider: "openai-codex", id: "fixture" },
-    [],
-  );
-}
-
 /**
  * Runs owed-items.mjs reads in a list seat, saves each read it prints as printed, and again until
  * it prints that every read is saved, as "The list" says; returns each loop's printed reads.
@@ -341,22 +330,8 @@ async function saveEveryRead(host: Host, owed: string): Promise<string[][]> {
   return loops;
 }
 
-async function call(host: Host, name: string, args: Record<string, unknown>): Promise<string> {
-  const tool = host.spec.tools.find((t) => t.name === name);
-  if (!tool) throw new Error(`the seat has no ${name}`);
-  const out = (await tool.run(args)) as string | { text?: string };
-  return typeof out === "string" ? out : (out.text ?? "");
-}
-
 const CREW =
   "_Written by an Infinitary crewmate, an AI agent working for this project's maintainer._";
-
-/** The JSON a script printed after its `exit N` line. */
-function printed(answer: string): { exit: string; json: Record<string, unknown> } {
-  const [exit = "", ...rest] = answer.split("\n");
-  const [out = ""] = rest.join("\n").split("\nstderr:");
-  return { exit, json: JSON.parse(out) as Record<string, unknown> };
-}
 
 function projectFolder(host: Host): string {
   const repo = host.ids.PROJECT ? host.repos.get(host.ids.PROJECT) : undefined;

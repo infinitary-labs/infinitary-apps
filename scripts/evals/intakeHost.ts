@@ -41,6 +41,7 @@ import { type NoteSpot, type PicksCard, sendPicksWithNote } from "./notePlaceRun
 import {
   type ListShellRun,
   type ScriptRun,
+  gitLogTool,
   intakeScriptTool,
   listShellTool,
   projectFileTool,
@@ -698,7 +699,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
     }
     if (scriptSeat) {
       await standInOrigin(repo.path, join(dir, "origin.git"), releases);
-      tools = [...tools, intakeScriptTool(repo.path, scriptRuns)];
+      tools = [...tools, intakeScriptTool(repo.path, scriptRuns), gitLogTool(repo.path, scriptRuns)];
     }
     stopRows();
     if (!crewmate) {
@@ -837,4 +838,4 @@ function runCardVolatile(turn: string): Record<string, string> {
 const OWNER = () => "example-org/infinitary";
 
 const SHELL =
-  "Your shell is the intake_script tool: it runs node scripts/intake/release-holds.mjs and draft-check.mjs in your working copy, and nothing else.";
+  "Your shell is two tools: intake_script runs node scripts/intake/release-holds.mjs and draft-check.mjs in your working copy, git_log runs git log -1 on one commit there, and neither runs anything else.";

@@ -23,8 +23,15 @@ import {
   claudeSeatBox,
   seatBoxesFlushed,
 } from "../../../tests/helpers/claudeSeatHarness";
+import {
+  CLAUDE_MODEL,
+  claudeLogin,
+  setupWithFlagship,
+} from "../../../tests/helpers/firstmateFlagship";
+import { CUT_RECOVERY } from "../orchestrator/contextRecovery";
 import type { ModelSession, SessionEvent, SessionResume } from "../session/session";
 import { boundTool } from "../session/tools";
+import { seedTask } from "../tasks/seedTask";
 import { resolveClaudeExecutable } from "./claudeCli";
 import { resetStoreLeasesForTest } from "./claudeStoreLease";
 
@@ -33,7 +40,8 @@ import { resetStoreLeasesForTest } from "./claudeStoreLease";
  * the product runs, against a stub API: the client resumes the copy under its
  * new id, the original file never changes, and a copy that does not open
  * leaves the turn to the whole conversation. When a turn is late is the
- * seat's to judge (`firstmateAgent.lateTurn.test.ts`).
+ * seat's to judge (`firstmateAgent.lateTurn.test.ts`); the last case here
+ * runs the two together.
  */
 
 // Up to ten turns on one real client, each a few requests: below 6 s locally; allow concurrent CI work.
@@ -296,5 +304,56 @@ describe("a late first mate turn on the real Claude client", () => {
     expect(read(api.requests[first])).toContain("\\nstate 1\\n");
     expect(failures(events)).toHaveLength(2);
     await close(session);
+  });
+
+  // The whole way: the agent, its seat and its own tools over the client, an hour apart.
+  it("cuts the running first mate's conversation an hour after its last request", async () => {
+    const b = box();
+    let quiet = 0;
+    const t = setupWithFlagship({
+      claudeSeat: { userData: b.home, sessions: b.sessions },
+      accounts: [claudeLogin()],
+      availableModels: [CLAUDE_MODEL],
+      lastRequestAt: () => Date.now() - quiet,
+    });
+    t.settings.setFirstmateModel(CLAUDE_MODEL);
+    t.setHeadroom(claudeLogin().id, 80);
+    for (let n = 1; n <= 120; n += 1)
+      seedTask(t.tasks, {
+        id: `task-${n}`,
+        title: `Check harbor chart ${n} against the survey the captain sent`,
+        status: "running",
+      });
+    api.answer(works);
+    const says = async (words: string) => {
+      const first = api.requests.length;
+      await t.agent.converse(words);
+      await vi.waitFor(() => {
+        expect(api.requests.length).toBeGreaterThan(first);
+        expect(t.agent.isBusy()).toBe(false);
+      }, 10_000);
+      return api.requests[first];
+    };
+    for (let turn = 1; turn <= 10; turn += 1) await says(`Captain's words in turn ${turn}.`);
+    const from = t.settings.getFirstmateClaudeSession() as string;
+    quiet = 60 * 60_000 - 5_000;
+    const whole = await says("Fifty-nine minutes on.");
+    expect(t.settings.getFirstmateClaudeSession()).toBe(from);
+    expect(read(whole)).not.toContain("You ran `crew_status`");
+
+    const file = clientFile(b, from);
+    const before = readFileSync(file, "utf8");
+    quiet = 60 * 60_000;
+    const cut = await says("An hour on.");
+    expect(t.settings.getFirstmateClaudeSession()).not.toBe(from);
+    expect((size(whole) - size(cut)) / 2.4).toBeGreaterThan(20_000);
+    expect(read(cut)).toContain("You ran `crew_status`");
+    expect(read(cut)).toContain("Captain's words in turn 1.");
+    // One whole state, compact, with the words that say why, at the end.
+    expect(read(cut).split(CUT_RECOVERY.slice(0, 80))).toHaveLength(2);
+    expect(read(cut).split("complete, compact after a fold")).toHaveLength(2);
+    expect(readFileSync(file, "utf8").startsWith(before)).toBe(true);
+    expect(t.events.filter((event) => event.type === "turn_failed")).toEqual([]);
+    await t.agent.dispose();
   });
 });

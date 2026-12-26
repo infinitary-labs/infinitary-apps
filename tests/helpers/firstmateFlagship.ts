@@ -14,7 +14,7 @@ import {
 } from "../../src/core/orchestrator/flagship";
 import { appPathsFor } from "../../src/core/paths";
 import type { ModelRuntime } from "../../src/core/pi/types";
-import type { ModelSession, SessionSpec } from "../../src/core/session/session";
+import type { ModelSession, SessionFactory, SessionSpec } from "../../src/core/session/session";
 import { CardStore } from "../../src/core/storage/cardStore";
 import type { AccountDecisionInput } from "../../src/core/storage/decisionStore";
 import { InboxStore } from "../../src/core/storage/inboxStore";
@@ -85,8 +85,8 @@ export function setupWithFlagship(options: {
     id: string;
     label: string;
   }[];
-  /** Serve Claude bindings on a fake Claude seat factory. */
-  claudeSeat?: boolean;
+  /** Serve Claude bindings on a fake Claude seat factory, or on this one, over its own app folder. */
+  claudeSeat?: boolean | { userData: string; sessions: SessionFactory };
   /** The fake Claude seat opens in a new session in place of this one, as for changed instructions. */
   claudeRenewedFrom?: string;
   /** A previous run's database: this setup is that app, restarted. */
@@ -104,7 +104,8 @@ export function setupWithFlagship(options: {
   /** When the conversation's last request began, as the usage ledger says. */
   lastRequestAt?: Parameters<typeof createTrackedAgent>[0]["lastRequestAt"];
 }) {
-  const paths = appPathsFor(scratchDir("infinitary-agent-"));
+  const realClaude = typeof options.claudeSeat === "object" ? options.claudeSeat : undefined;
+  const paths = appPathsFor(realClaude?.userData ?? scratchDir("infinitary-agent-"));
   const db: HarnessDatabase = options.db ?? openInMemoryDatabase();
   const settings = new SettingsStore(db);
   const repos = new RepoRegistry(db, paths.fleetDir);
@@ -267,22 +268,24 @@ export function setupWithFlagship(options: {
       }),
       ...(options.claudeSeat
         ? {
-            claude: seatFactory("claude", async (spec) => {
-              // The real factory fails its attach with the client's sentence.
-              const login =
-                spec.binding.backend === "claude" ? find(spec.binding.accountId) : undefined;
-              if (login?.withheld === "client_missing") throw new Error(login.detail);
-              specs.push(spec);
-              const session = fakeSession({ provider: "anthropic-claude", id: "claude-opus" });
-              session.sessionId = "claude-session";
-              if (options.claudeRenewedFrom) {
-                session.sessionId = "claude-renewed";
-                session.renewal = { from: options.claudeRenewedFrom, changed: ["instructions"] };
-              }
-              session.detach = vi.fn(async () => {});
-              sessions.push(session);
-              return session;
-            }),
+            claude:
+              realClaude?.sessions ??
+              seatFactory("claude", async (spec) => {
+                // The real factory fails its attach with the client's sentence.
+                const login =
+                  spec.binding.backend === "claude" ? find(spec.binding.accountId) : undefined;
+                if (login?.withheld === "client_missing") throw new Error(login.detail);
+                specs.push(spec);
+                const session = fakeSession({ provider: "anthropic-claude", id: "claude-opus" });
+                session.sessionId = "claude-session";
+                if (options.claudeRenewedFrom) {
+                  session.sessionId = "claude-renewed";
+                  session.renewal = { from: options.claudeRenewedFrom, changed: ["instructions"] };
+                }
+                session.detach = vi.fn(async () => {});
+                sessions.push(session);
+                return session;
+              }),
           }
         : {}),
     },

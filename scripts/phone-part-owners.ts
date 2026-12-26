@@ -241,8 +241,11 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["tasks-rest"], files: ["tests/helpers/phoneTasksRest.ts"] },
   // INF-4541 and INF-7399: the new cards "N new" walks on the test home, in the pager ring and the new cards walk.
   { parts: ["cards-merge", "cards-new"], files: ["tests/helpers/phoneNewCards.ts"] },
-  // INF-6865: the cards-revised-scroll part's long card on the test home.
-  { parts: ["cards-revised-scroll"], files: ["tests/helpers/phoneRevisedCard.ts"] },
+  // INF-6865 and INF-18817: the cards-revised-scroll part's long card and approval card on the test home.
+  {
+    parts: ["cards-revised-scroll"],
+    files: ["tests/helpers/phoneRevisedCard.ts", "tests/helpers/phoneApprovalCard.ts"],
+  },
   // INF-7472: the scene-drift part's crew and cards on the test home.
   { parts: ["scene-drift"], files: ["tests/helpers/phoneSceneDrift.ts"] },
   // The cards-run part's automation run card on the test home.

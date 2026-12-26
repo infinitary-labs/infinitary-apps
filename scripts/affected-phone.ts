@@ -85,6 +85,8 @@ const INPUTS = [
   "tests/helpers/phoneNewCards.ts",
   // INF-6865: the cards-revised-scroll part's long card, revised in place.
   "tests/helpers/phoneRevisedCard.ts",
+  // INF-18817: the same part's approval card, which a waiting call joins while it is read.
+  "tests/helpers/phoneApprovalCard.ts",
   "tests/helpers/phoneSwipeFixture.ts",
   // INF-7472: the scene-drift part's crew and cards.
   "tests/helpers/phoneSceneDrift.ts",

@@ -196,7 +196,9 @@ A Linux computer cannot tell whether someone is using it.
 A task you start with **Start now** starts anyway.
 Settings → **Devices** quotes the direction on each computer's row, and the task's **Activity** says which direction it followed.
 A computer's hours are its own setting, described above; a direction that names hours does not set them.
-Work already running stays where it is when someone starts using its computer: only the computer's hours move or pause it, and a task you placed on a computer, kept there, or whose move you cancelled, stays.
+Work already running stays where it is when someone starts using its computer.
+The computer's hours can still move or pause it, and a heavy run that has waited 30 minutes in line can still move it.
+A task you placed on a computer or kept there stays, and so does one whose move you cancelled after the computer's hours ended.
 When a direction asks for something about your computers that nothing can follow, such as how many tasks one takes, your first mate tells you.
 
 A computer can also run work as another user on the computer where your first mate lives.

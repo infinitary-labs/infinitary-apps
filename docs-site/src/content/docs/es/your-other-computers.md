@@ -196,7 +196,9 @@ Una computadora con Linux no puede saber si alguien la está usando.
 Una tarea que inicias con **Empezar ahora** empieza de todos modos.
 Configuración → **Dispositivos** cita la directriz en la fila de cada computadora, y la **Actividad** de la tarea dice qué directriz siguió.
 El horario de una computadora es un ajuste propio, descrito arriba; una directriz que menciona horas no lo cambia.
-El trabajo que ya está en marcha se queda donde está cuando alguien empieza a usar su computadora: solo el horario de la computadora lo mueve o lo pausa, y una tarea que pusiste en una computadora, que mantuviste allí o cuya mudanza cancelaste, se queda.
+El trabajo que ya está en marcha se queda donde está cuando alguien empieza a usar su computadora.
+El horario de la computadora todavía puede moverlo o pausarlo, y una ejecución pesada que lleva 30 minutos en la cola todavía puede moverlo.
+Una tarea que pusiste en una computadora o que mantuviste allí se queda, y también una cuya mudanza cancelaste después de que terminó el horario de la computadora.
 Cuando una directriz pide algo sobre tus computadoras que nada puede seguir, como cuántas tareas toma una, tu primer oficial te lo dice.
 
 Una computadora también puede hacer trabajo como otro usuario en la computadora donde vive tu primer oficial.

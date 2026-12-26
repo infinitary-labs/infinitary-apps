@@ -196,7 +196,9 @@ Un ordinateur Linux ne peut pas savoir si quelqu’un l’utilise.
 Une tâche que vous lancez avec **Démarrer maintenant** démarre quand même.
 Réglages → **Appareils** cite la consigne sur la ligne de chaque ordinateur, et l’**Activité** de la tâche indique quelle consigne elle a suivie.
 Les horaires d’un ordinateur sont son propre réglage, décrit plus haut ; une consigne qui cite des heures ne les règle pas.
-Le travail déjà en cours reste où il est quand quelqu’un commence à utiliser son ordinateur : seuls les horaires de l’ordinateur le déplacent ou le mettent en pause, et une tâche que vous avez placée sur un ordinateur, que vous y avez gardée ou dont vous avez annulé le déplacement, reste.
+Le travail déjà en cours reste où il est quand quelqu’un commence à utiliser son ordinateur.
+Les horaires de l’ordinateur peuvent toujours le déplacer ou le mettre en pause, et une exécution lourde qui attend depuis 30 minutes dans la file peut toujours le déplacer.
+Une tâche que vous avez placée sur un ordinateur ou que vous y avez gardée reste, tout comme celle dont vous avez annulé le déplacement après la fin des horaires de l’ordinateur.
 Quand une consigne demande, au sujet de vos ordinateurs, quelque chose que rien ne peut suivre, comme le nombre de tâches que l’un d’eux prend, votre second vous le dit.
 
 Un ordinateur peut aussi exécuter le travail sous un autre utilisateur de l’ordinateur où vit votre second.

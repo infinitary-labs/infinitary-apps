@@ -196,7 +196,9 @@ Ein Linux-Computer kann nicht erkennen, ob ihn gerade jemand benutzt.
 Eine Aufgabe, die du mit **Jetzt starten** startest, startet trotzdem.
 Einstellungen → **Geräte** zitiert die Vorgabe in der Zeile jedes Computers, und die **Aktivität** der Aufgabe sagt, welcher Vorgabe sie gefolgt ist.
 Die Zeiten eines Computers sind seine eigene Einstellung, die oben beschrieben ist; eine Vorgabe, die Zeiten nennt, legt sie nicht fest.
-Laufende Arbeit bleibt, wo sie ist, wenn jemand anfängt, ihren Computer zu benutzen: Nur die Zeiten des Computers lassen sie umziehen oder pausieren, und eine Aufgabe, die du auf einen Computer gelegt, dort gehalten oder deren Umzug du abgebrochen hast, bleibt.
+Laufende Arbeit bleibt, wo sie ist, wenn jemand anfängt, ihren Computer zu benutzen.
+Die Zeiten des Computers können sie weiterhin umziehen lassen oder pausieren, und ein aufwendiger Lauf, der 30 Minuten in der Warteschlange gewartet hat, kann sie weiterhin umziehen lassen.
+Eine Aufgabe, die du auf einen Computer gelegt oder dort gehalten hast, bleibt, und ebenso eine, deren Umzug du nach dem Ende der Zeiten des Computers abgebrochen hast.
 Verlangt eine Vorgabe etwas zu deinen Computern, das nichts befolgen kann, etwa wie viele Aufgaben einer übernimmt, sagt es dir dein erster Offizier.
 
 Ein Computer kann auch als anderer Benutzer auf dem Computer Arbeit ausführen, auf dem dein erster Offizier lebt.

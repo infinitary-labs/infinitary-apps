@@ -196,7 +196,9 @@ Um computador com Linux não consegue saber se alguém está usando ele.
 Uma tarefa que você começa com **Começar agora** começa mesmo assim.
 Ajustes → **Dispositivos** cita a diretriz na linha de cada computador, e a **Atividade** da tarefa diz qual diretriz ela seguiu.
 O horário de um computador é um ajuste próprio dele, descrito acima; uma diretriz que cita horas não o define.
-O trabalho que já está rodando fica onde está quando alguém começa a usar o computador dele: só o horário do computador o muda ou pausa, e uma tarefa que você colocou em um computador, manteve nele ou cuja mudança você cancelou, fica.
+O trabalho que já está rodando fica onde está quando alguém começa a usar o computador dele.
+O horário do computador ainda pode mudá-lo ou pausá-lo, e uma execução pesada que esperou 30 minutos na fila ainda pode mudá-lo.
+Uma tarefa que você colocou em um computador ou manteve nele fica, e também uma cuja mudança você cancelou depois que o horário do computador terminou.
 Quando uma diretriz pede algo sobre seus computadores que nada consegue seguir, como quantas tarefas um deles pega, seu imediato avisa você.
 
 Um computador também pode rodar trabalho como outro usuário no computador onde seu imediato mora.

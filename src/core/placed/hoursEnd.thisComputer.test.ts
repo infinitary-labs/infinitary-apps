@@ -1,6 +1,7 @@
 import { PLACE_SAID } from "@shared/deviceNames";
 import { inLanguage } from "@shared/i18n/current";
 import { type Said, said, wordSaid } from "@shared/i18n/said";
+import { directionQuote } from "@shared/placement";
 import type { WorkHours } from "@shared/workHours";
 import { describe, expect, it } from "vitest";
 import { hoursMoveAskedLine, hoursMovedLine } from "./hoursEnd";
@@ -15,6 +16,8 @@ import { hoursHost, hoursTask, MACBOOK, MINI } from "./hoursEndTestKit";
  * hours, so those are worded from the facts such a record holds.
  */
 const DIRECTION = "Run ledger work on this computer only between 2 and 8 AM.";
+/** As an earlier version saved it: `directionQuote` dropped the closing period. */
+const SAVED_DIRECTION = directionQuote(DIRECTION);
 const inCzech = (facts: readonly Said[]) =>
   inLanguage("cs", () => facts.map((fact) => wordSaid(fact)));
 
@@ -49,7 +52,7 @@ describe("the hours lines in Czech, on the computer they speak of", () => {
   it("says a move off this computer, and one onto it", () => {
     const off = { from: PLACE_SAID.this, to: MINI.name };
     const asked = [
-      said("placeHoursMoveAsked", { ...off, direction: DIRECTION }),
+      said("placeHoursMoveAsked", { ...off, direction: SAVED_DIRECTION }),
       said("placeHoursMoveAskedPlain", off),
       hoursMoveAskedLine(off.from, off.to).said,
     ];
@@ -73,7 +76,7 @@ describe("the hours lines in Czech, on the computer they speak of", () => {
     const computer = PLACE_SAID.this;
     const resumed = said("placeHoursResumed", { computer });
     expect(
-      inCzech([said("placeHoursPaused", { computer, direction: DIRECTION }), resumed]),
+      inCzech([said("placeHoursPaused", { computer, direction: SAVED_DIRECTION }), resumed]),
     ).toEqual([
       "Pozastaven – drží ho tento počítač, dokud vaše trvalá zásada nedovolí, aby ho převzal některý počítač: „Run ledger work on this computer only between 2 and 8 AM“. Zprávy pro něj čekají.",
       "V úkolu pokračuje tento počítač: vaše trvalé zásady mu to znovu povolují.",

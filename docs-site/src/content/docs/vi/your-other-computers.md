@@ -196,7 +196,9 @@ Máy tính Linux không biết được có ai đang dùng nó hay không.
 Một tác vụ bạn bắt đầu bằng **Bắt đầu ngay** vẫn bắt đầu.
 Cài đặt → **Thiết bị** trích dẫn chỉ dẫn trên hàng của từng máy tính, và **Hoạt động** của tác vụ cho biết nó đã theo chỉ dẫn nào.
 Khung giờ của một máy tính là cài đặt riêng của nó, đã mô tả ở trên; một chỉ dẫn có nêu giờ không đặt khung giờ đó.
-Công việc đang chạy vẫn ở yên khi có người bắt đầu dùng máy tính của nó: chỉ khung giờ của máy tính mới chuyển hoặc tạm dừng nó, còn một tác vụ bạn đã đặt lên một máy tính, giữ lại trên máy đó, hoặc đã hủy việc chuyển đi, sẽ ở yên.
+Công việc đang chạy vẫn ở yên khi có người bắt đầu dùng máy tính của nó.
+Khung giờ của máy tính vẫn có thể chuyển hoặc tạm dừng nó, và một lượt chạy nặng đã chờ 30 phút trong hàng vẫn có thể chuyển nó đi.
+Một tác vụ bạn đã đặt lên một máy tính hoặc giữ lại trên máy đó sẽ ở yên, và tác vụ mà bạn đã hủy việc chuyển đi sau khi khung giờ của máy tính kết thúc cũng vậy.
 Khi một chỉ dẫn yêu cầu điều gì đó về các máy tính của bạn mà không gì có thể làm theo, chẳng hạn một máy nhận bao nhiêu tác vụ, thuyền phó của bạn sẽ cho bạn biết.
 
 Một máy tính cũng có thể chạy công việc dưới tên một người dùng khác trên máy tính nơi thuyền phó của bạn sống.

@@ -490,6 +490,10 @@
     "many": "{count} głosów z linku",
     "other": "{count} głosu z linku"
   },
+  "cardMemoryStopLimit": "{time}: Linux zatrzymał Infinitary na komputerze {computer}, bo skończyła się pamięć, której może używać.",
+  "cardMemoryStopNext": "Zapytaj swojego pierwszego oficera, co zużyło pamięć. Więcej pamięci pozostanie wolne, jeśli zamkniesz niepotrzebne programy lub uruchomisz mniej zadań naraz.",
+  "cardMemoryStopPressure": "{time}: systemd-oomd, część Linuksa, która zatrzymuje programy, gdy brakuje pamięci, zatrzymała Infinitary na komputerze {computer}.",
+  "cardMemoryStopTitle": "Infinitary zostało zatrzymane, bo zaczęło brakować pamięci",
   "cardMergeDiscard": "Odrzuć",
   "cardMergeDiscardConfirm": "Zadanie zakończy się bez scalania, ale Twoja praca pozostanie zapisana.",
   "cardModelAndEffort": "{model} · Rozumowanie: {level}",

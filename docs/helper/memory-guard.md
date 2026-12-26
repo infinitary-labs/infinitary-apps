@@ -1,0 +1,33 @@
+# Linux's memory guard and the app
+
+systemd-oomd stops a whole group of programs when a group it watches stays under memory pressure longer than its window, 20 seconds at 50% on Ubuntu.
+It picks among the groups below the watched one, by the memory the kernel scanned in each since its last look and never by which one caused the pressure.
+A runaway crew program held at the crew's ceiling stops being scanned once its share of swap is full,
+so with only the person's session watched the pick is often the app,
+which stays down until someone opens it again (#759).
+
+- **The crew slice is watched on its own.**
+  At startup the app asks the system's systemd which limits `user@<uid>.service` and the slices above it carry,
+  and gives `infinitary-crew.slice` four fifths of the lowest: 40% under Ubuntu's 50% (`watchCrewPressure`, `src/core/crewGroups.ts`).
+  The session's pressure counts time when every program in it stalls, the crew's included, so while the crew causes it the crew's own pressure is at least as high and reaches its lower limit first.
+  There systemd-oomd can pick only a crew program, and it then waits 15 seconds before it acts again, while the pressure falls.
+- **What it costs.**
+  A crew program that would have kept its pressure between the two limits is stopped, where before it was slowed.
+- **Where it changes nothing.**
+  Where nothing around the session is watched the crew slice stays unwatched, so the app never brings a stop to a computer that had none.
+  Before systemd 250 (Ubuntu 22.04 has 249) a person's own systemd never tells systemd-oomd about its groups, so there systemd-oomd still picks from the whole session.
+  Memory pressure that the app or another program causes is still judged by the session's own limit, and can still stop the app.
+- **The next start says why the app was stopped.**
+  The person's journal keeps a line when systemd-oomd stops a group, and one when systemd ends a group because the kernel stopped a program in it for memory (`UNIT_RESULT=oom-kill`).
+  Those lines name the group and not the app,
+  and a window is in two:
+  Chromium moves the main process to `app-<name>-<pid>.scope` and leaves its helpers in the group that launched it,
+  such as a terminal tab's,
+  and the app ends with either.
+  So each run notes the groups its programs were in,
+  and the next start and `<app> status` look for them in the journal,
+  from the run before this one's start to its quit (`RunNote`,
+  `src/core/runNote.ts`;
+  `src/core/memoryStop.ts`).
+  The home puts up one note for that stop, on every window and phone, and `<app> status` says it too ([run.md](../run.md), "Reading status").
+  A computer that only runs work names no cause: its home sees it out of reach until it starts again.

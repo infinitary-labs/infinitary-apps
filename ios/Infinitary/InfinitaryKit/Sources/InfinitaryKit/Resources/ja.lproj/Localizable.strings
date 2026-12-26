@@ -951,6 +951,10 @@
 "cardLinkNoteUse" = "自分の返信に使う";
 "cardLinkRefused" = "Infinitary はこのアドレスを開きませんでした";
 "cardLinkRefusedDismiss" = "閉じる";
+"cardMemoryStopLimit" = "%2$@、使用できるメモリがなくなったため、Linux が %1$@ の Infinitary を停止しました。";
+"cardMemoryStopNext" = "何がメモリを使ったかは、一等航海士に聞いてください。不要なプログラムを閉じるか、同時に実行するタスクを減らすと、空きメモリが増えます。";
+"cardMemoryStopPressure" = "%2$@、メモリが不足するとプログラムを停止する Linux の機能 systemd-oomd が、%1$@ の Infinitary を停止しました。";
+"cardMemoryStopTitle" = "メモリが不足したため Infinitary が停止されました";
 "cardMergeDiscard" = "破棄";
 "cardMergeDiscardConfirm" = "マージせずにタスクを終了しますが、作業内容は保存されます。";
 "cardModelAndEffort" = "%2$@ · 推論：%1$@";

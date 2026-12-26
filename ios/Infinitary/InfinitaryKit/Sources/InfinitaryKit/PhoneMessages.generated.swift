@@ -1015,6 +1015,10 @@ public enum PhoneMessages {
     public static func `cardLinkRefusedDismiss`() -> String { PhoneWords.format("cardLinkRefusedDismiss", []) }
     public static func `cardLinkVoteCount`(`count`: Int) -> String { PhoneWords.format("cardLinkVoteCount", [`count`]) }
     public static func `cardLinkVotesFromLink`(`count`: Int) -> String { PhoneWords.format("cardLinkVotesFromLink", [`count`]) }
+    public static func `cardMemoryStopLimit`(`computer`: String, `time`: String) -> String { PhoneWords.format("cardMemoryStopLimit", [`computer`, `time`]) }
+    public static func `cardMemoryStopNext`() -> String { PhoneWords.format("cardMemoryStopNext", []) }
+    public static func `cardMemoryStopPressure`(`computer`: String, `time`: String) -> String { PhoneWords.format("cardMemoryStopPressure", [`computer`, `time`]) }
+    public static func `cardMemoryStopTitle`() -> String { PhoneWords.format("cardMemoryStopTitle", []) }
     public static func `cardMergeDiscard`() -> String { PhoneWords.format("cardMergeDiscard", []) }
     public static func `cardMergeDiscardConfirm`() -> String { PhoneWords.format("cardMergeDiscardConfirm", []) }
     public static func `cardModelAndEffort`(`level`: String, `model`: String) -> String { PhoneWords.format("cardModelAndEffort", [`level`, `model`]) }
@@ -11263,6 +11267,10 @@ extension PhoneWords {
         "cardLinkRefusedDismiss": [],
         "cardLinkVoteCount": ["count"],
         "cardLinkVotesFromLink": ["count"],
+        "cardMemoryStopLimit": ["computer", "time"],
+        "cardMemoryStopNext": [],
+        "cardMemoryStopPressure": ["computer", "time"],
+        "cardMemoryStopTitle": [],
         "cardMergeDiscard": [],
         "cardMergeDiscardConfirm": [],
         "cardModelAndEffort": ["level", "model"],

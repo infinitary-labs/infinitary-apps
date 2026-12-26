@@ -438,6 +438,10 @@
     "one": "{count} Stimme über den Link",
     "other": "{count} Stimmen über den Link"
   },
+  "cardMemoryStopLimit": "{time}: Linux hat Infinitary auf {computer} angehalten, weil der Speicher, den es nutzen darf, aufgebraucht war.",
+  "cardMemoryStopNext": "Frag deinen ersten Offizier, was den Speicher belegt hat. Es bleibt mehr davon frei, wenn du nicht benötigte Programme schließt oder weniger Aufgaben gleichzeitig laufen lässt.",
+  "cardMemoryStopPressure": "{time}: systemd-oomd, der Teil von Linux, der bei knappem Speicher Programme anhält, hat Infinitary auf {computer} angehalten.",
+  "cardMemoryStopTitle": "Infinitary wurde angehalten, weil der Speicher knapp wurde",
   "cardMergeDiscard": "Verwerfen",
   "cardMergeDiscardConfirm": "Die Aufgabe endet ohne Zusammenführen, aber deine Arbeit bleibt gespeichert.",
   "cardModelAndEffort": "{model} · Denkaufwand: {level}",

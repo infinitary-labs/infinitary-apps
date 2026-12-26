@@ -412,6 +412,10 @@
     "plural": "count",
     "other": "{count} phiếu từ liên kết"
   },
+  "cardMemoryStopLimit": "{time}: Linux đã dừng Infinitary trên {computer} vì đã hết phần bộ nhớ mà ứng dụng được dùng.",
+  "cardMemoryStopNext": "Hãy hỏi thuyền phó xem thứ gì đã dùng bộ nhớ. Đóng những chương trình bạn không cần, hoặc chạy ít tác vụ hơn cùng lúc, sẽ để trống nhiều bộ nhớ hơn.",
+  "cardMemoryStopPressure": "{time}: systemd-oomd, phần của Linux chuyên dừng các chương trình khi sắp hết bộ nhớ, đã dừng Infinitary trên {computer}.",
+  "cardMemoryStopTitle": "Infinitary đã bị dừng vì sắp hết bộ nhớ",
   "cardMergeDiscard": "Hủy bỏ",
   "cardMergeDiscardConfirm": "Tác vụ kết thúc mà không gộp, nhưng công việc của bạn vẫn được lưu.",
   "cardModelAndEffort": "{model} · Suy luận: {level}",

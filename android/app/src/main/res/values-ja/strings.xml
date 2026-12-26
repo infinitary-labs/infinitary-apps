@@ -1131,6 +1131,10 @@
     <plurals name="cardLinkVotesFromLink">
         <item quantity="other">リンクからの投票 %1$s票</item>
     </plurals>
+    <string name="cardMemoryStopLimit">%2$s、使用できるメモリがなくなったため、Linux が %1$s の Infinitary を停止しました。</string>
+    <string name="cardMemoryStopNext">何がメモリを使ったかは、一等航海士に聞いてください。不要なプログラムを閉じるか、同時に実行するタスクを減らすと、空きメモリが増えます。</string>
+    <string name="cardMemoryStopPressure">%2$s、メモリが不足するとプログラムを停止する Linux の機能 systemd-oomd が、%1$s の Infinitary を停止しました。</string>
+    <string name="cardMemoryStopTitle">メモリが不足したため Infinitary が停止されました</string>
     <string name="cardMergeDiscard">破棄</string>
     <string name="cardMergeDiscardConfirm">マージせずにタスクを終了しますが、作業内容は保存されます。</string>
     <string name="cardModelAndEffort">%2$s · 推論：%1$s</string>

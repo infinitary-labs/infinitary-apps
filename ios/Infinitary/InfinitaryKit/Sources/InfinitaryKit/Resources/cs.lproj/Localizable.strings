@@ -951,6 +951,10 @@
 "cardLinkNoteUse" = "Použít v mé odpovědi";
 "cardLinkRefused" = "Aplikace Infinitary tuto adresu neotevřela";
 "cardLinkRefusedDismiss" = "Skrýt";
+"cardMemoryStopLimit" = "%2$@: Linux zastavil Infinitary na počítači %1$@, protože došla paměť, kterou smí používat.";
+"cardMemoryStopNext" = "Zeptejte se svého prvního důstojníka, co paměť spotřebovalo. Víc jí zůstane volné, když zavřete programy, které nepotřebujete, nebo spustíte méně úkolů najednou.";
+"cardMemoryStopPressure" = "%2$@: systemd-oomd, část Linuxu, která zastavuje programy, když dochází paměť, zastavila Infinitary na počítači %1$@.";
+"cardMemoryStopTitle" = "Infinitary bylo zastaveno, protože docházela paměť";
 "cardMergeDiscard" = "Zahodit";
 "cardMergeDiscardConfirm" = "Tím se úkol ukončí bez sloučení, ale vaše práce zůstane uložená.";
 "cardModelAndEffort" = "%2$@ · Uvažování: %1$@";

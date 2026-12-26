@@ -1426,6 +1426,10 @@
         <item quantity="many">%1$s صوتًا من الرابط</item>
         <item quantity="other">%1$s صوت من الرابط</item>
     </plurals>
+    <string name="cardMemoryStopLimit">في %2$s، أوقف Linux تطبيق Infinitary على %1$s لأن الذاكرة المتاحة له نفدت.</string>
+    <string name="cardMemoryStopNext">اسأل نائب القبطان عمّا استهلك الذاكرة. إغلاق البرامج التي لا تحتاج إليها، أو تشغيل مهام أقل في الوقت نفسه، يترك قدرًا أكبر منها متاحًا.</string>
+    <string name="cardMemoryStopPressure">في %2$s، أوقف systemd-oomd، وهو جزء Linux الذي يوقف البرامج عندما تقل الذاكرة، تطبيق Infinitary على %1$s.</string>
+    <string name="cardMemoryStopTitle">أُوقف Infinitary لأن الذاكرة أوشكت على النفاد</string>
     <string name="cardMergeDiscard">تجاهل</string>
     <string name="cardMergeDiscardConfirm">ستنتهي المهمة من دون دمج، لكن عملك سيبقى محفوظًا.</string>
     <string name="cardModelAndEffort">%2$s · الاستدلال: %1$s</string>

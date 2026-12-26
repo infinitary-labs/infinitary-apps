@@ -951,6 +951,10 @@
 "cardLinkNoteUse" = "用在我的回复里";
 "cardLinkRefused" = "Infinitary 没有打开此地址";
 "cardLinkRefusedDismiss" = "关闭";
+"cardMemoryStopLimit" = "%2$@，Linux 停止了 %1$@ 上的 Infinitary，因为它可用的内存已用完。";
+"cardMemoryStopNext" = "问问你的大副是什么占用了内存。关闭不需要的程序，或减少同时运行的任务，可以留出更多内存。";
+"cardMemoryStopPressure" = "%2$@，systemd-oomd（Linux 中在内存不足时停止程序的部分）停止了 %1$@ 上的 Infinitary。";
+"cardMemoryStopTitle" = "Infinitary 因内存不足被停止";
 "cardMergeDiscard" = "丢弃";
 "cardMergeDiscardConfirm" = "任务将结束，不会合并，但工作成果会保留。";
 "cardModelAndEffort" = "%2$@ · 推理：%1$@";

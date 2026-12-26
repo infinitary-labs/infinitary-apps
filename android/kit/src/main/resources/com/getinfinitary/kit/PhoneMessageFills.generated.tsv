@@ -1009,6 +1009,10 @@ cardLinkRefused
 cardLinkRefusedDismiss		
 cardLinkVoteCount	count	count
 cardLinkVotesFromLink	count	count
+cardMemoryStopLimit	computer,time	
+cardMemoryStopNext		
+cardMemoryStopPressure	computer,time	
+cardMemoryStopTitle		
 cardMergeDiscard		
 cardMergeDiscardConfirm		
 cardModelAndEffort	level,model	

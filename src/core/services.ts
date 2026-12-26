@@ -52,6 +52,7 @@ import { startHomeIntegrations } from "./integrations/homeIntegrations";
 import { startHomeSavedOutsideData } from "./integrations/homeSavedOutsideData";
 import { type KeysReady, keysReadyGate } from "./integrations/keysReady";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
+import { tellMemoryStop } from "./memoryStop";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
 import { startHomeObserve } from "./observe/homeObserve";
 import { CardDrafts } from "./orchestrator/cardDrafts";
@@ -1044,6 +1045,12 @@ async function buildServices(
   // Seed the notifier with the restored stack: cards surviving a restart are
   // old news, and only cards born after this moment ping.
   notifier.observe(supervisor.cards.ended.stack());
+  // Why the run before this one ended, when Linux stopped it for memory (docs/helper/memory-guard.md).
+  void tellMemoryStop({
+    previous: runNote.previous,
+    computer: homeName,
+    addNote: (...note) => supervisor.cards.hostCards.addSystemNoteCard(...note),
+  });
   // The old name's warning card, once per folder (docs/integrations.md, "The inbox").
   integrationInbox.warnOldNameThrough((card) => supervisor.cards.hostCards.raiseHostCard(card));
   const { pluginInstaller, listings, removePanel, removeRunbook } = await startHomePlugins({

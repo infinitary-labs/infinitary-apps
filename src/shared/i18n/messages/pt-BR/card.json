@@ -464,6 +464,10 @@
     "many": "{count} de votos pelo link",
     "other": "{count} votos pelo link"
   },
+  "cardMemoryStopLimit": "{time}: o Linux parou o Infinitary em {computer} porque a memória que ele pode usar acabou.",
+  "cardMemoryStopNext": "Pergunte ao seu imediato o que usou a memória. Fechar os programas de que você não precisa, ou executar menos tarefas ao mesmo tempo, deixa mais memória livre.",
+  "cardMemoryStopPressure": "{time}: o systemd-oomd, a parte do Linux que para programas quando a memória fica escassa, parou o Infinitary em {computer}.",
+  "cardMemoryStopTitle": "O Infinitary foi parado porque a memória ficou escassa",
   "cardMergeDiscard": "Descartar",
   "cardMergeDiscardConfirm": "A tarefa termina sem mesclar as alterações, mas seu trabalho fica salvo.",
   "cardModelAndEffort": "{model} · Raciocínio: {level}",

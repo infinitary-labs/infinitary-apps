@@ -1190,6 +1190,10 @@
         <item quantity="one">%1$s Stimme über den Link</item>
         <item quantity="other">%1$s Stimmen über den Link</item>
     </plurals>
+    <string name="cardMemoryStopLimit">%2$s: Linux hat Infinitary auf %1$s angehalten, weil der Speicher, den es nutzen darf, aufgebraucht war.</string>
+    <string name="cardMemoryStopNext">Frag deinen ersten Offizier, was den Speicher belegt hat. Es bleibt mehr davon frei, wenn du nicht benötigte Programme schließt oder weniger Aufgaben gleichzeitig laufen lässt.</string>
+    <string name="cardMemoryStopPressure">%2$s: systemd-oomd, der Teil von Linux, der bei knappem Speicher Programme anhält, hat Infinitary auf %1$s angehalten.</string>
+    <string name="cardMemoryStopTitle">Infinitary wurde angehalten, weil der Speicher knapp wurde</string>
     <string name="cardMergeDiscard">Verwerfen</string>
     <string name="cardMergeDiscardConfirm">Die Aufgabe endet ohne Zusammenführen, aber deine Arbeit bleibt gespeichert.</string>
     <string name="cardModelAndEffort">%2$s · Denkaufwand: %1$s</string>

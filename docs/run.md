@@ -161,6 +161,13 @@ It works on Linux without a display or Xvfb.
 An ordinary result, running or stopped, exits 0; an unreadable record or unconfirmed lock holder exits 1, and any arguments other than the optional `--json` exit 2.
 
 The JSON's `schemaVersion` is 1, `running` is true, false or null (unknown), `run` names the live command or is null, `lastStop` holds the last recorded stop or is null, `environment` holds the last command's dated reading or is null, and `problems` lists unreadable evidence.
+`memoryStop` is null,
+or says that Linux stopped the last run for memory:
+its `pid`,
+`stoppedAt`,
+and `by`,
+`pressure` for systemd-oomd or `limit` where the memory it may use ran out (`docs/helper/memory-guard.md`).
+That one fact covers a run with a window too, since it is read from the person's own journal as status is asked, and never from the command's record.
 This is the status of `run`, not a health check of the first mate, its subscriptions or its crew.
 A live lock without a command marker answers unknown rather than guessing that the window is a command.
 A command's marker left after its process disappeared or lost the lock reports an unrecorded stop, with null stop time and exit code; it never claims the preceding clean stop explains this one.

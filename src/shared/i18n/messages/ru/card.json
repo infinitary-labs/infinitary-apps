@@ -490,6 +490,10 @@
     "many": "{count} голосов по ссылке",
     "other": "{count} голоса по ссылке"
   },
+  "cardMemoryStopLimit": "{time}: Linux остановил Infinitary на компьютере {computer}, потому что закончилась память, которую ему можно использовать.",
+  "cardMemoryStopNext": "Спросите старпома, что заняло память. Свободной памяти станет больше, если закрыть ненужные программы или выполнять меньше задач одновременно.",
+  "cardMemoryStopPressure": "{time}: systemd-oomd, часть Linux, которая останавливает программы при нехватке памяти, остановила Infinitary на компьютере {computer}.",
+  "cardMemoryStopTitle": "Infinitary был остановлен из-за нехватки памяти",
   "cardMergeDiscard": "Отбросить",
   "cardMergeDiscardConfirm": "Задача завершится без слияния, но ваша работа сохранится.",
   "cardModelAndEffort": "{model} · Рассуждение: {level}",

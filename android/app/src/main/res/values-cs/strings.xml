@@ -1308,6 +1308,10 @@
         <item quantity="many">%1$s hlasu z odkazu</item>
         <item quantity="other">%1$s hlasů z odkazu</item>
     </plurals>
+    <string name="cardMemoryStopLimit">%2$s: Linux zastavil Infinitary na počítači %1$s, protože došla paměť, kterou smí používat.</string>
+    <string name="cardMemoryStopNext">Zeptejte se svého prvního důstojníka, co paměť spotřebovalo. Víc jí zůstane volné, když zavřete programy, které nepotřebujete, nebo spustíte méně úkolů najednou.</string>
+    <string name="cardMemoryStopPressure">%2$s: systemd-oomd, část Linuxu, která zastavuje programy, když dochází paměť, zastavila Infinitary na počítači %1$s.</string>
+    <string name="cardMemoryStopTitle">Infinitary bylo zastaveno, protože docházela paměť</string>
     <string name="cardMergeDiscard">Zahodit</string>
     <string name="cardMergeDiscardConfirm">Tím se úkol ukončí bez sloučení, ale vaše práce zůstane uložená.</string>
     <string name="cardModelAndEffort">%2$s · Uvažování: %1$s</string>

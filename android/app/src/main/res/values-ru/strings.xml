@@ -1308,6 +1308,10 @@
         <item quantity="many">%1$s голосов по ссылке</item>
         <item quantity="other">%1$s голоса по ссылке</item>
     </plurals>
+    <string name="cardMemoryStopLimit">%2$s: Linux остановил Infinitary на компьютере %1$s, потому что закончилась память, которую ему можно использовать.</string>
+    <string name="cardMemoryStopNext">Спросите старпома, что заняло память. Свободной памяти станет больше, если закрыть ненужные программы или выполнять меньше задач одновременно.</string>
+    <string name="cardMemoryStopPressure">%2$s: systemd-oomd, часть Linux, которая останавливает программы при нехватке памяти, остановила Infinitary на компьютере %1$s.</string>
+    <string name="cardMemoryStopTitle">Infinitary был остановлен из-за нехватки памяти</string>
     <string name="cardMergeDiscard">Отбросить</string>
     <string name="cardMergeDiscardConfirm">Задача завершится без слияния, но ваша работа сохранится.</string>
     <string name="cardModelAndEffort">%2$s · Рассуждение: %1$s</string>

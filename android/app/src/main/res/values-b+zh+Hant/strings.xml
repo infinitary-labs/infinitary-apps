@@ -1131,6 +1131,10 @@
     <plurals name="cardLinkVotesFromLink">
         <item quantity="other">來自連結的 %1$s 票</item>
     </plurals>
+    <string name="cardMemoryStopLimit">%2$s，Linux 停止了 %1$s 上的 Infinitary，因為它可用的記憶體已用完。</string>
+    <string name="cardMemoryStopNext">問問你的大副是什麼占用了記憶體。關閉不需要的程式，或減少同時執行的任務，可以留出更多記憶體。</string>
+    <string name="cardMemoryStopPressure">%2$s，systemd-oomd（Linux 中在記憶體不足時停止程式的部分）停止了 %1$s 上的 Infinitary。</string>
+    <string name="cardMemoryStopTitle">Infinitary 因記憶體不足而遭停止</string>
     <string name="cardMergeDiscard">捨棄</string>
     <string name="cardMergeDiscardConfirm">任務將結束，不會合併，但工作成果會保留。</string>
     <string name="cardModelAndEffort">%2$s · 推理：%1$s</string>

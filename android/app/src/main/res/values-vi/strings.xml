@@ -1131,6 +1131,10 @@
     <plurals name="cardLinkVotesFromLink">
         <item quantity="other">%1$s phiếu từ liên kết</item>
     </plurals>
+    <string name="cardMemoryStopLimit">%2$s: Linux đã dừng Infinitary trên %1$s vì đã hết phần bộ nhớ mà ứng dụng được dùng.</string>
+    <string name="cardMemoryStopNext">Hãy hỏi thuyền phó xem thứ gì đã dùng bộ nhớ. Đóng những chương trình bạn không cần, hoặc chạy ít tác vụ hơn cùng lúc, sẽ để trống nhiều bộ nhớ hơn.</string>
+    <string name="cardMemoryStopPressure">%2$s: systemd-oomd, phần của Linux chuyên dừng các chương trình khi sắp hết bộ nhớ, đã dừng Infinitary trên %1$s.</string>
+    <string name="cardMemoryStopTitle">Infinitary đã bị dừng vì sắp hết bộ nhớ</string>
     <string name="cardMergeDiscard">Hủy bỏ</string>
     <string name="cardMergeDiscardConfirm">Tác vụ kết thúc mà không gộp, nhưng công việc của bạn vẫn được lưu.</string>
     <string name="cardModelAndEffort">%2$s · Suy luận: %1$s</string>

@@ -1131,6 +1131,10 @@
     <plurals name="cardLinkVotesFromLink">
         <item quantity="other">링크에서 온 투표 %1$s개</item>
     </plurals>
+    <string name="cardMemoryStopLimit">%2$s, 사용할 수 있는 메모리가 바닥나 Linux가 %1$s에서 Infinitary를 중지했습니다.</string>
+    <string name="cardMemoryStopNext">무엇이 메모리를 사용했는지 일등항해사에게 물어보세요. 필요 없는 프로그램을 닫거나 한 번에 실행하는 작업을 줄이면 여유 메모리가 늘어납니다.</string>
+    <string name="cardMemoryStopPressure">%2$s, 메모리가 부족하면 프로그램을 중지하는 Linux의 기능인 systemd-oomd가 %1$s에서 Infinitary를 중지했습니다.</string>
+    <string name="cardMemoryStopTitle">메모리가 부족해 Infinitary가 중지되었습니다</string>
     <string name="cardMergeDiscard">폐기</string>
     <string name="cardMergeDiscardConfirm">병합하지 않고 작업을 종료하지만 작업 내용은 저장됩니다.</string>
     <string name="cardModelAndEffort">%2$s · 추론: %1$s</string>

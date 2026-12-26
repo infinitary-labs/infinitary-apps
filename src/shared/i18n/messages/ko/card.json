@@ -412,6 +412,10 @@
     "plural": "count",
     "other": "링크에서 온 투표 {count}개"
   },
+  "cardMemoryStopLimit": "{time}, 사용할 수 있는 메모리가 바닥나 Linux가 {computer}에서 Infinitary를 중지했습니다.",
+  "cardMemoryStopNext": "무엇이 메모리를 사용했는지 일등항해사에게 물어보세요. 필요 없는 프로그램을 닫거나 한 번에 실행하는 작업을 줄이면 여유 메모리가 늘어납니다.",
+  "cardMemoryStopPressure": "{time}, 메모리가 부족하면 프로그램을 중지하는 Linux의 기능인 systemd-oomd가 {computer}에서 Infinitary를 중지했습니다.",
+  "cardMemoryStopTitle": "메모리가 부족해 Infinitary가 중지되었습니다",
   "cardMergeDiscard": "폐기",
   "cardMergeDiscardConfirm": "병합하지 않고 작업을 종료하지만 작업 내용은 저장됩니다.",
   "cardModelAndEffort": "{model} · 추론: {level}",

@@ -438,6 +438,10 @@
     "one": "{count} vote from the link",
     "other": "{count} votes from the link"
   },
+  "cardMemoryStopLimit": "On {time}, Linux stopped Infinitary on {computer} because the memory it may use ran out.",
+  "cardMemoryStopNext": "Ask your first mate what used the memory. Closing programs you do not need, or running fewer tasks at once, leaves more of it free.",
+  "cardMemoryStopPressure": "On {time}, systemd-oomd, the part of Linux that stops programs when memory runs short, stopped Infinitary on {computer}.",
+  "cardMemoryStopTitle": "Infinitary was stopped because memory ran short",
   "cardMergeDiscard": "Discard",
   "cardMergeDiscardConfirm": "This ends the task without merging, but keeps your work saved.",
   "cardModelAndEffort": "{model} · Reasoning: {level}",

@@ -53,7 +53,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `home-reach.json` | Whether the home is in reach of this computer's work, written by the work on each change of its contact (`writeHomeReach`, `src/core/standby/takeOver.ts`), so a window the home cut while Can control is off still knows when to offer Take over (`docs/view.md`, "A computer that cannot control") |
 | `left.json` | The home that removed it, which `status` says while the removal has not finished or unmerged work is kept; it goes once nothing is kept |
 | `running.lock` | The process that works from the folder now |
-| `run-note.json` | That the run working from the folder now has not stopped in order yet, written when it takes `running.lock` and removed when its stop begins; one left behind tells the next run that the last one ended unexpectedly (`RunNote`, `src/core/runNote.ts`; `docs/inbox.md`, "A turn the app stops under twice") |
+| `run-note.json` | That the run working from the folder now has not stopped in order yet, written when it takes `running.lock` and removed when its stop begins; one left behind tells the next run that the last one ended unexpectedly, and either way its run stays named in `last-run.json` (`RunNote`, `src/core/runNote.ts`; `docs/inbox.md`, "A turn the app stops under twice") |
 | `tasks/<task>/` | One crewmate conversation the home opened here (below), written by `PlacedTasks` (`src/core/helper/placedTasks.ts`), the one writer of `tasks/` |
 | `kept-files/<task key>/` | A closed task's working files kept apart while its home keeps them longer than a week, with `index.json` and each task's `.kept.json`, written by `KeptFilesStore` (`src/core/tasks/keptFilesStore.ts`), its one writer (below, "Kept working files") |
 | `repos/` | One bare clone per project the home gave it work in, from where the project lives (below, "Its working copies") |
@@ -958,9 +958,11 @@ infinitary.slice                          CPUWeight=20
   When the crew slice counts new `high` events while a task's programs stalled on memory for half a second or more, the crewmate hears that the system is slowing its programs, once per stretch of holding.
   Each writes one Activity line on the task (`CrewMemoryNotices`, `src/core/placed/crewMemoryNotices.ts`); the crewmate decides what to do, and the app stops, pauses and slows nothing itself.
 - **systemd-oomd.**
-  Where it runs (Ubuntu's `systemd-oomd` package watches each user's systemd), a stop under memory pressure falls on a task program's scope, under the crew slice, rather than on the app's own service.
-  There a held program's own stall counts toward the memory pressure of the person's systemd, so once that pressure outlasts systemd-oomd's window it stops the held program's scope, and the ceiling no longer holds it for minutes.
-  At a pressure limit far below the 50% Ubuntu ships, systemd-oomd can stop a second group about 15 seconds later, while the pressure still falls, and that one can be the app or the person's systemd itself.
+  Where it watches the person's session (Ubuntu's default),
+  it watches the crew slice too,
+  at four fifths of that limit,
+  so a stop under memory pressure the crew causes falls on a task program's scope and not on the app ([helper/memory-guard.md](helper/memory-guard.md)).
+  A program held at the ceiling is therefore stopped once its stall outlasts systemd-oomd's window, and the ceiling no longer holds it for minutes.
 - **Where it does not apply.**
   Without a user systemd (a container, WSL without systemd, a login with no user manager), without memory delegated to it, without `systemd-run`, or when systemd refuses the crew slice or a test scope at startup, every program starts as above with only its higher score, and the app logs which step was missing (`[crew-groups] off: <why>`).
   A systemd before 253 (Ubuntu 22.04's 249, Debian 12's 252) refuses `OOMPolicy` on a scope, so there the scopes start without it; that systemd already leaves a scope's other programs running after the kernel stops one.

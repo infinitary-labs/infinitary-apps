@@ -1190,6 +1190,10 @@
         <item quantity="one">%1$s vote from the link</item>
         <item quantity="other">%1$s votes from the link</item>
     </plurals>
+    <string name="cardMemoryStopLimit">On %2$s, Linux stopped Infinitary on %1$s because the memory it may use ran out.</string>
+    <string name="cardMemoryStopNext">Ask your first mate what used the memory. Closing programs you do not need, or running fewer tasks at once, leaves more of it free.</string>
+    <string name="cardMemoryStopPressure">On %2$s, systemd-oomd, the part of Linux that stops programs when memory runs short, stopped Infinitary on %1$s.</string>
+    <string name="cardMemoryStopTitle">Infinitary was stopped because memory ran short</string>
     <string name="cardMergeDiscard">Discard</string>
     <string name="cardMergeDiscardConfirm">This ends the task without merging, but keeps your work saved.</string>
     <string name="cardModelAndEffort">%2$s · Reasoning: %1$s</string>

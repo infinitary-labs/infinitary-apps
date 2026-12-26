@@ -951,6 +951,10 @@
 "cardLinkNoteUse" = "Dùng trong câu trả lời của tôi";
 "cardLinkRefused" = "Infinitary không mở địa chỉ này";
 "cardLinkRefusedDismiss" = "Bỏ qua";
+"cardMemoryStopLimit" = "%2$@: Linux đã dừng Infinitary trên %1$@ vì đã hết phần bộ nhớ mà ứng dụng được dùng.";
+"cardMemoryStopNext" = "Hãy hỏi thuyền phó xem thứ gì đã dùng bộ nhớ. Đóng những chương trình bạn không cần, hoặc chạy ít tác vụ hơn cùng lúc, sẽ để trống nhiều bộ nhớ hơn.";
+"cardMemoryStopPressure" = "%2$@: systemd-oomd, phần của Linux chuyên dừng các chương trình khi sắp hết bộ nhớ, đã dừng Infinitary trên %1$@.";
+"cardMemoryStopTitle" = "Infinitary đã bị dừng vì sắp hết bộ nhớ";
 "cardMergeDiscard" = "Hủy bỏ";
 "cardMergeDiscardConfirm" = "Tác vụ kết thúc mà không gộp, nhưng công việc của bạn vẫn được lưu.";
 "cardModelAndEffort" = "%2$@ · Suy luận: %1$@";

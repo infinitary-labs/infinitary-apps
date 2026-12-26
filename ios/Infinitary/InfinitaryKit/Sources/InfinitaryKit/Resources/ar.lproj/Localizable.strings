@@ -951,6 +951,10 @@
 "cardLinkNoteUse" = "استخدمها في ردّي";
 "cardLinkRefused" = "لم يفتح Infinitary هذا العنوان";
 "cardLinkRefusedDismiss" = "تجاهل";
+"cardMemoryStopLimit" = "في %2$@، أوقف Linux تطبيق Infinitary على %1$@ لأن الذاكرة المتاحة له نفدت.";
+"cardMemoryStopNext" = "اسأل نائب القبطان عمّا استهلك الذاكرة. إغلاق البرامج التي لا تحتاج إليها، أو تشغيل مهام أقل في الوقت نفسه، يترك قدرًا أكبر منها متاحًا.";
+"cardMemoryStopPressure" = "في %2$@، أوقف systemd-oomd، وهو جزء Linux الذي يوقف البرامج عندما تقل الذاكرة، تطبيق Infinitary على %1$@.";
+"cardMemoryStopTitle" = "أُوقف Infinitary لأن الذاكرة أوشكت على النفاد";
 "cardMergeDiscard" = "تجاهل";
 "cardMergeDiscardConfirm" = "ستنتهي المهمة من دون دمج، لكن عملك سيبقى محفوظًا.";
 "cardModelAndEffort" = "%2$@ · الاستدلال: %1$@";

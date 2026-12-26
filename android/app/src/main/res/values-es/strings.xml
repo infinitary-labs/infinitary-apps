@@ -1249,6 +1249,10 @@
         <item quantity="many">%1$s de votos desde el enlace</item>
         <item quantity="other">%1$s votos desde el enlace</item>
     </plurals>
+    <string name="cardMemoryStopLimit">%2$s: Linux detuvo Infinitary en %1$s porque se agotó la memoria que puede usar.</string>
+    <string name="cardMemoryStopNext">Pregunta a tu primer oficial qué usó la memoria. Cerrar los programas que no necesites, o ejecutar menos tareas a la vez, deja más memoria libre.</string>
+    <string name="cardMemoryStopPressure">%2$s: systemd-oomd, la parte de Linux que detiene programas cuando queda poca memoria, detuvo Infinitary en %1$s.</string>
+    <string name="cardMemoryStopTitle">Infinitary se detuvo porque quedaba poca memoria</string>
     <string name="cardMergeDiscard">Descartar</string>
     <string name="cardMergeDiscardConfirm">La tarea termina sin fusionar los cambios, pero tu trabajo queda guardado.</string>
     <string name="cardModelAndEffort">%2$s · Razonamiento: %1$s</string>

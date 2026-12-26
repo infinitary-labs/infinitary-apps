@@ -951,6 +951,10 @@
 "cardLinkNoteUse" = "Utiliser dans ma réponse";
 "cardLinkRefused" = "Infinitary n’a pas ouvert cette adresse";
 "cardLinkRefusedDismiss" = "Ignorer";
+"cardMemoryStopLimit" = "%2$@ : Linux a arrêté Infinitary sur %1$@ parce que la mémoire qu’il peut utiliser était épuisée.";
+"cardMemoryStopNext" = "Demandez à votre second ce qui a utilisé la mémoire. Fermer les programmes dont vous n’avez pas besoin, ou exécuter moins de tâches à la fois, en laisse davantage de libre.";
+"cardMemoryStopPressure" = "%2$@ : systemd-oomd, la partie de Linux qui arrête des programmes quand la mémoire manque, a arrêté Infinitary sur %1$@.";
+"cardMemoryStopTitle" = "Infinitary a été arrêté parce que la mémoire manquait";
 "cardMergeDiscard" = "Abandonner";
 "cardMergeDiscardConfirm" = "La tâche se termine sans fusion, mais votre travail reste enregistré.";
 "cardModelAndEffort" = "%2$@ · Raisonnement : %1$@";

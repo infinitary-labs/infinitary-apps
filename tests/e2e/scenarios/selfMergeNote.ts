@@ -1,3 +1,4 @@
+import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import type { Scenario, ScenarioAnswer } from "../mockProvider";
 import { type ChatRequest, calledTool, messageText, toolResults } from "../providerRequest";
 import { preparedRevision, prepareMockStory } from "./changeStory";
@@ -19,6 +20,18 @@ export const MOCK_SELF_MERGE_FAILED_TITLE = "The meter fix did not merge";
 /** Beside the marker: a standing direction leaves this merge to the person. */
 export const SELF_MERGE_ASKS_FIRST_MARKER = "asking first";
 export const MOCK_SELF_MERGE_CHANGE_TITLE = "fix: the meter reads on time on its own";
+
+const QUESTION_CARD: ScriptedCall = {
+  name: "emit_card",
+  args: {
+    title: MOCK_SELF_MERGE_QUESTION_TITLE,
+    body: "<p>The old readings are kept for now.</p>",
+    actions: [
+      { id: "keep", label: "Keep them", default: true },
+      { id: "drop", label: "Drop them" },
+    ],
+  },
+};
 
 export const selfMergeNote: Scenario =
   () =>
@@ -81,21 +94,7 @@ export const selfMergeNote: Scenario =
     if (results.some((result) => result.includes("facts: ")))
       return {
         calls: [
-          ...(body.includes(SELF_MERGE_QUESTION_MARKER)
-            ? [
-                {
-                  name: "emit_card",
-                  args: {
-                    title: MOCK_SELF_MERGE_QUESTION_TITLE,
-                    body: "<p>The old readings are kept for now.</p>",
-                    actions: [
-                      { id: "keep", label: "Keep them", default: true },
-                      { id: "drop", label: "Drop them" },
-                    ],
-                  },
-                },
-              ]
-            : []),
+          ...(body.includes(SELF_MERGE_QUESTION_MARKER) ? [QUESTION_CARD] : []),
           {
             name: "emit_card",
             args: {

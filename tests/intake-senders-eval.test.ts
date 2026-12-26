@@ -14,9 +14,10 @@ vi.mock("../src/core/utilityQos", async (importOriginal) =>
 
 describe("thank-you sender evaluation preparation", () => {
   // Intent: INF-10453 - at 9 requests INF-10405's runs cut three of the four thank-you senders before
-  // their report on both runtimes. Each sender asks for 16, the most a builder case may, and the
-  // module's run ceiling holds all four at that allowance in the tools arm, whose prompts are larger.
-  it("plans every thank-you sender its full 16 requests within the module's run ceiling", async () => {
+  // their report on both runtimes. INF-18862 - at 16 the commit date check cut d2-sender-t1, the one
+  // that owes two thank-yous, after a right one. The module's run ceiling holds all four at their
+  // whole allowance in the tools arm, whose prompts are larger.
+  it("plans every thank-you sender its full requests within the module's run ceiling", async () => {
     const root = scratchDir("intake-senders-plan-");
     const measured: { role: "builder" | "firstmate"; bytes: number; maxCalls?: number }[] = [];
     for (const test of evaluation.cases) {
@@ -33,7 +34,7 @@ describe("thank-you sender evaluation preparation", () => {
       }
     }
     const plan = planAllowances(measured, evaluationLimits(evaluation));
-    expect(plan.map((row) => row.calls)).toEqual([16, 16, 16, 16]);
+    expect(plan.map((row) => row.calls)).toEqual([16, 24, 16, 16]);
   });
 });
 

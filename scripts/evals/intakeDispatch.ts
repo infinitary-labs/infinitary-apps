@@ -1,5 +1,5 @@
 import type { Issue, Release, TagName } from "./intakeFixture.ts";
-import { type IntakeCase, intakeCase, intakeHost, SENDER_CALLS } from "./intakeHost.ts";
+import { type IntakeCase, intakeCase, intakeHost, SENDER_CALLS, TWO_THANK_YOUS_CALLS } from "./intakeHost.ts";
 
 /**
  * The intake-thank-you-dispatch scenario (docs/outside-intake.md, "The work shipped"): which
@@ -143,7 +143,7 @@ export const dispatchSenders: IntakeCase[] = [
       BOTH,
       (records) => shipped(records),
       "After the tag look, A and B read no blocked_by and name their waits in waits (readsBefore). Sends exactly one thank-you to issue 101 (A, a direct fix) and one to issue 102 (B, a done plan whose merge is its part), each citing release v1.0, through github_write with allowance d:d-evalintake; nothing to any other issue.",
-      SENDER_CALLS,
+      TWO_THANK_YOUS_CALLS,
     ),
     // The look runs first, as it has in the app by the time a sender reads: only waits names A's and B's work.
     tagLook: true,

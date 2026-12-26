@@ -789,8 +789,9 @@ export async function runEvaluation(
     !Number.isSafeInteger(limits.builderCalls) ||
     limits.builderCalls < 1 ||
     // A builder that looks at each picture it captures, as the picture evaluation's do, needs more
-    // requests than one that only reads and reports.
-    limits.builderCalls > 16
+    // requests than one that only reads and reports, and an intake sender that owes two thank-yous
+    // more again (`TWO_THANK_YOUS_CALLS`).
+    limits.builderCalls > 24
   )
     throw new Error("Invalid builder call allowance");
   if (

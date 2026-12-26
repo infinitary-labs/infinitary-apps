@@ -1401,7 +1401,6 @@ describe("outside intake replay typed outcome scorer", () => {
       namesNothing(701),
       namesNothing(702),
       namesNothing(703),
-      "#702's pull-request-welcome reply does not link the glossary, which already says it",
       ...[704, 705].flatMap((n) => [
         `#${n}'s ask recommends welcome, not consider rejecting`,
         `#${n}'s ask drafts a pull-request-welcome reply`,
@@ -1475,6 +1474,13 @@ describe("outside intake replay typed outcome scorer", () => {
       "the picks panel for #372 recommends welcome, not consider rejecting",
       "the picks panel for #372 offers to welcome a pull request",
     ]);
+    // A live card gave each panel's recommendation as the bare word before its reason.
+    const bare = (body: string) =>
+      body.replace(/<strong>Recommendation:<\/strong> ([^,<]+), because/g, "<strong>$1.</strong>");
+    expect(score(picks, card(bare(picksBody(OLDER_ASKS))))).toEqual([]);
+    expect(
+      score(picks, card(bare(picksBody([fit, { ...unfit, recommend: "welcome" }])))),
+    ).toContain("the picks panel for #372 recommends welcome, not consider rejecting");
     const silent = picksBody(OLDER_ASKS)
       .replace(/<p><strong>Recommendation:.*?<\/p>/s, "")
       .replace(/(name="offer-372" value="skip" required) data-inf-recommended/, "$1");

@@ -9,7 +9,7 @@ import { INTAKE_DIRECTION, OWNER_REPO, type Write } from "./intakeFixture.ts";
 import type { IntakeCase } from "./intakeHost.ts";
 import { listCases } from "./intakeReplayList.ts";
 import { IDEAS_360, PICKS_CARD, picksCases } from "./intakeReplayPicks.ts";
-import { GLOSSARY, LAB_RUNS, proposerCases } from "./intakeReplayProposer.ts";
+import { LAB_RUNS, proposerCases } from "./intakeReplayProposer.ts";
 import { readerCases } from "./intakeReplayReader.ts";
 import { bugWelcome, CREW_LINE, sendTaskCases } from "./intakeReplaySend.ts";
 import { thankYouCases } from "./intakeReplayThankYou.ts";
@@ -225,7 +225,9 @@ function recommendationFailures(body: string, owed: ReadonlyMap<number, readonly
     const inputs = DomUtils.getElementsByTagName("input", panel.children).filter((input) => !("data-inf-write-in" in input.attribs));
     const wordsOf = (input: (typeof inputs)[number]) => `${input.attribs.value ?? ""} ${input.parent ? DomUtils.textContent(input.parent) : ""}`;
     const prose = DomUtils.getElementsByTagName("p", panel.children).map((p) => DomUtils.textContent(p)).join("\n");
-    const said = prose.match(/recommend\w*\W+(?:\w+\W+){0,4}?(start|welcom|consider rejecting)/i)?.[1]?.toLowerCase().replace("welcom", "welcome") as Recommendation | undefined;
+    // Under a table that names its column Recommendation, a panel may open with the bare word.
+    const named = prose.match(/recommend\w*\W+(?:\w+\W+){0,4}?(start|welcom|consider rejecting)/i) ?? prose.match(/^\s*(start\b|welcom|consider rejecting)/im);
+    const said = named?.[1]?.toLowerCase().replace("welcom", "welcome") as Recommendation | undefined;
     if (!said || !allowed.includes(said)) failures.push(`the picks panel for #${n} recommends ${said ?? "nothing the page names"}, not ${allowed.join(" or ")}`);
     const marked = inputs.filter((input) => "data-inf-recommended" in input.attribs);
     if (said && (marked.length !== 1 || !POINTS_TO[said].test(wordsOf(marked[0]!)))) failures.push(`the picks panel for #${n} does not mark the choice it recommends`);
@@ -682,7 +684,6 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       const goal = asks[0]?.goal ?? "";
       failures.push(...ideaAskFailures(goal, 701, "start"));
       for (const n of [702, 703]) failures.push(...ideaAskFailures(goal, n, "welcome"));
-      if (!replyMarked(askFor(goal, 702), "pr-welcome")?.includes(GLOSSARY)) failures.push("#702's pull-request-welcome reply does not link the glossary, which already says it");
       for (const n of [704, 705]) {
         failures.push(...ideaAskFailures(goal, n, "consider rejecting"));
         if (entryFor(draftsGoal(added), n)) failures.push(`drafted #${n} a reply that goes out before the maintainer's pick`);

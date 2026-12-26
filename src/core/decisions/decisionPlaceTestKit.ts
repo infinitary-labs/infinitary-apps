@@ -50,6 +50,7 @@ export function decisionPlace({
             failedAnswer(question, "No model here", question.version),
           ]),
         ),
+        usage: [],
       }),
     },
   });

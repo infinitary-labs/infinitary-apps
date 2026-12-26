@@ -128,7 +128,11 @@ It says "Your first mate starts again here, so this run ends." and "Start it aga
 
 ## A settings file
 
-`<app> run --settings <file>` names a file of settings, so whatever starts the command also decides where programs are found (INF-1228's approved plan, piece 4: "With it, the app finds programs where the file says and asks no login shell") and the port devices reach this copy at (issue #853).
+`<app> run --settings <file>` names a file of settings,
+so whatever starts the command also decides where programs are found (INF-1228's approved plan,
+piece 4:
+"With it,
+the app finds programs where the file says and asks no login shell") and the port devices reach this copy at (issue #853).
 Without one the run asks the person's login shell for its search path as its process starts, while the app's code loads (`askLoginShellEarly`, `captureLoginPath`, `docs/architecture.md` §17), and the core awaits that one answer, which needs a shell whose startup files answer, and nobody may be logged in to the account a boot entry starts.
 The file is one JSON object, read once as the run starts, relative to where the command runs when it is not a full path, naming either setting or both:
 
@@ -144,18 +148,47 @@ The file is one JSON object, read once as the run starts, relative to where the 
   A file with no `path` leaves the search path to the login shell, as a run with no file does.
 - **`port`** is the port devices reach this copy at, a whole number from 1024 to 65535; without it, `CONNECTION_PORT` (47623).
   It lets a second copy run on a computer where another already holds 47623, in another account or another data folder (`docs/devices.md`, "Two copies on one computer").
-  Pairing takes it (`DevicePairing`'s `port`, through `CoreOptions.port` and `startHomeDevices`), so the connection's listener, every link and welcome, the Bonjour announcement, the built-in Tailscale listener, a computer's SSH forward and the firewall looks of Settings -> Devices and `link` follow it.
+  Pairing takes it (`DevicePairing`'s `port`,
+  through `CoreOptions.port` and `startHomeDevices`),
+  so the connection's listener,
+  every link and welcome,
+  the Bonjour announcement,
+  the built-in Tailscale listener,
+  a computer's SSH forward and the firewall looks of Settings -> Devices and `link` follow it.
   A development run's loopback port (`INFINITARY_CONNECTION_LOOPBACK_PORT`) still wins over it.
 
 `path` and `port` are the only settings; any other name refuses rather than being ignored, so a misspelled `paths` never starts a run that searches none of the folders it meant.
 A file it cannot use ends the run before its core starts: it says "Infinitary could not use the settings file <file>: <reason>." and "Fix the file, then run this again." on its error output, keeps both lines as its last stop for `status`, and exits 78 (`EX_CONFIG`), so a starter can tell a file to fix from another failed start (`RUN_SETTINGS_EXIT`, `src/main/runCommand.ts`); a run a Mac's own agent started exits 0 instead, as for a refused folder ("Stopping and its reasons" above).
-The reasons are a missing or unreadable file, a folder, text that is not JSON, anything but one object, a setting it does not know, neither `path` nor `port`, a `path` that is not a list of folders, a folder that is not a full path or holds the separator, and a `port` that is not a whole number from 1024 to 65535 (`readRunSettings`, `src/main/runSettings.ts`).
+The reasons are a missing or unreadable file,
+a folder,
+text that is not JSON,
+anything but one object,
+a setting it does not know,
+neither `path` nor `port`,
+a `path` that is not a list of folders,
+a folder that is not a full path or holds the separator,
+and a `port` that is not a whole number from 1024 to 65535 (`readRunSettings`,
+`src/main/runSettings.ts`).
 `--settings` with no file prints the usage and exits 2.
 The file is the starter's, as the account and the start are: the app never writes it, and it holds no sign-in, since Claude signs in only where someone is logged in ("Not yet").
 
-The starts of a home whose agent names the file read the same port: `start-at-boot --settings` keeps the file in the agent it writes, the window's own start of the command keeps it in turn ("The window starts it" below), and a window that runs its first mate itself, because the command could not start or the person chose Start it here, reads the port of the file its run's agent names (`runAgentSettings`, `windowSettingsPort`, `src/main/commandStarter.ts`), so its first mate never takes another copy's port.
+The starts of a home whose agent names the file read the same port:
+`start-at-boot --settings` keeps the file in the agent it writes,
+the window's own start of the command keeps it in turn ("The window starts it" below),
+and a window that runs its first mate itself,
+because the command could not start or the person chose Start it here,
+reads the port of the file its run's agent names (`runAgentSettings`,
+`windowSettingsPort`,
+`src/main/commandStarter.ts`),
+so its first mate never takes another copy's port.
 That window reads only the port, not `path`, and a file it cannot use is said in its log and read as none.
-Two starts read no port: a window with no agent, as on a data folder named with `--user-data-dir` or under a pinned home, starts on `CONNECTION_PORT`, and a move of the first mate onto a copy whose agent names a port offers, checks and keeps that copy at `CONNECTION_PORT` (`docs/devices.md`, "Two copies on one computer").
+Two starts read no port:
+a window with no agent,
+as on a data folder named with `--user-data-dir` or under a pinned home,
+starts on `CONNECTION_PORT`,
+and a move of the first mate onto a copy whose agent names a port offers,
+checks and keeps that copy at `CONNECTION_PORT` (`docs/devices.md`,
+"Two copies on one computer").
 
 ## Local approval
 

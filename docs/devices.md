@@ -2319,7 +2319,12 @@ It reaches the first mate through `app_state` and a feed line, so it is quoted t
 
 ## Where devices find this Mac
 
-A new link carries every address this computer has, up to what a link carries, with this copy's port: `CONNECTION_PORT` (47623), or the one its settings file names (below, "Two copies on one computer").
+A new link carries every address this computer has,
+up to what a link carries,
+with this copy's port:
+`CONNECTION_PORT` (47623),
+or the one its settings file names (below,
+"Two copies on one computer").
 An ordinary computer link offers the local network's name, such as `kuns-macbook-pro.local`, first when this computer is on a local network, then each local address, then the private network.
 A phone invitation (`phone: true`) instead offers detected private IPv4 addresses first, then the same local name and local addresses; computer invitations and SSH paths keep their order.
 The phone checks each candidate with a pinned non-mutating request before spending the invitation, preserves private-first order on reconnect and refreshes alternatives from the authenticated welcome (`docs/ios.md`).
@@ -2352,16 +2357,33 @@ The app lists only this Mac's own interfaces and never reads another program's s
 
 ### Two copies on one computer
 
-Two copies of Infinitary can each be a home on one computer, such as one in each of two macOS accounts, or a second started with its own data folder: each listens on every address the computer has, so they need a port each.
+Two copies of Infinitary can each be a home on one computer,
+such as one in each of two macOS accounts,
+or a second started with its own data folder:
+each listens on every address the computer has,
+so they need a port each.
 The second names its own in its settings file, `{ "port": 47633 }`, and is started with that file (`docs/run.md`, "A settings file"), while the first keeps `CONNECTION_PORT`.
 Every link, welcome and announcement of the second names its port, so its devices dial it there and never reach the first.
-A start of the second without its file tries 47623, and while the first holds it the second's connection notes in its log that it could not listen, and listens nowhere until it tries again at the next change to what is paired.
+A start of the second without its file tries 47623,
+and while the first holds it the second's connection notes in its log that it could not listen,
+and listens nowhere until it tries again at the next change to what is paired.
 Each copy keeps its own name for devices, chosen on this computer's own row in Settings -> Devices (above, "A name the person chooses").
-Two starts do not read the port yet: a window with no run agent, on a data folder named with `--user-data-dir` or under a pinned home, listens on 47623, and a first mate moved onto a copy whose agent names a port is offered, reach-checked and kept at 47623 (`src/core/helper/run.ts`, `src/core/homeMove/reach.ts`, `src/core/helper/movedHomeWork.ts`), while the run that agent starts listens on the file's port.
+Two starts do not read the port yet:
+a window with no run agent,
+on a data folder named with `--user-data-dir` or under a pinned home,
+listens on 47623,
+and a first mate moved onto a copy whose agent names a port is offered,
+reach-checked and kept at 47623 (`src/core/helper/run.ts`,
+`src/core/homeMove/reach.ts`,
+`src/core/helper/movedHomeWork.ts`),
+while the run that agent starts listens on the file's port.
 
 ## A home's firewall
 
-A device dials its home at the connection's port, its settings file's port when it names one, and a Linux desktop or a Windows PC may turn on a firewall that drops that dial, so a computer added by a link never joins and nothing says why.
+A device dials its home at the connection's port,
+its settings file's port when it names one,
+and a Linux desktop or a Windows PC may turn on a firewall that drops that dial,
+so a computer added by a link never joins and nothing says why.
 A Linux home looks at its own firewall (`firewallKeepsOut`, `src/core/devices/firewall.ts`), reading only what any user may read and never asking for a password, and says what it found as `firewall` where devices find it, and a Windows home as `windowsFirewall` (below) (`inf:devices:addresses`, `deviceFirewallSchema`: `ufw`, `firewalld` or `nixos`, with the port):
 
 - **ufw** (Ubuntu, and Omarchy's own): on while its settings file, `/etc/ufw/ufw.conf`, says `ENABLED=yes`.

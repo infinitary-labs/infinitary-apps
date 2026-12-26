@@ -27,6 +27,7 @@ import { heldStoryNote, MERGE_ACTION, mergeLineOf } from "../../../tests/helpers
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { TaskService } from "../tasks/taskService";
+import type { AskThread } from "./askEnding";
 import { CrewFacts } from "./crewFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { MERGES_NEXT_WORDS, mergedWords } from "./settleWords";
@@ -301,20 +302,51 @@ describe("a project's merge notes switch, over every way a merge lands (bounded 
     await mergeNow();
     await endTurn(crewmate, taskId);
     // This merge is one the switch turned off: only what they saw keeps its note.
-    expect(supervisor.settling.closing.quietMergeAt(taskId)).toBeDefined();
+    expect(supervisor.askEnding.leavesNoNote(taskId)).toBe(true);
     expect(onStage(note() as Card)).toBe(true);
     expect(mergeLineOf(note())).toContain(mergedWords("", true).trim());
   });
 });
 
+// The plan: drops stay as they are, so a message the quiet merge ended still hears of one.
+it("tells a drop after a quiet merge, though the merge's note was never shown", async () => {
+  const { supervisor, tasks, taskId, note } = await heldStoryNote(undefined, {}, false);
+  const noteId = (note() as Card).id;
+  const message = tasks.capture.openAsk({ id: "ask-upload", text: "keep each upload receipt" });
+  tasks.capture.attachAsk(message.id, taskId, "tool:spawn_crewmate");
+  const settle = supervisor.settling.locks.claim(taskId, "merge-pr");
+  tasks.delivery.recordChangeEvidence(taskId, { ci: "merged", ciAt: Date.now() });
+  settle.release();
+  await tick();
+  const thread = supervisor.askEnding.thread(message.id) as AskThread;
+  expect(supervisor.askEnding.quietAnswer(thread)?.cardId).toBe(noteId);
+  tasks.capture.markAnswered(message.id, noteId);
+  await supervisor.settling.closing.withClosingSentence(taskId, "I dropped the rest.", () =>
+    supervisor.settling.closing.closeTask(taskId, {
+      status: "cancelled",
+      reason: "discarded",
+      actor: "firstmate",
+      text: "I dropped the rest.",
+    }),
+  );
+  await tick();
+  const shown = supervisor.cards.snapshot().filter(onStage);
+  expect(shown.map((card) => card.body)).toEqual([expect.stringContaining("I dropped the rest.")]);
+});
+
 describe("the first mate's closing note under the switch (bounded check)", () => {
   const OUTCOMES = ["merged", "released", "finished", "discarded"] as const;
   const ACTORS = ["firstmate", "host", "captain"] as const;
+  /**
+   * When the person wrote about the task: before the merge its close makes,
+   * after a merge that kept it open, both, or only before such a merge.
+   */
+  const ASKED = ["never", "before", "after", "before and after", "before, merged first"] as const;
 
   async function close(
     outcome: (typeof OUTCOMES)[number],
     actor: (typeof ACTORS)[number],
-    asked: boolean,
+    asked: (typeof ASKED)[number],
     mergeNotes: Switch,
   ) {
     vi.setSystemTime(LANDED_AT);
@@ -339,19 +371,27 @@ describe("the first mate's closing note under the switch (bounded check)", () =>
       shape: { rigor_ask: "quick" },
       repoId: "meter",
     });
-    if (asked) {
-      const message = tasks.capture.openAsk({ id: "ask-receipts", text: "keep upload receipts" });
+    const before = asked !== "never" && asked !== "after";
+    const mergedFirst = asked !== "never" && asked !== "before";
+    const after = asked === "after" || asked === "before and after";
+    const ask = (id: string, text: string) => {
+      const message = tasks.capture.openAsk({ id, text });
       tasks.capture.attachAsk(message.id, taskId, "tool:spawn_crewmate");
-    }
+    };
+    if (before) ask("ask-receipts", "keep upload receipts");
     await endTurn(crewmate, taskId);
-    const before = new Set(supervisor.cards.snapshot().map((card) => card.id));
+    const standing = new Set(supervisor.cards.snapshot().map((card) => card.id));
     seedDelivery(tasks, taskId, {
       headSha: HEAD,
       prNumber: 1,
       prUrl: "https://github.com/octo/meter/pull/1",
-      ci: outcome === "merged" || outcome === "released" ? "merged" : "green",
+      ci: mergedFirst || outcome === "merged" || outcome === "released" ? "merged" : "green",
       ciAt: Date.now(),
     });
+    if (mergedFirst) vi.setSystemTime(Date.now() + 60_000);
+    if (after) {
+      ask("ask-later", "does it keep receipts from last year too?");
+    }
     await supervisor.settling.closing.withClosingSentence(taskId, SENTENCE, () =>
       supervisor.settling.closing.closeTask(taskId, {
         status: outcome === "discarded" ? "cancelled" : "done",
@@ -362,30 +402,43 @@ describe("the first mate's closing note under the switch (bounded check)", () =>
     );
     await tick();
     const cards = supervisor.cards.snapshot();
-    const thread = asked ? supervisor.askEnding.thread("ask-receipts") : undefined;
-    const answer = thread && supervisor.askEnding.state(thread).kind;
+    const answers = [...(before ? ["ask-receipts"] : []), ...(after ? ["ask-later"] : [])].map(
+      (id) => supervisor.askEnding.state(supervisor.askEnding.thread(id) as AskThread).kind,
+    );
+    const noNote = supervisor.askEnding.leavesNoNote(taskId);
     const seen = seenOf(supervisor, cards);
     supervisor.disposeAll();
-    return { seen, added: cards.filter((card) => !before.has(card.id)).length, answer };
+    return { seen, added: cards.filter((card) => !standing.has(card.id)).length, answers, noNote };
   }
 
   it("stays away for a merge without a click alone, and the message it served still ends", async () => {
     let kept = 0;
     for (const outcome of OUTCOMES)
       for (const actor of ACTORS)
-        for (const asked of [true, false]) {
+        for (const asked of ASKED) {
           const at = JSON.stringify({ outcome, actor, asked });
           const off = await close(outcome, actor, asked, false);
           const on = await close(outcome, actor, asked, true);
           expect((await close(outcome, actor, asked, undefined)).seen, at).toEqual(on.seen);
-          if (outcome !== "merged" || actor === "captain") {
-            expect(off, at).toEqual(on);
+          expect(on.noNote, at).toBe(false);
+          const after = asked === "after" || asked === "before and after";
+          // The merge before a finish already told, or left untold, what the note would say.
+          const finishesQuiet = outcome === "finished" && asked === "before, merged first";
+          const quiet = (outcome === "merged" && actor !== "captain" && !after) || finishesQuiet;
+          if (quiet) {
+            expect(off.seen, at).toEqual([]);
+            expect(off.noNote, at).toBe(true);
+          } else {
+            expect(off.seen, at).toEqual(on.seen);
+            // The first mate is told no note went up only where none did.
+            if (off.added > 0) expect(off.noNote, at).toBe(false);
             kept += on.added;
-            continue;
           }
+          if (outcome !== "merged" || actor === "captain") continue;
           expect(on.added, at).toBe(1);
-          expect(off.seen, at).toEqual([]);
-          if (asked) expect(off.answer, at).toBe("accepted");
+          // The note goes up as the later message's answer, not a missed message.
+          expect(off.answers, at).not.toContain("missing");
+          if (after) expect(off.answers.at(-1), at).toBe("waiting");
         }
     // Other closes do leave notes here, so the comparison above has some to compare.
     expect(kept).toBeGreaterThan(0);

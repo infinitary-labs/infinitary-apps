@@ -583,7 +583,6 @@ export class CrewSupervisor {
       offeredAfterMerge: (cardId, offerId) =>
         options.cardStore.offer(cardId, offerId)?.payload.afterMerge ?? [],
       askEnding: this.askEnding,
-      quietMergeAt: (taskId) => this.storyNotes.quietMergeAt(taskId),
       asksMoved: () => this.hooks.asksMoved?.(),
       runtimeState: (taskId) => {
         const turn = this.tasks.get(taskId)?.turn;

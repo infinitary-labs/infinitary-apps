@@ -1510,11 +1510,12 @@ Off, a merge no click of the captain's sent shows no note, and every other card 
 - The story note held for that merge gets its merged line and closes onto the task's record unshown (`CardRelease.release`), whichever way it would have reached the stack: the settle's end, the task's close, the next start or its crewmate's close-out.
   Its past card says it closed because notes for work that merges on its own are off, from `quietMerge` on its `exit` observation (`docs/card-evidence.md`).
 - The first mate's closing note stays off too (`TaskClosing.placeOutcome`); its sentence stays on the task's record.
+  A message sent after a merge that kept its task open is not answered by that merge, so the note goes up as its answer when the task closes (`AskEnding.leavesNoNote`).
 - A note the captain has already seen or written under stays, and so does one the crewmate's newest report names as what the captain must read.
 
 Failures, decisions, merge cards, consents and steps only the captain can do are never this note, so the switch never reaches them.
 Activity keeps the merge's line.
-The merge ends the captain's message whose work it was as its note would have (`docs/task-capture.md`, "How a message ends"), and the first mate is told no note went up (`QUIET_MERGE_WORDS`), so it writes no card in its place.
+The merge ends the captain's message whose work it was as its note would have (`docs/task-capture.md`, "How a message ends"), and where that rule leaves no note the first mate is told none went up (`QUIET_MERGE_WORDS`), so it writes no card in its place.
 `src/core/orchestrator/quietMerge.bounded.test.ts` checks the rule over every way a merge lands.
 
 ## Copy rules

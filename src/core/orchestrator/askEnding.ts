@@ -4,7 +4,7 @@ import type { TaskCoverageFields } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { actionTookEffect, noticeAskId } from "./answerDelivery";
 import { answerTaskChoice } from "./answerTaskResponse";
-import { hasMergeLine } from "./settleWords";
+import { closedWithoutClick, hasMergeLine } from "./settleWords";
 import { TAKEN_BACK_NAMED } from "./takeBack";
 
 /**
@@ -467,6 +467,32 @@ export class AskEnding {
   }
 
   /**
+   * Whether a task's merge left no note and still needs none: neither its
+   * closing note goes up nor does the first mate show a card about it. A
+   * message sent after that merge is owed what the task's end tells, so its
+   * closing note answers it as with the notes on, and a drop has its own.
+   */
+  leavesNoNote(taskId: string): boolean {
+    const merge = this.host.quietMerge?.(taskId);
+    const reason = this.host.tasks.get(taskId)?.closedReason;
+    if (!merge || (reason && closedWithoutClick(reason) === "dropped")) return false;
+    const thread = this.decidingThread(taskId);
+    if (!thread || thread.ask.at <= merge.at) return true;
+    const state = this.state(thread);
+    if (state.kind === "waiting") {
+      const card = [...this.host.openCards()].find((open) => open.id === state.cardId);
+      return card === undefined || this.cardTask(card) !== taskId;
+    }
+    return state.kind !== "missing" && state.kind !== "working";
+  }
+
+  /** The newest message a task works for; one only tied to it decides when no message has it as work. */
+  private decidingThread(taskId: string): AskThread | undefined {
+    const threads = this.threadsOf(taskId);
+    return threads.find((entry) => !entry.tied?.has(taskId)) ?? threads[0];
+  }
+
+  /**
    * Whether a thread read earlier, given its message as saved now, is still
    * `working` or `waiting`: its work runs on, or the card it waited on is up
    * and can still answer it. False says only that the thread must be read
@@ -692,9 +718,7 @@ export class AskEnding {
    * app's one closing note answers the message.
    */
   closingPlace(taskId: string): ClosingPlace {
-    // A message only tied to the task decides only when no message has it as work.
-    const threads = this.threadsOf(taskId);
-    const thread = threads.find((entry) => !entry.tied?.has(taskId)) ?? threads[0];
+    const thread = this.decidingThread(taskId);
     const own = [...this.host.openCards()].find(
       (card) => this.cardTask(card) === taskId && answersByShape(card),
     );
@@ -705,7 +729,9 @@ export class AskEnding {
     const { ask } = thread;
     const answer =
       ask.answeredAt !== null ? (ask.answerCardId ?? undefined) : this.acceptance(thread);
-    if (answer) {
+    const quiet = this.quietAnswer(thread);
+    // A note a quiet merge closed unshown told the captain nothing of a later drop.
+    if (answer && answer !== quiet?.cardId) {
       const open = [...this.host.openCards()].find((card) => card.id === answer);
       const card = open ?? this.host.storedCard(answer);
       if (!card) return { kind: "quiet" };
@@ -716,9 +742,8 @@ export class AskEnding {
         ? { kind: "quiet" }
         : { kind: "note", answering: false };
     }
-    const quiet = this.quietAnswer(thread);
-    // Answered by a merge that left neither note nor card: other work of the
-    // message still tells its own outcome, as beside any answer.
+    // Answered by a merge that left no note: other work of the message, or a
+    // drop, still tells its own outcome, as beside any answer.
     const byQuietMerge = quiet !== undefined && quiet.at <= (ask.answeredAt ?? 0);
     if (ask.answeredAt !== null ? !byQuietMerge : ask.delivery === "unresolved")
       return { kind: "quiet" };
@@ -727,8 +752,7 @@ export class AskEnding {
     if (waiting && this.cardTask(waiting) === taskId)
       return { kind: "revise", card: waiting, open: true };
     if (this.seenAnswer(thread)) return { kind: "quiet" };
-    // Its own merge left no note, so nothing later on it raises one either.
-    if (quiet?.taskId === taskId) return { kind: "quiet" };
+    if (quiet?.taskId === taskId && this.leavesNoNote(taskId)) return { kind: "quiet" };
     // A card of other work up for the message, or its merge that left no note, stays its answer.
     return { kind: "note", answering: waiting === undefined && !quiet };
   }

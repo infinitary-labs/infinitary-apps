@@ -280,7 +280,8 @@ A card speaks only for its own task: the close line or merge line is written onl
 - An answer the captain saw puts up nothing.
 - A merge that left no note because its project's merge notes are off (`docs/card-authoring.md`, "Merge notes turned off") puts up nothing and ends the message where nothing else answers it, running or up (`AskEnding.quietAnswer`): the message reads accepted, on the closed note's past card where there was one.
   A crewmate is then not asked for an answering card, and a notice raised before the merge comes down.
-  Other work of the message still tells its own outcome, on a note not marked as the answer.
+  Other work of the message, and a drop of the same task later, still tell their own outcome, on a note not marked as the answer.
+  A message sent after that merge is not answered by it: the closing note answers it as with the notes on (`AskEnding.leavesNoNote`).
 - Otherwise the app's one closing note goes up, marked as the answer.
 - Work no message of the captain's covers, such as work the fleet started, puts up a note only when it merged or released and nothing of the task is on the stack.
 

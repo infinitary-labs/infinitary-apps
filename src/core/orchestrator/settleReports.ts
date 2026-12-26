@@ -333,7 +333,7 @@ export class SettleReports {
           task: { id: taskId, title },
           chose,
           outcome:
-            result.ok && this.host.quietMergeAt?.(taskId) !== undefined
+            result.ok && this.host.askEnding.leavesNoNote(taskId)
               ? `${result.text} ${QUIET_MERGE_WORDS}`
               : result.text,
           // A clicked merge that did not go through shows the captain no

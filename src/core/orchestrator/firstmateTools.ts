@@ -201,8 +201,7 @@ export function buildFirstmateTools(
       // The parent this close left with no open part, named for the first mate to judge (INF-4509).
       const parent = supervisor.intake.parentCloseNote(taskId);
       const id = host.options.tasks.resolve(taskId)?.id ?? taskId;
-      const quiet =
-        supervisor.settling.closing.quietMergeAt(id) === undefined ? undefined : QUIET_MERGE_WORDS;
+      const quiet = supervisor.askEnding.leavesNoNote(id) ? QUIET_MERGE_WORDS : undefined;
       if (parent || quiet)
         return { ...result, text: [result.text, quiet, parent].filter(Boolean).join(" ") };
     }

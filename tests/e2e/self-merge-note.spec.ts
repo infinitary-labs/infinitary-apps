@@ -8,12 +8,15 @@ import {
   mergedWords,
 } from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
+import { TaskService } from "../../src/core/tasks/taskService";
+import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
 import type { RiskDimension } from "../../src/shared/cards";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
+import { seedDelivery } from "../helpers/taskDelivery";
 import { bodyIn, cardBody } from "./frames";
 import { type GitHubStub, seedGitHubSignIn, startGitHubStub } from "./githubStub";
-import { type LaunchedApp, launchApp } from "./launch";
+import { type LaunchedApp, launchApp, SHORT_TICK } from "./launch";
 import { resizeWindow } from "./layout";
 import { MOCK_CLOSING_SENTENCES, MOCK_RISK, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { heroShot, regionShot, windowShot } from "./pictures";
@@ -24,7 +27,12 @@ import { openGroup, openRecord, recordFrame, showRecordTab, taskKey, taskLine } 
 import { readSavedData } from "./savedData";
 import {
   MOCK_SELF_MERGE_CHANGE_TITLE,
+  MOCK_SELF_MERGE_FAILED_TITLE,
+  MOCK_SELF_MERGE_QUESTION_TITLE,
+  SELF_MERGE_ASKS_FIRST_MARKER,
   SELF_MERGE_NOTE_PROMPT_MARKER,
+  SELF_MERGE_QUESTION_MARKER,
+  SELF_MERGE_REFUSED_MARKER,
   selfMergeNote,
 } from "./scenarios/selfMergeNote";
 import { factsStrip, riskChart, shownCard } from "./stack";
@@ -59,7 +67,7 @@ test.afterEach(async () => {
 });
 
 /** A project whose origin is on GitHub while every push lands on a bare repository here. */
-function seedMeterlab(userDataDir: string): string {
+function seedMeterlab(userDataDir: string, mergeNotes = true): string {
   const bare = join(userDataDir, "github-meterlab.git");
   git("init", "--bare", "--initial-branch=main", bare);
   const dir = join(userDataDir, "meterlab");
@@ -92,6 +100,7 @@ function seedMeterlab(userDataDir: string): string {
     rigor: "quick",
     addedAt: 1,
   });
+  if (!mergeNotes) new RepoRegistry(db, userDataDir).configure("repo-meterlab", { mergeNotes });
   db.close();
   return bare;
 }
@@ -317,3 +326,81 @@ test("with merge notes turned off by keys, a merge on its own shows no card and 
     if (pictures) await windowShot(page, join(pictures, "merge-notes-past-card.png"));
   });
 });
+
+/**
+ * The other half of the sentence the captain pointed at on the plan:
+ * "Anything that fails or needs you still comes as a card." With the switch
+ * off, a question open as its work merges stays up, a merge that waits for a
+ * yes shows its merge card, and a merge GitHub refuses reaches the first
+ * mate, whose card about it shows.
+ */
+const STILL_CARDS = {
+  question: {
+    needs: "a question on work that merged",
+    marker: SELF_MERGE_QUESTION_MARKER,
+    title: MOCK_SELF_MERGE_QUESTION_TITLE,
+  },
+  asks: {
+    needs: "a merge that waits for a yes",
+    marker: SELF_MERGE_ASKS_FIRST_MARKER,
+    title: MOCK_SELF_MERGE_CHANGE_TITLE,
+  },
+  refused: {
+    needs: "a merge GitHub refuses",
+    marker: SELF_MERGE_REFUSED_MARKER,
+    title: MOCK_SELF_MERGE_FAILED_TITLE,
+  },
+} as const;
+for (const [kind, { needs, marker, title }] of Object.entries(STILL_CARDS))
+  test(`with merge notes off, ${needs} still shows its card`, async () => {
+    test.setTimeout(3 * 60_000);
+    const userDataDir = scratchDir("infinitary-merge-notes-off-cards-");
+    const bare = seedMeterlab(userDataDir, false);
+    seedGitHubSignIn(userDataDir);
+    github = await startGitHubStub();
+    github.headOf((branch) => git("-C", bare, "rev-parse", `refs/heads/${branch}`));
+    if (kind === "refused") github.conflicts(() => true);
+    const start = {
+      withMockProvider: true,
+      scenarios: [selfMergeNote],
+      userDataDir,
+      env: { ...github.env, ...SHORT_TICK },
+    };
+    launched = await launchApp(start);
+    await resizeWindow(launched.app, launched.page, { width: 1280, height: 1000 });
+    const task = `meterlab ${SELF_MERGE_NOTE_PROMPT_MARKER} ${marker}`;
+    await send(`${SPAWN_PROMPT_MARKER} ${task}`);
+    await expect(shownCard(launched.page, title)).toBeVisible({ timeout: 60_000 });
+    expect(github.merges()).toEqual([]);
+    if (kind === "question") {
+      const id = await launched.page.evaluate(
+        async (name) =>
+          (await window.infinitary.tasks.board()).tasks.find((entry) => entry.title === name)?.id ??
+          "",
+        task,
+      );
+      const delivery = async () =>
+        (await launched.page.evaluate((taskId) => window.infinitary.tasks.detail(taskId), id))
+          .delivery;
+      await expect.poll(async () => (await delivery())?.prNumber ?? 0).toBeGreaterThan(0);
+      const change = await delivery();
+      // The person's merge on GitHub while the app is closed; its watch's next look is due at the start.
+      await launched.close();
+      github.mergeByHand(change?.prNumber ?? 0);
+      const db = openDatabase(userDataDir);
+      seedDelivery(new TaskService({ db, strict: true }), id, {
+        ciWatch: { head: change?.headSha ?? "", since: 0, nextAt: 0, tries: 0 },
+      });
+      db.close();
+      launched = await launchApp({ ...start, homeDir: launched.homeDir });
+      await resizeWindow(launched.app, launched.page, { width: 1280, height: 1000 });
+      await expect.poll(async () => (await delivery())?.ci, { timeout: 30_000 }).toBe("merged");
+    }
+    // It stands alone: no merge note shows beside it, held or not.
+    const shown = (await launched.page.evaluate(() => window.infinitary.cards.list())).filter(
+      (card) => card.awaiting === undefined,
+    );
+    expect(shown.map((card) => [card.title, card.actions.length > 0])).toEqual([[title, true]]);
+    const pictures = process.env.INFINITARY_SELF_MERGE_PICTURES;
+    if (pictures) await windowShot(launched.page, join(pictures, `merge-notes-off-${kind}.png`));
+  });

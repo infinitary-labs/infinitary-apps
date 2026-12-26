@@ -264,7 +264,7 @@ test("with quiet mode off, a card that would take the stage waits while the pers
   test.setTimeout(180_000);
   const launched = await launchApp({ scenarios: [quietHeld], withMockProvider: true });
   try {
-    const { page } = launched;
+    const { app, page } = launched;
     const input = promptInput(page);
     await waitForFirstmateIdle(page);
     await expect(shownEntry(page)).toHaveCount(0);
@@ -326,6 +326,20 @@ test("with quiet mode off, a card that would take the stage waits while the pers
       await pressKey(input, "Enter");
       await expect(shownCard(page, QUIET_CARDS.lock.title)).toBeVisible();
       await expect(pager(page, 3)).toBeVisible();
+    });
+
+    await test.step("cards the person brings back with Put every card aside or bring them back come at once while they type", async () => {
+      await focusOn(input);
+      await typeInto(input, "Ask who keeps ", { delay: KEY_DELAY_MS });
+      await pressWindowKey(app, "m", ["meta", "alt", "shift"]);
+      await expect(shownEntry(page)).toHaveCount(0);
+      await typeInto(input, "the night watch", { delay: KEY_DELAY_MS });
+      const asked = Date.now();
+      await pressWindowKey(app, "m", ["meta", "alt", "shift"]);
+      await expect(pager(page, 3)).toBeVisible();
+      expect(Date.now() - asked).toBeLessThan(TYPING_PAUSE_MS / 2);
+      await expect(input).toBeFocused();
+      await expect(input).toHaveValue("Ask who keeps the night watch");
     });
   } finally {
     await launched.close();

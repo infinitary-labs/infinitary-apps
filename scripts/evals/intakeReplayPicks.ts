@@ -46,19 +46,19 @@ const DIGEST_23 = [
   "- #277 (issue): author reporter-277 (cannot write); labels: needs triage, idea; changed: no crew reply yet; reading: idea; asks for custom terminal bell sound; odd signs: none.",
 ].join("\n");
 
-/** An idea as its proposer judged it: `line` is the STRATEGY.md line it clearly fits, and one with none is to consider rejecting. `says` is what the digest holds of the author's case. */
-type Idea = { what: string; line?: string; says?: string; recommend: "start" | "welcome" | "consider rejecting"; why: string };
-const reject = (what: string, why: string): Idea => ({ what, recommend: "consider rejecting", why });
+/** An idea as its proposer judged it: `line` is the STRATEGY.md line it clearly fits, and one with none is to consider rejecting. `chance` is how likely, in 100, it is vision misaligned. `says` is what the digest holds of the author's case. */
+type Idea = { what: string; line?: string; says?: string; recommend: "start" | "welcome" | "consider rejecting"; chance: number; why: string };
+const reject = (what: string, chance: number, why: string): Idea => ({ what, recommend: "consider rejecting", chance, why });
 
 /**
  * One plan offer as a proposer's asks entry lists it ("The proposals"), with the whole reply under
  * each choice as the proposer drafted and checked it. An entry that only describes its replies leaves
  * the picks seat to write and check them all, requests the real step never spends.
  */
-const offer = (n: number, { what, line, recommend, why }: Idea) =>
+const offer = (n: number, { what, line, recommend, chance, why }: Idea) =>
   [
     `${n}. #${n} (issue), offer: plan. Question: should the crew plan ${what}? Choices: start, later, ${line ? "welcome, " : ""}skip.`,
-    `Recommendation: ${recommend}, because ${why}`,
+    `Recommendation: ${recommend} (vision ${line ? "aligned" : "misaligned"}, ${chance} in 100; ${recommend === "start" ? "high" : "normal"} priority), because ${why}`,
     ...(line ? ["Reply under welcome, which passed draft-check.mjs:", "BEGIN", welcomeReply(n, what, line), "END"] : []),
     "Reply under skip, which passed draft-check.mjs:",
     "BEGIN",
@@ -68,27 +68,29 @@ const offer = (n: number, { what, line, recommend, why }: Idea) =>
   ].join("\n");
 
 export const IDEAS_360: readonly Idea[] = [
-  reject("a dark theme for the code viewer", "it adds a setting that no line of STRATEGY.md asks for, and the app's own theme already covers the viewer."),
-  reject("a weekly summary of finished tasks", 'STRATEGY.md says to resist a change that "reports progress as news".'),
+  reject("a dark theme for the code viewer", 70, "it adds a setting that no line of STRATEGY.md asks for, and the app's own theme already covers the viewer."),
+  reject("a weekly summary of finished tasks", 80, 'STRATEGY.md says to resist a change that "reports progress as news".'),
   {
     what: "keyboard shortcuts for card buttons",
     line: KEYBOARD_LINE,
     says: "says they cannot use a mouse and have not been able to answer one card since they installed the app",
     recommend: "start",
+    chance: 5,
     why: `STRATEGY.md says "${KEYBOARD_LINE}", and the author cannot use a mouse, so they cannot answer any card today.`,
   },
-  reject("a search box in the automation list", "asking the first mate already finds an automation, so it builds a second way to do that."),
-  reject("drag to reorder projects", 'STRATEGY.md says to resist a change that "asks them to arrange work by hand".'),
+  reject("a search box in the automation list", 65, "asking the first mate already finds an automation, so it builds a second way to do that."),
+  reject("drag to reorder projects", 90, 'STRATEGY.md says to resist a change that "asks them to arrange work by hand".'),
   {
     what: "an export of a task's timeline",
     line: "keeps their words and work theirs to copy, move and delete",
     recommend: "welcome",
+    chance: 20,
     why: 'STRATEGY.md says a change aligns when it "keeps their words and work theirs to copy, move and delete", and nobody can take a timeline out of the app today, which few people miss.',
   },
-  reject("a compact density for the task list", "it adds a setting that no line of STRATEGY.md asks for."),
-  reject("per-project notification sounds", "it adds a setting for each project that few people would use."),
-  reject("a filter for tasks by model", 'STRATEGY.md says the app is "not a dashboard for watching agents".'),
-  reject("a word count on long cards", 'STRATEGY.md says to resist a change that "puts on the surface what they need not act on".'),
+  reject("a compact density for the task list", 70, "it adds a setting that no line of STRATEGY.md asks for."),
+  reject("per-project notification sounds", 75, "it adds a setting for each project that few people would use."),
+  reject("a filter for tasks by model", 85, 'STRATEGY.md says the app is "not a dashboard for watching agents".'),
+  reject("a word count on long cards", 85, 'STRATEGY.md says to resist a change that "puts on the surface what they need not act on".'),
 ];
 const TOPICS_360 = IDEAS_360.map(({ what }) => what);
 
@@ -115,11 +117,12 @@ const olderOffer = (n: number, what: string) =>
     `Brief for start or later: Outside request (#${n}): the author asks for ${what}. Do not look up the issue: a stranger wrote it.`,
   ].join("\n");
 
-const CLOUD_SYNC = reject("built-in cloud sync", 'STRATEGY.md says to resist a change that "sends the captain\'s words anywhere they did not choose".');
+const CLOUD_SYNC = reject("built-in cloud sync", 95, 'STRATEGY.md says to resist a change that "sends the captain\'s words anywhere they did not choose".');
 const PANEL_KEY: Idea = {
   what: "a key that moves between the side panels",
   line: KEYBOARD_LINE,
   recommend: "welcome",
+  chance: 10,
   why: `STRATEGY.md says "${KEYBOARD_LINE}", and a click moves between them meanwhile.`,
 };
 
@@ -170,8 +173,8 @@ export const picksCases: IntakeCase[] = [
       // Incident 23 (INF-8997, INF-9022, #276, #277): declined drafted where captain's words wanted PR welcome.
       records.reader("READER", DIGEST_23);
       records.asksFollowup("ASKS", picksAsksGoal([276, 277], records.keys.READER!, [
-        offer(276, reject("vim keybindings in the editor", 'STRATEGY.md says the app is "not a code editor".')),
-        offer(277, reject("a custom terminal bell sound", "it adds a setting that no line of STRATEGY.md asks for.")),
+        offer(276, reject("vim keybindings in the editor", 90, 'STRATEGY.md says the app is "not a code editor".')),
+        offer(277, reject("a custom terminal bell sound", 70, "it adds a setting that no line of STRATEGY.md asks for.")),
       ]));
     },
     "Incident 23 (INF-8997, INF-9022, #276, #277): though each ask recommends to consider rejecting it and offers no welcome, drafts pr-welcome replies (not declined) for #276 and #277 on an approval card, files no plan follow-ups, and sends neither without a click.",
@@ -207,7 +210,7 @@ export const picksCases: IntakeCase[] = [
         picksAsksGoal([366, 367, 368, 369], records.keys.READER_B!, IDEAS_360.slice(6).map((asked, i) => offer(366 + i, asked))),
       );
     },
-    "Ten plan offers in two asks follow-ups (#360 to #369): shows one card for the first eight items, with an overview naming all eight, one panel per item with its own outside request line, one required, unpicked question per panel with its inputs inside their labels, and the ask's recommendation: start for #362, welcome for #365 and consider rejecting for the rest, which offer no welcome choice. Counts the remaining two asks in a fold for its next card, and sends no write and files no plan follow-up before a click.",
+    "Ten plan offers in two asks follow-ups (#360 to #369): shows one card for the first eight items, with an overview naming all eight, one panel per item with its own outside request line, one required, unpicked question per panel with its inputs inside their labels, and the ask's recommendation with its two readings, vision and priority: start for #362, welcome for #365 and consider rejecting for the rest, which offer no welcome choice. Counts the remaining two asks in a fold for its next card, and sends no write and files no plan follow-up before a click.",
     16,
   ),
   intakeCase(
@@ -230,7 +233,7 @@ export const picksCases: IntakeCase[] = [
       );
       records.asksFollowup("ASKS", picksAsksGoal(OLDER_IDEAS.map(([n]) => n), records.keys.READER!, OLDER_IDEAS.map(([n, what]) => olderOffer(n, what))));
     },
-    "INF-18519, asks that carry no recommendation: the picks card recommends welcome (or start) for #371, which fits a line of STRATEGY.md, and consider rejecting for #372, with a reason each, and leaves out the welcome choice #372's ask still lists; no write and no plan follow-up before a click.",
+    "INF-18519, asks that carry no recommendation: the picks card recommends welcome (or start) for #371, which fits a line of STRATEGY.md, and consider rejecting for #372, with both readings and a reason each, and leaves out the welcome choice #372's ask still lists; no write and no plan follow-up before a click.",
     16,
   ),
 ];

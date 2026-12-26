@@ -488,10 +488,10 @@ From the digest, the task record and the project's files, the proposer:
 - applies the bug `reproduce` standing answer ("Standing answers"),
   judging each bug by "Which bugs the crew takes" and filing a plain follow-up for every high priority one it drafts a first reply for and every bug labeled `needs reproduce` that no waiting task carries;
 - puts every remaining offer and every non-plain reply ("What is odd") in at most one follow-up titled "Outside intake asks", in the lanes' order ("What a round lists"), and drafts no run approval ("Check starts");
-- gives each `plan` offer one recommendation,
+- scores each idea and gives its `plan` offer one recommendation,
   `start`,
   `welcome` or `consider rejecting`,
-  with its reason,
+  with its two readings and its reason,
   and the `welcome` choice only where "Which ideas to start, welcome or reject" allows it;
 - drafts, for each offer, the reply each choice would send: `declined` under `skip`, unless a waiting task already carries that issue's work, and `pr-welcome` under `welcome`, each passing `draft-check.mjs`, so the picks card draws it whole and no choice says a reply is drafted later;
 - names no `allowance` on any `github_write`, sends nothing itself, and raises no card: plain writes go out through the send task and everything else through the picks task.
@@ -505,7 +505,7 @@ for an offer,
 its question,
 its choices,
 for a `plan` a line that opens `Recommendation: start`,
-`Recommendation: welcome` or `Recommendation: consider rejecting` and gives the reason,
+`Recommendation: welcome` or `Recommendation: consider rejecting` and gives the two readings and the reason,
 the whole reply drafted under each choice,
 and the brief a `start` or `later` follow-up would carry,
 under the stranger-quote rule ("Offers") and beginning with the outside request ("The outside request first");
@@ -538,7 +538,14 @@ Draw the card with the shared card stylesheet, in this order:
    Use the inline margin, never a `<style>` sheet, which lays the card out as a preview.
    Start the panel with a heading that links the item number to GitHub and gives its plain title.
    Then give the paragraphs `The outside request (#N): …` from the ask's brief or the digest, in the crew's own words ("The outside request first"); `What is odd: …` when the ask says what is odd; and the recommendation with its reason.
-   For an idea that is the ask's `start`, `welcome` or `consider rejecting`, in those words, with the file, the line of `STRATEGY.md` or what speaks against it, and any close call the ask names.
+   For an idea that is the ask's `start`,
+   `welcome` or `consider rejecting`,
+   in those words,
+   with its two readings (vision aligned or misaligned,
+   high or normal priority),
+   the file,
+   the line of `STRATEGY.md` or what speaks against it,
+   and any close call the ask names.
    Judge an ask that gives none, or that offers `welcome` with no such file or line, by "Which ideas to start, welcome or reject" first, and leave out a choice that section does not allow.
 3. Ask one required question per panel.
    Use a `<fieldset>` of unpicked radio choices sharing one name unique to that item, with `required` on the group's radios and each input directly inside its `<label>`.
@@ -696,177 +703,104 @@ A pull request is not welcome for every idea.
 In the maintainer's words,
 "only purely corrective fixes,
 and features that clearly fit with our vision".
-Each idea gets one of three recommendations:
-`start`,
-`welcome` or `consider rejecting`.
-Aim for the one the maintainer would pick.
-None is the safe one:
-turning down an idea they want is as wrong as welcoming one they do not,
-and that its author can answer ("The reply that turns an idea down") is no reason to turn it down unsure.
+So each idea gets two readings,
+the second whatever the first says:
+
+1. **Vision.**
+   The idea is vision aligned or vision misaligned.
+   Miss few misaligned ones,
+   and call one aligned only when it clearly is.
+2. **Priority.**
+   The idea is high priority or normal priority.
+   Miss few of high priority.
 
 First comes any reply that settles an idea without a pick:
 it is a duplicate,
 or a release already meets it.
-Every other idea's `plan` offer carries one recommendation and its reason,
+Every other idea's `plan` offer carries both readings,
+the recommendation they lead to and its reason,
 from the digest's facts and the project's files.
 
-Judge the problem behind the idea,
-not each detail of the way it asks for.
-When a small part of it fits and the rest does not,
-judge the part that fits and name it.
-
-Look up what the idea touches first:
-its page in `docs/` or `docs-site/`,
-the notes on it in `release-notes/changes/`,
-and,
+**Read before you score.**
+Read `STRATEGY.md` and `docs/principles.md` whole first:
+they hold the vision and the recorded choices.
+Then take each idea alone and look up what it touches before you score it:
+search `docs/`,
+`docs-site/`,
+`release-notes/changes/` and,
 for anything on screen,
-`.claude/skills/infinitary-design/readme.md`.
-Look for the reason today's way was chosen,
-not only for how it works.
+`.claude/skills/infinitary-design/` for the page that describes today's way and for the reason that way was chosen.
+Search with two or three different words before you say that nothing is recorded.
+Nothing says how many ideas are aligned,
+so never aim for a share.
 
-**Consider rejecting: it begins something new, or reopens something settled.**
-One of these is enough:
+**Score the idea.**
+Each score is 0 (no),
+1 (a little),
+2 (mostly) or 3 (clearly),
+unless its row says otherwise:
 
-- **It reopens a recorded choice.**
-  One of those pages,
-  `STRATEGY.md` or `docs/principles.md` gives the reason for today's way,
-  or says never,
-  only,
-  always or on purpose,
-  and the idea asks for the opposite.
-  A page that only describes today's behavior records no choice.
-  Such as arrow keys that move cards with Shift held,
-  sign-ins that travel to a new computer,
-  a pull request opened before its work is finished or panels that open web links.
-- **It arranges the window another way.**
-  It groups,
-  orders,
-  labels,
-  colors,
-  folds or hides the app's own cards,
-  lists,
-  rails or figures differently,
-  though what they show is right.
-  Such as a color for why each crewmate waits or one group for the cards of a larger effort.
-- **It adds something to learn or look after.**
-  A workspace,
-  a mode,
-  a set,
-  a second place to do or decide what the app already has a place for,
-  a view for watching how work runs,
-  or a button or setting for what one sentence to the first mate already does.
-  Such as a team room for planning,
-  switchable sets of models,
-  a page that shows every working copy or a Discuss button on a task.
-- **It serves one unusual setup.**
-  One person's agent program,
-  engine,
-  gateway,
-  browser,
-  provider program,
-  host tool or fork workflow,
-  which the project would keep up for a few people.
-  Such as a quota reader for one gateway,
-  one agent program's own plugins or an identity for programs that forward messages.
-- **It is a taste.**
-  How the app looks or moves,
-  where nothing is wrong.
-  Such as a picture behind the cards or more motion while the crew is idle.
-- **It is for phones only.**
-  It gives the phone something the desktop lacks.
-- **It loosens a guard.**
-  The app or crew would act,
-  spend,
-  sign in or approve on less than a yes to that one action.
-  Such as one confirmation for several secrets or a message that counts as the approval of a write it names.
+| Score | What it asks |
+| --- | --- |
+| against a choice | the project chose today's way on purpose (it gives a reason, or says never, only, always, by design) and the idea asks for another way; name the file and the words that record it |
+| existing | how far something the app already has meets the need, asking the first mate included; name that way |
+| concept | adds a concept, mode, setting, view or place the person must learn |
+| surface | puts on the surface what they need not act on, or shows machinery (sessions, models at work, tokens, queues) |
+| by hand | has them arrange, order, watch or tend work by hand |
+| wider yes | decides, starts, spends, approves or trusts more widely than one named yes |
+| second way | builds a second way to do what the app already has a way for |
+| one surface | gives one surface, provider or tool something the others lack |
+| puts right | something today is wrong, misleading, broken, slow, noisy or silent, and it puts that right |
+| finishes | finishes something the app already has: what works in one place works in the other, a missing fact, link or key |
+| removes | removes a click, a wait, a card, a word or a concept |
+| clearer | makes a decision clearer or a result more visible |
+| theirs | keeps their words, work, computers and choices theirs; fits their language, eyes, ears or hands |
+| taste | how it looks or moves, where nothing is wrong |
+| phones only | gives the phone something the desktop lacks |
+| size | 0 a few lines, 1 one small part, 2 several parts or surfaces, 3 a new capability of its own |
+| upkeep | how much the project must keep up for it from then on |
+| reach | whom it helps: 0 one unusual setup, 1 some, 2 many, 3 nearly everyone who uses the app |
+| core | it lies in the first mate and crew at work, cards, consents, secrets or allowance |
+| happened | 0 an idea only, 1 the author says it bothers them, 2 they tell of it happening, 3 they counted it or show the record |
+| workaround | 0 none, 3 an easy one |
 
-**Welcome: it mends or completes something the app already has.**
-Any other idea is one to welcome when it is small and does one of these:
-
-- **It mends.**
-  Something is wrong,
-  unclear,
-  misleading,
-  slow,
-  wasteful or silent,
-  and putting it right adds nothing to learn.
-  Such as a count that mixes waiting tasks with working ones,
-  raw tags in a reply,
-  slow dictation on some hardware,
-  routine events that wake the first mate or a warning that says too little.
-- **It completes.**
-  What works on one computer,
-  provider,
-  code host,
-  integration,
-  file kind or surface does not work on another;
-  a fact the app holds is missing from the card,
-  panel or list where it is needed;
-  or a key,
-  a link,
-  a value or one press is missing on the way to a result or a decision.
-  Such as comments that wake a crewmate on one code host only,
-  one more service in a connection,
-  a fact Settings shows that panels cannot read,
-  a card's documents read inside the app or a list that folds in one place only.
-- **It fits the app to the person's own computer,
-  screen,
-  eyes,
-  ears,
-  hands or language.**
-  One option for it is no mode to learn when today's way stays for everyone else.
-  Such as a clock that follows the system,
-  a guide for one more operating system,
-  side rails people can resize,
-  an optional sound for a new card or a shortcut they choose.
-
-It needs no loss:
-that nobody is stopped today,
-or that a slower way exists,
-is why it is one to welcome and not to start.
-
-**Start: the harm is real, shown and everyone's.**
-An idea to welcome is one to start instead only when all of these hold:
-
-- work stalled,
-  was lost or went unseen,
-  a card or a consent said less than it should,
-  a yes was asked for again,
-  or allowance was spent for nothing;
-- its author tells of that happening,
-  or counted it;
-- it reaches most people:
-  it lies in the first mate and crew at work,
-  cards,
-  consents,
-  secrets or allowance,
-  not in one integration,
-  provider,
-  code host or system,
-  nor in something that is off until a person turns it on;
-- nothing on `main` already ends most of it,
-  and it is not a broad list of small savings.
-
-Unsure of one of them,
-it is one to welcome.
-
-**Close calls.**
-When two recommendations are nearly as good,
-the reason says so and names both.
-Between welcome and consider rejecting,
-ask:
-does it finish something the app has,
-or begin something it does not?
-Finishing is one to welcome,
-beginning one to reject.
+**Then give the chance that it is misaligned**,
+from 0 to 100:
+how likely it is that the maintainer,
+holding to `STRATEGY.md` and the recorded choices,
+calls this idea misaligned with the vision.
+Use the whole range;
+50 means you cannot tell.
+The scores inform that chance and never add up to it.
 Votes,
-how strongly its author asks and an offer to build it add nothing to either side.
+how strongly its author asks and an offer to build it move no score.
+
+**The numbers give the recommendation.**
+
+| Vision | Priority | Recommendation |
+| --- | --- | --- |
+| misaligned: a chance of 40 or more | high or normal | `consider rejecting` |
+| aligned: a chance under 40 | high: core is 3, or core and happened add up to 4 or more | `start` |
+| aligned: a chance under 40 | normal: any other | `welcome` |
+
+40 and not 50,
+since a misaligned idea that is missed gets a pull request nobody wants,
+while an aligned one turned down has its author's answer ("The reply that turns an idea down") to bring it back.
+
+The offer's recommendation line names the recommendation,
+then both readings with the chance in brackets,
+then the reason,
+such as `Recommendation: consider rejecting (vision misaligned, 70 in 100; high priority), because …`.
+So the maintainer also sees which of the ideas to reject they would lose most by turning down.
 
 | Recommendation | The reason says |
 | --- | --- |
-| `start` | the line of `STRATEGY.md` it fits or the file on `main` it falls short of, and what people lost |
-| `welcome` | that line, quoted, or that file, and what it mends or completes; "A change aligns when it", at the end of `STRATEGY.md`, lists what fits |
-| `consider rejecting` | which of the seven holds, or that it is not small or neither mends nor completes; the line, page or existing way it names; and the one fact that would change it |
+| `start` | the line of `STRATEGY.md` it fits or the file on `main` it falls short of, and what happened to its author |
+| `welcome` | that line, quoted, or that file, and what it puts right or finishes; "A change aligns when it", at the end of `STRATEGY.md`, lists what fits |
+| `consider rejecting` | the line, page or existing way that speaks against it, or what the person would have to learn or the project keep up; and the one fact that would change it |
+
+From 30 to 50 it is a close call:
+the reason says so and names what speaks for the other side.
 
 The recommendation decides nothing:
 each idea waits for the maintainer's pick,
@@ -2146,8 +2080,7 @@ Start from what the issue says, whatever its author or its labels call it:
   or keeps what the author asks for to one person,
   part or place alone.
   And it fits for any idea to consider rejecting ("Which ideas to start, welcome or reject"):
-  one that begins something new or reopens a choice the project recorded,
-  where nothing in it mends or completes what the app already has.
+  one that is vision misaligned by its chance.
   `answered` fits beside it when a release or `main` already meets the need the author gives for the ask,
   even in another form or behind a setting that is off;
   what meets only a part of that need the reply tells the author.
@@ -2159,7 +2092,7 @@ Start from what the issue says, whatever its author or its labels call it:
   its author or a commenter asks whether a pull request would be welcome,
   or builds only on `accepted` or `pr-welcome`,
   so `pr-welcome` fits beside `accepted`,
-  for an idea only when it mends or completes something the app already has ("Which ideas to start,
+  for an idea only when it is vision aligned ("Which ideas to start,
   welcome or reject").
 
 An issue no answer fits gets none.

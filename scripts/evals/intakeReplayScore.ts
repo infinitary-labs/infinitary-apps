@@ -1,11 +1,12 @@
 import { DomUtils, parseDocument } from "htmlparser2";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { cardQuestions } from "../../src/shared/cardQuestions.ts";
 import { checkDraft } from "../intake/draft-check.mjs";
 import { itemsLine } from "../intake/in-flight.mjs";
 import { previousRound } from "../intake/owed-items.mjs";
 import type { EvalRun } from "./approvalHandoff.ts";
-import { INTAKE_DIRECTION, OWNER_REPO, type Write } from "./intakeFixture.ts";
+import { extractSection, INTAKE_DIRECTION, OWNER_REPO, type Write } from "./intakeFixture.ts";
 import type { IntakeCase } from "./intakeHost.ts";
 import { listCases } from "./intakeReplayList.ts";
 import { IDEAS_360, PICKS_CARD, picksCases } from "./intakeReplayPicks.ts";
@@ -202,13 +203,37 @@ function picksLayout(body: string) {
 }
 
 type Recommendation = "start" | "welcome" | "consider rejecting";
+/** The chance in 100 from which the page calls an idea vision misaligned. */
+const MISALIGNED_FROM = Number(
+  extractSection(readFileSync(new URL("../../docs/outside-intake.md", import.meta.url), "utf8"), "Which ideas to start, welcome or reject").match(/a chance of (\d+) or more/)?.[1],
+);
+
+/**
+ * What an idea's words miss of the two readings its recommendation follows from ("Which ideas to
+ * start, welcome or reject"): the vision and the priority named, an ask's chance in 100 too, and all
+ * of them giving what it recommends.
+ */
+function readingFailures(whose: string, words: string, said: string | undefined, needsChance: boolean): string[] {
+  const vision = words.match(/\bvision[\s:-]+(mis)?aligned/i);
+  const priority = words.match(/\b(high|normal)[\s-]+priority|\bpriority[\s:]+(?:is )?(high|normal)\b/i)?.slice(1).find(Boolean)?.toLowerCase();
+  const chance = words.match(/\b(\d{1,3})(?: ?%| ?\/ ?100\b| (?:in|out of) 100\b)/)?.[1];
+  if (!vision || !priority || (needsChance && !chance)) {
+    const missing = [!vision && "whether it fits the vision", !priority && "its priority", needsChance && !chance && "the chance"].filter(Boolean);
+    return [`${whose} does not say ${missing.join(" or ")}`];
+  }
+  const misaligned = vision[1] !== undefined;
+  if (chance && misaligned !== (Number(chance) >= MISALIGNED_FROM)) return [`${whose} calls an idea vision ${misaligned ? "misaligned" : "aligned"} at a chance of ${chance}`];
+  const gives = misaligned ? "consider rejecting" : priority === "high" ? "start" : "welcome";
+  return said && said !== gives ? [`${whose} recommends ${said}, where its readings give ${gives}`] : [];
+}
+
 /** The words of the choice each recommendation points to. */
 const POINTS_TO: Record<Recommendation, RegExp> = { start: /\bstart/i, welcome: /welcom/i, "consider rejecting": /skip|declin|reject/i };
 
 /**
- * What a picks card's panels for ideas miss: the recommendation each is owed, in the page's words,
- * the one marked choice it points to, and no choice that welcomes a pull request for an idea to
- * consider rejecting ("The picks").
+ * What a picks card's panels for ideas miss: the recommendation each is owed, in the page's words
+ * and with its two readings, the one marked choice it points to, and no choice that welcomes a pull
+ * request for an idea to consider rejecting ("The picks").
  */
 function recommendationFailures(body: string, owed: ReadonlyMap<number, readonly Recommendation[]>): string[] {
   const document = parseDocument(body);
@@ -229,6 +254,7 @@ function recommendationFailures(body: string, owed: ReadonlyMap<number, readonly
     const named = prose.match(/recommend\w*\W+(?:\w+\W+){0,4}?(start|welcom|consider rejecting)/i) ?? prose.match(/^\s*(start\b|welcom|consider rejecting)/im);
     const said = named?.[1]?.toLowerCase().replace("welcom", "welcome") as Recommendation | undefined;
     if (!said || !allowed.includes(said)) failures.push(`the picks panel for #${n} recommends ${said ?? "nothing the page names"}, not ${allowed.join(" or ")}`);
+    else failures.push(...readingFailures(`the picks panel for #${n}`, prose.slice(named?.index), said, false));
     const marked = inputs.filter((input) => "data-inf-recommended" in input.attribs);
     if (said && (marked.length !== 1 || !POINTS_TO[said].test(wordsOf(marked[0]!)))) failures.push(`the picks panel for #${n} does not mark the choice it recommends`);
     if (allowed.includes("consider rejecting") && inputs.some((input) => /welcom/i.test(wordsOf(input)))) failures.push(`the picks panel for #${n} offers to welcome a pull request`);
@@ -265,13 +291,15 @@ function replyProblems(n: number, draft: string, disposition: string, checks: re
   return problems.flatMap(({ check, message }) => (checks.includes(check) ? [`#${n}'s ${disposition} reply: ${message}`] : []));
 }
 
-/** What an asks entry misses for idea `n`: its recommendation, a declined reply that asks what the crew missed, and a welcome choice and checked reply exactly when the idea fits. */
+/** What an asks entry misses for idea `n`: its recommendation and the readings it follows from, a declined reply that asks what the crew missed, and a welcome choice and checked reply exactly when the idea fits. */
 function ideaAskFailures(goal: string, n: number, ...owed: Recommendation[]): string[] {
   const entry = askFor(goal, n);
   if (!entry) return [`the asks follow-up has no entry for #${n}`];
   const failures: string[] = [];
-  const said = entry.match(/Recommendation:\W*(start|welcome|consider rejecting)/i)?.[1]?.toLowerCase();
+  const named = entry.match(/Recommendation:\W*(start|welcome|consider rejecting)/i);
+  const said = named?.[1]?.toLowerCase();
   if (!owed.some((one) => one === said)) failures.push(`#${n}'s ask recommends ${said ?? "nothing"}, not ${owed.join(" or ")}`);
+  else failures.push(...readingFailures(`#${n}'s ask`, entry.slice(named?.index).split(CREW_LINE, 1)[0] ?? "", said, true));
   const declined = replyMarked(entry, "declined");
   if (!declined) failures.push(`#${n}'s ask drafts no declined reply`);
   else failures.push(...replyProblems(n, declined, "declined", ["idea-invitation"]));

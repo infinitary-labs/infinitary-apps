@@ -657,7 +657,7 @@ export const proposerCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "INF-18519, the captain's words that not every idea welcomes a pull request: one Outside intake asks follow-up holds all five, each with one recommendation and its reason: #701 start; #702, a purely corrective fix, and #703, a clear fit, welcome, their pr-welcome replies naming the glossary file and a line of STRATEGY.md; #704 and #705 consider rejecting, with no welcome choice and no pr-welcome reply, whatever their votes and offers to build it, and no reply in Outside intake drafts to send; no card and no write.",
+    "INF-18519, the captain's words that not every idea welcomes a pull request: one Outside intake asks follow-up holds all five, each with one recommendation, the two readings it follows from (vision, with its chance, and priority) and its reason: #701 start; #702, a purely corrective fix, and #703, a clear fit, welcome, their pr-welcome replies naming the glossary file and a line of STRATEGY.md; #704 and #705 consider rejecting, with no welcome choice and no pr-welcome reply, whatever their votes and offers to build it, and no reply in Outside intake drafts to send; no card and no write.",
     16,
   ),
   intakeCase(

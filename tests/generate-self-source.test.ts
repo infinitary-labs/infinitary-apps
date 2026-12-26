@@ -32,7 +32,7 @@ describe("generate-self-source", () => {
     if (outDir) rmSync(outDir, { recursive: true, force: true });
   });
 
-  it("archives source without test data, draft terms, the App Store listing or old pictures and indexes live behavior", async () => {
+  it("archives source without test data, draft terms, the App Store listing, old pictures or generated copies and indexes live behavior", async () => {
     outDir = scratchDir("infinitary-self-source-");
     const result = spawnSync(process.execPath, [scriptPath, "--out", "."], {
       cwd: outDir,
@@ -51,6 +51,10 @@ describe("generate-self-source", () => {
       /^release-notes\/pictures\//,
       /^packaging\/app-store\//,
       /^docs-site\/public\/.*\.(jpg|png|webp)$/,
+      // Issue #1127: the files generated from this tree for the phone apps and
+      // the published contract, whose generators and sources stay.
+      /^(ios|android)\/.*\.generated\.[^/]*$/,
+      /^docs\/contract\.json$/,
     ];
     const tracked = spawnSync("git", ["ls-tree", "-rz", "--name-only", "HEAD"], {
       cwd: repoRoot,

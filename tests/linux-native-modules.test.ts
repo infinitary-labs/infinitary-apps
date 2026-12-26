@@ -124,6 +124,9 @@ describe("the Linux packages' native modules", () => {
       expect(kept(`node_modules/@koromix/koffi-linux-${other}/linux_${other}/koffi.node`)).toBe(
         false,
       );
+      // Issue #1127: Linux packages carried the Mac's koffi addons too.
+      expect(kept("node_modules/@koromix/koffi-darwin-arm64/darwin_arm64/koffi.node")).toBe(false);
+      expect(kept("node_modules/@koromix/koffi-darwin-x64/darwin_x64/koffi.node")).toBe(false);
       expect(kept(`node_modules/better-sqlite3/prebuilds/linux-${chip}.node`)).toBe(true);
       expect(kept(`node_modules/better-sqlite3/prebuilds/linux-${other}.node`)).toBe(false);
       expect(kept(`node_modules/better-sqlite3/prebuilds/linuxmusl-${chip}.node`)).toBe(false);

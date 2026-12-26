@@ -41,6 +41,26 @@ linux:
   # system's own list to it; a top-level list here would replace it).
   asarUnpack:
     - node_modules/@koromix/koffi-linux-*/**
+  # Chromium's own words for the languages the app speaks, by Chromium's
+  # locale names (docs/i18n/package-languages.md); tests/release-contract.test.ts
+  # holds the list to the catalog. Chromium takes a Spanish computer outside
+  # Spain to es-419, never to es, so es-419 stays too.
+  electronLanguages:
+    - en-US
+    - ar
+    - cs
+    - de
+    - es
+    - es-419
+    - fr
+    - ja
+    - ko
+    - pl
+    - pt-BR
+    - ru
+    - vi
+    - zh-CN
+    - zh-TW
   # One picture for each size the hicolor icon theme's index lists, which
   # electron-builder installs as hicolor/NxN/apps/infinitary.png: a desktop
   # finds the menu entry's icon only in a size folder that index lists
@@ -68,13 +88,15 @@ linux:
     - package.json
     - "!**/*.map"
     - "!**/*.md"
-    # Only the target chip's own Linux glibc native code (never musl or the
-    # other chip): the speech library (docs/architecture.md section 8),
-    # koffi's addon, the SQLite prebuilds and the terminal helper.
+    # Only the target chip's own Linux glibc native code (never musl, the
+    # other chip or the Mac's, which pnpm installs beside it): the speech
+    # library (docs/architecture.md section 8), koffi's addon, the SQLite
+    # prebuilds and the terminal helper.
     - "!node_modules/onnxruntime-node/bin/napi-v6/{darwin,win32}/**"
     - "!node_modules/onnxruntime-node/bin/napi-v6/linux/!(${arch})/**"
     - "!node_modules/@koromix/koffi-linux-!(${arch})/**"
     - "!node_modules/@koromix/koffi-linux-*/musl_*/**"
+    - "!node_modules/@koromix/koffi-darwin-*/**"
     - "!node_modules/better-sqlite3/prebuilds/!(linux-${arch}).node"
     - "!node_modules/@earendil-works/pi-tui/native/linux/prebuilds/linux-!(${arch})/**"
 

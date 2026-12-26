@@ -275,6 +275,7 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   the draft data terms,
   the App Store listing (`packaging/app-store`) and the pictures of the README,
   past release notes (`release-notes/pictures`) and the docs site,
+  and the files generated from it for the phone apps (`*.generated.*` under `ios/` and `android/`) and the published contract (`docs/contract.json`),
   as `Contents/Resources/self-source/` plus `self-map.json` (`scripts/generate-self-source.mjs`,
   extraResources);
   unpackaged/dev uses the checkout.
@@ -1297,6 +1298,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   the draft data terms,
   the App Store listing (`packaging/app-store`) and the pictures of the README,
   past release notes (`release-notes/pictures`) and the docs site,
+  and the files generated from it for the phone apps (`*.generated.*` under `ios/` and `android/`) and the published contract (`docs/contract.json`),
   ships as `Contents/Resources/self-source/` plus `self-map.json` (`scripts/generate-self-source.mjs`,
   extraResources).
   Dev uses the checkout.

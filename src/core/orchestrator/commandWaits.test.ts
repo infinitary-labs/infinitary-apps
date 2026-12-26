@@ -111,6 +111,7 @@ async function play(events: readonly Event[]): Promise<string[]> {
   let turn = new AbortController();
   const call = () => {
     const before = runs.length;
+    const owed = open().length > 0;
     void app.tool.run({ action: "project-batch-control", value: {} }, turn.signal).then(
       (output) => {
         if (isStillRunning(output)) {
@@ -120,6 +121,8 @@ async function play(events: readonly Event[]): Promise<string[]> {
       },
       (error: Error) => told(error.message),
     );
+    // A call that runs has started by the time it hands back its promise.
+    if (!owed && runs.length === before) faults.push("a call with nothing owed did not run");
   };
   const read = () => {
     for (const row of inbox.pending(FIRSTMATE_RECIPIENT)) {

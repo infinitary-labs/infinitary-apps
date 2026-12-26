@@ -11,6 +11,7 @@ Las tarjetas aparecen en el centro de la ventana, sobre tu primer oficial.
 
 Cuando hay más de una tarjeta esperando, forman una pila, y ves una a la vez.
 Una tarjeta nueva llega sin apartar la que estás leyendo.
+Mientras escribes en la ventana, por ejemplo en el cuadro de mensaje o en el campo de respuesta de una tarjeta, una tarjeta que pasaría al frente espera a que pares: cuando envías, vacías el campo o lo dejas, o tras diez segundos sin escribir.
 Entre las tarjetas del mismo tipo, las de tareas más urgentes van primero y luego las más antiguas; cuando cambia la prioridad de una tarea, las tarjetas se reordenan sin mover la que estás leyendo.
 
 - **Mostrar la tarjeta siguiente**: ⇧⌘] (Ctrl+Shift+] en Linux y Windows).
@@ -190,6 +191,20 @@ Para traer de vuelta una tarjeta, haz clic en su tarea en Tareas.
 Tu primer oficial aparta una tarjeta solo cuando se lo pides, y puede traer de vuelta una tarjeta o todas.
 Puedes nombrar la tarjeta con tus propias palabras, incluso una cerrada, que vuelve solo para leer; cuando tus palabras encajan con más de una tarjeta, te pregunta a cuál te refieres.
 Una tarjeta que se muestra dentro de la tarjeta de una automatización se mueve con esa tarjeta.
+
+## Modo silencioso {#quiet-mode}
+
+El modo silencioso evita que las tarjetas nuevas aparezcan solas mientras escribes o empiezas un trabajo.
+Actívalo con **Modo silencioso** en Configuración, Apariencia, con **Activar o desactivar el modo silencioso** en la búsqueda de comandos, o pidiéndoselo a tu primer oficial.
+Mientras está activado, cada tarjeta espera en su tarea en lugar de en la pila, y tu tripulación sigue trabajando.
+Al activarlo, también salen de la pila las tarjetas que tienes delante, así que la ventana vuelve al cuadro de mensaje.
+La parte superior de la ventana muestra **Silencio** antes del botón de sonido, con cuántas tarjetas esperan, por ejemplo **Silencio · 3 en espera**.
+La cuenta no incluye las tarjetas que oculta el enfoque del proyecto.
+Púlsalo, o elige **Mostrar las tarjetas en espera en modo silencioso** en la búsqueda de comandos, para traer a la pila todas las tarjetas en espera, la primera al frente.
+Para ver una tarjeta a la vez, haz clic en su tarea en Tareas o en su notificación, elígela en **Tarjetas** en la búsqueda de comandos, donde dice **Modo silencioso**, o pide a tu primer oficial que la muestre.
+Una tarjeta que traes así se queda en la pila mientras el modo silencioso siga activado.
+Al desactivar el modo silencioso vuelven todas las tarjetas en espera, y la que llegó mientras estaba activado vuelve sin leer.
+Tus teléfonos y tabletas siguen mostrando las tarjetas como antes.
 
 ## Maximizar una tarjeta {#maximizing-a-card}
 

@@ -11,6 +11,7 @@ Les cartes apparaissent au milieu de la fenêtre, par-dessus votre second.
 
 Quand plusieurs cartes attendent, elles forment une pile, et vous en voyez une à la fois.
 Une nouvelle carte arrive sans écarter celle que vous lisez.
+Pendant que vous tapez dans la fenêtre, par exemple dans la zone de message ou le champ de réponse d’une carte, une carte qui passerait au premier plan attend que vous vous arrêtiez : quand vous envoyez, videz le champ ou le quittez, ou après dix secondes sans taper.
 Parmi les cartes du même genre, celles des tâches plus urgentes passent en premier, puis les plus anciennes ; quand la priorité d'une tâche change, les cartes se réordonnent sans déplacer celle que vous lisez.
 
 - **Afficher la carte suivante** : ⇧⌘] (Ctrl+Shift+] sous Linux et Windows).
@@ -190,6 +191,20 @@ Pour ramener une carte, cliquez sur sa tâche dans Tâches.
 Votre second ne met une carte de côté que lorsque vous le lui demandez, et peut ramener une carte ou toutes les cartes.
 Vous pouvez désigner la carte avec vos propres mots, même une carte fermée, qui revient en lecture seule ; quand vos mots correspondent à plusieurs cartes, il vous demande laquelle vous voulez dire.
 Une carte affichée dans la carte d’une automatisation se déplace avec cette carte.
+
+## Mode silencieux {#quiet-mode}
+
+Le mode silencieux empêche les nouvelles cartes d’apparaître d’elles-mêmes pendant que vous écrivez ou lancez du travail.
+Activez-le avec **Mode silencieux** dans Réglages, Apparence, avec **Activer ou désactiver le mode silencieux** dans la recherche de commandes, ou en le demandant à votre second.
+Tant qu’il est activé, chaque carte attend dans sa tâche au lieu de la pile, et votre équipage continue de travailler.
+L’activer retire aussi de la pile les cartes devant vous, si bien que la fenêtre revient à la zone de message.
+Le haut de la fenêtre affiche **Silence** avant le bouton de son, avec le nombre de cartes en attente, par exemple **Silence · 3 en attente**.
+Ce nombre ne compte pas les cartes que le projet sélectionné masque.
+Appuyez dessus, ou choisissez **Afficher les cartes en attente en mode silencieux** dans la recherche de commandes, pour amener toutes les cartes en attente sur la pile, la première devant.
+Pour voir une carte à la fois, cliquez sur sa tâche dans Tâches ou sur sa notification, choisissez-la sous **Cartes** dans la recherche de commandes, où elle indique **Mode silencieux**, ou demandez à votre second de la montrer.
+Une carte amenée ainsi reste sur la pile tant que le mode silencieux reste activé.
+Désactiver le mode silencieux ramène toutes les cartes en attente, et celle arrivée pendant qu’il était activé revient non lue.
+Vos téléphones et tablettes continuent d’afficher les cartes comme avant.
 
 ## Agrandir une carte {#maximizing-a-card}
 

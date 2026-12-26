@@ -101,6 +101,7 @@ Nothing there can be changed in the app; see [Manage Infinitary in your organiza
   You can still resize each card.
 - **Keep cards maximized** keeps every card maximized after you maximize one, until you restore one.
 - **Show views side by side on wide windows** is on by default and shows the card list, the card and the conversation as columns on a wide window.
+- **Quiet mode** keeps new cards waiting in their tasks instead of coming up on their own, and the top of the window counts them; see [Quiet mode](/cards-and-decisions/#quiet-mode).
 - **Crew labels** chooses what each crewmate's label in the crew animation shows: **Model**, **Task key**, **Short title**, the default, which names its task in a few words, or **Off**.
   Labels show while one orbit holds 12 crew or fewer, and pointing at a crewmate still opens its summary.
 - **Group crew animation** seats the crew in the crew animation **By computer**, the default, **By project**, each project's crew together whichever computer runs them, or with **No grouping**, every crewmate around your first mate.

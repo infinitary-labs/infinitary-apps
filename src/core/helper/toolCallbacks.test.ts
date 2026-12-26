@@ -439,3 +439,42 @@ describe("asking ahead from a computer that runs work", () => {
     }
   });
 });
+
+// integration-call-replaces.md: an older home would keep both versions of a
+// changed call and could run the old one, so a change goes only to a home
+// that lists it.
+describe("changing a waiting call from a computer that runs work", () => {
+  it("sends replaces only to a home that lists the change, and refuses without asking otherwise", async () => {
+    const asked: Record<string, unknown>[] = [];
+    const asks: TaskAsks = {
+      task: TASK,
+      call: async (_channel, fields) => {
+        asked.push(fields as Record<string, unknown>);
+        return { text: "Not run: it waits on its approval card.", refused: "refused" };
+      },
+      withDeadline: (_channel, run, toolSignal) => run(toolSignal ?? new AbortController().signal),
+      log: () => {},
+    };
+    const change = (changes: () => readonly string[] | null) =>
+      integrationsCommand(asks, changes).call(
+        "Studio mail",
+        "send_email",
+        { to: ["guest4@example.com"], subject: "Recording 4, corrected" },
+        undefined,
+        "Guest 4 asked for the recording details.",
+        "ia-mail-4",
+      );
+    for (const older of [() => [] as string[], () => null]) {
+      const answer = await change(older);
+      expect(answer.refused).toBe("refused");
+      expect(answer.text).toContain("too old");
+    }
+    expect(asked).toEqual([]);
+
+    await change(() => ["integration-call-replaces"]);
+    const [request] = workRequests["inf:work:use-integration"].request.parse([
+      { task: TASK, ...asked[0] },
+    ]);
+    expect(request.input).toMatchObject({ action: "send_email", replaces: "ia-mail-4" });
+  });
+});

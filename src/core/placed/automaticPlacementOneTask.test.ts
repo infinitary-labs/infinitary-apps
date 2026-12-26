@@ -203,7 +203,11 @@ describe("AutomaticPlacement on a Mac short on memory", () => {
     const w = shortWorld({
       miniInReach: true,
       miniIs: MAC,
-      miniView: { ...macMini, system: "macos", abilities: { control: { on: true }, work: { on: false } } },
+      miniView: {
+        ...macMini,
+        system: "macos",
+        abilities: { control: { on: true }, work: { on: false } },
+      },
     });
     try {
       seedTask(w.tasks, {

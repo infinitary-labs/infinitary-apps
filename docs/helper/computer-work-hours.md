@@ -20,7 +20,8 @@ kept or moved there,
 one started with Start now,
 and one whose move for the hours was cancelled (Cancel move,
 or `move_task` with `cancel`):
-the last two carry `hours_watch.startNow` until the task closes.
+the last two carry `hours_watch.startNow` until the task closes or the app moves it for a wait in line,
+which it never does after a cancelled move (`WaitMove.stays`).
 A named or kept task that was paused comes back.
 
 A task waits for a safe pause, the move's own (`ComputerMoveEligibility.pauseBlockers`), so no turn is cut and no running heavy run stops (`hoursEndStep`).
@@ -31,6 +32,7 @@ whose rehearsal takes it (`docs/helper.md`,
 through the move path with `ComputerMove.hours`,
 at most once a local quarter hour (`hours_watch.moved`).
 A computer whose rehearsal refuses is never asked, and a move ignores the destination's room, as a captain's move does.
+Before the move lands, the app reads again that the task is not named or kept and that the computer it goes to is still inside its hours (`AppMoveCheck`).
 With no such computer,
 or while the task cannot move (`moveBlocker`),
 it pauses where it is (`hours_watch.paused`):

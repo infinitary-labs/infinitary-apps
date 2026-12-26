@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { inTaskGroup } from "./crewGroups";
 import { hostEnv } from "./hostEnv";
 import { loadBinProgram } from "./loadBin";
@@ -55,22 +55,25 @@ let keeper: string | undefined;
 
 /**
  * Has every later task program of this process start under the keeper this
- * build ships. It runs once here first: a system that cannot run it starts
- * task programs without it, rather than none at all.
+ * build ships, and runs it once here to see that it works: a system that
+ * cannot run it starts task programs without it, rather than none at all.
+ * On until that answer, which comes long before a crewmate's first command,
+ * so nothing at startup waits for it.
  */
-export function keepTaskProgramsThrough(app: Parameters<typeof loadBinProgram>[0]): void {
+export async function keepTaskProgramsThrough(
+  app: Parameters<typeof loadBinProgram>[0],
+): Promise<void> {
   if (hostPlatform() !== "linux") return;
   const program = loadBinProgram(app, KEEPER);
-  const tried = spawnSync(program, ["/bin/sh", "-c", "exit 7"], {
-    env: hostEnv(),
-    stdio: "ignore",
-    timeout: 5_000,
-  });
-  keeper = tried.status === 7 ? program : undefined;
-  if (!keeper)
-    console.warn(
-      `[task-keeper] off: ${tried.error?.message ?? `it ended with ${tried.signal ?? tried.status}`}`,
+  keeper = program;
+  const failed = await new Promise<string | undefined>((done) => {
+    execFile(program, ["/bin/sh", "-c", "exit 7"], { env: hostEnv(), timeout: 5_000 }, (error) =>
+      done(error?.code === 7 ? undefined : (error?.message ?? "it lost an exit code")),
     );
+  });
+  if (failed === undefined || keeper !== program) return;
+  keeper = undefined;
+  console.warn(`[task-keeper] off: ${failed}`);
 }
 
 /** Tests only: start task programs without a keeper again. */

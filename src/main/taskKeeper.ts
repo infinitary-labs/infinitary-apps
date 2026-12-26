@@ -7,7 +7,7 @@ import { app } from "electron";
  * session opens.
  */
 export function keepThroughShippedProgram(): void {
-  keepTaskProgramsThrough({
+  void keepTaskProgramsThrough({
     packaged: app.isPackaged,
     resourcesDir: process.resourcesPath,
     appDir: app.getAppPath(),

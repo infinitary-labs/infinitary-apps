@@ -58,7 +58,7 @@ function crewShell(detached = true) {
     answer,
     /** A program whose own starter is gone, as a test runner that was stopped leaves its test. */
     leave: async () => {
-      const pid = Number(await answer("(sleep 300 >/dev/null 2>&1 & echo $!)"));
+      const pid = Number(await answer("p=$(sleep 300 >/dev/null 2>&1 & echo $!); echo $p"));
       leftovers.push(pid);
       return pid;
     },
@@ -67,9 +67,9 @@ function crewShell(detached = true) {
 
 describe.runIf(process.platform === "linux")("a crew program's keeper", () => {
   vi.setConfig({ testTimeout: 30_000 });
-  beforeAll(() => {
+  beforeAll(async () => {
     buildTaskKeeper();
-    keepTaskProgramsThrough({
+    await keepTaskProgramsThrough({
       packaged: false,
       resourcesDir: "",
       appDir: resolve(__dirname, "../.."),
@@ -141,7 +141,7 @@ describe.runIf(process.platform === "linux")("a crew program's keeper", () => {
     const shell = crewShell();
     const pid = Number(
       await shell.answer(
-        `(bash -c 'trap "" TERM; sleep 300 & echo $!; while :; do wait; done' 2>/dev/null &)`,
+        `p=$(bash -c 'trap "" TERM; sleep 300 >/dev/null & echo $!; exec >/dev/null; while :; do wait; done' 2>/dev/null &); echo $p`,
       ),
     );
     leftovers.push(pid);

@@ -152,7 +152,7 @@ export function wakeIdentity(body: WakeBody, origin: ServedOrigin | null): strin
  * is, or naming the calls before it would send a wake of its own.
  */
 function newsOf(facts: TypedWake["facts"]): object {
-  if (facts.kind !== "report") return facts;
+  return facts;
   const { reportCall: _call, unheard: _unheard, endedHold: _hold, ...news } = facts;
   return news;
 }

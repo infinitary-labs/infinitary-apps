@@ -86,6 +86,125 @@ describe("the crew's ceiling", () => {
     expect(crewCeiling(1 * GIB).ceilingBytes).toBe(0);
   });
 
+  // Formal verification, bounded check: every memory size in 128 MiB steps up to
+  // 64 GiB, against every app size in 256 MiB steps up to 8 GiB. The rule: the
+  // crew's ceiling plus the reserve never passes the computer's memory, the
+  // reserve is at least 1.5 GiB, a fifth of memory and the app's memory with
+  // 1 GiB beside it until that reaches half of memory, so a growing app never
+  // takes the crew below half of a computer past 3 GiB, and the slowing point
+  // and swap sit at or under the ceiling.
+  it("never lets the ceiling and the reserve add up past the computer's memory", () => {
+    let cases = 0;
+    for (let total = 0; total <= 64 * GIB; total += GIB / 8) {
+      for (let peak = 0; peak <= 8 * GIB; peak += GIB / 4) {
+        cases += 1;
+        const at = `${total} bytes, app peak ${peak}`;
+        const found = crewCeiling(total, peak);
+        expect(found.reserveBytes, at).toBeGreaterThanOrEqual(1.5 * GIB);
+        expect(found.reserveBytes, at).toBeGreaterThanOrEqual(total / 5);
+        expect(found.reserveBytes, at).toBeGreaterThanOrEqual(Math.min(peak + GIB, total / 2));
+        if (total >= 3 * GIB) expect(found.ceilingBytes, at).toBeGreaterThanOrEqual(total / 2 - 1);
+        expect(found.ceilingBytes, at).toBeGreaterThanOrEqual(0);
+        expect(found.ceilingBytes + found.reserveBytes, at).toBeLessThanOrEqual(
+          Math.max(total, found.reserveBytes),
+        );
+        // Nothing beyond the reserve is held back: the crew gets the rest, to the byte.
+        if (total > found.reserveBytes)
+          expect(found.ceilingBytes + found.reserveBytes, at).toBeGreaterThan(total - 1);
+        expect(found.highBytes, at).toBeLessThanOrEqual(found.ceilingBytes);
+        expect(found.swapMaxBytes, at).toBeLessThanOrEqual(found.ceilingBytes);
+      }
+    }
+    expect(cases).toBe(513 * 33);
+  });
+});
+
+describe("starting the groups", () => {
+  it("sets the crew slice and proves a scope starts where the person's systemd delegates memory", async () => {
+    const { host, calls } = ubuntuVm();
+    const found = await startCrewGroups(host);
+    expect(found).toMatchObject({
+      kind: "on",
+      crewFolder: `/sys/fs/cgroup${MANAGER}/infinitary.slice/infinitary-crew.slice`,
+      systemdRun: "/usr/bin/systemd-run",
+      runtimeDir: "/run/user/1000",
+      ceilingBytes: 1_421_201_408,
+    });
+    expect(calls).toEqual([
+      ["systemctl", "--user", "show", "--property=ControlGroup", "--value"],
+      [
+        "systemctl",
+        "--user",
+        "set-property",
+        "--runtime",
+        "infinitary-crew.slice",
+        "CPUWeight=20",
+        "MemoryHigh=1279081267",
+        "MemoryMax=1421201408",
+        "MemorySwapMax=177650176",
+      ],
+      ["systemctl", "--user", "set-property", "--runtime", "infinitary.slice", "CPUWeight=20"],
+      [
+        "/usr/bin/systemd-run",
+        "--user",
+        "--scope",
+        "--quiet",
+        "--collect",
+        "--slice=infinitary-crew.slice",
+        "--unit=infinitary-probe",
+        "--property=OOMPolicy=continue",
+        "--",
+        "true",
+      ],
+      [
+        "systemctl",
+        "show",
+        "--property=ManagedOOMMemoryPressure,ManagedOOMMemoryPressureLimit",
+        "--",
+        "-.slice",
+        "user.slice",
+        "user-1000.slice",
+        "user@1000.service",
+      ],
+    ]);
+    expect(crewCeilingBytes()).toBe(1_421_201_408);
+  });
+
+  // #759: with Ubuntu's stock settings systemd-oomd watched the person's session
+  // alone, and in 3 of 8 lab runs picked the app over the runaway in the crew.
+  it("has systemd-oomd act on the crew alone, before the limit it holds the session to", async () => {
+    const watchedAt = async (oomd: string) => {
+      resetCrewGroups();
+      const { host, calls } = ubuntuVm({ oomd });
+      expect(await startCrewGroups(host)).toMatchObject({ kind: "on" });
+      return calls.filter((call) => call.some((word) => word.startsWith("ManagedOOM")));
+    };
+    const crewAt = (percent: number) => [
+      [
+        "systemctl",
+        "--user",
+        "set-property",
+        "--runtime",
+        "infinitary-crew.slice",
+        "ManagedOOMMemoryPressure=kill",
+        `ManagedOOMMemoryPressureLimit=${percent}%`,
+      ],
+    ];
+    const rest = [unit("auto", 0), unit("auto", 0), unit("auto", 0)];
+    // Ubuntu 24.04's own answer: 50% on user@1000.service, as a share of 2^32.
+    expect(await watchedAt([...rest, unit("kill", 2_147_483_648)].join("\n"))).toEqual(crewAt(40));
+    // Watched with no limit of its own: systemd-oomd's 60%.
+    expect(await watchedAt([...rest, unit("kill", 0)].join("\n"))).toEqual(crewAt(48));
+    // The lowest of two counts: 80% on the session, 50% on the slice above it.
+    expect(
+      await watchedAt(
+        [unit("auto", 0), unit("kill", 2_147_483_648), unit("kill", 3_435_973_837)].join("\n"),
+      ),
+    ).toEqual(crewAt(40));
+    // Nothing watched: the app brings no stop of its own.
+    expect(await watchedAt(UNWATCHED)).toEqual([]);
+  });
+
   // Formal verification, bounded check. The rule: wherever systemd-oomd watches
   // the session or a group above it, the crew's own limit is lower than every one
   // of those, and where it watches none of them the crew is not watched either.
@@ -100,7 +219,8 @@ describe("the crew's ceiling", () => {
           resetCrewGroups();
           const units = [0, 1, 2, 3].map((index) =>
             watched & (1 << index)
-              ? unit("kill", Math.floor(((index === at ? percent : 100) * (2 ** 32 - 1)) / 100))
+              ? // Rounded as systemd rounds a percentage it is given.
+                unit("kill", Math.round(((index === at ? percent : 100) * (2 ** 32 - 1)) / 100))
               : unit("auto", 42_949_672),
           );
           const { host, calls } = ubuntuVm({ oomd: units.join("\n") });

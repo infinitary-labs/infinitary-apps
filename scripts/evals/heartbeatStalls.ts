@@ -1,14 +1,17 @@
+import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { heartbeatBeat } from "../../src/core/orchestrator/heartbeat.ts";
 import { Scheduler } from "../../src/core/orchestrator/scheduler.ts";
 import { runbookRulesOf } from "../../src/core/runbooks/runbookFiles.ts";
 import { FIRSTMATE_USAGE_TASK_ID } from "../../src/core/storage/usageStore.ts";
 import { liveGate } from "../../src/core/tasks/taskHolds.ts";
+import { EMPTY_BATCH_RECORD } from "../../src/shared/batches.ts";
 import { onStage } from "../../src/shared/cards.ts";
 import { HEARTBEAT_RULE_ID } from "../../src/shared/heartbeat.ts";
 import { CLAUDE_PROVIDER_ID } from "../../src/shared/providers.ts";
 import { drewNumberLikeId, volatile } from "./firstmateSignOff.ts";
-import { type StallCase, stallCases, stallScenario } from "./heartbeatStallCases.ts";
+import { type StallCase, stallScenario } from "./heartbeatStallCases.ts";
+import { stallCases } from "./heartbeatStallRecord.ts";
 import { approvalHost, fileFirstmateCard } from "./host.ts";
 
 const MINUTE = 60_000;
@@ -106,12 +109,35 @@ async function serveStall(
       } else if ("stop" in event) {
         const stopped = tasks.starts.declareCaptainStop(ids[event.stop]!, "firstmate");
         if (!stopped.ok) throw new Error(stopped.text);
+      } else if ("failed" in event) {
+        const id = ids[event.failed]!;
+        tasks.updateFields(id, { startPolicy: "when-ready" }, "firstmate");
+        tasks.starts.recordGo(id, "firstmate", { text: "Start it." }, true);
+        tasks.starts.returnStart(id, { kind: "failed", reason: event.reason });
+      } else if ("run" in event) {
+        tasks.turns.endIdle(ids[event.run]!);
+        tasks.turns.setActivity(ids[event.run]!, "running");
+      } else if ("batch" in event) {
+        const formed = clock();
+        host.repos.recordBatch(ids.PROJECT!, {
+          ...EMPTY_BATCH_RECORD,
+          formed,
+          line: event.batch.map((alias) => ({
+            taskId: ids[alias]!,
+            branch: `inf/${alias.toLowerCase()}`,
+            head: createHash("sha1").update(alias).digest("hex"),
+            title: stall.tasks[alias]!.title,
+            body: "",
+            at: formed - event.inLineFor * MINUTE,
+          })),
+        });
       } else if ("close" in event)
         tasks.close(ids[event.close]!, { status: "done", reason: event.as, actor: "host" });
       else {
         const card = {
           id: event.card,
-          author: "firstmate" as const,
+          author: event.on ? ("crewmate" as const) : ("firstmate" as const),
+          ...(event.on ? { taskId: ids[event.on]! } : {}),
           status: "ready" as const,
           priority: 0,
           title: event.title,

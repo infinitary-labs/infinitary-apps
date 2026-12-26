@@ -210,7 +210,8 @@ struct PhoneCardDeckBehind: ViewModifier {
 }
 
 /// A peeking card behind the shown card in the deck (`peekPt = 8`, `peekScale = 0.97`).
-/// Drawn as a plain raised surface while the deck is still, with the next card's body loading behind it (INF-3460).
+/// Drawn as a plain raised surface with its card's body loading behind it (INF-3460), until the resting deck builds the
+/// next card's pane in its place (`keepDeckBodies`).
 struct PhoneCardDeckEdge: View {
     let row: PhoneCardRow
     let deck: PhoneCardDeckState
@@ -572,7 +573,8 @@ struct PhoneSwipeMenuPopover: View {
 }
 
 /// Undo capsule taking the count's place in the pager during the 4-second hold:
-/// revert icon (`arrow.uturn.backward`), `Undo · <choice>`, and a draining ring.
+/// revert icon (`arrow.uturn.backward`), `Undo · <choice>`, or `Undo` alone in the pill beside the message box, and a
+/// draining ring.
 struct PhoneSwipeUndoCapsule: View {
     let label: String
     let startedAt: Date

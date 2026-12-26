@@ -397,14 +397,32 @@ Under Reduce Motion the row stays still: the shown card dims as the finger moves
 With **Swipe to decide** on under Settings → Appearance (INF-9611's approved plan, off by default, saved on this device alone in `PhoneSwipeToDecide`, never sent to the computer), Home draws the cards as a deck: up to two peeking card edges show 8 points apart above the shown card at 97% scale, and the chevrons, the count's menu and Shift-Command-[ and ] change cards.
 The deck has one order (`PhoneCardDeckOrder`, INF-11143): the cards drawn under the shown card are the ones after it in stack order, going round past the last, less the card held for Undo and the cards whose choice went to be sent, and when the shown card leaves by a throw, a menu pick, a tapped button, putting it aside or closing on the computer, the card drawn under it comes up; an unread card elsewhere waits for "N new", as the count and chevrons go (the captain's answer to INF-11143's next-card question).
 From the touch that starts a drag until the deck rests again, a finger, a throw in flight or the parked menu holds the deck: the cards underneath stay the ones drawn at the touch, nothing changes the shown card, and a card asked for meanwhile, a marked arrival, "N new", a notification's or notice's tap, the first mate pointing at a card or a Tasks row, waits and flies in over the card that came up once the deck rests, that card staying drawn under it until it lands.
-The card drawn underneath is then a real pane with the same view identity it keeps once it comes up (`PhoneCardDeckSlot`'s id leaves out its depth, and one modifier, `PhoneCardDeckPlace`, places it at either depth), so its body and anything opened from it stay; it is kept to the shown card's height until the shown card leaves, so a taller next card never shows its foot under a shorter card or its thread.
+The card drawn underneath is a real pane once the resting deck has built it,
+or from the touch when that comes sooner ("What may run on the main thread"),
+with the same view identity it keeps once it comes up (`PhoneCardDeckSlot`'s id leaves out its depth,
+and one modifier,
+`PhoneCardDeckPlace`,
+places it at either depth),
+so its body and anything opened from it stay;
+it is kept to the shown card's height until the shown card leaves,
+so a taller next card never shows its foot under a shorter card or its thread.
 A sideways throw on the shown card, its face or its thread on the back, uses the same gesture recognizer (`PhoneCardSwipe`) and leans the card up to 8 degrees about its foot, deciding past 40% of the card's width (160 points at most) or after a flick of 800 points a second with 10% travel; a bookmark shows the choice's label (`PhoneCardSwipeBookmark`, INF-10660): a tab behind the card's face and above the next card, 40 points below the card's top and 50 tall, on the edge the card moves away from.
 It slides out as the card travels, keeping 14 points under the card and its notched ribbon tail 10 points inside the stage measured through the lean (`PhoneSwipeBookmark.slide`), fades in over the first quarter of the way to the decide line, and is one shape with one fill and one border: outlined while dragging, filled at the decide line with one selection haptic tick; right-to-left layouts mirror both sides.
 In either layout direction the card moves and leans with the finger, so it heads to the side whose choice the throw makes, and the bookmark comes out of the edge it moves away from: the deck holds the card's travel and lean on screen, as the finger's, and `PhoneCardDeckPlace` draws them flipped in a right-to-left layout, where SwiftUI mirrors `offset` and `rotationEffect` (INF-10796); a tapped fly-off, the parked menu and Undo's fly-in follow the same screen sides.
 `PhoneSwipeDecision` resolves each side from typed facts only, from the buttons the shown side offers (the thread's foot carries the face's choices but leaves out Save secret and Bring into Secrets, so a throw from the thread and its menu offer neither): toward the main button presses the `default` action or a note's one button; the other way puts a note aside, presses a lone non-danger other button, or opens a popover menu (`PhoneSwipeMenuPopover`) above the pager's centre when there are two or more other buttons or a lone `danger` button (danger rows first and set apart, others in footer order, the card's no last; rows wake 300 ms after let-go; outside tap, Escape, a changed card or a lost computer closes it and glides the card back).
 A throw alone never presses a `danger` choice, an `onMac` choice, a Secrets approval, save or bring, or a default with a required question unanswered: on the main side the card moves 30% as far as the finger, shows its reason in a dashed 48-point pill in the tab strip's place, the tabs fading under it, and returns (stepping to an unanswered required question), and on the other side opens the menu.
 A deciding let-go flies the card off from its first frame at the finger's speed on the row's release spring and frame driver, reading the card's answers in flight; a reading that fails glides the card back and its pane says why.
-A thrown choice or menu pick waits 4 seconds in `PhoneSwipeHold` with an Undo capsule (`arrow.uturn.backward`, choice label and draining ring, Command-Z) in the count's place; the next throw, a button tap, opening the menu, leaving the front or turning the switch off flushes it at once, and Undo, a changed or closed card, or losing reach drops it unsent and returns the card.
+A thrown choice or menu pick waits 4 seconds in `PhoneSwipeHold` with an Undo capsule (`arrow.uturn.backward`,
+choice label and draining ring,
+Command-Z;
+beside the message box the pill leaves the label to VoiceOver) in the count's place;
+the next throw,
+a button tap,
+opening the menu,
+leaving the front or turning the switch off flushes it at once,
+and Undo,
+a changed or closed card,
+or losing reach drops it unsent and returns the card.
 The host's Discard beside Merge is an exception: picking its menu row opens the same inline question as tapping its button instead of holding a choice for Undo.
 Cancel takes focus; Enter never confirms, and only a separate Discard press sends the choice.
 Undo flies the card back in from the side it was thrown to; a held card dropped because it changed, closed or lost reach comes back the same way once no finger or flight holds the deck, and the count's place says for 4 seconds that it was not sent and why.

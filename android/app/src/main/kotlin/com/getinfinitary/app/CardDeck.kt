@@ -161,6 +161,11 @@ private data class DeckDrag(val side: PhoneSwipeSide, val outcome: PhoneSwipeOut
  */
 private class DeckGrab(val under: List<String>, val stack: List<String>)
 
+/** What a finger on the shown card does to the deck, as the composition that made it sees the cards. */
+private class DeckFinger(
+    val grabbed: () -> Unit, val dragged: (PhoneCard, Float) -> Unit, val released: (PhoneCard, Float, Float?) -> Unit, val glideBack: () -> Unit,
+)
+
 /** How much of the card underneath is built: its edge alone, its page without its body, or the whole page. */
 private enum class DeckBuilt { Edge, Page, Whole }
 
@@ -320,6 +325,9 @@ internal fun CardDeck(
     fun flush() { jobs[1]?.cancel(); take(hold.flush()) }
     SideEffect { bridge.flush = ::flush }
 
+    /** The card on screen makes way for another: it keeps the page it has, wherever the deck puts it next. */
+    fun makesWay(to: String) { shownId?.takeIf { it != to }?.let { built = it to DeckBuilt.Whole } }
+
     fun undo(): Boolean {
         val effect = hold.undo() as? PhoneSwipeHold.Effect.Undone ?: return false
         jobs[1]?.cancel()
@@ -329,9 +337,14 @@ internal fun CardDeck(
         drag = null
         grab = null
         held++
+        makesWay(effect.entry.version.cardId)
         selected = effect.entry.version.cardId
-        // The card comes back from the side it went.
-        if (motion) { x = heldDirection * (cardWidth + 64 * density.density); move(0f) } else { x = 0f; dim = 0f }
+        // The card comes back from the side it went, over the one on screen, which stays drawn until it lands.
+        if (motion) {
+            grab = DeckGrab(listOfNotNull(shownId), ids)
+            x = heldDirection * (cardWidth + 64 * density.density)
+            move(0f) { grab = null }
+        } else { x = 0f; dim = 0f }
         return true
     }
 
@@ -340,7 +353,7 @@ internal fun CardDeck(
         jobs[1]?.cancel()
         val open = stageNow.any { it.id == dropped.entry.version.cardId }
         notSent = words(open)
-        if (open) selected = dropped.entry.version.cardId
+        if (open) { makesWay(dropped.entry.version.cardId); selected = dropped.entry.version.cardId }
         held++
     }
 
@@ -470,6 +483,7 @@ internal fun CardDeck(
         if (id == null) return
         if (flights.flying) { flights.cancel(); held++ }
         jobs[0]?.cancel(); x = 0f; dim = 0f; drag = null; grab = null; menu = null; notSent = null
+        makesWay(id)
         selected = id
     }
     fun turn(by: Int) {
@@ -482,9 +496,11 @@ internal fun CardDeck(
     // from the first composition.
     val turnHere: (Int) -> Unit = { by -> turn(by) }
     val turnNow by rememberUpdatedState(turnHere)
+    val undoHere: () -> Boolean = { undo() }
+    val undoNow by rememberUpdatedState(undoHere)
     DisposableEffect(pagerKeys) {
         val turns: (Int) -> Unit = { turnNow(it) }
-        val undoes: () -> Boolean = { undo() }
+        val undoes: () -> Boolean = { undoNow() }
         pagerKeys?.turn = turns
         pagerKeys?.undo = undoes
         onDispose {
@@ -513,6 +529,11 @@ internal fun CardDeck(
         pagerKeys?.fresh = mine
         onDispose { if (pagerKeys != null && pagerKeys.fresh === mine) pagerKeys.fresh = null }
     }
+
+    // A card's gesture starts at the first touch on it and outlives every composition after, so it too calls the deck as it
+    // is now: one kept from that touch grabbed the cards that stood underneath then.
+    val fingerHere = DeckFinger({ grabbed() }, { card, dx -> dragged(card, dx) }, { card, dx, velocity -> released(card, dx, velocity) }, { glideBack() })
+    val finger by rememberUpdatedState(fingerHere)
 
     val systemGestures = WindowInsets.systemGestures
     val edgeLeft = systemGestures.getLeft(density, LayoutDirection.Ltr)
@@ -573,9 +594,9 @@ internal fun CardDeck(
                                 while (true) {
                                     val event = awaitPointerEvent()
                                     // A second finger ends the throw where it stands.
-                                    if (event.changes.count { it.pressed } > 1) { if (claimed) glideBack(); break }
-                                    val change = event.changes.firstOrNull { it.id == down.id } ?: run { if (claimed) glideBack(); null } ?: break
-                                    if (!change.pressed) { if (claimed) released(cardNow, dx, tracker.calculateVelocity().x); break }
+                                    if (event.changes.count { it.pressed } > 1) { if (claimed) finger.glideBack(); break }
+                                    val change = event.changes.firstOrNull { it.id == down.id } ?: run { if (claimed) finger.glideBack(); null } ?: break
+                                    if (!change.pressed) { if (claimed) finger.released(cardNow, dx, tracker.calculateVelocity().x); break }
                                     // The body's own sideways scroll and the card's scroller keep what they took.
                                     if (!claimed && change.isConsumed) break
                                     val step = change.positionChange()
@@ -583,12 +604,12 @@ internal fun CardDeck(
                                     tracker.addPosition(change.uptimeMillis, change.position)
                                     if (!claimed) {
                                         // A drag is a throw once it goes half again as far sideways as up or down.
-                                        if (abs(dx) > slop && abs(dx) > 1.5f * abs(dy)) { claimed = true; grabbed() }
+                                        if (abs(dx) > slop && abs(dx) > 1.5f * abs(dy)) { claimed = true; finger.grabbed() }
                                         else if (abs(dy) > slop) break
                                         else continue
                                     }
                                     change.consume()
-                                    dragged(cardNow, dx)
+                                    finger.dragged(cardNow, dx)
                                 }
                             }
                         }),
@@ -752,8 +773,8 @@ private fun Bookmark(
 }
 
 /**
- * The Undo capsule in the count's place while a choice is held: the undo mark, "Undo · <choice>" and a ring that drains
- * over the 4 seconds, drawn again no faster than the crew scene's level allows, and whole and still with animations off.
+ * The Undo capsule in the count's place while a choice is held: the undo mark, "Undo · <choice>", or "Undo" alone
+ * in the pill beside the message box ([inPill]), and a ring that drains over the 4 seconds, drawn again no faster than the crew scene's level allows, and whole and still with animations off.
  */
 @Composable
 private fun UndoCapsule(label: String, since: Long, motion: Boolean, rate: Float, inPill: Boolean, modifier: Modifier, onUndo: () -> Unit) {

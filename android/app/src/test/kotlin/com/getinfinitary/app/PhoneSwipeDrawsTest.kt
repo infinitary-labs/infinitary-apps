@@ -115,6 +115,36 @@ class PhoneSwipeDrawsTest : PhoneScreenFixture() {
         assertEquals("the next page is made once, at rest", listOf("page:c-3", "body:c-3"), drawn.filter { ':' in it })
     }
 
+    /** The bug: the gesture kept the deck of the first touch on its card, so a later swipe threw away the page made since. */
+    @Test fun aSwipeAfterATouchTakesTheCardsAsTheyAreNow() {
+        joined(cards = 5)
+        compose.onNodeWithTag("card-c-1").performTouchInput { down(center); up() }
+        push(stack.filter { it["id"].text != "c-2" })
+        rest()
+        assertTrue("the page of the card now underneath is ready", listOf("page:c-3", "body:c-3").all { it in drawn })
+        drawn.clear()
+        swipe("c-1")
+        assertEquals("neither the touch nor the landing makes a page", emptyList<String>(), drawn.filter { ':' in it })
+        assertEquals("c-3", shown)
+    }
+
+    /** The bug: the deck had prepared the card after it by then, so the card on screen turned into an empty surface. */
+    @Test fun undoAfterARestKeepsTheCardOnScreenDrawn() {
+        joined(cards = 5)
+        swipe("c-1")
+        rest()
+        assertTrue("the next page is ready", "page:c-3" in drawn)
+        drawn.clear()
+        compose.onNodeWithTag("swipe-undo").performClick()
+        frames(LANDING_FRAMES) {
+            compose.onNodeWithTag("card-c-2", useUnmergedTree = true).assertExists("the card on screen went as the held one flew back")
+            false
+        }
+        assertEquals("c-1", shown)
+        rest()
+        assertEquals("only the card that came back is made", listOf("page:c-1", "body:c-1"), drawn.filter { ':' in it })
+    }
+
     @Test fun aCardArrivingMidSwipeWaitsUntilTheNextCardIsInPlace() {
         joined(cards = 4)
         val arrival = card()

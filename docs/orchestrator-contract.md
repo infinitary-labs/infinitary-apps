@@ -449,12 +449,13 @@ Everything before the last three turns is cut:
 
 - A tool answer over 2,000 characters becomes a note that names the command,
   when it ran,
-  the answer's length and the tasks it named,
+  the answer's length and the tasks and saved knowledge it named,
   says the first mate read it then,
   and says to make the call again for a detail.
-- Each context the app served becomes one line that names the tasks it named, and the turn's own input carries the whole state again, compact as after a fold.
+  An answer its note would not shorten stays whole.
+- Each context the app served becomes one line that names the tasks and saved knowledge it named, and the turn's own input carries the whole state again, compact as after a fold.
 
-A note names at most 64 tasks (`TASK_KEYS_MAX`), and none from inside words from outside.
+A note names every task and saved knowledge entry of its text, an entry with its title, and none from inside words from outside.
 
 **What stays, byte for byte.**
 The captain's words, the first mate's own words and calls, shorter answers, pictures, every wake, crew reports included, the last summary and the last three turns.
@@ -471,7 +472,7 @@ it read all of it in full when it came,
 what it said and did from it stands,
 and a detail a note no longer holds is one command away,
 or in the captain's original message when the task lacks it.
-It hears too that a note names tasks but not every fact, so finding no trace of something is a reason to look, not to deny.
+It hears too that it has seen the tasks and saved knowledge a note names, and that a note leaves out every other fact, so finding no trace of something is a reason to look, not to deny.
 The words lead with the reading, since a model that finds only the notes can deny it ever read what they stand for.
 
 **How it is applied.**

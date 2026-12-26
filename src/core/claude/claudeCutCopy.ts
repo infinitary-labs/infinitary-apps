@@ -1,11 +1,10 @@
 import { isFramedInput } from "@shared/servedFrame";
 import {
   type AnsweredCall,
-  answerNote,
   type CutTally,
+  cutAnswer,
   editedBlocks,
   inputEdits,
-  isLongAnswer,
   newTally,
   wholeFrom,
   worthCutting,
@@ -161,9 +160,9 @@ function cutEntry(
     const result = record(part);
     if (result?.type !== "tool_result") return part;
     const words = textBlocks(result.content).join("");
-    if (!isLongAnswer(words)) return part;
-    note = answerNote(calls.get(String(result.tool_use_id)), words, at);
-    tally.removed += words.length - note.length;
+    const made = cutAnswer(calls.get(String(result.tool_use_id)), words, at, tally);
+    if (made === undefined) return part;
+    note = made;
     return { ...result, content: answerContent(result.content, note) };
   });
   if (note === undefined) return undefined;

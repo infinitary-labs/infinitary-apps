@@ -27,11 +27,25 @@ import { cutPiConversation, undoPiCut } from "./piLateTurnCut";
 // the captain's and the first mate's words, crew reports and answers to 2,000
 // characters. The captain's pick after the first live check (INF-18652): "Keep
 // crew reports whole, improve the notes": a note names the tasks its text named.
+// Their words after the third: "look at the real losses to see how we can improve
+// the breadcrumbs to cover them": it names every one, and saved knowledge entries.
 
 const CASES = 150;
 const SEED = 0x18652;
 
-const LIST = Array.from({ length: 90 }, (_, n) => `SHOP-${n + 1}`);
+const LIST = Array.from({ length: 217 }, (_, n) => `SHOP-${n + 1}`);
+/** An answer of 2,051 characters that a note naming all of it would not shorten. */
+const ALL_KEYS = Array.from({ length: 240 }, (_, n) => `SHOP-${n + 1}`).join("\n");
+/** Saved knowledge entries as `knowledge/render.ts` writes them, plain and as a command's answer escapes them. */
+const ENTRIES = [
+  { id: "c-1a2b3c", start: "c-1a2b3c concept ", title: '"Release habits"' },
+  { id: "c-7d8e9f", start: 'c-7d8e9f \\"', title: '\\"Shop windows\\"' },
+  {
+    id: "f-9z8y7x",
+    start: "f-9z8y7x finding ",
+    title: 'r1 [you] (observed; not yet checked) about "Tea"',
+  },
+];
 /** The key-shaped words a case writes; a passage cut short can end in part of one. */
 const KEY = /^(INF|SHOP|UTC)-\d+$/;
 
@@ -72,13 +86,17 @@ const WORDS = [
   "\\n literal",
   '"sessionId"',
   "🙂 ok",
+  "an f-string here",
+  '- c-1a2b3c concept "Release habits" r1 [you]; 0 findings\n',
+  'read together with: - c-7d8e9f \\"Shop windows\\": both are read weekly',
+  'f-9z8y7x finding r1 [you] (observed; not yet checked) about "Tea": green\n',
 ];
 
 function world(next: () => number) {
   const pick = <T>(items: readonly T[]): T => items[Math.floor(next() * items.length)] as T;
   const words = (chars: number) => {
     let text = "";
-    // A list of tasks longer than a note names.
+    // A list as long as the one a real note once cut short at 64.
     if (chars > 5_000 && next() < 0.2) text = `${LIST.join(", ")}\n`;
     while (text.length < chars) text += `${pick(WORDS)} `;
     return text.slice(0, chars).replace(/[\ud800-\udbff]$/, "x");
@@ -134,7 +152,12 @@ function world(next: () => number) {
         id: `toolu_${++ids}`,
         name: pick(["app_command", "tasks"]),
         input: { command: `${pick(["tasks list", "card emit"])} --text '${words(40)}'` },
-        answer: next() < 0.3 ? fencedAnswer(words(length), fence()) : words(length),
+        answer:
+          next() < 0.05
+            ? ALL_KEYS
+            : next() < 0.3
+              ? fencedAnswer(words(length), fence())
+              : words(length),
         image: next() < 0.1,
       };
     });
@@ -180,15 +203,23 @@ function written(w: World): { row: Row; old: boolean }[] {
   });
 }
 
-/** The sentence naming the tasks among a text's first 64 key-shaped words, none from inside outside words. */
+/** The sentences naming a text's tasks and saved knowledge, none from inside outside words. */
 function naming(text: string): string {
   let own = text;
   for (const { start, end } of fencedSpans(text).reverse())
-    own = `${own.slice(0, start)} ${own.slice(end)}`;
-  const shaped = [...new Set(own.split(/[^A-Za-z0-9-]+/).filter((word) => KEY.test(word)))];
-  const keys = shaped.slice(0, 64).filter((word) => !word.startsWith("UTC"));
-  if (keys.length === 0) return "";
-  return ` It named ${keys.join(", ")}${shaped.length >= 64 ? " and more" : ""}.`;
+    own = `${own.slice(0, start)}\n${own.slice(end)}`;
+  const shaped = new Set(own.split(/[^A-Za-z0-9-]+/).filter((word) => KEY.test(word)));
+  const keys = [...shaped].filter((word) => !word.startsWith("UTC"));
+  const saved = ENTRIES.filter(({ start }) => own.includes(start))
+    .sort((a, b) => own.indexOf(a.start) - own.indexOf(b.start))
+    .map(({ id, start, title }) => {
+      const whole = own.includes(start.replace(/\\"$/, "") + title);
+      return whole ? `${id} "${/"([^"\\]+)/.exec(title)?.[1]}"` : id;
+    });
+  return [
+    ...(keys.length > 0 ? [` It named ${keys.join(", ")}.`] : []),
+    ...(saved.length > 0 ? [` It named saved knowledge ${saved.join(", ")}.`] : []),
+  ].join("");
 }
 
 const stateNote = (body: string) =>
@@ -204,6 +235,9 @@ function broken(was: Row, old: boolean, is: Row | undefined, cut: boolean): stri
     if (is.image !== was.image) return "1: a picture is gone";
     if (!cut || !old || was.text.length <= 2_000)
       return is.text === was.text ? undefined : "1: a kept answer changed";
+    if (is.text === was.text)
+      return naming(was.text).length + 700 > was.text.length ? undefined : "a long answer stays";
+    if (is.text.length >= was.text.length) return "a note is no shorter than its answer";
     if (
       is.text.length > 700 + naming(was.text).length ||
       !is.text.includes("read its whole answer")

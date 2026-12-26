@@ -3,10 +3,9 @@ import type { AgentSession, SessionManager } from "@earendil-works/pi-coding-age
 import { isFramedInput, SERVED_WORDS_MARK } from "@shared/servedFrame";
 import {
   type AnsweredCall,
-  answerNote,
+  cutAnswer,
   editedBlocks,
   inputEdits,
-  isLongAnswer,
   newTally,
   wholeFrom,
   worthCutting,
@@ -59,13 +58,10 @@ export async function cutPiConversation(
     collectCalls(message, calls);
     const blocks = textsOf(message.content);
     const words = blocks.join("");
-    if (message.role === "toolResult" && isLongAnswer(words)) {
-      const note = answerNote(
-        calls.get(String(message.toolCallId)),
-        words,
-        Number(message.timestamp),
-      );
-      tally.removed += words.length - note.length;
+    if (message.role === "toolResult") {
+      const call = calls.get(String(message.toolCallId));
+      const note = cutAnswer(call, words, Number(message.timestamp), tally);
+      if (note === undefined) continue;
       const others = partsOf(message.content).filter((part) => part.type !== "text");
       edits.push({ id, content: [{ type: "text", text: note }, ...others] });
     } else if (message.role === "user") {

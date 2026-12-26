@@ -14,7 +14,7 @@ import { callFinished, callNamed } from "../e2e/scenarios/callFinished";
 import { seedGrokVoicePicked } from "./liveVoiceHome";
 
 /** How the first mate answers the requests the journey says on a call: each waits until the journey lets it go. */
-export const PHONE_CALL_SCENARIOS = [callFinished, callNamed];
+export const callAsks = ({ call }: { call?: boolean }) => (call ? [callFinished, callNamed] : []);
 
 /** The changes a computer from before calls leaves out of its welcome, with the choice attachments that came before them. */
 export const BEFORE_CALLS = [

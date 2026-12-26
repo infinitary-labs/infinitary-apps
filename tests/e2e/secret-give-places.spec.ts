@@ -205,11 +205,33 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
     );
     expect(lastKey(gitlab)).toMatchObject({ key, status: 200 });
   };
-  const checksGateway = async (key: string, org?: string) => {
-    const [account] = await h.page.evaluate(() => window.infinitary.accounts.custom.list());
-    if (!account?.accountId) throw new Error("No custom API connection.");
+  // Fetch from server on the saved connection: the form sends blank values, so the kept ones go out.
+  const asksGateway = async (key: string, org?: string) => {
     const before = gateway.requests.length;
-    await h.page.evaluate((id) => window.infinitary.accounts.custom.recheck(id), account.accountId);
+    await h.page.evaluate(async () => {
+      const { custom } = window.infinitary.accounts;
+      const [saved] = await custom.list();
+      if (!saved?.accountId) throw new Error("No custom API connection.");
+      const { view } = await custom.connect({
+        label: saved.label,
+        baseUrl: saved.baseUrl,
+        approvedDestination: saved.baseUrl,
+        protocol: saved.protocol,
+        key: "",
+        noKey: saved.noKey,
+        headers: saved.headers.map(({ name, secret, value }) => ({
+          name,
+          secret,
+          value: value ?? "",
+        })),
+        unencryptedLocalApproved: true,
+        allowStorageDefault: false,
+        storageApproved: false,
+        models: saved.models.map(({ id, context, output }) => ({ id, context, output })),
+        replaceAccountId: saved.accountId,
+      });
+      if (view?.draftId) await custom.cancel(view.draftId);
+    });
     const asked = gateway.requests.slice(before);
     expect(asked.length).toBeGreaterThan(0);
     for (const one of asked) expect(one).toMatchObject({ key, ...(org ? { org } : {}) });
@@ -326,7 +348,7 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
       name: GATEWAY,
       field: "API key",
       host: new URL(gateway.baseUrl).origin,
-      next: () => checksGateway(SECRET.value),
+      next: () => asksGateway(SECRET.value),
     },
     {
       id: "gateway-header",
@@ -334,7 +356,7 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
       name: GATEWAY,
       field: "x-org-id",
       host: new URL(gateway.baseUrl).origin,
-      next: () => checksGateway(SECRET.value, SECRET.value),
+      next: () => asksGateway(SECRET.value, SECRET.value),
     },
   ];
   for (const place of places)
@@ -377,7 +399,7 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
     await decides(RENEWED);
     await checksHost(RENEWED);
     await checkRow("discord");
-    await checksGateway(RENEWED, RENEWED);
+    await asksGateway(RENEWED, RENEWED);
     await expect(row.locator("summary")).toBeVisible();
     const forget = row.getByRole("button", { name: SECRETS_WORDS.forget, exact: true });
     if (!(await forget.isVisible())) await pressKey(row.locator("summary"), "Enter");

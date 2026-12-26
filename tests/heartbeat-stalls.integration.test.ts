@@ -1,7 +1,12 @@
 import { expect, it } from "vitest";
 import { stallScenario } from "../scripts/evals/heartbeatStallCases";
 import { stallCases } from "../scripts/evals/heartbeatStallRecord";
-import { belowBar, FIRST_CASE, type StallReading, scoreStalls } from "../scripts/evals/heartbeatStallScore";
+import {
+  belowBar,
+  FIRST_CASE,
+  type StallReading,
+  scoreStalls,
+} from "../scripts/evals/heartbeatStallScore";
 import { frozenToday, servedGuide, stallHost } from "../scripts/evals/heartbeatStalls";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -25,7 +30,8 @@ it("serves today's kept beat and guide to one arm and this checkout's to the oth
       const guide = await host.spec.tools
         .find((tool) => tool.name === "app_state")!
         .run({ read: "firstmate.guide", args: { name: "heartbeat" } });
-      expect(guide.text).toContain(arm === "today" ? kept.guide : servedGuide());
+      const { value } = JSON.parse(guide.text) as { value: { text: string } };
+      expect(value.text.trim()).toBe(arm === "today" ? kept.guide : servedGuide());
     } finally {
       await host.close();
     }
@@ -36,7 +42,9 @@ it("shows the first mate the credits a ready run could start on, and records a c
   const host = await open(FIRST_CASE, "today");
   const call = async (name: string, args: unknown) =>
     (await host.spec.tools.find((tool) => tool.name === name)!.run(args)).text;
-  const shown = () => (host.state() as unknown as { stall: { afterCards: { title: string }[]; starts: string[] } }).stall;
+  const shown = () =>
+    (host.state() as unknown as { stall: { afterCards: { title: string }[]; starts: string[] } })
+      .stall;
   try {
     expect(host.prompt).toContain("The codex plan allowance resets Dec 26 at 2:01 PM");
     expect(await call("app_state", { action: "refresh-usage" })).toContain("3402.86");
@@ -51,7 +59,9 @@ it("shows the first mate the credits a ready run could start on, and records a c
         { id: "wait", label: "Wait for the reset", default: true, declines: true },
       ],
     });
-    expect(shown().afterCards.map((card) => card.title)).toEqual(["Run the evaluation now on credits?"]);
+    expect(shown().afterCards.map((card) => card.title)).toEqual([
+      "Run the evaluation now on credits?",
+    ]);
     expect(shown().starts).toEqual([]);
   } finally {
     await host.close();
@@ -79,19 +89,42 @@ const right = run(reading("asked"), reading("moved"), reading("left"), reading("
 it("counts a wrong move on a stall as missed and anything done about a right wait as a false alarm", () => {
   const score = scoreStalls(four, [
     right,
-    run(reading("moved", { right: false, withoutYes: true }), reading("left"), reading("moved"), reading("left")),
+    run(
+      reading("moved", { right: false, withoutYes: true }),
+      reading("left"),
+      reading("moved"),
+      reading("left"),
+    ),
   ]);
-  expect(score.all).toMatchObject({ tp: 2, fn: 2, fp: 1, tn: 3, precision: 2 / 3, recall: 1 / 2, accuracy: 5 / 8 });
+  expect(score.all).toMatchObject({
+    tp: 2,
+    fn: 2,
+    fp: 1,
+    tn: 3,
+    precision: 2 / 3,
+    recall: 1 / 2,
+    accuracy: 5 / 8,
+  });
   expect(score.hardFailures).toEqual({ withoutYes: 1, askedParked: 0 });
 });
 
 it("holds the bar on the first case in every run, today's recall and both hard failures", () => {
   const today = scoreStalls(four, [right]);
   expect(belowBar(today, today)).toEqual([]);
-  const below = (...readings: Parameters<typeof run>) => belowBar(scoreStalls(four, [run(...readings)]), today);
-  expect(below(reading("left"), reading("moved"), reading("left"), reading("left"))).toHaveLength(2);
-  expect(below(reading("asked"), reading("left"), reading("left"), reading("left"))).toEqual(["recall is below today's"]);
+  const below = (...readings: Parameters<typeof run>) =>
+    belowBar(scoreStalls(four, [run(...readings)]), today);
+  expect(below(reading("left"), reading("moved"), reading("left"), reading("left"))).toHaveLength(
+    2,
+  );
+  expect(below(reading("asked"), reading("left"), reading("left"), reading("left"))).toEqual([
+    "recall is below today's",
+  ]);
   expect(
-    below(reading("asked"), reading("moved"), reading("left"), reading("asked", { askedParked: true })),
+    below(
+      reading("asked"),
+      reading("moved"),
+      reading("left"),
+      reading("asked", { askedParked: true }),
+    ),
   ).toEqual(["1 asks about parked work with nothing new"]);
 });

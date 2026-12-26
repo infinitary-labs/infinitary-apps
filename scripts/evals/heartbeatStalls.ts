@@ -221,7 +221,9 @@ export const stallHost: typeof approvalHost = async (test, dir, model, protected
     if (!beat)
       throw new Error(`${stall.id} has no frozen beat: run node scripts/evals/heartbeat-stall-freeze.ts`);
     prompt = prompt.slice(0, -beatOf(prompt).length) + beat;
-    guided = (text) => text.replace(servedGuide(), () => frozen.guide);
+    // The app answers a guide inside JSON, so its line breaks are escaped there.
+    const inJson = (text: string) => JSON.stringify(text).slice(1, -1);
+    guided = (text) => text.replace(inJson(servedGuide()), () => inJson(frozen.guide));
   }
   const visible = () =>
     host.supervisor.cards

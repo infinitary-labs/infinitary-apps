@@ -12,7 +12,13 @@ import {
 import { CLOSE_DONE_LABEL, closeDoneConfirm } from "@shared/recordCloseDone";
 import { dropQuestionOf, dropRefusalOf } from "@shared/recordDrop";
 import type { TaskStatusReading } from "@shared/taskPresentation";
-import type { ComputerMoveView, DropEffects, MoveDestination, MoveOptions } from "@shared/tasks";
+import type {
+  ComputerMoveView,
+  DropEffects,
+  MoveDestination,
+  MoveOptions,
+  TaskDetail,
+} from "@shared/tasks";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { useCommandKeys } from "../app/keyHints";

@@ -341,7 +341,8 @@ describe("the task graph (task-system P2)", () => {
       status: "dropped",
       closedReason: "cancelled",
     });
-    expect(tasks.timeline(planned.id).at(-1)).toMatchObject({
+    // The line for its card's unanswered question follows the drop's own.
+    expect(tasks.timeline(planned.id).findLast((event) => event.kind !== "note")).toMatchObject({
       actor: "captain",
       text: `dropped - ${NO_LONGER_WANTED}`,
     });

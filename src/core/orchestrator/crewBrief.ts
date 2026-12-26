@@ -918,7 +918,7 @@ export class CrewBrief {
     const left: LeftQuestionFacts[] = [];
     for (const { cardId, title, choices } of questions) {
       const card = cards.stored(cardId);
-      const words = card && cards.servedCardWords(card, card.body);
+      const words = card && cards.threads.servedCardWords(card, card.body);
       const body = words ? cardPictureFiles(words, this.options.paths.crewmatesDir) : undefined;
       const saved = body
         ? await this.withCardFile(

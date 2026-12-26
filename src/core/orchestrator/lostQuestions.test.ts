@@ -24,7 +24,6 @@ import * as firstmate from "../../../tests/helpers/firstmateHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import type { TaskDelivery } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
-import { taskFeedLine } from "../tasks/taskFeed";
 import type { TaskService } from "../tasks/taskService";
 import { discardedText } from "./settleWords";
 
@@ -41,10 +40,7 @@ const told = (cardId: string) =>
 
 /** The Activity lines a close left for the questions it took down. */
 const activity = (tasks: TaskService, taskId: string) =>
-  tasks.timeline(taskId).flatMap((event) => {
-    const record = tasks.get(taskId);
-    return event.data?.lostQuestion && record ? [taskFeedLine(record, event)?.text] : [];
-  });
+  tasks.timeline(taskId).flatMap((event) => (event.data?.lostQuestion ? [event.text] : []));
 const LINE = `Its question "${TITLE}" went unanswered when the task closed`;
 
 const cardOn = (taskId: string, patch: Partial<Card> = {}): Card => ({
@@ -247,8 +243,8 @@ describe("the first mate's own close, told which question it took down", () => {
     const answer = await call(tool, task.key, args);
     await firstmate.tick();
 
-    expect(["done", "dropped"]).toContain(f.tasks.get(task.id)?.status);
     expect(answer).toContain(told("card-charts"));
+    expect(["done", "dropped"]).toContain(f.tasks.get(task.id)?.status);
     expect(activity(f.tasks, task.id)).toEqual([LINE]);
   });
 });

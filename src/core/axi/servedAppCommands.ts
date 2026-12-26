@@ -66,10 +66,9 @@ export const CLAUDE_TASK_COMMAND_DESCRIPTION_LINE =
  * verbs it holds, saying what those verbs do, with one call template per
  * held verb (`verbCallTemplate`): its required flags and the optional ones
  * its entry shows, with their placeholders, those passed only when they apply
- * in brackets. A verb whose entry is
- * `describedWhole` has its tool's description whole on the line under its
- * template, every other verb's help carries the
- * rest, so the prompt carries none of it.
+ * in brackets. A verb whose entry is `describedWhole` has its tool's
+ * description whole on the line under its template; every other verb's rest is
+ * in its help alone.
  */
 export function appCommandLines(
   held: readonly HeldAppTool[],

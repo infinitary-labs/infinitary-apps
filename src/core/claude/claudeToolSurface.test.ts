@@ -313,7 +313,7 @@ type ServedTool = {
  * Every parameter description a schema carries, by its path: `constraints`
  * at the top level, `actions[].effect<settle>.mode` below it (a union member
  * is named by its `kind`). A top-level path has no separator; every other
- * one is nested, which no app tool describes.
+ * one is nested, which none of the Firstmate's tools describes.
  */
 function parameterDescriptions(schema: Schema | undefined, at = ""): Map<string, string> {
   const found = new Map<string, string>();
@@ -566,7 +566,6 @@ describe("what the Claude client serves the Firstmate equals the source (contrac
     );
 
     const lost: string[] = [];
-    const nested: string[] = [];
     for (const tool of tools) {
       const arrived = ours.get(tool.name);
       expect(arrived?.description, `${tool.name} arrived truncated or rewritten`).toBe(
@@ -578,15 +577,21 @@ describe("what the Claude client serves the Firstmate equals the source (contrac
       );
       const servedParameters = parameterDescriptions(arrived?.input_schema);
       for (const [path, description] of parameterDescriptions(tool.parameters as Schema)) {
-        if (isNested(path)) nested.push(`${tool.name}.${path}`);
         if (servedParameters.get(path) !== description) lost.push(`${tool.name}.${path}`);
       }
     }
     expect(lost, "a rule the client did not serve, which a Claude seat never reads").toEqual([]);
-    // Each rule has its home in a description or a top-level parameter
-    // (contract v4.59), so the source declares no nested description.
-    expect(nested, "a rule declared below a top-level parameter").toEqual([]);
   });
+});
+
+// Contract v4.59: each rule's home is a description or a top-level parameter.
+it("none of the Firstmate's tools describes a nested parameter at its source", async () => {
+  const nested = (await firstmateTools()).flatMap((tool) =>
+    [...parameterDescriptions(tool.parameters as Schema).keys()]
+      .filter(isNested)
+      .map((path) => `${tool.name}.${path}`),
+  );
+  expect(nested, "a rule declared below a top-level parameter").toEqual([]);
 });
 
 // A command's `--help --full` gives a tool's own words (`appToolHelp.test.ts`), so a rule the

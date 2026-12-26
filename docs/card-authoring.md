@@ -10,7 +10,10 @@ Each kind lives in `src/core/prompts/cardContract.ts`:
   Every author reads that the captain's ask for a card's look, layout, motion or interaction overrides core authoring guidance, while consent, host effects, footer buttons and the frame's limits hold; unasked, a moving figure may start on arrival and loop (the captain's answer, free-always, replacing FI3-796's one pass on a press).
   The system prompt is the only channel that arrives whole on every backend, and it is where the deliverable is already defined.
 - **`CARD_MECHANICS`** - how to CALL the tool.
-  It stays in the `emit_card` description, under the 2,048-character cap the Claude client silently truncates at; `claudeToolSurface.test.ts` is the guard that what the transport serves equals the source.
+  It stays in the `emit_card` description,
+  which the emit command's `--help --full` gives whole,
+  and under the 2,048-character cap the Claude client silently truncates at;
+  `claudeToolSurface.test.ts` guards the cap and `tests/app-tool-command-help.test.ts` the help.
 - **`HANDOFF`** - what a choice on a plan or investigation authorizes, who builds it, and what the builder starts from (contract v4.41; "The handoff" below).
   Every persona renders its reader’s text exactly once beside `CARD_REPLY`, and no other text an agent reads repeats a sentence of it.
 - What THIS task's answer should look like is none of these: the host renders it into the brief (`renderAnswerShapeSection`).

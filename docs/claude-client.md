@@ -163,10 +163,23 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Until INF-744 a Claude seat was therefore served no integer, minimum, maximum, pattern, item count, length or nested description, a loss the audit had read as the client's.
   The list serves each tool's own JSON Schema, the one Pi serves, and a call is still checked against the zod `zodOf` builds from it.
   A parameter a zod schema owns is served without its lengths, item counts and closed flag (`zodParameter`, `docs/orchestrator-contract.md`), on both runtimes alike, and the tool's own parse refuses past them.
-  `CLAUDE_TOOL_DESCRIPTION_CAP` and `claudeToolSurface.test.ts` are the guard - every app description under the cap (the census reads the first mate's live set through `claudeToolsOf`: `FIRSTMATE_TOOLS` in `src/core/session/tools.ts` names the whole live set, beside every crewmate tool), and what the real client sends equal to the source - each description, and each tool's schema whole - captured against a local stub with a dummy key, for a crewmate's server and for the first mate's set on the same in-process server shape.
-  A rule that must reach a Claude crewmate or the first mate on Claude lives in the description or a TOP-LEVEL parameter, never only a nested one, because no app tool describes a nested parameter (contract v4.59, below).
-  Since contract v4.13 (W1 S2) the first mate's capture holds every parameter description the source declares to the served request, so a rule left only in a nested description fails it: `spawn_crewmate`'s `shape` and `start_after` rules ride each group's own description under the field's name, and `constraints[]`' ride the array's.
-  Since contract v4.59 no app tool describes a nested parameter at all: `emit_card`'s nested words were a restatement for Pi, and the test names where each nested field's rule is served instead - `CARD_MECHANICS` or its top-level parameter's description, such as `actions` or `asks_again`.
+  `CLAUDE_TOOL_DESCRIPTION_CAP` and `claudeToolSurface.test.ts` are the guard - every app description under the cap (the census reads the first mate's live set through `claudeToolsOf`:
+  `FIRSTMATE_TOOLS` in `src/core/session/tools.ts` names the whole live set,
+  beside every crewmate tool and the command tools that run them),
+  and what the real client sends equal to the source - each description,
+  and each tool's schema whole - captured against a local stub with a dummy key,
+  for each seat's command tool and the first mate's `read_more` beside it.
+  What a command's `--help --full` says of the tool it runs is `appToolHelp.test.ts`'s and `tests/app-tool-command-help.test.ts`'s.
+  A rule that must reach the first mate lives in the description or a TOP-LEVEL parameter,
+  never only a nested one,
+  because none of its tools describes a nested parameter (contract v4.59, below).
+  So a rule left only in a nested description of its tools fails the check at their source:
+  `spawn_crewmate`'s `shape` and `start_after` rules ride each group's own description under the field's name,
+  and `constraints[]`' ride the array's.
+  Since contract v4.59 none of the first mate's tools describes a nested parameter at all:
+  `emit_card`'s nested words were a restatement for Pi,
+  and the test names where each nested field's rule is served instead - `CARD_MECHANICS` or its top-level parameter's description,
+  such as `actions` or `asks_again`.
   A fixed choice is one string with an `enum` (`stringEnum`), which `zodOf` reads as the same closed set.
   A two-member union with null carries that same typed value as nullable, preserving its validation on both runtimes.
   A union of plain values of different types, such as one id or a list of ids (`emit_card`'s `ask_id`), carries each member with its own validation; a union of objects carries only as one discriminated by `kind`.

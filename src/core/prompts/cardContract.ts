@@ -533,8 +533,8 @@ const RISK_PARAM = [
  * `action`, `settle` and `open` has been carried by `actions` or by
  * `CARD_MECHANICS`; the nested copies a Pi seat also read
  * said nothing those do not, and they are gone. A row here states what the
- * description above it does not: `claudeToolSurface.test.ts` holds that no
- * app tool describes a nested parameter at all.
+ * description above it does not: `claudeToolSurface.test.ts` holds that none
+ * of the first mate's tools describes a nested parameter at all.
  */
 /** The effects every role's actions may declare, up to the open effect. */
 const ACTIONS_EFFECTS = `Action buttons: id (stable, kebab-case), label (sentence case), default true on exactly one, optional effect, danger and declines. declines true marks your own way to say no to every choice, such as Not now or Abandon; without one the app adds Decline, reaching you as that no. effect is kind merge with after close (ends the task once nothing else is open) or continue, review (${appTool("check_change")} pull's id; omit for your current change) and asks_first (why a standing direction leaves this merge to the captain); or kind settle with mode discard and confirm; proceed_with_open true settles a task with open children, keeping them planned, when a refusal names it;`;
@@ -570,10 +570,10 @@ export const CARD_PARAMS = {
    * writes under is the about line's; the refusal names it when missing.
    * It and `firstmateTitle` each fit `templatePlaceholder` word for word
    * (`TEMPLATE_PLACEHOLDER_MAX` characters, no quote or angle bracket), so
-   * emit's call template serves them to a first mate on commands, whose
+   * emit's call template serves them to the first mate, whose
    * prompt carries no field descriptions: worded past that limit as "Leave
    * it and title out to write only reply", it showed as `--body "<body>"`,
-   * and a Claude first mate on commands sent the card's body with every
+   * and a Claude first mate sent the card's body with every
    * sign-off and settle reply (INF-16635).
    */
   firstmateBody: "Leave it out to write only reply; the card stays as it is.",

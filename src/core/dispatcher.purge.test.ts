@@ -96,16 +96,7 @@ const SETS = Array.from({ length: 2 ** NAMES.length }, (_, set) =>
   NAMES.filter((_, place) => set & (1 << place)),
 );
 
-/** What `left` reads once everything but the refusing places has gone. */
-const GONE = {
-  tasks: 0,
-  messages: 0,
-  toTheFirstMate: 0,
-  feed: 0,
-  directions: 0,
-  panelFiles: false,
-  keptFiles: false,
-};
+const DIRECTION = "Count rivets by row.";
 
 describe("a purge past every set of folders that refuse removal", () => {
   let userData: string;
@@ -137,10 +128,10 @@ describe("a purge past every set of folders that refuse removal", () => {
       writeFileSync(fileOf(place), "Row 12 of the hull has 48 rivets.\n");
     }
     // No model is signed in here, so the message waits on its way to the first mate.
-    await core.dispatch("inf:converse", ["Count the rivets"]);
+    await core.dispatch("inf:converse", ["Count the rivets by row"]);
     core.services.activity.record({ kind: "info", text: "Counted 48 rivets" });
     await core.dispatch("inf:knowledge:direction:set", [
-      { op: "add", text: "Count rivets by row.", scope: "everywhere", reason: "The captain asked" },
+      { op: "add", text: DIRECTION, scope: "everywhere", reason: "The captain asked" },
     ]);
     mkdirSync(join(paths.panelFilesDir, "rivets"), { recursive: true });
     writeFileSync(join(paths.panelFilesDir, "rivets", "count.csv"), "12,48\n");
@@ -155,50 +146,60 @@ describe("a purge past every set of folders that refuse removal", () => {
     );
   }
 
-  function left() {
-    const { n } = core.services.recordDatabase.prepare("SELECT COUNT(*) AS n FROM inbox").get() as {
-      n: number;
-    };
-    return {
-      files: NAMES.filter((place) => existsSync(fileOf(place))),
-      tasks: core.services.tasks.list().length,
-      messages: core.services.tasks.capture.listAsks().length,
-      toTheFirstMate: n,
-      feed: core.services.activity.recent().length,
-      directions: core.services.knowledge?.directions.every().length,
-      panelFiles: existsSync(paths.panelFilesDir),
-      keptFiles: existsSync(join(paths.keptFilesDir, "HUL-1")),
-    };
-  }
+  /**
+   * What `fill` put there besides those files, each read as itself: a purge
+   * that goes through files its own row and activity line, "task data purged".
+   */
+  const REST: Record<string, () => boolean | undefined> = {
+    "the task": () => core.services.tasks.get("t-footer") !== undefined,
+    "the message": () =>
+      core.services.tasks.capture.listAsks().some((ask) => ask.text === "Count the rivets by row"),
+    "its way to the first mate": () =>
+      core.services.recordDatabase
+        .prepare("SELECT 1 FROM inbox WHERE payload LIKE '%Count the rivets by row%'")
+        .get() !== undefined,
+    "the activity line": () =>
+      core.services.activity.recent(100).some((line) => line.text === "Counted 48 rivets"),
+    "the direction": () => core.services.knowledge?.directions.every().includes(DIRECTION),
+    "the panel's file": () => existsSync(join(paths.panelFilesDir, "rivets", "count.csv")),
+    "the kept files": () => existsSync(join(paths.keptFilesDir, "HUL-1")),
+  };
+
+  const left = () => [
+    ...NAMES.filter((place) => existsSync(fileOf(place))),
+    ...Object.keys(REST).filter((name) => REST[name]?.()),
+  ];
 
   it.each(SETS.map((refusing) => ({ name: refusing.join(", ") || "none", refusing })))(
     "refusing: $name",
     async ({ refusing }) => {
       await fill();
-      const { files, ...rest } = left();
-      expect(files).toEqual(NAMES);
-      expect(Object.entries(rest).filter(([, kept]) => !kept)).toEqual([]);
-      const linksEnded = vi.spyOn(core.services.cardLinks, "endWhereCardGone");
+      expect(left()).toEqual([...NAMES, ...Object.keys(REST)]);
       const folders = refusing.map((place) => dirname(fileOf(place)));
-      for (const folder of folders) chmodSync(folder, 0o500);
-      try {
-        const refusal = await core.dispatch("inf:retention:purge", []).then(
+      const linksEnded = vi.spyOn(core.services.cardLinks, "endWhereCardGone");
+      const purge = () =>
+        core.dispatch("inf:retention:purge", []).then(
           () => undefined,
           (caught: NodeJS.ErrnoException) => caught,
         );
-        expect(left()).toEqual({ ...GONE, files: refusing });
-        expect(linksEnded).toHaveBeenCalledOnce();
-        // Settings shows these words, which name a folder that stayed.
-        expect(refusal?.code).toBe(refusing.length > 0 ? "EACCES" : undefined);
-        expect(folders.filter((folder) => refusal?.message.includes(folder))).toHaveLength(
-          refusing.length > 0 ? 1 : 0,
-        );
-      } finally {
-        linksEnded.mockRestore();
-        for (const folder of folders) if (existsSync(folder)) chmodSync(folder, 0o700);
-      }
-      await core.dispatch("inf:retention:purge", []);
-      expect(left()).toEqual({ ...GONE, files: [] });
+      for (const folder of folders) chmodSync(folder, 0o500);
+      const refusal = await purge();
+      const stayed = left();
+      const ended = linksEnded.mock.calls.length;
+      linksEnded.mockRestore();
+      for (const folder of folders) if (existsSync(folder)) chmodSync(folder, 0o700);
+      // Before any check, so a set that fails leaves nothing for the next one.
+      const again = await purge();
+
+      expect(stayed).toEqual(refusing);
+      expect(ended).toBe(1);
+      // Settings shows these words, which name a folder that stayed.
+      expect(refusal?.code).toBe(refusing.length > 0 ? "EACCES" : undefined);
+      expect(folders.filter((folder) => refusal?.message.includes(folder))).toHaveLength(
+        refusing.length > 0 ? 1 : 0,
+      );
+      expect(again).toBeUndefined();
+      expect(left()).toEqual([]);
     },
   );
 });

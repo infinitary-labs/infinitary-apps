@@ -71,6 +71,7 @@ and `tests/intake-replay-set.test.ts` fails without one.
 | A round for waiting tasks | rounds only | | GitHub has no waiting task. |
 | On GitHub | GitHub only | `.github/workflows/intake-shadow.yml` | It describes the workflow. |
 | The hand-off | shared | `scripts/intake/shadow/post.mjs` | GitHub labels what the rounds then read. |
+| Reproduced on GitHub | shared | `.github/workflows/intake-lab.yml` | GitHub's machines reproduce, and the rounds' list tells what came of it. |
 | Every answer that fits | GitHub only | `drafter`, `judge` | No local step names every answer. |
 | What a round never does | rounds only | | GitHub's limits are its jobs' permissions ("On GitHub"). |
 | Before a method change merges | shared | `scripts/evals/intake-shadow-replay.ts` | A change is replayed on each side that reads it. |

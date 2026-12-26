@@ -56,9 +56,10 @@ describe("the receipt and the sort of a wait with no card up", () => {
         waitsOnUnstarted: false,
         workObservable: true,
         ...(Object.fromEntries(FLAGS.map((flag) => [flag, on(flag)])) as Record<
-          (typeof FLAGS)[number],
+          Exclude<(typeof FLAGS)[number], "putOff">,
           boolean
         >),
+        putOff: on("putOff") ? "wait" : undefined,
       };
       const sort = sortReport(facts);
       const receipt = unseenWaitReceipt(sort, on("needsFirstmate"));

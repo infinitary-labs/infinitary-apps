@@ -208,7 +208,7 @@ import Observation
     /// The captain's Private sites list (`inf:browser:private-sites`), read at each welcome and kept by its push: a card's
     /// body and its thread open plain http to a name it covers (`PhoneLinkedWords.opens`). Empty before it is heard and
     /// against a computer that does not answer it, so plain http opens only to loopback names.
-    public private(set) var privateSites: [String] = []
+    public internal(set) var privateSites: [String] = []
     /// Whether the computer answers its grouping, so the phone's Appearance offers its own choice.
     public private(set) var homeGroupsCrew = false
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
@@ -890,22 +890,7 @@ import Observation
     }
 
     /// Whether this welcome's list was read; a replay brings its missed pushes, so only a reload reads it again.
-    @ObservationIgnored private var sitesRead = false
-    /// Reads the Private sites list once a reload reaches the computer; its push carries each later change.
-    private func readPrivateSites() {
-        guard !sitesRead, contact == "in-reach" else { return }
-        sitesRead = true
-        Task { [weak self] in
-            let value = try? await self?.request(.privateSites, as: PhoneJSON.self)
-            // A computer that does not answer the read keeps no list, so a list heard from another computer goes.
-            self?.heardPrivateSites(value ?? .null)
-        }
-    }
-
-    private func heardPrivateSites(_ value: PhoneJSON) {
-        let sites = value["sites"].list.compactMap(\.text)
-        if sites != privateSites { privateSites = sites }
-    }
+    @ObservationIgnored var sitesRead = false
 
     /// Reads every open card's draft, once the cards are read at each welcome and whenever a card or opening arrives.
     private func readDrafts() {

@@ -16,6 +16,7 @@ import {
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { z } from "zod";
+import { writeOver } from "../workspace/linkFiles";
 
 /**
  * One change the hand-over of a computer's work made (docs/devices.md,
@@ -117,7 +118,7 @@ export class HandOverJournal {
     const step = this.before(path);
     this.folder(dirname(path));
     this.note(step);
-    writeFileSync(path, text, { mode: step.mode ?? 0o600 });
+    writeAt(path, Buffer.from(text), step.mode);
   }
 
   /** Keeps what `path` holds now for the undo, before another program, such as git, writes it. */
@@ -230,6 +231,12 @@ function stepPath(step: HandOverStep): string {
   return step.kind === "rename" ? step.from : step.path;
 }
 
+/** Writes `bytes` at `path`; a file already there, hidden or not, keeps its own mode. */
+function writeAt(path: string, bytes: Uint8Array, mode = 0o600): void {
+  if (existsSync(path)) writeOver(path, bytes);
+  else writeFileSync(path, bytes, { mode });
+}
+
 /** Puts back one step; what was made again at a rename's `from` meanwhile goes to `made`, under `aside`. */
 function takeBackStep(step: HandOverStep, made: string, aside: string): void {
   if (step.kind === "rename") {
@@ -244,9 +251,7 @@ function takeBackStep(step: HandOverStep, made: string, aside: string): void {
     if (step.before === null) rmSync(step.path, { force: true });
     else {
       mkdirSync(dirname(step.path), { recursive: true, mode: 0o700 });
-      writeFileSync(step.path, Buffer.from(step.before, "base64"), {
-        mode: step.mode ?? 0o600,
-      });
+      writeAt(step.path, Buffer.from(step.before, "base64"), step.mode);
     }
   } else if (step.kind === "made") rmSync(step.path, { recursive: true, force: true });
   else if (step.kind === "kept") {

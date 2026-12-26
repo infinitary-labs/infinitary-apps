@@ -1,4 +1,5 @@
 import type { MergeRepairDeclaration } from "@shared/checkRepair";
+import type { MergeReview } from "@shared/mergeReview";
 import { expect, it, vi } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
@@ -17,14 +18,16 @@ import { createChangeDelivery } from "./changeDelivery";
 /**
  * The rule (docs/delivery-rigor.md, "Repairs"; INF-18671's goal): a repair of
  * a Careful change keeps the change's approval on a base its record does not
- * name only when that base is another task's version that a merge approval of
- * that task puts into the branch the change merges into - one that covers the
- * version, and stands or was spent by its merge, of a task that did not close
- * without its work merging. A repair is read from its new base, so any other
- * version would bring in work nobody approved there.
+ * name only when that base is another task's version that, as the repair is
+ * declared, a merge approval of that task puts into the branch the change
+ * merges into - one that covers the version, stands or was spent by its
+ * merge, and names this project's address and a request into that branch, of
+ * a task that did not close without its work merging. A repair is read from
+ * its new base, so any other version would bring in work nobody approved
+ * there.
  *
  * A bounded check: every project, version, approval, close and destination
- * below, 540 cases, each a crewmate's own declaration through the check
+ * below, 972 cases, each a crewmate's own declaration through the check
  * service, over the record's real writers. The expected answer is typed from
  * the rule for each value, never read from the code. Git's reading of the
  * lineage is a stand-in that finds the approved work unchanged
@@ -37,7 +40,7 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// Integration budget (docs/test-cohorts/repair-base-check.md): 540 declarations in one test.
+// Integration budget (docs/test-cohorts/repair-base-check.md): 972 declarations in one test.
 vi.setConfig({ testTimeout: 60_000 });
 
 const ORIGIN = "https://github.com/acme/meter.git";
@@ -67,6 +70,12 @@ const DESTINATIONS = {
   "a branch of its own": false,
   "a pull request into a release branch": false,
   "the project's former address": false,
+  // One row keeps a branch's requests, so once the task opened another into the other branch only
+  // the reviewed request the approval kept still says where the approved one goes.
+  "a release request, before one into main": false,
+  "a request into main, before a release one": false,
+  "a reviewed release request, before one into main": false,
+  "a reviewed request into main, before a release one": true,
 };
 const names = <T extends object>(values: T) => Object.keys(values) as (keyof T & string)[];
 
@@ -111,69 +120,134 @@ type Case = {
   destination: keyof typeof DESTINATIONS;
 };
 
+/** An approval as the app records one: its target names the project's address and the request. */
 function approvalOf(
   id: string,
-  repoId: string,
-  branch: string,
+  target: { repoId: string; owner?: string; branch: string; prNumber?: number },
   over: Partial<MergeAuthorization>,
 ): MergeAuthorization {
   const approval = standingApproval();
-  const { prNumber: _number, ...target } = approval.target;
-  return { ...approval, id, target: { ...target, repoId, name: repoId, branch }, ...over };
+  const { prNumber: _number, ...place } = approval.target;
+  return {
+    ...approval,
+    id,
+    target: { ...place, owner: "acme", name: target.repoId, ...target },
+    ...over,
+  };
 }
+
+const RELEASE = "release/2";
+
+/** The request each destination was approved for, and the one its task has opened since. */
+const REQUESTS: Partial<
+  Record<
+    keyof typeof DESTINATIONS,
+    { number: number; base: string; reviewed?: true; since?: { number: number; base: string } }
+  >
+> = {
+  "a pull request into main": { number: 31, base: "main" },
+  "a pull request into a release branch": { number: 31, base: RELEASE },
+  "a release request, before one into main": {
+    number: 23,
+    base: RELEASE,
+    since: { number: 24, base: "main" },
+  },
+  "a request into main, before a release one": {
+    number: 23,
+    base: "main",
+    since: { number: 24, base: RELEASE },
+  },
+  "a reviewed release request, before one into main": {
+    number: 23,
+    base: RELEASE,
+    reviewed: true,
+    since: { number: 24, base: "main" },
+  },
+  "a reviewed request into main, before a release one": {
+    number: 23,
+    base: "main",
+    reviewed: true,
+    since: { number: 24, base: RELEASE },
+  },
+};
 
 /** The other task's change, with the version the repair sits on and the approval it had. */
 function other(tasks: TaskService, dir: string, n: number, at: Case): void {
   const id = `other-${n}`;
+  const branch = `inf/${id}`;
   const repoId = at.project === "this project" ? "meter" : "gauge";
   const base = `base-${n}`;
-  const release = "release/2";
+  const request = REQUESTS[at.destination];
   seedTask(tasks, {
     id,
     title: "Export the meter",
     status: "completed",
     repoId,
     repoDir: dir,
-    branch: `inf/${id}`,
+    branch,
     ...(at.destination === "a branch of its own"
-      ? { shape: { kind: "implement", into: release } }
+      ? { shape: { kind: "implement", into: RELEASE } }
       : {}),
   });
   const approvedHead = at.version === "the version it approved" ? base : `first-${n}`;
+  const review: MergeReview | undefined = request?.reviewed && {
+    id: `mr${n}`,
+    kind: "github",
+    host: "github.com",
+    owner: "acme",
+    name: repoId,
+    number: request.number,
+    headSha: approvedHead,
+    base: request.base,
+    branch,
+    method: "squash",
+    title: "feat: export the meter",
+    at: 1,
+  };
   seedDelivery(tasks, id, {
     headSha: base,
-    ...(at.destination === "a pull request into main" ? { prNumber: 31, prBase: "main" } : {}),
-    ...(at.destination === "a pull request into a release branch"
-      ? { prNumber: 31, prBase: release }
-      : {}),
-    ...(at.destination === "the project's former address"
-      ? { publicationOrigin: "https://github.com/acme-old/meter.git" }
-      : {}),
+    ...(request ? { prNumber: request.number, prBase: request.base } : {}),
     ...(at.approval === "none"
       ? {}
       : {
-          mergeAuthorization: approvalOf(`approval-${id}`, repoId, `inf/${id}`, {
-            approvedHead,
-            status: at.approval,
-            lineage:
-              at.version === "a repair it accepted"
-                ? [
-                    {
-                      fromHead: approvedHead,
-                      toHead: base,
-                      newBase: "mainearlier",
-                      impact: "none",
-                      changedPaths: [],
-                      evidence: "brought up to date with the default branch",
-                      validation: "the unit tests",
-                      generation: 1,
-                      at: 2,
-                    },
-                  ]
-                : [],
-          }),
+          mergeAuthorization: approvalOf(
+            `approval-${id}`,
+            {
+              repoId,
+              branch,
+              ...(request ? { prNumber: request.number } : {}),
+              ...(at.destination === "the project's former address" ? { owner: "acme-old" } : {}),
+            },
+            {
+              approvedHead,
+              status: at.approval,
+              ...(review ? { review } : {}),
+              lineage:
+                at.version === "a repair it accepted"
+                  ? [
+                      {
+                        fromHead: approvedHead,
+                        toHead: base,
+                        newBase: "mainearlier",
+                        impact: "none",
+                        changedPaths: [],
+                        evidence: "brought up to date with the default branch",
+                        validation: "the unit tests",
+                        generation: 1,
+                        at: 2,
+                      },
+                    ]
+                  : [],
+            },
+          ),
         }),
   });
+  if (request?.since)
+    seedDelivery(tasks, id, {
+      headSha: `next-${n}`,
+      prNumber: request.since.number,
+      prBase: request.since.base,
+    });
   if (at.close === "merged") tasks.close(id, { status: "done", reason: "merged", actor: "host" });
   if (at.close === "dropped")
     tasks.close(id, { status: "dropped", reason: "discarded", actor: "captain" });
@@ -199,7 +273,11 @@ function own(tasks: TaskService, dir: string, n: number): string {
     reviewSha: head,
     reviewVerdict: "pass",
     liveValidation: proof,
-    mergeAuthorization: approvalOf(`approval-${id}`, "meter", branch, { approvedHead: head }),
+    mergeAuthorization: approvalOf(
+      `approval-${id}`,
+      { repoId: "meter", branch },
+      { approvedHead: head },
+    ),
     carefulApprovals: [
       {
         offerId: "offer-1",
@@ -262,6 +340,6 @@ it("keeps a Careful change's approval on another task's version only where that 
       );
   }
   expect(wrong.slice(0, 5)).toEqual([]);
-  expect(cases).toHaveLength(540);
-  expect(kept).toBe(16);
+  expect(cases).toHaveLength(972);
+  expect(kept).toBe(24);
 });

@@ -8,7 +8,7 @@ import { appTool } from "../axi/appToolWords";
 import { type BatchPassedRefusal, NO_DECLARED_FIX_REFUSAL } from "../batches/batches";
 import { keepsHeldVersion } from "../batches/line";
 import { type Forge, type ForgeChange, isSignInForgeFailure } from "../forge";
-import type { CarefulApproval, TaskRecord } from "../storage/taskRecords";
+import type { CarefulApproval, MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { readChangeReading } from "../workspace/changeReading";
 import { git } from "../workspace/git";
 import { landingBranch } from "../workspace/localLand";
@@ -52,6 +52,7 @@ import {
 import type { MergeReviews } from "./mergeReviews";
 import { publicationRepo, savedRequestAtRepo } from "./publicationRepo";
 import { taskChangeReader } from "./reviewCarry";
+import { approvedWhere } from "./stackApproval";
 
 /** What check_change answers a declaration about the project's held batch. */
 export const BATCH_DECLARATION_WORDS = {
@@ -797,22 +798,43 @@ export class CheckChangeTool {
   ): Promise<boolean> {
     const { record, repo, forge } = at;
     const into = target.base ?? (await this.context.workBranch(repo, forge, record));
-    for (const task of this.options.tasks.graph.approvedBy(
+    const place = publicationRepo(record, repo);
+    for (const { task, approval } of this.options.tasks.graph.approvedBy(
       { id: record.id, repoId: target.repoId },
       newBase,
-    )) {
-      if (publicationRepo(task, repo).origin !== target.origin) continue;
-      const change = this.options.tasks
-        .changesFor(task.id)
-        .find(
-          (item) =>
-            item.repoId === target.repoId &&
-            item.versions.some((version) => version.head === newBase),
-        );
-      if ((change?.base ?? (await this.context.workBranch(repo, forge, task))) === into)
+    ))
+      if (
+        approvedWhere(approval, place) === true &&
+        (await this.approvedInto(task, approval, repo, forge)) === into
+      )
         return true;
-    }
     return (await forge.branchHead?.(into)) === newBase;
+  }
+
+  /**
+   * The branch a task's merge approval puts its work into: the reviewed
+   * request's own base, else that of the change the approval names by branch
+   * and number. A task that opened another request since keeps one row for its
+   * branch, which names the newer request's base, so a row under another
+   * number says nothing about this approval. Undefined when no record says.
+   */
+  private async approvedInto(
+    task: TaskRecord,
+    approval: MergeAuthorization,
+    repo: RepoView,
+    forge: Forge,
+  ): Promise<string | undefined> {
+    if (approval.review) return approval.review.base;
+    const { repoId, branch, prNumber } = approval.target;
+    const change = this.options.tasks
+      .changesFor(task.id)
+      .find(
+        (item) =>
+          item.repoId === repoId && item.head.branch === branch && item.handle?.number === prNumber,
+      );
+    if (!change || change.base) return change?.base ?? undefined;
+    // A pushed branch with no request of its own goes where the task's work goes.
+    return prNumber === undefined ? this.context.workBranch(repo, forge, task) : undefined;
   }
 
   private recordDetachedRepair(

@@ -92,9 +92,17 @@ async function declared(
     const approval = standingApproval();
     seedDelivery(h.tasks, other.id, {
       headSha: NEW_BASE,
+      prNumber: 31,
+      prBase: "main",
       mergeAuthorization: {
         ...approval,
-        target: { ...approval.target, repoId: record.repoId as string, branch: "inf/export" },
+        target: {
+          ...approval.target,
+          repoId: record.repoId as string,
+          name: "r",
+          prNumber: 31,
+          branch: "inf/export",
+        },
         approvedHead: "exportfirst05",
         lineage: [
           {

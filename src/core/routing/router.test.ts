@@ -168,10 +168,10 @@ describe("Router", () => {
         .prepare("SELECT bucket, served FROM routing_decisions WHERE task_id = ?")
         .get("task-tier") as { bucket: string; served: string | null };
     }
-    // R8 asks for high. The high-slotted model serves it as asked.
-    expect(decide("high")).toEqual({ bucket: "high", served: "high" });
-    // The same ask with only a medium-slotted model: the ladder falls back.
-    expect(decide("medium")).toEqual({ bucket: "high", served: "medium" });
+    // R8 asks for medium. The medium-slotted model serves it as asked.
+    expect(decide("medium")).toEqual({ bucket: "medium", served: "medium" });
+    // The same ask with only a high-slotted model: the ladder falls back.
+    expect(decide("high")).toEqual({ bucket: "medium", served: "high" });
     const build: WorkShape = {
       kind: "implement",
       kind_source: "classifier:test",
@@ -184,6 +184,10 @@ describe("Router", () => {
     expect(decide("high", { ...build, basis_verified: false })).toEqual({
       bucket: "high",
       served: "high",
+    });
+    expect(decide("medium", { ...build, basis_verified: false })).toEqual({
+      bucket: "high",
+      served: "medium",
     });
   });
 
@@ -233,9 +237,14 @@ describe("Router", () => {
         slots,
         withheldModels: () => [{ ...opus, reason: "signed_out" }],
       });
-      return router.decide("task-held", "tidy the hull fittings", UNCLEAR, {
-        placed: { work: [], samples: [], charges: {} },
-      });
+      return router.decide(
+        "task-held",
+        "tidy the hull fittings",
+        { kind: "research", kind_source: "classifier:test" },
+        {
+          placed: { work: [], samples: [], charges: {} },
+        },
+      );
     }
     expect(decideWithOpusAt(64)).toMatchObject({
       bucket: "high",
@@ -320,10 +329,15 @@ describe("Router", () => {
       now,
       choiceOver("mac-mini", signIns, () => now),
     );
-    const routed = router.decide("task-there", "tidy the hull fittings", UNCLEAR, {
-      pool,
-      placed: { work: [], samples: [], charges: {} },
-    });
+    const routed = router.decide(
+      "task-there",
+      "tidy the hull fittings",
+      { kind: "research", kind_source: "classifier:test" },
+      {
+        pool,
+        placed: { work: [], samples: [], charges: {} },
+      },
+    );
     expect(routed).toMatchObject({
       bucket: "high",
       servedBucket: "medium",

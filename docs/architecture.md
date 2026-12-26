@@ -344,7 +344,7 @@ A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession
   1. The tier is COMPUTED from the work's shape, not judged (intelligence-bucket routing S2, captain-approved 2026-09-18).
      `spawn_crewmate` carries the facts the first mate alone can see - `basis`, `premium_ask`, `override_model_id` (contract v2.8, replacing the judged `difficulty` and `model_id`) - the host checks the basis and establishes the kind, and `tierFor` (`src/core/routing/policy.ts`) maps the resulting `WorkShape` to a slot through the captain's own table (`src/shared/routingPolicy.ts`).
      The shape is stored on `tasks.shape_json` and the rule on `routing_decisions.rule`; `tasks.difficulty` keeps holding the tier, now computed rather than judged.
-     The kind comes from the classifier S3 landed (`docs/kind-classifier.md`): one bounded, tool-less call on the cheapest slotted model in the spawn path, skipped where the table decides above the kind, and fail-soft - an abstention or any failure is `unclear`, which R8 routes high (the captain's Q5 A), exactly as it did before S3.
+     The kind comes from the classifier S3 landed (`docs/kind-classifier.md`): one bounded, tool-less call on the cheapest slotted model in the spawn path, skipped where the table decides above the kind, and fail-soft - an abstention or any failure is `unclear`, which R8 routes medium.
      The engine still reads no task text.
      The user's slot record supplies each model's slot, seeded once from the starter map.
   2. Candidates = bucket ∩ `modelRuntime.getAvailable()`, minus exhausted scopes.

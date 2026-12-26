@@ -183,8 +183,7 @@ export function resolveEscalation(
  * for:
  *
  * - the KIND, which a classifier establishes (S3). Until then every
- *   shape is `unclear`, which R8 routes high - the captain's own call
- *   (Q5 A) that an unknown piece of work is worth the stronger model.
+ *   shape is `unclear`, which R8 routes medium.
  * - the BASIS verdict. A named basis buys a cheaper tier only when it
  *   resolves to a real task that is done or has reported something; an
  *   unnamed, unknown or still-running basis reads unverified and is
@@ -308,7 +307,7 @@ export function workShape(
  *
  * Everything else asks the classifier, which cannot throw: its failures
  * and its abstentions both come back `unclear`, carrying their reason as
- * `kind_source`, and R8 routes them high exactly as S2 did.
+ * `kind_source`, and R8 routes them medium.
  *
  * `declared` says the intent is the Firstmate's own, whose `read-only`
  * constraint decides the deliverable, so the classifier picks only within

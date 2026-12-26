@@ -20,7 +20,7 @@ import {
  *       part's declared intelligence (premium still needs R1a)
  *   R12 an operation requests medium without a kind
  *   R2-R7 the kind rules, two of them turning on a verified basis
- *   R8  unclear -> high
+ *   R8  unclear -> medium
  */
 export function tierFor(
   shape: WorkShape,
@@ -139,7 +139,7 @@ export function escalationFloor(
  * because the captain asked in words (the v2.7 routing rule), and a named
  * model is the same override under a new name. The judged low/medium/high
  * carries nothing the table reads, so it drops: the kind is `unclear` and
- * R8 routes it high.
+ * R8 routes it medium.
  *
  * Two readers: a commissioned queued row written before `tasks.shape_json`
  * existed, and the replay engine translating a recorded

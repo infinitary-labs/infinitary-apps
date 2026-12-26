@@ -813,7 +813,7 @@ export type RoutingPolicy = z.infer<typeof routingPolicySchema>;
  * 5 high = fixing bugs not yet reproduced/understood;
  * 6 medium = fixing bugs reproduced, understood, with a clear solution;
  * 7 low = simple config/docs/cosmetic work;
- * 8 unclear -> high.
+ * 8 unclear -> medium.
  * R10 adds retrieval -> low (FI3-1238; a how or why read from what is here since INF-1430), without changing R2/R7.
  */
 const DEFAULT_ROUTING_POLICY_VALUE: RoutingPolicy = {
@@ -830,7 +830,7 @@ const DEFAULT_ROUTING_POLICY_VALUE: RoutingPolicy = {
     implement: { grounded: "medium", ungrounded: "high" },
     fix: { grounded: "medium", ungrounded: "high" },
   },
-  unclearTier: "high",
+  unclearTier: "medium",
   escalationLadder: ["low", "medium", "high", "premium"],
   maxEscalations: 2,
   effort: { premium: "xhigh", high: "xhigh", medium: "medium", low: "medium" },

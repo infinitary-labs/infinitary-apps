@@ -9,7 +9,7 @@ import {
   remoteLoginWords,
 } from "@shared/remoteLogin";
 import { sshConnectionWords } from "@shared/sshConnection";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { claimedPort } from "../../../tests/helpers/claimedPort";
 import { connectClient } from "../../../tests/helpers/connectionClient";
 import { scratchDir, socketScratchDir } from "../../../tests/helpers/scratchDirs";
@@ -423,6 +423,7 @@ describe.runIf(SSH_SERVER_AVAILABLE)(
       await at.connection.close();
 
       const busy = createServer();
+      onTestFinished(() => void busy.close());
       await new Promise<void>((resolve) => busy.listen(at.port, "127.0.0.1", resolve));
       const again = at.connect();
       await again.settled();

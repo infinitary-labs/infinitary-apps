@@ -425,13 +425,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       const identity = devices.identityTag?.() ?? "";
       listed = { ...listed, key: `${listed.key}|${identity}`, identity };
     }
-    if (run && run.chosen !== listed.key) {
+    if (!run) run = await start(listed);
+    else if (run.chosen !== listed.key) {
       // Only the devices' listeners change (`listenChange`). Without the local
       // door, a run left listening nowhere is none.
       await run.listen(listed);
       if (!local && run.servers.length === 0) await stop(CONNECTION_CLOSE.closing);
     }
-    if (!run) run = await start(listed);
     controlOff.cutWhatTheListRefuses(run?.clients ?? [], known, cut, localYes);
     controlOff.tellOwnAbilities(run?.clients ?? [], known);
   };
@@ -473,6 +473,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     if (remoteOff()) {
       remoteEpoch++;
       for (const server of remoteServers) server.close();
+      if (run) run.chosen = null;
     }
     for (const socket of remoteSockets)
       if (remoteOff() || (networkOff() && socketRoute(socket) !== "here")) socket.destroy();
@@ -1372,10 +1373,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         );
       },
       listen: async (want) => {
-        const change = listenChange(listened, want);
+        const hadAny = held.size > 0;
+        held = new Map([...held].filter(([, server]) => server.listening));
+        const change = listenChange(listened && { ...listened, addresses: [...held.keys()] }, want);
         const kept = new Map([...held].filter(([address]) => change.keep.includes(address)));
         for (const [address, server] of held) if (!kept.has(address)) server.close();
-        const hadAny = held.size > 0;
         held = kept;
         listened = { addresses: change.keep, identity: want.identity };
         const show = () => {

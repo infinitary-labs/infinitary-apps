@@ -6,6 +6,7 @@ import {
   cardMediaFileName,
   cardPictureFileName,
   isPictureTaskId,
+  MAX_CARD_PICTURE_BYTES,
   parseCardMediaFileName,
   parseCardPictureFileName,
 } from "@shared/cardPictures";
@@ -24,7 +25,6 @@ import {
 } from "../forge/authorStory";
 import {
   keepContentFile,
-  MAX_CARD_PICTURE_BYTES,
   MAX_DEMO_BYTES,
   MAX_PICTURE_BYTES,
   type MediaProbe,

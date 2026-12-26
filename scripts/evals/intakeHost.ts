@@ -831,7 +831,6 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
           moment: task.shape?.side_effect_moment ?? null,
           momentTag: task.shape?.side_effect_tag ?? null,
           parent: task.parentId ? name(task.parentId) : null,
-          priority: task.priority,
           replacedBy: (() => {
             const by = host.tasks.graph.replacementOf(task.id);
             return by ? name(by) : null;

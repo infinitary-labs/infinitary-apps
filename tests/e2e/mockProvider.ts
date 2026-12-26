@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import {
   createServer,
   type IncomingHttpHeaders,
@@ -619,6 +620,7 @@ export async function startMockProvider(
     return start.answersFirst && answer ? [answer] : [];
   });
   let requestCount = 0;
+  const standIn = randomUUID().slice(0, 8);
   let failFirstmate = false;
   let cardFetchProbeHits = 0;
   const received: { body: string; headers: IncomingHttpHeaders; replyCheck: boolean }[] = [];
@@ -746,7 +748,7 @@ export async function startMockProvider(
               1;
           const calls = inOrder ? served.slice(0, 1) : served;
           const callId = (kind: "call" | "toolu", index: number) =>
-            scriptedCallId(kind, place.request, place.index + index);
+            scriptedCallId(kind, standIn, place.request, place.index + index);
           if (inOrder && spoken.length > 1)
             unsent.set(callId(anthropicMessages ? "toolu" : "call", 0), {
               calls: spoken.slice(1),

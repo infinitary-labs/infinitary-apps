@@ -1254,7 +1254,7 @@ describe("a task that runs on a computer that runs work", () => {
 
     const read = said(api.requests.at(-1));
     expect(read).toContain("state: in_progress");
-    expect(read).toContain("116807634269 verify / linux-checks — in_progress");
+    expect(read).toContain("116807634269,verify / linux-checks,in_progress");
     expect(read).toContain("The app watches this run every minute");
     expect(home.tasks.get("t-run")?.delivery?.runWatches).toEqual([
       expect.objectContaining({ runId, name: "release", failureSeen: false }),

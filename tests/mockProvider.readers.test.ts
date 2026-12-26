@@ -53,7 +53,7 @@ import {
   spawnedTaskOf,
   toolCallCount,
 } from "./e2e/providerRequest";
-import { asScripted, slowCommandLine } from "./e2e/scriptedView";
+import { asScripted, scriptedCallId, slowCommandLine } from "./e2e/scriptedView";
 import { firstmateTools } from "./helpers/firstmateTools";
 
 /** A chat-completions tool loop's two legs, as Pi sends them. */
@@ -1094,6 +1094,28 @@ describe("a slow app command's answer reaches the script that made the call", ()
         { role: "tool", text: "No checks yet." },
         { role: "tool", text: PREPARED },
         { role: "user", text: "Also name the base." },
+      ]);
+    });
+
+    // Intent: the same ask. A journey that opened the app again had its new call's answer read
+    // among the calls of before, so its script saw no answer and made the call again.
+    it("keeps a reopened app's call in its own turn, though its stand-in counts from one again", () => {
+      const legs: Leg[] = [
+        [{ command: CHECK, printed: answer("check", "No checks yet.") }],
+        [{ command: PREPARE, printed: answer("prepare", PREPARED) }],
+      ];
+      const kind = JSON.stringify(request(legs)).includes("toolu_") ? "toolu" : "call";
+      const body = JSON.parse(
+        JSON.stringify(request(legs))
+          .replaceAll(`${kind}_0_0`, scriptedCallId(kind, "0a1b2c3d", 1, 0))
+          .replaceAll(`${kind}_1_0`, scriptedCallId(kind, "4e5f6071", 1, 0)),
+      ) as { messages?: unknown[]; input?: unknown[] };
+      (body.messages ?? body.input)?.splice(2, 0, { role: "user", content: "Prepare it." });
+      const read = providerMessages(asScripted(JSON.stringify(body)));
+      expect(read.filter((message) => message.role !== "assistant")).toEqual([
+        { role: "tool", text: "No checks yet." },
+        { role: "user", text: "Prepare it." },
+        { role: "tool", text: PREPARED },
       ]);
     });
 

@@ -79,10 +79,20 @@ export function newestAnsweredCall(body: string): string | undefined {
     .findLast((event) => "result" in event && !followUps.has(event.id))?.id;
 }
 
-/** A scripted call's id: the request its script answered, then its place in that answer. */
-export const scriptedCallId = (kind: "call" | "toolu", request: number, index: number) =>
-  `${kind}_${request}_${index + 1}`;
-const batchOf = (id: string | undefined) => /^(?:call|toolu)_(\d+)_\d+$/.exec(id ?? "")?.[1];
+/**
+ * A scripted call's id: the stand-in that made it, the request its script
+ * answered, then its place in that answer. A journey that opens the app again
+ * starts another stand-in, which counts its requests from one over the same
+ * conversation, so the count alone would name two batches alike.
+ */
+export const scriptedCallId = (
+  kind: "call" | "toolu",
+  standIn: string,
+  request: number,
+  index: number,
+) => `${kind}_${standIn}-${request}_${index + 1}`;
+const batchOf = (id: string | undefined) =>
+  /^(?:call|toolu)_((?:[0-9a-f]{8}-)?\d+)_\d+$/.exec(id ?? "")?.[1];
 
 type WireRequest = { messages?: WireItem[]; input?: WireItem[] | string };
 

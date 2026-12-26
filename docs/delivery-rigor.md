@@ -1356,7 +1356,7 @@ The rows arrive ticked, the captain's pick on that plan ("Ticked: one click appr
 The click approves exactly the ticked checks, keeps one yes listing them and records the others declined; with no row ticked the card holds its approval and the core refuses it.
 A card holds checks, gaps or an effect, never a mix, and a list's card carries no script or field of its own, so the ticks are the captain's alone.
 A card's words name only the checks its request lists; the host never reads those words.
-Instead the panel and `emit_card`'s answer name each planned check left out: one that declares what it uses and holds no yes the captain keeps now (`checksLeftOut`).
+Instead the panel and `emit_card`'s answer name each planned check left out: one that declares what it uses, holds no yes the captain keeps now and has no gap the captain accepted (`checksLeftOut`).
 Naming them informs and refuses nothing.
 A computer still on a version without `checks` asks about one check per card, and one that has them refuses the list, in words saying so, while the first mate's computer is on such a version.
 A card that already asks the captain which account, model or option to use carries the check request on its default action, so the captain's pick or written-in answer with that click approves it, with no separate approval card.

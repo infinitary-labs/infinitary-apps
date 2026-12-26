@@ -73,6 +73,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneAnswer
 import com.getinfinitary.kit.PhoneBoard
+import com.getinfinitary.kit.PhoneCardLinks
 import com.getinfinitary.kit.PhoneIntent
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneRequest
@@ -264,7 +265,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(chip.name, style = PhoneFonts.mono.ownDirectionFromLeading(), color = if (pressed) palette.text else palette.secondary)
-                            chip.count?.let { Text(it.toString(), style = PhoneFonts.mono, color = palette.muted) }
+                            chip.count?.let { Text(PhoneCardLinks.number(it), style = PhoneFonts.mono, color = palette.muted) }
                         }
                     }
                 }
@@ -371,13 +372,13 @@ private fun GroupHeader(part: PhoneTaskList.Part, open: Boolean, toggle: () -> U
         Row(
             Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable(role = Role.Button, onClick = toggle).testTag("group-${part.id}")
                 .semantics {
-                    contentDescription = "${part.section.title}, ${part.count}"
+                    contentDescription = "${part.section.title}, ${PhoneCardLinks.number(part.count)}"
                     stateDescription = if (open) PhoneMessages.`phoneTasksGroupExpanded`() else PhoneMessages.`phoneTasksGroupCollapsed`()
                 },
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
         ) {
             Text(title, style = PhoneFonts.micro, color = palette.muted)
-            Text(part.count.toString(), style = PhoneFonts.micro, color = palette.muted, modifier = Modifier.weight(1f))
+            Text(PhoneCardLinks.number(part.count), style = PhoneFonts.micro, color = palette.muted, modifier = Modifier.weight(1f))
             Icon(if (open) PhoneIcons.chevronDown else PhoneIcons.chevronRight, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(14.dp))
         }
     } else {

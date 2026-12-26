@@ -249,4 +249,19 @@ struct PhoneRecordRulesTests {
         #expect(PhoneRecord.browserLineRead(taken) != PhoneRecord.browserLineRead(answering))
         #expect(PhoneRecord.browserLineRead(taken) == PhoneRecord.browserLineRead(try task(["updatedAt": updated + 60_000])))
     }
+
+    /// INF-17522: in Arabic the running turn's length was in Latin digits whatever the region, beside ages in the region's
+    /// own. Each length is in the digits the phone's region writes, as on the desktop: Egypt's Arabic ones and the
+    /// Emirates' Latin ones. The package's tests word them in English, so only the digits differ.
+    @Test func writesLengthsInTheRegionsDigits() {
+        let minute = 60_000.0
+        for (region, elapsed, checks) in [
+            ("ar_EG", ["٤٢s", "٣m ٠٥s", "١h ٠٧m"], "١h ٠٥m"),
+            ("ar_AE", ["42s", "3m 05s", "1h 07m"], "1h 05m"),
+        ] {
+            let locale = Locale(identifier: region)
+            #expect([42_000, 185_000, 67 * minute].map { PhoneRecord.elapsed($0, locale: locale) } == elapsed)
+            #expect(PhoneFormats.checksDuration(65 * minute, locale: locale) == checks)
+        }
+    }
 }

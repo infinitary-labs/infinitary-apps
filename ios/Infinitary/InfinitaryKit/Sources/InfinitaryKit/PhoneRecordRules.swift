@@ -308,7 +308,7 @@ public enum PhoneRecord {
             guidance = task.outcomeSummary.flatMap { $0.isEmpty ? nil : $0 } ?? PhoneMessages.phoneRecordAttentionPausedGuidance()
         } else if task.status == "open", let children = task.children, children.total > 0 {
             title = PhoneMessages.phoneRecordPartsDo(count: children.total)
-            guidance = PhoneMessages.phoneRecordPartsProgress(closed: String(children.closed), open: String(children.total - children.closed))
+            guidance = PhoneMessages.phoneRecordPartsProgress(closed: PhoneCardLinks.number(children.closed), open: PhoneCardLinks.number(children.total - children.closed))
         }
         let waits = attentionWaits(task)
         if !waits.isEmpty {
@@ -619,12 +619,12 @@ public enum PhoneRecord {
     }
 
     /// How long the turn has run: `42s`, `3m 05s`, `1h 07m`.
-    public static func elapsed(_ ms: Double) -> String {
+    public static func elapsed(_ ms: Double, locale: Locale = PhoneFormats.locale) -> String {
         let seconds = max(0, Int((ms / 1000).rounded(.down)))
-        if seconds < 60 { return PhoneMessages.phoneRecordElapsedSeconds(seconds: String(seconds)) }
+        if seconds < 60 { return PhoneMessages.phoneRecordElapsedSeconds(seconds: PhoneFormats.whole(seconds, locale: locale)) }
         let minutes = seconds / 60
-        if minutes < 60 { return PhoneMessages.phoneRecordElapsedMinutes(minutes: String(minutes), seconds: String(format: "%02d", seconds % 60)) }
-        return PhoneMessages.phoneRecordElapsedHours(hours: String(minutes / 60), minutes: String(format: "%02d", minutes % 60))
+        if minutes < 60 { return PhoneMessages.phoneRecordElapsedMinutes(minutes: PhoneFormats.whole(minutes, locale: locale), seconds: PhoneFormats.whole(seconds % 60, digits: 2, locale: locale)) }
+        return PhoneMessages.phoneRecordElapsedHours(hours: PhoneFormats.whole(minutes / 60, locale: locale), minutes: PhoneFormats.whole(minutes % 60, digits: 2, locale: locale))
     }
 }
 

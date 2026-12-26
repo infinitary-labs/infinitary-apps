@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.kit.PhoneCardLinks
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneSession
 import com.getinfinitary.kit.PhoneTask
@@ -249,7 +250,7 @@ private fun Parts(program: PhoneTask, tasks: List<PhoneTask>, labels: Int, show:
         FactRow(PhoneMessages.`crewSummaryParts`(), labels) {
             Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(
-                    PhoneMessages.`crewPartsCount`(`finished` = finished.toString(), `running` = running.size.toString(), `waiting` = waiting.toString()),
+                    PhoneMessages.`crewPartsCount`(`finished` = PhoneCardLinks.number(finished), `running` = PhoneCardLinks.number(running.size), `waiting` = PhoneCardLinks.number(waiting)),
                     style = PhoneFonts.subheadline, color = palette.secondary, modifier = Modifier.testTag("crew-program-counts"),
                 )
                 Row(Modifier.fillMaxWidth().height(3.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(2.dp)) {

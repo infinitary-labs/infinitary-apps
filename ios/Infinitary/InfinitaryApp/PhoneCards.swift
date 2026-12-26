@@ -568,7 +568,7 @@ struct PhoneCards<Content: View>: View {
                 .frame(width: 0, height: 0)
         }
     }
-    private var pagerLabel: String { past != nil ? PhoneMessages.phoneCardsPagerPast() : PhoneMessages.phoneCardsPagerPosition(position: String(visibleIndex + 1), total: String(visibleStack.count)) }
+    private var pagerLabel: String { past != nil ? PhoneMessages.phoneCardsPagerPast() : PhoneMessages.phoneCardsPagerPosition(position: PhoneCardLinks.number(visibleIndex + 1), total: PhoneCardLinks.number(visibleStack.count)) }
     private var fresh: [PhoneCard] {
         visibleStack.filter { $0.id != card?.id && !hasSeen($0) }
     }

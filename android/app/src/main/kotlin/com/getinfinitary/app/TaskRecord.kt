@@ -88,6 +88,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.getinfinitary.kit.PhoneAnswer
+import com.getinfinitary.kit.PhoneCardLinks
 import com.getinfinitary.kit.PhoneCrew
 import com.getinfinitary.kit.PhoneCrewLive
 import com.getinfinitary.kit.PhoneIntent
@@ -437,7 +438,7 @@ internal fun Tabs(tabs: List<PhoneRecord.Tab>, shown: String, pick: (String) -> 
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Text(tab.label, style = PhoneFonts.subheadline, color = if (on) palette.text else palette.secondary)
-                tab.count?.let { Text(it.toString(), style = PhoneFonts.mono, color = palette.muted) }
+                tab.count?.let { Text(PhoneCardLinks.number(it), style = PhoneFonts.mono, color = palette.muted) }
             }
         }
     }
@@ -477,7 +478,7 @@ internal fun InfoContent(session: PhoneSession, task: PhoneTask, now: Double, op
         task.blocks?.takeIf { it.isNotEmpty() }?.let { Fact(PhoneMessages.`phoneRecordHoldsUp`(), "task-record-holds-up") { Keys(it, openKey) } }
         task.children?.takeIf { it.total > 0 }?.let { children ->
             Fact(PhoneMessages.`phoneRecordParts`(), "task-record-parts") {
-                Text(PhoneMessages.`phoneRecordPartsClosed`(`closed` = children.closed.toString(), `total` = children.total.toString()), style = PhoneFonts.callout, color = palette.text)
+                Text(PhoneMessages.`phoneRecordPartsClosed`(`closed` = PhoneCardLinks.number(children.closed), `total` = PhoneCardLinks.number(children.total)), style = PhoneFonts.callout, color = palette.text)
             }
         }
         val fold = PhoneRecord.wordsFoldName(task)
@@ -591,7 +592,7 @@ private fun Progress(plan: PhoneTask.Plan, taskId: String, now: Double) {
     val counts = PhoneTaskFacts.planCounts(plan.items)
     val fold = if (earlier) null else PhoneTaskFacts.foldPlan(plan.items) { it.state }
     Fact(PhoneMessages.`phoneRecordProgress`(), "task-record-progress") {
-        Text(PhoneMessages.`phoneRecordPlanCount`(`done` = counts.done.toString(), `total` = counts.total.toString()),
+        Text(PhoneMessages.`phoneRecordPlanCount`(`done` = PhoneCardLinks.number(counts.done), `total` = PhoneCardLinks.number(counts.total)),
             style = PhoneFonts.micro, color = palette.muted, modifier = Modifier.testTag("task-record-plan-count"))
         fold?.let { (folded, _) -> ShowEarlier(folded.size, "task-record-plan-earlier") { earlier = true } }
         for (item in fold?.second ?: plan.items) {
@@ -615,7 +616,7 @@ private fun Progress(plan: PhoneTask.Plan, taskId: String, now: Double) {
 @Composable
 private fun ShowEarlier(count: Int, tag: String, show: () -> Unit) {
     Text(
-        PhoneMessages.`phoneRecordShowEarlier`(`count` = count.toString()), style = PhoneFonts.caption, color = LocalPalette.current.secondary,
+        PhoneMessages.`phoneRecordShowEarlier`(`count` = PhoneCardLinks.number(count)), style = PhoneFonts.caption, color = LocalPalette.current.secondary,
         modifier = Modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClick = show).wrapContentHeight(Alignment.CenterVertically).testTag(tag),
     )
 }
@@ -783,7 +784,7 @@ private fun ActivityRow(row: PhoneTask.ActivityRow, whole: String?, now: Double,
                 )
             }
             if (folds) {
-                if (folded.isNotEmpty()) Text("+${folded.size}", style = PhoneFonts.micro.ownDirection(), color = palette.muted)
+                if (folded.isNotEmpty()) Text("+${PhoneCardLinks.number(folded.size)}", style = PhoneFonts.micro.ownDirection(), color = palette.muted)
                 Text(if (open) "▾" else "▸", style = PhoneFonts.caption, color = palette.muted)
             }
         }

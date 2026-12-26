@@ -163,7 +163,7 @@ struct PhoneTaskRecord: View {
                         .overlay(alignment: .bottom) { if current { Rectangle().fill(PhoneTheme.accent).frame(height: 2) } }
                         .contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel(item.label)
-                    .accessibilityValue(item.count.map { "\($0)" } ?? "")
+                    .accessibilityValue(item.count.map { PhoneCardLinks.number($0) } ?? "")
                     .accessibilityAddTraits(current ? .isSelected : []).accessibilityIdentifier("record-tab-\(item.id)")
                     .id(item.id)
             }
@@ -235,7 +235,7 @@ struct PhoneTaskRecord: View {
         if !task.blockedBy.isEmpty { row(PhoneMessages.phoneRecordWaitsOn(), id: "task-record-waits-on") { keys(task.blockedBy) } }
         if let blocks = task.blocks, !blocks.isEmpty { row(PhoneMessages.phoneRecordHoldsUp(), id: "task-record-holds-up") { keys(blocks) } }
         if let children = task.children, children.total > 0 {
-            row(PhoneMessages.phoneRecordParts(), id: "task-record-parts") { Text(PhoneMessages.phoneRecordPartsClosed(closed: String(children.closed), total: String(children.total))).foregroundStyle(PhoneTheme.text) }
+            row(PhoneMessages.phoneRecordParts(), id: "task-record-parts") { Text(PhoneMessages.phoneRecordPartsClosed(closed: PhoneCardLinks.number(children.closed), total: PhoneCardLinks.number(children.total))).foregroundStyle(PhoneTheme.text) }
         }
     }
 
@@ -320,9 +320,9 @@ struct PhoneTaskRecord: View {
         let fold = planEarlier ? nil : PhoneTaskFacts.foldPlan(plan.items, state: \.state)
         return row(PhoneMessages.phoneRecordProgress(), id: "task-record-progress") {
             VStack(alignment: .leading, spacing: 6) {
-                Text(PhoneMessages.phoneRecordPlanCount(done: String(counts.done), total: String(counts.total))).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
+                Text(PhoneMessages.phoneRecordPlanCount(done: PhoneCardLinks.number(counts.done), total: PhoneCardLinks.number(counts.total))).font(PhoneFont.micro).foregroundStyle(PhoneTheme.muted)
                 if let fold {
-                    Button(PhoneMessages.phoneRecordShowEarlier(count: String(fold.folded.count))) { planEarlier = true }.buttonStyle(.plain)
+                    Button(PhoneMessages.phoneRecordShowEarlier(count: PhoneCardLinks.number(fold.folded.count))) { planEarlier = true }.buttonStyle(.plain)
                         .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).frame(minHeight: 44)
                 }
                 ForEach(Array((fold?.rest ?? plan.items).enumerated()), id: \.offset) { _, item in
@@ -494,7 +494,7 @@ struct PhoneTaskRecord: View {
             let now = clock.date.timeIntervalSince1970 * 1000
             VStack(alignment: .leading, spacing: PhoneTheme.space3) {
                 if earlier > 0 && !activityEarlier {
-                    Button(PhoneMessages.phoneRecordShowEarlier(count: String(earlier))) { activityEarlier = true }.buttonStyle(.plain)
+                    Button(PhoneMessages.phoneRecordShowEarlier(count: PhoneCardLinks.number(earlier))) { activityEarlier = true }.buttonStyle(.plain)
                         .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary).frame(minHeight: 44)
                         .accessibilityIdentifier("record-activity-earlier")
                 }

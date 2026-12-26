@@ -343,7 +343,7 @@ object PhoneRecord {
             guidance = task.outcomeSummary?.takeIf { it.isNotEmpty() } ?: PhoneMessages.phoneRecordAttentionPausedGuidance()
         } else if (task.status == "open" && children != null && children.total > 0) {
             title = PhoneMessages.phoneRecordPartsDo(count = children.total)
-            guidance = PhoneMessages.phoneRecordPartsProgress(closed = children.closed.toString(), open = (children.total - children.closed).toString())
+            guidance = PhoneMessages.phoneRecordPartsProgress(closed = PhoneCardLinks.number(children.closed), open = PhoneCardLinks.number(children.total - children.closed))
         }
         val waits = attentionWaits(task)
         if (waits.isNotEmpty()) {
@@ -684,10 +684,10 @@ object PhoneRecord {
     /** How long the turn has run: `42s`, `3m 05s`, `1h 07m`. */
     fun elapsed(ms: Double): String {
         val seconds = max(0L, floor(ms / 1000).toLong())
-        if (seconds < 60) return PhoneMessages.phoneRecordElapsedSeconds(seconds = seconds.toString())
+        if (seconds < 60) return PhoneMessages.phoneRecordElapsedSeconds(seconds = PhoneFormats.whole(seconds))
         val minutes = seconds / 60
-        if (minutes < 60) return PhoneMessages.phoneRecordElapsedMinutes(minutes = minutes.toString(), seconds = (seconds % 60).toString().padStart(2, '0'))
-        return PhoneMessages.phoneRecordElapsedHours(hours = (minutes / 60).toString(), minutes = (minutes % 60).toString().padStart(2, '0'))
+        if (minutes < 60) return PhoneMessages.phoneRecordElapsedMinutes(minutes = PhoneFormats.whole(minutes), seconds = PhoneFormats.whole(seconds % 60, digits = 2))
+        return PhoneMessages.phoneRecordElapsedHours(hours = PhoneFormats.whole(minutes / 60), minutes = PhoneFormats.whole(minutes % 60, digits = 2))
     }
 
     /** The status with another reason beside its word, as the iPhone's `Status.with(reason:)`. */

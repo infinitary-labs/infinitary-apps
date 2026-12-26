@@ -149,7 +149,7 @@ struct PhoneCrewSummary: View {
             VStack(alignment: .leading, spacing: 0) {
                 factRow(PhoneMessages.crewSummaryParts()) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(PhoneMessages.crewPartsCount(finished: String(finished), running: String(running.count), waiting: String(waiting)))
+                        Text(PhoneMessages.crewPartsCount(finished: PhoneCardLinks.number(finished), running: PhoneCardLinks.number(running.count), waiting: PhoneCardLinks.number(waiting)))
                             .accessibilityIdentifier("crew-program-counts")
                         GeometryReader { geometry in
                             let shares = [("finished", finished), ("running", running.count), ("waiting", waiting)].filter { $0.1 > 0 }

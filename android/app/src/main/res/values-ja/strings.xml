@@ -4969,6 +4969,7 @@
     <string name="placeAs">\u0020%1$s として</string>
     <string name="placeChose">自動は %1$s を選びました。このプロジェクトを実行でき、開始する余裕がありました。</string>
     <string name="placeChoseBeside">自動は %1$s を選びました。このプロジェクトを実行でき、開始する余裕がありました。これにより、モデルの優先順位を変えずに、このタスクを元になったタスク %2$s のそばに置きました。</string>
+    <string name="placeChoseOneTask">自動は %1$s を選びました。このプロジェクトを実行できます。macOS のメモリが不足している間、そこで開始するタスクは一度に 1 件です。</string>
     <string name="placeDirectedAwayWait">方針どおり %1$s が戻るのを待っています:「%2$s」。既存の作業は始まった場所に残ります。</string>
     <string name="placeDirectedChose">自動は方針「%2$s」に従って %1$s を選びました。</string>
     <string name="placeDirectedHoldWait">方針で %1$s が引き受けられるようになるまで待っています:「%2$s」。既存の作業は始まった場所に残ります。</string>
@@ -5006,6 +5007,7 @@
     <string name="placeNamedModelWait">頼んだモデル %1$s をサインインで使えるコンピューターを待っています。既存の作業は始まった場所に残ります。</string>
     <string name="placeOn">\u0020%1$s で</string>
     <string name="placeOnOther">別のコンピューターで</string>
+    <string name="placeOneTaskWait">ほかのタスクの作業が終わるのを待っています。macOS のメモリが不足している間、開始するタスクは一度に 1 件です。既存の作業は始まった場所に残ります。</string>
     <string name="placeOther">別のコンピューター</string>
     <string name="placePickedAwayWait">%1$s が戻るのを待っています。判断用モデルがあなたの方針を読んで選びました。既存の作業は始まった場所に残ります。</string>
     <string name="placePickedChose">自動は %1$s を選びました。判断用モデルがあなたの方針を読んで決めました。</string>

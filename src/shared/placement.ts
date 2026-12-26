@@ -229,6 +229,12 @@ export const placementSnapshotSchema = z.object({
       direction: directionChangeTextSchema.optional(),
     })
     .optional(),
+  /**
+   * The chosen Mac was short on memory and took this start as its one task
+   * at a time (docs/routing.md, "Requirements and defaults"); absent when it
+   * had room.
+   */
+  oneTask: z.literal(true).optional(),
   demand: demandSchema,
   model: modelSchema,
   acceptedFallback: z.boolean(),
@@ -289,7 +295,7 @@ export type CommittedPlacement = z.infer<typeof committedPlacementSchema>;
 
 type PlacementReasonOf = Pick<
   PlacementSnapshot,
-  "computerId" | "computerName" | "basis" | "picked"
+  "computerId" | "computerName" | "basis" | "picked" | "oneTask"
 >;
 
 /**
@@ -307,6 +313,7 @@ export function placementReasonSaid(snapshot: PlacementReasonOf): Said {
     return snapshot.picked.source
       ? said("placePickedChoseBy", { computer, model: snapshot.picked.source })
       : said("placePickedChose", { computer });
+  if (snapshot.oneTask) return said("placeChoseOneTask", { computer });
   return snapshot.basis
     ? said("placeChoseBeside", { computer, task: snapshot.basis.taskKey })
     : said("placeChose", { computer });
@@ -381,6 +388,8 @@ export function placementSourceHomeWait(task: string, computer: string): Placeme
 }
 /** Room on the computers that could take a task, all of it set aside for other tasks that are starting. */
 export const HELD_ROOM_WAIT = waitSaid("room", saidPart("placeHeldRoomWait"));
+/** A Mac short on memory takes one task at a time, and a crewmate is at work or starting there. */
+export const ONE_TASK_ROOM_WAIT = waitSaid("room", saidPart("placeOneTaskWait"));
 /*
  * A wait names the computer it waits for by its name, or by null for this
  * computer. A wait's fact fills another fact's blank (`placeTaskWait`), so
@@ -559,6 +568,8 @@ export type PlacementWaitRow = {
   restarting?: true | undefined;
   /** Its own room before pending starts are taken off; null when unknown. */
   capacity: PlacementDemand | null;
+  /** A Mac short on memory whose one task at a time is taken (`PlacementEvaluation.oneTaskTaken`). */
+  oneTaskTaken?: true | undefined;
   /** When the hours it takes work the app places next open, for a row refused as `outside-hours`. */
   opensAt?: number | undefined;
 };
@@ -588,8 +599,8 @@ function spareWait(cpu: boolean, memory: boolean, held: boolean): PlacementWait 
  * model when a computer that could otherwise take the task was refused only
  * for its model and none waits only for room. Otherwise the check that
  * refused the computers that could take it but for room: its own spare
- * processing capacity or memory, or only the room set aside for other tasks
- * that are starting. With no such computer, each computer's own reasons.
+ * processing capacity or memory, a Mac short on memory that takes one task at
+ * a time, or only the room set aside for other tasks that are starting. With no such computer, each computer's own reasons.
  */
 export function placementWait(
   rows: readonly PlacementWaitRow[],
@@ -604,6 +615,7 @@ export function placementWait(
     const reasons = rejections[index] ?? [];
     return reasons.length > 0 && reasons.every((reason) => BUSY_REJECTIONS.includes(reason));
   });
+  if (busy.some((row) => row.oneTaskTaken)) return ONE_TASK_ROOM_WAIT;
   if (busy.length > 0) {
     // Short on its own reading, or short only once other starts' room is taken off.
     const short = new Set<PlacementRejection>();

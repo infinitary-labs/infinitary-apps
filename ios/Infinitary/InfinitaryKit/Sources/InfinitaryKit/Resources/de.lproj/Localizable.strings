@@ -4450,6 +4450,7 @@
 "placeAs" = "als %1$@";
 "placeChose" = "Automatisch hat die Aufgabe %1$@ zugewiesen: Dort läuft dieses Projekt, und es gab Platz zum Starten.";
 "placeChoseBeside" = "Automatisch hat die Aufgabe %1$@ zugewiesen: Dort läuft dieses Projekt, und es gab Platz zum Starten. So blieb die Aufgabe bei ihrer Grundlage %2$@, ohne die Modellpräferenz zu ändern.";
+"placeChoseOneTask" = "Automatisch hat die Aufgabe %1$@ zugewiesen: Dort läuft dieses Projekt. Solange macOS wenig Arbeitsspeicher hat, startet dort immer nur eine Aufgabe.";
 "placeDirectedAwayWait" = "Wartet, bis %1$@ zurück ist, wie deine dauerhafte Vorgabe sagt: „%2$@“. Bestehende Arbeit bleibt, wo sie begonnen hat.";
 "placeDirectedChose" = "Automatisch hat die Aufgabe %1$@ zugewiesen, nach deiner dauerhaften Vorgabe „%2$@“.";
 "placeDirectedHoldWait" = "Wartet, bis deine dauerhafte Vorgabe %1$@ die Aufgabe erlaubt: „%2$@“. Bestehende Arbeit bleibt, wo sie begonnen hat.";
@@ -4487,6 +4488,7 @@
 "placeNamedModelWait" = "Wartet auf einen Computer, dessen Anmeldungen %1$@ anbieten – das Modell, um das du gebeten hast. Bestehende Arbeit bleibt, wo sie begonnen hat.";
 "placeOn" = "auf %1$@";
 "placeOnOther" = "auf dem anderen Computer";
+"placeOneTaskWait" = "Wartet, solange eine andere Aufgabe arbeitet: Wenn macOS wenig Arbeitsspeicher hat, startet immer nur eine Aufgabe. Bestehende Arbeit bleibt, wo sie begonnen hat.";
 "placeOther" = "Der andere Computer";
 "placePickedAwayWait" = "Wartet, bis %1$@ wieder erreichbar ist: Das Entscheidungsmodell hat diesen Computer nach deinen dauerhaften Vorgaben gewählt. Bestehende Arbeit bleibt, wo sie begonnen hat.";
 "placePickedChose" = "Automatisch hat die Aufgabe %1$@ zugewiesen: Das Entscheidungsmodell hat sich nach deinen dauerhaften Vorgaben dafür entschieden.";

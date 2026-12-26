@@ -4450,6 +4450,7 @@
 "placeAs" = "jako %1$@";
 "placeChose" = "Režim „Automaticky“ vybral %1$@: může spustit tento projekt a měl volnou kapacitu ke spuštění.";
 "placeChoseBeside" = "Režim „Automaticky“ vybral %1$@: může spustit tento projekt a měl volnou kapacitu ke spuštění. Úkol tak zůstal u svého výchozího úkolu %2$@, aniž by se změnila preference modelu.";
+"placeChoseOneTask" = "Režim „Automaticky“ vybral %1$@: může spustit tento projekt. Dokud má macOS málo paměti, spouští se tam vždy jen jeden úkol.";
 "placeDirectedAwayWait" = "Čeká, až se počítač %1$@ vrátí, jak říká vaše trvalá zásada: „%2$@“. Rozpracovaná práce zůstává tam, kde začala.";
 "placeDirectedChose" = "Režim „Automaticky“ vybral %1$@ podle vaší trvalé zásady „%2$@“.";
 "placeDirectedHoldWait" = "Čeká, až vaše trvalá zásada dovolí, aby ho převzal počítač %1$@: „%2$@“. Rozpracovaná práce zůstává tam, kde začala.";
@@ -4487,6 +4488,7 @@
 "placeNamedModelWait" = "Čeká na počítač, jehož přihlášení obslouží vámi požadovaný model %1$@. Rozpracovaná práce zůstává tam, kde začala.";
 "placeOn" = "na počítači %1$@";
 "placeOnOther" = "na druhém počítači";
+"placeOneTaskWait" = "Čeká, dokud pracuje jiný úkol: když má macOS málo paměti, spouští se vždy jen jeden úkol. Rozpracovaná práce zůstává tam, kde začala.";
 "placeOther" = "Druhý počítač";
 "placePickedAwayWait" = "Čeká, až se počítač %1$@ vrátí: vybral ho model pro rozhodování podle vašich trvalých zásad. Rozpracovaná práce zůstává tam, kde začala.";
 "placePickedChose" = "Režim „Automaticky“ vybral %1$@: vybral ho model pro rozhodování podle vašich trvalých zásad.";

@@ -152,12 +152,19 @@ export type PlacementEvaluation = {
   remaining: PlacementDemand | null;
   /** Headroom in units of this task's demand; the limiting resource wins. */
   score: number | null;
+  /**
+   * A Mac too short on memory for this task that would still take it, one
+   * task at a time, but for a crewmate at work or a start set aside there.
+   */
+  oneTaskTaken?: true;
 };
 
 export type PlacementDecision = {
   status: "chosen" | "waiting";
   /** Present only on chosen, since null itself names the home. */
   chosen?: { computerId: string | null; model: RoutePreview; physicalComputerId: string };
+  /** The chosen Mac is short on memory and takes this start as its one task at a time. */
+  oneTask?: true;
   /** True only when locality changed the ordinary room/tie-break winner. */
   basisPreferred: boolean;
   /**
@@ -179,6 +186,13 @@ export function evaluatePlacement(input: {
   requirements: ResolvedPlacementRequirements;
   candidates: readonly PlacementCandidate[];
   reservations: readonly PlacementReservation[];
+  /**
+   * The physical computer of each crewmate turn starting or running now,
+   * whether the app placed the task or a person named the computer. Null is
+   * a turn on a computer not identified yet, which may be any of these Macs.
+   * Absent, nobody read it, and no Mac short on memory takes a start.
+   */
+  atWork?: readonly (string | null)[];
   /** Explicit task/parent/review/local-only binding, resolved by the existing owner. */
   boundComputer?: { computerId: string | null };
   /**
@@ -326,17 +340,28 @@ export function evaluatePlacement(input: {
     if (candidate.remaining.memoryBytes < requirements.demand.memoryBytes)
       candidate.rejections.push("memory-busy");
   }
-  const ranked = compatible
-    .filter((candidate) => candidate.rejections.length === 0)
-    .sort((a, b) => {
-      const capacity = (b.score ?? 0) - (a.score ?? 0);
-      if (capacity) return capacity;
-      // Stable independent of input order; no home-fallback or home preference.
-      const aKey = a.computerId ?? "";
-      const bKey = b.computerId ?? "";
-      return aKey < bKey ? -1 : aKey > bKey ? 1 : 0;
-    });
-  const picked = pickOutcome(evaluations, input.pick);
+  const ranked = compatible.filter((candidate) => candidate.rejections.length === 0).sort(byRoom);
+  const { atWork } = input;
+  const oneTaskMacs = atWork ? macsBelowCritical(input.candidates) : new Set<string>();
+  // Refused for memory, and perhaps for a better model elsewhere, which only a pick passes.
+  const quiet = new Set<PlacementEvaluation>();
+  for (const row of evaluations) {
+    const id = row.physicalComputerId;
+    if (!id || !oneTaskMacs.has(id)) continue;
+    const refused = waitRejections(row.rejections);
+    if (
+      !refused.includes("memory-busy") ||
+      !refused.every((each) => each === "memory-busy" || each === "model-preferred-elsewhere")
+    )
+      continue;
+    if (atWork?.includes(null) || atWork?.includes(id) || reservations?.has(id)) {
+      // Room only set aside for other starts keeps its own wait.
+      if (row.capacity && row.capacity.memoryBytes < requirements.demand.memoryBytes)
+        row.oneTaskTaken = true;
+    } else if (!row.rejections.includes("project-unknown")) quiet.add(row);
+  }
+  const oneTask = [...quiet].filter((row) => row.rejections.length === 1).sort(byRoom);
+  const picked = pickOutcome(evaluations, input.pick, quiet);
   if (picked === "wait")
     return {
       status: "waiting",
@@ -345,17 +370,20 @@ export function evaluatePlacement(input: {
       requirements,
       candidates: evaluations,
     };
+  // A Mac short on memory is compared only when no computer has room.
+  const admitted = ranked.length > 0 ? ranked : oneTask;
   const besideBasis = input.basisComputer
-    ? ranked.find((candidate) => candidate.computerId === input.basisComputer?.computerId)
+    ? admitted.find((candidate) => candidate.computerId === input.basisComputer?.computerId)
     : undefined;
   const pickedRow =
     picked === "start"
       ? evaluations.find((candidate) => candidate.computerId === input.pick?.computerId)
       : undefined;
-  const chosen = pickedRow ?? besideBasis ?? ranked[0];
+  const chosen = pickedRow ?? besideBasis ?? admitted[0];
   return {
     status: chosen ? "chosen" : "waiting",
-    basisPreferred: !pickedRow && chosen !== ranked[0],
+    ...(chosen && quiet.has(chosen) ? { oneTask: true as const } : {}),
+    basisPreferred: !pickedRow && chosen !== admitted[0],
     ...(picked ? { picked } : {}),
     ...(chosen?.model && chosen.physicalComputerId
       ? {
@@ -369,6 +397,41 @@ export function evaluatePlacement(input: {
     requirements,
     candidates: evaluations,
   };
+}
+
+/** The most room first, then the most processors where memory decides nothing. */
+function byRoom(a: PlacementEvaluation, b: PlacementEvaluation): number {
+  const capacity = (b.score ?? 0) - (a.score ?? 0);
+  if (capacity) return capacity;
+  const short = a.rejections.includes("memory-busy") && b.rejections.includes("memory-busy");
+  const processors = short ? (b.remaining?.cpu ?? 0) - (a.remaining?.cpu ?? 0) : 0;
+  if (processors) return processors;
+  // Stable independent of input order; no home-fallback or home preference.
+  const aKey = a.computerId ?? "";
+  const bKey = b.computerId ?? "";
+  return aKey < bKey ? -1 : aKey > bKey ? 1 : 0;
+}
+
+/**
+ * The Macs that take one task at a time while memory shows no room (outside
+ * request #929): macOS warns when it starts compressing, not when nothing
+ * more can start. Every current reading of the physical computer must say
+ * normal or warning, so another user's critical or unread level there keeps
+ * it out, as Linux and Windows, which report no such level, are.
+ */
+function macsBelowCritical(candidates: readonly PlacementCandidate[]): Set<string> {
+  const below = new Set<string>();
+  const out = new Set<string>();
+  for (const { inReach, workEnabled, physicalComputerId, system, resources } of candidates) {
+    if (!inReach || !workEnabled || !physicalComputerId) continue;
+    if (resourceRejection(resources) || resources.status !== "fresh") continue;
+    const pressure = resources.observation.memory.memoryPressure;
+    (system === "macos" && (pressure === "normal" || pressure === "warning") ? below : out).add(
+      physicalComputerId,
+    );
+  }
+  for (const id of out) below.delete(id);
+  return below;
 }
 
 /** What only room decides: a pick starts or waits through these. */
@@ -386,10 +449,15 @@ export function pickable(evaluation: Pick<PlacementEvaluation, "rejections">): b
   return evaluation.rejections.every((rejection) => PICK_ROOM.includes(rejection));
 }
 
-/** How a pick decides now, from the picked computer's own checks; undefined when it no longer can. */
+/**
+ * How a pick decides now, from the picked computer's own checks; undefined
+ * when it no longer can. `quiet` holds the Macs short on memory that take
+ * one task now, which is room enough for a wait pick.
+ */
 function pickOutcome(
   evaluations: readonly PlacementEvaluation[],
   pick: { computerId: string | null; mode: "start" | "wait" | "hold" } | undefined,
+  quiet: ReadonlySet<PlacementEvaluation>,
 ): "start" | "wait" | undefined {
   if (!pick) return undefined;
   // A hold never starts anything, even once the computer it names is gone:
@@ -398,7 +466,8 @@ function pickOutcome(
   const row = evaluations.find((candidate) => candidate.computerId === pick.computerId);
   if (!row) return undefined;
   if (pick.mode === "start") return pickable(row) ? "start" : undefined;
-  const busy = row.rejections.some((each) => each === "cpu-busy" || each === "memory-busy");
+  const busy =
+    !quiet.has(row) && row.rejections.some((each) => each === "cpu-busy" || each === "memory-busy");
   if (pickable(row)) return busy ? "wait" : "start";
   // Out of reach, nothing about it can be read: the pick waits for it to come back.
   return row.rejections.includes("out-of-reach") ? "wait" : undefined;

@@ -60,3 +60,27 @@ export async function replayMemoryWithRoom(app: LaunchedApp): Promise<void> {
     process.getSystemMemoryInfo = () => ({ ...reading }) as Electron.SystemMemoryInfo;
   }, recorded());
 }
+
+/**
+ * A 64 GiB Mac mini's reading in KiB from the moment macOS warned about its
+ * memory, kept with a start in the task record: almost no page free, and a
+ * file cache that Automatic does not count at that level.
+ */
+const SHORT = { total: 67_108_864, free: 101_616, fileBacked: 9_330_640, purgeable: 0 };
+
+/**
+ * Override the isolated Electron process's memory input with the recorded
+ * reading of a Mac short on memory, and answer it in the reading's bytes.
+ * The level itself is the launch's `INFINITARY_MEMORY_PRESSURE`.
+ */
+export async function replayMemoryShort(app: LaunchedApp): Promise<Record<string, number>> {
+  await app.app.evaluate((_, reading) => {
+    process.getSystemMemoryInfo = () => ({ ...reading }) as Electron.SystemMemoryInfo;
+  }, SHORT);
+  return {
+    totalBytes: SHORT.total * 1024,
+    freeBytes: SHORT.free * 1024,
+    purgeableBytes: SHORT.purgeable * 1024,
+    fileBackedBytes: SHORT.fileBacked * 1024,
+  };
+}

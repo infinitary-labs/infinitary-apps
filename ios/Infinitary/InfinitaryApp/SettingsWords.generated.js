@@ -30213,6 +30213,12 @@ ${events}` : prompt;
       /** The standing direction that decided, on one line (`directionQuote`). */
       direction: directionChangeTextSchema.optional()
     }).optional(),
+    /**
+     * The chosen Mac was short on memory and took this start as its one task
+     * at a time (docs/routing.md, "Requirements and defaults"); absent when it
+     * had room.
+     */
+    oneTask: literal(true).optional(),
     demand: demandSchema,
     model: modelSchema,
     acceptedFallback: boolean(),

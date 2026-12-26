@@ -5313,6 +5313,7 @@
     <string name="placeAs">como %1$s</string>
     <string name="placeChose">Automático eligió %1$s: puede ejecutar este proyecto y tenía espacio para empezar.</string>
     <string name="placeChoseBeside">Automático eligió %1$s: puede ejecutar este proyecto y tenía espacio para empezar. Así la tarea quedó junto a su base, %2$s, sin cambiar la preferencia de modelo.</string>
+    <string name="placeChoseOneTask">Automático eligió %1$s: puede ejecutar este proyecto. Allí empieza una tarea a la vez mientras macOS tiene poca memoria.</string>
     <string name="placeDirectedAwayWait">Esperando a que %1$s vuelva, como dice tu directriz permanente: «%2$s». El trabajo existente se queda donde empezó.</string>
     <string name="placeDirectedChose">Automático eligió %1$s, siguiendo tu directriz permanente «%2$s».</string>
     <string name="placeDirectedHoldWait">Esperando a que tu directriz permanente deje que %1$s la tome: «%2$s». El trabajo existente se queda donde empezó.</string>
@@ -5350,6 +5351,7 @@
     <string name="placeNamedModelWait">Esperando una computadora cuyos inicios de sesión ofrezcan %1$s, el modelo que pediste. El trabajo existente se queda donde empezó.</string>
     <string name="placeOn">en %1$s</string>
     <string name="placeOnOther">en la otra computadora</string>
+    <string name="placeOneTaskWait">Esperando mientras otra tarea trabaja: empieza una tarea a la vez mientras macOS tiene poca memoria. El trabajo existente se queda donde empezó.</string>
     <string name="placeOther">La otra computadora</string>
     <string name="placePickedAwayWait">Esperando a que %1$s vuelva: el modelo de decisiones eligió esa computadora según tus directrices permanentes. El trabajo existente se queda donde empezó.</string>
     <string name="placePickedChose">Automático eligió %1$s: así lo decidió el modelo de decisiones según tus directrices permanentes.</string>

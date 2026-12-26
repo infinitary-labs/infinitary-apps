@@ -5485,6 +5485,7 @@
     <string name="placeAs">jako %1$s</string>
     <string name="placeChose">Režim „Automaticky“ vybral %1$s: může spustit tento projekt a měl volnou kapacitu ke spuštění.</string>
     <string name="placeChoseBeside">Režim „Automaticky“ vybral %1$s: může spustit tento projekt a měl volnou kapacitu ke spuštění. Úkol tak zůstal u svého výchozího úkolu %2$s, aniž by se změnila preference modelu.</string>
+    <string name="placeChoseOneTask">Režim „Automaticky“ vybral %1$s: může spustit tento projekt. Dokud má macOS málo paměti, spouští se tam vždy jen jeden úkol.</string>
     <string name="placeDirectedAwayWait">Čeká, až se počítač %1$s vrátí, jak říká vaše trvalá zásada: „%2$s“. Rozpracovaná práce zůstává tam, kde začala.</string>
     <string name="placeDirectedChose">Režim „Automaticky“ vybral %1$s podle vaší trvalé zásady „%2$s“.</string>
     <string name="placeDirectedHoldWait">Čeká, až vaše trvalá zásada dovolí, aby ho převzal počítač %1$s: „%2$s“. Rozpracovaná práce zůstává tam, kde začala.</string>
@@ -5522,6 +5523,7 @@
     <string name="placeNamedModelWait">Čeká na počítač, jehož přihlášení obslouží vámi požadovaný model %1$s. Rozpracovaná práce zůstává tam, kde začala.</string>
     <string name="placeOn">na počítači %1$s</string>
     <string name="placeOnOther">na druhém počítači</string>
+    <string name="placeOneTaskWait">Čeká, dokud pracuje jiný úkol: když má macOS málo paměti, spouští se vždy jen jeden úkol. Rozpracovaná práce zůstává tam, kde začala.</string>
     <string name="placeOther">Druhý počítač</string>
     <string name="placePickedAwayWait">Čeká, až se počítač %1$s vrátí: vybral ho model pro rozhodování podle vašich trvalých zásad. Rozpracovaná práce zůstává tam, kde začala.</string>
     <string name="placePickedChose">Režim „Automaticky“ vybral %1$s: vybral ho model pro rozhodování podle vašich trvalých zásad.</string>

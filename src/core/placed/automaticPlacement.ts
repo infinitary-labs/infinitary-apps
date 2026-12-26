@@ -9,6 +9,7 @@ import type { ComputerLoadReading } from "@shared/load";
 import { namesOffering, offeringKey } from "@shared/modelSlots";
 import {
   directionQuote,
+  ONE_TASK_ROOM_WAIT,
   PLACEMENT_FACT_MAX_AGE_MS,
   PLACEMENT_FACTS_ORDER,
   PLACEMENT_FACTS_SINCE,
@@ -155,6 +156,14 @@ export class AutomaticPlacement {
    * placement chooses among the others for that task while this run lasts.
    */
   private readonly notNow = new Map<string, Set<string>>();
+  /** Each computer's physical identity as it last answered it, this one under "". */
+  private readonly physicalIds = new Map<string, string>();
+  /**
+   * The physical computer of each start on the runtime default, by task,
+   * until that start has run (`startRan`): it commits no reservation, so
+   * another comparison between its choice and its first turn reads it here.
+   */
+  private readonly defaultStarts = new Map<string, string>();
   private readonly stop: (() => void)[];
 
   constructor(
@@ -257,6 +266,59 @@ export class AutomaticPlacement {
     this.picks.clear();
     this.moveAnswers.clear();
     this.notNow.clear();
+    this.physicalIds.clear();
+    this.defaultStarts.clear();
+  }
+
+  /** The task's start has run, whatever came of it: from here its turn, if any, says it is at work. */
+  startRan(taskId: string): void {
+    this.defaultStarts.delete(taskId);
+  }
+
+  /**
+   * The physical computers with a crewmate's turn starting or running now,
+   * tasks a person sent to a computer included, and those of starts on the
+   * runtime default. A computer in reach that has not said which physical
+   * computer it is reads null, since it may be another user of one compared;
+   * one that last said it runs another system than macOS, or that is out of
+   * reach and never said, is left out.
+   */
+  private atWork(taskId: string): (string | null)[] {
+    const devices = this.options.devices();
+    return [
+      ...this.options.tasks.workingDevices().flatMap((id) => {
+        const known = this.physicalIds.get(id ?? "");
+        if (known) return [known];
+        const system = devices.find((device) => device.id === id)?.system;
+        return id === null || (this.options.work.inReach(id) && (!system || system === "macos"))
+          ? [null]
+          : [];
+      }),
+      ...[...this.defaultStarts].flatMap(([id, physical]) => (id === taskId ? [] : [physical])),
+    ];
+  }
+
+  /**
+   * Reads who each computer at work is when no comparison of this task will:
+   * one whose Can take work is off, or whose person said Not now, may be
+   * another user of a Mac that is compared.
+   */
+  private async identifyAtWork(
+    compared: readonly { computerId: string | null }[],
+    cwd: string,
+  ): Promise<void> {
+    const unread = new Set(
+      this.options.tasks
+        .workingDevices()
+        .filter(
+          (id) =>
+            id !== null &&
+            !this.physicalIds.has(id) &&
+            this.options.work.inReach(id) &&
+            !compared.some((computer) => computer.computerId === id),
+        ),
+    );
+    await Promise.all([...unread].map((id) => this.facts(id, cwd, [])));
   }
 
   /** The person at a computer said Not now to this task's start: the task is placed elsewhere. */
@@ -412,13 +474,16 @@ export class AutomaticPlacement {
         })),
     ];
     const origin = repo.origin ? withoutSignIn(repo.origin) : undefined;
-    const facts = await Promise.all(
-      computers.map((computer) =>
-        computer.inReach
-          ? this.facts(computer.computerId, repo.path, requirements.tools, origin)
-          : null,
+    const [facts] = await Promise.all([
+      Promise.all(
+        computers.map((computer) =>
+          computer.inReach
+            ? this.facts(computer.computerId, repo.path, requirements.tools, origin)
+            : null,
+        ),
       ),
-    );
+      this.identifyAtWork(computers, repo.path),
+    ]);
     if (existing) {
       const bound =
         facts[
@@ -545,7 +610,7 @@ export class AutomaticPlacement {
       }
       let routed: RouteResult | undefined;
       let wait: AutomaticWait | undefined;
-      let onDefault: { computerId: string | null; name: string } | undefined;
+      let onDefault: { computerId: string | null; name: string; oneTask?: true } | undefined;
       let leftOut: NamedLeftOut[] = [];
       const committed = this.options.tasks.placement.commitPlacement(record.id, (pending) => {
         now = this.now();
@@ -571,10 +636,12 @@ export class AutomaticPlacement {
         const basis = continued?.task;
         const basisComputer = continued ? { computerId: continued.computerId } : undefined;
         const approvedBaseReaders = this.approvedBaseReaders(current);
+        const atWork = this.atWork(record.id);
         const evaluate = (compared: PlacementCandidate[]) =>
           evaluatePlacement({
             requirements,
             candidates: compared,
+            atWork,
             ...(basisComputer ? { basisComputer } : {}),
             ...(approvedBaseReaders ? { approvedBaseReaders } : {}),
             reservations: pending.flatMap((task) =>
@@ -593,10 +660,15 @@ export class AutomaticPlacement {
           });
         let decision = evaluate(candidates);
         // A captain's Start now starts at once: inside its computer's hours
-        // when one can take it, else on one outside them.
-        if (!decision.chosen && reading.captainStart && closed.size > 0) {
-          candidates = candidates.map(({ outsideHours: _closed, ...open }) => open);
-          decision = evaluate(candidates);
+        // when one has room, else on one outside them, and on a Mac short on
+        // memory that takes one task only when neither has.
+        if ((!decision.chosen || decision.oneTask) && reading.captainStart && closed.size > 0) {
+          const opened = candidates.map(({ outsideHours: _closed, ...open }) => open);
+          const anyHour = evaluate(opened);
+          if (!decision.chosen || (anyHour.chosen && !anyHour.oneTask)) {
+            candidates = opened;
+            decision = anyHour;
+          }
         }
         const chosen = decision.chosen;
         const nameOf = (id: string | null) =>
@@ -616,11 +688,17 @@ export class AutomaticPlacement {
             !this.options.work.inReach(pick.computerId ?? "") && pick.computerId !== null;
           const direction = saved?.direction;
           const waitingFor = pick.computerId === null ? null : nameOf(pick.computerId);
+          const oneTaskTaken = decision.candidates.some(
+            (row) => row.computerId === pick.computerId && row.oneTaskTaken,
+          );
           wait = {
             wait:
               pick.mode === "hold"
                 ? placementDirectedHoldWait(waitingFor, direction)
-                : placementPickedWait(waitingFor, away, direction),
+                : // A direction that decided is the reason it waits for this one computer.
+                  oneTaskTaken && !direction
+                  ? ONE_TASK_ROOM_WAIT
+                  : placementPickedWait(waitingFor, away, direction),
             ...(leftOut.length ? { leftOut } : {}),
           };
           return undefined;
@@ -650,6 +728,7 @@ export class AutomaticPlacement {
               ...(this.updating(row.computerId) ? { updating: true as const } : {}),
               ...(this.restarting(row.computerId) ? { restarting: true as const } : {}),
               capacity: row.capacity,
+              ...(row.oneTaskTaken ? { oneTaskTaken: true as const } : {}),
               opensAt: closed.get(row.computerId) ?? undefined,
             })),
             requirements.demand,
@@ -675,7 +754,12 @@ export class AutomaticPlacement {
         // start takes the existing unrouted start there, the way it would with
         // routing off, and holds no reservation.
         if (!model) {
-          onDefault = { computerId: chosen.computerId, name: nameOf(chosen.computerId) };
+          onDefault = {
+            computerId: chosen.computerId,
+            name: nameOf(chosen.computerId),
+            ...(decision.oneTask ? { oneTask: true as const } : {}),
+          };
+          this.defaultStarts.set(record.id, chosen.physicalComputerId);
           return undefined;
         }
         // The chosen candidate is retained even for a fleet exceeding the explanation cap.
@@ -713,6 +797,7 @@ export class AutomaticPlacement {
                 },
               }
             : {}),
+          ...(decision.oneTask ? { oneTask: true as const } : {}),
           demand: requirements.demand,
           model,
           acceptedFallback: options.ignoreAsk === true,
@@ -758,6 +843,7 @@ export class AutomaticPlacement {
         const reason = placementReasonNote({
           computerId: onDefault.computerId,
           computerName: onDefault.name,
+          ...(onDefault.oneTask ? { oneTask: true as const } : {}),
         });
         this.options.tasks.note(record.id, reason.text, {
           news: true,
@@ -1082,7 +1168,11 @@ export class AutomaticPlacement {
     this.reads.set(key, held);
     void reading
       .then(
-        (value) => done(value),
+        (value) => {
+          const physical = value.facts.physicalComputerId;
+          if (physical) this.physicalIds.set(id ?? "", physical);
+          done(value);
+        },
         () => done(null),
       )
       .finally(() => {

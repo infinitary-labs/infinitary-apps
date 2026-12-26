@@ -110836,6 +110836,10 @@
                   }
                 }
               },
+              "oneTask": {
+                "type": "boolean",
+                "const": true
+              },
               "demand": {
                 "type": "object",
                 "properties": {

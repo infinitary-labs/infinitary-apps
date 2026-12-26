@@ -4450,6 +4450,7 @@
 "placeAs" = "como %1$@";
 "placeChose" = "Automático eligió %1$@: puede ejecutar este proyecto y tenía espacio para empezar.";
 "placeChoseBeside" = "Automático eligió %1$@: puede ejecutar este proyecto y tenía espacio para empezar. Así la tarea quedó junto a su base, %2$@, sin cambiar la preferencia de modelo.";
+"placeChoseOneTask" = "Automático eligió %1$@: puede ejecutar este proyecto. Allí empieza una tarea a la vez mientras macOS tiene poca memoria.";
 "placeDirectedAwayWait" = "Esperando a que %1$@ vuelva, como dice tu directriz permanente: «%2$@». El trabajo existente se queda donde empezó.";
 "placeDirectedChose" = "Automático eligió %1$@, siguiendo tu directriz permanente «%2$@».";
 "placeDirectedHoldWait" = "Esperando a que tu directriz permanente deje que %1$@ la tome: «%2$@». El trabajo existente se queda donde empezó.";
@@ -4487,6 +4488,7 @@
 "placeNamedModelWait" = "Esperando una computadora cuyos inicios de sesión ofrezcan %1$@, el modelo que pediste. El trabajo existente se queda donde empezó.";
 "placeOn" = "en %1$@";
 "placeOnOther" = "en la otra computadora";
+"placeOneTaskWait" = "Esperando mientras otra tarea trabaja: empieza una tarea a la vez mientras macOS tiene poca memoria. El trabajo existente se queda donde empezó.";
 "placeOther" = "La otra computadora";
 "placePickedAwayWait" = "Esperando a que %1$@ vuelva: el modelo de decisiones eligió esa computadora según tus directrices permanentes. El trabajo existente se queda donde empezó.";
 "placePickedChose" = "Automático eligió %1$@: así lo decidió el modelo de decisiones según tus directrices permanentes.";

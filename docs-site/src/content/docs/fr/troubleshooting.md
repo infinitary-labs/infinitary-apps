@@ -62,6 +62,7 @@ D’autres mots sur une tâche disent ce qui la retient :
 - « Nouvel essai chez son fournisseur » : le fournisseur a échoué, et l’app réessaie d’elle-même.
 - « Bloquée chez son fournisseur » : le fournisseur a refusé trois fois la même demande, et votre second choisit quoi faire.
 - « Bloquée par une autre tâche » : elle démarre une fois cette tâche terminée.
+- « En attente pendant qu’une autre tâche travaille » : ce Mac manque de mémoire et démarre une seule tâche à la fois, donc celle-ci démarre d’elle-même une fois que la tâche qui y travaille fait une pause ou se termine.
 - « Attend » suivi de quelque chose hors de l’app, comme la version d’un autre projet : une partie d’un plan approuvé démarre quand cela arrive.
 
 ## Les vérifications ont échoué sur une demande de tirage {#the-checks-failed-on-a-pull-request}

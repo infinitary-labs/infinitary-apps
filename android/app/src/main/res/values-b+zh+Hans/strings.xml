@@ -4969,6 +4969,7 @@
     <string name="placeAs">以 %1$s 身份</string>
     <string name="placeChose">自动选择了 %1$s：它可以运行这个项目，并且有空间开始。</string>
     <string name="placeChoseBeside">自动选择了 %1$s：它可以运行这个项目，并且有空间开始。这让任务留在它所基于的任务 %2$s 旁边，没有改变模型偏好。</string>
+    <string name="placeChoseOneTask">自动选择了 %1$s：它可以运行这个项目。macOS 内存不足时，那里一次只开始一个任务。</string>
     <string name="placeDirectedAwayWait">按你的长期指引等待 %1$s 回来：“%2$s”。已有的工作留在开始的地方。</string>
     <string name="placeDirectedChose">自动按照你的长期指引“%2$s”选择了 %1$s。</string>
     <string name="placeDirectedHoldWait">等待你的长期指引允许 %1$s 接手：“%2$s”。已有的工作留在开始的地方。</string>
@@ -5006,6 +5007,7 @@
     <string name="placeNamedModelWait">等待一台登录可提供 %1$s（你要求的模型）的电脑。已有的工作留在开始的地方。</string>
     <string name="placeOn">在 %1$s 上</string>
     <string name="placeOnOther">在另一台电脑上</string>
+    <string name="placeOneTaskWait">等待中，因为另一个任务正在工作：macOS 内存不足时，一次只开始一个任务。已有的工作留在开始的地方。</string>
     <string name="placeOther">另一台电脑</string>
     <string name="placePickedAwayWait">等待 %1$s 恢复连接：决策模型根据你的长期指引选择了它。已有的工作留在开始的地方。</string>
     <string name="placePickedChose">自动选择了 %1$s：决策模型根据你的长期指引选择了它。</string>

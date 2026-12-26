@@ -62,6 +62,7 @@ Andere Worte bei einer Aufgabe sagen, was sie aufhält:
 - „Neuer Versuch beim Anbieter“: Der Anbieter ist fehlgeschlagen, und die App versucht es von selbst erneut.
 - „Hängt beim Anbieter fest“: Der Anbieter hat dieselbe Anfrage dreimal abgelehnt, und dein erster Offizier wählt, was zu tun ist.
 - „Von einer anderen Aufgabe blockiert“: Sie startet, sobald diese Aufgabe fertig ist.
+- „Wartet, solange eine andere Aufgabe arbeitet“: Dieser Mac hat wenig Arbeitsspeicher und startet immer nur eine Aufgabe, daher startet diese von selbst, sobald die Aufgabe, die dort arbeitet, pausiert oder fertig ist.
 - „Wartet auf“ und etwas außerhalb der App, etwa das Release eines anderen Projekts: Ein Teil eines genehmigten Plans startet, sobald das eintrifft.
 
 ## Die Überprüfungen eines Pull Requests sind fehlgeschlagen {#the-checks-failed-on-a-pull-request}

@@ -4450,6 +4450,7 @@
 "placeAs" = "sous l’utilisateur %1$@";
 "placeChose" = "Automatique a choisi %1$@ : il peut exécuter ce projet et avait de la place pour démarrer.";
 "placeChoseBeside" = "Automatique a choisi %1$@ : il peut exécuter ce projet et avait de la place pour démarrer. La tâche est ainsi restée à côté de sa base, %2$@, sans changer la préférence de modèle.";
+"placeChoseOneTask" = "Automatique a choisi %1$@ : il peut exécuter ce projet. Une seule tâche à la fois y démarre tant que macOS manque de mémoire.";
 "placeDirectedAwayWait" = "En attente du retour de %1$@, comme le dit votre consigne permanente : « %2$@ ». Le travail existant reste là où il a commencé.";
 "placeDirectedChose" = "Automatique a choisi %1$@, selon votre consigne permanente « %2$@ ».";
 "placeDirectedHoldWait" = "En attente que votre consigne permanente laisse %1$@ la prendre : « %2$@ ». Le travail existant reste là où il a commencé.";
@@ -4487,6 +4488,7 @@
 "placeNamedModelWait" = "En attente d’un ordinateur dont les connexions donnent accès à %1$@, le modèle que vous avez demandé. Le travail existant reste là où il a commencé.";
 "placeOn" = "sur %1$@";
 "placeOnOther" = "sur l’autre ordinateur";
+"placeOneTaskWait" = "En attente pendant qu’une autre tâche travaille : une seule tâche à la fois démarre tant que macOS manque de mémoire. Le travail existant reste là où il a commencé.";
 "placeOther" = "L’autre ordinateur";
 "placePickedAwayWait" = "En attente du retour de %1$@ : le modèle de décision l’a choisi d’après vos consignes permanentes. Le travail existant reste là où il a commencé.";
 "placePickedChose" = "Automatique a choisi %1$@ : le modèle de décision l’a choisi d’après vos consignes permanentes.";

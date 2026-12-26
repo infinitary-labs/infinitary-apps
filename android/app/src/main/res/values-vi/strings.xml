@@ -4969,6 +4969,7 @@
     <string name="placeAs">dưới tên người dùng %1$s</string>
     <string name="placeChose">Tự động đã chọn %1$s: máy có thể chạy dự án này và còn chỗ để bắt đầu.</string>
     <string name="placeChoseBeside">Tự động đã chọn %1$s: máy có thể chạy dự án này và còn chỗ để bắt đầu. Nhờ vậy tác vụ ở cạnh tác vụ gốc %2$s mà không đổi ưu tiên mô hình.</string>
+    <string name="placeChoseOneTask">Tự động đã chọn %1$s: máy có thể chạy dự án này. Mỗi lần chỉ một tác vụ bắt đầu ở đó khi macOS còn ít bộ nhớ.</string>
     <string name="placeDirectedAwayWait">Đang chờ %1$s quay lại, theo chỉ dẫn cố định của bạn: “%2$s”. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.</string>
     <string name="placeDirectedChose">Tự động đã chọn %1$s, theo chỉ dẫn cố định của bạn “%2$s”.</string>
     <string name="placeDirectedHoldWait">Đang chờ đến khi chỉ dẫn cố định của bạn cho phép %1$s nhận việc: “%2$s”. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.</string>
@@ -5006,6 +5007,7 @@
     <string name="placeNamedModelWait">Đang chờ một máy tính có đăng nhập dùng được %1$s, mô hình bạn đã yêu cầu. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.</string>
     <string name="placeOn">trên %1$s</string>
     <string name="placeOnOther">trên máy tính kia</string>
+    <string name="placeOneTaskWait">Đang chờ vì một tác vụ khác đang làm việc: mỗi lần chỉ một tác vụ bắt đầu khi macOS còn ít bộ nhớ. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.</string>
     <string name="placeOther">Máy tính kia</string>
     <string name="placePickedAwayWait">Đang chờ %1$s quay lại: mô hình quyết định đã chọn máy này theo các chỉ dẫn cố định của bạn. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.</string>
     <string name="placePickedChose">Tự động đã chọn %1$s: mô hình quyết định đã chọn máy này theo các chỉ dẫn cố định của bạn.</string>

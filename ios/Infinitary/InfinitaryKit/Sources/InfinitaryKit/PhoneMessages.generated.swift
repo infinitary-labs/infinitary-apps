@@ -4627,6 +4627,7 @@ public enum PhoneMessages {
     public static func `placeAs`(`user`: String) -> String { PhoneWords.format("placeAs", [`user`]) }
     public static func `placeChose`(`computer`: String) -> String { PhoneWords.format("placeChose", [`computer`]) }
     public static func `placeChoseBeside`(`computer`: String, `task`: String) -> String { PhoneWords.format("placeChoseBeside", [`computer`, `task`]) }
+    public static func `placeChoseOneTask`(`computer`: String) -> String { PhoneWords.format("placeChoseOneTask", [`computer`]) }
     public static func `placeDirectedAwayWait`(`computer`: String, `direction`: String) -> String { PhoneWords.format("placeDirectedAwayWait", [`computer`, `direction`]) }
     public static func `placeDirectedChose`(`computer`: String, `direction`: String) -> String { PhoneWords.format("placeDirectedChose", [`computer`, `direction`]) }
     public static func `placeDirectedHoldWait`(`computer`: String, `direction`: String) -> String { PhoneWords.format("placeDirectedHoldWait", [`computer`, `direction`]) }
@@ -4664,6 +4665,7 @@ public enum PhoneMessages {
     public static func `placeNamedModelWait`(`model`: String) -> String { PhoneWords.format("placeNamedModelWait", [`model`]) }
     public static func `placeOn`(`computer`: String) -> String { PhoneWords.format("placeOn", [`computer`]) }
     public static func `placeOnOther`() -> String { PhoneWords.format("placeOnOther", []) }
+    public static func `placeOneTaskWait`() -> String { PhoneWords.format("placeOneTaskWait", []) }
     public static func `placeOther`() -> String { PhoneWords.format("placeOther", []) }
     public static func `placePickedAwayWait`(`computer`: String) -> String { PhoneWords.format("placePickedAwayWait", [`computer`]) }
     public static func `placePickedChose`(`computer`: String) -> String { PhoneWords.format("placePickedChose", [`computer`]) }
@@ -14875,6 +14877,7 @@ extension PhoneWords {
         "placeAs": ["user"],
         "placeChose": ["computer"],
         "placeChoseBeside": ["computer", "task"],
+        "placeChoseOneTask": ["computer"],
         "placeDirectedAwayWait": ["computer", "direction"],
         "placeDirectedChose": ["computer", "direction"],
         "placeDirectedHoldWait": ["computer", "direction"],
@@ -14912,6 +14915,7 @@ extension PhoneWords {
         "placeNamedModelWait": ["model"],
         "placeOn": ["computer"],
         "placeOnOther": [],
+        "placeOneTaskWait": [],
         "placeOther": [],
         "placePickedAwayWait": ["computer"],
         "placePickedChose": ["computer"],

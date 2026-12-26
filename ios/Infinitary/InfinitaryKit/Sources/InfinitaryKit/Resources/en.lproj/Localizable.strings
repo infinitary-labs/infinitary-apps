@@ -4450,6 +4450,7 @@
 "placeAs" = "as %1$@";
 "placeChose" = "Automatic chose %1$@: it can run this project and had room to start.";
 "placeChoseBeside" = "Automatic chose %1$@: it can run this project and had room to start. This kept the task beside its basis, %2$@, without changing model preference.";
+"placeChoseOneTask" = "Automatic chose %1$@: it can run this project. One task starts there at a time while macOS is short on memory.";
 "placeDirectedAwayWait" = "Waiting for %1$@ to come back, as your standing direction says: “%2$@”. Existing work stays where it started.";
 "placeDirectedChose" = "Automatic chose %1$@, following your standing direction “%2$@”.";
 "placeDirectedHoldWait" = "Waiting until your standing direction lets %1$@ take it: “%2$@”. Existing work stays where it started.";
@@ -4487,6 +4488,7 @@
 "placeNamedModelWait" = "Waiting for a computer whose sign-ins serve %1$@, the model you asked for. Existing work stays where it started.";
 "placeOn" = "on %1$@";
 "placeOnOther" = "on the other computer";
+"placeOneTaskWait" = "Waiting while another task is at work: one task starts at a time while macOS is short on memory. Existing work stays where it started.";
 "placeOther" = "The other computer";
 "placePickedAwayWait" = "Waiting for %1$@ to come back: the decision model picked it, reading your standing directions. Existing work stays where it started.";
 "placePickedChose" = "Automatic chose %1$@: the decision model picked it, reading your standing directions.";

@@ -5485,6 +5485,7 @@
     <string name="placeAs">jako %1$s</string>
     <string name="placeChose">Automatycznie wybrano %1$s: można na nim uruchomić ten projekt i było miejsce na start.</string>
     <string name="placeChoseBeside">Automatycznie wybrano %1$s: można na nim uruchomić ten projekt i było miejsce na start. Dzięki temu zadanie zostało obok swojej podstawy, %2$s, bez zmiany preferencji modelu.</string>
+    <string name="placeChoseOneTask">Automatycznie wybrano %1$s: można na nim uruchomić ten projekt. Gdy macOS ma mało pamięci, uruchamia się tam jedno zadanie naraz.</string>
     <string name="placeDirectedAwayWait">Oczekiwanie na powrót komputera %1$s, zgodnie z twoją stałą wytyczną: „%2$s”. Rozpoczęta praca zostaje tam, gdzie się zaczęła.</string>
     <string name="placeDirectedChose">Automatycznie wybrano %1$s zgodnie z twoją stałą wytyczną „%2$s”.</string>
     <string name="placeDirectedHoldWait">Oczekiwanie, aż twoja stała wytyczna pozwoli komputerowi %1$s je przejąć: „%2$s”. Rozpoczęta praca zostaje tam, gdzie się zaczęła.</string>
@@ -5522,6 +5523,7 @@
     <string name="placeNamedModelWait">Oczekiwanie na komputer, którego logowania obsługują model %1$s, o który prosisz. Rozpoczęta praca zostaje tam, gdzie się zaczęła.</string>
     <string name="placeOn">na komputerze %1$s</string>
     <string name="placeOnOther">na drugim komputerze</string>
+    <string name="placeOneTaskWait">Oczekiwanie, ponieważ trwa praca nad innym zadaniem: gdy macOS ma mało pamięci, uruchamia się jedno zadanie naraz. Rozpoczęta praca zostaje tam, gdzie się zaczęła.</string>
     <string name="placeOther">Drugi komputer</string>
     <string name="placePickedAwayWait">Oczekiwanie na powrót komputera %1$s: wybrał go model decyzji na podstawie twoich stałych wytycznych. Rozpoczęta praca zostaje tam, gdzie się zaczęła.</string>
     <string name="placePickedChose">Automatycznie wybrano %1$s: wybrał go model decyzji na podstawie twoich stałych wytycznych.</string>

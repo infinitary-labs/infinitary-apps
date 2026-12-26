@@ -62,6 +62,7 @@ Những chữ khác trên một tác vụ cho biết điều gì đang giữ nó
 - “Đang thử lại ở nhà cung cấp”: nhà cung cấp đã thất bại, và ứng dụng tự thử lại.
 - “Đang bị kẹt ở nhà cung cấp”: nhà cung cấp đã từ chối cùng một yêu cầu ba lần, và thuyền phó của bạn đang chọn cách xử lý.
 - “Đang bị chặn bởi tác vụ khác”: tác vụ sẽ bắt đầu khi tác vụ kia hoàn tất.
+- “Đang chờ vì một tác vụ khác đang làm việc”: máy Mac đó còn ít bộ nhớ và mỗi lần chỉ bắt đầu một tác vụ, nên tác vụ này sẽ tự bắt đầu khi tác vụ đang làm việc ở đó tạm dừng hoặc hoàn tất.
 - “Đang chờ” kèm một điều gì đó bên ngoài ứng dụng, chẳng hạn bản phát hành của một dự án khác: một phần của kế hoạch đã duyệt sẽ bắt đầu khi điều đó đến.
 
 ## Các kiểm tra thất bại trên một pull request {#the-checks-failed-on-a-pull-request}

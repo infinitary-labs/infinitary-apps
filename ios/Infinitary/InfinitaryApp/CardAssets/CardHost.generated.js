@@ -129304,6 +129304,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Automatic chose ${computer}: it can run this project and had room to start. This kept the task beside its basis, ${task}, without changing model preference.`;
   }
+  function placeChoseOneTask(input2) {
+    const computer = input2.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختار التلقائي ${computer}: يمكنه تشغيل هذا المشروع. تبدأ عليه مهمة واحدة في كل مرة ما دامت ذاكرة macOS منخفضة.`;
+      case "cs":
+        return `Režim „Automaticky“ vybral ${computer}: může spustit tento projekt. Dokud má macOS málo paměti, spouští se tam vždy jen jeden úkol.`;
+      case "de":
+        return `Automatisch hat die Aufgabe ${computer} zugewiesen: Dort läuft dieses Projekt. Solange macOS wenig Arbeitsspeicher hat, startet dort immer nur eine Aufgabe.`;
+      case "es":
+        return `Automático eligió ${computer}: puede ejecutar este proyecto. Allí empieza una tarea a la vez mientras macOS tiene poca memoria.`;
+      case "fr":
+        return `Automatique a choisi ${computer} : il peut exécuter ce projet. Une seule tâche à la fois y démarre tant que macOS manque de mémoire.`;
+      case "ja":
+        return `自動は ${computer} を選びました。このプロジェクトを実行できます。macOS のメモリが不足している間、そこで開始するタスクは一度に 1 件です。`;
+      case "ko":
+        return `자동이 ${computer}을(를) 골랐어요. 이 프로젝트를 실행할 수 있어요. macOS의 메모리가 부족한 동안에는 그곳에서 작업이 한 번에 하나씩 시작돼요.`;
+      case "pl":
+        return `Automatycznie wybrano ${computer}: można na nim uruchomić ten projekt. Gdy macOS ma mało pamięci, uruchamia się tam jedno zadanie naraz.`;
+      case "pt-BR":
+        return `O Automático escolheu ${computer}: ele pode executar este projeto. Lá começa uma tarefa por vez enquanto o macOS está com pouca memória.`;
+      case "ru":
+        return `Автоматически выбран ${computer}: на нём можно запустить этот проект. Пока macOS не хватает памяти, там запускается по одной задаче.`;
+      case "vi":
+        return `Tự động đã chọn ${computer}: máy có thể chạy dự án này. Mỗi lần chỉ một tác vụ bắt đầu ở đó khi macOS còn ít bộ nhớ.`;
+      case "zh-Hans":
+        return `自动选择了 ${computer}：它可以运行这个项目。macOS 内存不足时，那里一次只开始一个任务。`;
+      case "zh-Hant":
+        return `自動選擇了 ${computer}：它可以執行這個專案。macOS 記憶體不足時，那裡一次只開始一個任務。`;
+      case "en-XA":
+        return `[Åûţöɱáţîç çĥöšé ${computer}: îţ çáñ ŕûñ ţĥîš þŕöĵéçţ. Öñé ţášķ šţáŕţš ţĥéŕé áţ á ţîɱé ŵĥîļé ɱáçÖŠ îš šĥöŕţ öñ ɱéɱöŕý. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Automatic chose ‬${computer}‮: it can run this project. One task starts there at a time while macOS is short on memory.‬`;
+    }
+    return `Automatic chose ${computer}: it can run this project. One task starts there at a time while macOS is short on memory.`;
+  }
   function placeDirectedAwayWait(input2) {
     const computer = input2.computer;
     const direction = input2.direction;
@@ -130649,6 +130685,41 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮on the other computer‬`;
     }
     return `on the other computer`;
+  }
+  function placeOneTaskWait() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في الانتظار ما دامت مهمة أخرى قيد العمل: تبدأ مهمة واحدة في كل مرة ما دامت ذاكرة macOS منخفضة. يبقى العمل الحالي حيث بدأ.`;
+      case "cs":
+        return `Čeká, dokud pracuje jiný úkol: když má macOS málo paměti, spouští se vždy jen jeden úkol. Rozpracovaná práce zůstává tam, kde začala.`;
+      case "de":
+        return `Wartet, solange eine andere Aufgabe arbeitet: Wenn macOS wenig Arbeitsspeicher hat, startet immer nur eine Aufgabe. Bestehende Arbeit bleibt, wo sie begonnen hat.`;
+      case "es":
+        return `Esperando mientras otra tarea trabaja: empieza una tarea a la vez mientras macOS tiene poca memoria. El trabajo existente se queda donde empezó.`;
+      case "fr":
+        return `En attente pendant qu’une autre tâche travaille : une seule tâche à la fois démarre tant que macOS manque de mémoire. Le travail existant reste là où il a commencé.`;
+      case "ja":
+        return `ほかのタスクの作業が終わるのを待っています。macOS のメモリが不足している間、開始するタスクは一度に 1 件です。既存の作業は始まった場所に残ります。`;
+      case "ko":
+        return `다른 작업이 진행 중이라 기다리는 중이에요. macOS의 메모리가 부족한 동안에는 작업이 한 번에 하나씩 시작돼요. 기존 작업은 시작한 곳에 그대로 있어요.`;
+      case "pl":
+        return `Oczekiwanie, ponieważ trwa praca nad innym zadaniem: gdy macOS ma mało pamięci, uruchamia się jedno zadanie naraz. Rozpoczęta praca zostaje tam, gdzie się zaczęła.`;
+      case "pt-BR":
+        return `Aguardando enquanto outra tarefa trabalha: começa uma tarefa por vez enquanto o macOS está com pouca memória. O trabalho existente fica onde começou.`;
+      case "ru":
+        return `Ожидание, пока идёт работа над другой задачей: когда macOS не хватает памяти, задачи запускаются по одной. Уже начатая работа остаётся там, где началась.`;
+      case "vi":
+        return `Đang chờ vì một tác vụ khác đang làm việc: mỗi lần chỉ một tác vụ bắt đầu khi macOS còn ít bộ nhớ. Công việc hiện có vẫn giữ nguyên ở nơi đã bắt đầu.`;
+      case "zh-Hans":
+        return `等待中，因为另一个任务正在工作：macOS 内存不足时，一次只开始一个任务。已有的工作留在开始的地方。`;
+      case "zh-Hant":
+        return `等待中，因為另一個任務正在工作：macOS 記憶體不足時，一次只開始一個任務。現有的工作留在開始的地方。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ŵĥîļé áñöţĥéŕ ţášķ îš áţ ŵöŕķ: öñé ţášķ šţáŕţš áţ á ţîɱé ŵĥîļé ɱáçÖŠ îš šĥöŕţ öñ ɱéɱöŕý. Éẋîšţîñĝ ŵöŕķ šţáýš ŵĥéŕé îţ šţáŕţéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting while another task is at work: one task starts at a time while macOS is short on memory. Existing work stays where it started.‬`;
+    }
+    return `Waiting while another task is at work: one task starts at a time while macOS is short on memory. Existing work stays where it started.`;
   }
   function placeOther() {
     switch (currentLanguage()) {
@@ -350111,6 +350182,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     placeAs,
     placeChose,
     placeChoseBeside,
+    placeChoseOneTask,
     placeDirectedAwayWait,
     placeDirectedChose,
     placeDirectedHoldWait,
@@ -350148,6 +350220,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     placeNamedModelWait,
     placeOn,
     placeOnOther,
+    placeOneTaskWait,
     placeOther,
     placePickedAwayWait,
     placePickedChose,
@@ -358944,6 +359017,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "placeAs": ["user"],
     "placeChose": ["computer"],
     "placeChoseBeside": ["computer", "task"],
+    "placeChoseOneTask": ["computer"],
     "placeDirectedAwayWait": ["computer", "direction"],
     "placeDirectedChose": ["computer", "direction"],
     "placeDirectedHoldWait": ["computer", "direction"],
@@ -358981,6 +359055,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "placeNamedModelWait": ["model"],
     "placeOn": ["computer"],
     "placeOnOther": [],
+    "placeOneTaskWait": [],
     "placeOther": [],
     "placePickedAwayWait": ["computer"],
     "placePickedChose": ["computer"],
@@ -385610,6 +385685,12 @@ ${startersHtml()}`;
       /** The standing direction that decided, on one line (`directionQuote`). */
       direction: directionChangeTextSchema.optional()
     }).optional(),
+    /**
+     * The chosen Mac was short on memory and took this start as its one task
+     * at a time (docs/routing.md, "Requirements and defaults"); absent when it
+     * had room.
+     */
+    oneTask: literal(true).optional(),
     demand: demandSchema,
     model: modelSchema,
     acceptedFallback: boolean(),

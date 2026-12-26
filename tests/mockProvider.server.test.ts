@@ -11,6 +11,7 @@ import { zstdCompressSync } from "node:zlib";
 import { frameServedInput } from "@shared/servedFrame";
 import { encode } from "@toon-format/toon";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { renderAppToolReply } from "../src/core/axi/appToolCommands";
 import { CORRECTION_QUESTION } from "../src/core/decisions/correctionQuestion";
 import { renderAdapterInstruction, renderAdapterState } from "../src/core/decisions/decisionModel";
 import {
@@ -105,6 +106,7 @@ import {
   THREAD_TREE_PARENT_KEY,
   THREAD_TREE_PROMPT_MARKER,
 } from "./e2e/mockProvider";
+import { providerMessages, providerToolCalls } from "./e2e/providerRequest";
 import { panelPlaceHeld } from "./e2e/scenarios/panelPlaceHeld";
 import {
   MOCK_THREAD_HANDOFF_REPORT,
@@ -184,7 +186,7 @@ type Sent = {
   system?: string;
   /** The request's messages in its dialect's own shape. */
   messages: unknown[];
-  /** Tool names the request serves (Anthropic dialect). */
+  /** Tool names the request serves. */
   tools?: string[];
   stream?: boolean;
   zstd?: boolean;
@@ -194,10 +196,12 @@ type Sent = {
 
 function bodyOf(dialect: Dialect, sent: Sent): string {
   const stream = sent.stream ?? true;
+  const functions = (sent.tools ?? []).map((name) => ({ name, description: name, parameters: {} }));
   if (dialect === "responses")
     return JSON.stringify({
       model: MOCK_MODEL_ID,
       stream,
+      ...(sent.tools ? { tools: functions.map((fn) => ({ type: "function", ...fn })) } : {}),
       instructions: sent.system ?? "You are a crewmate.",
       input: sent.messages,
     });
@@ -216,6 +220,7 @@ function bodyOf(dialect: Dialect, sent: Sent): string {
   return JSON.stringify({
     model: MOCK_MODEL_ID,
     stream,
+    ...(sent.tools ? { tools: functions.map((fn) => ({ type: "function", function: fn })) } : {}),
     messages: [{ role: "system", content: sent.system ?? "You are a crewmate." }, ...sent.messages],
   });
 }
@@ -1676,6 +1681,89 @@ describe.each(["chat", "responses", "anthropic"] as const)(
     it("does not replay an older report handoff on a later captain turn", async () => {
       const answer = await askThread([report(), user(dialect, "What happened?")], true);
       expect(names(answer)).not.toContain("settle_task");
+    });
+  },
+);
+
+// Intent: INF-15557's ask, "Give the scripted stand-in model one translation that writes each
+// scripted typed call as the command line the session is served". Pi runs the shell calls of one
+// answer at once and gives each three seconds, so a batch of commands sent whole showed its second
+// card first and handed the script "still answering" for an answer (journey run 51891451928).
+describe.each(["chat", "responses"] as const)(
+  "a script's batch of app commands, over Pi's %s wire",
+  (dialect) => {
+    it("runs in the script's order, each answer waited for, and reads as the one batch it was", async () => {
+      const heard: { calls: string[]; results: string[] }[] = [];
+      const twoCards: Scenario = () => (request) => {
+        const calls = providerToolCalls(request.body).map((call) => String(call.args.title));
+        const results = providerMessages(request.body)
+          .filter((message) => message.role === "tool")
+          .map((message) => message.text);
+        heard.push({ calls, results });
+        return calls.length > 0
+          ? { text: "Shown." }
+          : {
+              calls: ["First", "Second"].map((title) => ({
+                name: "emit_card" as const,
+                args: { title, body: "<p>Read.</p>" },
+              })),
+            };
+      };
+      await start([twoCards]);
+      const card = "infinitary-card-axi";
+      const ran: string[] = [];
+      /** A crewmate's shell in which the first card takes longer than the shell waits. */
+      const shell = (command: string) => {
+        ran.push(
+          command.startsWith(`${card} emit`) ? (/First|Second/.exec(command)?.[0] ?? "") : command,
+        );
+        if (ran.length === 1)
+          return renderAppToolReply(card, "emit", { kind: "running", command: "emit" }, []);
+        const text =
+          command === card ? "Card shown: First (card-1)" : "Card shown: Second (card-2)";
+        return command === card
+          ? renderAppToolReply(
+              card,
+              card,
+              { kind: "earlier", command: "emit", answer: { text } },
+              [],
+            )
+          : renderAppToolReply(card, "emit", { kind: "answer", answer: { text } }, []);
+      };
+      const messages: unknown[] = [user(dialect, "Show two cards.")];
+      let closing = "";
+      for (let leg = 0; leg < 6 && !closing; leg++) {
+        const answer = await ask(dialect, { messages, tools: ["bash"] });
+        closing = answer.text;
+        const ids = answer.events.flatMap(({ data }) => {
+          const payload = data as Record<string, any>;
+          const started = payload.choices?.[0]?.delta?.tool_calls?.[0]?.id;
+          if (started) return [started as string];
+          return payload.type === "response.output_item.done"
+            ? [payload.item.call_id as string]
+            : [];
+        });
+        answer.calls.forEach((call, index) => {
+          const [made, result] = loop(dialect, [call], `exit 0\n${shell(call.args.command)}`) as [
+            Record<string, any>,
+            Record<string, any>,
+          ];
+          const id = ids[index];
+          if (dialect === "chat") made.tool_calls[0].id = id;
+          else made.call_id = id;
+          result[dialect === "chat" ? "tool_call_id" : "call_id"] = id;
+          messages.push(made, result);
+        });
+      }
+      expect(closing).toBe("Shown.");
+      expect(ran).toEqual(["First", card, "Second"]);
+      expect(heard).toEqual([
+        { calls: [], results: [] },
+        {
+          calls: ["First", "Second"],
+          results: ["Card shown: First (card-1)", "Card shown: Second (card-2)"],
+        },
+      ]);
     });
   },
 );

@@ -106,7 +106,9 @@ test("an operation makes its named effect and closes finished from reported evid
     await promptInput(launched.page).fill(OPERATION_ASK);
     await promptInput(launched.page).press("Enter");
     await expect
-      .poll(() => tasks.list().find((t) => t.title === OPERATION_TITLE)?.outcome)
+      .poll(() => tasks.list().find((t) => t.title === OPERATION_TITLE)?.outcome, {
+        timeout: 30_000,
+      })
       .toContain("ready");
     const task = tasks.list().find((t) => t.title === OPERATION_TITLE);
     if (!task) throw new Error("Operation missing");

@@ -11,13 +11,14 @@ import { asAppCalls, messageText, type ProviderToolCall } from "./providerReques
  * journey's script reads facts, never a shape the app is free to change. A line
  * a script writes itself, flags and all, keeps the answer its command printed.
  * The lines the stand-in ran for a slow command (`slowCommandLine`) are left
- * out, and the call they were for carries the answer they brought.
+ * out, and the call they were for carries the answer they brought. Calls the
+ * script made at once and the stand-in sent one by one read as made at once.
  */
 export function asScripted(body: string): string {
   const request = requestOf(body);
   if (!request) return body;
   const slow = slowCommands(request);
-  const items = withoutCalls(itemsOf(request), slow.followUps);
+  const items = inBatches(withoutCalls(itemsOf(request), slow.followUps));
   const made = new Map<string, string>();
   const read = (id: string | undefined, name: string, args: Record<string, unknown>) => {
     const call = scriptedCall({ name, args });
@@ -67,6 +68,21 @@ export function slowCommandLine(body: string): string | undefined {
   const request = requestOf(body);
   return request && slowCommands(request).next;
 }
+
+/** The newest call a script made that has its result: the one a batch sent one by one goes on from. */
+export function newestAnsweredCall(body: string): string | undefined {
+  const request = requestOf(body);
+  if (!request) return undefined;
+  const { followUps } = slowCommands(request);
+  return itemsOf(request)
+    .flatMap(eventsOf)
+    .findLast((event) => "result" in event && !followUps.has(event.id))?.id;
+}
+
+/** A scripted call's id: the request its script answered, then its place in that answer. */
+export const scriptedCallId = (kind: "call" | "toolu", request: number, index: number) =>
+  `${kind}_${request}_${index + 1}`;
+const batchOf = (id: string | undefined) => /^(?:call|toolu)_(\d+)_\d+$/.exec(id ?? "")?.[1];
 
 type WireRequest = { messages?: WireItem[]; input?: WireItem[] | string };
 
@@ -171,6 +187,47 @@ function slowCommands(request: WireRequest): {
     else if (call !== event.id) answers.set(call, printed);
   }
   return { answers, followUps, next: kept.keys().next().value ?? unrun[0]?.line };
+}
+
+/**
+ * The items with each script's calls back in the one message it made them in,
+ * and their results together after it, as a client that ran them at once sends
+ * them: a steer that came between two of them reads after them all.
+ */
+function inBatches(items: WireItem[]): WireItem[] {
+  const out: WireItem[] = [];
+  /** Where a batch's calls stand, and its last result. */
+  const calls = new Map<string, WireItem>();
+  const results = new Map<string, WireItem>();
+  const after = (item: WireItem | undefined, added: WireItem) =>
+    out.splice(item ? out.indexOf(item) + 1 : out.length, 0, added);
+  for (const item of items) {
+    const parts = partsOf(item);
+    const answered = parts.filter((part) => part.type === "tool_result");
+    const uses = parts.filter((part) => part.type === "tool_use");
+    const made =
+      item.type === "function_call" ? item.call_id : (item.tool_calls?.[0]?.id ?? uses[0]?.id);
+    const result =
+      item.type === "function_call_output"
+        ? item.call_id
+        : (item.tool_call_id ?? answered[0]?.tool_use_id);
+    const batch = batchOf(made ?? result);
+    if (batch === undefined) {
+      out.push(item);
+      continue;
+    }
+    const earlier = (made ? calls : results).get(batch);
+    if (made && earlier?.tool_calls) earlier.tool_calls.push(...(item.tool_calls ?? []));
+    else if (earlier && uses.length + answered.length > 0) {
+      const rest = parts.filter((part) => !answered.includes(part));
+      (earlier.content as WirePart[]).push(...(made ? parts : answered));
+      if (!made && rest.length > 0) out.push({ ...item, content: rest });
+    } else {
+      after(earlier, item);
+      (made ? calls : results).set(batch, item);
+    }
+  }
+  return out;
 }
 
 /** The items without these calls and their results; what else a dropped result's message held stays. */

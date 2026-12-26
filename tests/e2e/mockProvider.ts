@@ -56,7 +56,7 @@ import {
   type ServedTurn,
   scriptedResponseInput,
 } from "./providerRequest";
-import { asScripted, slowCommandLine } from "./scriptedView";
+import { asScripted, newestAnsweredCall, scriptedCallId, slowCommandLine } from "./scriptedView";
 import { starterFor } from "./starters";
 
 /** The token use the stand-in provider reports for every request it answers. */
@@ -627,6 +627,11 @@ export async function startMockProvider(
   const held = new Map<ServerResponse, { body: string; request: number }>();
   /** The thread crewmate's work after its acknowledgement, waiting on the spec. */
   const heldThreadAnswers: (() => void)[] = [];
+  /** A batch's calls still to send (`streamToolCalls`), by the one they follow. */
+  const unsent = new Map<
+    string,
+    { calls: ScriptedCall[]; place: { request: number; index: number } }
+  >();
   let refusingClaude = true;
   let seatCut: ClaudeSeatCut | null = null;
   const heldFirstmate = new Map<ServerResponse, { body: string; request: number }>();
@@ -716,7 +721,12 @@ export async function startMockProvider(
         // under the same label, with its card's choice after the label, and
         // names no message.
         const captainAsk = typedCaptainTurn(latestUserTail) ? newestOpenAsk(body) : undefined;
-        const streamToolCalls = (scripted: ScriptedCall[], asWritten = false) => {
+        const streamToolCalls = (
+          scripted: ScriptedCall[],
+          asWritten = false,
+          /** Where these calls stand in the answer a script gave: this request's own, or an earlier one's. */
+          place = { request: requestNumber, index: 0 },
+        ) => {
           // A crewmate's completion decision carries its risk, as the real
           // tool asks; the Firstmate's cards carry none. The mock first
           // mate's own answers name the captain's message they answer, as
@@ -727,14 +737,28 @@ export async function startMockProvider(
               ? scripted
               : scripted.map((call) => namingAsk(call, captainAsk))
             : scripted.map(withDeclaredRisk);
-          const calls = spoken.map((call) => asServed(rawBody, call, isFirstmate));
+          const served = spoken.map((call) => asServed(rawBody, call, isFirstmate));
+          // Pi runs the shell calls of one answer at once, so two commands of a
+          // batch race: its calls go one by one, in the order the script wrote.
+          const inOrder =
+            place.index > 0 ||
+            served.filter((call, index) => call.name === "bash" && call !== spoken[index]).length >
+              1;
+          const calls = inOrder ? served.slice(0, 1) : served;
+          const callId = (kind: "call" | "toolu", index: number) =>
+            scriptedCallId(kind, place.request, place.index + index);
+          if (inOrder && spoken.length > 1)
+            unsent.set(callId(anthropicMessages ? "toolu" : "call", 0), {
+              calls: spoken.slice(1),
+              place: { ...place, index: place.index + 1 },
+            });
           if (responsesDialect) {
             beginResponsesStream(res, requestNumber);
             calls.forEach((call, index) => {
               const item = {
                 type: "function_call",
-                id: `fc_${requestNumber}_${index + 1}`,
-                call_id: `call_${requestNumber}_${index + 1}`,
+                id: `fc_${place.request}_${place.index + index + 1}`,
+                call_id: callId("call", index),
                 name: call.name,
               };
               const args = JSON.stringify(call.args);
@@ -761,7 +785,7 @@ export async function startMockProvider(
             beginAnthropicStream(res, usage.prompt_tokens, requestNumber);
             calls.forEach((call, index) => {
               writeAnthropicToolUse(res, index, {
-                id: `toolu_${requestNumber}_${index + 1}`,
+                id: callId("toolu", index),
                 name: servedToolName(body, call.name),
                 args: call.args,
               });
@@ -795,7 +819,7 @@ export async function startMockProvider(
                     tool_calls: [
                       {
                         index,
-                        id: `call_${requestNumber}_${index + 1}`,
+                        id: callId("call", index),
                         type: "function",
                         function: { name: call.name, arguments: "" },
                       },
@@ -1154,6 +1178,11 @@ export async function startMockProvider(
         const followUp = slow && commandCall(rawBody, slow);
         if (followUp) {
           streamToolCalls([followUp], true);
+          return;
+        }
+        const rest = unsent.get(newestAnsweredCall(rawBody) ?? "");
+        if (rest) {
+          streamToolCalls(rest.calls, true, rest.place);
           return;
         }
 

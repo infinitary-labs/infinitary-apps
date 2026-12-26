@@ -1080,6 +1080,23 @@ describe("a slow app command's answer reaches the script that made the call", ()
       });
     });
 
+    it("reads calls sent one by one as the one batch, with a steer between them after it", () => {
+      const body = request([
+        [{ command: CHECK, printed: answer("check", "No checks yet.") }],
+        [{ command: PREPARE, printed: answer("prepare", PREPARED) }],
+      ]) as { messages?: unknown[]; input?: unknown[] };
+      // The stand-in's ids: the second call goes on from the first request's answer.
+      const renumbered = JSON.parse(JSON.stringify(body).replaceAll("_1_0", "_0_1"));
+      const items = renumbered.messages ?? renumbered.input;
+      items.splice(2, 0, { role: "user", content: "Also name the base." });
+      const read = providerMessages(asScripted(JSON.stringify(renumbered)));
+      expect(read.filter((message) => message.role !== "assistant")).toEqual([
+        { role: "tool", text: "No checks yet." },
+        { role: "tool", text: PREPARED },
+        { role: "user", text: "Also name the base." },
+      ]);
+    });
+
     it("gives the call its refusal, without the words about when it came", () => {
       const refused =
         'exit 1\nerror: "Your earlier check finished, so this infinitary-change-axi was not run; run it again if you still need it: No pull request: #151 is not open."\ncode: REFUSED\n';

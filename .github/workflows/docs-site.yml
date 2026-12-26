@@ -51,20 +51,15 @@ jobs:
     steps:
       # What's new is written from every stable release's tag, and from an
       # alpha's tag where a stable was promoted from one, so the checkout
-      # carries full history and the release tags
-      # (scripts/docs-site-whats-new.ts). A pull request's merge commit is
-      # checked out by actions/checkout with every branch and tag.
-      - if: ${{ github.event_name == 'pull_request' }}
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          fetch-depth: 0
-      # A pushed branch fetches main's history, the release tags and the
-      # pushed commit, and leaves out the repository's other branches, about
-      # a thousand task branches the site never reads; actions/checkout
-      # takes no list of refs, so the branch check's own checkout
-      # (ci.yml) does it the same way with plain git.
-      - name: Check out the branch with main and the release tags
-        if: ${{ github.event_name == 'push' }}
+      # carries main's full history and the release tags
+      # (scripts/docs-site-whats-new.ts), with the commit it checks: a pushed
+      # branch's own, or a pull request's merge commit. It leaves out the
+      # repository's other branches, thousands of task branches the site
+      # never reads: fetching them took a batch's pull request one to two
+      # minutes longer than a pushed branch. actions/checkout takes no list
+      # of refs, so this fetches with plain git, as the branch check's own
+      # checkout (ci.yml) does.
+      - name: Check out the commit with main and the release tags
         env:
           TOKEN: ${{ github.token }}
           COMMIT: ${{ github.sha }}

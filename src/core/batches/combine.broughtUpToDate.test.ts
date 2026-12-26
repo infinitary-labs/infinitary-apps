@@ -18,7 +18,7 @@ vi.mock("../utilityQos", async (importOriginal) =>
 );
 
 // Integration budget (docs/test-cohorts.md): up to two combines and a dozen commits to a test.
-vi.setConfig({ testTimeout: 60_000 });
+vi.setConfig({ testTimeout: 30_000 });
 
 /**
  * Intent: INF-18663's goal, that a change built on another's version goes into a batch "as its own

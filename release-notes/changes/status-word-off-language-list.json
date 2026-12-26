@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "status-word-off-language-list",
-      "reason": "The browser test's list of words still shown in English drops the task record's Backlog status, which now comes from the catalog; nothing in the app changes."
+      "reason": "Two tests follow what the app now does: the browser test's list of words still shown in English drops the task record's Backlog status, which now comes from the catalog, and the crash file test fills the heap at the write of one field, since an answer is now written a field at a time; nothing in the app changes."
     }
   ]
 }

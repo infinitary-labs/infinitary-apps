@@ -306,6 +306,7 @@ const WAITS_FOR_CARD = new Set<ShellCommandId>([
   "cards.find-next",
   "cards.find-previous",
   "cards.find-or-task",
+  "cards.show-section",
   "cards.cursor",
   "cards.select-words",
   "focus.card-reply",

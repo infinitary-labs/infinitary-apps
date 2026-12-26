@@ -47,12 +47,13 @@ A handle the call never gave, one of another card, or one of an earlier version 
 `showCardSection` (`src/renderer/src/cards/cardSection.ts`) runs it only while that card at that version is in front, and checks again after each answer it waits on.
 The page opens the section and every closed fold holding it, and answers where it sits; a page that draws another number of that kind and name than was read opens nothing.
 A section the page's own styles hide moves nothing either: the folds opened to reach it close again.
+In the list view with the list at rest, the lit row's card, which the voice and Go to a section read, opens in front of it once its page has found the section, so a refused move leaves the list there.
 The card then scrolls until the section stands at the top of what is read of it.
 
 With `words`, the window matches the phrase in the words the page hands out, as Find does, and lights its first match inside that section alone.
 The phrase itself never reaches the page.
 When the section is taller than the card's sight, the card scrolls on as far as the lit phrase needs.
-The light goes with the next key, scroll or move.
+The light goes with the next key, scroll or move, or as Find opens, whose matches take its place.
 A phrase the section does not hold lights nothing: the section still shows from its top, and the voice hears that the words were not found there.
 
 The card overlay runs no section move, and the voice hears so.
@@ -66,6 +67,7 @@ and checks that the call sends the window only the section the handle named or n
 `tests/browser/card-sections.test.ts` asks a real card page for each kind of section,
 with words it holds and words it does not,
 and as read on another version,
+from the stack and from the resting list,
 and checks that only that section comes to the top,
 only its own words are lit,
 and otherwise nothing opens,

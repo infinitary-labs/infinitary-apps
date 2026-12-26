@@ -210,6 +210,11 @@ function SearchPanel({
   const first = rows[0] ? rowIdentity(rows[0]) : null;
   const at = selectedSearchIndex(rows.map(rowIdentity), selected);
   const chosen = at >= 0 ? rows[at] : undefined;
+  const refusalOf = (row: (typeof rows)[number]) =>
+    "section" in row && notShown === rowIdentity(row)
+      ? m.refuseTheCardDoesNotShowSection()
+      : row.refusal;
+  const chosenRefusal = chosen && refusalOf(chosen);
   const listId = useId();
   const optionId = (index: number) => `${listId}-${index}`;
   const field = useRef<HTMLDivElement>(null);
@@ -408,10 +413,7 @@ function SearchPanel({
           const firstMate = "firstMateId" in row ? row : undefined;
           const section = "section" in row ? row : undefined;
           const context = (card ?? section ?? setting ?? firstMate)?.context;
-          const refusal =
-            section && notShown === rowIdentity(row)
-              ? m.refuseTheCardDoesNotShowSection()
-              : row.refusal;
+          const refusal = refusalOf(row);
           const command = "id" in row ? row : undefined;
           const previous = rows[index - 1];
           const previousPanel = previous && "panel" in previous ? previous.panel : undefined;
@@ -555,9 +557,9 @@ function SearchPanel({
             ? m.shellSectionSearchHint()
             : m.shellCommandSearchHint()}
       </p>
-      {chosen?.refusal && (
+      {chosen && chosenRefusal && (
         <span role="status" style={VISUALLY_HIDDEN}>
-          {`${chosen.label}: ${chosen.refusal}`}
+          {`${chosen.label}: ${chosenRefusal}`}
         </span>
       )}
     </div>

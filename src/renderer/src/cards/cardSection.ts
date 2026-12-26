@@ -5,12 +5,13 @@ import type { Card } from "@shared/cards";
 import { cardVersionOf } from "@shared/cardVersion";
 import { wordSaidBody } from "@shared/i18n/said";
 import { appBodyOf } from "@shared/welcome";
-import { shownEntry } from "../app/stack";
+import { cardReadyForCommands } from "../app/cardStage";
+import { listRests, shownEntry } from "../app/stack";
 import { useShellStore } from "../app/store";
 import { FRAME_COLLECT_TIMEOUT_MS, type FrameController } from "../plugins/frames/frameController";
 import { controllerOf } from "../plugins/frames/frameFocus";
-import { closeCardFind, holds, shownStageEntry } from "./cardFind";
-import { cardBodyFrame } from "./cardVisual";
+import { closeCardFind, holds, shownStageEntry, useCardFind } from "./cardFind";
+import { bodyFrameOf } from "./cardVisual";
 import { revealInCard } from "./RevisionNavigation";
 
 /**
@@ -44,6 +45,14 @@ let moves = 0;
 /** Takes the lit phrase away. */
 let unlight: (() => void) | null = null;
 
+// Find draws its matches in the same two highlights as a section's phrase, so
+// opening it overtakes a move like a newer one; its own marks come a frame later.
+useCardFind.subscribe((find, before) => {
+  if (!find.open || before.open) return;
+  ++moves;
+  unlight?.();
+});
+
 /** The card in front while it is the one and the version the section was read on. */
 function wantedInFront(wanted: SectionWanted): Card | undefined {
   const shell = useShellStore.getState();
@@ -65,6 +74,32 @@ function drawnSection(body: string, section: CardSection): CardSection | undefin
   if (worded === body) return saved[at];
   const drawn = cardSections(worded);
   return drawn.length === saved.length ? drawn[at] : undefined;
+}
+
+/** How often a card opened over the list is looked at until it has arrived. */
+const ARRIVAL_POLL_MS = 40;
+
+/** Whether something carrying the entry still moves or grows it, so its boxes are not where they will rest. */
+function moving(entry: HTMLElement): boolean {
+  return document
+    .getAnimations()
+    .some(
+      ({ effect, playState }) =>
+        playState === "running" &&
+        effect instanceof KeyframeEffect &&
+        effect.target?.contains(entry),
+    );
+}
+
+/** Opens the lit row's card in front of the resting list, and waits until it has arrived and stands still. */
+async function openOverList(cardId: string, entry: HTMLElement): Promise<void> {
+  useShellStore.getState().focusCard(cardId);
+  const until = Date.now() + FRAME_COLLECT_TIMEOUT_MS;
+  do await new Promise((resolve) => setTimeout(resolve, ARRIVAL_POLL_MS));
+  while (
+    (moving(entry) || !cardReadyForCommands(useShellStore.getState(), cardId)) &&
+    Date.now() < until
+  );
 }
 
 /** Resolves once the frame is tall enough to hold the box, or has had as long to grow as the window waits on its answers. */
@@ -144,12 +179,19 @@ export async function showCardSection(wanted: SectionWanted): Promise<SectionSho
   // Find's matches and a section's phrase are drawn by the same two highlights.
   closeCardFind();
   const entry = shownStageEntry();
-  const frame = entry && cardBodyFrame(entry);
+  const frame = entry && bodyFrameOf(entry);
   const controller = frame && controllerOf(frame);
-  if (!frame || !controller) return NOT_DRAWN;
+  if (!entry || !frame || !controller) return NOT_DRAWN;
   const here = () => move === moves && frame.isConnected && wantedInFront(wanted) !== undefined;
-  // A move this one overtook may have lit its phrase already.
-  void controller.findMark(0, [], -1);
+  if (listRests(useShellStore.getState())) {
+    // Asked of the unseen page first, so a refused move leaves the list as it was;
+    // where the section sits is asked again below, at the size the card opens at.
+    const drawn = await controller.findSection(section, 0);
+    if (!here()) return CHANGED;
+    if (!drawn) return NOT_DRAWN;
+    await openOverList(wanted.cardId, entry);
+    if (!here()) return CHANGED;
+  }
   const words = wanted.words?.trim();
   const read = words ? await controller.findRead() : undefined;
   if (!here()) return CHANGED;
@@ -163,13 +205,14 @@ export async function showCardSection(wanted: SectionWanted): Promise<SectionSho
           (span) => span.start >= within.start && span.end <= within.end,
         )
       : undefined;
+  // Ready before the page draws the phrase, so whatever overtakes the move takes it away.
+  const settled = match && lightUntilMoved(frame, controller);
   const phrase =
     match && read
       ? await controller.findMark(read.seq, [[match.start, match.end]], 0, true)
       : undefined;
-  // A newer move clears the page's phrase itself.
   if (move !== moves) return CHANGED;
-  const settled = phrase && lightUntilMoved(frame, controller);
+  if (!phrase) unlight?.();
   const top = sectionTop(box, phrase, sightOf(frame));
   await grownToHold(frame, phrase ?? { top: box.top, height: Math.min(box.height, 1) });
   if (!here()) {

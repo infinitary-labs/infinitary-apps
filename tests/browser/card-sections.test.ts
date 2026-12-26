@@ -1,7 +1,8 @@
 import type { CardSection } from "@shared/cardSectionName";
 import type { Card } from "@shared/cards";
+import * as m from "@shared/i18n/messages.generated";
 import { expect, test, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { type FakeBridge, fakeBridge } from "./bridge";
 import { seededHome, subscribed } from "./freshHome";
 import { answerStack, bodyDrawn, cardBodyFrame, inCardBody, inShown, stageAtRest } from "./stack";
@@ -21,7 +22,9 @@ import { openWindow } from "./window";
  * section, each asked for with no words, with words it holds, and with words
  * only another section holds; and each asked for as it was read on another
  * version, on another card, as one more of its name than the card draws, and
- * a section the card's own styles hide inside a closed fold.
+ * a section the card's own styles hide inside a closed fold. The same holds
+ * from the resting card list, whose lit row's card comes in front only for a
+ * move that is not refused.
  */
 
 const TITLE = "Where notes and markers are stored";
@@ -106,6 +109,7 @@ const SECTIONS: readonly Listed[] = [
 const OUTSIDE = "as the plan's first line says";
 
 const CARD = "card-sections";
+const OTHER = "card-other";
 const VERSION = "offer-1/life-1";
 
 type Page = { open: string[]; lit: { words: string; inside: string[] } | null };
@@ -201,7 +205,7 @@ async function sweeps(showCardSection: Show): Promise<void> {
     const refused = [
       [{ ...as, version: "offer-0/life-1", section: named }, "changed"],
       [{ ...as, version: undefined, section: named }, "changed"],
-      [{ ...as, cardId: "card-other", section: named }, "changed"],
+      [{ ...as, cardId: OTHER, section: named }, "changed"],
       [{ ...as, section: { ...named, nth: named.of + 1, of: named.of + 1 } }, "changed"],
       [{ ...as, section: section("heading", "Retired") }, "not-drawn"],
     ] as const;
@@ -224,6 +228,86 @@ async function goesDarkOnAKey(showCardSection: Show): Promise<void> {
   });
   expect((await pageNow()).lit).not.toBeNull();
   window.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" }));
+  await expect.poll(async () => (await pageNow()).lit).toBeNull();
+}
+
+const resting = () => document.querySelector("[data-card-list-resting]") !== null;
+
+/** The list view with its list at rest, the plan's row lit and its card drawn unseen behind it. */
+async function listAtRest(bridge: FakeBridge, card: Card): Promise<void> {
+  await atRest();
+  const { useShellStore } = await import("../../src/renderer/src/app/store");
+  // The list rests only over more than one card.
+  bridge.push("inf:cards", [card, { ...card, id: OTHER, title: "The weekly report is ready" }]);
+  await expect.poll(() => useShellStore.getState().cards.length).toBe(2);
+  useShellStore.setState({ cardView: "list", listOpen: false });
+  await expect.poll(resting).toBe(true);
+  await stageAtRest();
+}
+
+/**
+ * A call's voice is told of the lit row's card and command search lists its
+ * sections, so a move from the resting list opens that card; one refused
+ * leaves the list, and command search says why aloud too.
+ */
+async function fromTheRestingList(
+  showCardSection: Show,
+  bridge: FakeBridge,
+  card: Card,
+): Promise<void> {
+  const storage = section("fold", "Storage format");
+  const as = { cardId: CARD, version: VERSION, words: "one row per marker" };
+  await listAtRest(bridge, card);
+  for (const [wanted, why] of [
+    [{ ...as, version: "offer-0/life-1", section: storage }, "changed"],
+    [{ ...as, section: section("heading", "Retired") }, "not-drawn"],
+  ] as const) {
+    expect(await showCardSection(wanted)).toEqual({ shown: false, why });
+    expect(resting(), why).toBe(true);
+    expect(await pageNow(), why).toEqual({ open: [], lit: null });
+  }
+  expect(await showCardSection({ ...as, section: storage })).toEqual({ shown: true, words: "lit" });
+  expect(resting()).toBe(false);
+  await expect.poll(async () => Math.round(await below("storage"))).toBe(32);
+  expect((await pageNow()).lit?.inside).toContain("storage");
+
+  await listAtRest(bridge, card);
+  const { openCommandSearch } = await import("../../src/renderer/src/app/shellCommands");
+  openCommandSearch("sections");
+  const dialog = page.getByRole("dialog", { name: m.shellSectionSearchLabel(), exact: true });
+  const field = dialog.getByRole("combobox");
+  await userEvent.fill(field, "Retired");
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(dialog.getByRole("status"))
+    .toHaveTextContent(`Retired: ${m.refuseTheCardDoesNotShowSection()}`);
+  expect(resting()).toBe(true);
+  await userEvent.fill(field, "Storage format");
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(() => dialog.query()).toBeNull();
+  expect(resting()).toBe(false);
+  await expect.poll(async () => Math.round(await below("storage"))).toBe(32);
+}
+
+/** Find opened from the card's menu or a key pressed in its page, neither of which the window hears as a key. */
+async function givesWayToFind(showCardSection: Show): Promise<void> {
+  await atRest();
+  const { closeCardFind, openCardFind, setCardFindWords } = await import(
+    "../../src/renderer/src/cards/cardFind"
+  );
+  setCardFindWords("Thursday");
+  await showCardSection({
+    cardId: CARD,
+    version: VERSION,
+    section: section("fold", "Storage format"),
+    words: "one row per marker",
+  });
+  openCardFind(true);
+  await expect.poll(async () => (await pageNow()).lit?.words).toBe("Thursday");
+  window.dispatchEvent(new KeyboardEvent("keydown", { key: "Shift" }));
+  await stageAtRest();
+  expect((await pageNow()).lit?.words).toBe("Thursday");
+  closeCardFind();
   await expect.poll(async () => (await pageNow()).lit).toBeNull();
 }
 
@@ -264,5 +348,7 @@ test("only the named section of the version it was read on comes to the top, wit
   const { showCardSection } = await import("../../src/renderer/src/cards/cardSection");
   await sweeps(showCardSection);
   await goesDarkOnAKey(showCardSection);
+  await givesWayToFind(showCardSection);
+  await fromTheRestingList(showCardSection, bridge, card);
   await revisedMidway(showCardSection, bridge, card);
 }, 120_000);

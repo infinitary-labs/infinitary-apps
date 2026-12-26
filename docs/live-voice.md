@@ -261,7 +261,23 @@ how it speaks on later calls included,
 and for a question about the card in front that its note does not answer,
 such as what pressing one of its buttons will do.
 It answers the question asked with a yes or no, the fact or the reason, never by saying the question, the card's title or a button's words back, and when neither the call nor the card note holds the answer it calls `work` instead of saying it does not know: a voice told it could answer what the card in front answers, given a note cut before the sentence saying a button writes to the repository's security settings, said it did not know whether that button would close the alert.
-A call from a window that runs the voice's moves opens with `MOVING_CALL_SETUP`: a second tool, `press`, beside `work`, and the instructions gain `PRESS_INSTRUCTIONS`, which say to call `press` for every move on the card stack and every answer on the card in front, and `work` for everything else, a question about the card in front that its note does not answer included, to say in a few words what moved and where a card brought forward was, to say a button's words as it presses it, never to call `work` beside a press, even when it says "Got it." as it presses, and to ask first when unsure which button, option or question the person means.
+A call from a window that runs the voice's moves opens with `MOVING_CALL_SETUP`,
+or,
+where the window also brings sections into view,
+with `SECTION_CALL_SETUP` (`docs/live-voice/sections.md`):
+a second tool,
+`press`,
+beside `work`,
+and the instructions gain `PRESS_INSTRUCTIONS`,
+which say to call `press` for every move on the card stack and every answer on the card in front,
+and `work` for everything else,
+a question about the card in front that its note does not answer included,
+to say in a few words what moved and where a card brought forward was,
+to say a button's words as it presses it,
+never to call `work` beside a press,
+even when it says "Got it." as it presses,
+and to ask first when unsure which button,
+option or question the person means.
 They also say when a press is asked for: the voice presses a button or picks an option when the person's words ask for what it does, in its words or their own, or say a plain yes to what the card proposes, such as "Approve this.", for its default button.
 An answer to the card that wants what no button or option does and no Something else row takes, such as part of what one does, goes into the card's thread with `card.reply`, never to the nearest button and never to `work`, while a request that is no answer to the card, such as merging its task or adding a note to it, still goes to `work`.
 Words that answer the voice rather than the card press and pick nothing: a pause, such as "Hang on a second.", or a no to a button it just read back or said waits for the click, such as "Hmm, no, not yet."
@@ -405,7 +421,18 @@ its handle on the cards list (`cardNote`,
 `src/core/call/cardNote.ts`;
 `questionForms`,
 `src/shared/cardQuestions.ts`).
-The note holds at most 1,200 characters, and only the card's words give way: the title, every button and every question always go whole, and a longer card's words end at the last whole sentence, heading or list item that fits, or at a word end when not even the first one fits, followed by a line saying the card goes on past there and that a question those words do not answer goes to `work` with the person's words (`CARD_GOES_ON`; `cutAtSentenceOrWord`, `src/shared/textCut.ts`), where the first mate reads the whole card.
+The note holds at most 1,200 characters,
+or up to 16,000 by section where the window brings sections into view (`docs/live-voice/sections.md`),
+and only the card's words give way:
+the title,
+every button and every question always go whole,
+and a longer card's words end at the last whole sentence,
+heading or list item that fits,
+or at a word end when not even the first one fits,
+followed by a line saying the card goes on past there and that a question those words do not answer goes to `work` with the person's words (`CARD_GOES_ON`;
+`cutAtSentenceOrWord`,
+`src/shared/textCut.ts`),
+where the first mate reads the whole card.
 When the card in front is revised or its draft changes, the voice gets its note again (`Calls.cardsChanged`); a card that changed nothing the note says is not told twice.
 Grok reads no conversation item as context, so on the realtime protocol the card rides the session's instructions; Gemini, GPT-Live and Nova Sonic get it as a note in the conversation that asks no reply.
 Every voice hears the card a call opens on in the same words, as the one the captain already had in front, with nothing shown on the call yet and any other card to be looked up, and each later card as a change (`openingCard`, `cardInstructions` and `silentCardNote`, `liveVoiceCall.ts`); a session opened partway through the call has its card in its instructions as the card in front now.

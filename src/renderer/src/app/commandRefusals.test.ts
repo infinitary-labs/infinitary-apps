@@ -129,6 +129,7 @@ describe("why a window command cannot run now", () => {
       "cards.find-next",
       "cards.find-previous",
       "cards.find-or-task",
+      "cards.show-section",
       "cards.cursor",
       "cards.select-words",
       "focus.card-reply",

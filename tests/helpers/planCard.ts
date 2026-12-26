@@ -35,7 +35,7 @@ ${lines(6, "The marker shows where reading stopped")}
     <p id="rows">${MARKER_ROWS}, kept beside the chapter it stands in.</p>${lines(6, "An older row stays readable")}
   </details>
 </details>
-<fieldset id="day"><legend>${PLAN_SECTIONS.day}</legend>
+<fieldset id="day" data-inf-options-only><legend>${PLAN_SECTIONS.day}</legend>
   <label><input type="radio" name="day" value="tue"> Tuesday</label>
   <label><input type="radio" name="day" value="thu"> Thursday</label>
 </fieldset>

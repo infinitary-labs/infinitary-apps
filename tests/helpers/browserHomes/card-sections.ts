@@ -3,7 +3,10 @@ import { openDatabase } from "../../../src/core/storage/db";
 import type { Card } from "../../../src/shared/cards";
 import type { HomeRead } from "../browserFreshHome";
 
-export const asked: HomeRead[] = [["inf:cards:thread", ["card-sections"]]];
+export const asked: HomeRead[] = [
+  ["inf:cards:thread", ["card-sections"]],
+  ["inf:cards:thread", ["card-other"]],
+];
 
 /** The plan card the card-sections test shows, at the version the test names. */
 export default function seed(

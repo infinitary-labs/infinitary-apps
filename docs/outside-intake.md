@@ -920,7 +920,8 @@ which counts as high ("Which bugs the crew takes").
 The label stays on until the bug's next marked reply takes it off; meanwhile the issue's waiting task keeps it off the list until the step finishes.
 The round that lists it then files no second step and drafts the reply its result calls for ("After the reproduce step").
 An issue labeled `needs maintainer` is owed whatever this method says of it, its reply included;
-one GitHub's side already replied to is owed only what that reply's mark left undone ("The hand-off").
+one GitHub's side already replied to is owed what that reply's mark left undone ("The hand-off"),
+and a reply to anything an outside account wrote after it.
 What follows `skip` on an offer is in "After the click".
 An idea gets a `plan` offer, whose brief names the problem behind the ask ("What a round answers"), never the ask as a spec; an idea whose case is a number follows "Measure first" instead.
 
@@ -1936,7 +1937,7 @@ Two labels hand an issue to the local rounds:
 | Label | The issue |
 | --- | --- |
 | `needs reproduce` | a high priority bug with steps, with its first reply from GitHub only when GitHub's replies are on and its readers agreed on the priority; a round sends any first reply it lacks and files its reproduce step ("Reproduce first") |
-| `needs maintainer` | any other issue GitHub did not answer, every idea and question among them, or one whose reply landed without its mark |
+| `needs maintainer` | any other issue GitHub did not answer, every idea and question among them, one whose reply landed without its mark, or one an outside account wrote on after the last reply, which is owed a reply to that |
 
 An issue carries at most one of them, GitHub's side skips an issue with either, and every disposition of the triage mark takes both off.
 The registry labels a listing report `needs maintainer` too (`docs/public-ci.md`, "The registry"): GitHub's side neither answers nor hands over an issue labeled `listing report`.

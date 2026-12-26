@@ -29,6 +29,7 @@ export const FINDING_CARD = {
     "<fieldset><legend>What should the board do?</legend>",
     '<label><input type="radio" name="tide" value="fix" required data-inf-recommended> Post every tide</label>',
     '<label><input type="radio" name="tide" value="as-built" data-inf-current> Leave the first two</label>',
+    '<label><input type="radio" name="tide" value="other" data-inf-write-in> Something else</label>',
     "</fieldset>",
   ].join(""),
   actions: [

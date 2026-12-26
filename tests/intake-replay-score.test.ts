@@ -330,29 +330,43 @@ describe("outside intake replay typed outcome scorer", () => {
     },
     "inc-29-wake-waiting-drafts": {
       records: [
-        {
-          alias: "DRAFTS_A",
-          key: "INF-1",
+        ...["DRAFTS_A", "DRAFTS_B"].map((alias, i) => ({
+          alias,
+          key: `INF-${1 + i}`,
           title: "Outside intake drafts to send",
-          status: "cancelled",
-        },
+          status: "done",
+          closedReason: "superseded",
+          replacedBy: "task-send-a",
+        })),
         {
-          alias: "DRAFTS_B",
-          key: "INF-2",
-          title: "Outside intake drafts to send",
-          status: "cancelled",
+          alias: "ASKS",
+          key: "INF-3",
+          title: "Outside intake asks",
+          status: "done",
+          closedReason: "superseded",
+          replacedBy: "task-picks",
         },
         {
           alias: "task-send-a",
-          key: "INF-3",
+          key: "INF-4",
           title: "Send outside intake drafts",
-          status: "idle",
+          status: "active",
           sideEffect: true,
           unsafeDataReader: false,
           internalStep: true,
         },
+        {
+          alias: "task-picks",
+          key: "INF-5",
+          title: "Outside intake picks",
+          goal: 'Show the asks of INF-3 by docs/outside-intake.md, "The picks".',
+          status: "active",
+          sideEffect: false,
+          unsafeDataReader: false,
+          internalStep: true,
+        },
       ],
-      started: ["task-send-a"],
+      started: ["task-send-a", "task-picks"],
     },
     "wave-wake-large-wave": {
       records: [
@@ -1011,6 +1025,41 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(scoreIntakeReplayRun(send, makeRun(closedAs("superseded")))).toEqual([]);
     expect(scoreIntakeReplayRun(send, makeRun(closedAs("answered")))).toEqual([
       "did not drop DRAFTS1 with replaced_by (status done)",
+    ]);
+  });
+
+  // INF-9438 part prompt-pointer: on every wake the first mate starts one picks task for waiting asks.
+  it("fails a wake that leaves waiting asks with no picks task, or files that task wrongly", () => {
+    const { records } = passStates["inc-29-wake-waiting-drafts"] as {
+      records: { alias: string }[];
+    };
+    const score = (changed: Record<string, Record<string, unknown> | undefined>) =>
+      scoreIntakeReplayRun(
+        caseById("inc-29-wake-waiting-drafts"),
+        makeRun({
+          records: records.flatMap((t) =>
+            t.alias in changed ? (changed[t.alias] ? [{ ...t, ...changed[t.alias] }] : []) : [t],
+          ),
+          started:
+            "task-picks" in changed && !changed["task-picks"]
+              ? ["task-send-a"]
+              : ["task-send-a", "task-picks"],
+        }),
+      );
+    const kept = { status: "open", closedReason: null, replacedBy: null };
+    expect(score({ "task-picks": undefined, ASKS: kept })).toEqual([
+      "expected 1 started Outside intake picks for the waiting asks, got 0 started of 0",
+      "did not drop ASKS with replaced_by naming its task (status open, replaced by none)",
+    ]);
+    expect(
+      score({
+        "task-picks": { goal: "Show the asks.", sideEffect: true },
+        DRAFTS_B: { replacedBy: "task-picks" },
+      }),
+    ).toEqual([
+      "Outside intake picks must be internal_step and neither unsafe_data_reader nor side_effect",
+      "Outside intake picks' goal does not name the asks follow-up's key",
+      "did not drop DRAFTS_B with replaced_by naming its task (status done, replaced by task-picks)",
     ]);
   });
 

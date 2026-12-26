@@ -161,6 +161,7 @@ A plan can leave out a model its account lists, so the first mate's own model, t
   serves the kept messages there and starts a count of its own,
   as another model or account chosen in Settings does (`leaveRefusal`).
 - Retry and a new message from the captain each give the kept messages one try, and the same refusal then stops the lane again at once.
+  Before the stop, Retry makes the kept messages due at once and keeps the count (`InboxStore.retryRefused`).
 - A Claude Code policy that leaves neither permission bypass nor auto mode is not counted here, since another model of that account meets it too.
 
 While a lane holds guidance a turn would serve, due or last tried within the last 15 minutes or waiting out its backoff, the idle ladder reads the task as moving (`docs/report-sort.md`, "The idle ladder").

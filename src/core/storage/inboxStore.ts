@@ -1016,6 +1016,24 @@ export class InboxStore {
   }
 
   /**
+   * A lane its provider is refusing is due now, its count of refusals in a
+   * row kept, since asking sooner answers none of them. False when the lane
+   * holds no such count.
+   */
+  retryRefused(recipient: string): boolean {
+    this.changed();
+    return (
+      this.db
+        .prepare(
+          // i18n-exempt: SQL, never shown
+          `UPDATE inbox SET next_attempt_at = NULL
+           WHERE recipient = ? AND refusals > 0 AND delivered_at IS NULL AND stuck_at IS NULL`,
+        )
+        .run(recipient).changes > 0
+    );
+  }
+
+  /**
    * The provider answered on this lane: its outage is over, so every row
    * still backing off is due now, with its failures cleared. A crash hold
    * stays: the provider serving again answers nothing about the turn that

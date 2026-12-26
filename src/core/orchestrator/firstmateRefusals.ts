@@ -56,8 +56,9 @@ export class FirstmateRefusals {
     this.host.raiseRefusedCard(error ?? "");
   }
 
-  /** Retry makes the lane due now; one stuck at its provider gets one try, its count of refusals kept. */
+  /** Retry makes the lane due now and keeps a count of refusals, so one stuck at its provider gets one try. */
   retry(): void {
-    if (!this.inbox.unstick(FIRSTMATE_RECIPIENT)) this.inbox.endOutage(FIRSTMATE_RECIPIENT);
+    if (this.inbox.unstick(FIRSTMATE_RECIPIENT)) return;
+    if (!this.inbox.retryRefused(FIRSTMATE_RECIPIENT)) this.inbox.endOutage(FIRSTMATE_RECIPIENT);
   }
 }

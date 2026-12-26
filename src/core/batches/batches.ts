@@ -249,10 +249,10 @@ export type BatchesOptions = {
   /**
    * For a change in line that names no task it was built on: the other task
    * whose version its branch holds, and that task's branch, read from git and
-   * the task record (`UnnamedBases`). The change's version is in the project's
-   * folder. Absent, none is known.
+   * the task record (`UnnamedBases`). Null when that version cannot be read, so
+   * a later pass reads it again. Absent, none is known.
    */
-  unnamedBase?: (change: BatchChange, repo: RepoView) => Promise<UnnamedBase | undefined>;
+  unnamedBase?: (change: BatchChange, repo: RepoView) => Promise<UnnamedBase | undefined | null>;
   stackReplay?: (
     repo: RepoView,
     child: BatchChange,

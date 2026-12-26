@@ -8,6 +8,7 @@ import {
 import { type Said, saidPart } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
 import { Batches, type BatchesOptions } from "../batches/batches";
+import { headHere } from "../batches/combine";
 import { StalledBatches } from "../batches/stalled";
 import type { WorkflowRun } from "../forge";
 import { currentRequest } from "../session/requestLimit";
@@ -237,8 +238,12 @@ export function createOwnBatches(owners: {
     unnamedBase: async (change, repo) => {
       const record = tasks.get(change.taskId);
       if (!record) return undefined;
-      const into = await reviewDiffBase(repo.path, undefined, repo.workingBranch);
-      return unnamedBase(tasks, record, repo.path, change.head, into);
+      const { path: repoDir, origin } = repo;
+      const { branch, head } = change;
+      if (!(await headHere({ repoDir, branch, head, ...(origin ? { remote: origin } : {}) })))
+        return null;
+      const into = await reviewDiffBase(repoDir, undefined, repo.workingBranch);
+      return unnamedBase(tasks, record, repoDir, head, into);
     },
     unmergedBase: (change) => {
       const recorded = tasks.graph.unmergedBuiltOn(tasks.get(change.taskId));

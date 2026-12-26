@@ -924,9 +924,16 @@ export async function versionsClash(
 }
 
 /** The default branch's version where the project lives, fetched into `ref`. */
-export async function fetchDefault(input: {
+export async function fetchDefault(
+  input: Omit<Parameters<typeof fetchBranch>[0], "branch"> & { defaultBranch: string },
+): Promise<string> {
+  return fetchBranch({ ...input, branch: input.defaultBranch });
+}
+
+/** A branch's version where the project lives, fetched into `ref`. */
+async function fetchBranch(input: {
   repoDir: string;
-  defaultBranch: string;
+  branch: string;
   ref: string;
   remote?: string;
   timeoutMs?: number;
@@ -938,7 +945,7 @@ export async function fetchDefault(input: {
       "--quiet",
       "--no-tags",
       input.remote ?? "origin",
-      `+refs/heads/${input.defaultBranch}:${input.ref}`,
+      `+refs/heads/${input.branch}:${input.ref}`,
     ],
     input.timeoutMs,
   );
@@ -982,19 +989,7 @@ export async function headHere(input: {
   timeoutMs?: number;
 }): Promise<boolean> {
   if (await readable(input.repoDir, input.head)) return true;
-  const fetched = await readRemote(
-    input.repoDir,
-    [
-      "fetch",
-      "--quiet",
-      "--no-tags",
-      input.remote ?? "origin",
-      `+refs/heads/${input.branch}:${BUILT_REF}`,
-    ],
-    input.timeoutMs,
-  )
-    .then(() => git(input.repoDir, ["rev-parse", "--verify", `${BUILT_REF}^{commit}`]))
-    .catch(unread);
+  const fetched = await fetchBranch({ ...input, ref: BUILT_REF }).catch(unread);
   return fetched === input.head;
 }
 

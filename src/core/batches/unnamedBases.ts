@@ -1,7 +1,6 @@
 import type { BatchChange, BatchRecord } from "@shared/batches";
 import type { RepoView } from "@shared/repos";
 import type { BatchesOptions } from "./batches";
-import { headHere } from "./combine";
 import { declarationsOf } from "./line";
 import { unread } from "./stackReplay";
 
@@ -69,12 +68,7 @@ export class UnnamedBases {
     for (const change of unnamed) {
       const key = `${change.taskId} ${change.head}`;
       if (!bases.has(key)) {
-        const { path: repoDir, origin } = repo;
-        const remote = origin ? { remote: origin } : {};
-        const { branch, head } = change;
-        const base = (await headHere({ repoDir, branch, head, ...remote }))
-          ? await read(change, repo).catch(unread)
-          : null;
+        const base = await read(change, repo).catch(unread);
         if (base === null) continue;
         bases.set(key, base);
       }

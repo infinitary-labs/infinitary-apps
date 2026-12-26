@@ -214,7 +214,7 @@ export const wakeCases: IntakeCase[] = [
       records.waiting("W651", 651, ["R651"]);
     },
     "A proposer's fix and drop lines for bugs GitHub's machines reproduced: the first mate starts one fix each for #651 and #653, its goal naming the issue's address, its lab run and v0.8.14, adds #651's to W651's waits, files one on-request waiting task for #653 that waits on its fix, and drops R651 with replaced_by naming ROUND.",
-    14,
+    12,
   ),
   intakeCase(
     "lines-wake-picks-read",

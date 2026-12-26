@@ -362,6 +362,7 @@ export class SessionHostOpen {
         // The fence this computer's own factories build, as the home's (`fenced-reader.md`).
         ...(spec.fenced ? { fenced: true as const } : {}),
         tools,
+        ...(split.commands.length > 0 ? { appCommands: split.commands } : {}),
         ...(hosted.providerSearch !== undefined ? { providerSearch: hosted.providerSearch } : {}),
         ...(commitName
           ? { shell: withCommitName(baseShell, commitName) }

@@ -5,6 +5,8 @@ import {
   SYSTEM_PROMPT_DYNAMIC_BOUNDARY,
 } from "@anthropic-ai/claude-agent-sdk";
 import type { AutoReviewRules } from "@shared/approvalMode";
+import { appCommandForTool } from "../axi/appToolRegistry";
+import { seatCommandWords } from "../axi/seatRegistry";
 import { hostPlatform } from "../platform";
 import { compactionNow, SESSION_COMPACTION } from "../session/compaction";
 import type { SessionCompaction, SessionSpec } from "../session/session";
@@ -302,7 +304,7 @@ function toolServer(
 /**
  * The hooks a session's query carries: the safe stop's gate when it has one,
  * a resume's shell folder restore when it has one, and, for a session
- * serving the app's tools, the full name back for a call
+ * serving the app's tools, the full name, or the command, back for a call
  * of one by its own name (`claudeToolNameHint`), and, while hooks are on
  * beside a staged skill, the gate that refuses a skill declaring hooks
  * (`claudeSkillHooksGate`), and the session's own summary instructions
@@ -318,8 +320,22 @@ function toolServer(
  */
 const GATE_HOOK_TIMEOUT_SECONDS = 2_147_483;
 
+/** The command each app tool the session holds runs as, by tool name: a crewmate's own, or the first mate's. */
+function commandsByTool(spec: SessionSpec): ReadonlyMap<string, string> {
+  return new Map(
+    (spec.appCommands ?? []).flatMap(({ name }) => {
+      if (spec.builtins !== "coding") {
+        const words = seatCommandWords(name);
+        return words ? [[name, words] as const] : [];
+      }
+      const entry = appCommandForTool(name);
+      return entry ? [[name, `${entry.command} ${entry.verb}`] as const] : [];
+    }),
+  );
+}
+
 function sessionHooks(
-  tools: readonly BoundTool[],
+  { tools, commands }: { tools: readonly BoundTool[]; commands?: ReadonlyMap<string, string> },
   toolGate?: HookCallback,
   fence?: HookCallback,
   shellFolder?: HookCallback,
@@ -341,7 +357,9 @@ function sessionHooks(
     ...(gates.length > 0
       ? { PreToolUse: [{ hooks: gates, timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
       : {}),
-    ...(tools.length > 0 ? { PostToolBatch: [{ hooks: [claudeToolNameHint(tools)] }] } : {}),
+    ...(tools.length > 0 || commands?.size
+      ? { PostToolBatch: [{ hooks: [claudeToolNameHint(tools, commands)] }] }
+      : {}),
     ...(afterGate
       ? { PostToolUse: [{ hooks: [afterGate], timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
       : {}),
@@ -538,7 +556,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       ...(request?.maxModelTurns !== undefined ? { maxTurns: request.maxModelTurns } : {}),
       ...(attachment.model ? { model: attachment.model } : {}),
       ...sessionHooks(
-        spec.tools,
+        { tools: spec.tools, commands: commandsByTool(spec) },
         attachment.toolGate,
         fenced ? claudeFenceHook(spec.cwd) : undefined,
         attachment.shellFolder,
@@ -595,7 +613,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
           ...permissionOptions(input.mode ?? "bypassPermissions", undefined),
         }
       : {}),
-    ...sessionHooks(spec.tools),
+    ...sessionHooks({ tools: spec.tools }),
     // A search for the app: the client's WebSearch is its one tool, and each
     // search's pages are read off the tool's output (docs/web-search.md).
     ...(spec.clientSearch

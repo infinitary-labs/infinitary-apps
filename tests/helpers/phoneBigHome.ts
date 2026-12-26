@@ -168,6 +168,9 @@ export function phoneBigHome(core: Core, frameLib: { dir: string; pins: Record<s
   return {
     /** Fills the home. Call it once, on an emptied stack. */
     async seed() {
+      // The home starts with work of its own, which counts toward the board's size.
+      const open = { closed: false } as const;
+      const own = (await core.dispatch("inf:tasks:board", [open])).tasks.length;
       for (let n = 0; n < BIG_HOME.openCards; n++) {
         const task = seedTask(tasks, {
           id: `big-card-task-${n}`,
@@ -183,7 +186,7 @@ export function phoneBigHome(core: Core, frameLib: { dir: string; pins: Record<s
         seedTask(tasks, { id, title: `Sound channel ${n} and mark each shoal`, status: "running" });
         working.push(id);
       }
-      for (let n = BIG_HOME.openCards + BIG_HOME.working; n < BIG_HOME.tasks; n++)
+      for (let n = own + BIG_HOME.openCards + BIG_HOME.working; n < BIG_HOME.tasks; n++)
         seedTask(tasks, {
           id: `big-backlog-${n}`,
           title: `Chart sounding ${n} of the outer harbour`,
@@ -194,12 +197,12 @@ export function phoneBigHome(core: Core, frameLib: { dir: string; pins: Record<s
       for (let n = 0; n < 100; n++) report(working[n % working.length]!);
       cards.flushBroadcast();
       await panels();
-      const board = await core.dispatch("inf:tasks:board", [{ closed: false }]);
-      const open = await core.dispatch("inf:cards:list", []);
-      const aside = open.filter((each) => each.minimized);
+      const board = await core.dispatch("inf:tasks:board", [open]);
+      const cardsOpen = await core.dispatch("inf:cards:list", []);
+      const aside = cardsOpen.filter((each) => each.minimized);
       return {
         tasks: board.tasks.length,
-        cards: open.length,
+        cards: cardsOpen.length,
         aside: aside.length,
         asideCharacters: aside.reduce((all, each) => all + each.body.length, 0),
         asideTitle: cards.snapshot().find((each) => each.id === "big-card-0")?.title,

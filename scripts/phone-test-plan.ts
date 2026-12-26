@@ -210,13 +210,13 @@ export const PHONE_PARTS = [
   { name: "sent-rows", test: "testSentPicturesAndFiles", photos: false },
   // INF-9620 part 2: Tailscale in this app on Settings' computer page with a stand-in Tailscale backend.
   { name: "tailscale", test: "testTailscaleInApp", photos: false, keys: true },
+  // INF-18846: every screen opened, and two rested under a working crew's updates, on a home of real size.
+  { name: "big-home", test: "testBigHome", photos: false, devices: ["ipad"], why: "the iPad's wide layout draws Tasks, a card and Panels at its own width, over more rows at once" },
   // The Crewmate tab's steer box takes a library photo (the plan to hand a whole set of pictures to a running task,
   // part 4), so the part that steers a task runs with the parts that choose one.
   { name: "talk-tasks", test: "testTasksAndSteer", photos: true, keys: true, devices: ["ipad"], why: "turned, Home's stage and Tasks sit beside the wide layout's sidebar, and the strip comes back from nowhere upright" },
   { name: "cards-carried", test: "testCardChoiceCarries", photos: true, keys: true },
   { name: "talk-compose", test: "testComposeAndSend", photos: true, keys: true, devices: ["ipad"], why: "the composer turned beside the wide layout's sidebar, and the iPad's own photo picker" },
-  // INF-18846: every screen opened, and two rested under a working crew's updates, on a home of real size.
-  { name: "big-home", test: "testBigHome", photos: false, devices: ["ipad"], why: "the iPad's wide layout draws Tasks, a card and Panels at its own width, over more rows at once" },
   // The last part runs every test no other part names: the app-hosted tests and any new one that
   // needs no fresh app, since its simulator already holds the character journey's join.
   { name: "rest", test: "testCharacterAndPastChoices", photos: true, devices: ["ipad"], why: "the iPad's own photo picker, an approval enrolled as iPad, and Settings' Your computer page and its alert drawn over the scene" },

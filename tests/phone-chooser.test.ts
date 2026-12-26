@@ -1162,6 +1162,7 @@ describe("INF-3379's recorded phone requests", () => {
       "call",
       "weak-link",
       "sent-rows",
+      "big-home",
     ]);
   });
 

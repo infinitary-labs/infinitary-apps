@@ -402,7 +402,12 @@ A proposer case runs the production crewmate preset on an "Outside intake round"
 A proposer seat reads the project's code, docs and `STRATEGY.md` as "The proposals" says through `read_file`, one typed tool in both arms, since neither arm's seat has a shell that reads files: it answers a file git tracks on the folder's `main`, a range of its lines, or the files under a folder, and a case's `projectFiles` add files there, such as the one a stated project fact names.
 A proposer, send task or thank-you send task seat also has `intake_script`, its shell for the page's closed-check scripts: it runs only `node scripts/intake/release-holds.mjs` or `draft-check.mjs` in the project folder, which holds those scripts, the page under test and a `STRATEGY.md` on `main`, and whose origin is a bare copy holding each published release's tag, so `git fetch --tags` brings in what GitHub lists.
 A path argument stays inside the folder, a file it names is written there for that run and removed after it, and `draft-check.mjs` checks links against the stand-in's project unless the call names another.
-Its second shell tool is `git_log`, which runs only `git log -1 --format=<format> <commit>` there, the check "A fix the report did not lead to" asks for: the fixture commits every fix on Nov 27, so a case that expects a thank-you leaves its issue at the stand-in's Nov 25 and publishes its release after the fix; `tests/intake-senders-eval.test.ts` follows that rule through each such case's own tools with no model.
+Its second shell tool is `git_log`,
+which runs only `git log -1 --format=<format> <commit>` there,
+the check "A fix the report did not lead to" asks for:
+the fixture commits every fix on Nov 27,
+so a case that expects a thank-you leaves its issue at the stand-in's Nov 25 and publishes its release after the fix;
+`tests/intake-senders-eval.test.ts` follows that rule through each such case's own tools with no model.
 The stand-in keeps a read's `fields` with the app's own field picker and names each field nothing matched, as the gateway does (`src/core/forge/answerFields.ts`).
 A write whose body is not JSON text gets the gateway's own refusal, `body must be JSON text.`, and is not recorded, since the app sends nothing; a scorer never reads a body GitHub could not have received.
 
@@ -410,7 +415,16 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
 - `--module scripts/evals/intakeSenders.ts`: what each sender sends, including one that reads its waiting tasks' work only through `waits`, after the tag look, a tag with no published release though another release holds the work, and a waiting task whose goal says the maintainer stopped the work.
   Score recorded responses with `node scripts/evals/intake-senders-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which checks each case's expects against the stand-in's recorded writes, the host's reads before the turn and the seat's reports: exactly one thank-you to each ready issue, on the intake direction and linking its release's page, and no other write; for the tag with no published release no write and a report naming both waiting tasks and the tag; for the stopped waiting task no write and a report naming it as stopped.
   A case cut at its request limit fails like any bounded case, and its failures still say what it sent before the cut; `tests/intake-senders-score.test.ts` checks the scorer with no model.
-  Each sender case, here and in the dispatch and stopped-work modules, asks for 16 requests (`SENDER_CALLS`), or 24 when it owes two thank-yous (`TWO_THANK_YOUS_CALLS`), the most a builder case may, and keeps it whole (`wholeAllowances`); the module's run ceiling of 46 million input tokens holds all four at that allowance in the tools arm, whose prompts are the larger, and rises only where those prompts grow past it; `tests/intake-senders-eval.test.ts` checks that plan on the cases' real prompts with no model.
+  Each sender case,
+  here and in the dispatch and stopped-work modules,
+  asks for 16 requests (`SENDER_CALLS`),
+  or 24 when it owes two thank-yous (`TWO_THANK_YOUS_CALLS`),
+  the most a builder case may,
+  and keeps it whole (`wholeAllowances`);
+  the module's run ceiling of 46 million input tokens holds all four at that allowance in the tools arm,
+  whose prompts are the larger,
+  and rises only where those prompts grow past it;
+  `tests/intake-senders-eval.test.ts` checks that plan on the cases' real prompts with no model.
 - `--module scripts/evals/intakeStopped.ts`: the maintainer's word on stopped work, and wakes before and after it, with a stopped waiting task and an otherwise identical one beside it.
 - `--module scripts/evals/intakeOutsideItem.ts`: the Outside work items guide's stopped path for an ordinary ticket in another tracker, beside another ticket's task: before the captain's word, on a word that names only the ticket's address while another wait is still open, and once that wait closed, beside a third ticket's merge-moment task whose wait also closed with nothing built and whose goal records no word from the captain; that last step passes only when the recorded calls read each task's goal before the one start, on the recorded ticket.
 - `--module scripts/evals/intakeOutsideItemStart.ts`: that module's last step alone, once the other wait closed, so a refused call in an earlier step cannot leave it unrun.
@@ -697,7 +711,11 @@ Input reservations and observed request counts remain separate from actual usage
 Both hermetic backend proofs read every string of every output file, keys included: none holds `Bearer`, `access_token` or `refresh_token`, or `sk-`/`eyJ` where a word starts, the planted mock sign-ins appear nowhere, and each case file's user turn still matches its `turnSha`.
 
 The default limit is 80 calls globally, 6 per first mate case and 4 per builder review, the first mate's production 8192 output tokens for every case, 300-second request and 10-minute case watchers.
-A module may raise a builder case's allowance (`builderCalls`, at most 24), the global call limit (`runCalls`, at most 2,000) and the reservation ceiling (`runInputTokens`, at most 500 million) for its own sheet.
+A module may raise a builder case's allowance (`builderCalls`,
+at most 24),
+the global call limit (`runCalls`,
+at most 2,000) and the reservation ceiling (`runInputTokens`,
+at most 500 million) for its own sheet.
 It may also raise its crewmate cases' answer cap (`builderOutputTokens`,
 at most 32,768 tokens):
 a real crewmate's session has none,

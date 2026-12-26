@@ -26,7 +26,8 @@ the app
   Front ends at once with the same exit code or signal and waits for no leftover; outer and inner stay while a leftover runs, and end after the last.
   They hold neither the program's folder nor its output, and their command line reads `infinitary-keeper`, so `pgrep -f` and `pkill -f` never find a command that has ended.
 - **Asked to stop.**
-  A keeper that gets a stop signal ends its leftovers, by force after five seconds, and never the program itself.
+  A keeper that gets a stop signal ends its leftovers and never the program itself.
+  One still there five seconds later ends by force; one started since then runs on.
 - **Killed outright.**
   The one that is left ends the leftovers at once, before another kill could reach what stands above, and keeps none past the program's end; the program itself runs on.
   Only once all three are killed outright does a leftover's parent become the service manager again.

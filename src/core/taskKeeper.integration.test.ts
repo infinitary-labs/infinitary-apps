@@ -122,7 +122,7 @@ describe.runIf(process.platform === "linux")("a crew program's keeper", () => {
         }
         if (step === "ask" || step === "force" || (step === "end" && forced)) {
           await expect
-            .poll(() => held.filter(lives), { message: at(index), interval: 5, timeout: 4_000 })
+            .poll(() => held.filter(row), { message: at(index), interval: 5, timeout: 4_000 })
             .toEqual([]);
           held = [];
         }
@@ -137,7 +137,7 @@ describe.runIf(process.platform === "linux")("a crew program's keeper", () => {
       await Promise.all(orders.slice(next, next + 8).map(run));
   });
 
-  it("ends a leftover that ignores being asked, and what it started, after five seconds", async () => {
+  it("ends a leftover that ignores being asked, and what it started, after five seconds, and none left since", async () => {
     const shell = crewShell();
     const pid = Number(
       await shell.answer(
@@ -149,8 +149,11 @@ describe.runIf(process.platform === "linux")("a crew program's keeper", () => {
     process.kill(keeperOf(stubborn), "SIGTERM");
     await new Promise((done) => setTimeout(done, 1_000));
     expect(lives(stubborn)).toBe(true);
+    const since = await shell.leave();
     await expect.poll(() => lives(stubborn), { timeout: 8_000 }).toBe(false);
     expect(lives(pid)).toBe(false);
+    await new Promise((done) => setTimeout(done, 200));
+    expect(lives(since)).toBe(true);
     shell.say("exit 0");
     expect(await shell.exited).toEqual([0, null]);
   });

@@ -33,6 +33,8 @@
 #define GRACE_MS 5000
 /* No wait status is negative. */
 #define STARTED (-1)
+/* In place of a start time: leftovers whenever they started. */
+#define EVERY (-1LL)
 
 extern char __executable_start, _end;
 
@@ -48,13 +50,21 @@ static long now_ms(void) {
 
 /* Not strtol or sscanf: built on a newer system, those ask for a libc that some
  * systems the app runs on do not have yet. 0 for what is no number. */
-static pid_t number(const char *text) {
-  long value = 0;
+static long long number(const char *text) {
+  long long value = 0;
   for (; *text >= '0' && *text <= '9'; text++) value = value * 10 + (*text - '0');
-  return (pid_t)value;
+  return value;
 }
 
-struct row { pid_t pid, parent; };
+/* In the ticks since boot that /proc counts a process's start in. */
+static long long ticks_now(void) {
+  struct timespec at;
+  long rate = sysconf(_SC_CLK_TCK);
+  clock_gettime(CLOCK_BOOTTIME, &at);
+  return at.tv_sec * (long long)rate + at.tv_nsec / (1000000000L / rate);
+}
+
+struct row { pid_t pid, parent; long long start; char state; };
 
 static struct row *read_table(size_t *count) {
   DIR *proc = opendir("/proc");
@@ -62,7 +72,7 @@ static struct row *read_table(size_t *count) {
   size_t used = 0, room = 0;
   if (!proc) return NULL;
   for (struct dirent *entry; (entry = readdir(proc));) {
-    pid_t pid = number(entry->d_name);
+    pid_t pid = (pid_t)number(entry->d_name);
     if (pid <= 0) continue;
     char path[64], text[512];
     snprintf(path, sizeof(path), "/proc/%ld/stat", (long)pid);
@@ -74,28 +84,34 @@ static struct row *read_table(size_t *count) {
     text[size] = 0;
     /* A program's name may hold spaces and brackets: its last one ends it. */
     char *after = strrchr(text, ')');
-    /* What follows it is ") S 123 ": one letter, then the parent. */
+    /* After it come the state, the parent and, 18 fields on, the start time. */
     if (!after || strlen(after) < 5) continue;
+    char *start = after + 4;
+    for (int field = 0; start && field < 18; field++)
+      if ((start = strchr(start, ' '))) start++;
+    if (!start) continue;
     if (used == room) {
       struct row *more = realloc(rows, (room = room ? room * 2 : 256) * sizeof(*rows));
       if (!more) break;
       rows = more;
     }
-    rows[used++] = (struct row){ pid, number(after + 4) };
+    rows[used++] = (struct row){ pid, (pid_t)number(after + 4), number(start), after[2] };
   }
   closedir(proc);
   *count = used;
   return rows;
 }
 
-/* Signals each leftover and what it started, and answers how many took it. */
-static int signal_leftovers(int sig) {
+/* Signals each leftover that started before `before`, with all that is under it,
+ * and answers how many took it. */
+static int signal_leftovers(int sig, long long before) {
   size_t count = 0;
   int took = 0;
   pid_t self = getpid();
   struct row *rows = read_table(&count);
   for (size_t i = 0; i < count; i++) {
     pid_t at = rows[i].pid;
+    if (rows[i].state == 'Z') continue;
     /* The bound ends a walk through a table that changed while it was read. */
     for (int depth = 0; depth < 1024; depth++) {
       if (at == *program || at == below) break;
@@ -103,7 +119,7 @@ static int signal_leftovers(int sig) {
       while (k < count && rows[k].pid != at) k++;
       if (k == count) break;
       if (rows[k].parent == self) {
-        if (kill(rows[i].pid, sig) == 0) took++;
+        if ((before == EVERY || rows[k].start < before) && kill(rows[i].pid, sig) == 0) took++;
         break;
       }
       at = rows[k].parent;
@@ -117,12 +133,22 @@ static void tell_front(int report, int word) {
   while (write(report, &word, sizeof(word)) < 0 && errno == EINTR) {}
 }
 
+/* Whether none that started before `asked` is left; past `kill_at`, kills them. */
+static int none_left(long kill_at, long long asked) {
+  return signal_leftovers(now_ms() < kill_at ? 0 : SIGKILL, asked) == 0;
+}
+
 /* Outer's and inner's life: until nothing they are the parent of is left. */
 static void keep(int report, pid_t above) {
   int front_gone = 0, last = 0; /* Last: the other keeper was killed. */
   long kill_at = 0; /* When leftovers asked to stop are killed; 0 while none are. */
+  long long asked = EVERY; /* Which those are: one left since then was not asked. */
   for (;;) {
     int lost = 0;
+    /* Looked at before any that ended is reaped, so that a leftover started once
+     * they are gone from the system's table is never taken for one of them. What
+     * one of them had started is here by the time its own end is told. */
+    if (kill_at && none_left(kill_at, asked)) kill_at = 0;
     for (;;) {
       /* The program stays a zombie until front is gone, so that front never
        * signals a number the system has given to another program. */
@@ -152,22 +178,16 @@ static void keep(int report, pid_t above) {
       }
     }
     if (lost) last = 1;
-    if (lost || (last && front_gone)) kill_at = now_ms();
+    if (lost || (last && front_gone)) {
+      asked = EVERY;
+      kill_at = none_left(0, asked) ? 0 : now_ms();
+    }
     /* Front was killed before the program ended, which killed the program itself
      * when the app started it with nothing between. */
     if (front_gone && !below && *program) kill(*program, SIGKILL);
 
-    int wait = -1;
-    if (kill_at) {
-      long left = kill_at - now_ms();
-      if (left > 0) {
-        if (signal_leftovers(0) > 0) wait = (int)left;
-        else kill_at = 0;
-      }
-      /* What a killed leftover had started is here by the time its end is told,
-       * so each end looks again, until a look finds nothing it can signal. */
-      else if (signal_leftovers(SIGKILL) == 0) kill_at = 0;
-    }
+    long left = kill_at - now_ms();
+    int wait = left > 0 ? (int)left : -1;
     struct pollfd on[2] = { { signals, POLLIN, 0 }, { report, 0, 0 } };
     if (poll(on, 2, wait) <= 0) continue;
     if (on[1].revents) {
@@ -184,11 +204,18 @@ static void keep(int report, pid_t above) {
           above = 0;
           last = 1;
           kill_at = now_ms();
+          asked = EVERY;
         }
         break;
       case SIGTERM: case SIGINT: case SIGHUP: case SIGQUIT:
         if (below) kill(below, SIGTERM);
-        else if (!kill_at && signal_leftovers(SIGTERM) > 0) kill_at = now_ms() + GRACE_MS;
+        else if (!kill_at || asked != EVERY) {
+          long long at = ticks_now();
+          if (signal_leftovers(SIGTERM, EVERY) > 0) {
+            kill_at = now_ms() + GRACE_MS;
+            asked = at;
+          }
+        }
         break;
     }
   }
@@ -295,14 +322,14 @@ int main(int argc, char **argv) {
     if (alone) {
       int status;
       pid_t pid;
+      if (forcing) forcing = signal_leftovers(SIGKILL, EVERY) > 0;
       while ((pid = waitpid(-1, &status, WNOHANG)) > 0)
         if (pid == *program) {
           *program = 0;
-          signal_leftovers(SIGKILL);
+          signal_leftovers(SIGKILL, EVERY);
           return end_as(status);
         }
       if (pid < 0 && errno == ECHILD) return end_as(SIGKILL);
-      if (forcing) forcing = signal_leftovers(SIGKILL) > 0;
     }
     struct pollfd on[2] = { { signals, POLLIN, 0 }, { alone ? -1 : report[0], POLLIN, 0 } };
     if (poll(on, 2, -1) < 0) continue;

@@ -313,7 +313,11 @@ describe("CheckWatcher", () => {
   it("waits through a burst refusal past its two hours, and lets the next answered read decide", async () => {
     const { answer, at, steers, reads, watch, start, tasks } = setup();
     seedDelivery(tasks, "t1", {
-      checks: { headSha: HEAD, items: [{ name: "linux-checks", state: "pending" }] },
+      checks: {
+        headSha: HEAD,
+        items: [{ name: "linux-checks", state: "pending" }],
+        absenceDeclared: false,
+      },
     });
     const refusedUntil = (ms: number): WatchedReading => ({
       kind: "failed",

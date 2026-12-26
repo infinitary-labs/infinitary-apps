@@ -197,7 +197,7 @@ describe("the first mate's own drop while a card still asks", () => {
   it("holds update_task drop on work that has not started, until confirmed", async () => {
     const h = await answerTask();
     const taskId = "t-archive";
-    seedTask(h.tasks, { id: taskId, title: "Archive the old repository", status: "open" });
+    seedTask(h.tasks, { id: taskId, title: "Archive the old repository", status: "queued" });
     h.supervisor.addFirstmateCard({ ...PRIVATE, taskId });
     const own = { reason: "no longer needed", own: true as const };
     expect(h.supervisor.intake.dropTask(taskId, own)).toContain("still asks the captain");

@@ -134,6 +134,7 @@ const WAITING: readonly Waiting[] = [
         id: "fyi",
         title: "The split is measured",
         body: "<p>Two parts.</p>",
+        actions: [],
       }),
   },
   { what: "nothing", asks: false, raise: () => undefined },

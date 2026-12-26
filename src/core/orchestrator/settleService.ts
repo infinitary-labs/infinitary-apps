@@ -32,7 +32,7 @@ import {
 } from "./mergeAuthorization";
 import type { MergeIssuer } from "./mergeIssuerWords";
 import { reasonOf } from "./mergeOutcome";
-import { openReviewQuestions } from "./reviewCard";
+import { asksAbout, openReviewQuestions } from "./reviewCard";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLease, SettleLocks } from "./settleLocks";
 import { closeActor, SettleReports } from "./settleReports";

@@ -185,6 +185,7 @@ export const PLACES: Record<string, (h: PlaceBench) => Promise<Joined>> = {
     return {
       ...stand,
       to: { place: "usage-report", field: "x-api-key", with: { address: stand.url } },
+      saved: { place: "usage-report", field: "x-api-key" },
       // i18n-exempt: the words the card must show, never shown from here
       shown: { name: "Usage reporting", field: "x-api-key" },
       use: async () => {

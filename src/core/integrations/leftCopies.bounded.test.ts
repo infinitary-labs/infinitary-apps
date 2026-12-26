@@ -324,22 +324,31 @@ class Walk {
   }
 }
 
-/** Every walk of `length` steps, less those taking one step twice running, which adds nothing. */
-function walks(length: number): Step[][] {
-  if (length === 0) return [[]];
-  return walks(length - 1).flatMap((walk) =>
+/** Every walk of `length` more steps after `first`, less those taking one step twice running, which adds nothing. */
+function walksFrom(first: Step, length: number): Step[][] {
+  if (length === 0) return [[first]];
+  return walksFrom(first, length - 1).flatMap((walk) =>
     STEPS.filter((step) => step !== walk.at(-1)).map((step) => [...walk, step]),
   );
 }
 
-it.each(STARTS)(
-  "leaves no due word or file in any folder a task's moves left, and brings none home again, %s",
-  async (start) => {
+/** Each start with every step it can take first, a case of its own so that none outgrows a test's time. */
+const CASES: { start: Start; first: Step }[] = STARTS.flatMap((start) =>
+  STEPS.filter((step) => {
+    if (step === "computers back") return false;
+    if (start === "on mini") return step !== "move to mini";
+    return !step.startsWith("leave");
+  }).map((first) => ({ start, first })),
+);
+
+it.each(CASES)(
+  "leaves no due word or file in any folder a task's moves left, and brings none home again, $start, first: $first",
+  async ({ start, first }) => {
     const wrong: unknown[] = [];
     let taken = 0;
     const impossible = new Set<string>();
-    for (const steps of walks(4)) {
-      if ([1, 2, 3].some((length) => impossible.has(steps.slice(0, length).join()))) continue;
+    for (const steps of walksFrom(first, 3)) {
+      if ([2, 3].some((length) => impossible.has(steps.slice(0, length).join()))) continue;
       const walk = new Walk(start);
       let possible = true;
       for (const [index, step] of steps.entries()) {

@@ -123,11 +123,11 @@ export type SavedOutsideDataOptions = {
    * A task whose conversation a computer that runs work holds: what is due
    * goes there, by that computer, and from this Mac's copy of its record
    * (`PlacedSessions.deleteOutside`), with the files from outside due in
-   * its hand-over folder there, by kept name. For a record naming a computer
-   * its task no longer runs on, that is the copy the task left there, and
-   * nothing here changes. Any answer but `gone` or a
+   * its hand-over folder there, by kept name. Any answer but `gone` or a
    * later one means that computer removed them, less those in its `stays`.
-   * With `filesOnly`, none of the conversation's words is due.
+   * With `filesOnly`, none of the conversation's words is due. For a record
+   * naming a computer its task no longer runs on, all of it is the copy the
+   * task left there, and nothing here changes.
    */
   placed: (
     record: TaskRecord,

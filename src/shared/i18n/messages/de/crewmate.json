@@ -107,6 +107,7 @@
   "crewmatePlan": "Plan",
   "crewmateProgress": "Fortschritt",
   "crewmateQueued": "eingereiht",
+  "crewmateRanOutMoved": "{from} hat kein Kontingent mehr, daher wurde diese Aufgabe von selbst auf das {provider}-Konto {account} verschoben; die Unterhaltung bleibt erhalten",
   "crewmateReport": "Bericht",
   "crewmateRoutedAgain": "{left} ist in den Einstellungen auf keiner Stufe mehr, deshalb nutzt diese Aufgabe jetzt {model}",
   "crewmateRunning": "läuft …",

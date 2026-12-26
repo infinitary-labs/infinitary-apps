@@ -2031,6 +2031,7 @@
     <string name="crewmatePlan">계획</string>
     <string name="crewmateProgress">진행 상황</string>
     <string name="crewmateQueued">대기 중</string>
+    <string name="crewmateRanOutMoved">%2$s의 사용 한도가 바닥나서 이 작업이 %3$s 계정 %1$s(으)로 저절로 옮겨졌어요. 대화는 그대로 이어져요</string>
     <string name="crewmateReport">보고</string>
     <string name="crewmateRoutedAgain">%1$s이(가) 설정의 어떤 수준에도 없어서 이 작업은 이제 %2$s을(를) 사용합니다</string>
     <string name="crewmateRunning">실행 중…</string>

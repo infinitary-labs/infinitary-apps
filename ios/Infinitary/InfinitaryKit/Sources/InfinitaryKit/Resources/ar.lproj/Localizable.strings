@@ -1764,6 +1764,7 @@
 "crewmatePlan" = "الخطة";
 "crewmateProgress" = "التقدّم";
 "crewmateQueued" = "في قائمة الانتظار";
+"crewmateRanOutMoved" = "نفد رصيد %2$@، لذا انتقلت هذه المهمة تلقائيًا إلى حساب %3$@ %1$@؛ وتحتفظ بمحادثتها";
 "crewmateReport" = "التقرير";
 "crewmateRoutedAgain" = "لم يعد %1$@ في أي مستوى في الإعدادات، لذا تستخدم هذه المهمة الآن %2$@";
 "crewmateRunning" = "قيد التشغيل…";

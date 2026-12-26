@@ -1,4 +1,4 @@
-import { BEDROCK_SIGN_IN } from "./providers";
+import { BEDROCK_SIGN_IN, CODEX_PROVIDER_ID } from "./providers";
 
 /**
  * Classifies an error as a provider auth failure (needs sign-in) from real
@@ -53,6 +53,33 @@ const PAYMENT_STATUS_PATTERNS: readonly RegExp[] = [
  */
 export function isOutOfCreditsRefusal(provider: string | undefined, message: string): boolean {
   return provider === "xai" && PAYMENT_STATUS_PATTERNS.some((pattern) => pattern.test(message));
+}
+
+/**
+ * Pi's Codex client keeps only a message when the service refuses a turn: the
+ * error code and the reset time are dropped. The service's own words for a
+ * spent plan ("The usage limit has been reached", behind Pi's "Codex error: "
+ * prefix) are the one shape that names a runout alone. Pi's friendlier "You
+ * have hit your ChatGPT usage limit" is left out on purpose: Pi also writes
+ * it for a rate limit, a plan without the feature and any 429, which are
+ * ordinary retries that must not sideline a healthy account.
+ */
+const CODEX_SPENT_ALLOWANCE_WORDS: readonly RegExp[] = [
+  /\bCodex error: The usage limit has been reached\b/,
+  /\busage_limit_reached\b/,
+];
+
+/**
+ * Whether a failed turn is a spent allowance the provider said so about:
+ * xAI's 402 (`isOutOfCreditsRefusal`) or a Codex account's usage limit. Both
+ * name no reset, which the host fills from the sign-in's own reading.
+ */
+export function isSpentAllowanceRefusal(provider: string | undefined, message: string): boolean {
+  return (
+    isOutOfCreditsRefusal(provider, message) ||
+    (provider === CODEX_PROVIDER_ID &&
+      CODEX_SPENT_ALLOWANCE_WORDS.some((pattern) => pattern.test(message)))
+  );
 }
 
 /** HTTP reason phrases: standalone words in provider errors, not prose. */

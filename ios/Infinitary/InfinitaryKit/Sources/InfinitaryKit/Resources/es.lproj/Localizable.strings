@@ -1764,6 +1764,7 @@
 "crewmatePlan" = "Plan";
 "crewmateProgress" = "Progreso";
 "crewmateQueued" = "en cola";
+"crewmateRanOutMoved" = "%2$@ agotó su asignación, así que esta tarea pasó sola a la cuenta de %3$@ %1$@; conserva su conversación";
 "crewmateReport" = "Informe";
 "crewmateRoutedAgain" = "%1$@ ya no está en ningún nivel de Configuración, así que esta tarea ahora usa %2$@";
 "crewmateRunning" = "en curso…";

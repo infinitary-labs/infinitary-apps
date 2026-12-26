@@ -2207,6 +2207,7 @@
     <string name="crewmatePlan">Plan</string>
     <string name="crewmateProgress">Avancement</string>
     <string name="crewmateQueued">en attente</string>
+    <string name="crewmateRanOutMoved">%2$s a épuisé son allocation, donc cette tâche est passée d’elle-même au compte %3$s %1$s ; elle garde sa conversation</string>
     <string name="crewmateReport">Rapport</string>
     <string name="crewmateRoutedAgain">%1$s n’est plus dans aucun niveau des Réglages, donc cette tâche utilise désormais %2$s</string>
     <string name="crewmateRunning">en cours…</string>

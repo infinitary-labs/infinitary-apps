@@ -117,6 +117,7 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     await page.load(local("/long"));
     const reading = running.pages()[0];
     if (!reading) throw new Error("no page");
+    const atTop = await page.capture({ fullPage: false });
     await reading.evaluate("window.scrollTo(0, 3000)");
     let pictured = false;
     let shown = 0;
@@ -137,11 +138,21 @@ describe.skipIf(!chrome)("Google Chrome as the task browser's second engine", ()
     // The page is taller than the whole-page cap of 8,000 rows.
     expect(whole).toMatchObject({ width: 1280, height: 8000 });
     expect(JSON.parse(String(after))).toEqual([1280, 800, 3000]);
-    // Its first row is the page's red top, as Chrome itself reads the picture.
-    const top = await reading.evaluate(
-      `new Promise((done) => { const image = new Image(); image.onload = () => { const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height; const context = canvas.getContext("2d"); context.drawImage(image, 0, 0); done(Array.from(context.getImageData(640, 0, 1, 1).data).join(",")); }; image.src = "data:image/png;base64,${Buffer.from(whole?.png ?? []).toString("base64")}"; })`,
-    );
-    expect(top).toBe("229,72,77,255");
+    /** The middle of a picture's first row, as Chrome itself reads the picture. */
+    const firstRow = async (picture: typeof whole): Promise<string> =>
+      String(
+        await reading.evaluate(
+          `new Promise((done) => { const image = new Image(); image.onload = () => { const canvas = document.createElement("canvas"); canvas.width = image.width; canvas.height = image.height; const context = canvas.getContext("2d"); context.drawImage(image, 0, 0); done(Array.from(context.getImageData(640, 0, 1, 1).data).join(",")); }; image.src = "data:image/png;base64,${Buffer.from(picture?.png ?? []).toString("base64")}"; })`,
+        ),
+      );
+    // A Mac's picture carries its display's color profile, and reading it back
+    // rounds each channel by that profile, so the style's own #e5484d comes
+    // back a level off on some displays. The whole page's first row is
+    // therefore held to a picture of the page's top, which must be red.
+    const top = await firstRow(atTop);
+    const [r = 0, g = 0, b = 0] = top.split(",").map(Number);
+    expect(Math.min(r - g, r - b)).toBeGreaterThan(100);
+    expect(await firstRow(whole)).toBe(top);
     expect(green).toMatchObject({ width: 300, height: 120 });
     page.close();
   });

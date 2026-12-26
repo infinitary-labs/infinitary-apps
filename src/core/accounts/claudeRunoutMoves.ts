@@ -1,12 +1,12 @@
 import type { Said } from "@shared/i18n/said";
 
 /**
- * Crew work on a Claude account that ran out moves by itself
+ * Crew work on a Claude or Codex account that ran out moves by itself
  * (docs/claude-client.md, "Moving work between Claude accounts"): once a
  * spent allowance cut the account off, each started task still bound to
  * it moves between turns to the account with the most room whose Use on
  * allows its project (docs/subscriptions-tab.md, "Use on"), with its
- * conversation - the move the switch card's click makes. A task of this
+ * conversation - the move the switch card's click makes for Claude. A task of this
  * Mac's moves among this Mac's accounts; a task on a computer that runs
  * work, among that computer's own. Only that cut-off starts a move: an
  * account that serves, whatever its spend priority, keeps its work, and
@@ -14,13 +14,14 @@ import type { Said } from "@shared/i18n/said";
  *
  * A task mid-turn, or mid-move, is tried again at the next sync, so it
  * moves once its turn ends. A task with no allowed account to go to waits,
- * and the switch card (`ClaudeAccountCards`) offers only an account its
- * project allows.
+ * for the reset: Claude work is offered on the switch card
+ * (`ClaudeAccountCards`), only an account its project allows; Codex work
+ * has no card.
  */
 export type ClaudeRunoutMovesOptions = {
   /**
-   * The Claude accounts of one place: this Mac's, or each computer's that
-   * runs work by its key. `spent` is whether a spent allowance cut the
+   * The Claude and Codex accounts of one place: this Mac's, or each computer's
+   * that runs work by its key. `spent` is whether a spent allowance cut the
    * account off (`no_headroom`): this Mac's `AccountVault.cutOff`, or the
    * cut-off a computer that runs work last said stands on its own account.
    */

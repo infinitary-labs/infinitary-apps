@@ -2031,6 +2031,7 @@
     <string name="crewmatePlan">计划</string>
     <string name="crewmateProgress">进度</string>
     <string name="crewmateQueued">排队中</string>
+    <string name="crewmateRanOutMoved">%2$s 的额度已用完，这项任务已自动移到 %3$s 账户 %1$s；它保留原来的对话</string>
     <string name="crewmateReport">汇报</string>
     <string name="crewmateRoutedAgain">%1$s 已不在设置中的任何级别里，所以这个任务现在改用 %2$s</string>
     <string name="crewmateRunning">运行中…</string>

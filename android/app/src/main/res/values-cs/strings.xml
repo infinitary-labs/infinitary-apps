@@ -2295,6 +2295,7 @@
     <string name="crewmatePlan">Plán</string>
     <string name="crewmateProgress">Průběh</string>
     <string name="crewmateQueued">ve frontě</string>
+    <string name="crewmateRanOutMoved">Účet %2$s vyčerpal limit, takže se tento úkol sám přesunul na účet %3$s %1$s; jeho konverzace zůstává zachována</string>
     <string name="crewmateReport">Hlášení</string>
     <string name="crewmateRoutedAgain">Model %1$s už v Nastavení není na žádné úrovni, takže tento úkol teď používá model %2$s</string>
     <string name="crewmateRunning">běží…</string>

@@ -103,6 +103,7 @@
   "crewmatePlan": "Kế hoạch",
   "crewmateProgress": "Tiến độ",
   "crewmateQueued": "đang xếp hàng",
+  "crewmateRanOutMoved": "{from} đã hết hạn mức, nên tác vụ này tự chuyển sang tài khoản {provider} {account}; cuộc trò chuyện vẫn được giữ nguyên",
   "crewmateReport": "Báo cáo",
   "crewmateRoutedAgain": "{left} không còn nằm ở mức nào trong Cài đặt nữa, nên tác vụ này hiện dùng {model}",
   "crewmateRunning": "đang chạy…",

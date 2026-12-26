@@ -115,6 +115,7 @@
   "crewmatePlan": "Plan",
   "crewmateProgress": "Postęp",
   "crewmateQueued": "w kolejce",
+  "crewmateRanOutMoved": "Na koncie {from} wyczerpał się limit, więc to zadanie samo przeniosło się na konto {provider} {account}; zachowuje swoją rozmowę",
   "crewmateReport": "Raport",
   "crewmateRoutedAgain": "Modelu {left} nie ma już na żadnym poziomie w Ustawieniach, więc to zadanie używa teraz modelu {model}",
   "crewmateRunning": "działa…",

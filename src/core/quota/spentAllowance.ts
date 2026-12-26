@@ -1,5 +1,6 @@
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
 import type { CutOff } from "@shared/authFailure";
+import { CODEX_PROVIDER_ID } from "@shared/providers";
 import type { QuotaSnapshotView, QuotaWindowView } from "@shared/quota";
 import { boundsNothing, classifyProviderWindows } from "@shared/quotaSignals";
 import type { HoldSeen } from "../pi/accountVault";
@@ -84,9 +85,13 @@ export function roomOf(windows: readonly QuotaWindowView[]): SensedRoom {
 
 /**
  * The reading a provider's spent-allowance refusal is held against, for a
- * cut-off that names no reset. xAI's 402 and the protocol's `refusal` stop,
- * which the Antigravity program does not send, report that shape; Claude's
- * refusal without a reset stays unheld, as it is.
+ * cut-off that names no reset. xAI's 402, the protocol's `refusal` stop
+ * (which the Antigravity program does not send) and a Codex usage limit
+ * report that shape; Claude's refusal without a reset stays unheld, as it is.
+ * Codex's limit is a window the plan spent, so the hold runs to the latest
+ * reset among the account-wide windows that read 0% - the account serves
+ * again only once each has reset - and, when the reading shows none at 0%
+ * (it may predate the refusal), to the limiting window's reset like xAI's.
  */
 export function heldAgainst(
   cutOff: CutOff,
@@ -96,8 +101,30 @@ export function heldAgainst(
   now: number,
 ): SpentAllowance | undefined {
   if (cutOff.class !== "no_headroom" || cutOff.resetsAt !== undefined) return undefined;
+  if (providerId === CODEX_PROVIDER_ID) {
+    return jointlySpentOf(snapshot, accountId, now) ?? spentAllowanceOf(snapshot, accountId, now);
+  }
   if (providerId !== "xai" && providerId !== ANTIGRAVITY_PROVIDER_ID) return undefined;
   return spentAllowanceOf(snapshot, accountId, now);
+}
+
+/** The window with the latest reset among those of the account's reading that bound it and read 0% left. */
+function jointlySpentOf(
+  snapshot: QuotaSnapshotView | null | undefined,
+  accountId: string,
+  now: number,
+): SpentAllowance | undefined {
+  const view = snapshot?.providers.find((entry) => entry.accountId === accountId);
+  if (!view || view.status !== "ok") return undefined;
+  let latest: QuotaWindowView | undefined;
+  for (const window of classifyProviderWindows("codex", [...view.windows]).bounding) {
+    if (window.percentRemaining !== 0) continue;
+    if (window.resetsAtMs === undefined || window.resetsAtMs <= now) continue;
+    if (!latest || window.resetsAtMs > (latest.resetsAtMs ?? 0)) latest = window;
+  }
+  return latest?.resetsAtMs === undefined
+    ? undefined
+    : { window: latest, resetsAt: latest.resetsAtMs, leftPercent: 0 };
 }
 
 /**
@@ -166,8 +193,9 @@ export type SpentAllowanceSeams = {
 
 /**
  * Record a typed cut-off a session observed. A spent allowance that names no
- * reset (xAI's 402 or an Antigravity `refusal` stop) is held until the reset of the
- * limiting window of the account's latest reading, and that window reads 0%
+ * reset (xAI's 402, an Antigravity `refusal` stop or a Codex usage limit) is
+ * held until the reset of the window `heldAgainst` picks from the account's
+ * latest reading (Codex: the latest spent window), and that window reads 0%
  * left until then, the way a Claude refusal is laid over its meter - otherwise
  * the hold alone would not keep this Mac's routing away. With no reset to hold
  * against the vault keeps it an ordinary failed turn. Either hold keeps what

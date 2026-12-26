@@ -72379,6 +72379,44 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `queued`;
   }
+  function crewmateRanOutMoved(input2) {
+    const account = input2.account;
+    const from = input2.from;
+    const provider = input2.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفد رصيد ${from}، لذا انتقلت هذه المهمة تلقائيًا إلى حساب ${provider} ${account}؛ وتحتفظ بمحادثتها`;
+      case "cs":
+        return `Účet ${from} vyčerpal limit, takže se tento úkol sám přesunul na účet ${provider} ${account}; jeho konverzace zůstává zachována`;
+      case "de":
+        return `${from} hat kein Kontingent mehr, daher wurde diese Aufgabe von selbst auf das ${provider}-Konto ${account} verschoben; die Unterhaltung bleibt erhalten`;
+      case "es":
+        return `${from} agotó su asignación, así que esta tarea pasó sola a la cuenta de ${provider} ${account}; conserva su conversación`;
+      case "fr":
+        return `${from} a épuisé son allocation, donc cette tâche est passée d’elle-même au compte ${provider} ${account} ; elle garde sa conversation`;
+      case "ja":
+        return `${from} の利用枠を使い切ったため、このタスクは自動で ${provider} アカウント ${account} に移りました。会話はそのまま続きます`;
+      case "ko":
+        return `${from}의 사용 한도가 바닥나서 이 작업이 ${provider} 계정 ${account}(으)로 저절로 옮겨졌어요. 대화는 그대로 이어져요`;
+      case "pl":
+        return `Na koncie ${from} wyczerpał się limit, więc to zadanie samo przeniosło się na konto ${provider} ${account}; zachowuje swoją rozmowę`;
+      case "pt-BR":
+        return `${from} esgotou a franquia, então esta tarefa passou sozinha para a conta do ${provider} ${account}; ela mantém a conversa`;
+      case "ru":
+        return `У аккаунта ${from} закончился лимит, поэтому эта задача сама перенеслась в аккаунт ${provider} ${account}; её разговор сохраняется`;
+      case "vi":
+        return `${from} đã hết hạn mức, nên tác vụ này tự chuyển sang tài khoản ${provider} ${account}; cuộc trò chuyện vẫn được giữ nguyên`;
+      case "zh-Hans":
+        return `${from} 的额度已用完，这项任务已自动移到 ${provider} 账户 ${account}；它保留原来的对话`;
+      case "zh-Hant":
+        return `${from} 的額度已用完，這項任務已自動移到 ${provider} 帳號 ${account}；它保留原來的對話`;
+      case "en-XA":
+        return `[${from} ŕáñ öûţ öƒ áļļöŵáñçé, šö ţĥîš ţášķ ɱöṽéð ƀý îţšéļƒ ţö ţĥé ${provider} áççöûñţ ${account}; îţ ķééþš îţš çöñṽéŕšáţîöñ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${from}‮ ran out of allowance, so this task moved by itself to the ‬${provider}‮ account ‬${account}‮; it keeps its conversation‬`;
+    }
+    return `${from} ran out of allowance, so this task moved by itself to the ${provider} account ${account}; it keeps its conversation`;
+  }
   function crewmateReport() {
     switch (currentLanguage()) {
       case "ar":
@@ -348773,6 +348811,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     crewmatePlan,
     crewmateProgress,
     crewmateQueued,
+    crewmateRanOutMoved,
     crewmateReport,
     crewmateRoutedAgain,
     crewmateRunning,
@@ -357604,6 +357643,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "crewmatePlan": [],
     "crewmateProgress": [],
     "crewmateQueued": [],
+    "crewmateRanOutMoved": ["account", "from", "provider"],
     "crewmateReport": [],
     "crewmateRoutedAgain": ["left", "model"],
     "crewmateRunning": [],

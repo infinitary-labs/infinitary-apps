@@ -1764,6 +1764,7 @@
 "crewmatePlan" = "Plan";
 "crewmateProgress" = "Fortschritt";
 "crewmateQueued" = "eingereiht";
+"crewmateRanOutMoved" = "%2$@ hat kein Kontingent mehr, daher wurde diese Aufgabe von selbst auf das %3$@-Konto %1$@ verschoben; die Unterhaltung bleibt erhalten";
 "crewmateReport" = "Bericht";
 "crewmateRoutedAgain" = "%1$@ ist in den Einstellungen auf keiner Stufe mehr, deshalb nutzt diese Aufgabe jetzt %2$@";
 "crewmateRunning" = "läuft …";

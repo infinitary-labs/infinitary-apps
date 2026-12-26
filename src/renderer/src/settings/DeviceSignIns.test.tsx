@@ -145,6 +145,10 @@ describe("a sign-in on a computer that runs work", () => {
       "Open the link in your browser here and sign in. Then paste the code it shows.",
     );
     expect(html).toContain(">Open the link<");
+    expect(html).toContain(
+      'data-sign-in-url="">https://claude.com/cai/oauth/authorize?code=true&amp;',
+    );
+    expect(html).toContain(">Copy address<");
     expect(html).toContain('placeholder="paste the code"');
     expect(html).toContain('aria-label="The code for Mac mini"');
     expect(html).toContain("It goes to Mac mini once. This computer keeps no copy.");
@@ -157,6 +161,8 @@ describe("a sign-in on a computer that runs work", () => {
     );
     expect(html).not.toContain("paste the code");
     expect(html).toContain(">Open the link<");
+    expect(html).toContain('data-sign-in-url=""');
+    expect(html).toContain(">Copy address<");
     expect(html).toContain('placeholder="paste the address"');
     expect(html).toContain('aria-label="The address for Mac mini"');
     expect(html).toContain("It goes to Mac mini once. This computer keeps no copy.");

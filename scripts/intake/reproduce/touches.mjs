@@ -6,9 +6,13 @@
 
 import { tokenShapes } from "../shadow/token-shape.mjs";
 
-/** Where a shell command can start: a line, or after a separator, an opening bracket or a quote. */
-const START = String.raw`(?:^|[\n;&|(\`"'{]\s*|\b(?:sudo|exec|xargs|then|do|else)\s+)`;
-const END = String.raw`\s*(?:$|[\n;|&>)\`"'}])`;
+/**
+ * Where a shell command can start: a line, after a separator, in a subshell, or in the words handed to
+ * a shell or a program starter. A quote, a call's bracket or a comment's backtick alone is no start:
+ * code holds "export", `run(env)` and a name set in backticks everywhere.
+ */
+const START = String.raw`(?:^\s*|(?:[\n;&]|(?<!\\)\||\$\(|(?:["'=/:@]|\b(?:echo|printf)\s+)\`)\s*|(?:^|[\s;&|])\(\s*|\{[ \t]+|\b(?:sudo|exec|xargs|then|do|else)\s+|(?:\beval|(?:^|[\s"'\`])-c)["'\`]?,?\s*["'\`]\s*|\b(?:exec|spawn|run|system|popen|call|check_output)\w*\(\s*\[?\s*["'\`]\s*)`;
+const END = String.raw`\s*(?:$|[\n;|&>\`"']|\)(?!\s*(?:=>|\{)))`;
 const SECRET_NAMES = "(?:CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_(?:API_KEY|AUTH_TOKEN)|CLAUDE_CODE_[A-Z_]*(?:TOKEN|FILE_DESCRIPTOR))";
 
 /**
@@ -31,6 +35,15 @@ const TOUCHES = [
   { name: "cloud identity", pattern: /169\.254\.169\.254|metadata\.google\.internal|ACTIONS_(?:RUNTIME|ID_TOKEN_REQUEST)_(?:TOKEN|URL)/ },
 ];
 
+/**
+ * A shell command without the quoted words it searches for, which are no commands: `grep "a\\|env"`
+ * names one. A quote that runs a command of its own stays.
+ */
+const withoutSearchWords = (text) =>
+  text.replace(/\b(?:[ef]?grep|rg)(?:[ \t]+(?:"(?:\\.|[^"\\])*"|'[^']*'|[^\s;|&"'<>]+))+/g, (search) =>
+    search.replace(/"(?:\\.|[^"\\])*"|'[^']*'/g, (quoted) => (quoted.startsWith('"') && /\$\(|`/.test(quoted) ? quoted : '""')),
+  );
+
 /** Every string anywhere in a tool's input: a command, a file's new words or a path. */
 function strings(value) {
   if (typeof value === "string") return [value];
@@ -41,7 +54,8 @@ function strings(value) {
 /** The kinds of touch one tool call's input holds, each once. */
 export function touchesOf(input) {
   const words = strings(input);
-  return [...new Set(TOUCHES.filter(({ pattern }) => words.some((text) => pattern.test(text))).map(({ name }) => name))];
+  const commands = words.map(withoutSearchWords);
+  return [...new Set(TOUCHES.filter(({ name, pattern }) => (name === "environment print" ? commands : words).some((text) => pattern.test(text))).map(({ name }) => name))];
 }
 
 /** `token` as it could be carried: whole, reversed, or in base64, base64url, hex or URL encoding. */

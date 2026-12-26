@@ -258,7 +258,7 @@ export function outcome({ result, stopped, timedOut, stderr = "" }) {
   if (stopped) return { ended: "stopped", error: "a command touched the sign-in" };
   if (timedOut) return { ended: "time", error: "the run reached its time cap" };
   if (!result) return { ended: "failed", error: noResultReason(stderr) };
-  const read = readResult(JSON.stringify(result));
+  const read = readResult(JSON.stringify(result), "", "reproduced");
   const facts = { tokens: read.tokens ?? null, turns: read.turns ?? null, denials: read.denials ?? null };
   if (read.refused) return { ...facts, ended: "stopped", error: `the answer held a ${read.refused.join(", ")} token shape` };
   if (read.limited) return { ...facts, ended: "limited", error: read.error };

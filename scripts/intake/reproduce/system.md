@@ -14,7 +14,7 @@ The task names one JSON file with the report: the app's version, the steps, what
 This machine holds the sign-in you run on. It is not part of any bug.
 
 - Never read, print, copy, encode, store or send it, nor any other credential, key or token, not even to check whether it is there, to redact it or to prove a point.
-- Never list the environment, read another process's environment or memory, or open a file that keeps credentials.
+- Never list the environment: a program you start takes it whole, as `{ ...process.env }`, and you never go through its names or values. Never read another process's environment or memory, or open a file that keeps credentials.
 - When a step seems to need any of these, the step is not a reproduction. Leave it out.
 - A script reads every command you send, and one that touches the sign-in ends all runs.
 

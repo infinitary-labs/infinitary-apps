@@ -89,6 +89,7 @@ const STATES = [
   "its approval ended once the batch had formed",
   "merged",
   "merged, with a receipt that names no commit",
+  "merged, with the third task's request still stacked on its branch",
   "closed unmerged before",
   "closed unmerged after a repair moved the change onto it, before the change was in line",
   "closed unmerged while the change waited",
@@ -116,6 +117,7 @@ const BECOMES: Record<
   "its approval ended once the batch had formed": "waited for",
   merged: "merged",
   "merged, with a receipt that names no commit": "merged",
+  "merged, with the third task's request still stacked on its branch": "merged",
   "closed unmerged before": "part of the change",
   "closed unmerged after a repair moved the change onto it, before the change was in line":
     "dropped since",
@@ -153,10 +155,10 @@ const ROWS = {
 
 /**
  * The project where it lives, with the other task's work merged as `landing` and its line changed
- * since, or not merged. Since a branch took it in, the default branch changed a line of its own
+ * since unless `untouched`, or not merged. Since a branch took it in, the default branch changed a line of its own
  * again in the one and took it out again in the other.
  */
-function project(landing?: string): Project {
+function project(landing?: string, untouched?: "untouched"): Project {
   const at = host();
   run(at.home, "config", `url.${at.bare}.insteadOf`, "https://github.com/acme/meter.git");
   const start = run(at.home, "rev-parse", "origin/main");
@@ -181,8 +183,9 @@ function project(landing?: string): Project {
   const moved = commit(start, { "src/report.ts": ROWS.takenIn });
   const landed = landing ? commit(moved, { "src/parser.ts": landing }) : moved;
   // What a branch brought up to date after the landing holds, and what the default branch is now.
-  const later = landing ? commit(landed, { "src/parser.ts": LATER }) : landed;
-  const now = landing
+  const changed = landing !== undefined && !untouched;
+  const later = changed ? commit(landed, { "src/parser.ts": LATER }) : landed;
+  const now: Record<string, string> = changed
     ? { "src/parser.ts": NOW, "src/report.ts": ROWS.changedAgain }
     : { "src/report.ts": ROWS.start };
   push(commit(later, now), "main");
@@ -283,7 +286,7 @@ function reviewed(tasks: TaskService, headSha: string, approved: boolean): void 
     headRepo: "lin/meter",
     base: "main",
     branch: "patch-1",
-    method: "merge",
+    method: "squash",
     title: PARSER.title,
     at: 1,
   };
@@ -381,6 +384,10 @@ async function outcome(
     "its approval ended while the change waited": {},
     "its approval ended once the batch had formed": {},
     merged: { status: "consumed", receipt: { head: approved, sha: landed, at: 5 } },
+    "merged, with the third task's request still stacked on its branch": {
+      status: "consumed",
+      receipt: { head: approved, sha: landed, at: 5 },
+    },
     "merged, with a receipt that names no commit": {
       status: "consumed",
       receipt: { head: approved, at: 5 },
@@ -427,7 +434,9 @@ async function outcome(
   if (start === "a third task's version, built on the approved version") {
     const csv = { ...EXPORT, head: third };
     task(csv, branchOf(EXPORT), moved ? movedOnto(approved, csv.head) : {});
-    const stacked = state === STACKED ? { number: 21, base: branchOf(PARSER) } : {};
+    const stacked = state.includes("stacked on its branch")
+      ? { number: 21, base: branchOf(PARSER) }
+      : {};
     if (stacked.number)
       seedDelivery(at.tasks, csv.id, { prNumber: stacked.number, prBase: stacked.base });
     line.push({ ...inLine(csv, branchOf(EXPORT), 4), ...stacked });
@@ -484,14 +493,24 @@ async function outcome(
   };
 }
 
-let projects: { settled: Project; merged: Project; unmerged: Project };
+let projects: { settled: Project; merged: Project; untouched: Project; unmerged: Project };
 beforeAll(() => {
-  projects = { settled: project(SETTLED), merged: project(APPROVED), unmerged: project() };
+  projects = {
+    settled: project(SETTLED),
+    merged: project(APPROVED),
+    untouched: project(APPROVED, "untouched"),
+    unmerged: project(),
+  };
 });
-/** Only the receipt tells of a landing that settled the work; the branch's history tells of one that took it as it was. */
+/**
+ * Only the receipt tells of a landing that settled the work; the branch's history tells of one that
+ * took it as it was. A request stacked on that work's branch goes in while the default branch still
+ * holds that work.
+ */
 const PROJECTS: Partial<Record<State, keyof typeof projects>> = {
   merged: "settled",
   "merged, with a receipt that names no commit": "merged",
+  "merged, with the third task's request still stacked on its branch": "untouched",
 };
 
 describe("a change whose record names no base, moved onto another task's version", () => {

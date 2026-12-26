@@ -391,7 +391,11 @@ export class CrewStarts {
             }),
           }),
       savedByAnother: (branch) =>
-        this.core.options.tasks.starts.branchSavedByAnother(record?.repoId ?? null, branch, taskId),
+        this.core.options.tasks.starts.branchSavedByAnother(
+          record?.repoId ?? null,
+          branch,
+          taskId,
+        ) !== undefined,
     };
   }
 

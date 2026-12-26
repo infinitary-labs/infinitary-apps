@@ -1829,8 +1829,8 @@ So each combine that takes changes from the line first reads what every change t
 the nearest version of another task's change that its branch holds and the branch work goes into does not,
 where that work goes in on an approval of its own, into the branch this change goes into (`unnamedBase`).
 That change is the task's own, or another's pull request at the version its merge approval covered, never one the task only reviewed.
-One going into another branch never reaches this one by itself, so its work stays with the change that carries it,
-unless that branch belongs to a request that itself goes into this change's branch.
+One going into another branch never reaches this one by itself, so its work stays with the change that carries it.
+A request stacked on another task's branch, the change's own included, goes where that task's own change goes, also once that one merged (`workEndsIn`).
 What a batch's version under the change's branch carried is left to the rules for a change rebuilt on one, below.
 Each pass reads it too, so a change's place names the task it waits for.
 A pass asks again about a change found to sit on nothing only once the line or the open batch changes,

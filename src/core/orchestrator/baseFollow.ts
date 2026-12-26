@@ -148,9 +148,10 @@ const approvedAt = ({ consent }: ChangeVersion): boolean =>
  * The versions of other tasks `head` holds that `beyond` does not, whether
  * or not the change's own record names one: a crewmate may move its branch
  * onto another task's version by itself (INF-17102). Only a version of work
- * that goes in by itself counts (`goesInByItself`), since any other work
- * under the head goes in with it, and never one that carries an earlier
- * version of this change, whose files it would hide. The one owner of that
+ * that goes in by itself counts (`approvedToMerge`) and ends in the branch this
+ * change's ends in (`workEndsIn`), since any other work under the head goes in
+ * with it, and never one that carries an earlier version of this change, whose
+ * files it would hide. The one owner of that
  * reading: a repair's approved version (`stackedOnVersions`) and a change in
  * line (`unnamedBase`) are read by it alike. For the line, `movedOnto` names
  * versions that count too, whatever became of their task, and what one of
@@ -185,22 +186,18 @@ async function otherVersionsUnder(
   const found = tasks.changesAt(repoId, commits).filter(({ taskId }) => taskId !== id);
   if (!found.length) return [];
   const own = (tasks.changeFor(id)?.versions ?? []).filter((version) => under.has(version.head));
-  const destinationOf = (task: TaskRecord | typeof record, change?: ChangeRecord) =>
-    changeGoesInto(change ?? { base: null, handle: null }, () =>
-      taskWorkBranch(task, repos?.get(repoId), () => defaultBranchName(repoDir)),
-    );
-  const into =
-    (await destinationOf(record, changeHolding(tasks, record, head))) ??
-    (await destinationOf(record));
+  const endsIn = ({ id, shape }: Pick<TaskRecord, "id" | "shape">, change?: ChangeRecord) =>
+    workEndsIn(tasks, { id, shape, repoId }, change, repoDir, repos);
+  const into = (await endsIn(record, changeHolding(tasks, record, head))) ?? (await endsIn(record));
   const versions: TaskVersion[] = [];
   for (const { taskId, head: at } of found) {
     const change = changeHolding(tasks, { id: taskId, repoId }, at);
     if (!change) continue;
     const version = { taskId, head: at, change };
-    const counts =
-      (await goesInByItself(tasks, version, into, destinationOf)) ||
-      (await line.movedOnto(version));
-    if (!counts) continue;
+    const task = approvedToMerge(tasks, version);
+    const goesIn =
+      task !== undefined && into !== undefined && (await endsIn(task, change)) === into;
+    if (!goesIn && !(await line.movedOnto(version))) continue;
     const carried = await Promise.all(own.map((earlier) => holds(repoDir, at, earlier.head)));
     if (!carried.includes(true)) versions.push(version);
   }
@@ -345,32 +342,45 @@ async function lineFollows(
 }
 
 /**
- * Whether the change `version` is on goes into `into`, or went in, on a merge
- * approval of its own: one was given at any of its versions, as each version's
- * record keeps it after the approval ends, and the task did not close without
- * its work merging. A task that did may have handed its work to the change
- * built on it, and work that goes into another branch reaches `into` only with
- * the change that holds it. A request stacked on another task's branch goes
- * where that task's change does.
+ * The task of `version` when a merge approval of its own puts its change in, or
+ * put it in: one was given at any of its versions, as each version's record
+ * keeps it after the approval ends, and the task did not close without its work
+ * merging. A task that did may have handed its work to the change built on it.
  */
-async function goesInByItself(
+function approvedToMerge(
   tasks: TaskService,
   { taskId, change }: TaskVersion,
-  into: string | undefined,
-  destinationOf: (task: TaskRecord, change?: ChangeRecord) => Promise<string | undefined>,
-): Promise<boolean> {
+): TaskRecord | undefined {
   const task = tasks.get(taskId);
-  if (!task || TaskGraph.closedUnmerged(task) || !change.versions.some(approvedAt)) return false;
-  const passed = new Set<string>();
-  let goes = await destinationOf(task, change);
-  while (goes && goes !== into && !passed.has(goes)) {
-    passed.add(goes);
-    const under = tasks
-      .listLive()
-      .find((other) => other.repoId === change.repoId && other.branch === goes);
-    goes = under && (await destinationOf(under, tasks.changeFor(under.id)));
-  }
-  return goes === into;
+  return task && !TaskGraph.closedUnmerged(task) && change.versions.some(approvedAt)
+    ? task
+    : undefined;
+}
+
+/**
+ * The branch a task's work ends in: the one its change goes into
+ * (`changeGoesInto`) or, for a request stacked on another task's branch, the
+ * one that task's own change ends in, also once it merged, since the request's
+ * record names that branch until the host moves it. Undefined when no record
+ * says. Work that ends in another branch reaches this one only with the change
+ * that holds it.
+ */
+async function workEndsIn(
+  tasks: TaskService,
+  { id, shape, repoId }: Pick<TaskRecord, "id" | "shape"> & { repoId: string },
+  change: ChangeRecord | undefined,
+  repoDir: string,
+  repos: Projects | undefined,
+  passed: readonly string[] = [],
+): Promise<string | undefined> {
+  const goes = await changeGoesInto(change ?? { base: null, handle: null }, () =>
+    taskWorkBranch({ shape }, repos?.get(repoId), () => defaultBranchName(repoDir)),
+  );
+  if (!goes || passed.includes(goes)) return goes;
+  const under = tasks.get(tasks.starts.branchSavedByAnother(repoId, goes, id) ?? "");
+  if (!under || TaskGraph.closedUnmerged(under)) return goes;
+  const on = { id: under.id, shape: under.shape, repoId };
+  return workEndsIn(tasks, on, tasks.changeFor(under.id), repoDir, repos, [...passed, goes]);
 }
 
 /**

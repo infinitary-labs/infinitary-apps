@@ -131,9 +131,9 @@ export class TaskStarts {
     this.releaseUnstartedDispatches();
   }
 
-  /** Whether another task of the project saved this branch, closed ones too (`nameTaskBranch`). */
-  branchSavedByAnother(repoId: string | null, branch: string, taskId: string): boolean {
-    return this.writer.store.holdsBranch(repoId, branch, taskId);
+  /** The project's other task that saved this branch, a closed one too, by id: at most one does (`nameTaskBranch`). */
+  branchSavedByAnother(repoId: string | null, branch: string, taskId: string): string | undefined {
+    return this.writer.store.savedBranch(repoId, branch, taskId);
   }
 
   startAgainRefusal(id: string): string | undefined {

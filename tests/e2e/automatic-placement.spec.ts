@@ -17,7 +17,6 @@ import {
   placementWait,
   UNCOMPARED_WAIT,
 } from "../../src/shared/placement";
-import { RUNS_ON_THIS_MAC } from "../../src/shared/repos";
 import type { TaskDetail } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedAccountAuth, seedAccountRegistry, seedAccountStore } from "./accountFixtures";
@@ -473,13 +472,13 @@ test("a Mac short on memory counts a task its project names it for", {
   test.skip(process.platform !== "darwin", "only a Mac reads a memory pressure level");
   test.setTimeout(240_000);
   const app = await launchShortOnMemory("infinitary-one-task-named-", "warning");
-  const runsOn = (computer: string) =>
-    app.page.evaluate(([id, on]) => window.infinitary.repos.configure(id, { runsOn: on }), [
+  const runsOn = (computer: string | null) =>
+    app.page.evaluate(([id, on]) => window.infinitary.devices.runsOn(id, on), [
       PROJECT_ID,
       computer,
     ] as const);
   try {
-    await runsOn(RUNS_ON_THIS_MAC);
+    await runsOn(null);
     const named = await askForHeldTask(app, "Named");
     await expect
       .poll(async () => (await named.detail()).startedAt, { timeout: 90_000 })

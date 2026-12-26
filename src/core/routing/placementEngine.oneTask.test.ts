@@ -245,11 +245,15 @@ const CASES: Case[] = NAMES.flatMap((home) =>
 function decide(at: Case, atWork: (string | null)[] | undefined): PlacementDecision {
   const held = HELD[at.held];
   return evaluatePlacement({
-    requirements: resolvePlacementRequirements({
-      home: { system: "macos", chip: "arm64" },
-      project: { systems: ["macos", "windows"], profile: at.profile },
-      workingCopy: true,
-    }),
+    requirements: {
+      ...resolvePlacementRequirements({
+        home: { system: "macos", chip: "arm64" },
+        project: { profile: at.profile },
+        workingCopy: true,
+      }),
+      // A project cannot declare Windows, so its case is let past the platform check here.
+      systems: ["macos", "windows"],
+    },
     candidates: [
       candidate(null, HOME, at.home, at.better === "other" ? 1 : 0),
       candidate("mac-mini", at.shared ? HOME : MINI, at.other, at.better === "home" ? 1 : 0),

@@ -203,7 +203,7 @@ describe("AutomaticPlacement on a Mac short on memory", () => {
     const w = shortWorld({
       miniInReach: true,
       miniIs: MAC,
-      miniView: { ...macMini, system: "macos", abilities: { work: { on: false } } },
+      miniView: { ...macMini, system: "macos", abilities: { control: { on: true }, work: { on: false } } },
     });
     try {
       seedTask(w.tasks, {
@@ -221,7 +221,7 @@ describe("AutomaticPlacement on a Mac short on memory", () => {
 
   it.each([
     ["that takes new work", {}],
-    ["whose Can take work is off", { abilities: { work: { on: false } } }],
+    ["whose Can take work is off", { abilities: { control: { on: true }, work: { on: false } } }],
   ])("starts beside a task at work on another physical Mac %s", async (_name, switches) => {
     const w = shortWorld({
       miniInReach: true,

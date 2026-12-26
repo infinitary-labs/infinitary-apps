@@ -1022,15 +1022,10 @@ export class InboxStore {
    */
   retryRefused(recipient: string): boolean {
     this.changed();
-    return (
-      this.db
-        .prepare(
-          // i18n-exempt: SQL, never shown
-          `UPDATE inbox SET next_attempt_at = NULL
-           WHERE recipient = ? AND refusals > 0 AND delivered_at IS NULL AND stuck_at IS NULL`,
-        )
-        .run(recipient).changes > 0
-    );
+    // i18n-exempt: SQL, never shown
+    const due = `UPDATE inbox SET next_attempt_at = NULL
+      WHERE recipient = ? AND refusals > 0 AND delivered_at IS NULL AND stuck_at IS NULL`;
+    return this.db.prepare(due).run(recipient).changes > 0;
   }
 
   /**

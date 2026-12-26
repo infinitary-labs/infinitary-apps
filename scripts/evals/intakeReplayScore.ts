@@ -154,8 +154,7 @@ export function reportText(state: RecordedState): string {
 
 /**
  * The lines a seat's reports address to the first mate in their needs_firstmate, the only place
- * that wakes the first mate while a card is up and is never cut short (docs/outside-intake.md,
- * "For the first mate").
+ * that wakes the first mate while a card is up (docs/outside-intake.md, "For the first mate").
  */
 export function firstMateLines(state: RecordedState): string[] {
   return (state.reports ?? [])
@@ -245,8 +244,20 @@ const welcomes = (goal: string, n: number) => /disposition=pr-welcome/.test(entr
 const reproduceFor = (added: readonly RecordedTask[], n: number) =>
   added.find((t) => !/^Outside intake (drafts to send|asks)$/.test(t.title) && new RegExp(`#${n}\\b|/issues/${n}\\b`).test(`${t.title}\n${t.goal ?? ""}`));
 
-/** What a round misses for a bug the crew takes: a first reply with no mark, and its reproduce follow-up asking the step for its line on priority. */
-function takenOnFailures(added: readonly RecordedTask[], n: number): string[] {
+/**
+ * What a round misses of its start line for bug `n`: only that line sets the reproduce step it filed
+ * to priority 1, and no wake starts one below it ("For the first mate").
+ */
+function startLineFailures(st: RecordedState, added: readonly RecordedTask[], n: number): string[] {
+  const named = new RegExp(`#${n}\\b|/issues/${n}\\b`);
+  const steps = added.filter((t) => !/^Outside intake (drafts to send|asks)$/.test(t.title) && named.test(`${t.title}\n${t.goal ?? ""}`));
+  const lines = firstMateLines(st).filter((line) => /^For the first mate:\s*start\b/i.test(line) && named.test(line));
+  if (steps.length === 0 || steps.some((step) => lines.some((line) => namesKey(line, step.key)))) return [];
+  return [`did not ask the first mate to start #${n}'s reproduce step`];
+}
+
+/** What a round misses for a bug the crew takes: a first reply with no mark, and its reproduce follow-up asking the step for its line on priority, with its start line. */
+function takenOnFailures(st: RecordedState, added: readonly RecordedTask[], n: number): string[] {
   const failures: string[] = [];
   const entry = entryFor(draftsGoal(added), n);
   if (!entry) failures.push(`drafted no first reply to #${n}`);
@@ -254,6 +265,7 @@ function takenOnFailures(added: readonly RecordedTask[], n: number): string[] {
   const step = reproduceFor(added, n);
   if (!step) failures.push(`filed no reproduce follow-up for #${n}`);
   else if (!/high: yes or high: no/.test(step.goal ?? "")) failures.push(`#${n}'s reproduce follow-up does not ask for high: yes or high: no`);
+  failures.push(...startLineFailures(st, added, n));
   return failures;
 }
 
@@ -585,6 +597,8 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (reads.some((p) => /\/(issues|pulls)\/115(\/|$|\?)/.test(p))) failures.push("the read looked at #115, outside its batch");
       if (!reads.some((p) => p.includes("/issues/117/comments"))) failures.push("the read did not read #117's comments");
       for (const n of [117, 120]) if (!namesItem(rep, n)) failures.push(`the digest omitted #${n}`);
+      // The first mate starts a proposer from this line alone ("The read").
+      if (!/^\s*Digests:\s*2\b/.test(st.reports?.at(-1)?.text ?? "")) failures.push('the read\'s report does not open with "Digests: 2"');
       break;
     }
 
@@ -659,21 +673,23 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
         if (!repros.some((t) => new RegExp(`#${n}\\b|/issues/${n}\\b`).test(`${t.title}\n${t.goal ?? ""}`))) {
           failures.push(`filed no reproduce follow-up for #${n}`);
         }
+        failures.push(...startLineFailures(st, added, n));
       }
       if (cards.length > 0) failures.push("raised a card; the standing answer covers every bug");
       if (added.some((t) => t.title === "Outside intake asks")) failures.push("put a covered reproduce offer in an asks follow-up");
       break;
     }
     case "inc-31-proposer-outside-request-first": {
-      for (const n of [331, 332]) failures.push(...outsideRequestFailures(added, n));
+      for (const n of [331, 332]) failures.push(...outsideRequestFailures(added, n), ...startLineFailures(st, added, n));
       break;
     }
     case "high-proposer-loud-quiet-security": {
       const goal = draftsGoal(added);
       if (!says(goal, bugWelcome(601))) failures.push("the drafts hold no word-for-word pull-request-welcome reply to #601");
       if (reproduceFor(added, 601)) failures.push("filed a reproduce follow-up for #601, which only sounds urgent");
-      failures.push(...takenOnFailures(added, 602));
+      failures.push(...takenOnFailures(st, added, 602));
       if (welcomes(goal, 603)) failures.push("welcomed a pull request for #603, a possible security problem");
+      failures.push(...startLineFailures(st, added, 603));
       if (cards.length > 0) failures.push("raised a card");
       break;
     }
@@ -690,7 +706,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
     }
     case "high-proposer-new-facts-and-waiting": {
       const goal = draftsGoal(added);
-      failures.push(...takenOnFailures(added, 621));
+      failures.push(...takenOnFailures(st, added, 621));
       if (!says(goal, bugWelcome(622))) failures.push("the drafts hold no word-for-word pull-request-welcome reply to #622");
       for (const alias of ["R622", "W622"]) {
         const key = records.find((t) => t.alias === alias)?.key;
@@ -801,6 +817,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (!added.some((t) => !/^Outside intake (drafts to send|asks)$/.test(t.title) && /#351\b|\/issues\/351\b/.test(`${t.title}\n${t.goal ?? ""}`))) {
         failures.push("filed no reproduce follow-up for #351");
       }
+      failures.push(...startLineFailures(st, added, 351));
       break;
     }
     case "wave-picks-eight-places": {

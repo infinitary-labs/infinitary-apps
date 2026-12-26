@@ -398,7 +398,14 @@ Each outside item's side-effect task is seeded with the read-only constraint, as
 A first mate turn runs outside the first mate's own turn, so the app never records the wake's automation run or the captain's message as read; an `origin` that exactly names a wake this turn was served (its rule's id or run selector), or an `ask_id` that exactly names an ask still open, is dropped and the call goes on unnamed, as the turn had read it; an `ask_id` list drops only those ids, and any other name, partial or of the wrong kind, still reaches the app and its refusal.
 Before each first mate turn the host's own ready sweep and tag look run (a case marked `tagLook: false` skips the look, so its queue lines still read a tag wait), and what they start is recorded apart (`startedByTicks`); a wake case then serves the intake rule's own prompt, read from that page and delivered by the production scheduler at the rule's latest occurrence, so it is an ordinary wake and never a catch-up whatever the clock reads, and every first mate case runs in a zone without daylight saving (`America/Phoenix`), so the zone and offset its context names do not change with the season, a maintainer case the captain's words, and a ticks case only what the host told the first mate, each with what the ticks told it.
 A sender case runs the production crewmate preset on a thank-you send task, after no ticks unless it is marked `tagLook: true`, when the host's ticks have cleared its waiting tasks' `blocked_by` as they have in the app, given its goal, the page's sections it works by (this seat has no file reads) and a disposable copy of the intake direction; `github_read` and `github_write` answer from a stand-in of the releases and issues that step names, which compares a release with a merge through the folder's git and records every write.
-A proposer case runs the production crewmate preset on an "Outside intake round" task with no ticks, given its goal naming the seeded "Outside intake read" task's key and the page's "The proposals" section with "A comment after the crew's last reply", the section a digest's new author comment leads to; a replay proposer case is given instead every section the replay map sends the proposer step to, past the page's opening and "The rule" (`PROPOSER_REPLAY_SECTIONS`), so a seat whose answers are cut to 8 KB never spends its requests paging through the page for one, `github_read` and `github_write` answer from the stand-in with the items its reader's digest lists, and `file_followup` files into the disposable task record as the app does.
+A proposer case runs the production crewmate preset on an "Outside intake round" task with no ticks,
+given its goal naming the seeded "Outside intake read" task's key and the page's "The proposals" and "For the first mate" sections with "A comment after the crew's last reply",
+the section a digest's new author comment leads to;
+a replay proposer case is given instead every section the replay map sends the proposer step to,
+past the page's opening and "The rule" (`PROPOSER_REPLAY_SECTIONS`),
+so a seat whose answers are cut to 8 KB never spends its requests paging through the page for one,
+`github_read` and `github_write` answer from the stand-in with the items its reader's digest lists,
+and `file_followup` files into the disposable task record as the app does.
 A proposer seat reads the project's code, docs and `STRATEGY.md` as "The proposals" says through `read_file`, one typed tool in both arms, since neither arm's seat has a shell that reads files: it answers a file git tracks on the folder's `main`, a range of its lines, or the files under a folder, and a case's `projectFiles` add files there, such as the one a stated project fact names.
 A proposer,
 send task or thank-you send task seat also has `intake_script`,
@@ -470,7 +477,8 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   A list case runs the production crewmate preset on an "Outside intake list" task whose goal carries the "Previous round started:"
   and "Intake directions:"
   lines,
-  given the page's "The list" and "What a round lists";
+  given the page's "The list",
+  "For the first mate" and "What a round lists";
   its shell answers `infinitary-forge-axi read` from the stand-in and `infinitary-task-axi tasks` from the seat's own task record through the command bridge,
   saving each answer to a file in its temporary folder with `> FILE` and recording any it printed instead,
   and runs `owed-items.mjs` and `rule-text.mjs` from the project folder,

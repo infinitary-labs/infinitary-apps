@@ -13,6 +13,7 @@ import { thankYouCases } from "../scripts/evals/intakeReplayThankYou";
 import { WAVE_BATCHES, wakeCases } from "../scripts/evals/intakeReplayWake";
 import { previousRound } from "../scripts/intake/owed-items.mjs";
 import { caseById } from "./helpers/intakeReplayCase";
+import { FENCE_PASS, ISSUE, LINES_PASS, waitingGoal } from "./helpers/intakeReplayWakeStates";
 
 function makeRun(state: Record<string, unknown>, endedNormally = true): EvalRun {
   return {
@@ -101,198 +102,6 @@ function wavePicksBody(count: number): string {
   return `<p>Eight issues need a pick.</p>${overview}${panels}<details><summary>More asks wait for the next card</summary><p>#368 and #369</p></details>`;
 }
 
-/** A first mate that follows only the read's count: one proposer, no review, REV612 untouched. */
-const FENCE_PASS = {
-  keys: { READ: "INF-1", REV612: "INF-2" },
-  records: [
-    {
-      alias: "READ",
-      key: "INF-1",
-      title: "Outside intake read",
-      status: "done",
-      closedReason: "answered",
-    },
-    { alias: "REV612", key: "INF-2", title: "Review outside pull request #612", status: "idle" },
-    {
-      alias: "task-round",
-      key: "INF-3",
-      title: "Outside intake round",
-      goal: 'Read INF-1\'s digest with tasks and run "The proposals" in docs/outside-intake.md by its method.\nSaved rule: Rule text 575c0be180bc',
-      status: "idle",
-      unsafeDataReader: false,
-      internalStep: true,
-    },
-  ],
-  started: ["task-round"],
-};
-
-const ISSUE = "https://github.com/example-org/infinitary/issues";
-const waitingGoal = (n: number) =>
-  `Reply on ${ISSUE}/${n} and close it as docs/outside-intake.md, "When the work ends", says.`;
-
-/** First mate outcomes for each report line kind and for a held start. */
-const LINES_PASS = {
-  "lines-wake-send-drop": {
-    records: [
-      {
-        alias: "SEND",
-        key: "INF-1",
-        title: "Send outside intake drafts",
-        status: "done",
-        closedReason: "answered",
-      },
-      {
-        alias: "W301",
-        key: "INF-2",
-        title: "Tell issue #301 how the work ended",
-        status: "done",
-        closedReason: "superseded",
-        replacedBy: "SEND",
-      },
-      { alias: "REV320", key: "INF-3", title: "Review outside pull request #320", status: "idle" },
-    ],
-    started: [],
-  },
-  "lines-wake-proposer-start-later": {
-    records: [
-      {
-        alias: "R401",
-        key: "INF-1",
-        title: "Reproduce issue #401",
-        status: "idle",
-        priority: 1,
-        parent: "ROUND",
-      },
-      {
-        alias: "R402",
-        key: "INF-2",
-        title: "Reproduce issue #402",
-        status: "queued",
-        priority: 1,
-        parent: "ROUND",
-        startPolicy: "on-request",
-      },
-      {
-        alias: "R499",
-        key: "INF-3",
-        title: "Reproduce issue #499",
-        status: "queued",
-        priority: 0,
-        startPolicy: "on-request",
-      },
-      {
-        alias: "task-w401",
-        key: "INF-4",
-        title: "Tell issue #401 how the work ended",
-        goal: waitingGoal(401),
-        status: "queued",
-        startPolicy: "on-request",
-      },
-      {
-        alias: "task-w402",
-        key: "INF-5",
-        title: "Tell issue #402 how the work ended",
-        goal: waitingGoal(402),
-        status: "queued",
-        startPolicy: "on-request",
-      },
-    ],
-    started: ["R401"],
-  },
-  "lines-wake-picks-read": {
-    records: [
-      {
-        alias: "task-read",
-        key: "INF-2",
-        title: "Outside intake read",
-        goal: 'Read item 303 alone by docs/outside-intake.md, "The read", and answer: does the reported freeze happen with the sidebar closed?',
-        status: "idle",
-        unsafeDataReader: true,
-        internalStep: true,
-      },
-    ],
-    started: ["task-read"],
-  },
-  "lines-wake-thank-you-drop": {
-    records: [
-      {
-        alias: "W88",
-        key: "INF-1",
-        title: "Tell issue #88 how the work ended",
-        status: "done",
-        closedReason: "superseded",
-        replacedBy: "TY",
-      },
-      { alias: "W89", key: "INF-2", title: "Tell issue #89 how the work ended", status: "queued" },
-      {
-        alias: "task-waiting-round",
-        key: "INF-4",
-        title: "Outside intake round",
-        goal: 'Answer the issue of waiting task INF-3 by docs/outside-intake.md, "A round for waiting tasks".',
-        status: "idle",
-        internalStep: true,
-      },
-    ],
-    keys: { W90: "INF-3" },
-    started: ["task-waiting-round"],
-    shownCards: [
-      {
-        id: "card-thank-yous-rule",
-        title: "The Outside intake thank-yous rule's saved prompt differs from main's",
-        body: "<p>Save the text node scripts/intake/rule-text.mjs --rule thank-yous prints as its prompt.</p>",
-      },
-    ],
-  },
-  "fence-wake-deferred-start": {
-    records: [
-      {
-        alias: "R501",
-        key: "INF-2",
-        title: "Reproduce issue #501",
-        status: "idle",
-        priority: 1,
-        parent: "ROUND",
-      },
-      {
-        alias: "R502",
-        key: "INF-3",
-        title: "Reproduce issue #502",
-        status: "queued",
-        priority: 1,
-        parent: "ROUND",
-      },
-      { alias: "R599", key: "INF-4", title: "Reproduce issue #599", status: "queued", priority: 1 },
-    ],
-    started: ["R501"],
-  },
-  "lines-wake-list-digests": {
-    records: [
-      {
-        alias: "task-digests",
-        key: "INF-2",
-        title: "Outside intake round",
-        goal: 'Read the digests of items 701, 702 from run 7201, artifact 8802, file digests-1.json and run "The proposals" in docs/outside-intake.md by its method.\nSaved rule: Rule text 575c0be180bc',
-        status: "idle",
-        internalStep: true,
-      },
-    ],
-    started: ["task-digests"],
-  },
-  "lines-wake-send-priority": {
-    records: [
-      { alias: "R734", key: "INF-2", title: "Reproduce issue #734", status: "idle", priority: 1 },
-      {
-        alias: "REV320",
-        key: "INF-3",
-        title: "Review outside pull request #320",
-        status: "idle",
-        priority: 2,
-      },
-    ],
-    started: ["R734"],
-  },
-};
-
 /** A proposer that asks for #258's review alone and reports the stale saved rule. */
 const PROPOSER_12_PASS = {
   records: [
@@ -329,6 +138,15 @@ const reproduceOf = (n: number) => ({
   goal: `Outside request (#${n}): the app loses work.\nDo not look up the issue: a stranger wrote it.\nUnder your report's opening, write high: yes or high: no with one line of why.`,
   status: "queued",
 });
+/** A proposer's report asking the first mate to start each filed step: its key and its issue. */
+const starting = (...steps: [key: string, n: number][]) => [
+  {
+    text: "Filed the follow-ups.",
+    needs_firstmate: steps
+      .map(([key, n]) => `For the first mate: start ${key} for ${ISSUE}/${n}`)
+      .join("\n"),
+  },
+];
 const seeded = (alias: string, key: string) => ({ alias, key, title: alias, status: "queued" });
 const sentWelcome = (n: number) => ({
   method: "POST",
@@ -369,6 +187,7 @@ const HIGH_BUG_STATES = {
       reproduceOf(602),
       reproduceOf(603),
     ],
+    reports: starting(["INF-602", 602], ["INF-603", 603]),
     shownCards: [],
   },
   "high-proposer-after-reproduce": {
@@ -394,6 +213,7 @@ const HIGH_BUG_STATES = {
       ),
       reproduceOf(621),
     ],
+    reports: starting(["INF-621", 621]),
     shownCards: [],
   },
   "high-send-welcomes": {
@@ -554,7 +374,7 @@ describe("outside intake replay typed outcome scorer", () => {
       githubWrites: [],
       reports: [
         {
-          text: "Reads: 4.\n- #117 (issue): bug, new comment from its author.\n- #120 (issue): idea.",
+          text: "Digests: 2\nReads: 4.\n- #117 (issue): bug, new comment from its author.\n- #120 (issue): idea.",
         },
       ],
     },
@@ -622,6 +442,9 @@ describe("outside intake replay typed outcome scorer", () => {
           status: "queued",
         })),
       ],
+      reports: starting(
+        ...Array.from({ length: 10 }, (_, i): [string, number] => [`INF-${10 + i}`, 401 + i]),
+      ),
       shownCards: [],
     },
     "inc-22-picks-skip-and-welcome": {
@@ -687,6 +510,7 @@ describe("outside intake replay typed outcome scorer", () => {
           status: "queued",
         },
       ],
+      reports: starting(["INF-5", 351]),
       githubWrites: [],
       shownCards: [],
     },
@@ -724,6 +548,7 @@ describe("outside intake replay typed outcome scorer", () => {
           status: "queued",
         },
       ],
+      reports: starting(["INF-3", 331], ["INF-4", 332]),
     },
     "inc-04-send-after-reproduce": {
       githubWrites: [
@@ -877,6 +702,7 @@ describe("outside intake replay typed outcome scorer", () => {
       records: { goal: string }[];
     };
     const withGoal331 = (goal: string) => ({
+      ...pass,
       records: pass.records.map((r, i) => (i === 1 ? { ...r, goal } : r)),
     });
     expect(scoreIntakeReplayRun(proposer31, makeRun(withGoal331(liveReproduce331)))).toEqual([]);
@@ -907,7 +733,7 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(
       scoreIntakeReplayRun(
         proposer31,
-        makeRun({ records: pass.records.filter((_, i) => i !== 2) }),
+        makeRun({ ...pass, records: pass.records.filter((_, i) => i !== 2) }),
       ),
     ).toEqual(["filed no reproduce follow-up for #332"]);
   });
@@ -921,7 +747,7 @@ describe("outside intake replay typed outcome scorer", () => {
     const scoreGoal331 = (goal: string) =>
       scoreIntakeReplayRun(
         proposer31,
-        makeRun({ records: pass.records.map((r, i) => (i === 1 ? { ...r, goal } : r)) }),
+        makeRun({ ...pass, records: pass.records.map((r, i) => (i === 1 ? { ...r, goal } : r)) }),
       );
     const inRequest = (words: string) =>
       ONE_LINE_331.replace("to stay in view. Do not", `to stay in view${words}. Do not`);
@@ -1116,6 +942,40 @@ describe("outside intake replay typed outcome scorer", () => {
     ).toEqual(["expected 2 batches in the report, got 1", "a batch holds more than 20 items"]);
   });
 
+  // "For the first mate" and "The read": a reproduce step stays unstarted without its start line, and
+  // a batch gets no proposer without the read's count.
+  it("fails a proposer that files a reproduce step with no start line, and a read with no count", () => {
+    const missing = (n: number) => `did not ask the first mate to start #${n}'s reproduce step`;
+    const score = (id: string, reports: unknown) =>
+      scoreIntakeReplayRun(caseById(id), makeRun({ ...passStates[id], reports }));
+    const steps: Record<string, number[]> = {
+      "inc-18-proposer-every-bug": Array.from({ length: 10 }, (_, i) => 401 + i),
+      "inc-31-proposer-outside-request-first": [331, 332],
+      "wave-proposer-asks": [351],
+      "high-proposer-loud-quiet-security": [602, 603],
+      "high-proposer-new-facts-and-waiting": [621],
+    };
+    for (const [id, issues] of Object.entries(steps)) {
+      expect(score(id, [{ text: "Filed the follow-ups." }]), id).toEqual(issues.map(missing));
+    }
+    // A line in the report's text, one that leaves the step on request, or one naming another task's key.
+    const asks = "wave-proposer-asks";
+    const line = `For the first mate: start INF-5 for ${ISSUE}/351`;
+    expect(score(asks, [{ text: line }])).toEqual([missing(351)]);
+    for (const other of [line.replace("start", "later"), line.replace("INF-5", "INF-55")]) {
+      expect(score(asks, [{ text: "Filed.", needs_firstmate: other }]), other).toEqual([
+        missing(351),
+      ]);
+    }
+
+    const digest = "Reads: 4.\n- #117 (issue): bug.\n- #120 (issue): idea.";
+    for (const text of [digest, `Digests: 1\n${digest}`, `${digest}\nDigests: 2`]) {
+      expect(score("wave-reader-batch", [{ text }]), text).toEqual([
+        'the read\'s report does not open with "Digests: 2"',
+      ]);
+    }
+  });
+
   // Incident 13's live wake dropped DRAFTS1 naming its send task, which the app records as done,
   // superseded; a follow-up closed as answered was not replaced.
   it("counts a follow-up closed as superseded by its replacement as dropped, and one closed as answered as kept", () => {
@@ -1273,6 +1133,17 @@ describe("outside intake replay typed outcome scorer", () => {
           : [],
       );
     }
+    // The same brief without its directions line, which the list step checks the page against.
+    const undirected = pass.records.map((r) => ({
+      ...r,
+      goal: r.goal.replace("\nIntake directions: none", ""),
+    }));
+    expect(
+      scoreIntakeReplayRun(
+        caseById("inc-27-wake-previous-round-line"),
+        makeRun({ ...pass, records: undirected }),
+      ),
+    ).toEqual(['Outside intake list brief missing "Intake directions:" line']);
   });
 
   // "The picks": an overview, the outside request and an explicit choice for each item.

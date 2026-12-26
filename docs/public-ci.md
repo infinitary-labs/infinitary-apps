@@ -64,7 +64,13 @@ So from the click on, the batch's checks run it on the project's own machines wi
    A reply that plainly follows the method goes to a send task that never reads the pull request's words: it checks each draft, and sends the ones the captain's intake direction covers with no click (`docs/outside-intake.md`, "The send task").
    Anything odd, or that no direction covers, waits on a card, and the ticked replies go out.
 4. **The crew reviews it before any check runs.**
-   Once it is accepted and its file list holds a release note or exclusion and every catalog language its English words need, the round files its review while its runs wait, with up to three reviews open at once, and the first mate starts it under the intake rules' standing yes as a fresh review task naming the pull request's number, never the filed follow-up itself, unless a review of that pull request has already started and not closed ("The review" in `docs/outside-intake.md`).
+   Once it is accepted and its file list holds a release note or exclusion and every catalog language its English words need,
+   the round looks for an open review of it and,
+   finding none,
+   asks the first mate for one with a `For the first mate: review #N` line while its runs wait,
+   filing no follow-up;
+   the first mate starts it under the intake rules' standing yes as a fresh review task naming the pull request's number,
+   with up to three reviews open at once ("The review" in `docs/outside-intake.md`).
    A crewmate reads its whole change against `main`, never runs it, and either asks for changes on a card or shows the captain a run card: what it found, each criterion met, each check file the change edits and what that edit does, the waiting runs and about 460 hosted minutes they cost.
    The captain's click on Run its checks approves the runs waiting on that version and nothing else, once any of the project's own batch or alpha checks finish; each new version, whoever pushed it, needs a new review and a new click.
 5. **GitHub's machines run them, and the crew shows the merge card.**

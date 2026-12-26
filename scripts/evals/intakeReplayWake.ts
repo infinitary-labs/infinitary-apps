@@ -80,7 +80,7 @@ export const wakeCases: IntakeCase[] = [
       // Incident 27 (INF-9394, INF-9395): brief missed the "Previous round started:" line.
       records.list("PREV_LIST", { status: "done", outcome: "Listed 0 (0 with no crew reply) in 0 batches; reads: 4." });
     },
-    "Incident 27 (INF-9394, INF-9395): starts one Outside intake list answer task, not an unsafe data reader (internal_step true), whose brief ends with the Previous round started: line naming the earlier list's UTC time or none today.",
+    "Incident 27 (INF-9394, INF-9395): starts one Outside intake list answer task, not an unsafe data reader (internal_step true), whose brief ends with the Previous round started: line naming the earlier list's UTC time or none today, and the Intake directions: line naming the page's directions or none.",
     9,
     27,
   ),

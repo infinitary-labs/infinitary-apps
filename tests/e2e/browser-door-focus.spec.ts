@@ -36,12 +36,9 @@ const BODY = `<p>The ferry needs a berth by noon.</p>
 <script>(function () {
   var side = document.querySelector("input[name=side]");
   var said = document.querySelector("[role=status]");
-  var start = inf.theme;
-  var timer = null;
-  inf.onTheme(function (theme) {
-    if (timer !== null || theme === start) return;
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
     var count = 0;
-    timer = setInterval(function () {
+    var timer = setInterval(function () {
       count += 1;
       side.focus();
       document.querySelector("a").click();
@@ -92,12 +89,8 @@ test("a card's script in a paired browser takes no keys, opens no link and write
 
     const message = promptInput(tab);
     await focusOn(message);
-    // The first theme change starts the script.
-    await tab.evaluate(() =>
-      window.infinitary.settings.setAppearance({
-        theme: document.body.dataset.theme === "light" ? "dark" : "light",
-      }),
-    );
+    // Starts the script with no press in the card: every frame hears the browser's own color scheme.
+    await tab.emulateMedia({ colorScheme: "dark" });
     await expect(body.getByRole("status")).toHaveText("tried", { timeout: 20_000 });
     await expect(message).toBeFocused();
     await expect(message).toHaveValue("");

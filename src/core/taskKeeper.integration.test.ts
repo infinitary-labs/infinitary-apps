@@ -174,6 +174,12 @@ describe.runIf(process.platform === "linux")("a crew program's keeper", () => {
       const shell = crewShell(detached);
       expect(await shell.answer("n=0; trap 'n=$((n+1))' TERM; echo set")).toBe("set");
       const pid = shell.child.pid as number;
+      if (detached) {
+        // Two signals at once can merge, which would hide one front added to the group's own.
+        process.kill(pid, "SIGTERM");
+        await new Promise((done) => setTimeout(done, 200));
+        expect(await shell.answer("echo $n")).toBe("0");
+      }
       process.kill(detached ? -pid : pid, "SIGTERM");
       await new Promise((done) => setTimeout(done, 200));
       expect(await shell.answer("echo $n")).toBe("1");

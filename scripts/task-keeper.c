@@ -102,9 +102,31 @@ static struct row *read_table(size_t *count) {
   return rows;
 }
 
-/* Signals each leftover that started before `before`, with all that is under it,
- * and answers how many took it. */
-static int signal_leftovers(int sig, long long before) {
+/* Each one the last SIGTERM reached. The start times tell one asked from one left
+ * since, but for the few that started in the same tick as the ask. */
+static struct row *reached;
+static size_t reached_count, reached_room;
+
+static void reach(struct row row) {
+  if (reached_count == reached_room) {
+    size_t room = reached_room ? reached_room * 2 : 16;
+    struct row *more = realloc(reached, room * sizeof(*reached));
+    if (!more) return;
+    reached = more;
+    reached_room = room;
+  }
+  reached[reached_count++] = row;
+}
+
+static int was_reached(struct row row) {
+  for (size_t i = 0; i < reached_count; i++)
+    if (reached[i].pid == row.pid && reached[i].start == row.start) return 1;
+  return 0;
+}
+
+/* Signals each leftover asked at `asked`, or EVERY one, with all that is under
+ * it, and answers how many took it. */
+static int signal_leftovers(int sig, long long asked) {
   size_t count = 0;
   int took = 0;
   pid_t self = getpid();
@@ -119,7 +141,11 @@ static int signal_leftovers(int sig, long long before) {
       while (k < count && rows[k].pid != at) k++;
       if (k == count) break;
       if (rows[k].parent == self) {
-        if ((before == EVERY || rows[k].start < before) && kill(rows[i].pid, sig) == 0) took++;
+        int one = asked == EVERY || rows[k].start < asked || was_reached(rows[k]);
+        if (one && kill(rows[i].pid, sig) == 0) {
+          took++;
+          if (sig == SIGTERM) reach(rows[i]);
+        }
         break;
       }
       at = rows[k].parent;
@@ -211,6 +237,7 @@ static void keep(int report, pid_t above) {
         if (below) kill(below, SIGTERM);
         else if (!kill_at || asked != EVERY) {
           long long at = ticks_now();
+          reached_count = 0;
           if (signal_leftovers(SIGTERM, EVERY) > 0) {
             kill_at = now_ms() + GRACE_MS;
             asked = at;
@@ -261,8 +288,8 @@ int main(int argc, char **argv) {
   struct sigaction plain = { .sa_handler = SIG_DFL }, was;
   sigaction(SIGCHLD, &plain, &was);
   program = mmap(NULL, sizeof(*program), PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
-  int report[2];
-  if (program == MAP_FAILED || pipe2(report, O_CLOEXEC) < 0 ||
+  int report[2], go[2];
+  if (program == MAP_FAILED || pipe2(report, O_CLOEXEC) < 0 || pipe2(go, O_CLOEXEC) < 0 ||
       (signals = signalfd(-1, &all, SFD_CLOEXEC | SFD_NONBLOCK)) < 0 ||
       prctl(PR_SET_CHILD_SUBREAPER, 1) < 0) {
     /* The program without a keeper is better than no program. */
@@ -277,6 +304,7 @@ int main(int argc, char **argv) {
   if (outer < 0) { perror("fork"); return 126; }
   if (outer == 0) {
     close(report[0]);
+    close(go[1]);
     setpgid(0, 0);
     prctl(PR_SET_CHILD_SUBREAPER, 1);
     pid_t self = getpid();
@@ -291,6 +319,8 @@ int main(int argc, char **argv) {
         setpgid(0, group);
         *program = getpid();
         tell_front(report[1], STARTED);
+        char word;
+        if (read(go[0], &word, 1) != 1) _exit(126);
         sigaction(SIGCHLD, &was, NULL);
         sigprocmask(SIG_SETMASK, &old, NULL);
         execvp(argv[1], argv + 1);
@@ -310,14 +340,18 @@ int main(int argc, char **argv) {
   }
 
   close(report[1]);
+  close(go[0]);
   let_go(words, length);
   /* A signal to the program's group reaches the program by itself. Only a program
    * the app started outside a group of its own is signalled through front. */
   int passes = group != front, alone = 0, forcing = 0, word = 0;
   if (read(report[0], &word, sizeof(word)) != sizeof(word)) return 126;
-  /* One that came first found no program in the group yet, so it goes on to it. */
+  /* One that came first may have found no program in the group yet, so it goes on
+   * to it. The program still blocks every signal, so one it has already merges. */
   for (struct signalfd_siginfo got; read(signals, &got, sizeof(got)) == sizeof(got);)
     if (got.ssi_signo != SIGCHLD && got.ssi_code != SI_KERNEL) kill(*program, (int)got.ssi_signo);
+  if (write(go[1], "", 1) != 1) {}
+  close(go[1]);
   for (;;) {
     if (alone) {
       int status;

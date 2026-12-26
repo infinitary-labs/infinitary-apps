@@ -9,6 +9,7 @@
     "includes": [
       "src/**",
       "tests/**",
+      "worker-environments/**",
       "*.ts",
       "*.tsx",
       "*.json",

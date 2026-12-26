@@ -1,0 +1,65 @@
+name: worker-environments
+
+# The worker environments standard's check kit (docs/worker-environments.md,
+# "The kit on every change"): each pushed task branch and pull request that
+# touches the standard, the app's driver host or a driver runs it against the
+# container driver on Docker and on Podman. It installs no package, holds no
+# secret and publishes nothing.
+# A pushed task branch runs it through ci.yml, which calls it when the
+# branch's own files are on the list below (scripts/own-files-checks.ts).
+on:
+  workflow_call:
+    inputs:
+      trigger:
+        description: What started the caller's run, which every job name here leads with (scripts/ci-job-names.mjs)
+        type: string
+        required: true
+  pull_request:
+    paths:
+      - "worker-environments/**"
+      - "src/core/environments/**"
+      - ".github/workflows/worker-environments.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-environments-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Its name leads with what started it (scripts/ci-job-names.mjs).
+  kit:
+    name: ${{ format('{0} · Worker environment kit on {1} (Linux)', inputs.trigger || 'Pull request', matrix.runtime) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [docker, podman]
+    # GitHub's hosted machines have both runtimes; some of the project's own
+    # Linux machines are containers themselves.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: The runtime's version and limits
+        run: |
+          "$RUNTIME" version
+          "$RUNTIME" info
+        env:
+          RUNTIME: ${{ matrix.runtime }}
+      - name: Run the kit
+        run: node worker-environments/kit/run.ts --report "$RUNNER_TEMP/report.json" -- node "$GITHUB_WORKSPACE/worker-environments/drivers/container/main.ts" --runtime "$RUNTIME"
+        env:
+          RUNTIME: ${{ matrix.runtime }}
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: worker-environments-${{ matrix.runtime }}
+          path: ${{ runner.temp }}/report.json
+          if-no-files-found: ignore
+          retention-days: 7

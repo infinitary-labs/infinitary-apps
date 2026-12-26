@@ -435,7 +435,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // INF-2915's plan: the critical path is a step of the build check, so
     // ci.yml calls only journeys.yml, for the journeys the change's chooser
     // lists, windows.yml, for the Windows-only tests it reaches
-    // (INF-16142's fix 3), and the three checks a push starts for its own
+    // (INF-16142's fix 3), and the four checks a push starts for its own
     // files, beside the branch check.
     // INF-17868's stand-ins call workflows that do no work (tests/job-order.test.ts).
     expect(Object.keys(ci.calls).filter((id) => !id.startsWith("job-order"))).toEqual([
@@ -443,6 +443,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       "linux-secrets",
       "share-page",
       "docs-site",
+      "worker-environments",
       "windows-tests",
     ]);
     // Every machine installs from the lockfile before it runs anything but a

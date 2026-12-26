@@ -1088,6 +1088,7 @@ jobs:
       linux-secrets: ${{ steps.own-files.outputs.linux-secrets }}
       share-page: ${{ steps.own-files.outputs.share-page }}
       docs-site: ${{ steps.own-files.outputs.docs-site }}
+      worker-environments: ${{ steps.own-files.outputs.worker-environments }}
     steps:
       # The code checks' two checkout steps, which say why.
       - *pull-request-checkout
@@ -1184,7 +1185,7 @@ jobs:
       change_base: ${{ needs.journeys-list.outputs.journeys-base }}
       placement: ${{ needs.journeys-list.outputs.journeys-placement }}
 
-  # The three checks a pushed branch runs only for its own files, measured from
+  # The four checks a pushed branch runs only for its own files, measured from
   # the change's base (docs/testing/own-files-checks.md).
   # A list that was not read, because journeys-list failed first, starts its
   # check.
@@ -1215,6 +1216,16 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/docs-site.yml
+    with:
+      trigger: Branch push
+
+  worker-environments:
+    needs: journeys-list
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.journeys-list.outputs.worker-environments != 'false' }}
+    name: Branch push · Worker environments
+    permissions:
+      contents: read
+    uses: ./.github/workflows/worker-environments.yml
     with:
       trigger: Branch push
 

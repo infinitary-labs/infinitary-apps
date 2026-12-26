@@ -9,8 +9,8 @@ import { scratchDir } from "./helpers/scratchDirs";
 
 /**
  * INF-18127's daily development review, the approved part "three checks run
- * only for their own files" (docs/testing/own-files-checks.md): on a pushed branch, Linux Secrets, the shared card page and the docs
- * site start only when the branch's own files, from the change's base, are on
+ * only for their own files" (docs/testing/own-files-checks.md): on a pushed branch, Linux Secrets, the shared card page, the docs
+ * site and the worker environments kit start only when the branch's own files, from the change's base, are on
  * their lists; a rebase that brings main's files in starts none of them.
  */
 
@@ -59,6 +59,7 @@ const TOUCHED = {
   "linux-secrets": "src/core/secrets/store/vault.ts",
   "share-page": "tests/share-page/cards/decision.html",
   "docs-site": ".claude/skills/infinitary-design/assets/fonts/mono.woff2",
+  "worker-environments": "src/core/environments/driverHost.ts",
 };
 
 describe("which checks a pushed branch starts", () => {

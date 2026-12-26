@@ -478,6 +478,17 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger: "Branch push",
     scenario: { github: { event_name: "push" }, inputs: { trigger: "Branch push" } },
   },
+  // The worker environments kit (docs/worker-environments.md, "The kit on every change").
+  {
+    file: "worker-environments.yml",
+    trigger: "Pull request",
+    scenario: { github: { event_name: "pull_request" } },
+  },
+  {
+    file: "worker-environments.yml",
+    trigger: "Branch push",
+    scenario: { github: { event_name: "push" }, inputs: { trigger: "Branch push" } },
+  },
   // The docs site's publish run (docs/docs-site.md, "Publishing"), on main
   // by the operator it is limited to.
   {

@@ -91,6 +91,11 @@
       "path": "resources/axi-bin",
       "about": "The commands on a crewmate's search path",
       "group": "Bundled files"
+    },
+    {
+      "name": "worker environments",
+      "path": "worker-environments",
+      "about": "The draft standard for the places workers run, its container driver and its check kit; nothing in the app calls it yet"
     }
   ],
   "outside": [
@@ -165,6 +170,10 @@
     {
       "name": "share service",
       "about": "The service that keeps sealed shared cards and relays their votes and notes"
+    },
+    {
+      "name": "container runtimes",
+      "about": "Docker, Podman or Apple container, where the person has one"
     }
   ],
   "links": [
@@ -412,6 +421,68 @@
       "from": "core",
       "to": "share service",
       "why": "sends a card the person shares as a link, sealed, reads its votes and notes as the owner, and ends its link"
+    },
+    {
+      "from": "core",
+      "to": "worker environments",
+      "why": "starts a driver, speaks its protocol and checks its answers"
+    },
+    {
+      "from": "worker environments",
+      "to": "container runtimes",
+      "why": "creates, runs commands in and removes containers"
+    }
+  ],
+  "machines": [
+    {
+      "name": "an environment",
+      "in": "worker environments",
+      "about": "One container a driver made for a caller's id",
+      "states": ["creating", "ready", "failed", "stopped", "destroyed"],
+      "moves": [
+        {
+          "from": "creating",
+          "to": "ready",
+          "why": "it started and its setup ran",
+          "by": "worker environments"
+        },
+        {
+          "from": "creating",
+          "to": "failed",
+          "why": "a setup command failed",
+          "by": "worker environments"
+        },
+        {
+          "from": "creating",
+          "to": "destroyed",
+          "why": "its owner destroys it while it is being made",
+          "by": "core"
+        },
+        {
+          "from": "ready",
+          "to": "stopped",
+          "why": "its lease ran out or its container ended",
+          "by": "container runtimes"
+        },
+        {
+          "from": "ready",
+          "to": "destroyed",
+          "why": "its owner destroys it",
+          "by": "core"
+        },
+        {
+          "from": "failed",
+          "to": "destroyed",
+          "why": "its owner destroys it",
+          "by": "core"
+        },
+        {
+          "from": "stopped",
+          "to": "destroyed",
+          "why": "its owner destroys it",
+          "by": "core"
+        }
+      ]
     }
   ]
 }

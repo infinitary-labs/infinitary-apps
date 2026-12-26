@@ -199,6 +199,12 @@
       "group": "A crewmate's reach"
     },
     {
+      "name": "environments",
+      "path": "src/core/environments",
+      "about": "Starts a worker environments driver and holds it to the standard's rules; no crew command uses it yet",
+      "group": "A crewmate's reach"
+    },
+    {
       "name": "devices",
       "path": "src/core/devices",
       "about": "Pairing, keys and each computer's facts",
@@ -451,6 +457,11 @@
     {
       "name": "share service",
       "about": "Infinitary's service that keeps sealed shared cards and relays their votes and notes"
+    },
+    {
+      "name": "worker environments",
+      "path": "worker-environments",
+      "about": "The draft standard, its container driver and its check kit"
     }
   ],
   "links": [
@@ -3183,6 +3194,11 @@
       "from": "main",
       "to": "silence",
       "why": "starts the guard beside the first mate's run"
+    },
+    {
+      "from": "environments",
+      "to": "worker environments",
+      "why": "speaks its protocol and starts its driver"
     }
   ],
   "machines": [

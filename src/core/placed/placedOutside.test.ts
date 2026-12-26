@@ -1219,7 +1219,10 @@ describe("Google content on a computer that runs work", () => {
 
   it("replaces what it read there and in this Mac's copy on the captain's delete, counts it, and its next turn reads the note", async () => {
     // The current work major includes deletion without the retired minor name.
-    const { at, home, outsideData, there, here, calls } = await readThere([]);
+    const { at, home, outsideData, there, here, calls } = await readThere([
+      "placed-project-address",
+      "app-tool-commands",
+    ]);
 
     expect(await outsideData.deleteNow()).toEqual({ conversations: 1, waiting: 0 });
     // Replaced on the computer, in this Mac's copy of its record and in the

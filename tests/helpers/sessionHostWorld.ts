@@ -103,7 +103,7 @@ export function model(steps: Step[]): void {
       finishAnthropicStream(res, "end_turn", 3);
       return;
     }
-    for (const [index, tool] of step.tools.map(throughCommandTool).entries())
+    for (const [index, tool] of step.tools.map((tool) => throughCommandTool(tool)).entries())
       writeAnthropicToolUse(res, index, {
         id: `toolu_${request.n}_${index}`,
         name: tool.name,

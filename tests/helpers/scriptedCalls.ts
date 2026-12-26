@@ -90,13 +90,23 @@ export function servedCall(
   return { name: tool, args: { command } };
 }
 
-/** A scripted call as a crewmate whose commands run through its command tool makes it. */
-export function throughCommandTool(call: { name: string; args: Record<string, unknown> }): {
+/**
+ * A scripted call as a crewmate makes it: an app tool's through its command
+ * tool, or through its shell where `offered` holds no command tool.
+ */
+export function throughCommandTool(
+  call: { name: string; args: Record<string, unknown> },
+  offered: readonly string[] = [],
+): {
   name: string;
   args: Record<string, unknown>;
 } {
   const command = appCommandLine(call, false);
-  return command ? { name: APP_COMMAND_TOOL_NAME, args: { command } } : call;
+  if (!command) return call;
+  const tool = offered.some((name) => name.endsWith(APP_COMMAND_TOOL_NAME))
+    ? undefined
+    : offered.find((name) => /^bash$/i.test(name));
+  return { name: tool ?? APP_COMMAND_TOOL_NAME, args: { command } };
 }
 
 /** A Firstmate call in Ollama's native wire shape, for a local-model stand-in. */

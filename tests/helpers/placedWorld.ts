@@ -139,7 +139,7 @@ function until(holds: () => boolean, what: string): Promise<void> {
   });
 }
 
-/** What the model does on one request: call tools, an app tool through the command tool, answer, or answer once a test lets it. */
+/** What the model does on one request: call tools, an app tool as its command, answer, or answer once a test lets it. */
 export type Step = (
   | { tools: { name: string; args: Record<string, unknown> }[] }
   | { text: string }
@@ -177,7 +177,9 @@ export function model(steps: Step[] | ((request: StubRequest, index: number) => 
         finishAnthropicStream(res, "end_turn", 3);
         return;
       }
-      for (const [index, tool] of step.tools.map(throughCommandTool).entries())
+      const offered = request.body.tools?.map(({ name }) => name);
+      const calls = step.tools.map((tool) => throughCommandTool(tool, offered));
+      for (const [index, tool] of calls.entries())
         writeAnthropicToolUse(res, index, {
           id: `toolu_${request.n}_${index}`,
           name: tool.name,

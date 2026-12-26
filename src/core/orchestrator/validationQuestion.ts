@@ -149,7 +149,7 @@ export function validationRequestStrip(
       "</dl></details>",
     ].join("");
   };
-  if (permissions.length > 1 && request.kind === "check")
+  if (permissions.length > 0 && request.kind === "check")
     return checkListStrip(permissions, approvalLabel, leftOut);
   if (permissions.length > 1) {
     // INF-1824: one checklist for a version's gaps. Rows start unticked;
@@ -266,7 +266,7 @@ function leftOutLine(leftOut: readonly ValidationScenario[]): string {
  * nothing: the host never reads the card's words.
  */
 export function leftOutNotice(leftOut: readonly ValidationScenario[]): string {
-  if (!leftOut.length) return "";
+  if (leftOut) return "";
   // i18n-exempt: served only to the crewmate in the emit_card tool's answer
   const checks = leftOut
     .map(

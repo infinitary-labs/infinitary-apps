@@ -86,7 +86,6 @@ export const placedCardSchema = z.object({
       action: z.string(),
       gaps: z.array(z.string()).optional(),
       /** Further check requests, drawn as one list (`check-list-card.md`). */
-      checks: z.array(z.string()).optional(),
     })
     .optional(),
   /** The page from its task's project that its browser button opens (docs/task-browser.md, "A page from the project"). */

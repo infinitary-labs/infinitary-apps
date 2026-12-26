@@ -480,7 +480,7 @@ export function recordValidation(
             yes: yes.card,
             allowanceSnapshot,
           };
-          if (yes.checks && !yesListsCheck(yes.checks, scenario))
+          if (yes.checks && !yesListsCheck(yes.checks, scenario) && !scenario.action)
             fail(unlistedCheck(yes.card, yes.checks, scenario));
           if (newerNo(state, approval, yes.at))
             fail(
@@ -983,7 +983,7 @@ export function retiredCheckAsks(
               card: {
                 id: decision.card,
                 offer: decision.offer,
-                ...(beside.length ? { waiting } : {}),
+                
               },
             }
           : {}),

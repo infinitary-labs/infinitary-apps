@@ -1,4 +1,23 @@
 {
   "version": 1,
-  "listings": []
+  "listings": [
+    {
+      "id": "sample-spelling-alphabet",
+      "kind": "runbook",
+      "name": "Spelling alphabet (sample)",
+      "description": "The 26 code words and 10 digit words for spelling names aloud, as a table and as one chart picture.",
+      "author": "kunchenguid",
+      "repository": "https://github.com/kunchenguid/infinitary-evidence-test-public",
+      "repositoryId": 1422452335,
+      "folder": "sample-spelling-alphabet",
+      "license": "MIT",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "commit": "929b206c25b696c245255a6a78c3333039972ab3",
+          "listedOn": "2026-12-25"
+        }
+      ]
+    }
+  ]
 }

@@ -78,6 +78,7 @@ type OpenHost = {
   stateOf(held: Held): PlacedState;
   record(held: Held, event: SessionEvent | PlacedEvent): void;
   recordJobs(held: Held, snapshot: boolean): void;
+  clientJobsChanged(held: Held, count: number | undefined): void;
   releaseConversation(held: Held): Promise<void>;
   tellWorking(): void;
 };
@@ -459,8 +460,9 @@ export class SessionHostOpen {
                 this.options.accounts?.noteCutOff(held.account, event.cutOff);
             }
             if (event.type === "background_work_changed") {
-              // The home hears the count, as before; the tasks stay here.
-              this.host.record(held, { type: "background_work_changed", count: event.count });
+              // The home hears the count, merged with this computer's own
+              // jobs for a non-Pi conversation; the tasks stay here.
+              this.host.clientJobsChanged(held, event.count);
               // A client that ended (`count` unknown) took what it ran with it.
               if (event.count === undefined) this.host.jobEnds.clientEnded(held.task);
               else if (!held.state.closed) this.host.jobEnds.clientNamed(held.task, event.tasks);

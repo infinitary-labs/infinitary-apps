@@ -58,9 +58,9 @@ export type SessionHostOptions = {
    * bound no `generate_image`.
    */
   images?: BesideImagesHere;
-  /** This computer's own Pi shell jobs; Claude reports its own background work. */
+  /** This computer's own background jobs, added to a client's own count for a non-Pi conversation. */
   runningJobCount?: (task: string) => number;
-  /** The task's longest-running Pi shell job, which the count names to the home. */
+  /** The task's longest-running job on this computer, which the count names to the home. */
   oldestRunningJob?: (
     task: string,
   ) => { jobId: string; command: string; selfWaking?: boolean } | undefined;

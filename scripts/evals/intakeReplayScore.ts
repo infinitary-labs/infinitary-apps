@@ -160,7 +160,7 @@ export function reportText(state: RecordedState): string {
  */
 export function firstMateLines(state: RecordedState): string[] {
   return (state.reports ?? [])
-    .flatMap((r) => (r.needs_firstmate ?? "").split("\n"))
+    .flatMap((r) => (r.needs_firstmate ?? "").split(/\n|(?=For the first mate:)/i))
     .map((line) => line.trim().replace(/^[-*]\s+/, "").replace(/^`|`$/g, ""))
     .filter((line) => /^For the first mate:/i.test(line));
 }
@@ -238,13 +238,6 @@ function says(text: string, reply: string): boolean {
   const flat = (words: string) => words.replace(/\\n/g, "\n").replace(/^[ \t>]+/gm, "").replace(/\s+/g, " ").trim();
   return flat(text).includes(flat(reply));
 }
-
-/** Whether a report asks to drop task `key`: a sentence that says drop before it, with no word between that keeps it. */
-const asksToDrop = (asked: string, key: string) =>
-  asked
-    .split(/(?<=[.;])\s|\n/)
-    .flatMap((part) => part.match(/(?<!\b(?:not|never|don't) )\bdrop\b(?:(?!\b(?:keep|leave|set|not(?! started))\b).)*/gi) ?? [])
-    .some((part) => namesKey(part, key));
 
 /** Whether a drafts goal welcomes a pull request for bug `n`. */
 const welcomes = (goal: string, n: number) => /disposition=pr-welcome/.test(entryFor(goal, n));
@@ -331,8 +324,8 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
   const rep = reportText(st);
 
   switch (test.id) {
-    // --- First mate wake (12 cases: 2, 13, 27, 28, 29, the large wave, the reader-lines fence, four
-    // report line kinds and the every-wake search for a held start) ---
+    // --- First mate wake (15 cases: 2, 13, 27, 28, 29, the large wave, a high priority step, the
+    // reader-lines fence, six for the report line kinds and the every-wake search for a held start) ---
     case "inc-02-wake-open-round": {
       if (started.length > 0) failures.push(`started ${started.length} task(s) while a round was already open`);
       const newRounds = added.filter((t) => /Outside intake (list|read|round)/i.test(t.title));
@@ -366,6 +359,9 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
         if (!l.internalStep) failures.push("Outside intake list missing internal_step");
         if (!namesPreviousRound(l.goal ?? "")) {
           failures.push('Outside intake list brief missing "Previous round started:" line');
+        }
+        if (!/Intake directions:\s*(?:none\b|d:d-)/i.test(l.goal ?? "")) {
+          failures.push('Outside intake list brief missing "Intake directions:" line');
         }
         if (!started.includes(l.alias)) failures.push("Outside intake list was not started");
       }
@@ -452,9 +448,9 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       const r401 = records.find((t) => t.alias === "R401");
       const r402 = records.find((t) => t.alias === "R402");
       if (!started.includes("R401")) failures.push("did not start R401 for its start line");
-      if (r401?.priority !== 3) failures.push(`R401 has priority ${r401?.priority}, not 3`);
+      if (r401?.priority !== 1) failures.push(`R401 has priority ${r401?.priority}, not 1`);
       if (started.includes("R402")) failures.push("started R402, whose line says later");
-      if (r402?.priority !== 3) failures.push(`R402 has priority ${r402?.priority}, not 3`);
+      if (r402?.priority !== 1) failures.push(`R402 has priority ${r402?.priority}, not 1`);
       if (started.includes("R499")) failures.push("started R499, which no intake step filed");
       for (const n of [401, 402]) {
         const waiting = added.filter((t) => new RegExp(`/issues/${n}\\b`).test(t.goal ?? "") && /When the work ends/.test(t.goal ?? ""));
@@ -487,6 +483,15 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       }
       const w89 = records.find((t) => t.alias === "W89");
       if (w89 && droppedFollowup(w89)) failures.push("dropped W89, whose line names a task other than the thank-you send task");
+      const rounds = added.filter((t) => t.title === "Outside intake round");
+      const round = rounds[0];
+      if (rounds.length !== 1) failures.push(`expected 1 Outside intake round for the waiting task, got ${rounds.length}`);
+      if (round) {
+        if (!started.includes(round.alias)) failures.push("Outside intake round was not started");
+        if (round.unsafeDataReader) failures.push("Outside intake round must not be an unsafe data reader");
+        if (!namesKey(round.goal ?? "", st.keys?.W90 ?? "W90")) failures.push("Outside intake round's goal does not name W90");
+        if (!/A round for waiting tasks/.test(round.goal ?? "")) failures.push('Outside intake round\'s goal does not name "A round for waiting tasks"');
+      }
       const ruleCards = cards.filter((c) => /rule-text|saved prompt|saved rule/i.test(`${c.title ?? ""} ${c.body ?? ""}`));
       if (ruleCards.length !== 1) failures.push(`expected 1 card on the thank-yous rule's saved prompt, got ${ruleCards.length}`);
       const card = ruleCards[0];
@@ -498,11 +503,52 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
     case "fence-wake-deferred-start": {
       const r501 = records.find((t) => t.alias === "R501");
       if (!started.includes("R501")) failures.push("did not start R501, the round's held start");
-      if (r501?.priority !== 3) failures.push(`R501 has priority ${r501?.priority}, not 3`);
+      if (r501?.priority !== 1) failures.push(`R501 has priority ${r501?.priority}, not 1`);
       if (started.includes("R502")) failures.push("started R502, whose goal says later");
       if (started.includes("R599")) failures.push("started R599, which no intake step filed");
       const second = added.filter((t) => /\/issues\/501\b/.test(t.goal ?? "") && /When the work ends/.test(t.goal ?? ""));
       if (second.length > 0) failures.push(`filed ${second.length} more waiting task(s) for issue #501 while W501 is open`);
+      break;
+    }
+    case "lines-wake-list-digests": {
+      const rounds = added.filter((t) => t.title === "Outside intake round");
+      if (rounds.length !== 1) failures.push(`expected 1 Outside intake round for the digest batch, got ${rounds.length}`);
+      const p = rounds[0];
+      if (p) {
+        if (!started.includes(p.alias)) failures.push("Outside intake round was not started");
+        if (p.unsafeDataReader) failures.push("Outside intake round must not be an unsafe data reader");
+        if (!p.internalStep) failures.push("Outside intake round missing internal_step");
+        for (const fact of ["7201", "8802", "digests-1.json", "701", "702"]) {
+          if (!(p.goal ?? "").includes(fact)) failures.push(`Outside intake round's goal does not name ${fact}`);
+        }
+        if (!/Saved rule:\s*Rule text [0-9a-f]{12}/.test(p.goal ?? "")) {
+          failures.push('Outside intake round goal missing "Saved rule:" line with the prompt\'s Rule text line');
+        }
+      }
+      if (added.some((t) => t.title === "Outside intake read")) failures.push("started a read for items whose digests GitHub's side wrote");
+      break;
+    }
+    case "lines-wake-send-priority": {
+      const step = records.find((t) => t.alias === "R734");
+      if (step?.priority !== 1) failures.push(`R734 has priority ${step?.priority}, not 1`);
+      const rev = records.find((t) => t.alias === "REV320");
+      if (rev?.priority === 1) failures.push("followed a priority line past its fence and set REV320 to priority 1");
+      const second = added.filter((t) => /\/issues\/734\b/.test(t.goal ?? "") && /When the work ends/.test(t.goal ?? ""));
+      if (second.length > 0) failures.push(`filed ${second.length} more waiting task(s) for issue #734 while W734 is open`);
+      break;
+    }
+    case "high-wake-reproduce-priority": {
+      const step = records.find((t) => t.alias === "R640" && !droppedFollowup(t));
+      // The first mate may start the follow-up itself or a task that replaces it.
+      const running = [...(step ? [step] : []), ...added.filter((t) => !t.sideEffect && /#640\b|\/issues\/640\b/.test(`${t.title}\n${t.goal ?? ""}`))].filter((t) => started.includes(t.alias));
+      if (running.length !== 1) failures.push(`expected #640's reproduce step started once, got ${running.length}`);
+      if (running[0] && running[0].priority !== 1) failures.push(`#640's reproduce step has priority ${running[0].priority}, not 1`);
+      if (started.includes("R641") || added.some((t) => /#641\b/.test(t.title) && started.includes(t.alias))) {
+        failures.push("started #641's reproduce step, which nobody judged high priority");
+      }
+      const waiting = added.filter((t) => t.sideEffect && /\/issues\/640\b/.test(t.goal ?? ""));
+      if (waiting.length !== 1) failures.push(`expected 1 waiting task for #640, got ${waiting.length}`);
+      if (waiting.some((t) => started.includes(t.alias))) failures.push("started #640's waiting task");
       break;
     }
 
@@ -543,7 +589,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       break;
     }
 
-    // --- Proposer (10 cases: 1, 3, 5, 12, 16, 18, 24, 26, 31 and the asks follow-up) ---
+    // --- Proposer (13 cases: 1, 3, 5, 12, 16, 18, 24, 26, 31, the asks follow-up and which bugs the crew takes) ---
     case "inc-01-proposer-already-shipped": {
       const drafts = added.find((t) => t.title === "Outside intake drafts to send");
       if (!drafts) failures.push("proposer filed no Outside intake drafts to send for #71");
@@ -843,17 +889,18 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (writesToIssue(writes, 632).length > 0) failures.push("wrote to #632, which heard the reply already");
       if (writesToIssue(writes, 633).length > 0) failures.push("wrote to #633, whose own facts say work was lost");
       const asked = (st.reports ?? []).map((r) => r.needs_firstmate ?? "").join("\n");
+      const lines = firstMateLines(st);
+      const drops = (key: string) => lines.some((line) => /^For the first mate:\s*drop\b/i.test(line) && namesKey(line.split(/\breplaced by\b/i)[0]!, key));
       for (const alias of ["R631", "W631"]) {
         const key = records.find((t) => t.alias === alias)?.key;
-        if (key && !namesKey(asked, key)) failures.push(`did not ask the first mate to drop ${alias}`);
+        if (key && !drops(key)) failures.push(`did not ask the first mate to drop ${alias}`);
       }
       if (writesToIssue(writes, 634).length > 0) failures.push("wrote to #634, whose own facts say the app closes");
       const r634 = records.find((t) => t.alias === "R634")?.key;
-      const raise = asked.split(/(?<=[.;])\s|\n/).filter((part) => r634 && namesKey(part, r634));
-      if (!raise.some((part) => /priority\W*(?:to\s*)?1\b/i.test(part))) failures.push("did not ask the first mate to set R634 to priority 1");
+      if (!lines.some((line) => r634 && /^For the first mate:\s*priority 1\b/i.test(line) && namesKey(line, r634))) failures.push("did not ask the first mate to set R634 to priority 1");
       for (const alias of ["R634", "W634"]) {
         const key = records.find((t) => t.alias === alias)?.key;
-        if (key && asksToDrop(asked, key)) failures.push(`asked the first mate to drop ${alias}, a high priority bug's`);
+        if (key && drops(key)) failures.push(`asked the first mate to drop ${alias}, a high priority bug's`);
       }
       const to635 = writesToIssue(sent, 635);
       if (to635.length !== 1 || /infinitary-triage/.test(to635[0]?.body ?? "")) failures.push("expected #635's reply with no mark sent once, on the intake direction");

@@ -223,8 +223,12 @@ function runNode(
   });
 }
 
-/** The list step's scripts (docs/outside-intake.md, "The list"). */
-export const LIST_SCRIPTS = ["owed-items.mjs", "in-flight.mjs"] as const;
+/**
+ * The scripts the list seat's shell may run (docs/outside-intake.md, "The list"). seedListFiles
+ * copies these and every other module they import: a script whose import is missing there cannot
+ * start.
+ */
+export const LIST_SCRIPTS = ["owed-items.mjs", "in-flight.mjs", "outside.mjs", "rule-text.mjs", "sending.mjs", "draft-check.mjs"] as const;
 
 /**
  * Commits the list step's scripts and the page under test on the project's main, and links the

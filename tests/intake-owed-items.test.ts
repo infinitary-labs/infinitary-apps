@@ -25,6 +25,7 @@ import {
   readsToSave,
   splitDigests,
 } from "../scripts/intake/owed-items.mjs";
+import { directionMismatches } from "../scripts/intake/rule-text.mjs";
 import { renderAppToolReply } from "../src/core/axi/appToolCommands.ts";
 
 const OWED_CLI = fileURLToPath(new URL("../scripts/intake/owed-items.mjs", import.meta.url));
@@ -1206,7 +1207,7 @@ describe("rule-text.mjs, the intake prompts' one home", () => {
     const page = readFileSync(PAGE, "utf8");
     const edited = join(dir, "page.md");
     const handEdit = page.replace(
-      '> - Drop: from a "Send outside intake drafts", drop the issue\'s waiting task',
+      '> - Drop: from a "Send outside intake drafts" or "Outside intake picks", drop the issue\'s waiting task',
       "> - Drop: drop any task",
     );
     expect(handEdit).not.toBe(page);

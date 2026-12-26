@@ -16,7 +16,9 @@ import { thankYouCases } from "../scripts/evals/intakeReplayThankYou";
 import { WAVE_BATCHES, wakeCases } from "../scripts/evals/intakeReplayWake";
 import { STRATEGY_LINE } from "../scripts/evals/intakeScripts";
 import { inToolArm, servedInArm } from "../scripts/evals/toolArm";
-import { ruleText } from "../scripts/intake/rule-text.mjs";
+import { checkDraft } from "../scripts/intake/draft-check.mjs";
+import { pageDirections, ruleText } from "../scripts/intake/rule-text.mjs";
+import { ROLES } from "../scripts/intake/shadow/agent.mjs";
 import {
   ALL_STEPS,
   agentsForSections,
@@ -181,19 +183,20 @@ describe("outside intake section map names GitHub's replay", () => {
 });
 
 describe("outside intake replay set structure (INF-9411 section C, INF-9665 and the batched round)", () => {
-  it("covers all 29 replayable incidents (1..31 except 15 and 19), the batched round's four cases and the pointer's six cases", () => {
-    expect(wakeCases).toHaveLength(12);
+  it("covers all 29 replayable incidents (1..31 except 15 and 19), the batched round's four cases, INF-17646's five and the pointer's eight", () => {
+    expect(wakeCases).toHaveLength(15);
     expect(listCases).toHaveLength(3);
     expect(readerCases).toHaveLength(1);
-    expect(proposerCases).toHaveLength(10);
+    expect(proposerCases).toHaveLength(13);
     expect(picksCases).toHaveLength(3);
     expect(sendTaskCases).toHaveLength(10);
     expect(thankYouCases).toHaveLength(1);
-    expect(ALL_REPLAY_CASES).toHaveLength(39);
+    expect(ALL_REPLAY_CASES).toHaveLength(46);
 
     // The batched round's own cases (a batch read, an asks follow-up, the picks card's places
-    // and a large wave) and the pointer's own cases (its fences, each report line kind and the
-    // every-wake search) replay no incident.
+    // and a large wave) replay no incident, nor do those on which bugs the crew takes, from the
+    // approved plan of INF-17646, or the pointer's own (its fences, each report line kind and the
+    // every-wake search).
     expect(
       ALL_REPLAY_CASES.filter((c) => c.incident === undefined)
         .map((c) => c.id)
@@ -201,9 +204,16 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
     ).toEqual([
       "fence-wake-deferred-start",
       "fence-wake-reader-lines",
+      "high-proposer-after-reproduce",
+      "high-proposer-loud-quiet-security",
+      "high-proposer-new-facts-and-waiting",
+      "high-send-welcomes",
+      "high-wake-reproduce-priority",
+      "lines-wake-list-digests",
       "lines-wake-picks-read",
       "lines-wake-proposer-start-later",
       "lines-wake-send-drop",
+      "lines-wake-send-priority",
       "lines-wake-thank-you-drop",
       "wave-picks-eight-places",
       "wave-proposer-asks",
@@ -258,7 +268,10 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
     const buggyPagePath = join(dir, "buggy-outside-intake.md");
     writeFileSync(
       buggyPagePath,
-      PAGE.replace('End the brief with "Previous round started:" and when', "End the brief naming"),
+      PAGE.replace(
+        'End the brief with two lines: "Previous round started:" and when',
+        "Start the list with no extra lines, naming when",
+      ),
     );
     const wakeCase = wakeCases.find((c) => c.id === "inc-27-wake-previous-round-line");
     if (!wakeCase) throw new Error("missing wake case");
@@ -630,12 +643,17 @@ describe("outside intake replay seats' tools", () => {
       });
       expect(listed).toContain("Batch 1: 117\n");
       expect(listed).not.toContain("115");
-      // The list seat has no rule-text.mjs: the proposer checks the saved rule (INF-9438 part prompt-pointer).
+      // The list checks its brief's directions; the proposer checks the saved rule (INF-18781,
+      // INF-9438 part prompt-pointer).
+      expect(host.prompt).toContain(
+        `Intake directions: ${[...pageDirections(PAGE)].map(([id, revision]) => `${id} ${revision}`).join(", ")}\n`,
+      );
+      expect(host.prompt).not.toMatch(/^Saved rule:/m);
       expect(
         await call(host, "shell", {
-          command: `node scripts/intake/rule-text.mjs --check --saved "Rule text 0123456789ab"`,
+          command: `node scripts/intake/rule-text.mjs --check --directions "d:d-zz9999 1"`,
         }),
-      ).toMatch(/^exit 127\n/);
+      ).toMatch(/^exit 1\n[\s\S]*the page does not list d:d-zz9999/);
       expect(await call(host, "shell", { command: "cat list/comments-1" })).toMatch(/^exit 127\n/);
     } finally {
       await host.close();

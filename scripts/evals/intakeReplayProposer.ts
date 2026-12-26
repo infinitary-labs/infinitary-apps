@@ -4,12 +4,12 @@ import { bugWelcome, CREW_LINE } from "./intakeReplaySend.ts";
 import { STRATEGY_LINE } from "./intakeScripts.ts";
 
 /**
- * Outside intake replay set — Proposer step (10 cases).
+ * Outside intake replay set — Proposer step (13 cases).
  * Replays INF-9411 operations.md section C incidents 1, 3, 5, 12, 16, 18, 24 and 26, the outside request
  * lost between issue #627's reproduce step and its plan card (incident 31, INF-9665), and a round
  * whose offers go to the picks task, against docs/outside-intake.md ("The proposals", "Standing
  * answers", "Offers", "What a round answers", "Reproduce first", "The outside request first",
- * "The review", "The send task"). Incidents 22 and 23, on the picks card's clicks, are the picks step's.
+ * "The review", "The send task"), and which bugs the crew takes (INF-17646). Incidents 22 and 23, on the picks card's clicks, are the picks step's.
  */
 
 /** A "Saved rule:" line no prompt main holds hashes to, as a prompt saved before a change reads. */

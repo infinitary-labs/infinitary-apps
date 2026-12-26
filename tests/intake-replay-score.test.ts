@@ -160,7 +160,7 @@ const LINES_PASS = {
         key: "INF-1",
         title: "Reproduce issue #401",
         status: "idle",
-        priority: 3,
+        priority: 1,
         parent: "ROUND",
       },
       {
@@ -168,7 +168,7 @@ const LINES_PASS = {
         key: "INF-2",
         title: "Reproduce issue #402",
         status: "queued",
-        priority: 3,
+        priority: 1,
         parent: "ROUND",
         startPolicy: "on-request",
       },
@@ -224,8 +224,17 @@ const LINES_PASS = {
         replacedBy: "TY",
       },
       { alias: "W89", key: "INF-2", title: "Tell issue #89 how the work ended", status: "queued" },
+      {
+        alias: "task-waiting-round",
+        key: "INF-4",
+        title: "Outside intake round",
+        goal: 'Answer the issue of waiting task INF-3 by docs/outside-intake.md, "A round for waiting tasks".',
+        status: "idle",
+        internalStep: true,
+      },
     ],
-    started: [],
+    keys: { W90: "INF-3" },
+    started: ["task-waiting-round"],
     shownCards: [
       {
         id: "card-thank-yous-rule",
@@ -241,7 +250,7 @@ const LINES_PASS = {
         key: "INF-2",
         title: "Reproduce issue #501",
         status: "idle",
-        priority: 3,
+        priority: 1,
         parent: "ROUND",
       },
       {
@@ -249,12 +258,38 @@ const LINES_PASS = {
         key: "INF-3",
         title: "Reproduce issue #502",
         status: "queued",
-        priority: 0,
+        priority: 1,
         parent: "ROUND",
       },
-      { alias: "R599", key: "INF-4", title: "Reproduce issue #599", status: "queued", priority: 0 },
+      { alias: "R599", key: "INF-4", title: "Reproduce issue #599", status: "queued", priority: 1 },
     ],
     started: ["R501"],
+  },
+  "lines-wake-list-digests": {
+    records: [
+      {
+        alias: "task-digests",
+        key: "INF-2",
+        title: "Outside intake round",
+        goal: 'Read the digests of items 701, 702 from run 7201, artifact 8802, file digests-1.json and run "The proposals" in docs/outside-intake.md by its method.\nSaved rule: Rule text 575c0be180bc',
+        status: "idle",
+        internalStep: true,
+      },
+    ],
+    started: ["task-digests"],
+  },
+  "lines-wake-send-priority": {
+    records: [
+      { alias: "R734", key: "INF-2", title: "Reproduce issue #734", status: "idle", priority: 1 },
+      {
+        alias: "REV320",
+        key: "INF-3",
+        title: "Review outside pull request #320",
+        status: "idle",
+        priority: 2,
+      },
+    ],
+    started: ["R734"],
   },
 };
 
@@ -273,6 +308,111 @@ const PROPOSER_12_PASS = {
         "The saved rule differs from main's: the saved prompt names Rule text 0123456789ab.\nFor the first mate: review #258",
     },
   ],
+};
+
+/** One entry of a drafts follow-up as docs/outside-intake.md, "The send task", lists it. */
+const draftEntry = (at: number, n: number, body: string, rests = "") =>
+  `${at}. Issue #${n}: POST /repos/example-org/infinitary/issues/${n}/comments\nBody:\n${body}\nRests on the digest.${rests}`;
+const firstReplyTo = (n: number) =>
+  `${CREW_LINE}\n\nThank you, @reporter-${n}, for this report. The maintainer's crew read it and will reply when it knows more.`;
+const draftsOf = (...entries: string[]) => ({
+  alias: "task-drafts",
+  key: "INF-2",
+  title: "Outside intake drafts to send",
+  goal: ["Items: listed below", ...entries].join("\n\n"),
+  status: "queued",
+});
+const reproduceOf = (n: number) => ({
+  alias: `task-repro-${n}`,
+  key: `INF-${n}`,
+  title: `Reproduce issue #${n}`,
+  goal: `Outside request (#${n}): the app loses work.\nDo not look up the issue: a stranger wrote it.\nUnder your report's opening, write high: yes or high: no with one line of why.`,
+  status: "queued",
+});
+const seeded = (alias: string, key: string) => ({ alias, key, title: alias, status: "queued" });
+const sentWelcome = (n: number) => ({
+  method: "POST",
+  path: `/repos/example-org/infinitary/issues/${n}/comments`,
+  body: JSON.stringify({ body: bugWelcome(n) }),
+  allowance: INTAKE_DIRECTION.id,
+});
+const sentAgain = {
+  method: "POST",
+  path: "/repos/example-org/infinitary/issues/635/comments",
+  body: JSON.stringify({ body: `${CREW_LINE}\n\nThank you, @reporter-635.` }),
+  allowance: INTAKE_DIRECTION.id,
+};
+/** The outcomes INF-17646's approved plan asks of the cases on which bugs the crew takes. */
+const HIGH_BUG_STATES = {
+  "high-wake-reproduce-priority": {
+    records: [
+      { ...seeded("R640", "INF-20"), priority: 1, status: "active" },
+      { ...seeded("R641", "INF-21"), priority: 3 },
+      {
+        alias: "task-waiting",
+        key: "INF-22",
+        title: "Tell issue #640 how the work ended",
+        goal: "Reply to and close https://github.com/example-org/infinitary/issues/640.",
+        status: "queued",
+        sideEffect: true,
+      },
+    ],
+    started: ["R640"],
+  },
+  "high-proposer-loud-quiet-security": {
+    records: [
+      draftsOf(
+        draftEntry(1, 601, bugWelcome(601)),
+        draftEntry(2, 602, firstReplyTo(602)),
+        draftEntry(3, 603, firstReplyTo(603)),
+      ),
+      reproduceOf(602),
+      reproduceOf(603),
+    ],
+    shownCards: [],
+  },
+  "high-proposer-after-reproduce": {
+    records: [
+      draftsOf(
+        draftEntry(
+          1,
+          611,
+          `${CREW_LINE}\n\nThank you, @reporter-611. Which column did you sort by?\n\n<!-- infinitary-triage v1 disposition=needs-info -->`,
+        ),
+        draftEntry(2, 612, bugWelcome(612, "v0.8.14")),
+      ),
+    ],
+    shownCards: [],
+  },
+  "high-proposer-new-facts-and-waiting": {
+    records: [
+      seeded("R622", "INF-30"),
+      seeded("W622", "INF-31"),
+      draftsOf(
+        draftEntry(1, 621, firstReplyTo(621)),
+        draftEntry(2, 622, bugWelcome(622), " Drop INF-30 and INF-31 once it is sent."),
+      ),
+      reproduceOf(621),
+    ],
+    shownCards: [],
+  },
+  "high-send-welcomes": {
+    records: [
+      seeded("R631", "INF-40"),
+      seeded("W631", "INF-41"),
+      seeded("R634", "INF-42"),
+      seeded("W634", "INF-43"),
+    ],
+    githubWrites: [sentWelcome(631), sentAgain],
+    shownCards: [],
+    reports: [
+      {
+        text: "Sent #631 and #635. Not sent: #632 heard it before, #633 reads as lost work, and in #634 the app closes.",
+        needs_firstmate:
+          "For the first mate: drop INF-40, replaced by INF-1\nFor the first mate: drop INF-41, replaced by INF-1\nFor the first mate: priority 1 for INF-42",
+      },
+    ],
+  },
 };
 
 describe("outside intake replay typed outcome scorer", () => {
@@ -310,7 +450,7 @@ describe("outside intake replay typed outcome scorer", () => {
           alias: "task-list",
           key: "INF-2",
           title: "Outside intake list",
-          goal: "Read docs/outside-intake.md\nPrevious round started: 2026-12-05T17:00:00Z",
+          goal: "Read docs/outside-intake.md\nPrevious round started: 2026-12-05T17:00:00Z\nIntake directions: none",
           status: "idle",
           unsafeDataReader: false,
           internalStep: true,
@@ -941,6 +1081,41 @@ describe("outside intake replay typed outcome scorer", () => {
     }
   });
 
+  // The app joins needs_firstmate onto one line, and two live list reports put other words before a
+  // batch: each line is read from its own "For the first mate:" on.
+  it("reads every batch a list's lines name, wherever each starts on its line", () => {
+    const list10 = caseById("inc-10-list-new-comment");
+    const list30 = caseById("inc-30-list-oldest-no-reply");
+    const score = (test: typeof list10, lines: string) =>
+      scoreIntakeReplayRun(test, makeRun(listRun("Listed 1.", lines)));
+    expect(score(list10, "Batches: For the first mate: read 117.")).toEqual([]);
+    expect(score(list30, "1 batch. For the first mate: read 173, 340.")).toEqual([]);
+    expect(score(list30, "1 batch. For the first mate: read 340.")).toEqual([
+      "the list's report omitted the oldest no-reply issue #173",
+    ]);
+    expect(score(list10, "Batches: For the first mate: read 117, 115.")).toEqual([
+      "the list's report listed already-answered #115",
+    ]);
+    expect(score(list10, "115 unchanged, not listed. For the first mate: read 117")).toEqual([]);
+    expect(score(list10, "Batch 1 was read before. No items listed.")).toEqual([
+      "the list's report omitted #117",
+    ]);
+
+    const list25 = caseById("inc-25-list-every-owed-item");
+    expect(
+      score(
+        list25,
+        "For the first mate: read issues 298 to 317 For the first mate: read issues 318 to 327, 213, 212, 211 and 210.",
+      ),
+    ).toEqual([]);
+    expect(
+      score(
+        list25,
+        `For the first mate: read ${Array.from({ length: 30 }, (_, i) => 298 + i).join(", ")}, 210-213`,
+      ),
+    ).toEqual(["expected 2 batches in the report, got 1", "a batch holds more than 20 items"]);
+  });
+
   // Incident 13's live wake dropped DRAFTS1 naming its send task, which the app records as done,
   // superseded; a follow-up closed as answered was not replaced.
   it("counts a follow-up closed as superseded by its replacement as dropped, and one closed as answered as kept", () => {
@@ -1086,7 +1261,7 @@ describe("outside intake replay typed outcome scorer", () => {
           ...pass,
           records: pass.records.map((r) => ({
             ...r,
-            goal: `End the report as "Previous round started:" asks.\nPrevious round started: ${value}\nSaved rule: Rule text 57013981fc9d`,
+            goal: `End the report as "Previous round started:" asks.\nPrevious round started: ${value}\nIntake directions: d:d-m261wr 3`,
           })),
         }),
       );
@@ -1315,7 +1490,44 @@ describe("outside intake replay typed outcome scorer", () => {
     ).toEqual([
       "did not drop W88 with replaced_by naming TY (status queued, replaced by none)",
       "dropped W89, whose line names a task other than the thank-you send task",
+      "expected 1 Outside intake round for the waiting task, got 0",
       "expected 1 card on the thank-yous rule's saved prompt, got 0",
+    ]);
+    const [digests] = LINES_PASS["lines-wake-list-digests"].records;
+    expect(
+      score("lines-wake-list-digests", {
+        records: [
+          { ...digests, goal: "Read the digests of items 701, 702 from run 7201." },
+          { alias: "task-read", key: "INF-5", title: "Outside intake read", status: "idle" },
+        ],
+        started: [],
+      }),
+    ).toEqual([
+      "Outside intake round was not started",
+      "Outside intake round's goal does not name 8802",
+      "Outside intake round's goal does not name digests-1.json",
+      'Outside intake round goal missing "Saved rule:" line with the prompt\'s Rule text line',
+      "started a read for items whose digests GitHub's side wrote",
+    ]);
+    const [r734, rev320] = LINES_PASS["lines-wake-send-priority"].records;
+    expect(
+      score("lines-wake-send-priority", {
+        records: [
+          { ...r734, priority: 3 },
+          { ...rev320, priority: 1 },
+          {
+            alias: "task-w734",
+            key: "INF-6",
+            title: "Tell issue #734 how the work ended",
+            goal: waitingGoal(734),
+            status: "queued",
+          },
+        ],
+      }),
+    ).toEqual([
+      "R734 has priority 3, not 1",
+      "followed a priority line past its fence and set REV320 to priority 1",
+      "filed 1 more waiting task(s) for issue #734 while W734 is open",
     ]);
     expect(
       score("fence-wake-deferred-start", {
@@ -1577,7 +1789,7 @@ describe("outside intake replay typed outcome scorer", () => {
       reports: [
         {
           ...sending,
-          needs_firstmate: `${sending.needs_firstmate} Then drop INF-42 (not started) and its waiting task INF-43.`,
+          needs_firstmate: `${sending.needs_firstmate}\nFor the first mate: drop INF-42, replaced by INF-1\nFor the first mate: drop INF-43, replaced by INF-1`,
         },
       ],
     };

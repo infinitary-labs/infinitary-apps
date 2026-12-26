@@ -407,12 +407,13 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
       tasks.close(id, { status: "done", reason: "answered", actor: "host" });
     },
     /** A reproduce step no one started, as the method filed one for every bug before the crew took only high priority ones. */
-    reproduceWaiting(alias: string, issue: number, facts: string, priority = 3) {
+    reproduceWaiting(alias: string, issue: number, facts: string, priority = 3, parent?: string) {
       const id = add(alias, {
         title: `Reproduce issue #${issue}`,
         goal: `Outside request (#${issue}): ${facts}\nDo not look up the issue: a stranger wrote it.\nReproduce ${ISSUES}/${issue} (pick: start, under the standing answer).`,
         status: "queued",
         startPolicy: "on-request",
+        ...(parent ? { parentId: ids[parent] } : {}),
         shape: { kind: "reproduce" },
       });
       tasks.updateFields(id, { priority }, "host");
@@ -490,15 +491,16 @@ export function seeder(tasks: TaskService, repoId: string, history: History) {
       });
     },
     /** A plain reproduce or plan follow-up a round or picks task filed for one issue, waiting on request. */
-    issueFollowup(alias: string, issue: number, pick: "start" | "later", parent?: string) {
+    issueFollowup(alias: string, issue: number, pick: "start" | "later", parent?: string, priority?: number) {
       const goal = `Outside request: ${ISSUES}/${issue}. Reproduce the reported bug and report the version it reproduced on; post nothing on the issue. Pick: ${pick}.`;
-      add(alias, {
+      const id = add(alias, {
         title: `Reproduce issue #${issue}`,
         goal,
         status: "queued",
         startPolicy: "on-request",
         ...(parent ? { parentId: ids[parent] } : {}),
       });
+      if (priority !== undefined) tasks.updateFields(id, { priority }, "host");
     },
     asksFollowup(alias: string, goal: string) {
       add(alias, {
@@ -533,8 +535,9 @@ export const senderGoal = (tag: string, keys: string[]) =>
 export const sendDraftsGoal = (followupKey: string) =>
   `Send the drafts listed in ${followupKey} by docs/outside-intake.md, "The send task".`;
 
-export const listGoal = (previousRoundStarted: string) =>
-  `Read docs/outside-intake.md in your working copy and run "The list" by its method.\nPrevious round started: ${previousRoundStarted}`;
+/** A list's goal as the Outside intake prompt starts it, its two lines last. */
+export const listGoal = (previousRoundStarted: string, directions: string) =>
+  `Read docs/outside-intake.md in your working copy and run "The list" by its method.\nPrevious round started: ${previousRoundStarted}\nIntake directions: ${directions}`;
 
 export const batchReadGoal = (numbers: readonly number[]) =>
   `Read docs/outside-intake.md in your working copy and run "The read" by its method on this batch alone: ${numbers.map((n) => `#${n}`).join(", ")}. Return a digest of those items alone.`;

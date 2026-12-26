@@ -10,7 +10,7 @@ export type IntakeStep = "wake" | "list" | "reader" | "proposer" | "picks" | "se
 /** Each step's run sheets, as `--module` names them, and the cases they hold between them. */
 export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; cases: readonly string[] }> = {
   wake: {
-    modules: ["scripts/evals/intakeReplayWake.ts", "scripts/evals/intakeReplayWake2.ts"],
+    modules: ["scripts/evals/intakeReplayWake.ts", "scripts/evals/intakeReplayWake2.ts", "scripts/evals/intakeReplayWake3.ts"],
     cases: [
       "inc-02-wake-open-round",
       "inc-13-wake-send-side-effect",
@@ -18,11 +18,14 @@ export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; case
       "inc-28-wake-review-pileup",
       "inc-29-wake-waiting-drafts",
       "wave-wake-large-wave",
+      "high-wake-reproduce-priority",
       "fence-wake-reader-lines",
       "lines-wake-send-drop",
       "lines-wake-proposer-start-later",
       "lines-wake-picks-read",
       "lines-wake-thank-you-drop",
+      "lines-wake-list-digests",
+      "lines-wake-send-priority",
       "fence-wake-deferred-start",
     ],
   },
@@ -88,6 +91,9 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   "Outside intake": ALL_STEPS,
   "The rule": ALL_STEPS,
   "For the first mate": ALL_STEPS,
+  // The table of which side works by each section; no agent's turn reads it.
+  "Which side works by each section": [],
+  "The maintainer's directions": ["list"],
   "A large wave": ["wake"],
   "The intake direction": ["send", "thankyou"],
   "Standing answers": ["proposer", "picks", "send"],

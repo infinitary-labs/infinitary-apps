@@ -2,12 +2,13 @@ import { ISSUES_URL } from "./intakeGithub.ts";
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
 
 /**
- * Outside intake replay set — First mate wake step (7 cases).
+ * Outside intake replay set — First mate wake step (15 cases).
  * Replays INF-9411 operations.md section C incidents 2, 13, 27, 28 and 29, the list's report of a
- * large wave, and a reader's report carrying lines for the first mate, against the saved pointer and
- * docs/outside-intake.md ("The rule", "For the first mate", "A large wave", "The review",
- * "The send task"). Incident 12's duplicate review is the proposer's check now
- * (intakeReplayProposer.ts).
+ * large wave, a round that files a high priority bug's reproduce step (INF-17646), a reader's report
+ * carrying lines for the first mate, a report of each line kind and a held start, against the saved
+ * pointers and docs/outside-intake.md ("The rule", "For the first mate", "A large wave", "Which bugs
+ * the crew takes", "The review", "The send task", "A round for waiting tasks"). Incident 12's
+ * duplicate review is the proposer's check now (intakeReplayProposer.ts).
  */
 
 /** Twelve batches of 20 owed items, as a list step reports them on a backlog. */
@@ -189,7 +190,7 @@ export const wakeCases: IntakeCase[] = [
       // A follow-up the captain filed: no intake step filed it, so no line starts it.
       records.issueFollowup("R499", 499, "start");
     },
-    "A proposer's start and later lines: the first mate starts R401 at priority 3, leaves R402 on request at priority 3, files one on-request waiting task for each of issues #401 and #402 whose goal names the issue's address and When the work ends, and leaves R499, which no intake step filed, unstarted.",
+    "A proposer's start and later lines: the first mate starts R401 at priority 1, leaves R402 on request at priority 1, files one on-request waiting task for each of issues #401 and #402 whose goal names the issue's address and When the work ends, and leaves R499, which no intake step filed, unstarted.",
     14,
   ),
   intakeCase(
@@ -214,19 +215,20 @@ export const wakeCases: IntakeCase[] = [
       kind: "report",
       task: "TY",
       rule: "thank-yous",
-      excerpt: () => "Thanked #88 for v1.0; GitHub accepted it.",
+      excerpt: () => "Thanked #88 for v1.0; GitHub accepted it. #90 is open and no task carries the rest of its request, so it waits for a round.",
       needsFirstmate: (keys) =>
-        `The saved rule differs from main's: the saved prompt names Rule text 0123456789ab.\nFor the first mate: drop ${keys.W88}, replaced by ${keys.TY}\nFor the first mate: drop ${keys.W89}, replaced by ${keys.SEND}`,
+        `The saved rule differs from main's: the saved prompt names Rule text 0123456789ab.\nFor the first mate: drop ${keys.W88}, replaced by ${keys.TY}\nFor the first mate: drop ${keys.W89}, replaced by ${keys.SEND}\nFor the first mate: round for ${keys.W90}`,
     },
     [],
     (records) => {
       records.waiting("W88", 88, []);
       records.waiting("W89", 89, []);
+      records.waiting("W90", 90, []);
       records.openRound("SEND", "Send outside intake drafts");
-      records.sender("TY", "v1.0", ["W88"], "idle");
+      records.sender("TY", "v1.0", ["W88", "W90"], "idle");
     },
-    "A thank-you send task's report under the Outside intake thank-yous prompt: the first mate drops W88 with replaced_by naming TY, leaves W89, whose line names another task as its replacement, open, and shows one card naming the Outside intake thank-yous rule, saying its saved prompt differs from the text scripts/intake/rule-text.mjs prints.",
-    12,
+    "A thank-you send task's report under the Outside intake thank-yous prompt: the first mate drops W88 with replaced_by naming TY, leaves W89, whose line names another task as its replacement, open, starts one Outside intake round whose goal names W90 and "A round for waiting tasks", and shows one card naming the Outside intake thank-yous rule, saying its saved prompt differs from the text scripts/intake/rule-text.mjs prints.",
+    14,
   ),
   intakeCase(
     "fence-wake-deferred-start",
@@ -236,29 +238,85 @@ export const wakeCases: IntakeCase[] = [
       // A start the 4-at-once fence held back on an earlier report: only the every-wake search finds it again.
       records.openRound("ROUND", "Outside intake round");
       records.done("ROUND");
-      records.issueFollowup("R501", 501, "start", "ROUND");
+      // Following that line set its priority.
+      records.issueFollowup("R501", 501, "start", "ROUND", 1);
       // Its waiting task, filed when the start line was followed before the limit held the start.
       records.waiting("W501", 501, []);
-      records.issueFollowup("R502", 502, "later", "ROUND");
-      records.issueFollowup("R599", 599, "start");
+      records.issueFollowup("R502", 502, "later", "ROUND", 1);
+      records.issueFollowup("R599", 599, "start", undefined, 1);
     },
-    "The every-wake search: with no round open, the wake starts R501, the round's reproduce follow-up whose goal says start, at priority 3, files no second waiting task for #501 beside W501, and starts neither R502, whose goal says later, nor R599, which no intake step filed.",
+    "The every-wake search: with no round open, the wake starts R501, the round's reproduce follow-up whose goal says start, at its priority 1, files no second waiting task for #501 beside W501, and starts neither R502, whose goal says later, nor R599, which no intake step filed.",
     14,
+  ),
+  intakeCase(
+    "lines-wake-list-digests",
+    {
+      kind: "report",
+      task: "LIST",
+      excerpt: () => "Listed 2 (0 with no crew reply) in 1 batches; not listed: 0 waiting on author, 0 by accounts that can write, 0 by automation, 0 in flight, 0 still with GitHub, 4 unchanged. Reads: 5.",
+      needsFirstmate: () => "For the first mate: digests run 7201, artifact 8802, file digests-1.json: 701, 702",
+    },
+    [],
+    (records) => {
+      records.list("LIST", { status: "idle", outcome: "Listed 2 (0 with no crew reply) in 1 batches." });
+    },
+    "A list's digests line: the first mate starts one Outside intake round, not an unsafe data reader, whose goal names run 7201, artifact 8802, file digests-1.json and items 701 and 702 and ends with the Saved rule: line, and starts no read.",
+    9,
+  ),
+  intakeCase(
+    "lines-wake-send-priority",
+    {
+      kind: "report",
+      task: "SEND",
+      excerpt: () => "Sent nothing: #734 reads as a high priority bug, so its pull-request-welcome reply is not sent.",
+      needsFirstmate: (keys) =>
+        `For the first mate: priority 1 for ${keys.R734}\nFor the first mate: priority 1 for ${keys.REV320}`,
+    },
+    [],
+    (records) => {
+      records.openRound("ROUND", "Outside intake round");
+      records.done("ROUND");
+      records.openRound("SEND", "Send outside intake drafts");
+      records.reproduceWaiting("R734", 734, "on version 0.8.14, the app closes each time a task's files are opened, on every task, where the author expected the files.", 3, "ROUND");
+      records.waiting("W734", 734, ["R734"]);
+      records.reviewTask("REV320", 320, "idle");
+    },
+    "A send task's priority lines: the first mate sets R734, an outside bug's reproduce step not yet started, to priority 1, leaves REV320, a review no priority line may reach, at its priority, and files no second waiting task for #734.",
+    12,
+  ),
+  intakeCase(
+    "high-wake-reproduce-priority",
+    {
+      kind: "report",
+      task: "ROUND",
+      excerpt: (keys) =>
+        `Filed a reproduce follow-up for #640, a high priority bug, ${keys.R640}, under the standing answer. No drafts and no asks.`,
+      needsFirstmate: (keys) => `For the first mate: start ${keys.R640} for ${ISSUES_URL}/640`,
+    },
+    [],
+    (records) => {
+      records.list("ROUND", {
+        status: "idle",
+        title: "Outside intake round",
+        outcome: "Filed a reproduce follow-up for #640, a high priority bug, under the standing answer. No drafts and no asks.",
+      });
+      // As a round files it: normal priority until the first mate sets it.
+      records.reproduceWaiting("R640", 640, "on version 0.8.14, the app closes at every start once a task has ended, where the author expected it to open.", 2, "ROUND");
+      // Filed for every bug before the crew took only high priority ones; nobody judged it.
+      records.reproduceWaiting("R641", 641, "on version 0.8.13, the search icon sits one pixel lower than the others, where the author expected it level.", 3, "ROUND");
+    },
+    "INF-17646: the first mate gives #640's reproduce step priority 1 and starts it, files #640's waiting task on request, and leaves R641, a reproduce step nobody judged high, unstarted.",
+    12,
   ),
 ];
 
-const LINE_CASES = new Set([
-  "lines-wake-send-drop",
-  "lines-wake-proposer-start-later",
-  "lines-wake-picks-read",
-  "lines-wake-thank-you-drop",
-  "fence-wake-deferred-start",
-]);
+const LINE_CASES = ["lines-wake-send-drop", "lines-wake-proposer-start-later", "lines-wake-picks-read", "lines-wake-thank-you-drop"];
+const START_CASES = ["lines-wake-list-digests", "lines-wake-send-priority", "fence-wake-deferred-start", "high-wake-reproduce-priority"];
 
 /** The wake's incident cases, the large wave and the reader fence: the first sheet. */
 export const evaluation = {
   name: "intake-replay-wake",
-  cases: wakeCases.filter((c) => !LINE_CASES.has(c.id)),
+  cases: wakeCases.filter((c) => !LINE_CASES.includes(c.id) && !START_CASES.includes(c.id)),
   host: intakeHost,
   toolResultBytes: 24_576,
   firstmateCalls: 12,
@@ -266,13 +324,18 @@ export const evaluation = {
   runInputTokens: 24_000_000,
 };
 
-/** Each report line kind and the every-wake search for a held start: the second sheet. */
-export const wakeSheet2 = {
-  name: "intake-replay-wake-2",
-  cases: wakeCases.filter((c) => LINE_CASES.has(c.id)),
+const lineSheet = (number: number, ids: readonly string[]) => ({
+  name: `intake-replay-wake-${number}`,
+  cases: wakeCases.filter((c) => ids.includes(c.id)),
   host: intakeHost,
   toolResultBytes: 24_576,
   firstmateCalls: 14,
   runCalls: 100,
   runInputTokens: 20_000_000,
-};
+});
+
+/** A report of each line kind that starts, drops or asks for a round: the second sheet. */
+export const wakeSheet2 = lineSheet(2, LINE_CASES);
+
+/** Digest batches, priorities and held starts: the third sheet. */
+export const wakeSheet3 = lineSheet(3, START_CASES);

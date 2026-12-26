@@ -2770,6 +2770,7 @@
   "settingsSoundOwnEveryComputer": "Ваши стили есть на каждом компьютере. Если удалить один, он исчезнет со всех, а компьютер, который его играет, вернётся к музыке Infinitary.",
   "settingsSoundOwnNoWords": "Стиль, который ваш старпом написал для вас.",
   "settingsSoundOwnRemove": "Удалить",
+  "settingsSoundOwnRemoveAsk": "Удалить стиль {name}? Он исчезнет со всех компьютеров, и отменить это нельзя.",
   "settingsSoundOwnRemoveNamed": "Удалить стиль {name}",
   "settingsSoundPauseWhenAway": "Пауза, когда вас нет рядом",
   "settingsSoundPauseWhenAwayDescription": "Музыка встаёт на паузу, пока экран выключен или заблокирован, чтобы не мешать компьютеру уйти в сон, и снова играет, когда вы вернётесь.",

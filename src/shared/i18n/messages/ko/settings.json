@@ -2593,6 +2593,7 @@
   "settingsSoundOwnEveryComputer": "내 스타일은 모든 컴퓨터에 있습니다. 하나를 삭제하면 모든 컴퓨터에서 사라지고, 그 스타일을 재생하던 컴퓨터는 Infinitary로 돌아갑니다.",
   "settingsSoundOwnNoWords": "일등항해사가 당신을 위해 만든 스타일입니다.",
   "settingsSoundOwnRemove": "삭제",
+  "settingsSoundOwnRemoveAsk": "{name}을(를) 삭제할까요? 모든 컴퓨터에서 사라지며, 되돌릴 수 없습니다.",
   "settingsSoundOwnRemoveNamed": "{name} 삭제",
   "settingsSoundPauseWhenAway": "자리를 비우면 일시 정지",
   "settingsSoundPauseWhenAwayDescription": "화면이 꺼지거나 잠겨 있는 동안 일시 정지해, 음악 때문에 컴퓨터가 잠자기에 들지 못하는 일이 없어요. 돌아오면 다시 재생해요.",

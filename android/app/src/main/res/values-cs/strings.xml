@@ -9986,6 +9986,7 @@
     <string name="settingsSoundOwnEveryComputer">Vaše vlastní styly jsou na každém počítači. Odebraný styl zmizí ze všech a počítač, který ho právě hraje, se vrátí ke stylu Infinitary.</string>
     <string name="settingsSoundOwnNoWords">Styl, který pro vás složil váš první důstojník.</string>
     <string name="settingsSoundOwnRemove">Odebrat</string>
+    <string name="settingsSoundOwnRemoveAsk">Odebrat %1$s? Zmizí ze všech počítačů a nelze to vrátit zpět.</string>
     <string name="settingsSoundOwnRemoveNamed">Odebrat %1$s</string>
     <string name="settingsSoundPauseWhenAway">Pozastavit, když nejste u počítače</string>
     <string name="settingsSoundPauseWhenAwayDescription">Pozastaví se, když je obrazovka vypnutá nebo zamčená, aby hudba nebránila počítači v uspání, a po vašem návratu znovu hraje.</string>

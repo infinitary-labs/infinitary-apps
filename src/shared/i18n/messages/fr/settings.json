@@ -2713,6 +2713,7 @@
   "settingsSoundOwnEveryComputer": "Vos styles à vous sont sur tous vos ordinateurs. En supprimer un le supprime de tous, et un ordinateur qui le joue revient à Infinitary.",
   "settingsSoundOwnNoWords": "Un style que votre second a écrit pour vous.",
   "settingsSoundOwnRemove": "Supprimer",
+  "settingsSoundOwnRemoveAsk": "Supprimer {name} ? Il disparaît de tous vos ordinateurs, et vous ne pouvez pas annuler cette action.",
   "settingsSoundOwnRemoveNamed": "Supprimer {name}",
   "settingsSoundPauseWhenAway": "Mettre en pause en votre absence",
   "settingsSoundPauseWhenAwayDescription": "Se met en pause tant que votre écran est éteint ou verrouillé, pour que la musique ne garde pas votre ordinateur éveillé, et reprend à votre retour.",

@@ -278998,6 +278998,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Remove`;
   }
+  function settingsSoundOwnRemoveAsk(input2) {
+    const name = input2.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هل تريد إزالة ${name}؟ سيُزال من كل حاسوب، ولا يمكنك التراجع عن ذلك.`;
+      case "cs":
+        return `Odebrat ${name}? Zmizí ze všech počítačů a nelze to vrátit zpět.`;
+      case "de":
+        return `${name} entfernen? Der Stil verschwindet von jedem Computer, und du kannst das nicht rückgängig machen.`;
+      case "es":
+        return `¿Quitar ${name}? Desaparece de todos los ordenadores y no puedes deshacerlo.`;
+      case "fr":
+        return `Supprimer ${name} ? Il disparaît de tous vos ordinateurs, et vous ne pouvez pas annuler cette action.`;
+      case "ja":
+        return `${name} を削除しますか？すべてのコンピュータから消え、元に戻せません。`;
+      case "ko":
+        return `${name}을(를) 삭제할까요? 모든 컴퓨터에서 사라지며, 되돌릴 수 없습니다.`;
+      case "pl":
+        return `Usunąć styl ${name}? Zniknie ze wszystkich komputerów i nie można tego cofnąć.`;
+      case "pt-BR":
+        return `Remover ${name}? Ele sai de todos os computadores, e não dá para desfazer.`;
+      case "ru":
+        return `Удалить стиль ${name}? Он исчезнет со всех компьютеров, и отменить это нельзя.`;
+      case "vi":
+        return `Gỡ bỏ ${name}? Kiểu này sẽ bị xóa khỏi mọi máy tính và bạn không thể hoàn tác.`;
+      case "zh-Hans":
+        return `移除 ${name} 吗？它会从每台电脑上消失，且无法撤销。`;
+      case "zh-Hant":
+        return `要移除 ${name} 嗎？它會從每台電腦上消失，且無法復原。`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ${name}? Îţ ĝöéš ƒŕöɱ éṽéŕý çöɱþûţéŕ, áñð ýöû çáññöţ ûñðö îţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Remove ‬${name}‮? It goes from every computer, and you cannot undo it.‬`;
+    }
+    return `Remove ${name}? It goes from every computer, and you cannot undo it.`;
+  }
   function settingsSoundOwnRemoveNamed(input2) {
     const name = input2.name;
     switch (currentLanguage()) {
@@ -348859,6 +348895,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsSoundOwnEveryComputer,
     settingsSoundOwnNoWords,
     settingsSoundOwnRemove,
+    settingsSoundOwnRemoveAsk,
     settingsSoundOwnRemoveNamed,
     settingsSoundPauseWhenAway,
     settingsSoundPauseWhenAwayDescription,
@@ -357558,6 +357595,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsSoundOwnEveryComputer": [],
     "settingsSoundOwnNoWords": [],
     "settingsSoundOwnRemove": [],
+    "settingsSoundOwnRemoveAsk": ["name"],
     "settingsSoundOwnRemoveNamed": ["name"],
     "settingsSoundPauseWhenAway": [],
     "settingsSoundPauseWhenAwayDescription": [],

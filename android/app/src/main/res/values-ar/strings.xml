@@ -10580,6 +10580,7 @@
     <string name="settingsSoundOwnEveryComputer">أنماطك الخاصة موجودة على كل حاسوب. إزالة أحدها تزيله من جميعها، والحاسوب الذي يشغّله يعود إلى Infinitary.</string>
     <string name="settingsSoundOwnNoWords">نمط كتبه لك نائب القبطان.</string>
     <string name="settingsSoundOwnRemove">إزالة</string>
+    <string name="settingsSoundOwnRemoveAsk">هل تريد إزالة %1$s؟ سيُزال من كل حاسوب، ولا يمكنك التراجع عن ذلك.</string>
     <string name="settingsSoundOwnRemoveNamed">إزالة %1$s</string>
     <string name="settingsSoundPauseWhenAway">إيقاف مؤقت عند ابتعادك</string>
     <string name="settingsSoundPauseWhenAwayDescription">تتوقف الموسيقى مؤقتًا ما دامت شاشتك مطفأة أو مقفلة، حتى لا تُبقي حاسوبك مستيقظًا، ثم تعود عند رجوعك.</string>

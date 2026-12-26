@@ -8201,6 +8201,7 @@
 "settingsSoundOwnEveryComputer" = "Các kiểu âm thanh của riêng bạn có trên mọi máy tính. Gỡ bỏ một kiểu sẽ xóa nó khỏi tất cả máy tính, và máy tính đang phát kiểu đó sẽ quay lại Infinitary.";
 "settingsSoundOwnNoWords" = "Một phong cách do thuyền phó viết riêng cho bạn.";
 "settingsSoundOwnRemove" = "Gỡ bỏ";
+"settingsSoundOwnRemoveAsk" = "Gỡ bỏ %1$@? Kiểu này sẽ bị xóa khỏi mọi máy tính và bạn không thể hoàn tác.";
 "settingsSoundOwnRemoveNamed" = "Gỡ bỏ %1$@";
 "settingsSoundPauseWhenAway" = "Tạm dừng khi bạn vắng mặt";
 "settingsSoundPauseWhenAwayDescription" = "Tạm dừng khi màn hình tắt hoặc khóa để nhạc không giữ máy tính thức, và phát lại khi bạn quay lại.";

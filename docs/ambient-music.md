@@ -124,6 +124,9 @@ A view from before the change, or from before the look could hold more than 12, 
 Each has an id made from its name, `own-` and a few lowercase words, which `ambientStyle` names while it plays.
 Settings lists them under Yours in the Style picker, with the person's own words as the chosen style's description.
 The Your own music row below it has Describe your own, which goes home and starts the ask to the first mate in the message box, and Remove while a style of the person's own is chosen, which deletes it from every computer, so each one playing it plays Infinitary; its description then says so.
+Remove only asks: the row names the style, says it goes from every computer and cannot be undone, and offers Cancel, which has the focus, beside a danger Remove.
+Cancel or Escape keeps the style and returns the focus to the first Remove, Escape leaving Settings open, and picking another style closes the question.
+After the danger Remove the focus moves to the Style picker, and a removal the home refuses keeps the style and says why in the row.
 
 ## When it goes quiet
 

@@ -9095,6 +9095,7 @@
     <string name="settingsSoundOwnEveryComputer">自分のスタイルはすべてのコンピュータにあります。削除するとすべてから消え、そのスタイルを再生しているコンピュータは Infinitary に戻ります。</string>
     <string name="settingsSoundOwnNoWords">一等航海士があなたのために書いたスタイルです。</string>
     <string name="settingsSoundOwnRemove">削除</string>
+    <string name="settingsSoundOwnRemoveAsk">%1$s を削除しますか？すべてのコンピュータから消え、元に戻せません。</string>
     <string name="settingsSoundOwnRemoveNamed">%1$s を削除</string>
     <string name="settingsSoundPauseWhenAway">離席中は一時停止</string>
     <string name="settingsSoundPauseWhenAwayDescription">画面がオフまたはロックされている間は一時停止するので、音楽のせいでコンピューターがスリープできなくなることはありません。戻ると再び再生します。</string>

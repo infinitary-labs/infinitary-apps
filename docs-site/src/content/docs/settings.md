@@ -145,6 +145,7 @@ It is off until you turn it on.
   Describe the music you want, and your first mate writes it as a style, listed under **Yours** in **Style**.
   **Remove** shows while one of your own styles is chosen, and takes it off the list.
   Your styles are on every computer too, so **Remove** takes one off all of them, and a computer playing it plays **Infinitary**.
+  **Remove** asks in the same row before it takes anything away, and **Cancel** keeps the style.
 - **Volume** sets how loud the music plays.
 - **Pause when you're away**, on a Mac or a Windows PC, pauses the music while your screen is off or locked, so it does not keep your computer awake.
   It plays again when you are back, and it is on until you turn it off.

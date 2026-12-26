@@ -2599,6 +2599,7 @@
   "settingsSoundOwnEveryComputer": "你自己的風格在每台電腦上都有。移除一個會從所有電腦上移除它，正在播放它的電腦會回到 Infinitary。",
   "settingsSoundOwnNoWords": "你的大副為你寫的風格。",
   "settingsSoundOwnRemove": "移除",
+  "settingsSoundOwnRemoveAsk": "要移除 {name} 嗎？它會從每台電腦上消失，且無法復原。",
   "settingsSoundOwnRemoveNamed": "移除 {name}",
   "settingsSoundPauseWhenAway": "離開時暫停",
   "settingsSoundPauseWhenAwayDescription": "螢幕關閉或鎖定時暫停，以免音樂讓你的電腦無法睡眠；你回來後繼續播放。",

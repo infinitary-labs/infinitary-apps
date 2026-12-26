@@ -147,6 +147,7 @@ Elle est désactivée jusqu’à ce que vous l’activiez.
   Décrivez la musique que vous voulez, et votre second l’écrit comme un style, listé sous **Les vôtres** dans **Style**.
   **Supprimer** s’affiche tant que l’un de vos propres styles est choisi, et le retire de la liste.
   Vos styles sont aussi sur tous vos ordinateurs : **Supprimer** en retire un de tous, et un ordinateur qui le jouait joue **Infinitary**.
+  **Supprimer** demande d’abord confirmation sur la même ligne, et **Annuler** conserve le style.
 - **Volume** règle le niveau de la musique.
 - **Mettre en pause en votre absence**, sur un Mac ou un PC Windows, met la musique en pause tant que votre écran est éteint ou verrouillé, pour qu’elle ne garde pas votre ordinateur éveillé.
   Elle reprend à votre retour, et ce réglage est activé jusqu’à ce que vous le désactiviez.

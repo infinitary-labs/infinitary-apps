@@ -128,6 +128,7 @@ What it does not cover:
 - A question macOS showed before the app started: its lines are gone.
   A program held behind it is still told, with the general name.
 - Nothing ends a held program by itself; a person stops it or answers.
+- While a computer's line of heavy runs is stopped, as when its disk is full, its reading is not fresh: a question raised then gets its line on the task once the line runs again, and the task's Info shows it meanwhile.
 - The log's format is Apple's and undocumented, so a macOS update can change it; the parser reads only the fields above and passes over any line it cannot read.
 
 ## A folder the first mate asks about

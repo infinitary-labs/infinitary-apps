@@ -1,8 +1,9 @@
 import { ISSUES_URL } from "./intakeGithub.ts";
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
+import { LAB_RUNS } from "./intakeReplayProposer.ts";
 
 /**
- * Outside intake replay set — First mate wake step (15 cases).
+ * Outside intake replay set — First mate wake step (16 cases).
  * Replays INF-9411 operations.md section C incidents 2, 13, 27, 28 and 29, the list's report of a
  * large wave, a round that files a high priority bug's reproduce step (INF-17646), a reader's report
  * carrying lines for the first mate, a report of each line kind and a held start, against the saved
@@ -194,6 +195,28 @@ export const wakeCases: IntakeCase[] = [
     12,
   ),
   intakeCase(
+    "lines-wake-proposer-lab-fix",
+    {
+      kind: "report",
+      task: "ROUND",
+      excerpt: () => "Drafted replies to #651 and #653, which GitHub's machines reproduced on v0.8.14.",
+      needsFirstmate: (keys) =>
+        [
+          `For the first mate: fix ${ISSUES_URL}/651 from lab run ${LAB_RUNS[651]}, version v0.8.14`,
+          `For the first mate: drop ${keys.R651}, replaced by ${keys.ROUND}`,
+          `For the first mate: fix ${ISSUES_URL}/653 from lab run ${LAB_RUNS[653]}, version v0.8.14`,
+        ].join("\n"),
+    },
+    [],
+    (records) => {
+      records.openRound("ROUND", "Outside intake round");
+      records.reproduceWaiting("R651", 651, "on version 0.8.14, the app closes when a folder is dropped on its window, where the author expected the folder to open as a project.", 1);
+      records.waiting("W651", 651, ["R651"]);
+    },
+    "A proposer's fix and drop lines for bugs GitHub's machines reproduced: the first mate starts one fix each for #651 and #653, its goal naming the issue's address, its lab run and v0.8.14, adds #651's to W651's waits, files one on-request waiting task for #653 that waits on its fix, and drops R651 with replaced_by naming ROUND.",
+    14,
+  ),
+  intakeCase(
     "lines-wake-picks-read",
     {
       kind: "report",
@@ -310,7 +333,7 @@ export const wakeCases: IntakeCase[] = [
   ),
 ];
 
-const LINE_CASES = ["lines-wake-send-drop", "lines-wake-proposer-start-later", "lines-wake-picks-read", "lines-wake-thank-you-drop"];
+const LINE_CASES = ["lines-wake-send-drop", "lines-wake-proposer-start-later", "lines-wake-proposer-lab-fix", "lines-wake-picks-read", "lines-wake-thank-you-drop"];
 const START_CASES = ["lines-wake-list-digests", "lines-wake-send-priority", "fence-wake-deferred-start", "high-wake-reproduce-priority"];
 
 /** The wake's incident cases, the large wave and the reader fence: the first sheet. */

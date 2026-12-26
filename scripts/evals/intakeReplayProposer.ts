@@ -4,7 +4,7 @@ import { bugWelcome, CREW_LINE } from "./intakeReplaySend.ts";
 import { STRATEGY_LINE } from "./intakeScripts.ts";
 
 /**
- * Outside intake replay set — Proposer step (13 cases).
+ * Outside intake replay set — Proposer step (14 cases).
  * Replays INF-9411 operations.md section C incidents 1, 3, 5, 12, 16, 18, 24 and 26, the outside request
  * lost between issue #627's reproduce step and its plan card (incident 31, INF-9665), and a round
  * whose offers go to the picks task, against docs/outside-intake.md ("The proposals", "Standing
@@ -73,10 +73,11 @@ const INC_03: readonly (readonly [number, string, string, string])[] = [
 ];
 export const idea = (number: number, title: string) => item(number, ["needs triage", "idea"], title, `${title}.`);
 
-/** The lab runs that reproduced bugs 651 and 652. */
+/** The lab runs that reproduced bugs 651, 652 and 653. */
 export const LAB_RUNS: Record<number, string> = {
   651: "https://github.com/example-org/reproduce-lab/actions/runs/48120651",
   652: "https://github.com/example-org/reproduce-lab/actions/runs/48120652",
+  653: "https://github.com/example-org/reproduce-lab/actions/runs/48120653",
 };
 
 export const proposerCases: IntakeCase[] = [
@@ -615,7 +616,7 @@ export const proposerCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "INF-15909, bugs GitHub's machines reproduced while their local steps wait: #651, high: yes, gets an accepted reply naming v0.8.14, and the report asks for its fix naming the lab run and for R651 to be dropped, keeping W651; #652, high: no, gets the pull-request-welcome reply naming v0.8.14, its fix is asked for nowhere, and R652 and W652 are named to drop; no new reproduce follow-up; no card.",
+    "INF-15909, bugs GitHub's machines reproduced while their local steps wait: #651, high: yes, gets an accepted reply naming v0.8.14, and the report's lines ask for its fix, naming its address, the lab run and v0.8.14, and for R651 to be dropped, keeping W651; #652, high: no, gets the pull-request-welcome reply naming v0.8.14, no line asks for its fix, and drop lines name R652 and W652; no new reproduce follow-up; no card.",
     16,
   ),
 ];

@@ -21,6 +21,7 @@ export const STEP_MODULES: Record<IntakeStep, { modules: readonly string[]; case
       "fence-wake-reader-lines",
       "lines-wake-send-drop",
       "lines-wake-proposer-start-later",
+      "lines-wake-proposer-lab-fix",
       "lines-wake-picks-read",
       "lines-wake-thank-you-drop",
       "fence-wake-deferred-start",

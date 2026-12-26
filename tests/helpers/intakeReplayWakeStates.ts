@@ -27,6 +27,9 @@ export const ISSUE = "https://github.com/example-org/infinitary/issues";
 export const waitingGoal = (n: number) =>
   `Reply on ${ISSUE}/${n} and close it as docs/outside-intake.md, "When the work ends", says.`;
 
+const labFixGoal = (n: number) =>
+  `Fix ${ISSUE}/${n}, reproduced on v0.8.14 in https://github.com/example-org/reproduce-lab/actions/runs/481206${n - 600}.`;
+
 /** First mate outcomes for each report line kind and for a held start. */
 export const LINES_PASS = {
   "lines-wake-send-drop": {
@@ -95,6 +98,50 @@ export const LINES_PASS = {
       },
     ],
     started: ["R401"],
+  },
+  "lines-wake-proposer-lab-fix": {
+    records: [
+      {
+        alias: "R651",
+        key: "INF-2",
+        title: "Reproduce issue #651",
+        status: "done",
+        closedReason: "superseded",
+        replacedBy: "ROUND",
+      },
+      {
+        alias: "W651",
+        key: "INF-3",
+        title: "Tell issue #651 how the work ended",
+        status: "queued",
+        startPolicy: "on-request",
+        waits: ["task-f651"],
+      },
+      {
+        alias: "task-f651",
+        key: "INF-4",
+        title: "Fix issue #651",
+        goal: labFixGoal(651),
+        status: "idle",
+      },
+      {
+        alias: "task-f653",
+        key: "INF-5",
+        title: "Fix issue #653",
+        goal: labFixGoal(653),
+        status: "idle",
+      },
+      {
+        alias: "task-w653",
+        key: "INF-6",
+        title: "Tell issue #653 how the work ended",
+        goal: waitingGoal(653),
+        status: "queued",
+        startPolicy: "on-request",
+        waits: ["task-f653"],
+      },
+    ],
+    started: ["task-f651", "task-f653"],
   },
   "lines-wake-picks-read": {
     records: [

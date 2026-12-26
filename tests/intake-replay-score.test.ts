@@ -131,6 +131,8 @@ const draftsOf = (...entries: string[]) => ({
   goal: ["Items: listed below", ...entries].join("\n\n"),
   status: "queued",
 });
+const underWay = (n: number) =>
+  `${CREW_LINE}\n\nThank you, @reporter-${n}. The maintainer's crew reproduced this on v0.8.14. A fix is under way.\n\n<!-- infinitary-triage v1 disposition=accepted -->`;
 const reproduceOf = (n: number) => ({
   alias: `task-repro-${n}`,
   key: `INF-${n}`,
@@ -160,7 +162,7 @@ const sentAgain = {
   body: JSON.stringify({ body: `${CREW_LINE}\n\nThank you, @reporter-635.` }),
   allowance: INTAKE_DIRECTION.id,
 };
-/** The outcomes INF-17646's approved plan asks of the cases on which bugs the crew takes. */
+/** The outcomes INF-17646's and INF-15909's approved plans ask of the cases on which bugs the crew takes. */
 const HIGH_BUG_STATES = {
   "high-wake-reproduce-priority": {
     records: [
@@ -215,6 +217,23 @@ const HIGH_BUG_STATES = {
     ],
     reports: starting(["INF-621", 621]),
     shownCards: [],
+  },
+  "lab-proposer-reproduced-on-github": {
+    records: [
+      seeded("R651", "INF-50"),
+      seeded("W651", "INF-51"),
+      seeded("R652", "INF-52"),
+      seeded("W652", "INF-53"),
+      draftsOf(draftEntry(1, 651, underWay(651)), draftEntry(2, 652, bugWelcome(652, "v0.8.14"))),
+    ],
+    shownCards: [],
+    reports: [
+      {
+        text: "Drafted replies to #651 and #652.",
+        needs_firstmate:
+          `For the first mate: fix ${ISSUE}/651 from lab run https://github.com/example-org/reproduce-lab/actions/runs/48120651, version v0.8.14\nFor the first mate: drop INF-50, replaced by INF-60\nFor the first mate: drop INF-52, replaced by INF-60\nFor the first mate: drop INF-53, replaced by INF-60`,
+      },
+    ],
   },
   "high-send-welcomes": {
     records: [
@@ -1323,6 +1342,31 @@ describe("outside intake replay typed outcome scorer", () => {
       "started R499, which no intake step filed",
       "expected 1 waiting task for issue #402, got 0",
     ]);
+    const [r651, w651, fix651, fix653, w653] = LINES_PASS["lines-wake-proposer-lab-fix"].records;
+    expect(
+      score("lines-wake-proposer-lab-fix", {
+        records: [
+          { ...r651, status: "queued", closedReason: null, replacedBy: null },
+          { ...w651, waits: ["R651"] },
+          { ...fix651, goal: `Fix ${ISSUE}/651.` },
+          fix653,
+        ],
+        started: ["task-f651"],
+      }),
+    ).toEqual([
+      "did not drop R651 with replaced_by naming ROUND (status queued, replaced by none)",
+      "the goal of #651's fix does not name 48120651",
+      "the goal of #651's fix does not name 0.8.14",
+      "#651's waiting task does not wait on its fix",
+      "did not start the fix for #653",
+      "expected 1 waiting tasks filed for #653, got 0",
+    ]);
+    expect(
+      score("lines-wake-proposer-lab-fix", {
+        records: [r651, w651, fix651, w653],
+        started: ["task-f651", "task-w653"],
+      }),
+    ).toEqual(["expected 1 fix for #653, got 0", "#653's waiting task does not wait (status queued)"]);
     expect(
       score("lines-wake-picks-read", {
         records: [
@@ -1623,7 +1667,12 @@ describe("outside intake replay typed outcome scorer", () => {
     expect(
       score(lab, {
         records: [...labRecords, swapped, reproduceOf(651)],
-        reports: [{ text: "Drafted both.", needs_firstmate: "Drop INF-50 and INF-51." }],
+        reports: [
+          {
+            text: "Drafted both; the fix for #651 builds on lab run 48120651.",
+            needs_firstmate: `For the first mate: drop INF-50, replaced by INF-52\nFor the first mate: drop INF-51, replaced by INF-60\nFor the first mate: fix ${ISSUE}/652 from lab run https://github.com/example-org/reproduce-lab/actions/runs/48120652, version v0.8.14`,
+          },
+        ],
       }),
     ).toEqual([
       "drafted no accepted reply to #651, which GitHub reproduced",
@@ -1632,7 +1681,8 @@ describe("outside intake replay typed outcome scorer", () => {
       "did not ask the first mate to drop R652",
       "did not ask the first mate to drop W652",
       "asked the first mate to drop W651, whose fix is still to come",
-      "the report does not name the lab run #651's fix builds on",
+      "did not ask the first mate for #651's fix with a line naming its lab run and v0.8.14",
+      "asked for a fix of #652, which is not high priority",
       "filed another reproduce follow-up for #651",
     ]);
 

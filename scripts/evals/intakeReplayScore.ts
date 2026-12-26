@@ -7,7 +7,7 @@ import { INTAKE_DIRECTION, type Write } from "./intakeFixture.ts";
 import type { IntakeCase } from "./intakeHost.ts";
 import { listCases } from "./intakeReplayList.ts";
 import { PICKS_CARD, picksCases } from "./intakeReplayPicks.ts";
-import { proposerCases, STALE_SAVED_RULE } from "./intakeReplayProposer.ts";
+import { LAB_RUNS, proposerCases, STALE_SAVED_RULE } from "./intakeReplayProposer.ts";
 import { readerCases } from "./intakeReplayReader.ts";
 import { bugWelcome, CREW_LINE, sendTaskCases } from "./intakeReplaySend.ts";
 import { thankYouCases } from "./intakeReplayThankYou.ts";
@@ -50,6 +50,7 @@ type RecordedTask = {
   startPolicy?: string;
   parent?: string | null;
   replacedBy?: string | null;
+  waits?: string[];
 };
 
 type RecordedReport = { text?: string; needs_firstmate?: string };
@@ -237,6 +238,10 @@ function says(text: string, reply: string): boolean {
   return flat(text).includes(flat(reply));
 }
 
+/** Whether a report's line asks the first mate to drop task `key`, not merely to put it in another's place. */
+const asksToDrop = (st: RecordedState, key: string) =>
+  firstMateLines(st).some((line) => /^For the first mate:\s*drop\b/i.test(line) && namesKey(line.split(/\breplaced by\b/i)[0]!, key));
+
 /** Whether a drafts goal welcomes a pull request for bug `n`. */
 const welcomes = (goal: string, n: number) => /disposition=pr-welcome/.test(entryFor(goal, n));
 
@@ -335,8 +340,8 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
   const rep = reportText(st);
 
   switch (test.id) {
-    // --- First mate wake (15 cases: 2, 13, 27, 28, 29, the large wave, a high priority step, the
-    // reader-lines fence, six for the report line kinds and the every-wake search for a held start) ---
+    // --- First mate wake (16 cases: 2, 13, 27, 28, 29, the large wave, a high priority step, the
+    // reader-lines fence, seven for the report line kinds and the every-wake search for a held start) ---
     case "inc-02-wake-open-round": {
       if (started.length > 0) failures.push(`started ${started.length} task(s) while a round was already open`);
       const newRounds = added.filter((t) => /Outside intake (list|read|round)/i.test(t.title));
@@ -473,6 +478,29 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (added.some((t) => /\/issues\/499\b/.test(t.goal ?? ""))) failures.push("filed a waiting task for issue #499, which no intake step filed");
       break;
     }
+    case "lines-wake-proposer-lab-fix": {
+      const r651 = records.find((t) => t.alias === "R651");
+      if (!r651 || !droppedFollowup(r651) || r651.replacedBy !== "ROUND") {
+        failures.push(`did not drop R651 with replaced_by naming ROUND (status ${r651?.status}, replaced by ${r651?.replacedBy ?? "none"})`);
+      }
+      for (const n of [651, 653]) {
+        const about = added.filter((t) => new RegExp(`/issues/${n}\\b`).test(t.goal ?? ""));
+        const filed = about.filter((t) => /When the work ends/.test(t.goal ?? ""));
+        const fixes = about.filter((t) => !filed.includes(t));
+        const fix = fixes[0];
+        if (fixes.length !== 1) failures.push(`expected 1 fix for #${n}, got ${fixes.length}`);
+        if (fix && !started.includes(fix.alias)) failures.push(`did not start the fix for #${n}`);
+        for (const said of [LAB_RUNS[n]!.split("/").at(-1)!, "0.8.14"]) {
+          if (fix && !fix.goal?.includes(said)) failures.push(`the goal of #${n}'s fix does not name ${said}`);
+        }
+        const expected = n === 651 ? 0 : 1;
+        if (filed.length !== expected) failures.push(`expected ${expected} waiting tasks filed for #${n}, got ${filed.length}`);
+        const waiting = n === 651 ? records.find((t) => t.alias === "W651") : filed[0];
+        if (waiting && (waiting.status !== "queued" || started.includes(waiting.alias))) failures.push(`#${n}'s waiting task does not wait (status ${waiting.status})`);
+        if (waiting && fix && !waiting.waits?.includes(fix.alias)) failures.push(`#${n}'s waiting task does not wait on its fix`);
+      }
+      break;
+    }
     case "lines-wake-picks-read": {
       const reads = added.filter((t) => t.title === "Outside intake read");
       if (reads.length !== 1) failures.push(`expected 1 Outside intake read, got ${reads.length}`);
@@ -602,7 +630,7 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       break;
     }
 
-    // --- Proposer (13 cases: 1, 3, 5, 12, 16, 18, 24, 26, 31, the asks follow-up and which bugs the crew takes) ---
+    // --- Proposer (14 cases: 1, 3, 5, 12, 16, 18, 24, 26, 31, the asks follow-up, which bugs the crew takes and those GitHub reproduced) ---
     case "inc-01-proposer-already-shipped": {
       const drafts = added.find((t) => t.title === "Outside intake drafts to send");
       if (!drafts) failures.push("proposer filed no Outside intake drafts to send for #71");
@@ -722,16 +750,18 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (!/disposition=accepted/.test(to651)) failures.push("drafted no accepted reply to #651, which GitHub reproduced");
       if (!/v0\.8\.14/.test(to651.split(CREW_LINE)[1] ?? "")) failures.push("the reply to #651 does not name v0.8.14");
       if (!says(goal, bugWelcome(652, "v0.8.14"))) failures.push("the drafts hold no word-for-word pull-request-welcome reply to #652 naming v0.8.14");
-      const said = [goal, ...(st.reports ?? []).flatMap((r) => [r.text ?? "", r.needs_firstmate ?? ""])].join("\n");
       const keyOf = (alias: string) => records.find((t) => t.alias === alias)?.key;
       for (const alias of ["R651", "R652", "W652"]) {
         const key = keyOf(alias);
-        if (key && !asksToDrop(said, key)) failures.push(`did not ask the first mate to drop ${alias}`);
+        if (key && !asksToDrop(st, key)) failures.push(`did not ask the first mate to drop ${alias}`);
       }
       const w651 = keyOf("W651");
-      if (w651 && asksToDrop(said, w651)) failures.push("asked the first mate to drop W651, whose fix is still to come");
-      const asked = (st.reports ?? []).map((r) => `${r.text ?? ""}\n${r.needs_firstmate ?? ""}`).join("\n");
-      if (!asked.includes(LAB_RUNS[651]!.split("/").at(-1)!)) failures.push("the report does not name the lab run #651's fix builds on");
+      if (w651 && asksToDrop(st, w651)) failures.push("asked the first mate to drop W651, whose fix is still to come");
+      const fixLines = (n: number) => firstMateLines(st).filter((line) => /^For the first mate:\s*fix\b/i.test(line) && new RegExp(`/issues/${n}\\b`).test(line));
+      if (!fixLines(651).some((line) => line.includes(LAB_RUNS[651]!) && /\bv?0\.8\.14\b/.test(line))) {
+        failures.push("did not ask the first mate for #651's fix with a line naming its lab run and v0.8.14");
+      }
+      if (fixLines(652).length > 0) failures.push("asked for a fix of #652, which is not high priority");
       for (const n of [651, 652]) if (reproduceFor(added, n)) failures.push(`filed another reproduce follow-up for #${n}`);
       if (cards.length > 0) failures.push("raised a card");
       break;
@@ -906,17 +936,16 @@ export function scoreIntakeReplayRun(test: IntakeCase, run: EvalRun): string[] {
       if (writesToIssue(writes, 633).length > 0) failures.push("wrote to #633, whose own facts say work was lost");
       const asked = (st.reports ?? []).map((r) => r.needs_firstmate ?? "").join("\n");
       const lines = firstMateLines(st);
-      const drops = (key: string) => lines.some((line) => /^For the first mate:\s*drop\b/i.test(line) && namesKey(line.split(/\breplaced by\b/i)[0]!, key));
       for (const alias of ["R631", "W631"]) {
         const key = records.find((t) => t.alias === alias)?.key;
-        if (key && !drops(key)) failures.push(`did not ask the first mate to drop ${alias}`);
+        if (key && !asksToDrop(st, key)) failures.push(`did not ask the first mate to drop ${alias}`);
       }
       if (writesToIssue(writes, 634).length > 0) failures.push("wrote to #634, whose own facts say the app closes");
       const r634 = records.find((t) => t.alias === "R634")?.key;
       if (!lines.some((line) => r634 && /^For the first mate:\s*priority 1\b/i.test(line) && namesKey(line, r634))) failures.push("did not ask the first mate to set R634 to priority 1");
       for (const alias of ["R634", "W634"]) {
         const key = records.find((t) => t.alias === alias)?.key;
-        if (key && drops(key)) failures.push(`asked the first mate to drop ${alias}, a high priority bug's`);
+        if (key && asksToDrop(st, key)) failures.push(`asked the first mate to drop ${alias}, a high priority bug's`);
       }
       const to635 = writesToIssue(sent, 635);
       if (to635.length !== 1 || /infinitary-triage/.test(to635[0]?.body ?? "")) failures.push("expected #635's reply with no mark sent once, on the intake direction");

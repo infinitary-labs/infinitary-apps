@@ -403,6 +403,7 @@
     <string name="accountsLocalNetworkOn">%1$s에서 로컬 네트워크 접근 권한이 필요합니다. 시스템 설정 › 개인정보 보호 및 보안 › 로컬 네트워크에서 Infinitary를 허용하세요.</string>
     <string name="accountsMacPromptFailed">%1$s에서 요청을 확인하고 다시 시도하세요.</string>
     <string name="accountsOpenScreenSharing">화면 공유 열기</string>
+    <string name="accountsPanelComputerPlace">컴퓨터 %1$s</string>
     <string name="accountsPanelPlace">계정 %1$s</string>
     <string name="accountsPrivacyOn">%1$s에서 macOS가 응답을 기다리고 있습니다. 그 컴퓨터에서 다른 앱의 데이터에 접근하도록 허용하거나 이 명령을 중단하세요.</string>
     <string name="accountsPrivacyStopped">다른 앱의 데이터에 접근하도록 허용하지 않고 명령을 중단했습니다.</string>

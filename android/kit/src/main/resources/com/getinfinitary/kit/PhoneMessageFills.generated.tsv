@@ -387,6 +387,7 @@ accountsInstalling
 accountsLocalNetworkOn	computer	
 accountsMacPromptFailed	computer	
 accountsOpenScreenSharing		
+accountsPanelComputerPlace	number	
 accountsPanelPlace	number	
 accountsPrivacyOn	computer	
 accountsPrivacyStopped		

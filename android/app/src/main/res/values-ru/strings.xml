@@ -421,6 +421,7 @@
     <string name="accountsLocalNetworkOn">Для %1$s нужен доступ к локальной сети. Разрешите его для Infinitary в разделе «Системные настройки» › «Конфиденциальность и безопасность» › «Локальная сеть».</string>
     <string name="accountsMacPromptFailed">Проверьте запрос на %1$s и повторите попытку.</string>
     <string name="accountsOpenScreenSharing">Открыть «Общий экран»</string>
+    <string name="accountsPanelComputerPlace">Компьютер %1$s</string>
     <string name="accountsPanelPlace">Аккаунт %1$s</string>
     <string name="accountsPrivacyOn">macOS ждёт вашего ответа на %1$s. Разрешите там доступ к данным других приложений или остановите команду.</string>
     <string name="accountsPrivacyStopped">Вы остановили команду, не разрешив доступ к данным других приложений.</string>

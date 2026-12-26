@@ -36,9 +36,10 @@ useEffect(() => reads.subscribe("quota.computers", setQuotas), [reads]);
 A `known` reading carries `fetchedAt` and rows of the snapshot's shape, without
 the windows paid past the plan. An `unknown` one carries a `reason` in place of numbers: `missing` (nothing read
 yet), `connecting`, `out-of-reach` or `unavailable`. Say it in the captain's
-language, such as "Out of reach", and never draw a bar for it. One Claude
-account signed in on two computers has the same `accountLabel` under both, so
-do not add the two together: they are one allowance.
+language, such as "Out of reach", and never draw a bar for it. Two Claude rows
+with the same `accountLabel` on two computers are one account, so do not add
+them together: they are one allowance. An account the app could not match for
+certain has its own name under each, so never call the names a count of accounts.
 
 Never fetch a provider's usage yourself from `server.ts` when the app already
 senses that provider: two readings of one allowance disagree, and the app's

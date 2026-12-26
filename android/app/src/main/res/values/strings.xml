@@ -409,6 +409,7 @@
     <string name="accountsLocalNetworkOn">%1$s needs Local Network access. Allow Infinitary in System Settings › Privacy &amp; Security › Local Network.</string>
     <string name="accountsMacPromptFailed">Check the question on %1$s and try again.</string>
     <string name="accountsOpenScreenSharing">Open Screen Sharing</string>
+    <string name="accountsPanelComputerPlace">Computer %1$s</string>
     <string name="accountsPanelPlace">Account %1$s</string>
     <string name="accountsPrivacyOn">macOS is waiting for you on %1$s. Allow access to other apps’ data there or stop this command.</string>
     <string name="accountsPrivacyStopped">You stopped the command without granting access to other apps’ data.</string>

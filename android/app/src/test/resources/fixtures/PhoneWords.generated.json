@@ -406,6 +406,7 @@
   {"said":{"m":"accountsLocalNetworkOn","a":{"computer":"‹computer›"}},"words":"‹computer› needs Local Network access. Allow Infinitary in System Settings › Privacy & Security › Local Network."},
   {"said":{"m":"accountsMacPromptFailed","a":{"computer":"‹computer›"}},"words":"Check the question on ‹computer› and try again."},
   {"said":{"m":"accountsOpenScreenSharing"},"words":"Open Screen Sharing"},
+  {"said":{"m":"accountsPanelComputerPlace","a":{"number":"‹number›"}},"words":"Computer ‹number›"},
   {"said":{"m":"accountsPanelPlace","a":{"number":"‹number›"}},"words":"Account ‹number›"},
   {"said":{"m":"accountsPrivacyOn","a":{"computer":"‹computer›"}},"words":"macOS is waiting for you on ‹computer›. Allow access to other apps’ data there or stop this command."},
   {"said":{"m":"accountsPrivacyStopped"},"words":"You stopped the command without granting access to other apps’ data."},

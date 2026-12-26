@@ -382,6 +382,7 @@
 "accountsLocalNetworkOn" = "%1$@ cần quyền truy cập mạng cục bộ. Hãy cho phép Infinitary trong Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Mạng cục bộ.";
 "accountsMacPromptFailed" = "Kiểm tra yêu cầu trên %1$@ rồi thử lại.";
 "accountsOpenScreenSharing" = "Mở Chia sẻ màn hình";
+"accountsPanelComputerPlace" = "Máy tính %1$@";
 "accountsPanelPlace" = "Tài khoản %1$@";
 "accountsPrivacyOn" = "macOS đang chờ bạn trả lời trên %1$@. Hãy cho phép truy cập dữ liệu của ứng dụng khác ở đó hoặc dừng lệnh này.";
 "accountsPrivacyStopped" = "Bạn đã dừng lệnh mà không cho phép truy cập dữ liệu của ứng dụng khác.";

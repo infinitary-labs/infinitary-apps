@@ -418,6 +418,7 @@
   "accountsLocalNetworkOn": "{computer} necesita acceso a la red local. Permite el acceso de Infinitary en Configuración del Sistema › Privacidad y seguridad › Red local.",
   "accountsMacPromptFailed": "Revisa la pregunta en {computer} e inténtalo de nuevo.",
   "accountsOpenScreenSharing": "Abrir Compartir Pantalla",
+  "accountsPanelComputerPlace": "Computadora {number}",
   "accountsPanelPlace": "Cuenta {number}",
   "accountsPrivacyOn": "macOS espera tu respuesta en {computer}. Permite allí el acceso a los datos de otras apps o detén este comando.",
   "accountsPrivacyStopped": "Detuviste el comando sin permitir el acceso a los datos de otras apps.",

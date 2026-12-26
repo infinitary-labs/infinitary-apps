@@ -409,6 +409,7 @@
     <string name="accountsLocalNetworkOn">%1$s braucht Zugriff auf das lokale Netzwerk. Erlaube Infinitary den Zugriff unter Systemeinstellungen › Datenschutz &amp; Sicherheit › Lokales Netzwerk.</string>
     <string name="accountsMacPromptFailed">Prüfe die Anfrage auf %1$s und versuche es erneut.</string>
     <string name="accountsOpenScreenSharing">Bildschirmfreigabe öffnen</string>
+    <string name="accountsPanelComputerPlace">Computer %1$s</string>
     <string name="accountsPanelPlace">Konto %1$s</string>
     <string name="accountsPrivacyOn">macOS wartet auf %1$s auf deine Antwort. Erlaube dort den Zugriff auf Daten anderer Apps oder stoppe diesen Befehl.</string>
     <string name="accountsPrivacyStopped">Du hast den Befehl gestoppt, ohne den Zugriff auf Daten anderer Apps zu erlauben.</string>

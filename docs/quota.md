@@ -161,16 +161,17 @@ or `unavailable` (it was asked and could not say).
 A computer out of reach gives no last reading, since a percentage hours old would pass for a current one.
 
 The home composes the value, already narrowed for a panel, so no sign-in email, organization, account id or credits crosses to a window or a phone with it.
-The home alone names Claude accounts for a panel (`claudeAccountNames`, `src/core/quota/panelAccountLabels.ts`), since a computer sends its own by sign-in email:
-the same sign-in under the same organization goes by one name under every computer,
-while two seats that share an email, such as a work seat and a personal plan, keep two names.
-An account the home does not hold takes the name the activity feed's lines use for its email while no other account has it, or else the next free place.
-Free text in a row,
-such as an account name or an allowance reader's sentence or window label,
+Claude accounts are named by place in one list,
+the home's first and then each computer's (`claudeAccountPlaces`,
+`src/core/quota/panelAccountLabels.ts`),
+since a computer sends its own by sign-in email.
+An account on two computers shares one name only when both say the same email and organization and neither lists that pair twice, so two seats that share an email keep two names.
+These names can differ from the ones the activity feed's lines give a paired computer's accounts.
+Free text,
+such as a computer's or an account's name or an allowance reader's sentence or window label,
 is left out whole when it holds an address,
-an organization or an account id;
-a window's label then falls back to its id,
-and its id to its position.
+or an organization or account id any of the computers lists.
+A computer's label then falls back to "Computer" and its number in the list, a window's label to its id, and its id to its position.
 Windows paid past the plan (`boundsNothing`) are left out too.
 The home composes again when its own reading, a computer's sign-ins, its reach or its name moves, and pushes only when the value did (`ComputerQuotas`).
 `quota.snapshot` stays the home's own reading alone.

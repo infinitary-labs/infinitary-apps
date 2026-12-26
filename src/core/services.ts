@@ -551,6 +551,7 @@ async function buildServices(
   } = homeDevices;
   const computerQuotas = startComputerQuotas({
     ownName: () => devices.names.own() ?? sourceComputer,
+    vault,
     homeQuota,
     devices,
     deviceSignIns,

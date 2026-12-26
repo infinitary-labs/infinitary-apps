@@ -393,6 +393,7 @@ object PhoneMessages {
     fun `accountsLocalNetworkOn`(`computer`: String): String = PhoneWords.format("accountsLocalNetworkOn", listOf(`computer`))
     fun `accountsMacPromptFailed`(`computer`: String): String = PhoneWords.format("accountsMacPromptFailed", listOf(`computer`))
     fun `accountsOpenScreenSharing`(): String = PhoneWords.format("accountsOpenScreenSharing", listOf())
+    fun `accountsPanelComputerPlace`(`number`: String): String = PhoneWords.format("accountsPanelComputerPlace", listOf(`number`))
     fun `accountsPanelPlace`(`number`: String): String = PhoneWords.format("accountsPanelPlace", listOf(`number`))
     fun `accountsPrivacyOn`(`computer`: String): String = PhoneWords.format("accountsPrivacyOn", listOf(`computer`))
     fun `accountsPrivacyStopped`(): String = PhoneWords.format("accountsPrivacyStopped", listOf())

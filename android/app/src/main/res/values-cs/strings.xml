@@ -421,6 +421,7 @@
     <string name="accountsLocalNetworkOn">Počítač %1$s potřebuje přístup k místní síti. Povolte ho aplikaci Infinitary v Nastavení systému › Soukromí a zabezpečení › Místní síť.</string>
     <string name="accountsMacPromptFailed">Zkontrolujte dotaz na počítači %1$s a zkuste to znovu.</string>
     <string name="accountsOpenScreenSharing">Otevřít Sdílení obrazovky</string>
+    <string name="accountsPanelComputerPlace">Počítač %1$s</string>
     <string name="accountsPanelPlace">Účet %1$s</string>
     <string name="accountsPrivacyOn">Na počítači %1$s čeká macOS na vaši odpověď. Povolte tam přístup k datům ostatních aplikací, nebo tento příkaz zastavte.</string>
     <string name="accountsPrivacyStopped">Příkaz se zastavil bez udělení přístupu k datům ostatních aplikací.</string>

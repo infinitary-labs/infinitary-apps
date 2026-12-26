@@ -20840,6 +20840,42 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Open Screen Sharing`;
   }
+  function accountsPanelComputerPlace(input2) {
+    const number2 = input2.number;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحاسوب ${number2}`;
+      case "cs":
+        return `Počítač ${number2}`;
+      case "de":
+        return `Computer ${number2}`;
+      case "es":
+        return `Computadora ${number2}`;
+      case "fr":
+        return `Ordinateur ${number2}`;
+      case "ja":
+        return `コンピューター ${number2}`;
+      case "ko":
+        return `컴퓨터 ${number2}`;
+      case "pl":
+        return `Komputer ${number2}`;
+      case "pt-BR":
+        return `Computador ${number2}`;
+      case "ru":
+        return `Компьютер ${number2}`;
+      case "vi":
+        return `Máy tính ${number2}`;
+      case "zh-Hans":
+        return `电脑 ${number2}`;
+      case "zh-Hant":
+        return `電腦 ${number2}`;
+      case "en-XA":
+        return `[Çöɱþûţéŕ ${number2} ~~~]`;
+      case "ar-XB":
+        return `‮Computer ‬${number2}`;
+    }
+    return `Computer ${number2}`;
+  }
   function accountsPanelPlace(input2) {
     const number2 = input2.number;
     switch (currentLanguage()) {
@@ -343953,6 +343989,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     accountsLocalNetworkOn,
     accountsMacPromptFailed,
     accountsOpenScreenSharing,
+    accountsPanelComputerPlace,
     accountsPanelPlace,
     accountsPrivacyOn,
     accountsPrivacyStopped,
@@ -352700,6 +352737,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "accountsLocalNetworkOn": ["computer"],
     "accountsMacPromptFailed": ["computer"],
     "accountsOpenScreenSharing": [],
+    "accountsPanelComputerPlace": ["number"],
     "accountsPanelPlace": ["number"],
     "accountsPrivacyOn": ["computer"],
     "accountsPrivacyStopped": [],

@@ -13,12 +13,7 @@ import {
   type QuotaComputer,
   startComputerQuotas,
 } from "./computerQuotas";
-import {
-  type ClaudeNames,
-  claudeAccountNames,
-  panelSignInNames,
-  stampPanelAccountLabels,
-} from "./panelAccountLabels";
+import { claudeAccountPlaces } from "./panelAccountLabels";
 import { parseClaudeUsage } from "./providers/claude";
 
 /**
@@ -88,14 +83,16 @@ const reading = (...providers: QuotaProviderView[]): QuotaSnapshotView => ({
 
 const HOME = [claudeAccount("acct-home-sam", "sam@example.com")];
 
-const homeReading = stampPanelAccountLabels(
-  reading(claudeRow("acct-home-sam", "sam@example.com", 40)),
-  HOME.map((account) => account.id),
-);
+const homeReading = reading(claudeRow("acct-home-sam", "sam@example.com", 40));
 
-const namesFor = (there: readonly AccountView[]): ClaudeNames => ({
-  signIns: panelSignInNames(HOME, there),
-  here: HOME,
+const home = (
+  accounts: AccountView[] = HOME,
+  quota: QuotaSnapshotView | null = homeReading,
+): QuotaComputer => ({
+  computerId: null,
+  label: "MacBook Pro",
+  reach: "in-reach",
+  signIns: { accounts, quota },
 });
 
 const computer = (
@@ -109,12 +106,7 @@ const computer = (
   signIns: { accounts, quota },
 });
 
-const compose = (...computers: QuotaComputer[]) =>
-  computerQuotas(
-    { label: "MacBook Pro", snapshot: homeReading },
-    computers,
-    namesFor(computers.flatMap((entry) => entry.signIns?.accounts ?? [])),
-  );
+const compose = (...computers: QuotaComputer[]) => computerQuotas([home(), ...computers]);
 
 /** Each computer's rows as a panel would list them: the account's name and what is left. */
 const rowsOf = (quotas: PanelComputerQuotas) =>
@@ -195,17 +187,17 @@ describe("computerQuotas", () => {
       [
         "Mac mini",
         [
-          ["Account 3", 80],
-          ["Account 2", 73],
+          ["Account 2", 80],
+          ["Account 3", 73],
           ["Account 1", 40],
         ],
       ],
-      ["Studio", [["Account 2", 73]]],
+      ["Studio", [["Account 3", 73]]],
     ]);
   });
 
-  // The same email, organization and ids in every place a reading has free text, on both sides.
-  it("carries no email, organization or account id, wherever the reading holds one", () => {
+  // The same identities in every place a reading has free text, on both sides, read and pushed.
+  it("carries no email, organization or account id, wherever a name or a reading holds one", () => {
     const window = (id: string, label: string) => ({ id, label, percentRemaining: 62 });
     const telling = (accountId: string): QuotaProviderView[] => [
       {
@@ -216,7 +208,11 @@ describe("computerQuotas", () => {
           window("reader_1", "sam@work.example.org weekly"),
           window("reader_2", "builder's studio pool"),
           window(`left-${accountId}`, `of ${accountId}`),
-          { ...window("reader_4", "Team pool"), resetText: "ask billing@else.example.net" },
+          { ...window("reader_5", "Team pool"), resetText: "ask billing@else.example.net" },
+          // Japanese sets no space after a name, and a full-width sign is still an address's.
+          window("reader_6", "Northwindの週間上限"),
+          window("reader_7", "sam＠work.example.org"),
+          window("reader_8", "of acct-home-paused"),
         ],
       },
       {
@@ -242,18 +238,37 @@ describe("computerQuotas", () => {
         windows: [],
       },
     ];
-    const accounts = [claudeAccount("acct-mini-work", "sam@work.example.org")];
-    const quotas = computerQuotas(
-      {
-        label: "MacBook Pro",
-        snapshot: stampPanelAccountLabels(reading(...telling("acct-home-sam")), ["acct-home-sam"]),
-      },
-      [computer("mini", accounts, reading(...telling("acct-mini-work")))],
-      namesFor(accounts),
+    const emit = vi.fn();
+    const quotas = new ComputerQuotas({
+      compose: () =>
+        computerQuotas([
+          {
+            // A paused account has no row, so only the account list knows its id.
+            ...home(
+              [...HOME, { ...claudeAccount("acct-home-paused", "Personal"), enabled: false }],
+              reading(...telling("acct-home-sam")),
+            ),
+            label: "Builder's Studio MacBook",
+          },
+          {
+            ...computer(
+              "mini",
+              [claudeAccount("acct-mini-work", "sam@work.example.org")],
+              reading(...telling("acct-mini-work")),
+            ),
+            label: "sam@work.example.org's Mac mini",
+          },
+        ]),
+      ask: () => {},
+      emit,
+    });
+    quotas.changed();
+    const read = quotas.read();
+    expect(emit.mock.calls).toEqual([[read]]);
+    expect(JSON.stringify(read)).not.toMatch(
+      /[@＠]|acct-|builder's studio|northwind|credits|keepGoing/i,
     );
-    expect(JSON.stringify(quotas)).not.toMatch(
-      /@|acct-|builder's studio|northwind|credits|keepGoing/i,
-    );
+    expect(read.computers.map((entry) => entry.label)).toEqual(["Computer 1", "Computer 2"]);
     const rows = (accountLabel: string) => [
       {
         provider: "claude",
@@ -268,7 +283,10 @@ describe("computerQuotas", () => {
           window("reader_1", "reader_1"),
           window("reader_2", "reader_2"),
           window("window_4", "window_4"),
-          window("reader_4", "Team pool"),
+          window("reader_5", "Team pool"),
+          window("reader_6", "reader_6"),
+          window("reader_7", "reader_7"),
+          window("reader_8", "reader_8"),
         ],
       },
       { provider: "codex", label: "codex", status: "not_measured", stale: false, windows: [] },
@@ -281,9 +299,9 @@ describe("computerQuotas", () => {
         windows: [],
       },
     ];
-    expect(quotas.computers.map((entry) => entry.reading)).toEqual([
+    expect(read.computers.map((entry) => entry.reading)).toEqual([
       { status: "known", fetchedAt: READ_AT, providers: rows("Account 1") },
-      { status: "known", fetchedAt: READ_AT, providers: rows("Account 2") },
+      { status: "known", fetchedAt: READ_AT, providers: rows("Account 3") },
     ]);
   });
 
@@ -310,31 +328,27 @@ describe("computerQuotas", () => {
     ]);
   });
 
-  // The review of issue #461's change: one email can hold a work seat and a personal plan.
-  it("keeps two seats that share an email apart, and names one seat alike on two computers", () => {
-    const email = "sam@example.com";
-    const seats = (id: string, ...organizations: (string | undefined)[]) =>
+  // One email can hold a work seat and a personal plan, two allowances a panel must not merge.
+  it("gives two computers' accounts one name only when their email and organization both match", () => {
+    const seats = (id: string, ...organizations: string[]) =>
       organizations.map((organization, index) =>
-        claudeAccount(`${id}-${index}`, email, organization ?? ""),
+        claudeAccount(`${id}-${index}`, "sam@example.com", organization),
       );
-    const named = (here: AccountView[], ...there: AccountView[][]) =>
-      claudeAccountNames({ signIns: panelSignInNames(here, there.flat()), here }, there);
-    // The home holds the work seat; both computers hold both, listed either way round.
+    // The first computer listed is the home, whose accounts keep their own places.
     expect(
-      named(seats("home", "Work"), seats("mini", "Own", "Work"), seats("studio", "Work", "Own")),
-    ).toEqual([
-      ["Account 2", "Account 1"],
-      ["Account 1", "Account 2"],
-    ]);
-    // Neither seat is the home's: the name its feed lines use goes to one of them alone.
-    expect(named([], seats("mini", "Work", "Own"), seats("studio", "Own"))).toEqual([
-      ["Account 1", "Account 2"],
-      ["Account 2"],
-    ]);
-    // An account that has not said its organization is the email's one seat, or its own among several.
-    expect(named(seats("home", "Work"), seats("mini", undefined))).toEqual([["Account 1"]]);
-    expect(named(seats("home", "Work", "Own"), seats("mini", undefined))).toEqual([["Account 3"]]);
-    expect(named(seats("home", undefined), seats("mini", undefined, undefined))).toEqual([
+      claudeAccountPlaces([
+        seats("home", "Work"),
+        seats("mini", "Own", "Work"),
+        seats("studio", "Work", "Own"),
+      ]),
+    ).toEqual([["Account 1"], ["Account 2", "Account 1"], ["Account 1", "Account 2"]]);
+    // An account that has not said its organization may be either seat.
+    expect(
+      claudeAccountPlaces([seats("home", "Work"), seats("mini", ""), seats("studio", "")]),
+    ).toEqual([["Account 1"], ["Account 2"], ["Account 3"]]);
+    // Two alike on one computer cannot be told apart, so neither is taken for the other computer's.
+    expect(claudeAccountPlaces([seats("home", "Work"), seats("mini", "Work", "Work")])).toEqual([
+      ["Account 1"],
       ["Account 2", "Account 3"],
     ]);
   });
@@ -371,9 +385,7 @@ describe("computerQuotas", () => {
   });
 
   it("says the home has no reading before its first one", () => {
-    expect(
-      computerQuotas({ label: "MacBook Pro", snapshot: undefined }, [], namesFor([])).computers,
-    ).toEqual([
+    expect(computerQuotas([home(HOME, null)]).computers).toEqual([
       { computerId: null, label: "MacBook Pro", reading: { status: "unknown", reason: "missing" } },
     ]);
   });
@@ -413,10 +425,12 @@ describe("ComputerQuotas", () => {
     const ask = vi.fn(async () => []);
     const quotas = startComputerQuotas({
       ownName: () => "MacBook Pro",
-      homeQuota: {
-        quota: { latest: () => homeReading } as never,
-        claudeNames: () => namesFor([]),
+      vault: {
+        list: () => HOME as never,
+        identitySync: () => "sam@example.com",
+        organizationSync: () => "Builder's Studio",
       },
+      homeQuota: { quota: { latest: () => homeReading } as never },
       devices: {
         list: () => [{ id: "mini", name, ownName: "mini.local" }] as never,
         subscribe: ((listener: () => void) => {

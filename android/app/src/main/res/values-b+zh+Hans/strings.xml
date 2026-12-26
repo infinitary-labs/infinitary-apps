@@ -403,6 +403,7 @@
     <string name="accountsLocalNetworkOn">%1$s 需要访问本地网络。请在“系统设置”›“隐私与安全性”›“本地网络”中允许 Infinitary 访问。</string>
     <string name="accountsMacPromptFailed">请查看 %1$s 上的提示后重试。</string>
     <string name="accountsOpenScreenSharing">打开屏幕共享</string>
+    <string name="accountsPanelComputerPlace">电脑 %1$s</string>
     <string name="accountsPanelPlace">账户 %1$s</string>
     <string name="accountsPrivacyOn">macOS 正在 %1$s 上等你答复。你可以在那里允许访问其他 App 的数据，或停止此命令。</string>
     <string name="accountsPrivacyStopped">你已停止命令，未允许访问其他 App 的数据。</string>

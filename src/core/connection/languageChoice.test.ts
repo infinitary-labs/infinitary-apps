@@ -350,9 +350,9 @@ it("leaves the panels that read settings out of the panel list a view without se
   await current.close();
 });
 
-// The review of issue #461's change (`panel-quota-computers`): the same closed list, so a panel
-// or a draft reading `quota.computers` is left out for a view that does not list the change, in
-// the list it is answered, pushed and replayed, and each change leaves out its own panels alone.
+// The ask of issue #461 (`panel-quota-computers`): the same closed list, so a panel or a
+// draft reading `quota.computers` is left out for a view that does not list the change, in the
+// list it is answered, pushed and replayed, and each change leaves out its own panels alone.
 it("leaves the panels that read every computer's limits out of the panel list a view without panel-quota-computers is answered, pushed or replayed", async () => {
   const panel = (id: string, reads: PersonalExtensionView["reads"]): PersonalExtensionView => ({
     id,
@@ -405,7 +405,7 @@ it("leaves the panels that read every computer's limits out of the panel list a 
   expect((await current.push(isPanels)).payload).toEqual(panels);
   await older.close();
   await current.close();
-  // Both missed that push, and are replayed it from the number they held.
+  // Both received that push; reconnecting with the cursors saved before it stands for having missed it.
   const olderBack = await connectClient(grant, {
     changes: ["settings-current"],
     cursor: cursors[0],

@@ -406,6 +406,7 @@
   "accountsLocalNetworkOn": "{computer} 需要访问本地网络。请在“系统设置”›“隐私与安全性”›“本地网络”中允许 Infinitary 访问。",
   "accountsMacPromptFailed": "请查看 {computer} 上的提示后重试。",
   "accountsOpenScreenSharing": "打开屏幕共享",
+  "accountsPanelComputerPlace": "电脑 {number}",
   "accountsPanelPlace": "账户 {number}",
   "accountsPrivacyOn": "macOS 正在 {computer} 上等你答复。你可以在那里允许访问其他 App 的数据，或停止此命令。",
   "accountsPrivacyStopped": "你已停止命令，未允许访问其他 App 的数据。",

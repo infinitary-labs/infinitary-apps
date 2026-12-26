@@ -433,6 +433,7 @@
     <string name="accountsLocalNetworkOn">يحتاج %1$s إلى الوصول إلى الشبكة المحلية. اسمح لتطبيق Infinitary بذلك في إعدادات النظام › الخصوصية والأمن › الشبكة المحلية.</string>
     <string name="accountsMacPromptFailed">راجع الطلب على %1$s وحاول مجددًا.</string>
     <string name="accountsOpenScreenSharing">فتح مشاركة الشاشة</string>
+    <string name="accountsPanelComputerPlace">الحاسوب %1$s</string>
     <string name="accountsPanelPlace">الحساب %1$s</string>
     <string name="accountsPrivacyOn">ينتظر macOS ردك على %1$s. اسمح هناك بالوصول إلى بيانات التطبيقات الأخرى أو أوقف هذا الأمر.</string>
     <string name="accountsPrivacyStopped">أوقفت الأمر من دون السماح بالوصول إلى بيانات التطبيقات الأخرى.</string>

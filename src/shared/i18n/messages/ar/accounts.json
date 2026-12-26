@@ -436,6 +436,7 @@
   "accountsLocalNetworkOn": "يحتاج {computer} إلى الوصول إلى الشبكة المحلية. اسمح لتطبيق Infinitary بذلك في إعدادات النظام › الخصوصية والأمن › الشبكة المحلية.",
   "accountsMacPromptFailed": "راجع الطلب على {computer} وحاول مجددًا.",
   "accountsOpenScreenSharing": "فتح مشاركة الشاشة",
+  "accountsPanelComputerPlace": "الحاسوب {number}",
   "accountsPanelPlace": "الحساب {number}",
   "accountsPrivacyOn": "ينتظر macOS ردك على {computer}. اسمح هناك بالوصول إلى بيانات التطبيقات الأخرى أو أوقف هذا الأمر.",
   "accountsPrivacyStopped": "أوقفت الأمر من دون السماح بالوصول إلى بيانات التطبيقات الأخرى.",

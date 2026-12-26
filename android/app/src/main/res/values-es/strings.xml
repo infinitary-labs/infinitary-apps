@@ -415,6 +415,7 @@
     <string name="accountsLocalNetworkOn">%1$s necesita acceso a la red local. Permite el acceso de Infinitary en Configuración del Sistema › Privacidad y seguridad › Red local.</string>
     <string name="accountsMacPromptFailed">Revisa la pregunta en %1$s e inténtalo de nuevo.</string>
     <string name="accountsOpenScreenSharing">Abrir Compartir Pantalla</string>
+    <string name="accountsPanelComputerPlace">Computadora %1$s</string>
     <string name="accountsPanelPlace">Cuenta %1$s</string>
     <string name="accountsPrivacyOn">macOS espera tu respuesta en %1$s. Permite allí el acceso a los datos de otras apps o detén este comando.</string>
     <string name="accountsPrivacyStopped">Detuviste el comando sin permitir el acceso a los datos de otras apps.</string>

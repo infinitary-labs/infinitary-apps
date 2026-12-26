@@ -393,6 +393,7 @@ public enum PhoneMessages {
     public static func `accountsLocalNetworkOn`(`computer`: String) -> String { PhoneWords.format("accountsLocalNetworkOn", [`computer`]) }
     public static func `accountsMacPromptFailed`(`computer`: String) -> String { PhoneWords.format("accountsMacPromptFailed", [`computer`]) }
     public static func `accountsOpenScreenSharing`() -> String { PhoneWords.format("accountsOpenScreenSharing", []) }
+    public static func `accountsPanelComputerPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelComputerPlace", [`number`]) }
     public static func `accountsPanelPlace`(`number`: String) -> String { PhoneWords.format("accountsPanelPlace", [`number`]) }
     public static func `accountsPrivacyOn`(`computer`: String) -> String { PhoneWords.format("accountsPrivacyOn", [`computer`]) }
     public static func `accountsPrivacyStopped`() -> String { PhoneWords.format("accountsPrivacyStopped", []) }
@@ -10556,6 +10557,7 @@ extension PhoneWords {
         "accountsLocalNetworkOn": ["computer"],
         "accountsMacPromptFailed": ["computer"],
         "accountsOpenScreenSharing": [],
+        "accountsPanelComputerPlace": ["number"],
         "accountsPanelPlace": ["number"],
         "accountsPrivacyOn": ["computer"],
         "accountsPrivacyStopped": [],

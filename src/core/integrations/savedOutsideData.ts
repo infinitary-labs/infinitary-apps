@@ -269,7 +269,7 @@ export class SavedOutsideData {
     if (reads.storesWereOwed()) return;
     const notes = [
       ...this.options.kept().map((kind) => outsideDataDeletedNote(kind.what)),
-      ...Object.values(EARLIER_DELETED_NOTES).flatMap((notes) => notes ?? []),
+      ...Object.values(EARLIER_DELETED_NOTES).flatMap((earlier) => earlier ?? []),
     ];
     const owed: string[] = [];
     for (const id of this.options.openTasks()) {

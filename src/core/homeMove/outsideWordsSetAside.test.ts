@@ -490,7 +490,7 @@ describe("the Antigravity program's folder where nothing opens it", () => {
 
     const away = join(scratchDir("infinitary-set-aside-computer-"), "userData");
     const there = firstmateStores(away);
-    setAsideWordsOnWork(join(away, "work"), () => {});
+    setAsideWordsOnWork(join(away, "work"), () => {}, NO_CLIENT);
     await expect.poll(there).toEqual({ stores: [false, false], beside: true });
   });
 

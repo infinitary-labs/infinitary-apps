@@ -233,7 +233,7 @@ describe("the Antigravity program's store of an open task", () => {
 
 describe("a store whose text an earlier version had already cleaned", () => {
   it("goes at the first pass, once, and one with no note in its text stays", async () => {
-    for (const note of [NOTE, ...EARLIER_DELETED_NOTES]) {
+    for (const note of [NOTE, ...Object.values(EARLIER_DELETED_NOTES).flatMap((n) => n ?? [])]) {
       const w = world();
       seedTask(w.tasks, { id: "t-other", title: "Align the proof", status: "idle" });
       const cleaned = w.conversation(note);

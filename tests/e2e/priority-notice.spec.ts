@@ -1,8 +1,10 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { PRIORITY_NOTICE_LEAD } from "../../src/core/orchestrator/priorityNotice";
 import { FIRSTMATE_PERSONA } from "../../src/core/pi/piResources";
+import { openDatabase } from "../../src/core/storage/db";
+import { TaskService } from "../../src/core/tasks/taskService";
 import type { TaskView } from "../../src/shared/tasks";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
@@ -97,15 +99,15 @@ const saved = (taskId: string) =>
     return { activity, wait: { ...wait, checkBack } };
   });
 
-/** The crewmate's saved conversation, whose loss makes the app open a new one. */
-const sessionFile = (taskId: string) =>
-  readSavedData(
-    userDataDir,
-    (db) =>
-      db.prepare("SELECT session_file FROM task_execution WHERE task_id = ?").pluck().get(taskId) as
-        | string
-        | null,
-  );
+/** While the app is closed: the task's last conversation becomes a Claude one, which this provider cannot reopen. */
+function leaveClaudeConversation(taskId: string): void {
+  const db = openDatabase(userDataDir);
+  try {
+    new TaskService({ db }).turns.setSessionFile(taskId, "5b0c6d1e-2f7a-4c39-9d84-1e6a7b3c8f20");
+  } finally {
+    db.close();
+  }
+}
 
 test("a waiting crewmate hears a raise and a lowering of its task's priority once each, keeps its wait, and hears nothing of other edits", async () => {
   await send(`${SPAWN_PROMPT_MARKER} ${PRIORITY_NOTICE_TITLE}`);
@@ -141,12 +143,10 @@ test("a waiting crewmate hears a raise and a lowering of its task's priority onc
   // Only the two notices reached the crewmate, so neither other edit did.
   expect(crewmateTold()).toHaveLength(told + 2);
 
-  // Reopened with its saved conversation gone, it hears the next change in a new one.
+  // Its last conversation cannot be reopened, so it hears the next change in a new one.
   await waitForFirstmateIdle(launched.page);
   await launched.close();
-  const earlier = sessionFile(task.id);
-  if (!earlier) throw new Error("The crewmate has no saved conversation.");
-  rmSync(earlier);
+  leaveClaudeConversation(task.id);
   launched = await launchApp({ reuseMockProvider: mockProvider, userDataDir });
   expect(saved(task.id)).toEqual({ activity: "idle", wait: waiting });
   await send(askPriority(task.key, 1));

@@ -143,6 +143,21 @@ O que você tinha ali em Sempre permitir continua, e você pode adicionar um nov
 Se o programa não iniciar com a chave, nada muda.
 A conexão guarda a própria cópia: **Substituir** a atualiza ali também, enquanto **Esquecer** a deixa ali até você remover a conexão.
 
+### Quando outro serviço precisa de um {#when-another-service-needs-one}
+
+Seu imediato também pode dar um segredo guardado a qualquer outra coisa em Ajustes que peça uma chave, para que você nunca precise colá-la ali:
+
+- um serviço de **Pesquisa na web**, o Gemini em **Voz ao vivo**, um modelo de decisão e os **Relatórios de uso**
+- o bot do Discord, seu próprio cliente do Google e seu próprio app para um servidor MCP
+- um host de código, como o GitLab, e uma API personalizada
+
+O cartão mostra o segredo, o que o recebe e cada endereço para onde a chave é enviada.
+**Permitir** pede que você confirme uma vez; depois o Infinitary testa a chave ali e só guarda uma cópia se funcionar.
+A cópia é usada sem mais perguntas até você removê-la em Ajustes.
+O Google e um servidor MCP ainda pedem que você faça login no navegador depois.
+**Substituir** atualiza a cópia ali também, enquanto **Esquecer** a deixa ali e diz onde.
+Você ainda pode digitar uma chave em Ajustes.
+
 ## Decisões salvas {#saved-decisions}
 
 Abra **Acesso, histórico e recuperação** abaixo da lista de segredos e depois **Decisões salvas**.

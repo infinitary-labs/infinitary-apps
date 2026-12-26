@@ -406,6 +406,7 @@ Mit Tab erreichst du jeden Schalter, und die Leertaste schaltet ihn ein oder aus
 Unter der Liste bietet **Suchdienst hinzufügen** **Brave Search** und **Exa mit deinem Schlüssel** an, für einen Suchdienst, den du mit deinem eigenen API-Schlüssel bezahlst.
 Wähle einen, füge seinen API-Schlüssel ein und wähle **Hinzufügen**; das Feld zeigt den Schlüssel nie, und Escape bricht ab.
 Infinitary bewahrt den Schlüssel in [Geheimnisse](/de/secrets/) auf und sendet ihn nur an diesen Dienst, mit jeder Suche.
+Liegt der Schlüssel schon in den Geheimnissen, bitte stattdessen deinen ersten Offizier, [ihn dem Dienst zu geben](/de/secrets/#when-another-service-needs-one).
 Der Dienst erscheint dann in der Liste nach deinen Abos und vor Exa Free, mit einem eigenen Schalter.
 Lehnt der Dienst deinen Schlüssel ab, sagt seine Zeile das: Entferne den Dienst und füge ihn dann mit einem funktionierenden Schlüssel erneut hinzu.
 Um einen Dienst zu entfernen, wähle **Entfernen** in seiner Zeile und dann **Dienst entfernen**; Infinitary vergisst seinen Schlüssel.

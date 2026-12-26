@@ -143,6 +143,21 @@ Ce que vous y aviez réglé sur Toujours autoriser reste, et vous pouvez ajouter
 Si le programme ne démarre pas avec la clé, rien ne change.
 La connexion garde sa propre copie : **Remplacer** la met aussi à jour là-bas, tandis que **Oublier** l’y laisse jusqu’à ce que vous retiriez la connexion.
 
+### Quand un autre service en a besoin {#when-another-service-needs-one}
+
+Votre second peut aussi donner un secret gardé à tout ce qui demande une clé dans Réglages, pour que vous n’ayez jamais à l’y coller :
+
+- un service de **Recherche web**, Gemini sous **Voix en direct**, un modèle de décision et les **Rapports d’utilisation**
+- le bot Discord, votre propre client Google et votre propre application pour un serveur MCP
+- un hébergeur de code, comme GitLab, et une API personnalisée
+
+La carte nomme le secret, ce qui le reçoit et chaque adresse à laquelle la clé est envoyée.
+**Autoriser** vous demande de confirmer une fois ; Infinitary essaie ensuite la clé là-bas et n’en garde une copie que si elle fonctionne.
+La copie sert sans autre question jusqu’à ce que vous la retiriez dans Réglages.
+Google et un serveur MCP vous demandent toujours de vous connecter dans votre navigateur ensuite.
+**Remplacer** met aussi à jour la copie là-bas, tandis que **Oublier** l’y laisse et indique où.
+Vous pouvez toujours saisir une clé vous-même dans Réglages.
+
 ## Décisions enregistrées {#saved-decisions}
 
 Ouvrez **Accès, historique et récupération** sous la liste des secrets, puis **Décisions enregistrées**.

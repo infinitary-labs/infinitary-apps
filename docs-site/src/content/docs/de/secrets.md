@@ -143,6 +143,21 @@ Was du dort auf „Immer erlauben“ gestellt hast, bleibt, und mit demselben Kl
 Startet das Programm mit dem Schlüssel nicht, ändert sich nichts.
 Die Verbindung behält eine eigene Kopie: **Ersetzen** aktualisiert sie auch dort, während **Vergessen** sie dort lässt, bis du die Verbindung entfernst.
 
+### Wenn ein anderer Dienst eines braucht {#when-another-service-needs-one}
+
+Dein erster Offizier kann ein aufbewahrtes Geheimnis auch allem anderen in den Einstellungen geben, das einen Schlüssel braucht, sodass du ihn dort nie einfügen musst:
+
+- einem Dienst für die **Websuche**, Gemini unter **Live-Sprache**, einem Entscheidungsmodell und den **Nutzungsberichten**
+- dem Discord-Bot, deinem eigenen Google-Client und deiner eigenen App für einen MCP-Server
+- einem Code-Host wie GitLab und einer eigenen API
+
+Die Karte nennt das Geheimnis, wer es bekommt und jede Adresse, an die der Schlüssel gesendet wird.
+**Erlauben** lässt dich einmal bestätigen; danach probiert Infinitary den Schlüssel dort aus und behält nur eine Kopie, wenn er funktioniert.
+Die Kopie wird ohne weitere Rückfrage genutzt, bis du sie in den Einstellungen entfernst.
+Google und ein MCP-Server bitten dich danach weiterhin, dich im Browser anzumelden.
+**Ersetzen** aktualisiert die Kopie auch dort, während **Vergessen** sie dort lässt und sagt, wo.
+Du kannst einen Schlüssel weiterhin selbst in den Einstellungen eingeben.
+
 ## Gespeicherte Entscheidungen {#saved-decisions}
 
 Öffne **Zugriff, Verlauf & Wiederherstellung** unter der Liste der Geheimnisse, dann **Gespeicherte Entscheidungen**.

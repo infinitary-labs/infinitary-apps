@@ -143,6 +143,21 @@ Lo que tenías allí en Permitir siempre se mantiene, y puedes añadir un servid
 Si el programa no se inicia con la clave, nada cambia.
 La conexión guarda su propia copia: **Reemplazar** la actualiza también allí, mientras que **Olvidar** la deja allí hasta que elimines la conexión.
 
+### Cuando otro servicio necesita uno {#when-another-service-needs-one}
+
+Tu primer oficial también puede dar un secreto guardado a cualquier otra cosa de Configuración que pida una clave, así que nunca tienes que pegarla allí:
+
+- un servicio de **Búsqueda web**, Gemini en **Voz en vivo**, un modelo de decisiones y los **Informes de uso**
+- el bot de Discord, tu propio cliente de Google y tu propia aplicación para un servidor MCP
+- un sitio que aloja código, como GitLab, y una API personalizada
+
+La tarjeta nombra el secreto, qué lo recibe y cada dirección a la que se envía la clave.
+**Permitir** te pide confirmar una vez; después Infinitary prueba la clave allí y guarda una copia solo si funciona.
+La copia se usa sin más preguntas hasta que la quites en Configuración.
+Google y un servidor MCP te siguen pidiendo iniciar sesión en tu navegador después.
+**Reemplazar** actualiza la copia también allí, mientras que **Olvidar** la deja allí y dice dónde.
+Todavía puedes escribir tú una clave en Configuración.
+
 ## Decisiones guardadas {#saved-decisions}
 
 Abre **Acceso, historial y recuperación** debajo de la lista de secretos, y luego **Decisiones guardadas**.

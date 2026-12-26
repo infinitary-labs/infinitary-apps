@@ -406,6 +406,7 @@ Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
 Sous la liste, **Ajouter un service de recherche** propose **Brave Search** et **Exa avec votre clé**, pour un service de recherche que vous payez avec votre propre clé d’API.
 Choisissez-en un, collez sa clé d’API et choisissez **Ajouter** ; le champ n’affiche jamais la clé, et Échap annule.
 Infinitary garde la clé dans [Secrets](/fr/secrets/) et ne l’envoie qu’à ce service, avec chaque recherche.
+Si la clé est déjà dans Secrets, demandez plutôt à votre second de [la donner au service](/fr/secrets/#when-another-service-needs-one).
 Le service apparaît alors dans la liste après vos forfaits et avant Exa Free, avec son propre interrupteur.
 Si le service refuse votre clé, sa ligne le dit : retirez le service, puis ajoutez-le de nouveau avec une clé qui fonctionne.
 Pour retirer un service, choisissez **Retirer** sur sa ligne, puis **Retirer le service** ; Infinitary oublie sa clé.

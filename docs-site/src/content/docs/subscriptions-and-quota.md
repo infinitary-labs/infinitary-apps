@@ -406,6 +406,7 @@ Tab reaches each switch, and Space turns it on or off.
 Under the list, **Add search service** offers **Brave Search** and **Exa with your key**, for a search service you pay for with your own API key.
 Choose one, paste its API key and choose **Add**; the field never shows the key, and Escape cancels.
 Infinitary keeps the key in [Secrets](/secrets/) and sends it only to that service, with each search.
+If the key is already in Secrets, ask your first mate to [give it to the service](/secrets/#when-another-service-needs-one) instead.
 The service then shows in the list after your plans and before Exa Free, with its own switch.
 If the service refuses your key, its row says so: remove the service, then add it again with a working key.
 To remove a service, choose **Remove** on its row, then **Remove service**; Infinitary forgets its key.

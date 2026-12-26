@@ -143,6 +143,21 @@ What you had set to Always allow there stays, and you can add a new server with 
 If the program does not start with the key, nothing changes.
 The connection keeps its own copy: **Replace** updates it there too, while **Forget** leaves it there until you remove the connection.
 
+### When another service needs one
+
+Your first mate can also give a kept secret to anything else in Settings that takes a key, so you never paste it there:
+
+- a **Web search** service, Gemini under **Live voice**, a decision model and **Usage reporting**
+- the Discord bot, your own Google client and your own app for an MCP server
+- a code host, such as GitLab, and a custom API
+
+The card names the secret, what gets it and each address the key is sent to.
+**Allow** asks you to confirm once; Infinitary then tries the key there and keeps a copy only if it works.
+The copy is used with no further question until you remove it in Settings.
+Google and an MCP server still ask you to sign in in your browser afterward.
+**Replace** updates the copy there too, while **Forget** leaves it there and names where.
+You can still type a key in Settings yourself.
+
 ## Saved decisions
 
 Open **Access, history & recovery** under the list of secrets, then **Saved decisions**.

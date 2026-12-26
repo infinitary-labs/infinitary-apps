@@ -143,6 +143,21 @@ Những gì bạn đã đặt Luôn cho phép ở đó vẫn giữ nguyên, và 
 Nếu chương trình không khởi chạy được với khóa đó, không có gì thay đổi.
 Kết nối giữ bản sao riêng: **Thay thế** cũng cập nhật bản sao ở đó, còn **Quên** để nó lại đó cho đến khi bạn gỡ kết nối.
 
+### Khi một dịch vụ khác cần bí mật {#when-another-service-needs-one}
+
+Thuyền phó cũng có thể cấp một bí mật đã giữ cho mọi mục khác trong Cài đặt cần khóa, nên bạn không bao giờ phải dán khóa vào đó:
+
+- một dịch vụ **Tìm kiếm trên web**, Gemini trong **Giọng nói trực tiếp**, một mô hình quyết định và **Báo cáo sử dụng**
+- bot Discord, ứng dụng khách Google của riêng bạn và ứng dụng của riêng bạn cho một máy chủ MCP
+- một máy chủ mã nguồn, như GitLab, và một API tùy chỉnh
+
+Thẻ nêu bí mật, nơi nhận và từng địa chỉ mà khóa được gửi đến.
+**Cho phép** yêu cầu bạn xác nhận một lần; sau đó Infinitary thử khóa ở đó và chỉ giữ bản sao nếu nó hoạt động.
+Bản sao được dùng mà không hỏi thêm cho đến khi bạn gỡ nó trong Cài đặt.
+Google và máy chủ MCP vẫn yêu cầu bạn đăng nhập trong trình duyệt sau đó.
+**Thay thế** cũng cập nhật bản sao ở đó, còn **Quên** để nó lại đó và cho biết ở đâu.
+Bạn vẫn có thể tự nhập khóa trong Cài đặt.
+
 ## Quyết định đã lưu {#saved-decisions}
 
 Mở **Quyền truy cập, lịch sử & khôi phục** bên dưới danh sách bí mật, rồi **Quyết định đã lưu**.

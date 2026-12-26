@@ -197,7 +197,7 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
    * it read until the set changes (INF-2599: "Send a crewmate its directions
    * once, and again only when they change").
    */
-  it("serves the personal workspace's directions, then again only without a retired one", async () => {
+  it("serves the personal workspace's directions, then only the withdrawal of a retired one", async () => {
     const crewmate = fakeCrewmate();
     let knowledge: KnowledgeService | undefined;
     const h = liveSetup(crewmate, {
@@ -248,9 +248,10 @@ describe("CrewSupervisor personal workspace (Step 4)", () => {
     });
     await h.supervisor.steer.steerCrewmate(taskId, "and blue");
     await tick();
+    // Issue 2178 item 1: a change sends only what changed or was withdrawn.
     expect(crewmate.promptCalls.at(-1)).toContain("and blue");
-    expect(crewmate.promptCalls.at(-1)).toContain("Show times in Tokyo time.");
-    expect(crewmate.promptCalls.at(-1)).not.toContain("Always use compact rows in my panels.");
+    expect(crewmate.promptCalls.at(-1)).toContain("Withdrawn: d:compact-rows");
+    expect(crewmate.promptCalls.at(-1)).not.toContain("Show times in Tokyo time.");
   });
 
   // Review finding (INF-11366's plan, part copy-shape): a task that works in

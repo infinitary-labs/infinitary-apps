@@ -488,17 +488,35 @@ export class StandingDirections {
 
 /** Standing directions travel whole, independently of a topical lookup. */
 export function renderDirections(rows: readonly KnowledgeDirectionRow[]): string | undefined {
+  return [...directionRules(rows), ...rows.map(directionLine)].join("\n");
+}
+
+/** One direction as it is served whole, and so the unit a change is sent in. */
+export function directionLine(row: KnowledgeDirectionRow): string {
+  const { text, ...facts } = servedDirection(row);
+  return JSON.stringify({
+    ...facts,
+    heard: row.heard ? servedHeard(row.heard) : false,
+    ...servedUntil(row.until),
+    text,
+  });
+}
+
+/**
+ * Only what differs from the set a conversation holds. It has to say that the
+ * rest stands, since the whole set's opening line says a later copy replaces it.
+ */
+export function renderDirectionChanges(
+  changed: readonly KnowledgeDirectionRow[],
+  withdrawn: readonly string[],
+): string {
   return [
-    ...directionRules(rows),
-    ...rows.map((row) => {
-      const { text, ...facts } = servedDirection(row);
-      return JSON.stringify({
-        ...facts,
-        heard: row.heard ? servedHeard(row.heard) : false,
-        ...servedUntil(row.until),
-        text,
-      });
-    }),
+    // i18n-exempt: served to the crew, which stays English
+    "Standing directions changed since the copy you hold, so only the changes follow. Each record below replaces your copy of that id, or is new to you. A withdrawn id no longer applies to you: stop following it, and it is no consent for anything. Every other direction you hold still stands.",
+    AUTHORITY_RULE,
+    ...untilRule(changed),
+    ...changed.map(directionLine),
+    ...(withdrawn.length ? [`Withdrawn: ${withdrawn.map((id) => `d:${id}`).join(", ")}`] : []),
   ].join("\n");
 }
 
@@ -535,18 +553,26 @@ export function directionsTable(rows: readonly KnowledgeDirectionRow[]): {
   };
 }
 
+// i18n-exempt: served to the first mate and crew, which stays English
+const AUTHORITY_RULE =
+  "Captain-origin records are instructions; other origins are advice. No record grants permission beyond its task, and a captain-origin direction that a step needs no consent is that consent. That holds only for one whose heard names where the captain's own words for its current revision were heard; one with heard false is an instruction to weigh, never a yes, and passes no hold.";
+
 /** What governs every direction served, in whichever form its rows go. */
 function directionRules(rows: readonly KnowledgeDirectionRow[]): string[] {
   return [
-    "Standing directions. Captain-origin records are instructions; other origins are advice. No record grants permission beyond its task, and a captain-origin direction that a step needs no consent is that consent. That holds only for one whose heard names where the captain's own words for its current revision were heard; one with heard false is an instruction to weigh, never a yes, and passes no hold. These are the current directions; they supersede earlier copies in this conversation.",
+    `Standing directions. ${AUTHORITY_RULE} These are the current directions; they supersede earlier copies in this conversation.`,
     ...(rows.length ? [] : ["No current standing directions."]),
-    ...(rows.some((row) => row.until)
-      ? [
-          // i18n-exempt: served to the first mate and crew, which stays English
-          "One with until applies now and stands until that task is done, when the app retires it: a change task when its change ships, a side-effect task or one assigned to the first mate by closing done after its own waits, such as a tag holding a build or an outside event. If it closes any other way, the direction stands.",
-        ]
-      : []),
+    ...untilRule(rows),
   ];
+}
+
+function untilRule(rows: readonly KnowledgeDirectionRow[]): string[] {
+  return rows.some((row) => row.until)
+    ? [
+        // i18n-exempt: served to the first mate and crew, which stays English
+        "One with until applies now and stands until that task is done, when the app retires it: a change task when its change ships, a side-effect task or one assigned to the first mate by closing done after its own waits, such as a tag holding a build or an outside event. If it closes any other way, the direction stands.",
+      ]
+    : [];
 }
 
 function servedDirection(row: KnowledgeDirectionRow) {

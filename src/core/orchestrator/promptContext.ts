@@ -1,6 +1,6 @@
 import { CONNECTION_MAX_FRAME_BYTES } from "@shared/connection";
 import { FIRST_REQUEST_ID, orderFrameBytes, shortestChannel } from "../connection/orderFrame";
-import { renderDirections } from "../knowledge/directions";
+import { directionLine, renderDirectionChanges, renderDirections } from "../knowledge/directions";
 import { capWithOverflow } from "../overflow";
 import {
   CREWMATE_NO_OTHER_COMPUTERS,
@@ -14,7 +14,7 @@ import { SESSION_COMPACTION, summaryCompaction } from "../session/compaction";
 import { LOCAL_MACHINE_ID, type SessionCompaction } from "../session/session";
 import { INBOX_ATTEMPT_MAX } from "../storage/inboxStore";
 import type { CrewCore } from "./crewCore";
-import { servesDirections } from "./crewDirections";
+import { certainRules, type RulesTurn, ruleDigests, servesDirections } from "./crewDirections";
 import type { TaskRuntime } from "./crewRuntime";
 import { persistentAskFor } from "./persistentAsk";
 import { PENDING_RESPONSES_END, PENDING_RESPONSES_OPENING } from "./reportWakes";
@@ -185,7 +185,7 @@ export function candidateFrameBytes(
       lane,
       laneIds: [id],
       ids,
-      directions: directionsFor(core, taskId, task),
+      directions: directionsFor(core, taskId, task)?.block,
       computers: computersNoteFor(core, taskId, task),
       timeZone: timeZoneNoteFor(core, taskId, task),
       timeBudget: timeBudgetNoteFor(core, taskId, task),
@@ -250,30 +250,32 @@ function answeredWhileQueued(core: CrewCore, inboxIds: readonly number[]): strin
 
 /**
  * The everywhere and project directions a turn carries, or undefined when its
- * conversation already holds the current set. A task with no project still
- * carries the everywhere ones (the captain's pick on INF-10609's review).
- * A conversation on a computer that cannot say it folded is served them
- * on every turn (`CrewMachines.reportsFolds`).
+ * conversation already holds the current set: whole, or only what changed for
+ * a conversation that surely holds an earlier set. A task with no project
+ * still carries the everywhere ones (the captain's pick on INF-10609's
+ * review). A conversation on a computer that cannot say it folded is served
+ * the whole set on every turn (`CrewMachines.reportsFolds`).
  */
 export function directionsFor(
   core: CrewCore,
   taskId: string,
   task: TaskRuntime | undefined,
-): string | undefined {
+): RulesTurn | undefined {
   const repoId = core.options.tasks.get(taskId)?.repoId ?? "";
   if (!core.options.knowledge) return undefined;
-  const block = renderDirections(
-    core.options.knowledge.directions.standing({ kind: "crewmate", taskId, repoId }),
-  );
-  if (!block) return undefined;
-  return servesDirections(
-    task?.directions,
-    task?.session?.sessionId,
-    block,
-    core.facts.foldsHeard(taskId),
-  )
-    ? block
-    : undefined;
+  const rows = core.options.knowledge.directions.standing({ kind: "crewmate", taskId, repoId });
+  const whole = renderDirections(rows);
+  if (!whole) return undefined;
+  const conversation = task?.session?.sessionId;
+  const foldsHeard = core.facts.foldsHeard(taskId);
+  if (!servesDirections(task?.directions, conversation, whole, foldsHeard)) return undefined;
+  const rules = ruleDigests(rows.map((row) => [row.id, directionLine(row)]));
+  const held = foldsHeard ? certainRules(task?.directions, conversation) : undefined;
+  if (!held) return { block: whole, whole, rules };
+  const changed = rows.filter((row) => held[row.id] !== rules[row.id]);
+  const withdrawn = Object.keys(held).filter((id) => !(id in rules));
+  if (changed.length === 0 && withdrawn.length === 0) return undefined;
+  return { block: renderDirectionChanges(changed, withdrawn), whole, rules };
 }
 
 /** Whether an open on `machine` now would give its crewmate the files command (`CrewToolHooks`). */

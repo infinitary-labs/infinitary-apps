@@ -11,10 +11,14 @@ import type { SessionEvent } from "../session/session";
  * session never read. Every other turn carries none, so a notice or a nudge
  * does not repeat the whole set.
  *
+ * A set that changed under a conversation still holding an older one is sent
+ * as its differences only; every other case above sends it whole.
+ *
  * The conversation holds a copy only once its session read the input that
  * carried it (`input_read` naming that input, or a model request beginning
  * after it was handed over), never when it is built or handed over, so a
- * turn that never reached its model sends the set again. A conversation
+ * turn that never reached its model sends it again: the whole set, or the
+ * differences from the set last read. A conversation
  * whose folds the host cannot hear - one held on a computer outside
  * the current work major - is served the set on every turn, as before.
  */
@@ -52,6 +56,56 @@ export function handedDirections(
   served: string,
 ): HeldDirections {
   return { conversation, digest: sha256(block), input: sha256(served), read: false };
+}
+
+/** Each direction's id and the digest of its served line. */
+type RuleDigests = Readonly<Record<string, string>>;
+
+/** A conversation's standing directions, remembered one by one so a change can go alone. */
+export type HeldRules = HeldDirections & {
+  /** The set the last copy leaves the conversation with, once read. */
+  rules: RuleDigests;
+  /**
+   * What the conversation holds for certain while that copy is unread. It may
+   * or may not have seen the copy, so a direction the copy altered has the
+   * empty digest here: sent again if current, withdrawn if gone.
+   */
+  certain?: RuleDigests;
+};
+
+/** A turn's copy: the text it carries, and the whole set that text leaves held. */
+export type RulesTurn = { block: string; whole: string; rules: RuleDigests };
+
+/** What `conversation` surely holds of each direction; undefined when it surely holds no set. */
+export function certainRules(
+  held: HeldRules | undefined,
+  conversation: string | undefined,
+): RuleDigests | undefined {
+  if (!held || held.conversation !== conversation) return undefined;
+  return held.read ? held.rules : held.certain;
+}
+
+export function ruleDigests(lines: ReadonlyArray<readonly [string, string]>): RuleDigests {
+  return Object.fromEntries(lines.map(([id, line]) => [id, sha256(line)]));
+}
+
+/** The record of a copy of the directions, whole or changes, handed over in `served`. */
+export function handedRules(
+  held: HeldRules | undefined,
+  conversation: string,
+  { whole, rules }: RulesTurn,
+  served: string,
+): HeldRules {
+  const before = certainRules(held, conversation);
+  const record = { ...handedDirections(conversation, whole, served), rules };
+  if (!before) return record;
+  const certain = Object.fromEntries(
+    Object.keys({ ...before, ...rules }).map((id) => [
+      id,
+      before[id] === rules[id] ? (before[id] ?? "") : "",
+    ]),
+  );
+  return { ...record, certain };
 }
 
 /**

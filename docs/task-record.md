@@ -487,7 +487,7 @@ A follow-up so handed its origin, as an origin section or as its basis, loses th
 No natural language scan attaches a basis, no self-basis is invented, and same-session prototypes and narrow direct builds remain valid without external sources.
 
 The brief a first turn serves is appended as a non-feed `briefed` event just before serving it; Activity leaves this host receipt out as evidence ("What Activity holds").
-The project's standing directions are not part of it: the first served turn of a conversation adds the current ones, and a later turn adds them again after they change (`docs/knowledge.md`, "Knowledge as needed").
+The project's standing directions are not part of it: the first served turn of a conversation adds the current ones, and a later turn adds what changed in them (`docs/knowledge.md`, "Knowledge as needed").
 Each report the brief copies off a task's timeline is stored in the receipt as a reference to its event wherever the reference is smaller than the copy (`src/core/tasks/briefReceipt.ts`): a short stand-in naming the event in the text, and its offset, task, event id and the text's hash in `data.reports`.
 Report events are never compacted, so `TaskService.servedBrief` reads the receipt back as served, for the `tasks` query's `brief` and the record's timeline.
 It reads each named event alone, by its id, since the record's window reads the brief back on every read; only when an export has reloaded the report under a new event id does it search that task's reports for the one whose text hashes the same.

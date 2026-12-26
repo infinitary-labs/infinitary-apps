@@ -1,6 +1,6 @@
 // On a Mac a folder watched with fs.watch can freeze the app (docs/fseventsd.md, "The app's own folder watches").
 engine biome(1.0)
-language js(typescript,jsx)
+language js(typescript, jsx)
 
 JsImport() as $import where {
   $filename <: r".*src/.*",

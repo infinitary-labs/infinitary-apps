@@ -201,6 +201,10 @@ import XCTest
         let window = UIWindow(windowScene: scene)
         drawn = [:]
         PhoneDraws.heard = { self.drawn[$0, default: 0] += 1 }
+        #if targetEnvironment(simulator)
+        // The deck an earlier test in this launch drew is off the screen, and its hand would still answer.
+        PhoneDeckHand.taken = nil
+        #endif
         window.rootViewController = UIHostingController(rootView: NavigationStack {
             PhoneWorkspace(session: session, tasks: PhoneTasks(session: session), composer: MessageComposer(session: session))
         }.environment(appearance))

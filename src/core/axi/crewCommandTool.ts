@@ -426,7 +426,7 @@ function heldAnswer(held: HeldCommands, cwd: string): Answerer {
   };
   const names = new Set(held.tools.map((tool) => tool.name));
   const commands = table.commands.filter((def) => def.verbs.some(({ tool }) => names.has(tool)));
-  return async (words) => {
+  return async (words, signal) => {
     const [typed = "", ...argv] = words;
     const def = appToolCommandSpec(typed, table);
     const verb = def?.verbs.find((entry) => entry.verb === argv[0]);
@@ -454,7 +454,7 @@ function heldAnswer(held: HeldCommands, cwd: string): Answerer {
       async () => ({
         call: async (_verb, op, input) => ({
           kind: "answer" as const,
-          answer: await answerAppToolOp(grant, def.command, op, input, table),
+          answer: await answerAppToolOp(grant, def.command, op, input, table, signal),
         }),
       }),
       cwd,

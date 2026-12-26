@@ -477,7 +477,8 @@ A panel the captain has tapped in once starts sound on its later pages with no t
 A page hears only the pushes an iPhone's page hears (`PhonePanelRequest.pagePushes`), never the panel list's own, which `PanelsModel` alone reads.
 Only the height-capped Share preview keeps the default scroll bars.
 Their clients serve or refuse requests locally, so Safe Browsing is off.
-Only panels ask for their own hardware layer: a tall card body can exceed the largest texture.
+Only panels ask for their own hardware layer, which the frost copies: a card body has no limit on its height, and one taller than the GPU's largest texture fits no layer.
+Every WebView the app draws extends `ClippedWebView` ("Floating surfaces").
 Every WebView of the app shares one renderer process,
 and every page's client claims its end (`WebRenderer`),
 so a renderer Android ends never ends the app:
@@ -814,8 +815,10 @@ and whenever Android turns window blur off,
 they draw the solid panel the iPhone draws before iOS 26 (the captain's glass answer on INF-10335).
 The strip, the message box, the pager's pill and the notices blur the screen under them with Haze; a sheet blurs what lies behind its window with Android's window blur.
 A view cannot blur a `SurfaceView`'s pixels, so over the crew scene the scene's own pen blurs and tints the region under each floating surface, which then draws only its border.
-The frost draws the screen under it in an offscreen layer, where Android's GL renderer ends the app when it draws a WebView there itself through a scratch surface it cannot get: none when the WebView's part inside that layer is empty or taller than the GPU's largest texture.
-So every WebView reaches the frost from a layer of its own, which the frost copies: a card body from its card's rounded corners, a panel's page from the hardware layer `PanelPage` gives it.
+The frost draws the screen under it in an offscreen layer, where Android's OpenGL renderer ends the app when it draws a WebView there itself and none of the WebView shows in that layer: it asks for a scratch surface as large as the part that shows and draws into the one it did not get.
+So every WebView the app draws extends `ClippedWebView`, whose render node clips to its bounds, and the renderer skips one that does not show; Compose's `AndroidView` holder turns that clip off.
+The `web-view-frost` part draws each kind of WebView on that path on the emulator (`WebViewUnderFrostTest`).
+The frost copies a WebView from the WebView's own layer rather than drawing it again: a card body's from its card's rounded corners, a panel's page's from the hardware layer `PanelPage` gives it.
 A WebView taller than the GPU's largest texture fits no layer, so Home and Panels draw the solid panel while they keep a card body or a panel's page that tall (`PhoneGpu`).
 Both looks are pictured in the checks.
 A sheet that opens half way goes whole once the software keyboard comes up for a field in it (`PhoneSheet`), since the keyboard would otherwise cover its lower half; it stays whole when the keyboard leaves.

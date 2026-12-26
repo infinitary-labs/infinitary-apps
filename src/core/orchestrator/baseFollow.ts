@@ -1,11 +1,13 @@
 import type { BatchRecord } from "@shared/batches";
-import { endedBuiltOnVersions } from "../batches/branchVersions";
+import type { ChangeRecord, ChangeVersion } from "@shared/change";
+import { changeGoesInto, taskWorkBranch } from "@shared/workingBranch";
+import { endedBuiltOnVersions, recordedVersions } from "../batches/branchVersions";
 import { LEFT_OUT_WORDS } from "../batches/combine";
 import { builtOnVersions, versionsCarrying } from "../batches/line";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
-import { reviewDiffBase } from "../workspace/changeReading";
+import { defaultBranchName, reviewDiffBase } from "../workspace/changeReading";
 import { git } from "../workspace/git";
 
 /**
@@ -131,8 +133,16 @@ export function approvedBaseCandidates(
   ];
 }
 
-/** A version of a task's own change, as that task's change record keeps it. */
-type TaskVersion = { taskId: string; head: string };
+/** A version of another task under a head, on the change of that task that holds it. */
+type TaskVersion = { taskId: string; head: string; change: ChangeRecord };
+
+/** The projects as the task records name them, for where work goes and what their batches carried. */
+type Projects = {
+  get(repoId: string): { batch?: BatchRecord; workingBranch?: string | null } | undefined;
+};
+
+const approvedAt = ({ consent }: ChangeVersion): boolean =>
+  Boolean(consent?.click || consent?.direction || consent?.carried);
 
 /**
  * The versions of other tasks `head` holds that `beyond` does not, whether
@@ -142,33 +152,81 @@ type TaskVersion = { taskId: string; head: string };
  * under the head goes in with it, and never one that carries an earlier
  * version of this change, whose files it would hide. The one owner of that
  * reading: a repair's approved version (`stackedOnVersions`) and a change in
- * line (`unnamedBase`) are read by it alike. `movedOnto` names versions that
- * count too, whatever became of their task. It throws where git cannot read
- * the range.
+ * line (`unnamedBase`) are read by it alike. For the line, `movedOnto` names
+ * versions that count too, whatever became of their task, and what one of
+ * `batches` under the head carried is left out. It throws where git cannot
+ * read the range.
  */
 async function otherVersionsUnder(
   tasks: TaskService,
-  record: Pick<TaskRecord, "id"> & { repoId: string },
+  record: Pick<TaskRecord, "id" | "shape"> & { repoId: string },
   repoDir: string,
   head: string,
   beyond: string,
-  movedOnto: (version: TaskVersion) => Promise<boolean> = async () => false,
+  repos: Projects | undefined,
+  line: { movedOnto: (version: TaskVersion) => Promise<boolean>; batches: readonly string[] } = {
+    movedOnto: async () => false,
+    batches: [],
+  },
 ): Promise<TaskVersion[]> {
-  const listed = await git(repoDir, ["rev-list", `${head}^@`, `^${beyond}`]);
-  const commits = listed.split("\n").filter(Boolean);
-  const under = new Set(commits);
-  const own = (tasks.changeFor(record.id)?.versions ?? []).filter((version) =>
-    under.has(version.head),
-  );
+  const past = async (...held: string[]) =>
+    (await git(repoDir, ["rev-list", `${head}^@`, ...held.map((commit) => `^${commit}`)]))
+      .split("\n")
+      .filter(Boolean);
+  let commits = await past(beyond);
+  let under = new Set(commits);
+  // Only one the head holds: another may have carried a version the head sits on by itself.
+  const batches = line.batches.filter((version) => under.has(version));
+  if (batches.length) {
+    commits = await past(beyond, ...batches);
+    under = new Set(commits);
+  }
+  const { id, repoId } = record;
+  const found = tasks.changesAt(repoId, commits).filter(({ taskId }) => taskId !== id);
+  if (!found.length) return [];
+  const own = (tasks.changeFor(id)?.versions ?? []).filter((version) => under.has(version.head));
+  const destinationOf = (task: TaskRecord | typeof record, change?: ChangeRecord) =>
+    changeGoesInto(change ?? { base: null, handle: null }, () =>
+      taskWorkBranch(task, repos?.get(repoId), () => defaultBranchName(repoDir)),
+    );
+  const into =
+    (await destinationOf(record, changeHolding(tasks, record, head))) ??
+    (await destinationOf(record));
   const versions: TaskVersion[] = [];
-  for (const version of tasks.changesAt(record.repoId, commits)) {
-    if (version.taskId === record.id) continue;
-    if (!goesInByItself(tasks, version.taskId, version.head) && !(await movedOnto(version)))
-      continue;
-    const carried = await Promise.all(own.map((at) => holds(repoDir, version.head, at.head)));
+  for (const { taskId, head: at } of found) {
+    const change = changeHolding(tasks, { id: taskId, repoId }, at);
+    if (!change) continue;
+    const version = { taskId, head: at, change };
+    const counts =
+      (await goesInByItself(tasks, version, into, destinationOf)) ||
+      (await line.movedOnto(version));
+    if (!counts) continue;
+    const carried = await Promise.all(own.map((earlier) => holds(repoDir, at, earlier.head)));
     if (!carried.includes(true)) versions.push(version);
   }
   return versions;
+}
+
+/**
+ * The change of a task that puts its version `head` in: the task's own, or
+ * another's pull request at the version its merge approval covered. A task's
+ * record also keeps each pull request it only reviewed or named, whose work
+ * it never puts in.
+ */
+function changeHolding(
+  tasks: TaskService,
+  { id, repoId }: { id: string; repoId: string },
+  head: string,
+): ChangeRecord | undefined {
+  const own = tasks.changeFor(id);
+  if (own?.versions.some((version) => version.head === head)) return own;
+  return tasks
+    .changesFor(id)
+    .find(
+      (change) =>
+        change.repoId === repoId &&
+        change.versions.some((version) => version.head === head && approvedAt(version)),
+    );
 }
 
 /**
@@ -183,15 +241,17 @@ export async function stackedOnVersions(
   repoDir: string,
   approvedHead: string,
   newBase: string,
+  repos?: Projects,
 ): Promise<string[]> {
-  const { id, repoId } = record;
+  const { id, shape, repoId } = record;
   if (!repoId) return [];
   const versions = await otherVersionsUnder(
     tasks,
-    { id, repoId },
+    { id, shape, repoId },
     repoDir,
     approvedHead,
     newBase,
+    repos,
   ).catch(() => []);
   return [...new Set(versions.map((version) => version.head))];
 }
@@ -200,40 +260,54 @@ export async function stackedOnVersions(
  * The other task a change in line sits on though its own record names none,
  * and that task's branch: what the line then goes by as it goes by a recorded
  * base (docs/forge.md, "Batches of your own"). It is the nearest version its
- * branch holds and `workBranch` does not (`otherVersionsUnder`). Undefined for
- * a change whose record names its base, for none held, and for two held on
- * separate lines, since the line waits behind one task. Throws where git
- * cannot read the branch.
+ * branch holds and the branch work goes into does not (`otherVersionsUnder`).
+ * Undefined for a change whose record names its base, for none held, and for
+ * two held on separate lines, since the line waits behind one task. Throws
+ * where git cannot read the branch.
  */
 export async function unnamedBase(
   tasks: TaskService,
   record: TaskRecord,
   repoDir: string,
   head: string,
-  /** The ref this folder has the branch work goes into at. */
-  workBranch: string,
+  repos: Projects,
 ): Promise<{ after: string; base: string } | undefined> {
-  const { id, repoId } = record;
-  if (!repoId || record.shape?.built_on) return undefined;
+  const { id, shape, repoId } = record;
+  if (!repoId || shape?.built_on) return undefined;
   const bases = repairBases(record, head);
   const movedOnto = async (version: TaskVersion) => {
     for (const base of bases) if (await holds(repoDir, base, version.head)) return true;
     return false;
   };
-  const own = { id, repoId };
+  const project = repos.get(repoId);
+  // What a batch's version carried is `onBatch`'s and the combine's to judge.
+  const batches = [
+    ...(project?.batch ? recordedVersions(project.batch) : []),
+    ...(project?.batch?.endedVersions ?? []),
+  ].map((version) => version.head);
+  const workBranch = await reviewDiffBase(repoDir, undefined, project?.workingBranch);
   const held: TaskVersion[] = [];
-  for (const version of await otherVersionsUnder(tasks, own, repoDir, head, workBranch, movedOnto))
+  for (const version of await otherVersionsUnder(
+    tasks,
+    { id, shape, repoId },
+    repoDir,
+    head,
+    workBranch,
+    repos,
+    { movedOnto, batches },
+  ))
     if (await lineFollows(tasks, version, repoDir, head, movedOnto)) held.push(version);
   const nearest = await nearestOf(repoDir, [...new Set(held.map((version) => version.head))]);
-  const on = tasks.get(held.find((version) => version.head === nearest)?.taskId ?? "");
-  return on ? { after: on.id, base: on.branch } : undefined;
+  const on = held.find((version) => version.head === nearest);
+  return on ? { after: on.taskId, base: on.change.head.branch } : undefined;
 }
 
 /**
  * The bases that accepted repairs moved a change onto, on the approval that
  * covers `head`. A repair's paths are read from its new base, so the work
  * under one was never approved with this change: it stays another task's, also
- * once that task's approval ended or it closed without merging.
+ * once that task's approval ended, it closed without merging, or its change
+ * goes into another branch.
  */
 function repairBases(record: TaskRecord, head: string): string[] {
   const approval = record.delivery?.mergeAuthorization;
@@ -268,20 +342,32 @@ async function lineFollows(
 }
 
 /**
- * Whether `head` is a version of a task's own change that goes in, or went
- * in, on a merge approval of its own: one was given at any of its versions,
- * as each version's record keeps it after the approval ends, and the task did
- * not close without its work merging. A task that did may have handed its
- * work to the change built on it.
+ * Whether the change `version` is on goes into `into`, or went in, on a merge
+ * approval of its own: one was given at any of its versions, as each version's
+ * record keeps it after the approval ends, and the task did not close without
+ * its work merging. A task that did may have handed its work to the change
+ * built on it, and work that goes into another branch reaches `into` only with
+ * the change that holds it. A request stacked on another task's branch goes
+ * where that task's change does.
  */
-function goesInByItself(tasks: TaskService, taskId: string, head: string): boolean {
+async function goesInByItself(
+  tasks: TaskService,
+  { taskId, change }: TaskVersion,
+  into: string | undefined,
+  destinationOf: (task: TaskRecord, change?: ChangeRecord) => Promise<string | undefined>,
+): Promise<boolean> {
   const task = tasks.get(taskId);
-  if (!task || TaskGraph.closedUnmerged(task)) return false;
-  const versions = tasks.changeFor(taskId)?.versions ?? [];
-  return (
-    versions.some((version) => version.head === head) &&
-    versions.some(({ consent }) => consent?.click || consent?.direction || consent?.carried)
-  );
+  if (!task || TaskGraph.closedUnmerged(task) || !change.versions.some(approvedAt)) return false;
+  const passed = new Set<string>();
+  let goes = await destinationOf(task, change);
+  while (goes && goes !== into && !passed.has(goes)) {
+    passed.add(goes);
+    const under = tasks
+      .listLive()
+      .find((other) => other.repoId === change.repoId && other.branch === goes);
+    goes = under && (await destinationOf(under, tasks.changeFor(under.id)));
+  }
+  return goes === into;
 }
 
 /**

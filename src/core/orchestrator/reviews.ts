@@ -623,6 +623,7 @@ export class Reviews {
               builder.repoDir,
               approved.head,
               undecided.newBase,
+              this.options.repos,
             ),
             await workBranchRef(
               builder.repoDir,

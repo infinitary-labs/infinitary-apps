@@ -3,7 +3,7 @@ import type { CheckChangeInput, MergeRepairDeclaration } from "@shared/checkRepa
 import { checksThatRan } from "@shared/checkSnapshot";
 import { said } from "@shared/i18n/said";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
-import { branchWorkGoesInto } from "@shared/workingBranch";
+import { branchWorkGoesInto, changeGoesInto } from "@shared/workingBranch";
 import { appTool } from "../axi/appToolWords";
 import { type BatchPassedRefusal, NO_DECLARED_FIX_REFUSAL } from "../batches/batches";
 import { keepsHeldVersion } from "../batches/line";
@@ -362,6 +362,7 @@ export class CheckChangeTool {
             repo.path,
             approval.head,
             conflictRepair.newBase,
+            this.options.repos,
           ),
           ...(tip ? { workBranch: tip } : {}),
         }).catch(() => undefined);
@@ -419,6 +420,7 @@ export class CheckChangeTool {
               dir,
               approvedHead,
               conflictRepair.newBase,
+              this.options.repos,
             )
           : [];
       const workBranch =
@@ -840,9 +842,7 @@ export class CheckChangeTool {
         (item) =>
           item.repoId === repoId && item.head.branch === branch && item.handle?.number === prNumber,
       );
-    if (!change || change.base) return change?.base ?? undefined;
-    // A pushed branch with no request of its own goes where the task's work goes.
-    return prNumber === undefined ? this.context.workBranch(repo, forge, task) : undefined;
+    return change && changeGoesInto(change, () => this.context.workBranch(repo, forge, task));
   }
 
   private recordDetachedRepair(

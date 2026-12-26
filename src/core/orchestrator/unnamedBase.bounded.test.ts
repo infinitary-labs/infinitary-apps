@@ -1,4 +1,5 @@
 import { EMPTY_BATCH_RECORD } from "@shared/batches";
+import type { MergeReview } from "@shared/mergeReview";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { type BatchHostForge, standInGit } from "../../../tests/helpers/batchHost";
 import { AT, type Host, host, run, write } from "../../../tests/helpers/combineHost";
@@ -16,6 +17,8 @@ import { insertTask } from "../../../tests/helpers/prCiHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { combine, LEFT_OUT_WORDS } from "../batches/combine";
 import type { MergeAuthorization } from "../storage/taskRecordTypes";
+import type { TaskService } from "../tasks/taskService";
+import { unnamedBase } from "./baseFollow";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -23,7 +26,7 @@ vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// Integration budget (docs/test-cohorts.md): real git, up to 24 lines and batches to a test.
+// Integration budget (docs/test-cohorts.md): real git, up to 40 lines and batches to a test.
 vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 /**
@@ -33,16 +36,20 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
  * and left out as clashing with the commit that had merged them.
  *
  * As one rule: a change whose record names no base, on a branch that holds a version of another
- * task's own change that merges on an approval of its own, never goes into a batch with that task's
- * work. It goes as its own difference from that version once the version is merged or ahead of it in
- * the batch, waits in line while that task is open without that, and is left out, as one whose
- * record names that task is, when that task's version there or merged is another one or that task
- * closed unmerged while the change waited. Work with no approval of its own, or whose task had
- * closed unmerged before, goes in with the change that holds it (INF-17265's rule for a repair),
- * unless an accepted repair moved the change onto it: that repair's paths are read from there, so
- * the change's approval never covered the work under it. An approval that ends while the change
- * waits, or in a formed batch, keeps the change waiting too: INF-18671, which lets such a repair be
- * accepted, reads the other task's approval only then and leaves what ends later to this rule.
+ * task's change that merges into the same branch on an approval of its own, never goes into a batch
+ * with that task's work, with two exceptions docs/forge.md names: a branch that holds two tasks'
+ * versions on separate lines, and one on the version of a task whose merge leaves it open. It goes
+ * as its own difference from that version once the version is merged or ahead of it in the batch,
+ * waits in line while that task is open without that, and is left out, as one whose record names
+ * that task is, when that task's version there or merged is another one or that task closed
+ * unmerged while the change waited. Work with no approval of its own, that goes into another branch,
+ * or whose task had closed unmerged before goes in with the change that holds it (INF-17265's rule
+ * for a repair), unless an accepted repair moved the change onto it: that repair's paths are read
+ * from there, so the change's approval never covered the work under it. A pull request a task only
+ * reviewed is no change of that task's. An approval given or ended while the change waits, or ended
+ * in a formed batch, counts too: INF-18671, which lets such a repair be accepted, reads the other
+ * task's approval only then and leaves what ends later to this rule. What the default branch made
+ * of its own lines since is never undone, whichever of its commits the branch took in.
  *
  * Bounded check: every branch start below, for every state of the other task, for a change that
  * joins the line now and for one an earlier build saved there, through the app's own wiring, task
@@ -71,17 +78,52 @@ const STATES = [
   "approved and in line ahead of it",
   "approved and in line after it",
   "approved and out of the line",
+  "approved while the change waited, out of the line",
+  "approved and out of the line, with the third task's request stacked on its branch",
+  "approved as the outside pull request its task reviewed, out of the line",
+  "approved for another branch",
+  "approved for another branch, and a repair moved the change onto it",
   "its approval ended",
   "its approval ended while the change waited",
   "its approval ended once the batch had formed",
   "merged",
+  "merged, with a receipt that names no commit",
   "closed unmerged before",
   "closed unmerged after a repair moved the change onto it, before the change was in line",
   "closed unmerged while the change waited",
   "never approved",
   "never approved, and a repair moved the change onto it",
+  "only a pull request its task reviewed, and a repair moved the change onto it",
 ] as const;
 type State = (typeof STATES)[number];
+
+/** What the rule makes of the other task's work under a change, in each state. */
+const BECOMES: Record<
+  State,
+  "ahead of it" | "waited for" | "merged" | "dropped since" | "part of the change"
+> = {
+  "approved and in line ahead of it": "ahead of it",
+  "approved and in line after it": "ahead of it",
+  "approved and out of the line": "waited for",
+  "approved while the change waited, out of the line": "waited for",
+  "approved and out of the line, with the third task's request stacked on its branch": "waited for",
+  "approved as the outside pull request its task reviewed, out of the line": "waited for",
+  "approved for another branch": "part of the change",
+  "approved for another branch, and a repair moved the change onto it": "waited for",
+  "its approval ended": "waited for",
+  "its approval ended while the change waited": "waited for",
+  "its approval ended once the batch had formed": "waited for",
+  merged: "merged",
+  "merged, with a receipt that names no commit": "merged",
+  "closed unmerged before": "part of the change",
+  "closed unmerged after a repair moved the change onto it, before the change was in line":
+    "dropped since",
+  "closed unmerged while the change waited": "dropped since",
+  "never approved": "part of the change",
+  "never approved, and a repair moved the change onto it": "waited for",
+  "only a pull request its task reviewed, and a repair moved the change onto it":
+    "part of the change",
+};
 
 /** A change that joins the line now, and one an earlier build saved there with no base. */
 const JOINED = ["now", "saved by an earlier build"] as const;
@@ -101,34 +143,48 @@ type Project = {
 
 const slug = (start: Start) => `fm/task-${LEGEND.id}-${STARTS.indexOf(start)}`;
 
-/** The project where it lives, with the other task's work merged and changed since, or not merged. */
+/** A line of the default branch's own that a branch brought up to date with it took in. */
+const ROWS = {
+  start: "export const rows = ['date', 'total'];\n",
+  takenIn: "export const rows = ['date', 'zone'];\n",
+  changedAgain: "export const rows = ['date', 'zone', 'sum'];\n",
+};
+
+/**
+ * The project where it lives, with the other task's work merged and its line changed since, or not
+ * merged. Since a branch took it in, the default branch changed a line of its own again in the one
+ * and took it out again in the other.
+ */
 function project(merged: boolean): Project {
   const at = host();
   run(at.home, "config", `url.${at.bare}.insteadOf`, "https://github.com/acme/meter.git");
   const start = run(at.home, "rev-parse", "origin/main");
-  const commit = (from: string, path: string, text: string, onto?: string) => {
+  const commit = (from: string, files: Record<string, string>, onto?: string) => {
     run(at.work, "checkout", "--quiet", "--detach", from);
     if (onto) run(at.work, "merge", "--quiet", "--no-edit", "-X", "theirs", onto);
-    write(at.work, path, text);
+    for (const [path, text] of Object.entries(files)) write(at.work, path, text);
     run(at.work, "add", "-A");
-    run(at.work, "commit", "--quiet", "-m", `wip: write ${path}`);
+    run(at.work, "commit", "--quiet", "-m", `wip: write ${Object.keys(files).join(" and ")}`);
     return run(at.work, "rev-parse", "HEAD");
   };
   const push = (head: string, branch: string) => {
     run(at.work, "push", "--quiet", "--force", "origin", `${head}:refs/heads/${branch}`);
     return head;
   };
-  const first = commit(start, "src/parser.ts", FIRST);
-  const approved = push(commit(start, "src/parser.ts", APPROVED), branchOf(PARSER));
+  const first = commit(start, { "src/parser.ts": FIRST });
+  const approved = push(commit(start, { "src/parser.ts": APPROVED }), branchOf(PARSER));
   const third = push(
-    commit(approved, "src/export.ts", "export const csv = 1;\n"),
+    commit(approved, { "src/export.ts": "export const csv = 1;\n" }),
     branchOf(EXPORT),
   );
-  const moved = commit(start, "src/report.ts", "export const rows = ['date', 'zone'];\n");
-  const landed = merged ? commit(moved, "src/parser.ts", APPROVED) : moved;
+  const moved = commit(start, { "src/report.ts": ROWS.takenIn });
+  const landed = merged ? commit(moved, { "src/parser.ts": APPROVED }) : moved;
   // What a branch brought up to date after the landing holds, and what the default branch is now.
-  const later = merged ? commit(landed, "src/parser.ts", LATER) : landed;
-  push(merged ? commit(later, "src/parser.ts", NOW) : later, "main");
+  const later = merged ? commit(landed, { "src/parser.ts": LATER }) : landed;
+  const now = merged
+    ? { "src/parser.ts": NOW, "src/report.ts": ROWS.changedAgain }
+    : { "src/report.ts": ROWS.start };
+  push(commit(later, now), "main");
   run(at.home, "fetch", "--quiet", "origin");
   const from: Record<Start, [string, string?]> = {
     "the default branch": [later],
@@ -140,11 +196,15 @@ function project(merged: boolean): Project {
   const heads = Object.fromEntries(
     STARTS.map((name) => {
       const [on, onto] = from[name];
-      return [name, push(commit(on, "src/panel.ts", "export const p = 1;\n", onto), slug(name))];
+      const panel = { "src/panel.ts": "export const p = 1;\n" };
+      return [name, push(commit(on, panel, onto), slug(name))];
     }),
   ) as Record<Start, string>;
   return { at, first, approved, third, landed, later, heads };
 }
+
+const STACKED: State =
+  "approved and out of the line, with the third task's request stacked on its branch";
 
 type Outcome = {
   /** The batch's changes in order, each with the files its commit changes. */
@@ -160,15 +220,16 @@ const nothing: Outcome = { batch: [], leftOut: [], waits: [] };
 
 /** What the rule says, worked out from what each branch holds and what became of the other task. */
 function expected({ first, approved }: Project, start: Start, state: State): Outcome {
-  const inLine = state.startsWith("approved and in line");
-  const waiting =
-    state === "approved and out of the line" ||
-    state.startsWith("its approval ended") ||
-    state === "never approved, and a repair moved the change onto it";
-  const itsOwn = state === "never approved" || state === "closed unmerged before";
-  const droppedSince =
-    state === "closed unmerged while the change waited" ||
-    state.startsWith("closed unmerged after a repair");
+  const becomes =
+    // The reviewed pull request's approval covered the approved version alone.
+    start === "an earlier pushed version" &&
+    state === "approved as the outside pull request its task reviewed, out of the line"
+      ? "part of the change"
+      : BECOMES[state];
+  const inLine = becomes === "ahead of it";
+  const waiting = becomes === "waited for";
+  const itsOwn = becomes === "part of the change";
+  const droppedSince = becomes === "dropped since";
   if (start === "the default branch") {
     if (!inLine) return { ...nothing, batch: [OWN] };
     const batch = state === "approved and in line ahead of it" ? [OTHER, OWN] : [OWN, OTHER];
@@ -176,6 +237,12 @@ function expected({ first, approved }: Project, start: Start, state: State): Out
   }
   if (start === "a third task's version, built on the approved version") {
     if (inLine) return { ...nothing, batch: [OTHER, THIRD, OWN] };
+    if (state === STACKED)
+      return {
+        batch: [],
+        leftOut: [`export: ${LEFT_OUT_WORDS.stacked(branchOf(PARSER))}`],
+        waits: ["panel behind export"],
+      };
     if (waiting) return { ...nothing, waits: ["export behind parser", "panel behind parser"] };
     if (itsOwn) return { ...nothing, batch: ["export: src/export.ts src/parser.ts", OWN] };
     if (droppedSince)
@@ -200,6 +267,45 @@ function expected({ first, approved }: Project, start: Start, state: State): Out
   return start === "an earlier pushed version"
     ? { ...nothing, batch: ahead, leftOut: [`panel: ${LEFT_OUT_WORDS.behindBase(approved)}`] }
     : { ...nothing, batch: [...ahead, OWN] };
+}
+
+/** The other task reviews an outside pull request at `headSha`, whose versions its record keeps as that one's. */
+function reviewed(tasks: TaskService, headSha: string, approved: boolean): void {
+  const review: MergeReview = {
+    id: "review-12",
+    kind: "github",
+    host: "github.com",
+    owner: "acme",
+    name: "meter",
+    number: 12,
+    headSha,
+    headRepo: "lin/meter",
+    base: "main",
+    branch: "patch-1",
+    method: "merge",
+    title: PARSER.title,
+    at: 1,
+  };
+  const { target } = approvalOf(PARSER);
+  seedDelivery(tasks, PARSER.id, {
+    mode: "direct-pr",
+    mergeReviews: [review],
+    checkTarget: review,
+    prNumber: 12,
+    prBase: "main",
+    headSha,
+    ...(approved
+      ? {
+          mergeAuthorization: approvalOf(
+            { ...PARSER, head: headSha },
+            {
+              review,
+              target: { ...target, branch: "patch-1", prNumber: 12 },
+            },
+          ),
+        }
+      : {}),
+  });
 }
 
 async function outcome(
@@ -252,15 +358,32 @@ async function outcome(
     ],
   });
   const moved = state.includes("a repair moved the change onto it");
-  task({ ...parser, head: first }, branchOf(PARSER));
+  const outside = state.includes("pull request its task reviewed");
+  insertTask(at.tasks, {
+    id: PARSER.id,
+    repoId: REPO,
+    branch: branchOf(PARSER),
+    ...(state.startsWith("approved for another branch")
+      ? { shape: { kind: "implement", into: "release/2" } }
+      : {}),
+  });
   const consent: Record<State, Partial<MergeAuthorization> | undefined> = {
     "approved and in line ahead of it": {},
     "approved and in line after it": {},
     "approved and out of the line": {},
+    "approved while the change waited, out of the line": undefined,
+    "approved and out of the line, with the third task's request stacked on its branch": {},
+    "approved as the outside pull request its task reviewed, out of the line": {},
+    "approved for another branch": {},
+    "approved for another branch, and a repair moved the change onto it": {},
     "its approval ended": { status: "revoked" },
     "its approval ended while the change waited": {},
     "its approval ended once the batch had formed": {},
     merged: { status: "consumed", receipt: { head: approved, sha: landed, at: 5 } },
+    "merged, with a receipt that names no commit": {
+      status: "consumed",
+      receipt: { head: approved, at: 5 },
+    },
     "closed unmerged before": { status: "revoked" },
     "closed unmerged after a repair moved the change onto it, before the change was in line": {
       status: "revoked",
@@ -268,9 +391,16 @@ async function outcome(
     "closed unmerged while the change waited": {},
     "never approved": undefined,
     "never approved, and a repair moved the change onto it": undefined,
+    "only a pull request its task reviewed, and a repair moved the change onto it": undefined,
   };
-  pushed(parser, branchOf(PARSER), consent[state]);
-  if (state === "merged")
+  if (outside) {
+    reviewed(at.tasks, first, false);
+    reviewed(at.tasks, approved, consent[state] !== undefined);
+  } else {
+    pushed({ ...parser, head: first }, branchOf(PARSER));
+    pushed(parser, branchOf(PARSER), consent[state]);
+  }
+  if (BECOMES[state] === "merged")
     at.tasks.close(PARSER.id, { status: "done", reason: "merged", actor: "host" });
   if (state === "closed unmerged before" || state.startsWith("closed unmerged after a repair"))
     at.tasks.close(PARSER.id, { status: "dropped", reason: "cancelled", actor: "captain" });
@@ -296,7 +426,10 @@ async function outcome(
   if (start === "a third task's version, built on the approved version") {
     const csv = { ...EXPORT, head: third };
     task(csv, branchOf(EXPORT), moved ? movedOnto(approved, csv.head) : {});
-    line.push(inLine(csv, branchOf(EXPORT), 4));
+    const stacked = state === STACKED ? { number: 21, base: branchOf(PARSER) } : {};
+    if (stacked.number)
+      seedDelivery(at.tasks, csv.id, { prNumber: stacked.number, prBase: stacked.base });
+    line.push({ ...inLine(csv, branchOf(EXPORT), 4), ...stacked });
   }
   const endsLater = state === "its approval ended while the change waited";
   const endsInBatch = state === "its approval ended once the batch had formed";
@@ -310,6 +443,8 @@ async function outcome(
     at.restart();
   }
   await at.pass();
+  if (state === "approved while the change waited, out of the line")
+    pushed(parser, branchOf(PARSER), {});
   if (endsLater) pushed(parser, branchOf(PARSER), { status: "revoked" });
   if (state === "closed unmerged while the change waited") {
     pushed(parser, branchOf(PARSER), { status: "revoked" });
@@ -354,18 +489,79 @@ beforeAll(() => {
 });
 
 describe("a change whose record names no base, moved onto another task's version", () => {
-  it.each(STARTS)("never goes in with that task's work, built on %s", async (start) => {
-    const seen: string[] = [];
+  it.each(STARTS)("goes in, waits or is left out by the rule, built on %s", async (start) => {
     const wrong: { state: State; joined: string; got: Outcome; rule: Outcome }[] = [];
     for (const state of STATES)
       for (const joined of JOINED) {
-        const at = state === "merged" ? projects.merged : projects.unmerged;
+        const at = BECOMES[state] === "merged" ? projects.merged : projects.unmerged;
         const got = await outcome(at, start, state, joined);
         const rule = expected(at, start, state);
         if (JSON.stringify(got) !== JSON.stringify(rule)) wrong.push({ state, joined, got, rule });
-        seen.push(`${state} / ${joined}`);
       }
     expect(wrong).toEqual([]);
-    expect(new Set(seen).size).toBe(STATES.length * JOINED.length);
   });
+
+  /**
+   * Intent: the independent review's finding on INF-18663: a batch carries an outside pull request's
+   * own commits, and what a batch's version under a change carried is the rules' for a change rebuilt
+   * on one (docs/forge.md, "A change rebuilt while it waits"), never a wait behind that request's task.
+   */
+  it("leaves what a batch's version under it carried to the rules for a change rebuilt on one", async () => {
+    const { at: lives, approved } = projects.unmerged;
+    const at = home(standInGit, { path: lives.home, startsAt: AT });
+    run(lives.work, "checkout", "--quiet", "--detach", "origin/main");
+    run(lives.work, "merge", "--quiet", "--no-ff", "--no-edit", approved);
+    const batch = run(lives.work, "rev-parse", "HEAD");
+    write(lives.work, "src/panel.ts", "export const p = 1;\n");
+    run(lives.work, "add", "-A");
+    run(lives.work, "commit", "--quiet", "-m", "wip: write the panel");
+    const head = run(lives.work, "rev-parse", "HEAD");
+    run(lives.home, "fetch", "--quiet", lives.work, head);
+    insertTask(at.tasks, { id: PARSER.id, repoId: REPO, branch: branchOf(PARSER) });
+    reviewed(at.tasks, approved, true);
+    insertTask(at.tasks, { id: LEGEND.id, repoId: REPO, branch: branchOf(LEGEND) });
+    const record = at.tasks.get(LEGEND.id);
+    if (!record) throw new Error("the change's task was seeded");
+    const sitsOn = () => unnamedBase(at.tasks, record, lives.home, head, at.repos);
+
+    expect(await sitsOn()).toEqual({ after: PARSER.id, base: "patch-1" });
+    at.repos.recordBatch(REPO, {
+      ...EMPTY_BATCH_RECORD,
+      endedVersions: [{ head: batch, at: AT, tasks: [] }],
+    });
+    expect(await sitsOn()).toBeUndefined();
+  });
+});
+
+/**
+ * Intent: the independent review's finding on INF-18663: one waiting change whose branch keeps
+ * timing out must not stop the open batch from being followed and merged, while no batch forms with
+ * that change until what it sits on is known.
+ */
+it("follows the open batch, and forms none, while what a waiting change sits on cannot be read in time", async () => {
+  const timedOut = Object.assign(new Error("git took too long"), { killed: true });
+  let answers = false;
+  const at = home((forge) => ({
+    ...standInGit(forge),
+    unnamedBase: async (change) => {
+      if (change.taskId === EXPORT.id && !answers) throw timedOut;
+      return undefined;
+    },
+  }));
+  at.approve(PARSER);
+  await at.pass();
+  expect(at.members()).toEqual([PARSER.id]);
+  at.approve(EXPORT);
+  await at.pass();
+  at.forge.report([{ name: "build", state: "success" }], "clean");
+  await at.pass();
+  await at.pass();
+
+  expect(at.forge.batch?.merged).toBe(true);
+  expect(at.members()).toBeUndefined();
+  expect(at.record().line.map((change) => change.taskId)).toEqual([EXPORT.id]);
+
+  answers = true;
+  await at.pass();
+  expect(at.members()).toEqual([EXPORT.id]);
 });

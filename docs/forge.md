@@ -1825,9 +1825,17 @@ A crew commit uses the executing computer’s explicit identity for the task bra
 The scratch commits the combine writes only to compute a change's own difference, which never reach the batch branch, carry the app's own identity (`APP_GIT_IDENTITY`, docs/infinitary-rename.md).
 A change built on another task's approved version that has not merged (docs/task-graph.md, "A part that starts at approval") names that task as `after` and its branch as `base` when its approval puts it in line (`ChangeMerge.mergeInBatch`).
 A crewmate may also move its branch onto another task's version by itself, and then no record names that base (INF-18663).
-So each pass, and each combine before it orders the line, reads what every change in line that names no base sits on (`UnnamedBases.mark`):
-the nearest version of another task's own change that its branch holds and the branch work goes into does not,
-where that work goes in on an approval of its own (`unnamedBase`).
+So each combine that takes changes from the line first reads what every change there that names no base sits on (`UnnamedBases.mark`):
+the nearest version of another task's change that its branch holds and the branch work goes into does not,
+where that work goes in on an approval of its own, into the branch this change goes into (`unnamedBase`).
+That change is the task's own, or another's pull request at the version its merge approval covered, never one the task only reviewed.
+One going into another branch never reaches this one by itself, so its work stays with the change that carries it,
+unless that branch belongs to a request that itself goes into this change's branch.
+What a batch's version under the change's branch carried is left to the rules for a change rebuilt on one, below.
+Each pass reads it too, so a change's place names the task it waits for.
+A pass asks again about a change found to sit on nothing only once the line or the open batch changes,
+and goes on without an answer that timed out, so the open batch is still followed and merged;
+a combine reads every such change again, and one read that times out ends it before a batch forms.
 A repair's approved version is read by the same owner (`otherVersionsUnder`; docs/delivery-rigor.md, "Repairs").
 The change is then marked with that task and its branch, as one whose record names them is, and every rule below holds for it.
 A branch that holds the commit that landed that task was brought up to date with it and goes as a change of its own.
@@ -1853,7 +1861,18 @@ This change still goes right behind it, and ahead of it only when nothing else i
 When changes each wait only on another change that is also waiting, so none of them can go, each gets a left-out note naming that loop, such as "Waits on INF-11400, which waits on this change" (`lineLoops`).
 They stay in line.
 The batch check and the Batches panel show that note instead of waiting with no word, and once the loop breaks they go in the next batch.
-Once that task has merged, which spends its approval, it goes as a change of its own, checked against the approved version that merged, and carries only its own difference from that version, so later commits on the default branch that touch the same lines clash only where its own commits do (`combine`); a branch brought up to date with the default branch instead, holding neither that version nor any other pushed version of that task, goes whole once it holds the default branch's commit that landed that task, read from the merge's receipt, and is otherwise left out as built on an earlier version (`CombineInput.mergedBase`).
+Once that task has merged,
+which spends its approval,
+it goes as a change of its own,
+checked against the approved version that merged,
+and carries only its own difference from that version,
+so later commits on the default branch that touch the same lines clash only where its own commits do (`combine`),
+and commits its branch took in from the default branch since that version are never its own (`holdingBase`);
+a branch brought up to date with the default branch instead,
+holding neither that version nor any other pushed version of that task,
+goes whole once it holds the default branch's commit that landed that task,
+read from the merge's receipt,
+and is otherwise left out as built on an earlier version (`CombineInput.mergedBase`).
 When the receipt names no such commit, or this clone cannot read it, the default branch's own history stands in for it: the branch goes whole once it holds a commit on the default branch's first-parent line, after that version's own base, that already holds that version's work, which this clone reads once any combine fetched that version; each commit is read in turn, so a later commit that changed the same lines does not hide it (`landedUnder`).
 A version that was itself built on a batch's version also holds that batch's other changes, which the default branch took as new commits, so it may be held whole by none.
 Its own work is therefore looked for first:

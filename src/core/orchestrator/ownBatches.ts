@@ -17,7 +17,6 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
-import { reviewDiffBase } from "../workspace/changeReading";
 import { unnamedBase } from "./baseFollow";
 import { approvalReview, batchTakes } from "./batchMembership";
 import type { ChangePresentations } from "./changePresentations";
@@ -242,8 +241,7 @@ export function createOwnBatches(owners: {
       const { branch, head } = change;
       if (!(await headHere({ repoDir, branch, head, ...(origin ? { remote: origin } : {}) })))
         return null;
-      const into = await reviewDiffBase(repoDir, undefined, repo.workingBranch);
-      return unnamedBase(tasks, record, repoDir, head, into);
+      return unnamedBase(tasks, record, repoDir, head, owners.repos);
     },
     unmergedBase: (change) => {
       const recorded = tasks.graph.unmergedBuiltOn(tasks.get(change.taskId));

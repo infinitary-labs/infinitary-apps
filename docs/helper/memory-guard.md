@@ -10,8 +10,7 @@ which stays down until someone opens it again (#759).
   At startup the app asks the system's systemd which limits `user@<uid>.service` and the slices above it carry,
   and gives `infinitary-crew.slice` two fifths of the lowest: 20% under Ubuntu's 50% (`watchCrewPressure`, `src/core/crewGroups.ts`).
   There systemd-oomd can pick only a crew program, and it then waits 15 seconds before it acts again, while the pressure falls.
-- **Why two fifths and not just lower.**
-  systemd-oomd acts on a group after 20 seconds above its limit,
+- **Why two fifths and not just lower.** systemd-oomd acts on a group after 20 seconds above its limit,
   but skips a group whose memory the kernel last scanned over 30 seconds ago.
   The kernel stops scanning a runaway within seconds of its swap share filling,
   so the crew's pressure has 10 seconds from then to pass its limit,

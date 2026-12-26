@@ -131,15 +131,48 @@ export function approvedBaseCandidates(
   ];
 }
 
+/** A version of a task's own change, as that task's change record keeps it. */
+type TaskVersion = { taskId: string; head: string };
+
 /**
- * The versions of other tasks an approved head holds that `newBase` does
- * not, whether or not the change's own record names one: a crewmate may move
- * its branch onto another task's version by itself (INF-17102). Only a
- * version of work that goes in by itself counts (`goesInByItself`), since
- * any other work under the approved head goes in with it, and never one that
- * carries an earlier version of this change, whose files it would hide. None
- * when git cannot read the range: the approved change is then read from the
- * recorded candidates alone, which asks for more paths, never fewer.
+ * The versions of other tasks `head` holds that `beyond` does not, whether
+ * or not the change's own record names one: a crewmate may move its branch
+ * onto another task's version by itself (INF-17102). Only a version of work
+ * that goes in by itself counts (`goesInByItself`), since any other work
+ * under the head goes in with it, and never one that carries an earlier
+ * version of this change, whose files it would hide. The one owner of that
+ * reading: a repair's approved version (`stackedOnVersions`) and a change in
+ * line (`unnamedBase`) are read by it alike. It throws where git cannot read
+ * the range.
+ */
+async function otherVersionsUnder(
+  tasks: TaskService,
+  record: Pick<TaskRecord, "id"> & { repoId: string },
+  repoDir: string,
+  head: string,
+  beyond: string,
+): Promise<TaskVersion[]> {
+  const listed = await git(repoDir, ["rev-list", `${head}^@`, `^${beyond}`]);
+  const commits = listed.split("\n").filter(Boolean);
+  const under = new Set(commits);
+  const own = (tasks.changeFor(record.id)?.versions ?? []).filter((version) =>
+    under.has(version.head),
+  );
+  const versions: TaskVersion[] = [];
+  for (const version of tasks.changesAt(record.repoId, commits)) {
+    if (version.taskId === record.id || !goesInByItself(tasks, version.taskId, version.head))
+      continue;
+    const carried = await Promise.all(own.map((at) => holds(repoDir, version.head, at.head)));
+    if (!carried.includes(true)) versions.push(version);
+  }
+  return versions;
+}
+
+/**
+ * The versions of other tasks an approved head holds that `newBase` does not
+ * (`otherVersionsUnder`). None when git cannot read the range: the approved
+ * change is then read from the recorded candidates alone, which asks for more
+ * paths, never fewer.
  */
 export async function stackedOnVersions(
   tasks: TaskService,
@@ -148,21 +181,65 @@ export async function stackedOnVersions(
   approvedHead: string,
   newBase: string,
 ): Promise<string[]> {
-  if (!record.repoId) return [];
-  const listed = await git(repoDir, ["rev-list", `${approvedHead}^@`, `^${newBase}`]).catch(
-    () => "",
-  );
-  const commits = listed.split("\n").filter(Boolean);
-  const under = new Set(commits);
-  const own = (tasks.changeFor(record.id)?.versions ?? []).filter(({ head }) => under.has(head));
-  const versions = new Set<string>();
-  for (const { taskId, head } of tasks.changesAt(record.repoId, commits)) {
-    if (taskId === record.id || versions.has(head) || !goesInByItself(tasks, taskId, head))
-      continue;
-    const carried = await Promise.all(own.map((version) => holds(repoDir, head, version.head)));
-    if (!carried.includes(true)) versions.add(head);
-  }
-  return [...versions];
+  const { id, repoId } = record;
+  if (!repoId) return [];
+  const versions = await otherVersionsUnder(
+    tasks,
+    { id, repoId },
+    repoDir,
+    approvedHead,
+    newBase,
+  ).catch(() => []);
+  return [...new Set(versions.map((version) => version.head))];
+}
+
+/**
+ * The other task a change in line sits on though its own record names none,
+ * and that task's branch: what the line then goes by as it goes by a recorded
+ * base (docs/forge.md, "Batches of your own"). It is the nearest version its
+ * branch holds and `workBranch` does not (`otherVersionsUnder`). Undefined for
+ * a change whose record names its base, for none held, and for two held on
+ * separate lines, since the line waits behind one task. Throws where git
+ * cannot read the branch.
+ */
+export async function unnamedBase(
+  tasks: TaskService,
+  record: TaskRecord,
+  repoDir: string,
+  head: string,
+  /** The ref this folder has the branch work goes into at. */
+  workBranch: string,
+): Promise<{ after: string; base: string } | undefined> {
+  const { id, repoId } = record;
+  if (!repoId || record.shape?.built_on) return undefined;
+  const held: TaskVersion[] = [];
+  for (const version of await otherVersionsUnder(tasks, { id, repoId }, repoDir, head, workBranch))
+    if (await lineFollows(tasks, version.taskId, repoDir, head)) held.push(version);
+  const nearest = await nearestOf(repoDir, [...new Set(held.map((version) => version.head))]);
+  const on = tasks.get(held.find((version) => version.head === nearest)?.taskId ?? "");
+  return on ? { after: on.id, base: on.branch } : undefined;
+}
+
+/**
+ * Whether the line can follow `taskId` as the base of a change at `head`: the
+ * task is open and its merge closes it, since the line waits for a task to
+ * close, or it closed by a merge whose commit on the branch work goes into
+ * `head` does not hold. A branch that holds that commit was brought up to date
+ * with it, so its own difference is already the one from that branch.
+ */
+async function lineFollows(
+  tasks: TaskService,
+  taskId: string,
+  repoDir: string,
+  head: string,
+): Promise<boolean> {
+  const task = tasks.get(taskId);
+  if (!task) return false;
+  const approval = task.delivery?.mergeAuthorization;
+  if (!TaskService.isClosed(task)) return approval?.after !== "continue";
+  if (TaskGraph.mergedAt(task) === undefined) return false;
+  const landed = approval?.receipt?.sha;
+  return !landed || (await holds(repoDir, head, landed)) !== true;
 }
 
 /**
@@ -245,14 +322,22 @@ async function nearestHeld(
   // batches name hundreds, and a git process for each would hold the declaration up.
   const added = new Set((await git(repoDir, ["rev-list", head, `^${from}`])).split("\n"));
   const held = [from, ...candidates.filter((sha) => added.has(sha))];
-  for (const sha of held) {
+  return (await nearestOf(repoDir, held)) ?? from;
+}
+
+/** The one of `versions` which each of the others is an ancestor of; undefined when none is. */
+async function nearestOf(
+  repoDir: string,
+  versions: readonly string[],
+): Promise<string | undefined> {
+  for (const sha of versions) {
     let nearest = true;
-    for (const other of held)
+    for (const other of versions)
       if (other !== sha && !(await holds(repoDir, sha, other))) {
         nearest = false;
         break;
       }
     if (nearest) return sha;
   }
-  return from;
+  return undefined;
 }

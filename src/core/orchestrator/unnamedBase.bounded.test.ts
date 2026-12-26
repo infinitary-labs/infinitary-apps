@@ -1,7 +1,7 @@
 import { EMPTY_BATCH_RECORD } from "@shared/batches";
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { standInGit } from "../../../tests/helpers/batchHost";
-import { type Host, host, run, write } from "../../../tests/helpers/combineHost";
+import { type BatchHostForge, standInGit } from "../../../tests/helpers/batchHost";
+import { AT, type Host, host, run, write } from "../../../tests/helpers/combineHost";
 import {
   approvalOf,
   branchOf,
@@ -46,7 +46,7 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
  */
 
 /** The other task's approved version, and what the default branch made of the same line later. */
-const FIRST = "export const parse = (text: string) => new Date(`${text}Z`);\n";
+const FIRST = "export const parse = (text: string) => new Date(text.concat('Z'));\n";
 const APPROVED = "export const parse = (text: string) => new Date(text + 'Z');\n";
 const LATER = "export const parse = (text: string) => zoned(text);\n";
 const NOW = "export const parse = (text: string) => zoned(text.trim());\n";
@@ -95,7 +95,7 @@ function project(merged: boolean): Project {
   const start = run(at.home, "rev-parse", "origin/main");
   const commit = (from: string, path: string, text: string, onto?: string) => {
     run(at.work, "checkout", "--quiet", "--detach", from);
-    if (onto) run(at.work, "merge", "--quiet", "--no-edit", onto);
+    if (onto) run(at.work, "merge", "--quiet", "--no-edit", "-X", "theirs", onto);
     write(at.work, path, text);
     run(at.work, "add", "-A");
     run(at.work, "commit", "--quiet", "-m", `wip: write ${path}`);
@@ -159,8 +159,7 @@ function expected({ first, approved }: Project, start: Start, state: State): Out
   if (start === "a third task's version, built on the approved version") {
     if (inLine) return { ...nothing, batch: [OTHER, THIRD, OWN] };
     if (waiting) return { ...nothing, waits: ["export behind parser", "panel behind parser"] };
-    if (itsOwn)
-      return { ...nothing, batch: ["export: src/export.ts src/parser.ts", OWN] };
+    if (itsOwn) return { ...nothing, batch: ["export: src/export.ts src/parser.ts", OWN] };
     if (droppedSince)
       return {
         batch: [],
@@ -172,8 +171,7 @@ function expected({ first, approved }: Project, start: Start, state: State): Out
   const held = start === "an earlier pushed version" ? first : approved;
   if (waiting) return { ...nothing, waits: ["panel behind parser"] };
   if (itsOwn) return { ...nothing, batch: ["panel: src/panel.ts src/parser.ts"] };
-  if (droppedSince)
-    return { ...nothing, leftOut: [`panel: ${LEFT_OUT_WORDS.baseClosed(held)}`] };
+  if (droppedSince) return { ...nothing, leftOut: [`panel: ${LEFT_OUT_WORDS.baseClosed(held)}`] };
   const ahead = inLine ? [OTHER] : [];
   return start === "an earlier pushed version"
     ? { ...nothing, batch: ahead, leftOut: [`panel: ${LEFT_OUT_WORDS.behindBase(approved)}`] }
@@ -186,7 +184,12 @@ async function outcome(
   state: State,
   joined: (typeof JOINED)[number],
 ): Promise<Outcome> {
-  const at = home((forge) => ({ ...standInGit(forge), combine }), { path: repo });
+  const git = (forge: BatchHostForge) => {
+    // The app's own reading of what a branch sits on, in place of the stand-in's.
+    const { unnamedBase: _none, ...standIn } = standInGit(forge);
+    return { ...standIn, combine };
+  };
+  const at = home(git, { path: repo, startsAt: AT });
   const batches = () => at.batches();
   await batches().control(REPO, { control: "pause" });
   const parser = { ...PARSER, head: approved };
@@ -256,11 +259,13 @@ async function outcome(
   await batches().control(REPO, { control: "resume" });
   await at.pass();
 
-  const names: Record<string, string> = {
-    [PARSER.id]: "parser",
-    [EXPORT.id]: "export",
-    [LEGEND.id]: "panel",
-  };
+  const names: Record<string, string> = {};
+  for (const [name, { id }] of Object.entries({ parser: PARSER, export: EXPORT, panel: LEGEND })) {
+    names[id] = name;
+    // The line's answer names a task by its key.
+    const key = at.tasks.get(id)?.key;
+    if (key) names[key] = name;
+  }
   const record = at.record();
   return {
     batch: (record.open?.members ?? []).map((member) => {

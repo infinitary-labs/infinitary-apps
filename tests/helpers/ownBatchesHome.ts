@@ -64,11 +64,11 @@ export function approvalOf(
   });
 }
 
+/** Git as a test gives it; what it leaves out is the app's own. */
+type OwnGit = NonNullable<Parameters<typeof createOwnBatches>[0]["git"]>;
+
 export function home(
-  git:
-    | ReturnType<typeof standInGit>
-    | ((forge: BatchHostForge) => ReturnType<typeof standInGit>)
-    | undefined = undefined,
+  git: OwnGit | ((forge: BatchHostForge) => OwnGit) | undefined = undefined,
   /** Whether the start reads the stuck rule's sources, as the app's wiring does. */
   options: {
     stalled?: true;
@@ -76,6 +76,8 @@ export function home(
     approvalsRead?: SettleServiceHost["approvalsRead"];
     /** The project's folder at home, where a test runs real git; a folder that is not there otherwise. */
     path?: string;
+    /** When the batches' clock starts (epoch ms): git refuses to date a commit in 1970's first minutes. */
+    startsAt?: number;
   } = {},
 ) {
   const db = freshDatabase();
@@ -89,7 +91,7 @@ export function home(
     delivery: "queue-pr",
   });
   const forge = new BatchHostForge();
-  let clock = 10_000;
+  let clock = options.startsAt ?? 10_000;
   const tick = () => {
     clock += 1;
     return clock;

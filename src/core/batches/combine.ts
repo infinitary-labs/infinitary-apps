@@ -960,28 +960,42 @@ export async function batchVersionIn(input: {
   remote?: string;
   timeoutMs?: number;
 }): Promise<string | undefined | null> {
-  if (!(await readable(input.repoDir, input.head))) {
-    const fetched = await readRemote(
-      input.repoDir,
-      [
-        "fetch",
-        "--quiet",
-        "--no-tags",
-        input.remote ?? "origin",
-        `+refs/heads/${input.branch}:${BUILT_REF}`,
-      ],
-      input.timeoutMs,
-    )
-      .then(() => git(input.repoDir, ["rev-parse", "--verify", `${BUILT_REF}^{commit}`]))
-      .catch(unread);
-    if (fetched !== input.head) return null;
-  }
+  if (!(await headHere(input))) return null;
   const defaultTip = await fetchDefault({ ...input, ref: BUILT_DEFAULT_REF }).catch(unread);
   if (!defaultTip) return null;
   const unmerged: string[] = [];
   for (const version of input.versions)
     if (!(await contains(input.repoDir, defaultTip, version))) unmerged.push(version);
   return nearestAncestor(input.repoDir, input.head, unmerged);
+}
+
+/**
+ * Whether this clone holds a change's version `head`, fetching its branch where
+ * it does not. False when the branch is no longer there; a fetch the time limit
+ * cut throws (`unread`).
+ */
+export async function headHere(input: {
+  repoDir: string;
+  branch: string;
+  head: string;
+  remote?: string;
+  timeoutMs?: number;
+}): Promise<boolean> {
+  if (await readable(input.repoDir, input.head)) return true;
+  const fetched = await readRemote(
+    input.repoDir,
+    [
+      "fetch",
+      "--quiet",
+      "--no-tags",
+      input.remote ?? "origin",
+      `+refs/heads/${input.branch}:${BUILT_REF}`,
+    ],
+    input.timeoutMs,
+  )
+    .then(() => git(input.repoDir, ["rev-parse", "--verify", `${BUILT_REF}^{commit}`]))
+    .catch(unread);
+  return fetched === input.head;
 }
 
 /** A missing merge base is an expected Git result, unlike an unreadable commit. */

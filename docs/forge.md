@@ -1824,6 +1824,18 @@ Each commit carries its author's squash subject and body, under the change's fir
 A crew commit uses the executing computer’s explicit identity for the task branch’s connection, or Git’s settings, then the account’s private commit address, then Infinitary when none is configured (see the connection settings above).
 The scratch commits the combine writes only to compute a change's own difference, which never reach the batch branch, carry the app's own identity (`APP_GIT_IDENTITY`, docs/infinitary-rename.md).
 A change built on another task's approved version that has not merged (docs/task-graph.md, "A part that starts at approval") names that task as `after` and its branch as `base` when its approval puts it in line (`ChangeMerge.mergeInBatch`).
+A crewmate may also move its branch onto another task's version by itself, and then no record names that base (INF-18663).
+So each pass, and each combine before it orders the line, reads what every change in line that names no base sits on (`UnnamedBases.mark`):
+the nearest version of another task's own change that its branch holds and the branch work goes into does not,
+where that work goes in on an approval of its own (`unnamedBase`).
+A repair's approved version is read by the same owner (`otherVersionsUnder`; docs/delivery-rigor.md, "Repairs").
+The change is then marked with that task and its branch, as one whose record names them is, and every rule below holds for it.
+A branch that holds the commit that landed that task was brought up to date with it and goes as a change of its own.
+The mark stays with that version of the change:
+a task that closes without merging while the change waits is a base that closed,
+while the work of one that had closed before counts as the change's own.
+A branch that holds two tasks' versions on separate lines is not marked, since the line waits behind one task,
+nor is one on the version of a task whose merge leaves it open, since the line waits for that task to close.
 It waits in line, with no left-out note, until that task's change is carried ahead of it, then goes right behind it in the same batch or in a later one, whatever order the approvals came in (`carried`, `inTurn`).
 A pull request stacked on another branch (`base` without `after`) whose branch is another change's in line goes the same way behind that change, and a walk through it names the task out of the line it reaches (`goesBehind`, INF-15989).
 One stacked on a branch no change in line has keeps its approval turn, and the combine carries it only once the batch so far holds that branch's work (`carries`).

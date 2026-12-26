@@ -16,6 +16,8 @@ import type { InboxStore } from "../storage/inboxStore";
 import type { MergeAuthorization, TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
 import { TaskService } from "../tasks/taskService";
+import { reviewDiffBase } from "../workspace/changeReading";
+import { unnamedBase } from "./baseFollow";
 import { approvalReview, batchTakes } from "./batchMembership";
 import type { ChangePresentations } from "./changePresentations";
 import { BATCH_SENT_BACK_WORDS, type RunBatchFacts } from "./deliveryWakes";
@@ -85,7 +87,10 @@ export function createOwnBatches(owners: {
   /** The open batch's checks reading changed (`Batches.checksReading`). */
   checksRead?: (repoId: string) => void;
   /** The combine, the push and the read of merged commits; git's own where left out. */
-  git?: Pick<BatchesOptions, "combine" | "push" | "landed" | "branchName" | "leftovers">;
+  git?: Pick<
+    BatchesOptions,
+    "combine" | "push" | "landed" | "branchName" | "leftovers" | "unnamedBase"
+  >;
   /**
    * What the stuck rule reads (`batchHoldState`): `batches.list`'s answer
    * and the board's rows, or null before the board is read. Absent, no
@@ -229,14 +234,23 @@ export function createOwnBatches(owners: {
       const record = tasks.get(taskId);
       return record ? TaskGraph.mergedAt(record) : undefined;
     },
+    unnamedBase: async (change, repo) => {
+      const record = tasks.get(change.taskId);
+      if (!record) return undefined;
+      const into = await reviewDiffBase(repo.path, undefined, repo.workingBranch);
+      return unnamedBase(tasks, record, repo.path, change.head, into);
+    },
     unmergedBase: (change) => {
-      const builtOn = tasks.graph.unmergedBuiltOn(tasks.get(change.taskId));
-      if (!builtOn || !TaskService.isClosed(builtOn.task)) return undefined;
-      // The change may have been brought onto a newer version its base's approval covered.
-      const approval = builtOn.task.delivery?.mergeAuthorization;
-      return [
-        ...new Set([builtOn.head, ...(approval ? [TaskGraph.newestApproved(approval)] : [])]),
-      ];
+      const recorded = tasks.graph.unmergedBuiltOn(tasks.get(change.taskId));
+      const base = recorded?.task ?? (change.after ? tasks.get(change.after) : undefined);
+      if (!base || !TaskService.isClosed(base) || TaskGraph.mergedAt(base)) return undefined;
+      // The change may have been brought onto a newer version its base's approval covered, and one
+      // whose record names no base (`unnamedBase`) may hold any version that task pushed.
+      const approval = base.delivery?.mergeAuthorization;
+      const versions = recorded
+        ? [recorded.head]
+        : (tasks.changeFor(base.id)?.versions ?? []).map((version) => version.head);
+      return [...new Set([...versions, ...(approval ? [TaskGraph.newestApproved(approval)] : [])])];
     },
     mergedBase: (change) => {
       const builtOn = tasks.graph.startedOn(tasks.get(change.taskId));

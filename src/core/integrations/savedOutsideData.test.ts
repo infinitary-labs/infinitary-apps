@@ -23,7 +23,6 @@ import {
   STAND_IN_CLIENT_SECRET,
   startGoogleStandIn,
 } from "../../../tests/helpers/googleStandIn";
-import { promisesRun } from "../../../tests/helpers/heldLogThread";
 import { allowIntegrationReads } from "../../../tests/helpers/integrationApprovals";
 import { integrationKeys } from "../../../tests/helpers/integrationKeys";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -745,10 +744,10 @@ describe("words from outside in saved conversations", () => {
     /** A minute's sweep that clears the files, to that clearing's end. */
     const sweepAndClear = async () => {
       await w.saved.sweep();
-      while (w.settings.getFreedWords()?.clearedAt !== w.clock.now) {
+      await vi.waitFor(() => {
         lookAtLog();
-        await promisesRun();
-      }
+        expect(w.settings.getFreedWords()).toEqual({ clearedAt: w.clock.now, owed: false });
+      }, 10_000);
     };
     const inFiles = () =>
       ["firstmate.db", "firstmate.db-wal"].filter((file) =>
@@ -795,7 +794,7 @@ describe("words from outside in saved conversations", () => {
     expect(inFiles()).toEqual([]);
     expect(w.logged).toEqual([]);
     await stop();
-  });
+  }, 30_000);
 
   // INF-7012's approved plan, piece 1: "Removing the row deletes the kept
   // Google content (clause 2(d))".

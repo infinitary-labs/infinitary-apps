@@ -2,7 +2,7 @@ import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fenced, fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
 import Database from "better-sqlite3";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { promisesRun } from "../../../tests/helpers/heldLogThread";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { pickFrom, seededRandom } from "../../../tests/helpers/seededRandom";
@@ -331,14 +331,13 @@ async function play(seed: number): Promise<{ gone: number }> {
     const held = wordsIn(JSON.stringify(rowsOf(untouched.db)));
     const gone = written.filter((words) => !held.has(words));
     let ended = false;
-    const clearing = freed.clear().then(() => {
+    void freed.clear().then(() => {
       ended = true;
     });
-    while (!ended) {
+    await vi.waitFor(() => {
       look();
-      await promisesRun();
-    }
-    await clearing;
+      expect(ended, `the pass ends, ${label}`).toBe(true);
+    }, 20_000);
     return gone;
   };
 

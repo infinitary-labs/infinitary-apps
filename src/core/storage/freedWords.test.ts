@@ -1,5 +1,4 @@
-import { expect, it } from "vitest";
-import { promisesRun } from "../../../tests/helpers/heldLogThread";
+import { expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { PersonalStore } from "../personal/personalStore";
 import { openDatabase } from "./db";
@@ -53,15 +52,16 @@ it("clears an hour after words went, daily while words from outside are kept, an
   const clearsAfter = async (ms: number): Promise<boolean> => {
     clock += ms;
     const pass = freed.look();
-    let ended = !pass;
-    void pass?.then(() => {
+    if (!pass) return false;
+    let ended = false;
+    void pass.then(() => {
       ended = true;
     });
-    while (!ended) {
+    await vi.waitFor(() => {
       lookAtLog();
-      await promisesRun();
-    }
-    return pass !== undefined;
+      expect(ended, "the pass ends").toBe(true);
+    }, 10_000);
+    return true;
   };
 
   // A record from before the app cleared any, whatever it holds now.
@@ -90,4 +90,4 @@ it("clears an hour after words went, daily while words from outside are kept, an
   expect(await clearsAfter(-DAY), "the computer's clock was set back").toBe(true);
   await stop();
   db.close();
-});
+}, 30_000);

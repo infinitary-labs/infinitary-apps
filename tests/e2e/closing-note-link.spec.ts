@@ -1,3 +1,5 @@
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { closingNoteTitle } from "../../src/core/orchestrator/settleWords";
 import { openDatabase } from "../../src/core/storage/db";
@@ -116,16 +118,25 @@ test("a held closing note restores the declared reference when the earlier task 
   const userDataDir = scratchDir("closing-link-held-");
   const db = openDatabase(userDataDir);
   const tasks = new TaskService({ db, strict: true });
+  // Each crewmate began its work: a seeded row with no working copy or conversation
+  // is a start a quit cut short, which the launch returns to the queue.
+  const begun = (id: string) => {
+    const worktreeDir = join(userDataDir, "worktrees", id);
+    mkdirSync(worktreeDir, { recursive: true });
+    return worktreeDir;
+  };
   const old = seedTask(tasks, {
     id: "old-feedback",
     title: "Earlier feedback report",
     status: "idle",
+    worktreeDir: begun("old-feedback"),
     outcome: "The replacement carries on the report.",
   });
   const carrier = seedTask(tasks, {
     id: "feedback",
     title: "Feedback report",
     status: "idle",
+    worktreeDir: begun("feedback"),
     outcome: `Published at ${FEEDBACK_URL}`,
   });
   tasks.capture.openAsk({ id: "feedback-ask", text: "Publish the feedback report" });

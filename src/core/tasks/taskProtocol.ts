@@ -24,7 +24,7 @@ import {
 import type { WorkPosture } from "@shared/workPosture";
 import type { TaskEvent } from "../storage/taskEventStore";
 import { oldestFirst, type TaskRecord } from "../storage/taskRecords";
-import { atOnce, inTurns, type Parts, type TurnOptions } from "../turnParts";
+import { atOnce, atOneMoment, type Parts, type TurnOptions } from "../turnParts";
 import {
   type BoardCache,
   type BoardReads,
@@ -113,9 +113,6 @@ const SEARCH_LIMIT = 50;
 
 /** Most boards from nothing a read waits for, page by page, before it finishes one at once (`boardRead`). */
 const BOARD_READ_BUILDS = 3;
-
-/** How many times one record is read over turns before it is read at once (`TaskProtocol.detailRead`). */
-const DETAIL_READS = 3;
 
 export function taskChangeTriggers(change: TaskChange): string[] {
   if (change.republish) return ["presentation-republish"];
@@ -607,11 +604,10 @@ export class TaskProtocol {
 
   /**
    * The same record for a reader that can wait, read over the main thread's
-   * turns, so a long one holds none of them for the whole of it. A task that
-   * changes at a rest would leave an answer part from before it and part from
-   * after, so the record is read again; while tasks keep changing, the last
-   * read is done at once. Its sessions are read ahead of that, once: they
-   * take the longest, and what they hold is read from memory after.
+   * turns, so a long one holds none of them for the whole of it, and again
+   * when a task changed meanwhile (`atOneMoment`). Its sessions are read
+   * ahead of that, once: they take the longest, and what they hold is read
+   * from memory after.
    */
   async detailRead(id: string): Promise<TaskDetail> {
     const { step, tasks } = this.options;
@@ -621,12 +617,11 @@ export class TaskProtocol {
     };
     const record = tasks.get(id);
     if (record) await this.options.sessionsAhead?.(record, turns);
-    for (let reads = 0; reads < DETAIL_READS; reads += 1) {
-      const seq = tasks.boardSeq();
-      const detail = await inTurns(this.detailParts(id), turns);
-      if (tasks.boardSeq() === seq) return detail;
-    }
-    return this.detail(id);
+    return atOneMoment(
+      () => this.detailParts(id),
+      () => tasks.boardSeq(),
+      turns,
+    );
   }
 
   private detailParts(id: string): Parts<TaskDetail> {

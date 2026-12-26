@@ -120,6 +120,8 @@ export const SECTION_TO_STEPS: Readonly<Record<string, readonly IntakeStep[]>> =
   // It describes GitHub's side, whose agents' prompts do not carry it.
   "On GitHub": [],
   "The hand-off": ["list", "proposer"],
+  // GitHub's machines run the reproduction; a round only reads what it brought.
+  "Reproduced on GitHub": ["list", "proposer"],
   // Only GitHub's drafter and judge read it.
   "Every answer that fits": [],
   "Before a method change merges": [],

@@ -9,10 +9,12 @@ import { conversationWebSearch } from "./besideWebSearch";
 import type { SessionHostOptions } from "./sessionHostOptions";
 
 /**
- * The hosted-tool calls a conversation opening here runs beside it, on this
- * computer's own accounts: the routed `web_search` (`web-search-list.md`) and
- * `generate_image` (`image-generation.md`). Each asks the home only its
- * switches and books what it spent there.
+ * The tool calls a conversation opening here runs beside it: the hosted
+ * `web_search` (`web-search-list.md`) and `generate_image`
+ * (`image-generation.md`) on this computer's own accounts, and `wait_for` on
+ * the conversation's shell. Web search and image generation ask the home only
+ * their switches and book what they spent there; `wait_for` asks the home
+ * nothing.
  */
 export function conversationHostedTools(
   host: Pick<SessionHostOptions, "webSearch" | "images" | "factories" | "bind" | "runWait">,

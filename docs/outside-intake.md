@@ -696,114 +696,172 @@ A pull request is not welcome for every idea.
 In the maintainer's words,
 "only purely corrective fixes,
 and features that clearly fit with our vision".
-Each idea gets one of three recommendations,
-and they are not equally easy to earn.
-`start` and `welcome` are for an idea you are sure of.
-`consider rejecting` is for every other idea:
-it can be wrong,
-so its reply says why and asks what would change it,
-and an answer has the idea judged again ("The reply that turns an idea down").
+Each idea gets one of three recommendations:
+`start`,
+`welcome` or `consider rejecting`.
+Aim for the one the maintainer would pick.
+None is the safe one:
+turning down an idea they want is as wrong as welcoming one they do not,
+and that its author can answer ("The reply that turns an idea down") is no reason to turn it down unsure.
 
 First comes any reply that settles an idea without a pick:
 it is a duplicate,
 or a release already meets it.
 Every other idea's `plan` offer carries one recommendation and its reason,
 from the digest's facts and the project's files.
-Take these steps in order,
-and stop when one gives `consider rejecting`.
 
-**Look for what speaks against it.**
-It is one to consider rejecting when any of these holds,
-whatever line it could quote:
+Judge the problem behind the idea,
+not each detail of the way it asks for.
+When a small part of it fits and the rest does not,
+judge the part that fits and name it.
 
-- **It undoes a choice the project made.**
-  A line of `STRATEGY.md` or `docs/principles.md`,
-  or a page that gives the reason for today's way or says never, always or only,
-  stands against what it asks for.
-  A page that only describes how the app works today records no choice,
-  and a line that only asks for the maintainer's decision first is no objection,
-  since the pick is that decision.
-- **It is a taste or a comfort.**
-  It adds a setting, a mode, a look, a sound, a gesture or a way to arrange what is shown that the app works without.
-  A setting that fits the app to a person's language, keyboard or disk is no taste.
-- **A way is there already.**
-  A setting, a panel, a runbook, a standing direction or asking the first mate does it,
-  even when less neatly.
-- **It shows machinery, or carries one unusual setup.**
-  It puts on screen what people need not act on,
-  or adds parts the project must keep up for a setup few have.
-- **Its loss is not shown.**
-  The issue tells of no time it cost someone work, an answer, time or allowance,
-  only of what would be nicer or quicker, or could go wrong.
-  A purely corrective fix, below, needs none:
-  the file or line it falls short of is enough.
+Look up what the idea touches first:
+its page in `docs/` or `docs-site/`,
+the notes on it in `release-notes/changes/`,
+and,
+for anything on screen,
+`.claude/skills/infinitary-design/readme.md`.
+Look for the reason today's way was chosen,
+not only for how it works.
 
-Judge the problem behind the idea:
-when the way it asks for meets one of these and a plainer way ends the same loss without one,
-the reason names that way,
-and the next steps judge that way.
+**Consider rejecting: it begins something new, or reopens something settled.**
+One of these is enough:
 
-**Look for what it clearly is.**
-It is one to consider rejecting unless it is plainly one of these:
+- **It reopens a recorded choice.**
+  One of those pages,
+  `STRATEGY.md` or `docs/principles.md` gives the reason for today's way,
+  or says never,
+  only,
+  always or on purpose,
+  and the idea asks for the opposite.
+  A page that only describes today's behavior records no choice.
+  Such as arrow keys that move cards with Shift held,
+  sign-ins that travel to a new computer,
+  a pull request opened before its work is finished or panels that open web links.
+- **It arranges the window another way.**
+  It groups,
+  orders,
+  labels,
+  colors,
+  sizes,
+  folds or hides the app's own cards,
+  lists,
+  rails or figures differently,
+  though what they show is right.
+  Such as side rails people can resize,
+  a color for why each crewmate waits or one group for the cards of a larger effort.
+- **It adds something to learn or look after.**
+  A workspace,
+  a mode,
+  a set,
+  a second place to do or decide what the app already has a place for,
+  a view for watching how work runs,
+  or a button or setting for what one sentence to the first mate already does.
+  Such as a team room for planning,
+  switchable sets of models,
+  a page that shows every working copy or a Discuss button on a task.
+- **It serves one unusual setup.**
+  One person's agent program,
+  engine,
+  gateway,
+  browser,
+  provider program,
+  host tool or fork workflow,
+  which the project would keep up for a few people.
+  Such as a quota reader for one gateway,
+  one agent program's own plugins or an identity for programs that forward messages.
+- **It is a taste.**
+  How the app looks,
+  moves or sounds,
+  where nothing is wrong.
+  Such as a sound when a decision arrives or more motion while the crew is idle.
+- **It is for phones only.**
+  It gives the phone something the desktop lacks.
+- **It loosens a guard.**
+  The app or crew would act,
+  spend,
+  sign in or approve on less than a yes to that one action.
+  Such as one confirmation for several secrets or a message that counts as the approval of a write it names.
 
-1. **A purely corrective fix.**
-   Something does not work, read or look as it plainly should,
-   and putting it right adds no feature,
-   setting or step.
-   Name the file on `main` that says how it should be,
-   not the one to change,
-   or the line of `STRATEGY.md` it falls short of.
-2. **A feature that clearly fits `STRATEGY.md`.**
-   Today people cannot do, see or decide something a line there gives them,
-   or they lose work, an answer, time or allowance,
-   and the feature ends that.
-   Name the loss and quote the line.
-   A broad line, such as "lets them move faster" or "a result more visible",
-   fits only with a loss the issue shows.
+**Welcome: it mends or completes something the app already has.**
+Any other idea is one to welcome when it is small and does one of these:
 
-**Tell `start` from `welcome`.**
-It is one to start only when all three hold,
-and any other idea that is 1 or 2 is one to welcome:
+- **It mends.**
+  Something is wrong,
+  unclear,
+  misleading,
+  slow,
+  wasteful or silent,
+  and putting it right adds nothing to learn.
+  Such as a count that mixes waiting tasks with working ones,
+  raw tags in a reply,
+  slow dictation on some hardware,
+  routine events that wake the first mate or a warning that says too little.
+- **It completes.**
+  What works on one computer,
+  provider,
+  code host,
+  integration,
+  file kind or surface does not work on another;
+  a fact the app holds is missing from the card,
+  panel or list where it is needed;
+  or a key,
+  a link,
+  a value or one press is missing on the way to a result or a decision.
+  Such as comments that wake a crewmate on one code host only,
+  one more service in a connection,
+  a fact Settings shows that panels cannot read,
+  a card's documents read inside the app or a list that folds in one place only.
+- **It fits the work to the person's own computer or language.**
+  Such as a clock that follows the system or a guide for one more operating system.
 
-- Work stalled, was lost or went unseen,
+It needs no loss:
+that nobody is stopped today,
+or that a slower way exists,
+is why it is one to welcome and not to start.
+
+**Start: the harm is real, shown and everyone's.**
+An idea to welcome is one to start instead only when all of these hold:
+
+- work stalled,
+  was lost or went unseen,
   a card or a consent said less than it should,
-  or allowance was spent for nothing.
-- The issue shows that happening,
-  by what happened to its author or a count they took,
-  not by what could happen or one case they call rare.
-- It falls in what everyone's work runs through,
-  whatever they work on and whichever provider, computer or project they use:
-  the first mate and crew at work, cards and their answers, consents, allowance;
-  and nothing on `main` already ends most of it.
+  a yes was asked for again,
+  or allowance was spent for nothing;
+- its author tells of that happening,
+  or counted it;
+- it reaches most people:
+  it lies in the first mate and crew at work,
+  cards,
+  consents,
+  secrets or allowance,
+  not in one integration,
+  provider,
+  code host or system,
+  nor in something that is off until a person turns it on;
+- nothing on `main` already ends most of it,
+  and it is not a broad list of small savings.
 
-**Argue the other side once.**
-Before you settle on `start` or `welcome`,
-write the strongest case for `consider rejecting` that the project's files give.
-Keep the recommendation only when a careful reader would find that case weak;
-otherwise it is `consider rejecting`,
-and the reason names the case.
-Before you settle on `start`,
-do the same for `welcome`.
-When another recommendation was nearly as good,
-the reason says it is a close call and names that one.
+Unsure of one of them,
+it is one to welcome.
+
+**Close calls.**
+When two recommendations are nearly as good,
+the reason says so and names both.
+Between welcome and consider rejecting,
+ask:
+does it finish something the app has,
+or begin something it does not?
+Finishing is one to welcome,
+beginning one to reject.
 Votes,
 how strongly its author asks and an offer to build it add nothing to either side.
 
 | Recommendation | The reason says |
 | --- | --- |
-| `start` | the file or the line, and what people lost |
-| `welcome` | the file or the line, and what they lose |
-| `consider rejecting` | which of the five holds, and the line, page or existing way it names; or that it is plainly neither 1 nor 2; and the one fact that would change it |
-
-For example,
-the maintainer started an action that vanished when its card closed,
-a system question nobody saw on an unattended computer and reports that woke the first mate for nothing;
-welcomed a language the app lacks,
-a choice of the languages dictation listens for and the projects with work first in a filter;
-and turned down a built-in mode for comparing models,
-side rails people can resize,
-larger cards sorted by priority,
-a sound when a decision arrives and more groups to fold in a list.
+| `start` | the line of `STRATEGY.md` it fits or the file on `main` it falls short of, and what people lost |
+| `welcome` | that line, quoted, or that file, and what it mends or completes; "A change aligns when it", at the end of `STRATEGY.md`, lists what fits |
+| `consider rejecting` | which of the seven holds, or that it is not small or neither mends nor completes; the line, page or existing way it names; and the one fact that would change it |
 
 The recommendation decides nothing:
 each idea waits for the maintainer's pick,
@@ -834,8 +892,7 @@ A bug follows "Which bugs the crew takes" instead.
 ### The reply that turns an idea down
 
 The crew judges an idea from a few lines its author wrote,
-and turns down every one it is not sure of,
-so some of those replies are wrong.
+so some of these replies are wrong.
 Each one lets its author show that.
 It says what problem the crew read in the idea,
 then why the crew does not plan it,
@@ -2084,7 +2141,8 @@ Start from what the issue says, whatever its author or its labels call it:
   or keeps what the author asks for to one person,
   part or place alone.
   And it fits for any idea to consider rejecting ("Which ideas to start, welcome or reject"):
-  one that is not plainly a purely corrective fix or a feature that clearly fits `STRATEGY.md`.
+  one that begins something new or reopens a choice the project recorded,
+  where nothing in it mends or completes what the app already has.
   `answered` fits beside it when a release or `main` already meets the need the author gives for the ask,
   even in another form or behind a setting that is off;
   what meets only a part of that need the reply tells the author.
@@ -2096,7 +2154,7 @@ Start from what the issue says, whatever its author or its labels call it:
   its author or a commenter asks whether a pull request would be welcome,
   or builds only on `accepted` or `pr-welcome`,
   so `pr-welcome` fits beside `accepted`,
-  for an idea only when it is a corrective fix or a clear fit ("Which ideas to start,
+  for an idea only when it mends or completes something the app already has ("Which ideas to start,
   welcome or reject").
 
 An issue no answer fits gets none.

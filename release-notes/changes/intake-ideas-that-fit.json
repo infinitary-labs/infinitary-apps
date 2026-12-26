@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "intake-ideas-that-fit",
-      "reason": "Internal: this repository's own intake method now welcomes a pull request for an outside idea only when it purely corrects something or clearly fits STRATEGY.md, recommends to the maintainer which ideas to start, welcome or consider rejecting, and asks the author of a rejected idea what the answer missed; the app and its users see no change."
+      "reason": "Internal: this repository's own intake method now welcomes a pull request for an outside idea only when it mends or completes something the app already has and fits STRATEGY.md, recommends to the maintainer which ideas to start, welcome or consider rejecting, and asks the author of a rejected idea what the answer missed; the app and its users see no change."
     }
   ]
 }

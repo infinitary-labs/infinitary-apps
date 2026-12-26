@@ -83,12 +83,20 @@ export function isStandingNotice(row: InboxRow): boolean {
 }
 
 /**
- * A row that moves nothing by being read: a standing notice, or the priority
- * notice, which starts a turn of its own and still ends nothing the task
- * waits for.
+ * The one owner of which rows move nothing by being read, so a turn of only
+ * these ends nothing its task waits for: a standing notice, the priority
+ * notice and the quiet look, which start turns of their own, and a new
+ * conversation's reason, which says how the crewmate reads on, never that its
+ * task moved. Work a new conversation carries on is told apart by the turn
+ * (`CrewLane.carryOn`), since its row reads the same.
  */
 export function leavesTaskAsItWas(row: InboxRow): boolean {
-  return isStandingNotice(row) || isPriorityNotice(row);
+  return (
+    isStandingNotice(row) ||
+    isPriorityNotice(row) ||
+    row.facts?.kind === "quiet-look" ||
+    row.facts?.kind === "conversation-restart"
+  );
 }
 
 /** Whether a lane row is due as `InboxStore.pending` selects one, its limit aside. */

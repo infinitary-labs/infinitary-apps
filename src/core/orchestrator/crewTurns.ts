@@ -91,6 +91,14 @@ function handedFilesLine(
   return `Files handed on, kept for ${seatTool("steer_crewmate")} files_from ${task.key || task.id}: ${named}.`;
 }
 
+type TurnOptions = {
+  announce?: boolean;
+  rows?: readonly InboxRow[];
+  lead?: string;
+  /** The turn may go on with work an earlier one was cut in (`CrewLane.carryOn`), so it is never quiet. */
+  carriesOn?: boolean;
+};
+
 /**
  * A crewmate's turn from its first prompt to its end (docs/report-sort.md,
  * docs/inbox.md): running and confirming it, reading its report, sorting
@@ -208,7 +216,7 @@ export class CrewTurns {
     text: string,
     inboxIds: number[] = [],
     images?: TurnImage[],
-    options: { announce?: boolean; rows?: readonly InboxRow[]; lead?: string } = {},
+    options: TurnOptions = {},
   ): Promise<void> {
     return inTaskWords(task, () => this.turnInWords(task, text, inboxIds, images, options));
   }
@@ -218,7 +226,7 @@ export class CrewTurns {
     text: string,
     inboxIds: number[],
     images: TurnImage[] | undefined,
-    options: { announce?: boolean; rows?: readonly InboxRow[]; lead?: string },
+    options: TurnOptions,
   ): Promise<void> {
     // Use on (docs/subscriptions-tab.md) now leaves the project out of this account, or the crew's
     // approval mode its backend (`approvalLeftOut`): no turn; its rows go back unspent and the
@@ -232,7 +240,7 @@ export class CrewTurns {
     const leading = this.core.sessions.claimConversationRestart(task.id, inboxIds);
     let laneIds = inboxIds;
     let ids = [...leading.map((row) => row.id), ...laneIds];
-    this.beginTurn(task, ids);
+    this.beginTurn(task, ids, options.carriesOn);
     // A report the last turn made before it stopped short is named once,
     // after a renewed conversation's reason, so the crewmate checks and
     // reports again instead of redoing the work.
@@ -464,7 +472,12 @@ export class CrewTurns {
   }
 
   /** Reset every per-turn buffer before either host- or provider-initiated work. */
-  private beginTurn(task: TaskRuntime, inboxIds: number[] = [], continuation = false): void {
+  private beginTurn(
+    task: TaskRuntime,
+    inboxIds: number[] = [],
+    carriesOn = false,
+    continuation = false,
+  ): void {
     task.turn.begin(inboxIds, continuation);
     task.currentTurnText = "";
     task.turnReport = undefined;
@@ -494,8 +507,16 @@ export class CrewTurns {
     // and whatever its last report declared all stand, until a report or
     // another row makes the look an ordinary turn (`endQuietTurn`). A turn that
     // reads only a priority notice leaves it so too (`priorityNotice.ts`).
-    task.quietLook = continuation ? undefined : this.quietLookRow(inboxIds);
-    task.priorityTurn = !continuation && this.readsOnlyPriority(inboxIds) ? true : undefined;
+    const quiet = !continuation && !carriesOn && this.movesNothing(inboxIds);
+    const reads = (is: (row: InboxRow) => boolean) =>
+      quiet
+        ? inboxIds.find((id) => {
+            const row = this.core.options.inbox.get(id);
+            return row !== undefined && is(row);
+          })
+        : undefined;
+    task.quietLook = reads((row) => row.facts?.kind === "quiet-look");
+    task.priorityTurn = reads(isPriorityNotice) !== undefined ? true : undefined;
     if (!isQuietTurn(task)) this.moveOn(task, inboxIds);
     this.core.facts.broadcastCrewCounts();
     this.core.options.tasks.turns.setActivity(task.id, "running");
@@ -536,25 +557,6 @@ export class CrewTurns {
     if (this.core.options.tasks.turns.clearDeclaration(task.id)) {
       this.core.ladder.syncCaptainGate(task.id, this.core.now());
     }
-  }
-
-  /** The row of the quiet look this turn delivers alone, if it does (`quietLook.ts`). */
-  private quietLookRow(inboxIds: number[]): number | undefined {
-    const [only] = inboxIds;
-    if (only === undefined || inboxIds.length !== 1) return undefined;
-    const row = this.core.options.inbox.get(only);
-    return row?.facts?.kind === "quiet-look" ? row.id : undefined;
-  }
-
-  /** Whether this turn's rows are a priority notice, with nothing beside it but notices. */
-  private readsOnlyPriority(inboxIds: number[]): boolean {
-    return (
-      this.movesNothing(inboxIds) &&
-      inboxIds.some((id) => {
-        const row = this.core.options.inbox.get(id);
-        return row !== undefined && isPriorityNotice(row);
-      })
-    );
   }
 
   private movesNothing(inboxIds: readonly number[]): boolean {
@@ -693,7 +695,7 @@ export class CrewTurns {
       task.turn.adoptPrompt(inboxIds);
       return;
     }
-    this.beginTurn(task, inboxIds, true);
+    this.beginTurn(task, inboxIds, false, true);
     // Its computer is being updated: the turn it began there stops too.
     this.core.updates.turnBegan(task);
   }
@@ -869,14 +871,12 @@ export class CrewTurns {
     }
     const unread = new Set(this.undeliveredSteerRows(task));
     if (options.promptUnread) for (const id of task.turn.promptRows()) unread.add(id);
-    // A look that read another row did more than look: it moved the task.
+    // A quiet turn that read a row which moves the task moved it.
     const lookRow = task.quietLook;
-    const joined = task.turn.rows.filter((id) => id !== lookRow && !unread.has(id));
-    if (task.priorityTurn ? !this.movesNothing(joined) : joined.length > 0)
-      this.endQuietTurn(task, joined);
+    const read = task.turn.rows.filter((id) => !unread.has(id));
+    if (!this.movesNothing(read)) this.endQuietTurn(task, read);
     // A turn still quiet leaves nothing: its closing words are no report.
     const quiet = isQuietTurn(task);
-    const priorityTurn = task.priorityTurn === true;
     task.quietLook = undefined;
     task.priorityTurn = undefined;
     const { text: finalText, headline } = closingWords(this.core.options.tasks.get(task.id), task);
@@ -962,14 +962,16 @@ export class CrewTurns {
           }),
       );
     }
-    if (quiet && (paused || (!priorityTurn && (providerError || cut)))) {
+    if (quiet && (paused || (lookRow !== undefined && (providerError || cut)))) {
       // Nothing waits on a look that failed or was cut: its row goes rather
       // than going again past the cache's hour, and the task rests as it was.
+      // What rode beside it goes back unspent: a new conversation's reason
+      // holds its brief, which the next turn there still has to read.
       // A priority notice is news, so a paused one goes again in a quiet turn
       // of its own, and a failed or cut one takes the honest retry below.
       this.held.release(task.id, inFlight);
-      if (priorityTurn) this.core.options.inbox.reparkUndelivered(inFlight);
-      else this.core.options.inbox.ack(inFlight);
+      this.core.options.inbox.ack(inFlight.filter((id) => id === lookRow));
+      this.core.options.inbox.reparkUndelivered(inFlight.filter((id) => id !== lookRow));
       // A pause's carry-on row would run the look again as an ordinary turn.
       if (paused?.row !== undefined) this.core.options.inbox.withdraw([paused.row]);
       task.turn.rest();

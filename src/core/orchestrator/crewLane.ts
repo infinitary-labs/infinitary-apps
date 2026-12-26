@@ -40,8 +40,12 @@ export class CrewLane {
 
   /** A reopened crewmate takes what waits on its lane, or else a turn that carries on its work. */
   carryOn(task: TaskRuntime): void {
+    // An ordinary turn ends every wait as it begins, so with none standing the
+    // work it was cut in may go on in this one: a notice it reads never makes
+    // it quiet, which would drop its closing words.
+    const carriesOn = !this.core.options.tasks.turns.waitStands(task.id);
     if (this.core.facts.deliverableRows(task.id, this.core.now()).length > 0)
-      this.deliverPendingToTask(task);
+      this.deliverPendingToTask(task, { carriesOn });
     else if (!task.turn.busy && !task.turn.closing)
       void this.core.turns.runTurn(task, CONTEXT_CONTINUE_TEXT);
   }
@@ -58,11 +62,17 @@ export class CrewLane {
    * newest (`QUEUED_GUIDANCE_FOLD`, INF-1137). Rows are marked in-flight
    * here and acknowledged at the turn's end (runTurn -> turnComplete).
    */
-  deliverPendingToTask(task: TaskRuntime, options: { announce?: boolean } = {}): void {
+  deliverPendingToTask(
+    task: TaskRuntime,
+    options: { announce?: boolean; carriesOn?: boolean } = {},
+  ): void {
     inTaskWords(task, () => this.deliverPendingInWords(task, options));
   }
 
-  private deliverPendingInWords(task: TaskRuntime, options: { announce?: boolean }): void {
+  private deliverPendingInWords(
+    task: TaskRuntime,
+    options: { announce?: boolean; carriesOn?: boolean },
+  ): void {
     // A runtime let go as its turn ended takes no more turns.
     if (this.core.tasks.get(task.id) !== task) return;
     if (task.turn.closing || !task.session || task.turn.busy) return;
@@ -95,6 +105,7 @@ export class CrewLane {
       announce,
       rows: served,
       ...(lead ? { lead } : {}),
+      ...(options.carriesOn ? { carriesOn: true } : {}),
     });
   }
 
@@ -137,8 +148,8 @@ export class CrewLane {
    * reaches it (INF-759). The crewmate's own rows - a job's result, a
    * renewed conversation's reason - were sent by nobody and draw nothing;
    * a row delivered again already drew its spark. A row other than a
-   * put-off card's own choice or reply, a standing or priority notice or a
-   * row carrying on an earlier turn ends a put-off's hold (`PutOffs.noteRowsOut`).
+   * put-off card's own choice or reply, one that leaves the task as it was or
+   * one carrying on an earlier turn ends a put-off's hold (`PutOffs.noteRowsOut`).
    */
   deliverRows(taskId: string, rows: readonly InboxRow[]): number[] {
     const ids = rows.map((row) => row.id);

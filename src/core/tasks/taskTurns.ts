@@ -199,6 +199,14 @@ function hasDeclaration(record: TaskRecord): boolean {
   );
 }
 
+/** The waits any turn but a quiet one ends: a started task's timed gate, and what its last report declared. */
+function waitsOf(record: TaskRecord): { timed: boolean; declared: boolean } {
+  return {
+    timed: record.status === "active" && liveGates(record).continuation !== null,
+    declared: hasDeclaration(record),
+  };
+}
+
 /**
  * A crewmate's turns: its activity and idle clock, its session file, the
  * reports and declarations it makes, and the steers, interrupts, replies and
@@ -457,6 +465,14 @@ export class TaskTurns {
     return run();
   }
 
+  /** Whether a wait an ordinary turn would end still stands (`clearDeclaration`), so none has run since it began. */
+  waitStands(id: string): boolean {
+    const record = this.writer.store.get(id);
+    if (!record) return false;
+    const { timed, declared } = waitsOf(record);
+    return timed || declared;
+  }
+
   /**
    * A new turn started on the task: whatever its last report declared about
    * whose turn followed it no longer stands (FI3-435). Returns whether there
@@ -470,8 +486,7 @@ export class TaskTurns {
       // hold - ends with any turn but a quiet look or a priority notice's,
       // which never call here (`CrewTurns.beginTurn`): the task is moving again, so the
       // wait no longer stands and the idle reminders count from this turn (INF-5145).
-      const timed = record.status === "active" && liveGates(record).continuation !== null;
-      const declared = hasDeclaration(record);
+      const { timed, declared } = waitsOf(record);
       if (!declared && !timed) return false;
       this.writer.patch(id, {
         ...(declared

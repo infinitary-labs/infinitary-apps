@@ -209,7 +209,7 @@ export type MoveTarget = {
   fresh?: true;
 };
 
-/** Whether the running turn leaves its task as it was: a quiet look, or a priority notice alone. */
+/** Whether the running turn leaves its task as it was: it reads a quiet look or a priority notice, and no row that moves it (`leavesTaskAsItWas`). */
 export function isQuietTurn(task: Pick<TaskRuntime, "quietLook" | "priorityTurn">): boolean {
   return task.quietLook !== undefined || task.priorityTurn === true;
 }
@@ -401,14 +401,14 @@ export type TaskRuntime = {
    */
   lastRequestStartedAt?: number;
   /**
-   * The running turn is a quiet look (`quietLook.ts`): the lane row that
-   * started it, which the ledger marks its requests with. Cleared when the
+   * The running turn is a quiet look (`quietLook.ts`): the look's own lane
+   * row, which the ledger marks its requests with. Cleared when the
    * turn ends, or when a report or another row makes it an ordinary turn.
    */
   quietLook?: number;
   /**
-   * The running turn reads only a priority notice (`priorityNotice.ts`), so
-   * it leaves the task as it was, as a look does. Cleared as `quietLook` is.
+   * The running turn reads a priority notice (`priorityNotice.ts`) and no row
+   * that moves the task, so it leaves the task as it was, as a look does. Cleared as `quietLook` is.
    */
   priorityTurn?: true;
   /**

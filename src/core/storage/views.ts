@@ -1025,7 +1025,8 @@ export function viewsCurrent(db: SchemaReader): boolean {
 }
 
 /**
- * Migration 42's body: the indexes the views' joins lean on, then the views.
+ * Migration 42's body: the indexes the views' joins lean on. The open that
+ * runs it builds the views once every pending migration is in (`migrate` in db.ts).
  * `usage_events (at)` serves a dashboard's time window; `routing_decisions
  * (task_id, at)` serves `v_tasks_v1`'s newest-decision lookup.
  */
@@ -1035,5 +1036,4 @@ export function migratePublishedViews(db: SchemaReader): void {
     CREATE INDEX IF NOT EXISTS usage_events_task ON usage_events (task_id, at);
     CREATE INDEX IF NOT EXISTS routing_decisions_task ON routing_decisions (task_id, at);
   `);
-  createViews(db);
 }

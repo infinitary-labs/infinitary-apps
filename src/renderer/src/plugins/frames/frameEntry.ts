@@ -5,15 +5,13 @@ import {
   admitFrame,
   admittedFrame,
   askPresses,
-  forgetPress,
+  DOUBTED_LIMIT_MS,
   frameInFocus,
-  leaveBehind,
   moveExplained,
   notePageAct,
   noteTaker,
   pageLostFocus,
   pageTookFocus,
-  saysFocus,
   saysPresses,
   startAdmitting,
   tabStayed,
@@ -21,6 +19,11 @@ import {
 
 /** A key this lately means the captain is typing: a script that takes focus now may have taken a word. */
 const TYPING_MS = 2_000;
+
+/** The wall-clock time an event happened, which a busy page hears of later. */
+function timeOf(event: Event): number {
+  return Date.now() - (performance.now() - event.timeStamp);
+}
 
 /**
  * Gives focus back when a frame's script takes it in a paired browser
@@ -50,8 +53,9 @@ export function guardFrameEntry(): () => void {
   const decide = () => {
     const frame = focused();
     if (!frame || frame === admittedFrame()) return;
-    if (moveExplained(frame)) {
-      admitFrame(frame);
+    const at = moveExplained(frame);
+    if (at !== null) {
+      admitFrame(frame, at);
       return;
     }
     if (asked === frame) return;
@@ -61,26 +65,25 @@ export function guardFrameEntry(): () => void {
       from instanceof HTMLIFrameElement ||
       (from?.matches(TYPING_CONTROL_SELECTOR) === true && performance.now() - typedAt < TYPING_MS);
     const { soon, said } = askPresses(frame);
-    void soon.then((inTime) => {
+    // A Tab pressed in the frame focus came from may still be on its way too.
+    const tabSaid =
+      from instanceof HTMLIFrameElement ? askPresses(from, DOUBTED_LIMIT_MS).soon : undefined;
+    void Promise.all([soon, tabSaid]).then(() => {
       if (asked === frame) asked = null;
       if (focused() !== frame) {
         decide();
         return;
       }
       if (frame === admittedFrame()) return;
-      if (moveExplained(frame)) {
-        admitFrame(frame);
+      const moved = moveExplained(frame);
+      if (moved !== null) {
+        admitFrame(frame, moved);
         return;
       }
-      // It answers but does not say it holds focus: it has yet to, or focus has moved on. Its next word decides.
-      if (inTime && !saysFocus(frame)) return;
-      if (!inTime) leaveBehind(frame);
       giveBackFrom(frame, admittedFrame() ?? takenFrom);
       // A slow frame may still have a press of the captain's to say: only its answer tells that from a take.
       void said.then((pressed) => {
-        if (!pressed) {
-          if (mayHaveReadKeys) noteTaker(frame);
-        } else if (focused() !== frame) forgetPress(frame);
+        if (!pressed && mayHaveReadKeys) noteTaker(frame);
       });
     });
   };
@@ -97,9 +100,8 @@ export function guardFrameEntry(): () => void {
       left = null;
     }, 0);
   };
-  const focus = () => {
-    pageTookFocus();
-    notePageAct();
+  const focus = (event: FocusEvent) => {
+    pageTookFocus(timeOf(event));
     takenFrom = null;
   };
   const blur = () => {
@@ -107,10 +109,10 @@ export function guardFrameEntry(): () => void {
     takenFrom = left;
     decide();
   };
-  const pointer = () => notePageAct();
+  const pointer = (event: PointerEvent) => notePageAct(timeOf(event));
   const key = (event: KeyboardEvent) => {
     const tab = event.key === "Tab";
-    notePageAct(tab);
+    notePageAct(timeOf(event), tab);
     if (!tab) typedAt = performance.now();
     else
       window.setTimeout(() => {

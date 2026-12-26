@@ -12,6 +12,11 @@
  * says there too when its window gains and loses focus, since the page can
  * go on naming one frame while another holds it (docs/keyboard.md, "Cards
  * and frames").
+ *
+ * Each word carries the time of the event it tells of, which reaches the
+ * page late and in no order with another frame's, so moves are judged by
+ * those times. They are wall-clock times: each page's `performance` clock
+ * starts anew, and stops while the computer sleeps.
  */
 
 /** How long a press in a frame explains its focus: Chromium's own activation lifespan. */
@@ -21,7 +26,7 @@ const TAB_MS = 500;
 /** How long a frame may take to say the presses it already began. */
 const ANSWER_LIMIT_MS = 1_000;
 /** The same for a frame that already took focus, or still owes an answer: a press already on its way. */
-const DOUBTED_LIMIT_MS = 100;
+export const DOUBTED_LIMIT_MS = 100;
 
 type Channel = {
   port: MessagePort;
@@ -29,8 +34,6 @@ type Channel = {
   tabbedAt: number;
   /** What waits for each question the frame has yet to answer, oldest first. */
   asked: (() => void)[];
-  /** How many of those answers must come before what the frame says of focus is about now. */
-  behind: number;
 };
 
 const channels = new WeakMap<HTMLIFrameElement, Channel>();
@@ -42,6 +45,8 @@ let admitted: HTMLIFrameElement | null = null;
 let heardFrame = () => {};
 /** The page's own window holds focus: no frame does, whatever the page or a late word names. */
 let pageHolds = false;
+/** Focus left the page for a frame, not for another window. */
+let wasInFrame = false;
 /** Frames that said they gained focus and not yet that they lost it, the latest last. */
 const holding = new Set<HTMLIFrameElement>();
 let lastHeld: HTMLIFrameElement | null = null;
@@ -67,8 +72,10 @@ export function startAdmitting(heard: () => void): () => void {
   HTMLIFrameElement.prototype.focus = function (options) {
     // Focusing the frame the page still names moves nothing: the page lets go of it first.
     if (document.activeElement === this && frameInFocus() !== this) this.blur();
+    const named = document.activeElement === this;
     focus.call(this, options);
-    if (document.activeElement !== this) return;
+    // Focusing it again moves nothing, so a press in another frame since still counts.
+    if (named || document.activeElement !== this) return;
     movedInto = this;
     admitFrame(this);
   };
@@ -76,7 +83,7 @@ export function startAdmitting(heard: () => void): () => void {
     Reflect.deleteProperty(HTMLIFrameElement.prototype, "focus");
     guarding = false;
     heardFrame = () => {};
-    pageTookFocus();
+    pageTookFocus(Date.now());
     pageHolds = false;
   };
 }
@@ -87,7 +94,10 @@ export function provesFocus(): boolean {
 }
 
 /** The page's own window took focus, by the captain's act, the window's or by itself. */
-export function pageTookFocus(): void {
+export function pageTookFocus(at: number): void {
+  // A click in a frame can bring the browser's window forward, and the page may take focus first:
+  // focus was in no frame, so that press is no old one.
+  if (wasInFrame) notePageAct(at);
   pageHolds = true;
   admitted = null;
   lastHeld = null;
@@ -98,6 +108,7 @@ export function pageTookFocus(): void {
 /** The page's own window lost focus, to a frame or to another window. */
 export function pageLostFocus(): void {
   pageHolds = false;
+  wasInFrame = document.activeElement instanceof HTMLIFrameElement;
 }
 
 /** The frame that holds the window's focus, by the frames' own word first and then by the page's. */
@@ -133,30 +144,31 @@ export function hearPresses(frame: HTMLIFrameElement, port: MessagePort): void {
     pressedAt: Number.NEGATIVE_INFINITY,
     tabbedAt: Number.NEGATIVE_INFINITY,
     asked: [],
-    behind: 0,
   };
   channels.set(frame, channel);
   port.onmessage = ({ data }) => {
-    if (data === "said") {
-      channel.behind = Math.max(0, channel.behind - 1);
+    const [word, at] = data as [string, number];
+    if (word === "said") {
       channel.asked.shift()?.();
       return;
     }
-    if (data === "press") channel.pressedAt = performance.now();
-    else if (data === "tab") channel.tabbedAt = performance.now();
-    else if (data === "kept") channel.tabbedAt = Number.NEGATIVE_INFINITY;
-    else if (data === "focus" && channel.behind === 0) {
+    if (word === "press") channel.pressedAt = at;
+    else if (word === "tab") channel.tabbedAt = at;
+    else if (word === "kept") channel.tabbedAt = Number.NEGATIVE_INFINITY;
+    else if (word === "blur") holding.delete(frame);
+    else {
       holding.delete(frame);
       holding.add(frame);
       lastHeld = frame;
-    } else if (data === "blur") holding.delete(frame);
-    if (channel.behind === 0) heardFrame();
+      wasInFrame ||= !pageHolds;
+    }
+    heardFrame();
   };
   heardFrame();
 }
 
-/** The window itself, or the captain, put focus in `frame`. */
-export function admitFrame(frame: HTMLIFrameElement): void {
+/** The window itself, or the captain by an act at `at`, put focus in `frame`. */
+export function admitFrame(frame: HTMLIFrameElement, at = Date.now()): void {
   if (!guarding) return;
   admitted = frame;
   // Focus moved on from the frame that last said it held it, though its word of that is still to come.
@@ -164,7 +176,7 @@ export function admitFrame(frame: HTMLIFrameElement): void {
     holding.clear();
     lastHeld = null;
   }
-  notePageAct();
+  notePageAct(at);
 }
 
 export function admittedFrame(): HTMLIFrameElement | null {
@@ -181,24 +193,19 @@ export function holdsAdmittedFocus(frame: HTMLIFrameElement | null): boolean {
   return frame !== null && frameInFocus() === frame && frameAdmitted(frame);
 }
 
-/** Whether `frame` itself says it holds focus. */
-export function saysFocus(frame: HTMLIFrameElement): boolean {
-  return holding.has(frame);
-}
-
 /** Whether the bridge of `frame` has given the page its channel. */
 export function saysPresses(frame: HTMLIFrameElement): boolean {
   return channels.has(frame);
 }
 
-/** Whether the captain's press in `frame`, or a Tab, since their last act explains its focus. */
-export function moveExplained(frame: HTMLIFrameElement): boolean {
-  const now = performance.now();
+/** When the captain's act since their last one that explains focus in `frame` was: a press there, or a Tab. */
+export function moveExplained(frame: HTMLIFrameElement): number | null {
+  const now = Date.now();
   const pressedAt = channels.get(frame)?.pressedAt ?? Number.NEGATIVE_INFINITY;
-  if (pressedAt > actedAt && now - pressedAt < PRESS_LIFESPAN_MS) return true;
-  if (now - tabbedAt < TAB_MS) return true;
+  if (pressedAt > actedAt && now - pressedAt < PRESS_LIFESPAN_MS) return pressedAt;
+  if (now - tabbedAt < TAB_MS) return tabbedAt;
   const fromTabbedAt = (admitted && channels.get(admitted)?.tabbedAt) ?? Number.NEGATIVE_INFINITY;
-  return fromTabbedAt > actedAt && now - fromTabbedAt < TAB_MS;
+  return fromTabbedAt > actedAt && now - fromTabbedAt < TAB_MS ? fromTabbedAt : null;
 }
 
 /** A Tab in the page moved focus within the page, or a control used it: its one move is made. */
@@ -206,48 +213,44 @@ export function tabStayed(): void {
   tabbedAt = Number.NEGATIVE_INFINITY;
 }
 
-/** The captain pressed or typed in the page itself. */
-export function notePageAct(tab = false): void {
-  actedAt = performance.now();
+/** The captain pressed or typed in the page itself, or focus moved, at `at`. */
+export function notePageAct(at: number, tab = false): void {
+  actedAt = at;
   tabbedAt = tab ? actedAt : Number.NEGATIVE_INFINITY;
 }
 
+function askLimit(frame: HTMLIFrameElement): number {
+  const owes = (channels.get(frame)?.asked.length ?? 0) > 0;
+  return takers.has(frame) || owes ? DOUBTED_LIMIT_MS : ANSWER_LIMIT_MS;
+}
+
 /**
- * Asks `frame` which presses it began before now. `soon` resolves once it has said them, to true,
- * or when it has had long enough, to false; `said` once it has, however late: whether it began one.
+ * Asks `frame` which presses it began before now. `soon` resolves once it has said them or has had
+ * long enough, `limit`; `said` once it has, however late: whether it began one since the captain's
+ * last act.
  */
-export function askPresses(frame: HTMLIFrameElement): {
-  soon: Promise<boolean>;
+export function askPresses(
+  frame: HTMLIFrameElement,
+  limit = askLimit(frame),
+): {
+  soon: Promise<void>;
   said: Promise<boolean>;
 } {
   const channel = channels.get(frame);
-  if (!channel) return { soon: Promise.resolve(true), said: Promise.resolve(false) };
-  const askedAt = performance.now();
-  const limit = takers.has(frame) || channel.asked.length > 0 ? DOUBTED_LIMIT_MS : ANSWER_LIMIT_MS;
+  if (!channel) return { soon: Promise.resolve(), said: Promise.resolve(false) };
+  const since = actedAt;
   const said = new Promise<boolean>((resolve) => {
-    channel.asked.push(() => resolve(channel.pressedAt >= askedAt));
+    channel.asked.push(() => resolve(channel.pressedAt > since));
   });
   channel.port.postMessage("ask");
-  const soon = new Promise<boolean>((resolve) => {
-    const timer = window.setTimeout(() => resolve(false), limit);
+  const soon = new Promise<void>((resolve) => {
+    const timer = window.setTimeout(resolve, limit);
     void said.then(() => {
       window.clearTimeout(timer);
-      resolve(true);
+      resolve();
     });
   });
   return { soon, said };
-}
-
-/** The page gave up waiting for `frame` and moved focus on: what the frame says until it answers is of before. */
-export function leaveBehind(frame: HTMLIFrameElement): void {
-  const channel = channels.get(frame);
-  if (channel) channel.behind = channel.asked.length;
-}
-
-/** A press in `frame` whose move was undone before the frame said it explains no later move. */
-export function forgetPress(frame: HTMLIFrameElement): void {
-  const channel = channels.get(frame);
-  if (channel) channel.pressedAt = Number.NEGATIVE_INFINITY;
 }
 
 /** From here until its next document, nothing `frame` asks for counts as the captain's own press. */

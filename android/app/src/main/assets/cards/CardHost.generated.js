@@ -368356,19 +368356,24 @@ ${FRAME_KEYBOARD_SCRIPT}
   var say = MessagePort.prototype.postMessage;
   var later = window.setTimeout;
   var keyOf = Object.getOwnPropertyDescriptor(KeyboardEvent.prototype, "key").get;
-  presses.port1.onmessage = function () { apply(say, presses.port1, ["said"]); };
-  window.addEventListener("pointerdown", function (event) { if (event.isTrusted) apply(say, presses.port1, ["press"]); }, true);
+  var stampOf = Object.getOwnPropertyDescriptor(Event.prototype, "timeStamp").get;
+  var wallClock = Date.now;
+  var clock = performance.now.bind(performance);
+  // With the wall-clock time of the event, which a busy frame says late.
+  function tell(word, event) { apply(say, presses.port1, [[word, wallClock() - (clock() - apply(stampOf, event, []))]]); }
+  presses.port1.onmessage = function (event) { tell("said", event); };
+  window.addEventListener("pointerdown", function (event) { if (event.isTrusted) tell("press", event); }, true);
   window.addEventListener("keydown", function (event) { if (event.isTrusted && apply(keyOf, event, []) === "Tab") {
-    apply(say, presses.port1, ["tab"]);
-    later(function () { if (event.defaultPrevented) apply(say, presses.port1, ["kept"]); });
+    tell("tab", event);
+    later(function () { if (event.defaultPrevented) tell("kept", event); });
   } }, true);
-  window.addEventListener("focusin", function (event) { if (event.isTrusted) apply(say, presses.port1, ["kept"]); }, true);
+  window.addEventListener("focusin", function (event) { if (event.isTrusted) tell("kept", event); }, true);
   ["focus", "blur"].forEach(function (type) {
-    window.addEventListener(type, function (event) { if (event.isTrusted && apply(targetOf, event, []) === window) apply(say, presses.port1, [type]); }, true);
+    window.addEventListener(type, function (event) { if (event.isTrusted && apply(targetOf, event, []) === window) tell(type, event); }, true);
   });
   parent.postMessage({ fm: VERSION, document: documentId, type: "ready", reuseReads: true }, "*", [presses.port2]);
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-xF7kgfXyS7NhN1DrnjFb9VZXQ4T+BdG4DSLMbiE73jE=";
+  const FRAME_BRIDGE_SHA256 = "sha256-cOpHhQtfhlj3+3AWFTSdPfN4gjrhudEPL6pEO0PTUjE=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

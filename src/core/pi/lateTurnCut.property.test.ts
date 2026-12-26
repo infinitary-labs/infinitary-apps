@@ -14,7 +14,7 @@ import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { cutCopyOf } from "../claude/claudeCutCopy";
 import { STATE_NOTE } from "../session/lateTurnCut";
-import { cutPiConversation } from "./piLateTurnCut";
+import { cutPiConversation, undoPiCut } from "./piLateTurnCut";
 
 // The rules of the late turn's cut, as its approved plan (INF-18587) writes them:
 // 1. Every kept part is byte for byte the same.
@@ -472,7 +472,7 @@ function piRows(messages: readonly unknown[]): Row[] {
   );
 }
 
-it(`keeps the late turn's cut to its rules over ${CASES} Pi conversations`, () => {
+it(`keeps the late turn's cut to its rules over ${CASES} Pi conversations`, async () => {
   const next = random(SEED + 1);
   const root = scratchDir("infinitary-late-cut-");
   let cuts = 0;
@@ -528,16 +528,16 @@ it(`keeps the late turn's cut to its rules over ${CASES} Pi conversations`, () =
     const messages = manager.buildSessionProjection().messages;
     const state = { messages };
     const session = { sessionManager: manager, agent: { state } } as unknown as AgentSession;
-    const cut = cutPiConversation(session);
+    const cut = await cutPiConversation(session, () => true);
     if (cut) cuts++;
-    checkCase(run, "Pi", w, piRows(state.messages), cut !== undefined);
+    checkCase(run, "Pi", w, piRows(state.messages), cut);
     // Rule 3: Pi's file only grows, and a session opened from it reads the same cut.
     expect(readFileSync(file, "utf8").startsWith(original), `case ${run}`).toBe(true);
     const reopened = () =>
       SessionManager.open(file, dir, dir).buildSessionProjection().messages.map(plain);
     expect(reopened()).toEqual(state.messages.map(plain));
     if (!cut) continue;
-    cut.undo();
+    undoPiCut(session);
     expect(state.messages.map(plain), `case ${run}: taken back`).toEqual(messages.map(plain));
     expect(reopened()).toEqual(messages.map(plain));
   }

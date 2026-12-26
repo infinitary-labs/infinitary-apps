@@ -26,7 +26,8 @@ import { createPiSessionFactory } from "./session";
 /**
  * A late first mate turn's cut (INF-18587's approved plan) on the real Pi
  * runtime over a stub API: Pi's own context edits reach the request, last
- * through a restart, and are taken back when the provider refuses them.
+ * through a restart, and are taken back inside the turn when the provider
+ * refuses them.
  */
 
 const LONG = "INF-204 is merged and its crewmate is idle. ".repeat(200);
@@ -147,22 +148,84 @@ it("serves the turn from the cut conversation in the same session, and again aft
   expect(read(w.stub.requests[next])).toContain("Captain's words in turn 1.");
 });
 
-it("goes back to the whole conversation when the provider refuses the cut one", async () => {
+/** Refuses a request that carries a cut's notes, as a provider that takes no edited history would. */
+const refusesCut: Reply = (request, res) => {
+  if (read(request).includes("You ran `crew_status`"))
+    writeAnthropicError(res, 400, { type: "invalid_request_error", message: "refused" });
+  else works(request, res);
+};
+const failures = (events: SessionEvent[]) =>
+  events.filter((event) => event.type === "turn_failed").length;
+
+it("answers the same turn in the whole conversation when the provider refuses the cut one", async () => {
+  const w = await world();
+  expect(await w.session.cutForLateTurn?.()).toBe(true);
+  const first = w.stub.requests.length;
+  w.stub.answer(refusesCut);
+  const turn = w.session.prompt(input(9));
+  // Queued before the refused request goes out, which then carries it.
+  await w.session.steer("[user] And the pier lights?");
+  await turn;
+  expect(states(w.stub.requests[first])).toEqual(["6", "7", "8", "9"]);
+  expect(read(w.stub.requests[first])).toContain("And the pier lights?");
+  const again = read(w.stub.requests[first + 1]);
+  expect(states(w.stub.requests[first + 1])).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+  expect(again.split(LONG)).toHaveLength(9);
+  expect(again.split("And the pier lights?")).toHaveLength(2);
+  expect(cuts(w.events)).toEqual([{ type: "late_cut", outcome: "refused" }]);
+  expect(failures(w.events)).toBe(0);
+  expect(w.events.at(-1)).toMatchObject({ type: "turn_closed" });
+
+  w.session.dispose();
+  await w.session.closed();
+  const later = await w.open({ backend: "pi", sessionFile: w.file });
+  const next = w.stub.requests.length;
+  await later.session.prompt(input(10));
+  expect(states(w.stub.requests[next])).toEqual([
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+  ]);
+});
+
+it("still goes back after an outage in the cut conversation and a restart", async () => {
   const w = await world();
   expect(await w.session.cutForLateTurn?.()).toBe(true);
   w.stub.answer((_request, res) =>
-    writeAnthropicError(res, 400, { type: "invalid_request_error", message: "refused" }),
+    writeAnthropicError(res, 401, { type: "authentication_error", message: "signed out" }),
   );
-  await w.session.prompt(input(9)).catch(() => {});
-  expect(cuts(w.events)).toEqual([{ type: "late_cut", outcome: "refused", inputLost: true }]);
+  await w.session.prompt(input(9));
+  // An outage says nothing about the cut: the turn fails and the cut stands.
+  expect(cuts(w.events)).toEqual([]);
+  expect(failures(w.events)).toBe(1);
   w.session.dispose();
   await w.session.closed();
 
-  // A restart right after it finds the whole conversation, where the owner serves the turn again.
   const again = await w.open({ backend: "pi", sessionFile: w.file });
-  w.stub.answer(works);
-  const next = w.stub.requests.length;
-  await again.session.prompt(input(9));
-  expect(states(w.stub.requests[next])).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
-  expect(read(w.stub.requests[next]).split(LONG)).toHaveLength(9);
+  w.stub.answer(refusesCut);
+  const first = w.stub.requests.length;
+  await again.session.prompt(input(10));
+  expect(states(w.stub.requests[first])).toEqual(["6", "7", "8", "9", "10"]);
+  // What the failed turn told the model is kept beside the whole conversation.
+  expect(states(w.stub.requests[first + 1])).toEqual([
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+  ]);
+  expect(cuts(again.events)).toEqual([{ type: "late_cut", outcome: "refused" }]);
+  expect(failures(again.events)).toBe(0);
 });

@@ -440,7 +440,7 @@ Such a turn goes on in a cut copy instead (`src/core/session/lateTurnCut.ts`), o
 
 **When.**
 The turn starts 60 minutes or more after the conversation's last request began (`LATE_TURN_MS`),
-as the usage ledger keeps it (`FirstmateAgentOptions.lastRequestAt`),
+as the usage ledger keeps it (`firstmateUsage`),
 and the cut takes at least 25,000 tokens off its request (`CUT_LEAST_TOKENS`).
 The count is an estimate from characters, less the state sent again.
 
@@ -465,6 +465,7 @@ That first input carries `recovery` (`CUT_RECOVERY`,
 it read all of it in full when it came,
 what it said and did from it stands,
 and a detail a note no longer holds is one command away.
+It hears too that an answer can have covered a task its note does not name, so finding no trace of one is a reason to look, not to deny.
 The words lead with the reading, since a model that finds only the notes can deny it ever read what they stand for.
 
 **How it is applied.**
@@ -473,13 +474,14 @@ On Claude the client resumes a copy under a new id (`docs/claude-client.md`,
 "A late turn's cut copy");
 on Pi the same session goes on with Pi's own `context_edit` entries (`src/core/pi/piLateTurnCut.ts`).
 The saved conversation is never changed.
-The seat saves the copy as its conversation once the model answers in it (`late_cut`),
-so a restart before then opens the original,
-and the summary point goes on as it was (`docs/firstmate-runaway-hardening.md`,
+On Claude the seat saves the copy as its conversation once the model answers in it (`late_cut`), so a restart before then opens the original.
+On Pi the edits are in the file from the start, so a restart before then goes on in the cut, and the session reads from the file that no answer has come in it yet.
+On both, the summary point goes on as it was (`docs/firstmate-runaway-hardening.md`,
 "The first mate's own point").
 
 **When it does not open.**
-A copy that is missing, that the client cannot open or that the provider refuses leaves the turn to the whole conversation, which is not cut again until the app restarts.
+A copy that is missing, that the client cannot open or that the provider refuses leaves the same turn to the whole conversation, which is not cut again until the app restarts.
+On Pi the session branches back to before the first edit, writes again what failed turns had told the model since, and sends the prompt and its steers again.
 An outage or a spent allowance says nothing about the cut, so the turn fails as any other would and its retry goes on in the copy.
 
 `src/core/pi/lateTurnCut.property.test.ts` holds what goes and what stays over generated Claude and Pi conversations,

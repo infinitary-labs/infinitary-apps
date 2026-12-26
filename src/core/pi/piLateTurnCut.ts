@@ -1,4 +1,5 @@
-import type { AgentSession } from "@earendil-works/pi-coding-agent";
+import { setImmediate as nextTurn } from "node:timers/promises";
+import type { AgentSession, SessionManager } from "@earendil-works/pi-coding-agent";
 import { isFramedInput, SERVED_WORDS_MARK } from "@shared/servedFrame";
 import {
   type AnsweredCall,
@@ -20,6 +21,9 @@ import {
 
 const CUT_UNDONE_ENTRY = "late-turn-cut-undone";
 
+/** Pi walks the whole branch for each edit it appends: up to 1 ms on a long conversation. */
+const EDITS_PER_TURN = 10;
+
 type Part = { type?: unknown; text?: unknown };
 type Message = {
   role?: unknown;
@@ -29,11 +33,14 @@ type Message = {
 };
 
 /**
- * Appends the edits of a cut worth making and answers how to take them back,
- * for a request the provider refuses over them; undefined when the
- * conversation stays whole.
+ * Appends the edits of a cut worth making, a few in each turn of the event
+ * loop, and answers whether it did: false when the conversation stays whole.
+ * `open` says whether the session can still take them.
  */
-export function cutPiConversation(session: AgentSession): { undo: () => void } | undefined {
+export async function cutPiConversation(
+  session: AgentSession,
+  open: () => boolean,
+): Promise<boolean> {
   const manager = session.sessionManager;
   const read = manager
     .buildSessionProjection()
@@ -43,7 +50,7 @@ export function cutPiConversation(session: AgentSession): { undo: () => void } |
         : [],
     );
   const whole = wholeFrom(turnStarts(read.map(({ message }) => message)));
-  if (whole === undefined) return undefined;
+  if (whole === undefined) return false;
   const tally = newTally();
   const calls = new Map<string, AnsweredCall>();
   const edits: { id: string; content: unknown }[] = [];
@@ -66,28 +73,73 @@ export function cutPiConversation(session: AgentSession): { undo: () => void } |
         edits.push({ id, content: withTexts(message.content, editedBlocks(blocks, cuts)) });
     }
   }
-  if (!worthCutting(tally)) return undefined;
-  const before = manager.getLeafId();
-  const show = () => {
-    session.agent.state.messages = manager.buildSessionProjection().messages;
-  };
-  const undo = () => {
-    if (before === null) return;
-    // The edits belong to the branch they were appended to: a leaf before them reads none.
-    manager.branch(before);
-    // A session opened again goes on from the file's last entry, so one stands on the whole branch.
-    manager.appendCustomEntry(CUT_UNDONE_ENTRY);
-    show();
-  };
+  if (!worthCutting(tally)) return false;
   try {
-    for (const { id, content } of edits)
+    for (const [index, { id, content }] of edits.entries()) {
+      if (index > 0 && index % EDITS_PER_TURN === 0) await nextTurn();
+      if (!open()) break;
       manager.appendContextEdit(id, { content } as Parameters<typeof manager.appendContextEdit>[1]);
-    show();
+    }
   } catch (error) {
-    undo();
+    undoPiCut(session);
     throw error;
   }
-  return { undo };
+  if (!open()) {
+    undoPiCut(session);
+    return false;
+  }
+  showBranch(session);
+  return true;
+}
+
+/**
+ * Where the file's own branch stands in a cut the model has not answered in:
+ * the entries from the cut's first edit on. A session opened again reads the
+ * same, so a cut that an outage left unanswered can still be taken back.
+ */
+function unanswered(manager: SessionManager) {
+  const branch = manager.getBranch();
+  const answered = branch.findLastIndex(
+    ({ type, message }: { type: string; message?: Message & { stopReason?: unknown } }) =>
+      type === "message" &&
+      message?.role === "assistant" &&
+      message.stopReason !== "error" &&
+      message.stopReason !== "aborted",
+  );
+  const first = branch.findIndex(({ type }, index) => index > answered && type === "context_edit");
+  return first < 0 ? [] : branch.slice(first);
+}
+
+export function piCutUnanswered(session: AgentSession): boolean {
+  return unanswered(session.sessionManager).length > 0;
+}
+
+/**
+ * Takes an unanswered cut back: the conversation goes on from before its
+ * first edit, with what later turns told the model written again after it, as
+ * `answerUnansweredCalls` does. `resent` is the prompt about to be sent
+ * again; it and what follows it stay on the branch left behind.
+ */
+export function undoPiCut(session: AgentSession, resent?: object): void {
+  const manager = session.sessionManager;
+  const tail = unanswered(manager);
+  const before = tail[0]?.parentId;
+  if (!before) return;
+  manager.branch(before);
+  // A session opened again goes on from the file's last entry, so one stands on the whole branch.
+  manager.appendCustomEntry(CUT_UNDONE_ENTRY);
+  for (const entry of tail) {
+    if (entry.type === "custom") manager.appendCustomEntry(entry.customType, entry.data);
+    if (entry.type !== "message") continue;
+    if (entry.message === resent) break;
+    if (entry.message.role === "user" || entry.message.role === "assistant")
+      manager.appendMessage(entry.message);
+  }
+  showBranch(session);
+}
+
+function showBranch(session: AgentSession): void {
+  session.agent.state.messages = session.sessionManager.buildSessionProjection().messages;
 }
 
 /**

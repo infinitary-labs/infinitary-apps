@@ -204,7 +204,10 @@ function broken(was: Row, old: boolean, is: Row | undefined, cut: boolean): stri
     if (is.image !== was.image) return "1: a picture is gone";
     if (!cut || !old || was.text.length <= 2_000)
       return is.text === was.text ? undefined : "1: a kept answer changed";
-    if (is.text.length > 700 + naming(was.text).length || !is.text.includes("read its whole answer"))
+    if (
+      is.text.length > 700 + naming(was.text).length ||
+      !is.text.includes("read its whole answer")
+    )
       return "2: a long answer has no note";
     if (!/^\[You ran `(tasks( list)?|card emit)` at /.test(is.text))
       return "2: a note does not name its command";

@@ -447,7 +447,11 @@ The count is an estimate from characters, less the state sent again.
 **What goes.**
 Everything before the last three turns is cut:
 
-- A tool answer over 2,000 characters becomes a note that names the command, when it ran, the answer's length and the tasks it named, says the first mate read it then, and says to make the call again for a detail.
+- A tool answer over 2,000 characters becomes a note that names the command,
+  when it ran,
+  the answer's length and the tasks it named,
+  says the first mate read it then,
+  and says to make the call again for a detail.
 - Each context the app served becomes one line that names the tasks it named, and the turn's own input carries the whole state again, compact as after a fold.
 
 A note names at most 64 tasks (`TASK_KEYS_MAX`), and none from inside words from outside.

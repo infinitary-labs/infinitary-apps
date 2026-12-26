@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "wait-for-outside-event",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Crewmates wait for an outside event without repeated checks",
+      "body": "A crewmate can now wait for a web address to answer, a file to appear or a command to finish without checking again and again in its shell. It registers the wait and ends its turn; Infinitary wakes it as soon as the event happens or the wait times out, and says which happened. This keeps a crewmate from spending a turn on every repeated check.",
+      "noPicture": "No screen changes: a crewmate registers a wait in its turn and the app wakes it when the event happens or times out.",
+      "noDocsSite": "No docs site page describes how a crewmate waits in its shell for an outside event.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

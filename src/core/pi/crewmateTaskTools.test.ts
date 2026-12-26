@@ -116,6 +116,10 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
     },
     callback: "onStartProgram",
   },
+  wait_for: {
+    params: { file: "/tmp/ready", timeout_seconds: 30 },
+    callback: "onWaitFor",
+  },
   note_progress: { params: { text: "Reproduced it" }, callback: "onProgress" },
   report: {
     params: { text: "Done and verified", summary: "The search reads keys." },
@@ -379,6 +383,63 @@ describe("the crewmate tool spec", () => {
         await expect(runClaude(tool as ClaudeTool, params)).rejects.toThrow();
       }
       expect(delegate.calls).toEqual([]);
+    }
+  });
+
+  // Intent: issue #2721 - the wait tool registers exactly one condition
+  // (URL answering, file appearing or command exit) with its timeout.
+  it("passes wait_for's one condition and timeout to the host on both runtimes", async () => {
+    const cases = [
+      {
+        params: { url: "https://example.test/ready", timeout_seconds: 60 },
+        expected: { kind: "url", url: "https://example.test/ready", timeoutSeconds: 60 },
+      },
+      {
+        params: { file: "/work/ready", timeout_seconds: 30 },
+        expected: { kind: "file", path: "/work/ready", timeoutSeconds: 30 },
+      },
+      {
+        params: { command: "test -f ready", timeout_seconds: 120 },
+        expected: { kind: "command", command: "test -f ready", timeoutSeconds: 120 },
+      },
+    ];
+    for (const { params, expected } of cases) {
+      const received: unknown[] = [];
+      const onWaitFor = (input: unknown) => {
+        received.push(input);
+        return "wait registered";
+      };
+      const pi = createCrewmateTools({ ...crewmateToolDelegate(), onWaitFor }).find(
+        (tool) => tool.name === "wait_for",
+      );
+      const claude = claudeCrewmateTools({ ...crewmateToolDelegate(), onWaitFor }).find(
+        (tool) => tool.name === "wait_for",
+      );
+      expect(await runPi(pi as PiTool, params)).toEqual(
+        await runClaude(claude as ClaudeTool, params),
+      );
+      expect(received).toEqual([expected, expected]);
+    }
+  });
+
+  // Intent: issue #2721 - one wait registers exactly one condition; zero or two are refused.
+  it("refuses a wait_for call that names no condition or more than one on both runtimes", async () => {
+    for (const params of [
+      { timeout_seconds: 5 },
+      { file: "/work/a", command: "true", timeout_seconds: 5 },
+    ]) {
+      const piDelegate = crewmateToolDelegate();
+      const claudeDelegate = crewmateToolDelegate();
+      const pi = createCrewmateTools(piDelegate).find((tool) => tool.name === "wait_for");
+      const claude = claudeCrewmateTools(claudeDelegate).find((tool) => tool.name === "wait_for");
+      await expect(runPi(pi as PiTool, params)).rejects.toThrow(
+        "Pass exactly one of url, file or command.",
+      );
+      await expect(runClaude(claude as ClaudeTool, params)).rejects.toThrow(
+        "Pass exactly one of url, file or command.",
+      );
+      expect(piDelegate.calls).toEqual([]);
+      expect(claudeDelegate.calls).toEqual([]);
     }
   });
 

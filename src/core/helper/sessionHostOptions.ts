@@ -11,6 +11,7 @@ import type { SecretsCatalog, SecretsCommand } from "../secrets/requests";
 import type { SelfSourceReader } from "../selfSource/resolve";
 import type { SessionBinding, SessionFactories, TaskShell } from "../session/session";
 import type { BoundTool, CrewmateTool } from "../session/tools";
+import type { WaitForRunner } from "../waits/conditionWait";
 import type { CommitName } from "../workspace/commitName";
 import type { BesideImagesHere } from "./besideImages";
 import type { BesideWebSearchOptions } from "./besideWebSearch";
@@ -63,6 +64,8 @@ export type SessionHostOptions = {
   oldestRunningJob?: (task: string) => { jobId: string; command: string } | undefined;
   /** Ends what a task's shell left running, when its conversation closes. */
   killJobs?: (task: string) => void;
+  /** This computer's background jobs, where a crewmate's `wait_for` watcher runs. */
+  runWait?: WaitForRunner;
   /**
    * Where the crew's shells here are kept, which the yes door refuses
    * (docs/axi-commands.md, "Never the crew's"). A task's go at the home's

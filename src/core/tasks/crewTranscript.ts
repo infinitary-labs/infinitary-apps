@@ -27,6 +27,7 @@ import { planItemStateSchema } from "@shared/taskPlan";
 import { cutText, cutTextEnd } from "@shared/textCut";
 import { z } from "zod";
 import { bridgedToolFromShellCommand } from "../axi/appToolRegistry";
+import { lineCalls } from "../axi/lineCalls";
 import { APP_COMMAND_TOOL_NAME, runsTaskCommand, taskCommandShown } from "../axi/names";
 import { redactObserveText } from "../observe/redact";
 import { CAPTAIN_MESSAGE_OPENINGS, CAPTAIN_WORDS_HEAD } from "../orchestrator/captainWakes";
@@ -651,11 +652,9 @@ export function transcriptLines(
           const args = (
             part.arguments && typeof part.arguments === "object" ? part.arguments : {}
           ) as JsonRecord;
-          const block = blockLine(part.name, args, `${id}#${partIndex}`, at);
-          if (block) {
-            lines.push(block);
-            return;
-          }
+          const { blocks, others } = blocksOf(part.name, args, `${id}#${partIndex}`, at);
+          lines.push(...blocks);
+          if (blocks.length > 0 && !others) return;
           const line = callLine(part.name, args, callId, at, worktree);
           calls.set(callId, line);
           lines.push(line);
@@ -1009,6 +1008,28 @@ function placeByTime(lines: CrewLine[], line: CrewLine): void {
   const at = lines.findIndex((other) => other.at > line.at);
   if (at < 0) lines.push(line);
   else lines.splice(at, 0, line);
+}
+
+/**
+ * The blocks a call reads as, and whether it did anything else, which the call's own line then
+ * shows. A crewmate runs the app's tools as commands, several to a line; a session from before
+ * holds them as calls of the tools themselves.
+ */
+function blocksOf(
+  name: string,
+  args: JsonRecord,
+  id: string,
+  at: number,
+): { blocks: CrewLine[]; others: boolean } {
+  const line =
+    carriesCommand(name) && typeof args.command === "string"
+      ? lineCalls(args.command)
+      : { calls: [{ tool: name, args }], others: false };
+  const blocks = line.calls.flatMap(({ tool, args: fields }, index) => {
+    const block = blockLine(tool, fields, index === 0 ? id : `${id}.${index}`, at);
+    return block ? [block] : [];
+  });
+  return { blocks, others: line.others || blocks.length < line.calls.length };
 }
 
 /** A call to one of the app's own tools that reads as a block, or null for an ordinary call. */

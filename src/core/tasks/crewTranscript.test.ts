@@ -1499,6 +1499,47 @@ describe("the Crewmate tab's transcript", () => {
     ]);
   });
 
+  // Intent: docs/task-card-tabs.md, "The Crewmate tab": the app's own tools read as blocks. A
+  // crewmate runs them as commands, and every such call read as a shell line instead.
+  it("draws a command that runs one of the app's own tools as its block, beside whatever else its line ran", () => {
+    const { dir, transcripts } = setup();
+    const shell = (at: number, id: string, command: string, name = "Bash") =>
+      claude.block(at, id, { type: "tool_use", id: `${id}-call`, name, input: { command } });
+    writeFileSync(
+      join(dir, `${SESSION}.jsonl`),
+      jsonl([
+        claude.prompt(1, BRIEF),
+        shell(
+          2,
+          "m1",
+          `infinitary-task-axi progress --text "Fixing it's sort" --plan-json '[{"label":"Fix the sort","short":"Fix","state":"current"}]'; infinitary-card-axi emit --id=sort-fix --title 'Which order?' --body-file sort.html`,
+        ),
+        shell(3, "m2", "git push && infinitary-change-axi open --title 'fix: sort by name'"),
+        shell(
+          4,
+          "m3",
+          `infinitary-task-axi report --input '{"text":"Sorted.\\nAll checks pass.","summary":"Sorted"}'`,
+          "mcp__infinitary__app_command",
+        ),
+        shell(5, "m4", "infinitary-task-axi report --help | head -5"),
+      ]),
+    );
+    const { lines } = transcripts.of(task(), [], false);
+    expect(lines.filter((line) => line.kind !== "sent")).toMatchObject([
+      {
+        kind: "plan",
+        text: "Fixing it's sort",
+        items: [{ label: "Fix the sort", state: "current" }],
+      },
+      { kind: "card", title: "Which order?", cardId: "sort-fix" },
+      { kind: "change", title: "fix: sort by name" },
+      { kind: "tool", name: "Bash" },
+      { kind: "report", summary: "Sorted", text: "Sorted.\nAll checks pass." },
+      { kind: "tool" },
+    ]);
+    expect(new Set(lines.map(({ id }) => id)).size).toBe(lines.length);
+  });
+
   it("names the app's own tools it draws as blocks by the names the tools give themselves", () => {
     expect(CREW_BLOCK_TOOLS).toEqual({
       plan: NOTE_PROGRESS_TOOL_NAME,

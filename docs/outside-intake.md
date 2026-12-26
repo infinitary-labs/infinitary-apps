@@ -820,30 +820,37 @@ that nobody is stopped today,
 or that a slower way exists,
 is why it is one to welcome and not to start.
 
-**Start: the harm is real, shown and everyone's.**
-An idea to welcome is one to start instead only when all of these hold:
+**Start: it happened, in what everyone's work runs through.**
+An idea to welcome is one to start instead when all three hold:
 
-- work stalled,
-  was lost or went unseen,
-  a card or a consent said less than it should,
-  a yes was asked for again,
-  or allowance was spent for nothing;
-- its author tells of that happening,
-  or counted it;
-- it reaches most people:
-  it lies in the first mate and crew at work,
-  cards,
-  consents,
-  secrets or allowance,
-  not in one integration,
-  provider,
-  code host or system,
-  nor in something that is off until a person turns it on;
-- nothing on `main` already ends most of it,
-  and it is not a broad list of small savings.
+- **It mends the core.**
+  It puts right a fault in the first mate and crew at work,
+  in how tasks start,
+  wait and report,
+  in cards and replies,
+  in consents and secrets,
+  or in what allowance is spent on.
+- **Someone met it.**
+  Its author tells what happened to them,
+  or counted it in their own records,
+  not only what could happen or what the code would do.
+- **It cost them something.**
+  Work stalled,
+  was lost or went unseen;
+  a card,
+  a reply or a consent misled them;
+  a yes was asked for again;
+  or many turns or much allowance were spent for nothing.
 
-Unsure of one of them,
-it is one to welcome.
+That it reaches one provider or one system more than others,
+or that `main` has begun to mend it,
+does not make it less:
+what is left is still one to start.
+A missing piece nobody was stopped by is one to welcome.
+And when start is a close call,
+with either of the other two,
+the idea is one to welcome,
+and the reason names start as the close one.
 
 **Close calls.**
 When two recommendations are nearly as good,

@@ -3,6 +3,7 @@ package com.getinfinitary.app.journeys
 import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,7 +63,7 @@ class CardsRevisedScrollJourney : CardLayoutJourney() {
         val card = listed(title)
         waitForBody(card)
         picture("approval-card-top")
-        reveal(row, "the row being read")
+        bringIntoView(row, "the row being read")
         CardNodes.awaitSettled()
         fun place(): Int = requireVisible(row, "the row being read").visibleBounds.top
         val before = place()
@@ -74,8 +75,13 @@ class CardsRevisedScrollJourney : CardLayoutJourney() {
         val after = place()
         if (kotlin.math.abs(after - before) >= dp(2f)) fail("The row being read stood at $before and stands at $after once another joined\n${dump()}")
         picture("approval-card-after-a-row-joined")
-        reveal(By.text(joined), "the joined row's tag")
+        bringIntoView(By.text(joined), "the joined row's tag")
         picture("approval-card-joined-row")
+    }
+
+    private fun bringIntoView(selector: BySelector, why: String) {
+        CardNodes.reveal(device) { runCatching { device.findObject(selector)?.visibleBounds }.getOrNull() }
+            ?: fail("Never showed inside the shown card: $why\n${dump()}")
     }
 
     /**

@@ -76,6 +76,9 @@ export const ANDROID_PARTS = [
   // The scene's renderer keeps drawing on its own thread through a stalled main thread: the device's Choreographer and
   // EGL are what it proves.
   { name: "scene-thread", test: "com.getinfinitary.app.scene.SceneRendererThreadTest", owns: ["android/app/src/main/kotlin/com/getinfinitary/app/scene/"] },
+  // Each web view the app draws, outside a frosted surface and with no layer of its own: an Android-only device check, as
+  // Android's OpenGL renderer is what ends the app there.
+  { name: "web-view-frost", test: "com.getinfinitary.app.WebViewUnderFrostTest" },
   // The iPhone's join parts (docs/android.md, "The parity ledger"): each joins its own disposable test home through the
   // shared harness `Journey` (android/app/src/androidTest/.../journeys/Journey.kt), so a change to the harness reaches
   // every part and a change to the app reaches them all.

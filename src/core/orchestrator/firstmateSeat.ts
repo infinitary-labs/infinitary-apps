@@ -64,6 +64,7 @@ import {
   seatSessionSpec,
 } from "./seat";
 import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
+import type { RefusedModels } from "./refusedModels";
 import { SeatSummaryPoint } from "./seatSummaryPoint";
 
 /**
@@ -210,7 +211,7 @@ export class FirstmateSeat {
     private readonly host: FirstmateSeatHost,
   ) {
     this.localSeat = options.localOrchestrator;
-    this.refusals = new FirstmateRefusals(options.inbox, options.supervisor.refusedModels, this);
+    this.refusals = new FirstmateRefusals(options.inbox, this);
     this.summaryPoint = new SeatSummaryPoint(options.settings);
     this.seats = options.seats ?? {
       pi: createPiSessionFactory({ agentDir: options.paths.piAgentDir }),
@@ -1597,6 +1598,10 @@ export class FirstmateSeat {
     });
   }
 
+  get refusedModels(): RefusedModels {
+    return this.options.supervisor.refusedModels;
+  }
+
   refusalAccount(model: { provider: string }): string {
     return this.boundAccountId ?? model.provider;
   }
@@ -1635,7 +1640,7 @@ export class FirstmateSeat {
           options,
           current,
           (model) =>
-            options.supervisor.refusedModels.has(refused, model.id) ||
+            this.refusedModels.has(refused, model.id) ||
             (account !== undefined && options.flagship?.modelHeld(account, model.id) === true),
         );
     const name = (ref: { provider: string; id: string }) => options.modelName?.(ref) ?? ref.id;

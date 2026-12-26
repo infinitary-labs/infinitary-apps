@@ -2,9 +2,7 @@ import { expect, test } from "@playwright/test";
 import { FIRSTMATE_FAILURE_TITLE } from "../../src/core/orchestrator/hostCards";
 import { waitForFirstmateIdle } from "./crew";
 import { launchApp } from "./launch";
-import { resizeWindow } from "./layout";
 import { MOCK_PROVIDER_ID, mockModelsJson } from "./mockModels";
-import { heroShot } from "./pictures";
 import { promptInput } from "./prompt";
 import {
   REFUSED_MODEL,
@@ -38,7 +36,7 @@ test("a model the account refuses stops after three tries, and one press answers
       return JSON.stringify(config);
     },
   });
-  const { page, app } = launched;
+  const { page } = launched;
   const firstmateModel = () => page.evaluate(() => window.infinitary.settings.getFirstmateModel());
   /** The messages each request on `model` carried, one entry a request. */
   const asked = (model: string) =>
@@ -48,7 +46,6 @@ test("a model the account refuses stops after three tries, and one press answers
         (JSON.parse(body) as { model?: string }).model === model,
     );
   try {
-    await resizeWindow(app, page, { width: 1280, height: 800 });
     await page.evaluate((model) => window.infinitary.settings.setFirstmateModel(model), {
       provider: MOCK_PROVIDER_ID,
       id: REFUSED_MODEL.id,
@@ -60,19 +57,10 @@ test("a model the account refuses stops after three tries, and one press answers
       await expect.poll(() => asked(REFUSED_MODEL.id).length).toBe(at + 1);
       await expect(shownCard(page, FIRSTMATE_FAILURE_TITLE)).toBeVisible();
     }
-    const move = shownEntry(page).getByRole("button", { name: `Move to ${SERVED_MODEL.name}` });
+    const move = shownEntry(page).getByRole("button", { name: `Move to ${SERVED_MODEL.id}` });
     await expect(move).toBeVisible();
     await expect(shownCardFrame(page).locator("body")).toContainText(REFUSED_MODEL_WORDS);
     expect(await firstmateModel()).toMatchObject({ id: REFUSED_MODEL.id });
-    // The release note's hero pair, copied into release-notes/pictures from the run's output.
-    if (test.info().repeatEachIndex === 0) {
-      await heroShot(app, page, {
-        region: shownEntry(page),
-        name: "refused-firstmate-model",
-        dir: test.info().outputPath("evidence"),
-      });
-    }
-
     await move.click();
     await expect.poll(() => asked(SERVED_MODEL.id).length).toBeGreaterThan(0);
     const answered = asked(SERVED_MODEL.id)[0];

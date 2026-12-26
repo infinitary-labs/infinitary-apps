@@ -62,7 +62,7 @@ it("asks the refused model again only for the captain, and moves only on their p
       }
       const before = t.prompts().length;
       if (event === "time" || event === "restart") await t.later();
-      else if (event === "wake") await t.wake("check the build");
+      else if (event === "wake") await t.wake(`check the build ${told.length}`);
       else if (event === "message") {
         await t.agent.converse("are you there?");
         await tick();

@@ -5,6 +5,7 @@ import type { RefusedModels } from "./refusedModels";
 
 /** What the seat answers the refusals about (`FirstmateSeat`). */
 export type RefusalsHost = {
+  readonly refusedModels: RefusedModels;
   /** The account a turn runs on, or its provider for a seat on none (`RefusedModels`). */
   refusalAccount(model: { provider: string }): string;
   /** The captain chose another model or account while the turn ran, and the next idle boundary takes it. */
@@ -23,7 +24,6 @@ export type RefusalsHost = {
 export class FirstmateRefusals {
   constructor(
     private readonly inbox: InboxStore,
-    private readonly models: RefusedModels,
     private readonly host: RefusalsHost,
   ) {}
 
@@ -36,7 +36,7 @@ export class FirstmateRefusals {
   turnEnded(session: ModelSession, end: TurnEnd): void {
     const model = session.modelRef();
     if (end.kind === "clean") {
-      if (model) this.models.answered(this.host.refusalAccount(model), model.id);
+      if (model) this.host.refusedModels.answered(this.host.refusalAccount(model), model.id);
       return;
     }
     const { refusal, error } = end.failure;
@@ -44,7 +44,7 @@ export class FirstmateRefusals {
       this.inbox.setLaneRefusals(FIRSTMATE_RECIPIENT);
       return;
     }
-    if (model) this.models.note(this.host.refusalAccount(model), model.id);
+    if (model) this.host.refusedModels.note(this.host.refusalAccount(model), model.id);
     // The next turn asks the model or account just chosen, which refused nothing yet.
     if (this.host.choiceWaits()) {
       this.inbox.endOutage(FIRSTMATE_RECIPIENT);

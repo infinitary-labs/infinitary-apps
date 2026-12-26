@@ -343,6 +343,7 @@ const isolatedUnit = [
   "src/core/orchestrator/firstmateAgent.appToolWords.test.ts",
   "src/core/orchestrator/firstmateAgent.summaryPoint.test.ts",
   "src/core/orchestrator/firstmateOwnTurns.bounded.test.ts",
+  "src/core/orchestrator/firstmateRefusedModel.test.ts",
 ];
 
 // The in-memory cohorts share one group, so one count: a worker per core but

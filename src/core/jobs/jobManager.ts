@@ -128,6 +128,8 @@ type RunningJob = {
   child: ReturnType<typeof spawn>;
   /** It runs on Windows, which has no process groups (`killGroup`). */
   windows: boolean;
+  /** It ends by itself when its event happens (`wait_for`), not after a check-back. */
+  selfWaking?: boolean;
   /** On Windows, the shell's birth `WindowsJobs.lead` answered: the shell leads a job of its own. */
   led?: string;
   output: { text: string; truncated: boolean; overflowFile?: string };
@@ -270,6 +272,11 @@ export class JobManager {
      * quit stopped never calls it.
      */
     jobEnded?: (end: { jobId: string; exitCode: number | null; durationMs: number }) => void;
+    /**
+     * The command ends by itself when its event happens (`wait_for`), so a
+     * crewmate ending its turn beside it is not stalling.
+     */
+    selfWaking?: boolean;
   }): Promise<BashOutcome> {
     const id = randomUUID().slice(0, 8);
     // The shell's own id, which a task command passes on (`answering`).
@@ -356,6 +363,7 @@ export class JobManager {
       startedAt,
       child,
       windows,
+      ...(input.selfWaking ? { selfWaking: true } : {}),
       ...(led === undefined ? {} : { led }),
       output: { text: "", truncated: false },
     };
@@ -486,14 +494,19 @@ export class JobManager {
    */
   oldestRunningJob(
     ownerId: string,
-  ): { jobId: string; command: string; startedAt: number } | undefined {
+  ): { jobId: string; command: string; startedAt: number; selfWaking?: boolean } | undefined {
     let oldest: RunningJob | undefined;
     for (const job of this.jobs.values()) {
       if (job.ownerId !== ownerId) continue;
       if (!oldest || job.startedAt < oldest.startedAt) oldest = job;
     }
     return oldest
-      ? { jobId: oldest.id, command: oldest.command, startedAt: oldest.startedAt }
+      ? {
+          jobId: oldest.id,
+          command: oldest.command,
+          startedAt: oldest.startedAt,
+          ...(oldest.selfWaking ? { selfWaking: true } : {}),
+        }
       : undefined;
   }
 

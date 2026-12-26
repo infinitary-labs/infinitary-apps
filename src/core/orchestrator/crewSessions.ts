@@ -314,8 +314,10 @@ export class CrewSessions {
     // A computer that runs work resolves its own (`SessionHost`); a fenced
     // session has no shell to commit from.
     const commitName = this.core.options.commitName;
-    if (crewmate.machineId === LOCAL_MACHINE_ID && !spec.fenced)
+    if (crewmate.machineId === LOCAL_MACHINE_ID && !spec.fenced) {
       spec.shell = await this.core.toolHooks.homeShell(task.id, spec, commitName);
+      task.shell = spec.shell;
+    }
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     beforeOpen?.(spec.model);
     const session = await factory.open(spec);

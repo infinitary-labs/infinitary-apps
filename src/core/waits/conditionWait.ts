@@ -1,4 +1,5 @@
 import type { BashOutcome } from "../jobs/jobManager";
+import type { TaskShell } from "../session/session";
 
 /** The crewmate tool whose call registers an outside wait (`wait_for`). */
 export const WAIT_FOR_TOOL_NAME = "wait_for";
@@ -24,6 +25,8 @@ export type WaitForRunner = (input: {
   command: string;
   cwd: string;
   background: true;
+  shell?: TaskShell;
+  selfWaking?: true;
 }) => Promise<BashOutcome>;
 
 function shellQuote(value: string): string {
@@ -50,6 +53,7 @@ function watcherCommand(request: WaitForRequest): string {
   if (request.kind === "url") {
     const url = shellQuote(validatedUrl(request.url));
     const maxTime = Math.min(10, timeout);
+    // i18n-exempt: watcher shell script served only to the crewmate
     return [
       "if ! command -v curl >/dev/null 2>&1; then printf '%s\\n' 'wait_for did not start: curl is not available to check a URL'; exit 127; fi",
       `deadline=$((SECONDS + ${timeout}))`,
@@ -66,6 +70,7 @@ function watcherCommand(request: WaitForRequest): string {
       // i18n-exempt: refusal served only to the crewmate
       throw new Error("file must name a path to wait for.");
     const target = shellQuote(path);
+    // i18n-exempt: watcher shell script served only to the crewmate
     return [
       `deadline=$((SECONDS + ${timeout}))`,
       `while [ ! -e ${target} ]; do`,
@@ -80,6 +85,7 @@ function watcherCommand(request: WaitForRequest): string {
     // i18n-exempt: refusal served only to the crewmate
     throw new Error("command must name a command to wait for.");
   const program = shellQuote(command);
+  // i18n-exempt: watcher shell script served only to the crewmate
   return [
     "set -m 2>/dev/null || true",
     `deadline=$((SECONDS + ${timeout}))`,
@@ -99,8 +105,11 @@ function watcherCommand(request: WaitForRequest): string {
 }
 
 function waitLabel(request: WaitForRequest): string {
+  // i18n-exempt: wake text served only to the crewmate
   if (request.kind === "url") return `URL ${request.url.trim()} to answer`;
+  // i18n-exempt: wake text served only to the crewmate
   if (request.kind === "file") return `file ${request.path.trim()} to appear`;
+  // i18n-exempt: wake text served only to the crewmate
   return "a command to exit";
 }
 
@@ -111,7 +120,7 @@ function waitLabel(request: WaitForRequest): string {
  */
 export async function startWaitFor(
   run: WaitForRunner,
-  input: { ownerId: string; cwd: string } & WaitForRequest,
+  input: { ownerId: string; cwd: string; shell?: TaskShell } & WaitForRequest,
 ): Promise<string> {
   const timeout = input.timeoutSeconds;
   if (!Number.isInteger(timeout) || timeout < 1 || timeout > WAIT_FOR_MAX_TIMEOUT_SECONDS)
@@ -125,10 +134,14 @@ export async function startWaitFor(
     command,
     cwd: input.cwd,
     background: true,
+    selfWaking: true,
+    ...(input.shell ? { shell: input.shell } : {}),
   });
+  // i18n-exempt: wake receipt served only to the crewmate
   if (outcome.kind === "job")
     return `Waiting in background job ${outcome.jobId} for ${waitLabel(input)}. End your turn; the app wakes you when the condition holds or after ${timeout} seconds.`;
   const said = outcome.output.trim();
   // The watcher never became a job, so no exit will wake the crewmate: say so instead of letting it wait.
+  // i18n-exempt: wake receipt served only to the crewmate
   return `The wait did not start as a background job (exit ${outcome.exitCode ?? "none"})${said ? `: ${said}` : "."}`;
 }

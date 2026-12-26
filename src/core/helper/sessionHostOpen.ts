@@ -252,11 +252,13 @@ export class SessionHostOpen {
           !spec.fenced &&
           this.options.commands?.grantAppTools !== undefined);
       const words = appToolWordsFor(commands);
+      let sessionShell: SessionSpec["shell"];
       const hosted = conversationHostedTools(this.options, spec, {
         ask: (channel, args) =>
           this.host.home.call(held, channel, { callId: randomUUID(), ...args }),
         log: (line) => this.host.log(line),
         ...{ taskId: held.task, binding, cwd: folders.work, taskFolder: folders.root },
+        shell: () => sessionShell,
       });
       // An answer too long to read whole is saved here, beside its shell.
       const bound = serveAnswerFiles(
@@ -322,6 +324,7 @@ export class SessionHostOpen {
       const baseShell = spec.fenced
         ? (appShell ?? granted?.shell)
         : withTaskGitKey(appShell ?? granted?.shell, held.task);
+      sessionShell = commitName ? withCommitName(baseShell, commitName) : baseShell;
       const sessionSpec: SessionSpec = {
         machine: LOCAL_MACHINE_ID,
         owner: held.task,
@@ -375,11 +378,7 @@ export class SessionHostOpen {
         ...(spec.fenced ? { fenced: true as const } : {}),
         tools,
         ...(hosted.providerSearch !== undefined ? { providerSearch: hosted.providerSearch } : {}),
-        ...(commitName
-          ? { shell: withCommitName(baseShell, commitName) }
-          : baseShell
-            ? { shell: baseShell }
-            : {}),
+        ...(sessionShell ? { shell: sessionShell } : {}),
         ...(spec.load && granted ? { load: true } : {}),
         shape: {
           turns: "rolling",

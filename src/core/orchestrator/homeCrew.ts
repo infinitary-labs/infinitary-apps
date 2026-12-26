@@ -174,7 +174,9 @@ export function startHomeCrew({
   onCardsChanged,
   onCardPlaced,
   later,
+  theirStories,
 }: {
+  theirStories: NonNullable<CrewSupervisorOptions["theirStories"]>;
   /** The app's routed web search (docs/web-search.md). */
   webSearch?: import("../search/webSearchService").HomeWebSearch;
   /** The crew's pictures from a Codex plan (docs/image-generation.md). */
@@ -308,6 +310,7 @@ export function startHomeCrew({
     ...(later.projectRunbooks ? { projectRunbooks: later.projectRunbooks } : {}),
     ...(later.projectPanels ? { projectPanels: later.projectPanels } : {}),
     forgeAccounts: (host) => forgeSignIns.accounts(host),
+    theirStories,
     forgeAccountOf: (host, user) => {
       const key = forgeSignIns.keyOfUser(host, user);
       const login = forgeSignIns.loginOfUser(host, user);

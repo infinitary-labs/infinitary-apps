@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "Líneas de actividad";
 "activitySearchedWebWith" = "Buscó en la web con %2$@: \"%1$@\"";
 "attachCancelled" = "Se canceló %1$@";
+"authorStoryEarlier" = "Tratan de una versión anterior a la de esta tarjeta.";
+"authorStoryPictureMissing" = "No cargado:";
+"authorStoryTitle" = "La descripción de @%1$@";
+"authorStoryUnchecked" = "Estas son palabras de @%1$@. La app no las ha comprobado.";
 "automationDaysEveryDay" = "Todos los días";
 "automationDaysFridays" = "Los viernes";
 "automationDaysMondays" = "Los lunes";

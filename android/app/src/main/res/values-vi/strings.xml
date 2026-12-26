@@ -440,6 +440,10 @@
     <string name="activityPanelLinesLabel">Các dòng hoạt động</string>
     <string name="activitySearchedWebWith">Đã tìm trên web bằng %2$s: \"%1$s\"</string>
     <string name="attachCancelled">Đã hủy %1$s</string>
+    <string name="authorStoryEarlier">Nội dung này nói về phiên bản cũ hơn phiên bản của thẻ này.</string>
+    <string name="authorStoryPictureMissing">Chưa tải được:</string>
+    <string name="authorStoryTitle">Phần trình bày của chính @%1$s</string>
+    <string name="authorStoryUnchecked">Đây là lời của @%1$s. Ứng dụng chưa kiểm tra.</string>
     <string name="automationDaysEveryDay">Hằng ngày</string>
     <string name="automationDaysFridays">Thứ Sáu hằng tuần</string>
     <string name="automationDaysMondays">Thứ Hai hằng tuần</string>

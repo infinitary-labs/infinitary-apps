@@ -374,6 +374,11 @@ with Cancel focused and Review again beside it,
 the way Discard asks;
 Review again does what the button always does.
 
+On GitHub and GitLab the same read keeps the story the author's own Infinitary wrote in the description,
+which the card shows in a closed fold under the crew's (`docs/forge.md`,
+"Someone else's own story").
+It is display only too, and its risk table never reaches the card's risk dots or the merge decision.
+
 ### Critiquing a plan
 
 A ready plan card carries a Critique button left of its default choice, keyed ⌘2, in every catalog language (#426).

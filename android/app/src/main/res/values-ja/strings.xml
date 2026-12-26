@@ -440,6 +440,10 @@
     <string name="activityPanelLinesLabel">アクティビティの行</string>
     <string name="activitySearchedWebWith">%2$s でウェブを検索：「%1$s」</string>
     <string name="attachCancelled">%1$s を取り消しました</string>
+    <string name="authorStoryEarlier">このカードより前のバージョンについての説明です。</string>
+    <string name="authorStoryPictureMissing">読み込めませんでした:</string>
+    <string name="authorStoryTitle">\@%1$s 本人の説明</string>
+    <string name="authorStoryUnchecked">これは @%1$s の言葉です。アプリは確認していません。</string>
     <string name="automationDaysEveryDay">毎日</string>
     <string name="automationDaysFridays">毎週金曜日</string>
     <string name="automationDaysMondays">毎週月曜日</string>

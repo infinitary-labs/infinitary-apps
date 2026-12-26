@@ -22450,6 +22450,148 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Cancelled ${name}`;
   }
+  function authorStoryEarlier() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `وهي عن إصدار أقدم من إصدار هذه البطاقة.`;
+      case "cs":
+        return `Týkají se starší verze, než je na této kartě.`;
+      case "de":
+        return `Sie beziehen sich auf eine frühere Version als die dieser Karte.`;
+      case "es":
+        return `Tratan de una versión anterior a la de esta tarjeta.`;
+      case "fr":
+        return `Ils portent sur une version antérieure à celle de cette carte.`;
+      case "ja":
+        return `このカードより前のバージョンについての説明です。`;
+      case "ko":
+        return `이 카드보다 이전 버전에 관한 내용입니다.`;
+      case "pl":
+        return `Dotyczą wcześniejszej wersji niż ta na karcie.`;
+      case "pt-BR":
+        return `Elas tratam de uma versão anterior à deste cartão.`;
+      case "ru":
+        return `Они относятся к более ранней версии, чем на этой карточке.`;
+      case "vi":
+        return `Nội dung này nói về phiên bản cũ hơn phiên bản của thẻ này.`;
+      case "zh-Hans":
+        return `它们针对的是比此卡片更早的版本。`;
+      case "zh-Hant":
+        return `它們針對的是比此卡片更早的版本。`;
+      case "en-XA":
+        return `[Ţĥéý áŕé áƀöûţ áñ éáŕļîéŕ ṽéŕšîöñ ţĥáñ ţĥîš çáŕð'š. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮They are about an earlier version than this card's.‬`;
+    }
+    return `They are about an earlier version than this card's.`;
+  }
+  function authorStoryPictureMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُحمَّل:`;
+      case "cs":
+        return `Nenačteno:`;
+      case "de":
+        return `Nicht geladen:`;
+      case "es":
+        return `No cargado:`;
+      case "fr":
+        return `Non chargé :`;
+      case "ja":
+        return `読み込めませんでした:`;
+      case "ko":
+        return `불러오지 못함:`;
+      case "pl":
+        return `Nie wczytano:`;
+      case "pt-BR":
+        return `Não carregado:`;
+      case "ru":
+        return `Не загружено:`;
+      case "vi":
+        return `Chưa tải được:`;
+      case "zh-Hans":
+        return `未加载：`;
+      case "zh-Hant":
+        return `未載入：`;
+      case "en-XA":
+        return `[Ñöţ ļöáðéð: ~~~~]`;
+      case "ar-XB":
+        return `‮Not loaded:‬`;
+    }
+    return `Not loaded:`;
+  }
+  function authorStoryTitle(input2) {
+    const handle = input2.handle;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قصة @${handle} نفسه`;
+      case "cs":
+        return `Vlastní popis od @${handle}`;
+      case "de":
+        return `Eigene Beschreibung von @${handle}`;
+      case "es":
+        return `La descripción de @${handle}`;
+      case "fr":
+        return `Le récit de @${handle}`;
+      case "ja":
+        return `@${handle} 本人の説明`;
+      case "ko":
+        return `@${handle} 본인의 설명`;
+      case "pl":
+        return `Własny opis od @${handle}`;
+      case "pt-BR":
+        return `O relato de @${handle}`;
+      case "ru":
+        return `Собственный рассказ @${handle}`;
+      case "vi":
+        return `Phần trình bày của chính @${handle}`;
+      case "zh-Hans":
+        return `@${handle} 自己的说明`;
+      case "zh-Hant":
+        return `@${handle} 自己的說明`;
+      case "en-XA":
+        return `[@${handle}'š öŵñ šţöŕý ~~~~~]`;
+      case "ar-XB":
+        return `‮@‬${handle}‮'s own story‬`;
+    }
+    return `@${handle}'s own story`;
+  }
+  function authorStoryUnchecked(input2) {
+    const handle = input2.handle;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه كلمات @${handle}. لم يتحقق منها التطبيق.`;
+      case "cs":
+        return `Toto jsou slova @${handle}. Aplikace je neověřila.`;
+      case "de":
+        return `Das sind die Worte von @${handle}. Die App hat sie nicht geprüft.`;
+      case "es":
+        return `Estas son palabras de @${handle}. La app no las ha comprobado.`;
+      case "fr":
+        return `Ce sont les mots de @${handle}. L'app ne les a pas vérifiés.`;
+      case "ja":
+        return `これは @${handle} の言葉です。アプリは確認していません。`;
+      case "ko":
+        return `@${handle}의 말입니다. 앱이 확인하지 않았습니다.`;
+      case "pl":
+        return `To słowa @${handle}. Aplikacja ich nie sprawdziła.`;
+      case "pt-BR":
+        return `Estas são palavras de @${handle}. O app não as verificou.`;
+      case "ru":
+        return `Это слова @${handle}. Приложение их не проверяло.`;
+      case "vi":
+        return `Đây là lời của @${handle}. Ứng dụng chưa kiểm tra.`;
+      case "zh-Hans":
+        return `这些是 @${handle} 的话，应用未核实。`;
+      case "zh-Hant":
+        return `這些是 @${handle} 的話，應用程式未核實。`;
+      case "en-XA":
+        return `[Ţĥéšé áŕé @${handle}'š ŵöŕðš. Ţĥé áþþ ĥáš ñöţ çĥéçķéð ţĥéɱ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮These are @‬${handle}‮'s words. The app has not checked them.‬`;
+    }
+    return `These are @${handle}'s words. The app has not checked them.`;
+  }
   function automationDaysEveryDay() {
     switch (currentLanguage()) {
       case "ar":
@@ -347591,6 +347733,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     activityMadePicture,
     activitySearchedWebWith,
     attachCancelled,
+    authorStoryEarlier,
+    authorStoryPictureMissing,
+    authorStoryTitle,
+    authorStoryUnchecked,
     automationDaysEveryDay,
     automationDaysFridays,
     automationDaysMondays,
@@ -356424,6 +356570,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "activityMadePicture": ["path"],
     "activitySearchedWebWith": ["query", "source"],
     "attachCancelled": ["name"],
+    "authorStoryEarlier": [],
+    "authorStoryPictureMissing": [],
+    "authorStoryTitle": ["handle"],
+    "authorStoryUnchecked": ["handle"],
     "automationDaysEveryDay": [],
     "automationDaysFridays": [],
     "automationDaysMondays": [],

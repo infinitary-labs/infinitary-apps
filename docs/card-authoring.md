@@ -196,6 +196,10 @@ The strip is at most two parts: the status line, and under it what needs the cap
   the crew's own review always wins,
   and the record sets nothing (`docs/delivery-rigor.md`,
   "Someone else's pull request").
+  Such a card also shows the story its author's own Infinitary wrote,
+  in a closed fold between the crew's words and the strip,
+  which the host adds for the views alone (`docs/forge.md`,
+  "Someone else's own story").
   The reference wraps under the states as a whole when they do not fit one line together, so no state is cut while the reference could move under it; only a state or a reference wider than the card is cut by an ellipsis, never widening the card.
   The strip names no model and no computer, because the card's top line shows both; the branch is deliberately not shown.
   The host reads the lines from git at the offered version: the head the last check reading saw, else the task's branch.

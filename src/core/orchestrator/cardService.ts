@@ -1668,6 +1668,11 @@ export class CardService {
     return this.runs.reconcile();
   }
 
+  /** An open card as the views draw it, with the words no reader in the crew is given (`EndedCards.stack`). */
+  drawn(card: Card): Card {
+    return this.host.withTheirStory?.(card) ?? card;
+  }
+
   /** The card the views draw in this one's place, as the stack last drew it: a read, redrawing nothing. */
   shownAs(cardId: string): string {
     return this.runs.showing(cardId) ?? cardId;

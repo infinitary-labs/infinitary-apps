@@ -448,6 +448,10 @@
     <string name="activityPanelLinesLabel">Activity lines</string>
     <string name="activitySearchedWebWith">Searched the web with %2$s for \"%1$s\"</string>
     <string name="attachCancelled">Cancelled %1$s</string>
+    <string name="authorStoryEarlier">They are about an earlier version than this card\'s.</string>
+    <string name="authorStoryPictureMissing">Not loaded:</string>
+    <string name="authorStoryTitle">\@%1$s\'s own story</string>
+    <string name="authorStoryUnchecked">These are @%1$s\'s words. The app has not checked them.</string>
     <string name="automationDaysEveryDay">Every day</string>
     <string name="automationDaysFridays">Fridays</string>
     <string name="automationDaysMondays">Mondays</string>

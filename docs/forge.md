@@ -1386,6 +1386,88 @@ A batch version that waits two hours with no check started reaches the first mat
 It names three ways out: the captain turns off Require pull request checks for a project whose pull requests run none, a crewmate whose evidence shows that declares it with `project: true`, or, where the host never started checks that exist, the first mate stops the batch once the host runs again, which closes its pull request, puts its changes back in line and pauses new batches, then starts the line again.
 A batch saved before the app kept its push time (`OpenBatch.pushed`) keeps the time of its first such reading instead, so it too waits its minute.
 
+## Someone else's own story
+
+A merge card about a pull request someone else opened (`pullIsTheirs`,
+`docs/delivery-rigor.md`,
+"Someone else's pull request") also shows the story its author's own Infinitary wrote in the description,
+in one closed fold after the crew's story and before the fact strip (INF-16705's plan, part 2).
+The fold is titled with their handle, "@handle's own story",
+and opens on a line saying the words are theirs and the app has not checked them.
+The crew's own story,
+risk assessment and review stay the card's own:
+their risk table shows as text inside the fold,
+and nothing they wrote sets a risk level,
+a review state or a merge.
+
+**What is read.**
+On GitHub and GitLab,
+`check_change` with `pull` hands the description it read with the version to `TheirStories.keep` (`src/core/orchestrator/theirStory.ts`).
+`readAuthorStory` (`src/core/forge/authorStory.ts`) accepts only the shape `tieredPresentationMarkdown` writes:
+Why,
+What changed,
+Before and after with its views,
+Checked,
+How it was checked,
+any section a runbook added,
+the risk line and its Full risk assessment table,
+Required actions and Not done,
+in that order.
+The risk line must be the one worked out from the table.
+A hand edit,
+an older shape,
+a longer description than it reads or any other text gives no story,
+never part of one,
+and the card stays as it is without one.
+What this project's own story writer changes,
+the reader changes in the same pull request:
+`authorStory.test.ts` reads back what the writer writes.
+
+**What may show.**
+The description is a stranger's text,
+so the reader keeps words and addresses, never markup.
+Every tag in the fold is one `theirStoryFold` writes,
+their words go in escaped,
+links and code read as plain text,
+and a picture or recording counts only at the host's own upload address:
+`github.com/user-attachments/assets/` on GitHub,
+and on GitLab an `/uploads/` address in a merge request's description.
+`theirStory.property.test.ts` tries descriptions with one or more stranger's edits and reads every tag,
+attribute and address the fold then holds.
+
+**Their pictures.**
+A card's frame has no network,
+so the host downloads each picture and recording under the captain's sign-in on that host (`ForgeAttachments.download`) and keeps its own copy beside the task's card pictures,
+where every window and phone already reads them.
+The sign-in goes with the first request only,
+and a GitHub redirect is followed only to GitHub's own attachment storage.
+A copy is kept only when its bytes are the picture or MP4 its place says.
+The size limits are the crew's own cards' limits,
+at most 40 are fetched,
+and the check waits at most a minute for them.
+One that could not be fetched shows as "Not loaded:" and its description,
+and the next `check_change` of the pull request tries it again.
+A recording shows a still from its middle until it is played.
+
+**Which version it is about.**
+A description names no version,
+so the story carries the version the pull request was at when the app first read those words.
+An unchanged description keeps that version and its copies through later reviews,
+and once the card offers a later version the fold also says the words are about an earlier one.
+
+**Who sees it.**
+The views draw it when they draw the stack (`EndedCards.stack`);
+the card's saved words,
+the crew,
+the first mate and the card's past record never hold it,
+and a shared card leaves it out.
+The crewmate learns only that the description holds such a story and how many of its pictures could not be loaded.
+A card whose words and their story together would not open in a card's frame shows without the fold.
+On the keyboard,
+Tab reaches the fold,
+Enter opens it,
+and its pictures and recordings open and play as the card's own do.
+
 ## A requested merge
 
 The merge card is the one way to ask to merge a pull request (FI3-1543, INF-2744; the captain: "a request is just like calling a tool").
@@ -1397,7 +1479,8 @@ The review keeps who opened the pull request,
 by the host's permanent number and handle,
 and on github.com the author's own Infinitary Careful record from its description,
 so a merge card about someone else's pull request reads like one about the captain's own with one mark saying whose (`docs/delivery-rigor.md`,
-"Someone else's pull request").
+"Someone else's pull request"),
+and the story its author's own Infinitary wrote there shows in a fold below the crew's ("Someone else's own story").
 A contributor's fork is accepted on GitHub and GitLab, with its source repository and immutable host id retained in the review when supplied.
 Checks of a selected fork are read by pull request number and head, never by a same-named branch in the project.
 GitLab pipeline jobs are read from the pipeline's own project, including a fork's source project.

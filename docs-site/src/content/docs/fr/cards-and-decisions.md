@@ -282,6 +282,8 @@ Un fichier de la modification vient de la version proposée, et la ligne indique
 Une carte de fusion sur une demande de tirage ouverte par quelqu’un d’autre dit à qui elle est dans sa ligne du haut, par exemple **Demande de tirage de @octo-crew**.
 Tout le reste s’affiche comme pour les vôtres.
 Si son auteur l’a proposée avec la revue minutieuse d’Infinitary, la ligne Revue montre son relevé, que l’app lit dans la description de la demande et ne peut pas confirmer ; la revue de votre propre équipage passe toujours en premier.
+Si son propre Infinitary a écrit le récit de la demande, il figure aussi sur la carte, replié sous celui de votre équipage, avec le titre **Le récit de @octo-crew**.
+Ce sont ses mots et l’app ne les a pas vérifiés ; les points de risque et la revue de la carte restent ceux de votre équipage.
 Si son relevé couvre déjà la version proposée, **Revoir minutieusement** redemande avant de lancer une autre revue.
 
 **Les boutons.**

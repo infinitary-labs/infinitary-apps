@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "أسطر النشاط";
 "activitySearchedWebWith" = "بحث في الويب باستخدام %2$@ عن \"%1$@\"";
 "attachCancelled" = "أُلغي %1$@";
+"authorStoryEarlier" = "وهي عن إصدار أقدم من إصدار هذه البطاقة.";
+"authorStoryPictureMissing" = "لم يُحمَّل:";
+"authorStoryTitle" = "قصة @%1$@ نفسه";
+"authorStoryUnchecked" = "هذه كلمات @%1$@. لم يتحقق منها التطبيق.";
 "automationDaysEveryDay" = "كل يوم";
 "automationDaysFridays" = "كل يوم جمعة";
 "automationDaysMondays" = "كل يوم اثنين";

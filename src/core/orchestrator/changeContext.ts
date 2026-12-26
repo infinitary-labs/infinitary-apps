@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import type { ChangeRecord } from "@shared/change";
 import { contributorDisclosureLine } from "@shared/contributorDisclosure";
 import { sameRequestLink } from "@shared/forge";
+import type { HeldAccount } from "@shared/forgeAccounts";
 import { type ChangeRequestKind, changeRequestKind } from "@shared/forgeKinds";
 import { notSignedInText } from "@shared/forges";
 import { acceptedValidation } from "@shared/liveValidation";
@@ -41,6 +42,7 @@ import type { ChangePresentations } from "./changePresentations";
 import { carriedReview, type LineageFacts, type LineageQuestion } from "./mergeAuthorization";
 import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
+import type { TheirStories } from "./theirStory";
 import type { TypedWake } from "./wakes";
 import { mergesInOwnBatch } from "./workShape";
 
@@ -115,6 +117,10 @@ export type ChangeDeliveryOptions = {
    * that use it; absent, it reads as off.
    */
   mergeQuestionOn?: () => boolean;
+  /** The app's sign-ins on a host, which decide whether a pull request is someone else's (`pullIsTheirs`). */
+  forgeAccounts?: (host: string) => readonly HeldAccount[];
+  /** Keeps the story someone else's description holds; absent, none is read. */
+  theirStories?: Pick<TheirStories, "keep">;
   /** The forge for a task's repository (`createForgeResolver` in `src/core/forge/`). */
   forgeFor: (repo: ForgeRepo | undefined, fallbackDir?: string) => Forge;
   now?: () => number;
@@ -797,7 +803,10 @@ export function reviewOf(
   },
   at: number,
   more: Partial<
-    Pick<MergeReview, "repoId" | "absentChecks" | "skips" | "batch" | "opened" | "authorRecord">
+    Pick<
+      MergeReview,
+      "repoId" | "absentChecks" | "skips" | "batch" | "opened" | "authorRecord" | "authorStory"
+    >
   > = {},
 ): MergeReview {
   const { repoId, ...added } = more;

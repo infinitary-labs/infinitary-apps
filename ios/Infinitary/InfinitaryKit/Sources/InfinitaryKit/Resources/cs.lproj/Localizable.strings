@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "Řádky aktivity";
 "activitySearchedWebWith" = "Hledal na webu „%1$@“ pomocí služby %2$@";
 "attachCancelled" = "Zrušeno: %1$@";
+"authorStoryEarlier" = "Týkají se starší verze, než je na této kartě.";
+"authorStoryPictureMissing" = "Nenačteno:";
+"authorStoryTitle" = "Vlastní popis od @%1$@";
+"authorStoryUnchecked" = "Toto jsou slova @%1$@. Aplikace je neověřila.";
 "automationDaysEveryDay" = "Každý den";
 "automationDaysFridays" = "Každý pátek";
 "automationDaysMondays" = "Každé pondělí";

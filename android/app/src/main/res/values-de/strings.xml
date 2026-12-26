@@ -448,6 +448,10 @@
     <string name="activityPanelLinesLabel">Aktivitätszeilen</string>
     <string name="activitySearchedWebWith">Mit %2$s im Web nach „%1$s“ gesucht</string>
     <string name="attachCancelled">%1$s abgebrochen</string>
+    <string name="authorStoryEarlier">Sie beziehen sich auf eine frühere Version als die dieser Karte.</string>
+    <string name="authorStoryPictureMissing">Nicht geladen:</string>
+    <string name="authorStoryTitle">Eigene Beschreibung von @%1$s</string>
+    <string name="authorStoryUnchecked">Das sind die Worte von @%1$s. Die App hat sie nicht geprüft.</string>
     <string name="automationDaysEveryDay">Jeden Tag</string>
     <string name="automationDaysFridays">Freitags</string>
     <string name="automationDaysMondays">Montags</string>

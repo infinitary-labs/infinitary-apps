@@ -426,6 +426,10 @@ public enum PhoneMessages {
     public static func `activityPanelLinesLabel`() -> String { PhoneWords.format("activityPanelLinesLabel", []) }
     public static func `activitySearchedWebWith`(`query`: String, `source`: String) -> String { PhoneWords.format("activitySearchedWebWith", [`query`, `source`]) }
     public static func `attachCancelled`(`name`: String) -> String { PhoneWords.format("attachCancelled", [`name`]) }
+    public static func `authorStoryEarlier`() -> String { PhoneWords.format("authorStoryEarlier", []) }
+    public static func `authorStoryPictureMissing`() -> String { PhoneWords.format("authorStoryPictureMissing", []) }
+    public static func `authorStoryTitle`(`handle`: String) -> String { PhoneWords.format("authorStoryTitle", [`handle`]) }
+    public static func `authorStoryUnchecked`(`handle`: String) -> String { PhoneWords.format("authorStoryUnchecked", [`handle`]) }
     public static func `automationDaysEveryDay`() -> String { PhoneWords.format("automationDaysEveryDay", []) }
     public static func `automationDaysFridays`() -> String { PhoneWords.format("automationDaysFridays", []) }
     public static func `automationDaysMondays`() -> String { PhoneWords.format("automationDaysMondays", []) }
@@ -10674,6 +10678,10 @@ extension PhoneWords {
         "activityPanelLinesLabel": [],
         "activitySearchedWebWith": ["query", "source"],
         "attachCancelled": ["name"],
+        "authorStoryEarlier": [],
+        "authorStoryPictureMissing": [],
+        "authorStoryTitle": ["handle"],
+        "authorStoryUnchecked": ["handle"],
         "automationDaysEveryDay": [],
         "automationDaysFridays": [],
         "automationDaysMondays": [],

@@ -456,6 +456,10 @@
     <string name="activityPanelLinesLabel">Líneas de actividad</string>
     <string name="activitySearchedWebWith">Buscó en la web con %2$s: \"%1$s\"</string>
     <string name="attachCancelled">Se canceló %1$s</string>
+    <string name="authorStoryEarlier">Tratan de una versión anterior a la de esta tarjeta.</string>
+    <string name="authorStoryPictureMissing">No cargado:</string>
+    <string name="authorStoryTitle">La descripción de @%1$s</string>
+    <string name="authorStoryUnchecked">Estas son palabras de @%1$s. La app no las ha comprobado.</string>
     <string name="automationDaysEveryDay">Todos los días</string>
     <string name="automationDaysFridays">Los viernes</string>
     <string name="automationDaysMondays">Los lunes</string>

@@ -440,6 +440,10 @@
     <string name="activityPanelLinesLabel">활동 줄</string>
     <string name="activitySearchedWebWith">%2$s(으)로 웹에서 \"%1$s\" 검색</string>
     <string name="attachCancelled">%1$s 취소됨</string>
+    <string name="authorStoryEarlier">이 카드보다 이전 버전에 관한 내용입니다.</string>
+    <string name="authorStoryPictureMissing">불러오지 못함:</string>
+    <string name="authorStoryTitle">\@%1$s 본인의 설명</string>
+    <string name="authorStoryUnchecked">\@%1$s의 말입니다. 앱이 확인하지 않았습니다.</string>
     <string name="automationDaysEveryDay">매일</string>
     <string name="automationDaysFridays">매주 금요일</string>
     <string name="automationDaysMondays">매주 월요일</string>

@@ -106,7 +106,7 @@ import { currentHandoff } from "./draftHandoff";
 import { ownChangeLines } from "./ownChangeLines";
 import { offeredDraftReview, offeredPullReview } from "./pullReviews";
 import { reviewCoversHead, reviewPassesUnpushed, reviewSameFilesAt } from "./reviewCarry";
-import { reviewSlot, type TheirChange, theirChangeOf } from "./theirChange";
+import { reviewSlot, type TheirChange, type TheirStory, theirChangeOf } from "./theirChange";
 
 /**
  * What a settle card carries from the record rather than its author's words
@@ -1008,13 +1008,7 @@ export class SettleFacts {
    * the task's current change, the run card included.
    */
   theirMark(card: Pick<Card, "taskId" | "actions">): Card["theirs"] {
-    if (!card.taskId) return undefined;
-    const reviewId = card.actions.map(mergeEffectOf).find((effect) => effect?.review)?.review;
-    const delivery = this.options.tasks.get(card.taskId)?.delivery;
-    // The version on offer is the delivery's while the card is about the
-    // task's current change, as the strip reads it; else the review's own.
-    const current = !reviewId || delivery?.checkTarget?.id === reviewId;
-    const their = this.theirChange(delivery, reviewId, current ? delivery?.headSha : undefined);
+    const their = this.theirsOf(card);
     if (!their) return undefined;
     return {
       handle: their.author.handle,
@@ -1022,6 +1016,27 @@ export class SettleFacts {
       request: their.review.kind === "gitlab" ? "merge" : "pull",
       ...(their.record?.covers ? { careful: true as const } : {}),
     };
+  }
+
+  /**
+   * The author's own story a merge card about someone else's pull request
+   * draws (`TheirStories.draw`): only a card that merges it, never the
+   * task's other cards.
+   */
+  theirStory(card: Pick<Card, "taskId" | "actions">): TheirStory | undefined {
+    if (!card.actions.some((action) => mergeEffectOf(action))) return undefined;
+    return this.theirsOf(card)?.story;
+  }
+
+  /** Someone else's pull request a card is about, read at the version on offer. */
+  private theirsOf(card: Pick<Card, "taskId" | "actions">): TheirChange | undefined {
+    if (!card.taskId) return undefined;
+    const reviewId = card.actions.map(mergeEffectOf).find((effect) => effect?.review)?.review;
+    const delivery = this.options.tasks.get(card.taskId)?.delivery;
+    // The version on offer is the delivery's while the card is about the
+    // task's current change, as the strip reads it; else the review's own.
+    const current = !reviewId || delivery?.checkTarget?.id === reviewId;
+    return this.theirChange(delivery, reviewId, current ? delivery?.headSha : undefined);
   }
 
   /**

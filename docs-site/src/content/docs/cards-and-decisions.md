@@ -282,6 +282,8 @@ A file in the change comes from the version on offer, and the row says when a fi
 A merge card about a pull request someone else opened says whose it is in its top line, such as **@octo-crew's pull request**.
 Everything else reads as it does for your own.
 When its author raised it with Infinitary's Careful review, the Review line shows their record, which the app reads from the pull request's description and cannot confirm; your crew's own review always comes first.
+When their own Infinitary wrote the pull request's story, it is on the card too, in a closed fold under your crew's, titled **@octo-crew's own story**.
+The words are theirs and the app has not checked them; the card's risk dots and review stay your crew's.
 When their record already covers the version on offer, **Review carefully** asks once more before it starts another review.
 
 **The buttons.**

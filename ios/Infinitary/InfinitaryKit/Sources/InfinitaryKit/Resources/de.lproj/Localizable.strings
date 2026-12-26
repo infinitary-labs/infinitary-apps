@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "Aktivitätszeilen";
 "activitySearchedWebWith" = "Mit %2$@ im Web nach „%1$@“ gesucht";
 "attachCancelled" = "%1$@ abgebrochen";
+"authorStoryEarlier" = "Sie beziehen sich auf eine frühere Version als die dieser Karte.";
+"authorStoryPictureMissing" = "Nicht geladen:";
+"authorStoryTitle" = "Eigene Beschreibung von @%1$@";
+"authorStoryUnchecked" = "Das sind die Worte von @%1$@. Die App hat sie nicht geprüft.";
 "automationDaysEveryDay" = "Jeden Tag";
 "automationDaysFridays" = "Freitags";
 "automationDaysMondays" = "Montags";

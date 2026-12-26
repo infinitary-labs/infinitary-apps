@@ -282,6 +282,8 @@ Um arquivo da mudança vem da versão oferecida, e a linha diz quando um arquivo
 Um cartão de mesclagem sobre uma solicitação de pull que outra pessoa abriu diz de quem ela é na linha de cima, como **Solicitação de pull de @octo-crew**.
 Todo o resto aparece como nas suas.
 Se o autor a enviou com a revisão cuidadosa do Infinitary, a linha Revisão mostra o registro dele, que o app lê da descrição da solicitação e não consegue confirmar; a revisão da sua própria tripulação sempre vem primeiro.
+Se o Infinitary do próprio autor escreveu o relato da solicitação, ele também está no cartão, recolhido abaixo do da sua tripulação, com o título **O relato de @octo-crew**.
+As palavras são dele e o app não as verificou; os pontos de risco e a revisão do cartão continuam sendo os da sua tripulação.
 Se o registro já cobre a versão oferecida, **Revisar com cuidado** pergunta mais uma vez antes de começar outra revisão.
 
 **Os botões.**

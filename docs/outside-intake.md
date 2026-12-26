@@ -998,6 +998,14 @@ Every step that grows from an outside issue carries what its author asked for, i
   A merge card's Why opens with it, and the public story names the issue by its number and the need, never the reporter.
 - A review of an outside pull request ("The review") opens its run and merge cards with "The outside pull request (#N)": what the pull request changes and the need its author gives, in the crew's own words.
 
+The review's merge card also shows the story the author's own Infinitary wrote in the description,
+word for word,
+in a closed fold titled with their handle ("Someone else's own story" in `docs/forge.md`).
+The app reads and draws it for the maintainer alone:
+the crewmate is told only that there is one,
+never copies from it,
+and still writes the card's own story in the crew's words.
+
 After the fenced reader, no step reads an issue's words from GitHub.
 A reporter's quoted text stays in the reproduce or plan follow-up's goal and never moves forward into a report, a later goal or a card.
 When the record holds no line for the issue, the card says so, and its crewmate asks the first mate for a one-item read of that issue ("The read").

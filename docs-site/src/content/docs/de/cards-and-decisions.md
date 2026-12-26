@@ -282,6 +282,8 @@ Eine Datei in der Änderung stammt aus der angebotenen Version, und die Zeile sa
 Eine Merge-Karte zu einem Pull Request, den jemand anderes geöffnet hat, nennt in ihrer obersten Zeile, wessen er ist, etwa **Pull Request von @octo-crew**.
 Alles andere sieht aus wie bei deinen eigenen.
 Hat die Person ihn mit Infinitarys sorgfältigem Review eingereicht, zeigt die Review-Zeile ihren Eintrag, den die App aus der Beschreibung des Pull Requests liest und nicht bestätigen kann; das eigene Review deiner Crew geht immer vor.
+Hat das Infinitary dieser Person die Beschreibung des Pull Requests geschrieben, steht sie ebenfalls auf der Karte, eingeklappt unter der deiner Crew, mit dem Titel **Eigene Beschreibung von @octo-crew**.
+Die Worte sind ihre, und die App hat sie nicht geprüft; Risikopunkte und Review der Karte bleiben die deiner Crew.
 Deckt ihr Eintrag die angebotene Version schon ab, fragt **Sorgfältig prüfen** noch einmal nach, bevor ein weiteres Review beginnt.
 
 **Die Schaltflächen.**

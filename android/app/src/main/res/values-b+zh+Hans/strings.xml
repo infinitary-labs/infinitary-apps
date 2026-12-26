@@ -440,6 +440,10 @@
     <string name="activityPanelLinesLabel">动态条目</string>
     <string name="activitySearchedWebWith">用 %2$s 在网上搜索了“%1$s”</string>
     <string name="attachCancelled">已取消 %1$s</string>
+    <string name="authorStoryEarlier">它们针对的是比此卡片更早的版本。</string>
+    <string name="authorStoryPictureMissing">未加载：</string>
+    <string name="authorStoryTitle">\@%1$s 自己的说明</string>
+    <string name="authorStoryUnchecked">这些是 @%1$s 的话，应用未核实。</string>
     <string name="automationDaysEveryDay">每天</string>
     <string name="automationDaysFridays">每周五</string>
     <string name="automationDaysMondays">每周一</string>

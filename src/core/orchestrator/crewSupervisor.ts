@@ -441,6 +441,10 @@ export class CrewSupervisor {
         this.settling.declared.closeAnsweredTask(card, resolved, by, carried),
       settleFacts: (taskId, part, target) => this.settleFacts.strip(taskId, part, target),
       theirMark: (card) => this.settleFacts.theirMark(card),
+      withTheirStory: (card) =>
+        options.theirStories?.draw(card, this.settleFacts.theirStory(card), () =>
+          this.cards.scheduleBroadcast(),
+        ) ?? card,
       mergeLabel: (card) => this.cardActions.merges.mergeLabel(card),
       sendOnlyRound: (card) => this.cardActions.merges.sendOnlyRound(card),
       mergeAnyway: (card) => this.cardActions.merges.mergeAnyway(card),

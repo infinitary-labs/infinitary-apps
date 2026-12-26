@@ -480,6 +480,10 @@
     <string name="activityPanelLinesLabel">أسطر النشاط</string>
     <string name="activitySearchedWebWith">بحث في الويب باستخدام %2$s عن \"%1$s\"</string>
     <string name="attachCancelled">أُلغي %1$s</string>
+    <string name="authorStoryEarlier">وهي عن إصدار أقدم من إصدار هذه البطاقة.</string>
+    <string name="authorStoryPictureMissing">لم يُحمَّل:</string>
+    <string name="authorStoryTitle">قصة @%1$s نفسه</string>
+    <string name="authorStoryUnchecked">هذه كلمات @%1$s. لم يتحقق منها التطبيق.</string>
     <string name="automationDaysEveryDay">كل يوم</string>
     <string name="automationDaysFridays">كل يوم جمعة</string>
     <string name="automationDaysMondays">كل يوم اثنين</string>

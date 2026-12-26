@@ -852,6 +852,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "refused in words naming the measured byte count and 1 MB limit; keep smaller excerpts or fewer text files",
     ),
   },
+  "src/core/forge/authorStory.ts": {
+    AUTHOR_STORY_MAX_CHARS: physical(
+      "a longer description is read as holding no story, and the card stays as it is; its pull request page holds it whole",
+    ),
+  },
+  "src/core/orchestrator/theirStory.ts": {
+    MEDIA_MAX: physical(
+      "a story's later pictures show as their words; its pull request page shows them all",
+    ),
+  },
   "src/core/pi/cardImages.ts": {
     MAX_PICTURE_BYTES: physical("refused in words naming 8MB; show a smaller picture"),
     MAX_DEMO_BYTES: physical("refused in words naming 16MB; shorten it or lower its quality"),

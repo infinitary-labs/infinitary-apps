@@ -24,6 +24,8 @@ A card about a pull request someone else opened wears one more quiet outline chi
 The app sets it on every card of the task about that change from the review's author, never from the card's words; everything else on the card reads as it does for the captain's own.
 On the phone the chip leads the head's first line under the bar, before the model chip and risk dots, in the same outline capsule; a long handle shortens in the middle, keeping "pull request", and VoiceOver and TalkBack read the rest words with it.
 When the author's record covers the version on offer, Review carefully asks first in the footer, as Discard does: the question in the open, Cancel focused, then Review again as the primary button.
+When the author's own Infinitary wrote a story in the description, one closed fold holds it after the crew's words and before the fact strip, "@handle's own story", its first line in `inf-muted` saying the words are theirs and unchecked.
+Inside it reads as the card's own story does, with the same headings, view tables and compare pictures, but its risk is text, never dots, and a picture that could not load is a muted "Not loaded:" with its description (`docs/forge.md`, "Someone else's own story").
 
 A card about a task leads its meta line with that task's key as a quiet key link, then a middle dot, then the meta words (`../core/TaskKey`, "The card's own key"): the key keeps its whole width and is two Tab stops between the kind chip and Maximize, its project part at full strength and its number dim, so the card's project reads at a glance when several projects send cards (`../core/TaskKey`, "Two parts").
 The meta words beside it give way.

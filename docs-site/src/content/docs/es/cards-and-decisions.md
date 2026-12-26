@@ -282,6 +282,8 @@ Un archivo del cambio sale de la versión que se ofrece, y la fila indica cuánd
 Una tarjeta de fusión sobre una solicitud de incorporación de cambios que abrió otra persona dice de quién es en su línea superior, como **Solicitud de incorporación de cambios de @octo-crew**.
 Todo lo demás se ve como en las tuyas.
 Si su autor la presentó con la revisión cuidadosa de Infinitary, la línea Revisión muestra su registro, que la app lee de la descripción de la solicitud y no puede confirmar; la revisión de tu propia tripulación siempre va primero.
+Si su propio Infinitary escribió la descripción de la solicitud, también está en la tarjeta, plegada debajo de la de tu tripulación, con el título **La descripción de @octo-crew**.
+Las palabras son suyas y la app no las ha comprobado; los puntos de riesgo y la revisión de la tarjeta siguen siendo los de tu tripulación.
 Si su registro ya cubre la versión ofrecida, **Revisar con cuidado** pregunta otra vez antes de empezar otra revisión.
 
 **Los botones.**

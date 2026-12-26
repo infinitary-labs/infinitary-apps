@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "활동 줄";
 "activitySearchedWebWith" = "%2$@(으)로 웹에서 \"%1$@\" 검색";
 "attachCancelled" = "%1$@ 취소됨";
+"authorStoryEarlier" = "이 카드보다 이전 버전에 관한 내용입니다.";
+"authorStoryPictureMissing" = "불러오지 못함:";
+"authorStoryTitle" = "@%1$@ 본인의 설명";
+"authorStoryUnchecked" = "@%1$@의 말입니다. 앱이 확인하지 않았습니다.";
 "automationDaysEveryDay" = "매일";
 "automationDaysFridays" = "매주 금요일";
 "automationDaysMondays" = "매주 월요일";

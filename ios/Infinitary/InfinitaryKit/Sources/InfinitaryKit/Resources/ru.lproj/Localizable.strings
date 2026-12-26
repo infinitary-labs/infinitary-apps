@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "Строки активности";
 "activitySearchedWebWith" = "Искал в интернете с помощью %2$@: «%1$@»";
 "attachCancelled" = "Отменено: %1$@";
+"authorStoryEarlier" = "Они относятся к более ранней версии, чем на этой карточке.";
+"authorStoryPictureMissing" = "Не загружено:";
+"authorStoryTitle" = "Собственный рассказ @%1$@";
+"authorStoryUnchecked" = "Это слова @%1$@. Приложение их не проверяло.";
 "automationDaysEveryDay" = "Каждый день";
 "automationDaysFridays" = "По пятницам";
 "automationDaysMondays" = "По понедельникам";

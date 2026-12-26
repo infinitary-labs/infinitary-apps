@@ -153,6 +153,7 @@ const PROBE_SCRIPT = `(async () => {
   canvas.width = 8;
   canvas.height = 8;
   const context = canvas.getContext("2d", { willReadFrequently: true });
+  let poster;
   for (const at of [0, duration / 2, Math.max(0, duration - 0.05)]) {
     const seeked = await settle("seeked", () => { video.currentTime = at; });
     const where = at.toFixed(1) + " seconds";
@@ -173,11 +174,19 @@ const PROBE_SCRIPT = `(async () => {
       if (video.error || video.readyState < 2) return fail("no picture decoded at " + where);
       await new Promise((resolve) => setTimeout(resolve, 10));
     }
+    if (POSTER && at === duration / 2) {
+      const frame = document.createElement("canvas");
+      const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
+      frame.width = Math.max(1, Math.round(video.videoWidth * scale));
+      frame.height = Math.max(1, Math.round(video.videoHeight * scale));
+      frame.getContext("2d").drawImage(video, 0, 0, frame.width, frame.height);
+      poster = frame.toDataURL("image/jpeg", 0.85);
+    }
   }
   if (typeof video.webkitDecodedFrameCount === "number" && video.webkitDecodedFrameCount < 1) {
     return fail("no picture decoded");
   }
-  return { ok: true, width: video.videoWidth, height: video.videoHeight, durationMs: Math.round(duration * 1000) };
+  return { ok: true, width: video.videoWidth, height: video.videoHeight, durationMs: Math.round(duration * 1000), ...(poster ? { poster } : {}) };
 })()`;
 
 /**
@@ -304,14 +313,18 @@ function queued<T>(probe: () => Promise<T>): Promise<T> {
 
 /** The host's `MediaProbe`: one recording or sound clip at a time, each in a window of its own. */
 export function createMediaProbe(): MediaProbe {
-  return ({ bytes, contentType }) =>
+  return ({ bytes, contentType, poster }) =>
     queued(async () => {
       const sound = contentType.startsWith("audio/");
       return (
         await probeOnce<MediaProbeResult>(
           [{ bytes, contentType }],
           sound ? SOUND_PAGE : RECORDING_PAGE,
-          ([url]) => (sound ? SOUND_PROBE_SCRIPT : PROBE_SCRIPT).replace("RECORDING", url ?? ""),
+          ([url]) =>
+            (sound
+              ? SOUND_PROBE_SCRIPT
+              : PROBE_SCRIPT.replace("POSTER", String(poster === true))
+            ).replace("RECORDING", url ?? ""),
           sound ? "it played no sound" : "it showed no pictures",
         )
       ).answer;

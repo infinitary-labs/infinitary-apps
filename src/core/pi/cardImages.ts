@@ -156,7 +156,14 @@ export const DEMO_UNPLAYED_WORDS = "did not play back";
 
 /** What the probe decoded: the size Chromium shows (0 × 0 for a sound clip) and how long it plays. */
 export type MediaProbeResult =
-  | { ok: true; width: number; height: number; durationMs: number }
+  | {
+      ok: true;
+      width: number;
+      height: number;
+      durationMs: number;
+      /** The recording's middle frame as a JPEG `data:` URL, when a poster was asked for. */
+      poster?: string;
+    }
   | { ok: false; reason: string };
 
 /**
@@ -168,6 +175,8 @@ export type MediaProbeResult =
 export type MediaProbe = (recording: {
   bytes: Buffer;
   contentType: (typeof CARD_MEDIA_TYPES)["mp4" | CardSoundKind];
+  /** Also answer a frame, for a recording that came with no poster of its own. */
+  poster?: true;
 }) => Promise<MediaProbeResult>;
 
 /** The largest project font a card may name; it counts toward the card's total with its pictures. */

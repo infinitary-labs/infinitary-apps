@@ -464,6 +464,10 @@
     <string name="activityPanelLinesLabel">Строки активности</string>
     <string name="activitySearchedWebWith">Искал в интернете с помощью %2$s: «%1$s»</string>
     <string name="attachCancelled">Отменено: %1$s</string>
+    <string name="authorStoryEarlier">Они относятся к более ранней версии, чем на этой карточке.</string>
+    <string name="authorStoryPictureMissing">Не загружено:</string>
+    <string name="authorStoryTitle">Собственный рассказ @%1$s</string>
+    <string name="authorStoryUnchecked">Это слова @%1$s. Приложение их не проверяло.</string>
     <string name="automationDaysEveryDay">Каждый день</string>
     <string name="automationDaysFridays">По пятницам</string>
     <string name="automationDaysMondays">По понедельникам</string>

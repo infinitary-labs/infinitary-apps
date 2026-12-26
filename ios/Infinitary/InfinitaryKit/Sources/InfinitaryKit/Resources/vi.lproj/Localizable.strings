@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "Các dòng hoạt động";
 "activitySearchedWebWith" = "Đã tìm trên web bằng %2$@: \"%1$@\"";
 "attachCancelled" = "Đã hủy %1$@";
+"authorStoryEarlier" = "Nội dung này nói về phiên bản cũ hơn phiên bản của thẻ này.";
+"authorStoryPictureMissing" = "Chưa tải được:";
+"authorStoryTitle" = "Phần trình bày của chính @%1$@";
+"authorStoryUnchecked" = "Đây là lời của @%1$@. Ứng dụng chưa kiểm tra.";
 "automationDaysEveryDay" = "Hằng ngày";
 "automationDaysFridays" = "Thứ Sáu hằng tuần";
 "automationDaysMondays" = "Thứ Hai hằng tuần";

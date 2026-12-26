@@ -217,6 +217,10 @@ export function setup(
     forgeFor?: (repo: { origin?: string | null } | undefined) => FakeForge;
     /** The line and open batch of projects that get batches of the person's own, read late as the app wires it. */
     batches?: () => Batches | undefined;
+    /** The app's sign-ins on a host, which decide whose a pull request is. */
+    forgeAccounts?: ChangeDeliveryOptions["forgeAccounts"];
+    /** Keeps the story someone else's description holds. */
+    theirStories?: ChangeDeliveryOptions["theirStories"];
   } = {},
 ): PrCiHarness {
   const db = freshDatabase();
@@ -249,6 +253,8 @@ export function setup(
     ...(options.onNote ? { onNote: options.onNote } : {}),
     ...(options.steer ? { steer: options.steer } : {}),
     ...(options.batches ? { batches: options.batches } : {}),
+    ...(options.forgeAccounts ? { forgeAccounts: options.forgeAccounts } : {}),
+    ...(options.theirStories ? { theirStories: options.theirStories } : {}),
     proofDir: (taskId) => join(paths, "proof", taskId),
   });
   return { db, tasks, repos, service, forge, paths, presentations, readHead };

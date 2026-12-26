@@ -282,6 +282,8 @@ Một tệp trong thay đổi lấy từ phiên bản đang được đề xuấ
 Thẻ gộp về một pull request do người khác mở cho biết nó của ai ở dòng trên cùng, chẳng hạn **Pull request của @octo-crew**.
 Mọi thứ khác hiện giống như với pull request của bạn.
 Nếu tác giả gửi nó qua lượt rà soát kỹ của Infinitary, dòng Rà soát hiện bản ghi của họ, mà ứng dụng đọc từ mô tả của pull request và không thể xác nhận; lượt rà soát của chính đội bạn luôn được ưu tiên.
+Nếu Infinitary của chính tác giả đã viết phần trình bày của pull request, phần đó cũng có trên thẻ, thu gọn bên dưới phần của đội bạn, với tiêu đề **Phần trình bày của chính @octo-crew**.
+Đó là lời của tác giả và ứng dụng chưa kiểm tra; các chấm rủi ro và lượt rà soát trên thẻ vẫn là của đội bạn.
 Nếu bản ghi đó đã bao phủ phiên bản đang đề xuất, **Rà soát kỹ** sẽ hỏi lại trước khi bắt đầu một lượt rà soát khác.
 
 **Các nút.**

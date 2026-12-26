@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "動態項目";
 "activitySearchedWebWith" = "用 %2$@ 在網路上搜尋了「%1$@」";
 "attachCancelled" = "已取消 %1$@";
+"authorStoryEarlier" = "它們針對的是比此卡片更早的版本。";
+"authorStoryPictureMissing" = "未載入：";
+"authorStoryTitle" = "@%1$@ 自己的說明";
+"authorStoryUnchecked" = "這些是 @%1$@ 的話，應用程式未核實。";
 "automationDaysEveryDay" = "每天";
 "automationDaysFridays" = "每週五";
 "automationDaysMondays" = "每週一";

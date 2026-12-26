@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "动态条目";
 "activitySearchedWebWith" = "用 %2$@ 在网上搜索了“%1$@”";
 "attachCancelled" = "已取消 %1$@";
+"authorStoryEarlier" = "它们针对的是比此卡片更早的版本。";
+"authorStoryPictureMissing" = "未加载：";
+"authorStoryTitle" = "@%1$@ 自己的说明";
+"authorStoryUnchecked" = "这些是 @%1$@ 的话，应用未核实。";
 "automationDaysEveryDay" = "每天";
 "automationDaysFridays" = "每周五";
 "automationDaysMondays" = "每周一";

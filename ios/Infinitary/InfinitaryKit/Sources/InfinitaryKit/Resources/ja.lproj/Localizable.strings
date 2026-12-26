@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "アクティビティの行";
 "activitySearchedWebWith" = "%2$@ でウェブを検索：「%1$@」";
 "attachCancelled" = "%1$@ を取り消しました";
+"authorStoryEarlier" = "このカードより前のバージョンについての説明です。";
+"authorStoryPictureMissing" = "読み込めませんでした:";
+"authorStoryTitle" = "@%1$@ 本人の説明";
+"authorStoryUnchecked" = "これは @%1$@ の言葉です。アプリは確認していません。";
 "automationDaysEveryDay" = "毎日";
 "automationDaysFridays" = "毎週金曜日";
 "automationDaysMondays" = "毎週月曜日";

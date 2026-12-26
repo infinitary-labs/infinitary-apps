@@ -645,6 +645,7 @@ The task record's body is a page of its own, which the window's label cannot rea
   its "@handle's pull request" chip,
   its label naming the author and host and that none of the captain's sign-ins there opened it (`docs/delivery-rigor.md`,
   "Someone else's pull request").
+  Its author's own story is a fold like the card's own: Tab reaches it, Enter opens it, and Tab then reaches its pictures (`docs/forge.md`, "Someone else's own story").
 - A card's button that opens a place in Settings: the place, such as Settings › Integrations › Infinitary command (`src/renderer/src/settings/placeWords.ts`).
 - A panel's status mark, named by its most urgent line; Enter or Space opens its details, and Esc closes them with focus back on the mark (`docs/personal-panels.md`, "The status mark").
 

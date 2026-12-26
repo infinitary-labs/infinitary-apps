@@ -464,6 +464,10 @@
     <string name="activityPanelLinesLabel">Wiersze aktywności</string>
     <string name="activitySearchedWebWith">Wyszukano w sieci przez %2$s: „%1$s”</string>
     <string name="attachCancelled">Anulowano: %1$s</string>
+    <string name="authorStoryEarlier">Dotyczą wcześniejszej wersji niż ta na karcie.</string>
+    <string name="authorStoryPictureMissing">Nie wczytano:</string>
+    <string name="authorStoryTitle">Własny opis od @%1$s</string>
+    <string name="authorStoryUnchecked">To słowa @%1$s. Aplikacja ich nie sprawdziła.</string>
     <string name="automationDaysEveryDay">Codziennie</string>
     <string name="automationDaysFridays">W piątki</string>
     <string name="automationDaysMondays">W poniedziałki</string>

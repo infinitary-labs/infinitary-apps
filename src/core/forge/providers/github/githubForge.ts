@@ -268,6 +268,8 @@ export class GitHubForge implements Forge {
           if (answer === undefined) options.onSignInRejected?.();
           return answer?.status === 200 ? "permission" : "sign-in";
         },
+        readAttachment: (url, maxBytes) =>
+          this.downloads.attachmentBytes(url, maxBytes, this.uploads.standIn()),
       });
     }
     this.workflows = new GitHubWorkflows(

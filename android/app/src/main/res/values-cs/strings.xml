@@ -464,6 +464,10 @@
     <string name="activityPanelLinesLabel">Řádky aktivity</string>
     <string name="activitySearchedWebWith">Hledal na webu „%1$s“ pomocí služby %2$s</string>
     <string name="attachCancelled">Zrušeno: %1$s</string>
+    <string name="authorStoryEarlier">Týkají se starší verze, než je na této kartě.</string>
+    <string name="authorStoryPictureMissing">Nenačteno:</string>
+    <string name="authorStoryTitle">Vlastní popis od @%1$s</string>
+    <string name="authorStoryUnchecked">Toto jsou slova @%1$s. Aplikace je neověřila.</string>
     <string name="automationDaysEveryDay">Každý den</string>
     <string name="automationDaysFridays">Každý pátek</string>
     <string name="automationDaysMondays">Každé pondělí</string>

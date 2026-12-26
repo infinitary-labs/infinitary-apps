@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "Activity lines";
 "activitySearchedWebWith" = "Searched the web with %2$@ for \"%1$@\"";
 "attachCancelled" = "Cancelled %1$@";
+"authorStoryEarlier" = "They are about an earlier version than this card's.";
+"authorStoryPictureMissing" = "Not loaded:";
+"authorStoryTitle" = "@%1$@'s own story";
+"authorStoryUnchecked" = "These are @%1$@'s words. The app has not checked them.";
 "automationDaysEveryDay" = "Every day";
 "automationDaysFridays" = "Fridays";
 "automationDaysMondays" = "Mondays";

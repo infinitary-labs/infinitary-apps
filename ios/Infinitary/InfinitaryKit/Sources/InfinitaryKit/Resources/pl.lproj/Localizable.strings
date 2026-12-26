@@ -413,6 +413,10 @@
 "activityPanelLinesLabel" = "Wiersze aktywności";
 "activitySearchedWebWith" = "Wyszukano w sieci przez %2$@: „%1$@”";
 "attachCancelled" = "Anulowano: %1$@";
+"authorStoryEarlier" = "Dotyczą wcześniejszej wersji niż ta na karcie.";
+"authorStoryPictureMissing" = "Nie wczytano:";
+"authorStoryTitle" = "Własny opis od @%1$@";
+"authorStoryUnchecked" = "To słowa @%1$@. Aplikacja ich nie sprawdziła.";
 "automationDaysEveryDay" = "Codziennie";
 "automationDaysFridays" = "W piątki";
 "automationDaysMondays" = "W poniedziałki";

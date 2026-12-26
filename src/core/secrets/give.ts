@@ -363,7 +363,7 @@ export class SecretGives {
   async ask(task: string | null, input: SecretGiveRequest): Promise<SecretGiveAnswer> {
     const copied = structuredClone(input);
     if (!validSecretGive(copied)) throw new Error("Invalid give request.");
-    const refuse = (refused: SecretGiveRefusal, help = WORDS.refused[refused]) => ({
+    const refuse = (refused: SecretGiveRefusal, help: string = WORDS.refused[refused]) => ({
       give: copied.id,
       state: "unavailable" as const,
       refused,

@@ -1,9 +1,6 @@
 import { mkdir } from "node:fs/promises";
-import {
-  DECISION_FIRST_APPROVAL_VERSION,
-  type DecisionModelCatalogRow,
-  decisionConsent,
-} from "@shared/decisions";
+import { type DecisionModelCatalogRow, decisionConsent } from "@shared/decisions";
+import { DECISION_FIRST_APPROVAL_VERSION } from "@shared/decisionUses";
 import { OPENCODE_GO_PROVIDER_ID } from "@shared/providers";
 import type { AppPaths } from "../paths";
 import type { AccountVault } from "../pi/accountVault";

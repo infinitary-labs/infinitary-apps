@@ -36,7 +36,7 @@ import {
   classifyCustomApiAddresses,
   customApiHostname,
 } from "../pi/customApiPolicy";
-import type { SecretBroker } from "../secrets/brokers";
+import type { BrokerInput, SecretBroker } from "../secrets/brokers";
 import { canonical, sha256 } from "../secrets/custody";
 import type { KeyPlace, KeyPlaceTarget } from "../secrets/keyPlaces";
 import type { HomeUsageFacts } from "../storage/homeUsage";
@@ -816,12 +816,13 @@ function reportBroker(
     keeps: { consumer: USAGE_REPORT_CONSUMER, named },
     async prepare(input) {
       const connection = current();
-      const bodies =
-        input && typeof input === "object" && !Array.isArray(input) ? input.bodies : undefined;
+      const asked: { bodies?: BrokerInput; trying?: BrokerInput } =
+        input && typeof input === "object" && !Array.isArray(input) ? input : {};
+      const { bodies } = asked;
       if (!connection || connection.headers.length === 0 || !bodies || typeof bodies !== "object")
         return undefined;
-      const tried = typeof input.trying === "string" ? trying.get(input.trying) : undefined;
-      if (input.trying !== undefined && !tried) return undefined;
+      const tried = typeof asked.trying === "string" ? trying.get(asked.trying) : undefined;
+      if (asked.trying !== undefined && !tried) return undefined;
       const sent = connection.headers.filter((each) => !tried || !sameName(each.name, tried.name));
       const bound: Partial<Record<OtlpSignal, string>> = {};
       for (const [signal, body] of Object.entries(bodies)) {

@@ -432,7 +432,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
         }),
         give: async (key) => {
           const to = account();
-          if (!to || !(await takesClient(clientId, key.value.toString("utf8").trim())))
+          if (!to || !(await takesClient(clientId, key.value.toString("utf8"))))
             throw new Error(m.integrationsGoogleClientFileNotJson());
           await to.keepClient({ id: clientId, secret: key.value }, (label) => key.keep(label));
         },

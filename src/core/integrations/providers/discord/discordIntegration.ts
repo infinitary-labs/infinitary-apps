@@ -516,7 +516,7 @@ export function discordIntegration(options: DiscordIntegrationOptions): DiscordB
           token: read().find((bot) => bot.id === id)?.token ?? null,
         }),
         give: async (key, claim) => {
-          const token = key.value.toString("utf8").trim();
+          const token = key.value.toString("utf8");
           const keep: KeepToken = (label) => key.keep(label);
           if (id === undefined) await addBot(token, keep, claim);
           else await putToken(id, token, keep);

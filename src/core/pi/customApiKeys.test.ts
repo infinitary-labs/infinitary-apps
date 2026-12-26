@@ -1,0 +1,146 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { SECRET_GIVE_WORDS } from "@shared/secretGive";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  type Home,
+  home,
+  type Joined,
+  placeCases,
+  SECRET,
+  stopPlaces,
+  VALUE,
+} from "../secrets/givePlacesTestKit";
+import type { AccountVault } from "./accountVault";
+import { fixture, input, vault } from "./customApiAccountsFixture";
+import { createPiSessionFactory } from "./session";
+
+// Intent: INF-17634, whose goal names "a custom API's key and headers" among
+// the places one Allow gives a kept secret to, and "Typing a key stays
+// possible" (docs/custom-api.md, "A key from Secrets").
+vi.setConfig({ testTimeout: 20_000 });
+
+afterEach(stopPlaces);
+
+type World = ReturnType<typeof vault>;
+
+/** One turn of a crewmate on the first saved connection, read from what its server answered. */
+async function turn(world: World, api: Awaited<ReturnType<typeof fixture>>): Promise<boolean> {
+  const [account] = world.vault.list();
+  if (!account) return false;
+  const answered = api.answered.length;
+  const runtime = await world.vault.runtimeFor(account.id);
+  const session = await createPiSessionFactory({
+    agentDir: join(world.paths.userData, "agent"),
+  }).open({
+    machine: "local",
+    owner: "synthetic-session",
+    cwd: world.paths.userData,
+    binding: { backend: "pi", accountId: account.id, runtime },
+    model: { provider: account.providerId, id: "operator-model" },
+    thinking: { level: "off" },
+    instructions: { base: "Synthetic session instruction" },
+    builtins: "none",
+    tools: [],
+    shape: { turns: "rolling", record: { dir: join(world.paths.userData, "sessions") } },
+  });
+  try {
+    await session.prompt("Say hello");
+    return api.answered.length > answered;
+  } finally {
+    session.dispose();
+  }
+}
+
+/** Every byte the connection's store keeps, to look for a value in. */
+const everyFile = (root: string) =>
+  readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => readFileSync(join(entry.parentPath, entry.name), "utf8"))
+    .join("\n");
+
+const keepIn = (h: Home, accounts: AccountVault) =>
+  accounts.keepCustomKeysIn(h.f.settings, (draftId) => accounts.customSave(draftId, false));
+
+async function added(h: Home): Promise<Joined> {
+  const api = await fixture();
+  api.takes(VALUE);
+  const world = vault();
+  keepIn(h, world.vault);
+  return {
+    to: {
+      place: "custom-api",
+      with: {
+        address: api.baseUrl,
+        protocol: "openai-completions",
+        models: "operator-model",
+        label: "Team gateway",
+      },
+    },
+    shown: { name: "Team gateway", field: "API key" },
+    url: api.baseUrl,
+    asked: api.requests,
+    takes: api.takes,
+    use: () => turn(world, api),
+  };
+}
+
+describe("giving a kept secret to a new custom API connection", () => {
+  placeCases("custom-api", added);
+});
+
+describe("giving a kept secret to a saved custom API connection", () => {
+  async function saved() {
+    const h = home();
+    await h.f.put(SECRET);
+    const api = await fixture();
+    const world = vault();
+    keepIn(h, world.vault);
+    const draft = world.vault.customPrepare({ ...input(api.baseUrl), key: "a-typed-key" });
+    await world.vault.customCheck(draft.draftId ?? "", "operator-model");
+    const account = await world.vault.customSave(draft.draftId ?? "", false);
+    const give = async (field?: string) => {
+      await h.give({ place: "custom-api", name: account.label, ...(field ? { field } : {}) });
+      const card = h.card();
+      await h.f.click(SECRET_GIVE_WORDS.allow, card);
+      await h.ended();
+      return card;
+    };
+    return { h, api, world, account, give };
+  }
+
+  it("replaces the typed key, which leaves the connection's own file", async () => {
+    const { h, api, world, give } = await saved();
+    expect(await turn(world, api)).toBe(true);
+    expect(api.requests.at(-1)?.authorization).toBe("Bearer a-typed-key");
+    api.takes(VALUE);
+    await give();
+    expect(h.heard[0]?.state).toBe("given");
+    expect(await turn(world, api)).toBe(true);
+    const files = everyFile(world.paths.userData);
+    expect(files).not.toContain(VALUE);
+    expect(files).not.toContain("a-typed-key");
+    expect(world.vault.list()).toHaveLength(1);
+  });
+
+  it("adds a secret header beside the typed key, and says it is that header", async () => {
+    const { h, api, world, give } = await saved();
+    const card = await give("x-gateway-token");
+    expect(card?.body).toContain("x-gateway-token");
+    expect(h.heard[0]).toMatchObject({ state: "given", variable: "x-gateway-token" });
+    expect(await turn(world, api)).toBe(true);
+    expect(api.requests.at(-1)).toMatchObject({
+      authorization: "Bearer a-typed-key",
+      extra: { token: VALUE },
+    });
+    expect(everyFile(world.paths.userData)).not.toContain(VALUE);
+  });
+
+  it("forgets its copy when the connection is removed", async () => {
+    const { h, world, account, give } = await saved();
+    await give();
+    expect(await h.copies()).toHaveLength(1);
+    await world.vault.remove(account.id);
+    await vi.waitFor(async () => expect(await h.copies()).toEqual([]));
+  });
+});

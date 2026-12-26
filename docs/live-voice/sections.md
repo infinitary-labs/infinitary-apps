@@ -11,6 +11,11 @@ each folded section by its summary,
 each question by its legend and each figure by its caption,
 or its label when it has none.
 A section without words of its own is none, and neither is anything hidden or inside a drawing.
+A heading's section runs to the next heading of its level or a higher one,
+or to the end of what holds it,
+with the folds,
+questions and figures on the way;
+every other section is what its element holds.
 A section is named by its kind, its name, and which it is among how many of that kind and name (`CardSection`, `src/shared/cardSectionName.ts`).
 Names are compared without spaces, since a browser and a parser place the space between a name's parts differently.
 The card's page reads its own sections by the same rules and the same lists of elements (`FRAME_SECTION_SCRIPT`).

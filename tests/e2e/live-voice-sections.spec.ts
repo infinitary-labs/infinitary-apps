@@ -9,7 +9,7 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { cardHandle, cardInFront, resultOf, seedGrokVoicePicked } from "../helpers/liveVoiceHome";
-import { MARKER_ROWS, PLAN_CARD, PLAN_SECTIONS, REVISED_WORDS } from "../helpers/planCard";
+import { MARKER_ROWS, PLAN_CARD, REVISED_WORDS } from "../helpers/planCard";
 import { scratchDir } from "../helpers/scratchDirs";
 import { voiceSettled } from "./dictation";
 import { cardBody } from "./frames";
@@ -137,13 +137,13 @@ test("a call's voice reads the whole card by section and brings the one it names
 
   await test.step("words another section holds are not looked for there: the section shows from its top, unlit", async () => {
     const press = voice.press("cards.show-section", undefined, {
-      section: sectionHandle(note(), 'heading "What changes"'),
+      section: sectionHandle(note(), 'heading "Left for later"'),
       words: MARKER_ROWS,
     });
     await expect
       .poll(() => resultOf(voice, press))
-      .toBe(sectionShownResult("What changes", "missing"));
-    await expect.poll(() => belowTop(page, "changes")).toBe(SPACE_OVER);
+      .toBe(sectionShownResult("Left for later", "missing"));
+    await expect.poll(() => belowTop(page, "later")).toBe(SPACE_OVER);
     expect((await cardNow(page)).lit).toEqual([]);
   });
 

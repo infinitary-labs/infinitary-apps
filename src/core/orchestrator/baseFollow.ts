@@ -2,7 +2,7 @@ import type { BatchRecord } from "@shared/batches";
 import type { ChangeRecord, ChangeVersion } from "@shared/change";
 import { changeGoesInto, taskWorkBranch } from "@shared/workingBranch";
 import { endedBuiltOnVersions, recordedVersions } from "../batches/branchVersions";
-import { LEFT_OUT_WORDS } from "../batches/combine";
+import { LEFT_OUT_WORDS, landedUnder } from "../batches/combine";
 import { builtOnVersions, versionsCarrying } from "../batches/line";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraph } from "../tasks/taskGraph";
@@ -296,7 +296,7 @@ export async function unnamedBase(
     repos,
     { movedOnto, batches },
   ))
-    if (await lineFollows(tasks, version, repoDir, head, movedOnto)) held.push(version);
+    if (await lineFollows(tasks, version, repoDir, head, workBranch, movedOnto)) held.push(version);
   const nearest = await nearestOf(repoDir, [...new Set(held.map((version) => version.head))]);
   const on = held.find((version) => version.head === nearest);
   return on ? { after: on.taskId, base: on.change.head.branch } : undefined;
@@ -318,27 +318,30 @@ function repairBases(record: TaskRecord, head: string): string[] {
 /**
  * Whether the line can follow `version`'s task as the base of a change at
  * `head`: the task is open and its merge closes it, since the line waits for a
- * task to close, or it closed by a merge whose commit on the branch work goes
- * into `head` does not hold, or it closed unmerged after a repair moved the
- * change onto it, which leaves the change out. A branch that holds that commit
- * was brought up to date with it, so its own difference is already the one from
- * that branch.
+ * task to close, or it closed by a merge whose commit on `workBranch` `head`
+ * does not hold, or it closed unmerged after a repair moved the change onto it,
+ * which leaves the change out. A branch that holds that commit was brought up
+ * to date with it, so its own difference is already the one from that branch.
+ * The receipt names the commit; where it names none, or one `head` does not
+ * hold, that branch's own history says whether the work was on it by then.
  */
 async function lineFollows(
   tasks: TaskService,
   version: TaskVersion,
   repoDir: string,
   head: string,
+  workBranch: string,
   movedOnto: (version: TaskVersion) => Promise<boolean>,
 ): Promise<boolean> {
   const task = tasks.get(version.taskId);
   if (!task) return false;
   const approval = task.delivery?.mergeAuthorization;
   if (!TaskService.isClosed(task)) return approval?.after !== "continue";
-  if (TaskGraph.mergedAt(task) === undefined)
-    return TaskGraph.closedUnmerged(task) && (await movedOnto(version));
+  const merged = TaskGraph.mergedAt(task);
+  if (merged === undefined) return TaskGraph.closedUnmerged(task) && (await movedOnto(version));
   const landed = approval?.receipt?.sha;
-  return !landed || (await holds(repoDir, head, landed)) !== true;
+  if (landed && (await holds(repoDir, head, landed))) return false;
+  return !(await landedUnder(repoDir, head, merged, workBranch));
 }
 
 /**

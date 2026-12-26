@@ -1838,7 +1838,8 @@ and goes on without an answer that timed out, so the open batch is still followe
 a combine reads every such change again, and one read that times out ends it before a batch forms.
 A repair's approved version is read by the same owner (`otherVersionsUnder`; docs/delivery-rigor.md, "Repairs").
 The change is then marked with that task and its branch, as one whose record names them is, and every rule below holds for it.
-A branch that holds the commit that landed that task was brought up to date with it and goes as a change of its own.
+A branch that holds the commit that landed that task was brought up to date with it and goes as a change of its own;
+where the merge's receipt names no such commit, the default branch's own history tells (`landedUnder`, below).
 The mark stays with that version of the change:
 a task that closes without merging while the change waits is a base that closed,
 while the work of one that had closed before counts as the change's own.

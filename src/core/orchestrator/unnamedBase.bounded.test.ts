@@ -56,9 +56,10 @@ vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
  * record, line and combine over real git. The host's pull request is a stand-in.
  */
 
-/** The other task's approved version, and what the default branch made of the same line later. */
+/** The other task's versions, what a batch that settled it with another change merged, and what the default branch made of the same line later. */
 const FIRST = "export const parse = (text: string) => new Date(text.concat('Z'));\n";
 const APPROVED = "export const parse = (text: string) => new Date(text + 'Z');\n";
+const SETTLED = "export const parse = (text: string) => new Date(text.trim() + 'Z');\n";
 const LATER = "export const parse = (text: string) => zoned(text);\n";
 const NOW = "export const parse = (text: string) => zoned(text.trim());\n";
 
@@ -151,11 +152,11 @@ const ROWS = {
 };
 
 /**
- * The project where it lives, with the other task's work merged and its line changed since, or not
- * merged. Since a branch took it in, the default branch changed a line of its own again in the one
- * and took it out again in the other.
+ * The project where it lives, with the other task's work merged as `landing` and its line changed
+ * since, or not merged. Since a branch took it in, the default branch changed a line of its own
+ * again in the one and took it out again in the other.
  */
-function project(merged: boolean): Project {
+function project(landing?: string): Project {
   const at = host();
   run(at.home, "config", `url.${at.bare}.insteadOf`, "https://github.com/acme/meter.git");
   const start = run(at.home, "rev-parse", "origin/main");
@@ -178,10 +179,10 @@ function project(merged: boolean): Project {
     branchOf(EXPORT),
   );
   const moved = commit(start, { "src/report.ts": ROWS.takenIn });
-  const landed = merged ? commit(moved, { "src/parser.ts": APPROVED }) : moved;
+  const landed = landing ? commit(moved, { "src/parser.ts": landing }) : moved;
   // What a branch brought up to date after the landing holds, and what the default branch is now.
-  const later = merged ? commit(landed, { "src/parser.ts": LATER }) : landed;
-  const now = merged
+  const later = landing ? commit(landed, { "src/parser.ts": LATER }) : landed;
+  const now = landing
     ? { "src/parser.ts": NOW, "src/report.ts": ROWS.changedAgain }
     : { "src/report.ts": ROWS.start };
   push(commit(later, now), "main");
@@ -483,17 +484,22 @@ async function outcome(
   };
 }
 
-let projects: { merged: Project; unmerged: Project };
+let projects: { settled: Project; merged: Project; unmerged: Project };
 beforeAll(() => {
-  projects = { merged: project(true), unmerged: project(false) };
+  projects = { settled: project(SETTLED), merged: project(APPROVED), unmerged: project() };
 });
+/** Only the receipt tells of a landing that settled the work; the branch's history tells of one that took it as it was. */
+const PROJECTS: Partial<Record<State, keyof typeof projects>> = {
+  merged: "settled",
+  "merged, with a receipt that names no commit": "merged",
+};
 
 describe("a change whose record names no base, moved onto another task's version", () => {
   it.each(STARTS)("goes in, waits or is left out by the rule, built on %s", async (start) => {
     const wrong: { state: State; joined: string; got: Outcome; rule: Outcome }[] = [];
     for (const state of STATES)
       for (const joined of JOINED) {
-        const at = BECOMES[state] === "merged" ? projects.merged : projects.unmerged;
+        const at = projects[PROJECTS[state] ?? "unmerged"];
         const got = await outcome(at, start, state, joined);
         const rule = expected(at, start, state);
         if (JSON.stringify(got) !== JSON.stringify(rule)) wrong.push({ state, joined, got, rule });

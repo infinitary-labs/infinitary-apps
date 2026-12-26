@@ -204,6 +204,11 @@ test("the first mate's nine calls wait on one card that keeps its reader's place
       region: shownCard(page, title),
       name: "one-approval-card-per-connection",
       dir: EVIDENCE,
+      // The last two rows, above the choices' words, at one place in both themes.
+      ready: () =>
+        scroller.evaluate((body) => {
+          body.scrollTop = body.scrollHeight - body.clientHeight - 200;
+        }),
     });
     await resizeWindow(app, page, { width: 1280, height: 860 });
   }

@@ -164,7 +164,15 @@ function world(opening?: Opening, reading?: (read: Read) => Promise<void>) {
       ? {
           selfSourceFactsAsync: async () => {
             await reading("source");
-            return { availability: "unavailable" as const };
+            return {
+              computer: "Harbor Mac",
+              version: "0.8.21",
+              commit: null,
+              mutable: false,
+              root: "",
+              index: "",
+              availability: "unavailable",
+            };
           },
           mainThreadTurn: () => reading("ahead"),
         }
@@ -597,7 +605,10 @@ type Closes = "at once" | "late";
 type Way =
   | { at: "read"; read: Read; turn: number; goesOn: "during" | "after" }
   | { at: "turn" | "steer"; told: "handed" | "read" | "answering" }
-  | { at: "left with the client" | "its retry" | "tasks go" | "conversation goes" };
+  | { at: "left with the client" }
+  | { at: "its retry" }
+  | { at: "tasks go" }
+  | { at: "conversation goes" };
 const WAYS: Way[] = [
   ...(["handed", "read", "answering"] as const).map((told) => ({ at: "turn" as const, told })),
   ...(["handed", "read"] as const).map((told) => ({ at: "steer" as const, told })),
@@ -703,6 +714,8 @@ async function purgedAround(way: Way, closes: Closes) {
   goOn();
 
   await f.agent.converse(LATER);
+  // Its client attaches on its first input, some steps after the message is accepted.
+  await until(() => expect(handed.length).toBeGreaterThan(handedBefore));
   await w.finish();
   w.waitOut();
   f.agent.pokeInbox();

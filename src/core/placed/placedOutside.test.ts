@@ -1015,7 +1015,6 @@ describe("Google content on a computer that runs work", () => {
   // stays, 30 days after it was read.
   const NOTE = outsideDataDeletedNote(GOOGLE_DATA_KEPT.what);
   const DAY = 24 * 60 * 60 * 1000;
-  const CALLS = "calls.jsonl";
   type Project = Awaited<ReturnType<typeof gitProject>>;
   const LENA = {
     from: "Lena Ortiz <lena@ortiz-studio.com>",
@@ -1414,12 +1413,14 @@ describe("Google content on a computer that runs work", () => {
       await expect.poll(() => home.tasks.get("t-lena")?.activity).toBe("idle");
       expect(home.tasks.get("t-lena")?.deviceId ?? RUNS_ON_THIS_MAC).toBe(RUNS_ON_THIS_MAC);
       const answers = (words: string) =>
-        filesHolding(kept, words).filter((name) => name.endsWith(CALLS));
-      expect(answers(LENA.subject)).toHaveLength(1);
+        readdirSync(kept)
+          .filter((name) => name.startsWith("placed"))
+          .flatMap((name) => filesHolding(join(kept, name), words));
+      expect(answers(LENA.subject)).toEqual(["calls.jsonl"]);
 
       await due(outsideData);
-      expect(filesHolding(kept, LENA.subject)).toEqual([]);
-      expect(answers(NOTE)).toHaveLength(1);
+      expect(answers(LENA.subject)).toEqual([]);
+      expect(answers(NOTE)).toEqual(["calls.jsonl"]);
     },
     // A read there, then a move home with real git on both sides (docs/test-cohorts/ended-answers.md).
     15_000,

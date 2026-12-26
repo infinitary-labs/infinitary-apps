@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "one-approval-card-per-connection",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Waiting requests share one approval card",
+      "body": "When your first mate, a crewmate or a panel waits for your approval several times on the same connection, such as nine emails to send, the requests now share one card with a ticked row each. Untick any you do not want, then one press runs the rest. Long text shows its first two lines until you open it, and a request that arrives while you read leaves your ticks and your place alone.",
+      "noPicture": "The picture pair is taken from the built app before this change is pushed.",
+      "docsSite": ["integrations"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

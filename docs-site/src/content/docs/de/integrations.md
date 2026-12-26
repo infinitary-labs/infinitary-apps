@@ -360,7 +360,10 @@ Eine Änderung eines Crewmitglieds auf GitHub, GitLab oder Bitbucket, die auf di
 Deine Einstellung **Crew-Aktionen** kommt zuerst. Bei **Vorher fragen** wartet jedes Hinzufügen, Ändern oder Senden, um das ein Crewmitglied bittet, auf dich, auch wo du vorher **Immer erlauben** gewählt hast, und seine Karte bietet nur **Nur dieses Mal** und **Nicht jetzt** an; seine Leseaktionen laufen wie bisher. Bei **Automatisches Review** prüft der Prüfer jedes Hinzufügen, Ändern oder Senden zuerst, und was er stoppt, wartet auf der Karte auf dich.
 Lesen oder Ändern auf GitHub, GitLab oder Bitbucket fragt nur nach, wenn auch der eigene Befehl des Crewmitglieds dort fragen würde: Was dieser Befehl ohne Nachfrage tut, etwa die Prüfungen des eigenen Projekts starten, bringt in keinem Modus eine Karte.
 
-Wenn ein Crewmitglied mehrmals auf einer Verbindung fragt, teilen sich die Bitten eine Karte, mit einer Zeile je Bitte und einem angekreuzten Kästchen **Erlauben**.
+Wenn dein erster Offizier, ein Crewmitglied oder ein Panel mehrmals auf einer Verbindung fragt, teilen sich die Bitten eine Karte, mit einer Zeile je Bitte und einem angekreuzten Kästchen **Erlauben**.
+Ein Klick führt alle angehakten Zeilen aus, die älteste zuerst.
+Eine weitere Bitte kommt auf die Karte, solange sie wartet, und was du abgehakt oder geöffnet hast, bleibt so.
+Langer Text zeigt seine ersten zwei Zeilen; darunter öffnest du den Rest.
 Entferne bei einer Zeile das Häkchen, und sie läuft nie.
 Wenn du die Karte beiseitelegst, bleiben ihre Bitten offen.
 

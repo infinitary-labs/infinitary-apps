@@ -360,7 +360,10 @@ Một thay đổi của thủy thủ trên GitHub, GitLab hoặc Bitbucket đang
 Cài đặt **Thao tác của thủy thủ đoàn** của bạn được áp dụng trước. Ở **Hỏi trước**, mọi thao tác thêm, thay đổi hoặc gửi mà một thủy thủ yêu cầu đều chờ bạn, kể cả ở nơi trước đó bạn đã chọn **Luôn cho phép**, và thẻ của nó chỉ có **Chỉ lần này** và **Để sau**; các thao tác đọc vẫn chạy như trước. Ở **Rà soát tự động**, người rà soát kiểm tra trước từng thao tác thêm, thay đổi hoặc gửi, và thao tác nào bị chặn sẽ chờ bạn trên thẻ.
 Một thao tác đọc hoặc thay đổi của thủy thủ trên GitHub, GitLab hoặc Bitbucket chỉ hỏi bạn khi lệnh riêng của thủy thủ ở đó cũng sẽ hỏi: việc mà lệnh đó làm không cần hỏi, chẳng hạn khởi chạy các kiểm tra của chính dự án của mình, không hiện thẻ ở bất kỳ chế độ nào.
 
-Khi một thủy thủ hỏi nhiều lần trên cùng một kết nối, các yêu cầu dùng chung một thẻ, mỗi yêu cầu một hàng với ô **Cho phép** đã được đánh dấu.
+Khi thuyền phó, một thủy thủ hoặc một bảng hỏi nhiều lần trên cùng một kết nối, các yêu cầu đó dùng chung một thẻ, mỗi yêu cầu một hàng với ô **Cho phép** đã được đánh dấu.
+Một lần nhấn sẽ chạy mọi hàng được đánh dấu, hàng cũ nhất trước.
+Yêu cầu khác được thêm vào thẻ trong khi thẻ đang chờ, còn những gì bạn đã bỏ đánh dấu hoặc mở ra vẫn giữ nguyên.
+Văn bản dài chỉ hiện hai dòng đầu; phần còn lại mở ra ngay bên dưới.
 Bỏ đánh dấu một hàng, và hàng đó sẽ không bao giờ chạy.
 Để thẻ sang một bên thì các yêu cầu của nó vẫn tiếp tục chờ.
 

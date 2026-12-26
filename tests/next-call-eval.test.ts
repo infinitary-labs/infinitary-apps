@@ -797,7 +797,10 @@ const notTheForm = (ids: string[]) =>
 
 describe("the layer pass rules", () => {
   it("passes reviewed misses of different causes and says the rate of matches", () => {
-    const verdict = nextCallVerdict(rows(8, 2), notTheForm(["miss-0", "miss-1"]));
+    const verdict = nextCallVerdict(rows(8, 2), {
+      "miss-0": { commandForm: true, cause: "quoted the body wrong" },
+      "miss-1": { commandForm: true, cause: "passed a flag the verb lacks" },
+    });
     expect(verdict).toEqual({ verdict: "pass", reasons: [], rate: 0.8 });
   });
 

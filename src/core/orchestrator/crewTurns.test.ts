@@ -35,6 +35,7 @@ import { crewmateHandoverDir } from "../paths";
 import type { CrewMachines } from "../placed/crewMachines";
 import { timeZoneFact } from "../prompts/timeZone";
 import { keepHandoverFiles } from "../tasks/handoverFiles";
+import { ReviewReads } from "./reviewReads";
 
 fakeCrewTimersEachTest();
 
@@ -274,6 +275,19 @@ describe("a crewmate's standing directions, as its turns carry them", () => {
   it("sends a change again until it is read, and withdraws one only the unread copy named", async () => {
     const { crewmate, knowledge, repoId, read, steer } = await directedTask();
     await read();
+    const reworded = "Re-review a task only when its own lines changed.";
+    knowledge.directions.change({
+      op: "revise",
+      id: "review-once",
+      text: reworded,
+      reason: "captain reworded it",
+    });
+    expect(await steer("Keep the old totals.")).toContain(reworded);
+    // The turn ended before the model read its input.
+    crewmate.finishPrompt();
+    await tick();
+    expect(await steer("Report when the meter passes.")).toContain(reworded);
+    await read();
     knowledge.directions.change({
       op: "add",
       id: "short-lived",
@@ -291,6 +305,20 @@ describe("a crewmate's standing directions, as its turns carry them", () => {
     expect(next).toContain("Withdrawn: d:short-lived");
     expect(next).not.toContain(KEPT);
     expect(next).not.toContain(RETIRED);
+  });
+
+  it("sends the whole set when the conversation folds while the turn is being prepared", async () => {
+    const { crewmate, knowledge, read, steer } = await directedTask();
+    await read();
+    knowledge.directions.change({ op: "retire", id: "review-once", reason: "captain retired it" });
+    // The review refresh is the wait between a turn starting and its prompt.
+    vi.spyOn(ReviewReads.prototype, "refreshReview").mockImplementationOnce(async () => {
+      crewmate.emit({ type: "context_compacted", turn: "unknown" });
+      return undefined;
+    });
+    const served = await steer("Count the long presses too.");
+    expect(served).toContain(KEPT);
+    expect(served).not.toContain("Withdrawn:");
   });
 
   it("sends the whole set to a conversation reloaded from its saved task, then only changes", async () => {

@@ -17,7 +17,8 @@ import type { SessionEvent } from "../session/session";
  * The conversation holds a copy only once its session read the input that
  * carried it (`input_read` naming that input, or a model request beginning
  * after it was handed over), never when it is built or handed over, so a
- * turn that never reached its model sends the set again. A conversation
+ * turn that never reached its model sends it again: the whole set, or the
+ * differences from the set last read. A conversation
  * whose folds the host cannot hear - one held on a computer outside
  * the current work major - is served the set on every turn, as before.
  */

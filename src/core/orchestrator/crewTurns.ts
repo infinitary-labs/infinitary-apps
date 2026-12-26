@@ -284,14 +284,9 @@ export class CrewTurns {
           !servesDirections(task.heldPending, task.session?.sessionId, snapshot, foldsHeard),
       });
     try {
-      // The one place a crewmate is told its directions: the
-      // brief holds none, so a first turn carries them once, and a brief
-      // served again to a new conversation carries no stale copy. A later
-      // turn carries them only when its conversation does not hold the
-      // current set (`crewDirections.ts`).
-      const directions = directionsFor(this.core, task.id, task);
-      // The captain's computers and time zone ride a turn the same way
-      // (`computersNoteFor`, `timeZoneNoteFor`).
+      // The captain's computers and time zone ride a turn only when its
+      // conversation does not hold the current ones (`computersNoteFor`,
+      // `timeZoneNoteFor`).
       const computers = computersNoteFor(this.core, task.id, task);
       const timeZone = timeZoneNoteFor(this.core, task.id, task);
       // What this very conversation read of its assignment, while it still holds it.
@@ -310,6 +305,12 @@ export class CrewTurns {
       // A limit saved while the review refreshed counts too: nothing is handed over yet.
       if (boundLeftOut(this.core, task.id, task.accountId)) throw new UseOnRefusal(task.id);
       task.servedAssignment = assignment;
+      // The one place a crewmate is told its directions: the brief holds
+      // none, so a brief served again to a new conversation carries no stale
+      // copy. Composed after the last await: a copy of only the changes, made
+      // before a fold or reopen dropped what the conversation held, would be
+      // recorded as the whole set (`crewDirections.ts`).
+      const directions = directionsFor(this.core, task.id, task);
       let { served, lane, pending } = compose(directions?.block, computers, timeZone, assignment);
       // The rows it delivers name the turn, so a conversation on another
       // computer starts it once however often it is asked.

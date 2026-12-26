@@ -235,7 +235,8 @@ export class KeptWorkingFiles {
   /**
    * Deletes every kept file for good, on the person's Remove or a purge: the
    * same pass with the Remove's time, which every computer that runs work
-   * also hears at its next pass.
+   * also hears at its next pass. Throws a folder's refusal once every other
+   * task's files are gone.
    */
   async removeAll(): Promise<void> {
     await this.running;
@@ -245,10 +246,13 @@ export class KeptWorkingFiles {
   }
 
   private async expire(keptBy: number | undefined): Promise<void> {
-    const { removed } = await this.store.pass([
-      keptFilesRequest(this.options.length(), this.options.now(), keptBy),
-    ]);
+    const refusals: unknown[] = [];
+    const { removed } = await this.store.pass(
+      [keptFilesRequest(this.options.length(), this.options.now(), keptBy)],
+      (caught) => refusals.push(caught),
+    );
     noteKeptRemoved(this.options.tasks, removed);
+    if (refusals.length > 0) throw refusals[0];
   }
 
   /** The `keep` for a task closed at `closedAt`, as a computer that runs work is sent it. */

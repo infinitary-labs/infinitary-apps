@@ -247,8 +247,12 @@ export function startHomeTaskFiles(
       return view();
     },
     removeAll: async () => {
-      await kept.removeAll();
-      await elsewhere.sweep();
+      try {
+        await kept.removeAll();
+      } finally {
+        // Whatever refused here, each other computer hears the Remove now.
+        await elsewhere.sweep();
+      }
       return view();
     },
     folder: () => kept.folder(),

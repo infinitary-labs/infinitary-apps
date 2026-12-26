@@ -239,6 +239,7 @@ A task started before this rule keeps the candidate list its saved brief was wri
 
 Closing a task keeps everything it recorded; knowledge is never pruned with the record.
 In every build the Settings purge (`inf:retention:purge`) clears the collection after writers stop, and its row says so before the first click (`inf:retention:scope`).
+A file of it that refuses removal leaves the rest of the purge to finish, and the purge answers that refusal at its end (`KnowledgeService.purge`).
 Purging never touches a project's files.
 The task export (`pnpm export:tasks`, `docs/task-retention.md`) carries no knowledge, and there is no knowledge export yet.
 

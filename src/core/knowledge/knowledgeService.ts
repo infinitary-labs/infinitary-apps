@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, readdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { AppDatabase } from "../storage/db";
 import {
@@ -202,12 +202,39 @@ export class KnowledgeService {
 
   /**
    * Remove the whole collection (the alpha purge): every entry, revision,
-   * piece of evidence and declared use, and the database's own sidecars.
+   * piece of evidence and declared use, and the database's own sidecars. A
+   * file that refuses removal leaves the rest to go; the answer is the
+   * refusals.
    */
-  purge(): void {
+  purge(): unknown[] {
     this.close();
-    if (this.deps.dir) rmSync(this.deps.dir, { recursive: true, force: true });
+    const refusals = this.deps.dir ? this.removeFiles(this.deps.dir) : [];
     this.changed();
+    return refusals;
+  }
+
+  /**
+   * In one turn of the event loop, so nothing opens the collection between
+   * its close and its removal. File by file, since `rmSync` over the folder
+   * says of a refusal only that the folder is not empty (macOS), or stops
+   * there (Linux).
+   */
+  private removeFiles(dir: string): unknown[] {
+    const refusals: unknown[] = [];
+    const attempt = (step: () => void) => {
+      try {
+        step();
+      } catch (refused) {
+        refusals.push(refused);
+      }
+    };
+    const remove = (path: string) => attempt(() => rmSync(path, { recursive: true, force: true }));
+    if (!existsSync(dir)) return refusals;
+    attempt(() => {
+      for (const name of readdirSync(dir)) remove(join(dir, name));
+    });
+    if (refusals.length === 0) remove(dir);
+    return refusals;
   }
 
   /**

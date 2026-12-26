@@ -395,6 +395,7 @@ The viewer has Save, which copies the file into Downloads (`inf:plugins:save-kep
 
 **Letting go.**
 A panel's copies go when the captain removes it, with the Settings purge, and when a draft ends.
+Copies that refuse removal in a purge leave the other panels' to go, and the purge answers that refusal at its end.
 Once a panel has read words of a kind the app keeps only for a while,
 such as Google's 30 days,
 each file it kept goes that long after it was last kept,

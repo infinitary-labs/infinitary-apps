@@ -168,8 +168,11 @@ The purge holds each task whose session it let go of in the settings table (`pur
 So what a session still closing when the app quits wrote after the removal goes at the next start: each start removes the folder of every held task that has no record, lets go of a held task that still has one, and keeps holding a folder that refuses for the start after.
 A start removes no folder the purge did not hold, whatever record it lacks.
 A folder that refuses removal leaves every other task, every row and the rest of the purge to finish, and the purge then answers that refusal.
+What stands beside the file or folder that refuses goes too (`removePastRefusals`).
+The purge answers only once its deletes have ended, so none takes what is written there next.
+A task's own folder, where nothing is written again, may end a moment later.
 `src/core/orchestrator/purgedFolders.bounded.test.ts` runs every way two sessions can close against that wait, never included, and each against every moment the app can quit at before a start;
-`src/core/dispatcher.purge.test.ts` runs a purge past every set of folders that can refuse removal, the first mate's own among them,
+`src/core/dispatcher.purge.test.ts` runs a purge past every set of folders that can refuse removal, from a task's and the first mate's own to knowledge, the panels' files and the kept working files,
 and `src/core/core.boot.test.ts` a start after a quit left a held folder.
 The same purge removes the first mate's own transcripts:
 `firstmate/sessions/`,
@@ -273,11 +276,13 @@ The folder has one owner on every computer, `KeptFilesStore` (`src/core/tasks/ke
 It keeps `kept-files/index.json`, each kept task's close, bytes and when the home's clock first kept them, so the Settings row and the expiry pass read one file; each task's `.kept.json` holds the same entry, so an unreadable index is rebuilt from them.
 A pass at start-up and once an hour runs on the first mate's own folder the same `inf:computer:kept-files` order it sends each computer that runs work (below): it deletes each task's kept folder once its close plus the chosen length has passed, through `worktree-trash/` as leftovers go, and notes on its timeline what went (`keptRemoved`).
 Remove is that order with the Remove's time, so it deletes each task's kept folder the same way.
+A task's folder that refuses removal leaves the rest of it and the other tasks' to go (`removePastRefusals`), and stays listed for the next pass.
+Remove answers that refusal once every other computer in reach has had the order too; the hourly pass logs it.
 A task closed again keeps its earlier kept files under its newest close.
 
 The Settings row shows what is kept now, by computer once another computer keeps any, Open folder in the first mate's own window, and Remove, which deletes every kept file on every computer after one question.
 Choosing a shorter time that ends some kept files says how many tasks' files go and asks once; the kept question's Keep them is focused, so Enter never deletes.
-The purge deletes the whole kept folder with the record, and Reset's question names kept files and their size.
+The purge deletes every kept file with the record as Remove does, answering a refusal at its end, and Reset's question names kept files and their size.
 Kept files are not part of the record: the export leaves them out, and nothing reads them as a task's evidence.
 
 ### On a computer that runs work

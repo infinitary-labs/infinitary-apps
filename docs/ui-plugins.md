@@ -932,6 +932,7 @@ While a crewmate builds an extension the snapshot carries its last commit and th
 Stopping the service (`dispose`), at a quit or before a first mate's move takes its last copy, ends every `server.ts`, one still loading included, and waits for a rebuild already running, so nothing is compiled after it; a quit waits at most `QUIT_SEND_MS`.
 The extension store is `plugin_kv` (migration 33; `PersonalStore`): JSON values namespaced by extension id, a key at most 128 characters, a value at most 256 KiB, a slice at most 1 MiB, refused over a cap with the cap named; `context.db` server-side and `window.infinitary.plugins.db` in the renderer are the same table, every write pushes one `inf:plugins:db` notice and re-evaluates presence.
 The D-13 purge clears the store and the compiled cache; the workspace's files stay, like a repo's.
+A folder of either cache that refuses removal leaves the rest to go, and every panel loads again (`PersonalExtensions.purge`).
 
 Frozen surfaces: no new top-level `window.infinitary` key (`plugins` gained `personal`, `invoke`, and `db`), no new tool, three core invoke channels and two core pushes, `PROTOCOL_VERSION` 1.5.0.
 The word "extension" and the word "plugin" reach no user surface (`tests/e2e/personal-panels.spec.ts` asserts it the way `report-sort.spec.ts` does).

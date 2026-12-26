@@ -50,6 +50,7 @@ import {
   stoppedLine,
 } from "../panels/panelRuntimes";
 import type { PanelStop } from "../panels/panelStops";
+import { removePastRefusals } from "../removePastRefusals";
 import { APP_GIT_IDENTITY, git, isGitRepo } from "../workspace/git";
 import {
   type CompiledModule,
@@ -936,17 +937,23 @@ export class PersonalExtensions {
     return this.options.keptFiles.piece(entry.slice, fileId, offset);
   }
 
-  /** The D-13 purge: every store slice and every compiled module; the workspace itself stays. */
-  async purge(): Promise<void> {
+  /**
+   * The D-13 purge: every store slice, kept file and compiled module; the
+   * workspace itself stays. A folder that refuses removal leaves the rest to
+   * go and the panels to load again; the answer is the refusals.
+   */
+  async purge(): Promise<unknown[]> {
     this.unloadAll();
     this.options.store.clear();
     this.options.presses?.forget(() => true);
-    await this.options.keptFiles?.purge();
-    await rm(this.options.cacheRoot, { recursive: true, force: true });
-    if (this.options.installed) {
-      await rm(this.options.installed.cacheRoot, { recursive: true, force: true });
-    }
+    const { keptFiles, cacheRoot, installed } = this.options;
+    const refusals = [
+      ...((await keptFiles?.purge()) ?? []),
+      ...(await removePastRefusals(cacheRoot)),
+      ...(installed ? await removePastRefusals(installed.cacheRoot) : []),
+    ];
     await this.refresh();
+    return refusals;
   }
 
   /** Resolves once a rebuild already running has ended, so it writes nothing after the stop. */

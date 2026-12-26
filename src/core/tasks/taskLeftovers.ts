@@ -3,7 +3,8 @@ import { join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
 import { type Said, said } from "@shared/i18n/said";
 import { CAPTAIN_WORDS_FILE, CAPTAIN_WORDS_NEXT_FILE } from "../paths";
-import { lstat, mkdir, readdir, rename, rm } from "../plainFs";
+import { lstat, mkdir, readdir, rename } from "../plainFs";
+import { removePastRefusals } from "../removePastRefusals";
 import {
   OLDER_TEMP_MARKER_NAME,
   ownedTempUnsafe,
@@ -72,7 +73,8 @@ export async function leftoverNames(
 /**
  * Moves these names out of the folder, one rename apiece, into one folder
  * in the trash and deletes it in the background; a name that cannot be
- * moved is removed in place. Answers their bytes, links counted as links.
+ * moved is removed in place, and what in it refuses is thrown once the rest
+ * of it is gone. Answers their bytes, links counted as links.
  */
 export async function trashParts(
   folder: string,
@@ -97,7 +99,9 @@ export async function trashParts(
         () => true,
         () => false,
       ));
-    if (!moved) await rm(from, { recursive: true, force: true });
+    if (moved) continue;
+    const refusals = await removePastRefusals(from);
+    if (refusals.length > 0) throw refusals[0];
   }
   if (movable) deleteInBackground(aside);
   return bytes;

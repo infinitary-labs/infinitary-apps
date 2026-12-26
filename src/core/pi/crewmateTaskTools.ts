@@ -218,7 +218,7 @@ export const NOTE_PROGRESS_TOOL_DESCRIPTION = [
 ].join(" ");
 
 const followupFound = (mode?: AppToolWordsMode) => ({
-  title: Type.String({ description: "Short sentence-case title (max 64 chars)" }),
+  title: Type.String({ description: "Sentence case, ≤64 chars" }),
   short_title: Type.Optional(
     Type.String({
       // Only a call template reads a title, so typed tools carry none.

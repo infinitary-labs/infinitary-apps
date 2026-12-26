@@ -53,25 +53,25 @@ export async function asker(
   secret: { label: string; value: string },
 ) {
   const { shell, ref } = await app.evaluate(
-    async (_electron, { task, secret }) => {
-      const { services } = (globalThis as SecretsJourneyGlobal).secretsJourney.core;
-      if (!services.taskCommands) throw new Error("No task channel in the isolated app.");
-      const { entries } = await services.secrets.put({
-        label: secret.label,
-        environment: "",
-        value: secret.value,
-        expectedVersion: 0,
-        expectedRevision: null,
-      });
-      const ref = entries[0]?.ref;
-      if (!ref) throw new Error("The secret was not kept.");
-      if (!services.tasks.get(task.id))
-        services.tasks.create({ ...task, prompt: task.title, repoId: null });
-      const shell = services.taskCommands.grant("secret-give-proof", {
-        secrets: services.secrets.commandFor({ task: task.id }),
-      });
-      return { shell, ref };
-    },
+    (_electron, { task, secret }) =>
+      (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+        if (!services.taskCommands) throw new Error("No task channel in the isolated app.");
+        const { entries } = await services.secrets.put({
+          label: secret.label,
+          environment: "",
+          value: secret.value,
+          expectedVersion: 0,
+          expectedRevision: null,
+        });
+        const ref = entries[0]?.ref;
+        if (!ref) throw new Error("The secret was not kept.");
+        if (!services.tasks.get(task.id))
+          services.tasks.create({ ...task, prompt: task.title, repoId: null });
+        const shell = services.taskCommands.grant("secret-give-proof", {
+          secrets: services.secrets.commandFor({ task: task.id }),
+        });
+        return { shell, ref };
+      }),
     { task, secret },
   );
   const [bin] = shell.path;

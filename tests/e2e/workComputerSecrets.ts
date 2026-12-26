@@ -153,7 +153,9 @@ export async function homeAndComputer(scenarios: Scenario[]) {
 /** The home's Secrets view, as Settings reads it. */
 export const secretsView = (app: ElectronApplication) =>
   app.evaluate(async () =>
-    (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.secrets.view(),
+    (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+      services.secrets.view(),
+    ),
   );
 
 /** The captain's words, answered by a Firstmate turn that makes `calls`. */

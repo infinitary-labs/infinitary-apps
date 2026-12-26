@@ -81,12 +81,12 @@ async function home({ connected, at }: { connected: boolean; at?: LaunchedApp })
   const kept = await asker({ app, userDataDir }, TASK, SECRET);
   if (connected)
     await app.evaluate(
-      async (_electron, add) => {
-        const { services } = (globalThis as SecretsJourneyGlobal).secretsJourney.core;
-        const { id } = await services.integrations.add("mcp", { name: add.name, runs: add.runs });
-        const row = services.integrations.view().integrations.find((one) => one.id === id);
-        services.integrations.setRule(id, add.allowed, true, row?.runsRevision);
-      },
+      (_electron, add) =>
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+          const { id } = await services.integrations.add("mcp", { name: add.name, runs: add.runs });
+          const row = services.integrations.view().integrations.find((one) => one.id === id);
+          services.integrations.setRule(id, add.allowed, true, row?.runsRevision);
+        }),
       { name: NAME, runs: program, allowed: NOTES_ADD_TOOL },
     );
   const give = async (id: string, runs?: string) => {
@@ -113,17 +113,17 @@ async function home({ connected, at }: { connected: boolean; at?: LaunchedApp })
     /** What the program answers a crewmate's call of the action set to Always allow. */
     addNote: () =>
       app.evaluate(
-        async (_electron, { taskId, name, action }) => {
-          const { services } = (globalThis as SecretsJourneyGlobal).secretsJourney.core;
-          const answer = await services.integrations.call(
-            { kind: "task", taskId },
-            name,
-            action,
-            { text: "Book the van" },
-            "Add the note.",
-          );
-          return answer.text;
-        },
+        (_electron, { taskId, name, action }) =>
+          (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(async ({ services }) => {
+            const answer = await services.integrations.call(
+              { kind: "task", taskId },
+              name,
+              action,
+              { text: "Book the van" },
+              "Add the note.",
+            );
+            return answer.text;
+          }),
         { taskId: TASK.id, name: NAME, action: NOTES_ADD_TOOL },
       ),
     leaksNothing: () => kept.leaksNothing([SECRET.value, RENEWED]),

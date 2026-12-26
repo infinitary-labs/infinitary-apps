@@ -162,7 +162,9 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
     if (!row) throw new Error(`No ${kind} row.`);
     await h.app.evaluate(
       (_electron, id) =>
-        (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.integrations.check(id),
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+          services.integrations.check(id),
+        ),
       row.id,
     );
     expect((await rowOf(kind))?.health).toBe("ok");
@@ -185,28 +187,29 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
   const search = (key: string) =>
     spends(brave, key, () =>
       h.app.evaluate(() =>
-        (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.webSearchKeys.search(
-          "brave",
-          "otters",
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+          services.webSearchKeys.search("brave", "otters"),
         ),
       ),
     );
   const decides = (key: string) =>
     spends(jev, key, () =>
       h.app.evaluate(() =>
-        (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.decisions.decide(
-          { purpose: "journey", use: "kind" },
-          { facts: { place: "hall" } },
-          {
-            door: {
-              type: "choice",
-              instructions: "Which way?",
-              criteria: { left: "to the door", right: "away" },
-              abstain: "unclear",
-              version: "door1",
+        (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+          services.decisions.decide(
+            { purpose: "journey", use: "kind" },
+            { facts: { place: "hall" } },
+            {
+              door: {
+                type: "choice",
+                instructions: "Which way?",
+                criteria: { left: "to the door", right: "away" },
+                abstain: "unclear",
+                version: "door1",
+              },
             },
-          },
-          new AbortController().signal,
+            new AbortController().signal,
+          ),
         ),
       ),
     );
@@ -214,7 +217,9 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
     spends(gitlab, key, () =>
       h.app.evaluate(
         (_electron, host) =>
-          (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.forges.checkNow(host),
+          (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+            services.forges.checkNow(host),
+          ),
         GITLAB_HOST,
       ),
     );
@@ -303,9 +308,9 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
       host: google.base,
       next: async () => {
         const signedIn = h.app.evaluate(async (_electron, consent) => {
-          await (
-            globalThis as SecretsJourneyGlobal
-          ).secretsJourney.core.services.integrations.signIn("google", consent);
+          await (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+            services.integrations.signIn("google", consent),
+          );
         }, NOTICE_ACCEPTED);
         await fetch(await browser(0));
         await signedIn;
@@ -325,9 +330,9 @@ test("one Allow by keys hands a kept secret to each of the nine places, whose ne
       next: async () => {
         const added = h.app.evaluate(
           async (_electron, input) => {
-            await (
-              globalThis as SecretsJourneyGlobal
-            ).secretsJourney.core.services.integrations.add("mcp", input, true);
+            await (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+              services.integrations.add("mcp", input, true),
+            );
           },
           { name: NOTES_NAME, runs: notes.url },
         );
@@ -496,9 +501,8 @@ test("the card shows where the key goes in both themes, a refused key changes no
   await pressKey(field, "Enter");
   await expect(list.locator("[data-web-search-form]")).toHaveCount(0);
   await h.app.evaluate(() =>
-    (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.webSearchKeys.search(
-      "brave",
-      "otters",
+    (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+      services.webSearchKeys.search("brave", "otters"),
     ),
   );
   expect(brave.asked.at(-1)).toMatchObject({ key: TYPED, status: 200 });
@@ -511,9 +515,8 @@ test("the card shows where the key goes in both themes, a refused key changes no
   await press(h.page, BRAVE.name, SECRET_GIVE_WORDS.allow);
   await h.ended("replacing", "given");
   await h.app.evaluate(() =>
-    (globalThis as SecretsJourneyGlobal).secretsJourney.core.services.webSearchKeys.search(
-      "brave",
-      "otters",
+    (globalThis as SecretsJourneyGlobal).secretsJourney.onTurn(({ services }) =>
+      services.webSearchKeys.search("brave", "otters"),
     ),
   );
   expect(brave.asked.at(-1)).toMatchObject({ key: SECRET.value, status: 200 });

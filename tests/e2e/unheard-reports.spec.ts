@@ -145,6 +145,15 @@ test("a held task's quiet reports and its ended hold are named in its next wake 
     expect(asked).not.toContain("new to you");
     expect(asked).not.toContain("ended your hold");
   } finally {
+    console.log(
+      `PROOF ${JSON.stringify({
+        wakesServedToFirstMate: reportWakes(),
+        waitReceipt: receiptOf(WAIT_STEP.steer),
+        sorts: Object.fromEntries(
+          [MAIL_STEP, SECOND_MAIL_STEP, WAIT_STEP].map(({ report }) => [report, ruleOf(report)]),
+        ),
+      })}`,
+    );
     const evidence = test.info().outputPath("evidence");
     mkdirSync(evidence, { recursive: true });
     writeFileSync(

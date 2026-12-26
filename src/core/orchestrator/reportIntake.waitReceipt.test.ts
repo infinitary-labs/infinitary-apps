@@ -85,6 +85,7 @@ describe("the receipt and the sort of a wait with no card up", () => {
           : sort.wake && WOKEN.test(receipt) && !NOBODY.test(receipt);
       if (!ok) wrong.push(`${FLAGS.filter(on).join("+")}: ${sort.rule}, "${receipt}"`);
     }
+    console.log(`PROOF combinations tried ${1 << FLAGS.length}, disagreements ${wrong.length}`);
     expect(wrong.slice(0, 5)).toEqual([]);
   });
 });
@@ -141,6 +142,9 @@ describe("a wait with no card up, from its receipt to its turn's end", () => {
     );
     await after?.(harness);
     await endTurn(crewmate, taskId, "Reported.");
+    console.log(
+      `PROOF ${JSON.stringify({ case: expect.getState().currentTestName, rule: sorts.at(-1)?.rule, wakes: ops.slice(from).filter((op) => op.includes(WORDS)).length, receipt })}`,
+    );
     return {
       receipt,
       wakes: ops.slice(from).filter((op) => op.includes(WORDS)),

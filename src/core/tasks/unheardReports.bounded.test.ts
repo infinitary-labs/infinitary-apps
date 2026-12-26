@@ -155,6 +155,7 @@ describe("report calls that woke nobody, every order of five steps", () => {
       const found = mismatch(app, id, [first, ...rest]);
       if (found) wrong.push(found);
     }
+    console.log(`PROOF first step "${first}": orders tried ${ran}, mismatches ${wrong.length}`);
     expect(ran).toBe(4096);
     expect(wrong.slice(0, 5)).toEqual([]);
   });

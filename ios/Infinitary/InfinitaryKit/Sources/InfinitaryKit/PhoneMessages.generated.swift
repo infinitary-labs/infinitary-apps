@@ -9942,9 +9942,7 @@ public enum PhoneMessages {
     public static func `uiTaskFactsChecksAfter`(`checks`: String, `duration`: String) -> String { PhoneWords.format("uiTaskFactsChecksAfter", [`checks`, `duration`]) }
     public static func `uiTaskFactsChecksFor`(`checks`: String, `duration`: String) -> String { PhoneWords.format("uiTaskFactsChecksFor", [`checks`, `duration`]) }
     public static func `uiTaskFactsChecksIn`(`checks`: String, `duration`: String) -> String { PhoneWords.format("uiTaskFactsChecksIn", [`checks`, `duration`]) }
-    public static func `uiTaskFactsChecksRead`(`read`: String) -> String { PhoneWords.format("uiTaskFactsChecksRead", [`read`]) }
     public static func `uiTaskFactsChecksStarted`(`started`: String) -> String { PhoneWords.format("uiTaskFactsChecksStarted", [`started`]) }
-    public static func `uiTaskFactsChecksStartedRead`(`read`: String, `started`: String) -> String { PhoneWords.format("uiTaskFactsChecksStartedRead", [`read`, `started`]) }
     public static func `uiTaskFactsDifficulty`() -> String { PhoneWords.format("uiTaskFactsDifficulty", []) }
     public static func `uiTaskFactsFoldedDone`(`count`: Int) -> String { PhoneWords.format("uiTaskFactsFoldedDone", [`count`]) }
     public static func `uiTaskFactsFoldedMore`(`count`: Int) -> String { PhoneWords.format("uiTaskFactsFoldedMore", [`count`]) }
@@ -20197,9 +20195,7 @@ extension PhoneWords {
         "uiTaskFactsChecksAfter": ["checks", "duration"],
         "uiTaskFactsChecksFor": ["checks", "duration"],
         "uiTaskFactsChecksIn": ["checks", "duration"],
-        "uiTaskFactsChecksRead": ["read"],
         "uiTaskFactsChecksStarted": ["started"],
-        "uiTaskFactsChecksStartedRead": ["read", "started"],
         "uiTaskFactsDifficulty": [],
         "uiTaskFactsFoldedDone": ["count"],
         "uiTaskFactsFoldedMore": ["count"],

@@ -9592,9 +9592,7 @@
 "uiTaskFactsChecksAfter" = "%2$@ 후 %1$@";
 "uiTaskFactsChecksFor" = "%2$@째 %1$@";
 "uiTaskFactsChecksIn" = "%2$@ 만에 %1$@";
-"uiTaskFactsChecksRead" = "%1$@ 읽음";
 "uiTaskFactsChecksStarted" = "%1$@ 시작";
-"uiTaskFactsChecksStartedRead" = "%2$@ 시작 · %1$@ 읽음";
 "uiTaskFactsDifficulty" = "난이도";
 "uiTaskFactsModel" = "모델";
 "uiTaskFactsNow" = "지금";

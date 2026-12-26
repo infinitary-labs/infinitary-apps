@@ -290,7 +290,7 @@ export const SAID_TITLE_MARK = "data-inf-said-title";
  * cannot word one of its facts, so the reader shows the English saved
  * beside it whole, never half in one language.
  */
-function wordSentence(parts: readonly SentencePart[]): string | undefined {
+export function wordSentence(parts: readonly SentencePart[]): string | undefined {
   const words: string[] = [];
   for (const part of parts) {
     const worded = typeof part === "string" ? part : wordSaid(part);

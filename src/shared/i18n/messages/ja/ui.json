@@ -118,9 +118,7 @@
   "uiTaskFactsChecksAfter": "{checks}（{duration}後）",
   "uiTaskFactsChecksFor": "{checks}（{duration}経過）",
   "uiTaskFactsChecksIn": "{checks}（{duration}）",
-  "uiTaskFactsChecksRead": "取得 {read}",
   "uiTaskFactsChecksStarted": "開始 {started}",
-  "uiTaskFactsChecksStartedRead": "開始 {started} · 取得 {read}",
   "uiTaskFactsDifficulty": "難易度",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

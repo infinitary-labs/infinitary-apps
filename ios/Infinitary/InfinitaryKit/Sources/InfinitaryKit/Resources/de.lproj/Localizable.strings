@@ -9590,9 +9590,7 @@
 "uiTaskFactsChecksAfter" = "%1$@ nach %2$@";
 "uiTaskFactsChecksFor" = "%1$@ seit %2$@";
 "uiTaskFactsChecksIn" = "%1$@ in %2$@";
-"uiTaskFactsChecksRead" = "Gelesen %1$@";
 "uiTaskFactsChecksStarted" = "Gestartet %1$@";
-"uiTaskFactsChecksStartedRead" = "Gestartet %2$@ · gelesen %1$@";
 "uiTaskFactsDifficulty" = "Schwierigkeit";
 "uiTaskFactsModel" = "Modell";
 "uiTaskFactsNow" = "Jetzt";

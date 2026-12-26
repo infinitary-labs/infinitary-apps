@@ -88,7 +88,7 @@ function ChecksWords({
   focusable: boolean;
 }) {
   const words = checks.span ? checksTimed(checks.words, checks.span, now) : checks.words;
-  const exact = checksRest(checks.span, checks.at);
+  const exact = checksRest(checks.span, checks.at, now);
   const rest = useRestLabel(exact, { fact: true });
   if (!exact) return <span data-task-fact-checks="">{words}</span>;
   return (

@@ -10634,9 +10634,7 @@
     <string name="uiTaskFactsChecksAfter">%1$s（%2$s後）</string>
     <string name="uiTaskFactsChecksFor">%1$s（%2$s経過）</string>
     <string name="uiTaskFactsChecksIn">%1$s（%2$s）</string>
-    <string name="uiTaskFactsChecksRead">取得 %1$s</string>
     <string name="uiTaskFactsChecksStarted">開始 %1$s</string>
-    <string name="uiTaskFactsChecksStartedRead">開始 %2$s · 取得 %1$s</string>
     <string name="uiTaskFactsDifficulty">難易度</string>
     <plurals name="uiTaskFactsFoldedDone">
         <item quantity="other">%1$s件完了</item>

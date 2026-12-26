@@ -118,9 +118,7 @@
   "uiTaskFactsChecksAfter": "{checks} sau {duration}",
   "uiTaskFactsChecksFor": "{checks} trong {duration}",
   "uiTaskFactsChecksIn": "{checks} trong {duration}",
-  "uiTaskFactsChecksRead": "Đọc {read}",
   "uiTaskFactsChecksStarted": "Bắt đầu {started}",
-  "uiTaskFactsChecksStartedRead": "Bắt đầu {started} · đọc {read}",
   "uiTaskFactsDifficulty": "Độ khó",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

@@ -9590,9 +9590,7 @@
 "uiTaskFactsChecksAfter" = "%1$@（%2$@後）";
 "uiTaskFactsChecksFor" = "%1$@（%2$@経過）";
 "uiTaskFactsChecksIn" = "%1$@（%2$@）";
-"uiTaskFactsChecksRead" = "取得 %1$@";
 "uiTaskFactsChecksStarted" = "開始 %1$@";
-"uiTaskFactsChecksStartedRead" = "開始 %2$@ · 取得 %1$@";
 "uiTaskFactsDifficulty" = "難易度";
 "uiTaskFactsModel" = "モデル";
 "uiTaskFactsNow" = "現在";

@@ -9936,9 +9936,7 @@ uiTaskFactsChecks
 uiTaskFactsChecksAfter	checks,duration	
 uiTaskFactsChecksFor	checks,duration	
 uiTaskFactsChecksIn	checks,duration	
-uiTaskFactsChecksRead	read	
 uiTaskFactsChecksStarted	started	
-uiTaskFactsChecksStartedRead	read,started	
 uiTaskFactsDifficulty		
 uiTaskFactsFoldedDone	count	count
 uiTaskFactsFoldedMore	count	count

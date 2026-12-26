@@ -127,9 +127,7 @@
   "uiTaskFactsChecksAfter": "{checks} po {duration}",
   "uiTaskFactsChecksFor": "{checks} už {duration}",
   "uiTaskFactsChecksIn": "{checks} za {duration}",
-  "uiTaskFactsChecksRead": "Načteno {read}",
   "uiTaskFactsChecksStarted": "Začátek {started}",
-  "uiTaskFactsChecksStartedRead": "Začátek {started} · načteno {read}",
   "uiTaskFactsDifficulty": "Obtížnost",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

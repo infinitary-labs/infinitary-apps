@@ -1,6 +1,12 @@
-import { type ChecksSpan, checksLength } from "@shared/checksSpan";
+import {
+  type ChecksSpan,
+  checksLength,
+  checksRestSaid,
+  checksRestWords,
+} from "@shared/checksSpan";
 import { formatNumber, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { wordSentence } from "@shared/i18n/said";
 
 /** `under 1m`, `15m` or `1h 05m`, in the same short units as the age that follows it (`feedRelativeAge`). */
 function lengthWords(ms: number): string {
@@ -41,12 +47,14 @@ export function checksTimeAround(span: ChecksSpan, now: number): { before: strin
 /**
  * What the checks' words show on rest, in the window's language: when the
  * first check started and when the app last read them, `Started 9:01 PM ·
- * read 9:13 PM`; either part left out where it is unknown.
+ * read 9:13 PM`, as a merge card's strip says them (`checksRestSaid`);
+ * either part left out where it is unknown.
  */
-export function checksRest(span: ChecksSpan | null, readAt: number | null): string {
-  const clock = (at: number) => formatTime(at, { hour: "numeric", minute: "2-digit" });
-  if (span && readAt !== null)
-    return m.uiTaskFactsChecksStartedRead({ started: clock(span.startedAt), read: clock(readAt) });
-  if (span) return m.uiTaskFactsChecksStarted({ started: clock(span.startedAt) });
-  return readAt === null ? "" : m.uiTaskFactsChecksRead({ read: clock(readAt) });
+export function checksRest(span: ChecksSpan | null, readAt: number | null, now: number): string {
+  if (readAt !== null)
+    return wordSentence([checksRestSaid(span, readAt, now)]) ?? checksRestWords(span, readAt);
+  if (!span) return "";
+  return m.uiTaskFactsChecksStarted({
+    started: formatTime(span.startedAt, { hour: "numeric", minute: "2-digit" }),
+  });
 }

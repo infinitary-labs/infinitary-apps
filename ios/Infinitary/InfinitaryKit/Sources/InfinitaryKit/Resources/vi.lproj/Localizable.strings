@@ -9590,9 +9590,7 @@
 "uiTaskFactsChecksAfter" = "%1$@ sau %2$@";
 "uiTaskFactsChecksFor" = "%1$@ trong %2$@";
 "uiTaskFactsChecksIn" = "%1$@ trong %2$@";
-"uiTaskFactsChecksRead" = "Đọc %1$@";
 "uiTaskFactsChecksStarted" = "Bắt đầu %1$@";
-"uiTaskFactsChecksStartedRead" = "Bắt đầu %2$@ · đọc %1$@";
 "uiTaskFactsDifficulty" = "Độ khó";
 "uiTaskFactsModel" = "Mô hình";
 "uiTaskFactsNow" = "Hiện tại";

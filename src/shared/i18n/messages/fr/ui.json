@@ -124,9 +124,7 @@
   "uiTaskFactsChecksAfter": "{checks} après {duration}",
   "uiTaskFactsChecksFor": "{checks} depuis {duration}",
   "uiTaskFactsChecksIn": "{checks} en {duration}",
-  "uiTaskFactsChecksRead": "Lecture {read}",
   "uiTaskFactsChecksStarted": "Début {started}",
-  "uiTaskFactsChecksStartedRead": "Début {started} · lecture {read}",
   "uiTaskFactsDifficulty": "Difficulté",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

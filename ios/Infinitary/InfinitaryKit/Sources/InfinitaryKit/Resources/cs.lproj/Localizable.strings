@@ -9590,9 +9590,7 @@
 "uiTaskFactsChecksAfter" = "%1$@ po %2$@";
 "uiTaskFactsChecksFor" = "%1$@ už %2$@";
 "uiTaskFactsChecksIn" = "%1$@ za %2$@";
-"uiTaskFactsChecksRead" = "Načteno %1$@";
 "uiTaskFactsChecksStarted" = "Začátek %1$@";
-"uiTaskFactsChecksStartedRead" = "Začátek %2$@ · načteno %1$@";
 "uiTaskFactsDifficulty" = "Obtížnost";
 "uiTaskFactsModel" = "Model";
 "uiTaskFactsNow" = "Teď";

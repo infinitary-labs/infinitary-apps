@@ -127,9 +127,7 @@
   "uiTaskFactsChecksAfter": "{checks} через {duration}",
   "uiTaskFactsChecksFor": "{checks} уже {duration}",
   "uiTaskFactsChecksIn": "{checks} за {duration}",
-  "uiTaskFactsChecksRead": "Прочитано {read}",
   "uiTaskFactsChecksStarted": "Начало {started}",
-  "uiTaskFactsChecksStartedRead": "Начало {started} · прочитано {read}",
   "uiTaskFactsDifficulty": "Сложность",
   "uiTaskFactsFoldedDone": {
     "plural": "count",

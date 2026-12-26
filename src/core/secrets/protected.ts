@@ -118,7 +118,7 @@ export type ProtectedSecretsOptions = {
    * one applies to nothing. Absent, it applies.
    */
   standing?: () => boolean;
-  /** The connection copies a replaced secret was written into (`replaceCopies`); it returns at once, inside the write. */
+  /** The connection copies a replaced secret was written into (`putWithCopies`); it returns at once, inside the write. */
   copiesReplaced?: (refs: readonly string[]) => void;
   /**
    * Create the root key when nothing was ever sealed here. Only the trusted

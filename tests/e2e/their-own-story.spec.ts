@@ -81,7 +81,7 @@ test("someone else's own story opens in a fold on their merge card, pictures and
     await expect(card).toBeVisible({ timeout: 45_000 });
     const frame = cardBody(page, CONTRIBUTOR_REVIEW_TITLE);
     await expect(factsStrip(frame).cell("review")).toBeVisible();
-    await regionShot(card, test.info().outputPath("their-story-closed.png"));
+    await regionShot(card, test.info().outputPath("evidence/their-story-closed.png"));
     const height = async () => Math.round((await card.boundingBox())?.height ?? 0);
     const closed = await height();
 
@@ -127,23 +127,23 @@ test("someone else's own story opens in a fold on their merge card, pictures and
       .toEqual([480, 480, expect.any(Number)]);
     await expect.poll(async () => (await drawn()).every((width) => width > 0)).toBe(true);
     await openWhole();
-    await regionShot(card, test.info().outputPath("their-story-open.png"));
+    await regionShot(card, test.info().outputPath("evidence/their-story-open.png"));
     await heroShot(app, page, {
       region: card,
       name: "their-own-story-on-your-card",
-      dir: test.info().outputPath("hero"),
+      dir: test.info().outputPath("evidence/hero"),
       ready: openWhole,
     });
     await openWhole();
 
     await focusOn(pair);
     await pair.evaluate((stage) => stage.scrollIntoView({ block: "center" }));
-    await regionShot(card, test.info().outputPath("their-story-pictures.png"));
+    await regionShot(card, test.info().outputPath("evidence/their-story-pictures.png"));
     await pressKey(pair, "Enter");
     const viewer = page.locator("[data-picture-viewer]");
     await expect(viewer).toBeVisible();
     await expect(viewer.locator("[data-picture-count]")).toHaveText(/^2 \/ 2(?!\d)/);
-    await regionShot(viewer, test.info().outputPath("their-story-viewer.png"));
+    await regionShot(viewer, test.info().outputPath("evidence/their-story-viewer.png"));
     await pressKey(viewer, "Escape");
     await expect(viewer).toHaveCount(0);
 

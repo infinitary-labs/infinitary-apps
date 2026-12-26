@@ -98,6 +98,15 @@ const SETS = Array.from({ length: 2 ** NAMES.length }, (_, set) =>
 );
 
 const DIRECTION = "Count rivets by row.";
+/** A command that left the turn which ran it, saved so a restart can tell what became of it. */
+const LEFT_COMMAND = {
+  id: "left-1",
+  key: "infinitary-task-axi tasks --key HUL-1",
+  command: "infinitary-task-axi tasks",
+  given: "--key HUL-1",
+  asks: [],
+  startedAt: 1,
+};
 
 describe("a purge past every set of folders that refuse removal", () => {
   let userData: string;
@@ -130,6 +139,7 @@ describe("a purge past every set of folders that refuse removal", () => {
     }
     // No model is signed in here, so the message waits on its way to the first mate.
     await core.dispatch("inf:converse", ["Count the rivets by row"]);
+    core.services.settings.setFirstmateLeftCommands([LEFT_COMMAND]);
     core.services.activity.record({ kind: "info", text: "Counted 48 rivets" });
     await core.dispatch("inf:knowledge:direction:set", [
       { op: "add", text: DIRECTION, scope: "everywhere", reason: "The captain asked" },
@@ -159,6 +169,7 @@ describe("a purge past every set of folders that refuse removal", () => {
       core.services.recordDatabase
         .prepare("SELECT 1 FROM inbox WHERE payload LIKE '%Count the rivets by row%'")
         .get() !== undefined,
+    "the saved command": () => core.services.settings.getFirstmateLeftCommands().length > 0,
     "the activity line": () =>
       core.services.activity.recent(100).some((line) => line.text === "Counted 48 rivets"),
     "the direction": () => core.services.knowledge?.directions.every().includes(DIRECTION),

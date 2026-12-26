@@ -117,7 +117,11 @@ function askers(options: { fail?: string; hold?: boolean } = {}) {
       {
         answers: rows(id).map((key) => {
           const ask = key?.split("#")[0] ?? "";
-          return { name: allowFieldOf(ask), values: unticked.includes(ask) ? [] : [ALLOW_VALUE] };
+          return {
+            name: allowFieldOf(ask),
+            values: unticked.includes(ask) ? [] : [ALLOW_VALUE],
+            changed: unticked.includes(ask),
+          };
         }),
       },
       { id: "gesture-0001", offerId: offerId ?? h.supervisor.cards.get(id)?.offerId },

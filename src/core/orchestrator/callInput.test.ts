@@ -24,7 +24,7 @@ describe("a call's input drawn by its form alone (INF-18817)", () => {
     expect(drawn).toContain(
       "<dd><dl><dt>crate</dt><dd>B-12</dd><dt>fragile</dt><dd>true</dd></dl></dd>",
     );
-    expect(drawn).toContain('<dt>empty</dt><dd>""</dd>');
+    expect(drawn).toContain("<dt>empty</dt><dd>&quot;&quot;</dd>");
   });
 
   it("shows text as given when its fields would hide part of it", () => {

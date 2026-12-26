@@ -20,6 +20,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { CardChoiceUnavailableError } from "./cardActions";
 import type { CrewSupervisor } from "./crewSupervisor";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 
@@ -61,7 +62,7 @@ const drawnIn = (body: string): string[] => [
 async function runOrder(asker: Asker, order: readonly Step[]): Promise<void> {
   const sent: string[] = [];
   let hold = false;
-  const options: Partial<CrewSupervisorOptions> = {
+  const options: Pick<CrewSupervisorOptions, "sendTakenIntegrationAsk" | "panelAskAnswered"> = {
     sendTakenIntegrationAsk: async (_row, taken) => {
       if (!("ask" in taken))
         return { ok: false, call: "", place: "", outcome: { kind: "refused", why: taken.refused } };
@@ -151,12 +152,14 @@ async function runOrder(asker: Asker, order: readonly Step[]): Promise<void> {
             answers: [...looked.boxes].map((id) => ({
               name: allowFieldOf(id),
               values: unticked.has(id) ? [] : [ALLOW_VALUE],
+              changed: unticked.has(id),
             })),
           },
           { id: `gesture-${String(++gestures).padStart(4, "0")}`, offerId: looked.offer },
         );
-      } catch {
-        // A refused press; what it ran is read below either way.
+      } catch (caught) {
+        // Only a refusal of the drawing counts as one; what it ran is read below either way.
+        if (!(caught instanceof CardChoiceUnavailableError)) throw caught;
       }
       await tick();
       hold = false;

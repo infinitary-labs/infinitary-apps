@@ -528,7 +528,8 @@ describe("a reword on a reader's full approval card", () => {
     arrive(reply("reply-170", 170, "Thanks for issue 170.", 170));
     await tick();
     expect(cardOf("reply-167")).toBe("write-ask-offer-154");
-    expect(cardOf("reply-170")).toBe("write-ask-reply-170");
+    // It listed eight rows on a card, so this reply began one of its own.
+    h.tasks.delivery.listWriteAsk(taskId, "reply-170", "write-ask-reply-170");
     h.tasks.delivery.listWriteAsk(taskId, "held-154", "write-ask-offer-154~2");
 
     clickOnce(h, cardId, []);

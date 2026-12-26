@@ -5203,6 +5203,38 @@
       <string>%1$ld waiting elsewhere</string>
     </dict>
   </dict>
+  <key>shellQuietMarkerShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Show the card waiting in quiet mode</string>
+      <key>other</key>
+      <string>Show the %1$ld cards waiting in quiet mode</string>
+    </dict>
+  </dict>
+  <key>shellQuietMarkerWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Quiet · %1$ld waiting</string>
+      <key>other</key>
+      <string>Quiet · %1$ld waiting</string>
+    </dict>
+  </dict>
   <key>taskChecksAllowedToFailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

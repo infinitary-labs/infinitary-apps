@@ -11,6 +11,7 @@ Thẻ hiện lên ở giữa cửa sổ, phía trên thuyền phó của bạn.
 
 Khi có nhiều hơn một thẻ đang chờ, chúng xếp thành một chồng, và bạn thấy từng thẻ một.
 Một thẻ mới đến mà không đẩy thẻ bạn đang đọc sang một bên.
+Khi bạn đang gõ trong cửa sổ, chẳng hạn trong ô tin nhắn hoặc ô trả lời của một thẻ, thẻ nào sẽ hiện lên phía trước sẽ chờ đến khi bạn dừng: khi bạn gửi, xóa trống ô hoặc rời khỏi ô, hoặc sau mười giây không gõ.
 Trong các thẻ cùng loại, thẻ về tác vụ khẩn cấp hơn đứng trước, rồi đến thẻ cũ nhất; khi mức ưu tiên của một tác vụ thay đổi, các thẻ được sắp xếp lại mà không di chuyển thẻ bạn đang đọc.
 
 - **Hiện thẻ tiếp theo**: ⇧⌘] (Ctrl+Shift+] trên Linux và Windows).
@@ -190,6 +191,20 @@ Khi đang tập trung vào một dự án, **Đặt mọi thẻ sang một bên 
 Thuyền phó của bạn chỉ đặt một thẻ sang một bên khi bạn yêu cầu, và có thể đưa một thẻ hoặc mọi thẻ trở lại.
 Bạn có thể gọi thẻ bằng lời của mình, kể cả thẻ đã đóng, thẻ đó trở lại ở chế độ chỉ đọc; khi lời bạn khớp với nhiều thẻ, thuyền phó sẽ hỏi bạn muốn nói thẻ nào.
 Thẻ hiện bên trong thẻ của một tự động hóa sẽ di chuyển cùng thẻ đó.
+
+## Chế độ yên lặng {#quiet-mode}
+
+Chế độ yên lặng giữ cho thẻ mới không tự hiện lên trong khi bạn viết hoặc bắt đầu công việc.
+Bật chế độ này bằng **Chế độ yên lặng** trong Cài đặt, Giao diện, bằng **Bật hoặc tắt chế độ yên lặng** trong tìm kiếm lệnh, hoặc nhờ thuyền phó của bạn.
+Khi chế độ này bật, mọi thẻ chờ trong tác vụ của nó thay vì trên chồng thẻ, và thủy thủ đoàn của bạn vẫn tiếp tục làm việc.
+Khi bật, các thẻ đang ở trước mặt bạn cũng rời khỏi chồng thẻ, nên cửa sổ trở về ô tin nhắn.
+Đầu cửa sổ hiện **Yên lặng** trước nút âm thanh, kèm số thẻ đang chờ, chẳng hạn **Yên lặng · 3 đang chờ**.
+Con số này không tính các thẻ mà chế độ tập trung vào dự án của bạn đang giữ lại.
+Nhấn vào đó, hoặc chọn **Hiện các thẻ đang chờ trong chế độ yên lặng** trong tìm kiếm lệnh, để đưa mọi thẻ đang chờ lên chồng thẻ, thẻ đầu tiên ở trước.
+Để xem từng thẻ một, hãy nhấp vào tác vụ của thẻ trong Tác vụ hoặc vào thông báo của thẻ, chọn thẻ dưới **Thẻ** trong tìm kiếm lệnh, nơi thẻ ghi **Chế độ yên lặng**, hoặc nhờ thuyền phó của bạn hiện thẻ đó.
+Thẻ được đưa ra theo cách này ở lại trên chồng thẻ khi chế độ yên lặng vẫn bật.
+Tắt chế độ yên lặng sẽ đưa mọi thẻ đang chờ trở lại, và thẻ nào đến trong lúc chế độ bật sẽ trở lại ở trạng thái chưa đọc.
+Điện thoại và máy tính bảng của bạn vẫn hiện thẻ như trước.
 
 ## Phóng to một thẻ {#maximizing-a-card}
 

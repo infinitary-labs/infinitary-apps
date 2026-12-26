@@ -1625,6 +1625,10 @@
     <string name="commandCardsPreviousTab">前のタブ</string>
     <string name="commandCardsPreviousTabWords">タスク, タブ</string>
     <string name="commandCardsQuestionWords">判断, 選択, 選択肢, 回答, ジャンプ</string>
+    <string name="commandCardsQuiet">クワイエットモードのオン/オフを切り替える</string>
+    <string name="commandCardsQuietShow">クワイエットモードで待っているカードを表示</string>
+    <string name="commandCardsQuietShowWords">静か, 待機, 表示, カード, 枚数</string>
+    <string name="commandCardsQuietWords">静か, 通知, 集中, 保留, ポップアップ, 割り込み, カード, 待機</string>
     <string name="commandCardsReviewModel">このカードのレビューに使うモデルを選ぶ</string>
     <string name="commandCardsReviewModelWords">モデル, 批評, レビュー, 慎重, 選ぶ, レベル, メニュー</string>
     <string name="commandCardsSelectWords">カード内の言葉を選択</string>
@@ -6080,6 +6084,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">カードが表示されていません</string>
     <string name="refuseNoCardIsShownOrPutAside">表示中のカードも脇に置いたカードもありません</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">クワイエットモードで待っているカードはありません</string>
     <string name="refuseNoCardThreadIsReadAboveIts">最新メッセージより上を読んでいるカードのスレッドはありません</string>
     <string name="refuseNoCardsAreOpen">開いているカードはありません</string>
     <string name="refuseNoMessageToRevert">取り消せるメッセージがありません。送信から 1 分を過ぎたか、すでに取り消しています</string>
@@ -6091,6 +6096,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">作業を保存中のアップデートはありません</string>
     <string name="refuseNothingIsBeingFound">このカードでは何も検索していません</string>
     <string name="refuseOnlyOneFirstMate">ここにある一等航海士は1人だけです</string>
+    <string name="refuseQuietModeIsOff">クワイエットモードはオフです</string>
     <string name="refuseRunbooksFolderOn">ランブックのフォルダは %1$s にあります</string>
     <string name="refuseSecretsIsNotInThisBuild">このビルドにはシークレットがありません</string>
     <string name="refuseSecretsTab">シークレット</string>
@@ -6642,6 +6648,8 @@
     <string name="settingsAppearanceKeepMaximized">カードを最大化したままにする</string>
     <string name="settingsAppearanceKeepMaximizedDescription">カードを最大化すると、どれかを元に戻すまで、すべてのカードが最大化されたままになります。</string>
     <string name="settingsAppearanceOwnLook">%2$s だけの設定です。%1$s は独自の設定を保ちます。</string>
+    <string name="settingsAppearanceQuietMode">クワイエットモード</string>
+    <string name="settingsAppearanceQuietModeDescription">新しいカードは自動で表示されず、それぞれのタスクで待ちます。上部のバーに枚数が出るので、押すと表示されます。</string>
     <string name="settingsAppearanceSideBySide">広いウィンドウでビューを並べて表示</string>
     <string name="settingsAppearanceSideBySideDescription">広いウィンドウでは、リスト、カード、会話が列として並びます。</string>
     <string name="settingsAppearanceSize">サイズ</string>
@@ -8449,6 +8457,7 @@
     <string name="settingsPlaceWordsNotifications">通知, アラート, バナー</string>
     <string name="settingsPlaceWordsPrivateDetails">プライバシー, メール, IP アドレス, キー, 画面共有, 配信, 録画, 隠す</string>
     <string name="settingsPlaceWordsPurge">削除, 消去, 片付け, ディスク容量</string>
+    <string name="settingsPlaceWordsQuietMode">通知, 集中, ポップアップ, 割り込み, カード, 待機</string>
     <string name="settingsPlaceWordsReset">やり直す, 消去, 初期化</string>
     <string name="settingsPlaceWordsSize">ズーム, 拡大縮小, 文字サイズ, 大きく, 小さく</string>
     <string name="settingsPlaceWordsSound">サウンド, 音, 音楽</string>
@@ -10017,6 +10026,7 @@
     <string name="shellCardSearchHeld">別のプロジェクト</string>
     <string name="shellCardSearchLabel">開いているカードを検索</string>
     <string name="shellCardSearchNew">新着</string>
+    <string name="shellCardSearchQuiet">クワイエットモード</string>
     <string name="shellCardSearchShown">表示中</string>
     <string name="shellCardSearchUpdateHere">変更するにはこのコンピューターの Infinitary を更新してください</string>
     <string name="shellCardSearchUpdateThere">変更するには %1$s の Infinitary を更新してください</string>
@@ -10135,6 +10145,13 @@
     <string name="shellPromptVoice">入力するか、右 %1$s を押す/長押しして話す</string>
     <string name="shellPromptVoiceShort">右 %1$s を押す/長押しして話す</string>
     <string name="shellPromptVoiceShortest">右 %1$s を長押しして話す</string>
+    <string name="shellQuietMarker">クワイエット</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="other">クワイエットモードで待っている%1$s枚のカードを表示</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="other">クワイエット · %1$s枚待機中</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">変更するには、デスクトップのアクセシビリティ設定でアニメーションをオンに戻してください。</string>
     <string name="shellReducedMotionChangeMac">変更するには、システム設定 › アクセシビリティ › 視差効果 › 視差効果を減らす を開いてください。</string>
     <string name="shellReducedMotionChangeMacDisplay">変更するには、システム設定 › アクセシビリティ › ディスプレイ › 視差効果を減らす を開いてください。</string>

@@ -164,6 +164,8 @@ export function AppearanceTab() {
   const setWashStrength = useShellStore((s) => s.setWashStrength);
   const sideBySideViews = useShellStore((s) => s.sideBySideViews);
   const setSideBySideViews = useShellStore((s) => s.setSideBySideViews);
+  const quietMode = useShellStore((s) => s.quietMode);
+  const setQuietMode = useShellStore((s) => s.setQuietMode);
   const crewLabels = useShellStore((s) => s.crewLabels);
   const setCrewLabels = useShellStore((s) => s.setCrewLabels);
   const crewGrouping = useShellStore((s) => s.crewGrouping);
@@ -262,6 +264,19 @@ export function AppearanceTab() {
               checked={sideBySideViews}
               aria-label={m.settingsAppearanceSideBySide()}
               onChange={setSideBySideViews}
+            />
+          }
+        />
+        <SettingRow
+          id="quiet-mode"
+          error={errorFor("quietMode")}
+          title={m.settingsAppearanceQuietMode()}
+          description={m.settingsAppearanceQuietModeDescription()}
+          control={
+            <Switch
+              checked={quietMode}
+              aria-label={m.settingsAppearanceQuietMode()}
+              onChange={setQuietMode}
             />
           }
         />

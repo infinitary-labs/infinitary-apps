@@ -735,6 +735,7 @@ export class SettingsStore {
       ...(this.get("card-view") === "list" ? { cardView: "list" as const } : {}),
       ...(this.get("side-by-side-views") === false ? { sideBySideViews: false } : {}),
       ...(this.get("private-details-shown") === true ? { privateDetailsShown: true } : {}),
+      ...(this.get("quiet-mode") === true ? { quietMode: true } : {}),
       ...(ambient.success
         ? { ambientMusic: ambient.data.on, ambientVolume: ambient.data.volume }
         : {}),
@@ -811,6 +812,7 @@ export class SettingsStore {
       cardView,
       sideBySideViews,
       privateDetailsShown,
+      quietMode,
       usageWrapped,
       usageWrappedOpened,
       size: chosenSize,
@@ -849,6 +851,8 @@ export class SettingsStore {
     else this.remove("side-by-side-views");
     if (privateDetailsShown) this.set("private-details-shown", true);
     else this.remove("private-details-shown");
+    if (quietMode) this.set("quiet-mode", true);
+    else this.remove("quiet-mode");
     if (colorTheme === undefined) this.remove("color-theme");
     else this.set("color-theme", { theme: colorTheme, base: look.theme });
     if (language === undefined) this.remove("language");

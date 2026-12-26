@@ -105,6 +105,8 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `views.left`, `views.right`, Show the view on the left or on the right | window, run by the shell page | ⌥⌘← and ⌥⌘→ on a Mac; none on Linux and Windows, where Ctrl+Alt and an arrow is the desktop's ("Keys on each system"): chosen by name (list, stack, conversation and view find them too) |
 | `cards.minimize`, Put card aside | window, run by the shell page | ⇧⌘M |
 | `cards.minimize-all`, Put every card aside or bring them back | window, run by the shell page | ⌥⇧⌘M |
+| `cards.quiet`, Turn quiet mode on or off | window, run by the shell page | none: chosen by name (quiet, do not disturb, focus, hold, pop up, interrupt, cards and waiting find it too) |
+| `cards.quiet-show`, Show cards waiting in quiet mode | window, run by the shell page | none: chosen by name (quiet, waiting, bring, show, cards and count find it too), or a press on the top bar's quiet marker |
 | `cards.done`, Press the note's Done or Got it | window, run by the shell page | none: chosen by name |
 | `cards.decline`, End the card with none of its choices | window, run by the shell page | none: chosen by name (decline, no, not now, none, reject, dismiss, close, settled and no longer needed find it too) |
 | `cards.maximize`, Maximize or restore card | window, run by the shell page | none: chosen by name (full, screen, enlarge, expand and bigger find it too) |
@@ -380,6 +382,14 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses while Settings is open, in a view with changes off, and when no card is shown or put aside.
   When the only cards put aside are ones the project focus holds back, its words say how many are put aside in other projects (#1690).
   A ⌥-click on a card's minus or a click on the resting list title bar's minus puts every card aside too, and the minus's label says so.
+- `cards.quiet`, Turn quiet mode on or off (no default key), turns Settings → Appearance's Quiet mode switch on or off (`docs/quiet-mode.md`).
+- `cards.quiet-show`,
+  Show cards waiting in quiet mode (no default key),
+  lets every card quiet mode holds back onto the stack and shows the first,
+  as a press on the top bar's quiet marker does;
+  it refuses while Settings is open,
+  while quiet mode is off,
+  and when no card is waiting.
 - `cards.done`, Press the note's Done or Got it, presses the shown note's footer button, or the host’s Done in an answer's record, and refuses when the card has neither.
 - `cards.decline`, End the card with none of its choices, presses the shown decision's way to say no: its author's own marked choice or the app's Decline (INF-3108, `docs/card-authoring.md`); it refuses when the card has neither.
 - `cards.maximize`, Maximize or restore card, is the card's size control (the design skill's `components/cards/ResponseCard.prompt.md`, "Maximize"), with focus on that control after it.

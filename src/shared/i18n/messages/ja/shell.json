@@ -21,6 +21,7 @@
   "shellCardSearchHeld": "別のプロジェクト",
   "shellCardSearchLabel": "開いているカードを検索",
   "shellCardSearchNew": "新着",
+  "shellCardSearchQuiet": "クワイエットモード",
   "shellCardSearchShown": "表示中",
   "shellCardSearchUpdateHere": "変更するにはこのコンピューターの Infinitary を更新してください",
   "shellCardSearchUpdateThere": "変更するには {mac} の Infinitary を更新してください",
@@ -142,6 +143,15 @@
   "shellPromptVoice": "入力するか、右 {key} を押す/長押しして話す",
   "shellPromptVoiceShort": "右 {key} を押す/長押しして話す",
   "shellPromptVoiceShortest": "右 {key} を長押しして話す",
+  "shellQuietMarker": "クワイエット",
+  "shellQuietMarkerShow": {
+    "plural": "count",
+    "other": "クワイエットモードで待っている{count}枚のカードを表示"
+  },
+  "shellQuietMarkerWaiting": {
+    "plural": "count",
+    "other": "クワイエット · {count}枚待機中"
+  },
   "shellReducedMotionChangeLinux": "変更するには、デスクトップのアクセシビリティ設定でアニメーションをオンに戻してください。",
   "shellReducedMotionChangeMac": "変更するには、システム設定 › アクセシビリティ › 視差効果 › 視差効果を減らす を開いてください。",
   "shellReducedMotionChangeMacDisplay": "変更するには、システム設定 › アクセシビリティ › ディスプレイ › 視差効果を減らす を開いてください。",

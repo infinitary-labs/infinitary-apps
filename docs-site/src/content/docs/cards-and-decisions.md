@@ -11,6 +11,7 @@ Cards come up in the middle of the window, over your first mate.
 
 When more than one card is waiting, they form a stack, and you see one at a time.
 A new card arrives without pushing aside the one you are reading.
+While you type in the window, such as in the message box or a card's reply field, a card that would come up in front waits until you stop: when you send, empty the field or leave it, or after ten seconds without typing.
 Among cards of the same kind, those about more urgent tasks come first, then the oldest; when a task's priority changes, the cards reorder without moving the one you are reading.
 
 - **Show the next card**: ⇧⌘] (Ctrl+Shift+] on Linux and Windows).
@@ -190,6 +191,20 @@ To bring a card back, click its task in Tasks.
 Your first mate puts a card aside only when you ask it to, and can bring one card or every card back.
 You can name the card in your own words, even a closed one, which comes back read-only; when your words fit more than one card, it asks which you mean.
 A card shown inside an automation's card moves with that card.
+
+## Quiet mode
+
+Quiet mode keeps new cards from coming up on their own while you write or start work.
+Turn it on with **Quiet mode** in Settings, Appearance, with **Turn quiet mode on or off** in command search, or by asking your first mate.
+While it is on, every card waits in its task instead of on the stack, and your crew keeps working.
+Turning it on takes the cards in front of you off the stack too, so the window rests on the message box.
+The top of the window shows **Quiet** before the sound button, with how many cards wait, such as **Quiet · 3 waiting**.
+The count leaves out cards your project focus holds back.
+Press it, or choose **Show cards waiting in quiet mode** in command search, to bring every waiting card onto the stack, the first one in front.
+To see one card at a time, click its task in Tasks or its notification, pick it under **Cards** in command search, where it says **Quiet mode**, or ask your first mate to show it.
+A card you bring this way stays on the stack while quiet mode stays on.
+Turning quiet mode off brings every waiting card back, and one that came while it was on comes back unread.
+Your phones and tablets keep showing cards as before.
 
 ## Maximizing a card
 

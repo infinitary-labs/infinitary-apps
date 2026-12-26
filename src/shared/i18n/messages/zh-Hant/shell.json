@@ -21,6 +21,7 @@
   "shellCardSearchHeld": "其他專案",
   "shellCardSearchLabel": "搜尋開啟的卡片",
   "shellCardSearchNew": "新卡片",
+  "shellCardSearchQuiet": "安靜模式",
   "shellCardSearchShown": "已顯示",
   "shellCardSearchUpdateHere": "更新此電腦上的 Infinitary 後才能進行變更",
   "shellCardSearchUpdateThere": "更新 {mac} 上的 Infinitary 後才能進行變更",
@@ -142,6 +143,15 @@
   "shellPromptVoice": "輸入文字，或按一下/按住右側 {key} 說話",
   "shellPromptVoiceShort": "按一下/按住右側 {key} 說話",
   "shellPromptVoiceShortest": "按住右側 {key} 說話",
+  "shellQuietMarker": "安靜",
+  "shellQuietMarkerShow": {
+    "plural": "count",
+    "other": "顯示安靜模式中等待的 {count} 張卡片"
+  },
+  "shellQuietMarkerWaiting": {
+    "plural": "count",
+    "other": "安靜 · {count} 張等待中"
+  },
   "shellReducedMotionChangeLinux": "若要變更，請在桌面環境的輔助使用設定中重新開啟動畫。",
   "shellReducedMotionChangeMac": "若要變更，請開啟「系統設定」›「輔助使用」›「動態效果」›「減少動態效果」。",
   "shellReducedMotionChangeMacDisplay": "若要變更，請開啟「系統設定」›「輔助使用」›「顯示器」›「減少動態效果」。",

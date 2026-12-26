@@ -101,6 +101,7 @@ Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản l�
   Bạn vẫn có thể đổi kích thước từng thẻ.
 - **Giữ thẻ ở trạng thái phóng to** giữ mọi thẻ ở trạng thái phóng to sau khi bạn phóng to một thẻ, cho đến khi bạn thu nhỏ lại một thẻ.
 - **Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng** bật sẵn và hiển thị danh sách thẻ, thẻ và cuộc trò chuyện thành các cột trên cửa sổ rộng.
+- **Chế độ yên lặng** giữ thẻ mới chờ trong tác vụ của chúng thay vì tự hiện lên, và đầu cửa sổ đếm số thẻ đó; xem [Chế độ yên lặng](/vi/cards-and-decisions/#quiet-mode).
 - **Nhãn thủy thủ đoàn** chọn nội dung nhãn của mỗi thủy thủ trong hình động thủy thủ đoàn: **Mô hình**, **Mã tác vụ**, **Tiêu đề ngắn** (mặc định) gồm vài chữ gọi tên tác vụ, hoặc **Tắt**.
   Nhãn hiện khi một quỹ đạo có từ 12 thủy thủ trở xuống, và trỏ vào một thủy thủ vẫn mở phần tóm tắt của thủy thủ đó.
 - **Nhóm hình động thủy thủ đoàn** xếp thủy thủ đoàn trong hoạt ảnh **Theo máy tính**, mặc định, **Theo dự án**, thủy thủ đoàn của mỗi dự án ngồi cùng nhau dù máy tính nào đang chạy họ, hoặc **Không nhóm**, mọi thành viên ngồi quanh thuyền phó.

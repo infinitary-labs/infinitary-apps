@@ -21,6 +21,7 @@
   "shellCardSearchHeld": "Otro proyecto",
   "shellCardSearchLabel": "Buscar tarjetas abiertas",
   "shellCardSearchNew": "Nueva",
+  "shellCardSearchQuiet": "Modo silencioso",
   "shellCardSearchShown": "Visible",
   "shellCardSearchUpdateHere": "Actualiza Infinitary en este equipo para hacer cambios",
   "shellCardSearchUpdateThere": "Actualiza Infinitary en {mac} para hacer cambios",
@@ -148,6 +149,19 @@
   "shellPromptVoice": "escribe, o presiona o mantén {key} derecha para hablar",
   "shellPromptVoiceShort": "presiona o mantén {key} derecha para hablar",
   "shellPromptVoiceShortest": "{key} derecha para hablar",
+  "shellQuietMarker": "Silencio",
+  "shellQuietMarkerShow": {
+    "plural": "count",
+    "one": "Mostrar la tarjeta en espera en modo silencioso",
+    "many": "Mostrar los {count} de tarjetas en espera en modo silencioso",
+    "other": "Mostrar las {count} tarjetas en espera en modo silencioso"
+  },
+  "shellQuietMarkerWaiting": {
+    "plural": "count",
+    "one": "Silencio · {count} en espera",
+    "many": "Silencio · {count} en espera",
+    "other": "Silencio · {count} en espera"
+  },
   "shellReducedMotionChangeLinux": "Para cambiarlo, vuelve a activar las animaciones en la configuración de accesibilidad de tu escritorio.",
   "shellReducedMotionChangeMac": "Para cambiarlo, abre Configuración del Sistema › Accesibilidad › Movimiento › Reducir movimiento.",
   "shellReducedMotionChangeMacDisplay": "Para cambiarlo, abre Configuración del Sistema › Accesibilidad › Pantalla › Reducir movimiento.",

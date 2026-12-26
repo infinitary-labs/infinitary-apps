@@ -1625,6 +1625,10 @@
     <string name="commandCardsPreviousTab">Thẻ mục trước</string>
     <string name="commandCardsPreviousTabWords">tác vụ, tab, thẻ mục</string>
     <string name="commandCardsQuestionWords">quyết định, chọn, tùy chọn, trả lời, nhảy tới</string>
+    <string name="commandCardsQuiet">Bật hoặc tắt chế độ yên lặng</string>
+    <string name="commandCardsQuietShow">Hiện các thẻ đang chờ trong chế độ yên lặng</string>
+    <string name="commandCardsQuietShowWords">yên lặng, đang chờ, đưa ra, hiện, thẻ, số lượng</string>
+    <string name="commandCardsQuietWords">yên lặng, không làm phiền, tập trung, giữ lại, bật lên, gián đoạn, thẻ, đang chờ</string>
     <string name="commandCardsReviewModel">Chọn mô hình cho lần xem xét của thẻ này</string>
     <string name="commandCardsReviewModelWords">mô hình, phản biện, xem xét, kỹ, chọn, mức, menu</string>
     <string name="commandCardsSelectWords">Chọn từ trong thẻ</string>
@@ -6080,6 +6084,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">Không có thẻ nào đang hiển thị</string>
     <string name="refuseNoCardIsShownOrPutAside">Không có thẻ nào đang hiển thị hoặc được gác lại</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">Không có thẻ nào đang chờ trong chế độ yên lặng</string>
     <string name="refuseNoCardThreadIsReadAboveIts">Không có chuỗi trao đổi nào của thẻ đang được xem phía trên tin nhắn mới nhất</string>
     <string name="refuseNoCardsAreOpen">Không có thẻ nào đang mở</string>
     <string name="refuseNoMessageToRevert">Không có tin nhắn nào để hoàn tác: tin nhắn đã quá một phút hoặc đã được hoàn tác rồi</string>
@@ -6091,6 +6096,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">Hiện không có bản cập nhật nào đang lưu công việc</string>
     <string name="refuseNothingIsBeingFound">Không có nội dung nào đang được tìm trong thẻ này</string>
     <string name="refuseOnlyOneFirstMate">Ở đây chỉ giữ một thuyền phó</string>
+    <string name="refuseQuietModeIsOff">Chế độ yên lặng đang tắt</string>
     <string name="refuseRunbooksFolderOn">Thư mục quy trình của bạn nằm trên %1$s</string>
     <string name="refuseSecretsIsNotInThisBuild">Bí mật không có trong bản dựng này</string>
     <string name="refuseSecretsTab">Bí mật</string>
@@ -6642,6 +6648,8 @@
     <string name="settingsAppearanceKeepMaximized">Giữ thẻ ở trạng thái phóng to</string>
     <string name="settingsAppearanceKeepMaximizedDescription">Sau khi bạn phóng to một thẻ, mọi thẻ đều giữ nguyên trạng thái phóng to cho đến khi bạn thu nhỏ lại một thẻ.</string>
     <string name="settingsAppearanceOwnLook">Chỉ đặt trên %2$s. %1$s giữ cài đặt riêng.</string>
+    <string name="settingsAppearanceQuietMode">Chế độ yên lặng</string>
+    <string name="settingsAppearanceQuietModeDescription">Thẻ mới chờ trong tác vụ của chúng thay vì tự hiện lên. Thanh trên cùng đếm số thẻ; nhấn vào để xem.</string>
     <string name="settingsAppearanceSideBySide">Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng</string>
     <string name="settingsAppearanceSideBySideDescription">Trên cửa sổ rộng, danh sách, thẻ và cuộc trò chuyện hiển thị thành các cột.</string>
     <string name="settingsAppearanceSize">Kích thước</string>
@@ -8449,6 +8457,7 @@
     <string name="settingsPlaceWordsNotifications">thông báo, cảnh báo, biểu ngữ</string>
     <string name="settingsPlaceWordsPrivateDetails">quyền riêng tư, email, địa chỉ IP, khóa, chia sẻ màn hình, phát trực tiếp, ghi màn hình, ẩn</string>
     <string name="settingsPlaceWordsPurge">xóa, xóa sạch, dọn dẹp, dung lượng ổ đĩa</string>
+    <string name="settingsPlaceWordsQuietMode">không làm phiền, tập trung, bật lên, gián đoạn, thẻ, đang chờ</string>
     <string name="settingsPlaceWordsReset">bắt đầu lại, xóa, khôi phục gốc</string>
     <string name="settingsPlaceWordsSize">thu phóng, tỉ lệ, cỡ chữ, to hơn, nhỏ hơn</string>
     <string name="settingsPlaceWordsSound">âm thanh, nhạc</string>
@@ -10017,6 +10026,7 @@
     <string name="shellCardSearchHeld">Dự án khác</string>
     <string name="shellCardSearchLabel">Tìm trong các thẻ đang mở</string>
     <string name="shellCardSearchNew">Mới</string>
+    <string name="shellCardSearchQuiet">Chế độ yên lặng</string>
     <string name="shellCardSearchShown">Đang hiện</string>
     <string name="shellCardSearchUpdateHere">Cập nhật Infinitary trên máy tính này để thực hiện thay đổi</string>
     <string name="shellCardSearchUpdateThere">Cập nhật Infinitary trên %1$s để thực hiện thay đổi</string>
@@ -10135,6 +10145,13 @@
     <string name="shellPromptVoice">nhập chữ, hoặc nhấn/giữ phím %1$s phải để nói</string>
     <string name="shellPromptVoiceShort">nhấn/giữ phím %1$s phải để nói</string>
     <string name="shellPromptVoiceShortest">giữ phím %1$s phải để nói</string>
+    <string name="shellQuietMarker">Yên lặng</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="other">Hiện %1$s thẻ đang chờ trong chế độ yên lặng</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="other">Yên lặng · %1$s đang chờ</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">Để thay đổi, hãy bật lại hiệu ứng chuyển động trong cài đặt trợ năng của máy tính.</string>
     <string name="shellReducedMotionChangeMac">Để thay đổi, hãy mở Cài đặt hệ thống › Trợ năng › Chuyển động › Giảm chuyển động.</string>
     <string name="shellReducedMotionChangeMacDisplay">Để thay đổi, hãy mở Cài đặt hệ thống › Trợ năng › Màn hình › Giảm chuyển động.</string>

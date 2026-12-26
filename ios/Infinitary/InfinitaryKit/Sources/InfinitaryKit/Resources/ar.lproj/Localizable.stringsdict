@@ -7803,6 +7803,54 @@
       <string>%1$ld بانتظارك في مشاريع أخرى</string>
     </dict>
   </dict>
+  <key>shellQuietMarkerShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>عرض البطاقات المنتظرة في الوضع الهادئ: %1$ld</string>
+      <key>one</key>
+      <string>عرض البطاقات المنتظرة في الوضع الهادئ: %1$ld</string>
+      <key>two</key>
+      <string>عرض البطاقات المنتظرة في الوضع الهادئ: %1$ld</string>
+      <key>few</key>
+      <string>عرض البطاقات المنتظرة في الوضع الهادئ: %1$ld</string>
+      <key>many</key>
+      <string>عرض البطاقات المنتظرة في الوضع الهادئ: %1$ld</string>
+      <key>other</key>
+      <string>عرض البطاقات المنتظرة في الوضع الهادئ: %1$ld</string>
+    </dict>
+  </dict>
+  <key>shellQuietMarkerWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>هادئ · بالانتظار: %1$ld</string>
+      <key>one</key>
+      <string>هادئ · بالانتظار: %1$ld</string>
+      <key>two</key>
+      <string>هادئ · بالانتظار: %1$ld</string>
+      <key>few</key>
+      <string>هادئ · بالانتظار: %1$ld</string>
+      <key>many</key>
+      <string>هادئ · بالانتظار: %1$ld</string>
+      <key>other</key>
+      <string>هادئ · بالانتظار: %1$ld</string>
+    </dict>
+  </dict>
   <key>taskChecksAllowedToFailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

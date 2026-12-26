@@ -1373,6 +1373,10 @@
 "commandCardsPreviousTab" = "Vorheriger Tab";
 "commandCardsPreviousTabWords" = "Aufgabe, Tab";
 "commandCardsQuestionWords" = "Entscheidung, wählen, Option, Antwort, springen";
+"commandCardsQuiet" = "Ruhemodus ein- oder ausschalten";
+"commandCardsQuietShow" = "Im Ruhemodus wartende Karten anzeigen";
+"commandCardsQuietShowWords" = "ruhe, wartend, holen, anzeigen, karten, anzahl";
+"commandCardsQuietWords" = "ruhe, nicht stören, fokus, zurückhalten, aufpoppen, unterbrechen, karten, wartend";
 "commandCardsReviewModel" = "Modell für die Prüfung dieser Karte wählen";
 "commandCardsReviewModelWords" = "Modell, Kritik, Prüfung, sorgfältig, wählen, Stufe, Menü";
 "commandCardsSelectWords" = "Wörter in der Karte auswählen";
@@ -5399,6 +5403,7 @@
 "refuseNoCallIsOn" = "Es läuft kein Anruf";
 "refuseNoCardIsShown" = "Es wird keine Karte angezeigt";
 "refuseNoCardIsShownOrPutAside" = "Keine Karte wird angezeigt oder liegt beiseite";
+"refuseNoCardIsWaitingInQuietMode" = "Keine Karte wartet im Ruhemodus";
 "refuseNoCardThreadIsReadAboveIts" = "Kein Kartenverlauf ist oberhalb seiner neuesten Nachricht gelesen";
 "refuseNoCardsAreOpen" = "Keine Karten sind offen";
 "refuseNoMessageToRevert" = "Keine Nachricht zum Zurücknehmen: Sie ist älter als eine Minute oder schon zurückgenommen";
@@ -5410,6 +5415,7 @@
 "refuseNoUpdateIsSavingWorkNow" = "Gerade sichert kein Update Arbeit";
 "refuseNothingIsBeingFound" = "In dieser Karte wird gerade nichts gesucht";
 "refuseOnlyOneFirstMate" = "Hier gibt es nur einen ersten Offizier";
+"refuseQuietModeIsOff" = "Der Ruhemodus ist aus";
 "refuseRunbooksFolderOn" = "Dein Leitfäden-Ordner ist auf %1$@";
 "refuseSecretsIsNotInThisBuild" = "Geheimnisse ist in diesem Build nicht enthalten";
 "refuseSecretsTab" = "Geheimnisse";
@@ -5910,6 +5916,8 @@
 "settingsAppearanceKeepMaximized" = "Karten maximiert lassen";
 "settingsAppearanceKeepMaximizedDescription" = "Nachdem du eine Karte maximiert hast, bleibt jede Karte maximiert, bis du eine wiederherstellst.";
 "settingsAppearanceOwnLook" = "Nur auf %2$@ eingestellt. %1$@ behält seine eigene Einstellung.";
+"settingsAppearanceQuietMode" = "Ruhemodus";
+"settingsAppearanceQuietModeDescription" = "Neue Karten warten in ihren Aufgaben, statt von selbst zu erscheinen. Die obere Leiste zählt sie; ein Klick darauf zeigt sie.";
 "settingsAppearanceSideBySide" = "Ansichten in breiten Fenstern nebeneinander zeigen";
 "settingsAppearanceSideBySideDescription" = "In einem breiten Fenster erscheinen die Liste, die Karte und die Unterhaltung als Spalten.";
 "settingsAppearanceSize" = "Größe";
@@ -7594,6 +7602,7 @@
 "settingsPlaceWordsNotifications" = "Mitteilungen, Benachrichtigungen, Hinweise";
 "settingsPlaceWordsPrivateDetails" = "Datenschutz, E-Mail, IP-Adresse, Schlüssel, Bildschirm teilen, Streaming, Aufnahme, verbergen";
 "settingsPlaceWordsPurge" = "löschen, entfernen, aufräumen, Speicherplatz";
+"settingsPlaceWordsQuietMode" = "nicht stören, fokus, aufpoppen, unterbrechen, karten, wartend";
 "settingsPlaceWordsReset" = "neu beginnen, löschen, Werkseinstellungen";
 "settingsPlaceWordsSize" = "Zoom, Skalierung, Schriftgröße, größer, kleiner";
 "settingsPlaceWordsSound" = "Ton, Audio, Musik";
@@ -9048,6 +9057,7 @@
 "shellCardSearchHeld" = "Anderes Projekt";
 "shellCardSearchLabel" = "Offene Karten suchen";
 "shellCardSearchNew" = "Neu";
+"shellCardSearchQuiet" = "Ruhemodus";
 "shellCardSearchShown" = "Angezeigt";
 "shellCardSearchUpdateHere" = "Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen";
 "shellCardSearchUpdateThere" = "Aktualisiere Infinitary auf %1$@, um Änderungen vorzunehmen";
@@ -9157,6 +9167,7 @@
 "shellPromptVoice" = "tippen oder rechte %1$@ drücken/halten zum Sprechen";
 "shellPromptVoiceShort" = "rechte %1$@ drücken/halten zum Sprechen";
 "shellPromptVoiceShortest" = "halt rechte %1$@, sprich";
+"shellQuietMarker" = "Ruhe";
 "shellReducedMotionChangeLinux" = "Zum Ändern schalte die Animationen in den Bedienungshilfen deines Desktops wieder ein.";
 "shellReducedMotionChangeMac" = "Zum Ändern öffne Systemeinstellungen › Bedienungshilfen › Bewegung › Bewegung reduzieren.";
 "shellReducedMotionChangeMacDisplay" = "Zum Ändern öffne Systemeinstellungen › Bedienungshilfen › Anzeige › Bewegung reduzieren.";

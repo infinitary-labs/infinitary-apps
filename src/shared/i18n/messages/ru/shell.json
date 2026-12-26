@@ -21,6 +21,7 @@
   "shellCardSearchHeld": "Другой проект",
   "shellCardSearchLabel": "Поиск открытых карточек",
   "shellCardSearchNew": "Новая",
+  "shellCardSearchQuiet": "Тихий режим",
   "shellCardSearchShown": "Показана",
   "shellCardSearchUpdateHere": "Обновите Infinitary на этом компьютере, чтобы вносить изменения",
   "shellCardSearchUpdateThere": "Обновите Infinitary на компьютере {mac}, чтобы вносить изменения",
@@ -151,6 +152,21 @@
   "shellPromptVoice": "введите текст или нажмите/удерживайте правый {key}, чтобы говорить",
   "shellPromptVoiceShort": "нажмите/удерживайте правый {key}, чтобы говорить",
   "shellPromptVoiceShortest": "правый {key} — говорить",
+  "shellQuietMarker": "Тихо",
+  "shellQuietMarkerShow": {
+    "plural": "count",
+    "one": "Показать {count} карточку, ждущую в тихом режиме",
+    "few": "Показать {count} карточки, ждущие в тихом режиме",
+    "many": "Показать {count} карточек, ждущих в тихом режиме",
+    "other": "Показать {count} карточки, ждущие в тихом режиме"
+  },
+  "shellQuietMarkerWaiting": {
+    "plural": "count",
+    "one": "Тихо · {count} ждёт",
+    "few": "Тихо · {count} ждут",
+    "many": "Тихо · {count} ждут",
+    "other": "Тихо · {count} ждут"
+  },
   "shellReducedMotionChangeLinux": "Чтобы изменить это, снова включите анимацию в настройках специальных возможностей вашей среды рабочего стола.",
   "shellReducedMotionChangeMac": "Чтобы изменить это, откройте Системные настройки › Универсальный доступ › Движение › Уменьшить движение.",
   "shellReducedMotionChangeMacDisplay": "Чтобы изменить это, откройте Системные настройки › Универсальный доступ › Дисплей › Уменьшить движение.",

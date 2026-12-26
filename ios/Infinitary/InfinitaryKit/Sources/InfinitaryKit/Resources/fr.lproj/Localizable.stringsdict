@@ -5853,6 +5853,42 @@
       <string>%1$ld en attente ailleurs</string>
     </dict>
   </dict>
+  <key>shellQuietMarkerShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Afficher la carte en attente en mode silencieux</string>
+      <key>many</key>
+      <string>Afficher les %1$ld de cartes en attente en mode silencieux</string>
+      <key>other</key>
+      <string>Afficher les %1$ld cartes en attente en mode silencieux</string>
+    </dict>
+  </dict>
+  <key>shellQuietMarkerWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Silence · %1$ld en attente</string>
+      <key>many</key>
+      <string>Silence · %1$ld en attente</string>
+      <key>other</key>
+      <string>Silence · %1$ld en attente</string>
+    </dict>
+  </dict>
   <key>taskChecksAllowedToFailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

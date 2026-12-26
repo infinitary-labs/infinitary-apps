@@ -21,6 +21,7 @@
   "shellCardSearchHeld": "Inny projekt",
   "shellCardSearchLabel": "Szukaj w otwartych kartach",
   "shellCardSearchNew": "Nowe",
+  "shellCardSearchQuiet": "Tryb cichy",
   "shellCardSearchShown": "Wyświetlone",
   "shellCardSearchUpdateHere": "Zaktualizuj Infinitary na tym komputerze, aby wprowadzać zmiany",
   "shellCardSearchUpdateThere": "Zaktualizuj Infinitary na komputerze {mac}, aby wprowadzać zmiany",
@@ -151,6 +152,21 @@
   "shellPromptVoice": "pisz albo naciśnij lub przytrzymaj prawy {key}, aby mówić",
   "shellPromptVoiceShort": "naciśnij lub przytrzymaj prawy {key}, aby mówić",
   "shellPromptVoiceShortest": "prawy {key} – mów",
+  "shellQuietMarker": "Cisza",
+  "shellQuietMarkerShow": {
+    "plural": "count",
+    "one": "Pokaż kartę czekającą w trybie cichym",
+    "few": "Pokaż {count} karty czekające w trybie cichym",
+    "many": "Pokaż {count} kart czekających w trybie cichym",
+    "other": "Pokaż {count} karty czekającej w trybie cichym"
+  },
+  "shellQuietMarkerWaiting": {
+    "plural": "count",
+    "one": "Cisza · {count} czeka",
+    "few": "Cisza · {count} czekają",
+    "many": "Cisza · {count} czeka",
+    "other": "Cisza · {count} czeka"
+  },
   "shellReducedMotionChangeLinux": "Aby to zmienić, włącz ponownie animacje w ustawieniach dostępności swojego pulpitu.",
   "shellReducedMotionChangeMac": "Aby to zmienić, otwórz Ustawienia systemowe › Dostępność › Ruch › Redukuj ruch.",
   "shellReducedMotionChangeMacDisplay": "Aby to zmienić, otwórz Ustawienia systemowe › Dostępność › Ekran › Redukuj ruch.",

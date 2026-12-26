@@ -103,6 +103,7 @@ Com **Seus painéis** desativado, a lista aparece abaixo do interruptor em **Aju
   Você ainda pode redimensionar cada cartão.
 - **Manter os cartões maximizados** mantém todos os cartões maximizados depois que você maximiza um, até você restaurar um.
 - **Mostrar as visualizações lado a lado em janelas largas** vem ativado e mostra a lista de cartões, o cartão e a conversa como colunas em uma janela larga.
+- **Modo silencioso** faz os novos cartões esperarem nas suas tarefas em vez de aparecerem sozinhos, e o topo da janela conta quantos são; veja [Modo silencioso](/pt-br/cards-and-decisions/#quiet-mode).
 - **Rótulos da tripulação** escolhe o que o rótulo de cada tripulante mostra na animação da tripulação: **Modelo**, **Chave da tarefa**, **Título curto** (o padrão), poucas palavras que nomeiam a tarefa, ou **Desativado**.
   Os rótulos aparecem enquanto uma órbita tem 12 tripulantes ou menos, e apontar para um tripulante ainda abre o resumo dele.
 - **Agrupar a animação da tripulação** posiciona a tripulação na animação **Por computador**, o padrão, **Por projeto**, os tripulantes de cada projeto juntos seja qual for o computador que os executa, ou **Sem agrupar**, todos os tripulantes ao redor do seu imediato.

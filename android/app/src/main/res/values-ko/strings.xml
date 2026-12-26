@@ -1625,6 +1625,10 @@
     <string name="commandCardsPreviousTab">이전 탭</string>
     <string name="commandCardsPreviousTabWords">작업, 탭</string>
     <string name="commandCardsQuestionWords">결정, 선택, 옵션, 답, 이동</string>
+    <string name="commandCardsQuiet">조용 모드 켜기 또는 끄기</string>
+    <string name="commandCardsQuietShow">조용 모드에서 기다리는 카드 보기</string>
+    <string name="commandCardsQuietShowWords">조용, 대기, 가져오기, 보기, 카드, 개수</string>
+    <string name="commandCardsQuietWords">조용, 방해 금지, 집중, 보류, 팝업, 방해, 카드, 대기</string>
     <string name="commandCardsReviewModel">이 카드의 검토에 쓸 모델 선택</string>
     <string name="commandCardsReviewModelWords">모델, 비평, 검토, 신중히, 선택, 수준, 메뉴</string>
     <string name="commandCardsSelectWords">카드에서 단어 선택</string>
@@ -6080,6 +6084,7 @@
     </plurals>
     <string name="refuseNoCardIsShown">표시된 카드가 없어요</string>
     <string name="refuseNoCardIsShownOrPutAside">표시된 카드도 치워 둔 카드도 없어요</string>
+    <string name="refuseNoCardIsWaitingInQuietMode">조용 모드에서 기다리는 카드가 없어요</string>
     <string name="refuseNoCardThreadIsReadAboveIts">최신 메시지보다 위를 읽고 있는 카드 스레드가 없어요</string>
     <string name="refuseNoCardsAreOpen">열린 카드가 없습니다</string>
     <string name="refuseNoMessageToRevert">되돌릴 메시지가 없어요. 1분이 지났거나 이미 되돌렸어요</string>
@@ -6091,6 +6096,7 @@
     <string name="refuseNoUpdateIsSavingWorkNow">지금 작업을 저장 중인 업데이트가 없어요</string>
     <string name="refuseNothingIsBeingFound">이 카드에서 찾고 있는 것이 없어요</string>
     <string name="refuseOnlyOneFirstMate">여기에는 일등항해사가 한 명뿐이에요</string>
+    <string name="refuseQuietModeIsOff">조용 모드가 꺼져 있어요</string>
     <string name="refuseRunbooksFolderOn">런북 폴더는 %1$s에 있어요</string>
     <string name="refuseSecretsIsNotInThisBuild">이 빌드에는 비밀 정보가 없어요</string>
     <string name="refuseSecretsTab">비밀 정보</string>
@@ -6642,6 +6648,8 @@
     <string name="settingsAppearanceKeepMaximized">카드 최대화 유지</string>
     <string name="settingsAppearanceKeepMaximizedDescription">카드를 최대화하면, 카드 하나를 원래 크기로 되돌릴 때까지 모든 카드가 최대화된 채로 있어요.</string>
     <string name="settingsAppearanceOwnLook">%2$s에만 적용돼요. %1$s의 설정은 그대로예요.</string>
+    <string name="settingsAppearanceQuietMode">조용 모드</string>
+    <string name="settingsAppearanceQuietModeDescription">새 카드가 저절로 나타나지 않고 각 작업에서 기다려요. 상단 막대에 개수가 표시되고, 누르면 볼 수 있어요.</string>
     <string name="settingsAppearanceSideBySide">넓은 창에서 보기를 나란히 표시</string>
     <string name="settingsAppearanceSideBySideDescription">넓은 창에서는 목록, 카드, 대화가 열로 나란히 보여요.</string>
     <string name="settingsAppearanceSize">크기</string>
@@ -8449,6 +8457,7 @@
     <string name="settingsPlaceWordsNotifications">알림, 경고, 배너</string>
     <string name="settingsPlaceWordsPrivateDetails">개인정보, 이메일, IP 주소, 키, 화면 공유, 스트리밍, 녹화, 숨기기</string>
     <string name="settingsPlaceWordsPurge">삭제, 지우기, 정리, 디스크 공간</string>
+    <string name="settingsPlaceWordsQuietMode">방해 금지, 집중, 팝업, 방해, 카드, 대기</string>
     <string name="settingsPlaceWordsReset">처음부터, 지우기, 초기화</string>
     <string name="settingsPlaceWordsSize">확대, 배율, 글자 크기, 크게, 작게</string>
     <string name="settingsPlaceWordsSound">소리, 오디오, 음악</string>
@@ -10017,6 +10026,7 @@
     <string name="shellCardSearchHeld">다른 프로젝트</string>
     <string name="shellCardSearchLabel">열린 카드 검색</string>
     <string name="shellCardSearchNew">새 카드</string>
+    <string name="shellCardSearchQuiet">조용 모드</string>
     <string name="shellCardSearchShown">표시됨</string>
     <string name="shellCardSearchUpdateHere">변경하려면 이 컴퓨터의 Infinitary를 업데이트하세요</string>
     <string name="shellCardSearchUpdateThere">변경하려면 %1$s의 Infinitary를 업데이트하세요</string>
@@ -10135,6 +10145,13 @@
     <string name="shellPromptVoice">입력하거나, 오른쪽 %1$s 키를 누르거나 누른 채로 말하기</string>
     <string name="shellPromptVoiceShort">오른쪽 %1$s 키를 누르거나 누른 채로 말하기</string>
     <string name="shellPromptVoiceShortest">오른쪽 %1$s 키 누른 채 말하기</string>
+    <string name="shellQuietMarker">조용</string>
+    <plurals name="shellQuietMarkerShow">
+        <item quantity="other">조용 모드에서 기다리는 카드 %1$s장 보기</item>
+    </plurals>
+    <plurals name="shellQuietMarkerWaiting">
+        <item quantity="other">조용 · %1$s장 대기 중</item>
+    </plurals>
     <string name="shellReducedMotionChangeLinux">바꾸려면 데스크톱의 접근성 설정에서 애니메이션을 다시 켜세요.</string>
     <string name="shellReducedMotionChangeMac">바꾸려면 시스템 설정 › 손쉬운 사용 › 동작 › 동작 줄이기를 여세요.</string>
     <string name="shellReducedMotionChangeMacDisplay">바꾸려면 시스템 설정 › 손쉬운 사용 › 디스플레이 › 동작 줄이기를 여세요.</string>

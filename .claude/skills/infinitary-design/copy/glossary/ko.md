@@ -217,6 +217,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | queued / queue | 대기열 | |
 | Quick / Default / Careful | 빠르게 / 기본 / 신중하게 | |
 | Quick answer (a card's mark) | 빠른 답변 | The chip on a quick answer's card. |
+| quiet mode | 조용 모드 | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says 조용 alone. |
 | quota, rate limit | (not used) | 사용 한도 instead |
 | rail | 레일 | Only in command search words |
 | Reasoning | 추론 | |

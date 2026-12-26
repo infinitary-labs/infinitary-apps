@@ -232,6 +232,7 @@ Numbers reach the messages as digits from the runtime, a unit follows the number
 | queued | في قائمة الانتظار | |
 | Quick | سريع | |
 | Quick answer (a card's mark) | إجابة سريعة | The chip on a quick answer's card. |
+| quiet mode | الوضع الهادئ | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says هادئ alone. |
 | quota, rate limit (never said) | رصيد باقتك | "حصة" appears only as an extra search word. |
 | rail | شريط | Only in search words ("أشرطة"), for the side column of panels. |
 | Reasoning | الاستدلال | As the task facts already say it. |

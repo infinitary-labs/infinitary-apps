@@ -6503,6 +6503,46 @@
       <string>%1$ld czeka gdzie indziej</string>
     </dict>
   </dict>
+  <key>shellQuietMarkerShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Pokaż kartę czekającą w trybie cichym</string>
+      <key>few</key>
+      <string>Pokaż %1$ld karty czekające w trybie cichym</string>
+      <key>many</key>
+      <string>Pokaż %1$ld kart czekających w trybie cichym</string>
+      <key>other</key>
+      <string>Pokaż %1$ld karty czekającej w trybie cichym</string>
+    </dict>
+  </dict>
+  <key>shellQuietMarkerWaiting</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Cisza · %1$ld czeka</string>
+      <key>few</key>
+      <string>Cisza · %1$ld czekają</string>
+      <key>many</key>
+      <string>Cisza · %1$ld czeka</string>
+      <key>other</key>
+      <string>Cisza · %1$ld czeka</string>
+    </dict>
+  </dict>
   <key>taskChecksAllowedToFailCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

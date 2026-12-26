@@ -216,6 +216,7 @@ A no-break space sits between a number and its unit or the percent sign ("1,6 Go
 | put off by you (sub-line under Working) | reporté par vous | |
 | queued | en attente | |
 | Quick answer (a card's mark) | Réponse rapide | The chip on a quick answer's card. |
+| quiet mode | mode silencieux | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says Silence alone. |
 | quota, rate limit (never said) | allocation de votre forfait | |
 | rail | colonne | Only in search words ("colonnes"); a plain word for the side column of panels. |
 | reach (another computer) | joindre | "Impossible de joindre {host}", "joint sur ce réseau"; never "atteindre". |

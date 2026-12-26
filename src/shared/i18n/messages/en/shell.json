@@ -21,6 +21,7 @@
   "shellCardSearchHeld": "Other project",
   "shellCardSearchLabel": "Search open cards",
   "shellCardSearchNew": "New",
+  "shellCardSearchQuiet": "Quiet mode",
   "shellCardSearchShown": "Shown",
   "shellCardSearchUpdateHere": "Update Infinitary on this computer to make changes",
   "shellCardSearchUpdateThere": "Update Infinitary on {mac} to make changes",
@@ -145,6 +146,17 @@
   "shellPromptVoice": "type, or press/hold right {key} to talk",
   "shellPromptVoiceShort": "press/hold right {key} to talk",
   "shellPromptVoiceShortest": "hold right {key} to talk",
+  "shellQuietMarker": "Quiet",
+  "shellQuietMarkerShow": {
+    "plural": "count",
+    "one": "Show the card waiting in quiet mode",
+    "other": "Show the {count} cards waiting in quiet mode"
+  },
+  "shellQuietMarkerWaiting": {
+    "plural": "count",
+    "one": "Quiet · {count} waiting",
+    "other": "Quiet · {count} waiting"
+  },
   "shellReducedMotionChangeLinux": "To change it, turn animations back on in your desktop's accessibility settings.",
   "shellReducedMotionChangeMac": "To change it, open System Settings › Accessibility › Motion › Reduce motion.",
   "shellReducedMotionChangeMacDisplay": "To change it, open System Settings › Accessibility › Display › Reduce motion.",

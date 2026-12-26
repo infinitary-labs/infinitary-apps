@@ -15,3 +15,10 @@ It is not clickable, so it has no hover state.
 **The reduced motion indicator** (the captain, 2026-10-02): while the computer's Reduce motion setting is on, the main view's top bar shows `<Badge tone="warn" dot>Reduced motion</Badge>` directly left of the settings gear (right of the update button), so a still first mate reads as a setting, not a fault; its panel's last line names where to change it: on a Mac, the page that Mac's macOS keeps Reduce motion on (System Settings › Accessibility › Motion from macOS 26, Accessibility › Display on macOS 13 to 15, System Preferences on macOS 12), and the desktop's accessibility settings on Linux.
 It is a focusable no-drag button; hover or focus opens a 340 px panel in the update panel's style (`--bg-2`, `--line-1` border, `--radius-m`, `--shadow-2`), right-aligned under it, listing what holds still and what appears at once and where to change it; a click keeps it open until a click elsewhere or Esc.
 It follows the preference live (the app's `character/reducedMotion.ts`), is absent when the setting is off and in Settings, never moves or pulses, and has no hide option or Infinitary override.
+
+**The quiet marker** (issue #1801): while quiet mode is on, the main view's top bar shows it right of the update button and left of the reduced motion indicator, so the person sees why no card comes forward (the app's `docs/quiet-mode.md`).
+With no card waiting it is a plain status, `<Badge tone="neutral" dot>Quiet</Badge>`; with cards waiting it is `<Badge tone="accent" dot>Quiet · 2 waiting</Badge>` inside a focusable no-drag button that draws its own focus ring, labelled and titled with its press ("Show the 2 cards waiting in quiet mode"), and a press shows every waiting card.
+It is absent while quiet mode is off and in Settings, never moves or pulses, and opens no panel.
+```jsx
+<Badge tone="accent" dot>Quiet · 2 waiting</Badge>
+```

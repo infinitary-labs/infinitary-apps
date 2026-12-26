@@ -230,6 +230,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | put off by you (sub-line under Working) | bạn đã hoãn | |
 | queued | đang xếp hàng | |
 | Quick answer (a card's mark) | Trả lời nhanh | The chip on a quick answer's card. |
+| quiet mode | chế độ yên lặng | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says Yên lặng alone. |
 | quota, rate limit (never said) | hạn mức gói của bạn | |
 | rail | thanh bên | The column of panels at a window's side. |
 | reach (another computer) | liên lạc | "Không thể liên lạc với {host}", matching "ngoài tầm với". |

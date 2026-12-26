@@ -21,6 +21,7 @@
   "shellCardSearchHeld": "Jiný projekt",
   "shellCardSearchLabel": "Hledat otevřené karty",
   "shellCardSearchNew": "Nové",
+  "shellCardSearchQuiet": "Tichý režim",
   "shellCardSearchShown": "Zobrazené",
   "shellCardSearchUpdateHere": "Pro změny aktualizujte aplikaci Infinitary na tomto počítači",
   "shellCardSearchUpdateThere": "Pro změny aktualizujte aplikaci Infinitary na počítači {mac}",
@@ -151,6 +152,21 @@
   "shellPromptVoice": "pište, nebo pro mluvení stiskněte či podržte pravý {key}",
   "shellPromptVoiceShort": "pro mluvení stiskněte či podržte pravý {key}",
   "shellPromptVoiceShortest": "podržte pravý {key} a mluvte",
+  "shellQuietMarker": "Ticho",
+  "shellQuietMarkerShow": {
+    "plural": "count",
+    "one": "Zobrazit kartu čekající v tichém režimu",
+    "few": "Zobrazit {count} karty čekající v tichém režimu",
+    "many": "Zobrazit {count} karty čekající v tichém režimu",
+    "other": "Zobrazit {count} karet čekajících v tichém režimu"
+  },
+  "shellQuietMarkerWaiting": {
+    "plural": "count",
+    "one": "Ticho · {count} čeká",
+    "few": "Ticho · {count} čekají",
+    "many": "Ticho · {count} čeká",
+    "other": "Ticho · {count} čeká"
+  },
   "shellReducedMotionChangeLinux": "Chcete-li to změnit, znovu zapněte animace v nastavení přístupnosti vašeho pracovního prostředí.",
   "shellReducedMotionChangeMac": "Chcete-li to změnit, otevřete Nastavení systému › Zpřístupnění › Pohyb › Omezit pohyb.",
   "shellReducedMotionChangeMacDisplay": "Chcete-li to změnit, otevřete Nastavení systému › Zpřístupnění › Monitor › Omezit pohyb.",

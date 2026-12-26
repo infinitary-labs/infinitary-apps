@@ -242,6 +242,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | queued | w kolejce | |
 | Queued (board lane) | W kolejce | |
 | Quick answer (a card's mark) | Szybka odpowiedź | The chip on a quick answer's card. |
+| quiet mode | tryb cichy | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says Cisza alone. |
 | rail | pasek boczny | The side column, as macOS Polish names a sidebar; kept apart from "panel". |
 | Reasoning | Rozumowanie | |
 | rebase merges, merge commits (the host's settings) | scalenia ze zmianą bazy, commity scalające | Named only as the settings where the project lives; the app's own action stays "zaktualizować". |

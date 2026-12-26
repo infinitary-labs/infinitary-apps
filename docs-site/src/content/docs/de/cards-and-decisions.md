@@ -11,6 +11,7 @@ Karten erscheinen in der Mitte des Fensters, über deinem ersten Offizier.
 
 Wenn mehr als eine Karte wartet, bilden sie einen Stapel, und du siehst jeweils eine.
 Eine neue Karte kommt an, ohne die zur Seite zu schieben, die du gerade liest.
+Während du im Fenster tippst, etwa im Nachrichtenfeld oder im Antwortfeld einer Karte, wartet eine Karte, die nach vorne käme, bis du aufhörst: wenn du sendest, das Feld leerst oder verlässt, oder nach zehn Sekunden ohne Tippen.
 Unter Karten derselben Art kommen die zu dringenderen Aufgaben zuerst, danach die ältesten; ändert sich die Priorität einer Aufgabe, ordnen sich die Karten neu, ohne die zu verschieben, die du gerade liest.
 
 - **Nächste Karte anzeigen**: ⇧⌘] (Ctrl+Shift+] unter Linux und Windows).
@@ -190,6 +191,20 @@ Um eine Karte zurückzuholen, klick in „Aufgaben“ auf ihre Aufgabe.
 Dein erster Offizier legt eine Karte nur beiseite, wenn du ihn darum bittest, und kann eine Karte oder alle Karten zurückholen.
 Du kannst die Karte mit deinen eigenen Worten nennen, auch eine geschlossene, die dann nur zum Lesen zurückkommt; passen deine Worte zu mehr als einer Karte, fragt er, welche du meinst.
 Eine Karte, die in der Karte einer Automatisierung gezeigt wird, bewegt sich mit dieser Karte.
+
+## Ruhemodus {#quiet-mode}
+
+Der Ruhemodus hält neue Karten davon ab, von selbst zu erscheinen, während du schreibst oder Arbeit startest.
+Schalte ihn mit **Ruhemodus** unter Einstellungen, Erscheinungsbild ein, mit **Ruhemodus ein- oder ausschalten** in der Befehlssuche oder indem du deinen ersten Offizier darum bittest.
+Solange er an ist, wartet jede Karte in ihrer Aufgabe statt auf dem Stapel, und deine Crew arbeitet weiter.
+Beim Einschalten verlassen auch die Karten vor dir den Stapel, sodass das Fenster zum Nachrichtenfeld zurückkehrt.
+Oben im Fenster steht vor dem Ton-Knopf **Ruhe**, mit der Zahl der wartenden Karten, etwa **Ruhe · 3 warten**.
+Die Zahl lässt Karten aus, die dein Projektfokus zurückhält.
+Drück darauf oder wähle **Im Ruhemodus wartende Karten anzeigen** in der Befehlssuche, um alle wartenden Karten auf den Stapel zu holen, die erste vorne.
+Um eine Karte einzeln zu sehen, klick in „Aufgaben“ auf ihre Aufgabe oder auf ihre Benachrichtigung, wähle sie in der Befehlssuche unter **Karten**, wo sie **Ruhemodus** sagt, oder bitte deinen ersten Offizier, sie zu zeigen.
+Eine so geholte Karte bleibt auf dem Stapel, solange der Ruhemodus an bleibt.
+Wenn du den Ruhemodus ausschaltest, kommen alle wartenden Karten zurück, und eine, die währenddessen kam, kommt ungelesen zurück.
+Deine Telefone und Tablets zeigen Karten weiter wie bisher.
 
 ## Eine Karte maximieren {#maximizing-a-card}
 

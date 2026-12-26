@@ -211,6 +211,7 @@ The plural forms are "one", "many" and "other"; "many" repeats the "other" wordi
 | put off by you (sub-line under Working) | adiado por você | |
 | queued | na fila | "Enter põe na fila". |
 | Quick answer (a card's mark) | Resposta rápida | The chip on a quick answer's card. |
+| quiet mode | modo silencioso | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says Silêncio alone. |
 | quota, rate limit, usage (avoided) | franquia | |
 | rail | barra lateral | The column of panels at a window's side. |
 | reach (another computer) | alcançar | "Não foi possível alcançar o {host}", matching "fora de alcance". |

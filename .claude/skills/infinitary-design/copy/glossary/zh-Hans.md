@@ -225,6 +225,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | put off by you (sub-line under Working) | 你已推迟 | |
 | queued | 排队中 | |
 | Quick answer (a card's mark) | 快速回答 | The chip on a quick answer's card. |
+| quiet mode | 安静模式 | The Appearance setting that keeps new cards waiting in their tasks, kept apart from the system's Do Not Disturb; the top bar's marker says 安静 alone. |
 | rail | 侧栏 | |
 | Reasoning | 推理 | Used instead of thinking level or effort. |
 | rebase merges, merge commits (the host's settings) | 变基合并、合并提交 | Named only as the settings where the project lives, in GitHub's own Simplified Chinese wording; the app's own action stays 更新到最新. |

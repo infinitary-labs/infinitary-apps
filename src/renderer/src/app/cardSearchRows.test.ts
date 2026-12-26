@@ -71,6 +71,16 @@ it("lists stack cards before put-aside and held cards, with one state each", () 
   ]);
 });
 
+// Issue #1801: each card quiet mode holds waits in its task, where search
+// finds it by that name; one held while the person types comes as new.
+it("names a held card by what holds it: quiet mode, typing or another project", () => {
+  const states = (state: Partial<CardSearchState>) =>
+    cardSearchRows({ ...shell, ...state }, "pricing", () => ({})).map(({ context }) => context);
+  expect(states({ quietCardIds: ["held"] })).toEqual(["Quiet mode"]);
+  expect(states({ typingHeldCardIds: ["held"] })).toEqual(["New"]);
+  expect(states({})).toEqual(["Other project"]);
+});
+
 // INF-7877 part 3: a view with changes off may read a put-aside row, not restore it.
 it("explains why a put-aside card cannot return in a read-only view", () => {
   const remote: CardSearchState = {

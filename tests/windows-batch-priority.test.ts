@@ -10,7 +10,8 @@ import { jobStarts, loadYamlFile } from "./helpers/releaseWorkflows.ts";
 
 // The approved Windows places plan: a request gives both batch jobs a chance
 // to take their runners. The four rows are GitHub's for batch #2894, attempt 1.
-const [paths, build, overlay, installed] = reading.jobs as [Job, Job, Job, Job];
+const [paths, build, overlay, installed] = reading.jobs;
+if (!paths || !build || !overlay || !installed) throw new Error("Incomplete batch #2894 fixture");
 type Job = Parameters<typeof batchNeedsWindowsPlaces>[1][number];
 const running = { status: "in_progress", run_attempt: 1 };
 const started = (job: Job): Job => ({ ...job, status: "in_progress", conclusion: null });

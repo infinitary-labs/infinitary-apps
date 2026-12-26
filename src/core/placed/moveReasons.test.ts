@@ -4,7 +4,7 @@ import { inLanguage } from "@shared/i18n/current";
 import { isPseudoLanguage, SOURCE_LANGUAGE } from "@shared/i18n/languages";
 import { loadLanguage } from "@shared/i18n/load";
 import { CATALOG_LANGUAGES } from "@shared/i18n/messages.generated";
-import { type Said, wordSaid } from "@shared/i18n/said";
+import { englishOf, type Said, wordSaid } from "@shared/i18n/said";
 import { describe, expect, it } from "vitest";
 import type { MoveRefusal } from "./automaticPlacement";
 import {
@@ -12,10 +12,13 @@ import {
   missingPrograms,
   noAnswer,
   noAnswerWaiting,
+  noReadingWaiting,
   notSignedIn,
   otherChip,
   otherSystem,
   platformUnread,
+  refusedKept,
+  refusedNoLonger,
   signInUnread,
 } from "./moveReasons";
 
@@ -74,6 +77,18 @@ describe("why a computer cannot take a started task", () => {
     }
   });
 
+  it("keeps the English served before for a move the app asked itself", () => {
+    for (const { there, name } of PLACES) {
+      expect(refusedKept(there).text).toBe(`The task was kept on ${name} before it moved.`);
+      expect(refusedNoLonger(there).text).toBe(
+        `By the end of its turn, ${name} could no longer take it: it was outside its hours, already busy or short of room.`,
+      );
+      expect(englishOf(noReadingWaiting(there))).toBe(
+        `${name} did not answer whether it can take the task (no current reading of its line and room). The move waits and asks again.`,
+      );
+    }
+  });
+
   const factOf = (refusal: MoveRefusal): Said => {
     if (!refusal.said) throw new Error(`"${refusal.text}" has no fact`);
     return refusal.said;
@@ -90,6 +105,9 @@ describe("why a computer cannot take a started task", () => {
     factOf(notSignedIn(there, "github.com", "ledger")),
     noAnswer(there, "ETIMEDOUT"),
     noAnswerWaiting(there, "ETIMEDOUT"),
+    noReadingWaiting(there),
+    factOf(refusedKept(there)),
+    factOf(refusedNoLonger(there)),
     leftCopyStays(there, "ETIMEDOUT"),
   ];
 

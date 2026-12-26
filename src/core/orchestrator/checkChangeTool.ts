@@ -814,9 +814,10 @@ export class CheckChangeTool {
   /**
    * The branch a task's merge approval puts its work into: the reviewed
    * request's own base, else that of the change the approval names by branch
-   * and number. A task that opened another request since keeps one row for its
-   * branch, which names the newer request's base, so a row under another
-   * number says nothing about this approval. Undefined when no record says.
+   * and number. A branch's row follows its newest request, and an earlier one
+   * keeps a row of its own only once it merged (`ChangeStore.keepEarlier`), so
+   * a row under another number says nothing about this approval. Undefined
+   * when no record says.
    */
   private async approvedInto(
     task: TaskRecord,

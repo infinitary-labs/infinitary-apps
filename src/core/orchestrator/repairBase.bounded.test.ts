@@ -22,7 +22,7 @@ import { createChangeDelivery } from "./changeDelivery";
  * declared, a merge approval of that task puts into the branch the change
  * merges into - one that covers the version, stands or was spent by its
  * merge, and names this project's address and a request into that branch, of
- * a task that did not close without its work merging. A repair is read from
+ * a task that is open or closed with its work merged. A repair is read from
  * its new base, so any other version would bring in work nobody approved
  * there.
  *
@@ -62,6 +62,7 @@ const APPROVALS = {
   invalidated: false,
   superseded: false,
 };
+/** Whether the other task is open or closed with its work merged, which a dropped one never is. */
 const CLOSES = { live: true, merged: true, dropped: false };
 /** Where the other task's change merges; the declaring change goes into the default branch, main. */
 const DESTINATIONS = {
@@ -70,10 +71,10 @@ const DESTINATIONS = {
   "a branch of its own": false,
   "a pull request into a release branch": false,
   "the project's former address": false,
-  // One row keeps a branch's requests, so once the task opened another into the other branch only
-  // the reviewed request the approval kept still says where the approved one goes.
+  // The branch's row follows the request the task opened since, so where the approved one goes is
+  // read from the reviewed request the approval kept, or from the row a merged request keeps.
   "a release request, before one into main": false,
-  "a request into main, before a release one": false,
+  "a request into main, before a release one": "once it merged",
   "a reviewed release request, before one into main": false,
   "a reviewed request into main, before a release one": true,
 };
@@ -221,6 +222,15 @@ function other(tasks: TaskService, dir: string, n: number, at: Case): void {
             {
               approvedHead,
               status: at.approval,
+              ...(at.approval === "consumed"
+                ? {
+                    receipt: {
+                      head: at.version === "a later push it does not cover" ? approvedHead : base,
+                      sha: `merged-${n}`,
+                      at: 3,
+                    },
+                  }
+                : {}),
               ...(review ? { review } : {}),
               lineage:
                 at.version === "a repair it accepted"
@@ -328,7 +338,9 @@ it("keeps a Careful change's approval on another task's version only where that 
       VERSIONS[at.version] &&
       APPROVALS[at.approval] &&
       CLOSES[at.close] &&
-      DESTINATIONS[at.destination];
+      (DESTINATIONS[at.destination] === "once it merged"
+        ? at.approval === "consumed"
+        : DESTINATIONS[at.destination]);
     const record = tasks.get(id);
     const covers =
       record?.delivery?.mergeAuthorization?.lineage.at(-1)?.toHead === `repaired-${n}` &&
@@ -341,5 +353,5 @@ it("keeps a Careful change's approval on another task's version only where that 
   }
   expect(wrong.slice(0, 5)).toEqual([]);
   expect(cases).toHaveLength(972);
-  expect(kept).toBe(24);
+  expect(kept).toBe(28);
 });

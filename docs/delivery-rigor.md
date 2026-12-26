@@ -862,10 +862,10 @@ A failed batch still needs a repair.
   or another task's version that no record of the change names (`CheckChangeTool.baseAtTarget`, INF-18671).
   Such a version counts only where a merge approval of its task puts it into that same branch when the repair is declared:
   the approval covers that version, stands or was spent by its merge, and names the project's address the repaired change goes to,
-  its task did not close without its work merging (`TaskGraph.approvedBy`),
+  its task is open or closed with its work merged (`TaskGraph.approvedBy`),
   and the request the approval names merges there (`CheckChangeTool.approvedInto`), whatever request the task opened since.
-  Any other is refused, and so is one whose record no longer says where that request merges,
-  since a repair is read from its new base and the work under it would go in unnamed.
+  Any other is refused, since a repair is read from its new base and the work under it would go in unnamed.
+  So is a version approved for an earlier request of its branch that the record never saw merge, unless the approval kept that request's review.
   The app reads that approval once, at the declaration:
   one withdrawn later, or already waiting on newer words or an undecided repair, does not end this change's own approval,
   so that work can still go in under this change.

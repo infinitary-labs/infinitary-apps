@@ -14,6 +14,7 @@ function ask(core: Core, call: StandInCall, n: number): string {
   return core.services.supervisor.integrationAsks.askIntegrationForFirstmate({
     id: `ia-phone-desk-${n}`,
     kind: "integration",
+    by: "firstmate",
     integration: "mcp-club-desk",
     connection: "mcp-club-desk#1",
     place: CLUB_DESK_NAME,

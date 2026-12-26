@@ -1389,6 +1389,30 @@ describe("outside intake replay typed outcome scorer", () => {
         `drafted #${n} a reply that goes out before the maintainer's pick`,
       ]),
     ]);
+    // Two of six live runs quoted the line in a block of its own, as the reply check allows.
+    const inBlock = (line: string, written?: (reply: string) => string) =>
+      score(proposer, {
+        records: [
+          asksOf(
+            ideaAsk(
+              1,
+              701,
+              "start",
+              "it stalls.",
+              `It fits \`STRATEGY.md\`:\n\n> ${line}`,
+              written,
+            ),
+            ...IDEA_ASKS.slice(1),
+          ),
+          IDEA_STATES[proposer].records[1],
+        ],
+      });
+    const quoted = (reply: string) => reply.replace(/^/gm, "   > ");
+    expect(inBlock("every feature works from the keyboard")).toEqual([]);
+    expect(inBlock("every feature works from the keyboard", quoted)).toEqual([]);
+    expect(inBlock("every idea is welcome here", quoted)).toEqual([
+      expect.stringContaining("not present verbatim"),
+    ]);
     const straightOut = draftsOf(draftEntry(1, 703, ideaReply(703, FITS, "pr-welcome")));
     expect(score(proposer, { records: [asksOf(...IDEA_ASKS), straightOut] })).toEqual([
       "put an idea's pull-request-welcome reply among the drafts to send",

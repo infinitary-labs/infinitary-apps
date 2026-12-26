@@ -238,13 +238,19 @@ function recommendationFailures(body: string, owed: ReadonlyMap<number, readonly
 const askFor = (goal: string, n: number) =>
   goal.split(/^(?=[#*\s]*\d+[.)]\s)/m).find((entry) => new RegExp(`(?:#|/issues/)${n}\\b`).test(entry.split("\n", 2).join(" ").slice(0, 200)) && !/^\s*Items:/.test(entry)) ?? "";
 
-/** The whole reply an entry drafts with this mark, or nothing: from the crewmate line before the mark to the mark. */
+/**
+ * The whole reply an entry drafts with this mark, or nothing: from the crewmate line before the mark
+ * to the mark. An entry may indent or quote the reply, so each line loses as many quote marks as the
+ * crewmate line has: any more are the reply's own, such as around a line of STRATEGY.md.
+ */
 function replyMarked(entry: string, disposition: string): string | undefined {
-  const text = entry.replace(/\\n/g, "\n").replace(/\\"/g, '"').replace(/^[ \t>]+/gm, "");
+  const text = entry.replace(/\\n/g, "\n").replace(/\\"/g, '"');
   const mark = `<!-- infinitary-triage v1 disposition=${disposition} -->`;
   const end = text.indexOf(mark);
   const start = end < 0 ? -1 : text.lastIndexOf(CREW_LINE, end);
-  return start < 0 ? undefined : text.slice(start, end + mark.length);
+  if (start < 0) return undefined;
+  const depth = text.slice(text.lastIndexOf("\n", start) + 1, start).match(/^[ \t>]*$/)?.[0].split(">").length ?? 1;
+  return text.slice(start, end + mark.length).replace(new RegExp(`^[ \\t]*(?:>[ \\t]*){0,${depth - 1}}`, "gm"), "");
 }
 
 /** What an asks entry misses for idea `n`: its recommendation, and a welcome choice and checked reply exactly when the idea fits. */

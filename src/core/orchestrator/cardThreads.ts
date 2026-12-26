@@ -787,7 +787,7 @@ export class CardThreads {
    * words as written.
    */
   servedCardWords(
-    card: Pick<Card, "id" | "author" | "taskId"> & Partial<Pick<Card, "body">>,
+    card: Pick<Card, "id" | "author" | "taskId">,
     words: string,
   ): string {
     return this.readerCard(card) ? readerSavedAnswer(`card:${card.id}`, words) : words;
@@ -828,7 +828,7 @@ export class CardThreads {
   }
 
   /** Whether an unsafe data reader wrote this card. */
-  readerCard(card: Pick<Card, "author" | "taskId"> & Partial<Pick<Card, "body">>): boolean {
+  readerCard(card: Pick<Card, "id" | "author" | "taskId">): boolean {
     return readerWroteCard(this.host.tasks, card);
   }
 

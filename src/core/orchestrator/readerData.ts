@@ -89,34 +89,23 @@ export function readerSavedLine(key: string, words: string): string {
 
 type Origin = { shape?: { unsafe_data_reader?: boolean } | null };
 
-/** The mark a run card's row carries when an unsafe data reader's card is drawn in it. */
-export const RUN_READER_ROW = "data-inf-run-reader";
-
 /**
- * Whether an unsafe data reader wrote this card, or a run card drew a
- * reader's card among its rows (`RUN_READER_ROW`, docs/automation.md, "A run's card").
+ * Whether an unsafe data reader's words reach this card: a reader wrote it,
+ * or it is an automation run's card (docs/automation.md, "A run's card").
+ * A run card counts whole, not only while a reader's row is drawn in it:
+ * a row leaves its body once answered, at the tightest fold and when a
+ * restart redraws it without the rows that finished, while the card's
+ * answers, thread lines and the replies typed under it keep that row's
+ * words. The record's views hold run cards by the same rule (`RUN_CARD`
+ * in `src/core/storage/views.ts`).
  */
 export function readerWroteCard(
   tasks: { get(id: string): Origin | undefined },
-  card: Pick<Card, "author" | "taskId"> & Partial<Pick<Card, "body">>,
+  card: Pick<Card, "id" | "author" | "taskId">,
 ): boolean {
-  if (card.author === "host" && card.body?.includes(RUN_READER_ROW)) return true;
+  if (card.id.startsWith(RUN_CARD_PREFIX)) return true;
   if (card.author !== "crewmate" || !card.taskId) return false;
   return tasks.get(card.taskId)?.shape?.unsafe_data_reader === true;
-}
-
-/**
- * Whether a captain's reply typed under this card carries a reader's words:
- * its notes' excerpts and places, and the labels and proposals in its
- * answers. A reader's card does (`readerWroteCard`), and so does every
- * automation run's card, since a reader's row leaves the run card's body
- * once answered while a reply typed under it keeps that row's words.
- */
-export function readerWroteReplyCard(
-  tasks: { get(id: string): Origin | undefined },
-  card: Pick<Card, "id" | "author" | "taskId"> & Partial<Pick<Card, "body">>,
-): boolean {
-  return card.id.startsWith(RUN_CARD_PREFIX) || readerWroteCard(tasks, card);
 }
 
 /**

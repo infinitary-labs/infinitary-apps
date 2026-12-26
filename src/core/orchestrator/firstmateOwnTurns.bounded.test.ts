@@ -225,11 +225,12 @@ function world(opening?: Opening, reading?: (read: Read) => Promise<void>) {
   const finish = async () => {
     for (let round = 0; round < 12; round += 1) {
       await settle();
-      const live = script.harness();
+      // A conversation's client attaches on its first input, some steps after that is accepted.
+      const live = script.attachments.at(-1);
       const open = handed.flatMap((sheet, at) =>
-        !read.has(sheet.input) && sheet.end === live.end && !live.closed() ? [at] : [],
+        !read.has(sheet.input) && sheet.end === live?.end && !live.closed() ? [at] : [],
       );
-      if (open.length > 0) {
+      if (live && open.length > 0) {
         live.emit(running);
         for (const at of open) live.emit(take(at));
         live.emit(words);
@@ -714,8 +715,6 @@ async function purgedAround(way: Way, closes: Closes) {
   goOn();
 
   await f.agent.converse(LATER);
-  // Its client attaches on its first input, some steps after the message is accepted.
-  await until(() => expect(handed.length).toBeGreaterThan(handedBefore));
   await w.finish();
   w.waitOut();
   f.agent.pokeInbox();

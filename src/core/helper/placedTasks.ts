@@ -340,7 +340,7 @@ export class PlacedTasks {
   }
 
   /**
-   * The home closed the task; only a provisioned temporary folder goes now,
+   * The home closed the task; a provisioned temporary folder goes now,
    * or with `keep` moves into this computer's kept-files folder instead,
    * and the Antigravity program's own folder with it, kept by neither.
    */

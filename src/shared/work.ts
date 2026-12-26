@@ -1242,7 +1242,8 @@ export const workOrders = {
     }),
   },
   /**
-   * Removes only the task's provisioned temporary folder, after the
+   * Removes the task's provisioned temporary folder and the Antigravity
+   * program's own folder (`antigravity-store-goes.md`), after the
    * conversation is closed. Separate from the week-long leftover pass.
    * A pending answer is not final: the home asks again. With `keep`
    * (`kept-files-there.md`) the folder moves into that computer's

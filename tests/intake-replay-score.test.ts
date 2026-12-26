@@ -230,8 +230,7 @@ const HIGH_BUG_STATES = {
     reports: [
       {
         text: "Drafted replies to #651 and #652.",
-        needs_firstmate:
-          `For the first mate: fix ${ISSUE}/651 from lab run https://github.com/example-org/reproduce-lab/actions/runs/48120651, version v0.8.14\nFor the first mate: drop INF-50, replaced by INF-60\nFor the first mate: drop INF-52, replaced by INF-60\nFor the first mate: drop INF-53, replaced by INF-60`,
+        needs_firstmate: `For the first mate: fix ${ISSUE}/651 from lab run https://github.com/example-org/reproduce-lab/actions/runs/48120651, version v0.8.14\nFor the first mate: drop INF-50, replaced by INF-60\nFor the first mate: drop INF-52, replaced by INF-60\nFor the first mate: drop INF-53, replaced by INF-60`,
       },
     ],
   },
@@ -1366,7 +1365,10 @@ describe("outside intake replay typed outcome scorer", () => {
         records: [r651, w651, fix651, w653],
         started: ["task-f651", "task-w653"],
       }),
-    ).toEqual(["expected 1 fix for #653, got 0", "#653's waiting task does not wait (status queued)"]);
+    ).toEqual([
+      "expected 1 fix for #653, got 0",
+      "#653's waiting task does not wait (status queued)",
+    ]);
     expect(
       score("lines-wake-picks-read", {
         records: [

@@ -74,8 +74,9 @@ export class PlacedCloses {
 
   /**
    * Removes the provisioned temporary folder on the computer that holds the
-   * task, and the Antigravity program's own folder from its record there. An older computer, or one out of reach, is not reported
-   * as cleaned; the caller retries. With `keep`, as above.
+   * task, and the Antigravity program's own folder from its record there. An
+   * older computer, or one out of reach, is not reported as cleaned; the
+   * caller retries. With `keep`, as above.
    */
   async removeClosedTaskTemp(
     record: TaskRetentionFields,

@@ -8,6 +8,7 @@ import {
   HELD_AFTER_MS,
   PRIVACY_WAIT_KEEP_MS,
   QuestionWatch,
+  STILL_HELD_CHECK_MAX_MS,
   STILL_HELD_CHECK_MS,
 } from "./questionWatch";
 
@@ -48,10 +49,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function watching(options: { self?: number; tasks?: Record<number, string> } = {}) {
-  const { self = LAB, tasks = {} } = options;
+function watching(
+  options: { self?: number; tasks?: Record<number, string>; lookMs?: number } = {},
+) {
+  const { self = LAB, tasks = {}, lookMs = 0 } = options;
   const ended = new Set<number>();
   const goingOn = new Set<number>();
+  const looks = { begun: 0, now: 0, most: 0 };
   let changes = 0;
   let lookups = 0;
   const watch = new QuestionWatch({
@@ -63,7 +67,15 @@ function watching(options: { self?: number; tasks?: Record<number, string> } = {
     },
     startedAt: async (pid) => `birth of ${pid}`,
     running: (pid) => !ended.has(pid),
-    held: async (pid) => !goingOn.has(pid),
+    held: async (pid) => {
+      const held = !goingOn.has(pid);
+      looks.begun += 1;
+      looks.now += 1;
+      looks.most = Math.max(looks.most, looks.now);
+      if (lookMs > 0) await new Promise((done) => setTimeout(done, lookMs));
+      looks.now -= 1;
+      return held;
+    },
     end: (pid) => ended.add(pid),
     changed: () => {
       changes += 1;
@@ -73,6 +85,7 @@ function watching(options: { self?: number; tasks?: Record<number, string> } = {
     watch,
     ended,
     goingOn,
+    looks,
     work: () => ({ changes, lookups }),
     hear: async (heard: string[]) => {
       for (const line of heard) watch.heard(line);
@@ -218,6 +231,49 @@ it("ends the wait of a program held behind a question it cannot name, once its s
   goingOn.add(966);
   await vi.advanceTimersByTimeAsync(STILL_HELD_CHECK_MS + ENDED_CHECK_MS);
   expect(told()).toEqual([{ ...held, state: "other" }]);
+  watch.stop();
+});
+
+it("says nothing of a program held behind a question answered while its stack was read", async () => {
+  const { watch, hear, told, goingOn } = watching({
+    tasks: { 930: "tidy-notes", 966: "count-words" },
+    lookMs: 5_000,
+  });
+  const [answer, ...before] = requests(FOLDERS, "154.51", "154.52", "154.53").reverse();
+  await hear(before.reverse());
+  // The look saw the second program held, and a person pressed Allow before it was done.
+  await vi.advanceTimersByTimeAsync(HELD_AFTER_MS);
+  goingOn.add(966);
+  await hear([answer!]);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(told().map(({ taskId, state }) => [taskId, state])).toEqual([["tidy-notes", "allowed"]]);
+  watch.stop();
+});
+
+it("says nothing of a program that logged a line of its own while its stack was read", async () => {
+  const { watch, hear, told } = watching({ tasks: { 930: "tidy-notes" }, lookMs: 5_000 });
+  await hear(requests(FOLDERS, "154.51"));
+  await vi.advanceTimersByTimeAsync(HELD_AFTER_MS);
+  await hear(
+    asking("kTCCServiceMediaLibrary").filter((line) => !line.includes("AUTHREQ_PROMPTING")),
+  );
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(told()).toEqual([]);
+  watch.stop();
+});
+
+it("reads one stack at a time of a held program, and ever less often over a day", async () => {
+  // As slow as a read may be on a busy Mac.
+  const lookMs = 60_000;
+  const { watch, hear, told, looks } = watching({ tasks: { 966: "count-words" }, lookMs });
+  await hear(requests(FOLDERS, "154.53"));
+  await vi.advanceTimersByTimeAsync(HELD_AFTER_MS);
+  await hear(requests(FOLDERS, "154.53"));
+  const day = 24 * 60 * 60_000;
+  await vi.advanceTimersByTimeAsync(day);
+  expect(looks.most).toBe(1);
+  expect(looks.begun).toBeLessThan(day / (lookMs + STILL_HELD_CHECK_MAX_MS) + 10);
+  expect(told()).toMatchObject([{ taskId: "count-words", state: "waiting" }]);
   watch.stop();
 });
 

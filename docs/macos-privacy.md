@@ -75,7 +75,8 @@ Another question is one more entry there and its catalog message.
    so the watch reads the program's stack with macOS's `sample` (`heldInOpen`):
    it is a wait only when one thread stayed inside `open` for the whole second.
    It takes the standing question's name when only one stands, else the general one.
-   Its stack is read again every 10 seconds, and its wait closes once it goes on.
+   A line of its own while its stack is read tells that it goes on, and an answer to a question meanwhile has the stack read again.
+   While it waits, its stack is read again after 10 seconds, then after twice as long each time, up to 2 minutes, one read at a time, and its wait closes once it goes on.
 5. A wait ends once:
    with macOS's answer,
    when its program ends,

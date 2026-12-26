@@ -48,8 +48,13 @@ export const HELD_AFTER_MS = 1_000;
 const HELD_SERVICE = "kTCCServiceSystemPolicyAllFiles";
 /** How often a waiting program is checked for having ended, which macOS logs nowhere. */
 export const ENDED_CHECK_MS = 2_000;
-/** How often a program held behind a question is looked at again: macOS logs nowhere that it went on. */
+/**
+ * How long after one look at a program held behind a question the next one
+ * comes: macOS logs nowhere that it went on. Each look that finds it held
+ * doubles the time up to the longest, since a question can stand for days.
+ */
 export const STILL_HELD_CHECK_MS = 10_000;
+export const STILL_HELD_CHECK_MAX_MS = 2 * 60_000;
 
 const PROGRAM_NAME_MAX = 200;
 
@@ -80,15 +85,21 @@ type Wait = Found & {
   requests: Set<string>;
   /** For a program with no request of its own, those that stood when it was held. */
   behind?: Set<string>;
-  /** When its stack last showed a program of `behind` held. */
-  lookedAt?: number;
+  /** When the last look at the stack of a program of `behind` ended, and how long the next one waits. */
+  looked?: { at: number; wait: number };
   at: number;
   endedAt?: number;
   /** It was not running at the last check. */
   gone?: boolean;
 };
 
-type Checked = { request: string; program: string; timer?: ReturnType<typeof setTimeout> };
+type Checked = {
+  request: string;
+  program: string;
+  timer?: ReturnType<typeof setTimeout>;
+  /** A question was answered since the look at its stack began, so that look may be out of date. */
+  answered?: boolean;
+};
 
 export type QuestionWatchOptions = {
   /** This app's process: macOS names it as responsible for the programs it starts. */
@@ -110,12 +121,12 @@ export type QuestionWatchOptions = {
 export class QuestionWatch {
   private readonly contexts = new Map<string, { service: string; preflight: boolean }>();
   private readonly requests = new Map<string, Request>();
-  /** Programs with a Full Disk Access check and no line since, by process. */
+  /** Programs with a Full Disk Access check and no line since, by process, until the look at their stack ends. */
   private readonly checked = new Map<number, Checked>();
+  /** Programs whose stack is being read: on a busy Mac a read outlasts the time to the next one. */
+  private readonly looking = new Set<number>();
   private waits: Wait[] = [];
   private ends: ReturnType<typeof setInterval> | undefined;
-  /** Moves when the log reader ends, so a look begun before it tells nothing. */
-  private hearing = 0;
 
   constructor(private readonly options: QuestionWatchOptions) {}
 
@@ -187,7 +198,6 @@ export class QuestionWatch {
   }
 
   private forget(): void {
-    this.hearing += 1;
     for (const { timer } of this.checked.values()) clearTimeout(timer);
     for (const { answerWait } of this.requests.values()) clearTimeout(answerWait);
     this.checked.clear();
@@ -324,11 +334,13 @@ export class QuestionWatch {
       this.letGo(request.pid, answer);
       return;
     }
+    for (const checked of this.checked.values()) checked.answered = true;
     wait.requests.delete(id);
     if (wait.requests.size === 0) this.close(wait, answer);
     for (const each of this.waits) {
       if (!each.behind?.has(id)) continue;
       each.behind.delete(id);
+      delete each.looked;
       if (each.behind.size === 0)
         this.close(each, isMacosQuestion(each.question) ? answer : "other");
     }
@@ -338,12 +350,13 @@ export class QuestionWatch {
   private check(request: string, pid: number, program: string): void {
     this.uncheck(pid);
     const checked: Checked = { request, program };
-    checked.timer = setTimeout(() => {
-      this.checked.delete(pid);
-      void this.held(pid, program);
-    }, HELD_AFTER_MS);
-    checked.timer.unref();
     this.checked.set(pid, checked);
+    this.lookLater(pid, checked);
+  }
+
+  private lookLater(pid: number, checked: Checked): void {
+    checked.timer = setTimeout(() => void this.held(pid, checked), HELD_AFTER_MS);
+    checked.timer.unref();
   }
 
   private uncheck(pid: number): void {
@@ -355,31 +368,63 @@ export class QuestionWatch {
    * A program that asked about Full Disk Access and then logged nothing, told
    * once its stack shows it held. Which question holds it is known only when
    * one alone stands; after a restart of the app, whose earlier lines are
-   * gone, none is known and it is told of all the same.
+   * gone, none is known and it is told of all the same. A line of its own or
+   * the log reader's end while its stack is read takes it off `checked`, and
+   * nothing is told; an answer to a question meanwhile has it looked at again.
    */
-  private async held(pid: number, program: string): Promise<void> {
-    if (pid === this.options.self || !this.running(pid) || this.waitsNow(pid)) return;
-    const { hearing } = this;
-    if (!(await this.options.held(pid).catch(() => undefined))) return;
-    const found = await this.find(pid);
-    if (hearing !== this.hearing || !this.running(pid) || this.waitsNow(pid)) return;
+  private async held(pid: number, checked: Checked): Promise<void> {
+    if (this.looking.has(pid)) {
+      this.lookLater(pid, checked);
+      return;
+    }
+    checked.answered = false;
+    const mayWait = pid !== this.options.self && this.running(pid) && !this.waitsNow(pid);
+    const held = mayWait && (await this.stack(pid));
+    const found = held ? await this.find(pid) : {};
+    if (this.checked.get(pid) !== checked) return;
+    if (held && checked.answered) {
+      this.lookLater(pid, checked);
+      return;
+    }
+    this.checked.delete(pid);
+    if (!held || !this.running(pid) || this.waitsNow(pid)) return;
     const standing = [...this.requests].filter(([, { wait }]) => wait);
     const questions = new Set(standing.map(([, { question }]) => question));
     const [only] = questions;
     const wait = this.begin(
-      { pid, program, question: questions.size === 1 && only ? only : ANY_MACOS_QUESTION },
+      {
+        pid,
+        program: checked.program,
+        question: questions.size === 1 && only ? only : ANY_MACOS_QUESTION,
+      },
       found,
       new Set(),
     );
     wait.behind = new Set(standing.map(([id]) => id));
-    wait.lookedAt = this.now();
+    wait.looked = { at: this.now(), wait: STILL_HELD_CHECK_MS };
     this.told();
+  }
+
+  /** One read of a program's stack at a time; undefined when it cannot be read. */
+  private async stack(pid: number): Promise<boolean | undefined> {
+    this.looking.add(pid);
+    try {
+      return await this.options.held(pid);
+    } catch {
+      return undefined;
+    } finally {
+      this.looking.delete(pid);
+    }
   }
 
   /** Looks again at a program held behind a question, and closes its wait once it goes on. */
   private async lookAgain(wait: Wait): Promise<void> {
-    wait.lookedAt = this.now();
-    const held = await this.options.held(wait.pid).catch(() => undefined);
+    const held = await this.stack(wait.pid);
+    // An answer that came meanwhile left no last look: the next one comes soon again.
+    const next = wait.looked
+      ? Math.min(wait.looked.wait * 2, STILL_HELD_CHECK_MAX_MS)
+      : STILL_HELD_CHECK_MS;
+    wait.looked = { at: this.now(), wait: next };
     if (held !== false || !wait.behind || wait.state !== "waiting") return;
     this.close(wait, "other");
     this.told();
@@ -402,8 +447,8 @@ export class QuestionWatch {
     const waiting = this.waits.filter((wait) => wait.state === "waiting");
     for (const wait of waiting) {
       if (this.running(wait.pid)) {
-        if (wait.behind && this.now() - (wait.lookedAt ?? 0) >= STILL_HELD_CHECK_MS)
-          void this.lookAgain(wait);
+        const due = !wait.looked || this.now() - wait.looked.at >= wait.looked.wait;
+        if (wait.behind && due && !this.looking.has(wait.pid)) void this.lookAgain(wait);
         continue;
       }
       if (wait.gone) this.endedProgram(wait.pid);

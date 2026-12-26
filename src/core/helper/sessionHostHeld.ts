@@ -81,8 +81,6 @@ export type Held = OutboxTask & {
         secrets: boolean;
       }
     | undefined;
-  /** A clean-up still to finish removed its Antigravity store (`deleteOutside`), so asked again it leaves the next one. */
-  storeWent?: boolean;
   /** What the home opened the open conversation with, so a pass that rewrites its files opens it again. */
   spec: PlacedSpec | undefined;
 };

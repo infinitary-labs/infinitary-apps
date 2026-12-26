@@ -355,7 +355,7 @@ describe("Google content in the task folders a move set aside on the first mate'
       put(join(live, "temp/handover", file), "made-up bytes");
       at.outsideReads.saved(TASK, file, GOOGLE_DATA_FENCE, READ_AT);
     }
-    at.outsideReads.note(TASK, READ_AT);
+    at.outsideReads.note(TASK, READ_AT, GOOGLE_DATA_FENCE);
     put(join(aside, other), "made-up bytes");
     // Stands in on every system for a file another program holds open: a folder with something in it is not removed.
     put(join(aside, kept, "held"), "made-up bytes");

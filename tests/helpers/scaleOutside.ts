@@ -125,8 +125,8 @@ export async function measureLogins(
   const sessions = Array.from({ length: large ? 61 : 2 }, (_, i) => uuid(i));
   const at = Date.now() - 31 * 86400000;
   const reads = new OutsideReads(join(paths.userData, "integrations"));
-  reads.note(FIRSTMATE_READER, at);
-  reads.note("running-0", at);
+  reads.note(FIRSTMATE_READER, at, "google-data");
+  reads.note("running-0", at, "google-data");
   // The look over every open task for an earlier version's deletes runs once
   // ever; the sweep measured here is the one the app repeats.
   reads.oweStores([]);

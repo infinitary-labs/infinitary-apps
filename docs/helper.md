@@ -1065,7 +1065,11 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   Asked again for the prompt that started it, this Mac answers that turn's number and starts nothing.
 - **Closed** is for good: a closed conversation opens no more.
   A week after the task closes, the home asks `inf:session:clean-files` to remove its evidence and other leftovers here, unless live work holds them (`docs/task-retention.md`, "A closed task's leftover files").
-  When the task closes, the home asks `inf:session:clean-temp` to remove only the provisioned temporary folder, after this conversation is closed, and waits for the answer (`docs/task-retention.md`, "A task's temporary folder").
+  When the task closes,
+  the home asks `inf:session:clean-temp` to remove the temporary folder and the Antigravity program's own (`docs/helper/antigravity-store-goes.md`),
+  after this conversation is closed,
+  and waits for the answer (`docs/task-retention.md`,
+  "A task's temporary folder").
   A computer older than protocol 7.1 is not reported as cleaned.
   The conversation, card bodies and copies, and protocol state stay; an open conversation refuses cleanup.
 - **Words from outside.**
@@ -1087,7 +1091,10 @@ The home's `CrewSupervisor` delegates adoption, reopen and lane recovery to `Cre
   as the home's own pass does,
   because this computer answers a task's orders one at a time,
   so no open reaches the conversation while the pass runs.
-  A home that asks `holdReopen` (`reattach-only-open.md`) opens it again itself, routed first: this computer answers `reopen` and opens nothing.
+  A home that asks `holdReopen` (`reattach-only-open.md`) opens it again itself,
+  routed first:
+  this computer answers `reopen` and opens nothing;
+  one whose Antigravity store went is opened anew by its next words instead (`docs/helper/antigravity-store-goes.md`).
   A computer without that change opens it again by itself with what the home opened it with, from its record (`state`); its home lets go of its own session for that conversation before it asks, reads no `state` from the answer, and the next words open the conversation through an ordinary open, checked as new (`PlacedSessions.deleteOutside`).
   The home asks for a conversation's words neither while an open of that conversation there is still unanswered,
   or answered but not yet accepted by the home's check,

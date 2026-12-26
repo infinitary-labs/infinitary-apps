@@ -132,7 +132,7 @@ describe("the Antigravity program's store of an open task", () => {
   it("goes whole once Google's and X's words in it are 30 days old, and the app's own record stays", async () => {
     const w = world();
     const at = w.conversation(`${google()}\n${fromX()}`);
-    w.reads.note("t-lena", READ_AT);
+    w.reads.note("t-lena", READ_AT, GOOGLE_DATA_FENCE);
 
     w.clock.now = READ_AT + 30 * DAY - HOUR;
     await w.saved.sweep();
@@ -153,7 +153,7 @@ describe("the Antigravity program's store of an open task", () => {
     for (const label of [undefined, X_DATA_FENCE]) {
       const w = world();
       const at = w.conversation(fromX());
-      w.reads.note("t-lena", READ_AT);
+      w.reads.note("t-lena", READ_AT, X_DATA_FENCE);
       expect(await w.saved.deleteNow(label)).toEqual({ conversations: 1, waiting: 0 });
       expect(existsSync(at.program)).toBe(false);
       expect(holding(w.paths.userData, X)).toEqual([]);
@@ -161,16 +161,22 @@ describe("the Antigravity program's store of an open task", () => {
   });
 
   // The program can cut or drop a text file its database still holds whole.
-  it("goes on the ledger's word alone when no text file holds the words", async () => {
-    const w = world();
-    const at = w.conversation(google());
-    writeFileSync(at.record, "");
-    for (const file of holding(join(at.program, "antigravity-cli/brain"), GOOGLE))
-      writeFileSync(file, "");
-    w.reads.note("t-lena", READ_AT);
-    w.clock.now = READ_AT + 31 * DAY;
-    await w.saved.sweep();
-    expect(holding(w.paths.userData, GOOGLE)).toEqual([]);
+  it("goes on the ledger's word alone when no text file holds the words, by their days or their kind's delete", async () => {
+    for (const how of ["days", "delete", "other kind's delete"]) {
+      const w = world();
+      const at = w.conversation(google());
+      writeFileSync(at.record, "");
+      for (const file of holding(join(at.program, "antigravity-cli/brain"), GOOGLE))
+        writeFileSync(file, "");
+      w.reads.note("t-lena", READ_AT, GOOGLE_DATA_FENCE);
+      if (how === "days") {
+        w.clock.now = READ_AT + 31 * DAY;
+        await w.saved.sweep();
+      } else await w.saved.deleteNow(how === "delete" ? GOOGLE_DATA_FENCE : X_DATA_FENCE);
+      expect(holding(w.paths.userData, GOOGLE), how).toHaveLength(
+        how === "other kind's delete" ? 1 : 0,
+      );
+    }
   });
 
   it("stays through every delete and sweep when it holds none of the words", async () => {
@@ -189,7 +195,7 @@ describe("the Antigravity program's store of an open task", () => {
   it("stays when only another kind's words are deleted", async () => {
     const w = world();
     const at = w.conversation(google());
-    w.reads.note("t-lena", READ_AT);
+    w.reads.note("t-lena", READ_AT, GOOGLE_DATA_FENCE);
     await w.saved.deleteNow(X_DATA_FENCE);
     expect(existsSync(at.store)).toBe(true);
   });
@@ -197,7 +203,7 @@ describe("the Antigravity program's store of an open task", () => {
   it("waits for a turn under way, then goes", async () => {
     const w = world();
     const at = w.conversation(google());
-    w.reads.note("t-lena", READ_AT);
+    w.reads.note("t-lena", READ_AT, GOOGLE_DATA_FENCE);
     w.busy.add("t-lena");
     expect(await w.saved.deleteNow()).toEqual({ conversations: 0, waiting: 1 });
     expect(existsSync(at.store)).toBe(true);
@@ -211,7 +217,8 @@ describe("the Antigravity program's store of an open task", () => {
   it("goes once for reads of several hours, and the conversation begun since stays, after a restart too", async () => {
     const w = world();
     w.conversation(google());
-    for (const hours of [0, 1, 2]) w.reads.note("t-lena", READ_AT + hours * HOUR);
+    for (const hours of [0, 1, 2])
+      w.reads.note("t-lena", READ_AT + hours * HOUR, GOOGLE_DATA_FENCE);
     w.clock.now = READ_AT + 30 * DAY + HOUR;
     await w.saved.sweep();
     const next = w.conversation("The print proof is aligned.");
@@ -244,7 +251,36 @@ describe("a store whose text an earlier version had already cleaned", () => {
   });
 });
 
+/** That computer's answer once it removed the store. */
+const WENT = { visit: "changed", stays: [], storeWent: true } as const;
+
 describe("the store of a task on a computer that runs work", () => {
+  // It removes one on its own text's word too, and before the rest of a clean-up it could not finish.
+  it("is known gone from its answer, so only what is read since makes the next one due", async () => {
+    for (const visit of ["changed", "waiting"] as const) {
+      const w = world();
+      seedTask(w.tasks, {
+        id: "t-there",
+        title: "Answer Lena there",
+        status: "running",
+        deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
+      });
+      w.reads.note("t-there", READ_AT, X_DATA_FENCE);
+      w.placed.answers.push({ ...WENT, visit });
+      await w.saved.deleteNow(GOOGLE_DATA_FENCE);
+      const later = READ_AT + 10 * DAY;
+      w.reads.note("t-there", later, X_DATA_FENCE);
+      for (const read of [READ_AT, later]) {
+        w.clock.now = read + 30 * DAY + HOUR;
+        await w.saved.sweep();
+      }
+      expect(
+        w.placed.asked.map(({ store }) => store),
+        visit,
+      ).toEqual([false, false, true]);
+    }
+  });
+
   it("is that computer's to remove, asked until it answers and then no more", async () => {
     const w = world();
     seedTask(w.tasks, {
@@ -253,9 +289,9 @@ describe("the store of a task on a computer that runs work", () => {
       status: "running",
       deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
     });
-    for (const hours of [0, 1]) w.reads.note("t-there", READ_AT + hours * HOUR);
+    for (const hours of [0, 1]) w.reads.note("t-there", READ_AT + hours * HOUR, GOOGLE_DATA_FENCE);
     w.clock.now = READ_AT + 30 * DAY + HOUR;
-    w.placed.answers.push({ computer: "Mac mini", until: "update" }, "waiting", "changed");
+    w.placed.answers.push({ computer: "Mac mini", until: "update" }, "waiting", WENT);
     for (let pass = 0; pass < 3; pass += 1) {
       await w.saved.sweep();
       w.clock.now += 60_000;
@@ -280,11 +316,11 @@ describe("the store of a task on a computer that runs work", () => {
       status: "running",
       deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
     });
-    w.reads.note("t-there", READ_AT);
+    w.reads.note("t-there", READ_AT, GOOGLE_DATA_FENCE);
     w.reads.saved("t-there", "invoice.pdf", GOOGLE_DATA_FENCE, READ_AT);
     // The file is due to the moment, its conversation's words once their hour has passed.
     w.clock.now = READ_AT + 30 * DAY;
-    w.placed.answers.push("unchanged", "changed");
+    w.placed.answers.push("unchanged", WENT);
     await w.saved.sweep();
     w.clock.now += HOUR;
     await w.saved.sweep();
@@ -303,7 +339,7 @@ describe("the store of a task on a computer that runs work", () => {
       deviceId: "875ece86-3e09-4c54-a108-15fafad9b31b",
     });
     const at = w.conversation(google(), "t-gone");
-    w.reads.note("t-gone", READ_AT);
+    w.reads.note("t-gone", READ_AT, GOOGLE_DATA_FENCE);
     w.placed.answers.push("gone");
     w.clock.now = READ_AT + 31 * DAY;
     await w.saved.sweep();

@@ -440,8 +440,9 @@ is tried again at the next pass or start.
 Whether an open task's folder holds due words is read from around it (`storeDue`):
 it does when the ledger says due words reached the conversation since it last had none (`OutsideReads.mayBeInStore`),
 or when some were found due in the conversation's text.
-The ledger keeps when the earliest words the folder may hold were read,
-and forgets it once the folder went,
+The ledger keeps when the earliest words of each kind the folder may hold were read,
+each due by its own kind's days or delete,
+and forgets them once the folder went,
 so reads that come due one after another take only the first folder,
 never the conversation begun since.
 Earlier versions replaced the text around a folder and settled its hours,
@@ -452,6 +453,8 @@ since its databases change in place and a copy from where each file ends is no c
 The home's `inf:session:delete-outside` says in `store` whether its ledger names due words there,
 and the answer's `storeWent` has the home let go of its session,
 so the next words open the new conversation through an ordinary open that tells the crewmate what it was doing.
+The home's ledger then forgets that folder,
+even when the rest of the clean-up is still to finish there (`PlacedOutsideVisit`).
 A computer without that (`antigravity-store-goes.md`) still sends its folder home:
 while the home's copy of a task holds one,
 that task waits for the computer's update.
@@ -461,7 +464,7 @@ that task waits for the computer's update.
 `src/core/homeMove/outsideWordsSetAside.test.ts` for what nothing opens,
 and `src/core/placed/placedRestartRecovery.test.ts` across the connection.
 `src/core/integrations/programStore.bounded.test.ts` holds,
-over every order of up to three steps of reading,
+over every order of up to three steps of reading Google or X content,
 working,
 waiting,
 deleting and restarting,

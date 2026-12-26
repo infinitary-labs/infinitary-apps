@@ -173,19 +173,24 @@ export async function deleteOutside(
     if (lost instanceof DeviceOutOfReachError) return { computer, until: "reach" };
     throw lost;
   }
-  if (answer.status === "waiting") return staying("waiting", answer.stays);
+  // Finished there on this Mac's word, it is gone too when none stood. An older computer's answer says nothing of one.
+  const storeWent =
+    answer.storeWent ?? (storeGoes && due.store === true && answer.status !== "waiting");
+  if (answer.status === "waiting") return staying("waiting", answer.stays, storeWent);
   // This Mac's copy of the store, from before that computer left it out of what it sends.
   const stood = await removeStore(storeHere);
   const copied = await placed.record.replaceDue(answer.files, rule, due.legacy);
-  if (copied.short) return staying("waiting", answer.stays);
+  if (copied.short) return staying("waiting", answer.stays, storeWent);
   const changed = answer.status === "changed" || stood || answers > 0 || copied.any;
-  return staying(changed ? "changed" : "unchanged", answer.stays);
+  return staying(changed ? "changed" : "unchanged", answer.stays, storeWent);
 }
 
-/** A visit's answer, naming the due files still in the hand-over folder there when any is. */
+/** A visit's answer, naming the due files still in the hand-over folder there when any is, and saying when the program's store went. */
 function staying(
   visit: "changed" | "unchanged" | "waiting",
   stays: readonly string[] = [],
+  storeWent = false,
 ): PlacedOutsideVisit {
-  return stays.length > 0 ? { visit, stays } : visit;
+  if (stays.length === 0 && !storeWent) return visit;
+  return { visit, stays, ...(storeWent ? { storeWent } : {}) };
 }

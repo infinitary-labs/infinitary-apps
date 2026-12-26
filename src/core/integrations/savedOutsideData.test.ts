@@ -765,7 +765,7 @@ describe("words from outside in saved conversations", () => {
         "infinitary-integrations-axi call X search_posts_all",
       ),
     );
-    w.reads.note("task-1", w.clock.now);
+    w.reads.note("task-1", w.clock.now, GOOGLE_DATA_FENCE);
 
     await w.service.remove("google");
     await w.deleting();
@@ -795,7 +795,7 @@ describe("words from outside in saved conversations", () => {
         "infinitary-integrations-axi call X search_posts_all",
       ),
     );
-    w.reads.note("task-1", w.clock.now);
+    w.reads.note("task-1", w.clock.now, GOOGLE_DATA_FENCE);
 
     expect(await w.saved.deleteNow(X_DATA_FENCE)).toEqual({ conversations: 1, waiting: 0 });
     const afterX = readFileSync(w.piFile, "utf8");

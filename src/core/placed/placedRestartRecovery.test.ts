@@ -1208,7 +1208,10 @@ describe("reopening after a work computer restarts, when the task's model left e
         expect(channels).not.toContain("inf:session:open");
         return;
       }
-      expect(await home.placed.deleteOutside(record, due)).toBe("changed");
+      expect(await home.placed.deleteOutside(record, due)).toMatchObject({
+        visit: "changed",
+        storeWent: true,
+      });
       expect(filesHolding(at.folders(taskId).root, SECRET)).toEqual([]);
       expect(filesHolding(crewmateSessionsDir(home.paths, taskId), SECRET)).toEqual([]);
       expect(asked.map((ask) => ask.channel)).not.toContain("inf:session:open");

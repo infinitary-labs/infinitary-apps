@@ -73,7 +73,7 @@ it("keeps a due file listed for the next sweep exactly while a place that can be
             mkdirSync(join(handover, file, "held"), { recursive: true });
           else writeFileSync(join(handover, file), "made-up bytes");
         }
-        if (wordsDue) reads.note(taskId, READ_AT);
+        if (wordsDue) reads.note(taskId, READ_AT, GOOGLE_DATA_FENCE);
         const saved = new SavedOutsideData({
           paths,
           reads,

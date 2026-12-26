@@ -15,7 +15,7 @@ The app's own record of each conversation stays and reads as before,
 and the first mate's saved id (`firstmate-antigravity-session`) stays until Forget removes it.
 
 `userData/integrations/outside-reads.json` gains two fields:
-`storeReads`, when the earliest words a conversation's folder may hold were read,
+`storeReads`, when the earliest words of each kind a conversation's folder may hold were read,
 and `storesOwed`, whether the conversations an earlier version had cleaned were looked for.
 An older build reads the file without them and drops them at its next write,
 so this build looks once more after a downgrade.

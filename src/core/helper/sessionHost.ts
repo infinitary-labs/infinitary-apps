@@ -666,7 +666,7 @@ export class SessionHost {
     const { store, due } =
       asked.store === undefined
         ? { due: found }
-        : await storeDue(folders.sessions, found, asked.store && !held.storeWent);
+        : await storeDue(folders.sessions, found, asked.store);
     // i18n-exempt: a line in this computer's own log, read in English like its others
     if (unread.length > 0) this.log(`${held.task}'s words from outside: ${unread.join("; ")}`);
     if (!store && due.length === 0)
@@ -690,7 +690,6 @@ export class SessionHost {
     // A file it could not read, or that was written again each time its replacement was, keeps its words until the home asks again.
     const status =
       !finished || unread.length > 0 ? "waiting" : store || replaced > 0 ? "changed" : "unchanged";
-    held.storeWent = status === "waiting" && (store !== undefined || held.storeWent === true);
     // Its home opens it anew itself.
     if (store) return { status, files: changed, storeWent: true };
     let state: PlacedState | undefined;

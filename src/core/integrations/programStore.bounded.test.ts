@@ -1,7 +1,8 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, utimesSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { GOOGLE_DATA_KEPT } from "@shared/integrations";
-import { fencedAnswer, GOOGLE_DATA_FENCE } from "@shared/outsideData";
+import { GOOGLE_DATA_FENCE, X_DATA_FENCE } from "@shared/outsideData";
+import { X_CONTENT, X_DATA_KEPT_DAYS } from "@shared/x";
 import { expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor, crewmateSessionsDir } from "../paths";
@@ -14,9 +15,11 @@ import { SavedOutsideData } from "./savedOutsideData";
 /**
  * INF-17920: "Google or X content past its days, or deleted by the person,
  * no longer stays in the Antigravity program's own conversation store". Two
- * rules, over every order of reading, working, waiting, deleting, deleting
- * while a turn runs, and restarting the app, up to BOUND steps and the
- * minute's pass after them:
+ * rules, over every order of reading Google or X content, working, waiting,
+ * deleting Google content, deleting it while a turn runs, and restarting the
+ * app, up to BOUND steps and the minute's pass after them. The text beside
+ * the store holds no marks, as when the program cut it, so the ledger alone
+ * can say what is due:
  *
  * 1. Once a pass over an idle conversation ends, its store holds no word
  *    deleted before the pass or past its 30 days, counted from the end of the
@@ -28,7 +31,16 @@ import { SavedOutsideData } from "./savedOutsideData";
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const BOUND = 3;
-const STEPS = ["read", "work", "hour", "month", "delete", "delete-busy", "restart"] as const;
+const STEPS = [
+  "read",
+  "read-x",
+  "work",
+  "hour",
+  "month",
+  "delete",
+  "delete-busy",
+  "restart",
+] as const;
 type Step = (typeof STEPS)[number];
 const TASK = "t-lena";
 const START = Date.UTC(2026, 10, 1, 12, 20);
@@ -50,11 +62,14 @@ it(`keeps no due word in a store, and no store lost without one, over every orde
     let now = START;
     let busy = false;
     // The test's own account: when each word was read, when the store of now began, the last delete.
-    const read: number[] = [];
+    const read: { at: number; label: string }[] = [];
     let began: number | undefined;
     let deleted = Number.NEGATIVE_INFINITY;
-    const isDue = (at: number) => at <= deleted || at <= now - 30 * DAY;
-    const isOverdue = (at: number) => at <= deleted || hourEnd(at) <= now - 30 * DAY;
+    const isDeleted = ({ at, label }: (typeof read)[number]) =>
+      label === GOOGLE_DATA_FENCE && at <= deleted;
+    const isDue = (word: (typeof read)[number]) => isDeleted(word) || word.at <= now - 30 * DAY;
+    const isOverdue = (word: (typeof read)[number]) =>
+      isDeleted(word) || hourEnd(word.at) <= now - 30 * DAY;
 
     const open = () => {
       const reads = new OutsideReads(paths.integrationsDir);
@@ -64,7 +79,10 @@ it(`keeps no due word in a store, and no store lost without one, over every orde
         task: (id) => tasks.get(id),
         tasks: () => tasks.list(),
         openTasks: () => tasks.liveOrClosedSinceIds(Number.POSITIVE_INFINITY),
-        kept: () => [{ label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT }],
+        kept: () => [
+          { label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT },
+          { label: X_DATA_FENCE, days: X_DATA_KEPT_DAYS, what: X_CONTENT },
+        ],
         legacy: () => [],
         claudeConfigDirs: () => [],
         firstmateClaudeSessions: () => [],
@@ -95,7 +113,7 @@ it(`keeps no due word in a store, and no store lost without one, over every orde
         if (began !== undefined) {
           const from = began;
           expect(
-            read.some((at) => isDue(at) && at >= from),
+            read.some((word) => isDue(word) && word.at >= from),
             `lost: ${said}`,
           ).toBe(true);
         }
@@ -104,17 +122,17 @@ it(`keeps no due word in a store, and no store lost without one, over every orde
       }
       if (busy) return;
       const held = readFileSync(store, "utf8");
-      const left = read.filter((at) => isOverdue(at) && held.includes(`word ${at}.`));
+      const left = read.filter((word) => isOverdue(word) && held.includes(`word ${word.at}.`));
       expect(left, `kept: ${said}`).toEqual([]);
     };
 
     for (const step of [...steps, "sweep"] as const) {
       now += 60_000;
-      if (step === "read") {
-        read.push(now);
-        app.reads.note(TASK, now);
-        const mark = { label: GOOGLE_DATA_FENCE, value: "00aa11bb22cc33dd", at: now };
-        write(fencedAnswer(`word ${now}.`, mark));
+      if (step === "read" || step === "read-x") {
+        const label = step === "read" ? GOOGLE_DATA_FENCE : X_DATA_FENCE;
+        read.push({ at: now, label });
+        app.reads.note(TASK, now, label);
+        write(`word ${now}.`);
       } else if (step === "work") write("The print proof is aligned.");
       else if (step === "hour") now += HOUR;
       else if (step === "month") now += 30 * DAY;
@@ -137,6 +155,6 @@ it(`keeps no due word in a store, and no store lost without one, over every orde
     if (steps.length < BOUND) for (const step of STEPS) await extend([...steps, step]);
   };
   await extend([]);
-  // 7 + 49 + 343 orders.
-  expect(cases).toBe(399);
+  // 8 + 64 + 512 orders.
+  expect(cases).toBe(584);
 });

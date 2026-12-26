@@ -27,6 +27,9 @@ export const READ_HOUR_MS = 60 * 60 * 1000;
 /** The first mate's conversation; every other key is a task's id. */
 export const FIRSTMATE_READER = "firstmate";
 
+/** Words in a store whose kind no ledger kept: due with whichever kind is. */
+const UNKNOWN_KIND = "";
+
 const fileSchema = z.object({
   /** The last delete of every kind: everything read before it is due. */
   deleteBefore: z.number().nullable(),
@@ -44,13 +47,15 @@ const fileSchema = z.object({
     )
     .default({}),
   /**
-   * When the earliest words the Antigravity program's store of a
-   * conversation may hold were read, to the moment, so words read just after
-   * a delete are told from those before it; null once it went or there was
-   * none (`storeWent`). Absent in a ledger an earlier version wrote, whose
-   * first hour says it.
+   * When the earliest words of each kind the Antigravity program's store of
+   * a conversation may hold were read, by the kind's label, to the moment, so
+   * words read just after a delete are told from those before it; empty once
+   * it went or there was none (`storeWent`). Absent in a ledger an earlier
+   * version wrote, whose first hour says it, of a kind not known (`UNKNOWN_KIND`).
    */
-  storeReads: z.record(z.string().min(1).max(64), z.number().nullable()).default({}),
+  storeReads: z
+    .record(z.string().min(1).max(64), z.record(z.string().max(64), z.number()))
+    .default({}),
   /** Whether the conversations cleaned before their stores went too were looked for, once. */
   storesOwed: z.boolean().default(false),
 });
@@ -66,16 +71,12 @@ export class OutsideReads {
     this.state = this.read();
   }
 
-  /** Words reached a conversation at `at`. */
-  note(reader: string, at: number): void {
-    const hour = Math.floor(at / READ_HOUR_MS);
-    const hours = this.state.hours[reader] ?? [];
-    // A `retry` is no reading.
-    const first = hour > 0 && this.earliestInStore(reader) === null;
-    if (hours.includes(hour) && !first) return;
-    if (first) this.state.storeReads[reader] = at;
-    this.state.hours[reader] = [...new Set([...hours, hour])].sort((a, b) => a - b);
-    this.write();
+  /** Words of the kind `label` names reached a conversation at `at`. */
+  note(reader: string, at: number, label: string): void {
+    const inStore = this.inStore(reader);
+    const first = inStore[label] === undefined;
+    if (first) this.state.storeReads[reader] = { ...inStore, [label]: at };
+    if (this.addHour(reader, Math.floor(at / READ_HOUR_MS)) || first) this.write();
   }
 
   /**
@@ -84,30 +85,42 @@ export class OutsideReads {
    * pass did not already find clear (`ClearedFiles`).
    */
   retry(reader: string): void {
-    this.note(reader, 0);
+    if (this.addHour(reader, 0)) this.write();
+  }
+
+  private addHour(reader: string, hour: number): boolean {
+    const hours = this.state.hours[reader] ?? [];
+    if (hours.includes(hour)) return false;
+    this.state.hours[reader] = [...hours, hour].sort((a, b) => a - b);
+    return true;
   }
 
   /**
-   * Whether words read by `cutoff` may be in the store a conversation has
-   * now, by what reached the conversation alone: the store is another
-   * program's, and is never read.
+   * Whether words now due, each kind's by its own `until`, may be in the
+   * store a conversation has now, by what reached the conversation alone:
+   * the store is another program's, and is never read.
    */
-  mayBeInStore(reader: string, cutoff: number): boolean {
-    const first = this.earliestInStore(reader);
-    return first !== null && first <= cutoff;
+  mayBeInStore(
+    reader: string,
+    kinds: readonly { readonly label: string; readonly until: number }[],
+  ): boolean {
+    const latest = Math.max(...kinds.map((kind) => kind.until));
+    return Object.entries(this.inStore(reader)).some(
+      ([label, at]) => at <= (kinds.find((kind) => kind.label === label)?.until ?? latest),
+    );
   }
 
-  private earliestInStore(reader: string): number | null {
-    const first = this.state.storeReads[reader];
-    if (first !== undefined) return first;
+  private inStore(reader: string): Record<string, number> {
+    const known = this.state.storeReads[reader];
+    if (known) return known;
     const hour = this.state.hours[reader]?.find((entry) => entry > 0);
-    return hour === undefined ? null : hour * READ_HOUR_MS;
+    return hour === undefined ? {} : { [UNKNOWN_KIND]: hour * READ_HOUR_MS };
   }
 
   /** A conversation has no store that holds what it read until now, so a later pass leaves its next one be. */
   storeWent(reader: string): void {
-    if (this.earliestInStore(reader) === null) return;
-    this.state.storeReads[reader] = null;
+    if (Object.keys(this.inStore(reader)).length === 0) return;
+    this.state.storeReads[reader] = {};
     this.write();
   }
 
@@ -122,10 +135,8 @@ export class OutsideReads {
    */
   oweStores(readers: readonly string[]): void {
     for (const reader of readers) {
-      this.state.hours[reader] = [...new Set([...(this.state.hours[reader] ?? []), 1])].sort(
-        (a, b) => a - b,
-      );
-      this.state.storeReads[reader] = READ_HOUR_MS;
+      this.state.storeReads[reader] = { ...this.inStore(reader), [UNKNOWN_KIND]: READ_HOUR_MS };
+      this.addHour(reader, 1);
     }
     this.state.storesOwed = true;
     this.write();

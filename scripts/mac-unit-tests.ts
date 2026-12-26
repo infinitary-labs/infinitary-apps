@@ -68,6 +68,8 @@ export const MAC_UNIT_FILES = [
   "src/core/silence/guardProcess.integration.test.ts",
   // Idle disk diagnosis samples native Mac process identities only on demand.
   "src/core/placed/diskWatch.integration.test.ts",
+  // The Mac's own lsof, whose reading keeps only the sets its caller reads within its bound.
+  "src/core/placed/openFiles.integration.test.ts",
   // The cleanup looks' process reads on a Mac: BSD ps, whose comm column shows a
   // program's own name, lsof's working folder, vmmap and footprint.
   "src/core/runbooks/cleanupProcessReads.integration.test.ts",

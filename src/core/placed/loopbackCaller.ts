@@ -54,7 +54,7 @@ function peersFromLsof(text: string, ends: LoopbackEnds): number[] {
 async function lsofPeers(ends: LoopbackEnds): Promise<number[] | null> {
   const listed = await readLsof(
     [`-iTCP@${LOOPBACK}:${ends.clientPort}`, "-sTCP:ESTABLISHED", "-F", "pn"],
-    { timeoutMs: RESOURCE_READ_TIMEOUT_MS },
+    { timeoutMs: RESOURCE_READ_TIMEOUT_MS, maxBuffer: 1024 * 1024 },
   );
   return listed === null ? null : peersFromLsof(listed, ends);
 }

@@ -1,7 +1,8 @@
 import { type ChecksSpan, checksLength, checksRestSaid, checksRestWords } from "@shared/checksSpan";
+import { languageLocale } from "@shared/i18n/current";
 import { formatNumber, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { wordSentence } from "@shared/i18n/said";
+import { wordSaid } from "@shared/i18n/said";
 
 /** `under 1m`, `15m` or `1h 05m`, in the same short units as the age that follows it (`feedRelativeAge`). */
 function lengthWords(ms: number): string {
@@ -46,8 +47,10 @@ export function checksTimeAround(span: ChecksSpan, now: number): { before: strin
  * either part left out where it is unknown.
  */
 export function checksRest(span: ChecksSpan | null, readAt: number | null, now: number): string {
-  if (readAt !== null)
-    return wordSentence([checksRestSaid(span, readAt, now)]) ?? checksRestWords(span, readAt);
+  if (readAt !== null) {
+    const words = wordSaid(checksRestSaid(span, readAt, now)) ?? checksRestWords(span, readAt);
+    return words.charAt(0).toLocaleUpperCase(languageLocale()) + words.slice(1);
+  }
   if (!span) return "";
   return m.uiTaskFactsChecksStarted({
     started: formatTime(span.startedAt, { hour: "numeric", minute: "2-digit" }),

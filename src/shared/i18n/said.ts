@@ -192,10 +192,6 @@ export function wordSaid(fact: Said | SaidPart): string | undefined {
     const words = fact.a?.[currentLanguage()] ?? fact.a?.[SOURCE_LANGUAGE];
     return typeof words === "string" ? words : undefined;
   }
-  // A list or a tally can stand as the whole fact, such as a checks reading's
-  // counts, as well as fill a blank.
-  if (fact.m === SAID_LIST) return wordList(fact.a);
-  if (fact.m === SAID_TALLY) return wordTally(fact.a);
   if (!isMessage(fact.m)) return undefined;
   const given = fact.a ?? {};
   const input: Record<string, string | number> = {};
@@ -290,7 +286,7 @@ export const SAID_TITLE_MARK = "data-inf-said-title";
  * cannot word one of its facts, so the reader shows the English saved
  * beside it whole, never half in one language.
  */
-export function wordSentence(parts: readonly SentencePart[]): string | undefined {
+function wordSentence(parts: readonly SentencePart[]): string | undefined {
   const words: string[] = [];
   for (const part of parts) {
     const worded = typeof part === "string" ? part : wordSaid(part);

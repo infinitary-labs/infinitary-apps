@@ -19,8 +19,12 @@ const [face, ...rest] = process.argv.slice(2);
 if (face === "exec") {
   const split = rest.indexOf("--");
   const id = rest[split - 1];
+  const file = rest[rest.indexOf("--failure-file") + 1];
+  if (id === "damaged") {
+    writeFileSync(file, '{"kind":');
+    process.exit(125);
+  }
   if (id === "gone") {
-    const file = rest[rest.indexOf("--failure-file") + 1];
     writeFileSync(file, JSON.stringify({ kind: "provider", message: "it has stopped", retry: false }));
     process.exit(125);
   }
@@ -87,6 +91,11 @@ describe("the driver host with a driver of its own process", () => {
       signal: null,
       failure: { kind: "provider", message: "it has stopped", retry: false },
     });
+  });
+
+  it("still ends a command whose driver wrote a damaged failure file", async () => {
+    const { ended } = await host.exec("damaged", ["true"]);
+    expect(await ended).toMatchObject({ code: 125, failure: { kind: "provider", retry: false } });
   });
 
   it("starts a driver that ended again for the next call", async () => {

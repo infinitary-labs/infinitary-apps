@@ -7,6 +7,7 @@ import {
   type EnvironmentSpec,
   type Method,
   type Methods,
+  providerFailed,
   refused,
   specDigest,
 } from "../../../worker-environments/lib/protocol.ts";
@@ -180,6 +181,20 @@ describe("the driver host, beside another owner's environment", () => {
       expect(await failureOf(call)).toMatchObject({ kind: "spec", field: "id" });
     }
     expect(driver.environments.get("theirs")).toBe(theirs);
+  });
+
+  it("still lists an environment whose destroy failed, until a repeat removes it", async () => {
+    let down = true;
+    const driver = new CarelessDriver(async (method) => {
+      if (down && method === "environment/destroy") throw providerFailed("unreachable", true);
+    });
+    const host = hostOf(driver);
+    await host.create("a", SPEC);
+    expect(await failureOf(host.destroy("a"))).toMatchObject({ kind: "provider", retry: true });
+    expect((await host.list()).map(({ id }) => id)).toEqual(["a"]);
+    down = false;
+    await host.destroy("a");
+    expect(await host.list()).toEqual([]);
   });
 });
 

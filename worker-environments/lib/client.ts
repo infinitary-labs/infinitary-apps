@@ -136,6 +136,17 @@ export type ExecEnd = {
   failure?: Failure;
 };
 
+function failureIn(text: string): Failure {
+  try {
+    const failure = JSON.parse(text);
+    requireShape(failure, "driver.schema.json#/$defs/failure", "failure");
+    return failure;
+  } catch (error) {
+    const why = (error as Error).message;
+    return providerFailed(`the driver's failure file breaks the contract: ${why}`, false).failure;
+  }
+}
+
 export type Exec = { child: ChildProcess; ended: Promise<ExecEnd> };
 
 /**
@@ -167,7 +178,7 @@ export async function startExec(
     child.once("close", async (code, signal) => {
       const text = await readFile(file, "utf8").catch(() => undefined);
       await rm(folder, { recursive: true, force: true });
-      const failure = unstarted ?? (text ? (JSON.parse(text) as Failure) : undefined);
+      const failure = unstarted ?? (text ? failureIn(text) : undefined);
       resolve({ code: unstarted ? null : code, signal, ...(failure && { failure }) });
     });
   });

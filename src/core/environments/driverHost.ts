@@ -183,11 +183,11 @@ export class DriverHost {
     return environment;
   }
 
-  /** This owner's environments, such as those a restart left. */
+  /** This owner's environments, such as those a restart left, or whose destroy failed. */
   async list(): Promise<Environment[]> {
     const { owner } = this.#options;
     const { environments } = await this.#request("environment/list", { owner });
-    return environments.filter((one) => one.owner === owner && !this.#destroyed.has(one.id));
+    return environments.filter((one) => one.owner === owner);
   }
 
   /** Removes the environment and retires its id. Repeating it, or naming an id nobody has, succeeds. */

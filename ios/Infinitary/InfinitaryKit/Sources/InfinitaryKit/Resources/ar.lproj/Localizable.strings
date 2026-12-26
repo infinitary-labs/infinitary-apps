@@ -3725,7 +3725,7 @@
 "phoneFormatHoursMinutes" = "%1$@ س %2$@ د";
 "phoneFormatMinutes" = "%1$@ د";
 "phoneFormatNow" = "الآن";
-"phoneFormatUnderMinute" = "أقل من 1 د";
+"phoneFormatUnderMinute" = "أقل من دقيقة";
 "phoneGoogleAddAccount" = "إضافة حساب Google آخر";
 "phoneGoogleInvite" = "اسمح لنائب القبطان على %1$@ بقراءة Gmail وCalendar وDrive. يبقى تسجيل الدخول على %1$@.";
 "phoneGoogleSetupStays" = "يحفظ Infinitary سرّ العميل في الأسرار على %1$@. لا يراه نائب القبطان ولا الطاقم أبدًا.";

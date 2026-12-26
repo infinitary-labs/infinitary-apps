@@ -1461,7 +1461,7 @@ export class CrewSessions {
       {
         ...this.facts(runtime),
         jobs: (runtime.clientJobs ?? 0) + (options.hasRunningJobs?.(runtime.id) === true ? 1 : 0),
-        waiting: options.inbox.deliverable(runtime.id, INBOX_ATTEMPT_MAX).length,
+        waiting: options.inbox.hasDeliverable(runtime.id, INBOX_ATTEMPT_MAX) ? 1 : 0,
       },
       true,
     );

@@ -369,9 +369,14 @@ const CUT = "delivered_at = NULL, attempts = MAX(attempts - 1, 0), cuts = cuts +
  * steer, an unstick or a move answers the hold: a turn on it could run what
  * crashed the app again (docs/inbox.md, "A turn the app stops under twice").
  * The rows that held it carry the hold; this keeps the later ones with them.
+ *
+ * It binds the recipient itself, so a read passes the recipient twice: named
+ * from the outer row, the hold was looked up again for every row, each time
+ * through the whole lane, and a lane of 13,000 leftovers held the main thread
+ * for over ten seconds at each idle-client look.
  */
 // i18n-exempt: SQL, never shown
-const NOT_CRASH_HELD = `NOT EXISTS (SELECT 1 FROM inbox held WHERE held.recipient = inbox.recipient
+const NOT_CRASH_HELD = `NOT EXISTS (SELECT 1 FROM inbox held WHERE held.recipient = ?
   AND held.stuck_crashes IS NOT NULL AND held.stuck_at IS NOT NULL
   AND held.delivered_at IS NULL AND held.escalated_at IS NULL)`;
 
@@ -703,6 +708,7 @@ export class InboxStore {
          ORDER BY id LIMIT ?`,
       )
       .all(
+        recipient,
         recipient,
         now,
         ...(options.maxAttempts !== undefined ? [options.maxAttempts] : []),
@@ -1074,7 +1080,7 @@ export class InboxStore {
              WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
                AND ${NOT_CRASH_HELD} AND attempts < ?
              ORDER BY id`,
-          ).all(recipient, maxAttempts)
+          ).all(recipient, recipient, maxAttempts)
         : prepared(
             this.db,
             // i18n-exempt: SQL, never shown
@@ -1083,12 +1089,30 @@ export class InboxStore {
                AND ${NOT_CRASH_HELD} AND attempts < ?
                AND MAX(created_at, COALESCE(last_attempt_at, 0), COALESCE(next_attempt_at, 0)) > ?
              ORDER BY id`,
-          ).all(recipient, maxAttempts, since);
+          ).all(recipient, recipient, maxAttempts, since);
     if (!rows.length && since !== undefined) {
       empty.since = since;
       empty.maxAttempts = maxAttempts;
     }
     return (rows as Row[]).map(fromRow);
+  }
+
+  /**
+   * Whether the lane holds any guidance `deliverable` lists, without reading
+   * the rows: the idle-client look asks it of every waiting crewmate at each
+   * look, and a lane can hold thousands.
+   */
+  hasDeliverable(recipient: string, maxAttempts: number): boolean {
+    return (
+      prepared(
+        this.db,
+        // i18n-exempt: SQL, never shown
+        `SELECT 1 FROM inbox
+         WHERE recipient = ? AND delivered_at IS NULL AND escalated_at IS NULL AND stuck_at IS NULL
+           AND ${NOT_CRASH_HELD} AND attempts < ?
+         LIMIT 1`,
+      ).get(recipient, recipient, maxAttempts) !== undefined
+    );
   }
 
   /**

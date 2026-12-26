@@ -27,8 +27,8 @@ export type WatchHeard = {
  * (`watchHere`) and a worker thread (`WatchThread`) run, so the two open
  * the same watches with the same folders skipped.
  *
- * The skip goes through `fs.watch`'s own `ignore`, never a filter after an
- * event: Node's recursive watch on Linux lists and tracks every entry under
+ * The skip goes through the watch's own `ignore`, never a filter here after
+ * an event: Node's recursive watch on Linux lists and tracks every entry under
  * its folder, so a task's temporary folder filled with packages costs the
  * watch for each of them, and their removal costs it the whole list for
  * each entry removed (#1697). An ignored folder is never entered.

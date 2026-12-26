@@ -61,9 +61,11 @@ export function handServedFacts(
 /** What each fact's slot holds after one of its session's events. */
 export function hearServedFacts(task: TaskRuntime, event: SessionEvent): void {
   for (const name of SERVED_NAMES) {
+    if (name === "directions") continue;
     const slot = SERVED_FACTS[name].held;
     task[slot] = heardDirections(task[slot], event);
   }
+  task.directions = heardDirections(task.directions, event);
   task.heldReview = heardDirections(task.heldReview, event);
 }
 

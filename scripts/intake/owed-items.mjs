@@ -81,7 +81,8 @@ const issueOf = (comment) => Number(String(comment.issue_url ?? comment.issue ??
  * whether GitHub's side hands over; `news`, items a finished step has something to say on, with when;
  * and `waiting`, items a live waiting task carries. Then an issue GitHub handed over is listed
  * until a waiting task carries it and again on news, on `unanswered` news whatever the crew replied
- * since, and, while GitHub hands over, an unlabeled one only once GitHub left it for `LOCAL_AFTER`; one labeled `pr-welcome`, which GitHub never takes, at once.
+ * since, and, while GitHub hands over, an unlabeled one only once GitHub left it for `LOCAL_AFTER`;
+ * one labeled `pr-welcome`, which GitHub never takes, at once.
  */
 export function owedItems({
   since = null,

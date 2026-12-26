@@ -37,7 +37,7 @@ function showable(found: FoundDetail): string {
   return out + found.text.slice(at);
 }
 
-/** The details found across texts, one entry per kind and words, with how often each appears. */
+/** The details found across texts, one entry per `detailId`, with how often each appears. */
 export function detailsIn(
   finder: PrivateDetailFinder,
   texts: Iterable<string>,

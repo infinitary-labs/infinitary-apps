@@ -554,7 +554,8 @@ A PDF's embedded fonts load through `FontFace` from its own bytes, which the pol
 - Host: `<iframe sandbox="allow-scripts">`, never `allow-same-origin`.
   The frame runs with an opaque origin: no DOM access to the parent, no `window.infinitary` bridge, no storage, no cookies.
 - Focus: every frame's `allow` (`FRAME_ALLOW`) also carries `focus-without-user-activation 'none'`, which Chromium honours because the main process turns on `BlockingFocusWithoutUserActivation` (`docs/ui-plugins.md`, "Focus and the frames").
-  A script cannot take focus from the main message, so the captain's typing cannot be pulled into a frame.
+  There, a script cannot take focus from the main message, so the captain's typing cannot be pulled into a frame.
+  Some browsers a person pairs do not honour the rule; `docs/browser-door.md`, "Frames", names them and what that allows.
   Chromium lets a frame's script take focus for about five seconds after the captain's own click or key inside it, so the shell spends the page's user activation, which spends every frame's, each time focus comes back to the window's own page, while a frame holds focus each time the pointer moves over the page's own content, and each time it sees focus move from one frame to another (`guardFrameActivation`); `tests/e2e/frame-focus.spec.ts` proves it for the main message and for a panel's field.
   Where the pointer never crossed the page (frames that touch, a pointer already resting on the frame clicked into, Tab from one frame straight into the next), a script may still take focus back in the task right after its frame lost it; the shell then gives focus back to the frame the captain moved to, unless a click or key of the captain's holds the page again by then.
   Residual: on that path, a script that keeps its frame's thread busy until the captain has clicked or typed again, and only then takes focus back, keeps it.

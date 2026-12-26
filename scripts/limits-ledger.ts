@@ -699,6 +699,13 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     },
     MCP_LOOPBACK_PORT_MAX: physical("no port is higher; the refusal names 1024 to 65535"),
   },
+  // A run's settings file names the port devices reach that copy at (issue #853; docs/run.md, "A settings file").
+  "src/main/runSettings.ts": {
+    SETTINGS_PORT_MIN: outside(
+      "a lower port is refused in words naming 1024 to 65535, since only an administrator may listen below 1024; the person names a higher port",
+    ),
+    SETTINGS_PORT_MAX: physical("no port is higher; the refusal names 1024 to 65535"),
+  },
   // A Discord attachment is held whole in the core's memory between Discord and the hand-over folder.
   "src/core/integrations/providers/discord/discordActions.ts": {
     ATTACHMENT_MAX: physical(

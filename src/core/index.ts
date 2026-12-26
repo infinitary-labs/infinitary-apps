@@ -96,6 +96,11 @@ export type CoreOptions = {
    * taken over before the record opens. Absent, nothing is looked for.
    */
   joinWork?: Pick<JoinWorkOptions, "version" | "service" | "log">;
+  /**
+   * The port devices reach this computer at, as the home's settings file
+   * names it (docs/run.md, "A settings file"); absent, `CONNECTION_PORT`.
+   */
+  port?: number;
 };
 
 /**
@@ -217,6 +222,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ...(paused ? { paused } : {}),
     ...(options.progress ? { progress: options.progress } : {}),
     ...(options.accepted ? { accepted: options.accepted } : {}),
+    ...(options.port !== undefined ? { port: options.port } : {}),
   }).catch((caught: unknown) => {
     letCleanupsRun();
     throw caught;

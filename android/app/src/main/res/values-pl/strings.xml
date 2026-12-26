@@ -7006,6 +7006,7 @@
     <string name="riskUndoHigh">trudne: dane nadpisane, wydane lub wysłane na zewnątrz</string>
     <string name="riskUndoLow">wystarczy cofnąć zmianę</string>
     <string name="riskUndoMedium">wymaga kroku: przeniesiono zapisane dane lub ustawienia</string>
+    <string name="runSettingsPort">\"port\" musi być liczbą całkowitą od %2$s do %1$s, na przykład 47633</string>
     <string name="secretsAllowAlways">Zawsze zezwalaj</string>
     <string name="secretsAllowEachTask">Zezwalaj dla każdego zadania</string>
     <string name="secretsAllowOnce">Tylko tym razem</string>

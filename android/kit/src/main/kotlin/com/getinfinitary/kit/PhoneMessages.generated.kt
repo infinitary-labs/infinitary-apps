@@ -5868,6 +5868,7 @@ object PhoneMessages {
     fun `riskUndoHigh`(): String = PhoneWords.format("riskUndoHigh", listOf())
     fun `riskUndoLow`(): String = PhoneWords.format("riskUndoLow", listOf())
     fun `riskUndoMedium`(): String = PhoneWords.format("riskUndoMedium", listOf())
+    fun `runSettingsPort`(`max`: String, `min`: String): String = PhoneWords.format("runSettingsPort", listOf(`max`, `min`))
     fun `secretsAllowAlways`(): String = PhoneWords.format("secretsAllowAlways", listOf())
     fun `secretsAllowEachTask`(): String = PhoneWords.format("secretsAllowEachTask", listOf())
     fun `secretsAllowOnce`(): String = PhoneWords.format("secretsAllowOnce", listOf())

@@ -142,6 +142,28 @@ Wenn du nur einen ersten Offizier haben willst, zieh stattdessen den vorhandenen
 Seine Aufgaben, Karten und Unterhaltung ziehen mit.
 Du meldest dich dort erneut bei deinen Abos an, und [Geheimnisse](/de/secrets/) bleiben auf dem Computer, den er verlässt.
 
+## Eine zweite Kopie auf demselben Computer {#a-second-copy-on-the-same-computer}
+
+Zwei Kopien von Infinitary können auf einem Computer laufen, etwa eine in jedem von zwei Konten, jede mit ihrem eigenen ersten Offizier.
+Das erste erreicht deine Geräte über Port 47623, daher braucht das zweite einen eigenen Port.
+
+1. Schreib im zweiten Konto eine Einstellungsdatei, die seinen Port nennt, etwa `infinitary.json`:
+
+   ```json
+   { "port": 47633 }
+   ```
+
+2. Starte es mit dieser Datei:
+
+   ```sh
+   infinitary start-at-boot --settings infinitary.json
+   ```
+
+3. Lass diesen Port herein, wie in [Schritt 3](#3-let-your-other-computer-in), mit 47633 statt 47623.
+
+Seine Links nennen dann Port 47633, sodass die Geräte, die du mit dem zweiten verbindest, es erreichen und nie das erste.
+Um die beiden auseinanderzuhalten, [benenne](/de/your-other-computers/#rename-a-computer) jedes in seiner eigenen Zeile um.
+
 ## Aktualisieren {#update-it}
 
 Installier das neue Paket genauso wie in Schritt 1.

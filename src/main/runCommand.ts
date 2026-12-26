@@ -70,7 +70,9 @@ export function runOptions(args: readonly string[]): RunOptions | null {
  * its core starts (docs/run.md): the core awaits the same one answer
  * (`captureLoginPath`), so a shell whose startup files take a while to
  * answer no longer holds the first mate's start. A run with a settings file
- * asks no shell, and words that end the run with its usage ask nothing.
+ * asks no shell here: one whose file names `path` asks none at all, and one
+ * whose file names only `port` asks as its core starts (`captureLoginPath`).
+ * Words that end the run with its usage ask nothing.
  * Answers whether it asked.
  */
 export function askLoginShellEarly(
@@ -94,8 +96,8 @@ export const RUN_WORDS = {
   usage: [
     "Usage: infinitary run [--settings <file>]",
     "Starts Infinitary here with no window, until it is stopped.",
-    "With --settings, programs are found in the folders the file lists, and no login shell is asked:",
-    '  { "path": ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"] }',
+    "With --settings, the file names the folders where programs are, so no login shell is asked, or the port devices reach this copy at, or both:",
+    '  { "path": ["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"], "port": 47633 }',
   ],
   alreadyOpen: ["Infinitary is already open here, as this user.", "Quit it, then run this again."],
   handOver: [

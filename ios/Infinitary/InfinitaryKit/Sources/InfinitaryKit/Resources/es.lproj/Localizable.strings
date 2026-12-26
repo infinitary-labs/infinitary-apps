@@ -5635,6 +5635,7 @@
 "riskUndoHigh" = "difícil: datos reescritos, publicados o enviados fuera";
 "riskUndoLow" = "se revierte y listo";
 "riskUndoMedium" = "requiere un paso: datos o ajustes guardados movidos";
+"runSettingsPort" = "\"port\" debe ser un número entero de %2$@ a %1$@, como 47633";
 "secretsAllowAlways" = "Permitir siempre";
 "secretsAllowEachTask" = "Permitir para cada tarea";
 "secretsAllowOnce" = "Solo esta vez";

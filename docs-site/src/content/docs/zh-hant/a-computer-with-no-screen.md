@@ -142,6 +142,28 @@ infinitary link
 它的任務、卡片和對話都會跟著過去。
 你要在那裡重新登入你的訂閱方案，而[機密](/zh-hant/secrets/)會留在它離開的那台電腦上。
 
+## 同一台電腦上的第二份副本 {#a-second-copy-on-the-same-computer}
+
+一台電腦上可以執行兩份 Infinitary，例如兩個帳號各一份，各有自己的大副。
+第一個透過連接埠 47623 連到你的裝置，所以第二個需要自己的連接埠。
+
+1. 在第二個帳號裡，寫一個指明連接埠的設定檔，例如 `infinitary.json`：
+
+   ```json
+   { "port": 47633 }
+   ```
+
+2. 用這個檔案啟動它：
+
+   ```sh
+   infinitary start-at-boot --settings infinitary.json
+   ```
+
+3. 像[第 3 步](#3-let-your-other-computer-in)那樣允許這個連接埠，用 47633 代替 47623。
+
+這樣它的連結會寫明連接埠 47633，你加入第二個的裝置只會連到它，不會連到第一個。
+為了區分兩者，請在各自的那一列[重新命名](/zh-hant/your-other-computers/#rename-a-computer)。
+
 ## 更新 {#update-it}
 
 用和第 1 步相同的方式安裝新的套件。

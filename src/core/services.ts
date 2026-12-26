@@ -513,6 +513,7 @@ async function buildServices(
   // The home's devices, each named where they are taken apart below (docs/devices.md).
   const homeDevices = await startHomeDevices({
     ownName: sourceComputer,
+    ...(options.port !== undefined ? { port: options.port } : {}),
     host,
     paths,
     standIns,

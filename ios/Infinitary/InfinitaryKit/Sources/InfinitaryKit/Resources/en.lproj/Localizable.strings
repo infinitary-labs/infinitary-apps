@@ -5635,6 +5635,7 @@
 "riskUndoHigh" = "hard: data rewritten, released or sent outside";
 "riskUndoLow" = "revert and done";
 "riskUndoMedium" = "needs a step: saved data or settings moved";
+"runSettingsPort" = "\"port\" must be a whole number from %2$@ to %1$@, such as 47633";
 "secretsAllowAlways" = "Always allow";
 "secretsAllowEachTask" = "Allow for each task";
 "secretsAllowOnce" = "Only this time";

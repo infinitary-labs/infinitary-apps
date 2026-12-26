@@ -5635,6 +5635,7 @@
 "riskUndoHigh" = "어려움: 데이터가 다시 쓰이거나 릴리스되거나 밖으로 보내짐";
 "riskUndoLow" = "되돌리면 끝";
 "riskUndoMedium" = "단계가 필요: 저장된 데이터나 설정이 옮겨짐";
+"runSettingsPort" = "\"port\"는 %2$@부터 %1$@까지의 정수여야 해요(예: 47633)";
 "secretsAllowAlways" = "항상 허용";
 "secretsAllowEachTask" = "각 작업에 허용";
 "secretsAllowOnce" = "이번만";

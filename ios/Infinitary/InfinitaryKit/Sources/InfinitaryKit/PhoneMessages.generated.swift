@@ -5868,6 +5868,7 @@ public enum PhoneMessages {
     public static func `riskUndoHigh`() -> String { PhoneWords.format("riskUndoHigh", []) }
     public static func `riskUndoLow`() -> String { PhoneWords.format("riskUndoLow", []) }
     public static func `riskUndoMedium`() -> String { PhoneWords.format("riskUndoMedium", []) }
+    public static func `runSettingsPort`(`max`: String, `min`: String) -> String { PhoneWords.format("runSettingsPort", [`max`, `min`]) }
     public static func `secretsAllowAlways`() -> String { PhoneWords.format("secretsAllowAlways", []) }
     public static func `secretsAllowEachTask`() -> String { PhoneWords.format("secretsAllowEachTask", []) }
     public static func `secretsAllowOnce`() -> String { PhoneWords.format("secretsAllowOnce", []) }
@@ -15981,6 +15982,7 @@ extension PhoneWords {
         "riskUndoHigh": [],
         "riskUndoLow": [],
         "riskUndoMedium": [],
+        "runSettingsPort": ["max", "min"],
         "secretsAllowAlways": [],
         "secretsAllowEachTask": [],
         "secretsAllowOnce": [],

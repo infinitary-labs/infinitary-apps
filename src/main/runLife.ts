@@ -103,6 +103,8 @@ export class RunLife {
   exitCode = 0;
   /** What the run ends with once its core stopped: its reason, its code and its last lines. */
   end: RunEnd = { reason: "quit", exitCode: 0, lines: [RUN_WORDS.stopped] };
+  /** The port devices reach this run at, when its settings file names one (`hold`). */
+  port: number | undefined;
   private endedUpdated = false;
   /**
    * The agent that started this run (`startedByAgent`), by its label and where its files are, read
@@ -251,15 +253,17 @@ export class RunLife {
     // Noted first, so a launch refused the lock meanwhile reads a run here (`lockHolderKind`).
     if (privacy?.temp) await clearPrivateTemp(privacy.temp);
     // A settings file names where programs are, so no shell is asked
-    // before the core starts (./runSettings.ts); one it cannot use ends
-    // the run, kept as its last stop for status to read.
+    // before the core starts, and the port devices reach this run at
+    // (./runSettings.ts); one it cannot use ends the run, kept as its last
+    // stop for status to read.
     if (options.settings !== undefined) {
       const reading = readRunSettings(options.settings);
       if (!reading.ok) {
         endRun(RUN_SETTINGS_EXIT, RUN_WORDS.settings(reading.file, reading.reason));
         return false;
       }
-      configureSettingsPath(reading.settings.path);
+      if (reading.settings.path) configureSettingsPath(reading.settings.path);
+      this.port = reading.settings.port;
     }
     keepServerUnpaused(app.whenReady());
     // Electron quits on the first of these; a module loaded later that

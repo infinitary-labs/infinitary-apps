@@ -7006,6 +7006,7 @@
     <string name="riskUndoHigh">obtížné: data přepsána, vydána nebo odeslána ven</string>
     <string name="riskUndoLow">stačí vrátit a hotovo</string>
     <string name="riskUndoMedium">vyžaduje krok: přesunutá uložená data nebo nastavení</string>
+    <string name="runSettingsPort">\"port\" musí být celé číslo od %2$s do %1$s, například 47633</string>
     <string name="secretsAllowAlways">Vždy povolit</string>
     <string name="secretsAllowEachTask">Povolit pro každý úkol</string>
     <string name="secretsAllowOnce">Jen tentokrát</string>

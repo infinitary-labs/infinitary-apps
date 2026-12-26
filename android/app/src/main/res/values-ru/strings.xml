@@ -7006,6 +7006,7 @@
     <string name="riskUndoHigh">сложно: данные перезаписаны, выпущены в релизе или отправлены наружу</string>
     <string name="riskUndoLow">откатить, и готово</string>
     <string name="riskUndoMedium">нужен шаг: перенос сохранённых данных или настроек</string>
+    <string name="runSettingsPort">\"port\" должен быть целым числом от %2$s до %1$s, например 47633</string>
     <string name="secretsAllowAlways">Разрешать всегда</string>
     <string name="secretsAllowEachTask">Разрешить для каждой задачи</string>
     <string name="secretsAllowOnce">Только в этот раз</string>

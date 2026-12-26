@@ -5635,6 +5635,7 @@
 "riskUndoHigh" = "trudne: dane nadpisane, wydane lub wysłane na zewnątrz";
 "riskUndoLow" = "wystarczy cofnąć zmianę";
 "riskUndoMedium" = "wymaga kroku: przeniesiono zapisane dane lub ustawienia";
+"runSettingsPort" = "\"port\" musi być liczbą całkowitą od %2$@ do %1$@, na przykład 47633";
 "secretsAllowAlways" = "Zawsze zezwalaj";
 "secretsAllowEachTask" = "Zezwalaj dla każdego zadania";
 "secretsAllowOnce" = "Tylko tym razem";

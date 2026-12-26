@@ -142,6 +142,28 @@ Pour n’avoir qu’un seul second, déplacez plutôt celui que vous avez vers l
 Ses tâches, ses cartes et sa conversation le suivent.
 Vous vous reconnectez là-bas à vos abonnements, et les [Secrets](/fr/secrets/) restent sur l’ordinateur qu’il quitte.
 
+## Une deuxième copie sur le même ordinateur {#a-second-copy-on-the-same-computer}
+
+Deux copies d’Infinitary peuvent tourner sur un ordinateur, par exemple une dans chacun de deux comptes, chacune avec son propre second.
+Le premier joint vos appareils sur le port 47623, donc le deuxième a besoin d’un port à lui.
+
+1. Dans le deuxième compte, écrivez un fichier de réglages qui nomme son port, par exemple `infinitary.json` :
+
+   ```json
+   { "port": 47633 }
+   ```
+
+2. Démarrez-le avec ce fichier :
+
+   ```sh
+   infinitary start-at-boot --settings infinitary.json
+   ```
+
+3. Laissez entrer ce port, comme à l’[étape 3](#3-let-your-other-computer-in), avec 47633 à la place de 47623.
+
+Ses liens nomment alors le port 47633, donc les appareils que vous reliez au deuxième le joignent, jamais le premier.
+Pour les distinguer, [renommez](/fr/your-other-computers/#rename-a-computer) chacun sur sa propre ligne.
+
 ## Le mettre à jour {#update-it}
 
 Installez le nouveau paquet de la même façon qu’à l’étape 1.

@@ -5635,6 +5635,7 @@
 "riskUndoHigh" = "صعب: أُعيدت كتابة بيانات، أو أُصدرت، أو أُرسلت إلى الخارج";
 "riskUndoLow" = "يُلغى التغيير وينتهي الأمر";
 "riskUndoMedium" = "يحتاج خطوة: نُقلت بيانات أو إعدادات محفوظة";
+"runSettingsPort" = "يجب أن يكون \"port\" عددًا صحيحًا من %2$@ إلى %1$@، مثل 47633";
 "secretsAllowAlways" = "السماح دائمًا";
 "secretsAllowEachTask" = "السماح لكل مهمة";
 "secretsAllowOnce" = "هذه المرة فقط";

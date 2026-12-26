@@ -5635,6 +5635,7 @@
 "riskUndoHigh" = "困难：数据被改写、已发布或已发送到外部";
 "riskUndoLow" = "还原即可";
 "riskUndoMedium" = "需要一步操作：已保存的数据或设置被移动";
+"runSettingsPort" = "\"port\" 必须是 %2$@ 到 %1$@ 之间的整数，例如 47633";
 "secretsAllowAlways" = "始终允许";
 "secretsAllowEachTask" = "在各自任务中允许";
 "secretsAllowOnce" = "仅此一次";

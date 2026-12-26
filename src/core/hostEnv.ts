@@ -24,9 +24,11 @@ import { readWindowsSavedPath } from "./windowsSavedPath";
  * wait) answers; when both miss, the process path stands alone. The
  * outcome is recorded once (`loginPathCapture`, plus one log line).
  *
- * A run started with a settings file (`<app> run --settings`, docs/run.md)
- * names its folders instead (`configureSettingsPath`): then no shell is
- * asked at all, since nobody may be logged in to answer.
+ * A run started with a settings file that names `path` (`<app> run
+ * --settings`, docs/run.md) names its folders instead
+ * (`configureSettingsPath`): then no shell is asked at all, since nobody may
+ * be logged in to answer. A file that names only `port` leaves the shell to
+ * be asked as here.
  *
  * Windows has no such shell to ask. There a program sees the folders that
  * were saved in its `Path` when it started, and an installer that adds one

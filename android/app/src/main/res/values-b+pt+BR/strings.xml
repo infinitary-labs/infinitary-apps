@@ -6778,6 +6778,7 @@
     <string name="riskUndoHigh">difícil: dados reescritos, publicados ou enviados para fora</string>
     <string name="riskUndoLow">reverter e pronto</string>
     <string name="riskUndoMedium">exige um passo: dados ou ajustes salvos foram movidos</string>
+    <string name="runSettingsPort">\"port\" deve ser um número inteiro de %2$s a %1$s, como 47633</string>
     <string name="secretsAllowAlways">Sempre permitir</string>
     <string name="secretsAllowEachTask">Permitir em cada tarefa</string>
     <string name="secretsAllowOnce">Só desta vez</string>

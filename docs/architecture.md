@@ -1134,7 +1134,14 @@ The two seams between them:
 A Dock- or Finder-launched app inherits launchd's search path (on a stock Mac only `/usr/bin:/bin:/usr/sbin:/sbin`), so the core asks the person's own shell once per process at boot (`captureLoginPath`, awaited in `createServices` before anything can dispatch): `$SHELL -ilc` with the answer read between unique marks, because nvm and most version managers live in the interactive startup file; `-lc` asked beside it as the fallback; the process path alone when both miss (timeout, failure, unreadable output), recorded once as a typed value (`loginPathCapture()`) and one log line.
 The merged search path keeps whatever the launcher added that the shell lacks first (a terminal's tweak, a test's stand-in), then the shell's own order, then the installer directories (`installerDirs`, `src/core/userBin.ts`).
 Windows has no such shell: there the merge takes Windows' saved `Path` in the shell's place, read again in-process at most every two seconds (`windowsSavedPath.ts`), so a program an installer adds to the saved `Path` while the app runs is found by the next spawn (`docs/windows.md`, "Programs installed while the app runs").
-A run started with a settings file (`<app> run --settings <file>`, `docs/run.md`, "A settings file") asks no shell at all: the file's folders stand in for the shell's answer (`configureSettingsPath`, set before the core starts), the search path is those folders in the file's order and then the process path, with no installer directories, and Claude's locator skips its login-shell rung.
+A run started with a settings file that names `path` (`<app> run --settings <file>`,
+`docs/run.md`,
+"A settings file") asks no shell at all:
+the file's folders stand in for the shell's answer (`configureSettingsPath`,
+set before the core starts),
+the search path is those folders in the file's order and then the process path,
+with no installer directories,
+and Claude's locator skips its login-shell rung.
 Every spawn site builds on it: crewmate shell jobs, pnpm installs, host git, and Claude's client (`claudeEnvFor`) - so the shells that client runs for a crewmate see it too.
 Nothing that chooses a git repository is inherited: `hostEnv` drops `GIT_DIR` and the other variables git itself clears when it moves into another repository (`REPOSITORY_GIT_VARIABLES`), keeping git's `-c` settings, and a caller that wants one, such as a scratch index, names it in `extra`.
 So an app started from a `git bisect run` step, a hook or a `rebase --exec` in a linked working copy, where git sets `GIT_DIR`, still commits only in its own folders, and a crewmate's git answers for its own working copy.
@@ -1260,7 +1267,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 - Every child the core starts - crewmate shell jobs, pnpm installs, host git, and Claude's client (and the shells it runs) - gets its environment from ONE place, `hostEnv()` (`src/core/hostEnv.ts`, `docs/architecture.md` §17): a Dock- or Finder-launched app inherits only `/usr/bin:/bin:/usr/sbin:/sbin`, so the core asks `$SHELL -ilc` once at boot (nvm lives in `.zshrc`; `-lc` is the fallback, then the process path) and merges the answer behind anything the launcher planted on PATH, so a test's stand-in still wins.
   Never spawn with `process.env` or re-ask the shell per spawn.
   `resolveClaudeExecutable` searches that path, then the installer directories, then its own bounded login-shell rung.
-  A run started with a settings file asks no shell at all: its folders, then the process path (`configureSettingsPath`, `docs/run.md` "A settings file").
+  A run started with a settings file that names `path` asks no shell at all: its folders, then the process path (`configureSettingsPath`, `docs/run.md` "A settings file").
   `tests/e2e/login-search-path.spec.ts` is the binding test.
   The same `hostEnv()` carries git's environment once the composition root opens the git endpoint (`openGitRoute`): no terminal prompts, each signed-in host mapped onto the endpoint, and its credential helpers emptied so only the app's sign-in, added by the endpoint, ever answers for it - `hostEnv.gitSignIn.test.ts` proves it with real git.
   The app brings its OWN git (git integration phase 2, `docs/forge.md` "The app's own git"): `pnpm install` vendors dugite-native's git for both Mac architectures into gitignored `vendor/git/` (`scripts/ensure-bundled-git.ts`, pinned by the `dugite` version; dugite's own postinstall is off), host git runs it by path (`workspace/bundledGit.ts`, `git.ts`) and `hostEnv` puts `git-bin/` (one compiled `git` launcher that runs it, built for both chips into `vendor/git-bin/` by `scripts/build-git-launcher.ts`) first on every child's path; `INFINITARY_SYSTEM_GIT=1` falls back to the system git in dev/e2e, and `tests/e2e/app-git.spec.ts` is the binding test.

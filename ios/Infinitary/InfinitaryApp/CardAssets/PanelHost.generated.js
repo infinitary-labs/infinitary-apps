@@ -179366,6 +179366,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `needs a step: saved data or settings moved`;
   }
+  function runSettingsPort(input2) {
+    const max = input2.max;
+    const min = input2.min;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجب أن يكون "port" عددًا صحيحًا من ${min} إلى ${max}، مثل 47633`;
+      case "cs":
+        return `"port" musí být celé číslo od ${min} do ${max}, například 47633`;
+      case "de":
+        return `"port" muss eine ganze Zahl von ${min} bis ${max} sein, etwa 47633`;
+      case "es":
+        return `"port" debe ser un número entero de ${min} a ${max}, como 47633`;
+      case "fr":
+        return `"port" doit être un nombre entier de ${min} à ${max}, par exemple 47633`;
+      case "ja":
+        return `"port" は ${min} から ${max} までの整数にしてください（例: 47633）`;
+      case "ko":
+        return `"port"는 ${min}부터 ${max}까지의 정수여야 해요(예: 47633)`;
+      case "pl":
+        return `"port" musi być liczbą całkowitą od ${min} do ${max}, na przykład 47633`;
+      case "pt-BR":
+        return `"port" deve ser um número inteiro de ${min} a ${max}, como 47633`;
+      case "ru":
+        return `"port" должен быть целым числом от ${min} до ${max}, например 47633`;
+      case "vi":
+        return `"port" phải là một số nguyên từ ${min} đến ${max}, chẳng hạn 47633`;
+      case "zh-Hans":
+        return `"port" 必须是 ${min} 到 ${max} 之间的整数，例如 47633`;
+      case "zh-Hant":
+        return `"port" 必須是 ${min} 到 ${max} 之間的整數，例如 47633`;
+      case "en-XA":
+        return `["þöŕţ" ɱûšţ ƀé á ŵĥöļé ñûɱƀéŕ ƒŕöɱ ${min} ţö ${max}, šûçĥ áš 47633 ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮"port" must be a whole number from ‬${min}‮ to ‬${max}‮, such as 47633‬`;
+    }
+    return `"port" must be a whole number from ${min} to ${max}, such as 47633`;
+  }
   function secretsAllowAlways() {
     switch (currentLanguage()) {
       case "ar":
@@ -346421,6 +346458,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     riskUndoHigh,
     riskUndoLow,
     riskUndoMedium,
+    runSettingsPort,
     secretsAllowAlways,
     secretsAllowEachTask,
     secretsAllowOnce,
@@ -355118,6 +355156,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "riskUndoHigh": [],
     "riskUndoLow": [],
     "riskUndoMedium": [],
+    "runSettingsPort": ["max", "min"],
     "secretsAllowAlways": [],
     "secretsAllowEachTask": [],
     "secretsAllowOnce": [],

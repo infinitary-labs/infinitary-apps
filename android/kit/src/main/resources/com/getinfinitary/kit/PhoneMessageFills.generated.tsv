@@ -6017,13 +6017,20 @@ secretsGiveConfirm
 secretsGiveConnection		
 secretsGiveFailed	connection,name	
 secretsGiveForgetHolds	connections	
+secretsGiveGoesTo		
 secretsGiveKeep		
 secretsGiveNoAllow		
 secretsGiveNoAllowUpdate		
+secretsGivePlaceFailed	connection,name	
+secretsGivePlaceKeep		
+secretsGivePlaceReplacesValue	field	
+secretsGivePlaceUsedValue		
 secretsGiveReplaces		
 secretsGiveReplacesValue	variable	
 secretsGiveSavedHeld	connections	
 secretsGiveSavedUpdated	connections	
+secretsGiveSentTo		
+secretsGiveSetTo		
 secretsGiveStays		
 secretsGiveStaysActions	actions	
 secretsGiveStaysChanges		
@@ -6513,6 +6520,10 @@ settingsCrewActionsDescription
 settingsCrewActionsFull		
 settingsCrewActionsFullDoes		
 settingsCrewActionsRunsAs	mode	
+settingsCustomApiKeptLabel	name	
+settingsCustomApiUseOperation	name	
+settingsCustomApiUseReason	name	
+settingsCustomApiUseResult		
 settingsDecisionUseActionReviewDoes		
 settingsDecisionUseActionReviewName		
 settingsDecisionUseActionReviewReads		
@@ -8463,6 +8474,7 @@ settingsSecretsFinishFormOrChange
 settingsSecretsForgetRemovesThere	mac	
 settingsSecretsForgottenThere	mac	
 settingsSecretsHistoryExported		
+settingsSecretsKeptCustomApi		
 settingsSecretsKeptDecisionModels		
 settingsSecretsKeptForProgram		
 settingsSecretsKeptLeftOver		

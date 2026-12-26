@@ -1,5 +1,6 @@
 import { ACCOUNT_LABEL_MAX, type AccountView, standingCutOff } from "@shared/accounts";
 import type { AccountBudget } from "@shared/budget";
+import { isCustomApiProvider } from "@shared/customApi";
 import { hereAs } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import { CLAUDE_PROVIDER_ID, isOneActiveProvider } from "@shared/providers";
@@ -481,6 +482,7 @@ export function AccountRow({
       <div
         className="fm-subs-row"
         data-account-row={account.id}
+        data-custom-api-row={isCustomApiProvider(account.providerId) ? "" : undefined}
         data-row-kind={view.kind}
         data-hold={standingCutOff(account, Date.now())?.class}
         data-paused={account.enabled ? undefined : "true"}

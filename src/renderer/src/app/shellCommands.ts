@@ -838,6 +838,11 @@ export function openLiveVoiceKey(): void {
   openSettingsAt("subscriptions", LIVE_VOICE_KEY_MENU);
 }
 
+/** Settings → Intelligence at the first custom API connection's menu, from a kept key on Secrets. */
+export function openCustomApis(): void {
+  openSettingsAt("subscriptions", '[data-custom-api-row] [aria-haspopup="menu"]');
+}
+
 /**
  * Every way to call the first mate ends here, so none starts a call beside a
  * recording, whose own key the call would take. With no live voice model

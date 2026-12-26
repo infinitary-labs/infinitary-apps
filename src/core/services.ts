@@ -671,6 +671,9 @@ async function buildServices(
   // Secrets is built after the crew it raises cards through, so these keys reach it late.
   const secretKeys = lateSecretKeys(() => host.secrets !== undefined);
   const integrationKeys = usageRoutes.keys(secretKeys.keys);
+  vault.keepCustomKeysIn(integrationKeys, (draftId) =>
+    computerPort.at(null).signIns.custom.save(draftId, false),
+  );
   // The home's action gate, built once the decision models exist below.
   let actionGate: ActionGate;
   // Integrations (docs/integrations.md): every binding, the inbox and the asks.

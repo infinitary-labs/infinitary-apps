@@ -220,7 +220,14 @@ const SIGN_INS_FILE = "mcp-sign-ins.json";
  * for an app the server registers itself.
  */
 const OWN_APPS_FILE = "mcp-sign-in-apps.json";
-const ownAppsSchema = z.object({ servers: z.array(z.string().min(1).max(48)) }).strict();
+const markedSchema = z.object({ servers: z.array(z.string().min(1).max(48)) }).strict();
+/**
+ * The sign-ins whose app's secret is kept as itself, by server id, where one
+ * shown with HTTP Basic was otherwise kept encoded with its id: a file of its
+ * own, as `OWN_APPS_FILE` is. A build that does not know it sends such a
+ * secret unencoded, is refused, and asks for the sign-in again.
+ */
+const RAW_KEYS_FILE = "mcp-sign-in-raw-keys.json";
 /**
  * Who each sign-in is at its service, by server id, where the binding knows
  * how to ask (X's @handle): a file of its own, as `OWN_APPS_FILE` is, so a
@@ -275,6 +282,8 @@ export type McpSavedSignIn = z.infer<typeof signInSchema> & {
    * Kept in `OWN_APPS_FILE`, never in `SIGN_INS_FILE`.
    */
   ownApp?: true;
+  /** `clientKey` keeps the app's secret itself (`RAW_KEYS_FILE`), so the kept secret it came from can replace it. */
+  rawKey?: true;
   /**
    * Who signed in, as the service names them (X's @handle), read once at
    * the sign-in. Kept in `ACCOUNTS_FILE`, never in `SIGN_INS_FILE`.
@@ -292,9 +301,7 @@ function withoutOverlongScope(value: unknown): unknown {
   return rest;
 }
 
-function storedSignIn(
-  signIn: Omit<McpSavedSignIn, "ownApp" | "account">,
-): Omit<McpSavedSignIn, "ownApp" | "account"> {
+function storedSignIn(signIn: z.infer<typeof signInSchema>): z.infer<typeof signInSchema> {
   if (signIn.scope === undefined || signIn.scope.length <= SCOPE_MAX) return signIn;
   const { scope: _over, ...rest } = signIn;
   return rest;
@@ -366,13 +373,15 @@ export class McpSignInStore {
       console.warn(UNREADABLE);
       return undefined;
     }
-    const marked = this.readOwnApps();
+    const marked = this.readMarked(OWN_APPS_FILE);
+    const rawKeys = this.readMarked(RAW_KEYS_FILE);
     const accounts = this.readAccounts();
     return kept.map((signIn) => {
       const account = accounts.get(signIn.id);
       return {
         ...signIn,
         ...(marked.has(signIn.id) ? { ownApp: true as const } : {}),
+        ...(rawKeys.has(signIn.id) ? { rawKey: true as const } : {}),
         ...(account ? { account } : {}),
       };
     });
@@ -389,10 +398,10 @@ export class McpSignInStore {
     }
   }
 
-  private readOwnApps(): Set<string> {
+  private readMarked(file: string): Set<string> {
     try {
-      const raw = readFileSync(join(this.root, OWN_APPS_FILE), "utf8");
-      return new Set(ownAppsSchema.parse(JSON.parse(raw)).servers);
+      const raw = readFileSync(join(this.root, file), "utf8");
+      return new Set(markedSchema.parse(JSON.parse(raw)).servers);
     } catch {
       return new Set();
     }
@@ -405,18 +414,23 @@ export class McpSignInStore {
    */
   write(signIns: readonly McpSavedSignIn[]): void {
     mkdirSync(this.root, { recursive: true, mode: 0o700 });
-    const marked = signIns.filter((signIn) => signIn.ownApp).map((signIn) => signIn.id);
     const accounts = signIns.flatMap((signIn) =>
       signIn.account ? [{ id: signIn.id, account: signIn.account }] : [],
     );
     this.writeWhole(SIGN_INS_FILE, {
       signIns: [
-        ...signIns.map(({ ownApp: _mark, account: _account, ...signIn }) => storedSignIn(signIn)),
+        ...signIns.map(({ ownApp: _mark, rawKey: _raw, account: _account, ...signIn }) =>
+          storedSignIn(signIn),
+        ),
         ...this.unread,
       ],
     });
-    if (marked.length > 0) this.writeWhole(OWN_APPS_FILE, { servers: marked });
-    else rmSync(join(this.root, OWN_APPS_FILE), { force: true });
+    for (const [file, marked] of [
+      [OWN_APPS_FILE, signIns.filter((signIn) => signIn.ownApp)],
+      [RAW_KEYS_FILE, signIns.filter((signIn) => signIn.rawKey)],
+    ] as const)
+      if (marked.length > 0) this.writeWhole(file, { servers: marked.map((signIn) => signIn.id) });
+      else rmSync(join(this.root, file), { force: true });
     if (accounts.length > 0) this.writeWhole(ACCOUNTS_FILE, { accounts });
     else rmSync(join(this.root, ACCOUNTS_FILE), { force: true });
   }

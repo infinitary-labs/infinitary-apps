@@ -58,11 +58,11 @@ import {
 } from "../accounts/credentialHealth";
 import type { AppPaths } from "../paths";
 import type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
-import { type CustomApiSecrets, startCustomApiKeys } from "./customApiKeys";
 import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { OPENAI_VOICE_MISSES, type OpenAiVoiceMiss } from "./customApiAccounts";
+import { type CustomApiSecrets, startCustomApiKeys } from "./customApiKeys";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
@@ -487,16 +487,12 @@ export class AccountVault {
    * Keeps the keys given from Secrets there and takes further ones
    * (`customApiKeys.ts`); `save` is Settings' own save of a checked draft.
    */
-  keepCustomKeysIn(
-    keys: CustomApiSecrets,
-    save: (draftId: string) => Promise<unknown>,
-  ): void {
+  keepCustomKeysIn(keys: CustomApiSecrets, save: (draftId: string) => Promise<unknown>): void {
     startCustomApiKeys({
       keys,
       save,
       custom: this.pi.custom,
-      accounts: () =>
-        this.list().filter((account) => isCustomApiProvider(account.providerId)),
+      accounts: () => this.list().filter((account) => isCustomApiProvider(account.providerId)),
       unread: () => this.registryUnread,
     });
   }

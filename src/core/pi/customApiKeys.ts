@@ -159,8 +159,8 @@ function place(deps: CustomApiKeysDeps): KeyPlace {
       adds: false,
       replaces: field ? Boolean(header) : facts.hasKey,
       details: [
-        { name: m.settingsCustomApiGiveAddress(), value: facts.baseUrl },
-        { name: m.settingsCustomApiGiveModels(), value: facts.models.join(", ") },
+        { name: m.accountsCustomApiAddressLabel(), value: facts.baseUrl },
+        { name: m.accountsCustomApiModelsTitle(), value: facts.models.join(", ") },
       ],
       at: () => ({ id, name: label(id) ?? null, facts: { ...custom.keyFacts(id) } }),
       async give({ value, keep }) {
@@ -211,9 +211,9 @@ function place(deps: CustomApiKeysDeps): KeyPlace {
       adds: true,
       replaces: false,
       details: [
-        { name: m.settingsCustomApiGiveAddress(), value: destination },
-        { name: m.settingsCustomApiGiveProtocol(), value: protocol.data },
-        { name: m.settingsCustomApiGiveModels(), value: models.join(", ") },
+        { name: m.accountsCustomApiAddressLabel(), value: destination },
+        { name: m.accountsCustomApiProtocol(), value: protocol.data },
+        { name: m.accountsCustomApiModelsTitle(), value: models.join(", ") },
       ],
       at: () => ({
         destination,

@@ -419,7 +419,7 @@ export function googleIntegration(options: GoogleIntegrationOptions): Integratio
       const secret = () => account()?.clients.read()?.secret ?? null;
       return {
         name: INTEGRATION_KIND_NAMES.google,
-        field: m.integrationsGoogleClientSecretField(),
+        field: m.integrationsSlackSetupClientSecret(),
         sentTo: [new URL(options.endpoints.token).origin],
         adds: false,
         replaces: secret() !== null,

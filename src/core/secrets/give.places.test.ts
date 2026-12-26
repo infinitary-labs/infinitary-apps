@@ -1,15 +1,12 @@
 import { createServer, type IncomingHttpHeaders } from "node:http";
 import type { AddressInfo } from "node:net";
 import { join } from "node:path";
-import { DECISION_MODEL_CATALOG } from "@shared/decisions";
 import { SECRET_GIVE_WORDS } from "@shared/secretGive";
 import { SECRETS_WORDS } from "@shared/secrets";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { liveVoiceKeys } from "../call/liveVoiceKeys";
-import { decisionKeys } from "../decisions/decisionKeys";
-import { JevDecisionModel } from "../decisions/jev/jevClient";
-import { DecisionKeyStore } from "../decisions/jev/jevKeyStore";
+import { decisionPlace } from "../decisions/decisionPlaceTestKit";
 import { searchKeys } from "../search/searchKeys";
 import { openInMemoryDatabase } from "../storage/db";
 import { SettingsStore } from "../storage/settingsStore";
@@ -170,44 +167,17 @@ const PLACES: Record<string, (h: Home, takes: () => string) => Promise<Joined>> 
         body: { model: "jev-1.13.0", answers, usage: { input_tokens: 1, output_tokens: 0 } },
       };
     });
-    const [jev] = DECISION_MODEL_CATALOG;
-    const create = (row: (typeof DECISION_MODEL_CATALOG)[number], key: string) =>
-      new JevDecisionModel({ row: row as typeof jev, key: () => key, endpoint: stand.url });
-    let on = false;
-    const keys = decisionKeys({
+    const { answers } = decisionPlace({
       secrets: h.f.settings,
-      files: new DecisionKeyStore(h.root),
       settings: h.settings,
-      endpoint: () => stand.url,
-      gives: {
-        create,
-        on: () => on,
-        shares: () => "Questions can include task details",
-        given: () => {
-          on = true;
-        },
-        replaced: () => {},
-      },
+      root: h.root,
+      url: stand.url,
     });
     return {
       ...stand,
       to: { place: "decision-model", name: "jev" },
       shown: { name: "Jev", field: "API key" },
-      use: async () =>
-        keys.model(jev, create)?.decide(
-          { purpose: "test", use: "kind" },
-          { facts: { place: "hall" } },
-          {
-            door: {
-              type: "choice",
-              instructions: "Which way?",
-              criteria: { left: "to the door", right: "away" },
-              abstain: "unclear",
-              version: "door1",
-            },
-          },
-          new AbortController().signal,
-        ),
+      use: answers,
     };
   },
   "usage-report": async (h, takes) => {

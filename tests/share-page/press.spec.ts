@@ -203,7 +203,7 @@ test("a press slid off its option votes for nothing", async ({ browser, browserN
   const { first, second, close } = await two(browser, "full");
   const hand = await HANDS.mouse(second.page);
   await pressDown(hand, await option(second.frame, "pace", "weekly"));
-  await ARRIVALS["the first note"].send(first.page, first.frame);
+  await ARRIVALS["the first note"].send(first.page);
   await ARRIVALS["the first note"].drawn(second);
   const question = await second.frame.locator("legend").first().boundingBox();
   if (!question) throw new Error("no question");

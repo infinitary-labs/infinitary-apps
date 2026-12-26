@@ -266,6 +266,8 @@
     "one": "{project}: eine Aufgabe auf Tags geprüft; {missed} bekamen keine Antwort und bleiben ungeprüft.",
     "other": "{project}: {count} Aufgaben auf Tags geprüft; {missed} bekamen keine Antwort und bleiben ungeprüft."
   },
+  "feedThemeFile": "{who}folgt jetzt der lokalen Designdatei",
+  "feedThemeFileThere": "{who}folgt jetzt der lokalen Designdatei auf {computer}",
   "feedUndelivered": "Nachricht nicht zugestellt: {why}",
   "feedUnsafeDataReaderReported": "Der Leser unsicherer Daten hat berichtet; seine Worte stehen in seinem Protokoll.",
   "feedUpdated": "Aktualisiert: {text}",

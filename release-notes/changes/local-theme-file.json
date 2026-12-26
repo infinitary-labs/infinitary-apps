@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "local-theme-file",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Follow the colors of your Omarchy theme",
+      "body": "In Settings → Appearance, choose Follow a theme file to use colors from a local file on one computer. Connect it to Omarchy with the template in the Settings guide. The window, open cards and panels change colors together, even when you switch between two dark themes. Pick another theme to stop following.",
+      "picture": {
+        "dark": "local-theme-file-dark.webp",
+        "light": "local-theme-file-light.webp",
+        "alt": "The Theme row in Appearance with Follow a theme file and the file name above the theme tiles"
+      },
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

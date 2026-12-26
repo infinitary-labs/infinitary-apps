@@ -257,6 +257,8 @@
     "plural": "count",
     "other": "{project}: 작업 {count}개의 태그를 확인했습니다. {missed}개는 답을 받지 못해 확인되지 않은 채로 남았습니다."
   },
+  "feedThemeFile": "{who}로컬 테마 파일에 맞추기 시작함",
+  "feedThemeFileThere": "{who}{computer}에서 로컬 테마 파일에 맞추기 시작함",
   "feedUndelivered": "메시지 전달 안 됨: {why}",
   "feedUnsafeDataReaderReported": "안전하지 않은 데이터 읽기 작업이 보고했습니다. 그 내용은 기록에 있습니다.",
   "feedUpdated": "업데이트: {text}",

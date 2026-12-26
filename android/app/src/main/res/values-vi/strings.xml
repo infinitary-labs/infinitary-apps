@@ -2762,6 +2762,8 @@
     <plurals name="feedTagCheckFinishedMissed">
         <item quantity="other">%3$s: đã kiểm tra nhãn cho %1$s tác vụ; %2$s tác vụ không có phản hồi và vẫn chưa được kiểm tra.</item>
     </plurals>
+    <string name="feedThemeFile">%1$sđã bắt đầu theo dõi tệp chủ đề cục bộ</string>
+    <string name="feedThemeFileThere">%2$sđã bắt đầu theo dõi tệp chủ đề cục bộ trên %1$s</string>
     <string name="feedUndelivered">Không gửi được tin nhắn: %1$s</string>
     <string name="feedUnsafeDataReaderReported">Trình đọc dữ liệu không tin cậy đã báo cáo; nội dung nằm trong hồ sơ của nó.</string>
     <string name="feedUpdated">Đã cập nhật: %1$s</string>
@@ -6689,6 +6691,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">Tối</string>
     <string name="settingsAppearanceThemeFewer">Hiện ít chủ đề hơn</string>
+    <string name="settingsAppearanceThemeFile">Theo dõi tệp chủ đề</string>
+    <string name="settingsAppearanceThemeFileInvalid">Kiểm tra sáu màu trong tệp.</string>
+    <string name="settingsAppearanceThemeFileMissing">Đang chờ tệp.</string>
     <string name="settingsAppearanceThemeLight">Sáng</string>
     <string name="settingsAppearanceThemeOwnDescribe">Tự mô tả chủ đề riêng</string>
     <string name="settingsAppearanceThemeOwnDraft">Tạo chủ đề màu riêng cho tôi:\u0020</string>

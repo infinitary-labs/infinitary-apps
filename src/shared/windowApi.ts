@@ -1196,6 +1196,8 @@ export type FirstmateApi = {
     /** All of it, as the one value the host applies; pushed on every write. */
     getPreferences: () => Promise<ShellPreferences>;
     onPreferences: (listener: (preferences: ShellPreferences) => void) => () => void;
+    getThemeFile: () => Promise<import("./themeFile").ThemeFile>;
+    onThemeFile: (listener: (value: import("./themeFile").ThemeFile) => void) => () => void;
     /**
      * The two switches (roadmap 1.4): what may leave this machine for us.
      * Diagnostics - the allowlisted anonymous events with an anonymous

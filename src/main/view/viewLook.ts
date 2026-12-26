@@ -33,6 +33,7 @@ import {
   type ShellPreferences,
   shellPreferencesSchema,
 } from "@shared/preferences";
+import { THEME_FILE_ID } from "@shared/themeFile";
 import type { PreferenceSource } from "../windowSize";
 
 /** One list of own styles and themes, kept there (docs/view.md, "Your own styles and themes"). */
@@ -105,7 +106,13 @@ export class ViewLook implements PreferenceSource {
   /** Starts from the other Mac's look, once, with this Mac's keys on a new profile's preset. */
   seed(from: OwnLook): void {
     if (this.look) return;
-    this.save({ ...from, keyboard: from.keyboard ?? presetKeymap(NEW_PROFILE_PRESET) });
+    // Copy a fixed pick, never another computer's opt-in to reading a file here.
+    const { colorTheme, ...base } = from.appearance;
+    this.save({
+      ...from,
+      appearance: colorTheme === THEME_FILE_ID ? base : from.appearance,
+      keyboard: from.keyboard ?? presetKeymap(NEW_PROFILE_PRESET),
+    });
   }
 
   get(): ShellPreferences {

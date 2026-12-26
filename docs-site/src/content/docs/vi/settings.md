@@ -115,6 +115,16 @@ Không có gì ở đó có thể thay đổi trong ứng dụng; xem [Quản l�
   **Tự mô tả chủ đề riêng** bắt đầu tin nhắn đó, và **Gỡ bỏ** gỡ chủ đề của riêng bạn đang được dùng.
   Các chủ đề của bạn có trên mọi máy tính, nên **Gỡ bỏ** gỡ một chủ đề khỏi tất cả máy tính, và một máy tính đang dùng nó sẽ quay về **Tối** hoặc **Sáng**.
 
+Chọn **Theo dõi tệp chủ đề** để dùng `~/.infinitary-theme.json` trên một máy tính duy nhất.
+Infinitary đọc tệp khi khởi động và khi tệp thay đổi, giữ các màu hợp lệ gần nhất nếu không dùng được tệp và ngừng theo dõi khi bạn chọn chủ đề khác.
+Nếu màu cảnh báo hoặc lỗi quá giống màu liên kết hoặc quá giống nhau, Infinitary sẽ dùng màu riêng cho các trạng thái đó.
+Trên Omarchy, lưu [mẫu](/themes/infinitary.json.tpl) thành `~/.config/omarchy/themed/infinitary.json.tpl`.
+Áp dụng lại chủ đề Omarchy rồi chạy lệnh sau một lần để liên kết tệp màu vừa tạo:
+
+```sh
+ln -s ~/.local/state/omarchy/current/theme/infinitary.json ~/.infinitary-theme.json
+```
+
 ### Phông chữ {#fonts}
 
 Infinitary có ba phông chữ bạn có thể chọn:

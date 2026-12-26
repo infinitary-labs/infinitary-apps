@@ -283,6 +283,7 @@ A count in a message without a plural form sits after a colon ("nuevos: 3", "eli
 | the checks | las comprobaciones | GitHub's Spanish docs say "comprobaciones"; "Las comprobaciones se superaron", "Las comprobaciones fallaron", "Comprobaciones: en curso". |
 | the project's host | el sitio que aloja el proyecto | Never "servidor" or "host". |
 | the record (a task's record) | el registro, registro de la tarea | |
+| theme file | archivo de tema | A file of six colors that a desktop can follow. |
 | Theme: Device / Dark / Light | Dispositivo / Oscuro / Claro |  |
 | this computer | esta computadora | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Este teléfono; Este iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

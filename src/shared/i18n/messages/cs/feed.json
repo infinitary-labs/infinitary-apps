@@ -284,6 +284,8 @@
     "many": "{project}: zkontrolovány štítky u {count} úkolu; nezkontrolováno kvůli chybějící odpovědi: {missed}.",
     "other": "{project}: zkontrolovány štítky u {count} úkolů; nezkontrolováno kvůli chybějící odpovědi: {missed}."
   },
+  "feedThemeFile": "{who}zapnuto sledování místního souboru motivu",
+  "feedThemeFileThere": "{who}zapnuto sledování místního souboru motivu na počítači {computer}",
   "feedUndelivered": "Zpráva nedoručena: {why}",
   "feedUnsafeDataReaderReported": "Čtenář nebezpečných dat podal hlášení; jeho znění je v záznamu úkolu.",
   "feedUpdated": "Aktualizováno: {text}",

@@ -2450,6 +2450,8 @@
 "feedSignedOff" = "Член экипажа завершил ответ, когда вы ответили под ним";
 "feedStarted" = "Запущена";
 "feedStopped" = "Остановлена";
+"feedThemeFile" = "%1$@включено отслеживание локального файла темы";
+"feedThemeFileThere" = "%2$@включено отслеживание локального файла темы на компьютере %1$@";
 "feedUndelivered" = "Сообщение не доставлено: %1$@";
 "feedUnsafeDataReaderReported" = "Читатель небезопасных данных отчитался; его слова — в его журнале.";
 "feedUpdated" = "Обновлено: %1$@";
@@ -5948,6 +5950,9 @@
 "settingsAppearanceTheme" = "Тема";
 "settingsAppearanceThemeDark" = "Тёмная";
 "settingsAppearanceThemeFewer" = "Показать меньше тем";
+"settingsAppearanceThemeFile" = "Следить за файлом темы";
+"settingsAppearanceThemeFileInvalid" = "Проверьте шесть цветов в файле.";
+"settingsAppearanceThemeFileMissing" = "Ожидание файла.";
 "settingsAppearanceThemeLight" = "Светлая";
 "settingsAppearanceThemeOwnDescribe" = "Описать свою";
 "settingsAppearanceThemeOwnDraft" = "Хочу свою цветовую тему: ";

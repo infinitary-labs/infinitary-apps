@@ -2450,6 +2450,8 @@
 "feedSignedOff" = "Its crewmate signed the answer off under your reply";
 "feedStarted" = "Started";
 "feedStopped" = "Stopped";
+"feedThemeFile" = "%1$@started following the local theme file";
+"feedThemeFileThere" = "%2$@started following the local theme file on %1$@";
 "feedUndelivered" = "Message undelivered: %1$@";
 "feedUnsafeDataReaderReported" = "The unsafe data reader reported; its words are on its record.";
 "feedUpdated" = "Updated: %1$@";
@@ -5948,6 +5950,9 @@
 "settingsAppearanceTheme" = "Theme";
 "settingsAppearanceThemeDark" = "Dark";
 "settingsAppearanceThemeFewer" = "Show fewer themes";
+"settingsAppearanceThemeFile" = "Follow a theme file";
+"settingsAppearanceThemeFileInvalid" = "Check the six colors in the file.";
+"settingsAppearanceThemeFileMissing" = "Waiting for the file.";
 "settingsAppearanceThemeLight" = "Light";
 "settingsAppearanceThemeOwnDescribe" = "Describe your own";
 "settingsAppearanceThemeOwnDraft" = "Make my own color theme: ";

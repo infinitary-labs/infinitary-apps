@@ -3071,6 +3071,8 @@
         <item quantity="many">%3$s: %1$s задач проверено на метки; не получили ответа и остались непроверенными: %2$s.</item>
         <item quantity="other">%3$s: %1$s задачи проверены на метки; не получили ответа и остались непроверенными: %2$s.</item>
     </plurals>
+    <string name="feedThemeFile">%1$sвключено отслеживание локального файла темы</string>
+    <string name="feedThemeFileThere">%2$sвключено отслеживание локального файла темы на компьютере %1$s</string>
     <string name="feedUndelivered">Сообщение не доставлено: %1$s</string>
     <string name="feedUnsafeDataReaderReported">Читатель небезопасных данных отчитался; его слова — в его журнале.</string>
     <string name="feedUpdated">Обновлено: %1$s</string>
@@ -7427,6 +7429,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">Тёмная</string>
     <string name="settingsAppearanceThemeFewer">Показать меньше тем</string>
+    <string name="settingsAppearanceThemeFile">Следить за файлом темы</string>
+    <string name="settingsAppearanceThemeFileInvalid">Проверьте шесть цветов в файле.</string>
+    <string name="settingsAppearanceThemeFileMissing">Ожидание файла.</string>
     <string name="settingsAppearanceThemeLight">Светлая</string>
     <string name="settingsAppearanceThemeOwnDescribe">Описать свою</string>
     <string name="settingsAppearanceThemeOwnDraft">Хочу свою цветовую тему:\u0020</string>

@@ -313,6 +313,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | the checks passed | kontrole zaliczone | |
 | the project's host | hosting projektu | |
 | the record (a task's record) | dziennik, dziennik zadania | A record of every task. |
+| theme file | plik motywu | A file of six colors that a desktop can follow. |
 | Theme: Device / Dark / Light | Motyw: Jak na urządzeniu / Ciemny / Jasny | Kept apart from "Wygląd" (Appearance). |
 | this computer | ten komputer | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Ten telefon; Ten iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

@@ -2968,6 +2968,8 @@
         <item quantity="many">%3$s: se revisaron %1$s de tareas en busca de etiquetas; %2$s no recibieron respuesta y siguen sin revisar.</item>
         <item quantity="other">%3$s: se revisaron %1$s tareas en busca de etiquetas; %2$s no recibieron respuesta y siguen sin revisar.</item>
     </plurals>
+    <string name="feedThemeFile">%1$sempezó a seguir el archivo de tema local</string>
+    <string name="feedThemeFileThere">%2$sempezó a seguir el archivo de tema local en %1$s</string>
     <string name="feedUndelivered">Mensaje no entregado: %1$s</string>
     <string name="feedUnsafeDataReaderReported">El lector de datos no seguros informó; sus palabras están en su registro.</string>
     <string name="feedUpdated">Actualización: %1$s</string>
@@ -7181,6 +7183,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">Oscuro</string>
     <string name="settingsAppearanceThemeFewer">Mostrar menos temas</string>
+    <string name="settingsAppearanceThemeFile">Seguir un archivo de tema</string>
+    <string name="settingsAppearanceThemeFileInvalid">Revisa los seis colores del archivo.</string>
+    <string name="settingsAppearanceThemeFileMissing">Esperando el archivo.</string>
     <string name="settingsAppearanceThemeLight">Claro</string>
     <string name="settingsAppearanceThemeOwnDescribe">Describe el tuyo</string>
     <string name="settingsAppearanceThemeOwnDraft">Haz mi propio tema de colores:\u0020</string>

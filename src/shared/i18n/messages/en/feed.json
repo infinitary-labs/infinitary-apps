@@ -266,6 +266,8 @@
     "one": "{project}: checked one task for tags; {missed} got no answer and stay unchecked.",
     "other": "{project}: checked {count} tasks for tags; {missed} got no answer and stay unchecked."
   },
+  "feedThemeFile": "{who}started following the local theme file",
+  "feedThemeFileThere": "{who}started following the local theme file on {computer}",
   "feedUndelivered": "Message undelivered: {why}",
   "feedUnsafeDataReaderReported": "The unsafe data reader reported; its words are on its record.",
   "feedUpdated": "Updated: {text}",

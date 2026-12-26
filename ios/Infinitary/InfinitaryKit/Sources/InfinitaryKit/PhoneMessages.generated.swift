@@ -2558,6 +2558,8 @@ public enum PhoneMessages {
     public static func `feedStopped`() -> String { PhoneWords.format("feedStopped", []) }
     public static func `feedTagCheckFinished`(`count`: Int, `project`: String) -> String { PhoneWords.format("feedTagCheckFinished", [`count`, `project`]) }
     public static func `feedTagCheckFinishedMissed`(`count`: Int, `missed`: String, `project`: String) -> String { PhoneWords.format("feedTagCheckFinishedMissed", [`count`, `missed`, `project`]) }
+    public static func `feedThemeFile`(`who`: String) -> String { PhoneWords.format("feedThemeFile", [`who`]) }
+    public static func `feedThemeFileThere`(`computer`: String, `who`: String) -> String { PhoneWords.format("feedThemeFileThere", [`computer`, `who`]) }
     public static func `feedUndelivered`(`why`: String) -> String { PhoneWords.format("feedUndelivered", [`why`]) }
     public static func `feedUnsafeDataReaderReported`() -> String { PhoneWords.format("feedUnsafeDataReaderReported", []) }
     public static func `feedUpdated`(`text`: String) -> String { PhoneWords.format("feedUpdated", [`text`]) }
@@ -6199,6 +6201,9 @@ public enum PhoneMessages {
     public static func `settingsAppearanceThemeAll`(`count`: Int) -> String { PhoneWords.format("settingsAppearanceThemeAll", [`count`]) }
     public static func `settingsAppearanceThemeDark`() -> String { PhoneWords.format("settingsAppearanceThemeDark", []) }
     public static func `settingsAppearanceThemeFewer`() -> String { PhoneWords.format("settingsAppearanceThemeFewer", []) }
+    public static func `settingsAppearanceThemeFile`() -> String { PhoneWords.format("settingsAppearanceThemeFile", []) }
+    public static func `settingsAppearanceThemeFileInvalid`() -> String { PhoneWords.format("settingsAppearanceThemeFileInvalid", []) }
+    public static func `settingsAppearanceThemeFileMissing`() -> String { PhoneWords.format("settingsAppearanceThemeFileMissing", []) }
     public static func `settingsAppearanceThemeLight`() -> String { PhoneWords.format("settingsAppearanceThemeLight", []) }
     public static func `settingsAppearanceThemeOwnDescribe`() -> String { PhoneWords.format("settingsAppearanceThemeOwnDescribe", []) }
     public static func `settingsAppearanceThemeOwnDraft`() -> String { PhoneWords.format("settingsAppearanceThemeOwnDraft", []) }
@@ -12805,6 +12810,8 @@ extension PhoneWords {
         "feedStopped": [],
         "feedTagCheckFinished": ["count", "project"],
         "feedTagCheckFinishedMissed": ["count", "missed", "project"],
+        "feedThemeFile": ["who"],
+        "feedThemeFileThere": ["computer", "who"],
         "feedUndelivered": ["why"],
         "feedUnsafeDataReaderReported": [],
         "feedUpdated": ["text"],
@@ -16446,6 +16453,9 @@ extension PhoneWords {
         "settingsAppearanceThemeAll": ["count"],
         "settingsAppearanceThemeDark": [],
         "settingsAppearanceThemeFewer": [],
+        "settingsAppearanceThemeFile": [],
+        "settingsAppearanceThemeFileInvalid": [],
+        "settingsAppearanceThemeFileMissing": [],
         "settingsAppearanceThemeLight": [],
         "settingsAppearanceThemeOwnDescribe": [],
         "settingsAppearanceThemeOwnDraft": [],

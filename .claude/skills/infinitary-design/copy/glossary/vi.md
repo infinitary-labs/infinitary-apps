@@ -308,6 +308,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | the record (a task's record) | hồ sơ (tác vụ) | "Hồ sơ tác vụ" as a label. |
 | the task's lane (where its guidance waits) | luồng của tác vụ |  |
 | the version (instead of SHA, hash or head) | phiên bản | Used for a commit or branch version (never "SHA", "hash" or "head"); shares the word with "revision (of a knowledge record)", so keep both senses clear from context. |
+| theme file | tệp chủ đề | A file of six colors that a desktop can follow. |
 | Theme: Device / Dark / Light | Chủ đề: Theo thiết bị / Tối / Sáng | Kept apart from Appearance ("Giao diện"). |
 | this computer | máy tính này | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | Điện thoại này; iPad này | The side of the phone's Settings for the device's own settings; the other side is First mate. |

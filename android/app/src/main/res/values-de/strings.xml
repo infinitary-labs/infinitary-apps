@@ -2865,6 +2865,8 @@
         <item quantity="one">%3$s: eine Aufgabe auf Tags geprüft; %2$s bekamen keine Antwort und bleiben ungeprüft.</item>
         <item quantity="other">%3$s: %1$s Aufgaben auf Tags geprüft; %2$s bekamen keine Antwort und bleiben ungeprüft.</item>
     </plurals>
+    <string name="feedThemeFile">%1$sfolgt jetzt der lokalen Designdatei</string>
+    <string name="feedThemeFileThere">%2$sfolgt jetzt der lokalen Designdatei auf %1$s</string>
     <string name="feedUndelivered">Nachricht nicht zugestellt: %1$s</string>
     <string name="feedUnsafeDataReaderReported">Der Leser unsicherer Daten hat berichtet; seine Worte stehen in seinem Protokoll.</string>
     <string name="feedUpdated">Aktualisiert: %1$s</string>
@@ -6935,6 +6937,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">Dunkel</string>
     <string name="settingsAppearanceThemeFewer">Weniger Designs zeigen</string>
+    <string name="settingsAppearanceThemeFile">Einer Designdatei folgen</string>
+    <string name="settingsAppearanceThemeFileInvalid">Prüfe die sechs Farben in der Datei.</string>
+    <string name="settingsAppearanceThemeFileMissing">Warte auf die Datei.</string>
     <string name="settingsAppearanceThemeLight">Hell</string>
     <string name="settingsAppearanceThemeOwnDescribe">Eigenes beschreiben</string>
     <string name="settingsAppearanceThemeOwnDraft">Mach mir ein eigenes Farbdesign:\u0020</string>

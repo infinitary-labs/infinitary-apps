@@ -293,6 +293,7 @@ Counts take a measure word after the number (3 个部分, 2 条消息, 1 张卡�
 | the project's host | 项目的托管平台 | |
 | the record (a task's record) | 记录 / 任务记录 | |
 | the task's lane (where its guidance waits) | 任务的队列 |  |
+| theme file | 主题文件 | A file of six colors that a desktop can follow. |
 | Theme: Device / Dark / Light | 主题：跟随设备 / 深色 / 浅色 |  |
 | this computer | 这台电脑 | Use only on that computer’s own screen in copy specific to that screen. Use its name on other screens, in shared copy and on the docs site. If the name is unknown, use a fallback from the [Vocabulary](../Vocabulary.prompt.md). |
 | This phone, This iPad (the phone's Settings side) | 这台手机; 这台 iPad | The side of the phone's Settings for the device's own settings; the other side is First mate. |

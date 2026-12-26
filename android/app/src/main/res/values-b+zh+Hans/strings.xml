@@ -2762,6 +2762,8 @@
     <plurals name="feedTagCheckFinishedMissed">
         <item quantity="other">%3$s：已检查 %1$s 个任务的标签；%2$s 个没有得到回答，仍未检查。</item>
     </plurals>
+    <string name="feedThemeFile">%1$s开始跟随本地主题文件</string>
+    <string name="feedThemeFileThere">%2$s已在 %1$s 上开始跟随本地主题文件</string>
     <string name="feedUndelivered">消息未送达：%1$s</string>
     <string name="feedUnsafeDataReaderReported">不安全数据读取者已汇报；内容在它的记录里。</string>
     <string name="feedUpdated">已更新：%1$s</string>
@@ -6689,6 +6691,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">深色</string>
     <string name="settingsAppearanceThemeFewer">显示较少主题</string>
+    <string name="settingsAppearanceThemeFile">跟随主题文件</string>
+    <string name="settingsAppearanceThemeFileInvalid">请检查文件中的六种颜色。</string>
+    <string name="settingsAppearanceThemeFileMissing">正在等待文件。</string>
     <string name="settingsAppearanceThemeLight">浅色</string>
     <string name="settingsAppearanceThemeOwnDescribe">描述你自己的</string>
     <string name="settingsAppearanceThemeOwnDraft">为我做一个自己的颜色主题：</string>

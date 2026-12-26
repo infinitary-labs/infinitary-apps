@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { ACTIONS } from "./actions";
-import { shippedTokens, themeOf } from "./colorThemes";
+import { BUILT_IN_THEME_IDS, shippedTokens, themeOf } from "./colorThemes";
 import { checkOwnTheme, type OwnThemeAsk } from "./ownColorThemes";
 import { NO_OWN_LIST, type OwnList } from "./ownList";
 import type { Appearance } from "./preferences";
+import { THEME_FILE_ID } from "./themeFile";
 
 // The approved plan for color themes (INF-6888, part 2): a person's own theme is made by
 // asking the first mate. Its five sample asks are the fixtures, each as the plan's trial wrote
@@ -178,8 +179,11 @@ describe("the first mate's own color themes", () => {
       theme: "dark",
       colorTheme: "own-old-terminal",
     });
+    // Issue #600: the local file is a choice even when the saved list has only one theme.
     expect(() => wear({ theme: "own-nothing" }, look)).toThrow(
-      /^No theme own-nothing\. Themes: dark, light, rose-pine, .*, tokyo-night, own-old-terminal\.$/,
+      new Error(
+        `No theme own-nothing. Themes: dark, light, ${BUILT_IN_THEME_IDS.join(", ")}, ${THEME_FILE_ID}, own-old-terminal.`,
+      ),
     );
     // Activity names an own theme as the person said it, never by its id.
     const worn = wear({ theme: "own-old-terminal" }, look);

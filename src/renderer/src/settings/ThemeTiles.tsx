@@ -7,6 +7,7 @@ import {
   themeOf,
 } from "@shared/colorThemes";
 import * as m from "@shared/i18n/messages.generated";
+import { THEME_FILE_ID, THEME_FILE_NAME } from "@shared/themeFile";
 import { type CSSProperties, useState } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
@@ -101,10 +102,9 @@ function describeOwnTheme(): void {
 }
 
 /**
- * The Theme row's choices as one group of tiles: Dark, Light, each built-in
- * theme under its maker's name, then the person's own under Yours, each
- * under the name they gave it. They are native radios of one name, so the
- * arrow keys move the pick and every pick applies at once. Below them,
+ * Keep the local file outside Yours, which describes shared choices. Putting it
+ * first also keeps the arrow-key path from the last preset to the first saved
+ * theme. All choices are native radios of one name and apply at once. Below them,
  * Remove takes away the own theme the window wears, and Describe your own
  * starts the ask to the first mate.
  */
@@ -115,7 +115,9 @@ export function ThemeTiles() {
   const setTheme = useShellStore((s) => s.setTheme);
   const setColorTheme = useShellStore((s) => s.setColorTheme);
   const removeOwn = useShellStore((s) => s.removeOwnColorTheme);
-  const value = shownTheme(colorTheme, theme, own) ?? theme;
+  const file = useShellStore((s) => s.themeFile);
+  const following = colorTheme === THEME_FILE_ID;
+  const value = following ? THEME_FILE_ID : (shownTheme(colorTheme, theme, own) ?? theme);
   const ownChosen = own.find((saved) => saved.id === value);
   const ownTiles: Tile[] = own.flatMap((saved) => {
     const worked = themeOf(saved.id, own);
@@ -181,6 +183,44 @@ export function ThemeTiles() {
           marginTop: "var(--space-3)",
         }}
       >
+        <label
+          data-theme-tile={THEME_FILE_ID}
+          style={{
+            ...tileStyle(following),
+            gridColumn: "1 / -1",
+            flexDirection: "row",
+            alignItems: "center",
+            flexWrap: "wrap",
+            fontSize: "var(--text-sm)",
+          }}
+        >
+          <input
+            type="radio"
+            name="appearance-theme"
+            value={THEME_FILE_ID}
+            checked={following}
+            onChange={() => setColorTheme(THEME_FILE_ID)}
+            style={{ margin: 0, accentColor: "var(--accent)" }}
+          />
+          {m.settingsAppearanceThemeFile()}
+          <bdi
+            dir="ltr"
+            style={{
+              fontFamily: "var(--font-mono)",
+              color: "var(--fg-2)",
+              overflowWrap: "anywhere",
+            }}
+          >
+            ~/{THEME_FILE_NAME}
+          </bdi>
+          {following && file && file.status !== "ready" && (
+            <span role="status" style={{ color: "var(--warn)" }}>
+              {file.status === "missing"
+                ? m.settingsAppearanceThemeFileMissing()
+                : m.settingsAppearanceThemeFileInvalid()}
+            </span>
+          )}
+        </label>
         {shown.map(tile)}
         {ownTiles.length > 0 && (
           <span

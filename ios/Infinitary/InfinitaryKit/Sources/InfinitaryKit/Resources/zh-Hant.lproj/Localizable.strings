@@ -2450,6 +2450,8 @@
 "feedSignedOff" = "船員在你的回覆下結束了這份回答";
 "feedStarted" = "已開始";
 "feedStopped" = "已停止";
+"feedThemeFile" = "%1$@開始跟隨本機主題檔案";
+"feedThemeFileThere" = "%2$@已在 %1$@ 上開始跟隨本機主題檔案";
 "feedUndelivered" = "訊息未送達：%1$@";
 "feedUnsafeDataReaderReported" = "不安全資料讀取者已回報；內容在它的紀錄裡。";
 "feedUpdated" = "已更新：%1$@";
@@ -5948,6 +5950,9 @@
 "settingsAppearanceTheme" = "主題";
 "settingsAppearanceThemeDark" = "深色";
 "settingsAppearanceThemeFewer" = "顯示較少主題";
+"settingsAppearanceThemeFile" = "跟隨主題檔案";
+"settingsAppearanceThemeFileInvalid" = "請檢查檔案中的六種顏色。";
+"settingsAppearanceThemeFileMissing" = "正在等候檔案。";
 "settingsAppearanceThemeLight" = "淺色";
 "settingsAppearanceThemeOwnDescribe" = "描述你自己的";
 "settingsAppearanceThemeOwnDraft" = "為我做一個自己的顏色主題：";

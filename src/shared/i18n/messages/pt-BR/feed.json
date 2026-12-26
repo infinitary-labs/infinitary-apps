@@ -275,6 +275,8 @@
     "many": "{project}: {count} de tarefas verificadas quanto a etiquetas; {missed} ficaram sem resposta e continuam sem verificação.",
     "other": "{project}: {count} tarefas verificadas quanto a etiquetas; {missed} ficaram sem resposta e continuam sem verificação."
   },
+  "feedThemeFile": "{who}começou a seguir o arquivo de tema local",
+  "feedThemeFileThere": "{who}começou a seguir o arquivo de tema local em {computer}",
   "feedUndelivered": "Mensagem não entregue: {why}",
   "feedUnsafeDataReaderReported": "O leitor de dados não seguros relatou; as palavras dele estão no registro.",
   "feedUpdated": "Atualizada: {text}",

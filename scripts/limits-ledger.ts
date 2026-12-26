@@ -1214,6 +1214,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "the oldest send key's witness drops; its late offer sends nothing, and the next press sends",
     ),
   },
+  "src/main/themeFile.ts": {
+    MAX_BYTES: physical(
+      "a wrong link cannot fill memory; the Theme row flags invalid input and keeps the last colors until the file fits six hex values in 4 KiB",
+    ),
+  },
   "src/shared/attachments.ts": {
     ATTACHMENT_MAX_BYTES: physical("a notice says it is too big; nothing attaches, not even its path"),
     REFERENCED_FILE_MAX_BYTES: physical(

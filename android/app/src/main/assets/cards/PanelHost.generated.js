@@ -98965,6 +98965,79 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `${project}: checked ${count} tasks for tags; ${missed} got no answer and stay unchecked.`;
     }
   }
+  function feedThemeFile(input2) {
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}بدأت متابعة ملف السمة المحلي`;
+      case "cs":
+        return `${who}zapnuto sledování místního souboru motivu`;
+      case "de":
+        return `${who}folgt jetzt der lokalen Designdatei`;
+      case "es":
+        return `${who}empezó a seguir el archivo de tema local`;
+      case "fr":
+        return `${who}suit désormais le fichier de thème local`;
+      case "ja":
+        return `${who}ローカルのテーマファイルに合わせる設定をオンにしました`;
+      case "ko":
+        return `${who}로컬 테마 파일에 맞추기 시작함`;
+      case "pl":
+        return `${who}włączono śledzenie lokalnego pliku motywu`;
+      case "pt-BR":
+        return `${who}começou a seguir o arquivo de tema local`;
+      case "ru":
+        return `${who}включено отслеживание локального файла темы`;
+      case "vi":
+        return `${who}đã bắt đầu theo dõi tệp chủ đề cục bộ`;
+      case "zh-Hans":
+        return `${who}开始跟随本地主题文件`;
+      case "zh-Hant":
+        return `${who}開始跟隨本機主題檔案`;
+      case "en-XA":
+        return `[${who}šţáŕţéð ƒöļļöŵîñĝ ţĥé ļöçáļ ţĥéɱé ƒîļé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮started following the local theme file‬`;
+    }
+    return `${who}started following the local theme file`;
+  }
+  function feedThemeFileThere(input2) {
+    const computer = input2.computer;
+    const who = input2.who;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${who}بدأت متابعة ملف السمة المحلي على ${computer}`;
+      case "cs":
+        return `${who}zapnuto sledování místního souboru motivu na počítači ${computer}`;
+      case "de":
+        return `${who}folgt jetzt der lokalen Designdatei auf ${computer}`;
+      case "es":
+        return `${who}empezó a seguir el archivo de tema local en ${computer}`;
+      case "fr":
+        return `${who}suit désormais le fichier de thème local sur ${computer}`;
+      case "ja":
+        return `${who}${computer} でローカルのテーマファイルに合わせる設定をオンにしました`;
+      case "ko":
+        return `${who}${computer}에서 로컬 테마 파일에 맞추기 시작함`;
+      case "pl":
+        return `${who}włączono śledzenie lokalnego pliku motywu na komputerze ${computer}`;
+      case "pt-BR":
+        return `${who}começou a seguir o arquivo de tema local em ${computer}`;
+      case "ru":
+        return `${who}включено отслеживание локального файла темы на компьютере ${computer}`;
+      case "vi":
+        return `${who}đã bắt đầu theo dõi tệp chủ đề cục bộ trên ${computer}`;
+      case "zh-Hans":
+        return `${who}已在 ${computer} 上开始跟随本地主题文件`;
+      case "zh-Hant":
+        return `${who}已在 ${computer} 上開始跟隨本機主題檔案`;
+      case "en-XA":
+        return `[${who}šţáŕţéð ƒöļļöŵîñĝ ţĥé ļöçáļ ţĥéɱé ƒîļé öñ ${computer} ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${who}‮started following the local theme file on ‬${computer}`;
+    }
+    return `${who}started following the local theme file on ${computer}`;
+  }
   function feedUndelivered(input2) {
     const why = input2.why;
     switch (currentLanguage()) {
@@ -192837,6 +192910,111 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Show fewer themes‬`;
     }
     return `Show fewer themes`;
+  }
+  function settingsAppearanceThemeFile() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اتّباع ملف سمة`;
+      case "cs":
+        return `Sledovat soubor motivu`;
+      case "de":
+        return `Einer Designdatei folgen`;
+      case "es":
+        return `Seguir un archivo de tema`;
+      case "fr":
+        return `Suivre un fichier de thème`;
+      case "ja":
+        return `テーマファイルに合わせる`;
+      case "ko":
+        return `테마 파일에 맞추기`;
+      case "pl":
+        return `Śledź plik motywu`;
+      case "pt-BR":
+        return `Seguir um arquivo de tema`;
+      case "ru":
+        return `Следить за файлом темы`;
+      case "vi":
+        return `Theo dõi tệp chủ đề`;
+      case "zh-Hans":
+        return `跟随主题文件`;
+      case "zh-Hant":
+        return `跟隨主題檔案`;
+      case "en-XA":
+        return `[Ƒöļļöŵ á ţĥéɱé ƒîļé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Follow a theme file‬`;
+    }
+    return `Follow a theme file`;
+  }
+  function settingsAppearanceThemeFileInvalid() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحقّق من الألوان الستة في الملف.`;
+      case "cs":
+        return `Zkontrolujte šest barev v souboru.`;
+      case "de":
+        return `Prüfe die sechs Farben in der Datei.`;
+      case "es":
+        return `Revisa los seis colores del archivo.`;
+      case "fr":
+        return `Vérifiez les six couleurs du fichier.`;
+      case "ja":
+        return `ファイル内の 6 色を確認してください。`;
+      case "ko":
+        return `파일에 있는 여섯 가지 색상을 확인하세요.`;
+      case "pl":
+        return `Sprawdź sześć kolorów w pliku.`;
+      case "pt-BR":
+        return `Confira as seis cores do arquivo.`;
+      case "ru":
+        return `Проверьте шесть цветов в файле.`;
+      case "vi":
+        return `Kiểm tra sáu màu trong tệp.`;
+      case "zh-Hans":
+        return `请检查文件中的六种颜色。`;
+      case "zh-Hant":
+        return `請檢查檔案中的六種顏色。`;
+      case "en-XA":
+        return `[Çĥéçķ ţĥé šîẋ çöļöŕš îñ ţĥé ƒîļé. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Check the six colors in the file.‬`;
+    }
+    return `Check the six colors in the file.`;
+  }
+  function settingsAppearanceThemeFileMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار الملف.`;
+      case "cs":
+        return `Čeká se na soubor.`;
+      case "de":
+        return `Warte auf die Datei.`;
+      case "es":
+        return `Esperando el archivo.`;
+      case "fr":
+        return `En attente du fichier.`;
+      case "ja":
+        return `ファイルを待っています。`;
+      case "ko":
+        return `파일을 기다리는 중입니다.`;
+      case "pl":
+        return `Czekam na plik.`;
+      case "pt-BR":
+        return `Aguardando o arquivo.`;
+      case "ru":
+        return `Ожидание файла.`;
+      case "vi":
+        return `Đang chờ tệp.`;
+      case "zh-Hans":
+        return `正在等待文件。`;
+      case "zh-Hant":
+        return `正在等候檔案。`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ţĥé ƒîļé. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for the file.‬`;
+    }
+    return `Waiting for the file.`;
   }
   function settingsAppearanceThemeLight() {
     switch (currentLanguage()) {
@@ -349474,6 +349652,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     feedStopped,
     feedTagCheckFinished,
     feedTagCheckFinishedMissed,
+    feedThemeFile,
+    feedThemeFileThere,
     feedUndelivered,
     feedUnsafeDataReaderReported,
     feedUpdated,
@@ -351882,6 +352062,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsAppearanceThemeAll,
     settingsAppearanceThemeDark,
     settingsAppearanceThemeFewer,
+    settingsAppearanceThemeFile,
+    settingsAppearanceThemeFileInvalid,
+    settingsAppearanceThemeFileMissing,
     settingsAppearanceThemeLight,
     settingsAppearanceThemeOwnDescribe,
     settingsAppearanceThemeOwnDraft,
@@ -358305,6 +358488,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "feedStopped": [],
     "feedTagCheckFinished": ["count", "project"],
     "feedTagCheckFinishedMissed": ["count", "missed", "project"],
+    "feedThemeFile": ["who"],
+    "feedThemeFileThere": ["computer", "who"],
     "feedUndelivered": ["why"],
     "feedUnsafeDataReaderReported": [],
     "feedUpdated": ["text"],
@@ -360713,6 +360898,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsAppearanceThemeAll": ["count"],
     "settingsAppearanceThemeDark": [],
     "settingsAppearanceThemeFewer": [],
+    "settingsAppearanceThemeFile": [],
+    "settingsAppearanceThemeFileInvalid": [],
+    "settingsAppearanceThemeFileMissing": [],
     "settingsAppearanceThemeLight": [],
     "settingsAppearanceThemeOwnDescribe": [],
     "settingsAppearanceThemeOwnDraft": [],

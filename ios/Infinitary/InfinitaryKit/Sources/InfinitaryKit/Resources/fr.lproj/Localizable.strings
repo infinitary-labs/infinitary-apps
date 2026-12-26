@@ -2450,6 +2450,8 @@
 "feedSignedOff" = "Son équipier a clos la réponse quand vous y avez répondu";
 "feedStarted" = "Démarrée";
 "feedStopped" = "Arrêtée";
+"feedThemeFile" = "%1$@suit désormais le fichier de thème local";
+"feedThemeFileThere" = "%2$@suit désormais le fichier de thème local sur %1$@";
 "feedUndelivered" = "Message non remis : %1$@";
 "feedUnsafeDataReaderReported" = "Le lecteur de données non sûres a fait son rapport ; ses mots sont sur sa fiche.";
 "feedUpdated" = "Mise à jour : %1$@";
@@ -5948,6 +5950,9 @@
 "settingsAppearanceTheme" = "Thème";
 "settingsAppearanceThemeDark" = "Sombre";
 "settingsAppearanceThemeFewer" = "Afficher moins de thèmes";
+"settingsAppearanceThemeFile" = "Suivre un fichier de thème";
+"settingsAppearanceThemeFileInvalid" = "Vérifiez les six couleurs du fichier.";
+"settingsAppearanceThemeFileMissing" = "En attente du fichier.";
 "settingsAppearanceThemeLight" = "Clair";
 "settingsAppearanceThemeOwnDescribe" = "Décrire le vôtre";
 "settingsAppearanceThemeOwnDraft" = "Crée mon propre thème de couleurs : ";

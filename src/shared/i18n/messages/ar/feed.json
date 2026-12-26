@@ -302,6 +302,8 @@
     "many": "{project}: فُحصت {count} مهمة بحثًا عن وسوم؛ و{missed} لم تتلقَّ إجابة وبقيت دون فحص.",
     "other": "{project}: فُحصت {count} مهمة بحثًا عن وسوم؛ و{missed} لم تتلقَّ إجابة وبقيت دون فحص."
   },
+  "feedThemeFile": "{who}بدأت متابعة ملف السمة المحلي",
+  "feedThemeFileThere": "{who}بدأت متابعة ملف السمة المحلي على {computer}",
   "feedUndelivered": "لم تُسلَّم الرسالة: {why}",
   "feedUnsafeDataReaderReported": "أرسل قارئ البيانات غير الآمنة تقريره؛ كلامه في سجله.",
   "feedUpdated": "تحديث: {text}",

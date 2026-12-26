@@ -3071,6 +3071,8 @@
         <item quantity="many">%3$s: sprawdzono %1$s zadań pod kątem etykiet; bez odpowiedzi i nadal niesprawdzone: %2$s.</item>
         <item quantity="other">%3$s: sprawdzono %1$s zadania pod kątem etykiet; bez odpowiedzi i nadal niesprawdzone: %2$s.</item>
     </plurals>
+    <string name="feedThemeFile">%1$swłączono śledzenie lokalnego pliku motywu</string>
+    <string name="feedThemeFileThere">%2$swłączono śledzenie lokalnego pliku motywu na komputerze %1$s</string>
     <string name="feedUndelivered">Wiadomość niedostarczona: %1$s</string>
     <string name="feedUnsafeDataReaderReported">Czytnik niebezpiecznych danych złożył raport; jego słowa są w jego dzienniku.</string>
     <string name="feedUpdated">Zaktualizowano: %1$s</string>
@@ -7427,6 +7429,9 @@
     </plurals>
     <string name="settingsAppearanceThemeDark">Ciemny</string>
     <string name="settingsAppearanceThemeFewer">Pokaż mniej motywów</string>
+    <string name="settingsAppearanceThemeFile">Śledź plik motywu</string>
+    <string name="settingsAppearanceThemeFileInvalid">Sprawdź sześć kolorów w pliku.</string>
+    <string name="settingsAppearanceThemeFileMissing">Czekam na plik.</string>
     <string name="settingsAppearanceThemeLight">Jasny</string>
     <string name="settingsAppearanceThemeOwnDescribe">Opisz własny</string>
     <string name="settingsAppearanceThemeOwnDraft">Stwórz mój własny motyw kolorów:\u0020</string>

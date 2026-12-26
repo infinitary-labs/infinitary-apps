@@ -2450,6 +2450,8 @@
 "feedSignedOff" = "Członek załogi zamknął odpowiedź po twojej odpowiedzi w jej wątku";
 "feedStarted" = "Uruchomione";
 "feedStopped" = "Zatrzymane";
+"feedThemeFile" = "%1$@włączono śledzenie lokalnego pliku motywu";
+"feedThemeFileThere" = "%2$@włączono śledzenie lokalnego pliku motywu na komputerze %1$@";
 "feedUndelivered" = "Wiadomość niedostarczona: %1$@";
 "feedUnsafeDataReaderReported" = "Czytnik niebezpiecznych danych złożył raport; jego słowa są w jego dzienniku.";
 "feedUpdated" = "Zaktualizowano: %1$@";
@@ -5948,6 +5950,9 @@
 "settingsAppearanceTheme" = "Motyw";
 "settingsAppearanceThemeDark" = "Ciemny";
 "settingsAppearanceThemeFewer" = "Pokaż mniej motywów";
+"settingsAppearanceThemeFile" = "Śledź plik motywu";
+"settingsAppearanceThemeFileInvalid" = "Sprawdź sześć kolorów w pliku.";
+"settingsAppearanceThemeFileMissing" = "Czekam na plik.";
 "settingsAppearanceThemeLight" = "Jasny";
 "settingsAppearanceThemeOwnDescribe" = "Opisz własny";
 "settingsAppearanceThemeOwnDraft" = "Stwórz mój własny motyw kolorów: ";

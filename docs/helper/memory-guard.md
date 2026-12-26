@@ -13,6 +13,9 @@ which stays down until someone opens it again (#759).
   There systemd-oomd can pick only a crew program, and it then waits 15 seconds before it acts again, while the pressure falls.
 - **What it costs.**
   A crew program that would have kept its pressure between the two limits is stopped, where before it was slowed.
+  That band was narrow where it was measured, one program on an 8 GB computer:
+  at 6400 MiB it finished with its pressure at 9%,
+  and from 6500 MiB up its pressure passed 50% and both limits stopped it.
 - **Where it changes nothing.**
   Where nothing around the session is watched the crew slice stays unwatched, so the app never brings a stop to a computer that had none.
   Before systemd 250 (Ubuntu 22.04 has 249) a person's own systemd never tells systemd-oomd about its groups, so there systemd-oomd still picks from the whole session.

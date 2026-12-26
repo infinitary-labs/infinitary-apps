@@ -1241,12 +1241,15 @@ describe("reopening after a work computer restarts, when the task's model left e
           writeFileSync(join(refusing, "output.txt"), fenced(SECRET, OLD_READ));
           chmodSync(refusing, 0o500);
         }
-        expect(await home.placed.deleteOutside(record, due)).toMatchObject({
-          visit: "waiting",
-          storeWent: true,
-        });
-        copyCut = false;
-        if (cut === "write") chmodSync(refusing, 0o700);
+        try {
+          expect(await home.placed.deleteOutside(record, due)).toMatchObject({
+            visit: "waiting",
+            storeWent: true,
+          });
+        } finally {
+          copyCut = false;
+          if (cut === "write") chmodSync(refusing, 0o700);
+        }
       }
       // Told that the store went, this Mac asks for the rest of the clean-up alone.
       expect(await home.placed.deleteOutside(record, cut ? { ...DUE, store: false } : due)).toEqual(

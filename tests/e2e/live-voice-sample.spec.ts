@@ -16,7 +16,8 @@ import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
  * keyboard, a source with no approval shows its approval screen before any
  * session opens, the first press opens one short session at the voice and
  * pace chosen and plays it, a second press plays it again with no session,
- * and only the sessions that opened land in usage (docs/live-voice/hear-it.md).
+ * after a restart too, and only the sessions that opened land in usage
+ * (docs/live-voice/hear-it.md).
  * The voice is the stand-in for xAI's realtime address.
  */
 
@@ -34,7 +35,9 @@ test.afterEach(async () => {
 const setups = () =>
   (standIn?.received ?? [])
     .filter((message) => message.type === "session.update")
-    .map((message) => message.session as { audio?: { output?: { speed?: number } } });
+    .map(
+      (message) => message.session as { voice?: string; audio?: { output?: { speed?: number } } },
+    );
 
 test("Hear it asks for approval first, plays a voice once it is given, and spends nothing on a second press", async () => {
   standIn = new VoiceStandIn();
@@ -45,13 +48,6 @@ test("Hear it asks for approval first, plays a voice once it is given, and spend
   const settings = new SettingsStore(db);
   settings.setLiveVoice({ ...settings.getLiveVoice(), approvals: {} });
   db.close();
-  launched = await launchApp({
-    userDataDir,
-    withMockProvider: true,
-    env: { INFINITARY_LIVE_VOICE_GROK_URL: url },
-  });
-  const app = launched;
-  const { page } = app;
   const samples = () =>
     readSavedData(
       userDataDir,
@@ -61,14 +57,24 @@ test("Hear it asks for approval first, plays a voice once it is given, and spend
           .get() as { n: number },
     ).n;
 
-  await pressWindowKey(app.app, ",", ["meta"]);
-  const tab = page.locator('[role="tab"][id$="-tab-subscriptions"]');
-  await focusOn(tab);
-  await pressKey(tab, "Enter");
-  const sounds = page
-    .locator('[data-slot-group="live-voice"]')
-    .getByRole("group", { name: m.settingsLiveVoiceStyleHeading() });
-  const hear = sounds.locator("[data-live-voice-hear]");
+  /** Starts the app and opens Settings at Live voice, with the parts of How it sounds the steps use. */
+  const start = async () => {
+    launched = await launchApp({
+      userDataDir,
+      withMockProvider: true,
+      env: { INFINITARY_LIVE_VOICE_GROK_URL: url },
+    });
+    const { app, page } = launched;
+    await pressWindowKey(app, ",", ["meta"]);
+    const tab = page.locator('[role="tab"][id$="-tab-subscriptions"]');
+    await focusOn(tab);
+    await pressKey(tab, "Enter");
+    const sounds = page
+      .locator('[data-slot-group="live-voice"]')
+      .getByRole("group", { name: m.settingsLiveVoiceStyleHeading() });
+    return { page, sounds, hear: sounds.locator("[data-live-voice-hear]") };
+  };
+  let { page, sounds, hear } = await start();
   const plays = async () => {
     await focusOn(hear);
     await pressKey(hear, "Enter");
@@ -83,6 +89,14 @@ test("Hear it asks for approval first, plays a voice once it is given, and spend
     const approval = page.getByRole("dialog", {
       name: m.settingsLiveVoiceTurnOnTitle({ model: GROK_VOICE_NAME }),
     });
+    await expect(approval).toBeVisible();
+    await pressKey(approval.getByRole("button", { name: m.settingsLiveVoiceTurnOn() }), "Escape");
+    await expect(approval).toHaveCount(0);
+    await expect(hear).toHaveAttribute("data-live-voice-hear", "idle");
+    expect(setups()).toEqual([]);
+
+    await focusOn(hear);
+    await pressKey(hear, "Enter");
     await expect(approval).toBeVisible();
     expect(setups()).toEqual([]);
     const agree = approval.getByRole("button", { name: m.settingsLiveVoiceTurnOn() });
@@ -103,15 +117,28 @@ test("Hear it asks for approval first, plays a voice once it is given, and spend
     expect(samples()).toBe(1);
   });
 
-  await test.step("another pace is a sample of its own, read at xAI's speed", async () => {
+  await test.step("another voice at another pace is a sample of its own, read as xAI takes both", async () => {
     const opened = setups().length;
+    const speaker = sounds.locator("[data-live-voice-speaker]");
+    // A native select's menu is the system's own, which Playwright cannot press keys in.
+    await speaker.selectOption("ara");
+    await expect(speaker).toHaveValue("ara");
     const slower = sounds.getByRole("radio", { name: m.settingsLiveVoicePaceSlower() });
     await focusOn(slower);
     await pressKey(slower, "Space");
     await expect(slower).toBeChecked();
     await plays();
     expect(setups()).toHaveLength(opened + 1);
-    expect(setups().at(-1)?.audio?.output?.speed).toBe(0.85);
+    expect(setups().at(-1)).toMatchObject({ voice: "ara", audio: { output: { speed: 0.85 } } });
     await expect.poll(samples).toBe(2);
+  });
+
+  await test.step("after a restart it still plays the kept sample and opens no session", async () => {
+    const opened = setups().length;
+    await launched?.close();
+    ({ page, sounds, hear } = await start());
+    await plays();
+    expect(setups()).toHaveLength(opened);
+    expect(samples()).toBe(2);
   });
 });

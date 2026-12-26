@@ -5,7 +5,6 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
-  readdirSync,
   readFileSync,
   rmSync,
   statSync,
@@ -976,12 +975,6 @@ describe("words from outside in saved conversations", () => {
       expect(text).not.toContain(secret);
     }
 
-    // The pass finds the client's copy by the app's own, as the home lists them.
-    w.firstmateClaudeSessions.push(
-      ...readdirSync(w.paths.firstmateClaudeDir)
-        .filter((name) => name.endsWith(".jsonl") && !name.endsWith(".served.jsonl"))
-        .map((name) => name.slice(0, -".jsonl".length)),
-    );
     w.clock.now += 29 * DAY;
     await w.saved.sweep();
     for (const text of saved()) expect(text).toContain(LENA.subject);

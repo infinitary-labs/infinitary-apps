@@ -1,9 +1,13 @@
-import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
 import { thisMacSchema } from "@shared/devices";
 import { PROTOCOL_VERSION } from "@shared/protocolVersion";
 import { describe, expect, it } from "vitest";
 import type { DoorWelcome } from "./doorLink";
 import { BROWSER_NEVER_SAYS, browserThisMac } from "./thisMac";
+
+// Every change's name, from its file, since the page's code reads no core module that lists the folder.
+const CHANGES = Object.keys(import.meta.glob("../shared/contract-changes/*.md"))
+  .map((path) => path.replace(/^.*\/|\.md$/g, ""))
+  .filter((name) => name !== "README" && !/^major-\d+$/.test(name));
 
 /**
  * From the careful review of the browser door (its
@@ -16,7 +20,7 @@ const WELCOME: DoorWelcome = {
   name: "Mac mini",
   access: "full",
   version: PROTOCOL_VERSION,
-  changes: CONTRACT_CHANGES.names,
+  changes: CHANGES,
   catchUp: "reload",
   frameKey: null,
 };

@@ -1,6 +1,6 @@
-import { contractChange } from "@core/connection/contractChanges";
+import { HOME_TAKES_BY_NAME, homeTakes } from "@shared/homeTakes";
 import { describe, expect, it } from "vitest";
-import { HOME_TAKES_BY_NAME, homeTakes } from "./homeTakes";
+import { contractChange } from "./contractChanges";
 
 // Typed here, not read from the table: a fact given another change's name would pass against itself.
 const EXPECTED: Record<keyof typeof HOME_TAKES_BY_NAME, string> = {

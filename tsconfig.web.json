@@ -89,6 +89,8 @@
     // The rules a window over a connection keeps, which the browser door's page keeps too.
     "src/main/callsHere.ts",
     "src/main/view/browserWatches.ts",
+    // How a request past half a frame goes in parts, which the browser door's page packs too.
+    "src/core/connection/stagedText.ts",
     "src/main/keyboard.ts",
     // The panel picture document, which the browser layer draws to read the
     // colors each picture takes (tests/browser/panel-capture-colors.test.ts).

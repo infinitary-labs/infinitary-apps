@@ -44,7 +44,7 @@ export const LINES: ReadonlySet<string> = new Set([
 ]);
 
 /** What a picture shows the card keeps; its labels are not sentences. */
-export const DRAWINGS: ReadonlySet<string> = new Set([
+const DRAWINGS: ReadonlySet<string> = new Set([
   "audio",
   "canvas",
   "iframe",

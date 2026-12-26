@@ -2,6 +2,7 @@ import { cardSections } from "@shared/cardBodySections";
 import type { CardSection, CardSectionKind } from "@shared/cardSectionName";
 import type { Card } from "@shared/cards";
 import { cardVersionOf } from "@shared/cardVersion";
+import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { commandMatches } from "./commandRows";
 import { type StackState, shownEntry } from "./stack";
@@ -58,7 +59,13 @@ export function sectionSearchRows(
         label: section.name,
         // Sections of one name and kind are told apart by their place.
         context:
-          section.of > 1 ? m.shellSectionNth({ kind, nth: section.nth, of: section.of }) : kind,
+          section.of > 1
+            ? m.shellSectionNth({
+                kind,
+                nth: formatNumber(section.nth),
+                of: formatNumber(section.of),
+              })
+            : kind,
         refusal: null,
       },
     ];

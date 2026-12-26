@@ -373672,7 +373672,13 @@ ${FRAME_PRIVATE_FINDER}
         one.fold.style.setProperty("--dur-fast", one.was);
         if (!one.styled) one.fold.removeAttribute("style");
       });
-      if (!drawn) { post({ type: "section-found", seq: data.seq }); return; }
+      // A section the page's own styles hide moves nothing, so its folds go back as they were.
+      if (!drawn) {
+        opened.forEach(function (one) { one.fold.open = false; });
+        resize();
+        post({ type: "section-found", seq: data.seq });
+        return;
+      }
       var rect = element.getBoundingClientRect();
       var span = data.read === finding.seq ? sectionSpan(section, all) : null;
       post({
@@ -375370,7 +375376,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-ntSvRXqBI6y163xJ+Gh/ZboChSnP9e5BR9nJhaSv5R8=";
+  const FRAME_BRIDGE_SHA256 = "sha256-S/TgkQiA/ulbWrZDD7dLRyAs7uYoyrEABhf4qaCKKYM=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

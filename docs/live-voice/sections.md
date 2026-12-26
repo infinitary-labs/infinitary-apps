@@ -41,6 +41,7 @@ A handle the call never gave, one of another card, or one of an earlier version 
 `Calls` sends the window the card's id, its version and the section, never the handle.
 `showCardSection` (`src/renderer/src/cards/cardSection.ts`) runs it only while that card at that version is in front, and checks again after each answer it waits on.
 The page opens the section and every closed fold holding it, and answers where it sits; a page that draws another number of that kind and name than was read opens nothing.
+A section the page's own styles hide moves nothing either: the folds opened to reach it close again.
 The card then scrolls until the section stands at the top of what is read of it.
 
 With `words`, the window matches the phrase in the words the page hands out, as Find does, and lights its first match inside that section alone.

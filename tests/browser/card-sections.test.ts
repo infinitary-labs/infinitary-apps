@@ -20,7 +20,8 @@ import { openWindow } from "./window";
  * sections of one name and an earlier match of the same words outside the
  * section, each asked for with no words, with words it holds, and with words
  * only another section holds; and each asked for as it was read on another
- * version, on another card, and as one more of its name than the card draws.
+ * version, on another card, as one more of its name than the card draws, and
+ * a section the card's own styles hide inside a closed fold.
  */
 
 const TITLE = "Where notes and markers are stored";
@@ -37,6 +38,7 @@ ${lines(8, "What the plan answers")}
   <details id="storage"><summary>Storage format</summary>
     <p>One row per marker.</p>${lines(8, "The row keeps its card")}</details>
   <h3 id="migration">Migration</h3>${lines(8, "Older rows stay readable")}
+  <h3 id="retired" style="display:none">Retired</h3>
 </details>
 <fieldset id="day"><legend>Which day ships it?</legend>
   <label><input type="radio" name="day" value="tue"> Tuesday</label>
@@ -201,6 +203,7 @@ async function sweeps(showCardSection: Show): Promise<void> {
       [{ ...as, version: undefined, section: named }, "changed"],
       [{ ...as, cardId: "card-other", section: named }, "changed"],
       [{ ...as, section: { ...named, nth: named.of + 1, of: named.of + 1 } }, "changed"],
+      [{ ...as, section: section("heading", "Retired") }, "not-drawn"],
     ] as const;
     for (const [wanted, why] of refused)
       expect(await showCardSection({ ...wanted, words: "one row per marker" })).toEqual({

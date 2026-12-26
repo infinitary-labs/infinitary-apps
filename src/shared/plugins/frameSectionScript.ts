@@ -88,7 +88,13 @@ export const FRAME_SECTION_SCRIPT = `
         one.fold.style.setProperty("--dur-fast", one.was);
         if (!one.styled) one.fold.removeAttribute("style");
       });
-      if (!drawn) { post({ type: "section-found", seq: data.seq }); return; }
+      // A section the page's own styles hide moves nothing, so its folds go back as they were.
+      if (!drawn) {
+        opened.forEach(function (one) { one.fold.open = false; });
+        resize();
+        post({ type: "section-found", seq: data.seq });
+        return;
+      }
       var rect = element.getBoundingClientRect();
       var span = data.read === finding.seq ? sectionSpan(section, all) : null;
       post({

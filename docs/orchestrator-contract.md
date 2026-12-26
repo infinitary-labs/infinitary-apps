@@ -469,7 +469,8 @@ That first input carries `recovery` (`CUT_RECOVERY`,
 `src/core/orchestrator/contextRecovery.ts`):
 it read all of it in full when it came,
 what it said and did from it stands,
-and a detail a note no longer holds is one command away.
+and a detail a note no longer holds is one command away,
+or in the captain's original message when the task lacks it.
 It hears too that a note names tasks but not every fact, so finding no trace of something is a reason to look, not to deny.
 The words lead with the reading, since a model that finds only the notes can deny it ever read what they stand for.
 

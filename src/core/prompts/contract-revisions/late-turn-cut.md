@@ -8,11 +8,13 @@ What the first mate is now told there, all of it in the conversation or the turn
 
 - `recovery` (`CUT_RECOVERY`, `src/core/orchestrator/contextRecovery.ts`), once: the older part was shortened, the first mate read all of it in full when it came, what it said and did stands, and a detail a note no longer holds is one command or one task read away.
   It says too that a note names tasks but not every fact, so finding no trace of something is no sign it was never read.
+  When the command and the task lack a detail, it sends the first mate to the captain's original message, as needed.
 - A note in a long answer's place (`answerNote`, `src/core/session/lateTurnCut.ts`), with the command, when it ran, the answer's length and the tasks it named.
 - One line in the place of each earlier context (`stateNote`), with the tasks it named.
 
 In two of the plan's four trial runs the first reply after a cut said the model had never read the file, so each note and the recovery lead with the reading.
 The first live check cut crew reports too: they were 6% of what went and most of what the first mate then missed, so the captain picked to keep them whole and to have the notes name tasks.
+In the second, half or more of the misses on clear questions came from reading only the task when the captain's own message held the answer, so the captain picked to name that message as the next place to look.
 
 The state sent with the turn is the compact one a fold already gets (`DELIVERY_COMPACT`), whose words did not change.
 Served sentences removed or altered: none.

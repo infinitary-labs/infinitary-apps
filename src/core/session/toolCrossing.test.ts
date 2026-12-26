@@ -155,6 +155,32 @@ describe("a crewmate tool on a computer that runs work", () => {
     expect(heard).toEqual([{ key: "INF-8730", tag: "^desktop-v" }]);
   });
 
+  // INF-18616: a home that dropped the list would ask about its first check
+  // alone, under a body that names them all, which is #1331 again.
+  it("brings a card's list of checks to the home, and refuses it to a home that would drop it", async () => {
+    const card = {
+      title: "May I run these two checks?",
+      body: "<p>Each reaches your own account.</p>",
+      actions: [{ id: "approve", label: "Approve", default: true }],
+      validationDecision: { request: "ask-claude", action: "approve", checks: ["ask-codex"] },
+    };
+    const heard: unknown[] = [];
+    const takesCard = {
+      onCard: (shown: { validationDecision?: unknown }) => {
+        heard.push(shown.validationDecision);
+        return "card-1";
+      },
+    };
+    await crossing(takesCard, EVERY_CHANGE).computer.onCard?.(card);
+    expect(heard).toEqual([card.validationDecision]);
+
+    const older = crossing(takesCard, []);
+    await expect(Promise.resolve().then(() => older.computer.onCard?.(card))).rejects.toThrow(
+      "asks about one check on a card",
+    );
+    expect(older.asked).toEqual([]);
+  });
+
   // INF-9156: the side_effect filter crosses whole, so the home lists only waiting tasks.
   it("brings a tasks query's side_effect filter to the home's tasks", async () => {
     const heard: unknown[] = [];

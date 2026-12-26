@@ -1358,7 +1358,7 @@ A card holds checks, gaps or an effect, never a mix, and a list's card carries n
 A card's words name only the checks its request lists; the host never reads those words.
 Instead the panel and `emit_card`'s answer name each planned check left out: one that declares what it uses and holds no yes the captain keeps now (`checksLeftOut`).
 Naming them informs and refuses nothing.
-A computer still on a version without `checks` asks one check per card.
+A computer still on a version without `checks` asks about one check per card, and one that has them refuses the list, in words saying so, while the first mate's computer is on such a version.
 A card that already asks the captain which account, model or option to use carries the check request on its default action, so the captain's pick or written-in answer with that click approves it, with no separate approval card.
 A check approval rests on the captain's consent, either through its own card or through a named current source.
 A yes the captain already gave on the work approves a check with no card at all: when the crewmate judges a yes on its Already allowed list covers everything the check declares it uses and the cost of one run, the check request names that yes's card as its `allowance`, or `standing` for the captain's standing override ("The holds" above), whose words are on the same list, or a current captain-origin direction of the task's project or everywhere heard from the captain by its `d:` id (`docs/knowledge.md`, "Heard from the captain").

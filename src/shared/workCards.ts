@@ -81,7 +81,13 @@ export const placedCardSchema = z.object({
     .optional(),
   /** Bind the shown ordinary action to a recorded validation request; INF-1824: `gaps` names further gaps of the same version, drawn as one checklist. */
   validationDecision: z
-    .object({ request: z.string(), action: z.string(), gaps: z.array(z.string()).optional() })
+    .object({
+      request: z.string(),
+      action: z.string(),
+      gaps: z.array(z.string()).optional(),
+      /** Further check requests, drawn as one list (`check-list-card.md`). */
+      checks: z.array(z.string()).optional(),
+    })
     .optional(),
   /** The page from its task's project that its browser button opens (docs/task-browser.md, "A page from the project"). */
   browserPage: z.string().optional(),

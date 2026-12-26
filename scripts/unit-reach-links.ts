@@ -76,6 +76,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       path === "src/shared/envSettings.ts",
     readers: [
       "src/main/host/chrome/chromeEngine.integration.test.ts",
+      "src/main/host/chrome/chromeEngine.linuxDesktop.integration.test.ts",
       "src/main/host/chrome/chromeEngine.ownBrowser.integration.test.ts",
       "src/main/host/chrome/chromeEngine.profiles.integration.test.ts",
     ],

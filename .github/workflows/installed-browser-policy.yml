@@ -51,3 +51,12 @@ jobs:
           for _ in $(seq 1 20); do [ -s "$RUNNER_TEMP/xvfb-display" ] && break; sleep 0.5; done
           google-chrome --version
           pnpm exec vitest run src/main/host/chrome/installedBrowserPolicy.integration.test.ts
+      # GitHub's Ubuntu holds Chrome and Edge, whose Linux build is x64 alone.
+      # A run of its own, after the policy's files are gone, since a policy binds
+      # every Chrome on the computer.
+      - name: Drive Chrome and Edge beside a desktop
+        if: ${{ !cancelled() }}
+        run: |
+          google-chrome --version
+          microsoft-edge --version
+          pnpm exec vitest run src/main/host/chrome/chromeEngine.linuxDesktop.integration.test.ts

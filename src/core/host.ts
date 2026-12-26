@@ -575,8 +575,8 @@ export type HostBrowserPage = {
    * Bring the engine's own window of this page forward on the computer it
    * runs on, or put it away again (docs/task-browser.md, "A passkey in
    * Chrome"): only an engine that draws a passkey's prompt in a window of
-   * its own has it. Absent on the built-in engine, whose page never shows
-   * a passkey's prompt.
+   * its own has it. Absent on the built-in engine and on Chrome on Linux,
+   * whose page has no window to show a passkey's prompt in.
    */
   showWindow?: (shown: boolean) => Promise<void>;
   /**

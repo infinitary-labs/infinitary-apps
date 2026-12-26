@@ -178,8 +178,8 @@ export type TaskBrowserDialog = z.infer<typeof taskBrowserDialogSchema>;
 
 /**
  * A passkey request the browser told the site no to while the captain held
- * it (docs/task-browser.md, "A site's asks"): `engine` when the built-in
- * engine has no passkey to offer, `away` when Chrome would show its prompt
+ * it (docs/task-browser.md, "A site's asks"): `engine` when the browser has
+ * no passkey to offer, as the built-in engine and Chrome on Linux, `away` when Chrome would show its prompt
  * only on a computer the captain is not at.
  */
 export const taskBrowserToldSchema = z.object({

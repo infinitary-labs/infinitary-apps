@@ -138,7 +138,14 @@ A page that takes the crewmate to a sign-in it did not expect, or on another sit
 ### A move to another app
 
 An address of a scheme the browser does not load itself (`opensAnotherApp`, `src/core/browser/destinations.ts`; not http, https, ws, wss, data, blob, about, javascript, filesystem, file or the browser's own pages), such as a sign-in's `msauth:` link to a desktop authenticator, is one only another app on the computer opens.
-Chrome's own pausing never sees a move to one, and Chrome asks the person whether to open the app that claims it, in a question attached to the tab and shown in Chrome's own minimized window; until someone answers it there, the page takes no input, and a reload keeps it (outside request #743).
+Chrome's own pausing never sees a move to one,
+and Chrome asks the person whether to open the app that claims it,
+in a question attached to the tab and shown in Chrome's own minimized window,
+or nowhere on Linux,
+where Chrome has none ("Chrome on Linux has no window");
+until someone answers it there,
+the page takes no input,
+and a reload keeps it (outside request #743).
 So each engine refuses such a move before Chrome acts on it, in three ways:
 
 - The page guard both engines add to every document and frame (`pickerGuard`, `src/main/host/pageGuard.ts`) cancels the document's own move through its navigate event - a link, a script's move, a refresh tag, a timed move - stops a form sent to one as it is sent, since Chrome acts on a form's move before that event, and refuses a frame's address a script sets to one (`src` and `setAttribute`).
@@ -149,7 +156,12 @@ So each engine refuses such a move before Chrome acts on it, in three ways:
   From then until new input reaches the page, each page's answer (an HTML document, not a download) gets a policy that lets its frames load only the schemes the browser loads itself (`Content-Security-Policy: frame-src`), so the frame written in the page cannot ask again as the page comes back: Chrome 158 refused that second ask by itself, while Chrome 159 lets it ask and shows a new question.
   The engine gives such an answer whole (`Fetch.fulfillRequest`), since Chrome keeps the policies it read from an answer as it came when only its headers change (`Fetch.continueResponse`).
   The blank page and back runs once until new input too, since an ask the policy does not reach would come again each time the page came back, and never on a page that answers a sent form, which going back would send again.
-  So a form's answer whose own markup holds a frame to such an address, or that sends a form to one from a script (`form.submit()`, which no submit event announces), keeps Chrome's question until someone answers it in Chrome's window, which on a Mac goes back to the Dock when a person brings it out ("The person's own browser on a Mac").
+  So a form's answer whose own markup holds a frame to such an address,
+  or that sends a form to one from a script (`form.submit()`,
+  which no submit event announces),
+  keeps Chrome's question until someone answers it in Chrome's window,
+  which on a Mac goes back to the Dock when a person brings it out ("The person's own browser on a Mac"),
+  and on Linux until the page closes.
   With no app claiming it, Chrome on macOS and Windows asks nothing and the page is left alone; Chrome on Linux hands every such address to xdg-open and asks all the same, so there the page goes to a blank page and back whether or not an app claims it.
 
 A new window or tab to such an address is refused by the core like any other second page ("A second page").
@@ -288,13 +300,31 @@ While the captain holds the page (`SiteAsks.pageAsked`, `src/core/browser/siteAs
 - Allow once lasts while the captain holds the browser: Return control answers a waiting ask no and takes back every permission the captain allowed, so the crewmate never drives a page with the camera on.
 
 A passkey in Chrome can use the computer's own passkeys, which only a person at that computer can use, in Chrome's own window there.
-So a passkey request is the captain's only where the captain's window is on the computer the browser runs on, and Chrome is the engine (`TaskBrowsers.captainAt`, from the window that asked: at the home, a request no paired view made; for a browser on another computer, one from that computer's own window, sent as `here` with each take, input and ask, `browser-asks` in `src/shared/contract-changes/`).
+So a passkey request is the captain's only where the captain's window is on the computer the browser runs on,
+that computer is not a Linux one,
+and Chrome is the engine (`TaskBrowsers.captainAt`,
+from the window that asked:
+at the home,
+a request no paired view made;
+for a browser on another computer,
+one from that computer's own window,
+sent as `here` with each take,
+input and ask,
+`browser-asks` in `src/shared/contract-changes/`).
 The system draws its passkey prompt only on a real Chrome window on that computer's screen, so a passkey brings Chrome's window out; it is asked first.
 There the device check says yes, and the request waits in the row `<site> asks for a passkey. Using it brings Chrome's window onto your screen.` with Use passkey and Not now.
 Not now ends it as not allowed, as anywhere else, so the site offers a password or a code, and Chrome never sees it.
 Use passkey lets the page's call run in Chrome and brings Chrome's window to the front (`HostBrowserPage.showWindow`) for the system's prompt; the row then reads `<site> asks for a passkey. Chrome shows its prompt in its own window.` with Show Chrome window, which brings the window forward again when it went behind another (the fact's `ask` carries `allowed`).
 When the request ends, answered or not, Chrome's window goes back to the Dock, whatever brought it out; Return control puts every Chrome window of the browser back to the Dock too, so one that came out by itself never stays on screen.
-Anywhere else, and on the built-in engine, the passkey request ends at once as not allowed, so the site offers a password or a code, and the row tells the captain why (`told` on the fact): this browser has no passkeys, or Chrome shows a passkey only on the computer it runs on.
+Anywhere else,
+on the built-in engine,
+and in Chrome on Linux,
+which has no window for the prompt,
+the passkey request ends at once as not allowed,
+so the site offers a password or a code,
+and the row tells the captain why (`told` on the fact):
+this browser has no passkeys,
+or Chrome shows a passkey only on the computer it runs on.
 A page's move to another app the browser refused while the captain holds the page, on either engine ("A move to another app"), sets the fact's `toldApp` with the page's site, and the same line reads `<site> tried to open another app, which this browser never does. Sign in another way, such as a code.` (`cardBrowserToldApp` in the catalog); a passkey told later takes its place (`browser-told-app` in `src/shared/contract-changes/`).
 The line shows while that site is on the page; another ask takes its place.
 What the captain was told goes with control.
@@ -1418,17 +1448,51 @@ It uses its installed browser identity and does not suppress its automation indi
   Chrome still makes an empty folder there for each profile: the app removes a fresh profile's once its Chrome exits ("Under the organization's policy"), and every profile's when it starts, the cache an older version left there included (`removeCachesOutside`).
   It stops once no browser is open, an open that failed included, and when the app quits; the quit waits until Chrome has exited, so nothing writes in the app's data after it.
   The kept profile's Chrome is the exception: once a browser opened in it, it runs until the app quits or Remove all, as the built-in engine's kept partition does, so a sign-in a site keeps only in a cookie for the browser's session lasts for a later task allowed it.
-- Each browser outside the kept profile is a separate empty context of its engine, in memory only, whose one proxy is the browser's connection guard, loopback included (`<-loopback>`), and whose first page is a minimized window of its own (`src/main/host/chrome/chromeEngine.ts`).
+- Each browser outside the kept profile is a separate empty context of its engine,
+  in memory only,
+  whose one proxy is the browser's connection guard,
+  loopback included (`<-loopback>`),
+  and whose first page is a minimized window of its own,
+  or on Linux no window (`src/main/host/chrome/chromeEngine.ts`).
   Closing the browser ends the context and everything it held.
   The kept profile runs in a separate process whose default context keeps its sign-ins on disk ("Signed-in sites").
   Remove clears a site's page storage there through a page's session, an open page's or a blank one held at its start for it, since Chrome answers the browser's own session with an internal error.
   Chrome encrypts them there with its own fixed stand-in key (`--use-mock-keychain` on a Mac, `--password-store=basic` on Linux), never one the system keeps, so they are as safe as the computer's login and its disk; Remove all deletes both installed browsers’ kept profiles.
   Chrome binds no site's sign-in to a key in the computer's keychain (device-bound sessions, which Google's sign-in starts, are off), so a sign-in leaves nothing there and never raises the keychain's own dialog.
+- Chrome on Linux has no window: it draws to memory (`windowless` in `chromeArguments.ts`).
+  A minimized window is not enough there:
+  when a page opens another page or a popup,
+  or shows a dialog,
+  Chrome shows and activates that page's window itself,
+  before it tells the host,
+  and the desktop then switches the person's workspace and gives Chrome their typing (outside request #1916).
+  So Chrome starts on Chromium's windowless platform (`--ozone-platform=headless`),
+  with no `DISPLAY` or `WAYLAND_DISPLAY` in its environment,
+  since its graphics libraries would otherwise still connect to the desktop.
+  Sites read a 1920 by 1080 screen (`--ozone-override-screen-size`),
+  and WebGL draws on the computer's graphics card through EGL (`--use-angle=gl-egl`),
+  since Chrome otherwise reaches the card through the desktop.
+  A page's list, dialog, request for a file and download reach the person through the Browser tab as on every computer, and a passkey's prompt cannot ("A site's asks").
+- That Chrome's clipboard is its own,
+  in its memory,
+  so the host carries what the captain pastes and copies between it and the computer's (`src/main/host/chrome/ownClipboard.ts`),
+  through a page of the engine's own in the same Chrome.
+  The page's own paste,
+  and a clipboard read the captain allowed,
+  run with the computer's words,
+  formatting and picture in it;
+  a page's copy or write moves to the computer's clipboard before the host counts it as done.
+  It is empty at every other time, so nothing of the person's clipboard stays where a later page or the crewmate could read it.
 - Chrome adds no automation sign of its own to the page (`--disable-blink-features=AutomationControlled`), and the host sets no user agent: sites see the Chrome that is installed.
   On a Mac it uses a stand-in keychain (`--use-mock-keychain`), so Chrome's own stored passwords and keys never reach the person's keychain; the system's passkeys are still offered, as "A passkey request" says.
 - Chrome drops a pointer event that reaches a new document before its first frame, so a click, hover or drag waits up to a second for the page to draw (`pageDrawn`).
 - The page is sized, never the installed browser's window, whose own bars take room of their own.
-  On Linux, Chrome never answers its own screenshot of a minimized window, and on Windows it leaves a fresh page's first screenshot unanswered and then every other one (#540), so on both a picture comes from the page's picture stream instead and the window stays minimized (`streamCapture` in `src/main/host/pageProtocol.ts`); a Mac's Chrome answers its own screenshot.
+  On Linux,
+  Chrome never answers its own screenshot of a window that is not shown,
+  and on Windows it leaves a fresh page's first screenshot unanswered and then every other one (#540),
+  so on both a picture comes from the page's picture stream instead,
+  and on Windows the window stays minimized (`streamCapture` in `src/main/host/pageProtocol.ts`);
+  a Mac's Chrome answers its own screenshot.
   A picture of the visible page is one PNG frame of the stream, drawn after the page's last change, and a picture of an element is cut from one (`src/main/host/pngCrop.ts`).
   A whole-page picture scrolls the page to its top, lays it out at the picture's size through the protocol for one frame, then puts the page back at its own size and scroll position; a page scrolled down sees a scroll to its top and back.
   Every frame belongs to the picture until its stream has stopped, and a watched page's stream starts again once the page is back at its own size, so the view never gets a picture's frame.
@@ -1438,7 +1502,6 @@ It uses its installed browser identity and does not suppress its automation indi
 - A page another page opened shares its opener's context, so the opener's sign-ins reach it.
   Chrome holds it at its start until the core lets it in; a page the core refuses runs with every request it makes held, and closes.
   Chrome opens such a page as a tab in its opener's window, or in a window of its own when the site asks for a size, and shows that window while it opens; the host minimizes the window again.
-  On Linux the window appears for an instant even when the host minimizes it as soon as Chrome tells of the page, before the page is attached, so nothing the host does over the protocol keeps it off the screen; a browser's first page does the same as it opens.
   The host sends every command that prepares a page without waiting for its answer, then lets the page run: Chrome answers some only once the page runs, as for a page a form opens with its answer.
 - The page commands both engines share - the outline, input at a point, a list's option, the pictures and the picture stream, the in-page dropdown rule and the protocol messages the core hears - live in one module (`src/main/host/pageProtocol.ts`).
 - Chrome's protocol has no way to pick a client certificate, so Chrome asks in its own window, where nobody answers.
@@ -1567,8 +1630,47 @@ where each document lays its text out,
 the whole-page picture's width and the navigation-payload error left out of an answer.
 `taskBrowsers.reading.test.ts` holds a click on a link, and a button click, whose address changes after the click, answering with the new page, a full read of a cut line, a long page read from its top, from a line, around words and on screen after a scroll, and a wait answered with the part that holds its words.
 It also holds a ref from before a move refused for every action and a full read, with nothing sent to the page, while the element that took its place keeps its own ref, and a ref from a browser the task had before refused.
-`chromeEngine.integration.test.ts` (`src/main/host/chrome/`, a probe that skips where Chrome is not installed or a Linux computer has no display) starts the installed Chrome against a local site and the real connection guard: a page sites see as Chrome and not automation, sized as asked, real typing and clicks, a refused request, a public name reached only through the guard, a certificate that does not verify, a site's sign-in box, a confirm and a prompt held until the core answers and given its OK and answer, a dialog left unanswered ended with its page, a request for a file, a second page let in and one refused, a second page that closes itself told as closed, a download, a file built in a frame from another site and in a frame inside it saved where the core says in an empty context and in the kept profile, with nothing left in Chrome's temporary folder, a form never reloaded, a form whose answer opens in a second page sent once and never again on its reload, each browser's own empty site data, a site's notifications ask granted in Chrome on a yes and asked again once taken back, each clipboard read a site makes in a kept browser the crewmate drives asking the core, on its page, in a window it opened and in a frame inside that window, with every read and write there refused while no browser holds a clipboard grant, pictures of a long scrolled page, the visible part, the whole page from its top and one element, taken without the window ever showing and with the page's size and scroll put back, and a watched page made larger whose stream's pictures come at its new size, and the real task browsers on it sending each top-level page, a redirect's hop, a refused page and a download with its hash to a local collector (`docs/audit-stream.md`).
+`chromeEngine.integration.test.ts` (`src/main/host/chrome/`,
+a probe that skips where Chrome is not installed) starts the installed Chrome against a local site and the real connection guard:
+a page sites see as Chrome and not automation,
+sized as asked,
+real typing and clicks,
+a refused request,
+a public name reached only through the guard,
+a certificate that does not verify,
+a site's sign-in box,
+a confirm and a prompt held until the core answers and given its OK and answer,
+a dialog left unanswered ended with its page,
+a request for a file,
+a second page let in and one refused,
+a second page that closes itself told as closed,
+a download,
+a file built in a frame from another site and in a frame inside it saved where the core says in an empty context and in the kept profile,
+with nothing left in Chrome's temporary folder,
+a form never reloaded,
+a form whose answer opens in a second page sent once and never again on its reload,
+each browser's own empty site data,
+a site's notifications ask granted in Chrome on a yes and asked again once taken back,
+each clipboard read a site makes in a kept browser the crewmate drives asking the core,
+on its page,
+in a window it opened and in a frame inside that window,
+with every read and write there refused while no browser holds a clipboard grant,
+pictures of a long scrolled page,
+the visible part,
+the whole page from its top and one element,
+taken without the window ever showing and with the page's size and scroll put back,
+and a watched page made larger whose stream's pictures come at its new size,
+and the real task browsers on it sending each top-level page,
+a redirect's hop,
+a refused page and a download with its hash to a local collector (`docs/audit-stream.md`).
 `chromeEngine.profiles.integration.test.ts`, a probe like it, holds a page a site lets Chrome keep for an hour, in a kept profile and a fresh one under a scratch home's app data folder: the kept profile's cache inside its folder and none in the cache folder, and nothing of the fresh profile's left in either once its browser closes.
+`chromeEngine.linuxDesktop.integration.test.ts`,
+a probe like them,
+holds Chrome and Edge on Linux never connecting to an X server or a Wayland compositor while a page opens,
+opens a second page and a popup,
+shows a dialog and has its picture taken,
+WebGL on the computer's card,
+and the captain's paste and copy reaching the computer's clipboard with nothing left for a later paste.
 `chromeEngine.ownBrowser.integration.test.ts`, a probe like them, holds on a Mac a task window that a person zoomed, closed and Chrome opened zoomed in the Dock again handing the person's own browser nothing, and a Dock click on it opening it once.
 `chromeEngine.integration.test.ts` also holds a page's move to another app in each of the eleven ways a page makes one - a link, a script's move, a form, a refresh tag, a timed move, a frame a script adds, the server's redirect of the page and of a frame, a frame written in the page, a new window and a link to a new tab - refused, told to the core, and leaving the page where it was and taking input; the blank page and back running once until new input and never in a loop, never when no app claims the address but on Linux, where Chrome asks anyway, and never from a form's answer, which is sent once.
 `chromePictures.windows.integration.test.ts` (`src/main/host/chrome/`, in the Windows check's tests job, `docs/windows.md`) takes six pictures in a row of a fresh page, the third of the whole page, in the machine's own Edge and in Chrome where it is installed, and each comes back at the page's size, the first showing the page's own colour.

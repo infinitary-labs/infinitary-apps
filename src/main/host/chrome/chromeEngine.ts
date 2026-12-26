@@ -16,11 +16,13 @@ import type {
   InstalledBrowser,
 } from "@core/host";
 import { processRoots } from "@core/placed/processRoots";
-import { AskGrants, cookieUrl, type PageClipboard } from "../pageProtocol";
+import { AskGrants, type ComputerClipboard, cookieUrl, type OwnClipboard } from "../pageProtocol";
 import { CdpPipe } from "./cdpPipe";
-import { type ChromePage, driveChromePage } from "./chromePage";
+import { chromeArguments, windowless } from "./chromeArguments";
+import { type ChromePage, type ChromePageInput, driveChromePage } from "./chromePage";
 import type { InstalledBrowserPolicy } from "./chromePolicy";
 import { browserNames } from "./findChrome";
+import { CLIPBOARD_SITE, type ClipboardPageSend, ownClipboard } from "./ownClipboard";
 
 /**
  * Google Chrome as the task browser's second engine (docs/task-browser.md,
@@ -134,59 +136,6 @@ export function fromOutside(url: string | undefined): { url?: string } | undefin
 export function chromeMajor(product: string): number | undefined {
   const match = /^(?:Chrome|Edg)\/(\d+)\./.exec(product);
   return match ? Number(match[1]) : undefined;
-}
-
-/**
- * How Chrome starts: its own profile folder, the private pipe, no first
- * window, no first-run page, and pages that keep drawing and running while
- * its window is minimized. The page is not marked as driven by automation
- * (`navigator.webdriver`), which the pipe would otherwise mark. WebRTC
- * reaches its peers only through the proxy, so never around the guard.
- * The profile keeps nothing in the computer's keychain or password store,
- * and binds no site's sign-in to a key in it (device-bound sessions, which
- * Google's sign-in starts): an empty context is in memory only, and a key kept
- * in the keychain would outlive it, or raise the keychain's own dialog where
- * none is reachable. The kept profile's sign-ins are on disk in its folder,
- * encrypted with Chrome's own fixed stand-in key (`--use-mock-keychain`,
- * `--password-store=basic`), never one the system keeps: they are as safe as
- * the computer's login and its disk (docs/task-browser.md, "Signed-in sites").
- * Chrome neither installs nor wakes Google's updater, which would outlive it
- * (the updater the person's own Chrome set up still keeps Chrome current).
- * Chrome keeps its disk cache, the pages and scripts its sites sent, inside
- * the profile folder (`--disk-cache-dir`), as it does on Windows: on a Mac or
- * Linux it would keep it in the cache folder (`chromeCacheFolder`), where the
- * files command does not refuse it and neither a fresh profile's stop nor
- * Remove all deletes it.
- */
-export function chromeArguments(
-  profileDir: string,
-  platform: NodeJS.Platform,
-  proxy?: string,
-  browser: InstalledBrowser = "chrome",
-): string[] {
-  return [
-    // The kept profile's own pages use its default context, whose one proxy
-    // is the kept guard, loopback included, as an empty context's is.
-    ...(proxy ? [`--proxy-server=${proxy}`, "--proxy-bypass-list=<-loopback>"] : []),
-    `--user-data-dir=${profileDir}`,
-    // Chrome puts the profile's own folder under this one, `Default` as with
-    // `--user-data-dir`, so its cache lands in `Default/Cache` and
-    // `Default/Code Cache` inside the profile.
-    `--disk-cache-dir=${profileDir}`,
-    "--remote-debugging-pipe",
-    "--no-first-run",
-    "--no-default-browser-check",
-    "--no-startup-window",
-    ...(browser === "chrome" ? ["--disable-blink-features=AutomationControlled"] : []),
-    "--disable-backgrounding-occluded-windows",
-    "--disable-renderer-backgrounding",
-    "--disable-background-timer-throttling",
-    "--force-webrtc-ip-handling-policy=disable_non_proxied_udp",
-    "--disable-updater-scheduler",
-    "--disable-features=EnableBoundSessionCredentials,DeviceBoundSessions,DeviceBoundSessionCredentialsMac",
-    ...(platform === "darwin" ? ["--use-mock-keychain"] : []),
-    ...(platform === "linux" ? ["--password-store=basic"] : []),
-  ];
 }
 
 /**
@@ -312,7 +261,7 @@ export type ChromeEngineOptions = {
   downloadsDir: string;
   /** The environment every child the app starts runs with. */
   env: () => NodeJS.ProcessEnv;
-  clipboard: PageClipboard;
+  clipboard: ComputerClipboard;
   log: (line: string) => void;
   /**
    * Whether an app on this computer claims an address only another app
@@ -446,14 +395,17 @@ type Running = {
   /** Pages a page asked to open, by opener, with the address it asked for. */
   windowOpens: Map<string, string[]>;
   /**
-   * The kept profile's blank pages it opens only to clear a site's data, by
-   * address: Chrome clears an origin's data only through a page's session.
+   * The blank pages the engine opens for itself, by address, each told its
+   * session: one clears a site's data, since Chrome clears an origin's data
+   * only through a page's session, and one reaches Chrome's own clipboard.
    */
-  clearingPages: Map<string, (sessionId: string) => void>;
+  ownPages: Map<string, (sessionId: string) => void>;
   /** Each address a page asked to open in a new tab or window, with when it asked. */
   asked: Map<string, number>;
   /** The windows the host put in the Dock, by Chrome's window id. */
   docked: Set<number>;
+  /** Chrome's own clipboard, where it has no window and so never reaches the computer's. */
+  ownClipboard?: OwnClipboard;
   /** Pages attached and not yet settled in their window. */
   settling: number;
   /** Until when a window out of the Dock is a page opening, in ms since the epoch. */
@@ -464,8 +416,8 @@ type Running = {
   dockWatch?: NodeJS.Timeout;
 };
 
-/** The address of a blank page the kept profile opens only to clear a site's data. */
-const CLEARING_PAGE = "about:blank#infinitary-clearing-";
+/** The address of a blank page the engine opens for itself. */
+const OWN_PAGE = "about:blank#infinitary-own-";
 
 export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   const browser = options.browser ?? "chrome";
@@ -553,7 +505,11 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
           // Chrome starts in its own folder, so nothing it starts that outlives
           // it keeps the app's folder as its own.
           cwd: dirname(executable),
-          env: options.env(),
+          // A windowless Chrome never learns where the desktop is either: its
+          // graphics libraries would still connect to it (Mesa asks it which card to use).
+          env: windowless(options.platform)
+            ? { ...options.env(), DISPLAY: undefined, WAYLAND_DISPLAY: undefined }
+            : options.env(),
           stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"],
         },
       );
@@ -624,7 +580,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       contexts: new Map(),
       targets: new Map(),
       sessions: new Map(),
-      clearingPages: new Map(),
+      ownPages: new Map(),
       windowOpens: new Map(),
       asked: new Map(),
       docked: new Set(),
@@ -632,6 +588,9 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       quietUntil: 0,
       handedAt: 0,
     };
+    if (windowless(options.platform)) {
+      state.ownClipboard = ownClipboard(options.clipboard, () => clipboardPage(state));
+    }
     pipe.on((method, params, sessionId) => event(state, method, params, sessionId));
     pipe.onClose(() => ended(state, `${name} closed`));
     if (options.ownBrowser) {
@@ -979,11 +938,11 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         .catch(() => undefined);
       return;
     }
-    const clearing = info.url ? state.clearingPages.get(info.url) : undefined;
-    if (clearing) {
-      // Held at its start, so nothing runs in it; it only lends its session,
-      // and never takes the place of a kept browser waiting for its first page.
-      clearing(sessionId);
+    const lent = info.url ? state.ownPages.get(info.url) : undefined;
+    if (lent) {
+      // Held at its start; it lends the engine its session, and never takes
+      // the place of a kept browser waiting for its first page.
+      lent(sessionId);
       return;
     }
     const context = options.kept
@@ -1012,9 +971,10 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         viewport: context.open.viewport,
         cookies: context.cookies,
         clipboard: options.clipboard,
+        ownClipboard: state.ownClipboard,
         grants: context.grants,
         pictureFromStream: pictureFromStream(options.platform),
-        showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
+        ...windowOf(state, info.targetId, sessionId),
         claims,
         close: () => release(state, context),
       }).catch(() => undefined);
@@ -1049,9 +1009,10 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       viewport: popup.viewport,
       cookies: context.cookies,
       clipboard: options.clipboard,
+      ownClipboard: state.ownClipboard,
       grants: context.grants,
       pictureFromStream: pictureFromStream(options.platform),
-      showWindow: (shown) => showWindow(state, info.targetId, sessionId, shown),
+      ...windowOf(state, info.targetId, sessionId),
       claims,
       close: () => {
         void state.pipe
@@ -1163,6 +1124,16 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       // A page already gone has no window to show.
     }
   };
+
+  /** A page's way to its window, which a Chrome with none on the desktop does not have. */
+  const windowOf = (
+    state: Running,
+    targetId: string,
+    sessionId: string,
+  ): Pick<ChromePageInput, "showWindow"> =>
+    windowless(options.platform)
+      ? {}
+      : { showWindow: (shown) => showWindow(state, targetId, sessionId, shown) };
 
   const grantsOf = (state: Running, context: () => Context | undefined): AskGrants =>
     new AskGrants(async (permission, origin, granted) => {
@@ -1518,8 +1489,18 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       ))
     )
       return;
-    const address = `${CLEARING_PAGE}${randomUUID()}`;
-    const lent = new Promise<string>((resolve) => state.clearingPages.set(address, resolve));
+    const { targetId, sessionId } = await ownPage(state);
+    try {
+      await clear(sessionId);
+    } finally {
+      await state.pipe.send("Target.closeTarget", { targetId }).catch(() => undefined);
+    }
+  };
+
+  /** A blank page of the engine's own, held before anything runs in it. */
+  const ownPage = async (state: Running): Promise<{ targetId: string; sessionId: string }> => {
+    const address = `${OWN_PAGE}${randomUUID()}`;
+    const lent = new Promise<string>((resolve) => state.ownPages.set(address, resolve));
     let targetId: string | undefined;
     try {
       ({ targetId } = await state.pipe.send<{ targetId: string }>("Target.createTarget", {
@@ -1532,13 +1513,43 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         lent,
         new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), START_MS)),
       ]);
-      if (!sessionId) throw new Error("Chrome lent no page to clear the site's data");
-      await clear(sessionId);
+      if (sessionId) return { targetId, sessionId };
     } finally {
-      state.clearingPages.delete(address);
-      if (targetId) {
-        await state.pipe.send("Target.closeTarget", { targetId }).catch(() => undefined);
+      state.ownPages.delete(address);
+    }
+    await state.pipe.send("Target.closeTarget", { targetId }).catch(() => undefined);
+    throw new Error("Chrome lent the engine no page of its own");
+  };
+
+  /** The page Chrome's own clipboard is read and written through, at an address the engine answers itself. */
+  const clipboardPage = async (state: Running): Promise<ClipboardPageSend> => {
+    const { sessionId } = await ownPage(state);
+    const send: ClipboardPageSend = (method, params) =>
+      state.pipe.send(method, params ?? {}, sessionId);
+    const answering = state.pipe.on((method, params, from) => {
+      if (from !== sessionId || method !== "Fetch.requestPaused") return;
+      void send("Fetch.fulfillRequest", {
+        requestId: params.requestId,
+        responseCode: 200,
+        responseHeaders: [{ name: "Content-Type", value: "text/html" }],
+      }).catch(() => undefined);
+    });
+    try {
+      for (const name of ["clipboard-read", "clipboard-write"]) {
+        await state.pipe.send("Browser.setPermission", {
+          permission: { name },
+          setting: "granted",
+          origin: CLIPBOARD_SITE,
+        });
       }
+      await send("Fetch.enable", { patterns: [{ urlPattern: "*" }] });
+      // The clipboard answers only a page that has focus.
+      await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+      await send("Runtime.runIfWaitingForDebugger");
+      await send("Page.navigate", { url: `${CLIPBOARD_SITE}/` });
+      return send;
+    } finally {
+      answering();
     }
   };
 

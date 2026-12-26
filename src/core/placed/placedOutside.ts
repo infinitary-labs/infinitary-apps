@@ -1,6 +1,7 @@
 import { OUTSIDE_FILES_STAY_CHANGE } from "@shared/savedOutsideData";
 import { type WorkOrderResponse, workOrders } from "@shared/work";
 import { crewStore, removeStore, standsStore } from "../antigravity/antigravityHomes";
+import { ANTIGRAVITY_ON_COMPUTERS } from "../antigravity/placedContract";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import {
@@ -72,7 +73,8 @@ export type OutsideReach = {
  * conversation does, where it takes that (`outside-files-stay.md`). The
  * conversation a task left there as it moved off is cleared there alone:
  * nothing here opens it again, and what this Mac copied of it is part of the
- * task's own record now.
+ * task's own record now. An older computer that may hold that program's store
+ * replaces the text of such a one now, and is asked again once it updates.
  */
 export async function deleteOutside(
   reach: OutsideReach,
@@ -112,18 +114,23 @@ export async function deleteOutside(
     );
   // An older computer reopens it unchecked: never reattached to (`refusedThere`), let go first.
   const older = !reach.listsChange(deviceId, REATTACH_ONLY_OPEN);
+  const storeGoes = reach.listsChange(deviceId, ANTIGRAVITY_STORE_GOES);
   if (alone || !placed) {
     try {
-      const { status, stays } = await ask(
-        alone ? { filesOnly: true } : older ? {} : { holdReopen: true },
-      );
-      return staying(status, stays);
+      if (alone) return staying("unchanged", (await ask({ filesOnly: true })).stays);
+      const { status, stays, storeWent } = await ask({
+        ...(storeGoes ? { store: due.store === true } : {}),
+        ...(older ? {} : { holdReopen: true }),
+      });
+      // Its text went, but a store it may hold waits: nothing here tells whether one stands there.
+      if (due.store && !storeGoes && reach.listsChange(deviceId, ANTIGRAVITY_ON_COMPUTERS))
+        return { computer, until: "update" };
+      return staying(status, stays, storeWent);
     } catch (caught) {
       if (caught instanceof DeviceOutOfReachError) return { computer, until: "reach" };
       throw caught;
     }
   }
-  const storeGoes = reach.listsChange(deviceId, ANTIGRAVITY_STORE_GOES);
   const storeHere = crewStore(placed.record.dir);
   if (!storeGoes && (await standsStore(storeHere))) return { computer, until: "update" };
   // An open there unanswered, or one here not yet accepted (still refused), is not to let go.

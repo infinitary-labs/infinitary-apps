@@ -455,11 +455,17 @@ and the answer's `storeWent` has the home let go of its session,
 so the next words open the new conversation through an ordinary open that tells the crewmate what it was doing.
 The home's ledger then forgets that folder,
 even when the rest of the clean-up is still to finish there (`PlacedOutsideVisit`).
-A computer without that (`antigravity-store-goes.md`) still sends its folder home:
+The copy a task left on a computer it moved off (`LeftCopy`) loses its folder at the first pass that reads its words,
+whatever the ledger says of it:
+no conversation opens from that copy again.
+A computer without `antigravity-store-goes.md` that may hold one there replaces the copy's text at once,
+and is asked again until its update lets the folder go too.
+A computer without that change still sends the folder of a task it runs home:
 while the home's copy of a task holds one,
 that task waits for the computer's update.
 
 `src/core/integrations/programStore.test.ts` holds this for an open task,
+`src/core/placed/leftFoldersOutside.test.ts` and `src/core/integrations/leftCopies.bounded.test.ts` for a copy a task left,
 `src/core/tasks/taskTemp.test.ts` and `src/core/helper/conversations.bindHere.test.ts` for a closed one,
 `src/core/homeMove/outsideWordsSetAside.test.ts` for what nothing opens,
 and `src/core/placed/placedRestartRecovery.test.ts` across the connection.

@@ -464,7 +464,8 @@ export class SavedOutsideData {
   ): Promise<{ there?: Visit; filesStay: boolean }> {
     const files = this.options.reads.dueFiles(reader, cutoff, this.cutoffs());
     // A copy left on another computer is read by its own key, and the task's own visit reads here.
-    const here = reader === record.id && files.length > 0 ? files : [];
+    const own = reader === record.id;
+    const here = own && files.length > 0 ? files : [];
     const aside =
       here.length > 0 ? ((await this.options.setAside?.deleteFiles(reader, here)) ?? []) : [];
     const dir = join(crewmateTempDir(this.options.paths, record.id), HANDOVER_IN_DIR_NAME);
@@ -486,7 +487,9 @@ export class SavedOutsideData {
       return { filesStay: staysHere.length > 0 };
     }
     // Its conversation is on the computer that runs it: that computer replaces it there.
-    const store = wordsDue && this.options.reads.mayBeInStore(reader, due.kinds);
+    // No conversation opens again from a copy a task left, so none is lost with its store, and what
+    // the task's own hours no longer name may still be in it.
+    const store = wordsDue && (!own || this.options.reads.mayBeInStore(reader, due.kinds));
     const answer = await this.options.placed(record, { ...due, store }, files, !wordsDue);
     if (typeof answer === "object" && "until" in answer) return { there: answer, filesStay: false };
     const { visit, stays, storeWent } =
@@ -494,7 +497,7 @@ export class SavedOutsideData {
     // With that computer no longer on the list (`gone`), nothing can reach a file saved there, so
     // it leaves the ledger as a removed one does.
     removedBut(stays);
-    if (storeWent) this.options.reads.storeWent(reader);
+    if (own && storeWent) this.options.reads.storeWent(reader);
     return { there: visit, filesStay: stays.length > 0 || staysHere.length > 0 };
   }
 

@@ -6,7 +6,7 @@ import {
   readFileSync,
   writeFileSync,
 } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { GOOGLE_DATA_KEPT, NOTICE_ACCEPTED } from "@shared/integrations";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { outsideDataDeletedNote } from "@shared/savedOutsideData";
@@ -26,6 +26,7 @@ import {
   world,
 } from "../../../tests/helpers/placedWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { CONTRACT_CHANGES } from "../connection/contractChanges";
 import { READ_HOUR_MS } from "../integrations";
 import { crewmateSessionsDir, crewmateTempDir } from "../paths";
 
@@ -76,13 +77,14 @@ const LENA = {
  * A task whose crewmate, `where` it starts, saved the invoice Lena sent and
  * read her message in its shell, and ended its turn.
  */
-async function answeredLena(where: "here" | "there") {
+async function answeredLena(where: "here" | "there", changes?: readonly string[]) {
   const google = await startGoogleStandIn();
   stops.push(() => google.close());
   // What this Mac holds of its project is what a move off a computer out of reach continues from.
   const project = await gitProject();
   const at = await world(() => project.forge(Buffer.from("")), {
     google: { base: google.base },
+    ...(changes ? { changes } : {}),
     runsHere: true,
     signedInTo: [computerAccount("acct_placed_there", PROVIDER)],
     served: [{ accountId: "acct_placed_there", models: [{ provider: PROVIDER, id: MODEL }] }],
@@ -214,6 +216,54 @@ it.each([
     expect(readdirSync(handoverThere)).toEqual([]);
   },
 );
+
+/** What a crewmate on Antigravity had its program save on that computer, made up. */
+function programStoreOn({ there }: Answered): string {
+  const file = join(there, "antigravity/antigravity-cli/conversations/c1.db");
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, `${LENA.subject}. ${PAYMENT}`);
+  return file;
+}
+
+/**
+ * INF-17920: "Google or X content past its days, or deleted by the person, no
+ * longer stays in the Antigravity program's own conversation store: in a
+ * task's folder [...] on every computer that runs work".
+ */
+it.each([
+  ["once it is past its days", pastItsDays],
+  ["on the captain's delete", ({ outsideData }: Answered) => outsideData.deleteNow()],
+] as const)(
+  "removes the Antigravity program's own folder from the copy a task left on a computer, %s",
+  async (_when, due) => {
+    const world = await answeredLena("there");
+    const store = programStoreOn(world);
+    await movedHomeWhileAway(world);
+    await computerIsBack(world);
+    expect(existsSync(store)).toBe(true);
+
+    await due(world);
+
+    expect(existsSync(join(world.there, "antigravity"))).toBe(false);
+    expect(filesHolding(world.there, ANSWERED)).not.toEqual([]);
+  },
+);
+
+it("clears the text of a copy left on a computer that cannot remove that folder yet, and says it follows at its update", async () => {
+  const world = await answeredLena(
+    "there",
+    CONTRACT_CHANGES.names.filter((name) => name !== "antigravity-store-goes"),
+  );
+  const store = programStoreOn(world);
+  await movedHomeWhileAway(world);
+  await computerIsBack(world);
+
+  expect(await world.outsideData.deleteNow()).toMatchObject({
+    elsewhere: [{ computer: "Mac mini", conversations: 1, until: "update" }],
+  });
+
+  expect(filesHolding(world.there, LENA.subject)).toEqual([relative(world.there, store)]);
+});
 
 it("says a delete follows on the computer out of reach a task left its copy on, and deletes there once it is back", async () => {
   const world = await answeredLena("there");

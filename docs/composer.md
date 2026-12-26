@@ -532,6 +532,7 @@ The waiting send is `queuedSend` in `src/renderer/src/app/composer.ts`; it lives
 - One message goes, once: the draft with the words at the caret, after any file still being prepared.
   It points at the card, task and project filter that were shown when it was sent off, so paging to another card meanwhile does not change what it is about.
 - Esc in the box takes the send back, before it drops a replacing draft's mark; so does editing the draft, recalling the last message or starting a draft with words.
+  A click on Submit hands the focus to the box, so Esc reaches it then too.
   The dictated words still land and wait for Enter, and Enter before they land sends it off again.
 - A message never leaves without its words: a transcription or a piece of one that fails, a newer recording and dictation turned off each drop the waiting send and keep the draft.
 - A card's reply, a note's comment and the crewmate's message box wait for their words as before.
@@ -764,7 +765,7 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   the draft visible while recording),
   the desktop lane's `voice-send-after-words.spec.ts` (Enter while the words come back:
   from an empty box and with a draft,
-  Esc taking it back,
+  Esc taking it back after Enter and after a click on Submit,
   words left waiting without Enter,
   and focus leaving a card's button),
   the desktop lane's `voice-fields.spec.ts` (the dictation key writes into a card's reply by a hold and a note's comment by taps,

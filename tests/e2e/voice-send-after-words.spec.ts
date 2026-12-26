@@ -107,6 +107,18 @@ test("Enter while the words come back sends the message once they are in", async
       await prompt.fill("");
     });
 
+    await test.step("Escape takes back a send that a click on Submit started", async () => {
+      await dictate(page);
+      await page.getByRole("button", { name: m.uiVoiceSubmit(), exact: true }).click();
+      await expect(prompt).toHaveAttribute("placeholder", /sends once transcribed/i);
+      await page.keyboard.press("Escape");
+      await expect(prompt).not.toHaveAttribute("placeholder", /sends once transcribed/i);
+      letWordsGo(wordsHeldIn);
+      await expect(prompt).toHaveValue(`${TRANSCRIPT} `);
+      expect(await messagesSent(page)).toHaveLength(2);
+      await prompt.fill("");
+    });
+
     await test.step("without Enter the words wait in the box", async () => {
       await dictate(page);
       letWordsGo(wordsHeldIn);

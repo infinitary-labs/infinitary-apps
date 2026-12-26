@@ -517,7 +517,9 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
     submit: () => {
       const aim = get().queuedSend ?? messageAim(get());
       if (recordingIntoMain(get()) || transcribingIntoMain(get())) {
-        set({ queuedSend: aim });
+        // The box takes the focus from the button that was clicked, so the
+        // Esc its hint names reaches it.
+        set((s) => ({ queuedSend: aim, focusRequest: s.focusRequest + 1 }));
         get().acceptRecording();
         return;
       }

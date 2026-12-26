@@ -404,6 +404,18 @@ const releaseMouse: BrowserCommand<[]> = async ({ page }) => {
 };
 
 /**
+ * The browser's own mouse moved just outside the page, where nothing a test
+ * draws or scrolls can come under it; a card can cover the page's corner. The
+ * mouse otherwise stays where the last test left it, and the browser says it
+ * entered a thing drawn under it only a moment later, which can be after the
+ * test's first key: a pair's line then left the key's place for the mouse's
+ * (INF-18484).
+ */
+const parkMouse: BrowserCommand<[]> = async ({ page }) => {
+  await page.mouse.move(-1, -1);
+};
+
+/**
  * Clears every cookie of the page's browser context, as a fresh window
  * profile has none; a page cannot reach a cookie its script may not read.
  */
@@ -560,6 +572,7 @@ export const browserCommands = {
   touchPathInFrame,
   pressMouseOn,
   releaseMouse,
+  parkMouse,
   clearCookies,
   collectGarbage,
   seededHome,

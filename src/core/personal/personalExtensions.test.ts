@@ -1515,6 +1515,38 @@ describe("PersonalExtensions places a build on the rail", () => {
     }
   }, 10_000);
 
+  it("says a failed capture on folded-away rails could not be photographed this time, never that it still can", async () => {
+    // PERS-7: the capture just failed, so repeating the place answer's promise
+    // that a folded-away panel can still be photographed contradicts itself.
+    const h = await harness();
+    seedTask(h.tasks, { id: "t-fold-refused", title: "Build a clock", status: "running" });
+    const window = windowFor(() => ({ state: "drawn", why: null, away: "folded" }));
+    const service = await PersonalExtensions.start({
+      ...h,
+      watch: false,
+      mounts: window.mounts,
+      emit: (channel, payload) => {
+        h.emit(channel, payload);
+        if (channel === "inf:plugins:personal") window.answer(payload as PersonalSnapshot);
+      },
+      capture: { capturePanel: async () => null },
+    });
+    try {
+      service.beginLiveTask("t-fold-refused");
+      h.write("fresh/panel.tsx", PANEL);
+      await service.place("t-fold-refused");
+      const refused = await service.capture("fresh", "t-fold-refused");
+      expect(refused).toEqual({
+        ok: false,
+        id: "fresh",
+        reason:
+          '"fresh" could not be photographed this time: it was not found in the window while the rails are folded away; capture again once the rails are back',
+      });
+    } finally {
+      service.dispose();
+    }
+  });
+
   it("says the window did not answer, and refuses with nothing to place", async () => {
     const h = await harness();
     seedTask(h.tasks, { id: "t-quiet", title: "Build a clock", status: "running" });

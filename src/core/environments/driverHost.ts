@@ -40,6 +40,18 @@ export type DriverHostOptions = {
   connect?: () => Connection;
 };
 
+// i18n-exempt: the protocol's own words beside a failure's kind and field, for a log and an agent.
+const REASONS = {
+  otherSpec: "this id has a different spec",
+  weakLease: "a paid environment needs a lease its provider keeps",
+  weakened: "the driver gave less than was asked, so the environment was destroyed",
+  destroyed: "this environment was destroyed",
+  otherOwner: "this environment has another owner",
+  noRenewal: "this driver cannot renew a lease",
+  otherVersion: (version: string) => `the driver speaks version ${version}`,
+  notTheirs: (field: string) => `the driver answered with someone else's environment (${field})`,
+};
+
 type Driver = { connection: Connection; facts: DriverFacts };
 type Creating = { digest: string; environment: Promise<Environment> };
 
@@ -84,7 +96,7 @@ export class DriverHost {
     try {
       const facts = await connection.request("initialize", { protocolVersion: PROTOCOL_VERSION });
       if (facts.protocolVersion !== PROTOCOL_VERSION) {
-        throw providerFailed(`the driver speaks version ${facts.protocolVersion}`, false);
+        throw providerFailed(REASONS.otherVersion(facts.protocolVersion), false);
       }
       return { connection, facts };
     } catch (error) {
@@ -113,7 +125,7 @@ export class DriverHost {
     const digest = specDigest(full);
     const running = this.#creating.get(id);
     if (running) {
-      if (running.digest !== digest) throw refused("id", "this id has a different spec");
+      if (running.digest !== digest) throw refused("id", REASONS.otherSpec);
       return running.environment;
     }
     const environment = this.#create(id, full).finally(() => this.#creating.delete(id));
@@ -126,7 +138,7 @@ export class DriverHost {
     refuseUnsupported(spec, facts);
     // A clock the driver keeps stops with the driver, and the bill would run on.
     if (facts.capabilities.paid && facts.capabilities.lease === "driver") {
-      throw refused("lease", "a paid environment needs a lease its provider keeps");
+      throw refused("lease", REASONS.weakLease);
     }
     this.#refuseDestroyed(id);
     const environment = await this.#request("environment/create", { id, spec });
@@ -137,7 +149,7 @@ export class DriverHost {
     }
     const unmet = unmetField(id, spec, environment);
     if (unmet === "id" || unmet === "labels.owner") {
-      throw providerFailed(`the driver answered with someone else's environment (${unmet})`, false);
+      throw providerFailed(REASONS.notTheirs(unmet), false);
     }
     if (unmet) {
       this.#destroyed.add(id);
@@ -145,7 +157,7 @@ export class DriverHost {
       throw new EnvironmentError({
         kind: "provider",
         field: unmet,
-        message: "the driver gave less than was asked, so the environment was destroyed",
+        message: REASONS.weakened,
         retry: false,
       });
     }
@@ -154,7 +166,7 @@ export class DriverHost {
   }
 
   #refuseDestroyed(id: string): void {
-    if (this.#destroyed.has(id)) throw refused("id", "this environment was destroyed");
+    if (this.#destroyed.has(id)) throw refused("id", REASONS.destroyed);
   }
 
   async #remove(id: string): Promise<void> {
@@ -165,7 +177,7 @@ export class DriverHost {
     this.#refuseDestroyed(id);
     const environment = await this.#request("environment/get", { id });
     if (environment.id !== id || environment.owner !== this.#options.owner) {
-      throw refused("id", "this environment has another owner");
+      throw refused("id", REASONS.otherOwner);
     }
     this.#owned.add(id);
     return environment;
@@ -194,7 +206,7 @@ export class DriverHost {
       if (error instanceof EnvironmentError && error.failure.kind === "spec") return;
       throw error;
     }
-    if (owner !== this.#options.owner) throw refused("id", "this environment has another owner");
+    if (owner !== this.#options.owner) throw refused("id", REASONS.otherOwner);
   }
 
   /** Starts the lease's time again. */
@@ -202,7 +214,7 @@ export class DriverHost {
     this.#refuseDestroyed(id);
     const { capabilities } = await this.facts();
     if (!capabilities.methods.includes("lease/renew")) {
-      throw refused("lease", "this driver cannot renew a lease");
+      throw refused("lease", REASONS.noRenewal);
     }
     return this.#request("lease/renew", { id, owner: this.#options.owner });
   }

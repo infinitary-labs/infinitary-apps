@@ -8518,9 +8518,7 @@
 "settingsUsageConnectionAddressHintGrpc" = "Адрес OpenTelemetry gRPC этого инструмента, например https://collector.example.com:4317. Все виды записей уходят на него.";
 "settingsUsageConnectionCancel" = "Отменить";
 "settingsUsageConnectionClaudeCode" = "Отправляет данные об использовании вашего экипажа на сервер %1$@ в формате Claude Code: модели, токены и оценку стоимости, но никогда не сообщения и ответы.";
-"settingsUsageConnectionClaudeCodeTaskKeys" = "Отправляет данные об использовании вашего экипажа на сервер %1$@ в формате Claude Code: модели, токены, оценку стоимости и ключи задач и проектов, но никогда не сообщения и ответы.";
 "settingsUsageConnectionClaudeCodeWords" = "Отправляет данные об использовании вашего экипажа на сервер %1$@ в формате Claude Code: модели, токены и оценку стоимости, вместе с сообщениями и ответами.";
-"settingsUsageConnectionClaudeCodeWordsTaskKeys" = "Отправляет данные об использовании вашего экипажа на сервер %1$@ в формате Claude Code: модели, токены и оценку стоимости, вместе с сообщениями, ответами и ключами задач и проектов.";
 "settingsUsageConnectionEdit" = "Изменить";
 "settingsUsageConnectionEmailLine" = "Каждая запись содержит адрес электронной почты, с которым вы вошли в Claude Code, если он есть на этом компьютере, чтобы в разбивке по людям учитывалась ваша работа.";
 "settingsUsageConnectionFailed" = "Не удалось сохранить подключение. Попробуйте ещё раз.";

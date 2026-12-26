@@ -348,10 +348,14 @@ export class CardStore {
       );
   }
 
-  /** Updates the typed consent flag on an already-saved card row (for `allows` or `validationDecision`). */
+  /** Marks the typed consent flag on an already-saved card row; once 1, it is sticky and never cleared back to 0. */
   setConsent(cardId: string, consent: boolean): void {
     // i18n-exempt: SQL, never shown
-    this.db.prepare("UPDATE cards SET consent = ? WHERE id = ?").run(consent ? 1 : 0, cardId);
+    this.db
+      .prepare(
+        "UPDATE cards SET consent = CASE WHEN ? = 1 THEN 1 ELSE COALESCE(consent, 0) END WHERE id = ?",
+      )
+      .run(consent ? 1 : 0, cardId);
   }
 
   /**

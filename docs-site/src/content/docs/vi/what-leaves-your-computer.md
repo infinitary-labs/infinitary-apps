@@ -108,7 +108,7 @@ Khi **Công cụ nào đọc dữ liệu này** là **Công cụ đọc báo cá
 Mỗi bản ghi cũng mang email đăng nhập Claude Code của bạn, khi máy tính nơi thuyền phó của bạn sống có, để công cụ có thể đếm công việc của bạn theo từng người.
 Lời của bạn chỉ được gửi kèm nếu bạn bật **Gửi cả yêu cầu và câu trả lời**: các yêu cầu thủy thủ đoàn nhận được, các câu trả lời của thủy thủ đoàn và những gì thủy thủ đoàn đưa cho công cụ của mình, với các khóa và mật khẩu mà Infinitary nhận ra được ẩn đi trước.
 Khóa tác vụ và dự án chỉ được gắn vào các đoạn truy vết nếu bạn bật **Gửi cả khóa tác vụ và dự án** (không bao giờ gửi tiêu đề tác vụ, mục tiêu hay tên dự án).
-Thiết lập báo cáo của công ty không bao giờ nhận lời của bạn.
+Thiết lập báo cáo của công ty không bao giờ nhận lời của bạn hay các khóa đoạn truy vết đó.
 Kết nối gửi mười phút một lần, và thêm một lần khi bạn thoát.
 Kết nối gửi qua OTLP/HTTP, hoặc qua OTLP/gRPC khi bạn chọn nó ở **Giao thức**.
 Các tiêu đề (header) mà công cụ yêu cầu, chẳng hạn một mã thông báo, được giữ trong Bí mật và chỉ được gửi đến địa chỉ đó.

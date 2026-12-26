@@ -8518,9 +8518,7 @@
 "settingsUsageConnectionAddressHintGrpc" = "La dirección gRPC de OpenTelemetry de la herramienta, como https://collector.example.com:4317. Todos los tipos de registro van a ella.";
 "settingsUsageConnectionCancel" = "Cancelar";
 "settingsUsageConnectionClaudeCode" = "Envía el uso de tu tripulación a %1$@ en el formato de Claude Code: modelos, tokens y costo estimado, nunca prompts ni respuestas.";
-"settingsUsageConnectionClaudeCodeTaskKeys" = "Envía el uso de tu tripulación a %1$@ en el formato de Claude Code: modelos, tokens, costo estimado y claves de tareas y proyectos, nunca prompts ni respuestas.";
 "settingsUsageConnectionClaudeCodeWords" = "Envía el uso de tu tripulación a %1$@ en el formato de Claude Code: modelos, tokens y costo estimado, con prompts y respuestas.";
-"settingsUsageConnectionClaudeCodeWordsTaskKeys" = "Envía el uso de tu tripulación a %1$@ en el formato de Claude Code: modelos, tokens y costo estimado, con prompts, respuestas y claves de tareas y proyectos.";
 "settingsUsageConnectionEdit" = "Editar";
 "settingsUsageConnectionEmailLine" = "Cada registro lleva el correo de tu inicio de sesión en Claude Code, si este computador tiene uno, para que una vista por persona cuente tu trabajo.";
 "settingsUsageConnectionFailed" = "No se pudo guardar la conexión. Inténtalo de nuevo.";

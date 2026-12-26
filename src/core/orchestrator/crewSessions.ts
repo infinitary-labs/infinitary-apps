@@ -324,7 +324,11 @@ export class CrewSessions {
     if (this.core.disposed()) throw new Error("This computer is stopping.");
     beforeOpen?.(spec.model);
     const session = await factory.open(spec);
-    if (spec.shape.turns === "rolling" && spec.shape.record.stamp) {
+    if (
+      crewmate.machineId === LOCAL_MACHINE_ID &&
+      spec.shape.turns === "rolling" &&
+      spec.shape.record.stamp
+    ) {
       this.stamps.set(session, spec.shape.record.stamp);
     }
     if (spec.personalResources)
@@ -390,19 +394,25 @@ export class CrewSessions {
       account_id: task.accountId ?? null,
       began,
     });
-    const stamp =
-      (
-        session as {
-          contractStamp?: () =>
-            | {
-                version: string;
-                promptSha: string;
-                instructionsSha?: string | null;
-                toolsSha: string;
-              }
-            | undefined;
-        }
-      ).contractStamp?.() ?? this.stamps.get(session);
+    const hasRemoteStamp =
+      "contractStamp" in session &&
+      typeof (session as { contractStamp?: unknown }).contractStamp === "function";
+    const stamp = hasRemoteStamp
+      ? (
+          session as {
+            contractStamp: () =>
+              | {
+                  version: string;
+                  promptSha: string;
+                  instructionsSha?: string | null;
+                  toolsSha: string;
+                }
+              | undefined;
+          }
+        ).contractStamp()
+      : machine === LOCAL_MACHINE_ID
+        ? this.stamps.get(session)
+        : undefined;
     if (stamp) {
       this.core.options.tasks.turns.recordContractStamp(task.id, {
         session_id: token,

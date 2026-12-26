@@ -9741,9 +9741,7 @@
     <string name="settingsUsageConnectionAddressHintGrpc">The tool’s OpenTelemetry gRPC address, such as https://collector.example.com:4317. Every kind of record goes to it.</string>
     <string name="settingsUsageConnectionCancel">Cancel</string>
     <string name="settingsUsageConnectionClaudeCode">Sends your crew’s usage to %1$s in Claude Code’s format: models, tokens and estimated cost, never prompts or replies.</string>
-    <string name="settingsUsageConnectionClaudeCodeTaskKeys">Sends your crew’s usage to %1$s in Claude Code’s format: models, tokens, estimated cost and task and project keys, never prompts or replies.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Sends your crew’s usage to %1$s in Claude Code’s format: models, tokens and estimated cost, with prompts and replies.</string>
-    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">Sends your crew’s usage to %1$s in Claude Code’s format: models, tokens and estimated cost, with prompts, replies and task and project keys.</string>
     <string name="settingsUsageConnectionEdit">Edit</string>
     <string name="settingsUsageConnectionEmailLine">Each record carries your Claude Code sign-in email, when this computer has one, so a per-person view counts your work.</string>
     <string name="settingsUsageConnectionFailed">Could not save the connection. Please try again.</string>

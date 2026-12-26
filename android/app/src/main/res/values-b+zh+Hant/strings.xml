@@ -9436,9 +9436,7 @@
     <string name="settingsUsageConnectionAddressHintGrpc">該工具接收 OpenTelemetry gRPC 的位址，例如 https://collector.example.com:4317。每種記錄都會送往這裡。</string>
     <string name="settingsUsageConnectionCancel">取消</string>
     <string name="settingsUsageConnectionClaudeCode">以 Claude Code 的格式把船員的用量傳送到 %1$s：模型、token 和預估費用，絕不包含提示或回覆。</string>
-    <string name="settingsUsageConnectionClaudeCodeTaskKeys">以 Claude Code 的格式把船員的用量傳送到 %1$s：模型、token、預估費用以及任務鍵與專案鍵，絕不包含提示或回覆。</string>
     <string name="settingsUsageConnectionClaudeCodeWords">以 Claude Code 的格式把船員的用量傳送到 %1$s：模型、token 和預估費用，並包含提示和回覆。</string>
-    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">以 Claude Code 的格式把船員的用量傳送到 %1$s：模型、token 和預估費用，並包含提示、回覆以及任務鍵與專案鍵。</string>
     <string name="settingsUsageConnectionEdit">編輯</string>
     <string name="settingsUsageConnectionEmailLine">如果這台電腦登入了 Claude Code，每筆記錄都會帶上該登入的電子郵件，讓依人檢視的畫面計入你的工作。</string>
     <string name="settingsUsageConnectionFailed">無法儲存連線。請再試一次。</string>

@@ -888,6 +888,11 @@ describe("the published views", () => {
         consent: 0,
       },
     ]);
+    cards.setConsent("card-consent-1", false);
+    // Sticky invariant: once 1, setConsent(false) never clears consent back to 0.
+    expect(all(db, "SELECT consent FROM cards WHERE id = ?", "card-consent-1")).toEqual([
+      { consent: 1 },
+    ]);
     db.close();
   });
 });

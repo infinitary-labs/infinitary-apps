@@ -9436,9 +9436,7 @@
     <string name="settingsUsageConnectionAddressHintGrpc">ツールの OpenTelemetry gRPC アドレスです（例: https://collector.example.com:4317）。すべての種類の記録をここへ送ります。</string>
     <string name="settingsUsageConnectionCancel">キャンセル</string>
     <string name="settingsUsageConnectionClaudeCode">乗組員の使用量を Claude Code の形式で %1$s に送ります。モデル、トークン、推定コストだけで、プロンプトや返答は送りません。</string>
-    <string name="settingsUsageConnectionClaudeCodeTaskKeys">乗組員の使用量を Claude Code の形式で %1$s に送ります。モデル、トークン、推定コストに加え、タスクキーとプロジェクトキーも送りますが、プロンプトや返答は送りません。</string>
     <string name="settingsUsageConnectionClaudeCodeWords">乗組員の使用量を Claude Code の形式で %1$s に送ります。モデル、トークン、推定コストに加え、プロンプトと返答も送ります。</string>
-    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">乗組員の使用量を Claude Code の形式で %1$s に送ります。モデル、トークン、推定コストに加え、プロンプト、返答、タスクキーとプロジェクトキーも送ります。</string>
     <string name="settingsUsageConnectionEdit">編集</string>
     <string name="settingsUsageConnectionEmailLine">このコンピュータに Claude Code のサインインがあれば、各記録にそのメールアドレスが含まれ、人ごとの表示であなたの作業が数えられます。</string>
     <string name="settingsUsageConnectionFailed">接続を保存できませんでした。もう一度お試しください。</string>

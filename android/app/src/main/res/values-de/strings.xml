@@ -9741,9 +9741,7 @@
     <string name="settingsUsageConnectionAddressHintGrpc">Die OpenTelemetry-gRPC-Adresse des Werkzeugs, etwa https://collector.example.com:4317. Jede Art von Eintrag geht an sie.</string>
     <string name="settingsUsageConnectionCancel">Abbrechen</string>
     <string name="settingsUsageConnectionClaudeCode">Sendet die Nutzung deiner Crew an %1$s im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, nie Prompts oder Antworten.</string>
-    <string name="settingsUsageConnectionClaudeCodeTaskKeys">Sendet die Nutzung deiner Crew an %1$s im Format von Claude Code: Modelle, Tokens, geschätzte Kosten sowie Aufgaben- und Projektschlüssel, nie Prompts oder Antworten.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Sendet die Nutzung deiner Crew an %1$s im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, mit Prompts und Antworten.</string>
-    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">Sendet die Nutzung deiner Crew an %1$s im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, mit Prompts, Antworten sowie Aufgaben- und Projektschlüsseln.</string>
     <string name="settingsUsageConnectionEdit">Bearbeiten</string>
     <string name="settingsUsageConnectionEmailLine">Jeder Eintrag trägt die E-Mail-Adresse deiner Claude-Code-Anmeldung, wenn dieser Computer eine hat, damit eine Ansicht pro Person deine Arbeit zählt.</string>
     <string name="settingsUsageConnectionFailed">Die Verbindung konnte nicht gespeichert werden. Bitte versuch es noch einmal.</string>

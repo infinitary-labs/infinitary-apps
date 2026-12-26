@@ -8518,9 +8518,7 @@
 "settingsUsageConnectionAddressHintGrpc" = "عنوان gRPC الخاص بـ OpenTelemetry للأداة، مثل https://collector.example.com:4317. يذهب إليه كل نوع من السجلات.";
 "settingsUsageConnectionCancel" = "إلغاء";
 "settingsUsageConnectionClaudeCode" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، ولا يرسل المطالبات أو الردود أبدًا.";
-"settingsUsageConnectionClaudeCodeTaskKeys" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية ومفاتيح المهام والمشاريع، ولا يرسل المطالبات أو الردود أبدًا.";
 "settingsUsageConnectionClaudeCodeWords" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، مع المطالبات والردود.";
-"settingsUsageConnectionClaudeCodeWordsTaskKeys" = "يرسل استخدام طاقمك إلى %1$@ بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، مع المطالبات والردود ومفاتيح المهام والمشاريع.";
 "settingsUsageConnectionEdit" = "تعديل";
 "settingsUsageConnectionEmailLine" = "يحمل كل سجل بريد تسجيل دخولك إلى Claude Code، إن كان على هذا الحاسوب تسجيل دخول، كي يحسب عرضٌ لكل شخص عملك.";
 "settingsUsageConnectionFailed" = "تعذّر حفظ الاتصال. حاول مرة أخرى.";

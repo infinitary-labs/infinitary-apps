@@ -699,6 +699,19 @@ describe("usageConnection", () => {
     expect(connection.destinations()[0]?.taskKeys).toBeUndefined();
     await connection.stop();
     expect(received).toEqual([]);
+
+    // Claude Code format never persists or advertises taskKeys.
+    const ccSaved = await connection.save({
+      endpoint: url,
+      format: "claude-code",
+      headers: [],
+      taskKeys: true,
+    });
+    expect(ccSaved).toEqual({
+      saved: true,
+      view: { endpoint: url, format: "claude-code", headers: [] },
+    });
+    expect(connection.destinations()[0]?.taskKeys).toBeUndefined();
   });
 
   it("lets quit go once the deadline passes while a send never answers", async () => {

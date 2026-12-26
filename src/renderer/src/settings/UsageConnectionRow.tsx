@@ -112,13 +112,9 @@ export function UsageConnectionRow() {
             )
           : view && host
             ? view.format === "claude-code"
-              ? view.words && view.taskKeys
-                ? m.settingsUsageConnectionClaudeCodeWordsTaskKeys({ host })
-                : view.words
-                  ? m.settingsUsageConnectionClaudeCodeWords({ host })
-                  : view.taskKeys
-                    ? m.settingsUsageConnectionClaudeCodeTaskKeys({ host })
-                    : m.settingsUsageConnectionClaudeCode({ host })
+              ? view.words
+                ? m.settingsUsageConnectionClaudeCodeWords({ host })
+                : m.settingsUsageConnectionClaudeCode({ host })
               : view.words && view.taskKeys
                 ? m.settingsUsageConnectionStandardWordsTaskKeys({ host })
                 : view.words
@@ -253,7 +249,7 @@ function UsageConnectionForm({
         format,
         protocol,
         words,
-        taskKeys,
+        taskKeys: format === "standard" ? taskKeys : false,
         headers: headers.map((header) => ({
           name: header.name.trim(),
           ...(header.value ? { value: header.value } : {}),
@@ -321,14 +317,16 @@ function UsageConnectionForm({
         <Switch checked={words} onChange={setWords} label={m.settingsUsageConnectionWords()} />
         <span className="fm-usage-conn-hint">{m.settingsUsageConnectionWordsHint()}</span>
       </div>
-      <div className="fm-usage-conn-field fm-usage-conn-words" data-usage-connection-task-keys="">
-        <Switch
-          checked={taskKeys}
-          onChange={setTaskKeys}
-          label={m.settingsUsageConnectionTaskKeys()}
-        />
-        <span className="fm-usage-conn-hint">{m.settingsUsageConnectionTaskKeysHint()}</span>
-      </div>
+      {format === "standard" ? (
+        <div className="fm-usage-conn-field fm-usage-conn-words" data-usage-connection-task-keys="">
+          <Switch
+            checked={taskKeys}
+            onChange={setTaskKeys}
+            label={m.settingsUsageConnectionTaskKeys()}
+          />
+          <span className="fm-usage-conn-hint">{m.settingsUsageConnectionTaskKeysHint()}</span>
+        </div>
+      ) : null}
       <fieldset className="fm-usage-conn-headers">
         <legend>{m.settingsUsageConnectionHeaders()}</legend>
         <span className="fm-usage-conn-hint">{m.settingsUsageConnectionHeadersHint()}</span>

@@ -8828,9 +8828,7 @@ public enum PhoneMessages {
     public static func `settingsUsageConnectionAddressHintGrpc`() -> String { PhoneWords.format("settingsUsageConnectionAddressHintGrpc", []) }
     public static func `settingsUsageConnectionCancel`() -> String { PhoneWords.format("settingsUsageConnectionCancel", []) }
     public static func `settingsUsageConnectionClaudeCode`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionClaudeCode", [`host`]) }
-    public static func `settingsUsageConnectionClaudeCodeTaskKeys`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionClaudeCodeTaskKeys", [`host`]) }
     public static func `settingsUsageConnectionClaudeCodeWords`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionClaudeCodeWords", [`host`]) }
-    public static func `settingsUsageConnectionClaudeCodeWordsTaskKeys`(`host`: String) -> String { PhoneWords.format("settingsUsageConnectionClaudeCodeWordsTaskKeys", [`host`]) }
     public static func `settingsUsageConnectionEdit`() -> String { PhoneWords.format("settingsUsageConnectionEdit", []) }
     public static func `settingsUsageConnectionEmailLine`() -> String { PhoneWords.format("settingsUsageConnectionEmailLine", []) }
     public static func `settingsUsageConnectionFailed`() -> String { PhoneWords.format("settingsUsageConnectionFailed", []) }
@@ -19082,9 +19080,7 @@ extension PhoneWords {
         "settingsUsageConnectionAddressHintGrpc": [],
         "settingsUsageConnectionCancel": [],
         "settingsUsageConnectionClaudeCode": ["host"],
-        "settingsUsageConnectionClaudeCodeTaskKeys": ["host"],
         "settingsUsageConnectionClaudeCodeWords": ["host"],
-        "settingsUsageConnectionClaudeCodeWordsTaskKeys": ["host"],
         "settingsUsageConnectionEdit": [],
         "settingsUsageConnectionEmailLine": [],
         "settingsUsageConnectionFailed": [],

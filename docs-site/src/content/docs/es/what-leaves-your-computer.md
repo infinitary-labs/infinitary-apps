@@ -108,7 +108,7 @@ Cuando **Qué herramienta la lee** es **Una herramienta que lee los informes pro
 Cada registro lleva además el correo de tu inicio de sesión en Claude Code, si la computadora donde vive tu primer oficial tiene uno, para que la herramienta cuente tu trabajo por persona.
 Tus palabras solo se envían si activas **Enviar también prompts y respuestas**: los prompts que recibe tu tripulación, sus respuestas y lo que da a sus herramientas, con las claves y contraseñas que Infinitary reconoce ocultas antes.
 Las claves de tareas y proyectos solo se envían en los tramos de traza si activas **Enviar también claves de tareas y proyectos** (nunca títulos de tareas, objetivos ni nombres de proyectos).
-La configuración de informes de una empresa nunca recibe tus palabras.
+La configuración de informes de una empresa nunca recibe tus palabras ni esas claves de tramos.
 Envía cada diez minutos, y una vez más al salir.
 Envía por OTLP/HTTP, o por OTLP/gRPC si lo eliges en **Protocolo**.
 Los encabezados que pide la herramienta, como un token, se guardan en Secretos y solo se envían a esa dirección.

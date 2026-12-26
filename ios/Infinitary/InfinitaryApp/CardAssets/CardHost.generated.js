@@ -291267,42 +291267,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return `Sends your crew’s usage to ${host} in Claude Code’s format: models, tokens and estimated cost, never prompts or replies.`;
   }
-  function settingsUsageConnectionClaudeCodeTaskKeys(input2) {
-    const host = input2.host;
-    switch (currentLanguage()) {
-      case "ar":
-        return `يرسل استخدام طاقمك إلى ${host} بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية ومفاتيح المهام والمشاريع، ولا يرسل المطالبات أو الردود أبدًا.`;
-      case "cs":
-        return `Odesílá využití vaší posádky na server ${host} ve formátu Claude Code: modely, tokeny, odhadované náklady a klíče úkolů a projektů, nikdy prompty ani odpovědi.`;
-      case "de":
-        return `Sendet die Nutzung deiner Crew an ${host} im Format von Claude Code: Modelle, Tokens, geschätzte Kosten sowie Aufgaben- und Projektschlüssel, nie Prompts oder Antworten.`;
-      case "es":
-        return `Envía el uso de tu tripulación a ${host} en el formato de Claude Code: modelos, tokens, costo estimado y claves de tareas y proyectos, nunca prompts ni respuestas.`;
-      case "fr":
-        return `Envoie l’utilisation de votre équipage à ${host} au format de Claude Code : modèles, tokens, coût estimé et clés de tâches et de projets, jamais de prompts ni de réponses.`;
-      case "ja":
-        return `乗組員の使用量を Claude Code の形式で ${host} に送ります。モデル、トークン、推定コストに加え、タスクキーとプロジェクトキーも送りますが、プロンプトや返答は送りません。`;
-      case "ko":
-        return `선원들의 사용량을 Claude Code 형식으로 ${host}에 보냅니다. 모델, 토큰, 예상 비용과 작업·프로젝트 키를 보내며 프롬프트나 답변은 보내지 않습니다.`;
-      case "pl":
-        return `Wysyła użycie twojej załogi do ${host} w formacie Claude Code: modele, tokeny, szacunkowy koszt oraz klucze zadań i projektów, nigdy wiadomości ani odpowiedzi.`;
-      case "pt-BR":
-        return `Envia o uso da sua tripulação para ${host} no formato do Claude Code: modelos, tokens, custo estimado e chaves de tarefas e projetos, nunca prompts ou respostas.`;
-      case "ru":
-        return `Отправляет данные об использовании вашего экипажа на сервер ${host} в формате Claude Code: модели, токены, оценку стоимости и ключи задач и проектов, но никогда не сообщения и ответы.`;
-      case "vi":
-        return `Gửi mức sử dụng của thủy thủ đoàn đến ${host} theo định dạng của Claude Code: mô hình, token, chi phí ước tính và khóa tác vụ, dự án, không bao giờ gửi yêu cầu hay câu trả lời.`;
-      case "zh-Hans":
-        return `以 Claude Code 的格式把船员的用量发送到 ${host}：模型、token、预估费用以及任务键和项目键，从不包含提示或回复。`;
-      case "zh-Hant":
-        return `以 Claude Code 的格式把船員的用量傳送到 ${host}：模型、token、預估費用以及任務鍵與專案鍵，絕不包含提示或回覆。`;
-      case "en-XA":
-        return `[Šéñðš ýöûŕ çŕéŵ’š ûšáĝé ţö ${host} îñ Çļáûðé Çöðé’š ƒöŕɱáţ: ɱöðéļš, ţöķéñš, éšţîɱáţéð çöšţ áñð ţášķ áñð þŕöĵéçţ ķéýš, ñéṽéŕ þŕöɱþţš öŕ ŕéþļîéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Sends your crew’s usage to ‬${host}‮ in Claude Code’s format: models, tokens, estimated cost and task and project keys, never prompts or replies.‬`;
-    }
-    return `Sends your crew’s usage to ${host} in Claude Code’s format: models, tokens, estimated cost and task and project keys, never prompts or replies.`;
-  }
   function settingsUsageConnectionClaudeCodeWords(input2) {
     const host = input2.host;
     switch (currentLanguage()) {
@@ -291338,42 +291302,6 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
         return `‮Sends your crew’s usage to ‬${host}‮ in Claude Code’s format: models, tokens and estimated cost, with prompts and replies.‬`;
     }
     return `Sends your crew’s usage to ${host} in Claude Code’s format: models, tokens and estimated cost, with prompts and replies.`;
-  }
-  function settingsUsageConnectionClaudeCodeWordsTaskKeys(input2) {
-    const host = input2.host;
-    switch (currentLanguage()) {
-      case "ar":
-        return `يرسل استخدام طاقمك إلى ${host} بتنسيق Claude Code: النماذج والرموز والتكلفة التقديرية، مع المطالبات والردود ومفاتيح المهام والمشاريع.`;
-      case "cs":
-        return `Odesílá využití vaší posádky na server ${host} ve formátu Claude Code: modely, tokeny a odhadované náklady, včetně promptů, odpovědí a klíčů úkolů a projektů.`;
-      case "de":
-        return `Sendet die Nutzung deiner Crew an ${host} im Format von Claude Code: Modelle, Tokens und geschätzte Kosten, mit Prompts, Antworten sowie Aufgaben- und Projektschlüsseln.`;
-      case "es":
-        return `Envía el uso de tu tripulación a ${host} en el formato de Claude Code: modelos, tokens y costo estimado, con prompts, respuestas y claves de tareas y proyectos.`;
-      case "fr":
-        return `Envoie l’utilisation de votre équipage à ${host} au format de Claude Code : modèles, tokens et coût estimé, avec les prompts, les réponses et les clés de tâches et de projets.`;
-      case "ja":
-        return `乗組員の使用量を Claude Code の形式で ${host} に送ります。モデル、トークン、推定コストに加え、プロンプト、返答、タスクキーとプロジェクトキーも送ります。`;
-      case "ko":
-        return `선원들의 사용량을 Claude Code 형식으로 ${host}에 보냅니다. 모델, 토큰, 예상 비용과 함께 프롬프트, 답변, 작업·프로젝트 키도 보냅니다.`;
-      case "pl":
-        return `Wysyła użycie twojej załogi do ${host} w formacie Claude Code: modele, tokeny i szacunkowy koszt, razem z wiadomościami, odpowiedziami oraz kluczami zadań i projektów.`;
-      case "pt-BR":
-        return `Envia o uso da sua tripulação para ${host} no formato do Claude Code: modelos, tokens e custo estimado, com prompts, respostas e chaves de tarefas e projetos.`;
-      case "ru":
-        return `Отправляет данные об использовании вашего экипажа на сервер ${host} в формате Claude Code: модели, токены и оценку стоимости, вместе с сообщениями, ответами и ключами задач и проектов.`;
-      case "vi":
-        return `Gửi mức sử dụng của thủy thủ đoàn đến ${host} theo định dạng của Claude Code: mô hình, token và chi phí ước tính, kèm theo yêu cầu, câu trả lời và khóa tác vụ, dự án.`;
-      case "zh-Hans":
-        return `以 Claude Code 的格式把船员的用量发送到 ${host}：模型、token 和预估费用，并包含提示、回复以及任务键和项目键。`;
-      case "zh-Hant":
-        return `以 Claude Code 的格式把船員的用量傳送到 ${host}：模型、token 和預估費用，並包含提示、回覆以及任務鍵與專案鍵。`;
-      case "en-XA":
-        return `[Šéñðš ýöûŕ çŕéŵ’š ûšáĝé ţö ${host} îñ Çļáûðé Çöðé’š ƒöŕɱáţ: ɱöðéļš, ţöķéñš áñð éšţîɱáţéð çöšţ, ŵîţĥ þŕöɱþţš, ŕéþļîéš áñð ţášķ áñð þŕöĵéçţ ķéýš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
-      case "ar-XB":
-        return `‮Sends your crew’s usage to ‬${host}‮ in Claude Code’s format: models, tokens and estimated cost, with prompts, replies and task and project keys.‬`;
-    }
-    return `Sends your crew’s usage to ${host} in Claude Code’s format: models, tokens and estimated cost, with prompts, replies and task and project keys.`;
   }
   function settingsUsageConnectionEdit() {
     switch (currentLanguage()) {
@@ -354490,9 +354418,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     settingsUsageConnectionAddressHintGrpc,
     settingsUsageConnectionCancel,
     settingsUsageConnectionClaudeCode,
-    settingsUsageConnectionClaudeCodeTaskKeys,
     settingsUsageConnectionClaudeCodeWords,
-    settingsUsageConnectionClaudeCodeWordsTaskKeys,
     settingsUsageConnectionEdit,
     settingsUsageConnectionEmailLine,
     settingsUsageConnectionFailed,
@@ -363328,9 +363254,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     "settingsUsageConnectionAddressHintGrpc": [],
     "settingsUsageConnectionCancel": [],
     "settingsUsageConnectionClaudeCode": ["host"],
-    "settingsUsageConnectionClaudeCodeTaskKeys": ["host"],
     "settingsUsageConnectionClaudeCodeWords": ["host"],
-    "settingsUsageConnectionClaudeCodeWordsTaskKeys": ["host"],
     "settingsUsageConnectionEdit": [],
     "settingsUsageConnectionEmailLine": [],
     "settingsUsageConnectionFailed": [],

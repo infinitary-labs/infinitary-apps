@@ -10351,9 +10351,7 @@
     <string name="settingsUsageConnectionAddressHintGrpc">Адрес OpenTelemetry gRPC этого инструмента, например https://collector.example.com:4317. Все виды записей уходят на него.</string>
     <string name="settingsUsageConnectionCancel">Отменить</string>
     <string name="settingsUsageConnectionClaudeCode">Отправляет данные об использовании вашего экипажа на сервер %1$s в формате Claude Code: модели, токены и оценку стоимости, но никогда не сообщения и ответы.</string>
-    <string name="settingsUsageConnectionClaudeCodeTaskKeys">Отправляет данные об использовании вашего экипажа на сервер %1$s в формате Claude Code: модели, токены, оценку стоимости и ключи задач и проектов, но никогда не сообщения и ответы.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Отправляет данные об использовании вашего экипажа на сервер %1$s в формате Claude Code: модели, токены и оценку стоимости, вместе с сообщениями и ответами.</string>
-    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">Отправляет данные об использовании вашего экипажа на сервер %1$s в формате Claude Code: модели, токены и оценку стоимости, вместе с сообщениями, ответами и ключами задач и проектов.</string>
     <string name="settingsUsageConnectionEdit">Изменить</string>
     <string name="settingsUsageConnectionEmailLine">Каждая запись содержит адрес электронной почты, с которым вы вошли в Claude Code, если он есть на этом компьютере, чтобы в разбивке по людям учитывалась ваша работа.</string>
     <string name="settingsUsageConnectionFailed">Не удалось сохранить подключение. Попробуйте ещё раз.</string>

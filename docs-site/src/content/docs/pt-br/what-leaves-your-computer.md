@@ -108,7 +108,7 @@ Quando **Qual ferramenta o lê** é **Uma ferramenta que lê os relatórios do p
 Cada registro leva também o e-mail do seu login no Claude Code, quando o computador onde seu imediato mora tem um, para que a ferramenta conte o seu trabalho por pessoa.
 Suas palavras só vão junto se você ligar **Enviar também prompts e respostas**: os prompts que sua tripulação recebe, as respostas dela e o que ela passa às ferramentas, com as chaves e senhas que o Infinitary reconhece ocultadas antes.
 Chaves de tarefas e projetos só vão nos spans de rastreamento se você ativar **Enviar também chaves de tarefas e projetos** (nunca títulos de tarefas, objetivos ou nomes de projetos).
-A configuração de relatórios de uma empresa nunca recebe suas palavras.
+A configuração de relatórios de uma empresa nunca recebe suas palavras nem essas chaves de span.
 Ela envia a cada dez minutos, e mais uma vez ao sair.
 Ela envia por OTLP/HTTP, ou por OTLP/gRPC quando você o escolhe em **Protocolo**.
 Os cabeçalhos que a ferramenta pede, como um token, ficam em Segredos e só vão para esse endereço.

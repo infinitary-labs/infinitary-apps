@@ -8822,9 +8822,7 @@ settingsUsageConnectionAddressHint
 settingsUsageConnectionAddressHintGrpc		
 settingsUsageConnectionCancel		
 settingsUsageConnectionClaudeCode	host	
-settingsUsageConnectionClaudeCodeTaskKeys	host	
 settingsUsageConnectionClaudeCodeWords	host	
-settingsUsageConnectionClaudeCodeWordsTaskKeys	host	
 settingsUsageConnectionEdit		
 settingsUsageConnectionEmailLine		
 settingsUsageConnectionFailed		

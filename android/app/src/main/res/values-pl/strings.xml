@@ -10351,9 +10351,7 @@
     <string name="settingsUsageConnectionAddressHintGrpc">Adres OpenTelemetry gRPC narzędzia, na przykład https://collector.example.com:4317. Trafia do niego każdy rodzaj wpisu.</string>
     <string name="settingsUsageConnectionCancel">Anuluj</string>
     <string name="settingsUsageConnectionClaudeCode">Wysyła użycie twojej załogi do %1$s w formacie Claude Code: modele, tokeny i szacunkowy koszt, nigdy wiadomości ani odpowiedzi.</string>
-    <string name="settingsUsageConnectionClaudeCodeTaskKeys">Wysyła użycie twojej załogi do %1$s w formacie Claude Code: modele, tokeny, szacunkowy koszt oraz klucze zadań i projektów, nigdy wiadomości ani odpowiedzi.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Wysyła użycie twojej załogi do %1$s w formacie Claude Code: modele, tokeny i szacunkowy koszt, razem z wiadomościami i odpowiedziami.</string>
-    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">Wysyła użycie twojej załogi do %1$s w formacie Claude Code: modele, tokeny i szacunkowy koszt, razem z wiadomościami, odpowiedziami oraz kluczami zadań i projektów.</string>
     <string name="settingsUsageConnectionEdit">Edytuj</string>
     <string name="settingsUsageConnectionEmailLine">Każdy wpis zawiera twój adres e-mail logowania do Claude Code, jeśli ten komputer go ma, żeby widok z podziałem na osoby liczył twoją pracę.</string>
     <string name="settingsUsageConnectionFailed">Nie udało się zapisać połączenia. Spróbuj ponownie.</string>

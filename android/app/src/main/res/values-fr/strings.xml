@@ -10046,9 +10046,7 @@
     <string name="settingsUsageConnectionAddressHintGrpc">L’adresse gRPC OpenTelemetry de l’outil, comme https://collector.example.com:4317. Chaque type d’entrée y est envoyé.</string>
     <string name="settingsUsageConnectionCancel">Annuler</string>
     <string name="settingsUsageConnectionClaudeCode">Envoie l’utilisation de votre équipage à %1$s au format de Claude Code : modèles, tokens et coût estimé, jamais de prompts ni de réponses.</string>
-    <string name="settingsUsageConnectionClaudeCodeTaskKeys">Envoie l’utilisation de votre équipage à %1$s au format de Claude Code : modèles, tokens, coût estimé et clés de tâches et de projets, jamais de prompts ni de réponses.</string>
     <string name="settingsUsageConnectionClaudeCodeWords">Envoie l’utilisation de votre équipage à %1$s au format de Claude Code : modèles, tokens et coût estimé, avec les prompts et les réponses.</string>
-    <string name="settingsUsageConnectionClaudeCodeWordsTaskKeys">Envoie l’utilisation de votre équipage à %1$s au format de Claude Code : modèles, tokens et coût estimé, avec les prompts, les réponses et les clés de tâches et de projets.</string>
     <string name="settingsUsageConnectionEdit">Modifier</string>
     <string name="settingsUsageConnectionEmailLine">Chaque enregistrement porte l’adresse e-mail de votre connexion à Claude Code, si cet ordinateur en a une, pour qu’une vue par personne compte votre travail.</string>
     <string name="settingsUsageConnectionFailed">Impossible d’enregistrer la connexion. Veuillez réessayer.</string>

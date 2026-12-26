@@ -332,7 +332,7 @@ export function usageConnection(deps: UsageConnectionDeps): UsageConnection {
           ...(protocol === "grpc" ? { protocol: "grpc" as const } : {}),
           headers: [],
           ...(input.words ? { words: true as const } : {}),
-          ...(input.taskKeys ? { taskKeys: true as const } : {}),
+          ...(input.format === "standard" && input.taskKeys ? { taskKeys: true as const } : {}),
         };
         for (const header of headers) {
           if (!header.value && header.old) {

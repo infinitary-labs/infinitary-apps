@@ -80,8 +80,8 @@ export function setComputerLocale(tag: string | null | undefined): void {
 /**
  * The locale for dates and times written in the computer's own forms
  * (docs/i18n.md, "Dates and times"): in English the computer's own
- * preferred locale, named explicitly, since the packaged Mac app keeps only
- * the shipped languages' folders and the runtime's own default would fall
+ * preferred locale, named explicitly, since the packaged app keeps only
+ * the shipped languages' Chromium words and the runtime's own default would fall
  * back to US forms; undefined when none was set; and the chosen language's
  * tag otherwise. `tag` names another language than the process's own.
  */

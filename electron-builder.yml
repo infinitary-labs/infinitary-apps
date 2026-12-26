@@ -56,6 +56,24 @@ files:
   # same copy and the merge aborted. Leave it in node_modules for dev.
   - "!node_modules/esbuild/**"
   - "!node_modules/@esbuild/**"
+  # What no packaged code loads. Node and the main build load each
+  # package's JavaScript build, never its TypeScript sources or type files
+  # (electron-builder already drops .d.ts, not .d.mts or .d.cts); only Pi's
+  # extension loader reads TypeScript, and the app hands Pi no extension.
+  - "!node_modules/**/*.{ts,mts,cts}"
+  # The main build bundles Pi's library code and only reads files beside
+  # it; nothing runs Pi's own `pi` command or shows its docs' pictures.
+  - "!node_modules/@earendil-works/pi-coding-agent/{dist/bundle,docs/images}/**"
+  # The panel compiler calls typescript.js alone and sets no message
+  # language, so the command-line compiler and its translated messages stay out.
+  - "!node_modules/typescript/lib/_tsc.js"
+  - "!node_modules/typescript/lib/{cs,de,es,fr,it,ja,ko,pl,pt-br,ru,tr,zh-cn,zh-tw}/**"
+  # better-sqlite3 loads a prebuilt addon; its C sources only build one.
+  - "!node_modules/better-sqlite3/{deps,src}/**"
+  # The window and the frame library bundle their own React, so nothing
+  # loads these copies. Each license stays, since React's code ships in
+  # those bundles.
+  - "!node_modules/{react,react-dom,scheduler}/!(LICENSE)"
 
 # Electron fuses per docs/architecture.md section 4: no node-mode escape
 # hatches in the packaged binary, and the asar is integrity-checked and the
@@ -145,6 +163,29 @@ extraResources:
   - from: resources/axi-bin
     to: axi-bin
 
+# Chromium's own words, its locales/*.pak files, for the languages the app
+# speaks on Linux and Windows, by Chromium's locale names
+# (docs/i18n/package-languages.md); mac.electronLanguages takes its place on
+# a Mac. tests/release-contract.linux.test.ts holds the list to the catalog.
+# Chromium takes a Spanish computer outside Spain to es-419, never to es, so
+# es-419 stays too.
+electronLanguages:
+  - en-US
+  - ar
+  - cs
+  - de
+  - es
+  - es-419
+  - fr
+  - ja
+  - ko
+  - pl
+  - pt-BR
+  - ru
+  - vi
+  - zh-CN
+  - zh-TW
+
 mac:
   minimumSystemVersion: "12.0"
   category: public.app-category.developer-tools
@@ -161,6 +202,8 @@ mac:
     - "!**/*.map"
     - "!**/*.md"
     - "!node_modules/onnxruntime-node/bin/napi-v6/{linux,win32}/**"
+    # Only the Mac's own SQLite builds: a Mac loads no other system's.
+    - "!node_modules/better-sqlite3/prebuilds/!(darwin-*).node"
   # Apple's iconutil icns of packaging/build/icon.png, the 1024px transparent
   # png with an inset, rounded body rendered from the design skill's
   # app-icon.svg (scripts/render-app-icon.mjs, scripts/render-app-icns.mjs).

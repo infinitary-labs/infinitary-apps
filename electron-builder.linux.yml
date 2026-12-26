@@ -68,13 +68,15 @@ linux:
     - package.json
     - "!**/*.map"
     - "!**/*.md"
-    # Only the target chip's own Linux glibc native code (never musl or the
-    # other chip): the speech library (docs/architecture.md section 8),
-    # koffi's addon, the SQLite prebuilds and the terminal helper.
+    # Only the target chip's own Linux glibc native code (never musl, the
+    # other chip or the Mac's, which pnpm installs beside it): the speech
+    # library (docs/architecture.md section 8), koffi's addon, the SQLite
+    # prebuilds and the terminal helper.
     - "!node_modules/onnxruntime-node/bin/napi-v6/{darwin,win32}/**"
     - "!node_modules/onnxruntime-node/bin/napi-v6/linux/!(${arch})/**"
     - "!node_modules/@koromix/koffi-linux-!(${arch})/**"
     - "!node_modules/@koromix/koffi-linux-*/musl_*/**"
+    - "!node_modules/@koromix/koffi-darwin-*/**"
     - "!node_modules/better-sqlite3/prebuilds/!(linux-${arch}).node"
     - "!node_modules/@earendil-works/pi-tui/native/linux/prebuilds/linux-!(${arch})/**"
 

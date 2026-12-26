@@ -10,6 +10,7 @@ The earlier hosted investigation and what it observed are `docs/windows-feasibil
 
 `electron-builder.win.yml` extends the shared `electron-builder.yml` and builds one NSIS installer, `Infinitary-<version>-windows-x64-setup.exe`, and a zip of the same app folder, `Infinitary-<version>-windows-x64.zip`.
 It keeps only Windows x64's own native code: the speech library, koffi's addon, the SQLite build and the terminal helper.
+It keeps Chromium's own words only for the languages the app speaks (`docs/i18n/package-languages.md`).
 The speech library imports the Visual C++ v14 runtime,
 which a fresh Windows 11 lacks,
 so the build's afterPack step copies `msvcp140.dll`,

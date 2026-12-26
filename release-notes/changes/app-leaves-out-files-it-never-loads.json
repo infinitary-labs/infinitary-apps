@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "app-leaves-out-files-it-never-loads",
+      "kind": "improvement",
+      "area": "updates",
+      "title": "The app takes less space on disk and downloads smaller",
+      "body": "The app no longer carries files it never opens: the source and type files of the code it is built from, tools only a developer runs, second copies of code its window already holds, parts built only for other systems, and the files made from its own source for the phone apps. On Linux and Windows it also keeps the words of its built-in web view only in the languages the app speaks. Nothing the app does has changed.",
+      "noPicture": "No view changes: only what the app carries on disk is smaller.",
+      "noDocsSite": "No docs site page says how large the download is or which files the app carries.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

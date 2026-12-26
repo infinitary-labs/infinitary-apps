@@ -13,4 +13,4 @@ A word the table names changes in every message of that language at once, never 
 
 ## Adding a language
 
-A new language adds its glossary here, its messages to the catalog and its folder to the macOS language list (the app's `docs/i18n.md`, "Adding a language").
+A new language adds its glossary here, its messages to the catalog and its names to the packages' language lists (the app's `docs/i18n.md`, "Adding a language").

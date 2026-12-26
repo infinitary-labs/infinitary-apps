@@ -124,6 +124,7 @@ test("pictures: other apps' data on the home", async () => {
   await showRecordTab(page, "info");
   await page.waitForTimeout(1500);
   await windowShot(page, join(OUT, `${NAME}-home-app-data.png`));
+  throw new Error("Pictures taken: the workflow keeps them only for a failed test");
 });
 test("pictures: Documents on a second Mac", async () => {
   test.setTimeout(240_000);
@@ -202,6 +203,7 @@ test("pictures: Documents on a second Mac", async () => {
   await windowShot(page, join(OUT, `${NAME}-devices.png`));
   await log.answer("allowed");
   await expect.poll(() => log.ended()).toBe("143");
+  throw new Error("Pictures taken: the workflow keeps them only for a failed test");
 });
 /** Has Firstmate start one task on the second Mac, and waits until its crewmate rests with the task open. */
 async function commission(

@@ -56,11 +56,34 @@ const ISSUES = Array.from({ length: 25 }, (_, i) => ({
 }));
 const SECOND_BATCH = "521,522,523,524,525";
 
-const GITHUB = `const issues = ${JSON.stringify(ISSUES)};
+/** An outside pull request the maintainer accepted, whose last word is the crew's. */
+const ACCEPTED_PULL = {
+  number: 412,
+  state: "open",
+  title: "Filter the task list by project",
+  body: "Adds the filter.",
+  created_at: "2026-12-20T09:00:00Z",
+  comments: 1,
+  user: { login: "octo-author", type: "User" },
+  author_association: "CONTRIBUTOR",
+  labels: [{ name: "accepted" }],
+  pull_request: { url: "https://api.github.com/repos/infinitary-labs/infinitary-apps/pulls/412" },
+};
+const CREW_COMMENT = {
+  issue_url: "https://api.github.com/repos/infinitary-labs/infinitary-apps/issues/412",
+  created_at: "2026-12-21T09:00:00Z",
+  user: { login: "octo-maintainer", type: "User" },
+  author_association: "MEMBER",
+  body: "Accepted: the review comes next.",
+};
+
+const github = (open: object[]) => `const issues = ${JSON.stringify(open)};
 const answer = ({ pathname, searchParams }) => {
   const path = pathname.replace("/repos/infinitary-labs/infinitary-apps", "");
   if (path.startsWith("/actions/")) return { workflow_runs: [] };
+  if (path.startsWith("/collaborators/octo-maintainer/")) return { permission: "write" };
   if (path.startsWith("/collaborators/")) return { permission: "none" };
+  if (path === "/issues/comments") return ${JSON.stringify([CREW_COMMENT])};
   if (path === "/issues") return searchParams.get("state") === "open" ? issues : [];
   const issue = issues.find((i) => path === "/issues/" + i.number);
   return issue ?? [];
@@ -93,12 +116,17 @@ type Ran = { results: Record<string, string>; batches: string[]; said: string };
  */
 function runWorkflow(
   kept: Map<string, string>,
-  { now, bad, stopped }: { now: string; bad: string | null; stopped?: string },
+  {
+    now,
+    bad,
+    stopped,
+    open = ISSUES,
+  }: { now: string; bad: string | null; stopped?: string; open?: object[] },
 ) {
   const run = scratchDir("intake-run-");
   const artifacts = new Map<string, string>();
-  const github = join(run, "github.mjs");
-  writeFileSync(github, GITHUB);
+  const standIn = join(run, "github.mjs");
+  writeFileSync(standIn, github(open));
   let said = "";
 
   /** One job for one batch, or for none; returns whether it passed and its outputs. */
@@ -165,7 +193,7 @@ function runWorkflow(
           encoding: "utf8",
           env: {
             PATH: [dirname(process.execPath), process.env.PATH].join(delimiter),
-            NODE_OPTIONS: `--import=${pathToFileURL(github)}`,
+            NODE_OPTIONS: `--import=${pathToFileURL(standIn)}`,
             STAND_IN_NOW: now,
             RUNNER_TEMP: temp,
             GITHUB_WORKSPACE: checkout,
@@ -282,6 +310,21 @@ describe("an intake shadow run whose reader gives one batch no usable answer", {
     const second = runWorkflow(kept, { now: "2026-12-25T08:09:08Z", bad: null });
     expect(second.batches).toEqual(first.batches);
     expect(second.batches).toHaveLength(2);
+  });
+});
+
+// INF-17235's last look, Dec 26: an accepted pull request has no act that a run could count as read,
+// so every run read about 51 of them again and the day's batches were used up by 3 AM.
+describe("an intake run with the settings this version ships", { timeout: 60_000 }, () => {
+  it("starts no batch for an accepted pull request with nothing new", () => {
+    const open = [ACCEPTED_PULL, ...ISSUES.slice(0, 2)];
+    const { batches, results } = runWorkflow(new Map(), {
+      now: "2026-12-25T08:02:52Z",
+      bad: null,
+      open,
+    });
+    expect(results.list).toBe("success");
+    expect(batches).toEqual(["501,502"]);
   });
 });
 

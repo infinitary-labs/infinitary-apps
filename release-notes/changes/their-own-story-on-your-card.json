@@ -28,6 +28,17 @@
       "provenance": {
         "origin": "change"
       }
+    },
+    {
+      "id": "card-rests-without-a-stray-scrollbar",
+      "kind": "fix",
+      "area": "cards",
+      "title": "A card no longer rests with a stray scrollbar",
+      "body": "A card whose text arrived late sometimes came to rest a hair too short and kept a scrollbar with nothing to scroll. It now rests at its full height.",
+      "noPicture": "The card looks as it already did when it came to rest whole; only the stray scrollbar is gone.",
+      "provenance": {
+        "origin": "change"
+      }
     }
   ]
 }

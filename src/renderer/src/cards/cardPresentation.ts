@@ -25,15 +25,18 @@ type Presentation = {
 /**
  * An element's height as laid out. A card growing into place (the stage's
  * arrival, a card coming forward after a close) is scaled on screen for a
- * moment; its natural height is still its laid-out one. Unscaled, the
- * on-screen height keeps its fraction: `offsetHeight` rounds it to the
- * nearest whole pixel, so only a difference that rounding explains is the
- * fraction, and a larger one, however small, is the scale.
+ * moment; its natural height is still its laid-out one. The on-screen height
+ * cannot tell the two apart: in the arrival's last frames it is under half a
+ * pixel short, as a fraction `offsetHeight` rounded off would be, and a card
+ * sized by it keeps a scrollbar with nothing to scroll. The computed height is
+ * layout, fraction and all; one that is not the whole box (`content-box`, or an
+ * inline element's `auto`) leaves the rounded height.
  */
 function laidOutHeight(element: Element): number {
-  const seen = element.getBoundingClientRect().height;
-  const laidOut = element instanceof HTMLElement ? element.offsetHeight : seen;
-  return Math.abs(seen - laidOut) <= 0.5 ? seen : laidOut;
+  if (!(element instanceof HTMLElement)) return element.getBoundingClientRect().height;
+  const rounded = element.offsetHeight;
+  const exact = Number.parseFloat(getComputedStyle(element).height);
+  return Math.abs(exact - rounded) <= 0.5 ? exact : rounded;
 }
 
 /**
@@ -244,7 +247,11 @@ export function useCardPresentation(
     const now = performance.now();
     const remaining = remainingEntrance(held.deadline, now);
     const active = held.animation !== null && remaining > 0;
-    if (Math.abs(held.target - target) < 0.5 && !wasWaiting && !changed && !unsafe) {
+    // While the body overflows, the overflow is whole pixels, so the target can
+    // be half a pixel off. The read at rest is exact and corrects it; only the
+    // 1/64 px the browser itself rounds to counts as no move there.
+    const still = active ? 0.5 : 0.02;
+    if (Math.abs(held.target - target) < still && !wasWaiting && !changed && !unsafe) {
       if (active) shell.dataset.cardGeometry = "animating";
       else if (current.entry) onSettledRef.current?.(current.entry);
       return;

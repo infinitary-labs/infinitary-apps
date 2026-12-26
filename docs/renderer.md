@@ -215,6 +215,9 @@ A part that mounts after its entry is watched from then on:
 a card's body,
 which takes its placeholder's place once its thread is read,
 grows the card when a fold opens in it (`tests/browser/card-late-body-fold.test.tsx`).
+It measures a card as laid out, never as drawn:
+the last frames of an arrival draw it under half a pixel short,
+and a card sized by them would rest with a scrollbar and nothing to scroll (`tests/browser/card-settles-whole.test.tsx`).
 Initial thread history resolves before a body is born, so a card/pair is not born at a provisional width.
 Stage widths and folded rails resolve without easing; widths never tween.
 The shell stays at the previous height, bounded by current chrome and the stage envelope, until the shown entry is ready, then eases height only over the shared 360ms with the glide (`--ease-out`) and a fixed centre.

@@ -7,7 +7,7 @@ import type { RepoDelivery } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import { CLASSIFIABLE_KINDS, type WorkKind, type WorkShapeAsk } from "@shared/routingPolicy";
 import { Type } from "typebox";
-import { inSeatCommands, seatTool } from "../axi/appToolWords";
+import { appTool, inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { CiReadingFact } from "../orchestrator/ciFact";
 import type { LaneHold, SteerDelivery } from "../orchestrator/crewRuntime";
 import { crewHoldWays, type HoldRefusal, renderHold } from "../orchestrator/holds";
@@ -404,7 +404,7 @@ function groupDescription(lead: string, rules: Record<string, string>): string {
 export const CONSTRAINTS_DESCRIPTION = groupDescription(
   "Constraints. Add no ask, here or in the goal, for a confirmation the captain's words already gave.",
   {
-    kind: "read-only: answer; operation: named effect; never code, merge or prepare a merge card. Steer the pull request's owning crewmate to its merge card (past branch rules, check_change skipRules), or start one without this kind; otherwise change; free: relayed verbatim",
+    kind: `read-only: answer; operation: named effect; never code, merge or prepare a merge card. Steer the pull request's owning crewmate to its merge card (past branch rules, ${appTool("check_change")} skipRules), or start one without this kind; otherwise change; free: relayed verbatim`,
     text: "Required when kind is free; optional qualifier otherwise",
   },
 );

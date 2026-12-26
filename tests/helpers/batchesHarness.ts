@@ -529,6 +529,8 @@ export function setup(
   const retold = new Map<string, string>();
   /** A change's story at the length its crewmate wrote it, in characters. */
   const storyLengths = new Map<string, number>();
+  /** The words a change's crewmate wrote around its story (`ChangePresentation.projectText`), where a test names them. */
+  const projectTexts = new Map<string, string>();
   /** A later part's version built on, where the part it was built on closed without merging. */
   const unmergedBases = new Map<string, string>();
   /** The versions whose branch still carries the work they were built on. */
@@ -638,7 +640,7 @@ export function setup(
     const region = `<!-- story of ${member.taskId} -->\n## Why\n${retold.get(member.taskId) ?? member.title}`;
     return {
       region: told(region, storyLengths.get(member.taskId)),
-      projectText: `Part of the ${member.taskId} work.`,
+      projectText: projectTexts.get(member.taskId) ?? `Part of the ${member.taskId} work.`,
     };
   };
   /**
@@ -909,6 +911,7 @@ export function setup(
     unwritable,
     retold,
     storyLengths,
+    projectTexts,
     storyOf,
     unmergedBases,
     carryingBase,

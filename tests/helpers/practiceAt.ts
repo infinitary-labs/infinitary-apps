@@ -37,6 +37,8 @@ export function practiceAt(
   branchTask?: (branch: string) => string | undefined,
   /** Called once each combine is made, where the rest of the app may change the record. */
   meanwhile?: () => void,
+  /** Every version of the task a change was built on (`BatchesOptions.parentVersions`). */
+  parentVersions?: CombineInput["parentVersions"],
 ) {
   let record: BatchRecord = { ...EMPTY_BATCH_RECORD, ...start };
   const told: Told[] = [];
@@ -56,6 +58,7 @@ export function practiceAt(
       // A task closes once its work merged.
       live: (taskId) => merged?.(taskId) === undefined,
       ...(merged ? { merged } : {}),
+      ...(parentVersions ? { parentVersions } : {}),
       ...(branchTask ? { branchTask: (_repo, branch) => branchTask(branch) } : {}),
       now: () => AT,
       rebuild: ({ change: c, reason, told: t, carries }) =>

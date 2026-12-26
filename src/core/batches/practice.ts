@@ -110,6 +110,7 @@ export type PracticeOwner = {
     | "merged"
     | "mergedBase"
     | "now"
+    | "parentVersions"
     | "readApprovals"
     | "approvalsRead"
     | "rebuild"
@@ -446,6 +447,9 @@ export class BatchPractice {
       versions: recordedVersions(record),
       ...(this.host.options.unmergedBase ? { unmergedBase: this.host.options.unmergedBase } : {}),
       ...(this.host.options.mergedBase ? { mergedBase: this.host.options.mergedBase } : {}),
+      ...(this.host.options.parentVersions
+        ? { parentVersions: this.host.options.parentVersions }
+        : {}),
       mergedWith,
     });
     if (!batchStands() || !stacksStand(onMembers)) return;

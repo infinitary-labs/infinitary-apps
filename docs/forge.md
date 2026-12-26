@@ -2199,7 +2199,26 @@ is left out when that other version carried a change that no longer stands (`dep
 and its crewmate is told to rebuild it without that version (`LEFT_OUT_WORDS.departedWork`).
 An earlier version of the task it was built on is no such change where that task's version was built on that batch version.
 A version whose changes the record cannot say leaves the change out too (`LEFT_OUT_WORDS.unknownWork`).
-A practice that finds either tells the same reason,
+A change built on another task's approved version may also hold an earlier version of that task,
+as after a merge of the newer version, or of a batch version that carries it, into a branch started on the older one.
+Git's merge then keeps what only the older version had,
+though that task's newer approval dropped it.
+So the combine reads the batch before and after the change against each earlier version of that task its branch still holds (`droppedWork`,
+`src/core/batches/droppedWork.ts`,
+from `CombineInput.parentVersions`),
+and leaves the change out when it brings back a file,
+a line or a deletion that only that version had,
+naming the version and the files (`LEFT_OUT_WORDS.parentDropped`).
+It never takes that work out by itself,
+since the change may hold it on purpose,
+as when work moved from one task to the other:
+rebuilt without that version,
+the change goes with whatever of it the crewmate brings in as its own.
+A change that holds such a version and none of its dropped work goes as any other.
+Commits of an earlier version that a crewmate copied onto the newer one,
+as a plain rebase does,
+read as the change's own.
+A practice that finds any of these tells the same reason,
 whatever version it names to rebuild on.
 The record names an ended batch's versions for 14 days ("A held batch");
 a change approved later on one of them is carried whole.
@@ -2233,6 +2252,11 @@ the same change built on another task's version;
 a branch holding two versions;
 a version saved without its changes;
 and what the waiting line's try and a practice say of each),
+`src/core/batches/combine.droppedWork.bounded.test.ts` (real git:
+every kind of work a task's newer version can drop,
+against both ways that version was written and was taken in,
+with that task ahead or merged,
+for a change that kept the dropped work and one that did not),
 `src/core/batches/combine.ownEarlier.bounded.test.ts` (real git:
 every route a change approved again on the batch version that carried its earlier version takes to a combine,
 a held batch's fix approved after that batch ended included,

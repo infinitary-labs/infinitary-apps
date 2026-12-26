@@ -19,6 +19,7 @@ import {
 } from "../workspace/git";
 import { matchRewritten } from "../workspace/landedRange";
 import type { BatchBranchVersion } from "./branchVersions";
+import { type DroppedWork, droppedWork } from "./droppedWork";
 import { type OwnWork, ownWork } from "./ownEarlier";
 import { ownLanding } from "./ownLanding";
 import {
@@ -107,6 +108,13 @@ export type CombineInput = {
    * an earlier version.
    */
   mergedBase?: (change: BatchChange) => MergedBase | undefined;
+  /**
+   * Every version of the task a change was built on that the record names,
+   * merged or not: the one the change started on and each it pushed. Work
+   * that one of them had and the version in the batch dropped never goes in
+   * with the change (`droppedWork`).
+   */
+  parentVersions?: (change: BatchChange) => readonly string[];
   /**
    * The project's batch versions that held, newest first (`repairSet.held`). A
    * declared fix built on one of them combines as its own difference from
@@ -245,6 +253,9 @@ export const LEFT_OUT_WORDS = {
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   unknownWork: (head: string) =>
     `its branch holds ${head}, a version of a batch, and whose work that version holds cannot be told here, so the batch could leave files of this change out or carry work that was not approved with it; rebuild your branch with only its own work, without that version, and show a new version`,
+  // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
+  parentDropped: ({ version, files }: DroppedWork, approved: string) =>
+    `its branch still holds ${version}, an earlier version of the change it was built on, and brings back work that ${approved}, that change's approved version, no longer has, in ${files.slice(0, 3).join(", ")}${files.length > 3 ? ` and ${files.length - 3} more` : ""}; rebuild your branch with only its own work, without that version, add whatever of that work your change still needs as its own, and show a new version`,
   // i18n-exempt: a left-out reason is English the crewmate reads, carried in the batch check's English words beside its siblings
   batchChanged: (head: string) =>
     `it was rebuilt on ${head}, the changes it was built on are no longer all ahead of it at their versions, and what it changes since that version no longer combines with the batch as it is now; rebuild your branch on the batch's version as it is now and show a new version`,
@@ -437,6 +448,19 @@ export async function combine(input: CombineInput): Promise<Combined> {
       ...(parent ? { parent } : {}),
       stands: standsAhead,
     };
+    // Read on the batch itself, before and after the change, whatever its difference started from.
+    const droppedIn = async (after: string, start?: string) => {
+      if (!builtOn) return undefined;
+      const dropped = await droppedWork({
+        repoDir: input.repoDir,
+        head: change.head,
+        versions: input.parentVersions?.(change) ?? [],
+        without: [...reading.without, start, based === "own" ? builtOn : undefined],
+        before: head,
+        after,
+      });
+      return dropped && LEFT_OUT_WORDS.parentDropped(dropped, builtOn);
+    };
     const read =
       change.onBatch || based === "behind" || based === "unread"
         ? {}
@@ -572,6 +596,11 @@ export async function combine(input: CombineInput): Promise<Combined> {
         leftOut.push({ change, reason: LEFT_OUT_WORDS.nothing });
         continue;
       }
+      const dropped = await droppedIn(own.tree, start);
+      if (dropped) {
+        leftOut.push({ change, ...landed, reason: dropped, clash: true, holdsVersion: true });
+        continue;
+      }
       const credit = await changeCredit(
         input.repoDir,
         base,
@@ -701,6 +730,16 @@ export async function combine(input: CombineInput): Promise<Combined> {
     }
     if (settled.tree === (await git(input.repoDir, ["rev-parse", `${head}^{tree}`]))) {
       leftOut.push({ change, reason: LEFT_OUT_WORDS.nothing });
+      continue;
+    }
+    const dropped = await droppedIn(settled.tree, start);
+    if (dropped) {
+      leftOut.push({
+        change,
+        ...landed,
+        reason: dropped,
+        ...(isFix ? {} : { clash: true, holdsVersion: true }),
+      });
       continue;
     }
     const credit = await changeCredit(

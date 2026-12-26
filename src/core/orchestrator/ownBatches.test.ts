@@ -1240,6 +1240,49 @@ describe("a later part built on an earlier part's approved version, wired to the
   });
 });
 
+// Intent: a bug being fixed, in the words it was filed with: a change built on another change's
+// earlier version goes into the batch without what the newer version dropped, or is left out. The
+// batch can tell only from the versions the record keeps of that other change.
+it("names to the batch each version an earlier part was approved at, though the later part's record has moved to its newest", async () => {
+  const seen: (readonly string[] | undefined)[] = [];
+  const git = standInGit(new BatchHostForge());
+  const at = home({
+    ...git,
+    combine: async (input: CombineInput) => {
+      seen.push(...input.changes.map((change) => input.parentVersions?.(change)));
+      return git.combine({ ...input, changes: [] });
+    },
+  });
+  insertTask(at.tasks, { id: PARSER.id, repoId: REPO, branch: branchOf(PARSER) });
+  const earlier = { ...PARSER, head: commitId("parser-earlier") };
+  seedDelivery(at.tasks, PARSER.id, { mergeAuthorization: approvalOf(earlier) });
+  seedDelivery(at.tasks, PARSER.id, {
+    mergeAuthorization: approvalOf(PARSER, { status: "consumed" }),
+  });
+  at.tasks.close(PARSER.id, { status: "done", reason: "merged", actor: "host" });
+  const zones = { id: "zones05", title: "feat(panel): zones", head: commitId("zones05") };
+  const built_on = { task: PARSER.id, branch: branchOf(PARSER), head: PARSER.head };
+  insertTask(at.tasks, {
+    id: zones.id,
+    repoId: REPO,
+    branch: branchOf(zones),
+    shape: { kind: "implement", built_on },
+  });
+  seedDelivery(at.tasks, zones.id, { mergeAuthorization: approvalOf(zones) });
+  await at.enqueue({
+    taskId: zones.id,
+    branch: branchOf(zones),
+    head: zones.head,
+    title: zones.title,
+    body: "",
+    at: 1,
+    base: branchOf(PARSER),
+    after: PARSER.id,
+  });
+  await at.pass();
+  expect([...(seen.at(-1) ?? [])].sort()).toEqual([earlier.head, PARSER.head].sort());
+});
+
 // Intent: INF-7706's approved plan, piece B: "When an approval ends while its change is in line,
 // left out or in a batch, the crewmate and the first mate get one typed notice: the change left
 // the line, and a new merge card puts it back", and "A clash that ends at a merge wakes the

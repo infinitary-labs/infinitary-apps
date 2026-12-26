@@ -42,13 +42,23 @@ export async function mergedTree(
 
 /** `mergedTree`, where a clash is no refusal: git's own tree, its clash markers left in the clashing files. */
 export async function markedTree(repoDir: string, ours: string, theirs: string): Promise<string> {
-  try {
-    return await git(repoDir, ["merge-tree", "--write-tree", "--no-messages", ours, theirs]);
-  } catch (caught) {
+  return (await markedMerge(repoDir, ours, theirs)).tree;
+}
+
+/** `markedTree`, with the paths that clashed. */
+export async function markedMerge(
+  repoDir: string,
+  ours: string,
+  theirs: string,
+): Promise<{ tree: string; clashing: string[] }> {
+  const args = ["merge-tree", "--write-tree", "--no-messages", "--name-only", "-z", ours, theirs];
+  const output = await git(repoDir, args, { trim: false }).catch((caught: unknown) => {
     const { code, stdout } = caught as { code?: unknown; stdout?: unknown };
     if (code !== CONFLICT) throw caught;
-    return String(stdout).split("\n")[0] as string;
-  }
+    return String(stdout);
+  });
+  const [tree, ...clashing] = output.split("\0").filter(Boolean);
+  return { tree: tree as string, clashing };
 }
 
 /** A merge's tree, and the clashing files it settled by keeping `ours`'s copy (`settledTree`). */

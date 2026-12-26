@@ -245,6 +245,11 @@ export type BatchesOptions = {
    * (`CombineInput.mergedBase`). Absent, none is known.
    */
   mergedBase?: (change: BatchChange) => MergedBase | undefined;
+  /**
+   * Every version the record names of the task a change was built on
+   * (`CombineInput.parentVersions`). Absent, none is known.
+   */
+  parentVersions?: CombineInput["parentVersions"];
   stackReplay?: (
     repo: RepoView,
     child: BatchChange,

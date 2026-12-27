@@ -248,15 +248,12 @@ which takes words of your own;
 `card reply <id> -` writes in its thread,
 and `card close <id>` closes it.
 `card list` names each card's place - `on_stack`, `aside`, `waiting`, `inside <run card> (<its place>)` for a row of an automation card, listed under it, or `ended` - and `--place` lists one; `card show` prints the place in words and answers for a row's id (`docs/card-threads.md`, "Where a card is"); `card act`, `card reply` and `card close` on a row refuse, naming the automation card that answers it.
-`card show` also prints `consents` when the home provides it (`docs/axi-commands/card-approvals.md`): each entry names the current offer's approval kind, action, recorded scope, and whether it permits one stopped call.
-On an open card, an empty list means the offer has no recorded approval; an absent field means the home cannot provide this fact for that offer, including when it is too old to send it or a revision is held.
-Closed cards do not carry current-offer approvals.
 `card aside <id>` puts a card aside and `card forward <id>` brings it forward, to the front of the stack, from aside too, through the requests the window's minus and its show send (`inf:cards:minimize`, `inf:cards:show`), which `api` reaches as well; `card forward --all` brings every put-aside card back (`docs/card-threads.md`, "Moving a card").
 Each prints the card it named, `moved` (that card, the automation card a row is drawn in, or `nothing`), its place in words read after the move and, for a card waiting off the stack, `arrives` (`on_stack` for a card waiting for its author's answer, whose answer clears a put aside, else `aside` or `on_stack` as the move saved it); a card already aside answers `aside: already`, and `--all` lists each card it brought back with its place.
 A card waiting for a story note's merge or its author's answer moves nothing, and its place words say when it shows.
 A move is the captain's from the command, as every change is, though it writes no record of its own to carry the mark.
 A card's kind shows with `--fields`.
-The bare command's cards show the same place in place of their kind.
+The bare command's cards show the same place in place of their kind; `card show` includes recorded approvals (`docs/axi-commands/card-approvals.md`).
 `task steer <key> -` and `task interrupt <key>` are the Crewmate tab's,
 and `task start|stop|continue|drop|queue|unqueue <key>` the record's and the board's buttons;
 a drop sends what the record's review lists and names the tasks waiting on it or underway.

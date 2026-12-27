@@ -73,7 +73,13 @@ Rest, open and pop are one black shape that grows and shrinks, and the list and 
   and a later click retargets the same panel;
   a panel that is only leaving settles its unsent words first and opens again on the latest card asked.
   A pop's click names the pop by its own number (`glance:pop:<n>`), so a row of the same card is only a row and never spends the pop.
-  Where the desktop has no overlay, the click does what a notification's click does: the window opens on that card, and a window that was not restarted is told (`inf:cards:notified`).
+  Where the desktop has no overlay,
+  the click does what a notification's click does:
+  the window opens on that card,
+  and a window that was not restarted is told (`inf:cards:notified`),
+  and it answers (`inf:cards:opened-notified`) once the card is in front or once it knows it cannot bring it,
+  a failed read included;
+  a window that cannot answer is covered by the timeout.
   A pop does what its notification's click does first (`opening`), which shows the first mate the notification is from when the window shows another.
   A switch of first mate starts the app's pages over,
   so it waits at that moment for a panel that is up to settle its unsent words (`ShellOptions.beforeSwitch`,
@@ -255,6 +261,11 @@ The window keeps no preload, never hears an app push, and is left out of `appWin
 - Scenarios run by hand on a real desktop,
   which a unit run cannot stand in for:
   a notched Mac's placement beside the camera housing,
+  a windowed program that goes full screen while in front, where the glance steps away and returns when it ends,
+  the pop read for its first mate, ask, card title and count at a tight fit,
+  the card overlay's shortcut opening the card shown,
+  privacy hiding of the pop's words,
+  the call chip's per-display notification fallback,
   and the hidden-items arrow pressed and its menu read with the glance at rest,
   with its list open and with a pop up;
   Windows' placement,

@@ -15,7 +15,7 @@ afterEach(() => {
   resetShell();
 });
 
-// Plan point 8: each click opens its card before the next switches, so the shell hears only of a card in front.
+// Plan point 8: each click ends before the next switches: the shell hears once the card is in front, or once the window knows it cannot bring it, a failed read included.
 it("says nothing until a card put aside is back in front, and at once for one the reread does not hold", async () => {
   const { openNotifiedCard } = await import("./stackActions");
   const first = card({ id: "first", status: "ready" });

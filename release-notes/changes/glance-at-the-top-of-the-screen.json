@@ -9,7 +9,7 @@
       "picture": {
         "dark": "glance-at-the-top-of-the-screen-dark.webp",
         "light": "glance-at-the-top-of-the-screen-light.webp",
-        "alt": "A black strip at the top of the screen with an ember dot and 0 crew working, an ice cyan dot and 1 card waiting, and under them one line, Note, Mock answer, with a thin cyan countdown line"
+        "alt": "A black strip at the top of the screen with an ember dot and 0 crew working, an ice cyan dot and 1 card waiting, and under them one line, Note, Is the harbour charted?, with a thin cyan countdown line"
       },
       "docsSite": ["settings"],
       "provenance": { "origin": "change" }

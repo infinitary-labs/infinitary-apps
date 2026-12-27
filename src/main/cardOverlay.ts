@@ -550,6 +550,7 @@ export function savedFile<T>(
         writePrivate(path, JSON.stringify(next));
       } catch (error) {
         // The setting still holds for this run.
+        // i18n-exempt: a line of the app's own log, never shown
         console.warn(`[${what}] could not save: ${(error as Error).message}`);
       }
     },
@@ -568,6 +569,7 @@ export function cardOverlayFile(path: string): {
     path,
     (value) => savedCardOverlaySchema.parse(value),
     DEFAULT_CARD_OVERLAY,
+    // i18n-exempt: names the setting in the app's own log, never shown
     "card overlay",
   );
 }

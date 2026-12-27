@@ -2,8 +2,9 @@
  * The card a notification's click asked the window to open (docs/view.md,
  * "Notifications"; INF-4243's plan, piece 5: "Notifications appear and open
  * their card"). The click notes it here and tells the window, which takes it
- * (`inf:cards:take-notified`), brings that card to the front and says it has
- * (`inf:cards:opened-notified`); a window the click had to open first takes it
+ * (`inf:cards:take-notified`), brings that card to the front and says it is done
+ * (`inf:cards:opened-notified`), as well when it learns it cannot (the card is
+ * closed, cannot come back, or its read failed); a window the click had to open first takes it
  * once it starts, so it never depends on a push reaching a page that is still
  * loading. The open, or the limit, retires it, so no later window opens it
  * again.

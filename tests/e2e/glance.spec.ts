@@ -264,6 +264,14 @@ test("a new card's words show as the glance's pop, no system notification is pos
           region: glance.locator("#shape"),
           name: "glance-at-the-top-of-the-screen",
           dir: pictures,
+          // A recognizable sample card in place of the mock provider's test answer, put back after each theme's redraw.
+          ready: () =>
+            glance.evaluate(async () => {
+              // Past the glance's own redraw of the pop after a theme change.
+              await new Promise((done) => setTimeout(done, 400));
+              const body = document.querySelector("#pop [data-body]");
+              if (body) body.textContent = "Is the harbour charted?";
+            }),
         },
         async (theme) => {
           await glance.evaluate(

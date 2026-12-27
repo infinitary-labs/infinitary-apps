@@ -101,9 +101,9 @@ ${notch ? `#left { width: ${leftWing}px; } #right { width: ${rightWing}px; }` : 
 .row span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #d0d0d0; min-width: 0; }
 .row em { margin-inline-start: auto; font-style: normal; color: #9aa0a6; flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #pop { display: none; align-items: baseline; gap: 6px; cursor: default; padding: 2px 10px; white-space: nowrap; }
-#pop .f, #pop .t { font-weight: 600; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#pop .f, #pop .t { font-weight: 600; flex: none; max-width: 40%; overflow: hidden; text-overflow: ellipsis; }
 #pop .f:not(:empty)::after { content: " \\00b7"; }
-#pop .b { color: #d0d0d0; flex: 1 100 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#pop .b { color: #d0d0d0; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 #pop .m { color: #9aa0a6; font-size: 11px; flex: none; }
 #line { position: absolute; left: 10px; right: 10px; bottom: 4px; height: 2px; background: #3a3a3c; border-radius: 1px; overflow: hidden; display: none; }
 #line u { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: down ${popMs}ms linear forwards; }

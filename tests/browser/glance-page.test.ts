@@ -277,6 +277,44 @@ test("a pop is one line: the first mate, the ask, the name cut to fit, and the c
   }
 });
 
+// Review: Kun Chen asked for the card's name to be cut first; however long it is, it takes only the width left over.
+test("a long card name takes only the width left over and never narrows the first mate or the ask", async () => {
+  const { frame, win, byId } = await open("notch");
+  try {
+    const pop = (body: string) => ({
+      n: "7",
+      id: "card-9",
+      from: "Harbour crew",
+      title: "Decision",
+      body,
+      more: "More waiting: 2",
+    });
+    const widths = () =>
+      [".f", ".t"].map(
+        (part) => (byId("pop").querySelector(part) as HTMLElement).getBoundingClientRect().width,
+      );
+    win.glance({ ...view, pop: pop("Short") });
+    await sleep(400);
+    const natural = widths();
+    win.glance({
+      ...view,
+      pop: pop(
+        "Which of the three long harbour names should the lighthouse take first this spring ".repeat(
+          3,
+        ),
+      ),
+    });
+    await sleep(400);
+    const name = byId("pop").querySelector(".b") as HTMLElement;
+    expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
+    // Not even a fraction of a pixel comes off them: the name gives the whole overflow.
+    for (const [i, width] of widths().entries())
+      expect(width).toBeGreaterThanOrEqual((natural[i] ?? 0) - 0.01);
+  } finally {
+    frame.remove();
+  }
+});
+
 const POP = { n: "7", id: "card-9", from: "", title: "Decision", body: "Pick a name", more: "" };
 
 // Plan point 5: a pop stays six seconds; a pointer on it holds that time and the rest runs on leaving.

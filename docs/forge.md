@@ -1806,7 +1806,10 @@ Only the captain’s separate merge click on an offer for the current version ca
 ### Asking for a review from the merge card
 
 A merge card for the task's own open pull request can carry a **Request review** menu beside Merge, whatever the project's review gate says (the captain's INA-86 plan, part 1).
-The host side is built and tested; the supervisor does not yet hand `ReviewMenu` to the card builder (`homeCrew.ts`), because the footer that draws the menu is a separate change, so no card carries the action yet.
+The host side is built and tested;
+the supervisor does not yet hand `ReviewMenu` to the card builder (`homeCrew.ts`),
+because the footer that draws the menu is a separate change,
+so no card carries the action yet.
 It is a host action (`request-review`,
 marked `menu: "review"`;
 only the host adds it,

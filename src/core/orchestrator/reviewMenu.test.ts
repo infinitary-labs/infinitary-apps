@@ -1,9 +1,9 @@
+import { reviewerSuggestionsSchema } from "@shared/reviewMenu";
 import { describe, expect, it, vi } from "vitest";
 import type { Forge, ForgeChange, ForgePull } from "../forge";
 import type { ReviewerAccess } from "../forge/forge";
 import type { ChangeChecks } from "./changeChecks";
 import type { ChangeContext } from "./changeContext";
-import { reviewerSuggestionsSchema } from "@shared/reviewMenu";
 import { ReviewMenu } from "./reviewMenu";
 
 // Intent: the captain's "dropdown ... suggest who is most likely to be fitting"

@@ -4,7 +4,6 @@ import {
   batchKindOf,
   waitingUntilSaid,
 } from "@shared/batches";
-import { isReviewMenu } from "@shared/reviewMenu";
 import {
   type Card,
   MERGE_HELD_MARK,
@@ -74,6 +73,7 @@ import {
   reviewWho,
 } from "@shared/pullReview";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
+import { isReviewMenu } from "@shared/reviewMenu";
 import { crewSectionsOf, projectRunbookId, type RunbookManifest } from "@shared/runbooks";
 import {
   BATCH_CHECK_SAID,

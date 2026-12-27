@@ -715,7 +715,8 @@ Whether a sentence would read true in a project that is not this one is judged i
 ## The merge card's review menu
 
 `show_merge_card` takes `reviewers`: up to five `{login, why}`, most fitting first, for the pull request's merge card.
-The host builds a Request review menu from them (`ReviewMenu`); no view draws it yet, so the host does not add it to a card until the footer lands. The crewmate declares no action for it.
+The host builds a Request review menu from them (`ReviewMenu`); no view draws it yet, so the host does not add it to a card until the footer lands.
+The crewmate declares no action for it.
 The answer names each person the host dropped (not able to approve, or the author), so the crewmate can name others.
 Revision: `src/core/prompts/contract-revisions/merge-card-review-menu.md`.
 

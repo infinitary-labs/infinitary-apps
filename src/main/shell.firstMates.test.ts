@@ -795,8 +795,8 @@ describe("several first mates on one computer", () => {
     expect(studio.pairing.list().map((each) => each.name)).toEqual(["MacBook Air"]);
   });
 
-  // Issue #2179, split by the person's choice: a computer with none of its own now opens as a view
-  // with no command, so a policy that closes computer windows meanwhile is the window's to obey.
+  // Issue #2179: a computer with none of its own opens as a view with no command, so a policy that
+  // closes computer windows while the view opens is the window's to obey.
   it("runs its own first mate when a policy closes computer windows while the view of a kept one opens", async () => {
     const joinedDir = join(scratchDir("infinitary-shell-"), "joined");
     const list = new FirstMates(joinedDir, () => {});

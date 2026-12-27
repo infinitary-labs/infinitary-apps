@@ -333,7 +333,7 @@ so that run would open another data folder,
 while a move of the folder is due,
 for a folder the app refuses,
 for an app that joined another computer,
-for one that only keeps others' first mates where no managed policy source is on the computer (`keepsOnlyOthers`),
+for one that only keeps others' first mates where no command holds the folder and no managed policy source is on the computer (`keepsOnlyOthers`),
 beside a system job an earlier version had an administrator put in a Mac's `/Library/LaunchDaemons`,
 which starts the run itself,
 or after the person chose Start it here on a command that could not start.
@@ -842,7 +842,9 @@ over every order of up to five steps and every run of five stops on a grid of ga
 when a stop signal is followed by a new start and when it stays stopped,
 and `src/core/orchestrator/unaskedStopNotice.test.ts` what the next start tells.
 `tests/e2e/window-starts-run.spec.ts` also signals the run as another program does: it comes back twice, stays stopped at the third, and Start it here starts it.
-It also leaves the first of two joined first mates and opens the window again, which starts no command and keeps its theme and grouping.
+It also leaves the first of two joined first mates and opens the window again,
+which starts no command and keeps its theme and grouping;
+a command a policy had the window start stays its own once the policy is gone.
 `tests/e2e/background-start-ended.spec.ts` has the stand-in's run ended every time, then never launch: Start it here lets the job go and the start finishes in the window, which alone holds the folder.
 `tests/e2e/window-starts-run.spec.ts` opens the window with no command running against a stand-in service manager that runs the job it is given (`tests/e2e/serviceManagerStandIn.ts`): the window starts the command and shows its card, Settings -> General offers Stop and moves Start at login to the command, Quit leaves the command running and the window opened again joins it, Stop ends it with nothing starting it again, Start it here starts a new one, and a replaced program ends it for the service manager to start the new one.
 On Linux, a test whose stand-in fails every `--user` ask sees the window run its own first mate in one launch, asking no start and starting the app no second time.

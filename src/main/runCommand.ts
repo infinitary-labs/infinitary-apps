@@ -437,15 +437,18 @@ export function keepsStarterBesideGrant(
 /**
  * Whether a window starts no command because this computer only keeps others' first mates (issue
  * #2179). Leaving the first one it joined removes `home.json` while the list still names none of its
- * own, so a command would find nothing to run and end, leaving the window beside nothing. Never with
- * a policy source here: a policy may close computer windows, and the command then runs a first mate
- * on this computer.
+ * own, so a command would find nothing to run and end, leaving the window beside nothing. Never while
+ * a command holds the folder: the window needs its starter to open beside that one as its owner.
+ * Never with a policy source here: a policy may close computer windows, and the command then runs a
+ * first mate on this computer.
  */
 export async function keepsOnlyOthers(
+  holding: { running: boolean },
   joinedDir: string,
   policy: Parameters<typeof hasPolicySource>[0],
 ): Promise<boolean> {
-  return !new FirstMates(joinedDir).read().own && !(await hasPolicySource(policy));
+  if (holding.running || new FirstMates(joinedDir).read().own) return false;
+  return !(await hasPolicySource(policy));
 }
 
 /**

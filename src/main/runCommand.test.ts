@@ -1407,11 +1407,13 @@ describe("following the installed app", () => {
   });
 });
 
-// Issue #2179, split by the person's choice: only a computer that keeps others' first mates alone and
-// holds no policy source starts no command; every other one starts as it did.
+// Issue #2179: the list rule alone, one of the conditions that leave a window without a starter. A
+// policy source keeps a computer out of it: a policy may close computer windows, and the command then
+// runs a first mate here.
 describe("which computers start no command", () => {
-  // Formal verification, bounded check: every list below against every policy source below.
-  it("starts none only with no first mate of its own and no policy source", async () => {
+  // Formal verification, bounded check: six list states, four states of a policy folder, with and
+  // without a command holding the data folder. Registry values and profiles are not read here.
+  it("starts none only with no command, no first mate of its own and no policy source", async () => {
     const identity = createKeyIdentity("MacBook Air");
     const grant = (deviceId: string) =>
       deviceGrantSchema.parse({
@@ -1426,7 +1428,7 @@ describe("which computers start no command", () => {
       list.leave(id, { name: "Mac", reason: "left", at: 3 });
     const joinedFirst = (list: FirstMates) => list.joinAsTop(grant("first"), 1, "Mac Studio");
     const keptToo = (list: FirstMates) => list.add(grant("kept"), 2, "MacBook Pro");
-    // Each way a list can stand, after whether it then has a first mate of its own.
+    // Six list states, each after whether it then has a first mate of its own.
     const lists: [own: boolean, take: (list: FirstMates) => unknown][] = [
       [true, () => {}],
       [true, keptToo],
@@ -1435,7 +1437,7 @@ describe("which computers start no command", () => {
       [false, (list) => [joinedFirst(list), keptToo(list), left(list, PRIMARY)]],
       [true, (list) => [joinedFirst(list), left(list, keptToo(list)), left(list, PRIMARY)]],
     ];
-    // Nothing, then each source a computer can hold; the last is there and unreadable.
+    // An empty policy folder, then one with a file, a drop-in and an unreadable file.
     const sources: ((dir: string) => void)[] = [
       () => {},
       (dir) => writeFileSync(join(dir, "managed-policy.json"), '{"disableRemoteAccess":true}'),
@@ -1445,16 +1447,24 @@ describe("which computers start no command", () => {
       },
       (dir) => mkdirSync(join(dir, "managed-policy.json")),
     ];
+    const held = scratchDir("infinitary-run-held-");
+    markRunning(held, 4242, new Date("2026-10-25T17:00:00Z"), undefined, true);
+    symlinkSync(`${hostname()}-4242`, join(held, "SingletonLock"));
+    const holdings = [scratchDir("infinitary-run-none-"), held].map((dataDir) =>
+      commandHolding(dataDir, (pid) => pid === 4242),
+    );
+    expect(holdings.map((holding) => holding.running)).toEqual([false, true]);
     for (const [nthList, [own, take]] of lists.entries())
       for (const [nthSource, hold] of sources.entries()) {
         const joinedDir = scratchDir("infinitary-run-list-");
         take(new FirstMates(joinedDir, () => {}));
         const policyDir = scratchDir("infinitary-run-policy-");
         hold(policyDir);
-        expect(
-          await keepsOnlyOthers(joinedDir, { standIns: { policyDir } }),
-          `list ${nthList}, source ${nthSource}`,
-        ).toBe(!own && nthSource === 0);
+        for (const holding of holdings)
+          expect(
+            await keepsOnlyOthers(holding, joinedDir, { standIns: { policyDir } }),
+            `list ${nthList}, source ${nthSource}, running ${holding.running}`,
+          ).toBe(!holding.running && !own && nthSource === 0);
       }
   });
 });

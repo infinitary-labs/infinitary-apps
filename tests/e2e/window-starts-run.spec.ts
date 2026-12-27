@@ -934,10 +934,10 @@ test("Start it here on a folder joined to another computer opens the view and as
  * another has no `home.json` left, and still starts no command: its window opens as a view of the one
  * it keeps and saves its own theme and crew grouping, closed and opened again, and a choice it cannot
  * write says why and leaves the saved one. With computer windows closed by policy it runs its own
- * first mate, in a command that outlives Quit, as before. Data: two homes on throwaway folders, the
- * one kept holding two projects so the grouping is offered, a joined window on its own folder and a
- * stand-in service manager. Completion: the choices read back after the window is opened again, the
- * saved file, and the stand-in's record of asks and runs.
+ * first mate, in a command that outlives Quit and stays the window's own once the policy is gone.
+ * Data: two homes on throwaway folders, the one kept holding two projects so the grouping is offered,
+ * a joined window on its own folder and a stand-in service manager. Completion: the choices read back,
+ * the saved file, and the stand-in's record of asks and runs.
  */
 test("a computer that left the first mate it joined first opens as a view of the other it keeps, starts no command and saves its theme and grouping", async () => {
   test.setTimeout(360_000);
@@ -956,15 +956,16 @@ test("a computer that left the first mate it joined first opens as a view of the
     opened.push(app);
     return app;
   };
+  const [leftName, keptName] = ["Mac Studio", "MacBook Pro"];
   try {
     const first = await open({
       reuseMockProvider: provider,
-      env: { INFINITARY_DEVICE_NAME: "Mac Studio" },
+      env: { INFINITARY_DEVICE_NAME: leftName },
     });
     const kept = await open({
       userDataDir: keptDir,
       reuseMockProvider: provider,
-      env: { INFINITARY_DEVICE_NAME: "MacBook Pro" },
+      env: { INFINITARY_DEVICE_NAME: keptName },
     });
     const userDataDir = scratchDir("infinitary-window-starts-run-view-");
     const homeDir = scratchDir("infinitary-window-starts-run-home-");
@@ -973,8 +974,8 @@ test("a computer that left the first mate it joined first opens as a view of the
 
     await test.step("joins one first mate, keeps a second, then leaves the first", async () => {
       for (const [home, homeName] of [
-        [first, "Mac Studio"],
-        [kept, "MacBook Pro"],
+        [first, leftName],
+        [kept, keptName],
       ] as const) {
         const invite = await home.page.evaluate(() =>
           window.infinitary.devices.invite({ kind: "mac" }),
@@ -995,13 +996,13 @@ test("a computer that left the first mate it joined first opens as a view of the
       await openDevices(view.page);
       await expect(view.page.locator("[data-first-mate-row]")).toHaveCount(2);
       await view.page
-        .getByRole("button", { name: m.settingsControllingLeaveNamed({ name: "Mac Studio" }) })
+        .getByRole("button", { name: m.settingsControllingLeaveNamed({ name: leftName }) })
         .click();
       await view.page
         .getByRole("button", { name: m.settingsControllingLeaveButton(), exact: true })
         .click();
       // With one other computer's first mate left, the list gives way to the Controlling row.
-      await expect(view.page.locator("[data-controlling-row]")).toContainText("MacBook Pro", {
+      await expect(view.page.locator("[data-controlling-row]")).toContainText(keptName, {
         timeout: 30_000,
       });
       expect(existsSync(join(userDataDir, "joined", "home.json"))).toBe(false);
@@ -1026,7 +1027,7 @@ test("a computer that left the first mate it joined first opens as a view of the
       });
     const appearance = async (page: Page) => {
       const control = page.locator("[data-remote-control]");
-      await expect(control).toContainText("MacBook Pro", { timeout: 60_000 });
+      await expect(control).toContainText(keptName, { timeout: 60_000 });
       await expect(control).toHaveAttribute("data-remote-control", "in-reach", {
         timeout: 60_000,
       });
@@ -1081,15 +1082,25 @@ test("a computer that left the first mate it joined first opens as a view of the
       ...again,
       env: { ...again.env, INFINITARY_MANAGED_POLICY_DIR: policy },
     });
-    await expect
-      .poll(() => closed.page.evaluate(() => window.infinitary.devices.thisMac()), {
-        timeout: 60_000,
-      })
-      .toMatchObject({ role: "home", byCommand: true });
+    // byCommand holds as the window opens, so the command's own answer is awaited first.
+    await untilWelcomed(closed.page);
+    expect(await closed.page.evaluate(() => window.infinitary.devices.thisMac())).toMatchObject({
+      role: "home",
+      byCommand: true,
+    });
+    const command = commandPid(userDataDir);
     await closed.close();
     opened.pop();
-    expect(standIn.runs(LABEL)).toHaveLength(1);
-    expect(standIn.running(LABEL)).toBe(true);
+
+    // Section: with the policy gone, the window opens beside that command as its owner still.
+    const beside = await open(again);
+    await untilWelcomed(beside.page);
+    const added = await beside.page.evaluate(() => window.infinitary.devices.followAdded());
+    expect(added).toMatchObject({ joins: true, outside: false });
+    await beside.close();
+    opened.pop();
+    expect(standIn.runs(LABEL)).toEqual([command]);
+    expect(await standIn.state(LABEL, command)).toBe("running");
   } finally {
     for (const app of opened.reverse()) await app.close();
     await provider.close();

@@ -1515,6 +1515,7 @@
     <string name="cardMoveBackTitle">هل تعيد نائب القبطان إلى %1$s؟</string>
     <string name="cardNoteAnnotate">إضافة ملاحظة</string>
     <string name="cardNoteCancel">إلغاء</string>
+    <string name="cardNoteCloseDrops">لا يمكن إرسال هذه الملاحظة. يحذفها «إغلاق».</string>
     <string name="cardNoteCommentLabel">تعليق على هذا الجزء</string>
     <string name="cardNoteCopied">نُسخ</string>
     <string name="cardNoteCopy">نسخ</string>

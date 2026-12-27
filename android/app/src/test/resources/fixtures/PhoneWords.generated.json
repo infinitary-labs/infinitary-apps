@@ -1003,6 +1003,7 @@
   {"said":{"m":"cardMoveBackTitle","a":{"provider":"‹provider›"}},"words":"Move your first mate back to ‹provider›?"},
   {"said":{"m":"cardNoteAnnotate"},"words":"Annotate"},
   {"said":{"m":"cardNoteCancel"},"words":"Cancel"},
+  {"said":{"m":"cardNoteCloseDrops"},"words":"This note cannot be sent. Close drops it."},
   {"said":{"m":"cardNoteCommentLabel"},"words":"Comment on this part"},
   {"said":{"m":"cardNoteCopied"},"words":"Copied"},
   {"said":{"m":"cardNoteCopy"},"words":"Copy"},

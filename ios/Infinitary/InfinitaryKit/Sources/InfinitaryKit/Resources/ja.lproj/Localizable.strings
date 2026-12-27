@@ -1016,6 +1016,7 @@
 "cardMoveBackTitle" = "一等航海士を %1$@ に戻しますか？";
 "cardNoteAnnotate" = "注釈を付ける";
 "cardNoteCancel" = "キャンセル";
+"cardNoteCloseDrops" = "このメモは送信できません。閉じると破棄されます。";
 "cardNoteCommentLabel" = "この部分へのコメント";
 "cardNoteCopied" = "コピーしました";
 "cardNoteCopy" = "コピー";

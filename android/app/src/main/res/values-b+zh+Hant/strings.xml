@@ -1205,6 +1205,7 @@
     <string name="cardMoveBackTitle">把你的大副移回 %1$s？</string>
     <string name="cardNoteAnnotate">加註</string>
     <string name="cardNoteCancel">取消</string>
+    <string name="cardNoteCloseDrops">這則備註無法送出。關閉會捨棄它。</string>
     <string name="cardNoteCommentLabel">對這個部分留言</string>
     <string name="cardNoteCopied">已複製</string>
     <string name="cardNoteCopy">拷貝</string>

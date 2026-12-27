@@ -1,7 +1,7 @@
 import { readerSheetAccount } from "@shared/allowanceReader";
 import type { AttachedFile } from "@shared/attachments";
 import { NOTE_DONE_ACTION_ID } from "@shared/cardLeave";
-import type { CardNote } from "@shared/cardNotes";
+import { type CardNote, noteSends } from "@shared/cardNotes";
 import type {
   Card,
   CardActionSource,
@@ -697,14 +697,20 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       noteCardPress([cardId]);
       // What else waits in the field goes too, as the reply under the note, to a home that takes it.
       let held = heldIn(cardId);
-      if (held && !heldCanGo(cardId, held)) return;
+      // An ended card's Close leaves out a note the home cannot read, as that note's row says
+      // (`cardNoteCloseDrops`), so the card always leaves; a refused press gives it back too.
+      let going =
+        held && get().cards.find((entry) => entry.id === cardId)?.ended
+          ? { ...held, notes: held.notes.filter(noteSends) }
+          : held;
+      if (going && !heldCanGo(cardId, going)) return;
       const request = { actionId: NOTE_DONE_ACTION_ID };
       set((s) => ({
         pendingCardActions: { ...s.pendingCardActions, [cardId]: request },
         cardActionErrors: withoutKey(s.cardActionErrors, cardId),
       }));
-      if (held && !homeCarries()) held = undefined;
-      const marked = held ? markedPictures(cardId, held.notes) : undefined;
+      if (held && !homeCarries()) held = going = undefined;
+      const marked = going ? markedPictures(cardId, going.notes) : undefined;
       if (held) takeHeld(cardId);
       try {
         // The words in the card's one field ride the note's own button as they
@@ -713,7 +719,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
         if (cardAnswersBytes(answers) > CARD_ANSWERS_MAX_BYTES) {
           throw new Error(CARD_ANSWERS_TOO_LONG);
         }
-        const carried = held && marked ? await carriedOf(marked, held) : undefined;
+        const carried = going && marked ? await carriedOf(marked, going) : undefined;
         const words = answers.length > 0 || carried ? { answers, ...carried } : undefined;
         await window.infinitary.cards.noteDone(cardId, submissionFor(mounted, input), words);
         if (held) forgetMarked(cardId, []);

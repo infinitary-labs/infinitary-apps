@@ -523,6 +523,7 @@
   "cardMoveBackTitle": "Przenieść twojego pierwszego oficera z powrotem do dostawcy {provider}?",
   "cardNoteAnnotate": "Dodaj uwagi",
   "cardNoteCancel": "Anuluj",
+  "cardNoteCloseDrops": "Tej uwagi nie można wysłać. Zamknij ją odrzuci.",
   "cardNoteCommentLabel": "Skomentuj tę część",
   "cardNoteCopied": "Skopiowano",
   "cardNoteCopy": "Kopiuj",

@@ -1343,6 +1343,7 @@ INF-924 made that box and the reply row one field, on the captain's Approve and 
   On a merge or discard the app runs the click and the first mate reads the words on the card's resolutions line, because the crewmate's task closes.
   A note's own Done or Got it carries them the same way on `inf:cards:note-done`'s third argument, sent only when the field holds something; the core presses the note first and then sends the words as the captain's reply under it, to its author, or to the first mate when Done closed its task (`CardActions.replyWithNotePress`), because a reply waiting under the note would keep Done from closing the task.
   An ended card's Close is the same button: its words go as the reply its field sends, then it closes.
+  A queued note the home cannot read (`noteSends`, `src/shared/cardNotes.ts`) never holds that Close back: the note's row says so first (`cardNoteCloseDrops`), and the press leaves it out.
   Its corner minus, which also reads Close, goes through that press while the field holds words, on the Mac and the phone.
   A press whose card is gone, or no longer a note, is refused when it carries words, so they stay in the field.
   A read that carries words reaches a crewmate that already reported finished in the same turn as the words, and the first mate is asked to close once that turn ends.

@@ -1329,6 +1329,7 @@
     <string name="cardMoveBackTitle">Ramener votre second sur %1$s ?</string>
     <string name="cardNoteAnnotate">Annoter</string>
     <string name="cardNoteCancel">Annuler</string>
+    <string name="cardNoteCloseDrops">Cette note ne peut pas être envoyée. Fermer la supprime.</string>
     <string name="cardNoteCommentLabel">Commentaire sur cette partie</string>
     <string name="cardNoteCopied">Copié</string>
     <string name="cardNoteCopy">Copier</string>

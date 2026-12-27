@@ -445,6 +445,7 @@
   "cardMoveBackTitle": "把你的大副移回 {provider}？",
   "cardNoteAnnotate": "批注",
   "cardNoteCancel": "取消",
+  "cardNoteCloseDrops": "这条备注无法发送。关闭会丢弃它。",
   "cardNoteCommentLabel": "对这个部分的评论",
   "cardNoteCopied": "已复制",
   "cardNoteCopy": "拷贝",

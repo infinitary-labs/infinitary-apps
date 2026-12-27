@@ -1,5 +1,5 @@
 import { marksSource, smallCopy } from "@shared/cardNoteMarks";
-import { type CardNote, markNumbers, noteLabel, placeKey } from "@shared/cardNotes";
+import { type CardNote, markNumbers, noteLabel, noteSends, placeKey } from "@shared/cardNotes";
 import { notePart } from "@shared/cardNoteTargets";
 import { CARD_REPLY_MAX_CHARS } from "@shared/cards";
 import { limitBand } from "@shared/composer";
@@ -117,6 +117,7 @@ export function QueuedNotes({ cardId }: { cardId: string }) {
   const [editFailure, setEditFailure] = useState<{ note: CardNote; result: NoteReveal }>();
   const notes = useShellStore((s) => s.replyNotes[cardId] ?? NO_NOTES);
   const sending = useShellStore((s) => s.sendingReplies[cardId]);
+  const ended = useShellStore((s) => s.cards.find((card) => card.id === cardId)?.ended);
   const writing = useShellStore((s) =>
     s.annotationPick?.cardId === cardId ? s.annotationPick.note : undefined,
   );
@@ -142,7 +143,7 @@ export function QueuedNotes({ cardId }: { cardId: string }) {
             </span>
           )}
           <div className="inf-annotation-actions">
-            <span>{m.cardNoteNotSent()}</span>
+            <span>{ended && !noteSends(note) ? m.cardNoteCloseDrops() : m.cardNoteNotSent()}</span>
             <Button
               variant="ghost"
               disabled={sending}

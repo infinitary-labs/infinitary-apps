@@ -1083,6 +1083,7 @@ public enum PhoneMessages {
     public static func `cardMoveBackTitle`(`provider`: String) -> String { PhoneWords.format("cardMoveBackTitle", [`provider`]) }
     public static func `cardNoteAnnotate`() -> String { PhoneWords.format("cardNoteAnnotate", []) }
     public static func `cardNoteCancel`() -> String { PhoneWords.format("cardNoteCancel", []) }
+    public static func `cardNoteCloseDrops`() -> String { PhoneWords.format("cardNoteCloseDrops", []) }
     public static func `cardNoteCommentLabel`() -> String { PhoneWords.format("cardNoteCommentLabel", []) }
     public static func `cardNoteCopied`() -> String { PhoneWords.format("cardNoteCopied", []) }
     public static func `cardNoteCopy`() -> String { PhoneWords.format("cardNoteCopy", []) }
@@ -11803,6 +11804,7 @@ extension PhoneWords {
         "cardMoveBackTitle": ["provider"],
         "cardNoteAnnotate": [],
         "cardNoteCancel": [],
+        "cardNoteCloseDrops": [],
         "cardNoteCommentLabel": [],
         "cardNoteCopied": [],
         "cardNoteCopy": [],

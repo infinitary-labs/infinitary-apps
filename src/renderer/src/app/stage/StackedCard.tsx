@@ -1,5 +1,5 @@
 import { NOTE_DONE_ACTION_ID, wordedNoteDone } from "@shared/cardLeave";
-import { queuedNotesWords } from "@shared/cardNotes";
+import { noteSends, queuedNotesWords } from "@shared/cardNotes";
 import { openCardGrant } from "@shared/cardReads";
 import {
   CARD_FILES_FIRST,
@@ -270,6 +270,10 @@ export function StackedCard({
   const carries = useChoiceAttachmentsHome();
   const noteCount = useShellStore((s) => s.replyNotes[card.id]?.length ?? 0);
   const notesFirst = noteCount > 0;
+  // An ended card's Close leaves out a note the home cannot read, so the line never counts it.
+  const notesGoing = useShellStore((s) =>
+    card.ended ? (s.replyNotes[card.id]?.filter(noteSends).length ?? 0) : noteCount,
+  );
   // Counted wherever the field is drawn, the thread beside the card included: a press takes them all.
   const pictureCount = useShellStore((s) => s.replyImages[card.id]?.length ?? 0);
   const fileCount = useShellStore(
@@ -455,7 +459,7 @@ export function StackedCard({
   // What a press would carry, named once beside the buttons.
   const carriedLine =
     carries && (card.actions.length > 0 || noteDone)
-      ? carriedWithChoiceWords({ pictures: pictureCount, files: fileCount, notes: noteCount })
+      ? carriedWithChoiceWords({ pictures: pictureCount, files: fileCount, notes: notesGoing })
       : null;
   // The line at the left, before the choices: the hold's or what goes with them.
   const footLine = filesFirst || carriedLine !== null;

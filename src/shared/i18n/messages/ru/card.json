@@ -523,6 +523,7 @@
   "cardMoveBackTitle": "Вернуть вашего старпома к провайдеру {provider}?",
   "cardNoteAnnotate": "Пометить",
   "cardNoteCancel": "Отменить",
+  "cardNoteCloseDrops": "Эту пометку нельзя отправить. «Закрыть» её отбросит.",
   "cardNoteCommentLabel": "Комментарий к этой части",
   "cardNoteCopied": "Скопировано",
   "cardNoteCopy": "Скопировать",

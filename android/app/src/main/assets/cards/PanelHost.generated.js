@@ -10043,11 +10043,24 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     object({ found: literal(false), why: _enum(["gone", "moved"]) })
   ]);
   const NOTE_KEY_MAX = 65536;
+  function noteKeyOf(key) {
+    if (key.length <= NOTE_KEY_MAX) return key;
+    let a = 2166136261;
+    let b = 16777619;
+    for (let at = 0; at < key.length; at++) {
+      const code = key.charCodeAt(at);
+      a = Math.imul(a ^ code, 16777619);
+      b = Math.imul(b ^ code, 1540483477);
+    }
+    const hex2 = (n) => (n >>> 0).toString(16).padStart(8, "0");
+    return `part:${key.length}:${hex2(a)}${hex2(b)}`;
+  }
+  const noteKeySchema = string().overwrite(noteKeyOf).max(NOTE_KEY_MAX);
   const BODY_PART_START = 2147483647;
   const cardNoteSchema = object({
     start: number$1().int().nonnegative(),
-    key: string().max(NOTE_KEY_MAX),
-    endKey: string().max(NOTE_KEY_MAX).optional(),
+    key: noteKeySchema,
+    endKey: noteKeySchema.optional(),
     kind: string().min(1).max(32),
     excerpt: string().max(240),
     span: object({

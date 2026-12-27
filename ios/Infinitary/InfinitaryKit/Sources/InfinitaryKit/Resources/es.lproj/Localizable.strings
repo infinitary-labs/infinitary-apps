@@ -1016,6 +1016,7 @@
 "cardMoveBackTitle" = "¿Devolver a tu primer oficial a %1$@?";
 "cardNoteAnnotate" = "Anotar";
 "cardNoteCancel" = "Cancelar";
+"cardNoteCloseDrops" = "Esta nota no se puede enviar. Cerrar la descarta.";
 "cardNoteCommentLabel" = "Comentar esta parte";
 "cardNoteCopied" = "Copiado";
 "cardNoteCopy" = "Copiar";

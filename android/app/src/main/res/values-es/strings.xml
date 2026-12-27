@@ -1329,6 +1329,7 @@
     <string name="cardMoveBackTitle">¿Devolver a tu primer oficial a %1$s?</string>
     <string name="cardNoteAnnotate">Anotar</string>
     <string name="cardNoteCancel">Cancelar</string>
+    <string name="cardNoteCloseDrops">Esta nota no se puede enviar. Cerrar la descarta.</string>
     <string name="cardNoteCommentLabel">Comentar esta parte</string>
     <string name="cardNoteCopied">Copiado</string>
     <string name="cardNoteCopy">Copiar</string>

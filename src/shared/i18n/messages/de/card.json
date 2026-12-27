@@ -471,6 +471,7 @@
   "cardMoveBackTitle": "Deinen ersten Offizier zurück zu {provider} verschieben?",
   "cardNoteAnnotate": "Anmerken",
   "cardNoteCancel": "Abbrechen",
+  "cardNoteCloseDrops": "Diese Notiz kann nicht gesendet werden. Schließen verwirft sie.",
   "cardNoteCommentLabel": "Diesen Teil kommentieren",
   "cardNoteCopied": "Kopiert",
   "cardNoteCopy": "Kopieren",

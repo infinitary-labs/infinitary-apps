@@ -1267,6 +1267,7 @@
     <string name="cardMoveBackTitle">Move your first mate back to %1$s?</string>
     <string name="cardNoteAnnotate">Annotate</string>
     <string name="cardNoteCancel">Cancel</string>
+    <string name="cardNoteCloseDrops">This note cannot be sent. Close drops it.</string>
     <string name="cardNoteCommentLabel">Comment on this part</string>
     <string name="cardNoteCopied">Copied</string>
     <string name="cardNoteCopy">Copy</string>

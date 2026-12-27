@@ -1329,6 +1329,7 @@
     <string name="cardMoveBackTitle">Trazer seu imediato de volta para %1$s?</string>
     <string name="cardNoteAnnotate">Anotar</string>
     <string name="cardNoteCancel">Cancelar</string>
+    <string name="cardNoteCloseDrops">Esta nota não pode ser enviada. Fechar a descarta.</string>
     <string name="cardNoteCommentLabel">Comentar esta parte</string>
     <string name="cardNoteCopied">Copiado</string>
     <string name="cardNoteCopy">Copiar</string>

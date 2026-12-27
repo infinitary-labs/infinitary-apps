@@ -1205,6 +1205,7 @@
     <string name="cardMoveBackTitle">一等航海士を %1$s に戻しますか？</string>
     <string name="cardNoteAnnotate">注釈を付ける</string>
     <string name="cardNoteCancel">キャンセル</string>
+    <string name="cardNoteCloseDrops">このメモは送信できません。閉じると破棄されます。</string>
     <string name="cardNoteCommentLabel">この部分へのコメント</string>
     <string name="cardNoteCopied">コピーしました</string>
     <string name="cardNoteCopy">コピー</string>

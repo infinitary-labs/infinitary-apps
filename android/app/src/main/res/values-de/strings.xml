@@ -1267,6 +1267,7 @@
     <string name="cardMoveBackTitle">Deinen ersten Offizier zurück zu %1$s verschieben?</string>
     <string name="cardNoteAnnotate">Anmerken</string>
     <string name="cardNoteCancel">Abbrechen</string>
+    <string name="cardNoteCloseDrops">Diese Notiz kann nicht gesendet werden. Schließen verwirft sie.</string>
     <string name="cardNoteCommentLabel">Diesen Teil kommentieren</string>
     <string name="cardNoteCopied">Kopiert</string>
     <string name="cardNoteCopy">Kopieren</string>

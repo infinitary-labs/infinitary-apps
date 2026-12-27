@@ -1205,6 +1205,7 @@
     <string name="cardMoveBackTitle">Chuyển thuyền phó của bạn trở lại %1$s?</string>
     <string name="cardNoteAnnotate">Ghi chú</string>
     <string name="cardNoteCancel">Hủy</string>
+    <string name="cardNoteCloseDrops">Không thể gửi ghi chú này. Đóng sẽ bỏ nó.</string>
     <string name="cardNoteCommentLabel">Nhận xét về phần này</string>
     <string name="cardNoteCopied">Đã sao chép</string>
     <string name="cardNoteCopy">Sao chép</string>

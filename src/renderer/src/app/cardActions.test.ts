@@ -9,6 +9,7 @@ import {
 import { COMPOSER_NOTICE_WORDS } from "@shared/composer";
 import { endedCloseOf, endedCornerOf, endedLineOf } from "@shared/endedCard";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { LARGE_PART_WORDS } from "../../../../tests/fixtures/cardLargePart";
 import type { ImageAttachment } from "../design";
 import { railStore } from "../plugins/railStore";
 import { projectFocus } from "./projectFocus";
@@ -1094,5 +1095,31 @@ describe("an ended card's corner", () => {
     expect(useShellStore.getState().replyNotes.ended).toEqual([NOTE]);
     // The view knew the older home from its welcome, so nothing asked the home first.
     expect(healthcheck).not.toHaveBeenCalled();
+  });
+
+  // Issue 3059: "Close works even when a queued note cannot be sent, and says the note is dropped."
+  it("leaves out a queued note the home cannot read and closes with the rest", async () => {
+    const noteDone = vi.fn(async () => undefined);
+    vi.stubGlobal("window", { infinitary: { cards: { noteDone } } });
+    // It quotes its whole paragraph, past the 240 characters a home reads.
+    const unreadable: CardNote = { ...NOTE, start: 40, excerpt: LARGE_PART_WORDS };
+    useShellStore.setState({
+      cards: [ended],
+      cardIndex: 0,
+      records: [],
+      replyNotes: { ended: [unreadable, NOTE] },
+    });
+
+    useShellStore.getState().closeCard("ended");
+    await vi.waitFor(() => expect(noteDone).toHaveBeenCalledTimes(1));
+    expect((noteDone.mock.calls[0] as unknown[] | undefined)?.[2]).toEqual({
+      answers: [],
+      notes: [NOTE],
+    });
+    await vi.waitFor(() =>
+      expect(useShellStore.getState().pendingCardActions.ended).toBeUndefined(),
+    );
+    expect(useShellStore.getState().replyNotes.ended).toBeUndefined();
+    expect(useShellStore.getState().cardActionErrors.ended).toBeUndefined();
   });
 });

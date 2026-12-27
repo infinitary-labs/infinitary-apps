@@ -1,6 +1,6 @@
 import { ElementType, parseDocument } from "htmlparser2";
 import { type DomNode, ELEMENT_TYPES, NON_COPY } from "./cardHeadings";
-import { BODY_PART_START, NOTE_KEY_MAX } from "./cardNotes";
+import { BODY_PART_START, NOTE_KEY_MAX, noteKeyOf } from "./cardNotes";
 import {
   CARD_MEDIA_HOST,
   CARD_PICTURE_HOST,
@@ -196,7 +196,11 @@ export function cardWordParts(body: string): NavigationPart[] {
 export function cardNoteParts(body: string): NavigationPart[] {
   const { parts, blocks, words } = readParts(body);
   const key = `body:${words.replace(/\s+/g, " ").trim()}`.slice(0, NOTE_KEY_MAX);
-  return [...parts, ...blocks, { start: BODY_PART_START, key, heading: false }];
+  return [
+    ...parts.map((part) => ({ ...part, key: noteKeyOf(part.key) })),
+    ...blocks,
+    { start: BODY_PART_START, key, heading: false },
+  ];
 }
 
 function readParts(

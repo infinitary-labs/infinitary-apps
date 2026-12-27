@@ -4,6 +4,7 @@ import {
   cardNotesSchema,
   MARKED_PICTURES_LINE,
   markNumbers,
+  NOTE_KEY_MAX,
   NOTE_LINE_POINTS_MAX,
   NOTE_PLACE_LINES_MAX,
   type NotePlace,
@@ -12,9 +13,9 @@ import {
   PAGE_NOTE_KIND,
   pointedAtLines,
 } from "../src/shared/cardNotes";
-import { notePart, notePartIn, sameNoteTarget } from "../src/shared/cardNoteTargets";
+import { notePart, notePartIn, pickedNote, sameNoteTarget } from "../src/shared/cardNoteTargets";
 import * as partsOwner from "../src/shared/cardParts";
-import { cardNavigationParts } from "../src/shared/cardParts";
+import { cardNavigationParts, cardNoteParts } from "../src/shared/cardParts";
 import { SETTLE_FACTS_OPEN, splitSettleFacts } from "../src/shared/cards";
 import { FRAME_BRIDGE_VERSION, frameMessageSchema } from "../src/shared/plugins/bridge";
 import {
@@ -25,6 +26,7 @@ import {
   ANNOTATION_RANGE,
   ANNOTATION_RANGE_END,
 } from "./fixtures/cardAnnotations";
+import { LARGE_PART_BODY, LARGE_PART_CAPTION } from "./fixtures/cardLargePart";
 
 /** Intent: the approved desktop annotation plan keeps exact ranges and identifies moved or missing parts. */
 function rangeNote(): CardNote {
@@ -139,6 +141,32 @@ describe("card annotations (captain-approved desktop plan)", () => {
     expect(notePart(ANNOTATION_BODY, note)).toBe(first.start);
     const withoutEnd = ANNOTATION_BODY.slice(0, last.start);
     expect(notePart(withoutEnd, note)).toBeUndefined();
+  });
+});
+
+/** Intent: issue 3059, "A note can be sent on any part that lets you point at it", however long its markup. */
+describe("a note on a part longer than a note's key (issue 3059)", () => {
+  const figure = cardNavigationParts(LARGE_PART_BODY).at(-1);
+  if (!figure) throw new Error("missing example figure");
+  const target = { start: figure.start, kind: "figure", excerpt: LARGE_PART_CAPTION };
+
+  it("is read whole and finds its part, and not a figure of the same length that says otherwise", () => {
+    const parts = cardNoteParts(LARGE_PART_BODY);
+    const note = pickedNote({ picked: target, parts, source: LARGE_PART_BODY, queued: [] });
+    if (!note) throw new Error("the figure took no note");
+    expect(cardNotesSchema.parse([note])).toEqual([note]);
+    expect(notePart(LARGE_PART_BODY, note)).toBe(figure.start);
+    const edited = LARGE_PART_BODY.replace('width="9"', 'width="8"');
+    expect(edited).toHaveLength(LARGE_PART_BODY.length);
+    expect(notePart(edited, note)).toBeUndefined();
+  });
+
+  it("from an older view, keyed by the whole markup, is read and finds its part", () => {
+    expect(figure.key.length).toBeGreaterThan(NOTE_KEY_MAX);
+    const older: CardNote = { ...target, key: figure.key, comment: ANNOTATION_COMMENT, line: 1 };
+    const [read] = cardNotesSchema.parse([older]);
+    if (!read) throw new Error("the older note was not read");
+    expect(notePart(LARGE_PART_BODY, read)).toBe(figure.start);
   });
 });
 

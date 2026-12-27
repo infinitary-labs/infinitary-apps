@@ -575,6 +575,7 @@
   "cardMoveBackTitle": "هل تعيد نائب القبطان إلى {provider}؟",
   "cardNoteAnnotate": "إضافة ملاحظة",
   "cardNoteCancel": "إلغاء",
+  "cardNoteCloseDrops": "لا يمكن إرسال هذه الملاحظة. يحذفها «إغلاق».",
   "cardNoteCommentLabel": "تعليق على هذا الجزء",
   "cardNoteCopied": "نُسخ",
   "cardNoteCopy": "نسخ",

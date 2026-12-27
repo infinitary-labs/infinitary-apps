@@ -1016,6 +1016,7 @@
 "cardMoveBackTitle" = "Chuyển thuyền phó của bạn trở lại %1$@?";
 "cardNoteAnnotate" = "Ghi chú";
 "cardNoteCancel" = "Hủy";
+"cardNoteCloseDrops" = "Không thể gửi ghi chú này. Đóng sẽ bỏ nó.";
 "cardNoteCommentLabel" = "Nhận xét về phần này";
 "cardNoteCopied" = "Đã sao chép";
 "cardNoteCopy" = "Sao chép";

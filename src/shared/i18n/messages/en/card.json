@@ -471,6 +471,7 @@
   "cardMoveBackTitle": "Move your first mate back to {provider}?",
   "cardNoteAnnotate": "Annotate",
   "cardNoteCancel": "Cancel",
+  "cardNoteCloseDrops": "This note cannot be sent. Close drops it.",
   "cardNoteCommentLabel": "Comment on this part",
   "cardNoteCopied": "Copied",
   "cardNoteCopy": "Copy",

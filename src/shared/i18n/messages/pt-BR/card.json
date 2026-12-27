@@ -497,6 +497,7 @@
   "cardMoveBackTitle": "Trazer seu imediato de volta para {provider}?",
   "cardNoteAnnotate": "Anotar",
   "cardNoteCancel": "Cancelar",
+  "cardNoteCloseDrops": "Esta nota não pode ser enviada. Fechar a descarta.",
   "cardNoteCommentLabel": "Comentar esta parte",
   "cardNoteCopied": "Copiado",
   "cardNoteCopy": "Copiar",

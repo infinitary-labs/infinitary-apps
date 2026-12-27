@@ -82,8 +82,31 @@ export const noteWhereSchema = z.discriminatedUnion("found", [
 ]);
 export type NoteWhere = z.infer<typeof noteWhereSchema>;
 
-/** The longest key a saved note takes, in characters; a part with a longer one takes no note. */
+/** The longest key a saved note takes, in characters (`noteKeyOf` keeps a part's key under it). */
 export const NOTE_KEY_MAX = 65_536;
+
+/**
+ * The key a note on a part takes, from the part's normalized markup: the markup itself up to
+ * `NOTE_KEY_MAX`, so a note saved before keys were shortened still finds its part, and past it the
+ * markup's length and a 64-bit hash of it, which no other key (`<` or `body:` first) can equal.
+ */
+export function noteKeyOf(key: string): string {
+  if (key.length <= NOTE_KEY_MAX) return key;
+  // Two 32-bit hashes in plain script: a window and the phone's card page match keys as they draw, so
+  // neither can wait on Web Crypto's promise.
+  let a = 0x811c9dc5;
+  let b = 0x01000193;
+  for (let at = 0; at < key.length; at++) {
+    const code = key.charCodeAt(at);
+    a = Math.imul(a ^ code, 0x01000193);
+    b = Math.imul(b ^ code, 0x5bd1e995);
+  }
+  const hex = (n: number) => (n >>> 0).toString(16).padStart(8, "0");
+  return `part:${key.length}:${hex(a)}${hex(b)}`;
+}
+
+/** A view from before keys were shortened sends a part's whole markup, which is shortened as it is read. */
+const noteKeySchema = z.string().overwrite(noteKeyOf).max(NOTE_KEY_MAX);
 
 /**
  * Where the whole body starts as a note's part, for words no smaller part holds: past any offset a
@@ -96,8 +119,8 @@ export const BODY_PART_START = 2_147_483_647;
 /** A note uses the same part identity as revision navigation, never a selector. */
 export const cardNoteSchema = z.object({
   start: z.number().int().nonnegative(),
-  key: z.string().max(NOTE_KEY_MAX),
-  endKey: z.string().max(NOTE_KEY_MAX).optional(),
+  key: noteKeySchema,
+  endKey: noteKeySchema.optional(),
   kind: z.string().min(1).max(32),
   excerpt: z.string().max(240),
   span: z
@@ -120,6 +143,11 @@ export const cardNoteSchema = z.object({
 });
 export const cardNotesSchema = z.array(cardNoteSchema);
 export type CardNote = z.infer<typeof cardNoteSchema>;
+
+/** Whether a home reads this queued note; one it cannot read makes it refuse the whole press the note rides. */
+export function noteSends(note: CardNote): boolean {
+  return cardNoteSchema.safeParse(note).success;
+}
 export const POINT_AT = m.cardNotePointAt();
 export const POINTED_AT = m.cardNotePointedAt();
 export const STALE_NOTE = m.cardNoteStale();

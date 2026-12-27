@@ -1391,6 +1391,7 @@
     <string name="cardMoveBackTitle">Вернуть вашего старпома к провайдеру %1$s?</string>
     <string name="cardNoteAnnotate">Пометить</string>
     <string name="cardNoteCancel">Отменить</string>
+    <string name="cardNoteCloseDrops">Эту пометку нельзя отправить. «Закрыть» её отбросит.</string>
     <string name="cardNoteCommentLabel">Комментарий к этой части</string>
     <string name="cardNoteCopied">Скопировано</string>
     <string name="cardNoteCopy">Скопировать</string>

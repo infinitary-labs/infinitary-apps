@@ -1009,6 +1009,8 @@ While notes wait, Chat reads Send 1 note or Send N notes as the primary button; 
 A text note highlights only its selected range, including while queued and when revealed from its thread anchor.
 A whole-part note highlights its part instead.
 Notes identify parts by their normalized revision-navigation identity, preserving moved unchanged parts without guessing edited ones.
+An identity longer than a note's 65,536 characters (`NOTE_KEY_MAX`) is kept as its length and a hash (`noteKeyOf`, `src/shared/cardNotes.ts`), so a note on any part sends.
+A note from an older view, which sends the whole identity, is shortened the same way as it is read.
 A missing part says “This part is no longer in the card”.
 A home older than notes on blocks cannot find such a note's place and tells the author so, and the note's words and comment still arrive.
 A view without the body bridge says “This part cannot be shown in this view”, rather than declaring the part missing.

@@ -1205,6 +1205,7 @@
     <string name="cardMoveBackTitle">일등항해사를 %1$s(으)로 되돌릴까요?</string>
     <string name="cardNoteAnnotate">주석 달기</string>
     <string name="cardNoteCancel">취소</string>
+    <string name="cardNoteCloseDrops">이 메모는 보낼 수 없어요. 닫기를 누르면 버려져요.</string>
     <string name="cardNoteCommentLabel">이 부분에 댓글 달기</string>
     <string name="cardNoteCopied">복사됨</string>
     <string name="cardNoteCopy">복사</string>

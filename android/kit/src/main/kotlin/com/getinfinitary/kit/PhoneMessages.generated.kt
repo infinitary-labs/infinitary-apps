@@ -1083,6 +1083,7 @@ object PhoneMessages {
     fun `cardMoveBackTitle`(`provider`: String): String = PhoneWords.format("cardMoveBackTitle", listOf(`provider`))
     fun `cardNoteAnnotate`(): String = PhoneWords.format("cardNoteAnnotate", listOf())
     fun `cardNoteCancel`(): String = PhoneWords.format("cardNoteCancel", listOf())
+    fun `cardNoteCloseDrops`(): String = PhoneWords.format("cardNoteCloseDrops", listOf())
     fun `cardNoteCommentLabel`(): String = PhoneWords.format("cardNoteCommentLabel", listOf())
     fun `cardNoteCopied`(): String = PhoneWords.format("cardNoteCopied", listOf())
     fun `cardNoteCopy`(): String = PhoneWords.format("cardNoteCopy", listOf())

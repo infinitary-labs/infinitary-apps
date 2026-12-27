@@ -35340,6 +35340,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Cancel`;
   }
+  function cardNoteCloseDrops() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن إرسال هذه الملاحظة. يحذفها «إغلاق».`;
+      case "cs":
+        return `Tuto připomínku nelze odeslat. Zavřít ji zahodí.`;
+      case "de":
+        return `Diese Notiz kann nicht gesendet werden. Schließen verwirft sie.`;
+      case "es":
+        return `Esta nota no se puede enviar. Cerrar la descarta.`;
+      case "fr":
+        return `Cette note ne peut pas être envoyée. Fermer la supprime.`;
+      case "ja":
+        return `このメモは送信できません。閉じると破棄されます。`;
+      case "ko":
+        return `이 메모는 보낼 수 없어요. 닫기를 누르면 버려져요.`;
+      case "pl":
+        return `Tej uwagi nie można wysłać. Zamknij ją odrzuci.`;
+      case "pt-BR":
+        return `Esta nota não pode ser enviada. Fechar a descarta.`;
+      case "ru":
+        return `Эту пометку нельзя отправить. «Закрыть» её отбросит.`;
+      case "vi":
+        return `Không thể gửi ghi chú này. Đóng sẽ bỏ nó.`;
+      case "zh-Hans":
+        return `这条备注无法发送。关闭会丢弃它。`;
+      case "zh-Hant":
+        return `這則備註無法送出。關閉會捨棄它。`;
+      case "en-XA":
+        return `[Ţĥîš ñöţé çáññöţ ƀé šéñţ. Çļöšé ðŕöþš îţ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This note cannot be sent. Close drops it.‬`;
+    }
+    return `This note cannot be sent. Close drops it.`;
+  }
   function cardNoteCommentLabel() {
     switch (currentLanguage()) {
       case "ar":
@@ -358977,6 +359012,7 @@ var PhoneCardCatalog = (function(exports) {
     cardMoveBackTitle,
     cardNoteAnnotate,
     cardNoteCancel,
+    cardNoteCloseDrops,
     cardNoteCommentLabel,
     cardNoteCopied,
     cardNoteCopy,
@@ -368297,6 +368333,7 @@ var PhoneCardCatalog = (function(exports) {
     "cardMoveBackTitle": ["provider"],
     "cardNoteAnnotate": [],
     "cardNoteCancel": [],
+    "cardNoteCloseDrops": [],
     "cardNoteCommentLabel": [],
     "cardNoteCopied": [],
     "cardNoteCopy": [],
@@ -377622,6 +377659,7 @@ var PhoneCardCatalog = (function(exports) {
     cardMoveBackTitle,
     cardNoteAnnotate,
     cardNoteCancel,
+    cardNoteCloseDrops,
     cardNoteCommentLabel,
     cardNoteCopied,
     cardNoteCopy,

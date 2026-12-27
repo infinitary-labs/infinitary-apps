@@ -162,6 +162,7 @@ The first one a computer with no first mate of its own joined is the top entry, 
 A computer that hosts its own first mate keeps no `home.json`, so an older version opened there starts as its own.
 The list follows what an older version did since it was saved: a `home.json` it does not name is a join, shown at once, and a top entry with no `home.json` is a leave, after which its own first mate starts.
 A `home.json` holding the grant the list says was left is a leave cut short, which the next start finishes.
+While it hosts none of its own, its window starts no command unless the computer holds a managed policy source, which may close computer windows (`docs/run.md`, "The window starts it").
 
 **Joining another.**
 At a first launch whose first mate has done nothing yet, a join is as above ("Joining"): its own first mate stops and the joined one becomes the top entry.

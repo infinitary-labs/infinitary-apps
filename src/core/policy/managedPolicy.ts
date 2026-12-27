@@ -552,6 +552,14 @@ export async function readManagedPolicy(options: ManagedPolicyOptions): Promise<
   return policy;
 }
 
+/** Whether this computer holds a policy source, an unreadable one included; asks no address. */
+export async function hasPolicySource(
+  options: Pick<ManagedPolicyOptions, "standIns" | "platform" | "env" | "io">,
+): Promise<boolean> {
+  const { places, io } = readers(options);
+  return (await readPolicySources(places, io)).length > 0;
+}
+
 export async function createManagedPolicy(
   options: ManagedPolicyOptions,
 ): Promise<ManagedPolicyOwner> {

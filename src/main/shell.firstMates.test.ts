@@ -1,3 +1,4 @@
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { CONTRACT_CHANGES } from "@core/connection/contractChanges";
 import { claimLink } from "@core/devices/dial";
@@ -5,8 +6,10 @@ import { FirstMates, PRIMARY } from "@core/devices/firstMates";
 import { createKeyIdentity } from "@core/devices/identity";
 import { JoinedHome } from "@core/devices/joinedHome";
 import { lockFolder } from "@core/helper/lock";
+import { createManagedPolicy } from "@core/policy/managedPolicy";
 import { restClock } from "@core/restClock";
 import { readTakeOverAsk, writeHomeReach } from "@core/standby/takeOver";
+import { ComputerDictation } from "@core/storage/computerDictation";
 import { PRIVATE_NETWORK_LOOK_MS } from "@core/tailscale/privateNetwork";
 import type { CardDraft } from "@shared/cardDrafts";
 import type { Card } from "@shared/cards";
@@ -790,6 +793,40 @@ describe("several first mates on one computer", () => {
     expect(air.view()).toMatchObject({ contact: "in-reach" });
     expect(air.restartWindows.mock.calls.length).toBe(restarts);
     expect(studio.pairing.list().map((each) => each.name)).toEqual(["MacBook Air"]);
+  });
+
+  // Issue #2179, split by the person's choice: a computer with none of its own now opens as a view
+  // with no command, so a policy that closes computer windows meanwhile is the window's to obey.
+  it("runs its own first mate when a policy closes computer windows while the view of a kept one opens", async () => {
+    const joinedDir = join(scratchDir("infinitary-shell-"), "joined");
+    const list = new FirstMates(joinedDir, () => {});
+    const user = { name: "sam", uid: 501 };
+    const grant = async () =>
+      claimLink(await (await otherMac()).link("mac"), { kind: "mac", name: "MacBook Air", user });
+    // It joined MacBook Pro first, kept Mac Studio beside it, then left MacBook Pro.
+    list.joinAsTop(await grant(), 1, "MacBook Pro");
+    const studio = list.add(await grant(), 2, "Mac Studio");
+    list.leave(PRIMARY, { name: "MacBook Pro", reason: "left", at: 3 });
+    const directory = scratchDir("infinitary-shell-policy-");
+    const policy = await createManagedPolicy({ standIns: { policyDir: directory } });
+    onTestFinished(() => policy.stop());
+    const open = ComputerDictation.open.bind(ComputerDictation);
+    const opening = vi.spyOn(ComputerDictation, "open").mockImplementation(async (...args) => {
+      writeFileSync(join(directory, "managed-policy.json"), '{"disableRemoteAccess":true}');
+      await policy.refresh();
+      return open(...args);
+    });
+    onTestFinished(() => opening.mockRestore());
+
+    const air = shell(joinedDir, undefined, { policy });
+    await air.shell.start();
+    await air.until(() => air.shell.core() === air.own.core);
+    expect(opening).toHaveBeenCalled();
+    expect(air.shell.showsAnother()).toBe(false);
+    await expect(air.shell.showFirstMate(studio)).resolves.toEqual({
+      shown: false,
+      refused: "remote-access-disabled",
+    });
   });
 
   // The plan's piece 2 on a computer with no first mate of its own that keeps two: "One look on

@@ -41,6 +41,7 @@ import { claimedPort } from "../helpers/claimedPort";
 import { recordNewerMigration } from "../helpers/database";
 import { scratchDir } from "../helpers/scratchDirs";
 import { seedMockModelCatalog } from "./accountFixtures";
+import { openDevices } from "./deviceFixtures";
 import {
   builtAppDir,
   defaultClaudeStubDir,
@@ -53,6 +54,7 @@ import { writeMockClaudeClient } from "./mockClaudeClient";
 import { mockModelsJson } from "./mockModels";
 import { SPAWN_PROMPT_MARKER, startMockProvider } from "./mockProvider";
 import { windowShot } from "./pictures";
+import { seedProject } from "./projectSeed";
 import { promptInput } from "./prompt";
 import { activityFrame, expandDock } from "./rails";
 import { joinByLink, untilWelcomed } from "./replacedPage";
@@ -924,6 +926,173 @@ test("Start it here on a folder joined to another computer opens the view and as
     expect(stopped).toEqual([]);
   } finally {
     for (const app of opened.reverse()) await app.close();
+  }
+});
+
+/**
+ * Issue #2179: a computer with no first mate of its own that left the first one it joined and keeps
+ * another has no `home.json` left, and still starts no command: its window opens as a view of the one
+ * it keeps and saves its own theme and crew grouping, closed and opened again, and a choice it cannot
+ * write says why and leaves the saved one. With computer windows closed by policy it runs its own
+ * first mate, in a command that outlives Quit, as before. Data: two homes on throwaway folders, the
+ * one kept holding two projects so the grouping is offered, a joined window on its own folder and a
+ * stand-in service manager. Completion: the choices read back after the window is opened again, the
+ * saved file, and the stand-in's record of asks and runs.
+ */
+test("a computer that left the first mate it joined first opens as a view of the other it keeps, starts no command and saves its theme and grouping", async () => {
+  test.setTimeout(360_000);
+  const keptDir = scratchDir("infinitary-window-starts-run-kept-");
+  const db = openDatabase(keptDir);
+  for (const [id, name, addedAt] of [
+    ["repo-web", "website", 1],
+    ["repo-shop", "shop", 2],
+  ] as const)
+    seedProject(db, { id, name, path: join(keptDir, name), addedAt });
+  db.close();
+  const provider = await startMockProvider();
+  const opened: LaunchedApp[] = [];
+  const open = async (options: Parameters<typeof launchApp>[0]) => {
+    const app = await launchApp(options);
+    opened.push(app);
+    return app;
+  };
+  try {
+    const first = await open({
+      reuseMockProvider: provider,
+      env: { INFINITARY_DEVICE_NAME: "Mac Studio" },
+    });
+    const kept = await open({
+      userDataDir: keptDir,
+      reuseMockProvider: provider,
+      env: { INFINITARY_DEVICE_NAME: "MacBook Pro" },
+    });
+    const userDataDir = scratchDir("infinitary-window-starts-run-view-");
+    const homeDir = scratchDir("infinitary-window-starts-run-home-");
+    const name = { INFINITARY_DEVICE_NAME: "MacBook Air" };
+    const view = await open({ userDataDir, homeDir, env: name });
+
+    await test.step("joins one first mate, keeps a second, then leaves the first", async () => {
+      for (const [home, homeName] of [
+        [first, "Mac Studio"],
+        [kept, "MacBook Pro"],
+      ] as const) {
+        const invite = await home.page.evaluate(() =>
+          window.infinitary.devices.invite({ kind: "mac" }),
+        );
+        await joinByLink(view.page, invite.link);
+        await expect
+          .poll(() => home.page.evaluate(() => window.infinitary.devices.list()), {
+            timeout: 60_000,
+          })
+          .toHaveLength(1);
+        // The home lists the device before the window has started over on it.
+        const control = view.page.locator("[data-remote-control]");
+        await expect(control).toContainText(homeName, { timeout: 60_000 });
+        await expect(control).toHaveAttribute("data-remote-control", "in-reach", {
+          timeout: 60_000,
+        });
+      }
+      await openDevices(view.page);
+      await expect(view.page.locator("[data-first-mate-row]")).toHaveCount(2);
+      await view.page
+        .getByRole("button", { name: m.settingsControllingLeaveNamed({ name: "Mac Studio" }) })
+        .click();
+      await view.page
+        .getByRole("button", { name: m.settingsControllingLeaveButton(), exact: true })
+        .click();
+      // With one other computer's first mate left, the list gives way to the Controlling row.
+      await expect(view.page.locator("[data-controlling-row]")).toContainText("MacBook Pro", {
+        timeout: 30_000,
+      });
+      expect(existsSync(join(userDataDir, "joined", "home.json"))).toBe(false);
+    });
+    await view.close();
+    opened.pop();
+
+    // Section: the window opened again, by a window that would ask the service manager for a job.
+    standIn = serviceManagerStandIn(homeDir);
+    const again = {
+      userDataDir,
+      homeDir,
+      env: { ...name, ...standIn.env, INFINITARY_WINDOW_STARTS_RUN: "1" },
+    };
+    const themeRow = (page: Page) => settingRow(page, "theme");
+    const theme = (page: Page, label: string) =>
+      themeRow(page).getByRole("radio", { name: label, exact: true });
+    const byProject = (page: Page) =>
+      settingRow(page, "crew-grouping").getByRole("radio", {
+        name: m.settingsAppearanceCrewGroupingProject(),
+        exact: true,
+      });
+    const appearance = async (page: Page) => {
+      const control = page.locator("[data-remote-control]");
+      await expect(control).toContainText("MacBook Pro", { timeout: 60_000 });
+      await expect(control).toHaveAttribute("data-remote-control", "in-reach", {
+        timeout: 60_000,
+      });
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("tab", { name: "Appearance", exact: true }).click();
+    };
+    const saved = (page: Page) => page.evaluate(() => window.infinitary.settings.getAppearance());
+
+    const choosing = await open(again);
+    await appearance(choosing.page);
+    await byProject(choosing.page).check();
+    await theme(choosing.page, m.settingsAppearanceThemeLight()).check();
+    await expect
+      .poll(() => saved(choosing.page))
+      .toMatchObject({ theme: "light", crewGrouping: "project" });
+    await choosing.close();
+    opened.pop();
+
+    const reopened = await open(again);
+    await appearance(reopened.page);
+    await expect(byProject(reopened.page)).toBeChecked();
+    await expect(theme(reopened.page, m.settingsAppearanceThemeLight())).toBeChecked();
+
+    // Section: a choice this computer cannot write says why beside it, and the saved one stays.
+    const look = join(userDataDir, "joined", "appearance.json");
+    // e2e-fixture: mutation -- the saved look moves aside for the failed save.
+    renameSync(look, `${look}.kept`);
+    // e2e-fixture: mutation -- a folder stands where the look is saved, so no write lands.
+    mkdirSync(look);
+    await theme(reopened.page, m.settingsAppearanceThemeDark()).click();
+    await expect(themeRow(reopened.page).getByRole("alert")).toBeVisible();
+    await expect(theme(reopened.page, m.settingsAppearanceThemeLight())).toBeChecked();
+    // e2e-fixture: mutation -- the folder goes, so the look can be written again.
+    rmSync(look, { recursive: true });
+    // e2e-fixture: mutation -- the saved look returns to its place.
+    renameSync(`${look}.kept`, look);
+    await theme(reopened.page, m.settingsAppearanceThemeDark()).check();
+    await expect
+      .poll(() => JSON.parse(readFileSync(look, "utf8")))
+      .toMatchObject({ appearance: { theme: "dark" } });
+    await expect(themeRow(reopened.page).getByRole("alert")).toHaveCount(0);
+    expect(standIn.runs(LABEL)).toEqual([]);
+    expect(standIn.asks().filter((ask) => /\b(bootstrap|start|restart)\b/.test(ask))).toEqual([]);
+    await reopened.close();
+    opened.pop();
+
+    // Section: once the organization keeps computer windows closed, this computer runs its own
+    // first mate, in a command that runs on after Quit.
+    const policy = scratchDir("infinitary-window-starts-run-policy-");
+    writeFileSync(join(policy, "managed-policy.json"), '{"disableRemoteAccess":true}');
+    const closed = await open({
+      ...again,
+      env: { ...again.env, INFINITARY_MANAGED_POLICY_DIR: policy },
+    });
+    await expect
+      .poll(() => closed.page.evaluate(() => window.infinitary.devices.thisMac()), {
+        timeout: 60_000,
+      })
+      .toMatchObject({ role: "home", byCommand: true });
+    await closed.close();
+    opened.pop();
+    expect(standIn.runs(LABEL)).toHaveLength(1);
+    expect(standIn.running(LABEL)).toBe(true);
+  } finally {
+    for (const app of opened.reverse()) await app.close();
+    await provider.close();
   }
 });
 

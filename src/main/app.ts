@@ -130,6 +130,7 @@ import {
   commandHolding,
   commandPipe,
   holdCommandPipe,
+  keepsOnlyOthers,
   keepsStarterBesideGrant,
   lastUnaskedStop,
   lockHolder,
@@ -553,6 +554,9 @@ export async function startApp(
     ownStartEntry(dataDir) === "mac-daemon" ||
     dataFolderRefusal(dataDir, privacy) ||
     joinedHere.read() ||
+    (await keepsOnlyOthers(joinedHere.folder(), {
+      standIns: readStandIns(app.isPackaged, process.env),
+    })) ||
     !keepsStarterBesideGrant(holding, grantFollowed(work.place.dataDir, joinedHere))
       ? null
       : commandStarter(starterOptions);

@@ -325,7 +325,18 @@ A Start at login the window had moves to the command only once the service manag
 On a Mac the load reads the job back from launchd for up to three seconds, first 10 ms after the load and then at a pause that doubles up to 250 ms, since launchd runs a job at load within milliseconds and sends no event to wait on (`jobStartLookMs`): a job launchd took and never started (`runs = 0` and no `pid` in `launchctl print`), as while its session holds every start at load (launchd's on-demand-only mode), is asked once to start directly with `kickstart` without `-k`, and one still not started counts as one that could not start (`loadAgent`, `src/core/helper/serviceLifecycle.ts`).
 The window's own agent is then let go, so a start launchd gives it later never runs beside the window's first mate.
 Every start the load or a direct start reads back, a normal one included, keeps its outcome, run count and whether a direct start was asked in `mac-start.json` in the data folder, which a problem report carries (`readMacStart`, `docs/feedback.md`).
-It starts no command for a data folder named with Chromium's `--user-data-dir` switch, for an installed app whose home is pinned away from the account's own (macOS's `CFFIXED_USER_HOME`, or a `HOME` naming another folder), since its agent carries no settings and the service manager starts the run with the account's own home, so that run would open another data folder, while a move of the folder is due, for a folder the app refuses, for an app that joined another computer, beside a system job an earlier version had an administrator put in a Mac's `/Library/LaunchDaemons`, which starts the run itself, or after the person chose Start it here on a command that could not start.
+It starts no command for a data folder named with Chromium's `--user-data-dir` switch,
+for an installed app whose home is pinned away from the account's own (macOS's `CFFIXED_USER_HOME`,
+or a `HOME` naming another folder),
+since its agent carries no settings and the service manager starts the run with the account's own home,
+so that run would open another data folder,
+while a move of the folder is due,
+for a folder the app refuses,
+for an app that joined another computer,
+for one that only keeps others' first mates where no managed policy source is on the computer (`keepsOnlyOthers`),
+beside a system job an earlier version had an administrator put in a Mac's `/Library/LaunchDaemons`,
+which starts the run itself,
+or after the person chose Start it here on a command that could not start.
 A development run, `pnpm dev` and every journey among them, starts one only with `INFINITARY_WINDOW_STARTS_RUN=1`, so it keeps the window's own first mate and runs the code it was started from; a journey that sets it also names a stand-in service manager.
 An installed app reads neither, and never starts one for an isolated data folder.
 
@@ -831,6 +842,7 @@ over every order of up to five steps and every run of five stops on a grid of ga
 when a stop signal is followed by a new start and when it stays stopped,
 and `src/core/orchestrator/unaskedStopNotice.test.ts` what the next start tells.
 `tests/e2e/window-starts-run.spec.ts` also signals the run as another program does: it comes back twice, stays stopped at the third, and Start it here starts it.
+It also leaves the first of two joined first mates and opens the window again, which starts no command and keeps its theme and grouping.
 `tests/e2e/background-start-ended.spec.ts` has the stand-in's run ended every time, then never launch: Start it here lets the job go and the start finishes in the window, which alone holds the folder.
 `tests/e2e/window-starts-run.spec.ts` opens the window with no command running against a stand-in service manager that runs the job it is given (`tests/e2e/serviceManagerStandIn.ts`): the window starts the command and shows its card, Settings -> General offers Stop and moves Start at login to the command, Quit leaves the command running and the window opened again joins it, Stop ends it with nothing starting it again, Start it here starts a new one, and a replaced program ends it for the service manager to start the new one.
 On Linux, a test whose stand-in fails every `--user` ask sees the window run its own first mate in one launch, asking no start and starting the app no second time.

@@ -9,9 +9,12 @@ import {
 } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
+import { FirstMates, PRIMARY } from "@core/devices/firstMates";
+import { createKeyIdentity } from "@core/devices/identity";
 import { RUN_AGENT_ENV } from "@core/helper/background";
 import { stopRequested } from "@core/helper/unaskedStop";
 import { RUN_STOP_FOR_FILE } from "@core/helper/windowsTask";
+import { deviceGrantSchema } from "@shared/devices";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir, socketScratchDir } from "../../tests/helpers/scratchDirs";
 import { runEnd } from "./besideRun";
@@ -26,6 +29,7 @@ import {
   followInstalledProgram,
   holdCommandPipe,
   holderIsWindow,
+  keepsOnlyOthers,
   keepsStarterBesideGrant,
   lastUnaskedStop,
   lockHolder,
@@ -1400,5 +1404,57 @@ describe("following the installed app", () => {
       cases += 1;
     }
     expect(cases).toBe(729);
+  });
+});
+
+// Issue #2179, split by the person's choice: only a computer that keeps others' first mates alone and
+// holds no policy source starts no command; every other one starts as it did.
+describe("which computers start no command", () => {
+  // Formal verification, bounded check: every list below against every policy source below.
+  it("starts none only with no first mate of its own and no policy source", async () => {
+    const identity = createKeyIdentity("MacBook Air");
+    const grant = (deviceId: string) =>
+      deviceGrantSchema.parse({
+        at: "192.168.1.11:47615",
+        homeKey: identity.pin,
+        deviceId,
+        kind: "view",
+        key: identity.key,
+        cert: identity.cert,
+      });
+    const left = (list: FirstMates, id: string) =>
+      list.leave(id, { name: "Mac", reason: "left", at: 3 });
+    const joinedFirst = (list: FirstMates) => list.joinAsTop(grant("first"), 1, "Mac Studio");
+    const keptToo = (list: FirstMates) => list.add(grant("kept"), 2, "MacBook Pro");
+    // Each way a list can stand, after whether it then has a first mate of its own.
+    const lists: [own: boolean, take: (list: FirstMates) => unknown][] = [
+      [true, () => {}],
+      [true, keptToo],
+      [false, joinedFirst],
+      [false, (list) => [joinedFirst(list), keptToo(list)]],
+      [false, (list) => [joinedFirst(list), keptToo(list), left(list, PRIMARY)]],
+      [true, (list) => [joinedFirst(list), left(list, keptToo(list)), left(list, PRIMARY)]],
+    ];
+    // Nothing, then each source a computer can hold; the last is there and unreadable.
+    const sources: ((dir: string) => void)[] = [
+      () => {},
+      (dir) => writeFileSync(join(dir, "managed-policy.json"), '{"disableRemoteAccess":true}'),
+      (dir) => {
+        mkdirSync(join(dir, "managed-policy.d"));
+        writeFileSync(join(dir, "managed-policy.d", "10.json"), '{"updateChannel":"stable"}');
+      },
+      (dir) => mkdirSync(join(dir, "managed-policy.json")),
+    ];
+    for (const [nthList, [own, take]] of lists.entries())
+      for (const [nthSource, hold] of sources.entries()) {
+        const joinedDir = scratchDir("infinitary-run-list-");
+        take(new FirstMates(joinedDir, () => {}));
+        const policyDir = scratchDir("infinitary-run-policy-");
+        hold(policyDir);
+        expect(
+          await keepsOnlyOthers(joinedDir, { standIns: { policyDir } }),
+          `list ${nthList}, source ${nthSource}`,
+        ).toBe(!own && nthSource === 0);
+      }
   });
 });

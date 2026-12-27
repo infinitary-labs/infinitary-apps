@@ -580,7 +580,20 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
   The tile the keyboard rests on opens its summary beside it, and Esc closes the summary, then clears Find, then hides the board.
 - The Activity list is one stop: the arrows and the page keys scroll it, and while it has the keyboard's focus every line reads in full.
   Each task key on its lines is two Tab stops after it, its project part then its number part, as in a card's body (FI3-1271, #311): focus on a part opens its summary beside the panel - the project's or the task's - Enter on either opens its task, and F6 leaves for the next part of the window.
-- A task key - a card's body, a thread line, a card's title, the record's Now line and body, a Knowledge inspector line, a Usage row, a refusal - is two Tab stops, its project part then its number part (the design skill's core rule "Task keys", "Two parts"): focus on either part opens its summary as the pointer's rest does - the project's for the project part, the task's for the number part - Esc or leaving it lets it go, and Enter on either opens its task; a key in Settings leaves Settings for it.
+- A task key - a card's body,
+  a thread line,
+  a card's title,
+  the conversation's words,
+  the record's Now line and body,
+  a Knowledge inspector line,
+  a Usage row,
+  a refusal - is two Tab stops,
+  its project part then its number part (the design skill's core rule "Task keys",
+  "Two parts"):
+  focus on either part opens its summary as the pointer's rest does - the project's for the project part,
+  the task's for the number part - Esc or leaving it lets it go,
+  and Enter on either opens its task;
+  a key in Settings leaves Settings for it.
 - Over Settings' tabs, a search field is its own Tab stop, just before the tab list (`SettingsFindField.tsx`): reaching it opens nothing, typing in it opens **Search settings** with the words typed so far, a click, Enter or ↓ opens it empty, and Escape there gives focus back to the field ("Command search").
 - Settings' tabs run down a column on the left and follow the vertical tabs pattern (`tabStep`, `aria-orientation="vertical"`): one Tab stop, the chosen tab; ↑ and ↓ move to the previous and next tab and open it, wrapping round, and ← and → do the same; Home and End go to the ends.
   Each tab names the section it opens (`aria-controls`), and the section is a `tabpanel` named by its tab.

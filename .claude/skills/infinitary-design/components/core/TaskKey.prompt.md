@@ -5,7 +5,7 @@ Resting on it shows the task's summary, and a click or Enter opens the task's re
 One rule, one summary and one way of opening serve every place; a card body's keys are linked by its frame's bridge (`../cards/ResponseCard`, "Task keys in a body"), a panel's through its pointing (`PanelTaskKeyText`), and the window's own through `TaskKeyLink`.
 
 - **Two parts (#311).**
-  Every key is two links in one key - a card's head, its title, its body and its thread, the task record, Activity, Knowledge and Settings: the project part, `INF`, and the number part, `-9854`, each a Tab stop of its own with the focus ring.
+  Every key is two links in one key - a card's head, its title, its body and its thread, the conversation's words, the task record, Activity, Knowledge and Settings: the project part, `INF`, and the number part, `-9854`, each a Tab stop of its own with the focus ring.
   Resting on or focusing the number part opens the task's summary, as a whole key did; resting on or focusing the project part opens the project's summary (`../projects/ProjectSummary`) in the same layer, after the same beat, placed and closed by the same rules, and lights that project's crew on the stage as a project pill's rest does (`ProjectFocus`).
   A click or Enter on either part opens the task's record, as a click on the whole key did.
   Both parts are named by the whole key, so a screen reader hears `INF-9854` on either one, never a fragment.

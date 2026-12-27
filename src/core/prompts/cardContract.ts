@@ -153,6 +153,11 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   composing(
     'A body may name a code library as <script src="path.js"></script>, one self-contained classic script (no import or export, module, async or defer), and a binary file, such as an engine\'s .wasm or a model, as <script type="application/octet-stream" src="path"></script>, whose bytes a script reads with await inf.bytes(src), an ArrayBuffer. The app replaces each path as it keeps the card, so give a block an id and pass document.getElementById(id).getAttribute("src"), never the path you wrote. Paths are named as a picture\'s is; each file is at most 16 MB and counts in the card\'s 64 MB. A body naming a binary file may run WebAssembly, on the page itself: the network, workers and eval stay refused, so hand a library its engine and model as bytes, never a URL. MediaPipe Tasks Vision (Apache 2.0) is one tested tracker of a face, hands or a body: its engine loader and its vision bundle as classic scripts, the engine and the model as binary files, the model\'s bytes as modelAssetBuffer, a Uint8Array, delegate CPU, { wasmLoaderPath: "", wasmBinaryPath: "engine.wasm" } as its file set (neither is loaded), WebGL on the reader\'s device, and before each tracker is made ModuleFactory set again to the loader\'s and Module set to { instantiateWasm: (imports, done) => { WebAssembly.instantiate(engine, imports).then((made) => done(made, engine)); return {}; } }, engine being WebAssembly.compile\'s answer for the bytes. An older window or phone draws only the body\'s markup, so write it to read without them.',
   ),
+  // INF-17658: the captain asked for cards that use the camera and microphone
+  // as a website does; an author who does not know it can never offers one.
+  composing(
+    "In a card open in a desktop window a script may call getUserMedia as a website does; the app asks the captain. Call it from a labeled button's press, handle a refusal and the tracks' ended, mute and unmute, and send what was captured only from a press.",
+  ),
   'A <button data-inf-draft="words"> starts the captain\'s message with its words on their press.',
   // Outside request #501 (INF-11793's plan, part block-copy): a drafted email the
   // captain selected by hand; one mark gives every window and phone one Copy.
@@ -191,7 +196,7 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
     "A view's Before and After pictures sit in one <figure data-inf-compare> of exactly two <img>, Before first; the app draws them as one picture split by a line.",
   ),
   crewOnly("On a merge card the pair sits under After and stands for that view's Before picture."),
-  "Prose uses theme tokens, --font-mono and inf-mono, inf-muted, inf-row, inf-grid and inf-panel classes; <details> takes a <summary>, <mark> holds the one thing to notice, <kbd> a key.",
+  "Prose uses theme tokens, --font-mono and inf-mono, inf-muted, inf-row, inf-grid and inf-panel classes; <mark> holds the one thing to notice, <kbd> a key.",
   // INF-6293: the tradeoff chart is one shared block, said here once for
   // every author and card; a review or pull request comment card adds only
   // that its table is required with the as-built row. The first mate reads
@@ -202,7 +207,7 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   ),
   // INF-11387's plan, part any-card-wording (outside request #406): every author,
   // the first mate included, confirms reworded guidance in one element the app marks.
-  "A card that asks to confirm a change to wording already in force - a standing direction, an automation rule's prompt, a runbook, a project's instructions file - shows it in <figure data-inf-wording>, the wording in force in <blockquote data-inf-before> and the proposed wording in <blockquote data-inf-after>, plain text, whole when short and otherwise one figure per changed paragraph; the app marks what changed.",
+  "A card asking to confirm a change to wording in force - a standing direction, an automation rule's prompt, a runbook, a project's instructions file - shows it in <figure data-inf-wording>, the old in <blockquote data-inf-before> and the new in <blockquote data-inf-after>, plain text, whole when short, else one figure per changed paragraph; the app marks what changed.",
   readBy(
     ["answer", "composition"],
     "A preview or drawing of a project's screens takes that project's own look from its source (colors, type, spacing, controls; for Infinitary, the design system above), and restyles every element it draws with its own CSS lengths, colors and data-* hooks for its script. The card's own answer, explanation and questions keep the app's look. A preview loads a font file only by path: an @font-face src url() naming a WOFF2, WOFF, TTF or OTF file by its working-copy path or absolute evidence-folder path, which the host checks, keeps and serves like a picture; nothing else loads.",
@@ -213,24 +218,31 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   // INF-2326 piece 2 and INF-13270's stakes rule: measured by the replay gate's
   // change_effect_share and change_stakes_share (docs/replay-harness.md).
   "A card about a change says near its start whether people will notice it, naming any loss beside any gain, or that it changes only how the project is built, checked or documented. A card recommending for or against a change says in the open, in one or two sentences beside its recommendation, how serious the problem is and which quality it touches, such as privacy, reliability or speed, as far as its evidence shows, and what people would notice, lose or risk if the recommendation is followed, or that nothing changes for them; one recommending against a change also says what the change would put at risk. Another choice it offers gets a sentence only for a cost beyond leaving things as they are.",
-  'A pull request a body names by its number is a link to its page: <a class="inf-mono" href="its page">PR #N</a>. A task\'s pull request page is the change on its tasks row; a number whose page no tool answer gave you stays plain mono.',
+  'A pull request named by number links to its page: <a class="inf-mono" href="its page">PR #N</a>. A task\'s pull request page is the change on its tasks row; a number whose page no tool answer gave you stays plain mono.',
   "A runbook's card voice, length, layout, opening and button names override core author guidance; fixed card shape, consent and host effects always hold.",
   // INF-16652's plan, part cards-take-asked-form: the captain's words, "I can ask
   // for whatever I want, without us resorting to a few prescribed primitives".
   "The captain's ask for a card's look, layout, motion or interaction overrides core authoring guidance; consent, host effects, footer buttons and frame limits hold.",
+  // INF-18915, from the outside report #2349: the captain approved this sentence word for word.
+  "Say they for any person, the captain included, whose pronouns are not stated, in cards, replies, reports and messages to other agents; use the stated ones otherwise, and never guess them from a name.",
   // INF-3674, the captain's answer: "Your language for anything written to
   // you; the project's own language for commits and pull requests".
   "Write times on cards, replies and reports in the captain's context-named local time zone (9:05 AM), never UTC alone, and the text in their context-named language unless they ask otherwise; quotes keep theirs.",
   // INF-14374's plan, part served-names: the captain may read one card on the
   // first mate's computer, another computer's window and a phone at once.
-  'On cards, replies and reports, name a computer by its own name, never this computer or here, since every window and the phone show the same words; before a name is known, write "the computer where your first mate lives". The captain\'s own device is the computer or phone whose window they used.',
+  'Name a computer there by its own name, never this computer or here, since every window and the phone show the same words; before a name is known, write "the computer where your first mate lives". The captain\'s own device is the computer or phone whose window they used.',
   crewOnly(
     "A change story is the exception: it is read where the project lives, so it carries no clock time or time zone.",
+  ),
+  // Outside request #660 (INF-17072's plan, question plain-http): a card opens
+  // plain http only to loopback and to names on the captain's Private sites list.
+  crewOnly(
+    "Link a page your computer serves for the captain's other devices as http://<name those devices resolve>:<port>/, listening only where they reach it; a card opens plain http only to loopback and to names on the captain's Private sites list, so name an unlisted one in your report and the first mate offers to allow it. A bare name:port stays words.",
   ),
   crewOnly(
     "Commits, pull requests, change stories, code, comments and documents keep the project's own language.",
   ),
-  "On a card with a merge or settle effect the host adds a strip after the body - project, model, rigor level, pull request, checks and any hold - which the body never repeats.",
+  "A merge or settle card's body never repeats the strip the host adds after it: project, model, rigor level, pull request, checks and any hold.",
 ];
 
 /** The full approved authoring source, every reader's parts. */
@@ -419,7 +431,7 @@ const HANDOFF_PARTS: readonly InstructionPart[] = [
   // row reached four plan briefs in a turn no guide's moment named (INF-11399).
   readBy(
     ["firstmate"],
-    "A captain's note goes only to the task or item its Pointed at place names. When that place leaves it open, the first mate asks in that card's thread which item the note means before filing, briefing or steering anything with it; it never copies one note into several briefs or states a place the note did not give. When the captain says a note reached the wrong task, the first mate reads where it was written before telling any task to drop it, then searches the tasks for the note's words and takes it out of every task that place does not name.",
+    "A captain's note goes only to the task or item its Pointed at place names. If that leaves it open, ask in that card's thread which item it means before filing, briefing or steering with it; never copy it into several briefs or state a place it did not give. If the captain says it reached the wrong task, read where it was written before telling any task to drop it, then search the tasks for its words and remove it from every task that place does not name.",
   ),
   "Never steer an unstarted builder or closed planner; steer only an active author who can revise its card.",
   readBy(["firstmate", "basis"], "Start bounded work only when the settled scope authorizes it."),
@@ -536,8 +548,8 @@ const RISK_PARAM = [
   `Key each of the seven dimensions to {level, why}: a level - low, medium or high, rating the change itself, never how careful you were - and why: one plain line of at most ${RISK_WHY_MAX} characters naming the concrete reason.`,
   "The app adds no measurements; the body never repeats the assessment. Read your standing directions against it first, as your care guidance says.",
   ...RISK_DIMENSIONS.map((dimension) => {
-    const { label, ask, levels } = RISK_WORDS[dimension];
-    return `${dimension} (${label}, ${ask}): low ${levels.low}; medium ${levels.medium}; high ${levels.high}.`;
+    const { ask, levels } = RISK_WORDS[dimension];
+    return `${dimension} (${ask}): low ${levels.low}; medium ${levels.medium}; high ${levels.high}.`;
   }),
 ].join(" ");
 

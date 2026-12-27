@@ -37,7 +37,7 @@ Palabras como bandeja, tema o gasto encuentran el ajuste aunque su nombre no las
 | **Integraciones** | Tus inicios de sesión de GitHub, GitLab y Bitbucket, los servicios que conectas, como Google, y lo que cada uno puede hacer sin preguntarte | [Integraciones](/es/integrations/) |
 | **Secretos** | Valores que tu tripulación usa pero nunca ve, y los sitios en los que iniciaste sesión en el navegador de una tarea | [Secretos](/es/secrets/) |
 | **Dispositivos** | Tus otras computadoras y teléfonos, y cómo encuentran la computadora donde vive tu primer oficial | [Tus otras computadoras](/es/your-other-computers/), [iPhone y iPad](/es/iphone-and-ipad/) |
-| **Comunidad** | El proyecto en GitHub, Discord y X | [Abajo](#community) |
+| **Comunidad** | Manuales y paneles que comparte la gente, y el proyecto en GitHub, Discord y X | [Abajo](#community) |
 
 En una computadora que controla a tu primer oficial desde otro lugar, Apariencia, Teclado y Paneles pertenecen a esa computadora, y las demás secciones a la computadora donde vive tu primer oficial.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
@@ -73,6 +73,12 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
   Una computadora con una versión anterior sigue borrando la carpeta temporal de una tarea al cerrarse, y deja sus demás archivos donde están hasta que termina el tiempo.
   Algunos archivos se van por su propia regla elijas lo que elijas: los archivos de Google a los 30 días, la copia de trabajo de una tarea al cerrarse y los archivos que Infinitary crea para sí mismo.
   Otros quedan fuera del alcance de Infinitary: los archivos propios de los programas de IA, los borradores que dejan en la carpeta temporal de tu computadora, lo que guardan los proveedores de IA, los registros en el host de tu proyecto y tus copias de seguridad.
+- **Copias antiguas de una mudanza** aparece cuando una computadora guarda lo que una mudanza de tu primer oficial apartó.
+  Cuando tu primer oficial se muda a otra computadora o toma el relevo del trabajo en una, lo que había allí antes se aparta, no se elimina, y puede ocupar mucho espacio.
+  Cada línea indica la computadora, la fecha y el espacio máximo que recuperas; puede ser menos, porque las copias en una Mac pueden compartir espacio.
+  Presiona **Eliminar** y luego **Eliminar para siempre**: también se pierde lo que solo está en esa copia, como una rama que nunca subiste.
+  Los archivos de trabajo que elegiste conservar se quedan, igual que los archivos de un trabajo en segundo plano que pediste mantener en marcha.
+  Una copia que la mudanza aún necesita no tiene **Eliminar** todavía, y una computadora fuera de alcance o con una versión anterior no aparece.
 - **Eliminar los datos de las tareas** quita todas las tareas, con su copia de trabajo, sus notas, sus tarjetas y sus archivos de trabajo conservados, y el conocimiento que registró tu tripulación.
   Tus proyectos, inicios de sesión y configuración se conservan.
   Presiona **Eliminar** y luego **Confirmar la eliminación**.
@@ -171,8 +177,18 @@ Consulta [Manuales](/es/runbooks/).
 
 ## Comunidad {#community}
 
-Comunidad reúne los lugares donde se encuentran quienes usan Infinitary.
-Cada botón abre una página en tu navegador.
+Comunidad tiene cuatro pestañas y se abre en la última que usaste, hasta que cierras la ventana.
+
+- **Buscar** muestra los manuales y paneles que comparte la gente.
+  Escribe en **Buscar un manual o panel** para buscar en las dos listas.
+  Pulsa uno para leer los archivos de un manual o ver lo que lee un panel, con su licencia, su repositorio y **Denunciar**.
+  **Agregar** abre la misma tarjeta que pedírselo a tu primer oficial, y no se agrega nada hasta que pulsas **Agregar** en ella.
+- **Agregados** muestra cada manual y panel que agregaste de otra parte, con **Quitar**, y con **Actualizar** cuando hay una versión más nueva en la lista.
+- **Míos** muestra cada manual y panel que creaste, y si cada uno está compartido.
+  **Compartir**, **Compartir versión nueva** y **Retirar** ponen a trabajar a un tripulante, y nada se hace público ni se retira antes de que pulses el botón de su tarjeta.
+- **GitHub, Discord y X** reúne los lugares donde se encuentran quienes usan Infinitary.
+
+Cada botón de esa última pestaña abre una página en tu navegador.
 
 - **Infinitary en GitHub** abre la página del proyecto, donde puedes darle la estrella tú.
   Infinitary nunca da estrellas por ti.

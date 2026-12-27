@@ -213,3 +213,28 @@ It is never drawn beside the row.
 **Keys**: every control is a Tab stop with the focus ring and is in command search; Esc never ends a call.
 When a control goes away while it holds focus, focus goes to the field, or in the top bar to the control beside the chip.
 **Reduced motion**: the bars rest, the voice mark's among them, a settling line is a cut and the working dot stands at the line's middle; only the time changes.
+
+## A card's camera and microphone
+
+The captain approved this look and its words with INF-17658's plan.
+A card's own code asks for them, so the row is the app's and never the card's: it stands between the card's title and its body, outside the frame the body draws in (`CaptureControls.tsx`, `captureControls.css`).
+
+**The ask**: one row on `--bg-2` with a `--line-2` edge and `--radius-m`: a camera and a microphone mark (Lucide's `video` and `mic`, 14 px, `--fg-2`), whichever the card asked for, "This card asks to use your camera and microphone", a ghost Not now and a primary Allow.
+The marks never blink and nothing counts down.
+In a card too short to show the row, the card scrolls to it as it asks.
+Allow takes no press in the row's first half second, so a press meant for the card allows nothing.
+
+**While it runs**: the edge turns `--accent`, and a 7 px `--accent` dot, "Camera and microphone on", the level bars of a call at the microphone's own loudness, the time in mono and a secondary Stop stand in the row.
+A select for the camera and one for the microphone, 26 px, are drawn only when there is more than one to pick from.
+The row shows no picture of the captain: the card draws that itself.
+
+**During a call or dictation**: the words say who has the microphone, "Camera on.
+Microphone off: your call has it", and afterwards a secondary Turn on microphone waits for a press.
+
+**When the computer keeps a device off**: the words say where to turn it on, with Close; the row wraps rather than cutting them.
+
+**The chip**: while less than half the row shows, as in the smallest window at a large Size, the top bar holds the dot, the marks, the time, the bars and Stop in the call's own 26 px pill.
+A call's chip and this one stand side by side.
+
+**Keys**: Allow, Not now and Stop are Tab stops with their keys in the tooltip and in command search; Esc never allows or stops.
+**Reduced motion**: the bars rest, and the words, the dot and the time carry the state.

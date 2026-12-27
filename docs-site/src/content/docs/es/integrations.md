@@ -445,6 +445,8 @@ También puede apartar una tarjeta, traer una al frente o traer de vuelta todas,
 Está desactivado hasta que lo activas.
 Cuando está activado, el recuadro muestra la línea que hay que ejecutar, con **Copiar**, y **Enlazarlo** ofrece un nombre más corto donde puede.
 La primera vez que lo activas, también activa una automatización, **Eventos de la bandeja de Infinitary**, para que tu primer oficial reciba aviso de cada nota que envía un programa.
+Para enviar una nota a tu primer oficial, ejecuta `note -` con tus palabras en la entrada estándar, por ejemplo `infinitary-axi note - < note.txt`.
+`say -`, `card reply <id> -` y `task steer <key> -` leen tus palabras de la misma forma.
 Una nota es información, nunca una instrucción.
 
 Desactívalo, y el comando responde con un error mientras las notas guardadas se quedan.
@@ -452,7 +454,7 @@ Desactívalo, y el comando responde con un error mientras las notas guardadas se
 
 ## Sitios privados {#private-sites}
 
-El recuadro **Sitios privados** enumera los sitios de la red de tu oficina, de tu casa o de tu VPN que pueden abrir los navegadores de las tareas.
+El recuadro **Sitios privados** enumera los sitios de la red de tu oficina, de tu casa o de tu VPN que pueden abrir los navegadores de las tareas y los enlaces de las tarjetas.
 La lista se aplica en todas tus computadoras.
 Presiona **Sitio** para agregar uno, o **Quitar** para retirar uno.
 Tu primer oficial nunca agrega un sitio por sí mismo: te pregunta en una tarjeta, y solo tu **Permitir** lo agrega.

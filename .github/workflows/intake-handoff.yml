@@ -3,8 +3,8 @@ name: intake-handoff
 # What GitHub's side of outside intake hands the local round
 # (docs/outside-intake.md, "The hand-off"; docs/public-ci.md, "Intake"): one
 # artifact that lists every open issue labeled "needs reproduce" or "needs
-# maintainer", with the digest GitHub's reader wrote of each and what the
-# reproduce lab found of it. intake-shadow.yml starts it only when a run labeled
+# maintainer", with the digest GitHub's reader wrote of each, the draft its
+# gate decided on and what the reproduce lab found of it. intake-shadow.yml starts it only when a run labeled
 # an issue, and intake-lab.yml only when the lab holds news; its success starts
 # one local round. It runs no model, writes nothing to GitHub and names no secret.
 
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       run:
-        description: The intake-shadow run on main whose digests it hands on; empty hands on the ones already known
+        description: The intake-shadow run on main whose digests and drafts it hands on; empty hands on the ones already known
         required: false
         default: ""
 
@@ -71,6 +71,15 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           pattern: intake-digest-*
+          path: ${{ runner.temp }}/source
+          merge-multiple: true
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+      # Each batch's drafts with what the gate found, beside its digests.
+      - if: ${{ inputs.run != '' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: intake-gate-*
           path: ${{ runner.temp }}/source
           merge-multiple: true
           run-id: ${{ inputs.run }}

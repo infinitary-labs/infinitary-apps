@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, readdirSync } from "node:fs";
-import { mkdir, rename, rm, writeFile } from "node:fs/promises";
+import { mkdir, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { promisify } from "node:util";
 import { contributionOriginMatches } from "@shared/contributions";
@@ -13,11 +13,13 @@ import { type SaidPart, saidLine, saidPart } from "@shared/i18n/said";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import { cutText } from "@shared/textCut";
 import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
+import type { OwnEarlierAt } from "@shared/workCopies";
 import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
 import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
 import { projectFolderChanges } from "../projectFiles/readFolder";
+import { removeUnlocking, renameUnlocking } from "../removePastRefusals";
 import { atUtilityQos } from "../utilityQos";
 import {
   defaultBranchName,
@@ -40,21 +42,21 @@ import {
   releaseTaskRemote,
   taskRemoteName,
 } from "./git";
-import { countChangeLines, type LineTotals } from "./lineCount";
+import { batchCountBase, countChangeLines, type LineTotals } from "./lineCount";
 import {
-  checkLocalMergeTree,
   headLandedIn,
   type LocalLanding,
   landBesideFolder,
+  landInFolder,
+  landInTurn,
   landingBranch,
-  mergeInFolder,
-  requireFolderTakesMerge,
 } from "./localLand";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFormat";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 import { ProjectFilesHeads } from "./projectFilesHeads";
 import { readBranchHead, readSince } from "./reviewRevision";
+import { MergeSigner } from "./signedMerge";
 import { type ApprovedVersion, stackedBase } from "./stackedBase";
 import {
   branchForWorktree,
@@ -87,6 +89,7 @@ import { isMatchingWorktree, worktreePlace } from "./worktreePlace";
 import {
   copyToTakeBack,
   dropHandoverMark,
+  finishIndex,
   WorktreePool,
   type WorktreePoolOptions,
 } from "./worktreePool";
@@ -182,6 +185,10 @@ export type WorkspaceServiceOptions = {
   seeds?: WorktreeSeedsOptions;
   /** Bound on the dispatch-time fetch of the branch work starts from. */
   fetchTimeoutMs?: number;
+  /** How long a local merge waits for a git lock another program holds. */
+  heldLockWaitMs?: number;
+  /** How long a local merge waits for the person's signing program. */
+  signingWaitMs?: number;
   /**
    * The branch work goes into, by name (`branchWorkGoesInto`): a task's own when its id is
    * given, else the project's working branch. Empty keeps the host default; a missing name
@@ -248,7 +255,7 @@ export type { FolderStartReading } from "./managedCheckout";
 
 export class WorkspaceService {
   /** Retired trees still being deleted in the background. */
-  private readonly deletions = new Set<Promise<void>>();
+  private readonly deletions = new Set<Promise<unknown[]>>();
   /** Warm trees between tasks; null when pooling is off. */
   private readonly pool: WorktreePool | null;
   private readonly seeds: WorktreeSeeds | null;
@@ -519,6 +526,8 @@ export class WorkspaceService {
     /** As `reviewChangedFiles`'s. */
     defaultBranch?: string,
     batchBases: readonly string[] = [],
+    /** Those of `batchBases` that carried the change's own earlier versions (`batchCountBase`). */
+    ownEarlier: readonly OwnEarlierAt[] = [],
   ): Promise<ChangeLineCount | null> {
     if (!(await resolveCommit(repoDir, headSha))) return null;
     try {
@@ -527,11 +536,12 @@ export class WorkspaceService {
         defaultBranch,
         this.options.workingBranch?.(repoDir),
       );
+      const batch = await nearestAncestor(repoDir, headSha, batchBases);
       const base = await stackedBase(repoDir, {
         head: headSha,
         main,
         fork: await git(repoDir, ["merge-base", main, headSha]),
-        batch: await nearestAncestor(repoDir, headSha, batchBases),
+        batch: batch && (await batchCountBase(repoDir, { batch, head: headSha, main, ownEarlier })),
         versions: typeof builtOn === "string" ? [{ head: builtOn }] : builtOn,
       });
       const lines = await countChangeLines(repoDir, base, headSha);
@@ -738,7 +748,8 @@ export class WorkspaceService {
    * checks out an existing branch without `-b`, so a leftover from a failed
    * or overlapping start never fails with "branch already exists"; a copy a
    * quit left at the task's own path before its branch switch is switched
-   * now when the switch loses nothing (`copyToTakeBack`), one a quit left
+   * now when the switch loses nothing (`copyToTakeBack`), its index written
+   * first when a quit left it without one (`finishIndex`), one a quit left
    * there on its new branch before the branch's mark is reused on it
    * (`branchForWorktree`), and any other copy there not on the task's
    * branch is refused. `startAt`
@@ -798,7 +809,8 @@ export class WorkspaceService {
       return { taskId, cwd, branch, repoDir: repo };
     }
     const leftover = place.place === "take" ? place.source : null;
-    if (place.place === "clear") await rm(cwd, { recursive: true, force: true });
+    const unindexed = place.place === "take" && place.unindexed;
+    if (place.place === "clear") await removeInPlace(cwd);
     const existing = await branchExists(repo, branch);
     if (existing && !mayExist)
       throw new Error(`The branch ${branch} is taken. Give this task another branch name.`);
@@ -827,6 +839,7 @@ export class WorkspaceService {
       let switched = false;
       if (arrived) {
         try {
+          if (unindexed) await finishIndex(cwd);
           await git(cwd, ["checkout", "--quiet", ...checkout]);
           source = arrived;
           switched = true;
@@ -1195,13 +1208,29 @@ export class WorkspaceService {
    * branch the folder has checked out. Deliberately forge-agnostic: pure
    * local git, fast-forward when possible, a merge commit otherwise, and
    * never a forge API. With that branch checked out the merge runs in the
-   * folder, which must hold nothing the merge could lose
-   * (`requireFolderTakesMerge`); on any other branch the folder is never
-   * touched (`landBesideFolder`). A conflict refuses with the concrete reason
-   * and leaves the project exactly as found.
+   * folder (`landInFolder`); on any other branch the folder is never
+   * touched (`landBesideFolder`). A refusal gives the concrete reason and
+   * leaves the project as found, or says the folder could not be put back. Lands of one repository take turns,
+   * so every read here, `beforeDispatch` included, runs once this one's turn
+   * comes (`landInTurn`). `onSigning` hears that the person's signing
+   * program is about to be asked, in a project that signs its commits.
    */
-  async landTaskWork(
+  landTaskWork(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
+    beforeDispatch?: (head?: string) => string | undefined,
+    onSigning?: () => void,
+  ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
+    const signer = new MergeSigner(workspace.repoDir, onSigning, this.options.signingWaitMs);
+    return landInTurn(
+      workspace.repoDir,
+      () => this.landTaskWorkNow(workspace, signer, beforeDispatch),
+      this.options.heldLockWaitMs,
+    );
+  }
+
+  private async landTaskWorkNow(
+    workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
+    signer: MergeSigner,
     beforeDispatch?: (head?: string) => string | undefined,
   ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
     const { repoDir, branch, authored } = workspace;
@@ -1233,36 +1262,9 @@ export class WorkspaceService {
     const message = authored
       ? [authored.subject, authored.body].filter(Boolean).join("\n\n")
       : "integrate task work";
-    if (into === current) {
-      if (base !== target) await checkLocalMergeTree(repoDir, into, target, head);
-      await requireFolderTakesMerge(repoDir, base, head);
-      check();
-      // Read just before the merge, so the commits it names as landed are
-      // the ones this merge brought, not one the folder took since `target`.
-      const from = await git(repoDir, ["rev-parse", "HEAD"]);
-      try {
-        await git(repoDir, ["merge", "--ff-only", head]);
-        return { mode: "fast-forward", into, landed: { sha: head, from } };
-      } catch {
-        // Fall through to a real merge commit.
-      }
-      check();
-      await mergeInFolder({ repoDir, branch, into, target: from, head, message });
-      return {
-        mode: "merge",
-        into,
-        landed: { sha: await git(repoDir, ["rev-parse", "HEAD"]), from },
-      };
-    }
-    const { mode, landed } = await landBesideFolder({
-      repoDir,
-      branch,
-      into,
-      target,
-      head,
-      message,
-      check,
-    });
+    const input = { repoDir, branch, into, target, head, message, signer, check };
+    const { mode, landed } =
+      into === current ? await landInFolder({ ...input, base }) : await landBesideFolder(input);
     return { mode, into, landed };
   }
 
@@ -1299,6 +1301,11 @@ export class WorkspaceService {
     );
     for (const ref of ["HEAD", ...refs]) if (await isAncestor(repoDir, sha, ref)) return true;
     return false;
+  }
+
+  /** Git's full id for `commit`, which may be short, in `repoDir`; null when it is not found there. */
+  async fullCommit(repoDir: string, commit: string): Promise<string | null> {
+    return repoDir ? resolveCommit(repoDir, commit) : null;
   }
 
   /**
@@ -1538,7 +1545,7 @@ export class WorkspaceService {
     const trashed = await this.moveToTrash(workspace.cwd);
     if (trashed) {
       // The worktree's path is gone, so prune drops its bookkeeping.
-      this.deleteInBackground(trashed);
+      void this.deleteInBackground(trashed);
       await git(workspace.repoDir, ["worktree", "prune"]).catch((error: unknown) => {
         console.warn("[workspace] worktree metadata cleanup was unavailable:", gitFailure(error));
       });
@@ -1552,7 +1559,7 @@ export class WorkspaceService {
         // such as the folder a repair started in before its project's
         // folder was named somewhere else (INF-585).
         if (dirname(resolve(workspace.cwd)) === resolve(this.paths.worktreesDir)) {
-          await rm(workspace.cwd, { recursive: true, force: true });
+          await removeInPlace(workspace.cwd);
         }
         await git(workspace.repoDir, ["worktree", "prune"]).catch((error: unknown) => {
           console.warn("[workspace] worktree metadata cleanup was unavailable:", gitFailure(error));
@@ -1613,13 +1620,32 @@ export class WorkspaceService {
    * cannot be deleted now is tried again at the next boot.
    */
   sweepTrash(): void {
+    void this.deleteTrash();
+  }
+
+  /**
+   * Deletes everything in the trash, once each working copy retired so far
+   * has left the pool for it or stayed, what an earlier try could not
+   * delete included; the answer is what still refuses. A purge waits on it,
+   * so it can say so where the person asked.
+   */
+  async emptyTrash(): Promise<unknown[]> {
+    await this.poolSettled();
+    await this.deletionsSettled();
+    return this.deleteTrash();
+  }
+
+  private async deleteTrash(): Promise<unknown[]> {
     let entries: string[];
     try {
       entries = readdirSync(this.paths.worktreeTrashDir);
     } catch {
-      return;
+      return [];
     }
-    for (const entry of entries) this.deleteInBackground(join(this.paths.worktreeTrashDir, entry));
+    const refusals = await Promise.all(
+      entries.map((entry) => this.deleteInBackground(join(this.paths.worktreeTrashDir, entry))),
+    );
+    return refusals.flat();
   }
 
   async deletionsSettled(): Promise<void> {
@@ -1637,7 +1663,7 @@ export class WorkspaceService {
     );
     try {
       await mkdir(this.paths.worktreeTrashDir, { recursive: true });
-      await rename(cwd, target);
+      await renameUnlocking(cwd, target);
       return target;
     } catch {
       return null;
@@ -1653,37 +1679,65 @@ export class WorkspaceService {
     );
     try {
       await mkdir(this.paths.worktreeTrashDir, { recursive: true });
-      await rename(dir, target);
-      this.deleteInBackground(target);
+      await renameUnlocking(dir, target);
     } catch {
-      await rm(dir, { recursive: true, force: true });
+      await removeInPlace(dir);
+      return;
     }
+    void this.deleteInBackground(target);
   }
 
   /**
    * Deletes a folder already moved into the trash, below the UI; what a
    * quit leaves behind is swept at the next boot. A closed task's leftover
-   * files take this way too (`../tasks/closedTaskFiles.ts`).
+   * files take this way too (`../tasks/closedTaskFiles.ts`). The answer,
+   * which never rejects, is what refused: it stays in the trash for the
+   * next boot's sweep, and a caller the person asked for the delete says it.
    */
-  deleteInBackground(dir: string): void {
-    const deletion: Promise<void> = (this.options.deleteTree ?? deleteTree)(dir)
-      // A tree left behind is swept at the next boot.
-      .catch(() => {})
+  deleteInBackground(dir: string): Promise<unknown[]> {
+    const standIn = this.options.deleteTree;
+    const deletion: Promise<unknown[]> = (
+      standIn
+        ? standIn(dir).then(
+            () => [],
+            (refused: unknown) => [refused],
+          )
+        : deleteTree(dir)
+    )
+      .then((refusals) => {
+        if (refusals.length > 0)
+          console.warn(
+            `[workspace] ${dir} could not be deleted whole; the next start tries again:`,
+            refusals[0],
+          );
+        return refusals;
+      })
       .finally(() => {
         this.deletions.delete(deletion);
       });
     this.deletions.add(deletion);
+    return deletion;
   }
 }
 
-/** `rm -rf` below the UI (../utilityQos.ts), with the in-process delete as the fallback. */
-async function deleteTree(dir: string): Promise<void> {
+/**
+ * `rm -rf` below the UI (../utilityQos.ts), which goes on past what refuses,
+ * then in process for what it left and where there is no `rm`.
+ */
+export async function deleteTree(dir: string): Promise<unknown[]> {
   const command = atUtilityQos("rm", ["-rf", dir]);
   try {
     await execFileAsync(command.file, command.args);
+    return [];
   } catch {
-    await rm(dir, { recursive: true, force: true });
+    return removeUnlocking(dir);
   }
+}
+
+/** Deletes a folder where it stands, read-only folders in it included, or throws what refuses. */
+async function removeInPlace(dir: string): Promise<void> {
+  const refusals = await removeUnlocking(dir);
+  if (refusals.length > 0) throw refusals[0];
 }
 
 /** What `rehearseMovingWorktree` reads: a refusal, a branch tip to read where `head` is, or nothing that refuses. */

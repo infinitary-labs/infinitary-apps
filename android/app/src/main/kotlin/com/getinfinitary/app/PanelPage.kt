@@ -547,8 +547,10 @@ class PanelPage(
             if (url.scheme != "https" || url.userInfo != null || url.port != -1 || url.query != null || url.fragment != null) return null
             val host = url.host ?: return null
             if (host == ORIGIN_HOST) {
-                // The parent page's runtime alone, from the app's own copy.
-                return if (url.path == "/assets/cards/PanelHost.generated.js") runtime.shouldInterceptRequest(url) else null
+                // The parent page's catalog file and runtime alone, from the app's own copy.
+                return if (url.path == "/assets/cards/CardCatalog.generated.js" || url.path == "/assets/cards/PanelHost.generated.js") {
+                    runtime.shouldInterceptRequest(url)
+                } else null
             }
             val path = (url.path ?: "/").removePrefix("/")
             if (path.split('/').any { it == ".." || it == "." }) return null
@@ -600,19 +602,20 @@ class PanelPage(
         fun notFound() = WebResourceResponse("text/plain", "utf-8", 404, "Not found", emptyMap(), ByteArrayInputStream(ByteArray(0)))
 
         /**
-         * The trusted parent page: the runtime the iPhone loads, with the bridge's shim before it. The runtime asks
+         * The trusted parent page: the catalog file and runtime the iPhone loads, with the bridge's shim before them. The runtime asks
          * `window.webkit.messageHandlers.panelHost` as on the iPhone, and the shim carries each ask to this host and back.
          * It frames only the panel's own host.
          */
         private val PAGE = """
             <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' $ORIGIN/assets/cards/PanelHost.generated.js; style-src 'unsafe-inline'; frame-src https://*.$SITE; base-uri 'none'; form-action 'none'">
+            <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' $ORIGIN/assets/cards/CardCatalog.generated.js $ORIGIN/assets/cards/PanelHost.generated.js; style-src 'unsafe-inline'; frame-src https://*.$SITE; base-uri 'none'; form-action 'none'">
             <style>html,body{margin:0;padding:0;background:transparent;height:100%}</style>
             <script>(function(){var port=window.$BRIDGE;var asks=new Map();var next=0;
             port.onmessage=function(event){var answer=JSON.parse(event.data);var ask=asks.get(answer.id);if(!ask)return;asks.delete(answer.id);
             if(answer.ok)ask.resolve(answer.value);else ask.reject(new Error(answer.error));};
             window.webkit={messageHandlers:{panelHost:{postMessage:function(message){return new Promise(function(resolve,reject){
             var id=++next;asks.set(id,{resolve:resolve,reject:reject});port.postMessage(JSON.stringify({id:id,message:message}));});}}}};})();</script>
+            <script src="$ORIGIN/assets/cards/CardCatalog.generated.js"></script>
             <script src="$ORIGIN/assets/cards/PanelHost.generated.js"></script></head><body></body></html>
         """.trimIndent()
     }

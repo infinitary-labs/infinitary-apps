@@ -4,7 +4,12 @@ import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import { cutText } from "@shared/textCut";
 import { hostPlatform } from "../platform";
 import { procOpenFiles, procPids, readLsof } from "./openFiles";
-import { descendsFrom, type ProcessReading, readProcesses } from "./processResources";
+import {
+  descendsFrom,
+  type ProcessReading,
+  readProcesses,
+  readProcessPass,
+} from "./processResources";
 import { programName, readWindowsPlaces } from "./windowsProcesses";
 import { prefixesOf, under } from "./workingFolders";
 
@@ -20,10 +25,18 @@ import { prefixesOf, under } from "./workingFolders";
 /** One program holding a folder: its number, its birth as the system lists it, and its name. */
 export type FolderHolder = { pid: number; started: string; name: string };
 
-/** Why no holder list came back: a system the app cannot read them on, or a failed read. */
+/**
+ * Why no holder list came back: a system the app cannot read them on, or a
+ * failed read, with which reading failed and why (`lsof timed out at its
+ * 20000 ms limit`).
+ */
 export type HoldersReading =
   | { status: "checked"; holders: FolderHolder[] }
-  | { status: "unsupported" | "unreadable" };
+  | { status: "unsupported" }
+  | { status: "unreadable"; why: string };
+
+/** A reading's result, or which reading failed and why. */
+type Read<T> = T | { failed: string };
 
 /** The grace period between the end request and the kill. */
 export const HOLDER_GRACE_MS = 5000;
@@ -62,21 +75,28 @@ export function holdersFromLsof(
 async function lsofHolders(
   prefixes: readonly string[],
   excluded: readonly string[],
-): Promise<Map<number, string> | null> {
+): Promise<Read<Map<number, string>>> {
+  // i18n-exempt: a reading's cause, printed only by this repository's test runs
+  let why = "lsof failed";
   const listed = await readLsof(["-F", "pcn"], {
     timeoutMs: RESOURCE_READ_TIMEOUT_MS * 4,
     maxBuffer: 256 * 1024 * 1024,
+    failed: (cause) => {
+      // i18n-exempt: a reading's cause, printed only by this repository's test runs
+      why = `lsof ${cause}`;
+    },
   });
-  return listed === null ? null : holdersFromLsof(listed, prefixes, excluded);
+  return listed === null ? { failed: why } : holdersFromLsof(listed, prefixes, excluded);
 }
 
 /** Each of this user's programs' working folder and open files, read from /proc on Linux. */
 async function procHolders(
   prefixes: readonly string[],
   excluded: readonly string[],
-): Promise<Map<number, string> | null> {
+): Promise<Read<Map<number, string>>> {
   const pids = await procPids();
-  if (!pids) return null;
+  // i18n-exempt: a reading's cause, printed only by this repository's test runs
+  if (!pids) return { failed: "/proc could not be listed" };
   const holders = new Map<number, string>();
   for (const pid of pids) {
     const names: string[] = [];
@@ -100,9 +120,10 @@ function windowsHolders(
   pids: readonly number[],
   prefixes: readonly string[],
   excluded: readonly string[],
-): Map<number, string> | null {
+): Read<Map<number, string>> {
   const places = readWindowsPlaces(pids, { image: true });
-  if (!places) return null;
+  // i18n-exempt: a reading's cause, printed only by this repository's test runs
+  if (!places) return { failed: "the programs' folders could not be read" };
   const holders = new Map<number, string>();
   for (const [pid, { folder, image }] of places) {
     const held = [folder, image].filter((name): name is string => name !== undefined);
@@ -158,22 +179,23 @@ export async function findFolderHolders(
   if (prefixes.length === 0) return { status: "checked", holders: [] };
   const excluded = await prefixesOf(options.excludeFolders ?? []);
   // Windows names a holder from the table it lists, so it reads the table first.
-  const listed = platform === "win32" ? await readProcesses() : undefined;
-  if (listed === null) return { status: "unreadable" };
+  const listed = platform === "win32" ? await readProcessPass() : undefined;
+  if (listed && !listed.rows) return unreadable(listed);
   const named =
     platform === "darwin"
       ? await lsofHolders(prefixes, excluded)
       : platform === "win32"
         ? windowsHolders(
-            (listed ?? []).map((row) => row.pid),
+            (listed?.rows ?? []).map((row) => row.pid),
             prefixes,
             excluded,
           )
         : await procHolders(prefixes, excluded);
-  if (!named) return { status: "unreadable" };
+  if (!(named instanceof Map)) return { status: "unreadable", why: named.failed };
   if (named.size === 0) return { status: "checked", holders: [] };
-  const rows = listed ?? (await readProcesses());
-  if (!rows) return { status: "unreadable" };
+  const pass = listed ?? (await readProcessPass());
+  const rows = pass.rows;
+  if (!rows) return unreadable(pass);
   const family = ownFamily(rows, options.appPid ?? process.pid, options.protectDescendants ?? true);
   const holders: FolderHolder[] = [];
   for (const row of rows) {
@@ -189,6 +211,11 @@ export async function findFolderHolders(
     holders.push({ pid: row.pid, started: row.started, name: cutText(name, 64) });
   }
   return { status: "checked", holders };
+}
+
+function unreadable(pass: { failed?: string }): HoldersReading {
+  // i18n-exempt: a reading's cause, printed only by this repository's test runs
+  return { status: "unreadable", why: pass.failed ?? "the process table could not be read" };
 }
 
 /** The program's birth now, or undefined once it is gone or a zombie. */

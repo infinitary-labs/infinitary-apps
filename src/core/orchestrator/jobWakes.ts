@@ -118,8 +118,18 @@ export type JobFacts =
       tail?: string;
       /** It never exited: its computer's run, or its Claude client, ended first (`JobExit.interrupted`). */
       interrupted?: "quit" | "crash" | "client";
+      /** With `quit`: a stop signal nobody asked for ended Infinitary (`JobExit.unasked`). */
+      unasked?: true;
       /** Its owner stopped it by its id (`JobExit.stopped`). */
       stopped?: "owner";
+      /** The file its output is in, on the computer that ran it (`JobExit.output`). */
+      output?: { path: string; transcript?: true };
+      /** How a Claude client's task that ran to its end came out (`JobExit.outcome`). */
+      outcome?: "completed" | "failed" | "stopped";
+      /** Nobody saw how it ended (`JobExit.unseen`). */
+      unseen?: true;
+      /** Infinitary's pause for an update stopped it (`JobExit.paused`). */
+      paused?: true;
     };
 
 export type RunningJob = { jobId: string; command: string; startedAt: number };
@@ -387,16 +397,52 @@ export function jobBoundWake(task: WakeTask, job: BoundJob, now: number): TypedW
  */
 function renderJobExit(facts: Extract<WakeFacts, { kind: "job-exit" }>): string {
   const job = `${facts.to === "firstmate" ? "[fm-op]" : "[job]"} background job ${facts.jobId}`;
+  const ran = formatJobDuration(facts.durationMs);
+  const strayStop = facts.interrupted === "quit" && facts.unasked;
+  // i18n-exempt: a wake served to the owner's model, never shown to a person
+  const checkFirst = `This command may have sent that signal, as one that stops every process on a port does: check that it stops only its own processes before you run it again${leftWords(facts) ? `; ${leftWords(facts)}` : "."}`;
+  if (facts.unseen && strayStop)
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+    return `${job} did not report an end: "${facts.command}" had run for ${ran} when a stop signal nobody asked for ended Infinitary on this computer, and nobody saw how it ended. It may have finished. No exit will come. ${checkFirst}`;
+  if (facts.unseen && facts.interrupted !== "crash")
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+    return `${job} did not report an end: "${facts.command}" had run for ${ran} when ${facts.interrupted === "quit" ? "Infinitary stopped on the computer running it" : "the Claude Code process it ran in ended"}, and nobody saw how it ended. It may have finished. No exit will come; ${leftWords(facts) || "check what it left before you run it again."}`;
+  if (strayStop)
+    // i18n-exempt: a wake served to the owner's model, never shown to a person
+    return `${job} did not finish: "${facts.command}" was stopped after ${ran}, when a stop signal nobody asked for ended Infinitary on this computer. No exit will come. ${checkFirst}`;
   if (facts.interrupted === "quit")
-    return `${job} did not finish: "${facts.command}" was stopped after ${formatJobDuration(facts.durationMs)}, when Infinitary stopped on the computer running it. No exit will come; run it again if you still need its result.`;
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+    return `${job} did not finish: "${facts.command}" was stopped after ${ran}, when Infinitary stopped on the computer running it. No exit will come; ${leftWords(facts) || "run it again if you still need its result."}`;
   if (facts.interrupted === "crash")
     return `${job} did not finish there: "${facts.command}" was still running when Infinitary ended unexpectedly on the computer running it, and it may have kept running, even to the end. No exit will come; check what it left before you run it again.`;
   if (facts.interrupted === "client")
-    return `${job} did not finish: "${facts.command}" was stopped after ${formatJobDuration(facts.durationMs)}, when the Claude Code process it ran in ended. No exit will come; run it again if you still need its result.`;
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+    return `${job} did not finish: "${facts.command}" was stopped after ${ran}, when ${facts.paused ? "Infinitary paused this task for an update" : "the Claude Code process it ran in ended"}. No exit will come; ${leftWords(facts) || "run it again if you still need its result."}`;
   if (facts.stopped === "owner")
     // i18n-exempt: a wake served to the crewmate's model, never shown to a person
     return `${job} stopped: you stopped "${facts.command}" after ${formatJobDuration(facts.durationMs)}, and it exited ${facts.exitCode ?? "by signal"}${facts.tail !== undefined ? `. Output tail:\n${facts.tail}` : " with no output"}`;
+  if (facts.outcome === "stopped")
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+    return `${job} was stopped earlier: "${facts.command}" had run for ${ran} when it was stopped, perhaps by you. Run it again only if you still need it.${facts.output ? ` ${outputWords(facts.output)}.` : ""}`;
+  if (facts.outcome)
+    // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+    return `${job} ${facts.outcome === "completed" ? "finished" : "failed"}: "${facts.command}" ended after ${ran}.${facts.outcome === "completed" ? " If its result has not reached you yet, use it from here rather than running it again." : ""}${facts.output ? ` ${outputWords(facts.output)}.` : ""}${facts.tail !== undefined ? ` Its result:\n${facts.tail}` : ""}`;
   return `${job} finished: "${facts.command}" exited ${facts.exitCode ?? "by signal"} after ${formatJobDuration(facts.durationMs)}${facts.tail !== undefined ? `. Output tail:\n${facts.tail}` : " with no output"}`;
+}
+
+/** Where a job's output is, a subagent's being its transcript. */
+function outputWords(output: { path: string; transcript?: true }): string {
+  // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+  return output.transcript
+    ? `The subagent's transcript is ${output.path}, on the computer that ran it: a long file, so read its end or search it`
+    : `Its output is in ${output.path}, on the computer that ran it`;
+}
+
+/** What a job cut off left behind, to read before its work is done again; empty when nothing is known of it. */
+function leftWords(facts: Extract<WakeFacts, { kind: "job-exit" }>): string {
+  if (!facts.output && facts.tail === undefined) return "";
+  // i18n-exempt: a wake served to the crewmate's model, never shown to a person
+  return `use what it had already done, and run again only what is still missing.${facts.output ? ` ${outputWords(facts.output)}.` : ""}${facts.tail !== undefined ? ` Its output until then ended:\n${facts.tail}` : ""}`;
 }
 
 /** A job's run time in the words its exit wake has always used. */

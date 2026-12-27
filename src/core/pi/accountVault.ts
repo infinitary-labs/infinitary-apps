@@ -62,6 +62,7 @@ import { AccountVaultCustom } from "./accountVaultCustom";
 import type { AccountVaultOptions } from "./accountVaultOptions";
 import { COPILOT_PROVIDER_ID, copilotMeterAuth } from "./copilotMeter";
 import { OPENAI_VOICE_MISSES, type OpenAiVoiceMiss } from "./customApiAccounts";
+import { type CustomApiSecrets, startCustomApiKeys } from "./customApiKeys";
 import { claudeLoginContext, MachineLogins } from "./machineLogins";
 import { ModelHoldBook } from "./modelHolds";
 import { modelLookup } from "./modelRuntime";
@@ -188,7 +189,7 @@ export class AccountVault {
       accountsDir: paths.accountsDir,
       readerListeners: this.readerListeners,
       liveAccounts: () => this.liveAccounts(),
-      requireAccount: (accountId) => this.requireAccount(accountId),
+      requireAccount: (accountId) => this.requireLiveAccount(accountId),
       refFor: (account) => this.refFor(account),
       saveRegistry: () => this.saveRegistry(),
       status: (accountId, statusOptions) => this.status(accountId, statusOptions),
@@ -480,6 +481,20 @@ export class AccountVault {
   }
   customClose(accountId: string) {
     this.pi.custom.close(accountId);
+  }
+
+  /**
+   * Keeps the keys given from Secrets there and takes further ones
+   * (`customApiKeys.ts`); `save` is Settings' own save of a checked draft.
+   */
+  keepCustomKeysIn(keys: CustomApiSecrets, save: (draftId: string) => Promise<unknown>): void {
+    startCustomApiKeys({
+      keys,
+      save,
+      custom: this.pi.custom,
+      accounts: () => this.list().filter((account) => isCustomApiProvider(account.providerId)),
+      unread: () => this.registryUnread,
+    });
   }
 
   customSave(draftId: string, paused: boolean): Promise<AccountRecord> {
@@ -1668,6 +1683,13 @@ export class AccountVault {
 
   private requireAccount(accountId: string): AccountRecord {
     const account = this.get(accountId);
+    if (!account) throw new Error(`Unknown account "${accountId}".`);
+    return account;
+  }
+
+  /** The live registry row itself, so a change to it is what `saveRegistry` writes. */
+  private requireLiveAccount(accountId: string): AccountRecord {
+    const account = this.liveAccounts().find((entry) => entry.id === accountId);
     if (!account) throw new Error(`Unknown account "${accountId}".`);
     return account;
   }

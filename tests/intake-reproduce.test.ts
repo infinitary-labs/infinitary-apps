@@ -707,6 +707,36 @@ describe("the hand-off of what the lab found", () => {
     ).toEqual([[731]]);
   });
 
+  // INF-18965: a first reply drafted before the lab finished can go out after it, telling nothing of it.
+  it("keeps a bug the lab reproduced before the first reply on the list until a marked reply takes its label off", () => {
+    const { items } = handOver([found])["index.json"];
+    const listed = (labels: string[]) =>
+      owedItems({
+        open: [
+          {
+            number: 731,
+            created_at: iso(NOW - 30 * HOUR),
+            comments: 1,
+            user: { login: "octo-reporter", type: "User" },
+            author_association: "NONE",
+            labels,
+          },
+        ],
+        comments: [
+          {
+            id: 1,
+            crewReply: true,
+            issue: 731,
+            user: { login: "github-actions[bot]", type: "Bot" },
+            created_at: iso(NOW - HOUR / 2),
+          },
+        ],
+        local: { now: NOW, sends: true, news: labNews(items), waiting: [731] },
+      }).batches;
+    expect(listed(["bug", "needs triage", "needs reproduce"])).toEqual([[731]]);
+    expect(listed(["bug", "accepted"])).toEqual([]);
+  });
+
   it("has the list step say a pause every time and the week's count on Mondays' first round", () => {
     const week = { started: 9, reproduced: 4, limited: 2 };
     const monday = { now: NOW, firstToday: true };

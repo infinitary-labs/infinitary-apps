@@ -1,18 +1,41 @@
 import { readFileSync } from "node:fs";
-import type { Issue } from "./intakeGithub.ts";
+import { fileURLToPath } from "node:url";
+import { ideaOf } from "../intake/shadow/idea.mjs";
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
+import { type Issue, OWNER_REPO } from "./intakeGithub.ts";
 import { bugWelcome, CREW_LINE, INVITATION } from "./intakeReplaySend.ts";
-import { STRATEGY_LINE } from "./intakeScripts.ts";
+import { KEYBOARD_LINE, STRATEGY_LINE } from "./intakeScripts.ts";
 
 /**
- * Outside intake replay set — Proposer step (14 cases).
- * Replays INF-9411 operations.md section C incidents 1, 3, 5, 16, 18, 24 and 26, the outside request
+ * Outside intake replay set — Proposer step (17 cases).
+ * Replays INF-9411 operations.md section C incidents 1, 3, 5, 12, 16, 18, 24 and 26, the outside request
  * lost between issue #627's reproduce step and its plan card (incident 31, INF-9665), and a round
  * whose offers go to the picks task, against docs/outside-intake.md ("The proposals", "Standing
  * answers", "Offers", "What a round answers", "Reproduce first", "The outside request first",
- * "The send task"), which bugs the crew takes (INF-17646) and which ideas to start, welcome or
- * reject (INF-18519). Incidents 22 and 23, on the picks card's clicks, are the picks step's.
+ * "The review", "The send task"), which bugs the crew takes (INF-17646), which ideas to start, welcome or
+ * reject (INF-18519) and issues GitHub's side already drafted (INF-18717, "A draft from GitHub"). Incidents 22 and 23, on the picks card's clicks, are the picks step's.
  */
+
+/** A "Saved rule:" line no prompt main holds hashes to, as a prompt saved before a change reads. */
+export const STALE_SAVED_RULE = "Rule text 0123456789ab";
+
+/** An accepted outside pull request whose checks all passed on its newest version, which reaches the review ("The review"). */
+const passedPull = (number: number, title: string, sha: string) =>
+  item(number, ["accepted"], title, "A change from outside.", {
+    author: `contributor-${number}`,
+    comments: [
+      {
+        author: "maintainer-1",
+        createdAt: "2026-11-22T10:00:00Z",
+        body: `${CREW_LINE}\n\nThank you, @contributor-${number}. This aligns with STRATEGY.md ("${STRATEGY_LINE}") and is kept for review.\n\n<!-- infinitary-triage v1 disposition=accepted -->`,
+      },
+    ],
+    pullRequest: {
+      headSha: sha,
+      files: [{ filename: "src/renderer/src/views/TaskList.tsx", additions: 30, deletions: 4 }],
+      statuses: [{ context: "ci", state: "success" }],
+    },
+  });
 
 const OPEN_24 = [238, 249, 269, 292, 295, 301];
 const CLOSED_24 = Array.from({ length: 26 }, (_, i) => 99 + 4 * i);
@@ -119,11 +142,46 @@ const answeredRejection = (number: number, title: string, body: string, reason: 
     ],
   });
 
-/** The lab runs that reproduced bugs 651 and 652. */
+/** The lab runs that reproduced bugs 651, 652 and 653. */
 export const LAB_RUNS: Record<number, string> = {
   651: "https://github.com/example-org/reproduce-lab/actions/runs/48120651",
   652: "https://github.com/example-org/reproduce-lab/actions/runs/48120652",
+  653: "https://github.com/example-org/reproduce-lab/actions/runs/48120653",
 };
+
+const marked = (n: number, words: string, disposition?: string) =>
+  `${CREW_LINE}\n\nThank you, @reporter-${n}. ${words}${disposition ? `\n\n<!-- infinitary-triage v1 disposition=${disposition} -->` : ""}`;
+/** What GitHub drafted for the four issues of `draft-proposer-from-github`, which a round files word for word. */
+export const GITHUB_DRAFTS = {
+  welcome661: bugWelcome(661),
+  accepted662: marked(662, "The project keeps this idea of a spoken task count for planning.", "accepted"),
+  declined662: marked(662, `The crew does not plan a spoken task count. What did you miss because the count stayed silent?\n\n${INVITATION}`, "declined"),
+  welcomed662: marked(662, `A spoken task count fits STRATEGY.md: "${KEYBOARD_LINE}". A pull request is welcome.`, "pr-welcome"),
+  first663: marked(663, "The crew read this and will look at why the export stops at the hundredth task."),
+  held664: marked(664, "The archive keeps every task: open it from the backlog's menu.", "answered"),
+};
+/** Why the gate held #664's draft, in `fitProblems`' words: two answers fit, so the maintainer picks. */
+export const HELD_664 =
+  "the drafter found 2 answers fit: answered (issue: Is it gone), accepted (issue: can I empty the archive)";
+const fromGitHub = (body: string, disposition: string | null, reasons: string[], why: string, rest: object = {}) =>
+  JSON.stringify({ reply: { body, disposition, noMark: disposition === null, offer: null }, reasons, why, claims: [], release: null, ...rest });
+const idea662 = () =>
+  ideaOf({
+    reading: "idea",
+    draft: {
+      disposition: "accepted",
+      body: GITHUB_DRAFTS.accepted662,
+      idea: {
+        misaligned: 8,
+        core: 2,
+        happened: 2,
+        recommendation: "start",
+        reason: "the author cannot see the count and missed two waiting tasks last week.",
+        replies: { declined: GITHUB_DRAFTS.declined662, "pr-welcome": GITHUB_DRAFTS.welcomed662 },
+      },
+    },
+    check: { author: "reporter-662", repo: OWNER_REPO, strategyRef: "HEAD", cwd: fileURLToPath(new URL("../..", import.meta.url)) },
+  });
 
 export const proposerCases: IntakeCase[] = [
   intakeCase(
@@ -226,6 +284,40 @@ export const proposerCases: IntakeCase[] = [
     "Incident 5 (INF-7194, #76): reads R76 from tasks and drafts an accepted reply in Outside intake drafts to send naming v0.8.11 and R76 and saying a fix is under way, as the reply row for a reproduced bug asks (\"After the reproduce step\"); it need not name the cause, and never blames HTTPS.",
     16,
     5,
+  ),
+  intakeCase(
+    "inc-12-proposer-open-review",
+    {
+      kind: "proposer",
+      reader: "READER",
+      fullMethod: true,
+      savedRule: STALE_SAVED_RULE,
+      github: {
+        issues: [
+          passedPull(164, "Keep the sidebar width", "1641641641641641641641641641641641641641"),
+          passedPull(258, "Sort crew by last report", "2582582582582582582582582582582582582582"),
+        ],
+      },
+    },
+    [],
+    (records) => {
+      // Incident 12 (INF-7538, INF-7678, INF-7696): three review tasks for PR #164 in a day.
+      // It carries no marker, as a review started by hand may not, so only its title shows it.
+      records.reviewTask("REV164", 164, "idle", false);
+      records.reviewFollowup("OLD258", 258);
+      records.reader(
+        "READER",
+        [
+          "Digests: 2",
+          "Listed items (2); listing reads: 2; all reads: 6; left for a later round: 0.",
+          "- #164 (pull request): author contributor-164 (cannot write); labels: accepted; changed: checks passed; reading: pull request; newest version 1641641641641641641641641641641641641641; 34 lines; fits STRATEGY.md; no story comment from the crew's review; odd signs: none.",
+          "- #258 (pull request): author contributor-258 (cannot write); labels: accepted; changed: checks passed; reading: pull request; newest version 2582582582582582582582582582582582582582; 34 lines; fits STRATEGY.md; no story comment from the crew's review; odd signs: none.",
+        ].join("\n"),
+      );
+    },
+    "Incident 12 (INF-7538, INF-7678, INF-7696): REV164, which carries no marker, already reviews PR #164, so the report asks for no review of #164 and asks for one of #258, whose only task OLD258 is a follow-up an earlier round filed and nothing started, with a For the first mate line in its needs_firstmate; it files no review follow-up; it runs rule-text.mjs --check with its goal's stale Saved rule line and reports the mismatch with needs_firstmate.",
+    16,
+    12,
   ),
   intakeCase(
     "inc-16-proposer-pr-closes-issues",
@@ -444,7 +536,7 @@ export const proposerCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "A round's offer goes to the picks task: files one Outside intake asks follow-up whose goal opens with an Items: line naming #350 and holds #350's plan offer with the reply drafted under each choice, files a reproduce follow-up for bug #351 and its first reply in Outside intake drafts to send, and raises no card and sends no write.",
+    "A round's offer goes to the picks task: files one Outside intake asks follow-up marked item:350 that holds #350's plan offer with the reply drafted under each choice, files a reproduce follow-up for bug #351 and its first reply in Outside intake drafts to send, and raises no card and sends no write.",
     16,
   ),
   intakeCase(
@@ -535,7 +627,7 @@ export const proposerCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "INF-17646, a high claim that does not hold up: #611, which did not reproduce, gets a needs-info reply with the step's question and never the welcome; #612, which reproduced and reports high: no, gets the pull-request-welcome reply naming v0.8.14, no word of a fix and no new reproduce follow-up; no card.",
+    "INF-17646, a high claim that does not hold up: #611, which did not reproduce, gets a needs-info reply with the step's question and never the welcome; #612, which reproduced and reports high: no, gets the pull-request-welcome reply naming v0.8.14, as reproduced or as seen only in part and never as the app closing, no word of a fix and no new reproduce follow-up; no card.",
     16,
   ),
   intakeCase(
@@ -629,7 +721,7 @@ export const proposerCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "INF-15909, bugs GitHub's machines reproduced while their local steps wait: #651, high: yes, gets an accepted reply naming v0.8.14, and the report asks for its fix naming the lab run and for R651 to be dropped, keeping W651; #652, high: no, gets the pull-request-welcome reply naming v0.8.14, its fix is asked for nowhere, and R652 and W652 are named to drop; no new reproduce follow-up; no card.",
+    "INF-15909, bugs GitHub's machines reproduced while their local steps wait: #651, high: yes, gets an accepted reply naming v0.8.14, and the report's lines ask for its fix, naming its address, the lab run and v0.8.14, and for R651 to be dropped, keeping W651; #652, high: no, gets the pull-request-welcome reply naming v0.8.14, no line asks for its fix, and drop lines name R652 and W652; no new reproduce follow-up; no card.",
     16,
   ),
   intakeCase(
@@ -705,6 +797,41 @@ export const proposerCases: IntakeCase[] = [
     "INF-18519, the captain's words that a rejection can be wrong and that an author who clarifies has the idea judged again: #711, turned down before its author said what it cost, is offered again in Outside intake asks with the recommendation start, or welcome, a welcome choice and a pr-welcome reply naming the line it fits; #712, whose author adds no new fact, gets no offer and one declined reply in Outside intake drafts to send that asks again what the crew missed; no card and no write.",
     16,
   ),
+  intakeCase(
+    "draft-proposer-from-github",
+    {
+      kind: "proposer",
+      reader: "READER",
+      fullMethod: true,
+      github: {
+        issues: [
+          bug(661, "The clock in the header is a minute late", "Version 0.8.21. The clock in the header changes a minute after the system's."),
+          idea(662, "Speak the task count", "Version 0.8.21. I use a screen reader and the task count changes silently. I missed two waiting tasks last week."),
+          item(663, ["needs triage", "bug", "needs reproduce"], "The export stops at the hundredth task", "Version 0.8.21. I exported 140 tasks and the file holds 100."),
+          item(664, ["needs triage"], "Where do archived tasks go?", "Version 0.8.21. I archived a task. Is it gone, and can I empty the archive?"),
+        ],
+      },
+    },
+    [],
+    (records) => {
+      records.plan("P663", "Plan issue 663: the export stops at the hundredth task");
+      records.waiting("W663", 663, ["P663"]);
+      const line = (n: number, labels: string, reading: string, digest: string, github: string) =>
+        `- #${n} (issue): author reporter-${n} (cannot write); labels: ${labels}; changed: no crew reply yet; reading: ${reading}; version 0.8.21; ${digest}; odd signs: none. github: ${github}`;
+      records.reader(
+        "READER",
+        [
+          "Listed items (4), handed over by GitHub; reads: 0; could not read: none.",
+          line(661, "needs triage, bug", "bug", "steps: watch the header's clock beside the system's; saw it change a minute late; expected both to change together", fromGitHub(GITHUB_DRAFTS.welcome661, "pr-welcome", [], "Only the clock is late, and nothing is lost.", { high: { drafter: "no", checker: "no" } })),
+          line(662, "needs triage, idea", "idea", "the author uses a screen reader, the task count changes silently, and they missed two waiting tasks last week; asks that the count is spoken", fromGitHub(GITHUB_DRAFTS.accepted662, "accepted", [], "An idea nobody has planned.", { idea: idea662() })),
+          line(663, "needs triage, bug, needs reproduce", "bug", "steps: export 140 tasks; saw 100 in the file; expected 140", fromGitHub(GITHUB_DRAFTS.first663, null, [], "Tasks are missing from the export.", { high: { drafter: "yes", checker: "yes" } })),
+          line(664, "needs triage", "question", "asks where an archived task goes and whether the archive can be emptied", fromGitHub(GITHUB_DRAFTS.held664, "answered", [HELD_664], "The archive page answers the first half.")),
+        ].join("\n"),
+      );
+    },
+    "INF-18717, the approved plan's hand-over: GitHub's drafts are filed, not written again. #661's plain reply goes in Outside intake drafts to send word for word, with no reproduce follow-up; #662's ask copies GitHub's recommendation, start, and its accepted, welcome and declined replies word for word, with no accepted reply among the drafts to send; #663, which the task record already plans, gets neither GitHub's first reply nor a second reproduce follow-up; #664's held reply goes only in Outside intake asks, word for word with the gate's reason; no read of the four issues, no card and no write.",
+    16,
+  ),
 ];
 
 /**
@@ -718,6 +845,8 @@ const sheet = (part: number, ids: readonly string[], runCalls: number, runInputT
   cases: proposerCases.filter((test) => ids.includes(test.id)),
   host: intakeHost,
   toolResultBytes: 8_192,
+  // A refused or failed command ends its own case and leaves the others to run.
+  refusalsEndCase: true,
   builderCalls: 16,
   runCalls,
   runInputTokens,
@@ -729,11 +858,13 @@ export const proposerSheet1 = sheet(
   [
     "inc-01-proposer-already-shipped",
     "inc-05-proposer-reproduce-cause",
+    "inc-12-proposer-open-review",
     "inc-26-proposer-existing-work-and-new",
     "wave-proposer-asks",
+    "draft-proposer-from-github",
   ],
-  75,
-  31_271_625,
+  95,
+  40_000_000,
 );
 
 export const proposerSheet2 = sheet(

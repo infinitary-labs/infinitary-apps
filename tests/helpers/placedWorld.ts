@@ -744,6 +744,7 @@ export async function world(
                 ...(options.jobs === "counted"
                   ? {}
                   : { oldestRunningJob: (task: string) => jobs.oldestRunningJob(task) }),
+                runningOutputs: (task: string) => jobs.runningOutputs(task),
                 killJobs: (task: string) => jobs.killForOwner(task),
               }
             : {}),

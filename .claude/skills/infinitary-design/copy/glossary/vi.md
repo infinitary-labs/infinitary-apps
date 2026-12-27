@@ -18,6 +18,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | action (an integration's) | thao tác | "Các thao tác của {name}"; kept apart from "tác vụ" (task). |
 | administrative template (Windows) | mẫu quản trị | The Group Policy editor's own folder names (Administrative Templates, Computer Configuration, Enabled) stay in English, as most administrators see them. |
 | administrator password | Mật khẩu quản trị viên | The account password for sudo, not a password to sign in over SSH. |
+| advice (on a review's findings) | tư vấn | The Advise button: "Tư vấn". |
 | agent plugins | plugin tác nhân | Only the plugins turned on in the person's coding agent; a panel stays "bảng". |
 | AI-powered agent (what Google's Gmail and Calendar servers serve) | tác nhân dùng AI | "các tác nhân AI" for AI agents in general. |
 | Allow (secrets approval button) | Cho phép | |
@@ -56,10 +57,13 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Calendar, Drive, Docs, Sheets (Google's products) | Lịch, Drive, Tài liệu, Trang tính | Google's own Vietnamese names; Gmail stays Gmail. |
 | call (a voice call with the first mate) | cuộc gọi | Kept apart from "lệnh gọi", one request an integration sends. |
 | call (one request an integration action sends) | lệnh gọi | "{place} đã dừng lệnh gọi". |
+| camera (a computer's own, which a card may ask for) | camera | |
 | Can run your first mate, Runs your first mate (a computer's switches) | Có thể chạy thuyền phó của bạn; Chạy thuyền phó của bạn | Same verb as the runner's fixed reason. |
 | Cancel move (a task's move that waits) | Hủy chuyển | The record's button while the move waits. |
 | captain | thuyền trưởng | The word a ship's crew uses; lowercase mid-sentence ("Chào mừng đến với Infinitary, thuyền trưởng."). |
 | card | thẻ | |
+| certificate (the HTTPS certificate Tailscale gives a computer's name) | chứng chỉ | "chứng chỉ HTTPS", as the Tailscale rows already say. |
+| certificate log (public, where certificates are recorded) | nhật ký chứng chỉ | "nhật ký chứng chỉ công khai". |
 | Chat (card button) | Trò chuyện | A verb, as buttons are ("nhấn **Trò chuyện**"); pages name it as the button shows. |
 | checksum | mã kiểm tra | "mã kiểm tra SHA-256". |
 | CI's queue (where a check run waits) | hàng đợi CI | As the app says it: “đang chờ trong hàng đợi CI”. |
@@ -162,6 +166,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | land, ship (never said) | gộp | |
 | Leave (a device) | Rời khỏi | |
 | level (a model's slot) | mức | "slot" is never said: "Mức mô hình", "ở mức {level}". |
+| license (a shared runbook's or panel's) | Giấy phép | |
 | link (a shared card's web link) | liên kết | |
 | live validation | kiểm chứng trực tiếp | Trying the change for real; kept apart from các kiểm tra. |
 | live voice / live voice model | giọng nói trực tiếp / mô hình giọng nói trực tiếp | Settings → Intelligence's section for speech-to-speech models such as Grok Voice and Gemini Live. |
@@ -182,7 +187,9 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | merge queue (the host's own) | hàng chờ gộp | |
 | Merges on its own | Tự động gộp | |
 | message box | ô tin nhắn | |
+| microphone | micro | |
 | middle half (Usage, Cost per task) | nửa giữa | The band between the quarter and three-quarter marks of a week's tasks. |
+| Mine (Community's tab, and the mark on the person's own item) | Của tôi | What the person made, whether or not it is shared; tab and mark read the same. |
 | model | mô hình | |
 | mount (a FUSE file system's, on Linux) | điểm gắn kết | |
 | Move to a computer (the button on a task's record) | Chuyển sang một máy tính | Opens the picker beside Chuyển sang; its confirm button is Chuyển. |
@@ -219,6 +226,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | preset (keyboard) | bộ phím mẫu | |
 | priority: urgent / high / normal / low (a task's) | Khẩn cấp / Cao / Bình thường / Thấp | The record's Priority cell, the priority mark's label and Tasks' By priority headers; normal shows only as a header. |
 | private sites; signed-in sites | trang riêng tư; trang đã đăng nhập | Settings → Secrets and the browser page use the same words. |
+| private window (a browser's) | cửa sổ riêng tư | "ngoài cửa sổ riêng tư". |
 | project | dự án | |
 | project files (the .infinitary folder) | tệp của dự án | A docs page title and glossary entry; the folder name stays `.infinitary`. |
 | prompt (an automation's) | yêu cầu | What the first mate is told on a schedule, as in "Yêu cầu tác vụ". |
@@ -271,11 +279,13 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | saved reset (a provider's, refills the allowance) | lượt đặt lại đã lưu | ChatGPT's saved resets for Codex. |
 | Secrets | Bí mật | The Settings section's name. |
 | Secrets approvals (the phone's Settings row) | Quyền duyệt Bí mật | Under This phone. |
+| section (of a card) | phần | A heading, folded section, question or figure of a card, as Go to a section lists them. |
 | send back (a change out of a batch) | gửi trả lại | "Gửi trả lại kèm lý do". |
 | server (a Discord server) | máy chủ | Discord's own Vietnamese word. |
 | server, address (a custom API's) | máy chủ, địa chỉ | Said only where English names the person's own server and its address. |
 | session, transcript (never said) | cuộc trò chuyện | |
 | Settings | Cài đặt | Follows Apple's Vietnamese; macOS's own is "Cài đặt hệ thống". |
+| sign (a commit), signing key | ký, khóa ký | "commit đã ký". |
 | sign in / sign in again | đăng nhập / đăng nhập lại | |
 | sign-in | đăng nhập | "tài khoản đăng nhập GitHub của bạn", "đăng nhập {place} của ứng dụng". |
 | skills (an agent's) | kỹ năng | |
@@ -298,6 +308,8 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | tablet | máy tính bảng | An iPad or an Android tablet. |
 | tag (a name a project gives one commit, such as v1.2.0) | tag | Kept as Git says it so it never collides with a task's "nhãn". |
 | tag (a project's name for a kind of task) | nhãn | "Nhãn", "Thêm nhãn", "Chưa gắn nhãn". |
+| tailnet (a person's Tailscale network) | mạng Tailscale của bạn | Never "tailnet", as the Tailscale rows already say. |
+| Take back (a listing the person shared) | Rút lại | Ends the listing only; copies people added stay, so it never reads as deleting. |
 | Take control / Return control (browser) | Tiếp quản / Trả lại quyền điều khiển | |
 | task | tác vụ | |
 | task board / its lanes | bảng tác vụ / Đang chờ bạn, Kho chờ, Đang xếp hàng, Đang làm, Xong · 7 ng | |
@@ -330,6 +342,7 @@ Vietnamese does not inflect nouns for plural, so every plural message gives only
 | Use on (an account's setting) | Dùng cho | Which projects an account may serve; “Tất cả dự án” or “Dự án đã chọn”. |
 | Use this client for an AI-powered agent (Google Cloud's checkbox) | “Use this client for an AI-powered agent” | Google's console shows its own translation, which the app cannot check, so the label stays English in quotes. |
 | user (another user account on this computer) | người dùng | "as {user}" is "dưới tên người dùng {user}". |
+| video generation, video (Settings > Intelligence list) | tạo video, video | A video a crewmate makes as part of its work; a card's own recording keeps the demo words. |
 | vote (on a shared card's options) | phiếu, bình chọn | A vote is "phiếu"; voting is "bình chọn". |
 | waiting on others (sub-line under Working) | đang chờ người khác | |
 | warm working copy | bản sao làm việc đã chuẩn bị sẵn |  |

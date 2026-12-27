@@ -11,6 +11,7 @@ import type { ValidationEvidence } from "@shared/liveValidation";
 import type { ModelChoice } from "@shared/modelChoice";
 import type { ModelReason } from "@shared/modelReason";
 import type { Slot } from "@shared/modelSlots";
+import type { KeptPutOff } from "@shared/putOff";
 import type { RepoDelivery } from "@shared/repos";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import type { PolicyRepo, TaskRunsOn } from "@shared/taskPolicies";
@@ -44,6 +45,8 @@ export type TaskProtocolOptions = {
   /** The open card stack: which decision card a task waits on. */
   cards: {
     listOpen(): Card[];
+    /** The cards put off and still kept, which a drop lets go. */
+    listPutOff?(): { card: Card; putOff: KeptPutOff }[];
     answerNoteForTask?(taskId: string): Card | undefined;
     /** The card the views draw in this one's place, a run card listing it (`CardService.shownAs`). */
     shownAs?(cardId: string): string;

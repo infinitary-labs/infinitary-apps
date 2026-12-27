@@ -716,7 +716,10 @@ export function IntegrationsTab() {
   const { codeHosts, connections: others, inbox } = splitIntegrations(view.integrations);
   // The first mate's computer as its group and its rows name it: this computer here, its name on a computer that controls it.
   const homeName = firstMateName ?? m.placeThisComputer();
-  const homeWhere = m.placeOn({ computer: homeName });
+  // This computer takes its own phrase: a language bends it where it leaves a name alone.
+  const homeWhere = firstMateName
+    ? m.placeOn({ computer: firstMateName })
+    : m.placeOnThisComputer();
   const hostNames = [...new Set(codeHosts.map((integration) => integration.name))];
   const githubAddable = view.addable.find((entry) => entry.kind === "github");
 

@@ -39,8 +39,10 @@ export type LabNow = { off: LabOff; week?: Week };
 export type HandoffIndexItem = { number: number; actAt: string | null; file: string | null; reproducedAt?: string };
 /** A read of GitHub by its path and fields, or a whole command. */
 export type GithubRead = { file: string; path: string; fields: string[] } | { file: string; command: string };
+/** What a finished step has to say on an issue; `unanswered` while its hand-off label is on, whatever the crew replied since. */
+export type IssueNews = { number: number; at: string; unanswered?: true };
 /** What only a local round knows, which shares the open issues with GitHub's side. */
-export type LocalSide = { now: number; sends: boolean; news?: { number: number; at: string }[]; waiting?: number[] };
+export type LocalSide = { now: number; sends: boolean; news?: IssueNews[]; waiting?: number[] };
 export type OwedItems = {
   since: string | null;
   listed: number;
@@ -50,6 +52,8 @@ export type OwedItems = {
   /** The listed items with no crew reply. */
   fresh: number[];
   acts: Record<number, string | null>;
+  /** Since when each open item has been owed an answer. */
+  owedSince: Record<number, string>;
 };
 export function loginsToRead(saved: Saved): string[];
 export function owedItems(input: Saved & { since?: string | null; inFlight?: number[]; local?: LocalSide | null; batchSize?: number }): OwedItems;
@@ -58,7 +62,7 @@ export function splitDigests<T extends Pick<OwedItems, "batches" | "acts">>(
   handoff: { run?: number | null; artifact?: number | null; items: HandoffIndexItem[] } | null,
   batchSize?: number,
 ): T & { digests: { run: number; artifact: number; file: string; items: number[] }[] };
-export function labNews(index: HandoffIndexItem[] | null | undefined): { number: number; at: string }[];
+export function labNews(index: HandoffIndexItem[] | null | undefined): IssueNews[];
 export function labLines(lab: LabNow | null | undefined, when: { now: number; firstToday: boolean }): string[];
 export function botCommentsToRead(saved: Saved): number[];
 export function parseSaved(text: string, file?: string): unknown;

@@ -4,7 +4,6 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { UseOnLeftOut, usedOn } from "@shared/accountUseOn";
 import { ANTIGRAVITY_PROVIDER_ID } from "@shared/antigravity";
-import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { WorkInvokeChannel } from "@shared/ipc";
 import { CLAUDE_PROVIDER_ID, CODEX_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
@@ -12,12 +11,9 @@ import type { PlacedSpec } from "@shared/work";
 import { checkMissingLogin } from "../accounts/loginMissing";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
 import { computerSizeStandIn } from "../browser/browserLimit";
-import {
-  accessFlagSettings,
-  readClaudeAccess,
-  resolvePlacedClaudePolicyFixture,
-} from "../claude/claudeAccess";
+import { resolvePlacedClaudePolicyFixture } from "../claude/claudeAccess";
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
+import { claudePersonSetupDeps } from "../claude/claudeNetwork";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
 import { protectedPlaces } from "../files/fileReach";
@@ -35,15 +31,17 @@ import { diskPausesAt } from "../placed/diskPauses";
 import { type AccountPool, AccountSelector } from "../routing/accountRouter";
 import { exaFreeUrl } from "../search/exaSearch";
 import type { SessionBinding, SessionFactories } from "../session/session";
+import { grokVideoStandIns, readStandIns } from "../standIns";
 import { placedLeftovers } from "../tasks/leftoverPrograms";
 import { RESTING_PASS_MS, RestingTaskFiles } from "../tasks/restingTaskFiles";
+import { VideoRequests } from "../video/videoRequests";
 import { sessionCommitName } from "../workspace/commitName";
 import type { ComputerAccounts } from "./accounts";
 import { ComputerBrowsers, type ComputerBrowsersOptions } from "./browsers";
 import { claudeFoldersHere } from "./claudeFolders";
 import { computerForgesDir, computerKnownHosts } from "./forges";
 import type { OwnAccounts } from "./ownAccounts";
-import { PersonalCopy } from "./personalCopy";
+import { followPersonalPolicy, PersonalCopy } from "./personalCopy";
 import type { PlacedTasks } from "./placedTasks";
 import { SessionHost } from "./sessionHost";
 import { PLACED_TOOL_WAIT_MS } from "./toolWait";
@@ -108,7 +106,7 @@ export async function bindHere(
     const here = vault?.list(ANTIGRAVITY_PROVIDER_ID).filter(signedIn) ?? [];
     const account = here.find(({ id }) => allowed(id));
     if (!account && here.length > 0) throw new UseOnLeftOut();
-    if (!account) throw new Error(m.accountsAntigravitySignedOut({ here: HERE.this }));
+    if (!account) throw new Error(m.accountsAntigravitySignedOut({ here: m.placeThisComputer() }));
     return { backend: "antigravity", accountId: account.id };
   }
   const provider =
@@ -251,7 +249,14 @@ export type Conversations = {
  */
 export type ComputerBrowserParts = Pick<
   ComputerBrowsersOptions,
-  "host" | "spawner" | "binDir" | "version" | "lookup" | "installedOnly" | "homeDevice"
+  | "host"
+  | "spawner"
+  | "localDialProcess"
+  | "binDir"
+  | "version"
+  | "lookup"
+  | "installedOnly"
+  | "homeDevice"
 >;
 
 export async function startConversations(options: {
@@ -419,7 +424,12 @@ export async function startConversations(options: {
     // i18n-exempt: a line in this computer's own log, read in English like its others
     log(`could not remove the command output an earlier version left: ${messageOf(error)}`),
   );
+  void tasks.removeClosedProgramStores(log);
   const claudeFolders = claudeFoldersHere(options.dataDir, defaultClaudeConfigDir);
+  const personal = new PersonalCopy(join(options.dataDir, "personal"));
+  const droppingPersonal = options.policy
+    ? followPersonalPolicy(personal, options.policy, log)
+    : undefined;
   const forgeStore = new ForgeSignInStore(computerForgesDir(options.dataDir));
   host = new SessionHost({
     tasks,
@@ -433,7 +443,7 @@ export async function startConversations(options: {
       ),
     secretRunsDir,
     ...(options.commandFolders ? { commandFolders: options.commandFolders } : {}),
-    personal: new PersonalCopy(join(options.dataDir, "personal")),
+    personal,
     ...(options.source ? { source: options.source } : {}),
     ask: options.ask,
     factories: (options.watchFactories ?? ((factories) => factories))({
@@ -504,7 +514,7 @@ export async function startConversations(options: {
             );
         },
         log: (line) => log(`claude: ${line}`),
-        accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        ...claudePersonSetupDeps(),
         ...(options.placedClaudePolicy
           ? { resolveWorkSettings: resolvePlacedClaudePolicyFixture(options.placedClaudePolicy) }
           : {}),
@@ -534,8 +544,16 @@ export async function startConversations(options: {
       allowance: async () => (await options.signedIn?.())?.allowance?.() ?? undefined,
       refusals: new PlanRefusals(),
     },
+    // Its videos likewise, on this computer's own Grok subscriptions (docs/video-generation.md).
+    videos: {
+      accounts: async () => (await options.signedIn?.())?.vault.list(GROK_PROVIDER_ID) ?? [],
+      refusals: new PlanRefusals(),
+      requests: new VideoRequests(options.dataDir),
+      ...grokVideoStandIns(readStandIns(options.packaged ?? false, process.env)),
+    },
     runningJobCount: (task) => jobs.runningJobCount(task),
     oldestRunningJob: (task) => jobs.oldestRunningJob(task),
+    runningOutputs: (task) => jobs.runningOutputs(task),
     killJobs: (task) => jobs.killForOwner(task),
     ...(options.shellGroups ? { shellGroups: options.shellGroups } : {}),
     // A card must respect the same closed places as the files command on this computer.
@@ -587,6 +605,7 @@ export async function startConversations(options: {
     host: held,
     ...(browsers ? { browsers } : {}),
     close: async () => {
+      droppingPersonal?.stop();
       const closing = held.close();
       // Every browser goes with this computer's run, and every key with it,
       // and every job: at once, as a session that does not let go may hold

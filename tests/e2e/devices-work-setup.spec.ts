@@ -16,6 +16,7 @@ import { cardBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 import type { Scenario } from "./mockProvider";
 import { promptInput } from "./prompt";
+import { joinByLink } from "./replacedPage";
 import { DEVICE_SETUP_FACTS_ASK, deviceSetupFacts } from "./scenarios/deviceSetupFacts";
 import { type ServiceManagerStandIn, serviceManagerStandIn } from "./serviceManagerStandIn";
 import { shownCard } from "./stack";
@@ -72,10 +73,7 @@ async function joinWithWorkRefused(scenarios?: Scenario[]) {
   opened.push(air);
 
   const { link } = await pro.page.evaluate(() => window.infinitary.devices.invite({ kind: "mac" }));
-  await air.page.evaluate((text) => {
-    // The window starts over as the other Mac's, so the answer may never come back.
-    void window.infinitary.devices.join(text);
-  }, link);
+  await joinByLink(air.page, link);
   await expect(air.page.locator("[data-remote-control]")).toHaveAttribute(
     "data-remote-control",
     "in-reach",

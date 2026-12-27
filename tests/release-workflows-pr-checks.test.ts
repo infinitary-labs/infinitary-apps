@@ -5,6 +5,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -190,8 +191,14 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     }
     // INF-17455: only the code checks, whose size headroom reads it, also ask
     // for the size's base. That input leaves the batch and the base alone.
-    const { "size-headroom": sized, ...shared }: Record<string, unknown> = { ...base?.with };
+    // INF-19372: they alone read main's files too, so only they download them.
+    const {
+      "size-headroom": sized,
+      "main-files": mainFiles,
+      ...shared
+    }: Record<string, unknown> = { ...base?.with };
     expect(sized).toBe(true);
+    expect(mainFiles).toBe(true);
     expect(ci.jobs["code-checks"]?.steps).toContain(base);
     for (const other of bases.slice(1)) {
       expect(other.uses).toBe(base?.uses);
@@ -435,7 +442,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // INF-2915's plan: the critical path is a step of the build check, so
     // ci.yml calls only journeys.yml, for the journeys the change's chooser
     // lists, windows.yml, for the Windows-only tests it reaches
-    // (INF-16142's fix 3), and the three checks a push starts for its own
+    // (INF-16142's fix 3), and the four checks a push starts for its own
     // files, beside the branch check.
     // INF-17868's stand-ins call workflows that do no work (tests/job-order.test.ts).
     expect(Object.keys(ci.calls).filter((id) => !id.startsWith("job-order"))).toEqual([
@@ -443,6 +450,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       "linux-secrets",
       "share-page",
       "docs-site",
+      "worker-environments",
       "windows-tests",
     ]);
     // Every machine installs from the lockfile before it runs anything but a
@@ -679,8 +687,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
   // being covered by the batch's checks run", except pnpm check (INF-16542's
   // fix 5) and the release notes check (INF-17641): a fix that broke the
   // raw-words ledger, and one whose note was over its limit, each passed and
-  // failed its batch.
-  it("runs only the base step and the code checks' release notes check and pnpm check on a batch's version", () => {
+  // failed its batch. The job order step runs there too, since the batch's own
+  // run starts no stand-in (docs/testing/job-order.md).
+  it("runs only the base step and the code checks' job order step, release notes check and pnpm check on a batch's version", () => {
     const held = "c".repeat(40);
     const checked = ["pnpm install --frozen-lockfile", "pnpm check"];
     const setup = ["pnpm", "setup-node", "Release notes", "node-headers", "electron-download"];
@@ -706,7 +715,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
         id,
       ).toEqual(
         id === "code-checks"
-          ? [...base, ...setup, ...checked]
+          ? [...base, "Find job order changes", ...setup, ...checked]
           : // A batch's run builds no Linux package and starts none of the
             // path-listed checks, so a held batch's fix still asks for both.
             id === "journeys-list"
@@ -726,6 +735,11 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     const checkout = loadCi().jobs["code-checks"]?.steps[1];
     expect(checkout?.name).toBe(BRANCH_CHECKOUT);
     const fetched = interpolated(checkout ?? {}, { github: { event_name: "push" } });
+    const jobOrderStep = loadCi().jobs["code-checks"]?.steps.find(
+      (step) => step.id === "job-order",
+    );
+    const jobOrder = interpolated(jobOrderStep ?? {}, { github: { event_name: "push" } });
+    expect(jobOrder).toContain('git diff --name-only --no-renames "$CHANGE_BASE" HEAD');
     expect(
       ciJobs("push", false, undefined, held, REACH_PARTS_AT_ONCE + 2).map(({ id, runs }) => [
         id,
@@ -741,6 +755,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
           id === "code-checks"
             ? [
                 fetched,
+                jobOrder,
                 'bash scripts/release-notes-change.sh origin/main "$CHANGE_BASE"',
                 ...checked,
               ]
@@ -1248,6 +1263,29 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
     });
     expect(run.stdout).toContain(
       "::notice title=Release notes::This branch does not merge onto origin/main",
+    );
+  });
+
+  it("fails, rather than reading the branch alone, when git cannot write the merge", () => {
+    const { git, commit, step } = scratch();
+    commit({ "lines.txt": "1\n2\n3\n4\n5\n" });
+    // Both sides change lines.txt, so the merge must read its version at the fork.
+    const forked = git("rev-parse", "HEAD:lines.txt");
+    git("checkout", "-q", "-b", "inf/unreadable");
+    commit({ "lines.txt": "branch\n2\n3\n4\n5\n", "release-notes/changes/branch.json": "pages\n" });
+    git("checkout", "-q", "main");
+    commit({ "scripts/release-notes.ts": MAIN_RULES, "lines.txt": "1\n2\n3\n4\nmain\n" });
+    git("checkout", "-q", "inf/unreadable");
+    git("push", "-q", "--all", "origin");
+    // A file the merge could not read, as a refused download of an older file is.
+    rmSync(
+      join(git("rev-parse", "--absolute-git-dir"), "objects", forked.slice(0, 2), forked.slice(2)),
+    );
+    const run = step();
+    expect(run.status).toBe(128);
+    expect(run.stdout).toBe("");
+    expect(run.stderr).toContain(
+      "::error title=Release notes::git merge-tree failed with status 128, so the branch could not be read merged onto main; run the check again.",
     );
   });
 

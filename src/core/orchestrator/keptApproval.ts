@@ -80,6 +80,7 @@ function waitOf(result: SettleOutcome, undecided: boolean): MergeWait {
     case "host-queue":
     case "host-removed":
     case "questions":
+    case "decisions":
       return result.stop;
     default:
       if (result.refusal?.refused === "not-signed-in") return "sign-in";

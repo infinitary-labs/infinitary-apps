@@ -194,6 +194,13 @@ export const cardActionSchema = z.object({
    * it, and a body's script cannot press it.
    */
   critique: z.literal(true).optional(),
+  /**
+   * Advise on a reviewer's own Review finding card (docs/delivery-rigor.md
+   * "Advising on review findings"): the press starts another model's advice
+   * on the findings shown and resolves nothing, on the same terms as
+   * `critique`.
+   */
+  advise: z.literal(true).optional(),
   /** Only the host binds this send to a draft observation; it carries no merge effect. */
   sendDraft: z.string().optional(),
   /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */
@@ -431,10 +438,11 @@ export function isRoutineMergeCard(card: Pick<Card, "author" | "actions">): bool
 }
 
 /**
- * A card that keeps its task open past a merge (INF-2525): an open
- * question of its crewmate's or the first mate's - any card with actions
- * but a merge card, whose pull request the task's changes answer for. The
- * app's own cards never do.
+ * An open question of a task's crewmate or the first mate, which keeps the
+ * task open past a merge (INF-2525) and past an answer on another card: any
+ * card with actions but a merge card, whose pull request the task's changes
+ * answer for. The app's own approval cards are read from the asks they list
+ * (`cardKeepingOpen`, `src/core/orchestrator/keepsOpen.ts`).
  */
 export function keepsTaskOpen(card: Pick<Card, "author" | "actions">): boolean {
   return (
@@ -873,7 +881,10 @@ export const cardSchema = z.strictObject({
    * chrome draws as one quiet chip after the Quick mark's place. `careful`
    * says the author's Infinitary Careful record covers the version on offer,
    * so the chrome asks the captain to confirm a press of Review carefully
-   * before it runs (the button's `care`). Host-computed
+   * before it runs (the button's `care`). `story` names the author's own
+   * story as the body draws it now, in its fold (`TheirStories.draw`): it can
+   * join, change or leave the body under one offer, so a view that keeps a
+   * drawn body by its offer draws it again when this changes. Host-computed
    * on the stage's snapshot from the task's merge review and the app's
    * sign-ins (`pullIsTheirs`), never stored on the row and never an author's.
    */
@@ -883,6 +894,7 @@ export const cardSchema = z.strictObject({
       host: z.string().max(256),
       request: z.enum(["pull", "merge"]),
       careful: z.literal(true).optional(),
+      story: z.string().max(64).optional(),
     })
     .optional(),
   /**
@@ -1041,6 +1053,12 @@ export const cardMutationSchema = z.object({
   /** A closed card's dated note. */
   clarification: z.literal(true).optional(),
   unchanged: z.array(z.string()).optional(),
+  /**
+   * What a line on someone else's card was sent with and did not carry out,
+   * by its field name (title, body, choices, answering): such a write adds
+   * its words alone (`card-mutation-left-out.md`).
+   */
+  leftOut: z.array(z.string()).optional(),
   display: z.enum(["available", "held"]),
   responseId: z.string().optional(),
   refusal: z.string().optional(),
@@ -1149,6 +1167,11 @@ export const pastCardSchema = z.strictObject({
     label: z.string().optional(),
     labelSaid: saidPartSchema.optional(),
     by: z.enum(["captain", "firstmate", "crewmate", "host", "frame"]).optional(),
+    /**
+     * Beside `host-withdrawal`: a story note closed unshown, since its
+     * repository's merge notes were off as its work merged on its own.
+     */
+    quietMerge: z.literal(true).optional(),
   }),
   answers: cardAnswersSchema,
   /** What went with the closing choice besides its words; absent when it sent nothing else. */
@@ -1572,6 +1595,8 @@ export const cardExitPayloadSchema = z.strictObject({
     "duplicate",
   ]),
   note: z.string().max(CARD_OBSERVATION_NOTE_MAX).optional(),
+  /** The host closed a story note unshown (`PastCard.ending.quietMerge`). */
+  quietMerge: z.literal(true).optional(),
   duplicateOf: z.string().optional(),
   display: cardDisplaySchema.optional(),
 });

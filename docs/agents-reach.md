@@ -89,6 +89,8 @@ It runs five steps.
    It runs `pnpm export:corpus --out` into its own temporary folder, reads `manifest.json`'s `rigor.overrides_by_hold`, `rigor.overrides`, `rigor.named_yes_sends_by_hold` and `rigor.metrics.hold_overrides`, and deletes the export.
    It compares each count with the last audit's report, and reads the window's entries in `rigor.overrides` for which tasks passed each hold, by which route, and which overrides replaced one that named the same hold.
    It runs `node scripts/refusal-counts.ts --since <window start>` over the week's crewmate sessions (in both the Claude and Pi formats) to count refused app-tool calls by refusal, with how many were refused again on the retry or read the task record or a file before it, and ranks the ten costliest refusals.
+   It counts each call once: the Claude client's own request records (such as `api-request-blob` lines) repeat calls and answers the conversation already holds, so it skips them.
+   It groups refusals of one limit together whichever field they name, such as a risk reason over 100 characters on any risk dimension, and a refusal naming several such fields joins the same group.
    A crewmate served the app's tools as commands (`docs/axi-commands.md`, "The switch") calls one through its shell or the app's command tool, so the counter reads each bridged command on such a line as a call of the tool its verb calls, and an answer of code `REFUSED` (exit 1) or `VALIDATION_ERROR` (exit 2) as that tool's refusal, in its `error` line's words; the next call of the same verb is its retry, and a help read of the app's commands counts as a read before it, never as the retry.
    A refusal on a line of several commands goes to the command that printed it where the output shows which (the command tool's heads, the line's one call, or a line of commands joined by `;` that exited with the last one's code); otherwise it is counted under the line's tools together, such as `close_card or tasks`.
    The browser's and the other task commands (any other `-axi` program) print refusals in the same shape, so on a line that runs one of them neither the one call nor matching numbers place a refusal.
@@ -99,7 +101,12 @@ It runs five steps.
    The report says how many refusals came through the app's commands.
 5. **The answer.**
    Its card leads with the verdicts it found in code, each with its file, its line and the move it suggests, then the holds the captain's words passed most with the level each suggests, then the ten costliest refusals with their retry and read-before-retry counts, then the counts beside last week's, and what it could not read.
-   It files each verdict in code and each of the ten costliest refusals that leaves out what passes as a follow-up, after searching the tasks for one already filed, so the first mate decides on it with the report.
+   It files each verdict in code and each of the ten costliest refusals that leaves out what passes as a follow-up,
+   after searching the tasks for one already filed,
+   at the priority `docs/task-graph.md`,
+   "A filing's priority",
+   gives it,
+   so the report wakes the first mate for a high one and a normal one waits in the backlog.
 
 ## The story end to end
 
@@ -123,6 +130,7 @@ One with no project runs in an empty folder of its own, `crewmates/<taskId>/read
   It leaves out find, which runs its own search program unasked, and stages no runbook or personal skills, which sit outside the working copy.
   Claude serves only Read, Grep and Glob, and a gate before each call refuses a path outside the working copy (`claudeFenceHook`); no skill is staged, since a plugin can bring hooks and servers of its own.
   A path's links are followed before the check, and a `~` path is refused whole (`outsideWorkingCopy`, `src/core/session/fencedReads.ts`).
+  The project instructions and skills it opens with come from inside the working copy too, as every crewmate's do (`docs/delivery-rigor.md`, "Why instruction first").
 - None of the app's shell commands reach it, so it has no browser, and it gets no task reads, no record queries, no knowledge, no programs and no workflow logs or artifacts: those would bring outside words in unfenced, or reach past its project.
   It is told so, and asks the first mate with `needs_firstmate` for each of the captain's facts it needs before asking the captain; the report wake carries the first mate's half (`READER_FACTS_WORDS`, `src/core/orchestrator/reportWakes.ts`): search saved knowledge, start a read-only crewmate on a project that may hold the rest, and steer the reader with each fact found, with its value and where, or not found.
   Only facts not found, and what only the captain can confirm, reach its card.
@@ -188,8 +196,17 @@ What it says reaches the first mate between `reader-data` marks (`src/core/orche
   An automation run's card counts whole as a reader's card (`readerWroteCard`), so its words, answers, thread lines and the replies typed under it are marked the same way.
   A reader's row leaves its body once answered, at the tightest fold and on a restart, while the card keeps that row's words.
   A message that no longer reads as written from its thread line, or whose card or line the record no longer holds, is marked whole, and so is its summary when it names a note rather than the captain's first line; a start cut from such a reply, in the first mate's thread activity or the open-work list, is marked whole after the cut, so no cut splits a mark.
+  A `text` search's snippet of such a message is a cut that no longer tells the card's words from the captain's,
+  so it is marked whole when the timeline would mark any of the message's words,
+  by the same rule (`askHoldsReaderWords`).
 - A card's saved words are marked the same way on every read: the fence is a keyed digest under a secret the process draws once (`readerSavedAnswer`), so the context, which sends only what changed, leaves an unchanged reader card out, and the by-key read still shows a body its newest card and closing choice share once.
 - Its report refuses `recovery_ways`, `work_wait`, `result` and `check_back`, and a reader takes no `result_schema`: each is free text the host would pass on unmarked, so what it would say goes in the report's own words.
+- Its `file_followup` refuses `priority` high,
+  and the host keeps each of its follow-ups at normal,
+  `blocks_me` included,
+  since a stranger's words may be behind it;
+  the first mate reads each one with its report instead (`docs/task-graph.md`,
+  "A filing's priority").
 
 The marks and their reminders speak to agents, so the captain's screens show the reader's words alone.
 Every read the home serves them - the board and its pushes, a key lookup, a search and the record with its Activity and timeline, which the Mac, both phones, other computers and the captain's `infinitary-axi` draw - takes the `reader-data` marks and reminders out (`withoutReaderMarksIn`, `withoutFences` in `src/shared/outsideData.ts`), while the saved record and every agent read keep them.

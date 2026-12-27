@@ -11,7 +11,8 @@ import {
   journeyReach,
   readAndroidPartTimes,
 } from "./android-test-plan.ts";
-import { androidSource, androidWordsFile, androidWordsReach } from "./android-words.ts";
+import { ANDROID_CATALOG, androidSource, androidWordsFile, androidWordsReach } from "./android-words.ts";
+import { catalogHosts, HOST_MODULES } from "./phone-card-modules.ts";
 import { commentOnly } from "./source-comments.ts";
 
 /**
@@ -64,10 +65,13 @@ function wordsReached(from: string, paths: readonly string[]): Map<string, strin
   } catch {
     return placed;
   }
+  let hostModules: Record<string, string[]> | undefined;
+  try { hostModules = JSON.parse(read(HOST_MODULES) ?? "null") ?? undefined; } catch { /* The catalog file keeps its own reach. */ }
+  const hosts = catalogHosts(ANDROID_CATALOG, hostModules, read);
   for (const path of changed) {
     let diff: string | undefined;
     try { diff = git("diff", "-U0", "--no-renames", from, "HEAD", "--", path); } catch { /* It keeps its own reach. */ }
-    const reach = androidWordsReach(diff, read(path), sources, path);
+    const reach = androidWordsReach(diff, read(path), sources, path, hosts);
     if (reach) placed.set(path, reach);
   }
   return placed;

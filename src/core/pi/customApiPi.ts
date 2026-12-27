@@ -2,7 +2,6 @@ import {
   type AssistantMessage,
   type AssistantMessageEvent,
   calculateCost,
-  getCurrentTools,
   getSupportedThinkingLevels,
   isContextOverflow,
   isRecoverableLength,
@@ -24,6 +23,7 @@ import {
   isCustomCallId,
 } from "./customApiProtocol";
 import type { CustomApiTransport } from "./customApiTransport";
+import { assertUnofferedToolBound } from "./customApiUnofferedTool";
 import { rememberCustomEffort, type WireEffort, wireEffort } from "./piCardWriter";
 import {
   readReportedCounts,
@@ -249,7 +249,6 @@ function enforcePolicy(input: CustomGeneration, payload: unknown): Record<string
 function validateReply(message: AssistantMessage, input: CustomGeneration): void {
   if (!["stop", "toolUse", "length"].includes(message.stopReason))
     throw new CustomApiError("incompatible");
-  const tools = getCurrentTools(input.context.messages);
   const calls = message.content.filter((block) => block.type === "toolCall");
   for (const call of calls) {
     if (
@@ -258,7 +257,6 @@ function validateReply(message: AssistantMessage, input: CustomGeneration): void
       // send back only the part before it.
       (input.protocol === "openai-responses" && call.id.split("|").length > 2) ||
       !customToolName.test(call.name) ||
-      !tools.some((tool) => tool.name === call.name) ||
       !call.arguments ||
       typeof call.arguments !== "object" ||
       Array.isArray(call.arguments)
@@ -278,6 +276,7 @@ function validateReply(message: AssistantMessage, input: CustomGeneration): void
     new Set(calls.map((call) => call.id)).size !== calls.length
   )
     throw new CustomApiError("incompatible");
+  assertUnofferedToolBound(message, input);
 }
 
 function record(value: unknown): Record<string, unknown> {

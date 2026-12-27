@@ -13,6 +13,7 @@ import {
 } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import type { AddedItem } from "@shared/addedItems";
 import { projectHoldsFile } from "@shared/fileNamePatterns";
 import { HEARTBEAT_RULE_ID, HEARTBEAT_WAKE } from "@shared/heartbeat";
 import * as m from "@shared/i18n/messages.generated";
@@ -147,6 +148,7 @@ export const BUILTIN_RUNBOOK_ORDER = [
   "bring-secrets",
   "from-firstmate",
   "feedback",
+  "share",
   "architecture",
   "formal-verification",
 ] as const;
@@ -242,6 +244,15 @@ export class Runbooks {
      * row offers only Remove.
      */
     private readonly blocked: (computer?: ManagedPolicy) => ReadonlySet<string> = () => new Set(),
+    /**
+     * What the record of added runbooks says of each: the ids a harmful
+     * withdrawal stopped, which serve nowhere as a blocked one does, and what
+     * its row shows (docs/personal-panels.md, "Updates and withdrawals").
+     */
+    private readonly added: {
+      stopped: () => ReadonlySet<string>;
+      view: (id: string) => AddedItem | undefined;
+    } = { stopped: () => new Set(), view: () => undefined },
   ) {
     this.bundled = readdirSync(root)
       .sort()
@@ -306,6 +317,14 @@ export class Runbooks {
   /** The administrator's policy changed: what serves may have changed with it. */
   policyChanged(): void {
     this.changed();
+  }
+  /** An added runbook was stopped or turned back on. */
+  servingChanged(): void {
+    this.changed();
+  }
+  /** Every added runbook kept from serving, by a policy or by a harmful withdrawal. */
+  private unserved(computer?: ManagedPolicy): ReadonlySet<string> {
+    return new Set([...this.blocked(computer), ...this.added.stopped()]);
   }
   private changed(): void {
     for (const listener of this.listeners) listener();
@@ -590,6 +609,11 @@ export class Runbooks {
     const sourceBlocked = this.blocked();
     const locks = this.locks();
     const replaced = this.replacedByLock(entries);
+    // An unreadable folder's row keeps its Remove, by the id its folder bears.
+    const added = (id: string) => {
+      const view = this.added.view(id);
+      return view ? { added: view } : {};
+    };
     return [
       ...entries.map(({ manifest, dir, source }) => ({
         id: manifest.id,
@@ -613,8 +637,12 @@ export class Runbooks {
               })),
             }
           : {}),
+        ...(source === "installed" ? added(manifest.id) : {}),
       })),
-      ...unreadable,
+      ...unreadable.map((book) => ({
+        ...book,
+        ...(book.source === "installed" ? added(book.name) : {}),
+      })),
       ...(this.projects?.views(this.repositoryAllowed()) ?? []),
     ];
   }
@@ -661,6 +689,8 @@ export class Runbooks {
       throw new PolicyLocked("disablePersonalResources", m.settingsRunbooksPersonalPolicy());
     if (enabled && entry.source === "installed" && this.blocked().has(id))
       throw new PolicyLocked("allowedInstallSources", m.settingsRunbooksBlockedPolicy());
+    if (enabled && entry.source === "installed" && this.added.stopped().has(id))
+      throw new Error(m.settingsAddedStopped());
     const before = this.settings.getRunbookStates();
     const states = { ...before, [id]: enabled };
     if (enabled && entry.manifest.replaces) states[entry.manifest.replaces] = false;
@@ -715,7 +745,7 @@ export class Runbooks {
     entries: Entry[],
     personal = this.personalAllowed(),
     locks = this.locks(),
-    blocked = this.blocked(),
+    blocked = this.unserved(),
   ): Map<string, Entry> {
     const kept = new Map<string, Entry>();
     for (const entry of entries) {
@@ -740,7 +770,7 @@ export class Runbooks {
   private servedStates(entries: Entry[], serving: CrewServing = {}): Record<string, boolean> {
     const locks = this.servingLocks(serving);
     const allowed = serving.personal !== false && this.personalAllowed();
-    const blocked = this.blocked(serving.computer);
+    const blocked = this.unserved(serving.computer);
     const states = { ...this.settings.getRunbookStates(), ...locks };
     const kept = this.replacedByLock(entries, allowed, locks, blocked);
     for (const replaced of kept.keys()) states[replaced] = false;
@@ -792,7 +822,7 @@ export class Runbooks {
     const personal = serving.personal !== false && this.personalAllowed();
     return (
       !Object.hasOwn(locks, id) &&
-      !this.replacedByLock(this.entries, personal, locks, this.blocked(serving.computer)).has(id)
+      !this.replacedByLock(this.entries, personal, locks, this.unserved(serving.computer)).has(id)
     );
   }
   /**
@@ -1002,6 +1032,8 @@ export class Runbooks {
    * (docs/runbooks.md, "Reading a runbook's crew part"): its served
    * first-mate section is only half of what the runbook says. Read by id or
    * name whether it is on or off, since a question may be about turning it on.
+   * One stopped as harmful answers none of its text: it serves nothing until
+   * its owner turns it back on.
    */
   crewPart(name: string): RunbookCrewPart {
     const fromProject = this.projects?.folderOf(name.trim());
@@ -1037,6 +1069,11 @@ export class Runbooks {
         `No runbook "${name}". Runbooks: ${entries.map(({ manifest }) => `${manifest.name} (${manifest.id})`).join(", ")}.`,
       );
     const { manifest } = entry;
+    if (entry.source === "installed" && this.added.stopped().has(manifest.id))
+      throw new Error(
+        // i18n-exempt: answered to the first mate's read, a model, never shown
+        `${manifest.name} is stopped: it was withdrawn from Community as harmful, so none of its text is read until its owner turns it back on in Settings, Runbooks.`,
+      );
     const states = this.servedStates(entries);
     return {
       id: manifest.id,

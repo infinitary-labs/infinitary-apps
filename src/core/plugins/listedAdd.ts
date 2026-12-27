@@ -1,5 +1,5 @@
+import type { AddedListing } from "@shared/addedItems";
 import { type Said, said } from "@shared/i18n/said";
-import type { AddedListing } from "@shared/listings";
 import type { ListedVersion, NotListed } from "./listingIndex";
 
 /**

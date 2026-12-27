@@ -9,8 +9,10 @@ import {
 import { type AddressInfo, isIP, connect as netConnect, type Socket } from "node:net";
 import { type Duplex, pipeline } from "node:stream";
 import { settingFrom } from "@shared/envSettings";
+import type { HostChildSpawner } from "../host";
 import { type AddressKind, addressKind, neverReachable } from "./addresses";
 import { isLoopbackHost } from "./destinations";
+import { LocalDials } from "./localDials";
 
 /**
  * A task browser's connection guard (docs/task-browser.md, "Where a page
@@ -37,7 +39,9 @@ import { isLoopbackHost } from "./destinations";
  * An engine that cannot keep this Mac's loopback off its proxy for every
  * connection (Google Chrome's websockets, docs/task-browser.md, "Installed browser engines") sends loopback here too: the guard carries it
  * to this Mac only for a host and port its browser registered (`local`),
- * never through a name server, and refuses every other as this Mac's.
+ * never through a name server, and refuses every other as this Mac's. A
+ * helper process holds that connection (`localDials`), so a crewmate that
+ * stops every process on its server's port never stops the app.
  *
  * It listens on loopback alone, only while its browser is open, and answers
  * only that browser: the session signs in with a secret made for this one
@@ -99,6 +103,11 @@ export type ConnectionGuardOptions = {
    * absent. Such a request reaches the name's public answers alone.
    */
   insecure?: (host: string, port: number) => boolean;
+  /**
+   * Starts the process that holds each connection to this Mac's own servers
+   * (./localDials.ts); absent, as in a test, the guard dials them itself.
+   */
+  localDialProcess?: HostChildSpawner;
   /** Opens the socket to a checked address; a test stands in its own. */
   connect?: (address: string, port: number) => Duplex;
   /** How long one address may take to answer before the next is tried. */
@@ -205,6 +214,8 @@ export async function startConnectionGuard(
   const expected = Buffer.from(
     `Basic ${Buffer.from(`${username}:${password}`).toString("base64")}`,
   );
+  const localDials =
+    options.localDialProcess && new LocalDials(options.localDialProcess, connectMs);
   const sockets = new Set<Duplex>();
   /** Each connection to a listed name, by that name, so a Remove ends it. */
   const byListing = new Map<Duplex, string>();
@@ -269,6 +280,19 @@ export async function startConnectionGuard(
     return { noRoute: addresses.length > 0 && !routed };
   };
 
+  /** The first of this Mac's loopback addresses that answers, through the helper process where there is one. */
+  const reachLocal = async (addresses: string[], port: number): Promise<Duplex | undefined> => {
+    if (!localDials) return (await reach(addresses, port)).upstream;
+    for (const address of addresses) {
+      const upstream = await localDials.dial(address, port);
+      if (!upstream) continue;
+      track(upstream);
+      if (!closed) return upstream;
+      upstream.destroy();
+    }
+    return undefined;
+  };
+
   /**
    * A host on this Mac's loopback: dialed on loopback alone, never resolved,
    * and only when its browser registered it.
@@ -283,7 +307,7 @@ export async function startConnectionGuard(
     if (options.local?.(written, port) !== true) {
       return { ok: false, refusal: { host, kind: "private", answers } };
     }
-    const { upstream } = await reach(addresses, port);
+    const upstream = await reachLocal(addresses, port);
     if (upstream) return { ok: true, upstream };
     return closed ? { ok: false } : { ok: false, refusal: { host, kind: "unreachable", answers } };
   };
@@ -506,6 +530,7 @@ export async function startConnectionGuard(
       if (closed) return;
       closed = true;
       server.close();
+      localDials?.close();
       for (const socket of sockets) socket.destroy();
       sockets.clear();
     },

@@ -56,7 +56,7 @@ O filtro de projeto no alto da janela a concentra em um projeto.
 Você pode escolher a quais projetos cada painel pertence, para que o filtro tire os outros painéis do caminho.
 
 1. Abra **Ajustes** e depois **Painéis**.
-2. Clique em **Projetos** na linha de um painel, ou pressione P na linha.
+2. Abra o menu **⋯** no fim da linha de um painel e escolha **Projetos**, ou pressione P na linha.
 3. Escolha **Projetos escolhidos** e marque os projetos do painel.
    Busque pelo nome ou pela chave de um projeto, ou use **Escolher todos os mostrados**.
 4. Clique em **Salvar**.
@@ -75,7 +75,7 @@ Você pode remover um painel que pediu, ou um que adicionou.
 - **Nas barras laterais.**
   Arraste o cabeçalho do painel até a caixa **Solte aqui para remover** que aparece acima da caixa de mensagem, e solte.
 - **Nos ajustes.**
-  Abra **Ajustes**, depois **Painéis**, e clique no botão de lixeira no fim da linha do painel.
+  Abra **Ajustes**, depois **Painéis**, e escolha **Remover** no menu **⋯** no fim da linha do painel.
 - **Com o teclado.**
   Pressione ⌫ na seta do cabeçalho do painel, ou na linha dele em **Ajustes**, **Painéis**.
 
@@ -99,7 +99,7 @@ Você pode pedir um painel só seu.
 Diga ao seu imediato o que ele deve mostrar, como “Crie um painel que mostre o tempo em Tóquio”.
 Um tripulante o cria com as próprias peças do app, então ele fica com a mesma cara do resto do Infinitary.
 
-Talvez alguém já tenha feito: peça ao seu imediato para procurar entre os painéis que as pessoas compartilham.
+Talvez alguém já tenha feito: veja os painéis que as pessoas compartilham em Ajustes → **Comunidade**, ou peça ao seu imediato para procurar por você.
 O cartão de um deles diz a conta do GitHub do autor e o que o painel lê, e nada é adicionado até você pressionar **Adicionar**.
 
 Depois que sua tripulação termina três tarefas, uma caixa vazia **Crie seu próprio painel** aparece no alto da barra lateral esquerda.
@@ -115,6 +115,22 @@ Um campo de um painel que você pediu envia pelo teclado.
 Em um campo de uma linha, pressione Enter.
 Em uma caixa de várias linhas, Enter adiciona uma linha, e ⌘Enter (Ctrl+Enter no Linux e no Windows) envia.
 Se um painel feito antes não envia assim, peça ao seu imediato que o atualize.
+
+## Atualizar ou remover o que você adicionou {#update-or-remove-what-you-added}
+
+Um painel que você adicionou aparece em **Adicionados**, em **Ajustes**, **Painéis**, e um manual que você adicionou tem a própria linha em **Ajustes**, **Manuais**.
+Cada linha diz o autor, de onde veio e a versão, com **Remover**.
+
+O Infinitary verifica uma vez por dia se há versões mais novas do que você adicionou da lista pública.
+Quando há uma, Atividade diz isso uma vez, e a linha mostra **Atualizar**.
+Nada é atualizado até você pressionar ou pedir ao seu imediato.
+
+- A atualização de um manual mostra um cartão com cada arquivo alterado antes e depois, e **Atualizar** traz a versão nova.
+- A atualização de um painel entra na hora quando o que ele pode ler e fazer não muda, e, se não, pergunta antes em um cartão.
+
+Se algo que você adicionou for retirado como nocivo, sua cópia para, e um cartão diz por quê.
+Ela não faz nada até você escolher: **Remover** apaga a cópia com os dados salvos dela, e **Ativar de novo** volta a usar sua cópia, sem mudanças.
+Se o autor o retirar, ou se ele sumir do repositório do autor, a linha diz isso, e sua cópia continua funcionando.
 
 ## Arquivos que um painel mostra {#files-a-panel-shows}
 

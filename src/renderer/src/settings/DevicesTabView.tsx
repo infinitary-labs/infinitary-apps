@@ -12,7 +12,7 @@ import * as m from "@shared/i18n/messages.generated";
 import type { RemoteKind } from "@shared/remoteAccess";
 import { remoteAllowsLine } from "@shared/remoteAccessWords";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { MacPrompt } from "../devices/MacPrompt";
+import { MacPrompt, MacQuestions } from "../devices/MacPrompt";
 import { addOpen, RemoteAllowsNotice } from "./remoteAllows";
 import "../accounts/connectChips.css";
 import { useShellStore } from "../app/store";
@@ -50,6 +50,7 @@ import { TakeoverAddresses } from "./TakeoverAddresses";
 import { WorkHoursLine } from "./WorkHoursLine";
 import "./devices.css";
 import { AddedAddresses } from "./AddedAddresses";
+import { BrowsersSection } from "./BrowsersSection";
 import type { DevicesTabViewProps } from "./devicesState";
 import { thisFacts, useOwnComputerNames } from "./ownComputerNames";
 import { SECTION_GAP, SectionLabel, SettingError } from "./settingRows";
@@ -330,6 +331,7 @@ export function DevicesTabView(
         {here(devicesIntro(fromAView))}
       </div>
       <MacPrompt />
+      <MacQuestions />
       <DeviceTopology
         home={home}
         peers={peers}
@@ -584,6 +586,7 @@ export function DevicesTabView(
         {props.passwording && <PasswordQuestion question={props.passwording} {...props} />}
         {props.leaving && <LeaveQuestion question={props.leaving} {...props} />}
       </div>
+      <BrowsersSection fromAView={fromAView} />
     </div>
   );
 }

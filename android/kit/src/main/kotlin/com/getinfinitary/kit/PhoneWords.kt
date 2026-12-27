@@ -144,6 +144,21 @@ object PhoneWords {
     }
 
     /**
+     * The parts of a row the app joins in one text from a name and its own words, such as a file's name and how much of
+     * it arrived, as pieces that each keep a style of their own and joined are the row (the iPhone's `PhoneWords.row`).
+     *
+     * In a language read right to left, a row that holds any of its letters is led by a right-to-left mark and each part
+     * is set apart, so a text that takes its direction from its first letter lays the parts in the language's order
+     * and a Latin name keeps its own. A row all in Latin letters stays as it is, reading left to right as on the desktop.
+     */
+    fun row(parts: List<String>, between: String = " · "): List<String> {
+        val turns = words().rightToLeft && parts.any { part -> part.any { readsRightToLeft(it.code) == true } }
+        return parts.mapIndexed { at, part ->
+            (if (at == 0) (if (turns) "\u200F" else "") else between) + (if (turns) apart(part) else part)
+        }
+    }
+
+    /**
      * Words led by a capital, as a heading reads the Mac's lowercase name of a group: its first letter in upper case,
      * and unchanged in a script with no case.
      */

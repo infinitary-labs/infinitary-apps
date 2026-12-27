@@ -70,6 +70,77 @@ describe("a repair's answer to its project's held batch", () => {
     ]);
   });
 
+  // Intent: a bug being fixed: a repair whose story was confirmed before a long pass let its
+  // declaration in was told that the run starts once the story is confirmed, and none started
+  // (docs/forge.md, "A held batch"). Its tools' answers now say what the batch does with it.
+  it("runs the held batch's checks with a fix confirmed before it was declared, and says that it needs no second confirmation", async () => {
+    const at = await held({ fixOnHeld: true });
+    const version = at.forge.batchHead;
+    at.prepare();
+    expect(await at.service.publication.open(TASK, { title: STORY.title, presentation: 1 })).toBe(
+      BATCH_OPEN_WORDS.confirmed(BRANCH),
+    );
+    await at.pass();
+    expect(at.forge.batchHead).toBe(version);
+
+    expect(await at.service.checkTool.checkForCrew(TASK, { batch: { fix: true, evidence } })).toBe(
+      BATCH_DECLARATION_WORDS.fixConfirmed({ version: HEAD }),
+    );
+    await at.pass();
+
+    const run = repairTrialOf(at.batches.record(REPO));
+    expect(run).toMatchObject({ task: TASK, version: HEAD });
+    expect(at.forge.batchHead).toBe(run?.head);
+    expect(at.open()).toMatchObject({ head: version, hold: { head: version } });
+  });
+
+  it("runs the checks without a change sent back beside a fix confirmed before it was declared", async () => {
+    const at = await held({ fixOnHeld: true });
+    await at.confirmed();
+    const sendBack = [{ task: "parser01", reason: "its date test fails on the batch's version" }];
+    expect(
+      await at.service.checkTool.checkForCrew(TASK, { batch: { fix: true, sendBack, evidence } }),
+    ).toBe(BATCH_DECLARATION_WORDS.fixAndSentBack(1, { version: HEAD }));
+    await at.pass();
+
+    expect(repairTrialOf(at.batches.record(REPO))?.members.map((member) => member.taskId)).toEqual([
+      "export02",
+      "legend03",
+      TASK,
+    ]);
+  });
+
+  // Intent: the same bug's other half, "the repair hears why at once" when no run starts: the
+  // batch's repair that confirms before it declares, through either tool that confirms a story,
+  // and one that declares a version the batch has already found cannot be the run.
+  it("tells the batch's repair in its tools' answers why its confirmed version starts no run", async () => {
+    const at = await held();
+    const version = at.forge.batchHead;
+    expect(await at.batches.markRepair(REPO, TASK)).toBeUndefined();
+    at.prepare();
+    vi.spyOn(at.service.publication, "presentationHead").mockResolvedValue(HEAD);
+    vi.spyOn(at.service.publication, "presentationBranch").mockResolvedValue(BRANCH);
+    const undeclared = BATCH_OPEN_WORDS.noRun(BATCH_WORDS.trialBlocked.undeclared);
+
+    expect(await at.service.mergeCard.walk(TASK)).toMatchObject({
+      did: [`${MERGE_CARD_WORDS.batchConfirmed(BRANCH)} ${undeclared}`],
+    });
+    expect(await at.service.publication.open(TASK, { title: STORY.title, presentation: 1 })).toBe(
+      `${BATCH_OPEN_WORDS.confirmed(BRANCH)}\n\n${undeclared}`,
+    );
+
+    // Here the fix's branch does not build on the held version, which the declaration's run finds.
+    await at.service.checkTool.checkForCrew(TASK, { batch: { fix: true, evidence } });
+    await at.pass();
+    expect(repairTrialOf(at.batches.record(REPO))).toBeUndefined();
+    expect(await at.service.checkTool.checkForCrew(TASK, { batch: { fix: true, evidence } })).toBe(
+      BATCH_DECLARATION_WORDS.fixConfirmed({
+        version: HEAD,
+        noRun: BATCH_WORDS.trialOffHeld(version),
+      }),
+    );
+  });
+
   // Intent: INF-8414's approved plan, the captain's "avoid having a repair itself run the full
   // check run": a Careful fix confirms its story on the batch route before its proof is
   // accepted, so the batch's run with it starts beside the proof, and the same story's words

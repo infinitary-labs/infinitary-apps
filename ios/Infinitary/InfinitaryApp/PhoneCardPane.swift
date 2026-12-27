@@ -1,22 +1,6 @@
 import InfinitaryKit
 import SwiftUI
 
-/// What a call's voice reaches on the shown card's own pane: its scroller and its minus (`PhoneCards.voiceMove`). Only
-/// the shown pane fills it, naming its card, so a move never reaches a card beside the shown one.
-@MainActor final class PhoneVoiceHooks {
-    var card: String?
-    var scroll: ((Int) -> Bool)?
-    var putAside: (() -> Void)?
-}
-
-/// Where the card's scroller stands, in its content offset's terms, for a voice move that scrolls it.
-struct PhoneVoiceScroll: Equatable {
-    var offset: CGFloat = 0
-    var top: CGFloat = 0
-    var end: CGFloat = 0
-    var room: CGFloat = 0
-}
-
 /// `ScrollGeometry.containerSize` leaves out the content insets, the end zone's bottom margin included, so none of these
 /// takes an inset off it again: counted twice, the end of the words read as a whole end zone away and never came.
 extension ScrollGeometry {
@@ -46,10 +30,15 @@ struct PhoneCardPane: View {
     let onRead: () -> Void
     let onHide: () -> Void
     let onSent: () -> Void
+    /// Where the row places the card. The deck's cards read their desk instead, which changes under a pane without handing
+    /// it anything new.
+    struct Placed: Equatable { var shown: Bool; var visible: Bool }
+    let placed: Placed
+    let inDeck: Bool
     /// INF-3110: the card the row shows; a card beside it is drawn ahead and takes no touches, keys or focus.
-    let shown: Bool
+    var shown: Bool { inDeck ? desk.onTop : placed.shown }
     /// The card is shown, settled and on screen: a card drawn behind another tab or sliding past is not yet read.
-    let visible: Bool
+    var visible: Bool { inDeck ? desk.onTop && desk.read : placed.visible }
     let replyLeaves: Bool
     let row: PhoneCardRow
     let onTask: (String) -> Void
@@ -175,13 +164,13 @@ struct PhoneCardPane: View {
     enum CardSide { case face, back }
 
     init(card: PhoneCard, session: ReadOnlySession, bodies: PhoneCardBodies?, desk: PhoneCardDesk,
-         onSeen: @escaping () -> Void, onRead: @escaping () -> Void, onHide: @escaping () -> Void, onSent: @escaping () -> Void, shown: Bool, visible: Bool, replyLeaves: Bool,
+         onSeen: @escaping () -> Void, onRead: @escaping () -> Void, onHide: @escaping () -> Void, onSent: @escaping () -> Void, placed: Placed, inDeck: Bool = false, replyLeaves: Bool,
          row: PhoneCardRow, onTask: @escaping (String) -> Void, onCrewmate: @escaping (String, String) -> Void,
          onDraft: @escaping (String) -> Void,
          deckBridge: PhoneDeckBridge? = nil, voice: PhoneVoiceHooks? = nil) {
         self.card = card; self.session = session; self.desk = desk
         self.onSeen = onSeen; self.onRead = onRead; self.onHide = onHide; self.onSent = onSent
-        self.shown = shown; self.visible = visible; self.replyLeaves = replyLeaves
+        self.placed = placed; self.inDeck = inDeck; self.replyLeaves = replyLeaves
         self.row = row; self.onTask = onTask; self.onCrewmate = onCrewmate; self.onDraft = onDraft
         self.bodies = bodies
         self.deckBridge = deckBridge
@@ -225,8 +214,8 @@ struct PhoneCardPane: View {
             + Array(thread[split...])
     }
     var messages: [PhoneJSON] { Self.messages(card, session) }
-    /// What the face draws; a revision that changes it gives the card a new offer.
-    var offer: String { card.offerID ?? card.body }
+    /// What the face draws; a revision that changes it gives the card another one.
+    var offer: String { card.faceID }
     /// INF-2565, the captain: "at most we should show an indicator near the "< card" button to show there's an update".
     var updatedBehind: Bool { showsBack && side.faceOffer != nil && side.faceOffer != offer }
     var reachable: Bool { session.contact == "in-reach" }
@@ -282,7 +271,7 @@ struct PhoneCardPane: View {
     /// INF-6136's share, pinned most long cards on an upright iPhone once the head shrank to its one-line bar. One share
     /// covers every device and orientation because it reads the stage's own room, never which device this is.
     static let pinShare: CGFloat = 0.25
-    @State var pinsFrame = true
+    var pinsFrame: Bool { desk.pinsFrame }
     /// The stage, bar and foot heights at which the frame changed its shape.
     @State var shapedAt: Set<[CGFloat]> = []
 
@@ -292,14 +281,15 @@ struct PhoneCardPane: View {
     /// INF-1524: the reply field (and INF-6136 a secret ask's) sits in the pinned foot; moving the foot makes a new field,
     /// so the keyboard its focus raises, which shortens the stage, never reshapes the frame; the shape settles once it closes.
     func shapeFrame() {
-        guard paneHeight > 0, replyFocus == nil, secretFocus == nil, pick == nil else { return }
+        // A pane still being built has not measured its foot, which would read as one that fits.
+        guard desk.built == .whole, paneHeight > 0, replyFocus == nil, secretFocus == nil, pick == nil else { return }
         let pins = barHeight + footHeight <= paneHeight * Self.pinShare
         let measured = [paneHeight, barHeight, footHeight].map { $0.rounded() }
         guard pins != pinsFrame, !shapedAt.contains(measured) else { return }
         shapedAt.insert(measured)
         var moved = Transaction()
         moved.disablesAnimations = true
-        withTransaction(moved) { pinsFrame = pins }
+        withTransaction(moved) { desk.pinsFrame = pins }
     }
 
     /// INF-6136: the bar stays on an upright phone or with the choices at the foot; else the whole card scrolls (docs/ios.md).
@@ -384,7 +374,7 @@ struct PhoneCardPane: View {
         }
         // INF-3460: a body the row kept loaded beside the shown card has drawn already, so a card opened from the count's
         // menu shows drawn and its first drawing never comes to mark it read.
-        .onAppear { connectHost(); if let facts = host.facts { showFacts(facts) }; markSeen() }
+        .onAppear { PhoneDraws.drew("made"); connectHost(); if let facts = host.facts { showFacts(facts) }; markSeen() }
         .onChange(of: host.facts) { _, facts in if let facts { showFacts(facts) } }
         .task(id: card.id) { await session.follow { await readThread() } }
         .onChange(of: session.contact) { _, contact in if contact == "in-reach" { markSeen() } }

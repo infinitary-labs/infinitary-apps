@@ -31,6 +31,8 @@ export type ListingIndexOptions = {
   url?: string;
   fetchImpl?: typeof fetch;
   now: () => number;
+  /** Hears each answer read, before whoever asked for it does (./addedListings.ts). */
+  read?: (listings: readonly Listing[]) => Promise<void>;
 };
 
 /** One listing as an add takes it: the version, and the one commit it names. */
@@ -55,6 +57,12 @@ export class ListingIndex {
     this.fetchImpl = options.fetchImpl ?? ((input, init) => globalThis.fetch(input, init));
   }
 
+  /** Hands the last kept answer to `read` again, as at a start. */
+  async hearKept(): Promise<void> {
+    const kept = await this.last();
+    if (kept) await this.options.read?.(kept.listings);
+  }
+
   /** The daily read: asks only when the last answer is a day old, or never came. */
   async refreshDaily(): Promise<void> {
     if (!(await this.current())) await this.ask();
@@ -66,6 +74,11 @@ export class ListingIndex {
     else await this.refreshDaily();
     const kept = await this.last();
     return { state: this.state, readAt: kept?.readAt ?? null, listings: kept?.listings ?? [] };
+  }
+
+  /** The listings as last read, asking for nothing, or null when none ever were. */
+  async held(): Promise<readonly Listing[] | null> {
+    return (await this.last())?.listings ?? null;
   }
 
   /** The newest version an add of `id` takes, by an index asked for now. */
@@ -165,6 +178,7 @@ export class ListingIndex {
     await this.writeFile({ readAt, index }).catch((error: unknown) => {
       console.warn("[infinitary] the shared list could not be kept:", error);
     });
+    await this.options.read?.(listings);
   }
 
   private async writeFile(kept: { readAt: number; index: unknown }): Promise<void> {

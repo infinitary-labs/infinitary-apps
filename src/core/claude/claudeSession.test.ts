@@ -30,6 +30,7 @@ import { bindTools, type CrewmateToolDelegate } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { CLAUDE_MODELS } from "./claudeModels";
 import { CLAUDE_MODEL_PROVIDER } from "./claudeQueryCore";
+import { DISPOSE_LIMIT_MS } from "./claudeRollingSession";
 import {
   CLAUDE_ROLLING_ENV,
   CLAUDE_SESSION_ENV,
@@ -1313,6 +1314,28 @@ describe("the client's own continuations", () => {
     harness().end();
     await vi.waitFor(() => expect(counts).toEqual([1, 2, 0, undefined]));
     unsubscribe();
+  });
+
+  // INF-19201 (#2320): a quit waits for the client with no other clock left
+  // running, so a client that never goes must not hold it.
+  it("stops a disposed session's client that never exits, at its own limit", async () => {
+    const { factory, harness } = scriptedQuery({
+      onInput: answering(() => [result({ cost: 0.01, input: 10, output: 2 })]),
+      ignoresEndOfInput: true,
+    });
+    const session = await createClaudeSession(baseSpec, factory);
+    await session.prompt("go");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      session.dispose();
+      await vi.advanceTimersByTimeAsync(DISPOSE_LIMIT_MS - 1);
+      expect(harness().closed()).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(harness().closed()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+    await session.closed();
   });
 
   it("brackets a turn the client runs on its own with its own running and idle", async () => {

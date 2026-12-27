@@ -22,6 +22,7 @@ import {
   type FirstmateTurnOutcome,
 } from "../../src/core/orchestrator/firstmateAgent";
 import type { Flagship } from "../../src/core/orchestrator/flagship";
+import type { ReportHold } from "../../src/core/orchestrator/routineWakes";
 import type { SettingPressCards } from "../../src/core/orchestrator/settingPressCards";
 import { appPathsFor } from "../../src/core/paths";
 import { piToolsOf } from "../../src/core/pi/toolSpec";
@@ -335,6 +336,7 @@ export function setup(
     quotaLine?: () => string;
     quotaState?: ConstructorParameters<typeof FirstmateAgent>[0]["quotaState"];
     supervisionLog?: ConstructorParameters<typeof FirstmateAgent>[0]["supervisionLog"];
+    letRowsWait?: ConstructorParameters<typeof FirstmateAgent>[0]["letRowsWait"];
     slotsOf?: (ref: { provider: string; id: string }) => Slot[];
     listedModels?: () => { provider: string; id: string }[];
     offeredModels?: ConstructorParameters<typeof FirstmateAgent>[0]["offeredModels"];
@@ -347,6 +349,8 @@ export function setup(
     seedCards?: Card[];
     /** The coalescing window (WI-13); 0 (immediate) unless a test exercises it. */
     coalesceMs?: number;
+    /** How long routine reports wait while busy; none waits unless a test names it. */
+    reportHold?: ReportHold;
     /** The host's one clock (the ticker's); absent reads `Date.now()`. */
     now?: () => number;
     /** The personal panels the core serves (Step 2's snapshot), for "your surfaces". */
@@ -515,6 +519,7 @@ export function setup(
       quotaLine: options.quotaLine ?? (() => "codex 62% weekly on_pace"),
       ...(options.quotaState ? { quotaState: options.quotaState } : {}),
       ...(options.supervisionLog ? { supervisionLog: options.supervisionLog } : {}),
+      ...(options.letRowsWait ? { letRowsWait: options.letRowsWait } : {}),
       repos,
       supervisor,
       tasks,
@@ -541,6 +546,7 @@ export function setup(
       ...(options.sayOnCall ? { sayOnCall: options.sayOnCall } : {}),
       ...(options.ownTurn ? { ownTurn: options.ownTurn } : {}),
       coalesceMs: options.coalesceMs ?? 0,
+      reportHold: options.reportHold ?? null,
       ...(options.now ? { now: options.now } : {}),
       ...(options.flagship ? { flagship: options.flagship(settings) } : {}),
       seats: {

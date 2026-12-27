@@ -40,6 +40,7 @@ import { CardRefusedLink } from "./CardRefusedLink";
 import { closeCardFindFrom } from "./cardFind";
 import { recordOpenSections, recordReadingPlaceId, useCardReadingPlace } from "./cardReadingPlace";
 import type { HtmlCardBody } from "./PrototypeBody";
+import { privateSitesNow } from "./privateSitesView";
 import { RecordCost } from "./RecordCost";
 import { RecordAttention, RecordDelivered, RecordGoal, RecordRelations } from "./RecordHead";
 import { RecordModelValue, RecordTierValue } from "./RecordModelMenu";
@@ -269,7 +270,7 @@ export function RecordCard({
   const detailRef = useRef(detail);
   detailRef.current = detail;
   // Show the card brings the task's decision card forward (`focusCard`), which
-  // writes nothing; a plan card away for its critique comes forward through
+  // writes nothing; a card away for its critique or advice comes forward through
   // inf:cards:show, which releases its hold and ends the send-away in the record.
   const showCard = async () => {
     const current = detailRef.current;
@@ -284,7 +285,7 @@ export function RecordCard({
   // A Cards row link: an open card is focused where it is; a closed one is
   // brought forward through the shared show-card door as the read-only past
   // card. Only a card the task's own record lists, so a frame cannot ask for
-  // any other. Only the task's plan card away for its critique writes: it
+  // any other. Only the task's card away for its critique or advice writes: it
   // comes forward through inf:cards:show, which releases its hold and ends the
   // send-away in the record.
   const openCard = async (id: string, value: unknown) => {
@@ -316,7 +317,7 @@ export function RecordCard({
   const openListedCard = async (cardId: string) => {
     const listed = detailRef.current?.cards.find((card) => card.id === cardId);
     if (!listed) return;
-    // A plan card away for its critique is open but off the stack: it comes forward now.
+    // A card away for its critique or advice is open but off the stack: it comes forward now.
     if (listed.state === "open" && detailRef.current?.awayCardId === cardId)
       await bringForwardHeld(cardId);
     else if (listed.state === "open") useShellStore.getState().focusCard(cardId);
@@ -353,6 +354,11 @@ export function RecordCard({
     if (detail?.startAttempt || detail?.status === "active") setOptimisticStart(false);
   }, [detail]);
 
+  // The core decides whether Done closes the task, on the answer note's own button.
+  const answerNoteId = shown?.answerNoteId;
+  const doneCloses = useShellStore(
+    (s) => s.cards.find((card) => card.id === answerNoteId)?.noteDone?.closesTask === true,
+  );
   const minute = useMinute();
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
@@ -379,7 +385,7 @@ export function RecordCard({
   const [refusedState, setRefusedState] = useState<{ taskId: string; href: string } | null>(null);
   const refusedLink = refusedState?.taskId === taskId ? refusedState.href : null;
   const openLink = (href: string) => {
-    if (!isSafeCardHref(href)) {
+    if (!isSafeCardHref(href, privateSitesNow())) {
       setRefusedState({ taskId, href });
       return;
     }
@@ -467,8 +473,10 @@ export function RecordCard({
           <RecordPaneFooter
             bar={recordBarOf(shown)}
             effects={shown.dropEffects ?? null}
+            questions={shown.openQuestions}
             taskId={taskId}
             taskKey={shown.key}
+            doneCloses={doneCloses}
             revision={shown}
             notice={start?.notice ?? undefined}
             onRun={runOp}

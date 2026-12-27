@@ -37,6 +37,7 @@ Everything richer hides behind a click.
 
 A panel's title, collapse and attribution are the HOST's chrome, rendered from the manifest - a panel never draws its own title bar, border or card.
 That chrome has no fill or border either, so it clips the panel to a plain rectangle, never rounded corners.
+Where scroll bars take room, the panel reaches the window's own edge and its body's bar stands there (readme, "Scroll bars"); the title, the chevron and what the panel draws keep their place.
 
 **Header buttons.**
 A panel may name up to three buttons for its header; the host draws them beside the chevron.

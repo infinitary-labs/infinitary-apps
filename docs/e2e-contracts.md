@@ -168,7 +168,7 @@ A focus move inside a frame tells no other page, so a journey whose next Playwri
 Playwright runs every read inside a frame as a user gesture, which gives that frame user activation for about five seconds: a spec that claims a frame cannot take focus, or that the shell gives it focus, reads only from the window until the claim is checked (`tests/e2e/frame-focus.spec.ts`).
 An iframe fires `load` even for a 404, so a served mount's presence is asserted with Electron's `session.fetch`.
 Every spec that reads a feed line or a now-panel row goes through `tests/e2e/rails.ts`.
-The Checks value on a task record or hover summary uses `taskCheckWords`; `taskFact(scope, "checks")` owns the whole cell, including its state dot, finished age and recorded watch schedules.
+The Checks value on a task record or hover summary uses `taskCheckWords`; `taskFact(scope, "checks")` owns the whole cell, including its state dot, finished age and named watches.
 `expectRecordTaskStatus` reads the record-specific status projection, not the list's status reason, and checks each relocated wait in the record's attention box.
 The native-pointer record fixture reuses the composed template program from the served body's script under its unchanged CSP, not the raw source file that lacks injected shared functions.
 Both docks start collapsed, and a collapsed dock's frame runs out of sight, where it never paints: a wait for its next animation frame never returns.
@@ -205,6 +205,9 @@ and a read in flight then fails with its page's context destroyed,
 which stops `expect.poll` instead of letting it look again.
 A poll that can meet such a moment reads through `unlessReplaced(read, replaced)` (`tests/e2e/replacedPage.ts`), which answers `replaced` for that failure alone and throws any other.
 A journey whose window opens beside a command waits for the command's welcome with `untilWelcomed(page)` in the same file, which allows for that new page.
+A journey that joins another first mate by its link does it with `joinByLink(page, link)` there,
+since the join starts the window over and may replace the page before the call answers;
+the journey then waits for what the joined window shows.
 
 ## Input waits for focus
 
@@ -249,6 +252,7 @@ The check-refresh journey lost an alpha run to "database is locked" that way.
 Playwright's `electronApplication.evaluate` reaches the main process through the Node inspector, which runs the probe as an interrupt inside whatever JavaScript is on the stack when it arrives, not on an event-loop turn of its own.
 Arriving while better-sqlite3 builds a row, such as in the usage summary's fold or the feed's read, a probe that reads or writes the saved data throws "This database connection is busy executing a query".
 A journey launched with `launchSecrets` reads and writes the saved data through `secretsJourney.onTurn(work)` (`tests/e2e/secretsHarness.ts`), which runs `work` with the core on a turn of its own and gives back what it returns.
+The core is reachable only there: `secretsJourney` holds no `core` of its own, in its type or at run time, so a probe that reaches for it directly fails the typecheck.
 That holds because the app keeps no statement open across turns: every `iterate()` over the saved data ends within the call that started it.
 A probe that touches only Electron's own objects, such as a window's size, needs no turn.
 
@@ -348,7 +352,8 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
   Neither the client nor the app inherits the session that ran the tests: the e2e global setup drops its `CLAUDECODE`, `AI_AGENT`, `CLAUDE_*` and `ANTHROPIC_*`, and `tests/e2e/launch.ts` builds the app's environment without them (`tests/helpers/runnerSession.ts`).
   A run from a Claude crewmate therefore hands the client no messaging socket, token, session id or effort, and the client's entrypoint and SDK version are the SDK's own, as in CI; every `CLAUDE_*` it sees is the app's or the box's.
   The shim records each lookup and answers "not found" (exit 44).
-  With `credential: "settings"` the box hands the client neither the dummy key nor `ANTHROPIC_BASE_URL`, so only the session's own settings can name a token command and an address (`claudeAccess.integration.test.ts`).
+  With `credential: "settings"` the box adds neither the dummy key nor an `ANTHROPIC_BASE_URL` and keeps the one its session handed it,
+  so only the session can name a token command and an address (`claudeAccess.integration.test.ts`).
   A set `CLAUDE_CONFIG_DIR` already suffixes the Keychain service name (`docs/claude-client.md`).
   The spec asserts both: every lookup names a suffixed service (measured on client 2.1.234: `Claude Code-<hash>` and `Claude Code-credentials-<hash>`), and every request carries the dummy key and no `authorization` header.
   The bundled binary runs windowless on macOS, so the plan's hand-written protocol fallback was not needed.
@@ -416,15 +421,28 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   After 20 seconds the helper kills the process and says so on the log, so a quit that never ends costs a warning rather than a file's `afterAll`; `close()` then answers `killed`, and otherwise `quit`, which a journey whose intent is a prompt quit asserts (the Secrets restart journey in `secrets.spec.ts`).
   Playwright's own close also waits for every pipe to the process to close and for the app's debugging connection to drop, and on Linux a program the app starts inherits the app's descriptors, those pipes and that connection among them.
   So once the process has ended, the helper gives Playwright 2 more seconds, then closes its ends of the pipes, says so on the log and answers `quit`: a program the app leaves running, such as an approved Secrets run, does not hold the close until it ends.
+  On a Mac such a program keeps the app's crash handler alive instead,
+  which holds the pipes alone,
+  so there the helper closes its ends a quarter of a second after the process has ended,
+  on the wall clock,
+  and Playwright's close then finishes by itself (`finishAfterExit`,
+  `tests/e2e-launch.test.ts`).
   An app closes once: a second `close()` - a `finally` after a step that already closed it - waits for the first, and an app that quit by itself has nothing left to close, so the step's own failure is the one reported (`app-close.spec.ts`).
   Playwright answers `app.process()` only while the app is open, so the helper reads the process as the app launches and never asks again.
   An app never outlives the worker that launched it: Playwright stops a worker's apps from the worker's own exit handlers, which a killed worker never runs, and a cancelled CI job's runner kills a job's processes one by one from a list it took first, so an app launched meanwhile would run on with no parent.
   So `launchApp` names each app's user-data folder to a watcher process beside the worker (`tests/e2e/workerApps.ts`) before the app starts, and once the worker has exited, however it ended, the watcher stops every process still running with one of those folders.
   The watcher works in the root folder, never the worker's, because a unit file that launches from inside a scratch folder would leave it holding that folder at the run's leftover scan (`docs/testing.md`).
-  Fake media devices (no macOS mic prompt) with `INFINITARY_MIC_ACCESS=granted` standing in for macOS's microphone answer (a spec names another in `env`), a mock OpenAI-compatible provider (`tests/e2e/mockProvider.ts`) wired through app-scoped `models.json` (`tests/e2e/mockModels.ts`), and faked voice-model readiness (opt out with `voiceModelReady: false`).
+  Fake media devices (no macOS mic prompt) with `INFINITARY_MIC_ACCESS=granted` standing in for macOS's microphone answer (a spec names another in `env`) and `INFINITARY_CAMERA_ACCESS=granted` for its camera answer,
+  a mock OpenAI-compatible provider (`tests/e2e/mockProvider.ts`) wired through app-scoped `models.json` (`tests/e2e/mockModels.ts`),
+  and faked voice-model readiness (opt out with `voiceModelReady: false`).
   The fake flag does not put the Whisper weights on disk, and every launch forks a stand-in voice helper in place of the app's own (`tests/e2e/voiceHelperStandIn.ts`, through `INFINITARY_VOICE_HELPER_ENTRY`).
   It answers no words for a recording that arrives as PCM, as the app's helper does without its weights; a spec that needs words passes `voiceTranscript`.
-  `INFINITARY_GRAPHICS_CARD=present` stands in a graphics card for speech, which the hosted Linux runner lacks, and the stand-in helper lists WebGPU when asked what its speech library can do, as the library's builds for Apple silicon and Linux x64 do (`docs/architecture.md` section 8, "Where speech runs").
+  `INFINITARY_GRAPHICS_CARD=present` stands in a graphics card for speech,
+  which the hosted Linux runner lacks,
+  and the stand-in helper lists WebGPU when asked what its speech library can do,
+  as the library's builds for Apple silicon and Linux x64 do,
+  and says the card runs the model (`docs/architecture.md` section 8,
+  "Where speech runs").
   Together they put speech in the helper on every computer the suite runs on, so dictation is offered under a virtual screen on Linux arm64 too, whose library lists no graphics provider and would leave the answer to the window's own adapter.
   A spec names `absent` in `env` to see dictation hide, and a check with the real model on disk passes `useAppVoiceHelper` to run the app's own helper on this computer's library (`voice-freeze.check`).
   A voice journey presses the dictation key and reads its words through `tests/e2e/dictation.ts`: right ⌥ on a Mac and right Ctrl on Linux, from `desktopConventions`.

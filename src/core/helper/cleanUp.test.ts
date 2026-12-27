@@ -15,6 +15,7 @@ import { basename, dirname, join } from "node:path";
 import { Worker } from "node:worker_threads";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { giveToAnother, takeBack } from "../../../tests/helpers/anothersFolders";
 import { claudeOnComputer } from "../../../tests/helpers/computerClaude";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { accessLists, windowsZip, zipTar } from "../../../tests/helpers/windowsZip";
@@ -335,6 +336,34 @@ describe("removing what Firstmate set up on a computer that runs work", () => {
     });
     expect(existsSync(at.copies.worktreesDir)).toBe(false);
     expect(existsSync(join(at.dataDir, "repos"))).toBe(false);
+  });
+
+  // INF-18986's review: a task's read-only folders beside one another account owns stayed at every try.
+  it("removes a task's read-only folders beside one another account owns, which alone stays for the next try", async () => {
+    const at = await computer();
+    const work = join(at.dataDir, "tasks", "a1b2c3d4", "work");
+    for (const name of ["cache", "database", "vendor"]) {
+      mkdirSync(join(work, name), { recursive: true });
+      writeFileSync(join(work, name, `${name}.bin`), "48 rivets\n");
+    }
+    readOnly.push(join(work, "cache"), join(work, "vendor"));
+    for (const dir of readOnly) chmodSync(dir, 0o555);
+    giveToAnother(join(work, "database"));
+    const tasks = join(at.dataDir, "tasks");
+    try {
+      expect(await cleanUp({ dataDir: at.dataDir, background: at.background })).toEqual({
+        kept: [],
+        unremoved: [tasks],
+      });
+      const files = readdirSync(tasks, { recursive: true }) as string[];
+      expect(files.filter((name) => name.endsWith(".bin"))).toEqual([
+        join("a1b2c3d4", "work", "database", "database.bin"),
+      ]);
+    } finally {
+      takeBack(at.dataDir);
+    }
+    expect(await cleanUp({ dataDir: at.dataDir, background: at.background })).toEqual({ kept: [] });
+    expect(existsSync(tasks)).toBe(false);
   });
 
   it("goes on past what it cannot remove, keeps the agent and its copy for the next try, and that try finishes", async () => {

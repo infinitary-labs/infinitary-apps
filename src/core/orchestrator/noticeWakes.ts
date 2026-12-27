@@ -30,6 +30,7 @@ import type { PanelFailingRead } from "@shared/personal/manifest";
 import type { PlanCritiqueFinding } from "@shared/planCritique";
 import { formatDurationShort } from "@shared/quotaSignals";
 import type { FseventsdReading } from "@shared/resources";
+import type { AdvisedQuestion } from "@shared/reviewAdvice";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
 import { appTool, seatTool } from "../axi/appToolWords";
 import type { CorrectionInput, CorrectionReview } from "../decisions/correctionTypes";
@@ -54,6 +55,7 @@ import type {
 import { type SentBackFacts, sentBackLine } from "./deliveryWakes";
 import { critiqueFindingsWords } from "./planCritiqueWords";
 import { readerSavedAnswer } from "./readerData";
+import { reviewAdviceWords } from "./reviewAdviceWords";
 import type { SeatPauseClass } from "./seat";
 import type { SeatDigestTurn } from "./seatDigest";
 import type { KindWords, WakeFacts, WakeKeyedTask } from "./wakes";
@@ -485,6 +487,22 @@ export type NoticeFacts =
       earlier: boolean;
       verdict: "clear" | "findings";
       findings: PlanCritiqueFinding[];
+      model?: string;
+      words?: string;
+    }
+  | {
+      /**
+       * The advice on a reviewer's Review finding card, told to that reviewer
+       * once (docs/delivery-rigor.md "Advising on review findings"): the
+       * advisor's typed answers, the model it ran on, the words the captain
+       * sent with the press, and whether it read an earlier version than the
+       * card shows.
+       */
+      kind: "review-advice";
+      task: { id: string; key: string; title: string };
+      cardId: string;
+      earlier: boolean;
+      questions: AdvisedQuestion[];
       model?: string;
       words?: string;
     }
@@ -1063,8 +1081,8 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
           : [
               `A decision model flagged one possible lasting correction. Source: ${facts.source.key}; input: ${facts.inputId}.`,
               "Only this flagged case needs consideration; the flag is not permission to save or start work. The original author handles the current correction normally.",
-              `Use ${seatTool("correction_case")} inspect with inputId to read the source-time text. Check its meaning, the reach it is meant for, existing directions and earlier offers. A current product request alone need not become a direction. When the captain wants the rule applied now and also asked for work that makes it permanent, offer it with untilTask: the app retires it once that task is done. Name the build itself only when its merge is when its effect reaches the captain. When that is a release or another event, first file ${seatTool("create_task")} side_effect true, doer firstmate, start_policy when-ready, blocked_by the build, with moment tag and the product's moment_tag or waits_for naming the event, its goal to close done; name that task, and drop it if the captain declines.`,
-              `If useful for later work, use ${seatTool("correction_case")} offer with the exact proposed text and its reach. Preserve all conditions and numbers, including bounded rules; always and repetition are not required. Otherwise use ${seatTool("correction_case")} ignore. Never silently edit project instruction files.`,
+              `Use ${seatTool("correction_case")} inspect with inputId to read the source-time text. Check its meaning, the reach it is meant for, existing directions and earlier offers. A current product request alone need not become a direction. When the captain wants the rule applied now and also asked for work that makes it permanent, offer it with untilTask: the app retires it once that task is done. Name the build itself only when its merge is when its effect reaches the captain. When that is a release or another event, first file ${seatTool("create_task")} side_effect true, doer firstmate, start_policy when-ready, blocked_by the build, with moment tag and the product's moment_tag or waits_for naming the event, its goal to close done; name that task, and drop it if the captain declines. When an open task writes the same rule into a project's own documents, give its key as fileTask, so the card names it. Add untilTask with the same key when that document will hold the whole rule and only crewmates follow it; otherwise the direction stays, and the card says so.`,
+              `If useful for later work, use ${seatTool("correction_case")} offer with the exact proposed text and its reach. Preserve all the rule's conditions and numbers, including bounded rules; always and repetition are not required. Leave out, the captain's quoted words included, what one task does once, such as its order of work: that is its next step, not a rule. A crewmate whose card or tab took the reply already has it; send a next step from the main conversation or your own card to its task with ${seatTool("steer_crewmate")}. Otherwise use ${seatTool("correction_case")} ignore. Never silently edit project instruction files.`,
               // i18n-exempt: wake guidance served only to the first mate's model
               "Propose the reach by what the rule is about: a rule about one project's code, tools or delivery is for that project (inspect's sourceProject); a rule about how any work is done is everywhere; a rule about how you run the work, such as routing, merges and starts, is captain (First mate only). Give secondReach as the other reach the captain would plausibly want instead, such as everywhere beside a project, so the card offers both Keeps. When the captain replies on the offer card asking for another reach, offer again with that reach, reply and answersMessage.",
               // i18n-exempt: wake guidance served only to the first mate's model
@@ -1134,6 +1152,7 @@ export const NOTICE_WORDS: KindWords<NoticeFacts> = {
       ? `The captain pressed Review carefully on your merge card, and the app started review ${review.key} of your committed version ${review.head.slice(0, 7)}${review.offered ? `, newer than ${review.offered.slice(0, 7)} on that card` : ""}${review.uncommitted ? "; edits you have not committed are not in it" : ""}. Do not ask the first mate to start a review of this version: its findings and verdict reach you as any review's do.`
       : `The captain pressed Review carefully on your merge card, and the app could not start its review: ${undone?.trim() || "no reason was given."} The first mate heard this with the reason and starts the review or tells the captain what stops it, so do not ask it again.`,
   "plan-critique-findings": (facts) => critiqueFindingsWords(facts),
+  "review-advice": (facts) => reviewAdviceWords(facts),
   "task-override-changed": ({ override, withdrawn, directionChanged }) => {
     const direction = override.direction;
     if (withdrawn)

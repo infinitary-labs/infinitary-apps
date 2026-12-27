@@ -1,6 +1,7 @@
 import type { Card } from "@shared/cards";
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import type { IntegrationApprovalChoice, IntegrationRule } from "@shared/integrations";
+import { SHARE_COMMAND } from "@shared/listingShare";
 import {
   type BuildRowAsk,
   type ForgeWriteAsk,
@@ -10,6 +11,7 @@ import {
   type WriteAsk,
 } from "@shared/writeAsk";
 import { type IntegrationAskTaken, withRan } from "../integrations";
+import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { rowOffer } from "./buildRows";
 import type { CardService } from "./cardService";
@@ -191,15 +193,7 @@ export class IntegrationAsks {
     const owner = { id: taskId, title: task.title };
     const reader = task.shape?.unsafe_data_reader === true;
     const first = listed[0];
-    const chain = this.live(
-      !first
-        ? []
-        : reader
-          ? readerChain(task.delivery?.writeAsks)
-          : first.kind === "integration" && !first.confirm
-            ? connectionChain(task.delivery?.writeAsks, first)
-            : [],
-    );
+    const chain = this.live(chainOf(task, first));
     const more = chain.filter((ask) => cardOf(ask) !== cardId && !this.up(cardOf(ask))).length;
     const rule = this.host.standingRule?.(taskId);
     const offers = new Map(
@@ -577,6 +571,29 @@ export function asksOnlyPages(asks: readonly WriteAsk[] | undefined, cardId: str
   return listed.length > 0 && listed.every((ask) => ask.kind === "web");
 }
 
+/**
+ * Whether an ask would change, send or start something on the captain's yes.
+ * A page to open and a call that only reads never do; a kept ask that names
+ * no effect is taken as one that does.
+ */
+export function acts(ask: WriteAsk): boolean {
+  if (ask.kind === "web") return false;
+  return ask.kind !== "integration" || ask.effect !== "reads";
+}
+
+/**
+ * Whether an approval card that is up holds an action still to be sent: on
+ * one of its rows, or on an ask of its chain past its cap. A chain has one
+ * card up at a time, so that ask's own card would go unseen.
+ */
+export function asksForAction(
+  task: Pick<TaskRecord, "delivery" | "shape">,
+  cardId: string,
+): boolean {
+  const listed = waitingOn(task.delivery?.writeAsks, cardId);
+  return [...listed, ...chainOf(task, listed[0])].some(acts);
+}
+
 function closedCardWhy(by: "crewmate" | "duplicate"): string {
   // i18n-exempt: the why the crewmate's model hears
   return by === "crewmate"
@@ -589,11 +606,15 @@ function closedCardWhy(by: "crewmate" | "duplicate"): string {
  * or, on a card raised before cards listed several, its one ask.
  */
 function waitingOn(asks: readonly WriteAsk[] | undefined, cardId: string): WriteAsk[] {
+  return waitingOnCards(asks).filter((ask) => cardOf(ask) === cardId);
+}
+
+/** Every ask still waiting on any approval card of a crewmate's, one waiting its turn included. */
+export function waitingOnCards(asks: readonly WriteAsk[] | undefined): WriteAsk[] {
   return inArrival(asks).filter(
     (ask) =>
       ask.sentAt === undefined &&
-      ((ask.kind === "integration" && ask.by === undefined) || ask.card !== undefined) &&
-      cardOf(ask) === cardId,
+      ((ask.kind === "integration" && ask.by === undefined) || ask.card !== undefined),
   );
 }
 
@@ -638,6 +659,18 @@ function connectionChain(
       ask.connection === like.connection &&
       (ask.ahead === undefined) === (like.ahead === undefined),
   );
+}
+
+/** The waiting asks whose cards come up one at a time with the card of `ask`; none for a card no ask joins. */
+function chainOf(
+  task: Pick<TaskRecord, "delivery" | "shape">,
+  ask: WriteAsk | undefined,
+): WriteAsk[] {
+  if (!ask) return [];
+  if (task.shape?.unsafe_data_reader === true) return readerChain(task.delivery?.writeAsks);
+  return ask.kind === "integration" && !ask.confirm
+    ? connectionChain(task.delivery?.writeAsks, ask)
+    : [];
 }
 
 /**
@@ -722,6 +755,10 @@ export function writeAnsweredFacts(askId: string, sent: WriteAskSent): WriteAnsw
         }
       : {}),
     ...(sent.answer !== undefined ? { answer: sent.answer } : {}),
+    ...(sent.ask && "share" in sent.ask && sent.ask.share
+      ? // i18n-exempt: a command line for the crewmate
+        { finish: `${SHARE_COMMAND} finish` }
+      : {}),
     ...(sent.allowance ? { allowed: sent.allowance.words } : {}),
     ...(sent.ask?.kind === "web" ? { web: true as const } : {}),
   };

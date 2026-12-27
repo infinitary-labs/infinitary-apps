@@ -261,6 +261,17 @@ Do render:
 - User text, `[fm-op]` context, tool names, assistant text, usage, errors
 - Repo names and task titles (local-dev, already on disk)
 
+A value under a sensitive name (`SENSITIVE_NAMES`, `src/shared/namedValues.ts`, which shared cards read too) is hidden after `:` or `=` together with its name.
+A value that follows its name as a word of its own is hidden and the name stays readable: after a flag such as `--api-key`, as the next entry of a quoted or YAML list, and after `setenv NAME`.
+A connection address's password is hidden the same way.
+Another flag, a stand-in such as `$TOKEN` or `<token>` and a sentence's common words are no value, and `--session`, `--session-id`, `--auth` and `--authentication` hide none after a space.
+Some forms stay readable because hiding them would take ordinary text with them:
+`-p VALUE`,
+a table row,
+a name with no dash before it,
+a value that starts with a dash,
+and a value alone on the next line outside a list.
+
 Redaction runs in main before IPC.
 The renderer must not be handed raw key material "to be careful with".
 

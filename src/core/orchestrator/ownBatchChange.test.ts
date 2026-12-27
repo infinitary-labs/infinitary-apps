@@ -36,7 +36,7 @@ import {
   presentationMarkdown,
 } from "../forge";
 import { InboxStore } from "../storage/inboxStore";
-import type { MergeAuthorization } from "../storage/taskRecords";
+import type { MergeAuthorization, MergeWait } from "../storage/taskRecords";
 import { BATCH_MERGE_WORDS } from "./changeMerge";
 import { GITHUB_STORY_BODY_LIMIT } from "./changePresentations";
 import { BATCH_OPEN_WORDS } from "./changePublication";
@@ -534,7 +534,7 @@ describe("the merge of a change that joins a batch", () => {
       expect(await carried(at)).toEqual([]);
       expect(at.tasks.get(TASK)?.delivery?.mergeAuthorization).toMatchObject({
         status: "standing",
-        waiting: { on: "refused", head: HEAD },
+        waiting: { on: "decisions", head: HEAD },
       });
       expect(
         at.tasks
@@ -619,7 +619,7 @@ describe("the merge of a change that joins a batch", () => {
       expect(await carried(at)).toEqual([[TASK, head]]);
     });
 
-    it.each<[string, Hold, string]>([
+    it.each<[string, Hold, string, MergeWait]>([
       [
         "a crewmate's open question",
         (_at, kept) => {
@@ -627,6 +627,7 @@ describe("the merge of a change that joins a batch", () => {
           return () => kept.stack.takeDown(QUESTION, "The zone order is settled.");
         },
         'the open question "Which zone reads first?" needs an answer',
+        "decisions",
       ],
       [
         "a recorded wait on the captain",
@@ -638,6 +639,7 @@ describe("the merge of a change that joins a batch", () => {
           return () => at.tasks.turns.recordReport(TASK, { text: "The zone order is chosen." });
         },
         "the crewmate is waiting on the captain: Choose the zone order",
+        "decisions",
       ],
       [
         "a captain gate",
@@ -646,6 +648,7 @@ describe("the merge of a change that joins a batch", () => {
           return () => at.tasks.placement.setGate(TASK, null);
         },
         "the task is parked on the captain",
+        "decisions",
       ],
       [
         "a scheduled continuation",
@@ -654,10 +657,11 @@ describe("the merge of a change that joins a batch", () => {
           return () => at.tasks.placement.setGate(TASK, null);
         },
         "the task is waiting for its scheduled continuation",
+        "refused",
       ],
     ])(
       "holds the app's approval under autonomy while %s stands, and puts it in line once it is gone",
-      async (_hold, hold, words) => {
+      async (_hold, hold, words, on) => {
         const at = home();
         const kept = keptMerge(at, { autonomy: true });
         await at.confirmed();
@@ -668,7 +672,7 @@ describe("the merge of a change that joins a batch", () => {
         expect(await carried(at)).toEqual([]);
         expect(at.tasks.get(TASK)?.delivery?.mergeAuthorization).toMatchObject({
           status: "standing",
-          waiting: { on: "refused", head: HEAD },
+          waiting: { on, head: HEAD },
         });
         expect(at.tasks.timeline(TASK).some((event) => event.text?.includes(words))).toBe(true);
 

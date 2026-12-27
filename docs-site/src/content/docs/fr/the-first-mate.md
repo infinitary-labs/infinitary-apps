@@ -95,6 +95,8 @@ Une carte demandée d’après son titre passe devant où qu’elle soit, même 
 Inutile de dire son titre exactement : désignez la carte avec vos propres mots, par sa tâche, la clé de sa tâche ou l’endroit où elle se trouve.
 Si vos mots correspondent à plusieurs cartes, il vous demande laquelle vous voulez, et si aucune ne correspond, il vous le dit et nomme la plus proche.
 Lors d’un appel depuis votre ordinateur, demandez à voir vos cartes en liste ou en pile, ou à afficher la conversation. Si les vues sont côte à côte, le clavier passe à la colonne demandée.
+Lors d’un appel depuis votre ordinateur, demandez aussi à voir une partie de la carte devant vous, comme un titre, une section repliée, une question ou une figure : cette partie vient en haut de la carte et se déplie si elle était repliée.
+Citez aussi des mots de cette partie, et votre second les met en évidence. Il ne déplace la carte que lorsque vous demandez à voir quelque chose, et demande quelle partie vous voulez quand deux correspondent.
 Cela marche avec tous les modèles de voix en direct sauf GPT-Live, qui ne fait que parler.
 
 Choisissez d’abord un modèle de voix en direct dans Réglages → **Intelligence** → **Voix en direct**.

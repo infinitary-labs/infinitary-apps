@@ -628,11 +628,17 @@
       },
       {
         "on": [
+          "ar-XB home/card-sections",
           "ar-XB home/card-viewport-height",
+          "ar-XB home/share-panel-named",
           "ar-XB home/share-panel-width",
+          "en-XA home/card-sections",
           "en-XA home/card-viewport-height",
+          "en-XA home/share-panel-named",
           "en-XA home/share-panel-width",
+          "pl home/card-sections",
           "pl home/card-viewport-height",
+          "pl home/share-panel-named",
           "pl home/share-panel-width"
         ],
         "issues": [
@@ -1934,7 +1940,6 @@
           "en-XA info"
         ],
         "issues": [
-          "data-record-attention-title text: Waiting for Start · wait recorded <local time>",
           "data-record-card horizontal overflow",
           "data-record-title vertical overflow",
           "data-task-fact-label vertical overflow",
@@ -2055,18 +2060,6 @@
         "issues": [
           "fm-devices-name text: Sam's Mac mini"
         ]
-      },
-      {
-        "platform": "linux",
-        "on": [
-          "en-XA settings/devices"
-        ],
-        "issues": [
-          "data-devices horizontal overflow",
-          "data-devices-intro horizontal overflow",
-          "data-settings-section horizontal overflow",
-          "div horizontal overflow"
-        ]
       }
     ],
     "settings/general": [
@@ -2160,10 +2153,8 @@
           "data-panels-state-words horizontal overflow",
           "data-panels-state-words horizontal overflow",
           "data-panels-state-words horizontal overflow",
-          "data-panels-state-words horizontal overflow",
           "kbd text: P",
           "kbd text: Space",
-          "span horizontal overflow",
           "span horizontal overflow",
           "span horizontal overflow",
           "span horizontal overflow"
@@ -2213,23 +2204,12 @@
     "settings/subscriptions": [
       {
         "on": [
-          "ar-XB settings/subscriptions",
-          "pl settings/subscriptions"
-        ],
-        "issues": [
-          "fm-tab-strip vertical overflow"
-        ]
-      },
-      {
-        "on": [
           "en-XA settings/subscriptions"
         ],
         "issues": [
           "fm-connect-chip-note text: API key",
           "fm-custom-mono text: https://llm.example.test/v1",
           "fm-custom-mono text: qwen3-coder-480b",
-          "fm-tab-strip vertical overflow",
-          "fm-tab-strip-words text: This computer",
           "span text: Amazon Bedrock",
           "span text: Antigravity",
           "span text: Claude",

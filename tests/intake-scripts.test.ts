@@ -699,8 +699,8 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
    * not welcome PR for all feature ideas. only purely corrective fixes, and features that clearly fit
    * with our vision"): an idea's pull-request-welcome reply passes only when it quotes a line
    * STRATEGY.md holds or links a file of the project on main, unless the maintainer's own words name
-   * the issue. Every set of the seven things a reply can point to, on both sides of those words, 256
-   * cases, runs on the real check. The expected answer is typed from the rule: which of the seven are
+   * the issue. Every set of the eight things a reply can point to, on both sides of those words, 512
+   * cases, runs on the real check. The expected answer is typed from the rule: which of the eight are
    * reasons, and that a line STRATEGY.md does not hold spoils any reply.
    */
   it("passes an idea's pull-request-welcome reply only when it names the line it fits or the file that already says it", () => {
@@ -718,6 +718,7 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
       { says: `It is what [the keyboard page](${blob}/docs/keyboard.md#tab) says.`, reason: true },
       { says: `It is what [a page](${blob}/docs/gone.md) says.`, reason: false },
       { says: `It is what [the docs](${blob}/docs) says.`, reason: false },
+      { says: `It is what [the docs folder](${blob}/docs/) says.`, reason: false },
       { says: `[CONTRIBUTING.md](${blob}/CONTRIBUTING.md) says how to send it.`, reason: false },
       { says: `[STRATEGY.md](${blob}/STRATEGY.md) says what fits.`, reason: false },
     ];
@@ -751,8 +752,8 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
         passed += Number(ok);
       }
     }
-    // Without the misquote, 64 sets: 48 hold one of the two reasons, and the maintainer's words pass all 64.
-    expect(passed).toBe(48 + 64);
+    // Without the misquote, 128 sets: 96 hold one of the two reasons, and the maintainer's words pass all 128.
+    expect(passed).toBe(96 + 128);
   });
 
   /**
@@ -826,5 +827,87 @@ describe("draft-check.mjs (incidents 7, 20, 21 and INF-8353 recorded drafts)", (
     expect(JSON.parse(malformed.stdout).problems).toEqual([
       expect.objectContaining({ check: "idea-welcome" }),
     ]);
+  });
+
+  // The captain's answer on INF-18899's picks card, question 9: a welcome may say what the crew saw
+  // of a bug it did not test whole. What it saw and the versions are from the replies that went out.
+  it("lets a bug's pull-request-welcome reply say what the crew saw in part, on the version named", () => {
+    const check = (draft: string, reproducedOn?: string) =>
+      checkDraft({
+        draft,
+        author: "reporter-3",
+        itemKind: "issue",
+        bug: true,
+        labels: ["needs triage", "bug"],
+        reproducedOn,
+      });
+    const refused = (draft: string, reproducedOn?: string) =>
+      check(draft, reproducedOn).problems.map((p) => p.check);
+    const main = "main at a42462f2b8";
+    const seen =
+      "2 of the 18 tests in sessionRecordStore.test.ts fail on Node 26.15.1 and none on Node 24.14.0";
+    const sentence = `The maintainer's crew has not tested all of it, but saw ${seen}, on ${main}.`;
+    const plain = renderBugWelcome({ author: "reporter-3" });
+    const partly = plain.replace("The maintainer's crew has not reproduced it.", sentence);
+    expect(partly).toContain(`for this report. ${sentence} The crew fixes only bugs`);
+    expect(renderBugWelcome({ author: "reporter-3", reproducedOn: main, seen })).toBe(partly);
+    expect(check(partly, main)).toEqual({ ok: true, disposition: "pr-welcome", problems: [] });
+
+    // The version comes from the task's report, never from the draft alone.
+    expect(refused(partly)).toEqual(["bug-welcome"]);
+    expect(refused(partly, "v0.8.19")).toEqual(["bug-welcome"]);
+    expect(refused(partly.replace("will not fix it", "may fix it later"), main)).toEqual([
+      "bug-welcome",
+    ]);
+    // Nothing else may slip in where the crew's words go.
+    const link = `https://github.com/${DEFAULT_REPO}/pull/1`;
+    for (const slipped of [
+      `it fail, see ${link}`,
+      "it fail. A fix is under way",
+      "**it** fail",
+      "",
+    ])
+      expect(refused(partly.replace(seen, slipped), main)).toContain("bug-welcome");
+  });
+
+  // docs/outside-intake.md, "Which bugs the crew takes": the welcome carries exactly one of the three
+  // sentences, and one that names a version names the one the caller read in the task's report.
+  // A bounded check: every row of up to 3 of these sentences, under each version and under none.
+  it("passes a bug welcome with exactly one of the page's three sentences, on the version given", () => {
+    const versions = [undefined, "v0.8.18", "main at a42462f2b8"];
+    const notReproduced = "The maintainer's crew has not reproduced it.";
+    const sentences = [
+      { words: notReproduced, on: undefined },
+      ...versions.slice(1).flatMap((on) => [
+        { words: `The maintainer's crew reproduced it on ${on}.`, on },
+        {
+          words: `The maintainer's crew has not tested all of it, but saw files fail to save, on ${on}.`,
+          on,
+        },
+      ]),
+    ];
+    const plain = renderBugWelcome({ author: "reporter-3" });
+    let rows: (typeof sentences)[] = [[]];
+    const wrong: string[] = [];
+    for (let length = 0; length <= 3; length++) {
+      if (length) rows = rows.flatMap((row) => sentences.map((next) => [...row, next]));
+      for (const row of rows) {
+        const said = row.map(({ words }) => words).join(" ");
+        const draft = plain.replace(notReproduced, said);
+        for (const reproducedOn of versions) {
+          const { ok } = checkDraft({
+            draft,
+            author: "reporter-3",
+            itemKind: "issue",
+            bug: true,
+            labels: ["bug"],
+            reproducedOn,
+          });
+          if (ok !== (row.length === 1 && row[0]?.on === reproducedOn))
+            wrong.push(`${reproducedOn}: ${said}`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 });

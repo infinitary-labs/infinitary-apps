@@ -865,7 +865,10 @@ When the moved look cannot be saved, `JoinedHome.look` still answers it at 40% a
 ## When a version joined the batch line
 
 A project's `repos.batch_json` keeps, on each change in its batch line, when that version joined the line (`BatchChange.admitted`, `docs/forge.md`, "Batches of your own"), beside the approval time that orders the line.
-An entry saved by an earlier build has none and is never given one: the standing list judges it by its approval time, as before, and names no time it joined (`docs/report-sort.md`, "A change passed over").
+An entry saved by an earlier build has none and is never given one:
+whether a batch formed without it is judged by its approval time,
+the earliest it could have joined (`batchPlaces`,
+`src/core/orchestrator/standingWork.ts`).
 An older build's schema strips the field on read, so a line it saves loses its join times and reads here as entries saved before them.
 No database migration or saved-data format revision is needed.
 
@@ -934,7 +937,7 @@ The first mate never runs on Antigravity (`docs/antigravity-client.md`, "Crewmat
 A saved first mate model on an Antigravity model moves to the Auto pick at the next start: the new model is saved in place of the old, and one host card row (`card-fm-crew-only`) names it; with nothing else connected the connect screen asks for a subscription.
 An older build that still seats the first mate on Antigravity reads the new model as any other choice.
 Earlier builds kept the seat's conversation id in a settings row of its own, `firstmate-antigravity-session`, and the program's agent file, tool server entry and conversation store in the app's `firstmate/antigravity` folder (`firstmateAntigravityDir`).
-This build writes neither; it keeps both as saved data, so Forget removes them and the move leaves them in place, and an older build that still seats the first mate there finds them as it left them.
+This build writes neither, and removes the folder at its next start (`docs/saved-data/antigravity-store-goes.md`).
 
 Each Antigravity account signed in after per-account folders landed keeps its agy folder at `accounts/google-antigravity/<id>/home/.gemini` (mode `0700`) and writes `antigravity-folder.json` (`{ "version": 1 }`) in its vault directory; crewmates (`<task>/sessions/antigravity/antigravity-cli`), and on an earlier build the first mate seat (`firstmate/antigravity/antigravity-cli`), keep their own real `antigravity-cli` folders and conversations, linking only `antigravity-oauth-token` to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows) and running with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
 Removing the account empties the shared token inode (clearing any Windows hard links left in task or seat folders even if ACP logout fails or unlinks the account's copy) and deletes its `home` folder without touching any task's or the seat's `antigravity-cli` conversations, and forgetting the first mate removes `firstmate/antigravity` (including its `agy` conversation copy) while leaving the account's token file intact.

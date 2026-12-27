@@ -75,7 +75,7 @@ import type { CrewmateSpec } from "./crewSession";
 import type { PersonalLiveDelegate } from "./crewSupervisorOptions";
 import { holdsGithubPair } from "./githubPair";
 import { persistentAskFor, persistentNote, startPersistentBudget } from "./persistentAsk";
-import { readerReport, readerReportRefusal } from "./readerData";
+import { READER_HIGH_REFUSED, readerReport, readerReportRefusal } from "./readerData";
 import { servedNewestBody, servedNewestWords, servedResolutionForTask } from "./readerResolution";
 import { deliverableOf } from "./workShape";
 
@@ -332,6 +332,7 @@ export class CrewToolHooks {
           throw new Error(
             "Nothing was filed. An unsafe data reader files follow-ups without markers; file it again without them.",
           );
+        if (reader && input.priority === "high") throw new Error(READER_HIGH_REFUSED);
         return input.issue !== undefined || input.offer !== undefined || input.startAs !== undefined
           ? this.core.buildRows.keep(task.id, input)
           : this.core.reportIntake.fileFollowup(task, input);
@@ -432,6 +433,7 @@ export class CrewToolHooks {
       secrets,
       stops,
       feedback,
+      share,
     } = this.core.options;
     const browsers = this.core.options.browserDisabled?.(task.id) ? undefined : availableBrowsers;
     const hasLoad = load?.available(machine) === true;
@@ -473,6 +475,8 @@ export class CrewToolHooks {
     const taskStops = stops?.forTask(task.id);
     // Every crewmate here can draft a /feedback report (docs/feedback.md).
     const taskFeedback = feedback?.forTask(task.id);
+    // And can share a panel or runbook of the captain's (docs/listing-share.md).
+    const taskShare = share?.forTask(task.id);
     if (
       !browserRoute &&
       !reach &&
@@ -480,7 +484,8 @@ export class CrewToolHooks {
       !otherFiles &&
       !secretRequests &&
       !taskStops &&
-      !taskFeedback
+      !taskFeedback &&
+      !taskShare
     )
       return {};
     return {
@@ -499,6 +504,7 @@ export class CrewToolHooks {
         ...(secretRequests ? { secrets: secretRequests } : {}),
         ...(taskStops ? { stops: taskStops } : {}),
         ...(taskFeedback ? { feedback: taskFeedback } : {}),
+        ...(taskShare ? { share: taskShare } : {}),
       }),
     };
   }
@@ -713,7 +719,12 @@ export class CrewToolHooks {
             (event.count ?? 0) > 0 ? (task.clientJobsSince ?? this.core.now()) : undefined;
           task.clientJob = (event.count ?? 0) > 0 ? event.job : undefined;
           if (event.count === undefined) this.clientEnded(task);
-          else this.core.jobEnds.clientNamed(task.id, event.tasks);
+          else
+            this.core.jobEnds.clientNamed(
+              task.id,
+              event.tasks,
+              this.core.updates.heldForUpdate(task.id),
+            );
           this.core.facts.broadcastCrewCounts();
           return;
         }
@@ -1164,6 +1175,7 @@ export class CrewToolHooks {
     return {
       select: this.core.options.taskSelection,
       ...(this.core.options.windowUsage ? { windowUsage: this.core.options.windowUsage } : {}),
+      matches: this.core.options.taskMatches,
       timeline: this.core.options.taskTimeline,
       time: this.core.options.taskTime,
       ahead: this.core.options.taskAhead,

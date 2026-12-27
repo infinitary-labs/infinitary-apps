@@ -69,6 +69,7 @@ import {
 import { expectOpaqueVoid } from "../e2e/opaqueVoid";
 import { promptInput } from "../e2e/prompt";
 import { dockFrameElement, reportLine, startedLine, taskKey } from "../e2e/rails";
+import { joinByLink, unlessReplaced } from "../e2e/replacedPage";
 import { claimedPort } from "../helpers/claimedPort";
 import { pausesOf, suspendOnWindows } from "../helpers/pausedProcess";
 import { scratchDir } from "../helpers/scratchDirs";
@@ -1174,10 +1175,7 @@ test("the Windows installer installs for this person, offers Git, starts the com
       await joinReady(launched.page);
       const [started] = runProcesses();
       if (!started) throw new Error("the window's command is not running");
-      // Joining starts the window over, so its answer may never return to this page.
-      await launched.page.evaluate((text) => {
-        void window.infinitary.devices.join(text);
-      }, link);
+      await joinByLink(launched.page, link);
       await expect.poll(() => home.pairing.list().length, { timeout: 120_000 }).toBe(1);
       const [device] = home.pairing.list();
       keep("window-join-device.json", JSON.stringify(device, null, 2));
@@ -1321,9 +1319,12 @@ test("the Windows installer installs for this person, offers Git, starts the com
       expect(held).toMatchObject({ asks: "join", runsWork: true });
       if (evidence) screenshot(join(evidence, "address-join-asks.png"));
       // Joining starts the window over, so its answer may never return to this page.
-      await launched.page.evaluate(() => {
-        void window.infinitary.devices.joinHeld("join");
-      });
+      await unlessReplaced(
+        launched.page.evaluate(() => {
+          void window.infinitary.devices.joinHeld("join");
+        }),
+        undefined,
+      );
       await expect.poll(() => home.pairing.list().length, { timeout: 120_000 }).toBe(1);
       const [device] = home.pairing.list();
       keep("address-join-device.json", JSON.stringify(device, null, 2));

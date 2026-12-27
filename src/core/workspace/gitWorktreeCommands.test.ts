@@ -24,7 +24,8 @@ vi.mock("node:fs/promises", async () => {
   return { realpath: async (path: string) => realpathSync(path) };
 });
 vi.mock("../hostEnv", () => ({
-  bundledGit: () => undefined,
+  // The app's own git, which the runner starts without asking its version first.
+  bundledGit: () => ({ dir: "/git", binary: "/git/bin/git", env: {}, shimDir: "/git-bin" }),
   hostEnv: () => ({}),
   gitRouteParameters: () => [],
   gitOperationKey: () => undefined,

@@ -68,7 +68,9 @@ import {
 } from "./mergeHostState";
 import { approvalOwner, mergeApprover } from "./mergeIssuerWords";
 import {
+  type DecisionsHold,
   guidanceOutcome,
+  type LastLookRefusal,
   type MergeBoundary,
   type MergeGuard,
   type MergeStop,
@@ -140,12 +142,17 @@ export type MergeAttempt = PrOutcome & {
  */
 export class MergeWithdrawn extends ForgeError {
   readonly refusal?: SettleRefusal;
+  /** The captain's answer holds it, so it waits on `decisions` rather than ending as withdrawn. */
+  readonly held?: DecisionsHold;
   constructor(
-    why: string | SettleRefusal,
+    why: LastLookRefusal,
     readonly stop: "withdrawn" | "guidance" | "outcome" = "withdrawn",
   ) {
     super("refused", typeof why === "string" ? why : why.text, true);
-    if (typeof why !== "string") this.refusal = why;
+    if (typeof why !== "string") {
+      if ("decisions" in why) this.held = why;
+      else this.refusal = why;
+    }
     this.name = "MergeWithdrawn";
   }
 }
@@ -164,7 +171,7 @@ export class MergeWithdrawn extends ForgeError {
 export function atDispatch(
   forge: Forge,
   guard: Pick<MergeGuard, "held" | "unresolved"> | undefined,
-  check: () => string | SettleRefusal | undefined,
+  check: () => LastLookRefusal | undefined,
   onSent: () => void,
 ): (() => void) | undefined {
   const run = () => {
@@ -644,7 +651,7 @@ export class ChangeMerge {
           plainSaid: saidPart("settleHoldEarlierMerge"),
           stop: "outcome",
         };
-      return withdrawnOutcome(caught.refusal ?? caught.message);
+      return withdrawnOutcome(caught.refusal ?? caught.held ?? caught.message);
     }
     const message = caught instanceof Error ? caught.message : String(caught);
     const repoId = this.options.tasks.get(taskId)?.repoId;

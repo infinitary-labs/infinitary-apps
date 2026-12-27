@@ -25,6 +25,49 @@ A sandboxed frame runs isolated in a process of its own, and Chromium leaves a s
 A standalone Electron probe broke 12 of 35 such swaps made 0-50 ms after insertion, none on a frame without `sandbox` and none on a frame already loaded; waiting for the first `load` broke none.
 It is reached when a card's body changes just after its frame mounts, as when opening the thread beside a lone card remounts the body and an instant revision follows (`tests/e2e/card-threads.spec.ts`, the first-mate-card reply).
 
+## The one scroll bar
+
+Every scroller in the window,
+a card's page and a panel's page draws the bar of `src/renderer/src/design/tokens/scrollbars.css` (the design skill's readme,
+"Scroll bars";
+its copy of the sheet is the same text).
+Any `::-webkit-scrollbar` rule turns a Mac's hiding bars into ones that take room, so the sheet applies only under `data-bars-take-room` on a document's root.
+`followScrollBars` (`src/shared/scrollBars.ts`) sets the mark in the window and in the file viewer's frame,
+and the frame bridge (`src/shared/plugins/frameScrollBarScript.ts`) in every card and panel page,
+before the first paint:
+each reads a bar in a closed shadow root,
+which no rule of the page reaches,
+and a resize observer hears it change when a mouse is plugged in or the system's setting changes.
+The offline refusal pages run no script, so `standaloneDocument` writes the mark for every system but a Mac.
+The phones' bars take no room, so their card and panel pages carry the sheet and never the mark.
+
+The bar is its thumb's background, painted inside a clear inline-start border, so the whole 12 px strip takes the press while 3 px show, at the outer side in either direction.
+The rules stand in a cascade layer, so a bar a person's own panel or card styles for itself wins whatever its selector, and its thumb's `background` replaces the shared one whole.
+Two limits stay:
+a thumb given only a `background-color` keeps the shared bar's painting over that color where the thumb is wider than that border,
+9 px at rest and 4 px under the pointer;
+`background` avoids it.
+The clear border stays on that thumb too, so a `background` that is a gradient or a picture, or an inset shadow, is placed inside it and draws nothing at rest on a bar 9 px wide or less;
+`border: 0` on the thumb avoids it.
+`scrollbar-width` or `scrollbar-color` other than `auto` turns the sheet off where it is set; `scripts/scroll-bars.ts` refuses both, and any second `::-webkit-scrollbar` rule, in the app's own code.
+
+`--bar-room` is the strip's width, 12px, or 0px while the system draws its own bars.
+A card's body and a side panel take the strip out of padding they already have, so their content keeps its place and width either way.
+A lone card's resize edge on the bar's side stands wholly outside the card while bars take room, so it covers none of the strip (`CardEdges.tsx`).
+A panel clips past its own edge,
+so the rail hands its outer `--space-3` to the panel (`design/styles.css`),
+and the panel's body runs toward its rail's edge,
+which puts the bar on the window's own edge while its content keeps the language's direction.
+Activity scrolls its own list, and with less room than that list the panel's body scrolls too.
+While the list scrolls,
+its page carries `data-inf-scrolls`,
+the bridge says so with each height it reports,
+and the body around that frame draws nothing in its strip,
+so one bar shows (#807);
+a list short enough not to scroll leaves the body's bar in sight.
+The pictures `capture_panel` takes carry the root's mark, its direction and the panel's rail, so they show the same bars (`src/main/host/panelCaptureDocument.ts`).
+`tests/e2e/scroll-bars.spec.ts` reads every bar in the window and its pages, drags each from 9 px inside its edge, and on a Mac switches the bars while the app runs.
+
 ## Task record and content-panel sizing
 
 `tests/e2e/frame-scrollbar-threshold.spec.ts` independently probes the other auto-height `FrameMount` surfaces with width-consuming 15px scrollbars in isolated Electron windows.
@@ -211,6 +254,13 @@ Settings and the first-launch gate do not recover to an absent or disabled promp
 `useCardPresentation` owns the shell height.
 It measures again when one of the shown entry's own inputs changes size: a card's chrome and body contents, its thread's messages and reply, and any surface the held shell does not stretch, such as a task's Crewmate tab, whose streamed words grow it with no element added.
 So the shell follows the tab as it grows, and the tab never reaches past its place under the stack's pager (`tests/browser/crewmate-tab-clear-of-pager.test.tsx`).
+A part that mounts after its entry is watched from then on:
+a card's body,
+which takes its placeholder's place once its thread is read,
+grows the card when a fold opens in it (`tests/browser/card-late-body-fold.test.tsx`).
+It measures a card as laid out, never as drawn:
+the last frames of an arrival draw it under half a pixel short,
+and a card sized by them would rest with a scrollbar and nothing to scroll (`tests/browser/card-settles-whole.test.tsx`).
 Initial thread history resolves before a body is born, so a card/pair is not born at a provisional width.
 Stage widths and folded rails resolve without easing; widths never tween.
 The shell stays at the previous height, bounded by current chrome and the stage envelope, until the shown entry is ready, then eases height only over the shared 360ms with the glide (`--ease-out`) and a fixed centre.

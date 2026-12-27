@@ -1,5 +1,8 @@
 import { type HoldOverride, reviewerOverrideWords, standingOverrideWords } from "./holds";
 
+/** A check as the captain's approval card showed it: its id, what it does, what it uses and the cost of one run. */
+export type ListedCheck = { id: string; action: string; resources: string; cost: string };
+
 /**
  * A yes the captain gave on a crewmate's own card (INF-3170 piece 2,
  * `docs/delivery-rigor.md` "What the captain already allowed"): their own
@@ -24,6 +27,13 @@ export type CaptainAllowance = {
   gate?: string;
   /** When that call ran on this yes; a used yes lets no later call run. */
   gateUsed?: number;
+  /**
+   * INF-18616: the checks an approval card listed and the captain ticked.
+   * The yes covers these and no other check (`yesListsCheck`). Absent on a
+   * yes in words, and on a check's yes kept before the app listed them,
+   * where the crewmate judges what falls inside it.
+   */
+  checks?: readonly ListedCheck[];
 };
 
 /** A crewmate's card whose action, once the captain clicks it, records a yes covering `covers`. */
@@ -91,7 +101,11 @@ function allowanceLine(entry: ServedAllowance): string {
   const gate = entry.gate
     ? ` It lets the stopped call ${entry.gate} run once${entry.gateUsed ? ", and that call already ran on it" : ""}.`
     : "";
-  return `- The captain's yes${where} (${entry.card}): "${entry.words}". What it covers, as its card said it: "${entry.covers}".${gate}`;
+  // i18n-exempt: served to the model, never shown.
+  const listed = entry.checks
+    ? ` It lists ${entry.checks.map((check) => check.id).join(", ")} and covers no other check: ask for another on a new card.`
+    : "";
+  return `- The captain's yes${where} (${entry.card}): "${entry.words}". What it covers, as its card said it: "${entry.covers}".${gate}${listed}`;
 }
 
 /**

@@ -19,7 +19,7 @@ import {
 } from "../../../tests/helpers/scriptedClaudeContract";
 import { renderDirections } from "../knowledge/directions";
 import { crewmateRenewedNote, crewmateRestartText } from "../orchestrator/crewSession";
-import { JOB_BOUND_MS } from "../orchestrator/idleLadder";
+import { JOB_ASK_MS, JOB_BOUND_MS } from "../orchestrator/jobBound";
 import { unnamedBackgroundWork } from "../orchestrator/jobWakes";
 import { crewmateSessionsDir } from "../paths";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
@@ -83,6 +83,7 @@ describe("a task that runs on a computer that runs work", () => {
   // in the Claude client".
   describe("words about a Pi crewmate's background job there (INF-1536)", () => {
     async function endTurnWithJob(at: Awaited<ReturnType<typeof world>>, taskId: string) {
+      const waiting = "The suite runs as a background job; I will pick up its result.";
       const answered = "I pick up its result when it ends.";
       model([
         {
@@ -93,11 +94,14 @@ describe("a task that runs on a computer that runs work", () => {
             },
           ],
         },
-        { text: "The suite runs as a background job; I will pick up its result." },
+        { text: waiting },
         { text: answered },
       ]);
       const requests = api.requests.length;
       await at.start(taskId);
+      await expect.poll(() => at.home().tasks.get(taskId)?.outcome).toBe(waiting);
+      ahead += JOB_ASK_MS;
+      at.home().supervisor.watch.reconcileIdle(now());
       await expect.poll(() => at.home().tasks.get(taskId)?.outcome).toBe(answered);
       // The check-back ask is the newest thing its turn after the job's receipt was told.
       const ask = JSON.stringify(api.requests[requests + 2]?.body.messages?.at(-1) ?? null);
@@ -199,13 +203,16 @@ describe("a task that runs on a computer that runs work", () => {
         ],
       },
       { text: waiting },
-      // Its turn ended with the job running: the one check-back ask (INF-1244).
+      // The one question about the job its turn left running (INF-1244).
       { text: answered },
       { text: "Running the suite again." },
     ]);
     const requests = api.requests.length;
     await at.start("t-job");
     const home = at.home();
+    await expect.poll(() => home.tasks.get("t-job")?.outcome).toBe(waiting);
+    ahead += JOB_ASK_MS;
+    home.supervisor.watch.reconcileIdle(now());
     await expect.poll(() => home.tasks.get("t-job")?.outcome).toBe(answered);
     const job = /background job ([0-9a-f]{8})/.exec(said(api.requests[requests + 1]))?.[1];
     expect(job).toBeDefined();

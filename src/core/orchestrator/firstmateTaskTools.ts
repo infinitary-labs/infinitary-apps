@@ -19,6 +19,7 @@ import { queryTasksAsync } from "../tasks/taskQuery";
 import { TaskService } from "../tasks/taskService";
 import { TaskTagRefusal } from "../tasks/taskTags";
 import type { DeliveryNote } from "./answerDelivery";
+import type { HeldSources } from "./askAttribution";
 import type { AskCapture } from "./askCapture";
 import { cancelWhyRefusal, clickedMergeCards, writeCancelledLines } from "./cancelledOnCard";
 import { captainWordsIn, SCHEDULED_CITES_DIRECTION } from "./captainOverrides";
@@ -45,6 +46,8 @@ export type FirstmateTaskToolsHost = {
    * when the action left its source to a turn where the host would pick.
    */
   authority(): ActionAuthority;
+  /** The captain's messages the running turn holds and the other sources it read. */
+  heldSources(): HeldSources;
   /**
    * Save one action that took effect for the messages the turn has read;
    * with `under`, only for those typed under that card; `answers` adds the
@@ -179,6 +182,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
   };
   return {
     checkInto: intoChecker({ repos: host.options.repos, tasks }),
+    namedWords: () => host.asks.namedWords(host.heldSources().messages),
     plan: ({ captainStop, waitsFor, ...input }) => {
       let record: TaskRecord;
       // A side-effect task's outside event is watched as a plan part's is: filed waiting with
@@ -664,6 +668,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         host.asks.attach(record.id, "update_task", undefined, "tie");
         const text = supervisor.intake.dropTask(record.id, {
           reason: input.reason,
+          own: true,
           ...(input.confirm ? { confirm: true } : {}),
           ...(input.replacedBy ? { replacedBy: input.replacedBy } : {}),
         });

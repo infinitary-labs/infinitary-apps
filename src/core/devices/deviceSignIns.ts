@@ -1212,13 +1212,20 @@ export class DeviceSignIns {
     revision: string,
   ): Promise<void> {
     this.computer(deviceId);
-    if (!listsChange(this.options.work.version(deviceId)?.changes, FORGE_COMMIT_IDENTITY))
-      throw new Error(`${this.who(deviceId)} needs an update before it can set a commit identity.`);
-    await this.options.work.ask(deviceId, "inf:sign-ins:commit-identity", [
-      host,
-      identity,
-      revision,
-    ]);
+    const who = this.who(deviceId);
+    if (!this.options.work.inReach(deviceId))
+      throw new Error(`${who} is out of reach, so nothing was sent.`);
+    if (!this.takes(deviceId, FORGE_COMMIT_IDENTITY))
+      throw new Error(`${who} needs an update before it can set a commit identity.`);
+    try {
+      await this.options.work.ask(deviceId, "inf:sign-ins:commit-identity", [
+        host,
+        identity,
+        revision,
+      ]);
+    } catch (error) {
+      throw reachable(error, who);
+    }
     await this.refresh(deviceId);
   }
 

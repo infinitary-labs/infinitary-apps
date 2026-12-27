@@ -14,7 +14,7 @@ import {
   FSEVENTSD_RESTART_OP,
 } from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
-import { type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
+import { type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import { slotSchema } from "@shared/modelSlots";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import {
@@ -638,16 +638,16 @@ export class HostOps {
    * press passes every soft hold, so only the real limits refuse it; a
    * refusal is text for the record's inline line.
    */
-  async closeDoneFromRecord(taskId: string): Promise<{ ok: boolean; text: string }> {
+  async closeDoneFromRecord(taskId: string): Promise<{ ok: boolean; text: string; said?: Said }> {
     const record = this.core.options.tasks.get(taskId);
     const key = record?.key || taskId;
-    if (!record) return { ok: false, text: closeDoneMissingRefusal(key) };
+    if (!record) return { ok: false, ...closeDoneMissingRefusal(key) };
     if (record.status === "done" || record.status === "dropped")
-      return { ok: false, text: closeDoneClosedRefusal(key) };
+      return { ok: false, ...closeDoneClosedRefusal(key) };
     if (record.kind !== "work" || record.status !== "active")
-      return { ok: false, text: closeDoneNotStartedRefusal(key) };
+      return { ok: false, ...closeDoneNotStartedRefusal(key) };
     const done = await this.core.settling.done.close(taskId, { fromRecord: true });
-    return { ok: done.ok, text: done.text };
+    return { ok: done.ok, text: done.text, ...(done.said ? { said: done.said } : {}) };
   }
 
   /**

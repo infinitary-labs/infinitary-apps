@@ -74,6 +74,11 @@ export class GeminiVoiceStandIn {
     return id;
   }
 
+  /** The newest session sends these server messages, in order. */
+  sends(...messages: readonly Record<string, unknown>[]): void {
+    for (const message of messages) this.socket?.send(JSON.stringify(message));
+  }
+
   async start(): Promise<string> {
     const server = new WebSocketServer({ port: 0, host: "127.0.0.1" });
     this.server = server;

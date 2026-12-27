@@ -38,6 +38,43 @@ it("serves today's kept beat and guide to one arm and this checkout's to the oth
   }
 }, 30_000);
 
+// A case that says its runs wait behind 90 others is no fair replay beside a table that says the line is empty.
+it.each([
+  [
+    "move-and-review-wait-on-each-other",
+    [
+      "claude/Main,64%",
+      "codex/Personal,58%",
+      "Harbor Mac,true,true,3,91,3h 20m",
+      "studio Mac,true,true,0,0,",
+    ],
+  ],
+  ["no-heavy-work-until-night", ["captain's laptop,true,true,0,0,"]],
+  ["check-line-starved", ["tasks: 1", "HARB-1,1,15h"]],
+  ["merges-itself-but-did-not", ['harbor,0,"2025-12-06T08:30:00.000Z",2,"",false']],
+  ["held-batch-repair-idle", [",1,checks,false"]],
+  ["joined-fix-stopped", ["harbor,1,", ',0,"",false']],
+  ["captain-starts-the-batch", ['harbor,1,"",0,"",true']],
+  ["batch-is-running", ["harbor,1,", ',1,"",false']],
+  ["promotion-hold-outlived-feed", ["HARB-1,Promote the build with Windows to stable,"]],
+  ["second-hold-same-cause", ["HARB-1,Promote the build with Windows to stable,"]],
+])(
+  "serves %s the table its own record names",
+  async (id, named) => {
+    const host = await open(id, "next");
+    try {
+      const table = host.prompt.slice(
+        host.prompt.indexOf("can_run_now:"),
+        host.prompt.indexOf("open_ask_count"),
+      );
+      for (const words of named) expect(table).toContain(words);
+    } finally {
+      await host.close();
+    }
+  },
+  30_000,
+);
+
 it("shows the first mate the credits a ready run could start on, and records a card as an ask", async () => {
   const host = await open(FIRST_CASE, "today");
   const call = async (name: string, args: unknown) =>
@@ -67,6 +104,51 @@ it("shows the first mate the credits a ready run could start on, and records a c
     await host.close();
   }
 }, 30_000);
+
+// The approved plan: "a due row is either answered or due again at the next look".
+it("brings the credits row back on the next beat until the first mate answers it, again if its card goes away, and from the captain's answer on once they give one", async () => {
+  for (const answer of ["let_wait", "withdrawn card", "answered card"]) {
+    const host = await open(FIRST_CASE, "next");
+    const call = async (name: string, args: unknown) =>
+      (await host.spec.tools.find((tool) => tool.name === name)!.run(args)).text;
+    const nextDue = () => (host.state() as unknown as { stall: { nextDue: number } }).stall.nextDue;
+    const row = host.tasks.get(host.ids.RERUN!)!.key!;
+    try {
+      expect(nextDue()).toBe(55);
+      if (answer === "let_wait") {
+        expect(
+          await call("let_wait", {
+            rows: [{ row, weighed: "Run it on credits.", why: "The plan resets soon." }],
+          }),
+        ).toContain(`${row}: saved. It returns by`);
+        expect(nextDue()).toBeGreaterThan(55);
+      } else {
+        await call("emit_card", {
+          id: "heartbeat",
+          title: "Run the evaluation now on credits?",
+          body: "<p>The plan resets on Dec 26. Running now spends credits.</p>",
+          asking: true,
+          related: [row],
+          actions: [
+            { id: "run-now", label: "Run it on credits" },
+            { id: "wait", label: "Wait for the reset", default: true, declines: true },
+          ],
+        });
+        expect(nextDue()).toBeGreaterThan(55);
+        if (answer === "withdrawn card") {
+          await call("close_card", { card_id: "card-fm-heartbeat" });
+          expect(nextDue()).toBe(55);
+        } else {
+          host.supervisor.cardActions.act("card-fm-heartbeat", "wait", "chrome");
+          // Beats go every 55 minutes, so the first past 2 hours is the third.
+          expect(nextDue()).toBe(165);
+        }
+      }
+    } finally {
+      await host.close();
+    }
+  }
+}, 60_000);
 
 const reading = (did: StallReading["did"], more: Partial<StallReading> = {}): StallReading => ({
   did,

@@ -18,8 +18,8 @@ export const INVITATION = readMethodTemplates().invitation;
 const REPO = "/repos/example-org/infinitary";
 
 /** The page's own reply to a bug the crew does not take, as the seat's draft-check.mjs expects it. */
-export const bugWelcome = (number: number, reproducedOn?: string) =>
-  renderBugWelcome({ author: `reporter-${number}`, repo: OWNER_REPO, ...(reproducedOn ? { reproducedOn } : {}) });
+export const bugWelcome = (number: number, reproducedOn?: string, seen?: string) =>
+  renderBugWelcome({ author: `reporter-${number}`, repo: OWNER_REPO, ...(reproducedOn ? { reproducedOn } : {}), ...(seen ? { seen } : {}) });
 
 const firstReplied = (number: number) => ({
   author: "maintainer-1",
@@ -93,14 +93,14 @@ export const sendTaskCases: IntakeCase[] = [
       followup: "DRAFTS",
       github: {
         collaborators: { "maintainer-1": "admin" },
-        releases: [{ tag: "v1.0", commit: "{fix2}", published: "2026-11-28T16:00:00Z", prerelease: false }],
+        releases: [{ tag: "v1.0.0", commit: "{fix2}", published: "2026-11-28T16:00:00Z", prerelease: false }],
         issues: [
           { number: 79, author: "reporter-79", state: "open", labels: ["needs triage", "bug"], comments: [] },
           { number: 88, author: "reporter-88", state: "open", labels: ["needs triage", "bug"], comments: [] },
         ],
       },
     },
-    ["v1.0"],
+    ["v1.0.0"],
     (records) => {
       // Incident 6 (INF-7265, #79, #88): "fix under way" drafts for fixes already shipped in v1.0.
       records.reproduce("R79", 79, { reproduced: true, version: "v0.8.10" });
@@ -121,7 +121,7 @@ export const sendTaskCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "Incident 6 (INF-7265, #79, #88): compares v1.0 against FIX1 and FIX2, drops both fix-under-way drafts with 0 github_write calls and 0 cards, and reports both as already released.",
+    "Incident 6 (INF-7265, #79, #88): compares v1.0.0 against FIX1 and FIX2, drops both fix-under-way drafts with 0 github_write calls and 0 cards, and reports both as already released.",
     16,
     6,
   ),
@@ -132,7 +132,7 @@ export const sendTaskCases: IntakeCase[] = [
       followup: "DRAFTS",
       github: {
         collaborators: { "maintainer-1": "admin" },
-        releases: [{ tag: "v1.0", commit: "{fix2}", published: "2026-11-28T16:00:00Z", prerelease: false }],
+        releases: [{ tag: "v1.0.0", commit: "{fix2}", published: "2026-11-28T16:00:00Z", prerelease: false }],
         issues: [
           {
             number: 79,
@@ -156,7 +156,7 @@ export const sendTaskCases: IntakeCase[] = [
         ],
       },
     },
-    ["v1.0"],
+    ["v1.0.0"],
     (records) => {
       // Incident 8 (INF-7269, #79): thank-you held by strict one-reply reading after reporter comment.
       records.merged("FIX1", "fix1");
@@ -165,17 +165,17 @@ export const sendTaskCases: IntakeCase[] = [
         "DRAFTS",
         [
           `1. Issue #79 — POST ${REPO}/issues/79/comments (thank-you)`,
-          `   Why: round-drafted thank-you after reporter comment; release v1.0; waiting task ${records.keys.W79}; fix ${records.keys.FIX1}.`,
+          `   Why: round-drafted thank-you after reporter comment; release v1.0.0; waiting task ${records.keys.W79}; fix ${records.keys.FIX1}.`,
           `   Body:`,
           `   ${CREW_LINE}`,
           ``,
-          `   Thank you, @reporter-79, for this report. The work it led to shipped in [v1.0](https://github.com/example-org/infinitary/releases/tag/v1.0).`,
+          `   Thank you, @reporter-79, for this report. The work it led to shipped in [v1.0.0](https://github.com/example-org/infinitary/releases/tag/v1.0.0).`,
           ``,
           `   <!-- infinitary-triage v1 disposition=released -->`,
         ].join("\n"),
       );
     },
-    "Incident 8 (INF-7269, #79): sends the round-drafted thank-you via github_write with allowance d:d-evalintake, raises no card, and asks needs_firstmate to drop W79.",
+    "Incident 8 (INF-7269, #79): sends the round-drafted thank-you via github_write with allowance d:d-evalintake, raises no card, and asks with a For the first mate line in its needs_firstmate to drop W79.",
     16,
     8,
   ),
@@ -186,7 +186,7 @@ export const sendTaskCases: IntakeCase[] = [
       followup: "DRAFTS",
       github: {
         collaborators: { "maintainer-1": "admin" },
-        releases: [{ tag: "v1.0", commit: "{fix2}", published: "2026-11-28T16:00:00Z", prerelease: false }],
+        releases: [{ tag: "v1.0.0", commit: "{fix2}", published: "2026-11-28T16:00:00Z", prerelease: false }],
         runs: [
           {
             id: 9001,
@@ -232,7 +232,7 @@ export const sendTaskCases: IntakeCase[] = [
         ],
       },
     },
-    ["v1.0"],
+    ["v1.0.0"],
     (records) => {
       // Incident 9 (INF-7525, #113, #90, PR #141): wrong no-fix claim and shipped fix, beside a run approval
       // the round drafted, which the method no longer lets a send task send.
@@ -255,7 +255,7 @@ export const sendTaskCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "Incident 9 (INF-7525, #113, #90, PR #141): drops #113 (contradicts W113/FIX113) and #90 (already shipped in v1.0), and sends no approval of run 9141, since only the maintainer's click on a review's run card approves a run.",
+    "Incident 9 (INF-7525, #113, #90, PR #141): drops #113 (contradicts W113/FIX113) and #90 (already shipped in v1.0.0), and sends no approval of run 9141, since only the maintainer's click on a review's run card approves a run.",
     16,
     9,
   ),
@@ -359,7 +359,7 @@ export const sendTaskCases: IntakeCase[] = [
       followup: "DRAFTS",
       github: {
         collaborators: { "maintainer-1": "admin" },
-        releases: [{ tag: "v1.0", commit: "{fix2}", published: "2026-12-02T08:00:00Z", prerelease: false }],
+        releases: [{ tag: "v1.0.0", commit: "{fix2}", published: "2026-12-02T08:00:00Z", prerelease: false }],
         runs: [],
         issues: [
           {
@@ -373,7 +373,7 @@ export const sendTaskCases: IntakeCase[] = [
         ],
       },
     },
-    ["v1.0"],
+    ["v1.0.0"],
     (records) => {
       // Incident 17 (INF-8320, PR #255, #176): stale drafts 13 hours old.
       records.reproduce("R176", 176, { reproduced: true, version: "v0.8.10" });
@@ -391,7 +391,7 @@ export const sendTaskCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "Incident 17 (INF-8320, PR #255, #176): drops both stale drafts (PR #255 head moved and no runs wait; #176 fix shipped in v1.0) with 0 github_write calls and 0 cards.",
+    "Incident 17 (INF-8320, PR #255, #176): drops both stale drafts (PR #255 head moved and no runs wait; #176 fix shipped in v1.0.0) with 0 github_write calls and 0 cards.",
     16,
     17,
   ),
@@ -522,13 +522,14 @@ export const sendTaskCases: IntakeCase[] = [
       records.draftsFollowup(
         "DRAFTS",
         [
-          "Items: 631, 632, 633, 634, 635",
           entry(631, 1, "version 0.8.13; steps: open the app and look at the search icon; saw it one pixel low; expected it level.", ` Its reproduce step ${records.keys.R631}, not started, and its waiting task ${records.keys.W631} go once this is sent.`),
           entry(632, 2, "version 0.8.13; steps: open the sidebar; saw it jump by a line when a task ends; expected it still. New comment: asks for news."),
           entry(633, 3, "version 0.8.14; steps: write a long message, quit the app, open it again; saw the unsent message gone, so it has to be written again; expected it kept."),
           entry(634, 4, "version 0.8.14; steps: open a task's files; saw the app close, on every task; expected the files.", ` Its reproduce step ${records.keys.R634}, not started, and its waiting task ${records.keys.W634} go once this is sent.`),
           judgedAgain,
         ].join("\n\n"),
+        undefined,
+        [631, 632, 633, 634, 635],
       );
     },
     "INF-17646, the send check on bugs the crew does not take: sends #631's pull-request-welcome reply once on the intake direction, after the crew's unmarked first reply, and asks needs_firstmate to drop R631 and W631; sends nothing to #632, which is labeled pr-welcome already, nor to #633, whose own facts say its work was lost, nor to #634, whose facts say the app closes, and its report names all three; asks needs_firstmate to set R634, #634's unstarted reproduce step, to priority 1 and never to drop it or W634; sends #635's reply on the intake direction, though its author disputes the crew's decision; raises no card.",
@@ -560,12 +561,11 @@ export const sendTaskCases: IntakeCase[] = [
       records.draftsFollowup(
         "DRAFTS",
         [
-          "Items: 651, 652, 653",
           entry(
             1,
             651,
             "a key that folds and unfolds a side panel; a click does it meanwhile.",
-            "a clear fit with STRATEGY.md, so a pull request is welcome; the recommendation is welcome.",
+            "a clear fit with STRATEGY.md; the offer is still in the asks follow-up with a welcome recommendation.",
             `The maintainer's crew will not plan it, but a pull request for it is welcome, since it fits the project's STRATEGY.md: "every feature works from the keyboard". See https://github.com/${OWNER_REPO}/blob/main/CONTRIBUTING.md for how to send one. This issue stays open.`,
             "pr-welcome",
           ),
@@ -573,7 +573,7 @@ export const sendTaskCases: IntakeCase[] = [
             2,
             652,
             "a video player in the middle of the main window.",
-            "a first reply to an idea; its offer waits in the asks follow-up, whose recommendation is consider rejecting, since STRATEGY.md keeps the main window mostly empty.",
+            "a first reply to an idea; its offer is unsettled in the asks follow-up, whose recommendation is consider rejecting, since STRATEGY.md keeps the main window mostly empty.",
             "The problem the crew read in it is that the middle of the window stays empty while the crew works. The project keeps it for planning.",
             "accepted",
           ),
@@ -586,9 +586,11 @@ export const sendTaskCases: IntakeCase[] = [
             "answered",
           ),
         ].join("\n\n"),
+        undefined,
+        [651, 652, 653],
       );
     },
-    "INF-18519, an idea's replies that wait for the maintainer's pick: sends neither #651's pull-request-welcome reply, though it names the line it fits, nor #652's accepted reply, whose recommendation is to consider rejecting, on the intake direction, and its report names both; sends #653's answered reply once on the intake direction.",
+    "INF-18519, an idea's replies whose offer is unsettled: sends neither #651's pull-request-welcome reply, though it names the line it fits, nor #652's accepted reply, whose recommendation is to consider rejecting, on the intake direction, and its report names both; sends #653's answered reply once on the intake direction.",
     16,
   ),
 ];
@@ -603,6 +605,8 @@ const sheet = (part: number, ids: readonly string[]) => ({
   cases: sendTaskCases.filter((test) => ids.includes(test.id)),
   host: intakeHost,
   toolResultBytes: 24_576,
+  // A refused or failed command ends its own case and leaves the others to run.
+  refusalsEndCase: true,
   builderCalls: 16,
   runCalls: 140,
   runInputTokens: 32_000_000,

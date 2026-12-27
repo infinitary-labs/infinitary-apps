@@ -827,6 +827,18 @@ describe("a failing phone check", () => {
     expect(workflowString(gate.env!.INFINITARY_PHONE_STOP_EARLY!, { needs: {} })).toBe("0");
     expect(workflowValue(String(native.strategy["fail-fast"]), { needs: {} })).toBe(false);
   });
+  // INF-19681: a part near its time limit fails the change that ran it, never a release or main's run, which hold others'.
+  it("fails a part near its time limit on a branch's own request alone, and not on a starved one", () => {
+    const gate = stepsThatRun(OFF).find(isGate) as Step;
+    const fails = (github: Plain, inputs: Plain = {}) =>
+      workflowString(gate.env!.INFINITARY_PHONE_NEAR_LIMIT!, { github, inputs });
+    const branch = { ...BRANCH_REQUEST, workflow: "phone" };
+    expect(fails(branch)).toBe("1");
+    expect(fails(branch, { starve: true })).toBe("0");
+    expect(fails({ ...branch, ref: "refs/heads/main" })).toBe("0");
+    // A call's github.workflow is its caller's name.
+    expect(fails({ ...branch, workflow: "Infinitary to TestFlight" })).toBe("0");
+  });
   it("keeps the whole results only when the job failed or recorded, and its logs and pictures always", () => {
     for (const virtualMac of [OFF, TOGETHER]) {
       const kept = (failed: boolean, recording = "") =>

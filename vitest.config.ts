@@ -53,6 +53,9 @@ for (const file of PROBE_FILES) {
 
 // Module mocks, process-state writers and cold-cache fixture guards retain isolation.
 const isolatedUnit = [
+  // Stands in for Chrome by mocking node:child_process, which a shared worker
+  // may already hold through chromeEngine.ts's other importers.
+  "src/main/host/chrome/chromeEngine.dock.test.ts",
   // Shows a virtual machine's bridge address by mocking node:os, which a
   // shared worker may already hold through addresses.ts's other importers.
   "src/core/connection/connection.keepLinks.test.ts",
@@ -70,6 +73,9 @@ const isolatedUnit = [
   "src/core/tasks/crewTranscript.readAhead.test.ts",
   // Holds one folder's read by autospying node:fs/promises, whose spies stay on Node's own fs objects.
   "src/core/workspace/heldReads.test.ts",
+  // Holds a read, or changes a file just after its check, by autospying
+  // node:fs/promises, whose spies stay on Node's own fs objects.
+  "src/core/session/projectResources.test.ts",
   // Autospies node:fs, whose spies stay on Node's own fs objects for the rest
   // of a shared worker and leave its read streams unopened (tests/helpers/pureProject.ts).
   "src/core/integrations/savedOutsideData.test.ts",
@@ -94,6 +100,9 @@ const isolatedUnit = [
   // Stands in for a sandbox probe that passes by mocking node:child_process,
   // which a shared worker may already hold through packageCopy's other importers.
   "src/core/helper/packageCopy.test.ts",
+  // Stands in for the helper process by mocking node:child_process, which a
+  // shared worker may already hold through hostEnv's other importers.
+  "src/core/tailscale/tailscaleRestart.bounded.test.ts",
   // Stands in for a failing disk by mocking node:fs and ./identity, which a
   // shared worker may already hold through another file's import.
   "src/core/devices/joinedHome.test.ts",
@@ -167,13 +176,16 @@ const isolatedUnit = [
   "src/core/helper/sessionHostCardFiles.test.ts",
   "src/core/helper/sessionHostDeadlines.test.ts",
   "src/core/helper/sessionHostImages.test.ts",
+  "src/core/helper/sessionHostOutsideWords.test.ts",
   "src/core/helper/sessionHost.idleLetGo.test.ts",
   "src/core/helper/sessionHostJobs.test.ts",
   "src/core/helper/sessionHostPersonal.test.ts",
   "src/core/helper/sessionHostPolicy.test.ts",
   "src/core/helper/sessionHostRestarts.test.ts",
+  "src/core/helper/sessionHostSkippedFiles.test.ts",
   "src/core/helper/sessionHostUnexpectedEnd.test.ts",
   "src/core/helper/sessionHostUpdateSave.test.ts",
+  "src/core/helper/sessionHostVideos.test.ts",
   "src/core/helper/sessionHostWebSearch.test.ts",
   "src/core/helper/stoppingLink.test.ts",
   "src/core/helper/signIns.forges.test.ts",
@@ -215,14 +227,17 @@ const isolatedUnit = [
   "src/core/pi/customApiCallIdSession.test.ts",
   "src/core/pi/customApiChatCache.test.ts",
   "src/core/orchestrator/crewTurns.smallWindow.test.ts",
+  "src/core/orchestrator/firstmateAgent.customSummary.test.ts",
   "src/core/pi/customApiFileAccounts.test.ts",
   "src/core/pi/customApiHomeAccounts.test.ts",
   "src/core/pi/customApiHomeChecks.test.ts",
+  "src/core/pi/customApiKeys.test.ts",
   "src/core/pi/customApiListedReasoningOwner.test.ts",
   "src/core/pi/customApiMixedStrictTools.test.ts",
   "src/core/pi/customApiParallelChecks.test.ts",
   "src/core/pi/customApiRefusedProfileOwner.test.ts",
   "src/core/pi/customApiThinkingReplaySession.test.ts",
+  "src/core/pi/customApiUnofferedToolSession.test.ts",
   "src/core/pi/customApiUsageFacts.test.ts",
   "src/core/pi/customApiCompactedThinking.test.ts",
   "src/core/pi/customApiPolicy.test.ts",
@@ -278,6 +293,8 @@ const isolatedUnit = [
   "src/renderer/src/design/core/TaskFacts.test.tsx",
   // Its projectFocus mock must reach overlayStart.ts and the store, which other files load unmocked.
   "src/renderer/src/overlay/overlayStart.test.ts",
+  // Its focusRecovery mock must reach frameFocus, which other files load unmocked.
+  "src/renderer/src/plugins/frames/frameEntry.bounded.test.ts",
   // Its frameFocus mock must reach panelActions, which the built-in panels load unmocked.
   "src/renderer/src/plugins/panelActions.test.ts",
   "src/renderer/src/plugins/panelCards.test.ts",
@@ -347,6 +364,7 @@ const isolatedUnit = [
   "src/core/orchestrator/firstmateAgent.appToolWords.test.ts",
   "src/core/orchestrator/firstmateAgent.summaryPoint.test.ts",
   "src/core/orchestrator/firstmateOwnTurns.bounded.test.ts",
+  "src/core/orchestrator/firstmateRefusedModel.test.ts",
 ];
 
 // The in-memory cohorts share one group, so one count: a worker per core but

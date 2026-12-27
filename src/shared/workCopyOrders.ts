@@ -14,6 +14,7 @@ import {
   checkedOutSchema,
   dispatchBaseSchema,
   keptWorkSchema,
+  ownEarlierAtSchema,
   readableRefSchema,
   sinceReadSchema,
   unpushedSchema,
@@ -243,6 +244,13 @@ export const workingCopyOrders = {
           .array(z.object({ version: commitSchema, merge: commitSchema }))
           .max(COMMITS_UNDER_READ)
           .optional(),
+        /**
+         * Each of `batchBases` that carried earlier versions of the change
+         * which did not merge there: the line count takes their files out of
+         * that version before counting from it, so they count as the change's
+         * own (`own-earlier-line-count.md`). An older computer never receives it.
+         */
+        ownEarlier: z.array(ownEarlierAtSchema).max(COMMITS_UNDER_READ).optional(),
         fileStats: z.literal(true).optional(),
       }),
     ]),

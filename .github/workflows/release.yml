@@ -134,6 +134,13 @@ concurrency:
   cancel-in-progress: ${{ inputs.dry_run == true }}
 
 env:
+  # A git fetch that stops receiving data never fails on its own, so the
+  # checkout's tries never start and the job ends at its time limit. git gives
+  # up when its downloads average under 1000 bytes a second for 60 seconds; a
+  # healthy fetch from GitHub starts its pack within a second and moves
+  # megabytes a second.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 60
   BUNDLE_ID: com.getinfinitary.infinitary
   APP_NAME: "Infinitary.app"
   # The private alpha (roadmap 1.2, docs/alpha.md): the product repository
@@ -1398,6 +1405,7 @@ jobs:
             scripts/check-app-launch.sh
             scripts/app-runtime-version.mjs
             scripts/notarize.ts
+            scripts/gh-patience.sh
             .github/actions/electron-download/zips.mjs
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
@@ -1561,7 +1569,10 @@ jobs:
       # never reproduces the same bytes - keeps it, so its disk image and the
       # handoff carry that zip, never this attempt's rebuild. This only reads
       # the record, whose tag must name the source commit; the upload job
-      # records, and refuses a record that changed since this read.
+      # records, and refuses a record that changed since this read. A spent
+      # rate limit is waited out for half an hour, which leaves the disk image
+      # its time; an answer that does not say whether the record holds the
+      # release fails, since a rebuild handed over beside a recorded zip would.
       - name: Read what the record already holds
         id: recorded
         if: ${{ needs.resolve.outputs.dry_run == 'false' }}
@@ -1571,20 +1582,27 @@ jobs:
           set -euo pipefail
           WORK="$RUNNER_TEMP/recorded"
           rm -rf "$WORK" && mkdir -p "$WORK"
-          if ! ASSETS="$(gh release view "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"; then
+          RELEASE_WAIT_UNTIL=$(($(date +%s) + 30 * 60))
+          source .release-tooling/scripts/gh-patience.sh
+          STATUS=0
+          ASSETS="$(release_assets "$GITHUB_REPOSITORY" "$TAG_NAME")" || STATUS=$?
+          if ((STATUS == 1)); then
             echo "No release records $TAG_NAME yet: this attempt's zip is the one to record."
             exit 0
+          elif ((STATUS != 0)); then
+            echo "::error title=The record could not be read::GitHub did not say whether $GITHUB_REPOSITORY holds the release $TAG_NAME." >&2
+            exit 1
           fi
           if ! grep -qxF -- "$ZIP_NAME" <<<"$ASSETS"; then
             echo "$TAG_NAME records no $ZIP_NAME yet: this attempt's zip is the one to record."
             exit 0
           fi
-          TAG_COMMIT="$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG_NAME" --jq .sha)"
+          TAG_COMMIT="$(patient_gh api "repos/$GITHUB_REPOSITORY/commits/$TAG_NAME" --jq .sha)"
           if [[ "$TAG_COMMIT" != "$SOURCE_COMMIT" ]]; then
             echo "::error title=The record names another commit::$GITHUB_REPOSITORY's tag $TAG_NAME names $TAG_COMMIT, not this release's source $SOURCE_COMMIT." >&2
             exit 1
           fi
-          gh release download "$TAG_NAME" --repo "$GITHUB_REPOSITORY" --pattern "$ZIP_NAME" --dir "$WORK"
+          held_release download "$GITHUB_REPOSITORY" "$TAG_NAME" --pattern "$ZIP_NAME" --dir "$WORK"
           SHA256="$(shasum -a 256 "$WORK/$ZIP_NAME" | awk '{print $1}')"
           echo "$TAG_NAME already records $ZIP_NAME (sha256 $SHA256): it is the zip this release hands over."
           {
@@ -2029,6 +2047,7 @@ jobs:
           - verify-lane-parallel-5
           - verify-lane-parallel-6
           - verify-lane-parallel-7
+          - verify-lane-parallel-8
           - verify-lane-desktop-1
           - verify-lane-desktop-2
           - verify-lane-desktop-3
@@ -2135,7 +2154,9 @@ jobs:
     # A release's Linux jobs run on GitHub's hosted machines (docs/testing.md, "A release's hosted machines").
     runs-on: ubuntu-24.04
     # Run 129's Cloudflare upload took ~22 min for ~1.8 GB; ARM64 adds ~700 MB.
-    timeout-minutes: 50
+    # Its work has 50 minutes, its checkout included; the other 70 are for
+    # GitHub's hourly limit, which resets within 60 (`patience` below).
+    timeout-minutes: 120
     concurrency:
       group: ${{ format('release-upload-{0}-{1}', needs.resolve.outputs.version, needs.resolve.outputs.dry_run) }}
       cancel-in-progress: false
@@ -2180,6 +2201,13 @@ jobs:
         if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with: *upload-checkout
+
+      # Every wait for a spent rate limit, on any place, ends by this time
+      # (scripts/gh-patience.sh), so the job's other work keeps its 50 minutes.
+      - id: patience
+        name: Set when waits for GitHub's rate limits must end
+        if: ${{ needs.resolve.outputs.dry_run == 'false' }}
+        run: echo "until=$(($(date +%s) + 70 * 60))" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -2309,7 +2337,7 @@ jobs:
       # (INF-1768): a stable checks out an older alpha's commit, which may
       # predate it. So is the Cloudflare upload, so a release from an older
       # commit uploads every file the workflow publishes, the Windows
-      # installer included.
+      # installer included, and the reads of what each place holds.
       - id: tooling
         name: Check out the workflow's own package check
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -2324,6 +2352,7 @@ jobs:
             scripts/linux-package-sums.ts
             scripts/publish-downloads.ts
             scripts/release-storage.mjs
+            scripts/gh-patience.sh
       - name: Wait until GitHub takes the job's token
         if: ${{ !cancelled() && steps.tooling.outcome == 'failure' }}
         env:
@@ -2457,7 +2486,9 @@ jobs:
       # The recipes and SHA256SUMS are then
       # rendered again from exactly the packages adopted, so they name their
       # bytes. Cloudflare is read through its storage interface, never the
-      # public address, whose cache could keep a missing file's answer.
+      # public address, whose cache could keep a missing file's answer. A
+      # place counts as empty only when GitHub says its release is missing: a
+      # spent rate limit is waited out, and any other answer fails here.
       - name: Keep what any place already holds
         id: adopt
         if: ${{ needs.resolve.outputs.dry_run == 'false' }}
@@ -2479,8 +2510,10 @@ jobs:
           WINDOWS_ZIP: ${{ steps.windows-file.outputs.zip }}
           WINDOWS_ZIP_SHA256: ${{ steps.windows-file.outputs.zip_sha256 }}
           RECIPE_HOST: ${{ needs.release.outputs.direct == 'true' && 'downloads' || 'tap' }}
+          RELEASE_WAIT_UNTIL: ${{ steps.patience.outputs.until }}
         run: |
           set -euo pipefail
+          source .release-tooling/scripts/gh-patience.sh
           LINUX="$RUNNER_TEMP/linux-release"
           CHOSEN="$RUNNER_TEMP/chosen-files"
           HELD="$RUNNER_TEMP/held-files"
@@ -2523,15 +2556,19 @@ jobs:
             done
           }
           read_release() {
-            local place="$1" repo="$2" tag="$3" token="$4" assets name
+            local place="$1" repo="$2" tag="$3" token="$4" assets name status=0
             mkdir -p "$HELD/$place"
-            if ! assets="$(GH_TOKEN="$token" gh release view "$tag" --repo "$repo" --json assets --jq '.assets[].name' 2>/dev/null)"; then
+            assets="$(GH_TOKEN="$token" release_assets "$repo" "$tag")" || status=$?
+            if ((status == 1)); then
               echo "$place has no release $tag yet"
               return 0
+            elif ((status != 0)); then
+              echo "::error title=A place could not be read::GitHub did not say whether $place holds $tag, so nothing was uploaded." >&2
+              exit 1
             fi
             while IFS= read -r name; do
               if grep -qxF -- "$name" <<<"$assets"; then
-                GH_TOKEN="$token" gh release download "$tag" --repo "$repo" --pattern "$name" --dir "$HELD/$place"
+                GH_TOKEN="$token" held_release download "$repo" "$tag" --pattern "$name" --dir "$HELD/$place"
               fi
             done <<<"$NAMES"
             settle "$place"
@@ -2611,6 +2648,7 @@ jobs:
           TITLE: infinitary ${{ needs.resolve.outputs.version }}
           TARGET: ${{ needs.resolve.outputs.source_commit }}
           LATEST: ${{ needs.resolve.outputs.prerelease == 'true' && 'false' || '' }}
+          RELEASE_WAIT_UNTIL: ${{ steps.patience.outputs.until }}
         run: |
           set -euo pipefail
           WORK="$RUNNER_TEMP/private-release"
@@ -2671,6 +2709,7 @@ jobs:
           WINDOWS_ZIP: ${{ steps.adopt.outputs.windows_zip }}
           TAP_TITLE: Infinitary ${{ needs.resolve.outputs.version }} (private alpha${{ needs.resolve.outputs.channel == 'alpha' && ', alpha channel' || '' }})
           OLD_TAP_TITLE: Infinitary ${{ needs.resolve.outputs.version }} for Firstmate 3000's ${{ needs.resolve.outputs.channel }} cask
+          RELEASE_WAIT_UNTIL: ${{ steps.patience.outputs.until }}
         run: |
           set -euo pipefail
           WORK="$RUNNER_TEMP/uploads"

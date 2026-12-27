@@ -91,3 +91,112 @@ describe("the hours lines in Czech, on the computer they speak of", () => {
     ]);
   });
 });
+
+/**
+ * Polish, Russian and Portuguese fill the blank with one form of this
+ * computer too, so their lines stand it as the subject or object.
+ */
+const ELSEWHERE: Record<
+  "pl" | "ru" | "pt-BR",
+  {
+    moves: string[];
+    onto: string;
+    paused: string[];
+    resumed: string[];
+  }
+> = {
+  pl: {
+    moves: [
+      "Na koniec swojej tury opuści ten komputer i przeniesie się na Kun's Mac mini, jak mówi twoja stała wytyczna: „Run ledger work on this computer only between 2 and 8 AM”.",
+      "Na koniec swojej tury opuści ten komputer i przeniesie się na Kun's Mac mini: twoje stałe wytyczne nie pozwalają teraz na ten komputer.",
+      "Na koniec swojej tury opuści ten komputer i przeniesie się na Kun's Mac mini: skończyły się godziny, w których ten komputer przyjmuje pracę, którą aplikacja mu wysyła.",
+      "Zadanie opuściło ten komputer i przeniosło się na Kun's Mac mini, jak mówi twoja stała wytyczna: „Run ledger work on this computer only between 2 and 8 AM”.",
+      "Zadanie opuściło ten komputer i przeniosło się na Kun's Mac mini: twoje stałe wytyczne nie pozwalają teraz na ten komputer.",
+      "Zadanie opuściło ten komputer i przeniosło się na Kun's Mac mini: skończyły się godziny, w których ten komputer przyjmuje pracę, którą aplikacja mu wysyła.",
+    ],
+    onto: "Zadanie opuściło Kun's Mac mini i przeniosło się na ten komputer: twoje stałe wytyczne nie pozwalają teraz na Kun's Mac mini.",
+    paused: [
+      "Wstrzymano – trzyma je ten komputer, aż twoja stała wytyczna pozwoli komputerowi je przejąć: „Run ledger work on this computer only between 2 and 8 AM”. Wiadomości do niego czekają.",
+      "Wstrzymano – trzyma je ten komputer, aż twoje stałe wytyczne pozwolą komputerowi je przejąć. Wiadomości do niego czekają.",
+      "Wstrzymano – trzyma je ten komputer, aż zaczną się godziny, w których jakiś komputer przyjmuje pracę, którą aplikacja mu wysyła. Wiadomości do niego czekają.",
+    ],
+    resumed: [
+      "Wznowiono – prowadzi je ten komputer: twoje stałe wytyczne znów na to pozwalają.",
+      "Wznowiono – prowadzi je ten komputer: znów trwają jego godziny na pracę, którą aplikacja mu wysyła.",
+    ],
+  },
+  ru: {
+    moves: [
+      "В конце своего хода покинет этот компьютер и перейдёт на Kun's Mac mini, как говорит ваше постоянное указание: «Run ledger work on this computer only between 2 and 8 AM».",
+      "В конце своего хода покинет этот компьютер и перейдёт на Kun's Mac mini: ваши постоянные указания больше не разрешают этот компьютер сейчас.",
+      "В конце своего хода покинет этот компьютер и перейдёт на Kun's Mac mini: часы, когда этот компьютер берёт работу, которую ему отправляет приложение, закончились.",
+      "Покинула этот компьютер и перешла на Kun's Mac mini, как говорит ваше постоянное указание: «Run ledger work on this computer only between 2 and 8 AM».",
+      "Покинула этот компьютер и перешла на Kun's Mac mini: ваши постоянные указания больше не разрешают этот компьютер сейчас.",
+      "Покинула этот компьютер и перешла на Kun's Mac mini: часы, когда этот компьютер берёт работу, которую ему отправляет приложение, закончились.",
+    ],
+    onto: "Покинула Kun's Mac mini и перешла на этот компьютер: ваши постоянные указания больше не разрешают Kun's Mac mini сейчас.",
+    paused: [
+      "Приостановлена — её держит этот компьютер, пока ваше постоянное указание не позволит компьютеру взять её: «Run ledger work on this computer only between 2 and 8 AM». Сообщения ей ждут.",
+      "Приостановлена — её держит этот компьютер, пока ваши постоянные указания не позволят компьютеру взять её. Сообщения ей ждут.",
+      "Приостановлена — её держит этот компьютер, пока не начнутся часы, когда какой-либо компьютер берёт работу, которую ему отправляет приложение. Сообщения ей ждут.",
+    ],
+    resumed: [
+      "Возобновлена — её ведёт этот компьютер: ваши постоянные указания снова это разрешают.",
+      "Возобновлена — её ведёт этот компьютер: снова идут его часы для работы, которую ему отправляет приложение.",
+    ],
+  },
+  "pt-BR": {
+    moves: [
+      "No fim do turno, deixa este computador e passa para Kun's Mac mini, como diz sua diretriz permanente: “Run ledger work on this computer only between 2 and 8 AM”.",
+      "No fim do turno, deixa este computador e passa para Kun's Mac mini: suas diretrizes permanentes não permitem mais este computador agora.",
+      "No fim do turno, deixa este computador e passa para Kun's Mac mini: o horário em que este computador aceita o trabalho que o app envia para ele acabou.",
+      "Deixou este computador e passou para Kun's Mac mini, como diz sua diretriz permanente: “Run ledger work on this computer only between 2 and 8 AM”.",
+      "Deixou este computador e passou para Kun's Mac mini: suas diretrizes permanentes não permitem mais este computador agora.",
+      "Deixou este computador e passou para Kun's Mac mini: o horário em que este computador aceita o trabalho que o app envia para ele tinha acabado.",
+    ],
+    onto: "Deixou Kun's Mac mini e passou para este computador: suas diretrizes permanentes não permitem mais Kun's Mac mini agora.",
+    paused: [
+      "Pausada – este computador fica com ela até sua diretriz permanente deixar um computador assumir: “Run ledger work on this computer only between 2 and 8 AM”. As mensagens para ela aguardam.",
+      "Pausada – este computador fica com ela até suas diretrizes permanentes deixarem um computador assumir. As mensagens para ela aguardam.",
+      "Pausada – este computador fica com ela até abrir o horário de um computador para o trabalho que o app envia para ele. As mensagens para ela aguardam.",
+    ],
+    resumed: [
+      "Retomada – este computador continua com ela: suas diretrizes permanentes voltam a permitir isso.",
+      "Retomada – este computador continua com ela: o horário dele para o trabalho que o app envia para ele está aberto de novo.",
+    ],
+  },
+};
+
+describe.each(Object.entries(ELSEWHERE))(
+  "the hours lines in %s, on the computer they speak of",
+  (language, lines) => {
+    const say = (facts: readonly Said[]) =>
+      inLanguage(language as keyof typeof ELSEWHERE, () => facts.map((fact) => wordSaid(fact)));
+
+    it("says a move off this computer, and one onto it", () => {
+      const off = { from: PLACE_SAID.this, to: MINI.name };
+      const asked = [
+        said("placeHoursMoveAsked", { ...off, direction: SAVED_DIRECTION }),
+        said("placeHoursMoveAskedPlain", off),
+        hoursMoveAskedLine(off.from, off.to).said,
+      ];
+      const moved = [{ direction: DIRECTION }, {}, { workHours: true as const }].map(
+        (why) => hoursMovedLine(why, off.from, off.to).said,
+      );
+      expect(say([...asked, ...moved])).toEqual(lines.moves);
+      expect(say([hoursMovedLine({}, MINI.name, PLACE_SAID.this).said])).toEqual([lines.onto]);
+    });
+
+    it("says a pause here, then that the task goes on here", async () => {
+      const computer = PLACE_SAID.this;
+      expect(
+        say([
+          said("placeHoursPaused", { computer, direction: SAVED_DIRECTION }),
+          said("placeHoursPausedPlain", { computer }),
+        ]),
+      ).toEqual(lines.paused.slice(0, 2));
+      expect(say([said("placeHoursResumed", { computer })])).toEqual(lines.resumed.slice(0, 1));
+      expect(say(await pausedThenResumed())).toEqual([lines.paused[2], lines.resumed[1]]);
+    });
+  },
+);

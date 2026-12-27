@@ -8,7 +8,9 @@ import {
   utimesSync,
 } from "node:fs";
 import { type FileHandle, open, readdir, rm, stat, writeFile } from "node:fs/promises";
-import { basename, dirname, extname, join } from "node:path";
+import { basename, dirname, extname, join, sep } from "node:path";
+import { crewStore, standsStore } from "../antigravity/antigravityHomes";
+import type { RunningOutput } from "../jobs/jobManager";
 import {
   fenceMarks,
   JsonLineScrub,
@@ -242,6 +244,19 @@ async function holdsMark(source: FileHandle, marks: readonly string[]): Promise<
   }
 }
 
+/** Whether a saved file holds one of these texts; one that cannot be read may, so it answers that it does. */
+export async function mayHold(file: string, texts: readonly string[]): Promise<boolean> {
+  const source = await open(file).catch(() => undefined);
+  if (!source) return true;
+  try {
+    return await holdsMark(source, texts);
+  } catch {
+    return true;
+  } finally {
+    await source.close();
+  }
+}
+
 /** A saved text file other than a JSONL record, with its due words replaced. */
 function scrubFile(file: string, content: string, rule: ScrubRule, at: number): Scrubbed<string> {
   if (extname(file) === ".json") {
@@ -409,6 +424,24 @@ export function dueAmong(
 }
 
 /**
+ * Whether a command still running printed something due. Its file has a
+ * writer until it ends, and only then does what it holds reach its
+ * conversation, so both are looked at again once it has.
+ */
+export async function dueInRunning(
+  running: readonly RunningOutput[],
+  rule: ScrubRule,
+  legacy: readonly LegacyCalls[],
+  at: number,
+): Promise<boolean> {
+  for (const { text, file } of running) {
+    if (scrubText(text, rule, at).replaced > 0) return true;
+    if (file && (await dueIn(file, rule, legacy, undefined))) return true;
+  }
+  return false;
+}
+
+/**
  * The files one visit to a conversation read and found nothing due in, kept
  * until a visit finishes it: a visit that could not, because a turn came
  * meanwhile, is tried again within a minute, and each try would read a
@@ -464,6 +497,28 @@ export class ClearedFiles {
     this.files.delete(file);
     return false;
   }
+}
+
+/**
+ * Whether the Antigravity program's own store in a conversation's record
+ * goes with its due words, and which of its due files are then left to
+ * write. The store's databases hold what the conversation read and are
+ * never opened (docs/antigravity-client.md), so it goes on what is known
+ * around it: `named`, the ledger says due words reached it, or some were
+ * found due in the conversation's text. `outputs`, saved beside the
+ * conversation, say nothing of it: one can stay due for passes after the
+ * store went, and would take the next store for nothing.
+ */
+export async function storeDue(
+  recordDir: string,
+  due: readonly DueFile[],
+  named: boolean,
+  outputs: ReadonlySet<string>,
+): Promise<{ store: string | undefined; due: readonly DueFile[] }> {
+  const store = crewStore(recordDir);
+  const told = named || due.some(({ file }) => !outputs.has(file));
+  if (!told || !(await standsStore(store))) return { store: undefined, due };
+  return { store, due: due.filter(({ file }) => !file.startsWith(store + sep)) };
 }
 
 /**

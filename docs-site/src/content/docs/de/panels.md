@@ -56,7 +56,7 @@ Der Projektfilter oben im Fenster richtet es auf ein Projekt aus.
 Du kannst wählen, zu welchen Projekten jedes Panel gehört, damit der Filter die anderen Panels aus dem Weg räumt.
 
 1. Öffne **Einstellungen** und dann **Panels**.
-2. Klicke in der Zeile eines Panels auf **Projekte**, oder drücke P in der Zeile.
+2. Öffne das Menü **⋯** am Ende der Zeile eines Panels und wähle **Projekte**, oder drücke P in der Zeile.
 3. Wähle **Ausgewählte Projekte** und hake die Projekte des Panels an.
    Suche nach dem Namen oder Schlüssel eines Projekts, oder nimm **Alle angezeigten auswählen**.
 4. Klicke auf **Speichern**.
@@ -75,7 +75,7 @@ Du kannst ein Panel entfernen, um das du gebeten hast, oder eines, das du hinzug
 - **Auf den Leisten.**
   Zieh die Kopfzeile des Panels auf das Feld **Hier ablegen zum Entfernen**, das über dem Nachrichtenfeld erscheint, und lass los.
 - **In den Einstellungen.**
-  Öffne **Einstellungen** und dann **Panels**, und klick auf den Papierkorb am Ende der Zeile des Panels.
+  Öffne **Einstellungen** und dann **Panels**, und wähle **Entfernen** im Menü **⋯** am Ende der Zeile des Panels.
 - **Mit der Tastatur.**
   Drück ⌫ auf dem Pfeil in der Kopfzeile des Panels oder auf seiner Zeile unter **Einstellungen**, **Panels**.
 
@@ -99,7 +99,7 @@ Du kannst ein eigenes Panel bestellen.
 Sag deinem ersten Offizier, was es zeigen soll, zum Beispiel „Bau mir ein Panel, das das Wetter in Tokio zeigt“.
 Ein Crewmitglied baut es aus den eigenen Bausteinen der App, sodass es aussieht wie der Rest von Infinitary.
 
-Vielleicht hat es schon jemand gebaut: Bitte deinen ersten Offizier, die Panels durchzusehen, die andere teilen.
+Vielleicht hat es schon jemand gebaut: Sieh die Panels, die andere teilen, unter Einstellungen → **Community** durch oder bitte deinen ersten Offizier, für dich zu suchen.
 Die Karte für ein solches Panel nennt das GitHub-Konto des Autors und was das Panel liest, und nichts wird hinzugefügt, bevor du **Hinzufügen** drückst.
 
 Nachdem deine Crew drei Aufgaben abgeschlossen hat, erscheint oben auf der linken Leiste ein leerer Kasten **Eigenes Panel erstellen**.
@@ -115,6 +115,22 @@ Ein Feld in einem Panel, um das du gebeten hast, sendet über die Tastatur.
 In einem einzeiligen Feld drückst du Enter.
 In einem Kasten mit mehreren Zeilen fügt Enter eine Zeile hinzu, und ⌘Enter (Ctrl+Enter unter Linux und Windows) sendet.
 Wenn ein früher gebautes Panel noch nicht so sendet, bitte deinen ersten Offizier, es zu aktualisieren.
+
+## Aktualisieren oder entfernen, was du hinzugefügt hast {#update-or-remove-what-you-added}
+
+Ein Panel, das du hinzugefügt hast, steht unter **Hinzugefügt** in **Einstellungen**, **Panels**, und ein hinzugefügter Leitfaden hat seine eigene Zeile in **Einstellungen**, **Leitfäden**.
+Jede Zeile nennt den Autor, die Herkunft und die Version, mit **Entfernen**.
+
+Infinitary prüft einmal am Tag, ob es neuere Versionen von dem gibt, was du aus der öffentlichen Liste hinzugefügt hast.
+Gibt es eine, sagt Aktivität das einmal, und die Zeile zeigt **Aktualisieren**.
+Nichts wird aktualisiert, bevor du es drückst oder deinen ersten Offizier darum bittest.
+
+- Das Update eines Leitfadens zeigt eine Karte mit jeder geänderten Datei vorher und nachher, und **Aktualisieren** darauf übernimmt die neue Version.
+- Das Update eines Panels wird sofort übernommen, wenn gleich bleibt, was es lesen und tun kann, und fragt sonst zuerst auf einer Karte.
+
+Wird etwas, das du hinzugefügt hast, als schädlich zurückgezogen, stoppt deine Kopie, und eine Karte sagt, warum.
+Sie tut nichts, bis du wählst: **Entfernen** löscht sie mit ihren gespeicherten Daten, und **Wieder einschalten** nutzt deine Kopie unverändert weiter.
+Zieht der Autor es zurück oder ist es aus dem Repository des Autors verschwunden, sagt die Zeile das, und deine Kopie funktioniert weiter.
 
 ## Dateien, die ein Panel zeigt {#files-a-panel-shows}
 

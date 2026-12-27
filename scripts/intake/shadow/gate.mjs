@@ -16,6 +16,7 @@ import { DISPOSITIONS } from "../../triage-mark.mjs";
 import { checkDraft, readMethodTemplates } from "../draft-check.mjs";
 import { isBotCrewReply } from "../outside.mjs";
 import { gitHubReader } from "./github.mjs";
+import { ideaOf } from "./idea.mjs";
 import { tokenShapes } from "./token-shape.mjs";
 
 /** The disposition that asks a report's author for what it lacks. */
@@ -161,16 +162,19 @@ export function decide({ draft, digest, judged, verdict, meta, releases, strateg
   }
   const release = draft.release ? releases.find((r) => r.tag === draft.release) : null;
   if (draft.release && !release) reasons.push(`release ${draft.release} is not a published release`);
-  const check = checkDraft({
-    draft: draft.body,
+  const facts = {
     author: meta?.author ?? draft.author,
-    itemKind: (meta?.kind ?? draft.kind) === "pull" ? "pull" : "issue",
-    noMark: Boolean(draft.noMark),
     prerelease: release ? Boolean(release.prerelease) : undefined,
-    bug: digest?.reading === "bug",
     labels: meta?.labels ?? [],
     strategyFile,
     ...(pagePath ? { pagePath } : {}),
+  };
+  const check = checkDraft({
+    ...facts,
+    draft: draft.body,
+    itemKind: (meta?.kind ?? draft.kind) === "pull" ? "pull" : "issue",
+    noMark: Boolean(draft.noMark),
+    bug: digest?.reading === "bug",
   });
   for (const problem of check.problems) reasons.push(`draft-check ${problem.check}: ${problem.message}`);
   if (!draft.noMark && (draft.disposition ?? null) !== check.disposition) reasons.push("the drafted disposition differs from the reply's mark");
@@ -232,8 +236,18 @@ export function decide({ draft, digest, judged, verdict, meta, releases, strateg
   for (const sign of odd) reasons.push(`odd: ${sign}`);
   if (odd.length && digest?.oneAccountSeveralItems) reasons.push("odd: one account on several items, beside another sign");
   const countsHigh = differs.length > 0 && digest.steps?.length > 0 && reasons.every((reason) => differs.includes(reason) || reason === AWAITS_JUDGE);
-  return { decision: reasons.length ? "hold" : "would-send", reasons, disposition: check.disposition, ...(countsHigh ? { countsHigh } : {}) };
+  const idea = ideaOf({ draft, reading: digest?.reading, check: facts });
+  return { decision: reasons.length ? "hold" : "would-send", reasons, disposition: check.disposition, ...(countsHigh ? { countsHigh } : {}), ...(idea ? { idea } : {}) };
 }
+
+/** What the agents said of a draft beside its words, which the hand-off carries to the local round. */
+const saidOf = (draft, judged, verdict) => ({
+  why: draft.why ?? null,
+  claims: draft.claims ?? [],
+  release: draft.release ?? null,
+  high: { drafter: draft.high ?? null, checker: verdict?.high ?? null },
+  fits: { drafter: draft.fits ?? null, judges: (judged ?? []).map((reading) => reading.answers) },
+});
 
 /** Every item's decision for one batch. */
 export function gateBatch({ batch, digest, drafts, answers, verdicts, metas, releases, strategyFile, pagePath }) {
@@ -266,7 +280,7 @@ export function gateBatch({ batch, digest, drafts, answers, verdicts, metas, rel
     } else if (draft) {
       const result = decide({ draft, digest, judged: judgedBy.get(number), verdict: verdictsBy.get(number), meta: metas[number], releases, strategyFile, pagePath });
       const passed = result.decision === "would-send" ? { passed: hashOf(draft.body) } : {};
-      record(number, { number, actAt, kind: draft.kind, reading: digest.reading, noMark: Boolean(draft.noMark), offer: draft.offer ?? null, ...result, ...passed, ...(result.decision === "refused" ? {} : { body: draft.body }) });
+      record(number, { number, actAt, kind: draft.kind, reading: digest.reading, noMark: Boolean(draft.noMark), offer: draft.offer ?? null, ...result, ...passed, ...(result.decision === "refused" ? {} : { body: draft.body, said: saidOf(draft, judgedBy.get(number), verdictsBy.get(number)) }) });
     } else {
       const skip = skipped.get(number);
       record(number, { number, actAt, decision: "skip", reasons: [skip ? `${skip.reason}: ${skip.note ?? ""}`.trim() : "the drafter returned nothing for it"] });

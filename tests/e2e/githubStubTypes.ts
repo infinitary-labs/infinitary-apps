@@ -131,6 +131,8 @@ export type GitHubStub = {
   env: Record<string, string>;
   /** Every request, `METHOD /path` (query dropped). */
   requests: () => string[];
+  /** The requests that may change something at GitHub: all but a GET and a GraphQL query, which is a POST that only reads. */
+  writes: () => string[];
   /** Every issue GitHub opened, with the repository's path and the JSON body as it came. */
   openedIssues: () => Array<{ path: string; body: string }>;
   /** The comments GitHub keeps on an issue or pull request, by its number, oldest first. */
@@ -184,6 +186,8 @@ export type GitHubStub = {
    * is a workflow another project keeps that a rule set can require.
    */
   setCheckFiles: (files: Record<string, string>) => void;
+  /** Serves `bytes` at a `github.com/user-attachments/assets/` address, as one an author uploaded. */
+  serveAttachment: (address: string, file: { bytes: Buffer; type: string }) => void;
   /** Every read of a check file or the workflow folder answers this status until cleared. */
   setCheckFileReadFailure: (status: number | undefined) => void;
   /**
@@ -259,6 +263,11 @@ export type GitHubStub = {
     number: number,
     failure: { status: number; message: string } | undefined,
   ) => void;
+  /**
+   * INF-19750: GitHub leaves every reading of pull request N by its number unanswered, so a
+   * batch pass that asked goes on running, until `release`. `waiting` counts the readings asked.
+   */
+  holdPullReads: (number: number) => { waiting: () => number; release: () => void };
   /** Every failed-job rerun GitHub accepted, `POST /path`, in order. */
   reruns: () => string[];
   /** Every check run's workflow run (`setChecks` `run`) the app cancelled, in order. */

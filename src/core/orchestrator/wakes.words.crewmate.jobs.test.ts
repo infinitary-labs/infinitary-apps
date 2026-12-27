@@ -362,6 +362,20 @@ const CASES: WordsCases<CrewmateJobWakeKind> = {
       words:
         "The app stopped your program `recorder` on Studio Mac because it opened the microphone or asked macOS for it. A person allowed the app itself to use the microphone, never a task's program, and macOS cannot tell the two apart. Whatever started it sees it killed by a signal (status 137 in a shell). Do not run it again as it is: the app stops it each time. Use a recorded file instead, or in Chromium its made-up microphone (`--use-fake-device-for-media-stream`), which the app lets go on, and if the work truly needs the microphone, say so in your report. Say what was stopped in your next report.",
     },
+    // INF-17695: the same for the camera.
+    {
+      name: "the app stops a program that opened the camera",
+      wake: {
+        facts: {
+          kind: "capture-stopped",
+          label: "Studio Mac",
+          device: "camera",
+          program: "recorder",
+        },
+      },
+      words:
+        "The app stopped your program `recorder` on Studio Mac because it opened the camera or asked macOS for it. A person allowed the app itself to use the camera, never a task's program, and macOS cannot tell the two apart. Whatever started it sees it killed by a signal (status 137 in a shell). Do not run it again as it is: the app stops it each time. Use a recorded file instead, or in Chromium its made-up camera (`--use-fake-device-for-media-stream`), which the app lets go on, and if the work truly needs the camera, say so in your report. Say what was stopped in your next report.",
+    },
     {
       name: "macOS named no program",
       wake: {

@@ -23,7 +23,7 @@ Built-in providers and the person's `models.json`/auth configuration are not rep
 
 A named connection receives an app-generated `fm-custom-<16 hex>` provider identity and its own account.
 Model names and addresses are data, never paths.
-The account owner writes one unencrypted private `custom-auth.json` under 0700 account directories with mode 0600.
+The account owner writes one unencrypted private `custom-auth.json` under 0700 account directories with mode 0600; a value given from Secrets is not in it ("A key from Secrets").
 Pi receives only an in-memory availability marker, never the key, ambient credentials or connection-owned auth/model files.
 The provider-name pattern is reserved for app-owned connections.
 
@@ -425,7 +425,7 @@ The connection sends them on every request it makes - the model list, all check 
 - Names the transport sets or that change how a request travels or is read are refused: `Host`, `Content-Length`, `Content-Type`, `Content-Encoding`, `Accept`, `Accept-Encoding`, `Connection`, `Keep-Alive`, `Transfer-Encoding`, `TE`, `Trailer`, `Upgrade`, `Expect` and any `Proxy-` name.
   `Authorization` belongs to the key, so a header may set it only on a connection that sends no key.
 - Headers may stand in for the key: like any connection, one with headers may use no key, and its `Authorization` header then carries the credential.
-- Values are stored beside the key in the account's private `custom-auth.json`.
+- Values typed in the form are stored beside the key in the account's private `custom-auth.json`; one given from Secrets is only named there.
   A view returns every header's name and visibility, and only a visible header's value; a secret value never returns to the window.
   A same-address edit that leaves a secret value empty keeps the value saved under that name; a changed address never inherits one.
 - A secret value joins the key in the transport's echo check, so a reply or model list that repeats it is refused.
@@ -434,6 +434,25 @@ The connection sends them on every request it makes - the model list, all check 
 - The proof binds each header's name, visibility and visible value, and a secret value through the opaque credential revision, never a hash of it.
   A connection without headers keeps the fingerprint it had before headers existed.
   Any header change is a new draft, so the models are checked again before use.
+
+## A key from Secrets
+
+A secret kept in Secrets can be the connection's key or a secret header's value, given with one Allow and nothing typed (`docs/secrets.md`, "The other places a key goes"; `customApiKeys.ts`).
+The give names a saved connection, or adds one by its address, protocol, models and name.
+Plain `http` is taken only for an address on this computer, since sending a key over it elsewhere is the person's own approval in the form.
+A new connection's models take the token limits its server's list states; the give states `context` and `output` for a server that lists none, and a model with neither fails its check, as in the form.
+It runs the check Save runs, with every model of the connection, and saves only when each passes.
+A connection whose key comes from a token command, or that waits to be approved again, takes none, and one that follows another computer's settings takes no new header.
+
+A give keeps the connection's current name and does not wait for the crew.
+A request that is running ends on the key it began with, and the next one sends the new key.
+
+The value is a hidden Secrets entry of the `custom-api` consumer, which `custom-auth.json` names under `kept` and never holds.
+The `custom-api` broker reads it into the account owner's memory when the connection is first used, with no question, and it is sent as a typed one is.
+Replace on the kept secret drops the value in memory, so the next request reads the new one; removing the connection, or typing another value in the form, forgets the entry.
+A value Secrets can no longer open fails the turn that needs it, and never stops another from being typed or given in its place.
+A key typed in the form stays in `custom-auth.json`.
+On a computer that runs work, a key is typed in Settings.
 
 ## Protocol and storage profile
 
@@ -460,6 +479,14 @@ On Responses, Pi joins the call's id and its item's id with `|`, so an id holdin
 A request carries an id twice, so two ids of the largest size fill the 1 MiB every request may use.
 A conversation moved to another model has its earlier ids rewritten by Pi where the new protocol's own rule is narrower.
 A tool call the app quit in the middle of reaches the paired-history check already answered as unknown, because the session answers it when the record reopens (`docs/architecture.md`, "Sessions").
+A call to a tool the request did not offer, such as `Read` where the app offers `read`, is passed on beside any other call:
+the session answers it `Tool Read not found` and the turn goes on, so the model can correct itself.
+Three replies in a row from one model are answered this way (`UNOFFERED_TOOL_REPLIES_MAX` in `src/core/pi/customApiUnofferedTool.ts`).
+The next one fails the turn as an incompatible protocol, with words of its own that quote nothing from the reply.
+A reply that calls only offered tools, or none, starts the count again.
+The count is read from the conversation, which a refused reply never joins, so a later try gets one more reply rather than three.
+A request that offered no tools, such as a summary, has nothing to answer the call, so it is refused at once, and the connection check still refuses any tool but its own.
+A name outside the safe tool names is refused too, since a server would refuse it when it was sent back.
 Chat requests usage and a terminal finish reason; Responses keeps the checked output cap.
 A narrow payload policy enforces storage consent and refuses remote continuation, background requests and service-tier changes.
 The connection transport remains the only sender and ignores Pi's URL, headers and availability marker except for validating the expected operation.
@@ -501,6 +528,7 @@ Kept turns are a quarter of the remaining history room, and never more than Pi's
 The reserve is sized so the summary is that quarter, and never more than Pi's default of 16,384.
 The rolling session tries each summary with an output budget of four fifths of that reserve, rounded down to at least one token, when that budget is smaller than the output limit the summary request asks, which `guardSummaries` raises to the connection's own limit.
 If the capped attempt fails or stops at its output limit, the session discards that result and tries once at the model's normal output limit, unless the request was cancelled, ran out of time or was refused as too large: a larger limit fits no prompt the window refused and wakes no silent server, so those two end the summary (`docs/firstmate-runaway-hardening.md`, "Conversation length").
+A summary that stops at the connection's own limit too ends the conversation, and a fresh one opens (the same page).
 An earlier compaction trigger for price or conversation length does not increase the first attempt's output budget; ordinary requests keep their own limits.
 On Anthropic Messages the assistant turns kept from before the summary are sent without their thinking blocks, signed and redacted alike, and keep every other block (`withoutCompactedThinking`, `src/core/pi/customCompactedThinking.ts`).
 Claude binds a thinking block to everything before it, and the summary replaced that conversation, so it would refuse each kept block as "bound to a different conversation" on every retry; Pi's own guard, `thinking.block_binding`, needs an `anthropic-beta` header the connection never forwards.

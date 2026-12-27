@@ -62,7 +62,7 @@ declare module "@infinitary/contracts" {
   /**
    * The reads a panel may declare in \`manifest.json\` (\`reads\`) and subscribe
    * to through \`PanelProps.reads\`: the app's own quota reading, its live task
-   * board, one task in full, closed work found by a key or title, its
+   * board, one task in full, closed work found by its words, its
    * activity feed, the captain's open pull requests where their projects
    * live, and - in alpha and development builds only - what the crew learned
    * (\`knowledge.*\`). Declared and least-privilege: a panel is served exactly
@@ -284,7 +284,7 @@ declare module "@infinitary/contracts" {
      */
     waitChain?: { on: string; end?: string; until?: number; update?: true };
     /** The home’s dated start-wait line, also read by the first mate. */
-    queueWait?: { line: string; since?: number };
+    queueWait?: { line: string; since?: number; starts?: number };
     /**
      * Started work that went back to the backlog: when it went. It waits for Start with its work
      * kept. Absent otherwise, and on an older home.
@@ -434,6 +434,8 @@ declare module "@infinitary/contracts" {
       waiting: PanelDropEffect[];
       underway: PanelDropEffect[];
     };
+    /** The cards still asking the captain that go down unanswered if the open task is dropped, oldest first. */
+    openQuestions?: { id: string; title: string }[];
   };
 
   /** \`feed.recent\`: one line of the activity feed, oldest first in the array. */
@@ -596,7 +598,7 @@ declare module "@infinitary/contracts" {
     practiceOnHeld?: boolean;
     /** Waiting-line practice ran against the early run's commit of the stale held batch ahead. */
     practiceOnTrial?: boolean;
-    /** When the check the line reads from finished, while no newer check has replaced that saved result. */
+    /** When what the line reads was last read, while no newer check has replaced that saved result. */
     practiceAt?: number;
     /** The approved changes waiting, in approval order. */
     line: (PanelBatchTask & {
@@ -611,8 +613,14 @@ declare module "@infinitary/contracts" {
       practiceClashes?: boolean;
       /** No reading: the open batch ahead is stale with no early run to count on. */
       practiceWaitsBatch?: boolean;
-      /** The branch work goes into, which this outside pull request clashes with. */
+      /** The branch work goes into, which it clashes with while no crewmate rebuilds it. */
       practiceClashesWith?: string;
+      /** Key of the change ahead it clashes with while no crewmate rebuilds it. */
+      practiceClashesKey?: string;
+      /** Its first try is under way: it has no result to show yet. */
+      practiceTrying?: boolean;
+      /** Why the batch cannot take it as approved, in the words \`leftOut\` says a reason in. */
+      practiceRefused?: string;
       /** Its pushed branch is no longer at the approved version. */
       practiceMoved?: boolean;
     })[];
@@ -710,11 +718,34 @@ declare module "@infinitary/contracts" {
 
   /**
    * \`tasks.search\` (\`reads.subscribe("tasks.search", { query }, listener)\`): closed work the board no
-   * longer lists - done before its seven days, or dropped - whose key or title holds the words,
-   * newest first, at most 50: an answer of 50 may have been cut, so ask for narrower words. Nothing
+   * longer lists - done before its seven days, or dropped - that the words find anywhere in its record,
+   * each with where they matched: a key typed whole first, then keys, titles and goals holding the text,
+   * newest first, then tasks ranked by the words in their reports, cards, answers, messages and replies.
+   * Keep that order. At most 50: an answer of 50 may have been cut, so ask for narrower words. Nothing
    * is read for empty words.
    */
-  export type PanelTaskSearch = PanelTaskRow[];
+  export type PanelTaskSearch = PanelFoundTask[];
+
+  /** One row \`tasks.search\` found. */
+  export type PanelFoundTask = PanelTaskRow & {
+    /**
+     * Why it was found: the place, that place's id where it has one, and outside the key and title a
+     * snippet of its words on one line (\`taskMatchLine\` in \`@infinitary/ui\` words it). Absent on an older home.
+     */
+    match?: {
+      in:
+        | "key"
+        | "title"
+        | "goal"
+        | "report"
+        | "card"
+        | "card answer"
+        | "captain's message"
+        | "thread reply";
+      ref?: string;
+      snippet?: string;
+    };
+  };
 
   /**
    * Where a merged or landed task stands in a release. \`build\`: the project's history holds the
@@ -1242,7 +1273,7 @@ declare module "@infinitary/contracts" {
    * by the id \`tasks.board\` gave it, again whenever it changes.
    *
    * \`subscribe("tasks.search", { query }, listener)\` finds closed work the
-   * board no longer lists by a key or the words of a title.
+   * board no longer lists by a key or by words anywhere in its record.
    *
    * \`subscribe("settings.current", { names }, listener)\` reads the named app
    * settings (\`PanelSettingValues\`), again whenever one changes.

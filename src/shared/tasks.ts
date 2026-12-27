@@ -23,6 +23,7 @@ import { deliverableSchema } from "./routingPolicy";
 import { projectTagViewSchema, taskTagViewSchema } from "./tags";
 import { taskBrowserFactSchema } from "./taskBrowser";
 import { taskCardHoldsShape } from "./taskFiles";
+import { taskMatchSchema } from "./taskMatch";
 import { taskPlanSchema } from "./taskPlan";
 import { effectiveTaskPoliciesSchema, taskRunsOnSchema } from "./taskPolicies";
 import { taskTimeSchema } from "./taskTime";
@@ -684,8 +685,9 @@ const taskViewShape = {
   /** Reachable shown ready decision on a live task; not durable attention/holds. */
   waitingCardId: z.string().nullable(),
   /**
-   * Its plan card away for its critique (docs/delivery-rigor.md, "Critiquing
-   * a plan"): off the stack and not the captain's turn, though opening it
+   * Its plan card away for its critique, or its reviewer's Review finding
+   * card away for advice (docs/delivery-rigor.md, "Critiquing a plan" and
+   * "Advising on review findings"): off the stack and not the captain's turn, though opening it
    * brings it forward now (`inf:cards:show`). Absent otherwise.
    */
   awayCardId: z.string().optional(),
@@ -729,8 +731,9 @@ const taskViewShape = {
   filingNew: z.boolean().optional(),
   /**
    * A crew filing waiting in the backlog (docs/task-graph.md, "The quiet
-   * ledger"), derived at read: `unread` before the first mate's verdict,
-   * `yours` after it, with that verdict. Absent on any other row, and from
+   * ledger"), derived at read: `unread` while the first mate owes it a
+   * reading, `yours` once it waits for the captain's Start, with the first
+   * mate's verdict when they gave one. Absent on any other row, and from
    * an older home.
    */
   crewFiling: z
@@ -745,6 +748,8 @@ const taskViewShape = {
     .object({
       line: z.string(),
       since: z.number().optional(),
+      /** When it starts, while a set start time is all it waits for; `line` says that time. */
+      starts: z.number().optional(),
       /** The wait's saved fact, which a display in another language words with `since`. Absent on older waits. */
       said: saidPartSchema.optional(),
     })
@@ -790,6 +795,10 @@ export const TASK_KEYS_PER_READ = 500;
 
 export const taskViewSchema: z.ZodObject<TaskViewShape> = z.object(taskViewShape);
 export type TaskView = z.infer<typeof taskViewSchema>;
+
+/** A row a search of earlier work found (`inf:tasks:search`), with why; an older home sends no `match`. */
+export const foundTaskViewSchema = taskViewSchema.extend({ match: taskMatchSchema.optional() });
+export type FoundTaskView = z.infer<typeof foundTaskViewSchema>;
 
 /**
  * Open work that has never started. The record's Drop task is offered only
@@ -1195,7 +1204,8 @@ const taskDetailObject = taskViewSchema.extend({
   plan: taskPlanSchema.nullable(),
   /**
    * How a closed row closed: when, and the words recorded with the close
-   * (a drop's reason) when there were any beyond the reason's own word.
+   * (a drop's reason) when there were any beyond the reason's own word, with
+   * the fact they were worded from where the app wrote them (`noteSaid`).
    * A close as done adds the delivery facts it recorded (`facts`), and
    * `onWord` when the captain's own word asked it (INF-3169's plan, piece
    * 3); both are absent on any other close, and from an older home.
@@ -1204,6 +1214,7 @@ const taskDetailObject = taskViewSchema.extend({
     .object({
       at: z.number(),
       note: z.string().nullable(),
+      noteSaid: saidSchema.optional(),
       facts: z.array(recordDeliveryFactSchema).optional(),
       onWord: z.literal(true).optional(),
     })
@@ -1237,6 +1248,12 @@ const taskDetailObject = taskViewSchema.extend({
   issue: z.object({ number: z.number().int().positive(), url: z.string() }).optional(),
   /** Present only while Drop task applies. The footer confirms these lists. */
   dropEffects: dropEffectsSchema.optional(),
+  /**
+   * The cards still asking the captain that go down unanswered with an open
+   * task, oldest first, which Drop task's question names. Absent when none
+   * does, and from an older home (`task-detail-open-questions.md`).
+   */
+  openQuestions: z.array(z.object({ id: z.string(), title: z.string() })).optional(),
   /**
    * The task's own browser on this Mac, as the captain reads it
    * (docs/task-browser.md, "The view"); absent while it never had one, and

@@ -129,7 +129,7 @@
   "crewmateMoveReviewReadsValidation": "a revisão independente ler a validação ao vivo",
   "crewmateMoveSignInUnread": "O Infinitary não conseguiu ler se {computer} tem login em {host}.",
   "crewmateMoveSignInUnreadHere": "O Infinitary não conseguiu ler se este computador tem login em {host}.",
-  "crewmateMoveSourceConfirms": "{computer} confirmar a mudança",
+  "crewmateMoveSourceConfirms": "{computer} confirma a mudança",
   "crewmateMoveSourceSilent": "{computer} está conectado, mas não responde, então a mudança não pode continuar lá",
   "crewmateMoveSpentThere": "A franquia de {model} em {computer} acabou; ela renova às {time}.",
   "crewmateMoveSpentThereUnread": "A franquia de {model} em {computer} acabou, e nenhuma leitura diz quando ela renova.",

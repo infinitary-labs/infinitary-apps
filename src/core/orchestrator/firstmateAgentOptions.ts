@@ -29,7 +29,9 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { RunningComputerVersion } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
 import type { Flagship } from "./flagship";
+import type { LetWait } from "./heartbeatHandoffs";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
+import type { ReportHold } from "./routineWakes";
 
 export type FirstmateAgentOptions = {
   paths: AppPaths;
@@ -165,6 +167,11 @@ export type FirstmateAgentOptions = {
   agentSql?: import("../sql/agentSql").AgentSql;
   /** The cron-prompt scheduler (R3); absent = no scheduling tools. */
   scheduler?: import("./scheduler").Scheduler;
+  /**
+   * Saves the heartbeat rows the first mate lets wait. Asked each time the tools are built, and
+   * undefined while no Heartbeat runbook is on, when no row ever comes: no let_wait then.
+   */
+  letRowsWait?: () => ((waits: LetWait[]) => string) | undefined;
   /** Injectable project lookup (G-2); defaults to the real disk locator. */
   locateProject?: (name: string) => string | Promise<string>;
   /**
@@ -279,10 +286,11 @@ export type FirstmateAgentOptions = {
   /**
    * Records a task the first mate started with spawn_crewmate's
    * `repairs_batch` as the repair of its project's held batch
-   * (docs/forge.md, "A held batch"); answers why not in words, or nothing.
+   * (docs/forge.md, "A held batch"), saved before it answers, so it commits
+   * with the task's row; answers why not in words, or nothing.
    * Absent = nothing is recorded.
    */
-  markBatchRepair?: (taskId: string) => Promise<string | undefined>;
+  markBatchRepair?: (taskId: string) => string | undefined;
   /**
    * Talk-to-personalize Step 1: the preferences writer and the personal
    * surfaces behind the `personalize` tool and the context block's "your
@@ -327,6 +335,11 @@ export type FirstmateAgentOptions = {
    * without a real-time wait.
    */
   coalesceMs?: number;
+  /**
+   * How long routine reports wait while the first mate is busy
+   * (`routineWakes.ts`); defaults to `REPORT_HOLD`. Null holds none.
+   */
+  reportHold?: ReportHold | null;
 };
 
 export type FirstmateTurnOutcome =

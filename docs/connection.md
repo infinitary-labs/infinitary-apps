@@ -54,7 +54,7 @@ Every refusal happens on the upgrade, before the device can send a frame:
 
 | The request | Answer |
 | --- | --- |
-| Carries an `Origin` header (every browser sends one, so no web page reaches the home) | 403 |
+| Carries an `Origin` header (every browser sends one, so no web page reaches the home; a browser the captain pairs comes in at the browser door instead, `docs/browser-door.md`) | 403 |
 | Asks for another path | 404 |
 | Is not admitted by the pairing seam, or its device's pairing went while it was asked | 401 |
 
@@ -157,6 +157,7 @@ A device counts the numbers: a push whose `seq` skips one after the place it hol
 The phone reconnects and reads everything again (`ReadOnlySession.swift`).
 A computer's link (`HomeLink`, `src/core/devices/homeLink.ts`) logs the hole, hands on nothing more from that connection and dials again at once from its place, so the home replays what it missed or answers `reload` by the weighing below; the drop never says the home is out of reach.
 A replay that itself skips a number would skip it again, so the link drops its place and the next welcome is a reload.
+A paired browser's page does the same (`DoorLink`, `src/web/doorLink.ts`), and reads nothing more from the socket it closed, which still hands on what the browser had already received.
 A push outside the numbering, which a view that reads only numbered ones gets under the newest number again ("Live pushes"), skips nothing and leaves its place where it is.
 A replay from a home before major 16 is not counted, since such a home left a replaced whole list out; its live pushes are.
 
@@ -233,6 +234,13 @@ A picture of a task's browser goes only to the view that watches it, as a `live`
 A view's request to watch, size or stop watching a task's browser reaches the core with that connection as its viewer (`BrowserViewer`, `src/core/browser/browserViews.ts`), and the core sends that viewer's pictures down that connection alone.
 The connection ends every watch it holds when it closes, so a view watches again after each welcome (`ViewBackend`, `docs/view.md`, "A task's browser on a view").
 Per task, one picture is written at a time through the outbox; a newer one that comes meanwhile replaces any still waiting, so a slow link shows the page as it is now rather than a queue of old pictures, and `behind` still cuts a device that stops reading.
+A small view,
+such as a phone,
+gives its watch options (`paced-browser-pictures`):
+at most one picture per interval,
+counted from the end of the last one's write,
+with the focused field's kind and a sharp still of a resting page (`docs/task-browser.md`,
+"Pictures for a small view").
 A view older than major 16 whose hello does not list the change is sent no `live` frame, since it never watches; a home older than major 16 that does not list it answers no watch, and its views say to update it.
 
 A call with the first mate sends its state, the voice's speech and its words to the connection that started it alone, as `live` frames on `inf:call:live`, never through the journal (`live-voice-calls`, `docs/live-voice.md`); a connection that falls behind is cut rather than sent a gap in the speech, and the call ends when the connection goes.

@@ -404,12 +404,13 @@ export type DeliveryFacts =
     }
   | {
       /**
-       * A held batch's early run with its declared fix did not start once the
-       * fix's story was confirmed (docs/forge.md, "A held batch"): the combine
+       * A held batch's early run with its declared fix did not start though the
+       * fix's story is confirmed (docs/forge.md, "A held batch"): the combine
        * left nothing out, yet could not carry every held change with the fix as
-       * its own difference from the held version. Nothing was pushed, and the
-       * fix's own crewmate, and the batch's repair where that is another task,
-       * hear why once for each version and reason.
+       * its own difference from the held version, and nothing was pushed; or the
+       * start itself failed (`retry`). The fix's own crewmate, and the batch's
+       * repair where that is another task, hear why once for each version and
+       * reason, a failed start once for each version and held version.
        */
       kind: "batch-trial-not-started";
       /** The fix's confirmed version. */
@@ -417,6 +418,8 @@ export type DeliveryFacts =
       /** The batch's version that held. */
       held: string;
       reason: string;
+      /** The app failed rather than the versions: each later look at the batch tries it again. */
+      retry?: true;
       /** The batch's pull request as its host labels it, and its page. */
       change?: string;
       url?: string;
@@ -705,6 +708,9 @@ function renderBatchTrialNotStarted(
   const batch = facts.change ? ` ${facts.change}${facts.url ? ` (${facts.url})` : ""}` : "";
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   const whose = facts.fix ? `${facts.fix}'s declared fix` : "Your declared fix";
+  if (facts.retry)
+    // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+    return `${whose} at ${facts.head} has no early run yet in its held batch${batch}: ${facts.reason}. The app tries again each time it looks at the batch, so confirm nothing again for this version. If the batch still has no run with the fix when you next read it, report that reason. An approval of ${facts.head} combines the fix with the held changes, as without an early run.`;
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   return `${whose} at ${facts.head} started no early run in its held batch${batch}: ${facts.reason}. Nothing was pushed, and the batch stays held at ${facts.held}, so no checks run with the fix before approval. An approval of ${facts.head} combines the fix with the held changes, as without an early run.`;
 }
@@ -1351,6 +1357,8 @@ export type WriteAnswered = {
    * whose outcome comes in a wake of its own; nothing ran yet.
    */
   confirming?: string;
+  /** A share's (docs/listing-share.md): the command that goes on with one that stopped partway. */
+  finish?: string;
   /** The host's answer as github_write renders it, within the gateway's caps. */
   answer?: string;
   /**
@@ -1459,6 +1467,9 @@ function pickWords(facts: Pick<WriteAnswered, "offer" | "choice">): string {
   return facts.offer && facts.choice ? ` They picked ${facts.choice} on offer ${facts.offer}.` : "";
 }
 
+// i18n-exempt: a wake served to the crewmate's model
+const SHARE_ASK_AGAIN = "To ask again, draft the share again and show its new card.";
+
 function writeAnsweredWords(facts: Omit<WriteAnswered, "kind" | "also">): string {
   if (facts.web) return webAnsweredWords(facts);
   const allowed = facts.allowed
@@ -1475,11 +1486,13 @@ function writeAnsweredWords(facts: Omit<WriteAnswered, "kind" | "also">): string
   return `${
     facts.outcome === "answered"
       ? `[fm-op] ${WRITE_ANSWERED_LEAD} ${facts.ask} (${facts.call}) to ${facts.place}, once. ${facts.place} answered ${facts.status}. It is never sent again; continue from this answer.\n${facts.answer ?? ""}`
-      : facts.outcome === "unknown"
-        ? `[fm-op] ${WRITE_ANSWERED_LEAD} ${facts.ask} (${facts.call}) to ${facts.place}, once, and what came of it is unknown${because(facts.why)} It is never sent again; read ${facts.place} to see what happened before you do anything that depends on it.`
-        : facts.confirming
-          ? `[fm-op] the captain's click on ask ${facts.ask}${facts.call ? ` (${facts.call})` : ""} sent nothing yet${because(facts.why)} Do not call it again.`
-          : `[fm-op] the captain's click on ask ${facts.ask}${facts.call ? ` (${facts.call})` : ""} sent nothing${because(facts.why)}${facts.build ? pickWords(facts) : ""} ${facts.build ? (facts.choice ? BUILD_ROW_PICKED : buildRowAskAgain()) : facts.to === "firstmate" ? "To ask again, call the integration again with a reason." : `To ask again, make a new write with ${appTool("github_write")} or call the integration again.`}`
+      : facts.outcome === "unknown" && facts.finish
+        ? `[fm-op] ${WRITE_ANSWERED_LEAD} ${facts.ask} (${facts.call}) to ${facts.place}, and it stopped partway${because(facts.why)} Run ${facts.finish}: it goes on from where it stopped, makes nothing twice and needs no new click.`
+        : facts.outcome === "unknown"
+          ? `[fm-op] ${WRITE_ANSWERED_LEAD} ${facts.ask} (${facts.call}) to ${facts.place}, once, and what came of it is unknown${because(facts.why)} It is never sent again; read ${facts.place} to see what happened before you do anything that depends on it.`
+          : facts.confirming
+            ? `[fm-op] the captain's click on ask ${facts.ask}${facts.call ? ` (${facts.call})` : ""} sent nothing yet${because(facts.why)} Do not call it again.`
+            : `[fm-op] the captain's click on ask ${facts.ask}${facts.call ? ` (${facts.call})` : ""} sent nothing${because(facts.why)}${facts.build ? pickWords(facts) : ""} ${facts.build ? (facts.choice ? BUILD_ROW_PICKED : buildRowAskAgain()) : facts.to === "firstmate" ? "To ask again, call the integration again with a reason." : facts.finish ? SHARE_ASK_AGAIN : `To ask again, make a new write with ${appTool("github_write")} or call the integration again.`}`
   }${allowed}`;
 }
 
@@ -1588,17 +1601,28 @@ function secretsAskEndedWords(ended: SecretAskEnded): string {
 }
 
 // i18n-exempt: served to the asking agent, which reads English
-export const SECRETS_GIVE_ENDED_LEAD = "Your give of a secret to a connection";
+export const SECRETS_GIVE_ENDED_LEAD = "Your give of a secret";
 
 /** How a give ended, in its asker's words, never a value nor what the program printed. */
 function secretsGiveEndedWords(ended: SecretGiveEnded): string {
   const lead = `[fm-op] ${SECRETS_GIVE_ENDED_LEAD} ${ended.give}`;
   // i18n-exempt: served to the asking agent, which reads English
-  const where = ended.connection ?? "the connection";
+  const where = ended.connection ?? "where it was going";
   // i18n-exempt: served to the asking agent, which reads English
   const named = ended.secret ? `reference ${ended.secret}` : "the secret";
   // i18n-exempt: served to the asking agent, which reads English
-  const kept = "Nothing was given, and the connection is as it was.";
+  const kept = "Nothing was given, and what it was for is as it was.";
+  if (ended.place) {
+    // i18n-exempt: served to the asking agent, which reads English
+    if (ended.state === "given")
+      return `${lead}: ${where} took ${named} as its ${ended.variable} and uses it with no further question. You never receive the value.`;
+    // i18n-exempt: served to the asking agent, which reads English
+    if (ended.state === "failed")
+      return `${lead}: the captain allowed it, but ${where} did not take ${named} as its ${ended.variable}: the service refused it or could not be reached, or something changed first. ${kept} Check which secret it needs and the settings you named before asking again with a new id.`;
+    // i18n-exempt: served to the asking agent, which reads English
+    if (ended.state === "unknown")
+      return `${lead}: the app closed while ${where} was trying it, so the outcome is unknown. Read its state before asking again.`;
+  }
   // i18n-exempt: served to the asking agent, which reads English
   switch (ended.state) {
     case "given":
@@ -1608,11 +1632,11 @@ function secretsGiveEndedWords(ended: SecretGiveEnded): string {
     case "failed":
       return `${lead}: the captain allowed it, but ${where} did not start and answer with ${named}, or it changed first. ${kept} Check the variable's name, the program and which secret it needs before asking again with a new id.`;
     case "changed":
-      return `${lead}: the secret, the connection or what is allowed on it changed while the card waited. ${kept} If the work still needs it, ask again with a new id.`;
+      return `${lead}: the secret, where it was going or what is allowed there changed while the card waited. ${kept} If the work still needs it, ask again with a new id.`;
     case "withdrawn":
       return `${lead} ended before the captain answered. ${kept} If the work still needs it, ask again with a new id.`;
     case "unknown":
-      return `${lead}: the app closed while ${where} was starting with it, so the outcome is unknown. Read the connection's state before asking again.`;
+      return `${lead}: the app closed while ${where} was starting with it, so the outcome is unknown. Read its state before asking again.`;
   }
 }
 

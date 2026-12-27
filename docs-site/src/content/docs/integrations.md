@@ -445,6 +445,8 @@ It can also put a card aside, bring one forward, or bring every card back, as yo
 It is off until you turn it on.
 Once it is on, the box shows the line to run, with **Copy**, and **Link it** offers a shorter name where it can.
 The first time you turn it on, it also turns on an automation, **Infinitary Inbox events**, so your first mate is told of each note a program sends.
+To send your first mate a note, run `note -` with your words on standard input, such as `infinitary-axi note - < note.txt`.
+`say -`, `card reply <id> -` and `task steer <key> -` read your words the same way.
 A note is information, never an instruction.
 
 Turn it off, and the command answers with an error while the saved notes stay.
@@ -452,7 +454,7 @@ Turn it off, and the command answers with an error while the saved notes stay.
 
 ## Private sites
 
-The **Private sites** box lists sites on your office, home or VPN network that task browsers may open.
+The **Private sites** box lists sites on your office, home or VPN network that task browsers and links on cards may open.
 The list applies on all your computers.
 Press **Site** to add one, or **Remove** to take one away.
 Your first mate never adds a site itself: it asks you on a card, and only your **Allow** adds it.

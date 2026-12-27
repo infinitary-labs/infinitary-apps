@@ -37,6 +37,7 @@ import { bitbucketDataCenterBaseFor } from "./providers/bitbucket/dataCenterClie
 import { DataCenterForge } from "./providers/bitbucket/dataCenterForge";
 import { readOpenChanges } from "./providers/github/changes";
 import { GitHubForge, githubApiBaseFor } from "./providers/github/githubForge";
+import { GitHubWatchFacts } from "./providers/github/watchReads";
 import { readGitLabOpenChanges } from "./providers/gitlab/changes";
 import { gitlabApiBaseFor } from "./providers/gitlab/client";
 import { GitLabForge } from "./providers/gitlab/gitlabForge";
@@ -58,6 +59,8 @@ import { StarRead } from "./starRead";
 export type HomeForges = {
   /** The app's own sign-ins where projects live (PR 1.2): optional, one per host. */
   signIns: ForgeSignIns;
+  /** How many calls each sign-in has left, which paces the watches (`WatchGate`). */
+  calls: HostCalls;
   /** Each project's forge, by its host's kind; a kind with none here is a plain Git host. */
   forgeFor: ReturnType<typeof createForgeResolver>;
   /** A host's own GitHub or GitLab, with no project: what the gateway reads and writes as the account. */
@@ -160,6 +163,7 @@ export function startHomeForges(options: {
       }
     },
   });
+  const watchFacts = new GitHubWatchFacts();
   let onForgeHealth: (change: ForgeHealthChange) => void = () => {};
   let onForgeRenewed: (key: string) => void = () => {};
   let integrationsChanged: () => void = () => {};
@@ -243,6 +247,7 @@ export function startHomeForges(options: {
     return keyed(
       new GitHubForge(location, {
         fetch: hostCalls.hearing("github", signIn, apiBaseUrl, githubReads),
+        watchFacts,
         ...through(location, forgeHost),
         apiBaseUrl,
       }),
@@ -455,6 +460,7 @@ export function startHomeForges(options: {
     forgeSignIns.accounts(hostOfSignInKey(key)).length > 1 && login ? `${name} (${login})` : name;
   return {
     signIns: forgeSignIns,
+    calls: hostCalls,
     forgeFor,
     accountForge: (target = GITHUB_COM) => {
       // A host names its first account; a key names that account alone.

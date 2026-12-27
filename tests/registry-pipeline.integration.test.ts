@@ -12,9 +12,10 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "nod
 import { join, relative } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { type AppTools, checkPull, checkReport } from "../scripts/registry/check.ts";
+import { markGone } from "../scripts/registry/gone.mjs";
 import { type Content, claudeAsk, review } from "../scripts/registry/review.mjs";
 import { reserve, settlePull, settleReport } from "../scripts/registry/settle.mjs";
-import { appeal, markGone, sweep } from "../scripts/registry/upkeep.mjs";
+import { appeal, sweep } from "../scripts/registry/upkeep.mjs";
 import { checkListing } from "../src/core/plugins/listingCheck";
 import { type Listing, listingIndexSchema, listingSchema } from "../src/shared/listings";
 import { FakeRegistry } from "./helpers/registryGitHub";
@@ -129,6 +130,7 @@ describe("a sample listing", () => {
     const pull = hub.open(1, octocat, file(listing()));
     expect(await run(hub, 1)).toBe("merged");
     expect(pull.merged).toBe(true);
+    expect(hub.message()).toBe("List tokyo-clock 1.0.0 (#1)");
     expect(Object.keys(hub.files()).sort()).toEqual(["index.json", "listings/tokyo-clock.json"]);
     expect(index(hub)).toEqual([listing()]);
     expect(hub.labels(1)).toEqual(["registry listing"]);
@@ -150,6 +152,7 @@ describe("a sample listing", () => {
     expect(
       await run(hub, 2, { dir: panelFolder({ "manifest.json": JSON.stringify(manifest) }) }),
     ).toBe("merged");
+    expect(hub.message()).toBe("List tokyo-clock 1.1.0 (#2)");
     // Its files now hold what a check would refuse: taking it back asks for neither check nor review.
     hub.open(3, octocat, file({ ...next, withdrawn: { reason: "author" } }));
     const ask = async () => {
@@ -159,6 +162,7 @@ describe("a sample listing", () => {
       await run(hub, 3, { dir: panelFolder({ "server.ts": "export default {};\n" }), ask }),
     ).toBe("merged");
     expect(index(hub)[0]?.withdrawn).toEqual({ reason: "author" });
+    expect(hub.message()).toBe("Take back tokyo-clock (#3)");
   });
 
   it("waits for the agreement check, then merges with no second review", async () => {
@@ -705,12 +709,12 @@ describe("upkeep", () => {
     hub.open(1, octocat, file(listing()));
     await run(hub, 1);
     const gh = hub.client();
-    expect(await markGone({ gh, served: async () => true })).toEqual([]);
-    expect(await markGone({ gh, served: async () => null })).toEqual([]);
-    expect(await markGone({ gh, served: async () => false })).toEqual(["tokyo-clock"]);
+    expect((await markGone({ gh, served: async () => true })).gone).toEqual([]);
+    expect((await markGone({ gh, served: async () => null })).gone).toEqual([]);
+    expect((await markGone({ gh, served: async () => false })).gone).toEqual(["tokyo-clock"]);
     expect(index(hub)[0]?.withdrawn).toEqual({ reason: "gone" });
     hub.repositories.clear();
-    expect(await markGone({ gh, served: async () => true })).toEqual([]);
+    expect((await markGone({ gh, served: async () => true })).gone).toEqual([]);
   });
 
   it("makes the index again from the listing files, so a maintainer's edit reaches it", async () => {
@@ -722,7 +726,7 @@ describe("upkeep", () => {
       "index.json": { content: hub.files()["index.json"] as string, mode: "100644" },
       "listings/tokyo-clock.json": { content: JSON.stringify(edited), mode: "100644" },
     });
-    expect(await markGone({ gh: hub.client(), served: async () => true })).toEqual([]);
+    expect((await markGone({ gh: hub.client(), served: async () => true })).gone).toEqual([]);
     expect(index(hub)).toEqual([edited]);
     const before = hub.refs.registry;
     await markGone({ gh: hub.client(), served: async () => true });

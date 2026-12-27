@@ -5,9 +5,11 @@ import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
 import type { FmEvent } from "@shared/events";
 import type { PersistentSelection, persistentAskSchema, Reasoning } from "@shared/reasoning";
 import type { SourceIdentity } from "@shared/selfSource";
+import type { SkippedProjectFile } from "@shared/skippedProjectFiles";
 import type { ToolObservation } from "@shared/toolCompletion";
 import type { z } from "zod";
 import type { RunbookSkillFiles, ServedRunbook } from "../../shared/runbooks";
+import type { JobOutput } from "../jobs/jobManager";
 import type { ServedInstructions, ServedState } from "../orchestrator/seat";
 import type { ModelRuntime } from "../pi/types";
 import type { BoundTool, CrewmateToolDelegate } from "./tools";
@@ -343,6 +345,11 @@ export type SessionSpec = {
    * no provider lists or stages a skill from it.
    */
   noRepositorySkills?: true;
+  /**
+   * Told which of the working copy's own instructions and skills this
+   * conversation goes without, each time it reads them and leaves one out.
+   */
+  projectFilesSkipped?: (files: readonly SkippedProjectFile[]) => void;
   runbookSkills?: RunbookSkillFiles[];
   /**
    * The runbooks the home served this session, whose text is in its
@@ -439,8 +446,19 @@ export type SessionSpec = {
   callbacks?: CrewmateToolDelegate;
 };
 
-/** A background task a backend's own client runs (`background_work_changed`). */
-export type ClientBackgroundTask = { id: string; description: string };
+/** A background task a backend's own client runs, or ran and has not told its model of (`background_work_changed`). */
+export type ClientBackgroundTask = { id: string; description: string; ended?: ClientTaskEnd };
+
+/** How a client's background task ended, as the client says it. */
+export type ClientTaskEnd = {
+  /** `unseen`: the client no longer runs it and has not said how it ended. */
+  status: "completed" | "failed" | "stopped" | "unseen";
+  output?: JobOutput;
+  /** What the client says of it: a subagent's final answer, or a command's result in one line. */
+  summary?: string;
+  /** With `stopped`: this session's own interrupt or close stopped it, which the client never tells its model. */
+  by?: "interrupt" | "close";
+};
 
 /** A running background job out of the host's sight, as its runner names it (`background_work_changed`). */
 export type BackgroundJobName = { id: string; command: string };
@@ -474,7 +492,9 @@ export type SessionEvent =
       /**
        * The background tasks the backend's own client runs now and ends
        * with it, when it names them (a Claude session's): each by the id
-       * its model was given and what the model said it is. Whoever holds
+       * its model was given and what the model said it is. One that ended
+       * stays named, with its end, until the client has told its model, so
+       * a task no longer named is one its model knows ended. Whoever holds
        * the client keeps them, so the crewmate is told of each the client's
        * end or a stop cuts off (`CrewSupervisor`, `SessionHost`).
        */

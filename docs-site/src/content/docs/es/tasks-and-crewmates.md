@@ -31,6 +31,16 @@ Una tarea que pediste dejar esperando detrás de otra vuelve a tu primer oficial
 Haz clic en una fila para abrir la tarea.
 Si una tarjeta de ella te espera, esa tarjeta pasa primero al frente.
 
+### Encontrar trabajo anterior {#find-earlier-work}
+
+Presiona **Buscar tareas** en el encabezado de Tareas y escribe una clave o unas palabras.
+Los grupos se reducen a las tareas cuya clave o título contiene lo que escribiste.
+En **anteriores** también encuentras trabajo terminado y abandonado por palabras de cualquier parte de su registro: su objetivo, un informe, una tarjeta, tus respuestas, tus mensajes y las respuestas en sus tarjetas.
+Una línea bajo el título dice dónde estaban las palabras, como «En un informe», junto con las palabras que las rodean.
+Encuentra palabras, no significados, así que «login» no encuentra «inicio de sesión».
+Pon las palabras entre comillas rectas ("") para encontrarlas juntas.
+**Buscar tareas** en tu teléfono encuentra el mismo trabajo.
+
 ### La marca junto a cada tarea {#the-mark-beside-each-task}
 
 Cada fila de Tareas empieza con una pequeña marca.
@@ -86,7 +96,7 @@ El tablero muestra Esperándote arriba, y luego tres columnas: Pendientes, En co
 Sus vistas también enumeran todos los pendientes, Terminadas · 7 d y el trabajo abandonado esta semana.
 **Tus peticiones** enumera cada mensaje tuyo que inició trabajo en el tablero, el más reciente primero, con las tareas que inició.
 Una tarea fusionada dice si tu app ya la tiene, y las tareas terminadas se pliegan en una línea que puedes abrir.
-Escribe una clave o un título en **Buscar una tarea** para filtrar todas las columnas, incluido el trabajo terminado más antiguo.
+Escribe palabras en **Buscar una tarea** para filtrar todas las columnas por clave o título; **Coincidencias anteriores** muestra el trabajo terminado más antiguo que contiene las palabras en cualquier parte de su registro.
 Cuando tu proyecto tiene etiquetas, el tablero muestra una fila con ellas, y presionar una limita el tablero a sus tareas; consulta [Etiquetas](#tags).
 
 Para mover una tarea, arrastra su ficha a otra columna, o usa su menú ⋯:
@@ -204,6 +214,13 @@ Cada paso entre la revisión y el tripulante se lee en la **Actividad** de la ta
 Una línea de una ronda de revisión también dice cuánto medía el cambio en esa versión, como «El cambio en 7551832 suma +4.621 −0 líneas.», contando aparte los archivos que el proyecto marca como generados, para que veas crecer un cambio de una ronda a la siguiente.
 Cuando un cambio crece mucho más allá de su plan aprobado a lo largo de las rondas de revisión, el revisor, o el tripulante si no hay una revisión abierta, deja de añadir al mismo diseño y te pregunta en una tarjeta: un paso más pequeño que ya funcione, un diseño más simple que mantenga cada garantía, o seguir tal como está. Tu respuesta vale hasta que el cambio supere lo que aceptaste.
 
+### Cuando una comprobación en vivo necesita tu sí {#when-a-live-check-needs-your-yes}
+
+Cuando las comprobaciones de la prueba usan tus cuentas, planes o dispositivos, el tripulante te pide el sí en una sola tarjeta, con una fila por comprobación: qué hace, qué usa y cuánto cuesta una ejecución.
+Todas las filas llegan marcadas, así que un clic las aprueba todas; desmarca las que rechaces.
+Tu sí cubre las ejecuciones posteriores de las comprobaciones que dejaste marcadas, y cualquier otra te pregunta en una tarjeta nueva.
+La tarjeta también nombra una comprobación prevista que aún necesita tu sí y no está en ella.
+
 ### Cuando una comprobación en vivo no puede ejecutarse {#when-a-live-check-cannot-run}
 
 Cuando una comprobación de la prueba no puede ejecutarse, como una que necesita un segundo ordenador, el tripulante te pregunta en una tarjeta qué comprobaciones pueden seguir sin prueba en vivo; el resto queda retenido.
@@ -274,6 +291,7 @@ Cada proyecto pregunta antes de fusionar o fusiona por su cuenta.
 El interruptor **Preguntar antes de fusionar** de Configuración → Proyectos lo define.
 Cuando está activado, el trabajo terminado espera tu tarjeta de fusión.
 Cuando está desactivado, el trabajo que supera las comprobaciones puede fusionarse sin preguntarte, y después recibes una tarjeta con su historia.
+Desactiva **Mostrar una nota cuando el trabajo se fusiona por su cuenta**, justo debajo, y esa tarjeta no llega.
 Para cambiarlo en una tarea, díselo a tu primer oficial.
 
 ## Un paso que espera al trabajo {#a-step-that-waits-on-work}

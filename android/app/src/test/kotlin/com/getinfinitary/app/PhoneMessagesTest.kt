@@ -2,6 +2,7 @@ package com.getinfinitary.app
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.icu.text.Bidi
 import android.icu.text.NumberFormat
 import android.icu.text.PluralRules
 import android.text.TextDirectionHeuristics
@@ -262,8 +263,37 @@ class PhoneMessagesTest {
         for (line in listOf(
             PhoneMessages.`phoneSessionOutOfReach`(`computer` = "MacBook Pro (2)"),
             PhoneMessages.`phoneSshJoinNotOpen`(`host` = "studio.local"),
-            PhoneMessages.`phoneRecordClosedAt`(`age` = PhoneTaskFacts.checksFinishedAgo(0.0, 120_000.0), `status` = PhoneMessages.`phoneRecordClosedDiscarded`()),
+            PhoneMessages.`recordClosedLineAt`(`age` = PhoneTaskFacts.checksFinishedAgo(0.0, 120_000.0), `status` = PhoneMessages.`recordClosedWordDiscarded`()),
         )) assertTrue("\"$line\" reads left to right", TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(line, 0, line.length))
+    }
+
+    /**
+     * A file's row while it downloads, its English name and how much arrived joined, reads right to left in Arabic with
+     * the name at the right, as the iPhone lays it out; read as the row's text reads it, from its first letter. The old
+     * plain join, which laid the name at the left, shows the reading tells the two apart. At rest, and in English, the
+     * row is the plain join.
+     */
+    @Test
+    fun anArabicFileRowStandsTheNameFirstWhileItDownloads() {
+        val name = "harbour-survey.pdf"
+        speak("ar")
+        val size = PhoneMessages.`phoneCardFileProgress`("1.0 MB", "2.4 MB")
+        assertTrue("\"$name · $size\" already stood the name first", !nameStandsFirst("$name · $size", name))
+        val line = PhoneWords.row(listOf(name, size)).joinToString("")
+        assertTrue("\"$line\" stands the name after the size", nameStandsFirst(line, name))
+        assertEquals("$name · 1.2 MB", PhoneWords.row(listOf(name, "1.2 MB")).joinToString(""))
+        speak("en")
+        val english = PhoneMessages.`phoneCardFileProgress`("1.0 MB", "2.4 MB")
+        assertEquals(listOf(name, " · $english"), PhoneWords.row(listOf(name, english)))
+    }
+
+    /** Whether [line], its direction taken from its first letter, reads right to left with every letter of [name] right of every other letter. */
+    private fun nameStandsFirst(line: String, name: String): Boolean {
+        val bidi = Bidi(line, Bidi.DIRECTION_DEFAULT_LEFT_TO_RIGHT)
+        val at = line.indexOf(name)
+        val named = (at until at + name.length).map(bidi::getVisualIndex)
+        val others = line.indices.filter { (it < at || it >= at + name.length) && line[it].isLetter() }.map(bidi::getVisualIndex)
+        return bidi.paraLevel.toInt() == 1 && others.isNotEmpty() && named.min() > others.max()
     }
 
     /**

@@ -126,6 +126,8 @@ What happens next is the status reason's and the attention box's to say, never a
 There is no second newest line: Now is the record's one.
 Then one row of facts under a `--line-1` hairline, the summary's footer row grown by what the record adds (FI3-1159, the captain's layout B, now in the body): MODEL, DIFFICULTY (the task's own level as its badge), REASONING, the PULL REQUEST with its checks as one state, REVIEW, DELIVERY (`Pull request · Default care`), RUNS ON, a dim mono USE cell beside it (the captain's pick: "A Use cell beside Runs on, dim mono") and RUN while a heavy run is declared, then the footnote saying why that model (`components/now/NowPanel`, Shared task facts).
 The row scrolls with the body; nothing of it is pinned to the footer.
+On the iPhone and iPad a fact wider than the row wraps inside it, on a line of its own, at every text size;
+its badge or checks go under the value where the two do not fit side by side (INF-17318).
 Under it, Why this model is a native disclosure, closed by default, on the record only (INF-11730, the captain's drawing A, "Steps in a row"): opened, it draws the three steps that chose the model as three boxes in one row, joined by small `--fg-3` chevrons, and no sentence above them.
 Each box is a `--bg-2` panel with a `--line-1` border and the `--radius-m` corner, `6px 8px` inside: an uppercase micro label naming its step (`1 Kind`, `2 Difficulty`, `3 Model`), its value in `--text-base` `--fg-1` medium, and one `--text-xs` `--fg-3` line saying why.
 KIND names the work in words (`Fix`, `not yet reproduced`), DIFFICULTY the level as the `SlotBadge`, a level that could not serve struck through and dimmed before the one that served, and MODEL the chosen model with a 52px allowance bar (filled in its band's color, `--ok`, `--warn` or `--danger`, a dashed `--idle` outline when unread, the near-floor as a 1px tick) and its percent in mono.
@@ -256,7 +258,7 @@ A task-less first mate question offers explicit Decline beside Show the card; it
 ## Recorded wait details
 
 Only desktop task cards enrich their existing fields with the optional structured wait projection; the hover preview keeps its short status and blocker keys (INF-2528), its status naming where a lone wait's line stops (INF-5578).
-Checks owns every named watch schedule; Blocked by or the existing hold explanation owns dependencies and their recorded dates.
+Checks owns every named watch; Blocked by or the existing hold explanation owns dependencies and their recorded dates.
 A lone dependency whose line goes further or ends in a hold names where it stops there, in the tile's words, before its recorded date (INF-5578).
 Remaining check-backs and holds replace the existing header reason; no generic Wait section or extra badge repeats them.
 Suppress a generic reason only when its typed source has another owner in that view; keep failure, interruption and access guidance.

@@ -4,6 +4,7 @@ import type { CrewmateBrowser } from "../browser/taskBrowsers";
 import type { ProtectedPlaces } from "../files/fileReach";
 import type { TaskFiles } from "../files/taskFiles";
 import type { TaskIntegrations } from "../integrations";
+import type { RunningOutput } from "../jobs/jobManager";
 import type { MediaProbe, TypefaceProbe } from "../pi/cardImages";
 import type { ShellGroups } from "../placed/shellGroups";
 import type { PageKeys } from "../secrets/bringSource";
@@ -13,6 +14,7 @@ import type { SessionBinding, SessionFactories, TaskShell } from "../session/ses
 import type { BoundTool, CrewmateTool } from "../session/tools";
 import type { CommitName } from "../workspace/commitName";
 import type { BesideImagesHere } from "./besideImages";
+import type { BesideVideosHere } from "./besideVideos";
 import type { BesideWebSearchOptions } from "./besideWebSearch";
 import type { OwnAccounts } from "./ownAccounts";
 import type { PersonalCopy } from "./personalCopy";
@@ -57,10 +59,18 @@ export type SessionHostOptions = {
    * bound no `generate_image`.
    */
   images?: BesideImagesHere;
+  /**
+   * The videos made here beside a crewmate, on this computer's own Grok
+   * subscriptions (`besideVideos.ts`). Absent, a crewmate here is bound no
+   * `generate_video`.
+   */
+  videos?: BesideVideosHere;
   /** This computer's own Pi shell jobs; Claude reports its own background work. */
   runningJobCount?: (task: string) => number;
   /** The task's longest-running Pi shell job, which the count names to the home. */
   oldestRunningJob?: (task: string) => { jobId: string; command: string } | undefined;
+  /** What the task's shell commands still running have printed (`JobManager.runningOutputs`). */
+  runningOutputs?: (task: string) => readonly RunningOutput[];
   /** Ends what a task's shell left running, when its conversation closes. */
   killJobs?: (task: string) => void;
   /**

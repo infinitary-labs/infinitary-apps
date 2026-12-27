@@ -383,6 +383,26 @@
       <string>%1$ld koliduje</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld koliduje s úkolem %2$@</string>
+      <key>few</key>
+      <string>%1$ld kolidují s úkolem %2$@</string>
+      <key>many</key>
+      <string>%1$ld koliduje s úkolem %2$@</string>
+      <key>other</key>
+      <string>%1$ld koliduje s úkolem %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeClashesWith</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -461,6 +481,46 @@
       <string>%1$ld se znovu sestavuje</string>
       <key>other</key>
       <string>%1$ld se znovu sestavuje</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRefused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld se nemůže přidat</string>
+      <key>few</key>
+      <string>%1$ld se nemohou přidat</string>
+      <key>many</key>
+      <string>%1$ld se nemůže přidat</string>
+      <key>other</key>
+      <string>%1$ld se nemůže přidat</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeTrying</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld se právě zkouší</string>
+      <key>few</key>
+      <string>%1$ld se právě zkoušejí</string>
+      <key>many</key>
+      <string>%1$ld se právě zkouší</string>
+      <key>other</key>
+      <string>%1$ld se právě zkouší</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeUnchecked</key>
@@ -1994,13 +2054,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@: v Infinitary %2$ld minutu nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.</string>
+      <string>V aplikaci Infinitary, kterou spouští %1$@, %2$ld minutu nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.</string>
       <key>few</key>
-      <string>%1$@: v Infinitary %2$ld minuty nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.</string>
+      <string>V aplikaci Infinitary, kterou spouští %1$@, %2$ld minuty nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.</string>
       <key>many</key>
-      <string>%1$@: v Infinitary %2$ld minuty nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.</string>
+      <string>V aplikaci Infinitary, kterou spouští %1$@, %2$ld minuty nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.</string>
       <key>other</key>
-      <string>%1$@: v Infinitary %2$ld minut nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.</string>
+      <string>V aplikaci Infinitary, kterou spouští %1$@, %2$ld minut nic neběželo a probuzení nepomohlo, proto byla aplikace restartována.</string>
     </dict>
   </dict>
   <key>feedServerWoken</key>
@@ -2014,13 +2074,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@: systém pozastavil Infinitary na %2$ld minutu. Aplikace byla probuzena a pokračovala tam, kde přestala.</string>
+      <string>Systém na %2$ld minutu pozastavil aplikaci Infinitary, kterou spouští %1$@. Aplikace byla probuzena a pokračovala tam, kde přestala.</string>
       <key>few</key>
-      <string>%1$@: systém pozastavil Infinitary na %2$ld minuty. Aplikace byla probuzena a pokračovala tam, kde přestala.</string>
+      <string>Systém na %2$ld minuty pozastavil aplikaci Infinitary, kterou spouští %1$@. Aplikace byla probuzena a pokračovala tam, kde přestala.</string>
       <key>many</key>
-      <string>%1$@: systém pozastavil Infinitary na %2$ld minuty. Aplikace byla probuzena a pokračovala tam, kde přestala.</string>
+      <string>Systém na %2$ld minuty pozastavil aplikaci Infinitary, kterou spouští %1$@. Aplikace byla probuzena a pokračovala tam, kde přestala.</string>
       <key>other</key>
-      <string>%1$@: systém pozastavil Infinitary na %2$ld minut. Aplikace byla probuzena a pokračovala tam, kde přestala.</string>
+      <string>Systém na %2$ld minut pozastavil aplikaci Infinitary, kterou spouští %1$@. Aplikace byla probuzena a pokračovala tam, kde přestala.</string>
     </dict>
   </dict>
   <key>feedTagCheckFinished</key>
@@ -2581,26 +2641,6 @@
       <string>Vaše žádosti, %1$ld zprávy</string>
       <key>other</key>
       <string>Vaše žádosti, %1$ld zpráv</string>
-    </dict>
-  </dict>
-  <key>nowPanelBoardDroppedToggle</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Vzdáno · %1$ld</string>
-      <key>few</key>
-      <string>Vzdáno · %1$ld</string>
-      <key>many</key>
-      <string>Vzdáno · %1$ld</string>
-      <key>other</key>
-      <string>Vzdáno · %1$ld</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -3901,6 +3941,26 @@
       <string>před %1$ld min</string>
       <key>other</key>
       <string>před %1$ld min</string>
+    </dict>
+  </dict>
+  <key>recordAttentionPartsDo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Práci dělá jeho %1$ld část</string>
+      <key>few</key>
+      <string>Práci dělají jeho %1$ld části</string>
+      <key>many</key>
+      <string>Práci dělá jeho %1$ld části</string>
+      <key>other</key>
+      <string>Práci dělá jeho %1$ld částí</string>
     </dict>
   </dict>
   <key>recordCompacted</key>

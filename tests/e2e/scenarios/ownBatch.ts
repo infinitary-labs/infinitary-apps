@@ -1,4 +1,5 @@
 import { BATCH_SENT_BACK_WORDS } from "../../../src/core/orchestrator/deliveryWakes";
+import type { BatchRecord } from "../../../src/shared/batches";
 import type { ScriptedCall } from "../../helpers/scriptedCalls";
 import { type Scenario, type ScenarioAnswer, SPAWN_PROMPT_MARKER } from "../mockProvider";
 import { contextRepos, sinceLastUser } from "../providerRequest";
@@ -60,6 +61,22 @@ function longVerification(change: string): string[] {
     return lines.join(" ");
   });
 }
+
+/**
+ * The waiting changes that fit the waiting batch, by title, as the record's last check
+ * read them. A batch that forms leaves a change not tried yet in line for the one after it
+ * (docs/forge.md, "Batches of your own"), so a journey that expects several in the next batch
+ * waits for this before the open batch's checks pass.
+ */
+export const ownBatchFitted = (batch: BatchRecord | undefined): string[] =>
+  (batch?.line ?? [])
+    .filter((change) =>
+      batch?.checked?.entries.some(
+        (entry) =>
+          entry.taskId === change.taskId && entry.head === change.head && entry.state === "fits",
+      ),
+    )
+    .map((change) => change.title);
 
 /** Sends the change's branch where the project lives, before its story is confirmed. */
 const PUSH = "git push --quiet origin HEAD";

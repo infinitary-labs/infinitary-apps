@@ -71,6 +71,7 @@ import type { PurgedFolderHolds } from "./purgedFolders";
 import type { IdleRule, ReportSortRule } from "./reportSort";
 import type { RunReading } from "./runWatch";
 import type { TypedWake, WakeFacts } from "./wakes";
+import type { WatchRound } from "./watchRound";
 
 /** The account a resume binds (`reselectForResume`), with its writes kept apart. */
 export type ResumeAccount = {
@@ -372,6 +373,11 @@ export type CrewSupervisorOptions = {
    * record process; absent, the card store reads it in this one.
    */
   cardSlices?: import("../storage/cardSearch").CardSliceRead;
+  /** Where a later page of a kept text search's rows matched, from the same process. */
+  taskMatches?: (input: {
+    ids: string[];
+    text: string;
+  }) => Promise<Record<string, import("../storage/taskSearch").TaskMatch>>;
   automaticPlacement?: AutomaticPlacement;
   /**
    * What the end of a computer's own work hours reads (`HoursEnd`,
@@ -499,6 +505,8 @@ export type CrewSupervisorOptions = {
   webSearch?: import("../search/webSearchService").HomeWebSearch;
   /** The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md). */
   images?: import("../image/homeImages").HomeImages;
+  /** The crew's videos from a Grok subscription, from the Video generation list (docs/video-generation.md). */
+  videos?: import("../video/homeVideos").HomeVideos;
   /**
    * The version of the home's personal set a conversation on this Mac reads
    * (docs/personal-resources.md): its timeline names it, and the Info tab.
@@ -543,6 +551,8 @@ export type CrewSupervisorOptions = {
    * host, no pull request reads as someone else's.
    */
   forgeAccounts?: (host: string) => import("@shared/forgeAccounts").HeldAccount[];
+  /** Draws someone else's own story on a card about their pull request; absent, none is drawn. */
+  theirStories?: Pick<import("./theirStory").TheirStories, "draw">;
   /** Resolve a project's contribution destination before starting code work, on either computer. */
   prepareContribution?: (taskId: string) => Promise<string | undefined>;
   /** The one task writer (task-system P0): every record change goes through it. */
@@ -897,7 +907,7 @@ export type CrewSupervisorOptions = {
    */
   othersRunning?: CheckWatcherHost["othersRunning"];
   /**
-   * The line the minute's check readings and run watch readings share
+   * The line a look's check readings and run watch readings share
    * (`ChangeChecks.turns`). Absent means each goes on as its answer lands.
    */
   readingTurns?: CheckWatcherHost["turns"];
@@ -919,6 +929,11 @@ export type CrewSupervisorOptions = {
    * Absent means a run watch tells every cancelled run.
    */
   readNewerRun?: (taskId: string, runId: number) => Promise<WorkflowRun | undefined>;
+  /**
+   * A round's batched reads, which both watches share (docs/forge.md, "Batched
+   * watch reads"). Absent means each watch reads its own run or version.
+   */
+  watchRound?: WatchRound;
   /**
    * The batch of the captain's approved changes a watched run checks, read
    * from the project's batch record (`runBatchFacts`, INF-4574). Absent
@@ -993,6 +1008,7 @@ export type CrewSupervisorOptions = {
         files?: TaskFiles;
         stops?: import("../tasks/taskStops").TaskStopsCommand;
         feedback?: import("../feedback/feedbackCommand").TaskFeedback;
+        share?: import("../listings/shareCommand").TaskShare;
       },
     ) => TaskShell;
     grantAppTools?: (
@@ -1007,6 +1023,8 @@ export type CrewSupervisorOptions = {
    * Feedback runbook's skill tells it how to use. Absent, none does.
    */
   feedback?: { forTask: (taskId: string) => import("../feedback/feedbackCommand").TaskFeedback };
+  /** Sharing a panel or runbook (docs/listing-share.md): every crewmate on this Mac with a task channel gets `infinitary-share-axi`. */
+  share?: { forTask: (taskId: string) => import("../listings/shareCommand").TaskShare };
   /**
    * Each task's registered stops (docs/leftover-programs.md): every crewmate
    * on this Mac with a task channel gets `infinitary-stops-axi`. Absent, none does.

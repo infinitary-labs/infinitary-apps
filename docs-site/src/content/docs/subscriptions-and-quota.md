@@ -145,6 +145,13 @@ Each window needs an `id` and a `left_percent` from 0 to 100; `resets_at`, `wind
 The ids `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` and `monthly` keep their usual meaning, and any other id counts for the whole account.
 When the command fails or prints anything else, the row keeps its last reading with its age, never a zero.
 
+### Claude Code behind a company proxy
+
+When your own Claude Code settings file, `~/.claude/settings.json`, sets a proxy or a certificate authority under `env`, the work Infinitary runs on Claude uses them too.
+Infinitary reads `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` and `NODE_EXTRA_CA_CERTS`, and a change applies the next time Claude starts.
+Each computer that runs work uses the settings file on that computer.
+Infinitary's own requests, such as some allowance readings, do not go through this proxy.
+
 ## Amazon Bedrock through your organization
 
 When you add Amazon Bedrock, Infinitary asks where its requests should go: **Straight to AWS** or **My organization's address**.
@@ -406,6 +413,7 @@ Tab reaches each switch, and Space turns it on or off.
 Under the list, **Add search service** offers **Brave Search** and **Exa with your key**, for a search service you pay for with your own API key.
 Choose one, paste its API key and choose **Add**; the field never shows the key, and Escape cancels.
 Infinitary keeps the key in [Secrets](/secrets/) and sends it only to that service, with each search.
+If the key is already in Secrets, ask your first mate to [give it to the service](/secrets/#when-another-service-needs-one) instead.
 The service then shows in the list after your plans and before Exa Free, with its own switch.
 If the service refuses your key, its row says so: remove the service, then add it again with a working key.
 To remove a service, choose **Remove** on its row, then **Remove service**; Infinitary forgets its key.
@@ -426,6 +434,21 @@ Codex Free plans make no pictures, and once a plan's allowance is spent your cre
 Your crew makes Grok pictures only while the Grok meter shows shared credits left.
 Turn a switch off and your crew makes no pictures with it.
 Tab reaches each switch, and Space turns it on or off.
+
+## Video generation
+
+Under **Intelligence**, after **Image generation**, **Video generation** lets your crew make short videos with xAI's Grok Imagine through your Grok subscription.
+It shows while a Grok subscription is connected, on the computer where your first mate lives or on one that runs your work; a Grok API key never makes videos.
+
+It starts on.
+A crewmate makes a video only when its work needs one, such as a launch clip or a moving background, and saves it as a new MP4 in its working copy or task folder, never over a file.
+A video lasts from 1 to 15 seconds: 6 seconds at 720p with no sound, unless the work calls for something else.
+**Model** chooses what every video is made with, and each choice shows xAI's price for a second.
+Videos count on your Grok allowance and use far more of it than pictures do.
+Your crew starts a video only while the Grok meter shows at least 10% left, and makes one at a time on each subscription.
+A crewmate working on another of your computers makes its videos there, with the Grok subscription connected on that computer.
+Turn the switch off and your crew makes no videos.
+Tab reaches the switch and the model, and Space turns the switch on or off.
 
 ## Long conversations
 

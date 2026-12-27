@@ -56,7 +56,7 @@ Bộ lọc dự án ở đầu cửa sổ thu cửa sổ về một dự án.
 Bạn có thể chọn mỗi bảng thuộc những dự án nào, để bộ lọc dẹp các bảng khác đi.
 
 1. Mở **Cài đặt**, rồi **Bảng**.
-2. Bấm **Dự án** trên hàng của một bảng, hoặc nhấn P trên hàng đó.
+2. Mở menu **⋯** ở cuối hàng của một bảng rồi chọn **Dự án**, hoặc nhấn P trên hàng đó.
 3. Chọn **Dự án đã chọn** rồi đánh dấu các dự án của bảng.
    Tìm theo tên hoặc mã của dự án, hoặc dùng **Chọn tất cả đang hiện**.
 4. Bấm **Lưu**.
@@ -75,7 +75,7 @@ Bạn có thể gỡ bỏ một bảng mà bạn đã yêu cầu, hoặc một b
 - **Trên thanh bên.**
   Kéo phần đầu của bảng vào ô **Thả vào đây để gỡ bỏ** xuất hiện phía trên ô tin nhắn, rồi thả ra.
 - **Trong Cài đặt.**
-  Mở **Cài đặt**, rồi **Bảng**, và nhấp vào nút thùng rác ở cuối hàng của bảng.
+  Mở **Cài đặt**, rồi **Bảng**, và chọn **Gỡ bỏ** trong menu **⋯** ở cuối hàng của bảng.
 - **Bằng bàn phím.**
   Nhấn ⌫ trên mũi tên ở phần đầu của bảng, hoặc trên hàng của nó trong **Cài đặt**, **Bảng**.
 
@@ -99,7 +99,7 @@ Bạn có thể yêu cầu một bảng của riêng mình.
 Hãy nói với thuyền phó bảng đó nên hiển thị gì, chẳng hạn “Hãy làm cho tôi một bảng hiển thị thời tiết ở Tokyo”.
 Một thủy thủ xây dựng nó từ chính các thành phần của ứng dụng, nên nó trông giống phần còn lại của Infinitary.
 
-Có thể ai đó đã làm sẵn: hãy nhờ thuyền phó tìm trong các bảng mà mọi người chia sẻ.
+Có thể ai đó đã làm sẵn: hãy xem các bảng mà mọi người chia sẻ trong Cài đặt → **Cộng đồng**, hoặc nhờ thuyền phó tìm giúp bạn.
 Thẻ của một bảng như vậy nêu tài khoản GitHub của tác giả và những gì bảng đọc, và không có gì được thêm cho đến khi bạn nhấn **Thêm**.
 
 Sau khi thủy thủ đoàn của bạn đã hoàn thành ba tác vụ, một ô trống **Tạo bảng của riêng bạn** xuất hiện ở đầu thanh bên trái.
@@ -115,6 +115,22 @@ Một ô nhập trong bảng bạn yêu cầu gửi được từ bàn phím.
 Trong ô một dòng, hãy nhấn Enter.
 Trong ô nhiều dòng, Enter thêm một dòng, còn ⌘Enter (Ctrl+Enter trên Linux và Windows) sẽ gửi.
 Nếu một bảng làm từ trước chưa gửi được theo cách này, hãy nhờ thuyền phó cập nhật nó.
+
+## Cập nhật hoặc gỡ bỏ những gì bạn đã thêm {#update-or-remove-what-you-added}
+
+Một bảng bạn đã thêm nằm dưới **Đã thêm** trong **Cài đặt**, **Bảng**, và một quy trình bạn đã thêm có hàng riêng trong **Cài đặt**, **Quy trình**.
+Mỗi hàng nêu tác giả, nơi nó đến và phiên bản, cùng nút **Gỡ bỏ**.
+
+Mỗi ngày một lần, Infinitary kiểm tra xem những gì bạn đã thêm từ danh sách công khai có phiên bản mới hơn không.
+Khi có, Hoạt động báo một lần, và hàng đó hiện **Cập nhật**.
+Không có gì được cập nhật cho đến khi bạn nhấn nút đó hoặc nhờ thuyền phó.
+
+- Bản cập nhật của một quy trình hiện một thẻ với từng tệp đã đổi, trước và sau, và **Cập nhật** trên thẻ lấy phiên bản mới.
+- Bản cập nhật của một bảng được áp dụng ngay khi những gì bảng có thể đọc và làm không đổi, còn không thì hỏi trước trên một thẻ.
+
+Nếu thứ bạn đã thêm bị rút vì gây hại, bản của bạn dừng lại, và một thẻ nói lý do.
+Nó không làm gì cho đến khi bạn chọn: **Gỡ bỏ** xóa nó cùng dữ liệu đã lưu, và **Bật lại** dùng lại bản của bạn, không thay đổi.
+Nếu tác giả rút nó, hoặc nó không còn trong kho của tác giả, hàng đó sẽ nói vậy và bản của bạn vẫn hoạt động.
 
 ## Các tệp mà một bảng hiển thị {#files-a-panel-shows}
 

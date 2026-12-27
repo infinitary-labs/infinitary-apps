@@ -692,6 +692,7 @@ export function startPlacedHome(options: {
           task: (id) => tasks.get(id),
           tasksWithLeftCopies: () => tasks.withLeftCopies(),
           tasks: () => tasks.list(),
+          openTasks: () => tasks.liveOrClosedSinceIds(Number.POSITIVE_INFINITY),
           kept: () => composed.kept(),
           legacy: () => composed.legacyCalls(),
           claudeConfigDirs: () => [join(options.userData, "claude")],
@@ -714,6 +715,10 @@ export function startPlacedHome(options: {
             { terminalFolder: () => join(options.userData, "claude") },
             (taskId) => tasks.get(taskId),
           ),
+          outputs: {
+            computers: () => ["", ...placed.cleaningOutputs()],
+            tasks: () => tasks.list(),
+          },
           runs: { rewrite: () => 0 },
           inbox: { rewrite: (scrub) => inbox.rewritePending(scrub) },
           now,
@@ -760,6 +765,8 @@ export function startPlacedHome(options: {
       supervisor.watch.deliverJobResult(taskId, jobExitWake(exit, "crewmate")),
     reopened: (taskId) => supervisor.placedReopened(taskId),
     toolsNow: (taskId) => supervisor.toolsNow(taskId),
+    reportHeard: (taskId) => supervisor.reportHeard(taskId),
+    reportReplayed: (taskId, heard) => supervisor.reportReplayed(taskId, heard),
     reopenModel: (taskId, machine, attach) => supervisor.reopenModel(taskId, machine, attach),
     modelKept: (taskId, machine) => supervisor.moves.keepsModel(taskId, machine),
     letGo: (taskId, now) =>

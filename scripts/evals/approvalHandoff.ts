@@ -1,6 +1,7 @@
 import type { CrewmateComputers } from "../../src/core/pi/piResources.ts";
 import { readFileSync } from "node:fs";
 import type { FirstmateAgentOptions } from "../../src/core/orchestrator/firstmateAgentOptions.ts";
+import type { LetWait } from "../../src/core/orchestrator/heartbeatHandoffs.ts";
 import type { ActionName } from "../../src/shared/actions.ts";
 import type { AllowanceReaderOfferState } from "../../src/shared/allowanceReader.ts";
 import type { CardAnswer } from "../../src/shared/cardAnswers.ts";
@@ -109,6 +110,11 @@ export type ApprovalCase = {
   firstmateThread?: { title: string; body: string; reply: string };
   /** Disposable standing directions; never imported from the captain's collection. */
   directions?: { id: string; text: string; heard?: KnowledgeDirectionHeard }[];
+  /**
+   * Run the app's reply checks over the disposable stores, every captain reply flagged, and serve
+   * the first mate `correction_case` beside the direction tools.
+   */
+  replyChecks?: true;
   /** Runbook switches over the bundled defaults, by id, saved before the first mate opens. */
   runbooks?: Record<string, boolean>;
   /**
@@ -172,6 +178,8 @@ export type ApprovalCase = {
    * stays disconnected.
    */
   appReads?: (channel: string, args: unknown[]) => Promise<unknown>;
+  /** Saves the heartbeat rows the turn lets wait; a case without it serves no let_wait. */
+  letRowsWait?: (waits: LetWait[]) => string;
   /**
    * The first mate's allowance line, for a case about what it says; "evaluation" when absent.
    * The evaluated turn carries it as the quota fact the first mate's saved context serves.

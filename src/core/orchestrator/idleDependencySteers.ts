@@ -17,7 +17,8 @@ import {
   waitMovedOnce,
   waitMovedWake,
 } from "./deliveryWakes";
-import { candidateHead, waitingInLine } from "./mergeAuthorization";
+import { candidateHead, keptMergeRestsNow, waitingInLine } from "./mergeAuthorization";
+import { restingNotedLine } from "./restingBuilder";
 import type { TypedWake } from "./wakes";
 
 /** A typed wait a task stands on: how it was declared, and the work it names. */
@@ -212,6 +213,13 @@ export class DependencySteers {
    * as long as the ladder's nudge waits: it hears once, named
    * by the approval and its line so the inbox queues it once even across a
    * restart, that the quiet is the line's and nothing is needed from it.
+   *
+   * While the kept merge rests (`keptMergeRestsNow`) the notice asks nothing
+   * of a conversation that stays open, such as one an app update renewed or
+   * one with no saved session to end, and a steer would start a turn to say
+   * so: it is one line on the task's timeline instead, as a resting
+   * builder's notices are (`CrewFacts.keepRestingQuiet`), and the row is
+   * acknowledged as it is written so its once-name holds across a restart.
    */
   tellMergeLine(record: TaskRecord): void {
     const waiting = waitingInLine(record.delivery);
@@ -220,19 +228,29 @@ export class DependencySteers {
     const tried = `${record.id}\n${once}`;
     if (this.resumesTried.has(tried) || this.host.inbox.woken(record.id, once)) return;
     this.resumesTried.add(tried);
-    this.host.tasks.turns.endIdle(record.id);
     const head = candidateHead(waiting.approval);
     const place =
       waiting.line === "queue" && record.repoId
         ? this.host.batchStanding?.(record.repoId, record.id, head)
         : undefined;
     const behind = place?.state === "waiting" ? place.behind : undefined;
-    void this.host
-      .steer(record.id, mergeLineWake(waiting.approval, waiting.line, head, behind))
-      .catch((caught: unknown) => {
-        // No conversation to resume: the line still holds the ladder quiet.
-        console.warn("[crew] a kept merge's line steer not delivered:", caught);
+    const wake = mergeLineWake(waiting.approval, waiting.line, head, behind);
+    if (keptMergeRestsNow(record, this.host.tasks.graph)) {
+      const row = this.host.inbox.enqueueWake(record.id, wake, "agent", record.id);
+      if (row === null) return;
+      const line = restingNotedLine(wake);
+      this.host.tasks.note(record.id, line.text, {
+        news: false,
+        data: { said: line.said, restingKept: wake.facts.kind },
       });
+      this.host.inbox.ack([row]);
+      return;
+    }
+    this.host.tasks.turns.endIdle(record.id);
+    void this.host.steer(record.id, wake).catch((caught: unknown) => {
+      // No conversation to resume: the line still holds the ladder quiet.
+      console.warn("[crew] a kept merge's line steer not delivered:", caught);
+    });
   }
 
   /** One steer naming the task that carries the work a dropped wait was on (INF-1826). */

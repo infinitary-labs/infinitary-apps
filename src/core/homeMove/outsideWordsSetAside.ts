@@ -13,15 +13,13 @@ import {
   type OutsideDue,
   removeSavedFiles,
   sessionIdsIn,
-  textFilesUnder,
+  taskWordFiles,
   writeDueOutsideData,
 } from "../integrations";
 import { dropSetAsidePanelFiles, panelKeptFilesUnder } from "../personal/panelKeptFiles";
 import { PANEL_READS_FILE, setAsidePanelEntryDue } from "../personal/panelOutsideData";
-import { answersDir } from "../session/answerFiles";
 import { DATABASE_FILE, rewriteSetAsideRecord } from "../storage/setAsideRecordWords";
 import { HANDOVER_IN_DIR_NAME } from "../tasks/handoverFiles";
-import { COMMAND_OUTPUT_DIR_NAME } from "../tasks/keptFilesStore";
 import { TEMP_DIR_NAME } from "../tasks/taskTemp";
 import { arriveUnderWay } from "./arriving";
 import { firstMateLivesIn, MOVED_AWAY_DIR } from "./record";
@@ -35,12 +33,7 @@ import {
   type SetAsideRecord,
   setAsideRecords,
 } from "./setAsideRecords";
-import {
-  foldersIn,
-  removeSetAsideSignIns,
-  type SetAsideTask,
-  setAsideTasks,
-} from "./setAsideTasks";
+import { removeLeftStores, type SetAsideTask, setAsideTasks } from "./setAsideTasks";
 
 /**
  * What the last pass read, under `moved-away/` beside the moves' folders and
@@ -174,50 +167,6 @@ const said = (error: unknown) => (error instanceof Error ? error.message : Strin
 
 const handedOverIn = (taskDir: string) => join(taskDir, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME);
 
-/**
- * What a computer that runs work keeps for its home beside a conversation,
- * until the home answers: a steer no turn read (`turn_ended`), and the end
- * of a finished background command's output (`PlacedJob.exit`).
- */
-const UNANSWERED_FILES = ["outbox.jsonl", "jobs.json"];
-
-/**
- * The text files a set-aside task's words are in: its conversations, the
- * callbacks' answers of one that ran on another computer, the outputs saved
- * apart from a conversation, and what its home never answered. A file its
- * crewmate made is none of them.
- */
-async function wordFiles(dir: string): Promise<string[]> {
-  const temp = join(dir, TEMP_DIR_NAME);
-  const folders = [
-    join(dir, "sessions"),
-    join(dir, "placed"),
-    join(dir, COMMAND_OUTPUT_DIR_NAME),
-    answersDir(temp),
-    ...(await clientOutputs(temp)),
-  ];
-  const files = folders.flatMap((folder) => textFilesUnder(folder));
-  for (const name of UNANSWERED_FILES) {
-    const file = join(dir, name);
-    if ((await kindAt(file)) === "file") files.push(file);
-  }
-  return files;
-}
-
-/**
- * Where the Claude client keeps its background commands' output, in the
- * scratch a crewmate's session gives it (docs/claude-client.md):
- * `claude-<uid>/<project>/<session>/tasks`.
- */
-async function clientOutputs(temp: string): Promise<string[]> {
-  const found: string[] = [];
-  for (const scratch of await foldersIn(temp))
-    for (const project of scratch.startsWith("claude-") ? await foldersIn(join(temp, scratch)) : [])
-      for (const session of await foldersIn(join(temp, scratch, project)))
-        found.push(join(temp, scratch, project, session, "tasks"));
-  return found;
-}
-
 async function factsOf(files: readonly string[]): Promise<Omit<FolderRead, "left" | "spared">> {
   let bytes = 0;
   let newest = 0;
@@ -242,7 +191,7 @@ async function readFolder(
   const database = taskId === undefined ? join(dir, DATABASE_FILE) : undefined;
   const panelReads = taskId === undefined ? await recordPanelReads(dir) : undefined;
   const panelFiles = taskId === undefined ? await recordPanelFiles(dir) : undefined;
-  const kept = taskId === undefined ? await recordFiles(dir) : await wordFiles(dir);
+  const kept = taskId === undefined ? await recordFiles(dir) : await taskWordFiles(dir);
   // The log beside a database holds its newest rows until the database is next closed.
   const facts = async () =>
     factsOf([
@@ -348,10 +297,10 @@ async function keepingTimes<T>(dir: string, run: () => Promise<T>): Promise<T> {
 
 /**
  * Whether the folders set aside beside this work folder are the work run's to
- * clean: a first mate that lives there has its own app do it, and one
- * arriving is moving them now.
+ * clean and to check (`setAsideOnWork`): a first mate that lives there has its
+ * own app do it, and one arriving is moving them now.
  */
-function cleansSetAside(workDir: string): boolean {
+export function cleansSetAside(workDir: string): boolean {
   return (
     basename(workDir) === "work" && !arriveUnderWay(workDir) && !firstMateLivesIn(dirname(workDir))
   );
@@ -359,8 +308,8 @@ function cleansSetAside(workDir: string): boolean {
 
 /**
  * What is set aside on a computer that runs work, such as the one a first
- * mate left: the task folders' sign-ins go as its run starts, and their words from
- * outside when the home sends `inf:computer:set-aside-words`.
+ * mate left: the Antigravity program's folders go as its run starts, and the
+ * words from outside when the home sends `inf:computer:set-aside-words`.
  */
 export function setAsideWordsOnWork(
   workDir: string,
@@ -372,7 +321,7 @@ export function setAsideWordsOnWork(
     ...client,
     firstMateHere: () => !cleansSetAside(workDir),
   });
-  if (cleansSetAside(workDir)) void removeSetAsideSignIns(homeData);
+  if (cleansSetAside(workDir)) void removeLeftStores(homeData, log);
   return async (args) => {
     const [due] = setAsideWordsOrders[SET_ASIDE_WORDS_ORDER].request.parse(args);
     return { tasks: cleansSetAside(workDir) ? await words.delete(due) : [] };

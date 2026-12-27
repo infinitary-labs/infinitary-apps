@@ -105,6 +105,19 @@ function templatesFrom(pagePath) {
   };
 }
 
+function fillRelease(template, author, release, releaseUrl) {
+  return template
+    .replace("@author", () => `@${author}`)
+    .replace("[release](release page)", () => `[${release}](${releaseUrl})`);
+}
+
+function readWelcomeReleaseTemplate(pagePath) {
+  const markdown = readFileSync(pagePath, "utf8");
+  const section = markdown.split(/^### An offer still unanswered\r?$/m)[1]?.split(/^#{1,3} /m)[0];
+  return section?.replace(/\r?\n {2}(?=\S)/g, " ")
+    .match(/\bWhen that reply went out [^\r\n]+?word for word, "([^"\r\n]+)"/)?.[1];
+}
+
 /** Renders the expected thank-you body paragraph from the page's template. */
 export function renderThankYouBody({
   templates,
@@ -116,9 +129,7 @@ export function renderThankYouBody({
   prerelease,
 }) {
   const raw = itemKind === "pull" ? templates.pullTemplate : templates.issueTemplate;
-  let body = raw
-    .replace("@author", `@${author}`)
-    .replace("[release](release page)", `[${release}](${releaseUrl})`);
+  let body = fillRelease(raw, author, release, releaseUrl);
 
   if (itemKind === "issue") {
     body = body.replace(
@@ -135,20 +146,39 @@ export function renderThankYouBody({
 
 const NOT_REPRODUCED = "[The maintainer's crew has not reproduced it.]";
 const REPRODUCED_ON = "[The maintainer's crew reproduced it on version.]";
+const SAW_IN_PART = "[The maintainer's crew has not tested all of it, but saw **what**, on **version**.]";
 /** A version as a reproduce step's result names it, such as "v0.8.14" or "main at 4f43d43f13f": one line with no markup. */
 const STEP_VERSION_RE = /^[A-Za-z0-9][A-Za-z0-9.+ -]{0,80}$/;
 
-/** The whole reply to a bug the crew does not take ("Which bugs the crew takes"), from the page's words. */
-export function renderBugWelcome({ author, reproducedOn, repo = DEFAULT_REPO, pagePath = DEFAULT_PAGE_PATH }) {
+/** What a run showed of a bug: a few words inside the page's sentence, never markup, a link or a sentence of their own. */
+const SEEN_RE = /^(?!.*(?:[.!?;:](?:\s|$)|:\/\/))[^\s<>[\]*`@|\\](?:[^\n\r<>[\]*`@|\\]{0,198}[^\s<>[\]*`@|\\])?$/;
+
+/** What a draft's third sentence says the crew saw on `version`, or undefined when it holds no such sentence. */
+function seenInPart(draft, version) {
+  const [before, after] = SAW_IN_PART.slice(1, -1).replace("**version**", () => version).split("**what**");
+  const start = draft.indexOf(before);
+  const end = start < 0 ? -1 : draft.indexOf(after, start + before.length);
+  return end < 0 ? undefined : draft.slice(start + before.length, end);
+}
+
+/**
+ * The whole reply to a bug the crew does not take ("Which bugs the crew takes"), from the page's words.
+ * `seen` is what a run on `reproducedOn` showed of a bug the crew saw only in part.
+ */
+export function renderBugWelcome({ author, reproducedOn, seen, repo = DEFAULT_REPO, pagePath = DEFAULT_PAGE_PATH }) {
   const markdown = readFileSync(pagePath, "utf8");
   const at = markdown.indexOf("### Which bugs the crew takes");
   if (at < 0) throw new Error("docs/outside-intake.md has no '### Which bugs the crew takes' section");
-  const [line, body, mark] = extractBlockquoteAfter(markdown.slice(at), "with one of the two bracketed sentences:");
-  if (!mark || !body.includes(NOT_REPRODUCED) || !body.includes(REPRODUCED_ON)) throw new Error("Unexpected shape of the pull-request-welcome reply in docs/outside-intake.md");
-  const said = body
-    .replace(reproducedOn ? NOT_REPRODUCED : REPRODUCED_ON, "")
-    .replace(NOT_REPRODUCED, NOT_REPRODUCED.slice(1, -1))
-    .replace(REPRODUCED_ON, `The maintainer's crew reproduced it on ${reproducedOn}.`)
+  const [line, body, mark] = extractBlockquoteAfter(markdown.slice(at), "with one of the three bracketed sentences:");
+  if (!mark || !body.includes(NOT_REPRODUCED) || !body.includes(REPRODUCED_ON) || !body.includes(SAW_IN_PART)) throw new Error("Unexpected shape of the pull-request-welcome reply in docs/outside-intake.md");
+  if (seen !== undefined && !reproducedOn) throw new Error("What the crew saw in part names the version it ran on");
+  const kept = seen !== undefined ? SAW_IN_PART : reproducedOn ? REPRODUCED_ON : NOT_REPRODUCED;
+  const sentence = kept
+    .slice(1, -1)
+    .replace("**what**", () => seen)
+    .replace(/\*\*version\*\*|(?<= on )version(?=\.$)/, () => reproducedOn);
+  const said = [NOT_REPRODUCED, REPRODUCED_ON, SAW_IN_PART]
+    .reduce((text, choice) => text.replace(choice, () => (choice === kept ? sentence : "")), body)
     .replace("@author", `@${author}`)
     .replace(`github.com/${DEFAULT_REPO}/`, `github.com/${repo}/`)
     .replace(/ {2,}/g, " ");
@@ -201,10 +231,15 @@ function linkedFiles(urls, repo) {
   });
 }
 
-/** Whether `ref` holds a file at `path`; a folder is no file that says anything. */
+/**
+ * Whether `ref` holds a file at `path`; a folder is no file that says anything. The tree says so
+ * even in the gate job's sparse clone, which holds no blob it did not check out.
+ */
 function holdsFile({ path, ref, cwd }) {
   try {
-    return execFileSync("git", ["cat-file", "-t", `${ref}:${path}`], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() === "blob";
+    const [entry] = execFileSync("git", ["ls-tree", "-z", "--full-tree", ref, "--", path], { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).split("\0");
+    // A path that ends with a slash lists the folder's files, so the entry must be the path itself.
+    return /^\d+ blob /.test(entry) && entry.endsWith(`\t${path}`);
   } catch {
     return false;
   }
@@ -285,6 +320,7 @@ export function checkDraft({
   noMark = false,
   prerelease,
   thankYou = false,
+  welcomeRelease = false,
   release,
   releaseUrl,
   reproducedOn,
@@ -325,11 +361,11 @@ export function checkDraft({
   // 2. Triage mark
   const markMatches = [...normalized.matchAll(MARK_COMMENT_RE)];
   const disposition = readMark(normalized);
-  if (noMark) {
+  if (noMark || welcomeRelease) {
     if (markMatches.length > 0 || disposition !== null) {
       problems.push({
         check: "triage-mark",
-        message: "Unmarked first reply must not carry a triage mark.",
+        message: "An unmarked reply must not carry a triage mark.",
       });
     }
   } else {
@@ -496,13 +532,36 @@ export function checkDraft({
     }
   }
 
+  if (welcomeRelease) {
+    const refuse = (message) => problems.push({ check: "welcome-release-template", message });
+    if (thankYou || reproducedOn !== undefined || allowAnswerParagraph) {
+      refuse("--welcome-release does not allow --thank-you, --reproduced-on or --allow-answer-paragraph.");
+    } else if (itemKind !== "issue" || !author || !release || !releaseUrl || typeof prerelease !== "boolean") {
+      refuse("--welcome-release requires --item-kind issue, --author, --release, --release-url and --prerelease true or false.");
+    } else {
+      const template = readWelcomeReleaseTemplate(pagePath);
+      const alpha = `[ ${templates.alphaSentence}]`;
+      if (!template?.startsWith("@author, ") || !template.includes("[release](release page)") || !template.includes(alpha)) {
+        refuse("Could not read the unmarked release reply template from An offer still unanswered.");
+      } else {
+        const body = fillRelease(template.replace(alpha, prerelease ? alpha.slice(1, -1) : ""),
+          String(author).replace(/^@/, ""), release, releaseUrl);
+        if (normalized !== `${templates.crewmateLine}\n\n${body}`) {
+          refuse(`The unmarked release reply must match the template word for word. Expected body: ${body}`);
+        }
+      }
+    }
+  }
+
   // 8. A bug's pull-request-welcome reply goes out with no click, so its words are the page's and it goes out once
   if (bug && disposition === PR_WELCOME) {
     const refuse = (message) => problems.push({ check: "bug-welcome", message });
     if (!author) refuse("A bug's pull-request-welcome reply is checked with --author.");
     else if (reproducedOn !== undefined && !STEP_VERSION_RE.test(reproducedOn)) refuse(`"${reproducedOn}" is not a version a reproduce step names.`);
     else {
-      const expected = renderBugWelcome({ author: String(author).replace(/^@/, ""), reproducedOn, repo, pagePath });
+      const seen = reproducedOn && seenInPart(normalized, reproducedOn);
+      if (seen !== undefined && !SEEN_RE.test(seen)) refuse(`What the crew saw is a few plain words in the page's sentence, not "${seen}".`);
+      const expected = renderBugWelcome({ author: String(author).replace(/^@/, ""), reproducedOn, seen, repo, pagePath });
       const [line, body, mark] = expected.split("\n\n");
       const said = normalized.split(/\n{2,}/).map((p) => p.trim());
       // One paragraph before the mark answers a comment that says a shipped fix did not work.
@@ -578,6 +637,7 @@ function main() {
       "no-mark": { type: "boolean", default: false },
       prerelease: { type: "string" },
       "thank-you": { type: "boolean", default: false },
+      "welcome-release": { type: "boolean", default: false },
       release: { type: "string" },
       "release-url": { type: "string" },
       "reproduced-on": { type: "string" },
@@ -601,6 +661,7 @@ function main() {
       [
         "Usage: node scripts/intake/draft-check.mjs [--file PATH] --author LOGIN [--item-kind issue|pull]",
         "       [--no-mark] [--prerelease true|false] [--thank-you --release TAG --release-url URL [--reproduced-on TAG] [--allow-answer-paragraph]]",
+        "       [--welcome-release --item-kind issue --release TAG --release-url URL --prerelease true|false]",
         "       [--bug --labels \"needs triage,bug\" [--reproduced-on VERSION] [--allow-answer-paragraph]] for a reply to a bug",
         "       [--maintainer-named] for an idea's pr-welcome reply the maintainer's own words asked for",
         "       [--stopped] for the declined reply to work the maintainer stopped",
@@ -627,6 +688,7 @@ function main() {
     noMark: values["no-mark"],
     prerelease,
     thankYou: values["thank-you"],
+    welcomeRelease: values["welcome-release"],
     release: values.release,
     releaseUrl: values["release-url"],
     reproducedOn: values["reproduced-on"],

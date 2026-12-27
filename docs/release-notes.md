@@ -264,11 +264,11 @@ A run from source on the person's own data records nothing, since its package.js
 ## The star ask
 
 The captain's INF-6429 choices: a note that lists changes may carry one panel after the highlights, before the full list, asking the person to star the project on GitHub (`src/core/releaseNotes/starAsk.ts`).
-Settings' Community tab holds the same ask as a standing row, by the captain's INF-17153 reply.
+Settings' Community section holds the same ask as a standing row on its GitHub, Discord and X tab, by the captain's INF-17153 reply.
 Nothing else asks: it is never a card, toast or reminder, and it offers no reward.
 
 - **The Community tab** (`src/renderer/src/settings/CommunityTab.tsx`).
-  One group of three rows, GitHub, Discord and X, each with a button that opens its address in the browser; the three addresses are fixed in `src/shared/releaseTracking.ts`.
+  Its last tab, "GitHub, Discord and X", is three rows, each with a button that opens its address in the browser; the three addresses are fixed in `src/shared/releaseTracking.ts`.
   The GitHub row asks for a star until the person's github.com sign-in shows one, then says so quietly.
   Every button reads Open in both states, and the row's description carries the star, join or follow ask.
   It reads the star when it opens (`inf:star:get`), and a window controlling another computer reads that computer's; one that cannot answer leaves the ask.
@@ -282,7 +282,8 @@ Nothing else asks: it is never a card, toast or reminder, and it offers no rewar
   Opening that address from any window,
   from a note or from the Community tab,
   stamps `starAsk.openedAt` on the first mate's computer (`src/main/ipc/index.ts`,
-  `inf:star:opened`);
+  `inf:star:opened`;
+  `src/web/standIns.ts` in a paired browser);
   the phone,
   and a window whose first mate's computer is out of reach or too old to take it,
   record nothing.

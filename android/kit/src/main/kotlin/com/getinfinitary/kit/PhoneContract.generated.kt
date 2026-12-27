@@ -52,6 +52,8 @@ object PhoneContract {
     const val callOutput = "call-output"
     const val callVoiceCardIds = "call-voice-card-ids"
     const val callBetweenParts = "call-between-parts"
+    const val callTurns = "call-turns"
+    const val callTurnsKept = 6
     const val callLive = "inf:call:live"
     const val callAudioInRate = 16000
     const val callAudioOutRate = 24000
@@ -77,6 +79,7 @@ object PhoneContract {
     const val outputReport = "output-report"
     const val cardLinks = "card-links"
     const val cardLinkInput = "card-link-input"
+    val voiceCardActs = listOf("card.pick", "card.type", "card.press", "card.confirm", "card.reply").toSet()
     const val shareLinks = 10
     const val shareDays = 30
     const val shareHiddenWords = 50
@@ -182,6 +185,9 @@ enum class PhoneRequest(val raw: String) {
     `runbooks`("inf:settings:runbooks:get"),
     `runbookSet`("inf:settings:runbooks:set"),
     `runbookApply`("inf:settings:runbooks:apply"),
+    `runbookRemove`("inf:settings:runbooks:remove"),
+    `addedUpdate`("inf:settings:added:update"),
+    `addedTurnOn`("inf:settings:added:turn-on"),
     `homeUpdate`("inf:home-update:status"),
     `homeUpdateInstall`("inf:home-update:install"),
     `homeUpdateLater`("inf:home-update:later"),
@@ -215,11 +221,12 @@ enum class PhoneRequest(val raw: String) {
     `cardLinkCounts`("inf:card-link-input:counts"),
     `cardLinkInput`("inf:card-link-input:card"),
     `cardLinkRemove`("inf:card-link-input:remove"),
+    `privateSites`("inf:browser:private-sites"),
     ;
 
     val changes: Boolean
         get() = when (this) {
-            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `otherAccount`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `runbookApply`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `devicesPush`, `takeBack`, `callStart`, `callAudio`, `callCard`, `callEnd`, `callMoved`, `callOutput`, `viewAnswer`, `devicesAddedAddressAdd`, `report`, `cardLinkCreate`, `cardLinkUpdate`, `cardLinkEnd`, `cardLinkDecision`, `cardLinkRemove` -> true
+            `converse`, `run`, `pin`, `steer`, `interrupt`, `secretEnroll`, `secretDecide`, `secretKeep`, `secretBring`, `signIn`, `signInReturn`, `signInCancel`, `integrationRemove`, `keepClient`, `integrationCheck`, `otherAccount`, `automationApply`, `automationState`, `automationPauseAll`, `automationSave`, `projectConfigure`, `runbookSet`, `runbookApply`, `runbookRemove`, `addedUpdate`, `addedTurnOn`, `homeUpdateInstall`, `homeUpdateLater`, `homeUpdateCheck`, `devicesPush`, `takeBack`, `callStart`, `callAudio`, `callCard`, `callEnd`, `callMoved`, `callOutput`, `viewAnswer`, `devicesAddedAddressAdd`, `report`, `cardLinkCreate`, `cardLinkUpdate`, `cardLinkEnd`, `cardLinkDecision`, `cardLinkRemove` -> true
             else -> false
         }
 
@@ -230,6 +237,8 @@ enum class PhoneRequest(val raw: String) {
 
 /** What the phone answers a call's voice when a move moves nothing, served to the voice and so in English (src/shared/voiceMoves.ts). */
 object PhoneVoiceMoveRefusal {
+    const val sayWhichSection = "Name the section by its handle from the card note"
+    const val noSectionsHere = "The card overlay shows no section; the card's window does"
     const val scrollsNoFurther = "The card scrolls no further that way"
     const val nothingPutAside = "No card is put aside"
     const val sayWhichCard = "Say which card to show"
@@ -237,6 +246,8 @@ object PhoneVoiceMoveRefusal {
     fun waitsOnItsAuthor(words: String): String = "\"${words}\" is off the stack, waiting on its author; it comes back once its author answers"
     fun waitsForItsMerge(words: String): String = "\"${words}\" is off the stack, waiting for its change to merge; it comes back once the change merges"
     fun notBroughtForward(words: String): String = "\"${words}\" could not be brought forward"
+    const val sectionCardChanged = "The card in front is not the version you read that section on; read its sections in the newest card note"
+    fun sectionNotDrawn(words: String): String = "The card does not show the section \"${words}\" now"
     const val noCard = "No card is in front"
     const val noOtherCard = "No other card is on the stack"
     const val noNewCard = "No card is new"

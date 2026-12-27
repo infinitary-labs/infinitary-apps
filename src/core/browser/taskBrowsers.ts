@@ -39,9 +39,9 @@ import {
   allowsHttp,
   type Browser,
   type BrowsersCore,
-  bareAddress,
   browserCountWord,
   heldRefusal,
+  keptAddress,
   loadWithinBound,
   type PageEntry,
   pageAddress,
@@ -68,6 +68,7 @@ import { PageDialogs } from "./pageDialogs";
 import { PageEvents } from "./pageEvents";
 import { downloadsOffWords, PageNotices, refusalWords } from "./pageNotices";
 import { PageOutages } from "./pageOutages";
+import { type BrowserWatchWants, PageFeed, PLAIN_WATCH, togetherWants } from "./pagePictures";
 import { startAfterOpen, startBeforeOpen, startMissing } from "./pageStartSteps";
 import { pagePlaces } from "./places";
 import { type ProjectServer, serveProjectFolder } from "./projectServer";
@@ -248,7 +249,7 @@ export class TaskBrowsers {
    */
   readonly session: string;
   /** The captain's views of each task's browser, open or not. */
-  private readonly watchers = new Map<string, Set<BrowserFrameSink>>();
+  private readonly watchers = new Map<string, Map<BrowserFrameSink, BrowserWatchWants>>();
   /**
    * The room a maximized view gives each task's page, with the view that
    * asked: its pages lay out at it, open now or later, until that view
@@ -567,39 +568,47 @@ export class TaskBrowsers {
    * now and each time it changes, across a stop and an Open again, until
    * the answered unwatch. While anyone watches, the browser does not stop
    * for being unused; its half hour starts again when the last view goes.
+   * `wants` says which pictures it gets; a sink that watches again takes the
+   * new ones in place of its last.
    */
-  watch(taskId: string, sink: BrowserFrameSink): () => void {
+  watch(
+    taskId: string,
+    sink: BrowserFrameSink,
+    wants: BrowserWatchWants = PLAIN_WATCH,
+  ): () => void {
     let sinks = this.watchers.get(taskId);
+    const first = !sinks;
     if (!sinks) {
-      sinks = new Set();
+      sinks = new Map();
       this.watchers.set(taskId, sinks);
     }
-    sinks.add(sink);
+    sinks.set(sink, wants);
     const browser = this.browsers.get(taskId);
     if (browser) {
       browser.cancelIdle?.();
       browser.cancelIdle = undefined;
       this.startWatching(taskId, browser);
+      if (wants.paced) browser.feed?.again();
       // The captain looks at its page: whether anything answers there.
-      if (sinks.size === 1) void this.outages.checkAnswers(taskId, browser, { wake: true });
+      if (first) void this.outages.checkAnswers(taskId, browser, { wake: true });
     }
     let watching = true;
     return () => {
       if (!watching) return;
       watching = false;
       const current = this.watchers.get(taskId);
-      current?.delete(sink);
+      if (!current?.delete(sink)) return;
       // A maximized view that goes gives the page back its own size.
       if (this.viewSizes.get(taskId)?.sink === sink) {
         this.viewSizes.delete(taskId);
         this.resizePages(taskId);
       }
-      if (current && current.size > 0) return;
+      if (current.size > 0) return;
       this.watchers.delete(taskId);
       const open = this.browsers.get(taskId);
       if (!open) return;
-      open.stopWatching?.();
-      open.stopWatching = undefined;
+      open.feed?.end();
+      open.feed = undefined;
       this.touch(taskId, open);
     };
   }
@@ -1039,7 +1048,7 @@ export class TaskBrowsers {
           fact: {
             state: "stopped",
             site: fact.site,
-            url: signedIn(browser) ? bareAddress(pageAddress(browser)) : pageAddress(browser),
+            url: keptAddress(browser, pageAddress(browser)),
             stopped: "gone",
             at: Date.now(),
             quit: true,
@@ -1138,6 +1147,9 @@ export class TaskBrowsers {
           notices.block(refusal.host, refusal.noRoute ? "no-route" : refusal.kind);
         },
         ...(this.options.lookup ? { lookup: this.options.lookup } : {}),
+        ...(this.options.localDialProcess
+          ? { localDialProcess: this.options.localDialProcess }
+          : {}),
         listed: (host) => listsPrivateSite(this.sites, host),
         // An engine that sends loopback here reaches only the origins its
         // crewmate opened, a live-reload socket on the same port included.
@@ -1206,6 +1218,7 @@ export class TaskBrowsers {
         }
       },
       ...(this.options.lookup ? { lookup: this.options.lookup } : {}),
+      ...(this.options.localDialProcess ? { localDialProcess: this.options.localDialProcess } : {}),
       listed: (host) => listsPrivateSite(this.sites, host),
       local: (host, port) => kept().some((browser) => reachesOrigin(browser, host, port)),
       insecure: (host, port) => kept().some((browser) => allowsHttp(browser, host, port)),
@@ -1384,8 +1397,8 @@ export class TaskBrowsers {
       browser.kept = undefined;
       browser.passed = undefined;
     }
-    browser.stopWatching?.();
-    browser.stopWatching = undefined;
+    browser.feed?.end();
+    browser.feed = undefined;
     if (this.watchers.has(taskId)) this.startWatching(taskId, browser);
     // A second page first; the first page's close ends an empty context's site data.
     for (const old of [...before].reverse()) {
@@ -1416,8 +1429,8 @@ export class TaskBrowsers {
   private select(taskId: string, browser: Browser, entry: PageEntry): void {
     if (browser.current === entry) return;
     browser.current = entry;
-    browser.stopWatching?.();
-    browser.stopWatching = undefined;
+    browser.feed?.end();
+    browser.feed = undefined;
     if (this.watchers.has(taskId)) this.startWatching(taskId, browser);
     this.options.onChange?.(taskId);
   }
@@ -1446,8 +1459,8 @@ export class TaskBrowsers {
     // A build the host started stops with its browser, after a running turn; a crewmate's own never does.
     this.options.starts?.stopWithBrowser(taskId);
     browser.cancelIdle?.();
-    browser.stopWatching?.();
-    browser.stopWatching = undefined;
+    browser.feed?.end();
+    browser.feed = undefined;
     if (browser.server) {
       browser.server.close();
       if (why) this.endedServers.set(taskId, this.servedOf(browser));
@@ -1468,8 +1481,7 @@ export class TaskBrowsers {
       const ended: Extract<TaskBrowserFact, { state: "stopped" }> = {
         state: "stopped",
         site: fact.site,
-        // Open again starts fresh, so it carries nothing of a sign-in's address.
-        url: signedIn(browser) ? bareAddress(fact.url) : fact.url,
+        url: keptAddress(browser, fact.url),
         stopped: why,
         at: Date.now(),
         session: this.session,
@@ -1562,12 +1574,18 @@ export class TaskBrowsers {
 
   /** Pictures of the task's current page to everyone watching it, once per page. */
   private startWatching(taskId: string, browser: Browser): void {
-    if (browser.stopWatching) return;
+    if (browser.feed) return;
     const entry = browser.current;
-    browser.stopWatching = entry.page.watch((frame) => {
-      if (this.browsers.get(taskId) !== browser || browser.current !== entry) return;
-      for (const sink of this.watchers.get(taskId) ?? []) sink(frame);
-    });
+    browser.feed = new PageFeed(
+      entry.page,
+      () => togetherWants(this.watchers.get(taskId)?.values() ?? []),
+      (picture, paced) => {
+        if (this.browsers.get(taskId) !== browser || browser.current !== entry) return;
+        for (const [sink, wants] of this.watchers.get(taskId) ?? [])
+          if (paced ? wants.paced : wants.plain) sink(picture, paced);
+      },
+      this.timer,
+    );
   }
 
   private async reopenNow(

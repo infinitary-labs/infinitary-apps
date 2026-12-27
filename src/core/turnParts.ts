@@ -13,6 +13,9 @@ export type Parts<T> = Generator<void, T, void>;
  */
 export const TURN_SLICE_MS = 8;
 
+/** How many times a read is taken over turns before it is taken at once (`atOneMoment`). */
+const MOMENT_READS = 3;
+
 export type TurnOptions = {
   sliceMs?: number;
   /** Runs what comes next on a later turn of the main thread; `setImmediate` by default. */
@@ -45,4 +48,25 @@ export async function inTurns<T>(
     if (part.done) return part.value;
     await new Promise<void>((resolve) => nextTurn(resolve));
   }
+}
+
+/**
+ * A read over turns that answers what its record holds at one moment. What
+ * the record holds may change at a rest, which would leave the answer part
+ * from before the change and part from after, so the read is taken again when
+ * `moment`, a mark that moves with every such change, moved meanwhile. While
+ * it keeps moving, the last read is taken at once.
+ */
+export async function atOneMoment<T>(
+  read: () => Parts<T>,
+  moment: () => string | number,
+  turns: TurnOptions = {},
+): Promise<T> {
+  for (let reads = 0; reads < MOMENT_READS; reads += 1) {
+    const before = moment();
+    const answer = await inTurns(read(), turns);
+    if (moment() === before) return answer;
+  }
+  const { turn = (run) => run() } = turns;
+  return turn(() => atOnce(read()));
 }

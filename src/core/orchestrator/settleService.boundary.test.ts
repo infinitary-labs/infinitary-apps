@@ -16,6 +16,7 @@ import {
   TASK,
 } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import type { MergeWait } from "../storage/taskRecords";
 import { seedTask } from "../tasks/seedTask";
 import { withdrawnOutcome } from "./mergeOutcome";
 import { heldLine } from "./settleCardFacts";
@@ -213,7 +214,7 @@ describe("an app-approved merge with a reported check-back", () => {
     expect(world.wakes).toEqual([]);
   });
 
-  it.each<[string, (world: World) => void, string]>([
+  it.each<[string, (world: World) => void, string, MergeWait]>([
     [
       "scheduled continuation",
       (world) =>
@@ -222,6 +223,7 @@ describe("an app-approved merge with a reported check-back", () => {
           until: 1_200_000,
         }),
       "scheduled continuation",
+      "refused",
     ],
     [
       "captain gate",
@@ -231,6 +233,7 @@ describe("an app-approved merge with a reported check-back", () => {
           ref: "card-plan",
         }),
       "parked on the captain",
+      "decisions",
     ],
     [
       "reminder plus question",
@@ -251,6 +254,7 @@ describe("an app-approved merge with a reported check-back", () => {
           createdAt: 1_000,
         }),
       'open question "Which meter reads first?"',
+      "decisions",
     ],
     [
       "reminder then captain wait",
@@ -260,10 +264,11 @@ describe("an app-approved merge with a reported check-back", () => {
           declared: { wait: { reason: "Choose the meter order", cardId: "card-plan" } },
         }),
       "waiting on the captain: Choose the meter order",
+      "decisions",
     ],
   ])(
     "keeps a %s stopped, recorded and backed off without repeated wakes",
-    async (_name, change, words) => {
+    async (_name, change, words, on) => {
       const world = reminderWorld();
       const sent = lastLook(world, () => change(world));
       const notes = () =>
@@ -273,7 +278,7 @@ describe("an app-approved merge with a reported check-back", () => {
       await world.kept.runMergeAuthorization(TASK);
       const first = world.tasks.get(TASK)?.delivery?.mergeAuthorization;
       expect(sent).toEqual([]);
-      expect(first).toMatchObject({ status: "standing", waiting: { on: "refused", head: HEAD } });
+      expect(first).toMatchObject({ status: "standing", waiting: { on, head: HEAD } });
       expect(first?.attempt).toBeUndefined();
       expect(first?.retryAt).toBeGreaterThan(1_000);
       expect(notes()).toHaveLength(1);
@@ -329,6 +334,76 @@ describe("a kept merge the close rules stop at the last look (#2082)", () => {
       .filter((event) => event.data?.feedLine === true)
       .map((event) => event.text);
     expect(lines.at(-1)).toBe(m.keptOpenWork({ hold: m.keptOpenWorkWaits({ keys: key }) }));
+  });
+});
+
+// A kept merge an open question held at the last look read "GitHub refused it"
+// in Activity, and the first mate was told to steer the crewmate to fix the
+// cause: GitHub was never asked, and the captain's answer is what it waits on.
+describe("a kept merge the captain's answer holds at the last look", () => {
+  function heldWorld() {
+    const world = settleWorld();
+    world.live.autonomy = true;
+    seedDelivery(world.tasks, TASK, {
+      mergeAuthorization: standingApproval({ issuer: "autonomy" }),
+    });
+    return world;
+  }
+  const feedLines = (world: World) =>
+    world.tasks
+      .timeline(TASK)
+      .filter((event) => event.data?.feedLine === true)
+      .map((event) => event.text);
+
+  it("names the open question in Activity and tells the first mate nothing needs fixing", async () => {
+    const world = heldWorld();
+    const sent = lastLook(world, () =>
+      world.cards.put({
+        id: "card-question",
+        taskId: TASK,
+        author: "crewmate",
+        priority: 1,
+        title: "Keep the old meter readings?",
+        meta: TASK,
+        body: "<p>Keep the old meter readings?</p>",
+        actions: [
+          { id: "keep", label: "Keep them", default: true },
+          { id: "drop", label: "Drop them" },
+        ],
+        status: "ready",
+        createdAt: 1_000,
+      }),
+    );
+
+    await world.kept.runMergeAuthorization(TASK);
+
+    expect(sent).toEqual([]);
+    expect(world.tasks.get(TASK)?.delivery?.mergeAuthorization?.waiting).toMatchObject({
+      on: "decisions",
+      head: HEAD,
+    });
+    expect(feedLines(world).at(-1)).toBe(
+      m.keptDecisionQuestion({ title: "Keep the old meter readings?" }),
+    );
+    expect(feedLines(world).join("\n")).not.toContain("refused");
+    const wake = JSON.stringify(world.wakes.at(-1));
+    expect(wake).toContain("The captain's answer holds the merge, not GitHub");
+    expect(wake).not.toContain("fix the cause");
+  });
+
+  it("says the crewmate waits on the captain's answer for a recorded wait", async () => {
+    const world = heldWorld();
+    lastLook(world, () =>
+      world.tasks.turns.recordReport(TASK, {
+        text: "Choose the meter order before merging.",
+        declared: { wait: { reason: "Choose the meter order", cardId: "card-plan" } },
+      }),
+    );
+
+    await world.kept.runMergeAuthorization(TASK);
+
+    expect(world.tasks.get(TASK)?.delivery?.mergeAuthorization?.waiting?.on).toBe("decisions");
+    expect(feedLines(world).at(-1)).toBe(m.keptDecisionWait());
   });
 });
 

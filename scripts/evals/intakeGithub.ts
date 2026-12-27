@@ -4,6 +4,7 @@ import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
 
 export const OWNER_REPO = "example-org/infinitary";
 export const ISSUES_URL = `https://github.com/${OWNER_REPO}/issues`;
+export const PULLS_URL = `https://github.com/${OWNER_REPO}/pull`;
 
 export const INTAKE_DIRECTION_ID = "d:d-evalintake";
 

@@ -4,7 +4,7 @@ import type { ComposerNotice } from "@shared/composer";
 import type { JoinOutcome, ThisMac } from "@shared/devices";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { HERE } from "../../../shared/deviceNames";
+import { HERE, hereWords } from "../../../shared/deviceNames";
 
 /**
  * The words an app controlling Firstmate on another Mac says (design skill
@@ -33,10 +33,11 @@ export function showsSection(
 
 /**
  * Where the first mate lives, as a sentence in its Settings names it: this
- * computer, or that computer by its name from one that controls it.
+ * computer in the window's language (`hereWords`), or that computer by its
+ * name from one that controls it.
  */
 export function firstMatePlace(thisMac: ThisMac | null): { this: string; This: string } {
-  return isView(thisMac) ? { this: thisMac.name, This: thisMac.name } : HERE;
+  return isView(thisMac) ? { this: thisMac.name, This: thisMac.name } : hereWords();
 }
 
 /**

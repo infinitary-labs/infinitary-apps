@@ -56,7 +56,7 @@ El filtro de proyecto de la parte superior de la ventana la centra en un proyect
 Puedes elegir a qué proyectos pertenece cada panel, para que el filtro aparte los demás paneles.
 
 1. Abre **Configuración** y luego **Paneles**.
-2. Haz clic en **Proyectos** en la fila de un panel, o pulsa P en la fila.
+2. Abre el menú **⋯** al final de la fila de un panel y elige **Proyectos**, o pulsa P en la fila.
 3. Elige **Proyectos elegidos** y marca los proyectos del panel.
    Busca por el nombre o la clave de un proyecto, o usa **Elegir todos los mostrados**.
 4. Haz clic en **Guardar**.
@@ -75,7 +75,7 @@ Puedes quitar un panel que pediste, o uno que añadiste.
 - **En las barras.**
   Arrastra la cabecera del panel hasta el recuadro **Suelta aquí para quitar** que aparece sobre el cuadro de mensaje, y suéltala.
 - **En la configuración.**
-  Abre **Configuración**, luego **Paneles**, y haz clic en el botón de la papelera al final de la fila del panel.
+  Abre **Configuración**, luego **Paneles**, y elige **Quitar** en el menú **⋯** al final de la fila del panel.
 - **Con el teclado.**
   Pulsa ⌫ sobre la flecha de la cabecera del panel, o sobre su fila en **Configuración**, **Paneles**.
 
@@ -99,7 +99,7 @@ Puedes pedir un panel propio.
 Dile a tu primer oficial lo que debe mostrar, como «Hazme un panel que muestre el tiempo en Tokio».
 Un tripulante lo construye con las propias piezas de la app, así que se ve como el resto de Infinitary.
 
-Puede que alguien ya lo haya hecho: pide a tu primer oficial que busque entre los paneles que la gente comparte.
+Puede que alguien ya lo haya hecho: mira los paneles que la gente comparte en Configuración → **Comunidad**, o pide a tu primer oficial que busque por ti.
 La tarjeta de uno de ellos nombra la cuenta de GitHub de su autor y lo que lee el panel, y no se agrega nada hasta que pulsas **Agregar**.
 
 Cuando tu tripulación ha terminado tres tareas, aparece un recuadro vacío **Crea tu propio panel** en la parte superior de la barra izquierda.
@@ -115,6 +115,22 @@ Un campo de un panel que pediste envía desde el teclado.
 En un campo de una línea, presiona Enter.
 En un cuadro de varias líneas, Enter añade una línea, y ⌘Enter (Ctrl+Enter en Linux y Windows) envía.
 Si un panel creado antes no envía así, pide a tu primer oficial que lo actualice.
+
+## Actualizar o quitar lo que agregaste {#update-or-remove-what-you-added}
+
+Un panel que agregaste aparece en **Agregados**, en **Configuración**, **Paneles**, y un manual que agregaste tiene su propia fila en **Configuración**, **Manuales**.
+Cada fila nombra al autor, de dónde vino y su versión, con **Quitar**.
+
+Infinitary busca una vez al día versiones más nuevas de lo que agregaste desde la lista pública.
+Cuando hay una, Actividad lo dice una vez y la fila muestra **Actualizar**.
+Nada se actualiza hasta que lo pulsas o se lo pides a tu primer oficial.
+
+- La actualización de un manual muestra una tarjeta con cada archivo cambiado antes y después, y **Actualizar** toma la versión nueva.
+- La actualización de un panel entra de inmediato cuando lo que puede leer y hacer no cambia, y si no, pregunta antes en una tarjeta.
+
+Si algo que agregaste se retira por dañino, tu copia se detiene y una tarjeta dice por qué.
+No hace nada hasta que eliges: **Quitar** la borra con sus datos guardados, y **Volver a activar** usa tu copia de nuevo, sin cambios.
+Si su autor lo retira, o ya no está en el repositorio de su autor, la fila lo dice y tu copia sigue funcionando.
 
 ## Archivos que muestra un panel {#files-a-panel-shows}
 

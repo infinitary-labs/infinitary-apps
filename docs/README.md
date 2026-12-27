@@ -82,9 +82,10 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `task-browser.md`: a task's own browser, which its crewmate drives.
 - `files.md`: files on another computer, the files command and how a copy travels.
 - `leftover-programs.md`: programs a task leaves running, registered stops and ending them at a task's close.
+- `worker-environments.md`: the draft standard for the places workers run, the app's driver host, the container driver and its check kit.
 - `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.
-- `macos-privacy.md`: macOS's question about other apps' data, the privacy watch, and stopping a crewmate's program that opens the microphone.
+- `macos-privacy.md`: the questions macOS asks about a crewmate's program on any Mac that runs work, the watch that shows them, and stopping a crewmate's program that opens the microphone or camera.
 
 ## Tasks and cards
 
@@ -136,12 +137,14 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `codex-client.md`: using a saved Codex reset through the Codex CLI the person installed.
 - `web-search.md`: the Web search list, which source a crewmate's search uses, and what each source receives.
 - `image-generation.md`: the Image generation list, which crewmate is served `generate_image`, and what one picture sends to OpenAI through a Codex plan or to xAI through a Grok subscription.
+- `video-generation.md`: the Video generation list, which crewmate is served `generate_video`, when a request may leave, and what one video sends to xAI through a Grok subscription.
 - `account-evaluation.md`: signed-in account evaluations, a developer tool.
 
 ## Devices and other computers
 
 - `devices.md`: pairing, device keys and the threat review.
 - `connection.md`: the connection paired devices use.
+- `browser-door.md`: the browser door, pairing a browser, the window drawn in it, and its card notifications.
 - `view.md`: the app as a view of another Mac.
 - `helper.md`: running work for another computer with no window, and the one writer of each store under `userData/work/`.
 - `harness-policies.md`: Infinitary as the harness, each control it provides beside Claude Code's and Codex's, what Claude Code and Antigravity still enforce, and the Claude permission mode chosen from a Claude Code policy.
@@ -188,6 +191,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 ## Sharing and data
 
 - `sharing.md`: Diagnostics and contribution, and what leaves the computer.
+- `listing-share.md`: sharing a panel or runbook of one's own for others to add, from Share to the live listing.
 - `feedback.md`: `/feedback`, the issue a person reviews and publishes on Infinitary's own project.
 - `dev-observe.md`: Observe, development observability in development and alpha builds.
 - `provenance-capture.md`: prospective provenance capture on the task record.

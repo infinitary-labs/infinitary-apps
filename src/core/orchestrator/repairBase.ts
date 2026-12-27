@@ -1,3 +1,4 @@
+import { changeGoesInto } from "@shared/workingBranch";
 import { batchBaseCarries } from "../batches/line";
 import type { Forge } from "../forge";
 import type { CarefulApproval, MergeAuthorization, TaskRecord } from "../storage/taskRecords";
@@ -87,10 +88,10 @@ async function batchGoesInto(
  * whole branch may merge from there, and a task's approval covers its own work
  * alone. Of the versions a version holds, those are the ones of the part its
  * task's record names and the one its approval last moved onto, whatever became
- * of either task, and any other that goes in by itself (`otherVersionsUnder`),
- * since a branch may sit on one no record names. A task this change's own
- * record puts it behind needs no approval yet: the line holds the change until
- * that one merges.
+ * of either task, and any other that goes in by itself, into whatever branch
+ * (`otherVersionsUnder`), since a branch may sit on one no record names. A task
+ * this change's own record puts it behind needs no approval yet: the line holds
+ * the change until that one merges.
  */
 async function stackGoesInto(
   context: ChangeContext,
@@ -99,7 +100,7 @@ async function stackGoesInto(
   newBase: string,
 ): Promise<boolean> {
   const { record, repo, dir, fork } = at;
-  const { tasks } = context.options;
+  const { tasks, repos } = context.options;
   const ahead = new Set<string>();
   for (
     let part = tasks.graph.unmergedBuiltOn(record);
@@ -118,12 +119,16 @@ async function stackGoesInto(
     const part = tasks.graph.unmergedBuiltOn(task);
     const named = part ? (tasks.changeFor(part.task.id)?.versions ?? []) : [];
     const moved = approval.lineage.find((step) => step.toHead === version)?.newBase;
+    const own = { id: task.id, shape: task.shape, repoId: repo.id };
+    const under = await otherVersionsUnder(tasks, own, dir, version, fork, repos, {
+      anyBranch: true,
+    });
     const others = tasks
       .changesAt(repo.id, [
         ...[...named.map(({ head }) => head), ...(moved ? [moved] : [])].filter((head) =>
           holds.has(head),
         ),
-        ...(await otherVersionsUnder(tasks, { id: task.id, repoId: repo.id }, dir, version, fork)),
+        ...under.map(({ head }) => head),
       ])
       .filter(({ taskId }) => taskId !== record.id && taskId !== task.id);
     const heads = [...new Set(others.map(({ head }) => head))];
@@ -213,7 +218,5 @@ async function approvedBranch(
   const change = changesOn(context, task.id, approval).find(
     (item) => item.handle?.number === prNumber,
   );
-  if (!change || change.base) return change?.base ?? undefined;
-  // A pushed branch with no request of its own goes where the task's work goes.
-  return prNumber === undefined ? context.workBranch(repo, forge, task) : undefined;
+  return change && changeGoesInto(change, () => context.workBranch(repo, forge, task));
 }

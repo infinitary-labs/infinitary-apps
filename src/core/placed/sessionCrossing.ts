@@ -116,6 +116,10 @@ export const PLACED_SPEC_FIELDS = {
   },
   noClaudePluginSkills: { carries: ["noClaudePluginSkills", "personalResources"] },
   noRepositorySkills: { carries: ["noRepositorySkills"] },
+  projectFilesSkipped: {
+    stays: "owns",
+    why: "the computer that reads the working copy says what it left out in the conversation's state (`project-files-skipped.md`)",
+  },
   runbookSkills: { carries: ["runbookSkills"] },
   runbooks: { carries: ["runbooks"] },
   tools: { carries: ["tools"] },

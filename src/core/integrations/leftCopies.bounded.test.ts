@@ -149,6 +149,7 @@ class Walk {
       reads: this.reads,
       task: (id) => (id === TASK ? this.record : undefined),
       tasks: () => [this.record],
+      openTasks: () => (this.closed ? [] : [TASK]),
       tasksWithLeftCopies: () => (this.leftOn().length > 0 ? [TASK] : []),
       kept: () => [{ label: GOOGLE_DATA_FENCE, ...GOOGLE_DATA_KEPT }],
       legacy: () => [],
@@ -203,7 +204,7 @@ class Walk {
     mkdirSync(this.handover(this.on), { recursive: true });
     writeFileSync(join(this.handover(this.on), `${name}.pdf`), "made-up bytes");
     const { reads } = this;
-    reads.note(TASK, at);
+    reads.note(TASK, at, GOOGLE_DATA_FENCE);
     reads.saved(TASK, `${name}.pdf`, GOOGLE_DATA_FENCE, at);
   }
 

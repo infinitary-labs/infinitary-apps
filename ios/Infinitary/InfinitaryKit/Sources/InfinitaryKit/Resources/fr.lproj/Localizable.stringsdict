@@ -345,6 +345,24 @@
       <string>%1$ld en conflit</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld en conflit avec %2$@</string>
+      <key>many</key>
+      <string>%1$ld en conflit avec %2$@</string>
+      <key>other</key>
+      <string>%1$ld en conflit avec %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeClashesWith</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -415,6 +433,42 @@
       <string>%1$ld en reconstruction</string>
       <key>other</key>
       <string>%1$ld en reconstruction</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRefused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld ne peut pas rejoindre le lot</string>
+      <key>many</key>
+      <string>%1$ld ne peuvent pas rejoindre le lot</string>
+      <key>other</key>
+      <string>%1$ld ne peuvent pas rejoindre le lot</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeTrying</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld en cours d’essai</string>
+      <key>many</key>
+      <string>%1$ld en cours d’essai</string>
+      <key>other</key>
+      <string>%1$ld en cours d’essai</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeUnchecked</key>
@@ -2325,24 +2379,6 @@
       <string>Vos demandes, %1$ld messages</string>
     </dict>
   </dict>
-  <key>nowPanelBoardDroppedToggle</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Écartées · %1$ld</string>
-      <key>many</key>
-      <string>Écartées · %1$ld</string>
-      <key>other</key>
-      <string>Écartées · %1$ld</string>
-    </dict>
-  </dict>
   <key>nowPanelBoardListLabel</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3511,6 +3547,24 @@
       <string>il y a %1$ld min</string>
       <key>other</key>
       <string>il y a %1$ld min</string>
+    </dict>
+  </dict>
+  <key>recordAttentionPartsDo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld partie fait le travail</string>
+      <key>many</key>
+      <string>%1$ld parties font le travail</string>
+      <key>other</key>
+      <string>%1$ld parties font le travail</string>
     </dict>
   </dict>
   <key>recordCompacted</key>

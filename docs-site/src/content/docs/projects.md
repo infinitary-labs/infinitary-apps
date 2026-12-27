@@ -225,7 +225,8 @@ When a batch whose checks passed has still not merged half an hour later, your f
 While a repair is working or a fix waits for your approval, the **Batches** panel shows status only (with **Review the fix** or **Open its card** when a card waits on you), and by-hand overrides stay in **Settings → Projects** under **Step in yourself**.
 The panel says what is happening, such as **repairing 14m** or **needs you 14m**, who has the next step and the repair's latest report, and shows its checks bar only while checks are running.
 Under its changes waiting, one line counts how many fit the next batch, are rebuilding, wait on a repair, wait for another change they are built on (named by its key) or are not checked yet, and names a held batch's fix waiting there, so the counts add up to the changes waiting.
-That line also says how many clash with the branch your work goes into, or changed since you approved them.
+That line also says how many clash with another change or with the branch your work goes into, can't join as approved, are being tried now, or changed since you approved them.
+Each change's result shows as soon as its own try ends, and stays until its next try ends.
 The counts stay through a restart and after a batch merges: the line then ends with how long ago the check ran, such as **checked 8m ago**, until a new check replaces it.
 While a held batch's checks run again with its fix, that line counts the waiting changes against the run's version, marked **on early run**, and asks no change to rebuild until that run becomes the batch's version; with no such run, it says how many wait for the batch's repair.
 Its details card, from the panel's header button or a batch's row, which opens it on that batch, lists each failed check, the fix and the changes in the batch, and how each waiting change fits the next batch, including when checked against a held batch's snapshot without mixing waiting work into its repair.
@@ -244,6 +245,11 @@ When no direction decides, the project setting applies.
 Your first mate can also set a task to merge on its own as it starts, when one of your directions names that kind of work, such as the fix for a held batch; its merge card still waits for your click when that direction says to ask about the change, its risk ratings do not meet that direction, or the decision model has no clear reading of that direction; once the card is up, a later change to that direction does not stop the merge.
 When you add or change a direction while a merge one of them approved still waits, the decision model reads that same version again: the merge goes on if a direction still permits it, and otherwise waits for you, with the task saying which direction changed.
 Turn it off, and work that passes the checks may merge without asking you.
+
+**Show a note when work merges on its own** is on for every project.
+On, work that merges without your click leaves you a note about what changed.
+Off, it leaves none: the merge shows in **Activity**, and its task's record keeps the note.
+Anything that fails or needs you still comes as a card, and so does a note the crewmate says you must read.
 
 **Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
 While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.

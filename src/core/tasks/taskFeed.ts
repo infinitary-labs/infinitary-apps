@@ -34,7 +34,7 @@ import type { TaskService } from "./taskService";
  * Firstmate's failed turn) still persist through `activity_events`; the
  * two are merged by time.
  *
- * Task lines carry only the update ("Started", "Reported: summary") and
+ * Task lines carry only the update ("Started", a report's own summary) and
  * the task key separately; both Activity and the update above the input
  * paint that key before the text. Long titles never crowd out the update.
  * Lines are derived from the record instead of a runtime event, so the feed

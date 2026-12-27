@@ -20,7 +20,7 @@ import { type DiskPauses, diskPausesAt } from "../placed/diskPauses";
 import { endHolder, findFolderHolders, type HolderOptions } from "../placed/folderHolders";
 import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
-import { removeAll } from "../removeWhole";
+import { removeUnlocking } from "../removePastRefusals";
 import type { TaskRecord } from "../storage/taskRecords";
 import { type KeptJob, type KeptJobs, keptJobsAt } from "./keptJobs";
 import { keepLeftovers, LeftBehindHere, type LeftBehindOptions } from "./leftBehind";
@@ -188,7 +188,7 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
         const outcome = await runKeptCommand(keep.label, keep.remove, keep.folder, timeMs);
         // A job removed cleanly takes its kept folder; a failed remove keeps both for a later look.
         // A folder the job left read-only is made writable once; one still not gone stays, never stopping the close.
-        if (outcome.outcome === "ran") removeAll(keep.folder);
+        if (outcome.outcome === "ran") await removeUnlocking(keep.folder);
         removes.push({ stop, outcome });
       }
   }

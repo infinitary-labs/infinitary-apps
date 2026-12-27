@@ -4,10 +4,10 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { PHONE_MESSAGES_PATH } from "./generate-messages.ts";
-import { HOST_MODULES, hostCodeReach } from "./phone-card-modules.ts";
+import { catalogHosts, HOST_MODULES, hostCodeReach, PHONE_CARD_CATALOG } from "./phone-card-modules.ts";
 import { PACKAGE_TEST_FIXTURES, PART_OWNERS, phoneFileOwners, SHARED_FILE_OWNERS } from "./phone-part-owners.ts";
 import { commentOnly } from "./source-comments.ts";
-import { before, changedMessages, changedSides, diffHunks, hostCalls, hostLines, quietLine } from "./words-diff.ts";
+import { before, catalogFileLines, changedMessages, changedSides, diffHunks, hostCalls, hostLines, quietLine } from "./words-diff.ts";
 import {
   dealPhonePasses, PHONE_CORE_PARTS, PHONE_DEVICES, PHONE_JOURNEY, PHONE_PART_TIMES, PHONE_PARTS, type PhoneDealtJob, type PhoneDevice,
   type PhoneJob, type PhonePassTimes, partDevices, partIdentifier, partTimes, PHONE_STORE_TEST, phonePassName, phonePasses,
@@ -29,6 +29,8 @@ const INPUTS = [
   "scripts/phone-leftovers.ts",
   // INF-5387 piece 1: the deadline of every command the gate runs.
   "scripts/phone-deadlines.ts",
+  // INF-19681: the line a part that passed too near its time limit fails at on a branch's request.
+  "scripts/near-limit.ts",
   // INF-6039's plan, part 1: the build a check's first job shares with its other jobs, and the gate's check of it.
   "scripts/phone-build.ts",
   // Outside issue #1308: the gate's check that every required @rpath load of the built app reaches a file in it.
@@ -79,6 +81,7 @@ const INPUTS = [
   "tests/helpers/phoneSentRows.ts",
   // The call part's stand-in voice and the live voice model its computer has picked.
   "tests/helpers/phoneCall.ts", "tests/helpers/liveVoiceHome.ts", "src/core/call/voiceStandIn.ts",
+  "tests/e2e/scenarios/callFinished.ts",
   // INF-2820 piece 2: the project-filter part's three projects.
   "tests/helpers/phoneProjectFilter.ts",
   // INF-7399: the new cards "N new" walks and the switch that refuses their sightings.
@@ -240,15 +243,20 @@ export function generatedReach(
 }
 
 // INF-6223's answer (the captain's "Run only the phone parts that read a changed word"): every part owns the phone's
-// generated messages and their string files, and the card and panels parts own the card and panel hosts, which
-// bundle the whole catalog; a change to them reaches only the parts whose code calls a changed message: the owners of each Swift
-// file naming it through `PhoneMessages`, and a host's owners when the host's own code calls it. A message the phone
-// words only from a saved fact, by its name at run time, reaches no part here; the release check runs every part.
+// generated messages and their string files, and the card and panels parts own the card and panel hosts and the catalog
+// file both read the whole catalog from; a change to them reaches only the parts whose code calls a changed message: the
+// owners of each Swift file naming it through `PhoneMessages`, and a host's owners when the host's own code calls it. A
+// message the phone words only from a saved fact, by its name at run time, reaches no part here; the release check runs
+// every part.
 const PHONE_STRINGS = /^ios\/Infinitary\/InfinitaryKit\/Sources\/InfinitaryKit\/Resources\/[\w-]+\.lproj\/Localizable\.strings(dict)?$/;
 // The hosts scripts/generate-phone-cards.ts bundles.
 const PHONE_HOSTS = /^ios\/Infinitary\/InfinitaryApp\/CardAssets\/\w+Host\.generated\.js$/;
+/** The catalog file the generator writes beside the hosts: the catalog the hosts read (INF-16784's part 2). */
+export const PHONE_CATALOG = `ios/Infinitary/InfinitaryApp/CardAssets/${PHONE_CARD_CATALOG}`;
+/** A file scripts/generate-phone-cards.ts bundles, which reaches a part through a host's own code. */
+const bundled = (path: string) => PHONE_HOSTS.test(path) || path === PHONE_CATALOG;
 export const phoneWordsFile = (path: string) =>
-  path === PHONE_MESSAGES_PATH || PHONE_STRINGS.test(path) || PHONE_HOSTS.test(path);
+  path === PHONE_MESSAGES_PATH || PHONE_STRINGS.test(path) || bundled(path);
 
 /**
  * The message each changed line of a phone words file words, "" for a blank or comment line, undefined for a line
@@ -256,6 +264,7 @@ export const phoneWordsFile = (path: string) =>
  */
 function wordsLines(path: string, text: string, changed: readonly number[]): (string | undefined)[] {
   if (PHONE_HOSTS.test(path)) return hostLines(text, changed);
+  if (path === PHONE_CATALOG) return catalogFileLines(text, changed);
   const lines = text.split("\n");
   return changed.map((line) => {
     const at = lines[line - 1]?.trim() ?? "";
@@ -275,17 +284,18 @@ function wordsLines(path: string, text: string, changed: readonly number[]): (st
 
 /**
  * The parts a change to a phone words file reaches: the owners of each Swift file calling a changed message through
- * `PhoneMessages`, and for a host, its owners when its own code calls one. `diff` is the file's zero-context diff,
- * `after` the file as the change leaves it and `sources` every other Swift file's text. A host's line naming no
- * message reaches `codeReach` (hostCodeReach) when it is given. Undefined when the change cannot be placed, so every
- * part keeps the file: an unreadable diff, any other line naming no message, or a reader nobody owns.
+ * `PhoneMessages`; for a host, its owners when its own code calls one; and for the catalog file, the owners of each host
+ * in `hosts` (each host's text as the change leaves it) whose own code calls one. `diff` is the file's zero-context
+ * diff, `after` the file as the change leaves it and `sources` every other Swift file's text. A bundle's line naming
+ * no message reaches `codeReach` (hostCodeReach) when it is given. Undefined when the change cannot be placed, so
+ * every part keeps the file: an unreadable diff, any other line naming no message, or a reader nobody owns.
  */
 export function wordsReach(
   diff: string | undefined, after: string | undefined, sources: ReadonlyMap<string, string>, path: string,
-  codeReach?: readonly string[],
+  codeReach?: readonly string[], hosts?: ReadonlyMap<string, string>,
 ): string[] | undefined {
   const sides = changedSides(diff, after, path);
-  const placesCode = codeReach !== undefined && PHONE_HOSTS.test(path);
+  const placesCode = codeReach !== undefined && bundled(path);
   let code = false;
   const messages = sides && changedMessages(sides, (text, lines) => wordsLines(path, text, lines).map((message) => {
     if (message !== undefined || !placesCode) return message;
@@ -295,6 +305,17 @@ export function wordsReach(
   if (!sides || !messages) return undefined;
   const outside = code ? [...codeReach!] : [];
   if (!messages.size) return outside;
+  if (path === PHONE_CATALOG) {
+    if (!hosts?.size) return undefined;
+    const reached = new Set(outside);
+    for (const [host, text] of hosts) {
+      if (!hostCalls(text, messages)) continue;
+      const owners = phoneFileOwners(host);
+      if (!owners.length) return undefined;
+      for (const part of owners) reached.add(part);
+    }
+    return [...reached];
+  }
   if (PHONE_HOSTS.test(path)) {
     if (!sides.some((side) => hostCalls(side.text, messages))) return outside;
     const owners = phoneFileOwners(path);
@@ -1099,6 +1120,33 @@ export function recordedBatchVersions(root: string, env: NodeJS.ProcessEnv = pro
 }
 
 /**
+ * The practice version whose ref the app has deleted that a branch is built on, from the commits of its own
+ * first-parent line under its newest, newest first, each as `<commit> <offset of its commit date>`; none when there is
+ * none or the record cannot be read.
+ */
+export type DeletedPracticeVersion = (line: readonly string[]) => string | undefined;
+
+/**
+ * INF-19357: the branch check's own reader of a deleted practice version, `.github/actions/change-base/other-branches.py
+ * --deleted-practice`, so the phone check measures a change stacked on a rebuild from the version that check measures
+ * it from. It reads `GITHUB_REPOSITORY`, `GITHUB_API_URL`, `BATCH_RUNS_TOKEN`, `OWN_BRANCH` and `DEFAULT_BRANCH` from
+ * `env`, ends its search within its own 20 seconds, and writes its `Branch runs unread` warning to this process's log.
+ */
+export function recordedDeletedPractice(root: string, env: NodeJS.ProcessEnv = process.env): DeletedPracticeVersion {
+  const reader = join(root, ".github/actions/change-base/other-branches.py");
+  return (line) => {
+    try {
+      const found = execFileSync("python3", ["-I", reader, "--deleted-practice"], {
+        input: line.join("\n"), encoding: "utf8", env, stdio: ["pipe", "pipe", "inherit"],
+      }).split(" ")[0]?.trim();
+      return found || undefined;
+    } catch {
+      return undefined;
+    }
+  };
+}
+
+/**
  * A branch rebuilt on an open batch's version, as a held batch's repair is, starts at the newest version of a batch
  * branch, `infinitary-batch/<id>`, or of a practice version, `refs/infinitary/practice/<id>`, the batch line told it
  * to rebuild on, that it holds and that holds its merge point with its base, as `.github/actions/change-base` finds it
@@ -1109,11 +1157,13 @@ export function recordedBatchVersions(root: string, env: NodeJS.ProcessEnv = pro
  * the branch's edits. Each of them ran its own phone check, and the batch runs none (docs/testing.md, "The phone check
  * on request"). A branch no batch version is under, or a clone whose batch branches cannot be read, keeps its base.
  * `listed` adds versions the place the project lives lists that this clone keeps no ref of, as `pnpm check:changed`
- * reads the practice versions there, since the fetch the batch line names leaves none behind.
+ * reads the practice versions there, since the fetch the batch line names leaves none behind. Built on no practice
+ * version a ref still names, it starts at the one `deleted` finds, as that step does once the app deleted the ref
+ * (INF-19357): the check of the rebuild below the branch, or of a change between, named it while the ref stood.
  */
 export function batchBase(
   base: string, head: string, git: (args: string[]) => string, earlier?: EarlierBatchVersions,
-  listed: readonly string[] = [],
+  listed: readonly string[] = [], deleted?: DeletedPracticeVersion,
 ): { base: string; batch?: string } {
   let refs: string[];
   let left: string;
@@ -1123,10 +1173,12 @@ export function batchBase(
   } catch {
     return { base };
   }
+  const practice: string[] = [];
   try {
-    refs.push(...git(["for-each-ref", "--format=%(objectname)", "refs/infinitary/practice/"]).split("\n").filter(Boolean));
+    practice.push(...git(["for-each-ref", "--format=%(objectname)", "refs/infinitary/practice/"]).split("\n").filter(Boolean));
   } catch { /* A clone that cannot list practice versions reads batch branches alone. */ }
-  refs.push(...listed);
+  practice.push(...listed);
+  refs.push(...practice);
   const holds = (older: string, newer: string) => {
     try { git(["merge-base", "--is-ancestor", older, newer]); return true; } catch { return false; }
   };
@@ -1144,6 +1196,15 @@ export function batchBase(
         if (version !== from && line.includes(version) && holds(from, version)) from = version;
       }
     } catch { /* Unread, the branch keeps its base, so its whole change counts. */ }
+  }
+  if (deleted && !practice.includes(from)) {
+    try {
+      // HEAD is never asked about, as in the branch check: whichever branch pushed it, it is this branch's own version.
+      const line = git(["log", "--first-parent", "--date=format:%z", "--format=%H %cd", `${from}..${head}`])
+        .split("\n").filter(Boolean).slice(1);
+      const version = line.length ? deleted(line) : undefined;
+      if (version && version !== from && holds(from, version)) from = version;
+    } catch { /* Unread, the branch keeps the base found so far. */ }
   }
   return from === left ? { base } : { base: from, batch: from };
 }
@@ -1476,7 +1537,8 @@ function main(): void {
   const merged = requestBase(readable.base, values.head, git);
   if (merged.ignored) console.error(`Phone base ${values.base} is behind this branch's merge point with main; comparing with ${merged.base} instead.`);
   const earlier = recordedBatchVersions(root);
-  const onBatch = batchBase(merged.base, values.head, git, earlier);
+  const deleted = recordedDeletedPractice(root);
+  const onBatch = batchBase(merged.base, values.head, git, earlier, [], deleted);
   const base = { base: onBatch.base, ignored: merged.ignored };
   if (onBatch.batch) console.error(`This branch is built on the batch or practice version ${onBatch.batch}; comparing with it.`);
   // Chooses the parts the change reaches, comparing only the change's own edits since `sinceCommit` when it names one;
@@ -1492,7 +1554,7 @@ function main(): void {
     let since: { commit: string; batch?: string } & ReturnType<typeof editsSince> | undefined;
     if (sinceCommit && paths) {
       try {
-        const last = batchBase(requestBase(readable.base, sinceCommit, git).base, sinceCommit, git, earlier);
+        const last = batchBase(requestBase(readable.base, sinceCommit, git).base, sinceCommit, git, earlier, [], deleted);
         if (last.batch) console.error(`The earlier version ${sinceCommit} was built on the batch version ${last.batch}; reading its edit from it.`);
         const version = (from: string, head: string) => ({ point: git(["merge-base", from, head]).trim(), head });
         since = { commit: sinceCommit, ...(last.batch ? { batch: last.batch } : {}),
@@ -1554,12 +1616,13 @@ function main(): void {
             if (text !== undefined) sources.set(path, text);
           }
         } catch { /* With no sources read, each generated file keeps every part. */ }
+        const hosts = catalogHosts(PHONE_CATALOG, hostModules, (path) => readFile(join(root, path)));
         for (const path of changedGenerated) {
           let diff: string | undefined;
           try { diff = changeDiff([path]); } catch { /* Every part keeps it. */ }
           const after = readFile(join(root, path));
           generated.set(path, !sources.size ? undefined : phoneWordsFile(path)
-            ? wordsReach(diff, after, sources, path, hostCodeReach(path, paths ?? [], hostModules))
+            ? wordsReach(diff, after, sources, path, hostCodeReach(path, paths ?? [], hostModules), hosts)
             : generatedReach(diff, after, sources, path));
         }
       }
@@ -1642,7 +1705,7 @@ function main(): void {
   // A request that stops at its first failed pass stops its other jobs too.
   console.log(`stop_early=${requestStopsEarly(selection)}`);
   console.log(`small=${smallPhoneCheck(jobs)}`);
-  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ...(since.batch ? { sinceBatch: since.batch } : {}), ownEdits: since.files } : {}), ...(failed ? { failed: { commit: failed.commit, reachedSince: failed.reached, kept: failed.kept.map(phonePassName) } } : {}), inputs: decision.reasons, ...(quiet.length ? { commentOnly: quiet } : {}), ...(packageOnly ? { packageTests } : {}), parts: placement, coverage: kept, iphoneOnly, screens, repeats, ...(waiting.length ? { waiting } : {}) }, null, 2)}\n`);
+  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ...(since.batch ? { sinceBatch: since.batch } : {}), ownEdits: since.files } : {}), ...(failed ? { failed: { commit: failed.commit, reachedSince: failed.reached, kept: failed.kept.map(phonePassName) } } : {}), inputs: decision.reasons, ...(quiet.length ? { commentOnly: quiet } : {}), ...(packageOnly ? { packageTests } : {}), parts: placement, coverage: kept, iphoneOnly, screens, repeats, ...(waiting.length ? { waiting } : {}), jobs }, null, 2)}\n`);
   const row = (each: Placement) =>
     `- ${each.kept ? "Runs" : "Left"}: ${each.part}, distance ${each.distance}, ${each.minutes === undefined ? "no time" : `${each.minutes.toFixed(1)} minutes`}: ${each.reason}; ${each.why}`;
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,

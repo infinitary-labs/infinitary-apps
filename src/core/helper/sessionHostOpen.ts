@@ -68,7 +68,7 @@ type OpenHost = {
   readonly now: () => number;
   readonly outbox: Pick<SessionHostOutbox, "writeOut">;
   readonly jobEnds: Pick<JobEnds, "clientEnded" | "clientNamed">;
-  readonly updates: Pick<UpdateSaves<Held>, "carriedOn">;
+  readonly updates: Pick<UpdateSaves<Held>, "carriedOn" | "holding">;
   readonly home: SessionHostAsks;
   readonly secrets: Pick<SessionHostSecrets, "usesOf">;
   log(line: string): void;
@@ -272,6 +272,7 @@ export class SessionHostOpen {
               ...toolCallbacks(this.host.home.asks(held), folders, this.options),
               ...(granted?.browser ? { browser: granted.browser } : {}),
               ...hosted.callbacks,
+              ...(spec.fenced ? { fenced: true as const } : {}),
             },
           ),
         ),
@@ -370,6 +371,9 @@ export class SessionHostOpen {
         ...(personal ? { personalRoot: personal.root } : {}),
         ...(noClaudePluginSkills ? { noClaudePluginSkills: true as const } : {}),
         ...(noRepositorySkills ? { noRepositorySkills: true as const } : {}),
+        projectFilesSkipped: (files) => {
+          held.skippedProjectFiles = files;
+        },
         builtins: "coding",
         // The fence this computer's own factories build, as the home's (`fenced-reader.md`).
         ...(spec.fenced ? { fenced: true as const } : {}),
@@ -403,6 +407,7 @@ export class SessionHostOpen {
           this.host.home.call(held, channel, fields, signal),
         ),
       };
+      held.skippedProjectFiles = undefined;
       let session: ModelSession;
       try {
         session = await factory.open(sessionSpec);
@@ -464,7 +469,8 @@ export class SessionHostOpen {
               this.host.record(held, { type: "background_work_changed", count: event.count });
               // A client that ended (`count` unknown) took what it ran with it.
               if (event.count === undefined) this.host.jobEnds.clientEnded(held.task);
-              else if (!held.state.closed) this.host.jobEnds.clientNamed(held.task, event.tasks);
+              else if (!held.state.closed)
+                this.host.jobEnds.clientNamed(held.task, event.tasks, this.host.updates.holding);
               this.host.tellWorking();
               return;
             }

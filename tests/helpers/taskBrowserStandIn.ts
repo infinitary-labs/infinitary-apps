@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { englishOf } from "@shared/i18n/said";
+import type { TaskBrowserField } from "@shared/taskBrowser";
 import { taskBrowserLimit } from "../../src/core/browser/browserLimit";
 import type { ConnectionGuardOptions } from "../../src/core/browser/connectionGuard";
 import type { BrowserNode } from "../../src/core/browser/outline";
@@ -306,6 +307,17 @@ export class FakePage implements HostBrowserPage {
       this.watcher = undefined;
     };
   };
+  /** The sharp still a resting page gives, or nothing as on Linux and Windows. */
+  stillAnswer: string | undefined;
+  /** How many stills it was asked for. */
+  stills = 0;
+  still = async () => {
+    this.stills += 1;
+    return this.stillAnswer;
+  };
+  /** The field that has its focus. */
+  focused: TaskBrowserField | null = null;
+  field = async () => this.focused;
   input = async (input: HostBrowserInput, options?: { carry?: boolean }) => {
     this.effects.push(`input ${input.kind} ${"type" in input ? input.type : ""}`.trim());
     this.carried.push(options?.carry === true);
@@ -411,6 +423,8 @@ export function harness(
     audit?: TaskBrowsersOptions["audit"];
     /** Whether anything takes the audit events now; always when absent. */
     auditing?: TaskBrowsersOptions["auditing"];
+    /** The browsers' own clock in place of the one above, for a test about how long a wait is. */
+    timer?: TaskBrowsersOptions["timer"];
   } = {},
 ) {
   const pages: FakePage[] = [];
@@ -518,17 +532,19 @@ export function harness(
         },
       };
     },
-    timer: (ms, fn) => {
-      if (ms <= 1_000) {
-        queueMicrotask(fn);
-        return () => undefined;
-      }
-      const entry = { ms, fn, cancelled: false };
-      pending.push(entry);
-      return () => {
-        entry.cancelled = true;
-      };
-    },
+    timer:
+      options.timer ??
+      ((ms, fn) => {
+        if (ms <= 1_000) {
+          queueMicrotask(fn);
+          return () => undefined;
+        }
+        const entry = { ms, fn, cancelled: false };
+        pending.push(entry);
+        return () => {
+          entry.cancelled = true;
+        };
+      }),
   });
   const fire = (ms: number): void => {
     for (const entry of pending.splice(0)) {

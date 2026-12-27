@@ -286,7 +286,7 @@ export const APP_READS = {
   "runbooks.crew": {
     // i18n-exempt: served to the first mate, a model, never shown
     about:
-      "A runbook's crew part, by its id or name, on or off: each crew section with the selector that serves it, and its skills' names. Your runbook text is only its first-mate part; read this before saying what a runbook has crewmates do.",
+      "A runbook's crew part, by its id or name, on or off: each crew section with the selector that serves it, and its skills' names. One stopped as harmful answers only that it is stopped. Your runbook text is only its first-mate part; read this before saying what a runbook has crewmates do.",
     args: runbookArgs,
     run: async (_dispatch, args, host) => {
       const { runbook } = runbookArgs.parse(args);

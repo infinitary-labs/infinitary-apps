@@ -25,6 +25,7 @@ import { LineStoppedNotice } from "./lineStoppedNotice";
 import { type LineReach, LineWait } from "./lineWait";
 import { OverAskNotice } from "./overAskNotice";
 import { recordedPressureLeftovers, resolveClearedLeftovers } from "./pressureLeftovers";
+import { PrivacyWaitNotices } from "./privacyWaitNotices";
 import { QuietRun } from "./quietRun";
 import { ResourcePressure } from "./resourcePressure";
 import type { WaitingMovesFeed } from "./waitingMoves";
@@ -51,7 +52,13 @@ export function attachComputerNotices(
   options: {
     tasks: Pick<
       TaskService,
-      "get" | "resolve" | "leftoverNotes" | "resolveLeftoverNote" | "note" | "together"
+      | "get"
+      | "resolve"
+      | "leftoverNotes"
+      | "resolveLeftoverNote"
+      | "note"
+      | "noteProgress"
+      | "together"
     >;
     /** The move card's id in its series, past the ones the captain already answered. */
     cards?: Pick<CardService, "offerCardId">;
@@ -233,6 +240,19 @@ export function attachComputerNotices(
     general: (line) => options.broadcast({ type: "firstmate_note", ...line, tone: "warn" }),
     steer: steerProgram,
   });
+  const privacyWaits = new PrivacyWaitNotices({
+    open,
+    heard,
+    recordOnce: (once) => inbox.recordOnce("", once),
+    together: (write) => tasks.together(write),
+    progress: (taskId, line, { state, question }) =>
+      tasks.noteProgress(taskId, line.text, "host", undefined, {
+        macosPrivacy: state,
+        question,
+        said: line.said,
+      }),
+    activity: (line) => options.broadcast({ type: "firstmate_note", ...line, tone: "warn" }),
+  });
   const observe = (view: ComputerResourcesView): void => {
     const home = view.computers.find(({ computerId }) => computerId === null);
     const homeHasDaemon = home?.reading.status === "fresh" && home.reading.observation.fseventsd;
@@ -277,6 +297,7 @@ export function attachComputerNotices(
     graphicsRun.observe(view);
     crewMemory?.observe(view);
     captureStops.observe(view);
+    privacyWaits.observe(view);
     diskWarning.observe(view);
     lineStopped.observe(view);
     for (const { computerId, label, reading } of view.computers)

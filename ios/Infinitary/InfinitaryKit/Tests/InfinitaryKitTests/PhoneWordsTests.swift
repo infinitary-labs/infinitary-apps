@@ -57,6 +57,23 @@ struct PhoneWordsTests {
         #expect(decoded[2].line == "Waiting for a computer to start it · start of wait not recorded")
     }
 
+    /// A start wait that began today keeps its date, as the desktop's line does, so the phone and the desktop read alike.
+    @Test func keepsTheDateOnAWaitThatBeganToday() throws {
+        let now = Date()
+        let wait: [String: Any] = ["line": "Wartet auf ihre Teile · seit heute", "since": now.timeIntervalSince1970 * 1000, "said": ["m": "taskQueueWaitParts"]]
+        let decoded = try JSONDecoder().decode(PhoneTask.QueueWait.self, from: JSONSerialization.data(withJSONObject: wait))
+        #expect(decoded.line == "Waiting for its parts · since \(PhoneFormats.monthDayTime(now))")
+    }
+
+    /// The captain's pick of a queued row's words: a wait for a set time says when it starts and nothing else, in the
+    /// phone's own language and time zone from the time the Mac sends, whatever language the Mac wrote its line in.
+    @Test func wordsAStartTimeFromItsTime() throws {
+        let wait: [String: Any] = ["line": "Startet 15. Nov., 10:00", "since": 1_793_000_000_000, "starts": 1_794_765_600_000]
+        let decoded = try JSONDecoder().decode(PhoneTask.QueueWait.self, from: JSONSerialization.data(withJSONObject: wait))
+        #expect(decoded.line.hasPrefix("Starts Nov 1"))
+        #expect(!decoded.line.contains("since"))
+    }
+
     /// INF-6917's goal: the phone's Tasks and crew summary read where a task runs in the phone's language, from the
     /// place facts the Mac sends beside its English (`TaskPlacement.taskPlace`), and an older Mac's place with no facts
     /// as the Mac wrote it. This package's tests run in English, where the facts word as the Mac's own English, so the
@@ -126,6 +143,24 @@ struct PhoneWordsTests {
             "You chose Apply move", "Settled by your reply", "Als Duplikat geschlossen", "Ohne Wahl geschlossen", nil,
         ])
         #expect(decoded.map(\.title) == ["Move the harbour charts", "How to chart the harbour", "Which tide table", "Soundings are in", "Which berth"])
+    }
+
+    /// INF-17311's goal: a closed task's line reads in the phone's language, the app's own note from the fact the Mac
+    /// sends beside it (`closing.noteSaid`), and a note a person wrote, an older Mac's, or one with a fact this catalog
+    /// cannot word, as the Mac wrote it. The words beside the facts are German, as `readsHowACardEndedFromItsFact`
+    /// does, to see which of the two it read.
+    @Test func readsHowATaskClosedFromItsFact() throws {
+        let german = "ihr Crewmitglied hat die Antwort berichtet"
+        let closings: [[String: Any]] = [
+            ["at": 4, "note": german, "noteSaid": ["m": "recordClosedNoteAnswerReported"]],
+            ["at": 3, "note": "Erledigt durch INF-3020", "noteSaid": ["m": "recordClosedCarriedDone", "a": ["key": "INF-3020"]]],
+            ["at": 2, "note": german],
+            ["at": 1, "note": german, "noteSaid": ["m": "noSuchMessage"]],
+            ["at": 0, "note": NSNull()],
+        ]
+        let decoded = try JSONDecoder().decode([PhoneTask.Closing].self, from: JSONSerialization.data(withJSONObject: closings))
+        #expect(decoded.map(\.note) == ["its crewmate reported the answer", "Done through INF-3020", german, german, nil])
+        #expect(decoded.map(\.at) == [4, 3, 2, 1, 0])
     }
 
     /// INF-15156: an ended card's line reads in the phone's language from the fact the Mac saves beside its English,

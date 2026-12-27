@@ -4,6 +4,7 @@ import { delimiter, dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { withTaskShell } from "../hostEnv";
+import { carriedAccess } from "./claudeAccess";
 import { withCrewShell } from "./claudeCrewShell";
 
 /**
@@ -23,6 +24,10 @@ import { withCrewShell } from "./claudeCrewShell";
  * command line, which sources a snapshot cut where one was cut then, in a
  * shell whose start-up file sets the system's folders. The command still
  * runs on the search path the session handed its client.
+ *
+ * INF-19705: the environment that session hands its client may also hold the
+ * person's token command, which is for the client; a crewmate's command runs
+ * without it.
  */
 
 const BIN_DIR = resolve(__dirname, "../../../resources/axi-bin");
@@ -82,6 +87,7 @@ function runAsTheClient(
   shellPath: string,
   startUp: Record<string, string>,
   dir: string,
+  command: string,
 ): Promise<{ stdout: string; clientPath: string }> {
   const shell = { env: {}, path: [BIN_DIR] };
   const env = withCrewShell(
@@ -100,7 +106,6 @@ function runAsTheClient(
   if (!clientShell || !prefix) throw new Error("the session gave its client no crew shell");
   const snapshot = join(dir, "snapshot-cut.sh");
   writeFileSync(snapshot, CUT_SNAPSHOT);
-  const command = `printf '%s\\n' "$PATH"; command -v infinitary-task-axi; command -v node`;
   // The client's command line, as a crewmate's `ps` read it on the installed 2.1.346.
   const line = [
     `source ${quoted(snapshot)} 2>/dev/null || true`,
@@ -129,13 +134,33 @@ describe("a Claude crewmate's command whose shell snapshot the client cut short"
   for (const one of SHELLS) {
     it.skipIf(!one.path)(`runs in ${one.name} on its client's search path`, async () => {
       const dir = scratchDir(`infinitary-crew-shell-path-${one.name}-`);
-      const { stdout, clientPath } = await runAsTheClient(one.path ?? "", one.startUp(dir), dir);
+      const { stdout, clientPath } = await runAsTheClient(
+        one.path ?? "",
+        one.startUp(dir),
+        dir,
+        `printf '%s\\n' "$PATH"; command -v infinitary-task-axi; command -v node`,
+      );
       expect(stdout.split("\n")).toEqual([
         clientPath,
         join(BIN_DIR, "infinitary-task-axi"),
         process.execPath,
         "",
       ]);
+    });
+  }
+});
+
+describe("a Claude crewmate's command on a computer with a token command", () => {
+  for (const one of SHELLS) {
+    it.skipIf(!one.path)(`runs in ${one.name} without the token command`, async () => {
+      const dir = scratchDir(`infinitary-crew-shell-token-${one.name}-`);
+      const { env } = carriedAccess({
+        apiKeyHelper: "gateway-token --profile work",
+        env: { ANTHROPIC_BASE_URL: "https://llm-gateway.example.com" },
+      });
+      const { stdout } = await runAsTheClient(one.path ?? "", { ...env, KEPT: "kept" }, dir, "env");
+      expect(stdout).toContain("KEPT=kept");
+      expect(stdout).not.toContain("gateway-token");
     });
   }
 });

@@ -1524,8 +1524,9 @@ export function keptFeedLine(
   checks?: string,
   review?: KeptPullReview,
   hold?: SettleRefusal,
+  asked?: string,
 ): string {
-  return englishOf(keptFeedSaid(wait, place, checks, review, hold));
+  return englishOf(keptFeedSaid(wait, place, checks, review, hold, asked));
 }
 
 /**
@@ -1533,7 +1534,8 @@ export function keptFeedLine(
  * shown; `place` empty names the project's host in the app's words. A
  * review wait names who it waits on from the task's kept `review`, and a
  * wait on open work names the tasks its close rule's refusal (`hold`)
- * named, beside the checks when they have not passed too (#2082).
+ * named, beside the checks when they have not passed too (#2082). A wait
+ * on the captain's answer names the open question it waits on (`asked`).
  */
 export function keptFeedSaid(
   wait: MergeWait,
@@ -1541,6 +1543,7 @@ export function keptFeedSaid(
   checks?: string,
   review?: KeptPullReview,
   hold?: SettleRefusal,
+  asked?: string,
 ): Said {
   const where = { place: place || saidPart("projectsHost") };
   switch (wait) {
@@ -1580,6 +1583,8 @@ export function keptFeedSaid(
       return said("keptHostRemoved", where);
     case "questions":
       return said("keptQuestions");
+    case "decisions":
+      return asked ? said("keptDecisionQuestion", { title: asked }) : said("keptDecisionWait");
     case "open-work": {
       const held = { hold: openWorkPart(hold) };
       if (checks === "red") return said("keptOpenWorkChecksFailed", held);
@@ -1715,6 +1720,9 @@ export function keptNote(
     case "questions":
       // i18n-exempt: a note served to the first mate, not shown to a person
       return `${kept} The review's questions about the task still wait on the captain's answers, and the merge waits for them: the host runs it once they are answered. Nothing is needed from you or the crewmate.`;
+    case "decisions":
+      // i18n-exempt: a note served to the first mate, not shown to a person
+      return `${kept} The captain's answer holds the merge, not ${place}: an open question about the task, or a recorded wait or gate on the captain, as the outcome above names. The host runs the merge again on its own once it is answered or the wait ends; the approved change needs no fix for this hold, and nothing is needed from the crewmate.`;
     case "host-removed":
       return `${kept} ${place} removed ${head} from the merge queue of its branch without merging it, and the host sends nothing again at that version on its own. Steer the crewmate to read why on the pull request's page (failed checks of the queue's group, a conflict with the branch, or someone removed it). A fault in the change it fixes in a new version, which the host sends to the queue once its repair is declared; with nothing left to change, it answers the removal with check_change's answered verdict at ${head}, and the host sends that version to the queue once more when its turn ends. ${declare}`;
   }
@@ -1773,6 +1781,7 @@ const waits: Record<MergeWait, { minutes?: number; cap?: number; wake?: true }> 
   "host-queue": { minutes: 1, cap: 5 },
   "host-removed": { wake: true },
   questions: {},
+  decisions: { minutes: 10, wake: true },
 };
 
 export function retryAfter(wait: MergeWait, retries: number, now: number): number | undefined {

@@ -121,6 +121,8 @@ export class ChangePresentations {
   private readonly proof: StoryValidation;
   private readonly attachments: StoryAttachments;
   private readonly active = new Map<string, ReadonlySet<string>>();
+  /** The end of each task's sends for a batch, the one asked last. */
+  private readonly forBatch = new Map<string, Promise<unknown>>();
 
   constructor(
     private readonly options: {
@@ -1080,6 +1082,19 @@ export class ChangePresentations {
   }
 
   /**
+   * The change as `confirmBranch` last confirmed it on `branch`, with the words its batch's
+   * commit takes. Undefined while its newest story is not confirmed there, or went to a pull
+   * request of its own.
+   */
+  confirmedOnBranch(taskId: string, branch: string) {
+    const record = this.options.tasks.delivery.changePresentation(taskId, branch);
+    const head = record?.completion?.head;
+    if (!record || !head || record.published || record.publication) return undefined;
+    if (readyPresentation(record)?.head !== head) return undefined;
+    return { taskId, branch, head, ...this.batchCommit(taskId, branch, head) };
+  }
+
+  /**
    * The subject a batch gives, or gave, the commit of the change at `head`.
    * Undefined when that version has no story of its own to read it from.
    */
@@ -1095,7 +1110,9 @@ export class ChangePresentations {
   /**
    * A change's story as its batch's pull request shows it: its selected
    * files sent by their receipts, then the same words its own pull request
-   * would carry, between the task's own markers.
+   * would carry, between the task's own markers. The app asks it at times
+   * no crewmate sees, so any other story operation of the task waits for it
+   * (`serial`) and is not refused over it.
    */
   async batchRegion(
     taskId: string,
@@ -1104,7 +1121,8 @@ export class ChangePresentations {
     forge: Forge,
     number?: number,
   ): Promise<{ story: ChangePresentation; region: string }> {
-    return this.serial(taskId, async () => {
+    const under = this.forBatch.get(taskId);
+    const read = async () => {
       const story = await this.atWidenedAudience(
         this.publishedStory(taskId, branch, head, undefined, number),
         forge,
@@ -1114,7 +1132,18 @@ export class ChangePresentations {
       await this.validatePrepared(story, forge, true);
       const urls = await this.attachments.upload(story, branch, forge, story.destination);
       return { story, region: presentationMarkdown(story, urls, "pending", this.records(taskId)) };
-    });
+    };
+    const sending = under ? under.then(() => this.alone(taskId, read)) : this.alone(taskId, read);
+    const ended = sending.then(
+      () => {},
+      () => {},
+    );
+    this.forBatch.set(taskId, ended);
+    try {
+      return await sending;
+    } finally {
+      if (this.forBatch.get(taskId) === ended) this.forBatch.delete(taskId);
+    }
   }
 
   /** prepare_change's words when a saved revision's record falls back (`recordFallbackWords`). */
@@ -1726,6 +1755,15 @@ export class ChangePresentations {
     await checkRetained(this.options.mediaDir, story);
   }
   private async serial<T>(
+    taskId: string,
+    run: () => Promise<T>,
+    staged: PresentationAsset[] = [],
+  ): Promise<T> {
+    for (let under = this.forBatch.get(taskId); under; under = this.forBatch.get(taskId))
+      await under;
+    return this.alone(taskId, run, staged);
+  }
+  private async alone<T>(
     taskId: string,
     run: () => Promise<T>,
     staged: PresentationAsset[] = [],

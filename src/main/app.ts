@@ -76,18 +76,20 @@ import {
 import { startCallChip } from "./callChipWindow";
 import { callsHere } from "./callsHere";
 import { callShare } from "./callsShared";
+import { captures, followLock } from "./capture";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
 import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
 import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
 import { keepCrashFile } from "./crashFile";
 import { watchThroughShippedProgram } from "./folderWatchProgram";
+import { BrowserFrames } from "./frames/browserFrames";
 import { readCardLibrary } from "./frames/cardLibraries";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
 import { FrameMountRegistry } from "./frames/frameMounts";
-import { handleFrameProtocol } from "./frames/frameProtocol";
+import { type FrameHosts, handleFrameProtocol } from "./frames/frameProtocol";
 import { armFreezeRecorder } from "./freezeArming";
 import { handOverProfileDir, runHandOver } from "./handOver";
 import { handOverNames, handOverReach } from "./handOverReach";
@@ -127,6 +129,7 @@ import {
   commandPipe,
   holdCommandPipe,
   keepsStarterBesideGrant,
+  lastUnaskedStop,
   lockHolder,
   ownedRunOf,
   processAlive,
@@ -148,6 +151,7 @@ import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
+import { keepThroughShippedProgram } from "./taskKeeper";
 import { showTrayIcon } from "./trayIcon";
 import {
   chooseUserDataDir,
@@ -647,6 +651,7 @@ export async function startApp(
     }
   } else {
     watchThroughShippedProgram();
+    keepThroughShippedProgram();
     // A folder move's profile is thrown away, its crash files with it.
     if (!move) keepCrashFile();
     // On a Windows PC, whose lock names no holder, a command holds a pipe of its own from once it
@@ -976,11 +981,13 @@ export async function startApp(
         keychainProcessPath: join(mainDir, "keychainProcessMain.js"),
         sqlProcessPath: join(mainDir, "sqlProcess.js"),
         diskVolumeProcessPath: join(mainDir, "diskVolumeProcess.js"),
+        graphicsProcessPath: join(mainDir, "graphicsProcess.js"),
         recordProcessPath: join(mainDir, "recordProcess.js"),
         axiProcessPath: join(mainDir, "axiProcess.js"),
         programProcessPath: join(mainDir, "programProcess.js"),
         panelProcessPath: join(mainDir, "panelProcess.js"),
         setAsideProcessPath: join(mainDir, "setAsideProcess.js"),
+        localDialProcessPath: join(mainDir, "localDialProcess.js"),
         ...(desktop.closeToIcon ? { openWindow: () => reopen() } : {}),
       });
       // Voice models live in the data folder, which the window beside a run reads too.
@@ -1004,7 +1011,7 @@ export async function startApp(
       // Where this computer transcribes, asked now so the answer is ready
       // when the window first asks (docs/architecture.md section 8, "Where
       // speech runs").
-      const voicePlace = speechPlace(voiceHelperOptions);
+      const voicePlace = speechPlace(voiceHelperOptions, (cardEnv) => voiceHelper.startOn(cardEnv));
       // A run has nobody to speak to it.
       if (!windowless) void voicePlace();
       const voiceHost = {
@@ -1102,6 +1109,10 @@ export async function startApp(
       };
       // Loaded by the core's start alone, so a window that starts no core never evaluates it.
       let coreCode: typeof import("./coreCode") | undefined;
+      // The frame hosts the window draws with, which the browser door also serves its paired
+      // browsers (docs/browser-door.md, "Frames"); made below, after the connection starts.
+      let frameHosts: FrameHosts | null = null;
+      const browserFrames = new BrowserFrames(() => frameHosts);
       const shell: Shell = new Shell({
         keyReminders: () => keyReminders,
         chooseBrowserFiles: host.browser?.chooseFiles,
@@ -1228,6 +1239,8 @@ export async function startApp(
           const coreHost = commandLogin
             ? { ...voiceHost, presence: { ...voiceHost.presence, commandLogin } }
             : voiceHost;
+          // Read before this run's own end replaces that record.
+          const unaskedStop = lastUnaskedStop(dataDir);
           const core = await coreCode.startCore(coreHost, {
             policy,
             startedByCommand: windowless,
@@ -1247,6 +1260,7 @@ export async function startApp(
                 }
               : {}),
             computerLanguage: systemLanguage,
+            ...(unaskedStop ? { unaskedStop } : {}),
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),
             joinWork: {
               version: app.getVersion(),
@@ -1272,6 +1286,7 @@ export async function startApp(
         startConnection: (core) => {
           // The shell opens the connection only on a core startCore returned, so the code is loaded.
           if (!coreCode) throw new Error("The connection opened before its core started.");
+          core.services.pairedBrowsers.attachFrames(browserFrames);
           return coreCode.openHomeConnection(core, () => nameNow, {
             ...(life.ownRun
               ? { localDoorRun: life.ownRun, localDoorOpened: () => life.progress?.("connected") }
@@ -1281,6 +1296,8 @@ export async function startApp(
             ...(changes ? { changes } : {}),
             ...(standInSpelling ? { speaks: standInSpelling } : {}),
             appVersion: app.getVersion(),
+            browserFiles: { renderer: join(mainDir, "../renderer"), web: join(mainDir, "../web") },
+            browserFrames: (path, origin, details) => browserFrames.answer(path, origin, details),
           });
         },
         // The window here reaches its first mate through that door, as a
@@ -1366,12 +1383,12 @@ export async function startApp(
       followWindowHiding(() => shell.preferences.get().appearance.privateDetailsShown !== true);
       if (besideRun && starter)
         void moveLoginToCommand(starter, host.presence, commandStart ?? Promise.resolve(true));
-      configurePermissions(
-        session.defaultSession,
-        rendererSource,
-        // A call hears the microphone too, wherever the first mate lives (docs/live-voice.md).
-        () => shell.dictationEnabled() || callsHere.live,
-      );
+      configurePermissions(session.defaultSession, rendererSource, () => ({
+        // A call hears the microphone too, wherever the first mate lives (docs/live-voice.md),
+        // and so does a card the captain allowed (docs/live-prototype-security.md).
+        microphone: shell.dictationEnabled() || callsHere.live || captures.allows("microphone"),
+        camera: captures.allows("camera"),
+      }));
       // A folder that moved to Infinitary, or one a move holds, is never opened
       // here: nothing is started on it (./savedDataRefusal.ts).
       const startOver = resets.withoutFirstMate(secrets?.authentication);
@@ -1534,13 +1551,14 @@ export async function startApp(
         reset: resets.inApp(shell, secrets?.authentication),
       });
       handleVoiceModelProtocol(voiceModel);
-      handleFrameProtocol({
+      frameHosts = {
         mounts: frameMounts,
         fonts: frameFontFiles,
         pictures: () => shell.pictures(),
         lib: frameLib,
         views: fileViews,
-      });
+      };
+      handleFrameProtocol(frameHosts);
       // A 5-minute setInterval fires once late after a sleep and then drifts,
       // which is exactly when a reading is most likely to be both wrong and
       // fixable. The shell owns this trigger because only the shell can see the
@@ -1548,6 +1566,7 @@ export async function startApp(
       // renderer's own `online` event, which already has a refresh channel.)
       powerMonitor.on("resume", () => shell.resumed());
       powerMonitor.on("suspend", () => shell.suspended());
+      followLock();
       if (windowless) {
         life.started(isDev);
         return;

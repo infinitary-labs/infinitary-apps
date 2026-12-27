@@ -25,6 +25,7 @@ Before that press, a card's menu asks the share service only whether it takes li
 Those two are the services of ours a person's work passes through, and neither can open what it keeps or forwards.
 When built-in Tailscale is turned on in Settings → Devices (off by default), Tailscale's log upload stays off (`ts_omit_logtail`), while Tailscale's coordination server learns the device's name, addresses and online times.
 A `/feedback` report is not a switch: the person reads it whole and publishes it themselves, as a public issue on Infinitary's own project (`docs/feedback.md`).
+Sharing a panel or runbook is not a switch either: the person reads every file and the listing on a card and publishes them with their click, under their own GitHub account (`docs/listing-share.md`).
 A phone's Report is not a switch either: the person sends one report of a model's words, as typed facts and never the words ("A report of a model's words" below).
 
 ### The policy: no personal data, no user content
@@ -145,7 +146,7 @@ Each Claude sign-in renewal leaves one line in `logs/claude-renewals.jsonl` in t
 Each failed try at a direct Mac copy's update leaves one line in `logs/update-failures.jsonl` in the app's data folder on that computer, newest 200 kept and never sent: typed facts, both versions and the error's own words with the updater's loopback address, any address's sign-in and query, the home folder, secrets and email addresses removed; a followed version's report to its home carries only the typed words (`docs/mac-installation.md`, "When an update does not go through").
 The voice log,
 `logs/voice.log` in the app's data folder on the computer that dictates,
-keeps where speech runs and the adapters and speech library providers that decided it,
+keeps where speech runs and the adapters, speech library providers and graphics card check that decided it,
 and each failure of the speech library,
 the voice helper's move to another graphics card,
 the voice helper or a transcription with its error's own words,
@@ -160,7 +161,7 @@ The published privacy policy should say this in the person's words (a gap those 
 ### The shared list
 
 The public list of shared panels and runbooks is one static file GitHub serves from this project's `registry` branch (`docs/public-ci.md`, "The registry").
-The first mate's computer asks for it once a day, and when a person adds from it or opens it (`docs/personal-panels.md`, "Adding a listed one").
+The first mate's computer asks for it once a day, and when a person opens it in Settings, Community, looks at an item there or adds from it (`docs/personal-panels.md`, "Adding a listed one").
 The request is a plain GET, the same from every install: no account, no sign-in, no identifier, no count and nothing of the search, whose words are matched on this computer.
 Its one header of the app's own is `User-Agent: infinitary`.
 GitHub sees the address it comes from; nothing reaches a service of ours, and no switch covers it.

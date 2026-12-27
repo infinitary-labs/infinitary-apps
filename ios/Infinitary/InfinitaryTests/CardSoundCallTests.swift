@@ -5,12 +5,14 @@ import XCTest
 
 /// A call with the first mate holds the phone's one sound session as play and record, with its microphone
 /// (`PhoneCallSound`). Setting it to playback for a card's sound clip would turn that microphone off, and ending it
-/// would stop the call's sound, so a clip touches the session only at a moment when no call is on.
+/// would stop the call's sound, so a clip touches the session only at a moment when no call is on (INF-17857).
 @MainActor final class CardSoundCallTests: XCTestCase {
     /// Every case of a call on or off at each moment a clip would touch the session: its start, a pause, playing on, its
     /// end, and a replay that is then stopped. The stand-in clock plays in place of the sound output, as on the phone check.
     func testAClipTouchesTheSoundSessionOnlyWhenNoCallIsOn() async throws {
-        let wav = Self.silence(seconds: 0.3)
+        // Longer than the two waits before the seek below can last together (`phoneRequestBudget` caps each at 400
+        // seconds), so even on a stalled simulator the clip never ends before the test seeks to its end.
+        let wav = Self.silence(seconds: 900)
         for calls in 0..<32 {
             let onCall = (0..<5).map { calls & (1 << $0) != 0 }
             let phone = Phone()
@@ -37,6 +39,7 @@ import XCTest
             await asked(2, ["take"])
 
             phone.onCall = onCall[3]
+            sound.seek(to: sound.length - 0.1)
             try await wait("The clip never ended, \(started)") { sound.state == .ended }
             await asked(3, ["let go"])
 

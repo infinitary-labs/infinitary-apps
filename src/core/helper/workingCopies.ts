@@ -21,7 +21,7 @@ import {
   type WorkOrderResponse,
   worktreesDirOf,
 } from "@shared/work";
-import type { BundledRef, ReadableRef } from "@shared/workCopies";
+import type { BundledRef, OwnEarlierAt, ReadableRef } from "@shared/workCopies";
 import type { LANDING_REFUSED_THERE } from "@shared/workCopyOrders";
 import { z } from "zod";
 import { checkKeptFile, refuseUnkeptWork } from "../computers/copies";
@@ -780,6 +780,8 @@ export class WorkingCopies {
     fileStats?: true,
     /** As the order's `countFrom` and `landed`: approved versions the line count leaves out, beside `builtOn`. */
     countFrom: readonly ApprovedVersion[] = [],
+    /** As the order's `ownEarlier`: batch versions' own earlier versions the line count counts. */
+    ownEarlier: readonly OwnEarlierAt[] = [],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const workspace = await this.workspaceOf(task);
     if (!workspace) throw new Error("The source task has no working copy here.");
@@ -822,6 +824,7 @@ export class WorkingCopies {
       [...countFrom, ...(from ? [{ head: from }] : [])],
       base,
       batchBases,
+      ownEarlier,
     );
     const commitsUnder = await this.workspace.commitsUnder(workspace.repoDir, head, base);
     const sinceRead = since ? await this.workspace.sinceRead(workspace.repoDir, since, head) : null;

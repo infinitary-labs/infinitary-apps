@@ -198,6 +198,21 @@ struct PhoneRecordRulesTests {
         #expect(newer.lanes.map(\.lane) == PhoneTaskTime.Lane.allCases)
     }
 
+    /// INF-17522: in Arabic the running turn's length was in Latin digits whatever the region, beside ages in the region's
+    /// own. Each length is in the digits the phone's region writes, as on the desktop: Egypt's Arabic ones and the
+    /// Emirates' Latin ones. The package's tests word them in English, so only the digits differ.
+    @Test func writesLengthsInTheRegionsDigits() {
+        let minute = 60_000.0
+        for (region, elapsed, checks) in [
+            ("ar_EG", ["٤٢s", "٣m ٠٥s", "١h ٠٧m"], "١h ٠٥m"),
+            ("ar_AE", ["42s", "3m 05s", "1h 07m"], "1h 05m"),
+        ] {
+            let locale = Locale(identifier: region)
+            #expect([42_000, 185_000, 67 * minute].map { PhoneRecord.elapsed($0, locale: locale) } == elapsed)
+            #expect(PhoneFormats.checksDuration(65 * minute, locale: locale) == checks)
+        }
+    }
+
     /// INF-14767: why a start could not begin is the computer's own words, as its Activity line for the same failure
     /// is, so the record's bar names the computer the phone shows where the reason says this computer. The board's row
     /// and the record's own read both decode with that computer's name (`PhoneWords.decoder`).
@@ -248,5 +263,23 @@ struct PhoneRecordRulesTests {
         let answering = try task(["updatedAt": updated + 60_000, "activity": "running"])
         #expect(PhoneRecord.browserLineRead(taken) != PhoneRecord.browserLineRead(answering))
         #expect(PhoneRecord.browserLineRead(taken) == PhoneRecord.browserLineRead(try task(["updatedAt": updated + 60_000])))
+    }
+
+    /// INF-17646's plan, part followup-priority: nobody asks the first mate to judge a normal filing, so its record
+    /// does not say they have yet to, as the Mac's does not (`RecordAttention`).
+    @Test func aFilingTheFirstMateOwesNoReadingSaysNothingOfTheirVerdict() throws {
+        let url = try #require(Bundle.module.url(forResource: "PhoneTaskRecord.generated", withExtension: "json", subdirectory: "Fixtures"))
+        let recorded = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let cases = try #require(recorded["cases"] as? [[String: Any]])
+        let row = try #require(cases.first { $0["name"] as? String == "a filing not yet started" }?["row"] as? [String: Any])
+        let task = { (patch: [String: Any]) throws -> PhoneTask in
+            try JSONDecoder().decode(PhoneTask.self, from: JSONSerialization.data(withJSONObject: row.merging(patch) { $1 }))
+        }
+        #expect(PhoneRecord.filingVerdict(try task(["crewFiling": ["state": "yours"]])) == nil)
+        #expect(PhoneRecord.filingVerdict(try task(["crewFiling": ["state": "unread"]])) == PhoneMessages.phoneRecordFirstMatePending())
+        // A filing carries no state once it starts, is stopped or is queued, and nobody owes it a reading then.
+        #expect(PhoneRecord.filingVerdict(try task(["status": "active"])) == nil)
+        let judged = try task(["crewFiling": ["state": "yours", "verdict": "Worth a look"], "filing": ["why": "The reef moved.", "originKey": "INF-2990", "verdict": "Worth a look"]])
+        #expect(PhoneRecord.filingVerdict(judged) == PhoneMessages.phoneRecordFirstMateVerdict(verdict: "Worth a look"))
     }
 }

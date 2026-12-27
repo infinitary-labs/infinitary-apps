@@ -225,7 +225,8 @@ Quando um lote cujas verificações foram aprovadas ainda não foi mesclado meia
 Enquanto um reparo está trabalhando ou uma correção aguarda sua aprovação, o painel **Lotes** mostra apenas o estado (com **Revisar a correção** ou **Abrir cartão** quando um cartão espera por você), e as ações manuais ficam em **Configurações → Projetos** em **Intervir você mesmo**.
 O painel diz o que está acontecendo, como **em reparo há 14 min** ou **precisa de você há 14 min**, quem tem o próximo passo e a última linha do relatório do reparo, e mostra sua barra de verificações só enquanto verificações estão rodando.
 Abaixo das mudanças em espera, uma linha conta quantas se encaixam no próximo lote, estão sendo reconstruídas, aguardam um reparo, aguardam outra mudança sobre a qual foram construídas (nomeada pela chave dela) ou ainda não foram verificadas, e nomeia a correção de um lote retido que espera ali, então os números somam as mudanças em espera.
-Essa linha também diz quantas estão em conflito com o branch para onde vai o seu trabalho ou foram alteradas desde que você as aprovou.
+Essa linha também diz quantas estão em conflito com outra mudança ou com o branch para onde vai o seu trabalho, não podem entrar como foram aprovadas, estão em teste agora ou foram alteradas desde que você as aprovou.
+O resultado de cada mudança aparece assim que o próprio teste dela termina e permanece até o teste seguinte terminar.
 Os números permanecem depois de um reinício e depois que um lote é mesclado: a linha então termina com há quanto tempo a verificação rodou, como **verificado há 8 min**, até uma nova substituí-la.
 Enquanto as verificações de um lote retido rodam de novo com a correção dele, essa linha conta as mudanças em espera contra a versão dessa execução, marcada **na execução antecipada**, e não pede a nenhuma mudança que se reconstrua até essa execução virar a versão do lote; sem essa execução, diz quantas aguardam o reparo do lote.
 Seu cartão de detalhes, pelo botão do cabeçalho do painel ou pela linha de um lote, que o abre nesse lote, lista cada verificação que falhou, a correção e as mudanças do lote, e como cada mudança em espera se encaixa no próximo lote, inclusive quando verificada contra o instantâneo de um lote retido sem misturar o trabalho em espera no reparo dele.
@@ -244,6 +245,11 @@ Se nenhuma diretriz decidir, vale a configuração do projeto.
 Seu imediato também pode definir que uma tarefa seja mesclada sozinha ao começar, quando uma das suas diretrizes cita esse tipo de trabalho, como a correção de um lote parado; o cartão de mesclagem dela ainda espera o seu clique quando essa diretriz diz para perguntar sobre a mudança, as avaliações de risco dela não atendem essa diretriz ou o modelo de decisão não tem uma leitura clara dessa diretriz; depois que o cartão aparece, uma mudança posterior nessa diretriz não interrompe a mesclagem.
 Se você adicionar ou mudar uma diretriz enquanto uma mesclagem aprovada por uma delas ainda espera, o modelo lê de novo essa mesma versão: a mesclagem segue se uma diretriz ainda a permitir e, se não, espera por você, e a tarefa diz qual diretriz mudou.
 Desligue-o, e o trabalho que passa nas verificações pode ser mesclado sem perguntar a você.
+
+**Mostrar uma nota quando o trabalho é mesclado por conta própria** fica ligado em todo projeto.
+Ligado, o trabalho mesclado sem o seu clique deixa uma nota sobre o que mudou.
+Desligado, não deixa nenhuma: a mesclagem aparece em **Atividade**, e o registro da tarefa guarda a nota.
+O que falha ou precisa de você continua chegando como cartão, assim como uma nota que o tripulante diz que você precisa ler.
 
 **Mesclagens precisam de revisão** liga sozinho quando as regras do projeto, ou a primeira solicitação de pull dele, mostram que uma mesclagem espera a revisão de uma pessoa, e você também pode ligar ou desligar.
 Enquanto está ligado, cada solicitação de pull abre como rascunho, e **Enviar para revisão** no cartão dela a marca como pronta para revisão.

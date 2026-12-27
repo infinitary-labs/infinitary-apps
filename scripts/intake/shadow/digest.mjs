@@ -67,6 +67,7 @@ function checkPull(pull) {
     runsFailed: list(pull.runsFailed ?? [], "pull.runsFailed", int),
     failedCheckNote: text(pull.failedCheckNote ?? null, "pull.failedCheckNote", 300, { nullable: true }),
     closes: list(pull.closes ?? [], "pull.closes", int),
+    conflicts: pull.conflicts == null ? null : bool(pull.conflicts, "pull.conflicts"),
     maintainerCanModify: bool(pull.maintainerCanModify, "pull.maintainerCanModify"),
     strategy: text(pull.strategy ?? "", "pull.strategy"),
   };

@@ -27,6 +27,13 @@ const give = {
   connection: "Notes",
   variable: "NOTES_KEY",
 };
+const placed = {
+  give: "search-key",
+  secret: "s-4f2a",
+  place: "web-search",
+  connection: "Brave Search",
+  variable: "API key",
+};
 
 const CASES: WordsCases<CrewmateOtherWakeKind> = {
   "review-handoff": [
@@ -181,25 +188,25 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       name: "a give the connection holds",
       wake: { facts: { kind: "secrets-give-ended", ended: { ...give, state: "given" } } },
       words:
-        "[fm-op] Your give of a secret to a connection notes-key: Notes started with reference s-4f2a in NOTES_KEY and uses it at every start. Use the connection's actions as usual; you never receive the value.",
+        "[fm-op] Your give of a secret notes-key: Notes started with reference s-4f2a in NOTES_KEY and uses it at every start. Use the connection's actions as usual; you never receive the value.",
     },
     {
       name: "a give the captain did not allow",
       wake: { facts: { kind: "secrets-give-ended", ended: { ...give, state: "not-given" } } },
       words:
-        "[fm-op] Your give of a secret to a connection notes-key: the captain chose Not now. Nothing was given, and the connection is as it was. Do not ask again unless the captain says to; say in your answer or report that the work still needs it.",
+        "[fm-op] Your give of a secret notes-key: the captain chose Not now. Nothing was given, and what it was for is as it was. Do not ask again unless the captain says to; say in your answer or report that the work still needs it.",
     },
     {
       name: "a give whose program did not start with it",
       wake: { facts: { kind: "secrets-give-ended", ended: { ...give, state: "failed" } } },
       words:
-        "[fm-op] Your give of a secret to a connection notes-key: the captain allowed it, but Notes did not start and answer with reference s-4f2a, or it changed first. Nothing was given, and the connection is as it was. Check the variable's name, the program and which secret it needs before asking again with a new id.",
+        "[fm-op] Your give of a secret notes-key: the captain allowed it, but Notes did not start and answer with reference s-4f2a, or it changed first. Nothing was given, and what it was for is as it was. Check the variable's name, the program and which secret it needs before asking again with a new id.",
     },
     {
       name: "a give whose card went out of date",
       wake: { facts: { kind: "secrets-give-ended", ended: { ...give, state: "changed" } } },
       words:
-        "[fm-op] Your give of a secret to a connection notes-key: the secret, the connection or what is allowed on it changed while the card waited. Nothing was given, and the connection is as it was. If the work still needs it, ask again with a new id.",
+        "[fm-op] Your give of a secret notes-key: the secret, where it was going or what is allowed there changed while the card waited. Nothing was given, and what it was for is as it was. If the work still needs it, ask again with a new id.",
     },
     {
       name: "a give a restart withdrew",
@@ -207,7 +214,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         facts: { kind: "secrets-give-ended", ended: { give: "notes-key", state: "withdrawn" } },
       },
       words:
-        "[fm-op] Your give of a secret to a connection notes-key ended before the captain answered. Nothing was given, and the connection is as it was. If the work still needs it, ask again with a new id.",
+        "[fm-op] Your give of a secret notes-key ended before the captain answered. Nothing was given, and what it was for is as it was. If the work still needs it, ask again with a new id.",
     },
     {
       name: "a give the app's close cut off",
@@ -215,7 +222,26 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         facts: { kind: "secrets-give-ended", ended: { give: "notes-key", state: "unknown" } },
       },
       words:
-        "[fm-op] Your give of a secret to a connection notes-key: the app closed while the connection was starting with it, so the outcome is unknown. Read the connection's state before asking again.",
+        "[fm-op] Your give of a secret notes-key: the app closed while where it was going was starting with it, so the outcome is unknown. Read its state before asking again.",
+    },
+    // INF-17634: the other key fields name the service and its field, never a program or a variable.
+    {
+      name: "a give a service holds",
+      wake: { facts: { kind: "secrets-give-ended", ended: { ...placed, state: "given" } } },
+      words:
+        "[fm-op] Your give of a secret search-key: Brave Search took reference s-4f2a as its API key and uses it with no further question. You never receive the value.",
+    },
+    {
+      name: "a give a service refused",
+      wake: { facts: { kind: "secrets-give-ended", ended: { ...placed, state: "failed" } } },
+      words:
+        "[fm-op] Your give of a secret search-key: the captain allowed it, but Brave Search did not take reference s-4f2a as its API key: the service refused it or could not be reached, or something changed first. Nothing was given, and what it was for is as it was. Check which secret it needs and the settings you named before asking again with a new id.",
+    },
+    {
+      name: "a give the app's close cut off at a service",
+      wake: { facts: { kind: "secrets-give-ended", ended: { ...placed, state: "unknown" } } },
+      words:
+        "[fm-op] Your give of a secret search-key: the app closed while Brave Search was trying it, so the outcome is unknown. Read its state before asking again.",
     },
   ],
   "secrets-bring-ended": [
@@ -626,6 +652,59 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
       },
       words:
         "The captain pressed Critique on your plan card card-9c09d82d, and an independent critic read it, without your session. It read an earlier version than the card shows now; weigh each finding against the current plan. It found the plan's direction and shape sound and raised nothing. The card already says so; leave it as it is unless you see something yourself.",
+    },
+  ],
+  "review-advice": [
+    {
+      name: "advice goes to the reviewer once, with the captain's press words and a new option",
+      wake: {
+        facts: {
+          kind: "review-advice",
+          task: { id: TASK.id, key: "INF-2761", title: TASK.title },
+          cardId: "card-7d10a4be",
+          earlier: false,
+          questions: [
+            {
+              question: "retry-limit",
+              correct: "partly",
+              evidence:
+                "src/upload.ts:41 retries without a limit, but only while the window is open.",
+              pick: "five",
+              new_options: [
+                { id: "stop-on-close", label: "Stop when the window closes", size: "small" },
+              ],
+              why: "Five tries fit the upload limit.",
+            },
+          ],
+          model: "Grok 5 Heavy",
+          words: "Is there a smaller way?",
+        },
+      },
+      words:
+        "The captain pressed Advise on your Review finding card card-7d10a4be, and an independent advisor on Grok 5 Heavy read it and the change, without your session. Their words with the press, verbatim: \"Is there a smaller way?\". Its advice, by each question's control name:\n- retry-limit: is the finding correct? partly. Evidence: src/upload.ts:41 retries without a limit, but only while the window is open. It would pick five: Five tries fit the upload limit. New option stop-on-close: Stop when the window closes (small).\n\nWeigh each point yourself against the change you read and the captain's words; you hear this advice once and nothing reads your answer but the captain. Where you agree that another option is better, move data-inf-recommended to it and rewrite your pick line. Where you agree that a new option belongs, add it to the question with its rough size and its row in the tradeoff table. Where you agree that the finding is wrong, take its question off the card and list it under Settled without asking you, with what was found and why it does not hold. Where you disagree, keep the question as it is and say why in one sentence under it.\nThen revise the same card with emit_card, under the same id, and add one folded section, <details><summary>Advice from Grok 5 Heavy</summary>, holding each point in the advisor's own words with what you did about it. If no question is left, revise it into a note with no actions that says which findings you withdrew and why, and report a new review record at your assigned head without them. Otherwise report without a new review record once the card is revised, then stay idle.",
+    },
+    {
+      name: "advice on an earlier version that finds the finding wrong",
+      wake: {
+        facts: {
+          kind: "review-advice",
+          task: { id: TASK.id, key: "INF-2761", title: TASK.title },
+          cardId: "card-7d10a4be",
+          earlier: true,
+          questions: [
+            {
+              question: "retry-limit",
+              correct: "no",
+              evidence: "src/upload.ts:52 already stops after three tries.",
+              pick: "keep",
+              new_options: [],
+              why: "The code already does what the finding asks.",
+            },
+          ],
+        },
+      },
+      words:
+        "The captain pressed Advise on your Review finding card card-7d10a4be, and an independent advisor read it and the change, without your session. It read an earlier version than the card shows now; weigh each point against the current card. Its advice, by each question's control name:\n- retry-limit: is the finding correct? no. Evidence: src/upload.ts:52 already stops after three tries. It would pick keep: The code already does what the finding asks.\n\nWeigh each point yourself against the change you read and the captain's words; you hear this advice once and nothing reads your answer but the captain. Where you agree that another option is better, move data-inf-recommended to it and rewrite your pick line. Where you agree that a new option belongs, add it to the question with its rough size and its row in the tradeoff table. Where you agree that the finding is wrong, take its question off the card and list it under Settled without asking you, with what was found and why it does not hold. Where you disagree, keep the question as it is and say why in one sentence under it.\nThen revise the same card with emit_card, under the same id, and add one folded section, <details><summary>Advice</summary>, holding each point in the advisor's own words with what you did about it. If no question is left, revise it into a note with no actions that says which findings you withdrew and why, and report a new review record at your assigned head without them. Otherwise report without a new review record once the card is revised, then stay idle.",
     },
   ],
   "task-override-changed": [
@@ -1084,7 +1163,7 @@ const CASES: WordsCases<CrewmateOtherWakeKind> = {
         },
       },
       words:
-        "Your conversation has restarted: your task moved to Builder, where your working copy, your evidence, your card bodies and your handed files were moved with it, in the folders your instructions name now. Paths in your earlier messages and your brief name the folders on the computer it left, so use the ones your instructions name now. What stays on the computer where your first mate lives: the files in your temporary folder and anything else you wrote in your task's folder outside the folders that moved, which the first mate can hand you if you need one; the stops you registered there, which run at your task's close; the jobs the captain asked you to keep, which keep running there; any Allow for this task the captain gave a program there, which covers runs there only, so a run where you are now asks again; the stopped page and the sites your task browser was signed in to there, which the browser where you are now does not have. What ended on the computer where your first mate lives when your task left it: files git ignores that the move was not asked to keep, which went with the old working copy. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done.\n\nThe message that brought you back follows.",
+        "Your conversation has restarted: your task moved to Builder, where your working copy, your evidence, your card bodies and your handed files were moved with it, in the folders your instructions name now. Paths in your earlier messages and your brief name the folders on the computer it left, so use the ones your instructions name now. What stays on the computer where your first mate lives: the files in your temporary folder and anything else you wrote in your task's folder outside the folders that moved, which the first mate can hand you if you need one; the files of a share you drafted, which stay on the first mate's computer, where its card's click still publishes them, though following or drafting one needs this task there; the stops you registered there, which run at your task's close; the jobs the captain asked you to keep, which keep running there; any Allow for this task the captain gave a program there, which covers runs there only, so a run where you are now asks again; the stopped page and the sites your task browser was signed in to there, which the browser where you are now does not have. What ended on the computer where your first mate lives when your task left it: files git ignores that the move was not asked to keep, which went with the old working copy. Your earlier conversation is not in this one.\n\nYou are continuing your task, not starting it. What you committed and changed is in your working copy, and your reports, your last card and your brief are on your task's record: read it with tasks (key INF-2696) before you act, and do not redo work it shows done.\n\nThe message that brought you back follows.",
     },
     {
       name: "a task moved off a computer out of reach",

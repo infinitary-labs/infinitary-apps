@@ -225,7 +225,8 @@ Quand un lot dont les vérifications ont réussi n’est toujours pas fusionné 
 Pendant qu’une réparation travaille ou qu’un correctif attend votre approbation, le panneau **Lots** affiche seulement l’état (avec **Examiner le correctif** ou **Ouvrir sa carte** quand une carte vous attend), et les actions manuelles restent dans **Réglages → Projets** sous **Intervenir vous-même**.
 Le panneau dit ce qui se passe, comme **en réparation depuis 14 min** ou **vous attend depuis 14 min**, qui a la prochaine étape et la dernière ligne du compte rendu de la réparation, et n’affiche sa barre de vérifications que pendant que des vérifications tournent.
 Sous les modifications en attente, une ligne compte combien sont prêtes pour le prochain lot, en reconstruction, en attente d’une réparation, en attente d’une autre modification sur laquelle elles sont construites (nommée par sa clé) ou pas encore vérifiées, et nomme le correctif d’un lot retenu qui y attend, de sorte que les nombres font le total des modifications en attente.
-Cette ligne dit aussi combien sont en conflit avec la branche où va votre travail, ou modifiées depuis que vous les avez approuvées.
+Cette ligne dit aussi combien sont en conflit avec une autre modification ou avec la branche où va votre travail, ne peuvent pas être intégrées telles qu’approuvées, sont en cours d’essai, ou modifiées depuis que vous les avez approuvées.
+Le résultat de chaque modification s’affiche dès que son propre essai se termine, et reste jusqu’à la fin de son essai suivant.
 Les nombres restent après un redémarrage et après la fusion d’un lot : la ligne se termine alors par l’ancienneté de la vérification, comme **vérifié il y a 8 min**, jusqu’à ce qu’une nouvelle la remplace.
 Pendant que les vérifications d’un lot retenu tournent à nouveau avec son correctif, cette ligne compte les modifications en attente sur la version de cette exécution, marquée **sur exécution anticipée**, et ne demande à aucune modification de se reconstruire avant que cette exécution devienne la version du lot ; sans une telle exécution, elle dit combien attendent la réparation du lot.
 Sa carte de détails, depuis le bouton d’en-tête du panneau ou la ligne d’un lot, qui l’ouvre sur ce lot, liste chaque vérification échouée, le correctif et les modifications du lot, et comment chaque modification en attente s’accorde avec le prochain lot, y compris lorsqu’elle est vérifiée sur l’instantané d’un lot retenu sans mêler le travail en attente à sa réparation.
@@ -244,6 +245,11 @@ Si aucune directive ne tranche, le réglage du projet s’applique.
 Votre second peut aussi régler une tâche pour qu’elle fusionne d’elle-même dès son démarrage, quand une de vos directives cite ce type de travail, comme le correctif d’un lot bloqué ; sa carte de fusion attend quand même votre clic quand cette directive dit de demander pour ce changement, que ses notes de risque ne respectent pas cette directive, ou que le modèle de décision n’a pas de lecture claire de cette directive ; une fois la carte affichée, un changement ultérieur de cette directive n’arrête pas la fusion.
 Si vous ajoutez ou modifiez une directive pendant qu’une fusion approuvée par l’une d’elles attend encore, le modèle relit cette même version : la fusion continue si une directive l’autorise toujours, sinon elle vous attend, et la tâche indique quelle directive a changé.
 Désactivez-le, et le travail qui réussit les vérifications peut fusionner sans vous demander.
+
+**Afficher une note quand un travail fusionne seul** est activé pour chaque projet.
+Activé, un travail qui fusionne sans votre clic vous laisse une note sur ce qui a changé.
+Désactivé, il n’en laisse aucune : la fusion apparaît dans **Activité**, et l’historique de sa tâche garde la note.
+Ce qui échoue ou a besoin de vous arrive toujours en carte, tout comme une note que l’équipier vous demande de lire.
 
 **Les fusions demandent une revue** s’active d’elle-même quand les règles du projet, ou sa première demande de tirage, montrent qu’une fusion attend la revue d’une personne, et vous pouvez aussi l’activer ou la désactiver vous-même.
 Tant qu’elle est activée, chaque demande de tirage s’ouvre en brouillon, et **Envoyer en revue** sur sa carte la marque comme prête pour la revue.

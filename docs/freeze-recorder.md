@@ -376,8 +376,9 @@ The same runner times it (`StepRunner`, `CoreServices.step`), so its stalls are 
   that turn's end reads them instead.
   Then it delivers what it queued, such as the one retry for a message left without an answer, so that does not wait for the minute's tick.
 - `message:<channel>`, tallied: every message on the app's connections, a window's, a phone's or another computer's, as the core's dispatcher starts answering it; a request queued behind others runs its handler later as `handler:<channel>`, tallied too.
+- `watch-rounds`: the look at the run and check watches every 30 seconds between the minute's passes (`CrewWatch.pollRounds`; `docs/forge.md`, "The pace of the watches").
 - `settle-facts` and `held-recheck`:
-  the check watch's work once its reads came back,
+  the watches' work once a look's reads came back, the minute pass's or a `watch-rounds` look's,
   `held-recheck` also the card stack's look at its held cards after a record change (`CardService.recheckAfterChange`),
   and `evidence-record`,
   a check reading's record writes (`ChangeChecks.readWatched`),
@@ -392,6 +393,8 @@ The same runner times it (`StepRunner`, `CoreServices.step`), so its stalls are 
   a key read's row,
   built once the task was read ahead (`docs/task-record.md`,
   "What a by-key read reads ahead"),
+  each turn of a `timeline` field's read (`docs/task-record.md`,
+  "The unified timeline"),
   a list's rows,
   built once the record's thread answers its page,
   and a review window page's rows,
@@ -405,6 +408,43 @@ The same runner times it (`StepRunner`, `CoreServices.step`), so its stalls are 
 
 INF-10149 found half of an alpha run's stall time in no step and its most frequent board push traced only by elimination, which is why these timers run as steps and each presentation invalidation names its source.
 Other timers, such as the personal workspace's poll and the resource feed's idle disk reading, run in no step, and a stall's `ran` shows how much time that leaves.
+
+## Waiting to collect an ended program
+
+Whoever starts a program also collects it from the system once it ends, and on a Mac that can wait.
+The Mac tells the app that a program is ending before the program can be collected.
+Node's libuv then asks for it with a `waitpid` that returns only once it can be.
+In between, the ending program still has to finish, which took up to half a second on a busy Mac.
+The asking happens on the thread that started the program, so when that is the main thread the whole app waits with it.
+On Linux, libuv asks without waiting.
+
+Such a stall's call path is `ChildProcess._handle.onexit` alone, and its `cpuMs` is a few milliseconds however long it was.
+INF-19722 read the app's ending programs beside this record: through most or all of such a stall, one git was still ending.
+
+So the programs the app runs many times a minute start on a thread of their own (`src/core/programThread.ts`).
+It does nothing else, and the main thread hears each program's end as a message:
+
+- every git the app runs and reads once it ended, except one whose caller asks for its process number as it starts (`onStart`);
+- the readings of open files, processes and this computer's hardware and memory: `lsof`, `ps`, `top`, `pgrep`, `ioreg`, `sysctl` and `vm_stat`.
+
+A slow collection there delays the answers of the other programs on that thread, never the window.
+That thread also makes the system call that starts each program, which held the main thread about 0.8 ms for each git.
+
+Two kinds of program still start on the main thread, so the wait stays possible there:
+
+- One that talks both ways while it runs, or whose process number its caller needs at once.
+  These are the model clients, crew background commands, hooks and links to other computers.
+  The folder watch and the git that streams a project or a large file are here too.
+- One that runs once in a while, such as a version check or an installer.
+
+INF-19722 measured what that leaves, over 24 minutes on a busy Mac where the main thread still ran everything.
+Of about 44,000 programs it could name, 42,000 were gits: 240 took 50 ms or more to finish ending, the slowest 502 ms.
+About 90 were of the two kinds above, and the slowest of those took 24 ms, so none reached the recorder's 50 ms line.
+About 2,800 more ended too fast to be named.
+
+It then ran the code from before and after side by side for 11 minutes on that Mac, each starting 33 programs a second under a recorder of its own.
+The old code froze 11 times, 1.2 seconds in all, and 8 of those were this wait, 475 ms at worst; the new code never froze.
+Both readings leave out 46 seconds in which a test script had filled the Mac's process limit.
 
 ## The system's memory
 
@@ -548,6 +588,7 @@ It fails, naming the call path, on any recorded stall of 250 ms or more of the m
 It grades processor time, never wall time, so a busy test computer that stretches a stall does not fail it.
 A slower processor does spend more processor time on the same work: GitHub's three-processor Mac spent about twice the project Mac's, and reached the line on about one batch run in three with no app change, so the full Mac check runs this journey on the project's Mac, and an outside pull request's run, which reaches none of the project's Macs, leaves it to the batch its merge click puts it in (`PROJECT_MAC_JOURNEYS`, `docs/testing.md`, "E2E scheduling and launch diagnostics").
 Every run prints and annotates its busiest stall, so a change that brings the app nearer the line shows before it crosses it.
+Its words, and a failure's, name the step the stall fell in, what set that step off and the speed probe around it, so a reader tells a slower test computer from more work.
 It also prints how many stalls the recorder named and how long their call paths took to arrive once asked for.
 That time counts the wait until the main thread next ran JavaScript as well as the read, so a long built-in call or a wait shows there as a long time the read itself did not cost.
 The journey chooser selects it for every change that edits the recorder or the main process's own start and clock, and for other main-process changes only through its ordinary rules (`docs/testing.md`, "Journeys on the pull request", rule 11; INF-2486).

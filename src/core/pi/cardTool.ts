@@ -327,6 +327,11 @@ export type EmittedCard = {
   /** The independent review whose findings the first mate relays; host validates reviewOf. */
   reviewTaskId?: string;
   /**
+   * The revision of someone else's card the write read (docs/card-threads.md, "Shared cards"):
+   * without it, the write is a line on that card's thread alone.
+   */
+  expectedRevision?: string;
+  /**
    * The tasks the card mentions, by id or key (INF-2714): the host links
    * each one's record to the card's own record as related. The card stays
    * the first mate's own. Only the Firstmate's schema carries it.
@@ -386,7 +391,7 @@ export type EmittedCard = {
     signIn?: true;
   };
   /** Bind the shown ordinary action to a recorded validation request. */
-  validationDecision?: { request: string; action: string; gaps?: string[] };
+  validationDecision?: { request: string; action: string; gaps?: string[]; checks?: string[] };
   /** The ordinary action whose click the app keeps as the captain's yes, and what it covers (`allows`). */
   allows?: { action: string; covers: string; gate?: string };
   /** The standing yes a kept write's card offers beside its send, and the direction's words (`standing`). */
@@ -846,7 +851,7 @@ type EmitCardParams = Omit<Static<typeof crewmateCardParams>, "actions" | "risk"
   review_task_id?: string;
   related?: string[];
   browser_button?: string;
-  validation_request?: { request: string; action: string; gaps?: string[] };
+  validation_request?: { request: string; action: string; gaps?: string[]; checks?: string[] };
   allows?: { action: string; covers: string; gate?: string };
   standing?: { covers: string };
   browser_handoff?: { site: string; reason: string; after: string; saved_failed?: boolean };
@@ -950,7 +955,7 @@ export function cardReadsOf(
  * missed it on every two-part card; emit_card refuses a careful question
  * written in the body all the same (`carefulAskRefusal`).
  */
-const PLAN_PARTS_DESCRIPTION = `Only on an answer task's plan card: the tasks its approval files, each {id (kebab-case), title (at most ${TASK_TITLE_MAX} characters), short_title (its name in at most ${SHORT_TITLE_WORDS} words and ${SHORT_TITLE_MAX} characters, in the title's language), goal (at most ${servedNumber(PLAN_PART_GOAL_MAX)} characters), repo? (project name, the plan's own when absent), kind (what it delivers: implement, fix or chore ships a change through its project's delivery; research, reproduce, retrieval or plan, a read-only plan of its own, finds something out, changes nothing and opens no pull request), when? {question, values}: filed only when the captain's answer holds one, review? (why you recommend a careful review of it), needs: [{on: a part id, step id or task key, moment: approved (default: it needs that work's code, files or output) or merged (only when something outside its working copy must see that work merged or released), why: what must see it, required with merged}], [] when none, waits_for?: {integration, event, filter?, why: a few words read after Waiting for, such as the runtime library's 1.8.0 release}: an outside event as an Automation rule names it, such as another project's release, which the part also waits for, moment?: tag with moment_tag?: a tag name expression, such as ^v[0-9], as update_task sets them: it starts only once a tag, matching moment_tag when given, holds the work it needs merged}. A step's prerequisites may name part ids. The app draws a careful review tick on each change part's row, one part included, ticked for a part with a review; an answer part takes no review and no merged need on it; the body asks no careful question.`;
+const PLAN_PARTS_DESCRIPTION = `Only on an answer task's plan card: the tasks its approval files, each {id (kebab-case), title (at most ${TASK_TITLE_MAX} characters), short_title (its name in at most ${SHORT_TITLE_WORDS} words and ${SHORT_TITLE_MAX} characters, in the title's language), goal (at most ${servedNumber(PLAN_PART_GOAL_MAX)} characters), repo? (project name, the plan's own when absent), kind (implement, fix or chore ships a change through its project's delivery; research, reproduce, retrieval or plan finds something out read-only and opens no pull request), when? {question, values}: filed only when the captain's answer holds one, review? (why you recommend a careful review of it), needs: [{on: a part id, step id or task key, moment: approved (default: it needs that work's code, files or output) or merged (only when something outside its working copy must see that work merged or released), why: what must see it, required with merged}], [] when none, waits_for?: {integration, event, filter?, why: a few words read after Waiting for, such as the runtime library's 1.8.0 release}: an outside event the part also waits for, as an Automation rule names it, moment?: tag with moment_tag?: a tag name expression, such as ^v[0-9]: it starts only once a tag, matching moment_tag when given, holds the work it needs merged}. A step's prerequisites may name part ids. The app draws a careful review tick on each change part's row, one part included, ticked for a part with a review; an answer part takes no review and no merged need on it; the body asks no careful question.`;
 
 function crewmateCardParamsFor(mode?: AppToolWordsMode) {
   return Type.Object({
@@ -1008,6 +1013,13 @@ function crewmateCardParamsFor(mode?: AppToolWordsMode) {
           gaps: Type.Optional(
             Type.Array(Type.String(), {
               description: "Other gaps of this version, on one checklist.",
+            }),
+          ),
+          checks: Type.Optional(
+            Type.Array(Type.String(), {
+              description:
+                // i18n-exempt: served only to the crewmate as its card tool's schema
+                "Other check requests, on one list with request; the card's words name only the checks listed.",
             }),
           ),
         },

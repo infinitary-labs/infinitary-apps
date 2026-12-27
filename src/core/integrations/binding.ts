@@ -13,6 +13,7 @@ import type { McpServerFacts } from "@shared/mcpPolicy";
 import type { PanelIntegrationUse } from "@shared/personal/contracts";
 import type { IntegrationScope } from "@shared/writeAsk";
 import type { z } from "zod";
+import type { GivenKey, KeyPlace, KeyPlaceRefused, KeyPlaceTarget } from "../secrets/keyPlaces";
 import type { HostReading } from "./answerWatch";
 
 /**
@@ -409,6 +410,26 @@ export type IntegrationKeyGiven = {
   keep: (label: string) => Promise<string | undefined>;
 };
 
+/**
+ * A binding's own key field (docs/secrets.md, "The other places a key goes"):
+ * `KeyHandOver` finds the saved connection a give names, holds a new one's id
+ * while it is added, and registers the field with Secrets.
+ */
+export type IntegrationKeyField = Pick<KeyPlace, "id" | "takes" | "settings" | "replaced"> & {
+  /** What a give would set: the connection `id` names, or a new one. */
+  target: (
+    id: string | undefined,
+    settings: Record<string, string>,
+  ) => Promise<IntegrationKeyTarget | KeyPlaceRefused>;
+  /** The id of each connection, or set-up not yet signed in, holding any of these copies. */
+  holding: (refs: readonly string[]) => string[];
+};
+
+export type IntegrationKeyTarget = Omit<KeyPlaceTarget, "give"> & {
+  /** `claim` holds a new connection's id, as `add`'s does. */
+  give: (key: GivenKey, claim: (id: string) => boolean) => Promise<void>;
+};
+
 export type IntegrationKeyPlace =
   | {
       /** Which program runs, as the line writes it: no key's word, and PATH's, which decides where the program is found. */
@@ -561,6 +582,8 @@ export type IntegrationBinding = {
     key: IntegrationKeyGiven,
     commit: (save: () => void) => void,
   ) => Promise<void>;
+  /** A key field of the binding's own that a kept secret can be given to. */
+  keyField?: IntegrationKeyField;
   /** Forget the connection's sign-in, and tell the place to forget it where it can. */
   remove: (id: string) => void | Promise<void>;
   /** Refresh action facts before the service checks a grant (MCP can change tools). */

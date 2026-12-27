@@ -145,6 +145,13 @@ Chaque fenêtre a besoin d’un `id` et d’un `left_percent` de 0 à 100 ; `res
 Les id `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` et `monthly` gardent leur sens habituel, et tout autre id compte pour le compte entier.
 Quand la commande échoue ou affiche autre chose, la ligne garde sa dernière lecture avec son âge, jamais un zéro.
 
+### Claude Code derrière un proxy d’entreprise {#claude-code-behind-a-company-proxy}
+
+Quand votre propre fichier de réglages de Claude Code, `~/.claude/settings.json`, définit un proxy ou une autorité de certification sous `env`, le travail qu’Infinitary exécute avec Claude les utilise aussi.
+Infinitary lit `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` et `NODE_EXTRA_CA_CERTS`, et un changement s’applique au prochain démarrage de Claude.
+Chaque ordinateur qui exécute du travail utilise le fichier de réglages présent sur cet ordinateur.
+Les requêtes d’Infinitary lui-même, comme certaines lectures de l’allocation, ne passent pas par ce proxy.
+
 ## Amazon Bedrock via votre organisation {#amazon-bedrock-through-your-organization}
 
 Quand vous ajoutez Amazon Bedrock, Infinitary demande où ses requêtes doivent aller : **Directement à AWS** ou **L’adresse de mon organisation**.
@@ -406,6 +413,7 @@ Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
 Sous la liste, **Ajouter un service de recherche** propose **Brave Search** et **Exa avec votre clé**, pour un service de recherche que vous payez avec votre propre clé d’API.
 Choisissez-en un, collez sa clé d’API et choisissez **Ajouter** ; le champ n’affiche jamais la clé, et Échap annule.
 Infinitary garde la clé dans [Secrets](/fr/secrets/) et ne l’envoie qu’à ce service, avec chaque recherche.
+Si la clé est déjà dans Secrets, demandez plutôt à votre second de [la donner au service](/fr/secrets/#when-another-service-needs-one).
 Le service apparaît alors dans la liste après vos forfaits et avant Exa Free, avec son propre interrupteur.
 Si le service refuse votre clé, sa ligne le dit : retirez le service, puis ajoutez-le de nouveau avec une clé qui fonctionne.
 Pour retirer un service, choisissez **Retirer** sur sa ligne, puis **Retirer le service** ; Infinitary oublie sa clé.
@@ -426,6 +434,21 @@ Les forfaits Free de Codex ne créent pas d’images, et une fois l’allocation
 Votre équipage ne crée des images Grok que tant que la jauge Grok affiche des crédits partagés restants.
 Désactivez un interrupteur et votre équipage ne crée plus d’images avec lui.
 Tab atteint chaque interrupteur, et Espace l’active ou le désactive.
+
+## Génération de vidéos {#video-generation}
+
+Sous **Intelligence**, après **Génération d’images**, **Génération de vidéos** permet à votre équipage de créer de courtes vidéos avec Grok Imagine de xAI grâce à votre abonnement Grok.
+Elle s’affiche tant qu’un abonnement Grok est connecté, sur l’ordinateur où vit votre second ou sur un ordinateur qui exécute votre travail ; une clé d’API Grok ne crée jamais de vidéos.
+
+Elle est activée au départ.
+Un équipier ne crée une vidéo que quand son travail en demande une, comme un clip de lancement ou un arrière-plan animé, et l’enregistre comme un nouveau MP4 dans sa copie de travail ou le dossier de sa tâche, jamais par-dessus un fichier.
+Une vidéo dure de 1 à 15 secondes : 6 secondes en 720p sans son, sauf si le travail demande autre chose.
+**Modèle** choisit avec quoi chaque vidéo est créée, et chaque choix affiche le prix de xAI par seconde.
+Les vidéos comptent sur votre allocation Grok et en consomment bien plus que les images.
+Votre équipage ne commence une vidéo que tant que la jauge Grok affiche au moins 10 % restants, et n’en crée qu’une à la fois par abonnement.
+Un équipier qui travaille sur un autre de vos ordinateurs y crée ses vidéos, avec l’abonnement Grok connecté sur cet ordinateur.
+Désactivez l’interrupteur et votre équipage ne crée plus de vidéos.
+Tab atteint l’interrupteur et le modèle, et Espace active ou désactive l’interrupteur.
 
 ## Longues conversations {#long-conversations}
 

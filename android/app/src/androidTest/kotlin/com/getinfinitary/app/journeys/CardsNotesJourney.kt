@@ -20,10 +20,12 @@ import org.junit.runner.RunWith
  * as-is, or add a comment along with it. then i can queue multiple things before a final send", and "when i only
  * annotated a range of text, it should be only the range of text that gets highlighted"; INF-3746's "keeping the focused
  * text input in viewport not scrolled away"; INF-4353, Annotate on a card the pager moved to; and "after the "point at"
- * annotation selects an element, we should deactivate annotation".
+ * annotation selects an element, we should deactivate annotation"; and INF-19245's "selecting some text in a card and then
+ * press annotate no longer works - doesn't do anything", on words in a boxed row.
  *
- * Data: a first mate card whose body holds two paragraphs and a list, behind a card shown ahead of it. Completion: the
- * pager moves to the notes card, and words long-pressed there open the note editor from the selection's Annotate; Point
+ * Data: a first mate card whose body holds two paragraphs, a list, a boxed row and a fold, behind a card shown ahead of
+ * it. Completion: the pager moves to the notes card, and words long-pressed there open the note editor from the
+ * selection's Annotate; words long-pressed in the boxed row and in the fold's title each open it naming them; Point
  * at, then a tap on the first paragraph, opens the note editor under it inside the card, which stays whole in view above
  * the keyboard and queues one note with a comment, and Point at is off once it picked; words long-pressed in the second
  * paragraph open it again and it queues as-is; on its side the editor's comment stays in view too; the field counts two
@@ -53,6 +55,15 @@ class CardsNotesJourney : Journey() {
         picture("0-annotate-after-paging")
         tap(By.res("note-cancel"))
         assertTrue("Cancel leaves the note editor up\n${dump()}", waitForGone(By.res("note-editor")))
+
+        for ((outside, name) in listOf(fixture.getString("row") to "0a-annotate-a-boxed-row", fixture.getString("fold") to "0b-annotate-a-fold-title")) {
+            annotate(outside)
+            val named = requireVisible(By.res("note-excerpt"), "the words the note names in \"$outside\"").text.orEmpty()
+            assertTrue("The editor names \"$named\", not words of \"$outside\"", named.isNotEmpty() && outside.contains(named))
+            picture(name)
+            tap(By.res("note-cancel"))
+            assertTrue("Cancel leaves the note editor up\n${dump()}", waitForGone(By.res("note-editor")))
+        }
 
         CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "point-at") }
         tap(By.res("point-at"))

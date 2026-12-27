@@ -99,7 +99,8 @@ export function ChoiceRow({
           fontFamily: "var(--font-mono)",
           fontSize: "var(--text-xs)",
           color: "var(--fg-2)",
-          paddingInlineStart: 30,
+          // The ring's 12 px, borders included, and the 10 px gap after it, so the line starts under the choice's name.
+          paddingInlineStart: 22,
         }}
       >
         {status}

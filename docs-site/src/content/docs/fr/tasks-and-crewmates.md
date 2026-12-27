@@ -31,6 +31,16 @@ Une tâche que vous avez fait attendre derrière une autre revient à votre seco
 Cliquez sur une ligne pour ouvrir la tâche.
 Si une carte de la tâche vous attend, cette carte passe d’abord au premier plan.
 
+### Retrouver un travail antérieur {#find-earlier-work}
+
+Appuyez sur **Rechercher des tâches** dans l’en-tête de Tâches et tapez une clé ou quelques mots.
+Les groupes se limitent aux tâches dont la clé ou le titre contient ce que vous avez tapé.
+Sous **plus tôt**, vous retrouvez aussi le travail terminé ou écarté par des mots situés n’importe où dans sa fiche : son objectif, un rapport, une carte, vos réponses, vos messages et les réponses sur ses cartes.
+Une ligne sous le titre indique où se trouvaient les mots, par exemple « Dans un rapport », avec les mots qui les entourent.
+La recherche trouve des mots, pas des sens : « login » ne trouve donc pas « connexion ».
+Mettez des mots entre guillemets droits ("") pour les trouver côte à côte.
+**Rechercher des tâches** sur votre téléphone retrouve le même travail.
+
 ### La marque à côté de chaque tâche {#the-mark-beside-each-task}
 
 Chaque ligne de Tâches commence par une petite marque.
@@ -86,7 +96,7 @@ Le tableau affiche En attente de vous en haut, puis trois colonnes : Réserve, 
 Ses vues listent aussi toute la réserve, Terminées · 7 j et le travail écarté cette semaine.
 **Vos demandes** liste chacun de vos messages qui a lancé du travail sur le tableau, le plus récent d'abord, avec les tâches qu'il a lancées.
 Une tâche fusionnée dit si votre app l'a déjà, et les tâches terminées se replient en une ligne que vous pouvez ouvrir.
-Tapez une clé ou un titre dans **Rechercher une tâche** pour restreindre chaque colonne, y compris le travail terminé plus ancien.
+Tapez des mots dans **Rechercher une tâche** pour restreindre chaque colonne par clé ou par titre ; **Résultats plus anciens** liste le travail terminé plus ancien qui contient ces mots n’importe où dans sa fiche.
 Quand votre projet a des étiquettes, le tableau en affiche une rangée, et appuyer sur l’une d’elles restreint le tableau à ses tâches ; voir [Étiquettes](#tags).
 
 Pour déplacer une tâche, faites glisser sa vignette vers une autre colonne, ou utilisez son menu ⋯ :
@@ -204,6 +214,13 @@ Chaque étape entre la revue et l’équipier se lit dans l’**Activité** de l
 Une ligne issue d’un tour de revue dit aussi la taille de la modification à cette version, comme « La modification à 7551832 compte +4 621 −0 lignes. », les fichiers que le projet marque comme générés étant comptés à part, pour que vous voyiez une modification grandir d’un tour à l’autre.
 Quand une modification dépasse largement son plan approuvé au fil des tours de revue, le relecteur, ou l’équipier si aucune revue n’est ouverte, cesse d’ajouter à la même conception et vous pose la question sur une carte : une étape plus petite qui fonctionne déjà, une conception plus simple qui garde chaque garantie, ou continuer tel quel. Votre réponse vaut jusqu’à ce que la modification dépasse ce que vous avez accepté.
 
+### Quand une vérification en direct demande votre accord {#when-a-live-check-needs-your-yes}
+
+Quand des vérifications de la preuve utilisent vos comptes, vos abonnements ou vos appareils, l’équipier demande votre accord sur une seule carte, avec une ligne par vérification : ce qu’elle fait, ce qu’elle utilise et ce que coûte une exécution.
+Toutes les lignes arrivent cochées, un clic les approuve donc toutes ; décochez celles que vous refusez.
+Votre accord couvre les exécutions ultérieures des vérifications laissées cochées, et toute autre vérification vous est demandée sur une nouvelle carte.
+La carte nomme aussi une vérification prévue qui demande encore votre accord et n’y figure pas.
+
 ### Quand une vérification en direct ne peut pas tourner {#when-a-live-check-cannot-run}
 
 Quand une vérification de la preuve ne peut pas tourner, par exemple une qui demande un second ordinateur, l’équipier vous demande sur une carte quelles vérifications peuvent avancer sans preuve en direct ; les autres restent en attente.
@@ -274,6 +291,7 @@ Chaque projet soit demande avant de fusionner, soit fusionne seul.
 L’interrupteur **Demander avant de fusionner** dans Réglages → Projets en décide.
 Quand il est activé, le travail terminé attend votre carte de fusion.
 Quand il est désactivé, le travail qui réussit les vérifications peut fusionner sans vous demander, et vous recevez ensuite une carte avec son récit.
+Désactivez **Afficher une note quand un travail fusionne seul**, juste en dessous, et cette carte n’arrive plus.
 Pour le changer pour une seule tâche, dites-le à votre second.
 
 ## Une étape qui attend du travail {#a-step-that-waits-on-work}

@@ -56,7 +56,7 @@ Le filtre de projet en haut de la fenêtre la centre sur un projet.
 Vous pouvez choisir les projets auxquels appartient chaque panneau, pour que le filtre écarte les autres panneaux.
 
 1. Ouvrez **Réglages**, puis **Panneaux**.
-2. Cliquez sur **Projets** dans la ligne d’un panneau, ou appuyez sur P dans la ligne.
+2. Ouvrez le menu **⋯** au bout de la ligne d’un panneau et choisissez **Projets**, ou appuyez sur P dans la ligne.
 3. Choisissez **Projets choisis** et cochez les projets du panneau.
    Cherchez par le nom ou la clé d’un projet, ou utilisez **Choisir tous ceux affichés**.
 4. Cliquez sur **Enregistrer**.
@@ -75,7 +75,7 @@ Vous pouvez retirer un panneau que vous avez demandé, ou un panneau que vous av
 - **Sur les colonnes.**
   Faites glisser l’en-tête du panneau sur la zone **Déposer ici pour retirer** qui apparaît au-dessus du champ de message, puis relâchez.
 - **Dans les réglages.**
-  Ouvrez **Réglages**, puis **Panneaux**, et cliquez sur le bouton corbeille au bout de la ligne du panneau.
+  Ouvrez **Réglages**, puis **Panneaux**, et choisissez **Retirer** dans le menu **⋯** au bout de la ligne du panneau.
 - **Au clavier.**
   Appuyez sur ⌫ sur la flèche de l’en-tête du panneau, ou sur sa ligne dans **Réglages**, **Panneaux**.
 
@@ -99,7 +99,7 @@ Vous pouvez demander un panneau à vous.
 Dites à votre second ce qu’il doit afficher, par exemple « Fais-moi un panneau qui affiche la météo à Tokyo ».
 Un équipier le construit à partir des éléments de l’app elle-même, si bien qu’il ressemble au reste d’Infinitary.
 
-Quelqu’un l’a peut-être déjà créé : demandez à votre second de chercher parmi les panneaux que les gens partagent.
+Quelqu’un l’a peut-être déjà créé : parcourez les panneaux que les gens partagent dans Réglages → **Communauté**, ou demandez à votre second de chercher pour vous.
 La carte d’un tel panneau indique le compte GitHub de son auteur et ce que le panneau lit, et rien n’est ajouté tant que vous n’avez pas appuyé sur **L’ajouter**.
 
 Une fois que votre équipage a terminé trois tâches, un cadre vide **Créez votre propre panneau** apparaît en haut de la colonne de gauche.
@@ -115,6 +115,22 @@ Un champ d’un panneau que vous avez demandé envoie depuis le clavier.
 Dans un champ d’une ligne, appuyez sur Entrée.
 Dans une zone de plusieurs lignes, Entrée ajoute une ligne, et ⌘Entrée (Ctrl+Entrée sous Linux et Windows) envoie.
 Si un panneau construit plus tôt n’envoie pas ainsi, demandez à votre second de le mettre à jour.
+
+## Mettre à jour ou retirer ce que vous avez ajouté {#update-or-remove-what-you-added}
+
+Un panneau que vous avez ajouté figure sous **Ajoutés** dans **Réglages**, **Panneaux**, et une procédure ajoutée a sa propre ligne dans **Réglages**, **Procédures**.
+Chaque ligne indique l’auteur, la provenance et la version, avec **Retirer**.
+
+Infinitary cherche une fois par jour des versions plus récentes de ce que vous avez ajouté depuis la liste publique.
+Quand il y en a une, Activité le dit une fois et la ligne affiche **Mettre à jour**.
+Rien ne se met à jour tant que vous n’avez pas appuyé dessus ou demandé à votre second.
+
+- La mise à jour d’une procédure montre une carte avec chaque fichier modifié avant et après, et **Mettre à jour** prend la nouvelle version.
+- La mise à jour d’un panneau s’applique aussitôt quand ce qu’il peut lire et faire ne change pas, et sinon demande d’abord sur une carte.
+
+Si quelque chose que vous avez ajouté est retiré comme nuisible, votre copie s’arrête et une carte dit pourquoi.
+Elle ne fait rien tant que vous n’avez pas choisi : **Retirer** la supprime avec ses données enregistrées, et **Réactiver** utilise de nouveau votre copie, inchangée.
+Si son auteur le retire, ou s’il a disparu du dépôt de son auteur, la ligne le dit et votre copie continue de fonctionner.
 
 ## Les fichiers qu’un panneau affiche {#files-a-panel-shows}
 

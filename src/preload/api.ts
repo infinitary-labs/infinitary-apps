@@ -157,7 +157,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       startHere: () => invoke("inf:app:start-here"),
       startDetails: (action) => invoke("inf:app:start-details", action),
       restartCommand: () => invoke("inf:app:restart-command"),
-      stopCommand: () => invoke("inf:app:stop-command"),
+      stopCommand: () =>
+        readableRequest("inf:app:stop-command", () => invoke("inf:app:stop-command")),
       quit: () => invoke("inf:app:quit"),
       resetScope: () => invoke("inf:app:reset-scope"),
       reset: () => invoke("inf:app:reset"),
@@ -409,6 +410,16 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:devices:change-address", () =>
           invoke("inf:devices:change-address", deviceId, address),
         ),
+      browsers: {
+        list: () => invoke("inf:browsers:list"),
+        invite: () => invoke("inf:browsers:invite"),
+        stop: (handle) => invoke("inf:browsers:stop", handle),
+        remove: (browserId) => invoke("inf:browsers:remove", browserId),
+        tailscaleCertificate: () => invoke("inf:browsers:tailscale-certificate"),
+        onBrowsers: (listener) => subscribe("inf:browsers", listener),
+        notificationsHere: () => invoke("inf:browsers:notifications-here"),
+        notifyHere: () => invoke("inf:browsers:notify-here"),
+      },
       onDevices: (listener) => subscribe("inf:devices", listener),
       onResources: (listener) => subscribe("inf:computers:resources", listener),
       resourcesForUse: () => invoke("inf:computers:resources", RESOURCE_TASK_USE_DEMAND),
@@ -419,7 +430,11 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       macPrompt: (taskId) =>
         taskId ? invoke("inf:devices:mac-prompt", taskId) : invoke("inf:devices:mac-prompt"),
       stopCommand: (taskId, token) => invoke("inf:devices:stop-command", taskId, token),
-      screenSharing: () => invoke("inf:devices:screen-sharing"),
+      macQuestions: () => invoke("inf:devices:mac-questions"),
+      screenSharing: (computerId) =>
+        computerId
+          ? invoke("inf:devices:screen-sharing", computerId)
+          : invoke("inf:devices:screen-sharing"),
       onAddresses: (listener) => subscribe("inf:devices:addresses", listener),
       tailscale: () => invoke("inf:devices:tailscale:get"),
       tailscaleDevices: () => invoke("inf:devices:tailscale:devices"),
@@ -597,6 +612,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       privateSites: () => invoke("inf:browser:private-sites"),
       addPrivateSite: (site) => invoke("inf:browser:private-sites:add", site),
       removePrivateSite: (site) => invoke("inf:browser:private-sites:remove", site),
+      onPrivateSites: (listener) => subscribe("inf:browser:private-sites", listener),
       input: (taskId, input) =>
         readableRequest("inf:browser:input", () => invoke("inf:browser:input", taskId, input)),
       size: (taskId, size) => invoke("inf:browser:size", taskId, size),
@@ -681,6 +697,20 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:settings:runbooks:remove", () =>
           invoke("inf:settings:runbooks:remove", id),
         ),
+      share: (item) =>
+        readableRequest("inf:settings:share", () => invoke("inf:settings:share", item)),
+      onAddedChange: (listener) => subscribe("inf:settings:added:changed", listener),
+      getAddedPanels: () => invoke("inf:settings:added-panels:get"),
+      removeAddedPanel: (id) =>
+        readableRequest("inf:settings:added-panels:remove", () =>
+          invoke("inf:settings:added-panels:remove", id),
+        ),
+      updateAdded: (id) =>
+        readableRequest("inf:settings:added:update", () => invoke("inf:settings:added:update", id)),
+      turnAddedOn: (id) =>
+        readableRequest("inf:settings:added:turn-on", () =>
+          invoke("inf:settings:added:turn-on", id),
+        ),
       getPersonalResources: () => invoke("inf:settings:personal-resources:get"),
       setPersonalResources: (enabled) =>
         readableRequest("inf:settings:personal-resources:set", () =>
@@ -696,6 +726,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       getImageGeneration: () => invoke("inf:settings:image-generation:get"),
       setImageGeneration: (row, allowed) =>
         invoke("inf:settings:image-generation:set", row, allowed),
+      getVideoGeneration: () => invoke("inf:settings:video-generation:get"),
+      setVideoGeneration: (change) => invoke("inf:settings:video-generation:set", change),
       getWebSearch: () => invoke("inf:settings:web-search:get"),
       setWebSearch: (row, allowed) => invoke("inf:settings:web-search:set", row, allowed),
       addWebSearchService: (service, key) => invoke("inf:settings:web-search:add", service, key),
@@ -827,6 +859,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     listings: {
       get: (fresh = false) => invoke("inf:settings:listings:get", fresh),
+      mine: () => invoke("inf:settings:listings:mine"),
+      look: (id) => invoke("inf:settings:listings:look", id),
+      add: (id) => invoke("inf:settings:listings:add", id),
     },
     star: {
       get: () => invoke("inf:star:get"),
@@ -891,11 +926,21 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:retention:kept-files:remove", () =>
           invoke("inf:retention:kept-files:remove"),
         ),
+      setAside: () => invoke("inf:retention:set-aside:get"),
+      removeSetAside: (folder) =>
+        readableRequest("inf:retention:set-aside:remove", () =>
+          invoke("inf:retention:set-aside:remove", folder),
+        ),
       openKeptFiles: () =>
         readableRequest("inf:app:open-kept-files", () => invoke("inf:app:open-kept-files")),
     },
     knowledge: {
       enabled: () => invoke("inf:knowledge:enabled"),
+    },
+    capture: {
+      begin: (kinds) => invoke("inf:capture:begin", kinds),
+      end: () => invoke("inf:capture:end"),
+      onEnded: (listener) => subscribe("inf:capture:ended", listener),
     },
     voice: {
       status: () => invoke("inf:voice:status"),

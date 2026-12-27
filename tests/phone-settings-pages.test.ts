@@ -261,6 +261,12 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       asks: { asksFirst: true, fixed: false },
       // Every project starts at Ask me (the approved plan for issue #287).
       decisionCards: { value: "ask" },
+      // On until a person turns it off, its tooltip saying both (the approved plan for issue #1391).
+      mergeNotes: {
+        title: "Show a note when work merges on its own",
+        info: "On, work that merges on its own leaves you a note about what changed. Off, it leaves none: the merge shows in Activity and on its task. Anything that fails or needs you comes as a card either way.",
+        on: true,
+      },
       rigor: { value: "standard" },
       cost: { value: "follow" },
     });

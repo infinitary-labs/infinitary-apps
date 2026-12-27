@@ -34,7 +34,7 @@ export function startHomeBrowsers({
   emit,
   audit,
 }: {
-  host: Pick<HostCapabilities, "app" | "browser">;
+  host: Pick<HostCapabilities, "app" | "browser" | "localDialProcess">;
   paths: AppPaths;
   tasks: Pick<TaskService, "get" | "note" | "listActive" | "onChange">;
   workDevices: HomeDevices["work"];
@@ -72,6 +72,10 @@ export function startHomeBrowsers({
     audit,
   };
   const browserData = createHomeBrowserStores(browserOptions);
+  // Every window and phone hears the list whole, as a card's plain http links follow it.
+  browserData?.privateSites.onChange((sites) =>
+    emit("inf:browser:private-sites", { available: true, sites }),
+  );
   const readBrowsers = () =>
     browserData && startTaskBrowsers({ ...browserOptions, stores: browserData });
   const refreshBrowserPolicy = (deviceId?: string) => {

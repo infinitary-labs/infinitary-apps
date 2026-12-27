@@ -137,6 +137,18 @@ describe("fixed text in the first mate's commands", () => {
     }
   });
 
+  // Intent: INF-16001's approved plan, part one-call-handover: the first mate's "fixed text shows
+  // that whole command", so a call shown with its arguments is served as the line that makes it.
+  it("writes a whole call shown with its arguments as the command line that makes it", () => {
+    expect(
+      inSeatCommands(
+        'Start it with spawn_crewmate with args {"title": "<title>", "short_title": "<short_title>", "ask_id": "<id>"}. Then stop.',
+      ),
+    ).toBe(
+      'Start it with infinitary-crew-axi spawn --title "<title>" --short-title "<short_title>" --ask-id "<id>". Then stop.',
+    );
+  });
+
   it("leaves the same words alone where they are prose", () => {
     const prose =
       "Name the tasks by their keys, move tasks with no project, search their saved knowledge, and open Settings, such as integrations and inbox.";

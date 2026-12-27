@@ -146,6 +146,12 @@ Inside the frame it exposes `window.inf` and nothing more:
 | `inf.expand(element, state)` / `inf.expanded(element)` | a `data-inf-expand` part of the body full screen in a live copy of the body, at its state, which comes back as an `inf-expanded` event on close; `expanded` reads the state in the copy and fixes the part to the window, a pinch reaching it as Ctrl-scroll | a mount that offers it (`keys.expand`); 4,096 bytes of state; the captain's own press |
 | `inf.picture(svg)` | one of the body's own drawings in the picture viewer, as a press on a diagram sends it, marked as asked; one-way, nothing comes back | a mount that opens pictures; the host's own gesture and focus rules, as for a press |
 
+A card's camera and microphone are no verb of `inf`:
+the bridge answers the web's own `navigator.mediaDevices` and `navigator.permissions` calls with its `capture` request,
+on a mount whose host offers it (`FrameMountSpec.capture`),
+which only an open card's is;
+a panel's own calls are refused as before (`docs/live-prototype-security.md`,
+"Camera and microphone").
 Every verb is request/response with a correlation id (`FrameRequest` / `HostMessage`), so a later verb is an addition to the same envelope.
 `resize` and `link` stay as one-way notifications, and `data-inf-action` clicks plus `window.infAction` stay for agent-authored card bodies.
 `draft` is the link's sibling for the message box (FI3-1164): a click on a `data-inf-draft` control posts its words, one line, which a card's host puts at the start of the message box only from the card on screen whose frame holds the window's focus (`FrameMountSpec.onDraft`, `docs/card-authoring.md` "Style"); a mount that takes none ignores it, and adding it moved `FRAME_BRIDGE_SHA256`.
@@ -263,15 +269,30 @@ The papercut is closed for every frame, cards included: `frameStylesheet()` (`sr
 
 ### Focus and the frames
 
-A frame's own script cannot take the window's focus.
+In the app, a frame's own script cannot take the window's focus;
+in a paired browser,
+the window gives back focus a script takes (`docs/browser-door.md`,
+"Focus in a browser").
 Every plugin frame, a card body's and a panel's alike, carries `allow="focus-without-user-activation 'none'; autoplay 'none'"` (`FRAME_ALLOW` in `src/shared/plugins/containment.ts`; its `autoplay 'none'` is the sound rule, `docs/live-prototype-security.md` "Sound", and a panel the captain has pressed in once carries `autoplay` instead, `FRAME_ALLOW_WITH_SOUND`), and the main process turns on the Blink feature that makes Chromium honour it, `BlockingFocusWithoutUserActivation`, for every renderer before the app is ready (`src/main/app.ts`).
 A `focus()`, `window.focus()`, `select()`, label click, `showModal()` or `reportValidity()` that a frame's script runs while focus is elsewhere does nothing, so the main message keeps its focus, its caret and the keys typed next.
 The captain's own click or key in the frame, and the shell's own move, still put focus there, and a script may move focus inside a frame that already holds it.
 So when the shell asks a frame to focus something inside it, the shell gives the frame focus first, as a click on it would: a panel's header button pressed into it and F6 into a panel (`FramedPanelBody`, `Rail.tsx`), a card's unanswered question when its waiting default is pressed, and only once the body's fresh reading finds one (`useCollect` in `PrototypeBody.tsx`), and the field a frame held before an overlay took focus (`giveFocusBack`).
 When focus left a panel's frame straight for another frame, the window's page may still name the panel's frame as its active element, and focusing it again would move nothing, so a header button's press lets go of the frame first and then focuses it (`focusFrame` in `frameFocus.ts`).
-It is also what keeps the gesture rule honest (`whenFrameHeld`, "Bridge v2" above): a script cannot take focus first to make its own picture, task, link, Escape or step past a card's last question count.
-The policy counts a frame's own user activation, which lasts about five seconds after the captain's last click or key inside it, so the shell spends it as focus leaves the frame.
-Each time focus comes back to the window's own page, by a press, a window key, Tab or the shell's own move, the shell spends the page's user activation, and Chromium spends it in every frame of the page at once (`guardFrameActivation`, `src/renderer/src/plugins/frames/frameActivation.ts`).
+It is also what keeps the gesture rule honest (`whenFrameHeld`,
+"Bridge v2" above):
+a script cannot take focus first to make its own picture,
+task,
+link,
+Escape or step past a card's last question count.
+The policy counts a frame's own user activation, which lasts about five seconds after the captain's last click or key inside it, so in the app the shell spends it as focus leaves the frame.
+In the app,
+each time focus comes back to the window's own page,
+by a press,
+a window key,
+Tab or the shell's own move,
+the shell spends the page's user activation,
+and Chromium spends it in every frame of the page at once (`guardFrameActivation`,
+`src/renderer/src/plugins/frames/frameActivation.ts`).
 It calls Web Share with empty data: Blink consumes activation before rejecting the data with `TypeError`, without asking the browser or the OS to share anything.
 The app window enables `WebShare` on every desktop platform; task browsers and media probes do not enable it, and sandboxed frames have no web-share grant.
 The guard never calls `window.open` or waits synchronously for the main process, and it handles the expected rejected promise locally.
@@ -302,6 +323,10 @@ When the captain's own press on the shown card (or a past card or task record) h
 The window says it heard the frame (`FrameController.receive`), or why it dropped the message first: outside the envelope, from a document the frame no longer shows, or after the frame was gone.
 A card frame's host then says why it did not open it - not an address a card may open (`isSafeCardHref`), its card not the one on screen, or its frame not holding the window's focus, naming what the window's page held (`whenFrameHeld`) - or that it is opening it, and why the main process refused or the system could not.
 The main process says when `inf:app:open-external` refuses an address (answering `{ ok: false, refused: true }`) or the system fails to open it.
+A card frame's host sends its bridge the captain's private sites list (the `sites` message,
+`FrameController.setPrivateSites`) once it is ready and on each change,
+so the bridge links and opens a listed name over http exactly as `isSafeCardHref` does,
+and a link it made to a site no longer listed turns back into words.
 An address longer than the frame's `link` message can carry stays words, including one the author already wrote as a link, so that press never becomes a message the window drops.
 A click that leaves no line at all never became a `link` message in its frame.
 The window's lines are on its developer console, and on the Terminal for an app started from it with `ELECTRON_ENABLE_LOGGING=1`; the main process's are on the Terminal it was started from.
@@ -462,7 +487,12 @@ The honesty the typed reads carried lives in the columns (B4 b): a count nobody 
 `v_feed_v1`'s lines are authored by the feed's own function (`taskFeedLine`, registered as the SQL functions `fm_feed_text` / `fm_feed_kind` on every connection that reads the views), so it says what `feed.recent` says (`views.test.ts` compares them), save one thing.
 A line in `v_feed_v1` or `v_task_events_v1` that names a Claude account by its sign-in email names it as `v_quota_windows_v1` does ("Account 2"), through the SQL function `fm_panel_names` and the latest quota reading's `panelSignInNames`, so no view hands a panel a Claude sign-in email (`docs/personal-panels.md`, "The app's own data: the reads a panel declares").
 `feed.recent` and `tasks.detail` do the same for every frame that is not the app's own, the captain's and added panels and every card on the desktop and the phone, through the read's `panel` grant; the app's own Activity panel and a task's record keep the email.
-Migration 42 created them; every later migration drops them first and re-creates them last, and every open reconciles them against `views.ts`, so an edit there reaches an existing database.
+Every open that reaches migration 42 ends by building them if they are missing or differ from `views.ts` (`migrate`, `src/core/storage/db.ts`), so an edit there reaches an existing database.
+An upgrade drops them at its first pending migration after 42 and builds them once, after its last.
+Each migration commits on its own,
+so an upgrade cut short leaves no views until the next open builds them,
+and another connection reading a view during an upgrade fails with "no such table";
+the app reads them only once its open has ended.
 
 **Versioning** (B5 b): every name carries its version and a query names it exactly - there is no plain `v_usage` and no aliasing.
 `v_placements_v1` contains bounded historical start commitments without the private preparation origin, not live capacity; it requires its own declared and granted view like every other SQL read.
@@ -473,7 +503,7 @@ A manifest naming a view this version does not publish mounts nothing, with the 
 1.3 added `v_task_time_v1`, each finished task's time as its close kept it, one row per task and lane (`docs/task-record.md`, "A finished task's time, kept").
 1.4 added `v_task_links_v1`, the task graph's links with each end's id and key, and `v_task_tags_v1`, each task's tags on or off while the tag belongs to its project.
 1.5 added the captain's cards and words: `v_cards_v1`, one row per card without its body, with what closed it as stored (an action's id, `close`, `host:<id>`, `script:<id>`, or the words some app and agent closes record) and the label of the action it names; `v_card_answers_v1`, one row per value a closing press answered, with its label, whether the captain changed it and any words written in; `v_card_threads_v1`, each thread line and who wrote it; and `v_captain_messages_v1`, each message to the first mate with each task it attached to (`docs/task-capture.md`).
-A panel's consent card names them as the captain's cards, answers, threads and messages to the first mate (`VIEW_WORDS`, `src/shared/vocabulary.ts`).
+A panel's consent card names them as the captain's cards, answers, threads and messages to the first mate (`readsSaid`, `src/shared/vocabulary.ts`).
 
 **The read**: catalog entry `sql` (`src/shared/reads.ts`), args `{ sql, params? }` strict (4 KB of SQL, 32 params) over `inf:sql:query` (`PROTOCOL_VERSION` 1.29.0).
 The views a query may reach are the plugin's GRANT, added by the host - `ReadGrant`, passed by the read executor to `toRequest` - never by the subscriber.
@@ -593,6 +623,7 @@ only Don't add declines,
 while the minus keeps the staged offer pending) -> one feed line.
 Under the `allowedInstallSources` policy key (`docs/managed-policy.md`, "Install sources") the installer judges the source before it fetches and again at the Add it click, and refuses a place no entry allows with words naming the key and its entries.
 An added panel whose saved source the policy no longer allows is not mounted (`InstalledRoot.blocked`), and Settings > General lists it under Your panels with Blocked by your organization and Remove, whether or not panels are on (`OffPanel.blocked`).
+One a harmful withdrawal stopped is kept from its rail the same way and reads Stopped there (`OffPanel.stopped`; `docs/personal-panels.md`, "Updates and withdrawals").
 The card's body is `panelConsentBody` (`src/core/plugins/consentWords.ts`): rows From, Reads, Uses, Moves and Changes in plain words, one quiet line saying it runs no code of its own and sends nothing off this computer, and a Full details holding the exact names, each integration's rule and reason, the moves and settings fine print and what it keeps; a runbook's add card shows its panels in the same rows.
 A top-level `runbook.json` instead takes guidance admission through the same installer and consent effects, and its card agrees to the panels the runbook lists, shown while it is on; `docs/runbooks.md` ("Panels") owns that contract.
 An added panel's update asks again only on a capability diff, while every runbook update asks again (`docs/runbooks.md`, "Adding from elsewhere"); `personalize remove` uninstalls an added panel, and answers that a runbook's panel goes with its runbook's switch.
@@ -743,7 +774,14 @@ It lands on the task's record as the captain's, naming the panel: `inf:task:run`
 The app's own panels name none, as they carry no maker's name: their moves read as the record's own buttons' do (`panelTasks`'s `own`).
 The same grant gives `PanelProps.tasks.pin(taskId, pinned)` (INF-3127): it pins or unpins the task at the top of the Tasks panel through `inf:task:pin`, a fact on the task rather than a move, gated as a move is and naming the panel on the task's timeline line (`data.panel`) the same way.
 `tasks.detail` joins the panel reads with its `{ id }` argument (`reads.subscribe("tasks.detail", { id }, listener)`), so a never-started Drop task can send the `review` its `dropEffects` list.
-`tasks.search` joins them too, with its `{ query }` argument: the app's own search over every task, closed ones included, so a panel's Find lists done and dropped work the board no longer carries.
+`tasks.search` joins them too,
+with its `{ query }` argument:
+the app's own search over every task,
+closed ones included,
+so a panel's Find lists done and dropped work the board no longer carries,
+found by words anywhere in its record,
+each row with where they matched (`match`,
+which `taskMatchLine` in `@infinitary/ui` words).
 Each live or dropped work row of the board says which lifecycle moves it allows now, and why not (`TaskView.moves`, `taskMovesOf` in `src/shared/taskMoves.ts`, from `recordBarOf` and the task service's queue guard), and whether its waiting card settles with a merge (`waitingCardMerges`); `presentTask` recomputes both when the stack shows another card for the task, or none.
 
 ### Changing settings
@@ -913,7 +951,7 @@ actions callable by name;
 background tasks on that process's timers with the cadence clamped up to `MIN_BACKGROUND_INTERVAL_MS` = 60 s,
 a run in flight skipped rather than overlapped,
 a throw logged and the timer kept),
-watches the workspace with `watchFolder` recursive and a 150 ms debounce,
+watches the workspace with `watchFolder` recursive and a 150 ms debounce (`workspaceWatch.ts` beside it),
 scanning source mtimes on a short clock only while no watch holds,
 so a workspace at rest wakes nothing,
 and pushes ONE snapshot (`inf:plugins:personal`,
@@ -934,6 +972,7 @@ While a crewmate builds an extension the snapshot carries its last commit and th
 Stopping the service (`dispose`), at a quit or before a first mate's move takes its last copy, ends every `server.ts`, one still loading included, and waits for a rebuild already running, so nothing is compiled after it; a quit waits at most `QUIT_SEND_MS`.
 The extension store is `plugin_kv` (migration 33; `PersonalStore`): JSON values namespaced by extension id, a key at most 128 characters, a value at most 256 KiB, a slice at most 1 MiB, refused over a cap with the cap named; `context.db` server-side and `window.infinitary.plugins.db` in the renderer are the same table, every write pushes one `inf:plugins:db` notice and re-evaluates presence.
 The D-13 purge clears the store and the compiled cache; the workspace's files stay, like a repo's.
+A folder of either cache that refuses removal leaves the rest to go, and every panel loads again (`PersonalExtensions.purge`).
 
 Frozen surfaces: no new top-level `window.infinitary` key (`plugins` gained `personal`, `invoke`, and `db`), no new tool, three core invoke channels and two core pushes, `PROTOCOL_VERSION` 1.5.0.
 The word "extension" and the word "plugin" reach no user surface (`tests/e2e/personal-panels.spec.ts` asserts it the way `report-sort.spec.ts` does).
@@ -1044,7 +1083,10 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The words "extension" and "plugin" reach no user surface (`tests/e2e/personal-panels.spec.ts`).
 - The record, through SQL (plugin data surface, Phase B, captain's locked plan 2026-09-24; "The record, through SQL" in `docs/ui-plugins.md` is the one home): a plugin reads the app's record with one read-only query over the eleven published views `v_*_v1` - the `sql` read over `inf:sql:query`, the views a query may reach being the plugin's GRANT the host adds (`ReadGrant`), never the subscriber's args.
   `src/core/storage/views.ts` is the ONLY writer of view SQL; names carry their version and are queried exactly (no plain name, no aliasing - captain's B5 b); additive changes keep the name and bump `SQL_VIEWS_MINOR`, a break ships `_v<N+1>` and keeps the old view two releases; `views.test.ts` pins every column list.
-  Every migration after 42 runs with the views dropped and re-creates them last, and every open reconciles them, so a migration test that reverses a column a view reads must `dropViews` first.
+  An open builds the views once,
+  after its last pending migration ("The record,
+  through SQL" says when they are missing),
+  so a migration test that reverses a column a view reads must `dropViews` first.
   The engine (`src/core/sql/`) proves names by compiling the query on a scratch schema of the declared views before running it read-only - never trust the authorizer's "innermost view" argument, a query's own CTE can carry a published view's name - and runs in a PROCESS, never a worker thread: `Worker.terminate()` cannot stop one native SQLite step, and the 250 ms cap is a kill (`utilityProcess` via `HostCapabilities.sqlProcess` in the app, `forkChildProcess` in tests, where `tests/helpers/sqlProcessBundle.ts` builds the entry because Node cannot resolve `@shared` aliases).
   `v_feed_v1` is authored by `taskFeedLine` through SQL functions every reading connection registers (`registerViewFunctions`), and it and `v_task_events_v1` write each Claude sign-in email as its account's name (`fm_panel_names`).
   The authoring guide is the seeded `usage` skill; retiring the typed reads is a follow-up, one read at a time.
@@ -1077,7 +1119,13 @@ Every panel's place is one saved arrangement ("Preferences by talking"), and the
   A reset is the one first mate change that may move several panels at once, and only while it keeps every panel's visibility and collapse.
 
 **Removing a panel by hand.**
-While one of the captain's own or added panels is held on the rails, a remove zone shows above the message box, as wide as it (`removeZoneAbove`, `src/renderer/src/plugins/panelDrag.ts`); over it the zone names the panel and the ghost and line go, and letting go there puts the panel back and asks in the zone's place (`PanelRemoveBar.tsx`). ⌫ or Delete on the panel's chevron asks the same, and a Settings → Panels row asks in the row from its Remove button or ⌫.
+While one of the captain's own or added panels is held on the rails,
+a remove zone shows above the message box,
+as wide as it (`removeZoneAbove`,
+`src/renderer/src/plugins/panelDrag.ts`);
+over it the zone names the panel and the ghost and line go,
+and letting go there puts the panel back and asks in the zone's place (`PanelRemoveBar.tsx`). ⌫ or Delete on the panel's chevron asks the same,
+and a Settings → Panels row asks in the row from Remove in its ⋯ menu or ⌫.
 The question's Cancel has focus, Escape or a press outside it closes it, and only its Remove removes, through the one step every door takes (`stepRemove`, `panelRemoveFlow.ts`) and the core's one removal (`inf:plugins:remove`, `docs/personal-panels.md`, "Fix forward, remove").
 After a removal, focus goes to the next panel's chevron on that rail, or the row now in the removed row's place; the app's own panels and a runbook's offer no zone and no Remove, and their rows say why on ⌫ (the captain's pick: no zone for the app's own panels).
 

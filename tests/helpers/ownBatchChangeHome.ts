@@ -116,7 +116,8 @@ export function home(
     ...(where.worktreeDir ? { worktreeDir: where.worktreeDir } : {}),
   });
   at.readHead.mockImplementation(async () => forge.pushed ?? "");
-  const git = standInGit(forge, conflicting);
+  // No change here is moved onto another task's version, so no pass waits to read one.
+  const { unnamedBase: _none, ...git } = standInGit(forge, conflicting);
   const batches: Batches = new Batches({
     repos: at.repos,
     forgeFor: () => forge,
@@ -129,6 +130,11 @@ export function home(
       return approvals.get(taskId) === version;
     },
     live: () => true,
+    // As the app reads it: the task's own branch in its story ledger.
+    confirmedFix: (_repo, taskId) => {
+      const branch = at.tasks.get(taskId)?.branch;
+      return branch ? at.presentations.confirmedOnBranch(taskId, branch) : undefined;
+    },
     ...where.turns,
     story: async (member) => ({ region: `<!-- story of ${member.taskId} -->`, projectText: "" }),
     settle: (taskIds) => heard.settled.push(taskIds),

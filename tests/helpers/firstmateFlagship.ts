@@ -96,6 +96,8 @@ export function setupWithFlagship(options: {
   recheckAllowance?: () => Promise<undefined>;
   /** Hears the seat weigh a saved reset for its spent account (docs/quota.md, "Saved resets on their own"). */
   savedResetsSpent?: (accountId: string) => void;
+  /** Each Pi seat answers for the model it was opened on, as a real one does, in place of the harness's stand-in model. */
+  seatsNameTheirModel?: boolean;
   /** Each Pi seat attach waits for this, as a real one waits on its runtime. */
   attachReady?: () => Promise<void>;
   /** Which backends serve commands in place of tools; absent, none does. */
@@ -263,7 +265,7 @@ export function setupWithFlagship(options: {
       pi: seatFactory("pi", async (spec) => {
         await options.attachReady?.();
         specs.push(spec);
-        const session = fakeSession();
+        const session = fakeSession(options.seatsNameTheirModel ? spec.model : undefined, "pi");
         sessions.push(session);
         return session;
       }),

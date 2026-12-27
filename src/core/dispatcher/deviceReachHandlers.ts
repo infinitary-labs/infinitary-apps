@@ -2,10 +2,7 @@ import type { CoreServices } from "../coreServices";
 import type { CoreHandlers } from "./catalogDispatch";
 
 export function deviceReachHandlers(
-  services: Pick<
-    CoreServices,
-    "devices" | "ownComputerName" | "nearbyMacs" | "privacyWatch" | "tasks"
-  >,
+  services: Pick<CoreServices, "devices" | "ownComputerName" | "nearbyMacs" | "macQuestions">,
 ): Pick<
   CoreHandlers,
   | "inf:devices:nearby"
@@ -14,6 +11,8 @@ export function deviceReachHandlers(
   | "inf:devices:added-address:remove"
   | "inf:devices:added-address:add"
   | "inf:devices:mac-prompt"
+  | "inf:devices:mac-questions"
+  | "inf:devices:screen-address"
   | "inf:devices:stop-command"
 > {
   return {
@@ -29,12 +28,12 @@ export function deviceReachHandlers(
       throw new Error("Only a paired window gives an address.");
     },
     "inf:devices:mac-prompt": async (taskId) => {
+      if (taskId) return services.macQuestions.forTask(taskId);
       const computer = services.devices.names.own() ?? services.ownComputerName;
-      if (!taskId) return (await services.nearbyMacs.needsPermission()) ? { computer } : null;
-      const token = services.privacyWatch?.waitingOn(taskId);
-      return token && services.tasks.get(taskId)?.status === "active" ? { computer, token } : null;
+      return (await services.nearbyMacs.needsPermission()) ? { computer } : null;
     },
-    "inf:devices:stop-command": (taskId, token) =>
-      services.privacyWatch?.stopCommand(taskId, token) ?? false,
+    "inf:devices:mac-questions": () => services.macQuestions.standing(),
+    "inf:devices:screen-address": (computerId) => services.macQuestions.screenAddress(computerId),
+    "inf:devices:stop-command": (taskId, token) => services.macQuestions.stop(taskId, token),
   };
 }

@@ -345,6 +345,24 @@
       <string>%1$ld chocan</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld choca con %2$@</string>
+      <key>many</key>
+      <string>%1$ld chocan con %2$@</string>
+      <key>other</key>
+      <string>%1$ld chocan con %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeClashesWith</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -415,6 +433,42 @@
       <string>%1$ld reconstruyendo</string>
       <key>other</key>
       <string>%1$ld reconstruyendo</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRefused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld no puede entrar</string>
+      <key>many</key>
+      <string>%1$ld no pueden entrar</string>
+      <key>other</key>
+      <string>%1$ld no pueden entrar</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeTrying</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld probándose ahora</string>
+      <key>many</key>
+      <string>%1$ld probándose ahora</string>
+      <key>other</key>
+      <string>%1$ld probándose ahora</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeUnchecked</key>
@@ -2325,24 +2379,6 @@
       <string>Tus peticiones, %1$ld mensajes</string>
     </dict>
   </dict>
-  <key>nowPanelBoardDroppedToggle</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Abandonadas · %1$ld</string>
-      <key>many</key>
-      <string>Abandonadas · %1$ld</string>
-      <key>other</key>
-      <string>Abandonadas · %1$ld</string>
-    </dict>
-  </dict>
   <key>nowPanelBoardListLabel</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3511,6 +3547,24 @@
       <string>hace %1$ld min</string>
       <key>other</key>
       <string>hace %1$ld min</string>
+    </dict>
+  </dict>
+  <key>recordAttentionPartsDo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Su %1$ld parte hace el trabajo</string>
+      <key>many</key>
+      <string>Sus %1$ld de partes hacen el trabajo</string>
+      <key>other</key>
+      <string>Sus %1$ld partes hacen el trabajo</string>
     </dict>
   </dict>
   <key>recordCompacted</key>

@@ -12,7 +12,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { KEPT_FILES_ORDER } from "@shared/keptFiles";
 import { KEPT_JOB_ORDER } from "@shared/keptJobs";
 import { LEFT_BEHIND_ORDER, leftBehindOrders } from "@shared/leftoverPrograms";
-import { LOAD_ORDER } from "@shared/load";
+import { LOAD_ORDER, STOP_WAITING_ORDER, stopWaitingOrders } from "@shared/load";
 import { UNKNOWN_VERSION } from "@shared/localYes";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
 import { SET_ASIDE_WORDS_ORDER } from "@shared/outsideWordsSetAside";
@@ -26,6 +26,7 @@ import {
   RESOURCE_ORDER,
   resourceOrders,
 } from "@shared/resources";
+import { SET_ASIDE_ORDER } from "@shared/setAside";
 import { isSignInOrderChannel } from "@shared/signIns";
 import {
   HOME_GOODBYE_LIVE,
@@ -80,6 +81,7 @@ import {
   REACH_DIAL_MS,
   ReachListener,
 } from "../homeMove/reach";
+import { setAsideOnWork } from "../homeMove/setAside";
 import { hostEnv } from "../hostEnv";
 import { startCrewWatch } from "../placed/crewWatch";
 import { diskPausesAt } from "../placed/diskPauses";
@@ -90,8 +92,8 @@ import {
   requestAutoRestartOff,
   requestFseventsdRestart,
 } from "../placed/fseventsdRestart";
+import { GraphicsReader } from "../placed/graphicsReader";
 import { workLoadLine } from "../placed/loadLine";
-import { readGraphicsBusy } from "../placed/macGraphics";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
@@ -102,8 +104,9 @@ import { createManagedPolicy } from "../policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "../policy/policyAddress";
 import { policyChangeRecordPath } from "../policy/policyChangeRecord";
 import { policyForHome, reportPolicy } from "../policy/reportPolicy";
-import { privacyLogHere } from "../privacy/appDataWatch";
 import { startCaptureWatch } from "../privacy/captureWatch";
+import { privacyLogHere, type TaskPlace } from "../privacy/privacyLog";
+import { startQuestionWatch } from "../privacy/questionWatch";
 import { restClock } from "../restClock";
 import { beginRunNote } from "../runNote";
 import { guardLogOf, startServerGuard } from "../silence/serverSide";
@@ -124,6 +127,7 @@ import {
 import { keptRoots, runKeptJobHere } from "../tasks/keptRunning";
 import { leftBehindHere } from "../tasks/leftoverPrograms";
 import { runInTerminal } from "../terminalStep/opener";
+import { deleteTree } from "../workspace/workspaceService";
 import { readAutomaticStartup, retireStrays, separateMac } from "./background";
 import { type CleanUpResult, LEFT_CLAUDE_ACCOUNTS, signOutLeftClaude } from "./cleanUp";
 import type { Conversations } from "./conversations";
@@ -349,30 +353,39 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     isolated: isolatedResources === true,
     crewFile: join(dataDir, "load", "crew-jobs.json"),
   });
-  // A task's program that opens the microphone is stopped here too (docs/macos-privacy.md).
+  // A task's program that opens the microphone or the camera is stopped here too (docs/macos-privacy.md).
   const privacyLog = privacyLogHere(privacyLogStandIn);
+  // Read once a program is judged, long after `placedTasks` below is made.
+  const places = (): TaskPlace[] =>
+    placedTasks.open().flatMap((taskId) => {
+      const { work } = placedTasks.sampledFolders(taskId);
+      return work ? [{ taskId, dir: work }] : [];
+    });
   const captureWatch = privacyLog
-    ? startCaptureWatch({
-        log: privacyLog,
-        shellGroups,
-        // Read once a program is judged, long after `placedTasks` below is made.
-        places: () =>
-          placedTasks.open().flatMap((taskId) => {
-            const { work } = placedTasks.sampledFolders(taskId);
-            return work ? [{ taskId, dir: work }] : [];
-          }),
-      })
+    ? startCaptureWatch({ log: privacyLog, shellGroups, places })
+    : undefined;
+  // And one macOS holds behind its question is named to the home, which can end it.
+  const questionWatch = privacyLog
+    ? startQuestionWatch({ log: privacyLog, shellGroups, places })
     : undefined;
   const { line: loadLine, answer: answerLoad } = workLoadLine({
     stateFile: join(dataDir, "load", "holds.json"),
     crewCeiling: crewWatch.ceiling,
     crew: crewWatch.crew,
     ...(captureWatch ? { captureStops: captureWatch.reading } : {}),
+    ...(questionWatch ? { privacyWaits: questionWatch.reading } : {}),
     owners: { shells: (group) => shellGroups.of(group) },
   });
   // The one PlacedTasks of this run, which the conversations write through,
   // so the open tasks it keeps in memory see every close (docs/helper.md).
   const placedTasks = new PlacedTasks(dataDir, worktreesDirOf(dataDir));
+  const setAside = setAsideOnWork({
+    dataDir,
+    homeKey: joined.grant.homeKey,
+    // What a stop leaves goes at the next start's sweep of the trash (`WorkingCopies`).
+    deleteInBackground: (dir) => void deleteTree(dir).catch(() => undefined),
+    log,
+  });
   // What this computer's finished tasks left (docs/leftover-programs.md,
   // "What a close leaves"), which the home lists and a cleanup look acts on.
   const leftBehind = leftBehindHere({
@@ -398,7 +411,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             ),
           ),
     processes: readProcessPass,
-    graphics: readGraphicsBusy,
+    ...(options.graphicsProcess ? { graphics: new GraphicsReader(options.graphicsProcess) } : {}),
     disk: {
       pauses: diskPausesAt(dataDir),
       discovery: options.diskDiscovery,
@@ -801,6 +814,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
     const lineJournal = loadLine.journalLog.written();
     crewWatch.stop();
     captureWatch?.stop();
+    questionWatch?.stop();
     peers.stop();
     void options.tailscale?.close(remoteSignal?.aborted);
     if (!managed) updates.abort();
@@ -1048,6 +1062,11 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
         );
       }
       if (channel === LOAD_ORDER) return answerLoad(args);
+      // Stop the command, pressed on a task here that macOS holds (docs/macos-privacy.md).
+      if (channel === STOP_WAITING_ORDER) {
+        const [taskId, id] = stopWaitingOrders[STOP_WAITING_ORDER].request.parse(args);
+        return (await questionWatch?.stopCommand(taskId, id)) ?? false;
+      }
       if (channel === LEFT_BEHIND_ORDER) {
         leftBehindOrders[LEFT_BEHIND_ORDER].request.parse(args);
         return leftBehind.list();
@@ -1058,7 +1077,8 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
       if (channel === KEPT_JOB_ORDER)
         return keptRoots(placedTasks.tasksDir).then((roots) => runKeptJobHere(roots, args));
       // The home's pass over the working files kept apart here (docs/helper.md, "Kept working files").
-      if (channel === KEPT_FILES_ORDER) return placedTasks.kept.pass(args);
+      if (channel === KEPT_FILES_ORDER) return placedTasks.kept.answer(args);
+      if (channel === SET_ASIDE_ORDER) return setAside(args);
       if (channel === STANDBY_LOCK_ORDER) return standbyLock.answer(args);
       if (channel === AWAKE_ORDER) return answerAwakeOrder(awake, args);
       if (isStandbyOrderChannel(channel)) return standby.answer(channel, args);

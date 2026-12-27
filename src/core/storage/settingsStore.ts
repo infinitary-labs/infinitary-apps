@@ -101,6 +101,7 @@ import {
 import { DEFAULT_SHARING, type Sharing, sharingSchema } from "@shared/sharing";
 import { DEFAULT_SUMMARY_POINT, type SummaryPoint, summaryPointSchema } from "@shared/summaryPoint";
 import { tagCheckReachSchema } from "@shared/tagCheck";
+import { type VideoGenerationChoice, videoModelSchema } from "@shared/videoGeneration";
 import {
   isSearchService,
   type SearchService,
@@ -237,6 +238,13 @@ type SavedWebSearch = z.infer<typeof savedWebSearchSchema>;
 const savedImageGenerationSchema = z.looseObject({
   codex: z.boolean().optional(),
   grok: z.boolean().optional(),
+});
+
+/** The `video-generation` row, kept loose so what a newer build adds stays. */
+const savedVideoGenerationSchema = z.looseObject({
+  grok: z.boolean().optional(),
+  // A model only a newer build knows reads as none chosen, and leaves the switch readable.
+  model: videoModelSchema.optional().catch(undefined),
 });
 
 /**
@@ -1160,6 +1168,27 @@ export class SettingsStore {
     const parsed = savedImageGenerationSchema.safeParse(this.get("image-generation"));
     this.set("image-generation", { ...(parsed.success ? parsed.data : {}), [row]: allowed });
     return this.getImageGeneration();
+  }
+
+  /**
+   * The Video generation list's switch and model (Settings → Intelligence;
+   * docs/video-generation.md), the one writer of the choice under the key
+   * `video-generation`: what was never set is absent, which reads as on and
+   * the full model.
+   */
+  getVideoGeneration(): VideoGenerationChoice {
+    const parsed = savedVideoGenerationSchema.safeParse(this.get("video-generation"));
+    const saved = parsed.success ? parsed.data : {};
+    return {
+      ...(saved.grok !== undefined ? { grok: saved.grok } : {}),
+      ...(saved.model !== undefined ? { model: saved.model } : {}),
+    };
+  }
+
+  setVideoGeneration(change: VideoGenerationChoice): VideoGenerationChoice {
+    const saved = z.looseObject({}).safeParse(this.get("video-generation"));
+    this.set("video-generation", { ...(saved.success ? saved.data : {}), ...change });
+    return this.getVideoGeneration();
   }
 
   /**

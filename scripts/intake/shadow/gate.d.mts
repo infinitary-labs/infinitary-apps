@@ -1,4 +1,5 @@
 import type { GitHubReader } from "./github.mjs";
+import type { Idea } from "./idea.mjs";
 // biome-ignore lint/suspicious/noExplicitAny: drafts, digests and verdicts are the agents' JSON answers.
 export type Json = any;
 export type Meta = { kind: "issue" | "pull"; state: string; author: string; labels?: string[]; createdAt: string; comments: { bot: boolean; canWrite: boolean; crewReply?: boolean; createdAt: string }[]; openPulls?: number[] };
@@ -22,7 +23,7 @@ export function decide(input: {
   releases: Json[];
   strategyFile: string;
   pagePath?: string;
-}): { decision: string; reasons: string[]; disposition?: string | null; countsHigh?: boolean };
+}): { decision: string; reasons: string[]; disposition?: string | null; countsHigh?: boolean; idea?: Idea };
 export function gateBatch(input: {
   batch: number[];
   digest: Json;

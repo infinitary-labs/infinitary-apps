@@ -30,8 +30,10 @@ import {
   type HostPageStorage,
 } from "@core/host";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
+import { focusedField } from "./pageField";
 import { pickerGuard } from "./pageGuard";
 import { answerScript, type Holding, holdPage, holdReady, newHolding } from "./pageHold";
+import { inputsBesideStill, stillFrame, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
 import { type ProtocolSend, wheelScroll } from "./wheelScroll";
@@ -46,9 +48,6 @@ import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
 /** The tallest whole-page picture, so one long page cannot make an unreadable one. */
 const FULL_PAGE_MAX_HEIGHT = 8_000;
-/** The watched page's pictures: sharp enough to read, small enough to stream. */
-const WATCH_QUALITY = 80;
-
 type KeyDef = { key: string; code: string; keyCode: number; text?: string };
 
 const KEYS: Record<BrowserKey, KeyDef> = {
@@ -237,6 +236,24 @@ export type ProtocolPage = {
   url: () => string;
   /** The clipboard of the computer that runs the page, which a paste reads and a copy writes. */
   clipboard: PageClipboard;
+  /** The clipboard the page's browser keeps to itself, where it cannot reach the computer's. */
+  ownClipboard?: OwnClipboard;
+};
+
+/** What a clipboard holds, in the forms a page pastes and copies: the picture is a PNG in base64, and an absent form is empty. */
+export type ClipboardForms = { text: string; html: string; png: string };
+
+/**
+ * How a page pastes from the computer's clipboard and copies to it when its
+ * browser's own clipboard is another one (docs/task-browser.md, "Installed
+ * browser engines"). Neither fails: a clipboard out of reach leaves
+ * the page as one that pasted or copied nothing.
+ */
+export type OwnClipboard = {
+  /** Runs `use`, which reads the browser's clipboard, with what the computer's holds in it, for a second at most, and settles once it is empty again. */
+  lend: (use: () => Promise<unknown>) => Promise<void>;
+  /** Moves what the page just put on the browser's clipboard to the computer's. */
+  collect: () => Promise<void>;
 };
 
 /** The part of the computer's clipboard a page's paste and copy use (`systemClipboard`). */
@@ -250,6 +267,12 @@ export type PageClipboard = {
   clear: () => void;
   /** It holds nothing, in any form. */
   empty: () => boolean;
+};
+
+/** The computer's clipboard as an engine whose browser keeps its own carries it whole. */
+export type ComputerClipboard = PageClipboard & {
+  read: () => ClipboardForms;
+  write: (forms: ClipboardForms) => void;
 };
 
 /**
@@ -277,6 +300,12 @@ export type ProtocolState = {
   /** The captain's last input to reach the page, which the next one waits for. */
   inputs: Promise<void>;
   frames: PageFrames;
+  /** A sharp still being taken (`./pageStill.ts`), which a resize, an input and a crewmate's picture wait for. */
+  still?: Promise<void>;
+  /** The page's size as the last still began. */
+  stillOf?: HostBrowserViewport;
+  /** The crewmate's pictures and the inputs not yet answered, which a still waits for. */
+  besideStill: Set<Promise<void>>;
   /** A picture's stream (`streamPicture`): every frame goes to it, none to the watcher. */
   picture?: (png: Buffer) => void;
 };
@@ -343,6 +372,7 @@ export function protocolState(
       beforeWrite: new Set(),
     },
     inputs: Promise.resolve(),
+    besideStill: new Set(),
     frames: new PageFrames(
       page.sendTo,
       (sessionId) => prepareDocument(page, state, sessionId),
@@ -437,18 +467,25 @@ export function protocolMessage(
       }
       state.copying.settled?.();
     } else if (payload === "written") {
-      state.copying.writes = Math.max(0, state.copying.writes - 1);
-      state.copying.wrote += 1;
-      state.copying.settled?.();
+      collected(page, () => {
+        state.copying.writes = Math.max(0, state.copying.writes - 1);
+        state.copying.wrote += 1;
+        state.copying.settled?.();
+      });
     } else if (payload === "refused") {
       state.copying.writes = Math.max(0, state.copying.writes - 1);
       state.copying.settled?.();
     } else if (payload === "copy") {
       state.copying.began += 1;
       state.copying.settled?.();
-    } else if (payload === "copied" || payload === "copied nothing") {
+    } else if (payload === "copied") {
+      collected(page, () => {
+        state.copying.ended += 1;
+        state.copying.copied += 1;
+        state.copying.settled?.();
+      });
+    } else if (payload === "copied nothing") {
       state.copying.ended += 1;
-      if (payload === "copied") state.copying.copied += 1;
       state.copying.settled?.();
     } else if (payload === "menu") state.copying.menu = true;
     else if (payload.startsWith("app ")) {
@@ -493,6 +530,8 @@ export function protocolMessage(
       return true;
     }
     const metadata = params.metadata as { deviceWidth?: number; deviceHeight?: number };
+    // A still draws the page larger for a moment, and the stream may catch it.
+    if (stillFrame(state, metadata)) return true;
     state.watcher?.({
       data: String(params.data ?? ""),
       width: Math.round(metadata?.deviceWidth ?? state.size.width),
@@ -578,7 +617,7 @@ function pageAsked(
     end = resolve;
   });
   state.asking.set(key, { context, ...(sessionId ? { sessionId } : {}), end });
-  const answer = (allow: boolean): void => {
+  const tell = (allow: boolean): void => {
     if (!state.asking.has(key) || !page.alive()) return;
     void page
       .sendTo(
@@ -590,6 +629,16 @@ function pageAsked(
         sessionId,
       )
       .catch(() => undefined);
+  };
+  const answer = (allow: boolean): void => {
+    if (allow && kind === "clipboard" && page.ownClipboard) {
+      // What a read gives the page hands over its words only when the page
+      // asks, and Chrome refuses once the clipboard changed: the loan runs out its time.
+      void page.ownClipboard.lend(() => {
+        tell(allow);
+        return new Promise(() => undefined);
+      });
+    } else tell(allow);
   };
   if (!isAskKind(kind)) {
     answer(false);
@@ -659,6 +708,12 @@ function endDialog(state: ProtocolState, key: string): void {
   if (!end) return;
   state.dialogs.delete(key);
   end();
+}
+
+/** Runs `then` once what the page copied is on the computer's clipboard, where the host reads it. */
+function collected(page: ProtocolPage, then: () => void): void {
+  if (!page.ownClipboard) then();
+  else void page.ownClipboard.collect().then(then, then);
 }
 
 /** An ask's call finished, or its document is gone. */
@@ -748,7 +803,7 @@ const DRAG_STEP_MS = 16;
 const AIM_WAIT_MS = 1_000;
 
 /** Two frames: the one in flight, then one drawn with the document as it is now. */
-export function pageDrawn(send: ProtocolSend): Promise<unknown> {
+export function pageDrawn(send: ProtocolSend, bound = FRAME_WAIT_MS): Promise<unknown> {
   return Promise.race([
     send("Runtime.evaluate", {
       // i18n-exempt: a script the page runs
@@ -756,8 +811,46 @@ export function pageDrawn(send: ProtocolSend): Promise<unknown> {
         "new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))",
       awaitPromise: true,
     }).catch(() => undefined),
-    new Promise((resolve) => setTimeout(resolve, FRAME_WAIT_MS)),
+    new Promise((resolve) => setTimeout(resolve, bound)),
   ]);
+}
+
+/**
+ * How long a new document's first input waits for its first frame. A hidden
+ * window Chromium just made on Linux X11 draws nothing for several seconds,
+ * and every press it gets meanwhile is lost; a wait of `FRAME_WAIT_MS` ran
+ * out first there.
+ */
+const FIRST_FRAME_WAIT_MS = 10_000;
+
+/**
+ * A wait for each new document's first frame, which a page's pointer input
+ * takes before it is sent. Chromium drops a press that reaches a document
+ * before its first frame, though it answers it, while the pointer's moves
+ * still arrive. Moves are handed over at once (`Overlay.enable`), so nothing
+ * else keeps a click from arriving that early. Only a new document's first
+ * input waits, since a wait on every one would bring back the second-long
+ * waits of a page Chromium draws once a second. A wait that ran out counts
+ * too, so a page that never draws holds its input once.
+ */
+export function firstFrame(send: ProtocolSend): {
+  /** A new document replaced the page's last one. */
+  renewed: () => void;
+  wait: () => Promise<void>;
+} {
+  let document = 0;
+  let drawn = -1;
+  return {
+    renewed: () => {
+      document += 1;
+    },
+    wait: async () => {
+      const waited = document;
+      if (drawn === waited) return;
+      await pageDrawn(send, FIRST_FRAME_WAIT_MS);
+      if (waited === document) drawn = waited;
+    },
+  };
 }
 
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
@@ -841,7 +934,7 @@ export async function withinCapture<T>(action: (signal: AbortSignal) => Promise<
 
 /**
  * A picture taken from the page's picture stream rather than the browser's
- * screenshot, which Chrome on Linux never answers for a minimized window
+ * screenshot, which Chrome on Windows leaves unanswered every other time
  * (docs/task-browser.md, "Installed browser engines"). The visible page is
  * one frame; an element is cut from one; a whole page is scrolled to its
  * top, laid out at its picture's size for one frame, then put back at its
@@ -870,8 +963,6 @@ export async function streamCapture(
       await pageDrawn(send);
       return answer(await streamPicture(send, state, signal));
     }
-    // A whole page waits for no drawing: it is scrolled before it takes the
-    // picture's size, and only a frame at that size is taken.
     return answer(await wholePage(send, state, signal));
   } finally {
     if (state.watcher) screencast(send, state);
@@ -900,6 +991,11 @@ async function wholePage(
     }
     state.size = whole;
     await layOut(send, state);
+    // Chrome can send a frame at the new size before it draws the page into
+    // it: the old screen's drawing at the top and white below. The page is
+    // scrolled before it takes the picture's size, so once it has drawn at
+    // that size the stream's first frame there is the whole page.
+    await pageDrawn(send);
     return await streamPicture(send, state, signal);
   } finally {
     // A resize the core asked for meanwhile is the page's size now.
@@ -929,13 +1025,15 @@ export type ProtocolCommands = Pick<
   | "choose"
   | "capture"
   | "input"
+  | "still"
+  | "field"
   | "allowCopies"
   | "revokeAsks"
 >;
 
 export function protocolCommands(page: ProtocolPage, state: ProtocolState): ProtocolCommands {
-  const { sendTo } = page;
-  const send = pageSend(page);
+  const sendTo = inputsBesideStill(page.sendTo, state);
+  const send = pageSend({ ...page, sendTo });
   const { frames } = state;
 
   /** The session and the browser's own number for the element a core number names. */
@@ -1328,7 +1426,15 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           }
         }
         if (carry && watched && !putBack) copying.beforeWrite.add(beforeWrite);
-        ran = land(() => dispatchInput(input));
+        const own = page.ownClipboard;
+        // The next input waits until the browser's own clipboard is empty
+        // again, or a copy right after a paste would be emptied with it.
+        if (own && pastes(input) && typedPaste(input) === undefined) {
+          await own.lend(() => {
+            ran = land(() => dispatchInput(input));
+            return ran;
+          });
+        } else ran = land(() => dispatchInput(input));
       });
       state.inputs = turn.catch(() => undefined);
       try {
@@ -1387,6 +1493,15 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         copying.beforeWrite.delete(beforeWrite);
       }
     },
+    still: () =>
+      takeStill(send, state, {
+        layOut: () => layOut(send, state),
+        drawn: () => pageDrawn(send),
+        restream: async () => {
+          if (state.watcher) await restream(send, state);
+        },
+      }),
+    field: () => focusedField(page, state, (target) => boxOf(target, false)),
     allowCopies: () => {
       page.grants.holdWrites();
       void holdPage(page, state, true);
@@ -1395,6 +1510,21 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
       await Promise.all([page.grants.revoke(), holdPage(page, state, false)]);
     },
   };
+
+  function pastes(input: HostBrowserInput): input is HostBrowserInput & { kind: "key" } {
+    return input.kind === "key" && input.type === "down" && input.command === "paste";
+  }
+
+  /**
+   * The words a paste types: a paste from a computer whose clipboard holds
+   * other words types those words; the page's own paste keeps what only it
+   * can read, such as a picture or formatting (docs/task-browser.md, "Paste").
+   */
+  function typedPaste(input: HostBrowserInput): string | undefined {
+    return pastes(input) && input.clipboard && input.clipboard !== page.clipboard.readText()
+      ? input.clipboard
+      : undefined;
+  }
 
   /**
    * Issues the input's commands at once and answers when the engine has run
@@ -1430,16 +1560,7 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
           modifiers: input.modifiers,
         });
       case "key": {
-        // A paste from a computer whose clipboard holds other words types
-        // those words; the page's own paste keeps what only it can read,
-        // such as a picture or formatting (docs/task-browser.md, "Paste").
-        const typed =
-          input.type === "down" &&
-          input.command === "paste" &&
-          input.clipboard &&
-          input.clipboard !== page.clipboard.readText()
-            ? input.clipboard
-            : undefined;
+        const typed = typedPaste(input);
         const key = send("Input.dispatchKeyEvent", {
           type: input.type === "up" ? "keyUp" : input.text ? "keyDown" : "rawKeyDown",
           key: input.key,

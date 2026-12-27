@@ -56,10 +56,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.semantics.testTagsAsResourceId
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -390,14 +387,7 @@ fun PanelFileStrip(opening: PhoneCardFileOpening, computer: String) {
             if (file != null) {
                 val size = received?.let { PhoneMessages.`phoneCardFileProgress`(PhoneFileSize.words(it), PhoneFileSize.words(file.bytes)) }
                     ?: PhoneFileSize.words(file.bytes)
-                Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(fontFamily = PhoneFonts.mono.fontFamily, color = palette.text)) { append(file.name) }
-                        append(" · $size")
-                    },
-                    style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.secondary, maxLines = 1, overflow = TextOverflow.MiddleEllipsis,
-                    modifier = Modifier.weight(1f).testTag("panel-file-line"),
-                )
+                FileLine(file.name, size, Modifier.weight(1f).testTag("panel-file-line"))
             } else {
                 Text(
                     if (received != null) PhoneMessages.`phonePanelFileWaiting`(`computer` = computer) else "", style = PhoneFonts.caption, color = palette.secondary,

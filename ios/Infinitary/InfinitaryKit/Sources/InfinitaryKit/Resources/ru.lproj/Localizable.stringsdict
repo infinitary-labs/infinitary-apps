@@ -383,6 +383,26 @@
       <string>%1$ld конфликтуют</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld конфликтует с %2$@</string>
+      <key>few</key>
+      <string>%1$ld конфликтуют с %2$@</string>
+      <key>many</key>
+      <string>%1$ld конфликтуют с %2$@</string>
+      <key>other</key>
+      <string>%1$ld конфликтуют с %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeClashesWith</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -461,6 +481,46 @@
       <string>%1$ld пересобираются</string>
       <key>other</key>
       <string>%1$ld пересобираются</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRefused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld не может войти</string>
+      <key>few</key>
+      <string>%1$ld не могут войти</string>
+      <key>many</key>
+      <string>%1$ld не могут войти</string>
+      <key>other</key>
+      <string>%1$ld не могут войти</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeTrying</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld пробуется сейчас</string>
+      <key>few</key>
+      <string>%1$ld пробуются сейчас</string>
+      <key>many</key>
+      <string>%1$ld пробуются сейчас</string>
+      <key>other</key>
+      <string>%1$ld пробуются сейчас</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeUnchecked</key>
@@ -1994,13 +2054,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@: в Infinitary ничего не выполнялось %2$ld минуту, и возобновить работу не удалось, поэтому Infinitary перезапущен.</string>
+      <string>В Infinitary, который запускает %1$@, ничего не выполнялось %2$ld минуту, и возобновить работу не удалось, поэтому Infinitary перезапущен.</string>
       <key>few</key>
-      <string>%1$@: в Infinitary ничего не выполнялось %2$ld минуты, и возобновить работу не удалось, поэтому Infinitary перезапущен.</string>
+      <string>В Infinitary, который запускает %1$@, ничего не выполнялось %2$ld минуты, и возобновить работу не удалось, поэтому Infinitary перезапущен.</string>
       <key>many</key>
-      <string>%1$@: в Infinitary ничего не выполнялось %2$ld минут, и возобновить работу не удалось, поэтому Infinitary перезапущен.</string>
+      <string>В Infinitary, который запускает %1$@, ничего не выполнялось %2$ld минут, и возобновить работу не удалось, поэтому Infinitary перезапущен.</string>
       <key>other</key>
-      <string>%1$@: в Infinitary ничего не выполнялось %2$ld минуты, и возобновить работу не удалось, поэтому Infinitary перезапущен.</string>
+      <string>В Infinitary, который запускает %1$@, ничего не выполнялось %2$ld минуты, и возобновить работу не удалось, поэтому Infinitary перезапущен.</string>
     </dict>
   </dict>
   <key>feedServerWoken</key>
@@ -2014,13 +2074,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@: система приостановила Infinitary на %2$ld минуту. Работа возобновлена с того места, где остановилась.</string>
+      <string>Система приостановила на %2$ld минуту Infinitary, который запускает %1$@. Работа возобновлена с того места, где остановилась.</string>
       <key>few</key>
-      <string>%1$@: система приостановила Infinitary на %2$ld минуты. Работа возобновлена с того места, где остановилась.</string>
+      <string>Система приостановила на %2$ld минуты Infinitary, который запускает %1$@. Работа возобновлена с того места, где остановилась.</string>
       <key>many</key>
-      <string>%1$@: система приостановила Infinitary на %2$ld минут. Работа возобновлена с того места, где остановилась.</string>
+      <string>Система приостановила на %2$ld минут Infinitary, который запускает %1$@. Работа возобновлена с того места, где остановилась.</string>
       <key>other</key>
-      <string>%1$@: система приостановила Infinitary на %2$ld минуты. Работа возобновлена с того места, где остановилась.</string>
+      <string>Система приостановила на %2$ld минуты Infinitary, который запускает %1$@. Работа возобновлена с того места, где остановилась.</string>
     </dict>
   </dict>
   <key>feedTagCheckFinished</key>
@@ -2581,26 +2641,6 @@
       <string>Ваши просьбы, %1$ld сообщений</string>
       <key>other</key>
       <string>Ваши просьбы, %1$ld сообщения</string>
-    </dict>
-  </dict>
-  <key>nowPanelBoardDroppedToggle</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Снято · %1$ld</string>
-      <key>few</key>
-      <string>Снято · %1$ld</string>
-      <key>many</key>
-      <string>Снято · %1$ld</string>
-      <key>other</key>
-      <string>Снято · %1$ld</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -3901,6 +3941,26 @@
       <string>%1$ld мин назад</string>
       <key>other</key>
       <string>%1$ld мин назад</string>
+    </dict>
+  </dict>
+  <key>recordAttentionPartsDo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Работу делает её %1$ld часть</string>
+      <key>few</key>
+      <string>Работу делают её %1$ld части</string>
+      <key>many</key>
+      <string>Работу делают её %1$ld частей</string>
+      <key>other</key>
+      <string>Работу делают её %1$ld части</string>
     </dict>
   </dict>
   <key>recordCompacted</key>

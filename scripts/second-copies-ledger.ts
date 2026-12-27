@@ -99,6 +99,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/crewImages.ts": [
       stands("owns", "a picture is made on the computer that runs the crewmate, on that computer's own Codex accounts, and only the switch is asked of the home", 1),
     ],
+    "src/core/orchestrator/crewVideos.ts": [
+      stands("owns", "a video is made on the computer that runs the crewmate, on that computer's own Grok subscriptions, and only the switch and the model are asked of the home", 1),
+    ],
     "src/core/orchestrator/crewWebSearch.ts": [
       stands("older", "the routed web search and the provider search switch reach a computer only where its contract has the change that adds them, and a function asked before each search cannot cross the link", 1),
     ],
@@ -183,6 +186,9 @@ export const LEDGER: Ledger = {
       stands("one record", "a task's Runs on keeps null for this Mac, so a selector naming this Mac is turned into the record's null", 2),
       stands("link", "placement chooses the computer a task runs on, never one whose Can take work is off, and waits for one out of reach", 11),
     ],
+    "src/core/orchestrator/unaskedStopNotice.ts": [
+      stands("owns", "a turn on another computer went on when this one's run stopped, so the notice names only the turns that ran here", 1),
+    ],
     "src/core/orchestrator/useOnHold.ts": [
       stands("owns", "a plain account id on a task another computer runs is that computer's own, so its Use on is read where that computer binds it", 1),
     ],
@@ -206,6 +212,7 @@ export const LEDGER: Ledger = {
     "src/core/workspace/projectChanges.ts": [stands("one record", RUNS_ON_NULL, 1)],
     "src/core/workspace/projectSetups.ts": [stands("one record", RUNS_ON_NULL, 2), stands("one record", "the projects folder and its record live at the home, so a folder named on the home is linked where it is and a folder on another computer is copied home", 2)],
     "src/core/workspace/repoRegistry.ts": [stands("owns", FILES_THERE, 1)],
+    "src/panels/now/boardTiles.ts": [stands("link", OUT_OF_REACH, 1)],
     "src/panels/now/cards/board.tsx": [stands("link", OUT_OF_REACH, 1)],
     "src/panels/now/row.tsx": [stands("link", OUT_OF_REACH, 3)],
     "src/main/view/adminSteps.ts": [stands("link", "the paired window needs its device id to bind a reviewed SSH step to the same connection at execution", 1)],
@@ -265,7 +272,7 @@ export const LEDGER: Ledger = {
       why: "the home keeps when each conversation was last read, so only it narrows the read; a computer that runs work answers one order of a task at a time, so nothing reopens it mid-pass",
       sides: [
         { path: "src/core/integrations/savedOutsideData.ts", name: "visit" },
-        { path: "src/core/helper/sessionHost.ts", name: "deleteOutside" },
+        { path: "src/core/helper/sessionHostOutside.ts", name: "answer" },
       ],
     },
     "session-event-follow": {
@@ -367,6 +374,7 @@ export const LEDGER: Ledger = {
       "a standby taking over the home on this computer; folderMove's TakeOver moves the data folder",
     "src/core/tasks/leftBehind.ts LeftBehindHere": "this computer's record of what finished tasks left; LeftBehind is the shape it holds",
     "src/core/tasks/leftoverPrograms.ts leftBehindHere": "reads this computer's left-behind list; folderMove's leftBehind walks a folder tree",
+    "src/web/standIns.ts answerHere": "a request's answer in the browser page itself, not on a computer; answer is a card's or a document's answer",
     "src/main/view/namedHere.ts namedHere": "what this window is named; knowledge's named finds an entry",
     "src/renderer/src/settings/DeviceRow.tsx DeviceRow": "a computer's row in Settings, Devices; Row is a generic list row",
     "src/renderer/src/settings/devicesWords.ts deviceStatus": "words for a computer's state; knowledge's status reads an entry's",
@@ -388,6 +396,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/crewToolHooks.ts": [stands("owns", TOOLS_THERE, 1)],
     "src/core/orchestrator/crewImages.ts": [
       stands("older", "the picture tool, and its Grok row, reach a computer only where its contract has the change that adds each, and there the switches are asked of the home before each picture", 3),
+    ],
+    "src/core/orchestrator/crewVideos.ts": [
+      stands("older", "the video tool reaches a computer only where its contract has the change that adds it, and there the switch is asked of the home before each video", 2),
     ],
     "src/core/orchestrator/crewWebSearch.ts": [stands("older", "the routed web search reaches a computer only where its contract has the change that adds it", 4)],
     "src/core/orchestrator/keptApproval.ts": [stands("one record", BRANCH_HOME, 1)],
@@ -423,7 +434,7 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/workflowEvidence.ts": [stands("owns", FILES_THERE, 1)],
     "src/core/routing/placementEngine.ts": [stands("one record", NULL_IS_HOME, 2)],
     "src/core/routing/router.ts": [stands("owns", "a placed task routes among the sign-ins of the computer it runs on, which that computer prepares", 8)],
-    "src/core/services.ts": [stands("link", HANDS_IN_ADAPTER, 17), stands("one record", NULL_IS_HOME, 1)],
+    "src/core/services.ts": [stands("link", HANDS_IN_ADAPTER, 18), stands("one record", NULL_IS_HOME, 1)],
     "src/core/storage/askStore.ts": [stands("one record", NULL_IS_HOME, 1)],
     "src/core/storage/settingsStore.ts": [stands("one record", NULL_IS_HOME, 1)],
     "src/core/tasks/closedTaskFiles.ts": [stands("owns", FILES_THERE, 8)],
@@ -584,6 +595,9 @@ export const LEDGER: Ledger = {
       },
       reads: {
         "src/core/browser/homeBrowsers.ts": [stands("owns", OWN_POLICY, 3)],
+        "src/core/browsers/startPairedBrowsers.ts": [
+          stands("owns", "the browser door listens only on the home, so the home's own policy says whether a computer window may open through it", 1),
+        ],
         "src/core/cardLinks/homeCardLinks.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/connection/connection.ts": [stands("owns", OWN_POLICY, 1)],
         "src/core/dispatcher.ts": [stands("owns", SETTINGS_ROWS, 2), stands("owns", OWN_POLICY, 1)],

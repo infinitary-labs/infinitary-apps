@@ -2,11 +2,14 @@ import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Core } from "@core/index";
 import { planCardBody } from "@core/orchestrator/planPartsStrip";
+import { TheirStories } from "@core/orchestrator/theirStory";
+import { crewmateCardPicturesDir } from "@core/paths";
 import { seedTask } from "@core/tasks/seedTask";
 import { cardReaderUnsafeData } from "@shared/i18n/messages.generated";
 import { type ProjectSetupRowOutcome, SETUP_CARD_WORDS } from "@shared/projectSetup";
 import type { RequiredAction } from "@shared/requiredActions";
 import { REVIEW_CAREFULLY_WORDS } from "@shared/vocabulary";
+import { AUTHOR_MEDIA, AUTHOR_URLS, authorChange, authorDescription } from "./authorStory";
 import { APPROVAL_CHOICES, approvalQuestion } from "./googleMcpStandIn";
 import { raiseCompareCard } from "./phoneCompareCard";
 import { raiseLateFontCards, reviseLateFontDecision } from "./phoneLateFontCards";
@@ -166,6 +169,8 @@ async function raiseCopyCard(core: Core): Promise<{ title: string; text: string 
  * characters, so the phone's top bar shows how it shortens beside its controls.
  * The long card's body runs past a phone's room and holds a fold, so the
  * question opens where the choices scroll with the card.
+ * The short card also holds the story the author's own Infinitary wrote, as
+ * the app keeps it when the crew names the pull request (part 2 of the plan).
  * Answers the card's title, the author's handle and the long card's fold.
  */
 async function raiseTheirCard(
@@ -190,6 +195,20 @@ async function raiseTheirCard(
     title: "Review the contributor's north entrance fix",
     status: "idle",
   });
+  const told = authorChange();
+  const story = long
+    ? undefined
+    : await new TheirStories({ dir: (id) => crewmateCardPicturesDir(core.paths, id) }).keep(
+        task.id,
+        {
+          description: authorDescription("github", { views: told.views.slice(0, 1) }),
+          host: "github",
+          head,
+          earlier: [],
+          download: async (url) =>
+            AUTHOR_MEDIA[url === AUTHOR_URLS.github.before ? "before" : "after"].bytes,
+        },
+      );
   seedDelivery(core.services.tasks, task.id, {
     mode: "direct-pr",
     prNumber: 1787,
@@ -210,6 +229,7 @@ async function raiseTheirCard(
       at: 1,
       author: { id: "9919", handle },
       authorRecord: { head, liveValidation: { verdict: "go", live: 6, total: 7 } },
+      ...(story ? { authorStory: story.ref } : {}),
     },
   });
   const cards = core.services.supervisor.cards;

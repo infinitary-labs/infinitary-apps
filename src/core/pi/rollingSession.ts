@@ -599,7 +599,7 @@ export class PiRollingSession implements ModelSession {
         provider: this.session.model?.provider,
       } as AssistantMessage;
       if (isContextOverflow(refused) || isMessageTooBig(error)) return pastWindow;
-      // A summary cut for room or out of time had no way to be written either.
+      // A summary cut for room, cut at its whole allowance or out of time had no way to be written either.
       const sent = sentRequests.get(this.session) ?? [];
       if (sent.some((call) => call.seq > sentBefore && summaryAtLimit(call))) return pastWindow;
       return { error };

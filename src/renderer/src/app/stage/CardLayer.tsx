@@ -16,6 +16,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { coverCapture } from "../../capture/windowCapture";
 import type { PictureMark } from "../../cards/annotationBridge";
 import { CardFindField } from "../../cards/CardFindField";
 import { CardPictureViewer } from "../../cards/CardPictureViewer";
@@ -1019,6 +1020,12 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
   useEffect(() => {
     if (expanded && expanded.cardId !== cardId) setExpanded(null);
   }, [expanded, cardId]);
+  const overCard = viewing !== null || expanding !== null;
+  useEffect(() => {
+    if (!overCard) return;
+    coverCapture(true);
+    return () => coverCapture(false);
+  }, [overCard]);
 
   // The arrows and the close, lent to the window's card commands (../cardStage).
   const lentStage = useRef<CardStage | null>(null);
@@ -1682,6 +1689,7 @@ export function CardLayer({ onEmptied }: { onEmptied: () => void }) {
       {expanding && (
         <ExpandedPart
           title={expanding.title}
+          cardId={expanding.cardId}
           body={expanding.body}
           index={expanding.index}
           state={expanding.state}

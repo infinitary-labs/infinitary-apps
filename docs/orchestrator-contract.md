@@ -30,6 +30,23 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `spawn_crewmate` carries a structured intent (goal, verbatim user_words, typed constraints, delivery_note), with its work-shape facts in `shape` and its waits in `start_after`; the HOST renders the fixed brief template (`orchestrator/intentBrief.ts`) and the crewmate self-briefs on turn 1.
   Builder and reviewer briefs put the captain's verbatim words before the goal so their precedence over every elaboration below includes the goal.
   A check the project requires before a push holds the push, never the reviewer's code clearance: a code round names it owed and the read before the push confirms it at that exact head (`docs/delivery-rigor.md`, "The review").
+  One plain fix or change in a known project is one `spawn_crewmate` call,
+  which the core shows whole and which stands in for the plans and sequences guides;
+  `spawn_crewmate` is its command rather than `create_task` because a spawn is its own go,
+  while filed work waits for one (`docs/task-graph.md`,
+  "A queued task's go").
+  A call that leaves `user_words` out and names messages with `ask_id`, at least one of them held by the running turn, carries every one it names,
+  in the order they were sent, whole and unchanged (`carriedWords`,
+  `src/core/pi/handOver.ts`),
+  on `create_task` too and on a step of their ask,
+  so the first mate never retypes them;
+  the app's own line to the first mate about an attached file is left out (`withoutFirstmateHint`);
+  an ask from an earlier turn is so copied beside its correction in this one,
+  while a call that names only earlier messages copies none and its answer says so,
+  so work begun from a report never borrows their words;
+  a call naming no message of the turn passes the captain's words itself;
+  a review and a retry are never filled,
+  and empty `user_words` say the captain gave none.
   `user_words` holds only the captain's words for that task or the ask it is a step of: a step the first mate started on its own omits it, and its brief opens with the plain fact that the captain gave no words for it and its goal stands in (`NO_WORDS_FOR_THIS_TASK`), never with another task's words (INF-1939 friction 5).
   A brief with the captain's words also says when its task was filed, in the captain's time zone (`renderFiledAtLine`), since a resumed crewmate's wakes carry no times and a card resuming the captain's ask names when it was made.
   A program's parts carry no words either: each part's own goal is its ask.
@@ -44,7 +61,72 @@ Its prompt keeps one line naming each guide and its moment, and every rule a tur
 It reads one whole with `app_state`'s named read `firstmate.guide`, by name, the way it reads anything else on demand: the captain's answer on that plan was that the first mate's reads go through commands as much as possible, so a guide adds no typed tool, and once the first mate's commands are on, the same read is a command's.
 A summary of its conversation drops what it read, so the prompt tells it to read a guide again after one.
 
-- **Its own guides** (`src/core/prompts/firstmateGuides.ts`): `plans`, the hand-over's parts for a plan's choice, a saved build and authorized work to file or start (`FIRSTMATE_PLANS_GUIDE`, the `plans` reader of `HANDOFF_PARTS`); `escalation`, how a rejected result or a stronger-model click is answered and offered; `follow-ups`, a crewmate's filings, takeovers, `Continue: …` filings and covered work; `tradeoffs`, the tradeoff chart (`FIRSTMATE_TRADEOFFS_GUIDE`, the `tradeoffs` reader of `CARD_AUTHORING_PARTS`); `questions`, a question's fields, `figures`, how a figure is drawn, and `composition`, a card's own script, style, canvas, motion, demos, pictures and previews, with where a first mate card's files and reads come from (the readers of the same names); `delivery`, holds (including `update_task`'s `hold` fields and wake rules, and the link a filing takes when its close ends held work's wait), reviews (including `spawn_crewmate`'s `review_of` fields), waits between tasks and the rules of `into`, a branch the captain names for one piece of work, and that it wins over the project's working branch, beyond the core's checks, merge and rigor rules (`DELIVERY_GUIDE`); `outside-actions`, an outside action that waits on work finishing (including `create_task`'s `side_effect` and `moment` rules), a side-effect task whose waits closed with nothing merged, a tag wait and whether merged work shipped (the `outside-actions` reader); `start-plan`, what `update_task`'s `start_plan` files and the shape of its `changes` field; `task-settings`, a model the captain names for work or a switch to another (`override_model_id`), what `update_task`'s `crew_speed`, `decision_cards` and `cost_limit` take, when a model override takes effect or clears, the `runs_on` automatic placement order, how `update_task` moves a task to another repository in its project, and what `move_task` waits for and keeps; `required-actions`, what only declaring a required action needs beyond the field names `emit_card`'s `required_actions` keeps: the check of access, tools and the criterion before declaring one, the `terminal` and `site` fields, a step's wait and its own card (`src/core/prompts/requiredActionWords.ts`, which a crewmate's `required_actions` serves whole); `schedules`, when a clock is the wrong rule and what hears sooner (`src/core/prompts/scheduleWords.ts`, which the refusal of an interval under the floor carries too), what a rule's runs do, and `schedule_prompt`'s event screen and runbook rules; `directions`, one direction kept for several projects, and what goes in a project's instructions instead.
+- **Its own guides** (`src/core/prompts/firstmateGuides.ts`):
+  `plans`,
+  the hand-over's parts for a plan's choice,
+  a saved build and authorized work to file or start (`FIRSTMATE_PLANS_GUIDE`,
+  the `plans` reader of `HANDOFF_PARTS`);
+  `escalation`,
+  how a rejected result or a stronger-model click is answered and offered;
+  `follow-ups`,
+  a crewmate's filings,
+  takeovers,
+  `Continue: …` filings and covered work;
+  `tradeoffs`,
+  the tradeoff chart (`FIRSTMATE_TRADEOFFS_GUIDE`,
+  the `tradeoffs` reader of `CARD_AUTHORING_PARTS`);
+  `questions`,
+  a question's fields,
+  `figures`,
+  how a figure is drawn,
+  and `composition`,
+  a card's own script,
+  style,
+  canvas,
+  motion,
+  demos,
+  pictures and previews,
+  with where a first mate card's files and reads come from (the readers of the same names);
+  `delivery`,
+  holds (including `update_task`'s `hold` fields and wake rules,
+  and the link a filing takes when its close ends held work's wait),
+  reviews (including `spawn_crewmate`'s `review_of` fields),
+  waits between tasks and the rules of `into`,
+  a branch the captain names for one piece of work,
+  and that it wins over the project's working branch,
+  beyond the core's checks,
+  merge and rigor rules (`DELIVERY_GUIDE`);
+  `outside-actions`,
+  an outside action that waits on work finishing (including `create_task`'s `side_effect` and `moment` rules),
+  a side-effect task whose waits closed with nothing merged,
+  a tag wait and whether merged work shipped (the `outside-actions` reader);
+  `start-plan`,
+  what `update_task`'s `start_plan` files and the shape of its `changes` field;
+  `task-settings`,
+  a model the captain names for work or a switch to another (`override_model_id`),
+  what `update_task`'s `crew_speed`,
+  `decision_cards` and `cost_limit` take,
+  when a model override takes effect or clears,
+  the `runs_on` automatic placement order,
+  how `update_task` moves a task to another repository in its project,
+  and what `move_task` waits for and keeps;
+  `required-actions`,
+  what only declaring a required action needs beyond the field names `emit_card`'s `required_actions` keeps:
+  the check of access,
+  tools and the criterion before declaring one,
+  the `terminal` and `site` fields,
+  a step's wait and its own card (`src/core/prompts/requiredActionWords.ts`,
+  which a crewmate's `required_actions` serves whole);
+  `schedules`,
+  when a clock is the wrong rule and what hears sooner (`src/core/prompts/scheduleWords.ts`,
+  which the refusal of an interval under the floor carries too),
+  what a rule's runs do,
+  and `schedule_prompt`'s event screen and runbook rules;
+  `directions`,
+  one direction kept for several projects,
+  what goes in a project's instructions instead,
+  the Retire or Keep offer for an expired or built-in direction,
+  and where a skill for every crewmate is kept.
   HANDOFF keeps the consent lines every turn needs: what acceptance authorizes, the latest answers, whom to steer and that nothing grants merge permission.
 - **Its runbooks' guides**: every enabled runbook's first-mate section, Common workflows included, under one index line each (`docs/runbooks.md`, "Serving and switches").
 
@@ -225,8 +307,20 @@ A crewmate's budget, for each runtime and kind of work, is derived from the same
 The budget measures the typed tools, the larger of the two ways the first mate is served.
 A crewmate's reading counts what its session on tools is served: the typed tools it holds (`servedAsTools`) and, for a command-only tool such as `sql`, the shell note that names it (`commandOnlyNote`), never that tool's schema.
 `tests/helpers/promptBudget.ts` is the one measurement both read.
+Those window budgets are in the app's own count, a token for every four characters, which the pre-send guard that keeps the window uses too.
+That count reads the served text low,
+so the tests state each budget and reading in real tokens,
+as `tests/helpers/realTokens.ts` estimates them from counts Claude Code reported for the served prompts and tools.
+Each budget is restated by what the text that filled it takes in real tokens,
+1.295 for a crewmate and 1.343 for the first mate,
+so it allows no more text than before:
+43,760 for a crewmate and 29,304 for the first mate.
 Each budget has two lines (`docs/testing.md`, "The prompt budget's two lines").
-`tests/firstmate-fixed-context.test.ts` and `tests/crewmate-fixed-context.test.ts` fail a change only past the hard line: a quarter over the first mate's budget, 24,715, and one and a half times a crewmate's raised budget, 50,688.
+`tests/firstmate-fixed-context.test.ts` and `tests/crewmate-fixed-context.test.ts` fail a change only past the hard line:
+a quarter over the first mate's budget,
+36,630 real tokens,
+and one and a half times a crewmate's raised budget,
+65,640.
 The prompt-budget check on main fails past the budget itself, and a red run files one trim task, which works as "How a trim works" says.
 A change that would cross the budget trims first where it can.
 A revision never raises a budget on its own.
@@ -334,7 +428,24 @@ Each input the first mate is served opens with one context, and a context carrie
   Unstarted work is the `backlog` section's count per project, one row per project beside the note `backlog_note`, so a count that moves sends that project's row alone; the `tasks` query reads it, a page at a time: a list that stops short names the `next` that alone reads its later pages from the one cut its first page took, under that page's filters, and a `next` whose cut is no longer kept, or was taken by an earlier session's tool, is refused.
   The same query takes `since` and `until` for a review window, as a crewmate's does (`docs/axi-commands.md`, "Reading a review window").
   A list that stops short keeps the one cut its owner took in the same read as the first page - every matching task id, in order - and its later pages read those ids, so work started or updated between pages neither drops nor repeats a row; a page with no kept first page reads the live list.
-  A list row is the task's key, status, title, waiting line and closing reason; everything else, its goal and policies among them, is a by-key read away, so the default page of 30 rows stays short enough that no runtime cuts its middle (INF-9156); a page of 100 may not.
+  A list row is the task's key,
+  status,
+  title,
+  waiting line and closing reason,
+  and a `text` search's row adds `match`,
+  where its words matched (`docs/task-record.md`,
+  "Searching the record by its words");
+  everything else,
+  its goal and policies among them,
+  is a by-key read away,
+  so the default page,
+  of at most 30 rows and,
+  for a `text` search,
+  only as many as fit 8,000 bytes,
+  stays short enough that no runtime cuts its middle (INF-9156);
+  a page of 100,
+  or a review window's,
+  may not.
   A by-key read of `timeline` or `reports` answers whole entries, newest first: `limit` of them, or without one those that fit 8,000 characters, and names the `next` that reads the older ones from the same copy (`docs/task-record.md`; `src/core/pi/taskEntryPages.ts`).
   A closed task's overview keeps the choice, the answers and the closing card's words; the card's markup is in `field: resolution` (`src/core/pi/taskClosingWords.ts`).
   `side_effect` true lists only side-effect tasks, such as the ones waiting to act when work ends, and false leaves them out, so finding every waiting task needs no text search over long goals.
@@ -391,7 +502,7 @@ Each input the first mate is served opens with one context, and a context carrie
   `open_work` with `index` reads one short row for every message of the captain's not yet ended and every open card as the app holds them now, and `ask` or `card` reads a row whole.
   A bare `open_work` reads the full overview: each message's first 400 characters and the tasks it lists, and each card's choices and the captain's words it still owes an answer to.
   `open_work` with `search` lists cards open or closed whose title or task's title holds every word, newest first, twenty a page, each with its task, and its place or when it closed; `next` reads the following page.
-  The matches come from the read-only record process (`docs/task-record.md`), never the main thread.
+  The matches come from the record process (`docs/task-record.md`), never the main thread.
   A card the stack does not draw carries its `place` in the index, the overview and `open_cards`, and a card read always does (`docs/card-threads.md`, "Where a card is").
   The messages include those still in a turn or waiting to be read, which the answer check judges only once their turn closes; `open_asks` lists them too.
   A message read whole carries its pictures as the pictures themselves, each checked against its saved copy, and a thread carries the settings the captain sent with each reply.
@@ -525,12 +636,12 @@ Which outcome fits stays the first mate's judgment; the host keeps the owner, th
 
 ## An answer's closing receipt
 
-Every `answer-closed` receipt carries a `read` naming the exact `tasks` key; only the `next` instruction to use it is conditional.
+Every `answer-closed` and `answer-chosen` receipt carries a `read` naming the exact `tasks` key; only the `next` instruction to use it is conditional.
 That instruction covers any choice that files, starts or saves work by meaning, not by label: Approve and build, Start the next step and Save and defer are examples, not an allowlist.
 The first mate judges what the choice authorizes under HANDOFF.
 Before filing or starting authorized work it reads the saved plan with tasks by key, the standing rule in the core.
 That read names the work already built on the plan (`built_on_by`), merged and dropped work included, and HANDOFF has the first mate reconcile it before filing or starting more (INF-976).
-The answer-closed wake names that read when a choice just closed.
+The answer-closed wake names that read when a choice just closed, and the answer-chosen wake when a choice was made whose task another card keeps open.
 Routine acknowledgements and Abandon need no read.
 The host does not parse action ids or labels into authorization.
 The report may never have reached the first mate while its planner's decision card was open, so the receipt cannot assume an earlier report wake.

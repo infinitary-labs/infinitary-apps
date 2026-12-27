@@ -185,7 +185,7 @@ describe("appCommandLines", () => {
         "  - `infinitary-task-axi progress --text \"<One line, sentence case, factual>\" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`",
         `    ${NOTE_PROGRESS_TOOL_DESCRIPTION}`,
         "  - `infinitary-task-axi program`",
-        '  - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--text "<Substring over title and goal>"] [--limit <1-100 list rows (default 30) or history entries>]`',
+        '  - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--text "<Words, ranked across tasks>"] [--limit <1-100 list rows (default 30) or history entries>]`',
       ].join("\n"),
       [
         "- `infinitary-card-axi`: Show cards to the captain.",
@@ -313,7 +313,26 @@ describe("appCommandLines", () => {
     expect(template("followup")).toContain(
       `--short-title "<Max ${SHORT_TITLE_WORDS} words, ${SHORT_TITLE_MAX} chars>"`,
     );
-    expect(template("tasks")).toContain('[--text "<Substring over title and goal>"]');
+    expect(template("tasks")).toContain('[--text "<Words, ranked across tasks>"]');
+  });
+
+  // INF-17646's plan, part followup-priority: "The guidance is served in the tool and in the
+  // followup command", and a crewmate files from the template with no help read. The opening
+  // sentence alone says only that one of these must be true, so the whole test sits there. Its
+  // standing direction adds a finding an open task covers to that task, so the search sits there too.
+  it("shows followup's priority and puts the search and the whole test for high under its template", () => {
+    const [, template, search, rule, ...more] = (
+      appCommandLines(holding("file_followup"))[0] ?? ""
+    ).split("\n");
+    expect(template).toMatch(/ \[--priority <high\|normal>\]`$/);
+    expect(search).toBe(
+      "    Search tasks first (text, project); if matched, report its key instead.",
+    );
+    expect(rule).toMatch(/^ {4}A follow-up is normal unless/);
+    expect(rule).toContain("have no reasonable way around it");
+    expect(rule).toContain("security, privacy or compliance problem");
+    expect(rule).toContain("holding up a release or approved work now");
+    expect(more).toEqual([]);
   });
 
   // INF-13683's baseline: 58 of Claude's 81 failed commands lines were `tasks --key <key> --full`,

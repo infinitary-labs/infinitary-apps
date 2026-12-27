@@ -104,9 +104,9 @@ export function scrubText(text: string, rule: ScrubRule, cutAt: number): Scrubbe
 /**
  * The text with every fenced span replaced, whatever its kind or age, for a
  * copy of a crewmate's steer that keeps none: its timeline line, and the
- * first mate's notice of news a parked task got, whose overflow file no
- * pass visits (docs/automation.md, "A rule that ends a hold"). The words
- * stay only in the crewmate's conversation, which the pass cleans.
+ * first mate's notice of news a parked task got (docs/automation.md, "A rule
+ * that ends a hold"). The words stay only in the crewmate's conversation,
+ * which the pass cleans.
  */
 export function withoutOutsideWords(text: string, at: number): string {
   return scrubText(

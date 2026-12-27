@@ -31,6 +31,7 @@ import type { Client } from "./connectionState";
 import type { ConnectionOptions, PairedDevice } from "./connectionTypes";
 import { grokPicturesFor } from "./grokPicturesCompatibility";
 import { answerPieces, type Outcome, refusalText, resultParts } from "./heldAnswers";
+import { keptFilesSavedFor } from "./keptFilesCompatibility";
 import { liveVoiceCatalogFor } from "./liveVoiceCatalogCompatibility";
 import { liveVoiceGeminiListFor } from "./liveVoiceGeminiListCompatibility";
 import { liveVoiceSampleFor } from "./liveVoiceSampleCompatibility";
@@ -164,7 +165,14 @@ export async function answerRequest(
   if (refused) return reply({ ok: false, error: refused });
   const channel = frame.channel as CoreInvokeChannel;
   const actor = client.role
-    ? askerOf(client.device, client.role, channel, client.changes, client.speaks, client.phone)
+    ? askerOf(
+        client.device,
+        client.role,
+        channel,
+        client.changes,
+        client.speaks,
+        client.phone || client.browser === true,
+      )
     : null;
   if (!actor) {
     return reply({
@@ -251,7 +259,11 @@ export async function answerRequest(
                             channel,
                             liveVoiceGeminiListFor(
                               channel,
-                              secretConsumersFor(channel, answered, client.changes),
+                              secretConsumersFor(
+                                channel,
+                                keptFilesSavedFor(channel, answered, client.changes),
+                                client.changes,
+                              ),
                               client.changes,
                             ),
                             client.changes,

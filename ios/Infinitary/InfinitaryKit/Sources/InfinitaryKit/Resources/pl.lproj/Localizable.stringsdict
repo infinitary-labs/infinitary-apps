@@ -383,6 +383,26 @@
       <string>%1$ld koliduje</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld koliduje z zadaniem %2$@</string>
+      <key>few</key>
+      <string>%1$ld kolidują z zadaniem %2$@</string>
+      <key>many</key>
+      <string>%1$ld koliduje z zadaniem %2$@</string>
+      <key>other</key>
+      <string>%1$ld koliduje z zadaniem %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeClashesWith</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -461,6 +481,46 @@
       <string>%1$ld w przebudowie</string>
       <key>other</key>
       <string>%1$ld w przebudowie</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRefused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld nie może dołączyć</string>
+      <key>few</key>
+      <string>%1$ld nie mogą dołączyć</string>
+      <key>many</key>
+      <string>%1$ld nie może dołączyć</string>
+      <key>other</key>
+      <string>%1$ld nie może dołączyć</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeTrying</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld właśnie próbowana</string>
+      <key>few</key>
+      <string>%1$ld właśnie próbowane</string>
+      <key>many</key>
+      <string>%1$ld właśnie próbowanych</string>
+      <key>other</key>
+      <string>%1$ld właśnie próbowanej</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeUnchecked</key>
@@ -1994,13 +2054,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@: przez %2$ld minutę nic w Infinitary nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.</string>
+      <string>W aplikacji Infinitary, którą uruchamia %1$@, przez %2$ld minutę nic nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.</string>
       <key>few</key>
-      <string>%1$@: przez %2$ld minuty nic w Infinitary nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.</string>
+      <string>W aplikacji Infinitary, którą uruchamia %1$@, przez %2$ld minuty nic nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.</string>
       <key>many</key>
-      <string>%1$@: przez %2$ld minut nic w Infinitary nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.</string>
+      <string>W aplikacji Infinitary, którą uruchamia %1$@, przez %2$ld minut nic nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.</string>
       <key>other</key>
-      <string>%1$@: przez %2$ld minuty nic w Infinitary nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.</string>
+      <string>W aplikacji Infinitary, którą uruchamia %1$@, przez %2$ld minuty nic nie działało, a wybudzenie nie pomogło, więc aplikacja została uruchomiona ponownie.</string>
     </dict>
   </dict>
   <key>feedServerWoken</key>
@@ -2014,13 +2074,13 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>one</key>
-      <string>%1$@: system wstrzymał Infinitary na %2$ld minutę. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.</string>
+      <string>System wstrzymał na %2$ld minutę aplikację Infinitary, którą uruchamia %1$@. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.</string>
       <key>few</key>
-      <string>%1$@: system wstrzymał Infinitary na %2$ld minuty. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.</string>
+      <string>System wstrzymał na %2$ld minuty aplikację Infinitary, którą uruchamia %1$@. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.</string>
       <key>many</key>
-      <string>%1$@: system wstrzymał Infinitary na %2$ld minut. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.</string>
+      <string>System wstrzymał na %2$ld minut aplikację Infinitary, którą uruchamia %1$@. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.</string>
       <key>other</key>
-      <string>%1$@: system wstrzymał Infinitary na %2$ld minuty. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.</string>
+      <string>System wstrzymał na %2$ld minuty aplikację Infinitary, którą uruchamia %1$@. Aplikacja została wybudzona i działa dalej od miejsca, w którym stanęła.</string>
     </dict>
   </dict>
   <key>feedTagCheckFinished</key>
@@ -2581,26 +2641,6 @@
       <string>Twoje prośby, %1$ld wiadomości</string>
       <key>other</key>
       <string>Twoje prośby, %1$ld wiadomości</string>
-    </dict>
-  </dict>
-  <key>nowPanelBoardDroppedToggle</key>
-  <dict>
-    <key>NSStringLocalizedFormatKey</key>
-    <string>%1$#@count@</string>
-    <key>count</key>
-    <dict>
-      <key>NSStringFormatSpecTypeKey</key>
-      <string>NSStringPluralRuleType</string>
-      <key>NSStringFormatValueTypeKey</key>
-      <string>ld</string>
-      <key>one</key>
-      <string>Porzucone · %1$ld</string>
-      <key>few</key>
-      <string>Porzucone · %1$ld</string>
-      <key>many</key>
-      <string>Porzucone · %1$ld</string>
-      <key>other</key>
-      <string>Porzucone · %1$ld</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -3901,6 +3941,26 @@
       <string>%1$ld min temu</string>
       <key>other</key>
       <string>%1$ld min temu</string>
+    </dict>
+  </dict>
+  <key>recordAttentionPartsDo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Pracę wykonuje jego %1$ld część</string>
+      <key>few</key>
+      <string>Pracę wykonują jego %1$ld części</string>
+      <key>many</key>
+      <string>Pracę wykonuje jego %1$ld części</string>
+      <key>other</key>
+      <string>Pracę wykonuje jego %1$ld części</string>
     </dict>
   </dict>
   <key>recordCompacted</key>

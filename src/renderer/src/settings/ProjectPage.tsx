@@ -796,6 +796,20 @@ function RepositorySettings({
           )
         }
       />
+      {!personal && repo.mergeNotes !== undefined && (
+        <PolicyRow
+          title={m.settingsProjectsMergeNotes()}
+          note={m.settingsProjectsMergeNotesDescription()}
+          wrapsBesideControl
+          control={
+            <Switch
+              checked={repo.mergeNotes}
+              aria-label={m.settingsProjectsMergeNotes()}
+              onChange={(mergeNotes) => onPatch({ mergeNotes })}
+            />
+          }
+        />
+      )}
       {!personal && repo.decisionCards !== undefined && (
         <PolicyRow
           title={DECISION_CARDS_WORDS.title}

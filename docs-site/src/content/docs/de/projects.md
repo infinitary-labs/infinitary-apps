@@ -225,7 +225,8 @@ Ist ein Bündel, dessen Überprüfungen bestanden sind, eine halbe Stunde späte
 Während eine Reparatur läuft oder eine Korrektur auf deine Bestätigung wartet, zeigt das Panel **Bündel** nur den Status (mit **Korrektur prüfen** oder **Karte öffnen**, wenn eine Karte auf dich wartet), und manuelle Eingriffe bleiben in **Einstellungen → Projekte** unter **Selbst eingreifen**.
 Das Panel sagt, was gerade geschieht, etwa **wird seit 14 Min. repariert** oder **braucht dich seit 14 Min.**, wer den nächsten Schritt hat und die letzte Berichtszeile der Reparatur, und zeigt seinen Überprüfungsbalken nur, während Überprüfungen laufen.
 Unter den wartenden Änderungen zählt eine Zeile, wie viele ins nächste Bündel passen, neu bauen, auf eine Reparatur warten, auf eine andere Änderung warten, auf der sie aufbauen (mit deren Schlüssel genannt), oder noch nicht geprüft sind, und nennt die dort wartende Korrektur eines angehaltenen Bündels, sodass die Zahlen zusammen die wartenden Änderungen ergeben.
-Diese Zeile sagt auch, wie viele mit dem Branch kollidieren, in den deine Arbeit geht, oder seit deiner Freigabe geändert wurden.
+Diese Zeile sagt auch, wie viele mit einer anderen Änderung oder mit dem Branch kollidieren, in den deine Arbeit geht, so wie freigegeben nicht mitkommen können, gerade ausprobiert werden oder seit deiner Freigabe geändert wurden.
+Das Ergebnis jeder Änderung erscheint, sobald ihr eigener Versuch endet, und bleibt stehen, bis ihr nächster Versuch endet.
 Die Zahlen bleiben nach einem Neustart und nach dem Zusammenführen eines Bündels stehen: Die Zeile endet dann damit, wie lange die Prüfung her ist, etwa **vor 8 Min. geprüft**, bis eine neue Prüfung sie ersetzt.
 Während die Überprüfungen eines angehaltenen Bündels erneut mit seiner Korrektur laufen, zählt diese Zeile die wartenden Änderungen gegen die Version dieses Laufs, markiert mit **auf frühem Lauf**, und bittet keine Änderung um einen Neubau, bis dieser Lauf die Version des Bündels wird; ohne einen solchen Lauf sagt sie, wie viele auf die Reparatur des Bündels warten.
 Seine Detailkarte, über die Schaltfläche im Kopf des Panels oder die Zeile eines Bündels, die sie bei diesem Bündel öffnet, listet jede fehlgeschlagene Überprüfung, die Korrektur und die Änderungen im Bündel auf und wie jede wartende Änderung ins nächste Bündel passt, auch wenn gegen den Stand eines angehaltenen Bündels geprüft wird, ohne wartende Arbeit in dessen Reparatur zu mischen.
@@ -244,6 +245,11 @@ Entscheidet keine Anweisung, gilt die Projekteinstellung.
 Dein erster Offizier kann eine Aufgabe auch beim Start selbst zusammenführen lassen, wenn eine deiner Anweisungen diese Art Arbeit nennt, etwa die Reparatur eines angehaltenen Bündels; ihre Karte zum Zusammenführen wartet trotzdem auf deinen Klick, wenn diese Anweisung sagt, bei der Änderung zu fragen, ihre Risikobewertungen diese Anweisung nicht erfüllen oder das Entscheidungsmodell diese Anweisung nicht eindeutig lesen kann; sobald die Karte angezeigt wird, stoppt eine spätere Änderung dieser Anweisung die Zusammenführung nicht mehr.
 Fügst du eine Anweisung hinzu oder änderst sie, während eine von einer deiner Anweisungen erlaubte Zusammenführung noch wartet, liest das Entscheidungsmodell dieselbe Version erneut: Erlaubt eine Anweisung sie weiterhin, geht die Zusammenführung weiter, sonst wartet sie auf dich, und die Aufgabe nennt die geänderte Anweisung.
 Schalte es aus, und Arbeit, die die Überprüfungen besteht, darf ohne Rückfrage zusammengeführt werden.
+
+**Hinweis zeigen, wenn Arbeit von selbst zusammengeführt wird** ist bei jedem Projekt an.
+Ist es an, hinterlässt dir Arbeit, die ohne deinen Klick zusammengeführt wird, einen Hinweis, was sich geändert hat.
+Ist es aus, hinterlässt sie keinen: Die Zusammenführung steht unter **Aktivität**, und der Verlauf ihrer Aufgabe behält den Hinweis.
+Was fehlschlägt oder dich braucht, kommt weiterhin als Karte, ebenso ein Hinweis, den du laut Crewmitglied lesen musst.
 
 **Zusammenführen braucht ein Review** schaltet sich von selbst ein, wenn die Regeln des Projekts oder sein erster Pull Request zeigen, dass ein Zusammenführen auf das Review einer Person wartet, und du kannst es auch selbst ein- oder ausschalten.
 Solange es an ist, öffnet sich jeder Pull Request als Entwurf, und **Zum Review senden** auf seiner Karte markiert ihn als bereit zum Review.

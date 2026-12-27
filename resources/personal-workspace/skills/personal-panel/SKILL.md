@@ -157,8 +157,8 @@ when `files.show` answers `false`.
 `reads` in `manifest.json` names the app data the panel is served: `quota.snapshot` (the
 latest quota reading across signed-in accounts, or `null` before the first), `tasks.board`
 (open, underway and recently closed work with the projects' counts), `tasks.detail` (one
-task in full, by id), `tasks.search` (every task a key or title finds, closed ones
-included), `feed.recent` (the activity log, oldest first), `forge.changes` (the
+task in full, by id), `tasks.search` (closed tasks the board no longer lists, found by words
+anywhere in their record, best first, each with a `match` that `taskMatchLine` words), `feed.recent` (the activity log, oldest first), `forge.changes` (the
 captain's open pull requests) and `automation.list` (his automations - the prompts the first mate
 gets on a schedule - with each one's state and next run). In the panel, `reads.subscribe(name, listener)` - or
 `reads.subscribe("tasks.detail", { id }, listener)`, `reads.subscribe("tasks.search", { query },
@@ -504,8 +504,8 @@ shows only in those, and the first mate sets that with its panel action once
 you have placed it: put the panel's id, the projects as the captain's words name
 them and those words in your report's `needs_firstmate`. Your note then says the
 panel shows while the project filter at the top of the window is on those
-projects or on All projects, and that Projects on its row in Settings →
-Panels changes it. Take the projects only from the captain's words, never from
+projects or on All projects, and that Projects in the ⋯ menu of its row in
+Settings → Panels changes it. Take the projects only from the captain's words, never from
 what the panel shows; when they name none, the panel shows in every project and
 your note says nothing about projects.
 

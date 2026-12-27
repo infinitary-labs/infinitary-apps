@@ -10,7 +10,7 @@ A crewmate gets a command where the tool it replaces would bind: `infinitary-bro
 That computer runs its own channel and command process, the same way, for the tasks it holds: its keys live in its work folder's `task-channel/` (`docs/helper.md`), and its commands reach only the browsers there.
 `infinitary-integrations-axi` goes to every task on this Mac when the host has a command process, and to a task on a computer that runs work whose channel there carries it, where each call is asked of this Mac (`docs/integrations.md`, "On a computer that runs work").
 `infinitary-files-axi` goes the same way, to a task on a computer that runs work (`docs/files.md`, "The command").
-`infinitary-feedback-axi` goes to every task on this Mac when the host has a command process (`docs/feedback.md`, "The command").
+`infinitary-feedback-axi` and `infinitary-share-axi` go to every task on this Mac when the host has a command process (`docs/feedback.md` and `docs/listing-share.md`, "The command").
 The crewmate's instructions carry one line for it, `CREWMATE_BROWSER_LINE` (`src/core/pi/piResources.ts`), the captain's approved words: "This task has its own browser: run `infinitary-browser-axi` to see or use a web page.
 Never press the last step of a purchase or booking; ask the captain on a card."
 Its `emit_card` keeps `browser_button` and `browser_handoff`, which carry the sign-in and payment rules (`docs/task-browser.md`, "Asking for help").
@@ -21,9 +21,19 @@ Its record leaves the command's calls out, as it leaves out the app's own tools,
 `resources/axi-bin/infinitary-axi` is the one launcher, a POSIX shell script, and every `infinitary-<tool>-axi` in that folder is an identical copy of it; the name it ran as says which command it is.
 They are copies, not links, because a Windows checkout writes a link as a text file and the build's copy of the source cannot make one there.
 The folder also holds `infinitary-crew-shell`, no command of a crewmate's but the program Claude's client and the Windows `.cmd` task command launchers run through ("Never the crew's" below).
-On Windows, each crew task command (`infinitary-browser-axi`, `infinitary-card-axi`, `infinitary-change-axi`, `infinitary-feedback-axi`, `infinitary-files-axi`, `infinitary-forge-axi`, `infinitary-integrations-axi`, `infinitary-knowledge-axi`, `infinitary-load-axi`, `infinitary-panel-axi`, `infinitary-secrets-axi`, `infinitary-stops-axi` and `infinitary-task-axi`) also has an identical `.cmd` launcher beside it, found by name through `PATHEXT` from PowerShell and Command Prompt.
+On Windows, each of these but `infinitary-axi` and `infinitary-inbox-axi` also has an identical `.cmd` launcher beside it, found by name through `PATHEXT`.
 The `.cmd` launcher reads `!cmdcmdline!` with delayed expansion so the batch file passes that raw line through `infinitary-crew-shell --exec` into `infinitary-win-launch` in the app's chosen Git Bash (`INFINITARY_AXI_BASH`, set from `windowsBash()`) without a second `cmd.exe` parse (`cmd.exe` itself still parses the `/c` line before the batch runs), and ends the `/c` path with `exit %ERRORLEVEL%` rather than `exit /b` so `cmd.exe` stops before any chained command.
-Starting Git Bash directly on `infinitary-crew-shell` keeps its Windows parent chain unbroken from `cmd.exe` so it claims its shell's Windows job before `infinitary-win-launch` runs; `infinitary-win-launch` accepts only those thirteen crew command names (never `infinitary-axi` or `infinitary-inbox-axi`), refuses an outer `cmd.exe` `/c` line whose first token does not name the invoked tool (exit 2, `VALIDATION_ERROR`), refuses a `/c` line whose `cmd.exe` quote pairing leaves `&`, `|`, `<` or `>` outside quotes (exit 2, `VALIDATION_ERROR`; a redirection or pipe still acts before the batch runs), reconstructs arguments from the `/c` line, and runs the target script inside that claimed job.
+Starting Git Bash directly on `infinitary-crew-shell` keeps its Windows parent chain unbroken from `cmd.exe` so it claims its shell's Windows job before `infinitary-win-launch` runs;
+`infinitary-win-launch` accepts only those crew command names (never `infinitary-axi` or `infinitary-inbox-axi`),
+refuses an outer `cmd.exe` `/c` line whose first token does not name the invoked tool (exit 2,
+`VALIDATION_ERROR`),
+refuses a `/c` line whose `cmd.exe` quote pairing leaves `&`,
+`|`,
+`<` or `>` outside quotes (exit 2,
+`VALIDATION_ERROR`;
+a redirection or pipe still acts before the batch runs),
+reconstructs arguments from the `/c` line,
+and runs the target script inside that claimed job.
 `infinitary-axi` and `infinitary-inbox-axi` get no `.cmd` launcher.
 The packaged app ships the folder outside its archive (`electron-builder.yml`), and an unpackaged run uses the checkout's.
 The packaged app's run-as-node fuse is off, so a shell has no Node to run: the launcher uses only shell builtins and the system's curl (`/usr/bin/curl`, read with `-q` so no `~/.curlrc` adds options, and with no proxy).
@@ -206,8 +216,37 @@ It follows the captain's AXI principles: TOON on stdout, `--json` on every comma
 Bare, it shows `bin`, `description`, the open cards, the task lanes' counts, the working tasks, the crew's counts and each provider's allowance, then the next commands.
 A provider's allowance row, bare and in `allowance`, reads one window of its plan (`planWindowOf`): of the windows that bound the whole account, the one with the least left, and once the plan is spent, the spent one that resets last; a window that bounds nothing, such as Claude's extra usage, never fills it (`boundsNothing`, `src/shared/quotaSignals.ts`), and a provider with no account-wide window reads its narrower ones the same way (`captainCommands.allowance.test.ts`).
 Its nouns are the window's own reads: `card` (list, show one as plain words with its place, buttons and questions, its thread), `task` (list by lane, show, search, the crewmate's record), `activity`, `allowance`, `project`, `automation` and `knowledge`.
-Its changes are the window's own buttons, as the captain: `say <words>` sends the captain's words to the first mate as from the window's input, with `--card`, `--task` and `--project` naming what they look at and `--file` adding a text file, and answers at once; `--wait` waits up to `--for` seconds (45 by default, at most 50) for the first mate's reply line beside those words and prints it with any card the first mate showed or revised meanwhile.
-`card act <id> <button>` presses a card's button; `card show` prints an open card's `version`, and `--version` sends it back as the press's offer and lifecycle, which the app checks exactly as it checks a window's press (`docs/card-evidence.md`), so a button whose answer the app binds to the offer shown, such as an approval of a crewmate's held calls, refuses a press on a card redrawn since; a press with no version sends none, which an approval of a crewmate's held calls refuses; with `--answer name=value` (repeated) answering the body's questions and `anything_else=<words>` the card's own field; a checkbox question takes one `--answer` per box it ticks, and `name=` alone leaves every box unticked, as the window sends a question emptied by hand, so `--answer inf-allow-<ask>=` leaves that row of an approval card unticked; a value the question does not offer, or `name=` beside a tick, exits 2 before anything is sent, except under a question with a Something else row, which takes words of your own; `card reply <id> <words>` writes in its thread, and `card close <id>` closes it.
+Its changes are the window's own buttons,
+as the captain:
+`say -` sends the captain's words,
+read from standard input or typed in its place,
+to the first mate as from the window's input,
+with `--card`,
+`--task` and `--project` naming what they look at and `--file` adding a text file,
+and answers at once;
+`--wait` waits up to `--for` seconds (45 by default,
+at most 50) for the first mate's reply line beside those words and prints it with any card the first mate showed or revised meanwhile.
+`card act <id> <button>` presses a card's button;
+`card show` prints an open card's `version`,
+and `--version` sends it back as the press's offer and lifecycle,
+which the app checks exactly as it checks a window's press (`docs/card-evidence.md`),
+so a button whose answer the app binds to the offer shown,
+such as an approval of a crewmate's held calls,
+refuses a press on a card redrawn since;
+a press with no version sends none,
+which an approval of a crewmate's held calls refuses;
+with `--answer name=value` (repeated) answering the body's questions and `anything_else=<words>` the card's own field;
+a checkbox question takes one `--answer` per box it ticks,
+and `name=` alone leaves every box unticked,
+as the window sends a question emptied by hand,
+so `--answer inf-allow-<ask>=` leaves that row of an approval card unticked;
+a value the question does not offer,
+or `name=` beside a tick,
+exits 2 before anything is sent,
+except under a question with a Something else row,
+which takes words of your own;
+`card reply <id> -` writes in its thread,
+and `card close <id>` closes it.
 `card list` names each card's place - `on_stack`, `aside`, `waiting`, `inside <run card> (<its place>)` for a row of an automation card, listed under it, or `ended` - and `--place` lists one; `card show` prints the place in words and answers for a row's id (`docs/card-threads.md`, "Where a card is"); `card act`, `card reply` and `card close` on a row refuse, naming the automation card that answers it.
 `card aside <id>` puts a card aside and `card forward <id>` brings it forward, to the front of the stack, from aside too, through the requests the window's minus and its show send (`inf:cards:minimize`, `inf:cards:show`), which `api` reaches as well; `card forward --all` brings every put-aside card back (`docs/card-threads.md`, "Moving a card").
 Each prints the card it named, `moved` (that card, the automation card a row is drawn in, or `nothing`), its place in words read after the move and, for a card waiting off the stack, `arrives` (`on_stack` for a card waiting for its author's answer, whose answer clears a put aside, else `aside` or `on_stack` as the move saved it); a card already aside answers `aside: already`, and `--all` lists each card it brought back with its place.
@@ -215,7 +254,9 @@ A card waiting for a story note's merge or its author's answer moves nothing, an
 A move is the captain's from the command, as every change is, though it writes no record of its own to carry the mark.
 A card's kind shows with `--fields`.
 The bare command's cards show the same place in place of their kind.
-`task steer <key> <words>` and `task interrupt <key>` are the Crewmate tab's, and `task start|stop|continue|drop|queue|unqueue <key>` the record's and the board's buttons; a drop sends what the record's review lists and names the tasks waiting on it or underway.
+`task steer <key> -` and `task interrupt <key>` are the Crewmate tab's,
+and `task start|stop|continue|drop|queue|unqueue <key>` the record's and the board's buttons;
+a drop sends what the record's review lists and names the tasks waiting on it or underway.
 Nothing to do is an answer with exit 0 that says so: a closed card closed again answers `closed: already`, a stopped task stopped again `stopped: already`, a running one started again `started: already`.
 A button the card does not have, an unknown question or a verb the noun does not know exits 2 naming the valid ones; the app's own refusal prints its words with exit 1.
 `api` reaches any request of the published contract the command reaches (`docs/contract.json`): `api list` lists them, `api show <channel>` its arguments, and `api <channel> [arg]...` sends one, each argument read as JSON when it parses and else as words (`--string` keeps words, `--input` reads the list from a file); the arguments are checked against the contract before anything is sent, and a refusal names the argument's position with exit 2.
@@ -230,7 +271,16 @@ The window shows "From infinitary-axi" beside the captain's line in the last tur
 `watch` prints the pushes the core sends after a cursor, waiting up to `--for` seconds for the next one; the door keeps the latest pushes numbered from a fresh epoch each run, so a cursor from before answers `reloaded`, and `--only` or `--channel` narrow it.
 `setup` writes a thin skill, `~/.claude/skills/infinitary-axi/SKILL.md` or under `--dir`, that only points a person's own agents at the command (the captain's pick); `setup --check` exits 1 while it is missing or stale.
 The skill stays the person's own: the personal skills a crewmate is given (`personalResources`, `src/core/session/personalResources.ts`) never include `infinitary-axi`, in either skills folder (the captain's answer on its review).
-`note "<words>"` and `receipts --after <cursor>` are the inbox's verbs, word for word: a note records one event and answers its id, whether this drop recorded it, and how many rules listen; `--request-id` makes a repeat record once, and `--source` names where it came from.
+`note -`,
+with the words on standard input,
+or `note "<words>"`,
+and `receipts --after <cursor>` are the inbox's verbs,
+word for word:
+a note records one event and answers its id,
+whether this drop recorded it,
+and how many rules listen;
+`--request-id` makes a repeat record once,
+and `--source` names where it came from.
 A request id or source is one word of letters, digits and `._:@/+-`, at most 128; anything else, or a note with no words, is refused with exit 1.
 `infinitary-inbox-axi`, its old name, answers the same until the captain retires it, each answer opening with the line `notice: infinitary-inbox-axi is now infinitary-axi; the old name still works`; with `--json` the same words are the answer's `notice` field instead, so the answer still parses (`withRenamedNotice`).
 A script written for the old inbox may name the inbox's folder, `<data>/integrations/inbox`, in `INFINITARY_INBOX`; when `INFINITARY_DATA` names no data folder, the launcher takes the one above it.
@@ -363,7 +413,7 @@ With the switch off it is served its typed tools, word for word as before.
 | --- | --- |
 | `infinitary-card-axi` | `emit` (`emit_card`), `close` (`close_card`), `flag-duplicate` (`flag_duplicate`) |
 | `infinitary-crew-axi` | `spawn` (`spawn_crewmate`), `steer` (`steer_crewmate`), `interrupt` (`interrupt_crewmate`), `status` (`crew_status`), `log` (`supervision_log`), `flag-missed` (`flag_missed_escalation`) |
-| `infinitary-task-axi` | `tasks` (`tasks`), `create` (`create_task`), `update` (`update_task`), `link` (`link_tasks`), `move` (`move_task`), `settle` (`settle_task`), `open-work` (`open_work`), `sql` (`sql`) — where the seat serves commands |
+| `infinitary-task-axi` | `tasks` (`tasks`), `create` (`create_task`), `update` (`update_task`), `link` (`link_tasks`), `move` (`move_task`), `settle` (`settle_task`), `open-work` (`open_work`), `let-wait` (`let_wait`), `sql` (`sql`) — where the seat serves commands |
 | `infinitary-knowledge-axi` | `search` (`knowledge`), `record` (`record_knowledge`) |
 | `infinitary-app-axi` | `state` (`app_state`), `change` (`app_change`), `personalize` (`personalize`), `install-plugin` (`install_plugin`), `locate` (`locate_project`), `schedule` (`schedule_prompt`), `cancel-schedule` (`cancel_schedule`), `integrations` (`integrations`), `use-integration` (`use_integration`), `ask-secret` (`ask_secret`), `give-secret` (`give_secret`), `say-on-call` (`say_on_call`), `correction` (`correction_case`) |
 | `infinitary-project-axi` | `read` (`read_project_file`), `search` (`search_project`) |
@@ -551,7 +601,29 @@ The home sends the field `appCommandTool` only to a computer that lists the `app
 `channel.test.ts` runs the real launcher with `sh` and the system's curl against the real channel and the bundled command process: only the browser the key names is reached, the key file is 0600 in a 0700 folder and never in the environment, a forged, missing or revoked key reaches nothing, a request naming another host or carrying an origin is refused even with the task's key, the keys' folder is emptied when a channel opens and closes, refusals and malformed asks keep their exit codes, help and `-v` need no task, and a command past its shell's limit, counted from when the shell started while it can still answer, answers `running`, the next command `BUSY`, and the next look the kept answer, the action sent once.
 A click that finishes after that start-counted deadline and before the receipt-counted one answers `running`, a finished kept answer is given even when the later command's deadline has passed, a request that arrives after the limit has run out counts from receipt, and a start after receipt does not extend the limit.
 A command whose app is held up from before the channel's deadline until after Pi's limit still answers `running` through Pi's own shell, not as a background job.
-`captainCommands.test.ts` runs `infinitary-axi` through the real launcher by `sh` with the system's curl, the local door's pinned TLS, the bundled command process and the whole core: the home view, cards, a task and the contract read as the captain, a card's button pressed by `card act` and by `api` and recorded `through: "command"` with the record's line saying so while a window click is not, a thread reply, a card's choice and a message from the command marked while the window's are not, a missing button exiting 2, a closed card closed again answering `already`, `say` reaching the first mate's last turn, `watch` printing a change after its cursor and answering an old one `reloaded`, a malformed ask exiting 2, `setup` writing and checking its skill, only the door's key admitted and a task's shell refused, a crewmate's shell refused at the door with its task's key cleared and nothing pressed while the person's own shell presses the same button, a program a crewmate's job shell left running with `&` or nohup refused after the shell ended until its task closes, the same from a shell started the way the Claude client starts one with the client's settings a Claude crewmate's session gives it, the switch turning it off, and the old name answering with its notice and keeping `note`.
+`captainCommands.test.ts` runs `infinitary-axi` through the real launcher by `sh` with the system's curl,
+the local door's pinned TLS,
+the bundled command process and the whole core:
+the home view,
+cards,
+a task and the contract read as the captain,
+a card's button pressed by `card act` and by `api` and recorded `through: "command"` with the record's line saying so while a window click is not,
+a thread reply,
+a card's choice and a message from the command marked while the window's are not,
+a missing button exiting 2,
+a closed card closed again answering `already`,
+`say` reaching the first mate's last turn,
+`watch` printing a change after its cursor and answering an old one `reloaded`,
+a malformed ask exiting 2,
+`setup` writing and checking its skill,
+only the door's key admitted and a task's shell refused,
+a request whose caller the door could not read in time refused with nothing sent,
+its read limits counted on the test's load clock,
+a crewmate's shell refused at the door with its task's key cleared and nothing pressed while the person's own shell presses the same button,
+a program a crewmate's job shell left running with `&` or nohup refused after the shell ended until its task closes,
+the same from a shell started the way the Claude client starts one with the client's settings a Claude crewmate's session gives it,
+the switch turning it off,
+and the old name answering with its notice and keeping `note`.
 `shellGroups.test.ts` holds a shell's group as the crew's after the shell ended until its task closes, a group number reused after the shell ended as another group's, and a reused group number as its new shell's alone; for a Claude crewmate's shell, a group kept by its leader's birth stamp, still the crew's after the shell ended and not once another program took the number, the group of a shell that started the program as its child, and none kept for a program the app did not start or one that neither it nor its parent leads a group for; on Windows, a heavy run's programs the crew's from the run's own job made inside the shell's while its task is open, and not once it closes or a later job takes the shell's number.
 `crewShellJobs.bounded.test.ts` checks on the real grouping of Windows programs and the real caller check, in every case up to three jobs, each at the top or inside an earlier one, and three programs, each job claimed by no shell, an open task's shell, an open task's shell with another birth or a closed task's shell, that a program reads as the crew's exactly when an open task's shell job lists it and that its group is the innermost job listing it.
 `jobManager.test.ts` holds Pi's shell telling a command its limit, when that shell started, on the wall clock the channel reads, and carrying the task's shell, and a shell whose task command reached the app waiting past the limit for its answer, at most one limit more, `hostEnv.test.ts` that a child does not inherit `INFINITARY_SHELL_CAP_MS`, `INFINITARY_SHELL_STARTED_MS`, `INFINITARY_SHELL_ID` or the older `FM3000_SHELL_CAP_MS` from the process that started the app, and that extra still sets the Infinitary names, `claudeSession.test.ts` the Claude client's, with the crew shell program as its prefix unless the person set their own, `cardActions.browser.test.ts` that a task on this Mac is granted its browser's command and prompt line where its browser binds and none without one, and `crewActions.test.ts` that the record leaves the command out.
@@ -561,7 +633,10 @@ When the shell itself becomes a background job, the helper ends the turn until t
 `channel.test.ts` also runs `infinitary-integrations-axi`: list, show and call reach only the integrations the task was granted, a refusal exits 1, a malformed input exits 2 before reaching them, and a task without the command is answered `NO_TOOL`.
 `placedOutside.test.ts` runs it from a Pi crewmate's shell on a computer that runs work, across the connection to this Mac's integrations (`docs/integrations.md`, "Tests").
 `channel.test.ts` also runs `infinitary-files-axi`: the computers, a listing and a copy reach only the task's own files, and a copy past the shell's limit answers `running` and is read with the next look; `placedOutside.test.ts` runs it across the connection in both directions (`docs/files.md`, "Tests").
-`tests/release-contract.test.ts` holds the launcher, its identical POSIX copies, `infinitary-win-launch`, the thirteen crew `.cmd` launchers and the absence of `.cmd` launchers for `infinitary-axi` and `infinitary-inbox-axi` shipped outside the archive.
+`tests/release-contract.test.ts` holds the launcher,
+its identical POSIX copies,
+`infinitary-win-launch`,
+the crew `.cmd` launchers and the absence of `.cmd` launchers for `infinitary-axi` and `infinitary-inbox-axi` shipped outside the archive.
 `windowsLauncher.integration.test.ts` checks the `.cmd` launchers' allowlist,
 argument round-tripping across PowerShell 5.1 and PowerShell 7 command-line shapes,
 and `infinitary-crew-shell --exec` without shell interpolation,

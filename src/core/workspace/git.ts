@@ -7,7 +7,7 @@ import { pipeline } from "node:stream/promises";
 import { cutText } from "@shared/textCut";
 import { RENAMED_FROM_LIMIT, UNPUSHED_LIMIT, type Unpushed } from "@shared/workCopies";
 import { operationRefs } from "../forge/gitEndpoint/appOperation";
-import { bundledGit, gitOperationKey, gitRouteParameters, hostEnv } from "../hostEnv";
+import { bundledGit, gitOperationKey, gitRouteParameters, hostEnv, hostPath } from "../hostEnv";
 import { atUtilityQos } from "../utilityQos";
 import { fetchFailureKind } from "./fetchFailure";
 import {
@@ -16,6 +16,7 @@ import {
   packLeftLooseObjects,
   WITHOUT_WORKTREE_PRUNING,
 } from "./gitCleanup";
+import { HOOKS_OFF, searchPathHooksOff } from "./gitHooksOff";
 import { removeLeftOverLocks } from "./gitLeftOverLocks";
 import { runGitProcess } from "./gitProcess";
 import { gitStarts } from "./gitStarts";
@@ -87,6 +88,8 @@ export async function git(
     signal?: AbortSignal;
     /** Hears git's process number as it starts (`gitProcess.ts`). */
     onStart?: (pid: number) => void;
+    /** Leaves the project's own `commit.gpgsign` standing, for the one read of it (`signedMerge.ts`). */
+    ownSigning?: boolean;
   } = {},
 ): Promise<string> {
   if (args[0] === "worktree")
@@ -107,7 +110,12 @@ export async function git(
     );
     return fetch();
   });
-  if (!args.includes("--no-auto-maintenance")) void cleanAfterFetch(repoDir);
+  if (!args.includes("--no-auto-maintenance")) {
+    const cleanup = cleanAfterFetch(repoDir);
+    cleaning.add(cleanup);
+    const settle = () => cleaning.delete(cleanup);
+    cleanup.then(settle, settle);
+  }
   return said;
 }
 
@@ -164,6 +172,19 @@ const cleanups = new GitCleanups({
  */
 export const holdCleanups = (): (() => void) => cleanups.hold();
 
+/** The cleanups fetches asked for that have not ended, for `cleanupsSettled`. */
+const cleaning = new Set<Promise<void>>();
+
+/**
+ * Resolves once every cleanup a fetch asked for has ended. Whoever removes a
+ * project's folder, such as a test's scratch folder, waits here first: a
+ * cleanup still running there fails and warns after the folder is gone, and
+ * under vitest a warning after the test file ended fails the whole run.
+ */
+export async function cleanupsSettled(): Promise<void> {
+  while (cleaning.size > 0) await Promise.allSettled([...cleaning]);
+}
+
 /** Asks for the cleanup a fetch in `repoDir` would have started, and never fails the fetch. */
 async function cleanAfterFetch(repoDir: string): Promise<void> {
   const gitFolder = await gitFolderOf(repoDir).catch(() => undefined);
@@ -171,7 +192,7 @@ async function cleanAfterFetch(repoDir: string): Promise<void> {
 }
 
 /** The git folder every working copy of one repository shares, by its one real path. */
-async function gitFolderOf(
+export async function gitFolderOf(
   repoDir: string,
   options: NonNullable<Parameters<typeof git>[2]> = {},
 ): Promise<string> {
@@ -471,7 +492,19 @@ function runGit(
   options: Parameters<typeof startGit>[2],
 ): Promise<string> {
   // The whole start waits its turn, the environment it builds included: that is half its cost.
-  return gitStarts.start(() => startGit(repoDir, args, options));
+  const start = (hooksOff: readonly string[]) =>
+    gitStarts.start(() => startGit(repoDir, args, options, hooksOff));
+  // The app's own git is newer than the one version that needs its hooks named
+  // (tests/release-contract.test.ts), so only the search path's git is asked.
+  if (bundledGit()) return start([]);
+  // Read as the command itself will read them: its folder, and its environment's settings.
+  const env = () => ({ ...hostEnv({ GIT_CONFIG_PARAMETERS: undefined }), ...options.env });
+  const { signal } = options;
+  return searchPathHooksOff(repoDir, {
+    path: options.env?.PATH ?? hostPath(),
+    env,
+    ...(signal ? { signal } : {}),
+  }).then(start);
 }
 
 async function startGit(
@@ -487,18 +520,22 @@ async function startGit(
     noCleanup?: boolean;
     ownGroup?: boolean;
     onStart?: (pid: number) => void;
+    ownSigning?: boolean;
   },
+  hooksOff: readonly string[],
 ): Promise<string> {
   const app = bundledGit();
   // Checkouts and removals can touch tens of thousands of files: below the UI.
   const command = atUtilityQos(app?.binary ?? "git", ["-C", repoDir, ...args]);
   // A push carries a key for itself alone; any other command fetches with the key every child carries.
   const key = gitOperationKey(operationRefs(args), args.join(" ").slice(0, 120));
-  // Worktree/commit plumbing must not stall on user hooks or signing,
+  // Worktree/commit plumbing must not stall on user hooks or signing (a local
+  // merge signs by asking for it, under its own time limit: `signedMerge.ts`),
   // and a host the app signs in to answers only through its git endpoint (`hostEnv.ts`).
   const parameters = [
-    "'commit.gpgsign=false'",
-    "'core.hooksPath=/dev/null'",
+    ...(options.ownSigning ? [] : ["'commit.gpgsign=false'"]),
+    ...HOOKS_OFF,
+    ...hooksOff,
     ...(options.noCleanup || cleanups.held ? ["'maintenance.auto=false'"] : []),
     ...gitRouteParameters(),
   ].join(" ");

@@ -1,10 +1,10 @@
-import type { CardNote } from "./cardNotes";
-import { cardNavigationParts, type NavigationPart } from "./cardParts";
+import { BODY_PART_START, type CardNote } from "./cardNotes";
+import { cardNoteParts, type NavigationPart } from "./cardParts";
 import type { FrameAnnotationTarget } from "./plugins/bridge";
 
 /** Preserve identity across moved, unchanged parts; do not guess at edited parts. */
 export function notePart(body: string, note: CardNote): number | undefined {
-  return notePartIn(cardNavigationParts(body), note);
+  return notePartIn(cardNoteParts(body), note);
 }
 
 /** Resolve against already-parsed parts, mapping saved source offsets before matching repeats. */
@@ -81,7 +81,7 @@ export function pickedNote(input: {
   const { picked, parts, source, originalToRendered } = input;
   const part = parts.find((candidate) => candidate.start === picked.start);
   if (!part) return undefined;
-  const sourceParts = cardNavigationParts(source);
+  const sourceParts = cardNoteParts(source);
   const rendered = (start: number) => originalToRendered?.(start) ?? start;
   const original =
     sourceParts.find(
@@ -104,7 +104,10 @@ export function pickedNote(input: {
       ? { endKey: end.key, span: { ...picked.span, endPart: originalEnd?.start ?? end.start } }
       : {}),
     comment: "",
-    line: source.slice(0, original?.start ?? part.start).split("\n").length,
+    line:
+      part.start === BODY_PART_START
+        ? 1
+        : source.slice(0, original?.start ?? part.start).split("\n").length,
   };
   // A note on a place in the part is its own note: a pick of the whole part never opens it.
   const existing = input.queued.find(

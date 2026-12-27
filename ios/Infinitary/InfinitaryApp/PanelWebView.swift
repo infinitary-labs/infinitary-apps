@@ -182,11 +182,12 @@ import SwiftUI
         }
     }
 
-    /// The parent page: it runs only the bundled runtime and frames only the panel's own host.
+    /// The parent page: it runs only the bundled catalog file and runtime, and frames only the panel's own host.
     private static let page = """
     <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src app-frame://runtime; style-src 'unsafe-inline'; frame-src app-frame:; base-uri 'none'; form-action 'none'">
     <style>html,body{margin:0;padding:0;background:transparent;height:100%}</style>
+    <script src="app-frame://runtime/CardCatalog.generated.js"></script>
     <script src="app-frame://runtime/PanelHost.generated.js"></script></head><body></body></html>
     """
 
@@ -524,8 +525,9 @@ import SwiftUI
         guard !path.split(separator: "/").contains(where: { $0 == ".." || $0 == "." }) else { return nil }
         let script = ["Content-Type": "text/javascript"]
         switch host {
-        case "runtime" where path == "PanelHost.generated.js":
-            guard let file = Bundle.main.url(forResource: "PanelHost.generated", withExtension: "js"),
+        // The catalog file first, which the host reads the catalog and the language it sets from.
+        case "runtime" where path == "CardCatalog.generated.js" || path == "PanelHost.generated.js":
+            guard let file = Bundle.main.url(forResource: String(path.dropLast(3)), withExtension: "js"),
                   let data = try? Data(contentsOf: file) else { return nil }
             return (data, script)
         case "fonts" where path.range(of: "^[a-z0-9-]+\\.woff2$", options: .regularExpression) != nil:

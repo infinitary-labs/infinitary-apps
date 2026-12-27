@@ -131,8 +131,12 @@ export function standingRefusal(
   // i18n-exempt: refusals served to the crewmate, never shown to a person
   const why = !ask
     ? standingWithoutWrite()
-    : ask.kind === "integration" || ask.kind === "web" || ask.kind === "build" || ask.feedback
-      ? `standing rides only a write ${appTool("github_write")} kept on your project, never an integration's, a page read, a Build row or a feedback report.`
+    : ask.kind === "integration" ||
+        ask.kind === "web" ||
+        ask.kind === "build" ||
+        ask.feedback ||
+        ask.share
+      ? `standing rides only a write ${appTool("github_write")} kept on your project, never an integration's, a page read, a Build row, a feedback report or a share.`
       : ask.via !== "project" || ask.own !== true || !record?.repoId
         ? "standing rides only a write on your task's own repository; a project direction cannot cover another place."
         : record.shape?.unsafe_data_reader === true

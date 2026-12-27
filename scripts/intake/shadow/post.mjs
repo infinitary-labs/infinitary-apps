@@ -29,8 +29,8 @@ const LABEL_TRIES = 3;
  * What to do with one decided item from its facts read just now: `skip` with why, `label`, or
  * `post` with the label that goes on first. The agents and the gate saw earlier facts, so
  * anything that moved since the read leaves the item alone: a new outside act starts a run of its own, and a crew reply or
- * a hand-off label means someone else has the item. With `replies` off, a bug it would answer is
- * labeled for the local round, which then gives that first reply.
+ * a hand-off label means someone else has the item. With `replies` off, or on an issue older than
+ * `postsUntil`, a bug it would answer is labeled for the local round, which then gives that first reply.
  */
 export function settle({ decision, meta, now, replies }) {
   const { action } = decision;
@@ -47,11 +47,11 @@ export function settle({ decision, meta, now, replies }) {
   if (hasCrewReply(meta)) return { do: "skip", why: "the crew already replied" };
   if (readMark(decision.body) === PR_WELCOME && !mayWelcomeBug(meta.labels ?? [])) return { do: "skip", why: "already taken on" };
   if (meta.openPulls?.length) return { do: "label", label: NEEDS_MAINTAINER };
-  if (!(now < postsUntil(meta.createdAt))) return { do: "skip", why: "the local round has it by now" };
   if (decision.decision !== "would-send" || typeof decision.body !== "string" || decision.passed !== hashOf(decision.body))
     return { do: "label", label: NEEDS_MAINTAINER, why: "its text is not the one the gate passed" };
   if (!mayReply({ reading: decision.reading, disposition: readMark(decision.body) })) return { do: "label", label: NEEDS_MAINTAINER, why: "GitHub's side never sends such a reply" };
-  if (!replies) return { do: "label", label: action.label ?? NEEDS_MAINTAINER };
+  // Past its time a reply could meet a local round's own, so the draft is handed over instead.
+  if (!replies || !(now < postsUntil(meta.createdAt))) return { do: "label", label: action.label ?? NEEDS_MAINTAINER };
   return { do: "post", label: action.label, body: decision.body };
 }
 

@@ -325,6 +325,28 @@ export function fixWaits(record: BatchRecord): boolean {
 }
 
 /**
+ * Whether an approved declared fix other than `fix` at its version joins the held batch's next
+ * combine. An early run with `fix` alone could not answer for that combine, so none starts
+ * (`trialStartTarget`) and one that runs ends (`followTrial`): the two read this one rule, or a
+ * run would start only to be dropped, over the run an approved fix waits for. While the batch
+ * waits for one repair's fix (`awaits`), the others join only with it, so they leave its run be.
+ */
+export function otherFixWaits(
+  record: BatchRecord,
+  fix: Pick<BatchChange, "taskId" | "head">,
+): boolean {
+  return (
+    awaitedJoins(record) &&
+    record.line.some(
+      (entry) =>
+        !(entry.taskId === fix.taskId && entry.head === fix.head) &&
+        declarationsOf(record, entry).length > 0 &&
+        !isRefusedFix(record, entry),
+    )
+  );
+}
+
+/**
  * Whether a held batch whose early run was dropped goes on held as it was, so its held
  * version goes back on its branch: no member left or was reworded since it was pushed
  * (`stale`) and it waits for no fix (`awaits`). Otherwise the next combine, or the awaited

@@ -20,6 +20,7 @@ import { DiskBrake } from "./diskBrake";
 import type { DiskTaskFolders } from "./diskFolders";
 import type { VolumeRead } from "./diskVolumes";
 import { DiskWatch, type DiskWatchOptions } from "./diskWatch";
+import type { GraphicsReader } from "./graphicsReader";
 import { type LineDisk, lineDiskOf } from "./lineDisk";
 import { readMachinePrograms } from "./machinePrograms";
 import { tiedMachines } from "./machineTies";
@@ -47,8 +48,8 @@ export type ResourceSamplerOptions = {
   cpus?: () => CpuInfo[];
   /** Whether someone uses this computer now; undefined where the host cannot tell. */
   someoneUsing?: () => boolean | undefined;
-  /** The share of the graphics chip in use (`readGraphicsBusy`); undefined where it does not answer. */
-  graphics?: () => number | undefined;
+  /** Reads the graphics chip apart from this process; absent, no reading carries graphics figures. */
+  graphics?: Pick<GraphicsReader, "read" | "dispose">;
   /** A pass carries when it began and ended, which the process window is measured from. */
   processes?: () => Promise<ProcessPass>;
   fseventsd?: () => Promise<FseventsdReading | undefined>;
@@ -126,6 +127,7 @@ export class ResourceSampler {
 
   dispose(): void {
     this.brake?.dispose();
+    this.options.graphics?.dispose();
   }
 
   /**
@@ -317,6 +319,18 @@ export class ResourceSampler {
     }
   }
 
+  /**
+   * Adds to each row the time the graphics chip has spent on its program, 0
+   * for one that uses none, and answers the share of the chip in use. A chip
+   * that does not answer adds nothing and costs the listing nothing else.
+   */
+  private async addGraphics(rows: ProcessReading[] | null): Promise<number | undefined> {
+    const reading = await this.options.graphics?.read().catch(() => undefined);
+    const times = reading?.times;
+    if (times) for (const row of rows ?? []) row.graphicsMs = times.get(row.pid) ?? 0;
+    return reading?.busy;
+  }
+
   private async sample(): Promise<ResourceObservation> {
     this.lastProcesses = null;
     this.processWindow = undefined;
@@ -341,6 +355,7 @@ export class ResourceSampler {
       const reuse = previous && elapsed >= 0 && elapsed <= RESOURCE_MAX_SAMPLE_MS;
       const firstPass = reuse ? previous.processes : readProcess ? await readProcess() : undefined;
       const firstProcesses = firstPass?.rows ?? null;
+      if (!reuse) await this.addGraphics(firstProcesses);
       if (firstProcesses)
         this.attribution.owners(firstProcesses, processRoots.read(), processRoots.readGroups());
       const first = reuse ? previous.cpus : readCpus();
@@ -360,6 +375,7 @@ export class ResourceSampler {
         return unknown("interrupted");
       const lastPass = readProcess ? await readProcess() : undefined;
       const lastProcesses = lastPass?.rows ?? null;
+      const busyFraction = await this.addGraphics(lastProcesses);
       this.lastProcesses = lastProcesses;
       this.baseline = { cpus: last, at, processes: lastPass };
       // Each pass's own times, never when this sample asked: a shared pass may begin later.
@@ -421,7 +437,6 @@ export class ResourceSampler {
           : undefined;
       this.cpuWindow = { epoch: this.epoch, start, end: at };
       const someoneUsing = this.beside(this.options.someoneUsing);
-      const busyFraction = this.beside(this.options.graphics);
       return {
         ...stamp,
         status: "sampled",

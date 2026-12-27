@@ -24,6 +24,10 @@ export const OFFER_OBSERVATION =
 const TASK_OBSERVATIONS =
   "SELECT * FROM card_observations WHERE task_id = ? AND seq <= ? ORDER BY seq";
 
+const TASK_OBSERVATIONS_MARK =
+  // i18n-exempt: SQL, never shown to a person
+  "SELECT COUNT(*) || ':' || COALESCE(MAX(seq), 0) FROM card_observations WHERE task_id = ?";
+
 // i18n-exempt: SQL, never shown to a person
 const CARD_OBSERVATIONS = "SELECT * FROM card_observations WHERE card_id = ? ORDER BY seq";
 
@@ -352,6 +356,15 @@ export class CardEvidenceStore {
     return observations;
   }
 
+  /**
+   * A mark that moves whenever one of the task's observations is written or
+   * erased, read from the index alone. A thread line is written with an
+   * observation of its own, so it moves with those too.
+   */
+  observationsMark(taskId: string): string {
+    return prepared(this.db, TASK_OBSERVATIONS_MARK).pluck().get(taskId) as string;
+  }
+
   /** One observation by its id; undefined when it is gone or its payload no longer reads. */
   observationById(id: string): CardObservation | undefined {
     // Each card in a snapshot reads its seen facts here (INF-4464).
@@ -475,6 +488,19 @@ export class CardEvidenceStore {
          ORDER BY seq DESC LIMIT 1`,
     ).get(cardId, lifecycleId, except ?? null) as { offer_id: string | null } | undefined;
     return row?.offer_id ?? undefined;
+  }
+
+  /** The task's newest story note a quiet merge closed unshown, by its exit. */
+  quietNote(taskId: string): string | undefined {
+    const row = this.db
+      .prepare(
+        // i18n-exempt: SQL, never shown
+        `SELECT card_id FROM card_observations
+          WHERE task_id = ? AND kind = 'exit' AND json_extract(payload_json, '$.quietMerge') = 1
+          ORDER BY seq DESC LIMIT 1`,
+      )
+      .get(taskId) as { card_id: string } | undefined;
+    return row?.card_id;
   }
 
   /**

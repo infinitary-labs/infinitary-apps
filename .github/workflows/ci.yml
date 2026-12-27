@@ -109,6 +109,15 @@ concurrency:
   group: ci-${{ github.ref }}${{ inputs.edited_rounds && format('-rounds-{0}', inputs.edited_rounds) }}
   cancel-in-progress: true
 
+# A git fetch that stops receiving data never fails on its own, so the
+# checkout's tries never start and the job ends at its time limit. git gives
+# up when its downloads average under 1000 bytes a second for 60 seconds; a
+# healthy fetch from GitHub starts its pack within a second and moves
+# megabytes a second.
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 60
+
 # The branch check's four jobs run on every pushed task branch and pull
 # request, including release notes, and on a branch built on a batch's or a
 # practice version each stops after its base step, except that the code
@@ -165,8 +174,8 @@ jobs:
       # branch or a shallow history and takes no list of refs, and deepening
       # its shallow checkout took 28 seconds, so this step fetches once with
       # plain git. The fetch leaves out file contents (blob:none), as the
-      # batch's path readers do, so its time stays flat as main grows; a step
-      # that reads an older file at the change's base downloads it when read.
+      # batch's path readers do, so its time stays flat as main grows; the
+      # base step below downloads the older files later steps read, signed.
       # Each job of the branch check runs this same step.
       - &branch-checkout
         name: Check out the branch with main, the batches and the release tags
@@ -209,8 +218,8 @@ jobs:
       # including an earlier version the batch's runs name after the batch
       # moved on, or a practice version the batch line told it to rebuild on
       # (INF-8389), and names it as the step's `batch` output. Every later
-      # step but the code checks' setup, release notes check, install and pnpm
-      # check skips on it: the batch's own run checks the branch with every
+      # step but the code checks' job order step, setup, release notes check,
+      # install and pnpm check skips on it: the batch's own run checks the branch with every
       # change beside it once it joins, its phone contract flag included
       # (batch-checks.yml's notes job; docs/testing.md, "A pushed branch"). A
       # branch that also
@@ -228,11 +237,15 @@ jobs:
         with:
           from: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
           size-headroom: true
+          main-files: true
       # A stand-in differs from the base's exactly when a job, need, condition
       # or output of its source workflow changed (docs/testing/job-order.md); `pnpm check` below refuses one not regenerated.
+      # It runs on a branch built on a batch's version too, measured from that
+      # version, since the batch's own run starts no stand-in: a held batch's
+      # fix to a job order would otherwise merge with none.
       - name: Find job order changes
         id: job-order
-        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
+        if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) }}
         run: |
           changed=$(git diff --name-only --no-renames "$CHANGE_BASE" HEAD -- \
             '.github/workflows/*job-order*' .github/workflows/ci.yml \
@@ -240,8 +253,8 @@ jobs:
           if [ -n "$changed" ]; then
             echo 'run=true' >> "$GITHUB_OUTPUT"
           fi
-      # On a branch built on a batch's version the setup, the release notes
-      # check, the install and pnpm check still run, measured from that
+      # On a branch built on a batch's version the job order step, the setup,
+      # the release notes check, the install and pnpm check still run, measured from that
       # version, and every other step after the base step skips: a held
       # batch's fix that broke the raw-words ledger passed this check and held
       # the rebuilt batch again, 15.8 minutes later (INF-16542's fix 5), and
@@ -842,8 +855,23 @@ jobs:
           git archive HEAD scripts src tests/helpers .github/windows-tests | tar -x -C "$RUNNER_TEMP/rounds"
           ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/rounds/node_modules"
           git checkout -q --force --detach "$VERSION"
+          base=$(git merge-base origin/main "$VERSION")
+          # unit-repeats.ts lists the files the version changes and reads its
+          # lockfile's patch from the base, and either downloads the older
+          # files this fetch left out, unsigned once the token is gone, which
+          # GitHub refuses at times. They come down here while it still rides.
+          for try in 1 2 3; do
+            if git diff --no-renames "$base" HEAD > /dev/null; then
+              break
+            fi
+            if [ "$try" = 3 ]; then
+              echo "::error title=Older files unread::Could not download the files that differ at $base after three tries; run this request again."
+              exit 1
+            fi
+            sleep $((try * ${ROUNDS_FETCH_PAUSE_SECONDS:-10}))
+          done
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-          echo "CHANGE_BASE=$(git merge-base origin/main "$VERSION")" >> "$GITHUB_ENV"
+          echo "CHANGE_BASE=$base" >> "$GITHUB_ENV"
       - name: Mark the version's rounds as running
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:
@@ -1088,6 +1116,7 @@ jobs:
       linux-secrets: ${{ steps.own-files.outputs.linux-secrets }}
       share-page: ${{ steps.own-files.outputs.share-page }}
       docs-site: ${{ steps.own-files.outputs.docs-site }}
+      worker-environments: ${{ steps.own-files.outputs.worker-environments }}
     steps:
       # The code checks' two checkout steps, which say why.
       - *pull-request-checkout
@@ -1184,7 +1213,7 @@ jobs:
       change_base: ${{ needs.journeys-list.outputs.journeys-base }}
       placement: ${{ needs.journeys-list.outputs.journeys-placement }}
 
-  # The three checks a pushed branch runs only for its own files, measured from
+  # The four checks a pushed branch runs only for its own files, measured from
   # the change's base (docs/testing/own-files-checks.md).
   # A list that was not read, because journeys-list failed first, starts its
   # check.
@@ -1215,6 +1244,16 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/docs-site.yml
+    with:
+      trigger: Branch push
+
+  worker-environments:
+    needs: journeys-list
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.journeys-list.outputs.worker-environments != 'false' }}
+    name: Branch push · Worker environments
+    permissions:
+      contents: read
+    uses: ./.github/workflows/worker-environments.yml
     with:
       trigger: Branch push
 

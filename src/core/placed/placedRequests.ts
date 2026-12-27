@@ -106,8 +106,8 @@ export class PlacedRequests {
       return { ok: true } as InvokeResponse<C>;
     }
     if (channel === "inf:work:browser-frame") {
-      const { frame } = request as InvokeRequest<"inf:work:browser-frame">[0];
-      this.options.browsers?.()?.heardFrame(asked.task, frame);
+      const { frame, paced } = request as InvokeRequest<"inf:work:browser-frame">[0];
+      this.options.browsers?.()?.heardFrame(asked.task, frame, paced);
       return { ok: true } as InvokeResponse<C>;
     }
     // An audit event is never kept in the call ledger: each one would cost
@@ -224,7 +224,7 @@ export class PlacedRequests {
           channel,
           after: placed.through,
           answer,
-          ...reportOf(channel, request),
+          ...reportOf(channel, request, () => this.reach.host()?.reportHeard?.(placed.task)),
         });
         return answer as InvokeResponse<C>;
       } catch (caught) {
@@ -360,7 +360,7 @@ export class PlacedRequests {
         await this.savePlace(placed);
       }
       for (const line of placed.replays.filter((replay) => replay.after === placed.through))
-        await replayReport(session, line);
+        await replayReport(session, line, placed.task, this.reach.host());
     }
     if (!placed.released) this.reach.release(placed.deviceId);
     // What the computer forgets once told it was kept is in every copy in reach first.

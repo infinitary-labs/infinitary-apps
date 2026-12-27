@@ -26,20 +26,40 @@ This document is what keeps that durable record honest at scale: what is bounded
   A home that predates the read refuses its argument; the window then reads the whole board, and the phone sends it only to a home on major 16 or later or one that lists `board-without-closed`.
 - **Ordinary timeline history** targets `TIMELINE_CAP` (500) events.
   The write that pushes a timeline past the target folds its oldest ordinary events into one `compacted` event toward `TIMELINE_KEEP` (400) rows, inside the same transaction.
-  Provenance and specification-receipt events (`decided`, `steered`, `interrupted`, `report`, `card_resolved`, `briefed`) are exempt and retain their full payloads, so an evidence-heavy timeline may exceed the target (`docs/provenance-capture.md`).
-  So are the lines a once-only guard reads back:
-  - a card's `card_raised` line, which keeps the next-move card to one per stay;
-  - a line that stopped or started the task, which holds the captain's stop (`docs/report-sort.md`, "The next-move check");
-  - the `ask` line that attached a message to the task;
-  - each note whose data holds a key of `GUARD_NOTE_KEYS` (`src/core/storage/guardNotes.ts`), such as a held merge card's `reworkHeld`.
+  Only the kinds of line that grow with a task's work fold: `created`, `note`, `progress`, `ci`, `review`, `failed`, `replied` and `compacted` (`FOLDING_KINDS` in `src/core/storage/keptLines.ts`).
+  Every other kind stays with its full payload, provenance and specification receipts among them, so an evidence-heavy timeline may exceed the target (`docs/provenance-capture.md`).
+  Of the kinds that fold, every line the app reads back later stays too:
+  - a line holding a key of `KEPT_KEYS`, such as a held merge card's `reworkHeld`, where a closed task's work was `saved`, or a review's `reviewVerdict`;
+  - the newest line of each key of `NEWEST_KEYS`,
+    whose older lines nothing reads:
+    a report a failed turn kept,
+    a conversation's fold,
+    a working copy's start,
+    a failed turn,
+    and the newest gate verdict on a call while it is a stop the captain's yes can lift;
+  - a line that stopped or started the task, which holds the captain's stop (`docs/report-sort.md`, "The next-move check").
 
-  Once exempt lines pass the target, every other line is folded in the write that adds it.
-  A guard line left foldable would then read as never written (#1110): a held merge card wrote its note again on each recheck without end (#1784).
-  `hasNoteWith` takes only those keys, so a new guard that reads through it cannot compile until its key is on the list; one that finds its note any other way adds its key there too.
+  The time breakdown (`src/core/tasks/taskTimeRead.ts`) also reads lines that may fold:
+  check readings, and the failed turns before the newest.
+  So on a long task it can leave out old waits for checks and earlier waits on a plan's limit.
+
+  Once those lines pass the target, every other line is folded in the write that adds it.
+  A line left foldable then reads as never written, though the same read works on every shorter task (#1110): a held merge card wrote its note again on each recheck without end (#1784).
+  So a reader names its fact: the store's keyed reads, `hasNoteWith` among them, take only a key that stays.
+  `node scripts/timeline-readers.ts`,
+  run by `pnpm check`,
+  fails on a function that takes any other key from a timeline's lines;
+  `LASTING_KEYS` there names what keeps a line that needs no entry of its own.
+  It follows the data through a variable or a destructuring, but not into another function.
+  It reads the keys a function names, not the kind of line it means, so a listed key read off a kind that folds passes.
   The note that saved where the task's work came from, and every note naming the automation run it came from, are exempt too (`savedOriginOf`, `savedRunOf`): written near the start, they would fold first, and a long task of an automation's run would then serve no rule, so its report's notes would be refused and the run's history would lose it (`docs/automation.md`, "A rule's notes").
   A `briefed` receipt keeps the reports it copied as references to those `report` events, which are exempt too, so it still reads back whole (`docs/task-record.md`).
   Compaction does nothing when folding would not reduce the row count.
-  The partial `task_events_compaction` index omits provenance, replay journals, guard lines and origin notes, so trimming seeks ordinary candidates without re-reading retained payloads; events another task reads remain exempt through `task_event_concerns`.
+  The partial `task_events_compaction` index omits every kind that never folds,
+  replay journals,
+  lines of `KEPT_KEYS` and origin notes,
+  so trimming seeks ordinary candidates without re-reading retained payloads;
+  events another task reads remain exempt through `task_event_concerns`.
   The index and readers share their eligibility predicate, and reopening saved data installs the optional index without changing its format.
   Count and boundary reads reuse completed statements through the per-database `prepared` owner rather than compiling fresh row constructors on every write; each execution still reads the current rows.
   A fold that meets an earlier `compacted` row absorbs its counts, so the head of ordinary history says how much it stands for: `data` carries `folded`, `firstAt`, `lastAt` and a per-kind count.
@@ -87,27 +107,31 @@ A task on another computer loses them on both sides: the home's copy at the pass
 The first pass after start-up reads every close a week old, so it also clears what earlier versions left.
 A task held by live work keeps them until the pass that clears its other leftovers.
 
-The Antigravity sign-in goes sooner: at the close, once the task's programs have ended, the temporary folder's pass below removes any file at `antigravity/antigravity-cli/antigravity-oauth-token` or `antigravity-oauth-token-unified` in `sessions/` (`removeCrewSignIns` in `src/core/antigravity/antigravityHomes.ts`), and its first pass after start-up does so for every closed task, which clears what earlier versions left.
-That is a run's link to the account's token, or the token a work computer's copy brought home before that computer's copy left it out (`docs/helper.md`, "The record's copy"); nothing reads either once no program runs, a run makes its link anew when it starts, and a link goes as a link.
-A program folder that is itself a link, as earlier versions made `antigravity-cli`, leads to the account's own folder and is left alone, and an open task's sign-in stays for the run that may still use it.
-In a task folder a move or a join set aside,
-an open task's sign-in goes too,
-since no run opens that folder where it is,
-and one an undone move puts back gets its link anew when its task runs (`removeSetAsideSignIns`,
-`src/core/homeMove/setAsideTasks.ts`).
-The first mate's app removes those on its own computer as it starts, and a work run does on a computer where no first mate lives, such as the one a first mate left.
+The Antigravity program's own folder in `sessions/` goes sooner, at the close ("The Antigravity program's own conversations" below).
 
 `ClosedTaskFiles` runs one pass at start-up, once an hour on the shared ticker, each time a task closes, and when a work computer comes back into reach.
 A close can free the tasks it held, and the hourly pass lets a continuously running app cross the week without another close.
 For closes that come due, one recursive statement follows upstream holds from the live set and returns only the paths to those candidates (`TaskStore.retentionHolds`): each held task's links, basis and stronger-model retry, each reference resolved by id or else by case-insensitive key, as `get` and `byKey` resolve them.
 It composes no task record, so its cost follows the number of held tasks and their links, never the size of their records; it seeks each held task's older `escalated` rows through their own index (`task_events_escalated`), since left to itself SQLite walks every `escalated` row in the record for each held task.
+The pass reads it in the read-only record process (`RecordReader.retentionHolds`),
+since the walk from every live task takes 26 to 47 ms of processor time on a record of 25,000 tasks (INF-18707);
+a host with no record process,
+or a read that fails there,
+reads it on the main thread.
+A write that breaks a kept path while that read runs leaves the pass keeping none, so the next pass checks every held task afresh.
 The pass keeps these paths until a write to their source, a removal or a reset.
 A close rechecks only candidates without a surviving path from a live root, including through closed intermediates; a new holder can still protect them.
 An unrelated close with no candidates runs no hold query.
 An explicit sweep, including the hourly pass, checks afresh.
 The first pass reads every close a week old; a later one reads only the closes that turned a week old since the last pass, the tasks that pass found held and this one does not, those it could not clear, and those waiting for a computer that is in reach again, so a close never reads the whole record (INF-3032).
 A pass moves each leftover part, in one rename apiece, into one folder under `worktree-trash/`, writes one quiet timeline note saying what went and how many bytes (`removedFiles` and `bytes` in its data), and deletes that folder in the background below the UI (`WorkspaceService.deleteInBackground`).
-A delete a quit cut short finishes in the next start's trash sweep, and a part a quit left unmoved goes in the next pass.
+A folder a build or a package manager left read-only in it,
+as Go leaves its module cache,
+is made writable and deleted with the rest (`removeUnlocking` in `src/core/removePastRefusals.ts`);
+only folders change,
+since a package store may share a file by hard link.
+What still refuses, such as a folder another account owns, stays in the trash, the log says why, and each start's trash sweep tries it again.
+A delete a quit cut short finishes in that sweep too, and a part a quit left unmoved goes in the next pass.
 A link is moved or removed as a link and never followed, and a task folder that is itself a link is left alone.
 For a task on another computer, the home checks the same close age and live-task links, closes its conversation there, and asks `inf:session:clean-files` to remove the leftovers in `work/tasks/<task>/` through `PlacedTasks`.
 The computer keeps the same app-owned parts plus `state.json`, `orders.jsonl`, `outbox.jsonl` and the fallback `work/` folder; working copies remain their own writer's responsibility.
@@ -144,7 +168,7 @@ There is no seven-day wait, and a live task built on this one does not hold the 
 A person who keeps working files longer gets the folder moved apart at the close instead ("Keeping working files longer" below); a successor still reads evidence, never that copy.
 A cancellation or a terminal failure can remove the folder without a last chance to copy files out; the instructions say so.
 
-Removal renames the folder into `worktree-trash/` and deletes it in the background, the same way leftover files go.
+Removal renames the folder into `worktree-trash/`, made writable first when it is itself read-only, and deletes it in the background, the same way leftover files go.
 A link is not followed.
 If the task folder cannot be verified, the temporary folder is itself a link, a volume is still mounted, or the rename fails, the folder stays, the timeline says why, and a later pass tries again.
 Each reason is said once, and compaction keeps its note ("What is bounded").
@@ -168,8 +192,19 @@ The purge holds each task whose session it let go of in the settings table (`pur
 So what a session still closing when the app quits wrote after the removal goes at the next start: each start removes the folder of every held task that has no record, lets go of a held task that still has one, and keeps holding a folder that refuses for the start after.
 A start removes no folder the purge did not hold, whatever record it lacks.
 A folder that refuses removal leaves every other task, every row and the rest of the purge to finish, and the purge then answers that refusal.
+What stands beside the file or folder that refuses goes too (`removePastRefusals`), and a folder left read-only in a task's folder, working copy or kept files goes with them.
+The links of the cards it removed end before it waits on the deletes below (`docs/card-links.md`), so a quit during that wait never keeps one from ending.
+The purge also waits for what moved to `worktree-trash/`, its own tasks' working copies and what an earlier delete left there included, and answers what refused there (`WorkspaceService.emptyTrash`).
+A task on another computer is deleted there after the purge answers, so a refusal there is only in that computer's log.
+The purge answers only once its deletes have ended, so none takes what is written there next.
+A task's own folder, where nothing is written again, may end a moment later.
 `src/core/orchestrator/purgedFolders.bounded.test.ts` runs every way two sessions can close against that wait, never included, and each against every moment the app can quit at before a start;
-`src/core/dispatcher.purge.test.ts` runs a purge past every set of folders that can refuse removal, the first mate's own among them,
+`src/core/dispatcher.purge.test.ts` runs a purge past every set of folders that can refuse removal,
+from a task's and the first mate's own to knowledge,
+the panels' files and the kept working files,
+and past every way a task's folder,
+working copy,
+kept files and earlier leftovers can hold a folder read-only or another account's,
 and `src/core/core.boot.test.ts` a start after a quit left a held folder.
 The same purge removes the first mate's own transcripts:
 `firstmate/sessions/`,
@@ -267,18 +302,37 @@ While the choice is longer than a week and its time has not ended, the two momen
 Three things are never kept:
 - the app's own parts of the task folder (`APP_KEPT_PARTS`), which never move;
 - what the app derives there: the completions journal and its SQLite sidecars, the task browser's `browser.json`, `stops.json`, and the captain's words the merge question last read, `captain-words.json` with its `captain-words.json.next` (`NEVER_KEPT_PARTS`), which go at that moment as today;
-- words from outside: each hand-over file the outside-data ledger names is deleted and leaves the ledger, and `temp/answers/` goes, at the moment the folder would have gone, so no pass over words from outside has to reach the kept folder ("Words from outside" below).
+- words from outside:
+  each hand-over file the outside-data ledger names is deleted and leaves the ledger,
+  and `temp/answers/` goes,
+  at the moment the folder would have gone;
+  the pass over words from outside replaces those in the output of the Claude client's background commands,
+  which is kept ("Words from outside" below).
 
-The folder has one owner on every computer, `KeptFilesStore` (`src/core/tasks/keptFilesStore.ts`), the same code on the first mate's computer and on each computer that runs work.
+`KeptFilesStore` (`src/core/tasks/keptFilesStore.ts`) keeps the folder on every computer, the same code on the first mate's computer and on each computer that runs work;
+only a hand-over writes it beside that,
+as it moves one computer's folder into another's (`bringKeptFiles`; "Kept files a hand-over brings" below).
 It keeps `kept-files/index.json`, each kept task's close, bytes and when the home's clock first kept them, so the Settings row and the expiry pass read one file; each task's `.kept.json` holds the same entry, so an unreadable index is rebuilt from them.
 A pass at start-up and once an hour runs on the first mate's own folder the same `inf:computer:kept-files` order it sends each computer that runs work (below): it deletes each task's kept folder once its close plus the chosen length has passed, through `worktree-trash/` as leftovers go, and notes on its timeline what went (`keptRemoved`).
 Remove is that order with the Remove's time, so it deletes each task's kept folder the same way.
+A task's folder that refuses removal leaves the rest of it and the other tasks' to go (`removePastRefusals`), and stays listed for the next pass.
+Remove,
+and a shorter time that ends some kept files,
+wait for their deletes in the trash,
+and once every other computer in reach has had the order too say the first refusal in one sentence that names its computer (`refusedWords` in `src/core/tasks/homeTaskFiles.ts`);
+the hourly pass logs it.
+Remove fails with that sentence.
+A shorter time is saved whatever its deletes did,
+so it answers the new view with the sentence beside it (`refused`, left out for a view from before that change, which reads the answer strictly: `src/core/connection/keptFilesCompatibility.ts`),
+and leaves its line and operation like any applied change (`docs/orchestrator-contract.md`).
 A task closed again keeps its earlier kept files under its newest close.
 
 The Settings row shows what is kept now, by computer once another computer keeps any, Open folder in the first mate's own window, and Remove, which deletes every kept file on every computer after one question.
 Choosing a shorter time that ends some kept files says how many tasks' files go and asks once; the kept question's Keep them is focused, so Enter never deletes.
-The purge deletes the whole kept folder with the record, and Reset's question names kept files and their size.
+The purge deletes every kept file with the record as Remove does, answering a refusal at its end, and Reset's question names kept files and their size.
 Kept files are not part of the record: the export leaves them out, and nothing reads them as a task's evidence.
+
+Removing what a move set aside leaves any kept files an earlier version set aside with a work folder (`docs/devices.md`, "What a move set aside").
 
 ### On a computer that runs work
 
@@ -291,7 +345,13 @@ The timeline says what moved and until when, as for a task here, with the comput
 The home's clock alone ends kept files there (`KeptFilesElsewhere` in `src/core/tasks/keptFilesElsewhere.ts`).
 At start-up, once an hour, at each renewed contact, after a new choice and after Remove, it sends each computer in reach that lists the change `inf:computer:kept-files`: delete each task's kept files whose close plus the chosen length has passed, and every one kept before the last Remove.
 The home records that Remove, and a purge, in the settings table (`kept-files-removed-at`), so a computer out of reach at the time deletes them at its next contact.
-The computer answers what it keeps and what went; the home notes each removal on the task's timeline (`keptRemoved`) and keeps each computer's last answer for the Settings row, which then names each computer with its size and tasks.
+The computer answers what it keeps and what went,
+once its deletes end,
+and why the first that refused stayed (`refused`,
+`src/shared/contract-changes/kept-files-refused.md`),
+which Remove and a shorter time say in the same sentence;
+the home notes each removal on the task's timeline (`keptRemoved`) and keeps each computer's last answer for the Settings row,
+which then names each computer with its size and tasks.
 It saves those answers in the settings table (`kept-files-there`), so after a restart a computer not yet heard from still counts in the row and in what a shorter choice says goes before it asks.
 While the home's list of devices is unreadable it drops no saved answer, since that list holds no device yet loses none.
 The counts a shorter choice asks with include the files kept on other computers as their last answers said.
@@ -299,6 +359,42 @@ The counts a shorter choice asks with include the files kept on other computers 
 A computer without the change gets no `keep` and keeps no files apart.
 For its tasks the home sends no `inf:session:clean-files` before the close plus the chosen length, so evidence and leftovers wait in place there, and a shorter choice frees the order at the next pass; its `inf:session:clean-temp` still goes at the close, because that folder may hold long tool answers and files the ledger names, which go at the close whatever the setting.
 Once that computer lists the change, the next pass sends the orders it held with a `keep`.
+
+### Kept files a hand-over brings
+
+When a first mate arrives on a computer that ran work,
+takes over there or joins that work,
+the hand-over moves everything in that computer's `work/kept-files/` into the first mate's own `kept-files/`,
+listed with the close and the kept time it had (`bringKeptFiles`,
+`src/core/tasks/keptFilesFolder.ts`;
+`docs/devices.md`,
+"The work already there").
+The chosen time and Remove then end each task's files as they would have there.
+Files that computer kept for a task the first mate keeps some for too come as an entry of their own,
+`<task key>-2`:
+as one entry,
+a Remove that reached only the older files would delete the newer ones with them.
+The first mate's index names them before the first folder moves and that computer's goes last,
+so a hand-over cut short is finished under the same names,
+and one taken back puts both folders back as they were.
+`src/core/tasks/bringKeptFiles.bounded.test.ts` runs every pair of small holdings against that,
+with each side's index whole,
+missing,
+cut short or beside a half-written next one,
+a folder of the person's own whose name differs only in case,
+and every step it can be cut at.
+
+A hand-over by an earlier version set these files aside with the rest of the work, in `moved-away/<move>/work/kept-files/`, which no row lists.
+The first mate living there brings them in the same way at its next start,
+in the background (`bringKeptAside`,
+`src/core/homeMove/handOverRepair.ts`);
+one that can still be undone keeps its own until it settles.
+It then deletes the used index and every folder left empty there,
+so an old copy the person already removed,
+which held these files alone,
+does not come back under Old copies from a move.
+No pass over words from outside read them while they were aside,
+so each of their tasks is read again on the next one ("Words from outside" below).
 
 ## The session footprint (measured, not pruned)
 
@@ -371,6 +467,7 @@ The Settings purge removes these files with the rest of the folder (next section
 A text past its limit is cut where it is shown to an agent, with a pointer to its whole copy in `overflow/` (`capWithOverflow` and `overflowFilePath` in `src/core/overflow.ts`):
 reports, command output, pasted text, message excerpts and plan cards.
 A saved conversation can name such a file at any age, so nothing but the crew status report pass above removes one outside a purge.
+Words from outside in one are replaced in place once due ("Words from outside" below).
 
 The Settings purge removes every file there (`removeOverflowFiles`), whatever wrote it, since it removes every task, message and conversation that names one.
 It lists them right after the first mate's reset, which drops every message sent until then, so a message sent later keeps its pasted text.
@@ -400,6 +497,92 @@ so each start of the work there removes what they left (`removeEarlierCommandOut
 `src/core/dispatcher.purge.test.ts` runs the purge over the kinds of file,
 and `src/core/jobs/jobManager.test.ts` every kind of command that can outlive its task.
 `src/core/placed/placedJobs.test.ts` runs a purge over a task on another computer, with a command still running there.
+
+## The Antigravity program's own conversations
+
+An Antigravity crewmate's program keeps its conversations in a folder of its own in the task's record,
+`sessions/antigravity/` (`crewStore`,
+`src/core/antigravity/antigravityHomes.ts`):
+a SQLite database for each,
+with text files and pictures beside it.
+The databases hold every word the crewmate read,
+in a format Google does not publish,
+and an edited row leaves its old words in the file.
+So nothing edits or reads them,
+and words from outside leave them only with the whole folder (`removeStore`).
+The app's own record of the conversation, `sessions/<id>.jsonl`, always stays.
+
+- A closed task's goes at the close,
+  once the task's programs have ended,
+  with the sign-in it holds or links to:
+  a closed task resumes no conversation.
+  The temporary folder's pass below removes it,
+  and its first pass after start-up does so for every closed task,
+  which clears what earlier versions left.
+  A computer that runs work removes its own at `inf:session:clean-temp`,
+  and that of every task closed there as its work starts.
+  It goes whatever the person keeps of a closed task's working files.
+- An open task's goes when words from outside in it are due,
+  by their days or by a delete ("Words from outside" below).
+  The conversation is let go of between turns first,
+  and the folder moves into `worktree-trash/` in one rename,
+  so a quit leaves it as it was or gone.
+  The task's next turn starts a new conversation,
+  which hears that the earlier one could not be reopened,
+  its brief, and where the app's own record of it is (`crewmateRestartText`).
+- Those that nothing opens go at the next start (`removeLeftStores`,
+  `src/core/homeMove/setAsideTasks.ts`):
+  every task folder a move or a join set aside,
+  an open task's too,
+  and `firstmate/antigravity`,
+  from when the first mate could run on Antigravity,
+  where it stands and where a move set it aside.
+  The first mate's app removes those on its own computer,
+  and a work run does on a computer where no first mate lives, such as the one a first mate left.
+  A task that an undone move puts back starts a new conversation.
+
+A folder that is itself a link is left alone,
+and a link inside one goes as a link,
+so an account's own folder and sign-in are never reached.
+A folder that cannot go yet,
+such as one a program still holds open on Windows,
+is tried again at the next pass or start.
+
+Whether an open task's folder holds due words is read from around it (`storeDue`):
+it does when the ledger says due words reached the conversation since it last had none (`OutsideReads.mayBeInStore`),
+or when some were found due in the conversation's text.
+An output saved apart from the conversation says nothing of it,
+since one a command still writes can stay due after the folder went.
+The ledger keeps when the earliest words of each kind the folder may hold were read,
+each due by its own kind's days or delete,
+and forgets them once the folder went,
+so reads that come due one after another take only the first folder,
+never the conversation begun since.
+Earlier versions replaced the text around a folder and settled its hours,
+so the first pass names each open task whose text holds a deleted note once more (`oweStores`).
+
+The record's copy from a computer that runs work leaves the folder out,
+since its databases change in place and a copy from where each file ends is no conversation (`PlacedTasks.copy`).
+The home's `inf:session:delete-outside` says in `store` whether its ledger names due words there,
+and the answer's `storeWent` has the home let go of its session,
+so the next words open the new conversation through an ordinary open that tells the crewmate what it was doing.
+The home's ledger then forgets that folder,
+even when the rest of the clean-up is still to finish there (`PlacedOutsideVisit`).
+A computer without that (`antigravity-store-goes.md`) still sends its folder home:
+while the home's copy of a task holds one,
+that task waits for the computer's update.
+The folder in the copy a task left on a computer it moved off (`LeftCopy`) stays until that copy is removed.
+
+`src/core/integrations/programStore.test.ts` holds this for an open task,
+`src/core/tasks/taskTemp.test.ts` and `src/core/helper/conversations.bindHere.test.ts` for a closed one,
+`src/core/homeMove/outsideWordsSetAside.test.ts` for what nothing opens,
+and `src/core/placed/placedOutside.reopen.test.ts` across the connection.
+`src/core/integrations/programStore.bounded.test.ts` holds,
+over every order of up to three steps of reading Google or X content,
+working,
+waiting,
+deleting and restarting,
+that no store keeps a due word and none goes without one.
 
 ## Words from outside
 
@@ -473,11 +656,47 @@ It reaches, on this computer:
 - the first mate's: `firstmate/sessions/`, `firstmate/claude/`, a retired `supervision/sessions/`, and the Claude client's own files for its sessions;
 - a rule's runs, their prompts and event summaries (`ScheduleStore.rewriteRuns`), and the first mate's messages that no turn was handed yet (`InboxStore.rewritePending`).
 
+The Antigravity program's own folder beside a crewmate's record goes whole instead (above).
+
+It also reaches the outputs saved apart from a conversation, which `taskWordFiles.ts` (`src/core/integrations/`) lists for every pass:
+
+- a task's own,
+  visited with its conversation:
+  a command's in `command-output/`,
+  a long tool answer's in `temp/answers/`,
+  and those of the Claude client's background commands in its scratch (`temp/claude-<uid>/<project>/<session>/tasks/`, or `temp/claude/...` on Windows),
+  there and in working files kept longer than a week;
+- the long texts in the first mate's `overflow/` folder (`OverflowWords`),
+  which name no conversation:
+  the first pass there reads every file,
+  and a later one,
+  at most once an hour or at once on a delete,
+  reads only a file written since or one with something now due,
+  as the ledger notes when the earliest words left in each file were read.
+
+An output is no conversation's own file, so replacing words in one lets go of no conversation.
+A running command may still write its output,
+so a file with something due that a command writes waits until that command ends,
+and its task is visited again on the next sweep (`JobManager.runningOutputs`).
+A text the captain pasted (`pasted-text-*`) is their own message, handed on by its fingerprint, so it stays as they sent it.
+A file a crewmate made, in its working copy or anywhere in its temporary folder, is never read.
+A pass before this one settled conversations without reading their outputs,
+so the first sweep, or a delete before it, visits once more each task that may still hold some,
+once for this computer and once for each computer that runs work,
+when it first lists `outside-words-in-outputs` (`OutsideReads.readOutputs`).
+
 The app's copy of a Claude transcript is rewritten the same way as the client's, so it stays a byte prefix of the original and keeps being copied.
 A reader that follows a file by its offset starts over when the file was replaced (`SessionFollower`, `SessionRecordStore`).
 
 A crewmate's conversation on a computer that runs work is replaced there, by that computer (`inf:session:delete-outside`, `PlacedSessions.deleteOutside`; [Helper](helper.md#words-from-outside)).
-That computer reads its record under `tasks/<taskId>/sessions/` and its own Claude client's files for it, only between turns and with nothing of its client's own running, and answers `waiting` otherwise.
+That computer reads its record under `tasks/<taskId>/sessions/`,
+its own Claude client's files for it and the same outputs saved apart from it,
+only between turns and with nothing of its client's own running,
+and answers `waiting` otherwise.
+It also replaces what waits there for the home to answer,
+a steer no turn read and the end of a finished background command's output,
+through the one writer of each file,
+so no event is lost and none of the words stays in memory (`SessionHostOutside`).
 A conversation open there is let go of before its files are written, so none of the words stays in its memory either.
 This Mac then opens it again, routed first, on a computer that can be asked to hold that open (`reattach-only-open.md`); an older one opens it again by itself from its files, so this Mac lets go of its own session for it before asking, and the next words open it through an ordinary open, checked as new.
 While an open of that conversation there is still unanswered,
@@ -519,7 +738,7 @@ the outputs saved apart from a conversation,
 and the files from outside in its hand-over folder.
 Those outputs are a command's in `command-output/`,
 a long tool answer's in `temp/answers/`,
-and those of the Claude client's background commands in its scratch (`temp/claude-<uid>/<project>/<session>/tasks/`).
+and those of the Claude client's background commands in its scratch (`temp/claude-<uid>/<project>/<session>/tasks/`, or `temp/claude/...` on Windows).
 A task that ran on another computer can also hold what its home never answered:
 a steer no turn read, in `outbox.jsonl`,
 and the end of a finished background command's output, in `jobs.json`.
@@ -592,7 +811,11 @@ runs nothing that could remove them.
 
 It does not reach what an agent wrote in its own words, such as a report, a card, a note or a file it made; those stay until the task is deleted.
 Nor does it reach copies outside the saved conversations: what the AI provider received, a backup, or an export.
-Of what a move or a join set aside it does not reach the conversations Antigravity keeps in its own store, which stay as they were.
+The Antigravity program's own folders in what a move or a join set aside go whole at the next start ("The Antigravity program's own conversations").
+Once a person removes such a folder (`docs/devices.md`,
+"What a move set aside"),
+nothing names the Claude client's own files for its conversations any longer,
+so no later pass reads those.
 
 Where the words went is a ledger, `userData/integrations/outside-reads.json` (`OutsideReads`, 0600): for each conversation, the hours in which it received fenced words, the time of the captain's last delete, and each kind's own last delete, made when a row of that kind was removed, which reaches that kind's words alone.
 `IntegrationsService` writes an hour there whenever it fences an answer or a rule's event summary for a reader.
@@ -612,7 +835,7 @@ or one with something due.
 A file that could not be read is never among those, nor one whose cut last line a visit left to a writer it no longer has.
 A computer that runs work reads every file of a conversation at each visit, since its clock is its own, and a task that no longer exists is dropped from the ledger.
 `src/core/storage/outsideDataScrub.test.ts` holds the replacement over lines as Pi and the Claude client save them, `src/core/integrations/savedOutsideData.test.ts` holds the pass over a scratch userData with the Google stand-in, and `src/core/placed/placedOutside.test.ts` holds it over a crewmate on a computer that runs work, across the real connection.
-`src/core/homeMove/outsideWordsSetAside.test.ts` holds it, with the sign-ins, over the task folders set aside at the home and on a computer a first mate left.
+`src/core/homeMove/outsideWordsSetAside.test.ts` holds it, with the Antigravity program's folders, over the task folders set aside at the home and on a computer a first mate left.
 `src/core/homeMove/setAsideRecords.bounded.test.ts` holds it over a first mate's record set aside and the Claude client's files left beside it,
 on both kinds of computer,
 in every place such words are kept,

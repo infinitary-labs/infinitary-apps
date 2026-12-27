@@ -11,10 +11,10 @@ import type { AllowanceOffer, CaptainAllowance } from "@shared/captainAllowances
 import type { ChangePresentationRecord, PresentationReceipt } from "@shared/changePresentation";
 import { englishOf, type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import {
-  checkYesCovers,
   type KeptValidationInput,
   type LiveValidation,
   validationConsentWords,
+  yesesAfterChecks,
 } from "@shared/liveValidation";
 import { isForkReview } from "@shared/mergeReview";
 import { samePresentationDestination } from "@shared/presentationDestination";
@@ -266,10 +266,11 @@ export class TaskDeliveries {
   }
 
   /**
-   * The captain's answer on a validation card. INF-4446: a yes to a check is
-   * kept in the one record of their yeses, as the check's card showed what
-   * it covers, so it is served on the Already allowed list and taken back
-   * like any other yes; the check's approval rests on it. True when it kept one.
+   * The captain's answer on a validation card. INF-4446: a yes to checks is
+   * kept in the one record of their yeses, as the card showed what it
+   * covers, so it is served on the Already allowed list and taken back like
+   * any other yes; each check's approval rests on it. INF-18616: one click
+   * keeps one yes listing exactly the checks it approved. True when it kept one.
    */
   decideLiveValidation(
     id: string,
@@ -284,29 +285,15 @@ export class TaskDeliveries {
       const at = this.writer.now();
       const { words, ...decision } = input;
       const liveValidation = decideValidation(task.delivery.liveValidation, { ...decision, at });
-      const approved = liveValidation.permissions.find(
-        (permission) =>
-          permission.request.kind === "check" &&
-          permission.state === "approved" &&
-          permission.yes === input.card &&
-          permission.answer?.at === at,
+      const captainAllowances = yesesAfterChecks(
+        task.delivery.captainAllowances ?? [],
+        liveValidation,
+        { words: words ?? decision.label, card: input.card, at },
       );
-      const kept = task.delivery.captainAllowances ?? [];
-      const captainAllowances = approved
-        ? [
-            ...kept.filter((entry) => entry.card !== input.card),
-            {
-              words: words ?? decision.label,
-              covers: checkYesCovers(approved.scenario),
-              card: input.card,
-              at,
-            },
-          ]
-        : kept;
       const line = saidLine(said("recordNoteTaskValidationAnswered"));
       this.writer.writeDeliveryRecords(
         id,
-        { liveValidation, ...(approved ? { captainAllowances } : {}) },
+        { liveValidation, ...(captainAllowances ? { captainAllowances } : {}) },
         {
           kind: "note",
           text: line.text,
@@ -314,7 +301,7 @@ export class TaskDeliveries {
           data: { validationDecision: decision, said: line.said },
         },
       );
-      return approved !== undefined;
+      return captainAllowances !== undefined;
     })();
   }
 

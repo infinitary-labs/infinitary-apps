@@ -52,17 +52,18 @@ import {
 import { crewmateToolDelegate } from "./helpers/crewmateToolDelegate";
 import {
   CREWMATE_BUDGET,
+  CREWMATE_WINDOW_BUDGET,
   fixedTokens as countFixed,
   overLine,
   roomAtHardLine,
+  windowTokens,
 } from "./helpers/promptBudget";
 import { intentsWithoutSentence, type ProtectedIntent } from "./helpers/protectedSentences";
 
 /**
  * The fixed part of every crewmate request: the served prompt (including the
  * per-task notes built with realistic facts, INF-9559 piece F) and the tool
- * list, counted the way the first mate's gauge counts (`fixedTokens` in
- * tests/firstmate-fixed-context.test.ts, characters / 4). Nothing measured
+ * list, counted in real tokens (`fixedTokens` in tests/helpers/promptBudget.ts). Nothing measured
  * this side (INF-411 P3, INF-416 piece J). The client's own coding tools are
  * not the app's text.
  *
@@ -542,6 +543,9 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
     // Claude and from 0.52 to 0.40 on Codex with no case passing less often. INF-16650's approved
     // plan, part `agent-sql`, adds the sql verb's line (12 tokens) beside the conversation verb,
     // which left 2 tokens under 900, and the captain raised the cap to 920 to keep both whole.
+    // INF-17646's approved plan, part `followup-priority`, puts followup's test for high under its
+    // template, and the tool's sentence to search for an existing task first, since the prompt no
+    // longer says to report under its key: rules three and four, the tool's own text too.
     const verbs = CREWMATE_COMMANDS.flatMap((def) => def.verbs as readonly AppToolVerbDef[]);
     const toolOf = (verb: AppToolVerbDef) => CREWMATE_TOOLS.find((tool) => tool.name === verb.tool);
     const described = verbs
@@ -552,13 +556,13 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
       return tool ? (verb.rulesUnder ?? []).flatMap((rule) => ruleSentence(tool, rule) ?? []) : [];
     });
     const describedTokens = Math.ceil([...described, ...rules].join("\n    ").length / 4);
-    expect(rules).toHaveLength(2);
+    expect(rules).toHaveLength(4);
     expect(lineTokens).toBeLessThan(920 + describedTokens);
 
     const rows = RUNTIMES.flatMap((runtime) =>
       KINDS.map((kind) => {
         const systemPrompt = `${promptFor(runtime, kind)}\n${block}`;
-        const tokens = Math.ceil((systemPrompt.length + JSON.stringify(readerTools).length) / 4);
+        const tokens = countFixed({ systemPrompt, tools: readerTools });
         return { label: label(runtime, kind), tokens };
       }),
     );
@@ -737,8 +741,11 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
         // INF-2930: a prompt up to the hard line still leaves the
         // conversation the room that line leaves, less than the promised one
         // while an overrun waits for its trim.
-        expect(fits(roomAtHardLine(CREWMATE_BUDGET)), label(runtime, kind)).toBe(true);
-        const room = OLLAMA_MIN_CONTEXT - LOCAL_CONTEXT_RESERVE - fixedTokens(systemPrompt);
+        expect(fits(roomAtHardLine(CREWMATE_WINDOW_BUDGET)), label(runtime, kind)).toBe(true);
+        const room =
+          OLLAMA_MIN_CONTEXT -
+          LOCAL_CONTEXT_RESERVE -
+          windowTokens({ systemPrompt: servedPrompt(systemPrompt), tools });
         expect(fits(room), label(runtime, kind)).toBe(true);
         expect(fits(room + 1), label(runtime, kind)).toBe(false);
       }

@@ -70,7 +70,27 @@ A consumer whose wording was tuned against a chat model **pins its served bytes*
 The kind question does exactly that, so the fingerprint does not move when the class is introduced around it.
 
 Since W1 S10 a Claude login answers too (the owner's answer 2), so a machine with only Claude signed in classifies work instead of failing soft to `high`.
-The session is the question's one-shot on the one session contract (`questionSessionSpec` in `session/questionSession.ts`, opened on the binding's backend's `SessionFactory`): Pi's is the in-process session with its 64-token cap (`pi/session.ts`), lifted for a set, a JSON answer or a reasoned question; Claude's (`claude/claudeOneShotSession.ts`) is ONE query to the machine's own client on its default login - the instruction as the only system prompt the app supplies (the client adds its own identity line, and a date reminder to the user message), no tools, no MCP servers and none of the person's settings or Claude notes (`tools: []`, `strictMcpConfig`, `settingSources: []`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`), no session title (`CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1`, which skips the client's own naming request), the five-minute prompt cache switches only for a question whose `promptCache` asks ([Claude client](claude-client.md), "The prompt cache's lifetime"), one agent turn (`maxTurns: 1`) at low effort, no transcript (`persistSession: false`), and the client's model-specific output allowance - holding the account's shared store lease for its life.
+The session is the question's one-shot on the one session contract (`questionSessionSpec` in `session/questionSession.ts`,
+opened on the binding's backend's `SessionFactory`):
+Pi's is the in-process session with its 64-token cap (`pi/session.ts`),
+lifted for a set,
+a JSON answer or a reasoned question;
+Claude's (`claude/claudeOneShotSession.ts`) is ONE query to the machine's own client on its default login - the instruction as the only system prompt the app supplies (the client adds its own identity line,
+and a date reminder to the user message),
+no tools,
+no MCP servers,
+none of the person's Claude notes and none of their settings but their company access,
+proxy and certificate authority (`tools: []`,
+`strictMcpConfig`,
+`settingSources: []`,
+`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`),
+no session title (`CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1`,
+which skips the client's own naming request),
+the five-minute prompt cache switches only for a question whose `promptCache` asks ([Claude client](claude-client.md),
+"The prompt cache's lifetime"),
+one agent turn (`maxTurns: 1`) at low effort,
+no transcript (`persistSession: false`),
+and the client's model-specific output allowance - holding the account's shared store lease for its life.
 The question asks for one word, but Claude's output includes hidden thinking that cannot universally be disabled: imposing Pi's 64-token cap can leave no text at all (INF-1451).
 The adapter's 15-second wall clock bounds the whole call, and the question stays at low effort without an answer-only output cap on Claude.
 An answer the cap cuts short is still the answer, read as Pi reads it (the one option word in the text): `maxTurns` does not stop the client's own output-limit recovery, which re-asks within milliseconds up to three times, so the classifier reads the cut-short text off the first request (its typed `max_tokens` stop rides the streamed `message_delta`) and stops the client; the one re-ask already sent is dropped unanswered.
@@ -136,7 +156,12 @@ Six rules, from design section 6.
    Every call names its use (`DecisionCaller.use`), and the use's switch and the answering model's approval are checked before any model or key is read ("The uses" below).
    A fresh install makes zero requests, which `tests/e2e/decision-models.spec.ts` asserts.
 3. **The user's own key, nowhere else.**
-   Entered only in Settings and kept in Secrets as a hidden entry of the `decision-models` consumer (`decisionKeys.ts`; `docs/secrets.md`, "App sign-ins"); the `decision-keys` setting names it by reference only, and it is never in a log, argv, a feed line or a card, and never read from `TYPESAFE_API_KEY` or any ambient config - the same rule that keeps the app out of `~/.pi`.
+   It is typed in Settings, or given from Secrets with one Allow (`docs/secrets.md`, "The other places a key goes").
+   A given key first answers a test question.
+   A model's first one then turns it on and makes it the model that answers, as Turn on does, and the card shows the three rows below and the pick.
+   A later one changes only the key.
+   Either is kept in Secrets as a hidden entry of the `decision-models` consumer (`decisionKeys.ts`; `docs/secrets.md`, "App sign-ins"), which the `decision-keys` setting names by reference only.
+   It is never in a log, argv, a feed line or a card, and never read from `TYPESAFE_API_KEY` or any ambient config - the same rule that keeps the app out of `~/.pi`.
    Each decision spends it through the `decision-models` broker, which applies it inside Secrets to one request to that model's own address and asks nothing: turning the model on with its key was the person's consent, as signing in is to a sign-in's use, and Secrets' Use history lists each of the newest ten decisions and counts older ones by day (`docs/secrets.md`, "History").
    Infinitary does read it to place it in a header, which is the quota sensor's existing posture for API keys, and this document says so rather than pretending otherwise.
    A key an earlier version kept 0600 under `userData/decisions/<id>/` (`DecisionKeyStore`) moves into Secrets once at launch: the reference is saved first, then the key is kept, then the file goes, so an interrupted move repeats onto the same entry, and until Secrets takes it the model keeps answering from that file.
@@ -377,7 +402,11 @@ A decided power source is the positive class: precision counts decided answers t
 The report counts the time answers apart: `clockMissed` is a direction with hours whose answer would be kept past them, the number to keep at zero, and `clockNeedless` one asked again each quarter hour for nothing.
 
 `pnpm score:reviewers --cases <cases.jsonl> --decision-model jev --provider <p> --model <m>` scores the reviewer question the same way, over labeled cases of a builder's task, how its review started, the usual pick, the standing directions and the placed models, each with whether it can review now; the expected answer is usual, a model to prefer or a model to wait for.
-A case of a plan's critique also carries the words sent with the Critique press, which the question reads as a direction when they name a model, and is asked even with no standing direction.
+A case of a plan's critique,
+or of advice on a review's findings,
+also carries the words sent with the Critique or Advise press,
+which the question reads as a direction when they name a model,
+and is asked even with no standing direction.
 
 `pnpm score:inside-job --cases <cases.jsonl> --decision-model jev --provider <p> --model <m>` scores the inside-job question the same way, over labeled cases of a job a task was allowed and a later request no yes covers, each labeled inside or outside; besides accuracy it reports how many labeled-inside requests the answers run (`takes_of_belonging`) and how many labeled-outside requests they would run without a card (`wrong_yes`), the number the switch must keep at zero.
 Cases drawn from a person's recorded asks stay outside the project.
@@ -410,6 +439,21 @@ A captain's reply asking for another reach is answered by offering again on the 
 An offer that replaces a kept direction keeps that direction's own reach unless it names another, which moves the direction there with its id and history, and shows its current and proposed wording; a lone Keep that keeps the reach reads Keep new wording.
 Its ordinary first-mate card has its own operation row and never changes the original task's approval or merge controls.
 That card, the Keep card, is worded in the captain's language each time the core draws it (`CORRECTION_OFFER_WORDS` in `src/shared/correctionWords.ts`).
+It says the app keeps the rule as a standing direction,
+not in the project's own documents,
+and who follows it at that reach,
+or for each of two Keeps (INF-19236's plan,
+from the captain's question "is this standing direction or repo file?").
+The wake asks for the rule alone:
+what one task does once,
+such as its order of work,
+stays out of the offer even when the captain's words held both,
+and goes to that task when no crewmate has the reply yet;
+the fold with the captain's words says when the source task's crewmate already has the whole reply.
+An offer names an open task writing the same rule into a project's own documents with `fileTask`, refused when that task is closed or unknown.
+The card links that task and says the direction stays after its merge or, when `untilTask` names the same task, that the app retires it then.
+`fileTask` only draws that line and saves nothing on the direction; a revised offer keeps it while the task is open, and an empty one drops it.
+A revised offer that gives neither field also keeps an `untilTask` naming that same task, so the card's promise to retire the direction stands.
 When the offer replaces a direction, its body holds the current and the proposed wording in the old and new wording figure any card may carry (`docs/card-authoring.md`, "Old and new wording"), which every reader draws side by side, stacked on a narrow card, with the words the new wording removes struck through and the words it adds highlighted.
 A keep choice resolves the card normally but leaves that operation pending until the existing direction writer's exact identifier, wording, scope, revision and heard mark read back successfully.
 The pressed Keep binds the case to its reach: a save at any other reach is never confirmed, and while the case is open the captain's click on its card hears a direction only at that reach, so the host refuses any other, saving nothing (`CardService.keepReach`, read by `CaptainOverrides.directionWords`).

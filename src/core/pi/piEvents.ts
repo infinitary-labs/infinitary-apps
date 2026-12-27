@@ -408,6 +408,11 @@ export type ObservedRequest = {
   trimmed?: true;
   /** The output allowance it asked for, before Pi's clamp. */
   maxTokens?: number;
+  /**
+   * Set on a summary's first try, sent with less than the summary's whole
+   * allowance: a length stop on it says nothing about a try with all of it.
+   */
+  partialAllowance?: true;
   /** Set when it failed once the provider timeout it was sent with had passed. */
   timedOut?: true;
   /** Set when it failed as too large for the model's context window. */

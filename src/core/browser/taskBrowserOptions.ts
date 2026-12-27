@@ -5,7 +5,7 @@
  */
 import type { Said } from "@shared/i18n/said";
 import type { TaskBrowserHandle } from "@shared/taskBrowser";
-import type { HostBrowserFrame, HostTaskBrowser } from "../host";
+import type { HostChildSpawner, HostTaskBrowser } from "../host";
 import type { BrowserAudit } from "./browserAudit";
 import type { ConnectionGuardHandle, ConnectionGuardOptions, GuardLookup } from "./connectionGuard";
 import type {
@@ -18,6 +18,7 @@ import type {
 } from "./crewmateCommands";
 import type { KeptPages } from "./keptPages";
 import type { AnswerProbe } from "./pageAnswers";
+import type { PagePicture } from "./pagePictures";
 import type { PageStarts } from "./pageStarts";
 import type { ProjectServer } from "./projectServer";
 import type { SignInStore } from "./savedSignInGrants";
@@ -95,6 +96,8 @@ export type TaskBrowsersOptions = {
   session?: string;
   /** Starts a browser's connection guard; the real one on loopback when absent. */
   guard?: (options: ConnectionGuardOptions) => Promise<ConnectionGuardHandle>;
+  /** Starts the process that holds a guard's connections to this computer's own servers (`HostCapabilities.localDialProcess`). */
+  localDialProcess?: HostChildSpawner;
   /** How a guard resolves a name; the system's resolver when absent. */
   lookup?: GuardLookup;
   /** The signed-in sites this computer keeps; with none, nothing is kept or offered. */
@@ -187,5 +190,8 @@ export type BrowserReturned = {
   once: string;
 };
 
-/** A watcher's sink: one picture of the page each time it changes. */
-export type BrowserFrameSink = (frame: HostBrowserFrame) => void;
+/**
+ * A watcher's sink: one picture of the page each time it changes. `paced`
+ * marks one made for the watches that gave options (`BrowserWatchWants`).
+ */
+export type BrowserFrameSink = (picture: PagePicture, paced?: true) => void;

@@ -24,8 +24,10 @@ import {
   taskBrowserPlacesSchema,
   taskBrowserReturnSchema,
   taskBrowserSizeSchema,
+  taskBrowserWatchSchema,
 } from "../taskBrowser";
 import {
+  foundTaskViewSchema,
   TASK_KEYS_PER_READ,
   taskBoardReadSchema,
   taskBoardSchema,
@@ -122,15 +124,16 @@ export const taskChannels = {
     request: z.tuple([z.string().min(1).max(64), z.string().min(1).max(512)]),
     response: crewPictureSchema.nullable(),
   },
-  // Closed work the board no longer lists, found by typed text (FI3-579
-  // piece 3): the Tasks filter's "earlier" group. Empty text finds nothing.
+  // Closed work the board no longer lists, found by words anywhere in its
+  // record (FI3-579 piece 3, INF-8383 part 2), each row with where they
+  // matched: the Tasks filter's "earlier" group. Empty text finds nothing.
   // `{ board: true }` lists the board's rows whose goal holds it first.
   "inf:tasks:search": {
     effect: "read",
     surface: "core",
     reach: "views",
     request: z.tuple([z.string().max(200), taskSearchReadSchema.optional()]),
-    response: z.array(taskViewSchema),
+    response: z.array(foundTaskViewSchema),
   },
   // The recorded tasks with exactly these keys, live or closed at any age
   // (INF-3896): the window looks up every task key it draws that the board
@@ -165,12 +168,14 @@ export const taskChannels = {
   // view"): pictures of its page go to whoever asked - a window, or a
   // computer that controls the first mate over the connection - on
   // `inf:browser:frame`, until it unwatches, its window reloads or closes, or
-  // its connection goes. False when there is no browser to watch.
+  // its connection goes. False when there is no browser to watch. A small view
+  // gives options (`paced-browser-pictures`): its pictures come paced, with the
+  // focused field's kind and a sharp still. Asked again, the newest options hold.
   "inf:browser:watch": {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1).max(64)]),
+    request: z.tuple([z.string().min(1).max(64), taskBrowserWatchSchema.optional()]),
     response: z.object({ watching: z.boolean() }),
   },
   "inf:browser:unwatch": {

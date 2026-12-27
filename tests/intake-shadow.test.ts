@@ -45,6 +45,7 @@ import { type Artifact, newestArtifact } from "../scripts/intake/shadow/newest-a
 import { TOKEN_SHAPES, tokenShapes } from "../scripts/intake/shadow/token-shape.mjs";
 import { DISPOSITIONS } from "../scripts/triage-mark.mjs";
 import { artifactReader, type ListedRun, OUTSIDE_RUN, OWN_RUN } from "./helpers/intakeArtifacts";
+import { batchesOf } from "./helpers/intakeBatches";
 
 const STRATEGY = join(process.cwd(), "STRATEGY.md");
 const CREWMATE = readMethodTemplates().crewmateLine;
@@ -69,7 +70,7 @@ afterEach(() => {
 });
 
 describe("the list's caps", () => {
-  const batches = Array.from({ length: 40 }, (_, i) => [i * 20 + 1]);
+  const batches = batchesOf(40, 20);
   const noon = Date.parse("2026-12-19T20:00:00Z");
 
   it("starts at most 25 batches in one run and keeps the rest waiting", () => {
@@ -228,7 +229,7 @@ describe("Rule: however GitHub orders its artifacts, one Pacific day starts at m
     const RUNS = 5;
     // Midnight in Los Angeles is 08:00 UTC; runs are 10 minutes apart.
     const MIDNIGHT = Date.parse("2026-12-24T08:00:00Z");
-    const batches = Array.from({ length: 40 }, (_, i) => [i + 1]);
+    const batches = batchesOf(40, 20);
     const broken: string[] = [];
     let cases = 0;
     type Kept = { row: Artifact; ledger: { day: string; batches: number } };
@@ -298,7 +299,7 @@ describe("Rule: however a day's runs are started again, every batch an agent rea
     jobs: Job[];
     ledgers: { made: number; ledger: Ledger }[];
   };
-  const batches = Array.from({ length: 40 }, (_, i) => [i + 1]);
+  const batches = batchesOf(40, 20);
   const iso = (ms: number) => new Date(ms).toISOString();
   /** What GitHub answers about `runs`: this workflow's runs, and every attempt's jobs of one. */
   const github = (runs: Run[]) => ({

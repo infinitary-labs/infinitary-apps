@@ -50,6 +50,8 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
     window.infinitary.devices.homeMove.onProgress(listener),
   // Settings -> Devices subscribes directly to where each copy stands.
   "inf:standby:views": (_channel, listener) => window.infinitary.devices.standby.onViews(listener),
+  // Settings -> Devices subscribes directly to the paired browsers.
+  "inf:browsers": (_channel, listener) => window.infinitary.devices.browsers.onBrowsers(listener),
   "inf:quota": (_channel, listener) => window.infinitary.quota.onSnapshot(listener),
   // Settings -> General subscribes directly to the administrator policy.
   "inf:policy": (_channel, listener) => window.infinitary.policy.onChange(listener),
@@ -116,6 +118,9 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:sharing": (_channel, listener) => window.infinitary.settings.onSharing(listener),
   // Cards shared as links: no read names it; Settings and the Share panel subscribe directly.
   "inf:card-links": (_channel, listener) => window.infinitary.cardLinks.onChange(listener),
+  // The captain's Private sites list: no read names it; a card's links follow it directly.
+  "inf:browser:private-sites": (_channel, listener) =>
+    window.infinitary.browser.onPrivateSites(listener),
   // Counts of votes and notes from cards' links: no read names it; the card corner subscribes directly.
   "inf:card-link-input": (_channel, listener) => window.infinitary.cardLinks.onInput(listener),
   // The release notes the app showed: no read names it; the shell store subscribes directly.
@@ -126,6 +131,9 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   // Integrations (docs/integrations.md): no read names it; Settings ->
   // Integrations subscribes directly.
   "inf:integrations": (_channel, listener) => window.infinitary.integrations.onChange(listener),
+  // Added panels and runbooks: no read names it; their rows in Settings subscribe directly.
+  "inf:settings:added:changed": (_channel, listener) =>
+    window.infinitary.settings.onAddedChange(() => listener({})),
   "inf:secrets:changed": (_channel, listener) =>
     window.infinitary.secrets.onChange(() => listener({})),
   // A computer's own sign-ins (docs/helper.md, "Its own sign-ins"): no read

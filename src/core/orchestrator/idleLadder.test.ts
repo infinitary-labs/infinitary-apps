@@ -1070,6 +1070,7 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
           hasRunningJobs: () => true,
           oldestRunningJob: () => ({ jobId: "j1", command: "pnpm test", startedAt: clock.now }),
         },
+        arrange: ({ answersJobAsk }) => answersJobAsk(),
       },
       {
         name: "guidance waiting out its backoff",

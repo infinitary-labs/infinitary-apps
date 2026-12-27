@@ -5,12 +5,12 @@ import { panelAddedLine, panelRemovedLine } from "../../src/core/personal/panelL
 import { panelConsentTitle } from "../../src/core/plugins/consentWords";
 import { YOUR_PANELS_WORDS } from "../../src/renderer/src/settings/generalWords";
 import * as m from "../../src/shared/i18n/messages.generated";
-import { viewWords } from "../../src/shared/vocabulary";
 import { scratchDir } from "../helpers/scratchDirs";
 import { waitForFirstmateIdle } from "./crew";
 import { cardBody, frameIn, panelBody } from "./frames";
 import { type LaunchedApp, launchApp } from "./launch";
 
+import { rowMenu } from "./panelRowMenu";
 import { promptInput } from "./prompt";
 import { feedLine } from "./rails";
 import { ADD_PANEL_PROMPT_MARKER, installPanel } from "./scenarios/installPanel";
@@ -97,7 +97,7 @@ test.describe
         const rows = body.locator("dl").first();
         await expect(rows.locator("dd > b").first()).toHaveText(MAKER);
         await expect(rows.locator("dt", { hasText: m.cardConsentReads() })).toBeVisible();
-        await expect(rows).toContainText(viewWords("v_usage_v1"), { ignoreCase: true });
+        await expect(rows).toContainText(m.panelViewUsage(), { ignoreCase: true });
         await expect(body.locator("body")).toContainText(
           m.cardConsentPanelNote({ here: m.placeThisComputer() }),
         );
@@ -204,7 +204,7 @@ test.describe
       await test.step("its Settings → Panels row asks by its maker, and Remove takes it away with its files", async () => {
         const row = page.locator('[data-panels-settings] [data-panels-row="token-meter"]');
         await runFromSearch(launched.app, page, "settings.panels");
-        await row.locator("[data-panels-remove]").click();
+        await rowMenu(row, PANEL_TITLE).pick("remove");
         await expect(row.locator("[data-remove-words]")).toHaveText(
           m.panelRemoveQuestionAdded({ title: PANEL_TITLE, maker: MAKER }),
         );

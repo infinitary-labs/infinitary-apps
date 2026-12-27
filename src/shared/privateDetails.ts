@@ -1,12 +1,14 @@
 import type { PrivateDetailKind } from "./cardLinks";
 import { KEY_FORMATS } from "./keyFormats";
+import { namedValues } from "./namedValues.ts";
 import { plainQuotes } from "./searchText";
 import { AFTER_CODE, TERMINAL_CODE } from "./writtenCodes.ts";
 
 /**
  * The one list of private details the app finds in words (docs/private-details.md): file paths, computer names,
- * email and network addresses, and keys in a format the app knows (`KEY_FORMATS`). An explicit list, never a
- * completeness claim: words in no form here are not found, and text inside a picture never is.
+ * email and network addresses, keys in a format the app knows (`KEY_FORMATS`), and, for a shared card alone, values
+ * that follow a sensitive name (`namedValues`). An explicit list, never a completeness claim: words in no form here are
+ * not found, and text inside a picture never is.
  *
  * Each reader selects its own kinds from it. The Share panel hides every kind in a shared copy
  * (docs/card-links.md, "The Share panel"), /feedback refuses a draft holding emails, network addresses and keys
@@ -170,7 +172,9 @@ export const PUBLISHED_HOME_PATHS = {
   ],
   short: [new RegExp(`(?<![${LETTER}_.@}$~/-])~/${SEGMENT}`, "gu")],
 } as const;
-const EMAIL = new RegExp(String.raw`[${LETTER}._%+-]+@[${LETTER}.-]+\.\p{L}{2,}`, "gu");
+/** The characters of an email's name, before its @. */
+const EMAIL_NAME = `[${LETTER}._%+-]`;
+const EMAIL = String.raw`${EMAIL_NAME}+@[${LETTER}.-]+\.\p{L}{2,}`;
 // An octet may carry leading zeros (`192.168.01.20`), as people and some tools write it.
 const OCTET = String.raw`(?:25[0-5]|2[0-4]\d|[01]?\d?\d)`;
 // An IPv6 address stands apart from words: no letter, digit or underscore touches it, so code such as `std::fs` or a
@@ -178,23 +182,21 @@ const OCTET = String.raw`(?:25[0-5]|2[0-4]\d|[01]?\d?\d)`;
 const V6_BEFORE = String.raw`(?:(?<![\p{L}\p{N}_:])|(?<=[\p{L}\p{N}_]:)|${AFTER_CODE})`;
 // A colon may end the sentence's clause after one ("answered on fe80::1: done"), never continue its groups.
 const V6_AFTER = String.raw`(?![\p{L}\p{N}_]|:[\p{L}\p{N}_:])`;
-/** Network addresses written as numbers: IPv4 and IPv6. */
-const NUMBERED_ADDRESSES = [
+/** IPv6 groups on either side of the `::` that leaves an address's zeros out. */
+const V6_GROUPS = "[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4})*";
+const V6_SHORT = `${V6_BEFORE}${V6_GROUPS}::(?:${V6_GROUPS})?${V6_AFTER}`;
+/** Network addresses written as numbers: IPv4, IPv6 with all eight groups and IPv6 written short. */
+const WHOLE_ADDRESSES = [
   new RegExp(String.raw`(?<![\d.])${OCTET}(?:\.${OCTET}){3}(?![\d.]*\d)`, "gu"),
   new RegExp(`${V6_BEFORE}(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}${V6_AFTER}`, "gu"),
-  new RegExp(
-    `${V6_BEFORE}[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4})*::(?:[0-9A-Fa-f]{1,4}(?::[0-9A-Fa-f]{1,4})*)?${V6_AFTER}`,
-    "gu",
-  ),
 ];
+const NUMBERED_ADDRESSES = [...WHOLE_ADDRESSES, new RegExp(V6_SHORT, "gu")];
 /**
  * A computer's name on the local network, such as `studio-mac.local`: an address by name, a computer name on screen.
  * It may hold an underscore, as some computers' names and a key's form (`ghp_…`) do.
  */
-const LOCAL_NAMES = new RegExp(
-  String.raw`\b[${LETTER}_-]+(?:\.[${LETTER}_-]+)*\.(?:local|lan|internal|home\.arpa)\b`,
-  "gu",
-);
+const LOCAL_LABELS = String.raw`[${LETTER}_-]+(?:\.[${LETTER}_-]+)*`;
+const LOCAL_NAMES = String.raw`\b${LOCAL_LABELS}\.(?:local|lan|internal|home\.arpa)\b`;
 // The name ends where no letter, hyphen or further label follows; a sentence's period may.
 const LOCAL_SUFFIX = String.raw`\.(?:local|lan|internal|home\.arpa)(?![${LETTER}-]|\.[${LETTER}])`;
 /**
@@ -220,16 +222,21 @@ const SCREEN_EMAIL = new RegExp(
 export const SSH_ADDRESS = new RegExp(`[${LETTER}._%+-]+@[${LETTER}.-]*${LOCAL_SUFFIX}`, "gu");
 
 /**
- * One detail found. `keys` holds the ranges of any other kind that read as a key, which stay hidden when the detail is
- * shown.
+ * One detail found. `named` marks a key found only by the name before it, such as `API_KEY=`: the words may be ordinary
+ * ones, so its author may show it, as no one may show a key in a known format. `keys` holds the ranges of any other kind
+ * that read as a key, which stay hidden when the detail is shown.
  */
 export type FoundDetail = {
   kind: PrivateDetailKind;
   start: number;
   end: number;
   text: string;
+  named?: true;
   keys?: readonly { start: number; end: number }[];
 };
+
+/** What a find is before it is told: a named value is told as a key (`FoundDetail.named`). */
+type FoundKind = PrivateDetailKind | "named";
 
 type Find<K extends string> = { kind: K; start: number; end: number };
 
@@ -243,6 +250,65 @@ function findAll<K extends string>(text: string, kind: K, patterns: readonly Reg
   );
 }
 
+/**
+ * A pattern read the way `findAll` reads one, from each place in turn, that reads a whole run of characters, such as
+ * an email's name up to its @: from `starts`, the places where `pattern` may begin, it reads as far as `reach` goes.
+ * Where it finds nothing it finds nothing from any later place `reach` covers, since that place reads part of the
+ * same run, so the search goes on after the run. The finds are `findAll`'s; read from every place, a run of n
+ * characters with no match, such as a long word of encoded text, takes time that grows with n squared.
+ */
+export type RunPattern = { pattern: RegExp; starts: RegExp; reach: RegExp };
+
+const runPattern = (pattern: string, starts: string, reach: string): RunPattern => ({
+  pattern: new RegExp(pattern, "uy"),
+  starts: new RegExp(starts, "gu"),
+  reach: new RegExp(reach, "uy"),
+});
+
+export function findRuns<K extends string>(
+  text: string,
+  kind: K,
+  { pattern, starts, reach }: RunPattern,
+): Find<K>[] {
+  const finds: Find<K>[] = [];
+  let next = 0;
+  while (next <= text.length) {
+    starts.lastIndex = next;
+    const start = starts.exec(text)?.index;
+    if (start === undefined) break;
+    pattern.lastIndex = start;
+    const match = pattern.exec(text);
+    if (match) {
+      finds.push({ kind, start, end: start + match[0].length });
+      next = start + match[0].length;
+    } else {
+      reach.lastIndex = start;
+      next = start + Math.max(1, reach.exec(text)?.[0].length ?? 0);
+    }
+  }
+  return finds;
+}
+
+const EMAIL_RUNS = /* @__PURE__ */ runPattern(EMAIL, `(?=${EMAIL_NAME})`, `${EMAIL_NAME}+`);
+/** A local network name's start is a word's edge in its run of labels, so the search reads from each one. */
+const LOCAL_NAME_RUNS = /* @__PURE__ */ runPattern(
+  LOCAL_NAMES,
+  String.raw`\b(?=[${LETTER}_-])`,
+  LOCAL_LABELS,
+);
+/** An IPv6 address may begin after a colon that follows a word (`addr:fe80::1`), so after each of its groups too. */
+const V6_SHORT_RUNS = /* @__PURE__ */ runPattern(
+  V6_SHORT,
+  `${V6_BEFORE}(?=[0-9A-Fa-f])`,
+  V6_GROUPS,
+);
+/** The patterns the finder reads run by run. */
+export const RUN_PATTERNS = {
+  email: EMAIL_RUNS,
+  localName: LOCAL_NAME_RUNS,
+  shortIpv6: V6_SHORT_RUNS,
+};
+
 const TERMINAL_CODES = /* @__PURE__ */ new RegExp(TERMINAL_CODE, "g");
 /**
  * Line breaks and tabs as code writes them, right before a path. Before any other word one may be a Windows folder's
@@ -254,8 +320,8 @@ const WRITTEN_BREAKS =
 /**
  * `text` as its paths are read, and where a place in it stands in `text`: a color code is `COLOR`s, a written line
  * break is real ones, and a slash JSON writes as `\/` is a plain one. JSON writes every slash of a word that way, so a
- * word that also holds a plain one is a script's pattern (`/^\/api\/orders/`) and stays as it is, or the card's own
- * script would no longer run.
+ * word that also holds a plain one is a script's pattern (`/^\/api\/orders/`): code a card shows is no path, and stays
+ * readable.
  */
 function asPathsRead(text: string): { read: string; place: (at: number) => number } {
   const coded = text
@@ -310,13 +376,34 @@ function joinOverlaps<K extends string>(
 }
 
 /** The lowest kind names finds hidden as one; a key only when nothing but the key is hidden. */
-const RANK: Record<PrivateDetailKind, number> = {
+const RANK: Record<FoundKind, number> = {
   path: 0,
   email: 1,
   address: 2,
   computer: 3,
   key: 4,
+  named: 5,
 };
+
+/**
+ * The kind of finds hidden as one over `start` to `end`: the lowest rank, or a named value where it holds more than the
+ * others, as a password holds a path's name, and where only an email runs into it, as an address's host does.
+ */
+function kindOf(start: number, end: number, finds: readonly Find<FoundKind>[]): FoundKind {
+  const whole = (find: Find<FoundKind>) => find.start === start && find.end === end;
+  const named = finds.filter(({ kind }) => kind === "named");
+  const others = finds.filter(({ kind }) => kind !== "named");
+  if (
+    named.some(whole)
+      ? !others.some(whole)
+      : named.length > 0 && others.every(({ kind }) => kind === "email")
+  )
+    return "named";
+  return others.reduce(
+    (a, b) => (RANK[b.kind] < RANK[a.kind] ? b : a),
+    others[0] ?? { kind: "named", start, end },
+  ).kind;
+}
 
 function escaped(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -357,20 +444,24 @@ export class PrivateDetailFinder {
    * Every private detail in `text`, in the order they appear; finds that overlap are one, hidden whole. An email and a
    * key that overlap are always a key: the Share panel lets its author show an email again, never a key. Any other kind
    * a key overlaps keeps its kind, its `keys` naming the parts that stay hidden: a folder such as `xai-demo` only looks
-   * like a key, so its author can still show the rest of the path.
+   * like a key, so its author can still show the rest of the path. `style` says the text is a style, where a named
+   * value is hidden only inside a string or a comment.
    */
-  find(text: string): FoundDetail[] {
+  find(text: string, style = false): FoundDetail[] {
     const keysAndEmails = joinOverlaps([
       ...findAll<"key" | "email">(text, "key", Object.values(KEY_FORMATS)),
-      ...findAll<"key" | "email">(text, "email", [EMAIL]),
+      ...findRuns<"key" | "email">(text, "email", EMAIL_RUNS),
     ]).map(({ start, end, finds }): Find<PrivateDetailKind> => {
       const kind = finds.some((find) => find.kind === "key") ? "key" : "email";
       return { kind, start, end };
     });
-    return joinOverlaps<PrivateDetailKind>([
+    return joinOverlaps<FoundKind>([
       ...keysAndEmails,
+      ...namedValues(text, style).map((range) => ({ kind: "named" as const, ...range })),
       ...findPaths(text),
-      ...findAll<PrivateDetailKind>(text, "address", [...NUMBERED_ADDRESSES, LOCAL_NAMES]),
+      ...findAll<PrivateDetailKind>(text, "address", WHOLE_ADDRESSES),
+      ...findRuns<PrivateDetailKind>(text, "address", V6_SHORT_RUNS),
+      ...findRuns<PrivateDetailKind>(text, "address", LOCAL_NAME_RUNS),
       ...(this.computers
         ? findAll<PrivateDetailKind>(plainQuotes(text), "computer", [this.computers])
         : []),
@@ -379,8 +470,12 @@ export class PrivateDetailFinder {
       const keys = finds.filter(({ kind }) => kind === "key");
       if (keys.some((key) => key.start === start && key.end === end))
         return { kind: "key", ...found };
-      const { kind } = finds.reduce((a, b) => (RANK[b.kind] < RANK[a.kind] ? b : a));
-      return { kind, ...found, ...(keys.length > 0 ? { keys } : {}) };
+      const kind = kindOf(start, end, finds);
+      return {
+        ...(kind === "named" ? { kind: "key", named: true } : { kind }),
+        ...found,
+        ...(keys.length > 0 ? { keys } : {}),
+      };
     });
   }
 }

@@ -158,7 +158,10 @@ export class VoiceStandIn {
     return callId;
   }
 
-  /** The captain asked aloud for a move on the card stack: the voice presses it, as a realtime voice does. */
+  /**
+   * The captain asked aloud for a move on the card stack: the voice presses it, as a realtime voice does.
+   * A go-to names its own card as the only one that fits and asks for it by its whole title, unless `more` says otherwise.
+   */
   press(move: string, card?: string, more: Readonly<Record<string, string>> = {}): string {
     const callId = `call-${++this.calls}`;
     this.speak([
@@ -167,11 +170,27 @@ export class VoiceStandIn {
         type: "response.function_call_arguments.done",
         call_id: callId,
         name: "press",
-        arguments: JSON.stringify({ move, ...(card ? { card } : {}), ...more }),
+        arguments: JSON.stringify({
+          move,
+          ...(card ? { card } : {}),
+          ...(card && move === "cards.go-to"
+            ? { fits: card, asked: this.listedTitle(card) ?? card }
+            : {}),
+          ...more,
+        }),
       },
       this.done(120, 8),
     ]);
     return callId;
+  }
+
+  /** The title the cards list in the newest session's instructions gives a handle. */
+  private listedTitle(handle: string): string | undefined {
+    const opening = `${handle.trim().toLowerCase()} "`;
+    const line = this.instructions()
+      ?.split("\n")
+      .find((one) => one.startsWith(opening));
+    return line?.slice(opening.length, line.lastIndexOf('" ('));
   }
 
   /** The tools the newest session offers, by name. */

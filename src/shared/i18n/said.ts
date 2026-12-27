@@ -61,7 +61,10 @@ export function said<N extends MessageName>(m: N, ...args: Args<N, SaidPart>): S
  */
 export const SAID_LIST = "[list]";
 
-type BareMessage = { [N in MessageName]: InputOf<N> extends undefined ? N : never }[MessageName];
+/** A message with no blanks. */
+export type BareMessage = {
+  [N in MessageName]: InputOf<N> extends undefined ? N : never;
+}[MessageName];
 
 /**
  * The app's own names worded as one list where the fact is shown: "the
@@ -157,7 +160,7 @@ function wordTally(fills: Said["a"]): string | undefined {
 export const SAID_WORDS = "[words]";
 
 /** Words given in each language, worded where the fact is shown in that language, or in English. */
-export function saidWords(byLanguage: Readonly<Record<string, string>>): Said {
+export function saidWords(byLanguage: Readonly<Record<string, string>>): SaidPart {
   return { m: SAID_WORDS, a: { ...byLanguage } };
 }
 
@@ -315,7 +318,7 @@ export const SAID_TITLE_MARK = "data-inf-said-title";
  * cannot word one of its facts, so the reader shows the English saved
  * beside it whole, never half in one language.
  */
-function wordSentence(parts: readonly SentencePart[]): string | undefined {
+export function wordSentence(parts: readonly SentencePart[]): string | undefined {
   const words: string[] = [];
   for (const part of parts) {
     const worded = typeof part === "string" ? part : wordSaid(part);

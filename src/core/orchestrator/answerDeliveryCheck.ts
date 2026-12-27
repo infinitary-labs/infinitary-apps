@@ -422,12 +422,18 @@ export class AnswerDeliveryCheck {
         if (!ask?.followed || ask.delivery !== "unresolved") continue;
         if (ask.noticeCardId !== noticeCardId(ask.id)) continue;
         const thread = this.host.ending.thread(ask.id);
-        const card = thread ? this.host.ending.waitingCard(thread) : undefined;
-        if (!thread || !card || !onStage(card)) continue;
-        if (this.host.ending.offeredAt(card) < notice.shownAt) continue;
+        if (!thread) continue;
+        const card = this.host.ending.waitingCard(thread);
+        const shown = card && onStage(card) && this.host.ending.offeredAt(card) >= notice.shownAt;
+        // A merge that left no note takes the notice back as its note would have.
+        const quiet = (this.host.ending.quietAnswer(thread)?.at ?? 0) >= notice.shownAt;
+        if (!shown && !quiet) continue;
         this.host.tasks.capture.setAskDelivery(ask.id, "covered");
-        // i18n-exempt: a closing reason kept on the notice's record, never shown to a person
-        withdraw(noticeCardId(ask.id), "an answering card went up");
+        withdraw(
+          noticeCardId(ask.id),
+          // i18n-exempt: a closing reason kept on the notice's record, never shown to a person
+          shown ? "an answering card went up" : "its work merged on its own with notes off",
+        );
       } catch (caught) {
         console.warn("[firstmate] answer delivery could not take back a notice:", caught);
       }

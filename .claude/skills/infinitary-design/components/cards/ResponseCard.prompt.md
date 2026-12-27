@@ -24,6 +24,8 @@ A card about a pull request someone else opened wears one more quiet outline chi
 The app sets it on every card of the task about that change from the review's author, never from the card's words; everything else on the card reads as it does for the captain's own.
 On the phone the chip leads the head's first line under the bar, before the model chip and risk dots, in the same outline capsule; a long handle shortens in the middle, keeping "pull request", and VoiceOver and TalkBack read the rest words with it.
 When the author's record covers the version on offer, Review carefully asks first in the footer, as Discard does: the question in the open, Cancel focused, then Review again as the primary button.
+When the author's own Infinitary wrote a story in the description, one closed fold holds it after the crew's words and before the fact strip, "@handle's own story", its first line in `inf-muted` saying the words are theirs and unchecked.
+Inside it reads as the card's own story does, with the same headings, view tables and compare pictures, but its risk is text, never dots, and a picture that could not load is a muted "Not loaded:" with its description (`docs/forge.md`, "Someone else's own story").
 
 A card about a task leads its meta line with that task's key as a quiet key link, then a middle dot, then the meta words (`../core/TaskKey`, "The card's own key"): the key keeps its whole width and is two Tab stops between the kind chip and Maximize, its project part at full strength and its number dim, so the card's project reads at a glance when several projects send cards (`../core/TaskKey`, "Two parts").
 The meta words beside it give way.
@@ -102,7 +104,7 @@ A fifth choice has no key.
 Notes, past cards and buttons inside the body show none.
 The drawn key is hidden from assistive technology; the button names it in `aria-keyshortcuts`.
 Hints follow the installed keys and this computer's key words.
-Critique on a ready plan card and Review carefully on a merge card are split buttons with a model menu (`Button.prompt.md`, "A split button"): the words half is the footer choice and keeps its key, and the chevron is a Tab stop after it.
+Critique on a ready plan card, Advise on a Review finding card and Review carefully on a merge card are split buttons with a model menu (`Button.prompt.md`, "A split button"): the words half is the footer choice and keeps its key, and the chevron is a Tab stop after it.
 A pick reads in the button, "Critique with" and the model's name in `--accent`; the button keeps its words whole, so a long name moves the footer to another row rather than splitting a word.
 Migration 73 removes saved non-closing actions from open cards and returns cards left streaming to ready.
 Every remaining footer action closes its card; changes come by reply.
@@ -284,6 +286,9 @@ A crewmate's rows asked ahead of its calls sit on a card of their own, titled wi
 Each row is an `.inf-ask` whose line says in the task yes's own words what its yes covers (“Any add or change in octo/meterlab”), the project in mono, with the joined tag and the ticked Allow box as above; a row of a different reason carries its own in `.inf-ask-why`, and the example request folds in a closed native disclosure, “The example request”.
 A row that removes something (`.inf-ask-removes`) takes a `--warn` bar and a `--warn` line in place of the `--ok` bar, so a deletion stands out before the click.
 The card has no tally and no legend: its one muted line (`.inf-grants-note`) says the yes covers the ticked lines until the task closes and anything else still asks, and its buttons are Not now and Allow for this task.
+A card asking about several live checks (INF-18616) lists them in the same rows inside one `.inf-check-list`, whose group frame is the only frame round them and as wide as the rows, its lead line the group's legend: the check's own words as the row's name, the Allow box ticked as the card comes, and under them “What it uses” and “Cost of one run” in `--font-ui`, since both are sentences and not a call's input.
+The tally follows, then one line on what the button covers, and one line naming each planned check that still needs a yes and is not on the card.
+One check asked alone keeps the Check approval panel, with that same last line when it leaves others out.
 A live validation gap decision ends in the same `.inf-call` panel, without a heading: its micro label reads “<approval button label> lets this go ahead without live proof of”, followed by the scenario in the call line.
 The muted line reads “This version and later ones while this gap stays the same.
 It records no live pass and merges nothing.”
@@ -313,6 +318,7 @@ Regular cards fold panels when the stage cannot keep their requested width, incl
 The prompt remains 560 px.
 The captain drags either edge, 480 to full, and the card grows from its centre by twice the pointer's travel; the drag holds while the card is up and through its revisions, and a double click returns the decided width.
 Each edge is a 12 px `role="separator"` strip ("Resize card", arrow keys move 16 px, Home and End to the ends, Enter returns the decided width) whose grip - a 4 x 32 `--accent` pill, `--radius-pill` - shows only while the edge is hovered, held or focused.
+The strip stands half inside the card and half outside; where scroll bars take room, the one on the bar's side stands wholly outside, so the bar keeps its press.
 A lone card stays centred on the window, reserving equal clearance on both sides from the larger expanded rail.
 Collapsed panel headers reserve no card width, except a panel folded only because its rail ends above the input, which reserves it as an expanded one does; one the input would stand on steps aside while a card is up (`../voice/VoiceInput.prompt.md`, "Short windows").
 A header-only rail's held panels reserve it the same way (`docs/renderer.md`, "The header-only fallback").
@@ -323,6 +329,7 @@ Replacement width and rail folding resolve immediately before the body is born; 
 A drag follows the pointer, and a resized window or dock is followed at once.
 Only the presentation shell height interpolates on replacement after initialized first draw; its intrinsic iframe height stays immediate and independent.
 Height: a card is at most the stage's room for it, and only its reading space gives way to a short window.
+While the camera and microphone row shows, that space keeps 36 px, the row's words and buttons whole, and the field gives way for it.
 Before the body scrolls, the chrome takes its compact form: two or more files fold to one named row, and the count and Decline sit beside the field when the buttons would need two rows (#627).
 The body shrinks and scrolls first; when even the title and the body's box no longer fit together, the title scrolls up out of the body's way, so the head with close, the attachment, the action row and the reply row are never cut.
 The body's 12 px of air above its words sits outside its scroller, so a scrolled line stops 12 px under the line above it (the title, the revised line, the You asked line) and is never cut flush against it; while the body is scrolled from its top, its top 12 px fade from transparent, and while the title has scrolled up under the head, the card's reading area fades its top 12 px the same way.
@@ -386,6 +393,11 @@ A change of size is a cut: no width tween, no scaled text, no blur.
 The shared surface is opaque `--bg-2`, no backdrop blur, a `--line-1` border and the unchanged card shadow, in both themes.
 Legacy `--acrylic-*` tokens alias these values.
 A task record supplies its host header and lifecycle footer to the same surface and scroller, with no thread/reply row.
+
+## A card's camera and microphone
+
+A card whose own code asks for the camera or microphone gets one row between its title and its body (`capture`), with Allow and Not now, then Stop while it runs: `../voice/VoiceInput.prompt.md`, "A card's camera and microphone".
+No other card has the row, and it takes no room before the card asks.
 
 ## Task keys in a body (FI3-594)
 

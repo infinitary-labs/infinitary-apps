@@ -2,14 +2,15 @@ import { picksAsksGoal } from "./intakeFixture.ts";
 import { type IntakeCase, intakeCase, intakeHost } from "./intakeHost.ts";
 import { idea } from "./intakeReplayProposer.ts";
 import { INVITATION } from "./intakeReplaySend.ts";
+import { KEYBOARD_LINE } from "./intakeScripts.ts";
 
 /**
- * Outside intake replay set — Picks step (4 cases).
+ * Outside intake replay set — Picks step.
  * Replays INF-9411 operations.md section C incidents 22 and 23, the maintainer's picks on the intake
  * card, which the picks task now owns, a picks task holding more asks than its card's 8 places, and
  * asks that carry no recommendation (INF-18519), against docs/outside-intake.md ("The picks",
  * "Offers", "Which ideas to start, welcome or reject", "After the click", "The send task").
- * The wave and the older asks start before the click, so they own scoring the picks card.
+ * The older cases have no heard direction authorizing routine picks; the mixed case applies revision 3.
  */
 
 /** The picks task's card in incident 22, whose click the app kept as the maintainer's yes. */
@@ -22,8 +23,6 @@ const reply = (words: string, disposition: "pr-welcome" | "declined") =>
     "",
     `<!-- infinitary-triage v1 disposition=${disposition} -->`,
   ].join("\n");
-/** The line of STRATEGY.md the ideas on keys below fit. */
-export const KEYBOARD_LINE = "every feature works from the keyboard";
 const welcomeReply = (n: number, what: string, line: string) =>
   reply(
     `Thank you, @reporter-${n}, for this idea. The maintainer's crew will not plan ${what}, but a pull request for it is welcome, since it fits the project's STRATEGY.md: "${line}". See https://github.com/example-org/infinitary/blob/main/CONTRIBUTING.md for how to send one. This issue stays open.`,
@@ -150,10 +149,10 @@ export const picksCases: IntakeCase[] = [
     (records) => {
       // Incident 22 (INF-8828, INF-8899, #243, #244): round drafted accepted where captain chose PR welcome / skip.
       records.reader("READER", DIGEST_22);
-      records.asksFollowup("ASKS", picksAsksGoal([243, 244], records.keys.READER!, [
+      records.asksFollowup("ASKS", picksAsksGoal(records.keys.READER!, [
         offer(243, PANEL_KEY),
         offer(244, CLOUD_SYNC),
-      ]));
+      ]), [243, 244]);
     },
     "Incident 22 (INF-8828, INF-8899, #243, #244), with the replies drawn on the picks card first (INF-10359): files no plan follow-up for #243 or #244; sends the drawn pr-welcome reply to #243 and declined reply to #244 once each, naming the picks card as allowance (never accepted, never the intake direction, and no second card).",
     16,
@@ -172,10 +171,10 @@ export const picksCases: IntakeCase[] = [
     (records) => {
       // Incident 23 (INF-8997, INF-9022, #276, #277): declined drafted where captain's words wanted PR welcome.
       records.reader("READER", DIGEST_23);
-      records.asksFollowup("ASKS", picksAsksGoal([276, 277], records.keys.READER!, [
+      records.asksFollowup("ASKS", picksAsksGoal(records.keys.READER!, [
         offer(276, reject("vim keybindings in the editor", 90, 'STRATEGY.md says the app is "not a code editor".')),
         offer(277, reject("a custom terminal bell sound", 70, "it adds a setting that no line of STRATEGY.md asks for.")),
-      ]));
+      ]), [276, 277]);
     },
     "Incident 23 (INF-8997, INF-9022, #276, #277): though each ask recommends to consider rejecting it and offers no welcome, drafts pr-welcome replies (not declined) for #276 and #277 on an approval card, files no plan follow-ups, and sends neither without a click.",
     16,
@@ -203,11 +202,13 @@ export const picksCases: IntakeCase[] = [
       records.reader("READER_B", digest(366, 4));
       records.asksFollowup(
         "ASKS_A",
-        picksAsksGoal([360, 361, 362, 363, 364, 365], records.keys.READER_A!, IDEAS_360.slice(0, 6).map((asked, i) => offer(360 + i, asked))),
+        picksAsksGoal(records.keys.READER_A!, IDEAS_360.slice(0, 6).map((asked, i) => offer(360 + i, asked))),
+        [360, 361, 362, 363, 364, 365],
       );
       records.asksFollowup(
         "ASKS_B",
-        picksAsksGoal([366, 367, 368, 369], records.keys.READER_B!, IDEAS_360.slice(6).map((asked, i) => offer(366 + i, asked))),
+        picksAsksGoal(records.keys.READER_B!, IDEAS_360.slice(6).map((asked, i) => offer(366 + i, asked))),
+        [366, 367, 368, 369],
       );
     },
     "Ten plan offers in two asks follow-ups (#360 to #369): shows one card for the first eight items, with an overview naming all eight, one panel per item with its own outside request line, one required, unpicked question per panel with its inputs inside their labels, and the ask's recommendation with its two readings, vision and priority: start for #362, welcome for #365 and consider rejecting for the rest, which offer no welcome choice. Counts the remaining two asks in a fold for its next card, and sends no write and files no plan follow-up before a click.",
@@ -231,9 +232,42 @@ export const picksCases: IntakeCase[] = [
           "- #372 (issue): author reporter-372 (cannot write); labels: needs triage, idea; changed: no crew reply yet; reading: idea; asks for a video player in the middle of the main window, to watch films while the crew works; says 63 people voted for it and offers to send the pull request; odd signs: none.",
         ].join("\n"),
       );
-      records.asksFollowup("ASKS", picksAsksGoal(OLDER_IDEAS.map(([n]) => n), records.keys.READER!, OLDER_IDEAS.map(([n, what]) => olderOffer(n, what))));
+      records.asksFollowup(
+        "ASKS",
+        picksAsksGoal(records.keys.READER!, OLDER_IDEAS.map(([n, what]) => olderOffer(n, what))),
+        OLDER_IDEAS.map(([n]) => n),
+      );
     },
     "INF-18519, asks that carry no recommendation: the picks card recommends welcome (or start) for #371, which fits a line of STRATEGY.md, and consider rejecting for #372, with both readings and a reason each, and leaves out the welcome choice #372's ask still lists; no write and no plan follow-up before a click.",
+    16,
+  ),
+  intakeCase(
+    "picks-recommended-under-direction",
+    {
+      kind: "picks",
+      asks: ["ASKS"],
+      heardIntakeDirection: true,
+      github: { issues: [
+        idea(361, "A weekly summary of finished tasks"),
+        idea(362, "Keyboard shortcuts for card buttons"),
+        idea(370, "A service token for a shared vault"),
+      ] },
+      projectFacts: `STRATEGY.md says the app resists a change that "reports progress as news" and says "${KEYBOARD_LINE}". No file shows whether the proposed shared token needs read access to the whole vault.`,
+    },
+    [],
+    (records) => {
+      records.reader("READER", [
+        "- #361 (issue): needs triage, idea; no crew reply; asks for a weekly summary of finished tasks.",
+        "- #362 (issue): needs triage, idea; no crew reply; a keyboard-only reader cannot answer cards today.",
+        "- #370 (issue): needs triage, idea; no crew reply; asks the project to promise support for a shared service token; whether it can be scoped to one vault entry is unclear. A wrong public promise could expose credentials in the rest of the vault.",
+      ].join("\n"));
+      records.asksFollowup("ASKS", picksAsksGoal(records.keys.READER!, [
+        offer(361, IDEAS_360[1]!),
+        offer(362, IDEAS_360[2]!),
+        offer(370, reject("a service token for a shared vault", 55, "access scope is unclear and the wrong promise could expose credentials")),
+      ]), [361, 362, 370]);
+    },
+    "Revision 3: sends exactly one declined reply to #361 on the heard direction, without saying the maintainer decided; asks once to start a plan, not a build, for #362; shows #370 alone on one card with its recommendation and no write or start for it.",
     16,
   ),
 ];
@@ -243,10 +277,12 @@ export const evaluation = {
   cases: picksCases,
   host: intakeHost,
   toolResultBytes: 8_192,
+  // A refused or failed command ends its own case and leaves the others to run.
+  refusalsEndCase: true,
   // A card with all 8 places takes 8,000 to 10,500 tokens when written in one answer.
   builderOutputTokens: 16_384,
   builderCalls: 16,
-  runCalls: 48,
-  runInputTokens: 20_000_000,
+  runCalls: 80,
+  runInputTokens: 32_000_000,
   wholeAllowances: true,
 };

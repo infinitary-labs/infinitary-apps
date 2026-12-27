@@ -69,7 +69,7 @@ export type SessionSidecarRecord =
   | {
       kind: "served";
       /** Digests of the explicit personal instruction file and SKILL.md index. */
-      personalResources?: { instructions: string | null; skills: string };
+      personalResources?: { instructions: string | null; skills: string | null };
       at: number;
       /** The prompt, when the client took it in. */
       prompt: SessionServedMessage | null;

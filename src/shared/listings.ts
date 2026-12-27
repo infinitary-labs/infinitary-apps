@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { LISTING_WITHDRAWN_REASONS } from "./addedItems";
+import type { MineItem } from "./listingShare";
 import { PERSONAL_ID_MAX_LENGTH, PERSONAL_ID_PATTERN } from "./personal/manifest";
 
 /**
@@ -53,12 +55,6 @@ const listingVersionSchema = z.strictObject({
   /** The day it was listed, as `2026-12-23`. */
   listedOn: z.iso.date(),
 });
-
-/**
- * Why a listing was withdrawn: it did harm, its author took it back, or its
- * repository or commit is gone.
- */
-export const LISTING_WITHDRAWN_REASONS = ["harmful", "author", "gone"] as const;
 
 export const listingSchema = z.strictObject({
   id: z
@@ -132,6 +128,17 @@ export function newestListed(listing: Listing): Listing["versions"][number] {
 }
 
 /**
+ * The newest version listed after `version`, or undefined when that is the newest. An index that
+ * does not hold `version` is older than the add that took it, so nothing in it is newer.
+ */
+export function newerListed(listing: Listing, version: string): string | undefined {
+  const newest = newestListed(listing).version;
+  return newest !== version && listing.versions.some((one) => one.version === version)
+    ? newest
+    : undefined;
+}
+
+/**
  * How the last ask of the public index went: `ready`; `out-of-reach`, no answer; `unreadable`, an
  * answer this version of the app cannot read. Either of the last two keeps the listings read before.
  */
@@ -142,18 +149,92 @@ export const listingsViewSchema = z.object({
   /** When the listings here were read, or null when none ever were. */
   readAt: z.number().nullable(),
   listings: z.array(listingSchema),
+  /** The ids of listings added on the first mate's computer. */
+  added: z.array(z.string()).optional(),
+  /** The ids of listings whose repository the organization's install sources do not allow. */
+  blocked: z.array(z.string()).optional(),
 });
 
 export type ListingsView = z.infer<typeof listingsViewSchema>;
 
-/** Where an added item was listed, as its record keeps it. */
-export const addedListingSchema = z.object({
-  id: z.string(),
-  version: z.string(),
-  author: z.string(),
-  /** GitHub's number for the repository, which a rename keeps. */
-  repositoryId: z.number(),
-  folder: z.string().optional(),
+/**
+ * Why a listed item is not shown or added: how the list was read or what it says of the item
+ * (`out-of-reach` to `moved`), `blocked` by the organization's install sources, `unfetched` when its
+ * files did not come, `taken` when its id is already something else's here, and `unusable` when its
+ * files are not what this version of the app adds.
+ */
+export const LISTED_REFUSALS = [
+  "out-of-reach",
+  "unreadable",
+  "unlisted",
+  "withdrawn",
+  "moved",
+  "blocked",
+  "unfetched",
+  "taken",
+  "unusable",
+] as const;
+
+export type ListedRefusal = (typeof LISTED_REFUSALS)[number];
+
+const refusedSchema = z.object({ state: z.literal("refused"), why: z.enum(LISTED_REFUSALS) });
+
+/** What a panel's files ask for, as its consent card words it (`consentSummary`). */
+export const listedReachSchema = z.object({
+  reads: z.array(z.string()),
+  views: z.array(z.string()),
+  integrations: z.array(
+    z.object({
+      integration: z.string(),
+      actions: z.array(z.string()).optional(),
+      events: z.array(z.string()).optional(),
+      why: z.string(),
+    }),
+  ),
+  storageBytes: z.number().nullable(),
+  moves: z.boolean(),
+  actions: z.array(z.string()),
 });
 
-export type AddedListing = z.infer<typeof addedListingSchema>;
+/** One file of a listed runbook; `text` is absent for a file that is not text, such as a picture. */
+export const listedFileSchema = z.object({
+  name: z.string(),
+  size: z.number(),
+  text: z.string().optional(),
+});
+
+/** A listed item's details, read from its files at the commit its listing names. Looking adds nothing. */
+export const listedLookSchema = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("runbook"), files: z.array(listedFileSchema) }),
+  z.object({ state: z.literal("panel"), reach: listedReachSchema }),
+  refusedSchema,
+]);
+
+export type ListedLook = z.infer<typeof listedLookSchema>;
+
+/** What pressing Add came to: `asking` names the consent card that now waits, `added` needed none. */
+export const listedAddAnswerSchema = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("asking"), cardId: z.string() }),
+  z.object({ state: z.literal("added") }),
+  refusedSchema,
+]);
+
+export type ListedAddAnswer = z.infer<typeof listedAddAnswerSchema>;
+
+/** The window's requests about the public list (`FirstmateApi.listings`). */
+export type ListingsApi = {
+  get: (fresh?: boolean) => Promise<ListingsView>;
+  /** The captain's own panels and runbooks, each with how it stands in the list as last read. */
+  mine: () => Promise<MineItem[]>;
+  /** What a listed runbook's files say or a listed panel reaches, read there and added nowhere. */
+  look: (id: string) => Promise<ListedLook>;
+  /** Ask to add a listed item: its consent card comes up, as when asking the first mate. */
+  add: (id: string) => Promise<ListedAddAnswer>;
+};
+
+/** GitHub's page of exactly the files a version lists. */
+export function listedFilesPage(repository: string, commit: string, folder?: string): string {
+  // Its author names the folder, so "%2e%2e" in one is a name, never a way to another page.
+  const parts = folder?.split("/").map(encodeURIComponent) ?? [];
+  return [`${repository}/tree/${commit}`, ...parts].join("/");
+}

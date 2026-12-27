@@ -48,7 +48,16 @@ import {
   stopLoadGroup,
 } from "./loadGroup";
 import { JOURNAL_FILE, LoadJournal } from "./loadJournal";
-import { addReading, compareInLine, type InLine, round, taskHoldings } from "./loadOrder";
+import {
+  addReading,
+  compareInLine,
+  type InLine,
+  type LineLevel,
+  levelFacts,
+  lineLevel,
+  round,
+  taskHoldings,
+} from "./loadOrder";
 import { LoadPlaces } from "./loadPlaces";
 import { RESTART_PLACES_FILE, RestartPlaces } from "./loadRestartPlaces";
 import {
@@ -120,6 +129,8 @@ export type LoadJournalEntry = {
   ahead?: number;
   /** The run's task priority when it is not normal (2): 0 urgent, 1 high, 3 low. */
   priority?: number;
+  /** Its task's owed rebuild of an approved change ranked it before high (`LoadRun.rebuild`). */
+  rebuild?: true;
   /** A passing admission: the hold first in line that it started ahead of. */
   passed?: string;
   residentBytes?: number;
@@ -167,6 +178,9 @@ export {
   MOVING_REFUSAL,
   PEAK_WAIT_MS,
 };
+
+/** The level of a task the line knows nothing about. */
+const NORMAL_LEVEL = lineLevel(NORMAL_PRIORITY, false);
 
 /**
  * One line on a work computer. The native wrapper is its own process-group
@@ -322,6 +336,11 @@ export class LoadLine {
        */
       priority?: (taskId: string) => number | undefined;
       /**
+       * Whether the task owes an approved change's rebuild, read as `priority`
+       * is: its waiting runs start after urgent ones and before high ones.
+       */
+      rebuildOwed?: (taskId: string) => boolean;
+      /**
        * The tasks whose move off this computer waits for a safe pause: their
        * waiting runs leave the line, each keeping its place with the home until
        * the move ends, and their claims are refused, so the command holding the
@@ -369,6 +388,8 @@ export class LoadLine {
       crew?: () => LoadSnapshot["crew"];
       /** The programs a Mac's app stopped for opening a device (`CaptureWatch.reading`), which its answers carry. */
       captureStops?: () => LoadSnapshot["captureStops"];
+      /** The programs macOS holds here (`QuestionWatch`). */
+      privacyWaits?: () => LoadSnapshot["privacyWaits"];
     },
   ) {
     const folder = dirname(options.stateFile);
@@ -396,9 +417,9 @@ export class LoadLine {
       now: () => this.now(),
       held: () => this.held,
       used: this.used,
-      priorityOf: (taskId) => this.priorityOf(taskId),
-      priorities: () => this.priorities(),
-      ordered: (priorities) => this.ordered(priorities),
+      levelOf: (taskId) => this.levelOf(taskId),
+      levels: () => this.levels(),
+      ordered: (levels) => this.ordered(levels),
     });
     this.runCalls = new LoadRunCalls({
       check: () => this.check(),
@@ -434,7 +455,7 @@ export class LoadLine {
       scheduled: () => this.scheduled(),
       jobs: () => this.jobs(),
       keptPlace: (taskId, demand) => this.keptPlace(taskId, demand),
-      priorityOf: (taskId) => this.priorityOf(taskId),
+      levelOf: (taskId) => this.levelOf(taskId),
       aheadOf: (run) => this.aheadOf(run),
       listeners: this.listeners,
       left: this.left,
@@ -480,9 +501,9 @@ export class LoadLine {
     this.watch();
   }
 
-  /** The priorities this line reads are now its home's (`LoadFront.prioritiesArrived`). */
-  prioritiesArrived(): void {
-    this.front.prioritiesArrived();
+  /** The levels this line reads are now its home's (`LoadFront.levelsArrived`). */
+  levelsArrived(): void {
+    this.front.levelsArrived();
   }
 
   get active(): boolean {
@@ -735,14 +756,11 @@ export class LoadLine {
     const age = (held: Held) => (held.joined === undefined ? {} : { ageMs: elapsed(held.joined) });
     const unavailable = this.capacity();
     const memory = this.observation()?.value.memory;
-    const priorities = this.priorities();
+    const levels = this.levels();
     const holdings = this.holdings();
-    const order = this.ordered(priorities, holdings);
+    const order = this.ordered(levels, holdings);
     const place = new Map(order.map((held, index) => [held.id, index]));
-    const level = (held: Held) => {
-      const priority = priorities.get(held.taskId) ?? NORMAL_PRIORITY;
-      return priority === NORMAL_PRIORITY ? {} : { priority };
-    };
+    const level = (held: Held) => levelFacts(levels.get(held.taskId) ?? NORMAL_LEVEL);
     const diskOf = (held: Held) => {
       const free = this.diskHeld.get(held.id);
       return free === undefined ? {} : { diskFreeBytes: free };
@@ -771,7 +789,7 @@ export class LoadLine {
             taskId: held.taskId,
             demand: held.demand,
             state: held.state,
-            ahead: this.aheadOf(held, priorities, holdings),
+            ahead: this.aheadOf(held, levels, holdings),
             ...level(held),
             reason: "unavailable",
             ...age(held),
@@ -803,10 +821,15 @@ export class LoadLine {
     };
   }
 
-  private crewReading(): Pick<LoadSnapshot, "crew" | "captureStops"> {
+  private crewReading(): Pick<LoadSnapshot, "crew" | "captureStops" | "privacyWaits"> {
     const crew = this.options.crew?.();
     const captureStops = this.options.captureStops?.();
-    return { ...(crew ? { crew } : {}), ...(captureStops?.length ? { captureStops } : {}) };
+    const privacyWaits = this.options.privacyWaits?.();
+    return {
+      ...(crew ? { crew } : {}),
+      ...(captureStops?.length ? { captureStops } : {}),
+      ...(privacyWaits?.length ? { privacyWaits } : {}),
+    };
   }
 
   /** Stop observing only. Existing groups and their saved holds are untouched. */
@@ -997,8 +1020,8 @@ export class LoadLine {
     }
     this.claims.leaveForStays();
     // Read once for the whole pass: its commits only take runs out or start them.
-    const priorities = this.priorities();
-    this.front.mark(priorities);
+    const levels = this.levels();
+    this.front.mark(levels);
     const remaining = off ? null : this.capacity();
     const outside = this.outsideUsed();
     let running = 0;
@@ -1053,8 +1076,8 @@ export class LoadLine {
     const pressure = this.observation()?.value.memory.memoryPressure;
     // Counted on as this pass starts runs: only a task holding no more than the front's passes it.
     const holdings = this.holdings();
-    const order = this.ordered(priorities, holdings);
-    let frontPriority = NORMAL_PRIORITY;
+    const order = this.ordered(levels, holdings);
+    let frontRank = NORMAL_LEVEL.rank;
     let frontTask = "";
     const compared = (): LoadDemand | null =>
       remaining === null
@@ -1069,9 +1092,9 @@ export class LoadLine {
         (held) => held.state === "running" && !this.exited.has(held.id),
       ).length;
     const disk = off ? undefined : this.disk.pass(this.now(), this.held);
-    // Most urgent first, then least held, then in the order they joined; a running run is never in this order.
+    // Lowest rank first, then least held, then in the order they joined; a running run is never in this order.
     for (const held of order) {
-      const priority = priorities.get(held.taskId) ?? NORMAL_PRIORITY;
+      const level = levels.get(held.taskId) ?? NORMAL_LEVEL;
       // No disk pass ran because the scheduler is off: each waiting run starts in this order.
       if (!disk) {
         entries.push({
@@ -1079,7 +1102,7 @@ export class LoadLine {
           taskId: held.taskId,
           hold: held.id,
           demand: held.demand,
-          ...(priority === NORMAL_PRIORITY ? {} : { priority }),
+          ...levelFacts(level),
           running,
           basis: "scheduler-off",
         });
@@ -1102,13 +1125,13 @@ export class LoadLine {
         held.demand.cpu <= remaining.cpu &&
         held.demand.memoryBytes <= remaining.memoryBytes;
       // Behind a blocked front only measured room counts: the lone-run rule is the front's.
-      // Only a run of the front's own priority, whose task holds no more, passes it.
+      // Only a run of the front's own rank, whose task holds no more, passes it.
       const fits =
         remaining !== null &&
         (front !== undefined
           ? frontPassing &&
             measured &&
-            priority === frontPriority &&
+            level.rank === frontRank &&
             (holdings.get(held.taskId) ?? 0) <= (holdings.get(frontTask) ?? 0)
           : running === 0
             ? held.demand.memoryBytes <= installed
@@ -1117,7 +1140,7 @@ export class LoadLine {
         taskId: held.taskId,
         hold: held.id,
         demand: held.demand,
-        ...(priority === NORMAL_PRIORITY ? {} : { priority }),
+        ...levelFacts(level),
         capacity: compared(),
         ...(pressure ? { pressure } : {}),
         running,
@@ -1125,7 +1148,7 @@ export class LoadLine {
       if (!overrides && !fits) {
         if (front === undefined) {
           front = held.id;
-          frontPriority = priority;
+          frontRank = level.rank;
           frontTask = held.taskId;
           // A run that becomes first in this pass, because the first started, has the
           // window time it used before a more urgent run put it back, or none.
@@ -1180,7 +1203,7 @@ export class LoadLine {
       if (!this.granted.has(held.id) && !this.admittedAt.has(held.id))
         this.admittedAt.set(held.id, now);
     }
-    this.front.mark(priorities);
+    this.front.mark(levels);
     this.blocked = blocked;
     this.diskHeld = diskHeld;
     this.room = room;
@@ -1234,26 +1257,29 @@ export class LoadLine {
     return taskHoldings(this.held, this.exited, this.peaks);
   }
 
-  /** Each held task's priority, read once for one pass. */
-  private priorities(): Map<string, number> {
-    const priorities = new Map<string, number>();
+  /** Each held task's level, read once for one pass. */
+  private levels(): Map<string, LineLevel> {
+    const levels = new Map<string, LineLevel>();
     for (const held of this.held)
-      if (!priorities.has(held.taskId)) priorities.set(held.taskId, this.priorityOf(held.taskId));
-    return priorities;
+      if (!levels.has(held.taskId)) levels.set(held.taskId, this.levelOf(held.taskId));
+    return levels;
   }
 
-  private priorityOf(taskId: string): number {
-    return loadPriority(this.options.priority?.(taskId));
+  private levelOf(taskId: string): LineLevel {
+    return lineLevel(
+      loadPriority(this.options.priority?.(taskId)),
+      this.options.rebuildOwed?.(taskId) === true,
+    );
   }
 
   /** The waiting runs in line, in the order they may start (`compareInLine`). */
-  private ordered(priorities = this.priorities(), holdings = this.holdings()): Held[] {
+  private ordered(levels = this.levels(), holdings = this.holdings()): Held[] {
     return this.held
       .filter((held) => held.state === "waiting" && !this.uncollected.has(held.id))
       .map((held, index) => ({
         held,
         index,
-        priority: priorities.get(held.taskId) ?? NORMAL_PRIORITY,
+        rank: (levels.get(held.taskId) ?? NORMAL_LEVEL).rank,
         holding: holdings.get(held.taskId) ?? 0,
       }))
       .sort(compareInLine)
@@ -1261,10 +1287,10 @@ export class LoadLine {
   }
 
   /** How many waiting runs in line start ahead of `run` in `ordered`'s order. */
-  private aheadOf(run: Held, priorities = this.priorities(), holdings = this.holdings()): number {
+  private aheadOf(run: Held, levels = this.levels(), holdings = this.holdings()): number {
     const index = new Map(this.held.map((held, at) => [held, at]));
     const ranked = (held: Held): InLine => ({
-      priority: priorities.get(held.taskId) ?? this.priorityOf(held.taskId),
+      rank: (levels.get(held.taskId) ?? this.levelOf(held.taskId)).rank,
       holding: holdings.get(held.taskId) ?? 0,
       index: index.get(held) ?? -1,
     });
@@ -1533,13 +1559,13 @@ function oncePerTask<T>(read: (taskId: string) => T): (taskId: string) => T {
 
 /**
  * The line of a computer that runs work, which keeps the overrides, moving
- * tasks and task priorities its home sent in the last `inf:computer:load` order and answers that
+ * tasks, task priorities and owed rebuilds its home sent in the last `inf:computer:load` order and answers that
  * order with its line facts (src/core/helper/run.ts).
  */
 export function workLoadLine(
   options: Omit<
     ConstructorParameters<typeof LoadLine>[0],
-    "overridden" | "moving" | "priority" | "scheduler"
+    "overridden" | "moving" | "priority" | "rebuildOwed" | "scheduler"
   >,
 ): {
   line: LoadLine;
@@ -1548,6 +1574,7 @@ export function workLoadLine(
   let overrides = new Set<string>();
   let moving = new Set<string>();
   let priorities = new Map<string, number>();
+  let rebuilds = new Set<string>();
   // On until the home's order says otherwise: an older home, which sends no
   // switch, keeps the line every computer had before the switch.
   let scheduler = true;
@@ -1557,6 +1584,7 @@ export function workLoadLine(
     overridden: (taskId) => overrides.has(taskId),
     moving: () => moving,
     priority: (taskId) => priorities.get(taskId),
+    rebuildOwed: (taskId) => rebuilds.has(taskId),
   });
   return {
     line,
@@ -1567,8 +1595,10 @@ export function workLoadLine(
       moving = new Set(request.moving);
       // A home without priorities sends none: every task here reads as normal.
       priorities = new Map(Object.entries(request.priorities ?? {}));
+      // A home without owed rebuilds sends none: every task ranks by its priority.
+      rebuilds = new Set(request.rebuilds);
       scheduler = request.scheduler !== false;
-      line.prioritiesArrived();
+      line.levelsArrived();
       // A home that keeps ended runs always sends endedKept, even empty; an older
       // home sends none and gets none, so they wait for a home that keeps them
       // instead of riding every two-second answer to it.

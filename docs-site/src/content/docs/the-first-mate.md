@@ -95,6 +95,8 @@ A card you name by its title comes to the front wherever it is, even when you pu
 You need not say its title exactly: name the card in your own words, or by its task, its task's key or where it is.
 When your words fit more than one card, your first mate asks which one you mean, and when none fits, it says so and names the closest.
 On a call from your computer, ask to see your cards as a list or a stack, or to see the conversation. When views stand side by side, the keyboard moves to the column you ask for.
+On a call from your computer, also ask to see part of the card in front, such as a heading, a folded part, a question or a figure: that part comes to the top of the card, opened if it was folded.
+Name words from it too, and your first mate marks them. It moves the card only when you ask to see something, and asks which part you mean when two fit.
 This works with every live voice model but GPT-Live, which only talks.
 
 First pick a live voice model in Settings → **Intelligence** → **Live voice**.

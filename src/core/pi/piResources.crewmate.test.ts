@@ -216,6 +216,20 @@ describe("the audience rule (INF-2142's approved plan)", () => {
   });
 });
 
+describe("a crewmate's link to a page its computer serves (#660, the captain's approved plan: plain http to listed private sites)", () => {
+  it("reaches a crewmate and not the first mate, and keeps a bare name:port as words", () => {
+    const prompt = buildCrewmateSystemPrompt("claude");
+    expect(prompt).toContain(
+      "as http://<name those devices resolve>:<port>/, listening only where they reach it",
+    );
+    expect(prompt).toContain(
+      "so name an unlisted one in your report and the first mate offers to allow it.",
+    );
+    expect(prompt).toContain("A bare name:port stays words.");
+    expect(buildFirstmateSystemPrompt()).not.toContain("<name those devices resolve>");
+  });
+});
+
 describe("the default rule on tests (FI3-1756, the captain's approved plan)", () => {
   it("reaches every crewmate once, whatever its backend, delivery or care", () => {
     // A test is written on every task that writes code, so no procedure
@@ -270,9 +284,14 @@ describe("the default rule on tests (FI3-1756, the captain's approved plan)", ()
       "A test your change adds that you cannot make fail is yours to repair before you report: make it able to fail, or cut its name and checks to what it proves, and say which.",
       "Name patterns elsewhere in your report, never fixing or copying them.",
       // INF-840, the captain's direction 2: a change's own test is never a
-      // suspected flake, and its crewmate repeats it locally before the card.
+      // suspected flake, and its crewmate sees it fail before the card. The
+      // captain's answer on INF-16001: "Ten runs only for tests that depend on
+      // timing; once otherwise".
       "A test whose own code your change adds or edits is never a suspected flake",
-      "ten times in a row for unit tests and end-to-end tests and three times on each device for device tests, with no retries, and report the passes.",
+      "run each test your change adds or edits once against code it should reject",
+      "Then one pass at the final version is enough, except for a test whose result depends on timing, such as waits, clocks, animation or work that races: run only that test here, ten times in a row, or three times on each device for a device test, with no retries, and report the passes.",
+      // INF-16001's approved plan, piece 1: the wide suite is the project's CI's.
+      "Run the tests that cover your change once, at its final version; the project's own CI runs the wide suite. Where a project has none, run its gate once",
     ]) {
       expect(CREWMATE_TEST_DEFAULT, rule).toContain(rule);
     }
@@ -565,36 +584,32 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     }
   });
 
-  it("confirms what delivering and proving the change takes before the first edit, and surfaces a gap before building (FI3-356)", () => {
-    // FI3-343's audit: a builder, its implementation done, still waited for
-    // a reader of its evidence to be built. Every backend now checks first,
-    // while the gap can still be arranged beside the work.
+  it("reports a missing tool or sign-in when met, with no delivery check before the first edit (INF-16001's approved plan, piece 1)", () => {
+    // The plan: "a missing tool or sign-in is reported when met", by the same
+    // filing and blocker paths FI3-356 gave a gap.
     for (const backend of [undefined, "pi", "claude"] as const) {
       const prompt = buildCrewmateSystemPrompt(backend);
-      const rule = prompt.indexOf("Before your first edit, confirm you can deliver and prove");
-      expect(rule, `${backend}`).toBeGreaterThan(prompt.indexOf("First brief yourself"));
-      expect(rule, `${backend}`).toBeLessThan(prompt.indexOf("Work autonomously."));
-      expect(prompt).toContain(
-        "pushing your branch, opening the pull request and reading its checks when shipping through one",
+      expect(prompt, `${backend}`).toContain(
+        "When you meet a gap only someone else can close, file a missing tool or a defect in the way with file_followup, blocks_me when you cannot deliver without it; report a sign-in or access only the captain can give as a blocker.",
       );
-      expect(prompt).toContain("a workflow log or artifact reader");
-      expect(prompt).toContain("confirm each with the cheapest call that changes nothing");
-      expect(prompt).toContain("git push --dry-run");
-      expect(prompt).toContain("plan only evidence you can gather");
-      // A gap someone else closes surfaces before the build, through the
-      // existing filing and blocker paths, in a report that ends the turn.
-      expect(prompt).toContain(
-        "file a missing tool or a defect in the way with file_followup, blocks_me when you cannot deliver without it, or report a sign-in or access only the captain can give as a blocker",
+      expect(prompt, `${backend}`).not.toContain("confirm you can deliver and prove your work");
+      expect(prompt, `${backend}`).not.toContain("git push --dry-run");
+      // A change that belongs in another repository still surfaces before the build.
+      expect(prompt, `${backend}`).toContain(
+        "If your change lives wholly in another repository of your project, not your working copy's, report that before your first edit",
       );
-      expect(prompt).toContain(
-        "End that turn with the report and say what you can build meanwhile",
-      );
-      expect(prompt).toContain("Say in your recorded brief what you confirmed.");
-      expect(prompt.split("Before your first edit, confirm").length - 1).toBe(1);
     }
   });
 
-  it("ships at Default care by default: the procedure, evidence-first validation, five headings, the repair stopping rule, from the care runbook's section", () => {
+  it("serves every crewmate the rule against filing half a defect (INF-16001's approved plan; the captain's choice on INF-18948's half-fix finding)", () => {
+    for (const backend of [undefined, "pi", "claude"] as const) {
+      expect(buildCrewmateSystemPrompt(backend), `${backend}`).toContain(
+        "A follow-up never holds another case of the same defect.",
+      );
+    }
+  });
+
+  it("ships at Default care by default: the procedure, one check at the final version, five headings, the repair stopping rule, from the care runbook's section", () => {
     const prompt = buildCrewmateSystemPrompt("pi");
     // The default is Default everywhere (captain ruling 2026-09-19), served
     // from the care runbook's section (INF-1876: the host knows the name,
@@ -604,30 +619,23 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     expect(prompt).toContain("# Default rigor\n\nBefore opening or updating a pull request:");
     expect(prompt).toContain("For a personal workspace task, build in place");
     expect(prompt).not.toContain("delivery is live");
-    // The pre-PR procedure is one fixed list; validation is agent-driven,
-    // evidence first (the no-mistakes evidence-agent instructions, ported)
-    // - no configured command is mandated anywhere in the tier.
+    // The pre-PR procedure is one fixed list; validation is agent-driven
+    // and no configured command is mandated anywhere in the tier.
     expect(prompt).toContain(
       "bring it up to date with the default branch and resolve any overlap yourself",
     );
     expect(prompt).not.toContain("run the repository's full gate");
-    expect(prompt).toContain("validate the change yourself, evidence first");
+    // INF-16001's approved plan, piece 1: one check at the final version, no
+    // saved transcripts, and pictures only for a changed screen.
     expect(prompt).toContain(
-      "Demonstrate the intent end-to-end: list the concrete actions an end user would take and their expected results; gather evidence for each",
+      "check the change once, at its final version: run the tests that cover it, end-to-end tests of a changed surface included, and the format and lint checks already installed. The project's own CI runs the wide suite; where a project has none, run its gate once. Repeat a passing check only when the code changed since, as a rebase that brings in overlapping changes does. If no test covers the ask, write or improve one; where a test cannot, check it by hand once. Save no transcripts or logs: your story quotes the results that show the ask is met.",
     );
-    // The captain's wording (2026-09-24): the evidence is the few concrete
-    // things an end user would do, each shown by as many product-level
-    // artifacts as it takes, and unit tests alone are not evidence - said
-    // once. The smallest set of tests includes the end-to-end tests over
-    // what changed, re-run after an overlapping rebase, and a relevant test
-    // that cannot run is named, never dropped. No spec or command is named -
-    // the repository's own instructions own those.
     expect(prompt).toContain(
-      "Demonstrate the intent end-to-end: list the concrete actions an end user would take and their expected results; gather evidence for each: product-level artifacts that directly show the behavior working, such as screenshots, recordings, rendered UI, CLI transcripts, API responses, persisted state, or logs. Use as many artifacts as it takes, pictures included for a visible surface. Unit tests passing, generic pass/fail output, and reading the code are not evidence on their own. Keep every artifact in your task's evidence folder, never in the working copy or a commit. Verified states what each artifact showed, or what stopped you gathering it. A picture the repository's own instructions keep with the change, such as a release note's hero picture, is part of the change, not evidence: commit it where they say. Show image artifacts on the merge card by their path in the evidence folder.",
+      "A changed screen, never terminal or test output, gets Before and After pictures, kept in your task's evidence folder, never in the working copy or a commit. A picture the repository's own instructions keep with the change, such as a release note's hero picture, is part of the change, not evidence: commit it where they say. Show image artifacts on the merge card by their path in the evidence folder.",
     );
-    expect(prompt.match(/unit tests passing/gi)).toHaveLength(1);
+    expect(prompt).toContain("Before editing, photograph each existing view into evidence;");
     expect(prompt).toContain(
-      `Run the smallest set of existing tests that would catch a break in what an end user experiences, end-to-end tests covering the changed surfaces included, and re-run them after any rebase that brings in overlapping changes. Where end-to-end tests read a surface through shared helpers, the tests covering it are those helpers' callers, and a change to what a helper reads is fixed once in the helper, never in copies across the tests.`,
+      "Where end-to-end tests read a surface through shared helpers, the tests covering it are those helpers' callers, and a change to what a helper reads is fixed once in the helper, never in copies across the tests.",
     );
     // The validation resource rule is the core's own paragraph, said once.
     expect(prompt.split(RIGOR_SAFETY)).toHaveLength(2);
@@ -638,9 +646,6 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
       "During fixes, avoid unrequested rewrites of AGENTS.md or CLAUDE.md; still review explicit changes to them, resolve conflicts and update instructions the change actually makes stale.",
     );
     expect(prompt).not.toMatch(/pnpm|playwright|test:e2e|package:mac/i);
-    expect(prompt).toContain(
-      "If no existing test produces the evidence, write or improve a test so one does; if automated testing cannot, perform manual verification steps and record them.",
-    );
     expect(prompt).toContain(
       "read the whole diff once against the user's words and your self-brief, and revert or name every change the words did not ask for",
     );
@@ -692,6 +697,10 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     });
     expect(careful).toContain("# Default rigor");
     expect(careful).toContain("# Careful\n\nOpen the careful-change skill before your first edit");
+    // The Default section saves no transcripts; Careful's reviewer still reads kept proof.
+    expect(careful).toContain(
+      "The live proof keeps the evidence that skill names, transcripts and logs included.",
+    );
     expect(prompt).not.toContain("# Careful");
     expect(prompt).not.toMatch(/\breviewer\b/);
     expect(prompt).not.toContain("rigor_ask");
@@ -735,6 +744,17 @@ describe("buildCrewmateSystemPrompt (contract v2.0: policy only, one note per ba
     for (const mode of ["tools", "commands"] as const) {
       expect(withAppToolWords(mode, () => crewmateBackendNote("claude"))).toContain(wakeRule);
     }
+  });
+
+  // A crewmate served commands typed the card read as `infinitary-task-axi tasks card`, a word
+  // the command refuses: its read of one card is the `--card` flag, and a tools seat's is `card`.
+  it("names the read of an answered card in each tool form's own words", () => {
+    expect(withAppToolWords("commands", () => buildCrewmateSystemPrompt("claude"))).toContain(
+      "read that card with infinitary-task-axi tasks --card and act on its answer",
+    );
+    expect(withAppToolWords("tools", () => buildCrewmateSystemPrompt("pi"))).toContain(
+      "read that card with tasks card and act on its answer",
+    );
   });
 
   // INF-13677's approved plan, part `commands-words-less-output`: Claude's client takes an

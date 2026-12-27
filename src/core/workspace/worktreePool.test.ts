@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
+  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -10,10 +11,11 @@ import {
 } from "node:fs";
 import { rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { gitStops } from "../../../tests/helpers/gitStops";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { type AppPaths, appPathsFor } from "../paths";
+import { removeAll } from "../removeWhole";
 import { git } from "./git";
 import {
   keptRefFor,
@@ -182,6 +184,27 @@ describe("warm worktree pool: a closed task's tree is reused, never dirty", () =
     await workspace.deletionsSettled();
     expect(readdirSync(paths.worktreeTrashDir)).toEqual([]);
     expect(await git(repo, ["worktree", "list"])).not.toContain(slot as string);
+  });
+
+  // INF-18986, and #1368 from outside: git cannot clean a build's read-only folder out of the
+  // tree, so the tree is retired, and it stayed in the trash for good.
+  it("deletes a returned tree whole that a read-only folder kept out of the pool", async () => {
+    const repo = await project();
+    const { paths, workspace } = service();
+    onTestFinished(() => void removeAll(paths.userData));
+    const task = await workspace.createTaskWorktree("abab3333", repo);
+    const cache = join(task.cwd, "out", "rivet@v1.2.0");
+    mkdirSync(cache, { recursive: true });
+    writeFileSync(join(cache, "rivet.go"), "package rivet\n");
+    chmodSync(cache, 0o555);
+
+    await closeTask(workspace, task);
+    await workspace.deletionsSettled();
+
+    expect(existsSync(task.cwd)).toBe(false);
+    expect(readdirSync(paths.worktreeTrashDir)).toEqual([]);
+    const copies = await git(repo, ["worktree", "list", "--porcelain"]);
+    expect(copies.match(/^worktree /gm)).toHaveLength(1);
   });
 
   it("keeps the newest trees within the budget and retires the rest", async () => {

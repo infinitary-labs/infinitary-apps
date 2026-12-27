@@ -156,6 +156,7 @@ describe("a hold a connected source's event ends (INF-5145 part 2)", () => {
       reads,
       task: (id) => tasks.get(id),
       tasks: () => tasks.list(),
+      openTasks: () => tasks.liveOrClosedSinceIds(Number.POSITIVE_INFINITY),
       kept: () => integrations.kept(),
       legacy: () => integrations.legacyCalls(),
       claudeConfigDirs: () => [join(root, "claude")],

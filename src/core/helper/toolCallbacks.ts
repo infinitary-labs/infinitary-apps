@@ -128,6 +128,8 @@ const STORY_SECTIONS = contractChange("story-sections");
 const STORY_MAP_PACKING = contractChange("story-map-packing");
 const STORY_SQUASH_TEXT = contractChange("story-squash-text");
 
+/** Several check requests on one card (`check-list-card.md`). */
+const CHECK_LIST_CARD = contractChange("check-list-card");
 /** A crewmate's steps filed at once (`card-steps-now.md`). */
 const CARD_STEPS_NOW = contractChange("card-steps-now");
 /** A plan card's parts past an older home's count (`plan-parts-uncapped.md`). */
@@ -272,6 +274,16 @@ export function toolCallbacks(
           ) {
             throw new Error(
               `Card code refused: ${HOME.the} runs an older Infinitary that cannot keep a card's code library or binary file; write the card's own code in the body until it is updated.`,
+            );
+          }
+          // An older home drops the list and asks about its first check alone, under words that name them all.
+          if (
+            card.validationDecision?.checks?.length &&
+            !listsChange(options.homeChanges?.() ?? null, CHECK_LIST_CARD)
+          ) {
+            throw new Error(
+              // i18n-exempt: served to the crewmate as a tool error
+              `Card refused: ${HOME.the} runs an older Infinitary that asks about one check on a card. Leave out validation_request.checks and ask about each check on its own card, or wait until it is updated.`,
             );
           }
           if (

@@ -145,6 +145,13 @@ Jedes Fenster braucht eine `id` und einen `left_percent` von 0 bis 100; `resets_
 Die IDs `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` und `monthly` behalten ihre übliche Bedeutung, und jede andere ID gilt für das ganze Konto.
 Wenn der Befehl fehlschlägt oder etwas anderes ausgibt, behält die Zeile ihren letzten Stand mit dessen Alter, nie eine Null.
 
+### Claude Code hinter einem Firmenproxy {#claude-code-behind-a-company-proxy}
+
+Wenn deine eigene Einstellungsdatei von Claude Code, `~/.claude/settings.json`, unter `env` einen Proxy oder eine Zertifizierungsstelle festlegt, verwendet auch die Arbeit, die Infinitary mit Claude ausführt, beides.
+Infinitary liest `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` und `NODE_EXTRA_CA_CERTS`, und eine Änderung gilt, sobald Claude das nächste Mal startet.
+Jeder Computer, der Arbeit ausführt, verwendet die Einstellungsdatei auf diesem Computer.
+Infinitarys eigene Anfragen, etwa manche Abfragen des Kontingents, laufen nicht über diesen Proxy.
+
 ## Amazon Bedrock über deine Organisation {#amazon-bedrock-through-your-organization}
 
 Wenn du Amazon Bedrock hinzufügst, fragt Infinitary, wohin seine Anfragen gehen sollen: **Direkt an AWS** oder **Die Adresse meiner Organisation**.
@@ -406,6 +413,7 @@ Mit Tab erreichst du jeden Schalter, und die Leertaste schaltet ihn ein oder aus
 Unter der Liste bietet **Suchdienst hinzufügen** **Brave Search** und **Exa mit deinem Schlüssel** an, für einen Suchdienst, den du mit deinem eigenen API-Schlüssel bezahlst.
 Wähle einen, füge seinen API-Schlüssel ein und wähle **Hinzufügen**; das Feld zeigt den Schlüssel nie, und Escape bricht ab.
 Infinitary bewahrt den Schlüssel in [Geheimnisse](/de/secrets/) auf und sendet ihn nur an diesen Dienst, mit jeder Suche.
+Liegt der Schlüssel schon in den Geheimnissen, bitte stattdessen deinen ersten Offizier, [ihn dem Dienst zu geben](/de/secrets/#when-another-service-needs-one).
 Der Dienst erscheint dann in der Liste nach deinen Abos und vor Exa Free, mit einem eigenen Schalter.
 Lehnt der Dienst deinen Schlüssel ab, sagt seine Zeile das: Entferne den Dienst und füge ihn dann mit einem funktionierenden Schlüssel erneut hinzu.
 Um einen Dienst zu entfernen, wähle **Entfernen** in seiner Zeile und dann **Dienst entfernen**; Infinitary vergisst seinen Schlüssel.
@@ -426,6 +434,21 @@ Codex-Free-Tarife erstellen keine Bilder, und ist das Kontingent eines Tarifs au
 Deine Crew erstellt Grok-Bilder nur, solange die Grok-Anzeige noch geteiltes Guthaben zeigt.
 Schalte einen Schalter aus, und deine Crew erstellt damit keine Bilder.
 Tab erreicht jeden Schalter, und die Leertaste schaltet ihn ein oder aus.
+
+## Videoerzeugung {#video-generation}
+
+Unter **Intelligenz** lässt **Videoerzeugung** nach **Bilderzeugung** deine Crew kurze Videos mit Grok Imagine von xAI über dein Grok-Abo erstellen.
+Es erscheint, solange ein Grok-Abo verbunden ist, auf dem Computer, auf dem dein erster Offizier lebt, oder auf einem, der deine Arbeit ausführt; ein Grok-API-Schlüssel erstellt nie Videos.
+
+Es ist anfangs an.
+Ein Crewmitglied erstellt ein Video nur, wenn seine Arbeit eines braucht, etwa einen Clip zum Start oder einen bewegten Hintergrund, und speichert es als neue MP4-Datei in seiner Arbeitskopie oder seinem Aufgabenordner, nie über eine vorhandene Datei.
+Ein Video dauert 1 bis 15 Sekunden: 6 Sekunden bei 720p ohne Ton, außer die Arbeit verlangt etwas anderes.
+**Modell** legt fest, womit jedes Video erstellt wird, und jede Auswahl zeigt den Preis von xAI pro Sekunde.
+Videos zählen auf dein Grok-Kontingent und verbrauchen weit mehr davon als Bilder.
+Deine Crew beginnt ein Video nur, solange die Grok-Anzeige noch mindestens 10 % zeigt, und erstellt auf jedem Abo immer nur eines gleichzeitig.
+Ein Crewmitglied auf einem deiner anderen Computer erstellt seine Videos dort, mit dem Grok-Abo, das auf diesem Computer verbunden ist.
+Schalte den Schalter aus, und deine Crew erstellt keine Videos.
+Tab erreicht den Schalter und das Modell, und die Leertaste schaltet den Schalter ein oder aus.
 
 ## Lange Unterhaltungen {#long-conversations}
 

@@ -1762,3 +1762,26 @@ it("hands this computer's own install the window's yes to updates with no passwo
   ]);
   expect(install.mock.calls).toEqual([[{ allowPasswordFree: true }]]);
 });
+
+// INF-17153's approved plan, part community-lists ("from a window controlling another computer"), and
+// docs/personal-panels.md, "In Community": only a home known from its welcome to lack the lists needs an update.
+it("asks for an update for the shared lists only of a home it has heard", () => {
+  let changes: HomeLinkState["homeChanges"] = null;
+  const view = pressView("view-community-lists-", () => changes, vi.fn());
+  expect(view.thisMac()).not.toHaveProperty("communityNeedsUpdateThere");
+  changes = ["home-reset"];
+  expect(view.thisMac()).toMatchObject({ communityNeedsUpdateThere: true });
+  changes = ["home-reset", "community-lists"];
+  expect(view.thisMac()).not.toHaveProperty("communityNeedsUpdateThere");
+});
+
+// The approved plan for Community's tabs: Added and Mine read what a home with only the lists cannot answer.
+it("asks for an update for Added and Mine only of a home it has heard", () => {
+  let changes: HomeLinkState["homeChanges"] = null;
+  const view = pressView("view-community-tabs-", () => changes, vi.fn());
+  expect(view.thisMac()).not.toHaveProperty("communityTabsNeedUpdateThere");
+  changes = ["home-reset", "community-lists"];
+  expect(view.thisMac()).toMatchObject({ communityTabsNeedUpdateThere: true });
+  changes = ["home-reset", "community-lists", "community-tabs"];
+  expect(view.thisMac()).not.toHaveProperty("communityTabsNeedUpdateThere");
+});

@@ -46,6 +46,9 @@ public enum PhoneContract {
     public static let callVoiceCardIds = "call-voice-card-ids"
     public static let callOutput = "call-output"
     public static let callBetweenParts = "call-between-parts"
+    public static let callTurns = "call-turns"
+    public static let callTurnsKept = 6
+    public static let voiceCardActs: Set<String> = ["card.pick","card.type","card.press","card.confirm","card.reply"]
     public static let callLive = "inf:call:live"
     public static let callAudioInRate = 16000
     public static let callAudioOutRate = 24000
@@ -169,6 +172,9 @@ public enum PhoneRequest: String, Sendable {
     case runbooks = "inf:settings:runbooks:get"
     case runbookSet = "inf:settings:runbooks:set"
     case runbookApply = "inf:settings:runbooks:apply"
+    case runbookRemove = "inf:settings:runbooks:remove"
+    case addedUpdate = "inf:settings:added:update"
+    case addedTurnOn = "inf:settings:added:turn-on"
     case homeUpdate = "inf:home-update:status"
     case homeUpdateInstall = "inf:home-update:install"
     case homeUpdateLater = "inf:home-update:later"
@@ -202,13 +208,16 @@ public enum PhoneRequest: String, Sendable {
     case cardLinkCounts = "inf:card-link-input:counts"
     case cardLinkInput = "inf:card-link-input:card"
     case cardLinkRemove = "inf:card-link-input:remove"
+    case privateSites = "inf:browser:private-sites"
     public var changes: Bool {
-        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .otherAccount, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .runbookApply, .homeUpdateInstall, .homeUpdateLater, .homeUpdateCheck, .devicesPush, .takeBack, .callStart, .callAudio, .callCard, .callEnd, .callMoved, .callOutput, .viewAnswer, .devicesAddedAddressAdd, .report, .cardLinkCreate, .cardLinkUpdate, .cardLinkEnd, .cardLinkDecision, .cardLinkRemove: true; default: false }
+        switch self { case .converse, .run, .pin, .steer, .interrupt, .secretEnroll, .secretDecide, .secretKeep, .secretBring, .signIn, .signInReturn, .signInCancel, .integrationRemove, .keepClient, .integrationCheck, .otherAccount, .automationApply, .automationState, .automationPauseAll, .automationSave, .projectConfigure, .runbookSet, .runbookApply, .runbookRemove, .addedUpdate, .addedTurnOn, .homeUpdateInstall, .homeUpdateLater, .homeUpdateCheck, .devicesPush, .takeBack, .callStart, .callAudio, .callCard, .callEnd, .callMoved, .callOutput, .viewAnswer, .devicesAddedAddressAdd, .report, .cardLinkCreate, .cardLinkUpdate, .cardLinkEnd, .cardLinkDecision, .cardLinkRemove: true; default: false }
     }
 }
 
 /// What the phone answers a call's voice when a move moves nothing, served to the voice and so in English (src/shared/voiceMoves.ts).
 public enum PhoneVoiceMoveRefusal {
+    public static let sayWhichSection = "Name the section by its handle from the card note"
+    public static let noSectionsHere = "The card overlay shows no section; the card's window does"
     public static let scrollsNoFurther = "The card scrolls no further that way"
     public static let nothingPutAside = "No card is put aside"
     public static let sayWhichCard = "Say which card to show"
@@ -216,6 +225,8 @@ public enum PhoneVoiceMoveRefusal {
     public static func waitsOnItsAuthor(_ words: String) -> String { "\"\(words)\" is off the stack, waiting on its author; it comes back once its author answers" }
     public static func waitsForItsMerge(_ words: String) -> String { "\"\(words)\" is off the stack, waiting for its change to merge; it comes back once the change merges" }
     public static func notBroughtForward(_ words: String) -> String { "\"\(words)\" could not be brought forward" }
+    public static let sectionCardChanged = "The card in front is not the version you read that section on; read its sections in the newest card note"
+    public static func sectionNotDrawn(_ words: String) -> String { "The card does not show the section \"\(words)\" now" }
     public static let noCard = "No card is in front"
     public static let noOtherCard = "No other card is on the stack"
     public static let noNewCard = "No card is new"

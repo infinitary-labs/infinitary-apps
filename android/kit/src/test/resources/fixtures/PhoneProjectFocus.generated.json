@@ -1313,7 +1313,7 @@
     {
       "kind": "report",
       "taskKey": "HAR-5",
-      "text": "Reported: Relight the lamp",
+      "text": "Relight the lamp",
       "at": 1793983980000
     },
     {
@@ -1503,7 +1503,7 @@
       "lines": [
         "Started: Port the row's word",
         "First mate answered you",
-        "Reported: Relight the lamp",
+        "Relight the lamp",
         "Started: a key that only begins with INF",
         "Merged: a task the board no longer lists"
       ]
@@ -1520,7 +1520,7 @@
       "focus": "p-har",
       "lines": [
         "First mate answered you",
-        "Reported: Relight the lamp"
+        "Relight the lamp"
       ]
     }
   ],

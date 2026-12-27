@@ -37,7 +37,7 @@ Words such as inbox, theme or spending find the setting even where its name lack
 | **Integrations** | Your GitHub, GitLab and Bitbucket sign-ins, services you connect such as Google, and what each may do without asking you | [Integrations](/integrations/) |
 | **Secrets** | Values your crew uses but never sees, and the sites you signed in to in a task's browser | [Secrets](/secrets/) |
 | **Devices** | Your other computers and phones, and how they find the computer where your first mate lives | [Your other computers](/your-other-computers/), [iPhone and iPad](/iphone-and-ipad/) |
-| **Community** | The project on GitHub, Discord and X | [Below](#community) |
+| **Community** | Runbooks and panels people share, and the project on GitHub, Discord and X | [Below](#community) |
 
 On a computer that controls your first mate from elsewhere, Appearance, Keyboard and Panels belong to that computer, and the other sections to the computer where your first mate lives.
 See [Your other computers](/your-other-computers/).
@@ -74,6 +74,12 @@ See [Your other computers](/your-other-computers/).
   A computer that runs an older version still deletes a task's temporary folder at its close, and keeps its other files in place until the time ends.
   Some files go by their own rule whatever you choose: files from Google after 30 days, a task's working copy at its close, and files Infinitary builds for itself.
   Others are beyond Infinitary's reach: the AI programs' own files, scratch they leave in your computer's temporary folder, what AI providers keep, logs on your project's host, and your backups.
+- **Old copies from a move** appears when a computer holds what a move of your first mate set aside.
+  When your first mate moves to another computer or takes over the work on one, what was there before is set aside, not deleted, and can take a lot of space.
+  Each line names the computer, the date and the most space you get back; the real amount can be lower, since copies on a Mac can share space.
+  Press **Remove**, then **Delete for good**: anything only that copy holds, such as a branch you never pushed, goes too.
+  Working files you chose to keep stay, and so do the files of a background job you asked to keep running.
+  A copy the move still needs has no **Remove** yet, and a computer that is out of reach or runs an older version is not listed.
 - **Purge task data** removes every task, with its working copy, its notes, its cards and its kept working files, and the knowledge your crew recorded.
   Your projects, sign-ins and settings stay.
   Press **Purge**, then **Confirm purge**.
@@ -169,8 +175,18 @@ See [Runbooks](/runbooks/).
 
 ## Community
 
-Community has the places where people who use Infinitary meet.
-Each button opens a page in your browser.
+Community has four tabs, and opens on the one you used last until you close the window.
+
+- **Find** lists the runbooks and panels people share.
+  Type in **Find a runbook or panel** to search both lists.
+  Press one to read a runbook's files or see what a panel reads, with its license, its repository and **Report**.
+  **Add** opens the same card as asking your first mate, and nothing is added until you press **Add it** there.
+- **Added** lists every runbook and panel you added from elsewhere, with **Remove**, and **Update** when a newer version is listed.
+- **Mine** lists every runbook and panel you made, and whether each is shared.
+  **Share**, **Share new version** and **Take back** each start a crewmate, and nothing is public or taken back before you press the button on its card.
+- **GitHub, Discord and X** has the places where people who use Infinitary meet.
+
+Each button on that last tab opens a page in your browser.
 
 - **Infinitary on GitHub** opens the project's page, where you can star it yourself.
   Infinitary never stars anything for you.

@@ -87,7 +87,18 @@ A push that leaves a waiting change's settings as they were moves the commit App
 A file that names anything the app grants is refused by name, as is any key its schema does not take.
 The granted names include turning a rule on (`enabled`, `state`), the captain's authority, autonomy, asking before merging, a cost limit, standing answers, directions, secrets, permissions, the computer it runs on, folders and addresses, and the project (`PROJECT_FILE_GRANTS`).
 A rule belongs to the project of the repository whose file declares it, so a file names no project.
-Tags, delivery, Ask before merging, Decision cards, the cost limit, the folder, the computer, the address, the name and the key stay in the app; `settings.json` takes no `tags` key, and one makes the file faulty by name.
+Tags,
+delivery,
+Ask before merging,
+Show a note when work merges on its own,
+Decision cards,
+the cost limit,
+the folder,
+the computer,
+the address,
+the name and the key stay in the app;
+`settings.json` takes no `tags` key,
+and one makes the file faulty by name.
 
 ## Reading the files
 
@@ -139,6 +150,9 @@ No read turns a rule on, pauses it or stamps the captain's authority; only a mer
 Apply in Settings → Automation, or on the phone's rule page, sends `inf:automation:apply` with the rule and the commit of the change it showed (`automation-apply` in the catalog, the captain's alone).
 Apply in Settings → Projects, on the repository's page, sends `inf:repos:apply-file-settings` with the repository and the commit of the settings change it showed (`project-file-apply`, the captain's alone).
 The app reads the repository again and refuses when the waiting change is no longer at that commit, so Apply never takes text the captain did not see.
+A repository's reads and its Applies of runbooks and panels take turns (`ProjectFileRules.applyInTurn`):
+a read that comes due while an Apply replaces a kept copy starts after it,
+so no read shows the change just applied as waiting again.
 
 ## Faults
 

@@ -2,10 +2,12 @@ import { mergeEffectOf } from "@shared/cards";
 import { cardWords } from "@shared/cardWords";
 import { decisionCardsFor, taskDecisionCards } from "@shared/decisionCards";
 import { deliveryFactsOf } from "@shared/deliveryFacts";
+import * as m from "@shared/i18n/messages.generated";
+import { englishOf, wordSaid } from "@shared/i18n/said";
 import { liveValidationSummary } from "@shared/liveValidationSummary";
 import { providerLabel, slotSchema } from "@shared/modelSlots";
 import { personalReadOf } from "@shared/personalSet";
-import { failureProblem } from "@shared/plainProblem";
+import { failureProblemSaid } from "@shared/plainProblem";
 import { isAllowanceProvider, servedProviderOf } from "@shared/quota";
 import { type Reasoning, reasoningSchema } from "@shared/reasoning";
 import { type TaskHold, taskHoldWords } from "@shared/taskHold";
@@ -13,13 +15,16 @@ import { planOf } from "@shared/taskPlan";
 import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import { isUnstartedWork, type TaskDetail, type TaskEventView } from "@shared/tasks";
 import { renderKeptAppToolMentions } from "../axi/appToolWords";
+import { openQuestionsOf } from "../orchestrator/lostQuestions";
 import { withoutReaderMarksIn } from "../orchestrator/readerData";
 import { sameFilesOf } from "../orchestrator/reviewCarry";
+import { withoutFirstmateHint } from "../overflow";
 import { askReceipt } from "../storage/askStore";
 import { currentChange, taskPullRequestsOf } from "../storage/changeProjection";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { Parts } from "../turnParts";
+import { carriedOnNote, closingNoteOf } from "./closingNote";
 import { deliveryViewOf } from "./deliveryView";
 import { standingDependencyWaits } from "./dependencyWaits";
 import { openWorkUnderFinished, settlePartsStatus } from "./partsStatus";
@@ -232,6 +237,12 @@ export function* taskDetailParts(
   // Every pull request on the task, from the changes its record keeps,
   // listed only on the record's read (INF-2490).
   const pullRequests = taskPullRequestsOf(tasks.changesFor(id), finishingChange(options, record));
+  const openQuestions = TaskService.isClosed(record)
+    ? []
+    : openQuestionsOf(options.cards, id, tasks).map(({ card }) => ({
+        id: card.id,
+        title: card.title,
+      }));
   // The record keeps a reader's words marked for the agents that read it; the person reads them bare.
   // The row leaves the goal and most of the delivery to this read (`board-rows-slim`).
   const delivery = deliveryViewOf(record.delivery);
@@ -305,8 +316,11 @@ export function* taskDetailParts(
     ...(hold ? { hold: taskHoldWords(hold) } : {}),
     asks: tasks.capture.asksFor(id).flatMap((ask) => {
       const text = askReceipt(ask);
-      // Preserve the window's verbatim-word match when projection changes the wording.
-      if (text !== ask.text && ask.text === record.intent?.userWords) return [];
+      // Every reader hides the message whose shown text is the task's words. One whose files
+      // changed that text is hidden here, as sent or without the app's line about them.
+      const words = record.intent?.userWords;
+      if (text !== words && (ask.text === words || withoutFirstmateHint(ask.text) === words))
+        return [];
       return [
         {
           id: ask.id,
@@ -319,6 +333,7 @@ export function* taskDetailParts(
       ];
     }),
     ...(isUnstartedWork(record) ? { dropEffects: tasks.dropEffects(id) } : {}),
+    ...(openQuestions.length ? { openQuestions } : {}),
     ...(browser ? { browser } : {}),
     ...(options.browserDisabled?.(id) ? { browserDisabled: true as const } : {}),
   };
@@ -463,22 +478,7 @@ function closingOf(
     ...(facts.length > 0 ? { facts } : {}),
     ...(onWord ? { onWord: true as const } : {}),
   };
-  if (carried) return { at, note: carriedOnWords(carried), ...done };
-  // The line already says the reason's word: the note keeps only what it adds.
-  let words = (close?.text ?? "").replace(/^(?:dropped|superseded) - /, "").trim();
-  for (const lead of [`${record.closedReason}: `, `${record.closedReason} - `])
-    if (words.startsWith(lead)) words = words.slice(lead.length);
-  const note = words && words !== record.closedReason ? words : null;
-  return { at, note, ...done };
-}
-
-/** Where the work of a task closed as carried on stands, in the record's words (INF-1825). */
-export function carriedOnWords(
-  carried: NonNullable<ReturnType<TaskService["graph"]["carriedOn"]>>,
-): string {
-  if (carried.state === "done") return `Done through ${carried.key}`;
-  if (carried.state === "dropped") return `Carried on by ${carried.key}, which was dropped`;
-  return `Carried on by ${carried.key}`;
+  return { at, ...(carried ? carriedOnNote(carried) : closingNoteOf(record, close)), ...done };
 }
 
 /**
@@ -518,12 +518,16 @@ function holdOf(record: TaskRecord): TaskHold | undefined {
 function problemOf(events: readonly TaskEventView[], record: TaskRecord): string | null {
   const last = events.findLast((event) => event.kind === "failed" || event.kind === "interrupted");
   if (!last) return null;
-  if (last.kind === "interrupted") return "Its turn was stopped before it finished.";
+  if (last.kind === "interrupted") return m.recordAttentionTurnStopped();
   // Who heard it, as its Activity line says (`taskFeedLine`): only a crewmate's
   // turn or merge leaves a failure on a task that lives on.
   const crewmate = last.data?.fatal === false || Boolean(record.assignee);
-  const words = failureProblem(last.data, last.text, crewmate);
-  return `${words.charAt(0).toUpperCase()}${words.slice(1)}.`;
+  const line = failureProblemSaid(last.data, last.text, crewmate);
+  // The record reads in the language the core speaks; a fact this catalog cannot word keeps its English.
+  const words = typeof line === "string" ? line : (wordSaid(line) ?? englishOf(line));
+  return m.recordAttentionProblem({
+    problem: `${words.charAt(0).toUpperCase()}${words.slice(1)}`,
+  });
 }
 
 /**

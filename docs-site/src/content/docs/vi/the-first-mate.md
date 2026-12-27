@@ -95,6 +95,8 @@ Thẻ bạn gọi theo tiêu đề sẽ ra phía trước dù nó đang ở đâ
 Bạn không cần nói đúng tiêu đề: hãy gọi thẻ bằng lời của bạn, theo tác vụ, mã khóa của tác vụ hoặc nơi thẻ đang ở.
 Khi lời bạn khớp với nhiều thẻ, thuyền phó hỏi bạn muốn thẻ nào, còn khi không thẻ nào khớp, thuyền phó nói vậy và nêu thẻ gần nhất.
 Khi gọi từ máy tính, bạn có thể yêu cầu xem thẻ dưới dạng danh sách hoặc chồng thẻ, hay mở cuộc trò chuyện. Khi các chế độ xem nằm cạnh nhau, tiêu điểm bàn phím sẽ chuyển sang cột bạn yêu cầu.
+Khi gọi từ máy tính, bạn cũng có thể yêu cầu xem một phần của thẻ trước mặt, như một tiêu đề, một phần thu gọn, một câu hỏi hoặc một hình: phần đó được đưa lên đầu thẻ và mở ra nếu đang thu gọn.
+Nói thêm vài từ trong phần đó, và thuyền phó đánh dấu chúng. Thuyền phó chỉ di chuyển thẻ khi bạn yêu cầu xem gì đó, và hỏi bạn muốn phần nào khi có hai phần khớp.
 Điều này hoạt động với mọi mô hình giọng nói trực tiếp trừ GPT-Live, vốn chỉ nói chuyện.
 
 Trước tiên, hãy chọn một mô hình giọng nói trực tiếp trong Cài đặt → **Trí tuệ** → **Giọng nói trực tiếp**.

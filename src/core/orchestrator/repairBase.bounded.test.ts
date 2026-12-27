@@ -698,6 +698,8 @@ const FATES = {
   "pushed past its approval": false,
   "withdrawn since": false,
   "dropped since": false,
+  "approved for another branch": false,
+  "approved on an outside pull request into another branch": false,
 };
 /** How that work lies under the version above it. */
 const HELD = [
@@ -716,6 +718,24 @@ type Under = {
   behind: (typeof BEHIND)[number];
   depth: keyof typeof DEPTHS;
 };
+
+/** A task that reviewed an outside pull request into the release branch, approved at `head`, beside its own change. */
+function outsideApproved(tasks: TaskService, id: string, head: string): void {
+  const request = { number: 41, base: RELEASE };
+  const review = reviewOf(`review-${id}`, "meter", `patch-${id}`, head, request);
+  seedDelivery(tasks, id, {
+    mergeReviews: [review],
+    checkTarget: review,
+    prNumber: request.number,
+    prBase: request.base,
+    headSha: head,
+    mergeAuthorization: approvalOf(
+      `approval-${id}`,
+      { repoId: "meter", branch: review.branch, prNumber: request.number },
+      { approvedHead: head, review },
+    ),
+  });
+}
 
 /**
  * The tasks of one case, the version's own first: each approved at its second version, on the
@@ -742,6 +762,9 @@ function stack(
       repoId: "meter",
       repoDir: dir,
       branch,
+      ...(lowest && fate === "approved for another branch"
+        ? { shape: { kind: "implement", into: RELEASE } }
+        : {}),
       ...(on && named
         ? {
             shape: {
@@ -777,6 +800,10 @@ function stack(
     );
     // Its first push, which no approval covers, lies under the approved one.
     seedDelivery(tasks, id, { headSha: at(`${id}-first`) });
+    if (lowest && fate === "approved on an outside pull request into another branch") {
+      outsideApproved(tasks, id, head);
+      continue;
+    }
     seedDelivery(tasks, id, { headSha: head, mergeAuthorization: approval });
     if (!lowest) continue;
     if (fate === "merged since") {
@@ -863,7 +890,7 @@ it.each(RIGORS)(
         );
     }
     expect(wrong.slice(0, 5)).toEqual([]);
-    expect(cases).toHaveLength(120);
+    expect(cases).toHaveLength(168);
   },
 );
 

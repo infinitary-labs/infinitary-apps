@@ -114,6 +114,8 @@ export type HomeQuota = {
    * computer port reads them (`allowanceOfComputers`).
    */
   contextLine: () => string;
+  /** What that line reads: each computer's accounts, the home's own first. */
+  allowances: () => AllowanceAt[];
   /**
    * The same line's typed state (`allowanceState`), which moves only when an
    * account's state does, never with a percentage.
@@ -554,6 +556,7 @@ export function startHomeQuota(options: {
       if (ended.length > 0) quota.restamp();
       return lines;
     },
+    allowances: allowanceComputers,
     contextLine: () => allowanceLine(allowanceComputers(), options.allowanceReaderOffers?.() ?? {}),
     contextState: () =>
       allowanceState(allowanceComputers(), options.allowanceReaderOffers?.() ?? {}),

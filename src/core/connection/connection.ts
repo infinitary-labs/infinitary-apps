@@ -328,7 +328,9 @@ function beatOnWallClock(beat: () => void, ms: number): () => void {
  * `events` once, so every device sees the same push under the same number.
  */
 export function startConnection(options: ConnectionOptions): HomeConnection {
-  const { dispatch, events, devices, policy, localYes } = options;
+  const { dispatch, events, devices, browsers, policy, localYes } = options;
+  // Listening on the device door still follows devices alone.
+  const known = controlOff.withBrowsers(devices, browsers);
   // Which kinds of connection the organization's policy leaves open
   // (docs/connection.md, "Who gets in"): with none, nothing is listened for
   // but the local door; with no network kind, only this computer's loopback.
@@ -339,7 +341,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   /** Whether the policy still admits a device's connection, in its role once welcomed. */
   const admitted = (client: Client): boolean => {
     if (client.local) return true;
-    const phone = isPhone({ system: devices.systemOf(client.device.id) ?? client.helloSystem });
+    const phone =
+      client.browser !== true &&
+      isPhone({ system: devices.systemOf(client.device.id) ?? client.helloSystem });
     const device = { phone, onThisMac: client.device.onThisMac };
     return client.role
       ? allowListAdmits(allows, { ...device, role: client.role, route: client.reached })
@@ -500,8 +504,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       if (!local && run.servers.length === 0) await stop(CONNECTION_CLOSE.closing);
     }
     if (!run) run = await start(listed);
-    controlOff.cutWhatTheListRefuses(run?.clients ?? [], devices, cut, localYes);
-    controlOff.tellOwnAbilities(run?.clients ?? [], devices);
+    controlOff.cutWhatTheListRefuses(run?.clients ?? [], known, cut, localYes);
+    controlOff.tellOwnAbilities(run?.clients ?? [], known);
   };
   const reconcile = () => {
     tail = tail
@@ -519,12 +523,16 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   // A device whose pairing went is cut in the same call that removed it
   // (docs/devices.md, "Remove"); listening follows on the chain.
   const unsubscribe = devices.subscribe(() => {
-    controlOff.cutWhatTheListRefuses(run?.clients ?? [], devices, cut, localYes);
+    controlOff.cutWhatTheListRefuses(run?.clients ?? [], known, cut, localYes);
     void reconcile();
   });
   // A yes ended or ran out, or the policy began to ask: each window it no longer covers is cut.
+  // A browser whose pairing went is cut in the same call that removed it.
+  const unsubscribeBrowsers = browsers?.subscribe(() =>
+    controlOff.cutWhatTheListRefuses(run?.clients ?? [], known, cut, localYes),
+  );
   const stopLocalYes = localYes?.subscribe(() =>
-    controlOff.cutWhatTheListRefuses(run?.clients ?? [], devices, cut, localYes),
+    controlOff.cutWhatTheListRefuses(run?.clients ?? [], known, cut, localYes),
   );
   // A kind the policy no longer allows is cut at once, before listening
   // follows: its sockets close and its devices are dropped mid-connection.
@@ -654,7 +662,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         const entry = journal.record(
           (seq) => JSON.stringify({ t: "push", seq, channel, payload, ...stamp }),
           channel,
-          devices.any(),
+          devices.any() || (browsers?.any() ?? false),
         );
         // A whole list pushed is what a reload would read of it now.
         const read = WHOLE_LIST_READS[channel];
@@ -696,7 +704,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     // pushes"): to that connection alone, unnumbered and never kept. While
     // one is still being written, only the newest that comes meanwhile
     // follows, so a slow link shows the page as it is now, never a queue.
-    const showLive = (client: Client, frame: TaskBrowserFrame) => {
+    // Answers once this one is written, which a paced watch waits for.
+    const showLive = async (client: Client, frame: TaskBrowserFrame): Promise<void> => {
       const writing = client.pictures.get(frame.taskId);
       if (writing) {
         writing.next = frame;
@@ -714,10 +723,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         channel: channelIn("inf:browser:frame", client.spelling),
         payload: frame,
       });
-      client.out.live(text, () => {
-        if (client.pictures.get(frame.taskId) !== slot) return;
-        client.pictures.delete(frame.taskId);
-        if (slot.next) showLive(client, slot.next);
+      await new Promise<void>((written) => {
+        client.out.live(text, () => {
+          written();
+          if (client.pictures.get(frame.taskId) !== slot) return;
+          client.pictures.delete(frame.taskId);
+          if (slot.next) void showLive(client, slot.next);
+        });
       });
     };
     const viewerOf = (client: Client): BrowserViewer => {
@@ -747,6 +759,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         },
         get phone() {
           return client.phone === true;
+        },
+        get browser() {
+          return client.browser ? client.device.id : undefined;
         },
       };
       return client.viewer;
@@ -801,7 +816,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         return;
       }
       if (
-        controlOff.mayNoLongerControl(client, devices) ||
+        controlOff.mayNoLongerControl(client, known) ||
         controlOff.waitsForLocalYes(
           client,
           localYes,
@@ -814,7 +829,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       // Phone class comes from the kept pairing record, never a later hello's claim;
       // a device paired before systems were kept fixes its class on its first hello.
       const phone =
-        role === "view" && isPhone({ system: devices.systemOf(client.device.id) ?? hello.system });
+        role === "view" &&
+        client.browser !== true &&
+        isPhone({ system: devices.systemOf(client.device.id) ?? hello.system });
       const reload = replay ? reloadBytes(phone) : undefined;
       const missed =
         replay && (reload === undefined || replayBytes(replay) <= reload) ? replay : null;
@@ -898,6 +915,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       client.phone = phone;
       const name = homeName();
       const takeOverId = devices.takeOver?.() ?? null;
+      const frameKey = client.browser ? (browsers?.frameKey?.(client.device.id) ?? null) : null;
       if (client.phone)
         client.catchUp = watchCatchUp({
           lost: hello.cursor ? journal.lost(hello.cursor) : "no-place",
@@ -932,6 +950,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           // A computer that runs work takes new work only on this home's own
           // major (docs/helper.md); a view is never sent work.
           ...(role === "work" ? { takesWork: takes } : {}),
+          ...(frameKey ? { frameKey } : {}),
           // An update there asks its person, naming both versions (`local-yes`).
           ...(role === "work" && options.appVersion ? { appVersion: options.appVersion } : {}),
           // Where its work runs decides that work's priority there: the home
@@ -939,7 +958,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
           ...(role === "work" && client.device.onThisMac !== undefined
             ? { onHomeMac: client.device.onThisMac }
             : {}),
-          ...controlOff.welcomeAbilities(client, hello.changes, devices),
+          ...controlOff.welcomeAbilities(client, hello.changes, known),
           // A view from before one rule for every view still waits to hear this
           // before it asks the wider set.
           ...(role === "view" && !viewHas(hello, EVERY_VIEW_ASKS)
@@ -1032,7 +1051,9 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         return;
       }
       try {
-        devices.leave(client.device.id);
+        // A browser is on the browsers list, not the devices list.
+        if (client.browser) browsers?.remove(client.device.id);
+        else devices.leave(client.device.id);
       } catch (error) {
         onProblem(`a device could not leave: ${(error as Error).message}`);
       }
@@ -1046,6 +1067,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       viaDoor: boolean,
       remote?: string,
       reached: RemoteRoute = "here",
+      browser = false,
     ) => {
       const client: Client = {
         ws,
@@ -1100,12 +1122,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         takesWork: false,
         nameOnly: false,
         phone: false,
+        ...(browser ? { browser: true } : {}),
         gone: [],
         pictures: new Map(),
         asked: new Map(),
       };
       clients.add(client);
-      if (!viaDoor && !devices.holds(device.id)) cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
+      if (!viaDoor && !known.holds(device.id)) cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
       ws.on("close", () => {
         clients.delete(client);
         client.catchUp?.gone();
@@ -1162,11 +1185,11 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       ws.on("error", () => {});
       ws.on("message", (raw, isBinary) => {
         if (client.closing) return;
-        if (!client.local && !devices.holds(client.device.id)) {
+        if (!client.local && !known.holds(client.device.id)) {
           cut(client, CONNECTION_CLOSE.unpaired, "unpaired");
           return;
         }
-        if (controlOff.mayNoLongerControl(client, devices, localYes))
+        if (controlOff.mayNoLongerControl(client, known, localYes))
           return controlOff.refuseControl(client, cut);
         let frame: ClientFrame;
         try {
@@ -1386,6 +1409,24 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       clients,
       detach,
       stopHeartbeat,
+      browser: (request, socket, head, id) => {
+        socket.on("error", () => {});
+        // The browser door checked its Origin, Host and key; this checks it is still held.
+        if (closed || remoteOff() || !browsers?.holds(id))
+          // i18n-exempt: an HTTP status line, which no person reads
+          return refuse(socket, "401 Unauthorized");
+        sockets.handleUpgrade(request, socket, head, (ws) =>
+          attach(
+            ws,
+            request.socket,
+            { id, kind: "view" },
+            false,
+            request.socket.remoteAddress,
+            socketRoute(request.socket),
+            true,
+          ),
+        );
+      },
       listen: async (want) => {
         const change = listenChange(listened, want);
         const kept = new Map([...held].filter(([address]) => change.keep.includes(address)));
@@ -1729,6 +1770,14 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       }));
     },
     settled: () => tail,
+    acceptBrowser: (request, socket, head, browserId) => {
+      if (!run) {
+        socket.destroy();
+        return false;
+      }
+      run.browser(request, socket, head, browserId);
+      return true;
+    },
     acceptSocket: (socket: Socket) => {
       const target = run?.servers[0];
       // Tailscale's forward carries phones and other computers, never this computer's accounts.
@@ -1742,6 +1791,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     close: async () => {
       closed = true;
       unsubscribe();
+      unsubscribeBrowsers?.();
       stopLocalYes?.();
       stopPolicy?.();
       await reconcile();

@@ -3745,6 +3745,7 @@
     <string name="keptEndedReasonDeclared">su tripulante dijo que su corrección cambió el trabajo aprobado</string>
     <string name="keptEvidence">Todavía no se puede fusionar: su tripulante no pudo saber si su último cambio conservó el trabajo que aprobaste, así que otro tripulante lo está comprobando. Tu fusión queda pendiente y se hace si esa comprobación concluye que el trabajo sigue siendo el que aprobaste.</string>
     <string name="keptExactOffer">Aún no se puede fusionar: %1$s. Esta aprobación solo cubre la versión verificada. Verifica cualquier versión nueva y preséntala para su aprobación.</string>
+    <string name="keptExactOfferWithChecks">Aún no se puede fusionar: %2$s, y %1$s. Esta aprobación solo cubre la versión verificada. Verifica cualquier versión nueva y preséntala para su aprobación.</string>
     <string name="keptGuidance">Todavía no se puede fusionar: su tripulante no ha dicho si tus palabras más recientes cambian el trabajo que aprobaste. Tu fusión queda pendiente y se hace cuando diga que no lo cambian.</string>
     <string name="keptHostQueue">Esperando la cola de fusión: %1$s puso esta versión en la cola de fusión de tu proyecto. Tu fusión queda pendiente. %1$s la fusionará cuando se superen las comprobaciones de la cola.</string>
     <string name="keptHostRemoved">Todavía no se puede fusionar: %1$s sacó esta versión de la cola de fusión de tu proyecto sin fusionarla. Tu fusión queda pendiente. Una versión corregida por su tripulante vuelve a la cola.</string>

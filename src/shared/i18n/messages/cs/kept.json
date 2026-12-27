@@ -18,6 +18,7 @@
   "keptEndedReasonDeclared": "člen posádky uvedl, že oprava změnila schválenou práci",
   "keptEvidence": "Zatím nelze sloučit: člen posádky nedokázal určit, zda jeho poslední úprava zachovala schválenou práci, a proto to kontroluje jiný člen posádky. Vaše sloučení zůstává naplánované a proběhne, pokud tato kontrola zjistí, že práce stále odpovídá tomu, co bylo schváleno.",
   "keptExactOffer": "Zatím nelze sloučit: {reason}. Toto schválení platí jen pro ověřenou verzi. Každou novou verzi ověřte a nabídněte ke schválení.",
+  "keptExactOfferWithChecks": "Zatím nelze sloučit: {hold} a {checks}. Toto schválení platí jen pro ověřenou verzi. Každou novou verzi ověřte a nabídněte ke schválení.",
   "keptGuidance": "Zatím nelze sloučit: člen posádky ještě neuvedl, zda vaše novější zprávy mění schválenou práci. Vaše sloučení zůstává naplánované a proběhne, jakmile uvede, že ji nemění.",
   "keptHostQueue": "Čeká se na frontu sloučení: {place} zařadil tuto verzi do fronty sloučení vašeho projektu. Vaše sloučení zůstává naplánované. {place} ji sloučí, jakmile projdou kontroly fronty.",
   "keptHostRemoved": "Zatím nelze sloučit: {place} odebral tuto verzi z fronty sloučení vašeho projektu, aniž by ji sloučil. Vaše sloučení zůstává naplánované. Opravená verze od člena posádky půjde do fronty znovu.",

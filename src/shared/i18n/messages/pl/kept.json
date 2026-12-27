@@ -18,6 +18,7 @@
   "keptEndedReasonDeclared": "członek załogi tej zmiany zgłosił, że poprawka zmieniła zatwierdzoną pracę",
   "keptEvidence": "Nie można jeszcze scalić: członek załogi nie potrafił stwierdzić, czy ostatnia zmiana zachowała zatwierdzoną przez ciebie pracę, więc sprawdza to inny członek załogi. Twoje scalenie jest zachowane i zostanie wykonane, jeśli to sprawdzenie wykaże, że praca nadal jest tym, co zatwierdzono.",
   "keptExactOffer": "Nie można jeszcze scalić: {reason}. Ta zgoda obejmuje tylko sprawdzoną wersję. Sprawdź każdą nową wersję i przedstaw ją do zatwierdzenia.",
+  "keptExactOfferWithChecks": "Nie można jeszcze scalić: {hold}, a ponadto {checks}. Ta zgoda obejmuje tylko sprawdzoną wersję. Sprawdź każdą nową wersję i przedstaw ją do zatwierdzenia.",
   "keptGuidance": "Nie można jeszcze scalić: członek załogi nie powiedział jeszcze, czy twoje nowsze słowa zmieniają zatwierdzoną przez ciebie pracę. Twoje scalenie jest zachowane i zostanie wykonane, gdy powie, że nie zmieniają.",
   "keptHostQueue": "Oczekiwanie na kolejkę scalania: serwis {place} przyjął tę wersję do kolejki scalania twojego projektu. Twoje scalenie jest zachowane. Serwis {place} scali ją, gdy kontrole kolejki będą zaliczone.",
   "keptHostRemoved": "Nie można jeszcze scalić: serwis {place} usunął tę wersję z kolejki scalania twojego projektu bez scalenia. Twoje scalenie jest zachowane. Poprawiona wersja od członka załogi trafi do kolejki ponownie.",

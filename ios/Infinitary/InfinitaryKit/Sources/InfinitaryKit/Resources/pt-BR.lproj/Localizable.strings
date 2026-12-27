@@ -3152,6 +3152,7 @@
 "keptEndedReasonDeclared" = "o tripulante disse que a correção mudou o trabalho aprovado";
 "keptEvidence" = "Ainda não é possível mesclar: o tripulante não soube dizer se a última alteração manteve o trabalho que você aprovou, então outro tripulante está conferindo. Sua mesclagem está guardada e acontece se essa conferência mostrar que o trabalho continua sendo o que você aprovou.";
 "keptExactOffer" = "Ainda não é possível mesclar: %1$@. Esta aprovação vale somente para a versão verificada. Verifique qualquer nova versão e apresente-a novamente para aprovação.";
+"keptExactOfferWithChecks" = "Ainda não é possível mesclar: %2$@, e %1$@. Esta aprovação vale somente para a versão verificada. Verifique qualquer nova versão e apresente-a novamente para aprovação.";
 "keptGuidance" = "Ainda não é possível mesclar: o tripulante ainda não disse se suas palavras mais recentes mudam o trabalho que você aprovou. Sua mesclagem está guardada e acontece assim que ele disser que não mudam.";
 "keptHostQueue" = "Aguardando a fila de mesclagem: o %1$@ colocou esta versão na fila de mesclagem do seu projeto. Sua mesclagem está guardada. O %1$@ vai mesclá-la depois que as verificações da fila passarem.";
 "keptHostRemoved" = "Ainda não é possível mesclar: o %1$@ tirou esta versão da fila de mesclagem do seu projeto sem mesclá-la. Sua mesclagem está guardada. Uma versão corrigida pelo tripulante volta para a fila.";

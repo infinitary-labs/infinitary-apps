@@ -342,7 +342,7 @@ describe("the merge card for a repository-managed release batch", () => {
       shown,
       readyCard,
       record: () => crew.tasks.get(id),
-      activity(language = "en") {
+      activityRows(language?: string) {
         const records = new TaskProtocol({
           tasks: crew.tasks,
           repos: crew.repos,
@@ -353,12 +353,14 @@ describe("the merge card for a repository-managed release batch", () => {
         });
         try {
           const detail = records.detail(id);
-          return inLanguage(language, () => wordedActivity(detail))
-            .activityLog.filter((row) => row.kind === "note")
-            .map((row) => row.text);
+          const reading = language ? inLanguage(language, () => wordedActivity(detail)) : detail;
+          return reading.activityLog.filter((row) => row.kind === "note");
         } finally {
           records.dispose();
         }
+      },
+      activity() {
+        return this.activityRows().map((row) => row.text);
       },
       supervisor: crew.supervisor,
       setAutonomy(autonomy: boolean) {
@@ -494,17 +496,32 @@ describe("the merge card for a repository-managed release batch", () => {
     },
   );
 
-  it.each([
-    ["red", "les vérifications ont échoué"],
-    ["pending", "les vérifications n’ont pas toutes réussi"],
-  ])(
-    "translates both Activity hold reasons when batch checks are %s",
-    async (checks, checkReason) => {
+  it.for([
+    {
+      checks: "red",
+      type: "waits-on",
+      holdReason: "elle attend d’abord la fin de METER-29",
+      checkReason: "les vérifications ont échoué",
+    },
+    {
+      checks: "pending",
+      type: "children-open",
+      holdReason: "ses parties METER-29, METER-30 sont encore ouvertes",
+      checkReason: "les vérifications n’ont pas toutes réussi",
+    },
+  ] as const)(
+    "translates both Activity hold reasons when batch checks are $checks",
+    async ({ checks, type, holdReason, checkReason }, { annotate }) => {
       const batch = await onBatch();
       const crew = await onCard(batch);
       const task = crew.record();
       if (!task) throw new Error("The release task is missing");
-      const blocker = { id: "meter-29", key: "METER-29", title: "Approve the meter calibration" };
+      const calibration = {
+        id: "meter-29",
+        key: "METER-29",
+        title: "Approve the meter calibration",
+      };
+      const fieldTest = { id: "meter-30", key: "METER-30", title: "Finish the meter field test" };
       crew.supervisor.settling.settle.settleLine(
         task.id,
         keptFeedSaid(
@@ -513,19 +530,28 @@ describe("the merge card for a repository-managed release batch", () => {
           checks,
           undefined,
           {
-            refused: "waits-on",
+            refused: type,
             task: { id: task.id, key: task.key, title: task.title },
-            tasks: [blocker],
+            tasks: type === "waits-on" ? [calibration] : [calibration, fieldTest],
             ways: [],
-            text: "The release waits for the meter calibration approval.",
+            text: "The release still has open work.",
           },
           undefined,
           true,
         ),
       );
-      expect(crew.activity("fr")).toContain(
-        `Impossible de fusionner pour le moment : elle attend d’abord la fin de METER-29 et ${checkReason}. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.`,
+      const raw = crew.activityRows().at(-1);
+      expect(raw?.said?.a).toEqual({
+        hold:
+          type === "waits-on"
+            ? { m: "keptOpenWorkWaits", a: { keys: "METER-29" } }
+            : { m: "keptOpenWorkParts", a: { keys: "METER-29, METER-30", count: 2 } },
+        checks: { m: checks === "red" ? "settleHoldChecksFailed" : "settleHoldChecksUnfinished" },
+      });
+      expect(crew.activityRows("fr").at(-1)?.text).toBe(
+        `Impossible de fusionner pour le moment : ${holdReason} et ${checkReason}. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.`,
       );
+      await annotate(`Saved Activity row: ${JSON.stringify(raw)}`);
     },
   );
 

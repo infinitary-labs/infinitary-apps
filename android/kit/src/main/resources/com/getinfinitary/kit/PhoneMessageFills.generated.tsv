@@ -3269,6 +3269,7 @@ keptEndedReasonAssessedUnknown
 keptEndedReasonDeclared		
 keptEvidence		
 keptExactOffer	reason	
+keptExactOfferWithChecks	checks,hold	
 keptGuidance		
 keptHostQueue	place	
 keptHostRemoved	place	

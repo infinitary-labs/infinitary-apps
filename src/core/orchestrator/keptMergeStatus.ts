@@ -1,4 +1,4 @@
-import { type Said, type SaidPart, said, saidList, saidPart } from "@shared/i18n/said";
+import { type Said, type SaidPart, said, saidPart } from "@shared/i18n/said";
 import { type KeptPullReview, reviewHolds, reviewWho } from "@shared/pullReview";
 import type { MergeWait } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
@@ -74,7 +74,7 @@ export function keptFeedSaid(
     case "open-work": {
       const held = { hold: openWorkPart(hold) };
       if (exactOffer && (checks === "red" || checks === "pending"))
-        return checkedOnly(saidList([held.hold, checkHold()]));
+        return said("keptExactOfferWithChecks", { ...held, checks: checkHold() });
       if (checks === "red") return said("keptOpenWorkChecksFailed", held);
       if (checks === "pending") return said("keptOpenWorkChecks", held);
       return said("keptOpenWork", held);

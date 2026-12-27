@@ -118683,6 +118683,43 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Cannot merge yet: ${reason}. This approval covers only the checked version. Check and offer any new version for approval.`;
   }
+  function keptExactOfferWithChecks(input) {
+    const checks = input.checks;
+    const hold = input.hold;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن الدمج بعد: ${hold}، و${checks}. تغطي هذه الموافقة الإصدار الذي تم التحقق منه فقط. تحقق من أي إصدار جديد واعرضه للموافقة.`;
+      case "cs":
+        return `Zatím nelze sloučit: ${hold} a ${checks}. Toto schválení platí jen pro ověřenou verzi. Každou novou verzi ověřte a nabídněte ke schválení.`;
+      case "de":
+        return `Zusammenführen noch nicht möglich: ${hold} und ${checks}. Diese Freigabe gilt nur für die geprüfte Version. Jede neue Version prüfen und erneut zur Freigabe vorlegen.`;
+      case "es":
+        return `Aún no se puede fusionar: ${hold}, y ${checks}. Esta aprobación solo cubre la versión verificada. Verifica cualquier versión nueva y preséntala para su aprobación.`;
+      case "fr":
+        return `Impossible de fusionner pour le moment : ${hold} et ${checks}. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.`;
+      case "ja":
+        return `まだマージできません：${hold}。さらに、${checks}。この承認が有効なのはチェック済みのバージョンだけです。新しいバージョンはチェックして、改めて承認を求めてください。`;
+      case "ko":
+        return `아직 병합할 수 없습니다. 이유: ${hold}, 그리고 ${checks}. 이 승인은 검사를 마친 버전에만 적용됩니다. 새 버전은 검사한 뒤 다시 승인을 요청하세요.`;
+      case "pl":
+        return `Nie można jeszcze scalić: ${hold}, a ponadto ${checks}. Ta zgoda obejmuje tylko sprawdzoną wersję. Sprawdź każdą nową wersję i przedstaw ją do zatwierdzenia.`;
+      case "pt-BR":
+        return `Ainda não é possível mesclar: ${hold}, e ${checks}. Esta aprovação vale somente para a versão verificada. Verifique qualquer nova versão e apresente-a novamente para aprovação.`;
+      case "ru":
+        return `Слияние пока невозможно: ${hold}, и ${checks}. Это одобрение действует только для проверенной версии. Проверьте любую новую версию и предложите её на одобрение.`;
+      case "vi":
+        return `Chưa thể hợp nhất: ${hold}, và ${checks}. Phê duyệt này chỉ áp dụng cho phiên bản đã kiểm tra. Kiểm tra mọi phiên bản mới và đưa ra lại để phê duyệt.`;
+      case "zh-Hans":
+        return `暂时无法合并：${hold}，而且${checks}。此批准仅适用于已检查的版本。请检查任何新版本并重新提交审批。`;
+      case "zh-Hant":
+        return `暫時無法合併：${hold}，而且${checks}。這項核准僅適用於已檢查的版本。請檢查任何新版本並重新送交核准。`;
+      case "en-XA":
+        return `[Çáññöţ ɱéŕĝé ýéţ: ${hold}, áñð ${checks}. Ţĥîš áþþŕöṽáļ çöṽéŕš öñļý ţĥé çĥéçķéð ṽéŕšîöñ. Çĥéçķ áñð öƒƒéŕ áñý ñéŵ ṽéŕšîöñ ƒöŕ áþþŕöṽáļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot merge yet: ‬${hold}‮, and ‬${checks}‮. This approval covers only the checked version. Check and offer any new version for approval.‬`;
+    }
+    return `Cannot merge yet: ${hold}, and ${checks}. This approval covers only the checked version. Check and offer any new version for approval.`;
+  }
   function keptGuidance() {
     switch (currentLanguage()) {
       case "ar":
@@ -368049,6 +368086,7 @@ var PhoneCardCatalog = (function(exports) {
     keptEndedReasonDeclared,
     keptEvidence,
     keptExactOffer,
+    keptExactOfferWithChecks,
     keptGuidance,
     keptHostQueue,
     keptHostRemoved,
@@ -377544,6 +377582,7 @@ var PhoneCardCatalog = (function(exports) {
     "keptEndedReasonDeclared": [],
     "keptEvidence": [],
     "keptExactOffer": ["reason"],
+    "keptExactOfferWithChecks": ["checks", "hold"],
     "keptGuidance": [],
     "keptHostQueue": ["place"],
     "keptHostRemoved": ["place"],
@@ -387044,6 +387083,7 @@ var PhoneCardCatalog = (function(exports) {
     keptEndedReasonDeclared,
     keptEvidence,
     keptExactOffer,
+    keptExactOfferWithChecks,
     keptGuidance,
     keptHostQueue,
     keptHostRemoved,

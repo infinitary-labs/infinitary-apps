@@ -189,6 +189,13 @@ declare module "@infinitary/contracts" {
     /** A carried-forward reading: dim it and say its age from \`measuredAt\`. */
     stale: boolean;
     measuredAt?: number;
+    /**
+     * Why a \`stale\` row or one not \`ok\` has no fresh reading, as the app's own
+     * code, such as \`rate_limited\`, \`http_500\` or \`credential_unavailable\`.
+     * Codes get added, so word the ones you know and treat any other as
+     * unexplained. Absent when the app recorded none, and from an older app.
+     */
+    reason?: string;
     /** What the sensor said about a read with no window; render it verbatim. */
     detail?: string;
     windows: PanelQuotaWindow[];

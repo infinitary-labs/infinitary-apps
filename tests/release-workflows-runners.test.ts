@@ -883,6 +883,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     light_gate: [
       "journeys.yml:replace-older-request",
       "phone.yml:replace-older-request",
+      "phone.yml:replace-older-version",
       "journeys.yml:mark-the-change-proved",
       "ci.yml:cancel-journeys",
       "ci.yml:hold-for-journeys",

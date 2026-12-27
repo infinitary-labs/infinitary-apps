@@ -396,6 +396,39 @@ jobs:
           if [ -n "$passed" ]; then echo 'jobs=[]' >> "$GITHUB_OUTPUT"; exit 0; fi
           node scripts/affected-phone.ts --request --base HEAD --coverage "" > "$RUNNER_TEMP/phone-release-jobs.txt"
           grep '^jobs=' "$RUNNER_TEMP/phone-release-jobs.txt" >> "$GITHUB_OUTPUT"
+  # DOP-543's free fix (the captain's pick "Free fix and a fourth Mac"): the job above keeps a request whose base or
+  # last_pass differs, which on a branch rebuilt on a newer batch version is every older one. This one replaces it once
+  # the newer request's choice shows it runs every part the older one would (scripts/phone-older-version.ts). It waits
+  # for both artifacts it reads, this run's mark and its choice, so whichever run looks last sees both runs' own.
+  replace-older-version:
+    name: Manual request · Replace a covered request for an older version
+    needs: [request, replace-older-request]
+    if: github.workflow == 'phone' && github.ref != 'refs/heads/main' && github.run_attempt == '1' && needs.request.outputs.jobs != '' && needs.request.outputs.jobs != '[]'
+    runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').light_gate || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    # Replacing is housekeeping: it never decides whether the requested parts passed.
+    continue-on-error: true
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/replace-older-request
+            scripts/phone-older-version.ts
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Cancel the older requests this one covers
+        env:
+          BRANCH: ${{ github.ref_name }}
+          # The replace-older-request job's leave-out.
+          LEAVE_OUT: task reason priority
+          RUNS_TOKEN: ${{ github.token }}
+        run: node scripts/phone-older-version.ts
   # Each job's name leads with the caller's trigger (scripts/ci-job-names.mjs).
   native-phone:
     needs: request

@@ -266,13 +266,21 @@ export class NotchGlance {
     }
   }
 
-  /** Only a Mac with a camera housing on its built-in display reads the window list or listens for Space changes. */
+  /** Only a Mac with a camera housing on its built-in display listens for Space changes. */
   private notched(): boolean {
     return this.env.platform === "darwin" && this.camera !== undefined && this.camera.top > 0;
   }
 
+  /** Whether the built-in display has its menu bar strip in the work area: with none, the work area already says hidden. */
+  private reserved(): boolean {
+    const built = screen.getAllDisplays().find((each) => each.internal);
+    return built !== undefined && built.workArea.y - built.bounds.y > 0;
+  }
+
+  /** Reads the window list only with the switch on, a camera housing and a reserved strip; otherwise forgets the last read, and the listener stays so the read resumes when the strip returns. */
   private readShield(): void {
-    this.shield = this.on && this.notched() ? this.env.menuBarShields?.() : undefined;
+    this.shield =
+      this.on && this.notched() && this.reserved() ? this.env.menuBarShields?.() : undefined;
   }
 
   /** Whether the system hides the menu bar over this display: only a display with a camera housing asks, as the others keep the work area alone. */

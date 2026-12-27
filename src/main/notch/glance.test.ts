@@ -484,6 +484,7 @@ describe("a display that changes size keeps the window and the bar drawn in it t
 
   it("tells the page the new bar when only the camera housing changes and the layout stays a notch", async () => {
     h.display.internal = true;
+    h.display.workArea.y = 24;
     h.state.camera = { left: 870, right: 870, top: 38 };
     const { glance } = await shown("darwin");
     const placed = () =>
@@ -670,6 +671,27 @@ describe("a full-screen app on a notched Mac hides the glance (docs/glance.md, H
     space();
     expect(installs).toBe(0);
     expect(shield.reads).toBe(0);
+    glance.dispose();
+  });
+
+  it("skips the read and forgets the last one while the work area has no strip, and reads again when it returns", async () => {
+    const glance = await started();
+    shield.up = true;
+    space();
+    expect(first().visible).toBe(false);
+    shield.reads = 0;
+    h.display.workArea.y = 0;
+    space();
+    expect(shield.reads).toBe(0);
+    expect(spaceRuns).toHaveLength(1);
+    // The work area has its strip back, but nothing read since: a stale answer would still hide it.
+    h.display.workArea.y = 24;
+    h.state.appHandlers.get("browser-window-blur")?.();
+    await flush();
+    expect(first().visible).toBe(true);
+    shield.up = false;
+    space();
+    expect(shield.reads).toBe(1);
     glance.dispose();
   });
 

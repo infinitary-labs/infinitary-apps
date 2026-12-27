@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // A native key that cannot be made must not be used or released, and what was acquired is
 // released exactly once (docs/glance.md, "Hidden"; INA-30's review of the Mac window list).
@@ -31,6 +31,10 @@ describe("a native key that cannot be made while the window list is read", () =>
     native.state.made = 0;
     native.state.released = [];
     vi.stubGlobal("process", { ...process, platform: "darwin" });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   it("gives no list and releases the acquired key and the list once each", async () => {

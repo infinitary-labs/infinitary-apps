@@ -102,7 +102,7 @@ const SINT64_TYPE = 4;
 const ON_SCREEN_ONLY = 1;
 const NO_DESKTOP_ELEMENTS = 16;
 
-/** The on-screen windows' owner, layer and bounds, or null when the calls did not load or failed. */
+/** The on-screen windows at the menu bar agent's layer and owner, with their bounds, or null when the calls did not load or failed. */
 export function listWindows(): ListedWindow[] | null {
   if (process.platform !== "darwin") return null;
   const api = load();
@@ -130,12 +130,14 @@ export function listWindows(): ListedWindow[] | null {
       const bounds: Record<string, number> = {};
       const owner = Buffer.alloc(256);
       const layerValue = api.get(dict, layerKey);
+      if (!layerValue || !api.number(layerValue, SINT64_TYPE, layer)) continue;
+      // Only a window at the agent's layer has its owner decoded, and only the agent's has its bounds.
+      if (Number(layer[0]) !== SHIELD_LAYER) continue;
       const ownerValue = api.get(dict, ownerKey);
+      if (!ownerValue || !api.string(ownerValue, owner, owner.length, UTF8)) continue;
+      if (owner.toString("utf8").split("\0")[0] !== SHIELD_OWNER) continue;
       const boundsValue = api.get(dict, boundsKey);
-      if (!layerValue || !ownerValue || !boundsValue) continue;
-      if (!api.number(layerValue, SINT64_TYPE, layer)) continue;
-      if (!api.string(ownerValue, owner, owner.length, UTF8)) continue;
-      if (!api.rect(boundsValue, bounds)) continue;
+      if (!boundsValue || !api.rect(boundsValue, bounds)) continue;
       out.push({
         layer: Number(layer[0] ?? 0),
         owner: owner.toString("utf8").split("\0")[0] ?? "",
@@ -157,7 +159,9 @@ export function listWindows(): ListedWindow[] | null {
 /**
  * One read of the window list, as an answer for any strip: whether the menu bar agent hides the
  * menu bar there. A list that cannot be read answers false, which leaves the work area's answer
- * as it was. A read takes well under a millisecond (measured), so it runs inline.
+ * as it was. The read is synchronous on the main process and runs only on events. It is not
+ * bounded: a system call that hangs would hang it, and a read took 58 ms at worst with 604
+ * windows open (docs/glance.md, "Hidden"), which is a measurement, not a maximum.
  */
 export function menuBarShields(): (strip: Strip) => boolean {
   const windows = listWindows();

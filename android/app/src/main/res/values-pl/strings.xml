@@ -3862,7 +3862,9 @@
     <string name="keptEndedReasonAssessedUnknown">inny członek załogi nie zdołał wykazać, że poprawka zachowała zatwierdzoną pracę</string>
     <string name="keptEndedReasonDeclared">członek załogi tej zmiany zgłosił, że poprawka zmieniła zatwierdzoną pracę</string>
     <string name="keptEvidence">Nie można jeszcze scalić: członek załogi nie potrafił stwierdzić, czy ostatnia zmiana zachowała zatwierdzoną przez ciebie pracę, więc sprawdza to inny członek załogi. Twoje scalenie jest zachowane i zostanie wykonane, jeśli to sprawdzenie wykaże, że praca nadal jest tym, co zatwierdzono.</string>
+    <string name="keptExactOffer">Nie można jeszcze scalić: %1$s. Ta zgoda obejmuje tylko sprawdzoną wersję. Sprawdź każdą nową wersję i przedstaw ją do zatwierdzenia.</string>
     <string name="keptGuidance">Nie można jeszcze scalić: członek załogi nie powiedział jeszcze, czy twoje nowsze słowa zmieniają zatwierdzoną przez ciebie pracę. Twoje scalenie jest zachowane i zostanie wykonane, gdy powie, że nie zmieniają.</string>
+    <string name="keptHoldWithChecks">%2$s, a ponadto %1$s</string>
     <string name="keptHostQueue">Oczekiwanie na kolejkę scalania: serwis %1$s przyjął tę wersję do kolejki scalania twojego projektu. Twoje scalenie jest zachowane. Serwis %1$s scali ją, gdy kontrole kolejki będą zaliczone.</string>
     <string name="keptHostRemoved">Nie można jeszcze scalić: serwis %1$s usunął tę wersję z kolejki scalania twojego projektu bez scalenia. Twoje scalenie jest zachowane. Poprawiona wersja od członka załogi trafi do kolejki ponownie.</string>
     <string name="keptOpenWork">Nie można jeszcze scalić: %1$s. Twoje scalenie jest zachowane i zostanie wykonane, gdy ta praca zostanie zamknięta.</string>
@@ -3880,6 +3882,7 @@
     <string name="keptQuestions">Nie można jeszcze scalić: recenzja nadal czeka na twoją odpowiedź. Twoje scalenie jest zachowane i zostanie wykonane, gdy na nią odpowiesz.</string>
     <string name="keptQueueOwn">Oczekiwanie na kontrolę pakietu: ta wersja zostanie scalona razem z innymi zatwierdzonymi przez ciebie zmianami jako jeden zbiorczy pull request. Twoje scalenie jest zachowane. Aplikacja scali pakiet, gdy jego kontrole będą zaliczone.</string>
     <string name="keptRefused">Nie można jeszcze scalić: serwis %1$s odmówił scalenia. Twoje scalenie jest zachowane i zostanie wykonane ponownie, gdy członek załogi usunie przyczynę.</string>
+    <string name="keptRefusedWhy">scalenie nie nastąpiło</string>
     <string name="keptRepair">Nie można jeszcze scalić: zmiana została zmodyfikowana po zatwierdzonej przez ciebie karcie. Twoje scalenie jest zachowane i zostanie wykonane, gdy członek załogi wykaże, że praca nadal jest tym, co zatwierdzono.</string>
     <string name="keptRepairBuilderBack">Rozmowa członka załogi tej zmiany została wznowiona ze względu na twoje słowa.</string>
     <string name="keptRepairOpenedBuilder">Gdy twoja zatwierdzona zmiana czekała na scalenie, potrzebna była poprawka, więc zaczęła się nad nią nowa rozmowa członka załogi na poziomie, na którym pracował jej członek załogi.</string>

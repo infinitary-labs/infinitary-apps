@@ -1565,6 +1565,7 @@ Reading the same pull request again keeps the requirement, even after older revi
 Both a named-review card and a saved-story card for the selected batch keep that requirement; an older ordinary card cannot approve it.
 Showing identical card content again keeps the original review binding, not a different review of the same commit.
 A moved head needs a new explicit request and a new merge-card approval at the newly checked head, not a repair under the previous approval.
+The task’s Activity and repair guidance tell the crew to check and offer the new version, not wait for the old approval to merge it.
 On approval,
 the app rereads the same pull request and checks,
 reads the repository settings and the rules for the reviewed target branch,

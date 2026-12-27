@@ -3151,7 +3151,9 @@
 "keptEndedReasonAssessedUnknown" = "một thủy thủ khác không thể cho thấy bản sửa giữ nguyên công việc đã phê duyệt";
 "keptEndedReasonDeclared" = "thủy thủ cho biết bản sửa đã thay đổi công việc đã phê duyệt";
 "keptEvidence" = "Chưa thể gộp: thủy thủ chưa thể xác định thay đổi gần nhất có giữ nguyên công việc bạn đã phê duyệt hay không, nên một thủy thủ khác đang kiểm tra. Lệnh gộp của bạn được giữ lại và sẽ chạy nếu kiểm tra xác nhận công việc vẫn đúng như bạn đã phê duyệt.";
+"keptExactOffer" = "Chưa thể hợp nhất: %1$@. Phê duyệt này chỉ áp dụng cho phiên bản đã kiểm tra. Kiểm tra mọi phiên bản mới và đưa ra lại để phê duyệt.";
 "keptGuidance" = "Chưa thể gộp: thủy thủ chưa cho biết các lời mới hơn của bạn có làm thay đổi công việc bạn đã phê duyệt hay không. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi thủy thủ xác nhận là không.";
+"keptHoldWithChecks" = "%2$@, và %1$@";
 "keptHostQueue" = "Đang chờ hàng chờ gộp: %1$@ đã đưa phiên bản này vào hàng chờ gộp của dự án bạn. Lệnh gộp của bạn được giữ lại. %1$@ sẽ gộp sau khi các kiểm tra của hàng chờ đạt.";
 "keptHostRemoved" = "Chưa thể gộp: %1$@ đã gỡ phiên bản này khỏi hàng chờ gộp của dự án bạn mà chưa gộp. Lệnh gộp của bạn được giữ lại. Phiên bản đã sửa từ thủy thủ sẽ được đưa lại vào hàng chờ.";
 "keptOpenWork" = "Chưa thể gộp: %1$@. Lệnh gộp của bạn được giữ lại và sẽ chạy khi công việc đó đóng.";
@@ -3163,6 +3165,7 @@
 "keptQuestions" = "Chưa thể gộp: lượt rà soát vẫn đang chờ câu trả lời của bạn. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi bạn trả lời.";
 "keptQueueOwn" = "Đang chờ kiểm tra lô: phiên bản này sẽ gộp cùng các thay đổi đã phê duyệt khác của bạn thành một pull request theo lô. Lệnh gộp của bạn được giữ lại. Ứng dụng sẽ gộp lô sau khi các kiểm tra đạt.";
 "keptRefused" = "Chưa thể gộp: %1$@ đã từ chối. Lệnh gộp của bạn được giữ lại và sẽ chạy lại khi thủy thủ đã khắc phục nguyên nhân.";
+"keptRefusedWhy" = "quá trình hợp nhất chưa diễn ra";
 "keptRepair" = "Chưa thể gộp: công việc đã thay đổi sau thẻ bạn phê duyệt. Lệnh gộp của bạn được giữ lại và sẽ chạy khi thủy thủ chứng minh công việc vẫn đúng như bạn đã phê duyệt.";
 "keptRepairBuilderBack" = "Cuộc trò chuyện riêng của thủy thủ đã bắt đầu lại để nhận lời của bạn.";
 "keptRepairOpenedBuilder" = "Cần sửa trong lúc thay đổi bạn đã duyệt chờ gộp, nên một cuộc trò chuyện mới với thủy thủ đã bắt đầu ở mức mà thủy thủ của nó từng làm.";

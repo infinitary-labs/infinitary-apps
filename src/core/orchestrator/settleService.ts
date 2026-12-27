@@ -1492,6 +1492,7 @@ export class SettleService {
           this.host.tasks.get(taskId)?.delivery?.pullReview,
           result.refusal,
           result.asked,
+          Boolean(offerHead(standingAuthorization(this.host.tasks.get(taskId)?.delivery))),
         ),
       );
     return result;

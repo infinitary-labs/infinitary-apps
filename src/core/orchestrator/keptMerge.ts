@@ -118,6 +118,7 @@ export class KeptMerge {
               this.host.tasks.get(taskId)?.delivery?.pullReview,
               undefined,
               result.asked,
+              Boolean(offerHead(approved)),
             ),
           );
         }
@@ -270,6 +271,9 @@ export class KeptMerge {
               placeOf(this.host.repos, record),
               currentCheckStatus(this.host.tasks.get(taskId)?.delivery),
               this.host.tasks.get(taskId)?.delivery?.pullReview,
+              undefined,
+              undefined,
+              Boolean(offerHead(authorization)),
             ),
           },
           checked.wait,
@@ -382,6 +386,7 @@ export class KeptMerge {
         record?.delivery?.pullReview,
         result.refusal,
         result.asked,
+        exactOffer,
       ),
     );
     this.settle.wakeOnSettle(
@@ -391,7 +396,7 @@ export class KeptMerge {
       {
         ...result,
         issuer,
-        text: `${result.text}\n\n${sent ? keptStopSentNote(head, issuer) : keptNote(issuer, wait, head, place, currentCheckStatus(record?.delivery), this.approvals.batchWarning(taskId, wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(record?.delivery)), exactOffer)}`,
+        text: `${result.text}\n\n${sent ? keptStopSentNote(head, issuer, exactOffer) : keptNote(issuer, wait, head, place, currentCheckStatus(record?.delivery), this.approvals.batchWarning(taskId, wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(record?.delivery)), exactOffer)}`,
       },
       [],
       issuer === "captain",

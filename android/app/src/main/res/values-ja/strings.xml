@@ -3508,7 +3508,9 @@
     <string name="keptEndedReasonAssessedUnknown">別の乗組員が、修正で承認済みの作業が保たれたことを確認できませんでした</string>
     <string name="keptEndedReasonDeclared">担当の乗組員が、修正で承認済みの作業が変わったと伝えました</string>
     <string name="keptEvidence">まだマージできません：最後の変更で承認した作業が保たれたかを担当の乗組員が判断できなかったため、別の乗組員が確認しています。マージの承認はそのまま残り、その確認で作業が承認時のままとわかれば実行されます。</string>
+    <string name="keptExactOffer">まだマージできません：%1$s。この承認が有効なのはチェック済みのバージョンだけです。新しいバージョンはチェックして、改めて承認を求めてください。</string>
     <string name="keptGuidance">まだマージできません：あなたの新しい言葉で承認した作業が変わるかどうか、担当の乗組員がまだ答えていません。マージの承認はそのまま残り、変わらないと答えたら実行されます。</string>
+    <string name="keptHoldWithChecks">%2$s。さらに、%1$s</string>
     <string name="keptHostQueue">マージキュー待ち：%1$s がこのバージョンをプロジェクトのマージキューに入れました。マージの承認はそのまま残ります。キューのチェックに合格すると、%1$s がマージします。</string>
     <string name="keptHostRemoved">まだマージできません：%1$s がこのバージョンをマージせずに、プロジェクトのマージキューから外しました。マージの承認はそのまま残ります。担当の乗組員が直したバージョンは、改めてキューに入ります。</string>
     <string name="keptOpenWork">まだマージできません：%1$s。マージの承認はそのまま残り、その作業が終了したら実行されます。</string>
@@ -3523,6 +3525,7 @@
     <string name="keptQuestions">まだマージできません：レビューがあなたの回答を待っています。マージの承認はそのまま残り、回答すると実行されます。</string>
     <string name="keptQueueOwn">一括チェック待ち：このバージョンは、承認済みの他の変更と一緒に、1つの一括プルリクエストとしてマージされます。マージの承認はそのまま残ります。チェックに合格すると、アプリが一括プルリクエストをマージします。</string>
     <string name="keptRefused">まだマージできません：%1$s に拒否されました。マージの承認はそのまま残り、担当の乗組員が原因を直したら改めて実行されます。</string>
+    <string name="keptRefusedWhy">マージは実行されませんでした</string>
     <string name="keptRepair">まだマージできません：承認したカードの後に変更されました。マージの承認はそのまま残り、担当の乗組員が作業は承認時のままだと示したら実行されます。</string>
     <string name="keptRepairBuilderBack">あなたの言葉に応えるため、担当の乗組員自身の会話を再開しました。</string>
     <string name="keptRepairOpenedBuilder">承認済みの変更がマージを待つ間に修正が必要になったため、乗組員の新しい会話を担当の乗組員と同じ段階で始めました。</string>

@@ -3274,7 +3274,9 @@ public enum PhoneMessages {
     public static func `keptEndedReasonAssessedUnknown`() -> String { PhoneWords.format("keptEndedReasonAssessedUnknown", []) }
     public static func `keptEndedReasonDeclared`() -> String { PhoneWords.format("keptEndedReasonDeclared", []) }
     public static func `keptEvidence`() -> String { PhoneWords.format("keptEvidence", []) }
+    public static func `keptExactOffer`(`reason`: String) -> String { PhoneWords.format("keptExactOffer", [`reason`]) }
     public static func `keptGuidance`() -> String { PhoneWords.format("keptGuidance", []) }
+    public static func `keptHoldWithChecks`(`checks`: String, `hold`: String) -> String { PhoneWords.format("keptHoldWithChecks", [`checks`, `hold`]) }
     public static func `keptHostQueue`(`place`: String) -> String { PhoneWords.format("keptHostQueue", [`place`]) }
     public static func `keptHostRemoved`(`place`: String) -> String { PhoneWords.format("keptHostRemoved", [`place`]) }
     public static func `keptOpenWork`(`hold`: String) -> String { PhoneWords.format("keptOpenWork", [`hold`]) }
@@ -3287,6 +3289,7 @@ public enum PhoneMessages {
     public static func `keptQuestions`() -> String { PhoneWords.format("keptQuestions", []) }
     public static func `keptQueueOwn`() -> String { PhoneWords.format("keptQueueOwn", []) }
     public static func `keptRefused`(`place`: String) -> String { PhoneWords.format("keptRefused", [`place`]) }
+    public static func `keptRefusedWhy`() -> String { PhoneWords.format("keptRefusedWhy", []) }
     public static func `keptRepair`() -> String { PhoneWords.format("keptRepair", []) }
     public static func `keptRepairBuilderBack`() -> String { PhoneWords.format("keptRepairBuilderBack", []) }
     public static func `keptRepairOpenedBuilder`() -> String { PhoneWords.format("keptRepairOpenedBuilder", []) }
@@ -14168,7 +14171,9 @@ extension PhoneWords {
         "keptEndedReasonAssessedUnknown": [],
         "keptEndedReasonDeclared": [],
         "keptEvidence": [],
+        "keptExactOffer": ["reason"],
         "keptGuidance": [],
+        "keptHoldWithChecks": ["checks", "hold"],
         "keptHostQueue": ["place"],
         "keptHostRemoved": ["place"],
         "keptOpenWork": ["hold"],
@@ -14181,6 +14186,7 @@ extension PhoneWords {
         "keptQuestions": [],
         "keptQueueOwn": [],
         "keptRefused": ["place"],
+        "keptRefusedWhy": [],
         "keptRepair": [],
         "keptRepairBuilderBack": [],
         "keptRepairOpenedBuilder": [],

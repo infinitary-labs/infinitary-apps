@@ -3151,7 +3151,9 @@
 "keptEndedReasonAssessedUnknown" = "jiný člen posádky nedokázal ukázat, že oprava zachovala schválenou práci";
 "keptEndedReasonDeclared" = "člen posádky uvedl, že oprava změnila schválenou práci";
 "keptEvidence" = "Zatím nelze sloučit: člen posádky nedokázal určit, zda jeho poslední úprava zachovala schválenou práci, a proto to kontroluje jiný člen posádky. Vaše sloučení zůstává naplánované a proběhne, pokud tato kontrola zjistí, že práce stále odpovídá tomu, co bylo schváleno.";
+"keptExactOffer" = "Zatím nelze sloučit: %1$@. Toto schválení platí jen pro ověřenou verzi. Každou novou verzi ověřte a nabídněte ke schválení.";
 "keptGuidance" = "Zatím nelze sloučit: člen posádky ještě neuvedl, zda vaše novější zprávy mění schválenou práci. Vaše sloučení zůstává naplánované a proběhne, jakmile uvede, že ji nemění.";
+"keptHoldWithChecks" = "%2$@ a %1$@";
 "keptHostQueue" = "Čeká se na frontu sloučení: %1$@ zařadil tuto verzi do fronty sloučení vašeho projektu. Vaše sloučení zůstává naplánované. %1$@ ji sloučí, jakmile projdou kontroly fronty.";
 "keptHostRemoved" = "Zatím nelze sloučit: %1$@ odebral tuto verzi z fronty sloučení vašeho projektu, aniž by ji sloučil. Vaše sloučení zůstává naplánované. Opravená verze od člena posádky půjde do fronty znovu.";
 "keptOpenWork" = "Zatím nelze sloučit: %1$@. Vaše sloučení zůstává naplánované a proběhne, jakmile se tato práce uzavře.";
@@ -3163,6 +3165,7 @@
 "keptQuestions" = "Zatím nelze sloučit: posouzení stále čeká na vaši odpověď. Vaše sloučení zůstává naplánované a proběhne, jakmile odpovíte.";
 "keptQueueOwn" = "Čeká se na kontrolu dávky: tato verze se sloučí s vašimi dalšími schválenými změnami jako jeden hromadný pull request. Vaše sloučení zůstává naplánované. Aplikace dávku sloučí, jakmile projdou její kontroly.";
 "keptRefused" = "Zatím nelze sloučit: %1$@ sloučení odmítl. Vaše sloučení zůstává naplánované a proběhne znovu, jakmile člen posádky odstraní příčinu.";
+"keptRefusedWhy" = "sloučení neproběhlo";
 "keptRepair" = "Zatím nelze sloučit: práce se po schválení karty změnila. Vaše sloučení zůstává naplánované a proběhne, jakmile člen posádky ukáže, že práce stále odpovídá tomu, co bylo schváleno.";
 "keptRepairBuilderBack" = "Vlastní konverzace jeho člena posádky se kvůli vašim zprávám znovu spustila.";
 "keptRepairOpenedBuilder" = "Zatímco vaše schválená změna čekala na sloučení, byla potřeba oprava, takže se na ní spustila nová konverzace člena posádky na úrovni, na které pracoval její člen posádky.";

@@ -3151,7 +3151,9 @@
 "keptEndedReasonAssessedUnknown" = "un autre équipier n’a pas pu montrer que la correction préservait le travail approuvé";
 "keptEndedReasonDeclared" = "son équipier a dit que sa correction avait changé le travail approuvé";
 "keptEvidence" = "Fusion impossible pour l’instant : son équipier n’a pas pu dire si sa dernière modification préservait le travail que vous avez approuvé, alors un autre équipier vérifie. Votre fusion est conservée et s’exécutera si cette vérification confirme que le travail est toujours celui que vous avez approuvé.";
+"keptExactOffer" = "Impossible de fusionner pour le moment : %1$@. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.";
 "keptGuidance" = "Fusion impossible pour l’instant : son équipier n’a pas dit si vos derniers mots changent le travail que vous avez approuvé. Votre fusion est conservée et s’exécutera dès qu’il aura dit que non.";
+"keptHoldWithChecks" = "%2$@, et %1$@";
 "keptHostQueue" = "En attente de la file de fusion : %1$@ a placé cette version dans la file de fusion de votre projet. Votre fusion est conservée. %1$@ la fusionnera une fois les vérifications de la file réussies.";
 "keptHostRemoved" = "Fusion impossible pour l’instant : %1$@ a retiré cette version de la file de fusion de votre projet sans la fusionner. Votre fusion est conservée. Une version corrigée par son équipier retournera dans la file.";
 "keptOpenWork" = "Fusion impossible pour l’instant : %1$@. Votre fusion est conservée et s’exécutera dès que ce travail sera terminé.";
@@ -3163,6 +3165,7 @@
 "keptQuestions" = "Fusion impossible pour l’instant : la revue attend encore votre réponse. Votre fusion est conservée et s’exécutera dès que vous aurez répondu.";
 "keptQueueOwn" = "En attente de la vérification groupée : cette version est fusionnée avec vos autres modifications approuvées, en une seule demande de tirage groupée. Votre fusion est conservée. L’app fusionne le lot une fois ses vérifications réussies.";
 "keptRefused" = "Fusion impossible pour l’instant : %1$@ l’a refusée. Votre fusion est conservée et s’exécutera de nouveau dès que son équipier aura corrigé la cause.";
+"keptRefusedWhy" = "la fusion n’a pas eu lieu";
 "keptRepair" = "Fusion impossible pour l’instant : elle a changé après la carte que vous avez approuvée. Votre fusion est conservée et s’exécutera dès que son équipier aura montré que le travail est toujours celui que vous avez approuvé.";
 "keptRepairBuilderBack" = "La conversation de son propre équipier a repris pour vos mots.";
 "keptRepairOpenedBuilder" = "Une correction était nécessaire pendant que votre modification approuvée attendait sa fusion, une nouvelle conversation d’équipier a donc commencé au niveau où travaillait son équipier.";

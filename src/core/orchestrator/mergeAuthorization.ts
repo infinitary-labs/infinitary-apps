@@ -1530,8 +1530,9 @@ export function keptFeedLine(
   review?: KeptPullReview,
   hold?: SettleRefusal,
   asked?: string,
+  exactOffer = false,
 ): string {
-  return englishOf(keptFeedSaid(wait, place, checks, review, hold, asked));
+  return englishOf(keptFeedSaid(wait, place, checks, review, hold, asked, exactOffer));
 }
 
 /**
@@ -1549,17 +1550,25 @@ export function keptFeedSaid(
   review?: KeptPullReview,
   hold?: SettleRefusal,
   asked?: string,
+  exactOffer = false,
 ): Said {
   const where = { place: place || saidPart("projectsHost") };
+  const checkedOnly = (reason: SaidPart) => said("keptExactOffer", { reason });
+  const checkHold = () =>
+    saidPart(checks === "red" ? "settleHoldChecksFailed" : "settleHoldChecksUnfinished");
   switch (wait) {
     case "conflict":
-      return said("keptConflict");
+      return exactOffer ? checkedOnly(saidPart("settleHoldHostConflict")) : said("keptConflict");
     case "repair":
-      return said("keptRepair");
+      return exactOffer ? checkedOnly(saidPart("settleHoldMoved")) : said("keptRepair");
     case "evidence":
       return said("keptEvidence");
     case "checks":
-      return checks === "red" ? said("keptChecksFailed") : said("keptChecks");
+      return exactOffer
+        ? checkedOnly(checkHold())
+        : checks === "red"
+          ? said("keptChecksFailed")
+          : said("keptChecks");
     case "protected":
       return said("keptProtected", where);
     case "review": {
@@ -1577,7 +1586,7 @@ export function keptFeedSaid(
     case "sign-in":
       return said("keptSignIn", where);
     case "refused":
-      return said("keptRefused", where);
+      return exactOffer ? checkedOnly(saidPart("keptRefusedWhy")) : said("keptRefused", where);
     case "guidance":
       return said("keptGuidance");
     case "queue":
@@ -1596,6 +1605,8 @@ export function keptFeedSaid(
       return said("keptAllowance");
     case "open-work": {
       const held = { hold: openWorkPart(hold) };
+      if (exactOffer && (checks === "red" || checks === "pending"))
+        return checkedOnly(saidPart("keptHoldWithChecks", { ...held, checks: checkHold() }));
       if (checks === "red") return said("keptOpenWorkChecksFailed", held);
       if (checks === "pending") return said("keptOpenWorkChecks", held);
       return said("keptOpenWork", held);
@@ -1658,15 +1669,15 @@ export function keptNote(
   guidance: GuidanceHold = {},
   exactOffer = false,
 ): string {
-  const kept = KEPT_APPROVAL_WORDS[issuer];
   // i18n-exempt: repair guidance served to the model
   const pinned = issuer === "direction" || exactOffer;
+  const kept = keptApprovalWords(issuer, head, exactOffer);
   const declare = pinned
     ? NEW_MERGE_OFFER
     : `When the crewmate pushes a new version - brought up to date, or a fix for what stopped the merge - it declares the repair with check_change conflictRepair from ${head}: impact none keeps the approval; changed-work ends it and it puts up a new merge card, ${CHANGED_CARD_DECIDER}`;
   // i18n-exempt: the first mate reads the repair instructions at this version
   if (pinned && isRepairStop(wait))
-    return `The merge approval stays with ${head}. The crewmate reads what stopped it and fixes it if needed. ${NEW_MERGE_OFFER}`;
+    return `${keptApprovalWords(issuer, head, true)} The crewmate reads what stopped it and fixes it if needed. ${NEW_MERGE_OFFER}`;
   // i18n-exempt: the first mate reads the red-check recovery instruction
   if (pinned && wait === "checks" && checks === "red")
     return `${kept} The checks failed for ${head}. Diagnose them; when only the captain can pass the hold, return this task to asking first. ${NEW_MERGE_OFFER}`;
@@ -1769,8 +1780,22 @@ export function isRepairStop(wait: MergeWait): wait is RepairStop {
   return wait === "conflict" || wait === "repair" || wait === "host-removed";
 }
 
-/** What the first mate is told of a repair stop the host already sent the crewmate. */
-export function keptStopSentNote(head: string, issuer: MergeAuthorization["issuer"]): string {
+function keptApprovalWords(
+  issuer: MergeAuthorization["issuer"],
+  head: string,
+  exactOffer: boolean,
+): string {
   // i18n-exempt: served to the first mate, never shown to a person
-  return `${KEPT_APPROVAL_WORDS[issuer]} The host sent this stop at ${head} to the task's own crewmate as a repair: when the builder's conversation has ended while the approval waited, the repair opens in a fresh conversation on the same task. Nothing is needed from you: steer nothing about it unless the crewmate asks.`;
+  return exactOffer ? `The merge approval stays with ${head}.` : KEPT_APPROVAL_WORDS[issuer];
+}
+
+/** What the first mate is told of a repair stop the host already sent the crewmate. */
+export function keptStopSentNote(
+  head: string,
+  issuer: MergeAuthorization["issuer"],
+  exactOffer = false,
+): string {
+  const pinned = issuer === "direction" || exactOffer;
+  // i18n-exempt: served to the first mate, never shown to a person
+  return `${keptApprovalWords(issuer, head, exactOffer)} The host sent this stop at ${head} to the task's own crewmate as a repair: when the builder's conversation has ended while the approval waited, the repair opens in a fresh conversation on the same task.${pinned ? ` ${NEW_MERGE_OFFER}` : ""} Nothing is needed from you: steer nothing about it unless the crewmate asks.`;
 }

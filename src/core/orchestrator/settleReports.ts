@@ -14,8 +14,8 @@ import { CLOSE_EVENT_KIND } from "../tasks/taskCloses";
 import { captainMergeCard } from "../tasks/taskDeliveries";
 import { SETTLE_FOLD } from "../tasks/taskFeed";
 import { TaskService } from "../tasks/taskService";
-import { keptFeedSaid, openWorkPart } from "./mergeAuthorization";
-import type { MergeIssuer } from "./mergeIssuerWords";
+import { keptFeedSaid, openWorkPart, standingAuthorization } from "./mergeAuthorization";
+import { type MergeIssuer, offerHead } from "./mergeIssuerWords";
 import { localConflictFills } from "./settleCardFacts";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { MergeActor } from "./settleRefusals";
@@ -171,6 +171,7 @@ export class SettleReports {
           record?.delivery?.pullReview,
           result.refusal,
           result.asked,
+          Boolean(offerHead(standingAuthorization(record?.delivery))),
         ),
       );
     // Contention settled nothing: the attempt that owns the task says what became of it.

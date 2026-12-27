@@ -3151,7 +3151,9 @@
 "keptEndedReasonAssessedUnknown" = "another crewmate could not show that its fix kept the approved work";
 "keptEndedReasonDeclared" = "its crewmate said its fix changed the approved work";
 "keptEvidence" = "Cannot merge yet: its crewmate could not tell whether its last change kept the work you approved, so another crewmate is checking. Your merge is kept and runs if that check finds the work is still what you approved.";
+"keptExactOffer" = "Cannot merge yet: %1$@. This approval covers only the checked version. Check and offer any new version for approval.";
 "keptGuidance" = "Cannot merge yet: its crewmate has not said whether your newer words change the work you approved. Your merge is kept and runs once it says they do not.";
+"keptHoldWithChecks" = "%2$@, and %1$@";
 "keptHostQueue" = "Waiting for the merge queue: %1$@ took this version into your project's merge queue. Your merge is kept. %1$@ merges it after the queue's checks pass.";
 "keptHostRemoved" = "Cannot merge yet: %1$@ removed this version from your project's merge queue without merging it. Your merge is kept. A fixed version from its crewmate goes to the queue again.";
 "keptOpenWork" = "Cannot merge yet: %1$@. Your merge is kept and runs once that work closes.";
@@ -3163,6 +3165,7 @@
 "keptQuestions" = "Cannot merge yet: the review is still waiting for your answer. Your merge is kept and runs once you answer it.";
 "keptQueueOwn" = "Waiting for the batch check: this version merges with your other approved changes, as one batch pull request. Your merge is kept. The app merges the batch after its checks pass.";
 "keptRefused" = "Cannot merge yet: %1$@ refused it. Your merge is kept and runs again once its crewmate has fixed the cause.";
+"keptRefusedWhy" = "the merge did not run";
 "keptRepair" = "Cannot merge yet: it changed after the card you approved. Your merge is kept and runs once its crewmate shows the work is still what you approved.";
 "keptRepairBuilderBack" = "Its crewmate's own conversation started again for your words.";
 "keptRepairOpenedBuilder" = "A fix was needed while your approved change waited to merge, so a new crewmate conversation started on it at the level its crewmate worked at.";

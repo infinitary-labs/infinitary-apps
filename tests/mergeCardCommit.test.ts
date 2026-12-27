@@ -9,6 +9,8 @@ import { type TaskAsks, toolCallbacks } from "../src/core/helper/toolCallbacks";
 import { type ChangeDelivery, createChangeDelivery } from "../src/core/orchestrator/changeDelivery";
 import { ChangePresentations } from "../src/core/orchestrator/changePresentations";
 import type { MergeGuard } from "../src/core/orchestrator/mergeOutcome";
+import { TaskProtocol } from "../src/core/tasks/taskProtocol";
+import { TaskTimeline } from "../src/core/tasks/taskTimeline";
 import { type GitHubStub, startGitHubStub } from "./e2e/githubStub";
 import {
   completionBody,
@@ -337,6 +339,24 @@ describe("the merge card for a repository-managed release batch", () => {
       shown,
       readyCard,
       record: () => crew.tasks.get(id),
+      activity() {
+        const records = new TaskProtocol({
+          tasks: crew.tasks,
+          repos: crew.repos,
+          cards: { listOpen: crew.cards, snapshot: crew.cards },
+          broadcastEvent: () => {},
+          emit: () => {},
+          timeline: new TaskTimeline({ tasks: crew.tasks }),
+        });
+        try {
+          return records
+            .detail(id)
+            .activityLog.filter((row) => row.kind === "note")
+            .map((row) => row.text);
+        } finally {
+          records.dispose();
+        }
+      },
       supervisor: crew.supervisor,
       setAutonomy(autonomy: boolean) {
         const before = crew.tasks.policiesOf(crew.tasks.get(id));
@@ -388,6 +408,13 @@ describe("the merge card for a repository-managed release batch", () => {
     expect(outcome).toContain("Check the new version and offer it again");
     expect(outcome).not.toContain("conflictRepair");
     expect(outcome).not.toContain("do not ask the captain to merge again");
+    const activity = crew.activity().join("\n");
+    expect(activity).toContain(
+      "Cannot merge yet: it changed after the version you approved. This approval covers only the checked version. Check and offer any new version for approval.",
+    );
+    expect(activity).not.toContain(
+      "runs once its crewmate shows the work is still what you approved",
+    );
     const repair = await crew.check({
       conflictRepair: {
         fromHead: HEAD,
@@ -463,6 +490,21 @@ describe("the merge card for a repository-managed release batch", () => {
       else expect(refused).toBeUndefined();
     },
   );
+
+  it("keeps ordinary moved-approval guidance in Activity", async () => {
+    const batch = await onBatch();
+    const crew = await onCard(batch);
+    await crew.check({ pull: PULL });
+    const click = await crew.card("named");
+    const requestMerge = vi.spyOn(crew.supervisor.settling.kept, "requestMerge");
+    batch.setHead(LATER);
+    click();
+    await requestMerge.mock.results[0]?.value;
+    expect(crew.activity().join("\n")).toContain(
+      "Your merge is kept and runs once its crewmate shows the work is still what you approved",
+    );
+    expect(batch.sent).toEqual([]);
+  });
 
   it("keeps the review originally offered when showing the same saved story again", async () => {
     const batch = await onBatch();

@@ -4,6 +4,7 @@ import type { CrewCore } from "./crewCore";
 import type { MoveTarget, TaskRuntime } from "./crewRuntime";
 import type { CrewmateRestart, CrewmateSpec } from "./crewSession";
 import { candidateHead, standingAuthorization } from "./mergeAuthorization";
+import { offerHead } from "./mergeIssuerWords";
 import {
   type ConversationLane,
   type ConversationLevel,
@@ -171,7 +172,7 @@ export async function prepareLaneOpen(
         from,
         changed: "repair",
         ...(standing ? { issuer: standing.issuer } : {}),
-        ...(standing?.questionHead ? { exactOffer: true as const } : {}),
+        ...(offerHead(standing) ? { exactOffer: true as const } : {}),
         level: choice.level,
         ...(head ? { head } : {}),
         at: core.now(),

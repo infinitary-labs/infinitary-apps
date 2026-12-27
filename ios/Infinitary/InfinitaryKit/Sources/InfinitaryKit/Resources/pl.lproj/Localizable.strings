@@ -3151,7 +3151,9 @@
 "keptEndedReasonAssessedUnknown" = "inny członek załogi nie zdołał wykazać, że poprawka zachowała zatwierdzoną pracę";
 "keptEndedReasonDeclared" = "członek załogi tej zmiany zgłosił, że poprawka zmieniła zatwierdzoną pracę";
 "keptEvidence" = "Nie można jeszcze scalić: członek załogi nie potrafił stwierdzić, czy ostatnia zmiana zachowała zatwierdzoną przez ciebie pracę, więc sprawdza to inny członek załogi. Twoje scalenie jest zachowane i zostanie wykonane, jeśli to sprawdzenie wykaże, że praca nadal jest tym, co zatwierdzono.";
+"keptExactOffer" = "Nie można jeszcze scalić: %1$@. Ta zgoda obejmuje tylko sprawdzoną wersję. Sprawdź każdą nową wersję i przedstaw ją do zatwierdzenia.";
 "keptGuidance" = "Nie można jeszcze scalić: członek załogi nie powiedział jeszcze, czy twoje nowsze słowa zmieniają zatwierdzoną przez ciebie pracę. Twoje scalenie jest zachowane i zostanie wykonane, gdy powie, że nie zmieniają.";
+"keptHoldWithChecks" = "%2$@, a ponadto %1$@";
 "keptHostQueue" = "Oczekiwanie na kolejkę scalania: serwis %1$@ przyjął tę wersję do kolejki scalania twojego projektu. Twoje scalenie jest zachowane. Serwis %1$@ scali ją, gdy kontrole kolejki będą zaliczone.";
 "keptHostRemoved" = "Nie można jeszcze scalić: serwis %1$@ usunął tę wersję z kolejki scalania twojego projektu bez scalenia. Twoje scalenie jest zachowane. Poprawiona wersja od członka załogi trafi do kolejki ponownie.";
 "keptOpenWork" = "Nie można jeszcze scalić: %1$@. Twoje scalenie jest zachowane i zostanie wykonane, gdy ta praca zostanie zamknięta.";
@@ -3163,6 +3165,7 @@
 "keptQuestions" = "Nie można jeszcze scalić: recenzja nadal czeka na twoją odpowiedź. Twoje scalenie jest zachowane i zostanie wykonane, gdy na nią odpowiesz.";
 "keptQueueOwn" = "Oczekiwanie na kontrolę pakietu: ta wersja zostanie scalona razem z innymi zatwierdzonymi przez ciebie zmianami jako jeden zbiorczy pull request. Twoje scalenie jest zachowane. Aplikacja scali pakiet, gdy jego kontrole będą zaliczone.";
 "keptRefused" = "Nie można jeszcze scalić: serwis %1$@ odmówił scalenia. Twoje scalenie jest zachowane i zostanie wykonane ponownie, gdy członek załogi usunie przyczynę.";
+"keptRefusedWhy" = "scalenie nie nastąpiło";
 "keptRepair" = "Nie można jeszcze scalić: zmiana została zmodyfikowana po zatwierdzonej przez ciebie karcie. Twoje scalenie jest zachowane i zostanie wykonane, gdy członek załogi wykaże, że praca nadal jest tym, co zatwierdzono.";
 "keptRepairBuilderBack" = "Rozmowa członka załogi tej zmiany została wznowiona ze względu na twoje słowa.";
 "keptRepairOpenedBuilder" = "Gdy twoja zatwierdzona zmiana czekała na scalenie, potrzebna była poprawka, więc zaczęła się nad nią nowa rozmowa członka załogi na poziomie, na którym pracował jej członek załogi.";

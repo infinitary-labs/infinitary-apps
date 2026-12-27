@@ -3508,7 +3508,9 @@
     <string name="keptEndedReasonAssessedUnknown">另一名船员无法证明修复保持了已批准的工作</string>
     <string name="keptEndedReasonDeclared">它的船员说修复改变了已批准的工作</string>
     <string name="keptEvidence">暂时无法合并：它的船员无法判断最后一次改动是否保持了你批准的工作，所以另一名船员正在核查。你的合并已保留，如果核查发现工作仍是你批准的样子，就会执行。</string>
+    <string name="keptExactOffer">暂时无法合并：%1$s。此批准仅适用于已检查的版本。请检查任何新版本并重新提交审批。</string>
     <string name="keptGuidance">暂时无法合并：它的船员还没说明你后来的话是否改变了你批准的工作。你的合并已保留，等它说明没有改变后就会执行。</string>
+    <string name="keptHoldWithChecks">%2$s，而且%1$s</string>
     <string name="keptHostQueue">正在等待合并队列：%1$s 已把这个版本放入你项目的合并队列。你的合并已保留。队列的检查通过后，%1$s 会合并它。</string>
     <string name="keptHostRemoved">暂时无法合并：%1$s 没有合并这个版本，并把它移出了你项目的合并队列。你的合并已保留。它的船员修复后的版本会再次进入队列。</string>
     <string name="keptOpenWork">暂时无法合并：%1$s。你的合并已保留，等那项工作关闭后就会执行。</string>
@@ -3523,6 +3525,7 @@
     <string name="keptQuestions">暂时无法合并：审查还在等你回答。你的合并已保留，你回答后就会执行。</string>
     <string name="keptQueueOwn">正在等待批量检查：这个版本会和你其他已批准的改动一起合并，合成一个批量拉取请求。你的合并已保留。检查通过后，应用会合并这批改动。</string>
     <string name="keptRefused">暂时无法合并：%1$s 拒绝了它。你的合并已保留，等它的船员修复原因后会再次执行。</string>
+    <string name="keptRefusedWhy">合并未执行</string>
     <string name="keptRepair">暂时无法合并：它在你批准的卡片之后又有了改动。你的合并已保留，等它的船员证明这项工作仍是你批准的样子后就会执行。</string>
     <string name="keptRepairBuilderBack">它的船员自己的对话为你的消息重新开始了。</string>
     <string name="keptRepairOpenedBuilder">你批准的变更等待合并时需要修复，所以在它的船员原来工作的级别开始了一段新的船员对话。</string>

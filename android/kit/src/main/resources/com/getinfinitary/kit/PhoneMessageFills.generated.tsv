@@ -3268,7 +3268,9 @@ keptEndedReasonAssessedFailed
 keptEndedReasonAssessedUnknown		
 keptEndedReasonDeclared		
 keptEvidence		
+keptExactOffer	reason	
 keptGuidance		
+keptHoldWithChecks	checks,hold	
 keptHostQueue	place	
 keptHostRemoved	place	
 keptOpenWork	hold	
@@ -3281,6 +3283,7 @@ keptProtected	place
 keptQuestions		
 keptQueueOwn		
 keptRefused	place	
+keptRefusedWhy		
 keptRepair		
 keptRepairBuilderBack		
 keptRepairOpenedBuilder		

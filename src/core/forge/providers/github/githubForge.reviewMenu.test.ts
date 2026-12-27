@@ -96,14 +96,14 @@ describe("GitHubForge's review menu", () => {
           draft: false,
           mergeable: true,
           mergeable_state: "clean",
-          user: { login: "alice" },
+          user: { login: "alice", id: 11 },
           requested_reviewers: [{ login: "johnsonr" }],
         },
       }),
     });
     await expect(forge.pull(23)).resolves.toMatchObject({
       readiness: "clean",
-      author: "alice",
+      author: { id: "11", handle: "alice" },
       requested: ["johnsonr"],
     });
   });

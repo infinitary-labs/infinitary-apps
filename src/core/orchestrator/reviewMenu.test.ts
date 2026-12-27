@@ -27,7 +27,7 @@ const openPull = (extra: Partial<ForgePull> = {}): ForgePull =>
     base: "main",
     branch: "inf/fix-login",
     title: "fix(login): keep the session",
-    author: "alice",
+    author: { id: "11", handle: "alice" },
     readiness: "draft",
     ...extra,
   }) as ForgePull;

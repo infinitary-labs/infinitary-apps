@@ -9037,38 +9037,26 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     }
     return { url, trailing };
   }
-  function listsPrivateSite(sites, hostname) {
-    const host = hostname.toLowerCase().replace(/\.$/, "");
-    if (host.length === 0) return false;
-    return sites.some((site) => site.startsWith(".") ? host.endsWith(site) : host === site);
-  }
-  function isWrittenOutHost(hostname) {
-    const host = hostname.toLowerCase().replace(/\.$/, "");
-    if (host.includes(":") || host.startsWith("[")) return true;
-    const last = host.slice(host.lastIndexOf(".") + 1);
-    return /^[0-9]+$/.test(last) || /^0x[0-9a-f]*$/.test(last);
-  }
-  function isSafeCardHref(value, privateSites2 = []) {
+  function isSafeCardHref(value) {
     try {
       const url = new URL(value);
       if (url.protocol === "https:") return true;
       if (url.protocol === "http:") {
         const host = url.hostname.toLowerCase();
-        if (LOOPBACK_HOSTS.includes(host) || host.endsWith(LOCALHOST_SUFFIX)) return true;
-        return !isWrittenOutHost(host) && listsPrivateSite(privateSites2, host);
+        return LOOPBACK_HOSTS.includes(host) || host.endsWith(LOCALHOST_SUFFIX);
       }
       return false;
     } catch {
       return false;
     }
   }
-  function splitCardBodyUrls(body, max = OPEN_EXTERNAL_HREF_MAX, privateSites2 = []) {
+  function splitCardBodyUrls(body, max = OPEN_EXTERNAL_HREF_MAX) {
     const parts = [];
     let cursor = 0;
     for (const match of body.matchAll(URL_RE)) {
       const start = match.index ?? 0;
       const { url } = trimTrailingUrlPunctuation(match[0]);
-      if (!url || url.length > max || !isSafeCardHref(url, privateSites2)) continue;
+      if (!url || url.length > max || !isSafeCardHref(url)) continue;
       if (start > cursor) {
         parts.push({ type: "text", value: body.slice(cursor, start) });
       }
@@ -11950,8 +11938,7 @@ ${FRAME_TAG_SCRIPT}
     }
     return depth < 0;
   }
-  // The safe opener's rule (linkify's isSafeCardHref, listsPrivateSite and
-  // isWrittenOutHost), and the bridge's length cap: an address either would refuse stays words.
+  // The safe opener's rule (linkify's isSafeCardHref), and the bridge's length cap: an address either would refuse stays words.
   function opens(address) {
     if (address.length > ADDRESS_MAX) return false;
     var url;
@@ -11959,36 +11946,7 @@ ${FRAME_TAG_SCRIPT}
     if (url.protocol === "https:") return true;
     if (url.protocol !== "http:") return false;
     var host = url.hostname.toLowerCase();
-    if (LOOPBACK_HOSTS.indexOf(host) >= 0 || host.slice(-LOCALHOST_SUFFIX.length) === LOCALHOST_SUFFIX) return true;
-    return !writtenOut(host) && listed(host);
-  }
-  function listed(hostname) {
-    var host = hostname.toLowerCase().replace(/\\.$/, "");
-    if (host.length === 0) return false;
-    for (var i = 0; i < addresses.sites.length; i++) {
-      var site = addresses.sites[i];
-      if (site.charAt(0) === "." ? host.slice(-site.length) === site : host === site) return true;
-    }
-    return false;
-  }
-  function writtenOut(hostname) {
-    var host = hostname.toLowerCase().replace(/\\.$/, "");
-    if (host.indexOf(":") >= 0 || host.charAt(0) === "[") return true;
-    var last = host.slice(host.lastIndexOf(".") + 1);
-    return /^[0-9]+$/.test(last) || /^0x[0-9a-f]*$/.test(last);
-  }
-  // Each address the bridge linked that no longer opens goes back to its words; answers whether any did.
-  function unlinkClosed() {
-    if (!document.body) return false;
-    var changed = false;
-    document.querySelectorAll("a[data-inf-address]").forEach(function (link) {
-      if (opens(link.getAttribute("href") || "")) return;
-      var parent = link.parentNode;
-      if (!parent) return;
-      parent.replaceChild(document.createTextNode(link.textContent || ""), link);
-      changed = true;
-    });
-    return changed;
+    return LOOPBACK_HOSTS.indexOf(host) >= 0 || host.slice(-LOCALHOST_SUFFIX.length) === LOCALHOST_SUFFIX;
   }
   // Links the addresses in a text node; answers the text nodes left around them.
   function linkAddresses(node) {
@@ -13910,7 +13868,7 @@ ${FRAME_PRIVATE_FINDER}
   var ADDRESS_MAX = ${FRAME_LINK_HREF_MAX};
   var keys = { known: null, rested: null, quiet: null, lit: null };
   var entries = { known: null };
-  var addresses = { on: false, sites: [] };
+  var addresses = { on: false };
   var caps = { pictures: false, escape: false, expand: false, sound: false, capture: false };
   var held = { element: null, start: null, end: null, direction: null };
   var listen = EventTarget.prototype.addEventListener;
@@ -14195,14 +14153,6 @@ ${FRAME_CAPTURE_SCRIPT}  // A window this page is or made, however deep. A sende
         if (typeof key === "string") { known[key] = true; any = true; }
       });
       keys.known = any ? known : null;
-      rewriteLinks();
-    } else if (data.type === "sites") {
-      addresses.sites = (Array.isArray(data.sites) ? data.sites : []).filter(function (site) { return typeof site === "string"; });
-      if (document.readyState === "loading") return;
-      if (unlinkClosed()) {
-        sizeWatch.takeRecords();
-        keyWatch.takeRecords();
-      }
       rewriteLinks();
     } else if (data.type === "lit") {
       keys.lit = typeof data.key === "string" ? data.key : null;
@@ -14751,7 +14701,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   window.addEventListener("keydown", framePressed, true);
   post({ type: "ready", reuseReads: true });
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-G4ZTSOYxG2vtbSBbZ8ISpdnnJhXV7Lzy+QZzcAbYouY=";
+  const FRAME_BRIDGE_SHA256 = "sha256-7fP+oFxj4UmtsTQ4IMHz5wgVIn3juI9GA9FbpXTTsXY=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -30900,6 +30850,8 @@ ${startersHtml()}`;
     keepCrashHold: literal(true).optional(),
     /** A carry-on move (`MoveAsk.carryOn`), which runs at its turn's end by the same rule. */
     carryOn: literal(true).optional(),
+    /** A move off a refused model (`MoveAsk.offRefused`), which runs at its turn's end by the same rule. */
+    offRefused: literal(true).optional(),
     /** With `carryOn`: the spent allowance it moves off, for its lines. */
     ranOut: spentHoldSchema.optional()
   });
@@ -33317,9 +33269,8 @@ ${startersHtml()}`;
     filingNew: boolean().optional(),
     /**
      * A crew filing waiting in the backlog (docs/task-graph.md, "The quiet
-     * ledger"), derived at read: `unread` while the first mate owes it a
-     * reading, `yours` once it waits for the captain's Start, with the first
-     * mate's verdict when they gave one. Absent on any other row, and from
+     * ledger"), derived at read: `unread` before the first mate's verdict,
+     * `yours` after it, with that verdict. Absent on any other row, and from
      * an older home.
      */
     crewFiling: object({ state: _enum(["unread", "yours"]), verdict: string().optional() }).optional(),
@@ -36095,7 +36046,6 @@ svg { ${pinned} }
   let handedBack;
   let bodyDrawn = false;
   let linked = [];
-  let privateSites = [];
   let rebuiltFor;
   function rebuildAccessibility(element) {
     const was = element.getAttribute("aria-hidden");
@@ -36146,7 +36096,6 @@ svg { ${pinned} }
       send({ type: "keys", pictures: true, escape: false, expand: true, addresses: true, ...input.readOnly || input.expanded ? {} : { sound: true } });
       send({ type: "width", width: input.width });
       send({ type: "text-scale", scale });
-      send({ type: "sites", sites: privateSites });
       if (linked.length > 0) send({ type: "tasks", keys: linked });
       send({ type: "initialize", document: documentID, latePictures: true, ...input.rebuildsAccessibility ? { rebuildAccessibility: true } : {} });
       return;
@@ -36279,7 +36228,7 @@ svg { ${pinned} }
         break;
       // INF-1524: a link opens in the phone's own browser, a draft goes to the message box and a key opens its record.
       case "link":
-        if (pressed() && isSafeCardHref(message.href, privateSites)) void native({ type: "link", href: message.href }).catch(() => {
+        if (pressed() && isSafeCardHref(message.href)) void native({ type: "link", href: message.href }).catch(() => {
         });
         break;
       case "draft":
@@ -36367,7 +36316,6 @@ svg { ${pinned} }
     const worded = app === void 0 ? wordSaidBody(given.body) : { body: app, at: () => 0 };
     const value = worded.body === given.body ? given : { ...given, body: worded.body, ...given.marks ? { marks: given.marks.map(worded.at) } : {} };
     input = value;
-    privateSites = value.privateSites ?? [];
     previewRevision = void 0;
     if (!value.votes) voteInput = void 0;
     scale = textScale(value.textScale);
@@ -36525,11 +36473,6 @@ svg { ${pinned} }
     },
     resync() {
       reads.resync();
-    },
-    // #660: the list changed at the computer; the body links and unlinks its plain http addresses by it.
-    privateSites(sites) {
-      privateSites = sites.filter((site) => typeof site === "string");
-      if (documentID) send({ type: "sites", sites: privateSites });
     },
     // The shared card's counts changed, or first came: the frame draws them beside its options.
     votes(value) {

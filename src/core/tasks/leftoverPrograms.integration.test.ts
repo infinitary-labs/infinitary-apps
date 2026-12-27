@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
 import {
   appendFileSync,
@@ -12,11 +12,12 @@ import {
   realpathSync,
   writeFileSync,
 } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { englishOf, type Said } from "@shared/i18n/said";
 import { LEFTOVERS_DATA_KEY, LET_GO_DATA_KEY, leftoversOf } from "@shared/leftoverPrograms";
-import { describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { buildTaskKeeper } from "../../../scripts/build-load-supervisor";
 import { fakeCrewmate, intentOf, setup } from "../../../tests/helpers/crewHarness";
 import {
   commandShell,
@@ -37,13 +38,16 @@ import {
   shellGroupsOf,
 } from "../placed/shellGroups";
 import type { TaskRecord } from "../storage/taskRecords";
+import { asTaskProgram, keepTaskProgramsThrough, resetTaskKeeper } from "../taskPrograms";
 import { KeptRunning, runKeptJobHere } from "./keptRunning";
 import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE, keepLeftovers } from "./leftBehind";
 import {
   LeftoverPrograms,
   leftBehindHere,
+  letGoShellsOf,
   placedLeftovers,
   sweepLeftovers,
+  sweepLetGo,
 } from "./leftoverPrograms";
 import { legacyStateOf } from "./seedTask";
 import type { TaskService } from "./taskService";
@@ -1456,6 +1460,72 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
       expect(await leftIn(there.other)).toEqual([there.outsider]);
     } finally {
       for (const pid of left) killIfRunning(pid);
+    }
+  });
+});
+
+/**
+ * On Linux every crew program runs under the keeper (docs/helper/leftover-parent.md), so what a
+ * Claude client's command leaves running is the keeper's child, below the app, until the client
+ * exits. The let-go, which comes once the client has exited, still ends it: the computer where
+ * 40 such programs outlived their run was a Linux one (#2830).
+ */
+describe.runIf(process.platform === "linux")("what a command left running under the keeper", () => {
+  beforeAll(async () => {
+    buildTaskKeeper();
+    await keepTaskProgramsThrough({
+      packaged: false,
+      resourcesDir: "",
+      appDir: resolve(__dirname, "../../.."),
+    });
+  });
+  afterAll(resetTaskKeeper);
+
+  // A client as the app starts Claude's (`claudeClientProcess.ts`): it starts each command's
+  // shell in a group of its own and exits once its input ends.
+  const CLIENT = `
+    const shell = require("node:child_process").spawn(
+      "bash", ["-c", "read -t 2 < <(exec sleep 600)"], { detached: true, stdio: "ignore" });
+    process.stdout.write(shell.pid + "\\n");
+    process.stdin.on("end", () => process.exit(0)).resume();
+  `;
+
+  it("ends at the let-go once the client that ran the command has exited", async () => {
+    const taskId = "task-under-keeper";
+    const groups = new ShellGroups();
+    const folder = scratchDir("infinitary-keeper-let-go-");
+    const client = asTaskProgram(process.execPath, ["-e", CLIENT]);
+    expect(client.kept).toBe(true);
+    const child = spawn(client.file, client.args, {
+      cwd: folder,
+      stdio: ["pipe", "pipe", "ignore"],
+    });
+    let leftover: number | undefined;
+    try {
+      const [said] = await once(child.stdout, "data");
+      const command = Number(String(said).trim());
+      expect(await claimShellGroup(groups, taskId, command)).toBe(true);
+      leftover = await vi.waitFor(() => leftBy(command), WAIT);
+      const parent = (await readProcesses())?.find((row) => row.pid === leftover)?.parent;
+      expect(readFileSync(`/proc/${parent}/comm`, "utf8").trim()).toBe("infinitary-keep");
+
+      child.stdin.end();
+      await once(child, "exit");
+      const report = await sweepLetGo({
+        shells: letGoShellsOf(groups, taskId),
+        folders: [folder],
+        graceMs: 2000,
+      });
+
+      expect(report).toEqual({
+        programs: [{ pid: leftover, name: "sleep", outcome: "ended", started: expect.any(String) }],
+        stillRunning: [],
+        holders: "checked",
+      });
+      expect(await leftIn(command)).toEqual([]);
+    } finally {
+      child.kill("SIGKILL");
+      if (leftover !== undefined) killIfRunning(leftover);
     }
   });
 });

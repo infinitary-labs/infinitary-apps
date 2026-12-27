@@ -99769,6 +99769,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Problem: ${problem}`;
   }
+  function feedProblemClientStartShortage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يكن في الحاسوب متسع لتشغيل برنامج فرد الطاقم - حاول مرة أخرى بعد قليل`;
+      case "cs":
+        return `počítač neměl místo ke spuštění programu člena posádky – zkuste to za chvíli znovu`;
+      case "de":
+        return `auf dem Computer war kein Platz, um das Programm des Crewmitglieds zu starten – versuche es gleich erneut`;
+      case "es":
+        return `la computadora no tenía espacio para iniciar el programa del tripulante: inténtalo de nuevo en un momento`;
+      case "fr":
+        return `l’ordinateur n’avait pas la place de lancer le programme de l’équipier – réessayez dans un instant`;
+      case "ja":
+        return `コンピューターに乗組員のプログラムを起動する余裕がありませんでした - 少し待ってからもう一度お試しください`;
+      case "ko":
+        return `컴퓨터에 선원의 프로그램을 시작할 여유가 없었어요. 잠시 후 다시 시도하세요`;
+      case "pl":
+        return `komputer nie miał miejsca, by uruchomić program członka załogi – spróbuj ponownie za chwilę`;
+      case "pt-BR":
+        return `o computador não tinha espaço para iniciar o programa do tripulante - tente de novo em instantes`;
+      case "ru":
+        return `на компьютере не было места, чтобы запустить программу члена экипажа — попробуйте снова чуть позже`;
+      case "vi":
+        return `máy tính không còn chỗ để khởi động chương trình của thủy thủ - hãy thử lại sau ít phút`;
+      case "zh-Hans":
+        return `电脑暂时没有余量启动船员的程序——请稍后重试`;
+      case "zh-Hant":
+        return `電腦暫時沒有餘裕啟動船員的程式，請稍後再試`;
+      case "en-XA":
+        return `[ţĥé çöɱþûţéŕ ĥáð ñö ŕööɱ ţö šţáŕţ ţĥé çŕéŵɱáţé'š þŕöĝŕáɱ - ţŕý áĝáîñ šĥöŕţļý ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the computer had no room to start the crewmate's program - try again shortly‬`;
+    }
+    return `the computer had no room to start the crewmate's program - try again shortly`;
+  }
   function feedProblemFirstMateTold() {
     switch (currentLanguage()) {
       case "ar":
@@ -116515,6 +116550,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `X app`;
   }
+  function keptAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الدمج حاليًا: المهمة تنتظر رصيد باقتك. قرار الدمج محفوظ، ويُنفَّذ بعد أن يعود الرصيد.`;
+      case "cs":
+        return `Zatím nelze sloučit: úkol čeká na limit vašeho tarifu. Vaše sloučení zůstává naplánované a proběhne, jakmile bude limit zpět.`;
+      case "de":
+        return `Noch kein Zusammenführen möglich: Die Aufgabe wartet auf das Kontingent deines Tarifs. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald das Kontingent wieder da ist.`;
+      case "es":
+        return `Todavía no se puede fusionar: la tarea espera la asignación de tu plan. Tu fusión queda pendiente y se hace cuando vuelva la asignación.`;
+      case "fr":
+        return `Fusion impossible pour l’instant : la tâche attend l’allocation de votre forfait. Votre fusion est conservée et s’exécutera dès que l’allocation sera revenue.`;
+      case "ja":
+        return `まだマージできません：タスクはプランの利用枠を待っています。マージの承認はそのまま残り、利用枠が戻ると実行されます。`;
+      case "ko":
+        return `아직 병합할 수 없어요: 작업이 요금제 사용 한도를 기다리고 있어요. 병합 승인은 유지되며, 사용 한도가 돌아오면 병합해요.`;
+      case "pl":
+        return `Nie można jeszcze scalić: zadanie czeka na limit twojego planu. Twoje scalenie jest zachowane i zostanie wykonane, gdy limit wróci.`;
+      case "pt-BR":
+        return `Ainda não é possível mesclar: a tarefa aguarda a franquia do seu plano. Sua mesclagem está guardada e acontece assim que a franquia voltar.`;
+      case "ru":
+        return `Пока нельзя слить: задача ждёт лимита вашего тарифа. Ваше слияние сохранено и выполнится, как только лимит вернётся.`;
+      case "vi":
+        return `Chưa thể gộp: tác vụ đang chờ hạn mức gói của bạn. Lệnh gộp của bạn được giữ lại và sẽ chạy khi hạn mức trở lại.`;
+      case "zh-Hans":
+        return `暂时无法合并：任务在等待你的套餐额度。你的合并已保留，额度恢复后就会执行。`;
+      case "zh-Hant":
+        return `還不能合併：任務在等待你的方案額度。你的合併會保留，額度恢復後就會執行。`;
+      case "en-XA":
+        return `[Çáññöţ ɱéŕĝé ýéţ: ţĥé ţášķ îš ŵáîţîñĝ ƒöŕ ýöûŕ þļáñ'š áļļöŵáñçé. Ýöûŕ ɱéŕĝé îš ķéþţ áñð ŕûñš öñçé ţĥé áļļöŵáñçé îš ƀáçķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot merge yet: the task is waiting for your plan's allowance. Your merge is kept and runs once the allowance is back.‬`;
+    }
+    return `Cannot merge yet: the task is waiting for your plan's allowance. Your merge is kept and runs once the allowance is back.`;
+  }
   function keptChecks() {
     switch (currentLanguage()) {
       case "ar":
@@ -116619,6 +116689,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Cannot merge yet: it conflicts with newer work in the project. Your merge is kept and runs once its crewmate has brought it up to date and its checks pass.‬`;
     }
     return `Cannot merge yet: it conflicts with newer work in the project. Your merge is kept and runs once its crewmate has brought it up to date and its checks pass.`;
+  }
+  function keptContinuation() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الدمج حاليًا: المهمة تنتظر متابعتها المجدولة. قرار الدمج محفوظ، ويُنفَّذ بعد أن تتابع المهمة.`;
+      case "cs":
+        return `Zatím nelze sloučit: úkol čeká na své naplánované pokračování. Vaše sloučení zůstává naplánované a proběhne, jakmile bude úkol pokračovat.`;
+      case "de":
+        return `Noch kein Zusammenführen möglich: Die Aufgabe wartet auf ihre geplante Fortsetzung. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald die Aufgabe weitergeht.`;
+      case "es":
+        return `Todavía no se puede fusionar: la tarea espera su continuación programada. Tu fusión queda pendiente y se hace cuando la tarea continúe.`;
+      case "fr":
+        return `Fusion impossible pour l’instant : la tâche attend sa reprise planifiée. Votre fusion est conservée et s’exécutera dès que la tâche reprendra.`;
+      case "ja":
+        return `まだマージできません：タスクは予定された再開を待っています。マージの承認はそのまま残り、タスクが再開すると実行されます。`;
+      case "ko":
+        return `아직 병합할 수 없어요: 작업이 예약된 재개를 기다리고 있어요. 병합 승인은 유지되며, 작업이 다시 시작되면 병합해요.`;
+      case "pl":
+        return `Nie można jeszcze scalić: zadanie czeka na zaplanowaną kontynuację. Twoje scalenie jest zachowane i zostanie wykonane, gdy zadanie będzie kontynuowane.`;
+      case "pt-BR":
+        return `Ainda não é possível mesclar: a tarefa aguarda sua continuação agendada. Sua mesclagem está guardada e acontece assim que a tarefa continuar.`;
+      case "ru":
+        return `Пока нельзя слить: задача ждёт запланированного продолжения. Ваше слияние сохранено и выполнится, как только задача продолжится.`;
+      case "vi":
+        return `Chưa thể gộp: tác vụ đang chờ lần tiếp tục đã lên lịch. Lệnh gộp của bạn được giữ lại và sẽ chạy khi tác vụ tiếp tục.`;
+      case "zh-Hans":
+        return `暂时无法合并：任务在等待预定的继续运行。你的合并已保留，任务继续后就会执行。`;
+      case "zh-Hant":
+        return `還不能合併：任務在等待排定的繼續執行。你的合併會保留，任務繼續後就會執行。`;
+      case "en-XA":
+        return `[Çáññöţ ɱéŕĝé ýéţ: ţĥé ţášķ îš ŵáîţîñĝ ƒöŕ îţš šçĥéðûļéð çöñţîñûáţîöñ. Ýöûŕ ɱéŕĝé îš ķéþţ áñð ŕûñš öñçé ţĥé ţášķ çöñţîñûéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot merge yet: the task is waiting for its scheduled continuation. Your merge is kept and runs once the task continues.‬`;
+    }
+    return `Cannot merge yet: the task is waiting for its scheduled continuation. Your merge is kept and runs once the task continues.`;
   }
   function keptDecisionQuestion(input) {
     const title = input.title;
@@ -161801,6 +161906,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮the project's dependencies are installed (‬${seconds}‮)‬`;
     }
     return `the project's dependencies are installed (${seconds})`;
+  }
+  function recordNoteCrewDependenciesLeadOut() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُثبَّت تبعيات المشروع: يشير node_modules إلى مجلد خارج نسخة العمل هذه، وكان التثبيت سيغيّره`;
+      case "cs":
+        return `závislosti projektu se nenainstalovaly: node_modules odkazuje na složku mimo tuto pracovní kopii a instalace by ji změnila`;
+      case "de":
+        return `hat die Abhängigkeiten des Projekts nicht installiert: node_modules verweist auf einen Ordner außerhalb dieser Arbeitskopie, den die Installation ändern würde`;
+      case "es":
+        return `no se instalaron las dependencias del proyecto: node_modules enlaza a una carpeta fuera de esta copia de trabajo, y la instalación la modificaría`;
+      case "fr":
+        return `dépendances du projet non installées : node_modules pointe vers un dossier hors de cette copie de travail, que l’installation modifierait`;
+      case "ja":
+        return `プロジェクトの依存関係はインストールしませんでした。node_modules がこの作業コピーの外にあるフォルダへのリンクになっていて、インストールするとそのフォルダが変更されるためです`;
+      case "ko":
+        return `프로젝트의 의존성을 설치하지 않았어요: node_modules가 이 작업 사본 밖의 폴더로 연결되어 있어, 설치하면 그 폴더가 바뀌어요`;
+      case "pl":
+        return `nie zainstalowano zależności projektu: node_modules prowadzi do folderu poza tą kopią roboczą, a instalacja by go zmieniła`;
+      case "pt-BR":
+        return `as dependências do projeto não foram instaladas: node_modules aponta para uma pasta fora desta cópia de trabalho, e a instalação a alteraria`;
+      case "ru":
+        return `зависимости проекта не установлены: node_modules ведёт в папку за пределами этой рабочей копии, и установка изменила бы её`;
+      case "vi":
+        return `chưa cài đặt các gói phụ thuộc của dự án: node_modules liên kết tới một thư mục nằm ngoài bản sao làm việc này, và việc cài đặt sẽ thay đổi thư mục đó`;
+      case "zh-Hans":
+        return `未安装项目的依赖：node_modules 链接到此工作副本之外的文件夹，安装会更改该文件夹`;
+      case "zh-Hant":
+        return `未安裝專案的相依套件：node_modules 連結到此工作副本之外的資料夾，安裝會變更該資料夾`;
+      case "en-XA":
+        return `[ðîð ñöţ îñšţáļļ ţĥé þŕöĵéçţ'š ðéþéñðéñçîéš: ñöðé_ɱöðûļéš ļîñķš ţö á ƒöļðéŕ öûţšîðé ţĥîš ŵöŕķîñĝ çöþý, ŵĥîçĥ ţĥé îñšţáļļ ŵöûļð çĥáñĝé ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮did not install the project's dependencies: node_modules links to a folder outside this working copy, which the install would change‬`;
+    }
+    return `did not install the project's dependencies: node_modules links to a folder outside this working copy, which the install would change`;
   }
   function recordNoteCrewEarlierConversationUnopenable() {
     switch (currentLanguage()) {
@@ -359197,6 +359337,42 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `${name} has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated.`;
   }
+  function viewPillNoControl(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا الحاسوب التحكم في نائب القبطان على ${name}. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على ${name}.`;
+      case "cs":
+        return `Tento počítač nemůže ovládat vašeho prvního důstojníka na počítači ${name}. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači ${name}.`;
+      case "de":
+        return `Dieser Computer kann deinen ersten Offizier auf ${name} nicht steuern. Um ihn von hier zu steuern, schalte auf ${name} unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.`;
+      case "es":
+        return `Esta computadora no puede controlar a tu primer oficial en ${name}. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en ${name}.`;
+      case "fr":
+        return `Cet ordinateur ne peut pas contrôler votre second sur ${name}. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur ${name}.`;
+      case "ja":
+        return `このコンピューターからは ${name} の一等航海士を操作できません。ここから操作するには、${name} の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。`;
+      case "ko":
+        return `이 컴퓨터는 ${name}의 일등항해사를 조작할 수 없어요. 여기서 조작하려면 ${name}의 설정 → 기기에서 이 컴퓨터의 일등항해사를 조작할 수 있음을 켜세요.`;
+      case "pl":
+        return `Ten komputer nie może sterować twoim pierwszym oficerem na komputerze ${name}. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze ${name}.`;
+      case "pt-BR":
+        return `Este computador não pode controlar seu imediato em ${name}. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em ${name}.`;
+      case "ru":
+        return `Этот компьютер не может управлять вашим старпомом на компьютере ${name}. Чтобы управлять им отсюда, включите для этого компьютера «Может управлять вашим старпомом» в разделе Настройки → Устройства на компьютере ${name}.`;
+      case "vi":
+        return `Máy tính này không điều khiển được thuyền phó của bạn trên ${name}. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên ${name}.`;
+      case "zh-Hans":
+        return `这台电脑不能控制 ${name} 上的大副。要从这里控制，请在 ${name} 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。`;
+      case "zh-Hant":
+        return `這部電腦不能控制 ${name} 上的大副。要從這裡控制，請在 ${name} 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ çáññöţ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé öñ ${name}. Ţö çöñţŕöļ îţ ƒŕöɱ ĥéŕé, ţûŕñ öñ Çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé ƒöŕ ţĥîš çöɱþûţéŕ îñ Šéţţîñĝš → Ðéṽîçéš öñ ${name}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer cannot control your first mate on ‬${name}‮. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on ‬${name}‮.‬`;
+    }
+    return `This computer cannot control your first mate on ${name}. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on ${name}.`;
+  }
   function viewPillOlderHears(input) {
     const name = input.name;
     switch (currentLanguage()) {
@@ -359232,6 +359408,42 @@ var PhoneCardCatalog = (function(exports) {
         return `${name}‮ has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.‬`;
     }
     return `${name} has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.`;
+  }
+  function viewPillWorkStarting(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `يستعد هذا الحاسوب لأخذ العمل لنائب القبطان على ${name}، لكنه لا يستطيع التحكم فيه. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على ${name}.`;
+      case "cs":
+        return `Tento počítač se připravuje přijímat práci pro vašeho prvního důstojníka na počítači ${name}. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači ${name}.`;
+      case "de":
+        return `Dieser Computer bereitet sich darauf vor, Arbeit für deinen ersten Offizier auf ${name} zu übernehmen. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf ${name} unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.`;
+      case "es":
+        return `Esta computadora se está preparando para aceptar trabajo para tu primer oficial en ${name}. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en ${name}.`;
+      case "fr":
+        return `Cet ordinateur se prépare à prendre du travail pour votre second sur ${name}. Il ne peut pas le contrôler. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur ${name}.`;
+      case "ja":
+        return `このコンピューターは ${name} の一等航海士のために作業を引き受ける準備をしています。操作はできません。ここから操作するには、${name} の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。`;
+      case "ko":
+        return `이 컴퓨터는 ${name}의 일등항해사를 위해 작업을 맡을 준비를 하고 있어요. 조작은 할 수 없어요. 여기서 조작하려면 ${name}의 설정 → 기기에서 이 컴퓨터의 일등항해사를 조작할 수 있음을 켜세요.`;
+      case "pl":
+        return `Ten komputer przygotowuje się do przyjmowania pracy dla twojego pierwszego oficera na komputerze ${name}. Nie może nim sterować. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze ${name}.`;
+      case "pt-BR":
+        return `Este computador está se preparando para aceitar trabalho para seu imediato em ${name}. Ele não pode controlá-lo. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em ${name}.`;
+      case "ru":
+        return `Этот компьютер готовится брать задачи для вашего старпома на компьютере ${name}, но не может им управлять. Чтобы управлять им отсюда, включите для этого компьютера «Может управлять вашим старпомом» в разделе Настройки → Устройства на компьютере ${name}.`;
+      case "vi":
+        return `Máy tính này đang chuẩn bị nhận công việc cho thuyền phó của bạn trên ${name}. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên ${name}.`;
+      case "zh-Hans":
+        return `这台电脑正在准备为 ${name} 上的大副接工作，但不能控制它。要从这里控制，请在 ${name} 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。`;
+      case "zh-Hant":
+        return `這部電腦正在準備為 ${name} 上的大副接工作，但不能控制它。要從這裡控制，請在 ${name} 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ îš ĝéţţîñĝ ŕéáðý ţö ţáķé ŵöŕķ ƒöŕ ýöûŕ ƒîŕšţ ɱáţé öñ ${name}. Îţ çáññöţ çöñţŕöļ îţ. Ţö çöñţŕöļ îţ ƒŕöɱ ĥéŕé, ţûŕñ öñ Çáñ çöñţŕöļ ýöûŕ ƒîŕšţ ɱáţé ƒöŕ ţĥîš çöɱþûţéŕ îñ Šéţţîñĝš → Ðéṽîçéš öñ ${name}. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This computer is getting ready to take work for your first mate on ‬${name}‮. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on ‬${name}‮.‬`;
+    }
+    return `This computer is getting ready to take work for your first mate on ${name}. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on ${name}.`;
   }
   function viewReturnPasteLabel(input) {
     const name = input.name;
@@ -365289,6 +365501,7 @@ var PhoneCardCatalog = (function(exports) {
     feedNoted,
     feedPersonalized,
     feedProblem,
+    feedProblemClientStartShortage,
     feedProblemFirstMateTold,
     feedProblemNamedFirstMateTold,
     feedProblemRetriedOnItsOwn,
@@ -365733,9 +365946,11 @@ var PhoneCardCatalog = (function(exports) {
     integrationsXSetupTitle,
     integrationsXSetupTraining,
     integrationsXSetupWhichApp,
+    keptAllowance,
     keptChecks,
     keptChecksFailed,
     keptConflict,
+    keptContinuation,
     keptDecisionQuestion,
     keptDecisionWait,
     keptDraft,
@@ -366897,6 +367112,7 @@ var PhoneCardCatalog = (function(exports) {
     recordNoteCrewDependenciesFailed,
     recordNoteCrewDependenciesFetched,
     recordNoteCrewDependenciesInstalled,
+    recordNoteCrewDependenciesLeadOut,
     recordNoteCrewEarlierConversationUnopenable,
     recordNoteCrewGuidanceDropped,
     recordNoteCrewGuidanceNeverDelivered,
@@ -372042,7 +372258,9 @@ var PhoneCardCatalog = (function(exports) {
     viewPillControlOff,
     viewPillNewer,
     viewPillNewerHears,
+    viewPillNoControl,
     viewPillOlderHears,
+    viewPillWorkStarting,
     viewReturnPasteLabel,
     viewReturnPasteLead,
     viewReturnPastePlaceholder,
@@ -374739,6 +374957,7 @@ var PhoneCardCatalog = (function(exports) {
     "feedNoted": ["text"],
     "feedPersonalized": ["text"],
     "feedProblem": ["problem"],
+    "feedProblemClientStartShortage": [],
     "feedProblemFirstMateTold": [],
     "feedProblemNamedFirstMateTold": ["problem"],
     "feedProblemRetriedOnItsOwn": ["problem"],
@@ -375183,9 +375402,11 @@ var PhoneCardCatalog = (function(exports) {
     "integrationsXSetupTitle": [],
     "integrationsXSetupTraining": [],
     "integrationsXSetupWhichApp": [],
+    "keptAllowance": [],
     "keptChecks": [],
     "keptChecksFailed": [],
     "keptConflict": [],
+    "keptContinuation": [],
     "keptDecisionQuestion": ["title"],
     "keptDecisionWait": [],
     "keptDraft": [],
@@ -376347,6 +376568,7 @@ var PhoneCardCatalog = (function(exports) {
     "recordNoteCrewDependenciesFailed": ["error"],
     "recordNoteCrewDependenciesFetched": ["seconds"],
     "recordNoteCrewDependenciesInstalled": ["seconds"],
+    "recordNoteCrewDependenciesLeadOut": [],
     "recordNoteCrewEarlierConversationUnopenable": [],
     "recordNoteCrewGuidanceDropped": ["messages"],
     "recordNoteCrewGuidanceNeverDelivered": ["guidance", "why"],
@@ -381492,7 +381714,9 @@ var PhoneCardCatalog = (function(exports) {
     "viewPillControlOff": ["name"],
     "viewPillNewer": ["name"],
     "viewPillNewerHears": ["name"],
+    "viewPillNoControl": ["name"],
     "viewPillOlderHears": ["name"],
+    "viewPillWorkStarting": ["name"],
     "viewReturnPasteLabel": ["name"],
     "viewReturnPasteLead": ["name"],
     "viewReturnPastePlaceholder": [],
@@ -384194,6 +384418,7 @@ var PhoneCardCatalog = (function(exports) {
     feedNoted,
     feedPersonalized,
     feedProblem,
+    feedProblemClientStartShortage,
     feedProblemFirstMateTold,
     feedProblemNamedFirstMateTold,
     feedProblemRetriedOnItsOwn,
@@ -384638,9 +384863,11 @@ var PhoneCardCatalog = (function(exports) {
     integrationsXSetupTitle,
     integrationsXSetupTraining,
     integrationsXSetupWhichApp,
+    keptAllowance,
     keptChecks,
     keptChecksFailed,
     keptConflict,
+    keptContinuation,
     keptDecisionQuestion,
     keptDecisionWait,
     keptDraft,
@@ -385802,6 +386029,7 @@ var PhoneCardCatalog = (function(exports) {
     recordNoteCrewDependenciesFailed,
     recordNoteCrewDependenciesFetched,
     recordNoteCrewDependenciesInstalled,
+    recordNoteCrewDependenciesLeadOut,
     recordNoteCrewEarlierConversationUnopenable,
     recordNoteCrewGuidanceDropped,
     recordNoteCrewGuidanceNeverDelivered,
@@ -390947,7 +391175,9 @@ var PhoneCardCatalog = (function(exports) {
     viewPillControlOff,
     viewPillNewer,
     viewPillNewerHears,
+    viewPillNoControl,
     viewPillOlderHears,
+    viewPillWorkStarting,
     viewReturnPasteLabel,
     viewReturnPasteLead,
     viewReturnPastePlaceholder,

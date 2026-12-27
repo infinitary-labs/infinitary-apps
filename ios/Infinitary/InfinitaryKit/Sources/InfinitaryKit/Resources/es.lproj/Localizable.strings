@@ -2683,6 +2683,7 @@
 "feedNoted" = "Anotado: %1$@";
 "feedPersonalized" = "Primer oficial · personalizó: %1$@";
 "feedProblem" = "Problema: %1$@";
+"feedProblemClientStartShortage" = "la computadora no tenía espacio para iniciar el programa del tripulante: inténtalo de nuevo en un momento";
 "feedProblemFirstMateTold" = "algo salió mal: tu primer oficial ya lo sabe";
 "feedProblemNamedFirstMateTold" = "%1$@: tu primer oficial ya lo sabe";
 "feedProblemRetriedOnItsOwn" = "%1$@: la app lo vuelve a intentar sola";
@@ -3117,9 +3118,11 @@
 "integrationsXSetupTitle" = "Conectar X con una app propia";
 "integrationsXSetupTraining" = "X prohíbe entrenar un modelo fundacional con sus publicaciones. Con qué entrena tu proveedor de IA lo deciden las condiciones de ese proveedor.";
 "integrationsXSetupWhichApp" = "App de X";
+"keptAllowance" = "Todavía no se puede fusionar: la tarea espera la asignación de tu plan. Tu fusión queda pendiente y se hace cuando vuelva la asignación.";
 "keptChecks" = "Tu fusión espera: no se superaron todas las comprobaciones. Tu aprobación se mantiene. Si una corrección cambia el trabajo, su tripulante te vuelve a preguntar, salvo que la tarea fusione por su cuenta o la cubra una de tus directrices permanentes; si no, la fusión se hace cuando se superen sus comprobaciones.";
 "keptChecksFailed" = "Tu fusión espera una corrección: sus comprobaciones fallaron. Una corrección trae una versión nueva con comprobaciones nuevas: si cambió el trabajo, su tripulante te vuelve a preguntar en una tarjeta nueva, salvo que la tarea fusione por su cuenta o la cubra una de tus directrices permanentes; si no, tu fusión se hace cuando se superen.";
 "keptConflict" = "Todavía no se puede fusionar: choca con trabajo más reciente del proyecto. Tu fusión queda pendiente y se hace cuando su tripulante lo haya puesto al día y se superen sus comprobaciones.";
+"keptContinuation" = "Todavía no se puede fusionar: la tarea espera su continuación programada. Tu fusión queda pendiente y se hace cuando la tarea continúe.";
 "keptDecisionQuestion" = "Todavía no se puede fusionar: la pregunta «%1$@» espera tu respuesta. Tu fusión queda pendiente y se hace cuando respondas.";
 "keptDecisionWait" = "Todavía no se puede fusionar: su tripulante espera tu respuesta. Tu fusión queda pendiente y se hace cuando respondas.";
 "keptDraft" = "Todavía no se puede fusionar: su solicitud de incorporación de cambios es un borrador. Tu fusión queda pendiente y se hace cuando esté lista para revisión.";
@@ -5395,6 +5398,7 @@
 "recordNoteCrewDependenciesFailed" = "no se pudieron instalar las dependencias del proyecto - %1$@; el tripulante puede hacerlo por su cuenta";
 "recordNoteCrewDependenciesFetched" = "dependencias instaladas; al almacén compartido de pnpm le faltaban paquetes, así que se descargaron (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "las dependencias del proyecto están instaladas (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "no se instalaron las dependencias del proyecto: node_modules enlaza a una carpeta fuera de esta copia de trabajo, y la instalación la modificaría";
 "recordNoteCrewEarlierConversationUnopenable" = "no se pudo reabrir su conversación anterior, así que empieza una nueva";
 "recordNoteCrewGuidanceDropped" = "El primer oficial descartó orientaciones que esperaban a su tripulante: %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "orientación nunca entregada - %2$@: %1$@";
@@ -10384,7 +10388,9 @@
 "viewPillControlOff" = "Esta computadora acepta trabajo para tu primer oficial en %1$@. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$@.";
 "viewPillNewer" = "%1$@ tiene una versión más reciente de Infinitary. Actualiza Infinitary en esta computadora para hacer cambios.";
 "viewPillNewerHears" = "%1$@ tiene un Infinitary más reciente. Tu primer oficial sigue escuchando tus mensajes, y los botones vuelven cuando se actualice Infinitary en esta computadora.";
+"viewPillNoControl" = "Esta computadora no puede controlar a tu primer oficial en %1$@. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$@.";
 "viewPillOlderHears" = "%1$@ tiene un Infinitary más antiguo. Tu primer oficial sigue escuchando tus mensajes, y los botones vuelven cuando se actualice Infinitary allí.";
+"viewPillWorkStarting" = "Esta computadora se está preparando para aceptar trabajo para tu primer oficial en %1$@. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$@.";
 "viewReturnPasteLabel" = "La dirección en la que terminó tu navegador después de %1$@";
 "viewReturnPasteLead" = "Aprueba en la página de %1$@. Tu navegador terminará en una página a la que no se puede llegar. Copia la dirección de esa página y pégala aquí.";
 "viewReturnPastePlaceholder" = "pega la dirección";

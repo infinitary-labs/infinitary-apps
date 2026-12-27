@@ -25,6 +25,7 @@ import { LEFT_OUT_WORDS } from "./leftOutWords";
 import { type OwnWork, ownWork } from "./ownEarlier";
 import { ownLanding } from "./ownLanding";
 import {
+  fetchedCommit,
   holdingBase,
   mergedTree,
   readRemote,
@@ -252,14 +253,15 @@ export type Combined = {
  */
 export async function combine(input: CombineInput): Promise<Combined> {
   const origin = input.remote ?? "origin";
-  const fetchRef = (from: string, to: string) =>
-    readRemote(
-      input.repoDir,
-      ["fetch", "--quiet", "--no-tags", origin, `+${from}:${to}`],
-      input.timeoutMs,
+  const { repoDir, timeoutMs } = input;
+  const commitAt = (ref: string, into: string) =>
+    fetchedCommit({ repoDir, remote: origin, ref, into, timeoutMs });
+  if (input.onto === undefined)
+    await readRemote(
+      repoDir,
+      ["fetch", "--quiet", "--no-tags", origin, `+refs/heads/${input.defaultBranch}:${BASE_REF}`],
+      timeoutMs,
     );
-  const fetch = (from: string, to: string) => fetchRef(`refs/heads/${from}`, to);
-  if (input.onto === undefined) await fetch(input.defaultBranch, BASE_REF);
   const base = await git(input.repoDir, [
     "rev-parse",
     "--verify",
@@ -305,10 +307,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
       continue;
     }
     if (change.fork !== undefined) {
-      const outside = await combineOutside(input, base, head, members, change, (from) =>
-        fetchRef(from, changeRef).then(() =>
-          git(input.repoDir, ["rev-parse", "--verify", `${changeRef}^{commit}`]),
-        ),
+      const outside = await combineOutside(input, base, head, members, change, (ref) =>
+        commitAt(ref, changeRef),
       );
       if ("reason" in outside) leftOut.push({ change, ...outside });
       else {
@@ -317,9 +317,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
       }
       continue;
     }
-    const fetched = await fetch(change.branch, changeRef)
-      .then(() => git(input.repoDir, ["rev-parse", "--verify", `${changeRef}^{commit}`]))
-      .catch(unread);
+    const fetched = await commitAt(`refs/heads/${change.branch}`, changeRef);
     if (fetched !== change.head) {
       leftOut.push({ change, reason: LEFT_OUT_WORDS.moved });
       continue;
@@ -374,7 +372,7 @@ export async function combine(input: CombineInput): Promise<Combined> {
     let stackLanded = false;
     if (!change.after && change.base) {
       const stackRef = `${input.scratch ?? BATCH_REFS}stack`;
-      stackedOn = await carries(input.repoDir, head, change.base, stackRef, fetch);
+      stackedOn = await carries(input.repoDir, head, change.base, stackRef, commitAt);
       if (!stackedOn) {
         leftOut.push({ change, reason: LEFT_OUT_WORDS.stacked(change.base), stacked: true });
         continue;
@@ -1155,19 +1153,17 @@ export async function readable(repoDir: string, version: string): Promise<boolea
 /**
  * The version of `branch` where the project lives when `head` already holds
  * everything it carries: merging the branch onto it changes nothing.
- * Undefined when it does not, or when the branch cannot be read, which is not
- * known to be carried.
+ * Undefined when it does not, or when the branch is gone, which is not known
+ * to be carried.
  */
 async function carries(
   repoDir: string,
   head: string,
   branch: string,
   ref: string,
-  fetch: (from: string, to: string) => Promise<unknown>,
+  commitAt: (ref: string, into: string) => Promise<string | null>,
 ): Promise<string | undefined> {
-  const base = await fetch(branch, ref)
-    .then(() => git(repoDir, ["rev-parse", "--verify", `${ref}^{commit}`]))
-    .catch(unread);
+  const base = await commitAt(`refs/heads/${branch}`, ref);
   if (base === null) return undefined;
   return (await holds(repoDir, head, base)) ? base : undefined;
 }
@@ -1228,14 +1224,12 @@ async function combineOutside(
   head: string,
   members: readonly BatchMember[],
   change: BatchChange,
-  fetched: (from: string) => Promise<string>,
+  commitAt: (ref: string) => Promise<string | null>,
 ): Promise<{ commit: string } | { reason: string; ahead?: string; alone?: true }> {
   if (input.mergeCommits === false)
     return { reason: LEFT_OUT_WORDS.outsideNoMergeCommit, alone: true };
   const pushed =
-    change.number === undefined
-      ? null
-      : await fetched(`refs/pull/${change.number}/head`).catch(unread);
+    change.number === undefined ? null : await commitAt(`refs/pull/${change.number}/head`);
   if (pushed !== change.head) return { reason: LEFT_OUT_WORDS.moved };
   if (!(await sharesHistory(input.repoDir, base, change.head)))
     return { reason: LEFT_OUT_WORDS.unrelated };

@@ -114,6 +114,9 @@ export const BATCH_WORDS = {
   trialWaiting: (titles: readonly string[]) =>
     `${titles.map((title) => `"${title}"`).join(", ")} would wait for the change ${titles.length === 1 ? "it was" : "each was"} built on, which is neither merged nor ahead of it in the batch, so the run would not carry every held change with the fix`,
   // i18n-exempt: a reason served to the crewmate beside the combine's English left-out reasons
+  trialReplaces: (held: string, joined: string) =>
+    `${held}, the version the batch holds, already carries this change at ${joined}, and an early run only adds a fix to what the batch holds; once this version is approved it takes that one's place and the batch's checks run with it`,
+  // i18n-exempt: a reason served to the crewmate beside the combine's English left-out reasons
   trialNotCarried: (held: string) => `it could not be carried with the held batch at ${held}`,
   // i18n-exempt: a reason served to the crewmate beside the combine's English left-out reasons
   trialFailedToStart: (failure: string) => `the app could not combine or push it: ${failure}`,

@@ -2683,6 +2683,7 @@
 "feedNoted" = "Notiert: %1$@";
 "feedPersonalized" = "Erster Offizier · personalisiert: %1$@";
 "feedProblem" = "Problem: %1$@";
+"feedProblemClientStartShortage" = "auf dem Computer war kein Platz, um das Programm des Crewmitglieds zu starten – versuche es gleich erneut";
 "feedProblemFirstMateTold" = "etwas ist schiefgelaufen – dein erster Offizier ist informiert";
 "feedProblemNamedFirstMateTold" = "%1$@ – dein erster Offizier ist informiert";
 "feedProblemRetriedOnItsOwn" = "%1$@ – die App versucht es automatisch erneut";
@@ -3117,9 +3118,11 @@
 "integrationsXSetupTitle" = "X über eine eigene App verbinden";
 "integrationsXSetupTraining" = "X verbietet, ein Basismodell mit seinen Posts zu trainieren. Womit dein KI-Anbieter trainiert, bestimmen dessen eigene Bedingungen.";
 "integrationsXSetupWhichApp" = "X-App";
+"keptAllowance" = "Noch kein Zusammenführen möglich: Die Aufgabe wartet auf das Kontingent deines Tarifs. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald das Kontingent wieder da ist.";
 "keptChecks" = "Dein Zusammenführen wartet: Noch sind nicht alle Überprüfungen erfolgreich. Deine Bestätigung bleibt bestehen. Verändert eine Korrektur die Arbeit, fragt dich sein Crewmitglied erneut, außer die Aufgabe führt selbst zusammen oder eine deiner dauerhaften Anweisungen gilt dafür; sonst läuft das Zusammenführen, sobald die Überprüfungen erfolgreich sind.";
 "keptChecksFailed" = "Dein Zusammenführen wartet auf eine Korrektur: Die Überprüfungen sind fehlgeschlagen. Eine Korrektur bringt eine neue Version mit neuen Überprüfungen: Hat sie die Arbeit verändert, fragt dich sein Crewmitglied auf einer neuen Karte erneut, außer die Aufgabe führt selbst zusammen oder eine deiner dauerhaften Anweisungen gilt dafür; sonst läuft dein Zusammenführen, sobald sie erfolgreich sind.";
 "keptConflict" = "Noch kein Zusammenführen möglich: Es kollidiert mit neuerer Arbeit im Projekt. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald sein Crewmitglied es auf den neuesten Stand gebracht hat und die Überprüfungen erfolgreich sind.";
+"keptContinuation" = "Noch kein Zusammenführen möglich: Die Aufgabe wartet auf ihre geplante Fortsetzung. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald die Aufgabe weitergeht.";
 "keptDecisionQuestion" = "Noch kein Zusammenführen möglich: Die Frage „%1$@“ wartet auf deine Antwort. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald du sie beantwortet hast.";
 "keptDecisionWait" = "Noch kein Zusammenführen möglich: Ihr Crewmitglied wartet auf deine Antwort. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald du geantwortet hast.";
 "keptDraft" = "Noch kein Zusammenführen möglich: Sein Pull Request ist ein Entwurf. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald er zum Review bereit ist.";
@@ -5395,6 +5398,7 @@
 "recordNoteCrewDependenciesFailed" = "konnte die Abhängigkeiten des Projekts nicht installieren – %1$@; das Crewmitglied kann das selbst tun";
 "recordNoteCrewDependenciesFetched" = "Abhängigkeiten installiert; im gemeinsamen pnpm-Store fehlten Pakete, deshalb wurden sie heruntergeladen (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "die Abhängigkeiten des Projekts sind installiert (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "hat die Abhängigkeiten des Projekts nicht installiert: node_modules verweist auf einen Ordner außerhalb dieser Arbeitskopie, den die Installation ändern würde";
 "recordNoteCrewEarlierConversationUnopenable" = "ihre frühere Unterhaltung ließ sich nicht wieder öffnen, deshalb beginnt sie eine neue";
 "recordNoteCrewGuidanceDropped" = "Der erste Offizier hat wartende Hinweise für ihr Crewmitglied verworfen: %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "Hinweise nie zugestellt – %2$@: %1$@";
@@ -10384,7 +10388,9 @@
 "viewPillControlOff" = "Dieser Computer übernimmt Arbeit für deinen ersten Offizier auf %1$@. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf %1$@ unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.";
 "viewPillNewer" = "Auf %1$@ läuft eine neuere Version von Infinitary. Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen.";
 "viewPillNewerHears" = "%1$@ hat ein neueres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary auf diesem Computer aktualisiert ist.";
+"viewPillNoControl" = "Dieser Computer kann deinen ersten Offizier auf %1$@ nicht steuern. Um ihn von hier zu steuern, schalte auf %1$@ unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.";
 "viewPillOlderHears" = "%1$@ hat ein älteres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary dort aktualisiert ist.";
+"viewPillWorkStarting" = "Dieser Computer bereitet sich darauf vor, Arbeit für deinen ersten Offizier auf %1$@ zu übernehmen. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf %1$@ unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.";
 "viewReturnPasteLabel" = "Die Adresse, auf der dein Browser nach %1$@ gelandet ist";
 "viewReturnPasteLead" = "Bestätige auf der Seite von %1$@. Danach landet dein Browser auf einer Seite, die nicht erreichbar ist. Kopiere die Adresse dieser Seite und füge sie hier ein.";
 "viewReturnPastePlaceholder" = "Adresse einfügen";

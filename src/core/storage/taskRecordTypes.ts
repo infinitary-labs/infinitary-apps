@@ -278,7 +278,11 @@ export type MergeWait =
   /** The review's questions about the task wait on the captain's answers. */
   | "questions"
   /** The captain's answer holds it at the last look: an open question about the task, or a recorded wait or gate on him. */
-  | "decisions";
+  | "decisions"
+  /** The task's scheduled continuation holds it at the last look; it runs once the task continues. */
+  | "continuation"
+  /** The task waits for the plan's allowance at the last look; it runs once the allowance is back. */
+  | "allowance";
 
 /**
  * The captain's merge approval (FI3-304), version 1: minted by his click on

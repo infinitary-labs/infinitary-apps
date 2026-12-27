@@ -4,6 +4,10 @@ Infinitary Labs, Inc. licenses its own Infinitary source code and documentation 
 [`infinitary-apps`](https://github.com/infinitary-labs/infinitary-apps) is the home for source, issues, pull requests and releases, not a mirror.
 For a large change, open an issue to discuss it before sending a pull request.
 
+If your idea or pull request adds a model provider or subscription, say whether it runs through Pi or introduces a new agent program (harness) for the project to support.
+Say whether the vendor's terms of service allow the proposed use, and link to the relevant terms or the vendor's written answer.
+If either answer is missing, the crew asks you for it before bringing the proposal to a maintainer.
+
 ## Contributor License Agreement
 
 Before a contribution from outside the maintainers can be merged, its author accepts the [Contributor License Agreement](CLA.md).

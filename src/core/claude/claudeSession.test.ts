@@ -104,6 +104,7 @@ describe("the Claude crewmate's coding session", () => {
       type: "preset",
       preset: "claude_code",
       append: "You are a crewmate.",
+      excludeDynamicSections: true,
     });
     expect("tools" in options).toBe(false);
     expect(options.permissionMode).toBe("bypassPermissions");

@@ -105,7 +105,31 @@ the memory reading being written,
 the tally's thread after its last write ("The per-version tally") and the watchdog's thread,
 which ends only once the threads it started have.
 So nothing the recorder started writes in the app's data folder after the core has stopped (INF-16197, which found a core's stop resolving while both threads still ran, and a check that removed the folder right after it meeting a late file).
-A memory reading still being taken is dropped, and a thread the system still holds in a file call 2 seconds after it was told to end (`WRITERS_END_WAIT_MS`) holds the quit no longer.
+A memory reading still being taken is dropped.
+A thread the system holds in a file call holds the quit 2 seconds at most (`WRITERS_END_WAIT_MS`), which the stop and the process's end share, after up to 2 more for the tally's last write.
+
+On a Mac the ready thread ("The ready time") uses koffi,
+and a thread ended inside koffi aborts the whole process:
+Node refuses the exceptions koffi raises on a thread that is ending,
+and koffi answers that refusal by aborting (INF-20116,
+which found a stop in the thread's first tenth of a second,
+while it loads koffi,
+end the process).
+So the thread goes into koffi only through a gate in memory the threads share (`src/core/freeze/koffiGate.ts`),
+and whoever ends it first closes the gate,
+which lets it in no more,
+and waits until it is out:
+
+- The recorder's stop closes the gate, then terminates the watchdog.
+- A watchdog that fails closes it from its own `exit` listener.
+- A process that ends with the recorder running closes it from its `exit` listener.
+
+The load takes a few milliseconds and a reading a few microseconds,
+so none of them waits for long.
+The stop and the process's end give up after the 2 seconds above.
+The stop then leaves the thread and its watchdog running,
+and a process that ends with the thread still in koffi can abort.
+Any other code that uses koffi off a process's main thread needs such a gate too.
 
 ## The record
 

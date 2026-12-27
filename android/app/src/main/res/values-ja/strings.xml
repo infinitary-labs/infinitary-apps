@@ -2989,6 +2989,7 @@
     <string name="feedNoted">メモ：%1$s</string>
     <string name="feedPersonalized">一等航海士 · パーソナライズ：%1$s</string>
     <string name="feedProblem">問題：%1$s</string>
+    <string name="feedProblemClientStartShortage">コンピューターに乗組員のプログラムを起動する余裕がありませんでした - 少し待ってからもう一度お試しください</string>
     <string name="feedProblemFirstMateTold">問題が発生しました - 一等航海士に伝えました</string>
     <string name="feedProblemNamedFirstMateTold">%1$s - 一等航海士に伝えました</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s - アプリが自動的にもう一度試します</string>
@@ -3453,9 +3454,11 @@
     <string name="integrationsXSetupTitle">自分のアプリで X を接続</string>
     <string name="integrationsXSetupTraining">X は自社の投稿で基盤モデルを学習させることを禁じています。AI プロバイダーが何を学習に使うかは、そのプロバイダー自身の規約で決まります。</string>
     <string name="integrationsXSetupWhichApp">X アプリ</string>
+    <string name="keptAllowance">まだマージできません：タスクはプランの利用枠を待っています。マージの承認はそのまま残り、利用枠が戻ると実行されます。</string>
     <string name="keptChecks">マージは待機中です：チェックがまだすべて合格していません。承認はそのまま残ります。修正で作業が変わる場合は、タスクが自動でマージするか常設の指示のいずれかが該当するのでなければ担当の乗組員が改めて確認し、そうでなければチェックに合格した時点でマージが実行されます。</string>
     <string name="keptChecksFailed">マージは修正待ちです：チェックに失敗しました。修正で新しいバージョンができ、チェックもやり直します：作業が変わった場合は、タスクが自動でマージするか常設の指示のいずれかが該当するのでなければ担当の乗組員が新しいカードで改めて確認し、変わらなければチェックに合格した時点でマージが実行されます。</string>
     <string name="keptConflict">まだマージできません：プロジェクトの新しい作業と食い違いがあります。マージの承認はそのまま残り、担当の乗組員が最新の状態に更新してチェックに合格したら実行されます。</string>
+    <string name="keptContinuation">まだマージできません：タスクは予定された再開を待っています。マージの承認はそのまま残り、タスクが再開すると実行されます。</string>
     <string name="keptDecisionQuestion">まだマージできません：質問「%1$s」があなたの返答を待っています。マージの承認はそのまま残り、回答すると実行されます。</string>
     <string name="keptDecisionWait">まだマージできません：担当の乗組員があなたの返答を待っています。マージの承認はそのまま残り、回答すると実行されます。</string>
     <string name="keptDraft">まだマージできません：プルリクエストがドラフトです。マージの承認はそのまま残り、レビューの準備ができたら実行されます。</string>
@@ -6025,6 +6028,7 @@
     <string name="recordNoteCrewDependenciesFailed">プロジェクトの依存関係をインストールできませんでした - %1$s。乗組員が自分でインストールできます</string>
     <string name="recordNoteCrewDependenciesFetched">依存関係をインストールしました。共有の pnpm ストアにないパッケージがあったため、取得しました（%1$s）</string>
     <string name="recordNoteCrewDependenciesInstalled">プロジェクトの依存関係をインストールしました（%1$s）</string>
+    <string name="recordNoteCrewDependenciesLeadOut">プロジェクトの依存関係はインストールしませんでした。node_modules がこの作業コピーの外にあるフォルダへのリンクになっていて、インストールするとそのフォルダが変更されるためです</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">以前の会話をもう一度開けなかったため、新しい会話を始めます</string>
     <string name="recordNoteCrewGuidanceDropped">一等航海士が、乗組員に届く前のメッセージを破棄しました：%1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">メッセージは届きませんでした（%2$s）：%1$s</string>
@@ -11482,7 +11486,9 @@
     <string name="viewPillControlOff">このコンピューターは %1$s の一等航海士のために作業を引き受けています。操作はできません。ここから操作するには、%1$s の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。</string>
     <string name="viewPillNewer">%1$s では新しいバージョンの Infinitary が使われています。変更するには、このコンピュータの Infinitary を更新してください。</string>
     <string name="viewPillNewerHears">%1$s の Infinitary のほうが新しいです。一等航海士はあなたのメッセージを引き続き受け取ります。このコンピューターの Infinitary を更新するとボタンが戻ります。</string>
+    <string name="viewPillNoControl">このコンピューターからは %1$s の一等航海士を操作できません。ここから操作するには、%1$s の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。</string>
     <string name="viewPillOlderHears">%1$s の Infinitary のほうが古いです。一等航海士はあなたのメッセージを引き続き受け取ります。そちらの Infinitary を更新するとボタンが戻ります。</string>
+    <string name="viewPillWorkStarting">このコンピューターは %1$s の一等航海士のために作業を引き受ける準備をしています。操作はできません。ここから操作するには、%1$s の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。</string>
     <string name="viewReturnPasteLabel">%1$s のあとブラウザが止まったページのアドレス</string>
     <string name="viewReturnPasteLead">%1$s のページで承認してください。そのあとブラウザは、表示できないページで止まります。そのページのアドレスをコピーして、ここに貼り付けてください。</string>
     <string name="viewReturnPastePlaceholder">アドレスを貼り付け</string>

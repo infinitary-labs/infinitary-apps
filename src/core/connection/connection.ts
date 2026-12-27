@@ -24,7 +24,6 @@ import {
   invokeArgs,
   listedChanges,
   PAIR_PATH,
-  REMOVAL_NOTICE,
   REPLACED_PUSH_CHANNEL,
 } from "@shared/connection";
 import {
@@ -93,6 +92,8 @@ import {
   THREAD_LINE_SAID,
 } from "./cardCompatibility";
 import { describeCatchUp, watchCatchUp } from "./catchUpLog";
+import { connectionContacts } from "./connectionContacts";
+import { connectionCuts } from "./connectionCuts";
 import type { Client, Listening, Run } from "./connectionState";
 import {
   type ConnectionOptions,
@@ -100,9 +101,6 @@ import {
   LOCAL_CLIENT,
   type PairedDevice,
   type RunningDeviceVersion,
-  type ViewDeviceContact,
-  type WorkDeviceContact,
-  type WorkDeviceVersion,
 } from "./connectionTypes";
 import { CONTRACT_CHANGES, changeLists, contractChange, listsChange } from "./contractChanges";
 import * as controlOff from "./controlOff";
@@ -137,8 +135,6 @@ import {
 
 /** A phone says how long its catch-up took (`catch-up-shown.md`). */
 const CATCH_UP_SHOWN_CHANGE = contractChange(CATCH_UP_SHOWN);
-/** A device hears its removal as a frame and closes itself (`removal-notice.md`). */
-const REMOVAL_NOTICE_CHANGE = contractChange(REMOVAL_NOTICE);
 // Older views cannot read Secrets; phones approve uses without opening its Settings page.
 const SECRETS_FROM_A_VIEW = contractChange("secrets-from-a-view");
 const PAIRED_SECRET_COPY = contractChange("paired-secret-copy");
@@ -309,10 +305,6 @@ const WHOLE_LIST_READS: Partial<Record<string, (typeof RELOAD_READS)[number]>> =
 const asksLightBoard = (args: unknown): boolean =>
   Array.isArray(args) && (args[0] as { closed?: unknown } | null)?.closed === false;
 
-const mebibytes = (bytes: number): string => `${(bytes / 2 ** 20).toFixed(1)} MiB`;
-// i18n-exempt: the home's log words, which only a developer reads
-const DEVICE_WORDS = { mac: "a Mac", work: "a work computer", view: "a view device" } as const;
-
 /** The heartbeat's own timer: an interval that never keeps the process running. */
 function beatOnWallClock(beat: () => void, ms: number): () => void {
   const timer = setInterval(beat, ms);
@@ -377,67 +369,16 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
   /** Why changes wait while the first mate moves to another computer; null otherwise. */
   let moving: string | null = null;
   const windowAsked = heldAsks<Client>();
-  const workListeners = new Set<(contact: WorkDeviceContact) => void>();
-  const sentListeners = new Set<(deviceId: string, bytes: number) => void>();
-  const tellSent = (deviceId: string, bytes: number) => {
-    for (const listener of [...sentListeners]) {
-      try {
-        listener(deviceId, bytes);
-      } catch (error) {
-        onProblem(`a send listener failed: ${(error as Error).message}`);
-      }
-    }
-  };
-  // What the listeners were told and still holds, for one that listens late (`welcomedNow`).
-  const toldVersions = new Map<string, WorkDeviceVersion>();
-  const toldWork = new Set<string>();
-  const toldViews = new Set<string>();
-  const versionListeners = new Set<(deviceId: string, version: WorkDeviceVersion | null) => void>();
-  const tellVersion = (deviceId: string, version: WorkDeviceVersion | null) => {
-    if (version) toldVersions.set(deviceId, version);
-    else toldVersions.delete(deviceId);
-    for (const listener of [...versionListeners]) {
-      try {
-        listener(deviceId, version);
-      } catch (error) {
-        onProblem(`a version listener failed: ${(error as Error).message}`);
-      }
-    }
-  };
-  const tellWork = (contact: WorkDeviceContact) => {
-    if (contact.contact === "in-reach") toldWork.add(contact.deviceId);
-    else toldWork.delete(contact.deviceId);
-    for (const listener of [...workListeners]) {
-      try {
-        listener(contact);
-      } catch (error) {
-        onProblem(`a work listener failed: ${(error as Error).message}`);
-      }
-    }
-  };
-  const listeningListeners = new Set<(listening: string[]) => void>();
   const listeningNow = () => [...(run?.addresses ?? [])];
-  const tellListening = () => {
-    for (const listener of [...listeningListeners]) {
-      try {
-        listener(listeningNow());
-      } catch (error) {
-        onProblem(`a listening listener failed: ${(error as Error).message}`);
-      }
-    }
-  };
-  const viewListeners = new Set<(contact: ViewDeviceContact) => void>();
-  const tellView = (contact: ViewDeviceContact) => {
-    if (contact.contact === "in-reach") toldViews.add(contact.deviceId);
-    else toldViews.delete(contact.deviceId);
-    for (const listener of [...viewListeners]) {
-      try {
-        listener(contact);
-      } catch (error) {
-        onProblem(`a view listener failed: ${(error as Error).message}`);
-      }
-    }
-  };
+  const contacts = connectionContacts({ listeningNow, onProblem });
+  const { tellSent, tellVersion, tellWork, tellListening, tellView } = contacts;
+  const { behind, cut, whoIs } = connectionCuts({
+    devices,
+    pacing,
+    maxBufferedBytes,
+    removalGraceMs,
+    onProblem,
+  });
   /**
    * The newest welcomed connection of a computer that takes work, if any;
    * with `anyVersion`, of one that takes no work too.
@@ -1494,82 +1435,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     return started;
   }
 
-  /**
-   * More than `maxBufferedBytes` waits to reach it, here and in the socket. The
-   * one order in the outbox counts for at most the half pacing leaves it: it may
-   * be a whole frame, past the limit, as the personal set is. Answers to its own
-   * requests waiting here count for nothing: a cut only has it ask them again,
-   * so a view that reads everything again on each reconnect, as a window on a
-   * long record does, would be cut over and over. Pushes, live frames and
-   * orders still count, and the heartbeat still cuts a device that goes silent.
-   */
-  function behind(client: Client): boolean {
-    const order = client.out.waitingOrder;
-    const room = Math.min(order, maxBufferedBytes - pacing.aheadBytes);
-    const answers = client.out.waitingAnswers;
-    return (
-      client.ws.bufferedAmount + client.out.waiting - answers - order + room > maxBufferedBytes
-    );
-  }
-
-  /** Who a cut's words name: the local door's client, or a connection's role and the device's kind. */
-  function whoIs(client: Client): string {
-    // i18n-exempt: the home's log words, which only a developer reads
-    return client.local
-      ? "a local client"
-      : `${client.role ? `a ${client.role}` : "an unwelcomed"} connection from ${DEVICE_WORDS[client.device.kind]}`;
-  }
-
-  /** What waited for a client cut as behind, so the home's log names what filled it. */
-  function behindWords(client: Client): string {
-    const by = client.out.waitingByKind();
-    const parts = Object.entries(by)
-      .filter(([, bytes]) => bytes > 0)
-      .map(([kind, bytes]) => `${kind} ${mebibytes(bytes)}`);
-    // i18n-exempt: the home's log line, which only a developer reads
-    return `${mebibytes(client.ws.bufferedAmount)} in its socket and ${mebibytes(client.out.waiting)} in its outbox (${parts.join(", ") || "nothing"}), past ${mebibytes(maxBufferedBytes)}`;
-  }
-
-  function cut(client: Client, code: number, reason: string) {
-    if (client.closing) return;
-    // i18n-exempt: the home's log line, which only a developer reads
-    if (code === CONNECTION_CLOSE.behind)
-      onProblem(`cut ${whoIs(client)} as behind: ${behindWords(client)}`);
-    client.closing = true;
-    // The work run is what removes what Infinitary set up on a computer, so
-    // only its hearing ends the wait for its next dial.
-    const heard =
-      code === CONNECTION_CLOSE.unpaired && client.role === "work"
-        ? () => devices.heardRemoval?.(client.device.id)
-        : undefined;
-    const notice = controlOff.noticeFor(code, listsChange(client.changes, REMOVAL_NOTICE_CHANGE));
-    if (notice && client.welcomed && client.ws.readyState === WebSocket.OPEN) {
-      // A phone's socket loses a close that arrives while its own send is
-      // still going, as a read answering the frame before it, and then hears
-      // a lost connection; a frame ahead of the close it always reads. So it
-      // is told first, and the close waits for it to close itself.
-      client.out.last(JSON.stringify({ t: notice }));
-      // A computer's link closes with no code on reading the frame, often
-      // before it answers for it; its other closes name a code.
-      if (heard)
-        client.ws.once(
-          "close",
-          (closed: number) => (closed === 1005 || closed === code) && heard(),
-        );
-      client.out.whenAnswered((answered) => {
-        if (!answered) return;
-        heard?.();
-        const late = setTimeout(() => client.ws.close(code, reason), removalGraceMs);
-        late.unref();
-        client.ws.once("close", () => clearTimeout(late));
-      });
-      return;
-    }
-    // A close frame echoed back is heard; a lost one closes as 1006.
-    if (heard) client.ws.once("close", (echoed: number) => echoed === code && heard());
-    client.ws.close(code, reason);
-  }
-
   async function stop(code: number) {
     const ending = run;
     run = null;
@@ -1637,6 +1502,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
 
   return {
     listening: listeningNow,
+    ...contacts.watching,
     localDoor: () => run?.local?.door.address ?? null,
     runningVersions: () => {
       const versions = new Map<string, RunningDeviceVersion>();
@@ -1714,10 +1580,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         });
       });
     },
-    onWorkDevice: (listener) => {
-      workListeners.add(listener);
-      return () => workListeners.delete(listener);
-    },
     viewSupports: (device, change) =>
       windowAsked
         .sendTo(run?.clients, [device, "", null, change])
@@ -1726,27 +1588,6 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       windowAsked
         .sendTo(run?.clients, [device, "", null, change])
         .some(({ access, phone }) => access === "full" && phone),
-    onViewDevice: (listener) => {
-      viewListeners.add(listener);
-      return () => viewListeners.delete(listener);
-    },
-    onWorkVersion: (listener) => {
-      versionListeners.add(listener);
-      return () => versionListeners.delete(listener);
-    },
-    welcomedNow: () => ({
-      versions: [...toldVersions],
-      work: [...toldWork],
-      views: [...toldViews],
-    }),
-    onAppSent: (listener) => {
-      sentListeners.add(listener);
-      return () => sentListeners.delete(listener);
-    },
-    onListening: (listener) => {
-      listeningListeners.add(listener);
-      return () => listeningListeners.delete(listener);
-    },
     hold: (why) => {
       moving = why;
     },

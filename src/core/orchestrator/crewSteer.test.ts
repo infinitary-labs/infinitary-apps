@@ -689,7 +689,7 @@ describe("a crewmate's steer, as CrewSteer delivers it", () => {
     expect(h.crewmate.promptImageCalls.at(-1)?.map((image) => image.data)).toEqual([before.data]);
     h.crewmate.emit({
       type: "input_read",
-      textSha256: sha256(String(h.crewmate.promptCalls.at(-1))),
+      textSha256: sha256(String(h.crewmate.servedPrompts.at(-1))),
       entry: "id:u31",
       order: h.crewmate.promptOrders.at(-1),
     });
@@ -745,7 +745,7 @@ describe("a crewmate's steer, as CrewSteer delivers it", () => {
     await tick();
     await h.supervisor.steer.steerFromCrewmateTab(h.taskId, "Like this");
     await vi.waitFor(() => expect(handed()).toBe(before + 2));
-    const [earlier, later] = h.crewmate.promptCalls.slice(before);
+    const [earlier, later] = h.crewmate.servedPrompts.slice(before);
     expect(earlier).toBe(later);
     h.crewmate.emit({
       type: "input_read",

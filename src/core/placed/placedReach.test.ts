@@ -43,6 +43,7 @@ import { RESTART_REPLAY_NOTE, renderWake } from "../orchestrator/wakes";
 import { crewmatePlacedDir } from "../paths";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { crewmateComputersNote } from "../pi/piResources";
+import { crewmateFoldersNote } from "../prompts/crewGuides";
 import { answeredReadText } from "../session/openReads";
 import { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import type { OrgTelemetry } from "../usageReport/orgTelemetry";
@@ -566,9 +567,15 @@ describe("a task that runs on a computer that runs work", () => {
         // on by itself, as the home's own quit cuts one, so the home ends it
         // with no failure and carries the crewmate on.
         // Its computer reopened, so the conversation there may have started
-        // over or folded: the computers paragraph rides the turn again.
+        // over or folded: the folders and computers paragraphs ride the turn again.
+        const own = at.folders(taskId);
+        const folders = crewmateFoldersNote({
+          evidenceDir: own.evidence,
+          tempDir: own.temp,
+          cardBodiesDir: own.cardBodies,
+        });
         await claude.receivedInput(
-          `${renderWake({ facts: { kind: "turn-resumed", stopped: "quit" } })}\n\n${crewmateComputersNote(
+          `${renderWake({ facts: { kind: "turn-resumed", stopped: "quit" } })}\n\n${folders}\n\n${crewmateComputersNote(
             { here: "Builder", workers: [{ name: "Builder", sameComputer: true }] },
           )}`,
         );

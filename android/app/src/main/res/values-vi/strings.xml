@@ -2989,6 +2989,7 @@
     <string name="feedNoted">Đã ghi nhận: %1$s</string>
     <string name="feedPersonalized">Thuyền phó · đã cá nhân hóa: %1$s</string>
     <string name="feedProblem">Sự cố: %1$s</string>
+    <string name="feedProblemClientStartShortage">máy tính không còn chỗ để khởi động chương trình của thủy thủ - hãy thử lại sau ít phút</string>
     <string name="feedProblemFirstMateTold">đã có lỗi xảy ra - thuyền phó của bạn đã được báo</string>
     <string name="feedProblemNamedFirstMateTold">%1$s - thuyền phó của bạn đã được báo</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s - ứng dụng sẽ tự thử lại</string>
@@ -3453,9 +3454,11 @@
     <string name="integrationsXSetupTitle">Kết nối X qua ứng dụng của riêng bạn</string>
     <string name="integrationsXSetupTraining">X cấm huấn luyện mô hình nền tảng trên các bài đăng của X. Nhà cung cấp AI của bạn huấn luyện trên dữ liệu nào là do điều khoản riêng của nhà cung cấp đó quyết định.</string>
     <string name="integrationsXSetupWhichApp">Ứng dụng X</string>
+    <string name="keptAllowance">Chưa thể gộp: tác vụ đang chờ hạn mức gói của bạn. Lệnh gộp của bạn được giữ lại và sẽ chạy khi hạn mức trở lại.</string>
     <string name="keptChecks">Lệnh gộp của bạn đang chờ: các kiểm tra chưa đạt hết. Phê duyệt của bạn được giữ lại. Nếu một bản sửa làm thay đổi công việc, thủy thủ sẽ hỏi lại bạn, trừ khi tác vụ tự động gộp hoặc một chỉ dẫn thường trực của bạn áp dụng cho nó; nếu không, lệnh gộp sẽ chạy khi các kiểm tra đạt.</string>
     <string name="keptChecksFailed">Lệnh gộp của bạn đang chờ bản sửa: các kiểm tra đã thất bại. Bản sửa sẽ tạo ra phiên bản mới với các kiểm tra mới: nếu công việc thay đổi, thủy thủ sẽ hỏi lại bạn trên một thẻ mới, trừ khi tác vụ tự động gộp hoặc một chỉ dẫn thường trực của bạn áp dụng cho nó; nếu không, lệnh gộp của bạn sẽ chạy ngay khi các kiểm tra đạt.</string>
     <string name="keptConflict">Chưa thể gộp: không khớp với công việc mới hơn trong dự án. Lệnh gộp của bạn được giữ lại và sẽ chạy khi thủy thủ đã cập nhật và các kiểm tra đạt.</string>
+    <string name="keptContinuation">Chưa thể gộp: tác vụ đang chờ lần tiếp tục đã lên lịch. Lệnh gộp của bạn được giữ lại và sẽ chạy khi tác vụ tiếp tục.</string>
     <string name="keptDecisionQuestion">Chưa thể gộp: câu hỏi “%1$s” đang chờ bạn trả lời. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi bạn trả lời.</string>
     <string name="keptDecisionWait">Chưa thể gộp: thủy thủ của tác vụ đang chờ bạn trả lời. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi bạn trả lời.</string>
     <string name="keptDraft">Chưa thể gộp: pull request đang ở trạng thái nháp. Lệnh gộp của bạn được giữ lại và sẽ chạy khi sẵn sàng rà soát.</string>
@@ -6025,6 +6028,7 @@
     <string name="recordNoteCrewDependenciesFailed">không thể cài đặt các gói phụ thuộc của dự án - %1$s; thủy thủ có thể tự làm việc này</string>
     <string name="recordNoteCrewDependenciesFetched">đã cài đặt các gói phụ thuộc; kho pnpm dùng chung thiếu một số gói, nên chúng đã được tải về (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">các gói phụ thuộc của dự án đã được cài đặt (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">chưa cài đặt các gói phụ thuộc của dự án: node_modules liên kết tới một thư mục nằm ngoài bản sao làm việc này, và việc cài đặt sẽ thay đổi thư mục đó</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">không thể mở lại cuộc trò chuyện trước đó của nó, nên nó bắt đầu một cuộc trò chuyện mới</string>
     <string name="recordNoteCrewGuidanceDropped">Thuyền phó đã bỏ các hướng dẫn đang chờ gửi cho thủy thủ của nó: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">hướng dẫn đã không được gửi tới - %2$s: %1$s</string>
@@ -11482,7 +11486,9 @@
     <string name="viewPillControlOff">Máy tính này nhận công việc cho thuyền phó của bạn trên %1$s. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$s.</string>
     <string name="viewPillNewer">%1$s đang chạy bản Infinitary mới hơn. Hãy cập nhật Infinitary trên máy tính này để thực hiện thay đổi.</string>
     <string name="viewPillNewerHears">%1$s đang chạy bản Infinitary mới hơn. Thuyền phó của bạn vẫn nhận được tin nhắn, và các nút sẽ hiện lại sau khi bạn cập nhật Infinitary trên máy tính này.</string>
+    <string name="viewPillNoControl">Máy tính này không điều khiển được thuyền phó của bạn trên %1$s. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$s.</string>
     <string name="viewPillOlderHears">%1$s đang chạy bản Infinitary cũ hơn. Thuyền phó của bạn vẫn nhận được tin nhắn, và các nút sẽ hiện lại sau khi bạn cập nhật Infinitary trên máy đó.</string>
+    <string name="viewPillWorkStarting">Máy tính này đang chuẩn bị nhận công việc cho thuyền phó của bạn trên %1$s. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$s.</string>
     <string name="viewReturnPasteLabel">Địa chỉ mà trình duyệt của bạn dừng lại sau khi rời %1$s</string>
     <string name="viewReturnPasteLead">Hãy duyệt trên trang của %1$s. Trình duyệt của bạn sẽ dừng ở một trang không thể truy cập được. Hãy sao chép địa chỉ của trang đó và dán vào đây.</string>
     <string name="viewReturnPastePlaceholder">dán địa chỉ vào đây</string>

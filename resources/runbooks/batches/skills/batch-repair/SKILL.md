@@ -47,7 +47,7 @@ The tests, test data, generated files, check lists, pinned versions and comments
   Push it, confirm its story with `{{tool:open_change}}` and show its merge card as for any change.
   Once it is declared and its story is confirmed, in either order and each once, the batch runs its own checks at the held version plus your fix, on the batch's pull request, before any approval; read them there, and never run the full set on a pull request of the fix's own.
   If they fail, you hear it: repair the fix in a new version on the same held version and confirm its story again, and the batch runs its checks with that version.
-  If no early run starts, the tool's answer says why, or you hear why once: build the fix on the held version the words name and confirm its story again, or let its approval combine it with the held changes without an early run.
+  If no early run starts, the tool's answer says why, or you hear why once: where the words ask for it, build the fix on the held version they name and confirm its story again; otherwise change nothing for the run, and its approval combines it with the held changes without one.
   When the words say the app tries again, confirm nothing again for that version.
   Once the early run passed, keep the request title and squash message unless the files change: confirming a new title or squash message restarts the run.
   Approved at the version whose run passed, the batch merges as it is; approved otherwise, it joins the held changes alone and ends the hold; changes waiting in line go up in the next batch.

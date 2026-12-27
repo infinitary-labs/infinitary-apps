@@ -41848,6 +41848,10 @@
                       },
                       "server": {
                         "type": "boolean"
+                      },
+                      "sound": {
+                        "type": "boolean",
+                        "const": true
                       }
                     },
                     "required": [

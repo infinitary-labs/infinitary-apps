@@ -338,11 +338,16 @@ The idle ladder reads the batch's version-bound decision rather than running Git
 Without the original boundary or the same standing approvals, the usual recovery applies.
 If the parent merges separately, the batch checks its receipt; a child still on the earlier parent receives one instruction to rebuild only its own commits on the fetched default branch, even across restarts.
 When the part under it closes without merging, the idle ladder tells the part's crewmate once (`base-closed-unmerged`), naming the version it was built on and the newest version that part's approval covered, to report to the first mate, which decides whether the part is rebuilt without that work, waits for the work that replaces it, or is dropped; the steer the closed wait would send otherwise is not sent, since this one says more.
+A contributor's pull request the part reviews (`checkTarget`) whose branch,
+at the version its review read,
+holds no version of the part under it hears none of these three steers,
+as its merge card follows no part (`reviewHoldsNoPart`,
+below).
 Each steer rides the durable inbox under a name of its own, so it is queued once, even across a restart, and the parts above follow one level at a time: a part hears only when the part directly under it has a newer approved version.
 Where the host reads the part's version - its review commission, its merge card and its kept approval's repair, declared or accepted by an assessment - `followBase` moves `built_on.head` to the newest approved version under it once that version is in the part's version, through the one writer (`TaskPlacement.setBuiltOn`).
 Its review, line count and story then read its own difference against the moved version, and a re-review after a passed review lines up its own commits against that version.
 A merge card, whether shown with `show_merge_card` or `emit_card`, at a version that does not hold the newest approved version under it is refused in the batch line's own words (`LEFT_OUT_WORDS.behindBase`), since the batch would leave it out; a version this computer cannot read is left to the batch line.
-A contributor's pull request the part reviews (`checkTarget`) is refused only while its branch holds some version of the part under it:
+A contributor's pull request the part reviews (`checkTarget`) is refused only while its branch holds some version of the part under it (`reviewHoldsNoPart`):
 a branch that holds none was never built on it,
 and its click puts it in line with no part to go behind (docs/forge.md,
 "An outside pull request in a batch").

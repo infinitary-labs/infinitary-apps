@@ -3090,6 +3090,7 @@
     <string name="feedNoted">Notiert: %1$s</string>
     <string name="feedPersonalized">Erster Offizier · personalisiert: %1$s</string>
     <string name="feedProblem">Problem: %1$s</string>
+    <string name="feedProblemClientStartShortage">auf dem Computer war kein Platz, um das Programm des Crewmitglieds zu starten – versuche es gleich erneut</string>
     <string name="feedProblemFirstMateTold">etwas ist schiefgelaufen – dein erster Offizier ist informiert</string>
     <string name="feedProblemNamedFirstMateTold">%1$s – dein erster Offizier ist informiert</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s – die App versucht es automatisch erneut</string>
@@ -3564,9 +3565,11 @@
     <string name="integrationsXSetupTitle">X über eine eigene App verbinden</string>
     <string name="integrationsXSetupTraining">X verbietet, ein Basismodell mit seinen Posts zu trainieren. Womit dein KI-Anbieter trainiert, bestimmen dessen eigene Bedingungen.</string>
     <string name="integrationsXSetupWhichApp">X-App</string>
+    <string name="keptAllowance">Noch kein Zusammenführen möglich: Die Aufgabe wartet auf das Kontingent deines Tarifs. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald das Kontingent wieder da ist.</string>
     <string name="keptChecks">Dein Zusammenführen wartet: Noch sind nicht alle Überprüfungen erfolgreich. Deine Bestätigung bleibt bestehen. Verändert eine Korrektur die Arbeit, fragt dich sein Crewmitglied erneut, außer die Aufgabe führt selbst zusammen oder eine deiner dauerhaften Anweisungen gilt dafür; sonst läuft das Zusammenführen, sobald die Überprüfungen erfolgreich sind.</string>
     <string name="keptChecksFailed">Dein Zusammenführen wartet auf eine Korrektur: Die Überprüfungen sind fehlgeschlagen. Eine Korrektur bringt eine neue Version mit neuen Überprüfungen: Hat sie die Arbeit verändert, fragt dich sein Crewmitglied auf einer neuen Karte erneut, außer die Aufgabe führt selbst zusammen oder eine deiner dauerhaften Anweisungen gilt dafür; sonst läuft dein Zusammenführen, sobald sie erfolgreich sind.</string>
     <string name="keptConflict">Noch kein Zusammenführen möglich: Es kollidiert mit neuerer Arbeit im Projekt. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald sein Crewmitglied es auf den neuesten Stand gebracht hat und die Überprüfungen erfolgreich sind.</string>
+    <string name="keptContinuation">Noch kein Zusammenführen möglich: Die Aufgabe wartet auf ihre geplante Fortsetzung. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald die Aufgabe weitergeht.</string>
     <string name="keptDecisionQuestion">Noch kein Zusammenführen möglich: Die Frage „%1$s“ wartet auf deine Antwort. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald du sie beantwortet hast.</string>
     <string name="keptDecisionWait">Noch kein Zusammenführen möglich: Ihr Crewmitglied wartet auf deine Antwort. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald du geantwortet hast.</string>
     <string name="keptDraft">Noch kein Zusammenführen möglich: Sein Pull Request ist ein Entwurf. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald er zum Review bereit ist.</string>
@@ -6234,6 +6237,7 @@
     <string name="recordNoteCrewDependenciesFailed">konnte die Abhängigkeiten des Projekts nicht installieren – %1$s; das Crewmitglied kann das selbst tun</string>
     <string name="recordNoteCrewDependenciesFetched">Abhängigkeiten installiert; im gemeinsamen pnpm-Store fehlten Pakete, deshalb wurden sie heruntergeladen (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">die Abhängigkeiten des Projekts sind installiert (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">hat die Abhängigkeiten des Projekts nicht installiert: node_modules verweist auf einen Ordner außerhalb dieser Arbeitskopie, den die Installation ändern würde</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">ihre frühere Unterhaltung ließ sich nicht wieder öffnen, deshalb beginnt sie eine neue</string>
     <string name="recordNoteCrewGuidanceDropped">Der erste Offizier hat wartende Hinweise für ihr Crewmitglied verworfen: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">Hinweise nie zugestellt – %2$s: %1$s</string>
@@ -11847,7 +11851,9 @@
     <string name="viewPillControlOff">Dieser Computer übernimmt Arbeit für deinen ersten Offizier auf %1$s. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf %1$s unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.</string>
     <string name="viewPillNewer">Auf %1$s läuft eine neuere Version von Infinitary. Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen.</string>
     <string name="viewPillNewerHears">%1$s hat ein neueres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary auf diesem Computer aktualisiert ist.</string>
+    <string name="viewPillNoControl">Dieser Computer kann deinen ersten Offizier auf %1$s nicht steuern. Um ihn von hier zu steuern, schalte auf %1$s unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.</string>
     <string name="viewPillOlderHears">%1$s hat ein älteres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary dort aktualisiert ist.</string>
+    <string name="viewPillWorkStarting">Dieser Computer bereitet sich darauf vor, Arbeit für deinen ersten Offizier auf %1$s zu übernehmen. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf %1$s unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.</string>
     <string name="viewReturnPasteLabel">Die Adresse, auf der dein Browser nach %1$s gelandet ist</string>
     <string name="viewReturnPasteLead">Bestätige auf der Seite von %1$s. Danach landet dein Browser auf einer Seite, die nicht erreichbar ist. Kopiere die Adresse dieser Seite und füge sie hier ein.</string>
     <string name="viewReturnPastePlaceholder">Adresse einfügen</string>

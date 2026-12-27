@@ -68,7 +68,7 @@ import {
 } from "./mergeHostState";
 import { approvalOwner, mergeApprover } from "./mergeIssuerWords";
 import {
-  type DecisionsHold,
+  type GateHold,
   guidanceOutcome,
   type LastLookRefusal,
   type MergeBoundary,
@@ -142,15 +142,15 @@ export type MergeAttempt = PrOutcome & {
  */
 export class MergeWithdrawn extends ForgeError {
   readonly refusal?: SettleRefusal;
-  /** The captain's answer holds it, so it waits on `decisions` rather than ending as withdrawn. */
-  readonly held?: DecisionsHold;
+  /** A hold that ends without a new version, so the merge waits on it rather than ending as withdrawn. */
+  readonly held?: GateHold;
   constructor(
     why: LastLookRefusal,
     readonly stop: "withdrawn" | "guidance" | "outcome" = "withdrawn",
   ) {
     super("refused", typeof why === "string" ? why : why.text, true);
     if (typeof why !== "string") {
-      if ("decisions" in why) this.held = why;
+      if ("wait" in why) this.held = why;
       else this.refusal = why;
     }
     this.name = "MergeWithdrawn";

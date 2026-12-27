@@ -51,8 +51,8 @@ export const BASE = "4b1f0c9e2d7a6b3c8e5f1a0d9c2b7e4f6a3d8c1b";
 export const HEAD = "9e3a7c1f5b2d8e4a6c0f3b9d1e7a5c2f8b4d6e0a";
 
 /**
- * The evidence folder the served instructions name: crewmateSessionSpec gets this fixed stand-in so
- * the instructions' hash is stable, so captures answer with it, and the case's real folder is read in
+ * The evidence folder the case's message names: a fixed stand-in, so the run sheet's hash is
+ * stable. Captures answer with it, and the case's real folder is read in
  * its place by the story tools here before staging and by emit_card in the shared host (`SavedEvidence`).
  */
 const SERVED_EVIDENCE = SERVED_FOLDERS.evidenceDir;

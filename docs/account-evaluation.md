@@ -1511,7 +1511,14 @@ Each launcher run is one call, so a line that notes progress and then shows a ca
 The line is split as a POSIX shell splits it, quotes and a quoted heredoc included, into plain commands joined by `;` or `&&`, which run in order as a shell runs them: one after `&&` only when the status so far is 0, the line's status the last command's, and each command's output printed in turn.
 A line break ends a command as `;` does.
 A pipe, `||`, `&`, a variable, a here-document whose tag is not quoted, a here-document or redirection on any command but `cat` or `mkdir`, or an empty command is answered with exit 2 before anything runs; any other program on the line answers as missing, exit 127, and the line goes on as a shell's would.
-Both arms' stand-ins keep files as a crewmate's shell does, so a seat can write a card body once and name it (`scripts/evals/shellFiles.ts`): `cat > FILE <<'EOF'` writes one under `/evaluation`, the folder that holds the evidence, card body and temporary folders a builder's instructions name, `>>` adds to it, and `cat FILE` prints it back; a path anywhere else fails as it would on a disk that has no such folder.
+Both arms' stand-ins keep files as a crewmate's shell does,
+so a seat can write a card body once and name it (`scripts/evals/shellFiles.ts`):
+`cat > FILE <<'EOF'` writes one under `/evaluation`,
+the folder that holds the evidence,
+card body and temporary folders a builder's messages name,
+`>>` adds to it,
+and `cat FILE` prints it back;
+a path anywhere else fails as it would on a disk that has no such folder.
 The files live in memory for the case, and a module whose own tools read card body files from a real folder names it (`cardBodiesDir` on its host) and gets those there too.
 A card call's `body_file`, typed or on the card command, and a task command's `--<flag>-file FILE`, `--<flag> @FILE` and `--input @FILE` read these files, and the call is recorded and scored with the text the file held; a file the seat never wrote is left for the tool or the command to refuse.
 On a seat Claude's client runs, the stand-in takes the input of that client's own Bash tool, its optional `description` included, since a real session writes one on every call and pays for it; a Pi seat keeps the plain `command` and `timeout`.

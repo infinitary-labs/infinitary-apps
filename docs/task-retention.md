@@ -139,16 +139,22 @@ The cleanup order refuses an open conversation, moves leftovers to that computer
 Only an acknowledged answer clears the task for this run, and the home records the removed names and bytes in a quiet timeline note.
 A task whose computer is out of reach waits for that computer, unasked, unread and with no warning, until a pass finds it in reach again, such as the pass its contact starts (INF-4685).
 A failed cleanup on a computer in reach is tried again at the next pass; a computer older than protocol 4.2 needs updating before it answers the cleanup order.
-The crewmate's instructions explain the week and the live-chain protection, and tell successors to read earlier evidence in place and name its task and original path rather than copying evidence folders (`crewmateEvidenceNote`).
+The crewmate's instructions explain the week and the live-chain protection,
+and tell successors to read earlier evidence in place and name its task and original path rather than copying evidence folders (the `evidence` guide,
+`src/core/prompts/crewGuides.ts`).
 An unreadable file or one on another computer is a gap to report, not a reason to duplicate the history.
 The existing card and validation-proof file rules still require copying an individual file into the successor's own allowed folder when it actually publishes that file; this does not authorize copying whole evidence folders.
 What a later reader needs belongs in the report or on a card; instructions also ask for one copy of each download and no kept database copies.
-Bulk downloads, unpacked copies, throwaway environments and test-run output go in the temporary folder when the crewmate chooses the destination (`crewmateTempNote`).
+Bulk downloads, unpacked copies, throwaway environments and test-run output go in the temporary folder when the crewmate chooses the destination (`crewmateKeepingNote`).
 
 ## A task's temporary folder
 
 Each task the app starts a crewmate for gets `crewmates/<taskId>/temp/`, beside `evidence/`, on the computer the task runs on (`crewmateTempDir`, `placedTaskFolders`).
-The app creates that folder and writes an ownership marker beside it, `.infinitary-temp` (a folder Firstmate 3000 provisioned keeps its `.fm3000-temp`, which still counts), before the crewmate is told the path.
+The app creates that folder and writes an ownership marker beside it,
+`.infinitary-temp` (a folder Firstmate 3000 provisioned keeps its `.fm3000-temp`,
+which still counts),
+before the crewmate is told the path,
+which its first message names beside its evidence and card body folders (`foldersNoteFor`).
 A folder named `temp` that already holds files, and has no marker, is not adopted: it stays on the week-long leftover policy above.
 The marker is not inside the folder, so emptying the folder does not drop the contract.
 

@@ -736,6 +736,23 @@ export class StoppedBeforeStartError extends Error {
   }
 }
 
+/**
+ * A prompt whose client the system refused to start for want of room for
+ * one more program (a full process table, memory or open files): no client
+ * ran, so no model read its words, and its owner sends them again once
+ * there is room. `code` is the system's code, read from the child's own
+ * error event, since a client library's wrapped error may not keep it.
+ */
+export class ClientStartShortage extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ClientStartShortage";
+  }
+}
+
 export type SessionFactory = {
   readonly backend: SessionBackend;
   readonly controlProfile: ControlProfile;

@@ -205,6 +205,7 @@
   "feedNoted": "已記下：{text}",
   "feedPersonalized": "大副 · 已個人化：{text}",
   "feedProblem": "問題：{problem}",
+  "feedProblemClientStartShortage": "電腦暫時沒有餘裕啟動船員的程式，請稍後再試",
   "feedProblemFirstMateTold": "出了點問題，已告知你的大副",
   "feedProblemNamedFirstMateTold": "{problem}，已告知你的大副",
   "feedProblemRetriedOnItsOwn": "{problem}，應用程式會自動重試",

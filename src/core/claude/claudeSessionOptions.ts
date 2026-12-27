@@ -441,13 +441,17 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       // instead (`claudeProjectResources.ts`).
       settingSources: [],
       // With the coding set, the client's own coding prompt with the role's
-      // appended, then the working copy's instruction file. Without it, the
+      // appended, then the working copy's instruction file. The client's own
+      // working-folder and git block goes in the first message instead, so
+      // the prompt is the same bytes for every task of a setup and the next
+      // one reads it from the cache. Without the coding set, the
       // byte-stable prompt is the cached static prefix and the captain's own
       // instructions follow the boundary (docs/sequences.md).
       systemPrompt: coding
         ? {
             type: "preset",
             preset: "claude_code",
+            excludeDynamicSections: true,
             append: [
               spec.instructions.base,
               ...(project?.instructions

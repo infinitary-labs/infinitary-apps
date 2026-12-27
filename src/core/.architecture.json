@@ -904,6 +904,11 @@
     },
     {
       "from": "helper",
+      "to": "prompts",
+      "why": "tells whether a crewmate there can open its guides"
+    },
+    {
+      "from": "helper",
       "to": "placed",
       "why": "measures its load and disk space, can pause a disk writer offline, answers placement facts and stays awake while its turns and background runs continue"
     },
@@ -1801,6 +1806,11 @@
       "from": "prompts",
       "to": "browser",
       "why": "names the browser command"
+    },
+    {
+      "from": "prompts",
+      "to": "runbooks",
+      "why": "carries the bundled risk radar section into a crewmate's guide"
     },
     {
       "from": "quota",

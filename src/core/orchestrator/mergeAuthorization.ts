@@ -1585,6 +1585,10 @@ export function keptFeedSaid(
       return said("keptQuestions");
     case "decisions":
       return asked ? said("keptDecisionQuestion", { title: asked }) : said("keptDecisionWait");
+    case "continuation":
+      return said("keptContinuation");
+    case "allowance":
+      return said("keptAllowance");
     case "open-work": {
       const held = { hold: openWorkPart(hold) };
       if (checks === "red") return said("keptOpenWorkChecksFailed", held);
@@ -1723,6 +1727,12 @@ export function keptNote(
     case "decisions":
       // i18n-exempt: a note served to the first mate, not shown to a person
       return `${kept} The captain's answer holds the merge, not ${place}: an open question about the task, or a recorded wait or gate on the captain, as the outcome above names. The host runs the merge again on its own once it is answered or the wait ends; the approved change needs no fix for this hold, and nothing is needed from the crewmate.`;
+    case "continuation":
+      // i18n-exempt: a note served to the first mate, not shown to a person
+      return `${kept} The task's scheduled continuation holds the merge, not ${place}: nothing was sent. The host runs the merge again on its own once the task continues and its crewmate ends that turn; the approved change needs no fix for this hold, and nothing is needed from you or the crewmate.`;
+    case "allowance":
+      // i18n-exempt: a note served to the first mate, not shown to a person
+      return `${kept} The task waits for the plan's allowance, which holds the merge, not ${place}: nothing was sent. The host runs the merge again on its own once the allowance is back and the task goes on; the approved change needs no fix for this hold, and nothing is needed from you or the crewmate.`;
     case "host-removed":
       return `${kept} ${place} removed ${head} from the merge queue of its branch without merging it, and the host sends nothing again at that version on its own. Steer the crewmate to read why on the pull request's page (failed checks of the queue's group, a conflict with the branch, or someone removed it). A fault in the change it fixes in a new version, which the host sends to the queue once its repair is declared; with nothing left to change, it answers the removal with check_change's answered verdict at ${head}, and the host sends that version to the queue once more when its turn ends. ${declare}`;
   }
@@ -1758,38 +1768,4 @@ export function isRepairStop(wait: MergeWait): wait is RepairStop {
 export function keptStopSentNote(head: string, issuer: MergeAuthorization["issuer"]): string {
   // i18n-exempt: served to the first mate, never shown to a person
   return `${KEPT_APPROVAL_WORDS[issuer]} The host sent this stop at ${head} to the task's own crewmate as a repair: when the builder's conversation has ended while the approval waited, the repair opens in a fresh conversation on the same task. Nothing is needed from you: steer nothing about it unless the crewmate asks.`;
-}
-
-/** The check watch and assessment have bounds; the tick must still notice a late answer.
- * Only polling can detect a released branch rule, review or queue, so cap those at five minutes. */
-const waits: Record<MergeWait, { minutes?: number; cap?: number; wake?: true }> = {
-  conflict: { wake: true },
-  repair: { wake: true },
-  evidence: { minutes: 10 },
-  checks: { minutes: 10 },
-  protected: { minutes: 5, cap: 5, wake: true },
-  review: { minutes: 5, cap: 5, wake: true },
-  computing: { minutes: 1 },
-  draft: { minutes: 10, wake: true },
-  "sign-in": { minutes: 10, wake: true },
-  transient: { minutes: 1 },
-  outcome: { minutes: 1 },
-  refused: { minutes: 10, wake: true },
-  "open-work": { minutes: 10, wake: true },
-  guidance: {},
-  queue: { minutes: 10 },
-  "host-queue": { minutes: 1, cap: 5 },
-  "host-removed": { wake: true },
-  questions: {},
-  decisions: { minutes: 10, wake: true },
-};
-
-export function retryAfter(wait: MergeWait, retries: number, now: number): number | undefined {
-  const { minutes, cap = 30 } = waits[wait];
-  if (minutes === undefined) return undefined;
-  return now + 60_000 * Math.min(minutes * 2 ** Math.min(retries, 5), cap);
-}
-
-export function wakesFirstmate(wait: MergeWait): boolean {
-  return waits[wait].wake === true;
 }

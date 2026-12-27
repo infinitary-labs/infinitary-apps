@@ -23,7 +23,11 @@ Names, computer names, user names, a user name at a computer's local name (`sam@
   It reads three patterns run by run (`findRuns`): an email, a local network name and an IPv6 address written short.
   Where one finds nothing, it goes on after the run of characters it read there,
   so a long word of encoded text takes time that grows with its length, not with its square.
+  Before its path patterns read the text, it marks each colon and color code inside a web address once (`markAddresses`),
+  so a long word of colons and slashes, such as `a:/b` written thousands of times, needs no look back to the word's start from each colon.
 - `onScreenDetails` finds what the screen hides, from `ON_SCREEN_PATTERNS`: keys, emails and numbered addresses.
+  It reads its email and its IPv6 address written short run by run (`findRuns`), as a card's page does in its own script (`FRAME_PRIVATE_FINDER`),
+  so a long word of encoded text with a sign `ON_SCREEN_HINT` names in it, such as a key's prefix, is read in milliseconds.
   Finds that overlap are hidden as one that covers them all, named by the longest: `xai-team@example.com` is an email, though its name reads as a key.
   A shared card joins an email and a key the same way and calls the two a key, since its author can show an email again but never a key.
   Any other finds that overlap there are hidden as one too: a computer's name a path runs into (`/Volumes/Studio Mac`), or a path or a local network name part of which reads as a key.
@@ -182,7 +186,3 @@ Nothing stored or sent to a model changes: the switch changes only what the scre
 - Selected text, which draws in the selection's own colors.
 - A list box (`select`) or an editable region (`contenteditable`) in a card's page or a panel, which draws neither bars nor dots; the window's own lists use stand-ins.
 - A PDF's pages in the file viewer, which draw on a canvas.
-- A long word read quickly on screen:
-  the screen's patterns read an email and an IPv6 address written short from every place,
-  so `onScreenDetails` takes seconds over a 200,000-character word that also holds a sign `ON_SCREEN_HINT` names,
-  such as a key's prefix.

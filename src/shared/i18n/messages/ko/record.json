@@ -428,6 +428,7 @@
   "recordNoteCrewDependenciesFailed": "프로젝트의 의존성을 설치하지 못했어요 - {error}. 선원이 직접 설치할 수 있어요",
   "recordNoteCrewDependenciesFetched": "의존성을 설치했어요. 공유 pnpm 스토어에 없는 패키지가 있어 내려받았어요 ({seconds})",
   "recordNoteCrewDependenciesInstalled": "프로젝트의 의존성을 설치했어요 ({seconds})",
+  "recordNoteCrewDependenciesLeadOut": "프로젝트의 의존성을 설치하지 않았어요: node_modules가 이 작업 사본 밖의 폴더로 연결되어 있어, 설치하면 그 폴더가 바뀌어요",
   "recordNoteCrewEarlierConversationUnopenable": "이전 대화를 다시 열 수 없어서 새 대화를 시작해요",
   "recordNoteCrewGuidanceDropped": "일등항해사가 선원에게 전달되기를 기다리던 안내를 버렸어요: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "안내가 전달되지 못함 - {why}: {guidance}",

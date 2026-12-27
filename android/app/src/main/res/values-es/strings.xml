@@ -3191,6 +3191,7 @@
     <string name="feedNoted">Anotado: %1$s</string>
     <string name="feedPersonalized">Primer oficial · personalizó: %1$s</string>
     <string name="feedProblem">Problema: %1$s</string>
+    <string name="feedProblemClientStartShortage">la computadora no tenía espacio para iniciar el programa del tripulante: inténtalo de nuevo en un momento</string>
     <string name="feedProblemFirstMateTold">algo salió mal: tu primer oficial ya lo sabe</string>
     <string name="feedProblemNamedFirstMateTold">%1$s: tu primer oficial ya lo sabe</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s: la app lo vuelve a intentar sola</string>
@@ -3675,9 +3676,11 @@
     <string name="integrationsXSetupTitle">Conectar X con una app propia</string>
     <string name="integrationsXSetupTraining">X prohíbe entrenar un modelo fundacional con sus publicaciones. Con qué entrena tu proveedor de IA lo deciden las condiciones de ese proveedor.</string>
     <string name="integrationsXSetupWhichApp">App de X</string>
+    <string name="keptAllowance">Todavía no se puede fusionar: la tarea espera la asignación de tu plan. Tu fusión queda pendiente y se hace cuando vuelva la asignación.</string>
     <string name="keptChecks">Tu fusión espera: no se superaron todas las comprobaciones. Tu aprobación se mantiene. Si una corrección cambia el trabajo, su tripulante te vuelve a preguntar, salvo que la tarea fusione por su cuenta o la cubra una de tus directrices permanentes; si no, la fusión se hace cuando se superen sus comprobaciones.</string>
     <string name="keptChecksFailed">Tu fusión espera una corrección: sus comprobaciones fallaron. Una corrección trae una versión nueva con comprobaciones nuevas: si cambió el trabajo, su tripulante te vuelve a preguntar en una tarjeta nueva, salvo que la tarea fusione por su cuenta o la cubra una de tus directrices permanentes; si no, tu fusión se hace cuando se superen.</string>
     <string name="keptConflict">Todavía no se puede fusionar: choca con trabajo más reciente del proyecto. Tu fusión queda pendiente y se hace cuando su tripulante lo haya puesto al día y se superen sus comprobaciones.</string>
+    <string name="keptContinuation">Todavía no se puede fusionar: la tarea espera su continuación programada. Tu fusión queda pendiente y se hace cuando la tarea continúe.</string>
     <string name="keptDecisionQuestion">Todavía no se puede fusionar: la pregunta «%1$s» espera tu respuesta. Tu fusión queda pendiente y se hace cuando respondas.</string>
     <string name="keptDecisionWait">Todavía no se puede fusionar: su tripulante espera tu respuesta. Tu fusión queda pendiente y se hace cuando respondas.</string>
     <string name="keptDraft">Todavía no se puede fusionar: su solicitud de incorporación de cambios es un borrador. Tu fusión queda pendiente y se hace cuando esté lista para revisión.</string>
@@ -6443,6 +6446,7 @@
     <string name="recordNoteCrewDependenciesFailed">no se pudieron instalar las dependencias del proyecto - %1$s; el tripulante puede hacerlo por su cuenta</string>
     <string name="recordNoteCrewDependenciesFetched">dependencias instaladas; al almacén compartido de pnpm le faltaban paquetes, así que se descargaron (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">las dependencias del proyecto están instaladas (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">no se instalaron las dependencias del proyecto: node_modules enlaza a una carpeta fuera de esta copia de trabajo, y la instalación la modificaría</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">no se pudo reabrir su conversación anterior, así que empieza una nueva</string>
     <string name="recordNoteCrewGuidanceDropped">El primer oficial descartó orientaciones que esperaban a su tripulante: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">orientación nunca entregada - %2$s: %1$s</string>
@@ -12212,7 +12216,9 @@
     <string name="viewPillControlOff">Esta computadora acepta trabajo para tu primer oficial en %1$s. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$s.</string>
     <string name="viewPillNewer">%1$s tiene una versión más reciente de Infinitary. Actualiza Infinitary en esta computadora para hacer cambios.</string>
     <string name="viewPillNewerHears">%1$s tiene un Infinitary más reciente. Tu primer oficial sigue escuchando tus mensajes, y los botones vuelven cuando se actualice Infinitary en esta computadora.</string>
+    <string name="viewPillNoControl">Esta computadora no puede controlar a tu primer oficial en %1$s. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$s.</string>
     <string name="viewPillOlderHears">%1$s tiene un Infinitary más antiguo. Tu primer oficial sigue escuchando tus mensajes, y los botones vuelven cuando se actualice Infinitary allí.</string>
+    <string name="viewPillWorkStarting">Esta computadora se está preparando para aceptar trabajo para tu primer oficial en %1$s. No puede controlarlo. Para controlarlo desde aquí, activa Puede controlar a tu primer oficial para esta computadora en Configuración → Dispositivos en %1$s.</string>
     <string name="viewReturnPasteLabel">La dirección en la que terminó tu navegador después de %1$s</string>
     <string name="viewReturnPasteLead">Aprueba en la página de %1$s. Tu navegador terminará en una página a la que no se puede llegar. Copia la dirección de esa página y pégala aquí.</string>
     <string name="viewReturnPastePlaceholder">pega la dirección</string>

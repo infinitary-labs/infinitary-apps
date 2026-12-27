@@ -24,6 +24,7 @@ import { appReadExecutor } from "../reads/appExecutor";
 import { windowReads } from "../reads/oneTime";
 import { onResync } from "../reads/resync";
 import { cardBinaryBytes } from "./cardBinary";
+import { pressPageForSound } from "./frameActivation";
 import { FrameController, type FrameMountSpec } from "./frameController";
 import { trackFrame } from "./frameFocus";
 import { expectPresses, hearPresses, holdsAdmittedFocus } from "./framePress";
@@ -234,6 +235,7 @@ export function useFrameController(
           specRef.current.onAction(id, value, frameRef.current?.getBoundingClientRect()),
         onResize: (height) => specRef.current.onResize?.(height),
         onDrawn: (height, width, held) => specRef.current.onDrawn?.(height, width, held),
+        onReady: () => specRef.current.onReady?.(),
         onBorn: () => specRef.current.onBorn?.(),
         onInteraction: () => specRef.current.onInteraction?.(),
         onPressed: () => specRef.current.onPressed?.(),
@@ -482,6 +484,9 @@ export function FrameMount({
   const [steadyDocument, setSteadyDocument] = useState<string | null>(null);
   const onMountErrorRef = useRef(onMountError);
   onMountErrorRef.current = onMountError;
+  // Read as a document is mounted: the captain's first press in a panel never remounts it.
+  const soundRef = useRef(soundHandedDown);
+  soundRef.current = soundHandedDown;
   // A panel source is compared by content: its owner hands a fresh object
   // on every render, and a remount rebuilds the whole document.
   const panelKey = panel ? JSON.stringify(panel) : "";
@@ -508,7 +513,7 @@ export function FrameMount({
           theme,
           style: `${panelStylesheet(layout === "auto")}\n${fontFrameStyle()}\n${themeFrameStyle(theme)}`,
           panel: panelSource.module,
-          config: panelSource.config,
+          config: { ...panelSource.config, ...(soundRef.current ? { sound: true as const } : {}) },
         }
       : {
           title,
@@ -560,6 +565,7 @@ export function FrameMount({
     frameRef,
     {
       ...spec,
+      ...(soundHandedDown ? { onReady: pressPageForSound } : {}),
       onDrawn: (height, width, held) => {
         if (mount) setDrawnDocument(mount.mountId);
         spec.onDrawn?.(height, width, held);

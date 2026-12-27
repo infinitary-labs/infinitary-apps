@@ -205,6 +205,7 @@
   "feedNoted": "メモ：{text}",
   "feedPersonalized": "一等航海士 · パーソナライズ：{text}",
   "feedProblem": "問題：{problem}",
+  "feedProblemClientStartShortage": "コンピューターに乗組員のプログラムを起動する余裕がありませんでした - 少し待ってからもう一度お試しください",
   "feedProblemFirstMateTold": "問題が発生しました - 一等航海士に伝えました",
   "feedProblemNamedFirstMateTold": "{problem} - 一等航海士に伝えました",
   "feedProblemRetriedOnItsOwn": "{problem} - アプリが自動的にもう一度試します",

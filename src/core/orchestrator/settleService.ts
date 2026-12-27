@@ -34,7 +34,7 @@ import {
   standingAuthorization,
 } from "./mergeAuthorization";
 import type { MergeIssuer } from "./mergeIssuerWords";
-import { type DecisionsHold, type LastLookRefusal, reasonOf } from "./mergeOutcome";
+import { type GateHold, type LastLookRefusal, reasonOf } from "./mergeOutcome";
 import { asksAbout, openReviewQuestions } from "./reviewCard";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLease, SettleLocks } from "./settleLocks";
@@ -222,7 +222,7 @@ export class SettleService {
     record: TaskRecord,
     taskId: string,
     at: string | undefined,
-  ): string | DecisionsHold | undefined {
+  ): GateHold | undefined {
     // The first mate's own cards never hold its own merge (INF-242's
     // question 9): a crewmate's question, a write request or a
     // validation question still does.
@@ -255,8 +255,9 @@ export class SettleService {
     if (!reason) return undefined;
     const text = `${reason}. ${seatWords(softHoldWords("decisions", "firstmate"))}`;
     // A scheduled continuation or the plan's allowance ends without the captain's answer.
-    if (!question && !wait && !reading.decision) return text;
-    return { decisions: true, text, ...(question ? { asked: question.title } : {}) };
+    if (!question && !wait && !reading.decision)
+      return { wait: reading.allowance ? "allowance" : "continuation", text };
+    return { wait: "decisions", text, ...(question ? { asked: question.title } : {}) };
   }
 
   /**
@@ -1453,7 +1454,7 @@ export class SettleService {
         return {
           ok: false,
           // i18n-exempt: a refusal served to the first mate, not shown to a person
-          text: `Cannot merge yet: ${typeof decisions === "string" ? decisions : decisions.text}`,
+          text: `Cannot merge yet: ${decisions.text}`,
           stop: "questions",
         };
       const minted = this.approvals.authorizeMerge(

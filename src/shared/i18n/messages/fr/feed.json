@@ -213,6 +213,7 @@
   "feedNoted": "Noté : {text}",
   "feedPersonalized": "Second · personnalisé : {text}",
   "feedProblem": "Problème : {problem}",
+  "feedProblemClientStartShortage": "l’ordinateur n’avait pas la place de lancer le programme de l’équipier – réessayez dans un instant",
   "feedProblemFirstMateTold": "un problème est survenu – votre second est prévenu",
   "feedProblemNamedFirstMateTold": "{problem} – votre second est prévenu",
   "feedProblemRetriedOnItsOwn": "{problem} – l’app réessaie automatiquement",

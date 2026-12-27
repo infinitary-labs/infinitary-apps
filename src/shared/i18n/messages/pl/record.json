@@ -473,6 +473,7 @@
   "recordNoteCrewDependenciesFailed": "nie udało się zainstalować zależności projektu – {error}; członek załogi może zrobić to sam",
   "recordNoteCrewDependenciesFetched": "zainstalowano zależności; we wspólnym magazynie pnpm brakowało części z nich, więc je pobrano ({seconds})",
   "recordNoteCrewDependenciesInstalled": "zależności projektu są zainstalowane ({seconds})",
+  "recordNoteCrewDependenciesLeadOut": "nie zainstalowano zależności projektu: node_modules prowadzi do folderu poza tą kopią roboczą, a instalacja by go zmieniła",
   "recordNoteCrewEarlierConversationUnopenable": "nie udało się ponownie otworzyć wcześniejszej rozmowy, więc zaczyna się nowa",
   "recordNoteCrewGuidanceDropped": "Pierwszy oficer usunął wskazówki czekające na członka załogi: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "wskazówki nie dotarły – {why}: {guidance}",

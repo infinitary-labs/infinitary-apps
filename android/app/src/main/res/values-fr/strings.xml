@@ -3191,6 +3191,7 @@
     <string name="feedNoted">Noté : %1$s</string>
     <string name="feedPersonalized">Second · personnalisé : %1$s</string>
     <string name="feedProblem">Problème : %1$s</string>
+    <string name="feedProblemClientStartShortage">l’ordinateur n’avait pas la place de lancer le programme de l’équipier – réessayez dans un instant</string>
     <string name="feedProblemFirstMateTold">un problème est survenu – votre second est prévenu</string>
     <string name="feedProblemNamedFirstMateTold">%1$s – votre second est prévenu</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s – l’app réessaie automatiquement</string>
@@ -3675,9 +3676,11 @@
     <string name="integrationsXSetupTitle">Connecter X par votre propre app</string>
     <string name="integrationsXSetupTraining">X interdit d\'entraîner un modèle de fondation sur ses publications. Ce sur quoi votre fournisseur d\'IA s\'entraîne dépend de ses propres conditions.</string>
     <string name="integrationsXSetupWhichApp">App X</string>
+    <string name="keptAllowance">Fusion impossible pour l’instant : la tâche attend l’allocation de votre forfait. Votre fusion est conservée et s’exécutera dès que l’allocation sera revenue.</string>
     <string name="keptChecks">Votre fusion attend : les vérifications n’ont pas toutes réussi. Votre approbation est conservée. Si une correction change le travail, son équipier vous redemande, sauf si la tâche fusionne seule ou si l’une de vos directives permanentes la couvre ; sinon la fusion s’exécute quand ses vérifications réussissent.</string>
     <string name="keptChecksFailed">Votre fusion attend une correction : ses vérifications ont échoué. Une correction apporte une nouvelle version avec de nouvelles vérifications : si elle a changé le travail, son équipier vous redemande sur une nouvelle carte, sauf si la tâche fusionne seule ou si l’une de vos directives permanentes la couvre ; sinon votre fusion s’exécute dès qu’elles réussissent.</string>
     <string name="keptConflict">Fusion impossible pour l’instant : elle ne s’accorde pas avec un travail plus récent du projet. Votre fusion est conservée et s’exécutera dès que son équipier l’aura mise à jour et que ses vérifications auront réussi.</string>
+    <string name="keptContinuation">Fusion impossible pour l’instant : la tâche attend sa reprise planifiée. Votre fusion est conservée et s’exécutera dès que la tâche reprendra.</string>
     <string name="keptDecisionQuestion">Fusion impossible pour l’instant : la question « %1$s » attend votre réponse. Votre fusion est conservée et s’exécutera dès que vous aurez répondu.</string>
     <string name="keptDecisionWait">Fusion impossible pour l’instant : son équipier attend votre réponse. Votre fusion est conservée et s’exécutera dès que vous aurez répondu.</string>
     <string name="keptDraft">Fusion impossible pour l’instant : sa demande de tirage est un brouillon. Votre fusion est conservée et s’exécutera dès qu’elle sera prête pour la revue.</string>
@@ -6443,6 +6446,7 @@
     <string name="recordNoteCrewDependenciesFailed">impossible d’installer les dépendances du projet – %1$s ; l’équipier peut s’en charger lui-même</string>
     <string name="recordNoteCrewDependenciesFetched">dépendances installées ; il manquait des paquets dans le store pnpm partagé, ils ont donc été récupérés (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">les dépendances du projet sont installées (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">dépendances du projet non installées : node_modules pointe vers un dossier hors de cette copie de travail, que l’installation modifierait</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">sa conversation précédente n’a pas pu être rouverte, une nouvelle démarre donc</string>
     <string name="recordNoteCrewGuidanceDropped">Le second a écarté des instructions qui attendaient son équipier : %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">instructions jamais remises – %2$s : %1$s</string>
@@ -12212,7 +12216,9 @@
     <string name="viewPillControlOff">Cet ordinateur prend du travail pour votre second sur %1$s. Il ne peut pas le contrôler. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur %1$s.</string>
     <string name="viewPillNewer">%1$s utilise une version plus récente d’Infinitary. Mettez Infinitary à jour sur cet ordinateur pour apporter des modifications.</string>
     <string name="viewPillNewerHears">%1$s a un Infinitary plus récent. Votre second entend toujours vos messages, et les boutons reviennent une fois Infinitary mis à jour sur cet ordinateur.</string>
+    <string name="viewPillNoControl">Cet ordinateur ne peut pas contrôler votre second sur %1$s. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur %1$s.</string>
     <string name="viewPillOlderHears">%1$s a un Infinitary plus ancien. Votre second entend toujours vos messages, et les boutons reviennent une fois Infinitary mis à jour là-bas.</string>
+    <string name="viewPillWorkStarting">Cet ordinateur se prépare à prendre du travail pour votre second sur %1$s. Il ne peut pas le contrôler. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur %1$s.</string>
     <string name="viewReturnPasteLabel">L’adresse où votre navigateur s’est arrêté après %1$s</string>
     <string name="viewReturnPasteLead">Approuvez sur la page de %1$s. Votre navigateur s’arrête ensuite sur une page inaccessible. Copiez l’adresse de cette page et collez-la ici.</string>
     <string name="viewReturnPastePlaceholder">collez l’adresse</string>

@@ -443,6 +443,7 @@
   "recordNoteCrewDependenciesFailed": "konnte die Abhängigkeiten des Projekts nicht installieren – {error}; das Crewmitglied kann das selbst tun",
   "recordNoteCrewDependenciesFetched": "Abhängigkeiten installiert; im gemeinsamen pnpm-Store fehlten Pakete, deshalb wurden sie heruntergeladen ({seconds})",
   "recordNoteCrewDependenciesInstalled": "die Abhängigkeiten des Projekts sind installiert ({seconds})",
+  "recordNoteCrewDependenciesLeadOut": "hat die Abhängigkeiten des Projekts nicht installiert: node_modules verweist auf einen Ordner außerhalb dieser Arbeitskopie, den die Installation ändern würde",
   "recordNoteCrewEarlierConversationUnopenable": "ihre frühere Unterhaltung ließ sich nicht wieder öffnen, deshalb beginnt sie eine neue",
   "recordNoteCrewGuidanceDropped": "Der erste Offizier hat wartende Hinweise für ihr Crewmitglied verworfen: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "Hinweise nie zugestellt – {why}: {guidance}",

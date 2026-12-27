@@ -109,10 +109,9 @@ export class Shell {
   /** This Mac's checks of its work half, for the window open now (`checkWork`). */
   private workChecks: {
     view: ViewBackend | null;
-    connected: boolean;
     running: Promise<void> | null;
     again: boolean;
-  } = { view: null, connected: false, running: null, again: false };
+  } = { view: null, running: null, again: false };
   private readonly now: () => number;
   /** The first mates this computer keeps (docs/view.md, "Several first mates"). */
   readonly firstMates: FirstMates;
@@ -1163,12 +1162,8 @@ export class Shell {
       ...(this.options.privateNetwork ? { privateNetwork: this.options.privateNetwork } : {}),
       ...(carriedOn ? { carriedOn: carriedOn.at, from: carriedOn.from } : {}),
       ...(primary ? this.workGrant.foldFor(record) : {}),
-      onConnected: () => {
-        // A welcome proves this Mac is still on its home's list, so each
-        // connection, the first of a launch included, checks its work.
-        if (this.workChecks.view !== view) return;
-        this.workChecks.connected = true;
-        void this.checkWork();
+      onListed: () => {
+        if (this.workChecks.view === view) void this.checkWork();
       },
       onSetUpWork: () => {
         if (primary) void this.checkWork();
@@ -1229,10 +1224,11 @@ export class Shell {
     this.tailscale.startView(this.options.broadcast);
     this.workChecks = {
       view: id === PRIMARY ? view : null,
-      connected: false,
       running: null,
       again: false,
     };
+    // A link kept in the background may have had its home's answer already.
+    void this.checkWork();
     this.preferences.use(view.look);
   }
 
@@ -1241,9 +1237,10 @@ export class Shell {
    * "A Mac that runs work"; `setUpWork`): at every connection to its home,
    * the first of each launch included, on the window's Try again, on its
    * home's Fix it, and as its window comes back to the front while its work
-   * could not start. Never before this launch's first welcome, which proves the
-   * Mac is still on its home's list: a Mac removed while its app was closed
-   * sets nothing up again. One check at a time; one asked meanwhile runs once
+   * could not start. Never before its home answered it this launch as a Mac
+   * on its list, with a welcome or by refusing its window for Can control
+   * alone (`ViewBackend.listed`): a Mac removed while its app was closed sets
+   * nothing up again. One check at a time; one asked meanwhile runs once
    * more after it. Nothing for a window that only controls, or on a computer
    * that runs no work.
    */
@@ -1252,7 +1249,7 @@ export class Shell {
     const work = this.options.work;
     if (this.remoteOff() || this.workOff()) return;
     if (!checks.view || this.mode?.kind !== "view" || this.mode.view !== checks.view) return;
-    if (!checks.connected) return;
+    if (!checks.view.listed()) return;
     if (!work || !runsWorkHere() || this.options.joined.read()?.grant.kind !== "mac") return;
     if (checks.running) {
       checks.again = true;

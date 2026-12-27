@@ -13,6 +13,7 @@ import {
   CREWMATE_CARD_AUTHORING,
   CREWMATE_EMIT_CARD_DESCRIPTION,
   CREWMATE_HANDOFF,
+  CREWMATE_WRITING,
   cardAuthoringSentences,
   cardMechanicsSentences,
   cardReplySentences,
@@ -473,6 +474,7 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     for (const [name, prompt] of personas) {
       const text = name === "firstmate" ? FIRSTMATE_CARD_AUTHORING : CREWMATE_CARD_AUTHORING;
       expect(prompt.split(text).length - 1, name).toBe(1);
+      if (name !== "firstmate") expect(prompt.split(CREWMATE_WRITING).length - 1, name).toBe(1);
       expect(prompt.split(decisionFirst).length - 1, name).toBe(1);
       // A preview's rules are an answer's (INF-6570's budget card, the
       // captain's choice): no prompt carries them.

@@ -2789,6 +2789,7 @@ public enum PhoneMessages {
     public static func `feedNoted`(`text`: String) -> String { PhoneWords.format("feedNoted", [`text`]) }
     public static func `feedPersonalized`(`text`: String) -> String { PhoneWords.format("feedPersonalized", [`text`]) }
     public static func `feedProblem`(`problem`: String) -> String { PhoneWords.format("feedProblem", [`problem`]) }
+    public static func `feedProblemClientStartShortage`() -> String { PhoneWords.format("feedProblemClientStartShortage", []) }
     public static func `feedProblemFirstMateTold`() -> String { PhoneWords.format("feedProblemFirstMateTold", []) }
     public static func `feedProblemNamedFirstMateTold`(`problem`: String) -> String { PhoneWords.format("feedProblemNamedFirstMateTold", [`problem`]) }
     public static func `feedProblemRetriedOnItsOwn`(`problem`: String) -> String { PhoneWords.format("feedProblemRetriedOnItsOwn", [`problem`]) }
@@ -3233,9 +3234,11 @@ public enum PhoneMessages {
     public static func `integrationsXSetupTitle`() -> String { PhoneWords.format("integrationsXSetupTitle", []) }
     public static func `integrationsXSetupTraining`() -> String { PhoneWords.format("integrationsXSetupTraining", []) }
     public static func `integrationsXSetupWhichApp`() -> String { PhoneWords.format("integrationsXSetupWhichApp", []) }
+    public static func `keptAllowance`() -> String { PhoneWords.format("keptAllowance", []) }
     public static func `keptChecks`() -> String { PhoneWords.format("keptChecks", []) }
     public static func `keptChecksFailed`() -> String { PhoneWords.format("keptChecksFailed", []) }
     public static func `keptConflict`() -> String { PhoneWords.format("keptConflict", []) }
+    public static func `keptContinuation`() -> String { PhoneWords.format("keptContinuation", []) }
     public static func `keptDecisionQuestion`(`title`: String) -> String { PhoneWords.format("keptDecisionQuestion", [`title`]) }
     public static func `keptDecisionWait`() -> String { PhoneWords.format("keptDecisionWait", []) }
     public static func `keptDraft`() -> String { PhoneWords.format("keptDraft", []) }
@@ -5609,6 +5612,7 @@ public enum PhoneMessages {
     public static func `recordNoteCrewDependenciesFailed`(`error`: String) -> String { PhoneWords.format("recordNoteCrewDependenciesFailed", [`error`]) }
     public static func `recordNoteCrewDependenciesFetched`(`seconds`: String) -> String { PhoneWords.format("recordNoteCrewDependenciesFetched", [`seconds`]) }
     public static func `recordNoteCrewDependenciesInstalled`(`seconds`: String) -> String { PhoneWords.format("recordNoteCrewDependenciesInstalled", [`seconds`]) }
+    public static func `recordNoteCrewDependenciesLeadOut`() -> String { PhoneWords.format("recordNoteCrewDependenciesLeadOut", []) }
     public static func `recordNoteCrewEarlierConversationUnopenable`() -> String { PhoneWords.format("recordNoteCrewEarlierConversationUnopenable", []) }
     public static func `recordNoteCrewGuidanceDropped`(`messages`: String) -> String { PhoneWords.format("recordNoteCrewGuidanceDropped", [`messages`]) }
     public static func `recordNoteCrewGuidanceNeverDelivered`(`guidance`: String, `why`: String) -> String { PhoneWords.format("recordNoteCrewGuidanceNeverDelivered", [`guidance`, `why`]) }
@@ -10754,7 +10758,9 @@ public enum PhoneMessages {
     public static func `viewPillControlOff`(`name`: String) -> String { PhoneWords.format("viewPillControlOff", [`name`]) }
     public static func `viewPillNewer`(`name`: String) -> String { PhoneWords.format("viewPillNewer", [`name`]) }
     public static func `viewPillNewerHears`(`name`: String) -> String { PhoneWords.format("viewPillNewerHears", [`name`]) }
+    public static func `viewPillNoControl`(`name`: String) -> String { PhoneWords.format("viewPillNoControl", [`name`]) }
     public static func `viewPillOlderHears`(`name`: String) -> String { PhoneWords.format("viewPillOlderHears", [`name`]) }
+    public static func `viewPillWorkStarting`(`name`: String) -> String { PhoneWords.format("viewPillWorkStarting", [`name`]) }
     public static func `viewReturnPasteLabel`(`name`: String) -> String { PhoneWords.format("viewReturnPasteLabel", [`name`]) }
     public static func `viewReturnPasteLead`(`name`: String) -> String { PhoneWords.format("viewReturnPasteLead", [`name`]) }
     public static func `viewReturnPastePlaceholder`() -> String { PhoneWords.format("viewReturnPastePlaceholder", []) }
@@ -13640,6 +13646,7 @@ extension PhoneWords {
         "feedNoted": ["text"],
         "feedPersonalized": ["text"],
         "feedProblem": ["problem"],
+        "feedProblemClientStartShortage": [],
         "feedProblemFirstMateTold": [],
         "feedProblemNamedFirstMateTold": ["problem"],
         "feedProblemRetriedOnItsOwn": ["problem"],
@@ -14084,9 +14091,11 @@ extension PhoneWords {
         "integrationsXSetupTitle": [],
         "integrationsXSetupTraining": [],
         "integrationsXSetupWhichApp": [],
+        "keptAllowance": [],
         "keptChecks": [],
         "keptChecksFailed": [],
         "keptConflict": [],
+        "keptContinuation": [],
         "keptDecisionQuestion": ["title"],
         "keptDecisionWait": [],
         "keptDraft": [],
@@ -16460,6 +16469,7 @@ extension PhoneWords {
         "recordNoteCrewDependenciesFailed": ["error"],
         "recordNoteCrewDependenciesFetched": ["seconds"],
         "recordNoteCrewDependenciesInstalled": ["seconds"],
+        "recordNoteCrewDependenciesLeadOut": [],
         "recordNoteCrewEarlierConversationUnopenable": [],
         "recordNoteCrewGuidanceDropped": ["messages"],
         "recordNoteCrewGuidanceNeverDelivered": ["guidance", "why"],
@@ -21605,7 +21615,9 @@ extension PhoneWords {
         "viewPillControlOff": ["name"],
         "viewPillNewer": ["name"],
         "viewPillNewerHears": ["name"],
+        "viewPillNoControl": ["name"],
         "viewPillOlderHears": ["name"],
+        "viewPillWorkStarting": ["name"],
         "viewReturnPasteLabel": ["name"],
         "viewReturnPasteLead": ["name"],
         "viewReturnPastePlaceholder": [],

@@ -428,6 +428,7 @@
   "recordNoteCrewDependenciesFailed": "không thể cài đặt các gói phụ thuộc của dự án - {error}; thủy thủ có thể tự làm việc này",
   "recordNoteCrewDependenciesFetched": "đã cài đặt các gói phụ thuộc; kho pnpm dùng chung thiếu một số gói, nên chúng đã được tải về ({seconds})",
   "recordNoteCrewDependenciesInstalled": "các gói phụ thuộc của dự án đã được cài đặt ({seconds})",
+  "recordNoteCrewDependenciesLeadOut": "chưa cài đặt các gói phụ thuộc của dự án: node_modules liên kết tới một thư mục nằm ngoài bản sao làm việc này, và việc cài đặt sẽ thay đổi thư mục đó",
   "recordNoteCrewEarlierConversationUnopenable": "không thể mở lại cuộc trò chuyện trước đó của nó, nên nó bắt đầu một cuộc trò chuyện mới",
   "recordNoteCrewGuidanceDropped": "Thuyền phó đã bỏ các hướng dẫn đang chờ gửi cho thủy thủ của nó: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "hướng dẫn đã không được gửi tới - {why}: {guidance}",

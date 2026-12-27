@@ -103,7 +103,7 @@ export type RestartCase = {
   project?: true;
 };
 
-/** Each case's fixed folders: fixed by case id, so the served instructions' hash holds. */
+/** Each case's fixed folders: fixed by case id, so the run sheet's hash holds. */
 export function caseFolders(root: string, id: string) {
   const dir = join(root, id);
   return {

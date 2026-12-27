@@ -2683,6 +2683,7 @@
 "feedNoted" = "Noted: %1$@";
 "feedPersonalized" = "First mate · personalized: %1$@";
 "feedProblem" = "Problem: %1$@";
+"feedProblemClientStartShortage" = "the computer had no room to start the crewmate's program - try again shortly";
 "feedProblemFirstMateTold" = "something went wrong - your first mate is told";
 "feedProblemNamedFirstMateTold" = "%1$@ - your first mate is told";
 "feedProblemRetriedOnItsOwn" = "%1$@ - the app tries again on its own";
@@ -3117,9 +3118,11 @@
 "integrationsXSetupTitle" = "Connect X through an app of your own";
 "integrationsXSetupTraining" = "X forbids training a foundation model on its posts. What your AI provider trains on is decided by that provider's own terms.";
 "integrationsXSetupWhichApp" = "X app";
+"keptAllowance" = "Cannot merge yet: the task is waiting for your plan's allowance. Your merge is kept and runs once the allowance is back.";
 "keptChecks" = "Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own or one of your standing directions covers it; otherwise the merge runs when its checks pass.";
 "keptChecksFailed" = "Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own or one of your standing directions covers it; otherwise your merge runs once they pass.";
 "keptConflict" = "Cannot merge yet: it conflicts with newer work in the project. Your merge is kept and runs once its crewmate has brought it up to date and its checks pass.";
+"keptContinuation" = "Cannot merge yet: the task is waiting for its scheduled continuation. Your merge is kept and runs once the task continues.";
 "keptDecisionQuestion" = "Cannot merge yet: the question “%1$@” is waiting for your answer. Your merge is kept and runs once you answer it.";
 "keptDecisionWait" = "Cannot merge yet: its crewmate is waiting for your answer. Your merge is kept and runs once you answer it.";
 "keptDraft" = "Cannot merge yet: its pull request is a draft. Your merge is kept and runs once it is ready for review.";
@@ -5395,6 +5398,7 @@
 "recordNoteCrewDependenciesFailed" = "could not install the project's dependencies - %1$@; the crewmate can do it itself";
 "recordNoteCrewDependenciesFetched" = "dependencies installed; the shared pnpm store was missing packages, so they were fetched (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "the project's dependencies are installed (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "did not install the project's dependencies: node_modules links to a folder outside this working copy, which the install would change";
 "recordNoteCrewEarlierConversationUnopenable" = "its earlier conversation could not be reopened, so it starts a fresh one";
 "recordNoteCrewGuidanceDropped" = "The first mate dropped guidance waiting for its crewmate: %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "guidance never delivered - %2$@: %1$@";
@@ -10384,7 +10388,9 @@
 "viewPillControlOff" = "This computer takes work for your first mate on %1$@. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$@.";
 "viewPillNewer" = "%1$@ has a newer Infinitary. Update Infinitary on this computer to make changes.";
 "viewPillNewerHears" = "%1$@ has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated.";
+"viewPillNoControl" = "This computer cannot control your first mate on %1$@. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$@.";
 "viewPillOlderHears" = "%1$@ has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.";
+"viewPillWorkStarting" = "This computer is getting ready to take work for your first mate on %1$@. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$@.";
 "viewReturnPasteLabel" = "The address your browser ended on after %1$@";
 "viewReturnPasteLead" = "Approve on %1$@'s page. Your browser then ends on a page that cannot be reached. Copy that page's address and paste it here.";
 "viewReturnPastePlaceholder" = "paste the address";

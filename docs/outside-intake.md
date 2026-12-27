@@ -566,6 +566,15 @@ Because the fenced reader has no `tasks` tool, the proposer also owns every task
 It also reads the project's own code, docs and `STRATEGY.md` in its working copy, and reads GitHub through `github_read` only for structured facts named in `fields` (state, labels, author, comment authors and times, releases, runs, statuses; "The send task"), never an item's body, comments, description or diff.
 From its shell, it runs the closed-check scripts in `scripts/intake/` before putting any draft in a follow-up: `node scripts/intake/release-holds.mjs` for merge-commit tag checks ("The thank-you send task") and `node scripts/intake/draft-check.mjs` on every draft ("The send task"); a failing answer means the draft is not sent.
 
+Before bringing an idea or pull request that adds a model provider or subscription to the maintainer, check that its author says:
+
+- whether it runs through Pi or introduces a new agent program (harness) for the project to support;
+- whether the vendor's terms of service allow the proposed use, with a link to the relevant terms or the vendor's written answer.
+
+If the digest does not establish whether the author supplied both answers, ask for a one-item read ("The read").
+If either answer or the link is missing, the crew asks the author for what is missing with `needs-info`, in place of any GitHub draft that does not ask for it.
+Until the author answers, send no offer to picks, ask for no review and put no question to the maintainer about that item.
+
 From the digest, the task record and the project's files, the proposer:
 
 - checks whether each listed issue already has a waiting task:
@@ -1565,6 +1574,8 @@ otherwise it stops,
 and a later round asks for the review again.
 Use the same task lookup as the proposer, and repeat the GitHub check when the wait clears.
 It reads the code and GitHub's runs, and runs nothing from the change on the project's machines or the maintainer's computers (`docs/public-ci.md`, "How an outside pull request moves").
+If the newest version adds a model provider or subscription but lacks either answer or the link required in "The proposals",
+ask the author by the review reply rule below and show no card for that version.
 When every check already passed on the newest version,
 it reviews the change and shows a merge card with `asks_first` only if the change is ready to merge;
 otherwise it uses the same reply rule as a review before checks.

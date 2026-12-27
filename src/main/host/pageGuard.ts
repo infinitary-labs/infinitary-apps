@@ -45,15 +45,25 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
   // With no prototype, so a page's own Map or Object methods never see a waiting answer.
   const answers = Object.create(null);
   let asked = 0;
+  // How often the captain gave control back while this document was here.
+  let releases = 0;
   const hostKey = ${JSON.stringify(hostKey)};
   let held = false;
   define(globalThis, ${JSON.stringify(answerName)}, {
     value: (n, allow, key) => {
       if (key !== hostKey) return;
-      if (n === "hold") { held = allow === true; return; }
+      if (n === "hold") {
+        held = allow === true;
+        if (!held) { releases++; endCaptures(); }
+        return;
+      }
       const answer = answers[n]; delete answers[n]; if (answer) answer(allow === true);
     },
   });
+  const getter = (owner, name) => {
+    const found = owner && Object.getOwnPropertyDescriptor(owner, name);
+    return found && found.get;
+  };
   // Only the host's answer settles an ask. Nothing here resolves with an
   // object, whose \`then\` a page could set on Object.prototype to answer.
   const answeredBy = (kind, run) => new Pending((resolve, fail) => {
@@ -96,26 +106,189 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
     const kind = video !== false && audio !== false ? "camera-microphone" : video !== false ? "camera" : audio !== false ? "microphone" : "";
     return { __proto__: null, kind, given: { __proto__: null, audio, video } };
   };
-  replace(globalThis.MediaDevices && MediaDevices.prototype, "getUserMedia", (own) =>
-    function getUserMedia(constraints) {
-      const { kind, given } = mediaAsked(constraints);
-      if (!kind) return apply(own, this, [given]);
-      return asking(kind, own, this, [given]);
-    });
-  // The two older callback calls Chromium still has on Navigator reach the
-  // same devices.
-  each(["getUserMedia", "webkitGetUserMedia"], (name) =>
-    replace(globalThis.Navigator && Navigator.prototype, name, (own) =>
-      ({ [name](constraints, success, failure) {
+  // Allow once ends at Return control on every engine: the guard keeps every
+  // camera and microphone track this document got, every copy of one, and
+  // each stream made from a media element, whose tracks may come later, and
+  // ends them at Return control. One rule makes that whole: the document
+  // whose guard keeps a track is the one that opened its device, and the
+  // browser ends the track when that document goes. So a call borrowed from
+  // another document opens no device here and copies no track live. Only a
+  // window this page opened, whose page may still hold the functions this
+  // guard gave it, has its tracks kept here beside its own guard.
+  const tracks = { __proto__: null }, elementStreams = { __proto__: null };
+  let trackCount = 0, elementStreamCount = 0;
+  const media = globalThis.MediaStream && MediaStream.prototype;
+  const mediaTrack = globalThis.MediaStreamTrack && MediaStreamTrack.prototype;
+  const tracksOf = media && media.getTracks;
+  const settingsOf = mediaTrack && mediaTrack.getSettings;
+  const stop = mediaTrack && mediaTrack.stop;
+  const readyState = getter(mediaTrack, "readyState");
+  const devicesOf = getter(globalThis.Navigator && Navigator.prototype, "mediaDevices");
+  const documentOf = getter(Node.prototype, "ownerDocument");
+  const ownNavigator = navigator;
+  const dispatch = EventTarget.prototype.dispatchEvent;
+  const Happened = Event;
+  const sourceOf = Function.prototype.toString;
+  const includes = String.prototype.includes;
+  // A stream is answered to the page through a promise, which reads its
+  // \`then\`: a page's own would be handed the stream before the guard is.
+  const plainStreams = (realm) => {
+    const streams = realm.MediaStream && realm.MediaStream.prototype;
+    try { if (streams) define(streams, "then", { __proto__: null, value: undefined }); } catch {}
+  };
+  const isLive = (track) => apply(readyState, track, []) === "live";
+  const keepTrack = (track) => {
+    let kept = 0;
+    for (let i = 0; i < trackCount; i++) if (isLive(tracks[i])) tracks[kept++] = tracks[i];
+    for (let i = kept; i < trackCount; i++) delete tracks[i];
+    tracks[kept++] = track;
+    trackCount = kept;
+  };
+  // Only a device's track names the group its device is in: a canvas's, a
+  // file's, a call's far end's and an audio graph's do not.
+  const hasOwn = Object.hasOwn;
+  const ofDevice = (track) => hasOwn(apply(settingsOf, track, []), "groupId");
+  const keeps = (track) => {
+    for (let i = 0; i < trackCount; i++) if (tracks[i] === track) return true;
+    for (let i = 0; i < elementStreamCount; i++) {
+      const own = apply(tracksOf, elementStreams[i], []);
+      for (let j = 0; j < own.length; j++) if (own[j] === track) return true;
+    }
+    return false;
+  };
+  const endCaptures = () => {
+    const ending = { __proto__: null };
+    let count = 0;
+    const end = (track) => {
+      if (!isLive(track)) return;
+      apply(stop, track, []);
+      ending[count++] = track;
+    };
+    const keptTracks = trackCount, keptStreams = elementStreamCount;
+    trackCount = elementStreamCount = 0;
+    for (let i = 0; i < keptTracks; i++) { end(tracks[i]); delete tracks[i]; }
+    for (let i = 0; i < keptStreams; i++) {
+      const own = apply(tracksOf, elementStreams[i], []);
+      for (let j = 0; j < own.length; j++) if (ofDevice(own[j])) end(own[j]);
+      delete elementStreams[i];
+    }
+    // Told once all are ended, as the browser tells a page its device went,
+    // which a track's own stop never does.
+    for (let i = 0; i < count; i++) apply(dispatch, ending[i], [new Happened("ended")]);
+  };
+  // A stream that comes after the captain gave control back is ended unseen.
+  const given = (stream, since) => {
+    const own = apply(tracksOf, stream, []);
+    for (let i = 0; i < own.length; i++) {
+      if (since === releases) keepTrack(own[i]);
+      else apply(stop, own[i], []);
+    }
+    if (since !== releases) throw refused();
+    return stream;
+  };
+  const opening = (own, self, constraints, settled) => {
+    const since = releases;
+    const call = apply(own, self, [constraints]);
+    // \`then\` reads the promise's constructor, which a page's own getter would be handed the promise through.
+    define(call, "constructor", { __proto__: null, value: undefined });
+    return apply(then, call, [
+      (stream) => { settled(); return given(stream, since); },
+      (error) => { settled(); throw error; },
+    ]);
+  };
+  const openingOlder = (own, self, constraints, success, failure, settled) => {
+    const since = releases;
+    const fail = (error) => { if (typeof failure === "function") apply(failure, undefined, [error]); };
+    const call = [constraints,
+      typeof success !== "function" ? success : (stream) => {
+        settled();
+        try { given(stream, since); } catch (error) { fail(error); return; }
+        apply(success, undefined, [stream]);
+      },
+      typeof failure !== "function" ? failure : (error) => { settled(); fail(error); }];
+    try { apply(own, self, call); } catch (error) { settled(); throw error; }
+  };
+  const unasked = () => {};
+  // A window the page opened has its own guard's functions already in
+  // Chrome's engine, and still the browser's in the built-in one.
+  const browsersOwn = (call) => apply(includes, apply(sourceOf, call, []), ["[native code]"]);
+  const guardCaptures = (realm) => {
+    const here = realm === globalThis;
+    const guard = (owner, name, make) => {
+      if (here || (owner && typeof owner[name] === "function" && browsersOwn(owner[name]))) replace(owner, name, make);
+    };
+    plainStreams(realm);
+    guard(realm.MediaDevices && realm.MediaDevices.prototype, "getUserMedia", (own) =>
+      function getUserMedia(constraints) {
+        if (devicesOf && this !== apply(devicesOf, ownNavigator, [])) {
+          const theirs = here && isObject(this) ? this.getUserMedia : undefined;
+          if (typeof theirs === "function" && theirs !== getUserMedia) return apply(theirs, this, arguments);
+          return opening(own, this, constraints, unasked);
+        }
         const { kind, given } = mediaAsked(constraints);
-        if (!kind) return apply(own, this, [given, success, failure]);
-        const self = this;
-        answeredBy(kind, (n, allow) => {
-          done(n);
-          if (allow) return apply(own, self, [given, success, failure]);
-          if (typeof failure === "function") apply(failure, undefined, [refused()]);
+        if (!kind) return apply(own, this, [given]);
+        return answeredBy(kind, (n, allow) => {
+          if (!allow) { done(n); throw refused(); }
+          return opening(own, this, given, () => done(n));
         });
-      } })[name]));
+      });
+    // The two older callback calls Chromium still has on Navigator reach the
+    // same devices.
+    each(["getUserMedia", "webkitGetUserMedia"], (name) =>
+      guard(realm.Navigator && realm.Navigator.prototype, name, (own) => {
+        const older = ({ [name](constraints, success, failure) {
+          if (this !== ownNavigator) {
+            const theirs = here && isObject(this) ? this[name] : undefined;
+            if (typeof theirs === "function" && theirs !== older) return apply(theirs, this, arguments);
+            return openingOlder(own, this, constraints, success, failure, unasked);
+          }
+          const { kind, given } = mediaAsked(constraints);
+          if (!kind) return apply(own, this, [given, success, failure]);
+          answeredBy(kind, (n, allow) => {
+            if (allow) return openingOlder(own, this, given, success, failure, () => done(n));
+            done(n);
+            if (typeof failure === "function") apply(failure, undefined, [refused()]);
+          });
+        } })[name];
+        return older;
+      }));
+    const copied = (track, known) => {
+      if (!ofDevice(track)) return;
+      if (known) keepTrack(track);
+      else apply(stop, track, []);
+    };
+    guard(realm.MediaStreamTrack && realm.MediaStreamTrack.prototype, "clone", (own) =>
+      function clone() {
+        const known = !here || keeps(this);
+        const copy = apply(own, this, []);
+        copied(copy, known);
+        return copy;
+      });
+    guard(realm.MediaStream && realm.MediaStream.prototype, "clone", (own) =>
+      function clone() {
+        const from = apply(tracksOf, this, []);
+        let known = true;
+        for (let i = 0; here && i < from.length; i++) if (ofDevice(from[i]) && !keeps(from[i])) known = false;
+        const copy = apply(own, this, []);
+        const copies = apply(tracksOf, copy, []);
+        for (let i = 0; i < copies.length; i++) copied(copies[i], known);
+        return copy;
+      });
+    guard(realm.HTMLMediaElement && realm.HTMLMediaElement.prototype, "captureStream", (own) =>
+      function captureStream() {
+        // The element's own document gives the stream its tracks, so its guard keeps them.
+        const from = apply(documentOf, this, []);
+        if (here && from !== document) {
+          const theirs = from.defaultView && from.defaultView.HTMLMediaElement.prototype.captureStream;
+          if (typeof theirs !== "function" || theirs === captureStream) throw refused();
+          return apply(theirs, this, arguments);
+        }
+        const stream = apply(own, this, arguments);
+        elementStreams[elementStreamCount++] = stream;
+        return stream;
+      });
+  };
+  guardCaptures(globalThis);
   // The browser reads each member of a passkey request once, as WebIDL
   // converts it. So the guard reads mediation and publicKey once each,
   // decides on what it read, and gives the browser a request whose two are
@@ -217,6 +390,7 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
       guardWrites(clipboard, false);
       guardCommands(opened.Document && opened.Document.prototype);
       guardPasskeys(opened);
+      guardCaptures(opened);
       guardOpen(opened);
     } catch {
       // No window, or one of another site, which the page cannot reach into.
@@ -242,10 +416,6 @@ export function pickerGuard(binding: string, answerName: string, hostKey: string
   // where they may be edited. The page's own script may replace the calls
   // the guard reads a copy's data and selection with, so it keeps the ones
   // they had before that script ran.
-  const getter = (owner, name) => {
-    const found = owner && Object.getOwnPropertyDescriptor(owner, name);
-    return found && found.get;
-  };
   const later = setTimeout;
   const selectionOf = getSelection;
   const selectionText = Selection.prototype.toString;

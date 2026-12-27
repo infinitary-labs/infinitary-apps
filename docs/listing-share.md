@@ -62,6 +62,7 @@ Without a github.com sign-in, `draft`, `withdraw` and a `status` that asks GitHu
 
 - whatever the registry refuses, by the registry's own code (`checkListing`, `src/core/plugins/listingCheck.ts`): keys, home-folder paths, a missing license and what the installer would refuse;
 - more files than a review can read, by the registry's own limits (`scripts/registry/rules.mjs`);
+- a panel's `preview-dark.png` or `preview-light.png` the registry would refuse, by the registry's own check (`scripts/registry/inside.mjs`);
 - a picture the card cannot draw, or one that carries hidden details such as where it was taken (`src/core/listings/pictureDetails.ts`);
 - the personal details the app holds,
   by the feedback guard's own list (`docs/feedback.md`,

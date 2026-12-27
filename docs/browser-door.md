@@ -189,6 +189,11 @@ A request the desktop app's own program answers is answered in the page (`answer
 - no camera or microphone for a card's own code (`StackedCard.tsx`):
   its ask is refused as in a card on a phone,
   since the hold that ends a capture as the computer locks or sleeps is the desktop program's;
+- no press the page gives itself,
+  since a browser lets no page do that (`plugins.pressForSound` does nothing there):
+  a panel the captain has pressed in before starts its own sound only as that browser's autoplay rule lets it,
+  which can take a new press in the page (`docs/live-prototype-security.md`,
+  "Sound");
 - no Minimize, Maximize or Close window buttons, and no Open Screen Sharing beside a Mac's permission question (`inBrowser`, `src/renderer/src/design/core/desktop.ts`);
 - the keys the window takes anywhere, matched in the page.
 

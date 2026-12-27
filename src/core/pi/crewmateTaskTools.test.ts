@@ -89,8 +89,8 @@ const RISK = {
   deps: { level: "high", why: "Adds a parser package" },
 } as const;
 
-/** One valid call per crewmate tool, with the callback it must reach. */
-const CALLS: Record<string, { params: Record<string, unknown>; callback: string }> = {
+/** One valid call per crewmate tool, with the callback it must reach; a guide's text needs none. */
+const CALLS: Record<string, { params: Record<string, unknown>; callback: string | null }> = {
   emit_card: {
     params: {
       title: "Ready to merge",
@@ -146,6 +146,7 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
     params: { query: "SELECT state, count(*) AS n FROM v_tasks_v1 GROUP BY state" },
     callback: "onSql",
   },
+  guide: { params: { name: "evidence" }, callback: null },
   knowledge: { params: { action: "search", query: "wake queue" }, callback: "knowledge.read" },
   record_knowledge: {
     params: {
@@ -358,7 +359,7 @@ describe("the crewmate tool spec", () => {
       expect(
         piDelegate.calls.map((entry) => entry.callback),
         spec.name,
-      ).toEqual([call.callback]);
+      ).toEqual(call.callback === null ? [] : [call.callback]);
       expect(claudeDelegate.calls, spec.name).toEqual(piDelegate.calls);
     }
   });

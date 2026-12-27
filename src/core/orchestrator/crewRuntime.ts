@@ -6,6 +6,7 @@ import type { SpentHold } from "@shared/modelSwitch";
 import type { InterruptEventData, SteerEventData } from "@shared/provenance";
 import { type AppToolWordsMode, withAppToolWords } from "../axi/appToolWords";
 import type { OrderTooLongError } from "../connection/orderFrame";
+import type { CrewFolders } from "../prompts/crewGuides";
 import type { OpenReads } from "../session/openReads";
 import type { BackgroundJobName, ModelSession } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -447,6 +448,10 @@ export type TaskRuntime = {
   heldComputers?: HeldDirections;
   /** The captain's time zone line this conversation holds, held the same way (`timeZoneNoteFor`). */
   heldTimeZone?: HeldDirections;
+  /** The task's own folders this conversation holds, held the same way (`foldersNoteFor`). */
+  heldFolders?: HeldDirections;
+  /** The folders its newest open bound its tools to, which that line names. */
+  folders?: CrewFolders;
   /** What its open conversation's newest crew request went at under Persistent (`timeBudgetNoteFor`). */
   persistentSent?: "persistent" | "max";
   /** Its open conversation's shell has the files command, which that paragraph names (`crewmateCopiesFiles`). */
@@ -489,6 +494,8 @@ export type TaskRuntime = {
   lastTurnCutOff?: CutOff;
   /** `lastTurnError` is the model's context limit, as the backend typed it. */
   lastTurnContextOverflow?: true;
+  /** `lastTurnError` is the system refusing to start its client for want of room (`ClientStartShortage`). */
+  lastTurnStartShortage?: true;
   /** `lastTurnError` is its computer's link refusing the prompt as longer than one frame. */
   lastTurnTooLong?: OrderTooLongError;
   /** The review assignment the last prompt carried, weighed again with a refused row. */

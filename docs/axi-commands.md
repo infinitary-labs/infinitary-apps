@@ -346,12 +346,23 @@ The operation boundary, backend requirements and current limitations are owned b
 
 ## The bridged crewmate app-tool commands
 
-Seven commands (`src/core/axi/appToolRegistry.ts`, `src/core/axi/appToolCommands.ts`) carry the 26 crewmate app tools: six bridge 23 of them onto the task channel (`AxiChannel.grantAppTools`, granted after `openReads.serve` and `serveAnswerFiles` on the home in `CrewSessions` and on computers that run work in `SessionHost`), and `infinitary-app-axi` holds the three an unsafe data reader alone is served (`web_read`, `integrations`, `use_integration`), under the first mate's command and verb names for the same tools; it has no launcher, since a reader has no shell, and only a command tool runs it ("With no task channel" below); panel tools stay home-only.
+Seven commands (`src/core/axi/appToolRegistry.ts`,
+`src/core/axi/appToolCommands.ts`) carry the 28 crewmate app tools:
+six bridge 25 of them onto the task channel (`AxiChannel.grantAppTools`,
+granted after `openReads.serve` and `serveAnswerFiles` on the home in `CrewSessions` and on computers that run work in `SessionHost`),
+and `infinitary-app-axi` holds the three an unsafe data reader alone is served (`web_read`,
+`integrations`,
+`use_integration`),
+under the first mate's command and verb names for the same tools;
+it has no launcher,
+since a reader has no shell,
+and only a command tool runs it ("With no task channel" below);
+panel tools stay home-only.
 Crewmates receive these as tools unless their runtime's switch serves them as commands ("The switch" below); `sql` is served only as a command, its shell's, whichever way the switch stands (`COMMAND_ONLY_TOOLS`, `src/core/axi/appToolSwitch.ts`; `docs/ui-plugins.md`, "Agents' queries").
 
 | Command | Verbs (and the app tool each calls) |
 | --- | --- |
-| `infinitary-task-axi` | `report` (`report`), `progress` (`note_progress`), `followup` (`file_followup`), `program` (`start_program`), `tasks` (`tasks`), `conversation` (`conversation`), `sql` (`sql`) — a command only, never a typed tool |
+| `infinitary-task-axi` | `report` (`report`), `progress` (`note_progress`), `followup` (`file_followup`), `program` (`start_program`), `tasks` (`tasks`), `conversation` (`conversation`), `sql` (`sql`) and `guide` (`guide`) — commands only, never typed tools |
 | `infinitary-card-axi` | `emit` (`emit_card`), `close` (`close_card`), `reply` (`reply`), `revise-action` (`revise_required_action`) |
 | `infinitary-change-axi` | `prepare` (`prepare_change`), `open` (`open_change`), `check` (`check_change`), `merge-card` (`show_merge_card`) |
 | `infinitary-forge-axi` | `read` (`github_read`), `write` (`github_write`), `workflow` (`read_workflow`), `artifact` (`download_artifact`) |
@@ -369,14 +380,21 @@ Each row gives back its schema whole: a scalar's type names its limits (`integer
 A first sentence is cut from the description's own words at the first `.`, `!` or `?` followed by a space and anything but an opening bracket, as the served-sentence check splits them, and never reworded (`firstSentence`); the stop of `e.g.` or `i.e.` ends no sentence, so a description that opens with an example, such as forge read's `--path`, keeps it.
 When a cut shortened any description, the answer ends with one `help` line naming `--full`.
 `<command> <verb> --help --full` gives the same rows with every description word for word, and its `forms` also says how `--input` reads, how to read a shape and a nested field's path (`APP_TOOL_FLAG_FORMS`).
-The 26 verbs' concise help totals at most 0.6 times the text the same tools carry as typed tools (`appToolHelp.test.ts`).
+The 28 verbs' concise help totals at most 0.6 times the text the same tools carry as typed tools (`appToolHelp.test.ts`).
 In commands words, `show_merge_card`'s `story` carries `prepare_change`'s story schema, since a command's schema reaches the crewmate only as its help; as a tool it stays a bare object, since a tool's schema rides every turn.
 Whole help carries the tool's description and every top-level and nested field description word for word; calls validate through the shared `validateToolArgs` check and run through the bound tool's own `run`, so refusals stay with their owner and exit 1 (`REFUSED`), and malformed calls, whether the parser or the schema check refuses them, exit 2 (`VALIDATION_ERROR`) naming the field and listing every flag of the verb with its type, required ones first (`verbFlagLines`), so the retry needs no help read; a refusal quotes at most the first 80 characters of an argument and says how long it was (`quoteArgument`); and verbs past Pi's 3-second cap (or past the command process's one-minute bound on shells without a cap) park and answer `running:`.
 Each bare command shows the task's state for it (such as open cards or delivery state) beside the command's bound verbs and help; on a computer that runs work it asks the home for that state (`inf:work:task-command-facts`) when the home lists the `task-command-facts` contract change, and with an older home or the home out of reach it shows the verbs and help alone.
 Command answers pass through `shapeAppToolAnswer` (`src/core/axi/appToolAnswers.ts`) in the command process, while direct app tools keep their existing answers: each shaped answer is TOON with aggregates first, minimal default fields, definitive empty-list lines (`0 matching tasks`, `0 checks`, `0 jobs`, `0 files`, `0 items`, `0 projects`, `0 matching entries`, `0 rounds`), and `help` only where it names a concrete next command, such as a list's next page, a task's overview or a failed job's log: an answer that fully answers its call ends without one.
 `tasks` key overviews keep every field the typed key read keeps (`docs/task-record.md`: each field of 1,000 characters or fewer, and `resolution`, `plan_parts` and a closing offer's `card_words` at any length, a closing body in `resolution` as its words), since each field read costs a crewmate a request, with `policies` cut to their values; they name each field the typed read left out with its character size and a `--field` read hint, and leave out more, longest first and named the same way, only where the answer would pass the 30,000 characters a crewmate's shell shows whole (`SHELL_WHOLE_MAX_CHARACTERS`); a `timeline` or `reports` read shows its entries newest first with the `--next` that gives the older ones; `read_workflow` job logs summarize passing steps and surface non-success steps; `check_change` drops the duplicate bullet list and encodes checks as compact rows (keeping `detail` and `link`); `github_read`, `github_write`, `download_artifact`, `knowledge`, and `note_progress` strip `requestId`, `nextPath: null`, and plentiful `rateLimit` while preserving gateway `note` and `retryAfterSeconds` and emitting compact TOON.
 Tool repetition (`SessionCompletionStore`) and the transcript view (`crewTranscript`) recognize a bridged command and verb as the underlying tool it calls.
-Every served crewmate mention of the 27 bridged tools (prompts, tool descriptions and parameters, refusals, wakes, briefs, runbooks and crew skills) goes through `appTool` and `renderAppToolMentions` (`src/core/axi/appToolWords.ts`), which name tools by default (`"tools"` mode) until a runtime's switch enters `withAppToolWords("commands", ...)` to name `<command> <verb>`; `AxiChannel.grant` records the active mode on the task's grant so command processes started by the shared channel receive the session's mode.
+Every served crewmate mention of the 28 bridged tools (prompts,
+tool descriptions and parameters,
+refusals,
+wakes,
+briefs,
+runbooks and crew skills) goes through `appTool` and `renderAppToolMentions` (`src/core/axi/appToolWords.ts`),
+which name tools by default (`"tools"` mode) until a runtime's switch enters `withAppToolWords("commands", ...)` to name `<command> <verb>`;
+`AxiChannel.grant` records the active mode on the task's grant so command processes started by the shared channel receive the session's mode.
 Text in `src/shared`, which cannot import the words helper, takes the name from its core caller: the Already allowed list (`alreadyAllowedWords`), the standing override (`standingOverrideWords`) and the kept write's hold (`softHoldWords`) are each handed `appTool("github_write")`.
 First mate text names the first mate's own commands while its tools are commands, and its tools otherwise ("The first mate's commands" below).
 
@@ -661,7 +679,59 @@ holds a running heavy run's program,
 in its run's own job,
 as the crew's to the caller check,
 with the door's own inputs and with no app above it.
-`appToolCommands.integration.test.ts` holds the bridged app-tool command table: fixed-seed property round-trips over all 27 schemas written as flags (each boolean in every form), as one inline `--input` object and split between the two, and with each small object written as a flag per field, through bash and PowerShell quoting for each command a launcher runs, verbatim tool and field descriptions in each verb's `--full` help, `--input`/`-file`/`@file`/`--no-`/boolean value parsing, refusals and malformed exit codes, and repetition/transcript attribution; `appToolRefusals.test.ts` holds the forgiving calls: a lone required text as one argument and its refusals, underscore flags on the bridged commands only, a refusal's flag lines with required first, the 80-character quote, a success with no help line, the prompt's `;` line, and a small object's fields given a flag each, refused beside its JSON or with a value of the wrong kind and named in the refusal's flag list and help, and a `--<flag>-json` value written `@<file>` read from that file; `appToolHelp.test.ts` reads every flag's help back for all 27 tools as a crewmate on commands is served them, at every depth, concise and `--full`, and holds that it gives each field, required ones first, whether it is required, each allowed value and each limit, that `merge-card`'s story shape is `prepare`'s, that a command's `--help` is one usage line per verb, that `--full` gives every description whole, that concise help cuts each description at its first sentence, never at the stop of `e.g.` or `i.e.`, and names `--full` only when it cut one, that each verb's examples are calls its tool's schema check accepts, and that the 27 verbs' concise help stays within 0.6 times the typed tools' text; `appToolAnswers.test.ts` holds AXI output shaping for `tasks`, `read_workflow`, `check_change`, `github_read`, `github_write`, `download_artifact`, `knowledge`, `note_progress` and `sql`, verifying preserved facts, omitted long-field sizes and `--field` follow-ups, definitive empty-list lines, and unchanged direct tool output; `channel.test.ts` also runs all 24 bridged verbs a launcher runs through the real POSIX launchers, including forged-key refusal, `validateToolArgs` enforcement, slow-verb parking and home-only panel refusal; `appToolWords.test.ts` and `tests/served-app-tool-words.test.ts` hold the words helper in both modes and refuse bare bridged tool names in served crewmate text when commands mode is active, the Already allowed list, the standing override and the kept write's hold among it.
+`appToolCommands.integration.test.ts` holds the bridged app-tool command table:
+fixed-seed property round-trips over all 28 schemas written as flags (each boolean in every form),
+as one inline `--input` object and split between the two,
+and with each small object written as a flag per field,
+through bash and PowerShell quoting for each command a launcher runs,
+verbatim tool and field descriptions in each verb's `--full` help,
+`--input`/`-file`/`@file`/`--no-`/boolean value parsing,
+refusals and malformed exit codes,
+and repetition/transcript attribution;
+`appToolRefusals.test.ts` holds the forgiving calls:
+a lone required text as one argument and its refusals,
+underscore flags on the bridged commands only,
+a refusal's flag lines with required first,
+the 80-character quote,
+a success with no help line,
+the prompt's `;` line,
+and a small object's fields given a flag each,
+refused beside its JSON or with a value of the wrong kind and named in the refusal's flag list and help,
+and a `--<flag>-json` value written `@<file>` read from that file;
+`appToolHelp.test.ts` reads every flag's help back for all 28 tools as a crewmate on commands is served them,
+at every depth,
+concise and `--full`,
+and holds that it gives each field,
+required ones first,
+whether it is required,
+each allowed value and each limit,
+that `merge-card`'s story shape is `prepare`'s,
+that a command's `--help` is one usage line per verb,
+that `--full` gives every description whole,
+that concise help cuts each description at its first sentence,
+never at the stop of `e.g.` or `i.e.`,
+and names `--full` only when it cut one,
+that each verb's examples are calls its tool's schema check accepts,
+and that the 28 verbs' concise help stays within 0.6 times the typed tools' text;
+`appToolAnswers.test.ts` holds AXI output shaping for `tasks`,
+`read_workflow`,
+`check_change`,
+`github_read`,
+`github_write`,
+`download_artifact`,
+`knowledge`,
+`note_progress` and `sql`,
+verifying preserved facts,
+omitted long-field sizes and `--field` follow-ups,
+definitive empty-list lines,
+and unchanged direct tool output;
+`channel.test.ts` also runs all 24 bridged verbs a launcher runs through the real POSIX launchers,
+including forged-key refusal,
+`validateToolArgs` enforcement,
+slow-verb parking and home-only panel refusal;
+`appToolWords.test.ts` and `tests/served-app-tool-words.test.ts` hold the words helper in both modes and refuse bare bridged tool names in served crewmate text when commands mode is active,
+the Already allowed list,
+the standing override and the kept write's hold among it.
 `projectReads.test.ts` holds the reads: a file's numbered lines, a range, the cap, names and text found and the folders skipped, and a bounded check that no read or search under any path of up to four parts, relative or absolute, through `..` or a link out of the folder, prints a byte from outside it; `firstmateAgent.appToolWords.test.ts` holds that a first mate on commands lists both verbs and reads a real project through them, and one without commands is served neither.
 `seatCommands.test.ts` holds the first mate's command tool over its real tools:
 every tool is one verb or `read_more`,

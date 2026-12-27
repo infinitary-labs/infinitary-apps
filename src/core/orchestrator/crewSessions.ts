@@ -41,6 +41,7 @@ import {
   type SessionBinding,
   type SessionEvent,
   type SessionFactory,
+  type SessionResume,
   type SessionSpec,
 } from "../session/session";
 import { isFileToken, tokenFileName } from "../session/tokenFile";
@@ -277,6 +278,9 @@ export class CrewSessions {
     const spec = this.core.options.sessionSpec
       ? this.core.options.sessionSpec(served, binding)
       : crewmateSessionSpec(this.core.options.paths, served, binding);
+    // Its folders ride its turns, never its prompt, as its tools were bound to them.
+    const { evidenceDir, tempDir, cardBodiesDir } = spec.callbacks ?? served;
+    task.folders = { evidenceDir, tempDir, cardBodiesDir };
     if (
       spec.speed &&
       (binding.backend === "claude" || (spec.model && !speedOfferFor(spec.model.provider)))
@@ -326,15 +330,14 @@ export class CrewSessions {
       await notePersonalRead(this.core, task.id, crewmate.machineId, !spec.noClaudePluginSkills);
     // Unopenable: the backend could not take the recorded conversation, or
     // it was asked to and opened another one instead - a Claude client with
-    // no transcript for it, an Antigravity program that could not reopen it.
-    // A Pi token is the file Pi opens, so a Pi session never opens another.
+    // no transcript for it, an Antigravity program that could not reopen it,
+    // Pi with no file of that name where it opens (`recordedSession`).
     const asked = spec.shape.turns === "rolling" ? spec.shape.record.resume : undefined;
     const opened = crewmateResumeToken(session.resume());
     const unopenable =
       Boolean(crewmate.resumeToken) &&
       spec.shape.turns === "rolling" &&
-      (!asked ||
-        (asked.backend !== "pi" && opened !== undefined && opened !== crewmateResumeToken(asked)));
+      (!asked || (opened !== undefined && !sameConversation(asked, opened)));
     const carry = () =>
       this.carryRestart(
         task,
@@ -1528,4 +1531,15 @@ export function retiredResumeText(taskId: string, provider: string): string {
     // i18n-exempt: served to the first mate, a model
     return `Task ${taskId} ran on ${catalogEntry(provider)?.name ?? provider}, which Infinitary has turned off for now, so its session cannot be resumed. Spawn a follow-up crewmate instead.`;
   return `Task ${taskId} ran on a subscription Infinitary no longer offers, so its session cannot be resumed. Spawn a follow-up crewmate instead.`;
+}
+
+/**
+ * Whether `opened` is the conversation `asked` named. A Pi file is named by
+ * its file name alone: a computer that runs work reopens it from its own
+ * sessions folder (`SessionHostOpen`), whose path may differ from the
+ * recorded one, and Pi names a new conversation's file anew.
+ */
+function sameConversation(asked: SessionResume, opened: string): boolean {
+  if (asked.backend !== "pi") return opened === crewmateResumeToken(asked);
+  return tokenFileName(opened) === tokenFileName(asked.sessionFile);
 }

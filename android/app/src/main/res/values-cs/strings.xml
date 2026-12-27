@@ -3292,6 +3292,7 @@
     <string name="feedNoted">Poznamenáno: %1$s</string>
     <string name="feedPersonalized">První důstojník · přizpůsobeno: %1$s</string>
     <string name="feedProblem">Problém: %1$s</string>
+    <string name="feedProblemClientStartShortage">počítač neměl místo ke spuštění programu člena posádky – zkuste to za chvíli znovu</string>
     <string name="feedProblemFirstMateTold">něco se pokazilo – váš první důstojník o tom ví</string>
     <string name="feedProblemNamedFirstMateTold">%1$s – váš první důstojník o tom ví</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s – aplikace to sama zkouší znovu</string>
@@ -3786,9 +3787,11 @@
     <string name="integrationsXSetupTitle">Připojit X přes vlastní aplikaci</string>
     <string name="integrationsXSetupTraining">X zakazuje trénovat na svých příspěvcích základní model. Na čem trénuje váš poskytovatel AI, určují jeho vlastní podmínky.</string>
     <string name="integrationsXSetupWhichApp">Aplikace X</string>
+    <string name="keptAllowance">Zatím nelze sloučit: úkol čeká na limit vašeho tarifu. Vaše sloučení zůstává naplánované a proběhne, jakmile bude limit zpět.</string>
     <string name="keptChecks">Vaše sloučení čeká: ne všechny kontroly prošly. Vaše schválení platí dál. Pokud oprava změní práci, člen posádky se vás zeptá znovu, ledaže se úkol slučuje sám nebo se na to vztahuje některá z vašich trvalých zásad; jinak sloučení proběhne, jakmile kontroly projdou.</string>
     <string name="keptChecksFailed">Vaše sloučení čeká na opravu: kontroly selhaly. Oprava přinese novou verzi s novými kontrolami: pokud změnila práci, člen posádky se vás zeptá znovu na nové kartě, ledaže se úkol slučuje sám nebo se na to vztahuje některá z vašich trvalých zásad; jinak vaše sloučení proběhne, jakmile kontroly projdou.</string>
     <string name="keptConflict">Zatím nelze sloučit: změna koliduje s novější prací v projektu. Vaše sloučení zůstává naplánované a proběhne, jakmile ji člen posádky aktualizuje a její kontroly projdou.</string>
+    <string name="keptContinuation">Zatím nelze sloučit: úkol čeká na své naplánované pokračování. Vaše sloučení zůstává naplánované a proběhne, jakmile bude úkol pokračovat.</string>
     <string name="keptDecisionQuestion">Zatím nelze sloučit: otázka „%1$s“ čeká na vaši odpověď. Vaše sloučení zůstává naplánované a proběhne, jakmile odpovíte.</string>
     <string name="keptDecisionWait">Zatím nelze sloučit: její člen posádky čeká na vaši odpověď. Vaše sloučení zůstává naplánované a proběhne, jakmile odpovíte.</string>
     <string name="keptDraft">Zatím nelze sloučit: pull request je zatím koncept. Vaše sloučení zůstává naplánované a proběhne, jakmile bude připraven k posouzení.</string>
@@ -6652,6 +6655,7 @@
     <string name="recordNoteCrewDependenciesFailed">závislosti projektu se nepodařilo nainstalovat – %1$s; člen posádky to může udělat sám</string>
     <string name="recordNoteCrewDependenciesFetched">závislosti nainstalovány; ve sdíleném úložišti pnpm chyběly balíčky, takže byly staženy (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">závislosti projektu jsou nainstalovány (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">závislosti projektu se nenainstalovaly: node_modules odkazuje na složku mimo tuto pracovní kopii a instalace by ji změnila</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">jeho dřívější konverzaci se nepodařilo znovu otevřít, takže začíná novou</string>
     <string name="recordNoteCrewGuidanceDropped">První důstojník zahodil usměrnění čekající na člena posádky: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">usměrnění nebylo doručeno – %2$s: %1$s</string>
@@ -12577,7 +12581,9 @@
     <string name="viewPillControlOff">Tento počítač přijímá práci pro vašeho prvního důstojníka na počítači %1$s. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$s.</string>
     <string name="viewPillNewer">Počítač %1$s má novější Infinitary. Pro provádění změn aktualizujte Infinitary na tomto počítači.</string>
     <string name="viewPillNewerHears">Počítač %1$s má novější Infinitary. Váš první důstojník vaše zprávy dál slyší a tlačítka se vrátí, jakmile se Infinitary na tomto počítači aktualizuje.</string>
+    <string name="viewPillNoControl">Tento počítač nemůže ovládat vašeho prvního důstojníka na počítači %1$s. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$s.</string>
     <string name="viewPillOlderHears">Počítač %1$s má starší Infinitary. Váš první důstojník vaše zprávy dál slyší a tlačítka se vrátí, jakmile se Infinitary na něm aktualizuje.</string>
+    <string name="viewPillWorkStarting">Tento počítač se připravuje přijímat práci pro vašeho prvního důstojníka na počítači %1$s. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$s.</string>
     <string name="viewReturnPasteLabel">Adresa, na které váš prohlížeč skončil po přihlášení ke službě %1$s</string>
     <string name="viewReturnPasteLead">Schvalte přístup na stránce služby %1$s. Váš prohlížeč pak skončí na stránce, která není dostupná. Zkopírujte adresu té stránky a vložte ji sem.</string>
     <string name="viewReturnPastePlaceholder">vložte adresu</string>

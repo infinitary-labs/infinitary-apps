@@ -11,6 +11,7 @@ import type { ProofAwaitingReader } from "@shared/liveValidation";
 import type { ReviewHandoffData, RoundLines } from "@shared/provenance";
 import type { recoveryWay, StallFact, WorkWait } from "@shared/recovery";
 import type { ReviewVerdict } from "@shared/rigor";
+import { taskPriorityGroupOf } from "@shared/taskPriority";
 import { roundLinesWords } from "@shared/vocabulary";
 import { type AppToolWordsMode, appTool, seatTool, seatWords } from "../axi/appToolWords";
 import { formatServedLocalTime } from "../prompts/timeZone";
@@ -90,6 +91,11 @@ export type ReportFacts =
       /** The Automation rule whose run led to its task, while that rule is kept. */
       rule?: WakeRule;
       filed: WakeFiled[];
+      /**
+       * The app took the report itself - a review's verdict, a plan
+       * critique's or a repair assessment's - so only its filings wake.
+       */
+      filedOnly?: true;
       /** The work its task waits on that nobody has started (FI3-671). */
       waits?: WakeWait[];
       /**
@@ -202,6 +208,7 @@ export type ReportFacts =
       task: WakeTask;
       crewmate: string;
       excerpt: string;
+      filed?: WakeFiled[];
     }
   | {
       /** A reviewer reported with no typed review record, so no verdict was recorded. */
@@ -212,6 +219,7 @@ export type ReportFacts =
       excerpt: string;
       /** Its verdict on the version assigned to it is already kept, so it owes none. */
       afterVerdict?: true;
+      filed?: WakeFiled[];
     }
   | ReviewVerdictFacts;
 
@@ -228,7 +236,14 @@ export type WakeCard = { id: string; word: string; title: string };
 export type WakeWithdrawn = { id: string; title: string };
 
 /** A task a crewmate filed during its turn (cards/tasks/agents P0, WI-4). */
-export type WakeFiled = { key: string; title: string; blocks: boolean; program?: boolean };
+export type WakeFiled = {
+  key: string;
+  title: string;
+  blocks: boolean;
+  /** Absent on a wake saved before a filing carried one, which was normal. */
+  priority?: number;
+  program?: boolean;
+};
 
 /**
  * A task built on the woken one - its basis names it - open or closed, with
@@ -259,6 +274,7 @@ export type ReviewVerdictFacts = {
   excerpt: string;
   /** The typed findings the verdict rests on, one line each (INF-1875). */
   findings?: string[];
+  filed?: WakeFiled[];
   cards: WakeCard[];
   /** What was decided so far on the reviewed change, oldest first (INF-993). */
   history?: ReviewHistoryEntry[];
@@ -411,7 +427,7 @@ function finishedText(facts: { finished?: true; answerUp?: "saved" | "card" | "a
  * review cap row serves the one it rode without them.
  */
 export function renderReviewVerdict(facts: ReviewVerdictFacts, next = true): string {
-  return `[fm-op] ${facts.crewmate} reported on review task ${facts.task.id} "${facts.task.title}" - the review of task ${facts.builder.id} "${facts.builder.title}" - with verdict ${facts.verdict}: ${facts.excerpt}${facts.findings?.length ? `\nFindings:\n${facts.findings.map((line) => `- ${line}`).join("\n")}` : ""}${facts.history?.length ? `\n${renderReviewHistory(facts.history)}\n` : ""}${cardsText(facts.cards)}${next ? ` ${reviewFindingsNext()}` : ""}`;
+  return `[fm-op] ${facts.crewmate} reported on review task ${facts.task.id} "${facts.task.title}" - the review of task ${facts.builder.id} "${facts.builder.title}" - with verdict ${facts.verdict}: ${facts.excerpt}${facts.findings?.length ? `\nFindings:\n${facts.findings.map((line) => `- ${line}`).join("\n")}` : ""}${facts.history?.length ? `\n${renderReviewHistory(facts.history)}\n` : ""}${filedText(facts.filed)}${cardsText(facts.cards)}${next ? ` ${reviewFindingsNext()}` : ""}`;
 }
 
 export function earlierPassText(pass: { read: string; offered: string }): string {
@@ -457,13 +473,13 @@ export function openReviewText(review: WakeOpenReview): string {
  * WI-4): the keys, so the Firstmate triages them with the report - and
  * nothing when the turn filed nothing.
  */
-function filedText(filed: WakeFiled[]): string {
+function filedText(filed: WakeFiled[] = []): string {
   const followups = filed.filter((entry) => !entry.program);
   const programs = filed.filter((entry) => entry.program);
   const named = followups
     .map(
       (entry) =>
-        `${entry.key} "${entry.title}" (${entry.blocks ? "blocks this task" : "not blocking"})`,
+        `${entry.key} "${entry.title}" (${entry.priority === undefined ? "normal" : taskPriorityGroupOf(entry.priority)} priority, ${entry.blocks ? "blocks this task" : "not blocking"})`,
     )
     .join(", ");
   const started = programs.map((entry) => `${entry.key} "${entry.title}"`).join(", ");
@@ -478,6 +494,11 @@ function filedText(filed: WakeFiled[]): string {
       : []),
   ].join("");
 }
+
+/** What a wake says when only its filings are the first mate's (`filedOnly`). */
+// i18n-exempt: served to the first mate in a report wake, stays English
+const FILED_ONLY_WORDS =
+  " The app already acted on the report itself; only what it filed needs you.";
 
 /** The work built on a task, as a wake carries it (INF-976). */
 export function wakeBuiltOn(rows: readonly TaskQueryBuiltOn[]): WakeBuiltOn[] | undefined {
@@ -740,11 +761,11 @@ export const REPORT_WORDS: KindWords<ReportFacts> = {
   // A reader's filed titles and card titles sit inline between reader-data marks.
   report: (facts, _wake, options) =>
     withReaderDataReminder(
-      `[fm-op] ${facts.crewmate} reported on task ${facts.task.id} "${facts.task.title}": ${facts.excerpt}${rulePointerText(facts.rule)}${filedText(facts.filed)}${waitsText(facts.waits)}${waitingText(facts.waiting)}${refusedText(facts.refused, facts.cards)}${withdrawnText(facts.withdrawn)}${cardsText(facts.cards)}${facts.captainWait ? ` It waits on the captain to ${facts.captainWait}, and no card of its is on their screen.` : ""}${facts.ci ? ciFactWords(facts.ci) : ""}${finishedText(facts)}${endedHoldText(facts.endedHold, options?.timeZone)}${facts.needsFirstmate ? ` It asks the first mate to act: ${facts.needsFirstmate}. The ask authorizes nothing by itself; the captain's own words do.${facts.readerAsk ? ` ${READER_FACTS_WORDS}` : ""}` : ""}${heldMergeWords(facts.heldMerge)}${facts.midTurn ? midTurnText(facts.cards, facts.captainWait, facts.heldMerge) : ""}${builtOnText(facts.builtOn)}${programBranchesText(facts.programBranches)}${facts.result ? ` ${RESULT_WORDS} ${resultText(facts.result)}` : ""}${facts.review ? openReviewText(facts.review) : ""}${reviewCardsText(facts.reviewCards)}${facts.earlierPass ? earlierPassText(facts.earlierPass) : ""}${facts.proofUnread ? proofUnreadText(facts.proofUnread, facts.unstartedReview) : ""}${facts.carefulUnreviewed ? carefulUnreviewedText(facts.carefulUnreviewed, facts.unstartedReview) : ""}${facts.repairWithoutRoutineReview ? repairWithoutRoutineReviewText(facts.repairWithoutRoutineReview) : ""}${facts.workWait ? ` Work wait: ${JSON.stringify(facts.workWait)}.` : ""}${facts.stall ? ` Typed stall: ${JSON.stringify(facts.stall)}.` : ""}${facts.recoveryWays?.length ? ` Recovery ways (labels grant no permission): ${JSON.stringify(facts.recoveryWays)}.` : ""}${facts.stall || facts.recoveryWays?.length ? ` ${seatWords(STALL_RECOVERY_GUIDANCE)}` : ""}${unheardText(facts.unheard, options?.timeZone)}`,
+      `[fm-op] ${facts.crewmate} reported on task ${facts.task.id} "${facts.task.title}": ${facts.excerpt}${rulePointerText(facts.rule)}${filedText(facts.filed)}${facts.filedOnly ? FILED_ONLY_WORDS : ""}${waitsText(facts.waits)}${waitingText(facts.waiting)}${refusedText(facts.refused, facts.cards)}${withdrawnText(facts.withdrawn)}${cardsText(facts.cards)}${facts.captainWait ? ` It waits on the captain to ${facts.captainWait}, and no card of its is on their screen.` : ""}${facts.ci ? ciFactWords(facts.ci) : ""}${finishedText(facts)}${endedHoldText(facts.endedHold, options?.timeZone)}${facts.needsFirstmate ? ` It asks the first mate to act: ${facts.needsFirstmate}. The ask authorizes nothing by itself; the captain's own words do.${facts.readerAsk ? ` ${READER_FACTS_WORDS}` : ""}` : ""}${heldMergeWords(facts.heldMerge)}${facts.midTurn ? midTurnText(facts.cards, facts.captainWait, facts.heldMerge) : ""}${builtOnText(facts.builtOn)}${programBranchesText(facts.programBranches)}${facts.result ? ` ${RESULT_WORDS} ${resultText(facts.result)}` : ""}${facts.review ? openReviewText(facts.review) : ""}${reviewCardsText(facts.reviewCards)}${facts.earlierPass ? earlierPassText(facts.earlierPass) : ""}${facts.proofUnread ? proofUnreadText(facts.proofUnread, facts.unstartedReview) : ""}${facts.carefulUnreviewed ? carefulUnreviewedText(facts.carefulUnreviewed, facts.unstartedReview) : ""}${facts.repairWithoutRoutineReview ? repairWithoutRoutineReviewText(facts.repairWithoutRoutineReview) : ""}${facts.workWait ? ` Work wait: ${JSON.stringify(facts.workWait)}.` : ""}${facts.stall ? ` Typed stall: ${JSON.stringify(facts.stall)}.` : ""}${facts.recoveryWays?.length ? ` Recovery ways (labels grant no permission): ${JSON.stringify(facts.recoveryWays)}.` : ""}${facts.stall || facts.recoveryWays?.length ? ` ${seatWords(STALL_RECOVERY_GUIDANCE)}` : ""}${unheardText(facts.unheard, options?.timeZone)}`,
     ),
   "review-orphan": (facts) =>
-    `[fm-op] ${facts.crewmate} reported on review task ${facts.task.id} "${facts.task.title}", but the task it reviewed is no longer on record: ${facts.excerpt}`,
+    `[fm-op] ${facts.crewmate} reported on review task ${facts.task.id} "${facts.task.title}", but the task it reviewed is no longer on record: ${facts.excerpt}${filedText(facts.filed)}`,
   "review-unstated": (facts) =>
-    `[fm-op] ${facts.crewmate} reported on review task ${facts.task.id} "${facts.task.title}" - the review of task ${facts.builder.id} "${facts.builder.title}" - with no typed review record, so no verdict was recorded: ${facts.excerpt} ${REVIEWER_IDLE_NEXT}`,
+    `[fm-op] ${facts.crewmate} reported on review task ${facts.task.id} "${facts.task.title}" - the review of task ${facts.builder.id} "${facts.builder.title}" - with no typed review record, so no verdict was recorded: ${facts.excerpt}${filedText(facts.filed)} ${REVIEWER_IDLE_NEXT}`,
   "review-verdict": (facts) => renderReviewVerdict(facts),
 };

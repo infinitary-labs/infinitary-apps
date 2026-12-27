@@ -409,7 +409,7 @@ The rule is `src/core/orchestrator/routineWakes.ts`; `FirstmateLane` reads it fo
   A report on a task that other started work waits on,
   a report made while the task's review stands at findings,
   a report no row of the sort but its last two answered (`stopped`),
-  and a reviewer's note after its verdict on the version it was given (`afterVerdict`).
+  and a reviewer's note after its verdict on the version it was given (`afterVerdict`), unless it lists follow-ups it filed.
 - **What never waits.**
   Everything else.
   A report that may wait goes at once when it also carries filed follow-ups,

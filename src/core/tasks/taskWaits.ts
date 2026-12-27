@@ -49,10 +49,11 @@ export function gateLevel(ref: string | undefined): Slot | undefined {
 
 /**
  * Where a crew filing stands (docs/task-graph.md, "The quiet ledger"):
- * `unread` while the first mate has left no verdict on it, `yours` once it
- * has, which leaves the filing to the captain's Start. Derived at every
- * read from the record and never stored, so a verdict written or cleared
- * moves it at once.
+ * `unread` while the first mate owes it a reading (`firstmateReadsFiling`)
+ * and has left no verdict on it, `yours` once it has or when it owes none,
+ * as for a normal filing: the captain's Start moves it. Derived at every
+ * read from the record and never stored, so a verdict or a priority written
+ * or cleared moves it at once.
  */
 export type CrewFilingState = "unread" | "yours";
 

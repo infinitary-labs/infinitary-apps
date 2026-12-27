@@ -8,6 +8,7 @@ import type { CrewmateToolDelegate } from "../../src/core/session/tools";
 export function crewmateToolDelegate(): Required<
   Omit<
     CrewmateToolDelegate,
+    | "fenced"
     | "picturesDir"
     | "protectedPlaces"
     | "evidenceDir"

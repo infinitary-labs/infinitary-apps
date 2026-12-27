@@ -191,6 +191,11 @@ data class PhoneTask(
     val closedAt: Double? = null,
     val foundOn: String? = null,
     val filingNew: Boolean? = null,
+    /**
+     * A crew filing waiting in the backlog: "unread" while the first mate owes it a reading, "yours" when it waits for
+     * the person's Start; null on every other task and from an older Mac.
+     */
+    val crewFiling: CrewFiling? = null,
     val backlogSince: Double? = null,
     /**
      * INF-8452: "assigned" for a task assigned to the first mate, "handed" once its start handed it over
@@ -419,6 +424,7 @@ data class PhoneTask(
 
     data class Hold(val title: String, val text: String)
     data class Filing(val why: String, val originKey: String, val verdict: String?)
+    data class CrewFiling(val state: String)
     data class Ask(val id: String, val at: Double, val text: String)
 
     /** The task's own browser on its Mac; the record reads only whether the captain holds it. */
@@ -696,6 +702,7 @@ data class PhoneTask(
                 closedAt = f.doubleOr("closedAt"),
                 foundOn = f.stringOr("foundOn"),
                 filingNew = f.boolOr("filingNew"),
+                crewFiling = f.objOr("crewFiling") { CrewFiling(PhoneFields.of(it).string("state")) },
                 backlogSince = f.doubleOr("backlogSince"),
                 firstmate = f.stringOr("firstmate"),
                 pinnedAt = f.doubleOr("pinnedAt"),

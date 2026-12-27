@@ -906,7 +906,7 @@ describe("the task graph (task-system P2)", () => {
       why: "it failed twice in the suite while I was working",
     });
     expect(text).toBe(
-      'Filed follow-up SCR-2 "Flaky meter test", discovered from your task and not holding it up. The first mate hears about it with your report and decides when it runs; keep going on your own task.',
+      'Filed follow-up SCR-2 "Flaky meter test", discovered from your task and not holding it up. It waits in the backlog at normal priority, and the first mate is not woken for it; keep going on your own task.',
     );
     const followup = tasks.byKey("SCR-2");
     expect(followup).toMatchObject({
@@ -949,7 +949,7 @@ describe("the task graph (task-system P2)", () => {
     expect(ops).toHaveLength(1);
     expect(ops[0]).toContain(`[fm-op] crewmate 1 reported on task ${taskId} "Fix the meter"`);
     expect(ops[0]).toContain(
-      'Filed this turn: SCR-2 "Flaky meter test" (not blocking), SCR-3 "Unblock" (blocks this task).',
+      'Filed this turn: SCR-2 "Flaky meter test" (normal priority, not blocking), SCR-3 "Unblock" (high priority, blocks this task).',
     );
     // Facts only (v2.0): the wake says what waits and on what, not which tool starts it.
     expect(ops[0]).toContain("Each waits on request, discovered from this task.");

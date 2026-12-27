@@ -101,7 +101,12 @@ It runs five steps.
    The report says how many refusals came through the app's commands.
 5. **The answer.**
    Its card leads with the verdicts it found in code, each with its file, its line and the move it suggests, then the holds the captain's words passed most with the level each suggests, then the ten costliest refusals with their retry and read-before-retry counts, then the counts beside last week's, and what it could not read.
-   It files each verdict in code and each of the ten costliest refusals that leaves out what passes as a follow-up, after searching the tasks for one already filed, so the first mate decides on it with the report.
+   It files each verdict in code and each of the ten costliest refusals that leaves out what passes as a follow-up,
+   after searching the tasks for one already filed,
+   at the priority `docs/task-graph.md`,
+   "A filing's priority",
+   gives it,
+   so the report wakes the first mate for a high one and a normal one waits in the backlog.
 
 ## The story end to end
 
@@ -196,6 +201,12 @@ What it says reaches the first mate between `reader-data` marks (`src/core/orche
   by the same rule (`askHoldsReaderWords`).
 - A card's saved words are marked the same way on every read: the fence is a keyed digest under a secret the process draws once (`readerSavedAnswer`), so the context, which sends only what changed, leaves an unchanged reader card out, and the by-key read still shows a body its newest card and closing choice share once.
 - Its report refuses `recovery_ways`, `work_wait`, `result` and `check_back`, and a reader takes no `result_schema`: each is free text the host would pass on unmarked, so what it would say goes in the report's own words.
+- Its `file_followup` refuses `priority` high,
+  and the host keeps each of its follow-ups at normal,
+  `blocks_me` included,
+  since a stranger's words may be behind it;
+  the first mate reads each one with its report instead (`docs/task-graph.md`,
+  "A filing's priority").
 
 The marks and their reminders speak to agents, so the captain's screens show the reader's words alone.
 Every read the home serves them - the board and its pushes, a key lookup, a search and the record with its Activity and timeline, which the Mac, both phones, other computers and the captain's `infinitary-axi` draw - takes the `reader-data` marks and reminders out (`withoutReaderMarksIn`, `withoutFences` in `src/shared/outsideData.ts`), while the saved record and every agent read keep them.

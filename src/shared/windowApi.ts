@@ -933,7 +933,7 @@ export type FirstmateApi = {
     draft?: (cardId: string, change: CardDraftChange) => Promise<CardDraftChanged>;
     /** The card a click on its notification asked this window to open, once; null for none. */
     takeNotified: () => Promise<{ cardId: string | null; delivery?: number }>;
-    /** The window has that card in front. */
+    /** The window has answered for that delivery: its card in front, or out of reach. */
     openedNotified: (delivery: number) => Promise<unknown>;
     /** A click on a card's notification: take which card with `takeNotified`. */
     onNotified: (listener: () => void) => () => void;

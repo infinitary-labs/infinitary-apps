@@ -277,39 +277,73 @@ test("a pop is one line: the first mate, the ask, the name cut to fit, and the c
   }
 });
 
-// Review: Kun Chen asked for the card's name to be cut first; however long it is, it takes only the width left over.
-test("a long card name takes only the width left over and never narrows the first mate or the ask", async () => {
+// Review: Kun Chen asked for the card's name to be cut first. The title shrinks to nothing before the first mate or
+// the ask shortens, and the waiting count never clips.
+const LONG_TITLE =
+  "Which of the three long harbour names should the lighthouse take first this spring ".repeat(3);
+const LONG_MATE = "The Harbour Crew of the Northern Lighthouse";
+const LONG_ASK = "Une décision attend votre réponse";
+const COUNT = "More waiting: 12";
+const cases = [
+  { name: "a long first mate", from: LONG_MATE, ask: "Decision" },
+  { name: "a long translated ask", from: "Harbour crew", ask: LONG_ASK },
+  { name: "a long first mate and a long ask", from: LONG_MATE, ask: LONG_ASK },
+];
+for (const one of cases) {
+  test(`with ${one.name} and a waiting count, the card name gives way first and the count stays whole`, async () => {
+    const { frame, win, byId } = await open("notch");
+    try {
+      const pop = (body: string) => ({
+        n: "7",
+        id: "card-9",
+        from: one.from,
+        title: one.ask,
+        body,
+        more: COUNT,
+      });
+      const part = (name: string) => byId("pop").querySelector(name) as HTMLElement;
+      win.glance({ ...view, pop: pop("") });
+      await sleep(400);
+      const natural = [".f", ".t", ".m"].map((name) => part(name).getBoundingClientRect().width);
+      win.glance({ ...view, pop: pop(LONG_TITLE) });
+      await sleep(400);
+      // The name is cut, and every other part keeps its whole width, to the last fraction of a pixel.
+      expect(part(".b").scrollWidth).toBeGreaterThan(part(".b").clientWidth);
+      for (const [i, name] of [".f", ".t", ".m"].entries())
+        expect(part(name).getBoundingClientRect().width).toBeGreaterThanOrEqual(
+          (natural[i] ?? 0) - 0.01,
+        );
+      expect(part(".m").getBoundingClientRect().right).toBeLessThanOrEqual(
+        byId("shape").getBoundingClientRect().right,
+      );
+    } finally {
+      frame.remove();
+    }
+  });
+}
+
+test("when the first mate and the ask alone overflow, they shorten and the waiting count stays whole", async () => {
   const { frame, win, byId } = await open("notch");
   try {
-    const pop = (body: string) => ({
-      n: "7",
-      id: "card-9",
-      from: "Harbour crew",
-      title: "Decision",
-      body,
-      more: "More waiting: 2",
-    });
-    const widths = () =>
-      [".f", ".t"].map(
-        (part) => (byId("pop").querySelector(part) as HTMLElement).getBoundingClientRect().width,
-      );
-    win.glance({ ...view, pop: pop("Short") });
-    await sleep(400);
-    const natural = widths();
     win.glance({
       ...view,
-      pop: pop(
-        "Which of the three long harbour names should the lighthouse take first this spring ".repeat(
-          3,
-        ),
-      ),
+      pop: {
+        n: "7",
+        id: "card-9",
+        from: LONG_MATE.repeat(3),
+        title: LONG_ASK.repeat(3),
+        body: LONG_TITLE,
+        more: COUNT,
+      },
     });
     await sleep(400);
+    const more = byId("pop").querySelector(".m") as HTMLElement;
+    expect(more.scrollWidth).toBeLessThanOrEqual(more.clientWidth);
+    expect(more.getBoundingClientRect().right).toBeLessThanOrEqual(
+      byId("shape").getBoundingClientRect().right,
+    );
     const name = byId("pop").querySelector(".b") as HTMLElement;
-    expect(name.scrollWidth).toBeGreaterThan(name.clientWidth);
-    // Not even a fraction of a pixel comes off them: the name gives the whole overflow.
-    for (const [i, width] of widths().entries())
-      expect(width).toBeGreaterThanOrEqual((natural[i] ?? 0) - 0.01);
+    expect(name.clientWidth).toBe(0);
   } finally {
     frame.remove();
   }

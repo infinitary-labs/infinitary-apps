@@ -725,7 +725,7 @@ Only a main window's page that is staying,
 while it shows the first mate the card is from,
 takes or retires it (`stayingMainPage`),
 its word names that one delivery,
-and `NOTIFIED_OPEN_LIMIT_MS` retires one never opened.
+and `NOTIFIED_OPEN_LIMIT_MS` covers only a window that never answers.
 The window says so as soon as it knows the answer, whether or not the card is its shown entry.
 Once the delivery is replaced or retired, the window asks for no restore and moves to no card.
 A window the click had to open takes it once it starts, so it never depends on a push reaching a page still loading.

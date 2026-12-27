@@ -521,7 +521,7 @@ export const shellChannels = {
       delivery: z.number().int().optional(),
     }),
   },
-  // The window has that card in front, so the next click may go on.
+  // The window has answered for that card, in front or out of reach, so the next click may go on.
   "inf:cards:opened-notified": {
     effect: "change",
     surface: "host",

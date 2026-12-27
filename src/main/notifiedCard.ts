@@ -2,28 +2,28 @@
  * The card a notification's click asked the window to open (docs/view.md,
  * "Notifications"; INF-4243's plan, piece 5: "Notifications appear and open
  * their card"). The click notes it here and tells the window, which takes it
- * (`inf:cards:take-notified`), brings that card to the front and says it is done
- * (`inf:cards:opened-notified`), as well when it learns it cannot (the card is
- * closed, cannot come back, or its read failed); a window the click had to open first takes it
- * once it starts, so it never depends on a push reaching a page that is still
- * loading. The open, or the limit, retires it, so no later window opens it
- * again.
+ * (`inf:cards:take-notified`) and says it is done (`inf:cards:opened-notified`)
+ * once the card is in front, or once it knows it cannot bring it (the card is
+ * closed, cannot come back, or its read failed). A window the click had to open
+ * first takes it once it starts, so it never depends on a push reaching a page
+ * that is still loading. That answer retires it, so no later window opens it
+ * again; the limit covers only a window that never answers.
  */
 let notified:
   | { cardId: string; delivery: number; stays: () => boolean; done: () => void }
   | undefined;
 let deliveries = 0;
 /**
- * How long a click waits for its window to open its card before the next click
- * goes on: a page that cannot load, or cannot read its first mate's cards,
- * never does.
+ * How long a click waits for a window that never answers before the next click
+ * goes on: a page that cannot load never says whether it opened the card. A
+ * window that can answer does so as soon as it knows either outcome.
  */
 export const NOTIFIED_OPEN_LIMIT_MS = 30_000;
 
 /**
  * Notes the card a window is to open while `stays` says it shows the first
- * mate the card is from; resolves once that window has opened it, another
- * card replaces it, or the limit passes. A window that does not show that
+ * mate the card is from; resolves once that window has answered (opened it, or
+ * knows it cannot), another card replaces it, or the limit passes. A window that does not show that
  * first mate, its switch refused, is asked to open nothing.
  */
 export function noteNotifiedCard(cardId: string, stays: () => boolean = () => true): Promise<void> {
@@ -45,7 +45,7 @@ export function noteNotifiedCard(cardId: string, stays: () => boolean = () => tr
 /**
  * What a notification's click does: `opening` shows its first mate, in turn
  * with other clicks, and `front` brings its window up. The card is noted
- * inside that turn, and the turn lasts until the window has opened it, so a
+ * inside that turn, and the turn lasts until the window has answered, so a
  * later click neither takes its place nor switches first mates under it
  * (docs/glance.md).
  */
@@ -95,7 +95,7 @@ export function takeNotifiedCard(): { cardId: string | null; delivery?: number }
   return { cardId: notified.cardId, delivery: notified.delivery };
 }
 
-/** A window has this delivery's card in front: a late word for an earlier one changes nothing. */
+/** A window has answered for this delivery, card in front or known out of reach: a late word for an earlier one changes nothing. */
 export function openedNotifiedCard(delivery: number): void {
   if (notified?.delivery === delivery && notified.stays()) notified.done();
 }

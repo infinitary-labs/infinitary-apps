@@ -16,6 +16,7 @@ import { launchApp } from "./launch";
 import { ANSWER_PROMPT_MARKER, MOCK_ANSWER_TITLE, startMockProvider } from "./mockProvider";
 import { heroShotShowing } from "./pictures";
 import { recordCard } from "./rails";
+import { captainWords } from "./scenarios/agentsReach";
 import { shownCard, shownEntry } from "./stack";
 import { MAC_ONLY_TAG } from "./tags";
 import { pressWindowKey, runFromSearch, untilWindowCommands } from "./windowKeys";
@@ -30,6 +31,8 @@ import { pressWindowKey, runFromSearch, untilWindowCommands } from "./windowKeys
  */
 
 /** The glance is a Mac and Windows feature: on Linux it is absent, and its portable parts are the page and state tests. */
+const SAMPLE_ASK = "File a card asking whether the harbour is charted";
+const SAMPLE_CARD_TITLE = "Is the harbour charted?";
 const NO_GLANCE =
   "the glance is for a Mac and a Windows PC; its page and state are tested without a desktop";
 /** Words typed into a card's reply field and not sent, which a switch of first mate must not lose. */
@@ -247,13 +250,20 @@ test("a new card's words show as the glance's pop, no system notification is pos
     const { app, page } = launched;
     await page.evaluate(() => window.infinitary.glance.set({ on: true }));
     // Nothing waits yet, so nothing shows: the glance's window comes with the first card.
-    const arrival = say(page, `${ANSWER_PROMPT_MARKER} is the harbour charted?`);
+    // The mock first mate files one recognizable card, so the pop and the release picture show a real title.
+    launched.mockProvider?.scriptFirstmateTurn(captainWords(SAMPLE_ASK), [
+      {
+        name: "emit_card",
+        args: { title: SAMPLE_CARD_TITLE, body: "<p>The chart is ready for you to read.</p>" },
+      },
+    ]);
+    const arrival = say(page, SAMPLE_ASK);
     const glance = await glancePage(app);
     // The card's arrival raises the waiting count in place and drops one line under the counts.
     await expect(glance.locator("#pop")).toBeVisible({ timeout: 60_000 });
     await arrival;
     await expect(glance.locator("#right")).toHaveText("1");
-    await expect(glance.locator("#pop [data-body]")).not.toBeEmpty();
+    await expect(glance.locator("#pop [data-body]")).toHaveText(SAMPLE_CARD_TITLE);
     await expect(glance.locator("#line")).toBeVisible();
     // Only when asked: the release note's picture pair, the pop drawn over a stand-in desktop.
     const pictures = process.env.INFINITARY_GLANCE_PICTURES;
@@ -264,14 +274,6 @@ test("a new card's words show as the glance's pop, no system notification is pos
           region: glance.locator("#shape"),
           name: "glance-at-the-top-of-the-screen",
           dir: pictures,
-          // A recognizable sample card in place of the mock provider's test answer, put back after each theme's redraw.
-          ready: () =>
-            glance.evaluate(async () => {
-              // Past the glance's own redraw of the pop after a theme change.
-              await new Promise((done) => setTimeout(done, 400));
-              const body = document.querySelector("#pop [data-body]");
-              if (body) body.textContent = "Is the harbour charted?";
-            }),
         },
         async (theme) => {
           await glance.evaluate(

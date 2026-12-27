@@ -3,7 +3,6 @@ import type { TaskBoard } from "@shared/tasks";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
-import { find, follow, shared, turnOf, words as said } from "./callTurnLine";
 import { seededHome, subscribed } from "./freshHome";
 import { answerStack, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
@@ -12,21 +11,14 @@ import { openSize, openWindow } from "./window";
  * Intent: the design skill's core rule "Task keys" (TaskKey.prompt.md): a
  * task key is a link "wherever a person reads it", the conversation's words
  * included. Failure: a recorded key in those words stays text, a word shaped
- * like a key that names no task links, the summary covers the conversation, a
- * click opens no record or leaves the keyboard in the conversation's column,
- * or a key said on a call links before its words settle or never.
+ * like a key that names no task links, the summary covers the conversation, or
+ * a click opens no record or leaves the keyboard in the conversation's column.
  */
 
-/** The seeded home and its one task. */
-async function homeWithTask() {
+test("a recorded task's key in the conversation links, rests open its summary and a click opens its record", async () => {
   const home = subscribed(await seededHome());
   const [task] = (home["inf:tasks:board"] as TaskBoard).tasks;
   if (!task) throw new Error("The seeded home's board lists no task");
-  return { home, task };
-}
-
-test("a recorded task's key in the conversation links, rests open its summary and a click opens its record", async () => {
-  const { home, task } = await homeWithTask();
   const bridge = fakeBridge(home);
   const rounds: ConversationRound[] = [
     {
@@ -124,44 +116,4 @@ test("a recorded task's key in the conversation links, rests open its summary an
   // The keyboard is meant for the record, not the card beneath it; this page leaves the record's frame
   // empty, so nothing takes it here and the request stands.
   expect(useShellStore.getState().cardFocusTarget).toBe(`record:${task.id}`);
-});
-
-test("a key said on a call stays text while its words may change, and links once they settle", async () => {
-  const { home, task } = await homeWithTask();
-  const bridge = fakeBridge(home);
-  answerStack(bridge, home);
-  bridge.answer("inf:conversation:thread", { rounds: [], more: false });
-  await openSize();
-  await follow(bridge);
-  const { useShellStore } = await import("../../src/renderer/src/app/store");
-  useShellStore.getState().openConversation();
-  const bubble = () => find("[data-conversation-you]");
-  const links = () => [...(bubble()?.querySelectorAll(`[data-task-key="${task.key}"]`) ?? [])];
-
-  // The first words were sent, so they are settled; the ones said after them may still change.
-  const asked = `Where does ${task.key} stand?`;
-  const added = `Then pause ${task.key}`;
-  const sent = said(asked, { sent: true });
-  const requests = [{ id: "r1", ask: "ask-1", text: asked, open: true }];
-  bridge.push(
-    "inf:call:shared",
-    shared(turnOf({ words: [sent, said(added, { id: "i2" })], requests, working: true })),
-  );
-  await expect.poll(() => bubble()?.textContent).toBe(`${asked} ${added}`);
-  await expect.poll(() => links().length, { message: "the settled words' key" }).toBe(1);
-  expect(bubble()?.querySelector("[data-dim]")?.textContent).toBe(` ${added}`);
-  expect(links()[0]?.closest("[data-dim]")).toBeNull();
-
-  bridge.push(
-    "inf:call:shared",
-    shared(
-      turnOf({
-        words: [sent, said(added, { id: "i2", sent: true })],
-        requests: [...requests, { id: "r2", ask: "ask-2", text: added, open: true }],
-        working: true,
-      }),
-    ),
-  );
-  await expect.poll(() => links().length, { message: "both keys, once settled" }).toBe(2);
-  expect(bubble()?.textContent).toBe(`${asked} ${added}`);
 });

@@ -22,7 +22,12 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import { openDatabase } from "../../src/core/storage/db";
 import { SAVED_DATA_REFUSAL_TITLE } from "../../src/core/storage/savedDataCompatibility";
 import { LET_GO_JOB_ARG, START_HERE_ARG } from "../../src/main/besideRun";
-import { RUN_MARKER, RunMarkerSchema, windowProfileDir } from "../../src/main/runCommand";
+import {
+  RUN_MARKER,
+  RUN_WORDS,
+  RunMarkerSchema,
+  windowProfileDir,
+} from "../../src/main/runCommand";
 import { TOLD_THE_PERSON } from "../../src/main/runReopen";
 import { COMMAND_STOP_WORDS } from "../../src/renderer/src/settings/commandStopWords";
 import { runLabelOf } from "../../src/shared/codeNames";
@@ -343,7 +348,19 @@ test("a stop signal nobody asked for is followed by a new start, and the third i
             timeout: 60_000,
           })
           .toBe(manager.runs(LABEL)[run - 1]);
-        // The new run welcomed the window, so its first mate has started.
+        // Each run says so once its first mate has started. The notice and the card below cannot tell
+        // for a run Start it here began, since that press takes the notice away at once, and a signal
+        // that comes before Electron is ready ends the run as a quit does, with 0.
+        await expect
+          .poll(
+            () =>
+              manager
+                .said(LABEL)
+                .split("\n")
+                .filter((line) => line === RUN_WORDS.started).length,
+            { timeout: 60_000 },
+          )
+          .toBe(run);
         await expect(noticeOver(page)).toHaveCount(0, { timeout: 60_000 });
         await expect(shownCard(page, CARD_TITLE)).toBeVisible({ timeout: 60_000 });
         const pid = manager.runs(LABEL)[run - 1] ?? 0;

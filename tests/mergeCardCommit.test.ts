@@ -50,12 +50,16 @@ describe("the merge card for a repository-managed release batch", () => {
     setHead(HEAD);
     const sent: { method: string; path: string; body: unknown }[] = [];
     let retargeted = false;
+    let onSettings: (() => void) | undefined;
+    const storyBases: string[] = [];
+    const rulesBases: string[] = [];
     let unavailable:
       | "settings"
       | "rules"
       | "malformed-rules"
       | "malformed-methods"
       | "retargeted"
+      | "story-retargeted"
       | "raced-queue"
       | "raced-head"
       | undefined;
@@ -75,8 +79,25 @@ describe("the merge card for a repository-managed release batch", () => {
             { status: 405 },
           );
       }
-      if (unavailable === "settings" && path === REPO)
-        return Response.json({ default_branch: "main" });
+      if (path === REPO && init?.method === "GET") {
+        onSettings?.();
+        if (unavailable === "settings") return Response.json({ default_branch: "main" });
+      }
+      if (
+        unavailable === "story-retargeted" &&
+        path === `${REPO}/pulls` &&
+        init?.method === "GET"
+      ) {
+        const response = await fetch(input, init);
+        const pulls = (await response.json()) as { base: { ref: string } }[];
+        return Response.json(
+          pulls.map((pull) => {
+            storyBases.push(pull.base.ref);
+            return { ...pull, base: { ref: "maintenance" } };
+          }),
+        );
+      }
+      if (path.startsWith(`${REPO}/rules/branches/`)) rulesBases.push(path.split("/").at(-1) ?? "");
       if (path === PR && retargeted && init?.method === "GET") {
         const original = await fetch(input, init);
         return Response.json({ ...(await original.json()), base: { ref: "maintenance" } });
@@ -90,13 +111,17 @@ describe("the merge card for a repository-managed release batch", () => {
         if (unavailable === "rules")
           return Response.json({ message: "Resource not accessible" }, { status: 403 });
         if (unavailable === "malformed-rules") return Response.json([{}]);
+        if (unavailable === "story-retargeted")
+          return Response.json([{ type: "required_linear_history" }]);
       }
       return fetch(input, init);
     };
-    const forge = new GitHubForge(
-      { kind: "github", host: "github.com", owner: "octo", name: "meterlab", dir: "/r" },
-      { token: async () => "gho_e2e_sign_in", apiBaseUrl: stub.url, fetch: fetcher },
-    );
+    const forgeFor = (name = "meterlab") =>
+      new GitHubForge(
+        { kind: "github", host: "github.com", owner: "octo", name, dir: "/r" },
+        { token: async () => "gho_e2e_sign_in", apiBaseUrl: stub.url, fetch: fetcher },
+      );
+    const forge = forgeFor();
     const { service, tasks, repos } = setup({ forgeFor: () => forge as unknown as FakeForge });
     await insertDirectPrTask(tasks, repos);
     const task = tasks.get(taskId);
@@ -123,12 +148,18 @@ describe("the merge card for a repository-managed release batch", () => {
       check,
       click,
       forge,
+      forgeFor,
       tasks,
       selected,
       sent,
       stub,
       service,
       setHead,
+      storyBases,
+      rulesBases,
+      onSettings: (read: () => void) => {
+        onSettings = read;
+      },
       setUnavailable: (what: typeof unavailable) => (unavailable = what),
     };
   }
@@ -162,7 +193,7 @@ describe("the merge card for a repository-managed release batch", () => {
     await annotate(`Outbound GitHub requests: ${JSON.stringify(batch.sent)}`);
   });
 
-  async function onCard(batch: Awaited<ReturnType<typeof onBatch>>) {
+  async function onCard(batch: Awaited<ReturnType<typeof onBatch>>, otherProject = false) {
     const model = fakeCrewmate();
     let service: ChangeDelivery;
     const crew = setupCrew(model, {
@@ -178,10 +209,20 @@ describe("the merge card for a repository-managed release batch", () => {
       delivery: "direct-pr",
       origin: "https://github.com/octo/meterlab.git",
     });
+    const other = otherProject
+      ? (await crew.repos.setup({ kind: "init", name: "MeterLab-docs" })).repo
+      : undefined;
+    if (other)
+      crew.repos.configure(other.id, {
+        delivery: "direct-pr",
+        origin: "https://github.com/octo/meterlab-docs.git",
+      });
+    const otherForge = other && batch.forgeFor("meterlab-docs");
     service = createChangeDelivery({
       tasks: crew.tasks,
       repos: crew.repos,
-      forgeFor: () => batch.forge,
+      forgeFor: (project) =>
+        otherForge && project?.origin?.endsWith("/meterlab-docs.git") ? otherForge : batch.forge,
       presentations: new ChangePresentations({
         tasks: crew.tasks,
         mediaDir: () => crew.paths.crewmatesDir,
@@ -197,11 +238,20 @@ describe("the merge card for a repository-managed release batch", () => {
     });
     await vi.waitFor(() => expect(crew.specs[0]).toBeDefined());
     const check = (input: Parameters<typeof service.checkTool.checkForCrew>[1]) =>
-      service.checkTool.checkForCrew(id, input);
-    const card = async (route: "named" | "story" | "current") => {
+      other && input?.pull !== undefined
+        ? service.reviews.prepareReview(
+            id,
+            input.pull,
+            undefined,
+            { repoId: other.id },
+            input.mergeCommit,
+          )
+        : service.checkTool.checkForCrew(id, input);
+    const shown = () => crew.cards().find((entry) => entry.id === `card-${id}-release-batch`);
+    const emit = async (route: "named" | "story" | "current") => {
       const review = crew.tasks.get(id)?.delivery?.checkTarget;
       if (!review) throw new Error("The batch was not checked");
-      const offer = `<p>Merge batch 12 with a merge commit at <code>${HEAD}</code>.</p>`;
+      const offer = `<p>Merge batch 12${review.mergeCommit ? " with a merge commit" : ""} at <code>${HEAD}</code>.</p>`;
       if (route === "story") {
         const story: ChangePresentation = {
           version: 1,
@@ -267,10 +317,15 @@ describe("the merge card for a repository-managed release batch", () => {
           },
         ],
       });
-      const shown = () => crew.cards().find((entry) => entry.id === `card-${id}-release-batch`);
       await vi.waitFor(() =>
         expect(shown()?.actions.some((action) => action.id === "merge")).toBe(true),
       );
+    };
+    const card = async (route: "named" | "story" | "current") => {
+      await emit(route);
+      return readyCard();
+    };
+    const readyCard = async () => {
       model.finishPrompt();
       await vi.waitFor(() => expect(shown()?.status).toBe("ready"));
       return () => crew.supervisor.cardActions.act(`card-${id}-release-batch`, "merge");
@@ -278,6 +333,9 @@ describe("the merge card for a repository-managed release batch", () => {
     return {
       card,
       check,
+      emit,
+      shown,
+      readyCard,
       record: () => crew.tasks.get(id),
       supervisor: crew.supervisor,
     };
@@ -345,16 +403,67 @@ describe("the merge card for a repository-managed release batch", () => {
     await annotate(`${outcome} Repair answer: ${repair}; requests: ${JSON.stringify(batch.sent)}`);
   });
 
-  it("does not send from an ordinary current-change card printed before the pin", async () => {
+  it.each([false, true])(
+    "does not send from an older ordinary card (another managed project: %s)",
+    async (otherProject) => {
+      const batch = await onBatch();
+      const crew = await onCard(batch, otherProject);
+      expect(await crew.check({ pull: PULL })).toContain("Merge review mr");
+      const click = await crew.card("current");
+      expect(await crew.check({ pull: PULL, mergeCommit: HEAD })).toContain(
+        "Offer only a merge commit",
+      );
+      const settle = vi.spyOn(crew.supervisor.settling.settle, "reportCardSettle");
+      const requested = vi.spyOn(crew.supervisor.settling.kept, "requestMerge");
+      click();
+      await (settle.mock.results[0]?.value ?? requested.mock.results[0]?.value);
+      expect(batch.sent).toEqual([]);
+      expect(requested).not.toHaveBeenCalled();
+      expect((await settle.mock.results[0]?.value)?.ok).toBe(false);
+    },
+  );
+
+  it("keeps the review originally offered when showing the same saved story again", async () => {
     const batch = await onBatch();
     const crew = await onCard(batch);
-    await crew.check({ pull: PULL });
-    const click = await crew.card("current");
     await crew.check({ pull: PULL, mergeCommit: HEAD });
-    const settle = vi.spyOn(crew.supervisor.settling.settle, "reportCardSettle");
+    await crew.emit("story");
+    const reviewId = crew.record()?.delivery?.checkTarget?.id;
+    expect(reviewId).toBeTruthy();
+    const offerId = crew.shown()?.offerId;
+    expect(offerId).toBeTruthy();
+    await crew.check({ pull: PULL, mergeCommit: HEAD });
+    expect(crew.record()?.delivery?.checkTarget?.id).not.toBe(reviewId);
+    await crew.emit("story");
+    expect(crew.shown()?.offerId).toBe(offerId);
+    const click = await crew.readyCard();
+    const requested = vi.spyOn(crew.supervisor.settling.kept, "requestMerge");
     click();
-    expect((await settle.mock.results[0]?.value)?.text).toContain("required merge commit");
+    await requested.mock.results[0]?.value;
+    expect(requested).toHaveBeenCalledWith(expect.any(String), reviewId, false, "continue");
+    expect(batch.stub.merges()).toMatchObject([{ number: PULL, sha: HEAD, method: "merge" }]);
+  });
+
+  it("checks the reviewed base's rules even if the story read briefly reports another base", async ({
+    annotate,
+  }) => {
+    const batch = await onBatch();
+    const crew = await onCard(batch);
+    await crew.check({ pull: PULL, mergeCommit: HEAD });
+    const click = await crew.card("story");
+    batch.storyBases.length = 0;
+    batch.rulesBases.length = 0;
+    batch.setUnavailable("story-retargeted");
+    const requested = vi.spyOn(crew.supervisor.settling.kept, "requestMerge");
+    click();
+    const outcome = await requested.mock.results[0]?.value;
+    expect(batch.storyBases).toContain("main");
+    expect(batch.rulesBases).toEqual(["main"]);
+    expect(outcome).toMatchObject({ ok: false });
     expect(batch.sent).toEqual([]);
+    await annotate(
+      `Story read returned maintenance; rules read: ${batch.rulesBases.join(", ")}; requests: ${JSON.stringify(batch.sent)}`,
+    );
   });
 
   it("preserves the required method when unrelated reviews evict the pin", async () => {
@@ -474,19 +583,32 @@ describe("the merge card for a repository-managed release batch", () => {
     },
   );
 
-  it("does not send if the approval is held at dispatch", async ({ annotate }) => {
+  it("does not send after the captain withdraws the kept approval during the merge settings read", async ({
+    annotate,
+  }) => {
     const batch = await onBatch();
-    await batch.check();
-    const outcome = await batch.click({
-      head: HEAD,
-      prNumber: PULL,
-      unattended: false,
-      beforeDispatch: () => "The merge approval was withdrawn.",
+    const crew = await onCard(batch);
+    await crew.check({ pull: PULL, mergeCommit: HEAD });
+    const click = await crew.card("named");
+    const kept = crew.supervisor.settling.kept;
+    const requested = vi.spyOn(kept, "requestMerge");
+    let revoked = false;
+    batch.onSettings(() => {
+      const record = crew.record();
+      if (record?.delivery?.mergeAuthorization?.status === "standing")
+        revoked = crew.supervisor.settling.approvals.revokeMergeAuthorization(
+          record.id,
+          "The captain withdrew the merge approval",
+        );
     });
+    click();
+    const outcome = await requested.mock.results[0]?.value;
+    expect(revoked).toBe(true);
+    expect(crew.record()?.delivery?.mergeAuthorization?.status).toBe("revoked");
     expect(outcome).toMatchObject({ ok: false, stop: "withdrawn" });
     expect(batch.sent).toEqual([]);
     await annotate(
-      `Approval outcome: ${outcome.text}; outbound requests: ${JSON.stringify(batch.sent)}`,
+      `Approval outcome: ${outcome?.text}; outbound requests: ${JSON.stringify(batch.sent)}`,
     );
   });
 

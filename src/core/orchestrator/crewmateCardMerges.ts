@@ -210,9 +210,9 @@ export class CrewmateCardMerges {
         ? review.id
         : undefined;
     const previous = offers.find(same);
-    const ambiguous =
-      previous !== undefined &&
-      (previous.headSha !== head || Boolean(previous.mergeCommitReview) !== Boolean(pinned));
+    // Re-emitting identical content can keep the offer ID, not approve a different review.
+    if (previous && previous.mergeCommitReview !== pinned) return;
+    const ambiguous = previous !== undefined && previous.headSha !== head;
     const baseline =
       !ambiguous &&
       (checked || presentation !== undefined) &&

@@ -1563,8 +1563,9 @@ This selects an existing pull request from a branch in the task's repository oth
 Name the merge commit and its checked version on the ordinary merge card.
 Reading the same pull request again keeps the requirement, even after older reviews leave the task’s review history.
 Both a named-review card and a saved-story card for the selected batch keep that requirement; an older ordinary card cannot approve it.
+Showing identical card content again keeps the original review binding, not a different review of the same commit.
 A moved head needs a new explicit request and a new merge-card approval at the newly checked head, not a repair under the previous approval.
-On approval, the app rereads the same pull request and checks, reads the repository settings and the target branch's rules, then confirms the pull request still has the same head and destination.
+On approval, the app rereads the same pull request and checks, reads the repository settings and the rules for the reviewed target branch, then confirms the pull request still has the same head and destination.
 It sends only a direct merge commit with GitHub's exact-head guard.
 An unavailable method, unreadable rules or head, or a merge queue holds this route rather than sending a squash, rebase, queue request or rule bypass.
 `putIn` has no way of its own to fall back on: every caller passes the way it read, and GitHub and GitLab refuse one that was not read.

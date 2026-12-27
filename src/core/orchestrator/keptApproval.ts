@@ -35,7 +35,7 @@ import {
   standingAuthorization,
   taskPull,
 } from "./mergeAuthorization";
-import { reviewRespectsPin } from "./mergeCommitPin";
+import { mergeCommitPin, reviewRespectsPin } from "./mergeCommitPin";
 import { approvalOwner } from "./mergeIssuerWords";
 import { retryAfter } from "./mergeWaits";
 import { publicationRepo } from "./publicationRepo";
@@ -685,6 +685,18 @@ export class KeptApproval {
         pinned.name !== offer.name ||
         pinned.branch !== pull?.branch ||
         !reviewRespectsPin(record.delivery, pinned))
+    )
+      return undefined;
+    if (
+      !review &&
+      !pinned &&
+      baseline.prNumber !== undefined &&
+      mergeCommitPin(record.delivery, {
+        host: offer.host,
+        owner: offer.owner,
+        name: offer.name,
+        number: baseline.prNumber,
+      })
     )
       return undefined;
     const boundReview = review ?? pinned ?? (pull?.review?.repoId ? pull.review : undefined);

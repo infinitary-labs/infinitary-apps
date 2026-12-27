@@ -1105,7 +1105,7 @@ export class MergeReviews {
         if (lined) return lined;
       }
       const mergeCommit = review.mergeCommit
-        ? await forge.prepareMergeCommit?.(change, review.headSha)
+        ? await forge.prepareMergeCommit?.({ ...change, base: review.base }, review.headSha)
         : undefined;
       if (review.mergeCommit && !mergeCommit)
         return {
@@ -1121,7 +1121,10 @@ export class MergeReviews {
           return {
             ok: false,
             stop: last.stop,
-            text: last.stop === "moved" ? m.mergePinnedHeadChanged() : `Cannot merge: ${last.text}`,
+            text:
+              last.stop === "moved"
+                ? m.mergePinnedHeadChanged()
+                : m.settleCannotMerge({ problem: last.text }),
           };
         const stop = readinessStop(
           forge,

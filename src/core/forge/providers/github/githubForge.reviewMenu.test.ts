@@ -107,4 +107,25 @@ describe("GitHubForge's review menu", () => {
       requestedReviewers: [{ name: "johnsonr" }],
     });
   });
+
+  // INA-115: an outstanding reviewer must not be asked twice because the review read failed.
+  it("keeps GitHub's listed reviewers when the review read of a blocked pull request fails", async () => {
+    const { forge } = await stub({
+      "GET /repos/octo/meter/pulls/23": () => ({
+        json: {
+          ...PULL,
+          state: "open",
+          base: { ref: "main" },
+          draft: false,
+          mergeable: true,
+          mergeable_state: "blocked",
+          user: { login: "alice", id: 11 },
+          requested_reviewers: [{ login: "johnsonr" }],
+        },
+      }),
+      "POST /graphql": () => ({ status: 502, json: {} }),
+    });
+    const pull = await forge.pull(23);
+    expect(pull.requestedReviewers).toEqual([{ name: "johnsonr" }]);
+  });
 });

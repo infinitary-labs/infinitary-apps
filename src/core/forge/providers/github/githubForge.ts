@@ -56,7 +56,12 @@ import { answerFailureOf, failureOf, graphqlDataOf, retryAfterSecondsOf } from "
 import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
-import { type GithubCall, githubReviewerAccess, requestGithubReviewers } from "./reviewerRequests";
+import {
+  type GithubCall,
+  githubReviewerAccess,
+  outstandingReviewers,
+  requestGithubReviewers,
+} from "./reviewerRequests";
 import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
 import { GitHubWatchFacts, GitHubWatchReads } from "./watchReads";
 import { GitHubWorkflows } from "./workflows";
@@ -1119,19 +1124,14 @@ export class GitHubForge implements Forge {
         ? await this.draftAsks(number, pull.base.ref, pull.user?.login, read.waitsOn ?? [])
         : undefined;
     const review = read && asks ? { ...read, asks } : read;
+    const requestedReviewers = outstandingReviewers(
+      pull.requested_reviewers,
+      read?.waitsOn,
+      options?.recipients === true,
+    );
     return {
       number: pull.number,
-      // The REST list names users on any pull request, even one whose review is not read; the
-      // review's own list is richer (teams, code owners) and wins where it was read.
-      ...(options?.recipients
-        ? { requestedReviewers: read?.waitsOn }
-        : !read && pull.requested_reviewers
-          ? {
-              requestedReviewers: pull.requested_reviewers.flatMap((who) =>
-                who.login ? [{ name: who.login }] : [],
-              ),
-            }
-          : {}),
+      ...(requestedReviewers ? { requestedReviewers } : {}),
       url: pull.html_url,
       state: pull.state === "open" ? "open" : "closed",
       merged,

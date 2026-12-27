@@ -1,3 +1,4 @@
+import type { PullReviewer } from "@shared/pullReview";
 import {
   type ForgeChange,
   ForgeError,
@@ -67,4 +68,27 @@ export async function githubReviewerAccess(
     }
   };
   return Object.fromEntries(await Promise.all(logins.map(read)));
+}
+
+/**
+ * Who is outstanding on a pull request. GitHub's REST users stay in the fact
+ * even where the review read failed or lists fewer, so a person already asked
+ * is never asked twice; the review's richer entries (teams, code owners) lead.
+ * With nothing known, a read that names recipients keeps the review's own
+ * answer (absent when unread).
+ */
+export function outstandingReviewers(
+  rest: readonly { login?: string }[] | undefined,
+  waiting: PullReviewer[] | undefined,
+  recipients: boolean,
+): PullReviewer[] | undefined {
+  const known = waiting ?? [];
+  const users = (rest ?? []).flatMap((who) =>
+    who.login &&
+    !known.some((one) => !one.team && one.name.toLowerCase() === who.login?.toLowerCase())
+      ? [{ name: who.login }]
+      : [],
+  );
+  if (known.length || users.length) return [...known, ...users];
+  return recipients ? waiting : undefined;
 }

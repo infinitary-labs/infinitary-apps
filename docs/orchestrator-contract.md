@@ -717,7 +717,11 @@ Whether a sentence would read true in a project that is not this one is judged i
 `show_merge_card` takes `reviewers`: up to five `{login, why}`, most fitting first, for the pull request's merge card.
 The host builds a Request review menu from them (`ReviewMenu`); no view draws it yet, so the host does not add it to a card until the footer lands.
 The crewmate declares no action for it.
-The answer names each person the host dropped (not able to approve, or the author), so the crewmate can name others.
+Once the menu is live,
+the answer names each person the host dropped (not able to approve,
+or the author),
+so the crewmate can name others;
+until then the answer names no one and the suggestions are ignored.
 Revision: `src/core/prompts/contract-revisions/merge-card-review-menu.md`.
 
 ## An outside action that waits on work

@@ -322,15 +322,7 @@ export async function answerRequest(
     const read =
       channel === "inf:cards:list"
         ? legacyCardSnapshot(value, client.cardReads)
-        : channel === "inf:cards:show" && value && typeof value === "object" && !("ending" in value)
-          ? // A live card is a card like any listed: the same view of its fields and actions. A past card keeps its own shape.
-            (
-              legacyCardSnapshot(
-                [threadAnswerFor(channel, value, client.cardReads, client.sharedCards)],
-                client.cardReads,
-              ) as unknown[]
-            )[0]
-          : threadAnswerFor(channel, value, client.cardReads, client.sharedCards);
+        : threadAnswerFor(channel, value, client.cardReads, client.sharedCards);
     const kinds = phoneNamed(
       client,
       channel,

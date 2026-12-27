@@ -86,8 +86,22 @@ describe("show_merge_card's card steps (INF-3717 piece 2)", () => {
     });
   });
 
-  // The captain's "dropdown as one of the buttons ... suggest who is most likely to be fitting" (INA-86 part 1).
-  it("puts the Request review menu before Merge and tells the crewmate who the host dropped", async () => {
+  // INA-86 part 1 builds the host side only: the supervisor passes no review menu, so a
+  // stock card keeps exactly the choices it had, even when the crewmate names reviewers.
+  it("keeps the stock merge card's choices unchanged when the crewmate names reviewers", async () => {
+    const at = await ready();
+    await at.call({ id: "merge-meter", reviewers: [{ login: "alice", why: "wrote it" }] });
+    await tick();
+    const card = at.cards().find((entry) => entry.title === "The meter reads true") as Card;
+    expect(card.actions.some((action) => action.id === "request-review" || action.menu)).toBe(
+      false,
+    );
+    expect(card.actions.filter((action) => action.effect?.kind === "merge")).toHaveLength(1);
+  });
+
+  // The captain's "dropdown as one of the buttons ... suggest who is most likely to be fitting" (INA-86 part 1),
+  // with the review menu injected through the options seam the footer part will wire.
+  it("puts an injected Request review menu before Merge and tells the crewmate who the host dropped", async () => {
     const menu = { id: "request-review", label: "Request review" } as const;
     const at = await ready("green", false, {
       reviewMenu: {

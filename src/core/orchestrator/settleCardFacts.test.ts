@@ -614,6 +614,7 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
   const line = (delivery: {
     reviewDraft?: { number: number; draft: boolean };
     pullReview?: Parameters<typeof seedDelivery>[2]["pullReview"];
+    reviewMenu?: Parameters<typeof seedDelivery>[2]["reviewMenu"];
   }) => {
     const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => now });
     seedTask(tasks, { id: "t1", title: "Show the card's pictures", status: "completed" });
@@ -698,6 +699,17 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
     ).toBe(
       "Approval your click marks it ready and merges at once; your sign-in may merge without a review",
     );
+  });
+
+  // INA-86 part 1: after the Request review menu asked people, the strip names them.
+  it("names the people the Request review menu asked on a ready pull request", () => {
+    const requested = { logins: ["bob", "carol"], head: HEAD, at: now };
+    expect(line({ reviewMenu: { number: 412, suggestions: [], requested } }).approval).toBe(
+      "Approval Review requested · @bob, @carol",
+    );
+    expect(
+      line({ reviewMenu: { number: 7, suggestions: [], requested } }).approval,
+    ).toBeUndefined();
   });
 
   it("drops the draft words once it is ready, and for another pull request's draft", () => {

@@ -609,6 +609,7 @@ export class CrewSupervisor {
         return !turn ? undefined : !turn.busy ? "idle" : turn.running ? "streaming" : "starting";
       },
       stopRuntime: (taskId) => this.sessions.stopRuntime(taskId),
+      clientGone: (taskId) => this.sessions.clientGone(taskId),
       hasRunningJobs: (taskId) =>
         options.hasRunningJobs?.(taskId) === true ||
         this.starts.clientJobStart(taskId) !== undefined,

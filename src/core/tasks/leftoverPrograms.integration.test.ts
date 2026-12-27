@@ -1246,6 +1246,41 @@ describe("a job the captain asked to keep", () => {
   });
 });
 
+/** A Claude crewmate's task here whose turn ended, waiting, with its temporary folder made. */
+async function waitingClaudeTask(title: string) {
+  const CLAUDE_ID = "0f3a2c1e-5b6d-4e7f-8a9b-0c1d2e3f4a5b";
+  const crewmate = fakeCrewmate({
+    sessionId: CLAUDE_ID,
+    resume: { backend: "claude", sessionId: CLAUDE_ID },
+  });
+  let sweeps: LeftoverPrograms | undefined;
+  const harness = setup(crewmate, {
+    alsoServes: ["claude"],
+    bind: async (accountId) => ({ backend: "claude", accountId: accountId ?? "acct" }),
+    leftovers: {
+      begin: (taskId, after) => sweeps?.begin(taskId, after) ?? Promise.resolve(),
+      settled: (taskId) => sweeps?.settled(taskId) ?? Promise.resolve(),
+      letGo: (taskId) => sweeps?.letGo(taskId) ?? Promise.resolve(),
+    },
+  });
+  const { supervisor, tasks, paths } = harness;
+  const groups = shellGroupsOf(tasks);
+  sweeps = new LeftoverPrograms({
+    crewmatesDir: paths.crewmatesDir,
+    tasks,
+    graceMs: 2000,
+    shellGroups: groups,
+  });
+  const { taskId } = await supervisor.intake.commission({ title, intent: intentOf(title) });
+  await vi.waitFor(() => expect(crewmate.prompts.length).toBeGreaterThan(0), WAIT);
+  crewmate.emit({ type: "turn_end", taskId });
+  crewmate.finishPrompt();
+  await vi.waitFor(() => expect(legacyStateOf(tasks.get(taskId))).toBe("idle"), WAIT);
+  const temp = join(paths.crewmatesDir, taskId, TEMP_DIR_NAME);
+  mkdirSync(temp, { recursive: true });
+  return { crewmate, supervisor, tasks, groups, sweeps, taskId, temp };
+}
+
 /**
  * The ask on the defect where a finished command left 40 programs running
  * (`commandShell`): "make sure a finished run can never leave processes
@@ -1264,41 +1299,6 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
     const outsider = await leftBy(pidOf(other));
     left.push(outsider);
     return { command: pidOf(command), leftover, other: pidOf(other), outsider };
-  }
-
-  /** A Claude crewmate's task here whose turn ended, waiting, with its temporary folder made. */
-  async function waitingClaudeTask(title: string) {
-    const CLAUDE_ID = "0f3a2c1e-5b6d-4e7f-8a9b-0c1d2e3f4a5b";
-    const crewmate = fakeCrewmate({
-      sessionId: CLAUDE_ID,
-      resume: { backend: "claude", sessionId: CLAUDE_ID },
-    });
-    let sweeps: LeftoverPrograms | undefined;
-    const harness = setup(crewmate, {
-      alsoServes: ["claude"],
-      bind: async (accountId) => ({ backend: "claude", accountId: accountId ?? "acct" }),
-      leftovers: {
-        begin: (taskId, after) => sweeps?.begin(taskId, after) ?? Promise.resolve(),
-        settled: (taskId) => sweeps?.settled(taskId) ?? Promise.resolve(),
-        letGo: (taskId) => sweeps?.letGo(taskId) ?? Promise.resolve(),
-      },
-    });
-    const { supervisor, tasks, paths } = harness;
-    const groups = shellGroupsOf(tasks);
-    sweeps = new LeftoverPrograms({
-      crewmatesDir: paths.crewmatesDir,
-      tasks,
-      graceMs: 2000,
-      shellGroups: groups,
-    });
-    const { taskId } = await supervisor.intake.commission({ title, intent: intentOf(title) });
-    await vi.waitFor(() => expect(crewmate.prompts.length).toBeGreaterThan(0), WAIT);
-    crewmate.emit({ type: "turn_end", taskId });
-    crewmate.finishPrompt();
-    await vi.waitFor(() => expect(legacyStateOf(tasks.get(taskId))).toBe("idle"), WAIT);
-    const temp = join(paths.crewmatesDir, taskId, TEMP_DIR_NAME);
-    mkdirSync(temp, { recursive: true });
-    return { crewmate, supervisor, tasks, groups, sweeps, taskId, temp };
   }
 
   /** The timeline line the let-go wrote, once it has. */
@@ -1467,8 +1467,8 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
 /**
  * On Linux every crew program runs under the keeper (docs/helper/leftover-parent.md), so what a
  * Claude client's command leaves running is the keeper's child, below the app, until the client
- * exits. The let-go, which comes once the client has exited, still ends it: the computer where
- * 40 such programs outlived their run was a Linux one (#2830).
+ * exits. The let-go and the close, which each wait for the client to exit, still end it: the
+ * computer where 40 such programs outlived their run was a Linux one (#2830).
  */
 describe.runIf(process.platform === "linux")("what a command left running under the keeper", () => {
   beforeAll(async () => {
@@ -1522,6 +1522,64 @@ describe.runIf(process.platform === "linux")("what a command left running under 
         stillRunning: [],
         holders: "checked",
       });
+      expect(await leftIn(command)).toEqual([]);
+    } finally {
+      child.kill("SIGKILL");
+      if (leftover !== undefined) killIfRunning(leftover);
+    }
+  });
+
+  it("ends at the close once the client that ran the command has exited", async () => {
+    const { crewmate, supervisor, tasks, groups, sweeps, taskId, temp } =
+      await waitingClaudeTask("serve the docs preview");
+    const client = asTaskProgram(process.execPath, ["-e", CLIENT]);
+    const child = spawn(client.file, client.args, {
+      cwd: temp,
+      stdio: ["pipe", "pipe", "ignore"],
+    });
+    let exited = false;
+    const exit = once(child, "exit").then(() => {
+      exited = true;
+    });
+    // As Claude's session does: the dispose ends the client's input, and the
+    // session is closed once the client has exited.
+    const dispose = crewmate.dispose;
+    Object.assign(crewmate, {
+      dispose: () => {
+        child.stdin.end();
+        dispose();
+      },
+      closed: () => exit,
+    });
+    let exitedWhenSweepBegan: boolean | undefined;
+    const begin = sweeps.begin.bind(sweeps);
+    vi.spyOn(sweeps, "begin").mockImplementation((id, after) =>
+      begin(
+        id,
+        Promise.resolve(after).then(() => {
+          exitedWhenSweepBegan = exited;
+        }),
+      ),
+    );
+    let leftover: number | undefined;
+    try {
+      const [said] = await once(child.stdout, "data");
+      const command = Number(String(said).trim());
+      expect(await claimShellGroup(groups, taskId, command)).toBe(true);
+      leftover = await vi.waitFor(() => leftBy(command), WAIT);
+      const parent = (await readProcesses())?.find((row) => row.pid === leftover)?.parent;
+      expect(readFileSync(`/proc/${parent}/comm`, "utf8").trim()).toBe("infinitary-keep");
+
+      expect(await supervisor.settling.settle.settleTask(taskId, "discard")).toBe("Discarded.");
+      await sweeps.settled(taskId);
+
+      expect(exitedWhenSweepBegan).toBe(true);
+      const close = tasks
+        .timeline(taskId)
+        .find((event) => event.data && LEFTOVERS_DATA_KEY in event.data);
+      expect(leftoversOf(close?.data)?.programs).toEqual([
+        { pid: leftover, name: "sleep", outcome: "ended", started: expect.any(String) },
+      ]);
       expect(await leftIn(command)).toEqual([]);
     } finally {
       child.kill("SIGKILL");

@@ -142,6 +142,8 @@ export class CrewSessions {
   private crewmateSeq = 0;
   /** Sessions let go of mid-turn, each until it is gone (`releaseSession`). */
   private readonly releasing = new Set<Promise<void>>();
+  /** Each task's let-go clients on this computer, until every one has exited (`clientGone`). */
+  private readonly exiting = new Map<string, Promise<void>>();
   /**
    * What a reopened conversation writes once it is accepted (`carryRestart`):
    * its record, a renewal and a restart wake, never written for one let go.
@@ -1498,9 +1500,30 @@ export class CrewSessions {
       const released = following.finally(() => this.releasing.delete(released));
       this.releasing.add(released);
     }
+    // A client on a computer that runs work ends what its commands left
+    // there itself (`SessionHost.closeTask`), and its `closed` also waits
+    // for the record's copy home, so only a client here is waited for.
+    if (session && !session.letGoIdle) {
+      const exited = session.closed().catch(() => {});
+      const allExited: Promise<void> = Promise.all([this.exiting.get(runtime.id), exited]).then(() => {
+        if (this.exiting.get(runtime.id) === allExited) this.exiting.delete(runtime.id);
+      });
+      this.exiting.set(runtime.id, allExited);
+    }
     if (moving) session?.dispose("move");
     else session?.dispose();
     return gone;
+  }
+
+  /**
+   * Resolves once every client a task let go of on this computer has
+   * exited; Claude's is stopped at most `DISPOSE_LIMIT_MS` after its let-go.
+   * Until then a program its commands left running under the Linux keeper
+   * is still this app's descendant, which a sweep skips
+   * (docs/leftover-programs.md).
+   */
+  clientGone(taskId: string): Promise<void> {
+    return this.exiting.get(taskId) ?? Promise.resolve();
   }
 
   /**

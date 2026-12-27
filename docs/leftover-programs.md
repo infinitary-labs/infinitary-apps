@@ -39,6 +39,9 @@ A stop deletes what the task created, such as a machine or a simulator it made, 
 ## At the close
 
 Every record close goes through `TaskClosing.closeAndPurge`, which begins the sweep as the record closes, after the crewmate's session and shell commands have ended (`LeftoverPrograms`, `src/core/tasks/leftoverPrograms.ts`): a finished, discarded, cancelled or failed task, a stronger-model retry's earlier attempt, and a task dropped before it started alike.
+The sweep begins only once the crewmate's client on this computer has exited (`CrewSessions.clientGone`),
+at most five seconds after the session lets go of a Claude client,
+since a program left under the Linux keeper stays the app's descendant until then.
 The working copy's retirement and the temporary folder's removal (`TaskTempFiles`) wait for the sweep, so nothing that holds a folder is moved away under it.
 Neither holds the close's answer (`docs/task-record.md`, "After the close answers").
 
@@ -257,6 +260,7 @@ Stops kept in a task's folder here run at its close here whatever computer it ra
 
 A shell command can leave a program running after it ends: one started with `&` or nohup, or the program a process substitution started, which bash leaves running when a `read -t` on it gives up.
 Such a program stays in the process group its command's shell led, and the system adopts it once that shell ends, so ending the client never reaches it.
+On Linux the app's keeper adopts it instead (`docs/helper/leftover-parent.md`), so it stays the app's descendant, which every sweep leaves alone, until the client has exited.
 The app keeps each group a crewmate's shell led for its task (`ShellGroups`; `docs/axi-commands.md`, "Never the crew's").
 
 When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A waiting client lets go"), once the client has exited:

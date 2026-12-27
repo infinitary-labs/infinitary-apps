@@ -183,12 +183,15 @@ export type SettleServiceHost = {
   /**
    * What a closed task left running on this Mac (docs/leftover-programs.md):
    * the close begins its sweep as the record closes, once its crewmate has
-   * stopped, and waits for it before the working copy goes.
+   * stopped and its client has exited, and waits for it before the working
+   * copy goes.
    */
   leftovers?: {
     begin(taskId: string, after?: Promise<unknown>): Promise<void>;
     settled(taskId: string): Promise<void>;
   };
+  /** Resolves once every client the task let go of on this computer has exited (`CrewSessions.clientGone`). */
+  clientGone?: (taskId: string) => Promise<void>;
   /**
    * A task whose working copy is on a computer that runs work
    * (docs/helper.md, "Its working copies"): what it holds unmerged there,

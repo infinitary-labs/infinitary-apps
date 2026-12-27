@@ -23907,6 +23907,11 @@
                       "minLength": 1,
                       "maxLength": 200
                     },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
                     "name": {
                       "type": "string",
                       "minLength": 1,
@@ -24653,6 +24658,11 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 200
+                    },
+                    "account": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
                     },
                     "name": {
                       "type": "string",

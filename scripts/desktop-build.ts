@@ -45,6 +45,7 @@ export const DESKTOP_BUILD: readonly string[] = [
   "scripts/clone-or-copy.ts",
   "scripts/ensure-electron-installed.mjs",
   "scripts/ensure-bundled-git.ts",
+  "scripts/repair-koffi-calls.ts",
   "scripts/build-tailscale.ts",
   "scripts/build-git-launcher.ts",
   "scripts/git-launcher.c",

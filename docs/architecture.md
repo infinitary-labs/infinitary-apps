@@ -1458,6 +1458,26 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   so working copies share its 300 MB (`tests/install-clones.test.ts`);
   a kept version no install used for two weeks goes at the next install.
   Don't assume future Electron majors have this fixed - verify from the actual tarball (`npm pack`/`pnpm store`), not `npm view`, before relying on a real postinstall again.
+- The install repairs koffi's library for Apple chips, since as published a signal can change the arguments of a call it is making.
+  A call's arguments lie in memory of koffi's own, and on an arm64 chip it moves the stack pointer to their end before it loads them.
+  The system keeps a signal's handler off only the 128 bytes below the stack pointer on macOS,
+  so a signal between those instructions overwrites the first three arguments,
+  on the main thread and on koffi's worker threads alike.
+  The app's main process takes a signal for every program it started that ends.
+  `scripts/repair-koffi-calls.ts` puts the library's ten call routines in an order that never leaves an unread argument below the stack pointer,
+  in as many instructions,
+  and brings the library's own page hashes up to date with no `codesign` and no keychain.
+  It covers every call, in the app and in work mode, since both load that one file, which packaging copies from the install.
+  It runs in our own `postinstall`, and before `pnpm build`, `pnpm dev`, `pnpm package:mac` and `pnpm dist:mac`, since pnpm runs no `postinstall` over an install it finds complete.
+  A koffi update whose call code differs fails the install until someone reads the new code.
+  Version 3.5.1 still loads in the published order,
+  and also stores a returned structure of floating-point numbers below the stack pointer,
+  which the repair does not cover.
+  `tests/koffi-calls.test.ts` steps through the installed library's routines with a signal before every instruction, on any computer.
+  The other libraries stay as published:
+  on an Intel chip the arguments fit in the 128 bytes the system keeps,
+  and on arm64 Linux the kernel writes nothing over them,
+  only the 16 unused bytes after them.
 - Standing directions belong to Knowledge (`docs/knowledge.md`), with host-stamped origin and a write-boundary scan (`src/core/knowledge/threatScan.ts`).
   Every first mate conversation carries all current directions independently of search; a crewmate's conversation carries the everywhere directions and its own project's once and again on change, never the First mate only ones.
   The first mate adds, revises and retires a direction on its own judgment through the app action catalog's `direction` line, never `record_knowledge` (`docs/knowledge.md`, "Directions are the first mate's to keep").

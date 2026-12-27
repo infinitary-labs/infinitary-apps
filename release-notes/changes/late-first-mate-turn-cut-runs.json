@@ -1,0 +1,16 @@
+{
+  "entries": [
+    {
+      "id": "late-first-mate-turn-cut-runs",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "Your first mate now sends a shorter conversation after an hour of quiet",
+      "body": "When you or your crew reach your first mate after an hour or more of quiet, long command answers and earlier copies of the app's own state now become short notes, so that turn uses less of your allowance. Before, the running app never made them, and the whole conversation was read again at full price. Your words, its replies and the latest turns stay whole, and the full conversation stays saved. It works on every provider.",
+      "noPicture": "Nothing on screen changes: the first mate sends a smaller request.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

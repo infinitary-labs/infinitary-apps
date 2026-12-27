@@ -100,7 +100,8 @@ function seatCommand<const V extends Readonly<Record<string, SeatVerb>>>(
  * nearly every call sent it, in brackets when a call sends it only as it applies. Its rules under
  * a template are the field rules whose absence its calls were refused for once that read was gone:
  * an action without an id, a title or short title past its limit, a free constraint with no text
- * and queued work with no blocked_by. Update shows the title that makes an unstarted task an
+ * and queued work with no blocked_by. Settle's rule under its template is guidance no refusal
+ * enforces, named at its entry. Update shows the title that makes an unstarted task an
  * approved plan's piece: shown only its start fields, a first mate filed a new first piece beside
  * the plan's waiting build where, after update's help, it retitled that build. Shown its start
  * policy too, it queued the build with --start-now and no blocked_by, which is refused. Emit
@@ -197,8 +198,9 @@ export const SEAT_COMMANDS = [
       tool: "settle_task",
       shows: ["why"],
       showsWhenNeeded: ["closing_sentence", ...SOURCE_FIELDS],
-      // The card frame links only a full address, so the rule that writes one rides the
-      // template: a first mate on commands closes without reading help (#492).
+      // No refusal enforces this rule: the card frame links only a full address, so the rule
+      // that writes one rides the template, since a first mate on commands closes without
+      // reading help (#492).
       // i18n-exempt: a description's opening words that find its rule, never shown to a person
       rulesUnder: [{ field: "closing_sentence", opens: "When it names an issue" }],
     },

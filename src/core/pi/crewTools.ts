@@ -378,9 +378,11 @@ export type CrewDelegate = NamedWords & {
 export const STOP_ENDED_APPROVAL =
   "This stop ended the kept merge approval: it does not carry on, whatever the checks read next, so never tell the crewmate that it does. Only a new merge card the captain clicks merges the change.";
 
-export const CLOSING_SENTENCE_DESCRIPTION =
-  "Required except done answered or carried_on, and then too when the close ends the captain's merge click on a card: one plain sentence for the captain on what became of the work and why, which the app also writes in that card's thread as your line. " +
+/** The card frame links only a full address, so a closing sentence names its page by one (#492). */
+export const CLOSING_SENTENCE_ADDRESS_RULE =
   "When it names an issue, pull request or other page, write the page's full address from a tool's answer or the task's evidence; never guess one.";
+
+export const CLOSING_SENTENCE_DESCRIPTION = `Required except done answered or carried_on, and then too when the close ends the captain's merge click on a card: one plain sentence for the captain on what became of the work and why, which the app also writes in that card's thread as your line. ${CLOSING_SENTENCE_ADDRESS_RULE}`;
 
 export function closingSentenceMissing(mode: string): string {
   return `Not closed: ${mode} needs closing_sentence, one plain sentence for the captain on what became of this task's work and why. Call it again with one.`;

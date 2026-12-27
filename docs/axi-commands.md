@@ -455,7 +455,18 @@ Where a day of first mate calls named a field the verb lacks, the template shows
 Spawn names shape's `runs_on_ask` and `review_of`, which first mates gave at the call's top: a name `field.key` in a verb's entry shows that field of a JSON object, so a shape past 200 characters shows those fields and `...` for the rest, as `--shape-json <{runs_on_ask?: string; review_of?: string; ...}>`.
 Spawn, steer, update, create and settle show `--origin` and `--ask-id` in brackets, which the host refuses a work call without when its turn read several sources.
 A field rule is the sentence of the field's own description that opens with the words its verb names (`rulesUnder`, read by `ruleSentence`), as the tool's help writes it out, so the rule keeps its one home in the tool.
-The first mate's verbs name the rules a first call breaks when no help read comes before it: emit's action buttons with their ids, the title and short title limits under create, spawn and update, a free constraint's text under create and spawn, and blocked_by, required for when-ready, under create.
+The first mate's verbs name the rules a first call breaks when no help read comes before it:
+emit's action buttons with their ids,
+the title and short title limits under create,
+spawn and update,
+a free constraint's text under create and spawn,
+blocked_by,
+required for when-ready,
+under create,
+and,
+though no refusal enforces it,
+`closing_sentence`'s rule on naming a page under settle,
+since the card frame links only a full address (#492).
 A first mate rule names a field, since the line already carries the tool's whole description, and the crew's rules are not taken; its line opens with that field's flag as the template writes it, or a list's JSON flag, since a rule such as "Required for when-ready; [] declares none" does not say whose it is and gives the whole list (`ruleFlag`).
 Under the list come the crew's line on templates and help (`APP_COMMANDS_HELP_LINE`) and one saying reads, or calls that need nothing from each other's answers, may share a line joined by `;`.
 The prompt orders no help read before a verb's first call, as the crew's does not: a first mate that copies the template writes a call the verb takes, and reads `--help` only for a flag the template does not show and `--help --full` for a field's whole rule.

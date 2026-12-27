@@ -105,6 +105,15 @@ describe("splitCardBodyUrls", () => {
     ]);
   });
 
+  it("keeps a typographic quotation mark written inside an address", () => {
+    const url = "https://example.org/O’Connor/“draft”/notes";
+    expect(splitCardBodyUrls(`See ${url} today.`)).toEqual([
+      { type: "text", value: "See " },
+      { type: "url", value: url },
+      { type: "text", value: " today." },
+    ]);
+  });
+
   it("does not treat non-http schemes as urls", () => {
     const body = "js javascript:alert(1) file file:///etc/passwd ftp ftp://example.com";
     expect(splitCardBodyUrls(body)).toEqual([{ type: "text", value: body }]);

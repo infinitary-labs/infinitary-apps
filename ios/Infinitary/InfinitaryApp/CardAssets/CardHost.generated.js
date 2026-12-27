@@ -9022,9 +9022,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const COMPOSER_COUNT_FROM = 0.8;
   const FRAME_LINK_HREF_MAX = 2048;
   const OPEN_EXTERNAL_HREF_MAX = 4096;
-  const URL_IN_TEXT = "https?:\\/\\/[^\\s<>\"'`\\u00ab\\u00bb\\u2018\\u2019\\u201c-\\u201e\\u2039\\u203a\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
+  const URL_IN_TEXT = "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
   const URL_RE = new RegExp(URL_IN_TEXT, "gi");
-  const URL_TRAILING_PUNCTUATION = ".,;:!?'";
+  const URL_TRAILING_PUNCTUATION = ".,;:!?'“”»";
   const URL_CLOSERS = { ")": "(", "]": "[", "}": "{" };
   const LOOPBACK_HOSTS = ["localhost", "127.0.0.1", "::1", "[::1]"];
   const LOCALHOST_SUFFIX = ".localhost";
@@ -15001,7 +15001,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     parent.postMessage({ fm: VERSION, document: documentId, type: "ready", reuseReads: true }, "*", [presses.port2]);
   })();
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-SDEVYZg6gWT4nY2mzE92zrTrR2yiVKhbbEd32KOS6fw=";
+  const FRAME_BRIDGE_SHA256 = "sha256-4gwuwB84ablQ/81cYJ60honWTNssgQKNIM3h4YnqrwA=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;

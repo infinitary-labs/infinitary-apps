@@ -553,14 +553,24 @@ describe("CrewSupervisor", () => {
       const refused = await h.supervisor.settling.closing.withClosingSentence(
         h.taskId,
         "Another close.",
-        () => h.supervisor.settling.done.close(h.taskId, { why: "finished", evidence: "Published." }),
+        () =>
+          h.supervisor.settling.done.close(h.taskId, { why: "finished", evidence: "Published." }),
       );
       expect(refused.ok).toBe(false);
       resume();
       expect((await active).ok).toBe(true);
+      await tick();
+      expect(h.tasks.get(h.taskId)).toMatchObject({ status: "done", closedReason: "finished" });
       expect(
-        h.tasks.timeline(h.taskId).some((event) => event.data?.closingSentence === sentence),
-      ).toBe(true);
+        h.tasks
+          .timeline(h.taskId)
+          .filter((event) => event.data?.closingSentence !== undefined)
+          .map((event) => event.data?.closingSentence),
+      ).toEqual([sentence]);
+      expect(left(h.cards(), h.taskId)).toEqual([
+        closingNoteTitle(h.tasks.get(h.taskId)?.key ?? "", "finished"),
+      ]);
+      expect(h.cards().find((card) => card.taskId === h.taskId)?.body).toContain(sentence);
     });
 
     it("closes unstarted work named by update_task drop with replaced_by as done, not dropped", async () => {

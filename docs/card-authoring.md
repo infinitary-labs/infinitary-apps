@@ -1537,7 +1537,16 @@ The note stays up and answers the captain's message, so no closing note goes up 
 A crewmate on the personal workspace shows what it built on a note marked answering, and the first mate's `finished` close keeps it (`docs/personal-panels.md`, "Report, commit, close").
 Every close the first mate makes of started work carries its one sentence: `settle_task` takes a top-level `closing_sentence` for every mode but `answered`, `interrupt_crewmate` takes it for `cancel`, and both refuse such a close without one.
 The sentence is a fact of the close (`closingSentence` in its timeline data).
-When the sentence names an issue, pull request or other page, the first mate writes the page's full address from a tool's answer or the task's evidence, never a guessed one; the card frame links a full address wherever the sentence lands, a new closing note or the close line on the task's own open card (`src/shared/plugins/frameLinkScript.ts`, INF-7045), where an address ends at the quotation mark the line puts around the sentence (`URL_IN_TEXT`, `src/shared/linkify.ts`). The app infers no page from the sentence or the evidence.
+When the sentence names an issue,
+pull request or other page,
+the first mate writes the page's full address from a tool's answer or the task's evidence,
+never a guessed one;
+the card frame links a full address wherever the sentence lands,
+a new closing note or the close line on the task's own open card (`src/shared/plugins/frameLinkScript.ts`,
+INF-7045),
+where a closing quotation mark the line puts around the sentence ends the address, as a sentence's stop does (`URL_TRAILING_PUNCTUATION`,
+`src/shared/linkify.ts`).
+The app infers no page from the sentence or the evidence.
 Where it goes is one rule, at most one closing note for each of the captain's messages (`TaskClosing.placeOutcome`, `AskEnding.closingPlace`; `docs/task-capture.md`, "How a message ends"), after the one exception above: merged work whose story note carries the merge line takes the sentence on that line alone.
 
 A card speaks only for its own task (INF-6115): the sentence is written only on a card of the task that closed, and a card the captain already chose on or closed never comes back to the stack (the captain's pick "Its own note").

@@ -358,7 +358,10 @@ async function pressPoint(target: Locator): Promise<Point> {
         }
       : { x: 0.5, y: 0.5 };
   });
-  return { x: Math.round(box.x + box.width * first.x), y: Math.round(box.y + box.height * first.y) };
+  return {
+    x: Math.round(box.x + box.width * first.x),
+    y: Math.round(box.y + box.height * first.y),
+  };
 }
 
 /**

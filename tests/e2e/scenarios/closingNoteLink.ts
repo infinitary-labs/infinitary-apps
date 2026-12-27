@@ -4,7 +4,11 @@ export const CLOSE_FEEDBACK = "Finish the feedback report now";
 export const FEEDBACK_URL = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
 export const FEEDBACK_SENTENCE = `Published the feedback report at ${FEEDBACK_URL}.`;
 
-/** The first mate finishes the feedback task, naming its issue by full address (#492). */
+/**
+ * The first mate finishes the feedback task, naming its issue by full address (#492). With
+ * commands on, the mock serves the call as the settle command naming the captain's message,
+ * which the host asks for when the task's own crewmate reported in the same turn.
+ */
 export const closingNoteLink: Scenario =
   () =>
   ({ isFirstmate, wantsStream, latestUserTail, hasToolResults }) => {

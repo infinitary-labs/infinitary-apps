@@ -38,16 +38,18 @@ export type CardBodyPart = { type: "text"; value: string } | { type: "url"; valu
 /**
  * An address in words, as a case-blind pattern: scheme-anchored, so javascript:, file: and friends never match.
  * It ends at the CJK symbols and punctuation block and at full-width punctuation (not full-width letters or
- * digits), which Chinese and Japanese words write right after an address with no space between, and at a
- * typographic quotation mark, as at a straight one: a closed task's line on its card quotes the first mate's
- * sentence in “”, „“ or «» (#492).
+ * digits), which Chinese and Japanese words write right after an address with no space between.
  */
 export const URL_IN_TEXT =
-  "https?:\\/\\/[^\\s<>\"'`\\u00ab\\u00bb\\u2018\\u2019\\u201c-\\u201e\\u2039\\u203a\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
+  "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
 const URL_RE = new RegExp(URL_IN_TEXT, "gi");
 
-/** Punctuation that ends a sentence around an address rather than the address itself. */
-export const URL_TRAILING_PUNCTUATION = ".,;:!?'";
+/**
+ * Punctuation that ends a sentence around an address rather than the address itself. It holds the closing
+ * typographic quotation marks “ ” and » too: a closed task's line on its card quotes the first mate's sentence
+ * in “”, „“ or «», which may end in an address (#492). An address keeps one written inside it, as in a path.
+ */
+export const URL_TRAILING_PUNCTUATION = ".,;:!?'\u201c\u201d\u00bb";
 /** Each closing bracket an address keeps only when the address opened it: "(see https://x.dev/a)". */
 export const URL_CLOSERS: Readonly<Record<string, string>> = { ")": "(", "]": "[", "}": "{" };
 /**

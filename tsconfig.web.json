@@ -48,6 +48,7 @@
     // The page a shared card's link opens (docs/card-links.md).
     "src/share-page/**/*.ts",
     "tests/fixtures/cardAnnotations.ts",
+    "tests/fixtures/cardLargePart.ts",
     "tests/fixtures/crewmateTabFiles.ts",
     "tests/fixtures/waitingPictures.ts",
     "tests/fixtures/oversized-card/**/*.ts",

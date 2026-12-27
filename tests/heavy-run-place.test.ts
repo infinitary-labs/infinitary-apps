@@ -1450,6 +1450,74 @@ console.log(JSON.stringify(result));
       if (existsSync(aloneLogPath)) cleanupJourneyEvidence(readFileSync(aloneLogPath, "utf8"));
     }
   });
+
+  it("unit-repeats Vitest stays in an outer load hold's group under a detached session", {
+    timeout: COLD_VITEST_BUDGET_MS,
+  }, async () => {
+    const { line, shell, runs } = await computerLine();
+    line.observe(reading, null);
+    const { processors, memoryMib } = vitestRunNeeds(1, 1).needs;
+    const unitRepeatsModule = pathToFileURL(join(repoRoot, "scripts", "unit-repeats.ts")).href;
+    const env: NodeJS.ProcessEnv = {
+      ...shell("unit-repeats-detached"),
+      TMPDIR: scratchDir("infinitary-nested-vitest-tmp-"),
+    };
+    delete env.INFINITARY_UNIT_TEMP_ROOT_OWNED;
+    const vitestIn = (group: number) =>
+      processTable().some(
+        (row) =>
+          row.pgid === group &&
+          row.command.startsWith(`${process.execPath} `) &&
+          row.command.includes("vitest.mjs run"),
+      );
+    const repeat = start(
+      join(axiBin, LOAD_COMMAND),
+      [
+        "run",
+        "--processors",
+        `${processors}`,
+        "--memory-mib",
+        `${memoryMib}`,
+        "--",
+        process.execPath,
+        "--input-type=module",
+        "-e",
+        `
+import { passHold } from ${JSON.stringify(module)};
+import { repetitionArgs, runVitest } from ${JSON.stringify(unitRepeatsModule)};
+const hold = process.env.INFINITARY_LOAD_HOLD;
+const args = repetitionArgs(["tests/job-cores.test.ts"], undefined, "1");
+if (!args) process.exit(1);
+process.exit(runVitest(args, { env: hold ? { ...process.env, ...passHold(hold) } : process.env }) ?? 1);
+`,
+      ],
+      env,
+      true,
+    );
+    try {
+      let seen = false;
+      let exited = false;
+      void repeat.exited.then(() => {
+        exited = true;
+      });
+      await expect
+        .poll(
+          () => {
+            const [held] = line.forTask("unit-repeats-detached").groups();
+            seen ||= held !== undefined && vitestIn(held.pid);
+            return seen || exited;
+          },
+          { interval: 50, timeout: 60_000 },
+        )
+        .toBe(true);
+      expect(await repeat.exited).toBe(0);
+      expect(seen).toBe(true);
+      expect(repeat.output()).not.toContain("The inherited hold does not belong");
+      await expect.poll(runs).toEqual([]);
+    } finally {
+      await stopDetached(repeat);
+    }
+  });
 });
 
 // INF-17773: the selected Mac journeys build the app inside their hold, so the hold

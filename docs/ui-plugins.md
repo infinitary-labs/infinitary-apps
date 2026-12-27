@@ -927,7 +927,7 @@ actions callable by name;
 background tasks on that process's timers with the cadence clamped up to `MIN_BACKGROUND_INTERVAL_MS` = 60 s,
 a run in flight skipped rather than overlapped,
 a throw logged and the timer kept),
-watches the workspace with `watchFolder` recursive and a 150 ms debounce,
+watches the workspace with `watchFolder` recursive and a 150 ms debounce (`workspaceWatch.ts` beside it),
 scanning source mtimes on a short clock only while no watch holds,
 so a workspace at rest wakes nothing,
 and pushes ONE snapshot (`inf:plugins:personal`,

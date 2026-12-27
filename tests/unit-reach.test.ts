@@ -981,6 +981,27 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing/workspace-watch.md: the panels service's workspace watch is in an owner only the service
+  // imports, and a module that owner imports and the service does not still selects the tests that start it.
+  it("keeps the tests that start the panels service selected for what only its workspace watch imports", () => {
+    const readers = [
+      "src/core/personal/panelRemoval.test.ts",
+      "src/core/personal/personalExtensions.lostEvent.test.ts",
+      "src/core/personal/personalExtensions.presses.test.ts",
+      "src/core/personal/personalExtensions.projectPanels.test.ts",
+      "src/core/personal/personalExtensions.startAsk.test.ts",
+      "src/core/personal/personalExtensions.stop.bounded.test.ts",
+      "src/core/personal/personalExtensions.test.ts",
+      "src/core/personal/personalExtensions.twoBuilds.test.ts",
+      "src/core/personal/personalExtensionsKeptFiles.test.ts",
+      "src/core/session/refusalSites.test.ts",
+    ];
+    const owner = "src/core/folderWatch.ts";
+    expect(directUnitReach([owner], readers, root)).toEqual(readers);
+    expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   // The split of core.projects.test.ts keeps its project, panel and theme cases
   // selected for every action module that selected them in the one file: they
   // change settings through the started core's dispatcher, and only the

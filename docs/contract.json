@@ -125864,11 +125864,27 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 64
+          },
+          {
+            "type": "object",
+            "properties": {
+              "everyMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000
+              },
+              "still": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "everyMs"
+            ]
           }
         ],
         "items": false,
         "minItems": 1,
-        "maxItems": 1
+        "maxItems": 2
       },
       "response": {
         "type": "object",
@@ -193397,6 +193413,61 @@
                     "type": "integer",
                     "exclusiveMinimum": 0,
                     "maximum": 9007199254740991
+                  },
+                  "field": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "text",
+                              "email",
+                              "password",
+                              "code",
+                              "number",
+                              "phone",
+                              "search",
+                              "multiline"
+                            ]
+                          },
+                          "box": {
+                            "type": "object",
+                            "properties": {
+                              "x": {
+                                "type": "number"
+                              },
+                              "y": {
+                                "type": "number"
+                              },
+                              "width": {
+                                "type": "number"
+                              },
+                              "height": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "x",
+                              "y",
+                              "width",
+                              "height"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "still": {
+                    "type": "string",
+                    "maxLength": 8000000
                   }
                 },
                 "required": [
@@ -193404,6 +193475,10 @@
                   "width",
                   "height"
                 ]
+              },
+              "paced": {
+                "type": "boolean",
+                "const": true
               }
             },
             "required": [
@@ -220414,6 +220489,61 @@
             "type": "integer",
             "exclusiveMinimum": 0,
             "maximum": 9007199254740991
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "text",
+                      "email",
+                      "password",
+                      "code",
+                      "number",
+                      "phone",
+                      "search",
+                      "multiline"
+                    ]
+                  },
+                  "box": {
+                    "type": "object",
+                    "properties": {
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      },
+                      "width": {
+                        "type": "number"
+                      },
+                      "height": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "x",
+                      "y",
+                      "width",
+                      "height"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sharp": {
+            "type": "boolean",
+            "const": true
           }
         },
         "required": [
@@ -235069,6 +235199,26 @@
                 },
                 "watching": {
                   "type": "boolean"
+                },
+                "paced": {
+                  "type": "object",
+                  "properties": {
+                    "everyMs": {
+                      "type": "integer",
+                      "minimum": 100,
+                      "maximum": 60000
+                    },
+                    "still": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "everyMs"
+                  ]
+                },
+                "plain": {
+                  "type": "boolean",
+                  "const": true
                 }
               },
               "required": [

@@ -233,6 +233,13 @@ A picture of a task's browser goes only to the view that watches it, as a `live`
 A view's request to watch, size or stop watching a task's browser reaches the core with that connection as its viewer (`BrowserViewer`, `src/core/browser/browserViews.ts`), and the core sends that viewer's pictures down that connection alone.
 The connection ends every watch it holds when it closes, so a view watches again after each welcome (`ViewBackend`, `docs/view.md`, "A task's browser on a view").
 Per task, one picture is written at a time through the outbox; a newer one that comes meanwhile replaces any still waiting, so a slow link shows the page as it is now rather than a queue of old pictures, and `behind` still cuts a device that stops reading.
+A small view,
+such as a phone,
+gives its watch options (`paced-browser-pictures`):
+at most one picture per interval,
+counted from the end of the last one's write,
+with the focused field's kind and a sharp still of a resting page (`docs/task-browser.md`,
+"Pictures for a small view").
 A view older than major 16 whose hello does not list the change is sent no `live` frame, since it never watches; a home older than major 16 that does not list it answers no watch, and its views say to update it.
 
 A call with the first mate sends its state, the voice's speech and its words to the connection that started it alone, as `live` frames on `inf:call:live`, never through the journal (`live-voice-calls`, `docs/live-voice.md`); a connection that falls behind is cut rather than sent a gap in the speech, and the call ends when the connection goes.

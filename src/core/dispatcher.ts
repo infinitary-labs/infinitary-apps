@@ -1506,8 +1506,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     viewer: BrowserViewer,
   ): Promise<unknown> => {
     if (channel === "inf:browser:watch") {
-      const [taskId] = parseInvokeRequest("inf:browser:watch", rawArgs);
-      return browserViews.watch(viewer, taskId);
+      const [taskId, options] = parseInvokeRequest("inf:browser:watch", rawArgs);
+      return browserViews.watch(viewer, taskId, options);
     }
     if (channel === "inf:browser:unwatch") {
       const [taskId] = parseInvokeRequest("inf:browser:unwatch", rawArgs);

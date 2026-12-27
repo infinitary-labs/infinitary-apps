@@ -696,7 +696,8 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
     // pushes"): to that connection alone, unnumbered and never kept. While
     // one is still being written, only the newest that comes meanwhile
     // follows, so a slow link shows the page as it is now, never a queue.
-    const showLive = (client: Client, frame: TaskBrowserFrame) => {
+    // Answers once this one is written, which a paced watch waits for.
+    const showLive = async (client: Client, frame: TaskBrowserFrame): Promise<void> => {
       const writing = client.pictures.get(frame.taskId);
       if (writing) {
         writing.next = frame;
@@ -714,10 +715,13 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
         channel: channelIn("inf:browser:frame", client.spelling),
         payload: frame,
       });
-      client.out.live(text, () => {
-        if (client.pictures.get(frame.taskId) !== slot) return;
-        client.pictures.delete(frame.taskId);
-        if (slot.next) showLive(client, slot.next);
+      await new Promise<void>((written) => {
+        client.out.live(text, () => {
+          written();
+          if (client.pictures.get(frame.taskId) !== slot) return;
+          client.pictures.delete(frame.taskId);
+          if (slot.next) void showLive(client, slot.next);
+        });
       });
     };
     const viewerOf = (client: Client): BrowserViewer => {

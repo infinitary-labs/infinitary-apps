@@ -1631,6 +1631,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     SSH_MESSAGE_MAX_BYTES: physical("a longer line ends the SSH session; the app's own lines stay short"),
   },
   "src/shared/taskBrowser.ts": {
+    // The approved plan for pictures on a phone caps them at ten a second.
+    TASK_BROWSER_PICTURE_GAP_MIN_MS: {
+      rests: "consent",
+      way: "a watch asking for less than 100 ms is refused as an invalid request; one that names no options gets every picture of the stream",
+    },
     TASK_BROWSER_PAGE_MIN: physical("the view's room is clamped up to it; the page lays out there"),
     TASK_BROWSER_PAGE_MAX: physical("the view's room is clamped down to it; the page lays out there"),
     TASK_BROWSER_DIALOG_TEXT_MAX: physical("the view shows a message's first 4,000 characters, and its answer field takes no more"),

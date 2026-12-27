@@ -24,6 +24,7 @@ import {
   taskBrowserPlacesSchema,
   taskBrowserReturnSchema,
   taskBrowserSizeSchema,
+  taskBrowserWatchSchema,
 } from "../taskBrowser";
 import {
   foundTaskViewSchema,
@@ -167,12 +168,14 @@ export const taskChannels = {
   // view"): pictures of its page go to whoever asked - a window, or a
   // computer that controls the first mate over the connection - on
   // `inf:browser:frame`, until it unwatches, its window reloads or closes, or
-  // its connection goes. False when there is no browser to watch.
+  // its connection goes. False when there is no browser to watch. A small view
+  // gives options (`paced-browser-pictures`): its pictures come paced, with the
+  // focused field's kind and a sharp still. Asked again, the newest options hold.
   "inf:browser:watch": {
     effect: "read",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1).max(64)]),
+    request: z.tuple([z.string().min(1).max(64), taskBrowserWatchSchema.optional()]),
     response: z.object({ watching: z.boolean() }),
   },
   "inf:browser:unwatch": {

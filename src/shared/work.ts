@@ -918,7 +918,12 @@ export const workRequests = {
     request: z.tuple([
       z.object({
         task: placedTaskIdSchema,
-        frame: taskBrowserFrameSchema.omit({ taskId: true }),
+        frame: taskBrowserFrameSchema.omit({ taskId: true, sharp: true }).extend({
+          /** The same picture at two pixels per point, once the page rested. */
+          still: taskBrowserFrameSchema.shape.data.optional(),
+        }),
+        /** For the views that watch with options (`paced-browser-pictures`), never the others. */
+        paced: z.literal(true).optional(),
       }),
     ]),
     response: doneSchema,

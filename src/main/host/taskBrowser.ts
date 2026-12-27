@@ -47,6 +47,7 @@ import {
 } from "./chrome/chromeEngine";
 import { readInstalledBrowserPolicy } from "./chrome/chromePolicy";
 import { findInstalledBrowser, hideAppArguments, ownBrowserArguments } from "./chrome/findChrome";
+import { endingWithFrame } from "./endingWithFrame";
 import { installedEngineOrder, openInEngine } from "./engineChoice";
 import { inputThroughFrames } from "./offscreenInput";
 import { systemClipboard } from "./pageClipboard";
@@ -69,7 +70,7 @@ import {
   streamCapture,
   withinCapture,
 } from "./pageProtocol";
-import type { SessionSend } from "./taskBrowserFrames";
+import { besideStill, stillDone } from "./pageStill";
 
 /**
  * The task browser's pages (docs/task-browser.md; docs/architecture.md
@@ -784,11 +785,13 @@ async function drivePage(
   const protocol = contents.debugger;
   protocol.attach("1.3");
   // A frame from another site is a target of its own, reached through its own session.
-  const reach: SessionSend = async <T = Record<string, unknown>>(
-    method: string,
-    params?: Record<string, unknown>,
-    sessionId?: string,
-  ): Promise<T> => (await protocol.sendCommand(method, params, sessionId)) as T;
+  const { send: reach, ended: framesEnded } = endingWithFrame(
+    async <T = Record<string, unknown>>(
+      method: string,
+      params?: Record<string, unknown>,
+      sessionId?: string,
+    ): Promise<T> => (await protocol.sendCommand(method, params, sessionId)) as T,
+  );
   const shared: ProtocolPage = {
     sendTo: contents.isOffscreen() ? inputThroughFrames(reach, () => state.frames) : reach,
     events,
@@ -805,6 +808,7 @@ async function drivePage(
   protocol.on("message", (_event, method, params: Record<string, unknown>, sessionId?: string) => {
     if (method === "Target.attachedToTarget" || method === "Target.detachedFromTarget") {
       void state.frames.onEvent(method, params, sessionId || undefined).catch(() => undefined);
+      if (method === "Target.detachedFromTarget") framesEnded(state.frames.sessions());
       return;
     }
     // A page leaving goes to Electron's own beforeunload handler instead.
@@ -907,11 +911,15 @@ async function drivePage(
       return commands.drag(source, destination);
     },
     capture: (options) =>
-      withinCapture((signal) =>
-        PICTURES_FROM_STREAM
-          ? streamCapture(send, state, commands.box, options, signal)
-          : commands.capture(options),
+      besideStill(state, () =>
+        withinCapture((signal) =>
+          PICTURES_FROM_STREAM
+            ? streamCapture(send, state, commands.box, options, signal)
+            : commands.capture(options),
+        ),
       ),
+    // Where the browser may never answer a screenshot of a hidden window, nothing asks for one.
+    still: async () => (PICTURES_FROM_STREAM ? undefined : commands.still()),
     watch: (onFrame) => {
       state.watcher = onFrame;
       screencast(send, state);
@@ -924,6 +932,8 @@ async function drivePage(
       };
     },
     resize: async (next) => {
+      const still = stillDone(state);
+      if (still) await still;
       if (closed || contents.isDestroyed()) return;
       if (next.width === state.size.width && next.height === state.size.height) return;
       state.size = { width: next.width, height: next.height };

@@ -27762,11 +27762,34 @@ ${FRAME_KEYBOARD_SCRIPT}
       ...browserIdentity
     })
   ]);
+  const TASK_BROWSER_FIELD_KINDS = [
+    "text",
+    "email",
+    "password",
+    "code",
+    "number",
+    "phone",
+    "search",
+    "multiline"
+  ];
+  const taskBrowserFieldSchema = object({
+    kind: _enum(TASK_BROWSER_FIELD_KINDS),
+    box: object({ x: number$1(), y: number$1(), width: number$1(), height: number$1() }).optional()
+  });
   object({
     taskId: string().min(1).max(64),
     data: string().max(8e6),
     width: number$1().int().positive(),
-    height: number$1().int().positive()
+    height: number$1().int().positive(),
+    /** Only for a watch with options: the focused field, null when none has focus; absent when the page did not answer. */
+    field: taskBrowserFieldSchema.nullable().optional(),
+    /** `data` holds two pixels per point; `width` and `height` stay the page's own points. */
+    sharp: literal(true).optional()
+  });
+  const TASK_BROWSER_PICTURE_GAP_MIN_MS = 100;
+  object({
+    everyMs: number$1().int().min(TASK_BROWSER_PICTURE_GAP_MIN_MS).max(6e4),
+    still: boolean().optional()
   });
   const pagePoint = {
     x: number$1().min(0).max(TASK_BROWSER_PAGE_MAX.width),

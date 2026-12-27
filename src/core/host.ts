@@ -2,7 +2,7 @@ import type { KeymapSnapshot } from "@shared/keymap";
 import type { FrameLibPins } from "@shared/plugins/frameLib";
 import type { ResourceMemory, ResourceMemoryGate } from "@shared/resources";
 import type { SecretsDesktop } from "@shared/secrets";
-import type { TaskBrowserInput } from "@shared/taskBrowser";
+import type { TaskBrowserField, TaskBrowserInput } from "@shared/taskBrowser";
 import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
 import type { BrowserKey } from "./browser/keys";
@@ -523,6 +523,17 @@ export type HostBrowserPage = {
    * the page nothing.
    */
   watch: (onFrame: (frame: HostBrowserFrame) => void) => () => void;
+  /**
+   * The visible page as a JPEG at two pixels per point, as base64, or
+   * nothing where the engine cannot take one safely. The page sees no
+   * resize. One at a time: the caller waits for the last to answer.
+   */
+  still: () => Promise<string | undefined>;
+  /**
+   * The editable field that has the page's focus, also inside a frame from
+   * another site, or null when none has. Never its value, name or label.
+   */
+  field: () => Promise<TaskBrowserField | null>;
   /**
    * The captain's own input while he has control (docs/task-browser.md,
    * "Taking control"): a pointer, a wheel or a key, sent to the page as it

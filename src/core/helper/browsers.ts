@@ -25,13 +25,14 @@ import { type ComputerSize, taskBrowserLimit, thisComputerSize } from "../browse
 import { browserPolicyResult } from "../browser/browserPolicy";
 import type { GuardLookup } from "../browser/connectionGuard";
 import { keptPagesIn } from "../browser/keptPages";
+import { type BrowserWatchWants, type PagePicture, PLAIN_WATCH } from "../browser/pagePictures";
 import { PageStarts } from "../browser/pageStarts";
 import { type BrowserFrameSink, type CrewmateBrowser, TaskBrowsers } from "../browser/taskBrowsers";
 import { WebSignIns } from "../browser/webSignIns";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { writePrivate } from "../devices/identity";
 import type { TaskFiles } from "../files/taskFiles";
-import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../host";
+import type { HostChildSpawner, HostTaskBrowser } from "../host";
 import type { TaskIntegrations } from "../integrations";
 import type { JobStop } from "../jobs/jobManager";
 import type { LoadLine, TaskLoad } from "../placed/loadLine";
@@ -176,8 +177,8 @@ export class ComputerBrowsers {
   private readonly watching = new Map<string, Watching>();
   /** A fact being told per task, and whether it changed again meanwhile. */
   private readonly telling = new Map<string, { again: boolean }>();
-  /** A picture being sent per task, and the newest one that came meanwhile. */
-  private readonly sending = new Map<string, { next?: HostBrowserFrame }>();
+  /** A picture being sent per kind and task, and the newest one that came meanwhile. */
+  private readonly sending = new Map<string, { next?: PagePicture }>();
   private closed = false;
   private homeKeyRead = false;
   private homeKeyHeld: HomeKey | undefined;
@@ -562,8 +563,10 @@ export class ComputerBrowsers {
           ),
         };
       case "inf:task-browser:watch": {
-        const [{ task, watching }] = request as BrowserOrderRequest<"inf:task-browser:watch">;
-        if (watching && !this.disabled()) this.watch(task);
+        const [{ task, watching, paced, plain }] =
+          request as BrowserOrderRequest<"inf:task-browser:watch">;
+        if (watching && !this.disabled())
+          this.watch(task, paced ? { plain: plain === true, paced } : PLAIN_WATCH);
         else this.unwatch(task);
         return { ok: true };
       }
@@ -666,10 +669,11 @@ export class ComputerBrowsers {
     }
   }
 
-  private watch(task: string): void {
-    if (this.watching.has(task)) return;
-    const sink: BrowserFrameSink = (frame) => this.sendFrame(task, frame);
-    this.watching.set(task, { sink, unwatch: this.browsers.watch(task, sink) });
+  private watch(task: string, wants: BrowserWatchWants): void {
+    // The same sink keeps the room a view gave the page when what they want changes.
+    const sink: BrowserFrameSink =
+      this.watching.get(task)?.sink ?? ((picture, paced) => this.sendFrame(task, picture, paced));
+    this.watching.set(task, { sink, unwatch: this.browsers.watch(task, sink, wants) });
   }
 
   private unwatch(task: string): void {
@@ -680,27 +684,29 @@ export class ComputerBrowsers {
   }
 
   /**
-   * One picture home, while the captain watches: one at a time per task,
+   * One picture home, while the captain watches: one at a time per task and
+   * kind, so the stream never takes the place of a paced picture,
    * and only the newest of those that came meanwhile, so a slow connection
    * shows the page as it is now rather than as it was.
    */
-  private sendFrame(task: string, frame: HostBrowserFrame): void {
-    const sending = this.sending.get(task);
+  private sendFrame(task: string, frame: PagePicture, paced?: true): void {
+    const slot = `${paced ? "paced" : "plain"} ${task}`;
+    const sending = this.sending.get(slot);
     if (sending) {
       sending.next = frame;
       return;
     }
-    const state: { next?: HostBrowserFrame } = {};
-    this.sending.set(task, state);
-    const send = (picture: HostBrowserFrame): void => {
+    const state: { next?: PagePicture } = {};
+    this.sending.set(slot, state);
+    const send = (picture: PagePicture): void => {
       void this.options
-        .tell("inf:work:browser-frame", [{ task, frame: picture }])
+        .tell("inf:work:browser-frame", [{ task, frame: picture, ...(paced ? { paced } : {}) }])
         .catch(() => undefined)
         .finally(() => {
           const next = state.next;
           state.next = undefined;
           if (next && this.watching.has(task)) send(next);
-          else this.sending.delete(task);
+          else this.sending.delete(slot);
         });
     };
     send(frame);

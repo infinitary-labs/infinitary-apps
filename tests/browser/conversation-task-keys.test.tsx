@@ -3,23 +3,30 @@ import type { TaskBoard } from "@shared/tasks";
 import { expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { fakeBridge } from "./bridge";
+import { find, follow, shared, turnOf, words as said } from "./callTurnLine";
 import { seededHome, subscribed } from "./freshHome";
 import { answerStack, stageAtRest } from "./stack";
 import { openSize, openWindow } from "./window";
 
 /**
- * The captain's ask (INF task "Task keys in the conversation link"): a task
- * key in the conversation's words shows a preview of that task when rested
- * on and opens the task when pressed, as a key on a card does. Resting opens
- * the summary beside the conversation, a click opens the record in front of
- * it, and Esc comes back to the conversation; a word shaped like a key that
- * names no task stays text.
+ * Intent: the design skill's core rule "Task keys" (TaskKey.prompt.md): a
+ * task key is a link "wherever a person reads it", the conversation's words
+ * included. Failure: a recorded key in those words stays text, a word shaped
+ * like a key that names no task links, the summary covers the conversation, a
+ * click opens no record or leaves the keyboard in the conversation's column,
+ * or a key said on a call links before its words settle or never.
  */
 
-test("a recorded task's key in the conversation links, rests open its summary and a click opens its record", async () => {
+/** The seeded home and its one task. */
+async function homeWithTask() {
   const home = subscribed(await seededHome());
   const [task] = (home["inf:tasks:board"] as TaskBoard).tasks;
   if (!task) throw new Error("The seeded home's board lists no task");
+  return { home, task };
+}
+
+test("a recorded task's key in the conversation links, rests open its summary and a click opens its record", async () => {
+  const { home, task } = await homeWithTask();
   const bridge = fakeBridge(home);
   const rounds: ConversationRound[] = [
     {
@@ -103,7 +110,7 @@ test("a recorded task's key in the conversation links, rests open its summary an
   await rested(() => document.querySelector('[data-view-column="conversation"]'));
 
   // A click opens the task's record in front of the conversation and hands the keyboard to the card's
-  // column, so Esc closes the record and returns to the conversation rather than closing the conversation.
+  // column: left in the conversation's, Esc would close the conversation instead of the record.
   expect(useShellStore.getState().columnFocus.view).toBe("conversation");
   await userEvent.click(number() as HTMLElement);
   await expect
@@ -114,5 +121,47 @@ test("a recorded task's key in the conversation links, rests open its summary an
     )
     .toBe(true);
   expect(useShellStore.getState().columnFocus.view).toBe("stack");
-  expect(useShellStore.getState().cardFocusTarget).not.toBeNull();
+  // The keyboard is meant for the record, not the card beneath it; this page leaves the record's frame
+  // empty, so nothing takes it here and the request stands.
+  expect(useShellStore.getState().cardFocusTarget).toBe(`record:${task.id}`);
+});
+
+test("a key said on a call stays text while its words may change, and links once they settle", async () => {
+  const { home, task } = await homeWithTask();
+  const bridge = fakeBridge(home);
+  answerStack(bridge, home);
+  bridge.answer("inf:conversation:thread", { rounds: [], more: false });
+  await openSize();
+  await follow(bridge);
+  const { useShellStore } = await import("../../src/renderer/src/app/store");
+  useShellStore.getState().openConversation();
+  const bubble = () => find("[data-conversation-you]");
+  const links = () => [...(bubble()?.querySelectorAll(`[data-task-key="${task.key}"]`) ?? [])];
+
+  // The first words were sent, so they are settled; the ones said after them may still change.
+  const asked = `Where does ${task.key} stand?`;
+  const added = `Then pause ${task.key}`;
+  const sent = said(asked, { sent: true });
+  const requests = [{ id: "r1", ask: "ask-1", text: asked, open: true }];
+  bridge.push(
+    "inf:call:shared",
+    shared(turnOf({ words: [sent, said(added, { id: "i2" })], requests, working: true })),
+  );
+  await expect.poll(() => bubble()?.textContent).toBe(`${asked} ${added}`);
+  await expect.poll(() => links().length, { message: "the settled words' key" }).toBe(1);
+  expect(bubble()?.querySelector("[data-dim]")?.textContent).toBe(` ${added}`);
+  expect(links()[0]?.closest("[data-dim]")).toBeNull();
+
+  bridge.push(
+    "inf:call:shared",
+    shared(
+      turnOf({
+        words: [sent, said(added, { id: "i2", sent: true })],
+        requests: [...requests, { id: "r2", ask: "ask-2", text: added, open: true }],
+        working: true,
+      }),
+    ),
+  );
+  await expect.poll(() => links().length, { message: "both keys, once settled" }).toBe(2);
+  expect(bubble()?.textContent).toBe(`${asked} ${added}`);
 });

@@ -267,7 +267,7 @@ A round is one thing the captain did and what came back: a message and the reply
   Everything holds the captain's acts oldest at the top and the newest at the foot: their messages with the first mate's whole reply as written, unboxed beside its mark; a press of a card's own button as a small tile naming the card, then "Chose" and the button's words; and a line typed under a card as its tile, the line, and the card author's first answer under it.
   A day line separates days, a time shows where the minute changes, the captain's words are whole in the grey bubble, and a problem reads in `--danger`.
   Each word that is exactly a recorded task's key links as it does on a card,
-  in every round's words and in Cards' "You replied" line,
+  in every round's words, a call's live ones once they settle, and in Cards' "You replied" line,
   with its summary placed outside the conversation's column (`KEY_SURFACE` in `TaskKey.tsx`);
   a click opens the task's record in front of the conversation and Esc returns to it,
   and a card tile keeps its key as text.

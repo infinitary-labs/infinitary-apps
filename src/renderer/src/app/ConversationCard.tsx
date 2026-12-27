@@ -275,7 +275,8 @@ function You({
             parts.map((part, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: a run is only its place in the words
               <span key={index} data-dim={part.dim ? "" : undefined}>
-                {part.text}
+                {/* A dim run may still change, so its keys stay text until it settles. */}
+                {part.dim ? part.text : <KeyedText text={part.text} />}
               </span>
             ))
           ) : words.trim() ? (

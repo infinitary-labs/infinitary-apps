@@ -356,6 +356,8 @@ export const openBatchSchema = z.object({
    * last task whose `check_change` batch declaration answered the hold. Kept
    * while that task is open and the batch is, through a combine on the same
    * pull request, so a later hold names it; the app judges nothing from it.
+   * One just started waits in `BatchAsks.repair`, and a project's row reads it
+   * here already (`withFiledRepair`).
    */
   repair: z.string().optional(),
   /**
@@ -1044,9 +1046,9 @@ export const batchAskSchema = z.object({
 export type BatchAsk = z.infer<typeof batchAskSchema>;
 
 /**
- * A project's saved batch controls (docs/forge.md, "Batch controls"), kept apart from
- * `BatchRecord`: a pass saves the record it read whole, so a press written there while it runs
- * would be lost. An older app ignores them.
+ * A project's saved batch controls (docs/forge.md, "Batch controls") and the repair last filed
+ * for its held batch ("A held batch"), kept apart from `BatchRecord`: a pass saves the record it
+ * read whole, so one written there while it runs would be lost. An older app ignores them.
  */
 export const batchAsksSchema = z.object({
   /** In the order they were asked. */
@@ -1061,8 +1063,30 @@ export const batchAsksSchema = z.object({
       said: saidSchema.optional(),
     })
     .optional(),
+  /** The task filed as the open batch's repair, until a turn puts it in that batch's `repair`. */
+  repair: z
+    .object({
+      taskId: z.string(),
+      /** The batch it was filed for, whose branch no later batch has. */
+      branch: z.string(),
+      /** When it was filed (epoch ms). */
+      at: z.number(),
+    })
+    .optional(),
 });
 export type BatchAsks = z.infer<typeof batchAsksSchema>;
+
+/** The open batch's repair once the filed one is in its record; a filing for another batch counts for nothing. */
+export function repairNow(open: OpenBatch, asks: BatchAsks | undefined): string | undefined {
+  return asks?.repair?.branch === open.branch ? asks.repair.taskId : open.repair;
+}
+
+/** The record as it stands once a filed repair is in it: what every reader of a project gets. */
+export function withFiledRepair(record: BatchRecord, asks: BatchAsks | undefined): BatchRecord {
+  const { open } = record;
+  const repair = open && repairNow(open, asks);
+  return !repair || repair === open.repair ? record : { ...record, open: { ...open, repair } };
+}
 
 /** The pause as it stands once every waiting ask is carried out: what every reader shows. */
 export function pauseAfter(

@@ -2810,8 +2810,22 @@ A batch of several reaches the first mate once for each held version, as the `ba
 The first mate starts one repair task with the `batch-repair` skill and no card, unless a task already repairs that batch (`resources/runbooks/batches/skills/batch-repair`).
 It marks that task with `repairs_batch` in `spawn_crewmate`'s shape,
 and the app records it as the hold's repair (`OpenBatch.repair`,
-`Batches.markRepair`);
-a task whose `batch` declaration answers the hold is recorded the same way,
+`Batches.markRepair`).
+The mark is saved in the same write as the task (`alongside`,
+`insertQueuedWork` in `src/core/orchestrator/intake.ts`),
+so a task started with it counts as the repair from the moment it is filed,
+through a pass that runs for minutes and an app that closes meanwhile.
+It waits beside the batch record (`BatchAsks.repair`,
+in the column "Batch controls" describes),
+since a running pass saves the record it read when it started;
+the next turn at the record puts it there first (`settleRepair`,
+`src/core/batches/heldAnswers.ts`),
+and until then every reader of a project's row finds it as `OpenBatch.repair` already (`withFiledRepair`,
+`src/shared/batches.ts`).
+It names its batch by the batch's branch,
+so a filing whose batch ended counts for no later one.
+`src/core/batches/batches.repairMark.bounded.test.ts` checks this in every order of up to three events.
+A task whose `batch` declaration answers the hold is recorded the same way,
 which covers a missed mark (`repaired`,
 `src/core/batches/heldBatch.ts`).
 The app never guesses a repair from a title or from which task watches the batch's checks.
@@ -2829,7 +2843,13 @@ When a batch first holds, its project's batch record gains one repair set (`Batc
 It replaces the earlier scattered fields (`fixes`, `fixHeads`, `fixBases`, `held`, `open.awaits`, `open.trial`, `open.passed` and `line[].fix`), mapping older records in on read (`normalizeBatchRecord`, `docs/saved-data-compatibility.md`), and outlives the batch while a declared fix is outstanding until a batch merges with it or its task closes.
 Every combine of a held batch carries the members still approved, less those sent back, then its approved fixes, each as its own difference from its base, whatever started the combine (a fix approved, Try again, a send-back, checks failing again, changed words, a moved default branch or batch branch); `carried`'s `join` mode stops applying once a batch has held (`src/core/batches/line.ts`).
 If a combine of a batch that is or was held cannot carry an approved declared fix (it conflicts, no longer builds on its base, or its base cannot be read), or if a held member cannot be carried or its approval ended while held for failed checks, nothing is pushed: the batch stays held at its version, the refusal with the combine's words is recorded in `repairSet`, shown on the change's batch check (`BATCH_STATUS_WORDS.refused`) and in Settings' hold box (`BatchHoldPanel`), and its crewmate and the batch's repair each hear it once in the `batch-repair-refused` wake naming the reason and the answers that end it.
-A task recorded as the batch's repair while a held member's approval-ended refusal stands, by declaring a fix, a pass or a send-back, or by marking itself the repair, hears that refusal once then, and the member's own crewmate is not told again (`tellLaterRepair`, `src/core/batches/heldAnswers.ts`).
+A task recorded as the batch's repair while a held member's approval-ended refusal stands,
+by declaring a fix,
+a pass or a send-back,
+or by being filed as the repair,
+hears that refusal once then,
+and the member's own crewmate is not told again (`tellLaterRepair`,
+`src/core/batches/heldAnswers.ts`).
 A combine refusal on a held member stops every later automatic combine until Try again or a send-back of that member; a combine refusal on a joined fix likewise stops every later automatic combine, skips early runs (a confirmed new version starts no early run while the refusal stands), and keeps the hold through a green rerun or declared pass until Try again, an approved new version of the fix, a send-back of the fix, or its withdrawal.
 An approval-ended refusal stops every combine, Try again and a green rerun or declared pass included, until the held version itself is re-approved or sent back (an approval of a refused member's new version waits in line for the next batch while the held version stays answerable by send-back).
 Try again under that stop pushes nothing and is refused in words, in Settings and to the first mate alike, naming the changes whose approval ended, the held version and the two answers that let the batch go on (`BATCH_WORDS.retryApprovalEnded`).
@@ -3310,6 +3330,8 @@ The turns at the project's record carry the asks out oldest first,
 before the pass forms anything and again before it reads whether the gap passed,
 and an ask leaves the row only once what it asked for is on the record;
 an app that closed in between carries it out at its next start.
+The repair filed for a held batch waits in the same column and leaves it the same way ("A held batch"),
+and neither kind drops the other.
 At most a Start now and one Pause or Resume wait: a later one replaces a Pause or Resume still waiting ahead of it, and a second Start now joins the first (`asked`, `src/core/batches/asks.ts`).
 Every reader of the pause counts the asks still waiting (`pauseAfter`, `src/shared/batches.ts`), so the panel and the first mate read a Pause as set from the press.
 

@@ -193,6 +193,10 @@ function standInHost(ways: MergeWays) {
     duringClose: undefined as (() => void) | undefined,
     /** The host does not answer a pull request's reading, as when GitHub answers 502. */
     pullUnreadable: false,
+    /** Every pull request's reading waits for this, so the pass asking keeps the record it read. */
+    pullWaits: undefined as Promise<void> | undefined,
+    /** Something that happens as the host is next asked for a pull request, once. */
+    duringPull: undefined as (() => void) | undefined,
     /** The connection drops as the next pull request opens: its answer is lost, and so is every read after. */
     loseNextOpen: false,
     offline: false,
@@ -346,6 +350,10 @@ function standInHost(ways: MergeWays) {
       host.rewrites.push({ number: pull.number, ...(title ? { title } : {}) });
     },
     pull: async (number: number): Promise<ForgePull> => {
+      if (host.pullWaits) await host.pullWaits;
+      const act = host.duringPull;
+      host.duringPull = undefined;
+      act?.();
       if (host.pullUnreadable) throw new ForgeError("transient", "GitHub answered 502.");
       const pull = synced(host.pulls.get(number) as StandInPull);
       return {
@@ -969,6 +977,16 @@ export function setup(
     },
     /** One more pass, after every pass already asked for. */
     pass: () => app.batches.pass(REPO),
+    /** One pass, with `act` run while it reads the open batch's pull request from the host. */
+    async duringPass(act: () => void) {
+      let acted = 0;
+      host.duringPull = () => {
+        acted++;
+        act();
+      };
+      await app.batches.pass(REPO);
+      if (acted === 0) throw new Error("The pass never read the batch's pull request");
+    },
     advance(ms: number) {
       clock += ms;
     },

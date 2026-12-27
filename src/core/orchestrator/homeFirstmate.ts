@@ -311,7 +311,7 @@ export function startHomeFirstmate({
       return repoId
         ? batches.markRepair(repoId, taskId)
         : // i18n-exempt: an answer served to the first mate's tool, never shown to a person
-          Promise.resolve("this task has no project, so it repairs no batch.");
+          "this task has no project, so it repairs no batch.";
     },
     // Talk-to-personalize Step 1: the preferences writer and the personal
     // surfaces behind `personalize` and the "your surfaces" section.

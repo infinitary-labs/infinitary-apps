@@ -5,6 +5,8 @@ import {
   type BatchesView,
   type BatchHoldRow,
   type BatchSendBack,
+  type OpenBatch,
+  repairNow,
 } from "@shared/batches";
 import { type Said, saidPart } from "@shared/i18n/said";
 import type { RepoView } from "@shared/repos";
@@ -165,6 +167,13 @@ export function createOwnBatches(owners: {
     return [
       ...new Set([...(builtOn ? [builtOn.head] : []), ...pushed.map((version) => version.head)]),
     ];
+  };
+  // A pass tells of the batch it read as it began; a repair filed since waits beside the record.
+  const repairIdOf = (repo: RepoView, open: OpenBatch): string | undefined =>
+    repairNow(open, owners.repos.get(repo.id)?.batchAsks);
+  const repairOf = (repo: RepoView, open: OpenBatch): TaskRecord | undefined => {
+    const id = repairIdOf(repo, open);
+    return id ? tasks.get(id) : undefined;
   };
   const batches = new Batches({
     repos: owners.repos,
@@ -471,7 +480,7 @@ export function createOwnBatches(owners: {
       };
       owners.inbox.enqueue(trial.task, { facts });
       // The batch's repair, where another task, hears it too: it answers the hold.
-      const repair = open.repair ? tasks.get(open.repair) : undefined;
+      const repair = repairOf(repo, open);
       if (repair && repair.id !== trial.task && !TaskService.isClosed(repair))
         owners.inbox.enqueue(repair.id, {
           facts: { ...facts, fix: tasks.get(trial.task)?.key || trial.task },
@@ -498,7 +507,7 @@ export function createOwnBatches(owners: {
       const target = tasks.get(taskId);
       if (target && !TaskService.isClosed(target)) owners.inbox.enqueue(taskId, { facts });
       // The batch's repair, where another task, hears it too: it answers the hold.
-      const repair = open.repair ? tasks.get(open.repair) : undefined;
+      const repair = repairOf(repo, open);
       if (repair && repair.id !== taskId && !TaskService.isClosed(repair))
         owners.inbox.enqueue(repair.id, {
           facts: { ...facts, fix: target?.key || taskId },
@@ -529,7 +538,7 @@ export function createOwnBatches(owners: {
       const target = tasks.get(taskId);
       if (!repairOnly && target && !TaskService.isClosed(target))
         owners.inbox.enqueue(taskId, { facts });
-      const repair = open.repair ? tasks.get(open.repair) : undefined;
+      const repair = repairOf(repo, open);
       if (repair && repair.id !== taskId && !TaskService.isClosed(repair))
         owners.inbox.enqueue(repair.id, {
           facts: { ...facts, other: target?.key || taskId },
@@ -610,7 +619,8 @@ export function createOwnBatches(owners: {
         },
         "agent",
       ),
-    held: ({ repo, batch, sentBack }) =>
+    held: ({ repo, batch, sentBack }) => {
+      const repair = repairIdOf(repo, batch);
       owners.firstmate()?.notifyOp(
         {
           facts: {
@@ -636,11 +646,12 @@ export function createOwnBatches(owners: {
                 ...(earlier.length ? { sentBack: earlier.map((entry) => named(repo, entry)) } : {}),
               };
             }),
-            ...(batch.repair ? { repair: tasks.get(batch.repair)?.key ?? batch.repair } : {}),
+            ...(repair ? { repair: tasks.get(repair)?.key ?? repair } : {}),
           },
         },
         "agent",
-      ),
+      );
+    },
     note: owners.note,
     ...(owners.checksRead ? { checksRead: owners.checksRead } : {}),
     taskNote: (taskId, line) => tasks.note(taskId, line, { news: true }),

@@ -25329,6 +25329,8 @@ ${startersHtml()}`;
      * last task whose `check_change` batch declaration answered the hold. Kept
      * while that task is open and the batch is, through a combine on the same
      * pull request, so a later hold names it; the app judges nothing from it.
+     * One just started waits in `BatchAsks.repair`, and a project's row reads it
+     * here already (`withFiledRepair`).
      */
     repair: string().optional(),
     /**
@@ -25708,6 +25710,14 @@ ${startersHtml()}`;
       reason: string(),
       /** The app's own words for why, which a view says in the captain's language. */
       said: saidSchema.optional()
+    }).optional(),
+    /** The task filed as the open batch's repair, until a turn puts it in that batch's `repair`. */
+    repair: object({
+      taskId: string(),
+      /** The batch it was filed for, whose branch no later batch has. */
+      branch: string(),
+      /** When it was filed (epoch ms). */
+      at: number$1()
     }).optional()
   });
   object({

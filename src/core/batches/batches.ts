@@ -50,6 +50,7 @@ import {
 import type { MergeWait } from "../storage/taskRecordTypes";
 import { gitFailure } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
+import { withoutFailure } from "./asks";
 import { withBatchVersions } from "./branchVersions";
 import {
   type batchVersionIn,
@@ -71,12 +72,13 @@ import {
   type BatchPassedRefusal,
   declareFixAnswer,
   declarePassedAnswer,
+  fileRepair,
   type HeldAnswersOwner,
-  markRepairAnswer,
   NO_DECLARED_FIX_REFUSAL,
   readingApprovals,
   reconcileCurrentApprovals,
   recordHeldRefusals,
+  settleRepair,
   withdrawFixAnswer,
 } from "./heldAnswers";
 import { LeftoverBranches, type removeLeftovers } from "./leftovers";
@@ -814,6 +816,7 @@ export class Batches {
       repo: (repoId) => this.options.repos.get(repoId),
       record: (repoId) => this.record(repoId),
       save: (repoId, record) => this.save(repoId, record),
+      recordAsks: (repoId, asks) => this.options.repos.recordBatchAsks(repoId, asks),
       write: (repoId, taskId, change) => this.write(repoId, "crew", taskId, change),
       serial: (repoId, taskId, run) => this.serial(repoId, "crew", run, taskId),
       pass: (repoId) => this.pass(repoId),
@@ -869,10 +872,17 @@ export class Batches {
    * one the first mate started with the `repairs_batch` mark, or one whose
    * batch declaration answered the hold. It stays recorded while that task
    * is open and the batch is, and the Batches panel and Settings name it.
+   * Saved before this answers, so a caller can file it in one transaction
+   * with the task; its turn, started here, only moves it into the record.
    * Refused in words when no batch of this project is held.
    */
-  async markRepair(repoId: string, taskId: string): Promise<string | undefined> {
-    return markRepairAnswer(this.heldAnswers, repoId, taskId);
+  markRepair(repoId: string, taskId: string): string | undefined {
+    const refused = fileRepair(this.heldAnswers, repoId, taskId);
+    if (refused === undefined)
+      void this.serial(repoId, "write", async () => {}).catch((caught: unknown) =>
+        this.turnFailed(repoId, caught),
+      );
+    return refused;
   }
 
   /**
@@ -1005,13 +1015,22 @@ export class Batches {
     run: () => Promise<T>,
     taskId?: string,
   ): Promise<T> {
-    return this.turns.take(repoId, kind, run, taskId);
+    return this.turns.take(
+      repoId,
+      kind,
+      () => {
+        settleRepair(this.heldAnswers, repoId);
+        return run();
+      },
+      taskId,
+    );
   }
 
   private async step(repoId: string): Promise<void> {
     // Before the record is read: the pass carries what it read to its last save.
     const reading = this.options.approvalsRead?.();
     if (reading) await reading;
+    settleRepair(this.heldAnswers, repoId);
     const repo = this.options.repos.get(repoId);
     if (!repo) return;
     const phases = passPhases(repoId, () => this.options.now());
@@ -1790,7 +1809,7 @@ export class Batches {
     this.options.repos.recordBatch(repoId, kept);
     // A batch that opened answers a start that failed before it.
     const asks = kept.open ? this.options.repos.get(repoId)?.batchAsks : undefined;
-    if (asks?.failed) this.options.repos.recordBatchAsks(repoId, { waiting: asks.waiting });
+    if (asks?.failed) this.options.repos.recordBatchAsks(repoId, withoutFailure(asks));
     return kept;
   }
 }

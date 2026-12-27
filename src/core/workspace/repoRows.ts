@@ -1,4 +1,9 @@
-import { type BatchAsks, type BatchRecord, batchAsksSchema } from "@shared/batches";
+import {
+  type BatchAsks,
+  type BatchRecord,
+  batchAsksSchema,
+  withFiledRepair,
+} from "@shared/batches";
 import { contributionRouteSchema } from "@shared/contributions";
 import { decisionCardsOf } from "@shared/decisionCards";
 import { forgeOf, type KnownForgeHost } from "@shared/forge";
@@ -56,6 +61,7 @@ export const ROW_COLUMNS =
 
 export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
   const contribution = row.contribution_json ? JSON.parse(row.contribution_json) : null;
+  const asks = row.batch_asks_json ? batchAsksOf(row.batch_asks_json) : {};
   return {
     id: row.id,
     name: row.name,
@@ -79,8 +85,8 @@ export function fromRow(row: Row, batch: { batch?: BatchRecord }): RepoView {
           ),
         }
       : {}),
-    ...batch,
-    ...(row.batch_asks_json ? batchAsksOf(row.batch_asks_json) : {}),
+    ...(batch.batch ? { batch: withFiledRepair(batch.batch, asks.batchAsks) } : {}),
+    ...asks,
     ...(row.no_checks_json ? noChecksOf(row.no_checks_json) : {}),
     ...(row.batch_gap_minutes ? { batchGap: row.batch_gap_minutes } : {}),
     ...(row.contributor_disclosure != null
@@ -113,7 +119,7 @@ export function noChecksOf(json: string): { noChecks?: NoChecksRecord } {
   }
 }
 
-/** The saved batch controls; a garbled value reads as none. */
+/** The saved batch controls and filed repair; a garbled value reads as none. */
 export function batchAsksOf(json: string): { batchAsks?: BatchAsks } {
   try {
     const parsed = batchAsksSchema.safeParse(JSON.parse(json));

@@ -286,10 +286,11 @@ export type FirstmateAgentOptions = {
   /**
    * Records a task the first mate started with spawn_crewmate's
    * `repairs_batch` as the repair of its project's held batch
-   * (docs/forge.md, "A held batch"); answers why not in words, or nothing.
+   * (docs/forge.md, "A held batch"), saved before it answers, so it commits
+   * with the task's row; answers why not in words, or nothing.
    * Absent = nothing is recorded.
    */
-  markBatchRepair?: (taskId: string) => Promise<string | undefined>;
+  markBatchRepair?: (taskId: string) => string | undefined;
   /**
    * Talk-to-personalize Step 1: the preferences writer and the personal
    * surfaces behind the `personalize` tool and the context block's "your

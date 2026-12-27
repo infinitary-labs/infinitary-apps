@@ -202,6 +202,21 @@ export function home(
     approve,
     enqueue: (change: Parameters<Batches["enqueue"]>[1]) => batches.enqueue(REPO, change),
     pass: () => batches.pass(REPO),
+    /** One pass, with `act` run while it waits on the host for the batch's pull request. */
+    async duringPass(act: () => void) {
+      const read = forge.pull.bind(forge);
+      let acted = 0;
+      forge.pull = async (number) => {
+        if (acted++ === 0) act();
+        return read(number);
+      };
+      try {
+        await batches.pass(REPO);
+      } finally {
+        forge.pull = read;
+      }
+      if (acted === 0) throw new Error("The pass never read the batch's pull request");
+    },
     /** Time passes on the batches' clock. */
     advance(ms: number) {
       clock += ms;

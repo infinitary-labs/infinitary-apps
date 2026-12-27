@@ -74,3 +74,13 @@ export const placedCompactionSchema = z.strictObject({
   maxContextTokens: z.number().int().positive().max(100_000_000).optional(),
   belowPriceStep: z.literal(true).optional(),
 });
+
+/** The window's calls for both points (`FirstmateApi.settings`). */
+export type SummaryPointApi = {
+  /** Where long conversations summarize (Settings → Intelligence; INF-6693). */
+  getSummaryPoint: () => Promise<SummaryPointView>;
+  setSummaryPoint: (point: SummaryPoint) => Promise<SummaryPointView>;
+  /** The first mate's own summary point; a home without it refuses both. */
+  getFirstmateSummaryPoint: () => Promise<FirstmateSummaryPointView>;
+  setFirstmateSummaryPoint: (point: FirstmateSummaryPoint) => Promise<FirstmateSummaryPointView>;
+};

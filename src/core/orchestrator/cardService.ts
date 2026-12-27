@@ -752,18 +752,18 @@ export class CardService {
       };
       const about = this.askedAbout(shown, asked);
       const theirs = this.host.theirMark?.(shown);
+      const consents =
+        this.cards.get(shown.id)?.offerId === shown.offerId
+          ? cardOfferConsents(
+              shown,
+              shown.taskId ? this.host.tasks.get(shown.taskId)?.delivery : undefined,
+            )
+          : undefined;
       return {
         ...shown,
         ...(about ? { asked: about } : {}),
         ...cardHostMarks(this.host.tasks, shown),
-        ...(this.cards.get(shown.id)?.offerId === shown.offerId
-          ? {
-              consents: cardOfferConsents(
-                shown,
-                shown.taskId ? this.host.tasks.get(shown.taskId)?.delivery : undefined,
-              ),
-            }
-          : {}),
+        ...(consents === undefined ? {} : { consents }),
         ...(theirs ? { theirs } : {}),
       };
     });

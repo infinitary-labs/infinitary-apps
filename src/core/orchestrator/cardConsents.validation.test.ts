@@ -114,6 +114,16 @@ describe("issue 958 recorded scopes", () => {
       },
     ]);
 
+    const { alternatives: _alternatives, ...incompleteGap } = gap;
+    const incompleteDelivery = {
+      ...delivery,
+      liveValidation: {
+        ...delivery.liveValidation!,
+        permissions: [{ ...permission(gap), request: incompleteGap }],
+      },
+    } as unknown as Parameters<typeof cardOfferConsents>[1];
+    expect(cardOfferConsents(card, incompleteDelivery)).toBeUndefined();
+
     const exactEffect = permission({
       ...effect,
       forgeWrite: {
@@ -133,7 +143,7 @@ describe("issue 958 recorded scopes", () => {
         ...delivery,
         liveValidation: { ...delivery.liveValidation!, permissions: [exactEffect] },
       });
-      expect(effectCovers[1]?.covers).toContain(
+      expect(effectCovers?.[1]?.covers).toContain(
         "Solicitud exacta: github.com POST /repos/octo/meter/issues/1/comments\nSHA-256 del cuerpo: Sin cuerpo",
       );
       const gapCard = validationRequestStrip([gapPermission], "Aprobar");

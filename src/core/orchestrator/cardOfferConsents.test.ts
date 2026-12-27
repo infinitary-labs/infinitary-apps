@@ -1,6 +1,11 @@
 import { cardSchema } from "@shared/cards";
 import { validationPermissionSchema } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
+import { setup as setupCards } from "../../../tests/helpers/cardServiceHarness";
+import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import type { TaskDelivery } from "../storage/taskRecords";
+import { seedTask } from "../tasks/seedTask";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -71,7 +76,7 @@ describe("issue 958 card approval metadata", () => {
       ...delivery,
       liveValidation: { ...delivery!.liveValidation!, permissions: [olderPermission] },
     } as unknown as Parameters<typeof cardOfferConsents>[1];
-    expect(cardOfferConsents(card, olderDelivery)).toEqual([]);
+    expect(cardOfferConsents(card, olderDelivery)).toBeUndefined();
     expect(cardOfferConsents({ ...card, offerId: "offer-3" }, delivery)).toEqual([]);
     expect(cardOfferConsents({ ...card, actions: [] }, delivery)).toEqual([]);
     const oldAllowance = {
@@ -82,6 +87,39 @@ describe("issue 958 card approval metadata", () => {
     };
     expect(cardOfferConsents(card, oldAllowance)).toEqual([]);
   });
+  it("omits approvals from the card snapshot when a saved approval has no scenario", () => {
+    const fixture = setupCards();
+    const cards = fixture.make();
+    seedTask(fixture.tasks, { id: "check", title: "Check sign-in", status: "running" });
+    const id = cards.emitCrewmateCard(
+      "check",
+      {
+        title: "Run the sign-in check?",
+        body: "<p>The check reads the account.</p>",
+        actions: [{ id: "yes", label: "Run check", default: true }],
+      },
+      "Check sign-in",
+      "model",
+    );
+    const offer = cards.get(id)?.offerId;
+    seedDelivery(fixture.tasks, "check", {
+      liveValidation: {
+        ...noSurfaceProof("head"),
+        permissions: [
+          {
+            request: { kind: "check", id: "signin", head: "head" },
+            state: "requested",
+            at: 1,
+            decision: { card: id, offer, action: "yes" },
+          },
+        ],
+      } as unknown as TaskDelivery["liveValidation"],
+    });
+    const card = cards.snapshot().find((entry) => entry.id === id);
+    expect(card).toBeDefined();
+    expect(card).not.toHaveProperty("consents");
+  });
+
   it("publishes the marked yes on the shown offer and removes it on revision", async () => {
     const crewmate = fakeCrewmate();
     const h = setup(crewmate);

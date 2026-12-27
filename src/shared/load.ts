@@ -173,6 +173,26 @@ export const crewMemoryEventSchema = z.object({
   agoMs: crewBytesSchema,
 });
 export type CrewMemoryEvent = z.infer<typeof crewMemoryEventSchema>;
+
+const SLOWED_WAKE_MOST_BYTES = 1024 ** 3;
+const SLOWED_WAKE_SHARE = 1 / 4;
+
+/**
+ * Whether a slowed task's programs hold enough together to wake its crewmate.
+ * A wake about slowing only advises and spends a turn, so by policy a task
+ * holding little of the memory gets none (#2950); it may still hold something
+ * it could end. A share of the ceiling stands in for 1 GiB where the ceiling is
+ * under 4 GiB, since on a small computer no task could ever hold 1 GiB. The
+ * watch and the home share this rule, since a stretch that starts below the
+ * limit is reported again, under the same event id, once the task reaches it.
+ */
+export function reachesSlowedWake({
+  memoryBytes,
+  ceilingBytes,
+}: Pick<CrewMemoryEvent, "memoryBytes" | "ceilingBytes">): boolean {
+  return memoryBytes >= Math.min(SLOWED_WAKE_MOST_BYTES, ceilingBytes * SLOWED_WAKE_SHARE);
+}
+
 /**
  * A Mac's app stopped a program it had started for opening a device the person allowed
  * for Infinitary alone (`docs/macos-privacy.md`, `load-capture-stops.md`).

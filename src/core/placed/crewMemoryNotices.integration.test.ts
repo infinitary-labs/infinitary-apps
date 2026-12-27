@@ -1,7 +1,7 @@
 import { FIRSTMATE_SESSION_ID } from "@shared/firstmateSession";
 import type { CrewMemoryEvent } from "@shared/load";
 import type { ComputerResourcesView, ResourceObservation } from "@shared/resources";
-import { expect, it } from "vitest";
+import { expect, it, test } from "vitest";
 import { freshDatabase } from "../../../tests/helpers/database";
 import type { TypedWake } from "../orchestrator/wakes";
 import { InboxStore } from "../storage/inboxStore";
@@ -25,6 +25,9 @@ const observation: Extract<ResourceObservation, { status: "sampled" }> = {
     memoryPressure: "warning",
   },
 };
+
+const SLOWED_WAKE_NAME = /^crew-memory-slowed:.+:crew-memory:lab-vm:mfz3k1-1$/;
+
 // What the lab VM's watch kept when a runaway ran into the ceiling (crewMemory.test.ts).
 const held: CrewMemoryEvent = {
   id: "mfz3k1-1",
@@ -66,7 +69,11 @@ function attach(h: ReturnType<typeof home>) {
       work: { ask: async () => undefined, inReach: () => false, takesCurrentWork: () => false },
       notify: () => null,
       steer: () => undefined,
-      steerProgram: (taskId, wake) => steered.push({ taskId, wake }),
+      // As the crew's own steer does: the wake's once-name goes in with its row (`CrewSteer.enqueueSteer`).
+      steerProgram: (taskId, wake) => {
+        if (wake.once) h.inbox.enqueueSteerOnce(taskId, { ...wake, once: wake.once });
+        steered.push({ taskId, wake });
+      },
       steerOverAsk: () => undefined,
       broadcast: () => {},
     },
@@ -104,6 +111,7 @@ it("tells a task's crewmate once, and writes one Activity line, for each thing t
       {
         taskId: "795ec4ec",
         wake: {
+          once: expect.stringMatching(SLOWED_WAKE_NAME),
           facts: {
             kind: "crew-memory",
             label: "Lab VM",
@@ -145,6 +153,62 @@ it("tells a task's crewmate once, and writes one Activity line, for each thing t
     h.db.close();
   }
 });
+
+// #2950: a day of slowing on one computer sent 1,240 wakes to 143 tasks, half of them to
+// tasks holding 0.15 GB or less. The limit is 1 GiB under that
+// computer's ceiling, and a quarter of the ceiling on one with 2 GiB of memory, whose whole
+// ceiling is 0.5 GiB (asked in the review of #3261).
+test.each([
+  {
+    limit: "1 GiB",
+    ceilingBytes: 24_910_000_000,
+    tiny: 161_061_273,
+    under: 1_073_741_823,
+    reached: 1_073_741_824,
+  },
+  {
+    limit: "a quarter of a 0.5 GiB ceiling",
+    ceilingBytes: 536_870_912,
+    tiny: 12_582_912,
+    under: 134_217_727,
+    reached: 134_217_728,
+  },
+])(
+  "wakes no slowed task below $limit, however many there are, and still writes each one's line",
+  ({ ceilingBytes, tiny, under, reached }) => {
+    const h = home();
+    try {
+      const { steered, observe } = attach(h);
+      const small = Array.from({ length: 30 }, (_, index) => {
+        const id = `5ma11${String(index).padStart(3, "0")}`;
+        seedTask(h.tasks, { id, title: `Wait for a check ${index}`, status: "running" });
+        return {
+          ...held,
+          id: `mfz3k1-${index + 10}`,
+          taskId: id,
+          memoryBytes: tiny,
+          ceilingBytes,
+        };
+      });
+      const below = { ...held, id: "mfz3k1-1", memoryBytes: under, ceilingBytes };
+      observe([...small, below]);
+      expect(steered).toEqual([]);
+      for (const { taskId } of [...small, below])
+        expect(
+          h.tasks
+            .timeline(taskId)
+            .filter((entry) => entry.kind === "note")
+            .map((entry) => entry.text),
+        ).toEqual(["Slowed python3 hog.py 32: memory limit reached"]);
+      // The same stretch reaches the limit, so its report comes again: a wake, and no second line.
+      observe([...small, { ...below, memoryBytes: reached }]);
+      expect(steered.map(({ taskId }) => taskId)).toEqual(["795ec4ec"]);
+      expect(h.tasks.timeline("795ec4ec").filter((entry) => entry.kind === "note")).toHaveLength(1);
+    } finally {
+      h.db.close();
+    }
+  },
+);
 
 it("tells nothing to a task that is not open or active", () => {
   const h = home();

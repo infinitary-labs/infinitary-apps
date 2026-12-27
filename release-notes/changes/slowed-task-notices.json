@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "slowed-task-notices",
+      "kind": "fix",
+      "area": "crewmates",
+      "title": "Small tasks no longer wake up when a Linux computer runs short of memory",
+      "body": "When Linux slows programs at the memory limit your tasks share, only a task holding at least 1 GiB, or a quarter of that limit if that is less, can hear about it, at most once an hour. Every slowed task still shows it in its Activity, and a crewmate still hears at once when one of its programs is stopped.",
+      "noPicture": "No screen changes: fewer crewmates start a turn, and the Activity lines stay as they were.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

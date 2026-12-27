@@ -338,7 +338,20 @@ selected by `kind: review` and `changes`) sends a reviewer to the skill when the
 makes each fault the change adds or worsens a finding even where the brief says to skip styling,
 and returns small ones to the builder as fixes.
 Rigor levels holds what each of the three care names asks (`resources/runbooks/care`): the host records Quick, Default and Careful as typed facts and selects by them, and holds nothing else on a name.
-Its Default section, served at Default and Careful, carries the procedure before a pull request, the evidence-first validation, the five report headings and which code comments to write (only a decision record, never a tautology, an excuse or a stale comment); its Quick section says nothing beyond the project's gate and green checks is required; its Careful section points at the `careful-change` skill, which holds the independent review's order - commit, report, no push or card until the review passed - the care notice for work already built and the live validation contract; and its first-mate guide says when to commission the review, how to relay findings and when to steer the push and the card.
+Its Default section,
+served at Default and Careful,
+carries the procedure before a pull request,
+the one check of the final version,
+the five report headings and which code comments to write (only a decision record,
+never a tautology,
+an excuse or a stale comment);
+its Quick section says nothing beyond the project's gate and green checks is required;
+its Careful section points at the `careful-change` skill,
+which holds the independent review's order - commit,
+report,
+no push or card until the review passed - the care notice for work already built and the live validation contract;
+and its first-mate guide says when to commission the review,
+how to relay findings and when to steer the push and the card.
 Its review section (`review.md`, selected by `kind: review`) reaches every independent review, which carries no care of its own: it makes a useless comment the change adds, edits or makes untrue a finding, and an excuse comment's shortcut the finding; a project's own rule on comments wins over it.
 Its radar section (`radar.md`, selected at every care) says how a crewmate reads its standing directions against the risk radar it declares before its first push or review request: a direction raising care to Careful or lowering it is reported with `needs_firstmate`, a direction leaving the merge to the person is `asks_first`, and one asking findings and comments answered holds the merge card until they are; its first-mate guide says how the first mate sets that care (`docs/delivery-rigor.md`, "Directions that read the risk radar").
 With no runbook reader present, the crewmate prompt serves the same bundled care sections, the radar section among them, itself (`careGuideFor`, `src/core/pi/piResources.ts`), so a crewmate on a work computer or in a test is told the same; the review section has no such fallback.

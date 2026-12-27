@@ -677,7 +677,9 @@ describe("the card contract is re-homed by kind (contract v3.6, captain lock 1)"
     }
     // The two opt-outs, restated the same way: the crewmate's picture of a
     // visible change, and the Firstmate's own figures.
-    expect(buildCrewmateSystemPrompt("pi")).toContain("pictures included for a visible surface");
+    expect(buildCrewmateSystemPrompt("pi")).toContain(
+      "A changed screen, never terminal or test output, gets Before and After pictures",
+    );
     expect(buildCrewmateSystemPrompt("pi")).not.toContain(
       "or Verified says in one sentence why not",
     );

@@ -1140,6 +1140,29 @@ describe("local direct unit reach", () => {
     expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
   });
 
+  // docs/testing.md, "The split tasks": the size warning's split of release-workflows-handoff.test.ts
+  // moved the publication job's fetch-back into a file of its own, and both stay selected for what
+  // both run.
+  it("keeps both files of the release handoff's tests selected for the files they run", () => {
+    const readers = [
+      "tests/release-workflows-fetch-back.test.ts",
+      "tests/release-workflows-handoff.test.ts",
+    ];
+    for (const owner of [
+      ".github/workflows/release.yml",
+      "packaging/linux/aur/PKGBUILD.in",
+      "packaging/linux/nix/package.nix.in",
+      "packaging/release-source.json",
+      "scripts/linux-recipes.ts",
+      "tests/helpers/publicationCheckout.ts",
+      "tests/helpers/releaseWorkflows.ts",
+    ]) {
+      expect(directUnitReach([owner], readers, root)).toEqual(readers);
+      expect(selectLinuxReach([owner], root).run).toEqual(expect.arrayContaining(readers));
+    }
+    expect(directUnitReach(["src/shared/voice.ts"], readers, root)).toEqual([]);
+  });
+
   // docs/testing.md, "What a task branch requests": the owners the protected Secrets owner keeps
   // behind its own methods select the tests that drive them, which reach them only through that hub.
   it("keeps the protected Secrets owner's readers selected for the owners behind its methods", () => {

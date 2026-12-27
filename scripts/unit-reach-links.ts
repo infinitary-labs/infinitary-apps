@@ -1584,6 +1584,20 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "scripts/publish-downloads.ts" || path === "scripts/release-storage.mjs",
     readers: ["tests/release-workflows-handoff.test.ts"],
   },
+  // These two files were one, and both run the Linux recipe renderer in the checkout
+  // tests/helpers/publicationCheckout.ts lays out: the helper names the renderer and the
+  // files it reads, and the reach reads such paths only in a test's own text.
+  {
+    owns: (path) =>
+      path === "scripts/linux-recipes.ts" ||
+      path === "packaging/release-source.json" ||
+      path === "packaging/linux/aur/PKGBUILD.in" ||
+      path === "packaging/linux/nix/package.nix.in",
+    readers: [
+      "tests/release-workflows-fetch-back.test.ts",
+      "tests/release-workflows-handoff.test.ts",
+    ],
+  },
   // The secret task folder and ask status tests build the command process into one bundle and
   // forks it, so every file the bundle inlines is read at run time: a change that
   // pulled SQLite into the bundle failed merge batch #338 (INF-8265, repaired by INF-8390).

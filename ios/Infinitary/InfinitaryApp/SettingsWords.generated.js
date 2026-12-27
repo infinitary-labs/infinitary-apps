@@ -5,6 +5,35 @@ var PhoneSettingsWords = (function(exports) {
   function isPseudoLanguage(tag) {
     return PSEUDO_LANGUAGES.includes(tag);
   }
+  const RIGHT_TO_LEFT_SCRIPTS = /* @__PURE__ */ new Set([
+    "Arab",
+    "Hebr",
+    "Thaa",
+    "Syrc",
+    "Nkoo",
+    "Adlm",
+    "Rohg",
+    "Mand",
+    "Samr"
+  ]);
+  function textDirection(tag) {
+    const script = likelySubtags(tag)?.script;
+    return script && RIGHT_TO_LEFT_SCRIPTS.has(script) ? "rtl" : "ltr";
+  }
+  function likelySubtags(tag) {
+    try {
+      const named = new Intl.Locale(tag);
+      const likely = named.maximize();
+      return {
+        language: likely.language,
+        script: likely.script,
+        region: likely.region,
+        namedRegion: named.region
+      };
+    } catch {
+      return void 0;
+    }
+  }
   function languageFormatTag(tag) {
     if (tag === SOURCE_LANGUAGE) return "en-US";
     if (isPseudoLanguage(tag)) return tag.slice(0, 2);
@@ -88,6 +117,15 @@ var PhoneSettingsWords = (function(exports) {
   function ledRightToLeft(line) {
     const turned = !opensRightToLeft(line) && lettersOf(line).some((letter) => RIGHT_TO_LEFT_LETTER.test(letter));
     return turned ? `‏${line}` : line;
+  }
+  function setApart(words) {
+    const letters = lettersOf(words);
+    const bare = letters.length ? letters.every((letter) => RIGHT_TO_LEFT_LETTER.test(letter)) : /^(\d|$)/.test(words);
+    return bare ? words : `⁨${words}⁩`;
+  }
+  function joinedRow(parts) {
+    const turns = textDirection(currentLanguage()) === "rtl" && parts.some((part) => lettersOf(part).some((letter) => RIGHT_TO_LEFT_LETTER.test(letter)));
+    return turns ? `‏${parts.map(setApart).join(" · ")}` : parts.join(" · ");
   }
   function accountsAntigravityLinkFaq() {
     switch (currentLanguage()) {
@@ -34229,7 +34267,8 @@ ${events}` : prompt;
       id: account.id,
       provider,
       name: account.label,
-      sub: view.sub,
+      // The plan or email that opens it is Latin where the words after it are the phone's language.
+      sub: joinedRow(view.sub.split(" · ")),
       dot: view.dot,
       dotLabel: view.dotLabel,
       marks: [
@@ -34452,7 +34491,10 @@ ${events}` : prompt;
     return [
       {
         term: projectFilesAfter(),
-        value: `${pending.name || automationRuleTitle(pending)} · ${automationWhenWords(pending.spec)}`
+        value: joinedRow([
+          pending.name || automationRuleTitle(pending),
+          automationWhenWords(pending.spec)
+        ])
       },
       { term: settingsAutomationPrompt(), value: pending.prompt, prompt: true }
     ];
@@ -34671,7 +34713,10 @@ ${events}` : prompt;
           groupOf.set(repo.id, {
             id: entry.project.id,
             name: entry.project.name,
-            line: `${entry.project.key} · ${settingsProjectsRepositoryCount({ count: entry.repos.length })}`
+            line: joinedRow([
+              entry.project.key,
+              settingsProjectsRepositoryCount({ count: entry.repos.length })
+            ])
           });
     const projectOf = /* @__PURE__ */ new Map();
     for (const entry of entries)

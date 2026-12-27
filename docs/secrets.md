@@ -97,7 +97,9 @@ The older `inf:secrets:rehearse` request evaluates the same way for Settings, wh
 
 Some operations issue a credential to the approved run itself: a service creates a session and prints an upload credential, the upload prints a completion credential, and the next write needs it.
 No kept secret holds it, and the crew must never see it.
-An `inject` may therefore name `--capture '{"slot":"<slot>","fields":["<field>"],"successor":"<intent>"}'`: when the run ends with exit 0, Infinitary reads the named top-level JSON string fields from its private standard output (the bring JSON reader's shapes and bounds) into a host slot (`IssuedSlots` in `issuedSlots.ts`).
+An `inject` may therefore name `--capture '{"slot":"<slot>","fields":["<field>"],"successor":"<intent>"}'`:
+when the run ends with exit 0,
+Infinitary reads the named top-level JSON string fields from its private standard output (the bring JSON reader's shapes and bounds) into a host slot (`IssuedSlots` in `issuedSlots.ts`).
 The slot is never written to disk, expires after ten minutes, and is bound to the asking task and to the one successor intent named.
 Its receipt and history line carry field names only.
 A run that ends otherwise fills no slot, and the values it printed are scrubbed from the error tails the failure reason reads, so no surface holds them either way.
@@ -106,7 +108,9 @@ Only a run here can produce a slot today: a producer on a computer that runs wor
 The successor spends it with `--from-slot '{"slot":"<slot>","as":{"<variable>":"<field>"}}'` and its intent id must be the bound successor.
 Slot fields are delivered exactly as secret values are: to the recipient here, or through the one-take handoff to a computer that runs work.
 Spending is one-use: the slot burns at the successor's launch, so a second spend, another intent, another task or an expired slot is refused before any card.
-A slot-consuming run takes no saved decision - no saved Allow, no task allowance and no Always allowed setting releases it - so each successor write still gets its own fresh approval card, which shows the run's checked facts as any exact run's card does.
+A slot-consuming run takes no saved decision - no saved Allow,
+no task allowance and no Always allowed setting releases it - so each successor write still gets its own fresh approval card,
+which shows the run's checked facts as any exact run's card does.
 Nothing about the slot is a kept secret: it is not listed, shown, copied or journaled by value, and a restart forgets it.
 
 ## Native custody

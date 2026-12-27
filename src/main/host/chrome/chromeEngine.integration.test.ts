@@ -758,7 +758,8 @@ describe.skipIf(!chrome)("the organization's rules in Chrome", () => {
   const HEADER = "X-GoogApps-Allowed-Domains";
   const ruled = async () => {
     const { open, recorded } = await opening();
-    const origin = `http://127.0.0.1:${site.port}`;
+    // The browser opened the site under both names, and the rules name one.
+    const opened = new Set([`http://127.0.0.1:${site.port}`, `http://localhost:${site.port}`]);
     const rules: BrowserRules = {
       ...NO_BROWSER_RULES,
       blocked: [`127.0.0.1:${site.port}/blocked`],
@@ -767,14 +768,7 @@ describe.skipIf(!chrome)("the organization's rules in Chrome", () => {
     const ruledOpen: HostBrowserOpen = {
       ...open,
       allow: (request) => {
-        const decision = decidePageRequest(
-          request,
-          new Set([origin]),
-          new Set(),
-          undefined,
-          undefined,
-          rules,
-        );
+        const decision = decidePageRequest(request, opened, new Set(), undefined, undefined, rules);
         if (!decision.allowed) recorded.blocked.push(request.url);
         return decision.allowed;
       },
@@ -822,6 +816,24 @@ describe.skipIf(!chrome)("the organization's rules in Chrome", () => {
       page.close();
     },
   );
+
+  /**
+   * Intent: a fault found while fixing INF-19369: a request the header was
+   * added to told the site it was redirected to the page's whole address,
+   * which can hold a sign-in's code, where the page's referrer policy names
+   * only its origin.
+   */
+  it("tells a site such a request is redirected to only the page's origin, as the page's referrer policy does", async () => {
+    const { open } = await ruled();
+    const page = await engine().open(open);
+    seen.length = 0;
+    await page.load(local("/rules-hop"));
+    await until(() => asked("/hopped").length > 0 || undefined);
+    expect(asked("/hop-elsewhere")[0]?.headers?.[HEADER.toLowerCase()]).toBe("example.com");
+    expect(asked("/hop-elsewhere")[0]?.headers?.referer).toBe(local("/rules-hop"));
+    expect(asked("/hopped")[0]?.headers?.referer).toBe(local("/"));
+    page.close();
+  });
 });
 
 // Hiding the page at Return control (docs/task-browser.md, "Hiding the

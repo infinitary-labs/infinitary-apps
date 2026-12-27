@@ -208,6 +208,7 @@ The core reads those rules before each decision (`rules`, `src/core/browser/task
 - A page that rests on such an address shows the engine's own error, and its open fact carries `policyBlocked`: the view's line says the organization blocked the site (`cardBrowserBlockedPolicy`), and the crewmate's first look after the captain returns control says so too (`pageBlock` kind `policy`, `blockedPageWords`).
 - Each header goes on every request to an address its rule names (`HostBrowserOpen.headers`, `headersOf`): in the built-in engine through `onBeforeSendHeaders` on the browser's session, the kept profile's included, and in Chrome and Edge in `Fetch.continueRequest`'s headers as each paused request goes on.
   A header the page set with the same name, in any case, is replaced; Chrome adds cookies after that stage, so a site's cookies still go with the request.
+  Chrome alone writes `Referer`: one the app set would go on whole to a site the request is redirected to, with the page's full address.
 - With downloads off, `onDownload` answers no folder for each file a page offers, so nothing is saved, and the crewmate's next answer names the site and file and says the organization turned downloads off (`downloadsOffWords`, `src/core/browser/pageNotices.ts`).
 - With Open over http removed, the open fact carries `httpLocked`, the view never offers Open over http, and `captainHttp` refuses a public website over http in the captain's language (`cardBrowserAddressHttpLocked`).
 
@@ -420,14 +421,38 @@ the browser's fact carries it as `reach` (`browser-reach` in `src/shared/contrac
   and nothing waits for it.
   Chrome sends a request it still holds on its way when its page closes,
   so the host answers what waits before it closes a page.
-  A site that closes its own page can still reach a port the guard carries:
-  with a call it makes just before,
-  or with a `no-cors` read that waits,
-  which it can draw out to `MAKER_WAIT_MS` by keeping its script busy.
+  A call that still waited when a site closed its own page is judged once more at Chrome's browser session,
+  as the calls below are.
   A worker made from a `data:` address has no site,
   so it never uses Allow once.
   A frame's own document load is judged by the page the frame was made in.
   A frame's own document load never uses Allow once and never raises its row, on either engine, so a frame cannot move itself or a frame inside it to the port.
+  Chrome sends a call on unasked once the page that made it is gone,
+  so a page's own session is not the last to judge one:
+  Chrome's browser session,
+  which outlives every page,
+  pauses each call to this computer once more (`src/main/host/chrome/computerCalls.ts`).
+  A call goes on there with a mark its page's session put on it when the core let it on,
+  good for that one call and taken off there,
+  so no program and no site hears it.
+  A service worker's call takes no mark and is known there by its worker and address:
+  with a header set on the request for one of its scripts,
+  Chrome installs the worker again at each move to its site and holds the move for a second.
+  A call without a mark,
+  such as one a page sends as it closes,
+  is asked of the core there by the site Chrome says sent it,
+  and one that names no sender is a call from no page.
+  So a page of the allowed site that sends a `no-cors` read,
+  which names no sender,
+  has to stay open until the call is on its way.
+  The second pause takes a millisecond or two,
+  and more than a tenth of a second on a busy computer,
+  so a call that ends with its page, as one without `keepalive` does, needs the page open that much longer.
+  Two kinds of call are no page's,
+  and only the guard judges them:
+  an organization's extension's,
+  and a service worker's own script,
+  which Chrome loads again to see whether it changed.
   A websocket,
   which Chrome's pausing never sees,
   is judged by the guard alone,
@@ -1812,6 +1837,14 @@ closed and Chrome opened zoomed in the Dock again handing the person's own brows
 and a Dock click on it opening it once;
 on Linux it holds a page's window brought out handing that browser nothing and reading as not shown.
 `chromeEngine.integration.test.ts` also holds a page's move to another app in each of the eleven ways a page makes one - a link, a script's move, a form, a refresh tag, a timed move, a frame a script adds, the server's redirect of the page and of a frame, a frame written in the page, a new window and a link to a new tab - refused, told to the core, and leaving the page where it was and taking input; the blank page and back running once until new input and never in a loop, never when no app claims the address but on Linux, where Chrome asks anyway, and never from a form's answer, which is sent once.
+`chromeReach.integration.test.ts`,
+a probe like them,
+holds a program Allow once let one site reach:
+that site's calls arriving,
+and none from another site's page that sends one and closes,
+leaves,
+or has its own server redirect the call on once it has gone.
+`computerCalls.bounded.test.ts` holds which calls go on at Chrome's browser session, for every pairing of an address, a sender, a mark and a frame.
 `chromePictures.windows.integration.test.ts` (`src/main/host/chrome/`, in the Windows check's tests job, `docs/windows.md`) takes six pictures in a row of a fresh page, the third of the whole page, in the machine's own Edge and in Chrome where it is installed, and each comes back at the page's size, the first showing the page's own colour.
 It first reads both browsers' program files once, since a hosted Windows machine reads them slowly the first time and a browser's first start there could pass the engine's 20 s bound.
 `pageProtocol.picture.test.ts` holds the picture stream's pictures against a stand-in engine:

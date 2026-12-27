@@ -135,6 +135,7 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/form-popup": `<!doctype html><title>Form popup</title><form method="post" action="/sent" target="_blank"><input name="confirmation" value="draft"><button>Send</button></form>`,
   "/asks": `<!doctype html><title>Asks</title><button id="notify" onclick="Notification.requestPermission().then((a) => { document.getElementById('said').textContent = 'answer ' + a + ', now ' + Notification.permission })">Notify</button><p id="said"></p>`,
   "/rules-frames": `<!doctype html><title>Rules</title><img src="/blocked/logo.png"><iframe src="/blocked/frame"></iframe>`,
+  "/rules-hop": `<!doctype html><title>Hop</title><img src="/hop-elsewhere">`,
   "/cookie": `<!doctype html><title>Cookie</title><script>document.cookie = "club=member; path=/"</script>`,
   "/stored": `<!doctype html><title>Stored</title><script>localStorage.setItem("session", "sam")</script>`,
   "/long": `<!doctype html><title>Long</title><style>body{margin:0} .band{height:1000px;border-bottom:4px solid #000}</style><div class="band" style="background:#e5484d">top</div>${Array.from({ length: 11 }, (_, at) => `<div class="band">band ${at}</div>`).join("")}<div role="button" aria-label="Green" style="width:300px;height:120px;background:#30a46c"></div>`,
@@ -210,6 +211,12 @@ function serve(request: IncomingMessage, response: ServerResponse): void {
   }
   if (path === "/audit-hop") {
     response.writeHead(302, { location: "/sent" });
+    response.end();
+    return;
+  }
+  // A picture of this site that redirects to another one.
+  if (path === "/hop-elsewhere") {
+    response.writeHead(302, { location: `http://localhost:${site.port}/hopped` });
     response.end();
     return;
   }

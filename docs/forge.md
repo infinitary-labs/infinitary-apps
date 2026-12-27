@@ -1322,6 +1322,29 @@ That is evidence about the failure's cause for the crewmate's diagnosis and the 
 The merge card's checks hold does read it (`docs/delivery-rigor.md`, "Check facts and declarations"): when that branch's newest run of every failed check at the offered version failed too, the card goes up at once, says so under its status line and offers Merge anyway, so the crewmate spends no rerun and asks for no reopening; the merge is still the captain's click.
 The evidence is kept while the same checks fail at the same version, read again when the failures change, and cleared by a reading with no failure; a host that cannot read a branch's checks, or a read that fails, records none.
 GitHub check runs retain their reported status, conclusion and available run identity.
+One kind does not hold:
+a failed job its workflow lets fail (`continue-on-error`) reads `neutral` and carries `failureAllowed` once its run ended in success,
+so the checks say it was allowed to fail,
+as GitLab's `allow_failure` jobs do (INF-19710).
+GitHub's check and job both read `failure` for it and name no such setting,
+so the run's own success is what says so:
+while the run goes,
+the check still reads failed,
+and a run that ended any other way excuses no job.
+The check must be a job of that run,
+read by its number (`GET /actions/jobs/{id}`),
+because a token's own check,
+such as a test report's,
+can sit beside a run's jobs;
+one GitHub knows no job for counts as it reads.
+A check the base branch requires still holds,
+because GitHub refuses that merge,
+or lets a sign-in the rule exempts past it ("A merge past the branch rules"):
+one a rule set names,
+or one the branch's own protection names,
+which the branch itself says to anyone who can read it (`GET /branches/{base}`).
+Where GitHub does not say what the branch requires, the check counts as it reads.
+A cancelled or timed-out job its workflow lets fail counts as it reads.
 A check run that finished `neutral`, such as a report or coverage bot's, holds nothing and still reads neutral in the checks cell, since GitHub's required checks pass on success, skipped or neutral (INF-4552).
 A check that waits for a person to start it (`manual`) holds the change; the merge card's checks hold then names it as waiting to be started and promises no wake, since the check watch waits only on a check still queued or running.
 A workflow run that finished `startup_failure` or `action_required` before any job of its own, such as one GitHub could not start or a contributor's run waiting for a maintainer's approval, has no check run, so the reading counts the run itself with that conclusion, unless a later run of the same workflow and event at the version decides it (#1939).
@@ -1332,7 +1355,7 @@ A pull request's reading also asks the active rule sets on its base branch (`GET
 Each check a `required_status_checks` rule names with no check run or status of that name at the version reads `expected`, as GitHub's page shows it waiting for its status, such as when Actions is off and its workflow never runs.
 Each tool a `code_scanning` rule waits on with no check run of its name reads `expected` too, but only while GitHub reads the pull request blocked, since a scan that passed leaves its check and its merge protection shows only in that state.
 An `expected` check is also `manual`: it holds the change, the checks cell words it as required and not reported, and nothing runs for the check watch to wait on, so `check_change` and the merge card's checks hold tell the crewmate to read once more if it may still start, else to report it, and an absence declaration never passes it.
-A branch protection rule's required checks are readable only by an administrator, and a rules list GitHub refuses or cuts short reads as no rules, so a reading can miss what holds a pull request.
+A branch protection rule's required checks are not among those rule sets, and a rules list GitHub refuses or cuts short reads as no rules, so a reading can miss what holds a pull request.
 When GitHub reads the pull request blocked and nothing in the reading explains it - no failed, running or held check, no missing part, no review the host requires still holding it - `check_change` says the reading may be incomplete and asks the crewmate to say so on the merge card, and the merge card's checks hold says the same when it refuses the card.
 A pull request the host reads as conflicting with its base at the version read (`ForgePull.readiness` `conflict`; on GitHub `mergeable_state` `dirty`) never reads passed (#544, #1757).
 GitHub starts no `pull_request` workflow while a pull request conflicts, and `pull_request_target` ones still run, so the checks that passed are not its whole reading and the missing ones will not start.
@@ -3605,7 +3628,7 @@ GitLab has no attempt counter: its pipeline stays the same number, and its jobs 
 The watch queues at most two typed `run-watch` steers on the crewmate's own durable lane: the first failed job while the run still goes, then the run's end.
 Each names the run and attempt, and failures name job numbers, names and the failed step or reason when the host supplies one.
 If the first failure reading also sees the run ended, only the end wake goes.
-GitLab jobs marked `allow_failure` do not send an early wake; GitHub exposes no such flag in its jobs API, and a continue-on-error job reported successful is not a failure.
+GitLab jobs marked `allow_failure` do not send an early wake; GitHub names no such setting on a job, so one that fails can send an early wake, and the end wake then says how the run itself ended.
 The watch never guesses allowed failure from a job's name.
 The end names passed, failed or cancelled; a run still going at three hours (not counting time held in its CI's queue) or 24 hours after its first read, a gone run or an unreadable run sends an end wake too.
 A typed transient host failure reads again within the bound; a sign-in or other permission refusal ends the watch immediately.

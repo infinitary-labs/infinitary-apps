@@ -1408,8 +1408,8 @@ function watchAfter(
  * Whether a reading accounts for the host reading its pull request blocked
  * (#1939): a check failed, is still running or holds, part of the reading
  * is missing, or a review the host requires still holds it. Anything else
- * blocks for a rule the app does not read, such as a required check under a
- * branch protection rule, which only an administrator can read.
+ * blocks for a rule the reading does not show, such as a check a branch
+ * protection rule requires, which it does not list until that check reports.
  */
 function explainsBlock(checks: ForgeChecks, pull: ForgePull): boolean {
   return (

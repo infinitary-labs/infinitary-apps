@@ -130,8 +130,9 @@ export type ForgeCheck = {
   expected?: boolean;
   /**
    * A `neutral` check that failed or was cancelled where its project allows
-   * it to fail, such as a GitLab job with `allow_failure`: it holds nothing,
-   * as the host's own pipeline passes with it (`@shared/checkSnapshot`).
+   * it to fail, such as a GitLab job with `allow_failure` or a GitHub job
+   * with `continue-on-error`: it holds nothing, as the host's own pipeline
+   * passes with it (`@shared/checkSnapshot`).
    */
   failureAllowed?: boolean;
   /**
@@ -859,13 +860,18 @@ export function isFullCommitId(sha: string): boolean {
 
 /** A check state in a tool's words: `completed / <conclusion>`, or still running. */
 export function describeCheckState(
-  check: Pick<ForgeCheck, "state" | "manual" | "expected" | "failureAllowed" | "status">,
+  check: Pick<
+    ForgeCheck,
+    "state" | "manual" | "expected" | "failureAllowed" | "status" | "conclusion"
+  >,
 ): string {
   // i18n-exempt: a tool's words, served to the crew
   if (check.expected) return "expected / required by a rule on the base branch, not reported";
   if (check.manual) return "manual / waiting for a person to start it";
   if (check.failureAllowed) {
-    const ended = check.status ? `${check.status}, ` : "";
+    // GitHub says how a check ended in its conclusion, GitLab in its status.
+    const how = check.conclusion ?? check.status;
+    const ended = how ? `${how}, ` : "";
     return `completed / ${ended}allowed to fail, so it holds nothing`;
   }
   return check.state === "pending" ? "in_progress / -" : `completed / ${check.state}`;

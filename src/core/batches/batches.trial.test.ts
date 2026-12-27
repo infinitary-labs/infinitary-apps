@@ -7,6 +7,7 @@ import {
 } from "@shared/batches";
 import { describe, expect, it } from "vitest";
 import { failed, id, passed, REPO, running, setup } from "../../../tests/helpers/batchesHarness";
+import { stub } from "../../../tests/helpers/githubForgeStub";
 import { BATCH_WORDS } from "./batches";
 import { LEFT_OUT_WORDS } from "./combine";
 import { BATCH_DESCRIPTION_WORDS } from "./description";
@@ -151,6 +152,89 @@ describe("a held batch's early run with its declared fix", () => {
     home.advance(60_000);
     await home.pass();
     expect(repairTrialOf(home.record())?.passed).toBe(true);
+  });
+
+  // Intent: the bug INF-19710 fixes. Batch run 52045133278 ended in success with one job failed,
+  // its "Watch for a stop", which its workflow lets fail and whose runner was lost. The names,
+  // ids and answers are that run's, as GitHub gave them.
+  it("merges an approved run by itself once GitHub ends it in success with a job its workflow lets fail", async () => {
+    const { home } = await heldWithFix();
+    await confirm(home, FIX);
+    const trial = repairTrialOf(home.record());
+    await home.approve(FIX);
+    home.host.ready("clean");
+    const change = {
+      number: 3001,
+      url: null,
+      branch: "infinitary-batch/53dde658",
+      headSha: "c2b33fe32ea925cca72398eb6665b220fcb42f21",
+    };
+    const at = `/repos/octo/meter/commits/${change.headSha}`;
+    const check = (checkId: number, name: string, conclusion: string) => ({
+      id: checkId,
+      name: `Merge batch · Batch checks / Merge batch · ${name}`,
+      status: "completed",
+      conclusion,
+      check_suite: { id: 140704732620 },
+      app: { slug: "github-actions" },
+      pull_requests: [{ number: 3001 }],
+    });
+    let run: { status: string; conclusion: string | null } = {
+      status: "in_progress",
+      conclusion: null,
+    };
+    const { forge } = await stub({
+      [`GET ${at}/check-runs`]: () => ({
+        json: {
+          check_runs: [
+            check(160925141689, "Watch for a stop", "failure"),
+            check(160925142033, "Desktop checks", "success"),
+          ],
+        },
+      }),
+      [`GET ${at}/status`]: () => ({ json: { statuses: [] } }),
+      "GET /repos/octo/meter/actions/runs": () => ({
+        json: {
+          total_count: 1,
+          workflow_runs: [
+            {
+              id: 52045133278,
+              name: "batch",
+              ...run,
+              check_suite_id: 140704732620,
+              workflow_id: 424213309,
+              event: "pull_request",
+              run_number: 1566,
+              run_attempt: 1,
+              head_branch: change.branch,
+              head_repository: { full_name: "octo/meter" },
+              pull_requests: [{ number: 3001 }],
+            },
+          ],
+        },
+      }),
+      "GET /repos/octo/meter/actions/jobs/160925141689": () => ({
+        json: { id: 160925141689, run_id: 52045133278, conclusion: "failure" },
+      }),
+      "GET /repos/octo/meter/pulls/3001": () => ({ json: { number: 3001, base: { ref: "main" } } }),
+      "GET /repos/octo/meter/rules/branches/main": () => ({ json: [] }),
+      "GET /repos/octo/meter/branches/main": () => ({
+        json: { name: "main", protection: { required_status_checks: { contexts: [] } } },
+      }),
+    });
+
+    // The run still goes, so GitHub has not said yet that the failed job may fail.
+    home.host.report((await forge.checks(change)).items);
+    await home.pass();
+    expect(repairTrialOf(home.record())?.failed).toEqual([
+      "Merge batch · Batch checks / Merge batch · Watch for a stop",
+    ]);
+    expect(home.host.merges).toEqual([]);
+
+    run = { status: "completed", conclusion: "success" };
+    home.host.report((await forge.checks(change)).items);
+    await home.pass();
+    expect(home.host.merges).toEqual([expect.objectContaining({ number: 31, head: trial?.head })]);
   });
 
   it("merges the run's exact commit once the fix is approved at that version and the run passed, and the line waits for the gap", async () => {

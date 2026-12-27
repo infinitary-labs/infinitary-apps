@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "cards",
       "title": "Send a note on any part of a card, however large",
-      "body": "A note on a very large part of a card, such as a detailed drawing, now sends like any other. Close on a card its author withdrew goes ahead even when a queued note cannot be sent, and the note says so first.",
+      "body": "A note on a very large part of a card, such as a detailed drawing, now sends like any other. On a computer, Close on a withdrawn card works even when a queued note cannot be sent, and the note says Close drops it.",
       "noPicture": "Sending and closing look as they did; only a queued note that cannot be sent reads differently, in one line of words.",
       "provenance": { "origin": "change" }
     }

@@ -20466,6 +20466,10 @@
                             "minimum": 0,
                             "maximum": 3
                           },
+                          "rebuild": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "reason": {
                             "type": "string",
                             "enum": [
@@ -216169,6 +216173,10 @@
                             "minimum": 0,
                             "maximum": 3
                           },
+                          "rebuild": {
+                            "type": "boolean",
+                            "const": true
+                          },
                           "reason": {
                             "type": "string",
                             "enum": [
@@ -240053,6 +240061,13 @@
                     "maximum": 3
                   }
                 },
+                "rebuilds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
                 "endedKept": {
                   "type": "array",
                   "items": {
@@ -240181,6 +240196,10 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 3
+                  },
+                  "rebuild": {
+                    "type": "boolean",
+                    "const": true
                   },
                   "reason": {
                     "type": "string",

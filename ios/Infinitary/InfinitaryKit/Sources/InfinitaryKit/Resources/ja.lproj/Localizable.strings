@@ -10060,6 +10060,7 @@
 "uiTaskResourceRunLow" = "優先度低";
 "uiTaskResourceRunPressure" = "メモリ逼迫";
 "uiTaskResourceRunReadingsUnavailable" = "読み取りなし";
+"uiTaskResourceRunRebuild" = "優先実行: 承認済みの変更の作り直し";
 "uiTaskResourceRunRunning" = "%1$@ で実行中";
 "uiTaskResourceRunRunningHere" = "このコンピューターで実行中";
 "uiTaskResourceRunUnavailable" = "%1$@ の実行状況を取得できません";

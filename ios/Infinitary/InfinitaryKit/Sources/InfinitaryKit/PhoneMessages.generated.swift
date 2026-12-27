@@ -10424,6 +10424,7 @@ public enum PhoneMessages {
     public static func `uiTaskResourceRunProgramEnded`(`computer`: String, `processes`: Int) -> String { PhoneWords.format("uiTaskResourceRunProgramEnded", [`computer`, `processes`]) }
     public static func `uiTaskResourceRunProgramEndedHere`(`processes`: Int) -> String { PhoneWords.format("uiTaskResourceRunProgramEndedHere", [`processes`]) }
     public static func `uiTaskResourceRunReadingsUnavailable`() -> String { PhoneWords.format("uiTaskResourceRunReadingsUnavailable", []) }
+    public static func `uiTaskResourceRunRebuild`() -> String { PhoneWords.format("uiTaskResourceRunRebuild", []) }
     public static func `uiTaskResourceRunRunning`(`computer`: String) -> String { PhoneWords.format("uiTaskResourceRunRunning", [`computer`]) }
     public static func `uiTaskResourceRunRunningHere`() -> String { PhoneWords.format("uiTaskResourceRunRunningHere", []) }
     public static func `uiTaskResourceRunUnavailable`(`computer`: String) -> String { PhoneWords.format("uiTaskResourceRunUnavailable", [`computer`]) }
@@ -21113,6 +21114,7 @@ extension PhoneWords {
         "uiTaskResourceRunProgramEnded": ["computer", "processes"],
         "uiTaskResourceRunProgramEndedHere": ["processes"],
         "uiTaskResourceRunReadingsUnavailable": [],
+        "uiTaskResourceRunRebuild": [],
         "uiTaskResourceRunRunning": ["computer"],
         "uiTaskResourceRunRunningHere": [],
         "uiTaskResourceRunUnavailable": ["computer"],

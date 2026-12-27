@@ -10060,6 +10060,7 @@
 "uiTaskResourceRunLow" = "nízká priorita";
 "uiTaskResourceRunPressure" = "nedostatek paměti";
 "uiTaskResourceRunReadingsUnavailable" = "údaje nejsou k dispozici";
+"uiTaskResourceRunRebuild" = "má přednost: znovu sestavuje schválenou změnu";
 "uiTaskResourceRunRunning" = "Běží na počítači %1$@";
 "uiTaskResourceRunRunningHere" = "Běží na tomto počítači";
 "uiTaskResourceRunUnavailable" = "Stav běhu na počítači %1$@ není k dispozici";

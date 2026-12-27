@@ -11499,6 +11499,7 @@
         <item quantity="other">Programm auf diesem Computer beendet · %1$s Prozesse übrig</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">keine Messwerte verfügbar</string>
+    <string name="uiTaskResourceRunRebuild">hat Vorrang: baut eine freigegebene Änderung neu</string>
     <string name="uiTaskResourceRunRunning">Läuft auf %1$s</string>
     <string name="uiTaskResourceRunRunningHere">Läuft auf diesem Computer</string>
     <string name="uiTaskResourceRunUnavailable">Laufstatus auf %1$s nicht verfügbar</string>

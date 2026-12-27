@@ -10060,6 +10060,7 @@
 "uiTaskResourceRunLow" = "low priority";
 "uiTaskResourceRunPressure" = "memory pressure";
 "uiTaskResourceRunReadingsUnavailable" = "readings unavailable";
+"uiTaskResourceRunRebuild" = "goes ahead: rebuilds an approved change";
 "uiTaskResourceRunRunning" = "Running on %1$@";
 "uiTaskResourceRunRunningHere" = "Running on this computer";
 "uiTaskResourceRunUnavailable" = "Run status unavailable on %1$@";

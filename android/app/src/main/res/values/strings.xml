@@ -11499,6 +11499,7 @@
         <item quantity="other">Program ended on this computer · %1$s processes left</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">readings unavailable</string>
+    <string name="uiTaskResourceRunRebuild">goes ahead: rebuilds an approved change</string>
     <string name="uiTaskResourceRunRunning">Running on %1$s</string>
     <string name="uiTaskResourceRunRunningHere">Running on this computer</string>
     <string name="uiTaskResourceRunUnavailable">Run status unavailable on %1$s</string>

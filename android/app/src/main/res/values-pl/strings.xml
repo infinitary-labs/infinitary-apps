@@ -12217,6 +12217,7 @@
         <item quantity="other">Program zakończył się na tym komputerze · pozostało %1$s procesu</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">brak odczytów</string>
+    <string name="uiTaskResourceRunRebuild">ma pierwszeństwo: przebudowa zatwierdzonej zmiany</string>
     <string name="uiTaskResourceRunRunning">Działa na komputerze %1$s</string>
     <string name="uiTaskResourceRunRunningHere">Działa na tym komputerze</string>
     <string name="uiTaskResourceRunUnavailable">Stan uruchomienia niedostępny na komputerze %1$s</string>

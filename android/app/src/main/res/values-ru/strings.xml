@@ -12217,6 +12217,7 @@
         <item quantity="other">Программа завершилась на этом компьютере · осталось %1$s процесса</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">показания недоступны</string>
+    <string name="uiTaskResourceRunRebuild">вне очереди: пересборка одобренного изменения</string>
     <string name="uiTaskResourceRunRunning">Выполняется на компьютере %1$s</string>
     <string name="uiTaskResourceRunRunningHere">Выполняется на этом компьютере</string>
     <string name="uiTaskResourceRunUnavailable">Состояние запуска недоступно на компьютере %1$s</string>

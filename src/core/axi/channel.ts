@@ -982,6 +982,13 @@ export class AxiChannel {
           ahead: run.ahead,
           // Its task's priority when not normal (2), which ranks it in the line.
           ...("priority" in run && run.priority !== undefined ? { priority: run.priority } : {}),
+          ...("rebuild" in run && run.rebuild
+            ? // i18n-exempt: a wait the crewmate's command prints, served to a model in English
+              {
+                goesAhead:
+                  "after urgent runs and before high ones, as an approved change's rebuild",
+              }
+            : {}),
           // Whole minutes, so the wrapper can tell a new minute from a new reading.
           // A started run's wait ends at its admission, so the wrapper can say how
           // long it waited when it starts the program.

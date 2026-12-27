@@ -11140,6 +11140,7 @@
         <item quantity="other">Chương trình đã kết thúc trên máy tính này · còn %1$s tiến trình</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">không có số đo</string>
+    <string name="uiTaskResourceRunRebuild">được ưu tiên: xây dựng lại một thay đổi đã duyệt</string>
     <string name="uiTaskResourceRunRunning">Đang chạy trên %1$s</string>
     <string name="uiTaskResourceRunRunningHere">Đang chạy trên máy tính này</string>
     <string name="uiTaskResourceRunUnavailable">Không có trạng thái lượt chạy trên %1$s</string>

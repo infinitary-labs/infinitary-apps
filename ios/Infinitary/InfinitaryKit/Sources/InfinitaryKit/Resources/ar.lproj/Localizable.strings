@@ -10060,6 +10060,7 @@
 "uiTaskResourceRunLow" = "أولوية منخفضة";
 "uiTaskResourceRunPressure" = "ضغط على الذاكرة";
 "uiTaskResourceRunReadingsUnavailable" = "القراءات غير متاحة";
+"uiTaskResourceRunRebuild" = "له الأولوية: يعيد بناء تغيير معتمد";
 "uiTaskResourceRunRunning" = "يعمل على %1$@";
 "uiTaskResourceRunRunningHere" = "يعمل على هذا الحاسوب";
 "uiTaskResourceRunUnavailable" = "حالة التشغيل غير متاحة على %1$@";

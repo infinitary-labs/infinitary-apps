@@ -9850,6 +9850,7 @@
   {"said":{"m":"uiTaskResourceRunProgramEndedHere","a":{"processes":2}},"words":"Program ended on this computer · 2 processes left"},
   {"said":{"m":"uiTaskResourceRunProgramEndedHere","a":{"processes":1234}},"words":"Program ended on this computer · 1,234 processes left"},
   {"said":{"m":"uiTaskResourceRunReadingsUnavailable"},"words":"readings unavailable"},
+  {"said":{"m":"uiTaskResourceRunRebuild"},"words":"goes ahead: rebuilds an approved change"},
   {"said":{"m":"uiTaskResourceRunRunning","a":{"computer":"‹computer›"}},"words":"Running on ‹computer›"},
   {"said":{"m":"uiTaskResourceRunRunningHere"},"words":"Running on this computer"},
   {"said":{"m":"uiTaskResourceRunUnavailable","a":{"computer":"‹computer›"}},"words":"Run status unavailable on ‹computer›"},

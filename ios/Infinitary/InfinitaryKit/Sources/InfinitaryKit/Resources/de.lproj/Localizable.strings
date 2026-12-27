@@ -10060,6 +10060,7 @@
 "uiTaskResourceRunLow" = "niedrige Priorität";
 "uiTaskResourceRunPressure" = "Arbeitsspeicher knapp";
 "uiTaskResourceRunReadingsUnavailable" = "keine Messwerte verfügbar";
+"uiTaskResourceRunRebuild" = "hat Vorrang: baut eine freigegebene Änderung neu";
 "uiTaskResourceRunRunning" = "Läuft auf %1$@";
 "uiTaskResourceRunRunningHere" = "Läuft auf diesem Computer";
 "uiTaskResourceRunUnavailable" = "Laufstatus auf %1$@ nicht verfügbar";

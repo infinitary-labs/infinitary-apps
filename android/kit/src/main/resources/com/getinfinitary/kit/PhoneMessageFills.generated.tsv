@@ -10418,6 +10418,7 @@ uiTaskResourceRunPressure
 uiTaskResourceRunProgramEnded	computer,processes	processes
 uiTaskResourceRunProgramEndedHere	processes	processes
 uiTaskResourceRunReadingsUnavailable		
+uiTaskResourceRunRebuild		
 uiTaskResourceRunRunning	computer	
 uiTaskResourceRunRunningHere		
 uiTaskResourceRunUnavailable	computer	

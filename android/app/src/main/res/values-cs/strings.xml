@@ -12217,6 +12217,7 @@
         <item quantity="other">Program na tomto počítači skončil · zbývá %1$s procesů</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">údaje nejsou k dispozici</string>
+    <string name="uiTaskResourceRunRebuild">má přednost: znovu sestavuje schválenou změnu</string>
     <string name="uiTaskResourceRunRunning">Běží na počítači %1$s</string>
     <string name="uiTaskResourceRunRunningHere">Běží na tomto počítači</string>
     <string name="uiTaskResourceRunUnavailable">Stav běhu na počítači %1$s není k dispozici</string>

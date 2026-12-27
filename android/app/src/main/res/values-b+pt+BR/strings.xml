@@ -11858,6 +11858,7 @@
         <item quantity="other">Programa encerrado neste computador · restam %1$s processos</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">leituras indisponíveis</string>
+    <string name="uiTaskResourceRunRebuild">passa na frente: refaz uma alteração aprovada</string>
     <string name="uiTaskResourceRunRunning">Executando em %1$s</string>
     <string name="uiTaskResourceRunRunningHere">Executando neste computador</string>
     <string name="uiTaskResourceRunUnavailable">Status da execução indisponível em %1$s</string>

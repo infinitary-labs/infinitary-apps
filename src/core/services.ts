@@ -536,6 +536,7 @@ async function buildServices(
     paths,
     standIns,
     policy,
+    repos,
     fseventsdWatched,
     keepsStable: (deviceId) => saidPolicies.of(deviceId)?.effective.updateChannel === "stable",
     tasks,

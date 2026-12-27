@@ -49,10 +49,11 @@ import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { SetAsideOutside } from "../integrations";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
+import { owesRebuild } from "../orchestrator/owedRebuild";
 import { SettingPressCards } from "../orchestrator/settingPressCards";
 import { TICK_PERIOD_MS, type Ticker } from "../orchestrator/ticker";
 import type { AppPaths } from "../paths";
-import { ComputerLoads, placedPriorities } from "../placed/computerLoads";
+import { ComputerLoads, placedPriorities, placedRebuilds } from "../placed/computerLoads";
 import { ComputerResourceFeed, crewAtWork } from "../placed/computerResourceFeed";
 import { ComputerResources } from "../placed/computerResources";
 import { startCrewWatch } from "../placed/crewWatch";
@@ -84,6 +85,7 @@ import { startQuestionWatch } from "../privacy/questionWatch";
 import { restClock } from "../restClock";
 import { namedToKeepCopy } from "../standby/named";
 import type { StandIns } from "../standIns";
+import type { TaskRecord } from "../storage/taskRecords";
 import { keptLoadRunOf } from "../tasks/keptLoadRuns";
 import type { KeptRunning } from "../tasks/keptRunning";
 import { homeLineLeaves, movingOffLine } from "../tasks/movingOffLine";
@@ -276,6 +278,8 @@ export async function startHomeDevices(options: {
   /** Whether an enabled runbook offers the file change service watch (`FSEVENTSD_WATCH_OFFER`). */
   fseventsdWatched?: () => boolean;
   tasks: TaskService;
+  /** Each project's batch line, which says whose approved change waits for a rebuild (`owesRebuild`). */
+  repos: Pick<RepoRegistry, "get" | "onBatch">;
   /** The crewmates' shells this Mac started, by process group (`shellGroupsOf`). */
   shellGroups: Pick<ShellGroups, "of">;
   emit: CoreEventSink;
@@ -350,6 +354,8 @@ export async function startHomeDevices(options: {
     : undefined;
   // Made once the list of computers is read, which the update rule reads (`SchedulerSwitches`).
   let schedulerSwitches: SchedulerSwitches | undefined;
+  const rebuildOwed = (record: TaskRecord | undefined) =>
+    owesRebuild(record, (repoId) => options.repos.get(repoId)?.batch);
   const loadLine = new LoadLine({
     stateFile: join(paths.userData, "load", "holds.json"),
     scheduler: () => schedulerSwitches?.isOn(null) ?? true,
@@ -359,8 +365,9 @@ export async function startHomeDevices(options: {
     ...(questionWatch ? { privacyWaits: questionWatch.reading } : {}),
     overridden: loadOverridden,
     ...homeLineLeaves(tasks),
-    // Waiting runs start by their task's priority, then join time (docs/heavy-runs.md).
+    // Waiting runs start by their task's priority, an owed rebuild after urgent (docs/heavy-runs.md).
     priority: (taskId) => tasks.get(taskId)?.priority,
+    rebuildOwed: (taskId) => rebuildOwed(tasks.get(taskId)),
     // A place an app restart ended goes when its task closes (docs/heavy-runs.md).
     closed: (taskId) => {
       const record = tasks.get(taskId);
@@ -430,6 +437,8 @@ export async function startHomeDevices(options: {
     moving: (computerId) => movingOffLine(tasks, computerId),
     priority: (taskId) => tasks.get(taskId)?.priority,
     priorities: (computerId) => placedPriorities(tasks, computerId),
+    rebuildOwed: (taskId) => rebuildOwed(tasks.get(taskId)),
+    rebuilds: (computerId) => placedRebuilds(tasks, computerId, rebuildOwed),
     // A run that left any line is kept on its task once (docs/heavy-runs.md, "A run that ended").
     ended: (computerId, runs, at) =>
       tasks.keepLoadRuns(
@@ -453,6 +462,7 @@ export async function startHomeDevices(options: {
     },
   });
   computerLoads.follow(tasks);
+  computerLoads.followBatches(options.repos);
   // Made once the supervisor holds the stack (`attachCrew`).
   let computers: Computers | undefined;
   let deviceSetup: DeviceSetup | undefined;

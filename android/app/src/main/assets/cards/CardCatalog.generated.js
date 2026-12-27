@@ -346966,6 +346966,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `readings unavailable`;
   }
+  function uiTaskResourceRunRebuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `له الأولوية: يعيد بناء تغيير معتمد`;
+      case "cs":
+        return `má přednost: znovu sestavuje schválenou změnu`;
+      case "de":
+        return `hat Vorrang: baut eine freigegebene Änderung neu`;
+      case "es":
+        return `pasa delante: rehace un cambio aprobado`;
+      case "fr":
+        return `passe devant : reconstruit une modification approuvée`;
+      case "ja":
+        return `優先実行: 承認済みの変更の作り直し`;
+      case "ko":
+        return `먼저 실행: 승인된 변경을 다시 만드는 중`;
+      case "pl":
+        return `ma pierwszeństwo: przebudowa zatwierdzonej zmiany`;
+      case "pt-BR":
+        return `passa na frente: refaz uma alteração aprovada`;
+      case "ru":
+        return `вне очереди: пересборка одобренного изменения`;
+      case "vi":
+        return `được ưu tiên: xây dựng lại một thay đổi đã duyệt`;
+      case "zh-Hans":
+        return `优先运行：重建已批准的改动`;
+      case "zh-Hant":
+        return `優先執行：重建已核准的變更`;
+      case "en-XA":
+        return `[ĝöéš áĥéáð: ŕéƀûîļðš áñ áþþŕöṽéð çĥáñĝé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮goes ahead: rebuilds an approved change‬`;
+    }
+    return `goes ahead: rebuilds an approved change`;
+  }
   function uiTaskResourceRunRunning(input) {
     const computer = input.computer;
     switch (currentLanguage()) {
@@ -366018,6 +366053,7 @@ var PhoneCardCatalog = (function(exports) {
     uiTaskResourceRunProgramEnded,
     uiTaskResourceRunProgramEndedHere,
     uiTaskResourceRunReadingsUnavailable,
+    uiTaskResourceRunRebuild,
     uiTaskResourceRunRunning,
     uiTaskResourceRunRunningHere,
     uiTaskResourceRunUnavailable,
@@ -375307,6 +375343,7 @@ var PhoneCardCatalog = (function(exports) {
     "uiTaskResourceRunProgramEnded": ["computer", "processes"],
     "uiTaskResourceRunProgramEndedHere": ["processes"],
     "uiTaskResourceRunReadingsUnavailable": [],
+    "uiTaskResourceRunRebuild": [],
     "uiTaskResourceRunRunning": ["computer"],
     "uiTaskResourceRunRunningHere": [],
     "uiTaskResourceRunUnavailable": ["computer"],
@@ -384601,6 +384638,7 @@ var PhoneCardCatalog = (function(exports) {
     uiTaskResourceRunProgramEnded,
     uiTaskResourceRunProgramEndedHere,
     uiTaskResourceRunReadingsUnavailable,
+    uiTaskResourceRunRebuild,
     uiTaskResourceRunRunning,
     uiTaskResourceRunRunningHere,
     uiTaskResourceRunUnavailable,

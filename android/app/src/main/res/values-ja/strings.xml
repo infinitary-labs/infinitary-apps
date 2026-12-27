@@ -11140,6 +11140,7 @@
         <item quantity="other">このコンピューターでプログラム終了 · 残りのプロセス %1$s 個</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">読み取りなし</string>
+    <string name="uiTaskResourceRunRebuild">優先実行: 承認済みの変更の作り直し</string>
     <string name="uiTaskResourceRunRunning">%1$s で実行中</string>
     <string name="uiTaskResourceRunRunningHere">このコンピューターで実行中</string>
     <string name="uiTaskResourceRunUnavailable">%1$s の実行状況を取得できません</string>

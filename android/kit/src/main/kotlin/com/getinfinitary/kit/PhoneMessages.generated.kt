@@ -10424,6 +10424,7 @@ object PhoneMessages {
     fun `uiTaskResourceRunProgramEnded`(`computer`: String, `processes`: Int): String = PhoneWords.format("uiTaskResourceRunProgramEnded", listOf(`computer`, `processes`), count = `processes`)
     fun `uiTaskResourceRunProgramEndedHere`(`processes`: Int): String = PhoneWords.format("uiTaskResourceRunProgramEndedHere", listOf(`processes`), count = `processes`)
     fun `uiTaskResourceRunReadingsUnavailable`(): String = PhoneWords.format("uiTaskResourceRunReadingsUnavailable", listOf())
+    fun `uiTaskResourceRunRebuild`(): String = PhoneWords.format("uiTaskResourceRunRebuild", listOf())
     fun `uiTaskResourceRunRunning`(`computer`: String): String = PhoneWords.format("uiTaskResourceRunRunning", listOf(`computer`))
     fun `uiTaskResourceRunRunningHere`(): String = PhoneWords.format("uiTaskResourceRunRunningHere", listOf())
     fun `uiTaskResourceRunUnavailable`(`computer`: String): String = PhoneWords.format("uiTaskResourceRunUnavailable", listOf(`computer`))

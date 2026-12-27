@@ -10060,6 +10060,7 @@
 "uiTaskResourceRunLow" = "ưu tiên thấp";
 "uiTaskResourceRunPressure" = "áp lực bộ nhớ";
 "uiTaskResourceRunReadingsUnavailable" = "không có số đo";
+"uiTaskResourceRunRebuild" = "được ưu tiên: xây dựng lại một thay đổi đã duyệt";
 "uiTaskResourceRunRunning" = "Đang chạy trên %1$@";
 "uiTaskResourceRunRunningHere" = "Đang chạy trên máy tính này";
 "uiTaskResourceRunUnavailable" = "Không có trạng thái lượt chạy trên %1$@";

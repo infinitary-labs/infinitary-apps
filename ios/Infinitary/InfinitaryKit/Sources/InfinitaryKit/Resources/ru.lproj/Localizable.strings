@@ -10060,6 +10060,7 @@
 "uiTaskResourceRunLow" = "низкий приоритет";
 "uiTaskResourceRunPressure" = "нехватка памяти";
 "uiTaskResourceRunReadingsUnavailable" = "показания недоступны";
+"uiTaskResourceRunRebuild" = "вне очереди: пересборка одобренного изменения";
 "uiTaskResourceRunRunning" = "Выполняется на компьютере %1$@";
 "uiTaskResourceRunRunningHere" = "Выполняется на этом компьютере";
 "uiTaskResourceRunUnavailable" = "Состояние запуска недоступно на компьютере %1$@";

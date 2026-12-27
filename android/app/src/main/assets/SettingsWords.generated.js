@@ -29028,6 +29028,12 @@ ${events}` : prompt;
     ahead: number().int().nonnegative(),
     /** Its task's priority when it is not normal (2); absent from an older computer. */
     priority: loadPrioritySchema.optional(),
+    /**
+     * Its task owes an approved change's rebuild, so it ranks after urgent (0)
+     * runs and before high (1) ones (`load-rebuilds.md`). Absent for an urgent
+     * task, which the rebuild does not move, and from an older computer.
+     */
+    rebuild: literal(true).optional(),
     reason: _enum(["line", "capacity", "pressure", "unavailable"]).optional(),
     /** First in line and waiting for room: what the line had to give when it last compared. */
     free: object({
@@ -29207,6 +29213,12 @@ ${events}` : prompt;
           overrides: array(string().min(1)),
           moving: array(string().min(1)).optional(),
           priorities: record(string().min(1), loadPrioritySchema).optional(),
+          /**
+           * The tasks on that computer that owe an approved change's rebuild
+           * (`load-rebuilds.md`). An older computer reads past it and ranks them
+           * by priority alone; an older home sends none.
+           */
+          rebuilds: array(string().min(1)).optional(),
           /**
            * The ended runs the home kept from that computer's earlier answers
            * (`load-ended-runs.md`), which it then stops answering.

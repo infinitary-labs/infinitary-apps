@@ -10060,6 +10060,7 @@
 "uiTaskResourceRunLow" = "priorité basse";
 "uiTaskResourceRunPressure" = "pression mémoire";
 "uiTaskResourceRunReadingsUnavailable" = "aucune mesure";
+"uiTaskResourceRunRebuild" = "passe devant : reconstruit une modification approuvée";
 "uiTaskResourceRunRunning" = "En cours sur %1$@";
 "uiTaskResourceRunRunningHere" = "En cours sur cet ordinateur";
 "uiTaskResourceRunUnavailable" = "État d’exécution indisponible sur %1$@";

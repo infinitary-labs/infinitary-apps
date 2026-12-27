@@ -12935,6 +12935,7 @@
         <item quantity="other">انتهى البرنامج على هذا الحاسوب · بقيت %1$s عملية</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">القراءات غير متاحة</string>
+    <string name="uiTaskResourceRunRebuild">له الأولوية: يعيد بناء تغيير معتمد</string>
     <string name="uiTaskResourceRunRunning">يعمل على %1$s</string>
     <string name="uiTaskResourceRunRunningHere">يعمل على هذا الحاسوب</string>
     <string name="uiTaskResourceRunUnavailable">حالة التشغيل غير متاحة على %1$s</string>

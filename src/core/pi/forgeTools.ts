@@ -515,6 +515,12 @@ export const CHECK_CHANGE_TOOL = crewmateTool({
           "Prepare a merge review of any open pull request in the task's project, or in the project your current change is in when it is that change: it becomes your current change. Grants no approval and merges nothing.",
       }),
     ),
+    mergeCommit: Type.Optional(
+      Type.String({
+        description:
+          "With pull alone, give the full checked head of an existing same-repository GitHub batch to require a merge commit on its ordinary merge card. Do not use another route if that method or head cannot be confirmed.",
+      }),
+    ),
     skipRules: Type.Optional(
       Type.Object(
         { headSha: Type.String(), method: stringEnum(["squash"]) },

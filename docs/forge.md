@@ -1557,6 +1557,13 @@ Both sit inside the story's markers, so the squash summary never carries them.
 The crew chooses its wording from the destination project's instructions; fork merging adds no conventional-title requirement.
 A merge card's click, for the task's own change or a reviewed pull request, reads the merges the project allows where it lives right before anything is sent (`wayToSend`, `src/core/forge/mergeWays.ts`), and picks one (`changeMergeWay`): a squash where allowed, otherwise a rebase merge, then a merge commit.
 A project that allows none of them holds the merge with nothing sent, and the click's answer names the project's settings to change.
+For an existing repository-managed batch on GitHub, `check_change` takes `mergeCommit` with `pull`: the full commit ID of the batch head whose checks the crew read.
+The shell equivalent is `infinitary-change-axi check --pull <number> --merge-commit <checked-head>`.
+This selects an existing pull request from a branch in the task's repository other than the task's own branch; it opens nothing and grants no approval.
+Name the merge commit and its checked version on the ordinary merge card.
+Reading the same pull request again keeps the requirement; a moved head needs a new explicit request at the newly checked head.
+On approval, the app rereads the same pull request and checks, reads the repository settings and the target branch's rules, and sends only a direct merge commit with GitHub's exact-head guard.
+An unavailable method, unreadable rules or head, or a merge queue holds this route rather than sending a squash, rebase, queue request or rule bypass.
 `putIn` has no way of its own to fall back on: every caller passes the way it read, and GitHub and GitLab refuse one that was not read.
 GitHub's answer to a rebase merge names only the last commit it wrote, so `putIn` then reads the repository's activity (`GET .../activity?activity_type=pr_merge`) for the pull request merge whose new commit is that one, and names the commit the default branch stood at before it (`MergeAnswer.from`, `GitHubForge.rebaseStart`); project files count every commit between the two (docs/project-files.md, "Which text runs").
 It reads again after 0.25, 0.5 and 1 second while GitHub has not listed the merge (`ACTIVITY_READ_DELAYS_MS`), and never takes a merge queue's entry, which can carry other pull requests' commits.

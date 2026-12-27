@@ -5,6 +5,7 @@ import { changeNumberLabel, forgeOf, GITHUB_COM } from "@shared/forge";
 import { pullIsTheirs } from "@shared/forgeAccounts";
 import { changePageUrl } from "@shared/forgeKinds";
 import { fixedHoldWords, overridePasses } from "@shared/holds";
+import * as m from "@shared/i18n/messages.generated";
 import type {
   AbsentChecksDeclaration,
   AuthorCarefulRecord,
@@ -20,6 +21,7 @@ import {
   type ForgePull,
   type ForgePullOptions,
   isForkReview,
+  isFullCommitId,
   isSignInForgeFailure,
   isTransientForgeFailure,
   whichIs,
@@ -78,6 +80,13 @@ type Reread =
   | { ok: true; forge: Forge; pull: ForgePull }
   | { ok: false; text: string; stop?: MergeStop };
 
+function pinnedReview(
+  reviews: readonly MergeReview[] | undefined,
+  pull: Pick<MergeReview, "host" | "owner" | "name" | "number">,
+): MergeReview | undefined {
+  return reviews?.find((review) => review.mergeCommit && samePull(review, pull));
+}
+
 /**
  * Merge reviews (`docs/forge.md`, "A requested merge"): a pull request the
  * crew names by its number, kept on the task at the version read, shown on
@@ -104,6 +113,7 @@ export class MergeReviews {
     number: number,
     absent: CheckChangeInput["absentChecks"],
     within?: { repoId?: string },
+    mergeCommit?: string,
   ): Promise<string> {
     if (!Number.isInteger(number) || number < 1) {
       return "Merge review refused: pull must be the pull request's number.";
@@ -125,6 +135,15 @@ export class MergeReviews {
     if (!forge.pull) {
       return "Merge review refused: where this project lives has no pull requests to read.";
     }
+    const pullOf = { host: origin.host, owner: origin.owner, name: origin.name, number };
+    const pinned = pinnedReview(record.delivery?.mergeReviews, pullOf);
+    const pinnedHead = mergeCommit ?? pinned?.headSha;
+    if (pinnedHead !== undefined && !isFullCommitId(pinnedHead))
+      // i18n-exempt: check_change's refusal is served to the crewmate
+      return "Merge review refused: mergeCommit requires the full head commit ID of the checked batch.";
+    if (pinnedHead !== undefined && !forge.prepareMergeCommit)
+      // i18n-exempt: check_change's refusal is served to the crewmate
+      return "Merge review refused: this host cannot guarantee an exact-head merge commit.";
     // Someone else's Infinitary Careful record is read only where the app
     // writes one, a github.com pull request's description (INF-1793); their
     // story on any GitHub or GitLab.
@@ -142,6 +161,21 @@ export class MergeReviews {
     );
     if ("said" in read) return read.said;
     const { pull, branch } = read;
+    if (pinnedHead !== undefined) {
+      if (pull.headSha !== pinnedHead)
+        // i18n-exempt: check_change's refusal is served to the crewmate
+        return `Merge review refused: the checked head is ${pinnedHead}, but pull request ${number} is at ${pull.headSha}. Check the new head before requesting a merge commit for it.`;
+      if (!branchInProject(pull, `${origin.owner}/${origin.name}`) || branch === record.branch)
+        // i18n-exempt: check_change's refusal is served to the crewmate
+        return "Merge review refused: mergeCommit is for an existing same-repository batch on a branch other than this task's own branch.";
+      if (
+        pinned &&
+        mergeCommit === undefined &&
+        (pull.base !== pinned.base || branch !== pinned.branch)
+      )
+        // i18n-exempt: check_change's refusal is served to the crewmate
+        return "Merge review refused: the pinned batch changed its source or destination branch. Check it before requesting a new merge commit.";
+    }
     const authorRecord =
       recorded && pull.description !== undefined
         ? readPipelineAttestation(pull.description)
@@ -155,7 +189,6 @@ export class MergeReviews {
       }
       absentChecks = { headSha: pull.headSha, evidence, localGate };
     }
-    const pullOf = { host: origin.host, owner: origin.owner, name: origin.name, number };
     const held = this.options.forgeAccounts?.(origin.host) ?? [];
     const story =
       told && pull.description && pullIsTheirs(pull.author, origin.host, held)
@@ -181,6 +214,7 @@ export class MergeReviews {
         ...(located.elsewhere && located.repo ? { repoId: located.repo.id } : {}),
         ...(absentChecks ? { absentChecks } : {}),
         ...(batch ? { batch: true as const } : {}),
+        ...(pinnedHead === undefined ? {} : { mergeCommit: true as const }),
         ...(authorRecord ? { authorRecord } : {}),
         ...(story ? { authorStory: story.ref } : {}),
       },
@@ -192,6 +226,12 @@ export class MergeReviews {
       checks.text,
       `Merge review ${review.id} for ${changeNumberLabel(forge.kind, number)} at ${pull.headSha} into ${pull.base} on ${where}.`,
       selectedChangeWords(),
+      ...(review.mergeCommit
+        ? [
+            // i18n-exempt: check_change's instructions are served to the crewmate
+            "Offer only a merge commit at this checked head. Say so on the merge card. If the head or method is unavailable, do not use a different merge route.",
+          ]
+        : []),
       ...(recorded ? [authorRecordWords(authorRecord, pull.headSha)] : []),
       ...(story ? [authorStoryWords(story.missing)] : []),
       ...(isForkReview(review)
@@ -279,6 +319,10 @@ export class MergeReviews {
     ) {
       return "Merge review refused: a merge that skips the branch rules is available on GitHub, including GitHub Enterprise, only.";
     }
+    const pullOf = { host: origin.host, owner: origin.owner, name: origin.name, number };
+    if (pinnedReview(record.delivery?.mergeReviews, pullOf))
+      // i18n-exempt: check_change's refusal is served to the crewmate
+      return "Merge review refused: this batch requires a merge commit within the branch rules.";
     const opened = await this.openPull(
       located,
       number,
@@ -398,6 +442,9 @@ export class MergeReviews {
       return CONTRIBUTION_MERGE_REFUSAL;
     const review = record?.delivery?.mergeReviews?.find((item) => item.id === reviewId);
     if (!review) return `Card refused: merge review ${reviewId} is not on this task.`;
+    if (!review.mergeCommit && pinnedReview(record?.delivery?.mergeReviews, review))
+      // i18n-exempt: the card offer refusal is served to the crewmate
+      return "Card refused: offer the pinned merge-commit review for this batch.";
     if (review.skips) {
       // Marked sent before the send, so a merged one is sent too.
       if (review.sent) {
@@ -438,6 +485,12 @@ export class MergeReviews {
     if (!record || !review) {
       return { ok: false, text: `Cannot merge: merge review ${reviewId} is not on this task.` };
     }
+    if (!review.mergeCommit && pinnedReview(record.delivery?.mergeReviews, review))
+      return {
+        ok: false,
+        stop: "guidance",
+        text: m.mergePinnedReviewRequired(),
+      };
     if (review.receipt) {
       return {
         ok: true,
@@ -455,7 +508,8 @@ export class MergeReviews {
       await sleep(delay);
       attempt = await this.mergeNamed(taskId, review, guard, true);
     }
-    return this.merges.withSkip(taskId, guard, stripAttempt(attempt), review);
+    const outcome = stripAttempt(attempt);
+    return review.mergeCommit ? outcome : this.merges.withSkip(taskId, guard, outcome, review);
   }
 
   /**
@@ -881,6 +935,12 @@ export class MergeReviews {
         stop: "moved",
         text: "Cannot merge: a contributor's later version needs a new review and a new click.",
       };
+    if (review.mergeCommit && guard && guard.head !== review.headSha)
+      return {
+        ok: false,
+        stop: "moved",
+        text: m.mergePinnedHeadChanged(),
+      };
     const candidate = guard ? { ...review, headSha: guard.head } : review;
     // An outside pull request already in line reads its place in the batch, and nothing is sent.
     if (review.batch && !guard)
@@ -980,6 +1040,7 @@ export class MergeReviews {
       number: pull.number,
       url: null,
       branch: pull.branch ?? review.branch,
+      base: pull.base,
       headSha: pull.headSha,
       title: pull.title ?? review.title,
       body: "",
@@ -1045,9 +1106,17 @@ export class MergeReviews {
         const lined = await this.merges.outsideInLine(taskId, review, forge, change, guard);
         if (lined) return lined;
       }
-      // The merge the project allows, read where it lives before anything is sent.
-      const way = await wayToSend(forge, change);
+      const mergeCommit = review.mergeCommit
+        ? await forge.prepareMergeCommit?.(change, review.headSha)
+        : undefined;
+      if (review.mergeCommit && !mergeCommit)
+        return {
+          ok: false,
+          text: m.mergePinnedMethodUnavailable(),
+        };
+      const way = mergeCommit ? "merge" : await wayToSend(forge, change);
       send = await sendMerge(forge, change, candidate.headSha, way, {
+        mergeCommit,
         prepare: (sent) =>
           atDispatch(forge, guard, () => guard?.beforeDispatch(candidate.headSha), sent),
         markUnbound: guard?.markUnbound,

@@ -194,6 +194,8 @@ export type CheckChangeInput = {
    * Preparing it grants no approval and merges nothing.
    */
   pull?: number;
+  /** Require a merge commit for this existing pull request at the named, checked head. */
+  mergeCommit?: string;
   /**
    * This exact head intentionally has no checks. The host stores it on the
    * review; an empty or unreadable check list alone never qualifies.
@@ -323,6 +325,7 @@ export const checkChangeInputSchema = z.object({
     })
     .optional(),
   pull: z.number().int().min(1).optional(),
+  mergeCommit: z.string().optional(),
   absentChecks: z
     .object({
       headSha: z.string(),

@@ -17,6 +17,7 @@ export type MergeSend =
 
 type Dispatch = {
   prepare: (sent: () => void) => (() => void) | undefined;
+  mergeCommit?: (beforeSend: () => void) => Promise<MergeAnswer>;
   markUnbound?: () => void;
   markUnconfirmed?: () => void;
 };
@@ -33,12 +34,17 @@ export async function sendMerge(
   let sent = !dispatch;
   let answer: MergeAnswer | undefined;
   try {
-    const leaving = dispatch?.prepare(() => {
+    const markSent = () => {
       sent = true;
-    });
-    answer = leaving
-      ? await forge.putIn(change, head, way, leaving)
-      : await forge.putIn(change, head, way);
+    };
+    if (dispatch?.mergeCommit) {
+      answer = await dispatch.mergeCommit(() => dispatch.prepare(markSent)?.());
+    } else {
+      const leaving = dispatch?.prepare(markSent);
+      answer = leaving
+        ? await forge.putIn(change, head, way, leaving)
+        : await forge.putIn(change, head, way);
+    }
   } catch (cause) {
     if (cause instanceof ForgeError && cause.beforeSend) sent = false;
     const unbound = cause instanceof ForgeWriteError && cause.outcome === "uncertain";

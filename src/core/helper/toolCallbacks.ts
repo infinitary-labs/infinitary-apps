@@ -127,6 +127,7 @@ const STORY_SECTIONS = contractChange("story-sections");
 /** A story's map packed with brotli (`story-map-packing.md`). */
 const STORY_MAP_PACKING = contractChange("story-map-packing");
 const STORY_SQUASH_TEXT = contractChange("story-squash-text");
+const PINNED_MERGE_COMMIT = contractChange("pinned-merge-commit");
 
 /** Several check requests on one card (`check-list-card.md`). */
 const CHECK_LIST_CARD = contractChange("check-list-card");
@@ -603,7 +604,13 @@ export function toolCallbacks(
         );
       return words("inf:work:open-change", [input], signal);
     },
-    onCheckChange: (input, signal) => {
+    onCheckChange: async (input, signal) => {
+      if (
+        input?.mergeCommit !== undefined &&
+        !listsChange(options.homeChanges?.() ?? null, PINNED_MERGE_COMMIT)
+      )
+        // i18n-exempt: compatibility refusal served only to the crewmate
+        return `Refused: ${HOME.the} must be updated before it can require a merge commit at the checked batch head. No merge review was prepared.`;
       const repair = input?.conflictRepair;
       const wire = repair
         ? { ...input, conflictRepair: { ...repair, impact: wireRepairImpact(repair.impact) } }

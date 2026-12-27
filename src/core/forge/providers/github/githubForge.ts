@@ -51,6 +51,7 @@ import { readCommitFiles, readOwnComments, readPullComments } from "./comments";
 import { GitHubContributions } from "./contributions";
 import { GitHubDownloads } from "./downloads";
 import { answerFailureOf, failureOf, graphqlDataOf, retryAfterSecondsOf } from "./failures";
+import { mergeBody, mergeSettingsOf } from "./mergeRequests";
 import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
@@ -81,7 +82,7 @@ const GITHUB_DEFAULT_PER_PAGE = 30;
  */
 const GITHUB_CURSOR_PARAMS = ["after"] as const;
 const API_VERSION = "2022-11-28";
-/** GitHub documents its asynchronous merge, the call every merge goes through, at this version. */
+/** GitHub documents its asynchronous merge at this version. */
 const ASYNC_MERGE_API_VERSION = "2026-03-10";
 /** How long the app waits before each read of an asynchronous merge's result; after the last it calls the result unknown. */
 const ASYNC_MERGE_READ_DELAYS_MS = [250, 500, 1000, 2000, 3000, 4000];
@@ -741,19 +742,7 @@ export class GitHubForge implements Forge {
       );
     const number = numbered(change);
     const path = `${this.repoPath()}/pulls/${number}/merge`;
-    // `sha` is GitHub's "match head commit" guard: the merge is refused if
-    // the change moved on after its checks were read.
-    const body = {
-      sha: headSha,
-      merge_method: way,
-      // A rebase merge writes no commit of its own: each change keeps its own.
-      ...(way === "rebase"
-        ? {}
-        : {
-            commit_title: change.squashSubject ?? change.title ?? "",
-            commit_message: change.squashMessage ?? change.body ?? "",
-          }),
-    };
+    const body = mergeBody(change, headSha, way);
     const first = await this.asyncMerge(number, body, {
       ordinary: true,
       direct: () => this.putInDirect(change, path, body),
@@ -858,9 +847,38 @@ export class GitHubForge implements Forge {
     return {};
   }
 
-  /** The direct merge (`PUT .../merge`), for a GitHub without the asynchronous one. */
-  private async putInDirect(change: ForgeChange, path: string, body: object): Promise<MergeAnswer> {
-    const answer = (await this.request("PUT", path, body)) as {
+  async prepareMergeCommit(change: ForgeChange, headSha: string) {
+    this.requireMaintainer();
+    if (!isFullCommitId(headSha) || change.headSha !== headSha || !change.base)
+      throw new ForgeError(
+        "refused",
+        "GitHub did not confirm the checked head and destination.",
+        true,
+      );
+    const { ways } = await this.mergeSettings();
+    const rules = await this.branchRules(change.base);
+    if (
+      !waysUnderRules(ways, rules).merge ||
+      rules.some((set) => set.rules.includes("merge_queue"))
+    )
+      throw new ForgeError(
+        "refused",
+        "GitHub does not allow a direct merge commit under the repository settings and the target branch's rules.",
+        true,
+      );
+    const path = `${this.repoPath()}/pulls/${numbered(change)}/merge`;
+    return (beforeSend: () => void) =>
+      this.putInDirect(change, path, mergeBody(change, headSha, "merge"), beforeSend);
+  }
+
+  /** The direct, version-matched merge endpoint does not enroll a pull request in a queue. */
+  private async putInDirect(
+    change: ForgeChange,
+    path: string,
+    body: object,
+    beforeSend?: () => void,
+  ): Promise<MergeAnswer> {
+    const answer = (await this.request("PUT", path, body, API_VERSION, beforeSend)) as {
       merged?: boolean;
       sha?: string;
       message?: string;
@@ -1255,6 +1273,8 @@ export class GitHubForge implements Forge {
         ruleset_id?: number;
         parameters?: { allowed_merge_methods?: string[]; merge_method?: string };
       }[];
+      if (!Array.isArray(rules) || rules.some((rule) => typeof rule?.type !== "string"))
+        throw new ForgeError("refused", `${this.place} did not report the branch rules.`, true);
       for (const rule of rules) {
         const id = typeof rule.ruleset_id === "number" ? rule.ruleset_id : 0;
         const entry = found.get(id) ?? { rules: new Set<string>() };
@@ -1375,27 +1395,15 @@ export class GitHubForge implements Forge {
     });
   }
 
+  private async mergeSettings() {
+    return mergeSettingsOf(await this.request("GET", this.repoPath()), this.place);
+  }
+
   /** The repository's own merge buttons, narrowed by its default branch's rules. */
   async mergeWays(): Promise<MergeWays> {
-    const repo = (await this.request("GET", this.repoPath())) as {
-      default_branch?: string;
-      allow_squash_merge?: boolean;
-      allow_merge_commit?: boolean;
-      allow_rebase_merge?: boolean;
-    };
-    // GitHub leaves the three out for a sign-in that cannot push: unknown, never read as allowed.
-    if (
-      typeof repo.allow_squash_merge !== "boolean" ||
-      typeof repo.allow_merge_commit !== "boolean" ||
-      typeof repo.allow_rebase_merge !== "boolean" ||
-      !repo.default_branch
-    )
-      throw new ForgeError(
-        "permission",
-        `${this.place} did not say which merges this project allows for this sign-in.`,
-      );
+    const { branch, ways } = await this.mergeSettings();
     // A project with no rules, or a plan without them, answers none.
-    const rules = await this.branchRules(repo.default_branch).catch((caught: unknown) => {
+    const rules = await this.branchRules(branch).catch((caught: unknown) => {
       if (
         caught instanceof ForgeError &&
         (caught.failure === "permission" || caught.failure === "not-found")
@@ -1403,14 +1411,7 @@ export class GitHubForge implements Forge {
         return [] as ForgeRuleset[];
       throw caught;
     });
-    return waysUnderRules(
-      {
-        squash: repo.allow_squash_merge,
-        merge: repo.allow_merge_commit,
-        rebase: repo.allow_rebase_merge,
-      },
-      rules,
-    );
+    return waysUnderRules(ways, rules);
   }
 
   checksReadRecord(): Promise<boolean> {

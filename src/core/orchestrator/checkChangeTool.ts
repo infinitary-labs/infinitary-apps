@@ -294,6 +294,21 @@ export class CheckChangeTool {
    * signs in itself.
    */
   async checkForCrew(taskId: string, input: CheckChangeInput = {}): Promise<string> {
+    if (input.mergeCommit !== undefined) {
+      const beside = (Object.keys(input) as (keyof CheckChangeInput)[]).filter(
+        (field) => field !== "pull" && field !== "mergeCommit" && input[field] !== undefined,
+      );
+      if (input.pull === undefined || beside.length)
+        // i18n-exempt: check_change's refusal is served to the crewmate
+        return "Merge review refused: send mergeCommit with pull alone, naming the checked head of the existing batch.";
+      return this.reviews.prepareReview(
+        taskId,
+        input.pull,
+        undefined,
+        undefined,
+        input.mergeCommit,
+      );
+    }
     // An answer to the project's held batch is the repair's own declaration:
     // read it before change and pull so a declaration sent beside pull,
     // skipRules, another declaration, absentChecks, or a non-current change is

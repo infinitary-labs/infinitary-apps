@@ -730,6 +730,16 @@ export interface Forge {
     beforeSend?: () => void,
   ): Promise<MergeAnswer | undefined>;
   /**
+   * Read whether a direct merge commit is allowed at this destination before
+   * returning its exact-head send. No bypass, queue or alternate method.
+   * The send runs its approval gate immediately before dispatch. Absent
+   * when the host cannot guarantee this route.
+   */
+  prepareMergeCommit?(
+    change: ForgeChange,
+    headSha: string,
+  ): Promise<(beforeSend: () => void) => Promise<MergeAnswer>>;
+  /**
    * Whether the host's own merge queue holds this change now. Read, never
    * written: a change the host removed from its queue is not sent again by
    * a retry. Absent on a host whose branches have no merge queue of their own.

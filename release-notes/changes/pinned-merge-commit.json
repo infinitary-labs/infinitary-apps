@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "id": "pinned-merge-commit",
+      "kind": "fix",
+      "title": "Release batches can keep their original commits",
+      "body": "When a GitHub release batch needs to keep its original commits, your crew can offer a merge card that requires a merge commit at the exact version it checked. The app stops if that version changes or GitHub does not allow that merge.",
+      "area": "cards",
+      "noPicture": "The merge card keeps its existing layout and controls; the change is in what the app sends after approval.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

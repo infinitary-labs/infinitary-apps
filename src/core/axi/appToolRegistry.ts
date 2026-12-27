@@ -177,7 +177,7 @@ export const APP_TOOL_COMMANDS = [
         verb: "check",
         tool: "check_change",
         does: "check CI status",
-        showsWhenNeeded: ["diagnosis"],
+        showsWhenNeeded: ["diagnosis", "mergeCommit"],
       },
       {
         verb: "merge-card",

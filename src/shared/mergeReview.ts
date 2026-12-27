@@ -127,6 +127,8 @@ export type MergeReview = {
    */
   authorStory?: { file: string; head: string };
   method: MergeReviewMethod;
+  /** An ordinary merge must make a merge commit at this review's head, not a carried repair. */
+  mergeCommit?: true;
   title: string;
   absentChecks?: AbsentChecksDeclaration;
   /**

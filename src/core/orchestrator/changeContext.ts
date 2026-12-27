@@ -824,7 +824,14 @@ export function reviewOf(
   more: Partial<
     Pick<
       MergeReview,
-      "repoId" | "absentChecks" | "skips" | "batch" | "opened" | "authorRecord" | "authorStory"
+      | "repoId"
+      | "absentChecks"
+      | "skips"
+      | "batch"
+      | "opened"
+      | "authorRecord"
+      | "authorStory"
+      | "mergeCommit"
     >
   > = {},
 ): MergeReview {

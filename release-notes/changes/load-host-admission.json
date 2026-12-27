@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "load-host-admission",
+      "reason": "Internal: adds a host-side admission seam (checkDemand and reserveHost) to LoadLine for runs launched outside a task shell; no existing command or user-visible behavior changes yet."
+    }
+  ]
+}

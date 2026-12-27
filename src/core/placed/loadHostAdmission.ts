@@ -1,0 +1,690 @@
+import { randomUUID } from "node:crypto";
+import { type LoadDemand, type LoadEnding, NORMAL_PRIORITY } from "@shared/load";
+import type { ResourceObservation } from "@shared/resources";
+import { neverATasks } from "./groupOwners";
+import { type LineEnded, type LinePeak, lineEndedOf } from "./loadEnded";
+import { type LoadJobs, loadGroupExists } from "./loadGroup";
+import type { LoadJournalEntry, LoadLine } from "./loadLine";
+import {
+  compareInLine,
+  type InLine,
+  levelFacts,
+  type LineLevel,
+  lineLevel,
+  round,
+} from "./loadOrder";
+import { CANCELLED_WHY, type Held, type LoadCancel } from "./loadRunCalls";
+import { messageOf } from "./loadStopped";
+import { type ProcessReading, readProcesses } from "./processResources";
+import { pressureBlocksAdmission } from "./resourceCapacity";
+
+// i18n-exempt: a journal line for reading later, never shown in the window
+const GROUP_ENDED_WHY = "its process group ended";
+// i18n-exempt: a journal line for reading later, never shown in the window
+const EXITED_WHY = "its program exited; the reservation drops to what its processes use";
+const NORMAL_LEVEL = lineLevel(NORMAL_PRIORITY, false);
+
+export type LoadDemandCheck =
+  | { admit: true; status: "ready" }
+  | {
+      admit: true;
+      status: "would-wait";
+      reason: "line" | "capacity" | "disk";
+      ahead: number;
+      free?: { cpu: number; memoryBytes: number };
+    }
+  | { admit: true; status: "pressure"; pressure: string }
+  | { admit: true; status: "readings-unavailable" }
+  | { admit: false; status: "exceeds-computer"; maxMemoryBytes: number }
+  | { admit: false; status: "moving" | "unavailable" };
+
+export type HostAdmission = {
+  readonly id: string;
+  attach: (pid: number) => Promise<void>;
+  exited: () => void;
+  release: (why: string, ending?: Extract<LoadEnding, "cancelled" | "left">) => void;
+  /** True once this unattached reservation was cancelled or released before spawning. */
+  cancelled: () => boolean;
+};
+
+export type HostReservationOutcome =
+  | { admitted: true; admission: HostAdmission }
+  | { admitted: false; reason: "cancelled" | "moving" | "exceeds-computer" | "unavailable" };
+
+export type HostReservation = {
+  readonly id: string;
+  readonly taskId: string;
+  readonly demand: LoadDemand;
+  state: "waiting" | "running";
+  joined: number;
+  admitted?: number;
+  resolve?: (outcome: HostReservationOutcome) => void;
+  unlisten?: () => void;
+  attached: boolean;
+  attaching?: Promise<void>;
+  released: boolean;
+  childExited: boolean;
+};
+
+export type QueueRun = {
+  readonly id: string;
+  readonly taskId: string;
+  readonly demand: LoadDemand;
+  readonly state: "waiting" | "running";
+  readonly joined?: number;
+  readonly admitted?: number;
+};
+
+export type LoadHostHost = {
+  options: Pick<
+    ConstructorParameters<typeof LoadLine>[0],
+    "closing" | "groupExists" | "moving" | "overridden" | "processes"
+  >;
+  stopped: () => boolean;
+  hasFailure: () => boolean;
+  now: () => number;
+  wallNow: () => number;
+  held: () => Held[];
+  commit: (next: Held[], why?: string, keep?: boolean, ending?: LoadEnding) => void;
+  journal: (entry: Omit<LoadJournalEntry, "at">) => void;
+  admit: () => void;
+  watch: () => void;
+  notify: () => void;
+  changedSafe: () => void;
+  reconsiderSafe: () => void;
+  recover: () => boolean;
+  fail: (error: unknown) => void;
+  scheduled: () => boolean;
+  most: () => number | undefined;
+  observation: () =>
+    | { value: Extract<ResourceObservation, { status: "sampled" }>; ageMs: number }
+    | undefined;
+  computeRemaining: (off: boolean) => {
+    remaining: LoadDemand | null;
+    running: number;
+    outside: number | undefined;
+  };
+  outsideUsed: () => number | undefined;
+  levels: () => Map<string, LineLevel>;
+  levelOf: (taskId: string) => LineLevel;
+  holdings: () => Map<string, number>;
+  ordered: (levels: Map<string, LineLevel>, holdings: Map<string, number>) => QueueRun[];
+  aheadOf: (run: QueueRun) => number;
+  frontPassing: (id: string) => boolean;
+  diskPass: () => { held: (taskId: string) => number | undefined; start: (taskId: string) => void };
+  rowsFor: (pid: number) => Promise<ProcessReading[] | null>;
+  jobs: () => LoadJobs | undefined;
+  groupLives: (held: Held) => boolean;
+  peakOf: (held: Held) => LinePeak;
+  addEnded: (ended: LineEnded) => void;
+  granted: Set<string>;
+  verified: Map<string, number>;
+  asked: Map<string, number>;
+  startTold: Map<string, number>;
+  baselines: Map<string, number>;
+  setExited: (id: string, count: number) => void;
+  journaledExits: Set<string>;
+  measuredMemory: Map<string, { residentBytes: number }>;
+};
+
+/**
+ * Generic, Secrets-unaware host-side admission for processes the host itself spawns
+ * (`LoadLine.checkDemand` / `LoadLine.reserveHost`). Keeps waiting and pre-attach
+ * reservations in memory only; promotes to a persisted `Held` on `attach(pid)`.
+ */
+export class LoadHostAdmission {
+  readonly reservations = new Map<string, HostReservation>();
+  private readonly joinSeq = new Map<string, number>();
+  private nextJoinSeq = 0;
+
+  constructor(private readonly host: LoadHostHost) {}
+
+  /** Keeps monotonic interleaving order across persisted `Held` runs and in-memory reservations. */
+  syncHeldSeq(list: readonly Held[]): void {
+    for (let i = 0; i < list.length; i++) {
+      const entry = list[i];
+      if (!entry || this.joinSeq.has(entry.id)) continue;
+      const prevEntry = i > 0 ? list[i - 1] : undefined;
+      const prev = prevEntry ? this.joinSeq.get(prevEntry.id) : undefined;
+      let next: number | undefined;
+      for (let j = i + 1; j < list.length; j++) {
+        const nextEntry = list[j];
+        const candidate = nextEntry ? this.joinSeq.get(nextEntry.id) : undefined;
+        if (candidate !== undefined) {
+          next = candidate;
+          break;
+        }
+      }
+      if (next !== undefined)
+        this.joinSeq.set(entry.id, prev !== undefined ? (prev + next) / 2 : next - 1);
+      else this.joinSeq.set(entry.id, ++this.nextJoinSeq);
+    }
+    const activeIds = new Set<string>();
+    for (const h of list) activeIds.add(h.id);
+    for (const id of this.reservations.keys()) activeIds.add(id);
+    for (const id of this.joinSeq.keys()) if (!activeIds.has(id)) this.joinSeq.delete(id);
+  }
+
+  seqOf(id: string): number {
+    return this.joinSeq.get(id) ?? Number.MAX_SAFE_INTEGER;
+  }
+
+  /** Pure, read-only demand check; never mutates line state, journal, or `holds.json`. */
+  checkDemand(taskId: string, demand: LoadDemand): LoadDemandCheck {
+    if (this.host.stopped() || this.host.hasFailure())
+      return { admit: false, status: "unavailable" };
+    if (this.host.options.moving?.().has(taskId)) return { admit: false, status: "moving" };
+    if (this.host.options.closing?.().has(taskId)) return { admit: false, status: "unavailable" };
+    if (!this.host.scheduled()) return { admit: true, status: "ready" };
+    const overridden = this.host.options.overridden?.(taskId) === true;
+    const most = this.host.most();
+    if (most !== undefined && demand.memoryBytes > most && !overridden)
+      return { admit: false, status: "exceeds-computer", maxMemoryBytes: most };
+    if (overridden) return { admit: true, status: "ready" };
+    const current = this.host.observation();
+    if (!current) return { admit: true, status: "readings-unavailable" };
+    if (pressureBlocksAdmission(current.value.memory))
+      return {
+        admit: true,
+        status: "pressure",
+        pressure: current.value.memory.memoryPressure ?? "warning",
+      };
+    const { remaining, running } = this.host.computeRemaining(false);
+    if (remaining === null) return { admit: true, status: "readings-unavailable" };
+    const levels = this.host.levels();
+    const level = this.host.levelOf(taskId);
+    const holdings = this.host.holdings();
+    const myHolding = holdings.get(taskId) ?? 0;
+    const order = this.host.ordered(levels, holdings);
+    const own: InLine = { rank: level.rank, holding: myHolding, index: Number.POSITIVE_INFINITY };
+    let ahead = 0;
+    for (const entry of order) {
+      const other: InLine = {
+        rank: (levels.get(entry.taskId) ?? NORMAL_LEVEL).rank,
+        holding: holdings.get(entry.taskId) ?? 0,
+        index: this.seqOf(entry.id),
+      };
+      if (compareInLine(other, own) < 0) ahead++;
+    }
+    const disk = this.host.diskPass();
+    if (disk.held(taskId) !== undefined)
+      return { admit: true, status: "would-wait", reason: "disk", ahead };
+    if (ahead > 0) {
+      const front = order.find((entry) => disk.held(entry.taskId) === undefined);
+      const canPass =
+        front === undefined ||
+        (this.host.frontPassing(front.id) &&
+          running > 0 &&
+          demand.cpu <= remaining.cpu &&
+          demand.memoryBytes <= remaining.memoryBytes &&
+          level.rank === (levels.get(front.taskId) ?? NORMAL_LEVEL).rank &&
+          myHolding <= (holdings.get(front.taskId) ?? 0));
+      if (canPass) {
+        if (running === 0) return { admit: true, status: "ready" };
+        if (demand.cpu <= remaining.cpu && demand.memoryBytes <= remaining.memoryBytes)
+          return { admit: true, status: "ready" };
+      }
+      return { admit: true, status: "would-wait", reason: "line", ahead };
+    }
+    if (running === 0) return { admit: true, status: "ready" };
+    if (demand.cpu <= remaining.cpu && demand.memoryBytes <= remaining.memoryBytes)
+      return { admit: true, status: "ready" };
+    return {
+      admit: true,
+      status: "would-wait",
+      reason: "capacity",
+      ahead: 0,
+      free: {
+        cpu: Math.max(0, round(remaining.cpu)),
+        memoryBytes: Math.max(0, Math.floor(remaining.memoryBytes)),
+      },
+    };
+  }
+
+  /** Reserves host-side capacity in memory until admitted and attached or released. */
+  reserve(
+    taskId: string,
+    demand: LoadDemand,
+    signal?: AbortSignal,
+  ): Promise<HostReservationOutcome> {
+    if (signal?.aborted) return Promise.resolve({ admitted: false, reason: "cancelled" });
+    if (this.host.stopped() || this.host.hasFailure())
+      return Promise.resolve({ admitted: false, reason: "unavailable" });
+    if (this.host.options.moving?.().has(taskId))
+      return Promise.resolve({ admitted: false, reason: "moving" });
+    if (this.host.options.closing?.().has(taskId))
+      return Promise.resolve({ admitted: false, reason: "cancelled" });
+    const copy: LoadDemand = { cpu: demand.cpu, memoryBytes: demand.memoryBytes };
+    const most = this.host.scheduled() ? this.host.most() : undefined;
+    if (
+      most !== undefined &&
+      copy.memoryBytes > most &&
+      this.host.options.overridden?.(taskId) !== true
+    ) {
+      this.host.journal({
+        event: "refuse",
+        taskId,
+        demand: copy,
+        // i18n-exempt: a journal line for reading later, never shown in the window
+        why: "it declares more memory than this computer can ever give one run",
+      });
+      return Promise.resolve({ admitted: false, reason: "exceeds-computer" });
+    }
+    return new Promise<HostReservationOutcome>((resolve) => {
+      const res: HostReservation = {
+        id: randomUUID(),
+        taskId,
+        demand: copy,
+        state: "waiting",
+        joined: this.host.wallNow(),
+        resolve,
+        attached: false,
+        released: false,
+        childExited: false,
+      };
+      this.reservations.set(res.id, res);
+      this.joinSeq.set(res.id, ++this.nextJoinSeq);
+      const level = this.host.levelOf(taskId);
+      this.host.journal({
+        event: "wait",
+        taskId,
+        hold: res.id,
+        demand: copy,
+        ...levelFacts(level),
+        ahead: this.host.aheadOf(res),
+      });
+      if (signal) {
+        const onAbort = (): void => {
+          if (res.state !== "waiting" || res.released) return;
+          this.settleWaiting(
+            res,
+            { admitted: false, reason: "cancelled" },
+            CANCELLED_WHY,
+            "cancelled",
+          );
+          this.host.reconsiderSafe();
+        };
+        signal.addEventListener("abort", onAbort, { once: true });
+        res.unlisten = () => signal.removeEventListener("abort", onAbort);
+      }
+      try {
+        this.host.admit();
+      } catch (error) {
+        this.host.fail(error);
+        if (this.reservations.has(res.id) && res.state === "waiting") {
+          this.settleWaiting(
+            res,
+            { admitted: false, reason: "unavailable" },
+            messageOf(error),
+            "left",
+          );
+        }
+      }
+      this.host.watch();
+      this.host.changedSafe();
+      this.host.notify();
+    });
+  }
+
+  /** Evicts waiting host reservations exceeding `most` unless overridden. */
+  evictExceeding(most: number, overridden: (taskId: string) => boolean): boolean {
+    let changed = false;
+    for (const res of [...this.reservations.values()]) {
+      if (res.state !== "waiting" || res.demand.memoryBytes <= most || overridden(res.taskId))
+        continue;
+      this.settleWaiting(
+        res,
+        { admitted: false, reason: "exceeds-computer" },
+        // i18n-exempt: a journal line for reading later, never shown in the window
+        "it declares more memory than this computer can ever give one run",
+        "refused",
+      );
+      changed = true;
+    }
+    return changed;
+  }
+
+  /** Evicts waiting host reservations whose task is closing or moving. */
+  evictLeaving(
+    closes: Pick<ReadonlySet<string>, "has"> | undefined,
+    moves: ReadonlySet<string> | undefined,
+  ): boolean {
+    let changed = false;
+    for (const res of [...this.reservations.values()]) {
+      if (res.state !== "waiting") continue;
+      if (closes?.has(res.taskId)) {
+        this.settleWaiting(
+          res,
+          { admitted: false, reason: "cancelled" },
+          // i18n-exempt: a journal line for reading later, never shown in the window
+          "its task closed or is closing",
+          "left",
+        );
+        changed = true;
+      } else if (moves?.has(res.taskId)) {
+        this.settleWaiting(
+          res,
+          { admitted: false, reason: "moving" },
+          // i18n-exempt: a journal line for reading later, never shown in the window
+          "its task is moving to another computer",
+          "left",
+        );
+        changed = true;
+      }
+    }
+    return changed;
+  }
+
+  /** Marks host reservations admitted in this pass as running and returns them to resolve. */
+  markAdmitted(startedHost: ReadonlyMap<string, number>): HostReservation[] {
+    const admittedHosts: HostReservation[] = [];
+    for (const [id, admitted] of startedHost) {
+      const res = this.reservations.get(id);
+      if (res?.state !== "waiting") continue;
+      res.state = "running";
+      res.admitted = admitted;
+      res.unlisten?.();
+      res.unlisten = undefined;
+      admittedHosts.push(res);
+    }
+    return admittedHosts;
+  }
+
+  /** Resolves previously marked admitted host reservations after state & front updates land. */
+  resolveAdmitted(admittedHosts: readonly HostReservation[]): void {
+    for (const res of admittedHosts) {
+      const resolve = res.resolve;
+      res.resolve = undefined;
+      resolve?.({ admitted: true, admission: this.createAdmission(res) });
+    }
+  }
+
+  /** Cancels a task's waiting or unattached running host reservation (`LoadRunCalls.cancel`). */
+  cancel(taskId: string, hold: string): LoadCancel | undefined {
+    const res = this.reservations.get(hold);
+    if (!res || res.taskId !== taskId) return undefined;
+    if (res.state === "waiting") {
+      this.settleWaiting(res, { admitted: false, reason: "cancelled" }, CANCELLED_WHY, "cancelled");
+      this.host.reconsiderSafe();
+      return { id: hold, state: "waiting", signal: "none" };
+    }
+    if (!res.attached) {
+      this.dropReservation(res, CANCELLED_WHY, "cancelled");
+      this.host.reconsiderSafe();
+      return { id: hold, state: "running", signal: "none" };
+    }
+    return undefined;
+  }
+
+  /** Waits for an in-flight `attach(pid)` so a cancel right after spawn finds the persisted `Held`. */
+  async awaitAttach(taskId: string, hold: string): Promise<void> {
+    const res = this.reservations.get(hold);
+    if (!res || res.taskId !== taskId || !res.attaching) return;
+    await res.attaching;
+  }
+
+  /** Settles every waiting reservation as unavailable when the line disposes. */
+  dispose(): void {
+    for (const res of [...this.reservations.values()]) {
+      if (res.state === "waiting") {
+        this.settleWaiting(
+          res,
+          { admitted: false, reason: "unavailable" },
+          // i18n-exempt: a journal line for reading later, never shown in the window
+          "the computer's load line closed",
+          "left",
+        );
+      } else {
+        res.unlisten?.();
+        res.unlisten = undefined;
+        this.reservations.delete(res.id);
+        this.joinSeq.delete(res.id);
+      }
+    }
+  }
+
+  private settleWaiting(
+    res: HostReservation,
+    outcome: HostReservationOutcome,
+    why: string,
+    ending: LoadEnding,
+  ): void {
+    res.unlisten?.();
+    res.unlisten = undefined;
+    res.released = true;
+    this.reservations.delete(res.id);
+    this.joinSeq.delete(res.id);
+    this.host.journal({
+      event: "release",
+      taskId: res.taskId,
+      hold: res.id,
+      demand: res.demand,
+      // i18n-exempt: a journal line for reading later, never shown in the window
+      why: `it left the line: ${why}`,
+    });
+    this.host.addEnded(lineEndedOf(res, ending, false, {}, this.host.wallNow()));
+    const resolve = res.resolve;
+    res.resolve = undefined;
+    resolve?.(outcome);
+  }
+
+  private dropReservation(res: HostReservation, why: string, ending: LoadEnding): void {
+    if (!this.reservations.has(res.id)) return;
+    res.unlisten?.();
+    res.unlisten = undefined;
+    res.released = true;
+    this.reservations.delete(res.id);
+    this.joinSeq.delete(res.id);
+    this.host.journal({
+      event: "release",
+      taskId: res.taskId,
+      hold: res.id,
+      demand: res.demand,
+      why,
+    });
+    this.host.addEnded(lineEndedOf(res, ending, ending === "released", {}, this.host.wallNow()));
+  }
+
+  private createAdmission(res: HostReservation): HostAdmission {
+    return {
+      id: res.id,
+      attach: (pid) => this.attach(res, pid),
+      exited: () => this.childExited(res),
+      release: (why, ending = "left") => {
+        if (res.attached || res.released) return;
+        this.dropReservation(res, why, ending);
+        this.host.reconsiderSafe();
+      },
+      cancelled: () => res.released,
+    };
+  }
+
+  private attach(res: HostReservation, pid: number): Promise<void> {
+    if (res.attached || res.released) return Promise.resolve();
+    res.attached = true;
+    const work = this.runAttach(res, pid).finally(() => {
+      if (res.attaching === work) res.attaching = undefined;
+    });
+    res.attaching = work;
+    return work;
+  }
+
+  private async runAttach(res: HostReservation, pid: number): Promise<void> {
+    if (!Number.isSafeInteger(pid) || pid <= 0 || neverATasks(pid)) {
+      this.dropReservation(
+        res,
+        // i18n-exempt: a journal line for reading later, never shown in the window
+        "attached process had no valid pid",
+        "left",
+      );
+      this.host.reconsiderSafe();
+      return;
+    }
+    const jobs = this.host.jobs();
+    let started: string | undefined;
+    let exitedWithDescendants: number | undefined;
+    if (jobs) {
+      // On Windows, attach to a job synchronously before any await so descendants inherit it.
+      started = (jobs.lead as (pid: number, started?: string) => string | undefined)(
+        pid,
+        undefined,
+      );
+      if (!started) {
+        const rows = await this.host.rowsFor(pid);
+        const row = rows?.find((r) => r.pid === pid);
+        if (row && !row.exited) started = jobs.lead(pid, row.started);
+      }
+      if (!started) {
+        this.dropReservation(res, GROUP_ENDED_WHY, "released");
+        this.host.reconsiderSafe();
+        return;
+      }
+    } else {
+      const rows = await this.host.rowsFor(pid);
+      if (rows !== null) {
+        const row = rows.find((r) => r.pid === pid);
+        const living = rows.filter((r) => r.group === pid && !r.exited);
+        if (row && row.group === pid) {
+          if (row.exited && living.length === 0) {
+            this.dropReservation(res, GROUP_ENDED_WHY, "released");
+            this.host.reconsiderSafe();
+            return;
+          }
+          started = row.started;
+          if (row.exited && living.length > 0) exitedWithDescendants = living.length;
+        } else if (!row && living.length > 0) {
+          started = `exited:${this.host.wallNow()}`;
+          exitedWithDescendants = living.length;
+        } else {
+          this.dropReservation(res, GROUP_ENDED_WHY, "released");
+          this.host.reconsiderSafe();
+          return;
+        }
+      } else {
+        if (!(this.host.options.groupExists ?? loadGroupExists)(pid)) {
+          this.dropReservation(res, GROUP_ENDED_WHY, "released");
+          this.host.reconsiderSafe();
+          return;
+        }
+        started = `host:${this.host.wallNow()}`;
+      }
+    }
+    if (this.host.stopped() || this.host.hasFailure()) {
+      this.reservations.delete(res.id);
+      this.joinSeq.delete(res.id);
+      this.host.notify();
+      return;
+    }
+    const now = this.host.now();
+    const outside = this.host.outsideUsed();
+    const held: Held = {
+      id: res.id,
+      taskId: res.taskId,
+      demand: res.demand,
+      pid,
+      started,
+      state: "running",
+      launch: { pid, started },
+      joined: res.joined,
+      admitted: res.admitted ?? this.host.wallNow(),
+      owned: true,
+      ...(res.childExited || exitedWithDescendants !== undefined ? { over: true as const } : {}),
+    };
+    this.reservations.delete(res.id);
+    this.host.granted.add(held.id);
+    this.host.verified.set(held.id, now);
+    this.host.asked.set(held.id, now);
+    this.host.startTold.set(held.id, this.host.wallNow());
+    if (outside !== undefined) this.host.baselines.set(held.id, outside);
+    try {
+      this.host.commit([...this.host.held(), held]);
+    } catch (error) {
+      this.host.granted.delete(held.id);
+      this.host.verified.delete(held.id);
+      this.host.asked.delete(held.id);
+      this.host.startTold.delete(held.id);
+      this.host.baselines.delete(held.id);
+      this.joinSeq.delete(held.id);
+      this.host.fail(error);
+      return;
+    }
+    if (exitedWithDescendants !== undefined) {
+      this.host.setExited(held.id, exitedWithDescendants);
+      if (!this.host.journaledExits.has(held.id)) {
+        this.host.journaledExits.add(held.id);
+        this.host.journal({
+          event: "exited",
+          taskId: held.taskId,
+          hold: held.id,
+          demand: held.demand,
+          residentBytes: 0,
+          ...this.host.peakOf(held),
+          why: EXITED_WHY,
+        });
+      }
+      this.host.reconsiderSafe();
+    }
+    this.host.watch();
+    if (res.childExited) void this.reobserveAfterExit(held.id);
+  }
+
+  private childExited(res: HostReservation): void {
+    res.childExited = true;
+    if (this.reservations.has(res.id)) {
+      if (!res.attached) {
+        this.dropReservation(res, GROUP_ENDED_WHY, "released");
+        this.host.reconsiderSafe();
+      }
+      return;
+    }
+    if (this.host.held().some((h) => h.id === res.id)) void this.reobserveAfterExit(res.id);
+  }
+
+  private async reobserveAfterExit(id: string): Promise<void> {
+    if (this.host.stopped() || !this.host.recover()) return;
+    if (!this.host.held().some((h) => h.id === id)) return;
+    const rows = await (this.host.options.processes ?? readProcesses)();
+    if (this.host.stopped() || !this.host.recover()) return;
+    const current = this.host.held().find((h) => h.id === id);
+    if (!current) return;
+    try {
+      if (rows !== null) {
+        const living = rows.filter((row) => row.group === current.pid && !row.exited);
+        const leader = rows.find((row) => row.pid === current.pid);
+        const sameLeader =
+          !leader || leader.group !== current.pid || leader.started === current.started;
+        if (living.length === 0 || !sameLeader) {
+          this.host.commit(this.host.held().filter((h) => h.id !== id));
+          this.host.admit();
+          this.host.notify();
+          return;
+        }
+        this.host.setExited(id, living.length);
+        if (!current.over)
+          this.host.commit(
+            this.host.held().map((h) => (h.id === id ? { ...h, over: true as const } : h)),
+          );
+        if (!this.host.journaledExits.has(id)) {
+          this.host.journaledExits.add(id);
+          this.host.journal({
+            event: "exited",
+            taskId: current.taskId,
+            hold: current.id,
+            demand: current.demand,
+            residentBytes: this.host.measuredMemory.get(id)?.residentBytes ?? 0,
+            ...this.host.peakOf(current),
+            why: EXITED_WHY,
+          });
+        }
+        this.host.admit();
+        this.host.notify();
+      } else if (!this.host.groupLives(current)) {
+        this.host.commit(this.host.held().filter((h) => h.id !== id));
+        this.host.admit();
+        this.host.notify();
+      }
+    } catch (error) {
+      this.host.fail(error);
+    }
+  }
+}

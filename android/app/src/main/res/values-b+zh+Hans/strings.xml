@@ -3924,6 +3924,9 @@
     <string name="mergeLineCloses">合并后此任务即关闭</string>
     <string name="mergeLineContinues">这次合并之后，任务还会继续</string>
     <string name="mergeLocalConflict">无法合并：与 %1$s 中较新的工作有冲突（%2$s）。船员正在更新这项更改。</string>
+    <string name="mergePinnedHeadChanged">无法合并：批准未指向该批次已检查的版本。请检查新版本并重新提交合并卡片。</string>
+    <string name="mergePinnedMethodUnavailable">托管服务无法保证在已检查的版本创建合并提交。</string>
+    <string name="mergePinnedReviewRequired">无法合并：请使用为该批次已检查的版本和必需的合并提交准备的合并卡片。</string>
     <string name="mergeReadingAllLow">指示仅在每项风险都为低时合并更改。</string>
     <string name="mergeReadingAskAnyHigh">根据指示，任何风险为高的更改由你决定。</string>
     <string name="mergeReadingAskHigh">根据指示，%1$s 为高的更改由你决定。</string>

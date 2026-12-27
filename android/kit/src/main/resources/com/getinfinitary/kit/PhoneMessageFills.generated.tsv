@@ -3648,6 +3648,9 @@ mergeHeldUnpushed
 mergeLineCloses		
 mergeLineContinues		
 mergeLocalConflict	branch,files	
+mergePinnedHeadChanged		
+mergePinnedMethodUnavailable		
+mergePinnedReviewRequired		
 mergeReadingAllLow		
 mergeReadingAskAnyHigh		
 mergeReadingAskHigh	dimension	

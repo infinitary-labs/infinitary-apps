@@ -4196,6 +4196,9 @@
     <string name="mergeLineCloses">Mesclar encerra esta tarefa</string>
     <string name="mergeLineContinues">A tarefa continua depois desta mesclagem</string>
     <string name="mergeLocalConflict">Não é possível mesclar: há um conflito com trabalho mais recente em %1$s (%2$s). O tripulante está atualizando a alteração.</string>
+    <string name="mergePinnedHeadChanged">Não é possível mesclar: a aprovação não indica a versão verificada do lote. Verifique a nova versão e ofereça-a novamente.</string>
+    <string name="mergePinnedMethodUnavailable">O serviço não pode garantir um commit de mesclagem na versão verificada.</string>
+    <string name="mergePinnedReviewRequired">Não é possível mesclar: use o cartão de mesclagem para a versão verificada do lote e o commit de mesclagem exigido.</string>
     <string name="mergeReadingAllLow">Uma diretriz mescla uma mudança só quando todos os riscos são baixos.</string>
     <string name="mergeReadingAskAnyHigh">Uma diretriz deixa a seu critério uma mudança com algum risco alto.</string>
     <string name="mergeReadingAskHigh">Uma diretriz deixa a seu critério uma mudança avaliada como alta em %1$s.</string>

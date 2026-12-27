@@ -4604,6 +4604,9 @@
     <string name="mergeLineCloses">يُغلق الدمج هذه المهمة</string>
     <string name="mergeLineContinues">تستمر المهمة بعد هذا الدمج</string>
     <string name="mergeLocalConflict">تعذّر الدمج: تعارض مع عمل أحدث في %1$s في الملفات التالية: %2$s. يعمل فرد الطاقم على تحديث التغيير.</string>
+    <string name="mergePinnedHeadChanged">تعذّر الدمج: لا تشير الموافقة إلى النسخة التي جرى التحقق منها للدفعة. تحقّق من النسخة الجديدة واعرضها مجددًا.</string>
+    <string name="mergePinnedMethodUnavailable">لا تضمن الاستضافة إنشاء إيداع دمج عند النسخة التي جرى التحقق منها.</string>
+    <string name="mergePinnedReviewRequired">تعذّر الدمج: استخدم بطاقة الدمج للنسخة التي جرى التحقق منها للدفعة وإيداع الدمج المطلوب.</string>
     <string name="mergeReadingAllLow">يدمج التوجيه التغيير فقط عندما تكون كل المخاطر منخفضة.</string>
     <string name="mergeReadingAskAnyHigh">يترك التوجيه لك قرار أي تغيير فيه خطر عالٍ.</string>
     <string name="mergeReadingAskHigh">يترك التوجيه لك قرار التغيير المقيَّم عاليًا في %1$s.</string>

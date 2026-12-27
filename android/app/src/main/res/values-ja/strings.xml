@@ -3924,6 +3924,9 @@
     <string name="mergeLineCloses">マージするとこのタスクは終了します</string>
     <string name="mergeLineContinues">このマージの後もタスクは続きます</string>
     <string name="mergeLocalConflict">マージできません。%1$s の新しい作業と競合しています（%2$s）。担当の乗組員が変更を最新の状態に更新しています。</string>
+    <string name="mergePinnedHeadChanged">マージできません。承認はバッチの確認済みバージョンを対象としていません。新しいバージョンを確認して、もう一度提示してください。</string>
+    <string name="mergePinnedMethodUnavailable">ホストは確認済みバージョンでのマージコミットを保証できません。</string>
+    <string name="mergePinnedReviewRequired">マージできません。バッチの確認済みバージョンと必須のマージコミットに対応するマージカードを使用してください。</string>
     <string name="mergeReadingAllLow">指示は、すべてのリスクが低のときだけ変更をマージします。</string>
     <string name="mergeReadingAskAnyHigh">指示により、高のリスクがある変更はあなたが判断します。</string>
     <string name="mergeReadingAskHigh">指示により、%1$s が高の変更はあなたが判断します。</string>

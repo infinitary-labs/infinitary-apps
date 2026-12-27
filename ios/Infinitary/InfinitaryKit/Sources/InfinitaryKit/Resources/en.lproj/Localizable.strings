@@ -3513,6 +3513,9 @@
 "mergeLineCloses" = "Merging closes this task";
 "mergeLineContinues" = "The task continues after this merge";
 "mergeLocalConflict" = "Cannot merge: conflict with newer work in %1$@ (%2$@). The crewmate is bringing the change up to date.";
+"mergePinnedHeadChanged" = "Cannot merge: the approval does not name the batch's checked version. Check the new version and offer it again.";
+"mergePinnedMethodUnavailable" = "This host cannot guarantee a merge commit at the checked version.";
+"mergePinnedReviewRequired" = "Cannot merge: use the merge card for the batch's checked version and required merge commit.";
 "mergeReadingAllLow" = "A direction merges a change only when every risk is rated low.";
 "mergeReadingAskAnyHigh" = "A direction leaves a change with any risk rated high to you.";
 "mergeReadingAskHigh" = "A direction leaves a change rated high on %1$@ to you.";

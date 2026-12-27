@@ -3924,6 +3924,9 @@
     <string name="mergeLineCloses">병합하면 이 작업이 닫혀요</string>
     <string name="mergeLineContinues">이 병합 뒤에도 작업은 계속돼요</string>
     <string name="mergeLocalConflict">병합할 수 없어요. %1$s의 최신 작업과 충돌해요(%2$s). 선원이 변경 사항을 최신 상태로 맞추고 있어요.</string>
+    <string name="mergePinnedHeadChanged">병합할 수 없습니다. 승인에 배치의 확인된 버전이 지정되지 않았습니다. 새 버전을 확인하고 다시 제안하세요.</string>
+    <string name="mergePinnedMethodUnavailable">호스트는 확인된 버전에서 병합 커밋을 보장할 수 없습니다.</string>
+    <string name="mergePinnedReviewRequired">병합할 수 없습니다. 배치의 확인된 버전과 필요한 병합 커밋을 지정한 병합 카드를 사용하세요.</string>
     <string name="mergeReadingAllLow">지침은 모든 위험이 낮음일 때만 변경을 병합합니다.</string>
     <string name="mergeReadingAskAnyHigh">지침에 따라 위험이 하나라도 높음인 변경은 직접 결정합니다.</string>
     <string name="mergeReadingAskHigh">지침에 따라 %1$s이(가) 높음인 변경은 직접 결정합니다.</string>

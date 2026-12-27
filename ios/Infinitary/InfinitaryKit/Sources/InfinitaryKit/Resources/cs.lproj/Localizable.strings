@@ -3513,6 +3513,9 @@
 "mergeLineCloses" = "Sloučení tento úkol uzavře";
 "mergeLineContinues" = "Úkol po tomto sloučení pokračuje";
 "mergeLocalConflict" = "Nelze sloučit: změna koliduje s novější prací ve větvi %1$@ (%2$@). Člen posádky ji aktualizuje.";
+"mergePinnedHeadChanged" = "Nelze sloučit: schválení neodkazuje na ověřenou verzi dávky. Ověřte novou verzi a nabídněte ji znovu.";
+"mergePinnedMethodUnavailable" = "Hostitel nemůže zaručit merge commit pro ověřenou verzi.";
+"mergePinnedReviewRequired" = "Nelze sloučit: použijte kartu sloučení pro ověřenou verzi dávky a požadovaný merge commit.";
 "mergeReadingAllLow" = "Zásada sloučí změnu jen tehdy, když jsou všechna rizika hodnocena jako nízká.";
 "mergeReadingAskAnyHigh" = "Zásada vám ponechá každou změnu, u které je některé riziko hodnoceno jako vysoké.";
 "mergeReadingAskHigh" = "Zásada vám ponechá změnu, která má vysoké hodnocení v kategorii %1$@.";

@@ -4332,6 +4332,9 @@
     <string name="mergeLineCloses">Слияние закроет эту задачу</string>
     <string name="mergeLineContinues">После этого слияния задача продолжится</string>
     <string name="mergeLocalConflict">Не удалось слить: конфликт с более новой работой в %1$s (%2$s). Член экипажа обновляет изменение.</string>
+    <string name="mergePinnedHeadChanged">Слияние невозможно: одобрение не относится к проверенной версии пакета. Проверьте новую версию и предложите её снова.</string>
+    <string name="mergePinnedMethodUnavailable">Хостинг не может гарантировать коммит слияния для проверенной версии.</string>
+    <string name="mergePinnedReviewRequired">Слияние невозможно: используйте карточку слияния для проверенной версии пакета и требуемого коммита слияния.</string>
     <string name="mergeReadingAllLow">Указание сливает изменение, только когда каждый риск низкий.</string>
     <string name="mergeReadingAskAnyHigh">По указанию решение об изменении с высоким риском принимаете вы.</string>
     <string name="mergeReadingAskHigh">По указанию решение об изменении с высокой оценкой по критерию «%1$s» принимаете вы.</string>

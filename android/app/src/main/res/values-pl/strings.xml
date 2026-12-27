@@ -4332,6 +4332,9 @@
     <string name="mergeLineCloses">Scalenie zamyka to zadanie</string>
     <string name="mergeLineContinues">Po tym scaleniu zadanie trwa dalej</string>
     <string name="mergeLocalConflict">Nie można scalić: konflikt z nowszą pracą w %1$s (%2$s). Członek załogi aktualizuje zmianę.</string>
+    <string name="mergePinnedHeadChanged">Nie można scalić: zatwierdzenie nie dotyczy sprawdzonej wersji partii. Sprawdź nową wersję i zaproponuj ją ponownie.</string>
+    <string name="mergePinnedMethodUnavailable">Usługa nie może zagwarantować commita scalającego w sprawdzonej wersji.</string>
+    <string name="mergePinnedReviewRequired">Nie można scalić: użyj karty scalania dla sprawdzonej wersji partii i wymaganego commita scalającego.</string>
     <string name="mergeReadingAllLow">Wytyczna scala zmianę tylko wtedy, gdy każde ryzyko jest niskie.</string>
     <string name="mergeReadingAskAnyHigh">Wytyczna zostawia tobie zmianę z jakimkolwiek wysokim ryzykiem.</string>
     <string name="mergeReadingAskHigh">Wytyczna zostawia tobie zmianę ocenioną wysoko w kategorii %1$s.</string>

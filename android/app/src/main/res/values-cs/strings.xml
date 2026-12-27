@@ -4332,6 +4332,9 @@
     <string name="mergeLineCloses">Sloučení tento úkol uzavře</string>
     <string name="mergeLineContinues">Úkol po tomto sloučení pokračuje</string>
     <string name="mergeLocalConflict">Nelze sloučit: změna koliduje s novější prací ve větvi %1$s (%2$s). Člen posádky ji aktualizuje.</string>
+    <string name="mergePinnedHeadChanged">Nelze sloučit: schválení neodkazuje na ověřenou verzi dávky. Ověřte novou verzi a nabídněte ji znovu.</string>
+    <string name="mergePinnedMethodUnavailable">Hostitel nemůže zaručit merge commit pro ověřenou verzi.</string>
+    <string name="mergePinnedReviewRequired">Nelze sloučit: použijte kartu sloučení pro ověřenou verzi dávky a požadovaný merge commit.</string>
     <string name="mergeReadingAllLow">Zásada sloučí změnu jen tehdy, když jsou všechna rizika hodnocena jako nízká.</string>
     <string name="mergeReadingAskAnyHigh">Zásada vám ponechá každou změnu, u které je některé riziko hodnoceno jako vysoké.</string>
     <string name="mergeReadingAskHigh">Zásada vám ponechá změnu, která má vysoké hodnocení v kategorii %1$s.</string>

@@ -3513,6 +3513,9 @@
 "mergeLineCloses" = "Gộp sẽ đóng tác vụ này";
 "mergeLineContinues" = "Tác vụ sẽ tiếp tục sau lần gộp này";
 "mergeLocalConflict" = "Không thể gộp: xung đột với công việc mới hơn trong %1$@ (%2$@). Thủy thủ đang cập nhật thay đổi.";
+"mergePinnedHeadChanged" = "Không thể gộp: phê duyệt không nêu phiên bản đã kiểm tra của đợt. Hãy kiểm tra phiên bản mới và đề xuất lại.";
+"mergePinnedMethodUnavailable" = "Máy chủ không thể bảo đảm commit gộp tại phiên bản đã kiểm tra.";
+"mergePinnedReviewRequired" = "Không thể gộp: hãy dùng thẻ gộp cho phiên bản đã kiểm tra của đợt và commit gộp bắt buộc.";
 "mergeReadingAllLow" = "Chỉ dẫn chỉ hợp nhất thay đổi khi mọi rủi ro đều thấp.";
 "mergeReadingAskAnyHigh" = "Theo chỉ dẫn, bạn quyết định thay đổi có rủi ro cao.";
 "mergeReadingAskHigh" = "Theo chỉ dẫn, bạn quyết định thay đổi được đánh giá cao ở %1$@.";

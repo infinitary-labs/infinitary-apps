@@ -4060,6 +4060,9 @@
     <string name="mergeLineCloses">Merging closes this task</string>
     <string name="mergeLineContinues">The task continues after this merge</string>
     <string name="mergeLocalConflict">Cannot merge: conflict with newer work in %1$s (%2$s). The crewmate is bringing the change up to date.</string>
+    <string name="mergePinnedHeadChanged">Cannot merge: the approval does not name the batch\'s checked version. Check the new version and offer it again.</string>
+    <string name="mergePinnedMethodUnavailable">This host cannot guarantee a merge commit at the checked version.</string>
+    <string name="mergePinnedReviewRequired">Cannot merge: use the merge card for the batch\'s checked version and required merge commit.</string>
     <string name="mergeReadingAllLow">A direction merges a change only when every risk is rated low.</string>
     <string name="mergeReadingAskAnyHigh">A direction leaves a change with any risk rated high to you.</string>
     <string name="mergeReadingAskHigh">A direction leaves a change rated high on %1$s to you.</string>

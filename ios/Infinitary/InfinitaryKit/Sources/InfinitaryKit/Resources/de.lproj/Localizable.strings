@@ -3513,6 +3513,9 @@
 "mergeLineCloses" = "Das Zusammenführen schließt diese Aufgabe";
 "mergeLineContinues" = "Die Aufgabe geht nach diesem Zusammenführen weiter";
 "mergeLocalConflict" = "Zusammenführen nicht möglich: Konflikt mit neuerer Arbeit in %1$@ (%2$@). Das Crewmitglied bringt die Änderung auf den neuesten Stand.";
+"mergePinnedHeadChanged" = "Zusammenführen nicht möglich: Die Freigabe gilt nicht für die geprüfte Version des Pakets. Prüfen Sie die neue Version und bieten Sie sie erneut an.";
+"mergePinnedMethodUnavailable" = "Der Host kann keinen Merge-Commit für die geprüfte Version garantieren.";
+"mergePinnedReviewRequired" = "Zusammenführen nicht möglich: Verwenden Sie die Merge-Karte für die geprüfte Paketversion und den erforderlichen Merge-Commit.";
 "mergeReadingAllLow" = "Eine Anweisung führt eine Änderung nur zusammen, wenn jedes Risiko niedrig bewertet ist.";
 "mergeReadingAskAnyHigh" = "Eine Anweisung überlässt dir eine Änderung mit einem hoch bewerteten Risiko.";
 "mergeReadingAskHigh" = "Eine Anweisung überlässt dir eine Änderung, die bei %1$@ hoch bewertet ist.";

@@ -3513,6 +3513,9 @@
 "mergeLineCloses" = "La fusion ferme cette tâche";
 "mergeLineContinues" = "La tâche se poursuit après cette fusion";
 "mergeLocalConflict" = "Fusion impossible : conflit avec un travail plus récent dans %1$@ (%2$@). L’équipier met la modification à jour.";
+"mergePinnedHeadChanged" = "Impossible de fusionner : l’approbation ne porte pas sur la version vérifiée du lot. Vérifiez la nouvelle version et proposez-la de nouveau.";
+"mergePinnedMethodUnavailable" = "L’hébergeur ne peut pas garantir un commit de fusion pour la version vérifiée.";
+"mergePinnedReviewRequired" = "Impossible de fusionner : utilisez la carte de fusion correspondant à la version vérifiée du lot et au commit de fusion requis.";
 "mergeReadingAllLow" = "Une directive fusionne une modification seulement si chaque risque est faible.";
 "mergeReadingAskAnyHigh" = "Une directive vous réserve une modification dont un risque est élevé.";
 "mergeReadingAskHigh" = "Une directive vous réserve une modification évaluée élevée en %1$@.";

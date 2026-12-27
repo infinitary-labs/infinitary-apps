@@ -4196,6 +4196,9 @@
     <string name="mergeLineCloses">Fusionar cierra esta tarea</string>
     <string name="mergeLineContinues">La tarea continúa después de esta fusión</string>
     <string name="mergeLocalConflict">No se puede fusionar: hay un conflicto con trabajo más reciente en %1$s (%2$s). El tripulante está poniendo el cambio al día.</string>
+    <string name="mergePinnedHeadChanged">No se puede fusionar: la aprobación no corresponde a la versión comprobada del lote. Comprueba la nueva versión y vuelve a ofrecerla.</string>
+    <string name="mergePinnedMethodUnavailable">El servicio no puede garantizar una confirmación de fusión en la versión comprobada.</string>
+    <string name="mergePinnedReviewRequired">No se puede fusionar: usa la tarjeta de fusión para la versión comprobada del lote y la confirmación de fusión requerida.</string>
     <string name="mergeReadingAllLow">Una directriz fusiona un cambio solo cuando todos los riesgos son bajos.</string>
     <string name="mergeReadingAskAnyHigh">Una directriz te reserva un cambio con algún riesgo alto.</string>
     <string name="mergeReadingAskHigh">Una directriz te reserva un cambio valorado alto en %1$s.</string>

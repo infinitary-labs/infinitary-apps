@@ -3924,6 +3924,9 @@
     <string name="mergeLineCloses">合併後此任務即關閉</string>
     <string name="mergeLineContinues">這次合併後，任務會繼續進行</string>
     <string name="mergeLocalConflict">無法合併：與 %1$s 中較新的工作有衝突（%2$s）。船員正在更新這項變更。</string>
+    <string name="mergePinnedHeadChanged">無法合併：核准未指向這批變更已檢查的版本。請檢查新版本並重新提出合併卡片。</string>
+    <string name="mergePinnedMethodUnavailable">託管服務無法保證在已檢查的版本建立合併提交。</string>
+    <string name="mergePinnedReviewRequired">無法合併：請使用為這批變更已檢查的版本與必要的合併提交準備的合併卡片。</string>
     <string name="mergeReadingAllLow">指示僅在每項風險都為低時合併變更。</string>
     <string name="mergeReadingAskAnyHigh">根據指示，任何風險為高的變更由你決定。</string>
     <string name="mergeReadingAskHigh">根據指示，%1$s 為高的變更由你決定。</string>

@@ -4060,6 +4060,9 @@
     <string name="mergeLineCloses">Das Zusammenführen schließt diese Aufgabe</string>
     <string name="mergeLineContinues">Die Aufgabe geht nach diesem Zusammenführen weiter</string>
     <string name="mergeLocalConflict">Zusammenführen nicht möglich: Konflikt mit neuerer Arbeit in %1$s (%2$s). Das Crewmitglied bringt die Änderung auf den neuesten Stand.</string>
+    <string name="mergePinnedHeadChanged">Zusammenführen nicht möglich: Die Freigabe gilt nicht für die geprüfte Version des Pakets. Prüfen Sie die neue Version und bieten Sie sie erneut an.</string>
+    <string name="mergePinnedMethodUnavailable">Der Host kann keinen Merge-Commit für die geprüfte Version garantieren.</string>
+    <string name="mergePinnedReviewRequired">Zusammenführen nicht möglich: Verwenden Sie die Merge-Karte für die geprüfte Paketversion und den erforderlichen Merge-Commit.</string>
     <string name="mergeReadingAllLow">Eine Anweisung führt eine Änderung nur zusammen, wenn jedes Risiko niedrig bewertet ist.</string>
     <string name="mergeReadingAskAnyHigh">Eine Anweisung überlässt dir eine Änderung mit einem hoch bewerteten Risiko.</string>
     <string name="mergeReadingAskHigh">Eine Anweisung überlässt dir eine Änderung, die bei %1$s hoch bewertet ist.</string>

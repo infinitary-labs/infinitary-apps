@@ -3654,6 +3654,9 @@ public enum PhoneMessages {
     public static func `mergeLineCloses`() -> String { PhoneWords.format("mergeLineCloses", []) }
     public static func `mergeLineContinues`() -> String { PhoneWords.format("mergeLineContinues", []) }
     public static func `mergeLocalConflict`(`branch`: String, `files`: String) -> String { PhoneWords.format("mergeLocalConflict", [`branch`, `files`]) }
+    public static func `mergePinnedHeadChanged`() -> String { PhoneWords.format("mergePinnedHeadChanged", []) }
+    public static func `mergePinnedMethodUnavailable`() -> String { PhoneWords.format("mergePinnedMethodUnavailable", []) }
+    public static func `mergePinnedReviewRequired`() -> String { PhoneWords.format("mergePinnedReviewRequired", []) }
     public static func `mergeReadingAllLow`() -> String { PhoneWords.format("mergeReadingAllLow", []) }
     public static func `mergeReadingAskAnyHigh`() -> String { PhoneWords.format("mergeReadingAskAnyHigh", []) }
     public static func `mergeReadingAskHigh`(`dimension`: String) -> String { PhoneWords.format("mergeReadingAskHigh", [`dimension`]) }
@@ -14545,6 +14548,9 @@ extension PhoneWords {
         "mergeLineCloses": [],
         "mergeLineContinues": [],
         "mergeLocalConflict": ["branch", "files"],
+        "mergePinnedHeadChanged": [],
+        "mergePinnedMethodUnavailable": [],
+        "mergePinnedReviewRequired": [],
         "mergeReadingAllLow": [],
         "mergeReadingAskAnyHigh": [],
         "mergeReadingAskHigh": ["dimension"],

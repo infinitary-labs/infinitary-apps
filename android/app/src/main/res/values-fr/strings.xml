@@ -4196,6 +4196,9 @@
     <string name="mergeLineCloses">La fusion ferme cette tâche</string>
     <string name="mergeLineContinues">La tâche se poursuit après cette fusion</string>
     <string name="mergeLocalConflict">Fusion impossible : conflit avec un travail plus récent dans %1$s (%2$s). L’équipier met la modification à jour.</string>
+    <string name="mergePinnedHeadChanged">Impossible de fusionner : l’approbation ne porte pas sur la version vérifiée du lot. Vérifiez la nouvelle version et proposez-la de nouveau.</string>
+    <string name="mergePinnedMethodUnavailable">L’hébergeur ne peut pas garantir un commit de fusion pour la version vérifiée.</string>
+    <string name="mergePinnedReviewRequired">Impossible de fusionner : utilisez la carte de fusion correspondant à la version vérifiée du lot et au commit de fusion requis.</string>
     <string name="mergeReadingAllLow">Une directive fusionne une modification seulement si chaque risque est faible.</string>
     <string name="mergeReadingAskAnyHigh">Une directive vous réserve une modification dont un risque est élevé.</string>
     <string name="mergeReadingAskHigh">Une directive vous réserve une modification évaluée élevée en %1$s.</string>

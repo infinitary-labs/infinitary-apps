@@ -124003,6 +124003,111 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Cannot merge: conflict with newer work in ${branch} (${files}). The crewmate is bringing the change up to date.`;
   }
+  function mergePinnedHeadChanged() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الدمج: لا تشير الموافقة إلى النسخة التي جرى التحقق منها للدفعة. تحقّق من النسخة الجديدة واعرضها مجددًا.`;
+      case "cs":
+        return `Nelze sloučit: schválení neodkazuje na ověřenou verzi dávky. Ověřte novou verzi a nabídněte ji znovu.`;
+      case "de":
+        return `Zusammenführen nicht möglich: Die Freigabe gilt nicht für die geprüfte Version des Pakets. Prüfen Sie die neue Version und bieten Sie sie erneut an.`;
+      case "es":
+        return `No se puede fusionar: la aprobación no corresponde a la versión comprobada del lote. Comprueba la nueva versión y vuelve a ofrecerla.`;
+      case "fr":
+        return `Impossible de fusionner : l’approbation ne porte pas sur la version vérifiée du lot. Vérifiez la nouvelle version et proposez-la de nouveau.`;
+      case "ja":
+        return `マージできません。承認はバッチの確認済みバージョンを対象としていません。新しいバージョンを確認して、もう一度提示してください。`;
+      case "ko":
+        return `병합할 수 없습니다. 승인에 배치의 확인된 버전이 지정되지 않았습니다. 새 버전을 확인하고 다시 제안하세요.`;
+      case "pl":
+        return `Nie można scalić: zatwierdzenie nie dotyczy sprawdzonej wersji partii. Sprawdź nową wersję i zaproponuj ją ponownie.`;
+      case "pt-BR":
+        return `Não é possível mesclar: a aprovação não indica a versão verificada do lote. Verifique a nova versão e ofereça-a novamente.`;
+      case "ru":
+        return `Слияние невозможно: одобрение не относится к проверенной версии пакета. Проверьте новую версию и предложите её снова.`;
+      case "vi":
+        return `Không thể gộp: phê duyệt không nêu phiên bản đã kiểm tra của đợt. Hãy kiểm tra phiên bản mới và đề xuất lại.`;
+      case "zh-Hans":
+        return `无法合并：批准未指向该批次已检查的版本。请检查新版本并重新提交合并卡片。`;
+      case "zh-Hant":
+        return `無法合併：核准未指向這批變更已檢查的版本。請檢查新版本並重新提出合併卡片。`;
+      case "en-XA":
+        return `[Çáññöţ ɱéŕĝé: ţĥé áþþŕöṽáļ ðöéš ñöţ ñáɱé ţĥé ƀáţçĥ'š çĥéçķéð ṽéŕšîöñ. Çĥéçķ ţĥé ñéŵ ṽéŕšîöñ áñð öƒƒéŕ îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot merge: the approval does not name the batch's checked version. Check the new version and offer it again.‬`;
+    }
+    return `Cannot merge: the approval does not name the batch's checked version. Check the new version and offer it again.`;
+  }
+  function mergePinnedMethodUnavailable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تضمن الاستضافة إنشاء إيداع دمج عند النسخة التي جرى التحقق منها.`;
+      case "cs":
+        return `Hostitel nemůže zaručit merge commit pro ověřenou verzi.`;
+      case "de":
+        return `Der Host kann keinen Merge-Commit für die geprüfte Version garantieren.`;
+      case "es":
+        return `El servicio no puede garantizar una confirmación de fusión en la versión comprobada.`;
+      case "fr":
+        return `L’hébergeur ne peut pas garantir un commit de fusion pour la version vérifiée.`;
+      case "ja":
+        return `ホストは確認済みバージョンでのマージコミットを保証できません。`;
+      case "ko":
+        return `호스트는 확인된 버전에서 병합 커밋을 보장할 수 없습니다.`;
+      case "pl":
+        return `Usługa nie może zagwarantować commita scalającego w sprawdzonej wersji.`;
+      case "pt-BR":
+        return `O serviço não pode garantir um commit de mesclagem na versão verificada.`;
+      case "ru":
+        return `Хостинг не может гарантировать коммит слияния для проверенной версии.`;
+      case "vi":
+        return `Máy chủ không thể bảo đảm commit gộp tại phiên bản đã kiểm tra.`;
+      case "zh-Hans":
+        return `托管服务无法保证在已检查的版本创建合并提交。`;
+      case "zh-Hant":
+        return `託管服務無法保證在已檢查的版本建立合併提交。`;
+      case "en-XA":
+        return `[Ţĥîš ĥöšţ çáññöţ ĝûáŕáñţéé á ɱéŕĝé çöɱɱîţ áţ ţĥé çĥéçķéð ṽéŕšîöñ. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This host cannot guarantee a merge commit at the checked version.‬`;
+    }
+    return `This host cannot guarantee a merge commit at the checked version.`;
+  }
+  function mergePinnedReviewRequired() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر الدمج: استخدم بطاقة الدمج للنسخة التي جرى التحقق منها للدفعة وإيداع الدمج المطلوب.`;
+      case "cs":
+        return `Nelze sloučit: použijte kartu sloučení pro ověřenou verzi dávky a požadovaný merge commit.`;
+      case "de":
+        return `Zusammenführen nicht möglich: Verwenden Sie die Merge-Karte für die geprüfte Paketversion und den erforderlichen Merge-Commit.`;
+      case "es":
+        return `No se puede fusionar: usa la tarjeta de fusión para la versión comprobada del lote y la confirmación de fusión requerida.`;
+      case "fr":
+        return `Impossible de fusionner : utilisez la carte de fusion correspondant à la version vérifiée du lot et au commit de fusion requis.`;
+      case "ja":
+        return `マージできません。バッチの確認済みバージョンと必須のマージコミットに対応するマージカードを使用してください。`;
+      case "ko":
+        return `병합할 수 없습니다. 배치의 확인된 버전과 필요한 병합 커밋을 지정한 병합 카드를 사용하세요.`;
+      case "pl":
+        return `Nie można scalić: użyj karty scalania dla sprawdzonej wersji partii i wymaganego commita scalającego.`;
+      case "pt-BR":
+        return `Não é possível mesclar: use o cartão de mesclagem para a versão verificada do lote e o commit de mesclagem exigido.`;
+      case "ru":
+        return `Слияние невозможно: используйте карточку слияния для проверенной версии пакета и требуемого коммита слияния.`;
+      case "vi":
+        return `Không thể gộp: hãy dùng thẻ gộp cho phiên bản đã kiểm tra của đợt và commit gộp bắt buộc.`;
+      case "zh-Hans":
+        return `无法合并：请使用为该批次已检查的版本和必需的合并提交准备的合并卡片。`;
+      case "zh-Hant":
+        return `無法合併：請使用為這批變更已檢查的版本與必要的合併提交準備的合併卡片。`;
+      case "en-XA":
+        return `[Çáññöţ ɱéŕĝé: ûšé ţĥé ɱéŕĝé çáŕð ƒöŕ ţĥé ƀáţçĥ'š çĥéçķéð ṽéŕšîöñ áñð ŕéǫûîŕéð ɱéŕĝé çöɱɱîţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot merge: use the merge card for the batch's checked version and required merge commit.‬`;
+    }
+    return `Cannot merge: use the merge card for the batch's checked version and required merge commit.`;
+  }
   function mergeReadingAllLow() {
     switch (currentLanguage()) {
       case "ar":
@@ -368018,6 +368123,9 @@ var PhoneCardCatalog = (function(exports) {
     mergeLineCloses,
     mergeLineContinues,
     mergeLocalConflict,
+    mergePinnedHeadChanged,
+    mergePinnedMethodUnavailable,
+    mergePinnedReviewRequired,
     mergeReadingAllLow,
     mergeReadingAskAnyHigh,
     mergeReadingAskHigh,
@@ -377508,6 +377616,9 @@ var PhoneCardCatalog = (function(exports) {
     "mergeLineCloses": [],
     "mergeLineContinues": [],
     "mergeLocalConflict": ["branch", "files"],
+    "mergePinnedHeadChanged": [],
+    "mergePinnedMethodUnavailable": [],
+    "mergePinnedReviewRequired": [],
     "mergeReadingAllLow": [],
     "mergeReadingAskAnyHigh": [],
     "mergeReadingAskHigh": ["dimension"],
@@ -387003,6 +387114,9 @@ var PhoneCardCatalog = (function(exports) {
     mergeLineCloses,
     mergeLineContinues,
     mergeLocalConflict,
+    mergePinnedHeadChanged,
+    mergePinnedMethodUnavailable,
+    mergePinnedReviewRequired,
     mergeReadingAllLow,
     mergeReadingAskAnyHigh,
     mergeReadingAskHigh,

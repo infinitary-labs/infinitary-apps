@@ -2,10 +2,6 @@ import { cardSchema } from "@shared/cards";
 import { validationPermissionSchema } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
 import { setup as setupCards } from "../../../tests/helpers/cardServiceHarness";
-import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
-import { seedDelivery } from "../../../tests/helpers/taskDelivery";
-import type { TaskDelivery } from "../storage/taskRecords";
-import { seedTask } from "../tasks/seedTask";
 import {
   fakeCrewmate,
   fakeCrewTimersEachTest,
@@ -13,6 +9,10 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
+import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import type { TaskDelivery } from "../storage/taskRecords";
+import { seedTask } from "../tasks/seedTask";
 import { cardOfferConsents } from "./cardConsents";
 
 fakeCrewTimersEachTest();

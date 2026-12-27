@@ -708,7 +708,11 @@ A paired phone hears the same moments through a second `CardNotifier` on the fir
 This Mac says to the first mate there whether its window is in front (`inf:window:front`) and whether someone is at this Mac (`inf:window:someone-here`), at each change and again at each welcome, so that computer holds a card's push to a phone while the captain works here and sends it once they leave (`docs/phone-push.md`, "When the computer sends").
 It asks the second only of a first mate that lists the `someone-here` change, and hears `inf:window:captain-on-phone` when the captain acted on a phone.
 
-A click on a notification, a view's or the first mate's own computer's, brings the window forward with that card at the front (INF-4243's plan, piece 5: "Notifications appear and open their card").
+A click on a notification,
+a view's or the first mate's own computer's,
+brings the window forward and asks it to put that card at the front (INF-4243's plan,
+piece 5:
+"Notifications appear and open their card").
 The click notes the card in the main process (`noteNotifiedCard`,
 `src/main/notifiedCard.ts`) and tells the window with `inf:cards:notified`;
 the window takes it with `inf:cards:take-notified`,

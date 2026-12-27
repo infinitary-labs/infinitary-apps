@@ -370,7 +370,8 @@ export const pushContract = {
   // kept (docs/connection.md, "Live pushes").
   "inf:cards:draft": { payload: cardDraftSchema, surface: "core" },
   // The captain clicked a card's notification: the window takes which card
-  // (`inf:cards:take-notified`) and brings it to the front (src/main/notifiedCard.ts).
+  // (`inf:cards:take-notified`), tries to bring it to the front, and answers
+  // either way, a failed read included (src/main/notifiedCard.ts).
   "inf:cards:notified": { payload: z.object({}), surface: "host" },
   "inf:auth:prompt": { payload: authPromptSchema, surface: "core" },
   "inf:auth:notice": { payload: authNoticeSchema, surface: "core" },

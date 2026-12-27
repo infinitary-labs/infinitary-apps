@@ -265,7 +265,7 @@ The window keeps no preload, never hears an app push, and is left out of `appWin
   a windowed program that goes full screen while in front, where the glance steps away and returns when it ends,
   the pop read for its first mate, ask, card title and count at a tight fit,
   the card overlay's shortcut opening the card shown,
-  privacy hiding of the pop's words,
+  redaction of made-up private details (distinct email addresses in a card title, a first mate's name and a task title) in the pop and the list, with the words around them left visible,
   the call chip's per-display notification fallback,
   and the hidden-items arrow pressed and its menu read with the glance at rest,
   with its list open and with a pop up;

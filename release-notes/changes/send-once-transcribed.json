@@ -5,7 +5,7 @@
       "kind": "feature",
       "title": "Press Enter while dictation is still transcribing",
       "body": "Press Enter right after you dictate, without waiting for the words. The message box says it sends once transcribed, and the message goes by itself as soon as your words are in. Esc keeps it in the box instead. If nothing is heard or the words cannot be transcribed, your message stays in the box, unsent.",
-      "area": "Message box",
+      "area": "message-box",
       "picture": {
         "dark": "send-once-transcribed-dark.webp",
         "light": "send-once-transcribed-light.webp",

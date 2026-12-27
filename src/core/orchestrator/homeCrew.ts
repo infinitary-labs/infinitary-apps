@@ -601,7 +601,6 @@ export function startHomeCrew({
     prepareChange: (taskId, input) => changeDelivery.publication.preparePresentation(taskId, input),
     openChange: (taskId, input) => changeDelivery.publication.open(taskId, input),
     mergeCardSteps: (taskId, story) => changeDelivery.mergeCard.walk(taskId, story),
-    reviewMenu: changeDelivery.reviewMenu,
     completionPresentation: (taskId, revision, selectedRequest) =>
       changeDelivery.publication.completionPresentation(taskId, revision, selectedRequest),
     validateLocalStory: (taskId) => changeDelivery.publication.validateLocalStory(taskId),

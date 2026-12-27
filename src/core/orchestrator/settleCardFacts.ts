@@ -4,6 +4,7 @@ import {
   batchKindOf,
   waitingUntilSaid,
 } from "@shared/batches";
+import { isReviewMenu } from "@shared/reviewMenu";
 import {
   type Card,
   MERGE_HELD_MARK,
@@ -335,13 +336,16 @@ export function settleCardFacts(card: Card, read: SettleFactsReading): Card {
       card = {
         ...card,
         body: saidMark(said("draftOnlyOfferEnded"), "p") + card.body,
-        actions: card.actions.filter((a) => !merges(a) && !a.passes && !a.sendDraft),
+        actions: card.actions.filter(
+          (a) => !merges(a) && !a.passes && !a.sendDraft && !isReviewMenu(a),
+        ),
       };
     else if (round && !sending)
       card = {
         ...card,
+        // Request review needs a merge card; a send-only round has none.
         actions: card.actions
-          .filter((a) => !a.passes)
+          .filter((a) => !a.passes && !isReviewMenu(a))
           .map((a) =>
             merges(a)
               ? {

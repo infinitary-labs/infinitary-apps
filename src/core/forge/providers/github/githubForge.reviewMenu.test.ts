@@ -104,7 +104,7 @@ describe("GitHubForge's review menu", () => {
     await expect(forge.pull(23)).resolves.toMatchObject({
       readiness: "clean",
       author: { id: "11", handle: "alice" },
-      requested: ["johnsonr"],
+      requestedReviewers: [{ name: "johnsonr" }],
     });
   });
 });

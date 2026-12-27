@@ -267,11 +267,6 @@ export type ForgePull = {
   maintainerCanModify?: true;
   readiness: ForgeReadiness;
   /**
-   * The people the host lists as asked to review now, whatever the pull request's
-   * readiness; absent where the host did not say.
-   */
-  requested?: string[];
-  /**
    * Whether a person's review still holds it (docs/forge.md, "A review the
    * host requires"), read only for an open pull request its host does not
    * read clean; absent where the host has no reviews or it was not read. A

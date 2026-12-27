@@ -389,7 +389,10 @@ export class ReviewMenu {
     const { forge, branch } = located;
     if (!forge.pull) return { refusal: m.mergeReviewHostCannot({ place: forge.place ?? "" }) };
     try {
-      const [change, pull] = await Promise.all([forge.changeFor(branch), forge.pull(number)]);
+      const [change, pull] = await Promise.all([
+        forge.changeFor(branch, { number }),
+        forge.pull(number),
+      ]);
       if (!change || change.number !== number || pull.state !== "open" || pull.merged)
         return { refusal: m.mergeReviewGone() };
       return { forge, change, pull };
@@ -409,9 +412,9 @@ function messageOf(caught: unknown): string {
 
 /** The people the host lists as asked and not yet answered. */
 function askedOf(pull: ForgePull): string[] {
-  return (
-    pull.requested ?? (pull.review?.waitsOn ?? []).filter((who) => !who.team).map((who) => who.name)
-  );
+  return (pull.requestedReviewers ?? pull.review?.waitsOn ?? [])
+    .filter((who) => !who.team)
+    .map((who) => who.name);
 }
 
 /** Who the host would ask when the crewmate named no one: its code owners and asked reviewers. */

@@ -1121,7 +1121,17 @@ export class GitHubForge implements Forge {
     const review = read && asks ? { ...read, asks } : read;
     return {
       number: pull.number,
-      ...(options?.recipients ? { requestedReviewers: read?.waitsOn } : {}),
+      // The REST list names users on any pull request, even one whose review is not read; the
+      // review's own list is richer (teams, code owners) and wins where it was read.
+      ...(options?.recipients
+        ? { requestedReviewers: read?.waitsOn }
+        : !read && pull.requested_reviewers
+          ? {
+              requestedReviewers: pull.requested_reviewers.flatMap((who) =>
+                who.login ? [{ name: who.login }] : [],
+              ),
+            }
+          : {}),
       url: pull.html_url,
       state: pull.state === "open" ? "open" : "closed",
       merged,
@@ -1136,11 +1146,6 @@ export class GitHubForge implements Forge {
       ...(pull.head.repo?.id !== undefined ? { headRepoId: pull.head.repo.id } : {}),
       ...withAuthor(pullAuthor(pull.user?.id, pull.user?.login)),
       readiness,
-      ...(pull.requested_reviewers
-        ? {
-            requested: pull.requested_reviewers.flatMap((who) => (who.login ? [who.login] : [])),
-          }
-        : {}),
       ...(review ? { review } : {}),
       mergeable: pull.mergeable ?? null,
       ...(pull.mergeable_state ? { mergeableState: pull.mergeable_state } : {}),

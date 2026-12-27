@@ -13,6 +13,7 @@ import {
   EMIT_CARD_TOOL_DESCRIPTION,
   EMIT_CARD_TOOL_NAME,
   type EmittedCard,
+  emittedAction,
   FIRSTMATE_EMIT_CARD_TOOL_DESCRIPTION,
   parseStableCardId,
   resolveFirstmateCardId,
@@ -39,6 +40,20 @@ type AnyTool = {
     params: Record<string, unknown>,
   ) => Promise<{ content: { type: string; text: string }[] }>;
 };
+
+// INA-87: the Request review menu is the host's own action; an author's marker
+// never rides through the tool's action fields.
+describe("emittedAction", () => {
+  it("drops a menu marker an author puts on an action", () => {
+    const declared = emittedAction({
+      id: "request-review",
+      label: "Request review",
+      menu: "review",
+    } as never);
+    expect(declared).toEqual({ id: "request-review", label: "Request review" });
+    expect(declared).not.toHaveProperty("menu");
+  });
+});
 
 describe("parseStableCardId", () => {
   it("accepts kebab-case ids and treats empty as absent", () => {

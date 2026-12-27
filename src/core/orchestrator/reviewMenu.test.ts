@@ -3,6 +3,7 @@ import type { Forge, ForgeChange, ForgePull } from "../forge";
 import type { ReviewerAccess } from "../forge/forge";
 import type { ChangeChecks } from "./changeChecks";
 import type { ChangeContext } from "./changeContext";
+import { reviewerSuggestionsSchema } from "@shared/reviewMenu";
 import { ReviewMenu } from "./reviewMenu";
 
 // Intent: the captain's "dropdown ... suggest who is most likely to be fitting"
@@ -39,6 +40,7 @@ function setup(
   capable = true,
 ) {
   const calls: string[] = [];
+  const lookups: unknown[] = [];
   let pull = first;
   // What happens on the host while a press is in flight.
   const hooks: {
@@ -59,7 +61,10 @@ function setup(
   const forge = {
     place: "GitHub",
     label: () => "#42",
-    changeFor: async () => ({ ...change, draft }),
+    changeFor: async (_branch: string, which?: { number?: number }) => {
+      lookups.push(which);
+      return { ...change, draft };
+    },
     pull: async () => {
       hooks.reads = (hooks.reads ?? 0) + 1;
       if (hooks.failReadAfter !== undefined && hooks.reads > hooks.failReadAfter)
@@ -83,8 +88,8 @@ function setup(
       beforeSend();
       if (hooks.failAsk) throw new Error("GitHub said no");
       calls.push(`ask ${logins.join(",")}`);
-      pull = { ...pull, requested: [...(pull.requested ?? []), ...logins] };
-      const listed = pull.requested ?? [];
+      const listed = [...(pull.requestedReviewers ?? []).map((who) => who.name), ...logins];
+      pull = { ...pull, requestedReviewers: listed.map((name) => ({ name })) };
       hooks.afterAsk?.(patch);
       return listed;
     },
@@ -106,7 +111,7 @@ function setup(
     now: () => 1,
   } as unknown as ChangeContext;
   const checks = { observeReview: vi.fn() } as unknown as ChangeChecks;
-  return { menu: new ReviewMenu(context, checks), calls, tasks, checks, hooks, patch };
+  return { menu: new ReviewMenu(context, checks), calls, lookups, tasks, checks, hooks, patch };
 }
 
 describe("ReviewMenu", () => {
@@ -122,10 +127,55 @@ describe("ReviewMenu", () => {
     expect(told.join(" ")).toContain("@carol cannot approve");
   });
 
+  // The ranked list is what the captain reads: best fit first, each with the crewmate's line.
+  it("lists the kept suggestions in the crewmate's order with their one-line reasons", async () => {
+    const { menu } = setup({ bob: "able", carol: "able", erin: "able" });
+    await menu.suggest("t", [
+      { login: "erin", why: "reviewed the last session change" },
+      { login: "bob", why: "owns sessions" },
+      { login: "carol", why: "knows the API" },
+    ]);
+    const view = await menu.view("t", 42);
+    expect(view).toMatchObject({ from: "crew", draft: true });
+    expect(view.items).toEqual([
+      { login: "erin", why: "reviewed the last session change", asked: false },
+      { login: "bob", why: "owns sessions", asked: false },
+      { login: "carol", why: "knows the API", asked: false },
+    ]);
+  });
+
+  it("takes at most five suggestions", () => {
+    const six = ["a", "b", "c", "d", "e", "f"].map((login) => ({ login, why: "knows it" }));
+    expect(reviewerSuggestionsSchema.safeParse(six.slice(0, 5)).success).toBe(true);
+    expect(reviewerSuggestionsSchema.safeParse(six).success).toBe(false);
+  });
+
+  it("tells the crewmate when the host cannot say whether a handle may approve, and lists no one for it", async () => {
+    const { menu } = setup({ bob: "able" });
+    const { kept, told } = await menu.suggest("t", [
+      { login: "bob", why: "owns sessions" },
+      { login: "zed", why: "unknown to the host" },
+    ]);
+    expect(kept.map((entry) => entry.login)).toEqual(["bob"]);
+    expect(told).toEqual([
+      "The host did not say whether @zed can approve.",
+      "The menu lists @bob. Name others who can approve in reviewers if you want more.",
+    ]);
+  });
+
+  // INA-115: a branch can serve several bases, so the lookup names the offered number.
+  it("looks the offered pull request up by its number", async () => {
+    const { menu, lookups } = setup({ bob: "able" });
+    await menu.view("t", 42);
+    await menu.request("t", 42, ["bob"], seen);
+    expect(lookups.length).toBeGreaterThan(0);
+    expect(lookups.every((which) => JSON.stringify(which) === '{"number":42}')).toBe(true);
+  });
+
   it("marks the draft ready once, then asks only the people not yet asked", async () => {
     const { menu, calls, checks } = setup(
       { bob: "able", dave: "able" },
-      openPull({ requested: ["dave"] }),
+      openPull({ requestedReviewers: [{ name: "dave" }] }),
     );
     const result = await menu.request("t", 42, ["bob", "dave"], seen);
     expect(calls).toEqual(["ready", "ask bob"]);
@@ -142,7 +192,10 @@ describe("ReviewMenu", () => {
   });
 
   it("sends nothing, not even the ready step, when no pick can be asked", async () => {
-    const { menu, calls, tasks } = setup({ eve: "cannot" }, openPull({ requested: ["dave"] }));
+    const { menu, calls, tasks } = setup(
+      { eve: "cannot" },
+      openPull({ requestedReviewers: [{ name: "dave" }] }),
+    );
     const result = await menu.request("t", 42, ["eve", "dave", "alice"], seen);
     expect(calls).toEqual([]);
     expect(result.requested).toEqual([]);
@@ -184,9 +237,19 @@ describe("ReviewMenu", () => {
     expect(result.refusal).toContain("behind its pull request");
   });
 
+  it("names the people it asked in the Activity line and in what the card strip reads", async () => {
+    const { menu, tasks } = setup({ bob: "able", carol: "able" });
+    await menu.request("t", 42, ["bob", "carol"], seen);
+    const line = tasks.note.mock.calls.at(-1)?.[1] as string;
+    expect(line).toContain("@bob and @carol");
+    const kept = (tasks.get() as { delivery: { reviewMenu: { requested: { logins: string[] } } } })
+      .delivery.reviewMenu.requested;
+    expect(kept.logins).toEqual(["bob", "carol"]);
+  });
+
   it("asks only the people the ready step did not already ask, and counts those it did", async () => {
     const { menu, calls, hooks } = setup({ bob: "able", dave: "able" });
-    hooks.ready = (patch) => patch({ requested: ["bob"] });
+    hooks.ready = (patch) => patch({ requestedReviewers: [{ name: "bob" }] });
     const result = await menu.request("t", 42, ["bob", "dave"], seen);
     expect(calls).toEqual(["ready", "ask dave"]);
     expect(result.requested).toEqual(["bob", "dave"]);
@@ -195,7 +258,7 @@ describe("ReviewMenu", () => {
 
   it("ends with the ready step alone when the ready step already asked every pick", async () => {
     const { menu, calls, hooks, tasks } = setup({ bob: "able" });
-    hooks.ready = (patch) => patch({ requested: ["bob"] });
+    hooks.ready = (patch) => patch({ requestedReviewers: [{ name: "bob" }] });
     const result = await menu.request("t", 42, ["bob"], seen);
     expect(calls).toEqual(["ready"]);
     expect(result).toEqual({ requested: ["bob"], ready: true });
@@ -227,7 +290,7 @@ describe("ReviewMenu", () => {
       openPull({ readiness: "clean" }),
       false,
     );
-    hooks.access = () => patch({ requested: ["bob"] });
+    hooks.access = () => patch({ requestedReviewers: [{ name: "bob" }] });
     const result = await menu.request("t", 42, ["bob"], seen);
     expect(calls).toEqual([]);
     expect(result.refusal).toContain("already asked");
@@ -257,7 +320,10 @@ describe("ReviewMenu", () => {
       false,
     );
     hooks.afterAsk = (patch) =>
-      patch({ headSha: "d".repeat(40), requested: ["bob", "dave", "erin"] });
+      patch({
+        headSha: "d".repeat(40),
+        requestedReviewers: [{ name: "bob" }, { name: "dave" }, { name: "erin" }],
+      });
     const result = await menu.request("t", 42, ["bob"], seen);
     expect(result.requested).toEqual(["bob"]);
     expect(result.uncertain).toBe(true);
@@ -278,7 +344,7 @@ describe("ReviewMenu", () => {
   it("asks the picks on a normal non-draft pull request with no ready step, reporting only those the host lists as asked", async () => {
     const { menu, calls } = setup(
       { bob: "able" },
-      openPull({ requested: ["dave"], readiness: "clean" }),
+      openPull({ requestedReviewers: [{ name: "dave" }], readiness: "clean" }),
       false,
     );
     const result = await menu.request("t", 42, ["bob"], seen);
@@ -287,7 +353,11 @@ describe("ReviewMenu", () => {
   });
 
   it("lists people already asked on a ready pull request, ticked, whatever its merge gate says", async () => {
-    const { menu } = setup({}, openPull({ requested: ["dave"], readiness: "clean" }), false);
+    const { menu } = setup(
+      {},
+      openPull({ requestedReviewers: [{ name: "dave" }], readiness: "clean" }),
+      false,
+    );
     const view = await menu.view("t", 42);
     expect(view.items).toEqual([{ login: "dave", asked: true }]);
   });

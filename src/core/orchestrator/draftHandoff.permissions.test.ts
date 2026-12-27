@@ -70,6 +70,39 @@ describe("separate merge consent after a review-only handoff", () => {
     expect(expired.actions).toEqual([]);
     expect(expired.body).toContain(m.draftOnlyOfferEnded());
   });
+  // INA-87: the host's Request review menu needs a merge card, so a round that
+  // turns Merge into Send, or ends, carries no menu.
+  it("drops the Request review menu when the round ends or turns Merge into Send", () => {
+    const menu = {
+      id: "request-review",
+      label: "Request review",
+      menu: "review",
+      effect: { kind: "host", op: "request-review", arg: "42" },
+    } as const;
+    const card = {
+      id: "review",
+      taskId: TASK,
+      title: "Meter change",
+      body: "<p>Meter change</p>",
+      meta: "",
+      author: "crewmate",
+      status: "ready",
+      priority: 30,
+      createdAt: 100,
+      actions: [
+        menu,
+        { id: "merge", label: "Merge", default: true, effect: { kind: "merge", after: "close" } },
+        { id: "not-now", label: "Not now", declines: true },
+      ],
+    } as unknown as Card;
+    const read = { facts: () => undefined, othersOpen: () => false };
+    const ended = settleCardFacts(card, { ...read, sendOnlyRound: () => null });
+    expect(ended.actions.map((a) => a.id)).toEqual(["not-now"]);
+    const sending = settleCardFacts(card, { ...read, sendOnlyRound: () => "draft-1" });
+    expect(sending.actions.map((a) => a.id)).toEqual(["send-draft-draft-1", "not-now"]);
+    const ordinary = settleCardFacts(card, { ...read, sendOnlyRound: undefined });
+    expect(ordinary.actions.map((a) => a.id)).toEqual(["request-review", "merge", "not-now"]);
+  });
   it("tells the author that a review-only press did not approve merging", () => {
     const words = renderWake({
       facts: {

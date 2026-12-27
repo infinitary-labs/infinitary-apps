@@ -165,4 +165,37 @@ describe("who may put a card off by a reply", () => {
     expect(cases).toBe(3 * 6 * 3 * 3 * 2 * 2 ** 6);
     expect(allowedCases).toBeGreaterThan(0);
   });
+
+  // INA-87: the host's Request review menu is a host action but not an app-owned
+  // step; the card keeps its ordinary merge-card reply behavior.
+  it("lets a merge card carrying the Request review menu be put off, and still refuses a true host step beside it", () => {
+    const menu = {
+      id: "request-review",
+      label: "Request review",
+      menu: "review",
+      effect: { kind: "host", op: "request-review", arg: "42" },
+    };
+    const base = cardOf("own", true) as Card;
+    const withMenu = { ...base, actions: [menu, ...base.actions] } as Card;
+    const withStep = {
+      ...withMenu,
+      actions: [
+        ...withMenu.actions,
+        { id: "open", label: "Open browser", effect: { kind: "host", action: "open-browser" } },
+      ],
+    } as Card;
+    const ask = (card: Card) =>
+      putOffRefusal({
+        caller: { actor: "crewmate", taskId: TASK },
+        card,
+        record: recordOf("open-work", false, false, TASK),
+        answersMessage: 5,
+        waitingOn: 5,
+        interim: false,
+        settles: false,
+        signsOff: false,
+      });
+    expect(ask(withMenu)).toBeUndefined();
+    expect(ask(withStep)).toContain("the app's own step");
+  });
 });

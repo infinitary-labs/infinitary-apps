@@ -1,4 +1,5 @@
 import { type Card, mergeEffectOf } from "@shared/cards";
+import { isReviewMenu } from "@shared/reviewMenu";
 import type { TaskRecord } from "../storage/taskRecords";
 import { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
 import { standingAuthorization } from "./mergeAuthorization";
@@ -61,7 +62,7 @@ export function putOffRefusal(facts: PutOffFacts): string | undefined {
   if (
     card.author === "host" ||
     record?.delivery?.captainAction ||
-    card.actions.some((action) => action.effect?.kind === "host")
+    card.actions.some((action) => action.effect?.kind === "host" && !isReviewMenu(action))
   )
     // i18n-exempt: a refusal served only to the author's model
     return "this card is the app's own step, whose Not now is the captain's to press; answer in the thread without puts_off.";

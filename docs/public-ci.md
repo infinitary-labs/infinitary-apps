@@ -354,8 +354,11 @@ It holds `listings/`,
 one file an item (`listingSchema` in `src/shared/listings.ts`),
 `index.json`,
 made from those files for the app to read with no sign-in from GitHub's raw address (`docs/personal-panels.md`, "Adding a listed one"),
-and a README;
+a README,
+and, once the nightly job has had a list too long for one night, `checked.json`;
 its first two files are `scripts/registry/branch/`.
+`index.json` holds one listing a line,
+so the 16 MB the app takes at most holds about 30,000.
 A branch rule keeps it from being deleted or force pushed, and only an account that can write to the project, or a workflow's own token, can push to it.
 `main`, its rule and its batches are untouched by it.
 
@@ -415,11 +418,28 @@ and `registry-upkeep.yml` started by hand does at once.
   Only a harmful verdict withdraws the listing (`withdrawn`, reason `harmful`) and labels the issue `needs maintainer`.
   One it is not sure of, one naming an unlisted version or files that cannot be fetched or read, and one whose review fails three times also reach a maintainer, and change nothing.
   A report with nothing to review is answered and closed.
-- Every hour it starts again each listing and report that waits: for the day's cap, a review that could not run, a run that failed, or the agreement.
-  After the agreement check finishes, on any pull request, it starts only a listing that passed and waited for the agreement.
+- Every hour it starts again the listings and reports that wait: for the day's cap, a review that could not run, a run that failed, or the agreement.
+  It starts reports first, then listings oldest first, and no more than the day's cap still holds;
+  once the day's reviews are spent it starts none, only a passed listing whose agreement has come.
+  It reads the listings in line 40 a request, with all it needs to know of each, so 1,000 in line cost 25 requests.
+  A listing whose newest version has waited three days for its review gets `needs maintainer`, once a version and at most 50 an hour.
+  After the agreement check finishes, on any pull request, it starts only a listing that passed and waited for the agreement, among the 80 changed last.
 - Each night it marks a listing `withdrawn` with the reason `gone` when its repository is gone or private,
   or a fresh clone no longer holds its newest commit,
-  and makes `index.json` again from the listing files.
+  and makes `index.json` again from the listing files (`scripts/registry/gone.mjs`).
+  It asks GitHub about 50 repositories a request and clones only one whose commit is not in its default branch's history.
+  A question GitHub or git did not answer marks nothing, and neighbors GitHub cannot answer for do not end the night while it answers anything else.
+  It sends at most 400 requests,
+  which leaves the repository's other workflows most of the hour even at GitHub's standard allowance of 1,000 REST requests and 1,000 GraphQL points,
+  and starts nothing new after 20 minutes;
+  5,000 listings take about 200.
+  It commits what it found after each 1,000 listings,
+  and when it cannot look at the whole list it keeps the day it last looked at each in `checked.json`, so the next night starts with those unchecked longest.
+  A night GitHub stops answering keeps what it found and fails its run.
+  Past 8 MB of `index.json` it opens one issue labeled `needs maintainer`.
+
+GitHub ends a request after 10 seconds, so listing files are read 250 a request.
+Past 250 files, `index.json` is read first and gives the text of every file whose git blob id it matches, so a merge or a withdrawal asks only for the files the index does not hold as they are.
 
 ## Release environments
 

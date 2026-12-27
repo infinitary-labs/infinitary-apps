@@ -3,7 +3,8 @@ name: registry-upkeep
 # The registry's upkeep (docs/public-ci.md, "The registry"), with no model and
 # no secret: a report form's issue starts its review, waiting listings and
 # reports start again, listings whose repository or commit is gone are marked
-# each night, and an author's appeal reaches a maintainer. It starts on no
+# each night, and an author's appeal, a listing that waits long for its review
+# and an index near the app's limit reach a maintainer. It starts on no
 # pull request event and runs main's scripts on GitHub's hosted Ubuntu.
 
 on:
@@ -75,7 +76,7 @@ jobs:
       actions: write
       contents: read
       issues: read
-      pull-requests: read
+      pull-requests: write
       statuses: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -98,6 +99,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write
+      issues: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:

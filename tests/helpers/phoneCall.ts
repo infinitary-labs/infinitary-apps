@@ -87,11 +87,12 @@ function phoneCallControls(core: Core, voice: VoiceStandIn, goTo: { press: strin
       case "POST call-ask":
         voice.askForWork(await body());
         return state();
-      // The voice picks the card with this title from the cards list and goes to it by its handle, as a real voice does.
+      // Asked aloud for it, the voice picks the card with this title from the cards list and goes to it by its handle, as a real voice does.
       case "POST call-go-to": {
         const title = await body();
         const handle = cardHandle(voice, title);
         if (!handle) throw new Error(`The cards list names no card titled "${title}"`);
+        voice.hears(`Show me ${title}`);
         goTo.press = voice.press("cards.go-to", handle);
         return state();
       }

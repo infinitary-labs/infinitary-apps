@@ -70,6 +70,7 @@ import type { WriteAskSent } from "./githubGateway";
 import { type CardStillAsking, stillAskingOf } from "./keepsOpen";
 import { standingAuthorization } from "./mergeAuthorization";
 import { MergeCardActions } from "./mergeCardActions";
+import { isPinnedBatchOffer } from "./mergeCommitPin";
 import { filesRefusal as taskFilesRefusal } from "./messageHandover";
 import { PlanCritiques } from "./planCritiques";
 import type { ProjectFilter } from "./projectFilter";
@@ -92,27 +93,30 @@ export class CardChoiceUnavailableError extends Error {
       | "action-changed"
       | "merge-behind"
       | "merge-redrawn"
+      | "batch-review"
       | "nothing-ticked"
       | "click-only" = "not-ready",
     behind?: MergeBehind,
   ) {
     super(
-      reason === "merge-behind"
-        ? mergeBehindRefusal(behind)
-        : reason === "merge-redrawn"
-          ? "This card changed while you were reading it, so I did not merge. Read it again before you choose."
-          : reason === "click-only"
-            ? // i18n-exempt: served only to a call's voice, which says it in its own words
-              "This choice stays the captain's own click on the screen, even after a spoken yes."
-            : reason === "nothing-ticked"
-              ? "Tick at least one check to accept it, or choose another option."
-              : reason === "action-changed"
-                ? "This action changed or still waits for other work. Read its current card before confirming."
-                : reason === "undeclared"
-                  ? "This choice is not offered on this card. Choose one of its available options."
-                  : reason === "task-closed"
-                    ? "This choice is not available. Its task is no longer open."
-                    : "This choice is not ready. Wait for the card to return.",
+      reason === "batch-review"
+        ? m.mergePinnedReviewRequired()
+        : reason === "merge-behind"
+          ? mergeBehindRefusal(behind)
+          : reason === "merge-redrawn"
+            ? "This card changed while you were reading it, so I did not merge. Read it again before you choose."
+            : reason === "click-only"
+              ? // i18n-exempt: served only to a call's voice, which says it in its own words
+                "This choice stays the captain's own click on the screen, even after a spoken yes."
+              : reason === "nothing-ticked"
+                ? "Tick at least one check to accept it, or choose another option."
+                : reason === "action-changed"
+                  ? "This action changed or still waits for other work. Read its current card before confirming."
+                  : reason === "undeclared"
+                    ? "This choice is not offered on this card. Choose one of its available options."
+                    : reason === "task-closed"
+                      ? "This choice is not available. Its task is no longer open."
+                      : "This choice is not ready. Wait for the card to return.",
     );
   }
 }
@@ -549,26 +553,32 @@ export class CardActions {
     // An approval of another pull request than the one whose approval
     // stands waits its turn, and the host runs it then (INF-2746).
     let queued = false;
+    const shown = associated?.delivery?.completionOffers?.find(
+      (offer) => offer.cardId === card.id && offer.offerId === card.offerId,
+    );
     const approve =
       captains &&
       card.taskId &&
       merge &&
-      (merge.review || this.merges.mergeModeFor(card.taskId) === "merge-pr")
+      (merge.review ||
+        this.merges.mergeModeFor(card.taskId) === "merge-pr" ||
+        isPinnedBatchOffer(associated?.delivery, shown))
         ? () => {
-            queued =
-              this.core.settling.approvals.authorizeMerge(
-                card.taskId as string,
-                {
-                  cardId: card.id,
-                  ...(card.lifecycleId ? { lifecycleId: card.lifecycleId } : {}),
-                  ...(card.offerId ? { offerId: card.offerId } : {}),
-                  actionId,
-                  ...interactionOf(submission),
-                },
-                merge.proceedWithOpen ?? false,
-                merge.review,
-                { after: merge.after },
-              ) === "queued";
+            const result = this.core.settling.approvals.authorizeMerge(
+              card.taskId as string,
+              {
+                cardId: card.id,
+                ...(card.lifecycleId ? { lifecycleId: card.lifecycleId } : {}),
+                ...(card.offerId ? { offerId: card.offerId } : {}),
+                actionId,
+                ...interactionOf(submission),
+              },
+              merge.proceedWithOpen ?? false,
+              merge.review,
+              { after: merge.after },
+            );
+            if (result === "refused-batch") throw new CardChoiceUnavailableError("batch-review");
+            queued = result === "queued";
           }
         : undefined;
     // A card for a step only the captain can do (docs/required-actions.md).

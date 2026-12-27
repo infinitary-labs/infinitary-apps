@@ -4,6 +4,7 @@ import { readyPresentation } from "@shared/changePresentation";
 import { currentCheckStatus } from "@shared/checkSnapshot";
 import type { FolderRefreshRefusal } from "@shared/folderRefresh";
 import { fixedHoldWords, overridePasses, softHoldWords } from "@shared/holds";
+import * as m from "@shared/i18n/messages.generated";
 import { englishOf, type SaidPart, said, saidPart } from "@shared/i18n/said";
 import type { MergeReview } from "@shared/mergeReview";
 import { MERGE_HOLD_REFUSAL } from "@shared/plainProblem";
@@ -1469,6 +1470,8 @@ export class SettleService {
         undefined,
         { after: open.after, fromWords: true },
       );
+      if (minted === "refused-batch")
+        return { ok: false, stop: "guidance", text: m.mergePinnedReviewRequired() };
       if (minted !== "standing") return undefined;
       this.host.cards.takeDown(card.id, "approved-by-captain-words");
     }

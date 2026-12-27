@@ -35,7 +35,7 @@ import {
   standingAuthorization,
   taskPull,
 } from "./mergeAuthorization";
-import { mergeCommitPin, reviewRespectsPin } from "./mergeCommitPin";
+import { isPinnedBatchOffer, reviewRespectsPin } from "./mergeCommitPin";
 import { approvalOwner } from "./mergeIssuerWords";
 import { retryAfter } from "./mergeWaits";
 import { publicationRepo } from "./publicationRepo";
@@ -299,7 +299,7 @@ export class KeptApproval {
       questionHead?: string;
       fromWords?: true;
     } = {},
-  ): "standing" | "queued" | undefined {
+  ): "standing" | "queued" | "refused-batch" | undefined {
     const record = this.host.tasks.get(taskId);
     if (!record || TaskService.isClosed(record)) return undefined;
     const now = this.host.now();
@@ -315,12 +315,13 @@ export class KeptApproval {
       reviewId,
       declared,
     );
-    if (minted && declared.fromWords && !reviewId) {
-      const offer = record.delivery?.completionOffers?.find(
-        (item) => item.cardId === approval.cardId && item.offerId === approval.offerId,
-      );
-      if (offer) recordCarefulApproval(this.host.tasks, record, offer, now);
-    }
+    const shown = record.delivery?.completionOffers?.find(
+      (item) => item.cardId === approval.cardId && item.offerId === approval.offerId,
+    );
+    // Unlike an ordinary one-shot merge, a refused batch offer cannot use the current change.
+    if (!minted && !reviewId && isPinnedBatchOffer(record.delivery, shown)) return "refused-batch";
+    if (minted && declared.fromWords && !reviewId && shown)
+      recordCarefulApproval(this.host.tasks, record, shown, now);
     // Who approved the merge, and with `beside` the approval it goes ahead beside (INF-2746).
     const approvedBy = (authorization: MergeAuthorization, beside?: MergeAuthorization) => {
       const head = authorization.approvedHead;
@@ -391,9 +392,7 @@ export class KeptApproval {
     // A click that approves no head asks again only for its own pull request.
     const clicked = reviewId
       ? record.delivery?.mergeReviews?.find((item) => item.id === reviewId)?.number
-      : (record.delivery?.completionOffers?.find(
-          (offer) => offer.cardId === approval.cardId && offer.offerId === approval.offerId,
-        )?.prNumber ?? currentChange(record.delivery, record.branch).number);
+      : (shown?.prNumber ?? currentChange(record.delivery, record.branch).number);
     if (standing && (clicked === undefined || clicked === standing.target.prNumber)) {
       this.endAuthorization(
         taskId,
@@ -687,18 +686,7 @@ export class KeptApproval {
         !reviewRespectsPin(record.delivery, pinned))
     )
       return undefined;
-    if (
-      !review &&
-      !pinned &&
-      baseline.prNumber !== undefined &&
-      mergeCommitPin(record.delivery, {
-        host: offer.host,
-        owner: offer.owner,
-        name: offer.name,
-        number: baseline.prNumber,
-      })
-    )
-      return undefined;
+    if (!review && !pinned && isPinnedBatchOffer(record.delivery, shown)) return undefined;
     const boundReview = review ?? pinned ?? (pull?.review?.repoId ? pull.review : undefined);
     return {
       version: 1,

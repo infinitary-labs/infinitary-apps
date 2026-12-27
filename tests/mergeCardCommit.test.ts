@@ -248,7 +248,7 @@ describe("the merge card for a repository-managed release batch", () => {
           )
         : service.checkTool.checkForCrew(id, input);
     const shown = () => crew.cards().find((entry) => entry.id === `card-${id}-release-batch`);
-    const emit = async (route: "named" | "story" | "current") => {
+    const emit = async (route: "named" | "story" | "current", asksFirst = true) => {
       const review = crew.tasks.get(id)?.delivery?.checkTarget;
       if (!review) throw new Error("The batch was not checked");
       const offer = `<p>Merge batch 12${review.mergeCommit ? " with a merge commit" : ""} at <code>${HEAD}</code>.</p>`;
@@ -311,7 +311,7 @@ describe("the merge card for a repository-managed release batch", () => {
             effect: {
               kind: "merge",
               after: "continue",
-              asksFirst: "Approve this release batch",
+              ...(asksFirst ? { asksFirst: "Approve this release batch" } : {}),
               ...(route === "named" ? { review: review.id } : {}),
             },
           },
@@ -321,8 +321,8 @@ describe("the merge card for a repository-managed release batch", () => {
         expect(shown()?.actions.some((action) => action.id === "merge")).toBe(true),
       );
     };
-    const card = async (route: "named" | "story" | "current") => {
-      await emit(route);
+    const card = async (route: "named" | "story" | "current", asksFirst = true) => {
+      await emit(route, asksFirst);
       return readyCard();
     };
     const readyCard = async () => {
@@ -338,6 +338,11 @@ describe("the merge card for a repository-managed release batch", () => {
       readyCard,
       record: () => crew.tasks.get(id),
       supervisor: crew.supervisor,
+      setAutonomy(autonomy: boolean) {
+        const before = crew.tasks.policiesOf(crew.tasks.get(id));
+        crew.tasks.updateFields(id, { policies: { autonomy } }, "firstmate");
+        return crew.supervisor.policiesChanged(id, { autonomy }, before);
+      },
     };
   }
 
@@ -414,12 +419,48 @@ describe("the merge card for a repository-managed release batch", () => {
         "Offer only a merge commit",
       );
       const settle = vi.spyOn(crew.supervisor.settling.settle, "reportCardSettle");
-      const requested = vi.spyOn(crew.supervisor.settling.kept, "requestMerge");
-      click();
-      await (settle.mock.results[0]?.value ?? requested.mock.results[0]?.value);
+      expect(click).toThrow("required merge commit");
       expect(batch.sent).toEqual([]);
-      expect(requested).not.toHaveBeenCalled();
-      expect((await settle.mock.results[0]?.value)?.ok).toBe(false);
+      expect(settle).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(["captain", "automatic"] as const)(
+    "does not fall through to a different ready request from a stale %s batch card",
+    async (actor) => {
+      const batch = await onBatch();
+      const crew = await onCard(batch);
+      crew.setAutonomy(false);
+      await crew.check({ pull: PULL });
+      const click = await crew.card("current", false);
+      await crew.check({ pull: PULL, mergeCommit: HEAD });
+      const other = PULL + 1;
+      batch.stub.serveNumbered({
+        number: other,
+        branch: "maintenance/meter-export",
+        title: "Repair the meter export",
+        headSha: LATER,
+      });
+      expect(await crew.check({ pull: other })).toContain("Merge review mr");
+      expect(crew.record()?.delivery?.checkTarget?.number).toBe(other);
+      expect(crew.record()?.delivery?.ci).toBe("green");
+      const settle = vi.spyOn(crew.supervisor.settling.settle, "reportCardSettle");
+      let refused: unknown;
+      try {
+        if (actor === "captain") click();
+        else crew.setAutonomy(true);
+      } catch (error) {
+        refused = error;
+      }
+      await settle.mock.results[0]?.value;
+      expect(batch.sent).toEqual([]);
+      expect(settle).not.toHaveBeenCalled();
+      expect(crew.shown()?.actions.some((action) => action.id === "merge")).toBe(true);
+      if (actor === "captain")
+        expect(refused).toMatchObject({
+          message: expect.stringContaining("required merge commit"),
+        });
+      else expect(refused).toBeUndefined();
     },
   );
 

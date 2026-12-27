@@ -8,6 +8,7 @@ import { TaskService } from "../tasks/taskService";
 import type { CrewmateCardsHost } from "./crewmateCards";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import { currentHandoff, mergeHandoff } from "./draftHandoff";
+import { isPinnedBatchOffer } from "./mergeCommitPin";
 import { pendingMergeLine } from "./settleWords";
 
 /** The one merge a card's actions declare, if any (INF-2744). */
@@ -128,7 +129,13 @@ export class CrewmateCardMerges {
         });
       return true;
     };
-    if (!merge.review && this.host.mergeModeFor(taskId) === "land") return mergeNow("land");
+    if (!merge.review && this.host.mergeModeFor(taskId) === "land") {
+      const delivery = this.options.tasks.get(taskId)?.delivery;
+      const offer = delivery?.completionOffers?.find(
+        (item) => item.cardId === cardId && item.offerId === shown.offerId,
+      );
+      return !isPinnedBatchOffer(delivery, offer) && mergeNow("land");
+    }
     const kept = this.host.settling.approvals.authorizeMerge(
       taskId,
       {
@@ -141,6 +148,7 @@ export class CrewmateCardMerges {
       merge.review,
       { after: merge.after, issuer: direction ? "direction" : "autonomy", direction, questionHead },
     );
+    if (kept === "refused-batch") return false;
     if (kept || merge.review) return kept !== undefined;
     // A change the app keeps no approval for - no project's host with
     // checks, such as a plain Git host - merges now, through the same

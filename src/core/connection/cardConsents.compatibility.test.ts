@@ -1,46 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { legacyCardSnapshot } from "./cardCompatibility";
-import { withoutUnreadActions } from "./taskAllow";
 
 describe("issue 958 approval metadata on compatible cards", () => {
-  it("drops approval entries when a reader cannot see the matching action", () => {
+  it("omits the field for an older strict reader", () => {
     const card = {
       id: "card-consent",
-      actions: [
-        {
-          id: "allow-task",
-          label: "Allow for this task",
-          effect: { kind: "request_write", integration: "task" },
-        },
-        { id: "decline", label: "Not now" },
-      ],
+      actions: [{ id: "yes", label: "Run the check" }],
       consents: [
-        {
-          kind: "allowance",
-          action: "allow-task",
-          covers: "Run the check",
-          runsOneStoppedCall: false,
-        },
-      ],
-    };
-    const old = withoutUnreadActions(card, { taskAllow: false, keepGoing: true }) as typeof card;
-    expect(old.actions.map((action) => action.id)).toEqual(["decline"]);
-    expect(old.consents).toEqual([]);
-  });
-
-  it("omits the new field for old strict readers and filters removed restart actions", () => {
-    const card = {
-      id: "card-restart",
-      actions: [
-        { id: "restart", label: "Restart", effect: { kind: "host", op: "restart-fseventsd" } },
-      ],
-      consents: [
-        {
-          kind: "allowance",
-          action: "restart",
-          covers: "Restart the service",
-          runsOneStoppedCall: false,
-        },
+        { kind: "allowance", action: "yes", covers: "Run the check", runsOneStoppedCall: false },
       ],
     };
     const reads = {
@@ -58,8 +25,7 @@ describe("issue 958 approval metadata on compatible cards", () => {
     };
     const [old] = legacyCardSnapshot([card], reads) as (typeof card)[];
     expect(old).not.toHaveProperty("consents");
-    const [newer] = legacyCardSnapshot([card], { ...reads, consents: true }) as (typeof card)[];
-    expect(newer?.actions).toEqual([]);
-    expect(newer?.consents).toEqual([]);
+    const [current] = legacyCardSnapshot([card], { ...reads, consents: true }) as (typeof card)[];
+    expect(current?.consents).toEqual(card.consents);
   });
 });

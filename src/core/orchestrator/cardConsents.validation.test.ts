@@ -99,13 +99,15 @@ describe("issue 958 recorded scopes", () => {
       {
         kind: "effect",
         action: "approve",
-        covers: JSON.stringify({ scenario, request: effect }),
+        covers:
+          "Version: aaaaaaa\nScenario: Run the check\nAction: Create a test record\nDestination: A test service\nWho can see it: The reviewer\nPurpose: Check the fix\nLasting effects: A test record\nCleanup: Remove it\nAccess: A test account",
         runsOneStoppedCall: false,
       },
       {
         kind: "gap",
         action: "approve",
-        covers: JSON.stringify({ scenario, request: gap }),
+        covers:
+          "Check: Run the check\nVersion: aaaaaaa\nMissing: A device\nWhy it cannot run: No device is available\nTried instead: Use a simulator: The device behavior is not covered\nWays to close it: Provide a device",
         runsOneStoppedCall: false,
       },
     ]);

@@ -329,26 +329,21 @@ export function withoutUnreadActions(value: unknown, reads: ActionReads): unknow
     reads.settingPress === false && Array.isArray(actions) && actions.some(isSettingPressAction);
   const giveLeft =
     reads.secretGive === false && Array.isArray(actions) && actions.some(givesSecret);
-  const keptActions = Array.isArray(actions)
-    ? actions.filter((action) => !unread(action, reads))
-    : undefined;
   const entries = Object.entries(value).map(([key, entry]) => [
     key,
-    key === "actions" && keptActions
-      ? keptActions.map((action) =>
-          withoutUnreadActions(stripDeclineOfferEffect(action, reads), reads),
-        )
-      : key === "consents" && Array.isArray(entry) && keptActions
-        ? entry.filter((consent) => keptActions.some((action) => action?.id === consent?.action))
-        : key === "body" && bringLeft && typeof entry === "string"
-          ? entry.replace(SECRET_BRING_ELSEWHERE_HIDDEN, SECRET_BRING_ELSEWHERE_SHOWN)
-          : key === "body" && pressLeft && typeof entry === "string"
-            ? `${entry}${saidMark(said("devicesPressElsewhere"), "p")}`
-            : key === "body" && giveLeft && typeof entry === "string"
-              ? entry
-                  .replace(SECRET_GIVE_ASKS_SHOWN, SECRET_GIVE_ASKS_HIDDEN)
-                  .replace(SECRET_GIVE_NO_ALLOW_HIDDEN, SECRET_GIVE_NO_ALLOW_SHOWN)
-              : withoutUnreadActions(entry, reads),
+    key === "actions" && Array.isArray(entry)
+      ? entry
+          .filter((action) => !unread(action, reads))
+          .map((action) => withoutUnreadActions(stripDeclineOfferEffect(action, reads), reads))
+      : key === "body" && bringLeft && typeof entry === "string"
+        ? entry.replace(SECRET_BRING_ELSEWHERE_HIDDEN, SECRET_BRING_ELSEWHERE_SHOWN)
+        : key === "body" && pressLeft && typeof entry === "string"
+          ? `${entry}${saidMark(said("devicesPressElsewhere"), "p")}`
+          : key === "body" && giveLeft && typeof entry === "string"
+            ? entry
+                .replace(SECRET_GIVE_ASKS_SHOWN, SECRET_GIVE_ASKS_HIDDEN)
+                .replace(SECRET_GIVE_NO_ALLOW_HIDDEN, SECRET_GIVE_NO_ALLOW_SHOWN)
+            : withoutUnreadActions(entry, reads),
   ]);
   return Object.fromEntries(entries);
 }

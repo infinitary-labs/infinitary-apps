@@ -68,6 +68,13 @@ describe("issue 958 card approval metadata", () => {
     ]);
     expect(cardOfferConsents({ ...card, offerId: "offer-3" }, delivery)).toEqual([]);
     expect(cardOfferConsents({ ...card, actions: [] }, delivery)).toEqual([]);
+    const oldAllowance = {
+      mode: "local-only" as const,
+      allowanceOffers: [
+        { card: "check", offer: "offer-1", action: "yes", covers: "Run the earlier check" },
+      ],
+    };
+    expect(cardOfferConsents(card, oldAllowance)).toEqual([]);
   });
   it("publishes the marked yes on the shown offer and removes it on revision", async () => {
     const crewmate = fakeCrewmate();
@@ -109,11 +116,46 @@ describe("issue 958 card approval metadata", () => {
       body: "<p>The first approval no longer applies.</p>",
       actions,
     });
+    const held = h.supervisor.cards.ended.stack().find((card) => card.id === id);
+    expect(held?.offerId).toEqual(first?.offerId);
+    expect(held).not.toHaveProperty("consents");
     h.supervisor.cards.closeOut({ kind: "crewmate", taskId }, "idle");
     await tick();
     const revised = h.supervisor.cards.ended.stack().find((card) => card.id === id);
     expect(revised?.offerId).not.toEqual(first?.offerId);
     expect(revised?.consents).toEqual([]);
     expect(h.cards().find((card) => card.id === id)?.consents).toEqual([]);
+  });
+
+  it("removes approvals when the author ends a seen approval card", async () => {
+    const crewmate = fakeCrewmate();
+    const h = setup(crewmate);
+    const { taskId } = await h.supervisor.intake.commission({
+      title: "Check sign-in",
+      intent: intentOf("check sign-in"),
+    });
+    await tick();
+    await h.specs[0]?.onCard?.({
+      id: "approval",
+      title: "Run the check?",
+      body: "<p>The check uses the account.</p>",
+      actions: [
+        { id: "yes", label: "Run check", default: true },
+        { id: "no", label: "Not now" },
+      ],
+      allows: { action: "yes", covers: "Run the sign-in check" },
+    });
+    crewmate.finishPrompt();
+    await tick();
+    const card = h.supervisor.cards.ended
+      .stack()
+      .find((entry) => entry.id === `card-${taskId}-approval`);
+    if (!card?.offerId) throw new Error("Approval card was not shown");
+    expect(card.consents).toHaveLength(1);
+    h.supervisor.cards.seen(card.id, card.offerId);
+    await h.specs[0]?.onCloseCard?.({ cardId: card.id, reason: "The check was replaced." });
+    const ended = h.supervisor.cards.ended.stack().find((entry) => entry.id === card.id);
+    expect(ended?.actions).toEqual([]);
+    expect(ended?.consents).toEqual([]);
   });
 });

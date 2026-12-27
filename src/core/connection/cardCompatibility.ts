@@ -806,15 +806,7 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       ...card
     }) => ({
       ...card,
-      ...(reads.consents && Array.isArray(consents)
-        ? {
-            consents: consents.filter((consent) =>
-              withoutFseventsdAction(actions, unreadFseventsdOps(reads)).some(
-                (action: { id: string }) => action.id === consent.action,
-              ),
-            ),
-          }
-        : {}),
+      ...(reads.consents && consents !== undefined ? { consents } : {}),
       ...(reads.appNote && appNote !== undefined ? { appNote } : {}),
       ...(reads.modelEffort && modelEffort !== undefined ? { modelEffort } : {}),
       ...(asked !== undefined ? { asked: askedFor(asked, reads.askedReplied === true) } : {}),

@@ -1,5 +1,5 @@
 import type { Card } from "@shared/cards";
-import { checkYesCovers } from "@shared/liveValidation";
+import { checkYesCovers, validationScopeWords } from "@shared/liveValidation";
 import type { TaskRecord } from "../storage/taskRecords";
 
 export function cardOfferConsents(
@@ -34,7 +34,7 @@ export function cardOfferConsents(
         covers:
           item.request.kind === "check"
             ? checkYesCovers(item.scenario)
-            : JSON.stringify({ scenario: item.scenario, request: item.request }),
+            : validationScopeWords(item),
         runsOneStoppedCall: false,
       },
     ];

@@ -154,6 +154,7 @@ function endedView(card: Card): Card {
     ...rest,
     body: withoutPlanStepsPanel(withoutMergeClosesLine(rest.body)),
     actions: [],
+    consents: [],
     corner: endedCornerOf(),
     noteDone: endedCloseOf(),
     seen: true,

@@ -776,6 +776,52 @@ export function yesesAfterChecks(
     },
   ];
 }
+
+export function validationScopeRows(
+  permission: ValidationPermission,
+): [string, string | string[]][] {
+  const { request, scenario } = permission;
+  if (request.kind === "check")
+    return [
+      ["Check", scenario.action],
+      ["What it uses", scenario.resources ?? ""],
+      ["Cost of one run", scenario.cost ?? ""],
+    ];
+  if (request.kind === "gap")
+    return [
+      ["Check", scenario.action],
+      ["Version", request.head.slice(0, 7)],
+      ["Missing", request.missingCapability],
+      ["Why it cannot run", request.reason],
+      ["Tried instead", request.alternatives.map((item) => `${item.attempted}: ${item.result}`)],
+      ["Ways to close it", request.remedies],
+    ];
+  return [
+    ["Version", request.head.slice(0, 7)],
+    ["Scenario", scenario.action],
+    ["Action", request.action],
+    ["Destination", request.destination],
+    ["Who can see it", request.audience],
+    ["Purpose", request.purpose],
+    ["Lasting effects", request.lastingEffects],
+    ["Cleanup", request.cleanup],
+    ["Access", request.access],
+    ...(request.forgeWrite
+      ? [
+          [
+            "Exact request",
+            `${request.forgeWrite.host} ${request.forgeWrite.method} ${request.forgeWrite.path}\nBody SHA-256: ${request.forgeWrite.bodyDigest ?? "No body"}`,
+          ] as [string, string],
+        ]
+      : []),
+  ];
+}
+
+export function validationScopeWords(permission: ValidationPermission): string {
+  return validationScopeRows(permission)
+    .map(([name, value]) => `${name}: ${Array.isArray(value) ? value.join("; ") : value}`)
+    .join("\n");
+}
 /** Closed contradictions, not a judgment of whether the evidence proves the claim. */
 export function checkValidationRun(
   state: LiveValidation,

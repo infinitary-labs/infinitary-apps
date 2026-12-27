@@ -756,10 +756,14 @@ export class CardService {
         ...shown,
         ...(about ? { asked: about } : {}),
         ...cardHostMarks(this.host.tasks, shown),
-        consents: cardOfferConsents(
-          shown,
-          shown.taskId ? this.host.tasks.get(shown.taskId)?.delivery : undefined,
-        ),
+        ...(this.cards.get(shown.id)?.offerId === shown.offerId
+          ? {
+              consents: cardOfferConsents(
+                shown,
+                shown.taskId ? this.host.tasks.get(shown.taskId)?.delivery : undefined,
+              ),
+            }
+          : {}),
         ...(theirs ? { theirs } : {}),
       };
     });

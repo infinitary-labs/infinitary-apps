@@ -8,7 +8,6 @@ import { execFailure } from "./execFailure";
 import { addProgram, type MemorySize } from "./heldMemory";
 import { readProcTable } from "./linuxProcesses";
 import { addMacFootprints } from "./macFootprints";
-import { addMacGraphics } from "./macGraphics";
 import type { ProcessGroupOwner } from "./processRoots";
 import { SharedPass } from "./sharedPass";
 import { readWindowsProcesses } from "./windowsProcesses";
@@ -41,7 +40,7 @@ export type ProcessReading = {
   footprintBytes?: number;
   /**
    * On a Mac with an Apple chip, the time the graphics chip has spent on it
-   * (`addMacGraphics`); absent where the chip does not answer.
+   * (`ResourceSampler`); absent where the chip does not answer, and from every other reader.
    */
   graphicsMs?: number;
   /** A zombie retains its identity but cannot witness a living payload launch. */
@@ -359,7 +358,6 @@ async function psPass(): Promise<{ rows: ProcessReading[] | null; failed?: strin
     // i18n-exempt: a reading's cause, printed only by this repository's test runs
     if (!rows) return { rows, failed: "ps listed a table it could not read" };
     addMacFootprints(rows);
-    addMacGraphics(rows);
     return { rows };
   } catch (caught) {
     return {

@@ -25,6 +25,7 @@ import { registerFrameScheme } from "./frames/frameScheme";
 import { askNotification } from "./host/askNotification";
 import { createAxiProcessSpawner } from "./host/axiProcess";
 import { diskDiscovery } from "./host/diskDiscovery";
+import { createGraphicsProcessSpawner } from "./host/graphicsProcess";
 import { hostProbes } from "./host/hostProbes";
 import { createLocalDialProcessSpawner } from "./host/localDialProcess";
 import { keepServerUnpaused } from "./host/macPauseMark";
@@ -346,6 +347,9 @@ export function runWorkMode(args: readonly string[], mainDir: string): void {
     // A file the home copies from here is set aside in a process of its
     // own, so the copy never drops this process's locks (docs/files.md).
     diskDiscovery: diskDiscovery(join(mainDir, "diskVolumeProcess.js")),
+    ...(hostPlatform() === "darwin"
+      ? { graphicsProcess: createGraphicsProcessSpawner(join(mainDir, "graphicsProcess.js")) }
+      : {}),
     setAsideProcess: createSetAsideProcessSpawner(join(mainDir, "setAsideProcess.js")),
     ...(guardHost ? { silenceGuard: { ...guardHost, ready: app.whenReady() } } : {}),
     env: process.env,

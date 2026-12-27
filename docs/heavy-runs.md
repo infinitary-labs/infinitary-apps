@@ -568,11 +568,12 @@ since the driver counts a piece of work when it ends.
 The minute lives in memory, so a restart starts it again.
 
 Only a Mac with an Apple chip reads its graphics chip.
-`src/core/placed/macGraphics.ts` asks the system's driver entries through Koffi,
-starting no program:
+`src/core/placed/macGraphics.ts` asks the system's driver entries through Koffi in one lasting process of its own,
+so a fault there costs a reading and never the app ([helper/graphics-use.md](helper/graphics-use.md)).
+No reading starts a program:
 the chip's own `Device Utilization %` on `AGXAccelerator`,
 and each connection's `accumulatedGPUTime` with the process number of the program that opened it.
-The time goes on each program's row of the process table as `graphicsMs`.
+The time goes on each program's row of the resource sampler's own process table as `graphicsMs`.
 A program a run asks to draw for it from outside its own process group,
 such as a simulator or a separate model server,
 is not counted as the run's.
@@ -1033,8 +1034,14 @@ pauses and re-queues nothing;
 holds that a waiting run's answer does not change with a full chip,
 and holds a task's share and a panel's figure,
 absent where the chip does not answer.
-`src/core/placed/macGraphics.integration.test.ts` runs only on a Mac and reads the driver's entries beside `ioreg`,
+`src/core/placed/macGraphics.integration.test.ts` runs only on a Mac and reads the driver's entries,
+through the process that reads them,
+beside `ioreg`,
 which prints them.
+`src/core/placed/graphicsReader.integration.test.ts` ends that process in the middle of a read,
+and hangs it there,
+and holds that the process list still comes back without graphics figures;
+`src/core/placed/graphicsReader.bounded.test.ts` checks the reader's rules over every order of six things the process can do.
 `src/core/placed/heldMemory.test.ts` holds what a task's share, its words and a tied machine count.
 `src/core/placed/processResources.test.ts` exercises declared-group attribution, PID reuse and explicit nested roots using recorded process metadata.
 `src/core/placed/windowsProcesses.integration.test.ts` runs only on Windows,

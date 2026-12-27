@@ -64,9 +64,9 @@ import {
   withAutomatic,
 } from "../placed/fseventsdAutoRestart";
 import { fseventsdFixture, fseventsdSampler, readFseventsd } from "../placed/fseventsdReading";
+import { GraphicsReader } from "../placed/graphicsReader";
 import { type ProgramMemory, readLargestPrograms } from "../placed/largestPrograms";
 import { LoadLine } from "../placed/loadLine";
-import { readGraphicsBusy } from "../placed/macGraphics";
 import { placesDueOn, placesHeld, takesPlaces } from "../placed/movedPlaces";
 import type { PlacedSessions } from "../placed/placedSessions";
 import { physicalComputerId } from "../placed/placementFacts";
@@ -261,7 +261,10 @@ export type DevicesCrew = {
 export async function startHomeDevices(options: {
   /** This computer's own name (`ownComputerName`), which a name chosen for it in Devices replaces. */
   ownName: string;
-  host: Pick<HostCapabilities, "app" | "resourceMemory" | "someoneUsing" | "diskDiscovery">;
+  host: Pick<
+    HostCapabilities,
+    "app" | "resourceMemory" | "someoneUsing" | "diskDiscovery" | "graphicsProcess"
+  >;
   paths: Pick<
     AppPaths,
     "userData" | "devicesDir" | "phoneDoorDir" | "crewmatesDir" | "worktreesDir"
@@ -380,7 +383,7 @@ export async function startHomeDevices(options: {
             withAutomatic(readFseventsd, () => readAutoRestart(fseventsdHelperPath(host.app))),
           ),
     processes: readProcessPass,
-    graphics: readGraphicsBusy,
+    ...(host.graphicsProcess ? { graphics: new GraphicsReader(host.graphicsProcess) } : {}),
     disk: {
       pauses: diskPausesAt(paths.userData),
       discovery: host.diskDiscovery,

@@ -939,6 +939,12 @@ export type HostCapabilities = {
   readonly recordProcess?: HostChildSpawner;
   readonly diskDiscovery?: import("./placed/diskVolumes").DiskDiscovery;
   /**
+   * Starts the process that reads the graphics chip's use on a Mac
+   * (src/core/placed/graphicsProcess.ts): a fault in those reads ends the
+   * process that makes them. Absent, no reading carries graphics figures.
+   */
+  readonly graphicsProcess?: HostChildSpawner;
+  /**
    * This computer's own way to stay awake while its crew works (docs/helper.md,
    * "Staying awake while it works"); absent where nothing holds, as in a test.
    */

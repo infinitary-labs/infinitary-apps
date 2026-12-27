@@ -357938,6 +357938,672 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Waiting for “${task}” to finish what it is running.`;
   }
+  function validationScopeAccess() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الوصول`;
+      case "cs":
+        return `Přístup`;
+      case "de":
+        return `Zugriff`;
+      case "es":
+        return `Acceso`;
+      case "fr":
+        return `Accès`;
+      case "ja":
+        return `アクセス`;
+      case "ko":
+        return `접근`;
+      case "pl":
+        return `Dostęp`;
+      case "pt-BR":
+        return `Acesso`;
+      case "ru":
+        return `Доступ`;
+      case "vi":
+        return `Quyền truy cập`;
+      case "zh-Hans":
+        return `访问权限`;
+      case "zh-Hant":
+        return `存取權限`;
+      case "en-XA":
+        return `[Åççéšš ~~]`;
+      case "ar-XB":
+        return `‮Access‬`;
+    }
+    return `Access`;
+  }
+  function validationScopeAction() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإجراء`;
+      case "cs":
+        return `Akce`;
+      case "de":
+        return `Aktion`;
+      case "es":
+        return `Acción`;
+      case "fr":
+        return `Action`;
+      case "ja":
+        return `操作`;
+      case "ko":
+        return `동작`;
+      case "pl":
+        return `Działanie`;
+      case "pt-BR":
+        return `Ação`;
+      case "ru":
+        return `Действие`;
+      case "vi":
+        return `Hành động`;
+      case "zh-Hans":
+        return `操作`;
+      case "zh-Hant":
+        return `動作`;
+      case "en-XA":
+        return `[Åçţîöñ ~~]`;
+      case "ar-XB":
+        return `‮Action‬`;
+    }
+    return `Action`;
+  }
+  function validationScopeBodyHash(input) {
+    const digest = input.digest;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بصمة SHA-256 للنص: ${digest}`;
+      case "cs":
+        return `SHA-256 těla: ${digest}`;
+      case "de":
+        return `SHA-256 des Inhalts: ${digest}`;
+      case "es":
+        return `SHA-256 del cuerpo: ${digest}`;
+      case "fr":
+        return `SHA-256 du corps : ${digest}`;
+      case "ja":
+        return `本文のSHA-256: ${digest}`;
+      case "ko":
+        return `본문 SHA-256: ${digest}`;
+      case "pl":
+        return `SHA-256 treści: ${digest}`;
+      case "pt-BR":
+        return `SHA-256 do corpo: ${digest}`;
+      case "ru":
+        return `SHA-256 тела: ${digest}`;
+      case "vi":
+        return `SHA-256 của nội dung: ${digest}`;
+      case "zh-Hans":
+        return `正文 SHA-256：${digest}`;
+      case "zh-Hant":
+        return `本文 SHA-256：${digest}`;
+      case "en-XA":
+        return `[Ɓöðý ŠĤÅ-256: ${digest} ~~~~~]`;
+      case "ar-XB":
+        return `‮Body SHA-256: ‬${digest}`;
+    }
+    return `Body SHA-256: ${digest}`;
+  }
+  function validationScopeCheck() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحقق`;
+      case "cs":
+        return `Kontrola`;
+      case "de":
+        return `Prüfung`;
+      case "es":
+        return `Comprobación`;
+      case "fr":
+        return `Vérification`;
+      case "ja":
+        return `チェック`;
+      case "ko":
+        return `검사`;
+      case "pl":
+        return `Sprawdzenie`;
+      case "pt-BR":
+        return `Verificação`;
+      case "ru":
+        return `Проверка`;
+      case "vi":
+        return `Kiểm tra`;
+      case "zh-Hans":
+        return `检查`;
+      case "zh-Hant":
+        return `檢查`;
+      case "en-XA":
+        return `[Çĥéçķ ~~]`;
+      case "ar-XB":
+        return `‮Check‬`;
+    }
+    return `Check`;
+  }
+  function validationScopeCleanup() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التنظيف`;
+      case "cs":
+        return `Úklid`;
+      case "de":
+        return `Bereinigung`;
+      case "es":
+        return `Limpieza`;
+      case "fr":
+        return `Nettoyage`;
+      case "ja":
+        return `後片付け`;
+      case "ko":
+        return `정리`;
+      case "pl":
+        return `Porządkowanie`;
+      case "pt-BR":
+        return `Limpeza`;
+      case "ru":
+        return `Очистка`;
+      case "vi":
+        return `Dọn dẹp`;
+      case "zh-Hans":
+        return `清理`;
+      case "zh-Hant":
+        return `清理`;
+      case "en-XA":
+        return `[Çļéáñûþ ~~~]`;
+      case "ar-XB":
+        return `‮Cleanup‬`;
+    }
+    return `Cleanup`;
+  }
+  function validationScopeCost() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تكلفة تشغيل واحد`;
+      case "cs":
+        return `Cena jednoho spuštění`;
+      case "de":
+        return `Kosten eines Durchlaufs`;
+      case "es":
+        return `Coste de una ejecución`;
+      case "fr":
+        return `Coût d’une exécution`;
+      case "ja":
+        return `1回の実行にかかる費用`;
+      case "ko":
+        return `한 번 실행할 때의 비용`;
+      case "pl":
+        return `Koszt jednego uruchomienia`;
+      case "pt-BR":
+        return `Custo de uma execução`;
+      case "ru":
+        return `Стоимость одного запуска`;
+      case "vi":
+        return `Chi phí mỗi lần chạy`;
+      case "zh-Hans":
+        return `每次运行的费用`;
+      case "zh-Hant":
+        return `每次執行的費用`;
+      case "en-XA":
+        return `[Çöšţ öƒ öñé ŕûñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Cost of one run‬`;
+    }
+    return `Cost of one run`;
+  }
+  function validationScopeDestination() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الوجهة`;
+      case "cs":
+        return `Cíl`;
+      case "de":
+        return `Ziel`;
+      case "es":
+        return `Destino`;
+      case "fr":
+        return `Destination`;
+      case "ja":
+        return `送信先`;
+      case "ko":
+        return `대상`;
+      case "pl":
+        return `Miejsce docelowe`;
+      case "pt-BR":
+        return `Destino`;
+      case "ru":
+        return `Назначение`;
+      case "vi":
+        return `Đích đến`;
+      case "zh-Hans":
+        return `目标位置`;
+      case "zh-Hant":
+        return `目標位置`;
+      case "en-XA":
+        return `[Ðéšţîñáţîöñ ~~~~]`;
+      case "ar-XB":
+        return `‮Destination‬`;
+    }
+    return `Destination`;
+  }
+  function validationScopeExactRequest() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الطلب الدقيق`;
+      case "cs":
+        return `Přesný požadavek`;
+      case "de":
+        return `Genaue Anfrage`;
+      case "es":
+        return `Solicitud exacta`;
+      case "fr":
+        return `Requête exacte`;
+      case "ja":
+        return `正確なリクエスト`;
+      case "ko":
+        return `정확한 요청`;
+      case "pl":
+        return `Dokładne żądanie`;
+      case "pt-BR":
+        return `Solicitação exata`;
+      case "ru":
+        return `Точный запрос`;
+      case "vi":
+        return `Yêu cầu chính xác`;
+      case "zh-Hans":
+        return `确切请求`;
+      case "zh-Hant":
+        return `確切請求`;
+      case "en-XA":
+        return `[Éẋáçţ ŕéǫûéšţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Exact request‬`;
+    }
+    return `Exact request`;
+  }
+  function validationScopeLastingEffects() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الآثار الباقية`;
+      case "cs":
+        return `Trvalé dopady`;
+      case "de":
+        return `Bleibende Auswirkungen`;
+      case "es":
+        return `Efectos duraderos`;
+      case "fr":
+        return `Effets durables`;
+      case "ja":
+        return `残る影響`;
+      case "ko":
+        return `남는 영향`;
+      case "pl":
+        return `Trwałe skutki`;
+      case "pt-BR":
+        return `Efeitos duradouros`;
+      case "ru":
+        return `Сохраняющиеся последствия`;
+      case "vi":
+        return `Ảnh hưởng còn lại`;
+      case "zh-Hans":
+        return `持久影响`;
+      case "zh-Hant":
+        return `持續影響`;
+      case "en-XA":
+        return `[Ļášţîñĝ éƒƒéçţš ~~~~~]`;
+      case "ar-XB":
+        return `‮Lasting effects‬`;
+    }
+    return `Lasting effects`;
+  }
+  function validationScopeMissing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المفقود`;
+      case "cs":
+        return `Chybí`;
+      case "de":
+        return `Fehlt`;
+      case "es":
+        return `Falta`;
+      case "fr":
+        return `Élément manquant`;
+      case "ja":
+        return `不足しているもの`;
+      case "ko":
+        return `없는 것`;
+      case "pl":
+        return `Brakuje`;
+      case "pt-BR":
+        return `O que falta`;
+      case "ru":
+        return `Отсутствует`;
+      case "vi":
+        return `Còn thiếu`;
+      case "zh-Hans":
+        return `缺少的内容`;
+      case "zh-Hant":
+        return `缺少的內容`;
+      case "en-XA":
+        return `[Ṁîššîñĝ ~~~]`;
+      case "ar-XB":
+        return `‮Missing‬`;
+    }
+    return `Missing`;
+  }
+  function validationScopeNoBody() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد نص`;
+      case "cs":
+        return `Bez těla`;
+      case "de":
+        return `Kein Inhalt`;
+      case "es":
+        return `Sin cuerpo`;
+      case "fr":
+        return `Sans corps`;
+      case "ja":
+        return `本文なし`;
+      case "ko":
+        return `본문 없음`;
+      case "pl":
+        return `Bez treści`;
+      case "pt-BR":
+        return `Sem corpo`;
+      case "ru":
+        return `Без тела`;
+      case "vi":
+        return `Không có nội dung`;
+      case "zh-Hans":
+        return `无正文`;
+      case "zh-Hant":
+        return `沒有本文`;
+      case "en-XA":
+        return `[Ñö ƀöðý ~~~]`;
+      case "ar-XB":
+        return `‮No body‬`;
+    }
+    return `No body`;
+  }
+  function validationScopePurpose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الغرض`;
+      case "cs":
+        return `Účel`;
+      case "de":
+        return `Zweck`;
+      case "es":
+        return `Propósito`;
+      case "fr":
+        return `Objectif`;
+      case "ja":
+        return `目的`;
+      case "ko":
+        return `목적`;
+      case "pl":
+        return `Cel`;
+      case "pt-BR":
+        return `Objetivo`;
+      case "ru":
+        return `Цель`;
+      case "vi":
+        return `Mục đích`;
+      case "zh-Hans":
+        return `目的`;
+      case "zh-Hant":
+        return `目的`;
+      case "en-XA":
+        return `[Þûŕþöšé ~~~]`;
+      case "ar-XB":
+        return `‮Purpose‬`;
+    }
+    return `Purpose`;
+  }
+  function validationScopeScenario() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `السيناريو`;
+      case "cs":
+        return `Scénář`;
+      case "de":
+        return `Szenario`;
+      case "es":
+        return `Escenario`;
+      case "fr":
+        return `Scénario`;
+      case "ja":
+        return `シナリオ`;
+      case "ko":
+        return `시나리오`;
+      case "pl":
+        return `Scenariusz`;
+      case "pt-BR":
+        return `Cenário`;
+      case "ru":
+        return `Сценарий`;
+      case "vi":
+        return `Tình huống`;
+      case "zh-Hans":
+        return `场景`;
+      case "zh-Hant":
+        return `情境`;
+      case "en-XA":
+        return `[Šçéñáŕîö ~~~]`;
+      case "ar-XB":
+        return `‮Scenario‬`;
+    }
+    return `Scenario`;
+  }
+  function validationScopeTriedInstead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `البدائل المجربة`;
+      case "cs":
+        return `Vyzkoušené alternativy`;
+      case "de":
+        return `Stattdessen versucht`;
+      case "es":
+        return `Alternativas probadas`;
+      case "fr":
+        return `Solutions essayées`;
+      case "ja":
+        return `代わりに試したこと`;
+      case "ko":
+        return `대신 시도한 방법`;
+      case "pl":
+        return `Wypróbowane alternatywy`;
+      case "pt-BR":
+        return `Alternativas tentadas`;
+      case "ru":
+        return `Что пробовали вместо этого`;
+      case "vi":
+        return `Cách đã thử thay thế`;
+      case "zh-Hans":
+        return `尝试过的替代方法`;
+      case "zh-Hant":
+        return `嘗試過的替代方法`;
+      case "en-XA":
+        return `[Ţŕîéð îñšţéáð ~~~~~]`;
+      case "ar-XB":
+        return `‮Tried instead‬`;
+    }
+    return `Tried instead`;
+  }
+  function validationScopeVersion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإصدار`;
+      case "cs":
+        return `Verze`;
+      case "de":
+        return `Version`;
+      case "es":
+        return `Versión`;
+      case "fr":
+        return `Version`;
+      case "ja":
+        return `バージョン`;
+      case "ko":
+        return `버전`;
+      case "pl":
+        return `Wersja`;
+      case "pt-BR":
+        return `Versão`;
+      case "ru":
+        return `Версия`;
+      case "vi":
+        return `Phiên bản`;
+      case "zh-Hans":
+        return `版本`;
+      case "zh-Hant":
+        return `版本`;
+      case "en-XA":
+        return `[Ṽéŕšîöñ ~~~]`;
+      case "ar-XB":
+        return `‮Version‬`;
+    }
+    return `Version`;
+  }
+  function validationScopeWaysToClose() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `طرق الحل`;
+      case "cs":
+        return `Možnosti řešení`;
+      case "de":
+        return `Möglichkeiten zur Behebung`;
+      case "es":
+        return `Formas de resolverlo`;
+      case "fr":
+        return `Moyens de le résoudre`;
+      case "ja":
+        return `解消する方法`;
+      case "ko":
+        return `해결 방법`;
+      case "pl":
+        return `Sposoby rozwiązania`;
+      case "pt-BR":
+        return `Formas de resolver`;
+      case "ru":
+        return `Способы устранения`;
+      case "vi":
+        return `Cách khắc phục`;
+      case "zh-Hans":
+        return `解决方法`;
+      case "zh-Hant":
+        return `解決方法`;
+      case "en-XA":
+        return `[Ŵáýš ţö çļöšé îţ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Ways to close it‬`;
+    }
+    return `Ways to close it`;
+  }
+  function validationScopeWhatUses() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `ما يستخدمه`;
+      case "cs":
+        return `Co používá`;
+      case "de":
+        return `Verwendete Ressourcen`;
+      case "es":
+        return `Qué utiliza`;
+      case "fr":
+        return `Ressources utilisées`;
+      case "ja":
+        return `使用するもの`;
+      case "ko":
+        return `사용하는 것`;
+      case "pl":
+        return `Co wykorzystuje`;
+      case "pt-BR":
+        return `O que usa`;
+      case "ru":
+        return `Что используется`;
+      case "vi":
+        return `Tài nguyên sử dụng`;
+      case "zh-Hans":
+        return `使用的资源`;
+      case "zh-Hant":
+        return `使用的資源`;
+      case "en-XA":
+        return `[Ŵĥáţ îţ ûšéš ~~~~]`;
+      case "ar-XB":
+        return `‮What it uses‬`;
+    }
+    return `What it uses`;
+  }
+  function validationScopeWhoCanSee() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من يمكنه رؤيته`;
+      case "cs":
+        return `Kdo to uvidí`;
+      case "de":
+        return `Wer es sehen kann`;
+      case "es":
+        return `Quién puede verlo`;
+      case "fr":
+        return `Qui peut le voir`;
+      case "ja":
+        return `閲覧できる人`;
+      case "ko":
+        return `볼 수 있는 사람`;
+      case "pl":
+        return `Kto może zobaczyć`;
+      case "pt-BR":
+        return `Quem pode ver`;
+      case "ru":
+        return `Кто может видеть`;
+      case "vi":
+        return `Ai có thể xem`;
+      case "zh-Hans":
+        return `可见人员`;
+      case "zh-Hant":
+        return `可見人員`;
+      case "en-XA":
+        return `[Ŵĥö çáñ šéé îţ ~~~~~]`;
+      case "ar-XB":
+        return `‮Who can see it‬`;
+    }
+    return `Who can see it`;
+  }
+  function validationScopeWhyCannotRun() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سبب تعذر تشغيله`;
+      case "cs":
+        return `Proč nelze spustit`;
+      case "de":
+        return `Warum sie nicht ausgeführt werden kann`;
+      case "es":
+        return `Por qué no puede ejecutarse`;
+      case "fr":
+        return `Pourquoi elle ne peut pas être exécutée`;
+      case "ja":
+        return `実行できない理由`;
+      case "ko":
+        return `실행할 수 없는 이유`;
+      case "pl":
+        return `Dlaczego nie można uruchomić`;
+      case "pt-BR":
+        return `Por que não pode ser executada`;
+      case "ru":
+        return `Почему нельзя запустить`;
+      case "vi":
+        return `Lý do không thể chạy`;
+      case "zh-Hans":
+        return `无法运行的原因`;
+      case "zh-Hant":
+        return `無法執行的原因`;
+      case "en-XA":
+        return `[Ŵĥý îţ çáññöţ ŕûñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Why it cannot run‬`;
+    }
+    return `Why it cannot run`;
+  }
   function viewBrowserAddressUpdateThere(input) {
     const mac = input.mac;
     switch (currentLanguage()) {
@@ -372219,6 +372885,25 @@ var PhoneCardCatalog = (function(exports) {
     updateWorkSaving,
     updateWorkUpdating,
     updateWorkWaitingFor,
+    validationScopeAccess,
+    validationScopeAction,
+    validationScopeBodyHash,
+    validationScopeCheck,
+    validationScopeCleanup,
+    validationScopeCost,
+    validationScopeDestination,
+    validationScopeExactRequest,
+    validationScopeLastingEffects,
+    validationScopeMissing,
+    validationScopeNoBody,
+    validationScopePurpose,
+    validationScopeScenario,
+    validationScopeTriedInstead,
+    validationScopeVersion,
+    validationScopeWaysToClose,
+    validationScopeWhatUses,
+    validationScopeWhoCanSee,
+    validationScopeWhyCannotRun,
     viewBrowserAddressUpdateThere,
     viewBrowserHttpUpdateThere,
     viewControlOnAgain,
@@ -381675,6 +382360,25 @@ var PhoneCardCatalog = (function(exports) {
     "updateWorkSaving": [],
     "updateWorkUpdating": [],
     "updateWorkWaitingFor": ["task"],
+    "validationScopeAccess": [],
+    "validationScopeAction": [],
+    "validationScopeBodyHash": ["digest"],
+    "validationScopeCheck": [],
+    "validationScopeCleanup": [],
+    "validationScopeCost": [],
+    "validationScopeDestination": [],
+    "validationScopeExactRequest": [],
+    "validationScopeLastingEffects": [],
+    "validationScopeMissing": [],
+    "validationScopeNoBody": [],
+    "validationScopePurpose": [],
+    "validationScopeScenario": [],
+    "validationScopeTriedInstead": [],
+    "validationScopeVersion": [],
+    "validationScopeWaysToClose": [],
+    "validationScopeWhatUses": [],
+    "validationScopeWhoCanSee": [],
+    "validationScopeWhyCannotRun": [],
     "viewBrowserAddressUpdateThere": ["mac"],
     "viewBrowserHttpUpdateThere": ["mac"],
     "viewControlOnAgain": ["name"],
@@ -391136,6 +391840,25 @@ var PhoneCardCatalog = (function(exports) {
     updateWorkSaving,
     updateWorkUpdating,
     updateWorkWaitingFor,
+    validationScopeAccess,
+    validationScopeAction,
+    validationScopeBodyHash,
+    validationScopeCheck,
+    validationScopeCleanup,
+    validationScopeCost,
+    validationScopeDestination,
+    validationScopeExactRequest,
+    validationScopeLastingEffects,
+    validationScopeMissing,
+    validationScopeNoBody,
+    validationScopePurpose,
+    validationScopeScenario,
+    validationScopeTriedInstead,
+    validationScopeVersion,
+    validationScopeWaysToClose,
+    validationScopeWhatUses,
+    validationScopeWhoCanSee,
+    validationScopeWhyCannotRun,
     viewBrowserAddressUpdateThere,
     viewBrowserHttpUpdateThere,
     viewControlOnAgain,

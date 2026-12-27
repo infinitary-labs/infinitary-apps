@@ -8001,6 +8001,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     /** The crew's after-merge steps its saved story declared (INF-2796), drawn beside the merge. */
     afterMerge: afterMergeShownListSchema.optional(),
     actions: array(cardActionSchema),
+    consents: array(
+      object({
+        kind: _enum(["allowance", "check", "effect", "gap"]),
+        action: string(),
+        covers: string(),
+        runsOneStoppedCall: boolean()
+      })
+    ).optional(),
     status: _enum(["streaming", "ready"]),
     createdAt: number$1(),
     /**

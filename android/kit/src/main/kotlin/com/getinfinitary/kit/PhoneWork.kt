@@ -253,8 +253,9 @@ data class PhoneTask(
         companion object {
             /**
              * A wait the Mac saved with its fact reads in the phone's language, with when it began (the Mac's
-             * `queueWaitOf`); an older wait, or one this catalog cannot word, keeps the line the Mac wrote. A wait for a
-             * set time says that time alone (`starts`), never when the wait began.
+             * `queueWaitOf`); an older wait, or one this catalog cannot word, keeps the line the Mac wrote. When it began
+             * keeps its date on the day itself, as the Mac's line does, so the phone and the desktop read alike. A wait
+             * for a set time says that time alone (`starts`), never when the wait began.
              */
             fun read(value: JsonElement): QueueWait {
                 val f = PhoneFields.of(value)
@@ -269,7 +270,7 @@ data class PhoneTask(
             internal fun worded(line: String, said: PhoneSaid?, since: Double?): String {
                 val wait = said?.let(PhoneWords::word) ?: return line
                 if (since == null) return PhoneMessages.taskQueueWaitSinceUnrecorded(wait = wait)
-                return PhoneMessages.taskQueueWaitSince(since = PhoneFormats.since(since), wait = wait)
+                return PhoneMessages.taskQueueWaitSince(since = PhoneFormats.monthDayTime(since), wait = wait)
             }
         }
     }

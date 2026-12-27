@@ -10098,19 +10098,39 @@ taskPostureSettlement
 taskPostureTimedWait		
 taskPostureUnobserved		
 taskPostureWaitingFor	who	
+taskQueueWaitComputer		
 taskQueueWaitCouldNotStartAlso	reason,wait	
 taskQueueWaitCouldNotStartRetries	reason	
 taskQueueWaitCouldNotStartRetriesAlso	reason,wait	
+taskQueueWaitDecision		
 taskQueueWaitEvent	event	
 taskQueueWaitFilingUnread		
 taskQueueWaitFilingYours		
+taskQueueWaitFirstmateGo		
+taskQueueWaitLevelHigh		
+taskQueueWaitLevelHighAllowance		
+taskQueueWaitLevelHighPictures		
+taskQueueWaitLevelLow		
+taskQueueWaitLevelLowAllowance		
+taskQueueWaitLevelLowPictures		
+taskQueueWaitLevelMedium		
+taskQueueWaitLevelMediumAllowance		
+taskQueueWaitLevelMediumPictures		
+taskQueueWaitLevelPremium		
+taskQueueWaitLevelPremiumAllowance		
+taskQueueWaitLevelPremiumPictures		
+taskQueueWaitParts		
+taskQueueWaitPlanAllowance		
 taskQueueWaitPlanParts		
+taskQueueWaitProviderAllowance	provider	
 taskQueueWaitSince	since,wait	
 taskQueueWaitSinceUnrecorded	wait	
+taskQueueWaitStartTime		
 taskQueueWaitStarts	time	
 taskQueueWaitTag	tasks	
 taskQueueWaitTagApart	apart,project	
 taskQueueWaitTagApartIn	project,tasks	
+taskQueueWaitTasks	tasks	
 taskRecordCrashHeldGuidance		
 taskRecordCrashHeldNote		
 taskRecordCrewRefusedNote	provider	
@@ -10205,6 +10225,7 @@ taskWaitChainUntil	end,on,time
 taskWaitChainUpdate	end,on	
 taskWaitChainVia	end,on	
 taskWaitDecision		
+taskWaitDropped	task	
 taskWaitDueCheckBack	time	
 taskWaitDueEvents	time	
 taskWaitDueRead	time	

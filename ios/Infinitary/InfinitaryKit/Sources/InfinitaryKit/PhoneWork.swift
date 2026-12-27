@@ -767,7 +767,7 @@ extension PhoneTask.QueueWait {
     static func worded(_ line: String, said: PhoneSaid?, since: Double?) -> String {
         guard let said, let wait = PhoneWords.word(said) else { return line }
         guard let since else { return PhoneMessages.taskQueueWaitSinceUnrecorded(wait: wait) }
-        return PhoneMessages.taskQueueWaitSince(since: PhoneFormats.since(Date(timeIntervalSince1970: since / 1000)), wait: wait)
+        return PhoneMessages.taskQueueWaitSince(since: PhoneFormats.monthDayTime(Date(timeIntervalSince1970: since / 1000)), wait: wait)
     }
 }
 

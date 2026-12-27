@@ -334459,6 +334459,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Waiting for ${who}`;
   }
+  function taskQueueWaitComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار حاسوب يبدؤها`;
+      case "cs":
+        return `Čeká na počítač, který ho spustí`;
+      case "de":
+        return `Wartet auf einen Computer, der sie startet`;
+      case "es":
+        return `Esperando una computadora que la inicie`;
+      case "fr":
+        return `Attend un ordinateur pour la démarrer`;
+      case "ja":
+        return `開始するコンピューターを待っています`;
+      case "ko":
+        return `시작할 컴퓨터 대기 중`;
+      case "pl":
+        return `Czeka na komputer, który je uruchomi`;
+      case "pt-BR":
+        return `Aguardando um computador para iniciá-la`;
+      case "ru":
+        return `Ждёт компьютер, который её запустит`;
+      case "vi":
+        return `Đang chờ một máy tính để khởi chạy`;
+      case "zh-Hans":
+        return `正在等待一台电脑来启动它`;
+      case "zh-Hant":
+        return `正在等待一台電腦來啟動它`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á çöɱþûţéŕ ţö šţáŕţ îţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a computer to start it‬`;
+    }
+    return `Waiting for a computer to start it`;
+  }
   function taskQueueWaitCouldNotStartAlso(input) {
     const reason = input.reason;
     const wait = input.wait;
@@ -334569,6 +334604,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Could not start. ${reason} It starts again by itself once a subscription there has room. Also: ${wait}`;
   }
+  function taskQueueWaitDecision() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار قرارك`;
+      case "cs":
+        return `Čeká na vaše rozhodnutí`;
+      case "de":
+        return `Wartet auf deine Entscheidung`;
+      case "es":
+        return `Esperando tu decisión`;
+      case "fr":
+        return `Attend votre décision`;
+      case "ja":
+        return `あなたの判断を待っています`;
+      case "ko":
+        return `결정 대기 중`;
+      case "pl":
+        return `Czeka na twoją decyzję`;
+      case "pt-BR":
+        return `Aguardando sua decisão`;
+      case "ru":
+        return `Ждёт вашего решения`;
+      case "vi":
+        return `Đang chờ quyết định của bạn`;
+      case "zh-Hans":
+        return `正在等待你的决定`;
+      case "zh-Hant":
+        return `正在等待你的決定`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ýöûŕ ðéçîšîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for your decision‬`;
+    }
+    return `Waiting for your decision`;
+  }
   function taskQueueWaitEvent(input) {
     const event = input.event;
     switch (currentLanguage()) {
@@ -334675,6 +334745,531 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Waits for your Start`;
   }
+  function taskQueueWaitFirstmateGo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار إشارة البدء من نائب القبطان`;
+      case "cs":
+        return `Čeká na pokyn prvního důstojníka ke spuštění`;
+      case "de":
+        return `Wartet auf das Startsignal des ersten Offiziers`;
+      case "es":
+        return `Esperando la señal del primer oficial para empezar`;
+      case "fr":
+        return `Attend le feu vert du second`;
+      case "ja":
+        return `一等航海士の開始の合図を待っています`;
+      case "ko":
+        return `일등항해사의 시작 신호 대기 중`;
+      case "pl":
+        return `Czeka na sygnał startu od pierwszego oficera`;
+      case "pt-BR":
+        return `Aguardando o sinal do imediato para começar`;
+      case "ru":
+        return `Ждёт команды старпома на запуск`;
+      case "vi":
+        return `Đang chờ thuyền phó cho phép bắt đầu`;
+      case "zh-Hans":
+        return `正在等待大副发出开始指令`;
+      case "zh-Hant":
+        return `正在等待大副發出開始指令`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ţĥé ƒîŕšţ ɱáţé’š ĝö ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for the first mate’s go‬`;
+    }
+    return `Waiting for the first mate’s go`;
+  }
+  function taskQueueWaitLevelHigh() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام الصعبة`;
+      case "cs":
+        return `Čeká na model pro těžké úkoly`;
+      case "de":
+        return `Wartet auf ein Modell für schwere Aufgaben`;
+      case "es":
+        return `Esperando un modelo para tareas difíciles`;
+      case "fr":
+        return `Attend un modèle pour les tâches difficiles`;
+      case "ja":
+        return `難しいタスク向けのモデルを待っています`;
+      case "ko":
+        return `어려운 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do trudnych zadań`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas difíceis`;
+      case "ru":
+        return `Ждёт модель для сложных задач`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ khó`;
+      case "zh-Hans":
+        return `正在等待适合困难任务的模型`;
+      case "zh-Hant":
+        return `正在等待適合困難任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ĥáŕð ţášķš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for hard tasks‬`;
+    }
+    return `Waiting for a model for hard tasks`;
+  }
+  function taskQueueWaitLevelHighAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام الصعبة بقيت له حصة`;
+      case "cs":
+        return `Čeká na model pro těžké úkoly se zbývajícím limitem`;
+      case "de":
+        return `Wartet auf ein Modell für schwere Aufgaben mit Kontingent`;
+      case "es":
+        return `Esperando un modelo para tareas difíciles con asignación disponible`;
+      case "fr":
+        return `Attend un modèle pour les tâches difficiles avec de l’allocation restante`;
+      case "ja":
+        return `利用枠のある難しいタスク向けのモデルを待っています`;
+      case "ko":
+        return `사용 한도가 남은 어려운 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do trudnych zadań z pozostałym limitem`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas difíceis com franquia restante`;
+      case "ru":
+        return `Ждёт модель для сложных задач с оставшимся лимитом`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ khó còn hạn mức`;
+      case "zh-Hans":
+        return `正在等待还有额度的适合困难任务的模型`;
+      case "zh-Hant":
+        return `正在等待還有額度的適合困難任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ĥáŕð ţášķš ŵîţĥ áļļöŵáñçé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for hard tasks with allowance‬`;
+    }
+    return `Waiting for a model for hard tasks with allowance`;
+  }
+  function taskQueueWaitLevelHighPictures() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام الصعبة يقرأ الصور`;
+      case "cs":
+        return `Čeká na model pro těžké úkoly, který umí číst obrázky`;
+      case "de":
+        return `Wartet auf ein Modell für schwere Aufgaben, das Bilder liest`;
+      case "es":
+        return `Esperando un modelo para tareas difíciles que lea imágenes`;
+      case "fr":
+        return `Attend un modèle pour les tâches difficiles qui lit les images`;
+      case "ja":
+        return `画像を読める難しいタスク向けのモデルを待っています`;
+      case "ko":
+        return `사진을 읽는 어려운 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do trudnych zadań, który czyta obrazy`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas difíceis que lê imagens`;
+      case "ru":
+        return `Ждёт модель для сложных задач, которая читает изображения`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ khó đọc được ảnh`;
+      case "zh-Hans":
+        return `正在等待能读取图片的适合困难任务的模型`;
+      case "zh-Hant":
+        return `正在等待能讀取圖片的適合困難任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ĥáŕð ţášķš ţĥáţ ŕéáðš þîçţûŕéš ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for hard tasks that reads pictures‬`;
+    }
+    return `Waiting for a model for hard tasks that reads pictures`;
+  }
+  function taskQueueWaitLevelLow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام البسيطة`;
+      case "cs":
+        return `Čeká na model pro jednoduché úkoly`;
+      case "de":
+        return `Wartet auf ein Modell für einfache Aufgaben`;
+      case "es":
+        return `Esperando un modelo para tareas simples`;
+      case "fr":
+        return `Attend un modèle pour les tâches simples`;
+      case "ja":
+        return `簡単なタスク向けのモデルを待っています`;
+      case "ko":
+        return `간단한 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do prostych zadań`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas simples`;
+      case "ru":
+        return `Ждёт модель для простых задач`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ đơn giản`;
+      case "zh-Hans":
+        return `正在等待适合简单任务的模型`;
+      case "zh-Hant":
+        return `正在等待適合簡單任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ šîɱþļé ţášķš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for simple tasks‬`;
+    }
+    return `Waiting for a model for simple tasks`;
+  }
+  function taskQueueWaitLevelLowAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام البسيطة بقيت له حصة`;
+      case "cs":
+        return `Čeká na model pro jednoduché úkoly se zbývajícím limitem`;
+      case "de":
+        return `Wartet auf ein Modell für einfache Aufgaben mit Kontingent`;
+      case "es":
+        return `Esperando un modelo para tareas simples con asignación disponible`;
+      case "fr":
+        return `Attend un modèle pour les tâches simples avec de l’allocation restante`;
+      case "ja":
+        return `利用枠のある簡単なタスク向けのモデルを待っています`;
+      case "ko":
+        return `사용 한도가 남은 간단한 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do prostych zadań z pozostałym limitem`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas simples com franquia restante`;
+      case "ru":
+        return `Ждёт модель для простых задач с оставшимся лимитом`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ đơn giản còn hạn mức`;
+      case "zh-Hans":
+        return `正在等待还有额度的适合简单任务的模型`;
+      case "zh-Hant":
+        return `正在等待還有額度的適合簡單任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ šîɱþļé ţášķš ŵîţĥ áļļöŵáñçé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for simple tasks with allowance‬`;
+    }
+    return `Waiting for a model for simple tasks with allowance`;
+  }
+  function taskQueueWaitLevelLowPictures() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام البسيطة يقرأ الصور`;
+      case "cs":
+        return `Čeká na model pro jednoduché úkoly, který umí číst obrázky`;
+      case "de":
+        return `Wartet auf ein Modell für einfache Aufgaben, das Bilder liest`;
+      case "es":
+        return `Esperando un modelo para tareas simples que lea imágenes`;
+      case "fr":
+        return `Attend un modèle pour les tâches simples qui lit les images`;
+      case "ja":
+        return `画像を読める簡単なタスク向けのモデルを待っています`;
+      case "ko":
+        return `사진을 읽는 간단한 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do prostych zadań, który czyta obrazy`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas simples que lê imagens`;
+      case "ru":
+        return `Ждёт модель для простых задач, которая читает изображения`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ đơn giản đọc được ảnh`;
+      case "zh-Hans":
+        return `正在等待能读取图片的适合简单任务的模型`;
+      case "zh-Hant":
+        return `正在等待能讀取圖片的適合簡單任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ šîɱþļé ţášķš ţĥáţ ŕéáðš þîçţûŕéš ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for simple tasks that reads pictures‬`;
+    }
+    return `Waiting for a model for simple tasks that reads pictures`;
+  }
+  function taskQueueWaitLevelMedium() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام العادية`;
+      case "cs":
+        return `Čeká na model pro běžné úkoly`;
+      case "de":
+        return `Wartet auf ein Modell für normale Aufgaben`;
+      case "es":
+        return `Esperando un modelo para tareas normales`;
+      case "fr":
+        return `Attend un modèle pour les tâches normales`;
+      case "ja":
+        return `普通のタスク向けのモデルを待っています`;
+      case "ko":
+        return `보통 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do zwykłych zadań`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas normais`;
+      case "ru":
+        return `Ждёт модель для обычных задач`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ thường`;
+      case "zh-Hans":
+        return `正在等待适合普通任务的模型`;
+      case "zh-Hant":
+        return `正在等待適合普通任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ñöŕɱáļ ţášķš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for normal tasks‬`;
+    }
+    return `Waiting for a model for normal tasks`;
+  }
+  function taskQueueWaitLevelMediumAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام العادية بقيت له حصة`;
+      case "cs":
+        return `Čeká na model pro běžné úkoly se zbývajícím limitem`;
+      case "de":
+        return `Wartet auf ein Modell für normale Aufgaben mit Kontingent`;
+      case "es":
+        return `Esperando un modelo para tareas normales con asignación disponible`;
+      case "fr":
+        return `Attend un modèle pour les tâches normales avec de l’allocation restante`;
+      case "ja":
+        return `利用枠のある普通のタスク向けのモデルを待っています`;
+      case "ko":
+        return `사용 한도가 남은 보통 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do zwykłych zadań z pozostałym limitem`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas normais com franquia restante`;
+      case "ru":
+        return `Ждёт модель для обычных задач с оставшимся лимитом`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ thường còn hạn mức`;
+      case "zh-Hans":
+        return `正在等待还有额度的适合普通任务的模型`;
+      case "zh-Hant":
+        return `正在等待還有額度的適合普通任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ñöŕɱáļ ţášķš ŵîţĥ áļļöŵáñçé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for normal tasks with allowance‬`;
+    }
+    return `Waiting for a model for normal tasks with allowance`;
+  }
+  function taskQueueWaitLevelMediumPictures() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام العادية يقرأ الصور`;
+      case "cs":
+        return `Čeká na model pro běžné úkoly, který umí číst obrázky`;
+      case "de":
+        return `Wartet auf ein Modell für normale Aufgaben, das Bilder liest`;
+      case "es":
+        return `Esperando un modelo para tareas normales que lea imágenes`;
+      case "fr":
+        return `Attend un modèle pour les tâches normales qui lit les images`;
+      case "ja":
+        return `画像を読める普通のタスク向けのモデルを待っています`;
+      case "ko":
+        return `사진을 읽는 보통 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do zwykłych zadań, który czyta obrazy`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas normais que lê imagens`;
+      case "ru":
+        return `Ждёт модель для обычных задач, которая читает изображения`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ thường đọc được ảnh`;
+      case "zh-Hans":
+        return `正在等待能读取图片的适合普通任务的模型`;
+      case "zh-Hant":
+        return `正在等待能讀取圖片的適合普通任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ñöŕɱáļ ţášķš ţĥáţ ŕéáðš þîçţûŕéš ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for normal tasks that reads pictures‬`;
+    }
+    return `Waiting for a model for normal tasks that reads pictures`;
+  }
+  function taskQueueWaitLevelPremium() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج عند الطلب`;
+      case "cs":
+        return `Čeká na model na vyžádání`;
+      case "de":
+        return `Wartet auf ein Modell auf Abruf`;
+      case "es":
+        return `Esperando un modelo bajo demanda`;
+      case "fr":
+        return `Attend un modèle à la demande`;
+      case "ja":
+        return `オンデマンドのモデルを待っています`;
+      case "ko":
+        return `온디맨드 모델 대기 중`;
+      case "pl":
+        return `Czeka na model na żądanie`;
+      case "pt-BR":
+        return `Aguardando um modelo sob demanda`;
+      case "ru":
+        return `Ждёт модель по запросу`;
+      case "vi":
+        return `Đang chờ một mô hình theo yêu cầu`;
+      case "zh-Hans":
+        return `正在等待按需模型`;
+      case "zh-Hant":
+        return `正在等待隨需模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ áñ öñ ðéɱáñð ɱöðéļ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for an on demand model‬`;
+    }
+    return `Waiting for an on demand model`;
+  }
+  function taskQueueWaitLevelPremiumAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج عند الطلب بقيت له حصة`;
+      case "cs":
+        return `Čeká na model na vyžádání se zbývajícím limitem`;
+      case "de":
+        return `Wartet auf ein Modell auf Abruf mit Kontingent`;
+      case "es":
+        return `Esperando un modelo bajo demanda con asignación disponible`;
+      case "fr":
+        return `Attend un modèle à la demande avec de l’allocation restante`;
+      case "ja":
+        return `利用枠のあるオンデマンドのモデルを待っています`;
+      case "ko":
+        return `사용 한도가 남은 온디맨드 모델 대기 중`;
+      case "pl":
+        return `Czeka na model na żądanie z pozostałym limitem`;
+      case "pt-BR":
+        return `Aguardando um modelo sob demanda com franquia restante`;
+      case "ru":
+        return `Ждёт модель по запросу с оставшимся лимитом`;
+      case "vi":
+        return `Đang chờ một mô hình theo yêu cầu còn hạn mức`;
+      case "zh-Hans":
+        return `正在等待还有额度的按需模型`;
+      case "zh-Hant":
+        return `正在等待還有額度的隨需模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ áñ öñ ðéɱáñð ɱöðéļ ŵîţĥ áļļöŵáñçé ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for an on demand model with allowance‬`;
+    }
+    return `Waiting for an on demand model with allowance`;
+  }
+  function taskQueueWaitLevelPremiumPictures() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج عند الطلب يقرأ الصور`;
+      case "cs":
+        return `Čeká na model na vyžádání, který umí číst obrázky`;
+      case "de":
+        return `Wartet auf ein Modell auf Abruf, das Bilder liest`;
+      case "es":
+        return `Esperando un modelo bajo demanda que lea imágenes`;
+      case "fr":
+        return `Attend un modèle à la demande qui lit les images`;
+      case "ja":
+        return `画像を読めるオンデマンドのモデルを待っています`;
+      case "ko":
+        return `사진을 읽는 온디맨드 모델 대기 중`;
+      case "pl":
+        return `Czeka na model na żądanie, który czyta obrazy`;
+      case "pt-BR":
+        return `Aguardando um modelo sob demanda que lê imagens`;
+      case "ru":
+        return `Ждёт модель по запросу, которая читает изображения`;
+      case "vi":
+        return `Đang chờ một mô hình theo yêu cầu đọc được ảnh`;
+      case "zh-Hans":
+        return `正在等待能读取图片的按需模型`;
+      case "zh-Hant":
+        return `正在等待能讀取圖片的隨需模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ áñ öñ ðéɱáñð ɱöðéļ ţĥáţ ŕéáðš þîçţûŕéš ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for an on demand model that reads pictures‬`;
+    }
+    return `Waiting for an on demand model that reads pictures`;
+  }
+  function taskQueueWaitParts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار أجزائها`;
+      case "cs":
+        return `Čeká na své části`;
+      case "de":
+        return `Wartet auf ihre Teile`;
+      case "es":
+        return `Esperando sus partes`;
+      case "fr":
+        return `Attend ses parties`;
+      case "ja":
+        return `このタスクのパートを待っています`;
+      case "ko":
+        return `이 작업의 부분 대기 중`;
+      case "pl":
+        return `Czeka na swoje części`;
+      case "pt-BR":
+        return `Aguardando suas partes`;
+      case "ru":
+        return `Ждёт своих частей`;
+      case "vi":
+        return `Đang chờ các phần của nó`;
+      case "zh-Hans":
+        return `正在等待它的各个部分`;
+      case "zh-Hant":
+        return `正在等待它的各個部分`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ îţš þáŕţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for its parts‬`;
+    }
+    return `Waiting for its parts`;
+  }
+  function taskQueueWaitPlanAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار رصيد باقة`;
+      case "cs":
+        return `Čeká na limit tarifu`;
+      case "de":
+        return `Wartet auf das Kontingent eines Tarifs`;
+      case "es":
+        return `Esperando la asignación de un plan`;
+      case "fr":
+        return `Attend l’allocation d’un forfait`;
+      case "ja":
+        return `プランの利用枠を待っています`;
+      case "ko":
+        return `요금제 사용 한도 대기 중`;
+      case "pl":
+        return `Czeka na limit planu`;
+      case "pt-BR":
+        return `Aguardando a franquia de um plano`;
+      case "ru":
+        return `Ждёт лимита тарифа`;
+      case "vi":
+        return `Đang chờ hạn mức của một gói`;
+      case "zh-Hans":
+        return `正在等待套餐额度`;
+      case "zh-Hant":
+        return `正在等待方案額度`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á þļáñ’š áļļöŵáñçé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a plan’s allowance‬`;
+    }
+    return `Waiting for a plan’s allowance`;
+  }
   function taskQueueWaitPlanParts() {
     switch (currentLanguage()) {
       case "ar":
@@ -334709,6 +335304,42 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Waiting for the plan's parts to be filed‬`;
     }
     return `Waiting for the plan's parts to be filed`;
+  }
+  function taskQueueWaitProviderAllowance(input) {
+    const provider = input.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار حصة ${provider}`;
+      case "cs":
+        return `Čeká na limit služby ${provider}`;
+      case "de":
+        return `Wartet auf Kontingent von ${provider}`;
+      case "es":
+        return `Esperando la asignación de ${provider}`;
+      case "fr":
+        return `Attend l’allocation de ${provider}`;
+      case "ja":
+        return `${provider} の利用枠を待っています`;
+      case "ko":
+        return `${provider} 사용 한도 대기 중`;
+      case "pl":
+        return `Czeka na limit usługi ${provider}`;
+      case "pt-BR":
+        return `Aguardando a franquia de ${provider}`;
+      case "ru":
+        return `Ждёт лимита ${provider}`;
+      case "vi":
+        return `Đang chờ hạn mức của ${provider}`;
+      case "zh-Hans":
+        return `正在等待 ${provider} 的额度`;
+      case "zh-Hant":
+        return `正在等待 ${provider} 的額度`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ${provider} áļļöŵáñçé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for ‬${provider}‮ allowance‬`;
+    }
+    return `Waiting for ${provider} allowance`;
   }
   function taskQueueWaitSince(input) {
     const since = input.since;
@@ -334782,6 +335413,41 @@ var PhoneCardCatalog = (function(exports) {
         return `${wait}‮ · start of wait not recorded‬`;
     }
     return `${wait} · start of wait not recorded`;
+  }
+  function taskQueueWaitStartTime() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار موعد بدئها`;
+      case "cs":
+        return `Čeká na svůj čas spuštění`;
+      case "de":
+        return `Wartet auf ihre Startzeit`;
+      case "es":
+        return `Esperando su hora de inicio`;
+      case "fr":
+        return `Attend son heure de démarrage`;
+      case "ja":
+        return `開始時刻を待っています`;
+      case "ko":
+        return `시작 시각 대기 중`;
+      case "pl":
+        return `Czeka na swoją godzinę startu`;
+      case "pt-BR":
+        return `Aguardando seu horário de início`;
+      case "ru":
+        return `Ждёт времени запуска`;
+      case "vi":
+        return `Đang chờ đến giờ bắt đầu`;
+      case "zh-Hans":
+        return `正在等待开始时间`;
+      case "zh-Hant":
+        return `正在等待開始時間`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ îţš šţáŕţ ţîɱé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for its start time‬`;
+    }
+    return `Waiting for its start time`;
   }
   function taskQueueWaitStarts(input) {
     const time = input.time;
@@ -334928,6 +335594,42 @@ var PhoneCardCatalog = (function(exports) {
         return `${tasks}‮ in ‬${project}`;
     }
     return `${tasks} in ${project}`;
+  }
+  function taskQueueWaitTasks(input) {
+    const tasks = input.tasks;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار ${tasks}`;
+      case "cs":
+        return `Čeká na: ${tasks}`;
+      case "de":
+        return `Wartet auf ${tasks}`;
+      case "es":
+        return `Esperando a ${tasks}`;
+      case "fr":
+        return `Attend ${tasks}`;
+      case "ja":
+        return `${tasks} を待っています`;
+      case "ko":
+        return `${tasks} 대기 중`;
+      case "pl":
+        return `Czeka na: ${tasks}`;
+      case "pt-BR":
+        return `Aguardando ${tasks}`;
+      case "ru":
+        return `Ждёт задач: ${tasks}`;
+      case "vi":
+        return `Đang chờ ${tasks}`;
+      case "zh-Hans":
+        return `正在等待 ${tasks}`;
+      case "zh-Hant":
+        return `正在等待 ${tasks}`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ${tasks} ~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for ‬${tasks}`;
+    }
+    return `Waiting for ${tasks}`;
   }
   function taskRecordCrashHeldGuidance() {
     switch (currentLanguage()) {
@@ -338458,6 +339160,42 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Waiting for your decision‬`;
     }
     return `Waiting for your decision`;
+  }
+  function taskWaitDropped(input) {
+    const task = input.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${task} (أُسقطت)`;
+      case "cs":
+        return `${task} (vzdáno)`;
+      case "de":
+        return `${task} (aufgegeben)`;
+      case "es":
+        return `${task} (abandonada)`;
+      case "fr":
+        return `${task} (écartée)`;
+      case "ja":
+        return `${task}(取りやめ)`;
+      case "ko":
+        return `${task} (중단됨)`;
+      case "pl":
+        return `${task} (porzucone)`;
+      case "pt-BR":
+        return `${task} (abandonada)`;
+      case "ru":
+        return `${task} (снята)`;
+      case "vi":
+        return `${task} (đã bỏ qua)`;
+      case "zh-Hans":
+        return `${task}（已放弃）`;
+      case "zh-Hant":
+        return `${task}（已放棄）`;
+      case "en-XA":
+        return `[${task} (ðŕöþþéð) ~~~~]`;
+      case "ar-XB":
+        return `${task}‮ (dropped)‬`;
+    }
+    return `${task} (dropped)`;
   }
   function taskWaitDueCheckBack(input) {
     const time = input.time;
@@ -365943,19 +366681,39 @@ var PhoneCardCatalog = (function(exports) {
     taskPostureTimedWait,
     taskPostureUnobserved,
     taskPostureWaitingFor,
+    taskQueueWaitComputer,
     taskQueueWaitCouldNotStartAlso,
     taskQueueWaitCouldNotStartRetries,
     taskQueueWaitCouldNotStartRetriesAlso,
+    taskQueueWaitDecision,
     taskQueueWaitEvent,
     taskQueueWaitFilingUnread,
     taskQueueWaitFilingYours,
+    taskQueueWaitFirstmateGo,
+    taskQueueWaitLevelHigh,
+    taskQueueWaitLevelHighAllowance,
+    taskQueueWaitLevelHighPictures,
+    taskQueueWaitLevelLow,
+    taskQueueWaitLevelLowAllowance,
+    taskQueueWaitLevelLowPictures,
+    taskQueueWaitLevelMedium,
+    taskQueueWaitLevelMediumAllowance,
+    taskQueueWaitLevelMediumPictures,
+    taskQueueWaitLevelPremium,
+    taskQueueWaitLevelPremiumAllowance,
+    taskQueueWaitLevelPremiumPictures,
+    taskQueueWaitParts,
+    taskQueueWaitPlanAllowance,
     taskQueueWaitPlanParts,
+    taskQueueWaitProviderAllowance,
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
+    taskQueueWaitStartTime,
     taskQueueWaitStarts,
     taskQueueWaitTag,
     taskQueueWaitTagApart,
     taskQueueWaitTagApartIn,
+    taskQueueWaitTasks,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
     taskRecordCrewRefusedNote,
@@ -366050,6 +366808,7 @@ var PhoneCardCatalog = (function(exports) {
     taskWaitChainUpdate,
     taskWaitChainVia,
     taskWaitDecision,
+    taskWaitDropped,
     taskWaitDueCheckBack,
     taskWaitDueEvents,
     taskWaitDueRead,
@@ -375239,19 +375998,39 @@ var PhoneCardCatalog = (function(exports) {
     "taskPostureTimedWait": [],
     "taskPostureUnobserved": [],
     "taskPostureWaitingFor": ["who"],
+    "taskQueueWaitComputer": [],
     "taskQueueWaitCouldNotStartAlso": ["reason", "wait"],
     "taskQueueWaitCouldNotStartRetries": ["reason"],
     "taskQueueWaitCouldNotStartRetriesAlso": ["reason", "wait"],
+    "taskQueueWaitDecision": [],
     "taskQueueWaitEvent": ["event"],
     "taskQueueWaitFilingUnread": [],
     "taskQueueWaitFilingYours": [],
+    "taskQueueWaitFirstmateGo": [],
+    "taskQueueWaitLevelHigh": [],
+    "taskQueueWaitLevelHighAllowance": [],
+    "taskQueueWaitLevelHighPictures": [],
+    "taskQueueWaitLevelLow": [],
+    "taskQueueWaitLevelLowAllowance": [],
+    "taskQueueWaitLevelLowPictures": [],
+    "taskQueueWaitLevelMedium": [],
+    "taskQueueWaitLevelMediumAllowance": [],
+    "taskQueueWaitLevelMediumPictures": [],
+    "taskQueueWaitLevelPremium": [],
+    "taskQueueWaitLevelPremiumAllowance": [],
+    "taskQueueWaitLevelPremiumPictures": [],
+    "taskQueueWaitParts": [],
+    "taskQueueWaitPlanAllowance": [],
     "taskQueueWaitPlanParts": [],
+    "taskQueueWaitProviderAllowance": ["provider"],
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
+    "taskQueueWaitStartTime": [],
     "taskQueueWaitStarts": ["time"],
     "taskQueueWaitTag": ["tasks"],
     "taskQueueWaitTagApart": ["apart", "project"],
     "taskQueueWaitTagApartIn": ["project", "tasks"],
+    "taskQueueWaitTasks": ["tasks"],
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],
     "taskRecordCrewRefusedNote": ["provider"],
@@ -375346,6 +376125,7 @@ var PhoneCardCatalog = (function(exports) {
     "taskWaitChainUpdate": ["end", "on"],
     "taskWaitChainVia": ["end", "on"],
     "taskWaitDecision": [],
+    "taskWaitDropped": ["task"],
     "taskWaitDueCheckBack": ["time"],
     "taskWaitDueEvents": ["time"],
     "taskWaitDueRead": ["time"],
@@ -384540,19 +385320,39 @@ var PhoneCardCatalog = (function(exports) {
     taskPostureTimedWait,
     taskPostureUnobserved,
     taskPostureWaitingFor,
+    taskQueueWaitComputer,
     taskQueueWaitCouldNotStartAlso,
     taskQueueWaitCouldNotStartRetries,
     taskQueueWaitCouldNotStartRetriesAlso,
+    taskQueueWaitDecision,
     taskQueueWaitEvent,
     taskQueueWaitFilingUnread,
     taskQueueWaitFilingYours,
+    taskQueueWaitFirstmateGo,
+    taskQueueWaitLevelHigh,
+    taskQueueWaitLevelHighAllowance,
+    taskQueueWaitLevelHighPictures,
+    taskQueueWaitLevelLow,
+    taskQueueWaitLevelLowAllowance,
+    taskQueueWaitLevelLowPictures,
+    taskQueueWaitLevelMedium,
+    taskQueueWaitLevelMediumAllowance,
+    taskQueueWaitLevelMediumPictures,
+    taskQueueWaitLevelPremium,
+    taskQueueWaitLevelPremiumAllowance,
+    taskQueueWaitLevelPremiumPictures,
+    taskQueueWaitParts,
+    taskQueueWaitPlanAllowance,
     taskQueueWaitPlanParts,
+    taskQueueWaitProviderAllowance,
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
+    taskQueueWaitStartTime,
     taskQueueWaitStarts,
     taskQueueWaitTag,
     taskQueueWaitTagApart,
     taskQueueWaitTagApartIn,
+    taskQueueWaitTasks,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
     taskRecordCrewRefusedNote,
@@ -384647,6 +385447,7 @@ var PhoneCardCatalog = (function(exports) {
     taskWaitChainUpdate,
     taskWaitChainVia,
     taskWaitDecision,
+    taskWaitDropped,
     taskWaitDueCheckBack,
     taskWaitDueEvents,
     taskWaitDueRead,

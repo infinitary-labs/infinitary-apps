@@ -30,7 +30,7 @@ export function waitedTaskWords(
   task: Pick<TaskRecord, "key" | "id" | "status" | "activity">,
 ): string {
   const key = task.key || task.id;
-  if (task.status === "dropped") return `${key} (dropped)`;
+  if (task.status === "dropped") return m.taskWaitDropped({ task: key });
   if (task.status === "open" && task.activity !== "starting")
     return m.taskWaitNotStarted({ task: key });
   return key;

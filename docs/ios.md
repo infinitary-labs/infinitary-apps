@@ -1427,7 +1427,7 @@ shows the home’s dated `queueWait` line below its title (the Mac's `rowWaitLin
 so a Backlog row says why its start failed,
 without deciding readiness on the phone;
 a wait for a set time (`starts`) says when the task starts in the phone’s language,
-a wait the Mac saved with its fact (`said`) is worded in it with when the wait began,
+a wait the Mac saved with its fact (`said`) is worded in it with when the wait began, its date included as on the Mac,
 and any other keeps the Mac’s line.
 The row words come from `src/panels/now/words.ts` through the generated `PhoneTaskRowWords`, and `PhoneTaskListTests` replays the desktop panel's own reading of one board, recorded by `scripts/generate-phone-scene.ts`.
 A card put aside on the Mac lists its task under Waiting on you by the Mac's `presentTask` rule, which `PhoneBoard.presenting` follows; a card with no task gets its own row titled by the card.

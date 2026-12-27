@@ -62,8 +62,20 @@ function phoneCallControls(core: Core, voice: VoiceStandIn, firstMate: MockProvi
   const { calls } = core.services;
   const start = calls.start.bind(calls);
   let sendsTurns = true;
+  // The turns the phone was sent that still take words: what is said next joins one (src/core/call/callTurns.ts).
+  const open = new Set<string>();
   calls.start = (input, listener) =>
-    start(input, sendsTurns ? listener : { ...listener, turns: false });
+    start(input, {
+      ...listener,
+      ...(sendsTurns ? {} : { turns: false }),
+      hear: (live) => {
+        if (live.kind === "turn") {
+          if (live.turn.closed) open.delete(live.turn.key);
+          else open.add(live.turn.key);
+        }
+        listener.hear(live);
+      },
+    });
   // The voice's newest go-to, so a later request can read its result.
   let goTo = "";
   const pick = (picked: boolean) => {
@@ -85,6 +97,7 @@ function phoneCallControls(core: Core, voice: VoiceStandIn, firstMate: MockProvi
       pieces: speech.length,
       loud: speech.filter(loud).length,
       pressed: resultOf(voice, goTo) ?? "",
+      turnOpen: open.size > 0,
     };
   };
   /** Answers one of this part's commands; undefined for any other. */

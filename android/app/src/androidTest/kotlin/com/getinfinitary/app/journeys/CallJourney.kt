@@ -155,6 +155,8 @@ class CallJourney : TalkJourney() {
 
     /** Two requests said before the first was answered stand in one bubble, which becomes the recorded message as it is. */
     private fun callAsksTwice() {
+        // Words said while the pressed turn is open join its bubble, and only the home knows when it closed.
+        callReads("The pressed turn takes no more words") { !it.turnOpen }
         writes("Name it North Harbour", "turn-5", settled = true)
         home("call-ask", body = "Name it North Harbour")
         requireWords(LINE, PhoneMessages.`phoneComposerWorking`(), "The line while the first request waits")
@@ -378,12 +380,12 @@ class CallJourney : TalkJourney() {
         }
     }
 
-    private class CallState(val opened: Int, val closed: Int, val pieces: Int, val loud: Int, val instructions: String, val pressed: String) {
-        override fun toString() = "opened $opened, closed $closed, pieces $pieces, loud $loud, pressed: $pressed, told:\n$instructions"
+    private class CallState(val opened: Int, val closed: Int, val pieces: Int, val loud: Int, val instructions: String, val pressed: String, val turnOpen: Boolean) {
+        override fun toString() = "opened $opened, closed $closed, pieces $pieces, loud $loud, turn open $turnOpen, pressed: $pressed, told:\n$instructions"
     }
 
     private fun callState(): CallState = home("call-state", method = "GET")
-        .let { CallState(it.getInt("opened"), it.getInt("closed"), it.getInt("pieces"), it.getInt("loud"), it.getString("instructions"), it.getString("pressed")) }
+        .let { CallState(it.getInt("opened"), it.getInt("closed"), it.getInt("pieces"), it.getInt("loud"), it.getString("instructions"), it.getString("pressed"), it.getBoolean("turnOpen")) }
 
     /**
      * SCR-2865's approved plan, part voice-picks-card: the card the voice picks from the cards list comes to the front of

@@ -132,6 +132,9 @@ extension PhoneJourney {
 
     /// Two requests said before the first was answered stand in one bubble, which becomes the recorded message as it is.
     private func callAsksTwice() async throws {
+        // Words said while the pressed turn is open join its bubble, and only the home knows when it closed.
+        let open = try await readPhoneUntil(20, interval: 1, read: { try await self.home("call-state", method: "GET")["turnOpen"] as? Bool }, until: { $0 == false })
+        XCTAssertEqual(open, false, "The pressed turn still takes words")
         try await callWrites("Name it North Harbour", item: "turn-5", settled: true)
         _ = try await home("call-ask", body: "Name it North Harbour")
         callYou("Said on a call, Name it North Harbour", exactly: true)

@@ -26,6 +26,7 @@ import type { KindInput } from "../routing/kindClassifier";
 import type { TaskEvent } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { legacyStateOf, seedTask } from "../tasks/seedTask";
+import { isCloseLine } from "../tasks/taskCloses";
 import { taskFeedLine } from "../tasks/taskFeed";
 import type { TaskService } from "../tasks/taskService";
 import { FLEET_STARTED_CHANGE_WORDS } from "./crewStartedWords";
@@ -564,9 +565,11 @@ describe("CrewSupervisor", () => {
       expect(
         h.tasks
           .timeline(h.taskId)
-          .filter((event) => event.data?.closingSentence !== undefined)
-          .map((event) => event.data?.closingSentence),
-      ).toEqual([sentence]);
+          .filter(isCloseLine)
+          .map((event) => event.data),
+      ).toEqual([
+        expect.objectContaining({ status: "done", reason: "finished", closingSentence: sentence }),
+      ]);
       expect(left(h.cards(), h.taskId)).toEqual([
         closingNoteTitle(h.tasks.get(h.taskId)?.key ?? "", "finished"),
       ]);

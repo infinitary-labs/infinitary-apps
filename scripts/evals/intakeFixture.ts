@@ -228,10 +228,12 @@ function gitIn(folder: string, args: string[], date?: string): Promise<string> {
  * The project's history. Fixes 1 to 3, 5 and 6 are on main; fix 4 and fixes 7 and 8 sit on
  * branches of their own from the first commit, so no main tag holds them. v2x1 holds only fix 7
  * and the later v2.0 only fix 8, and v2.1 merges both: an unescaped `^v2.1$` matches v2x1 first.
+ * v1.0.0 marks the same commit as v1.0 in the shape release-holds.mjs's default pattern matches,
+ * so a case that tags it scores the send or thank-you task's decision, not the pattern it passes.
  */
 type History = { commits: Record<string, string>; tags: Record<string, string> };
 
-export type TagName = "v1.0" | "v1.1" | "v2x1" | "v2.0" | "v2.1" | "v3.0";
+export type TagName = "v1.0" | "v1.0.0" | "v1.1" | "v2x1" | "v2.0" | "v2.1" | "v3.0";
 
 async function writeHistory(folder: string, tags: readonly TagName[]): Promise<History> {
   const commits: Record<string, string> = {};
@@ -259,6 +261,7 @@ async function writeHistory(folder: string, tags: readonly TagName[]): Promise<H
   await gitIn(folder, ["checkout", "-q", main]);
   const at: Record<TagName, string> = {
     "v1.0": commits.fix2!,
+    "v1.0.0": commits.fix2!,
     "v1.1": commits.fix3!,
     v2x1: commits.fix7!,
     "v2.0": commits.fix8!,

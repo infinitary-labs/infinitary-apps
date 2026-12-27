@@ -53,6 +53,8 @@ const BASE_LINES = [
   "20 18 0:21 / /dev rw,nosuid - dev none rw,mode=0755",
   "24 20 0:25 / /dev/shm rw,nosuid,noexec - tmpfs none rw,size=33554432k,mode=1777,huge=always",
 ];
+const NAMESPACE_MOUNT = "344 343 0:5 net:[4026545549] /run/netns/foo rw shared:86 - nsfs nsfs rw";
+const DOCKER_DESKTOP_MOUNT = String.raw`3196 80 0:172 / /Docker/host rw,noatime - 9p C:\134Program\040Files\134Docker\134Docker\134resources rw,aname=drvfs;path=C:\Program Files\Docker\Docker\resources;symlinkroot=/mnt/,cache=5,access=client,msize=65536,trans=fd,rfd=3,wfd=3`;
 const ORDINARY: Reading = {
   rootDevice: 20,
   dirs: { answers: 20 },
@@ -105,7 +107,10 @@ function linuxPath(path: string): string {
   return process.platform === "win32" ? `/${path.replaceAll("\\", "/")}` : path;
 }
 
-function laidOut(reading: Reading, options: { link?: boolean; parent?: string } = {}) {
+function laidOut(
+  reading: Reading,
+  options: { link?: boolean; parent?: string; extraMounts?: readonly string[] } = {},
+) {
   const root = scratchDir("infinitary-task-temp-mounts-");
   const parent = join(root, options.parent ?? "real");
   const alias = join(root, "linked");
@@ -128,9 +133,8 @@ function laidOut(reading: Reading, options: { link?: boolean; parent?: string } 
     /[\\ \t\n]/g,
     (char) => `\\${char.charCodeAt(0).toString(8).padStart(3, "0")}`,
   );
-  const points = reading.point
-    ? [...BASE_LINES, reading.point.replace("TEMP", () => canonical)]
-    : BASE_LINES;
+  const points = [...BASE_LINES, ...(options.extraMounts ?? [])];
+  if (reading.point) points.push(reading.point.replace("TEMP", () => canonical));
   machine.list = `${points.join("\n")}\n`;
   return { folder, temp, trash: join(root, "trash") };
 }
@@ -154,6 +158,24 @@ describe.each(["close", "weekly"] as const)(
       const at = laidOut(ORDINARY);
       await PASSES[pass](at);
       expect(existsSync(at.temp)).toBe(false);
+    });
+
+    it.each([
+      ["a network namespace mount", NAMESPACE_MOUNT],
+      ["a Docker Desktop mount with unescaped spaces in its options", DOCKER_DESKTOP_MOUNT],
+    ])("removes ordinary files when the list also contains %s", async (_what, line) => {
+      const at = laidOut(SAME_DEVICE_FILES, { extraMounts: [line] });
+      await PASSES[pass](at);
+      expect(existsSync(at.temp)).toBe(false);
+    });
+
+    it("keeps an in-folder bind mount alongside namespace and Docker Desktop mounts", async () => {
+      const at = laidOut(SAME_DISK, { extraMounts: [NAMESPACE_MOUNT, DOCKER_DESKTOP_MOUNT] });
+      const result = await PASSES[pass](at);
+      expect(readFileSync(join(at.temp, "volume/precious.txt"), "utf8")).toBe(PAYLOAD);
+      if (pass === "close") {
+        expect(result).toMatchObject({ status: "pending", reason: "a volume is still mounted" });
+      }
     });
 
     it.each([

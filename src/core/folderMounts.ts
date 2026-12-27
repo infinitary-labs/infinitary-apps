@@ -3,8 +3,6 @@ import { lstat, readdir, readFile, realpath } from "./plainFs";
 import { hostPlatform } from "./platform";
 
 const MOUNT_LIST = "/proc/self/mountinfo";
-const MOUNT_LINE = /^\d+ \d+ \d+:\d+ (\/[^ ]*) (\/[^ ]*) [^ ]+(?: [^ ]+)* - [^ ]+ [^ ]+ [^ ]+$/;
-const MOUNT_PATH = /^\/(?:[^\\\t\n ]|\\(?:040|011|012|134))*$/;
 
 export type FolderMounts = "none" | "mounted" | "unknown";
 
@@ -22,8 +20,10 @@ async function listedMounts(folder: string): Promise<FolderMounts> {
   const prefix = real.endsWith("/") ? real : `${real}/`;
   let mounted = false;
   for (const line of lines) {
-    const [, root, point] = MOUNT_LINE.exec(line) ?? [];
-    if (!root || !point || !MOUNT_PATH.test(root) || !MOUNT_PATH.test(point)) return "unknown";
+    const separator = line.indexOf(" - ");
+    if (separator === -1 || separator + " - ".length === line.length) return "unknown";
+    const [, , , , point, options] = line.slice(0, separator).split(" ", 6);
+    if (!point?.startsWith("/") || !options) return "unknown";
     const path = point.replace(/\\(040|011|012|134)/g, (_escape, octal: string) =>
       String.fromCharCode(Number.parseInt(octal, 8)),
     );

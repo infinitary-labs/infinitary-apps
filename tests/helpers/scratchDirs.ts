@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { recordScratchFolder } from "./runScratchFolders.ts";
@@ -45,15 +45,19 @@ function removeAll(dirs: Set<string>): void {
   }
 }
 
-export function scratchDir(prefix: string): string {
-  // Playwright's runner loads every spec to list it, running module scope and
-  // describe bodies there; a directory made then outlives every worker's
-  // cleanup, so it is refused where it would be made.
+// Playwright's runner loads every spec to list it, running module scope and
+// describe bodies there; a directory made then outlives every worker's
+// cleanup, so it is refused where it would be made.
+function refuseWhileLoading(maker: string, prefix: string): void {
   if (process.env[E2E_RUN_ROOT] && process.env.TEST_WORKER_INDEX === undefined) {
     throw new Error(
-      `scratchDir("${prefix}") ran while Playwright was loading the spec; make it in a hook or a test.`,
+      `${maker}("${prefix}") ran while Playwright was loading the spec; make it in a hook or a test.`,
     );
   }
+}
+
+export function scratchDir(prefix: string): string {
+  refuseWhileLoading("scratchDir", prefix);
   const dir = mkdtempSync(join(tmpdir(), prefix));
   return removeLater(dir);
 }
@@ -65,12 +69,32 @@ export function scratchDir(prefix: string): string {
  * one, which a path under the run's root on a Mac can pass.
  */
 export function socketScratchDir(prefix: string): string {
-  if (process.env[E2E_RUN_ROOT] && process.env.TEST_WORKER_INDEX === undefined) {
-    throw new Error(
-      `socketScratchDir("${prefix}") ran while Playwright was loading the spec; make it in a hook or a test.`,
-    );
-  }
+  refuseWhileLoading("socketScratchDir", prefix);
   const dir = mkdtempSync(join("/tmp", prefix));
+  return removeLater(dir);
+}
+
+const CHECKOUT_SCRATCH = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "node_modules",
+  ".cache",
+  "infinitary-test-scratch",
+);
+
+/**
+ * A throwaway directory on the checkout's disk, registered like `scratchDir`,
+ * for a test whose product code flushes many files to the disk. GitHub's
+ * hosted Windows machines keep the temp folder on the system disk, where one
+ * flush can wait over a second behind other programs' writes, and the checkout
+ * on a second disk. Windows reports no disk wait the load clock could leave
+ * out of a test's limit, as it does on Linux, so every such wait counts there.
+ */
+export function checkoutScratchDir(prefix: string): string {
+  refuseWhileLoading("checkoutScratchDir", prefix);
+  mkdirSync(CHECKOUT_SCRATCH, { recursive: true });
+  const dir = mkdtempSync(join(CHECKOUT_SCRATCH, prefix));
   return removeLater(dir);
 }
 

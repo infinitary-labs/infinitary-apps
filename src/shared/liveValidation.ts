@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { CaptainAllowance, ListedCheck } from "./captainAllowances";
 import { STANDING_WORDS_FROM } from "./holds";
+import * as m from "./i18n/messages.generated";
 import { reviewFindingSchema, reviewRiskSchema } from "./rigor";
 
 /** Careful's closed facts. Judgment belongs to the builder and reviewer, never a prose parser. */
@@ -777,49 +778,73 @@ export function yesesAfterChecks(
   ];
 }
 
-export function validationScopeRows(
-  permission: ValidationPermission,
-): [string, string | string[]][] {
+export type ValidationScopeRow = {
+  key:
+    | "check"
+    | "uses"
+    | "cost"
+    | "version"
+    | "missing"
+    | "reason"
+    | "alternatives"
+    | "remedies"
+    | "scenario"
+    | "action"
+    | "destination"
+    | "audience"
+    | "purpose"
+    | "effects"
+    | "cleanup"
+    | "access"
+    | "exact";
+  label: string;
+  value: string | string[];
+};
+
+export function validationScopeRows(permission: ValidationPermission): ValidationScopeRow[] {
   const { request, scenario } = permission;
   if (request.kind === "check")
     return [
-      ["Check", scenario.action],
-      ["What it uses", scenario.resources ?? ""],
-      ["Cost of one run", scenario.cost ?? ""],
+      { key: "check", label: m.validationScopeCheck(), value: scenario.action },
+      { key: "uses", label: m.validationScopeWhatUses(), value: scenario.resources ?? "" },
+      { key: "cost", label: m.validationScopeCost(), value: scenario.cost ?? "" },
     ];
   if (request.kind === "gap")
     return [
-      ["Check", scenario.action],
-      ["Version", request.head.slice(0, 7)],
-      ["Missing", request.missingCapability],
-      ["Why it cannot run", request.reason],
-      ["Tried instead", request.alternatives.map((item) => `${item.attempted}: ${item.result}`)],
-      ["Ways to close it", request.remedies],
+      { key: "check", label: m.validationScopeCheck(), value: scenario.action },
+      { key: "version", label: m.validationScopeVersion(), value: request.head.slice(0, 7) },
+      { key: "missing", label: m.validationScopeMissing(), value: request.missingCapability },
+      { key: "reason", label: m.validationScopeWhyCannotRun(), value: request.reason },
+      {
+        key: "alternatives",
+        label: m.validationScopeTriedInstead(),
+        value: request.alternatives.map((item) => `${item.attempted}: ${item.result}`),
+      },
+      { key: "remedies", label: m.validationScopeWaysToClose(), value: request.remedies },
     ];
-  return [
-    ["Version", request.head.slice(0, 7)],
-    ["Scenario", scenario.action],
-    ["Action", request.action],
-    ["Destination", request.destination],
-    ["Who can see it", request.audience],
-    ["Purpose", request.purpose],
-    ["Lasting effects", request.lastingEffects],
-    ["Cleanup", request.cleanup],
-    ["Access", request.access],
-    ...(request.forgeWrite
-      ? [
-          [
-            "Exact request",
-            `${request.forgeWrite.host} ${request.forgeWrite.method} ${request.forgeWrite.path}\nBody SHA-256: ${request.forgeWrite.bodyDigest ?? "No body"}`,
-          ] as [string, string],
-        ]
-      : []),
+  const rows: ValidationScopeRow[] = [
+    { key: "version", label: m.validationScopeVersion(), value: request.head.slice(0, 7) },
+    { key: "scenario", label: m.validationScopeScenario(), value: scenario.action },
+    { key: "action", label: m.validationScopeAction(), value: request.action },
+    { key: "destination", label: m.validationScopeDestination(), value: request.destination },
+    { key: "audience", label: m.validationScopeWhoCanSee(), value: request.audience },
+    { key: "purpose", label: m.validationScopePurpose(), value: request.purpose },
+    { key: "effects", label: m.validationScopeLastingEffects(), value: request.lastingEffects },
+    { key: "cleanup", label: m.validationScopeCleanup(), value: request.cleanup },
+    { key: "access", label: m.validationScopeAccess(), value: request.access },
   ];
+  if (request.forgeWrite)
+    rows.push({
+      key: "exact",
+      label: m.validationScopeExactRequest(),
+      value: `${request.forgeWrite.host} ${request.forgeWrite.method} ${request.forgeWrite.path}\n${m.validationScopeBodyHash({ digest: request.forgeWrite.bodyDigest ?? m.validationScopeNoBody() })}`,
+    });
+  return rows;
 }
 
 export function validationScopeWords(permission: ValidationPermission): string {
   return validationScopeRows(permission)
-    .map(([name, value]) => `${name}: ${Array.isArray(value) ? value.join("; ") : value}`)
+    .map(({ label, value }) => `${label}: ${Array.isArray(value) ? value.join("; ") : value}`)
     .join("\n");
 }
 /** Closed contradictions, not a judgment of whether the evidence proves the claim. */

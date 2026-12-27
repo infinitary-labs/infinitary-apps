@@ -10713,6 +10713,25 @@ updateWorkResuming	count	count
 updateWorkSaving		
 updateWorkUpdating		
 updateWorkWaitingFor	task	
+validationScopeAccess		
+validationScopeAction		
+validationScopeBodyHash	digest	
+validationScopeCheck		
+validationScopeCleanup		
+validationScopeCost		
+validationScopeDestination		
+validationScopeExactRequest		
+validationScopeLastingEffects		
+validationScopeMissing		
+validationScopeNoBody		
+validationScopePurpose		
+validationScopeScenario		
+validationScopeTriedInstead		
+validationScopeVersion		
+validationScopeWaysToClose		
+validationScopeWhatUses		
+validationScopeWhoCanSee		
+validationScopeWhyCannotRun		
 viewBrowserAddressUpdateThere	mac	
 viewBrowserHttpUpdateThere	mac	
 viewControlOnAgain	name	

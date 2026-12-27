@@ -1,0 +1,21 @@
+{
+  "validationScopeAccess": "Доступ",
+  "validationScopeAction": "Действие",
+  "validationScopeBodyHash": "SHA-256 тела: {digest}",
+  "validationScopeCheck": "Проверка",
+  "validationScopeCleanup": "Очистка",
+  "validationScopeCost": "Стоимость одного запуска",
+  "validationScopeDestination": "Назначение",
+  "validationScopeExactRequest": "Точный запрос",
+  "validationScopeLastingEffects": "Сохраняющиеся последствия",
+  "validationScopeMissing": "Отсутствует",
+  "validationScopeNoBody": "Без тела",
+  "validationScopePurpose": "Цель",
+  "validationScopeScenario": "Сценарий",
+  "validationScopeTriedInstead": "Что пробовали вместо этого",
+  "validationScopeVersion": "Версия",
+  "validationScopeWaysToClose": "Способы устранения",
+  "validationScopeWhatUses": "Что используется",
+  "validationScopeWhoCanSee": "Кто может видеть",
+  "validationScopeWhyCannotRun": "Почему нельзя запустить"
+}

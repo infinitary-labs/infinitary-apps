@@ -1,7 +1,9 @@
 import { cardSchema } from "@shared/cards";
+import { inLanguage } from "@shared/i18n/current";
 import { validationPermissionSchema } from "@shared/liveValidation";
 import { describe, expect, it } from "vitest";
 import { cardOfferConsents } from "./cardConsents";
+import { validationRequestStrip } from "./validationQuestion";
 
 describe("issue 958 recorded scopes", () => {
   it("carries complete effect and gap requests and identifies a stopped call", () => {
@@ -87,7 +89,7 @@ describe("issue 958 recorded scopes", () => {
         reviews: [],
         permissions: [permission(effect), permission(gap)],
       },
-    } as Parameters<typeof cardOfferConsents>[1];
+    } as NonNullable<Parameters<typeof cardOfferConsents>[1]>;
     const result = cardOfferConsents(card, delivery);
     expect(result).toEqual([
       {
@@ -111,5 +113,32 @@ describe("issue 958 recorded scopes", () => {
         runsOneStoppedCall: false,
       },
     ]);
+
+    const exactEffect = permission({
+      ...effect,
+      forgeWrite: {
+        host: "github.com",
+        method: "POST",
+        path: "/repos/octo/meter/issues/1/comments",
+      },
+    });
+    const gapPermission = permission(gap);
+    inLanguage("es", () => {
+      const effectCard = validationRequestStrip([exactEffect], "Aprobar");
+      expect(effectCard).toContain("<summary>Solicitud exacta</summary>");
+      expect(effectCard).toContain(
+        "github.com POST /repos/octo/meter/issues/1/comments\nSHA-256 del cuerpo: Sin cuerpo",
+      );
+      const effectCovers = cardOfferConsents(card, {
+        ...delivery,
+        liveValidation: { ...delivery.liveValidation!, permissions: [exactEffect] },
+      });
+      expect(effectCovers[1]?.covers).toContain(
+        "Solicitud exacta: github.com POST /repos/octo/meter/issues/1/comments\nSHA-256 del cuerpo: Sin cuerpo",
+      );
+      const gapCard = validationRequestStrip([gapPermission], "Aprobar");
+      expect(gapCard).toContain('<dt>Versión</dt><dd class="inf-mono">aaaaaaa</dd>');
+      expect(gapCard).not.toContain("<dt>Comprobación</dt>");
+    });
   });
 });

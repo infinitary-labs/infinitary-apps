@@ -140,8 +140,8 @@ export function validationRequestStrip(
     "This version and every later one, until that check runs and fails or leaves the list of checks. It records no live pass and merges nothing.";
   const gapDetails = (gap: ValidationPermission) => {
     if (gap.request.kind !== "gap") return "";
-    const rows = validationScopeRows(gap).slice(1);
-    return `<details><summary>The recorded gap</summary><dl>${rows.map(([name, value]) => `<dt>${escapeCardText(name)}</dt><dd${name === "Version" ? ' class="inf-mono"' : ""}>${Array.isArray(value) ? `<ul>${value.map((item) => `<li>${escapeCardText(item)}</li>`).join("")}</ul>` : escapeCardText(value)}</dd>`).join("")}</dl></details>`;
+    const rows = validationScopeRows(gap).filter((row) => row.key !== "check");
+    return `<details><summary>The recorded gap</summary><dl>${rows.map(({ key, label, value }) => `<dt>${escapeCardText(label)}</dt><dd${key === "version" ? ' class="inf-mono"' : ""}>${Array.isArray(value) ? `<ul>${value.map((item) => `<li>${escapeCardText(item)}</li>`).join("")}</ul>` : escapeCardText(value)}</dd>`).join("")}</dl></details>`;
   };
   if (permissions.length > 1 && request.kind === "check")
     return checkListStrip(permissions, approvalLabel, leftOut);
@@ -178,16 +178,17 @@ export function validationRequestStrip(
   if (request.kind === "check") {
     // INF-1824: the approval is kept on the check by its id, for the
     // resources and cost per run the check declares.
-    const entries = validationScopeRows(permission) as [string, string][];
-    return `<section class="inf-panel"><h3>Check approval</h3><dl>${entries.map(([name, value]) => `<dt>${escapeCardText(name)}</dt><dd>${escapeCardText(value)}</dd>`).join("")}</dl><p>${escapeCardText(approvalLabel)} covers every later run of this check in this task, after fixes and on later versions, while each run uses only these and costs no more than this. It grants no merge permission.</p>${leftOutLine(leftOut)}</section>`;
+    const entries = validationScopeRows(permission);
+    return `<section class="inf-panel"><h3>Check approval</h3><dl>${entries.map(({ label, value }) => `<dt>${escapeCardText(label)}</dt><dd>${escapeCardText(Array.isArray(value) ? value.join("; ") : value)}</dd>`).join("")}</dl><p>${escapeCardText(approvalLabel)} covers every later run of this check in this task, after fixes and on later versions, while each run uses only these and costs no more than this. It grants no merge permission.</p>${leftOutLine(leftOut)}</section>`;
   }
-  const rows = validationScopeRows(permission) as [string, string][];
-  const entries = rows.filter(([name]) => name !== "Exact request");
-  const exactRequest = rows.find(([name]) => name === "Exact request")?.[1];
-  const exact = exactRequest
-    ? `<details><summary>Exact request</summary><pre>${escapeCardText(exactRequest)}</pre></details>`
-    : "";
-  return `<section class="inf-panel"><h3>Validation action</h3><dl>${entries.map(([name, value]) => `<dt>${escapeCardText(name)}</dt><dd>${escapeCardText(value)}</dd>`).join("")}</dl>${exact}<p>This choice grants no merge permission and covers only this action.</p></section>`;
+  const rows = validationScopeRows(permission);
+  const entries = rows.filter((row) => row.key !== "exact");
+  const exactRequest = rows.find((row) => row.key === "exact");
+  const exact =
+    exactRequest && typeof exactRequest.value === "string"
+      ? `<details><summary>${escapeCardText(exactRequest.label)}</summary><pre>${escapeCardText(exactRequest.value)}</pre></details>`
+      : "";
+  return `<section class="inf-panel"><h3>Validation action</h3><dl>${entries.map(({ label, value }) => `<dt>${escapeCardText(label)}</dt><dd>${escapeCardText(Array.isArray(value) ? value.join("; ") : value)}</dd>`).join("")}</dl>${exact}<p>This choice grants no merge permission and covers only this action.</p></section>`;
 }
 
 /**

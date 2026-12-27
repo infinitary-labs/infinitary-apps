@@ -1,0 +1,21 @@
+{
+  "validationScopeAccess": "Přístup",
+  "validationScopeAction": "Akce",
+  "validationScopeBodyHash": "SHA-256 těla: {digest}",
+  "validationScopeCheck": "Kontrola",
+  "validationScopeCleanup": "Úklid",
+  "validationScopeCost": "Cena jednoho spuštění",
+  "validationScopeDestination": "Cíl",
+  "validationScopeExactRequest": "Přesný požadavek",
+  "validationScopeLastingEffects": "Trvalé dopady",
+  "validationScopeMissing": "Chybí",
+  "validationScopeNoBody": "Bez těla",
+  "validationScopePurpose": "Účel",
+  "validationScopeScenario": "Scénář",
+  "validationScopeTriedInstead": "Vyzkoušené alternativy",
+  "validationScopeVersion": "Verze",
+  "validationScopeWaysToClose": "Možnosti řešení",
+  "validationScopeWhatUses": "Co používá",
+  "validationScopeWhoCanSee": "Kdo to uvidí",
+  "validationScopeWhyCannotRun": "Proč nelze spustit"
+}

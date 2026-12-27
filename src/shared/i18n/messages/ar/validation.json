@@ -1,0 +1,21 @@
+{
+  "validationScopeAccess": "الوصول",
+  "validationScopeAction": "الإجراء",
+  "validationScopeBodyHash": "بصمة SHA-256 للنص: {digest}",
+  "validationScopeCheck": "التحقق",
+  "validationScopeCleanup": "التنظيف",
+  "validationScopeCost": "تكلفة تشغيل واحد",
+  "validationScopeDestination": "الوجهة",
+  "validationScopeExactRequest": "الطلب الدقيق",
+  "validationScopeLastingEffects": "الآثار الباقية",
+  "validationScopeMissing": "المفقود",
+  "validationScopeNoBody": "لا يوجد نص",
+  "validationScopePurpose": "الغرض",
+  "validationScopeScenario": "السيناريو",
+  "validationScopeTriedInstead": "البدائل المجربة",
+  "validationScopeVersion": "الإصدار",
+  "validationScopeWaysToClose": "طرق الحل",
+  "validationScopeWhatUses": "ما يستخدمه",
+  "validationScopeWhoCanSee": "من يمكنه رؤيته",
+  "validationScopeWhyCannotRun": "سبب تعذر تشغيله"
+}

@@ -1,0 +1,21 @@
+{
+  "validationScopeAccess": "Zugriff",
+  "validationScopeAction": "Aktion",
+  "validationScopeBodyHash": "SHA-256 des Inhalts: {digest}",
+  "validationScopeCheck": "Prüfung",
+  "validationScopeCleanup": "Bereinigung",
+  "validationScopeCost": "Kosten eines Durchlaufs",
+  "validationScopeDestination": "Ziel",
+  "validationScopeExactRequest": "Genaue Anfrage",
+  "validationScopeLastingEffects": "Bleibende Auswirkungen",
+  "validationScopeMissing": "Fehlt",
+  "validationScopeNoBody": "Kein Inhalt",
+  "validationScopePurpose": "Zweck",
+  "validationScopeScenario": "Szenario",
+  "validationScopeTriedInstead": "Stattdessen versucht",
+  "validationScopeVersion": "Version",
+  "validationScopeWaysToClose": "Möglichkeiten zur Behebung",
+  "validationScopeWhatUses": "Verwendete Ressourcen",
+  "validationScopeWhoCanSee": "Wer es sehen kann",
+  "validationScopeWhyCannotRun": "Warum sie nicht ausgeführt werden kann"
+}

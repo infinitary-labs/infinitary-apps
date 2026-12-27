@@ -1,0 +1,21 @@
+{
+  "validationScopeAccess": "Access",
+  "validationScopeAction": "Action",
+  "validationScopeBodyHash": "Body SHA-256: {digest}",
+  "validationScopeCheck": "Check",
+  "validationScopeCleanup": "Cleanup",
+  "validationScopeCost": "Cost of one run",
+  "validationScopeDestination": "Destination",
+  "validationScopeExactRequest": "Exact request",
+  "validationScopeLastingEffects": "Lasting effects",
+  "validationScopeMissing": "Missing",
+  "validationScopeNoBody": "No body",
+  "validationScopePurpose": "Purpose",
+  "validationScopeScenario": "Scenario",
+  "validationScopeTriedInstead": "Tried instead",
+  "validationScopeVersion": "Version",
+  "validationScopeWaysToClose": "Ways to close it",
+  "validationScopeWhatUses": "What it uses",
+  "validationScopeWhoCanSee": "Who can see it",
+  "validationScopeWhyCannotRun": "Why it cannot run"
+}

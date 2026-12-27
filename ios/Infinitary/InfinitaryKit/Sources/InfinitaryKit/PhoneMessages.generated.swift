@@ -10719,6 +10719,25 @@ public enum PhoneMessages {
     public static func `updateWorkSaving`() -> String { PhoneWords.format("updateWorkSaving", []) }
     public static func `updateWorkUpdating`() -> String { PhoneWords.format("updateWorkUpdating", []) }
     public static func `updateWorkWaitingFor`(`task`: String) -> String { PhoneWords.format("updateWorkWaitingFor", [`task`]) }
+    public static func `validationScopeAccess`() -> String { PhoneWords.format("validationScopeAccess", []) }
+    public static func `validationScopeAction`() -> String { PhoneWords.format("validationScopeAction", []) }
+    public static func `validationScopeBodyHash`(`digest`: String) -> String { PhoneWords.format("validationScopeBodyHash", [`digest`]) }
+    public static func `validationScopeCheck`() -> String { PhoneWords.format("validationScopeCheck", []) }
+    public static func `validationScopeCleanup`() -> String { PhoneWords.format("validationScopeCleanup", []) }
+    public static func `validationScopeCost`() -> String { PhoneWords.format("validationScopeCost", []) }
+    public static func `validationScopeDestination`() -> String { PhoneWords.format("validationScopeDestination", []) }
+    public static func `validationScopeExactRequest`() -> String { PhoneWords.format("validationScopeExactRequest", []) }
+    public static func `validationScopeLastingEffects`() -> String { PhoneWords.format("validationScopeLastingEffects", []) }
+    public static func `validationScopeMissing`() -> String { PhoneWords.format("validationScopeMissing", []) }
+    public static func `validationScopeNoBody`() -> String { PhoneWords.format("validationScopeNoBody", []) }
+    public static func `validationScopePurpose`() -> String { PhoneWords.format("validationScopePurpose", []) }
+    public static func `validationScopeScenario`() -> String { PhoneWords.format("validationScopeScenario", []) }
+    public static func `validationScopeTriedInstead`() -> String { PhoneWords.format("validationScopeTriedInstead", []) }
+    public static func `validationScopeVersion`() -> String { PhoneWords.format("validationScopeVersion", []) }
+    public static func `validationScopeWaysToClose`() -> String { PhoneWords.format("validationScopeWaysToClose", []) }
+    public static func `validationScopeWhatUses`() -> String { PhoneWords.format("validationScopeWhatUses", []) }
+    public static func `validationScopeWhoCanSee`() -> String { PhoneWords.format("validationScopeWhoCanSee", []) }
+    public static func `validationScopeWhyCannotRun`() -> String { PhoneWords.format("validationScopeWhyCannotRun", []) }
     public static func `viewBrowserAddressUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewBrowserAddressUpdateThere", [`mac`]) }
     public static func `viewBrowserHttpUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewBrowserHttpUpdateThere", [`mac`]) }
     public static func `viewControlOnAgain`(`name`: String) -> String { PhoneWords.format("viewControlOnAgain", [`name`]) }
@@ -21576,6 +21595,25 @@ extension PhoneWords {
         "updateWorkSaving": [],
         "updateWorkUpdating": [],
         "updateWorkWaitingFor": ["task"],
+        "validationScopeAccess": [],
+        "validationScopeAction": [],
+        "validationScopeBodyHash": ["digest"],
+        "validationScopeCheck": [],
+        "validationScopeCleanup": [],
+        "validationScopeCost": [],
+        "validationScopeDestination": [],
+        "validationScopeExactRequest": [],
+        "validationScopeLastingEffects": [],
+        "validationScopeMissing": [],
+        "validationScopeNoBody": [],
+        "validationScopePurpose": [],
+        "validationScopeScenario": [],
+        "validationScopeTriedInstead": [],
+        "validationScopeVersion": [],
+        "validationScopeWaysToClose": [],
+        "validationScopeWhatUses": [],
+        "validationScopeWhoCanSee": [],
+        "validationScopeWhyCannotRun": [],
         "viewBrowserAddressUpdateThere": ["mac"],
         "viewBrowserHttpUpdateThere": ["mac"],
         "viewControlOnAgain": ["name"],

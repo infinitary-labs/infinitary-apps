@@ -3746,7 +3746,6 @@
     <string name="keptEvidence">Fusion impossible pour l’instant : son équipier n’a pas pu dire si sa dernière modification préservait le travail que vous avez approuvé, alors un autre équipier vérifie. Votre fusion est conservée et s’exécutera si cette vérification confirme que le travail est toujours celui que vous avez approuvé.</string>
     <string name="keptExactOffer">Impossible de fusionner pour le moment : %1$s. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.</string>
     <string name="keptGuidance">Fusion impossible pour l’instant : son équipier n’a pas dit si vos derniers mots changent le travail que vous avez approuvé. Votre fusion est conservée et s’exécutera dès qu’il aura dit que non.</string>
-    <string name="keptHoldWithChecks">%2$s, et %1$s</string>
     <string name="keptHostQueue">En attente de la file de fusion : %1$s a placé cette version dans la file de fusion de votre projet. Votre fusion est conservée. %1$s la fusionnera une fois les vérifications de la file réussies.</string>
     <string name="keptHostRemoved">Fusion impossible pour l’instant : %1$s a retiré cette version de la file de fusion de votre projet sans la fusionner. Votre fusion est conservée. Une version corrigée par son équipier retournera dans la file.</string>
     <string name="keptOpenWork">Fusion impossible pour l’instant : %1$s. Votre fusion est conservée et s’exécutera dès que ce travail sera terminé.</string>

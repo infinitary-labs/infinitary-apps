@@ -118718,43 +118718,6 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Cannot merge yet: its crewmate has not said whether your newer words change the work you approved. Your merge is kept and runs once it says they do not.`;
   }
-  function keptHoldWithChecks(input) {
-    const checks = input.checks;
-    const hold = input.hold;
-    switch (currentLanguage()) {
-      case "ar":
-        return `${hold}، و${checks}`;
-      case "cs":
-        return `${hold} a ${checks}`;
-      case "de":
-        return `${hold}, und ${checks}`;
-      case "es":
-        return `${hold}, y ${checks}`;
-      case "fr":
-        return `${hold}, et ${checks}`;
-      case "ja":
-        return `${hold}。さらに、${checks}`;
-      case "ko":
-        return `${hold}, 그리고 ${checks}`;
-      case "pl":
-        return `${hold}, a ponadto ${checks}`;
-      case "pt-BR":
-        return `${hold}, e ${checks}`;
-      case "ru":
-        return `${hold}, и ${checks}`;
-      case "vi":
-        return `${hold}, và ${checks}`;
-      case "zh-Hans":
-        return `${hold}，而且${checks}`;
-      case "zh-Hant":
-        return `${hold}，而且${checks}`;
-      case "en-XA":
-        return `[${hold}, áñð ${checks} ~~]`;
-      case "ar-XB":
-        return `${hold}‮, and ‬${checks}`;
-    }
-    return `${hold}, and ${checks}`;
-  }
   function keptHostQueue(input) {
     const place = input.place;
     switch (currentLanguage()) {
@@ -368087,7 +368050,6 @@ var PhoneCardCatalog = (function(exports) {
     keptEvidence,
     keptExactOffer,
     keptGuidance,
-    keptHoldWithChecks,
     keptHostQueue,
     keptHostRemoved,
     keptOpenWork,
@@ -377583,7 +377545,6 @@ var PhoneCardCatalog = (function(exports) {
     "keptEvidence": [],
     "keptExactOffer": ["reason"],
     "keptGuidance": [],
-    "keptHoldWithChecks": ["checks", "hold"],
     "keptHostQueue": ["place"],
     "keptHostRemoved": ["place"],
     "keptOpenWork": ["hold"],
@@ -387084,7 +387045,6 @@ var PhoneCardCatalog = (function(exports) {
     keptEvidence,
     keptExactOffer,
     keptGuidance,
-    keptHoldWithChecks,
     keptHostQueue,
     keptHostRemoved,
     keptOpenWork,

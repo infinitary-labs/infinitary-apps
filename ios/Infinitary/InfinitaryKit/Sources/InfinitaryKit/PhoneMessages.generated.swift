@@ -3276,7 +3276,6 @@ public enum PhoneMessages {
     public static func `keptEvidence`() -> String { PhoneWords.format("keptEvidence", []) }
     public static func `keptExactOffer`(`reason`: String) -> String { PhoneWords.format("keptExactOffer", [`reason`]) }
     public static func `keptGuidance`() -> String { PhoneWords.format("keptGuidance", []) }
-    public static func `keptHoldWithChecks`(`checks`: String, `hold`: String) -> String { PhoneWords.format("keptHoldWithChecks", [`checks`, `hold`]) }
     public static func `keptHostQueue`(`place`: String) -> String { PhoneWords.format("keptHostQueue", [`place`]) }
     public static func `keptHostRemoved`(`place`: String) -> String { PhoneWords.format("keptHostRemoved", [`place`]) }
     public static func `keptOpenWork`(`hold`: String) -> String { PhoneWords.format("keptOpenWork", [`hold`]) }
@@ -14173,7 +14172,6 @@ extension PhoneWords {
         "keptEvidence": [],
         "keptExactOffer": ["reason"],
         "keptGuidance": [],
-        "keptHoldWithChecks": ["checks", "hold"],
         "keptHostQueue": ["place"],
         "keptHostRemoved": ["place"],
         "keptOpenWork": ["hold"],

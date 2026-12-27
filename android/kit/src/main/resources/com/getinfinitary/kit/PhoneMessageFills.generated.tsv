@@ -3270,7 +3270,6 @@ keptEndedReasonDeclared
 keptEvidence		
 keptExactOffer	reason	
 keptGuidance		
-keptHoldWithChecks	checks,hold	
 keptHostQueue	place	
 keptHostRemoved	place	
 keptOpenWork	hold	

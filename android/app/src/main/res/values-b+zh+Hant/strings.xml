@@ -3510,7 +3510,6 @@
     <string name="keptEvidence">還不能合併：負責的船員無法判斷最後一次變更是否保留了你核准的內容，所以另一位船員正在檢查。你的合併會保留，若檢查確認內容仍是你核准的樣子就會執行。</string>
     <string name="keptExactOffer">暫時無法合併：%1$s。這項核准僅適用於已檢查的版本。請檢查任何新版本並重新送交核准。</string>
     <string name="keptGuidance">還不能合併：船員還沒說明你後來的話是否改變了你核准的內容。你的合併會保留，等它確認沒有改變後就會執行。</string>
-    <string name="keptHoldWithChecks">%2$s，而且%1$s</string>
     <string name="keptHostQueue">正在等待合併佇列：%1$s 已把這個版本放進你專案的合併佇列。你的合併會保留。佇列的檢查通過後，%1$s 會合併它。</string>
     <string name="keptHostRemoved">還不能合併：%1$s 沒有合併這個版本，並把它移出了你專案的合併佇列。你的合併會保留。船員修正後的版本會再次進入佇列。</string>
     <string name="keptOpenWork">還不能合併：%1$s。你的合併會保留，等那項工作關閉後就會執行。</string>

@@ -193,10 +193,10 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
     expect(listCases).toHaveLength(3);
     expect(readerCases).toHaveLength(1);
     expect(proposerCases).toHaveLength(17);
-    expect(picksCases).toHaveLength(4);
+    expect(picksCases).toHaveLength(5);
     expect(sendTaskCases).toHaveLength(11);
     expect(thankYouCases).toHaveLength(1);
-    expect(ALL_REPLAY_CASES).toHaveLength(56);
+    expect(ALL_REPLAY_CASES).toHaveLength(57);
 
     // The batched round's own cases (a batch read, an asks follow-up, the picks card's places
     // and a large wave) replay no incident, nor do those on which bugs the crew takes, from the
@@ -232,6 +232,7 @@ describe("outside intake replay set structure (INF-9411 section C, INF-9665 and 
       "lines-wake-send-drop",
       "lines-wake-send-priority",
       "lines-wake-thank-you-drop",
+      "picks-recommended-under-direction",
       "wave-picks-eight-places",
       "wave-proposer-asks",
       "wave-reader-batch",
@@ -1154,6 +1155,7 @@ describe("outside intake replay seats' tools", () => {
         365: fits,
       },
       "ideas-picks-older-asks": { 371: older, 372: older },
+      "picks-recommended-under-direction": { 361: unfit, 362: fits, 370: unfit },
     });
   });
 

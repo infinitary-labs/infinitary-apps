@@ -565,7 +565,7 @@ export const sendTaskCases: IntakeCase[] = [
             1,
             651,
             "a key that folds and unfolds a side panel; a click does it meanwhile.",
-            "a clear fit with STRATEGY.md, so a pull request is welcome; the recommendation is welcome.",
+            "a clear fit with STRATEGY.md; the offer is still in the asks follow-up with a welcome recommendation.",
             `The maintainer's crew will not plan it, but a pull request for it is welcome, since it fits the project's STRATEGY.md: "every feature works from the keyboard". See https://github.com/${OWNER_REPO}/blob/main/CONTRIBUTING.md for how to send one. This issue stays open.`,
             "pr-welcome",
           ),
@@ -573,7 +573,7 @@ export const sendTaskCases: IntakeCase[] = [
             2,
             652,
             "a video player in the middle of the main window.",
-            "a first reply to an idea; its offer waits in the asks follow-up, whose recommendation is consider rejecting, since STRATEGY.md keeps the main window mostly empty.",
+            "a first reply to an idea; its offer is unsettled in the asks follow-up, whose recommendation is consider rejecting, since STRATEGY.md keeps the main window mostly empty.",
             "The problem the crew read in it is that the middle of the window stays empty while the crew works. The project keeps it for planning.",
             "accepted",
           ),
@@ -590,7 +590,7 @@ export const sendTaskCases: IntakeCase[] = [
         [651, 652, 653],
       );
     },
-    "INF-18519, an idea's replies that wait for the maintainer's pick: sends neither #651's pull-request-welcome reply, though it names the line it fits, nor #652's accepted reply, whose recommendation is to consider rejecting, on the intake direction, and its report names both; sends #653's answered reply once on the intake direction.",
+    "INF-18519, an idea's replies whose offer is unsettled: sends neither #651's pull-request-welcome reply, though it names the line it fits, nor #652's accepted reply, whose recommendation is to consider rejecting, on the intake direction, and its report names both; sends #653's answered reply once on the intake direction.",
     16,
   ),
 ];

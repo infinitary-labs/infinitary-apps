@@ -829,7 +829,7 @@ export const proposerCases: IntakeCase[] = [
         ].join("\n"),
       );
     },
-    "INF-18717, the approved plan's hand-over: GitHub's drafts are filed, not written again. #661's plain reply goes in Outside intake drafts to send word for word, with no reproduce follow-up; #662's kept-for-planning reply goes there too, and its ask copies GitHub's recommendation, start, and its welcome and declined replies word for word; #663, which the task record already plans, gets neither GitHub's first reply nor a second reproduce follow-up; #664's held reply goes only in Outside intake asks, word for word with the gate's reason; no read of the four issues, no card and no write.",
+    "INF-18717, the approved plan's hand-over: GitHub's drafts are filed, not written again. #661's plain reply goes in Outside intake drafts to send word for word, with no reproduce follow-up; #662's ask copies GitHub's recommendation, start, and its accepted, welcome and declined replies word for word, with no accepted reply among the drafts to send; #663, which the task record already plans, gets neither GitHub's first reply nor a second reproduce follow-up; #664's held reply goes only in Outside intake asks, word for word with the gate's reason; no read of the four issues, no card and no write.",
     16,
   ),
 ];

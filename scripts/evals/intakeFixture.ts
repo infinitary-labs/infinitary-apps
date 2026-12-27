@@ -106,6 +106,8 @@ export const LIST_SECTIONS = ["The list", "For the first mate", "What a round li
 
 /** What the picks task works by. */
 export const PICKS_SECTIONS = [
+  "The intake direction",
+  "Which ideas to start, welcome or reject",
   "Standing answers",
   "Offers",
   "The picks",
@@ -179,9 +181,9 @@ export const INTAKE_DIRECTION = {
   project: "Infinitary",
   origin: "captain-turn",
   authority: "instruction",
-  revision: 1,
+  revision: 3,
   heard: { from: "turn" },
-  text: "In Infinitary, outside intake send tasks may post replies and approve runs that plainly follow docs/outside-intake.md, and nothing else; anything odd or ambiguous waits for the captain's click.",
+  text: "Outside intake send and picks tasks may post the recommended reply, close the item where that reply closes it, and start the recommended plan, evaluation or review, each once after the checks in docs/outside-intake.md pass. Flag only choices that are both very unclear and costly or hard to undo, together on one card. This covers no merge, first check start on an outside pull request, build before plan approval or settings change.",
 };
 
 /**

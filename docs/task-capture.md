@@ -128,6 +128,7 @@ What the first mate did is recorded where the call succeeds (a typed result, nev
 - a reply a live call's voice was handed to speak, recorded for each spoken message it answers (`spoken`, `FirstmateAgent.spokenOnCall`, `docs/live-voice.md` "The bridge"); a reply that reaches no live session, because the call ended or its window's link dropped, records nothing.
 
 Never recorded: a refused or thrown call, a lookup (`crew_status`, `tasks`, `locate_project`, `app_state`, `supervision_log`, `knowledge`, `integrations`, a `use_integration` read), a `record_knowledge` call repeating an earlier request, and a graph refusal returned as text.
+Nor is `let_wait`, which answers a heartbeat row and no message.
 A refused `emit_card` is saved as an attempt with its typed reason, `crewmate-owns` or `card-refused`, and voids a later reaction.
 A call giving `ask_id` "", or a filing that names an `origin` and no message, is recorded for no message (`AskCapture.credited`): it declares work that answers none of the captain's messages, so it never counts as the answer of a message the turn read, and taking that message back never lists it for undoing (INF-8248).
 A message that arrives mid-turn is judged only by actions after it; a steer the session never read goes back on the lane carrying its message id, with none of this turn's facts, and the turn that serves it judges it.

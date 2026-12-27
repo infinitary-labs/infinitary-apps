@@ -315,7 +315,8 @@ export type SessionReport = {
  * the knowledge pair answer as recorded too, and so does the integrations
  * pair, which reaches GitHub through the captain's sign-in. `check_pr_ci` is
  * retired and answers as recorded for the same reason. No call is live in a
- * replay, so `say_on_call` answers as recorded too.
+ * replay, so `say_on_call` answers as recorded too, and no heartbeat keeps its
+ * rows there, so `let_wait` does.
  */
 const RECORDED_ANSWER_TOOLS = new Set([
   "crew_status",
@@ -338,6 +339,7 @@ const RECORDED_ANSWER_TOOLS = new Set([
   "ask_secret",
   "give_secret",
   "say_on_call",
+  "let_wait",
 ]);
 
 /** The first mate's emote tool, retired when its emote became a mark in its words. */

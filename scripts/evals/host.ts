@@ -643,6 +643,7 @@ export async function approvalHost(
             },
           }
         : {}),
+      ...(test.letRowsWait ? { letRowsWait: () => test.letRowsWait } : {}),
     },
   );
   if (test.replyChecks && knowledge)
@@ -869,6 +870,7 @@ export async function approvalHost(
           "emit_card",
           "close_card",
           ...(test.openWork ? ["open_work"] : []),
+          ...(test.letRowsWait ? ["let_wait"] : []),
           ...(test.moveTask ? ["move_task"] : []),
           ...(scheduler ? ["schedule_prompt", "cancel_schedule"] : []),
           ...(corrections ? ["correction_case"] : []),

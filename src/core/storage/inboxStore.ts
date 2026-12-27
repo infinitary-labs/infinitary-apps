@@ -4,6 +4,7 @@ import { SERVED_ORIGINS, type ServedOrigin, type ServedWakeOrigin } from "@share
 import type { TypedWake, WakeBody, WakeEnvelope, WakeFacts } from "../orchestrator/wakes";
 import { capWithOverflow } from "../overflow";
 import type { AppDatabase } from "./db";
+import { HeartbeatLooks } from "./heartbeatLooks";
 import { LaneRefusals } from "./laneRefusals";
 import { presentationRead } from "./presentationReads";
 import { prepared } from "./statements";
@@ -474,6 +475,8 @@ export class InboxStore {
   private readonly graceMs: number;
 
   readonly laneRefusals: LaneRefusals;
+  /** The heartbeat's looks and the first mate's waits, beside the once-names in `inbox_once`. */
+  readonly looks: HeartbeatLooks;
 
   constructor(
     private readonly db: AppDatabase,
@@ -482,6 +485,7 @@ export class InboxStore {
     this.now = options.now ?? (() => Date.now());
     this.graceMs = options.graceMs ?? INBOX_GRACE_MS;
     this.laneRefusals = new LaneRefusals(db, () => this.changed(), inboxContentHash);
+    this.looks = new HeartbeatLooks(db);
   }
 
   /**
@@ -649,24 +653,6 @@ export class InboxStore {
         once,
       ) !== undefined
     );
-  }
-
-  /** A repeatable inspection uses one delivery stamp per cause across restarts, not one row per beat. */
-  noteInspection(ref: string, at: number): void {
-    prepared(
-      this.db,
-      // i18n-exempt: SQL, never displayed
-      "INSERT INTO inbox_once (ref, once_key, at) VALUES (?, 'heartbeat-inspection', ?) ON CONFLICT(ref, once_key) DO UPDATE SET at = max(at, excluded.at)",
-    ).run(ref, at);
-  }
-
-  inspectionAt(ref: string): number | undefined {
-    const row = prepared(
-      this.db,
-      // i18n-exempt: SQL reads an inspection timestamp, never displayed
-      "SELECT at FROM inbox_once WHERE ref = ? AND once_key = 'heartbeat-inspection'",
-    ).get(ref) as { at: number } | undefined;
-    return row?.at;
   }
 
   /**

@@ -29,6 +29,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { RunningComputerVersion } from "./computerFacts";
 import type { CrewSupervisor } from "./crewSupervisor";
 import type { Flagship } from "./flagship";
+import type { LetWait } from "./heartbeatHandoffs";
 import type { LocalOrchestratorSeat } from "./localOrchestrator";
 import type { ReportHold } from "./routineWakes";
 
@@ -166,6 +167,11 @@ export type FirstmateAgentOptions = {
   agentSql?: import("../sql/agentSql").AgentSql;
   /** The cron-prompt scheduler (R3); absent = no scheduling tools. */
   scheduler?: import("./scheduler").Scheduler;
+  /**
+   * Saves the heartbeat rows the first mate lets wait. Asked each time the tools are built, and
+   * undefined while no Heartbeat runbook is on, when no row ever comes: no let_wait then.
+   */
+  letRowsWait?: () => ((waits: LetWait[]) => string) | undefined;
   /** Injectable project lookup (G-2); defaults to the real disk locator. */
   locateProject?: (name: string) => string | Promise<string>;
   /**

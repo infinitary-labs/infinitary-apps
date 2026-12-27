@@ -1191,38 +1191,39 @@ async function buildServices(
   supervisor.hostOps.setDeclineOffer((arg) => {
     offerAnswers.recordFromArg(arg);
   });
-  const { scheduleStore, eventScreenOffer, scheduler, projectFiles } = startHomeAutomation({
-    db,
-    decisions,
-    supervisor,
-    broadcastEvent,
-    notifyFirstmate: (wake, origin) => notifyFirstmate(wake, origin),
-    inbox,
-    now: ticker.now,
-    tasks,
-    integrations,
-    integrationInbox,
-    runbooks,
-    projectRunbooks,
-    projectPanels,
-    repos,
-    defaultBranchHead: (repoDir, fetch) => workspace.projectFilesHead(repoDir, fetch),
-    offerAnswers,
-    capacity: {
-      plans: homeQuota.allowances,
-      computers: () =>
-        [null, ...placed.computers()].map((id) => {
-          const load = computerLoads.read(id);
-          return {
-            id,
-            name: id === null ? homeName() : placed.nameOf(id),
-            inReach: id === null || workDevices.inReach(id),
-            takesNewWork: id === null || placed.takesNewWork?.(id) !== false,
-            ...(load?.status === "fresh" ? { runs: load.runs } : {}),
-          };
-        }),
-    },
-  });
+  const { scheduleStore, eventScreenOffer, scheduler, letRowsWait, projectFiles } =
+    startHomeAutomation({
+      db,
+      decisions,
+      supervisor,
+      broadcastEvent,
+      notifyFirstmate: (wake, origin) => notifyFirstmate(wake, origin),
+      inbox,
+      now: ticker.now,
+      tasks,
+      integrations,
+      integrationInbox,
+      runbooks,
+      projectRunbooks,
+      projectPanels,
+      repos,
+      defaultBranchHead: (repoDir, fetch) => workspace.projectFilesHead(repoDir, fetch),
+      offerAnswers,
+      capacity: {
+        plans: homeQuota.allowances,
+        computers: () =>
+          [null, ...placed.computers()].map((id) => {
+            const load = computerLoads.read(id);
+            return {
+              id,
+              name: id === null ? homeName() : placed.nameOf(id),
+              inReach: id === null || workDevices.inReach(id),
+              takesNewWork: id === null || placed.takesNewWork?.(id) !== false,
+              ...(load?.status === "fresh" ? { runs: load.runs } : {}),
+            };
+          }),
+      },
+    });
   automationScheduler = scheduler;
   // Restored cards drew their project-files lines before the rules had names.
   supervisor.cards.refreshSettleFacts();
@@ -1279,6 +1280,7 @@ async function buildServices(
     batches,
     knowledge,
     scheduler,
+    letRowsWait,
     keptJobs: placed.keptJobs,
     selfSourceDir,
     source,

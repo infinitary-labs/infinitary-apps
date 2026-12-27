@@ -1,5 +1,5 @@
 import { type CardPlace, keepsCaptainTurn, ON_STACK, shownToCaptain } from "@shared/cardPlace";
-import { type Card, cardWord } from "@shared/cards";
+import { type Card, cardWord, mergeHeldOn } from "@shared/cards";
 import { said } from "@shared/i18n/said";
 import type { ProofAwaitingReader } from "@shared/liveValidation";
 import { answeringAgainSaid, isSpentAllowance, providerOutageFold } from "@shared/plainProblem";
@@ -54,7 +54,7 @@ import { recoveredWake, type SpentMove, stillDownOnce, stillDownWake } from "./o
 import { crewRefusedKeyOfCard } from "./refusedAccounts";
 import { type IdleRule, type IdleTurn, idleTurn, reworking, type Witnesses } from "./reportSort";
 import { wakeBuiltOn } from "./reportWakes";
-import { asksAbout } from "./reviewCard";
+import { asksAbout, reviewedTaskOf } from "./reviewCard";
 import { proofAwaitingReaderOf } from "./reviewCarry";
 import { carryWaitsOn } from "./startWakes";
 import { waitingGuidance } from "./waitingGuidance";
@@ -287,6 +287,8 @@ export type IdleLadderHost = Pick<
    * the next-move check reads it once a pass. Absent = none is kept.
    */
   putOffsOnTasks?: () => (KeptPutOff & { task: string })[];
+  /** The cards put off now (`PutOffs.cards`). Absent = none is kept. */
+  putOffCards?: () => Card[];
 };
 
 /** The plan card that waits off the stack for its critique (`critiqueHolds`), if any. */
@@ -804,6 +806,29 @@ export class IdleLadder {
   private cardOpen(id: string): boolean {
     for (const card of this.host.openCards()) if (card.id === id) return true;
     return false;
+  }
+
+  /**
+   * The open cards that ask the captain something they can act on, by each task they ask about:
+   * the card's own, and those a first mate's card names in `related`. A card put off with
+   * "Not until" is off the stack and still asks: it comes back at its moment.
+   */
+  openQuestions(): Map<string, string[]> {
+    const { tasks } = this.host;
+    const asked = new Map<string, string[]>();
+    const up = [...this.host.openCards()].filter((card) => keepsCaptainTurn(this.placeOf(card.id)));
+    for (const card of [...up, ...(this.host.putOffCards?.() ?? [])]) {
+      if (cardWord(card) !== "decision" || mergeHeldOn(card)) continue;
+      const about = new Set([
+        ...(card.taskId ? [card.taskId] : []),
+        ...(card.author === "firstmate" ? tasks.capture.cardRelated(card.id) : []),
+        ...tasks.listedTasks.of(card.id),
+      ]);
+      const reviewed = reviewedTaskOf(card, tasks);
+      if (reviewed) about.add(reviewed);
+      for (const id of about) asked.set(id, [...(asked.get(id) ?? []), card.id]);
+    }
+    return asked;
   }
 
   /** A visible or put-aside card still awaits its own acknowledgement. */
@@ -1747,5 +1772,5 @@ function sameGate(a: TaskGate | null, b: TaskGate | null): boolean {
 
 export type HeartbeatWaits = Pick<
   IdleLadder,
-  "unstartedWaits" | "underwayWaits" | "witnesses" | "accountOf"
+  "unstartedWaits" | "underwayWaits" | "witnesses" | "accountOf" | "openQuestions"
 >;

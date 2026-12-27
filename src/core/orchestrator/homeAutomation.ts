@@ -1,4 +1,5 @@
 import type { FmEvent } from "@shared/events";
+import { HEARTBEAT_RULE_ID } from "@shared/heartbeat";
 import { INBOX_WORDS } from "@shared/integrations";
 import type { DecisionModels } from "../decisions/decisionModel";
 import { EventScreenOffer } from "../decisions/eventScreenOffer";
@@ -19,6 +20,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import { localTimeZone } from "./calendar";
 import type { CrewSupervisor } from "./crewSupervisor";
 import { heartbeatBeat } from "./heartbeat";
+import { type LetWait, letRowsWait } from "./heartbeatHandoffs";
 import type { OfferAnswers } from "./offerAnswers";
 import { waitThroughAutomation } from "./putOffs";
 import { Scheduler, type SchedulerOptions } from "./scheduler";
@@ -94,6 +96,16 @@ export function startHomeAutomation({
   supervisor.hostOps.setEventScreen((arg) => eventScreenOffer.turnOn(arg));
   // Bound once the scheduler it writes through exists, below.
   let projectFiles: ProjectFileRules | undefined;
+  const beatHost = {
+    schedules: scheduleStore,
+    usage,
+    tasks,
+    inbox,
+    ending: supervisor.askEnding,
+    waits: supervisor.waits,
+    repos,
+    capacity,
+  };
   const scheduler = new Scheduler({
     store: scheduleStore,
     notify: (wake, origin) => notifyFirstmate(wake, origin),
@@ -106,21 +118,7 @@ export function startHomeAutomation({
     endHold: (taskId, ruleId, events) => supervisor.holdRules.ran(taskId, ruleId, events),
     removed: (rule) => supervisor.holdRules.ruleGone(rule),
     screen: eventScreen(decisions),
-    heartbeat: (at, line) =>
-      heartbeatBeat(
-        {
-          schedules: scheduleStore,
-          usage,
-          tasks,
-          inbox,
-          ending: supervisor.askEnding,
-          waits: supervisor.waits,
-          repos,
-          capacity,
-        },
-        at,
-        line,
-      ),
+    heartbeat: (at, line) => heartbeatBeat(beatHost, at, line),
     runbookRules: () => runbooks.rules(),
     enabled: (record) => void eventScreenOffer.offer(record),
     // A turn that handled several runs links each to its own rule's tasks (docs/automation.md, "Deliveries").
@@ -190,5 +188,15 @@ export function startHomeAutomation({
   // The rules the runbooks bring follow what serves: kept at start and on each switch.
   scheduler.keepRunbookRules();
   runbooks.subscribe(() => scheduler.keepRunbookRules());
-  return { scheduleStore, eventScreenOffer, scheduler, projectFiles };
+  return {
+    scheduleStore,
+    eventScreenOffer,
+    scheduler,
+    // A personal copy serves under the built-in's id, so either one brings the tool.
+    letRowsWait: () =>
+      runbooks.rules().serving.has(HEARTBEAT_RULE_ID)
+        ? (waits: LetWait[]) => letRowsWait(beatHost, waits, now())
+        : undefined,
+    projectFiles,
+  };
 }

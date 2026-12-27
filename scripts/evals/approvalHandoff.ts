@@ -1,6 +1,7 @@
 import type { CrewmateComputers } from "../../src/core/pi/piResources.ts";
 import { readFileSync } from "node:fs";
 import type { FirstmateAgentOptions } from "../../src/core/orchestrator/firstmateAgentOptions.ts";
+import type { LetWait } from "../../src/core/orchestrator/heartbeatHandoffs.ts";
 import type { ActionName } from "../../src/shared/actions.ts";
 import type { AllowanceReaderOfferState } from "../../src/shared/allowanceReader.ts";
 import type { CardAnswer } from "../../src/shared/cardAnswers.ts";
@@ -177,6 +178,8 @@ export type ApprovalCase = {
    * stays disconnected.
    */
   appReads?: (channel: string, args: unknown[]) => Promise<unknown>;
+  /** Saves the heartbeat rows the turn lets wait; a case without it serves no let_wait. */
+  letRowsWait?: (waits: LetWait[]) => string;
   /**
    * The first mate's allowance line, for a case about what it says; "evaluation" when absent.
    * The evaluated turn carries it as the quota fact the first mate's saved context serves.

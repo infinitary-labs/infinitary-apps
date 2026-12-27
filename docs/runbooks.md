@@ -369,6 +369,7 @@ Heartbeat starts off (`startsOff`) and is one switch for the whole app.
 It brings its heartbeat rule from `rules/heartbeat.json` and `rules/heartbeat.md` ("Rules a runbook brings"): while it serves, the host keeps the rule in Automation, and once it stops it removes it (`docs/automation.md`, "The heartbeat").
 Its first-mate guide holds every judgment about a beat:
 what to do with each due row,
+the one answer each takes,
 the one heartbeat card,
 and the Found line that ends each beat,
 with no tool call after the guide's read when no row needs inspection.

@@ -992,6 +992,7 @@ export const FIRSTMATE_TOOLS: readonly { name: string; module: string }[] = [
   { name: "schedule_prompt", module: "src/core/pi/scheduleTools.ts" },
   { name: "cancel_schedule", module: "src/core/pi/scheduleTools.ts" },
   { name: "open_work", module: "src/core/pi/openWorkTool.ts" },
+  { name: "let_wait", module: "src/core/pi/letWaitTool.ts" },
   { name: "supervision_log", module: "src/core/pi/supervisionTools.ts" },
   { name: "flag_missed_escalation", module: "src/core/pi/supervisionTools.ts" },
   { name: "flag_duplicate", module: "src/core/pi/supervisionTools.ts" },

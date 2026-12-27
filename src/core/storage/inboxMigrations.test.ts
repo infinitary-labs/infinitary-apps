@@ -270,7 +270,7 @@ describe("migration 49 (a wake's durable once-identity, the primitives review P3
 
     const upgraded = openDatabase(dir);
     expect(appliedVersions(upgraded)).toEqual(ALL_VERSIONS);
-    expect(columnNames(upgraded, "inbox_once")).toEqual(["ref", "once_key", "at"]);
+    expect(columnNames(upgraded, "inbox_once")).toEqual(["ref", "once_key", "at", "answer"]);
     const wake = stillDownWake(
       { id: "t1", title: "Fix", key: "SCR-1" },
       { since: 5, failures: 4 },

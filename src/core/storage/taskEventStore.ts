@@ -1018,6 +1018,16 @@ export class TaskEventStore {
     return row?.at ?? undefined;
   }
 
+  /** The first mate's newest steer of the task at or after a moment. */
+  latestFirstmateSteer(taskId: string, since: number): { at: number; text: string } | undefined {
+    return prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT at, text FROM task_events WHERE task_id = ? AND kind = 'steered'
+       AND actor = 'firstmate' AND at >= ? ORDER BY at DESC, id DESC LIMIT 1`,
+    ).get(taskId, since) as { at: number; text: string } | undefined;
+  }
+
   /** The first event of either kind on the task at or after a moment. */
   firstAtSince(
     taskId: string,
@@ -1123,6 +1133,37 @@ export class TaskEventStore {
        OR CASE WHEN json_valid(data_json) THEN json_extract(data_json, '$.action') END = ?)
        ORDER BY at DESC, id DESC LIMIT 1`,
     ).get(taskId, SETTLED_BY_REPLY_ACTION_ID) as Row | undefined;
+    return row ? fromRow(row) : undefined;
+  }
+
+  /**
+   * The captain's newest answer to a decision card `askerId` raised that named `taskId` in
+   * `related`, as the card stood when they answered: the asker's `answered` close (`status`), or
+   * its `card_resolved`.
+   */
+  latestAnswerNaming(
+    askerId: string,
+    taskId: string,
+    kind: "status" | "card_resolved",
+  ): TaskEvent | undefined {
+    const row = prepared(
+      this.db,
+      // i18n-exempt: SQL, never shown to a person
+      `SELECT ended.* FROM task_events AS ended
+       WHERE ended.task_id = ? AND ended.kind = ? AND CASE WHEN json_valid(ended.data_json) THEN
+         CASE ended.kind WHEN 'status' THEN json_extract(ended.data_json, '$.reason') = 'answered'
+         ELSE ended.actor = 'captain' OR json_extract(ended.data_json, '$.action') = ? END END
+       AND EXISTS (
+         SELECT 1 FROM (
+           SELECT filed.data_json AS data FROM task_events AS filed
+           WHERE filed.task_id = ended.task_id AND filed.kind IN ('card_raised', 'answered')
+             AND filed.id < ended.id AND (ended.kind = 'status' OR filed.ref = ended.ref)
+             AND json_valid(filed.data_json)
+           ORDER BY filed.id DESC LIMIT 1
+         ) AS filing, json_each(filing.data, '$.related') AS named
+         WHERE json_extract(filing.data, '$.kind') = 'decision' AND named.value = ?)
+       ORDER BY ended.at DESC, ended.id DESC LIMIT 1`,
+    ).get(askerId, kind, SETTLED_BY_REPLY_ACTION_ID, taskId) as Row | undefined;
     return row ? fromRow(row) : undefined;
   }
 

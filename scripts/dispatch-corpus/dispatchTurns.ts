@@ -88,8 +88,8 @@ const READ_TOOLS = [
   "read_more",
   "say_on_call",
 ];
-/** Card hygiene: neutral inside any turn, and self-management on its own. */
-const BOOKKEEPING_TOOLS = ["close_card"];
+/** Card hygiene and a word that a row waits: neutral inside any turn, and self-management alone. */
+const BOOKKEEPING_TOOLS = ["close_card", "let_wait"];
 /**
  * Auxiliary: the character side channel. A recorded `emote` call (the tool
  * the first mate used before its emote became a mark in its words,

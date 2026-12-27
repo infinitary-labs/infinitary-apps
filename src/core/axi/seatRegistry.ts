@@ -199,6 +199,7 @@ export const SEAT_COMMANDS = [
       showsWhenNeeded: ["closing_sentence", ...SOURCE_FIELDS],
     },
     "open-work": { tool: "open_work", showsWhenNeeded: ["index"] },
+    "let-wait": "let_wait",
     // Only a first mate on commands holds it (`sqlTool.ts`).
     sql: { tool: "sql", showsWhenNeeded: ["param"] },
   }),

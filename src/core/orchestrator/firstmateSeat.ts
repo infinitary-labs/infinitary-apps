@@ -239,6 +239,14 @@ export class FirstmateSeat {
    */
   async setLocalOrchestrator(seat: LocalOrchestratorSeat | undefined): Promise<void> {
     this.localSeat = seat;
+    this.reattachWhenIdle();
+  }
+
+  /**
+   * What the seat serves changed, such as the tools it holds: open the same conversation again
+   * over it, now when idle, else at the pre-turn admission check.
+   */
+  reattachWhenIdle(): void {
     if (this.creating) {
       this.seatChanged = true;
       return;

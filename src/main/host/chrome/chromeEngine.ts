@@ -37,8 +37,10 @@ import { CLIPBOARD_SITE, type ClipboardPage, ownClipboard } from "./ownClipboard
  * private pipe. Each browser is a separate empty context of that Chrome,
  * with its own minimized window and the browser's connection guard as its
  * proxy, and goes with everything it holds when it closes; Chrome stops
- * once no browser is open. The kept profile's Chrome is the exception: once a
- * browser opened in it, it runs until the app quits or Remove all empties it.
+ * once no browser is open. The kept profile's Chrome stops once no browser
+ * was open in it for `keptIdleMs` (or at once if none ever signed in to its
+ * guard), and carries the cookies it held only for its session, in memory,
+ * to its next start.
  */
 
 /**
@@ -79,6 +81,9 @@ export function chromeTooOld(product: string, platform: NodeJS.Platform): boolea
 const START_MS = 20_000;
 /** How long Chrome has to close on its own before it is ended. */
 const STOP_MS = 5_000;
+// How long the kept profile's Chrome waits with no browser open before it stops;
+// a start after it costs about 0.2 to 0.3 s (Chrome 159 on a Mac).
+const KEPT_IDLE_MS = 60_000;
 /**
  * How long each extension the browser's policy force-installs has to be
  * installed or running before the first page of a browser under the managed
@@ -281,6 +286,8 @@ export type ChromeEngineOptions = {
    * then, or once a start that failed has let go of the folder.
    */
   fresh?: { stopped: () => void };
+  /** How long the kept profile's Chrome runs with no browser open in it; a test shortens it. */
+  keptIdleMs?: number;
   /**
    * The browser's own managed policy (`./chromePolicy.ts`), read before
    * each start under the managed key.
@@ -432,6 +439,10 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   let opening = 0;
   // Each Chrome still on its way out, so a stop can wait until its profile is let go.
   const exiting = new Set<Promise<void>>();
+  // The session cookies the kept profile's Chrome held as it last stopped, for its next
+  // start: in memory alone, never in a file, a log or another process.
+  let carried: CdpCookie[] = [];
+  let idleStop: NodeJS.Timeout | undefined;
 
   /** One browser's own profile folder, and what Chrome kept for it in the cache folder. */
   const removeFreshProfile = async (): Promise<void> => {
@@ -617,6 +628,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   const ended = (state: Running, reason: string): void => {
     state.dock.stop();
     if (current === state) {
+      clearTimeout(idleStop);
       current = undefined;
       running = undefined;
     }
@@ -678,22 +690,60 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     stopIfIdle(state);
   };
 
+  const idle = (state: Running): boolean =>
+    state.contexts.size === 0 && opening === 0 && current === state;
+
   /**
    * Chrome stops once no context is open or opening. The kept profile's
-   * Chrome, once it started for a browser behind the kept guard, runs until
-   * the app quits or Remove all empties it, as the built-in engine's kept
-   * partition does: a sign-in a site keeps only in a cookie for the browser's
-   * session lives in that Chrome's memory, and would go with it. One that
-   * never signed in to its guard opened no browser, so it stops too.
+   * Chrome, once it started for a browser behind the kept guard, stops only
+   * once none was open for `keptIdleMs` (`stopKept`). Under the managed key it
+   * runs until the app quits or Remove all empties it: the organization's
+   * policy may clear the profile's data whenever Chrome closes
+   * (`ClearBrowsingDataOnExitList`).
    */
   const stopIfIdle = (state: Running): void => {
-    const keepsSignIns = options.kept && !options.fresh && state.proxy !== NOWHERE_PROXY;
-    if (keepsSignIns && state.signedIn !== false) return;
-    if (state.contexts.size === 0 && opening === 0 && current === state) {
-      current = undefined;
-      running = undefined;
-      stopChrome(state);
+    if (!idle(state)) return;
+    if (options.kept && !options.fresh && state.proxy !== NOWHERE_PROXY) {
+      if (state.managed) return;
+      clearTimeout(idleStop);
+      idleStop = setTimeout(() => void stopKept(state), options.keptIdleMs ?? KEPT_IDLE_MS);
+      idleStop.unref();
+      return;
     }
+    current = undefined;
+    running = undefined;
+    stopChrome(state);
+  };
+
+  /**
+   * The kept profile's Chrome, idle for its wait, stops. A sign-in a site keeps
+   * only in a cookie for the browser's session lives in that Chrome's memory
+   * and would go with it, as the built-in engine's kept partition keeps it
+   * while the app runs: each such cookie is read first and carried to the
+   * next start. A read that fails leaves Chrome running for another wait; an
+   * open or a Remove that came meanwhile keeps it running.
+   */
+  const stopKept = async (state: Running): Promise<void> => {
+    idleStop = undefined;
+    if (!idle(state)) return;
+    let cookies: CdpCookie[];
+    try {
+      // A restore still under way has written what it carries by then.
+      await state.keptReady?.catch(() => undefined);
+      ({ cookies } = await state.pipe.send<{ cookies: CdpCookie[] }>("Storage.getCookies"));
+    } catch (error) {
+      if (!idle(state)) return;
+      options.log(`[task-browser] ${name} kept running: its cookies could not be read: ${error}`);
+      stopIfIdle(state);
+      return;
+    }
+    if (!idle(state)) return;
+    // What an earlier stop carried stays carried when no open took it back.
+    carried = [...carried, ...cookies.filter((cookie) => cookie.session || cookie.expires < 0)];
+    current = undefined;
+    running = undefined;
+    options.log(`[task-browser] ${name} stopped with no browser open in the kept profile`);
+    stopChrome(state);
   };
 
   const event = (
@@ -1173,6 +1223,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
 
   const open = async (input: HostBrowserOpen): Promise<HostBrowserPage> => {
     opening += 1;
+    clearTimeout(idleStop);
     let state: Running | undefined;
     let context: Context | undefined;
     const opened = (async (): Promise<ChromePage> => {
@@ -1319,6 +1370,16 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
 
   const keptReady = (state: Running): Promise<void> => {
     state.keptReady ??= (async () => {
+      // The cookies the last Chrome carried go back one at a time, since
+      // Chrome fails a whole call for one it refuses, and a refusal never
+      // fails the open. A Remove meanwhile waits for this, then removes.
+      const carry = carried;
+      for (const cookie of carry) {
+        await state.pipe
+          .send("Storage.setCookies", { cookies: [carriedCookie(cookie)] })
+          .catch(() => undefined);
+      }
+      carried = carried.filter((cookie) => !carry.includes(cookie));
       for (const name of PERMISSIONS) {
         await state.pipe
           .send("Browser.setPermission", { permission: { name }, setting: "denied" })
@@ -1541,12 +1602,20 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     origins: readonly string[],
     shownIn: readonly string[],
   ): Promise<void> => {
+    // The cookies carried to the next start are the profile's too.
+    const views = carried.map(hostCookie);
+    const picked = new Set(pick(views));
+    carried = carried.filter((_cookie, at) => !picked.has(views[at] as HostCookie));
     // A profile never made holds nothing to sign out of.
     if (!options.executable() || !existsSync(options.profileDir)) return;
     opening += 1;
+    clearTimeout(idleStop);
     let state: Running | undefined;
     try {
       state = await ensure();
+      // A restore under way first writes what it still carries, so the
+      // removal below reaches it.
+      await state.keptReady?.catch(() => undefined);
       const cookies = contextCookies(state.pipe, undefined);
       const all = await cookies.all();
       await cookies.remove(pick(all));
@@ -1560,6 +1629,8 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   };
 
   const forgetAll = async (): Promise<void> => {
+    carried = [];
+    clearTimeout(idleStop);
     const state = current;
     if (state) {
       ended(state, `Infinitary removed every sign-in kept in ${name}`);
@@ -1573,6 +1644,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     open,
     ...(options.kept ? { forget, forgetAll } : {}),
     stop: async () => {
+      clearTimeout(idleStop);
       const state = current;
       if (state) {
         ended(state, `Infinitary stopped ${name}`);
@@ -1639,11 +1711,53 @@ type CdpCookie = {
   secure: boolean;
   session: boolean;
   sameSite?: "Strict" | "Lax" | "None";
+  priority?: string;
+  sourceScheme?: string;
+  sourcePort?: number;
   partitionKey?: HostCookie["partitionKey"];
 };
 
 const SAME_SITE_IN = { Strict: "strict", Lax: "lax", None: "no_restriction" } as const;
 const SAME_SITE_OUT = { strict: "Strict", lax: "Lax", no_restriction: "None" } as const;
+
+/** A cookie as Chrome reads it, in the core's terms. */
+function hostCookie(cookie: CdpCookie): HostCookie {
+  return {
+    name: cookie.name,
+    value: cookie.value,
+    domain: cookie.domain,
+    hostOnly: !cookie.domain.startsWith("."),
+    path: cookie.path || "/",
+    secure: cookie.secure,
+    httpOnly: cookie.httpOnly,
+    ...(cookie.session || cookie.expires < 0 ? {} : { expirationDate: cookie.expires }),
+    sameSite: cookie.sameSite ? SAME_SITE_IN[cookie.sameSite] : "unspecified",
+    ...(cookie.partitionKey ? { partitionKey: cookie.partitionKey } : {}),
+  };
+}
+
+/**
+ * A cookie Chrome read, written back as it was: its partition, priority and
+ * the scheme and port that set it too, which the core's terms leave out and
+ * without which Chrome writes a partitioned cookie unpartitioned. With no
+ * expiry it stays a cookie for the session.
+ */
+function carriedCookie(cookie: CdpCookie): Record<string, unknown> {
+  return {
+    name: cookie.name,
+    value: cookie.value,
+    url: cookieUrl(hostCookie(cookie)),
+    ...(cookie.domain.startsWith(".") ? { domain: cookie.domain } : {}),
+    path: cookie.path,
+    secure: cookie.secure,
+    httpOnly: cookie.httpOnly,
+    ...(cookie.sameSite ? { sameSite: cookie.sameSite } : {}),
+    ...(cookie.priority ? { priority: cookie.priority } : {}),
+    ...(cookie.sourceScheme ? { sourceScheme: cookie.sourceScheme } : {}),
+    ...(cookie.sourcePort === undefined ? {} : { sourcePort: cookie.sourcePort }),
+    ...(cookie.partitionKey ? { partitionKey: cookie.partitionKey } : {}),
+  };
+}
 
 /**
  * A Chrome context's cookies (docs/task-browser.md, "Signed-in sites"), read
@@ -1661,20 +1775,7 @@ export function contextCookies(
       const { cookies } = await pipe.send<{ cookies: CdpCookie[] }>("Storage.getCookies", {
         browserContextId,
       });
-      return cookies.map(
-        (cookie): HostCookie => ({
-          name: cookie.name,
-          value: cookie.value,
-          domain: cookie.domain,
-          hostOnly: !cookie.domain.startsWith("."),
-          path: cookie.path || "/",
-          secure: cookie.secure,
-          httpOnly: cookie.httpOnly,
-          ...(cookie.session || cookie.expires < 0 ? {} : { expirationDate: cookie.expires }),
-          sameSite: cookie.sameSite ? SAME_SITE_IN[cookie.sameSite] : "unspecified",
-          ...(cookie.partitionKey ? { partitionKey: cookie.partitionKey } : {}),
-        }),
-      );
+      return cookies.map(hostCookie);
     },
     set: async (cookies) => {
       let taken = 0;

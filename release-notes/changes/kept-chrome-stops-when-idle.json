@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "kept-chrome-stops-when-idle",
+      "kind": "improvement",
+      "area": "crewmates",
+      "title": "Google Chrome and Microsoft Edge stop once your crew's signed-in browsers close",
+      "body": "When your crew's browsers run in Google Chrome or Microsoft Edge, the copy that keeps your saved sign-ins now stops a minute after the last of them closes, instead of running with no window until Infinitary quits. Quitting it from the Dock on a Mac stops it too. Sites that kept you signed in only until the browser closes stay signed in for the next task: Infinitary holds those sign-ins in its memory while the browser is stopped, never in a file or on another computer.",
+      "noPicture": "Nothing in Infinitary's windows changes; the browser that keeps sign-ins stops running in the background a minute after its last page closes.",
+      "noDocsSite": "The docs site's page on the crew's browser does not describe when the browser that keeps sign-ins runs in the background, and what it says stays true.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

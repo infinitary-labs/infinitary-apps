@@ -778,7 +778,12 @@ export class ChangePublication {
             return `Prepare the contributor review story with ${appTool("prepare_change")}, then pass presentation to ${appTool("open_change")}. The contributor's description stays unchanged.`;
           if (input.base !== undefined && input.base !== selected.base)
             return "The reviewed contributor change keeps its destination branch.";
-          const forge = this.context.contributorForge(taskId, located.forge, selected, located.repo);
+          const forge = this.context.contributorForge(
+            taskId,
+            located.forge,
+            selected,
+            located.repo,
+          );
           const change = await this.options.presentations.publish(
             taskId,
             input.presentation,

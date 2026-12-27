@@ -38,8 +38,8 @@ export type GlanceEnv = {
   watchFront?(run: () => void): () => void;
   /** Mac: runs `run` when the active Space changes, which is how another app starts or ends full screen; the answer stops it. */
   watchSpace?(run: () => void): () => void;
-  /** Mac: whether the system hides the menu bar over this display's bounds, which the work area cannot say on a notched display. */
-  menuBarShielded?(bounds: { x: number; y: number; width: number; height: number }): boolean;
+  /** Mac: reads the window list once; the answer says whether the system hides the menu bar over a display's top strip, which the work area cannot say on a notched display. */
+  menuBarShields?(): (strip: { x: number; y: number; width: number; height: number }) => boolean;
   /** The display the call's chip is on, if it is up: the glance keeps off it (docs/glance.md, "Hidden"). */
   chipDisplay?(): number | undefined;
   /** A pop took the place of a notification about this card: the card overlay's key opens it (docs/card-overlay.md, "Which card it shows"). */
@@ -102,13 +102,6 @@ export class NotchGlance {
     screen.on("display-added", place);
     screen.on("display-removed", place);
     screen.on("display-metrics-changed", place);
-    // A Mac says when the active Space changes, which is how another app starts or ends full screen:
-    // the displays are read at once and once more as the Space settles, with no poll between.
-    this.spaceWatch = env.watchSpace?.(() => {
-      this.recheck();
-      clearTimeout(this.spaceLater);
-      this.spaceLater = setTimeout(() => this.recheck(), SPACE_SETTLE_MS);
-    });
     // Quit closes the windows, and what that changes would draw a new one that keeps the app running.
     app.on("before-quit", () => this.dispose());
   }
@@ -118,6 +111,7 @@ export class NotchGlance {
     if (this.on === on) return;
     this.on = on;
     if (!on) this.clearPops();
+    this.watchSpace();
     void this.place();
   }
 
@@ -244,8 +238,44 @@ export class NotchGlance {
     // The native read waits until nothing else already hides the glance.
     if (!glanceShows({ ...facts, displayCovered: false })) return false;
     return !(this.env.platform === "darwin"
-      ? macMenuBarHidden(display, this.env.menuBarShielded?.(display.bounds) ?? false)
+      ? macMenuBarHidden(display, () => this.shielded(display))
       : this.covered(display));
+  }
+
+  /** The window list as the last event read it; a redraw never reads it again. */
+  private shield: ReturnType<NonNullable<GlanceEnv["menuBarShields"]>> | undefined;
+
+  /** A Mac says when the active Space changes, which is how another app starts or ends full screen: only while the switch is on, the list is read then and once more as the Space settles. */
+  private watchSpace(): void {
+    if (this.disposed) return;
+    if (this.on && !this.spaceWatch) {
+      this.spaceWatch = this.env.watchSpace?.(() => {
+        this.readShield();
+        this.recheck();
+        clearTimeout(this.spaceLater);
+        this.spaceLater = setTimeout(() => {
+          this.readShield();
+          this.recheck();
+        }, SPACE_SETTLE_MS);
+      });
+    } else if (!this.on) {
+      this.spaceWatch?.();
+      this.spaceWatch = undefined;
+      clearTimeout(this.spaceLater);
+      this.shield = undefined;
+    }
+  }
+
+  private readShield(): void {
+    this.shield = this.env.menuBarShields?.();
+  }
+
+  /** Whether the system hides the menu bar over this display: only a display with a camera housing asks, as the others keep the work area alone. */
+  private shielded(display: Electron.Display): boolean {
+    const strip = display.workArea.y - display.bounds.y;
+    if (!this.shield || !display.internal || !this.camera || this.camera.top <= 0 || strip <= 0)
+      return false;
+    return this.shield({ ...display.bounds, height: strip });
   }
 
   private front: { rect: ReturnType<typeof fullScreenWindow> } | undefined;
@@ -289,6 +319,7 @@ export class NotchGlance {
     const camera = builtIn ? await cameraOn(builtIn.id) : undefined;
     if (reading !== this.reading) return;
     this.camera = camera;
+    if (this.on) this.readShield();
     this.placements = placeGlance(displays, this.env.platform, this.camera);
     for (const [id, panel] of this.panels) {
       const next = this.placements.get(id);

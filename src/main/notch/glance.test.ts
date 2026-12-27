@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // The release review's three blockers on the glance (docs/glance.md): a notification
 // the glance took but never drew must post after all, a click on a pop must name that
@@ -582,46 +582,142 @@ describe("a pop's card for the overlay's key", () => {
 });
 
 describe("a full-screen app on a notched Mac hides the glance (docs/glance.md, Hidden)", () => {
-  /** The system's menu bar agent window is over the first display only while it is up. */
-  const shield = { up: false };
+  /** The system's menu bar agent window is on the built-in display's strip only while it is up. */
+  const shield = {
+    up: false,
+    reads: 0,
+    asked: [] as { x: number; y: number; width: number; height: number }[],
+  };
   const spaceRuns: (() => void)[] = [];
+  let installs = 0;
   const mac = () =>
     make("darwin", {
-      menuBarShielded: () => shield.up,
+      menuBarShields: () => {
+        shield.reads += 1;
+        const up = shield.up;
+        return (strip) => {
+          shield.asked.push(strip);
+          return up && strip.x === 0;
+        };
+      },
       watchSpace: (run) => {
+        installs += 1;
         spaceRuns.push(run);
         return () => {
-          spaceRuns.length = 0;
+          spaceRuns.splice(spaceRuns.indexOf(run), 1);
         };
       },
     });
+  const space = () => {
+    for (const run of [...spaceRuns]) run();
+  };
+  const started = async () => {
+    const made = mac();
+    made.glance.setOn(true);
+    await flush();
+    made.glance.update(WORKING);
+    await flush();
+    return made.glance;
+  };
 
   beforeEach(() => {
     shield.up = false;
+    shield.reads = 0;
+    shield.asked = [];
     spaceRuns.length = 0;
+    installs = 0;
+    h.display.internal = true;
+    h.state.camera = { left: 800, right: 800, top: 24 };
+  });
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it("hides on a Space change into full screen and returns on the change back", async () => {
-    const { glance } = mac();
-    glance.setOn(true);
-    await flush();
-    glance.update(WORKING);
-    await flush();
+  it("hides the display with the camera housing alone on a Space change and returns on the change back", async () => {
+    const glance = await started();
     expect(first().visible).toBe(true);
     shield.up = true;
-    for (const run of spaceRuns) run();
+    space();
     expect(first().visible).toBe(false);
+    expect(secondWindow().visible).toBe(true);
     shield.up = false;
-    for (const run of spaceRuns) run();
+    space();
     expect(first().visible).toBe(true);
     glance.dispose();
   });
 
+  it("asks for the display's own top strip: its corner, its width and the menu bar's height", async () => {
+    const glance = await started();
+    shield.up = true;
+    space();
+    expect(shield.asked).toContainEqual({ x: 0, y: 0, width: 1920, height: 24 });
+    glance.dispose();
+  });
+
+  it("keeps the work-area rule alone on a display with no camera housing", async () => {
+    h.state.camera = undefined;
+    const glance = await started();
+    shield.up = true;
+    space();
+    expect(first().visible).toBe(true);
+    expect(shield.asked).toEqual([]);
+    glance.dispose();
+  });
+
+  it("hides when the system's window comes up only after the Space change was heard", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const glance = await started();
+    space();
+    expect(first().visible).toBe(true);
+    shield.up = true;
+    vi.advanceTimersByTime(1200);
+    expect(first().visible).toBe(false);
+    expect(secondWindow().visible).toBe(true);
+    glance.dispose();
+  });
+
+  it("reads the window list once per event and never on a redraw", async () => {
+    const glance = await started();
+    shield.reads = 0;
+    space();
+    expect(shield.reads).toBe(1);
+    h.state.appHandlers.get("browser-window-blur")?.();
+    await flush();
+    expect(shield.reads).toBe(1);
+    glance.dispose();
+  });
+
+  it("stops listening and drops the delayed read when the switch goes off, and listens once when it is on again", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const glance = await started();
+    expect(spaceRuns).toHaveLength(1);
+    space();
+    glance.setOn(false);
+    expect(spaceRuns).toHaveLength(0);
+    const reads = shield.reads;
+    vi.advanceTimersByTime(5000);
+    expect(shield.reads).toBe(reads);
+    glance.setOn(true);
+    glance.setOn(true);
+    expect(spaceRuns).toHaveLength(1);
+    expect(installs).toBe(2);
+    glance.dispose();
+  });
+
+  it("makes no second read after dispose", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const glance = await started();
+    space();
+    glance.dispose();
+    const reads = shield.reads;
+    vi.advanceTimersByTime(5000);
+    expect(shield.reads).toBe(reads);
+    expect(spaceRuns).toHaveLength(0);
+  });
+
   it("takes no pop on a shielded display, so the system notification posts", async () => {
     shield.up = true;
-    const { glance } = mac();
-    glance.setOn(true);
-    await flush();
+    const glance = await started();
     expect(glance.pop(NOTICE, vi.fn())).toBe(false);
     glance.dispose();
   });
@@ -634,17 +730,8 @@ describe("a full-screen app on a notched Mac hides the glance (docs/glance.md, H
     expect(glance.pop(NOTICE, lost)).toBe(true);
     await flush();
     shield.up = true;
-    for (const run of spaceRuns) run();
+    space();
     expect(lost).toHaveBeenCalledTimes(1);
     glance.dispose();
-  });
-
-  it("stops listening for Space changes on dispose", async () => {
-    const { glance } = mac();
-    glance.setOn(true);
-    await flush();
-    expect(spaceRuns).toHaveLength(1);
-    glance.dispose();
-    expect(spaceRuns).toHaveLength(0);
   });
 });

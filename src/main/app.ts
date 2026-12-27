@@ -125,7 +125,7 @@ import { launchMarks } from "./launchMarks";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
-import { menuBarShielded } from "./macMenuBarShield";
+import { menuBarShields } from "./macMenuBarShield";
 import { openMainWindow } from "./mainWindow";
 import { GlanceHost, glanceAbsent } from "./notch/host";
 import { noteNoticedCard, openGlanceCard } from "./notifiedCard";
@@ -1555,7 +1555,7 @@ export async function startApp(
           onOverlay: (listener) => cardOverlay.controller.onUp(listener),
           chipDisplay: chipDisplayId,
           watchFront,
-          menuBarShielded,
+          menuBarShields,
           watchSpace: (run) => {
             if (hostPlatform() !== "darwin") return () => {};
             const id = systemPreferences.subscribeWorkspaceNotification(

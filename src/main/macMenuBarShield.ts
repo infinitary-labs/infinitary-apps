@@ -26,19 +26,22 @@ export type ListedWindow = {
   height: number;
 };
 
-/** Whether `windows` holds the menu bar agent's window over the top of `display`. */
-export function shieldOver(
-  windows: readonly ListedWindow[],
-  display: { x: number; y: number; width: number; height: number },
-): boolean {
+/** How far, in points, a window's edge may sit from the strip's and still be the strip. */
+const EDGE = 1;
+
+/** The measured strip of a display: its top-left corner, its width and the menu bar's height Electron reports. */
+export type Strip = { x: number; y: number; width: number; height: number };
+
+/** Whether `windows` holds the menu bar agent's window on exactly `strip`: its top, width and height, not any full-width window. */
+export function shieldOver(windows: readonly ListedWindow[], strip: Strip): boolean {
   return windows.some(
     (win) =>
       win.layer === SHIELD_LAYER &&
       win.owner === SHIELD_OWNER &&
-      win.x <= display.x &&
-      win.x + win.width >= display.x + display.width &&
-      win.y <= display.y + 1 &&
-      win.y + win.height > display.y,
+      Math.abs(win.x - strip.x) <= EDGE &&
+      Math.abs(win.y - strip.y) <= EDGE &&
+      Math.abs(win.width - strip.width) <= EDGE &&
+      Math.abs(win.height - strip.height) <= EDGE,
   );
 }
 
@@ -106,6 +109,8 @@ export function listWindows(): ListedWindow[] | null {
   const keys: unknown[] = [];
   const key = (text: string) => {
     const made = api.makeString(null, text, UTF8);
+    // A key that could not be made is no handle: nothing is looked up with it or released.
+    if (!made) throw new Error("no key");
     keys.push(made);
     return made;
   };
@@ -148,13 +153,12 @@ export function listWindows(): ListedWindow[] | null {
   }
 }
 
-/** Whether the menu bar agent hides the menu bar over `display`; false when the list cannot be read, which leaves the work area's answer as it was. */
-export function menuBarShielded(display: {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}): boolean {
+/**
+ * One read of the window list, as an answer for any strip: whether the menu bar agent hides the
+ * menu bar there. A list that cannot be read answers false, which leaves the work area's answer
+ * as it was. A read takes well under a millisecond (measured), so it runs inline.
+ */
+export function menuBarShields(): (strip: Strip) => boolean {
   const windows = listWindows();
-  return windows ? shieldOver(windows, display) : false;
+  return (strip) => (windows ? shieldOver(windows, strip) : false);
 }

@@ -147,19 +147,22 @@ the system notification posts as it always did in those cases.
 The display that shows the call's chip (a 240 by 44 chip at the same top centre and window level,
 `chipDisplayId`) loses its glance while the chip is up,
 and a notification for that display posts as the system notification.
-On a Mac a display counts as covered when its work area has no menu bar strip,
-or when the system's menu bar agent has a window over the top of that display (`macMenuBarHidden`,
-`shieldOver` in `src/main/macMenuBarShield.ts`).
-The second rule is for a notched display,
-where macOS keeps the strip beside the camera housing in the work area during native full screen;
+On a Mac a display counts as covered when its work area has no menu bar strip (`macMenuBarHidden`).
+A display with a camera housing has one more rule:
+it counts as covered when the system's menu bar agent has a window exactly on its top strip,
+the strip's corner, its width and the menu bar's height (`shieldOver` in `src/main/macMenuBarShield.ts`). macOS keeps that strip in the work area during native full screen on such a display,
+so the work area alone never shows it;
 the agent's window is there only then,
-not with a maximized window or a hidden Dock,
-and the window list says so without any permission (`CGWindowListCopyWindowInfo`, owner and bounds only, no titles).
-A Mac has no poll:
-the glance reads the list when the display set changes and on a Space change,
-and once more a moment later when the Space has settled;
-when the list cannot be read the work area alone decides;
-on Windows a display is covered when the window in front has no title bar,
+not with a maximized window or a hidden Dock.
+The window list says so without any permission (`CGWindowListCopyWindowInfo`, owner, layer and bounds only, no titles).
+A Mac has no poll and no read on a redraw:
+while the switch is on, the glance reads the list once when the display set changes and on a Space change, and once more a moment later when the Space has settled;
+a redraw uses the last read,
+the listener goes with the switch,
+and when the list cannot be read the work area alone decides.
+Measured on one MacBook Pro with a notch;
+older macOS versions, an external display, a menu bar that hides itself and Control Centre were not run.
+On Windows a display is covered when the window in front has no title bar,
 is not Windows' own desktop,
 and fills that display's rectangle (`fullScreenWindow`,
 `coversDisplay`),

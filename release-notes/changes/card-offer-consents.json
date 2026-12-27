@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "card-offer-consents",
+      "kind": "improvement",
+      "area": "cards",
+      "title": "Other apps can read what a card approval covers",
+      "body": "Apps that show your open cards can read which choices carry a recorded approval and what each approval covers.",
+      "noPicture": "The change adds metadata to card reads and command output, not a visual view.",
+      "noDocsSite": "The existing integrations page does not document the fields returned by card reads.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

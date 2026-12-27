@@ -735,6 +735,16 @@ export const cardSchema = z.strictObject({
   /** The crew's after-merge steps its saved story declared (INF-2796), drawn beside the merge. */
   afterMerge: afterMergeShownListSchema.optional(),
   actions: z.array(cardActionSchema),
+  consents: z
+    .array(
+      z.object({
+        kind: z.enum(["allowance", "check", "effect", "gap"]),
+        action: z.string(),
+        covers: z.string(),
+        runsOneStoppedCall: z.boolean(),
+      }),
+    )
+    .optional(),
   status: z.enum(["streaming", "ready"]),
   createdAt: z.number(),
   /**

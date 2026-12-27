@@ -1,0 +1,113 @@
+import { cardSchema } from "@shared/cards";
+import { validationPermissionSchema } from "@shared/liveValidation";
+import { describe, expect, it } from "vitest";
+import { cardOfferConsents } from "./cardConsents";
+
+describe("issue 958 recorded scopes", () => {
+  it("carries complete effect and gap requests and identifies a stopped call", () => {
+    const card = cardSchema.parse({
+      id: "approval",
+      author: "crewmate",
+      priority: 1,
+      title: "Approve the check",
+      meta: "",
+      body: "<p>Approve the check.</p>",
+      actions: [
+        { id: "approve", label: "Approve" },
+        { id: "call", label: "Run once" },
+      ],
+      status: "ready",
+      createdAt: 1,
+      offerId: "offer-1",
+    });
+    const scenario = {
+      id: "check",
+      source: "Check the fix",
+      importance: "required",
+      action: "Run the check",
+      expected: "The check passes",
+      adverse: "The check cannot run",
+      environment: "A test home",
+      signal: "The result",
+      boundary: "The app",
+    };
+    const effect = {
+      kind: "effect",
+      id: "send",
+      head: "a".repeat(40),
+      scenario: "check",
+      action: "Create a test record",
+      destination: "A test service",
+      audience: "The reviewer",
+      visibility: "others",
+      persistent: true,
+      purpose: "Check the fix",
+      lastingEffects: "A test record",
+      cleanup: "Remove it",
+      access: "A test account",
+      preChange: false,
+      prerequisitePublication: false,
+    };
+    const gap = {
+      kind: "gap",
+      id: "missing",
+      head: "a".repeat(40),
+      scenario: "check",
+      missingCapability: "A device",
+      reason: "No device is available",
+      alternatives: [
+        { attempted: "Use a simulator", result: "The device behavior is not covered" },
+      ],
+      remedies: ["Provide a device"],
+    };
+    const permission = (request: object) =>
+      validationPermissionSchema.parse({
+        request,
+        scenario,
+        state: "requested",
+        at: 1,
+        decision: { card: "approval", offer: "offer-1", action: "approve" },
+      });
+    const delivery = {
+      mode: "local-only" as const,
+      allowanceOffers: [
+        {
+          card: "approval",
+          offer: "offer-1",
+          action: "call",
+          covers: "Run the stopped check once",
+          gate: "stopped-call",
+        },
+      ],
+      liveValidation: {
+        scenarioRevision: 1,
+        scenarios: [],
+        plans: [],
+        runs: [],
+        reviews: [],
+        permissions: [permission(effect), permission(gap)],
+      },
+    } as Parameters<typeof cardOfferConsents>[1];
+    const result = cardOfferConsents(card, delivery);
+    expect(result).toEqual([
+      {
+        kind: "allowance",
+        action: "call",
+        covers: "Run the stopped check once",
+        runsOneStoppedCall: true,
+      },
+      {
+        kind: "effect",
+        action: "approve",
+        covers: JSON.stringify({ scenario, request: effect }),
+        runsOneStoppedCall: false,
+      },
+      {
+        kind: "gap",
+        action: "approve",
+        covers: JSON.stringify({ scenario, request: gap }),
+        runsOneStoppedCall: false,
+      },
+    ]);
+  });
+});

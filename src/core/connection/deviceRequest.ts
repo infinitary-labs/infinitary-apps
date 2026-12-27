@@ -19,6 +19,7 @@ import { whileAnswering } from "./answerNote";
 import { automationFor } from "./automationCompatibility";
 import { answerAbout } from "./callFrames";
 import {
+  cardPlacesFor,
   carriesFileKinds,
   decisionsFor,
   legacyCardSnapshot,
@@ -294,7 +295,9 @@ export async function answerRequest(
     const read =
       channel === "inf:cards:list"
         ? legacyCardSnapshot(value, client.cardReads)
-        : threadAnswerFor(channel, value, client.cardReads, client.sharedCards);
+        : channel === "inf:cards:places"
+          ? cardPlacesFor(value, client.cardReads)
+          : threadAnswerFor(channel, value, client.cardReads, client.sharedCards);
     const kinds = phoneNamed(
       client,
       channel,

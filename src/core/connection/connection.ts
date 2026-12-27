@@ -79,6 +79,7 @@ import {
   CARD_FILE_KIND,
   CARD_LIVE_READS,
   CARD_NOTE_PLACES,
+  CARD_OFFER_CONSENTS,
   CARD_VOICE_PRESSES,
   cardPushFor,
   FIRSTMATE_CARD_EFFORT,
@@ -782,6 +783,7 @@ export function startConnection(options: ConnectionOptions): HomeConnection {
       client.changes = hello.changes;
       client.unreadLook = unreadLook(hello);
       client.cardReads = {
+        consents: isPhoneSystem(hello.system) || listsChange(hello.changes, CARD_OFFER_CONSENTS),
         updates:
           isPhoneSystem(hello.system) || readsSeenUpdate(hello.protocolVersion, hello.changes),
         ended: isPhoneSystem(hello.system) || readsEndedCards(hello.protocolVersion, hello.changes),

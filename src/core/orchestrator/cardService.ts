@@ -48,6 +48,7 @@ import type { CardResolution, DuplicateResult } from "../storage/cardStore";
 import type { SeenMergeAct } from "../storage/taskRecords";
 import { cardAskedOf } from "../tasks/taskOrigin";
 import { endingAnswers } from "./answerTaskResponse";
+import { cardOfferConsents } from "./cardConsents";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
 import { CardFactsRefresh } from "./cardFactsRefresh";
@@ -755,6 +756,10 @@ export class CardService {
         ...shown,
         ...(about ? { asked: about } : {}),
         ...cardHostMarks(this.host.tasks, shown),
+        consents: cardOfferConsents(
+          shown,
+          shown.taskId ? this.host.tasks.get(shown.taskId)?.delivery : undefined,
+        ),
         ...(theirs ? { theirs } : {}),
       };
     });

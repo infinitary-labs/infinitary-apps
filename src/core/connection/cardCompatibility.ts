@@ -732,8 +732,11 @@ function unreadFseventsdOps(reads: CardReads): string[] {
   return reads.fseventsdAutomatic ? [] : [FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP];
 }
 
+export const CARD_OFFER_CONSENTS = contractChange("card-offer-consents");
+
 /** Which added card fields a view's card decoder reads. */
 export type CardReads = {
+  consents?: boolean;
   updates: boolean;
   ended: boolean;
   annotations: boolean;
@@ -799,9 +802,19 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
       actions,
       asked,
       appNote,
+      consents,
       ...card
     }) => ({
       ...card,
+      ...(reads.consents && Array.isArray(consents)
+        ? {
+            consents: consents.filter((consent) =>
+              withoutFseventsdAction(actions, unreadFseventsdOps(reads)).some(
+                (action: { id: string }) => action.id === consent.action,
+              ),
+            ),
+          }
+        : {}),
       ...(reads.appNote && appNote !== undefined ? { appNote } : {}),
       ...(reads.modelEffort && modelEffort !== undefined ? { modelEffort } : {}),
       ...(asked !== undefined ? { asked: askedFor(asked, reads.askedReplied === true) } : {}),
@@ -835,8 +848,15 @@ export function legacyCardSnapshot(value: unknown, reads: CardReads): unknown {
   );
 }
 
+export function cardPlacesFor(value: unknown, reads: CardReads): unknown {
+  if (!value || typeof value !== "object" || !("rows" in value)) return value;
+  const places = value as { rows: unknown };
+  return { ...places, rows: legacyCardSnapshot(places.rows, reads) };
+}
+
 function readsEveryCardField(reads: CardReads): boolean {
   return (
+    reads.consents === true &&
     reads.updates &&
     reads.ended &&
     reads.files &&

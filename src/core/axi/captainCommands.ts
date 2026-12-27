@@ -187,6 +187,7 @@ type CardRow = {
   body: string;
   createdAt?: number;
   actions?: { id: string; label: string; default?: boolean }[];
+  consents?: { kind: string; action: string; covers: string; runsOneStoppedCall: boolean }[];
   replies?: number;
   offerId?: string;
   lifecycleId?: string;
@@ -529,6 +530,7 @@ async function card(args: AxiArguments, connection: CaptainConnection): Promise<
       body: cut.text,
       ...(cut.chars ? { body_chars: cut.chars } : {}),
       actions,
+      ...(shown.consents !== undefined ? { consents: shown.consents } : {}),
       questions,
       thread: `${thread.messages.length} replies`,
       ...(open && versionOf(open) ? { version: versionOf(open) } : {}),

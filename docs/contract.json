@@ -43206,6 +43206,38 @@
                 ]
               }
             },
+            "consents": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "allowance",
+                      "check",
+                      "effect",
+                      "gap"
+                    ]
+                  },
+                  "action": {
+                    "type": "string"
+                  },
+                  "covers": {
+                    "type": "string"
+                  },
+                  "runsOneStoppedCall": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "action",
+                  "covers",
+                  "runsOneStoppedCall"
+                ]
+              }
+            },
             "status": {
               "type": "string",
               "enum": [
@@ -45340,6 +45372,38 @@
                   "required": [
                     "id",
                     "label"
+                  ]
+                }
+              },
+              "consents": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "allowance",
+                        "check",
+                        "effect",
+                        "gap"
+                      ]
+                    },
+                    "action": {
+                      "type": "string"
+                    },
+                    "covers": {
+                      "type": "string"
+                    },
+                    "runsOneStoppedCall": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "action",
+                    "covers",
+                    "runsOneStoppedCall"
                   ]
                 }
               },
@@ -52608,6 +52672,38 @@
                     "required": [
                       "id",
                       "label"
+                    ]
+                  }
+                },
+                "consents": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "allowance",
+                          "check",
+                          "effect",
+                          "gap"
+                        ]
+                      },
+                      "action": {
+                        "type": "string"
+                      },
+                      "covers": {
+                        "type": "string"
+                      },
+                      "runsOneStoppedCall": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "action",
+                      "covers",
+                      "runsOneStoppedCall"
                     ]
                   }
                 },
@@ -202556,6 +202652,38 @@
                 "required": [
                   "id",
                   "label"
+                ]
+              }
+            },
+            "consents": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "allowance",
+                      "check",
+                      "effect",
+                      "gap"
+                    ]
+                  },
+                  "action": {
+                    "type": "string"
+                  },
+                  "covers": {
+                    "type": "string"
+                  },
+                  "runsOneStoppedCall": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "action",
+                  "covers",
+                  "runsOneStoppedCall"
                 ]
               }
             },

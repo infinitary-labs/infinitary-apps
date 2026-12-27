@@ -3,6 +3,7 @@ import { createReadStream, mkdirSync, type ReadStream, writeFileSync } from "nod
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { appPathsFor } from "../paths";
 import { recordLooksHere, recordPlaces } from "../standby/lookThread";
 import { keptJobsFile } from "../tasks/keptJobs";
 import { taskStopsCommand } from "../tasks/taskStops";
@@ -54,6 +55,22 @@ describe("the record a move carries", () => {
       `panel-files/reports/${"a".repeat(64)}.file`,
       "panel-files/reports/kept.json",
     ]);
+  });
+});
+
+/**
+ * Issue #3132's plan, section 6: the folder tasks' copies go in is chosen
+ * for one computer, so the choice stays on the computer a move leaves.
+ */
+describe("the folder chosen for working copies", () => {
+  it("is in neither the record a move carries nor a copy kept for a takeover", () => {
+    const userData = scratchDir("infinitary-record-copies-folder-");
+    mkdirSync(join(userData, "crewmates", "task-1", "sessions"), { recursive: true });
+    writeFileSync(join(userData, "crewmates", "task-1", "sessions", "one.jsonl"), "{}\n");
+    writeFileSync(appPathsFor(userData).workingCopiesFile, '{"version":1,"folder":"/copies"}\n');
+    const crossing = ["crewmates/task-1/sessions/one.jsonl"];
+    expect(listRecord(userData, null, { kinds: false }).map(({ path }) => path)).toEqual(crossing);
+    expect(recordLooksHere(recordPlaces(userData, null)).look([])).toEqual(crossing);
   });
 });
 

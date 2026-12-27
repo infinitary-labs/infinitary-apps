@@ -85,15 +85,37 @@ async function unknownToGit({ dir, checkout }: Marked): Promise<boolean> {
  * may keep in an ignored folder. A cache's own downloads are whole clones,
  * whose `.git` is a folder. A folder that cannot be read counts as holding.
  */
-async function holdsMore(dir: string, volume: number): Promise<boolean> {
+async function holdsMore(
+  dir: string,
+  volume: number,
+  checkouts: "linked" | "any" = "linked",
+): Promise<boolean> {
   const entries = await readdir(dir, { withFileTypes: true }).catch(() => null);
   if (!entries) return true;
   for (const entry of entries) {
-    if (entry.name === ".git" && entry.isFile()) return true;
+    if (entry.name === ".git" && (checkouts === "any" || entry.isFile())) return true;
     if (!entry.isDirectory()) continue;
     const child = join(dir, entry.name);
     const stat = await lstat(child).catch(() => null);
-    if (stat?.dev !== volume || (await holdsMore(child, volume))) return true;
+    if (stat?.dev !== volume || (await holdsMore(child, volume, checkouts))) return true;
+  }
+  return false;
+}
+
+/**
+ * Whether a working copy holds something moving or deleting it would break
+ * or lose: another checkout, linked or whole, a mounted volume, or a folder
+ * that cannot be read. Its own `.git` is not one, and links are not followed.
+ */
+export async function holdsOtherWork(copy: string): Promise<boolean> {
+  const volume = (await lstat(copy).catch(() => null))?.dev;
+  const entries = await readdir(copy, { withFileTypes: true }).catch(() => null);
+  if (volume === undefined || !entries) return true;
+  for (const entry of entries) {
+    if (!entry.isDirectory() || entry.name === ".git") continue;
+    const child = join(copy, entry.name);
+    const stat = await lstat(child).catch(() => null);
+    if (stat?.dev !== volume || (await holdsMore(child, volume, "any"))) return true;
   }
   return false;
 }

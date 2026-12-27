@@ -566,7 +566,7 @@ export const LEDGER: Ledger = {
         "src/core/orchestrator/reviewReads.ts": [stands("one record", FOLDER_RECORD, 1)],
         "src/core/orchestrator/settleService.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/startSettle.ts": [merges("copy-shape", 1)],
-        "src/core/orchestrator/starts.ts": [stands("one record", FOLDER_RECORD, 1)],
+        "src/core/orchestrator/starts.ts": [stands("one record", FOLDER_RECORD, 2)],
         "src/core/orchestrator/taskClose.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/taskDrop.ts": [merges("copy-shape", 1)],
         "src/core/orchestrator/workflowEvidence.ts": [stands("one record", FOLDER_RECORD, 3)],

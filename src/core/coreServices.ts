@@ -127,6 +127,7 @@ import type { TaskTimeline } from "./tasks/taskTimeline";
 import type { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
 import type { UpdateChecker } from "./update/updateChecker";
 import type { HomeVideos } from "./video/homeVideos";
+import type { CopyPlaces } from "./workspace/copyPlaces";
 import type { ProjectChanges } from "./workspace/projectChanges";
 import type { ProjectContributions } from "./workspace/projectContributions";
 import type { ProjectSetups } from "./workspace/projectSetups";
@@ -316,6 +317,8 @@ export type CoreServices = {
   teamQueueLeft: TeamQueueLeft;
   /** The captain's own batches of approved changes, one line and one open batch per project. */
   batches: Batches;
+  /** The folder the person chose for tasks' working copies, and which copies in it are the app's (docs/architecture.md, "Working copies"). */
+  copyPlaces: CopyPlaces;
   /** Worktree pool and background trash cleanup (also awaited by core integration tests). */
   workspace: WorkspaceService;
   /**

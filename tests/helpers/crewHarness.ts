@@ -44,6 +44,7 @@ import { SettingsStore } from "@core/storage/settingsStore";
 import { UsageStore } from "@core/storage/usageStore";
 import { SETTLE_FOLD } from "@core/tasks/taskFeed";
 import { TaskService } from "@core/tasks/taskService";
+import { CopyPlaces } from "@core/workspace/copyPlaces";
 import { RepoRegistry } from "@core/workspace/repoRegistry";
 import {
   WorkspaceService as RealWorkspaceService,
@@ -569,6 +570,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ),
     listWorktreeDirs: vi.fn(() => [] as string[]),
     workspaceAt: vi.fn(async () => null),
+    markedWorkspaces: vi.fn(async () => []),
+    placeForMovingCopy: vi.fn(async () => null),
     removeEmptyWorktreeDir: vi.fn(async () => false),
     landTaskWork: vi.fn(async () => ({ mode: "fast-forward" as const, into: "main" })),
     taskWorkStatus: vi.fn(async () => ({ dirty: false, unlandedCommits: 0 })),
@@ -598,8 +601,16 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     sinceRead: vi.fn(async () => null as import("@shared/work").SinceRead | null),
   } as unknown as WorkspaceService;
   // Wired as the app wires its home workspace (src/core/services.ts): the branch a task's work goes into.
+  const copyPlaces = new CopyPlaces({
+    file: paths.workingCopiesFile,
+    dataDir: dirname(paths.workingCopiesFile),
+    worktreesDir: paths.worktreesDir,
+    projects: () => repos.list(),
+    defaultRepo: paths.defaultWorkspaceDir,
+  });
   const realWorkspace = extras.realWorkspace
     ? new RealWorkspaceService(paths, {
+        copyPlaces,
         workingBranch: (repoDir, taskId) =>
           branchWorkGoesInto(
             taskId ? tasks.get(taskId) : undefined,
@@ -888,6 +899,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     sessions: { open },
     workspace,
     realWorkspace,
+    /** The folder for working copies, which a test chooses with `choose`. */
+    copyPlaces,
     tasks,
     cardStore,
     inbox,

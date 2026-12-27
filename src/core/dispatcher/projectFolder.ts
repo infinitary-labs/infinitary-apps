@@ -9,7 +9,7 @@ import { keyOrId } from "../tasks/taskWriter";
 import { type FollowingCopy, followFolder } from "../workspace/folderFollow";
 import { pathExists } from "../workspace/worktreeLink";
 
-type FolderServices = Pick<CoreServices, "repos" | "tasks" | "supervisor" | "paths">;
+type FolderServices = Pick<CoreServices, "repos" | "tasks" | "supervisor" | "paths" | "copyPlaces">;
 
 /** Two changes of one project's folder never overlap: each re-reads what the one before it left. */
 const changing = new KeyedTurns();
@@ -49,7 +49,7 @@ export async function saveFollowingFolder(
       if (record.deviceId) continue;
       const named = record.worktreeDir;
       // A start cut short leaves a copy at the task's own place that its record does not name yet.
-      const cwd = named || join(services.paths.worktreesDir, record.id);
+      const cwd = named || (await unnamedCopy(services, path, record.id));
       if (!(await pathExists(cwd))) continue;
       if (named && !TaskService.isClosed(record))
         started.push({ cwd, branch: record.branch, task: `${keyOrId(record)} "${record.title}"` });
@@ -75,4 +75,14 @@ export async function saveFollowingFolder(
     );
     return saved;
   });
+}
+
+/** Where a start cut short left the task's copy: in the chosen folder, by its mark in the project's git, or among the app's own. */
+async function unnamedCopy(
+  { copyPlaces, paths }: Pick<FolderServices, "copyPlaces" | "paths">,
+  repoDir: string,
+  taskId: string,
+): Promise<string> {
+  const marked = await copyPlaces.markedCopy(repoDir, taskId).catch(() => null);
+  return marked && (await pathExists(marked)) ? marked : join(paths.worktreesDir, taskId);
 }

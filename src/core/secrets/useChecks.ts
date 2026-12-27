@@ -40,7 +40,7 @@ export class UseChecks {
       options: {
         dir: string;
         environment: () => NodeJS.ProcessEnv;
-        workingCopy?: (task: string) => WorkingCopy | undefined;
+        workingCopy?: (task: string) => Promise<WorkingCopy | undefined>;
         placedCopy?: (task: string, computer: string) => WorkingCopy | undefined;
         commandFolders?: () => readonly string[];
       };
@@ -85,7 +85,7 @@ export class UseChecks {
     const entries = await this.host.crewEntries(ready, input.env);
     if (!entries) return { problem: "secret" };
     const runDir = join(this.host.options.dir, "runs", `check-${randomUUID()}`);
-    const place = asker ? this.host.options.workingCopy?.(asker.task) : undefined;
+    const place = asker ? await this.host.options.workingCopy?.(asker.task) : undefined;
     try {
       const recipient = await prepareRecipient(
         {

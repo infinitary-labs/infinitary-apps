@@ -9,8 +9,8 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import type { ChangePresentation } from "@shared/changePresentation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -26,6 +26,7 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { removeOnceGitEnds } from "../../../tests/helpers/trackedGit";
 import {
@@ -456,6 +457,32 @@ describe("closed task worktrees always go, work saved first (real git)", {
     );
     expect(await workspace.listWorktreeDirs()).toEqual(["live1"]);
     expect(events.filter((event) => event.type === "firstmate_note")).toEqual([]);
+  });
+
+  // Issue #3132: the start-up clean-up finds leftovers in a chosen folder by
+  // the projects' git, so what else the folder holds is never looked at.
+  it("boot: a copy with no record in a chosen folder is saved and removed, and what is beside it stays", async () => {
+    const { supervisor, realWorkspace, paths, copyPlaces } = setup(fakeCrewmate(), {
+      realWorkspace: true,
+    });
+    const workspace = realWorkspace as RealWorkspaceService;
+    const folder = realpathSync(scratchDir("infinitary-chosen-watch-"));
+    await copyPlaces.choose(folder);
+    const orphan = await workspace.createTaskWorktree("ghost2");
+    expect(dirname(dirname(orphan.cwd))).toBe(folder);
+    writeFileSync(join(orphan.cwd, "ghost.txt"), "orphaned work\n");
+    const repoDir = paths.defaultWorkspaceDir;
+    const other = join(dirname(orphan.cwd), "other-tool");
+    await git(repoDir, ["worktree", "add", "-b", "other-tool", other]);
+    writeFileSync(join(other, "draft.txt"), "not saved\n");
+
+    await supervisor.watch.reconcileFleetHygiene();
+    await workspace.deletionsSettled();
+
+    expect(existsSync(orphan.cwd)).toBe(false);
+    expect(await git(repoDir, ["show", `${kept("ghost2")}:ghost.txt`])).toBe("orphaned work");
+    expect(readFileSync(join(other, "draft.txt"), "utf8")).toBe("not saved\n");
+    expect(await git(repoDir, ["worktree", "list", "--porcelain"])).toContain(`worktree ${other}`);
   });
 
   it("a save that fails keeps the tree and branch, and says so in the feed", async () => {

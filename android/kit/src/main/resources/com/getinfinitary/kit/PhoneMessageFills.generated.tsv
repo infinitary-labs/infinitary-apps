@@ -5150,6 +5150,20 @@ projectSummaryWorking	count	count
 projectsAddressDiffers		
 projectsAddressKept		
 projectsContributionBuildLocally	count,project	count
+projectsCopiesAway	path	
+projectsCopiesInData	path	
+projectsCopiesInProject	name,path	
+projectsCopiesIsProject	path	
+projectsCopiesMissing	path	
+projectsCopiesMoveFailed	path	
+projectsCopiesNotFullPath		
+projectsCopiesNotPlain	name,path	
+projectsCopiesNotWritable	path	
+projectsCopiesOtherDisk	path	
+projectsCopiesProjectThere	name,path	
+projectsCopiesTaken	path	
+projectsCopiesUnreadable		
+projectsCopiesWholeDisk	path	
 projectsFolderCopyStranded	copy,folder	
 projectsFolderFollowed	count,project	count
 projectsFolderHoldsSignIns	path	

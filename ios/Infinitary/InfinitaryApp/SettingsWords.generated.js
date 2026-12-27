@@ -31139,6 +31139,7 @@ ${events}` : prompt;
     at: number(),
     phase: _enum(["waiting", "moving", "retiring", "undoing"]),
     fromDir: string().optional(),
+    toDir: string().optional(),
     restartFrom: string().optional(),
     preparing: literal(true).optional(),
     keep: array(string().min(1).max(4096)).max(256).optional(),
@@ -31512,9 +31513,12 @@ ${events}` : prompt;
       })
     )
   });
-  object({
+  const projectsFolderViewSchema = object({
     path: string(),
     custom: boolean()
+  });
+  projectsFolderViewSchema.extend({
+    problem: string().optional()
   });
   const BUILTIN_RUNBOOK_WORDS = {
     architecture: {

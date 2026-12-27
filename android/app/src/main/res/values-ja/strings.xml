@@ -5512,6 +5512,20 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%2$s のタスク%1$s件は、プルリクエストを作らずにローカルで作業するようになりました。</item>
     </plurals>
+    <string name="projectsCopiesAway">このタスクの作業コピーは %1$s にありますが、フォルダが見つかりません。元の場所に戻してから、タスクをもう一度開始してください。</string>
+    <string name="projectsCopiesInData">%1$s は Infinitary 自身のデータの中にあります。その外のフォルダを選んでください。</string>
+    <string name="projectsCopiesInProject">%2$s はプロジェクト %1$s の中にあります。プロジェクトの外のフォルダを選んでください。</string>
+    <string name="projectsCopiesIsProject">%1$s 自体が git プロジェクトです。別のフォルダを選んでください。</string>
+    <string name="projectsCopiesMissing">作業コピー用に選んだフォルダ %1$s が見つかりません。元の場所に戻すか、「設定 → プロジェクト」で別のフォルダを選んでください。</string>
+    <string name="projectsCopiesMoveFailed">作業コピーを %1$s に移動できませんでした。そこにあるものは何も変更していません。タスクをもう一度開始してください。</string>
+    <string name="projectsCopiesNotFullPath">フォルダは完全なパスで指定してください。</string>
+    <string name="projectsCopiesNotPlain">%1$s の作業コピーの保存先は %2$s になりますが、それはファイルかリンクです。別のフォルダを選んでください。</string>
+    <string name="projectsCopiesNotWritable">Infinitary は %1$s に何も追加できません。書き込めるフォルダを選んでください。</string>
+    <string name="projectsCopiesOtherDisk">%1$s は別のディスクにあります。Infinitary のデータがあるディスクのフォルダを選んでください。</string>
+    <string name="projectsCopiesProjectThere">%1$s の作業コピーの保存先は %2$s になりますが、そこはすでにプロジェクトです。別のフォルダを選んでください。</string>
+    <string name="projectsCopiesTaken">%1$s はこのタスクで使える作業コピーではないため、そのまま残しました。別の場所に移してから、タスクをもう一度開始してください。</string>
+    <string name="projectsCopiesUnreadable">作業コピーの保存先の設定を読み取れません。「設定 → プロジェクト」でフォルダを選び直してください。</string>
+    <string name="projectsCopiesWholeDisk">%1$s はディスク全体です。その中のフォルダを選んでください。</string>
     <string name="projectsFolderCopyStranded">%1$s の作業コピーが属するプロジェクトのフォルダが %2$s にないため、そのまま残しました。フォルダを移動した場合は、「設定 → プロジェクト」で新しい場所を入力してください。</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="other">%2$s は移動先のフォルダを使うようになりました。未完了のタスク%1$s件も一緒に移りました。</item>

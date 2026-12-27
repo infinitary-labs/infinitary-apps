@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync } from "node:fs";
+import { basename, join } from "node:path";
 import { HERE, PLACE_SAID } from "@shared/deviceNames";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { describe, expect, it, vi } from "vitest";
 import { computerMoveHome, MINI, REAL_GIT_WAIT } from "../../../tests/helpers/computerMoveHome";
 import { fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { keptLoadRunOf } from "../tasks/keptLoadRuns";
 import { git } from "../workspace/git";
 import type { LandingCheck } from "../workspace/landingRehearsal";
@@ -217,4 +218,54 @@ describe("a move whose rehearsal refuses at the safe pause (real git)", { timeou
     );
     await h.supervisor.disposeAll();
   });
+});
+
+// Issue #3132's plan, section 5: a move here asks the chosen folder for working copies what
+// making the copy would, before the task leaves the computer it is on. Keep the real-Git
+// integration budget (docs/test-cohorts.md).
+describe("a move here that the chosen folder would refuse (real git)", { timeout: 10_000 }, () => {
+  const { startedHere } = computerMoveHome();
+
+  it.each([
+    {
+      name: "is gone",
+      spoil: (folder: string) => rmSync(folder, { recursive: true }),
+      left: () => false,
+    },
+    {
+      name: "holds something else where the copy goes",
+      spoil: (_folder: string, target: string) => mkdirSync(target, { recursive: true }),
+      left: (target: string) => existsSync(target),
+    },
+  ])(
+    "lets nothing go on the other computer when the folder $name",
+    async ({ name, spoil, left }) => {
+      const h = await startedHere();
+      expect((await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "captain")).ok).toBe(
+        true,
+      );
+      h.crewmate.finishPrompt();
+      await vi.waitFor(() => {
+        expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+        expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined();
+      }, REAL_GIT_WAIT);
+      const folder = realpathSync(scratchDir("infinitary-chosen-move-"));
+      await h.copyPlaces.choose(folder);
+      const target = join(folder, basename(h.repo.path), h.taskId);
+      spoil(folder, target);
+
+      const asked = await h.supervisor.moves.requestComputerMove(
+        h.taskId,
+        RUNS_ON_THIS_MAC,
+        "captain",
+      );
+
+      expect(asked.ok).toBe(false);
+      expect(asked.text).toContain(name === "is gone" ? folder : target);
+      expect(h.moveOut).not.toHaveBeenCalled();
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+      expect(existsSync(target)).toBe(left(target));
+      await h.supervisor.disposeAll();
+    },
+  );
 });

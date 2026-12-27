@@ -68,12 +68,19 @@ export function tempRemovalOf(result: WorkOrderResponse<"inf:session:clean-temp"
 export function homeRestingTasks(
   tasks: Pick<TaskService, "listLive">,
   paths: Pick<AppPaths, "worktreesDir" | "crewmatesDir">,
-): RestingTask[] {
-  return tasks.listLive().map(({ id, worktreeDir }) => ({
-    id,
-    work: worktreeDir && dirname(worktreeDir) === paths.worktreesDir ? worktreeDir : null,
-    temp: join(paths.crewmatesDir, id, TEMP_DIR_NAME),
-  }));
+  ownsCopy: (path: string, taskId: string) => Promise<boolean>,
+): Promise<RestingTask[]> {
+  return Promise.all(
+    tasks.listLive().map(async ({ id, worktreeDir }) => ({
+      id,
+      work: (await appMade(worktreeDir, id)) ? worktreeDir : null,
+      temp: join(paths.crewmatesDir, id, TEMP_DIR_NAME),
+    })),
+  );
+
+  async function appMade(work: string, id: string): Promise<boolean> {
+    return !!work && (dirname(work) === paths.worktreesDir || (await ownsCopy(work, id)));
+  }
 }
 
 /** When a task last worked, by its saved conversations: each turn's end writes its own. */
@@ -117,7 +124,7 @@ export function startHomeTaskFiles(
       TaskTempFilesOptions["tasks"] &
       Pick<TaskService, "listLive" | "archive">;
     placed: Pick<PlacedSessions, "removeClosedTaskFiles" | "removeClosedTaskTemp">;
-    workspace: Pick<WorkspaceService, "deleteInBackground" | "cleanCheckout">;
+    workspace: Pick<WorkspaceService, "deleteInBackground" | "cleanCheckout" | "ownsCopy">;
     leftoverPrograms: Pick<LeftoverPrograms, "settled">;
     ticker: Pick<Ticker, "now" | "register">;
     settings: Pick<
@@ -228,7 +235,7 @@ export function startHomeTaskFiles(
   });
   ticker.register("task-temp-files", 60 * 60 * 1000, () => taskTempFiles.sweep());
   const restingTaskFiles = new RestingTaskFiles({
-    tasks: () => homeRestingTasks(tasks, paths),
+    tasks: () => homeRestingTasks(tasks, paths, (path, id) => workspace.ownsCopy(path, id)),
     lastWorked: (id) => homeLastWorked(tasks, id),
     working: (id) => supervisor.sessions.conversationBusy(id) || jobs.hasRunningJobs(id),
     cleanCheckout: (work) => workspace.cleanCheckout(work),

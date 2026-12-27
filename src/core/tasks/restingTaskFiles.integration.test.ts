@@ -261,7 +261,7 @@ describe("when a task's files may be freed", () => {
 });
 
 describe("which tasks a computer lists for the pass", () => {
-  it("lists the home's open tasks with only the copies the app made, and when each last worked", () => {
+  it("lists the home's open tasks with only the copies the app made, and when each last worked", async () => {
     const paths = appPathsFor(scratchDir("infinitary-resting-home-"));
     let now = NOW;
     const tasks = new TaskService({ db: openInMemoryDatabase(), now: () => now, strict: true });
@@ -284,12 +284,32 @@ describe("which tasks a computer lists for the pass", () => {
     now += 5_000;
     turn("two.jsonl");
 
-    expect(homeRestingTasks(tasks, paths)).toEqual([
+    expect(await homeRestingTasks(tasks, paths, async () => false)).toEqual([
       { id: "copy", work, temp: join(paths.crewmatesDir, "copy", "temp") },
       { id: "in-place", work: null, temp: join(paths.crewmatesDir, "in-place", "temp") },
     ]);
     expect(homeLastWorked(tasks, "copy")).toBe(NOW + 5_000);
     expect(homeLastWorked(tasks, "in-place")).toBeNull();
+  });
+
+  // Issue #3132: a folder the person chose may hold other tools' copies too.
+  it("lists a copy in a chosen folder only for the task the app made it for", async () => {
+    const paths = appPathsFor(scratchDir("infinitary-resting-chosen-"));
+    const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true });
+    const chosen = scratchDir("infinitary-resting-chosen-folder-");
+    const folders = {
+      usual: join(paths.worktreesDir, "usual"),
+      ours: join(chosen, "project", "ours"),
+      theirs: join(chosen, "project", "theirs"),
+    };
+    for (const [id, worktreeDir] of Object.entries(folders))
+      seedTask(tasks, { id, title: id, status: "idle", worktreeDir });
+    const ownsCopy = async (path: string, id: string) => path === folders.ours && id === "ours";
+    const work = (await homeRestingTasks(tasks, paths, ownsCopy)).map((task) => [
+      task.id,
+      task.work,
+    ]);
+    expect(Object.fromEntries(work)).toEqual({ ...folders, theirs: null });
   });
 
   it("knows when a task here for another computer's home last worked", async () => {

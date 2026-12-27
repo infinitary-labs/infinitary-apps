@@ -156,7 +156,10 @@ const cleanups = new GitCleanups({
       }
     };
     await maintain(WITHOUT_WORKTREE_PRUNING);
-    await withWorktreeFiles(gitFolder, () => maintain(ONLY_WORKTREE_PRUNING));
+    // Asked again at its turn: a hold taken while this waited is for the missing worktrees it would drop.
+    await withWorktreeFiles(gitFolder, async () => {
+      if (!cleanups.held) await maintain(ONLY_WORKTREE_PRUNING);
+    });
     await packLeftLooseObjects(gitFolder, (args) => runGit(gitFolder, args, { ownGroup: true }));
   },
   onFailure: (gitFolder, caught, waitMs) =>
@@ -742,4 +745,9 @@ export async function generatedPaths(
   } finally {
     await rm(index, { force: true });
   }
+}
+
+/** Has git forget every working copy of the repository whose folder is gone. */
+export function pruneWorktrees(repoDir: string): Promise<unknown> {
+  return git(repoDir, ["worktree", "prune"]);
 }

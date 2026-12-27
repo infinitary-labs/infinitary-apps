@@ -5156,6 +5156,20 @@ public enum PhoneMessages {
     public static func `projectsAddressDiffers`() -> String { PhoneWords.format("projectsAddressDiffers", []) }
     public static func `projectsAddressKept`() -> String { PhoneWords.format("projectsAddressKept", []) }
     public static func `projectsContributionBuildLocally`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsContributionBuildLocally", [`count`, `project`]) }
+    public static func `projectsCopiesAway`(`path`: String) -> String { PhoneWords.format("projectsCopiesAway", [`path`]) }
+    public static func `projectsCopiesInData`(`path`: String) -> String { PhoneWords.format("projectsCopiesInData", [`path`]) }
+    public static func `projectsCopiesInProject`(`name`: String, `path`: String) -> String { PhoneWords.format("projectsCopiesInProject", [`name`, `path`]) }
+    public static func `projectsCopiesIsProject`(`path`: String) -> String { PhoneWords.format("projectsCopiesIsProject", [`path`]) }
+    public static func `projectsCopiesMissing`(`path`: String) -> String { PhoneWords.format("projectsCopiesMissing", [`path`]) }
+    public static func `projectsCopiesMoveFailed`(`path`: String) -> String { PhoneWords.format("projectsCopiesMoveFailed", [`path`]) }
+    public static func `projectsCopiesNotFullPath`() -> String { PhoneWords.format("projectsCopiesNotFullPath", []) }
+    public static func `projectsCopiesNotPlain`(`name`: String, `path`: String) -> String { PhoneWords.format("projectsCopiesNotPlain", [`name`, `path`]) }
+    public static func `projectsCopiesNotWritable`(`path`: String) -> String { PhoneWords.format("projectsCopiesNotWritable", [`path`]) }
+    public static func `projectsCopiesOtherDisk`(`path`: String) -> String { PhoneWords.format("projectsCopiesOtherDisk", [`path`]) }
+    public static func `projectsCopiesProjectThere`(`name`: String, `path`: String) -> String { PhoneWords.format("projectsCopiesProjectThere", [`name`, `path`]) }
+    public static func `projectsCopiesTaken`(`path`: String) -> String { PhoneWords.format("projectsCopiesTaken", [`path`]) }
+    public static func `projectsCopiesUnreadable`() -> String { PhoneWords.format("projectsCopiesUnreadable", []) }
+    public static func `projectsCopiesWholeDisk`(`path`: String) -> String { PhoneWords.format("projectsCopiesWholeDisk", [`path`]) }
     public static func `projectsFolderCopyStranded`(`copy`: String, `folder`: String) -> String { PhoneWords.format("projectsFolderCopyStranded", [`copy`, `folder`]) }
     public static func `projectsFolderFollowed`(`count`: Int, `project`: String) -> String { PhoneWords.format("projectsFolderFollowed", [`count`, `project`]) }
     public static func `projectsFolderHoldsSignIns`(`path`: String) -> String { PhoneWords.format("projectsFolderHoldsSignIns", [`path`]) }
@@ -16007,6 +16021,20 @@ extension PhoneWords {
         "projectsAddressDiffers": [],
         "projectsAddressKept": [],
         "projectsContributionBuildLocally": ["count", "project"],
+        "projectsCopiesAway": ["path"],
+        "projectsCopiesInData": ["path"],
+        "projectsCopiesInProject": ["name", "path"],
+        "projectsCopiesIsProject": ["path"],
+        "projectsCopiesMissing": ["path"],
+        "projectsCopiesMoveFailed": ["path"],
+        "projectsCopiesNotFullPath": [],
+        "projectsCopiesNotPlain": ["name", "path"],
+        "projectsCopiesNotWritable": ["path"],
+        "projectsCopiesOtherDisk": ["path"],
+        "projectsCopiesProjectThere": ["name", "path"],
+        "projectsCopiesTaken": ["path"],
+        "projectsCopiesUnreadable": [],
+        "projectsCopiesWholeDisk": ["path"],
         "projectsFolderCopyStranded": ["copy", "folder"],
         "projectsFolderFollowed": ["count", "project"],
         "projectsFolderHoldsSignIns": ["path"],

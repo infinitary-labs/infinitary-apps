@@ -3,7 +3,7 @@ import { lstat, mkdir, utimes } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { clonesFrom } from "../folderMove/copy";
 import { hostPlatform } from "../platform";
-import { git } from "./git";
+import { git, pruneWorktrees } from "./git";
 import { cloneEntry } from "./macFiles";
 import { commonDir, ownCheckout, repoKey, repoOf } from "./worktreePool";
 
@@ -40,6 +40,7 @@ export class WorktreeSeeds {
     private readonly seedsDir: string,
     private readonly discard: (dir: string) => Promise<void>,
     private readonly options: WorktreeSeedsOptions = {},
+    private readonly forgetMissing: (repoDir: string) => Promise<unknown> = pruneWorktrees,
   ) {}
 
   /**
@@ -156,7 +157,7 @@ export class WorktreeSeeds {
 
   private async drop(repoDir: string, target: string): Promise<void> {
     await this.discard(target).catch(() => {});
-    await git(repoDir, ["worktree", "prune"]).catch(() => {});
+    await this.forgetMissing(repoDir).catch(() => {});
   }
 
   private async retire(seed: string): Promise<void> {
@@ -164,7 +165,7 @@ export class WorktreeSeeds {
     await this.discard(seed).catch((caught) => {
       console.warn(`[worktree-seeds] could not retire ${seed}:`, caught);
     });
-    if (common) await git(repoOf(common), ["worktree", "prune"]).catch(() => {});
+    if (common) await this.forgetMissing(repoOf(common)).catch(() => {});
   }
 
   private get maxIdleAgeMs(): number {

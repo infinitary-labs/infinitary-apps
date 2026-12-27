@@ -268,12 +268,10 @@ async function buildServices(
     resourcesPath: host.app.resourcesDir,
     appPath: host.app.appDir,
   });
-  const workspace = homeProjectWorkspace(
-    paths,
-    knownHosts,
-    () => tasks,
-    () => repos,
-  );
+  const { copyPlaces, workspace } = await homeProjectWorkspace(paths, knownHosts, {
+    tasks: () => tasks,
+    repos: () => repos,
+  });
   const {
     settingsAndRunbooks,
     pluginRecords,
@@ -1049,6 +1047,7 @@ async function buildServices(
   const { secrets, secretBrings } = startHomeSecrets({
     host,
     paths,
+    ownsCopy: (folder, task) => workspace.ownsCopy(folder, task),
     placed,
     beforeAct,
     supervisor,
@@ -1740,6 +1739,7 @@ async function buildServices(
     settingPress,
     teamQueueLeft,
     batches,
+    copyPlaces,
     workspace,
     forges: forgeSignIns,
     integrations,

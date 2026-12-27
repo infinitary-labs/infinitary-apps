@@ -32,6 +32,7 @@ import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { copyKeeper } from "../workspace/copyKeeper";
+import type { CopyPlaces } from "../workspace/copyPlaces";
 import { REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { WorkspacePaths, WorkspaceService } from "../workspace/workspaceService";
 import type { ComputerCopiesSide } from "./copies";
@@ -297,19 +298,21 @@ export class ComputerPort {
 
 /**
  * The home's copy keeper: the hosts the person
- * signs in to, the pool's own limits, the dispatch fetch's bound and each
- * project's working branch.
+ * signs in to, the pool's own limits, the dispatch fetch's bound, each
+ * project's working branch and the folder chosen for copies.
  */
 export function homeCopyKeeper(
   paths: WorkspacePaths,
   knownHosts: () => readonly KnownForgeHost[],
   workingBranch?: (repoDir: string, taskId?: string) => string | null | undefined,
+  copyPlaces?: CopyPlaces,
 ): WorkspaceService {
   return copyKeeper(paths, {
     knownHosts,
     pool: {},
     fetchTimeoutMs: REMOTE_TIMEOUT_MS,
     ...(workingBranch ? { workingBranch } : {}),
+    ...(copyPlaces ? { copyPlaces } : {}),
   });
 }
 

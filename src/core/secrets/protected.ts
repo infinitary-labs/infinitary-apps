@@ -97,7 +97,7 @@ export type ProtectedSecretsOptions = {
   brokers?: readonly SecretBroker[];
   /** A task's app-made working copy here, and on the computer that runs work it is placed on, so
    * a saved decision follows the project (docs/secrets.md, "A decision that follows the project"). */
-  workingCopy?: (task: string) => WorkingCopy | undefined;
+  workingCopy?: (task: string) => Promise<WorkingCopy | undefined>;
   placedCopy?: (task: string, computer: string) => WorkingCopy | undefined;
   /**
    * Infinitary's own command folders (`axi-bin`, `load-bin`), which a crew
@@ -407,7 +407,7 @@ export class ProtectedSecrets implements SecretsBackend {
     if (!entries) return undefined;
     const runDir = join(this.options.dir, "runs", request);
     const base = this.options.environment();
-    const place = asker ? this.options.workingCopy?.(asker.task) : undefined;
+    const place = asker ? await this.options.workingCopy?.(asker.task) : undefined;
     const commands = this.options.commandFolders?.() ?? [];
     const recipientFor = (inPlace: boolean, dir = runDir) =>
       prepareRecipient(

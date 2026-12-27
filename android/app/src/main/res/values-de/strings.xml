@@ -5691,6 +5691,20 @@
         <item quantity="one">%1$s Aufgabe in %2$s wird jetzt lokal erledigt, ohne Pull Request.</item>
         <item quantity="other">%1$s Aufgaben in %2$s werden jetzt lokal erledigt, ohne Pull Request.</item>
     </plurals>
+    <string name="projectsCopiesAway">Die Arbeitskopie dieser Aufgabe liegt in %1$s, aber der Ordner ist nicht da. Leg ihn zurück und starte die Aufgabe dann erneut.</string>
+    <string name="projectsCopiesInData">%1$s liegt in den eigenen Daten von Infinitary. Wähle einen Ordner außerhalb davon.</string>
+    <string name="projectsCopiesInProject">%2$s liegt in deinem Projekt %1$s. Wähle einen Ordner außerhalb deiner Projekte.</string>
+    <string name="projectsCopiesIsProject">%1$s ist selbst ein Git-Projekt. Wähle einen anderen Ordner.</string>
+    <string name="projectsCopiesMissing">Der für Arbeitskopien gewählte Ordner %1$s ist nicht da. Leg ihn zurück oder wähle unter Einstellungen → Projekte einen anderen Ordner.</string>
+    <string name="projectsCopiesMoveFailed">Die Arbeitskopie konnte nicht nach %1$s verschoben werden, und dort wurde nichts geändert. Starte die Aufgabe erneut.</string>
+    <string name="projectsCopiesNotFullPath">Gib den Ordner mit seinem vollständigen Pfad an.</string>
+    <string name="projectsCopiesNotPlain">Arbeitskopien für %1$s kämen in %2$s, und das ist eine Datei oder ein Link. Wähle einen anderen Ordner.</string>
+    <string name="projectsCopiesNotWritable">Infinitary kann in %1$s nichts anlegen. Wähle einen Ordner, in den es schreiben kann.</string>
+    <string name="projectsCopiesOtherDisk">%1$s liegt auf einem anderen Laufwerk. Wähle einen Ordner auf dem Laufwerk, auf dem die Daten von Infinitary liegen.</string>
+    <string name="projectsCopiesProjectThere">Arbeitskopien für %1$s kämen in %2$s, und das ist bereits ein Projekt. Wähle einen anderen Ordner.</string>
+    <string name="projectsCopiesTaken">%1$s ist keine Arbeitskopie, die diese Aufgabe verwenden kann, daher blieb alles, wie es ist. Verschieb sie woandershin und starte die Aufgabe dann erneut.</string>
+    <string name="projectsCopiesUnreadable">Die Einstellung, wohin Arbeitskopien kommen, lässt sich nicht lesen. Wähle den Ordner unter Einstellungen → Projekte noch einmal.</string>
+    <string name="projectsCopiesWholeDisk">%1$s ist ein ganzes Laufwerk. Wähle einen Ordner darin.</string>
     <string name="projectsFolderCopyStranded">Die Arbeitskopie unter %1$s gehört zu einem Projektordner, der nicht mehr unter %2$s liegt, daher blieb sie, wie sie ist. Wenn der Ordner verschoben wurde, gib seinen neuen Ort unter Einstellungen → Projekte ein.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">%2$s nutzt jetzt den verschobenen Ordner. %1$s offene Aufgabe ist mitgekommen.</item>

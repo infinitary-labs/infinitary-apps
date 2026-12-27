@@ -5870,6 +5870,20 @@
         <item quantity="many">%1$s tâches de %2$s se font désormais en local, sans demande de tirage.</item>
         <item quantity="other">%1$s tâches de %2$s se font désormais en local, sans demande de tirage.</item>
     </plurals>
+    <string name="projectsCopiesAway">La copie de travail de cette tâche est dans %1$s, qui est introuvable. Remettez le dossier en place, puis relancez la tâche.</string>
+    <string name="projectsCopiesInData">%1$s est dans les données d’Infinitary. Choisissez un dossier en dehors.</string>
+    <string name="projectsCopiesInProject">%2$s est dans votre projet %1$s. Choisissez un dossier en dehors de vos projets.</string>
+    <string name="projectsCopiesIsProject">%1$s est lui-même un projet git. Choisissez un autre dossier.</string>
+    <string name="projectsCopiesMissing">Le dossier choisi pour les copies de travail, %1$s, est introuvable. Remettez-le en place ou choisissez un autre dossier dans Réglages → Projets.</string>
+    <string name="projectsCopiesMoveFailed">La copie de travail n’a pas pu être déplacée vers %1$s, et rien n’y a changé. Relancez la tâche.</string>
+    <string name="projectsCopiesNotFullPath">Choisissez un dossier par son chemin complet.</string>
+    <string name="projectsCopiesNotPlain">Les copies de travail de %1$s iraient dans %2$s, qui est un fichier ou un lien. Choisissez un autre dossier.</string>
+    <string name="projectsCopiesNotWritable">Infinitary ne peut rien ajouter dans %1$s. Choisissez un dossier où il peut écrire.</string>
+    <string name="projectsCopiesOtherDisk">%1$s est sur un autre disque. Choisissez un dossier sur le disque où se trouvent les données d’Infinitary.</string>
+    <string name="projectsCopiesProjectThere">Les copies de travail de %1$s iraient dans %2$s, qui est déjà un projet. Choisissez un autre dossier.</string>
+    <string name="projectsCopiesTaken">%1$s n’est pas une copie de travail que cette tâche peut utiliser, elle a donc été laissée telle quelle. Déplacez-la ailleurs, puis relancez la tâche.</string>
+    <string name="projectsCopiesUnreadable">Impossible de lire où vont les copies de travail. Choisissez à nouveau le dossier dans Réglages → Projets.</string>
+    <string name="projectsCopiesWholeDisk">%1$s est un disque entier. Choisissez un dossier à l’intérieur.</string>
     <string name="projectsFolderCopyStranded">La copie de travail dans %1$s appartient à un dossier de projet qui n’est plus dans %2$s, elle a donc été laissée telle quelle. Si le dossier a été déplacé, saisissez son nouvel emplacement dans Réglages → Projets.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">%2$s utilise désormais son dossier déplacé. %1$s tâche ouverte l’a suivi.</item>

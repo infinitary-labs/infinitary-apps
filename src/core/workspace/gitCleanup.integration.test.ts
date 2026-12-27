@@ -5,6 +5,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   utimesSync,
   writeFileSync,
 } from "node:fs";
@@ -207,6 +208,29 @@ it("starts none from any command while the cleanups are held", async () => {
   await git(project, ["-c", "gc.autoDetach=false", ...commit, "later"]);
   expect(cleanups()).toHaveLength(1);
   await cleaned(project);
+});
+
+// A hold is taken for good once a folder for working copies was chosen: git's
+// own clean-up drops the entry of a worktree that is only away.
+it("prunes no missing worktree when the cleanups are held while a cleanup waits its turn", async () => {
+  const project = projectDueForCleanup();
+  byHand(project, "config", "maintenance.strategy", "geometric");
+  byHand(project, "config", "gc.worktreePruneExpire", "now");
+  const theirs = join(realpathSync(scratchDir("infinitary-other-tool-")), "theirs");
+  byHand(project, "worktree", "add", "--quiet", "--detach", theirs);
+  renameSync(theirs, `${theirs}-away`);
+  await withWorktreeFiles(project, async () => {
+    await fetched(project);
+    await vi.waitFor(() => expect(cleanupsEnded()).toBe(1), { interval: 50 });
+    onTestFinished(holdCleanups());
+  });
+  await cleanupsSettled();
+  await fetched(project);
+  const commit = ["commit", "--quiet", "--allow-empty", "-m", "later"];
+  await git(project, [...APP_GIT_IDENTITY, ...commit]);
+  expect(cleanupsEnded()).toBe(1);
+  renameSync(`${theirs}-away`, theirs);
+  expect(byHand(theirs, "status", "--porcelain")).toBe("");
 });
 
 it("does not start a cleanup that failed over at the next fetch, whichever working copy fetches", async () => {

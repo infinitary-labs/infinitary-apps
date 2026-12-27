@@ -76,6 +76,17 @@ describe("the first mate's side of a reset", () => {
     ]);
   });
 
+  // Issue #3132: copies in a folder the person chose go with the data folder,
+  // so they come back to it while their project still knows them.
+  it("brings the copies in a chosen folder home after the closes and before undoing a project", async () => {
+    const { steps, deps: d } = deps();
+    const bringCopiesHome = async () => {
+      steps.push("bring copies home");
+    };
+    expect(await prepareReset({ ...d, bringCopiesHome })).toEqual({ ok: true });
+    expect(steps.slice(5, 8)).toEqual(["worktrees settled", "bring copies home", "remove kept k1"]);
+  });
+
   it("leaves the computer that asked for this reset on the list, since it resets itself next", async () => {
     const { steps, deps: d } = deps({ devices: () => [{ id: "phone" }, { id: "laptop" }] });
     await prepareReset(d, { keep: "laptop" });

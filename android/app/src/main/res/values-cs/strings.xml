@@ -6049,6 +6049,20 @@
         <item quantity="many">%1$s úkolu v projektu %2$s se teď zpracuje lokálně, bez pull requestu.</item>
         <item quantity="other">%1$s úkolů v projektu %2$s se teď zpracuje lokálně, bez pull requestu.</item>
     </plurals>
+    <string name="projectsCopiesAway">Pracovní kopie tohoto úkolu je v %1$s, ale ta složka neexistuje. Vraťte ji na místo a spusťte úkol znovu.</string>
+    <string name="projectsCopiesInData">%1$s je uvnitř vlastních dat aplikace Infinitary. Vyberte složku mimo ně.</string>
+    <string name="projectsCopiesInProject">%2$s je uvnitř vašeho projektu %1$s. Vyberte složku mimo své projekty.</string>
+    <string name="projectsCopiesIsProject">%1$s je sama projektem git. Vyberte jinou složku.</string>
+    <string name="projectsCopiesMissing">Složka vybraná pro pracovní kopie, %1$s, neexistuje. Vraťte ji na místo, nebo vyberte jinou složku v Nastavení → Projekty.</string>
+    <string name="projectsCopiesMoveFailed">Pracovní kopii se nepodařilo přesunout do %1$s a nic se tam nezměnilo. Spusťte úkol znovu.</string>
+    <string name="projectsCopiesNotFullPath">Zadejte složku její úplnou cestou.</string>
+    <string name="projectsCopiesNotPlain">Pracovní kopie projektu %1$s by se ukládaly do %2$s, což je soubor nebo odkaz. Vyberte jinou složku.</string>
+    <string name="projectsCopiesNotWritable">Infinitary nemůže do %1$s nic přidat. Vyberte složku, do které může zapisovat.</string>
+    <string name="projectsCopiesOtherDisk">%1$s je na jiném disku. Vyberte složku na disku, kde má data Infinitary.</string>
+    <string name="projectsCopiesProjectThere">Pracovní kopie projektu %1$s by se ukládaly do %2$s, což už je projekt. Vyberte jinou složku.</string>
+    <string name="projectsCopiesTaken">%1$s není pracovní kopie, kterou by tento úkol mohl použít, takže zůstala beze změny. Přesuňte ji jinam a spusťte úkol znovu.</string>
+    <string name="projectsCopiesUnreadable">Volbu umístění pracovních kopií nelze přečíst. Vyberte složku znovu v Nastavení → Projekty.</string>
+    <string name="projectsCopiesWholeDisk">%1$s je celý disk. Vyberte složku uvnitř něj.</string>
     <string name="projectsFolderCopyStranded">Pracovní kopie %1$s patří ke složce projektu, která už není na místě %2$s, takže zůstala beze změny. Pokud se složka přesunula, zadejte její nové umístění v Nastavení → Projekty.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">Projekt %2$s teď používá přesunutou složku. Přešel s ní %1$s otevřený úkol.</item>

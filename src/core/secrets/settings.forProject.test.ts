@@ -39,7 +39,7 @@ async function fixture(options: { workingCopies?: boolean } = {}) {
   const worktrees = await realpath(scratchDir("secrets-for-project-worktrees-"));
   const cards: Raised[] = [];
   let confirms = 0;
-  const workingCopy = (task: string): WorkingCopy | undefined => {
+  const workingCopy = async (task: string): Promise<WorkingCopy | undefined> => {
     const project = REPOS[task];
     return project ? { root: join(worktrees, task), project } : undefined;
   };
@@ -205,31 +205,55 @@ describe("a decision saved before Always allowed, inside a working copy", () => 
 describe("a task's working copy for Secrets", () => {
   const worktrees = "/Users/someone/Library/Application Support/infinitary/worktrees";
 
-  it("is the folder the app made for a task of a project, and nothing else", () => {
+  it("is the folder the app made for a task of a project, and nothing else", async () => {
+    const nobody = async () => false;
     expect(
-      workingCopyOf(
+      await workingCopyOf(
         { repoId: "repo-website", worktreeDir: join(worktrees, "f0e8a058") },
         worktrees,
+        nobody,
       ),
     ).toEqual({ root: join(worktrees, "f0e8a058"), project: "repo-website" });
     // Built in place: the task works in the project's own folder.
     expect(
-      workingCopyOf(
+      await workingCopyOf(
         { repoId: "repo-website", worktreeDir: "/Users/someone/code/website" },
         worktrees,
+        nobody,
       ),
     ).toBeUndefined();
     // A folder deeper inside the working copies' folder is not a task's copy.
     expect(
-      workingCopyOf(
+      await workingCopyOf(
         { repoId: "repo-website", worktreeDir: join(worktrees, "f0e8a058", "nested") },
         worktrees,
+        nobody,
       ),
     ).toBeUndefined();
     // A workspace task with no project.
     expect(
-      workingCopyOf({ repoId: null, worktreeDir: join(worktrees, "f0e8a058") }, worktrees),
+      await workingCopyOf(
+        { repoId: null, worktreeDir: join(worktrees, "f0e8a058") },
+        worktrees,
+        nobody,
+      ),
     ).toBeUndefined();
-    expect(workingCopyOf(undefined, worktrees)).toBeUndefined();
+    expect(await workingCopyOf(undefined, worktrees, nobody)).toBeUndefined();
+  });
+
+  // Issue #3132: a folder the person chose may hold other tools' copies too.
+  it("is a folder elsewhere only when the app made that copy for this task", async () => {
+    const task = { repoId: "repo-website", worktreeDir: "/Users/someone/copies/website/f0e8a058" };
+    const ours = async (folder: string) => folder === task.worktreeDir;
+    expect(await workingCopyOf(task, worktrees, ours)).toEqual({
+      root: task.worktreeDir,
+      project: "repo-website",
+    });
+    expect(await workingCopyOf(task, worktrees, async () => false)).toBeUndefined();
+    // Until a folder is chosen a copy in the data folder needs no proof, nor after.
+    const usual = { repoId: "repo-website", worktreeDir: join(worktrees, "f0e8a058") };
+    expect((await workingCopyOf(usual, worktrees, async () => false))?.root).toBe(
+      usual.worktreeDir,
+    );
   });
 });

@@ -7,22 +7,37 @@ import type { ForgeSignIns } from "./forge/signIns";
 import type { HostAppInfo } from "./host";
 import type { AppPaths } from "./paths";
 import type { TaskService } from "./tasks/taskService";
+import { CopyPlaces } from "./workspace/copyPlaces";
 import type { RepoRegistry } from "./workspace/repoRegistry";
 
-export function homeProjectWorkspace(
+/** The home's working copies, and the folder the person chose for them. */
+export async function homeProjectWorkspace(
   paths: AppPaths,
   knownHosts: () => KnownForgeHost[],
-  tasks: () => TaskService,
-  repos: () => RepoRegistry,
+  read: { tasks: () => TaskService; repos: () => RepoRegistry },
 ) {
-  return homeCopyKeeper(paths, knownHosts, (repoDir, taskId) =>
-    branchWorkGoesInto(
-      taskId ? tasks().get(taskId) : undefined,
-      repos()
-        .list()
-        .find((repo) => resolve(repo.path) === resolve(repoDir)),
-    ),
+  const copyPlaces = new CopyPlaces({
+    file: paths.workingCopiesFile,
+    dataDir: paths.userData,
+    worktreesDir: paths.worktreesDir,
+    projects: () => read.repos().list(),
+    defaultRepo: paths.defaultWorkspaceDir,
+  });
+  await copyPlaces.holdCleanupsOnceChosen();
+  const workspace = homeCopyKeeper(
+    paths,
+    knownHosts,
+    (repoDir, taskId) =>
+      branchWorkGoesInto(
+        taskId ? read.tasks().get(taskId) : undefined,
+        read
+          .repos()
+          .list()
+          .find((repo) => resolve(repo.path) === resolve(repoDir)),
+      ),
+    copyPlaces,
   );
+  return { copyPlaces, workspace };
 }
 
 export function openHomeProjectGit(app: HostAppInfo, paths: AppPaths, forgeSignIns: ForgeSignIns) {

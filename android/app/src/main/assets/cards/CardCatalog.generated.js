@@ -142729,6 +142729,511 @@ var PhoneCardCatalog = (function(exports) {
         return `${count} tasks in ${project} now build locally, without a pull request.`;
     }
   }
+  function projectsCopiesAway(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخة عمل هذه المهمة في ${path}، وهو غير موجود. أعد المجلد إلى مكانه، ثم ابدأ المهمة مجددًا.`;
+      case "cs":
+        return `Pracovní kopie tohoto úkolu je v ${path}, ale ta složka neexistuje. Vraťte ji na místo a spusťte úkol znovu.`;
+      case "de":
+        return `Die Arbeitskopie dieser Aufgabe liegt in ${path}, aber der Ordner ist nicht da. Leg ihn zurück und starte die Aufgabe dann erneut.`;
+      case "es":
+        return `La copia de trabajo de esta tarea está en ${path}, pero esa carpeta no está. Vuelve a ponerla en su sitio y luego inicia la tarea otra vez.`;
+      case "fr":
+        return `La copie de travail de cette tâche est dans ${path}, qui est introuvable. Remettez le dossier en place, puis relancez la tâche.`;
+      case "ja":
+        return `このタスクの作業コピーは ${path} にありますが、フォルダが見つかりません。元の場所に戻してから、タスクをもう一度開始してください。`;
+      case "ko":
+        return `이 작업의 작업 사본은 ${path}에 있는데, 그 폴더가 없어요. 폴더를 제자리에 되돌려 놓은 다음 작업을 다시 시작하세요.`;
+      case "pl":
+        return `Kopia robocza tego zadania jest w ${path}, ale tego folderu nie ma. Przywróć go i uruchom zadanie ponownie.`;
+      case "pt-BR":
+        return `A cópia de trabalho desta tarefa está em ${path}, mas a pasta não está lá. Coloque-a de volta e inicie a tarefa de novo.`;
+      case "ru":
+        return `Рабочая копия этой задачи находится в ${path}, но этой папки нет на месте. Верните её и запустите задачу снова.`;
+      case "vi":
+        return `Bản sao làm việc của tác vụ này nằm trong ${path}, nhưng thư mục đó không có ở đó. Hãy đặt lại thư mục, rồi bắt đầu lại tác vụ.`;
+      case "zh-Hans":
+        return `此任务的工作副本在 ${path}，但该文件夹不在原处。请将它放回，然后重新开始任务。`;
+      case "zh-Hant":
+        return `這個任務的工作副本在 ${path}，但該資料夾不在原處。請將它放回，然後重新開始任務。`;
+      case "en-XA":
+        return `[Ţĥîš ţášķ'š ŵöŕķîñĝ çöþý îš îñ ${path}, ŵĥîçĥ îš ñöţ ţĥéŕé. Þûţ ţĥé ƒöļðéŕ ƀáçķ, ţĥéñ šţáŕţ ţĥé ţášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This task's working copy is in ‬${path}‮, which is not there. Put the folder back, then start the task again.‬`;
+    }
+    return `This task's working copy is in ${path}, which is not there. Put the folder back, then start the task again.`;
+  }
+  function projectsCopiesInData(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `‏${path} داخل بيانات Infinitary نفسها. اختر مجلدًا خارجها.`;
+      case "cs":
+        return `${path} je uvnitř vlastních dat aplikace Infinitary. Vyberte složku mimo ně.`;
+      case "de":
+        return `${path} liegt in den eigenen Daten von Infinitary. Wähle einen Ordner außerhalb davon.`;
+      case "es":
+        return `${path} está dentro de los datos del propio Infinitary. Elige una carpeta fuera de ellos.`;
+      case "fr":
+        return `${path} est dans les données d’Infinitary. Choisissez un dossier en dehors.`;
+      case "ja":
+        return `${path} は Infinitary 自身のデータの中にあります。その外のフォルダを選んでください。`;
+      case "ko":
+        return `${path}은(는) Infinitary 자체 데이터 안에 있어요. 그 밖의 폴더를 선택하세요.`;
+      case "pl":
+        return `${path} jest wewnątrz własnych danych Infinitary. Wybierz folder poza nimi.`;
+      case "pt-BR":
+        return `${path} está dentro dos dados do próprio Infinitary. Escolha uma pasta fora deles.`;
+      case "ru":
+        return `${path} находится внутри собственных данных Infinitary. Выберите папку за их пределами.`;
+      case "vi":
+        return `${path} nằm trong dữ liệu của chính Infinitary. Hãy chọn một thư mục bên ngoài.`;
+      case "zh-Hans":
+        return `${path} 在 Infinitary 自己的数据中。请选择其外的文件夹。`;
+      case "zh-Hant":
+        return `${path} 在 Infinitary 自己的資料中。請選擇其外的資料夾。`;
+      case "en-XA":
+        return `[${path} îš îñšîðé Îñƒîñîţáŕý'š öŵñ ðáţá. Çĥööšé á ƒöļðéŕ öûţšîðé îţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${path}‮ is inside Infinitary's own data. Choose a folder outside it.‬`;
+    }
+    return `${path} is inside Infinitary's own data. Choose a folder outside it.`;
+  }
+  function projectsCopiesInProject(input) {
+    const name = input.name;
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `‏${path} داخل مشروعك ${name}. اختر مجلدًا خارج مشاريعك.`;
+      case "cs":
+        return `${path} je uvnitř vašeho projektu ${name}. Vyberte složku mimo své projekty.`;
+      case "de":
+        return `${path} liegt in deinem Projekt ${name}. Wähle einen Ordner außerhalb deiner Projekte.`;
+      case "es":
+        return `${path} está dentro de tu proyecto ${name}. Elige una carpeta fuera de tus proyectos.`;
+      case "fr":
+        return `${path} est dans votre projet ${name}. Choisissez un dossier en dehors de vos projets.`;
+      case "ja":
+        return `${path} はプロジェクト ${name} の中にあります。プロジェクトの外のフォルダを選んでください。`;
+      case "ko":
+        return `${path}은(는) 프로젝트 ${name} 안에 있어요. 프로젝트 밖의 폴더를 선택하세요.`;
+      case "pl":
+        return `${path} jest wewnątrz Twojego projektu ${name}. Wybierz folder poza swoimi projektami.`;
+      case "pt-BR":
+        return `${path} está dentro do seu projeto ${name}. Escolha uma pasta fora dos seus projetos.`;
+      case "ru":
+        return `${path} находится внутри вашего проекта ${name}. Выберите папку вне ваших проектов.`;
+      case "vi":
+        return `${path} nằm trong dự án ${name} của bạn. Hãy chọn một thư mục bên ngoài các dự án.`;
+      case "zh-Hans":
+        return `${path} 在你的项目 ${name} 中。请选择项目之外的文件夹。`;
+      case "zh-Hant":
+        return `${path} 在你的專案 ${name} 中。請選擇專案之外的資料夾。`;
+      case "en-XA":
+        return `[${path} îš îñšîðé ýöûŕ þŕöĵéçţ ${name}. Çĥööšé á ƒöļðéŕ öûţšîðé ýöûŕ þŕöĵéçţš. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${path}‮ is inside your project ‬${name}‮. Choose a folder outside your projects.‬`;
+    }
+    return `${path} is inside your project ${name}. Choose a folder outside your projects.`;
+  }
+  function projectsCopiesIsProject(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `‏${path} هو نفسه مشروع git. اختر مجلدًا آخر.`;
+      case "cs":
+        return `${path} je sama projektem git. Vyberte jinou složku.`;
+      case "de":
+        return `${path} ist selbst ein Git-Projekt. Wähle einen anderen Ordner.`;
+      case "es":
+        return `${path} es en sí un proyecto de git. Elige otra carpeta.`;
+      case "fr":
+        return `${path} est lui-même un projet git. Choisissez un autre dossier.`;
+      case "ja":
+        return `${path} 自体が git プロジェクトです。別のフォルダを選んでください。`;
+      case "ko":
+        return `${path} 자체가 git 프로젝트입니다. 다른 폴더를 선택하세요.`;
+      case "pl":
+        return `${path} to projekt git. Wybierz inny folder.`;
+      case "pt-BR":
+        return `${path} é em si um projeto git. Escolha outra pasta.`;
+      case "ru":
+        return `${path} — это сам проект git. Выберите другую папку.`;
+      case "vi":
+        return `${path} chính là một dự án git. Hãy chọn thư mục khác.`;
+      case "zh-Hans":
+        return `${path} 本身就是一个 git 项目。请选择其他文件夹。`;
+      case "zh-Hant":
+        return `${path} 本身就是一個 git 專案。請選擇其他資料夾。`;
+      case "en-XA":
+        return `[${path} îš îţšéļƒ á ĝîţ þŕöĵéçţ. Çĥööšé áñöţĥéŕ ƒöļðéŕ. ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${path}‮ is itself a git project. Choose another folder.‬`;
+    }
+    return `${path} is itself a git project. Choose another folder.`;
+  }
+  function projectsCopiesMissing(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المجلد المختار لنسخ العمل، ${path}، غير موجود. أعده إلى مكانه، أو اختر مجلدًا آخر في الإعدادات ← المشاريع.`;
+      case "cs":
+        return `Složka vybraná pro pracovní kopie, ${path}, neexistuje. Vraťte ji na místo, nebo vyberte jinou složku v Nastavení → Projekty.`;
+      case "de":
+        return `Der für Arbeitskopien gewählte Ordner ${path} ist nicht da. Leg ihn zurück oder wähle unter Einstellungen → Projekte einen anderen Ordner.`;
+      case "es":
+        return `La carpeta elegida para las copias de trabajo, ${path}, no está. Vuelve a ponerla en su sitio o elige otra carpeta en Configuración → Proyectos.`;
+      case "fr":
+        return `Le dossier choisi pour les copies de travail, ${path}, est introuvable. Remettez-le en place ou choisissez un autre dossier dans Réglages → Projets.`;
+      case "ja":
+        return `作業コピー用に選んだフォルダ ${path} が見つかりません。元の場所に戻すか、「設定 → プロジェクト」で別のフォルダを選んでください。`;
+      case "ko":
+        return `작업 사본용으로 선택한 폴더 ${path}이(가) 없어요. 제자리에 되돌려 놓거나 설정 → 프로젝트에서 다른 폴더를 선택하세요.`;
+      case "pl":
+        return `Folderu wybranego na kopie robocze, ${path}, nie ma na miejscu. Przywróć go albo wybierz inny folder w Ustawienia → Projekty.`;
+      case "pt-BR":
+        return `A pasta escolhida para as cópias de trabalho, ${path}, não está lá. Coloque-a de volta ou escolha outra pasta em Configurações → Projetos.`;
+      case "ru":
+        return `Папки, выбранной для рабочих копий, ${path}, нет на месте. Верните её или выберите другую папку в разделе «Настройки → Проекты».`;
+      case "vi":
+        return `Thư mục đã chọn cho các bản sao làm việc, ${path}, không có ở đó. Hãy đặt lại nó, hoặc chọn thư mục khác trong Cài đặt → Dự án.`;
+      case "zh-Hans":
+        return `为工作副本选择的文件夹 ${path} 不在原处。请将它放回，或在“设置 → 项目”中选择其他文件夹。`;
+      case "zh-Hant":
+        return `為工作副本選擇的資料夾 ${path} 不在原處。請將它放回，或在「設定 → 專案」選擇其他資料夾。`;
+      case "en-XA":
+        return `[Ţĥé ƒöļðéŕ çĥöšéñ ƒöŕ ŵöŕķîñĝ çöþîéš, ${path}, îš ñöţ ţĥéŕé. Þûţ îţ ƀáçķ, öŕ çĥööšé áñöţĥéŕ ƒöļðéŕ îñ Šéţţîñĝš → Þŕöĵéçţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The folder chosen for working copies, ‬${path}‮, is not there. Put it back, or choose another folder in Settings → Projects.‬`;
+    }
+    return `The folder chosen for working copies, ${path}, is not there. Put it back, or choose another folder in Settings → Projects.`;
+  }
+  function projectsCopiesMoveFailed(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر نقل نسخة العمل إلى ${path}، ولم يتغير شيء هناك. ابدأ المهمة مجددًا.`;
+      case "cs":
+        return `Pracovní kopii se nepodařilo přesunout do ${path} a nic se tam nezměnilo. Spusťte úkol znovu.`;
+      case "de":
+        return `Die Arbeitskopie konnte nicht nach ${path} verschoben werden, und dort wurde nichts geändert. Starte die Aufgabe erneut.`;
+      case "es":
+        return `La copia de trabajo no se pudo mover a ${path}, y nada cambió allí. Vuelve a iniciar la tarea.`;
+      case "fr":
+        return `La copie de travail n’a pas pu être déplacée vers ${path}, et rien n’y a changé. Relancez la tâche.`;
+      case "ja":
+        return `作業コピーを ${path} に移動できませんでした。そこにあるものは何も変更していません。タスクをもう一度開始してください。`;
+      case "ko":
+        return `작업 사본을 ${path}(으)로 옮기지 못했고, 그곳은 아무것도 바뀌지 않았어요. 작업을 다시 시작하세요.`;
+      case "pl":
+        return `Nie udało się przenieść kopii roboczej do ${path} i nic się tam nie zmieniło. Uruchom zadanie ponownie.`;
+      case "pt-BR":
+        return `Não foi possível mover a cópia de trabalho para ${path}, e nada mudou lá. Inicie a tarefa de novo.`;
+      case "ru":
+        return `Не удалось переместить рабочую копию в ${path}, там ничего не изменилось. Запустите задачу снова.`;
+      case "vi":
+        return `Không thể chuyển bản sao làm việc đến ${path}, và không có gì ở đó thay đổi. Hãy bắt đầu lại tác vụ.`;
+      case "zh-Hans":
+        return `无法将工作副本移动到 ${path}，那里没有任何更改。请重新开始任务。`;
+      case "zh-Hant":
+        return `無法將工作副本移動到 ${path}，那裡沒有任何變更。請重新開始任務。`;
+      case "en-XA":
+        return `[Ţĥé ŵöŕķîñĝ çöþý çöûļð ñöţ ƀé ɱöṽéð ţö ${path}, áñð ñöţĥîñĝ ţĥéŕé ŵáš çĥáñĝéð. Šţáŕţ ţĥé ţášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The working copy could not be moved to ‬${path}‮, and nothing there was changed. Start the task again.‬`;
+    }
+    return `The working copy could not be moved to ${path}, and nothing there was changed. Start the task again.`;
+  }
+  function projectsCopiesNotFullPath() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `اختر مجلدًا بمساره الكامل.`;
+      case "cs":
+        return `Zadejte složku její úplnou cestou.`;
+      case "de":
+        return `Gib den Ordner mit seinem vollständigen Pfad an.`;
+      case "es":
+        return `Elige una carpeta por su ruta completa.`;
+      case "fr":
+        return `Choisissez un dossier par son chemin complet.`;
+      case "ja":
+        return `フォルダは完全なパスで指定してください。`;
+      case "ko":
+        return `폴더를 전체 경로로 선택하세요.`;
+      case "pl":
+        return `Podaj folder jego pełną ścieżką.`;
+      case "pt-BR":
+        return `Escolha uma pasta pelo caminho completo.`;
+      case "ru":
+        return `Укажите папку полным путём.`;
+      case "vi":
+        return `Hãy chọn thư mục bằng đường dẫn đầy đủ.`;
+      case "zh-Hans":
+        return `请用完整路径选择文件夹。`;
+      case "zh-Hant":
+        return `請用完整路徑選擇資料夾。`;
+      case "en-XA":
+        return `[Çĥööšé á ƒöļðéŕ ƀý îţš ƒûļļ þáţĥ. ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Choose a folder by its full path.‬`;
+    }
+    return `Choose a folder by its full path.`;
+  }
+  function projectsCopiesNotPlain(input) {
+    const name = input.name;
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ستوضع نسخ العمل الخاصة بـ ${name} في ${path}، وهو ملف أو رابط. اختر مجلدًا آخر.`;
+      case "cs":
+        return `Pracovní kopie projektu ${name} by se ukládaly do ${path}, což je soubor nebo odkaz. Vyberte jinou složku.`;
+      case "de":
+        return `Arbeitskopien für ${name} kämen in ${path}, und das ist eine Datei oder ein Link. Wähle einen anderen Ordner.`;
+      case "es":
+        return `Las copias de trabajo de ${name} irían en ${path}, que es un archivo o un enlace. Elige otra carpeta.`;
+      case "fr":
+        return `Les copies de travail de ${name} iraient dans ${path}, qui est un fichier ou un lien. Choisissez un autre dossier.`;
+      case "ja":
+        return `${name} の作業コピーの保存先は ${path} になりますが、それはファイルかリンクです。別のフォルダを選んでください。`;
+      case "ko":
+        return `${name}의 작업 사본이 ${path}에 놓이게 되는데, 파일이거나 링크입니다. 다른 폴더를 선택하세요.`;
+      case "pl":
+        return `Kopie robocze projektu ${name} trafiałyby do ${path}, a to jest plik lub link. Wybierz inny folder.`;
+      case "pt-BR":
+        return `As cópias de trabalho de ${name} iriam para ${path}, que é um arquivo ou um link. Escolha outra pasta.`;
+      case "ru":
+        return `Рабочие копии проекта ${name} попали бы в ${path}, а это файл или ссылка. Выберите другую папку.`;
+      case "vi":
+        return `Các bản sao làm việc của ${name} sẽ nằm trong ${path}, vốn là một tệp hoặc liên kết. Hãy chọn thư mục khác.`;
+      case "zh-Hans":
+        return `${name} 的工作副本将存放在 ${path}，而它是文件或链接。请选择其他文件夹。`;
+      case "zh-Hant":
+        return `${name} 的工作副本會存放在 ${path}，而它是檔案或連結。請選擇其他資料夾。`;
+      case "en-XA":
+        return `[Ŵöŕķîñĝ çöþîéš ƒöŕ ${name} ŵöûļð ĝö îñ ${path}, ŵĥîçĥ îš á ƒîļé öŕ á ļîñķ. Çĥööšé áñöţĥéŕ ƒöļðéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Working copies for ‬${name}‮ would go in ‬${path}‮, which is a file or a link. Choose another folder.‬`;
+    }
+    return `Working copies for ${name} would go in ${path}, which is a file or a link. Choose another folder.`;
+  }
+  function projectsCopiesNotWritable(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع Infinitary إضافة أي شيء إلى ${path}. اختر مجلدًا يمكنه الكتابة فيه.`;
+      case "cs":
+        return `Infinitary nemůže do ${path} nic přidat. Vyberte složku, do které může zapisovat.`;
+      case "de":
+        return `Infinitary kann in ${path} nichts anlegen. Wähle einen Ordner, in den es schreiben kann.`;
+      case "es":
+        return `Infinitary no puede añadir nada a ${path}. Elige una carpeta en la que pueda escribir.`;
+      case "fr":
+        return `Infinitary ne peut rien ajouter dans ${path}. Choisissez un dossier où il peut écrire.`;
+      case "ja":
+        return `Infinitary は ${path} に何も追加できません。書き込めるフォルダを選んでください。`;
+      case "ko":
+        return `Infinitary가 ${path}에 아무것도 추가할 수 없어요. 쓸 수 있는 폴더를 선택하세요.`;
+      case "pl":
+        return `Infinitary nie może nic dodać do ${path}. Wybierz folder, w którym może zapisywać.`;
+      case "pt-BR":
+        return `O Infinitary não consegue adicionar nada a ${path}. Escolha uma pasta em que ele possa gravar.`;
+      case "ru":
+        return `Infinitary не может ничего добавить в ${path}. Выберите папку, в которую можно записывать.`;
+      case "vi":
+        return `Infinitary không thể thêm gì vào ${path}. Hãy chọn một thư mục mà ứng dụng ghi được.`;
+      case "zh-Hans":
+        return `Infinitary 无法向 ${path} 添加任何内容。请选择它可以写入的文件夹。`;
+      case "zh-Hant":
+        return `Infinitary 無法在 ${path} 加入任何內容。請選擇它可以寫入的資料夾。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çáññöţ áðð áñýţĥîñĝ ţö ${path}. Çĥööšé á ƒöļðéŕ îţ çáñ ŵŕîţé ţö. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary cannot add anything to ‬${path}‮. Choose a folder it can write to.‬`;
+    }
+    return `Infinitary cannot add anything to ${path}. Choose a folder it can write to.`;
+  }
+  function projectsCopiesOtherDisk(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `‏${path} على قرص آخر. اختر مجلدًا على القرص الذي توجد عليه بيانات Infinitary.`;
+      case "cs":
+        return `${path} je na jiném disku. Vyberte složku na disku, kde má data Infinitary.`;
+      case "de":
+        return `${path} liegt auf einem anderen Laufwerk. Wähle einen Ordner auf dem Laufwerk, auf dem die Daten von Infinitary liegen.`;
+      case "es":
+        return `${path} está en otro disco. Elige una carpeta en el disco donde están los datos de Infinitary.`;
+      case "fr":
+        return `${path} est sur un autre disque. Choisissez un dossier sur le disque où se trouvent les données d’Infinitary.`;
+      case "ja":
+        return `${path} は別のディスクにあります。Infinitary のデータがあるディスクのフォルダを選んでください。`;
+      case "ko":
+        return `${path}은(는) 다른 디스크에 있어요. Infinitary 데이터가 있는 디스크의 폴더를 선택하세요.`;
+      case "pl":
+        return `${path} jest na innym dysku. Wybierz folder na dysku, na którym są dane Infinitary.`;
+      case "pt-BR":
+        return `${path} está em outro disco. Escolha uma pasta no disco em que estão os dados do Infinitary.`;
+      case "ru":
+        return `${path} находится на другом диске. Выберите папку на диске, где хранятся данные Infinitary.`;
+      case "vi":
+        return `${path} nằm trên ổ đĩa khác. Hãy chọn một thư mục trên ổ đĩa chứa dữ liệu của Infinitary.`;
+      case "zh-Hans":
+        return `${path} 在另一个磁盘上。请选择 Infinitary 数据所在磁盘上的文件夹。`;
+      case "zh-Hant":
+        return `${path} 在另一個磁碟上。請選擇 Infinitary 資料所在磁碟上的資料夾。`;
+      case "en-XA":
+        return `[${path} îš öñ áñöţĥéŕ ðîšķ. Çĥööšé á ƒöļðéŕ öñ ţĥé ðîšķ Îñƒîñîţáŕý'š ðáţá îš öñ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${path}‮ is on another disk. Choose a folder on the disk Infinitary's data is on.‬`;
+    }
+    return `${path} is on another disk. Choose a folder on the disk Infinitary's data is on.`;
+  }
+  function projectsCopiesProjectThere(input) {
+    const name = input.name;
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `ستوضع نسخ العمل الخاصة بـ ${name} في ${path}، وهو مشروع قائم بالفعل. اختر مجلدًا آخر.`;
+      case "cs":
+        return `Pracovní kopie projektu ${name} by se ukládaly do ${path}, což už je projekt. Vyberte jinou složku.`;
+      case "de":
+        return `Arbeitskopien für ${name} kämen in ${path}, und das ist bereits ein Projekt. Wähle einen anderen Ordner.`;
+      case "es":
+        return `Las copias de trabajo de ${name} irían en ${path}, que ya es un proyecto. Elige otra carpeta.`;
+      case "fr":
+        return `Les copies de travail de ${name} iraient dans ${path}, qui est déjà un projet. Choisissez un autre dossier.`;
+      case "ja":
+        return `${name} の作業コピーの保存先は ${path} になりますが、そこはすでにプロジェクトです。別のフォルダを選んでください。`;
+      case "ko":
+        return `${name}의 작업 사본이 ${path}에 놓이게 되는데, 이미 프로젝트입니다. 다른 폴더를 선택하세요.`;
+      case "pl":
+        return `Kopie robocze projektu ${name} trafiałyby do ${path}, a to już jest projekt. Wybierz inny folder.`;
+      case "pt-BR":
+        return `As cópias de trabalho de ${name} iriam para ${path}, que já é um projeto. Escolha outra pasta.`;
+      case "ru":
+        return `Рабочие копии проекта ${name} попали бы в ${path}, а это уже проект. Выберите другую папку.`;
+      case "vi":
+        return `Các bản sao làm việc của ${name} sẽ nằm trong ${path}, nơi đã là một dự án. Hãy chọn thư mục khác.`;
+      case "zh-Hans":
+        return `${name} 的工作副本将存放在 ${path}，而那里已经是一个项目。请选择其他文件夹。`;
+      case "zh-Hant":
+        return `${name} 的工作副本會存放在 ${path}，而那裡已經是一個專案。請選擇其他資料夾。`;
+      case "en-XA":
+        return `[Ŵöŕķîñĝ çöþîéš ƒöŕ ${name} ŵöûļð ĝö îñ ${path}, ŵĥîçĥ îš áļŕéáðý á þŕöĵéçţ. Çĥööšé áñöţĥéŕ ƒöļðéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Working copies for ‬${name}‮ would go in ‬${path}‮, which is already a project. Choose another folder.‬`;
+    }
+    return `Working copies for ${name} would go in ${path}, which is already a project. Choose another folder.`;
+  }
+  function projectsCopiesTaken(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `‏${path} ليس نسخة عمل يمكن لهذه المهمة استخدامها، لذلك تُرك كما هو. انقله من مكانه، ثم ابدأ المهمة مجددًا.`;
+      case "cs":
+        return `${path} není pracovní kopie, kterou by tento úkol mohl použít, takže zůstala beze změny. Přesuňte ji jinam a spusťte úkol znovu.`;
+      case "de":
+        return `${path} ist keine Arbeitskopie, die diese Aufgabe verwenden kann, daher blieb alles, wie es ist. Verschieb sie woandershin und starte die Aufgabe dann erneut.`;
+      case "es":
+        return `${path} no es una copia de trabajo que esta tarea pueda usar, así que se dejó como está. Muévela a otro sitio y vuelve a iniciar la tarea.`;
+      case "fr":
+        return `${path} n’est pas une copie de travail que cette tâche peut utiliser, elle a donc été laissée telle quelle. Déplacez-la ailleurs, puis relancez la tâche.`;
+      case "ja":
+        return `${path} はこのタスクで使える作業コピーではないため、そのまま残しました。別の場所に移してから、タスクをもう一度開始してください。`;
+      case "ko":
+        return `${path}은(는) 이 작업이 쓸 수 있는 작업 사본이 아니어서 그대로 두었어요. 다른 곳으로 옮긴 다음 작업을 다시 시작하세요.`;
+      case "pl":
+        return `${path} nie jest kopią roboczą, której to zadanie może użyć, więc pozostała bez zmian. Przenieś ją gdzie indziej i uruchom zadanie ponownie.`;
+      case "pt-BR":
+        return `${path} não é uma cópia de trabalho que esta tarefa possa usar, então ficou como está. Mova-a para outro lugar e inicie a tarefa de novo.`;
+      case "ru":
+        return `${path} — не та рабочая копия, которую может использовать эта задача, поэтому она оставлена как есть. Переместите её в другое место и запустите задачу снова.`;
+      case "vi":
+        return `${path} không phải là bản sao làm việc mà tác vụ này dùng được, nên được giữ nguyên. Hãy chuyển nó đi nơi khác, rồi bắt đầu lại tác vụ.`;
+      case "zh-Hans":
+        return `${path} 不是此任务可以使用的工作副本，因此保持原样。请将它移到别处，然后重新开始任务。`;
+      case "zh-Hant":
+        return `${path} 不是這個任務可以使用的工作副本，因此保持原樣。請將它移到別處，然後重新開始任務。`;
+      case "en-XA":
+        return `[${path} îš ñöţ á ŵöŕķîñĝ çöþý ţĥîš ţášķ çáñ ûšé, šö îţ ŵáš ļéƒţ áš îţ îš. Ṁöṽé îţ áŵáý, ţĥéñ šţáŕţ ţĥé ţášķ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${path}‮ is not a working copy this task can use, so it was left as it is. Move it away, then start the task again.‬`;
+    }
+    return `${path} is not a working copy this task can use, so it was left as it is. Move it away, then start the task again.`;
+  }
+  function projectsCopiesUnreadable() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تتعذّر قراءة اختيار مكان نسخ العمل. اختر المجلد مجددًا في الإعدادات ← المشاريع.`;
+      case "cs":
+        return `Volbu umístění pracovních kopií nelze přečíst. Vyberte složku znovu v Nastavení → Projekty.`;
+      case "de":
+        return `Die Einstellung, wohin Arbeitskopien kommen, lässt sich nicht lesen. Wähle den Ordner unter Einstellungen → Projekte noch einmal.`;
+      case "es":
+        return `No se puede leer dónde van las copias de trabajo. Vuelve a elegir la carpeta en Configuración → Proyectos.`;
+      case "fr":
+        return `Impossible de lire où vont les copies de travail. Choisissez à nouveau le dossier dans Réglages → Projets.`;
+      case "ja":
+        return `作業コピーの保存先の設定を読み取れません。「設定 → プロジェクト」でフォルダを選び直してください。`;
+      case "ko":
+        return `작업 사본을 둘 위치를 읽을 수 없어요. 설정 → 프로젝트에서 폴더를 다시 선택하세요.`;
+      case "pl":
+        return `Nie można odczytać, gdzie mają trafiać kopie robocze. Wybierz folder ponownie w Ustawienia → Projekty.`;
+      case "pt-BR":
+        return `Não foi possível ler para onde vão as cópias de trabalho. Escolha a pasta de novo em Configurações → Projetos.`;
+      case "ru":
+        return `Не удаётся прочитать, где должны быть рабочие копии. Выберите папку ещё раз в разделе «Настройки → Проекты».`;
+      case "vi":
+        return `Không đọc được nơi đặt các bản sao làm việc. Hãy chọn lại thư mục trong Cài đặt → Dự án.`;
+      case "zh-Hans":
+        return `无法读取工作副本的存放位置。请在“设置 → 项目”中重新选择文件夹。`;
+      case "zh-Hant":
+        return `無法讀取工作副本的存放位置。請在「設定 → 專案」重新選擇資料夾。`;
+      case "en-XA":
+        return `[Ţĥé çĥöîçé öƒ ŵĥéŕé ŵöŕķîñĝ çöþîéš ĝö çáññöţ ƀé ŕéáð. Çĥööšé ţĥé ƒöļðéŕ áĝáîñ îñ Šéţţîñĝš → Þŕöĵéçţš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The choice of where working copies go cannot be read. Choose the folder again in Settings → Projects.‬`;
+    }
+    return `The choice of where working copies go cannot be read. Choose the folder again in Settings → Projects.`;
+  }
+  function projectsCopiesWholeDisk(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `‏${path} قرص كامل. اختر مجلدًا بداخله.`;
+      case "cs":
+        return `${path} je celý disk. Vyberte složku uvnitř něj.`;
+      case "de":
+        return `${path} ist ein ganzes Laufwerk. Wähle einen Ordner darin.`;
+      case "es":
+        return `${path} es un disco entero. Elige una carpeta dentro de él.`;
+      case "fr":
+        return `${path} est un disque entier. Choisissez un dossier à l’intérieur.`;
+      case "ja":
+        return `${path} はディスク全体です。その中のフォルダを選んでください。`;
+      case "ko":
+        return `${path}은(는) 디스크 전체입니다. 그 안의 폴더를 선택하세요.`;
+      case "pl":
+        return `${path} to cały dysk. Wybierz folder na nim.`;
+      case "pt-BR":
+        return `${path} é um disco inteiro. Escolha uma pasta dentro dele.`;
+      case "ru":
+        return `${path} — это целый диск. Выберите папку на нём.`;
+      case "vi":
+        return `${path} là cả một ổ đĩa. Hãy chọn một thư mục bên trong.`;
+      case "zh-Hans":
+        return `${path} 是整个磁盘。请选择其中的一个文件夹。`;
+      case "zh-Hant":
+        return `${path} 是整個磁碟。請選擇其中的一個資料夾。`;
+      case "en-XA":
+        return `[${path} îš á ŵĥöļé ðîšķ. Çĥööšé á ƒöļðéŕ îñšîðé îţ. ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${path}‮ is a whole disk. Choose a folder inside it.‬`;
+    }
+    return `${path} is a whole disk. Choose a folder inside it.`;
+  }
   function projectsFolderCopyStranded(input) {
     const copy = input.copy;
     const folder = input.folder;
@@ -366444,6 +366949,20 @@ var PhoneCardCatalog = (function(exports) {
     projectsAddressDiffers,
     projectsAddressKept,
     projectsContributionBuildLocally,
+    projectsCopiesAway,
+    projectsCopiesInData,
+    projectsCopiesInProject,
+    projectsCopiesIsProject,
+    projectsCopiesMissing,
+    projectsCopiesMoveFailed,
+    projectsCopiesNotFullPath,
+    projectsCopiesNotPlain,
+    projectsCopiesNotWritable,
+    projectsCopiesOtherDisk,
+    projectsCopiesProjectThere,
+    projectsCopiesTaken,
+    projectsCopiesUnreadable,
+    projectsCopiesWholeDisk,
     projectsFolderCopyStranded,
     projectsFolderFollowed,
     projectsFolderHoldsSignIns,
@@ -375894,6 +376413,20 @@ var PhoneCardCatalog = (function(exports) {
     "projectsAddressDiffers": [],
     "projectsAddressKept": [],
     "projectsContributionBuildLocally": ["count", "project"],
+    "projectsCopiesAway": ["path"],
+    "projectsCopiesInData": ["path"],
+    "projectsCopiesInProject": ["name", "path"],
+    "projectsCopiesIsProject": ["path"],
+    "projectsCopiesMissing": ["path"],
+    "projectsCopiesMoveFailed": ["path"],
+    "projectsCopiesNotFullPath": [],
+    "projectsCopiesNotPlain": ["name", "path"],
+    "projectsCopiesNotWritable": ["path"],
+    "projectsCopiesOtherDisk": ["path"],
+    "projectsCopiesProjectThere": ["name", "path"],
+    "projectsCopiesTaken": ["path"],
+    "projectsCopiesUnreadable": [],
+    "projectsCopiesWholeDisk": ["path"],
     "projectsFolderCopyStranded": ["copy", "folder"],
     "projectsFolderFollowed": ["count", "project"],
     "projectsFolderHoldsSignIns": ["path"],
@@ -385349,6 +385882,20 @@ var PhoneCardCatalog = (function(exports) {
     projectsAddressDiffers,
     projectsAddressKept,
     projectsContributionBuildLocally,
+    projectsCopiesAway,
+    projectsCopiesInData,
+    projectsCopiesInProject,
+    projectsCopiesIsProject,
+    projectsCopiesMissing,
+    projectsCopiesMoveFailed,
+    projectsCopiesNotFullPath,
+    projectsCopiesNotPlain,
+    projectsCopiesNotWritable,
+    projectsCopiesOtherDisk,
+    projectsCopiesProjectThere,
+    projectsCopiesTaken,
+    projectsCopiesUnreadable,
+    projectsCopiesWholeDisk,
     projectsFolderCopyStranded,
     projectsFolderFollowed,
     projectsFolderHoldsSignIns,

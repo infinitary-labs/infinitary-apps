@@ -17,6 +17,7 @@ const plain: typeof NodeFs = process.versions.electron
 
 export const { createReadStream } = plain;
 export const {
+  access,
   chmod,
   cp,
   lstat,
@@ -25,9 +26,11 @@ export const {
   readdir,
   readFile,
   readlink,
+  realpath,
   rename,
   rm,
   rmdir,
+  stat,
   utimes,
   writeFile,
 } = plain.promises;

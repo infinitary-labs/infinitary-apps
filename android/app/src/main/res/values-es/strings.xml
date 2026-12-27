@@ -5870,6 +5870,20 @@
         <item quantity="many">%1$s tareas de %2$s ahora se hacen en local, sin solicitud de incorporación de cambios.</item>
         <item quantity="other">%1$s tareas de %2$s ahora se hacen en local, sin solicitud de incorporación de cambios.</item>
     </plurals>
+    <string name="projectsCopiesAway">La copia de trabajo de esta tarea está en %1$s, pero esa carpeta no está. Vuelve a ponerla en su sitio y luego inicia la tarea otra vez.</string>
+    <string name="projectsCopiesInData">%1$s está dentro de los datos del propio Infinitary. Elige una carpeta fuera de ellos.</string>
+    <string name="projectsCopiesInProject">%2$s está dentro de tu proyecto %1$s. Elige una carpeta fuera de tus proyectos.</string>
+    <string name="projectsCopiesIsProject">%1$s es en sí un proyecto de git. Elige otra carpeta.</string>
+    <string name="projectsCopiesMissing">La carpeta elegida para las copias de trabajo, %1$s, no está. Vuelve a ponerla en su sitio o elige otra carpeta en Configuración → Proyectos.</string>
+    <string name="projectsCopiesMoveFailed">La copia de trabajo no se pudo mover a %1$s, y nada cambió allí. Vuelve a iniciar la tarea.</string>
+    <string name="projectsCopiesNotFullPath">Elige una carpeta por su ruta completa.</string>
+    <string name="projectsCopiesNotPlain">Las copias de trabajo de %1$s irían en %2$s, que es un archivo o un enlace. Elige otra carpeta.</string>
+    <string name="projectsCopiesNotWritable">Infinitary no puede añadir nada a %1$s. Elige una carpeta en la que pueda escribir.</string>
+    <string name="projectsCopiesOtherDisk">%1$s está en otro disco. Elige una carpeta en el disco donde están los datos de Infinitary.</string>
+    <string name="projectsCopiesProjectThere">Las copias de trabajo de %1$s irían en %2$s, que ya es un proyecto. Elige otra carpeta.</string>
+    <string name="projectsCopiesTaken">%1$s no es una copia de trabajo que esta tarea pueda usar, así que se dejó como está. Muévela a otro sitio y vuelve a iniciar la tarea.</string>
+    <string name="projectsCopiesUnreadable">No se puede leer dónde van las copias de trabajo. Vuelve a elegir la carpeta en Configuración → Proyectos.</string>
+    <string name="projectsCopiesWholeDisk">%1$s es un disco entero. Elige una carpeta dentro de él.</string>
     <string name="projectsFolderCopyStranded">La copia de trabajo en %1$s pertenece a una carpeta de proyecto que ya no está en %2$s, así que se dejó como está. Si la carpeta se movió, escribe su nueva ubicación en Configuración → Proyectos.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">%2$s ya usa su carpeta movida. %1$s tarea abierta vino con ella.</item>

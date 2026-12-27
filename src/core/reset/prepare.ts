@@ -36,6 +36,8 @@ export type ResetPrepareDeps = {
   leftoversSettled: (id: string) => Promise<unknown>;
   /** Waits until every working copy a close handed back to the worktree pool is parked (`WorktreePool.settled`). */
   worktreesSettled: () => Promise<unknown>;
+  /** Brings the working copies left in a folder the person chose back into the data folder (`CopyPlaces.bringHome`). */
+  bringCopiesHome?: () => Promise<unknown>;
   /** Jobs kept running past their task, by id. */
   keptJobs: () => readonly { id: string }[];
   /** Runs one's own remove command. */
@@ -107,6 +109,8 @@ export async function prepareReset(
   // an empty path and keeps a link that points into the folder the reset
   // deletes. The undo below reads the links only once the pool is still.
   await attempt(() => deps.worktreesSettled(), RESET_PROGRAMS_MS);
+  // One left in a chosen folder goes with the data folder too, and the undo below then drops its link.
+  if (deps.bringCopiesHome) await attempt(() => deps.bringCopiesHome?.(), RESET_PROGRAMS_MS);
 
   for (const job of deps.keptJobs()) {
     await attempt(() => deps.removeKeptJob(job.id), RESET_PROGRAMS_MS);

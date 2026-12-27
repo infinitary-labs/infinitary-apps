@@ -5512,6 +5512,20 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%1$s tác vụ trong %2$s hiện xây dựng cục bộ, không tạo pull request.</item>
     </plurals>
+    <string name="projectsCopiesAway">Bản sao làm việc của tác vụ này nằm trong %1$s, nhưng thư mục đó không có ở đó. Hãy đặt lại thư mục, rồi bắt đầu lại tác vụ.</string>
+    <string name="projectsCopiesInData">%1$s nằm trong dữ liệu của chính Infinitary. Hãy chọn một thư mục bên ngoài.</string>
+    <string name="projectsCopiesInProject">%2$s nằm trong dự án %1$s của bạn. Hãy chọn một thư mục bên ngoài các dự án.</string>
+    <string name="projectsCopiesIsProject">%1$s chính là một dự án git. Hãy chọn thư mục khác.</string>
+    <string name="projectsCopiesMissing">Thư mục đã chọn cho các bản sao làm việc, %1$s, không có ở đó. Hãy đặt lại nó, hoặc chọn thư mục khác trong Cài đặt → Dự án.</string>
+    <string name="projectsCopiesMoveFailed">Không thể chuyển bản sao làm việc đến %1$s, và không có gì ở đó thay đổi. Hãy bắt đầu lại tác vụ.</string>
+    <string name="projectsCopiesNotFullPath">Hãy chọn thư mục bằng đường dẫn đầy đủ.</string>
+    <string name="projectsCopiesNotPlain">Các bản sao làm việc của %1$s sẽ nằm trong %2$s, vốn là một tệp hoặc liên kết. Hãy chọn thư mục khác.</string>
+    <string name="projectsCopiesNotWritable">Infinitary không thể thêm gì vào %1$s. Hãy chọn một thư mục mà ứng dụng ghi được.</string>
+    <string name="projectsCopiesOtherDisk">%1$s nằm trên ổ đĩa khác. Hãy chọn một thư mục trên ổ đĩa chứa dữ liệu của Infinitary.</string>
+    <string name="projectsCopiesProjectThere">Các bản sao làm việc của %1$s sẽ nằm trong %2$s, nơi đã là một dự án. Hãy chọn thư mục khác.</string>
+    <string name="projectsCopiesTaken">%1$s không phải là bản sao làm việc mà tác vụ này dùng được, nên được giữ nguyên. Hãy chuyển nó đi nơi khác, rồi bắt đầu lại tác vụ.</string>
+    <string name="projectsCopiesUnreadable">Không đọc được nơi đặt các bản sao làm việc. Hãy chọn lại thư mục trong Cài đặt → Dự án.</string>
+    <string name="projectsCopiesWholeDisk">%1$s là cả một ổ đĩa. Hãy chọn một thư mục bên trong.</string>
     <string name="projectsFolderCopyStranded">Bản sao làm việc tại %1$s thuộc về một thư mục dự án không còn ở %2$s, nên được giữ nguyên. Nếu thư mục đã được di chuyển, hãy nhập vị trí mới trong Cài đặt → Dự án.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="other">%2$s hiện dùng thư mục đã di chuyển. %1$s tác vụ đang mở đi cùng.</item>

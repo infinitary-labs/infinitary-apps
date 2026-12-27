@@ -984,6 +984,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/videoFormat.ts": 67,
   "src/core/windowsGit.ts": 7,
   "src/core/workspace/artifacts.ts": 1,
+  "src/core/workspace/dependencyInstall.ts": 2,
   "src/core/workspace/git.ts": 3,
   "src/core/workspace/installText.ts": 3,
   "src/core/workspace/projectChanges.ts": 31,

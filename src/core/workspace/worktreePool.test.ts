@@ -7,6 +7,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { rm } from "node:fs/promises";
@@ -14,6 +15,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { gitStops } from "../../../tests/helpers/gitStops";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { chosenCopies } from "../../../tests/helpers/workspaceServices";
 import { type AppPaths, appPathsFor } from "../paths";
 import { removeAll } from "../removeWhole";
 import { git } from "./git";
@@ -223,6 +225,27 @@ describe("warm worktree pool: a closed task's tree is reused, never dirty", () =
       .split("\n")
       .filter((tree) => !tree.startsWith(join(seeds, "worktree-seeds")));
     expect(trees).toHaveLength(2);
+  });
+
+  it("keeps git's entry of another tool's worktree that is away while it retires a tree, once a folder for copies was chosen", async () => {
+    const repo = await project();
+    const paths = appPathsFor(tmp("infinitary-pool-"));
+    const { copyPlaces } = await chosenCopies(paths, repo);
+    const workspace = new WorkspaceService(paths, { pool: { idlePerRepo: 1 }, copyPlaces });
+    const theirs = join(realpathSync(tmp("infinitary-pool-other-")), "theirs");
+    await git(repo, ["worktree", "add", "--quiet", "--detach", theirs]);
+    const a = await workspace.createTaskWorktree("eeee3333", repo);
+    const b = await workspace.createTaskWorktree("eeee4444", repo);
+    renameSync(theirs, `${theirs}-away`);
+    await closeTask(workspace, a);
+    await copyPlaces.choose(null);
+    await closeTask(workspace, b);
+    expect(workspace.pooledTrees()).toHaveLength(1);
+    await workspace.deletionsSettled();
+    renameSync(`${theirs}-away`, theirs);
+    expect(await git(theirs, ["status", "--porcelain"])).toBe("");
+    const pooled = (await git(repo, ["worktree", "list"])).split("\n");
+    expect(pooled.filter((tree) => tree.includes("/worktree-pool/"))).toHaveLength(1);
   });
 
   it("retires a tree idle past the age limit instead of handing it out", async () => {

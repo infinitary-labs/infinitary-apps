@@ -803,6 +803,16 @@ export const projectsFolderViewSchema = z.object({
 });
 export type ProjectsFolderView = z.infer<typeof projectsFolderViewSchema>;
 
+/**
+ * Where new tasks' working copies go: the app's own folder until the person
+ * chooses one in Settings -> Projects. Copies already made never move when
+ * it changes. `problem` says why the choice cannot be read.
+ */
+export const copiesFolderViewSchema = projectsFolderViewSchema.extend({
+  problem: z.string().optional(),
+});
+export type CopiesFolderView = z.infer<typeof copiesFolderViewSchema>;
+
 /** The one `repo_configured` payload Settings and `app_change project-settings` broadcast. */
 export function repoConfiguredEvent(repo: RepoView): {
   type: "repo_configured";

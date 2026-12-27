@@ -659,6 +659,8 @@ export class CrewStarts {
           headSha ? { headSha } : branchFrom.base,
           preparedPublicationRemote(this.core.options.tasks.get(taskId)),
           record?.branch || this.branchStem(taskId, record, title),
+          undefined,
+          { recorded: record?.worktreeDir || undefined },
         );
       }
       cwd ??= task.workspace?.cwd ?? "";

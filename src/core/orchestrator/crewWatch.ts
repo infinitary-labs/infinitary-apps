@@ -24,6 +24,7 @@ import {
 import type { TaskRecord } from "../storage/taskRecords";
 import { carryOnWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
+import type { TaskWorkspace } from "../workspace/workspaceService";
 import { recordLocalTip, recordUnpushed } from "./checkedOutHead";
 import { CheckWatcher } from "./checkWatch";
 import type { CrewCore } from "./crewCore";
@@ -302,11 +303,13 @@ export class CrewWatch {
    * and neither is one whose work cannot be saved. Answers the names kept.
    */
   private async retireOrphanWorktrees(): Promise<string[]> {
-    const explained = (name: string): boolean => {
+    const explained = (
+      name: string,
+      dir = resolvePath(this.core.options.paths.worktreesDir, name),
+    ): boolean => {
       if (this.core.tasks.has(name)) return true;
       const own = this.core.options.tasks.get(name);
       if (own && (!TaskService.isClosed(own) || own.workspaceState === "present")) return true;
-      const dir = resolvePath(this.core.options.paths.worktreesDir, name);
       return this.core.options.tasks
         .withPresentWorkspace()
         .some(
@@ -317,6 +320,18 @@ export class CrewWatch {
         );
     };
     const kept: string[] = [];
+    const retire = async (name: string, workspace: TaskWorkspace): Promise<void> => {
+      const retired = await this.core.options.workspace
+        .retireTaskWorktree(workspace)
+        .catch((caught): { outcome: "kept"; reason: string } => ({
+          outcome: "kept",
+          reason: caught instanceof Error ? caught.message : String(caught),
+        }));
+      if (retired.outcome === "kept") kept.push(name);
+      else if (retired.kept) {
+        console.info(`[workspace] removed ${name}; its work is saved at ${retired.kept.ref}`);
+      }
+    };
     for (const name of this.core.options.workspace.listWorktreeDirs()) {
       if (explained(name)) continue;
       const workspace = await this.core.options.workspace.workspaceAt(name);
@@ -329,16 +344,11 @@ export class CrewWatch {
         }
         continue;
       }
-      const retired = await this.core.options.workspace
-        .retireTaskWorktree(workspace)
-        .catch((caught): { outcome: "kept"; reason: string } => ({
-          outcome: "kept",
-          reason: caught instanceof Error ? caught.message : String(caught),
-        }));
-      if (retired.outcome === "kept") kept.push(name);
-      else if (retired.kept) {
-        console.info(`[workspace] removed ${name}; its work is saved at ${retired.kept.ref}`);
-      }
+      await retire(name, workspace);
+    }
+    // Those in a folder the person chose, which is never listed: the projects' git names them.
+    for (const workspace of await this.core.options.workspace.markedWorkspaces()) {
+      if (!explained(workspace.taskId, workspace.cwd)) await retire(workspace.taskId, workspace);
     }
     return kept;
   }

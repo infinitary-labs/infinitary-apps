@@ -105,6 +105,7 @@ export function resetDeps(services: CoreServices): ResetPrepareDeps {
       }),
     leftoversSettled: (id) => services.leftovers.settled(id),
     worktreesSettled: () => services.workspace.poolSettled(),
+    bringCopiesHome: () => services.workspace.bringCopiesHome(),
     keptJobs: () => services.keptRunning.list().jobs,
     removeKeptJob: (id) => services.keptRunning.remove(id),
     // Projects the app cloned live in its folder and go with it; one it

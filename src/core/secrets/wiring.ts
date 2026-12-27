@@ -23,16 +23,19 @@ import { SecretsSettings } from "./settings";
 /**
  * A task's working copy for Secrets (docs/secrets.md, "A decision that
  * follows the project"): its folder, only when the app made it in its
- * working copies' folder (`createTaskWorktree`), and the repository it is a
- * copy of. A task built in place, or with no repository, has none.
+ * working copies' folder (`createTaskWorktree`) or, by `ownsCopy`, in the one
+ * the person chose, and the repository it is a copy of. A task built in
+ * place, or with no repository, has none.
  */
-export function workingCopyOf(
+export async function workingCopyOf(
   task: { repoId: string | null; worktreeDir: string } | undefined,
   worktreesDir: string,
-): WorkingCopy | undefined {
+  ownsCopy: (folder: string) => Promise<boolean>,
+): Promise<WorkingCopy | undefined> {
   if (!task?.repoId || !task.worktreeDir) return undefined;
-  if (dirname(resolve(task.worktreeDir)) !== resolve(worktreesDir)) return undefined;
-  return { root: task.worktreeDir, project: task.repoId };
+  const root = task.worktreeDir;
+  const made = dirname(resolve(root)) === resolve(worktreesDir) || (await ownsCopy(root));
+  return made ? { root, project: task.repoId } : undefined;
 }
 
 /**
@@ -115,6 +118,8 @@ export function startSecrets(options: {
   userData: string;
   /** Where the app makes each task's working copy, by task id (`createTaskWorktree`). */
   worktreesDir: string;
+  /** Whether a folder is the copy the app made for the task in the folder the person chose (`CopyPlaces.ownsCopy`). */
+  ownsCopy?: (folder: string, task: string) => Promise<boolean>;
   /** A task's working copy on a computer that runs work, as that computer's roster names it. */
   placedCopyFolder?: (computer: string, task: string) => string | undefined;
   /** Infinitary's own command folders here (`appCommandFolders`), which a crew use may never run. */
@@ -164,7 +169,12 @@ export function startSecrets(options: {
               custody: host.custody,
               ...(host.authentication ? { authentication: host.authentication } : {}),
               environment: hostEnv,
-              workingCopy: (task) => workingCopyOf(tasks.get(task), options.worktreesDir),
+              workingCopy: (task) =>
+                workingCopyOf(
+                  tasks.get(task),
+                  options.worktreesDir,
+                  async (folder) => (await options.ownsCopy?.(folder, task)) ?? false,
+                ),
               ...(options.approves ? { approves: options.approves } : {}),
               placedCopy: (task, computer) =>
                 placedCopyOf(tasks.get(task), computer, options.placedCopyFolder?.(computer, task)),

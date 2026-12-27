@@ -5691,6 +5691,20 @@
         <item quantity="one">%1$s task in %2$s now builds locally, without a pull request.</item>
         <item quantity="other">%1$s tasks in %2$s now build locally, without a pull request.</item>
     </plurals>
+    <string name="projectsCopiesAway">This task\'s working copy is in %1$s, which is not there. Put the folder back, then start the task again.</string>
+    <string name="projectsCopiesInData">%1$s is inside Infinitary\'s own data. Choose a folder outside it.</string>
+    <string name="projectsCopiesInProject">%2$s is inside your project %1$s. Choose a folder outside your projects.</string>
+    <string name="projectsCopiesIsProject">%1$s is itself a git project. Choose another folder.</string>
+    <string name="projectsCopiesMissing">The folder chosen for working copies, %1$s, is not there. Put it back, or choose another folder in Settings → Projects.</string>
+    <string name="projectsCopiesMoveFailed">The working copy could not be moved to %1$s, and nothing there was changed. Start the task again.</string>
+    <string name="projectsCopiesNotFullPath">Choose a folder by its full path.</string>
+    <string name="projectsCopiesNotPlain">Working copies for %1$s would go in %2$s, which is a file or a link. Choose another folder.</string>
+    <string name="projectsCopiesNotWritable">Infinitary cannot add anything to %1$s. Choose a folder it can write to.</string>
+    <string name="projectsCopiesOtherDisk">%1$s is on another disk. Choose a folder on the disk Infinitary\'s data is on.</string>
+    <string name="projectsCopiesProjectThere">Working copies for %1$s would go in %2$s, which is already a project. Choose another folder.</string>
+    <string name="projectsCopiesTaken">%1$s is not a working copy this task can use, so it was left as it is. Move it away, then start the task again.</string>
+    <string name="projectsCopiesUnreadable">The choice of where working copies go cannot be read. Choose the folder again in Settings → Projects.</string>
+    <string name="projectsCopiesWholeDisk">%1$s is a whole disk. Choose a folder inside it.</string>
     <string name="projectsFolderCopyStranded">The working copy at %1$s belongs to a project folder that is no longer at %2$s, so it was left as it is. If the folder moved, enter its new location in Settings → Projects.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">%2$s now uses its moved folder. %1$s open task came with it.</item>

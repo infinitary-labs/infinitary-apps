@@ -788,6 +788,13 @@ export class ComputerMoves {
           throw new SaidError(
             saidPart("crewmateMoveAccountGone", { model: this.host.modelName(model) }),
           );
+        // Kept before the copy is made: ending this move removes only what is there.
+        const toDir = await this.options.workspace.placeForMovingCopy(taskId, out.repoDir);
+        if (toDir)
+          this.options.tasks.placement.setComputerMove(
+            taskId,
+            withProblem({ ...move, phase: "moving", toDir }, undefined),
+          );
         // As a computer that runs work makes it (`WorkingCopies.moveIn`), so its rehearsal reads the same.
         const workspace = await this.options.workspace.createTaskWorktree(
           taskId,
@@ -797,6 +804,8 @@ export class ComputerMoves {
           },
           preparedPublicationRemote(record),
           { moving: out.branch },
+          undefined,
+          { target: toDir },
         );
         // Its folders here are already the ones a move off a computer out of reach carries.
         if (!away) {
@@ -1154,10 +1163,11 @@ export class ComputerMoves {
     this.clearingMoves.add(taskId);
     try {
       if (move.to === RUNS_ON_THIS_MAC) {
-        const cwd = join(this.options.paths.worktreesDir, taskId);
-        // The branch here is the copy this Mac holds of a task on another
-        // computer, and an away move's only one in reach: only the tree goes.
-        if (existsSync(cwd) && cwd !== record.worktreeDir)
+        // Where the move put its copy, never where Settings puts one now.
+        for (const cwd of [move.toDir, join(this.options.paths.worktreesDir, taskId)]) {
+          if (!cwd || !existsSync(cwd) || cwd === record.worktreeDir) continue;
+          // The branch here is the copy this Mac holds of a task on another
+          // computer, and an away move's only one in reach: only the tree goes.
           await this.options.workspace.removeTaskWorktree(
             {
               taskId,
@@ -1167,6 +1177,7 @@ export class ComputerMoves {
             },
             { keepBranch: move.from !== RUNS_ON_THIS_MAC },
           );
+        }
       } else {
         await this.options.machines?.retireMoved?.(move.to, taskId, move.at);
       }

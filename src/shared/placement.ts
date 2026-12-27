@@ -833,6 +833,9 @@ export function placementCandidateLines(snapshot: PlacementSnapshot): string[] {
  * arrived on, which handed its work over (docs/devices.md, "The work
  * already there"): the working copy stayed where it was, so nothing is
  * installed again or removed on `from`, which is gone.
+ * `toDir`: the folder outside the app's own where `to`, the first mate's own
+ * computer, makes the copy, saved before it is made, so ending the move
+ * removes only that one whatever Settings names by then.
  * `problem`: why the last try did not finish, in English, and `problemSaid`
  * its fact; a record saved before the fact has the English alone.
  * `hours`: the app asked it itself, because the hours `from` takes work the
@@ -851,6 +854,7 @@ export const computerMoveSchema = z.object({
   at: z.number(),
   phase: z.enum(["waiting", "moving", "retiring", "undoing"]),
   fromDir: z.string().optional(),
+  toDir: z.string().optional(),
   restartFrom: z.string().optional(),
   preparing: z.literal(true).optional(),
   keep: z.array(z.string().min(1).max(4096)).max(256).optional(),

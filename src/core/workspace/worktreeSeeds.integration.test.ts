@@ -6,6 +6,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   rmSync,
   utimesSync,
   writeFileSync,
@@ -15,6 +16,7 @@ import koffi from "koffi";
 import { describe, expect, it, vi } from "vitest";
 import { gitStops } from "../../../tests/helpers/gitStops";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { chosenCopies } from "../../../tests/helpers/workspaceServices";
 import { appPathsFor } from "../paths";
 import { git } from "./git";
 import { WorkspaceService } from "./workspaceService";
@@ -289,6 +291,29 @@ describe.runIf(process.platform === "darwin")("cloned working copies", () => {
 
     expect(existsSync(keptSeed)).toBe(true);
     expect(await git(kept, ["worktree", "list", "--porcelain"])).toContain(keptSeed);
+  });
+
+  it("keeps git's entry of another tool's worktree that is away while it retires a kept checkout, once a folder for copies was chosen", async () => {
+    const root = realpathSync(scratchDir("infinitary-seeds-"));
+    const paths = appPathsFor(join(root, "data"));
+    const repo = await project(root);
+    const { copyPlaces } = await chosenCopies(paths, repo);
+    const seeds = { maxIdleAgeMs: 60_000 };
+    const workspace = new WorkspaceService(paths, { pool: false, seeds, copyPlaces });
+    const theirs = join(root, "theirs");
+    await git(repo, ["worktree", "add", "--quiet", "--detach", theirs]);
+    await workspace.createTaskWorktree("seedoth1", repo);
+    const seed = seedOf(paths.worktreeSeedsDir);
+    const hourAgo = new Date(Date.now() - 60 * 60_000);
+    utimesSync(seed, hourAgo, hourAgo);
+    renameSync(theirs, `${theirs}-away`);
+    await copyPlaces.choose(null);
+    workspace.sweepPool();
+    await vi.waitFor(async () => {
+      expect(await git(repo, ["worktree", "list", "--porcelain"])).not.toContain(seed);
+    });
+    renameSync(`${theirs}-away`, theirs);
+    expect(await git(theirs, ["status", "--porcelain"])).toBe("");
   });
 
   // INF-19668: an app restart here left a copy whose every file read untracked, and each later start refused it.

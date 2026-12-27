@@ -28551,6 +28551,7 @@ ${startersHtml()}`;
     at: number$1(),
     phase: _enum(["waiting", "moving", "retiring", "undoing"]),
     fromDir: string().optional(),
+    toDir: string().optional(),
     restartFrom: string().optional(),
     preparing: literal(true).optional(),
     keep: array(string().min(1).max(4096)).max(256).optional(),
@@ -29412,9 +29413,12 @@ ${startersHtml()}`;
       })
     )
   });
-  object({
+  const projectsFolderViewSchema = object({
     path: string(),
     custom: boolean()
+  });
+  projectsFolderViewSchema.extend({
+    problem: string().optional()
   });
   const accountHoldSchema = object({
     class: _enum(CUT_OFF_CLASSES),

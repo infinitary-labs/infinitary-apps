@@ -11,12 +11,10 @@ import { forgeOf } from "@shared/forge";
 import * as m from "@shared/i18n/messages.generated";
 import { type SaidPart, saidLine, saidPart } from "@shared/i18n/said";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
-import { cutText } from "@shared/textCut";
 import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
 import type { OwnEarlierAt } from "@shared/workCopies";
 import { retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
-import { hostEnv } from "../hostEnv";
 import type { AppPaths } from "../paths";
 import { projectFolderChanges } from "../projectFiles/readFolder";
 import { removeUnlocking, renameUnlocking } from "../removePastRefusals";
@@ -28,6 +26,19 @@ import {
   resolveCommit,
   reviewDiffBase,
 } from "./changeReading";
+import {
+  type CopyPlace,
+  type CopyStart,
+  copyToRemove,
+  placeForMovingCopy,
+  startInPlace,
+} from "./chosenCopies";
+import type { CopyPlaces } from "./copyPlaces";
+import {
+  type DependencyInstall,
+  type InstallOptions,
+  installDependencies,
+} from "./dependencyInstall";
 import { forgeAuthRequired } from "./forgeAuth";
 import {
   APP_GIT_EMAIL,
@@ -37,6 +48,7 @@ import {
   gitFailure,
   inheritWorktreeRemotes,
   nearestAncestor,
+  pruneWorktrees,
   REMOTE_TIMEOUT_MS,
   readFilesTree,
   releaseTaskRemote,
@@ -53,7 +65,6 @@ import {
 } from "./localLand";
 import { type FolderStartReading, ManagedCheckout } from "./managedCheckout";
 import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFormat";
-import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 import { ProjectFilesHeads } from "./projectFilesHeads";
 import { readBranchHead, readSince } from "./reviewRevision";
 import { MergeSigner } from "./signedMerge";
@@ -151,17 +162,6 @@ export type WorktreeAcquisition = {
 };
 
 /**
- * How a commissioned worktree got its dependencies (interaction P0, WI-7):
- * from the shared pnpm store alone, from the network after the offline
- * attempt missed, not at all because the repo has no pnpm lockfile, or a
- * failure the crewmate can still recover from itself.
- */
-export type DependencyInstall =
-  | { outcome: "skipped" }
-  | { outcome: "offline" | "online"; ms: number }
-  | { outcome: "failed"; ms: number; error: string };
-
-/**
  * The folders a workspace keeps working copies in: the app's own here, and
  * a computer that runs work's own there (`../helper/workingCopies.ts`).
  */
@@ -171,13 +171,7 @@ export type WorkspacePaths = Pick<
 > &
   Partial<Pick<AppPaths, "worktreeSeedsDir">>;
 
-export type WorkspaceServiceOptions = {
-  /** The pnpm executable; tests point it at a stub. */
-  pnpm?: string;
-  /** The search path an install finds pnpm or corepack on and runs with; the host's unless a test names one. */
-  searchPath?: string;
-  /** Bound on one install attempt. */
-  installTimeoutMs?: number;
+export type WorkspaceServiceOptions = InstallOptions & {
   /** Deletes a retired tree in the background; tests hold it to observe the order. */
   deleteTree?: (dir: string) => Promise<void>;
   /** The warm worktree pool's limits; false turns pooling off (every tree is new and deleted). */
@@ -201,14 +195,14 @@ export type WorkspaceServiceOptions = {
    * as one refused by github.com does.
    */
   knownHosts?: () => readonly KnownForgeHost[];
+  /** The folder the person chose for working copies; absent on a computer that offers no choice. */
+  copyPlaces?: CopyPlaces;
 };
 
 /** A fetch overtaken by another fetch of the same ref runs again, this many times in all. */
 const FETCH_ATTEMPTS = 3;
 
-/** A cold online install of a large monorepo fits comfortably; a hang does not. */
-const INSTALL_TIMEOUT_MS = 10 * 60 * 1000;
-
+export type { DependencyInstall } from "./dependencyInstall";
 export { TASK_BRANCH_PREFIX } from "./taskBranches";
 export {
   AWAY_COPY_REF_PREFIX,
@@ -280,69 +274,47 @@ export class WorkspaceService {
     this.pool =
       options.pool === false
         ? null
-        : new WorktreePool(paths.worktreePoolDir, (dir) => this.discardDir(dir), options.pool);
+        : new WorktreePool(
+            paths.worktreePoolDir,
+            (dir) => this.discardDir(dir),
+            options.pool,
+            (repoDir) => this.forgetMissingCopies(repoDir),
+          );
     this.seeds = paths.worktreeSeedsDir
-      ? new WorktreeSeeds(paths.worktreeSeedsDir, (dir) => this.discardDir(dir), options.seeds)
+      ? new WorktreeSeeds(
+          paths.worktreeSeedsDir,
+          (dir) => this.discardDir(dir),
+          options.seeds,
+          (repoDir) => this.forgetMissingCopies(repoDir),
+        )
       : null;
   }
 
-  /**
-   * Install a fresh worktree's dependencies before the crewmate's first turn,
-   * so the worktree can build without the crewmate spending a turn on it.
-   * pnpm's content-addressed store is shared across every worktree on the
-   * machine, so `--offline` usually links everything with no network; only
-   * when the store is missing a package does the online attempt run. The
-   * lockfile is frozen either way - installing never rewrites the branch.
-   * pnpm runs as the search path offers it, through corepack when only
-   * that is there (`pnpmCommand`).
-   * Never throws: a failed install is an outcome the caller records.
-   */
-  async installDependencies(cwd: string): Promise<DependencyInstall> {
-    if (!existsSync(join(cwd, "pnpm-lock.yaml"))) return { outcome: "skipped" };
-    const started = Date.now();
-    const env: NodeJS.ProcessEnv = {
-      ...hostEnv({ CI: "true" }),
-      ...(this.options.searchPath ? { PATH: this.options.searchPath } : {}),
-      // Corepack 0.26 through 0.31 (Node 22.14 ships 0.31) writes
-      // `packageManager` into a package.json that lacks it, an edit to the
-      // task's branch; a corepack-enabled pnpm runs through corepack too.
-      COREPACK_ENABLE_AUTO_PIN: "0",
-    };
-    const pnpm: PnpmCommand | null = this.options.pnpm
-      ? [this.options.pnpm]
-      : await pnpmCommand(env);
-    if (!pnpm) return { outcome: "failed", ms: Date.now() - started, error: PNPM_NOT_FOUND };
-    const base = ["install", "--frozen-lockfile"];
-    try {
-      await this.pnpm(pnpm, cwd, [...base, "--offline"], env);
-      return { outcome: "offline", ms: Date.now() - started };
-    } catch {
-      // The shared store lacks something: fetch it.
-    }
-    try {
-      await this.pnpm(pnpm, cwd, base, env);
-      return { outcome: "online", ms: Date.now() - started };
-    } catch (caught) {
-      return { outcome: "failed", ms: Date.now() - started, error: installError(caught) };
-    }
+  /** The chosen folder's rules, or null while none was ever chosen. */
+  private async chosenPlaces(): Promise<CopyPlaces | null> {
+    const { copyPlaces } = this.options;
+    return (await copyPlaces?.everChosen()) ? (copyPlaces ?? null) : null;
   }
 
-  private async pnpm(
-    pnpm: PnpmCommand,
-    cwd: string,
-    args: string[],
-    env: NodeJS.ProcessEnv,
-  ): Promise<void> {
-    const [file, ...words] = pnpm;
-    // An install links thousands of files and may build native modules:
-    // below the UI, with everything it starts (../utilityQos.ts).
-    const command = atUtilityQos(file, [...words, ...args]);
-    await execFileAsync(command.file, command.args, {
-      cwd,
-      timeout: this.options.installTimeoutMs ?? INSTALL_TIMEOUT_MS,
-      maxBuffer: 16 * 1024 * 1024,
-      env,
-    });
+  /** Whether a folder is the task's copy in the folder the person chose (`CopyPlaces.ownsCopy`). */
+  async ownsCopy(path: string, taskId: string): Promise<boolean> {
+    return (await (await this.chosenPlaces())?.ownsCopy(path, taskId)) ?? false;
+  }
+
+  /**
+   * Has git forget copies whose folders are gone: every one of the
+   * repository, or, once a folder for copies was chosen, only the app's own
+   * (`CopyPlaces.forgetMissing`), with the task's.
+   */
+  async forgetMissingCopies(repoDir: string, taskId?: string): Promise<void> {
+    const places = await this.chosenPlaces();
+    if (places) await places.forgetMissing(repoDir, taskId);
+    else await pruneWorktrees(repoDir);
+  }
+
+  /** `installDependencies`, with this service's pnpm, search path and time limit. */
+  installDependencies(cwd: string): Promise<DependencyInstall> {
+    return installDependencies(cwd, this.options);
   }
 
   /**
@@ -758,19 +730,47 @@ export class WorkspaceService {
    * previous assigned base, never over other commits or edits, in the folder
    * its record keeps (`copy`): a hand-over leaves a copy where it was, outside
    * this app's worktrees folder (docs/devices.md, "The work already there").
+   *
+   * Once a folder for copies was chosen, `startInPlace` says where it goes.
    */
   async createTaskWorktree(
     taskId: string,
     repoDir?: string,
-    startAt?: DispatchBase | { headSha: string; previousHead?: string; copy?: string },
+    startAt?: CopyStart,
     remote?: { origin: string; pushOrigin?: string },
     named?: string | TaskBranchStem | MovingTaskBranch,
     fromBranch?: string,
+    place: CopyPlace = {},
+  ): Promise<TaskWorkspace> {
+    const places = await this.chosenPlaces();
+    if (!places) return this.makeTaskWorktree(taskId, repoDir, startAt, remote, named, fromBranch);
+    const repo = repoDir ?? (await this.ensureDefaultRepo());
+    const task = { taskId, repo, startAt, place };
+    return startInPlace(places, this.paths.worktreesDir, task, (from, copy) =>
+      this.makeTaskWorktree(taskId, repo, from, remote, named, fromBranch, copy),
+    );
+  }
+
+  /** Where a copy that moves here goes, for the move to keep before it is made (`placeForMovingCopy`). */
+  async placeForMovingCopy(taskId: string, repoDir: string | undefined): Promise<string | null> {
+    const places = await this.chosenPlaces();
+    return places ? placeForMovingCopy(places, taskId, repoDir) : null;
+  }
+
+  /** `createTaskWorktree` in the app's own worktrees folder, or at `copy`, a copy the task already has. */
+  private async makeTaskWorktree(
+    taskId: string,
+    repoDir?: string,
+    startAt?: CopyStart,
+    remote?: { origin: string; pushOrigin?: string },
+    named?: string | TaskBranchStem | MovingTaskBranch,
+    fromBranch?: string,
+    copy?: string,
   ): Promise<TaskWorkspace> {
     const started = Date.now();
     const at = startAt && "headSha" in startAt ? startAt : undefined;
     const repo = repoDir ?? (await this.ensureDefaultRepo());
-    const cwd = at?.copy || join(this.paths.worktreesDir, taskId);
+    const cwd = copy || at?.copy || join(this.paths.worktreesDir, taskId);
     const own = resolve(cwd) === resolve(this.paths.worktreesDir, taskId);
     const { branch, mayExist } = await branchForWorktree(
       repo,
@@ -780,7 +780,7 @@ export class WorkspaceService {
       own ? cwd : undefined,
     );
     await mkdir(this.paths.worktreesDir, { recursive: true });
-    await git(repo, ["worktree", "prune"]);
+    await this.forgetMissingCopies(repo, taskId);
     if (at && (await resolveCommit(repo, at.headSha)) !== at.headSha)
       throw new Error(`The assigned commit ${at.headSha} is not in this repository.`);
     const place = await worktreePlace(repo, cwd, branch, at, own);
@@ -810,7 +810,11 @@ export class WorkspaceService {
     }
     const leftover = place.place === "take" ? place.source : null;
     const unindexed = place.place === "take" && place.unindexed;
-    if (place.place === "clear") await removeInPlace(cwd);
+    if (place.place === "clear") {
+      // Only the app's own folder is ever cleared for a copy.
+      if (!own) throw new Error(m.projectsCopiesTaken({ path: cwd }));
+      await removeInPlace(cwd);
+    }
     const existing = await branchExists(repo, branch);
     if (existing && !mayExist)
       throw new Error(`The branch ${branch} is taken. Give this task another branch name.`);
@@ -849,7 +853,7 @@ export class WorkspaceService {
             caught,
           );
           await this.discardDir(cwd);
-          await git(repo, ["worktree", "prune"]);
+          await this.forgetMissingCopies(repo);
         }
       }
       // A cloned copy is still a new one, as computers that run work report it (`workCopyOrders.ts`).
@@ -861,7 +865,7 @@ export class WorkspaceService {
         } catch (caught) {
           console.warn(`[workspace] a cloned tree could not take ${branch}:`, caught);
           await this.discardDir(cwd);
-          await git(repo, ["worktree", "prune"]);
+          await this.forgetMissingCopies(repo);
         }
       }
       if (switched) await dropHandoverMark(cwd);
@@ -903,6 +907,16 @@ export class WorkspaceService {
         ...saidLine(saidPart("crewmateMoveRefusedFolder")),
       },
     };
+    try {
+      await this.placeForMovingCopy(taskId, repoDir);
+    } catch (caught) {
+      return {
+        refused: {
+          kind: "path",
+          text: caught instanceof Error ? caught.message : String(caught),
+        },
+      };
+    }
     if (!repoDir || !existsSync(repoDir)) return existsSync(cwd) ? pathTaken : {};
     let named: string;
     try {
@@ -1471,8 +1485,25 @@ export class WorkspaceService {
    * never deletes a branch the app did not make. Null when the directory
    * is not a checkout of its own.
    */
-  async workspaceAt(name: string): Promise<TaskWorkspace | null> {
-    const cwd = join(this.paths.worktreesDir, name);
+  workspaceAt(name: string): Promise<TaskWorkspace | null> {
+    return this.checkoutOf(name, join(this.paths.worktreesDir, name));
+  }
+
+  /** The tasks' copies in chosen folders, by their marks in the projects' git, read like `workspaceAt`. */
+  async markedWorkspaces(): Promise<TaskWorkspace[]> {
+    const copies = (await (await this.chosenPlaces())?.markedCopies()) ?? [];
+    const read = await Promise.all(copies.map(({ taskId, path }) => this.checkoutOf(taskId, path)));
+    return read.filter((workspace) => workspace !== null);
+  }
+
+  /** Brings every copy in a chosen folder back among the app's own, where a reset deletes it. */
+  async bringCopiesHome(): Promise<void> {
+    const places = await this.chosenPlaces();
+    for (const { path, taskId } of (await places?.markedCopies()) ?? [])
+      await places?.bringHome(path, taskId);
+  }
+
+  private async checkoutOf(name: string, cwd: string): Promise<TaskWorkspace | null> {
     try {
       await assertCheckoutRoot(cwd);
       const common = await git(cwd, ["rev-parse", "--path-format=absolute", "--git-common-dir"]);
@@ -1529,6 +1560,12 @@ export class WorkspaceService {
     // directory: there is no worktree, and the fallback below would delete
     // that folder with everything in it (INF-585).
     if (!workspace.cwd || holds(workspace.cwd, workspace.repoDir)) return;
+    const places = await this.chosenPlaces();
+    if (places) {
+      const cwd = await copyToRemove(places, this.paths.worktreesDir, workspace);
+      if (cwd === null) return;
+      workspace = { ...workspace, cwd };
+    }
     // Optional metadata cleanup must not prevent retirement when the project moved or vanished.
     await releaseTaskRemote(workspace.repoDir, workspace.branch).catch((error: unknown) => {
       console.warn("[workspace] task remote cleanup was unavailable:", gitFailure(error));
@@ -1542,13 +1579,16 @@ export class WorkspaceService {
       }
       return;
     }
+    const { repoDir, taskId } = workspace;
+    const forget = () =>
+      this.forgetMissingCopies(repoDir, taskId).catch((error: unknown) => {
+        console.warn("[workspace] worktree metadata cleanup was unavailable:", gitFailure(error));
+      });
     const trashed = await this.moveToTrash(workspace.cwd);
     if (trashed) {
       // The worktree's path is gone, so prune drops its bookkeeping.
       void this.deleteInBackground(trashed);
-      await git(workspace.repoDir, ["worktree", "prune"]).catch((error: unknown) => {
-        console.warn("[workspace] worktree metadata cleanup was unavailable:", gitFailure(error));
-      });
+      await forget();
     } else {
       try {
         await git(workspace.repoDir, ["worktree", "remove", "--force", workspace.cwd]);
@@ -1561,9 +1601,7 @@ export class WorkspaceService {
         if (dirname(resolve(workspace.cwd)) === resolve(this.paths.worktreesDir)) {
           await removeInPlace(workspace.cwd);
         }
-        await git(workspace.repoDir, ["worktree", "prune"]).catch((error: unknown) => {
-          console.warn("[workspace] worktree metadata cleanup was unavailable:", gitFailure(error));
-        });
+        await forget();
       }
     }
     if (options.keepBranch) return;
@@ -1756,16 +1794,4 @@ async function branchExists(repo: string, branch: string): Promise<boolean> {
   } catch {
     return false;
   }
-}
-
-/** The last meaningful line of a failed install, for a timeline-sized reason. */
-function installError(caught: unknown): string {
-  const failure = caught as { stderr?: string; message?: string; killed?: boolean };
-  if (failure.killed) return "timed out";
-  const lines = `${failure.stderr ?? ""}\n${failure.message ?? ""}`
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-  const reason = lines.find((line) => /ERR_|error/i.test(line)) ?? lines.at(-1) ?? "unknown error";
-  return reason.length > 200 ? `${cutText(reason, 200)}...` : reason;
 }

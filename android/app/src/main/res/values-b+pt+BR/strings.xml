@@ -5870,6 +5870,20 @@
         <item quantity="many">%1$s tarefas em %2$s agora são feitas localmente, sem solicitação de pull.</item>
         <item quantity="other">%1$s tarefas em %2$s agora são feitas localmente, sem solicitação de pull.</item>
     </plurals>
+    <string name="projectsCopiesAway">A cópia de trabalho desta tarefa está em %1$s, mas a pasta não está lá. Coloque-a de volta e inicie a tarefa de novo.</string>
+    <string name="projectsCopiesInData">%1$s está dentro dos dados do próprio Infinitary. Escolha uma pasta fora deles.</string>
+    <string name="projectsCopiesInProject">%2$s está dentro do seu projeto %1$s. Escolha uma pasta fora dos seus projetos.</string>
+    <string name="projectsCopiesIsProject">%1$s é em si um projeto git. Escolha outra pasta.</string>
+    <string name="projectsCopiesMissing">A pasta escolhida para as cópias de trabalho, %1$s, não está lá. Coloque-a de volta ou escolha outra pasta em Configurações → Projetos.</string>
+    <string name="projectsCopiesMoveFailed">Não foi possível mover a cópia de trabalho para %1$s, e nada mudou lá. Inicie a tarefa de novo.</string>
+    <string name="projectsCopiesNotFullPath">Escolha uma pasta pelo caminho completo.</string>
+    <string name="projectsCopiesNotPlain">As cópias de trabalho de %1$s iriam para %2$s, que é um arquivo ou um link. Escolha outra pasta.</string>
+    <string name="projectsCopiesNotWritable">O Infinitary não consegue adicionar nada a %1$s. Escolha uma pasta em que ele possa gravar.</string>
+    <string name="projectsCopiesOtherDisk">%1$s está em outro disco. Escolha uma pasta no disco em que estão os dados do Infinitary.</string>
+    <string name="projectsCopiesProjectThere">As cópias de trabalho de %1$s iriam para %2$s, que já é um projeto. Escolha outra pasta.</string>
+    <string name="projectsCopiesTaken">%1$s não é uma cópia de trabalho que esta tarefa possa usar, então ficou como está. Mova-a para outro lugar e inicie a tarefa de novo.</string>
+    <string name="projectsCopiesUnreadable">Não foi possível ler para onde vão as cópias de trabalho. Escolha a pasta de novo em Configurações → Projetos.</string>
+    <string name="projectsCopiesWholeDisk">%1$s é um disco inteiro. Escolha uma pasta dentro dele.</string>
     <string name="projectsFolderCopyStranded">A cópia de trabalho em %1$s pertence a uma pasta de projeto que não está mais em %2$s, então ficou como está. Se a pasta foi movida, informe o novo local em Configurações → Projetos.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">%2$s agora usa a pasta movida. %1$s tarefa aberta foi junto.</item>

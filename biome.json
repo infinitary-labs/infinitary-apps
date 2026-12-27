@@ -816,6 +816,7 @@
         "!src/core/utilityQos.test.ts",
         "!src/core/taskKeeper.integration.test.ts",
         "!src/core/taskPrograms.integration.test.ts",
+        "!src/core/workspace/chosenCopies.integration.test.ts",
         "!src/core/workspace/repoRegistry.test.ts",
         "!src/core/workspace/repoRegistry.addBack.test.ts",
         "!src/core/workspace/projectContributions.test.ts",

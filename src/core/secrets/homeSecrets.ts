@@ -39,6 +39,7 @@ export function startHomeSecrets({
   pageKeys,
   integrations,
   rules,
+  ownsCopy,
 }: {
   host: Pick<HostCapabilities, "secrets" | "app">;
   paths: Pick<AppPaths, "userData" | "worktreesDir">;
@@ -58,6 +59,7 @@ export function startHomeSecrets({
   integrations: Pick<IntegrationsService, "keyHandOver">;
   /** Every automation rule, once the scheduler stands. */
   rules: () => readonly ScheduleRecord[] | undefined;
+  ownsCopy: SecretsOptions["ownsCopy"];
 }) {
   const approvingComputer = (id: string) => {
     const device = deviceById(id);
@@ -68,6 +70,7 @@ export function startHomeSecrets({
     install: hostSecretsInstall(host.app),
     userData: paths.userData,
     worktreesDir: paths.worktreesDir,
+    ...(ownsCopy ? { ownsCopy } : {}),
     commandFolders: appCommandFolders(host.app),
     placedCopyFolder: (computer, task) => placed.copyFolder(computer, task),
     beforeUse: beforeAct,

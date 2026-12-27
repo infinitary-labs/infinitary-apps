@@ -1,7 +1,13 @@
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { HERE } from "@shared/deviceNames";
+import { RUNS_ON_THIS_MAC } from "@shared/repos";
 import { describe, expect, it, vi } from "vitest";
 import { computerMoveHome, MINI, REAL_GIT_WAIT } from "../../../tests/helpers/computerMoveHome";
 import { fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
+import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { git } from "../workspace/git";
+import type { WorkspaceService as RealWorkspaceService } from "../workspace/workspaceService";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -59,6 +65,86 @@ describe("a started task's move that does not finish (real git)", {
         },
       }),
     ]);
+    await h.supervisor.disposeAll();
+  });
+});
+
+// Issue #3132's plan, section 5: a move keeps where it puts its copy here, so ending it removes that
+// copy and never a path worked out from what Settings says by then. Keep the real-Git integration
+// budget (docs/test-cohorts.md).
+describe("ending a move into a chosen folder (real git)", { timeout: 10_000 }, () => {
+  const { startedHere } = computerMoveHome();
+
+  /** A task on the Mac mini, with a folder chosen here and the app stopped while its work moved here. */
+  async function cutShort(copyMade: boolean) {
+    const h = await startedHere();
+    await h.supervisor.moves.requestComputerMove(h.taskId, MINI, "captain");
+    h.crewmate.finishPrompt();
+    await vi.waitFor(() => {
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+      expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined();
+    }, REAL_GIT_WAIT);
+    const workspace = h.realWorkspace as RealWorkspaceService;
+    await h.copyPlaces.choose(realpathSync(scratchDir("infinitary-chosen-undo-")));
+    const toDir = (await workspace.placeForMovingCopy(h.taskId, h.repo.path)) as string;
+    if (copyMade)
+      await workspace.createTaskWorktree(
+        h.taskId,
+        h.repo.path,
+        undefined,
+        undefined,
+        h.branch,
+        undefined,
+        { target: toDir },
+      );
+    const undo = async () => {
+      h.tasks.placement.setComputerMove(h.taskId, {
+        from: MINI,
+        to: RUNS_ON_THIS_MAC,
+        by: "captain",
+        at: Date.now(),
+        phase: "moving",
+        toDir,
+      });
+      await h.supervisor.moves.driveComputerMoves();
+      await vi.waitFor(
+        () => expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined(),
+        REAL_GIT_WAIT,
+      );
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+    };
+    return { ...h, toDir, undo };
+  }
+
+  /** Something of someone else's at `path`. */
+  function foreign(path: string): string {
+    mkdirSync(path, { recursive: true });
+    writeFileSync(join(path, "theirs.txt"), "theirs\n");
+    return join(path, "theirs.txt");
+  }
+
+  it("removes the copy it made, and leaves what is where the folder chosen since would put one", async () => {
+    const h = await cutShort(true);
+    expect(existsSync(h.toDir)).toBe(true);
+    const since = realpathSync(scratchDir("infinitary-chosen-since-"));
+    await h.copyPlaces.choose(since);
+    const theirs = foreign(join(since, basename(h.repo.path), h.taskId));
+
+    await h.undo();
+
+    expect(existsSync(h.toDir)).toBe(false);
+    expect(readFileSync(theirs, "utf8")).toBe("theirs\n");
+    expect(await git(h.repo.path, ["branch", "--list", h.branch])).not.toBe("");
+    await h.supervisor.disposeAll();
+  });
+
+  it("leaves what someone else put where its copy was to go", async () => {
+    const h = await cutShort(false);
+    const theirs = foreign(h.toDir);
+
+    await h.undo();
+
+    expect(readFileSync(theirs, "utf8")).toBe("theirs\n");
     await h.supervisor.disposeAll();
   });
 });

@@ -26,6 +26,7 @@ import {
   oldHome,
   VERSION,
 } from "../../../tests/helpers/homeMoveHarness";
+import { chosenCopies } from "../../../tests/helpers/workspaceServices";
 import {
   CLAUDE,
   CODEX,
@@ -40,7 +41,9 @@ import {
 } from "../../../tests/helpers/workTakeoverWorld";
 import { FileReach, protectedPlaces } from "../files/fileReach";
 import { HandOverEnd } from "../helper/handOverEnd";
+import { appPathsFor } from "../paths";
 import { AccountVault } from "../pi/accountVault";
+import { workingCopyOf } from "../secrets/wiring";
 import { STANDBY_DIR } from "../standby/keeper";
 import {
   readTakeOverAsk,
@@ -51,6 +54,8 @@ import {
 import { type KeptJob, keptJobsFile, keptJobsText, readKeptJobs } from "../tasks/keptJobs";
 import { readStops, stopsFile, taskStopsCommand } from "../tasks/taskStops";
 import { git } from "../workspace/git";
+import { markTaskBranch } from "../workspace/taskBranches";
+import { WorkspaceService } from "../workspace/workspaceService";
 import {
   HAND_OVER_STEPS_FILE,
   type HandOverHost,
@@ -78,6 +83,14 @@ import { HOME_MOVE_WORDS } from "./words";
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
+
+/** The arrived first mate's own copies, a folder chosen for new ones. */
+async function chosenHere(homeData: string, project: string) {
+  const paths = appPathsFor(homeData);
+  const chosen = await chosenCopies(paths, project);
+  const { copyPlaces } = chosen;
+  return { ...chosen, workspace: new WorkspaceService(paths, { copyPlaces }) };
+}
 
 const TIMEOUT_MS = 15_000;
 describe("a first mate arriving over a computer's work service", () => {
@@ -132,6 +145,77 @@ describe("a first mate arriving over a computer's work service", () => {
       expect(existsSync(join(at.homeData, "moved-away", MOVE, "work", "repos", "project"))).toBe(
         true,
       );
+    },
+    TIMEOUT_MS,
+  );
+
+  // Issue #3132's plan, section 6: with a folder for copies chosen here, a start goes on in the
+  // copy its record names, and only while that copy is this project's and on the task's branch.
+  it(
+    "starts the task again in the copy handed over once a folder for copies is chosen",
+    async () => {
+      const at = await world();
+      // The work service marks the branches it makes, and the mark crosses with the branch.
+      await markTaskBranch(at.clone, "inf/fix-title", "t1");
+      await handOver(at);
+      const before = await reading(at.copy);
+      const { workspace, folder } = await chosenHere(at.homeData, at.project);
+      const start = () =>
+        workspace.createTaskWorktree(
+          "t1",
+          at.project,
+          undefined,
+          undefined,
+          "inf/fix-title",
+          undefined,
+          { recorded: at.copy },
+        );
+
+      expect((await start()).cwd).toBe(at.copy);
+      expect(await reading(at.copy)).toEqual(before);
+      expect(readdirSync(folder)).toEqual([]);
+
+      await git(at.copy, ["stash", "--include-untracked", "--quiet"]);
+      await git(at.copy, ["checkout", "--quiet", "-b", "someone-elses"]);
+      await expect(start()).rejects.toThrow();
+      expect(await git(at.copy, ["symbolic-ref", "--short", "HEAD"])).toBe("someone-elses");
+    },
+    TIMEOUT_MS,
+  );
+
+  it(
+    "never uses, clears or gives secrets to what is here at the path a copy had on the old computer",
+    async () => {
+      const at = await world();
+      await handOver(at);
+      const { workspace, copyPlaces, folder } = await chosenHere(at.homeData, at.project);
+      // Another tool's worktree of the same project, on the very path the old computer's record names.
+      const old = join(folder, "project", "t2");
+      await git(at.project, ["worktree", "add", "--quiet", "-b", "theirs", old]);
+      writeFileSync(join(old, "draft.txt"), "not saved\n");
+
+      await expect(
+        workspace.createTaskWorktree("t2", at.project, undefined, undefined, undefined, undefined, {
+          recorded: old,
+        }),
+      ).rejects.toThrow(old);
+      await workspace.retireTaskWorktree({
+        taskId: "t2",
+        cwd: old,
+        branch: "theirs",
+        repoDir: at.project,
+      });
+      await workspace.deletionsSettled();
+
+      expect(readFileSync(join(old, "draft.txt"), "utf8")).toBe("not saved\n");
+      expect(await git(old, ["symbolic-ref", "--short", "HEAD"])).toBe("theirs");
+      expect(
+        await workingCopyOf(
+          { repoId: "repo-website", worktreeDir: old },
+          appPathsFor(at.homeData).worktreesDir,
+          (path) => copyPlaces.ownsCopy(path, "t2"),
+        ),
+      ).toBeUndefined();
     },
     TIMEOUT_MS,
   );

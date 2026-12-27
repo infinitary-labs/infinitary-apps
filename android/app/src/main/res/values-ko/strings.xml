@@ -5512,6 +5512,20 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%2$s의 작업 %1$s개는 이제 끌어오기 요청 없이 로컬에서 진행됩니다.</item>
     </plurals>
+    <string name="projectsCopiesAway">이 작업의 작업 사본은 %1$s에 있는데, 그 폴더가 없어요. 폴더를 제자리에 되돌려 놓은 다음 작업을 다시 시작하세요.</string>
+    <string name="projectsCopiesInData">%1$s은(는) Infinitary 자체 데이터 안에 있어요. 그 밖의 폴더를 선택하세요.</string>
+    <string name="projectsCopiesInProject">%2$s은(는) 프로젝트 %1$s 안에 있어요. 프로젝트 밖의 폴더를 선택하세요.</string>
+    <string name="projectsCopiesIsProject">%1$s 자체가 git 프로젝트입니다. 다른 폴더를 선택하세요.</string>
+    <string name="projectsCopiesMissing">작업 사본용으로 선택한 폴더 %1$s이(가) 없어요. 제자리에 되돌려 놓거나 설정 → 프로젝트에서 다른 폴더를 선택하세요.</string>
+    <string name="projectsCopiesMoveFailed">작업 사본을 %1$s(으)로 옮기지 못했고, 그곳은 아무것도 바뀌지 않았어요. 작업을 다시 시작하세요.</string>
+    <string name="projectsCopiesNotFullPath">폴더를 전체 경로로 선택하세요.</string>
+    <string name="projectsCopiesNotPlain">%1$s의 작업 사본이 %2$s에 놓이게 되는데, 파일이거나 링크입니다. 다른 폴더를 선택하세요.</string>
+    <string name="projectsCopiesNotWritable">Infinitary가 %1$s에 아무것도 추가할 수 없어요. 쓸 수 있는 폴더를 선택하세요.</string>
+    <string name="projectsCopiesOtherDisk">%1$s은(는) 다른 디스크에 있어요. Infinitary 데이터가 있는 디스크의 폴더를 선택하세요.</string>
+    <string name="projectsCopiesProjectThere">%1$s의 작업 사본이 %2$s에 놓이게 되는데, 이미 프로젝트입니다. 다른 폴더를 선택하세요.</string>
+    <string name="projectsCopiesTaken">%1$s은(는) 이 작업이 쓸 수 있는 작업 사본이 아니어서 그대로 두었어요. 다른 곳으로 옮긴 다음 작업을 다시 시작하세요.</string>
+    <string name="projectsCopiesUnreadable">작업 사본을 둘 위치를 읽을 수 없어요. 설정 → 프로젝트에서 폴더를 다시 선택하세요.</string>
+    <string name="projectsCopiesWholeDisk">%1$s은(는) 디스크 전체입니다. 그 안의 폴더를 선택하세요.</string>
     <string name="projectsFolderCopyStranded">%1$s에 있는 작업 사본의 프로젝트 폴더가 더 이상 %2$s에 없어서 그대로 두었어요. 폴더를 옮겼다면 설정 → 프로젝트에서 새 위치를 입력하세요.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="other">%2$s은(는) 이제 옮긴 폴더를 사용해요. 열린 작업 %1$s개도 함께 옮겨졌어요.</item>

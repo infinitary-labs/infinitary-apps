@@ -6407,6 +6407,20 @@
         <item quantity="many">%1$s مهمةً في %2$s تُنفَّذ الآن محليًا، دون طلب سحب.</item>
         <item quantity="other">%1$s مهمة في %2$s تُنفَّذ الآن محليًا، دون طلب سحب.</item>
     </plurals>
+    <string name="projectsCopiesAway">نسخة عمل هذه المهمة في %1$s، وهو غير موجود. أعد المجلد إلى مكانه، ثم ابدأ المهمة مجددًا.</string>
+    <string name="projectsCopiesInData">‏%1$s داخل بيانات Infinitary نفسها. اختر مجلدًا خارجها.</string>
+    <string name="projectsCopiesInProject">‏%2$s داخل مشروعك %1$s. اختر مجلدًا خارج مشاريعك.</string>
+    <string name="projectsCopiesIsProject">‏%1$s هو نفسه مشروع git. اختر مجلدًا آخر.</string>
+    <string name="projectsCopiesMissing">المجلد المختار لنسخ العمل، %1$s، غير موجود. أعده إلى مكانه، أو اختر مجلدًا آخر في الإعدادات ← المشاريع.</string>
+    <string name="projectsCopiesMoveFailed">تعذّر نقل نسخة العمل إلى %1$s، ولم يتغير شيء هناك. ابدأ المهمة مجددًا.</string>
+    <string name="projectsCopiesNotFullPath">اختر مجلدًا بمساره الكامل.</string>
+    <string name="projectsCopiesNotPlain">ستوضع نسخ العمل الخاصة بـ %1$s في %2$s، وهو ملف أو رابط. اختر مجلدًا آخر.</string>
+    <string name="projectsCopiesNotWritable">لا يستطيع Infinitary إضافة أي شيء إلى %1$s. اختر مجلدًا يمكنه الكتابة فيه.</string>
+    <string name="projectsCopiesOtherDisk">‏%1$s على قرص آخر. اختر مجلدًا على القرص الذي توجد عليه بيانات Infinitary.</string>
+    <string name="projectsCopiesProjectThere">ستوضع نسخ العمل الخاصة بـ %1$s في %2$s، وهو مشروع قائم بالفعل. اختر مجلدًا آخر.</string>
+    <string name="projectsCopiesTaken">‏%1$s ليس نسخة عمل يمكن لهذه المهمة استخدامها، لذلك تُرك كما هو. انقله من مكانه، ثم ابدأ المهمة مجددًا.</string>
+    <string name="projectsCopiesUnreadable">تتعذّر قراءة اختيار مكان نسخ العمل. اختر المجلد مجددًا في الإعدادات ← المشاريع.</string>
+    <string name="projectsCopiesWholeDisk">‏%1$s قرص كامل. اختر مجلدًا بداخله.</string>
     <string name="projectsFolderCopyStranded">نسخة العمل في %1$s تابعة لمجلد مشروع لم يعد في %2$s، لذلك تُركت كما هي. إذا نُقل المجلد، فأدخل موقعه الجديد في الإعدادات ← المشاريع.</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="zero">يستخدم %2$s الآن مجلده المنقول. انتقلت معه %1$s مهمة مفتوحة.</item>

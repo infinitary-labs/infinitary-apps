@@ -3,7 +3,7 @@ import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { access, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import { git } from "./git";
+import { git, pruneWorktrees } from "./git";
 import { OPERATION_UNDER_WAY } from "./operationUnderWay";
 
 /**
@@ -79,6 +79,7 @@ export class WorktreePool {
     /** Removes a directory the pool gives up on (rename into the trash, delete in the background). */
     private readonly discard: (dir: string) => Promise<void>,
     private readonly options: WorktreePoolOptions = {},
+    private readonly forgetMissing: (repoDir: string) => Promise<unknown> = pruneWorktrees,
   ) {}
 
   /**
@@ -247,7 +248,7 @@ export class WorktreePool {
     await this.discard(dir).catch((caught) => {
       console.warn(`[worktree-pool] could not retire ${dir}:`, caught);
     });
-    if (common) await git(repoOf(common), ["worktree", "prune"]).catch(() => {});
+    if (common) await this.forgetMissing(repoOf(common)).catch(() => {});
   }
 
   private idleSlots(key: string): IdleSlot[] {

@@ -55,6 +55,12 @@ export type AppPaths = {
    */
   privateSitesFile: string;
   /**
+   * The folder the person chose for tasks' working copies
+   * (docs/architecture.md, "Working copies"), written only by `CopyPlaces`;
+   * absent until one is first chosen.
+   */
+  workingCopiesFile: string;
+  /**
    * The freeze recorder's bounded record (docs/freeze-recorder.md): one
    * JSON line per main thread stall, written only by its watchdog thread.
    */
@@ -235,6 +241,7 @@ export function appPathsFor(userData: string): AppPaths {
     devicesDir: join(userData, "devices"),
     webSignInsDir: join(userData, "web-sign-ins"),
     privateSitesFile: join(userData, "private-sites.json"),
+    workingCopiesFile: join(userData, "working-copies.json"),
     freezeRecordPath: join(userData, "freezes.jsonl"),
     freezeTallyPath: join(userData, "freeze-tally.json"),
     passRecordPath: join(userData, "minute-passes.jsonl"),

@@ -6049,6 +6049,20 @@
         <item quantity="many">%1$s задач в проекте %2$s теперь собираются локально, без пул-реквеста.</item>
         <item quantity="other">%1$s задачи в проекте %2$s теперь собираются локально, без пул-реквеста.</item>
     </plurals>
+    <string name="projectsCopiesAway">Рабочая копия этой задачи находится в %1$s, но этой папки нет на месте. Верните её и запустите задачу снова.</string>
+    <string name="projectsCopiesInData">%1$s находится внутри собственных данных Infinitary. Выберите папку за их пределами.</string>
+    <string name="projectsCopiesInProject">%2$s находится внутри вашего проекта %1$s. Выберите папку вне ваших проектов.</string>
+    <string name="projectsCopiesIsProject">%1$s — это сам проект git. Выберите другую папку.</string>
+    <string name="projectsCopiesMissing">Папки, выбранной для рабочих копий, %1$s, нет на месте. Верните её или выберите другую папку в разделе «Настройки → Проекты».</string>
+    <string name="projectsCopiesMoveFailed">Не удалось переместить рабочую копию в %1$s, там ничего не изменилось. Запустите задачу снова.</string>
+    <string name="projectsCopiesNotFullPath">Укажите папку полным путём.</string>
+    <string name="projectsCopiesNotPlain">Рабочие копии проекта %1$s попали бы в %2$s, а это файл или ссылка. Выберите другую папку.</string>
+    <string name="projectsCopiesNotWritable">Infinitary не может ничего добавить в %1$s. Выберите папку, в которую можно записывать.</string>
+    <string name="projectsCopiesOtherDisk">%1$s находится на другом диске. Выберите папку на диске, где хранятся данные Infinitary.</string>
+    <string name="projectsCopiesProjectThere">Рабочие копии проекта %1$s попали бы в %2$s, а это уже проект. Выберите другую папку.</string>
+    <string name="projectsCopiesTaken">%1$s — не та рабочая копия, которую может использовать эта задача, поэтому она оставлена как есть. Переместите её в другое место и запустите задачу снова.</string>
+    <string name="projectsCopiesUnreadable">Не удаётся прочитать, где должны быть рабочие копии. Выберите папку ещё раз в разделе «Настройки → Проекты».</string>
+    <string name="projectsCopiesWholeDisk">%1$s — это целый диск. Выберите папку на нём.</string>
     <string name="projectsFolderCopyStranded">Рабочая копия %1$s принадлежит папке проекта, которой больше нет по пути %2$s, поэтому она оставлена как есть. Если папку переместили, укажите её новое расположение в разделе «Настройки → Проекты».</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="one">Проект %2$s теперь использует перемещённую папку. Вместе с ней перешла %1$s открытая задача.</item>

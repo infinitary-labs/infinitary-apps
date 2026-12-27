@@ -5512,6 +5512,20 @@
     <plurals name="projectsContributionBuildLocally">
         <item quantity="other">%2$s 中的 %1$s 個任務現在改為在本機建置，不建立 pull request。</item>
     </plurals>
+    <string name="projectsCopiesAway">這個任務的工作副本在 %1$s，但該資料夾不在原處。請將它放回，然後重新開始任務。</string>
+    <string name="projectsCopiesInData">%1$s 在 Infinitary 自己的資料中。請選擇其外的資料夾。</string>
+    <string name="projectsCopiesInProject">%2$s 在你的專案 %1$s 中。請選擇專案之外的資料夾。</string>
+    <string name="projectsCopiesIsProject">%1$s 本身就是一個 git 專案。請選擇其他資料夾。</string>
+    <string name="projectsCopiesMissing">為工作副本選擇的資料夾 %1$s 不在原處。請將它放回，或在「設定 → 專案」選擇其他資料夾。</string>
+    <string name="projectsCopiesMoveFailed">無法將工作副本移動到 %1$s，那裡沒有任何變更。請重新開始任務。</string>
+    <string name="projectsCopiesNotFullPath">請用完整路徑選擇資料夾。</string>
+    <string name="projectsCopiesNotPlain">%1$s 的工作副本會存放在 %2$s，而它是檔案或連結。請選擇其他資料夾。</string>
+    <string name="projectsCopiesNotWritable">Infinitary 無法在 %1$s 加入任何內容。請選擇它可以寫入的資料夾。</string>
+    <string name="projectsCopiesOtherDisk">%1$s 在另一個磁碟上。請選擇 Infinitary 資料所在磁碟上的資料夾。</string>
+    <string name="projectsCopiesProjectThere">%1$s 的工作副本會存放在 %2$s，而那裡已經是一個專案。請選擇其他資料夾。</string>
+    <string name="projectsCopiesTaken">%1$s 不是這個任務可以使用的工作副本，因此保持原樣。請將它移到別處，然後重新開始任務。</string>
+    <string name="projectsCopiesUnreadable">無法讀取工作副本的存放位置。請在「設定 → 專案」重新選擇資料夾。</string>
+    <string name="projectsCopiesWholeDisk">%1$s 是整個磁碟。請選擇其中的一個資料夾。</string>
     <string name="projectsFolderCopyStranded">%1$s 的工作副本屬於一個已不在 %2$s 的專案資料夾，因此保持原樣。如果資料夾已移動，請在「設定 → 專案」輸入它的新位置。</string>
     <plurals name="projectsFolderFollowed">
         <item quantity="other">%2$s 現在使用移動後的資料夾。%1$s 項未完成的任務隨之轉移。</item>

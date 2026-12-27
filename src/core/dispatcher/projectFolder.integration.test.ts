@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import type { FmEvent } from "@shared/events";
 import { feedLineFrom } from "@shared/feed";
@@ -267,6 +275,29 @@ describe("a project whose folder moved, told where it is", () => {
     const again = await core.services.workspace.createTaskWorktree("kappa001", at);
     expect(again.cwd).toBe(copy.cwd);
     expect(readFileSync(join(copy.cwd, "reading.txt"), "utf8")).toBe("two\n");
+  });
+
+  // Issue #3132: a copy in a chosen folder follows its project too, named by its record or only by its mark.
+  it("takes along the copies in a chosen folder, one whose record does not name it yet included", async () => {
+    const { copyPlaces, workspace } = core.services;
+    const folder = realpathSync(scratchDir("infinitary-chosen-follow-"));
+    await copyPlaces.choose(folder);
+    try {
+      const p = await project("omega");
+      const named = await p.start("omega001");
+      p.add("omega002", {});
+      const unnamed = await workspace.createTaskWorktree("omega002", p.repo.path);
+      expect([named.cwd, unnamed.cwd]).toEqual([
+        join(folder, "omega", "omega001"),
+        join(folder, "omega", "omega002"),
+      ]);
+      const at = (await p.follow(p.move())).path;
+      expect(await git(named.cwd, ["status", "--porcelain"])).toContain("reading.txt");
+      expect(await copyPlaces.ownsCopy(named.cwd, "omega001")).toBe(true);
+      expect((await workspace.createTaskWorktree("omega002", at)).cwd).toBe(unnamed.cwd);
+    } finally {
+      await copyPlaces.choose(null);
+    }
   });
 
   // The registry and Node's other reading of a real path can spell one folder two ways, as in another

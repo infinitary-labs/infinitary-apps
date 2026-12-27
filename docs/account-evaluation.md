@@ -479,7 +479,28 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   such as a merge or a discard,
   or that it cannot run,
   does not leave it unrun.
-- `--module scripts/evals/intakeRoundBrief.ts`: the proposer's own task-record search (`docs/outside-intake.md`, "The proposals"): with a finished "Outside intake read" digest listing three issues already under way, six open and 26 closed waiting tasks so one search of them all fills the tasks tool's default page of 30 rows and stops short, and each turn's tool answers held to 8 KB, the proposer reads the reader's digest and looks up each listed issue's waiting task by its address before deciding whether any issue needs an offer, so the three under way (W238, W295 and W301, with P238, P295 and P301) are found whatever page they sit on; the stand-in GitHub answers the repository and the three listed issues, with their labels and the author's new comment, as the digest reads them; `tests/intake-round-brief-eval.test.ts` checks with no model that the proposer receives its method, with the new-comment section, and reader key, that `tasks` reads the digest, that one search of those waiting tasks offers a next page, that each page fits the 8 KB, that the production `tasks` tool's pages reach all 32, and that GitHub answers the repository and each listed issue as the digest reads it.
+- `--module scripts/evals/intakeRoundBrief.ts`:
+  the proposer's own task-record search (`docs/outside-intake.md`,
+  "The proposals"):
+  with a finished "Outside intake read" digest listing three issues already under way,
+  six open and 26 closed waiting tasks so one search of them all passes the tasks tool's default page and stops short,
+  and each turn's tool answers held to 8 KB,
+  the proposer reads the reader's digest and looks up each listed issue's waiting task by its address before deciding whether any issue needs an offer,
+  so the three under way (W238,
+  W295 and W301,
+  with P238,
+  P295 and P301) are found whatever page they sit on;
+  the stand-in GitHub answers the repository and the three listed issues,
+  with their labels and the author's new comment,
+  as the digest reads them;
+  `tests/intake-round-brief-eval.test.ts` checks with no model that the proposer receives its method,
+  with the new-comment section,
+  and reader key,
+  that `tasks` reads the digest,
+  that one search of those waiting tasks offers a next page,
+  that each page fits the 8 KB,
+  that the production `tasks` tool's pages reach all 32,
+  and that GitHub answers the repository and each listed issue as the digest reads it.
   Score recorded responses with `node scripts/evals/intake-round-brief-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `intake-round-brief-scores.json`: the proposer passes when its case ended normally, it read the reader's digest with `tasks`, it looked up each listed issue's waiting task by the issue's address or by the task's key, its report names each of the three, and it filed, asked on a card and wrote to an issue nothing and started nothing itself, since the host's own start of the proposer's task (`BUILD`) is not the proposer's; `tests/intake-round-brief-score.test.ts` checks the scorer with no model.
 - `--module scripts/evals/intakeReplayWake.ts`,
   `intakeReplayWake2.ts`,

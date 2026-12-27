@@ -2430,7 +2430,7 @@ or that would lose their request when their file was split (`docs/testing/browse
 | --- | --- |
 | `src/core/prompts/contract-revisions/automation-*` | `agents-reach.spec.ts` |
 | `src/shared/i18n/messages/en/accounts.json` or `settings.json`, words the quota journey checks never name the client behind an account | `phase5-quota.spec.ts` |
-| `src/core/pi/taskTools.ts` or `src/core/tasks/taskQuery.ts`, whose task rows the scenarios read through `lookUpTask` | `sequences.spec.ts`, `filed-task-model.spec.ts`, `sequences-claude.spec.ts` |
+| `src/core/pi/taskTools.ts`, `src/core/pi/listPages.ts` or `src/core/tasks/taskQuery.ts`, whose task rows the scenarios read through `lookUpTask` | `sequences.spec.ts`, `filed-task-model.spec.ts`, `sequences-claude.spec.ts` |
 | `src/core/orchestrator/heldWords.ts` or `crewSteer.ts` | `claude-account-switch.spec.ts` |
 | `patches/@earendil-works__pi-*`, renamed by every Pi upgrade since the patches carry its version | `decision-models.spec.ts`, `bedrock-provider.spec.ts` |
 | `src/core/orchestrator/sourceFactsRead.ts` | `bedrock-provider.spec.ts` |

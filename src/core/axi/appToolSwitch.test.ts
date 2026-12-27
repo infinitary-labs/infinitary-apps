@@ -185,7 +185,7 @@ describe("appCommandLines", () => {
         "  - `infinitary-task-axi progress --text \"<One line, sentence case, factual>\" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`",
         `    ${NOTE_PROGRESS_TOOL_DESCRIPTION}`,
         "  - `infinitary-task-axi program`",
-        '  - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--text "<Substring over title and goal>"] [--limit <1-100 list rows (default 30) or history entries>]`',
+        '  - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--text "<Words, ranked across tasks>"] [--limit <1-100 list rows (default 30) or history entries>]`',
       ].join("\n"),
       [
         "- `infinitary-card-axi`: Show cards to the captain.",
@@ -313,7 +313,7 @@ describe("appCommandLines", () => {
     expect(template("followup")).toContain(
       `--short-title "<Max ${SHORT_TITLE_WORDS} words, ${SHORT_TITLE_MAX} chars>"`,
     );
-    expect(template("tasks")).toContain('[--text "<Substring over title and goal>"]');
+    expect(template("tasks")).toContain('[--text "<Words, ranked across tasks>"]');
   });
 
   // INF-13683's baseline: 58 of Claude's 81 failed commands lines were `tasks --key <key> --full`,

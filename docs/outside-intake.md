@@ -413,7 +413,8 @@ A picks or send task, whose follow-ups the first mate dropped with `replaced_by`
 with its file:
 the list of marked tasks, `tasks --status live --marker-prefix item:`,
 since an idle task is live but not `open`,
-and the next pages a list names.
+and the next pages a list names,
+up to where a text search's finds holding the whole text end.
 It also asks for the steps on outside items that closed since the previous round,
 or in the last 48 hours on "none today",
 whose goals open with "Outside request (#N)":

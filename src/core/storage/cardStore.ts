@@ -40,7 +40,13 @@ import {
   OFFER_OBSERVATION,
   observationOf,
 } from "./cardEvidenceStore";
-import { type CardRowEnded, type CardRowEnding, declaredChoice, rowEnding } from "./cardRowEnding";
+import {
+  type CardRowEnded,
+  type CardRowEnding,
+  closingActionId,
+  declaredChoice,
+  rowEnding,
+} from "./cardRowEnding";
 import {
   attachmentOf,
   type CardRevision,
@@ -671,10 +677,7 @@ export class CardStore {
       ? cardAnswersSchema.safeParse(JSON.parse(row.answers_json))
       : undefined;
     const ending = rowEnding(row, card.actions);
-    // The app's own choice (Decision cards) reads as the action it chose;
-    // every other row keeps its spelling, an agent's `script:` mark included.
-    const host = ending.how === "chose" && ending.by === "host";
-    const action = host ? ending.choice : row.chosen_action;
+    const action = closingActionId(ending, row.chosen_action);
     const closing = closingAction(
       actions ?? (prepared(this.db, ACTION_OBSERVATIONS).all(card.id) as ObservationRow[]),
       action,
@@ -692,7 +695,7 @@ export class CardStore {
       action,
       ending,
       resolvedAt: row.resolved_at,
-      ...(host ? { by: "host" as const } : {}),
+      ...(ending.how === "chose" && ending.by === "host" ? { by: "host" as const } : {}),
       ...(carried ? { carried } : {}),
       ...(offer?.kind === "offer" ? { offer: offer.payload } : {}),
       ...(answers?.success && answers.data.length > 0 ? { answers: answers.data } : {}),

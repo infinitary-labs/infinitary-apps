@@ -69,6 +69,7 @@ There is one copy per database connection, shared by every `TaskStore` and `Task
 - A reset drops everything; a presentation republish alone wrote no row and drops nothing.
 - `interruptLeftRunning`, which writes past the writer when `TaskService` is built, drops everything, so a service starts with an empty copy.
 - Another connection's commit drops everything: the copy compares SQLite's `PRAGMA data_version` before it serves, once per synchronous projection.
+  The word index's writer commits only to a file of its own for that reason ("Searching the record by its words").
 
 The copy is never read or filled inside a transaction, so every read inside a write is fresh and nothing a rollback takes back is kept.
 Only the task writer's store serves from it; a `TaskStore` built on its own keeps nothing and reads afresh.
@@ -1111,14 +1112,28 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   every answer is the record at one moment (`src/core/tasks/detailRead.bounded.test.ts`).
   Each of those reads runs through a statement compiled once per database (`prepared`, `src/core/storage/statements.ts`), as the ready sweep's open-work queries do (`TaskStore.listReady`, `listAwaitingApproval` and `listDeadBlocked`): every open record, panel and phone reads `tasks.detail` again at each board push that moves a row it names, and compiling its statements again took a fifth to three fifths of each read (outside issue #2091, `src/core/core.repeatReads.test.ts`).
   The one exception is the Tasks filter: typed text also asks `inf:tasks:search` / `tasks.search` (`TaskProtocol.search`) for closed work older than the window, for dropped work, and for questions, decisions and operations closed within the window (the panel never lists those), matched on key, title and goal only, newest closed first, at most 50, empty text finding nothing, with the graph read around the found rows alone; the panel paints them as an `earlier` group and a row opens the record through `tasks.detail` like any row.
-  That search finds its matches in the read-only record process below (`selectClosedTasks`), which returns only their ids, and the main process composes views for those rows alone; a key a panel looks up is one such search, so a burst of lookups never walks the closed history on the main thread, where it would stall the window (`docs/freeze-recorder.md`).
+  That search finds its matches in the record process below (`selectClosedTasks`),
+  which returns only their ids,
+  and the main process composes views for those rows alone;
+  a key a panel looks up is one such search,
+  so a burst of lookups never walks the closed history on the main thread,
+  where it would stall the window (`docs/freeze-recorder.md`).
   A host with no record process reads the same selection in its own process.
   A task key the window draws (`src/renderer/src/cards/taskLinks.ts`) is not such a search: every key the board does not list goes, with the other keys of the same turn, in one `inf:tasks:keys` / `tasks.keys` request (`TaskProtocol.byKeys`), which seeks the key index and answers live work and work closed at any age, this week's included, so a card naming many earlier tasks never reads the closed history once per key (INF-3896).
   Every task search - the filter's board rows, this search, the task board's Find (`docs/task-board.md`) and the `tasks` query's `text` - compares through `foldForSearch` (`src/shared/searchText.ts`): lowercase, with a curly apostrophe or quote read as the plain one a keyboard types, so `what's new` finds `What’s new in …`.
-  The agents' `tasks` list and text search use the read-only record process (`src/core/recordReads/`) too: SQLite seeks the requested status partitions and filters project, parent, side effect, title and goal before returning compact matching metadata.
+  The agents' `tasks` list and text search use the record process (`src/core/recordReads/`) too,
+  which reads on a read-only connection:
+  SQLite seeks the requested status partitions and filters project,
+  parent,
+  side effect,
+  title and goal before returning compact matching metadata.
   That process orders the matches and returns only the requested page of ids, its total and an explicitly requested snapshot order; the main process composes full records only for that page.
   The first mate's card search (`searchCards`, `src/core/storage/cardSearch.ts`) reads there too, 2,000 cards a read, and the main process keeps the newest matches of all the reads: a card's title sits beside its long body, so a record not yet in the system's cache takes seconds to read through, and one read that long would hold back the starts and searches waiting behind it and could pass the process's answer limit.
-  The record process starts on the first read and goes once it has had nothing to read for a minute (`RECORD_READER_TIMEOUTS.idleMs`), so an app at rest holds no memory for it; the next read starts it again and waits for it to start and open the record.
+  A `text` search then ranks words found across each task's record after those title and goal matches ("Searching the record by its words" below).
+  The record process starts on the first read and goes once it has had nothing to read for a minute (`RECORD_READER_TIMEOUTS.idleMs`),
+  so an app at rest holds no memory for it,
+  and while the word index has work its steps keep it running;
+  the next read starts it again and waits for it to start and open the record.
   A start reads there first what the merge question reads for every kept approval that asks it (`RecordReader.mergeQuestion`,
   through the stores the question itself reads with),
   so the main process then finds those pages in the system's file cache,
@@ -1183,11 +1198,12 @@ waiting line,
 hold (a time the first mate set,
 `docs/task-graph.md`,
 "Context block"),
-closing reason and,
-on a list by marker,
-the markers that found it (`matching_markers`) (`taskListRow`,
+closing reason,
+on a list by marker the markers that found it (`matching_markers`),
+and on a text search where it matched (`match`) (`taskListRow`,
 `src/shared/taskListRow.ts`,
-INF-9156).
+INF-9156;
+"Searching the record by its words").
 Each page fits the same 50,000-character band, in characters and in UTF-8 bytes, so the client does not replace it with a saved file.
 The first mate's 100,000-token cap stays the outer limit and is not this band.
 Distinct historical reports and differing closing card and offer bodies remain whole, alongside every event id, answer, action and other metadata.
@@ -1209,6 +1225,168 @@ A model or basis named or cleared while a queued task starts decides that start 
 The classifier's verdict is stamped on the row as it stands when the classifier answers, so the edit stays and the tier is computed from it.
 A start whose model or basis moved while it waited on a computer, to place the task or to route it, starts over from the record as it now stands.
 Once the start claims the row it is no longer open work, so a basis is refused in words, and a named model moves the task instead.
+
+## Searching the record by its words
+
+The `tasks` query's `text`, for the first mate and every crewmate, finds earlier work by words anywhere in its record, not only its title and goal.
+It reads seven sources from the record's own rows:
+the title and goal,
+reports,
+card bodies as words (`cardWords`,
+drawings left out;
+the newest body and a closing offer's body when it differs),
+card answers (option labels and written-in words),
+the captain's messages attached to the task (`captain_asks`) and thread replies (`card_messages`).
+A part other than the title and goal is read up to its first 50,000 characters (`TASK_SEARCH_PART_MAX_CHARS`):
+a few cards hold megabytes of pasted logs,
+and indexing one whole took a third of a second,
+which a search or a crewmate's start in the record process would wait for;
+a card body's cut moves back out of an entity,
+so no half entity is read as words.
+Words past the cut are not found by the word search; the title and goal match still reads the whole text, and a by-key read serves the whole part.
+
+The words live in one FTS5 index,
+`task_search`,
+in a file of its own beside the record's (`task-search.db`,
+`TASK_SEARCH_FILE`),
+which keeps no copy of the text (`contentless_delete`):
+one row per part,
+with its task,
+source and reference in `task_search_parts` (`src/core/storage/taskSearchIndex.ts`).
+It tokenizes with `porter unicode61`,
+quotes and diacritics folded as `foldForSearch` folds them;
+`#` stays with the number after it and the bare number is indexed beside it,
+so `#878` finds only the pull request while `878` finds both;
+each Chinese or Japanese character is its own token,
+so a typed word matches as a phrase inside a longer run (`src/core/storage/taskSearchWords.ts`).
+
+The index is not in the record's file because of what a commit there costs:
+a commit by any connection but the main process's makes that process drop every copy it keeps of the record ("The kept copy") and build it again on the main thread.
+The first fill commits thousands of times,
+and with the index in the record's file the freeze journey met stalls of up to 279 ms while it ran,
+against 178 ms without it (`docs/freeze-recorder.md`,
+"Before a change merges").
+SQLite tells a connection that another one committed to a file,
+never which one or what it wrote,
+so the copies cannot tell the index's commits from others in the same file.
+
+The index has one writer,
+`TaskSearchIndex`,
+and in the app it writes from the record process,
+on a connection of its own beside that process's read-only one (`src/core/recordReads/recordProcess.ts`),
+so the main thread never runs an index step.
+That connection reads the record's file and writes only the index's,
+so it never holds the record's write lock and the main process's writes never wait for it.
+Each connection that uses the index attaches its file as `words` (`attachTaskSearch`).
+A host with no record process writes the index in its own process.
+Triggers on the record's own tables only queue the changed row's kind and id in the record's `task_search_queue`,
+each under a number no later change takes,
+and a row changed again moves to the queue's end.
+The writer reads each queued part again from its rows,
+replaces the index rows whose task or words changed,
+and keeps the last number it took in its own file,
+so every write,
+erase and import reaches it the same way and the index holds what one rebuilt from the record holds once the queue is taken in.
+A step reads the record as it stood at one moment;
+a change after that has a later number and waits for the next step.
+The main process deletes the changes taken in once more than 50 of them stand (`TaskSearchIndex.prune`).
+The purge,
+on the main process,
+starts the index over in its own write (`startOver`) and empties it as soon as that is committed (`clear`).
+
+The file holds nothing the record does not,
+so losing it costs one more fill.
+The record names the index that is its own (`task_search_record.generation`) and the last queued change it deleted (`pruned`),
+and as the index opens,
+one of another record,
+one beside a record put back from an older copy,
+or one that lost its last writes is emptied and fills again (`TaskSearchIndex.ofThisRecord`).
+A missing file is made again as it opens.
+Damage shows only on the page a read or write reaches,
+so whichever meets it marks the file by taking the version off its first page (`noteTaskSearchDamage`),
+the background stops stepping,
+searches go on with the key,
+title and goal finds,
+and the main process's next start,
+before the record process opens the file,
+deletes it and makes it again (`openTaskSearchIndex`).
+No state of this file stops a start or a purge:
+a purge that cannot empty it leaves it under the record's old generation,
+which the next start empties,
+and no search serves its words meanwhile,
+since each find is joined to a task of the record.
+A home move,
+a copy on another computer and a development copy leave it behind,
+and a record set aside once the first mate moved away takes it along (`setAsideRecord`).
+
+A search first takes in the queued changes in the record process, before that batch's read (`catchUpForSearch`):
+all of them up to 50 (`TASK_SEARCH_WAITING_ROWS`),
+and one step's worth while the index still fills.
+Once the index is full,
+the background leaves a queue of 50 or fewer for that search,
+so a few new reports or cards never start the record process.
+A longer queue is taken in within a second.
+Once a second the main process looks at the queue,
+the fill's cursor and the drift (`TaskSearchIndex.hasWork`),
+and only when one has work does it ask the record process for a step (`RecordReader.indexStep`),
+so an index with nothing to do never starts that process.
+Each step bounds the words it writes to about 25,000 characters (`TASK_SEARCH_STEP_MAX_CHARS`):
+a fill step stops after the part that passes the bound and leaves the rest of that task's parts for later (`task_search_later`),
+and a catch-up,
+a search's among them,
+stops after the change that passes it;
+the next steps take in the rest.
+While more is left,
+the index rests after each step for as long as the step took,
+at most a second (`scheduleTaskSearchIndex`),
+so a fill leaves the record process half its time for the reads it answers.
+A failed catch-up or word search is logged once, and the search answers the key and the title and goal finds alone.
+FTS5 never lowers the row and word totals bm25 ranks by when a row is deleted,
+so the ranking drifts from a fresh build's as parts are rewritten;
+once the rows written since the index was last emptied pass the rows it holds by half (`TASK_SEARCH_REFILL_SHARE`),
+it empties and fills again from the record,
+and meanwhile a task not yet filled again is found only by its title and goal.
+A first start,
+or a record whose triggers are missing,
+fills the index from the record a few tasks a step (`scheduleTaskSearchIndex`),
+behind a cursor on the tasks' row order;
+a task past the cursor is not yet searched by its words,
+and today's title and goal search answers meanwhile.
+
+The search runs in the record process, on its read-only connection, with the list's filters (project, status, parent, `side_effect`).
+Stop words are dropped, at most 16 words are kept, and a quoted phrase stays whole (`searchPhrases`).
+The answer's order:
+
+1. A typed key.
+2. Every task whose title or goal holds the text, in the order the list gives them, so no search loses a find it had before.
+3. Tasks holding every word,
+   by their best part's bm25 score for a single word times its source's weight:
+   title and goal 4,
+   card answers and the captain's messages 3,
+   reports 2,
+   card bodies and thread replies 1.
+4. Tasks holding fewer of the words.
+5. At a tie, newer first, then key.
+
+The same index and words give the same order on every search; a refill may rank otherwise.
+
+A page holds the title and goal matches up to the limit, then word matches until it holds 10 rows; later pages follow the kept order (`selectTasks`, `matchTasks`).
+A page may hold fewer rows than that:
+it ends at the last whole row within 8,000 bytes (`SEARCH_PAGE_BYTES`,
+`src/core/pi/listPages.ts`),
+so no runtime cuts its middle,
+or,
+when the caller names a `limit` past the default 30,
+within both the 50,000-character band every list keeps and the 30,000 characters a crewmate's shell shows whole once the command shapes the page (`tasksListPrintsWhole`),
+and `next` starts at the first row not shown.
+A search inside a review window keeps that window's page size instead (`docs/axi-commands.md`, "Reading a review window").
+Each row keeps its compact fields and adds `match`: `in` names where it matched, `ref` the report, card or message, and outside the title a `snippet` of at most 200 characters around the first match.
+A search serves only words the task's by-key read serves,
+and the words of a data reader (`unsafe_data_reader`),
+or words saved marked as a reader's,
+keep their reader-data fence in the snippet (`src/core/orchestrator/readerData.ts`).
+A captain's message holding a reader card's words is fenced on every task it reached, by the timeline's own rule (`askHoldsReaderWords`, `docs/agents-reach.md`, "An unsafe data reader").
+`taskSearchIndex.property.test.ts` and `taskSearch.integration.test.ts` hold these rules on generated records written through the real writers.
 
 ## Moving a started task to another provider
 

@@ -392,10 +392,11 @@ describe("a Claude crewmate's shell on Windows", () => {
 });
 
 /**
- * The captain's answer on the issue about leftovers (#2830): "Keep it when the
- * command that started it also registered its stop". The stops launcher names
- * its own number from inside its command's group, and that group's programs
- * then last through a waiting crewmate's let-go.
+ * The rule this change proposes on the issue about leftovers (#2830): a program
+ * a command leaves running lasts through the let-go when that same command
+ * registered its stop. The stops launcher names its own number from inside its
+ * command's group, and that group's programs then last through a waiting
+ * crewmate's let-go.
  */
 describe("a command that registered its stop", () => {
   const read = async () => processesFromPs(TWO_TASKS);

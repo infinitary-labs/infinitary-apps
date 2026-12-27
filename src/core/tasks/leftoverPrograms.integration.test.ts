@@ -1335,8 +1335,9 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
   });
 
   it("keeps what a command that registered its stop left running through the let-go until the stop is dropped, and ends it at the close", async () => {
-    // The captain's answer on the issue about leftovers (#2830): "Keep it when
-    // the command that started it also registered its stop".
+    // The rule this change proposes on the issue about leftovers (#2830): a
+    // program a command leaves running lasts through the let-go when that same
+    // command registered its stop.
     const { supervisor, tasks, groups, sweeps, taskId, temp } =
       await waitingClaudeTask("preview the docs site");
     const left: number[] = [];

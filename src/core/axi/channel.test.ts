@@ -1725,11 +1725,11 @@ describe("a crewmate's page opener on the app's hidden display", () => {
 });
 
 /**
- * The captain's answer on the issue about leftovers (#2830): "Keep it when the
- * command that started it also registered its stop". Each command runs the
- * way a Claude crewmate's client runs it: a shell leading a process group of
- * its own runs the crew shell program, which names that group to the app
- * before the command runs.
+ * The rule this change proposes on the issue about leftovers (#2830): a program
+ * a command leaves running lasts through the let-go when that same command
+ * registered its stop. Each command runs the way a Claude crewmate's client
+ * runs it: a shell leading a process group of its own runs the crew shell
+ * program, which names that group to the app before the command runs.
  */
 describe.skipIf(process.platform === "win32")("a stops add from a crewmate's command", () => {
   /** Runs `command` as the client does; it prints the number of the program it leaves running. */

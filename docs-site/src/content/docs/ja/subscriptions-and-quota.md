@@ -145,6 +145,13 @@ OpenRouter、Amazon Bedrock、利用枠リーダーのない各カスタム API 
 ID `five_hour`、`seven_day`、`seven_day_opus`、`seven_day_sonnet`、`monthly` は通常の意味のままで、それ以外の ID はアカウント全体に適用されます。
 コマンドが失敗したり別のものを出力したりした場合、行は最後の読み取り結果をその経過時間とともに保ち、ゼロにはしません。
 
+### 会社のプロキシ経由の Claude Code {#claude-code-behind-a-company-proxy}
+
+ご自身の Claude Code の設定ファイル `~/.claude/settings.json` の `env` でプロキシや認証局を設定していると、Infinitary が Claude で実行する作業もそれを使います。
+Infinitary が読み取るのは `HTTPS_PROXY`、`HTTP_PROXY`、`NO_PROXY`、`NODE_EXTRA_CA_CERTS` で、変更は次に Claude が起動したときに反映されます。
+作業を実行する各コンピューターは、そのコンピューターにある設定ファイルを使います。
+一部の利用枠の読み取りなど、Infinitary 自身のリクエストはこのプロキシを通りません。
+
 ## 組織を経由する Amazon Bedrock {#amazon-bedrock-through-your-organization}
 
 Amazon Bedrock を追加すると、Infinitary はリクエストの送り先を尋ねます：**AWS に直接** か **組織のアドレス** です。

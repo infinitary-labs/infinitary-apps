@@ -31,10 +31,10 @@ import { type ClaudeModePolicy, claudeModePolicy } from "./claudePermissionMode"
  * (`ANTHROPIC_CUSTOM_HEADERS`, such as a team id), reach a session as the
  * app's own flag settings (`accessSettings`). The only other parts of that
  * file read are a company's usage reporting setup, which the app's receiver
- * passes on (`claudeReporting.ts`), and the Amazon Bedrock address, region
- * and profile the Bedrock sign-in starts from (`readClaudeBedrockSetup`);
- * everything else stays out. The headers
- * may also come from the person's login shell, where the settings file's own
+ * passes on (`claudeReporting.ts`), the Amazon Bedrock address, region and
+ * profile the Bedrock sign-in starts from (`readClaudeBedrockSetup`), and
+ * the proxy and certificate authority a client's environment carries
+ * (`claudeNetwork.ts`); everything else stays out. The headers may also come from the person's login shell, where the settings file's own
  * win, as they do in the client.
  */
 

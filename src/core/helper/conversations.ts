@@ -12,12 +12,9 @@ import type { PlacedSpec } from "@shared/work";
 import { checkMissingLogin } from "../accounts/loginMissing";
 import { ANTIGRAVITY_CONTROL_PROFILE } from "../antigravity/session";
 import { computerSizeStandIn } from "../browser/browserLimit";
-import {
-  accessFlagSettings,
-  readClaudeAccess,
-  resolvePlacedClaudePolicyFixture,
-} from "../claude/claudeAccess";
+import { resolvePlacedClaudePolicyFixture } from "../claude/claudeAccess";
 import { claudeReportingDeps } from "../claude/claudeCostPolicy";
+import { claudePersonSetupDeps } from "../claude/claudeNetwork";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
 import { protectedPlaces } from "../files/fileReach";
@@ -512,7 +509,7 @@ export async function startConversations(options: {
             );
         },
         log: (line) => log(`claude: ${line}`),
-        accessSettings: async () => accessFlagSettings(await readClaudeAccess()),
+        ...claudePersonSetupDeps(),
         ...(options.placedClaudePolicy
           ? { resolveWorkSettings: resolvePlacedClaudePolicyFixture(options.placedClaudePolicy) }
           : {}),

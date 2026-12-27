@@ -11,6 +11,12 @@ import { atUtilityQos } from "../utilityQos";
 import type { ClaudeAccessSettings } from "./claudeAccess";
 import { claudeEnvFor, resolveClaudeExecutable } from "./claudeCli";
 import { ClaudeClientExit } from "./claudeClientProcess";
+import {
+  type ClaudeNetwork,
+  readClaudeNetwork,
+  withClaudeNetwork,
+  withoutProxyAddresses,
+} from "./claudeNetwork";
 
 /**
  * One idle session of the installed Claude client: opened over an input
@@ -22,8 +28,8 @@ import { ClaudeClientExit } from "./claudeClientProcess";
  * It runs under the production credential boundary: the installed
  * executable (or INFINITARY_CLAUDE_CLI), the account's own folder named in
  * CLAUDE_CONFIG_DIR (or, with none given, the machine's default login with
- * it unset), no ambient key, none of the person's own Claude settings and
- * none of their connectors.
+ * it unset), no ambient key, none of the person's own Claude settings but
+ * their access and network setup, and none of their connectors.
  */
 
 export type IdleClaudeQueryFactory<Q extends Pick<Query, "close">> = (params: {
@@ -43,6 +49,8 @@ export type IdleClaudeQueryOptions<Q extends Pick<Query, "close">> = {
   configDir?: string;
   /** The person's own token command, address and gateway headers, as a session is handed them (`claudeAccess.ts`). */
   settings?: ClaudeAccessSettings;
+  /** The person's proxy and certificate authority; absent, read from their settings file (`claudeNetwork.ts`). */
+  network?: () => Promise<ClaudeNetwork>;
   /**
    * Laid over the child's environment after the credential boundary, as
    * `RunClaude`'s `env` is. Only tests set it, to box a client into scratch
@@ -102,10 +110,19 @@ export async function withIdleClaudeQuery<Q extends Pick<Query, "close">, T>(
     options.factory ??
     ((await import("@anthropic-ai/claude-agent-sdk"))
       .query as unknown as IdleClaudeQueryFactory<Q>);
+  const network = await (options.network ?? readClaudeNetwork)();
   // Stopped before its client spawned: start none while a sign-in waits.
   if (options.stop?.aborted) throw new IdleClaudeQueryStopped();
   const input = idleInput();
-  const output = options.output ? stderrReader(options.output) : undefined;
+  const env = {
+    // The account's own login, or the machine's default, and nothing
+    // ambient - the same boundary a crewmate session runs under (claudeCli.ts).
+    ...withClaudeNetwork(claudeEnvFor(undefined, options.configDir), network),
+    ...options.env,
+  };
+  const shown = withoutProxyAddresses(env);
+  const write = options.output;
+  const output = write ? stderrReader((text) => write(shown(text))) : undefined;
   const exits = options.stop
     ? { exit: new ClaudeClientExit(), children: [] as ChildProcess[] }
     : undefined;
@@ -113,9 +130,7 @@ export async function withIdleClaudeQuery<Q extends Pick<Query, "close">, T>(
     prompt: input,
     options: {
       cwd: options.cwd ?? process.cwd(),
-      // The account's own login, or the machine's default, and nothing
-      // ambient - the same boundary a crewmate session runs under (claudeCli.ts).
-      env: { ...claudeEnvFor(undefined, options.configDir), ...options.env },
+      env,
       // The user's own machine-wide Claude configuration is theirs: the
       // client answers as a crewmate run would see it.
       settingSources: [],

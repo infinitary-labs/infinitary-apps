@@ -145,6 +145,13 @@ Chaque fenêtre a besoin d’un `id` et d’un `left_percent` de 0 à 100 ; `res
 Les id `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` et `monthly` gardent leur sens habituel, et tout autre id compte pour le compte entier.
 Quand la commande échoue ou affiche autre chose, la ligne garde sa dernière lecture avec son âge, jamais un zéro.
 
+### Claude Code derrière un proxy d’entreprise {#claude-code-behind-a-company-proxy}
+
+Quand votre propre fichier de réglages de Claude Code, `~/.claude/settings.json`, définit un proxy ou une autorité de certification sous `env`, le travail qu’Infinitary exécute avec Claude les utilise aussi.
+Infinitary lit `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` et `NODE_EXTRA_CA_CERTS`, et un changement s’applique au prochain démarrage de Claude.
+Chaque ordinateur qui exécute du travail utilise le fichier de réglages présent sur cet ordinateur.
+Les requêtes d’Infinitary lui-même, comme certaines lectures de l’allocation, ne passent pas par ce proxy.
+
 ## Amazon Bedrock via votre organisation {#amazon-bedrock-through-your-organization}
 
 Quand vous ajoutez Amazon Bedrock, Infinitary demande où ses requêtes doivent aller : **Directement à AWS** ou **L’adresse de mon organisation**.

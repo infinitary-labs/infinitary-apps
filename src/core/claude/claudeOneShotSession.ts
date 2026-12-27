@@ -8,6 +8,7 @@ import { resolveClaudeExecutable } from "./claudeCli";
 import { ClaudeClientExit } from "./claudeClientProcess";
 import type { ClaudeNormalizeResult, ClaudeTurnFailure } from "./claudeEvents";
 import { claudeModelName } from "./claudeModels";
+import { withoutProxyAddresses } from "./claudeNetwork";
 import { claudeRequestedMode } from "./claudePermissionMode";
 import {
   CLAUDE_CONTROL_PROFILE,
@@ -108,7 +109,7 @@ export class ClaudeOneShotSession extends ClaudeQueryCore<SessionEvent> implemen
         env: this.env,
         configDir,
         executable: resolveClaudeExecutable(this.env),
-        stderr: (data) => this.deps.log?.(data.trimEnd()),
+        stderr: (data) => this.deps.log?.(withoutProxyAddresses(this.env)(data).trimEnd()),
         exit,
         ...(this.access ? { access: this.access } : {}),
         mode: claudeRequestedMode(policy, "app-tools"),

@@ -16,6 +16,7 @@ import {
   createNormalizerState,
   fmEventsFromClaudeMessage,
 } from "./claudeEvents";
+import type { ClaudeNetwork } from "./claudeNetwork";
 import type { ClaudeCompanyReporting } from "./claudeReporting";
 import { CLAUDE_FIRSTMATE_TOOL_RESULT_CHARACTERS } from "./claudeToolResults";
 
@@ -133,6 +134,12 @@ export type ClaudeSessionDeps = {
    * settings reader; tests that leave it out hand the client none.
    */
   accessSettings?: () => Promise<ClaudeAccessSettings>;
+  /**
+   * The proxy and certificate authority in the person's own Claude Code
+   * settings, read as each client starts and laid over its environment
+   * (`claudeNetwork.ts`); tests that leave it out hand the client none.
+   */
+  network?: () => Promise<ClaudeNetwork>;
   resolveWorkSettings?: ResolveClaudeSettings;
 };
 

@@ -13,6 +13,7 @@ import { SessionRecordStore } from "../storage/sessionRecordStore";
 import { assertClaudeWorkSettings } from "./claudeAccess";
 import { ClaudeCostReports } from "./claudeCostReports";
 import { withCrewShell } from "./claudeCrewShell";
+import { withClaudeNetwork } from "./claudeNetwork";
 import { ClaudeOneShotSession } from "./claudeOneShotSession";
 import {
   CLAUDE_CONTROL_PROFILE,
@@ -39,7 +40,8 @@ import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
  * (`claudeEnvFor`), nothing else of the person's own Claude setup
  * (`settingSources: []`, `strictMcpConfig: true`, and the client's auto
  * memory off: `CLAUDE_SESSION_ENV`) but a gateway's custom headers beside
- * the address and a company's usage reporting, which the app's receiver
+ * the address, the proxy and certificate authority (`claudeNetwork.ts`)
+ * and a company's usage reporting, which the app's receiver
  * passes on (`claudeReporting.ts`), no built-in tool unless the spec asks
  * for the coding set - which also brings its working copy's own instruction
  * file and skills (`claudeProjectResources.ts`) and turns the client's
@@ -274,7 +276,9 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       // inside the run, and the refresh token behind it is single use.
       const release = await acquireSessionLease(configDirFor(deps, binding.accountId));
       const access = await deps.accessSettings?.().catch(() => undefined);
-      return new ClaudeOneShotSession(spec, binding.accountId, env, deps, release, access);
+      const network = await deps.network?.().catch(() => undefined);
+      const clientEnv = network ? withClaudeNetwork(env, network) : env;
+      return new ClaudeOneShotSession(spec, binding.accountId, clientEnv, deps, release, access);
     },
   };
 }

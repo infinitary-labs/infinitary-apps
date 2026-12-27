@@ -145,6 +145,13 @@ OpenRouter、Amazon Bedrock 以及每个没有额度读取器的自定义 API，
 ID `five_hour`、`seven_day`、`seven_day_opus`、`seven_day_sonnet` 和 `monthly` 保持通常的含义，其他任何 ID 都计入整个账户。
 当命令失败或输出其他内容时，该行会保留上一次读数及其时长，绝不显示为零。
 
+### 通过公司代理使用 Claude Code {#claude-code-behind-a-company-proxy}
+
+如果你自己的 Claude Code 设置文件 `~/.claude/settings.json` 在 `env` 中设置了代理或证书颁发机构，Infinitary 用 Claude 运行的工作也会使用它们。
+Infinitary 读取 `HTTPS_PROXY`、`HTTP_PROXY`、`NO_PROXY` 和 `NODE_EXTRA_CA_CERTS`，更改会在 Claude 下次启动时生效。
+每台运行工作的电脑使用该电脑上的设置文件。
+Infinitary 自己的请求（例如部分额度读取）不经过这个代理。
+
 ## 通过你所在组织使用 Amazon Bedrock {#amazon-bedrock-through-your-organization}
 
 添加 Amazon Bedrock 时，Infinitary 会问它的请求应发往哪里：**直接发送到 AWS** 或 **我所在组织的地址**。

@@ -145,6 +145,13 @@ description: كيف تضيف اشتراكاتك في الذكاء الاصطنا
 تحتفظ المعرّفات `five_hour` و`seven_day` و`seven_day_opus` و`seven_day_sonnet` و`monthly` بمعناها المعتاد، وأي معرّف آخر يُحسب للحساب كله.
 عندما يفشل الأمر أو يطبع شيئًا آخر، يحتفظ الصف بآخر قراءة مع عمرها، ولا يعرض صفرًا أبدًا.
 
+### Claude Code خلف وكيل الشركة {#claude-code-behind-a-company-proxy}
+
+إذا كان ملف إعدادات Claude Code الخاص بك، `~/.claude/settings.json`، يحدد وكيلًا أو جهة إصدار شهادات ضمن `env`، فإن العمل الذي يشغّله Infinitary على Claude يستخدمهما أيضًا.
+يقرأ Infinitary `HTTPS_PROXY` و`HTTP_PROXY` و`NO_PROXY` و`NODE_EXTRA_CA_CERTS`، ويسري أي تغيير في المرة التالية التي يبدأ فيها Claude.
+كل جهاز يشغّل العمل يستخدم ملف الإعدادات الموجود عليه.
+طلبات Infinitary نفسه، مثل بعض قراءات الرصيد، لا تمر عبر هذا الوكيل.
+
 ## Amazon Bedrock عبر مؤسستك {#amazon-bedrock-through-your-organization}
 
 عندما تضيف Amazon Bedrock، يسألك Infinitary إلى أين يجب أن تذهب طلباته: **مباشرة إلى AWS** أو **عنوان مؤسستي**.

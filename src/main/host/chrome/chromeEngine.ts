@@ -1372,9 +1372,11 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     state.keptReady ??= (async () => {
       // The cookies the last Chrome carried go back one at a time, since
       // Chrome fails a whole call for one it refuses, and a refusal never
-      // fails the open. A Remove meanwhile waits for this, then removes.
+      // fails the open. Each is looked for first: a Remove meanwhile took it
+      // out of the carry, and could not take a partitioned one out of Chrome.
       const carry = carried;
       for (const cookie of carry) {
+        if (!carried.includes(cookie)) continue;
         await state.pipe
           .send("Storage.setCookies", { cookies: [carriedCookie(cookie)] })
           .catch(() => undefined);

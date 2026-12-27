@@ -472,13 +472,15 @@ describe("Remove with cookies carried", () => {
     expect(next.written).toEqual([PRIO_BACK]);
   });
 
-  // The removed cookie is the one being written as Remove comes, or one still to write.
+  // The removed cookie is the one being written as Remove comes, or one still
+  // to write, which is never written: Remove cannot take a partitioned one back out.
   it.each([
-    ["being written", [CLUB, PRIO]],
-    ["still to write", [PRIO, CLUB]],
+    ["being written", [CLUB, PRIO], "club", ["club", "prio"]],
+    ["still to write", [PRIO, CLUB], "club", ["prio"]],
+    ["partitioned, still to write", [PRIO, CHIPS], "chips", ["prio"]],
   ])(
     "never brings back a cookie Remove took while the next Chrome was taking them back: %s",
-    async (_when, cookies) => {
+    async (_when, cookies, removed, written) => {
       const engine = kept();
       await closedWith(engine, cookies);
       await pass(MINUTE);
@@ -487,11 +489,15 @@ describe("Remove with cookies carried", () => {
       await vi.waitFor(() => expect(started[1]?.asked).toContain("Storage.setCookies"));
       const next = started[1] as Chrome;
       expect(next.asked.filter((method) => method === "Storage.setCookies")).toHaveLength(1);
-      const removing = engine.forget?.(club, []);
+      const removing = engine.forget?.(
+        (held) => held.filter((cookie) => cookie.name === removed),
+        [],
+      );
       await pass(LOOK_MS);
       next.holdWrites = false;
       next.release();
       await Promise.all([opening, removing]);
+      expect(next.written.map((cookie) => cookie.name)).toEqual(written);
       expect(next.jar.map((cookie) => cookie.name)).toEqual(["prio"]);
     },
   );

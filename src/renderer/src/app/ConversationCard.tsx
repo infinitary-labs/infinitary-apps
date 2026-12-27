@@ -271,18 +271,18 @@ function You({
           data-taken-back={takenBack ? "" : undefined}
         >
           {spoken && <SpokenMark hearing={hearing} />}
-          {parts
-            ? parts.map((part, index) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: a run is only its place in the words
-                <span key={index} data-dim={part.dim ? "" : undefined}>
-                  {part.text}
-                </span>
-              ))
-            : words.trim() ? (
-                <KeyedText text={words.trim()} />
-              ) : rows ? null : (
-                m.shellLastTurnPictureOnly()
-              )}
+          {parts ? (
+            parts.map((part, index) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a run is only its place in the words
+              <span key={index} data-dim={part.dim ? "" : undefined}>
+                {part.text}
+              </span>
+            ))
+          ) : words.trim() ? (
+            <KeyedText text={words.trim()} />
+          ) : rows ? null : (
+            m.shellLastTurnPictureOnly()
+          )}
           <SentRows sent={sent} files={files} />
         </div>
       </div>

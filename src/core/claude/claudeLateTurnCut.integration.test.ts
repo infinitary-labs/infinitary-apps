@@ -30,8 +30,10 @@ import {
   claudeLogin,
   setupWithFlagship,
 } from "../../../tests/helpers/firstmateFlagship";
+import { manualClock } from "../../../tests/helpers/manualClock";
 import { CUT_RECOVERY } from "../orchestrator/contextRecovery";
 import { firstmateUsage } from "../orchestrator/firstmateUsage";
+import { BoundsWatcher } from "../session/bounds";
 import type { ModelSession, SessionEvent, SessionResume } from "../session/session";
 import { boundTool } from "../session/tools";
 import { homeUsage } from "../storage/homeUsage";
@@ -331,7 +333,8 @@ describe("a late first mate turn on the real Claude client", () => {
     await close(session);
   });
 
-  // The whole way: the agent, its seat, its own tools and the usage ledger over the client, an hour apart.
+  // The whole way: the agent, its seat, its own tools and the usage ledger over the client, an hour apart,
+  // its sessions opened as the app opens them, under the watcher of the seat's time bounds.
   it("cuts the running first mate's conversation an hour after its last request", async () => {
     const b = box();
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
@@ -345,7 +348,10 @@ describe("a late first mate turn on the real Claude client", () => {
       }),
     );
     const t = setupWithFlagship({
-      claudeSeat: { userData: b.home, sessions: b.sessions },
+      claudeSeat: {
+        userData: b.home,
+        sessions: new BoundsWatcher(manualClock()).factory(b.sessions),
+      },
       accounts: [claudeLogin()],
       availableModels: [CLAUDE_MODEL],
       usage,

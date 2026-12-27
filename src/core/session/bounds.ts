@@ -175,10 +175,24 @@ class Watch {
 }
 
 /**
+ * The members a watched session leaves out. Only the first mate's seat is
+ * watched: it has no shell to hear, runs on no other computer
+ * (src/core/placed/), and nothing stops its turn with `stopSafely`.
+ */
+type LeftOut = "answersPrompts" | "promptOverflow" | "shellCommands" | "stopSafely";
+
+/**
+ * Every other member, the optional ones included, so the build fails when the
+ * wrapper drops one: its owner would read a missing optional member as a
+ * session that cannot do it.
+ */
+type PassedOn = Record<Exclude<keyof ModelSession, LeftOut>, unknown>;
+
+/**
  * A session held to its watched bounds: the owner's session, unchanged but
  * for a prompt's boundaries, which start and stop its clocks.
  */
-class WatchedSession implements ModelSession {
+class WatchedSession implements ModelSession, PassedOn {
   constructor(
     private readonly inner: ModelSession,
     private readonly watch: Watch,
@@ -308,6 +322,13 @@ class WatchedSession implements ModelSession {
 
   detach(): Promise<void> {
     return this.inner.detach();
+  }
+
+  get cutForLateTurn(): (() => Promise<boolean>) | undefined {
+    const inner = this.inner;
+    return inner.cutForLateTurn
+      ? () => inner.cutForLateTurn?.() ?? Promise.resolve(false)
+      : undefined;
   }
 
   get letGoIdle(): (() => Promise<boolean>) | undefined {

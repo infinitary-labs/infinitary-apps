@@ -15,9 +15,11 @@ import {
   writeAnthropicToolUse,
 } from "../../../tests/helpers/anthropicDialect";
 import { answersTool } from "../../../tests/helpers/claudeSeatHarness";
+import { manualClock } from "../../../tests/helpers/manualClock";
 import { PI_CONTRACT_MODEL, piContractModels } from "../../../tests/helpers/piContractWorld";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seatSpec } from "../../../tests/helpers/seatSession";
+import { BoundsWatcher } from "../session/bounds";
 import type { ModelSession, SessionEvent, SessionResume } from "../session/session";
 import { boundTool } from "../session/tools";
 import { catalogRefreshesSettled, createModelRuntime } from "./modelRuntime";
@@ -84,8 +86,12 @@ async function world() {
   const root = scratchDir("infinitary-pi-late-cut-");
   const cwd = join(root, "home");
   mkdirSync(cwd);
+  // As the app opens it: Pi's factory under the watcher of the seat's time bounds.
+  const factory = new BoundsWatcher(manualClock()).factory(
+    createPiSessionFactory({ agentDir: join(root, "pi") }),
+  );
   const open = async (resume?: SessionResume) => {
-    const session = await createPiSessionFactory({ agentDir: join(root, "pi") }).open(
+    const session = await factory.open(
       seatSpec({
         cwd,
         sessionsDir: join(root, "sessions"),

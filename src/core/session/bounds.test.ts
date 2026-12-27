@@ -279,6 +279,19 @@ describe("the watched bounds on the host's one clock", () => {
     await session.closed();
     expect(fake.disposed).toBe(true);
   });
+
+  // docs/orchestrator-contract.md, "A late turn's cut": the seat cuts the session it holds, which is the watched one.
+  it("offers a late turn's cut when its session has one, and only then", async () => {
+    const { session, fake } = await watched();
+    expect(session.cutForLateTurn).toBeUndefined();
+    let cuts = 0;
+    fake.cutForLateTurn = async () => {
+      cuts += 1;
+      return true;
+    };
+    expect(await session.cutForLateTurn?.()).toBe(true);
+    expect(cuts).toBe(1);
+  });
 });
 
 describe("the bounds' sentences", () => {

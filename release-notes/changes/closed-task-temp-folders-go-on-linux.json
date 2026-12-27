@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "closed-task-temp-folders-go-on-linux",
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Closed tasks' temporary folders go on every Linux disk",
+      "body": "On some Linux computers, such as one running in a container, Infinitary mistook ordinary files in a closed task's temporary folder for a mounted volume. It kept the folder, and disk use grew. Infinitary now asks Linux which volumes are mounted. The folder goes when the task closes, and a folder that really holds a mounted folder or file stays.",
+      "noPicture": "Nothing on screen changes; the folders go from disk, and the task's timeline words look as they did.",
+      "noDocsSite": "The settings page already says a closed task's temporary folder goes when the task closes, and this makes that true on every Linux disk.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

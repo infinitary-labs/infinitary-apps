@@ -169,14 +169,18 @@ A person who keeps working files longer gets the folder moved apart at the close
 A cancellation or a terminal failure can remove the folder without a last chance to copy files out; the instructions say so.
 
 Removal renames the folder into `worktree-trash/`, made writable first when it is itself read-only, and deletes it in the background, the same way leftover files go.
-A link is not followed.
-If the task folder cannot be verified, the temporary folder is itself a link, a volume is still mounted, or the rename fails, the folder stays, the timeline says why, and a later pass tries again.
+Cleanup does not follow links in the temporary folder or remove a temporary folder that is itself a link.
+If cleanup cannot verify the temporary folder, sees a mount, or cannot move the folder, the folder stays, the timeline says why, and a later pass tries again.
 Each reason is said once, and compaction keeps its note ("What is bounded").
 Every pass after a start or a close tries each kept folder again.
 So it looks for that reason among the task's notes alone and never decodes the rest of its history (`TaskService.hasNoteWith`, INF-5047).
 The app never force-detaches a volume.
-The week-long leftover pass also leaves a provisioned folder that still holds a volume, so it does not fall through to a recursive delete.
-Both passes walk and delete through `src/core/plainFs.ts`, so an app's `.asar` file, such as one under `node_modules/electron`, is the file it is: Electron's own file reads show it as a folder on a device of its own, which reads as a mounted volume and stops an in-process delete.
+At close and in the week-long leftover pass, `src/core/folderMounts.ts` checks the temporary folder before either pass moves or deletes it.
+On Linux, the check resolves the folder's path and reads `/proc/self/mountinfo` for the app's mount namespace.
+It keeps the folder if an entry names the folder itself or anything inside it, or if it cannot verify the path or read a valid mount list.
+This matters on layered disks, where ordinary files and their folders can report different device numbers, while bind mounts can report the same number as their surroundings.
+On macOS and Windows, the check still compares device numbers.
+Both passes use `src/core/plainFs.ts` to see Electron's `.asar` archives as ordinary files, not as virtual directories.
 A successful removal notes the byte count; a pending removal does not claim the space is free.
 
 On another computer the home asks `inf:session:clean-temp` only after that computer's conversation is closed, and only when it speaks protocol 7.1 or later.

@@ -5,6 +5,7 @@ import { fileSizeWords } from "@shared/attachments";
 import { said } from "@shared/i18n/said";
 import type { KeptFilesKeep } from "@shared/keptFiles";
 import { crewStore, removeStore } from "../antigravity/antigravityHomes";
+import { folderMounts } from "../folderMounts";
 import { type AppPaths, crewmateSessionsDir } from "../paths";
 import { lstat, mkdir, readdir, readFile, rm } from "../plainFs";
 import { renameUnlocking } from "../removePastRefusals";
@@ -124,40 +125,14 @@ async function sizeOf(path: string): Promise<number> {
 }
 
 /**
- * True when a directory is a mount, contains one, or cannot be verified.
- * Links are not followed. A missing path is not unsafe.
- */
-export async function directoryRemovalUnsafe(path: string): Promise<boolean> {
-  const stat = await lstat(path).catch(() => undefined);
-  if (!stat) return false;
-  if (stat.isSymbolicLink() || !stat.isDirectory()) return false;
-  const parent = await lstat(join(path, "..")).catch(() => undefined);
-  if (!parent?.isDirectory()) return true;
-  if (stat.dev !== parent.dev) return true;
-  return containsMount(path, stat.dev);
-}
-
-async function containsMount(path: string, rootDev: number): Promise<boolean> {
-  const entries = await readdir(path).catch(() => undefined);
-  if (!entries) return true;
-  for (const entry of entries) {
-    const child = join(path, entry);
-    const stat = await lstat(child).catch(() => undefined);
-    if (!stat) return true;
-    if (stat.isSymbolicLink()) continue;
-    if (stat.dev !== rootDev) return true;
-    if (stat.isDirectory() && (await containsMount(child, rootDev))) return true;
-  }
-  return false;
-}
-
-/**
  * The week-long leftover pass must not fall through to a recursive delete
  * of a provisioned temporary folder that still holds a volume.
  */
 export async function ownedTempUnsafe(taskFolder: string): Promise<boolean> {
   if (!(await ownedMarker(taskFolder))) return false;
-  return directoryRemovalUnsafe(join(taskFolder, TEMP_DIR_NAME));
+  const temp = join(taskFolder, TEMP_DIR_NAME);
+  const stat = await lstat(temp).catch(() => undefined);
+  return stat?.isDirectory() === true && (await folderMounts(temp)) !== "none";
 }
 
 /**
@@ -190,12 +165,9 @@ export async function removeOwnedTempFolder(
     await rm(marker, { force: true }).catch(() => undefined);
     return ABSENT;
   }
-  if (stat.isSymbolicLink() || !stat.isDirectory()) {
-    return pending("the temporary folder could not be verified");
-  }
-  if (stat.dev !== root.dev || (await containsMount(temp, stat.dev))) {
-    return pending("a volume is still mounted");
-  }
+  const mounts = stat.isDirectory() ? await folderMounts(temp) : "unknown";
+  if (mounts === "unknown") return pending("the temporary folder could not be verified");
+  if (mounts === "mounted") return pending("a volume is still mounted");
   const bytes = await sizeOf(temp);
   const aside = join(trashDir, `${taskId}-temp-${randomUUID().slice(0, 8)}`);
   const moved = keepApart

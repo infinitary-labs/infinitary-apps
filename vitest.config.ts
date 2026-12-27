@@ -53,6 +53,7 @@ for (const file of PROBE_FILES) {
 
 // Module mocks, process-state writers and cold-cache fixture guards retain isolation.
 const isolatedUnit = [
+  "src/core/tasks/taskTemp.mounts.test.ts",
   // Stands in for Chrome by mocking node:child_process, which a shared worker
   // may already hold through chromeEngine.ts's other importers.
   "src/main/host/chrome/chromeEngine.dock.test.ts",

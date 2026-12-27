@@ -95,7 +95,18 @@ The database guard (`tests/helpers/database.test.ts`, isolated in `vitest.config
 
 A failed or interrupted run is never a timing sample (`compareWorkloads`).
 
-`tests/lint/unit-cohort.grit` refuses, in every `pure` and `unit` test file, an import of `node:child_process`, `node:timers/promises` or a product module whose one job is to spawn (`workspace/git` and any relative `git` module, `sql/forkChildProcess`, `devices/ssh`, `devices/relay`, `devices/dnsSd`), whether static, dynamic, `require` or `vi.importActual`.
+`tests/lint/unit-cohort.grit` refuses,
+in every `pure` and `unit` test file,
+an import of `node:child_process`,
+`node:timers/promises` or a product module whose one job is to spawn (`workspace/git` and any relative `git` module,
+`programThread`,
+`sql/forkChildProcess`,
+`devices/ssh`,
+`devices/relay`,
+`devices/dnsSd`),
+whether static,
+dynamic,
+`require` or `vi.importActual`.
 A new module of that kind joins the plugin's pattern.
 It also refuses an import of a test helper that drives real git (`tests/helpers/crewHarnessGit.ts`,
 `placedWorld.ts`,

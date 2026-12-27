@@ -409,6 +409,43 @@ The same runner times it (`StepRunner`, `CoreServices.step`), so its stalls are 
 INF-10149 found half of an alpha run's stall time in no step and its most frequent board push traced only by elimination, which is why these timers run as steps and each presentation invalidation names its source.
 Other timers, such as the personal workspace's poll and the resource feed's idle disk reading, run in no step, and a stall's `ran` shows how much time that leaves.
 
+## Waiting to collect an ended program
+
+Whoever starts a program also collects it from the system once it ends, and on a Mac that can wait.
+The Mac tells the app that a program is ending before the program can be collected.
+Node's libuv then asks for it with a `waitpid` that returns only once it can be.
+In between, the ending program still has to finish, which took up to half a second on a busy Mac.
+The asking happens on the thread that started the program, so when that is the main thread the whole app waits with it.
+On Linux, libuv asks without waiting.
+
+Such a stall's call path is `ChildProcess._handle.onexit` alone, and its `cpuMs` is a few milliseconds however long it was.
+INF-19722 read the app's ending programs beside this record: through most or all of such a stall, one git was still ending.
+
+So the programs the app runs many times a minute start on a thread of their own (`src/core/programThread.ts`).
+It does nothing else, and the main thread hears each program's end as a message:
+
+- every git the app runs and reads once it ended, except one whose caller asks for its process number as it starts (`onStart`);
+- the readings of open files, processes and this computer's hardware and memory: `lsof`, `ps`, `top`, `pgrep`, `ioreg`, `sysctl` and `vm_stat`.
+
+A slow collection there delays the answers of the other programs on that thread, never the window.
+That thread also makes the system call that starts each program, which held the main thread about 0.8 ms for each git.
+
+Two kinds of program still start on the main thread, so the wait stays possible there:
+
+- One that talks both ways while it runs, or whose process number its caller needs at once.
+  These are the model clients, crew background commands, hooks and links to other computers.
+  The folder watch and the git that streams a project or a large file are here too.
+- One that runs once in a while, such as a version check or an installer.
+
+INF-19722 measured what that leaves, over 24 minutes on a busy Mac where the main thread still ran everything.
+Of about 44,000 programs it could name, 42,000 were gits: 240 took 50 ms or more to finish ending, the slowest 502 ms.
+About 90 were of the two kinds above, and the slowest of those took 24 ms, so none reached the recorder's 50 ms line.
+About 2,800 more ended too fast to be named.
+
+It then ran the code from before and after side by side for 11 minutes on that Mac, each starting 33 programs a second under a recorder of its own.
+The old code froze 11 times, 1.2 seconds in all, and 8 of those were this wait, 475 ms at worst; the new code never froze.
+Both readings leave out 46 seconds in which a test script had filled the Mac's process limit.
+
 ## The system's memory
 
 INF-7202 found that 35% of an alpha run's stall time fell in 38 minutes when macOS cut the core's resident memory to a quarter of its footprint, with stalls eleven to eighteen times as frequent at the same workload, and nothing in the records said what the system's memory was doing then.

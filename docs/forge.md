@@ -1296,8 +1296,7 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
   A command that has to write the index, such as the fast-forward after a merge, still takes the lock, and a crewmate's shell runs git with its usual locks.
 - **A burst never holds the window** (`gitStarts.ts`,
   over `TurnStarts` in `src/core/turnStarts.ts`):
-  each start holds the main thread about a millisecond,
-  building its environment and spawning git,
+  each start builds git's environment on the main thread and hands the run to the programs' thread (`src/core/programThread.ts`; `docs/freeze-recorder.md`, "Waiting to collect an ended program"),
   and a pass can ask for many at once,
   such as the tag look's first look (one per wait) or the project-files step (one per project).
   The runner starts them in the order asked, at most `GIT_START_SLICE_MS` (8 ms) of starts per turn of the main thread, and hands the rest to the turns after; a lone git, or a turn's first, starts at once.

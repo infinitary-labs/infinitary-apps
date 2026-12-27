@@ -118647,6 +118647,42 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Cannot merge yet: its crewmate could not tell whether its last change kept the work you approved, so another crewmate is checking. Your merge is kept and runs if that check finds the work is still what you approved.`;
   }
+  function keptExactOffer(input) {
+    const reason = input.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يمكن الدمج بعد: ${reason}. تغطي هذه الموافقة الإصدار الذي تم التحقق منه فقط. تحقق من أي إصدار جديد واعرضه للموافقة.`;
+      case "cs":
+        return `Zatím nelze sloučit: ${reason}. Toto schválení platí jen pro ověřenou verzi. Každou novou verzi ověřte a nabídněte ke schválení.`;
+      case "de":
+        return `Zusammenführen noch nicht möglich: ${reason}. Diese Freigabe gilt nur für die geprüfte Version. Jede neue Version prüfen und erneut zur Freigabe vorlegen.`;
+      case "es":
+        return `Aún no se puede fusionar: ${reason}. Esta aprobación solo cubre la versión verificada. Verifica cualquier versión nueva y preséntala para su aprobación.`;
+      case "fr":
+        return `Impossible de fusionner pour le moment : ${reason}. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.`;
+      case "ja":
+        return `まだマージできません：${reason}。この承認が有効なのはチェック済みのバージョンだけです。新しいバージョンはチェックして、改めて承認を求めてください。`;
+      case "ko":
+        return `아직 병합할 수 없습니다. 이유: ${reason}. 이 승인은 검사를 마친 버전에만 적용됩니다. 새 버전은 검사한 뒤 다시 승인을 요청하세요.`;
+      case "pl":
+        return `Nie można jeszcze scalić: ${reason}. Ta zgoda obejmuje tylko sprawdzoną wersję. Sprawdź każdą nową wersję i przedstaw ją do zatwierdzenia.`;
+      case "pt-BR":
+        return `Ainda não é possível mesclar: ${reason}. Esta aprovação vale somente para a versão verificada. Verifique qualquer nova versão e apresente-a novamente para aprovação.`;
+      case "ru":
+        return `Слияние пока невозможно: ${reason}. Это одобрение действует только для проверенной версии. Проверьте любую новую версию и предложите её на одобрение.`;
+      case "vi":
+        return `Chưa thể hợp nhất: ${reason}. Phê duyệt này chỉ áp dụng cho phiên bản đã kiểm tra. Kiểm tra mọi phiên bản mới và đưa ra lại để phê duyệt.`;
+      case "zh-Hans":
+        return `暂时无法合并：${reason}。此批准仅适用于已检查的版本。请检查任何新版本并重新提交审批。`;
+      case "zh-Hant":
+        return `暫時無法合併：${reason}。這項核准僅適用於已檢查的版本。請檢查任何新版本並重新送交核准。`;
+      case "en-XA":
+        return `[Çáññöţ ɱéŕĝé ýéţ: ${reason}. Ţĥîš áþþŕöṽáļ çöṽéŕš öñļý ţĥé çĥéçķéð ṽéŕšîöñ. Çĥéçķ áñð öƒƒéŕ áñý ñéŵ ṽéŕšîöñ ƒöŕ áþþŕöṽáļ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Cannot merge yet: ‬${reason}‮. This approval covers only the checked version. Check and offer any new version for approval.‬`;
+    }
+    return `Cannot merge yet: ${reason}. This approval covers only the checked version. Check and offer any new version for approval.`;
+  }
   function keptGuidance() {
     switch (currentLanguage()) {
       case "ar":
@@ -118681,6 +118717,43 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Cannot merge yet: its crewmate has not said whether your newer words change the work you approved. Your merge is kept and runs once it says they do not.‬`;
     }
     return `Cannot merge yet: its crewmate has not said whether your newer words change the work you approved. Your merge is kept and runs once it says they do not.`;
+  }
+  function keptHoldWithChecks(input) {
+    const checks = input.checks;
+    const hold = input.hold;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${hold}، و${checks}`;
+      case "cs":
+        return `${hold} a ${checks}`;
+      case "de":
+        return `${hold}, und ${checks}`;
+      case "es":
+        return `${hold}, y ${checks}`;
+      case "fr":
+        return `${hold}, et ${checks}`;
+      case "ja":
+        return `${hold}。さらに、${checks}`;
+      case "ko":
+        return `${hold}, 그리고 ${checks}`;
+      case "pl":
+        return `${hold}, a ponadto ${checks}`;
+      case "pt-BR":
+        return `${hold}, e ${checks}`;
+      case "ru":
+        return `${hold}, и ${checks}`;
+      case "vi":
+        return `${hold}, và ${checks}`;
+      case "zh-Hans":
+        return `${hold}，而且${checks}`;
+      case "zh-Hant":
+        return `${hold}，而且${checks}`;
+      case "en-XA":
+        return `[${hold}, áñð ${checks} ~~]`;
+      case "ar-XB":
+        return `${hold}‮, and ‬${checks}`;
+    }
+    return `${hold}, and ${checks}`;
   }
   function keptHostQueue(input) {
     const place = input.place;
@@ -119207,6 +119280,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Cannot merge yet: ‬${place}‮ refused it. Your merge is kept and runs again once its crewmate has fixed the cause.‬`;
     }
     return `Cannot merge yet: ${place} refused it. Your merge is kept and runs again once its crewmate has fixed the cause.`;
+  }
+  function keptRefusedWhy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتم الدمج`;
+      case "cs":
+        return `sloučení neproběhlo`;
+      case "de":
+        return `das Zusammenführen fand nicht statt`;
+      case "es":
+        return `no se realizó la fusión`;
+      case "fr":
+        return `la fusion n’a pas eu lieu`;
+      case "ja":
+        return `マージは実行されませんでした`;
+      case "ko":
+        return `병합이 실행되지 않았습니다`;
+      case "pl":
+        return `scalenie nie nastąpiło`;
+      case "pt-BR":
+        return `a mesclagem não foi executada`;
+      case "ru":
+        return `слияние не выполнено`;
+      case "vi":
+        return `quá trình hợp nhất chưa diễn ra`;
+      case "zh-Hans":
+        return `合并未执行`;
+      case "zh-Hant":
+        return `未執行合併`;
+      case "en-XA":
+        return `[ţĥé ɱéŕĝé ðîð ñöţ ŕûñ ~~~~~~~]`;
+      case "ar-XB":
+        return `‮the merge did not run‬`;
+    }
+    return `the merge did not run`;
   }
   function keptRepair() {
     switch (currentLanguage()) {
@@ -367977,7 +368085,9 @@ var PhoneCardCatalog = (function(exports) {
     keptEndedReasonAssessedUnknown,
     keptEndedReasonDeclared,
     keptEvidence,
+    keptExactOffer,
     keptGuidance,
+    keptHoldWithChecks,
     keptHostQueue,
     keptHostRemoved,
     keptOpenWork,
@@ -367990,6 +368100,7 @@ var PhoneCardCatalog = (function(exports) {
     keptQuestions,
     keptQueueOwn,
     keptRefused,
+    keptRefusedWhy,
     keptRepair,
     keptRepairBuilderBack,
     keptRepairOpenedBuilder,
@@ -377470,7 +377581,9 @@ var PhoneCardCatalog = (function(exports) {
     "keptEndedReasonAssessedUnknown": [],
     "keptEndedReasonDeclared": [],
     "keptEvidence": [],
+    "keptExactOffer": ["reason"],
     "keptGuidance": [],
+    "keptHoldWithChecks": ["checks", "hold"],
     "keptHostQueue": ["place"],
     "keptHostRemoved": ["place"],
     "keptOpenWork": ["hold"],
@@ -377483,6 +377596,7 @@ var PhoneCardCatalog = (function(exports) {
     "keptQuestions": [],
     "keptQueueOwn": [],
     "keptRefused": ["place"],
+    "keptRefusedWhy": [],
     "keptRepair": [],
     "keptRepairBuilderBack": [],
     "keptRepairOpenedBuilder": [],
@@ -386968,7 +387082,9 @@ var PhoneCardCatalog = (function(exports) {
     keptEndedReasonAssessedUnknown,
     keptEndedReasonDeclared,
     keptEvidence,
+    keptExactOffer,
     keptGuidance,
+    keptHoldWithChecks,
     keptHostQueue,
     keptHostRemoved,
     keptOpenWork,
@@ -386981,6 +387097,7 @@ var PhoneCardCatalog = (function(exports) {
     keptQuestions,
     keptQueueOwn,
     keptRefused,
+    keptRefusedWhy,
     keptRepair,
     keptRepairBuilderBack,
     keptRepairOpenedBuilder,

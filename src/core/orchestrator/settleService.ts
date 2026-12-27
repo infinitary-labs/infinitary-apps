@@ -25,12 +25,12 @@ import { type MergeGuard, mergedNote, mergedReceipt, type PrOutcome } from "./ch
 import { afterMergeWords } from "./deliveryWakes";
 import { cardKeepingOpen } from "./keepsOpen";
 import type { KeptApproval } from "./keptApproval";
+import { keptFeedSaid } from "./keptMergeStatus";
 import { landClickedByCaptain, localLandFacts } from "./localLandReceipt";
 import { lostQuestionsText, questionsLostBy } from "./lostQuestions";
 import {
   candidateHead,
   closingApprovalOn,
-  keptFeedSaid,
   keptNote,
   standingAuthorization,
 } from "./mergeAuthorization";

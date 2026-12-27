@@ -8,11 +8,11 @@ import { TaskService } from "../tasks/taskService";
 import { adoptCarefulHistory, detachedRepairAssessment } from "./carefulRepair";
 import { mergedReceipt, otherMergedFacts } from "./changeMerge";
 import type { KeptApproval } from "./keptApproval";
+import { keptFeedSaid } from "./keptMergeStatus";
 import {
   candidateHead,
   isRepairStop,
   keptFeedLine,
-  keptFeedSaid,
   keptNote,
   keptStopSentNote,
   standingAuthorization,

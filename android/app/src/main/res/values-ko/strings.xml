@@ -1829,6 +1829,7 @@
     <string name="commandNoticeUnreachable">시작이 끝났지만 이 창에서 연결할 수 없습니다. 보안 소프트웨어가 Infinitary의 로컬 연결을 허용하는지 확인하세요.</string>
     <string name="commandNoticeWait">기다려 주세요. 이 창에서 자동으로 연결합니다.</string>
     <string name="commandNoticeWindowCrashed">일등항해사가 이유 없이 멈춘 뒤 다시 시작하지 않았어요. 여기서 시작하면 다시 시작해요.</string>
+    <string name="commandNoticeWindowHeld">이 컴퓨터의 무언가가 한 시간 안에 Infinitary를 너무 자주 멈춰서 멈춘 상태로 두었어요. 무엇이 멈추는지 찾은 다음 여기서 다시 시작하세요.</string>
     <string name="commandNoticeWindowNotAnswering">일등항해사가 실행 중이지만 응답하지 않아요. 다시 시작하면 멈춘 뒤 다시 시작해요. 아니면 기다려요.</string>
     <string name="commandNoticeWindowRestarting">일등항해사가 멈췄다가 다시 시작하고 있어요. 이 창은 기다리고 있어요.</string>
     <string name="commandNoticeWindowStartFailed">일등항해사를 시작할 수 없었어요. 여기서 시작해 다시 시도하세요.</string>
@@ -1890,6 +1891,8 @@
     <string name="commandRegionsRightWords">창, 패널, 오른쪽</string>
     <string name="commandRegionsUp">창의 위 부분으로 이동</string>
     <string name="commandRegionsUpWords">창, 패널, 위</string>
+    <string name="commandRunUnasked">Infinitary가 요청 기록이 없는 중지 신호 %1$s을(를) 받고 멈췄어요. 로그아웃처럼 이 컴퓨터가 멈춘 경우가 아니면 스스로 다시 시작해요.</string>
+    <string name="commandRunUnaskedHeld">Infinitary가 요청 기록이 없는 중지 신호 %1$s을(를) 받고 멈췄어요. 한 시간 안에 너무 자주 일어나서 멈춘 상태로 있어요. 무엇이 신호를 보내는지 찾은 다음 Infinitary를 열어 다시 시작하세요.</string>
     <string name="commandRunbooksOpenFolder">런북 폴더 열기</string>
     <string name="commandRunbooksOpenFolderWords">디렉터리, 안내, 사용자화</string>
     <string name="commandSecretsMove">다른 도구에서 비밀 정보 옮기기</string>
@@ -2946,6 +2949,8 @@
     </plurals>
     <string name="feedSignedOff">선원이 선장 답장을 받고 답변을 마무리함</string>
     <string name="feedStarted">시작함</string>
+    <string name="feedStopUnasked">다른 프로그램이나 로그아웃 등으로 요청 없이 Infinitary가 멈췄다가 다시 시작했어요.</string>
+    <string name="feedStopUnaskedHeld">다른 프로그램 등으로 요청 없이 Infinitary가 계속 멈춰서, 여기서 다시 시작할 때까지 멈춘 상태로 있었어요.</string>
     <string name="feedStopped">중지됨</string>
     <plurals name="feedTagCheckFinished">
         <item quantity="other">%2$s: 작업 %1$s개의 태그를 확인했습니다.</item>
@@ -7287,6 +7292,7 @@
     <string name="settingsCommandStopDescription">종료하면 이 창만 닫히고 일등항해사와 선원들은 계속 일해요. 중지하면 Infinitary를 다시 시작할 때까지 멈춰요.</string>
     <string name="settingsCommandStopFailed">일등항해사는 이미 멈춰 있었어요.</string>
     <string name="settingsCommandStopTitle">일등항해사는 이 창 없이도 계속 일해요</string>
+    <string name="settingsCommandStopUnwritten">Infinitary가 일등항해사에게 중지를 요청하지 못해서 아직 실행 중이에요. 이 컴퓨터에 디스크 여유 공간이 있는지 확인한 뒤 다시 시도하세요.</string>
     <string name="settingsCommandStopping">중지하는 중...</string>
     <string name="settingsCommunityDiscord">Discord</string>
     <string name="settingsCommunityDiscordLine">참여해서 질문하고 사람들이 만드는 것을 구경하세요.</string>

@@ -391,6 +391,7 @@
   "settingsCommandStopDescription": "Thoát chỉ đóng cửa sổ này, còn thuyền phó và thủy thủ đoàn vẫn tiếp tục làm việc. Dừng sẽ tắt họ cho đến khi bạn mở lại Infinitary.",
   "settingsCommandStopFailed": "Thuyền phó của bạn đã dừng trước đó.",
   "settingsCommandStopTitle": "Thuyền phó của bạn vẫn tiếp tục làm việc khi đóng cửa sổ này",
+  "settingsCommandStopUnwritten": "Infinitary không thể yêu cầu thuyền phó của bạn dừng, nên thuyền phó vẫn đang chạy. Hãy kiểm tra xem máy tính này còn dung lượng ổ đĩa trống không, rồi thử lại.",
   "settingsCommandStopping": "Đang dừng…",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "Tham gia để đặt câu hỏi và xem những gì mọi người tạo ra.",

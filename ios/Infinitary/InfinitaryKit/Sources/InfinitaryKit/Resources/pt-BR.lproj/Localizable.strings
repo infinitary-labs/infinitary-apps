@@ -1568,6 +1568,7 @@
 "commandNoticeUnreachable" = "A inicialização terminou, mas esta janela não consegue se conectar. Confira se o software de segurança permite conexões locais do Infinitary.";
 "commandNoticeWait" = "Aguarde. Esta janela vai se conectar automaticamente.";
 "commandNoticeWindowCrashed" = "Seu imediato parou sem dizer por quê e não iniciou de novo. Inicie-o aqui para iniciá-lo de novo.";
+"commandNoticeWindowHeld" = "Algo neste computador parou o Infinitary vezes demais em uma hora, então ele continua parado. Descubra o que o para e depois inicie-o aqui para iniciá-lo de novo.";
 "commandNoticeWindowNotAnswering" = "Seu imediato está em execução, mas não responde. Reinicie-o para pará-lo e iniciá-lo de novo, ou espere por ele.";
 "commandNoticeWindowRestarting" = "Seu imediato parou e está iniciando de novo. Esta janela espera por ele.";
 "commandNoticeWindowStartFailed" = "Seu imediato não conseguiu iniciar. Inicie-o aqui para tentar de novo.";
@@ -1629,6 +1630,8 @@
 "commandRegionsRightWords" = "área, painel, direita";
 "commandRegionsUp" = "Ir para a parte da janela acima";
 "commandRegionsUpWords" = "área, painel, acima";
+"commandRunUnasked" = "O Infinitary parou após %1$@, um sinal de parada que ninguém pediu. Ele inicia de novo sozinho, a menos que este computador o tenha parado, como ao encerrar a sessão.";
+"commandRunUnaskedHeld" = "O Infinitary parou após %1$@, um sinal de parada que ninguém pediu. Isso aconteceu vezes demais em uma hora, então ele continua parado. Descubra o que envia o sinal e depois abra o Infinitary para iniciá-lo de novo.";
 "commandRunbooksOpenFolder" = "Abrir a sua pasta de manuais";
 "commandRunbooksOpenFolderWords" = "diretório, pasta, orientações, personalizar";
 "commandSecretsMove" = "Trazer segredos de outra ferramenta";
@@ -2631,6 +2634,8 @@
 "feedServerReason" = "%1$@ · O servidor disse: %2$@";
 "feedSignedOff" = "Seu tripulante encerrou a resposta quando você respondeu abaixo dela";
 "feedStarted" = "Iniciada";
+"feedStopUnasked" = "O Infinitary foi parado sem que ninguém pedisse, por exemplo por outro programa ou pelo fim da sessão, e iniciou de novo.";
+"feedStopUnaskedHeld" = "O Infinitary foi parado várias vezes sem que ninguém pedisse, por exemplo por outro programa, então ficou parado até ser iniciado aqui de novo.";
 "feedStopped" = "Parada";
 "feedUndelivered" = "Mensagem não entregue: %1$@";
 "feedUnsafeDataReaderReported" = "O leitor de dados não seguros relatou; as palavras dele estão no registro.";
@@ -6519,6 +6524,7 @@
 "settingsCommandStopDescription" = "Encerrar fecha só esta janela, e seu imediato e a tripulação continuam trabalhando. Parar os encerra até você iniciar o Infinitary de novo.";
 "settingsCommandStopFailed" = "Seu imediato já tinha parado.";
 "settingsCommandStopTitle" = "Seu imediato continua trabalhando sem esta janela";
+"settingsCommandStopUnwritten" = "O Infinitary não conseguiu pedir ao seu imediato que parasse, então ele continua em execução. Verifique se este computador tem espaço livre em disco e tente de novo.";
 "settingsCommandStopping" = "Parando...";
 "settingsCommunityDiscord" = "Discord";
 "settingsCommunityDiscordLine" = "Entre para fazer perguntas e ver o que as pessoas criam.";

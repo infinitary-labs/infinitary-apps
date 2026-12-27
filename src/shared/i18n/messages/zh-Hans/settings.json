@@ -391,6 +391,7 @@
   "settingsCommandStopDescription": "退出只会关闭这个窗口，你的大副和船员们会继续工作。停止会让他们停下，直到你再次开始 Infinitary。",
   "settingsCommandStopFailed": "你的大副已经停止了。",
   "settingsCommandStopTitle": "没有这个窗口，你的大副也会继续工作",
+  "settingsCommandStopUnwritten": "Infinitary 无法请求你的大副停止，因此它仍在运行。请检查这台电脑是否有可用的磁盘空间，然后重试。",
   "settingsCommandStopping": "正在停止...",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "加入后可以提问，看看大家在做什么。",

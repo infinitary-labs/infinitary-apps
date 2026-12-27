@@ -296,6 +296,8 @@
   },
   "feedSignedOff": "اختتم فرد الطاقم الإجابة بعد ردّك تحتها",
   "feedStarted": "بدأت",
+  "feedStopUnasked": "أُوقف Infinitary دون أن يُطلب منه التوقف، مثلًا بسبب برنامج آخر أو تسجيل خروج، ثم بدأ من جديد.",
+  "feedStopUnaskedHeld": "تكرر إيقاف Infinitary دون أن يُطلب منه التوقف، مثلًا بسبب برنامج آخر، لذلك بقي متوقفًا حتى بدأ هنا من جديد.",
   "feedStopped": "توقفت",
   "feedTagCheckFinished": {
     "plural": "count",

@@ -409,6 +409,7 @@
   "settingsCommandStopDescription": "Encerrar fecha só esta janela, e seu imediato e a tripulação continuam trabalhando. Parar os encerra até você iniciar o Infinitary de novo.",
   "settingsCommandStopFailed": "Seu imediato já tinha parado.",
   "settingsCommandStopTitle": "Seu imediato continua trabalhando sem esta janela",
+  "settingsCommandStopUnwritten": "O Infinitary não conseguiu pedir ao seu imediato que parasse, então ele continua em execução. Verifique se este computador tem espaço livre em disco e tente de novo.",
   "settingsCommandStopping": "Parando...",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "Entre para fazer perguntas e ver o que as pessoas criam.",

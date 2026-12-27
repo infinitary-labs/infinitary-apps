@@ -557,6 +557,12 @@ export const fmEventSchema = z.discriminatedUnion("type", [
     changedOn: z.string().optional(),
   }),
   /**
+   * A stop signal nobody asked for ended the first mate's run
+   * (docs/run.md, "A stop nobody asked for"). `held` says it was one too many
+   * within an hour, so the run stayed stopped until someone started it.
+   */
+  z.object({ type: z.literal("stop_unasked"), held: z.boolean() }),
+  /**
    * A server the system had paused was woken by its guard, or ended by it
    * and started again (docs/run.md, "When the system pauses it"), after
    * `silentMs` without a sign of life. `deviceId` and `name` are absent for

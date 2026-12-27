@@ -190866,6 +190866,22 @@
                               "properties": {
                                 "type": {
                                   "type": "string",
+                                  "const": "stop_unasked"
+                                },
+                                "held": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "type",
+                                "held"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "type": {
+                                  "type": "string",
                                   "const": "server_silent"
                                 },
                                 "outcome": {
@@ -198508,6 +198524,22 @@
               "type",
               "name",
               "on"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "stop_unasked"
+              },
+              "held": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "type",
+              "held"
             ]
           },
           {

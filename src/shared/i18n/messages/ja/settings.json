@@ -391,6 +391,7 @@
   "settingsCommandStopDescription": "終了するとこのウインドウだけが閉じ、一等航海士と乗組員は作業を続けます。停止すると、Infinitary をもう一度開始するまで両方が止まります。",
   "settingsCommandStopFailed": "一等航海士はすでに停止していました。",
   "settingsCommandStopTitle": "一等航海士はこのウインドウがなくても作業を続けます",
+  "settingsCommandStopUnwritten": "Infinitary は一等航海士に停止を依頼できなかったため、一等航海士はまだ動いています。このコンピュータのディスクに空きがあることを確認して、もう一度お試しください。",
   "settingsCommandStopping": "停止中...",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "参加して質問したり、みんなが作っているものを見たりできます。",

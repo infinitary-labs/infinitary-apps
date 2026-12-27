@@ -261,6 +261,8 @@
   },
   "feedSignedOff": "船员在你的回复下结束了这份回答",
   "feedStarted": "已开始",
+  "feedStopUnasked": "Infinitary 在没有收到停止请求的情况下被停止，例如被其他程序停止或因注销而停止，现已重新开始。",
+  "feedStopUnaskedHeld": "Infinitary 在没有收到停止请求的情况下反复被停止，例如被其他程序停止，因此一直保持停止，直到在这里重新开始。",
   "feedStopped": "已停止",
   "feedTagCheckFinished": {
     "plural": "count",

@@ -1653,6 +1653,7 @@ commandNoticeTitle
 commandNoticeUnreachable		
 commandNoticeWait		
 commandNoticeWindowCrashed		
+commandNoticeWindowHeld		
 commandNoticeWindowNotAnswering		
 commandNoticeWindowRestarting		
 commandNoticeWindowStartFailed		
@@ -1714,6 +1715,8 @@ commandRegionsRight
 commandRegionsRightWords		
 commandRegionsUp		
 commandRegionsUpWords		
+commandRunUnasked	signal	
+commandRunUnaskedHeld	signal	
 commandRunbooksOpenFolder		
 commandRunbooksOpenFolderWords		
 commandSecretsMove		
@@ -2734,6 +2737,8 @@ feedServerRestarted	computer,minutes	minutes
 feedServerWoken	computer,minutes	minutes
 feedSignedOff		
 feedStarted		
+feedStopUnasked		
+feedStopUnaskedHeld		
 feedStopped		
 feedTagCheckFinished	count,project	count
 feedTagCheckFinishedMissed	count,missed,project	count
@@ -6773,6 +6778,7 @@ settingsCommandStopConfirm
 settingsCommandStopDescription		
 settingsCommandStopFailed		
 settingsCommandStopTitle		
+settingsCommandStopUnwritten		
 settingsCommandStopping		
 settingsCommunityDiscord		
 settingsCommunityDiscordLine		

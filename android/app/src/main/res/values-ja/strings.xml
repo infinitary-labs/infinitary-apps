@@ -1829,6 +1829,7 @@
     <string name="commandNoticeUnreachable">起動は完了しましたが、このウインドウから接続できません。セキュリティソフトで Infinitary のローカル接続が許可されているか確認してください。</string>
     <string name="commandNoticeWait">そのままお待ちください。このウインドウが自動的に接続します。</string>
     <string name="commandNoticeWindowCrashed">一等航海士が理由を告げずに停止し、まだ開始していません。ここで開始すると、もう一度開始します。</string>
+    <string name="commandNoticeWindowHeld">このコンピュータの何かが 1 時間以内に Infinitary を何度も停止させたため、停止したままになっています。原因を確かめてから、ここで開始してください。</string>
     <string name="commandNoticeWindowNotAnswering">一等航海士は動いていますが応答しません。もう一度開始すると、停止してから開始し直します。または応答を待ちます。</string>
     <string name="commandNoticeWindowRestarting">一等航海士が停止し、もう一度開始しています。このウインドウは開始を待っています。</string>
     <string name="commandNoticeWindowStartFailed">一等航海士を開始できませんでした。ここで開始して、もう一度お試しください。</string>
@@ -1890,6 +1891,8 @@
     <string name="commandRegionsRightWords">ペイン, パネル, 右</string>
     <string name="commandRegionsUp">ウインドウの上の部分へ移動</string>
     <string name="commandRegionsUpWords">ペイン, パネル, 上</string>
+    <string name="commandRunUnasked">Infinitary は、依頼の記録がない停止シグナル %1$s で停止しました。ログアウトなどでこのコンピュータが停止させた場合を除き、自動的にもう一度開始します。</string>
+    <string name="commandRunUnaskedHeld">Infinitary は、依頼の記録がない停止シグナル %1$s で停止しました。1 時間以内に何度も起きたため、停止したままになります。シグナルの送信元を確かめてから、Infinitary を開いてもう一度開始してください。</string>
     <string name="commandRunbooksOpenFolder">ランブックのフォルダを開く</string>
     <string name="commandRunbooksOpenFolderWords">ディレクトリ, 手引き, カスタマイズ</string>
     <string name="commandSecretsMove">別のツールからシークレットを移す</string>
@@ -2946,6 +2949,8 @@
     </plurals>
     <string name="feedSignedOff">あなたの返信を受けて、担当の乗組員が回答を締めくくりました</string>
     <string name="feedStarted">開始</string>
+    <string name="feedStopUnasked">Infinitary は、ほかのプログラムやログアウトなどにより、依頼なしに停止しましたが、もう一度開始しました。</string>
+    <string name="feedStopUnaskedHeld">Infinitary は、ほかのプログラムなどにより、依頼なしに繰り返し停止したため、ここでもう一度開始されるまで停止していました。</string>
     <string name="feedStopped">停止</string>
     <plurals name="feedTagCheckFinished">
         <item quantity="other">%2$s: %1$s 件のタスクのタグを確認しました。</item>
@@ -7287,6 +7292,7 @@
     <string name="settingsCommandStopDescription">終了するとこのウインドウだけが閉じ、一等航海士と乗組員は作業を続けます。停止すると、Infinitary をもう一度開始するまで両方が止まります。</string>
     <string name="settingsCommandStopFailed">一等航海士はすでに停止していました。</string>
     <string name="settingsCommandStopTitle">一等航海士はこのウインドウがなくても作業を続けます</string>
+    <string name="settingsCommandStopUnwritten">Infinitary は一等航海士に停止を依頼できなかったため、一等航海士はまだ動いています。このコンピュータのディスクに空きがあることを確認して、もう一度お試しください。</string>
     <string name="settingsCommandStopping">停止中...</string>
     <string name="settingsCommunityDiscord">Discord</string>
     <string name="settingsCommunityDiscordLine">参加して質問したり、みんなが作っているものを見たりできます。</string>

@@ -19,6 +19,7 @@ Once nothing will start it again, or nothing did in time, the line ends "Start i
 The line names how the command ended only as far as its own record says: stopped, ended for its update, could not start, or "stopped without saying why" when it left no record.
 A command that runs and does not answer says so, "running but not answering", and offers to wait for it or start it here, which stops that command first.
 Beside the program the window started, it also offers Restart it, which ends that program by force and starts it again, and the line says so; the notice then waits for it as for any start again.
+After too many stops within an hour that nobody asked for (`held`), the line says something on this computer stopped Infinitary too often within an hour, so it stays stopped, and to find what stops it before starting it here.
 A command that ended to start its first mate again here, after a move to another computer failed or the person started it here again, reads as stopped: never as an update.
 
 **The buttons.**

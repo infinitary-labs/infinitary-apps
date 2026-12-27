@@ -2087,6 +2087,7 @@
     <string name="commandNoticeUnreachable">Uruchamianie zakończone, ale to okno nie może się połączyć. Sprawdź, czy oprogramowanie zabezpieczające zezwala Infinitary na połączenia lokalne.</string>
     <string name="commandNoticeWait">Daj mu czas. To okno połączy się automatycznie.</string>
     <string name="commandNoticeWindowCrashed">Twój pierwszy oficer zatrzymał się bez podania przyczyny i nie uruchomił się ponownie. Uruchom go tutaj, aby znów działał.</string>
+    <string name="commandNoticeWindowHeld">Coś na tym komputerze zatrzymywało Infinitary zbyt często w ciągu godziny, dlatego aplikacja pozostaje zatrzymana. Ustal, co ją zatrzymuje, a potem uruchom ją tutaj ponownie.</string>
     <string name="commandNoticeWindowNotAnswering">Twój pierwszy oficer działa, ale nie odpowiada. Uruchom go ponownie, aby go zatrzymać i uruchomić od nowa, albo poczekaj na niego.</string>
     <string name="commandNoticeWindowRestarting">Twój pierwszy oficer zatrzymał się i uruchamia się ponownie. To okno na niego czeka.</string>
     <string name="commandNoticeWindowStartFailed">Nie udało się uruchomić twojego pierwszego oficera. Uruchom go tutaj, aby spróbować ponownie.</string>
@@ -2148,6 +2149,8 @@
     <string name="commandRegionsRightWords">okienko, panel, w prawo</string>
     <string name="commandRegionsUp">Przejdź do części okna powyżej</string>
     <string name="commandRegionsUpWords">okienko, panel, w górę</string>
+    <string name="commandRunUnasked">Aplikacja Infinitary zatrzymała się po %1$s, sygnale zatrzymania, o który nikt nie prosił. Uruchomi się ponownie sama, chyba że zatrzymał ją ten komputer, na przykład przy wylogowaniu.</string>
+    <string name="commandRunUnaskedHeld">Aplikacja Infinitary zatrzymała się po %1$s, sygnale zatrzymania, o który nikt nie prosił. W ciągu godziny zdarzyło się to zbyt często, dlatego pozostaje zatrzymana. Ustal, co wysyła sygnał, a potem otwórz Infinitary, aby uruchomić ją ponownie.</string>
     <string name="commandRunbooksOpenFolder">Otwórz swój folder procedur</string>
     <string name="commandRunbooksOpenFolderWords">katalog, folder, wskazówki, dostosuj</string>
     <string name="commandSecretsMove">Przenieś sekrety z innego narzędzia</string>
@@ -3258,6 +3261,8 @@
     </plurals>
     <string name="feedSignedOff">Członek załogi zamknął odpowiedź po twojej odpowiedzi w jej wątku</string>
     <string name="feedStarted">Uruchomione</string>
+    <string name="feedStopUnasked">Aplikacja Infinitary została zatrzymana bez takiej prośby, na przykład przez inny program lub wylogowanie, i uruchomiła się ponownie.</string>
+    <string name="feedStopUnaskedHeld">Aplikacja Infinitary była wielokrotnie zatrzymywana bez takiej prośby, na przykład przez inny program, dlatego pozostała zatrzymana, aż uruchomiono ją tutaj ponownie.</string>
     <string name="feedStopped">Zatrzymane</string>
     <plurals name="feedTagCheckFinished">
         <item quantity="one">%2$s: sprawdzono jedno zadanie pod kątem etykiet.</item>
@@ -8052,6 +8057,7 @@
     <string name="settingsCommandStopDescription">Zakończenie aplikacji zamyka tylko to okno, a twój pierwszy oficer i załoga pracują dalej. Zatrzymanie kończy ich pracę do czasu ponownego uruchomienia Infinitary.</string>
     <string name="settingsCommandStopFailed">Twój pierwszy oficer był już zatrzymany.</string>
     <string name="settingsCommandStopTitle">Twój pierwszy oficer pracuje dalej bez tego okna</string>
+    <string name="settingsCommandStopUnwritten">Infinitary nie może poprosić twojego pierwszego oficera o zatrzymanie, więc nadal działa. Sprawdź, czy na tym komputerze jest wolne miejsce na dysku, i spróbuj ponownie.</string>
     <string name="settingsCommandStopping">Zatrzymywanie...</string>
     <string name="settingsCommunityDiscord">Discord</string>
     <string name="settingsCommunityDiscordLine">Dołącz, aby zadawać pytania i zobaczyć, co ludzie tworzą.</string>

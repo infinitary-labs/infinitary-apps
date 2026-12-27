@@ -436,6 +436,7 @@
   "settingsCommandStopDescription": "الإنهاء يغلق هذه النافذة فقط، ويواصل نائب القبطان والطاقم العمل. الإيقاف يوقفهم حتى تبدأ Infinitary من جديد.",
   "settingsCommandStopFailed": "كان نائب القبطان متوقفًا بالفعل.",
   "settingsCommandStopTitle": "يواصل نائب القبطان العمل من دون هذه النافذة",
+  "settingsCommandStopUnwritten": "لم يتمكن Infinitary من أن يطلب من نائب القبطان التوقف، لذلك ما زال يعمل. تأكد من وجود مساحة قرص خالية على هذا الكمبيوتر، ثم حاول مرة أخرى.",
   "settingsCommandStopping": "جارٍ الإيقاف...",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "انضم لطرح الأسئلة ورؤية ما يبنيه الناس.",

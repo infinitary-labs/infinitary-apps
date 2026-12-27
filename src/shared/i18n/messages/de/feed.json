@@ -268,6 +268,8 @@
   },
   "feedSignedOff": "Sein Crewmitglied hat die Antwort abgeschlossen, als du darunter geantwortet hast",
   "feedStarted": "Gestartet",
+  "feedStopUnasked": "Infinitary wurde ohne Aufforderung gestoppt, etwa durch ein anderes Programm oder eine Abmeldung, und ist wieder gestartet.",
+  "feedStopUnaskedHeld": "Infinitary wurde immer wieder ohne Aufforderung gestoppt, etwa durch ein anderes Programm, und blieb daher gestoppt, bis es hier wieder gestartet wurde.",
   "feedStopped": "Gestoppt",
   "feedTagCheckFinished": {
     "plural": "count",

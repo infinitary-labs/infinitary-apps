@@ -1568,6 +1568,7 @@
 "commandNoticeUnreachable" = "El inicio terminó, pero esta ventana no puede conectarse. Comprueba si el software de seguridad permite conexiones locales a Infinitary.";
 "commandNoticeWait" = "Dale tiempo. Esta ventana se conectará automáticamente.";
 "commandNoticeWindowCrashed" = "Tu primer oficial se detuvo sin decir por qué y no se ha vuelto a iniciar. Inícialo aquí para volver a iniciarlo.";
+"commandNoticeWindowHeld" = "Algo en esta computadora detuvo Infinitary demasiadas veces en una hora, así que sigue detenido. Averigua qué lo detiene y luego inícialo aquí para volver a iniciarlo.";
 "commandNoticeWindowNotAnswering" = "Tu primer oficial está en marcha pero no responde. Reinícialo para detenerlo e iniciarlo de nuevo, o espéralo.";
 "commandNoticeWindowRestarting" = "Tu primer oficial se detuvo y se está iniciando de nuevo. Esta ventana lo espera.";
 "commandNoticeWindowStartFailed" = "Tu primer oficial no pudo iniciarse. Inícialo aquí para volver a intentarlo.";
@@ -1629,6 +1630,8 @@
 "commandRegionsRightWords" = "sección, panel, derecha";
 "commandRegionsUp" = "Ir a la parte de la ventana de arriba";
 "commandRegionsUpWords" = "sección, panel, arriba";
+"commandRunUnasked" = "Infinitary se detuvo tras %1$@, una señal de detención que nadie pidió. Se vuelve a iniciar solo, salvo que lo haya detenido esta computadora, como al cerrar sesión.";
+"commandRunUnaskedHeld" = "Infinitary se detuvo tras %1$@, una señal de detención que nadie pidió. Ocurrió demasiadas veces en una hora, así que sigue detenido. Averigua qué envía la señal y luego abre Infinitary para volver a iniciarlo.";
 "commandRunbooksOpenFolder" = "Abrir tu carpeta de manuales";
 "commandRunbooksOpenFolderWords" = "directorio, guía, personalizar";
 "commandSecretsMove" = "Traer secretos de otra herramienta";
@@ -2631,6 +2634,8 @@
 "feedServerReason" = "%1$@ · El servidor dijo: %2$@";
 "feedSignedOff" = "Su tripulante dio por cerrada la respuesta cuando contestaste debajo";
 "feedStarted" = "Iniciada";
+"feedStopUnasked" = "Infinitary se detuvo sin que nadie se lo pidiera, por ejemplo por otro programa o un cierre de sesión, y se ha vuelto a iniciar.";
+"feedStopUnaskedHeld" = "Infinitary se detuvo una y otra vez sin que nadie se lo pidiera, por ejemplo por otro programa, así que siguió detenido hasta que se volvió a iniciar aquí.";
 "feedStopped" = "Detenida";
 "feedUndelivered" = "Mensaje no entregado: %1$@";
 "feedUnsafeDataReaderReported" = "El lector de datos no seguros informó; sus palabras están en su registro.";
@@ -6519,6 +6524,7 @@
 "settingsCommandStopDescription" = "Salir cierra solo esta ventana, y tu primer oficial y tu tripulación siguen trabajando. Detener los detiene hasta que vuelvas a iniciar Infinitary.";
 "settingsCommandStopFailed" = "Tu primer oficial ya se había detenido.";
 "settingsCommandStopTitle" = "Tu primer oficial sigue trabajando sin esta ventana";
+"settingsCommandStopUnwritten" = "Infinitary no pudo pedirle a tu primer oficial que se detuviera, así que sigue funcionando. Comprueba que esta computadora tenga espacio libre en el disco y vuelve a intentarlo.";
 "settingsCommandStopping" = "Deteniendo...";
 "settingsCommunityDiscord" = "Discord";
 "settingsCommunityDiscordLine" = "Únete para hacer preguntas y ver lo que crea la gente.";

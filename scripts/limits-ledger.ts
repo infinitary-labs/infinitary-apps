@@ -731,6 +731,18 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_GIF_DEMO_BYTES: physical("refused in words naming 8 MB; shorten it or make it smaller"),
     MAX_CODES: outside("none needed: the GIF format's own bound"),
   },
+  "src/core/helper/unaskedStop.ts": {
+    // The approved plan for unasked stops: "the third within an hour stays stopped".
+    UNASKED_STOP_LIMIT: {
+      rests: "consent",
+      way: "the first mate's run stays stopped, and its window and `infinitary status` say why; opening Infinitary or Start it here starts it, and the count starts anew",
+    },
+  },
+  "src/core/orchestrator/unaskedStopNotice.ts": {
+    NAMED_MAX: physical(
+      "the notice to the first mate says how many more turns or jobs it left out; each owner still hears of its own",
+    ),
+  },
   "src/core/helper/route.ts": {
     SOCKET_PATH_MAX_BYTES: outside("refused (no-socket); the folder is made under /tmp to fit"),
   },

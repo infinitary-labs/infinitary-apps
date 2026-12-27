@@ -18718,6 +18718,11 @@ ${FRAME_KEYBOARD_SCRIPT}
       repeat: literal(true).optional()
     }).optional(),
     /**
+     * Set on `signal` when it was one stop too many that nobody asked for, so
+     * it stays stopped (docs/run.md, "A stop nobody asked for").
+     */
+    held: literal(true).optional(),
+    /**
      * Set when this window started the program itself (docs/run.md, "The
      * window starts it"): the person never ran a command, so the line speaks
      * of their first mate, and Start it here starts that program again.
@@ -24944,6 +24949,12 @@ ${FRAME_KEYBOARD_SCRIPT}
       changedOn: string().optional()
     }),
     /**
+     * A stop signal nobody asked for ended the first mate's run
+     * (docs/run.md, "A stop nobody asked for"). `held` says it was one too many
+     * within an hour, so the run stayed stopped until someone started it.
+     */
+    object({ type: literal("stop_unasked"), held: boolean() }),
+    /**
      * A server the system had paused was woken by its guard, or ended by it
      * and started again (docs/run.md, "When the system pauses it"), after
      * `silentMs` without a sign of life. `deviceId` and `name` are absent for
@@ -29275,6 +29286,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     "device_scheduler",
     "device_reset_removal",
     "server_silent",
+    "stop_unasked",
     "device_signed_in",
     "device_signed_out",
     "turn_failed"

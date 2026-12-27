@@ -400,6 +400,7 @@
   "settingsCommandStopDescription": "Beenden schließt nur dieses Fenster, dein erster Offizier und deine Crew arbeiten weiter. Stoppen beendet sie, bis du Infinitary wieder startest.",
   "settingsCommandStopFailed": "Dein erster Offizier war bereits gestoppt.",
   "settingsCommandStopTitle": "Dein erster Offizier arbeitet ohne dieses Fenster weiter",
+  "settingsCommandStopUnwritten": "Infinitary konnte deinen ersten Offizier nicht bitten anzuhalten, daher läuft er noch. Prüfe, ob auf diesem Computer Speicherplatz frei ist, und versuche es dann erneut.",
   "settingsCommandStopping": "Wird gestoppt ...",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "Tritt bei, um Fragen zu stellen und zu sehen, was andere bauen.",

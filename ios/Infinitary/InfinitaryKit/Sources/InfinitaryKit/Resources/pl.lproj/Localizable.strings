@@ -1568,6 +1568,7 @@
 "commandNoticeUnreachable" = "Uruchamianie zakończone, ale to okno nie może się połączyć. Sprawdź, czy oprogramowanie zabezpieczające zezwala Infinitary na połączenia lokalne.";
 "commandNoticeWait" = "Daj mu czas. To okno połączy się automatycznie.";
 "commandNoticeWindowCrashed" = "Twój pierwszy oficer zatrzymał się bez podania przyczyny i nie uruchomił się ponownie. Uruchom go tutaj, aby znów działał.";
+"commandNoticeWindowHeld" = "Coś na tym komputerze zatrzymywało Infinitary zbyt często w ciągu godziny, dlatego aplikacja pozostaje zatrzymana. Ustal, co ją zatrzymuje, a potem uruchom ją tutaj ponownie.";
 "commandNoticeWindowNotAnswering" = "Twój pierwszy oficer działa, ale nie odpowiada. Uruchom go ponownie, aby go zatrzymać i uruchomić od nowa, albo poczekaj na niego.";
 "commandNoticeWindowRestarting" = "Twój pierwszy oficer zatrzymał się i uruchamia się ponownie. To okno na niego czeka.";
 "commandNoticeWindowStartFailed" = "Nie udało się uruchomić twojego pierwszego oficera. Uruchom go tutaj, aby spróbować ponownie.";
@@ -1629,6 +1630,8 @@
 "commandRegionsRightWords" = "okienko, panel, w prawo";
 "commandRegionsUp" = "Przejdź do części okna powyżej";
 "commandRegionsUpWords" = "okienko, panel, w górę";
+"commandRunUnasked" = "Aplikacja Infinitary zatrzymała się po %1$@, sygnale zatrzymania, o który nikt nie prosił. Uruchomi się ponownie sama, chyba że zatrzymał ją ten komputer, na przykład przy wylogowaniu.";
+"commandRunUnaskedHeld" = "Aplikacja Infinitary zatrzymała się po %1$@, sygnale zatrzymania, o który nikt nie prosił. W ciągu godziny zdarzyło się to zbyt często, dlatego pozostaje zatrzymana. Ustal, co wysyła sygnał, a potem otwórz Infinitary, aby uruchomić ją ponownie.";
 "commandRunbooksOpenFolder" = "Otwórz swój folder procedur";
 "commandRunbooksOpenFolderWords" = "katalog, folder, wskazówki, dostosuj";
 "commandSecretsMove" = "Przenieś sekrety z innego narzędzia";
@@ -2631,6 +2634,8 @@
 "feedServerReason" = "%1$@ · Odpowiedź serwera: %2$@";
 "feedSignedOff" = "Członek załogi zamknął odpowiedź po twojej odpowiedzi w jej wątku";
 "feedStarted" = "Uruchomione";
+"feedStopUnasked" = "Aplikacja Infinitary została zatrzymana bez takiej prośby, na przykład przez inny program lub wylogowanie, i uruchomiła się ponownie.";
+"feedStopUnaskedHeld" = "Aplikacja Infinitary była wielokrotnie zatrzymywana bez takiej prośby, na przykład przez inny program, dlatego pozostała zatrzymana, aż uruchomiono ją tutaj ponownie.";
 "feedStopped" = "Zatrzymane";
 "feedUndelivered" = "Wiadomość niedostarczona: %1$@";
 "feedUnsafeDataReaderReported" = "Czytnik niebezpiecznych danych złożył raport; jego słowa są w jego dzienniku.";
@@ -6519,6 +6524,7 @@
 "settingsCommandStopDescription" = "Zakończenie aplikacji zamyka tylko to okno, a twój pierwszy oficer i załoga pracują dalej. Zatrzymanie kończy ich pracę do czasu ponownego uruchomienia Infinitary.";
 "settingsCommandStopFailed" = "Twój pierwszy oficer był już zatrzymany.";
 "settingsCommandStopTitle" = "Twój pierwszy oficer pracuje dalej bez tego okna";
+"settingsCommandStopUnwritten" = "Infinitary nie może poprosić twojego pierwszego oficera o zatrzymanie, więc nadal działa. Sprawdź, czy na tym komputerze jest wolne miejsce na dysku, i spróbuj ponownie.";
 "settingsCommandStopping" = "Zatrzymywanie...";
 "settingsCommunityDiscord" = "Discord";
 "settingsCommunityDiscordLine" = "Dołącz, aby zadawać pytania i zobaczyć, co ludzie tworzą.";

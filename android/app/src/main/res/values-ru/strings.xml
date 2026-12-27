@@ -2087,6 +2087,7 @@
     <string name="commandNoticeUnreachable">Запуск завершён, но окно не может подключиться. Проверьте, разрешает ли защитная программа локальные подключения Infinitary.</string>
     <string name="commandNoticeWait">Подождите. Это окно подключится автоматически.</string>
     <string name="commandNoticeWindowCrashed">Ваш старпом остановился без объяснения причин и не запустился снова. Запустите его здесь, чтобы он снова заработал.</string>
+    <string name="commandNoticeWindowHeld">Что-то на этом компьютере слишком часто останавливало Infinitary в течение часа, поэтому приложение остаётся остановленным. Выясните, что его останавливает, а затем запустите его здесь снова.</string>
     <string name="commandNoticeWindowNotAnswering">Ваш старпом работает, но не отвечает. Перезапустите его, чтобы остановить и запустить снова, или подождите.</string>
     <string name="commandNoticeWindowRestarting">Ваш старпом остановился и запускается снова. Это окно ждёт его.</string>
     <string name="commandNoticeWindowStartFailed">Ваш старпом не смог запуститься. Запустите его здесь, чтобы попробовать снова.</string>
@@ -2148,6 +2149,8 @@
     <string name="commandRegionsRightWords">область, панель, вправо</string>
     <string name="commandRegionsUp">Перейти к части окна выше</string>
     <string name="commandRegionsUpWords">область, панель, вверх</string>
+    <string name="commandRunUnasked">Infinitary остановлен по %1$s, сигналу остановки, которого никто не запрашивал. Приложение запустится снова само, если только его не остановил этот компьютер, например при выходе из системы.</string>
+    <string name="commandRunUnaskedHeld">Infinitary остановлен по %1$s, сигналу остановки, которого никто не запрашивал. За час это случилось слишком много раз, поэтому приложение остаётся остановленным. Выясните, что отправляет сигнал, а затем откройте Infinitary, чтобы запустить его снова.</string>
     <string name="commandRunbooksOpenFolder">Открыть папку руководств</string>
     <string name="commandRunbooksOpenFolderWords">каталог, рекомендации, настроить</string>
     <string name="commandSecretsMove">Перенести секреты из другой программы</string>
@@ -3258,6 +3261,8 @@
     </plurals>
     <string name="feedSignedOff">Член экипажа завершил ответ, когда вы ответили под ним</string>
     <string name="feedStarted">Запущена</string>
+    <string name="feedStopUnasked">Infinitary остановлен без запроса, например другой программой или при выходе из системы, и снова запустился.</string>
+    <string name="feedStopUnaskedHeld">Infinitary несколько раз останавливали без запроса, например другая программа, поэтому приложение оставалось остановленным, пока его не запустили здесь снова.</string>
     <string name="feedStopped">Остановлена</string>
     <plurals name="feedTagCheckFinished">
         <item quantity="one">%2$s: %1$s задача проверена на метки.</item>
@@ -8052,6 +8057,7 @@
     <string name="settingsCommandStopDescription">Выход из приложения закрывает только это окно, а старпом и экипаж продолжают работать. «Остановить» завершает их работу до следующего запуска Infinitary.</string>
     <string name="settingsCommandStopFailed">Ваш старпом уже был остановлен.</string>
     <string name="settingsCommandStopTitle">Ваш старпом работает и без этого окна</string>
+    <string name="settingsCommandStopUnwritten">Infinitary не удалось попросить вашего старпома остановиться, поэтому он продолжает работать. Проверьте, есть ли на этом компьютере свободное место на диске, и повторите попытку.</string>
     <string name="settingsCommandStopping">Остановка…</string>
     <string name="settingsCommunityDiscord">Discord</string>
     <string name="settingsCommunityDiscordLine">Присоединяйтесь, чтобы задавать вопросы и видеть, что создают люди.</string>

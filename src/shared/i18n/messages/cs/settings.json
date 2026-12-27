@@ -418,6 +418,7 @@
   "settingsCommandStopDescription": "Ukončení aplikace zavře jen toto okno a váš první důstojník i posádka pracují dál. „Zastavit“ je ukončí, dokud aplikaci Infinitary znovu nespustíte.",
   "settingsCommandStopFailed": "Váš první důstojník už byl zastavený.",
   "settingsCommandStopTitle": "Váš první důstojník pracuje dál i bez tohoto okna",
+  "settingsCommandStopUnwritten": "Infinitary nemohla požádat vašeho prvního důstojníka o zastavení, takže stále běží. Zkontrolujte, zda je na tomto počítači volné místo na disku, a zkuste to znovu.",
   "settingsCommandStopping": "Zastavuje se...",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "Připojte se, ptejte se a podívejte se, co lidé tvoří.",

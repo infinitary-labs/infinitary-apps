@@ -1915,6 +1915,7 @@
     <string name="commandNoticeUnreachable">Der Start ist abgeschlossen, aber dieses Fenster kann keine Verbindung herstellen. Prüfe, ob deine Sicherheitssoftware lokale Verbindungen für Infinitary zulässt.</string>
     <string name="commandNoticeWait">Gib ihm Zeit. Dieses Fenster verbindet sich automatisch.</string>
     <string name="commandNoticeWindowCrashed">Dein erster Offizier hat ohne Angabe von Gründen angehalten und ist nicht wieder gestartet. Starte ihn hier, um ihn wieder zu starten.</string>
+    <string name="commandNoticeWindowHeld">Etwas auf diesem Computer hat Infinitary innerhalb einer Stunde zu oft gestoppt, daher bleibt es gestoppt. Finde heraus, was es stoppt, und starte es dann hier wieder.</string>
     <string name="commandNoticeWindowNotAnswering">Dein erster Offizier läuft, antwortet aber nicht. Starte ihn neu, um ihn anzuhalten und wieder zu starten, oder warte auf ihn.</string>
     <string name="commandNoticeWindowRestarting">Dein erster Offizier hat angehalten und startet neu. Dieses Fenster wartet auf ihn.</string>
     <string name="commandNoticeWindowStartFailed">Dein erster Offizier konnte nicht starten. Starte ihn hier, um es noch einmal zu versuchen.</string>
@@ -1976,6 +1977,8 @@
     <string name="commandRegionsRightWords">Bereich, Panel, rechts</string>
     <string name="commandRegionsUp">Zum Teil des Fensters darüber gehen</string>
     <string name="commandRegionsUpWords">Bereich, Panel, oben, hoch</string>
+    <string name="commandRunUnasked">Infinitary hat nach %1$s gestoppt, einem Stoppsignal ohne Aufforderung. Es startet von selbst wieder, außer dieser Computer hat es gestoppt, etwa bei einer Abmeldung.</string>
+    <string name="commandRunUnaskedHeld">Infinitary hat nach %1$s gestoppt, einem Stoppsignal ohne Aufforderung. Das ist innerhalb einer Stunde zu oft passiert, daher bleibt es gestoppt. Finde heraus, was das Signal sendet, und öffne dann Infinitary, um es wieder zu starten.</string>
     <string name="commandRunbooksOpenFolder">Deinen Leitfäden-Ordner öffnen</string>
     <string name="commandRunbooksOpenFolderWords">Ordner, Verzeichnis, Anleitungen, anpassen</string>
     <string name="commandSecretsMove">Geheimnisse aus einem anderen Werkzeug übernehmen</string>
@@ -3050,6 +3053,8 @@
     </plurals>
     <string name="feedSignedOff">Sein Crewmitglied hat die Antwort abgeschlossen, als du darunter geantwortet hast</string>
     <string name="feedStarted">Gestartet</string>
+    <string name="feedStopUnasked">Infinitary wurde ohne Aufforderung gestoppt, etwa durch ein anderes Programm oder eine Abmeldung, und ist wieder gestartet.</string>
+    <string name="feedStopUnaskedHeld">Infinitary wurde immer wieder ohne Aufforderung gestoppt, etwa durch ein anderes Programm, und blieb daher gestoppt, bis es hier wieder gestartet wurde.</string>
     <string name="feedStopped">Gestoppt</string>
     <plurals name="feedTagCheckFinished">
         <item quantity="one">%2$s: eine Aufgabe auf Tags geprüft.</item>
@@ -7542,6 +7547,7 @@
     <string name="settingsCommandStopDescription">Beenden schließt nur dieses Fenster, dein erster Offizier und deine Crew arbeiten weiter. Stoppen beendet sie, bis du Infinitary wieder startest.</string>
     <string name="settingsCommandStopFailed">Dein erster Offizier war bereits gestoppt.</string>
     <string name="settingsCommandStopTitle">Dein erster Offizier arbeitet ohne dieses Fenster weiter</string>
+    <string name="settingsCommandStopUnwritten">Infinitary konnte deinen ersten Offizier nicht bitten anzuhalten, daher läuft er noch. Prüfe, ob auf diesem Computer Speicherplatz frei ist, und versuche es dann erneut.</string>
     <string name="settingsCommandStopping">Wird gestoppt ...</string>
     <string name="settingsCommunityDiscord">Discord</string>
     <string name="settingsCommunityDiscordLine">Tritt bei, um Fragen zu stellen und zu sehen, was andere bauen.</string>

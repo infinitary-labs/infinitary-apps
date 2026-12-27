@@ -2001,6 +2001,7 @@
     <string name="commandNoticeUnreachable">A inicialização terminou, mas esta janela não consegue se conectar. Confira se o software de segurança permite conexões locais do Infinitary.</string>
     <string name="commandNoticeWait">Aguarde. Esta janela vai se conectar automaticamente.</string>
     <string name="commandNoticeWindowCrashed">Seu imediato parou sem dizer por quê e não iniciou de novo. Inicie-o aqui para iniciá-lo de novo.</string>
+    <string name="commandNoticeWindowHeld">Algo neste computador parou o Infinitary vezes demais em uma hora, então ele continua parado. Descubra o que o para e depois inicie-o aqui para iniciá-lo de novo.</string>
     <string name="commandNoticeWindowNotAnswering">Seu imediato está em execução, mas não responde. Reinicie-o para pará-lo e iniciá-lo de novo, ou espere por ele.</string>
     <string name="commandNoticeWindowRestarting">Seu imediato parou e está iniciando de novo. Esta janela espera por ele.</string>
     <string name="commandNoticeWindowStartFailed">Seu imediato não conseguiu iniciar. Inicie-o aqui para tentar de novo.</string>
@@ -2062,6 +2063,8 @@
     <string name="commandRegionsRightWords">área, painel, direita</string>
     <string name="commandRegionsUp">Ir para a parte da janela acima</string>
     <string name="commandRegionsUpWords">área, painel, acima</string>
+    <string name="commandRunUnasked">O Infinitary parou após %1$s, um sinal de parada que ninguém pediu. Ele inicia de novo sozinho, a menos que este computador o tenha parado, como ao encerrar a sessão.</string>
+    <string name="commandRunUnaskedHeld">O Infinitary parou após %1$s, um sinal de parada que ninguém pediu. Isso aconteceu vezes demais em uma hora, então ele continua parado. Descubra o que envia o sinal e depois abra o Infinitary para iniciá-lo de novo.</string>
     <string name="commandRunbooksOpenFolder">Abrir a sua pasta de manuais</string>
     <string name="commandRunbooksOpenFolderWords">diretório, pasta, orientações, personalizar</string>
     <string name="commandSecretsMove">Trazer segredos de outra ferramenta</string>
@@ -3154,6 +3157,8 @@
     </plurals>
     <string name="feedSignedOff">Seu tripulante encerrou a resposta quando você respondeu abaixo dela</string>
     <string name="feedStarted">Iniciada</string>
+    <string name="feedStopUnasked">O Infinitary foi parado sem que ninguém pedisse, por exemplo por outro programa ou pelo fim da sessão, e iniciou de novo.</string>
+    <string name="feedStopUnaskedHeld">O Infinitary foi parado várias vezes sem que ninguém pedisse, por exemplo por outro programa, então ficou parado até ser iniciado aqui de novo.</string>
     <string name="feedStopped">Parada</string>
     <plurals name="feedTagCheckFinished">
         <item quantity="one">%2$s: uma tarefa verificada quanto a etiquetas.</item>
@@ -7797,6 +7802,7 @@
     <string name="settingsCommandStopDescription">Encerrar fecha só esta janela, e seu imediato e a tripulação continuam trabalhando. Parar os encerra até você iniciar o Infinitary de novo.</string>
     <string name="settingsCommandStopFailed">Seu imediato já tinha parado.</string>
     <string name="settingsCommandStopTitle">Seu imediato continua trabalhando sem esta janela</string>
+    <string name="settingsCommandStopUnwritten">O Infinitary não conseguiu pedir ao seu imediato que parasse, então ele continua em execução. Verifique se este computador tem espaço livre em disco e tente de novo.</string>
     <string name="settingsCommandStopping">Parando...</string>
     <string name="settingsCommunityDiscord">Discord</string>
     <string name="settingsCommunityDiscordLine">Entre para fazer perguntas e ver o que as pessoas criam.</string>

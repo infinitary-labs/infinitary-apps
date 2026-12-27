@@ -4,6 +4,7 @@ import { type HomeLinkConnection, HomeOutOfReachError } from "@core/devices/home
 import type { JoinedHome } from "@core/devices/joinedHome";
 import { STOPPED_RUN_WAIT_MS } from "@core/helper/lock";
 import type { KickOutcome } from "@core/helper/runAgent";
+import { UNASKED_STOP_EXIT } from "@core/helper/unaskedStop";
 import type { HostNotifications, HostPanelCapture, HostPresence } from "@core/host";
 import type { SecretClipboard } from "@core/secrets/clipboard";
 import { AskedInstall } from "@core/update/homeUpdate";
@@ -33,6 +34,7 @@ import { SECRET_COPY_WORDS } from "@shared/secrets";
 import type { UpdateStatus } from "@shared/update";
 import type { WindowKeyReminders } from "@shared/windowAnswer";
 import {
+  type CommandEnd,
   commandNotice,
   entryWaitMs,
   type JoinedRun,
@@ -199,6 +201,14 @@ const KICKED_ENDINGS: ReadonlySet<CommandNotice["ending"]> = new Set([
   "updated",
   "restart",
 ]);
+
+/** Whether the job owes this end a start: those, and a stop signal nobody asked for, never a stop that was asked. */
+function owesStart(end: CommandEnd): boolean {
+  return (
+    KICKED_ENDINGS.has(end.ending) ||
+    (end.ending === "signal" && end.exitCode === UNASKED_STOP_EXIT)
+  );
+}
 
 export class BesideWindow {
   /** The followed look and keys, which the window's size steps and installed keys read. */
@@ -1517,7 +1527,7 @@ export class BesideWindow {
     // to start the run directly before it says the first mate stopped. Once a start comes, the
     // window waits for it to welcome it as for any start; one that never ran says so.
     const kickStarter = beside.starter?.kick;
-    if (notice?.state === "stopped" && kickStarter && KICKED_ENDINGS.has(notice.ending)) {
+    if (notice?.state === "stopped" && kickStarter && owesStart(end)) {
       if (!this.kick) {
         const kick: { result: KickOutcome | null } = { result: null };
         this.kick = kick;
@@ -1585,6 +1595,7 @@ export class BesideWindow {
       JSON.stringify(was?.start) === JSON.stringify(notice?.start) &&
       was?.state === notice?.state &&
       was?.ending === notice?.ending &&
+      was?.held === notice?.held &&
       was?.byWindow === notice?.byWindow &&
       was?.retries === notice?.retries &&
       JSON.stringify(was?.macStartDiagnostic) === JSON.stringify(notice?.macStartDiagnostic)

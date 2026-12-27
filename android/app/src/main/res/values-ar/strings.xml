@@ -2259,6 +2259,7 @@
     <string name="commandNoticeUnreachable">اكتمل بدء التشغيل لكن تعذّر اتصال هذه النافذة. تحقق مما إذا كان برنامج الحماية يسمح بالاتصالات المحلية لتطبيق Infinitary.</string>
     <string name="commandNoticeWait">انتظر قليلاً. ستتصل هذه النافذة تلقائيًا.</string>
     <string name="commandNoticeWindowCrashed">توقف نائب القبطان دون أن يذكر السبب ولم يبدأ من جديد. ابدأه هنا ليبدأ من جديد.</string>
+    <string name="commandNoticeWindowHeld">أوقف شيء ما على هذا الكمبيوتر Infinitary مرات كثيرة خلال ساعة، لذلك بقي متوقفًا. اكتشف ما يوقفه، ثم ابدأه هنا ليبدأ من جديد.</string>
     <string name="commandNoticeWindowNotAnswering">نائب القبطان يعمل لكنه لا يجيب. أعد تشغيله لإيقافه وبدئه من جديد، أو انتظره.</string>
     <string name="commandNoticeWindowRestarting">توقف نائب القبطان ويبدأ من جديد. هذه النافذة تنتظره.</string>
     <string name="commandNoticeWindowStartFailed">تعذّر بدء نائب القبطان. ابدأه هنا لتحاول مرة أخرى.</string>
@@ -2320,6 +2321,8 @@
     <string name="commandRegionsRightWords">جزء, لوحة, يمين</string>
     <string name="commandRegionsUp">الانتقال إلى الجزء العلوي من النافذة</string>
     <string name="commandRegionsUpWords">جزء, لوحة, أعلى</string>
+    <string name="commandRunUnasked">توقف Infinitary بعد %1$s، وهي إشارة إيقاف لم يُسجَّل طلب لها. سيبدأ من جديد تلقائيًا ما لم يوقفه هذا الكمبيوتر، كما عند تسجيل الخروج.</string>
+    <string name="commandRunUnaskedHeld">توقف Infinitary بعد %1$s، وهي إشارة إيقاف لم يُسجَّل طلب لها. تكرر ذلك كثيرًا خلال ساعة، لذلك سيبقى متوقفًا. اكتشف ما يرسل الإشارة، ثم افتح Infinitary ليبدأ من جديد.</string>
     <string name="commandRunbooksOpenFolder">فتح مجلد أدلة التشغيل</string>
     <string name="commandRunbooksOpenFolderWords">مجلد, إرشادات, تخصيص</string>
     <string name="commandSecretsMove">نقل الأسرار من أداة أخرى</string>
@@ -3466,6 +3469,8 @@
     </plurals>
     <string name="feedSignedOff">اختتم فرد الطاقم الإجابة بعد ردّك تحتها</string>
     <string name="feedStarted">بدأت</string>
+    <string name="feedStopUnasked">أُوقف Infinitary دون أن يُطلب منه التوقف، مثلًا بسبب برنامج آخر أو تسجيل خروج، ثم بدأ من جديد.</string>
+    <string name="feedStopUnaskedHeld">تكرر إيقاف Infinitary دون أن يُطلب منه التوقف، مثلًا بسبب برنامج آخر، لذلك بقي متوقفًا حتى بدأ هنا من جديد.</string>
     <string name="feedStopped">توقفت</string>
     <plurals name="feedTagCheckFinished">
         <item quantity="zero">%2$s: فُحصت %1$s مهمة بحثًا عن وسوم.</item>
@@ -8562,6 +8567,7 @@
     <string name="settingsCommandStopDescription">الإنهاء يغلق هذه النافذة فقط، ويواصل نائب القبطان والطاقم العمل. الإيقاف يوقفهم حتى تبدأ Infinitary من جديد.</string>
     <string name="settingsCommandStopFailed">كان نائب القبطان متوقفًا بالفعل.</string>
     <string name="settingsCommandStopTitle">يواصل نائب القبطان العمل من دون هذه النافذة</string>
+    <string name="settingsCommandStopUnwritten">لم يتمكن Infinitary من أن يطلب من نائب القبطان التوقف، لذلك ما زال يعمل. تأكد من وجود مساحة قرص خالية على هذا الكمبيوتر، ثم حاول مرة أخرى.</string>
     <string name="settingsCommandStopping">جارٍ الإيقاف...</string>
     <string name="settingsCommunityDiscord">Discord</string>
     <string name="settingsCommunityDiscordLine">انضم لطرح الأسئلة ورؤية ما يبنيه الناس.</string>

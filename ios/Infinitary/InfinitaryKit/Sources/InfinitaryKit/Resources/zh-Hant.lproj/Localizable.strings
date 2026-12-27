@@ -1568,6 +1568,7 @@
 "commandNoticeUnreachable" = "已完成啟動，但此視窗無法連線。請檢查安全軟體是否允許 Infinitary 在這台電腦上進行本機連線。";
 "commandNoticeWait" = "請稍候。此視窗會自動連線。";
 "commandNoticeWindowCrashed" = "你的大副沒有說明原因就停止了，尚未重新開始。在這裡開始它，即可讓它重新開始。";
+"commandNoticeWindowHeld" = "這台電腦上有程式在一小時內過於頻繁地停止 Infinitary，因此它保持停止。請找出是什麼停止了它，然後在這裡重新開始。";
 "commandNoticeWindowNotAnswering" = "你的大副正在執行，但沒有回應。重新開始它可以停止它並再次開始，或者等它。";
 "commandNoticeWindowRestarting" = "你的大副停止了，正在重新開始。這個視窗在等它。";
 "commandNoticeWindowStartFailed" = "你的大副無法開始。在這裡開始它，再試一次。";
@@ -1629,6 +1630,8 @@
 "commandRegionsRightWords" = "窗格, 面板, 右";
 "commandRegionsUp" = "前往視窗上方的部分";
 "commandRegionsUpWords" = "窗格, 面板, 上";
+"commandRunUnasked" = "Infinitary 收到沒有要求記錄的停止訊號 %1$@ 後停止。它會自行重新開始，除非是這台電腦停止了它，例如登出時。";
+"commandRunUnaskedHeld" = "Infinitary 收到沒有要求記錄的停止訊號 %1$@ 後停止。這在一小時內發生得太頻繁，因此它保持停止。請找出是什麼傳送了該訊號，然後開啟 Infinitary 重新開始。";
 "commandRunbooksOpenFolder" = "開啟你的作業手冊資料夾";
 "commandRunbooksOpenFolderWords" = "目錄, 指引, 自訂";
 "commandSecretsMove" = "從其他工具移入機密";
@@ -2631,6 +2634,8 @@
 "feedServerReason" = "%1$@ · 伺服器說明：%2$@";
 "feedSignedOff" = "船員在你的回覆下結束了這份回答";
 "feedStarted" = "已開始";
+"feedStopUnasked" = "Infinitary 在沒有收到停止要求的情況下被停止，例如被其他程式停止或因登出而停止，現已重新開始。";
+"feedStopUnaskedHeld" = "Infinitary 在沒有收到停止要求的情況下反覆被停止，例如被其他程式停止，因此一直保持停止，直到在這裡重新開始。";
 "feedStopped" = "已停止";
 "feedUndelivered" = "訊息未送達：%1$@";
 "feedUnsafeDataReaderReported" = "不安全資料讀取者已回報；內容在它的紀錄裡。";
@@ -6519,6 +6524,7 @@
 "settingsCommandStopDescription" = "結束只會關閉這個視窗，你的大副和船員會繼續工作。停止會讓他們停下，直到你再次開始 Infinitary。";
 "settingsCommandStopFailed" = "你的大副已經停止了。";
 "settingsCommandStopTitle" = "沒有這個視窗，你的大副也會繼續工作";
+"settingsCommandStopUnwritten" = "Infinitary 無法要求你的大副停止，因此它仍在執行。請檢查這台電腦是否有可用的磁碟空間，然後再試一次。";
 "settingsCommandStopping" = "正在停止…";
 "settingsCommunityDiscord" = "Discord";
 "settingsCommunityDiscordLine" = "加入後可以提問，看看大家在做什麼。";

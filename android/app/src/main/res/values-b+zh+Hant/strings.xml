@@ -1829,6 +1829,7 @@
     <string name="commandNoticeUnreachable">已完成啟動，但此視窗無法連線。請檢查安全軟體是否允許 Infinitary 在這台電腦上進行本機連線。</string>
     <string name="commandNoticeWait">請稍候。此視窗會自動連線。</string>
     <string name="commandNoticeWindowCrashed">你的大副沒有說明原因就停止了，尚未重新開始。在這裡開始它，即可讓它重新開始。</string>
+    <string name="commandNoticeWindowHeld">這台電腦上有程式在一小時內過於頻繁地停止 Infinitary，因此它保持停止。請找出是什麼停止了它，然後在這裡重新開始。</string>
     <string name="commandNoticeWindowNotAnswering">你的大副正在執行，但沒有回應。重新開始它可以停止它並再次開始，或者等它。</string>
     <string name="commandNoticeWindowRestarting">你的大副停止了，正在重新開始。這個視窗在等它。</string>
     <string name="commandNoticeWindowStartFailed">你的大副無法開始。在這裡開始它，再試一次。</string>
@@ -1890,6 +1891,8 @@
     <string name="commandRegionsRightWords">窗格, 面板, 右</string>
     <string name="commandRegionsUp">前往視窗上方的部分</string>
     <string name="commandRegionsUpWords">窗格, 面板, 上</string>
+    <string name="commandRunUnasked">Infinitary 收到沒有要求記錄的停止訊號 %1$s 後停止。它會自行重新開始，除非是這台電腦停止了它，例如登出時。</string>
+    <string name="commandRunUnaskedHeld">Infinitary 收到沒有要求記錄的停止訊號 %1$s 後停止。這在一小時內發生得太頻繁，因此它保持停止。請找出是什麼傳送了該訊號，然後開啟 Infinitary 重新開始。</string>
     <string name="commandRunbooksOpenFolder">開啟你的作業手冊資料夾</string>
     <string name="commandRunbooksOpenFolderWords">目錄, 指引, 自訂</string>
     <string name="commandSecretsMove">從其他工具移入機密</string>
@@ -2946,6 +2949,8 @@
     </plurals>
     <string name="feedSignedOff">船員在你的回覆下結束了這份回答</string>
     <string name="feedStarted">已開始</string>
+    <string name="feedStopUnasked">Infinitary 在沒有收到停止要求的情況下被停止，例如被其他程式停止或因登出而停止，現已重新開始。</string>
+    <string name="feedStopUnaskedHeld">Infinitary 在沒有收到停止要求的情況下反覆被停止，例如被其他程式停止，因此一直保持停止，直到在這裡重新開始。</string>
     <string name="feedStopped">已停止</string>
     <plurals name="feedTagCheckFinished">
         <item quantity="other">%2$s：已檢查 %1$s 個任務的標籤。</item>
@@ -7287,6 +7292,7 @@
     <string name="settingsCommandStopDescription">結束只會關閉這個視窗，你的大副和船員會繼續工作。停止會讓他們停下，直到你再次開始 Infinitary。</string>
     <string name="settingsCommandStopFailed">你的大副已經停止了。</string>
     <string name="settingsCommandStopTitle">沒有這個視窗，你的大副也會繼續工作</string>
+    <string name="settingsCommandStopUnwritten">Infinitary 無法要求你的大副停止，因此它仍在執行。請檢查這台電腦是否有可用的磁碟空間，然後再試一次。</string>
     <string name="settingsCommandStopping">正在停止…</string>
     <string name="settingsCommunityDiscord">Discord</string>
     <string name="settingsCommunityDiscordLine">加入後可以提問，看看大家在做什麼。</string>

@@ -391,6 +391,7 @@
   "settingsCommandStopDescription": "종료하면 이 창만 닫히고 일등항해사와 선원들은 계속 일해요. 중지하면 Infinitary를 다시 시작할 때까지 멈춰요.",
   "settingsCommandStopFailed": "일등항해사는 이미 멈춰 있었어요.",
   "settingsCommandStopTitle": "일등항해사는 이 창 없이도 계속 일해요",
+  "settingsCommandStopUnwritten": "Infinitary가 일등항해사에게 중지를 요청하지 못해서 아직 실행 중이에요. 이 컴퓨터에 디스크 여유 공간이 있는지 확인한 뒤 다시 시도하세요.",
   "settingsCommandStopping": "중지하는 중...",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "참여해서 질문하고 사람들이 만드는 것을 구경하세요.",

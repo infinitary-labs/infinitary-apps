@@ -12,6 +12,7 @@ import type { ComputerDirected } from "@shared/placement";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
 import type { SavedResetResult } from "@shared/savedResets";
+import type { UnaskedStop } from "@shared/unaskedStop";
 import type {
   UsageQuery,
   UsageReporting,
@@ -136,6 +137,8 @@ export type CoreServiceOptions = {
   paused?: boolean;
   /** Called once the saved data is accepted, before anything starts; it may throw to start nothing. */
   accepted?: () => void;
+  /** The stop signal nobody asked for that ended the last run here (docs/run.md, "A stop nobody asked for"). */
+  unaskedStop?: UnaskedStop;
   progress?: (step: import("@shared/startStep").StartStep) => void;
   policy?: ManagedPolicyOwner;
 };

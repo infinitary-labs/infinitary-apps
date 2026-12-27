@@ -183,6 +183,9 @@ export const LEDGER: Ledger = {
       stands("one record", "a task's Runs on keeps null for this Mac, so a selector naming this Mac is turned into the record's null", 2),
       stands("link", "placement chooses the computer a task runs on, never one whose Can take work is off, and waits for one out of reach", 11),
     ],
+    "src/core/orchestrator/unaskedStopNotice.ts": [
+      stands("owns", "a turn on another computer went on when this one's run stopped, so the notice names only the turns that ran here", 1),
+    ],
     "src/core/orchestrator/useOnHold.ts": [
       stands("owns", "a plain account id on a task another computer runs is that computer's own, so its Use on is read where that computer binds it", 1),
     ],

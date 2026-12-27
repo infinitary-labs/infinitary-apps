@@ -1915,6 +1915,7 @@
     <string name="commandNoticeUnreachable">Startup finished, but this window can’t connect. Check whether security software allows Infinitary to connect on this computer.</string>
     <string name="commandNoticeWait">Give it time. This window will connect automatically.</string>
     <string name="commandNoticeWindowCrashed">Your first mate stopped without saying why and has not started again. Start it here to start it again.</string>
+    <string name="commandNoticeWindowHeld">Something on this computer stopped Infinitary too often within an hour, so it stays stopped. Find what stops it, then start it here to start it again.</string>
     <string name="commandNoticeWindowNotAnswering">Your first mate is running but not answering. Restart it to stop it and start it again, or wait for it.</string>
     <string name="commandNoticeWindowRestarting">Your first mate stopped and is starting again. This window waits for it.</string>
     <string name="commandNoticeWindowStartFailed">Your first mate could not start. Start it here to try again.</string>
@@ -1976,6 +1977,8 @@
     <string name="commandRegionsRightWords">pane, panel, right</string>
     <string name="commandRegionsUp">Go to the part of the window above</string>
     <string name="commandRegionsUpWords">pane, panel, up</string>
+    <string name="commandRunUnasked">Infinitary stopped after %1$s, a stop signal it has no request for. It starts again by itself unless this computer stopped it, as at a log out.</string>
+    <string name="commandRunUnaskedHeld">Infinitary stopped after %1$s, a stop signal it has no request for. That happened too often within an hour, so it stays stopped. Find what sends the signal, then open Infinitary to start it again.</string>
     <string name="commandRunbooksOpenFolder">Open your runbooks folder</string>
     <string name="commandRunbooksOpenFolderWords">directory, guidance, customize</string>
     <string name="commandSecretsMove">Move secrets from another tool</string>
@@ -3050,6 +3053,8 @@
     </plurals>
     <string name="feedSignedOff">Its crewmate signed the answer off under your reply</string>
     <string name="feedStarted">Started</string>
+    <string name="feedStopUnasked">Infinitary was stopped without being asked to stop, such as by another program or a log out, and has started again.</string>
+    <string name="feedStopUnaskedHeld">Infinitary kept being stopped without being asked to stop, such as by another program, so it stayed stopped until it was started here again.</string>
     <string name="feedStopped">Stopped</string>
     <plurals name="feedTagCheckFinished">
         <item quantity="one">%2$s: checked one task for tags.</item>
@@ -7542,6 +7547,7 @@
     <string name="settingsCommandStopDescription">Quitting closes only this window, and your first mate and crew carry on. Stop ends them until you start Infinitary again.</string>
     <string name="settingsCommandStopFailed">Your first mate had already stopped.</string>
     <string name="settingsCommandStopTitle">Your first mate keeps working without this window</string>
+    <string name="settingsCommandStopUnwritten">Infinitary could not ask your first mate to stop, so it still runs. Check that this computer has free disk space, then try again.</string>
     <string name="settingsCommandStopping">Stopping...</string>
     <string name="settingsCommunityDiscord">Discord</string>
     <string name="settingsCommunityDiscordLine">Join to ask questions and see what people build.</string>

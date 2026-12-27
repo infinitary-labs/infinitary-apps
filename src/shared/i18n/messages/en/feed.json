@@ -268,6 +268,8 @@
   },
   "feedSignedOff": "Its crewmate signed the answer off under your reply",
   "feedStarted": "Started",
+  "feedStopUnasked": "Infinitary was stopped without being asked to stop, such as by another program or a log out, and has started again.",
+  "feedStopUnaskedHeld": "Infinitary kept being stopped without being asked to stop, such as by another program, so it stayed stopped until it was started here again.",
   "feedStopped": "Stopped",
   "feedTagCheckFinished": {
     "plural": "count",

@@ -261,6 +261,8 @@
   },
   "feedSignedOff": "Thủy thủ đã khép lại câu trả lời sau khi bạn trả lời bên dưới",
   "feedStarted": "Đã khởi chạy",
+  "feedStopUnasked": "Infinitary đã bị dừng dù không có yêu cầu, chẳng hạn do chương trình khác hoặc do đăng xuất, và đã khởi chạy lại.",
+  "feedStopUnaskedHeld": "Infinitary liên tục bị dừng dù không có yêu cầu, chẳng hạn do chương trình khác, nên đã dừng cho đến khi được khởi chạy lại tại đây.",
   "feedStopped": "Đã dừng",
   "feedTagCheckFinished": {
     "plural": "count",

@@ -157,7 +157,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       startHere: () => invoke("inf:app:start-here"),
       startDetails: (action) => invoke("inf:app:start-details", action),
       restartCommand: () => invoke("inf:app:restart-command"),
-      stopCommand: () => invoke("inf:app:stop-command"),
+      stopCommand: () =>
+        readableRequest("inf:app:stop-command", () => invoke("inf:app:stop-command")),
       quit: () => invoke("inf:app:quit"),
       resetScope: () => invoke("inf:app:reset-scope"),
       reset: () => invoke("inf:app:reset"),

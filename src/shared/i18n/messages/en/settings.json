@@ -400,6 +400,7 @@
   "settingsCommandStopDescription": "Quitting closes only this window, and your first mate and crew carry on. Stop ends them until you start Infinitary again.",
   "settingsCommandStopFailed": "Your first mate had already stopped.",
   "settingsCommandStopTitle": "Your first mate keeps working without this window",
+  "settingsCommandStopUnwritten": "Infinitary could not ask your first mate to stop, so it still runs. Check that this computer has free disk space, then try again.",
   "settingsCommandStopping": "Stopping...",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "Join to ask questions and see what people build.",

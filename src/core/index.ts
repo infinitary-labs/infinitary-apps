@@ -1,6 +1,7 @@
 import { customHomeDefinition } from "@shared/customApiFile";
 import { said, saidLine } from "@shared/i18n/said";
 import { remoteAllowed } from "@shared/remoteAccess";
+import type { UnaskedStop } from "@shared/unaskedStop";
 import { askedFromAView, askingViewHas } from "./askedFromAView";
 import type { CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
@@ -90,6 +91,11 @@ export type CoreOptions = {
    * one already stopping throws, so the core starts nothing.
    */
   accepted?: () => void;
+  /**
+   * The stop signal nobody asked for that ended the last run on this folder
+   * (docs/run.md, "A stop nobody asked for"): the first mate hears of it once.
+   */
+  unaskedStop?: UnaskedStop;
   progress?: (step: import("@shared/startStep").StartStep) => void;
   /**
    * This computer's own work service a move put beside the first mate
@@ -218,6 +224,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ...(paused ? { paused } : {}),
     ...(options.progress ? { progress: options.progress } : {}),
     ...(options.accepted ? { accepted: options.accepted } : {}),
+    ...(options.unaskedStop ? { unaskedStop: options.unaskedStop } : {}),
   }).catch((caught: unknown) => {
     letCleanupsRun();
     throw caught;

@@ -1568,6 +1568,7 @@
 "commandNoticeUnreachable" = "起動は完了しましたが、このウインドウから接続できません。セキュリティソフトで Infinitary のローカル接続が許可されているか確認してください。";
 "commandNoticeWait" = "そのままお待ちください。このウインドウが自動的に接続します。";
 "commandNoticeWindowCrashed" = "一等航海士が理由を告げずに停止し、まだ開始していません。ここで開始すると、もう一度開始します。";
+"commandNoticeWindowHeld" = "このコンピュータの何かが 1 時間以内に Infinitary を何度も停止させたため、停止したままになっています。原因を確かめてから、ここで開始してください。";
 "commandNoticeWindowNotAnswering" = "一等航海士は動いていますが応答しません。もう一度開始すると、停止してから開始し直します。または応答を待ちます。";
 "commandNoticeWindowRestarting" = "一等航海士が停止し、もう一度開始しています。このウインドウは開始を待っています。";
 "commandNoticeWindowStartFailed" = "一等航海士を開始できませんでした。ここで開始して、もう一度お試しください。";
@@ -1629,6 +1630,8 @@
 "commandRegionsRightWords" = "ペイン, パネル, 右";
 "commandRegionsUp" = "ウインドウの上の部分へ移動";
 "commandRegionsUpWords" = "ペイン, パネル, 上";
+"commandRunUnasked" = "Infinitary は、依頼の記録がない停止シグナル %1$@ で停止しました。ログアウトなどでこのコンピュータが停止させた場合を除き、自動的にもう一度開始します。";
+"commandRunUnaskedHeld" = "Infinitary は、依頼の記録がない停止シグナル %1$@ で停止しました。1 時間以内に何度も起きたため、停止したままになります。シグナルの送信元を確かめてから、Infinitary を開いてもう一度開始してください。";
 "commandRunbooksOpenFolder" = "ランブックのフォルダを開く";
 "commandRunbooksOpenFolderWords" = "ディレクトリ, 手引き, カスタマイズ";
 "commandSecretsMove" = "別のツールからシークレットを移す";
@@ -2631,6 +2634,8 @@
 "feedServerReason" = "%1$@ · サーバーの説明：%2$@";
 "feedSignedOff" = "あなたの返信を受けて、担当の乗組員が回答を締めくくりました";
 "feedStarted" = "開始";
+"feedStopUnasked" = "Infinitary は、ほかのプログラムやログアウトなどにより、依頼なしに停止しましたが、もう一度開始しました。";
+"feedStopUnaskedHeld" = "Infinitary は、ほかのプログラムなどにより、依頼なしに繰り返し停止したため、ここでもう一度開始されるまで停止していました。";
 "feedStopped" = "停止";
 "feedUndelivered" = "メッセージ未送達：%1$@";
 "feedUnsafeDataReaderReported" = "安全でないデータの読み手が報告しました。その内容は記録にあります。";
@@ -6519,6 +6524,7 @@
 "settingsCommandStopDescription" = "終了するとこのウインドウだけが閉じ、一等航海士と乗組員は作業を続けます。停止すると、Infinitary をもう一度開始するまで両方が止まります。";
 "settingsCommandStopFailed" = "一等航海士はすでに停止していました。";
 "settingsCommandStopTitle" = "一等航海士はこのウインドウがなくても作業を続けます";
+"settingsCommandStopUnwritten" = "Infinitary は一等航海士に停止を依頼できなかったため、一等航海士はまだ動いています。このコンピュータのディスクに空きがあることを確認して、もう一度お試しください。";
 "settingsCommandStopping" = "停止中...";
 "settingsCommunityDiscord" = "Discord";
 "settingsCommunityDiscordLine" = "参加して質問したり、みんなが作っているものを見たりできます。";

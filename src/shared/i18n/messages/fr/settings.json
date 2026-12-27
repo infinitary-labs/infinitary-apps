@@ -409,6 +409,7 @@
   "settingsCommandStopDescription": "Quitter ferme seulement cette fenêtre, et votre second et l’équipage poursuivent leur travail. Arrêter les arrête jusqu’à ce que vous redémarriez Infinitary.",
   "settingsCommandStopFailed": "Votre second était déjà arrêté.",
   "settingsCommandStopTitle": "Votre second continue de travailler sans cette fenêtre",
+  "settingsCommandStopUnwritten": "Infinitary n’a pas pu demander à votre second de s’arrêter, il fonctionne donc toujours. Vérifiez qu’il reste de l’espace disque sur cet ordinateur, puis réessayez.",
   "settingsCommandStopping": "Arrêt en cours...",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "Rejoignez le serveur pour poser des questions et voir ce que les gens construisent.",

@@ -409,6 +409,7 @@
   "settingsCommandStopDescription": "Salir cierra solo esta ventana, y tu primer oficial y tu tripulación siguen trabajando. Detener los detiene hasta que vuelvas a iniciar Infinitary.",
   "settingsCommandStopFailed": "Tu primer oficial ya se había detenido.",
   "settingsCommandStopTitle": "Tu primer oficial sigue trabajando sin esta ventana",
+  "settingsCommandStopUnwritten": "Infinitary no pudo pedirle a tu primer oficial que se detuviera, así que sigue funcionando. Comprueba que esta computadora tenga espacio libre en el disco y vuelve a intentarlo.",
   "settingsCommandStopping": "Deteniendo...",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "Únete para hacer preguntas y ver lo que crea la gente.",

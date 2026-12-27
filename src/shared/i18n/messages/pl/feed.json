@@ -282,6 +282,8 @@
   },
   "feedSignedOff": "Członek załogi zamknął odpowiedź po twojej odpowiedzi w jej wątku",
   "feedStarted": "Uruchomione",
+  "feedStopUnasked": "Aplikacja Infinitary została zatrzymana bez takiej prośby, na przykład przez inny program lub wylogowanie, i uruchomiła się ponownie.",
+  "feedStopUnaskedHeld": "Aplikacja Infinitary była wielokrotnie zatrzymywana bez takiej prośby, na przykład przez inny program, dlatego pozostała zatrzymana, aż uruchomiono ją tutaj ponownie.",
   "feedStopped": "Zatrzymane",
   "feedTagCheckFinished": {
     "plural": "count",

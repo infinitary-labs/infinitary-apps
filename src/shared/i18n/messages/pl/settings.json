@@ -418,6 +418,7 @@
   "settingsCommandStopDescription": "Zakończenie aplikacji zamyka tylko to okno, a twój pierwszy oficer i załoga pracują dalej. Zatrzymanie kończy ich pracę do czasu ponownego uruchomienia Infinitary.",
   "settingsCommandStopFailed": "Twój pierwszy oficer był już zatrzymany.",
   "settingsCommandStopTitle": "Twój pierwszy oficer pracuje dalej bez tego okna",
+  "settingsCommandStopUnwritten": "Infinitary nie może poprosić twojego pierwszego oficera o zatrzymanie, więc nadal działa. Sprawdź, czy na tym komputerze jest wolne miejsce na dysku, i spróbuj ponownie.",
   "settingsCommandStopping": "Zatrzymywanie...",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "Dołącz, aby zadawać pytania i zobaczyć, co ludzie tworzą.",

@@ -275,6 +275,8 @@
   },
   "feedSignedOff": "Son équipier a clos la réponse quand vous y avez répondu",
   "feedStarted": "Démarrée",
+  "feedStopUnasked": "Infinitary a été arrêté sans qu’on le lui demande, par exemple par un autre programme ou une fermeture de session, et a redémarré.",
+  "feedStopUnaskedHeld": "Infinitary a été arrêté à plusieurs reprises sans qu’on le lui demande, par exemple par un autre programme, il est donc resté arrêté jusqu’à son redémarrage ici.",
   "feedStopped": "Arrêtée",
   "feedTagCheckFinished": {
     "plural": "count",

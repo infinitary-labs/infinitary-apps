@@ -2087,6 +2087,7 @@
     <string name="commandNoticeUnreachable">Spouštění skončilo, ale toto okno se nemůže připojit. Zkontrolujte, zda bezpečnostní software na tomto počítači povoluje aplikaci Infinitary navázat spojení.</string>
     <string name="commandNoticeWait">Ještě chvíli počkejte. Toto okno se připojí automaticky.</string>
     <string name="commandNoticeWindowCrashed">Váš první důstojník se bez udání důvodu zastavil a znovu se nespustil. Spusťte ho znovu tady.</string>
+    <string name="commandNoticeWindowHeld">Něco na tomto počítači zastavilo Infinitary během hodiny příliš často, proto aplikace zůstává zastavená. Zjistěte, co ji zastavuje, a pak ji tady znovu spusťte.</string>
     <string name="commandNoticeWindowNotAnswering">Váš první důstojník běží, ale neodpovídá. Restartujte ho, tím se zastaví a znovu spustí, nebo na něj počkejte.</string>
     <string name="commandNoticeWindowRestarting">Váš první důstojník se zastavil a znovu se spouští. Toto okno na něj čeká.</string>
     <string name="commandNoticeWindowStartFailed">Váš první důstojník se nemohl spustit. Spusťte ho tady a zkuste to znovu.</string>
@@ -2148,6 +2149,8 @@
     <string name="commandRegionsRightWords">podokno, panel, doprava</string>
     <string name="commandRegionsUp">Přejít na část okna výše</string>
     <string name="commandRegionsUpWords">podokno, panel, nahoru</string>
+    <string name="commandRunUnasked">Infinitary se zastavila po %1$s, signálu k zastavení, o který nebyla požádána. Sama se znovu spustí, pokud ji nezastavil tento počítač, například při odhlášení.</string>
+    <string name="commandRunUnaskedHeld">Infinitary se zastavila po %1$s, signálu k zastavení, o který nebyla požádána. Během hodiny se to stalo příliš často, proto zůstává zastavená. Zjistěte, co signál posílá, a pak Infinitary otevřete, aby se znovu spustila.</string>
     <string name="commandRunbooksOpenFolder">Otevřít složku s vašimi postupy</string>
     <string name="commandRunbooksOpenFolderWords">adresář, pokyny, přizpůsobit</string>
     <string name="commandSecretsMove">Přenést tajné údaje z jiného nástroje</string>
@@ -3258,6 +3261,8 @@
     </plurals>
     <string name="feedSignedOff">Člen posádky odpověď potvrdil pod vaší odpovědí</string>
     <string name="feedStarted">Spuštěno</string>
+    <string name="feedStopUnasked">Infinitary byla zastavena, aniž by o to byla požádána, například jiným programem nebo odhlášením, a znovu se spustila.</string>
+    <string name="feedStopUnaskedHeld">Infinitary byla opakovaně zastavována, aniž by o to byla požádána, například jiným programem, proto zůstala zastavená, dokud tu nebyla znovu spuštěna.</string>
     <string name="feedStopped">Zastaveno</string>
     <plurals name="feedTagCheckFinished">
         <item quantity="one">%2$s: zkontrolovány štítky u jednoho úkolu.</item>
@@ -8052,6 +8057,7 @@
     <string name="settingsCommandStopDescription">Ukončení aplikace zavře jen toto okno a váš první důstojník i posádka pracují dál. „Zastavit“ je ukončí, dokud aplikaci Infinitary znovu nespustíte.</string>
     <string name="settingsCommandStopFailed">Váš první důstojník už byl zastavený.</string>
     <string name="settingsCommandStopTitle">Váš první důstojník pracuje dál i bez tohoto okna</string>
+    <string name="settingsCommandStopUnwritten">Infinitary nemohla požádat vašeho prvního důstojníka o zastavení, takže stále běží. Zkontrolujte, zda je na tomto počítači volné místo na disku, a zkuste to znovu.</string>
     <string name="settingsCommandStopping">Zastavuje se...</string>
     <string name="settingsCommunityDiscord">Discord</string>
     <string name="settingsCommunityDiscordLine">Připojte se, ptejte se a podívejte se, co lidé tvoří.</string>

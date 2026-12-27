@@ -418,6 +418,7 @@
   "settingsCommandStopDescription": "Выход из приложения закрывает только это окно, а старпом и экипаж продолжают работать. «Остановить» завершает их работу до следующего запуска Infinitary.",
   "settingsCommandStopFailed": "Ваш старпом уже был остановлен.",
   "settingsCommandStopTitle": "Ваш старпом работает и без этого окна",
+  "settingsCommandStopUnwritten": "Infinitary не удалось попросить вашего старпома остановиться, поэтому он продолжает работать. Проверьте, есть ли на этом компьютере свободное место на диске, и повторите попытку.",
   "settingsCommandStopping": "Остановка…",
   "settingsCommunityDiscord": "Discord",
   "settingsCommunityDiscordLine": "Присоединяйтесь, чтобы задавать вопросы и видеть, что создают люди.",

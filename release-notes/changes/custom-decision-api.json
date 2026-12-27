@@ -1,0 +1,18 @@
+{
+  "entries": [
+    {
+      "id": "custom-decision-api",
+      "kind": "feature",
+      "title": "Connect a custom decision API",
+      "body": "Add a System One endpoint in Decisions or in your connection file. Set request headers and token prices, then approve the connection and let Decisions send a test question. These models stay out of the chat model list.",
+      "area": "settings",
+      "picture": {
+        "dark": "custom-decision-api-dark.webp",
+        "light": "custom-decision-api-light.webp",
+        "alt": "The Decisions consent dialog for Support triage with its destination and input and output prices"
+      },
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": { "origin": "change" }
+    }
+  ]
+}

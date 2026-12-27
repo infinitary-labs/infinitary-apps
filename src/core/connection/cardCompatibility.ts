@@ -1088,8 +1088,10 @@ export const DECISION_GEMINI = contractChange("gemini-decision-model");
 export const DECISION_LAST_USE = contractChange("decision-last-use");
 /** Every decision provider, ready or locked, with its model count (`decision-catalog.md`). */
 export const DECISION_CATALOG = contractChange("decision-catalog");
+const CUSTOM_DECISIONS = contractChange("custom-decision-providers");
 /** The answers that carry the Decisions view, which an older view reads strictly. */
 const DECISIONS_CHANNELS = new Set([
+  "inf:decisions:custom",
   "inf:settings:decisions",
   "inf:settings:decisions:set",
   "inf:decisions:key:set",
@@ -1104,9 +1106,21 @@ export function decisionsFor(
   changes: readonly string[] | null | undefined,
 ): unknown {
   if (!DECISIONS_CHANNELS.has(channel)) return value;
-  const listed = listsChange(changes, DECISION_CATALOG)
-    ? (value as DecisionsView)
-    : decisionsViewBeforeCatalog(value as DecisionsView);
+  let view = value as DecisionsView;
+  if (view.customConnections && !listsChange(changes, CUSTOM_DECISIONS)) {
+    const { customConnections, ...older } = view;
+    const custom = new Set(customConnections.map((row) => row.provider));
+    view = {
+      ...older,
+      ...(older.providers
+        ? { providers: older.providers.filter((row) => !custom.has(row.provider)) }
+        : {}),
+      ...(older.catalog
+        ? { catalog: older.catalog.filter((row) => !custom.has(row.provider)) }
+        : {}),
+    };
+  }
+  const listed = listsChange(changes, DECISION_CATALOG) ? view : decisionsViewBeforeCatalog(view);
   const gemini = listsChange(changes, DECISION_GEMINI) ? listed : decisionsViewBeforeGemini(listed);
   const known = listsChange(changes, DECISION_LAST_USE)
     ? gemini

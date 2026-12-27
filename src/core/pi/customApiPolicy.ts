@@ -147,7 +147,7 @@ export function normalizeCustomApiBase(
   }
   url.pathname = url.pathname.replace(/\/+$/, "");
   const baseUrl = url.toString().replace(/\/$/, "");
-  const suffix = /\/(?:chat\/completions|responses|models)$/i;
+  const suffix = /\/(?:chat\/completions|responses|models|systemone)$/i;
   if (suffix.test(baseUrl)) {
     throw new CustomApiError("address", undefined, baseUrl.replace(suffix, ""));
   }

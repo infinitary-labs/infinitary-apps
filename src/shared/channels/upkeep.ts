@@ -6,6 +6,7 @@ import {
   adminResultSchema,
   adminSourceSchema,
 } from "../adminStep";
+import { customDecisionActionSchema } from "../customDecisionApi";
 import { decisionModelIdSchema, decisionsSettingsSchema, decisionsViewSchema } from "../decisions";
 import { decisionUseRequestSchema } from "../decisionUses";
 import { homeUpdateSchema } from "../homeUpdate";
@@ -67,6 +68,13 @@ export const upkeepChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([decisionsSettingsSchema]),
+    response: decisionsViewSchema,
+  },
+  "inf:decisions:custom": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([customDecisionActionSchema]),
     response: decisionsViewSchema,
   },
   "inf:decisions:key:set": {

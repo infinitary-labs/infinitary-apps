@@ -38,6 +38,7 @@ import type { CardLinkInput } from "./cardLinks/cardLinkInput";
 import type { CardLinks } from "./cardLinks/cardLinks";
 import type { ComputerPort } from "./computers/computers";
 import type { HomeSource } from "./connection/connection";
+import type { CustomDecisionConnections } from "./decisions/customDecisionConnections";
 import type { DecisionModels } from "./decisions/decisionModel";
 import type { EventScreenOffer } from "./decisions/eventScreenOffer";
 import type { startCorrections } from "./decisions/startCorrections";
@@ -202,6 +203,7 @@ export type CoreServices = {
    * question, and Settings reads and writes its one row through it.
    */
   decisions: DecisionModels;
+  customDecisions: CustomDecisionConnections;
   /** The event screen's offer card, withdrawn once Settings turns the screen on (docs/automation.md, "Offering the screen"). */
   eventScreenOffer?: Pick<EventScreenOffer, "turnedOn">;
   /** The install's model-slot record behind Settings -> Subscriptions. */

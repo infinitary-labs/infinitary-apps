@@ -981,6 +981,9 @@ export function SubscriptionsTab() {
                     rowAt("", "answerer"),
                   )
                 }
+                onCustomDecision={(action) =>
+                  decisionSave.save(() => window.infinitary.models.customDecision(action))
+                }
                 onSetDecisionKey={(id, key) =>
                   decisionSave.save(
                     () => window.infinitary.models.setDecisionKey(id, key),

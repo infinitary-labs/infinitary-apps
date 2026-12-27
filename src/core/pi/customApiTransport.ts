@@ -86,8 +86,15 @@ export const CUSTOM_API_TURN_LIMITS: CustomApiReplyLimits = {
  * `model/info` is LiteLLM's model info, read only for the sizes its model list
  * leaves out (`listCustomApiModels`); like the list, it is a bounded GET.
  */
-type Operation = "models" | "model/info" | "chat/completions" | "responses" | "messages";
-const LISTINGS: readonly Operation[] = ["models", "model/info"];
+const OPERATIONS = {
+  models: "get-json",
+  "model/info": "get-json",
+  "chat/completions": "post-stream",
+  responses: "post-stream",
+  messages: "post-stream",
+  systemone: "post-json",
+} as const;
+type Operation = keyof typeof OPERATIONS;
 /** Anthropic's documented API version; the Messages request carries it, never the connection. */
 const ANTHROPIC_VERSION = "2023-06-01";
 export type CustomApiHeader = Readonly<{ name: string; value: string; secret: boolean }>;
@@ -231,12 +238,10 @@ export function createCustomApiTransport(
     requestKey = key,
   ): Promise<Response> {
     if (closed) throw new CustomApiError("closed");
-    if (
-      !["models", "model/info", "chat/completions", "responses", "messages"].includes(operation)
-    ) {
-      throw new CustomApiError("address");
-    }
-    const listing = LISTINGS.includes(operation);
+    if (!Object.hasOwn(OPERATIONS, operation)) throw new CustomApiError("address");
+    const format = OPERATIONS[operation];
+    const listing = format === "get-json";
+    const contentType = format === "post-stream" ? "text/event-stream" : "application/json";
     if (listing !== (body === undefined)) throw new CustomApiError("malformed");
     if (
       body !== undefined &&
@@ -247,7 +252,11 @@ export function createCustomApiTransport(
       throw new CustomApiError("context-limit");
     }
     if (signal?.aborted) throw new CustomApiError("cancelled");
-    const limits = listing ? LIST_LIMITS : generation;
+    const limits = listing
+      ? LIST_LIMITS
+      : format === "post-json"
+        ? CUSTOM_API_CHECK_LIMITS
+        : generation;
     const releaseToken = requestKey === undefined ? undefined : token?.retain(requestKey);
 
     // Bounds start before DNS; cancellation/close also cuts off pending lookup.
@@ -324,7 +333,7 @@ export function createCustomApiTransport(
               ...(opencodeSession && session && !listing
                 ? { [OPENCODE_SESSION_HEADER]: session }
                 : {}),
-              Accept: listing ? "application/json" : "text/event-stream",
+              Accept: contentType,
               ...(options.anthropic
                 ? {
                     "anthropic-version": ANTHROPIC_VERSION,
@@ -380,7 +389,7 @@ export function createCustomApiTransport(
               return;
             }
             const type = reply.headers["content-type"]?.split(";", 1)[0]?.trim().toLowerCase();
-            if (type !== (listing ? "application/json" : "text/event-stream")) {
+            if (type !== contentType) {
               fail(new CustomApiError("malformed"));
               reply.destroy();
               return;

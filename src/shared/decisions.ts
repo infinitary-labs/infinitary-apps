@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customDecisionConnectionSchema } from "./customDecisionApi";
 import {
   DECISION_FIRST_APPROVAL_VERSION,
   type DecisionUseId,
@@ -418,6 +419,7 @@ export const decisionOfferingSchema = z.strictObject({
   /** Its maker, as the catalog names it. */
   vendor: z.string(),
   inputPrice: z.number(),
+  outputPrice: z.number().optional(),
   /**
    * Its test question was refused on this home (`decision-checks.md`), and no
    * later one passed; absent on an older home.
@@ -492,15 +494,20 @@ export function providerDecisionConsent(
   const words = {
     model: model.name,
     vendor: model.vendor,
-    provider: decisionProviderName(provider),
+    provider: model.outputPrice === undefined ? decisionProviderName(provider) : model.vendor,
     price: decisionPrice(model.inputPrice),
   };
   return [
     m.settingsDecisionsProviderShared(words),
     m.settingsDecisionsProviderChoice(),
-    catalogEntry(provider)?.tier === "subscription"
-      ? m.settingsDecisionsProviderCostAllowance(words)
-      : m.settingsDecisionsProviderCostAccount(words),
+    model.outputPrice !== undefined
+      ? m.settingsDecisionsCustomEstimatedCost({
+          inputPrice: words.price,
+          outputPrice: decisionPrice(model.outputPrice),
+        })
+      : catalogEntry(provider)?.tier === "subscription"
+        ? m.settingsDecisionsProviderCostAllowance(words)
+        : m.settingsDecisionsProviderCostAccount(words),
   ];
 }
 
@@ -601,6 +608,7 @@ export type DecisionCatalogEntry = z.infer<typeof decisionCatalogEntrySchema>;
 /** The Decisions group's derived availability and last answer, never credentials. */
 export const decisionsViewSchema = z.strictObject({
   settings: decisionsSettingsSchema,
+  customConnections: z.array(customDecisionConnectionSchema).optional(),
   /**
    * The first approval screen's version, which an older view writes when it
    * turns Jev or OpenRouter on: it never approves a newer screen by echoing

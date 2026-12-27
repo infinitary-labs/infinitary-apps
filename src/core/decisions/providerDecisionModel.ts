@@ -27,11 +27,23 @@ export class ProviderDecisionModel implements DecisionModel {
     private readonly options: {
       provider: string;
       model: string;
-      selectAccount: (taskId: string) => string | undefined | Promise<string | undefined>;
-      runtimeFor: (accountId: string) => Promise<ModelRuntime>;
-      onUnauthorized?: (accountId: string) => Promise<unknown>;
-      baseUrl?: string;
-    },
+    } & (
+      | {
+          connect?: "account";
+          selectAccount: (taskId: string) => string | undefined | Promise<string | undefined>;
+          runtimeFor: (accountId: string) => Promise<ModelRuntime>;
+          onUnauthorized?: (accountId: string) => Promise<unknown>;
+          baseUrl?: string;
+        }
+      | {
+          connect: "custom";
+          classify: (
+            context: Parameters<ModelRuntime["classify"]>[1],
+            signal: AbortSignal,
+            timeoutMs: number,
+          ) => ReturnType<typeof classifyWithProvider>;
+        }
+    ),
   ) {
     this.id = options.provider;
     this.pick = `${options.provider}/${options.model}`;
@@ -87,26 +99,34 @@ export class ProviderDecisionModel implements DecisionModel {
       bound.addEventListener("abort", stop, { once: true });
     });
     const work = async (): Promise<DecisionRun> => {
-      const selecting = this.options.selectAccount(caller.taskId ?? caller.purpose);
-      const accountId = selecting instanceof Promise ? await selecting : selecting;
-      if (bound.aborted) return fail(stopReason());
-      if (!accountId) return fail("no-account");
-      const runtime = await this.options.runtimeFor(accountId);
-      if (bound.aborted) return fail(stopReason());
-      const call = await classifyWithProvider(
-        runtime,
-        provider,
-        this.options.model,
-        {
-          state: Object.fromEntries(
-            Object.entries(state.facts).filter(([, value]) => value !== null && value !== ""),
-          ),
-          questions: served,
-        },
-        bound,
-        DECIDE_TIMEOUT_MS,
-        this.options.baseUrl,
-      );
+      const options = this.options;
+      const context = {
+        state: Object.fromEntries(
+          Object.entries(state.facts).filter(([, value]) => value !== null && value !== ""),
+        ),
+        questions: served,
+      };
+      let call: Awaited<ReturnType<typeof classifyWithProvider>>;
+      let accountId: string | undefined;
+      if (options.connect === "custom") {
+        call = await options.classify(context, bound, DECIDE_TIMEOUT_MS);
+      } else {
+        const selecting = options.selectAccount(caller.taskId ?? caller.purpose);
+        accountId = selecting instanceof Promise ? await selecting : selecting;
+        if (bound.aborted) return fail(stopReason());
+        if (!accountId) return fail("no-account");
+        const runtime = await options.runtimeFor(accountId);
+        if (bound.aborted) return fail(stopReason());
+        call = await classifyWithProvider(
+          runtime,
+          provider,
+          options.model,
+          context,
+          bound,
+          DECIDE_TIMEOUT_MS,
+          options.baseUrl,
+        );
+      }
       if (!call) return fail("no-model");
       const { result, status, oversized, served: answeredBy } = call;
       // Recorded under the model the reply says answered (an alias such as
@@ -125,8 +145,8 @@ export class ProviderDecisionModel implements DecisionModel {
       if (result.stopReason !== "stop") {
         // A reply past the limit is refused unread whatever its status, as
         // Jev's is, so it is never a verdict on the credential.
-        if (status === 401 && !oversized)
-          void this.options.onUnauthorized?.(accountId).catch(() => {});
+        if (status === 401 && !oversized && accountId && options.connect !== "custom")
+          void options.onUnauthorized?.(accountId).catch(() => {});
         // `refused`: a 4xx about the request itself, such as a model that
         // answers yes/no alone; 401, 402, 403 and 429 are about the account,
         // and 408 is OpenRouter's request timeout, never a verdict on the model.

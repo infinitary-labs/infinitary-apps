@@ -17,7 +17,9 @@ import {
   type CustomFileWarning,
   customFileDefinitionSchema,
 } from "@shared/customApiFile";
+import { type CustomDecisionApi, customDecisionApiSchema } from "@shared/customDecisionApi";
 import { cutText } from "@shared/textCut";
+import { assertCustomHeaders, CustomApiError, customApiHostname } from "./customApiPolicy";
 
 /**
  * A connection file is Pi's own models.json (pi.dev/schemas/models.schema.json),
@@ -115,35 +117,64 @@ function literalHeaderValue(value: string): string | undefined {
 }
 
 /** The file's connections, each with what it refuses or warns of; `invalid` when it is not a models.json. */
-export function readCustomApiFile(text: string): Omit<CustomApiFileView, "path"> {
+export function readCustomApiFile(text: string): Omit<CustomApiFileView, "path"> & {
+  decisionProviders?: { name: string; definition?: CustomDecisionApi }[];
+} {
   let parsed: unknown;
   try {
     parsed = JSON.parse(stripJsonComments(text));
   } catch {
     return { failure: "invalid", connections: [] };
   }
-  if (!isObject(parsed) || !isObject(parsed.providers))
+  if (!isObject(parsed) || (!isObject(parsed.providers) && !isObject(parsed.decisionProviders)))
     return { failure: "invalid", connections: [] };
   const builtin = new Set<string>(getBuiltinProviders());
   return {
-    connections: Object.entries(parsed.providers).map(([name, entry]) => {
-      const warnings: Warning[] = [];
-      try {
-        if (name.length > 256 || !isObject(entry)) throw new Invalid();
-        if (builtin.has(name)) return { name, refused: "built-in", warnings };
-        if (typeof entry.baseUrl !== "string" || !entry.baseUrl.trim())
-          return { name, refused: "address", warnings };
-        const protocol = customProtocolSchema.safeParse(entry.api);
-        if (!protocol.success) return { name, refused: "protocol", warnings };
-        const definition = definitionOf(name, entry, protocol.data, warnings);
-        // Held to the view's own bounds, so one odd entry never refuses the whole file view.
-        if (!customFileDefinitionSchema.safeParse(definition).success) throw new Invalid();
-        return { name, warnings, definition };
-      } catch (error) {
-        if (!(error instanceof Invalid)) throw error;
-        return { name, refused: "invalid", warnings: [] };
-      }
-    }),
+    ...(isObject(parsed.decisionProviders)
+      ? {
+          decisionProviders: Object.entries(parsed.decisionProviders).map(([name, entry]) => {
+            const model = customDecisionApiSchema.safeParse(entry);
+            if (!model.success || !name || name.length > 256) return { name };
+            const headers: [string, string][] = [];
+            for (const [key, value] of Object.entries(model.data.headers ?? {})) {
+              const literal = literalHeaderValue(value);
+              if (literal === undefined) return { name };
+              headers.push([key, literal]);
+            }
+            try {
+              customApiHostname(model.data.baseUrl);
+              assertCustomHeaders(
+                headers.map(([name, value]) => ({ name, value })),
+                false,
+              );
+            } catch (error) {
+              if (!(error instanceof CustomApiError)) throw error;
+              return { name };
+            }
+            return { name, definition: { ...model.data, headers: Object.fromEntries(headers) } };
+          }),
+        }
+      : {}),
+    connections: Object.entries(isObject(parsed.providers) ? parsed.providers : {}).map(
+      ([name, entry]) => {
+        const warnings: Warning[] = [];
+        try {
+          if (name.length > 256 || !isObject(entry)) throw new Invalid();
+          if (builtin.has(name)) return { name, refused: "built-in", warnings };
+          if (typeof entry.baseUrl !== "string" || !entry.baseUrl.trim())
+            return { name, refused: "address", warnings };
+          const protocol = customProtocolSchema.safeParse(entry.api);
+          if (!protocol.success) return { name, refused: "protocol", warnings };
+          const definition = definitionOf(name, entry, protocol.data, warnings);
+          // Held to the view's own bounds, so one odd entry never refuses the whole file view.
+          if (!customFileDefinitionSchema.safeParse(definition).success) throw new Invalid();
+          return { name, warnings, definition };
+        } catch (error) {
+          if (!(error instanceof Invalid)) throw error;
+          return { name, refused: "invalid", warnings: [] };
+        }
+      },
+    ),
   };
 }
 

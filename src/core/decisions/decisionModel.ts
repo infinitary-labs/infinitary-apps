@@ -583,6 +583,7 @@ export type DecisionModelsOptions = {
   /** The user's own keys for native models. Absent in a build with none. */
   keys?: DecisionKeys;
   adapted: DecisionModel;
+  customConnections?: () => NonNullable<DecisionsView["customConnections"]>;
   /**
    * What a pinned offering comes to right now (`AdaptedDecisionModel.
    * pinState`), so the row names a pick only while it is the model
@@ -826,6 +827,9 @@ export class DecisionModels {
         };
       }),
       ...(catalog ? { catalog } : {}),
+      ...(this.options.customConnections
+        ? { customConnections: this.options.customConnections() }
+        : {}),
       natives: DECISION_MODEL_CATALOG.map((row) => {
         const egress = settings.egress[row.id];
         const keyStored = this.options.keys?.has(row.id) ?? false;

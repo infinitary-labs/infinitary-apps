@@ -1,4 +1,5 @@
 import { mkdir } from "node:fs/promises";
+import { join } from "node:path";
 import type { DecisionModelCatalogRow } from "@shared/decisions";
 import { OPENCODE_GO_PROVIDER_ID } from "@shared/providers";
 import type { AppPaths } from "../paths";
@@ -7,6 +8,7 @@ import { DECISION_PROVIDERS, decisionModelsOf } from "../pi/decisionModels";
 import type { ModelRuntime } from "../pi/types";
 import type { StandIns } from "../standIns";
 import type { SettingsStore } from "../storage/settingsStore";
+import { CustomDecisionConnections } from "./customDecisionConnections";
 import { decisionProviderReading } from "./decisionCatalog";
 import { type DecisionKeysDeps, decisionKeys } from "./decisionKeys";
 import {
@@ -31,7 +33,7 @@ import { ProviderDecisionModel } from "./providerDecisionModel";
  * non-flagship-first account walk S3 shipped - served by Pi in process or,
  * since W1 S10, by the machine's own Claude client on its default login.
  */
-export function startHomeDecisions(options: {
+export async function startHomeDecisions(options: {
   paths: Pick<AppPaths, "firstmateHomeDir" | "userData">;
   standIns: Pick<
     StandIns,
@@ -72,7 +74,7 @@ export function startHomeDecisions(options: {
   mergeUseOff?: () => void;
   recordUsage: NonNullable<DecisionModelsOptions["recordUsage"]>;
   onNote: (text: string) => void;
-}): { decisions: DecisionModels; moveKeys: () => Promise<void> } {
+}) {
   const { paths, standIns, settings, vault, baseRuntime, selectAccount } = options;
   const adaptedDecisionModel = new AdaptedDecisionModel({
     homeDir: paths.firstmateHomeDir,
@@ -143,7 +145,9 @@ export function startHomeDecisions(options: {
         ],
       ),
     );
+  const customDecisions = await CustomDecisionConnections.open(join(paths.userData, "decisions"));
   const decisions = new DecisionModels({
+    customConnections: () => customDecisions.view(),
     mergeUseOff: options.mergeUseOff,
     settings,
     keys,
@@ -157,9 +161,21 @@ export function startHomeDecisions(options: {
       // A provider is offered only while one of its accounts is enabled and
       // signed in, and only with the models its Pi catalog lists; the list
       // names every provider either way, from the same reading.
-      signedIn: () => readings().flatMap((reading) => (reading.offered ? [reading.offered] : [])),
-      catalog: () => readings().map((reading) => reading.entry),
+      signedIn: () => [
+        ...readings().flatMap((reading) => (reading.offered ? [reading.offered] : [])),
+        ...customDecisions.offerings(),
+      ],
+      catalog: () => [
+        ...readings().map((reading) => reading.entry),
+        ...customDecisions.offerings().map(({ provider, models }) => ({
+          provider,
+          state: "ready" as const,
+          models: models.length,
+        })),
+      ],
       create: (provider, model) => {
+        const custom = customDecisions.model(provider, model);
+        if (custom) return custom;
         const baseUrl = decisionsBaseUrls[provider];
         return new ProviderDecisionModel({
           provider,
@@ -175,7 +191,7 @@ export function startHomeDecisions(options: {
     recordUsage: options.recordUsage,
     onNote: options.onNote,
   });
-  return { decisions, moveKeys: () => keys.move() };
+  return { decisions, customDecisions, moveKeys: () => keys.move() };
 }
 
 // The decision models' readers the composition root wires (docs/automation.md, "The event

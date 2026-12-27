@@ -1,0 +1,11 @@
+reviewed ar/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
+reviewed de/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
+reviewed es/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
+reviewed fr/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
+reviewed ja/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
+reviewed ko/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
+reviewed pt-br/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
+reviewed ru/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
+reviewed vi/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
+reviewed zh-hans/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113
+reviewed zh-hant/subscriptions-and-quota.md #decision-models read=747798c60f91e220 lines=974de9f9,21209f92,6f91e113

@@ -774,7 +774,7 @@ async function buildServices(
   // Personal extensions: seed the workspace, compile what is there, watch it
   // (personal/homePersonal.ts); started before the supervisor because the
   // live build loop (Step 4) is the supervisor's delegate.
-  const homePersonal = await startHomePersonal({
+  const { personal, panelMounts, live, attachFirstmate } = await startHomePersonal({
     host,
     paths,
     db,
@@ -799,9 +799,8 @@ async function buildServices(
     clock: ticker,
     emit,
   });
-  const { personal, panelMounts } = homePersonal;
   startTimings.mark("personal-workspace");
-  const { decisions, moveDecisionKeys, programQuestions, classifier } = startHomeQuestions({
+  const { decisions, customDecisions, ...questions } = await startHomeQuestions({
     mergeUseOff: () => ledger.endMergeDecisions(ticker.now()),
     paths,
     standIns,
@@ -979,7 +978,7 @@ async function buildServices(
     tasks,
     automaticPlacement,
     host,
-    programQuestions,
+    programQuestions: questions.programQuestions,
     slots,
     settings,
     ...homeOwn,
@@ -992,7 +991,7 @@ async function buildServices(
     homeDevices,
     crewBinder,
     vault,
-    classifier,
+    classifier: questions.classifier,
     workspace,
     gitCreated: gitRoute.endpoint,
     prepareReturnedFiles: (taskId, restore) =>
@@ -1028,7 +1027,7 @@ async function buildServices(
     forgeFor,
     leftoverPrograms,
     step,
-    homePersonal,
+    homePersonal: { live },
     readBrowsers: () => browserData,
     browserDisabled,
     onDisk,
@@ -1093,7 +1092,7 @@ async function buildServices(
   // earlier version kept on an MCP server's line, and a decision model's key
   // an earlier version kept in its own file move into Secrets now.
   void moveIntegrationKeys();
-  void moveDecisionKeys();
+  void questions.moveDecisionKeys();
   // Each sign-in where projects live keeps its token in Secrets from now on,
   // and one an earlier version kept in its own file moves in at an unpaused
   // start (`startHomeSignIns` says why a paused one waits). With no native
@@ -1335,7 +1334,7 @@ async function buildServices(
   });
   firstmateForSeat = firstmate;
   notifyFirstmate = (wake, origin) => firstmate.notifyOp(wake, origin);
-  homePersonal.attachFirstmate((wake) => firstmate.notifyOp(wake, "agent"));
+  attachFirstmate((wake) => firstmate.notifyOp(wake, "agent"));
   // A call with the first mate (docs/live-voice.md): its voice, its key and its bridge to the turn.
   const { liveVoice, voiceSamples, calls } = openHomeCalls({
     build: host.app,
@@ -1653,6 +1652,7 @@ async function buildServices(
     availableModels,
     slots,
     servedModels: served,
+    customDecisions,
     decisions,
     eventScreenOffer,
     corrections,

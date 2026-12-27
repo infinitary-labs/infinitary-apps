@@ -648,7 +648,20 @@ Four pieces:
   On another version's library the import map's `imports` also sends each `app-frame://lib/<file>` the panel's files may name to that file at the version host, one exact key per file: a single `app-frame://lib/` prefix key does not remap this scheme's URLs in Chromium.
   The `integrity` and the boot script then name the version host, and `app-frame://lib/` appears only as the import map's keys, which load nothing from it.
   Its policy is `panelFrameCsp` (`src/shared/plugins/containment.ts`): the frame policy with `script-src` = the bridge's hash, the import map's hash, the library's host (`app-frame://lib/`, or the version host) and `app-frame://panel-<id>/`.
-- **The runtime** (`src/renderer/src/frameRealm/`): `bootPanel` reads the config, imports the panel module, and renders it with `PanelProps` built over the bridge (`framePanelProps`): `reads.subscribe` is `inf.subscribe` (an undeclared read throws at the call, in the app window's words), `store` is the bridge's `store` verb, `invoke` is the host's `server.invoke` action for a panel with a `server.ts` (the captain's own; an added panel has none, so its `invoke` rejects), `theme` follows `inf.onTheme`.
+- **The runtime** (`src/renderer/src/frameRealm/`):
+  `bootPanel` reads the config,
+  imports the panel module (for a panel the captain has pressed in,
+  once the window's first view state is there;
+  `docs/live-prototype-security.md`,
+  "Sound"),
+  and renders it with `PanelProps` built over the bridge (`framePanelProps`):
+  `reads.subscribe` is `inf.subscribe` (an undeclared read throws at the call,
+  in the app window's words),
+  `store` is the bridge's `store` verb,
+  `invoke` is the host's `server.invoke` action for a panel with a `server.ts` (the captain's own;
+  an added panel has none,
+  so its `invoke` rejects),
+  `theme` follows `inf.onTheme`.
   A module that will not import or a render that throws shows the quiet line (`personal/panelBoundary.tsx`), and a panel's own page tells the host how its body fared (`panel.body`: drawn, or stopped and why), which is what `place_panel` reads back.
 - **The host side**: `FrameMount` given `panel` instead of `template`, with the panel stylesheet (`panelStylesheet()`: the tokens, the typefaces, and exactly the side panel body's context - not `FRAME_BASE_STYLE`, which dresses a card's bare markup).
   The controller binds the store verb to the mount's extension id (`FrameMountSpec.store`, a crewmate's draft to its draft slice) - the frame names a key, never whose slice - and an added panel declares only the card actions every panel has and receives only its header buttons' presses as view state ("A panel's cards" above).

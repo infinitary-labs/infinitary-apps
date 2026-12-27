@@ -17,6 +17,12 @@ the client or on Linux the keeper above it (`docs/helper/leftover-parent.md`),
 as its task's process root and releases the root on process exit.
 The resource observer never signals that process; the existing session lifecycle still owns close and cancellation.
 The client's stderr goes to the existing host log callback.
+A client the system refuses to start for want of room is a passing shortage: its error event names `EAGAIN`, `ENOMEM`, `EMFILE` or `ENFILE`, with no pid.
+The hook keeps that code (`ClaudeClientExit.startShortage`), since the SDK's wrapped error may not.
+The session then ends the prompt with `ClientStartShortage`.
+No model read it, so a crewmate's turn takes the honest retry with its task open (`docs/inbox.md`).
+Its Activity line says the computer had no room to start the crewmate's program.
+A missing or refused program (`ENOENT`, `EACCES`) keeps its own handling.
 The SDK's custom-process contract delivers plain process exit, unlike its default local adapter's bounded stderr-close delay and built-in stderr tail in exit errors, so a client's exit error carries its code but no stderr tail; diagnostics remain in the host log.
 Task attribution and its limitations are owned by `docs/helper.md`, "Running tasks’ resource use".
 
@@ -377,7 +383,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
     Accepted because each goes only to Anthropic, the provider the person signed in to, or to the gateway their own or their organization's Claude Code settings name ("Access a company set up"), which already holds all of it from the login and the request itself, as Claude Code sends it there too; none of it is a credential; and none of it asks the first mate to do anything.
     The switches that would remove it cannot be used: `--bare` (`CLAUDE_CODE_SIMPLE`) is the documented mode that trims them, but it never reads the OAuth login, and the app serves only the person's own login (F14).
-    `excludeDynamicSections` moves the working directory rather than removing it and applies only to the preset prompt, which the seat does not use.
+    `excludeDynamicSections` moves the working directory rather than removing it and applies only to the preset prompt,
+    which the seat does not use;
+    a crewmate's session sets it,
+    so its prompt is the same bytes for every task (`docs/orchestrator-contract.md`,
+    "The start-up text is the same for every task").
     `claudeToolSurface.test.ts` holds the set on the client the product runs (`verify.yml` points it at today's native install): the seat's session on the boxed client, with a made-up account email and a quiet run of tool calls, may carry only the attachment types above, `environment` only the fields above and `session_context` only the email, so a client that adds one fails there instead of reaching the first mate unseen.
   - **Hermetic runs** box the SDK's co-released client with the e2e stub's turn mode and `credential: "subscription"` (a dummy subscription token, with which the client pushes plan readings a key never gets) against a local stub of the Messages API (`tests/helpers/anthropicDialect.ts`): a 401 classifies `signed_out`, a 429 with `rejected` unified headers `no_headroom` with its reset (the client pushes the `rejected` reading before it reports the error), a 403 organisation refusal (`oauth_org_not_allowed`) `refused`.
     `claudeFirstmateSeat.live.test.ts` runs the same seat on the machine's own login, only with `INFINITARY_CLAUDE_SEAT_LIVE=1`, never in CI, and never starts a sign-in.
@@ -399,6 +409,9 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Every coding session also sets the client's documented `BASH_MAX_TIMEOUT_MS` to 3 days (`CLAUDE_CODING_ENV`; the captain, 2026-11-04: "change highest to 3 days, not 24 which is too much"), over any value the host's shell has.
   The client counts a command's limit from its start, so a heavy run waiting in its computer's line ([heavy runs](heavy-runs.md)) spends its limit while it waits, and left to its default the client stops a background command after 2 hours at most.
   The client honors a command's own limit up to that ceiling, so a heavy run started with a 3-day limit outlives its wait; one started without a limit still gets the 30-minute background default.
+  The served words tell a Claude crewmate to start a heavy run with the client's own `run_in_background` and that limit,
+  so messages reach it while the run waits ([heavy runs](heavy-runs.md),
+  "Asking and running").
   `BASH_DEFAULT_TIMEOUT_MS` stays the client's own, since it is also the 2-minute limit of every ordinary command started without one.
   A foreground command the app moves to the client's background (`ClaudeRollingSession.backgroundCommands`,
   the SDK's `backgroundTasks` for that one call;

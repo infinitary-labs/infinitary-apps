@@ -1,3 +1,4 @@
+import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { stageRunbookSkills } from "../runbooks/runbooks";
 import { ShellCalls } from "../session/shellCalls";
@@ -231,6 +232,32 @@ async function openOneShot(
   return new PiOneShotSession(session, spec.owner);
 }
 
+/**
+ * The conversation `record` resumes, or a new one. Pi's `SessionManager.open`
+ * starts an empty conversation at a path with no file, under the old name,
+ * so a lost file is read here, on the computer that holds it: it opens a new
+ * file, whose other name tells the crew the recorded conversation could not
+ * be reopened (`CrewSessions.openCrewmate`), which then serves the notice and
+ * the brief.
+ */
+async function recordedSession(
+  record: Extract<SessionSpec["shape"], { turns: "rolling" }>["record"],
+  cwd: string,
+): Promise<SessionManager> {
+  const sessionFile = record.resume?.backend === "pi" ? record.resume.sessionFile : undefined;
+  const saved =
+    sessionFile !== undefined &&
+    (await access(sessionFile).then(
+      () => true,
+      () => false,
+    ));
+  if (!sessionFile || !saved) return SessionManager.create(cwd, record.dir);
+  const sessionManager = SessionManager.open(sessionFile, record.dir, cwd);
+  // A quit in the middle of a tool call leaves it unanswered (INF-3089).
+  answerUnansweredCalls(sessionManager);
+  return sessionManager;
+}
+
 async function openRolling(
   deps: PiSessionDeps,
   spec: SessionSpec,
@@ -240,12 +267,7 @@ async function openRolling(
   const local = binding.local === true;
   const custom = Boolean(spec.model && isCustomApiProvider(spec.model.provider));
   const request = spec.bounds?.request;
-  const sessionFile = record.resume?.backend === "pi" ? record.resume.sessionFile : undefined;
-  const sessionManager = sessionFile
-    ? SessionManager.open(sessionFile, record.dir, spec.cwd)
-    : SessionManager.create(spec.cwd, record.dir);
-  // A quit in the middle of a tool call leaves it unanswered (INF-3089).
-  if (sessionFile) answerUnansweredCalls(sessionManager);
+  const sessionManager = await recordedSession(record, spec.cwd);
 
   const settingsManager = SettingsManager.inMemory({
     ...(custom ? { cacheWarming: "off" as const } : {}),
@@ -335,12 +357,7 @@ async function openCoding(
   persistent?: PersistentState,
 ): Promise<ModelSession> {
   const request = spec.bounds?.request;
-  const sessionFile = record.resume?.backend === "pi" ? record.resume.sessionFile : undefined;
-  const sessionManager = sessionFile
-    ? SessionManager.open(sessionFile, record.dir, spec.cwd)
-    : SessionManager.create(spec.cwd, record.dir);
-  // A quit in the middle of a tool call leaves it unanswered (INF-3089).
-  if (sessionFile) answerUnansweredCalls(sessionManager);
+  const sessionManager = await recordedSession(record, spec.cwd);
 
   const custom = Boolean(spec.model && isCustomApiProvider(spec.model.provider));
   const settingsManager = SettingsManager.inMemory({

@@ -657,7 +657,7 @@ describe("the merge of a change that joins a batch", () => {
           return () => at.tasks.placement.setGate(TASK, null);
         },
         "the task is waiting for its scheduled continuation",
-        "refused",
+        "continuation",
       ],
     ])(
       "holds the app's approval under autonomy while %s stands, and puts it in line once it is gone",

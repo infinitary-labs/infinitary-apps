@@ -209,6 +209,7 @@
   "feedNoted": "Noted: {text}",
   "feedPersonalized": "First mate · personalized: {text}",
   "feedProblem": "Problem: {problem}",
+  "feedProblemClientStartShortage": "the computer had no room to start the crewmate's program - try again shortly",
   "feedProblemFirstMateTold": "something went wrong - your first mate is told",
   "feedProblemNamedFirstMateTold": "{problem} - your first mate is told",
   "feedProblemRetriedOnItsOwn": "{problem} - the app tries again on its own",

@@ -324,6 +324,26 @@ While the captain holds the page (`SiteAsks.pageAsked`, `src/core/browser/siteAs
 - an ask goes, answered no, when the page's call ends or its document goes;
 - Allow once lasts while the captain holds the browser: Return control answers a waiting ask no and takes back every permission the captain allowed, so the crewmate never drives a page with the camera on.
 
+Return control also ends every camera and microphone track a page got.
+The page guard keeps each track it handed out,
+each copy made with `clone()` on the track or its stream,
+and each stream made with `captureStream()` from a media element,
+and stops them all when the host releases the page (`holdPage` in `src/main/host/pageHold.ts`),
+which it does before control changes hands.
+The page hears `ended` on each, as when a device is unplugged; a track of no device, such as a canvas's, goes on.
+A device still opening at the return is stopped before the page gets it, and the page's call ends as `NotAllowedError`.
+The guard of the document that opened a device keeps its tracks,
+since the browser ends them when that document goes:
+`getUserMedia` borrowed from a frame runs the guard of the page it is called on,
+and a copy made with another document's `clone` comes out ended.
+On the built-in engine the permission handler opens a device once for each call the guard asked about and was let run (`AskGrants.takeCapture`), so a call no guard asked about opens none.
+In a window the page opens, that engine runs the page's script before the host reaches the window, so a frame the script makes there has the browser's own functions, which no guard sees.
+Once a page of the browser has opened a window,
+Return control therefore loads again each page of a site that was let use a camera or microphone since the last return (`unfollowedCaptures`,
+`src/main/host/taskBrowser.ts`).
+An ask that comes while control is going back is answered no.
+Chrome also ends the tracks itself when the permission is set to denied.
+
 A passkey in Chrome can use the computer's own passkeys, which only a person at that computer can use, in Chrome's own window there.
 So a passkey request is the captain's only where the captain's window is on the computer the browser runs on,
 that computer is not a Linux one,

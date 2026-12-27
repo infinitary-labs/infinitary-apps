@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import { cutText } from "@shared/textCut";
 import { hostEnv } from "../hostEnv";
 import { atUtilityQos } from "../utilityQos";
+import { linkOutOf, NODE_MODULES_LEADS_OUT } from "./linkOut";
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 
 const execFileAsync = promisify(execFile);
@@ -41,6 +42,8 @@ export type InstallOptions = {
  * lockfile is frozen either way - installing never rewrites the branch.
  * pnpm runs as the search path offers it, through corepack when only
  * that is there (`pnpmCommand`).
+ * A copy whose node_modules links outside it is left alone: pnpm would
+ * write and delete in that other folder, which no one asked for here.
  * Never throws: a failed install is an outcome the caller records.
  */
 export async function installDependencies(
@@ -49,6 +52,12 @@ export async function installDependencies(
 ): Promise<DependencyInstall> {
   if (!existsSync(join(cwd, "pnpm-lock.yaml"))) return { outcome: "skipped" };
   const started = Date.now();
+  try {
+    if ((await linkOutOf(cwd)) !== null)
+      return { outcome: "failed", ms: Date.now() - started, error: NODE_MODULES_LEADS_OUT };
+  } catch (caught) {
+    return { outcome: "failed", ms: Date.now() - started, error: installError(caught) };
+  }
   const env: NodeJS.ProcessEnv = {
     ...hostEnv({ CI: "true" }),
     ...(options.searchPath ? { PATH: options.searchPath } : {}),

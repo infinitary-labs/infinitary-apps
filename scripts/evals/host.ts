@@ -34,6 +34,7 @@ import { ANTIGRAVITY_PROVIDER_ID } from "../../src/shared/antigravity.ts";
 import { catalogEntry, catalogServesRole } from "../../src/shared/providers.ts";
 import { crewmateSessionSpec } from "../../src/core/orchestrator/crewSession.ts";
 import { crewmateComputersNote } from "../../src/core/pi/piResources.ts";
+import { CREW_GUIDE_TOOL_NAME, crewmateFoldersNote } from "../../src/core/prompts/crewGuides.ts";
 import { firstmateContractStamp, seatSessionSpec } from "../../src/core/orchestrator/seat.ts";
 import { renderBasisSection } from "../../src/core/orchestrator/intentBrief.ts";
 import { APP_READS, appReadList } from "../../src/core/pi/appReads.ts";
@@ -558,7 +559,7 @@ export async function approvalHost(
       bind: async () => stubBinding,
       sessionSpec: (spec) => {
         // Task folders sit under the scratch directory, which differs per
-        // preparation; fixed stand-ins keep the instructions' hash stable.
+        // preparation; fixed stand-ins keep the run sheet's hash stable.
         const served = crewmateSessionSpec(
           paths,
           {
@@ -844,8 +845,10 @@ export async function approvalHost(
     null,
     2,
   )}${
-    // The captain's computers ride a crewmate's turn after its lane, as `composePrompt` serves
-    // them, never its instructions.
+    // The task's folders and the captain's computers ride a crewmate's turn after its lane, as
+    // `composePrompt` serves them, never its instructions.
+    test.role === "builder" ? `\n\n${crewmateFoldersNote(test.crewFolders ?? SERVED_FOLDERS)}` : ""
+  }${
     test.computers ? `\n\n${crewmateComputersNote(test.computers)}` : ""
   }`;
   const normalize = (value: unknown): unknown => {
@@ -887,6 +890,8 @@ export async function approvalHost(
           "note_progress",
           "emit_card",
           "close_card",
+          // Its instructions name these texts at their moment, so it can open them as in the app.
+          CREW_GUIDE_TOOL_NAME,
           ...(test.programs ? ["start_program"] : []),
           ...(test.followups ? ["file_followup"] : []),
         ];

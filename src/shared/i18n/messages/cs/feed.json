@@ -217,6 +217,7 @@
   "feedNoted": "Poznamenáno: {text}",
   "feedPersonalized": "První důstojník · přizpůsobeno: {text}",
   "feedProblem": "Problém: {problem}",
+  "feedProblemClientStartShortage": "počítač neměl místo ke spuštění programu člena posádky – zkuste to za chvíli znovu",
   "feedProblemFirstMateTold": "něco se pokazilo – váš první důstojník o tom ví",
   "feedProblemNamedFirstMateTold": "{problem} – váš první důstojník o tom ví",
   "feedProblemRetriedOnItsOwn": "{problem} – aplikace to sama zkouší znovu",

@@ -50,7 +50,12 @@ The captain sets them on the device's row in Settings -> Devices (below, "Settin
   Where the first mate's computer's own policy sets `requireLocalApproval`, a window or phone of a device that holds no yes there is refused the same way, and its connection raises the ask for the person at that computer; once they allow it, it connects again at its next dial (`docs/managed-policy.md`, "A yes on this computer").
   Turning it off cuts every open window connection of that device at once, in the same call, and the device stays on the list: a window whose hello lists `device-abilities` is told `control-off` in a frame and closed with `controlOff` (4403), which it reads as not allowed rather than out of reach; an older window is closed with `protocol` (4400) and reads the first mate out of reach.
   Neither is told it was removed, so neither forgets its key.
-  A Mac's work hears its switches in its welcome and again on each change (`OWN_ABILITIES_LIVE`), keeps them beside its grant (`own-abilities.json`, `docs/helper.md`), and its window then opens with the note that it takes work and cannot control (`docs/view.md`, "A computer that cannot control").
+  A Mac's work hears its switches in its welcome and again on each change (`OWN_ABILITIES_LIVE`),
+  keeps them beside its grant (`own-abilities.json`,
+  `docs/helper.md`),
+  and its window then opens with the note that it cannot control,
+  and that it takes work once that work is set up (`docs/view.md`,
+  "A computer that cannot control").
   It approves no secret use while control is off.
   Turning it on lets the next window in, with no new link.
 - **Can take work** off: no new task is placed or moved there - by a project's Runs on, a task's own, the first mate's, Automatic, Move to or a handed-over start (`resolveTakingWork`, `src/shared/workComputer.ts`; `deviceTakesWork`, `src/shared/devices.ts`; `CrewMachines.takesNewWork`, which `TaskPlacement` and `ComputerMoveEligibility` read) - and each project whose Runs on names it runs on this computer from then on, with a `repo_runs_on` event for each so Settings, every window and the phone read it again (`setDeviceAbility`, `src/core/devices/abilityChanges.ts`).
@@ -117,7 +122,10 @@ Joining says the same in every place the person reads it:
   It can control your first mate and takes no work.", from the `can` on `device_joined` (`deviceJoinedOnlySaid`), naming this computer as a place (`PLACE_SAID`) so a computer that controls it names the first mate's computer; the link panel's joined line says the same, and asks for no project or sign-in from a computer that only controls.
 - A computer that only controls gets no setup card (below, "Finishing its setup").
 - The first mate's card for a computer the captain asked to only take work or only control opens + A computer with only that switch on (`addFormCan`, `abilityFormOffer`, below, "Asking the first mate").
-- Settings -> Devices' first mates list says of one this computer takes work for but cannot control "Cannot control it · This computer takes work for it", with no Switch (`docs/view.md`, "A computer that cannot control").
+- Settings -> Devices' first mates list says of one this computer takes work for but cannot control "Cannot control it · This computer takes work for it",
+  with no Switch (`docs/view.md`,
+  "A computer that cannot control");
+  the row of the first mate its window shows says it takes work only once that work is set up.
 
 A home whose window lists no `device-add-abilities` refuses nothing new; a window that sends answers to such a home is refused with "Update Infinitary on Mac mini before choosing what a computer can do as you add it."
 (`src/main/view/viewBackend.ts`).
@@ -355,7 +363,12 @@ So the moment one joins, the host files one card, "Finish setting up Mac mini" o
 
 ## A Mac that has not finished setting up
 
-A Mac that joined with its window also runs its work in the background, and its window sets that work up again by itself at every connection to this Mac, the first of each launch included and never before a welcome (`docs/view.md`, "Setting its work up again").
+A Mac that joined with its window also runs its work in the background,
+and its window sets that work up again by itself at every connection to this Mac,
+the first of each launch included,
+and as this Mac refuses it for Can control being off,
+never before one of the two (`docs/view.md`,
+"Setting its work up again").
 When it cannot, the window tells this Mac why (`inf:devices:work-setup`), and `Computers` keeps what each Mac's window last said while that window is connected (`heardWorkSetup`).
 The row of a Mac whose window is connected and whose work is not in reach carries `workSetup` (`deviceWorkSetupSchema`, `src/shared/workSetup.ts`):
 
@@ -1859,7 +1872,18 @@ Values sealed before then stay readable to a later break of X25519 in any earlie
 
 ## Taking over
 
-A Mac or Windows PC whose Can run your first mate is on offers Take over under Controlling in Settings -> Devices while the home is out of reach, and so does one whose Can control is off: its window, cut from the home, offers Take over in its middle once its own work says the home is out of its reach (`home-reach.json`, `docs/helper.md`; `docs/view.md`, "A computer that cannot control"), and a phone can ask it too (below, "Taking over from a phone") (design skill `components/devices/DevicesTab`, "Taking over"; contract change `standby-take-over`).
+A Mac or Windows PC whose Can run your first mate is on offers Take over under Controlling in Settings -> Devices while the home is out of reach,
+and so does one whose Can control is off:
+its window,
+cut from the home,
+offers Take over at its foot once its own work says the home is out of its reach (`home-reach.json`,
+`docs/helper.md`;
+`docs/view.md`,
+"A computer that cannot control"),
+and a phone can ask it too (below,
+"Taking over from a phone") (design skill `components/devices/DevicesTab`,
+"Taking over";
+contract change `standby-take-over`).
 It says when its copy is from, whether that computer said it went to sleep or that Infinitary quit there, and each other copy as the home last told it, marked as maybe newer when it held more changes.
 Only the captain's click, confirmed with Touch ID or the password on a Mac, or with Windows Hello or the Windows password where Hello is off on a Windows PC, starts it: nothing takes over by itself, and no timer decides.
 The window writes the ask in its work folder (`take-over-ask.json`), and that computer's own work answers it (`TakeOverHere`, `src/core/standby/takeOver.ts`).

@@ -483,7 +483,7 @@ it("passes a pointing event on live, and drops one a welcome sends again after a
   const connected = vi.fn();
   const view = new ViewBackend({
     joined: new JoinedHome(scratchDir("view-pointing-")),
-    onConnected: connected,
+    onListed: connected,
     record: { version: 1, grant, name: null, joinedAt: 1 },
     broadcast: (channel, payload) => {
       if (channel === "inf:event") events.push(payload);
@@ -530,7 +530,7 @@ it("offers Recent tasks cost sorting only when the connected home lists it", asy
     const connected = vi.fn();
     const view = new ViewBackend({
       joined: new JoinedHome(scratchDir("view-usage-sort-")),
-      onConnected: connected,
+      onListed: connected,
       record: { version: 1, grant, name: null, joinedAt: 1 },
       broadcast: () => {},
       notifications: { supported: () => false, focused: () => true, show: () => {} },

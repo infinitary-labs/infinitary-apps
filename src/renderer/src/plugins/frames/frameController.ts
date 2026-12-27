@@ -31,6 +31,7 @@ import {
 import type { CaptureAsk, CapturePermissions } from "@shared/plugins/capture";
 import { type FrameTheme, PANEL_SERVER_ACTION } from "@shared/plugins/frameDocument";
 import type { ReadGrant } from "@shared/reads";
+import type { FrameBirthSpec } from "./frameBirth";
 import {
   captureAnswer,
   type FrameCaptureSpec,
@@ -82,7 +83,9 @@ export type FramePort = {
 /** A box the chrome holds over a document's top right (`FrameMountSpec.inset`). */
 export type FrameInset = { width: number; height: number };
 
-export type FrameMountSpec = FrameCaptureSpec & {
+type DocumentSpec = FrameBirthSpec & FrameCaptureSpec;
+
+export type FrameMountSpec = DocumentSpec & {
   pluginId: string;
   onAnnotation?: (
     target: FrameAnnotationTarget,
@@ -131,20 +134,6 @@ export type FrameMountSpec = FrameCaptureSpec & {
   onFactsLine?: (width: number | undefined) => void;
   /** Whether the page scrolls a list of its own, with each reading of its height. */
   onScrollsItself?: (scrolls: boolean) => void;
-  /**
-   * Initialized, positive drawing at the reported viewport width, not
-   * document birth. `held` when the page drew held (a card's page before it
-   * is shown, `activate`): its scripts and animations have not started.
-   */
-  onDrawn?: (height: number, width: number, held: boolean) => void;
-  /** A new document of the mount was born (its bridge posted `ready`). */
-  onBorn?: () => void;
-  /**
-   * Each document of the mount rebuilds its accessibility tree where the
-   * host's engine would keep it stale: `initialize`'s `rebuildAccessibility`
-   * (bridge.ts).
-   */
-  rebuildsAccessibility?: boolean;
   onInteraction?: () => void;
   /**
    * A press began in the frame, by pointer or key, as its bridge says.
@@ -695,6 +684,7 @@ export class FrameController {
         this.ready = true;
         this.reuseReads = message.reuseReads === true;
         this.documentId = message.document;
+        this.spec.onReady?.();
         this.port.post(this.themeMessage());
         if (this.spec.state !== undefined) {
           this.port.post({ fm: V, type: "state", state: this.spec.state });

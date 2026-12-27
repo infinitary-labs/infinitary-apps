@@ -17,13 +17,14 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor } from "../paths";
 import { COPY_MARK, CopyPlaces } from "./copyPlaces";
 import { git } from "./git";
+import { NODE_MODULES_LEADS_OUT } from "./linkOut";
 import { WorkspaceService } from "./workspaceService";
 
 // Integration budget (docs/test-cohorts.md): each case chains real git worktree commands.
@@ -185,6 +186,43 @@ describe("a copy in a chosen folder", () => {
     expect(existsSync(b.cwd)).toBe(true);
     expect(await git(b.cwd, ["status", "--porcelain"])).toBe("");
   });
+
+  it.each(["node_modules", "packages/web/node_modules"])(
+    "has no install run through a %s that links into another tool's worktree there",
+    async (place) => {
+      const { paths, places, repo, at } = await setup();
+      writeFileSync(join(repo, ".gitignore"), "node_modules\n");
+      writeFileSync(join(repo, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+      await git(repo, ["add", "."]);
+      await git(repo, ["commit", "--quiet", "-m", "lockfile"]);
+      const theirs = join(await othersWorktree(repo, at("copies", "theirs")), "node_modules");
+      mkdirSync(theirs);
+      writeFileSync(join(theirs, "mine.js"), "kept by hand\n");
+      // Writes and deletes in its dependency folder, as an install does.
+      const pnpm = at("pnpm.sh");
+      const clears = `rm -f "${place}/mine.js" && echo new > "${place}/installed.js"`;
+      writeFileSync(pnpm, `#!/bin/sh\nmkdir -p "${place}" && ${clears}\n`, { mode: 0o755 });
+      const workspace = new WorkspaceService(paths, { copyPlaces: places, pnpm });
+
+      const linked = await workspace.createTaskWorktree("t1", repo);
+      expect(linked.cwd).toBe(at("copies", "shop", "t1"));
+      mkdirSync(dirname(join(linked.cwd, place)), { recursive: true });
+      symlinkSync(theirs, join(linked.cwd, place));
+      expect(await workspace.installDependencies(linked.cwd)).toMatchObject({
+        outcome: "failed",
+        error: NODE_MODULES_LEADS_OUT,
+      });
+      await workspace.removeTaskWorktree(linked);
+      expect(existsSync(linked.cwd)).toBe(false);
+
+      const plain = await workspace.createTaskWorktree("t2", repo);
+      expect(existsSync(join(plain.cwd, place))).toBe(false);
+      expect((await workspace.installDependencies(plain.cwd)).outcome).toBe("offline");
+      expect(readdirSync(join(plain.cwd, place))).toEqual(["installed.js"]);
+      await workspace.deletionsSettled();
+      expect(readdirSync(theirs)).toEqual(["mine.js"]);
+    },
+  );
 });
 
 describe("a quit half-way", () => {

@@ -154,7 +154,7 @@ export function seatWords(text: string): string {
   return storedMode() === "seat" ? inSeatCommands(text) : text;
 }
 
-/** All 27 bridged crewmate app tool names, in registry order. */
+/** All 28 bridged crewmate app tool names, in registry order. */
 export const BRIDGED_APP_TOOL_NAMES: readonly BridgedAppToolName[] = APP_TOOL_COMMANDS.flatMap(
   (entry) => entry.verbs.map((verb) => verb.tool),
 );

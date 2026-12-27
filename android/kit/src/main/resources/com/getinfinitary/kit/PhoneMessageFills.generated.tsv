@@ -2783,6 +2783,7 @@ feedNoChecksRecorded	name,task
 feedNoted	text	
 feedPersonalized	text	
 feedProblem	problem	
+feedProblemClientStartShortage		
 feedProblemFirstMateTold		
 feedProblemNamedFirstMateTold	problem	
 feedProblemRetriedOnItsOwn	problem	
@@ -3227,9 +3228,11 @@ integrationsXSetupStepPage
 integrationsXSetupTitle		
 integrationsXSetupTraining		
 integrationsXSetupWhichApp		
+keptAllowance		
 keptChecks		
 keptChecksFailed		
 keptConflict		
+keptContinuation		
 keptDecisionQuestion	title	
 keptDecisionWait		
 keptDraft		
@@ -5618,6 +5621,7 @@ recordNoteCrewCostLimitPassed	limit,spent
 recordNoteCrewDependenciesFailed	error	
 recordNoteCrewDependenciesFetched	seconds	
 recordNoteCrewDependenciesInstalled	seconds	
+recordNoteCrewDependenciesLeadOut		
 recordNoteCrewEarlierConversationUnopenable		
 recordNoteCrewGuidanceDropped	messages	
 recordNoteCrewGuidanceNeverDelivered	guidance,why	
@@ -10767,7 +10771,9 @@ viewOwnUpdatePastHome	version
 viewPillControlOff	name	
 viewPillNewer	name	
 viewPillNewerHears	name	
+viewPillNoControl	name	
 viewPillOlderHears	name	
+viewPillWorkStarting	name	
 viewReturnPasteLabel	name	
 viewReturnPasteLead	name	
 viewReturnPastePlaceholder		

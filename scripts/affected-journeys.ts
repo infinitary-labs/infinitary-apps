@@ -188,14 +188,16 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     request: true,
   },
   {
-    // The continued merge republishes a change's story at its repaired
-    // version through these modules, which the journey reaches only through
-    // the running app (INF-7820's weekly audit).
+    // The continued merge shows a change's story on its merge card and
+    // republishes it at its repaired version through these modules, which the
+    // journey reaches only through the running app (INF-7820's weekly audit).
     paths: [
       "src/core/orchestrator/changePresentations.ts",
       "src/core/orchestrator/changePublication.ts",
       "src/core/orchestrator/storyAttachments.ts",
+      "src/core/orchestrator/storyCard.ts",
       "src/core/orchestrator/storyHostWords.ts",
+      "src/core/orchestrator/storyReconcile.ts",
       "src/core/orchestrator/storyRetainedMedia.ts",
     ],
     specs: ["continued-merge.spec.ts"],
@@ -387,6 +389,21 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
     // (INF-17245, batch #2929).
     paths: ["src/core/connection/heldAnswers.ts"],
     specs: ["crash-file.spec.ts"],
+    request: true,
+  },
+  {
+    // These journeys start the home's connection through tests/e2e/runWork.ts,
+    // whose import reaches connection.ts but not the owners only it imports.
+    paths: ["src/core/connection/connectionContacts.ts", "src/core/connection/connectionCuts.ts"],
+    specs: [
+      "antigravity-on-computers.spec.ts",
+      "run-work-command.spec.ts",
+      "run-work-folder.spec.ts",
+      "run-work-tasks.spec.ts",
+      "run-work-update.spec.ts",
+      "run-work.spec.ts",
+      "silence-guard.spec.ts",
+    ],
     request: true,
   },
   {

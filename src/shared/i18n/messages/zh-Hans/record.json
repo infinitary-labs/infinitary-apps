@@ -428,6 +428,7 @@
   "recordNoteCrewDependenciesFailed": "无法安装项目的依赖——{error}；船员可以自己安装",
   "recordNoteCrewDependenciesFetched": "依赖已安装；共享的 pnpm 存储缺少一些包，因此已下载它们（{seconds}）",
   "recordNoteCrewDependenciesInstalled": "项目的依赖已安装（{seconds}）",
+  "recordNoteCrewDependenciesLeadOut": "未安装项目的依赖：node_modules 链接到此工作副本之外的文件夹，安装会更改该文件夹",
   "recordNoteCrewEarlierConversationUnopenable": "无法重新打开它之前的对话，因此开始一个新对话",
   "recordNoteCrewGuidanceDropped": "大副撤回了等待交给其船员的引导：{messages}",
   "recordNoteCrewGuidanceNeverDelivered": "引导始终未能送达——{why}：{guidance}",

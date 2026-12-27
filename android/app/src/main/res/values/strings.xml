@@ -3090,6 +3090,7 @@
     <string name="feedNoted">Noted: %1$s</string>
     <string name="feedPersonalized">First mate · personalized: %1$s</string>
     <string name="feedProblem">Problem: %1$s</string>
+    <string name="feedProblemClientStartShortage">the computer had no room to start the crewmate\'s program - try again shortly</string>
     <string name="feedProblemFirstMateTold">something went wrong - your first mate is told</string>
     <string name="feedProblemNamedFirstMateTold">%1$s - your first mate is told</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s - the app tries again on its own</string>
@@ -3564,9 +3565,11 @@
     <string name="integrationsXSetupTitle">Connect X through an app of your own</string>
     <string name="integrationsXSetupTraining">X forbids training a foundation model on its posts. What your AI provider trains on is decided by that provider\'s own terms.</string>
     <string name="integrationsXSetupWhichApp">X app</string>
+    <string name="keptAllowance">Cannot merge yet: the task is waiting for your plan\'s allowance. Your merge is kept and runs once the allowance is back.</string>
     <string name="keptChecks">Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own or one of your standing directions covers it; otherwise the merge runs when its checks pass.</string>
     <string name="keptChecksFailed">Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own or one of your standing directions covers it; otherwise your merge runs once they pass.</string>
     <string name="keptConflict">Cannot merge yet: it conflicts with newer work in the project. Your merge is kept and runs once its crewmate has brought it up to date and its checks pass.</string>
+    <string name="keptContinuation">Cannot merge yet: the task is waiting for its scheduled continuation. Your merge is kept and runs once the task continues.</string>
     <string name="keptDecisionQuestion">Cannot merge yet: the question “%1$s” is waiting for your answer. Your merge is kept and runs once you answer it.</string>
     <string name="keptDecisionWait">Cannot merge yet: its crewmate is waiting for your answer. Your merge is kept and runs once you answer it.</string>
     <string name="keptDraft">Cannot merge yet: its pull request is a draft. Your merge is kept and runs once it is ready for review.</string>
@@ -6249,6 +6252,7 @@
     <string name="recordNoteCrewDependenciesFailed">could not install the project\'s dependencies - %1$s; the crewmate can do it itself</string>
     <string name="recordNoteCrewDependenciesFetched">dependencies installed; the shared pnpm store was missing packages, so they were fetched (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">the project\'s dependencies are installed (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">did not install the project\'s dependencies: node_modules links to a folder outside this working copy, which the install would change</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">its earlier conversation could not be reopened, so it starts a fresh one</string>
     <string name="recordNoteCrewGuidanceDropped">The first mate dropped guidance waiting for its crewmate: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">guidance never delivered - %2$s: %1$s</string>
@@ -11866,7 +11870,9 @@
     <string name="viewPillControlOff">This computer takes work for your first mate on %1$s. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$s.</string>
     <string name="viewPillNewer">%1$s has a newer Infinitary. Update Infinitary on this computer to make changes.</string>
     <string name="viewPillNewerHears">%1$s has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated.</string>
+    <string name="viewPillNoControl">This computer cannot control your first mate on %1$s. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$s.</string>
     <string name="viewPillOlderHears">%1$s has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.</string>
+    <string name="viewPillWorkStarting">This computer is getting ready to take work for your first mate on %1$s. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$s.</string>
     <string name="viewReturnPasteLabel">The address your browser ended on after %1$s</string>
     <string name="viewReturnPasteLead">Approve on %1$s\'s page. Your browser then ends on a page that cannot be reached. Copy that page\'s address and paste it here.</string>
     <string name="viewReturnPastePlaceholder">paste the address</string>

@@ -2683,6 +2683,7 @@
 "feedNoted" = "Anotado: %1$@";
 "feedPersonalized" = "Imediato · personalizou: %1$@";
 "feedProblem" = "Problema: %1$@";
+"feedProblemClientStartShortage" = "o computador não tinha espaço para iniciar o programa do tripulante - tente de novo em instantes";
 "feedProblemFirstMateTold" = "algo deu errado - seu imediato foi avisado";
 "feedProblemNamedFirstMateTold" = "%1$@ - seu imediato foi avisado";
 "feedProblemRetriedOnItsOwn" = "%1$@ - o app tenta de novo sozinho";
@@ -3117,9 +3118,11 @@
 "integrationsXSetupTitle" = "Conectar o X por um app seu";
 "integrationsXSetupTraining" = "O X proíbe treinar um modelo de base com os posts dele. Com o que o seu provedor de IA treina é decidido pelos termos desse provedor.";
 "integrationsXSetupWhichApp" = "App do X";
+"keptAllowance" = "Ainda não é possível mesclar: a tarefa aguarda a franquia do seu plano. Sua mesclagem está guardada e acontece assim que a franquia voltar.";
 "keptChecks" = "Sua mesclagem aguarda: nem todas as verificações passaram. Sua aprovação está guardada. Se uma correção mudar o trabalho, o tripulante pergunta de novo, a menos que a tarefa mescle por conta própria ou uma das suas diretrizes permanentes a abranja; caso contrário, a mesclagem acontece quando as verificações passarem.";
 "keptChecksFailed" = "Sua mesclagem aguarda uma correção: as verificações falharam. Uma correção traz uma nova versão com novas verificações: se ela mudar o trabalho, o tripulante pergunta de novo em um novo cartão, a menos que a tarefa mescle por conta própria ou uma das suas diretrizes permanentes a abranja; caso contrário, sua mesclagem acontece assim que elas passarem.";
 "keptConflict" = "Ainda não é possível mesclar: há trabalho mais recente no projeto que não combina com ela. Sua mesclagem está guardada e acontece assim que o tripulante a atualizar e as verificações passarem.";
+"keptContinuation" = "Ainda não é possível mesclar: a tarefa aguarda sua continuação agendada. Sua mesclagem está guardada e acontece assim que a tarefa continuar.";
 "keptDecisionQuestion" = "Ainda não é possível mesclar: a pergunta “%1$@” espera sua resposta. Sua mesclagem está guardada e acontece assim que você responder.";
 "keptDecisionWait" = "Ainda não é possível mesclar: o tripulante dela espera sua resposta. Sua mesclagem está guardada e acontece assim que você responder.";
 "keptDraft" = "Ainda não é possível mesclar: a solicitação de pull é um rascunho. Sua mesclagem está guardada e acontece assim que ela estiver pronta para revisão.";
@@ -5410,6 +5413,7 @@
 "recordNoteCrewDependenciesFailed" = "não foi possível instalar as dependências do projeto - %1$@; o tripulante pode fazer isso por conta própria";
 "recordNoteCrewDependenciesFetched" = "dependências instaladas; faltavam pacotes no store compartilhado do pnpm, então eles foram baixados (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "as dependências do projeto estão instaladas (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "as dependências do projeto não foram instaladas: node_modules aponta para uma pasta fora desta cópia de trabalho, e a instalação a alteraria";
 "recordNoteCrewEarlierConversationUnopenable" = "não foi possível reabrir a conversa anterior, então começa uma nova";
 "recordNoteCrewGuidanceDropped" = "O imediato descartou orientações que aguardavam o tripulante: %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "orientação nunca entregue - %2$@: %1$@";
@@ -10403,7 +10407,9 @@
 "viewPillControlOff" = "Este computador aceita trabalho para seu imediato em %1$@. Ele não pode controlá-lo. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em %1$@.";
 "viewPillNewer" = "%1$@ tem uma versão mais recente do Infinitary. Atualize o Infinitary neste computador para fazer alterações.";
 "viewPillNewerHears" = "%1$@ tem um Infinitary mais novo. Seu imediato continua ouvindo suas mensagens, e os botões voltam quando o Infinitary deste computador for atualizado.";
+"viewPillNoControl" = "Este computador não pode controlar seu imediato em %1$@. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em %1$@.";
 "viewPillOlderHears" = "%1$@ tem um Infinitary mais antigo. Seu imediato continua ouvindo suas mensagens, e os botões voltam quando o Infinitary de lá for atualizado.";
+"viewPillWorkStarting" = "Este computador está se preparando para aceitar trabalho para seu imediato em %1$@. Ele não pode controlá-lo. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em %1$@.";
 "viewReturnPasteLabel" = "O endereço em que o navegador terminou depois do %1$@";
 "viewReturnPasteLead" = "Aprove na página do %1$@. Seu navegador então termina em uma página que não pode ser acessada. Copie o endereço dessa página e cole aqui.";
 "viewReturnPastePlaceholder" = "cole o endereço";

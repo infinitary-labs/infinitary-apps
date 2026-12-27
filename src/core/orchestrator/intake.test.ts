@@ -216,9 +216,10 @@ describe("new work", () => {
     expect(h.sessionSpecs.at(-1)).toMatchObject({ fenced: true, personalResources: false });
     expect(h.sessionSpecs.at(-1)?.runbookSkills).toBeUndefined();
     expect(crewmate.promptCalls.at(-1)).toContain(unsafeDataReaderWords());
-    // It writes no file, so it is told of no folder to write in.
-    const served = h.sessionSpecs.at(-1)?.instructions.base ?? "";
+    // It writes no file, so neither its prompt nor its turn tells it of a folder to write in.
+    const served = `${h.sessionSpecs.at(-1)?.instructions.base ?? ""}\n${crewmate.promptCalls.at(-1)}`;
     for (const folder of [
+      "Your messages name this task's own folders",
       "Your card body folder is",
       "Your evidence folder is",
       "Your temporary folder is",

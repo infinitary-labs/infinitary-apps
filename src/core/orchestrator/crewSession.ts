@@ -462,12 +462,12 @@ export function crewmateRestartText(input: {
               : restart.changed === "moved"
                 ? `your task moved to ${restart.to}, which cannot reopen a conversation another provider held, so you continue in a new one.`
                 : restart.changed === "computer" && restart.leftBehind
-                  ? `your task moved to ${restart.to} while ${restart.leftBehind.on}, where it ran, was out of reach, so nothing came from ${restart.leftBehind.on}. Your working copy starts at commit ${restart.leftBehind.head.slice(0, 7)}, the newest of your commits that the computer the first mate lives on held, and your task folders hold only what that computer had of them.${crossingWords("away", restart.leftBehind.on)} Check your working copy against your record before you act, and redo what it lacks. When ${restart.leftBehind.on} is back, the app keeps that copy and tells you where it is. Paths in your earlier messages and your brief name the folders on ${restart.leftBehind.on}, so use the ones your instructions name now.`
+                  ? `your task moved to ${restart.to} while ${restart.leftBehind.on}, where it ran, was out of reach, so nothing came from ${restart.leftBehind.on}. Your working copy starts at commit ${restart.leftBehind.head.slice(0, 7)}, the newest of your commits that the computer the first mate lives on held, and your task folders hold only what that computer had of them.${crossingWords("away", restart.leftBehind.on)} Check your working copy against your record before you act, and redo what it lacks. When ${restart.leftBehind.on} is back, the app keeps that copy and tells you where it is. Paths in your earlier messages and your brief name the folders on ${restart.leftBehind.on}, so use the ones your messages name now.`
                   : restart.changed === "computer" && restart.joined
                     ? // i18n-exempt: served to the crewmate, never shown to a person
-                      `your first mate moved to ${restart.to}, the computer your task already ran on, and took over the work that computer ran for it. Your working copy stays at the same path, and your evidence, your card bodies and your handed files were moved into the folders your instructions name now. Paths in your earlier messages and your brief that name your task's folders name the old ones, so use the ones your instructions name now.`
+                      `your first mate moved to ${restart.to}, the computer your task already ran on, and took over the work that computer ran for it. Your working copy stays at the same path, and your evidence, your card bodies and your handed files were moved into the folders your messages name now. Paths in your earlier messages and your brief that name your task's folders name the old ones, so use the ones your messages name now.`
                     : restart.changed === "computer"
-                      ? `your task moved to ${restart.to}, where your working copy, your evidence, your card bodies and your handed files were moved with it, in the folders your instructions name now. Paths in your earlier messages and your brief name the folders on the computer it left, so use the ones your instructions name now.${restart.left ? crossingWords(restart.left.home ? "home" : "computer", restart.left.on) : ""}`
+                      ? `your task moved to ${restart.to}, where your working copy, your evidence, your card bodies and your handed files were moved with it, in the folders your messages name now. Paths in your earlier messages and your brief name the folders on the computer it left, so use the ones your messages name now.${restart.left ? crossingWords(restart.left.home ? "home" : "computer", restart.left.on) : ""}`
                       : restart.changed.includes("prompt")
                         ? // i18n-exempt: served to the crewmate, never shown to a person
                           `${promptChangeWords(restart.parts)}. ${kept}`
@@ -627,14 +627,12 @@ function servedCrewmateSpec(
       binding.backend,
       // An unsafe data reader writes no file, so it is told of no folder to
       // write in: its card bodies go inline and it keeps no evidence.
-      spec.fenced ? undefined : spec.evidenceDir,
-      spec.fenced ? undefined : spec.cardBodiesDir,
+      !spec.fenced,
       // A task on another computer is granted its command by that computer's
       // own task channel, beside its shell there.
       spec.browser !== undefined &&
         (spec.shell !== undefined || spec.machineId !== LOCAL_MACHINE_ID),
       spec.procedure,
-      spec.fenced ? undefined : spec.tempDir,
       spec.computers,
       // Its integrations' command rides the same channel, here or there.
       spec.integrations !== undefined &&
@@ -668,6 +666,7 @@ function servedCrewmateSpec(
       spec.noRepositorySkills,
       spec.fenced ? undefined : spec.approvalMode,
       held ? toolName : undefined,
+      spec.guides === true,
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
     (spec.images && spec.onGenerateImage ? `\n\n${CREWMATE_PICTURES_LINE}` : "") +

@@ -217,6 +217,7 @@
   "feedNoted": "Odnotowano: {text}",
   "feedPersonalized": "Pierwszy oficer · spersonalizowano: {text}",
   "feedProblem": "Problem: {problem}",
+  "feedProblemClientStartShortage": "komputer nie miał miejsca, by uruchomić program członka załogi – spróbuj ponownie za chwilę",
   "feedProblemFirstMateTold": "coś poszło nie tak – twój pierwszy oficer już wie",
   "feedProblemNamedFirstMateTold": "{problem} – twój pierwszy oficer już wie",
   "feedProblemRetriedOnItsOwn": "{problem} – aplikacja sama spróbuje ponownie",

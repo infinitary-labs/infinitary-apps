@@ -166,6 +166,12 @@ A journey that drives a page's keys after the stage changed waits for `stagePrep
 Only a page born after focus last moved from one page to another hands that focus over: when the page holding the keyboard takes focus after the stage prepared one, as a slow frame on a loaded runner does, that move tells the prepared page, and the window coming forward hands nothing over.
 A focus move inside a frame tells no other page, so a journey whose next Playwright key goes into a frame right after the stage changed goes through `focusFrameAfterStage` (`tests/e2e/stack.ts`), which waits for `stagePrepared` and brings focus into that frame from the window's own page.
 Playwright runs every read inside a frame as a user gesture, which gives that frame user activation for about five seconds: a spec that claims a frame cannot take focus, or that the shell gives it focus, reads only from the window until the claim is checked (`tests/e2e/frame-focus.spec.ts`).
+A read of the window's page is a user gesture there too, and so is a wait on a locator, `launchApp`'s own wait for the shell included.
+A spec that claims what the window does with no press,
+such as starting sound,
+reads the page from the main process with `webContents.executeJavaScript`,
+which is no gesture,
+and launches with `shell: false` (`tests/e2e/installed-panel-containment.spec.ts`).
 An iframe fires `load` even for a 404, so a served mount's presence is asserted with Electron's `session.fetch`.
 Every spec that reads a feed line or a now-panel row goes through `tests/e2e/rails.ts`.
 The Checks value on a task record or hover summary uses `taskCheckWords`; `taskFact(scope, "checks")` owns the whole cell, including its state dot, finished age and named watches.

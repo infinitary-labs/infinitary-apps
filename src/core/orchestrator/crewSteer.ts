@@ -48,6 +48,7 @@ import { crewmateFiles, filesRefusal, pictureHost, pictureSetRefusal } from "./m
 import type { CardAuthorLane } from "./namedTaskWakes";
 import { HANDOVER_UPDATE_REFUSED, handOverFiles, handOverMore } from "./pictureHandover";
 import { markNoticesRead } from "./priorityNotice";
+import { foldersBlock } from "./promptContext";
 import { noteSend } from "./repairConversations";
 import { reviewHandoffOf } from "./reportWakes";
 import { describeStatus } from "./settleService";
@@ -1479,8 +1480,13 @@ export class CrewSteer {
     if (session.controlProfile.steer === "followup-queue") return;
     if (this.core.reviewBuilderOf(this.core.options.tasks.get(task.id)) !== undefined) return;
     if (this.core.facts.outOfReach(task.id) || this.core.updates.heldForUpdate(task.id)) return;
-    const text = this.core.sessions.foldToTell(task);
-    if (!text) return;
+    const told = this.core.sessions.foldToTell(task);
+    if (!told) return;
+    // The fold may have dropped the folders a message named, and the rest of
+    // this turn writes in them. The next turn names them again: a request can
+    // begin before a steer is taken, so none here shows this copy was read.
+    const folders = foldersBlock(this.core, task.id, task);
+    const text = folders ? `${told}\n\n${folders}` : told;
     task.fold = handedFold(fold, text, true);
     task.foldSteer = text;
     // Ahead of the steers still queued, so the turn's next request reads it

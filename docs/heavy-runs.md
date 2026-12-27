@@ -99,7 +99,10 @@ a `CLAIM_UNSTARTED` answer still asks again there.
 The outer wrapper's own starts, before the run asks for its place, are not covered: refused there, the command ends at once with nothing in the line.
 
 The wrapper waits inside the caller's shell command, so a shell that stops a command after a time limit counts the wait against it.
-The served words tell a crewmate to give a heavy run the longest limit its shell allows.
+The served words tell a Claude or Pi crewmate to start a heavy run as a background command with the longest limit its shell allows (`CREWMATE_LOAD_LINE`).
+Messages then reach it while the run waits and runs, and the run's end wakes it.
+The words come before the start because a Claude crewmate reads nothing a run prints while that command holds its turn.
+An Antigravity crewmate is told only to give the run the longest limit (`ANTIGRAVITY_LOAD_LINE`): the captain wants no harness change there, since one can get a person's account banned.
 A Pi crewmate's background commands have no time limit.
 A Claude crewmate's client counts a command's own limit from its start and stops the whole process tree when it passes, so every Claude coding session raises the longest limit a command may ask for to 3 days ([Claude client](claude-client.md), "The crewmate on Claude").
 A lost claim reply may finish on the host later, but neither that reply nor a remembered admission starts the program: the wrapper still requires its own fresh successful admission answer.
@@ -225,7 +228,12 @@ Turning it off while runs wait there asks first, naming how many ([Devices](devi
 The first mate's card for it says the same count, and its press answers the question (`device-scheduler`).
 Turning it on is immediate: the runs already going count against the room, and the next claim waits its turn as before.
 Neither ever stops, pauses or re-queues a running run.
-A crewmate is served the line's instruction (`CREWMATE_LOAD_LINE`) and the load wrapper's words in the secrets line only where the switch is on, read when its conversation starts; the load command stays in every shell, so a background job keeps its cancel line, and its bare help says when that computer's scheduler is off.
+A crewmate is served the line's instruction (`CREWMATE_LOAD_LINE`,
+or `ANTIGRAVITY_LOAD_LINE` on Antigravity) and the load wrapper's words in the secrets line only where the switch is on,
+read when its conversation starts;
+the load command stays in every shell,
+so a background job keeps its cancel line,
+and its bare help says when that computer's scheduler is off.
 A work computer whose Infinitary does not read the switch (`load-scheduler.md`) keeps its line on, so while its switch reads off the home grants its tasks no load command.
 
 The update that brought the switch turned it off on every computer whose line held nothing then, and kept it on, recorded as set, on one that held a run (the captain's pick, "Off at the update, except a computer whose line holds runs then").

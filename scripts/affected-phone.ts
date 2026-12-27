@@ -86,6 +86,8 @@ const INPUTS = [
   "tests/helpers/phoneProjectFilter.ts",
   // INF-7399: the new cards "N new" walks and the switch that refuses their sightings.
   "tests/helpers/phoneNewCards.ts",
+  // The typeface the test home holds to keep a body undrawn, in the swipe part's late cards and the new cards walk.
+  "tests/helpers/phoneLateFontCards.ts",
   // INF-6865: the cards-revised-scroll part's long card, revised in place.
   "tests/helpers/phoneRevisedCard.ts",
   "tests/helpers/phoneSwipeFixture.ts",

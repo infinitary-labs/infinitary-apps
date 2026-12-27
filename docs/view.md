@@ -255,8 +255,30 @@ Once the switch is back on while it runs, the strip reads "This computer can con
 Meanwhile the pill reads "This computer takes work for your first mate on MacBook Pro.
 It cannot control it.
 To control it from here, turn on Can control your first mate for this computer in Settings → Devices on MacBook Pro.", and the top line "MacBook Pro cannot be controlled from here" (`pillWords`, `topLine`).
+The pill says it takes work only once that work runs and its home told it that it may (`takesWork`):
+while the work starts it reads "This computer is getting ready to take work for your first mate on MacBook Pro.",
+and otherwise only that this computer cannot control it.
+The home's list,
+which tells every other window whether its work is in reach,
+never comes to a refused window,
+so the window reads both from its work's own folder,
+again each second while it is refused (`ViewWorkHere`):
+whether a run holds it,
+and `own-abilities.json`,
+which a run writes only after its home let it in.
+A run that stops or never hears its home is named after the same wait the home gives it (`WORK_REACH_GRACE_MS`), as `not-running`, `local-network` or `not-reached`.
+Such a window has no input to carry the notice of work that cannot run, so the notice stands at the window's foot, with Try again and Not now (`ControlOffNotes`; below, "Setting its work up again").
+A computer added to take work only is refused from its first dial on,
+and a refusal answers every read that waited for that dial,
+as any other end of it does (`HomeLink.settle`),
+so its window draws at once.
 A cut window whose computer keeps a copy (its Can run your first mate is on) still offers Take over while the first mate's computer is out of reach, which control does not change (`docs/devices.md`, "Taking over").
-The window cannot ask the home, so it reads the reach its own work writes on each change (`home-reach.json`, `docs/helper.md`) and offers Take over only while that file says out of reach (`ViewTakeOver.offer`, `watchReach`); the section stands alone in the middle of the window, in place of the board (`ControlOffTakeOver`).
+The window cannot ask the home,
+so it reads the reach its own work writes on each change (`home-reach.json`,
+`docs/helper.md`) and offers Take over only while that file says out of reach (`ViewTakeOver.offer`,
+`watchReach`);
+the section stands at the window's foot,
+under the notice of work that cannot run when both show (`ControlOffNotes`).
 While the window shows another kept first mate, that cut window never shows, so the first mate whose work runs here offers the same Take over on its row, without switching to it (`Shell.rowTakeOver`, `FirstMateRow.takeOver`).
 The switcher lists "Take over from MacBook Pro" under its row that cannot be picked, with the line saying why, and the keyboard reaches it; it opens that row in Settings → Devices with its question asked.
 The row there carries a Take over button beside the same line and the line saying when this computer's copy is from (`settingsTakeOverSay`), which its question keeps, asks in place as the section does, and takes over through that first mate's link in the background (`inf:devices:take-over` with its id); the window stays on the first mate it shows, and any other row's Take over is refused.
@@ -269,8 +291,20 @@ A window that runs work here for another first mate shows that work's asks in th
 
 ### Setting its work up again
 
-The window checks its work half and sets it up again by itself (`setUpWork`, `src/core/helper/workSetup.ts`; `Shell.checkWork`), with no new link, at every connection to the home, the first of each launch included, as its window comes back to the front while its work could not start (`Shell.windowFront`), on the notice's Try again (`inf:devices:set-up-work`) and on the home's Fix it (below).
-None runs before a launch's first welcome, which proves the Mac is still on its home's list, so a Mac removed while its app was closed sets nothing up again and hears it was removed instead.
+The window checks its work half and sets it up again by itself (`setUpWork`,
+`src/core/helper/workSetup.ts`;
+`Shell.checkWork`),
+with no new link,
+at every connection to the home,
+the first of each launch included,
+as the home refuses its window for Can control being off,
+as its window comes back to the front while its work could not start (`Shell.windowFront`),
+on the notice's Try again (`inf:devices:set-up-work`) and on the home's Fix it (below).
+None runs before the home answered this launch as to a Mac on its list,
+with a welcome or by refusing its window for Can control alone,
+which it does only to a Mac it admitted (`ViewBackend.listed`),
+so a Mac removed while its app was closed sets nothing up again and hears it was removed instead.
+A refusal sets the work up whatever Can take work says, as a welcome does: with that switch off the run stands idle, and still keeps the copy of a Mac whose Can run your first mate is on.
 One check runs at a time, and one asked meanwhile runs once more after it.
 A window that only controls, or a computer that runs no work, checks nothing; a Windows PC whose window joined runs work and checks it as a Mac does, with Task Scheduler as its background (`docs/helper.md`, "Running").
 

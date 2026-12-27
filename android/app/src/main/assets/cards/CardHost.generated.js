@@ -12781,6 +12781,7 @@ ${FRAME_TAG_SCRIPT}
     googleApiKey: keyFormat("AIza", "[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])")
   };
   const LETTER = String.raw`\p{L}\p{N}`;
+  const EMAIL_NAME = `[${LETTER}._%+-]`;
   const OCTET = String.raw`(?:25[0-5]|2[0-4]\d|[01]?\d?\d)`;
   const V6_BEFORE = String.raw`(?:(?<![\p{L}\p{N}_:])|(?<=[\p{L}\p{N}_]:)|${AFTER_CODE})`;
   const V6_AFTER = String.raw`(?![\p{L}\p{N}_]|:[\p{L}\p{N}_:])`;
@@ -12790,28 +12791,59 @@ ${FRAME_TAG_SCRIPT}
     new RegExp(String.raw`(?<![\d.])${OCTET}(?:\.${OCTET}){3}(?![\d.]*\d)`, "gu"),
     new RegExp(`${V6_BEFORE}(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}${V6_AFTER}`, "gu")
   ];
-  const NUMBERED_ADDRESSES = [...WHOLE_ADDRESSES, new RegExp(V6_SHORT, "gu")];
   const LOCAL_SUFFIX = String.raw`\.(?:local|lan|internal|home\.arpa)(?![${LETTER}-]|\.[${LETTER}])`;
-  const SCREEN_EMAIL = new RegExp(
-    String.raw`[${LETTER}._%+-]+@(?![${LETTER}.-]*${LOCAL_SUFFIX})[${LETTER}.-]+\.\p{L}{2,}`,
-    "gu"
+  const SCREEN_EMAIL = String.raw`${EMAIL_NAME}+@(?![${LETTER}.-]*${LOCAL_SUFFIX})[${LETTER}.-]+\.\p{L}{2,}`;
+  const runPattern = (pattern, starts, reach) => ({
+    pattern: new RegExp(pattern, "uy"),
+    starts: new RegExp(starts, "gu"),
+    reach: new RegExp(reach, "uy")
+  });
+  const SCREEN_EMAIL_RUNS = /* @__PURE__ */ runPattern(
+    SCREEN_EMAIL,
+    `(?=${EMAIL_NAME})`,
+    `${EMAIL_NAME}+`
+  );
+  const V6_SHORT_RUNS = /* @__PURE__ */ runPattern(
+    V6_SHORT,
+    `${V6_BEFORE}(?=[0-9A-Fa-f])`,
+    V6_GROUPS
   );
   const ON_SCREEN_PATTERNS = [
     ...Object.values(KEY_FORMATS).map((pattern) => ({ kind: "key", pattern })),
-    { kind: "email", pattern: SCREEN_EMAIL },
-    ...NUMBERED_ADDRESSES.map((pattern) => ({ kind: "address", pattern }))
+    { kind: "email", pattern: SCREEN_EMAIL_RUNS.pattern, runs: SCREEN_EMAIL_RUNS },
+    ...WHOLE_ADDRESSES.map((pattern) => ({ kind: "address", pattern })),
+    { kind: "address", pattern: V6_SHORT_RUNS.pattern, runs: V6_SHORT_RUNS }
   ];
   const ON_SCREEN_HINT = /@|\d\.\d|[0-9A-Fa-f]:[0-9A-Fa-f:]|sk-|xai-|gh[opusr]_|github_pat_|glpat-|ATATT|-----BEGIN|AKIA|xox[abprs]-|GOCSPX-|AIza/;
   const PATTERNS = JSON.stringify(
-    ON_SCREEN_PATTERNS.map(({ kind, pattern }) => [kind, pattern.source, pattern.flags])
+    ON_SCREEN_PATTERNS.map(
+      ({ kind, pattern, runs }) => runs ? [kind, pattern.source, pattern.flags, runs.starts.source, runs.reach.source] : [kind, pattern.source, pattern.flags]
+    )
   );
   const FRAME_PRIVATE_FINDER = `
-  var PRIVATE_PATTERNS = ${PATTERNS}.map(function (each) { return { kind: each[0], pattern: new RegExp(each[1], each[2]) }; });
+  var PRIVATE_PATTERNS = ${PATTERNS}.map(function (each) {
+    return { kind: each[0], pattern: new RegExp(each[1], each[2]), starts: each[3] ? new RegExp(each[3], "gu") : null, reach: each[4] ? new RegExp(each[4], "uy") : null };
+  });
   var PRIVATE_HINT = new RegExp(${JSON.stringify(ON_SCREEN_HINT.source)});
+  function privateRuns(text, each, all) {
+    var next = 0;
+    while (next <= text.length) {
+      each.starts.lastIndex = next;
+      var start = each.starts.exec(text);
+      if (!start) return;
+      each.pattern.lastIndex = start.index;
+      var match = each.pattern.exec(text);
+      if (match) { all.push({ kind: each.kind, start: start.index, end: start.index + match[0].length }); next = start.index + match[0].length; continue; }
+      each.reach.lastIndex = start.index;
+      var reach = each.reach.exec(text);
+      next = start.index + Math.max(1, reach ? reach[0].length : 0);
+    }
+  }
   function privateDetails(text) {
     if (!PRIVATE_HINT.test(text)) return [];
     var all = [];
     PRIVATE_PATTERNS.forEach(function (each) {
+      if (each.starts) { privateRuns(text, each, all); return; }
       each.pattern.lastIndex = 0;
       var match;
       while ((match = each.pattern.exec(text))) {
@@ -15001,7 +15033,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     parent.postMessage({ fm: VERSION, document: documentId, type: "ready", reuseReads: true }, "*", [presses.port2]);
   })();
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-OswJa7y/rIN9z0AGdnjRAQLb7Jsc/BkYrmuQ2m9hI5M=";
+  const FRAME_BRIDGE_SHA256 = "sha256-ImBLtTEGSmTyIbhHHBnvNF5u5b87GPdFkcAH7HBaxc0=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -18350,7 +18382,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * the host's `server.invoke` action, which the host declared for this
      * mount alone. Absent, `invoke` rejects at once.
      */
-    server: boolean().optional()
+    server: boolean().optional(),
+    /**
+     * The window hands its sound down to the document (FRAME_ALLOW_WITH_SOUND):
+     * the runtime loads the panel's module only once the window's first view
+     * state is here, which its press comes ahead of (`pressForSound`).
+     */
+    sound: literal(true).optional()
   });
   const panelFrameMountRequestSchema = frameMountBaseSchema.extend({
     /**
@@ -23835,6 +23873,12 @@ ${startersHtml()}`;
        */
       controlOff: literal(true).optional(),
       /**
+       * With `controlOff`: this computer's work runs and heard from the first
+       * mate there that it may take work, so the window says it does
+       * (docs/view.md, "A computer that cannot control").
+       */
+      takesWork: literal(true).optional(),
+      /**
        * While `readOnly`, the first mate there still hears this Mac's
        * plain-text messages (the `messages-while-reading` contract change), so
        * the message box stays on (docs/view.md, "Two versions apart").
@@ -24016,7 +24060,8 @@ ${startersHtml()}`;
        * This Mac's own work half is not running, or has not reached the first
        * mate's computer, and why (docs/view.md, "A Mac that runs work"): the
        * window's notice says so with Try again. Absent while it runs and is
-       * in reach, or is still being set up.
+       * in reach. With `controlOff` this Mac's own work folder says it, since
+       * the first mate's list does not come.
        */
       workSetup: deviceWorkSetupSchema.optional(),
       /**

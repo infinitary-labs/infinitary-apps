@@ -81,7 +81,7 @@ Record the version, selection reasons, files or parts, required platforms or dev
   A test naming a folder that holds a runbook, as the runbook loaders' tests do, reads that runbook too.
   Audited indirect contracts that capped two-hop reach does not cover (hub middle modules with more than 25 test importers,
   chains of three or more hops,
-  or non-import readers) keep explicit links in `scripts/unit-reach-links.ts`:
+  or non-import readers) keep explicit links in `scripts/unit-reach-links.ts`, and in `scripts/shared-hub-links.ts` for what a `src/shared/` hub re-exports:
   channel definitions select the action and IPC inventories and `src/shared/panelChangePlace.test.ts` (the page's written-out panel places),
   `src/core/storage/migrations.ts`,
   each step file in `src/core/storage/migration-steps/`,

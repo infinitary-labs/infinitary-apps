@@ -175,6 +175,8 @@ export type Browser = {
   releasePicks?: Set<() => void>;
   /** What a page asks the captain now, while the captain holds it: one ask at a time. */
   asking?: PageAsk;
+  /** Control is on its way back to the crewmate: every ask is no. */
+  returning?: boolean;
   /**
    * While the captain holds it, what it last told a site no to: a passkey
    * request, or a move to another app (docs/task-browser.md, "A site's asks").

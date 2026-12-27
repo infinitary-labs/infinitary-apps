@@ -54,6 +54,7 @@ import { systemClipboard } from "./pageClipboard";
 import { givePagePrompt } from "./pagePrompt";
 import {
   AskGrants,
+  type AskPermission,
   cookieUrl,
   endAsks,
   firstFrame,
@@ -437,12 +438,14 @@ function grantsAllow(
   // A site's plain-text write, granted while the captain holds the browser (`AskGrants.allowWrites`).
   if (permission === "clipboard-sanitized-write") return grants.has("clipboard-write", origin);
   if (permission !== "media" || media.length === 0) return false;
-  return media.every(
-    (type) =>
-      (type === "video" && grants.has("camera", origin)) ||
-      (type === "audio" && grants.has("microphone", origin)),
-  );
+  return media.every((type) => {
+    const device = DEVICE_OF[type];
+    return device !== undefined && grants.has(device, origin);
+  });
 }
+
+/** The permission each media type of the engine's needs. */
+const DEVICE_OF: Partial<Record<string, AskPermission>> = { video: "camera", audio: "microphone" };
 
 /** Whether the page's browser, or with no page any browser of the session, was let use it. */
 function granted(
@@ -470,17 +473,15 @@ function originOf(url: string): string {
  * are, but what the captain let a site use for now (`pageGrants`).
  */
 function refuseEveryPermission(ses: Session): void {
-  ses.setPermissionRequestHandler((contents, permission, callback, details) =>
+  ses.setPermissionRequestHandler((contents, permission, callback, details) => {
+    const origin = originOf(details.requestingUrl);
+    const media = "mediaTypes" in details ? (details.mediaTypes ?? []) : [];
+    const devices = media.flatMap((type) => DEVICE_OF[type] ?? []);
     callback(
-      granted(
-        ses,
-        contents,
-        permission,
-        originOf(details.requestingUrl),
-        "mediaTypes" in details ? (details.mediaTypes ?? []) : [],
-      ),
-    ),
-  );
+      granted(ses, contents, permission, origin, media) &&
+        (permission !== "media" || pageGrants.get(contents)?.takeCapture(origin, devices) === true),
+    );
+  });
   // The check names the origin as a URL ("http://site/"), not an origin.
   ses.setPermissionCheckHandler((contents, permission, origin, details) =>
     granted(
@@ -664,6 +665,8 @@ async function drivePage(
 ): Promise<HostBrowserPage> {
   taskWindows.add(win);
   const contents = win.webContents;
+  // From here, since a window's opener may use a device through it before its guard is in.
+  const endUnfollowed = unfollowedCaptures(contents, grants);
   pageRefusals.set(contents, open.onRefused);
   // A page another page opened is let use what its browser was.
   pageGrants.set(contents, grants);
@@ -757,6 +760,7 @@ async function drivePage(
     const popup = events.onPopup(url);
     if (!popup) return { action: "deny" };
     popups.push(popup);
+    grants.openedWindow = true;
     return {
       action: "allow",
       overrideBrowserWindowOptions: {
@@ -898,6 +902,11 @@ async function drivePage(
       await nextLoad(contents, SETTLE_MS);
     },
     ...commands,
+    revokeAsks: async () => {
+      const unfollowed = endUnfollowed();
+      await commands.revokeAsks();
+      await unfollowed?.();
+    },
     click: async (point) => {
       await drawn.wait();
       await commands.click(point);
@@ -957,6 +966,70 @@ async function drivePage(
       if (!win.isDestroyed()) win.destroy();
       end?.();
     },
+  };
+}
+
+/**
+ * What Return control ends beyond the guard's own tracks. This engine runs
+ * the opener's script in a window it opens before the host reaches that
+ * window, so a frame the script makes there has the browser's own functions,
+ * whose copies of a track no guard sees and which outlive the window. So once
+ * a page of the browser has opened a window, each page of a site that was let
+ * use a camera or microphone since the last return is loaded again, which
+ * ends every track of its documents. Read as the return begins, it answers
+ * that load, or nothing.
+ */
+function unfollowedCaptures(
+  contents: WebContents,
+  grants: AskGrants,
+): () => (() => Promise<void>) | undefined {
+  let seen = grants.captured.calls;
+  return () => {
+    const { calls, last } = grants.captured;
+    const since = seen;
+    seen = calls;
+    if (calls === since || !grants.openedWindow || contents.isDestroyed()) return undefined;
+    const used = (frame: Electron.WebFrameMain): boolean => (last.get(frame.origin) ?? 0) > since;
+    if (!contents.mainFrame.framesInSubtree.some(used)) return undefined;
+    return async () => {
+      if (contents.isDestroyed()) return;
+      let gone = false;
+      const left = (): void => {
+        gone = true;
+      };
+      const failed = (_event: unknown, code: number, _why: string, _url: string, main: boolean) => {
+        // A load replaced by another (-3) leaves the page where it was.
+        if (main && code !== -3) gone = true;
+      };
+      // The page's own "Leave site?" may not keep its document.
+      const leave = (event: Electron.Event): void => event.preventDefault();
+      contents.on("did-navigate", left);
+      contents.on("did-fail-load", failed);
+      contents.on("will-prevent-unload", leave);
+      try {
+        const url = contents.getURL().split("#", 1)[0] ?? "";
+        // Chromium loads no window again that never left its first blank page.
+        if (url && url !== "about:blank") {
+          const done = nextLoad(contents, SETTLE_MS);
+          // Its address alone, so a form is not sent again; one with a
+          // fragment would stay on its document.
+          if (documentRequests.get(contents)?.formAnswer)
+            void contents.loadURL(url).catch(() => undefined);
+          else contents.reload();
+          await done;
+        }
+        // A site that answers slowly keeps the old document until it does.
+        if (!gone && !contents.isDestroyed()) {
+          await contents.loadURL("about:blank").catch(() => contents.forcefullyCrashRenderer());
+        }
+      } finally {
+        if (!contents.isDestroyed()) {
+          contents.off("did-navigate", left);
+          contents.off("did-fail-load", failed);
+          contents.off("will-prevent-unload", leave);
+        }
+      }
+    };
   };
 }
 

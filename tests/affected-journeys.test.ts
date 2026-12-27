@@ -1314,6 +1314,8 @@ describe("complete journey selection", () => {
     for (const file of [
       "src/core/orchestrator/changePresentations.ts",
       "src/core/orchestrator/changePublication.ts",
+      "src/core/orchestrator/storyCard.ts",
+      "src/core/orchestrator/storyReconcile.ts",
     ])
       expect(pick([file]).get("tests/e2e/continued-merge.spec.ts")).toEqual([
         `targeted fallback a request runs for ${file}`,
@@ -1439,6 +1441,29 @@ describe("complete journey selection", () => {
     );
   });
 
+  // INF-20292 split these owners out of connection.ts with no test lost: each journey that
+  // starts the home's connection through tests/e2e/runWork.ts stays requested for them.
+  it.each(["src/core/connection/connectionContacts.ts", "src/core/connection/connectionCuts.ts"])(
+    "requests the journeys that start the home's connection when %s changes",
+    (file) => {
+      const chosen = requested(
+        select({ changed: [file], sourceDiff: "", specs: actualSpecs, read: readRepository }),
+      );
+      expect([...chosen.keys()]).toEqual(
+        expect.arrayContaining([
+          "tests/e2e/antigravity-on-computers.spec.ts",
+          "tests/e2e/run-work-command.spec.ts",
+          "tests/e2e/run-work-folder.spec.ts",
+          "tests/e2e/run-work-ssh.spec.ts",
+          "tests/e2e/run-work-tasks.spec.ts",
+          "tests/e2e/run-work-update.spec.ts",
+          "tests/e2e/run-work.spec.ts",
+          "tests/e2e/silence-guard.spec.ts",
+        ]),
+      );
+    },
+  );
+
   // The Batches panel's journeys were one file, which an edit to the batch record requested
   // whole; its split into three keeps every one of them requested.
   it("requests every Batches panel journey file when the batch record's shape changes", () => {
@@ -1480,14 +1505,17 @@ describe("complete journey selection", () => {
     });
     expect([...all.values()].flat().filter(further)).toEqual([]);
     // The catalog keeps every journey a fallback row names, or the chooser
-    // refuses the row as stale; those that read the module count toward the cap.
+    // refuses the row as stale. One past the cap reads as empty, since it could
+    // still reach the module through a helper and count toward the cap.
     const rowJourneys = FALLBACKS.flatMap((row) => row.specs.map((spec) => `tests/e2e/${spec}`));
     const readers = [...new Set([...rowJourneys.filter((spec) => reach.includes(spec)), ...reach])];
+    const counted = readers.slice(0, JOURNEY_SELECTION_CAP);
     const some = select({
       changed: [module],
       sourceDiff: "",
-      specs: [...new Set([...readers.slice(0, JOURNEY_SELECTION_CAP), ...rowJourneys])],
-      read: readRepository,
+      specs: [...new Set([...counted, ...rowJourneys])],
+      read: (file) =>
+        rowJourneys.includes(file) && !counted.includes(file) ? "" : readRepository(file),
     });
     expect([...some.values()].flat().filter(further).length).toBeGreaterThan(0);
   });

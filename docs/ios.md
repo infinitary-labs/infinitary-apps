@@ -2496,7 +2496,9 @@ The cards-swipe part drags on the empty stage below the cards,
 since a drag on the tab strip would also open a tab;
 the cards-files and panels-files parts drag down the viewer's page at its top;
 the cards-share part drags across Share's margin,
-since a drag down it on the iPad would also scroll Share.
+since a drag down it on the iPad would also scroll Share;
+the settings-pages part drags across a project page's words,
+since a drag down them would scroll the page.
 On the open Duo the fold part's Tab, Return and Escape go through the test home instead ("The Duo's hinge"), and each must come back with backboardd naming Infinitary's process as its keyboard-focus destination before the journey reads what the app did with it.
 A key-command registration, typed text or a key with no destination does not prove delivery.
 As for crew browsing's unmodified keys, BackBoard publishes no registration to wait for, so the journey reads Show panels' own selection before each press that expects a command and its result on screen after.

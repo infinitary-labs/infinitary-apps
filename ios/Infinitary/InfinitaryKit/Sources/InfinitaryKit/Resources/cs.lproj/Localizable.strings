@@ -2683,6 +2683,7 @@
 "feedNoted" = "Poznamenáno: %1$@";
 "feedPersonalized" = "První důstojník · přizpůsobeno: %1$@";
 "feedProblem" = "Problém: %1$@";
+"feedProblemClientStartShortage" = "počítač neměl místo ke spuštění programu člena posádky – zkuste to za chvíli znovu";
 "feedProblemFirstMateTold" = "něco se pokazilo – váš první důstojník o tom ví";
 "feedProblemNamedFirstMateTold" = "%1$@ – váš první důstojník o tom ví";
 "feedProblemRetriedOnItsOwn" = "%1$@ – aplikace to sama zkouší znovu";
@@ -3117,9 +3118,11 @@
 "integrationsXSetupTitle" = "Připojit X přes vlastní aplikaci";
 "integrationsXSetupTraining" = "X zakazuje trénovat na svých příspěvcích základní model. Na čem trénuje váš poskytovatel AI, určují jeho vlastní podmínky.";
 "integrationsXSetupWhichApp" = "Aplikace X";
+"keptAllowance" = "Zatím nelze sloučit: úkol čeká na limit vašeho tarifu. Vaše sloučení zůstává naplánované a proběhne, jakmile bude limit zpět.";
 "keptChecks" = "Vaše sloučení čeká: ne všechny kontroly prošly. Vaše schválení platí dál. Pokud oprava změní práci, člen posádky se vás zeptá znovu, ledaže se úkol slučuje sám nebo se na to vztahuje některá z vašich trvalých zásad; jinak sloučení proběhne, jakmile kontroly projdou.";
 "keptChecksFailed" = "Vaše sloučení čeká na opravu: kontroly selhaly. Oprava přinese novou verzi s novými kontrolami: pokud změnila práci, člen posádky se vás zeptá znovu na nové kartě, ledaže se úkol slučuje sám nebo se na to vztahuje některá z vašich trvalých zásad; jinak vaše sloučení proběhne, jakmile kontroly projdou.";
 "keptConflict" = "Zatím nelze sloučit: změna koliduje s novější prací v projektu. Vaše sloučení zůstává naplánované a proběhne, jakmile ji člen posádky aktualizuje a její kontroly projdou.";
+"keptContinuation" = "Zatím nelze sloučit: úkol čeká na své naplánované pokračování. Vaše sloučení zůstává naplánované a proběhne, jakmile bude úkol pokračovat.";
 "keptDecisionQuestion" = "Zatím nelze sloučit: otázka „%1$@“ čeká na vaši odpověď. Vaše sloučení zůstává naplánované a proběhne, jakmile odpovíte.";
 "keptDecisionWait" = "Zatím nelze sloučit: její člen posádky čeká na vaši odpověď. Vaše sloučení zůstává naplánované a proběhne, jakmile odpovíte.";
 "keptDraft" = "Zatím nelze sloučit: pull request je zatím koncept. Vaše sloučení zůstává naplánované a proběhne, jakmile bude připraven k posouzení.";
@@ -5410,6 +5413,7 @@
 "recordNoteCrewDependenciesFailed" = "závislosti projektu se nepodařilo nainstalovat – %1$@; člen posádky to může udělat sám";
 "recordNoteCrewDependenciesFetched" = "závislosti nainstalovány; ve sdíleném úložišti pnpm chyběly balíčky, takže byly staženy (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "závislosti projektu jsou nainstalovány (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "závislosti projektu se nenainstalovaly: node_modules odkazuje na složku mimo tuto pracovní kopii a instalace by ji změnila";
 "recordNoteCrewEarlierConversationUnopenable" = "jeho dřívější konverzaci se nepodařilo znovu otevřít, takže začíná novou";
 "recordNoteCrewGuidanceDropped" = "První důstojník zahodil usměrnění čekající na člena posádky: %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "usměrnění nebylo doručeno – %2$@: %1$@";
@@ -10403,7 +10407,9 @@
 "viewPillControlOff" = "Tento počítač přijímá práci pro vašeho prvního důstojníka na počítači %1$@. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$@.";
 "viewPillNewer" = "Počítač %1$@ má novější Infinitary. Pro provádění změn aktualizujte Infinitary na tomto počítači.";
 "viewPillNewerHears" = "Počítač %1$@ má novější Infinitary. Váš první důstojník vaše zprávy dál slyší a tlačítka se vrátí, jakmile se Infinitary na tomto počítači aktualizuje.";
+"viewPillNoControl" = "Tento počítač nemůže ovládat vašeho prvního důstojníka na počítači %1$@. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$@.";
 "viewPillOlderHears" = "Počítač %1$@ má starší Infinitary. Váš první důstojník vaše zprávy dál slyší a tlačítka se vrátí, jakmile se Infinitary na něm aktualizuje.";
+"viewPillWorkStarting" = "Tento počítač se připravuje přijímat práci pro vašeho prvního důstojníka na počítači %1$@. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$@.";
 "viewReturnPasteLabel" = "Adresa, na které váš prohlížeč skončil po přihlášení ke službě %1$@";
 "viewReturnPasteLead" = "Schvalte přístup na stránce služby %1$@. Váš prohlížeč pak skončí na stránce, která není dostupná. Zkopírujte adresu té stránky a vložte ji sem.";
 "viewReturnPastePlaceholder" = "vložte adresu";

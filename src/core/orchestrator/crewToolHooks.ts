@@ -37,6 +37,7 @@ import {
 } from "../paths";
 import type { PanelPlaceResult } from "../personal/personalExtensions";
 import { renderPlaceText } from "../pi/panelTools";
+import type { CrewFolders } from "../prompts/crewGuides";
 import {
   forOlderComputer,
   withoutAllowedBy,
@@ -241,17 +242,32 @@ export class CrewToolHooks {
     );
   }
 
+  /** The task's folders on the computer that runs work it runs on; undefined when it runs here. */
+  private foldersThere(taskId: string) {
+    const machine = this.core.facts.machineOf(taskId);
+    return machine === LOCAL_MACHINE_ID
+      ? undefined
+      : this.core.options.machines?.folders(machine, taskId);
+  }
+
+  /** The folders a task writes in, on the computer it runs on: what its tools check and its turns name. */
+  taskFolders(taskId: string): Required<CrewFolders> {
+    const there = this.foldersThere(taskId);
+    const { paths } = this.core.options;
+    return {
+      evidenceDir: there?.evidence ?? crewmateEvidenceDir(paths, taskId),
+      tempDir: there?.temp ?? crewmateTempDir(paths, taskId),
+      cardBodiesDir: there?.cardBodies ?? crewmateCardBodiesDir(paths, taskId),
+    };
+  }
+
   private unlimitedHooks(
     task: TaskRuntime,
     personal: PersonalLiveDelegate | undefined,
   ): Omit<CrewmateSpec, "taskId" | "machineId" | "cwd"> {
-    // On a computer that runs work, its tools write where they run: the
-    // crewmate is told that computer's folders.
     const machine = this.core.facts.machineOf(task.id);
-    const there =
-      machine === LOCAL_MACHINE_ID
-        ? undefined
-        : this.core.options.machines?.folders(machine, task.id);
+    // On a computer that runs work, its tools write where they run.
+    const there = this.foldersThere(task.id);
     // An unsafe data reader holds strangers' words, so it gets no shell and none
     // of the commands that ride it, no program, and no read of the captain's
     // record or saved knowledge (docs/agents-reach.md, "An unsafe data reader").
@@ -293,9 +309,7 @@ export class CrewToolHooks {
         this.core.options.crewSpeed?.(model) ??
         "standard",
       picturesDir: there?.cards ?? crewmateCardPicturesDir(this.core.options.paths, task.id),
-      cardBodiesDir: there?.cardBodies ?? crewmateCardBodiesDir(this.core.options.paths, task.id),
-      evidenceDir: there?.evidence ?? crewmateEvidenceDir(this.core.options.paths, task.id),
-      tempDir: there?.temp ?? crewmateTempDir(this.core.options.paths, task.id),
+      ...this.taskFolders(task.id),
       // A task on another computer keeps its reported files there and sends them home.
       ...(machine === LOCAL_MACHINE_ID
         ? {

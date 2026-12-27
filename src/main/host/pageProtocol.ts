@@ -103,6 +103,9 @@ const ASK_PERMISSIONS: Record<HostAskKind, readonly AskPermission[]> = {
   clipboard: ["clipboard-read"],
 };
 
+/** The asks whose yes opens a device. */
+const CAPTURES: ReadonlySet<HostAskKind> = new Set(["camera", "microphone", "camera-microphone"]);
+
 /** A permission an ask, or the captain's hold (`AskGrants.allowWrites`), may grant, by its name in the browser's own protocol. */
 export type AskPermission =
   | "camera"
@@ -123,6 +126,12 @@ export class AskGrants {
   private writing = false;
   /** Counts revokes, so a grant still being made when one runs is taken back too. */
   private revokes = 0;
+  /** What each camera or microphone call the page's guard let run, and that has not ended, may still open. */
+  private readonly calls = new Set<{ origin: string; permissions: readonly AskPermission[] }>();
+  /** How many camera and microphone calls were let run, and which was each site's last. */
+  readonly captured = { calls: 0, last: new Map<string, number>() };
+  /** A page of the browser opened a window (`endUnfollowed`, ./taskBrowser.ts). */
+  openedWindow = false;
 
   constructor(
     private readonly apply: (
@@ -147,6 +156,31 @@ export class AskGrants {
       await this.apply(permission, origin, true);
       this.held.add(`${origin} ${permission}`);
     }
+  }
+
+  /** A guard's camera or microphone call is let run; the answer ends it. */
+  letCapture(kind: HostAskKind, origin: string): () => void {
+    const call = { origin, permissions: ASK_PERMISSIONS[kind] };
+    this.calls.add(call);
+    this.captured.calls += 1;
+    this.captured.last.set(origin, this.captured.calls);
+    return () => this.calls.delete(call);
+  }
+
+  /**
+   * Whether the engine may open these devices for a site: once for each call
+   * the page's guard let run, since only the guard ends what a call opened
+   * at Return control (`pickerGuard`).
+   */
+  takeCapture(origin: string, permissions: readonly AskPermission[]): boolean {
+    const fits = [...this.calls].filter(
+      (call) =>
+        call.origin === origin &&
+        permissions.every((permission) => call.permissions.includes(permission)),
+    );
+    // Two frames of a site may ask at once: the call that asked for just these goes first.
+    const call = fits.find((each) => each.permissions.length === permissions.length) ?? fits[0];
+    return call !== undefined && this.calls.delete(call);
   }
 
   /** The captain holds the browser: `allowWrites` grants a site the clipboard until the revoke. */
@@ -175,6 +209,7 @@ export class AskGrants {
     this.revokes += 1;
     const held = [...this.held];
     this.held.clear();
+    this.calls.clear();
     for (const each of held) {
       const at = each.lastIndexOf(" ");
       await this.apply(each.slice(at + 1) as AskPermission, each.slice(0, at), false).catch(
@@ -495,7 +530,8 @@ export function protocolMessage(
     } else if (payload.startsWith("ask ")) {
       pageAsked(page, state, payload, Number(params.executionContextId), sessionId);
     } else if (payload.startsWith("done ")) {
-      endAsk(state, `${sessionId ?? ""} ${payload.slice("done ".length)}`);
+      const n = payload.slice("done ".length);
+      endAsk(state, `${sessionId ?? ""} ${Number(params.executionContextId)} ${n}`);
     }
     return true;
   }
@@ -611,7 +647,8 @@ function pageAsked(
   const [, n = "", kind = "", origin = ""] = payload.split(" ");
   const number = Number(n);
   if (!Number.isSafeInteger(number)) return;
-  const key = `${sessionId ?? ""} ${number}`;
+  // Each document counts its own asks from one.
+  const key = `${sessionId ?? ""} ${context} ${number}`;
   let end = (): void => undefined;
   const ended = new Promise<void>((resolve) => {
     end = resolve;
@@ -619,6 +656,10 @@ function pageAsked(
   state.asking.set(key, { context, ...(sessionId ? { sessionId } : {}), end });
   const tell = (allow: boolean): void => {
     if (!state.asking.has(key) || !page.alive()) return;
+    if (allow && isAskKind(kind) && CAPTURES.has(kind)) {
+      state.holding.capturing.add(sessionId ?? "");
+      void ended.then(page.grants.letCapture(kind, origin));
+    }
     void page
       .sendTo(
         "Runtime.evaluate",

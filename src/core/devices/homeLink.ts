@@ -1317,6 +1317,8 @@ export class HomeLink {
       // wait, so a switch turned back on lets it in with no new link.
       this.grace = false;
       this.update({ contact: "lost", controlOff: true });
+      // The reads that waited for this attempt: a joining window draws nothing until its look's is answered.
+      this.wake();
       const slowest = this.retryMs[this.retryMs.length - 1] ?? 60_000;
       this.retryTimer = setTimeout(() => {
         this.retryTimer = undefined;

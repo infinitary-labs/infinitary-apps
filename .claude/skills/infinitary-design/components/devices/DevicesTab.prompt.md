@@ -214,7 +214,7 @@ A private network's address, such as Tailscale's, is not the local network, and 
 A computer whose command named an address this computer no longer has takes "Bringing a computer back" instead: the old address is the first thing to mend.
 
 **A Mac that has not finished setting up** (the captain's ask on INF-4835: "Set it up again by itself, and say why when it still cannot").
-A Mac that joined with its window also runs its work in the background, and its window sets that work up again by itself at every connection to its home, the first of each launch included and never before a welcome.
+A Mac that joined with its window also runs its work in the background, and its window sets that work up again by itself at every connection to its home, the first of each launch included, and as its home refuses it for Can control being off, never before one of the two.
 While its window is connected and its work cannot start, its row adds one strip naming why, such as "Its work cannot start: Infinitary on iMac is not allowed to run in the background.
 On a Mac, turn it on there in System Settings › General › Login Items.", with a small secondary "Fix it".
 Fix it asks that Mac's window to check its work again now; nothing else changes on the row until the window says what it found.
@@ -229,6 +229,7 @@ On a Mac, turn it on in System Settings › General › Login Items, then try ag
 It shows only while its work cannot start or has not reached that computer, never while it is starting or that computer updates it, and goes once its work is in reach; the window checks again by itself as it comes back to the front, so a trip to System Settings clears it.
 A run that has not reached that computer reads "This window reaches MacBook Pro, but the work this computer runs for it in the background has not reached it.", so the line never reads as if the window itself had not.
 Not now folds it into a quiet ghost line at the top bar's left, after the line that names the other computer: a 6px `--warn` dot and the state it leaves this computer in, "No new work here", in `--text-sm`, whose press opens the notice again.
+A window that cannot control has no input, so the strip stands at its foot instead (`RemoteControl.prompt.md`, "A computer that cannot control").
 It stays folded while the window runs and the reason stays the same; a new reason, or a stop after the work ran, shows it whole again.
 
 **Reached over your SSH.**
@@ -446,7 +447,7 @@ A sign-ins gap carries one small secondary "Sign in to Claude there" per missing
 
 **Taking over** (INF-4207 piece 8).
 On a Mac or Windows PC whose Can run your first mate is on, while the computer that runs it is out of reach, Controlling (`RemoteControl.prompt.md`) adds a section under its own row, labeled "Take over" like any section.
-One whose Can control is off shows the same section alone, centred in its window, once its own work says that computer is out of its reach.
+One whose Can control is off shows the same section alone, centred at the foot of its window and under the work notice when both show, once its own work says that computer is out of its reach.
 One `--fg-2` sentence says "This computer can run your first mate and keeps a copy of its record, from 9:05.
 It can take over while MacBook Pro is out of reach."
 A box holds one row with a `warn` dot: "MacBook Pro is out of reach.", or "MacBook Pro said it was going to sleep and is out of reach.", or "Infinitary quit on MacBook Pro.".

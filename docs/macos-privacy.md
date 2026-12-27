@@ -12,8 +12,8 @@ A crewmate names a folder instead of searching for it:
 
 - A crewmate's `tasks` with `projects` true lists every project's key, name and folder on the computer where the first mate lives (`TaskQueryReach.projectFolder`, `src/core/tasks/taskQuery.ts`).
 - A by-key `tasks` read names `computer`, the computer the task's crewmate ran on, and `evidence_folder`, its evidence folder there (`CrewToolHooks.taskQueryReach`), so a file on another computer is a gap to report rather than a search.
-- The crewmate's evidence note says to search only folders it can name, never the whole disk or the home folder (`crewmateEvidenceNote`, `src/core/pi/piResources.ts`).
-  It sits in the per-task note, outside the crewmate's fixed context (`tests/crewmate-fixed-context.test.ts`).
+- The crewmate's evidence note says to search only folders it can name, never the whole disk or the home folder (`crewmateKeepingNote`, `src/core/pi/piResources.ts`).
+  It sits in the crewmate's prompt, the same words for every task, while the task's messages name its own folders (`foldersNoteFor`).
 
 Nothing blocks a crewmate that searches widely anyway; that search still raises the dialog.
 

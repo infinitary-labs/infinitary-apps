@@ -36,6 +36,7 @@ import {
 } from "../src/core/pi/piResources";
 import { piToolsOf } from "../src/core/pi/toolSpec";
 import { CLAUDE_TOOL_DESCRIPTION_CAP } from "../src/core/prompts/cardContract";
+import { crewmateFoldersNote } from "../src/core/prompts/crewGuides";
 import {
   type SelfSourceFacts,
   sourceContext,
@@ -110,12 +111,12 @@ function label(
 }
 
 /** Realistic per-task facts for the crewmate notes counted in every reading (INF-9559 piece F). */
-const TASK_EVIDENCE_DIR =
-  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/evidence";
-const TASK_TEMP_DIR =
-  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/temp";
-const TASK_CARD_BODIES_DIR =
-  "/Users/person/Library/Application Support/infinitary/work/tasks/12345678/card-bodies";
+const TASK_DIR = "/Users/person/Library/Application Support/infinitary/work/tasks/12345678";
+const TASK_FOLDERS = {
+  evidenceDir: `${TASK_DIR}/evidence`,
+  tempDir: `${TASK_DIR}/temp`,
+  cardBodiesDir: `${TASK_DIR}/card-bodies`,
+};
 const TASK_TIME_ZONE = "America/Los_Angeles (UTC-08:00)";
 const TASK_LANGUAGE: CrewmateLanguage = { name: "English (en)" };
 const TASK_COMPUTERS: CrewmateComputers = {
@@ -133,18 +134,16 @@ const TASK_SOURCE: SelfSourceFacts = {
   availability: "available",
 };
 
-/** Its prompt, then what its first turn carries beside the brief: the computers paragraph and the time zone. */
+/** Its prompt, then what its first turn carries beside the brief: its folders, the computers paragraph and the time zone. */
 function promptFor(
   runtime: CrewmateBackend | undefined,
   kind: CrewmateProcedureFacts | undefined,
 ): string {
   return `${buildCrewmateSystemPrompt(
     runtime,
-    TASK_EVIDENCE_DIR,
-    TASK_CARD_BODIES_DIR,
+    true,
     true,
     kind,
-    TASK_TEMP_DIR,
     TASK_COMPUTERS,
     true,
     true,
@@ -152,7 +151,15 @@ function promptFor(
     "use",
     true,
     TASK_LANGUAGE,
-  )}\n${sourceContext(TASK_SOURCE, sourceIdentity(TASK_SOURCE))}\n\n${crewmateComputersNote(TASK_COMPUTERS)}\n\n${crewmateTimeZoneNote(TASK_TIME_ZONE)}`;
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    // It opens its guides, as every session but the few `crewGuides.test.ts` names does.
+    true,
+  )}\n${sourceContext(TASK_SOURCE, sourceIdentity(TASK_SOURCE))}\n\n${crewmateFoldersNote(TASK_FOLDERS)}\n\n${crewmateComputersNote(TASK_COMPUTERS)}\n\n${crewmateTimeZoneNote(TASK_TIME_ZONE)}`;
 }
 
 type Schema = { description?: string; properties?: Record<string, Schema> };
@@ -607,9 +614,9 @@ describe("the crewmate's fixed context (INF-416 piece J)", () => {
   it("includes every per-task note in the counted prompt (INF-9559 piece F)", () => {
     const prompt = promptFor("claude", { delivery: "direct-pr", rigor: "standard" });
     for (const note of [
-      `Your evidence folder is ${TASK_EVIDENCE_DIR}`,
-      `Your temporary folder is ${TASK_TEMP_DIR}`,
-      `Your card body folder is ${TASK_CARD_BODIES_DIR}`,
+      `Your evidence folder is ${TASK_FOLDERS.evidenceDir}`,
+      `Your temporary folder is ${TASK_FOLDERS.tempDir}`,
+      `Your card body folder is ${TASK_FOLDERS.cardBodiesDir}`,
       `The captain's local time zone is ${TASK_TIME_ZONE}.`,
       `The captain's language is ${TASK_LANGUAGE.name}.`,
       "The captain's computers:",

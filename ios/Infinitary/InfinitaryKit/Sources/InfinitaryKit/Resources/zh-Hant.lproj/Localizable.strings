@@ -2683,6 +2683,7 @@
 "feedNoted" = "已記下：%1$@";
 "feedPersonalized" = "大副 · 已個人化：%1$@";
 "feedProblem" = "問題：%1$@";
+"feedProblemClientStartShortage" = "電腦暫時沒有餘裕啟動船員的程式，請稍後再試";
 "feedProblemFirstMateTold" = "出了點問題，已告知你的大副";
 "feedProblemNamedFirstMateTold" = "%1$@，已告知你的大副";
 "feedProblemRetriedOnItsOwn" = "%1$@，應用程式會自動重試";
@@ -3117,9 +3118,11 @@
 "integrationsXSetupTitle" = "透過你自己的應用程式連線 X";
 "integrationsXSetupTraining" = "X 禁止用其貼文訓練基礎模型。你的 AI 供應商用什麼訓練，由該供應商自己的條款決定。";
 "integrationsXSetupWhichApp" = "X 應用程式";
+"keptAllowance" = "還不能合併：任務在等待你的方案額度。你的合併會保留，額度恢復後就會執行。";
 "keptChecks" = "你的合併正在等待：檢查還沒有全部通過。你的核准會保留。如果修正改變了內容，除非任務會自行合併或你的某條長期指示適用，否則船員會再問你一次；如果沒有改變，檢查通過後就會合併。";
 "keptChecksFailed" = "你的合併正在等待修正：檢查未通過。修正會產生新版本並重新檢查：如果修正改變了內容，除非任務會自行合併或你的某條長期指示適用，否則船員會用新卡片再問你一次；如果沒有改變，檢查通過後就會合併。";
 "keptConflict" = "還不能合併：它和專案裡較新的工作有衝突。你的合併會保留，等船員把它更新到最新、檢查也通過後就會執行。";
+"keptContinuation" = "還不能合併：任務在等待排定的繼續執行。你的合併會保留，任務繼續後就會執行。";
 "keptDecisionQuestion" = "還不能合併：問題「%1$@」在等你回答。你的合併會保留，你回答後就會執行。";
 "keptDecisionWait" = "還不能合併：負責的船員在等你回答。你的合併會保留，你回答後就會執行。";
 "keptDraft" = "還不能合併：它的 pull request 還是草稿。你的合併會保留，等它可以審查後就會執行。";
@@ -5410,6 +5413,7 @@
 "recordNoteCrewDependenciesFailed" = "無法安裝專案的相依套件：%1$@；船員可以自行安裝";
 "recordNoteCrewDependenciesFetched" = "相依套件已安裝；共用的 pnpm store 缺少一些套件，所以已另外下載（%1$@）";
 "recordNoteCrewDependenciesInstalled" = "專案的相依套件已安裝（%1$@）";
+"recordNoteCrewDependenciesLeadOut" = "未安裝專案的相依套件：node_modules 連結到此工作副本之外的資料夾，安裝會變更該資料夾";
 "recordNoteCrewEarlierConversationUnopenable" = "無法重新開啟它先前的對話，所以改用一個新的對話";
 "recordNoteCrewGuidanceDropped" = "大副捨棄了排隊等著送給船員的引導訊息：%1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "引導訊息始終沒有送達（%2$@）：%1$@";
@@ -10403,7 +10407,9 @@
 "viewPillControlOff" = "這部電腦為 %1$@ 上的大副接工作，但不能控制它。要從這裡控制，請在 %1$@ 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。";
 "viewPillNewer" = "%1$@ 上的 Infinitary 版本較新。請更新這部電腦上的 Infinitary 後再進行變更。";
 "viewPillNewerHears" = "%1$@ 上的 Infinitary 較新。你的大副仍能收到你的訊息，在這台電腦上更新 Infinitary 後按鈕就會回來。";
+"viewPillNoControl" = "這部電腦不能控制 %1$@ 上的大副。要從這裡控制，請在 %1$@ 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。";
 "viewPillOlderHears" = "%1$@ 上的 Infinitary 較舊。你的大副仍能收到你的訊息，在那裡更新 Infinitary 後按鈕就會回來。";
+"viewPillWorkStarting" = "這部電腦正在準備為 %1$@ 上的大副接工作，但不能控制它。要從這裡控制，請在 %1$@ 的「設定 → 裝置」中為這部電腦開啟「可以控制你的大副」。";
 "viewReturnPasteLabel" = "%1$@ 之後你的瀏覽器停留的網址";
 "viewReturnPasteLead" = "請在 %1$@ 的頁面上核准。接著你的瀏覽器會停在一個無法連上的頁面。請複製該頁面的網址，貼到這裡。";
 "viewReturnPastePlaceholder" = "貼上網址";

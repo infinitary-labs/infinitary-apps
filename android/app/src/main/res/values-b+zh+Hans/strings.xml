@@ -2989,6 +2989,7 @@
     <string name="feedNoted">已记下：%1$s</string>
     <string name="feedPersonalized">大副 · 已个性化：%1$s</string>
     <string name="feedProblem">问题：%1$s</string>
+    <string name="feedProblemClientStartShortage">电脑暂时没有余量启动船员的程序——请稍后重试</string>
     <string name="feedProblemFirstMateTold">出了点问题——已告知你的大副</string>
     <string name="feedProblemNamedFirstMateTold">%1$s——已告知你的大副</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s——应用会自动重试</string>
@@ -3453,9 +3454,11 @@
     <string name="integrationsXSetupTitle">通过你自己的应用连接 X</string>
     <string name="integrationsXSetupTraining">X 禁止用其帖子训练基础模型。你的 AI 提供商用什么训练，由该提供商自己的条款决定。</string>
     <string name="integrationsXSetupWhichApp">X 应用</string>
+    <string name="keptAllowance">暂时无法合并：任务在等待你的套餐额度。你的合并已保留，额度恢复后就会执行。</string>
     <string name="keptChecks">你的合并在等待：检查尚未全部通过。你的批准已保留。如果修复改变了工作，除非任务会自动合并或你的某条长期指示适用，否则它的船员会再问你一次；如果没有改变，检查通过后就会合并。</string>
     <string name="keptChecksFailed">你的合并在等待修复：检查未通过。修复会带来一个新版本和新的检查：如果修复改变了工作，除非任务会自动合并或你的某条长期指示适用，否则它的船员会用一张新卡片再问你一次；如果没有改变，检查通过后你的合并就会执行。</string>
     <string name="keptConflict">暂时无法合并：它与项目中较新的工作有冲突。你的合并已保留，等它的船员将它更新到最新且检查通过后就会执行。</string>
+    <string name="keptContinuation">暂时无法合并：任务在等待预定的继续运行。你的合并已保留，任务继续后就会执行。</string>
     <string name="keptDecisionQuestion">暂时无法合并：问题“%1$s”在等你回答。你的合并已保留，你回答后就会执行。</string>
     <string name="keptDecisionWait">暂时无法合并：它的船员在等你回答。你的合并已保留，你回答后就会执行。</string>
     <string name="keptDraft">暂时无法合并：它的拉取请求还是草稿。你的合并已保留，等它可供审查后就会执行。</string>
@@ -6040,6 +6043,7 @@
     <string name="recordNoteCrewDependenciesFailed">无法安装项目的依赖——%1$s；船员可以自己安装</string>
     <string name="recordNoteCrewDependenciesFetched">依赖已安装；共享的 pnpm 存储缺少一些包，因此已下载它们（%1$s）</string>
     <string name="recordNoteCrewDependenciesInstalled">项目的依赖已安装（%1$s）</string>
+    <string name="recordNoteCrewDependenciesLeadOut">未安装项目的依赖：node_modules 链接到此工作副本之外的文件夹，安装会更改该文件夹</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">无法重新打开它之前的对话，因此开始一个新对话</string>
     <string name="recordNoteCrewGuidanceDropped">大副撤回了等待交给其船员的引导：%1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">引导始终未能送达——%2$s：%1$s</string>
@@ -11501,7 +11505,9 @@
     <string name="viewPillControlOff">这台电脑为 %1$s 上的大副接工作，但不能控制它。要从这里控制，请在 %1$s 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。</string>
     <string name="viewPillNewer">%1$s 上的 Infinitary 版本较新。请更新这台电脑上的 Infinitary 后再进行更改。</string>
     <string name="viewPillNewerHears">%1$s 上的 Infinitary 更新。你的大副仍能收到你的消息，在这台电脑上更新 Infinitary 后按钮就会回来。</string>
+    <string name="viewPillNoControl">这台电脑不能控制 %1$s 上的大副。要从这里控制，请在 %1$s 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。</string>
     <string name="viewPillOlderHears">%1$s 上的 Infinitary 更旧。你的大副仍能收到你的消息，在那里更新 Infinitary 后按钮就会回来。</string>
+    <string name="viewPillWorkStarting">这台电脑正在准备为 %1$s 上的大副接工作，但不能控制它。要从这里控制，请在 %1$s 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。</string>
     <string name="viewReturnPasteLabel">%1$s 之后你的浏览器停留的地址</string>
     <string name="viewReturnPasteLead">请在 %1$s 的页面上批准。之后你的浏览器会停在一个无法访问的页面。复制该页面的地址，粘贴到这里。</string>
     <string name="viewReturnPastePlaceholder">粘贴地址</string>

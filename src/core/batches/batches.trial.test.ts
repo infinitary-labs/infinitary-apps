@@ -917,6 +917,27 @@ describe("a held batch's early run with its declared fix", () => {
     });
   });
 
+  // Intent: outside request #978, a bug being fixed: a held change whose branch moved was left out,
+  // the fix that edits its file clashed without it, and only the fix was refused and told to
+  // rebuild. The held change is named, and the fix keeps no refusal.
+  it("names the held change it could not carry, and leaves the fix that clashed without it unrefused", async () => {
+    const { home, held } = await heldWithFix();
+    home.conflicting.add(EXPORT.taskId);
+    home.conflicting.add(FIX.taskId);
+    const pushesBefore = home.heard.pushes.length;
+
+    await confirm(home, FIX);
+
+    expect(home.heard.pushes).toHaveLength(pushesBefore);
+    expect(home.open().hold?.head).toBe(held.head);
+    expect(home.heard.repairRefused.map(({ kind, taskId }) => ({ kind, taskId }))).toEqual([
+      { kind: "member", taskId: "t-export" },
+    ]);
+    const { members, fixes } = home.record().repairSet ?? {};
+    expect(members?.filter((m) => m.refusal).map((m) => m.taskId)).toEqual(["t-export"]);
+    expect(fixes?.filter((f) => f.refusal)).toEqual([]);
+  });
+
   // When a held member's approval ends while an early run is running, a passing
   // run with the fix approved must not promote and silently drop that member.
   it("keeps the batch held without promoting when a held member's approval ended during an early run", async () => {
@@ -1166,6 +1187,62 @@ describe("a held batch's early run reading what the batch's own combine reads", 
         trial: true,
       }),
     ]);
+  });
+
+  // Intent: outside request #978, never refusing a good fix over a moved branch: a joined fix's next
+  // version moves its own branch, so a run beside the version that joined refused that one, and a
+  // rerun that passed no longer ended the hold.
+  it("refuses nothing when a fix that joined confirms its next version, and a rerun that passes still ends the hold", async () => {
+    const { home } = await heldWithFix();
+    await home.approve(FIX);
+    await home.pass();
+    home.host.report([passed("build"), failed("unit-tests")]);
+    await home.pass();
+    const joined = home.open();
+    expect(joined.hold?.head).toBe(joined.head);
+    expect(home.members()).toEqual(["t-parser", "t-export", "t-fix"]);
+    const pushes = home.heard.pushes.length;
+    // The joined version can no longer be carried: its branch now holds the next one.
+    home.conflicting.add(FIX.taskId);
+
+    await confirm(home, FIX_AGAIN);
+    await confirm(home, FIX_AGAIN);
+
+    expect(home.heard.pushes).toHaveLength(pushes);
+    expect(home.heard.repairRefused).toEqual([]);
+    expect(home.record().repairSet?.fixes.filter((fix) => fix.refusal)).toEqual([]);
+    expect(home.heard.trialNotStarted).toEqual([
+      {
+        taskId: FIX.taskId,
+        head: FIX_AGAIN.head,
+        reason: BATCH_WORDS.trialReplaces(joined.head, FIX.head),
+      },
+    ]);
+
+    home.host.report([passed("build"), passed("unit-tests")]);
+    home.host.ready("clean");
+    await home.pass();
+    expect(home.host.merges).toEqual([expect.objectContaining({ head: joined.head })]);
+  });
+
+  // Intent: the same bug: what the crewmate hears then, that its approval puts the next version in.
+  it("puts a joined fix's next version in the joined one's place once it is approved", async () => {
+    const { home } = await heldWithFix();
+    await home.approve(FIX);
+    await home.pass();
+    home.host.report([passed("build"), failed("unit-tests")]);
+    await home.pass();
+    await confirm(home, FIX_AGAIN);
+
+    await home.approve(FIX_AGAIN);
+    await home.pass();
+
+    expect(home.open().members.map(({ taskId, head }) => [taskId, head])).toEqual([
+      ["t-parser", PARSER.head],
+      ["t-export", EXPORT.head],
+      ["t-fix", FIX_AGAIN.head],
+    ]);
+    expect(home.open().hold).toBeUndefined();
   });
 
   it("tells the fix's task once why a fix not built on the held version starts no run, and runs a version built on it", async () => {

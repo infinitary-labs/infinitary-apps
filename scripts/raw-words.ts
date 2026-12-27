@@ -383,8 +383,9 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/claude/session.ts": 1,
   // Split out of taskClose.ts and placedCopies.ts: the close notes both wrote.
   "src/core/computers/copyClose.ts": 3,
-  "src/core/connection/connection.ts": 38,
+  "src/core/connection/connection.ts": 33,
   // Split out of connection.ts with the words each held.
+  "src/core/connection/connectionContacts.ts": 5,
   "src/core/connection/deviceRequest.ts": 5,
   "src/core/connection/homeApp.ts": 9,
   "src/core/connection/pairRequest.ts": 3,
@@ -574,7 +575,7 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/changeChecks.ts": 22,
   "src/core/orchestrator/changeContext.ts": 13,
   "src/core/orchestrator/changeMerge.ts": 61,
-  "src/core/orchestrator/changePresentations.ts": 12,
+  "src/core/orchestrator/changePresentations.ts": 3,
   "src/core/orchestrator/changePublication.ts": 75,
   "src/core/orchestrator/checkChangeTool.ts": 39,
   "src/core/orchestrator/checkRepair.ts": 19,
@@ -618,6 +619,8 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/holdRules.ts": 6,
   "src/core/orchestrator/holds.ts": 8,
   "src/core/orchestrator/homeCrew.ts": 1,
+  // Split out of services.ts with the words it held.
+  "src/core/orchestrator/homeRestoredCards.ts": 1,
   "src/core/orchestrator/hostCards.ts": 36,
   "src/core/orchestrator/hostOps.ts": 28,
   "src/core/orchestrator/idleAccountHolds.ts": 2,
@@ -687,7 +690,10 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/orchestrator/startsBehind.ts": 1,
   "src/core/orchestrator/startWakes.ts": 16,
   "src/core/orchestrator/storyAttachments.ts": 2,
+  // Split out of changePresentations.ts with the words each held.
+  "src/core/orchestrator/storyCard.ts": 5,
   "src/core/orchestrator/storyHostWords.ts": 2,
+  "src/core/orchestrator/storyReconcile.ts": 2,
   "src/core/orchestrator/storyRetainedMedia.ts": 4,
   "src/core/orchestrator/taskClose.ts": 7,
   "src/core/orchestrator/taskDrop.ts": 4,
@@ -848,7 +854,6 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   // Split out of settings.ts with the words it held.
   "src/core/secrets/useOffers.ts": 1,
   "src/core/selfSource/resolve.ts": 3,
-  "src/core/services.ts": 2,
   "src/core/session/answerFiles.ts": 1,
   "src/core/session/bounds.ts": 6,
   "src/core/session/homePersonalSet.ts": 1,

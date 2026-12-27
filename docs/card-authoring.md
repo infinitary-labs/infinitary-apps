@@ -4,11 +4,36 @@ The contract between agents and the card surface (decision D-9).
 Each kind lives in `src/core/prompts/cardContract.ts`:
 
 - **`CARD_AUTHORING`** - what a card IS and how it should look.
-  Every persona renders its reader’s text exactly once (`buildCrewmateSystemPrompt` on Pi and Claude; `buildFirstmateSystemPrompt`) and no descriptor repeats a sentence of it.
-  A crewmate's prompt carries `CREWMATE_CARD_AUTHORING`, the full text but for a playable preview's two passages, which an answer task reads once in its brief's answer-shape section as `ANSWER_CARD_AUTHORING`, since only an answer draws a preview (INF-6570's budget card, the captain's choice); the first mate’s `FIRSTMATE_CARD_AUTHORING` omits the script line, playable previews, moving-figure rules, demos, pictures and preview styles (FI3-566, the captain’s approved cut), which it reads instead in its `composition` guide (`FIRSTMATE_COMPOSITION_GUIDE`, the `composition` reader of the same parts) before a card with its own script, style, canvas, picture, demo or app data read, since its cards may carry anything a crewmate's can (INF-16652's approved plan, part cards-take-asked-form).
+  Every persona is served its reader’s text exactly once,
+  the first mate in its prompt (`buildFirstmateSystemPrompt`) and a crewmate in its `cards` guide and,
+  for the rules on pronouns,
+  language,
+  times and computer names,
+  its prompt (`CREWMATE_WRITING`),
+  and no descriptor repeats a sentence of it.
+  A crewmate reads its guide before its first card or change story, or whole in its prompt where it can open no guide (`docs/orchestrator-contract.md`, "Guides a crewmate opens").
+  That guide carries `CREWMATE_CARD_AUTHORING`,
+  the full text but for what `CREWMATE_WRITING` carries and a playable preview's two passages,
+  which an answer task reads once in its brief's answer-shape section as `ANSWER_CARD_AUTHORING`,
+  since only an answer draws a preview (INF-6570's budget card,
+  the captain's choice);
+  the first mate’s `FIRSTMATE_CARD_AUTHORING` omits the script line,
+  playable previews,
+  moving-figure rules,
+  demos,
+  pictures and preview styles (FI3-566,
+  the captain’s approved cut),
+  which it reads instead in its `composition` guide (`FIRSTMATE_COMPOSITION_GUIDE`,
+  the `composition` reader of the same parts) before a card with its own script,
+  style,
+  canvas,
+  picture,
+  demo or app data read,
+  since its cards may carry anything a crewmate's can (INF-16652's approved plan,
+  part cards-take-asked-form).
   A preview's scratch rule, about the working copy the first mate does not have, stays an answer task's alone.
   Every author reads that the captain's ask for a card's look, layout, motion or interaction overrides core authoring guidance, while consent, host effects, footer buttons and the frame's limits hold; unasked, a moving figure may start on arrival and loop (the captain's answer, free-always, replacing FI3-796's one pass on a press).
-  The system prompt is the only channel that arrives whole on every backend, and it is where the deliverable is already defined.
+  The system prompt and a guide's answer arrive whole on every backend; a tool description does not.
 - **`CARD_MECHANICS`** - how to CALL the tool.
   It stays in the `emit_card` description, under the 2,048-character cap the Claude client silently truncates at; `claudeToolSurface.test.ts` is the guard that what the transport serves equals the source.
 - **`HANDOFF`** - what a choice on a plan or investigation authorizes, who builds it, and what the builder starts from (contract v4.41; "The handoff" below).
@@ -589,7 +614,11 @@ The frame does, and only the frame (`docs/live-prototype-security.md` is the sec
   A script injected at run time never executes, and `on*` handler attributes never fire - they are not pinned.
 - **Pictures by reference.**
   `img-src` admits `data:` and the host's own frame scheme, and nothing else (card pictures, phase 2).
-  A picture is markup: `<img src="<path>" alt="<what it proves>">`, where the path is relative to the working copy or absolute inside the task's evidence folder (`userData/crewmates/<taskId>/evidence/`, named in the crewmate's instructions: evidence lives there so it is never committed) wherever it belongs in the body.
+  A picture is markup:
+  `<img src="<path>" alt="<what it proves>">`,
+  where the path is relative to the working copy or absolute inside the task's evidence folder (`userData/crewmates/<taskId>/evidence/`,
+  named in the crewmate's first message:
+  evidence lives there so it is never committed) wherever it belongs in the body.
   At the `emit_card` boundary the host (`verifyCardImages`, `src/core/pi/cardImages.ts`) walks the body with htmlparser2 and, for every `<img>` whose `src` is a path, refuses an absolute path outside the evidence folder, a working-copy escape (symlinks included), a file that is not a structurally valid PNG, JPEG or WebP, one over 8 MB, missing alt text, or pictures totalling more than 64 MB on one card - there is no count cap.
   It copies each verified file to `userData/crewmates/<taskId>/cards/<taskId>-<32 hex>.<ext>` and rewrites only that tag's `src` (to `app-frame://images/<that name>`), `width` and `height` (from the file's own header); every other byte of the body stays verbatim, and one failure refuses the card.
   The host's own startup note names its hero pictures through the same checks (`keepPictureFile`), kept by content under the reserved owner `release-notes` (`docs/release-notes.md` "Its pictures").
@@ -1770,7 +1799,7 @@ If a later landing belongs to no task, the continuation may ask once for that ou
 ## Editable card body files (contract v4.49)
 
 Crewmates are asked to write every card body as a UTF-8 HTML file in `crewmates/<taskId>/card-bodies/`, beside the evidence folder and outside the working copy.
-The host names this folder in both runtimes' instructions.
+The host names this folder in the crewmate's messages on every runtime.
 `emit_card` takes exactly one of `body_file` or inline `body`; inline bodies are still accepted.
 `body_file` may be absolute or relative to that task's body folder.
 Real paths (including symlinks) must stay inside it, and the file must be regular and UTF-8.

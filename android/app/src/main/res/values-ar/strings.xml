@@ -3494,6 +3494,7 @@
     <string name="feedNoted">ملاحظة: %1$s</string>
     <string name="feedPersonalized">نائب القبطان · خصّص: %1$s</string>
     <string name="feedProblem">مشكلة: %1$s</string>
+    <string name="feedProblemClientStartShortage">لم يكن في الحاسوب متسع لتشغيل برنامج فرد الطاقم - حاول مرة أخرى بعد قليل</string>
     <string name="feedProblemFirstMateTold">حدث خطأ - أُبلغ نائب القبطان</string>
     <string name="feedProblemNamedFirstMateTold">%1$s - أُبلغ نائب القبطان</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s - يعيد التطبيق المحاولة تلقائيًا</string>
@@ -4008,9 +4009,11 @@
     <string name="integrationsXSetupTitle">ربط X عبر تطبيق خاص بك</string>
     <string name="integrationsXSetupTraining">يمنع X تدريب نموذج أساسي على منشوراته. أما ما يتدرب عليه مزوّد الذكاء الاصطناعي لديك فتحدده شروط ذلك المزوّد.</string>
     <string name="integrationsXSetupWhichApp">تطبيق X</string>
+    <string name="keptAllowance">تعذّر الدمج حاليًا: المهمة تنتظر رصيد باقتك. قرار الدمج محفوظ، ويُنفَّذ بعد أن يعود الرصيد.</string>
     <string name="keptChecks">قرار الدمج ينتظر: لم تنجح كل الفحوصات بعد. موافقتك محفوظة. إذا غيّر إصلاحٌ العمل، يسألك فرد الطاقم مجددًا، إلا إذا كانت المهمة تدمج تلقائيًا أو شملها أحد توجيهاتك الدائمة؛ وإلا يُنفَّذ الدمج عند نجاح فحوصاته.</string>
     <string name="keptChecksFailed">قرار الدمج ينتظر إصلاحًا: فشلت فحوصاته. يأتي الإصلاح بنسخة جديدة وفحوصات جديدة: إذا غيّر العمل، يسألك فرد الطاقم مجددًا في بطاقة جديدة، إلا إذا كانت المهمة تدمج تلقائيًا أو شملها أحد توجيهاتك الدائمة؛ وإلا يُنفَّذ الدمج بعد نجاحها.</string>
     <string name="keptConflict">تعذّر الدمج حاليًا: يتعارض مع عمل أحدث في المشروع. قرار الدمج محفوظ، ويُنفَّذ بعد أن يحدّثه فرد الطاقم بآخر التغييرات وتنجح فحوصاته.</string>
+    <string name="keptContinuation">تعذّر الدمج حاليًا: المهمة تنتظر متابعتها المجدولة. قرار الدمج محفوظ، ويُنفَّذ بعد أن تتابع المهمة.</string>
     <string name="keptDecisionQuestion">تعذّر الدمج حاليًا: السؤال «%1$s» ينتظر إجابتك. قرار الدمج محفوظ، ويُنفَّذ بعد أن تجيب.</string>
     <string name="keptDecisionWait">تعذّر الدمج حاليًا: فرد الطاقم الخاص بها ينتظر إجابتك. قرار الدمج محفوظ، ويُنفَّذ بعد أن تجيب.</string>
     <string name="keptDraft">تعذّر الدمج حاليًا: طلب السحب مسودة. قرار الدمج محفوظ، ويُنفَّذ بعد أن يصبح جاهزًا للمراجعة.</string>
@@ -7085,6 +7088,7 @@
     <string name="recordNoteCrewDependenciesFailed">تعذّر تثبيت تبعيات المشروع - %1$s؛ يستطيع فرد الطاقم القيام بذلك بنفسه</string>
     <string name="recordNoteCrewDependenciesFetched">ثُبّتت التبعيات؛ كانت حزم ناقصة في مخزن pnpm المشترك، لذا جُلبت (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">تبعيات المشروع مثبّتة (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">لم تُثبَّت تبعيات المشروع: يشير node_modules إلى مجلد خارج نسخة العمل هذه، وكان التثبيت سيغيّره</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">تعذّرت إعادة فتح محادثتها السابقة، لذا تبدأ محادثة جديدة</string>
     <string name="recordNoteCrewGuidanceDropped">أسقط نائب القبطان إرشادات كانت تنتظر فرد طاقمها: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">إرشادات لم تُسلَّم قط - %2$s: %1$s</string>
@@ -13326,7 +13330,9 @@
     <string name="viewPillControlOff">يأخذ هذا الحاسوب العمل لنائب القبطان على %1$s، لكنه لا يستطيع التحكم فيه. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على %1$s.</string>
     <string name="viewPillNewer">يستخدم %1$s إصدارًا أحدث من Infinitary. حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات.</string>
     <string name="viewPillNewerHears">لدى %1$s إصدار أحدث من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary على هذا الحاسوب.</string>
+    <string name="viewPillNoControl">لا يستطيع هذا الحاسوب التحكم في نائب القبطان على %1$s. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على %1$s.</string>
     <string name="viewPillOlderHears">لدى %1$s إصدار أقدم من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary هناك.</string>
+    <string name="viewPillWorkStarting">يستعد هذا الحاسوب لأخذ العمل لنائب القبطان على %1$s، لكنه لا يستطيع التحكم فيه. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على %1$s.</string>
     <string name="viewReturnPasteLabel">العنوان الذي انتهى عنده متصفحك بعد %1$s</string>
     <string name="viewReturnPasteLead">وافق في صفحة %1$s. سينتهي متصفحك بعدها عند صفحة لا يمكن الوصول إليها. انسخ عنوان تلك الصفحة والصقه هنا.</string>
     <string name="viewReturnPastePlaceholder">الصق العنوان</string>

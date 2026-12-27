@@ -164,7 +164,7 @@ export type ApprovalCase = {
   /** The task record's clock, for a module that seeds history at earlier times. */
   taskClock?: () => number;
   /**
-   * The builder's evidence, card body and temporary folders its instructions name, for a case whose
+   * The builder's evidence, card body and temporary folders its messages name, for a case whose
    * builder writes there with its own shell; fixed stand-ins otherwise, so the sheet's hash holds.
    */
   crewFolders?: { evidenceDir: string; cardBodiesDir: string; tempDir: string };

@@ -286,3 +286,27 @@ describe("a connection file in Pi's models.json format", () => {
     ]);
   });
 });
+
+// Custom decision providers are separate from Pi's chat providers and take a base URL.
+it("reads a decision-only file and refuses a URL naming the operation", () => {
+  const definition = {
+    name: "Support decisions",
+    baseUrl: "https://decisions.example.com/typesafe/v1",
+    api: "typesafe-system-one",
+    headers: { "x-project-id": "1" },
+    models: [{ id: "decision-latest", name: "Support triage", cost: { input: 2, output: 5 } }],
+  };
+  expect(
+    readCustomApiFile(
+      JSON.stringify({
+        decisionProviders: {
+          support: definition,
+          bad: { ...definition, baseUrl: `${definition.baseUrl}/systemone/` },
+        },
+      }),
+    ),
+  ).toEqual({
+    connections: [],
+    decisionProviders: [{ name: "support", definition }, { name: "bad" }],
+  });
+});

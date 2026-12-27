@@ -3,8 +3,10 @@ import {
   DECISION_MODEL_CATALOG,
   DEFAULT_DECISIONS,
   type DecisionsView,
+  decisionCheckLine,
   decisionConsent,
   decisionKeyRejectedNote,
+  decisionModelDone,
   decisionProviderPick,
   decisionsSettingsSchema,
   decisionsViewBeforeProviders,
@@ -169,4 +171,20 @@ describe("the decision models a view offers", () => {
       "gemini",
     ]);
   });
+});
+
+// Custom decision checks must name the configured connection, not its internal identity.
+it("names a custom connection on test question failure", () => {
+  const provider = "custom-decision-871d934c-3980-4fd0-b2b2-2933c8f5a6bf";
+  const model = { name: "Support triage" };
+  const id = "decision-latest";
+  expect(
+    decisionCheckLine(
+      { model: id, outcome: "unreachable", reason: "unauthorized" },
+      model,
+      provider,
+      "Support decisions",
+    ),
+  ).toBe("Support decisions refused the sign-in · nothing changed");
+  expect(decisionModelDone({ kind: "provider", provider, model: id })).toBe(`decision model ${id}`);
 });

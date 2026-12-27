@@ -20,11 +20,17 @@ for (const source of ["form", "file"] as const) {
   test(`a custom decision model from the ${source} answers only after approval`, async () => {
     const info = test.info();
     const calls: unknown[] = [];
+    let throttle = false;
     const server = createServer(async (request, response) => {
       const bytes: Buffer[] = [];
       for await (const chunk of request) bytes.push(chunk);
       const body = JSON.parse(Buffer.concat(bytes).toString("utf8"));
       calls.push({ path: request.url, header: request.headers["x-project-id"], body });
+      if (throttle) {
+        response.writeHead(429, { "content-type": "application/json" });
+        response.end(JSON.stringify({ error: "Request limit reached" }));
+        return;
+      }
       response.writeHead(200, { "content-type": "application/json" });
       response.end(
         JSON.stringify({
@@ -45,7 +51,7 @@ for (const source of ["form", "file"] as const) {
     try {
       const address = server.address();
       if (!address || typeof address === "string") throw new Error("No loopback listener");
-      const baseUrl = `http://127.0.0.1:${address.port}/typesafe/v1`;
+      const baseUrl = `http://localhost:${address.port}/typesafe/v1`;
       const name = "Support decisions";
       const id = "decision-latest";
       const model = "Support triage";
@@ -149,6 +155,7 @@ for (const source of ["form", "file"] as const) {
           await expect(approval).toContainText(baseUrl);
           await expect(approval).toContainText("x-project-id");
           await expect(approval).not.toContainText("support-triage");
+          await approval.getByRole("checkbox").check();
           await regionShot(approval, info.outputPath("custom-decision-file-approval.png"));
           await approval.getByRole("button", { name: "Approve", exact: true }).click();
           await expect(pending).toHaveCount(0);
@@ -171,6 +178,19 @@ for (const source of ["form", "file"] as const) {
             name: "custom-decision-api",
             dir: info.outputPath("hero"),
           });
+        if (source === "form") {
+          throttle = true;
+          await consent.getByRole("button", { name: "Turn on", exact: true }).click();
+          await expect(row).toContainText(m.settingsDecisionsCheckRateLimited({ provider: name }));
+          expect(calls).toHaveLength(1);
+          calls.length = 0;
+          throttle = false;
+          await row
+            .getByRole("button", {
+              name: `${model} · $2.00 input / $5.00 output per million tokens`,
+            })
+            .click();
+        }
         await consent.getByRole("button", { name: "Turn on", exact: true }).click();
         await expect(row.getByRole("radio")).toHaveAttribute("aria-checked", "true");
         expect(calls).toEqual([
@@ -209,12 +229,23 @@ for (const source of ["form", "file"] as const) {
         await expect(picker.getByRole("button").first()).toBeVisible();
         await expect(picker).not.toContainText(model);
         await specific.click();
+        await regionShot(decisions, info.outputPath(`custom-decision-${source}-after.png`));
         if (source === "file") {
           expect(readFileSync(path, "utf8")).toBe(written);
           // e2e-fixture: mutation -- Remove the connection file to check that the model is withdrawn.
           unlinkSync(path);
           await expect(row).toHaveCount(0);
           expect(calls).toHaveLength(1);
+          await expect(decisions).toContainText(m.settingsDecisionsChosenFallback());
+        } else {
+          const provider = await row.getAttribute("data-decision-provider");
+          if (!provider) throw new Error("Missing custom provider");
+          await row.getByRole("button", { name, exact: true }).click();
+          await page.getByRole("menuitem", { name: m.accountsCustomApiDisconnect() }).click();
+          await expect(row).toHaveCount(0);
+          const settings = await page.evaluate(() => window.infinitary.models.decisions());
+          expect(settings.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+          expect(settings.settings.egress).not.toHaveProperty(provider);
         }
       } finally {
         await launched.close();

@@ -695,6 +695,7 @@ Name the connection, enter the System One base URL without `/systemone`, and add
 Enter the model ID and display name, and set both prices in US dollars per million tokens.
 Use `0` for a free direction.
 The app masks header values and does not return them in the Decisions view.
+See [saved custom decision connections](saved-data/custom-decision-connections.md) for what the computer keeps.
 
 You can also set the same details in the Connection file chosen under Intelligence.
 The separate `decisionProviders` section keeps these models out of chat accounts, the Models board, and **A specific model**.

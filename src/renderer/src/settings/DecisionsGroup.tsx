@@ -1,6 +1,7 @@
 import {
   CUSTOM_DECISION_PROTOCOL_NAME,
   type CustomDecisionAction,
+  isCustomDecisionProvider,
 } from "@shared/customDecisionApi";
 import { decisionLastAnswerLine } from "@shared/decisionAnswerWords";
 import type {
@@ -111,6 +112,8 @@ export function DecisionsGroup({
   const { models, byName } = slots;
   const [addingCustom, setAddingCustom] = useState(false);
   const [approval, setApproval] = useState<string | null>(null);
+  const [approveHttp, setApproveHttp] = useState(false);
+  const [approvalFailed, setApprovalFailed] = useState(false);
   const connection = decisions.customConnections?.find(
     (row) => row.revision && row.revision === approval,
   );
@@ -247,7 +250,10 @@ export function DecisionsGroup({
     if (pick) {
       const model = pickModel?.name ?? pick.model;
       const provider = nameOfProvider(pick.provider);
-      if (!pickRow) return m.settingsDecisionsWaitsSignIn({ model, provider });
+      if (!pickRow)
+        return isCustomDecisionProvider(pick.provider)
+          ? m.settingsDecisionsChosenFallback()
+          : m.settingsDecisionsWaitsSignIn({ model, provider });
       if (!pickModel) return m.settingsDecisionsWaitsListed({ model, provider });
       if (pickRow.state !== "ready") return m.settingsDecisionsWaitsApproval({ model });
       return undefined;
@@ -465,7 +471,9 @@ export function DecisionsGroup({
       {(waits || rejected || lastLine) && (
         <DecisionAnswerer line={line} tone={tone} danger={Boolean(rejected)} lastLine={lastLine} />
       )}
-      {consent?.kind !== "native" && <SettingError error={error} surface="decisions" />}
+      {consent?.kind !== "native" && !addingCustom && !connection && (
+        <SettingError error={error} surface="decisions" />
+      )}
       <div
         role="radiogroup"
         aria-label={m.settingsDecisionsHeading()}
@@ -657,6 +665,23 @@ export function DecisionsGroup({
                   : m.settingsDecisionsStateLocked()
               }
               tone={entry.state === "ready" ? "ok" : "muted"}
+              menu={
+                customProvider(entry.provider) && onCustomDecision ? (
+                  <RowMenu
+                    label={provider}
+                    size={24}
+                    items={[
+                      {
+                        disabled: busy,
+                        id: "disconnect",
+                        label: m.accountsCustomApiDisconnect(),
+                        onSelect: () =>
+                          void onCustomDecision({ kind: "remove", provider: entry.provider }),
+                      },
+                    ]}
+                  />
+                ) : undefined
+              }
               data={{ "data-decision-provider": entry.provider, "data-state": entry.state }}
             >
               {entry.state === "ready" ? (
@@ -683,18 +708,6 @@ export function DecisionsGroup({
                       );
                     }}
                   />
-                  {customProvider(entry.provider) && onCustomDecision && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={busy}
-                      onClick={() =>
-                        void onCustomDecision({ kind: "remove", provider: entry.provider })
-                      }
-                    >
-                      {m.accountsCustomApiDisconnect()}
-                    </Button>
-                  )}
                   {picking?.provider === entry.provider && (
                     <fieldset
                       aria-label={m.settingsDecisionsProviderModels({
@@ -720,7 +733,12 @@ export function DecisionsGroup({
                           const model =
                             check && picking.models.find((entry) => entry.id === check.model);
                           return check && model
-                            ? decisionCheckLine(check, model, picking.provider)
+                            ? decisionCheckLine(
+                                check,
+                                model,
+                                picking.provider,
+                                nameOfProvider(picking.provider),
+                              )
                             : undefined;
                         })()}
                       />
@@ -823,37 +841,57 @@ export function DecisionsGroup({
         <>
           {decisions.customConnections
             .filter((row) => row.state !== "ready")
-            .map((row) => (
-              <ChoiceProvider
-                key={row.revision ?? row.name}
-                name={row.name}
-                state={
-                  row.state === "invalid"
-                    ? m.accountsCustomApiFileNotRead()
-                    : m.accountsCustomApiFileNew()
-                }
-                tone="muted"
-                data={{ "data-custom-decision-state": row.state }}
-              >
-                {row.revision ? (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={busy}
-                    onClick={() => setApproval(row.revision ?? null)}
-                  >
-                    {m.accountsCustomApiFileApprove()}
-                  </Button>
-                ) : (
-                  m.accountsCustomApiFileInvalidEntry()
-                )}
-              </ChoiceProvider>
-            ))}
+            .map((row) => {
+              const status =
+                row.state === "invalid"
+                  ? m.accountsCustomApiFileNotRead()
+                  : m.accountsCustomApiFileNew();
+              return (
+                <section
+                  key={row.revision ?? row.name}
+                  aria-label={`${row.name}, ${status}`}
+                  data-custom-decision-state={row.state}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "var(--space-2)",
+                    borderBlockStart: "1px solid var(--line-1)",
+                    paddingBlock: "var(--space-2)",
+                  }}
+                >
+                  <div>
+                    <div>{row.name}</div>
+                    <div style={{ color: "var(--fg-2)" }}>{status}</div>
+                  </div>
+                  {row.revision ? (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() => {
+                        setApproveHttp(false);
+                        setApprovalFailed(false);
+                        setApproval(row.revision ?? null);
+                      }}
+                    >
+                      {m.accountsCustomApiFileApprove()}
+                    </Button>
+                  ) : (
+                    m.accountsCustomApiFileInvalidEntry()
+                  )}
+                </section>
+              );
+            })}
           <Button size="sm" variant="ghost" disabled={busy} onClick={() => setAddingCustom(true)}>
             {m.settingsDecisionsAddCustomApi()}
           </Button>
           {addingCustom && (
-            <CustomDecisionApiForm save={onCustomDecision} close={() => setAddingCustom(false)} />
+            <CustomDecisionApiForm
+              error={error}
+              save={onCustomDecision}
+              close={() => setAddingCustom(false)}
+            />
           )}
           {connection?.revision && (
             <ConsentDialog
@@ -864,19 +902,36 @@ export function DecisionsGroup({
                 ...(connection.headerNames?.length
                   ? [[m.accountsCustomApiHeaderName(), connection.headerNames.join(", ")] as const]
                   : []),
-                ...(/^http:/iu.test(connection.baseUrl ?? "")
-                  ? [[m.accountsCustomApiUnencrypted(), m.settingsDecisionsCustomHttp()] as const]
-                  : []),
               ]}
               act={m.accountsCustomApiFileApprove()}
-              actDisabled={busy}
+              actDisabled={busy || (/^http:/iu.test(connection.baseUrl ?? "") && !approveHttp)}
               onClose={() => setApproval(null)}
               onAct={() => {
                 const revision = connection.revision;
                 if (!revision) return;
-                void onCustomDecision({ kind: "approve", revision }).then(() => setApproval(null));
+                setApprovalFailed(false);
+                void onCustomDecision({
+                  kind: "approve",
+                  revision,
+                  unencryptedApproved: approveHttp,
+                }).then((ok) => {
+                  if (ok) setApproval(null);
+                  else setApprovalFailed(true);
+                });
               }}
-            />
+            >
+              {/^http:/iu.test(connection.baseUrl ?? "") && (
+                <label style={{ display: "flex", alignItems: "start", gap: "var(--space-2)" }}>
+                  <input
+                    type="checkbox"
+                    checked={approveHttp}
+                    onChange={(event) => setApproveHttp(event.target.checked)}
+                  />
+                  {m.settingsDecisionsCustomHttp()}
+                </label>
+              )}
+              <SettingError error={approvalFailed ? error : null} surface="decisions" />
+            </ConsentDialog>
           )}
         </>
       )}

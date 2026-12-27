@@ -892,7 +892,8 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         readableRequest("inf:settings:decisions:set", () =>
           invoke("inf:settings:decisions:set", decisions),
         ),
-      customDecision: (action) => invoke("inf:decisions:custom", action),
+      customDecision: (action) =>
+        readableRequest("inf:decisions:custom", () => invoke("inf:decisions:custom", action)),
       setDecisionKey: (id, key) =>
         readableRequest("inf:decisions:key:set", () => invoke("inf:decisions:key:set", id, key)),
       removeDecisionKey: (id) =>

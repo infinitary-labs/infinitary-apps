@@ -7,9 +7,10 @@ import {
   type CustomDecisionApi,
   customDecisionApiSchema,
   type customDecisionConnectionSchema,
+  isCustomDecisionProvider,
 } from "@shared/customDecisionApi";
 import { z } from "zod";
-import { assertCustomHeaders } from "../pi/customApiPolicy";
+import { assertCustomHeaders, CustomApiError } from "../pi/customApiPolicy";
 import { createCustomApiTransport, readCustomApiDestination } from "../pi/customApiTransport";
 import { classifyCustomDecision } from "../pi/decisionModels";
 import { ProviderDecisionModel } from "./providerDecisionModel";
@@ -112,7 +113,7 @@ export class CustomDecisionConnections {
     ];
   }
 
-  act(action: CustomDecisionAction): Promise<void> {
+  act(action: CustomDecisionAction): Promise<string[]> {
     const next = this.writing.then(() => this.apply(action));
     this.writing = next.then(
       () => undefined,
@@ -121,10 +122,12 @@ export class CustomDecisionConnections {
     return next;
   }
 
-  private async apply(action: CustomDecisionAction): Promise<void> {
+  private async apply(action: CustomDecisionAction): Promise<string[]> {
     if (action.kind === "remove") {
-      await this.write(this.saved.filter((row) => row.provider !== action.provider));
-      return;
+      const remaining = this.saved.filter((row) => row.provider !== action.provider);
+      if (remaining.length === this.saved.length) return [];
+      await this.write(remaining);
+      return [action.provider];
     }
     let source: Saved["source"];
     let definition: CustomDecisionApi;
@@ -137,6 +140,8 @@ export class CustomDecisionConnections {
       definition = row.definition;
     }
     assertCustomHeaders(headersOf(definition), false);
+    if (/^http:/iu.test(definition.baseUrl) && !action.unencryptedApproved)
+      throw new CustomApiError("destination");
     const { mode } = await readCustomApiDestination(definition.baseUrl);
     if (
       action.kind === "approve" &&
@@ -144,14 +149,16 @@ export class CustomDecisionConnections {
     )
       throw new Error("The decision connection has changed.");
     const next = this.saved.filter((row) => !source || !isDeepStrictEqual(source, row.source));
+    const replaced = this.saved.filter((row) => !next.includes(row));
     await this.write([
       ...next,
       { provider: `custom-decision-${randomUUID()}`, definition, mode, source },
     ]);
+    return replaced.map((row) => row.provider);
   }
 
   model(provider: string, id: string) {
-    if (!provider.startsWith("custom-decision-")) return undefined;
+    if (!isCustomDecisionProvider(provider)) return undefined;
     return new ProviderDecisionModel({
       provider,
       model: id,

@@ -9,6 +9,7 @@ import {
 import { expect, it } from "vitest";
 import { z } from "zod";
 import {
+  CUSTOM_DECISIONS,
   DECISION_CHECKS,
   DECISION_GEMINI,
   DECISION_LAST_USE,
@@ -339,4 +340,28 @@ it("answers every view with each last answer in the shape its hello reads", () =
   // 36 native lists (1 + 5 + 5 + 25), 37 provider lists (1 + 1 + 5 + 5 + 25), 6 OpenRouter rows.
   expect(views.length).toBe(36 * 37 * 6);
   expect(answers).toBeGreaterThan(0);
+});
+
+// The decision-only connection addition cannot leave an older view with an unknown pick.
+it("shows Auto for a custom decision pick on older views", () => {
+  const provider = "custom-decision-871d934c-3980-4fd0-b2b2-2933c8f5a6bf";
+  const native = go.providers?.[0];
+  if (!native) throw new Error("Missing provider fixture");
+  const view: DecisionsView = {
+    ...go,
+    settings: {
+      ...go.settings,
+      answerer: { kind: "provider", provider, model: "decision-latest" },
+    },
+    providers: [native, { ...native, provider }],
+    customConnections: [{ provider, name: "Support decisions", state: "ready" }],
+  };
+  const channel = "inf:settings:decisions";
+  const older = decisionsFor(channel, view, [DECISION_PROVIDERS, DECISION_CHECKS]) as DecisionsView;
+  expect(older.customConnections).toBeUndefined();
+  expect(older.providers).toEqual([native]);
+  expect(older.settings.answerer).toEqual({ kind: "adapted", offering: "auto" });
+  expect(decisionsFor(channel, view, [DECISION_PROVIDERS, DECISION_CHECKS, CUSTOM_DECISIONS])).toBe(
+    view,
+  );
 });

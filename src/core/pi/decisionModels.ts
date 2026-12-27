@@ -159,7 +159,7 @@ export async function classifyWithProvider(
 }
 
 /** One bounded metadata observer for both native System One paths, never an answer parser. */
-function classifierObserver(fetcher: typeof fetch, target?: string, guarded?: CustomApiTransport) {
+function classifierObserver(fetcher: typeof fetch, target?: string, customModel?: string) {
   let status: number | undefined;
   let failure: string | undefined;
   let reported: ReturnType<typeof reportedBy> = {};
@@ -169,7 +169,6 @@ function classifierObserver(fetcher: typeof fetch, target?: string, guarded?: Cu
         const response = await fetcher(target ?? input, init);
         status = response.status;
         const body = await readBoundedBody(response, BODY_LIMIT_BYTES, init?.signal ?? undefined);
-        guarded?.assertSafeOutput(new TextDecoder().decode(body));
         if (response.ok) reported = reportedBy(body);
         return new Response(response.body ? body : null, {
           status: response.status,
@@ -187,13 +186,13 @@ function classifierObserver(fetcher: typeof fetch, target?: string, guarded?: Cu
       }
     }) as typeof fetch,
     result(result: ClassifierResult) {
-      const usage = usageOf(result, guarded ? { ...reported, cost: undefined } : reported);
+      const usage = usageOf(result, customModel ? { ...reported, cost: undefined } : reported);
       return {
-        result,
+        result: customModel ? { ...result, model: customModel } : result,
         status,
         oversized: failure === "oversized",
         failure,
-        ...(reported.model ? { served: reported.model } : {}),
+        ...(!customModel && reported.model ? { served: reported.model } : {}),
         ...(usage ? { usage } : {}),
       };
     },
@@ -211,7 +210,8 @@ export async function classifyCustomDecision(
     (_url, init) =>
       transport.request("systemone", String(init?.body ?? ""), init?.signal ?? signal),
     undefined,
-    transport,
+    // Only validated choices and token counts from a custom reply may be displayed or kept.
+    model.id,
   );
   const result = await classify(model, context, {
     // Pi requires a key to prepare the request. The guarded transport owns every wire header.

@@ -13,7 +13,7 @@ it("holds an approved file connection across every source and definition match",
     response.writeHead(200, { "content-type": "application/json" });
     response.end(
       JSON.stringify({
-        model: "decision-latest",
+        model: "decision-1.14",
         answers: {
           check: {
             type: "choice",
@@ -36,7 +36,7 @@ it("holds an approved file connection across every source and definition match",
       name: "Support decisions",
       baseUrl: `http://127.0.0.1:${address.port}/typesafe/v1`,
       api: "typesafe-system-one" as const,
-      headers: { "x-project-id": "support-triage" },
+      headers: { "x-project-id": "1" },
       models: [{ id: "decision-latest", name: "Support triage", cost: { input: 2, output: 5 } }],
     };
     const entry = { name: "support", definition };
@@ -44,7 +44,14 @@ it("holds an approved file connection across every source and definition match",
     const revision = owner.view()[0]?.revision;
     if (!revision) throw new Error("Entry not offered for approval");
     expect(owner.offerings()).toEqual([]);
-    await owner.act({ kind: "approve", revision });
+    await expect(
+      owner.act({ kind: "add", definition, unencryptedApproved: false }),
+    ).rejects.toMatchObject({ category: "destination" });
+    await expect(
+      owner.act({ kind: "approve", revision, unencryptedApproved: false }),
+    ).rejects.toMatchObject({ category: "destination" });
+    expect(owner.offerings()).toEqual([]);
+    await owner.act({ kind: "approve", revision, unencryptedApproved: true });
     const provider = owner.offerings()[0]?.provider;
     if (!provider) throw new Error("Approved provider missing");
     const decision = owner.model(provider, "decision-latest");
@@ -66,7 +73,11 @@ it("holds an approved file connection across every source and definition match",
           new AbortController().signal,
         );
         if (samePath && sameDefinition) {
-          expect(result.answers.check).toMatchObject({ outcome: "answered", value: "color" });
+          expect(result.answers.check).toMatchObject({
+            outcome: "answered",
+            value: "color",
+            source: `${provider}/decision-latest`,
+          });
         } else {
           expect(result.answers.check).toMatchObject({
             outcome: "failed",

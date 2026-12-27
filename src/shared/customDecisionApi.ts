@@ -24,9 +24,19 @@ export const customDecisionApiSchema = z.object({
 
 export type CustomDecisionApi = z.infer<typeof customDecisionApiSchema>;
 
+export const isCustomDecisionProvider = (id: string) => id.startsWith("custom-decision-");
+
 export const customDecisionActionSchema = z.discriminatedUnion("kind", [
-  z.object({ kind: z.literal("add"), definition: customDecisionApiSchema }),
-  z.object({ kind: z.literal("approve"), revision: z.string().uuid() }),
+  z.object({
+    kind: z.literal("add"),
+    definition: customDecisionApiSchema,
+    unencryptedApproved: z.boolean(),
+  }),
+  z.object({
+    kind: z.literal("approve"),
+    revision: z.string().uuid(),
+    unencryptedApproved: z.boolean(),
+  }),
   z.object({ kind: z.literal("remove"), provider: z.string() }),
 ]);
 export type CustomDecisionAction = z.infer<typeof customDecisionActionSchema>;

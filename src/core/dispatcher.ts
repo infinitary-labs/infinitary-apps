@@ -1399,7 +1399,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:settings:decisions:set": (decisions) => services.decisions.setSettings(decisions),
 
     "inf:decisions:custom": async (action) => {
-      await services.customDecisions.act(action);
+      const removed = await services.customDecisions.act(action);
+      for (const provider of removed) services.decisions.removeProvider(provider);
       emit("inf:models:changed", { ok: true });
       return services.decisions.view();
     },

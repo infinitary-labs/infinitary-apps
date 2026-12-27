@@ -21,9 +21,11 @@ const labels = {
 export function CustomDecisionApiForm({
   save,
   close,
+  error,
 }: {
   save: (action: CustomDecisionAction) => Promise<boolean>;
   close: () => void;
+  error?: string | null;
 }) {
   const fieldId = useId();
   const [fields, setFields] = useState({
@@ -62,7 +64,11 @@ export function CustomDecisionApiForm({
     !fields.output ||
     (http && !approveHttp);
   const field = (key: keyof typeof labels) => (
-    <label key={key} htmlFor={`${fieldId}-${key}`}>
+    <label
+      style={{ display: "grid", gap: "var(--space-1)" }}
+      key={key}
+      htmlFor={`${fieldId}-${key}`}
+    >
       {labels[key]()}
       <Input
         id={`${fieldId}-${key}`}
@@ -89,7 +95,11 @@ export function CustomDecisionApiForm({
         if (!definition.success || disabled) return;
         setSaving(true);
         setFailed(false);
-        void save({ kind: "add", definition: definition.data }).then((ok) => {
+        void save({
+          kind: "add",
+          definition: definition.data,
+          unencryptedApproved: approveHttp,
+        }).then((ok) => {
           if (ok) close();
           else setFailed(true);
           setSaving(false);
@@ -100,7 +110,7 @@ export function CustomDecisionApiForm({
         {field("name")}
         {field("baseUrl")}
         {http && (
-          <label>
+          <label style={{ display: "flex", alignItems: "start", gap: "var(--space-2)" }}>
             <input
               type="checkbox"
               checked={approveHttp}
@@ -114,12 +124,17 @@ export function CustomDecisionApiForm({
             key={row.id}
             style={{
               display: "grid",
-              gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+              gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr) auto",
+              alignItems: "end",
               gap: "var(--space-2)",
             }}
           >
             {(["name", "value"] as const).map((key) => (
-              <label key={key} htmlFor={`${fieldId}-header-${row.id}-${key}`}>
+              <label
+                style={{ display: "grid", gap: "var(--space-1)" }}
+                key={key}
+                htmlFor={`${fieldId}-header-${row.id}-${key}`}
+              >
                 {key === "name"
                   ? m.accountsCustomApiHeaderName()
                   : m.accountsCustomApiHeaderValue()}
@@ -141,7 +156,7 @@ export function CustomDecisionApiForm({
             ))}
             <Button
               size="sm"
-              variant="ghost"
+              variant="secondary"
               onClick={() => setHeaders(headers.filter((old) => old.id !== row.id))}
             >
               {m.accountsCustomApiRemoveHeader()}
@@ -150,7 +165,7 @@ export function CustomDecisionApiForm({
         ))}
         <Button
           size="sm"
-          variant="ghost"
+          variant="secondary"
           onClick={() => {
             setLastHeader(lastHeader + 1);
             setHeaders([...headers, { id: lastHeader, name: "", value: "" }]);
@@ -170,11 +185,13 @@ export function CustomDecisionApiForm({
             gap: "var(--space-2)",
           }}
         >
-          <legend>{m.settingsDecisionsPriceUnit()}</legend>
+          <legend style={{ padding: 0, marginBlockEnd: "var(--space-1)" }}>
+            {m.settingsDecisionsPriceUnit()}
+          </legend>
           {field("input")}
           {field("output")}
         </fieldset>
-        <SettingError error={failed ? m.accountsCustomApiSaveFailed() : null} />
+        <SettingError error={failed ? (error ?? m.accountsCustomApiSaveFailed()) : null} />
       </div>
     </ConsentDialog>
   );

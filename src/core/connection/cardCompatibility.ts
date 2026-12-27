@@ -4,8 +4,10 @@ import { CARD_DRAFTS } from "@shared/cardDrafts";
 import { type CardNote, markNumbers, noteText, noteTexts } from "@shared/cardNotes";
 import { CHOICE_ATTACHMENTS } from "@shared/choiceCarried";
 import type { Spelling } from "@shared/codeNames";
+import { isCustomDecisionProvider } from "@shared/customDecisionApi";
 import {
   type DecisionsView,
+  decisionProviderPick,
   decisionsViewBeforeCatalog,
   decisionsViewBeforeChecks,
   decisionsViewBeforeGemini,
@@ -1088,7 +1090,7 @@ export const DECISION_GEMINI = contractChange("gemini-decision-model");
 export const DECISION_LAST_USE = contractChange("decision-last-use");
 /** Every decision provider, ready or locked, with its model count (`decision-catalog.md`). */
 export const DECISION_CATALOG = contractChange("decision-catalog");
-const CUSTOM_DECISIONS = contractChange("custom-decision-providers");
+export const CUSTOM_DECISIONS = contractChange("custom-decision-providers");
 /** The answers that carry the Decisions view, which an older view reads strictly. */
 const DECISIONS_CHANNELS = new Set([
   "inf:decisions:custom",
@@ -1107,16 +1109,20 @@ export function decisionsFor(
 ): unknown {
   if (!DECISIONS_CHANNELS.has(channel)) return value;
   let view = value as DecisionsView;
-  if (view.customConnections && !listsChange(changes, CUSTOM_DECISIONS)) {
-    const { customConnections, ...older } = view;
-    const custom = new Set(customConnections.map((row) => row.provider));
+  const pick = decisionProviderPick(view.settings.answerer);
+  const customPick = pick && isCustomDecisionProvider(pick.provider);
+  if ((view.customConnections || customPick) && !listsChange(changes, CUSTOM_DECISIONS)) {
+    const { customConnections: _custom, ...older } = view;
     view = {
       ...older,
+      ...(customPick
+        ? { settings: { ...older.settings, answerer: { kind: "adapted", offering: "auto" } } }
+        : {}),
       ...(older.providers
-        ? { providers: older.providers.filter((row) => !custom.has(row.provider)) }
+        ? { providers: older.providers.filter((row) => !isCustomDecisionProvider(row.provider)) }
         : {}),
       ...(older.catalog
-        ? { catalog: older.catalog.filter((row) => !custom.has(row.provider)) }
+        ? { catalog: older.catalog.filter((row) => !isCustomDecisionProvider(row.provider)) }
         : {}),
     };
   }

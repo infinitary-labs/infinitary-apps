@@ -114,6 +114,11 @@ function parseCustomApiBase(input: string): ParsedBase {
   ) {
     throw new CustomApiError("address");
   }
+  const base = url.toString().replace(/\/+$/, "");
+  const suffix = /\/(?:chat\/completions|responses|models|systemone)$/i;
+  if (suffix.test(base)) {
+    throw new CustomApiError("address", undefined, base.replace(suffix, ""));
+  }
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   const rawHost = rawAuthority.startsWith("[")
     ? rawAuthority.slice(1, rawAuthority.indexOf("]"))
@@ -147,10 +152,6 @@ export function normalizeCustomApiBase(
   }
   url.pathname = url.pathname.replace(/\/+$/, "");
   const baseUrl = url.toString().replace(/\/$/, "");
-  const suffix = /\/(?:chat\/completions|responses|models|systemone)$/i;
-  if (suffix.test(baseUrl)) {
-    throw new CustomApiError("address", undefined, baseUrl.replace(suffix, ""));
-  }
   return Object.freeze({ baseUrl, hostname, mode });
 }
 

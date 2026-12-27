@@ -1,5 +1,5 @@
 import { said } from "@shared/i18n/said";
-import { appTool } from "../axi/appToolWords";
+import { appTool, appToolWordsMode } from "../axi/appToolWords";
 import type { StartProgramInput } from "../session/tools";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskGraphRefusal } from "../tasks/taskGraph";
@@ -149,7 +149,8 @@ export function programsWithheld(
 
 /** start_program's answer once the program is filed. */
 export function programStartedAnswer(key: string, title: string): string {
-  return `Started program ${key} "${title}", found on your task, which now waits on it until it ends. End your turn: its end steers you once, and then read its result with ${appTool("tasks")} key ${key}. If it reaches its bound you hear that instead.`;
+  const read = `${appTool("tasks")} ${appToolWordsMode() === "commands" ? "--key" : "key"} ${key}`;
+  return `Started program ${key} "${title}", found on your task, which now waits on it until it ends. End your turn: its end steers you once, and then read its result with ${read}. If it reaches its bound you hear that instead.`;
 }
 
 /** start_program's refusal of a change to a program this task did not start. */

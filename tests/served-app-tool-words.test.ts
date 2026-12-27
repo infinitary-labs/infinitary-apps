@@ -55,7 +55,11 @@ import { foldStandingWords, restartStandingWords } from "../src/core/orchestrato
 import { renderSideEffectSection } from "../src/core/orchestrator/sideEffectBrief";
 import { guidanceMarkWords, renderWake, type WakeFacts } from "../src/core/orchestrator/wakes";
 import { seedWorkspaceSkills } from "../src/core/personal/workspaceSkills";
-import { crewmateToolsFor } from "../src/core/pi/crewmateTaskTools";
+import { steerNotAnswerRefusal } from "../src/core/pi/cardLint";
+import {
+  crewmateToolsFor,
+  reviseRequiredActionToolDescription,
+} from "../src/core/pi/crewmateTaskTools";
 import { createCrewmateTools } from "../src/core/pi/crewmateTools";
 import { renderCaptureText, renderPlaceText } from "../src/core/pi/panelTools";
 import {
@@ -870,7 +874,7 @@ describe("served crewmate text names app tools through one helper (INF-9584 part
     );
     expect(commands.critique).toContain("read with infinitary-task-axi tasks by that key");
     expect(commands.mark).toContain(
-      "the whole is on this report: infinitary-task-axi tasks key INF-1 field reports]",
+      "the whole is on this report: infinitary-task-axi tasks --key INF-1 --field reports]",
     );
 
     const tools = withAppToolWords("tools", read);
@@ -888,7 +892,7 @@ describe("served crewmate text names app tools through one helper (INF-9584 part
     expect(close).toContain(
       "write on its thread with infinitary-card-axi emit under its full id carrying a reply alone",
     );
-    expect(mark).toContain("infinitary-task-axi tasks key INF-1 field reports]");
+    expect(mark).toContain("infinitary-task-axi tasks --key INF-1 --field reports]");
     for (const text of seat) {
       expect([...text.matchAll(BARE_TOOL_RE)].map((match) => match[1])).toEqual([]);
       expect([...text.matchAll(PLAIN_TOOL_MENTION_RE)].map((match) => match[0])).toEqual([]);
@@ -912,5 +916,77 @@ describe("served crewmate text names app tools through one helper (INF-9584 part
     const fmUnderCommands = withAppToolWords("commands", () => buildFirstmateSystemPrompt("pi"));
     expect(fmUnderCommands).toBe(fmTools);
     expect(fmUnderCommands).toContain("emit_card");
+  });
+
+  // Issue #2870: `tasks` takes flags rather than positional arguments, so served shell
+  // commands must emit `--card`, `--key` and `--field` while tools mode keeps its words.
+  it("names tasks flags (--card, --key, --field) in commands and seat modes", () => {
+    const crewCard = { id: "card-t58-1", title: "Ready" };
+    const programWake = (closed: "done" | "dropped") =>
+      renderWake({
+        facts: {
+          kind: "dependency-closed",
+          dependency: { key: "INF-3031", title: "Audit the meter", program: true },
+          closed,
+          wait: "blocks",
+        },
+      });
+    expect(reviseRequiredActionToolDescription("commands")).toContain(
+      "Read its card first with infinitary-task-axi tasks --card.",
+    );
+    expect(reviseRequiredActionToolDescription("tools")).toContain(
+      "Read its card first with tasks card.",
+    );
+    expect(reviewCardRules("commands")).toContain(
+      "read that card with infinitary-task-axi tasks --card:",
+    );
+    expect(reviewCardRules("tools")).toContain("read that card with tasks card:");
+
+    for (const typed of [false, true]) {
+      expect(
+        withSeatWords(
+          () => true,
+          () => steerNotAnswerRefusal("t58", crewCard, typed),
+        ),
+      ).toContain("infinitary-task-axi tasks --card");
+      expect(
+        withSeatWords(
+          () => false,
+          () => steerNotAnswerRefusal("t58", crewCard, typed),
+        ),
+      ).toContain("tasks card");
+    }
+
+    for (const closed of ["done", "dropped"] as const) {
+      expect(withAppToolWords("commands", () => programWake(closed))).toContain(
+        "infinitary-task-axi tasks --key INF-3031",
+      );
+      expect(withAppToolWords("tools", () => programWake(closed))).toContain("tasks key INF-3031");
+    }
+
+    expect(withAppToolWords("commands", () => programStartedAnswer("INF-2", "Audit"))).toContain(
+      "infinitary-task-axi tasks --key INF-2",
+    );
+    expect(withAppToolWords("tools", () => programStartedAnswer("INF-2", "Audit"))).toContain(
+      "tasks key INF-2",
+    );
+
+    expect(
+      withAppToolWords("commands", () =>
+        wholeAsksReceipt({ needsFirstmate: "Merge it." }, "INF-1"),
+      ),
+    ).toContain("infinitary-task-axi tasks --key INF-1 --field reports.");
+    expect(
+      withAppToolWords("tools", () => wholeAsksReceipt({ needsFirstmate: "Merge it." }, "INF-1")),
+    ).toContain("tasks key INF-1 field reports.");
+
+    expect(withAppToolWords("commands", CUT_ASK_MARK)).toContain(
+      "infinitary-task-axi tasks --key INF-1 --field reports]",
+    );
+    expect(withSeatWords(() => true, CUT_ASK_MARK)).toContain(
+      "infinitary-task-axi tasks --key INF-1 --field reports]",
+    );
+    expect(withAppToolWords("tools", CUT_ASK_MARK)).toContain("tasks key INF-1 field reports]");
+    expect(keepAppToolMentions(CUT_ASK_MARK)).toContain("{{tool:tasks}} key INF-1 field reports]");
   });
 });

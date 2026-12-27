@@ -956,12 +956,14 @@ export function steerNotAnswerRefusal(
   const onScreen = `task ${taskId} already has its crewmate's card "${card.title}" (${card.id}) on screen`;
   // i18n-exempt: a refusal served to the first mate model alone, which stays English
   const steer = `Steer the crewmate with ${seatTool("steer_crewmate")} when the work is its to do.`;
+  const tasks = seatTool("tasks");
+  const readCard = tasks === "tasks" ? "tasks card" : `${tasks} --card`;
   if (typed) {
     // i18n-exempt: a refusal served to the first mate model alone, which stays English
-    return `${onScreen}. When this card answers the message the captain typed to you, send it again with answering true: a line on that card does not answer that message. Otherwise write on that card instead of a second one beside it: read it with ${seatTool("tasks")} card, then ${seatTool("emit_card")} with id ${card.id}, with its expected_revision to revise it or with reply alone to write in its thread. ${steer}`;
+    return `${onScreen}. When this card answers the message the captain typed to you, send it again with answering true: a line on that card does not answer that message. Otherwise write on that card instead of a second one beside it: read it with ${readCard}, then ${seatTool("emit_card")} with id ${card.id}, with its expected_revision to revise it or with reply alone to write in its thread. ${steer}`;
   }
   // i18n-exempt: a refusal served to the first mate model alone, which stays English
-  return `${onScreen}: write on that card instead of a second one beside it. Read it with ${seatTool("tasks")} card, then ${seatTool("emit_card")} with id ${card.id}: with its expected_revision to revise it, or with reply alone to answer in its thread. ${steer}`;
+  return `${onScreen}: write on that card instead of a second one beside it. Read it with ${readCard}, then ${seatTool("emit_card")} with id ${card.id}: with its expected_revision to revise it, or with reply alone to answer in its thread. ${steer}`;
 }
 
 /**

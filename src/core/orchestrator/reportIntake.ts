@@ -1207,8 +1207,13 @@ export function wholeAsksReceipt(
     ["check_back waiting_for", whole?.waitingFor],
   ].flatMap(([field, words]) => (words ? [`${field} (${words.length} characters)`] : []));
   if (!fields.length) return undefined;
+  const tasks = appTool("tasks");
+  const read =
+    tasks === "tasks" || tasks.startsWith("{{")
+      ? `${tasks} key ${taskKey} field reports`
+      : `${tasks} --key ${taskKey} --field reports`;
   // i18n-exempt: served to the crewmate's model, which reads English.
-  return `Delivered cut to its first ${DELIVERED_ASK_LIMIT} characters, with a mark naming its counts: ${fields.join(", ")}. This report keeps the whole words; you and the first mate read them with ${appTool("tasks")} key ${taskKey} field reports.`;
+  return `Delivered cut to its first ${DELIVERED_ASK_LIMIT} characters, with a mark naming its counts: ${fields.join(", ")}. This report keeps the whole words; you and the first mate read them with ${read}.`;
 }
 
 /**

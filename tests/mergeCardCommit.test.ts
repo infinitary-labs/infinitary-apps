@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import type { ChangePresentation } from "@shared/changePresentation";
+import { inLanguage } from "@shared/i18n/current";
+import { wordedActivity } from "@shared/i18n/wordedActivity";
 import { WORK_TOOL_REQUESTS } from "@shared/workTools";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { presentationContentHash, presentationMarkdown } from "../src/core/forge";
@@ -8,6 +10,7 @@ import { PlacedTasks } from "../src/core/helper/placedTasks";
 import { type TaskAsks, toolCallbacks } from "../src/core/helper/toolCallbacks";
 import { type ChangeDelivery, createChangeDelivery } from "../src/core/orchestrator/changeDelivery";
 import { ChangePresentations } from "../src/core/orchestrator/changePresentations";
+import { keptFeedSaid } from "../src/core/orchestrator/keptMergeStatus";
 import type { MergeGuard } from "../src/core/orchestrator/mergeOutcome";
 import { TaskProtocol } from "../src/core/tasks/taskProtocol";
 import { TaskTimeline } from "../src/core/tasks/taskTimeline";
@@ -339,7 +342,7 @@ describe("the merge card for a repository-managed release batch", () => {
       shown,
       readyCard,
       record: () => crew.tasks.get(id),
-      activity() {
+      activity(language = "en") {
         const records = new TaskProtocol({
           tasks: crew.tasks,
           repos: crew.repos,
@@ -349,8 +352,8 @@ describe("the merge card for a repository-managed release batch", () => {
           timeline: new TaskTimeline({ tasks: crew.tasks }),
         });
         try {
-          return records
-            .detail(id)
+          const detail = records.detail(id);
+          return inLanguage(language, () => wordedActivity(detail))
             .activityLog.filter((row) => row.kind === "note")
             .map((row) => row.text);
         } finally {
@@ -488,6 +491,41 @@ describe("the merge card for a repository-managed release batch", () => {
           message: expect.stringContaining("required merge commit"),
         });
       else expect(refused).toBeUndefined();
+    },
+  );
+
+  it.each([
+    ["red", "les vérifications ont échoué"],
+    ["pending", "les vérifications n’ont pas toutes réussi"],
+  ])(
+    "translates both Activity hold reasons when batch checks are %s",
+    async (checks, checkReason) => {
+      const batch = await onBatch();
+      const crew = await onCard(batch);
+      const task = crew.record();
+      if (!task) throw new Error("The release task is missing");
+      const blocker = { id: "meter-29", key: "METER-29", title: "Approve the meter calibration" };
+      crew.supervisor.settling.settle.settleLine(
+        task.id,
+        keptFeedSaid(
+          "open-work",
+          "GitHub",
+          checks,
+          undefined,
+          {
+            refused: "waits-on",
+            task: { id: task.id, key: task.key, title: task.title },
+            tasks: [blocker],
+            ways: [],
+            text: "The release waits for the meter calibration approval.",
+          },
+          undefined,
+          true,
+        ),
+      );
+      expect(crew.activity("fr")).toContain(
+        `Impossible de fusionner pour le moment : elle attend d’abord la fin de METER-29 et ${checkReason}. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.`,
+      );
     },
   );
 

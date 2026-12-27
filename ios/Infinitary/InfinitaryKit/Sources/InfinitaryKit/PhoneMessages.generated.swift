@@ -4009,6 +4009,7 @@ public enum PhoneMessages {
     public static func `panelChangeVoiceModel`() -> String { PhoneWords.format("panelChangeVoiceModel", []) }
     public static func `panelChangeWindowSize`() -> String { PhoneWords.format("panelChangeWindowSize", []) }
     public static func `panelChangeWindowWash`() -> String { PhoneWords.format("panelChangeWindowWash", []) }
+    public static func `panelChangeWorkingCopiesFolder`() -> String { PhoneWords.format("panelChangeWorkingCopiesFolder", []) }
     public static func `panelCollapse`(`title`: String) -> String { PhoneWords.format("panelCollapse", [`title`]) }
     public static func `panelCommandGone`() -> String { PhoneWords.format("panelCommandGone", []) }
     public static func `panelCommandHidden`(`title`: String) -> String { PhoneWords.format("panelCommandHidden", [`title`]) }
@@ -8613,6 +8614,10 @@ public enum PhoneMessages {
     public static func `settingsProjectsCareNone`() -> String { PhoneWords.format("settingsProjectsCareNone", []) }
     public static func `settingsProjectsCarePersonal`() -> String { PhoneWords.format("settingsProjectsCarePersonal", []) }
     public static func `settingsProjectsChangesLabel`() -> String { PhoneWords.format("settingsProjectsChangesLabel", []) }
+    public static func `settingsProjectsCopiesDone`(`path`: String) -> String { PhoneWords.format("settingsProjectsCopiesDone", [`path`]) }
+    public static func `settingsProjectsCopiesDoneDefault`() -> String { PhoneWords.format("settingsProjectsCopiesDoneDefault", []) }
+    public static func `settingsProjectsCopiesFailed`() -> String { PhoneWords.format("settingsProjectsCopiesFailed", []) }
+    public static func `settingsProjectsCopiesLine`() -> String { PhoneWords.format("settingsProjectsCopiesLine", []) }
     public static func `settingsProjectsCostAmount`() -> String { PhoneWords.format("settingsProjectsCostAmount", []) }
     public static func `settingsProjectsCostDescription`() -> String { PhoneWords.format("settingsProjectsCostDescription", []) }
     public static func `settingsProjectsCostFollow`() -> String { PhoneWords.format("settingsProjectsCostFollow", []) }
@@ -14874,6 +14879,7 @@ extension PhoneWords {
         "panelChangeVoiceModel": [],
         "panelChangeWindowSize": [],
         "panelChangeWindowWash": [],
+        "panelChangeWorkingCopiesFolder": [],
         "panelCollapse": ["title"],
         "panelCommandGone": [],
         "panelCommandHidden": ["title"],
@@ -19478,6 +19484,10 @@ extension PhoneWords {
         "settingsProjectsCareNone": [],
         "settingsProjectsCarePersonal": [],
         "settingsProjectsChangesLabel": [],
+        "settingsProjectsCopiesDone": ["path"],
+        "settingsProjectsCopiesDoneDefault": [],
+        "settingsProjectsCopiesFailed": [],
+        "settingsProjectsCopiesLine": [],
         "settingsProjectsCostAmount": [],
         "settingsProjectsCostDescription": [],
         "settingsProjectsCostFollow": [],

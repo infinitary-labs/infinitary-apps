@@ -4291,6 +4291,7 @@
     <string name="panelChangeVoiceModel">音声モデル</string>
     <string name="panelChangeWindowSize">文字サイズ</string>
     <string name="panelChangeWindowWash">ウインドウの色合い</string>
+    <string name="panelChangeWorkingCopiesFolder">作業コピーのフォルダ</string>
     <string name="panelCollapse">%1$s を折りたたむ</string>
     <string name="panelCommandGone">そのパネルは今ここにありません</string>
     <string name="panelCommandHidden">%1$s パネルは非表示です</string>
@@ -9201,6 +9202,10 @@
     <string name="settingsProjectsCareNone">なし</string>
     <string name="settingsProjectsCarePersonal">ここでは何も関門を通りません。</string>
     <string name="settingsProjectsChangesLabel">変更</string>
+    <string name="settingsProjectsCopiesDone">新しいタスクは %1$s で作業します</string>
+    <string name="settingsProjectsCopiesDoneDefault">新しいタスクは既定のフォルダでの作業に戻りました</string>
+    <string name="settingsProjectsCopiesFailed">タスクの作業場所を変更できませんでした。もう一度お試しください。</string>
+    <string name="settingsProjectsCopiesLine">タスクの作業場所</string>
     <string name="settingsProjectsCostAmount">プロジェクトのコスト上限（推定ドル）</string>
     <string name="settingsProjectsCostDescription">各タスクとそのすべてのパートにかかる推定金額（ドル）です。「インテリジェンス」のアプリの上限に従うか、金額を設定するか、上限なしを選びます。</string>
     <string name="settingsProjectsCostFollow">アプリに従う</string>

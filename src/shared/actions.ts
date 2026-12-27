@@ -1429,6 +1429,23 @@ const actionLines = {
     readValue: (current) => ({ path: (current as { path: string }).path }),
     done: (v) => `new projects now go in ${v.path}`,
   },
+  "working-copies-folder": {
+    area: "projects",
+    tier: "own-words",
+    change: "inf:copies:folder:set",
+    current: "inf:copies:folder",
+    value: z.strictObject({ path: z.string().trim().min(1).max(4096).nullable() }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Where new tasks' working copies go; null restores the default. Only on the captain's own words. Copies already made stay put; a missing folder is refused.",
+    toRequest: (v, _current, expandHome) => [v.path === null ? null : expandHome(v.path as string)],
+    readValue: (current) => ({ path: (current as { path: string }).path }),
+    done: (v) =>
+      englishOf(
+        v.path === null
+          ? said("settingsProjectsCopiesDoneDefault")
+          : said("settingsProjectsCopiesDone", { path: v.path as string }),
+      ),
+  },
   ...batchLines,
   "cost-limit": {
     area: "intelligence",

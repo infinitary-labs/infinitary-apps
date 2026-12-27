@@ -82,6 +82,7 @@
   "panelChangeVoiceModel": "Голосовая модель",
   "panelChangeWindowSize": "Размер текста",
   "panelChangeWindowWash": "Тонировка окна",
+  "panelChangeWorkingCopiesFolder": "Папка рабочих копий",
   "panelCollapse": "Свернуть панель {title}",
   "panelCommandGone": "Панели этой команды сейчас нет",
   "panelCommandHidden": "Панель {title} скрыта",

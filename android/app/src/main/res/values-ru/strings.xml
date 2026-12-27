@@ -4717,6 +4717,7 @@
     <string name="panelChangeVoiceModel">Голосовая модель</string>
     <string name="panelChangeWindowSize">Размер текста</string>
     <string name="panelChangeWindowWash">Тонировка окна</string>
+    <string name="panelChangeWorkingCopiesFolder">Папка рабочих копий</string>
     <string name="panelCollapse">Свернуть панель %1$s</string>
     <string name="panelCommandGone">Панели этой команды сейчас нет</string>
     <string name="panelCommandHidden">Панель %1$s скрыта</string>
@@ -10086,6 +10087,10 @@
     <string name="settingsProjectsCareNone">нет</string>
     <string name="settingsProjectsCarePersonal">Здесь ничего не проходит через контроль.</string>
     <string name="settingsProjectsChangesLabel">Изменения</string>
+    <string name="settingsProjectsCopiesDone">Новые задачи теперь выполняются в %1$s</string>
+    <string name="settingsProjectsCopiesDoneDefault">Новые задачи снова выполняются в папке по умолчанию</string>
+    <string name="settingsProjectsCopiesFailed">Не удалось изменить, где выполняются задачи. Попробуйте ещё раз.</string>
+    <string name="settingsProjectsCopiesLine">Задачи выполняются в</string>
     <string name="settingsProjectsCostAmount">Лимит затрат проекта, оценка в долларах</string>
     <string name="settingsProjectsCostDescription">Оценка в долларах на каждую задачу со всеми её частями. Следуйте лимиту приложения в разделе «Интеллект», задайте сумму или выберите «Без лимита».</string>
     <string name="settingsProjectsCostFollow">Как в приложении</string>

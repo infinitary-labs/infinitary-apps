@@ -82,6 +82,7 @@
   "panelChangeVoiceModel": "Sprachmodell",
   "panelChangeWindowSize": "Textgröße",
   "panelChangeWindowWash": "Fenstertönung",
+  "panelChangeWorkingCopiesFolder": "Ordner für Arbeitskopien",
   "panelCollapse": "{title} einklappen",
   "panelCommandGone": "Sein Panel ist gerade nicht da",
   "panelCommandHidden": "Das Panel {title} ist ausgeblendet",

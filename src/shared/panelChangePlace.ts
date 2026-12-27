@@ -51,6 +51,7 @@ const PLACES: Readonly<Record<PanelChangeName, PanelChangePlace>> = {
   "account-prefer": "shared",
   "account-use-on": "shared",
   "projects-folder": "shared",
+  "working-copies-folder": "shared",
   "custom-connection-file": "shared",
   "project-batch-answer": "shared",
   "project-batch-control": "shared",

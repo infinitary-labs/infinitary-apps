@@ -176,6 +176,7 @@ export const REQUEST_COPY = {
     fallback: "Could not change where new projects go. Please try again.",
     prefix: "",
   },
+  "inf:copies:folder:set": { fallback: m.settingsProjectsCopiesFailed(), prefix: "" },
   "inf:settings:firstmate-model:set": {
     fallback: "Could not change Firstmate's model. Please try again.",
     prefix: "Could not change Firstmate's model: ",

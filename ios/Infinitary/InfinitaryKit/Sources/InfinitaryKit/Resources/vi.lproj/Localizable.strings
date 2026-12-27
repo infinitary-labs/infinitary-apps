@@ -3862,6 +3862,7 @@
 "panelChangeVoiceModel" = "Mô hình giọng nói";
 "panelChangeWindowSize" = "Cỡ chữ";
 "panelChangeWindowWash" = "Lớp phủ cửa sổ";
+"panelChangeWorkingCopiesFolder" = "Thư mục bản sao làm việc";
 "panelCollapse" = "Thu gọn %1$@";
 "panelCommandGone" = "Bảng của lệnh này hiện không có ở đây";
 "panelCommandHidden" = "Bảng %1$@ đang bị ẩn";
@@ -8313,6 +8314,10 @@
 "settingsProjectsCareNone" = "không có";
 "settingsProjectsCarePersonal" = "Công việc ở đây không đi qua cổng kiểm duyệt nào.";
 "settingsProjectsChangesLabel" = "Thay đổi";
+"settingsProjectsCopiesDone" = "Các tác vụ mới giờ làm việc trong %1$@";
+"settingsProjectsCopiesDoneDefault" = "Các tác vụ mới lại làm việc trong thư mục mặc định";
+"settingsProjectsCopiesFailed" = "Không thể thay đổi nơi các tác vụ làm việc. Vui lòng thử lại.";
+"settingsProjectsCopiesLine" = "Các tác vụ làm việc trong";
 "settingsProjectsCostAmount" = "Giới hạn chi phí dự án tính bằng đô la ước tính";
 "settingsProjectsCostDescription" = "Số đô la ước tính cho mỗi tác vụ cùng toàn bộ các phần của nó. Làm theo giới hạn của ứng dụng trong mục Trí tuệ, đặt một mức riêng, hoặc chọn không giới hạn.";
 "settingsProjectsCostFollow" = "Theo ứng dụng";

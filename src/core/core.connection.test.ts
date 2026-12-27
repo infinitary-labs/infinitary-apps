@@ -1326,9 +1326,16 @@ describe("words typed on a paired Mac are the captain's own words", () => {
       );
       expect(moved.attachedVia).toBe("tool:app_change");
       expect((await core.dispatch("inf:repos:folder", [])).path).toBe(projects);
+
+      // The Settings line in that window reads and chooses this computer's working copies folder.
+      const chosen = { path: projects, custom: true };
+      expect(await view.invoke("inf:copies:folder:set", [projects])).toEqual(chosen);
+      expect(await view.invoke("inf:copies:folder", [])).toEqual(chosen);
+      expect(await core.dispatch("inf:copies:folder", [])).toEqual(chosen);
     } finally {
       off();
       await core.dispatch("inf:repos:folder:set", [null]);
+      await core.dispatch("inf:copies:folder:set", [null]);
       await core.dispatch("inf:devices:remove", [grant.deviceId]);
       await view.closed;
       rmSync(folder, { recursive: true, force: true });

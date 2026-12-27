@@ -5001,6 +5001,7 @@
     <string name="panelChangeVoiceModel">نموذج الصوت</string>
     <string name="panelChangeWindowSize">حجم النص</string>
     <string name="panelChangeWindowWash">تلوين النافذة</string>
+    <string name="panelChangeWorkingCopiesFolder">مجلد نسخ العمل</string>
     <string name="panelCollapse">طي %1$s</string>
     <string name="panelCommandGone">لوحتها غير موجودة الآن</string>
     <string name="panelCommandHidden">لوحة %1$s مخفية</string>
@@ -10676,6 +10677,10 @@
     <string name="settingsProjectsCareNone">لا شيء</string>
     <string name="settingsProjectsCarePersonal">لا شيء هنا يمر عبر بوابة.</string>
     <string name="settingsProjectsChangesLabel">التغييرات</string>
+    <string name="settingsProjectsCopiesDone">تعمل المهام الجديدة الآن في %1$s</string>
+    <string name="settingsProjectsCopiesDoneDefault">عادت المهام الجديدة إلى العمل في المجلد الافتراضي</string>
+    <string name="settingsProjectsCopiesFailed">تعذر تغيير مكان عمل المهام. يُرجى المحاولة مجددًا.</string>
+    <string name="settingsProjectsCopiesLine">تعمل المهام في</string>
     <string name="settingsProjectsCostAmount">حد تكلفة المشروع بالدولارات المقدّرة</string>
     <string name="settingsProjectsCostDescription">الدولارات المقدّرة لكل مهمة وكل أجزائها. اتبع حد التطبيق في الذكاء، أو حدّد مبلغًا، أو اختر بلا حد.</string>
     <string name="settingsProjectsCostFollow">اتباع التطبيق</string>

@@ -18,6 +18,7 @@ import { slotSchema } from "../modelSlots";
 import { switchOptionsSchema } from "../modelSwitch";
 import { messageFilesSchema, messagePicturesSchema, picturesFit } from "../pictureSets";
 import {
+  copiesFolderViewSchema,
   folderOfferSchema,
   projectAccountChoicesSchema,
   projectsFolderViewSchema,
@@ -460,5 +461,21 @@ export const talkChannels = {
     reach: "views",
     request: z.tuple([z.string().min(1).max(4096).nullable()]),
     response: projectsFolderViewSchema,
+  },
+  // Where new tasks' working copies go (Settings -> Projects). Null puts it
+  // back to the app's own folder; copies already made never move.
+  "inf:copies:folder": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: copiesFolderViewSchema,
+  },
+  "inf:copies:folder:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(4096).nullable()]),
+    response: copiesFolderViewSchema,
   },
 } as const satisfies Record<string, ChannelDeclaration>;

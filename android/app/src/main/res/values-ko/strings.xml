@@ -4291,6 +4291,7 @@
     <string name="panelChangeVoiceModel">음성 모델</string>
     <string name="panelChangeWindowSize">글자 크기</string>
     <string name="panelChangeWindowWash">창 색조</string>
+    <string name="panelChangeWorkingCopiesFolder">작업 사본 폴더</string>
     <string name="panelCollapse">%1$s 접기</string>
     <string name="panelCommandGone">해당 패널이 지금 여기에 없어요</string>
     <string name="panelCommandHidden">%1$s 패널이 숨겨져 있어요</string>
@@ -9201,6 +9202,10 @@
     <string name="settingsProjectsCareNone">없음</string>
     <string name="settingsProjectsCarePersonal">여기서는 어떤 관문도 거치지 않아요.</string>
     <string name="settingsProjectsChangesLabel">변경</string>
+    <string name="settingsProjectsCopiesDone">새 작업은 이제 %1$s에서 진행됨</string>
+    <string name="settingsProjectsCopiesDoneDefault">새 작업은 다시 기본 폴더에서 진행됨</string>
+    <string name="settingsProjectsCopiesFailed">작업 사본 위치를 바꾸지 못했어요. 다시 시도하세요.</string>
+    <string name="settingsProjectsCopiesLine">작업 사본 위치</string>
     <string name="settingsProjectsCostAmount">프로젝트 비용 한도(예상 달러)</string>
     <string name="settingsProjectsCostDescription">각 작업과 그 모든 부분에 드는 예상 비용(달러)이에요. 지능에 있는 앱의 한도를 따르거나, 금액을 정하거나, 한도 없음을 고르세요.</string>
     <string name="settingsProjectsCostFollow">앱 설정 따르기</string>

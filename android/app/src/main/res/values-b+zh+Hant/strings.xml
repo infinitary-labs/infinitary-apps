@@ -4291,6 +4291,7 @@
     <string name="panelChangeVoiceModel">語音模型</string>
     <string name="panelChangeWindowSize">文字大小</string>
     <string name="panelChangeWindowWash">視窗底色</string>
+    <string name="panelChangeWorkingCopiesFolder">工作副本資料夾</string>
     <string name="panelCollapse">收合 %1$s</string>
     <string name="panelCommandGone">它的面板目前不在這裡</string>
     <string name="panelCommandHidden">「%1$s」面板已隱藏</string>
@@ -9201,6 +9202,10 @@
     <string name="settingsProjectsCareNone">無</string>
     <string name="settingsProjectsCarePersonal">這裡的內容不經過任何關卡。</string>
     <string name="settingsProjectsChangesLabel">變更</string>
+    <string name="settingsProjectsCopiesDone">新任務現在在 %1$s 中工作</string>
+    <string name="settingsProjectsCopiesDoneDefault">新任務恢復在預設資料夾中工作</string>
+    <string name="settingsProjectsCopiesFailed">無法變更任務工作副本的存放位置。請再試一次。</string>
+    <string name="settingsProjectsCopiesLine">任務的工作副本存放在</string>
     <string name="settingsProjectsCostAmount">專案費用上限（預估美元）</string>
     <string name="settingsProjectsCostDescription">每項任務及其所有部分的預估費用（美元）。可以跟隨「智慧等級」中的程式上限、設定金額，或選擇不設上限。</string>
     <string name="settingsProjectsCostFollow">跟隨程式</string>

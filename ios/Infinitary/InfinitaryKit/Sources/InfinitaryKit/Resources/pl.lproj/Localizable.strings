@@ -3862,6 +3862,7 @@
 "panelChangeVoiceModel" = "Model głosu";
 "panelChangeWindowSize" = "Rozmiar tekstu";
 "panelChangeWindowWash" = "Zabarwienie okna";
+"panelChangeWorkingCopiesFolder" = "Folder kopii roboczych";
 "panelCollapse" = "Zwiń panel %1$@";
 "panelCommandGone" = "Jego panelu teraz tu nie ma";
 "panelCommandHidden" = "Panel %1$@ jest ukryty";
@@ -8313,6 +8314,10 @@
 "settingsProjectsCareNone" = "brak";
 "settingsProjectsCarePersonal" = "Nic tutaj nie przechodzi przez bramkę.";
 "settingsProjectsChangesLabel" = "Zmiany";
+"settingsProjectsCopiesDone" = "Nowe zadania pracują teraz w %1$@";
+"settingsProjectsCopiesDoneDefault" = "Nowe zadania znów pracują w folderze domyślnym";
+"settingsProjectsCopiesFailed" = "Nie udało się zmienić miejsca pracy zadań. Spróbuj ponownie.";
+"settingsProjectsCopiesLine" = "Zadania pracują w";
 "settingsProjectsCostAmount" = "Limit kosztów projektu w szacunkowych dolarach";
 "settingsProjectsCostDescription" = "Szacunkowe dolary na każde zadanie i wszystkie jego części. Stosuj limit aplikacji z sekcji Inteligencja, ustaw kwotę lub wybierz brak limitu.";
 "settingsProjectsCostFollow" = "Jak w aplikacji";

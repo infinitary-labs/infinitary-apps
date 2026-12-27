@@ -4717,6 +4717,7 @@
     <string name="panelChangeVoiceModel">Model głosu</string>
     <string name="panelChangeWindowSize">Rozmiar tekstu</string>
     <string name="panelChangeWindowWash">Zabarwienie okna</string>
+    <string name="panelChangeWorkingCopiesFolder">Folder kopii roboczych</string>
     <string name="panelCollapse">Zwiń panel %1$s</string>
     <string name="panelCommandGone">Jego panelu teraz tu nie ma</string>
     <string name="panelCommandHidden">Panel %1$s jest ukryty</string>
@@ -10086,6 +10087,10 @@
     <string name="settingsProjectsCareNone">brak</string>
     <string name="settingsProjectsCarePersonal">Nic tutaj nie przechodzi przez bramkę.</string>
     <string name="settingsProjectsChangesLabel">Zmiany</string>
+    <string name="settingsProjectsCopiesDone">Nowe zadania pracują teraz w %1$s</string>
+    <string name="settingsProjectsCopiesDoneDefault">Nowe zadania znów pracują w folderze domyślnym</string>
+    <string name="settingsProjectsCopiesFailed">Nie udało się zmienić miejsca pracy zadań. Spróbuj ponownie.</string>
+    <string name="settingsProjectsCopiesLine">Zadania pracują w</string>
     <string name="settingsProjectsCostAmount">Limit kosztów projektu w szacunkowych dolarach</string>
     <string name="settingsProjectsCostDescription">Szacunkowe dolary na każde zadanie i wszystkie jego części. Stosuj limit aplikacji z sekcji Inteligencja, ustaw kwotę lub wybierz brak limitu.</string>
     <string name="settingsProjectsCostFollow">Jak w aplikacji</string>

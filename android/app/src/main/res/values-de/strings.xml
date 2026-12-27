@@ -4433,6 +4433,7 @@
     <string name="panelChangeVoiceModel">Sprachmodell</string>
     <string name="panelChangeWindowSize">Textgröße</string>
     <string name="panelChangeWindowWash">Fenstertönung</string>
+    <string name="panelChangeWorkingCopiesFolder">Ordner für Arbeitskopien</string>
     <string name="panelCollapse">%1$s einklappen</string>
     <string name="panelCommandGone">Sein Panel ist gerade nicht da</string>
     <string name="panelCommandHidden">Das Panel %1$s ist ausgeblendet</string>
@@ -9496,6 +9497,10 @@
     <string name="settingsProjectsCareNone">keine</string>
     <string name="settingsProjectsCarePersonal">Hier geht nichts durch eine Prüfstelle.</string>
     <string name="settingsProjectsChangesLabel">Änderungen</string>
+    <string name="settingsProjectsCopiesDone">Neue Aufgaben arbeiten jetzt in %1$s</string>
+    <string name="settingsProjectsCopiesDoneDefault">Neue Aufgaben arbeiten wieder im Standardordner</string>
+    <string name="settingsProjectsCopiesFailed">Der Ort, an dem Aufgaben arbeiten, konnte nicht geändert werden. Bitte versuch es erneut.</string>
+    <string name="settingsProjectsCopiesLine">Aufgaben arbeiten in</string>
     <string name="settingsProjectsCostAmount">Kostengrenze des Projekts in geschätzten Dollar</string>
     <string name="settingsProjectsCostDescription">Geschätzte Dollar für jede Aufgabe samt all ihren Teilen. Folge der Grenze der App unter Intelligenz, leg einen Betrag fest oder wähl keine Grenze.</string>
     <string name="settingsProjectsCostFollow">Wie die App</string>

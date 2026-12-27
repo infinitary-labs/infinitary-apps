@@ -17598,6 +17598,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       "Answering the app's spent-start card stays the captain's, by its buttons or their words"
     ],
     "projects-folder": true,
+    "working-copies-folder": true,
     "custom-connection-file": true,
     "project-batch-answer": true,
     "project-batch-control": true,

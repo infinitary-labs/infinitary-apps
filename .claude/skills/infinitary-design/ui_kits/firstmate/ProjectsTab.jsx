@@ -15,6 +15,7 @@ const plus=<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="c
 const chevron=<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>;
 const backChevron=<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>;
 const DEFAULT_FOLDER="~/Library/Application Support/infinitary/fleet";
+const DEFAULT_COPIES="~/Library/Application Support/infinitary/worktrees";
 const DELIVERY=[{value:"local-only",label:"local merge"},{value:"direct-pr",label:"pull requests"}];
 const CARE=[{value:"quick",label:"Quick"},{value:"standard",label:"Default"},{value:"reviewed",label:"Careful"}];
 const autonomyWords=(p)=>p.autonomy?"Merges on its own":"Asks first";
@@ -29,15 +30,15 @@ const rowWords=(p,folder)=>p.personal?["builds in place"]:[
 ].filter(Boolean);
 const REPOS=[{name:"octo/website",added:true},{name:"octo/notes",private:true},{name:"octo/design-site"}];
 
-// Projects folder (components/projects/ProjectsFolder): one line under Add project.
-function ProjectsFolderLine({folder,setFolder}){
-  const custom=folder!==DEFAULT_FOLDER;
+// Projects folder and working copies folder (components/projects/ProjectsFolder, WorkingCopiesFolder): one line each under Add project.
+function FolderLine({words,folder,setFolder,byDefault,picked,wraps=false}){
+  const custom=folder!==byDefault;
   return <div style={{display:"flex",alignItems:"center",gap:8,padding:"0 18px 14px",minWidth:0,fontSize:"var(--text-sm)"}}>
-    <span style={{color:"var(--fg-3)",whiteSpace:"nowrap"}}>New projects go in</span>
-    <span title={folder} style={{...mono,color:"var(--fg-2)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",minWidth:0}}>{folder}</span>
+    <span style={{color:"var(--fg-3)",whiteSpace:"nowrap"}}>{words}</span>
+    <span title={folder} style={{...mono,color:"var(--fg-2)",minWidth:0,...(wraps?{overflowWrap:"anywhere"}:{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"})}}>{folder}</span>
     {!custom&&<span style={{...mono}}>default</span>}
-    <Button variant="ghost" size="sm" onClick={()=>setFolder("~/code")}>Choose folder</Button>
-    {custom&&<Button variant="ghost" size="sm" onClick={()=>setFolder(DEFAULT_FOLDER)}>Use default</Button>}
+    <Button variant="ghost" size="sm" onClick={()=>setFolder(picked)}>Choose folder</Button>
+    {custom&&<Button variant="ghost" size="sm" onClick={()=>setFolder(byDefault)}>Use default</Button>}
   </div>;
 }
 
@@ -197,6 +198,7 @@ function ProjectsTab(){
   // GitHub is signed in, in Integrations, so Add project lists its repositories.
   const signedIn=true;
   const [folder,setFolder]=React.useState(DEFAULT_FOLDER);
+  const [copies,setCopies]=React.useState(DEFAULT_COPIES);
   const [projects,setProjects]=React.useState([
     {id:"website",key:"WEB",name:"website",path:`${DEFAULT_FOLDER}/website`,setup:"cloned",lives:"on GitHub",delivery:"direct-pr",autonomy:false,rigor:"standard"},
     {id:"api",key:"API",name:"api",path:"~/code/api",setup:"linked",delivery:"local-only",autonomy:true,rigor:"quick"},
@@ -221,7 +223,8 @@ function ProjectsTab(){
     <div style={{...box,overflow:"hidden"}}>
       {projects.map(p=><ProjectLine key={p.id} project={p} folder={folder} onOpen={()=>setOpenId(p.id)}/>)}
       <AddProjectRow folder={folder} signedIn={signedIn} onAdd={add}/>
-      <ProjectsFolderLine folder={folder} setFolder={setFolder}/>
+      <FolderLine words="New projects go in" folder={folder} setFolder={setFolder} byDefault={DEFAULT_FOLDER} picked="~/code"/>
+      <FolderLine wraps words="Tasks work in" folder={copies} setFolder={setCopies} byDefault={DEFAULT_COPIES} picked="~/worktrees"/>
     </div>
   </div>;
 }

@@ -4575,6 +4575,7 @@
     <string name="panelChangeVoiceModel">Modelo de voz</string>
     <string name="panelChangeWindowSize">Tamanho do texto</string>
     <string name="panelChangeWindowWash">Véu da janela</string>
+    <string name="panelChangeWorkingCopiesFolder">A pasta de cópias de trabalho</string>
     <string name="panelCollapse">Recolher %1$s</string>
     <string name="panelCommandGone">O painel dele não está aqui agora</string>
     <string name="panelCommandHidden">O painel %1$s está oculto</string>
@@ -9791,6 +9792,10 @@
     <string name="settingsProjectsCareNone">nenhum</string>
     <string name="settingsProjectsCarePersonal">Nada aqui passa por uma etapa de controle.</string>
     <string name="settingsProjectsChangesLabel">Alterações</string>
+    <string name="settingsProjectsCopiesDone">As novas tarefas agora trabalham em %1$s</string>
+    <string name="settingsProjectsCopiesDoneDefault">As novas tarefas voltaram a trabalhar na pasta padrão</string>
+    <string name="settingsProjectsCopiesFailed">Não foi possível mudar onde as tarefas trabalham. Tente novamente.</string>
+    <string name="settingsProjectsCopiesLine">As tarefas trabalham em</string>
     <string name="settingsProjectsCostAmount">Limite de custo do projeto em dólares estimados</string>
     <string name="settingsProjectsCostDescription">Dólares estimados para cada tarefa e todas as suas partes. Siga o limite do app em Inteligência, defina um valor ou escolha sem limite.</string>
     <string name="settingsProjectsCostFollow">Seguir o app</string>

@@ -664,6 +664,8 @@ describe("ipc contract", () => {
       "inf:conversation:take-back",
       "inf:conversation:thread",
       "inf:converse",
+      "inf:copies:folder",
+      "inf:copies:folder:set",
       "inf:crew:counts",
       "inf:decisions:key:remove",
       "inf:decisions:key:set",

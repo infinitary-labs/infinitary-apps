@@ -3862,6 +3862,7 @@
 "panelChangeVoiceModel" = "語音模型";
 "panelChangeWindowSize" = "文字大小";
 "panelChangeWindowWash" = "視窗底色";
+"panelChangeWorkingCopiesFolder" = "工作副本資料夾";
 "panelCollapse" = "收合 %1$@";
 "panelCommandGone" = "它的面板目前不在這裡";
 "panelCommandHidden" = "「%1$@」面板已隱藏";
@@ -8313,6 +8314,10 @@
 "settingsProjectsCareNone" = "無";
 "settingsProjectsCarePersonal" = "這裡的內容不經過任何關卡。";
 "settingsProjectsChangesLabel" = "變更";
+"settingsProjectsCopiesDone" = "新任務現在在 %1$@ 中工作";
+"settingsProjectsCopiesDoneDefault" = "新任務恢復在預設資料夾中工作";
+"settingsProjectsCopiesFailed" = "無法變更任務工作副本的存放位置。請再試一次。";
+"settingsProjectsCopiesLine" = "任務的工作副本存放在";
 "settingsProjectsCostAmount" = "專案費用上限（預估美元）";
 "settingsProjectsCostDescription" = "每項任務及其所有部分的預估費用（美元）。可以跟隨「智慧等級」中的程式上限、設定金額，或選擇不設上限。";
 "settingsProjectsCostFollow" = "跟隨程式";

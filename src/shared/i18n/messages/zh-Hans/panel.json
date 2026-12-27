@@ -82,6 +82,7 @@
   "panelChangeVoiceModel": "语音模型",
   "panelChangeWindowSize": "文字大小",
   "panelChangeWindowWash": "窗口底色",
+  "panelChangeWorkingCopiesFolder": "工作副本文件夹",
   "panelCollapse": "收起 {title}",
   "panelCommandGone": "它的面板现在不在这里",
   "panelCommandHidden": "{title} 面板已隐藏",

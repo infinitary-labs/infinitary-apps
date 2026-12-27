@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import type { RepoPolicyPatch, RepoView } from "@shared/repos";
+import type { CopiesFolderView, RepoPolicyPatch, RepoView } from "@shared/repos";
 import type { ProjectView } from "@shared/tasks";
 import type { KeyboardEvent } from "react";
 import { useEffect, useRef, useState } from "react";
@@ -501,7 +501,17 @@ export function ProjectsTab() {
           repos={repos}
           first={listed && repos.every((repo) => repo.kind === "personal")}
           onAdded={added}
-          foot={<ProjectsFolderLine folder={folder} />}
+          foot={
+            <>
+              <FolderLine
+                setting="projects-folder"
+                words={m.settingsProjectsFolderLine()}
+                folder={folder}
+                choose={(path) => window.infinitary.repos.setFolder(path)}
+              />
+              <WorkingCopiesFolderLine />
+            </>
+          }
         />
       </div>
     </div>
@@ -631,14 +641,27 @@ function ProjectLine({
 }
 
 /**
- * Where new projects go (design skill `components/projects/ProjectsFolder`):
- * one line under Add project naming the folder Firstmate clones into and
- * starts new projects in, picked with the system's folder picker. Choosing
- * writes nothing until the core accepts the folder; a refusal is shown under
- * the line and the line reads the saved folder again. Projects already set
- * up never move.
+ * Where new projects go, or where tasks work (design skill
+ * `components/projects/ProjectsFolder` and `WorkingCopiesFolder`): one line
+ * under Add project naming a folder, picked with the system's folder picker.
+ * Choosing writes nothing until the core accepts the folder; a refusal is
+ * shown under the line and the line reads the saved folder again. Projects
+ * already set up and working copies already made never move.
  */
-function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsFolder> }) {
+function FolderLine<View extends CopiesFolderView>({
+  setting,
+  words,
+  folder,
+  choose: write,
+  wraps = false,
+}: {
+  setting: "projects-folder" | "working-copies-folder";
+  words: string;
+  folder: ReturnType<typeof useSettingSave<View>>;
+  choose: (path: string | null) => Promise<View>;
+  /** A long path takes more lines instead of being cut to one. */
+  wraps?: boolean;
+}) {
   const { save } = folder;
   const [choosing, setChoosing] = useState(false);
   const [pickError, setPickError] = useState<string | null>(null);
@@ -651,7 +674,7 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
   const saveTyped = () => {
     const path = typed?.trim();
     if (!path) return;
-    void save(() => window.infinitary.repos.setFolder(path)).then((saved) => {
+    void save(() => write(path)).then((saved) => {
       if (saved) setTyped(null);
     });
   };
@@ -664,9 +687,9 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
     setChoosing(true);
     setPickError(null);
     void window.infinitary.app
-      .chooseFolder(folder.value?.path)
+      .chooseFolder(folder.value?.path || undefined)
       .then(
-        (picked) => (picked ? save(() => window.infinitary.repos.setFolder(picked)) : false),
+        (picked) => (picked ? save(() => write(picked)) : false),
         () => setPickError(m.settingsProjectsFolderPickerFailed()),
       )
       .finally(() => setChoosing(false));
@@ -674,15 +697,12 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
 
   const useDefault = () => {
     setPickError(null);
-    void save(() => window.infinitary.repos.setFolder(null));
+    void save(() => write(null));
   };
 
   const busy = choosing || folder.saving;
   return (
-    <div
-      data-setting="projects-folder"
-      style={{ marginTop: "var(--space-3)", fontSize: "var(--text-sm)" }}
-    >
+    <div data-setting={setting} style={{ marginTop: "var(--space-3)", fontSize: "var(--text-sm)" }}>
       {there && typed !== null ? (
         <form
           style={{ display: "flex", gap: "var(--space-2)" }}
@@ -708,22 +728,20 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
         </form>
       ) : (
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", minWidth: 0 }}>
-          <span style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>
-            {m.settingsProjectsFolderLine()}
-          </span>
+          <span style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>{words}</span>
           {folder.value && (
             <>
               <span
-                data-projects-folder-path
+                {...{ [`data-${setting}-path`]: true }}
                 {...pathCut}
                 style={{
                   minWidth: 0,
                   fontFamily: "var(--font-mono)",
                   fontSize: "var(--text-xs)",
                   color: "var(--fg-2)",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap",
+                  ...(wraps
+                    ? { overflowWrap: "anywhere" }
+                    : { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }),
                 }}
               >
                 {folder.value.path}
@@ -754,8 +772,26 @@ function ProjectsFolderLine({ folder }: { folder: ReturnType<typeof useProjectsF
           )}
         </div>
       )}
-      <SettingError error={pickError ?? folder.error} />
+      <SettingError error={pickError ?? folder.error ?? folder.value?.problem ?? null} />
     </div>
+  );
+}
+
+/** Where tasks work: the folder new working copies go in, read once Add project is open. */
+function WorkingCopiesFolderLine() {
+  const folder = useSettingSave(() => window.infinitary.repos.copiesFolder());
+  const { refresh } = folder;
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+  return (
+    <FolderLine
+      setting="working-copies-folder"
+      words={m.settingsProjectsCopiesLine()}
+      folder={folder}
+      choose={(path) => window.infinitary.repos.setCopiesFolder(path)}
+      wraps
+    />
   );
 }
 

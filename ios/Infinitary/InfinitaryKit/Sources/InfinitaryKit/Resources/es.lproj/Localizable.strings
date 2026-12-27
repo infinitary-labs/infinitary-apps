@@ -3862,6 +3862,7 @@
 "panelChangeVoiceModel" = "Modelo de voz";
 "panelChangeWindowSize" = "Tamaño del texto";
 "panelChangeWindowWash" = "Velo de la ventana";
+"panelChangeWorkingCopiesFolder" = "La carpeta de copias de trabajo";
 "panelCollapse" = "Contraer %1$@";
 "panelCommandGone" = "Su panel no está aquí ahora";
 "panelCommandHidden" = "El panel %1$@ está oculto";
@@ -8313,6 +8314,10 @@
 "settingsProjectsCareNone" = "ninguno";
 "settingsProjectsCarePersonal" = "Aquí nada pasa por un control.";
 "settingsProjectsChangesLabel" = "Cambios";
+"settingsProjectsCopiesDone" = "Las tareas nuevas ahora trabajan en %1$@";
+"settingsProjectsCopiesDoneDefault" = "Las tareas nuevas vuelven a trabajar en la carpeta predeterminada";
+"settingsProjectsCopiesFailed" = "No se pudo cambiar dónde trabajan las tareas. Inténtalo de nuevo.";
+"settingsProjectsCopiesLine" = "Las tareas trabajan en";
 "settingsProjectsCostAmount" = "Límite de costo del proyecto en dólares estimados";
 "settingsProjectsCostDescription" = "Dólares estimados para cada tarea y todas sus partes. Sigue el límite de la app en Inteligencia, establece un importe o elige sin límite.";
 "settingsProjectsCostFollow" = "Seguir la app";

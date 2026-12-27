@@ -3,6 +3,7 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  readFileSync,
   readlinkSync,
   realpathSync,
   writeFileSync,
@@ -17,7 +18,12 @@ import { cardBody } from "./frames";
 import { startGitHubStub } from "./githubStub";
 import { gitCloneHome } from "./homeFixtures";
 import { type LaunchedApp, launchApp } from "./launch";
-import { type MockProviderServer, startMockProvider } from "./mockProvider";
+import {
+  DISCARD_PROMPT_MARKER,
+  type MockProviderServer,
+  SPAWN_PROMPT_MARKER,
+  startMockProvider,
+} from "./mockProvider";
 import {
   addedProjects,
   addFromSetupCard,
@@ -25,21 +31,25 @@ import {
   openProject,
   projectLine,
   projectRowWords,
+  taskWorktrees,
 } from "./projects";
 import { promptInput } from "./prompt";
+import { startedLine, taskKey } from "./rails";
 import {
   CLONE_REPO_PROMPT_MARKER,
   INIT_REPO_PROMPT_MARKER,
   projectSetup,
 } from "./scenarios/projectSetup";
 import { assertReadableSettingsFeedback, assertSettingsFits, settingRow } from "./settings";
+import { pressKey } from "./windowKeys";
 
 /**
  * Where new projects go (Settings -> Projects, docs/fleet.md): the person
  * picks a folder with the system's folder picker, Firstmate clones and
  * starts new projects there - each still indexed in the fleet root by a
  * link - and the choice survives a restart. Projects already set up never
- * move, and a folder the app cannot use is refused beside the row.
+ * move, and a folder the app cannot use is refused beside the row. The line
+ * under it does the same for the folder tasks work in.
  *
  * The picker is the system's own sheet, so the test answers it in the main
  * process and records where each call opened.
@@ -239,6 +249,94 @@ test("a cancelled pick changes nothing, and a folder the app cannot use is refus
     await page.screenshot({ path: test.info().outputPath("projects-folder-refused.png") });
   } finally {
     await launched.close();
+  }
+});
+
+test("tasks work in the folder chosen in Settings, beside another tool's worktree that stays", async () => {
+  const homeDir = scratchDir("infinitary-home-");
+  const mockProvider = await startMockProvider({ scenarios: [projectSetup] });
+  const chosen = realpathSync(scratchDir("infinitary-copies-"));
+  // Another tool already keeps a worktree of the same project in the folder, where a task's copy also goes.
+  const repo = realpathSync(initGitRepo());
+  const name = basename(repo);
+  const other = join(chosen, name, "other-tool");
+  execFileSync("git", ["-C", repo, "worktree", "add", "-b", "other-tool", other], {
+    stdio: "pipe",
+  });
+  writeFileSync(join(other, "notes.txt"), "mine\n");
+  const otherLines = () => taskWorktrees(repo).filter((line) => line.includes(other));
+  let launched: LaunchedApp | undefined;
+  try {
+    launched = await launchApp({ homeDir, reuseMockProvider: mockProvider });
+    const { app, page, userDataDir } = launched;
+    const own = join(userDataDir, "worktrees");
+    await page.evaluate((path) => window.infinitary.repos.setup({ kind: "adopt", path }), repo);
+
+    // 1. A folder the app cannot use is refused under the line, which keeps the default.
+    const projectsRow = await openProjectsSettings(page);
+    const row = settingRow(page, "working-copies-folder");
+    const path = row.locator("[data-working-copies-folder-path]");
+    await expect(path).toHaveText(own);
+    await expect(row.getByText("default", { exact: true })).toBeVisible();
+    await answerFolderPicker(app, repo);
+    await row.getByRole("button", { name: "Choose folder" }).click();
+    await assertReadableSettingsFeedback(
+      row.getByRole("alert"),
+      "Choose a folder outside your projects.",
+    );
+    await expect(path).toHaveText(own);
+    await page.screenshot({ path: test.info().outputPath("working-copies-folder-refused.png") });
+
+    // 2. The next line's button follows the projects folder's, and the keyboard alone chooses.
+    await answerFolderPicker(app, chosen);
+    await pressKey(projectsRow.getByRole("button", { name: "Choose folder" }), "Tab");
+    await expect(row.getByRole("button", { name: "Choose folder" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(path).toHaveText(chosen);
+    await expect(row.getByRole("alert")).toHaveCount(0);
+    await expect(row.getByRole("button", { name: "Use default" })).toBeVisible();
+    expect(await pickerOpenedAt(app)).toEqual([own, own]);
+    await assertSettingsFits(page);
+    await page.screenshot({ path: test.info().outputPath("working-copies-folder-chosen.png") });
+    await page.keyboard.press("Escape");
+
+    // 3. A task's copy goes in the folder, under its project, and leaves with the task.
+    await ask(page, `${SPAWN_PROMPT_MARKER} chart the harbor in ${name}`);
+    const title = `chart the harbor in ${name}`;
+    await expect(startedLine(page, await taskKey(page, title))).toBeVisible({ timeout: 30_000 });
+    const taskId = await page.evaluate(
+      async (title) =>
+        (await window.infinitary.tasks.board()).tasks.find((task) => task.title === title)?.id ??
+        "",
+      title,
+    );
+    expect(taskId).not.toBe("");
+    const copy = join(chosen, name, taskId);
+    await expect.poll(() => existsSync(join(copy, ".git")), { timeout: 15_000 }).toBe(true);
+    expect(taskWorktrees(repo).filter((line) => line.startsWith(copy))).toHaveLength(1);
+    expect(existsSync(join(own, taskId))).toBe(false);
+    await waitForFirstmateIdle(page, 20_000);
+    await ask(page, `${DISCARD_PROMPT_MARKER}${title}`);
+    await expect.poll(() => existsSync(copy), { timeout: 15_000 }).toBe(false);
+    await expect
+      .poll(() => taskWorktrees(repo).filter((line) => line.includes(taskId)), { timeout: 15_000 })
+      .toEqual([]);
+
+    // 4. A restart reads the same folder, and the other tool's worktree is as it was.
+    await waitForFirstmateIdle(page, 20_000);
+    await launched.close();
+    launched = await launchApp({ userDataDir, homeDir, reuseMockProvider: mockProvider });
+    await openProjectsSettings(launched.page);
+    await expect(
+      settingRow(launched.page, "working-copies-folder").locator(
+        "[data-working-copies-folder-path]",
+      ),
+    ).toHaveText(chosen);
+    expect(readFileSync(join(other, "notes.txt"), "utf8")).toBe("mine\n");
+    expect(otherLines()).toHaveLength(1);
+  } finally {
+    await launched?.close();
+    await mockProvider.close();
   }
 });
 

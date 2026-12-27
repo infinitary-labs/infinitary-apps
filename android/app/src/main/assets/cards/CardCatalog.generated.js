@@ -130320,6 +130320,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Window wash`;
   }
+  function panelChangeWorkingCopiesFolder() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مجلد نسخ العمل`;
+      case "cs":
+        return `Složka pracovních kopií`;
+      case "de":
+        return `Ordner für Arbeitskopien`;
+      case "es":
+        return `La carpeta de copias de trabajo`;
+      case "fr":
+        return `Le dossier des copies de travail`;
+      case "ja":
+        return `作業コピーのフォルダ`;
+      case "ko":
+        return `작업 사본 폴더`;
+      case "pl":
+        return `Folder kopii roboczych`;
+      case "pt-BR":
+        return `A pasta de cópias de trabalho`;
+      case "ru":
+        return `Папка рабочих копий`;
+      case "vi":
+        return `Thư mục bản sao làm việc`;
+      case "zh-Hans":
+        return `工作副本文件夹`;
+      case "zh-Hant":
+        return `工作副本資料夾`;
+      case "en-XA":
+        return `[Ţĥé ŵöŕķîñĝ çöþîéš ƒöļðéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The working copies folder‬`;
+    }
+    return `The working copies folder`;
+  }
   function panelCollapse(input) {
     const title = input.title;
     switch (currentLanguage()) {
@@ -276772,6 +276807,147 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Changes`;
   }
+  function settingsProjectsCopiesDone(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل المهام الجديدة الآن في ${path}`;
+      case "cs":
+        return `Nové úkoly teď pracují v ${path}`;
+      case "de":
+        return `Neue Aufgaben arbeiten jetzt in ${path}`;
+      case "es":
+        return `Las tareas nuevas ahora trabajan en ${path}`;
+      case "fr":
+        return `Les nouvelles tâches travaillent maintenant dans ${path}`;
+      case "ja":
+        return `新しいタスクは ${path} で作業します`;
+      case "ko":
+        return `새 작업은 이제 ${path}에서 진행됨`;
+      case "pl":
+        return `Nowe zadania pracują teraz w ${path}`;
+      case "pt-BR":
+        return `As novas tarefas agora trabalham em ${path}`;
+      case "ru":
+        return `Новые задачи теперь выполняются в ${path}`;
+      case "vi":
+        return `Các tác vụ mới giờ làm việc trong ${path}`;
+      case "zh-Hans":
+        return `新任务现在在 ${path} 中工作`;
+      case "zh-Hant":
+        return `新任務現在在 ${path} 中工作`;
+      case "en-XA":
+        return `[Ñéŵ ţášķš ñöŵ ŵöŕķ îñ ${path} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮New tasks now work in ‬${path}`;
+    }
+    return `New tasks now work in ${path}`;
+  }
+  function settingsProjectsCopiesDoneDefault() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `عادت المهام الجديدة إلى العمل في المجلد الافتراضي`;
+      case "cs":
+        return `Nové úkoly opět pracují ve výchozí složce`;
+      case "de":
+        return `Neue Aufgaben arbeiten wieder im Standardordner`;
+      case "es":
+        return `Las tareas nuevas vuelven a trabajar en la carpeta predeterminada`;
+      case "fr":
+        return `Les nouvelles tâches travaillent de nouveau dans le dossier par défaut`;
+      case "ja":
+        return `新しいタスクは既定のフォルダでの作業に戻りました`;
+      case "ko":
+        return `새 작업은 다시 기본 폴더에서 진행됨`;
+      case "pl":
+        return `Nowe zadania znów pracują w folderze domyślnym`;
+      case "pt-BR":
+        return `As novas tarefas voltaram a trabalhar na pasta padrão`;
+      case "ru":
+        return `Новые задачи снова выполняются в папке по умолчанию`;
+      case "vi":
+        return `Các tác vụ mới lại làm việc trong thư mục mặc định`;
+      case "zh-Hans":
+        return `新任务恢复在默认文件夹中工作`;
+      case "zh-Hant":
+        return `新任務恢復在預設資料夾中工作`;
+      case "en-XA":
+        return `[Ñéŵ ţášķš ŵöŕķ îñ ţĥé ðéƒáûļţ ƒöļðéŕ áĝáîñ ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮New tasks work in the default folder again‬`;
+    }
+    return `New tasks work in the default folder again`;
+  }
+  function settingsProjectsCopiesFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذر تغيير مكان عمل المهام. يُرجى المحاولة مجددًا.`;
+      case "cs":
+        return `Nepodařilo se změnit, kde úkoly pracují. Zkuste to znovu.`;
+      case "de":
+        return `Der Ort, an dem Aufgaben arbeiten, konnte nicht geändert werden. Bitte versuch es erneut.`;
+      case "es":
+        return `No se pudo cambiar dónde trabajan las tareas. Inténtalo de nuevo.`;
+      case "fr":
+        return `Impossible de changer l’endroit où travaillent les tâches. Veuillez réessayer.`;
+      case "ja":
+        return `タスクの作業場所を変更できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `작업 사본 위치를 바꾸지 못했어요. 다시 시도하세요.`;
+      case "pl":
+        return `Nie udało się zmienić miejsca pracy zadań. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `Não foi possível mudar onde as tarefas trabalham. Tente novamente.`;
+      case "ru":
+        return `Не удалось изменить, где выполняются задачи. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không thể thay đổi nơi các tác vụ làm việc. Vui lòng thử lại.`;
+      case "zh-Hans":
+        return `无法更改任务工作副本的存放位置。请重试。`;
+      case "zh-Hant":
+        return `無法變更任務工作副本的存放位置。請再試一次。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ çĥáñĝé ŵĥéŕé ţášķš ŵöŕķ. Þļéášé ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not change where tasks work. Please try again.‬`;
+    }
+    return `Could not change where tasks work. Please try again.`;
+  }
+  function settingsProjectsCopiesLine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعمل المهام في`;
+      case "cs":
+        return `Úkoly pracují v`;
+      case "de":
+        return `Aufgaben arbeiten in`;
+      case "es":
+        return `Las tareas trabajan en`;
+      case "fr":
+        return `Les tâches travaillent dans`;
+      case "ja":
+        return `タスクの作業場所`;
+      case "ko":
+        return `작업 사본 위치`;
+      case "pl":
+        return `Zadania pracują w`;
+      case "pt-BR":
+        return `As tarefas trabalham em`;
+      case "ru":
+        return `Задачи выполняются в`;
+      case "vi":
+        return `Các tác vụ làm việc trong`;
+      case "zh-Hans":
+        return `任务的工作副本存放在`;
+      case "zh-Hant":
+        return `任務的工作副本存放在`;
+      case "en-XA":
+        return `[Ţášķš ŵöŕķ îñ ~~~~~]`;
+      case "ar-XB":
+        return `‮Tasks work in‬`;
+    }
+    return `Tasks work in`;
+  }
   function settingsProjectsCostAmount() {
     switch (currentLanguage()) {
       case "ar":
@@ -366620,6 +366796,7 @@ var PhoneCardCatalog = (function(exports) {
     panelChangeVoiceModel,
     panelChangeWindowSize,
     panelChangeWindowWash,
+    panelChangeWorkingCopiesFolder,
     panelCollapse,
     panelCommandGone,
     panelCommandHidden,
@@ -370406,6 +370583,10 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsCareNone,
     settingsProjectsCarePersonal,
     settingsProjectsChangesLabel,
+    settingsProjectsCopiesDone,
+    settingsProjectsCopiesDoneDefault,
+    settingsProjectsCopiesFailed,
+    settingsProjectsCopiesLine,
     settingsProjectsCostAmount,
     settingsProjectsCostDescription,
     settingsProjectsCostFollow,
@@ -376084,6 +376265,7 @@ var PhoneCardCatalog = (function(exports) {
     "panelChangeVoiceModel": [],
     "panelChangeWindowSize": [],
     "panelChangeWindowWash": [],
+    "panelChangeWorkingCopiesFolder": [],
     "panelCollapse": ["title"],
     "panelCommandGone": [],
     "panelCommandHidden": ["title"],
@@ -379870,6 +380052,10 @@ var PhoneCardCatalog = (function(exports) {
     "settingsProjectsCareNone": [],
     "settingsProjectsCarePersonal": [],
     "settingsProjectsChangesLabel": [],
+    "settingsProjectsCopiesDone": ["path"],
+    "settingsProjectsCopiesDoneDefault": [],
+    "settingsProjectsCopiesFailed": [],
+    "settingsProjectsCopiesLine": [],
     "settingsProjectsCostAmount": [],
     "settingsProjectsCostDescription": [],
     "settingsProjectsCostFollow": [],
@@ -385553,6 +385739,7 @@ var PhoneCardCatalog = (function(exports) {
     panelChangeVoiceModel,
     panelChangeWindowSize,
     panelChangeWindowWash,
+    panelChangeWorkingCopiesFolder,
     panelCollapse,
     panelCommandGone,
     panelCommandHidden,
@@ -389339,6 +389526,10 @@ var PhoneCardCatalog = (function(exports) {
     settingsProjectsCareNone,
     settingsProjectsCarePersonal,
     settingsProjectsChangesLabel,
+    settingsProjectsCopiesDone,
+    settingsProjectsCopiesDoneDefault,
+    settingsProjectsCopiesFailed,
+    settingsProjectsCopiesLine,
     settingsProjectsCostAmount,
     settingsProjectsCostDescription,
     settingsProjectsCostFollow,

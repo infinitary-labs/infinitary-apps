@@ -282,6 +282,9 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       folder: () => invoke("inf:repos:folder"),
       setFolder: (path) =>
         readableRequest("inf:repos:folder:set", () => invoke("inf:repos:folder:set", path)),
+      copiesFolder: () => invoke("inf:copies:folder"),
+      setCopiesFolder: (path) =>
+        readableRequest("inf:copies:folder:set", () => invoke("inf:copies:folder:set", path)),
     },
     keyboard: {
       onCommand: (listener) => subscribe("inf:keyboard:command", listener),

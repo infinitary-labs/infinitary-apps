@@ -6,7 +6,7 @@ A project of several names itself in the UI font, followed by its task key and h
 A project of one names itself in mono, as its repository is named.
 No line opens in place.
 Pressing a line, or Enter or Space on it, opens its page with focus on Back.
-One Add project button stays at the foot of the list box and opens the choices and the projects folder's line in place (`AddProject.prompt.md`, `ProjectsFolder.prompt.md`).
+One Add project button stays at the foot of the list box and opens the choices, the projects folder's line and the working copies folder's in place (`AddProject.prompt.md`, `ProjectsFolder.prompt.md`, `WorkingCopiesFolder.prompt.md`).
 
 **The page, top to bottom.**
 The settings follow the project's name at once.

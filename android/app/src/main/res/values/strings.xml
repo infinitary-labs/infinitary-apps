@@ -4433,6 +4433,7 @@
     <string name="panelChangeVoiceModel">Voice model</string>
     <string name="panelChangeWindowSize">Text size</string>
     <string name="panelChangeWindowWash">Window wash</string>
+    <string name="panelChangeWorkingCopiesFolder">The working copies folder</string>
     <string name="panelCollapse">Collapse %1$s</string>
     <string name="panelCommandGone">Its panel is not here now</string>
     <string name="panelCommandHidden">The %1$s panel is hidden</string>
@@ -9496,6 +9497,10 @@
     <string name="settingsProjectsCareNone">none</string>
     <string name="settingsProjectsCarePersonal">Nothing here passes through a gate.</string>
     <string name="settingsProjectsChangesLabel">Changes</string>
+    <string name="settingsProjectsCopiesDone">New tasks now work in %1$s</string>
+    <string name="settingsProjectsCopiesDoneDefault">New tasks work in the default folder again</string>
+    <string name="settingsProjectsCopiesFailed">Could not change where tasks work. Please try again.</string>
+    <string name="settingsProjectsCopiesLine">Tasks work in</string>
     <string name="settingsProjectsCostAmount">Project cost limit in estimated dollars</string>
     <string name="settingsProjectsCostDescription">Estimated dollars for each task and all its parts. Follow the app’s limit in Intelligence, set an amount, or choose no limit.</string>
     <string name="settingsProjectsCostFollow">Follow app</string>

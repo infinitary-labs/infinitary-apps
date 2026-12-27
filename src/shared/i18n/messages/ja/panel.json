@@ -82,6 +82,7 @@
   "panelChangeVoiceModel": "音声モデル",
   "panelChangeWindowSize": "文字サイズ",
   "panelChangeWindowWash": "ウインドウの色合い",
+  "panelChangeWorkingCopiesFolder": "作業コピーのフォルダ",
   "panelCollapse": "{title} を折りたたむ",
   "panelCommandGone": "そのパネルは今ここにありません",
   "panelCommandHidden": "{title} パネルは非表示です",

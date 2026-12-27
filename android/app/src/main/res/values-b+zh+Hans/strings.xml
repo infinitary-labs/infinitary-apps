@@ -4291,6 +4291,7 @@
     <string name="panelChangeVoiceModel">语音模型</string>
     <string name="panelChangeWindowSize">文字大小</string>
     <string name="panelChangeWindowWash">窗口底色</string>
+    <string name="panelChangeWorkingCopiesFolder">工作副本文件夹</string>
     <string name="panelCollapse">收起 %1$s</string>
     <string name="panelCommandGone">它的面板现在不在这里</string>
     <string name="panelCommandHidden">%1$s 面板已隐藏</string>
@@ -9201,6 +9202,10 @@
     <string name="settingsProjectsCareNone">无</string>
     <string name="settingsProjectsCarePersonal">这里的内容不经过任何把关。</string>
     <string name="settingsProjectsChangesLabel">变更</string>
+    <string name="settingsProjectsCopiesDone">新任务现在在 %1$s 中工作</string>
+    <string name="settingsProjectsCopiesDoneDefault">新任务恢复在默认文件夹中工作</string>
+    <string name="settingsProjectsCopiesFailed">无法更改任务工作副本的存放位置。请重试。</string>
+    <string name="settingsProjectsCopiesLine">任务的工作副本存放在</string>
     <string name="settingsProjectsCostAmount">项目费用上限（预估美元）</string>
     <string name="settingsProjectsCostDescription">每个任务及其所有部分的预估费用（美元）。可跟随“智能”中的应用上限、设定金额，或选择不设上限。</string>
     <string name="settingsProjectsCostFollow">跟随应用</string>

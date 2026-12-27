@@ -159,6 +159,7 @@ import type {
   RemoteLoginUpdateOptions,
 } from "./remoteLogin";
 import type {
+  CopiesFolderView,
   FolderOffer,
   ProjectAccountRef,
   ProjectsFolderView,
@@ -497,6 +498,10 @@ export type FirstmateApi = SignInsApi & {
     folder: () => Promise<ProjectsFolderView>;
     /** A folder the person chose, or null for the default; refused with a readable reason. */
     setFolder: (path: string | null) => Promise<ProjectsFolderView>;
+    /** Where new tasks' working copies go. */
+    copiesFolder: () => Promise<CopiesFolderView>;
+    /** A folder the person chose, or null for the default; refused with a readable reason. */
+    setCopiesFolder: (path: string | null) => Promise<CopiesFolderView>;
   };
   /** The window's keys (docs/keyboard.md). */
   keyboard: {

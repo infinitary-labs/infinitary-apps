@@ -419,6 +419,7 @@ describe("the core, driven with no Electron in the process", () => {
       "account-disconnect",
       "custom-connection-file",
       "projects-folder",
+      "working-copies-folder",
       "panel-retry",
       "private-site-remove",
       "secret-end-read",
@@ -516,6 +517,20 @@ describe("the core, driven with no Electron in the process", () => {
       value: { path: null },
       evidence: "restore default",
     });
+    // The working copies folder answers the same way, its own refusal reaching the window and the tool alike.
+    const ownCopies = await core.dispatch("inf:copies:folder", []);
+    expect(ownCopies.custom).toBe(false);
+    const chooseCopies = (path: string | null, evidence: string) =>
+      change.run({ action: "working-copies-folder", value: { path }, evidence });
+    const copiesRefusal = m.projectsCopiesMissing({ path: missing });
+    await expect(core.dispatch("inf:copies:folder:set", [missing])).rejects.toThrow(copiesRefusal);
+    expect((await chooseCopies(missing, "make copies here")).text).toBe(copiesRefusal);
+    expect(await core.dispatch("inf:copies:folder", [])).toEqual(ownCopies);
+    const copies = scratchDir("catalog-copies-");
+    await chooseCopies(copies, "make copies here");
+    expect(await core.dispatch("inf:copies:folder", [])).toEqual({ path: copies, custom: true });
+    await chooseCopies(null, "restore default");
+    expect(await core.dispatch("inf:copies:folder", [])).toEqual(ownCopies);
     const appearance = await core.dispatch("inf:settings:appearance:get", []);
     await change.run({ action: "window-wash", value: { strength: 42 }, evidence: "wash 42" });
     expect(await core.dispatch("inf:settings:appearance:get", [])).toEqual({

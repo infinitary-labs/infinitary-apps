@@ -4717,6 +4717,7 @@
     <string name="panelChangeVoiceModel">Hlasový model</string>
     <string name="panelChangeWindowSize">Velikost textu</string>
     <string name="panelChangeWindowWash">Tónování okna</string>
+    <string name="panelChangeWorkingCopiesFolder">Složka pracovních kopií</string>
     <string name="panelCollapse">Sbalit panel %1$s</string>
     <string name="panelCommandGone">Jeho panel tu teď není</string>
     <string name="panelCommandHidden">Panel %1$s je skrytý</string>
@@ -10086,6 +10087,10 @@
     <string name="settingsProjectsCareNone">žádná</string>
     <string name="settingsProjectsCarePersonal">Nic tu neprochází bránou.</string>
     <string name="settingsProjectsChangesLabel">Změny</string>
+    <string name="settingsProjectsCopiesDone">Nové úkoly teď pracují v %1$s</string>
+    <string name="settingsProjectsCopiesDoneDefault">Nové úkoly opět pracují ve výchozí složce</string>
+    <string name="settingsProjectsCopiesFailed">Nepodařilo se změnit, kde úkoly pracují. Zkuste to znovu.</string>
+    <string name="settingsProjectsCopiesLine">Úkoly pracují v</string>
     <string name="settingsProjectsCostAmount">Limit nákladů projektu v odhadovaných dolarech</string>
     <string name="settingsProjectsCostDescription">Odhad v dolarech za každý úkol se všemi jeho částmi. Použijte limit aplikace z Inteligence, zadejte částku, nebo zvolte „Bez limitu“.</string>
     <string name="settingsProjectsCostFollow">Podle aplikace</string>

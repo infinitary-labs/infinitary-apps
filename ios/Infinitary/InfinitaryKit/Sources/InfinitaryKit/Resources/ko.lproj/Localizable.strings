@@ -3862,6 +3862,7 @@
 "panelChangeVoiceModel" = "음성 모델";
 "panelChangeWindowSize" = "글자 크기";
 "panelChangeWindowWash" = "창 색조";
+"panelChangeWorkingCopiesFolder" = "작업 사본 폴더";
 "panelCollapse" = "%1$@ 접기";
 "panelCommandGone" = "해당 패널이 지금 여기에 없어요";
 "panelCommandHidden" = "%1$@ 패널이 숨겨져 있어요";
@@ -8315,6 +8316,10 @@
 "settingsProjectsCareNone" = "없음";
 "settingsProjectsCarePersonal" = "여기서는 어떤 관문도 거치지 않아요.";
 "settingsProjectsChangesLabel" = "변경";
+"settingsProjectsCopiesDone" = "새 작업은 이제 %1$@에서 진행됨";
+"settingsProjectsCopiesDoneDefault" = "새 작업은 다시 기본 폴더에서 진행됨";
+"settingsProjectsCopiesFailed" = "작업 사본 위치를 바꾸지 못했어요. 다시 시도하세요.";
+"settingsProjectsCopiesLine" = "작업 사본 위치";
 "settingsProjectsCostAmount" = "프로젝트 비용 한도(예상 달러)";
 "settingsProjectsCostDescription" = "각 작업과 그 모든 부분에 드는 예상 비용(달러)이에요. 지능에 있는 앱의 한도를 따르거나, 금액을 정하거나, 한도 없음을 고르세요.";
 "settingsProjectsCostFollow" = "앱 설정 따르기";

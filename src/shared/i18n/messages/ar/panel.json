@@ -82,6 +82,7 @@
   "panelChangeVoiceModel": "نموذج الصوت",
   "panelChangeWindowSize": "حجم النص",
   "panelChangeWindowWash": "تلوين النافذة",
+  "panelChangeWorkingCopiesFolder": "مجلد نسخ العمل",
   "panelCollapse": "طي {title}",
   "panelCommandGone": "لوحتها غير موجودة الآن",
   "panelCommandHidden": "لوحة {title} مخفية",

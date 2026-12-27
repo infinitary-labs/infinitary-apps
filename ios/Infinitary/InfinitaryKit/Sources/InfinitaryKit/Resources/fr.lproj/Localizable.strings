@@ -3862,6 +3862,7 @@
 "panelChangeVoiceModel" = "Modèle vocal";
 "panelChangeWindowSize" = "Taille du texte";
 "panelChangeWindowWash" = "Voile de la fenêtre";
+"panelChangeWorkingCopiesFolder" = "Le dossier des copies de travail";
 "panelCollapse" = "Replier %1$@";
 "panelCommandGone" = "Son panneau n’est pas là pour l’instant";
 "panelCommandHidden" = "Le panneau %1$@ est masqué";
@@ -8313,6 +8314,10 @@
 "settingsProjectsCareNone" = "aucun";
 "settingsProjectsCarePersonal" = "Rien ici ne passe par un contrôle.";
 "settingsProjectsChangesLabel" = "Modifications";
+"settingsProjectsCopiesDone" = "Les nouvelles tâches travaillent maintenant dans %1$@";
+"settingsProjectsCopiesDoneDefault" = "Les nouvelles tâches travaillent de nouveau dans le dossier par défaut";
+"settingsProjectsCopiesFailed" = "Impossible de changer l’endroit où travaillent les tâches. Veuillez réessayer.";
+"settingsProjectsCopiesLine" = "Les tâches travaillent dans";
 "settingsProjectsCostAmount" = "Plafond de coût du projet en dollars estimés";
 "settingsProjectsCostDescription" = "Dollars estimés pour chaque tâche et toutes ses parties. Suivez le plafond de l’app dans Intelligence, fixez un montant ou choisissez aucun plafond.";
 "settingsProjectsCostFollow" = "Suivre l’app";

@@ -82,6 +82,7 @@
   "panelChangeVoiceModel": "Modelo de voz",
   "panelChangeWindowSize": "Tamaño del texto",
   "panelChangeWindowWash": "Velo de la ventana",
+  "panelChangeWorkingCopiesFolder": "La carpeta de copias de trabajo",
   "panelCollapse": "Contraer {title}",
   "panelCommandGone": "Su panel no está aquí ahora",
   "panelCommandHidden": "El panel {title} está oculto",

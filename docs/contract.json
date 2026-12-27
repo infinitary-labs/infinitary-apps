@@ -19594,6 +19594,75 @@
         ]
       }
     },
+    "inf:copies:folder": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "custom": {
+            "type": "boolean"
+          },
+          "problem": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "custom"
+        ]
+      }
+    },
+    "inf:copies:folder:set": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "custom": {
+            "type": "boolean"
+          },
+          "problem": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "custom"
+        ]
+      }
+    },
     "inf:computers:presence": {
       "effect": "read",
       "reach": "views",
@@ -172342,6 +172411,7 @@
                       "account-prefer",
                       "account-use-on",
                       "projects-folder",
+                      "working-copies-folder",
                       "custom-connection-file",
                       "project-batch-answer",
                       "project-batch-control",
@@ -173059,6 +173129,7 @@
                       "account-prefer",
                       "account-use-on",
                       "projects-folder",
+                      "working-copies-folder",
                       "custom-connection-file",
                       "project-batch-answer",
                       "project-batch-control",
@@ -173992,6 +174063,7 @@
                       "account-prefer",
                       "account-use-on",
                       "projects-folder",
+                      "working-copies-folder",
                       "custom-connection-file",
                       "project-batch-answer",
                       "project-batch-control",
@@ -210963,6 +211035,7 @@
                       "account-prefer",
                       "account-use-on",
                       "projects-folder",
+                      "working-copies-folder",
                       "custom-connection-file",
                       "project-batch-answer",
                       "project-batch-control",
@@ -211680,6 +211753,7 @@
                       "account-prefer",
                       "account-use-on",
                       "projects-folder",
+                      "working-copies-folder",
                       "custom-connection-file",
                       "project-batch-answer",
                       "project-batch-control",
@@ -212473,6 +212547,7 @@
                       "account-prefer",
                       "account-use-on",
                       "projects-folder",
+                      "working-copies-folder",
                       "custom-connection-file",
                       "project-batch-answer",
                       "project-batch-control",

@@ -42,6 +42,8 @@ export function inspectScreen(root: Element, authored: ReadonlySet<string> = new
       "[data-revision-link]",
       // A key chord reads the same in every language.
       "[data-keyboard-call-mute-key]",
+      // A folder's path is the computer's own.
+      "[data-working-copies-folder-path]",
     ].join(","),
   )) {
     const walker = doc.createTreeWalker(node, NodeFilter.SHOW_TEXT);

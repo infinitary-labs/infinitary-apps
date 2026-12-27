@@ -82,6 +82,7 @@
   "panelChangeVoiceModel": "Hlasový model",
   "panelChangeWindowSize": "Velikost textu",
   "panelChangeWindowWash": "Tónování okna",
+  "panelChangeWorkingCopiesFolder": "Složka pracovních kopií",
   "panelCollapse": "Sbalit panel {title}",
   "panelCommandGone": "Jeho panel tu teď není",
   "panelCommandHidden": "Panel {title} je skrytý",

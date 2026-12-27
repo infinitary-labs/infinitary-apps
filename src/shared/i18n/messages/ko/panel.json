@@ -82,6 +82,7 @@
   "panelChangeVoiceModel": "음성 모델",
   "panelChangeWindowSize": "글자 크기",
   "panelChangeWindowWash": "창 색조",
+  "panelChangeWorkingCopiesFolder": "작업 사본 폴더",
   "panelCollapse": "{title} 접기",
   "panelCommandGone": "해당 패널이 지금 여기에 없어요",
   "panelCommandHidden": "{title} 패널이 숨겨져 있어요",

@@ -4575,6 +4575,7 @@
     <string name="panelChangeVoiceModel">Modèle vocal</string>
     <string name="panelChangeWindowSize">Taille du texte</string>
     <string name="panelChangeWindowWash">Voile de la fenêtre</string>
+    <string name="panelChangeWorkingCopiesFolder">Le dossier des copies de travail</string>
     <string name="panelCollapse">Replier %1$s</string>
     <string name="panelCommandGone">Son panneau n’est pas là pour l’instant</string>
     <string name="panelCommandHidden">Le panneau %1$s est masqué</string>
@@ -9791,6 +9792,10 @@
     <string name="settingsProjectsCareNone">aucun</string>
     <string name="settingsProjectsCarePersonal">Rien ici ne passe par un contrôle.</string>
     <string name="settingsProjectsChangesLabel">Modifications</string>
+    <string name="settingsProjectsCopiesDone">Les nouvelles tâches travaillent maintenant dans %1$s</string>
+    <string name="settingsProjectsCopiesDoneDefault">Les nouvelles tâches travaillent de nouveau dans le dossier par défaut</string>
+    <string name="settingsProjectsCopiesFailed">Impossible de changer l’endroit où travaillent les tâches. Veuillez réessayer.</string>
+    <string name="settingsProjectsCopiesLine">Les tâches travaillent dans</string>
     <string name="settingsProjectsCostAmount">Plafond de coût du projet en dollars estimés</string>
     <string name="settingsProjectsCostDescription">Dollars estimés pour chaque tâche et toutes ses parties. Suivez le plafond de l’app dans Intelligence, fixez un montant ou choisissez aucun plafond.</string>
     <string name="settingsProjectsCostFollow">Suivre l’app</string>

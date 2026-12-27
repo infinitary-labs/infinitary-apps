@@ -82,6 +82,7 @@
   "panelChangeVoiceModel": "Voice model",
   "panelChangeWindowSize": "Text size",
   "panelChangeWindowWash": "Window wash",
+  "panelChangeWorkingCopiesFolder": "The working copies folder",
   "panelCollapse": "Collapse {title}",
   "panelCommandGone": "Its panel is not here now",
   "panelCommandHidden": "The {title} panel is hidden",

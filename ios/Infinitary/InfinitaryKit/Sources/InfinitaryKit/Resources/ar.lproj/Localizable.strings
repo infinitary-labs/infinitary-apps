@@ -3862,6 +3862,7 @@
 "panelChangeVoiceModel" = "نموذج الصوت";
 "panelChangeWindowSize" = "حجم النص";
 "panelChangeWindowWash" = "تلوين النافذة";
+"panelChangeWorkingCopiesFolder" = "مجلد نسخ العمل";
 "panelCollapse" = "طي %1$@";
 "panelCommandGone" = "لوحتها غير موجودة الآن";
 "panelCommandHidden" = "لوحة %1$@ مخفية";
@@ -8313,6 +8314,10 @@
 "settingsProjectsCareNone" = "لا شيء";
 "settingsProjectsCarePersonal" = "لا شيء هنا يمر عبر بوابة.";
 "settingsProjectsChangesLabel" = "التغييرات";
+"settingsProjectsCopiesDone" = "تعمل المهام الجديدة الآن في %1$@";
+"settingsProjectsCopiesDoneDefault" = "عادت المهام الجديدة إلى العمل في المجلد الافتراضي";
+"settingsProjectsCopiesFailed" = "تعذر تغيير مكان عمل المهام. يُرجى المحاولة مجددًا.";
+"settingsProjectsCopiesLine" = "تعمل المهام في";
 "settingsProjectsCostAmount" = "حد تكلفة المشروع بالدولارات المقدّرة";
 "settingsProjectsCostDescription" = "الدولارات المقدّرة لكل مهمة وكل أجزائها. اتبع حد التطبيق في الذكاء، أو حدّد مبلغًا، أو اختر بلا حد.";
 "settingsProjectsCostFollow" = "اتباع التطبيق";

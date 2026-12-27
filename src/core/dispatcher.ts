@@ -610,6 +610,11 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
 
     "inf:repos:folder:set": (path) => services.repos.setProjectsFolder(path),
 
+    // Where new working copies go: refused folders throw their reason too.
+    "inf:copies:folder": () => services.copyPlaces.view(),
+
+    "inf:copies:folder:set": (path) => services.copyPlaces.choose(path),
+
     "inf:computers:resources": (...demand) => services.computerResourceFeed.readAs(demand[0]),
     "inf:computers:presence": () => computerPresenceOf(services.computers.list()),
     "inf:computers:directions": () => services.computerDirections(),

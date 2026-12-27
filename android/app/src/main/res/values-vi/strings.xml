@@ -4291,6 +4291,7 @@
     <string name="panelChangeVoiceModel">Mô hình giọng nói</string>
     <string name="panelChangeWindowSize">Cỡ chữ</string>
     <string name="panelChangeWindowWash">Lớp phủ cửa sổ</string>
+    <string name="panelChangeWorkingCopiesFolder">Thư mục bản sao làm việc</string>
     <string name="panelCollapse">Thu gọn %1$s</string>
     <string name="panelCommandGone">Bảng của lệnh này hiện không có ở đây</string>
     <string name="panelCommandHidden">Bảng %1$s đang bị ẩn</string>
@@ -9201,6 +9202,10 @@
     <string name="settingsProjectsCareNone">không có</string>
     <string name="settingsProjectsCarePersonal">Công việc ở đây không đi qua cổng kiểm duyệt nào.</string>
     <string name="settingsProjectsChangesLabel">Thay đổi</string>
+    <string name="settingsProjectsCopiesDone">Các tác vụ mới giờ làm việc trong %1$s</string>
+    <string name="settingsProjectsCopiesDoneDefault">Các tác vụ mới lại làm việc trong thư mục mặc định</string>
+    <string name="settingsProjectsCopiesFailed">Không thể thay đổi nơi các tác vụ làm việc. Vui lòng thử lại.</string>
+    <string name="settingsProjectsCopiesLine">Các tác vụ làm việc trong</string>
     <string name="settingsProjectsCostAmount">Giới hạn chi phí dự án tính bằng đô la ước tính</string>
     <string name="settingsProjectsCostDescription">Số đô la ước tính cho mỗi tác vụ cùng toàn bộ các phần của nó. Làm theo giới hạn của ứng dụng trong mục Trí tuệ, đặt một mức riêng, hoặc chọn không giới hạn.</string>
     <string name="settingsProjectsCostFollow">Theo ứng dụng</string>

@@ -4003,6 +4003,7 @@ panelChangeUsageUnit
 panelChangeVoiceModel		
 panelChangeWindowSize		
 panelChangeWindowWash		
+panelChangeWorkingCopiesFolder		
 panelCollapse	title	
 panelCommandGone		
 panelCommandHidden	title	
@@ -8607,6 +8608,10 @@ settingsProjectsCare
 settingsProjectsCareNone		
 settingsProjectsCarePersonal		
 settingsProjectsChangesLabel		
+settingsProjectsCopiesDone	path	
+settingsProjectsCopiesDoneDefault		
+settingsProjectsCopiesFailed		
+settingsProjectsCopiesLine		
 settingsProjectsCostAmount		
 settingsProjectsCostDescription		
 settingsProjectsCostFollow		

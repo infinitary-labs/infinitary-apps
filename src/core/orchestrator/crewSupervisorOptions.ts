@@ -847,6 +847,12 @@ export type CrewSupervisorOptions = {
     input: import("@shared/changePresentation").OpenChangeInput,
   ) => Promise<string>;
   /**
+   * The merge card's Request review menu: the crewmate's suggestions kept
+   * after the host checks each can approve, what the menu lists, and the
+   * press (docs/forge.md, "Asking for a review from the merge card").
+   */
+  reviewMenu?: Pick<import("./reviewMenu").ReviewMenu, "actions" | "told" | "view" | "request">;
+  /**
    * show_merge_card's steps up to the card (INF-3717 piece 2): the story
    * prepared, pushed, proved, opened and published, or the first step
    * someone else supplies. The card itself goes up through the crewmate's

@@ -851,6 +851,22 @@ export class SettleFacts {
         ),
       );
     }
+    // The captain asked for review from the card's Request review menu, and
+    // the host reads no review holding the pull request: the strip still says
+    // who was asked. A review fact the host reads names them itself above.
+    const menu = factsDelivery?.reviewMenu;
+    if (!draft && !approval && menu?.requested && menu.number === factsDelivery?.prNumber) {
+      state(
+        "approval",
+        "idle",
+        saidMark(said("settleApprovalLabel")),
+        saidMark(
+          said("mergeReviewStrip", {
+            who: menu.requested.logins.map((login) => `@${login}`).join(", "),
+          }),
+        ),
+      );
+    }
     // The captain's standing override (docs/delivery-rigor.md, "The
     // holds"): what his words passed, with his words and how long on rest.
     // One for an earlier version passes nothing now, so it shows nothing.

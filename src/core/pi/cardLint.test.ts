@@ -893,6 +893,25 @@ describe("lintCrewmateCard", () => {
     ).toMatch(/carries a host effect, which only the app's own cards may/);
   });
 
+  // The captain's approved plan reserves the Request review menu to the host (INA-86 part 1).
+  it("refuses an author's own Request review action, but not the host's marked one, which counts as no choice", () => {
+    const menu = {
+      id: "request-review",
+      label: "Request review",
+      effect: { kind: "host", op: "request-review", arg: "7" },
+    } as unknown as EmittedCard["actions"][number];
+    const choices: EmittedCard["actions"] = [
+      { id: "yes", label: "Yes", default: true },
+      { id: "no", label: "No" },
+    ];
+    expect(lintCrewmateCard(decision({ actions: [...choices, menu] }))).toMatch(
+      /carries a host effect/,
+    );
+    expect(
+      lintCrewmateCard(decision({ actions: [...choices, { ...menu, menu: "review" }] })),
+    ).toBeUndefined();
+  });
+
   describe("the completion outline (contract v4.37)", () => {
     const section = (heading: string) =>
       `<h3>${heading}</h3><p>Task-specific content.</p>${heading === "Before" || heading === "After" ? PICTURE : ""}`;

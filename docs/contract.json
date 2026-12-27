@@ -43383,6 +43383,7 @@
                               "secrets-bring",
                               "change-setting",
                               "answer-run-card",
+                              "request-review",
                               "run-terminal-step"
                             ]
                           },
@@ -43407,6 +43408,10 @@
                       "standard",
                       "reviewed"
                     ]
+                  },
+                  "menu": {
+                    "type": "string",
+                    "const": "review"
                   },
                   "confirmDiscard": {
                     "type": "boolean",
@@ -44534,6 +44539,145 @@
         }
       }
     },
+    "inf:cards:review-menu": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "type": "boolean"
+          },
+          "from": {
+            "type": "string",
+            "enum": [
+              "crew",
+              "host"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "login": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "why": {
+                  "type": "string"
+                },
+                "asked": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "login",
+                "asked"
+              ]
+            }
+          },
+          "head": {
+            "type": "string"
+          },
+          "offerId": {
+            "type": "string"
+          },
+          "refusal": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "draft",
+          "from",
+          "items"
+        ]
+      }
+    },
+    "inf:cards:request-review": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "type": "object",
+            "properties": {
+              "cardId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "logins": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "head": {
+                "type": "string",
+                "minLength": 1
+              },
+              "draft": {
+                "type": "boolean"
+              },
+              "offerId": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "cardId",
+              "logins",
+              "head",
+              "draft"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "items": false,
+        "minItems": 1,
+        "maxItems": 1
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "requested": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "ready": {
+            "type": "boolean"
+          },
+          "uncertain": {
+            "type": "boolean"
+          },
+          "refusal": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "requested"
+        ]
+      }
+    },
     "inf:cards:minimize": {
       "effect": "change",
       "reach": "views",
@@ -45543,6 +45687,7 @@
                                 "secrets-bring",
                                 "change-setting",
                                 "answer-run-card",
+                                "request-review",
                                 "run-terminal-step"
                               ]
                             },
@@ -45567,6 +45712,10 @@
                         "standard",
                         "reviewed"
                       ]
+                    },
+                    "menu": {
+                      "type": "string",
+                      "const": "review"
                     },
                     "confirmDiscard": {
                       "type": "boolean",
@@ -46584,6 +46733,10 @@
                         "standard",
                         "reviewed"
                       ]
+                    },
+                    "menu": {
+                      "type": "string",
+                      "const": "review"
                     },
                     "confirmDiscard": {
                       "type": "boolean",
@@ -52833,6 +52986,7 @@
                                   "secrets-bring",
                                   "change-setting",
                                   "answer-run-card",
+                                  "request-review",
                                   "run-terminal-step"
                                 ]
                               },
@@ -52857,6 +53011,10 @@
                           "standard",
                           "reviewed"
                         ]
+                      },
+                      "menu": {
+                        "type": "string",
+                        "const": "review"
                       },
                       "confirmDiscard": {
                         "type": "boolean",
@@ -53898,6 +54056,10 @@
                         "standard",
                         "reviewed"
                       ]
+                    },
+                    "menu": {
+                      "type": "string",
+                      "const": "review"
                     },
                     "confirmDiscard": {
                       "type": "boolean",
@@ -56173,6 +56335,10 @@
                     "standard",
                     "reviewed"
                   ]
+                },
+                "menu": {
+                  "type": "string",
+                  "const": "review"
                 },
                 "confirmDiscard": {
                   "type": "boolean",
@@ -184070,6 +184236,7 @@
                                     "secrets-bring",
                                     "change-setting",
                                     "answer-run-card",
+                                    "request-review",
                                     "run-terminal-step"
                                   ]
                                 },
@@ -190414,6 +190581,30 @@
                       },
                       "sinceSeen": {
                         "type": "string"
+                      },
+                      "reviewers": {
+                        "maxItems": 5,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "login": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            },
+                            "why": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 160
+                            }
+                          },
+                          "required": [
+                            "login",
+                            "why"
+                          ],
+                          "additionalProperties": false
+                        }
                       }
                     },
                     "required": [
@@ -209389,6 +209580,7 @@
                               "secrets-bring",
                               "change-setting",
                               "answer-run-card",
+                              "request-review",
                               "run-terminal-step"
                             ]
                           },
@@ -209413,6 +209605,10 @@
                       "standard",
                       "reviewed"
                     ]
+                  },
+                  "menu": {
+                    "type": "string",
+                    "const": "review"
                   },
                   "confirmDiscard": {
                     "type": "boolean",

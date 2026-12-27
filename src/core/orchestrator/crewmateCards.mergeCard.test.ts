@@ -86,6 +86,122 @@ describe("show_merge_card's card steps (INF-3717 piece 2)", () => {
     });
   });
 
+  // The captain's "dropdown as one of the buttons ... suggest who is most likely to be fitting" (INA-86 part 1).
+  it("puts the Request review menu before Merge and tells the crewmate who the host dropped", async () => {
+    const menu = { id: "request-review", label: "Request review" } as const;
+    const at = await ready("green", false, {
+      reviewMenu: {
+        actions: () => [
+          { ...menu, menu: "review", effect: { kind: "host", op: "request-review", arg: "7" } },
+        ],
+        told: async () => ["@alice opened this pull request and cannot review it."],
+        view: async () => ({ draft: true, from: "crew", items: [] }),
+        request: async () => ({ requested: [] }),
+      },
+    });
+    const answer = await at.call({
+      id: "merge-meter",
+      reviewers: [{ login: "alice", why: "wrote it" }],
+    });
+    await tick();
+    expect(answer).toContain("@alice opened this pull request and cannot review it.");
+    const card = at.cards().find((entry) => entry.title === "The meter reads true") as Card;
+    const at1 = card.actions.findIndex((action) => action.id === "request-review");
+    expect(at1).toBeGreaterThanOrEqual(0);
+    expect(card.actions.findIndex((action) => action.effect?.kind === "merge")).toBeGreaterThan(
+      at1,
+    );
+  });
+
+  // INA-89: the press is consent for the exact offer and version the menu was read at.
+  it("sends a Request review press only for the displayed offer and its version", async () => {
+    const request = vi.fn(async () => ({ requested: ["bob"] }));
+    const at = await ready("green", false, {
+      reviewMenu: {
+        actions: () => [
+          {
+            id: "request-review",
+            label: "Request review",
+            menu: "review",
+            effect: { kind: "host", op: "request-review", arg: "7" },
+          },
+        ],
+        told: async () => [],
+        view: async () => ({ draft: false, from: "crew", items: [], head: HEAD }),
+        request,
+      },
+    });
+    await at.call({ id: "merge-meter" });
+    await endTurn(at.crewmate, at.taskId);
+    const card = at.cards().find((entry) => entry.title === "The meter reads true") as Card;
+    const view = await at.supervisor.cardActions.reviewMenuView(card.id);
+    expect(view.offerId).toBe(card.offerId);
+    const press = { cardId: card.id, logins: ["bob"], head: HEAD, draft: false };
+    const other = await at.supervisor.cardActions.requestReview({
+      ...press,
+      offerId: "older-offer",
+    });
+    expect(other.refusal).toContain("behind its pull request");
+    const moved = await at.supervisor.cardActions.requestReview({
+      ...press,
+      head: "9".repeat(40),
+      offerId: card.offerId,
+    });
+    expect(moved.refusal).toContain("behind its pull request");
+    expect(request).not.toHaveBeenCalled();
+    const sent = await at.supervisor.cardActions.requestReview({ ...press, offerId: card.offerId });
+    expect(sent.requested).toEqual(["bob"]);
+  });
+
+  // INA-89: a second press while the first is on the host would ask twice, so the task takes one at a time.
+  it("serializes Request review presses of one task: a press made while another is on the host is refused as busy", async () => {
+    let release: (value: { requested: string[] }) => void = () => {};
+    const request = vi.fn(
+      () =>
+        new Promise<{ requested: string[] }>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const at = await ready("green", false, {
+      reviewMenu: {
+        actions: () => [
+          {
+            id: "request-review",
+            label: "Request review",
+            menu: "review",
+            effect: { kind: "host", op: "request-review", arg: "7" },
+          },
+        ],
+        told: async () => [],
+        view: async () => ({ draft: false, from: "crew", items: [], head: HEAD }),
+        request,
+      },
+    });
+    await at.call({ id: "merge-meter" });
+    await endTurn(at.crewmate, at.taskId);
+    const card = at.cards().find((entry) => entry.title === "The meter reads true") as Card;
+    const press = {
+      cardId: card.id,
+      logins: ["bob"],
+      head: HEAD,
+      draft: false,
+      offerId: card.offerId,
+    };
+    const first = at.supervisor.cardActions.requestReview(press);
+    await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(1));
+    const second = await at.supervisor.cardActions.requestReview(press);
+    expect(second.requested).toEqual([]);
+    expect(second.refusal).toContain("already on its way");
+    expect(request).toHaveBeenCalledTimes(1);
+    release({ requested: ["bob"] });
+    expect((await first).requested).toEqual(["bob"]);
+    // Once the first has answered the task takes another press.
+    const third = at.supervisor.cardActions.requestReview(press);
+    await vi.waitFor(() => expect(request).toHaveBeenCalledTimes(2));
+    release({ requested: ["bob"] });
+    await third;
+  });
+
   it("stops at the checks while they run, recording no refused card", async () => {
     const at = await ready("pending");
     const answer = await at.call({ id: "merge-meter" });

@@ -20,6 +20,7 @@ import {
 } from "@shared/hostOps";
 import { saidSchema, wordedLine } from "@shared/i18n/said";
 import { withoutPlanStepsPanel } from "@shared/planStepsInBody";
+import { REQUEST_REVIEW_OP } from "@shared/reviewMenu";
 import { secretKeepFields } from "@shared/secrets";
 import { PHONE_TAILSCALE_CHANGE } from "@shared/tailscale";
 import { PACKAGE_KEPT_COPY_CHANGE } from "@shared/workUpdate";
@@ -305,10 +306,15 @@ export function pastCardFor(
     const { quietMerge: _unshown, ...ending } = asSent.ending;
     asSent = { ...asSent, ending };
   }
-  const record =
+  const planned =
     typeof asSent.body === "string" && !listsChange(changes, PLAN_STEPS_IN_BODY)
       ? { ...asSent, body: withoutPlanStepsPanel(asSent.body) }
       : asSent;
+  // A past card's actions lost their effects but kept the menu marker, which an older view cannot read.
+  const record =
+    "ending" in planned && !listsChange(changes, REQUEST_REVIEW_MENU)
+      ? { ...planned, actions: withoutReviewMenu(planned.actions) }
+      : planned;
   const carried =
     readsCarried && record.carried && typeof record.carried === "object"
       ? (record.carried as Record<string, unknown>)
@@ -757,16 +763,30 @@ function appearanceFor(appearance: unknown, unread: readonly string[]): unknown 
 
 export const FSEVENTSD_RESOURCE_READING = contractChange("fseventsd-resource-reading");
 export const FSEVENTSD_AUTO_RESTART = contractChange("fseventsd-auto-restart");
+/** The merge card's Request review menu (`request-review-menu.md`). */
+export const REQUEST_REVIEW_MENU = contractChange("request-review-menu");
 
 function withoutFseventsdAction<T>(actions: T, ops: readonly string[]): T {
   if (!Array.isArray(actions)) return actions;
-  return actions.filter((action) => !ops.includes(action?.effect?.op)) as T;
+  return actions.filter(
+    (action) =>
+      !ops.includes(action?.effect?.op) &&
+      !(ops.includes(REQUEST_REVIEW_OP) && action?.menu === "review"),
+  ) as T;
+}
+
+/** A card's actions without the Request review menu, whether or not an effect still stands on it. */
+function withoutReviewMenu(actions: unknown): unknown {
+  return withoutFseventsdAction(actions, [REQUEST_REVIEW_OP]);
 }
 
 function unreadFseventsdOps(reads: CardReads): string[] {
+  const menu = reads.requestReview ? [] : [REQUEST_REVIEW_OP];
   if (!reads.fseventsd)
-    return [FSEVENTSD_RESTART_OP, FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP];
-  return reads.fseventsdAutomatic ? [] : [FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP];
+    return [FSEVENTSD_RESTART_OP, FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP, ...menu];
+  return reads.fseventsdAutomatic
+    ? menu
+    : [FSEVENTSD_AUTO_RESTART_OP, FSEVENTSD_AUTO_OFF_OP, ...menu];
 }
 
 /** Which added card fields a view's card decoder reads. */
@@ -804,6 +824,8 @@ export type CardReads = {
   fseventsd?: boolean;
   /** Whether the view reads the automatic restart's op (`fseventsd-auto-restart.md`). */
   fseventsdAutomatic?: boolean;
+  /** Whether the view draws the merge card's Request review menu (`request-review-menu.md`). */
+  requestReview?: boolean;
   /** Whether the view reads `kind: "replied"` and `cardId` on `Card.asked` (`CARD_ASKED_REPLIED`). */
   askedReplied?: boolean;
   modelEffort?: boolean;
@@ -897,6 +919,7 @@ function readsEveryCardField(reads: CardReads): boolean {
     reads.planSteps === true &&
     reads.fseventsd === true &&
     reads.fseventsdAutomatic === true &&
+    reads.requestReview === true &&
     reads.askedReplied === true &&
     reads.modelEffort === true &&
     reads.appNote === true

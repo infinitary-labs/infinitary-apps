@@ -41,7 +41,10 @@ export const PUSHED = "732a709e5b1c48d2a9f03e6c7d1b84a2f5e90c13";
 export async function ready(
   checks: "green" | "pending" | "red" = "green",
   onGitHub = false,
-  extras: Pick<SetupExtras, "mergeDecision" | "copiesOf" | "mergePullRequest" | "mergeReview"> = {},
+  extras: Pick<
+    SetupExtras,
+    "mergeDecision" | "copiesOf" | "mergePullRequest" | "mergeReview" | "reviewMenu"
+  > = {},
 ) {
   const crewmate = fakeCrewmate();
   let story: ChangePresentation | undefined;

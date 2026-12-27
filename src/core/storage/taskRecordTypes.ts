@@ -605,6 +605,12 @@ export type TaskDelivery = {
     attempt?: { offer: string; confirmed: boolean };
   };
   /**
+   * The crewmate's ranked reviewer suggestions for the merge card's Request
+   * review menu, for pull request `number`, and the one press that asked for
+   * review from it (docs/forge.md, "Asking for a review from the merge card").
+   */
+  reviewMenu?: import("@shared/reviewMenu").KeptReviewMenu;
+  /**
    * Where the comment reading of the task's pull request stands
    * (docs/forge.md, "Comments on a pull request"): what it last read, so a
    * restart never wakes the crewmate about a comment twice.

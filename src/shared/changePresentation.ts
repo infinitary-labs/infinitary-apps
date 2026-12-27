@@ -22,6 +22,7 @@ import {
   presentationDestinationSchema,
 } from "./presentationDestination";
 import { newRequiredActionsSchema, requiredActionsSchema } from "./requiredActions";
+import { reviewerSuggestionsSchema } from "./reviewMenu";
 import { NO_MEDIA_REFUSAL } from "./storyRefusal";
 
 /** INF-132: one explicit story, not a scraper for arbitrary card HTML. */
@@ -479,6 +480,12 @@ export const mergeCardRequestSchema = z.object({
   asksFirst: z.string().optional(),
   /** What changed since the captain saw an earlier merge card (`since_seen`). */
   sinceSeen: z.string().optional(),
+  /**
+   * Who fits this pull request best, ranked, each with one line on why: the
+   * merge card's Request review menu lists them once the host has checked
+   * each can approve (docs/forge.md, "Asking for a review from the merge card").
+   */
+  reviewers: reviewerSuggestionsSchema.optional(),
 });
 export type MergeCardRequest = z.infer<typeof mergeCardRequestSchema>;
 

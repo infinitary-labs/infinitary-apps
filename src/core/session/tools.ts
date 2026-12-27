@@ -99,6 +99,8 @@ export type EmittedAction = {
   declines?: true;
   /** The care the captain's click sets on the task; the host's own, never declared. */
   care?: Rigor;
+  /** The host's Request review menu on a merge card (docs/forge.md); the host's own, never declared. */
+  menu?: "review";
   /** Critique on a ready plan card; the host's own, never declared. */
   critique?: true;
   /** Advise on a reviewer's own Review finding card; the host's own, never declared. */
@@ -249,7 +251,7 @@ export type EmittedCardInput = {
  * is told to declare no labels and its schema asks for none (FI3-249); the
  * host refuses any action it keeps that has no words.
  */
-export type DeclaredAction = Omit<EmittedAction, "label" | "care" | "critique" | "advise"> & {
+export type DeclaredAction = Omit<EmittedAction, "label" | "care" | "menu" | "critique" | "advise"> & {
   label?: string;
 };
 

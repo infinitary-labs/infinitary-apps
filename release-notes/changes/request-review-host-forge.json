@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "request-review-host-forge",
+      "reason": "The host and forge side of the merge card's Request review menu: no view draws the menu yet, so nothing changes for a person until the footer part lands."
+    }
+  ]
+}

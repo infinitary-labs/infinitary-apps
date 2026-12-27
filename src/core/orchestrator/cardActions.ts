@@ -23,6 +23,12 @@ import { heldMerges } from "@shared/mergeHeld";
 import { isTurnReferencedFile } from "@shared/pictureSets";
 import { keptDraftOfAnswers } from "@shared/putOff";
 import { asksSecondRead } from "@shared/reviewAdvice";
+import {
+  REQUEST_REVIEW_OP,
+  type RequestReviewInput,
+  type RequestReviewResult,
+  type ReviewMenuView,
+} from "@shared/reviewMenu";
 import { hasModelMenu } from "@shared/reviewModels";
 import { SECRET_BRING_CARD_WORDS } from "@shared/secretBring";
 import { SECRET_ASK_CARD_WORDS, SECRET_USE_CARD, secretRowsProblem } from "@shared/secrets";
@@ -48,6 +54,7 @@ import { cardEmitter, FIRSTMATE_CARD_PREFIX } from "./cardEmit";
 import type { CardInteractionEvidence } from "./cardEvidence";
 import { CardForgeSignIns } from "./cardForgeSignIns";
 import { CardReplies } from "./cardReplies";
+import { CardReviewMenu } from "./cardReviewMenu";
 import type { CardService } from "./cardService";
 import {
   chromeValue,
@@ -158,6 +165,7 @@ export class CardActions {
   private readonly browsers: CardBrowserClicks;
   private readonly forgeSignIns: CardForgeSignIns;
   readonly writeAsks: CardWriteAsks;
+  private readonly reviewMenus: CardReviewMenu;
   private readonly replies: CardReplies;
 
   constructor(private readonly core: CrewCore) {
@@ -173,6 +181,7 @@ export class CardActions {
     });
     this.forgeSignIns = new CardForgeSignIns(core);
     this.writeAsks = new CardWriteAsks(core);
+    this.reviewMenus = new CardReviewMenu(core, this.merges);
     this.replies = new CardReplies(core, {
       captainFrom: () => this.captainFrom(),
       browserHeldFor: (card) => this.browsers.browserHeldFor(card),
@@ -383,6 +392,10 @@ export class CardActions {
     // here, and the card stays up saying where to answer (docs/secrets.md).
     if (chosen.effect?.kind === "host" && chosen.effect.op === "secrets-keep")
       throw new Error(SECRET_ASK_CARD_WORDS.elsewhere);
+    // The Request review menu sends its picks on `inf:cards:request-review`; a
+    // press as a plain choice names no one, so it asks nothing.
+    if (chosen.effect?.kind === "host" && chosen.effect.op === REQUEST_REVIEW_OP)
+      throw new Error(m.mergeReviewPickFirst());
     // Bring into Secrets goes with its ticked rows on `inf:secrets:bring`, never as a choice.
     if (chosen.effect?.kind === "host" && chosen.effect.op === "secrets-bring")
       throw new Error(SECRET_BRING_CARD_WORDS.fine);
@@ -1231,6 +1244,16 @@ export class CardActions {
 
   chooseAutomatically(cardId: string): boolean {
     return this.decisions.chooseAutomatically(cardId);
+  }
+
+  /** What a merge card's Request review menu lists now. */
+  reviewMenuView(cardId: string): Promise<ReviewMenuView> {
+    return this.reviewMenus.view(cardId);
+  }
+
+  /** The captain's press on the menu's last item (docs/forge.md, "Asking for a review from the merge card"). */
+  requestReview(input: RequestReviewInput): Promise<RequestReviewResult> {
+    return this.reviewMenus.request(input);
   }
 
   /**

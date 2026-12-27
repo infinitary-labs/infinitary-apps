@@ -142,6 +142,10 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:cards:act": CARD_CLICKS,
   "inf:cards:close": CARD_CLICKS,
   "inf:cards:note-done": CARD_CLICKS,
+  "inf:cards:request-review": [
+    "consent",
+    "The captain's own press on a merge card's Request review menu sends one write to ask the ticked people; the first mate never sends it",
+  ],
   "inf:cards:show-past": [
     "not-a-setting",
     "Compatible closed-card gesture; the asked show-card action uses inf:cards:show for live and closed cards",

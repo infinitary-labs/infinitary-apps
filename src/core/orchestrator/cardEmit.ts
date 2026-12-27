@@ -17,6 +17,7 @@ import {
 import { readyPresentation } from "@shared/changePresentation";
 import { mergeActionsOf, withoutHeldMark } from "@shared/mergeHeld";
 import { PANEL_READ_NAMES } from "@shared/personal/manifest";
+import { isReviewMenu } from "@shared/reviewMenu";
 import { isPublishedView } from "@shared/sql";
 import { appTool, seatTool } from "../axi/appToolWords";
 import { parseStableCardId, resolveFirstmateCardId } from "../pi/cardTool";
@@ -295,7 +296,9 @@ export class CardEmits {
     // own effect is no agent's to declare, and a settle effect must know
     // its task or the button can settle nothing. Each lint already refuses
     // both with corrective text; this is the last line behind them.
-    const hostEffect = input.actions.find((action) => action.effect?.kind === "host");
+    const hostEffect = input.actions.find(
+      (action) => action.effect?.kind === "host" && !isReviewMenu(action),
+    );
     if (hostEffect) {
       throw new Error(
         `Action "${hostEffect.id}" carries a host effect, which only the app's own cards may.`,
@@ -788,6 +791,7 @@ export function buildEmittedCard(
         ...(danger ? { danger: true } : {}),
         ...(action.declines ? { declines: true as const } : {}),
         ...(action.care ? { care: action.care } : {}),
+        ...(action.menu ? { menu: action.menu } : {}),
         ...(action.critique ? { critique: true as const } : {}),
         ...(action.advise ? { advise: true as const } : {}),
         ...(action.until ? { until: action.until } : {}),

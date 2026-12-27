@@ -38,6 +38,7 @@ import {
   isFullCommitId,
   isSignInForgeFailure,
   type MergeAnswer,
+  type ReviewerAccess,
   SEND_DRAFT_OPERATION,
   type TeamQueueLeftovers,
   unconfirmedMerge,
@@ -55,6 +56,7 @@ import { answerFailureOf, failureOf, graphqlDataOf, retryAfterSecondsOf } from "
 import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
+import { type GithubCall, githubReviewerAccess, requestGithubReviewers } from "./reviewerRequests";
 import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
 import { GitHubWatchFacts, GitHubWatchReads } from "./watchReads";
 import { GitHubWorkflows } from "./workflows";
@@ -172,6 +174,7 @@ type PullStateJson = PullJson & {
   mergeable_state?: string;
   maintainer_can_modify?: boolean;
   user?: { login?: string; id?: number } | null;
+  requested_reviewers?: { login?: string }[];
 };
 
 type AsyncMergeJson = {
@@ -1017,6 +1020,17 @@ export class GitHubForge implements Forge {
     }
   }
 
+  private readonly call = (...args: Parameters<GithubCall>) => this.request(...args);
+
+  requestReviewers(change: ForgeChange, logins: readonly string[], beforeSend: () => void) {
+    const { call } = this;
+    return requestGithubReviewers(call, this.repoPath(), API_VERSION, change, logins, beforeSend);
+  }
+
+  reviewerAccess(logins: readonly string[]): Promise<Record<string, ReviewerAccess>> {
+    return githubReviewerAccess(this.call, this.repoPath(), logins);
+  }
+
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
     const pull = (await this.request(
       "GET",
@@ -1122,6 +1136,11 @@ export class GitHubForge implements Forge {
       ...(pull.head.repo?.id !== undefined ? { headRepoId: pull.head.repo.id } : {}),
       ...withAuthor(pullAuthor(pull.user?.id, pull.user?.login)),
       readiness,
+      ...(pull.requested_reviewers
+        ? {
+            requested: pull.requested_reviewers.flatMap((who) => (who.login ? [who.login] : [])),
+          }
+        : {}),
       ...(review ? { review } : {}),
       mergeable: pull.mergeable ?? null,
       ...(pull.mergeable_state ? { mergeableState: pull.mergeable_state } : {}),

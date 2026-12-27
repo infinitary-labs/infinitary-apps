@@ -177,6 +177,8 @@ export const cardActionSchema = z.object({
    * card it words; no agent declares it, and a body's script cannot press it.
    */
   care: rigorSchema.optional(),
+  /** The host's Request review menu, drawn as a menu; only the host adds it, to the merge card of the task's own open pull request. */
+  menu: z.literal("review").optional(),
   /** The press asks inline before it is sent. The host marks every discard (`discardsAsk`); no agent declares it. */
   confirmDiscard: z.literal(true).optional(),
   /**
@@ -432,6 +434,7 @@ export function isRoutineMergeCard(card: Pick<Card, "author" | "actions">): bool
         mergeEffectOf(action) ||
         settleEffectOf(action) ||
         action.care ||
+        action.menu ||
         (action.id === MERGE_NOT_NOW_ID && !action.effect),
     )
   );

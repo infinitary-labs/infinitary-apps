@@ -24,6 +24,7 @@ import { mergeActionsOf } from "@shared/mergeHeld";
 import type { MergeReview } from "@shared/mergeReview";
 import { hostedPresentation } from "@shared/presentationDestination";
 import { opensPullRequest, type RepoDelivery } from "@shared/repos";
+import { isReviewMenu } from "@shared/reviewMenu";
 import type { Rigor } from "@shared/rigor";
 import type { RiskAssessment } from "@shared/risk";
 import {
@@ -414,6 +415,7 @@ export class CrewmateCards {
         return stop("waits", waiting.text, "first-mate");
       }
     }
+    const told = (await this.options.reviewMenu?.told(task.id, request.reviewers)) ?? [];
     try {
       const shown = await this.crewmateCardWrite(task, {
         title: walk.ready.title,
@@ -430,7 +432,7 @@ export class CrewmateCards {
       const said = ownCardShown(shown);
       return mergeCardShown(
         walk,
-        `Showed the merge card from story revision ${walk.ready.revision}${said ? ` (${said})` : ""}.`,
+        `Showed the merge card from story revision ${walk.ready.revision}${said ? ` (${said})` : ""}.${told.length ? ` ${told.join(" ")}` : ""}`,
       );
     } catch (caught) {
       if (caught instanceof CardRefusedError && caught.reason === "checks")
@@ -1446,7 +1448,12 @@ export class CrewmateCards {
     // (cards/tasks/agents P0): a question it wants answered with the merge
     // is its offer to make and comes back to it on the click.
     const declared = labeledActions(
-      actions.filter((action) => !mergeEffectOf(action) && !settleEffectOf(action)),
+      actions.filter(
+        (action) =>
+          !mergeEffectOf(action) &&
+          !settleEffectOf(action) &&
+          !isReviewMenu(action as EmittedAction),
+      ),
     );
     const review = declaredMerge.review
       ? this.mergeReviewOf(taskId, declaredMerge.review)
@@ -1489,7 +1496,9 @@ export class CrewmateCards {
     const careful: EmittedAction[] = this.offersCareful(taskId, declaredMerge)
       ? [{ id: "review-carefully", label: REVIEW_CAREFULLY_WORDS, care: "reviewed" }]
       : [];
-    return { ...input, actions: [...declared, merge, ...beside, ...careful] };
+    const mode = this.host.mergeModeFor(taskId);
+    const menu = this.options.reviewMenu?.actions(taskId, declaredMerge, mode) ?? [];
+    return { ...input, actions: [...declared, ...menu, merge, ...beside, ...careful] };
   }
 
   /**

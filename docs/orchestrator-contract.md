@@ -712,6 +712,13 @@ The same boundary holds for what the host does on its own: a behavior keyed to t
 `tests/served-boundary.test.ts` holds the part that is a fact of the tree: a served text names no file this repository tracks, no workflow of its own and no `INFINITARY_` setting the app itself never reads.
 Whether a sentence would read true in a project that is not this one is judged in review and measured by replay, never matched against a word list (INF-1549 removed the first such sentence, on signing inside a disposable virtual Mac; INF-1553's audit removed the rest).
 
+## The merge card's review menu
+
+`show_merge_card` takes `reviewers`: up to five `{login, why}`, most fitting first, for the pull request's merge card.
+The host's Request review menu lists them beside Merge; the crewmate declares no action for it.
+The answer names each person the host dropped (not able to approve, or the author), so the crewmate can name others.
+Revision: `src/core/prompts/contract-revisions/merge-card-review-menu.md`.
+
 ## An outside action that waits on work
 
 When the captain's or a task's words make an outside action wait on work finishing, the first mate's outside-actions guide has it file the action as its own side-effect task, blocked by every task doing the work, and the outside-actions guide says what the host holds for it (`docs/task-graph.md`, "A side-effect task").

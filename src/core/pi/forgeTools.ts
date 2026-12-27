@@ -331,6 +331,19 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
         description: `As ${appTool("emit_card")}'s since_seen.`,
       }),
     ),
+    reviewers: Type.Optional(
+      Type.Array(
+        Type.Object({
+          login: Type.String({ description: "Their handle where the project lives." }),
+          why: Type.String({ description: "One line on why they fit this change." }),
+        }),
+        {
+          maxItems: 5,
+          description:
+            "Up to five people best fit to review this pull request, best fit first, each with one line on why: who wrote most of the changed files, who reviewed related pull requests, its code owners. Inactive for now: the app neither keeps nor checks them until a Request review menu is drawn on the merge card.",
+        },
+      ),
+    ),
   }),
   bind: (delegate) => {
     const show = delegate.onShowMergeCard;
@@ -347,6 +360,7 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
           after,
           asks_first,
           since_seen,
+          reviewers,
         },
         signal,
       ) => {
@@ -373,6 +387,7 @@ export const SHOW_MERGE_CARD_TOOL = crewmateTool({
           ...(after !== undefined ? { after } : {}),
           ...(asks_first !== undefined ? { asksFirst: asks_first } : {}),
           ...(since_seen !== undefined ? { sinceSeen: since_seen } : {}),
+          ...(reviewers !== undefined ? { reviewers } : {}),
         };
         return {
           text: await callWithSignal(

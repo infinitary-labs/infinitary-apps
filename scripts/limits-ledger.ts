@@ -9,6 +9,13 @@ export const physical = (way: string): LimitEntry => ({ rests: "physical limit",
  * its way out; those of `src/core` are in `limits-ledger-core.ts`.
  */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // The captain's "up to five" on INA-86's plan card for the merge card's Request review menu.
+  "src/shared/reviewMenu.ts": {
+    MAX_REVIEW_SUGGESTIONS: {
+      rests: "consent",
+      way: "name fewer reviewers in show_merge_card's reviewers; the answer lists who the menu kept",
+    },
+  },
   // What a person types into Settings, Community's Find (docs/personal-panels.md, "Finding one").
   "src/shared/listings.ts": {
     LISTED_WORDS_MAX: physical(

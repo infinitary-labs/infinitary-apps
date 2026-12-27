@@ -25,6 +25,7 @@ import {
 } from "@shared/cards";
 import { hasHook } from "@shared/codeNames";
 import { asksSecondRead } from "@shared/reviewAdvice";
+import { isReviewMenu } from "@shared/reviewMenu";
 import type { Rigor } from "@shared/rigor";
 import { tradeoffProblem } from "@shared/tradeoffChart";
 import { ElementType, parseDocument } from "htmlparser2";
@@ -173,7 +174,7 @@ function decisionActionsRefusal(all: EmittedCard["actions"]): string | undefined
   // The host's Review carefully rides beside its merge and discard
   // (INF-562), its Critique beside a ready plan's choices (#426) and its
   // Advise beside a review finding's: each is the app's offer, never a choice the author counts.
-  const actions = all.filter((action) => !action.care && !asksSecondRead(action));
+  const actions = all.filter((action) => !action.care && !action.menu && !asksSecondRead(action));
   const count = actions.length;
   if (count >= DECISION_ACTIONS_MIN && count <= DECISION_ACTIONS_MAX) return undefined;
   const given = `a decision gives ${DECISION_ACTIONS_MIN} or ${DECISION_ACTIONS_MAX} actions, and this one gives ${count} (${actions
@@ -805,7 +806,11 @@ export function unpairedCompareRefusal(pictures: number): string {
 export function lintCardShape(card: ShapedCard): string | undefined {
   // Consent: the host's own effect is the agent-down cards' and no agent's:
   // an agent that wants the captain in Settings declares open.
-  const hostEffect = card.actions.find((action) => action.effect?.kind === "host");
+  // The Request review menu is the one host action a merge card carries: the host adds it,
+  // and its press only reads and asks the people the captain ticks (docs/forge.md).
+  const hostEffect = card.actions.find(
+    (action) => action.effect?.kind === "host" && !isReviewMenu(action),
+  );
   if (hostEffect) {
     return `action "${hostEffect.id}" carries a host effect, which only the app's own cards may; declare settle or open, or no effect for a choice that returns to you.`;
   }

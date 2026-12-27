@@ -322,6 +322,7 @@ export class HostOps {
         // A use card's rows are read off the click's answers (docs/secrets.md, "Uses that wait together").
         if (effect.arg) void this.secretsDecision?.(effect.arg, answers);
         return {};
+      case "request-review":
       case "secrets-bring":
       case "secrets-keep":
         // Its values ride their own request (`inf:secrets:keep`), never a card choice.

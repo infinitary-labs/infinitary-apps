@@ -267,6 +267,11 @@ export type ForgePull = {
   maintainerCanModify?: true;
   readiness: ForgeReadiness;
   /**
+   * The people the host lists as asked to review now, whatever the pull request's
+   * readiness; absent where the host did not say.
+   */
+  requested?: string[];
+  /**
    * Whether a person's review still holds it (docs/forge.md, "A review the
    * host requires"), read only for an open pull request its host does not
    * read clean; absent where the host has no reviews or it was not read. A
@@ -300,6 +305,8 @@ export type ForgePull = {
  * Whether the signed-in person may skip a rule set, as GitHub says it
  * (`current_user_can_bypass`); null when GitHub did not say.
  */
+export type ReviewerAccess = "able" | "cannot" | "unknown";
+
 export type ForgeBypass = "always" | "pull_requests_only" | "exempt" | "never" | null;
 
 /** One active rule set holding a branch, read for this sign-in (FI3-1571 piece 2). */
@@ -685,6 +692,22 @@ export interface Forge {
   changeFor(branch: string, which?: WhichChange): Promise<ForgeChange | null>;
   /** Host-owned readiness transition for this version, never the public write gateway. */
   markReady?(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange>;
+  /**
+   * Ask `logins` to review the change (docs/forge.md, "Asking for a review
+   * from the merge card"): the host's own request, sent once the captain
+   * picks them. Returns the handles the host now lists as asked.
+   */
+  requestReviewers?(
+    change: ForgeChange,
+    logins: readonly string[],
+    beforeSend: () => void,
+  ): Promise<string[]>;
+  /**
+   * Whether the host lets each login approve a change in this project, as it
+   * says it: `able` write access or more, `cannot` less, `unknown` when the
+   * host did not say. Absent where the host cannot answer.
+   */
+  reviewerAccess?(logins: readonly string[]): Promise<Record<string, ReviewerAccess>>;
   /**
    * The checks on `change.headSha`, the change's head version, read by the one
    * green rule; or, given `movedPast`, on another version an open repair was

@@ -867,6 +867,9 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       return opened.ok ? { browser: opened.handle } : { refusal: opened.text };
     },
 
+    "inf:cards:review-menu": (cardId) => services.supervisor.cardActions.reviewMenuView(cardId),
+    "inf:cards:request-review": (input) => services.supervisor.cardActions.requestReview(input),
+
     "inf:cards:file": (cardId, fileId, offset) => services.cardFiles.piece(cardId, fileId, offset),
     "inf:cards:past": (cardId) => {
       const past = services.supervisor.cards.past(cardId);

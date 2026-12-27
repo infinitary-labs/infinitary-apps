@@ -29,6 +29,7 @@ export function holdReadsIn(text: string, path = ""): { line: number; store: str
       (path.endsWith("/queueWait.ts") && field === "stamps?.gate") ||
       (path.endsWith("/taskWaits.ts") && field === "record.shape?.start_wait_since?.gate") ||
       (path.endsWith("/cardYeses.ts") && field === "input.allows?.gate") ||
+      (path.endsWith("/cardConsents.ts") && field === "item.gate") ||
       (path.endsWith("/forgeSignInWaits.ts") && field === "stands.gate") ||
       (path.endsWith("/outsideYeses.ts") && (field === "yes.gate" || field === "entry.gate")) ||
       (path.endsWith("/settleService.ts") && field === "looked.gate") ||

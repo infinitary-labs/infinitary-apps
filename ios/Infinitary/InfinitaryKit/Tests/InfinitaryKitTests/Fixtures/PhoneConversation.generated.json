@@ -274,7 +274,8 @@
       },
       "currentUpdateId": "00000000-0000-4000-8000-000000000003",
       "currentUpdateSeen": false,
-      "seen": false
+      "seen": false,
+      "consents": []
     },
     {
       "id": "card-panel-waiting",
@@ -319,7 +320,8 @@
       },
       "currentUpdateId": "00000000-0000-4000-8000-000000000006",
       "currentUpdateSeen": false,
-      "seen": false
+      "seen": false,
+      "consents": []
     },
     {
       "id": "card-fm-1",
@@ -357,7 +359,8 @@
       },
       "currentUpdateId": "00000000-0000-4000-8000-000000000009",
       "currentUpdateSeen": false,
-      "seen": false
+      "seen": false,
+      "consents": []
     }
   ],
   "takeBack": {
@@ -618,7 +621,8 @@
           },
           "currentUpdateId": "00000000-0000-4000-8000-000000000003",
           "currentUpdateSeen": false,
-          "seen": false
+          "seen": false,
+          "consents": []
         },
         {
           "id": "card-fm-1",
@@ -656,7 +660,8 @@
           },
           "currentUpdateId": "00000000-0000-4000-8000-000000000009",
           "currentUpdateSeen": false,
-          "seen": false
+          "seen": false,
+          "consents": []
         },
         {
           "id": "card-fm-2",
@@ -692,7 +697,8 @@
           },
           "currentUpdateId": "00000000-0000-4000-8000-000000000014",
           "currentUpdateSeen": false,
-          "seen": false
+          "seen": false,
+          "consents": []
         }
       ],
       "strip": {
@@ -852,7 +858,8 @@
           },
           "currentUpdateId": "00000000-0000-4000-8000-000000000003",
           "currentUpdateSeen": false,
-          "seen": false
+          "seen": false,
+          "consents": []
         },
         {
           "id": "card-fm-1",
@@ -890,7 +897,8 @@
           },
           "currentUpdateId": "00000000-0000-4000-8000-000000000009",
           "currentUpdateSeen": false,
-          "seen": false
+          "seen": false,
+          "consents": []
         }
       ],
       "strip": {

@@ -248,7 +248,7 @@ which takes words of your own;
 `card reply <id> -` writes in its thread,
 and `card close <id>` closes it.
 `card list` names each card's place - `on_stack`, `aside`, `waiting`, `inside <run card> (<its place>)` for a row of an automation card, listed under it, or `ended` - and `--place` lists one; `card show` prints the place in words and answers for a row's id (`docs/card-threads.md`, "Where a card is"); `card act`, `card reply` and `card close` on a row refuse, naming the automation card that answers it.
-`card show` also prints `consents` when the home provides it: each entry names the current offer's approval kind, action, recorded scope, and whether it permits one stopped call.
+`card show` also prints `consents` when the home provides it (`docs/axi-commands/card-approvals.md`): each entry names the current offer's approval kind, action, recorded scope, and whether it permits one stopped call.
 On an open card, an empty list means the offer has no recorded approval; an absent field means the home cannot provide this fact for that offer, including when it is too old to send it or a revision is held.
 Closed cards do not carry current-offer approvals.
 `card aside <id>` puts a card aside and `card forward <id>` brings it forward, to the front of the stack, from aside too, through the requests the window's minus and its show send (`inf:cards:minimize`, `inf:cards:show`), which `api` reaches as well; `card forward --all` brings every put-aside card back (`docs/card-threads.md`, "Moving a card").

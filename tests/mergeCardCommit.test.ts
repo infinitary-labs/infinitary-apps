@@ -247,7 +247,7 @@ describe("the merge card for a repository-managed release batch", () => {
       await crew.specs[0]?.onCard?.({
         id: "release-batch",
         ...(route === "story"
-          ? { presentationRevision: 1 }
+          ? { presentationRevision: 1, title: TITLE, body: "" }
           : {
               title: "Merge release batch 12",
               requiredActions: [],

@@ -71,6 +71,33 @@ The run keeps its place meanwhile, since its group lives on.
 After 150 such claims in a row (`lostLimit` in the wrapper), about five minutes, the app has stayed away and the run ends, saying its program never started; any answer or a timeout, which shows something still listens on the port, starts the count again.
 It counts claims rather than time, so a computer's sleep never ends a run.
 A run whose very first claim loses its connection has waited for nothing yet, so it ends at once.
+
+A waiting run outlives a computer that cannot start another process for a while, such as when the account's process limit is full (INF-19753).
+Every step of the wait starts one: the claim's launcher, the launcher's request and the pause between claims.
+Bash ends a script at the statement whose process the system refuses,
+with status 128,
+or 254 once bash 4 and later has tried again for 15 seconds,
+so no line after it runs and only an exit trap still does.
+From that trap (`ask_again` in the wrapper) a fresh bash takes the shell's place with `exec`,
+which needs no new process and keeps the process number,
+birth and group that hold the run's place,
+waits out the cadence without starting a process,
+and asks again.
+When the launcher starts but its request is refused, it answers `CLAIM_UNSTARTED`, and the wrapper asks again on the same cadence.
+The wrapper says once for each such spell that this computer cannot start another process, that the run keeps waiting and that its program has not started.
+Nothing counts these claims, so a spell of any length only lengthens the wait, and `lostLimit` never sees one, since no request left.
+The program still starts only on a fresh running answer: a start refused between that answer and the program, such as the read of the wrapper's parent on a Mac, asks for that answer again.
+An exit trap would make bash hold a hangup or termination signal until its request ends,
+and lose one that comes during the `exec`,
+so the wrapper gives those two back their own effect and each still ends the waiting shell at once.
+When the supervisor's turn comes to start the program and the system refuses, it says so once and tries again every 2 seconds until it can or a signal ends it.
+On Windows the wrapper ends instead,
+saying its program never started:
+an `exec` there makes a new Windows process,
+which the app reads as the run's end;
+a `CLAIM_UNSTARTED` answer still asks again there.
+The outer wrapper's own starts, before the run asks for its place, are not covered: refused there, the command ends at once with nothing in the line.
+
 The wrapper waits inside the caller's shell command, so a shell that stops a command after a time limit counts the wait against it.
 The served words tell a crewmate to give a heavy run the longest limit its shell allows.
 A Pi crewmate's background commands have no time limit.
@@ -1021,6 +1048,16 @@ It also loses a started run's first receipt and checks that a later run is admit
 and runs the real receipt worker through every order of up to four lost connections,
 timeouts and interrupted answers before a saved launch or a refused key,
 with the same limit.
+`src/core/placed/loadRefusedStart.integration.test.ts` has the system itself refuse processes to that wrapper, launcher and supervisor, through the process limit one shell sets for its own children:
+every order of up to two waits,
+lost connections,
+timeouts and refused starts after a first wait or refusal,
+one on Linux,
+before a start or a refused key,
+keeps one process number and starts the program once and only when told;
+a row of refusals longer than the two spells seen does too;
+a termination signal at each tenth of a second of a refusal's cadence, and one to the waiting shell alone while its claim is held, ends the run;
+and a run whose program itself is refused ends on a signal before it starts, or, on Linux, where a running program's limit can be raised, starts it once when it can.
 `src/core/axi/channel.test.ts` checks the launcher's transport-timeout and lost-connection classification and that an interrupted non-load action remains terminal rather than gaining retry permission.
 `src/core/placed/loadEnded.test.ts` covers a run that ended: what the line keeps of each way it leaves, the lengths it answers on its own clock, the home placing them on its own, the file's bound, and a restart that cut a running run's count marked in its release entry, its record and the home's copy.
 `src/core/tasks/keptLoadRuns.bounded.test.ts` checks on the real line, home receiver and task writer that every run that ends is kept on its task exactly once, in every order of answers, lost answers, lost orders and restarts up to its bound.

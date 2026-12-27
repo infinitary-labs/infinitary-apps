@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "id": "choose-working-copies-folder",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "Choose where your crew's working copies go",
+      "body": "Settings → Projects now has Tasks work in. Pick a folder and new tasks make their working copies there, grouped by project. Leave it alone and nothing changes.",
+      "picture": {
+        "dark": "choose-working-copies-folder-dark.webp",
+        "light": "choose-working-copies-folder-light.webp",
+        "alt": "The Projects page in Settings, with New projects go in and Tasks work in each naming a chosen folder beside Choose folder and Use default."
+      },
+      "docsSite": [
+        "projects",
+        "settings"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

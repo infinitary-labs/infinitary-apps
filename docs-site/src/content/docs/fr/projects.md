@@ -152,6 +152,12 @@ Votre équipage ne travaille jamais directement dans le dossier de votre projet.
 Chaque équipier travaille dans sa propre copie de travail de votre projet, sur sa propre branche.
 Vos fichiers restent tels quels jusqu’à ce que vous fusionniez un changement.
 
+Dans **Réglages → Projets**, **Les tâches travaillent dans** indique le dossier où vont les copies de travail de votre équipage, et **Choisir un dossier** le change.
+Choisissez un dossier sur le même disque qu’Infinitary.
+Les copies déjà créées restent où elles sont jusqu’à la fermeture de leurs tâches.
+Ce choix appartient à l’ordinateur où vit votre second.
+Ne renommez pas le dossier tant que des tâches sont ouvertes.
+
 ## Se concentrer sur un projet {#focus-on-one-project}
 
 À partir de deux projets, la barre du haut affiche une pastille de projet.

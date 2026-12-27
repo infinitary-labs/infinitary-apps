@@ -29,7 +29,7 @@ Palabras como bandeja, tema o gasto encuentran el ajuste aunque su nombre no las
 | **Apariencia** | Tamaño, tarjetas, tema, fuentes, idioma y música ambiental | [Abajo](#appearance) |
 | **Paneles** | Dónde va cada panel en los costados de la ventana, cuáles se muestran, y quitar los tuyos | [Paneles](/es/panels/#arrange-your-panels) |
 | **Teclado** | Tu conjunto de teclas, y las teclas de cada comando y **Mostrar la tecla cuando el campo de entrada no tiene el foco** | [Teclado](/es/keyboard/) |
-| **Proyectos** | Tus proyectos, y para cada uno su cuidado, cómo se fusiona y dónde se ejecuta | [Proyectos](/es/projects/) |
+| **Proyectos** | Tus proyectos, dónde van las copias de trabajo de tu tripulación, y para cada proyecto su cuidado, cómo se fusiona y dónde se ejecuta | [Proyectos](/es/projects/) |
 | **Inteligencia** | Tus suscripciones de IA, el modelo de tu primer oficial, los modelos que usa tu tripulación y un límite de gasto | [Suscripciones y asignación](/es/subscriptions-and-quota/) |
 | **Manuales** | La guía que sigue tu primer oficial para tipos de trabajo, incluida la tuya | [Manuales](/es/runbooks/) |
 | **Uso** | Cuánto han usado tu primer oficial y tu tripulación | [Uso](/es/subscriptions-and-quota/#usage) |

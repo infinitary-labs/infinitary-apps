@@ -152,6 +152,12 @@ Deine Crew arbeitet nie direkt im Ordner deines Projekts.
 Jedes Crewmitglied arbeitet in seiner eigenen Arbeitskopie deines Projekts, auf seinem eigenen Branch.
 Deine Dateien bleiben unverändert, bis du eine Änderung zusammenführst.
 
+Unter **Einstellungen → Projekte** zeigt **Aufgaben arbeiten in** den Ordner, in den die Arbeitskopien deiner Crew kommen, und **Ordner wählen** ändert ihn.
+Wähle einen Ordner auf demselben Laufwerk wie Infinitary.
+Bereits angelegte Kopien bleiben, wo sie sind, bis ihre Aufgaben geschlossen werden.
+Die Wahl gehört zu dem Computer, auf dem dein erster Offizier lebt.
+Benenne den Ordner nicht um, solange Aufgaben offen sind.
+
 ## Auf ein Projekt konzentrieren {#focus-on-one-project}
 
 Bei zwei oder mehr Projekten zeigt die obere Leiste eine Projektauswahl.

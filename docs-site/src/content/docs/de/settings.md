@@ -29,7 +29,7 @@ Wörter wie Posteingang, Design oder Ausgaben finden die Einstellung, auch wenn 
 | **Erscheinungsbild** | Größe, Karten, Design, Schriften, Sprache und Ambient-Musik | [Unten](#appearance) |
 | **Panels** | Wo jedes Panel an den Seiten des Fensters sitzt, welche angezeigt werden, und deine eigenen entfernen | [Panels](/de/panels/#arrange-your-panels) |
 | **Tastatur** | Deine Tastenbelegung und die Tasten für jeden Befehl und **Tastenhinweis anzeigen, wenn das Eingabefeld nicht im Fokus ist** | [Tastatur](/de/keyboard/) |
-| **Projekte** | Deine Projekte und für jedes seine Sorgfalt, wie es zusammenführt und wo es läuft | [Projekte](/de/projects/) |
+| **Projekte** | Deine Projekte, wohin die Arbeitskopien deiner Crew kommen, und für jedes Projekt seine Sorgfalt, wie es zusammenführt und wo es läuft | [Projekte](/de/projects/) |
 | **Intelligenz** | Deine KI-Abos, das Modell deines ersten Offiziers, die Modelle deiner Crew und ein Ausgabenlimit | [Abos und Kontingent](/de/subscriptions-and-quota/) |
 | **Leitfäden** | Anleitung, der dein erster Offizier bei bestimmten Arten von Arbeit folgt, auch deine eigene | [Leitfäden](/de/runbooks/) |
 | **Nutzung** | Wie viel dein erster Offizier und deine Crew genutzt haben | [Nutzung](/de/subscriptions-and-quota/#usage) |

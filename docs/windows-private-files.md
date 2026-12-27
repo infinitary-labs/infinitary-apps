@@ -9,6 +9,7 @@ A file there takes the access list it inherits from where it is, and a folder ou
 Before anything writes the data folder, the app gives it an access list of its own on Windows (`keepDataFolderPrivate`, `src/core/storage/ownerOnly.ts`, called from `src/main/app.ts`).
 The list is protected from what the parent folder hands down and grants full control to this account alone, on the folder and on everything made in it.
 Every private file and folder the app writes lives under the data folder, or in the temporary folder below: the record, sign-ins, accounts, the local door's and the phone door's keys (`src/core/paths.ts`), task channels, working copies, evidence and task folders.
+Working copies in a folder the person chose (`docs/architecture.md`, "Working copies") are the exception: that folder keeps the access list it has, and the app does not change it.
 A computer that runs work for another keeps its own folder, and the work mode gives it the same list before it does anything (`prepareOnWindows`, `src/main/work.ts`).
 Each takes the folder's owner-only list when it is made, and Windows hands the new list down to what the folder already held.
 An entry the folder set itself that opens nothing to another account stays: a deny, or an app package's capability, such as Chromium's network service's grant on its profile, which Windows checks together with this account.

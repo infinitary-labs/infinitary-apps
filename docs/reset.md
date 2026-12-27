@@ -84,6 +84,10 @@ The window's program runs the reset (`runReset`, `src/main/reset/running.ts`) on
 
 Nothing before the quit deletes the folder, which this start still holds.
 
+A working copy in a folder the person chose (`docs/architecture.md`, "Working copies") comes back into the data folder when its task is discarded, and goes with it; the chosen folder itself stays.
+A copy that can't be proved the app's own stays where it is.
+Deleting the data folder by hand, without a reset, leaves the copies in the chosen folder behind.
+
 ### Your projects
 
 A project that lives in the data folder, one the app cloned, goes with the folder.

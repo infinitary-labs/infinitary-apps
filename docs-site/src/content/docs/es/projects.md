@@ -152,6 +152,12 @@ Tu tripulación nunca trabaja directamente en la carpeta de tu proyecto.
 Cada tripulante trabaja en su propia copia de trabajo de tu proyecto, en su propia rama.
 Tus archivos se quedan como están hasta que fusionas un cambio.
 
+En **Configuración → Proyectos**, **Las tareas trabajan en** muestra la carpeta donde van las copias de trabajo de tu tripulación, y **Elegir carpeta** la cambia.
+Elige una carpeta en el mismo disco que Infinitary.
+Las copias ya creadas se quedan donde están hasta que se cierran sus tareas.
+La elección pertenece a la computadora donde vive tu primer oficial.
+No cambies el nombre de la carpeta mientras haya tareas abiertas.
+
 ## Centrarse en un proyecto {#focus-on-one-project}
 
 Con dos proyectos o más, la barra superior muestra una píldora de proyecto.

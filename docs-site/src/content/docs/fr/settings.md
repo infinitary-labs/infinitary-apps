@@ -29,7 +29,7 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 | **Apparence** | La taille, les cartes, le thème, les polices, la langue et la musique d’ambiance | [Ci-dessous](#appearance) |
 | **Panneaux** | L’emplacement de chaque panneau sur les côtés de la fenêtre, ceux qui s’affichent, et le retrait des vôtres | [Panneaux](/fr/panels/#arrange-your-panels) |
 | **Clavier** | Votre jeu de touches, et les touches de chaque commande et **Afficher la touche lorsque le champ de saisie n’a pas le focus** | [Clavier](/fr/keyboard/) |
-| **Projets** | Vos projets et, pour chacun, son soin, sa façon de fusionner et l’endroit où il s’exécute | [Projets](/fr/projects/) |
+| **Projets** | Vos projets, l’endroit où vont les copies de travail de votre équipage et, pour chaque projet, son soin, sa façon de fusionner et l’endroit où il s’exécute | [Projets](/fr/projects/) |
 | **Intelligence** | Vos abonnements d’IA, le modèle de votre second, les modèles qu’utilise votre équipage et une limite de dépenses | [Abonnements et allocation](/fr/subscriptions-and-quota/) |
 | **Procédures** | Les consignes que suit votre second pour certains types de travail, y compris les vôtres | [Procédures](/fr/runbooks/) |
 | **Utilisation** | Ce qu’ont utilisé votre second et votre équipage | [Utilisation](/fr/subscriptions-and-quota/#usage) |

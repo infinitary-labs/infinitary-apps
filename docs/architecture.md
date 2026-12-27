@@ -476,7 +476,17 @@ Two kinds:
 - **The default repo** - an app-managed, local-only git repo (e.g. `userData/default-workspace/`, `git init`-ed on first use) that hosts any task not tied to an explicit repo - "e.g. if the user just asks to summarize some emails" (captain).
   Same worktree-per-task mechanics, so every crewmate has a real, versioned cwd.
 
-A task's worktree lives at `userData/worktrees/<task-id>` on the task's branch (below, "A task's branch"), cut from the branch work goes into, fetched from `origin` at dispatch (captain's board answer 2026-09-23; the last fetched commit of a branch this machine has already seen when the fetch fails; without an `origin`, the local branch, and the repository's own commit only when no default branch exists and no working branch is set).
+A task's worktree lives at `userData/worktrees/<task-id>`,
+or in the folder the person chose (below,
+"Working copies"),
+on the task's branch (below,
+"A task's branch"),
+cut from the branch work goes into,
+fetched from `origin` at dispatch (captain's board answer 2026-09-23;
+the last fetched commit of a branch this machine has already seen when the fetch fails;
+without an `origin`,
+the local branch,
+and the repository's own commit only when no default branch exists and no working branch is set).
 The branch is the task's own branch when it names one (`docs/forge.md`, "A task's own branch"), else the project's working branch when Settings names one (`docs/forge.md`, "The working branch"); otherwise it is the host's default branch.
 A task's own branch or a working branch that is not a branch where the project lives refuses the start.
 Each task branch carries the git setting `branch.<name>.infinitaryTask=<task id>`, which git moves with a renamed branch and removes with a deleted one, so cleanup tells the app's branches from the person's own whatever their names; a `fm/task-<id>` branch from before the setting is the task's by its name (`src/core/workspace/taskBranches.ts`).
@@ -497,6 +507,35 @@ even on reuse.
 `tests/helpers/stopPoints.ts` enumerates each operation's restart boundaries, including the hand-over journal's writes, the files in a reply or steer and the purge's session boundaries; `gitStops.ts` pauses a start or clone before a Git write without unwinding into error cleanup.
 Idle slots are bounded per repository, in total and by age, and boot finishes any return a quit interrupted.
 A tree the pool cannot give is **cloned where the disk clones** (APFS on a Mac; `src/core/workspace/worktreeSeeds.ts`, issue #276) from one clean detached checkout per repository kept in `userData/worktree-seeds/<repo key>`, so its tracked files share blocks with that checkout until either side changes one; a clone git does not read clean falls back to `git worktree add`.
+
+### Working copies
+
+A task's working copy is made at `userData/worktrees/<task-id>` unless the person chose a folder in Settings → Projects,
+**Tasks work in** (`CopyPlaces`,
+`src/core/workspace/copyPlaces.ts`;
+the action catalog's `working-copies-folder` line).
+A new copy then goes to `<chosen folder>/<project's folder name>/<task-id>`.
+The choice is kept in `userData/working-copies.json`; no file means none was ever chosen, and then everything below is off.
+It belongs to the first mate's own computer: a computer that runs work keeps its copies in its own work folder, and a first mate that moves to another computer uses that computer's choice.
+
+- **What can be chosen.**
+  A folder that is there, can be written to and is on the data folder's disk, but is not a whole disk, a checkout, inside the app's data or inside a managed project.
+  The same checks run at every start, and a folder that no longer passes refuses the start by name; the app never makes the folder again and never falls back to the default.
+- **Out and home.**
+  The chosen folder may hold other tools' worktrees of the same projects, so the app never lists it and never deletes in it.
+  A copy is made in the data folder and renamed out (`moveOut`), and closing it renames it back in first (`bringHome`), so the pool, the seeds and the trash all stay in the data folder.
+- **The mark.**
+  Each copy's own entry in the project's git holds `infinitary-copy.json`, naming the task, the path and the data folder.
+  A copy counts as the app's only while its links and that mark all agree (`ownsCopy`).
+  The mark is read before the rename home and again on what arrived, so a folder put in the copy's place goes straight back.
+  A copy that fails the check, or holds another checkout, a mounted disk or a folder that cannot be read, stays where it is, and the log says why.
+- **Copies already made stay put.**
+  Changing the folder, or going back to the default, moves nothing, and a restarted task keeps the path its record names.
+- **Git's own cleanup is held for good once a folder has been chosen.**
+  `git worktree prune`, and the one `git gc` runs, drop the entry of every worktree whose folder is missing, another tool's on an unplugged disk included.
+  The app drops only its own entries instead, one at a time (`forgetMissing`).
+
+So once a folder has been chosen, the app deletes nothing outside its data folder except its own git entries.
 
 ### A task's branch
 

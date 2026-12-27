@@ -29,7 +29,7 @@ Words such as inbox, theme or spending find the setting even where its name lack
 | **Appearance** | Size, cards, theme, fonts, language and ambient music | [Below](#appearance) |
 | **Panels** | Where each panel sits on the sides of the window, which ones show, and removing your own | [Panels](/panels/#arrange-your-panels) |
 | **Keyboard** | Your set of keys, keys for each command, and **Show key hint when input is out of focus** | [Keyboard](/keyboard/) |
-| **Projects** | Your projects, and for each one its rigor, how it merges and where it runs | [Projects](/projects/) |
+| **Projects** | Your projects, where your crew's working copies go, and for each project its rigor, how it merges and where it runs | [Projects](/projects/) |
 | **Intelligence** | Your AI subscriptions, your first mate's model, the models your crew uses and a spending limit | [Subscriptions and allowance](/subscriptions-and-quota/) |
 | **Runbooks** | Guidance your first mate follows for kinds of work, including your own | [Runbooks](/runbooks/) |
 | **Usage** | How much your first mate and your crew have used | [Usage](/subscriptions-and-quota/#usage) |

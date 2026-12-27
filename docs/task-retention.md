@@ -133,6 +133,9 @@ since a package store may share a file by hard link.
 What still refuses, such as a folder another account owns, stays in the trash, the log says why, and each start's trash sweep tries it again.
 A delete a quit cut short finishes in that sweep too, and a part a quit left unmoved goes in the next pass.
 A link is moved or removed as a link and never followed, and a task folder that is itself a link is left alone.
+A closed task's working copy in a folder the person chose comes back into the data folder before anything in it is removed,
+and one that can't be proved the app's own stays (`docs/architecture.md`,
+"Working copies").
 For a task on another computer, the home checks the same close age and live-task links, closes its conversation there, and asks `inf:session:clean-files` to remove the leftovers in `work/tasks/<task>/` through `PlacedTasks`.
 The computer keeps the same app-owned parts plus `state.json`, `orders.jsonl`, `outbox.jsonl` and the fallback `work/` folder; working copies remain their own writer's responsibility.
 The cleanup order refuses an open conversation, moves leftovers to that computer's trash without following links, deletes them, and remembers its answer under the order id for that close.

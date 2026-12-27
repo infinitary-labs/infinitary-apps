@@ -152,6 +152,12 @@ Sua tripulação nunca trabalha direto na pasta do seu projeto.
 Cada tripulante trabalha na própria cópia de trabalho do seu projeto, no próprio branch.
 Seus arquivos ficam como estão até você mesclar uma mudança.
 
+Em **Ajustes → Projetos**, **As tarefas trabalham em** mostra a pasta onde ficam as cópias de trabalho da sua tripulação, e **Escolher pasta** muda essa pasta.
+Escolha uma pasta no mesmo disco que o Infinitary.
+As cópias já criadas ficam onde estão até as tarefas delas serem fechadas.
+A escolha pertence ao computador onde seu imediato mora.
+Não renomeie a pasta enquanto houver tarefas abertas.
+
 ## Focar em um projeto {#focus-on-one-project}
 
 Com dois projetos ou mais, a barra do topo mostra uma pílula de projeto.

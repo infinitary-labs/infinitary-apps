@@ -152,6 +152,12 @@ Thủy thủ đoàn của bạn không bao giờ làm việc trực tiếp trong
 Mỗi thủy thủ làm việc trong bản sao làm việc riêng của dự án, trên nhánh riêng của mình.
 Các tệp của bạn giữ nguyên cho đến khi bạn gộp một thay đổi.
 
+Trong **Cài đặt → Dự án**, **Các tác vụ làm việc trong** cho thấy thư mục chứa các bản sao làm việc của thủy thủ đoàn, và **Chọn thư mục** thay đổi thư mục đó.
+Hãy chọn một thư mục trên cùng ổ đĩa với Infinitary.
+Các bản sao đã tạo vẫn ở nguyên chỗ cho đến khi tác vụ của chúng đóng lại.
+Lựa chọn này thuộc về máy tính nơi thuyền phó của bạn sống.
+Đừng đổi tên thư mục khi còn tác vụ đang mở.
+
 ## Tập trung vào một dự án {#focus-on-one-project}
 
 Khi có từ hai dự án trở lên, thanh trên cùng hiển thị một nút dự án.

@@ -152,6 +152,12 @@ Your crew never works in your project's folder directly.
 Each crewmate works in its own working copy of your project, on its own branch.
 Your files stay as they are until you merge a change.
 
+In **Settings → Projects**, **Tasks work in** shows the folder where your crew's working copies go, and **Choose folder** changes it.
+Pick a folder on the same disk as Infinitary.
+Copies already made stay where they are until their tasks close.
+The choice belongs to the computer where your first mate lives.
+Don't rename the folder while tasks are open.
+
 ## Focus on one project
 
 With two projects or more, the top bar shows a project pill.

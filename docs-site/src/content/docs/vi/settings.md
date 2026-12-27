@@ -29,7 +29,7 @@ Các từ như hộp thư, chế độ tối hay chi tiêu tìm được cài đ
 | **Giao diện** | Kích thước, thẻ, chủ đề, phông chữ, ngôn ngữ và nhạc nền | [Bên dưới](#appearance) |
 | **Bảng** | Vị trí của mỗi bảng ở hai bên cửa sổ, những bảng nào hiện, và gỡ bỏ bảng của riêng bạn | [Bảng](/vi/panels/#arrange-your-panels) |
 | **Bàn phím** | Bộ phím của bạn, phím cho từng lệnh, và **Hiện gợi ý phím khi không chọn ô nhập** | [Bàn phím](/vi/keyboard/) |
-| **Dự án** | Các dự án của bạn, và với mỗi dự án là độ kỹ lưỡng, cách gộp và nơi chạy | [Dự án](/vi/projects/) |
+| **Dự án** | Các dự án của bạn, nơi chứa các bản sao làm việc của thủy thủ đoàn, và với mỗi dự án là độ kỹ lưỡng, cách gộp và nơi chạy | [Dự án](/vi/projects/) |
 | **Trí tuệ** | Các gói đăng ký AI của bạn, mô hình của thuyền phó, các mô hình thủy thủ đoàn dùng và một giới hạn chi tiêu | [Gói đăng ký và hạn mức](/vi/subscriptions-and-quota/) |
 | **Quy trình** | Hướng dẫn thuyền phó làm theo cho từng loại công việc, kể cả của riêng bạn | [Quy trình](/vi/runbooks/) |
 | **Sử dụng** | Thuyền phó và thủy thủ đoàn của bạn đã dùng bao nhiêu | [Sử dụng](/vi/subscriptions-and-quota/#usage) |

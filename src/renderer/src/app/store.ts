@@ -569,8 +569,9 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     keepWordsByFirstMate(get, set, useShellStore.subscribe);
     // The card overlay's message box borrows the main message and gives it back (./lendDraft.ts).
     followOverlayLending(get, set);
-    // A click on a card's notification brings that card to the front, here or
-    // in the window the click opened (src/main/notifiedCard.ts).
+    // A click on a card's notification asks this window to open that card, here or
+    // in the window the click opened; the window brings it to the front when it
+    // can and answers either way (src/main/notifiedCard.ts).
     window.infinitary.cards.onNotified(() => void openNotifiedCard(get).catch(() => {}));
     window.infinitary.events.on((event) => get().applyEvent(event));
     // Unanswered (a Mac this one controls is out of reach): the stage stays

@@ -509,8 +509,9 @@ export const shellChannels = {
     request: z.tuple([]),
     response: okSchema,
   },
-  // The card a click on its notification asked this window to open, once:
-  // taking it clears it (src/main/notifiedCard.ts). This computer's
+  // The card a click on its notification asked this window to open: it stays
+  // until the window answers for it with `inf:cards:opened-notified`
+  // (src/main/notifiedCard.ts). This computer's
   // notification, so the shell answers.
   "inf:cards:take-notified": {
     effect: "change",

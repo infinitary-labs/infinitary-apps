@@ -89,7 +89,7 @@ export function openGlanceCard(
   return opened;
 }
 
-/** The card a window is to open now, for a page of the first mate it is from; it stays until opened. */
+/** The card a window is to open now, for a page of the first mate it is from; it stays until that window answers for it, opened or out of reach. */
 export function takeNotifiedCard(): { cardId: string | null; delivery?: number } {
   if (!notified?.stays()) return { cardId: null };
   return { cardId: notified.cardId, delivery: notified.delivery };

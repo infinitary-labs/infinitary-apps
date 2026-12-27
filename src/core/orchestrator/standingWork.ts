@@ -106,9 +106,13 @@ function lineId(line: SharedLine): string {
 /** Whether work on it was begun and is not over: a start was given, and the captain has not stopped it since. */
 export function begun(tasks: TaskService, record: TaskRecord): boolean {
   if (record.kind !== "work" || TaskService.isClosed(record)) return false;
-  if (tasks.starts.stoppedByCaptain(record)) return false;
-  if (record.status === "active" || liveFirstmateTask(record)) return true;
-  return record.startPolicy === "when-ready" || failedStartOf(record) !== undefined;
+  const given =
+    record.status === "active" ||
+    liveFirstmateTask(record) ||
+    record.startPolicy === "when-ready" ||
+    failedStartOf(record) !== undefined;
+  // Asked last: it reads the task's stop lines, which most work filed for later has no need of.
+  return given && !tasks.starts.stoppedByCaptain(record);
 }
 
 type BatchPlace = {
@@ -317,14 +321,16 @@ function releasedAt(
   covered: boolean,
   now: number,
 ): number | undefined {
+  // Most work filed for later waited for nothing, so its stop lines are not read.
+  const closed = tasks.graph.latestBlockerClose(record.id);
+  if (closed === undefined) return undefined;
   const stopped = tasks.starts.stoppedByCaptain(record);
   if (!stopped && !covered) return undefined;
   if (tasks.graph.waitingOn(record.id).length > 0) return undefined;
-  const closed = tasks.graph.latestBlockerClose(record.id);
   const parked = (stopped ? tasks.starts.latestStopAt(record.id) : undefined) ?? record.createdAt;
   // A card about it, up or answered since that close, already asked them.
   const asked = Math.max(parked, latestCaptainAnswer(tasks, record.id)?.at ?? 0);
-  if (closed === undefined || closed <= asked) return undefined;
+  if (closed <= asked) return undefined;
   return waits.witnesses(record.id, now).decisionCardOpen ? undefined : closed;
 }
 
@@ -356,9 +362,8 @@ export function standingInventory(host: StandingWorkHost, now: number): Standing
     steps.set(record.id, step);
     return step;
   };
-  const filedForLater = { under3Days: 0, days3To14: 0, over14Days: 0 };
-  const savedPlans: StandingWork["savedPlans"] = { count: 0 };
   const parked: TaskRecord[] = [];
+  const filed: TaskRecord[] = [];
   for (const record of tasks.listLive()) {
     if (record.kind !== "work" || TaskService.isDeliveryChild(record)) continue;
     if (!begun(tasks, record)) {
@@ -388,7 +393,34 @@ export function standingInventory(host: StandingWorkHost, now: number): Standing
       for (const ask of asks ?? []) held.asks.add(ask);
       continue;
     }
-    if (record.status !== "open" || rows.has(record.id)) continue;
+    if (record.status === "open" && !rows.has(record.id)) filed.push(record);
+  }
+  for (const ask of missing) row(`ask:${ask.id}`, { ask }).asks.add(ask.id);
+  let counted: FiledCounts | undefined;
+  const counts = () => (counted ??= filedCounts(tasks, filed, now));
+  return {
+    rows: [...rows.values()],
+    openAsks: open,
+    get filedForLater() {
+      return counts().filedForLater;
+    },
+    get savedPlans() {
+      return counts().savedPlans;
+    },
+  };
+}
+
+type FiledCounts = Pick<StandingWork, "filedForLater" | "savedPlans">;
+
+/**
+ * Read only once a reader asks for a count. While no row is due, the heartbeat reads the rows
+ * every minute, and only a beat's text shows the counts, which look up what each filed task was
+ * built on: a cost that grows with everything filed for later.
+ */
+function filedCounts(tasks: TaskService, filed: readonly TaskRecord[], now: number): FiledCounts {
+  const filedForLater = { under3Days: 0, days3To14: 0, over14Days: 0 };
+  const savedPlans: StandingWork["savedPlans"] = { count: 0 };
+  for (const record of filed) {
     if (savedPlan(tasks, record)) {
       savedPlans.count += 1;
       savedPlans.oldest = Math.min(savedPlans.oldest ?? record.createdAt, record.createdAt);
@@ -399,8 +431,7 @@ export function standingInventory(host: StandingWorkHost, now: number): Standing
     else if (age <= 14 * DAY_MS) filedForLater.days3To14 += 1;
     else filedForLater.over14Days += 1;
   }
-  for (const ask of missing) row(`ask:${ask.id}`, { ask }).asks.add(ask.id);
-  return { rows: [...rows.values()], openAsks: open, filedForLater, savedPlans };
+  return { filedForLater, savedPlans };
 }
 
 /** When a row's oldest clock began. */

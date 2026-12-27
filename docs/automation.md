@@ -135,6 +135,7 @@ a scheduled turn with no news in it that carries the work standing still ("The s
 - The heartbeat rests after 12 quiet beats in a row, or after a beat whose first request read less than half its input from the cache, until the first mate's next turn of another kind.
   A beat's turn is the span from its run's firing to its settling, and a first mate request outside every beat's span is another turn.
   Each tick reads only the rule's newest runs and the first mate's last request; the first mate's requests since the oldest of its 13 newest beats, which say whether it rests, are read only when a quiet beat could go (`HeartbeatFacts.quiet`), since the ticks keep asking for as long as no beat goes.
+  For the same reason, what each task filed for later was built on, which only the beat's text counts, is read when a beat goes (`filedCounts`).
 - A beat due while the app was closed is dropped and the rule's next run moves 55 minutes on from start; no beat goes while one is still waiting.
 - What the first mate does with a row is in the runbook's guide,
   one question with three answers:

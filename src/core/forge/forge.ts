@@ -775,8 +775,8 @@ export interface Forge {
    */
   runsRunning?(): Promise<{ id: number; head: string }[]>;
   /**
-   * The runs of the project by their numbers, read together for the minute's
-   * watches (docs/forge.md, "Batched watch reads"): each with its latest
+   * The runs of the project by their numbers, read together for a round
+   * of watches (docs/forge.md, "Batched watch reads"): each with its latest
    * attempt's jobs, a failed one naming no step. A run the host leaves out
    * is not in the answer and is read by `workflows`; a rate limit throws.
    * Absent on a host that answers one run at a time.

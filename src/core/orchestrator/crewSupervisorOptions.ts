@@ -900,7 +900,7 @@ export type CrewSupervisorOptions = {
    */
   othersRunning?: CheckWatcherHost["othersRunning"];
   /**
-   * The line the minute's check readings and run watch readings share
+   * The line a look's check readings and run watch readings share
    * (`ChangeChecks.turns`). Absent means each goes on as its answer lands.
    */
   readingTurns?: CheckWatcherHost["turns"];
@@ -923,7 +923,7 @@ export type CrewSupervisorOptions = {
    */
   readNewerRun?: (taskId: string, runId: number) => Promise<WorkflowRun | undefined>;
   /**
-   * The minute's batched reads both watches share (docs/forge.md, "Batched
+   * A round's batched reads, which both watches share (docs/forge.md, "Batched
    * watch reads"). Absent means each watch reads its own run or version.
    */
   watchRound?: WatchRound;

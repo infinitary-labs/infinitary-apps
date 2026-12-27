@@ -376,8 +376,9 @@ The same runner times it (`StepRunner`, `CoreServices.step`), so its stalls are 
   that turn's end reads them instead.
   Then it delivers what it queued, such as the one retry for a message left without an answer, so that does not wait for the minute's tick.
 - `message:<channel>`, tallied: every message on the app's connections, a window's, a phone's or another computer's, as the core's dispatcher starts answering it; a request queued behind others runs its handler later as `handler:<channel>`, tallied too.
+- `watch-rounds`: the look at the run and check watches every 30 seconds between the minute's passes (`CrewWatch.pollRounds`; `docs/forge.md`, "The pace of the watches").
 - `settle-facts` and `held-recheck`:
-  the check watch's work once its reads came back,
+  the watches' work once a look's reads came back, the minute pass's or a `watch-rounds` look's,
   `held-recheck` also the card stack's look at its held cards after a record change (`CardService.recheckAfterChange`),
   and `evidence-record`,
   a check reading's record writes (`ChangeChecks.readWatched`),

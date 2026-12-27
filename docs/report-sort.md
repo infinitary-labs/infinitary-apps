@@ -39,7 +39,11 @@ A report is sorted from typed state the host already holds, never by a second mo
 The question is whose turn it is now.
 
 A standing named run watch (`runWatches`) shares the `checksWatched` witness with a pull request watch.
-The minute reader supplies the next named wake, so the idle ladder treats the task as moving, its report wakes nobody, and the task posture reads Waiting for checks (`docs/forge.md`, "The run watch").
+The watches' next round supplies the next named wake,
+so the idle ladder treats the task as moving,
+its report wakes nobody,
+and the task posture reads Waiting for checks (`docs/forge.md`,
+"The run watch").
 A pull request watch's early failure wake leaves that witness standing until the checks finish (`docs/forge.md`, "The check watch").
 So does its two-hour notice while the checks run on, until 24 hours after the watch began (`checksFollowed`; `docs/forge.md`, "Told once at the bound").
 

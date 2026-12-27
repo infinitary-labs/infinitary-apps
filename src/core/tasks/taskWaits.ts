@@ -89,6 +89,9 @@ export function taskWaitsOf(input: {
   }));
   const delivery = record.delivery;
   if (record.status === "active") {
+    // Neither watch names a next read: its saved `nextAt` is only the soonest
+    // one, and the pace of its rounds moves the real one (docs/forge.md, "The
+    // pace of the watches").
     const watch = checksFollowed(delivery);
     if (watch && watch.head === delivery?.headSha)
       waits.push({
@@ -96,9 +99,6 @@ export function taskWaitsOf(input: {
         kind: "checks",
         label: "Checks",
         since: watch.since,
-        ...(watch.nextAt !== undefined
-          ? { next: { kind: "next-read" as const, at: watch.nextAt } }
-          : {}),
       });
     for (const run of delivery?.runWatches ?? [])
       waits.push({
@@ -106,7 +106,6 @@ export function taskWaitsOf(input: {
         kind: "run",
         label: run.name,
         since: run.since,
-        next: { kind: "next-read", at: run.nextAt },
       });
   }
   const { continuation: gate, allowance } = liveGates(record);

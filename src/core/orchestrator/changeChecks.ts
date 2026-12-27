@@ -58,7 +58,7 @@ import { endsToldRunning, onlyStillRunning } from "./checksToldRunning";
 import {
   armWatch,
   CHECK_WATCH_BOUND_MS,
-  CHECK_WATCH_FAST_READS,
+  readsWhole,
   type WatchedCheck,
   type WatchedReading,
 } from "./checkWatch";
@@ -140,7 +140,7 @@ export class ChangeChecks {
   private readonly missingOnce = new Set<string>();
   /** Whether another run of a task's project runs, for watches whose run waits in its CI's queue. */
   private readonly projectRuns = new ProjectRuns((taskId) => this.changePlace(taskId));
-  /** The line the minute's readings take, the check watch's and the run watch's. */
+  /** The line a look's readings take, the check watch's and the run watch's. */
   readonly turns = new ReadingTurns(() => this.options.holdUpdates?.());
 
   constructor(
@@ -301,12 +301,13 @@ export class ChangeChecks {
       // Finished checks are when the merge card goes up: the review that may
       // still hold the merge is read with them (docs/forge.md, "A review the
       // host requires"). A failed read keeps the last review reading.
-      // Do not read the full draft on each fast tick. Refresh recipients on slow reads
+      // Do not read the full draft in each round. Refresh recipients on the slower whole reads
       // and after a crew turn, which may have requested a reviewer on this draft.
       const origin = change.draft ? this.context.approvedOrigin(taskId) : null;
       const handoff = record.delivery?.draftHandoff;
       const watch = record.delivery?.ciWatch;
-      const refresh = afterTurn || !watch || watch.tries >= CHECK_WATCH_FAST_READS;
+      const refresh =
+        afterTurn || !watch || readsWhole(watch, record.delivery?.ciAt, this.context.now());
       const readDraft =
         change.draft &&
         change.number !== undefined &&
@@ -323,7 +324,7 @@ export class ChangeChecks {
       // A reading where no check started reads the pull request too on the
       // same paced reads as the draft: a conflict there is why none will
       // start (#1757), so the watch wakes for it rather than waiting out its
-      // bound, without a full pull request read on every fast tick.
+      // bound, without a full pull request read in every round.
       const reviewed =
         !checks.problem &&
         change.number !== undefined &&

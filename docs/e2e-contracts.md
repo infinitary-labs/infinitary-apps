@@ -168,7 +168,7 @@ A focus move inside a frame tells no other page, so a journey whose next Playwri
 Playwright runs every read inside a frame as a user gesture, which gives that frame user activation for about five seconds: a spec that claims a frame cannot take focus, or that the shell gives it focus, reads only from the window until the claim is checked (`tests/e2e/frame-focus.spec.ts`).
 An iframe fires `load` even for a 404, so a served mount's presence is asserted with Electron's `session.fetch`.
 Every spec that reads a feed line or a now-panel row goes through `tests/e2e/rails.ts`.
-The Checks value on a task record or hover summary uses `taskCheckWords`; `taskFact(scope, "checks")` owns the whole cell, including its state dot, finished age and recorded watch schedules.
+The Checks value on a task record or hover summary uses `taskCheckWords`; `taskFact(scope, "checks")` owns the whole cell, including its state dot, finished age and named watches.
 `expectRecordTaskStatus` reads the record-specific status projection, not the list's status reason, and checks each relocated wait in the record's attention box.
 The native-pointer record fixture reuses the composed template program from the served body's script under its unchanged CSP, not the raw source file that lacks injected shared functions.
 Both docks start collapsed, and a collapsed dock's frame runs out of sight, where it never paints: a wait for its next animation frame never returns.

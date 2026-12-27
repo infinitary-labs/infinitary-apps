@@ -1053,7 +1053,10 @@ A task has no fixed number of calls: how many it may make follows how many the s
   a kept write,
   and an integration's call from its approval card (`IntegrationBinding.hearsClicks`).
   Merges, opened changes, check readings and workflow logs go through the forge itself and were never held here.
-  A panel's calls, the automation looks and the run and check watches are not held either, but the host counts them, so the tasks' share shrinks by them.
+  A panel's calls and the automation looks are not held either,
+  and the run and check watches keep a pace of their own ("The pace of the watches" below);
+  the host counts them all,
+  so the tasks' share shrinks by them.
   The first mate's own calls share as one caller.
 - **Each host.**
   GitLab counts by the minute, or by the period a server's administrator set, and is shared within it.
@@ -3356,10 +3359,10 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
 - **Durable**: the watch is a delivery fact on the task, `ciWatch { head, since, nextAt, tries, failureSeen, queue }`, so it outlives a restart and ends with the task.
   A reading at the head already watched keeps its start.
   `failureSeen` means the early wake for that head already went, or the crewmate already read a red check, so that wake is not sent again.
-- **Read** on the shared 60 s tick (`CrewWatch.pollCheckWatches`,
+- **Read** in its sign-in's rounds (`CrewWatch.pollRounds` and the minute's `pollCheckWatches`,
   through `ChangeChecks.readWatched`):
-  every minute for 10 minutes,
-  then every 2,
+  every 30 seconds to every 5 minutes,
+  by how much of the host's limit is used ("The pace of the watches" below),
   asked together with the other watches ("Batched watch reads" below),
   up to the two-hour bound,
   which leaves out time held in its CI's queue ("Waiting in its CI's queue" below).
@@ -3369,7 +3372,14 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   The queued time comes from a run's `run_started_at`, which a re-run resets; a GitLab pipeline's from its earliest waiting job, since a retry creates new jobs; a Bitbucket rerun (`run_number` above 1) names none.
   A run waits when every unfinished job of it does, though its first jobs finished: GitHub reads such a run `pending` (confirmed with a two-job workflow on the test repository), GitLab's pipeline row follows its jobs since GitLab reads that pipeline `running` (`pipelineQueue`), and the run watch reads its jobs; a wake says the run or checks have not started only when none of its jobs, or none of the version's own checks (`someFinished`), started or finished.
   When every own pending check waits so (`runNotStarted`), the checks line, the merge card's Checks, `check_change` and the Batches panel say `waiting in its CI's queue for 40m`, timed from the earliest `queuedAt` (`checksSpanOf`).
-  While the watched run waits, each read asks whether another run of the same project is running (`Forge.runsRunning`, one repository-wide read per project shared by every watch for 30 s, `ProjectRuns`; GitHub's reads are conditional), and the watch's `queue` (`WatchQueue`) adds the time since its last read to `waitedMs`, and to `heldMs` when another run was running.
+  While the watched run waits,
+  each read asks whether another run of the same project is running (`Forge.runsRunning`,
+  one repository-wide read per project shared by every watch in a round,
+  `ProjectRuns`;
+  GitHub's reads are conditional),
+  and the watch's `queue` (`WatchQueue`) adds the time since its last read to `waitedMs`,
+  and to `heldMs` when another run was running.
+  A failed read saw no run, so the time up to it is counted by the next read that answers.
   The bound does not count `heldMs`, and a read that finds the run waiting behind another never ends the watch as timed out; with nothing else running a wait counts, so a run no machine takes still ends the watch at two hours, with a wake that says no check started and names the wait (`notStarted`).
   Every watch ends 24 hours after it began (`WATCH_LIMIT_MS`, `watchTimedOut` in `src/core/orchestrator/watchQueue.ts`), and a timed-out wake names the wait apart from the run: `waited 1h 40m in its CI's queue, ran 25m` (`queueWords`).
   A host that cannot list its running runs, or a read of them that fails, counts as nothing else running.
@@ -3452,7 +3462,18 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
 - **A local-only change** (#483), once a merge card offered it (`readsLocal`), has nothing where a project lives to read: on the same ticks as a branch-only change, the watch reads the commit its working copy has checked out (`recordLocalTip`) and records it with the time of the reading as `TaskDelivery.localTip`, writing nothing when that commit is unchanged.
   A failed read holds nothing; what the reading holds back or takes off a merge card is in `docs/card-threads.md`, "A reworked merge card", and `docs/delivery-rigor.md`, "A card behind its change".
 - **Never stuck on one read** (INF-7527 part B): a read of a task that has not settled after five minutes (`REQUEST_QUIET_MS`) is let go and counts as a failed read, so a later pass reads the task again; its GitHub fetches that join the request signal are aborted then, and its late end clears no newer read's mark.
-- **A conflict** (#544, #1757): a reading of finished checks also reads the pull request, and so does one where no check started, on the watch's slow reads and after a crew turn (the same pacing as a draft's read, never every fast tick); when the host reads it as conflicting with its base at the watched version, the watch ends at once with a `conflict` wake naming the checks read, that GitHub starts no `pull_request` workflow while it conflicts, and that the crewmate brings the branch up to date and pushes, rather than waiting out the two-hour bound or reporting the checks finished.
+- **A conflict** (#544,
+  #1757):
+  a reading of finished checks also reads the pull request,
+  and so does one where no check started,
+  once in every two minutes from the watch's tenth minute and after a crew turn (`readsWhole`,
+  the same pacing as a draft's read,
+  never every round);
+  when the host reads it as conflicting with its base at the watched version,
+  the watch ends at once with a `conflict` wake naming the checks read,
+  that GitHub starts no `pull_request` workflow while it conflicts,
+  and that the crewmate brings the branch up to date and pushes,
+  rather than waiting out the two-hour bound or reporting the checks finished.
   At a version a kept approval covers, that wake carries the approval's line, as any wake that is not a pass does.
 - **Bound to the head**: a new head where the project lives re-arms the watch for it, and only the head it last saw is woken about.
   A reading the crewmate takes itself that finds the checks finished ends the watch (it already knows); the merge card gate's does not, so the crewmate still hears.
@@ -3529,7 +3550,7 @@ The inbox records `main-check-finished:<sha>`, so a restart does not send that c
 The named task's close still resumes the crewmate.
 On Bitbucket and Bitbucket Data Center the reading is the build statuses on the main branch's head.
 A host without `branchChecks` — a plain Git host, and GitLab until it can read a branch's checks apart from a merge request — keeps that close as the only resume.
-A failed read waits out the check watch's slow pause and wakes nobody; on GitHub's rate limit it waits until the time GitHub named, when that is later.
+A failed read waits two minutes (`CHECK_WATCH_SLOW_MS`) and wakes nobody; on GitHub's rate limit it waits until the time GitHub named, when that is later.
 The same branch reading answers a crewmate's own failed check at once: a reading of the task's pull request that finds a check red records the default branch's newest run of it as evidence ("Check facts and crew judgment", INF-1915 fix 1), so the diagnosis a `baseline-blocked` classification needs starts from a typed fact rather than a second read.
 
 ## The checks cell's time
@@ -3552,7 +3573,12 @@ Those facts, in `crew_status` and at the end of a crewmate's report wake, word t
 
 A task with no change yet shows the run it started by hand instead, when the app watches one (INF-594, "The run watch" below).
 The run reader keeps the host's times (`WorkflowRun.startedAt`, `finishedAt`): a GitHub run's `run_started_at`, the latest attempt's start, and once completed its `updated_at`, because a run has no `completed_at`; a GitLab pipeline's `started_at` and `finished_at`.
-Every reading of a watched run - the crewmate's short read and the minute reader's - writes `runChecks` on the delivery facts (`runChecksOf` in `src/core/orchestrator/runWatch.ts`): the run, its state (running, passed, failed or cancelled), its times and the reading's time.
+Every reading of a watched run - the crewmate's short read and the watch's - writes `runChecks` on the delivery facts (`runChecksOf` in `src/core/orchestrator/runWatch.ts`):
+the run,
+its state (running,
+passed,
+failed or cancelled),
+its times and the reading's time.
 It stays after the watch ends, so a finished run says `passed in 3h 26m · 5m ago`.
 A reading of another run replaces it only when that run started at or after it, so the newest run shows.
 The run is read by its number, never by its commit, which may carry other checks; a task with a change shows the change's checks.
@@ -3567,7 +3593,7 @@ A run read at another version shows no state, and the state goes when the watch 
 
 A crewmate's short `read_workflow({ runId })` of a run still going saves a watch in the task's `runWatches` delivery facts (`WorkflowEvidenceService`, `RunWatcher`).
 The short read says the app is watching and tells the crewmate to end its turn, never sleep or loop on reads.
-The run and its latest jobs are read on the supervisor's shared 60-second tick,
+The run and its latest jobs are read in its sign-in's rounds ("The pace of the watches" below),
 together with every other watched run ("Batched watch reads" below),
 through the project's forge and app-owned sign-in,
 with no model turn and outside the gateway's sharing.
@@ -3677,13 +3703,15 @@ The app builds a new client for each call, so the store lives in the home's forg
 
 ## Batched watch reads
 
-Each minute the watches due on the tick ask GitHub about everything they watch together, in place of two or three REST reads each (`WatchRound` in `src/core/orchestrator/watchRound.ts`, INF-18500).
+In each round ("The pace of the watches" below) the watches due ask GitHub about everything they watch together,
+in place of two or three REST reads each (`WatchRound` in `src/core/orchestrator/watchRound.ts`,
+INF-18500).
 One GraphQL request a repository names every watched run (`Forge.watchedRuns`) and another every watched pushed version (`Forge.watchedChecks`),
 up to 50 runs and 30 versions a request (`src/core/forge/providers/github/watchReads.ts`);
 a run or version several tasks watch is asked about once.
 Tasks of one contribution project can publish to its fork or to the project it came from, and each run and version is asked where its own task publishes.
 A run that a contribution's fork hosts is not in that project, so it keeps its REST reads, which try the fork next.
-GraphQL has an hourly limit of its own, so a minute with nothing to say spends almost nothing of the REST limit.
+GraphQL has an hourly limit of its own, so a round with nothing to say spends almost nothing of the REST limit.
 
 - **A batched reading only says that nothing needs a wake.**
   It is taken while the run or a check still runs, no failure is news to the crewmate, and the watch is inside its bound.
@@ -3700,7 +3728,7 @@ GraphQL has an hourly limit of its own, so a minute with nothing to say spends a
   a query it refuses,
   a version whose list of workflow runs it refuses,
   and a host with no batched read (GitLab,
-  Bitbucket) leave each watch to its REST reads on the same tick.
+  Bitbucket) leave each watch to its REST reads in the same round.
 - **A rate limit refusal holds the round**:
   when any of these reads is refused for GitHub's rate limit,
   over GraphQL or REST,
@@ -3717,6 +3745,47 @@ GraphQL has an hourly limit of its own, so a minute with nothing to say spends a
   comments,
   whether another run of the project runs,
   and which newer run replaced a cancelled one stay conditional REST reads.
+
+## The pace of the watches
+
+The run watch and the check watch read in rounds,
+one after another for each sign-in,
+and how often follows how much of the host's limit is used,
+so nothing is set by hand and no fixed pace has to fit every person (INF-18500's approved plan,
+part 4).
+`WatchGate` (`src/core/orchestrator/watchGate.ts`),
+one for the home and shared with the automation looks,
+decides whether a round begins (`joinsRound`);
+`HostCalls` ("Sharing the calls that are left" above) holds the only count it reads.
+
+- **The pace**:
+  a round waits as long as needed for the hour to end at 80% of its limit (`ROUND_AIM`),
+  from the host's own count,
+  what the last rounds cost and what everything else on the account spent over the last ten minutes:
+  every 30 seconds with room (`ROUND_FAST_MS`),
+  up to every 5 minutes near the limit (`ROUND_SLOW_MS`).
+  It is worked out again at every look, so a burst elsewhere slows the next round.
+- **The limit it aims at** is the one the host names; on GitHub never more than 5,000 (`ROUND_LIMIT`), since `gh` on the same account stops there while GitHub may let the app go on.
+- **Held until the reset**:
+  no round begins while what the last one cost no longer fits under the host's limit.
+  The app knows the count from answers alone, so calls others make after its last answer can still leave a round refused, which holds the round as any refusal does ("Batched watch reads" above).
+- **What a round costs** is what its own reads spent (`forRound`):
+  one for each counted answer,
+  a GraphQL request's points as GitHub names them (`rateLimit { cost }`),
+  and nothing for a 304.
+  The dearer of the two newest rounds counts, since the newest may still be reading.
+  What a wake sets off, such as a crewmate's turn, is not the round's (`besideRound`).
+  Each limit a round spends is weighed, and the one with the least room sets the pace.
+- **Each host**:
+  a host with no batched read is paced the same.
+  Bitbucket names only the hour's limit, so the count is the answers the app hears.
+  A host that names no limit gets a round every 30 seconds.
+- **The clock**:
+  the shared tick passes once a minute, so the rounds have a look of their own on the rest clock every 30 seconds (`CrewWatch.pollRounds`), which looks at standing watches alone.
+- **At any pace** the wakes, their words, the bounds and the queue's waiting time stay the same to within one gap: they are counted by the clock, never by the number of reads.
+- **Outside the pace**: the read after a crewmate's turn, the quiet refresh and the reads of the branch work goes into keep their own times.
+
+Evidence: `watchPace.bounded.test.ts`, `watchRound.bounded.test.ts` and `core.wiring.test.ts` ("reads the watches every 30 seconds by its own clock ...").
 
 ## Time limits
 

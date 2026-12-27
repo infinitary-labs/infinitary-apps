@@ -1070,6 +1070,7 @@ export type CiWatch = {
   head: string;
   since: number;
   nextAt: number;
+  /** Reads so far. Nothing here reads it: an older app opening this record picks its full reads by it. */
   tries: number;
   failureSeen?: boolean;
   /** The queue's account of this watch (`WatchQueue`); absent on a watch saved before the app kept it. */

@@ -653,6 +653,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     CALLS_CEILING: record(
       "past nine tenths of the limit the host names, a task's call is refused in words saying when calls return; the start of the project's checks, merges and what the captain clicks still go",
     ),
+    // The captain approved INF-18500's plan, whose pace aims no higher than the 5,000 an hour `gh` stops at
+    // (docs/forge.md, "The pace of the watches").
+    ROUND_LIMIT: record(
+      "past four fifths of it on GitHub the run and check watches read every 5 minutes; they go on until the host's own limit is spent, then from its reset, and a crewmate's own read is never held by it",
+    ),
   },
   "src/core/forge/storyMap.ts": {
     UNPACKED_MAX: physical(

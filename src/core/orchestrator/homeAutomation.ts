@@ -25,6 +25,7 @@ import type { OfferAnswers } from "./offerAnswers";
 import { waitThroughAutomation } from "./putOffs";
 import { Scheduler, type SchedulerOptions } from "./scheduler";
 import { integrationEvents, withTaskEvents } from "./taskEvents";
+import type { WatchGate } from "./watchGate";
 import type { WorkCapacityHost } from "./workCapacity";
 
 /**
@@ -51,6 +52,7 @@ export function startHomeAutomation({
   defaultBranchHead,
   offerAnswers,
   capacity,
+  watchGate,
 }: {
   db: AppDatabase;
   decisions: DecisionModels;
@@ -82,6 +84,8 @@ export function startHomeAutomation({
   offerAnswers?: Pick<OfferAnswers, "isDeclined">;
   /** What work can run on now, beside each beat's rows (docs/automation.md, "What work can run on"). */
   capacity: WorkCapacityHost;
+  /** The home's one gate, shared with the crew's run and check watches. */
+  watchGate: WatchGate;
 }) {
   const scheduleStore = new ScheduleStore(db);
   // A reader over the usage ledger, whose one writer is `homeUsage`'s store.
@@ -112,6 +116,7 @@ export function startHomeAutomation({
     inbox,
     broadcastEvent,
     now,
+    watchGate,
     events: withTaskEvents(tasks, integrationEvents(integrations), supervisor.inPlaceWork.tagWaits),
     raise: (cardId) => void supervisor.cards.putOffs.raiseCard(cardId),
     // A hold's event rule ends its task's hold (docs/automation.md, "A rule that ends a hold").

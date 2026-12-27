@@ -87,6 +87,7 @@ import { PurgedFolderHolds, removeLeftPurgedFolders } from "./purgedFolders";
 import { ReaderWebService } from "./readerWeb";
 import { reviewerChooser } from "./reviewerChoice";
 import type { Ticker } from "./ticker";
+import type { WatchGate } from "./watchGate";
 import { WatchRound } from "./watchRound";
 import type { WorkflowEvidenceService } from "./workflowEvidence";
 
@@ -152,6 +153,7 @@ export function startHomeCrew({
   workflowEvidence,
   batches,
   forgeFor,
+  watchGate,
   leftoverPrograms,
   step,
   homePersonal,
@@ -238,6 +240,8 @@ export function startHomeCrew({
   workflowEvidence: WorkflowEvidenceService;
   batches: Pick<import("../batches/batches").Batches, "record" | "stackDisposition" | "standing">;
   forgeFor: HomeForges["forgeFor"];
+  /** The home's one gate, shared with Automation's watches. */
+  watchGate: WatchGate;
   leftoverPrograms: LeftoverPrograms;
   step: <T>(name: string, run: () => T) => T;
   homePersonal: Pick<HomePersonal, "live">;
@@ -308,11 +312,14 @@ export function startHomeCrew({
     there: (deviceId) => homeDevices.signIns.lastSaid(deviceId)?.accounts,
   });
   const purgedFolders = new PurgedFolderHolds(settings);
-  const watchRound = new WatchRound({
-    runPlace: (taskId) => workflowEvidence.runPlace(taskId),
-    changePlace: (taskId) => changeDelivery.checks.changePlace(taskId),
-    readRun: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
-  });
+  const watchRound = new WatchRound(
+    {
+      runPlace: (taskId) => workflowEvidence.runPlace(taskId),
+      changePlace: (taskId) => changeDelivery.checks.changePlace(taskId),
+      readRun: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
+    },
+    watchGate,
+  );
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
     captainTimeZone: (at) => timeZoneFact(at),

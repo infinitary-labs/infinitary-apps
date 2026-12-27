@@ -10918,10 +10918,12 @@
     <string name="settleProblemHostUnreached">impossible de joindre l’hébergeur du projet – réessayez</string>
     <string name="settleProblemLocalConflict">impossible de la mettre à jour – le travail et votre projet ont modifié le même endroit</string>
     <string name="settleProblemMissingHere">il manque sur cet ordinateur quelque chose de nécessaire</string>
+    <string name="settleProblemNotSigned">ce projet signe ses commits, et git n’a pas pu signer la fusion. Rien n’a changé. Déverrouillez ou corrigez votre clé de signature, puis fusionnez à nouveau.</string>
     <string name="settleProblemNotSignedIn">l’app n’est pas connectée là où se trouve le projet – connectez-la dans Réglages → Projets, ou gardez le projet sur cet ordinateur</string>
     <string name="settleProblemProjectNotFound">le projet est introuvable là où il est hébergé</string>
     <string name="settleProblemSignInAgain">l’hébergeur du projet n’a pas accepté la connexion sur cet ordinateur – reconnectez-vous dans Réglages → Projets</string>
     <string name="settleProblemSignInRefused">l’hébergeur du projet n’a pas accepté la connexion sur cet ordinateur</string>
+    <string name="settleProblemSigningUnanswered">ce projet signe ses commits, et votre programme de signature n’a pas répondu en %1$s secondes. Rien n’a changé. Déverrouillez-le, puis fusionnez à nouveau.</string>
     <string name="settleProblemStopped">l’opération a été arrêtée avant la fin</string>
     <string name="settleProblemUncommittedEdits">votre projet contient des changements qui ne sont pas encore commités – commitez-les ou mettez-les d’abord de côté</string>
     <string name="settleProblemUnknown">un problème est survenu – réessayez</string>
@@ -10946,6 +10948,7 @@
     <string name="settleReviewUncovered">Elle ne couvre pas %1$s, la version proposée.</string>
     <string name="settleRunRest">Exécution %3$s demandée sur %2$s, que l’app surveille ; lue %1$s</string>
     <string name="settleRunningFor">en cours depuis %1$s</string>
+    <string name="settleSigning">Signature de la fusion en cours. Si votre programme de signature demande une phrase secrète ou un contact, répondez-lui sur cet ordinateur.</string>
     <string name="settleVerdictBaselineBlocked">Cassé aussi sur la branche principale</string>
     <string name="settleVerdictFailsOnMain">Échoue aussi sur la branche principale</string>
     <string name="settleVerdictMainLine">La dernière exécution de cette vérification sur la branche principale a aussi échoué, sur %2$s, lue %1$s : l’échec est donc extérieur à cette modification ; l’app surveille l’exécution de la branche principale.</string>

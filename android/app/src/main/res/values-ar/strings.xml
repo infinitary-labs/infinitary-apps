@@ -11887,10 +11887,12 @@
     <string name="settleProblemHostUnreached">تعذّر الوصول إلى مستضيف المشروع - حاول مرة أخرى</string>
     <string name="settleProblemLocalConflict">تعذّر تحديثها بآخر التغييرات - العمل ومشروعك غيّرا الموضع نفسه</string>
     <string name="settleProblemMissingHere">ينقص هذا الكمبيوتر شيء تحتاج إليه</string>
+    <string name="settleProblemNotSigned">هذا المشروع يوقّع إيداعاته، وتعذّر على git توقيع الدمج. لم يتغيّر شيء. افتح قفل مفتاح التوقيع أو أصلحه، ثم ادمج مجددًا.</string>
     <string name="settleProblemNotSignedIn">لم يُسجَّل دخول التطبيق حيث يُستضاف المشروع - سجّل الدخول من الإعدادات ← المشاريع، أو أبقِ المشروع على هذا الكمبيوتر</string>
     <string name="settleProblemProjectNotFound">تعذّر العثور على المشروع حيث يُستضاف</string>
     <string name="settleProblemSignInAgain">لم يقبل مستضيف المشروع تسجيل الدخول على هذا الكمبيوتر - سجّل الدخول مجددًا من الإعدادات ← المشاريع</string>
     <string name="settleProblemSignInRefused">لم يقبل مستضيف المشروع تسجيل الدخول على هذا الكمبيوتر</string>
+    <string name="settleProblemSigningUnanswered">هذا المشروع يوقّع إيداعاته، ولم يستجب برنامج التوقيع لديك خلال %1$s ثانية. لم يتغيّر شيء. افتح قفله، ثم ادمج مجددًا.</string>
     <string name="settleProblemStopped">أُوقف قبل أن يكتمل</string>
     <string name="settleProblemUncommittedEdits">في مشروعك تعديلات غير مودَعة بعد - أودِعها أو ضعها جانبًا أولًا</string>
     <string name="settleProblemUnknown">حدث خطأ - حاول مرة أخرى</string>
@@ -11915,6 +11917,7 @@
     <string name="settleReviewUncovered">لا تشمل %1$s، النسخة المعروضة.</string>
     <string name="settleRunRest">التشغيل المطلوب %3$s على %2$s، ويراقبه التطبيق؛ قُرئ %1$s</string>
     <string name="settleRunningFor">قيد التشغيل منذ %1$s</string>
+    <string name="settleSigning">جارٍ توقيع الدمج. إذا طلب برنامج التوقيع لديك عبارة مرور أو لمسة، فاستجب له على هذا الكمبيوتر.</string>
     <string name="settleVerdictBaselineBlocked">معطّل على الفرع الرئيسي أيضًا</string>
     <string name="settleVerdictFailsOnMain">يفشل على الفرع الرئيسي أيضًا</string>
     <string name="settleVerdictMainLine">فشل أحدث تشغيل لهذا الفحص على الفرع الرئيسي أيضًا، عند %2$s، وقُرئ %1$s، لذا فالفشل خارج هذا التغيير؛ يراقب التطبيق تشغيله على الفرع الرئيسي.</string>

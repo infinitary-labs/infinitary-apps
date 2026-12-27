@@ -9300,10 +9300,12 @@
 "settleProblemHostUnreached" = "無法連線到專案的主機，請再試一次";
 "settleProblemLocalConflict" = "無法更新到最新，這項工作和你的專案改動了同一處";
 "settleProblemMissingHere" = "這部電腦上缺少它需要的東西";
+"settleProblemNotSigned" = "這個專案會簽署提交，但 git 無法簽署這次合併。沒有任何變更。請解鎖或修復你的簽署金鑰，然後重新合併。";
 "settleProblemNotSignedIn" = "應用程式沒有登入專案所在處，請在 設定 → 專案 中登入，或把專案留在這部電腦上";
 "settleProblemProjectNotFound" = "在專案所在處找不到這個專案";
 "settleProblemSignInAgain" = "專案的主機沒有接受這部電腦上的登入，請在 設定 → 專案 中重新登入";
 "settleProblemSignInRefused" = "專案的主機沒有接受這部電腦上的登入";
+"settleProblemSigningUnanswered" = "這個專案會簽署提交，但你的簽署程式沒有在 %1$@ 秒內回應。沒有任何變更。請解鎖它，然後重新合併。";
 "settleProblemStopped" = "它在完成之前被停止了";
 "settleProblemUncommittedEdits" = "你的專案裡有尚未提交的修改，請先提交或把它們擱置";
 "settleProblemUnknown" = "出了點問題，請再試一次";
@@ -9328,6 +9330,7 @@
 "settleReviewUncovered" = "它不涵蓋待合併的版本 %1$@。";
 "settleRunRest" = "在 %2$@ 請求的執行 %3$@，Infinitary 正在關注；%1$@讀取";
 "settleRunningFor" = "已執行 %1$@";
+"settleSigning" = "正在為合併簽署。如果你的簽署程式要求輸入密碼短語或觸碰，請在這台電腦上回應。";
 "settleVerdictBaselineBlocked" = "主分支上也已損壞";
 "settleVerdictFailsOnMain" = "主分支上也未通過";
 "settleVerdictMainLine" = "主分支上這項檢查最新的一次執行也未通過，版本 %2$@，%1$@讀取，所以失敗與這項變更無關；Infinitary 會關注主分支上的這項檢查。";

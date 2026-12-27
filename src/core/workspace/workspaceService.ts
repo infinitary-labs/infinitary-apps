@@ -56,6 +56,7 @@ import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFor
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 import { ProjectFilesHeads } from "./projectFilesHeads";
 import { readBranchHead, readSince } from "./reviewRevision";
+import { MergeSigner } from "./signedMerge";
 import { type ApprovedVersion, stackedBase } from "./stackedBase";
 import {
   branchForWorktree,
@@ -185,6 +186,8 @@ export type WorkspaceServiceOptions = {
   fetchTimeoutMs?: number;
   /** How long a local merge waits for a git lock another program holds. */
   heldLockWaitMs?: number;
+  /** How long a local merge waits for the person's signing program. */
+  signingWaitMs?: number;
   /**
    * The branch work goes into, by name (`branchWorkGoesInto`): a task's own when its id is
    * given, else the project's working branch. Empty keeps the host default; a missing name
@@ -1205,21 +1208,25 @@ export class WorkspaceService {
    * touched (`landBesideFolder`). A refusal gives the concrete reason and
    * leaves the project as found, or says the folder could not be put back. Lands of one repository take turns,
    * so every read here, `beforeDispatch` included, runs once this one's turn
-   * comes (`landInTurn`).
+   * comes (`landInTurn`). `onSigning` hears that the person's signing
+   * program is about to be asked, in a project that signs its commits.
    */
   landTaskWork(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
     beforeDispatch?: (head?: string) => string | undefined,
+    onSigning?: () => void,
   ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
+    const signer = new MergeSigner(workspace.repoDir, onSigning, this.options.signingWaitMs);
     return landInTurn(
       workspace.repoDir,
-      () => this.landTaskWorkNow(workspace, beforeDispatch),
+      () => this.landTaskWorkNow(workspace, signer, beforeDispatch),
       this.options.heldLockWaitMs,
     );
   }
 
   private async landTaskWorkNow(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
+    signer: MergeSigner,
     beforeDispatch?: (head?: string) => string | undefined,
   ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
     const { repoDir, branch, authored } = workspace;
@@ -1251,7 +1258,7 @@ export class WorkspaceService {
     const message = authored
       ? [authored.subject, authored.body].filter(Boolean).join("\n\n")
       : "integrate task work";
-    const input = { repoDir, branch, into, target, head, message, check };
+    const input = { repoDir, branch, into, target, head, message, signer, check };
     const { mode, landed } =
       into === current ? await landInFolder({ ...input, base }) : await landBesideFolder(input);
     return { mode, into, landed };

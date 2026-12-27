@@ -293,6 +293,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1, 21, 31, "few
 | session (a provider's allowance window, such as Claude's five hours) | сеанс | "лимит на сеанс"; never сессия, and never for a conversation. |
 | Settings | Настройки | Plural, so "Настройки открыты". |
 | Sharing (Settings section) | Общий доступ | As macOS Russian names Sharing. |
+| sign (a commit), signing key | подписать, ключ для подписи | "подписанные коммиты". |
 | sign-in / sign in | вход / войти | "войти снова". |
 | skills (an agent's) | навыки | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | бюджет расходов | «Бюджет» alone on the button, the row and the task's facts; the menu item says «Бюджет расходов» and the command «Задать бюджет расходов»; the crew «распределяет работу» (paces) within it. Kept apart from «лимит» (a plan's allowance). |

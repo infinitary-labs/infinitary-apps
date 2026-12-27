@@ -10918,10 +10918,12 @@
     <string name="settleProblemHostUnreached">não foi possível conectar ao host do projeto - tente de novo</string>
     <string name="settleProblemLocalConflict">não foi possível atualizá-la - o trabalho e o seu projeto mudaram o mesmo lugar</string>
     <string name="settleProblemMissingHere">falta neste computador algo de que ela precisava</string>
+    <string name="settleProblemNotSigned">este projeto assina seus commits, e o git não conseguiu assinar a mesclagem. Nada mudou. Desbloqueie ou corrija sua chave de assinatura e mescle de novo.</string>
     <string name="settleProblemNotSignedIn">o app não fez login onde o projeto fica - faça login em Ajustes → Projetos ou mantenha o projeto neste computador</string>
     <string name="settleProblemProjectNotFound">o projeto não foi encontrado onde ele fica</string>
     <string name="settleProblemSignInAgain">o host do projeto não aceitou o login neste computador - faça login de novo em Ajustes → Projetos</string>
     <string name="settleProblemSignInRefused">o host do projeto não aceitou o login neste computador</string>
+    <string name="settleProblemSigningUnanswered">este projeto assina seus commits, e o seu programa de assinatura não respondeu em %1$s segundos. Nada mudou. Desbloqueie-o e mescle de novo.</string>
     <string name="settleProblemStopped">foi interrompido antes de terminar</string>
     <string name="settleProblemUncommittedEdits">seu projeto tem edições que ainda não estão em um commit - faça o commit delas ou deixe-as de lado primeiro</string>
     <string name="settleProblemUnknown">algo deu errado - tente de novo</string>
@@ -10946,6 +10948,7 @@
     <string name="settleReviewUncovered">Ela não cobre %1$s, a versão oferecida.</string>
     <string name="settleRunRest">Execução %3$s solicitada em %2$s, que o app acompanha; lida %1$s</string>
     <string name="settleRunningFor">em execução há %1$s</string>
+    <string name="settleSigning">Assinando a mesclagem. Se o seu programa de assinatura pedir uma frase secreta ou um toque, responda a ele neste computador.</string>
     <string name="settleVerdictBaselineBlocked">Quebrado também no branch principal</string>
     <string name="settleVerdictFailsOnMain">Falha também no branch principal</string>
     <string name="settleVerdictMainLine">A execução mais recente desta verificação no branch principal também falhou, em %2$s, lida %1$s, então a falha está fora desta alteração; o app acompanha a execução do branch principal.</string>

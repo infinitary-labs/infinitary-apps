@@ -11241,10 +11241,12 @@
     <string name="settleProblemHostUnreached">hostitel projektu není dostupný – zkuste to znovu</string>
     <string name="settleProblemLocalConflict">nepodařilo se ji aktualizovat – práce i váš projekt změnily stejné místo</string>
     <string name="settleProblemMissingHere">na tomto počítači chybí něco, co potřebuje</string>
+    <string name="settleProblemNotSigned">tento projekt podepisuje své commity a git sloučení nedokázal podepsat. Nic se nezměnilo. Odemkněte nebo opravte svůj podpisový klíč a slučte znovu.</string>
     <string name="settleProblemNotSignedIn">aplikace není přihlášená tam, kde je projekt uložený – přihlaste se v Nastavení → Projekty, nebo projekt ponechte na tomto počítači</string>
     <string name="settleProblemProjectNotFound">projekt se nepodařilo najít tam, kde je uložený</string>
     <string name="settleProblemSignInAgain">hostitel projektu nepřijal přihlášení na tomto počítači – přihlaste se znovu v Nastavení → Projekty</string>
     <string name="settleProblemSignInRefused">hostitel projektu nepřijal přihlášení na tomto počítači</string>
+    <string name="settleProblemSigningUnanswered">tento projekt podepisuje své commity a váš podepisovací program neodpověděl do %1$s sekund. Nic se nezměnilo. Odemkněte ho a slučte znovu.</string>
     <string name="settleProblemStopped">bylo to zastaveno před dokončením</string>
     <string name="settleProblemUncommittedEdits">váš projekt má úpravy, které ještě nejsou v commitu – nejdřív je commitněte nebo odložte</string>
     <string name="settleProblemUnknown">něco se pokazilo – zkuste to znovu</string>
@@ -11269,6 +11271,7 @@
     <string name="settleReviewUncovered">Neplatí pro nabízenou verzi %1$s.</string>
     <string name="settleRunRest">Vyžádaný běh %3$s na %2$s, který aplikace sleduje; načteno %1$s</string>
     <string name="settleRunningFor">běží %1$s</string>
+    <string name="settleSigning">Sloučení se podepisuje. Pokud váš podepisovací program žádá o heslovou frázi nebo dotyk, odpovězte mu na tomto počítači.</string>
     <string name="settleVerdictBaselineBlocked">Rozbité i na hlavní větvi</string>
     <string name="settleVerdictFailsOnMain">Selhává i na hlavní větvi</string>
     <string name="settleVerdictMainLine">Nejnovější běh této kontroly na hlavní větvi také selhal, na %2$s, načteno %1$s, takže selhání leží mimo tuto změnu; aplikace běh na hlavní větvi sleduje.</string>

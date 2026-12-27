@@ -266,6 +266,7 @@ Particles after a filled value are avoided by word order, or written in the pair
 | session, transcript | (not used) | 대화 instead |
 | Set by your organization | 조직에서 설정함 | Settings → General's heading on a managed computer. |
 | Settings | 설정 | |
+| sign (a commit), signing key | 서명, 서명 키 | "서명된 커밋" |
 | sign-in / sign in | 로그인 / 로그인하다 | Korean software uses 로그인 for both the noun and the verb |
 | squash (the host's merge method) | 스쿼시 | GitHub's Korean docs. |
 | Stable, Alpha (the update channels) | 안정, 알파 | Quoted in a sentence: “안정” 채널. |

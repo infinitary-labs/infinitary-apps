@@ -264,6 +264,7 @@ A number placeholder sits directly against its counter with no space (「{count}
 | server (a Discord server) | サーバー | Discord's own Japanese word. |
 | Set by your organization | 組織による設定 | Settings → General's heading on a managed computer. |
 | Settings | 設定 | macOS Japanese. |
+| sign (a commit), signing key | 署名、署名キー | 「署名済みのコミット」; never サインイン, which is signing in. |
 | sign-in / sign in | サインイン / サインインする | Apple and GitHub Japanese use サインイン; never トークン or 認証情報. |
 | spending budget (a pay-per-use account's own amount per day, week or month) | 支出予算 | 「予算」 alone on the button, the row and the task's facts; the crew paces its work to it (作業ペースを配分). |
 | squash (the host's merge method) | スカッシュ | GitHub Japanese docs' スカッシュマージ. |

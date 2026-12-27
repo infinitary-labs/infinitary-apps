@@ -287,6 +287,7 @@ The plural forms are "one", "few", "many" and "other": "one" for 1 alone ("1 zad
 | session (a provider's allowance window, such as Claude's five hours) | sesja | "limit sesji"; never for a conversation, which is "rozmowa". |
 | Settings | Ustawienia | Plural, so "Ustawienia są otwarte". |
 | Sharing (Settings section) | Udostępnianie | As macOS Polish names Sharing. |
+| sign (a commit), signing key | podpisać, klucz do podpisywania | "podpisane commity". |
 | sign-in / sign in | logowanie / zalogować się | "zaloguj się ponownie". |
 | skills (an agent's) | umiejętności | |
 | spending budget (a pay-per-use account's own amount per day, week or month) | budżet wydatków | „Budżet” alone on the button, the row and the task's facts; the menu item says „Budżet wydatków” and the command „Ustaw budżet wydatków”; the crew "rozkłada pracę" (paces) within it. Kept apart from "limit" (a plan's allowance). |

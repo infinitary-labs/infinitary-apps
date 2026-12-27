@@ -9628,10 +9628,12 @@ public enum PhoneMessages {
     public static func `settleProblemHostUnreached`() -> String { PhoneWords.format("settleProblemHostUnreached", []) }
     public static func `settleProblemLocalConflict`() -> String { PhoneWords.format("settleProblemLocalConflict", []) }
     public static func `settleProblemMissingHere`() -> String { PhoneWords.format("settleProblemMissingHere", []) }
+    public static func `settleProblemNotSigned`() -> String { PhoneWords.format("settleProblemNotSigned", []) }
     public static func `settleProblemNotSignedIn`() -> String { PhoneWords.format("settleProblemNotSignedIn", []) }
     public static func `settleProblemProjectNotFound`() -> String { PhoneWords.format("settleProblemProjectNotFound", []) }
     public static func `settleProblemSignInAgain`() -> String { PhoneWords.format("settleProblemSignInAgain", []) }
     public static func `settleProblemSignInRefused`() -> String { PhoneWords.format("settleProblemSignInRefused", []) }
+    public static func `settleProblemSigningUnanswered`(`seconds`: String) -> String { PhoneWords.format("settleProblemSigningUnanswered", [`seconds`]) }
     public static func `settleProblemStopped`() -> String { PhoneWords.format("settleProblemStopped", []) }
     public static func `settleProblemUncommittedEdits`() -> String { PhoneWords.format("settleProblemUncommittedEdits", []) }
     public static func `settleProblemUnknown`() -> String { PhoneWords.format("settleProblemUnknown", []) }
@@ -9656,6 +9658,7 @@ public enum PhoneMessages {
     public static func `settleReviewUncovered`(`head`: String) -> String { PhoneWords.format("settleReviewUncovered", [`head`]) }
     public static func `settleRunRest`(`age`: String, `head`: String, `run`: String) -> String { PhoneWords.format("settleRunRest", [`age`, `head`, `run`]) }
     public static func `settleRunningFor`(`duration`: String) -> String { PhoneWords.format("settleRunningFor", [`duration`]) }
+    public static func `settleSigning`() -> String { PhoneWords.format("settleSigning", []) }
     public static func `settleVerdictBaselineBlocked`() -> String { PhoneWords.format("settleVerdictBaselineBlocked", []) }
     public static func `settleVerdictFailsOnMain`() -> String { PhoneWords.format("settleVerdictFailsOnMain", []) }
     public static func `settleVerdictMainLine`(`age`: String, `head`: String) -> String { PhoneWords.format("settleVerdictMainLine", [`age`, `head`]) }
@@ -20345,10 +20348,12 @@ extension PhoneWords {
         "settleProblemHostUnreached": [],
         "settleProblemLocalConflict": [],
         "settleProblemMissingHere": [],
+        "settleProblemNotSigned": [],
         "settleProblemNotSignedIn": [],
         "settleProblemProjectNotFound": [],
         "settleProblemSignInAgain": [],
         "settleProblemSignInRefused": [],
+        "settleProblemSigningUnanswered": ["seconds"],
         "settleProblemStopped": [],
         "settleProblemUncommittedEdits": [],
         "settleProblemUnknown": [],
@@ -20373,6 +20378,7 @@ extension PhoneWords {
         "settleReviewUncovered": ["head"],
         "settleRunRest": ["age", "head", "run"],
         "settleRunningFor": ["duration"],
+        "settleSigning": [],
         "settleVerdictBaselineBlocked": [],
         "settleVerdictFailsOnMain": [],
         "settleVerdictMainLine": ["age", "head"],

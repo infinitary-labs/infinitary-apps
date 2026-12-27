@@ -234,6 +234,18 @@ such as another program that keeps a git lock through it,
 a required project filter that fails on the old files too,
 or a git older than 2.38, which cannot say what a merge commit was writing.
 The refusal then says the folder was not put back and where copies of the replaced ignored files are.
+A merge commit is signed when the project's own `commit.gpgsign` asks for it,
+which every other git command the app runs leaves off (`MergeSigner` in `src/core/workspace/signedMerge.ts`).
+It is signed before the folder or the branch changes,
+with the person's own signing program asking in its own window for at most 60 seconds,
+while Activity says so and later merges into the project wait.
+A signature that fails or never comes merges nothing, never goes in unsigned, and says which of the two it was;
+git's own error stays on the task's record.
+A git older than 2.38 can write the merge only in the folder,
+so there it signs before the branch moves and takes the folder back when signing fails.
+A person who switches the folder to another branch while the signer asks keeps that branch as it was:
+the signed commit goes into the branch it was made for,
+or nowhere with a git older than 2.38.
 A direct-pr finish on GitHub goes in with `merge-pr` (`GitHubForge.putIn`), which calls GitHub's merge endpoint (`PUT /repos/{owner}/{repo}/pulls/{n}/merge`, squash); a plain host pushes the checked head to that same branch instead (`PlainGitForge.putIn`).
 The session factory is the seam a session placed on another computer opens through, without rearchitecting (decision D-11, §9).
 

@@ -315337,6 +315337,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `something it needed is missing on this computer`;
   }
+  function settleProblemNotSigned() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المشروع يوقّع إيداعاته، وتعذّر على git توقيع الدمج. لم يتغيّر شيء. افتح قفل مفتاح التوقيع أو أصلحه، ثم ادمج مجددًا.`;
+      case "cs":
+        return `tento projekt podepisuje své commity a git sloučení nedokázal podepsat. Nic se nezměnilo. Odemkněte nebo opravte svůj podpisový klíč a slučte znovu.`;
+      case "de":
+        return `dieses Projekt signiert seine Commits, und Git konnte die Zusammenführung nicht signieren. Es wurde nichts geändert. Entsperre oder repariere deinen Signaturschlüssel und führe dann erneut zusammen.`;
+      case "es":
+        return `este proyecto firma sus confirmaciones y git no pudo firmar la fusión. No cambió nada. Desbloquea o corrige tu clave de firma y vuelve a fusionar.`;
+      case "fr":
+        return `ce projet signe ses commits, et git n’a pas pu signer la fusion. Rien n’a changé. Déverrouillez ou corrigez votre clé de signature, puis fusionnez à nouveau.`;
+      case "ja":
+        return `このプロジェクトはコミットに署名しますが、git がマージに署名できませんでした。何も変更されていません。署名キーのロックを解除するか修正してから、もう一度マージしてください`;
+      case "ko":
+        return `이 프로젝트는 커밋에 서명하는데, git이 병합에 서명하지 못했어요. 바뀐 것은 없어요. 서명 키의 잠금을 해제하거나 키를 고친 다음 다시 병합하세요`;
+      case "pl":
+        return `ten projekt podpisuje swoje commity, a git nie mógł podpisać scalenia. Nic się nie zmieniło. Odblokuj lub napraw swój klucz do podpisywania, a potem scal ponownie.`;
+      case "pt-BR":
+        return `este projeto assina seus commits, e o git não conseguiu assinar a mesclagem. Nada mudou. Desbloqueie ou corrija sua chave de assinatura e mescle de novo.`;
+      case "ru":
+        return `этот проект подписывает свои коммиты, а git не смог подписать слияние. Ничего не изменилось. Разблокируйте или исправьте ключ для подписи и слейте снова.`;
+      case "vi":
+        return `dự án này ký các commit của mình, và git không ký được lần gộp. Không có gì thay đổi. Hãy mở khóa hoặc sửa khóa ký của bạn, rồi gộp lại.`;
+      case "zh-Hans":
+        return `这个项目会为提交签名，而 git 无法为这次合并签名。没有任何改动。请解锁或修复你的签名密钥，然后重新合并。`;
+      case "zh-Hant":
+        return `這個專案會簽署提交，但 git 無法簽署這次合併。沒有任何變更。請解鎖或修復你的簽署金鑰，然後重新合併。`;
+      case "en-XA":
+        return `[ţĥîš þŕöĵéçţ šîĝñš îţš çöɱɱîţš, áñð ĝîţ çöûļð ñöţ šîĝñ ţĥé ɱéŕĝé. Ñöţĥîñĝ çĥáñĝéð. Ûñļöçķ öŕ ƒîẋ ýöûŕ šîĝñîñĝ ķéý, ţĥéñ ɱéŕĝé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮this project signs its commits, and git could not sign the merge. Nothing changed. Unlock or fix your signing key, then merge again.‬`;
+    }
+    return `this project signs its commits, and git could not sign the merge. Nothing changed. Unlock or fix your signing key, then merge again.`;
+  }
   function settleProblemNotSignedIn() {
     switch (currentLanguage()) {
       case "ar":
@@ -315476,6 +315511,42 @@ var PhoneCardCatalog = (function(exports) {
         return `‮the project's host did not accept the sign-in on this computer‬`;
     }
     return `the project's host did not accept the sign-in on this computer`;
+  }
+  function settleProblemSigningUnanswered(input) {
+    const seconds = input.seconds;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المشروع يوقّع إيداعاته، ولم يستجب برنامج التوقيع لديك خلال ${seconds} ثانية. لم يتغيّر شيء. افتح قفله، ثم ادمج مجددًا.`;
+      case "cs":
+        return `tento projekt podepisuje své commity a váš podepisovací program neodpověděl do ${seconds} sekund. Nic se nezměnilo. Odemkněte ho a slučte znovu.`;
+      case "de":
+        return `dieses Projekt signiert seine Commits, und dein Signaturprogramm hat nicht innerhalb von ${seconds} Sekunden geantwortet. Es wurde nichts geändert. Entsperre es und führe dann erneut zusammen.`;
+      case "es":
+        return `este proyecto firma sus confirmaciones y tu programa de firma no respondió en ${seconds} segundos. No cambió nada. Desbloquéalo y vuelve a fusionar.`;
+      case "fr":
+        return `ce projet signe ses commits, et votre programme de signature n’a pas répondu en ${seconds} secondes. Rien n’a changé. Déverrouillez-le, puis fusionnez à nouveau.`;
+      case "ja":
+        return `このプロジェクトはコミットに署名しますが、署名プログラムが ${seconds} 秒以内に応答しませんでした。何も変更されていません。ロックを解除してから、もう一度マージしてください`;
+      case "ko":
+        return `이 프로젝트는 커밋에 서명하는데, 서명 프로그램이 ${seconds}초 안에 응답하지 않았어요. 바뀐 것은 없어요. 잠금을 해제한 다음 다시 병합하세요`;
+      case "pl":
+        return `ten projekt podpisuje swoje commity, a twój program do podpisywania nie odpowiedział w ciągu ${seconds} sekund. Nic się nie zmieniło. Odblokuj go, a potem scal ponownie.`;
+      case "pt-BR":
+        return `este projeto assina seus commits, e o seu programa de assinatura não respondeu em ${seconds} segundos. Nada mudou. Desbloqueie-o e mescle de novo.`;
+      case "ru":
+        return `этот проект подписывает свои коммиты, а программа для подписи не ответила за ${seconds} секунд. Ничего не изменилось. Разблокируйте её и слейте снова.`;
+      case "vi":
+        return `dự án này ký các commit của mình, và chương trình ký của bạn không trả lời trong ${seconds} giây. Không có gì thay đổi. Hãy mở khóa chương trình đó, rồi gộp lại.`;
+      case "zh-Hans":
+        return `这个项目会为提交签名，而你的签名程序没有在 ${seconds} 秒内回应。没有任何改动。请解锁它，然后重新合并。`;
+      case "zh-Hant":
+        return `這個專案會簽署提交，但你的簽署程式沒有在 ${seconds} 秒內回應。沒有任何變更。請解鎖它，然後重新合併。`;
+      case "en-XA":
+        return `[ţĥîš þŕöĵéçţ šîĝñš îţš çöɱɱîţš, áñð ýöûŕ šîĝñîñĝ þŕöĝŕáɱ ðîð ñöţ áñšŵéŕ ŵîţĥîñ ${seconds} šéçöñðš. Ñöţĥîñĝ çĥáñĝéð. Ûñļöçķ îţ, ţĥéñ ɱéŕĝé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮this project signs its commits, and your signing program did not answer within ‬${seconds}‮ seconds. Nothing changed. Unlock it, then merge again.‬`;
+    }
+    return `this project signs its commits, and your signing program did not answer within ${seconds} seconds. Nothing changed. Unlock it, then merge again.`;
   }
   function settleProblemStopped() {
     switch (currentLanguage()) {
@@ -316345,6 +316416,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮running for ‬${duration}`;
     }
     return `running for ${duration}`;
+  }
+  function settleSigning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ توقيع الدمج. إذا طلب برنامج التوقيع لديك عبارة مرور أو لمسة، فاستجب له على هذا الكمبيوتر.`;
+      case "cs":
+        return `Sloučení se podepisuje. Pokud váš podepisovací program žádá o heslovou frázi nebo dotyk, odpovězte mu na tomto počítači.`;
+      case "de":
+        return `Die Zusammenführung wird signiert. Wenn dein Signaturprogramm nach einer Passphrase oder Berührung fragt, antworte auf diesem Computer.`;
+      case "es":
+        return `Firmando la fusión. Si tu programa de firma pide una frase de contraseña o un toque, respóndele en esta computadora.`;
+      case "fr":
+        return `Signature de la fusion en cours. Si votre programme de signature demande une phrase secrète ou un contact, répondez-lui sur cet ordinateur.`;
+      case "ja":
+        return `マージに署名しています。署名プログラムがパスフレーズやタッチを求めたら、このコンピューターで応じてください。`;
+      case "ko":
+        return `병합에 서명하는 중이에요. 서명 프로그램이 암호 문구나 터치를 요청하면 이 컴퓨터에서 응답하세요.`;
+      case "pl":
+        return `Podpisywanie scalenia. Jeśli twój program do podpisywania prosi o hasło lub dotknięcie, odpowiedz mu na tym komputerze.`;
+      case "pt-BR":
+        return `Assinando a mesclagem. Se o seu programa de assinatura pedir uma frase secreta ou um toque, responda a ele neste computador.`;
+      case "ru":
+        return `Слияние подписывается. Если программа для подписи просит парольную фразу или касание, ответьте ей на этом компьютере.`;
+      case "vi":
+        return `Đang ký lần gộp. Nếu chương trình ký của bạn yêu cầu cụm mật khẩu hoặc một lần chạm, hãy trả lời trên máy tính này.`;
+      case "zh-Hans":
+        return `正在为合并签名。如果你的签名程序要求输入密码短语或触碰，请在这台电脑上回应。`;
+      case "zh-Hant":
+        return `正在為合併簽署。如果你的簽署程式要求輸入密碼短語或觸碰，請在這台電腦上回應。`;
+      case "en-XA":
+        return `[Šîĝñîñĝ ţĥé ɱéŕĝé. Îƒ ýöûŕ šîĝñîñĝ þŕöĝŕáɱ ášķš ƒöŕ á þáššþĥŕášé öŕ á ţöûçĥ, áñšŵéŕ îţ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signing the merge. If your signing program asks for a passphrase or a touch, answer it on this computer.‬`;
+    }
+    return `Signing the merge. If your signing program asks for a passphrase or a touch, answer it on this computer.`;
   }
   function settleVerdictBaselineBlocked() {
     switch (currentLanguage()) {
@@ -366205,10 +366311,12 @@ var PhoneCardCatalog = (function(exports) {
     settleProblemHostUnreached,
     settleProblemLocalConflict,
     settleProblemMissingHere,
+    settleProblemNotSigned,
     settleProblemNotSignedIn,
     settleProblemProjectNotFound,
     settleProblemSignInAgain,
     settleProblemSignInRefused,
+    settleProblemSigningUnanswered,
     settleProblemStopped,
     settleProblemUncommittedEdits,
     settleProblemUnknown,
@@ -366233,6 +366341,7 @@ var PhoneCardCatalog = (function(exports) {
     settleReviewUncovered,
     settleRunRest,
     settleRunningFor,
+    settleSigning,
     settleVerdictBaselineBlocked,
     settleVerdictFailsOnMain,
     settleVerdictMainLine,
@@ -375522,10 +375631,12 @@ var PhoneCardCatalog = (function(exports) {
     "settleProblemHostUnreached": [],
     "settleProblemLocalConflict": [],
     "settleProblemMissingHere": [],
+    "settleProblemNotSigned": [],
     "settleProblemNotSignedIn": [],
     "settleProblemProjectNotFound": [],
     "settleProblemSignInAgain": [],
     "settleProblemSignInRefused": [],
+    "settleProblemSigningUnanswered": ["seconds"],
     "settleProblemStopped": [],
     "settleProblemUncommittedEdits": [],
     "settleProblemUnknown": [],
@@ -375550,6 +375661,7 @@ var PhoneCardCatalog = (function(exports) {
     "settleReviewUncovered": ["head"],
     "settleRunRest": ["age", "head", "run"],
     "settleRunningFor": ["duration"],
+    "settleSigning": [],
     "settleVerdictBaselineBlocked": [],
     "settleVerdictFailsOnMain": [],
     "settleVerdictMainLine": ["age", "head"],
@@ -384844,10 +384956,12 @@ var PhoneCardCatalog = (function(exports) {
     settleProblemHostUnreached,
     settleProblemLocalConflict,
     settleProblemMissingHere,
+    settleProblemNotSigned,
     settleProblemNotSignedIn,
     settleProblemProjectNotFound,
     settleProblemSignInAgain,
     settleProblemSignInRefused,
+    settleProblemSigningUnanswered,
     settleProblemStopped,
     settleProblemUncommittedEdits,
     settleProblemUnknown,
@@ -384872,6 +384986,7 @@ var PhoneCardCatalog = (function(exports) {
     settleReviewUncovered,
     settleRunRest,
     settleRunningFor,
+    settleSigning,
     settleVerdictBaselineBlocked,
     settleVerdictFailsOnMain,
     settleVerdictMainLine,

@@ -11241,10 +11241,12 @@
     <string name="settleProblemHostUnreached">nie udało się połączyć z hostingiem projektu – spróbuj ponownie</string>
     <string name="settleProblemLocalConflict">nie udało się jej zaktualizować – praca i twój projekt zmieniły to samo miejsce</string>
     <string name="settleProblemMissingHere">na tym komputerze brakuje czegoś, co jest potrzebne</string>
+    <string name="settleProblemNotSigned">ten projekt podpisuje swoje commity, a git nie mógł podpisać scalenia. Nic się nie zmieniło. Odblokuj lub napraw swój klucz do podpisywania, a potem scal ponownie.</string>
     <string name="settleProblemNotSignedIn">aplikacja nie jest zalogowana tam, gdzie znajduje się projekt – zaloguj się w sekcji Ustawienia → Projekty albo zostaw projekt na tym komputerze</string>
     <string name="settleProblemProjectNotFound">nie znaleziono projektu tam, gdzie powinien się znajdować</string>
     <string name="settleProblemSignInAgain">hosting projektu nie przyjął logowania na tym komputerze – zaloguj się ponownie w sekcji Ustawienia → Projekty</string>
     <string name="settleProblemSignInRefused">hosting projektu nie przyjął logowania na tym komputerze</string>
+    <string name="settleProblemSigningUnanswered">ten projekt podpisuje swoje commity, a twój program do podpisywania nie odpowiedział w ciągu %1$s sekund. Nic się nie zmieniło. Odblokuj go, a potem scal ponownie.</string>
     <string name="settleProblemStopped">zatrzymano to przed ukończeniem</string>
     <string name="settleProblemUncommittedEdits">twój projekt ma zmiany, których jeszcze nie zacommitowano – najpierw je zacommituj albo odłóż na bok</string>
     <string name="settleProblemUnknown">coś poszło nie tak – spróbuj ponownie</string>
@@ -11269,6 +11271,7 @@
     <string name="settleReviewUncovered">Nie obejmuje %1$s, czyli proponowanej wersji.</string>
     <string name="settleRunRest">Zlecony przebieg %3$s na %2$s, który aplikacja obserwuje; odczyt %1$s</string>
     <string name="settleRunningFor">w toku od %1$s</string>
+    <string name="settleSigning">Podpisywanie scalenia. Jeśli twój program do podpisywania prosi o hasło lub dotknięcie, odpowiedz mu na tym komputerze.</string>
     <string name="settleVerdictBaselineBlocked">Zepsute także na gałęzi głównej</string>
     <string name="settleVerdictFailsOnMain">Nie przechodzi także na gałęzi głównej</string>
     <string name="settleVerdictMainLine">Najnowszy przebieg tej kontroli na gałęzi głównej też się nie powiódł, na %2$s, odczyt %1$s, więc błąd leży poza tą zmianą; aplikacja obserwuje przebieg na gałęzi głównej.</string>

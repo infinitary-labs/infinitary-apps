@@ -10272,10 +10272,12 @@
     <string name="settleProblemHostUnreached">プロジェクトのホストに接続できませんでした - もう一度お試しください</string>
     <string name="settleProblemLocalConflict">最新の状態にできませんでした - 作業とプロジェクトが同じ箇所を変更しています</string>
     <string name="settleProblemMissingHere">必要なものがこのコンピューターにありません</string>
+    <string name="settleProblemNotSigned">このプロジェクトはコミットに署名しますが、git がマージに署名できませんでした。何も変更されていません。署名キーのロックを解除するか修正してから、もう一度マージしてください</string>
     <string name="settleProblemNotSignedIn">アプリがプロジェクトの保管先にサインインしていません - 設定 → プロジェクトでサインインするか、プロジェクトをこのコンピューターに置いたままにしてください</string>
     <string name="settleProblemProjectNotFound">プロジェクトが保管先に見つかりませんでした</string>
     <string name="settleProblemSignInAgain">プロジェクトのホストがこのコンピューターのサインインを受け付けませんでした - 設定 → プロジェクトでもう一度サインインしてください</string>
     <string name="settleProblemSignInRefused">プロジェクトのホストがこのコンピューターのサインインを受け付けませんでした</string>
+    <string name="settleProblemSigningUnanswered">このプロジェクトはコミットに署名しますが、署名プログラムが %1$s 秒以内に応答しませんでした。何も変更されていません。ロックを解除してから、もう一度マージしてください</string>
     <string name="settleProblemStopped">完了する前に止められました</string>
     <string name="settleProblemUncommittedEdits">プロジェクトにまだコミットされていない編集があります - 先にコミットするか、脇に退避してください</string>
     <string name="settleProblemUnknown">問題が発生しました - もう一度お試しください</string>
@@ -10300,6 +10302,7 @@
     <string name="settleReviewUncovered">提示中のバージョン %1$s には適用されません。</string>
     <string name="settleRunRest">%2$s で依頼した実行 %3$s をアプリが見守っています。取得：%1$s</string>
     <string name="settleRunningFor">%1$s実行中</string>
+    <string name="settleSigning">マージに署名しています。署名プログラムがパスフレーズやタッチを求めたら、このコンピューターで応じてください。</string>
     <string name="settleVerdictBaselineBlocked">メインブランチでも壊れている</string>
     <string name="settleVerdictFailsOnMain">メインブランチでも失敗</string>
     <string name="settleVerdictMainLine">メインブランチでのこのチェックの最新の実行も %2$s で失敗しました（取得：%1$s）。そのため失敗はこの変更の外にあります。アプリはメインブランチでのこのチェックの実行を見守っています。</string>

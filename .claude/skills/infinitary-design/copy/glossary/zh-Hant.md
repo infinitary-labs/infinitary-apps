@@ -274,6 +274,7 @@ Words the person meets on GitHub follow what Taiwan's developers and Microsoft's
 | Settings | 設定 | Taiwan's word; 設置 is mainland. |
 | SHA, hash (never said) | 版本 | Never 雜湊. |
 | shortcut | 快速鍵 | Taiwan's word; 快捷鍵 is mainland. |
+| sign (a commit), signing key | 簽署，簽署金鑰 | 「已簽署的提交」; never 登入, which is signing in. |
 | sign in again | 重新登入 | Standard. |
 | sign-in / sign in | 登入 | Taiwan's word; 登錄 is mainland. |
 | skills (an agent's) | 技能 | |

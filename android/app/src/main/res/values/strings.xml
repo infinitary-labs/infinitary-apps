@@ -10595,10 +10595,12 @@
     <string name="settleProblemHostUnreached">could not reach the project\'s host - try again</string>
     <string name="settleProblemLocalConflict">could not bring it up to date - the work and your project changed the same place</string>
     <string name="settleProblemMissingHere">something it needed is missing on this computer</string>
+    <string name="settleProblemNotSigned">this project signs its commits, and git could not sign the merge. Nothing changed. Unlock or fix your signing key, then merge again.</string>
     <string name="settleProblemNotSignedIn">the app is not signed in where the project lives - sign in under Settings, Projects, or keep the project on this computer</string>
     <string name="settleProblemProjectNotFound">the project could not be found where it lives</string>
     <string name="settleProblemSignInAgain">the project\'s host did not accept the sign-in on this computer - sign in again under Settings, Projects</string>
     <string name="settleProblemSignInRefused">the project\'s host did not accept the sign-in on this computer</string>
+    <string name="settleProblemSigningUnanswered">this project signs its commits, and your signing program did not answer within %1$s seconds. Nothing changed. Unlock it, then merge again.</string>
     <string name="settleProblemStopped">it was stopped before it finished</string>
     <string name="settleProblemUncommittedEdits">your project has edits that are not committed yet - commit or set them aside first</string>
     <string name="settleProblemUnknown">something went wrong - try again</string>
@@ -10623,6 +10625,7 @@
     <string name="settleReviewUncovered">It does not cover %1$s, the version on offer.</string>
     <string name="settleRunRest">Requested run %3$s at %2$s, which the app watches; read %1$s</string>
     <string name="settleRunningFor">running for %1$s</string>
+    <string name="settleSigning">Signing the merge. If your signing program asks for a passphrase or a touch, answer it on this computer.</string>
     <string name="settleVerdictBaselineBlocked">Broken on main too</string>
     <string name="settleVerdictFailsOnMain">Fails on main too</string>
     <string name="settleVerdictMainLine">Main\'s newest run of this check failed too, at %2$s, read %1$s, so the failure is outside this change; the app watches main\'s run of it.</string>

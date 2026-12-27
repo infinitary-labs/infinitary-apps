@@ -66,6 +66,12 @@ describe("issue 958 card approval metadata", () => {
         runsOneStoppedCall: false,
       },
     ]);
+    const { scenario: _scenario, ...olderPermission } = permission;
+    const olderDelivery = {
+      ...delivery,
+      liveValidation: { ...delivery!.liveValidation!, permissions: [olderPermission] },
+    } as unknown as Parameters<typeof cardOfferConsents>[1];
+    expect(cardOfferConsents(card, olderDelivery)).toEqual([]);
     expect(cardOfferConsents({ ...card, offerId: "offer-3" }, delivery)).toEqual([]);
     expect(cardOfferConsents({ ...card, actions: [] }, delivery)).toEqual([]);
     const oldAllowance = {

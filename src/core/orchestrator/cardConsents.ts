@@ -1,5 +1,9 @@
 import type { Card } from "@shared/cards";
-import { checkYesCovers, validationScopeWords } from "@shared/liveValidation";
+import {
+  checkYesCovers,
+  validationScenarioSchema,
+  validationScopeWords,
+} from "@shared/liveValidation";
 import type { TaskRecord } from "../storage/taskRecords";
 
 export function cardOfferConsents(
@@ -24,7 +28,8 @@ export function cardOfferConsents(
       !decision ||
       decision.card !== card.id ||
       decision.offer !== card.offerId ||
-      !actions.has(decision.action)
+      !actions.has(decision.action) ||
+      !validationScenarioSchema.safeParse(item.scenario).success
     )
       return [];
     return [

@@ -1391,7 +1391,7 @@
     <string name="cardMoveBackTitle">Przenieść twojego pierwszego oficera z powrotem do dostawcy %1$s?</string>
     <string name="cardNoteAnnotate">Dodaj uwagi</string>
     <string name="cardNoteCancel">Anuluj</string>
-    <string name="cardNoteCloseDrops">Tej uwagi nie można wysłać. Zamknij ją odrzuci.</string>
+    <string name="cardNoteCloseDrops">Tej uwagi nie można wysłać. „Zamknij” ją odrzuci.</string>
     <string name="cardNoteCommentLabel">Skomentuj tę część</string>
     <string name="cardNoteCopied">Skopiowano</string>
     <string name="cardNoteCopy">Kopiuj</string>

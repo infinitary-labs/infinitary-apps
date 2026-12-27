@@ -1016,7 +1016,7 @@
 "cardMoveBackTitle" = "把你的大副移回 %1$@？";
 "cardNoteAnnotate" = "加註";
 "cardNoteCancel" = "取消";
-"cardNoteCloseDrops" = "這則備註無法送出。關閉會捨棄它。";
+"cardNoteCloseDrops" = "這則筆記無法送出。關閉會捨棄它。";
 "cardNoteCommentLabel" = "對這個部分留言";
 "cardNoteCopied" = "已複製";
 "cardNoteCopy" = "拷貝";

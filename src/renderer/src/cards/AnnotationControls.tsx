@@ -142,8 +142,9 @@ export function QueuedNotes({ cardId }: { cardId: string }) {
               {editFailure.result === "missing" ? m.cardNoteStale() : m.cardNoteEditUnavailable()}
             </span>
           )}
+          {ended && !noteSends(note) && <span role="status">{m.cardNoteCloseDrops()}</span>}
           <div className="inf-annotation-actions">
-            <span>{ended && !noteSends(note) ? m.cardNoteCloseDrops() : m.cardNoteNotSent()}</span>
+            <span>{m.cardNoteNotSent()}</span>
             <Button
               variant="ghost"
               disabled={sending}

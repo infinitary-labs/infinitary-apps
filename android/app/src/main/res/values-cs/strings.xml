@@ -1391,7 +1391,7 @@
     <string name="cardMoveBackTitle">Přesunout vašeho prvního důstojníka zpět k poskytovateli %1$s?</string>
     <string name="cardNoteAnnotate">Připomínkovat</string>
     <string name="cardNoteCancel">Zrušit</string>
-    <string name="cardNoteCloseDrops">Tuto připomínku nelze odeslat. Zavřít ji zahodí.</string>
+    <string name="cardNoteCloseDrops">Tuto připomínku nelze odeslat. „Zavřít“ ji zahodí.</string>
     <string name="cardNoteCommentLabel">Komentovat tuto část</string>
     <string name="cardNoteCopied">Zkopírováno</string>
     <string name="cardNoteCopy">Kopírovat</string>

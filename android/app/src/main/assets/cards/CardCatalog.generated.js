@@ -35345,7 +35345,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `لا يمكن إرسال هذه الملاحظة. يحذفها «إغلاق».`;
       case "cs":
-        return `Tuto připomínku nelze odeslat. Zavřít ji zahodí.`;
+        return `Tuto připomínku nelze odeslat. „Zavřít“ ji zahodí.`;
       case "de":
         return `Diese Notiz kann nicht gesendet werden. Schließen verwirft sie.`;
       case "es":
@@ -35357,7 +35357,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `이 메모는 보낼 수 없어요. 닫기를 누르면 버려져요.`;
       case "pl":
-        return `Tej uwagi nie można wysłać. Zamknij ją odrzuci.`;
+        return `Tej uwagi nie można wysłać. „Zamknij” ją odrzuci.`;
       case "pt-BR":
         return `Esta nota não pode ser enviada. Fechar a descarta.`;
       case "ru":
@@ -35365,9 +35365,9 @@ var PhoneCardCatalog = (function(exports) {
       case "vi":
         return `Không thể gửi ghi chú này. Đóng sẽ bỏ nó.`;
       case "zh-Hans":
-        return `这条备注无法发送。关闭会丢弃它。`;
+        return `这条批注无法发送。关闭会丢弃它。`;
       case "zh-Hant":
-        return `這則備註無法送出。關閉會捨棄它。`;
+        return `這則筆記無法送出。關閉會捨棄它。`;
       case "en-XA":
         return `[Ţĥîš ñöţé çáññöţ ƀé šéñţ. Çļöšé ðŕöþš îţ. ~~~~~~~~~~~~~~]`;
       case "ar-XB":

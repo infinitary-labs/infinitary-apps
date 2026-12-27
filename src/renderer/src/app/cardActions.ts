@@ -698,7 +698,7 @@ export function cardSlice(set: ShellSet, get: ShellGet): CardSlice {
       // What else waits in the field goes too, as the reply under the note, to a home that takes it.
       let held = heldIn(cardId);
       // An ended card's Close leaves out a note the home cannot read, as that note's row says
-      // (`cardNoteCloseDrops`), so the card always leaves; a refused press gives it back too.
+      // (`cardNoteCloseDrops`), so such a note never holds Close back; a refused press restores it.
       let going =
         held && get().cards.find((entry) => entry.id === cardId)?.ended
           ? { ...held, notes: held.notes.filter(noteSends) }

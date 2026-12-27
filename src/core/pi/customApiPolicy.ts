@@ -32,8 +32,10 @@ const messages: Record<CustomApiFailure, string> = {
   malformed: "The server returned an unsupported reply.",
   "certificate-policy":
     "Supply valid public CA certificates and approve them for this private connection.",
+  // The reply, not the connection, is what failed here: a refusal the turn
+  // path raises when the server's answer does not fit the selected protocol.
   incompatible:
-    "The server did not complete the selected text and tool protocol. Review the connection or choose another model.",
+    "The server returned a reply the selected text and tool protocol cannot use. Review the connection or choose another model.",
   limits:
     "Enter documented positive whole-number context and output limits, with output below context.",
   // Worded as an overflow Pi recognizes (`isContextOverflow`), so a rolling

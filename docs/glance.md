@@ -9,7 +9,7 @@ Linux and the phone apps are unchanged: the phone's widget already shows the sam
 | The switch and its file | `src/shared/glance.ts`, `glanceFile` and `GlanceHost` in `src/main/notch/host.ts` |
 | Where it sits on each display | `src/main/notch/placement.ts` (`placeGlance`, `macMenuBarHidden`) |
 | Which state shows, and the pops one display owes | `src/main/notch/state.ts` (`glanceShows`, `PopQueue`) |
-| The windows, the facts they react to and the clicks | `src/main/notch/glance.ts` (`NotchGlance`) |
+| The windows, the facts they react to and the clicks | `src/main/notch/glance.ts` (`NotchGlance`); the Mac strip window list: `src/main/macMenuBarShield.ts` |
 | The page: one black shape, the counts, the list, the pop | `src/main/notch/page.ts` (`glancePage`, `readSignal`) |
 | The words a display draws | `src/main/notch/view.ts` (`glanceView`) |
 | The camera guides on a notched Mac display | `src/main/notch/guides.ts` (`cameraOn`) |
@@ -148,20 +148,24 @@ The display that shows the call's chip (a 240 by 44 chip at the same top centre 
 `chipDisplayId`) loses its glance while the chip is up,
 and a notification for that display posts as the system notification.
 On a Mac a display counts as covered when its work area has no menu bar strip (`macMenuBarHidden`).
-A display with a camera housing has one more rule:
-it counts as covered when the system's menu bar agent has a window exactly on its top strip,
-the strip's corner, its width and the menu bar's height (`shieldOver` in `src/main/macMenuBarShield.ts`). macOS keeps that strip in the work area during native full screen on such a display,
-so the work area alone never shows it;
-the agent's window is there only then,
-not with a maximized window or a hidden Dock.
-The window list says so without any permission (`CGWindowListCopyWindowInfo`, owner, layer and bounds only, no titles).
-A Mac has no poll and no read on a redraw:
-while the switch is on, the glance reads the list once when the display set changes and on a Space change, and once more a moment later when the Space has settled;
-a redraw uses the last read,
+A display with a camera housing has one more rule.
+It counts as covered when the system's menu bar agent has a window exactly on its top strip:
+the strip's corner, its width and the menu bar's height, which `shieldOver` checks. macOS keeps that strip in the work area during native full screen on such a display,
+so the work area alone never shows it.
+Measured on one MacBook Pro with a notch,
+the agent's window was on that strip in native full screen,
+and not with the menu bar showing or with a maximized window.
+The window is a signal that the menu bar is hidden, not a rule about full screen:
+other ways the system hides the menu bar were not run.
+The window list needs no permission (`CGWindowListCopyWindowInfo`, owner, layer and bounds only, no titles).
+Only a Mac with a camera housing reads it or listens for Space changes.
+It has no poll and no read on a redraw:
+while the switch is on, the glance reads the list once when the display set changes and on a Space change,
+and once more a moment later when the Space has settled.
+A redraw uses the last read,
 the listener goes with the switch,
 and when the list cannot be read the work area alone decides.
-Measured on one MacBook Pro with a notch;
-older macOS versions, an external display, a menu bar that hides itself and Control Centre were not run.
+Older macOS versions, an external display, a menu bar that hides itself and Control Centre were not run.
 On Windows a display is covered when the window in front has no title bar,
 is not Windows' own desktop,
 and fills that display's rectangle (`fullScreenWindow`,

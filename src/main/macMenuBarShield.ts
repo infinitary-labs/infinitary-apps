@@ -104,6 +104,7 @@ const NO_DESKTOP_ELEMENTS = 16;
 
 /** The on-screen windows' owner, layer and bounds, or null when the calls did not load or failed. */
 export function listWindows(): ListedWindow[] | null {
+  if (process.platform !== "darwin") return null;
   const api = load();
   if (!api) return null;
   const keys: unknown[] = [];

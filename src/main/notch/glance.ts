@@ -248,7 +248,7 @@ export class NotchGlance {
   /** A Mac says when the active Space changes, which is how another app starts or ends full screen: only while the switch is on, the list is read then and once more as the Space settles. */
   private watchSpace(): void {
     if (this.disposed) return;
-    if (this.on && !this.spaceWatch) {
+    if (this.on && this.notched() && !this.spaceWatch) {
       this.spaceWatch = this.env.watchSpace?.(() => {
         this.readShield();
         this.recheck();
@@ -258,7 +258,7 @@ export class NotchGlance {
           this.recheck();
         }, SPACE_SETTLE_MS);
       });
-    } else if (!this.on) {
+    } else if (!this.on || !this.notched()) {
       this.spaceWatch?.();
       this.spaceWatch = undefined;
       clearTimeout(this.spaceLater);
@@ -266,8 +266,13 @@ export class NotchGlance {
     }
   }
 
+  /** Only a Mac with a camera housing on its built-in display reads the window list or listens for Space changes. */
+  private notched(): boolean {
+    return this.env.platform === "darwin" && this.camera !== undefined && this.camera.top > 0;
+  }
+
   private readShield(): void {
-    this.shield = this.env.menuBarShields?.();
+    this.shield = this.on && this.notched() ? this.env.menuBarShields?.() : undefined;
   }
 
   /** Whether the system hides the menu bar over this display: only a display with a camera housing asks, as the others keep the work area alone. */
@@ -319,7 +324,8 @@ export class NotchGlance {
     const camera = builtIn ? await cameraOn(builtIn.id) : undefined;
     if (reading !== this.reading) return;
     this.camera = camera;
-    if (this.on) this.readShield();
+    this.readShield();
+    this.watchSpace();
     this.placements = placeGlance(displays, this.env.platform, this.camera);
     for (const [id, panel] of this.panels) {
       const next = this.placements.get(id);

@@ -664,6 +664,35 @@ describe("a full-screen app on a notched Mac hides the glance (docs/glance.md, H
     glance.dispose();
   });
 
+  it("neither reads the window list nor listens for Space changes on a Mac with no camera housing", async () => {
+    h.state.camera = undefined;
+    const glance = await started();
+    space();
+    expect(installs).toBe(0);
+    expect(shield.reads).toBe(0);
+    glance.dispose();
+  });
+
+  it("neither reads the window list nor listens for Space changes on Windows", async () => {
+    const made = make("win32", {
+      menuBarShields: () => {
+        shield.reads += 1;
+        return () => true;
+      },
+      watchSpace: () => {
+        installs += 1;
+        return () => {};
+      },
+    });
+    made.glance.setOn(true);
+    await flush();
+    made.glance.update(WORKING);
+    await flush();
+    expect(installs).toBe(0);
+    expect(shield.reads).toBe(0);
+    made.glance.dispose();
+  });
+
   it("hides when the system's window comes up only after the Space change was heard", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     const glance = await started();
@@ -699,6 +728,7 @@ describe("a full-screen app on a notched Mac hides the glance (docs/glance.md, H
     expect(shield.reads).toBe(reads);
     glance.setOn(true);
     glance.setOn(true);
+    await flush();
     expect(spaceRuns).toHaveLength(1);
     expect(installs).toBe(2);
     glance.dispose();

@@ -49,6 +49,9 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 - **Avisarme cuando mi primer oficial me necesite** envía una notificación discreta para decisiones e informes mientras la ventana está en segundo plano.
   Solo cubre tus computadoras: los teléfonos y las tabletas siguen su propia configuración de notificaciones.
   Las notas propias de Infinitary, como las novedades tras una actualización, nunca envían notificaciones en ningún dispositivo al llegar; la respuesta a lo que contestes debajo de una sí.
+- **Mostrar lo que me necesita en la parte superior de la pantalla**, en un Mac y en Windows, muestra dos contadores arriba en el centro de cada pantalla: la tripulación trabajando y las tarjetas que te esperan.
+  Deja el puntero encima para ver una lista, haz clic en una fila para abrirla, y una tarjeta nueva aparece allí seis segundos en lugar de una notificación del sistema.
+  Empieza desactivado y se guarda en cada computadora.
 - **Mostrar datos personales** está desactivado desde el principio, así que los correos, las direcciones de red y las claves se ven como barras grises, y puedes compartir, grabar o transmitir tu pantalla sin mostrarlos.
   Apunta a una barra para ver qué oculta, y haz clic en ella, o pulsa Return sobre ella, para mostrarla; Esc la oculta de nuevo.
   ⌥⌘S (Ctrl+Alt+S en Linux y Windows) activa o desactiva el interruptor.

@@ -340,7 +340,7 @@ describe("release.yml stops the cut at its first failed job", () => {
           outputs: {
             rounds: "[1]",
             round_count: "1",
-            checks: '["card-overlay-windows","installed-windows"]',
+            checks: '["card-overlay-windows","glance-windows","installed-windows"]',
           },
         },
       },

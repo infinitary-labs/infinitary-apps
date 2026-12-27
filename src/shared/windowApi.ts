@@ -587,6 +587,8 @@ export type FirstmateApi = {
       listener: (next: readonly import("./keyboard").NextKey[] | null) => void,
     ) => () => void;
   };
+  /** The glance at the top of each screen (docs/glance.md): this computer's own switch. */
+  glance: import("./glance").GlanceApi;
   /**
    * The card overlay (docs/card-overlay.md): its switch and key, this
    * computer's own, and the calls only the overlay's own page makes.
@@ -605,6 +607,7 @@ export type FirstmateApi = {
      */
     start: () => Promise<{
       cardId: string | null;
+      asked?: string | null;
       lent?: import("./overlayDraft").LentDraft | null;
     }>;
     /** The overlay's message box hands its message back as the overlay goes, to the window or to be kept. */
@@ -621,6 +624,8 @@ export type FirstmateApi = {
     wide: (wide: boolean) => Promise<{ ok: true }>;
     /** The panel is going: settle unsent words, then `hide`. */
     onLeave: (listener: () => void) => () => void;
+    /** The panel is up and a click on a pop or a glance row asked for this card: show it. */
+    onTarget: (listener: (cardId: string) => void) => () => void;
     /** The window: the overlay asks for its unsent message; answer with `lend`. */
     onLendAsk: (listener: (ask: number) => void) => () => void;
     /** The window lends its unsent message for the overlay's opening `ask`. */
@@ -927,7 +932,9 @@ export type FirstmateApi = {
     /** What this window changed in one card's draft since it last heard it at `change.since`. */
     draft?: (cardId: string, change: CardDraftChange) => Promise<CardDraftChanged>;
     /** The card a click on its notification asked this window to open, once; null for none. */
-    takeNotified: () => Promise<{ cardId: string | null }>;
+    takeNotified: () => Promise<{ cardId: string | null; delivery?: number }>;
+    /** The window has that card in front. */
+    openedNotified: (delivery: number) => Promise<unknown>;
     /** A click on a card's notification: take which card with `takeNotified`. */
     onNotified: (listener: () => void) => () => void;
     /** A closed card as the captain last saw it; null while it is open or unknown. */

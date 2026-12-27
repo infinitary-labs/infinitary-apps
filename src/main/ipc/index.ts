@@ -53,7 +53,8 @@ import {
 } from "../keyboard";
 import type { KeyReminderStore } from "../keyReminders";
 import type { WorkLocalYes } from "../localYesWork";
-import { noticedCard, takeNotifiedCard } from "../notifiedCard";
+import type { GlanceHost } from "../notch/host";
+import { noticedCard, openedNotifiedCard, takeNotifiedCard } from "../notifiedCard";
 import { onPageLeft } from "../pageLeft";
 import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
@@ -64,7 +65,7 @@ import { readAdminStep, runAdminStep } from "../view/adminSteps";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
 import type { VoiceHelper } from "../voice/voiceHelper";
 import { controlWindow, windowState } from "../windowControls";
-import { pushWindows } from "../windows";
+import { pushWindows, stayingMainPage } from "../windows";
 import { markDownload } from "./downloadMark";
 import { eventBatch } from "./eventBatch";
 import { pictureFile } from "./pictureSave";
@@ -107,6 +108,8 @@ export type IpcOptions = {
   keyReminders: KeyReminderStore;
   /** The card overlay's switch, key and panel (docs/card-overlay.md). */
   cardOverlay: CardOverlayHost;
+  /** The glance's switch (docs/glance.md, "Settings"). */
+  glance: GlanceHost;
   host: HostCapabilities;
   frameMounts: FrameMountRegistry;
   /** The file viewer's open views (`../frames/fileViews`). */
@@ -131,6 +134,7 @@ export function registerIpc(options: IpcOptions): void {
     shell,
     keyReminders,
     cardOverlay,
+    glance,
     host,
     frameMounts,
     fileViews,
@@ -296,16 +300,22 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:keyboard:reminders:set", rendererSource, (_event, next) =>
     keyReminders.change(next),
   );
+  handleInvoke("inf:glance:settings", rendererSource, () => glance.current());
+  handleInvoke("inf:glance:settings:set", rendererSource, (_event, next) => glance.set(next));
   handleInvoke("inf:overlay:settings", rendererSource, () => cardOverlay.controller.current());
   handleInvoke("inf:overlay:settings:set", rendererSource, (_event, next) => cardOverlay.set(next));
   // The rest are the overlay page's alone: any other page asking changes nothing.
   // A page loaded on a notification hears this only once the key is pressed, so it shows the newest one's card.
   handleInvoke("inf:overlay:start", rendererSource, async (event) => {
     const panel = cardOverlay.panelOf(event.sender);
-    if (!panel) return { cardId: null, lent: null };
+    if (!panel) return { cardId: null, asked: null, lent: null };
     await cardOverlay.controller.pressed(panel);
     // Lent at the key, so the box opens with the words the window holds as it is pressed, or those kept.
-    return { cardId: noticedCard(), lent: await cardOverlay.drafts.lend() };
+    return {
+      cardId: noticedCard(),
+      asked: cardOverlay.controller.requestedFor(panel),
+      lent: await cardOverlay.drafts.lend(),
+    };
   });
   handleInvoke("inf:overlay:hand-back", rendererSource, (event, lent) => {
     if (cardOverlay.panelOf(event.sender)) cardOverlay.drafts.handBack(lent);
@@ -767,9 +777,14 @@ export function registerIpc(options: IpcOptions): void {
       });
     return { access: micAccess() };
   });
-  handleInvoke("inf:cards:take-notified", rendererSource, () => ({
-    cardId: takeNotifiedCard(),
-  }));
+  // The card overlay boots the same page, and a page starting over is about to go: neither is the window brought forward.
+  handleInvoke("inf:cards:take-notified", rendererSource, (event) =>
+    stayingMainPage(event.sender) ? takeNotifiedCard() : { cardId: null },
+  );
+  handleInvoke("inf:cards:opened-notified", rendererSource, (event, delivery) => {
+    if (stayingMainPage(event.sender)) openedNotifiedCard(delivery);
+    return { ok: true as const };
+  });
   handleInvoke("inf:voice:open-mic-settings", rendererSource, async () => {
     await host.openExternal(micSettingsUrl());
     return { ok: true as const };

@@ -6,6 +6,10 @@ const physical = (way: string): LimitEntry => ({ rests: "physical limit", way })
 
 /** Each limit that rests on a fact, consent or a physical limit, by file, with its way out. */
 export const LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A click's window may never load or read its cards, and the next click waits on it.
+  "src/main/notifiedCard.ts": {
+    NOTIFIED_OPEN_LIMIT_MS: physical("the next click goes on; clicking the notification again asks again"),
+  },
   // A task browser's guard opens each connection to a local server with one
   // line of a secret, a port and an address, under 100 bytes in all
   // (docs/task-browser.md, "Where a page may go").

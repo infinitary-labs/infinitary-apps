@@ -168,6 +168,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `size.reset` | window | ⌘0 (and ⌃0) |
 | `cards.go-to`, Go to a card | window, run by the shell page | none: chosen by name |
 | `cards.show-section`, Go to a section in this card | window, run by the shell page | none: chosen by name (scroll, jump, show, part, heading, fold, question and figure find it too) |
+| `cards.listed`, Go to a waiting card or working task | window, run by the shell page | none: chosen by name (glance, waiting, working, crew and list find it too); lists what the glance lists (`docs/glance.md`) |
 | `settings.find`, Find a setting | window, run by the shell page | none: chosen by name (search, settings, preferences and options find it too), or the search field over Settings' section list |
 | `message.delete-to-line-start` | message field | ⌃U |
 | `message.delete-to-line-end` | message field | ⌃K |

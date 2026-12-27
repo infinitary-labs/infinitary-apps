@@ -272,6 +272,7 @@ function world() {
               chip.update();
             },
             askToLeave: () => {},
+            retarget: () => {},
           } satisfies OverlayPanel,
         };
         panel = made;

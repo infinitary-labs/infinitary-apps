@@ -1,7 +1,9 @@
 import type { CardPlaces } from "@shared/cardPlace";
 import type { Card } from "@shared/cards";
-import { expect, it } from "vitest";
-import { type CardSearchState, cardSearchRows } from "./cardSearchRows";
+import type { TaskBoardDelta, TaskView } from "@shared/tasks";
+import { expect, it, vi } from "vitest";
+import { appReadExecutor, boardAsRead } from "../plugins/reads/appExecutor";
+import { type CardSearchState, cardSearchRows, listedRows } from "./cardSearchRows";
 
 function decision(id: string, title: string, createdAt: number, fields: Partial<Card> = {}): Card {
   return {
@@ -102,6 +104,94 @@ it("omits a visible card that its author ended", () => {
     },
   });
   expect(cardSearchRows({ ...shell, cards: [ended] }, "installer", () => ({}))).toEqual([]);
+});
+
+// Plan point 8 and the captain's choice on the glance's keyboard route ("Add the same shortlist to an existing
+// keyboard view"): the open cards the glance lists, then its working tasks, narrowed by what is typed.
+it("lists what the glance lists: open cards, not put-aside ones, then the working tasks, newest first", () => {
+  const task = (id: string, key: string, title: string, updatedAt: number, activity: string) =>
+    ({ id, key, title, updatedAt, activity, status: "active" }) as TaskView;
+  const tasks = [
+    task("t-1", "APP-1", "Write the importer", 1, "running"),
+    task("t-2", "APP-2", "Waiting on nothing", 3, "idle"),
+    task("t-3", "APP-3", "Fix the installer", 2, "running"),
+  ];
+  expect(listedRows(shell, tasks, "").map((row) => row.label)).toEqual([
+    "Review offline sync before release",
+    "Review the installer smoke results",
+    "Review the pricing page",
+    "Fix the installer",
+    "Write the importer",
+  ]);
+  expect(listedRows(shell, tasks, "app-3").map((row) => row.label)).toEqual(["Fix the installer"]);
+});
+
+// The captain's same-shortlist choice: a board that arrives before its card still ranks as the glance ranks it,
+// and each later change reaches the list from the board already held, with no other board read.
+it("ranks the board as the core holds it, through its pushed changes, reading it once", async () => {
+  const waiting = {
+    id: "t-1",
+    key: "APP-1",
+    title: "Pick the sync order",
+    updatedAt: 2,
+    status: "active",
+    activity: "running",
+    waitingCardId: "card-not-here-yet",
+  } as TaskView;
+  const working = {
+    id: "t-2",
+    key: "APP-2",
+    title: "Write the importer",
+    updatedAt: 1,
+    status: "active",
+    activity: "running",
+  } as TaskView;
+  const deltas = new Set<(delta: TaskBoardDelta) => void>();
+  const read = vi.fn(async () => ({
+    seq: 1,
+    at: 1,
+    projects: [],
+    tasks: [waiting, working],
+    links: [],
+  }));
+  vi.stubGlobal("window", {
+    infinitary: {
+      plugins: { read },
+      events: { on: () => () => {} },
+      tasks: {
+        onBoardJson: () => () => {},
+        onBoardDelta: (listener: (delta: TaskBoardDelta) => void) => {
+          deltas.add(listener);
+          return () => deltas.delete(listener);
+        },
+      },
+    },
+  });
+  const listed = () =>
+    listedRows({ ...shell, cards: [] }, boardAsRead()?.tasks ?? [], "").map((row) => row.label);
+  const stop = appReadExecutor().subscribe(
+    "tasks.board",
+    { closed: false },
+    { onValue: () => {}, onError: () => {} },
+  );
+  try {
+    await vi.waitFor(() => expect(listed()).toEqual(["Write the importer"]));
+    for (const push of deltas)
+      push({
+        baseSeq: 1,
+        seq: 2,
+        at: 2,
+        upserts: [{ ...working, title: "Write the exporter", updatedAt: 3 }],
+        removed: [],
+        projects: [],
+        links: { added: [], removed: [] },
+      } as unknown as TaskBoardDelta);
+    await vi.waitFor(() => expect(listed()).toEqual(["Write the exporter"]));
+    expect(read).toHaveBeenCalledTimes(1);
+  } finally {
+    stop();
+    vi.unstubAllGlobals();
+  }
 });
 
 // SCR-2872: a row inside an automation card is found by its own words and brings

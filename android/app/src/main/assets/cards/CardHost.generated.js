@@ -27054,6 +27054,8 @@ ${startersHtml()}`;
       status: row.status,
       stale: row.stale,
       ...row.measuredAt === void 0 ? {} : { measuredAt: row.measuredAt },
+      // A fresh `ok` row's reason records a renewal that worked, which is no failure.
+      ...row.reason !== void 0 && (row.stale || row.status !== "ok") ? { reason: row.reason } : {},
       ...row.detail === void 0 ? {} : { detail: row.detail },
       windows: row.windows.map(panelQuotaWindow)
     };

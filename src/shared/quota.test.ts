@@ -86,6 +86,7 @@ describe("panelQuotaSnapshot", () => {
           label: "Codex",
           accountLabel: "Work",
           status: "rate_limited",
+          reason: "vendor_429",
           stale: true,
           measuredAt: 1_794_990_000_000,
           detail: "Couldn't read this allowance just now.",
@@ -94,6 +95,25 @@ describe("panelQuotaSnapshot", () => {
       ],
     });
   });
+
+  // Issue #3105: a panel says why a reading failed.
+  it.each([
+    { status: "unavailable", stale: false, reason: "credential_unavailable", told: true },
+    { status: "auth_required", stale: false, reason: "rejected_after_renewal", told: true },
+    // A carried-forward reading keeps its last `ok` and says why it is old.
+    { status: "ok", stale: true, reason: "http_500", told: true },
+    { status: "ok", stale: false, reason: "renewal_succeeded", told: false },
+  ] as const)(
+    "tells a panel $reason on a $status row (stale $stale): $told",
+    ({ status, stale, reason, told }) => {
+      const projected = panelQuotaSnapshot({
+        generatedAt: "2026-11-26T00:00:00.000Z",
+        fetchedAt: 1,
+        providers: [{ provider: "claude", label: "Claude", status, stale, reason, windows: [] }],
+      });
+      expect(projected?.providers[0]?.reason).toBe(told ? reason : undefined);
+    },
+  );
 
   it("leaves a field the reading does not set absent rather than undefined", () => {
     const projected = panelQuotaSnapshot({

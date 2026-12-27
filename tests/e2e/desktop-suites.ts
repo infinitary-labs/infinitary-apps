@@ -428,6 +428,7 @@ export const DESKTOP_SUITES = [
   "voice-freeze.check.spec.ts",
   "voice-helper-release.spec.ts",
   "voice-prompt-focus.spec.ts",
+  "voice-send-after-words.spec.ts",
   "waiting-move.spec.ts",
   "waiting-pastes-keys.spec.ts",
   "waiting-pictures-keys.spec.ts",

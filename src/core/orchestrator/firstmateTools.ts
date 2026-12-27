@@ -186,7 +186,6 @@ export function buildFirstmateTools(
     taskId: string,
     closingSentence: string | undefined,
     close: () => Promise<{ text: string; ok?: boolean; refusal?: SettleRefusal }>,
-    closingLinks?: { label: string; url: string }[],
   ): Promise<{ text: string; ok?: boolean; refusal?: SettleRefusal }> => {
     const before = host.options.tasks.get(taskId);
     const wasOpen = before !== undefined && !TaskService.isClosed(before);
@@ -195,7 +194,6 @@ export function buildFirstmateTools(
           host.options.tasks.resolve(taskId)?.id ?? taskId,
           closingSentence,
           close,
-          closingLinks,
         )
       : await close();
     const status = host.options.tasks.get(taskId)?.status;
@@ -516,9 +514,7 @@ export function buildFirstmateTools(
           ...(captainWords ? { captainWords } : {}),
           ...(input.dropWaiting?.length ? { dropWaiting: input.dropWaiting } : {}),
         });
-      const links =
-        input.why === "finished" || input.why === "released" ? input.closingLinks : undefined;
-      const { ok, ...result } = await settled(record.id, input.closingSentence, close, links);
+      const { ok, ...result } = await settled(record.id, input.closingSentence, close);
       if (ok) host.asks.attach(record.id, "settle_task");
       return result;
     },

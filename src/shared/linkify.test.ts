@@ -85,6 +85,26 @@ describe("splitCardBodyUrls", () => {
     ]);
   });
 
+  // Issue #492: a closed task's line on its card quotes the first mate's sentence, which may end in an address.
+  it("ends an address at a typographic quotation mark", () => {
+    const url = "https://github.com/infinitary-labs/infinitary-apps/issues/491";
+    expect(splitCardBodyUrls(`Your first mate: “Published at ${url}.”`)).toEqual([
+      { type: "text", value: "Your first mate: “Published at " },
+      { type: "url", value: url },
+      { type: "text", value: ".”" },
+    ]);
+    expect(splitCardBodyUrls(`Dein erster Offizier: „Veröffentlicht unter ${url}.“`)).toEqual([
+      { type: "text", value: "Dein erster Offizier: „Veröffentlicht unter " },
+      { type: "url", value: url },
+      { type: "text", value: ".“" },
+    ]);
+    expect(splitCardBodyUrls(`Tu primer oficial: «Publicado en ${url}.»`)).toEqual([
+      { type: "text", value: "Tu primer oficial: «Publicado en " },
+      { type: "url", value: url },
+      { type: "text", value: ".»" },
+    ]);
+  });
+
   it("does not treat non-http schemes as urls", () => {
     const body = "js javascript:alert(1) file file:///etc/passwd ftp ftp://example.com";
     expect(splitCardBodyUrls(body)).toEqual([{ type: "text", value: body }]);

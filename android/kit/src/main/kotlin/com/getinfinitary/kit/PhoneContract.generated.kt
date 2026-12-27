@@ -722,7 +722,7 @@ object PhoneSSHCommand {
 }
 
 object PhoneAddressRule {
-    const val pattern = "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+"
+    const val pattern = "https?:\\/\\/[^\\s<>\"'`\\u00ab\\u00bb\\u2018\\u2019\\u201c-\\u201e\\u2039\\u203a\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+"
     const val trailing = ".,;:!?'"
     val closers: Map<Char, Char> = mapOf(')' to '(', ']' to '[', '}' to '{')
     val loopbackHosts = listOf("localhost", "127.0.0.1", "::1", "[::1]")

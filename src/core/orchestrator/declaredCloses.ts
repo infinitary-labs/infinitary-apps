@@ -1,6 +1,5 @@
 import type { CardResolved } from "@shared/cardLeave";
 import type { Card, ChoiceCarriedRecord } from "@shared/cards";
-import { closingLinksOf } from "@shared/closingLinks";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { closeLineOf } from "../tasks/taskCloses";
@@ -213,12 +212,6 @@ export class DeclaredCloses {
     const sentence =
       typeof close.data?.closingSentence === "string" ? close.data.closingSentence : undefined;
     const actor = close.actor === "captain" || close.actor === "firstmate" ? close.actor : "host";
-    this.closing.placeOutcome(
-      carrier,
-      carrier.closedReason,
-      actor,
-      sentence,
-      closingLinksOf(close.data?.closingLinks),
-    );
+    this.closing.placeOutcome(carrier, carrier.closedReason, actor, sentence);
   }
 }

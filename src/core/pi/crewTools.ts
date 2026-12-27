@@ -1,4 +1,3 @@
-import { closingLinksOf } from "@shared/closingLinks";
 import { formatUsd } from "@shared/costLimit";
 import { DONE_WHYS, type DoneWhy } from "@shared/deliveryFacts";
 import { softHoldWords } from "@shared/holds";
@@ -362,7 +361,6 @@ export type CrewDelegate = NamedWords & {
       evidence?: string;
       captainWordsFrom?: string;
       closingSentence?: string;
-      closingLinks?: { label: string; url: string }[];
       dropWaiting?: number[];
     },
   ): Promise<{ text: string; refusal?: SettleRefusal }>;
@@ -381,7 +379,8 @@ export const STOP_ENDED_APPROVAL =
   "This stop ended the kept merge approval: it does not carry on, whatever the checks read next, so never tell the crewmate that it does. Only a new merge card the captain clicks merges the change.";
 
 export const CLOSING_SENTENCE_DESCRIPTION =
-  "Required except done answered or carried_on, and then too when the close ends the captain's merge click on a card: one plain sentence for the captain on what became of the work and why, which the app also writes in that card's thread as your line.";
+  "Required except done answered or carried_on, and then too when the close ends the captain's merge click on a card: one plain sentence for the captain on what became of the work and why, which the app also writes in that card's thread as your line. " +
+  "When it names an issue, pull request or other page, write the page's full address from a tool's answer or the task's evidence; never guess one.";
 
 export function closingSentenceMissing(mode: string): string {
   return `Not closed: ${mode} needs closing_sentence, one plain sentence for the captain on what became of this task's work and why. Call it again with one.`;
@@ -1098,18 +1097,10 @@ export function createCrewTools(delegate: CrewDelegate) {
         }),
       ),
       closing_sentence: Type.Optional(Type.String({ description: CLOSING_SENTENCE_DESCRIPTION })),
-      closing_links: Type.Optional(
-        // Malformed declarations must reach normalization instead of blocking the close.
-        Type.Any({
-          description:
-            "For finished or released notes: an array of objects with string label and url fields, pairing exact sentence labels with known page URLs from evidence. Omit unknown pages; never guess.",
-        }),
-      ),
     }),
     run: async (params) => {
       const sentence = params.closing_sentence?.trim();
       if (params.mode === "done") {
-        const links = closingLinksOf(params.closing_links);
         if (params.why !== "answered" && params.why !== "carried_on" && !sentence)
           return { text: closingSentenceMissing("done") };
         const { text, refusal } = await delegate.closeDone(params.task_id, {
@@ -1119,7 +1110,6 @@ export function createCrewTools(delegate: CrewDelegate) {
           ...(params.evidence ? { evidence: params.evidence } : {}),
           ...(params.captain_words ? { captainWordsFrom: params.captain_words } : {}),
           ...(sentence ? { closingSentence: sentence } : {}),
-          ...(links ? { closingLinks: links } : {}),
           ...(params.drop_waiting?.length ? { dropWaiting: params.drop_waiting } : {}),
         });
         return { text, ...(refusal ? { details: { refusal } } : {}) };

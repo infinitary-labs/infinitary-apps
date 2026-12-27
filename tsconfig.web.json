@@ -69,7 +69,6 @@
     "tests/browser/**/*.ts",
     "tests/browser/**/*.tsx",
     "tests/helpers/browserProvided.ts",
-    "tests/helpers/closingNoteFrameFixture.ts",
     // Browser measurements and the branch guard expand the same per-screen findings.
     "scripts/languageDebt.ts",
     // The home's drafts for one window, shared by the browser layer and the window's unit test.

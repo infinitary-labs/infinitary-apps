@@ -38,10 +38,12 @@ export type CardBodyPart = { type: "text"; value: string } | { type: "url"; valu
 /**
  * An address in words, as a case-blind pattern: scheme-anchored, so javascript:, file: and friends never match.
  * It ends at the CJK symbols and punctuation block and at full-width punctuation (not full-width letters or
- * digits), which Chinese and Japanese words write right after an address with no space between.
+ * digits), which Chinese and Japanese words write right after an address with no space between, and at a
+ * typographic quotation mark, as at a straight one: a closed task's line on its card quotes the first mate's
+ * sentence in “”, „“ or «» (#492).
  */
 export const URL_IN_TEXT =
-  "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
+  "https?:\\/\\/[^\\s<>\"'`\\u00ab\\u00bb\\u2018\\u2019\\u201c-\\u201e\\u2039\\u203a\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+";
 const URL_RE = new RegExp(URL_IN_TEXT, "gi");
 
 /** Punctuation that ends a sentence around an address rather than the address itself. */

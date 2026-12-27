@@ -625,7 +625,7 @@ public enum PhoneSSHCommand {
 }
 
 public enum PhoneAddressRule {
-    public static let pattern = "https?:\\/\\/[^\\s<>\"'`\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+"
+    public static let pattern = "https?:\\/\\/[^\\s<>\"'`\\u00ab\\u00bb\\u2018\\u2019\\u201c-\\u201e\\u2039\\u203a\\u3000-\\u303f\\uff01-\\uff0f\\uff1a-\\uff20\\uff3b-\\uff40\\uff5b-\\uff65]+"
     public static let trailing = ".,;:!?'"
     public static let closers: [Character: Character] = [")": "(", "]": "[", "}": "{"]
     public static let loopbackHosts = ["localhost","127.0.0.1","::1","[::1]"]

@@ -217,8 +217,6 @@ const isolatedUnit = [
   "src/core/pi/codexLogin.integration.test.ts",
   "src/core/pi/codingSession.realSession.test.ts",
   "src/core/pi/crewmateTaskTools.test.ts",
-  // The Claude tool adapter imports the SDK, which writes an environment variable.
-  "src/core/pi/closingLinks.adapters.test.ts",
   // customApiAccountsFixture.ts stubs the environment and closes its stores in
   // hooks that register once per worker, so each file that imports it runs in
   // a fresh one, or a later file's stores outlive its scratch cleanup.

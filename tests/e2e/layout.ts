@@ -345,11 +345,24 @@ export async function leaveWindow(app: ElectronApplication, page: Page, at: Poin
 async function pressPoint(target: Locator): Promise<Point> {
   const box = await target.boundingBox();
   if (!box) throw new Error("The press target is not on screen");
-  return { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) };
+  // A link that wraps onto a second line is two boxes, and the middle of the box around both can
+  // be words beside it, so the press goes to the middle of its first line, scaled as the window
+  // draws its frame.
+  const first = await target.evaluate((element) => {
+    const whole = element.getBoundingClientRect();
+    const [line] = element.getClientRects();
+    return line && whole.width > 0 && whole.height > 0
+      ? {
+          x: (line.left - whole.left + line.width / 2) / whole.width,
+          y: (line.top - whole.top + line.height / 2) / whole.height,
+        }
+      : { x: 0.5, y: 0.5 };
+  });
+  return { x: Math.round(box.x + box.width * first.x), y: Math.round(box.y + box.height * first.y) };
 }
 
 /**
- * The captain's own press on `target`, at its centre (`playPointer`): inside
+ * The captain's own press on `target`, at the centre of its first line (`playPointer`): inside
  * a card's frame it focuses the frame and clicks there, as a real mouse
  * does, which no click a script dispatches does.
  */

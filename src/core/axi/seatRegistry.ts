@@ -196,14 +196,11 @@ export const SEAT_COMMANDS = [
     settle: {
       tool: "settle_task",
       shows: ["why"],
-      showsWhenNeeded: ["closing_sentence", "closing_links", ...SOURCE_FIELDS],
-      // The no-guess rule for a closing note's links is served with the field, not
-      // only in help: a link must come from a page the task's evidence names.
+      showsWhenNeeded: ["closing_sentence", ...SOURCE_FIELDS],
+      // The card frame links only a full address, so the rule that writes one rides the
+      // template: a first mate on commands closes without reading help (#492).
       // i18n-exempt: a description's opening words that find its rule, never shown to a person
-      rulesUnder: [
-        { field: "closing_links", opens: "For finished or released notes" },
-        { field: "closing_links", opens: "Omit unknown pages" },
-      ],
+      rulesUnder: [{ field: "closing_sentence", opens: "When it names an issue" }],
     },
     "open-work": { tool: "open_work", showsWhenNeeded: ["index"] },
     "let-wait": "let_wait",

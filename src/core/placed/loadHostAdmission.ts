@@ -8,8 +8,8 @@ import type { LoadJournalEntry, LoadLine } from "./loadLine";
 import {
   compareInLine,
   type InLine,
-  levelFacts,
   type LineLevel,
+  levelFacts,
   lineLevel,
   round,
 } from "./loadOrder";

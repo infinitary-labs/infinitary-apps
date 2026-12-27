@@ -151,6 +151,7 @@ export function startHomeTaskProtocol({
     repos,
     cards: {
       listOpen: () => (late.cardStack ? [...late.cardStack.cards.values()] : cardStore.listOpen()),
+      listPutOff: () => cardStore.listPutOff(),
       answerNoteForTask: (taskId) => late.cardStack?.cards.answerNoteForTask(taskId),
       shownAs: (cardId) => late.cardStack?.cards.shownAs(cardId) ?? cardId,
       snapshot: () => late.cardStack?.cards.taskSnapshot() ?? [],

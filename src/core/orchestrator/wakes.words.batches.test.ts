@@ -465,6 +465,24 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
         "Your declared fix at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c started no early run in its held batch #31 (https://github.com/acme/meter/pull/31): the fix does not build on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, the version the batch holds, so an early run cannot carry it as its own difference from that version; build the fix on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 and confirm its story again for the batch's checks to run with it before approval. Nothing was pushed, and the batch stays held at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, so no checks run with the fix before approval. An approval of 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c combines the fix with the held changes, as without an early run.",
     },
     {
+      // A start that failed is tried again, so nothing says that no checks will run with the fix.
+      name: "the fix's own crewmate hears the app could not push the run",
+      wake: {
+        facts: {
+          kind: "batch-trial-not-started",
+          head: "7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c",
+          held: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
+          reason:
+            "the app could not combine or push it: Command failed: git push --quiet: ssh: connect to host github.com port 22: Operation timed out",
+          retry: true,
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+        },
+      },
+      words:
+        "Your declared fix at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c has no early run yet in its held batch #31 (https://github.com/acme/meter/pull/31): the app could not combine or push it: Command failed: git push --quiet: ssh: connect to host github.com port 22: Operation timed out. The app tries again each time it looks at the batch, so confirm nothing again for this version. If the batch still has no run with the fix when you next read it, report that reason. An approval of 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c combines the fix with the held changes, as without an early run.",
+    },
+    {
       // The held batch's repair, another task, hears the same.
       name: "the batch's repair hears a held change would wait",
       wake: {

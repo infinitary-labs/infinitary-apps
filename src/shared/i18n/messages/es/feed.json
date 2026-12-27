@@ -275,6 +275,8 @@
   },
   "feedSignedOff": "Su tripulante dio por cerrada la respuesta cuando contestaste debajo",
   "feedStarted": "Iniciada",
+  "feedStopUnasked": "Infinitary se detuvo sin que nadie se lo pidiera, por ejemplo por otro programa o un cierre de sesión, y se ha vuelto a iniciar.",
+  "feedStopUnaskedHeld": "Infinitary se detuvo una y otra vez sin que nadie se lo pidiera, por ejemplo por otro programa, así que siguió detenido hasta que se volvió a iniciar aquí.",
   "feedStopped": "Detenida",
   "feedTagCheckFinished": {
     "plural": "count",

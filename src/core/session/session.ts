@@ -5,6 +5,7 @@ import type { CrewSpeed, SpeedSelection } from "@shared/crewSpeed";
 import type { FmEvent } from "@shared/events";
 import type { PersistentSelection, persistentAskSchema, Reasoning } from "@shared/reasoning";
 import type { SourceIdentity } from "@shared/selfSource";
+import type { SkippedProjectFile } from "@shared/skippedProjectFiles";
 import type { ToolObservation } from "@shared/toolCompletion";
 import type { z } from "zod";
 import type { RunbookSkillFiles, ServedRunbook } from "../../shared/runbooks";
@@ -344,6 +345,11 @@ export type SessionSpec = {
    * no provider lists or stages a skill from it.
    */
   noRepositorySkills?: true;
+  /**
+   * Told which of the working copy's own instructions and skills this
+   * conversation goes without, each time it reads them and leaves one out.
+   */
+  projectFilesSkipped?: (files: readonly SkippedProjectFile[]) => void;
   runbookSkills?: RunbookSkillFiles[];
   /**
    * The runbooks the home served this session, whose text is in its

@@ -217,6 +217,18 @@
       "group": "Other computers"
     },
     {
+      "name": "browsers",
+      "path": "src/core/browsers",
+      "about": "The browsers paired at the browser door, the cards sealed and posted to them, and the Tailscale names and certificates it serves",
+      "group": "Other computers"
+    },
+    {
+      "name": "tailscale",
+      "path": "src/core/tailscale",
+      "about": "This computer's built-in Tailscale device: its helper program, sign-in, certificate and connections",
+      "group": "Other computers"
+    },
+    {
       "name": "helper",
       "path": "src/core/helper",
       "about": "A computer that runs work, with no window",
@@ -261,7 +273,7 @@
     {
       "name": "recordReads",
       "path": "src/core/recordReads",
-      "about": "Task searches, crewmates' turns and usage sums in a read-only process",
+      "about": "Task searches, crewmates' turns and usage sums in their own process, which also writes the task search's word index",
       "group": "Saved state"
     },
     {
@@ -459,6 +471,10 @@
     {
       "name": "policy addresses",
       "about": "The HTTPS address an organization's administrator serves its signed policy from"
+    },
+    {
+      "name": "browser push services",
+      "about": "Google's, Mozilla's, Microsoft's and Apple's services that wake a paired browser"
     },
     {
       "name": "share service",
@@ -1384,7 +1400,7 @@
     {
       "from": "recordReads",
       "to": "storage",
-      "why": "searches tasks, sums usage and reads crewmates' turns"
+      "why": "searches tasks, sums usage, reads crewmates' turns and writes the word index"
     },
     {
       "from": "routing",
@@ -1850,6 +1866,21 @@
       "from": "session",
       "to": "shared",
       "why": "reads providers and work requests"
+    },
+    {
+      "from": "session",
+      "to": "workspace",
+      "why": "reads a project's own instructions and skills inside its working copy, within the folder read limit"
+    },
+    {
+      "from": "session",
+      "to": "files",
+      "why": "opens a checked file without following a link"
+    },
+    {
+      "from": "claude",
+      "to": "workspace",
+      "why": "reads staged skills within the folder read limit"
     },
     {
       "from": "sharing",
@@ -2909,7 +2940,7 @@
     {
       "from": "homeMove",
       "to": "tasks",
-      "why": "hands over tasks, their placements and stops, and names each kept job under the computer it runs on"
+      "why": "hands over tasks, their placements, stops and kept working files, and names each kept job under the computer it runs on"
     },
     {
       "from": "dispatcher",
@@ -3232,6 +3263,51 @@
       "why": "starts the guard beside the first mate's run"
     },
     {
+      "from": "connection",
+      "to": "browsers",
+      "why": "admits a paired browser's signed upgrade and cuts a removed one"
+    },
+    {
+      "from": "browsers",
+      "to": "policy",
+      "why": "reads whether the organization allows other computers' windows, and hears it change"
+    },
+    {
+      "from": "browsers",
+      "to": "secrets",
+      "why": "writes the certificate and the list privately"
+    },
+    {
+      "from": "browsers",
+      "to": "shared",
+      "why": "reads the browser shapes and the door's words"
+    },
+    {
+      "from": "browsers",
+      "to": "the system",
+      "why": "asks the Tailscale app for its name and the door's certificate"
+    },
+    {
+      "from": "browsers",
+      "to": "browser push services",
+      "why": "posts each new card sealed for a paired browser"
+    },
+    {
+      "from": "browsers",
+      "to": "devices",
+      "why": "compares data folders by their real path"
+    },
+    {
+      "from": "dispatcher",
+      "to": "browsers",
+      "why": "lists, links, removes, keeps push addresses and gets the certificate"
+    },
+    {
+      "from": "main",
+      "to": "browsers",
+      "why": "starts the browser door with the window's built files"
+    },
+    {
       "from": "listings",
       "to": "plugins",
       "why": "judges a folder as the installer does and copies its files"
@@ -3280,6 +3356,61 @@
       "from": "environments",
       "to": "worker environments",
       "why": "speaks its protocol and starts its driver"
+    },
+    {
+      "from": "browsers",
+      "to": "tailscale",
+      "why": "takes the built-in device's name, certificate and port 443 for the browser door"
+    },
+    {
+      "from": "connection",
+      "to": "tailscale",
+      "why": "reads that a connection came over it, and from which Tailscale device"
+    },
+    {
+      "from": "devices",
+      "to": "tailscale",
+      "why": "shows the Tailscale device another device last came from"
+    },
+    {
+      "from": "helper",
+      "to": "tailscale",
+      "why": "dials the first mate's computer over it and says whether this computer is on a private network"
+    },
+    {
+      "from": "main",
+      "to": "tailscale",
+      "why": "dials over it from a controlling window and shows which Tailscale device a browser is on"
+    },
+    {
+      "from": "tailscale",
+      "to": "connection",
+      "why": "asks which changes the other computer lists and which addresses this one offers"
+    },
+    {
+      "from": "tailscale",
+      "to": "devices",
+      "why": "adds its address to links and reads how a device dials"
+    },
+    {
+      "from": "tailscale",
+      "to": "placed",
+      "why": "sends each computer that runs work its Tailscale switch"
+    },
+    {
+      "from": "tailscale",
+      "to": "policy",
+      "why": "turns off when the organization allows no phone and no computer that runs work"
+    },
+    {
+      "from": "tailscale",
+      "to": "shared",
+      "why": "reads its status shape and names"
+    },
+    {
+      "from": "tailscale",
+      "to": "the system",
+      "why": "runs the bundled helper program"
     }
   ],
   "machines": [
@@ -3562,13 +3693,13 @@
         {
           "from": "held",
           "to": "shown",
-          "why": "its author's turn closes out or is already over, its new version's checks end, or its plan's critique is in",
+          "why": "its author's turn closes out or is already over, its new version's checks end, or its critique or advice is in",
           "by": "orchestrator"
         },
         {
           "from": "shown",
           "to": "held",
-          "why": "the captain presses Critique on its plan",
+          "why": "the captain presses Critique on its plan or Advise on its review findings",
           "by": "orchestrator"
         },
         {
@@ -3799,6 +3930,26 @@
           "from": "running",
           "to": "done",
           "why": "its verdict arrives and goes to the planner once",
+          "by": "orchestrator"
+        },
+        {
+          "from": "running",
+          "to": "not run",
+          "why": "no model takes it, its start fails, or it closes without a verdict",
+          "by": "orchestrator"
+        }
+      ]
+    },
+    {
+      "name": "advice on a review's findings",
+      "in": "orchestrator",
+      "about": "Another model's read of a Review finding card, started by the captain's Advise press and kept on the builder",
+      "states": ["running", "done", "not run"],
+      "moves": [
+        {
+          "from": "running",
+          "to": "done",
+          "why": "its verdict arrives and goes to the reviewer once, or onto the card when the review closed",
           "by": "orchestrator"
         },
         {

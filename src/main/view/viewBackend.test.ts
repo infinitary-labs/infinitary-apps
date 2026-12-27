@@ -1774,3 +1774,14 @@ it("asks for an update for the shared lists only of a home it has heard", () => 
   changes = ["home-reset", "community-lists"];
   expect(view.thisMac()).not.toHaveProperty("communityNeedsUpdateThere");
 });
+
+// The approved plan for Community's tabs: Added and Mine read what a home with only the lists cannot answer.
+it("asks for an update for Added and Mine only of a home it has heard", () => {
+  let changes: HomeLinkState["homeChanges"] = null;
+  const view = pressView("view-community-tabs-", () => changes, vi.fn());
+  expect(view.thisMac()).not.toHaveProperty("communityTabsNeedUpdateThere");
+  changes = ["home-reset", "community-lists"];
+  expect(view.thisMac()).toMatchObject({ communityTabsNeedUpdateThere: true });
+  changes = ["home-reset", "community-lists", "community-tabs"];
+  expect(view.thisMac()).not.toHaveProperty("communityTabsNeedUpdateThere");
+});

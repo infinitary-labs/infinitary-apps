@@ -1,7 +1,6 @@
 import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { AccountView } from "../../../shared/accounts";
-import { HERE } from "../../../shared/deviceNames";
 import { API_KEY_LABEL } from "../../../shared/providers";
 import {
   type QuotaCreditsView,
@@ -13,7 +12,7 @@ import {
 export const SUBSCRIPTIONS_WORDS = {
   /** First-run copy when the machine has no Claude login yet (CD-1=B). */
   get claudeFirstRun() {
-    return m.settingsSubscriptionsClaudeFirstRun({ here: HERE.this });
+    return m.settingsSubscriptionsClaudeFirstRun({ here: m.placeThisComputer() });
   },
   /** What a row with no allowance reader says the app does, never what the credential could expose. */
   get noReader() {

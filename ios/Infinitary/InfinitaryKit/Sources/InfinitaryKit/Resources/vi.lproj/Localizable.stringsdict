@@ -269,6 +269,20 @@
       <string>%1$ld xung đột</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld xung đột với %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeClashesWith</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -323,6 +337,34 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld đang xây dựng lại</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRefused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld không thể vào lô</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeTrying</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld đang được thử</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeUnchecked</key>

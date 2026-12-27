@@ -12,9 +12,8 @@ It fails when any of the three counts grows faster than the line,
 and when a pass starts ahead of a crewmate's write asked behind those arrivals.
 
 One waiting change in five clashes with a held change at both sizes:
-practice compares each clashing change with every change ahead of it,
-so it fails when those comparisons start a git process each,
-which would grow with the line times the share that clashes.
+each approval tries one change on the waiting batch's tip and names a clash by halving,
+so one more approval behind 60 waiting changes may start at most two git processes more than behind 15.
 
 It runs one order of events,
 so a fault that needs a rare order is outside it.

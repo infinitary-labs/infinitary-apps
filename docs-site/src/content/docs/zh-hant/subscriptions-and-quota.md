@@ -145,6 +145,13 @@ OpenRouter、Amazon Bedrock 以及每個沒有額度讀取器的自訂 API，都
 ID `five_hour`、`seven_day`、`seven_day_opus`、`seven_day_sonnet` 和 `monthly` 保持通常的含義，其他任何 ID 都計入整個帳號。
 當指令失敗或輸出其他內容時，該列會保留上一次讀數及其時長，絕不顯示為零。
 
+### 透過公司代理伺服器使用 Claude Code {#claude-code-behind-a-company-proxy}
+
+如果你自己的 Claude Code 設定檔 `~/.claude/settings.json` 在 `env` 中設定了代理伺服器或憑證授權單位，Infinitary 用 Claude 執行的工作也會使用它們。
+Infinitary 讀取 `HTTPS_PROXY`、`HTTP_PROXY`、`NO_PROXY` 和 `NODE_EXTRA_CA_CERTS`，變更會在 Claude 下次啟動時生效。
+每台執行工作的電腦使用該電腦上的設定檔。
+Infinitary 自己的要求（例如部分額度讀取）不經過這個代理伺服器。
+
 ## 透過你所屬組織使用 Amazon Bedrock {#amazon-bedrock-through-your-organization}
 
 新增 Amazon Bedrock 時，Infinitary 會問它的要求應傳送到哪裡：**直接傳送到 AWS** 或 **我所屬組織的位址**。
@@ -427,6 +434,21 @@ Codex 免費方案不能生成圖片；方案額度用完後，除非該帳號�
 只有當 Grok 量表顯示還有共享點數時，你的船員才會用 Grok 生成圖片。
 關閉某個開關後，你的船員就不會再用它生成圖片。
 Tab 可移到每個開關，Space 可開啟或關閉它。
+
+## 影片生成 {#video-generation}
+
+在 **智慧等級** 底下，**圖像生成** 之後的 **影片生成** 讓你的船員透過你的 Grok 訂閱，用 xAI 的 Grok Imagine 生成短影片。
+在大副所在的電腦或執行你工作的電腦上連接了 Grok 訂閱時才會顯示；Grok API 金鑰永遠不會生成影片。
+
+預設為開啟。
+只有當工作需要影片時，例如發表短片或動態背景，船員才會生成一段，並在其工作副本或任務資料夾中儲存為新的 MP4，絕不覆寫既有檔案。
+影片長度為 1 到 15 秒；除非工作另有需要，否則為 6 秒、720p、沒有聲音。
+**模型** 決定每段影片用什麼生成，每個選項都顯示 xAI 的每秒價格。
+影片計入你的 Grok 額度，用量遠多於圖片。
+只有當 Grok 量表顯示至少還剩 10% 時，你的船員才會開始生成影片，而且每個訂閱一次只生成一段。
+在你另一台電腦上工作的船員會在那台電腦上，用那裡連接的 Grok 訂閱生成影片。
+關閉開關後，你的船員就不會再生成影片。
+Tab 可移到開關和模型，Space 可開啟或關閉開關。
 
 ## 長對話 {#long-conversations}
 

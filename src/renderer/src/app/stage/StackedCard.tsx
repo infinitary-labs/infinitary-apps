@@ -82,6 +82,7 @@ import { useChoiceAttachmentsHome } from "../../cards/useAnnotationHome";
 import { Button, ResponseCard } from "../../design";
 import { RiskChart, riskBodyInset, riskChartBox } from "../../design/cards/RiskChart";
 import { RISK_CHART_GAP } from "../../design/cards/riskRadar";
+import { thisDesktop } from "../../design/core/desktop";
 import { focusWithRing } from "../../design/focus";
 import { AdminStep, terminalSource } from "../../devices/AdminStep";
 import { useConnectionNoticeCovers } from "../../devices/RemoteControl";
@@ -616,7 +617,7 @@ export function StackedCard({
               <LinkButtonVotes cardId={card.id} actionId={action.id} />
             </Button>
           );
-          // Critique and Review carefully carry their model menu where the
+          // Critique, Advise and Review carefully carry their model menu where the
           // first mate's computer offers it (docs/delivery-rigor.md,
           // "Choosing the model that reviews").
           if (hasModelMenu(action) && homeTakesReviewModels(thisMac))
@@ -1048,7 +1049,10 @@ export function StackedCard({
             {...openCardGrant(card)}
             // Offered to a prepared body from its birth, since it is promoted in place and keeps
             // its frame's controller; until then `active` keeps it from asking.
-            capture={{ cardId: card.id, asks: !card.ended && !isCardOverlayPage() }}
+            capture={{
+              cardId: card.id,
+              asks: !card.ended && !isCardOverlayPage() && !thisDesktop().inBrowser,
+            }}
             width={size}
             maximized={maximized}
             marks={marks}

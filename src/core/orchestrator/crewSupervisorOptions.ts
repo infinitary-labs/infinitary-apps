@@ -373,6 +373,11 @@ export type CrewSupervisorOptions = {
    * record process; absent, the card store reads it in this one.
    */
   cardSlices?: import("../storage/cardSearch").CardSliceRead;
+  /** Where a later page of a kept text search's rows matched, from the same process. */
+  taskMatches?: (input: {
+    ids: string[];
+    text: string;
+  }) => Promise<Record<string, import("../storage/taskSearch").TaskMatch>>;
   automaticPlacement?: AutomaticPlacement;
   /**
    * What the end of a computer's own work hours reads (`HoursEnd`,
@@ -500,6 +505,8 @@ export type CrewSupervisorOptions = {
   webSearch?: import("../search/webSearchService").HomeWebSearch;
   /** The crew's pictures from a Codex plan, from the Image generation list (docs/image-generation.md). */
   images?: import("../image/homeImages").HomeImages;
+  /** The crew's videos from a Grok subscription, from the Video generation list (docs/video-generation.md). */
+  videos?: import("../video/homeVideos").HomeVideos;
   /**
    * The version of the home's personal set a conversation on this Mac reads
    * (docs/personal-resources.md): its timeline names it, and the Info tab.
@@ -900,7 +907,7 @@ export type CrewSupervisorOptions = {
    */
   othersRunning?: CheckWatcherHost["othersRunning"];
   /**
-   * The line the minute's check readings and run watch readings share
+   * The line a look's check readings and run watch readings share
    * (`ChangeChecks.turns`). Absent means each goes on as its answer lands.
    */
   readingTurns?: CheckWatcherHost["turns"];
@@ -923,7 +930,7 @@ export type CrewSupervisorOptions = {
    */
   readNewerRun?: (taskId: string, runId: number) => Promise<WorkflowRun | undefined>;
   /**
-   * The minute's batched reads both watches share (docs/forge.md, "Batched
+   * A round's batched reads, which both watches share (docs/forge.md, "Batched
    * watch reads"). Absent means each watch reads its own run or version.
    */
   watchRound?: WatchRound;

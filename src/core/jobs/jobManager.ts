@@ -52,6 +52,8 @@ export type JobExit = {
    * client while Infinitary ran on (`CrewSupervisor`, `SessionHost`).
    */
   interrupted?: "quit" | "crash" | "client";
+  /** With `quit`: a stop signal nobody asked for ended Infinitary, which this command may have sent (`UnaskedStopNotice`). */
+  unasked?: true;
   /** Its owner stopped it by its id (`JobManager.stopOwned`): it exited, on that stop's signal. */
   stopped?: "owner";
   /** The file its output is in, on the computer that ran it, when its client named one. */
@@ -844,10 +846,7 @@ function renderOutput(output: { text: string; truncated: boolean; overflowFile?:
  * a long tail spills to an overflow file.
  */
 export function jobExitWake(exit: JobExit, to: WakeLane): TypedWake {
-  const command =
-    exit.command.length > COMMAND_EXCERPT
-      ? `${cutText(exit.command, COMMAND_EXCERPT)}...`
-      : exit.command;
+  const command = commandExcerpt(exit.command);
   return {
     facts: {
       kind: "job-exit",
@@ -858,6 +857,7 @@ export function jobExitWake(exit: JobExit, to: WakeLane): TypedWake {
       durationMs: exit.durationMs,
       ...(exit.tail ? { tail: capWithOverflow(exit.tail, "job-exit-tail", { keep: "tail" }) } : {}),
       ...(exit.interrupted ? { interrupted: exit.interrupted } : {}),
+      ...(exit.unasked ? { unasked: exit.unasked } : {}),
       ...(exit.stopped ? { stopped: exit.stopped } : {}),
       ...(exit.output ? { output: exit.output } : {}),
       ...(exit.outcome ? { outcome: exit.outcome } : {}),
@@ -865,6 +865,11 @@ export function jobExitWake(exit: JobExit, to: WakeLane): TypedWake {
       ...(exit.paused ? { paused: exit.paused } : {}),
     },
   };
+}
+
+/** A job's command as a wake names it. */
+export function commandExcerpt(command: string): string {
+  return command.length > COMMAND_EXCERPT ? `${cutText(command, COMMAND_EXCERPT)}...` : command;
 }
 
 /**

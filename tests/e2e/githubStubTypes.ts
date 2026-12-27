@@ -263,6 +263,11 @@ export type GitHubStub = {
     number: number,
     failure: { status: number; message: string } | undefined,
   ) => void;
+  /**
+   * INF-19750: GitHub leaves every reading of pull request N by its number unanswered, so a
+   * batch pass that asked goes on running, until `release`. `waiting` counts the readings asked.
+   */
+  holdPullReads: (number: number) => { waiting: () => number; release: () => void };
   /** Every failed-job rerun GitHub accepted, `POST /path`, in order. */
   reruns: () => string[];
   /** Every check run's workflow run (`setChecks` `run`) the app cancelled, in order. */

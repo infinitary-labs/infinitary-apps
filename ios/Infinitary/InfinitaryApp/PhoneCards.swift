@@ -618,7 +618,7 @@ struct PhoneCards<Content: View>: View {
     private var undoInPill: Bool { messageContext.besideRow && deck.heldEntry != nil }
     /// Why a choice was not sent takes the chevrons' room there too, since those words need it to be read.
     private var notSentInPill: Bool { messageContext.besideRow && deck.heldEntry == nil && deck.notSent != nil }
-    private var pagerLabel: String { past != nil ? PhoneMessages.phoneCardsPagerPast() : PhoneMessages.phoneCardsPagerPosition(position: String(visibleIndex + 1), total: String(visibleStack.count)) }
+    private var pagerLabel: String { past != nil ? PhoneMessages.phoneCardsPagerPast() : PhoneMessages.phoneCardsPagerPosition(position: PhoneCardLinks.number(visibleIndex + 1), total: PhoneCardLinks.number(visibleStack.count)) }
     private var fresh: [PhoneCard] {
         // Read once: finding the shown card goes over the whole stack while a sent choice hides its card.
         let shown = card?.id

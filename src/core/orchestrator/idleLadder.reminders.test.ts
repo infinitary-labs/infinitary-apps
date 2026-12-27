@@ -412,11 +412,12 @@ describe("the idle ladder (idle crew recovery, docs/report-sort.md)", () => {
 
   it("a job past its bound earns one wake naming it, and stops counting as moving", async () => {
     let started = clock.now;
-    const { crewmate, ops, sorts, taskId, at, idleSince } = await stopped({
+    const { crewmate, ops, sorts, taskId, at, idleSince, answersJobAsk } = await stopped({
       hasRunningJobs: () => true,
       oldestRunningJob: () => ({ jobId: "poll-1", command: "gh run watch", startedAt: started }),
     });
     started = idleSince;
+    await answersJobAsk();
     await at(JOB_BOUND_MS - 1);
     expect(ops.filter((line) => line.includes("background job running"))).toHaveLength(0);
     await at(JOB_BOUND_MS);

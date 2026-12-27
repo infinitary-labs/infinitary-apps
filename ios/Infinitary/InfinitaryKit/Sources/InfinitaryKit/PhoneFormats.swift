@@ -14,9 +14,9 @@ public enum PhoneFormats {
         return own.localizedString(forIdentifier: tag).map { $0.capitalized(with: own) } ?? tag
     }
 
-    /// A whole number with no grouping, as the Mac writes one inside an age or a duration.
-    static func whole(_ number: Int, locale: Locale) -> String {
-        number.formatted(.number.locale(locale).grouping(.never))
+    /// A whole number with no grouping, as the Mac writes one inside an age or a duration, padded with zeros to `digits`.
+    static func whole(_ number: Int, digits: Int = 1, locale: Locale) -> String {
+        number.formatted(.number.locale(locale).grouping(.never).precision(.integerLength(digits...)))
     }
 
     /// A short age beside a fact, as the feed writes it: `now`, `5m`, `2h`, `3d` (`feedRelativeAge`, src/shared/relativeAge.ts).
@@ -44,8 +44,7 @@ public enum PhoneFormats {
         let minutes = Int((max(0, ms) / 60_000).rounded(.down))
         if minutes < 1 { return PhoneMessages.phoneFormatUnderMinute() }
         if minutes < 60 { return PhoneMessages.phoneFormatMinutes(minutes: whole(minutes, locale: locale)) }
-        let rest = (minutes % 60).formatted(.number.locale(locale).grouping(.never).precision(.integerLength(2...)))
-        return PhoneMessages.phoneFormatHoursMinutes(hours: whole(minutes / 60, locale: locale), minutes: rest)
+        return PhoneMessages.phoneFormatHoursMinutes(hours: whole(minutes / 60, locale: locale), minutes: whole(minutes % 60, digits: 2, locale: locale))
     }
 
     /// Items joined as one list (`formatList`, src/shared/i18n/format.ts): `a, b and c` in English, as the Mac has

@@ -33,13 +33,10 @@ import { markersRefusal } from "../tasks/taskMarkers";
 import {
   TASK_QUERY_DEFAULT_LIMIT,
   TASK_QUERY_MAX_LIMIT,
-  type TaskListRow,
   type TaskQueryInput,
   type TaskQueryProject,
   type TaskQueryRow,
-  taskListRow,
 } from "../tasks/taskQuery";
-import type { TaskWindowSummary } from "../tasks/taskWindow";
 import { inTurns } from "../turnParts";
 import {
   CONSTRAINTS_PARAM,
@@ -49,6 +46,15 @@ import {
   RESULT_SCHEMA_PARAM,
 } from "./crewTools";
 import { carriedWords, handOverTitle, type NamedWords } from "./handOver";
+import {
+  LIST_NOTE,
+  MORE_PAGES,
+  morePagesLine,
+  resultHeading,
+  searchListPage,
+  tasksListText,
+  windowListPage,
+} from "./listPages";
 import { closingWords } from "./taskClosingWords";
 import {
   type EntryRead,
@@ -67,7 +73,6 @@ import {
   tasksFieldPageParts,
 } from "./taskFieldPages";
 import { MARKER_QUERY_PARAMETERS, MARKERS_PARAM, markerQueryRefusal } from "./taskMarkerTools";
-import { packWindowPage, renderWindowTasks, windowRowThatFits } from "./windowPages";
 
 export {
   parseTasksFieldPage,
@@ -1120,6 +1125,7 @@ export const TASKS_QUERY_TOOL_DESCRIPTION = [
   "Resolution is facts; HANDOFF governs authorization.",
   "A key read is an overview: long fields are named with their length, one field read away; card_words is the newest card's words, card its markup; a closing body is its words, its markup in field: resolution.",
   "field: timeline or reports gives entries newest first, limit of them or what fits a short read; its next gives the older ones.",
+  "A text search lists a typed key, title or goal substrings, then tasks ranked by words in reports, cards, answers, messages and replies; rows add match: where it matched (in), its ref and a snippet.",
 ].join(" ");
 
 /**
@@ -1137,19 +1143,10 @@ export const TASK_OVERVIEW_FIELD_CHARACTERS = 1_000;
 const OVERVIEW_KEEPS = new Set(["resolution", "plan_parts"]);
 const OVERVIEW_NOTE =
   "An overview: each field below is one read away with field; nextOffset continues it.";
-/** A list that stops short ends by naming the read that continues its one cut. */
-const morePagesLine = (next: string) => `More: read with next "${next}" for the next page.`;
-const MORE_PAGES = /\nMore: read with next "[^"]*" for the next page\.$/;
-const LIST_NOTE =
-  "This list does not fit one read. Narrow it with status, text, parent or a smaller limit.";
 
 type OmittedField = { field: string; as: FieldAs; length: number };
 /** What a named field holds, said beside its length when its name alone does not. */
 type FieldRoles = Readonly<Record<string, string>>;
-
-function resultHeading(count: number, total: number): string {
-  return `${count} of ${total} matching task${total === 1 ? "" : "s"}:\n`;
-}
 
 /**
  * The row with its longest fields named instead of shown: every field over
@@ -1211,12 +1208,11 @@ export function renderProjectsResult(projects: readonly TaskQueryProject[]): str
  * A list as tool text: each row's key, status, title, waiting line, hold,
  * closing reason and, on a marker list, the markers that found it
  * (`taskListRow`), so a page of the largest limit still fits.
+ * A text search's rows add `match` and are cut to a page by `searchListPage`.
  */
 export function renderTasksList(result: { rows: TaskQueryRow[]; total: number }): string {
-  if (result.rows.length === 0) return "No tasks match.";
-  const rows: TaskListRow[] = result.rows.map(taskListRow);
-  const text = resultHeading(rows.length, result.total) + JSON.stringify(rows, null, 2);
-  return fitsPage(text) ? text : resultHeading(rows.length, result.total) + LIST_NOTE;
+  const text = tasksListText(result);
+  return fitsPage(text) ? text : resultHeading(result.rows.length, result.total) + LIST_NOTE;
 }
 
 /** A by-key read: the row's short fields, and each longer one named with its length. */
@@ -1343,7 +1339,11 @@ const TASKS_QUERY_PARAMETERS = {
       description: "1-based character offset in field, oldest first; nextOffset continues.",
     }),
   ),
-  text: Type.Optional(Type.String({ description: "Substring over title and goal" })),
+  text: Type.Optional(
+    Type.String({
+      description: "Words, ranked across tasks",
+    }),
+  ),
   tag: Type.Optional(
     Type.String({
       description:
@@ -1412,45 +1412,6 @@ function windowParams(params: {
     { since: params.since, ...(params.until !== undefined ? { until: params.until } : {}) },
     Date.now(),
   );
-}
-
-/**
- * One page of a review window's kept cut from `skip`: as many whole rows
- * as fit (`packWindowPage`), and a More line naming the rest's `next`.
- */
-async function windowListPage(
-  cut: { id: string; order: string[] },
-  skip: number,
-  read: number,
-  rows: readonly TaskQueryRow[],
-  window: ReviewWindow,
-  summary?: TaskWindowSummary,
-): Promise<string> {
-  // The next page starts past the cut ids this page consumed, not past as
-  // many ids as it shows: a task gone since the cut was taken shows no row,
-  // and counting rows would show the row after it twice.
-  const consumed = (count: number) => {
-    const last = rows[count - 1];
-    return count === rows.length || !last ? skip + read : cut.order.indexOf(last.task_id, skip) + 1;
-  };
-  const draw = (count: number, shown: readonly unknown[]) => {
-    const after = consumed(count);
-    return renderWindowTasks({
-      window,
-      total: cut.order.length,
-      from: skip,
-      rows: shown,
-      ...(summary ? { summary } : {}),
-      ...(cut.order.length > after ? { more: morePagesLine(listNext(cut.id, after)) } : {}),
-    });
-  };
-  const fitted: unknown[] = [];
-  for (const row of rows) {
-    await nextTurn();
-    fitted.push(windowRowThatFits(row, (alone) => draw(1, [alone])));
-  }
-  const page = await packWindowPage(fitted.length, (count) => draw(count, fitted.slice(0, count)));
-  return page.text;
 }
 
 function tasksQueryRun(
@@ -1564,6 +1525,16 @@ function tasksQueryRun(
               until: cut.filters.until ?? Date.now(),
             }),
           };
+        if (cut.filters.text?.trim())
+          return {
+            text: await searchListPage(
+              cut,
+              at.skip,
+              ids.length,
+              page.rows,
+              params.limit ?? cut.filters.limit ?? TASK_QUERY_DEFAULT_LIMIT,
+            ),
+          };
         const text = renderTasksList({ rows: page.rows, total: cut.order.length });
         const after = at.skip + ids.length;
         return {
@@ -1599,6 +1570,25 @@ function tasksQueryRun(
         return {
           text: await windowListPage(cut, 0, first.rows.length, first.rows, window, first.summary),
         };
+      }
+      if (params.text?.trim()) {
+        // Every find is on this page's read when the owner names no order past it.
+        const cut = {
+          id: randomUUID(),
+          filters: { ...filters, ...(params.limit !== undefined ? { limit: params.limit } : {}) },
+          order: first.order ?? first.rows.map((row) => row.task_id),
+          size: Math.max(1, first.rows.length),
+        };
+        const text = await searchListPage(
+          cut,
+          skip,
+          first.rows.length,
+          first.rows,
+          params.limit ?? TASK_QUERY_DEFAULT_LIMIT,
+        );
+        if (MORE_PAGES.test(text)) cuts.set(query, cut);
+        else cuts.delete(query);
+        return { text };
       }
       const text = renderTasksList(first);
       const after = skip + first.rows.length;

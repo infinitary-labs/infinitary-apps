@@ -85,7 +85,7 @@ test("Community lists what people share, in every state the list can be in", asy
   };
   const leave = () => useShellStore.getState().setView("home");
 
-  // Loading, with the links already there.
+  // Loading, with the links already there, on their own tab.
   await openCommunity();
   expect((await list("runbooks")).textContent).toContain("Reading the list…");
   expect((await list("panels")).textContent).toContain("Reading the list…");

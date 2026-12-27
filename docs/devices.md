@@ -1435,7 +1435,14 @@ It runs inside the arrive, after the record is placed and before the first mate 
    A copy that cannot be re-linked, such as one with submodules or in the middle of a merge, is packed and unpacked anew as a task move does, with the same check; one neither way carries stays a worktree of the service's clone, which stays with it, so nothing it holds is lost.
 5. Each started task's conversation reopens on the first mate from its own file, before any turn on its lane (`computer_move` with `joined` and `preparing`, `ComputerMoves.reopenMovedTask`), and its crewmate is told once that its task folders moved (the `work-handed-over` notice), which starts a turn only when one was under way as the work was handed over.
    A conversation that cannot reopen here opens anew on the next look instead, told the same (`restartFrom`).
-6. Runs on choices and kept jobs naming the device name this computer, and its entry, name, switches, reach records and copy go from the record.
+6. Runs on choices and kept jobs naming the device name this computer,
+   the working files the person chose to keep there move into the first mate's own Kept working files folder (`bringKeptFiles`,
+   `docs/task-retention.md`,
+   "Kept files a hand-over brings"),
+   and its entry,
+   name,
+   switches,
+   reach records and copy go from the record.
 7. The rest of the work folder goes aside in `moved-away/<move>/work/`,
    deleting nothing,
    keeping the app copy the first mate starts from,
@@ -1577,12 +1584,13 @@ which holds files a person chose to keep,
 and `work/kept/`,
 which holds the kept folders of background jobs the captain asked to keep (`docs/leftover-programs.md`,
 "A job the captain asked to keep").
-A hand-over sets the kept working files aside with the rest of the work,
-and one by an earlier version set the kept jobs' folders aside too,
-which now stay at their path (above,
+Only a hand-over by an earlier version set either aside with the rest of the work (above,
 "The work already there"),
 so the copy there can be the only one of a file,
 or of a job's script and what it made.
+The first mate living there brings such kept working files into its own folder at its next start (`docs/task-retention.md`,
+"Kept files a hand-over brings"),
+so they stay in a set-aside folder only on a computer where no first mate lives.
 Either of the last two stays as well when it cannot be read.
 A folder with nothing else in it is not listed.
 
@@ -3068,8 +3076,27 @@ Once a try fails, Tailscale raises its login-state health warning with the error
 A link or Running drops the error, since Tailscale keeps its last one after a later try brings a link; a control service that takes the connection and never answers raises no error, so its row keeps waiting.
 Every connected desktop computer uses the same flow from the home or any controlling app: a controlling computer has its own built-in Tailscale on its own row in that list, standing alone while that list cannot be read ("Tailscale on this computer", `LocalTailscaleRow`, `ThisComputerAlone`, `inf:devices:local-tailscale:*`), the home computer has its row under Ways to reach, and every connected desktop computer row in Settings → Devices (`DeviceRow`) shows the same switch, Tailscale sign-in link, status, and Sign out button (`DeviceTailscaleHub`, routing to an open controlling window via `ViewWindows` or to a headless work computer via `inf:tailscale:*` work orders, with live status pushed over `inf:view:tailscale` and `inf:work:tailscale` to `inf:devices:tailscale:devices`).
 Each computer keeps one helper per `userData/tailscale` state folder (`owner.json` and `dial-proxy.json`, mode `0600`): the controlling window or home owns the helper while open, and the work helper on that computer (`dirname(dataDir)/tailscale`) reuses the live `dial-proxy.json` when open or starts a single dial-only helper when headless, yielding automatically if a window takes ownership or `enabled.json` turns off, and keeping its watch active for its whole run so it starts its device again once a live window or home owner exits while `enabled.json` is on.
+While it is on, the process holding the helper starts it again by itself when it ends or cannot start (`TailscaleService.helperDown`).
+A person away from home may have no other way to reach that computer.
+The tries wait 1, 2, 5, 15 and 30 seconds, then a minute each, and start over from 1 second once a helper ran for a minute.
+Its row reads as failed during each wait and as starting during each try.
+Turning it off, a policy that refuses remote access and closing the app each end the wait.
+A computer without the helper's program has nothing to try.
+The app reads the helper's error output and drops it, since a crash of the helper writes more than a pipe holds and one left unread hangs instead of ending.
+`src/core/tailscale/tailscaleRestart.bounded.test.ts` runs every short order of these events on the real service, and `tailscaleRestart.test.ts` ends real processes.
 Any process on that computer may also listen on the device through the dial proxy: a listen ask holds a tailnet port while its connection stays open and forwards each connection to the asker's loopback channel with the proxy's token, so a work helper that only dials still takes a move's reach check there ("The Ready list").
-While running, pairing links, `welcome` and a move to this computer (`inf:home:ready`, `inf:home:reach`, `inf:home:arrive`) carry the built-in device's Tailscale address and MagicDNS name, `TailscaleService.getCertificate()` fetches the device's HTTPS certificate when HTTPS certificates are enabled on the tailnet, and Settings → Devices shows the account, device name, key expiry date, and a link to Tailscale's DNS settings when MagicDNS or HTTPS certificates are off.
+While running,
+pairing links,
+`welcome` and a move to this computer (`inf:home:ready`,
+`inf:home:reach`,
+`inf:home:arrive`) carry the built-in device's Tailscale address and MagicDNS name,
+`TailscaleService.getCertificate()` fetches the device's HTTPS certificate when HTTPS certificates are enabled on the tailnet (the browser door serves it at the device's port 443,
+[the browser door](browser-door.md),
+"At the built-in Tailscale device"),
+and Settings → Devices shows the account,
+device name,
+key expiry date,
+and a link to Tailscale's DNS settings when MagicDNS or HTTPS certificates are off.
 A paired device arriving through the built-in Tailscale device reads "reached over Tailscale as" its Tailscale device name; TLS 1.3, pinned keys, and admission stay unchanged, and the Tailscale app route remains intact.
 
 ### Who is on Tailscale

@@ -43,6 +43,7 @@ import { panelCommandRefusal, runPanelCommand } from "../plugins/panelCommands";
 import { boardOnScreen } from "../plugins/reads/appExecutor";
 import { offersReader, openReaderSheet } from "../settings/AllowanceReaderSheet";
 import { budgetSheetField, offersBudget, openBudgetSheet } from "../settings/BudgetSheet";
+import { showCommunityTab } from "../settings/communityTabs";
 import { DECISIONS_ITEM, DECISIONS_LANDING } from "../settings/decisionsLanding";
 import { startFirstmateMove } from "../settings/firstmateMove";
 import { HOME_UPDATE_CHECK, HOME_UPDATE_ROW } from "../settings/HomeUpdateRow";
@@ -644,7 +645,13 @@ const SHELL_COMMANDS: Readonly<Record<ShellCommandId, (via: CommandVia) => void>
   },
   "message.take-back": () => void useShellStore.getState().takeBackLast(),
   "settings.runbooks": () => openSettingsAt("runbooks", "[data-runbooks] button"),
-  "settings.community": () => openSettingsAt("community", "[data-community] input"),
+  "settings.community": () => {
+    showCommunityTab("find");
+    openSettingsAt(
+      "community",
+      '[data-community-panel="find"]:not([hidden]) [data-community-find]',
+    );
+  },
   "runbooks.open-folder": () =>
     openSettingsAt("runbooks", "[data-runbooks-open-folder]", (button) => button.click()),
   "settings.usage": openUsage,

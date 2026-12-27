@@ -87,6 +87,7 @@ import { PurgedFolderHolds, removeLeftPurgedFolders } from "./purgedFolders";
 import { ReaderWebService } from "./readerWeb";
 import { reviewerChooser } from "./reviewerChoice";
 import type { Ticker } from "./ticker";
+import type { WatchGate } from "./watchGate";
 import { WatchRound } from "./watchRound";
 import type { WorkflowEvidenceService } from "./workflowEvidence";
 
@@ -99,6 +100,7 @@ import type { WorkflowEvidenceService } from "./workflowEvidence";
 export function startHomeCrew({
   webSearch,
   images,
+  videos,
   captainPlaces,
   decisions,
   tasks,
@@ -152,6 +154,7 @@ export function startHomeCrew({
   workflowEvidence,
   batches,
   forgeFor,
+  watchGate,
   leftoverPrograms,
   step,
   homePersonal,
@@ -184,6 +187,8 @@ export function startHomeCrew({
   webSearch?: import("../search/webSearchService").HomeWebSearch;
   /** The crew's pictures from a Codex plan (docs/image-generation.md). */
   images?: import("../image/homeImages").HomeImages;
+  /** The crew's videos from a Grok subscription (docs/video-generation.md). */
+  videos?: import("../video/homeVideos").HomeVideos;
   captainPlaces: CaptainPlaces;
   decisions: DecisionModels;
   tasks: TaskService;
@@ -218,7 +223,10 @@ export function startHomeCrew({
   auth: Pick<PiAuthService, "accountless">;
   /** Every computer's account selector (`HomeRouting.selectors`). */
   selectors: HomeRouting["selectors"];
-  recordReader: Pick<RecordReader, "tasks" | "windowUsage" | "cards" | "mergeQuestion">;
+  recordReader: Pick<
+    RecordReader,
+    "tasks" | "windowUsage" | "cards" | "mergeQuestion" | "taskMatches"
+  >;
   noteCutOff: HomeQuota["noteCutOff"];
   costLimitStore: CostLimitStore;
   recordUsage: HomeUsage["recordUsage"];
@@ -238,6 +246,8 @@ export function startHomeCrew({
   workflowEvidence: WorkflowEvidenceService;
   batches: Pick<import("../batches/batches").Batches, "record" | "stackDisposition" | "standing">;
   forgeFor: HomeForges["forgeFor"];
+  /** The home's one gate, shared with Automation's watches. */
+  watchGate: WatchGate;
   leftoverPrograms: LeftoverPrograms;
   step: <T>(name: string, run: () => T) => T;
   homePersonal: Pick<HomePersonal, "live">;
@@ -308,11 +318,14 @@ export function startHomeCrew({
     there: (deviceId) => homeDevices.signIns.lastSaid(deviceId)?.accounts,
   });
   const purgedFolders = new PurgedFolderHolds(settings);
-  const watchRound = new WatchRound({
-    runPlace: (taskId) => workflowEvidence.runPlace(taskId),
-    changePlace: (taskId) => changeDelivery.checks.changePlace(taskId),
-    readRun: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
-  });
+  const watchRound = new WatchRound(
+    {
+      runPlace: (taskId) => workflowEvidence.runPlace(taskId),
+      changePlace: (taskId) => changeDelivery.checks.changePlace(taskId),
+      readRun: (taskId, runId) => workflowEvidence.readWatched(taskId, runId),
+    },
+    watchGate,
+  );
   const supervisor: CrewSupervisor = new CrewSupervisor({
     captainPlaces,
     captainTimeZone: (at) => timeZoneFact(at),
@@ -402,6 +415,7 @@ export function startHomeCrew({
     },
     ...(webSearch ? { webSearch } : {}),
     ...(images ? { images } : {}),
+    ...(videos ? { videos } : {}),
     personalVersion: async (plugins) => (await homePersonalSet.current(plugins)).version,
     runbooks,
     build: host.app.version,
@@ -466,6 +480,7 @@ export function startHomeCrew({
     windowUsage: host.recordProcess
       ? (input) => recordReader.windowUsage(input)
       : async (input) => usageStore.windowUsage(input),
+    taskMatches: host.recordProcess ? (input) => recordReader.taskMatches(input) : undefined,
     // Whoever observes a typed cut-off records it on the account.
     noteCutOff,
     // The first mate's reading of a refusal holds the account where it

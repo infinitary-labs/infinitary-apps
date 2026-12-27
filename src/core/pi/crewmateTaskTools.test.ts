@@ -186,6 +186,10 @@ const CALLS: Record<string, { params: Record<string, unknown>; callback: string 
     params: { prompt: "A red fox sprite", path: "art/fox.png", background: "transparent" },
     callback: "onGenerateImage",
   },
+  generate_video: {
+    params: { prompt: "Waves on a dark beach", path: "waves.mp4", seconds: 4, quality: "480p" },
+    callback: "onGenerateVideo",
+  },
   prepare_change: {
     params: {
       story: {

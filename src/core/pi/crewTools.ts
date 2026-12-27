@@ -249,6 +249,8 @@ export type CrewDelegate = NamedWords & {
     parent?: string;
     blockedBy?: string[];
     priority?: number;
+    /** Writes about the new task, given its id: they commit with its row or not at all. */
+    alongside?: (taskId: string) => void;
   }): Promise<{
     taskId: string;
     /** `queued` for work that waits, otherwise starting behind the answer (INF-3060). */
@@ -291,12 +293,17 @@ export type CrewDelegate = NamedWords & {
     message: string,
     response?: import("@shared/crewResponses").AskedResponsePolicy,
   ): Promise<void>;
-  /** Answers `approvalEnded` when the stop ended a kept merge approval that stood before it. */
+  /**
+   * Answers `approvalEnded` when the stop ended a kept merge approval that stood before it, and
+   * `lost` with the sentence naming the open questions a cancel takes down.
+   */
   interruptCrewmate(
     taskId: string,
     mode: "interrupt" | "cancel",
     closingSentence?: string,
-  ): Promise<{ approvalEnded?: true; refused?: string; wrote?: string[] } | undefined>;
+  ): Promise<
+    { approvalEnded?: true; refused?: string; wrote?: string[]; lost?: string } | undefined
+  >;
   crewStatus(taskId?: string): CrewStatusEntry[];
   /**
    * Moves a started task to another computer at a safe pause, or cancels
@@ -314,9 +321,10 @@ export type CrewDelegate = NamedWords & {
   keepInLine?(taskId: string, from: string): { ok: boolean; text: string };
   /**
    * Records a task started with `repairs_batch` as the repair of its
-   * project's held batch; answers why not in words, or nothing.
+   * project's held batch, saved before it answers; answers why not in
+   * words, or nothing.
    */
-  markBatchRepair?(taskId: string): Promise<string | undefined>;
+  markBatchRepair?(taskId: string): string | undefined;
   /** Whether the named lineage has a higher rung left; unknown tasks defer to the card rule. */
   escalationEligible?(taskId: string): boolean;
   /** Whether a premium-slot model is available and has not exhausted measured quota. */
@@ -868,6 +876,7 @@ export function createCrewTools(delegate: CrewDelegate) {
         shapeParams.in_folder === true,
       );
       if (contradicts) return { text: `${NOTHING_SPAWNED} ${contradicts}` };
+      let repairLine: string | undefined;
       const { taskId, crewmate, review, key, title } = await delegate.commission({
         title: handOverTitle(params.title),
         ...(params.short_title !== undefined ? { shortTitle: params.short_title } : {}),
@@ -883,13 +892,22 @@ export function createCrewTools(delegate: CrewDelegate) {
           ? { blockedBy: params.blocked_by }
           : {}),
         ...(params.priority !== undefined ? { priority: params.priority } : {}),
+        ...(repairsBatch
+          ? {
+              alongside: (filed: string) => {
+                repairLine = batchRepairLine(delegate, filed);
+              },
+            }
+          : {}),
       });
+      // A review is filed apart, with nothing alongside its row.
+      if (repairsBatch) repairLine ??= batchRepairLine(delegate, taskId);
       const queued = crewmate === "queued";
       const named = `${key ? `, key ${key}` : ""}${title ? `, titled "${title}"` : ""}`;
       const fromCard = params.from_card?.trim();
       const started = fromCard ? (delegate.startedFrom?.(fromCard, taskId, queued) ?? "") : "";
       const intoNote = into && "note" in into && into.note ? ` ${into.note}` : "";
-      const line = `${wordsNote}${started}${repairsBatch ? await batchRepairLine(delegate, taskId) : ""}${intoNote}`;
+      const line = `${wordsNote}${started}${repairLine ?? ""}${intoNote}`;
       // A named model routes only when it can serve, so which model took
       // the task is told once it runs, never the named one on its own
       // (FI3-444).
@@ -1025,7 +1043,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       return {
         text:
           params.mode === "cancel"
-            ? `Cancelled task ${params.task_id}.${wrote}`
+            ? `Cancelled task ${params.task_id}.${wrote}${done?.lost ? ` ${done.lost}` : ""}`
             : `Interrupted task ${params.task_id}; it remains steerable.${done?.approvalEnded ? ` ${STOP_ENDED_APPROVAL}` : ""}${wrote}`,
       };
     },
@@ -1285,9 +1303,9 @@ function shapeAskFrom(params: {
 }
 
 /** What a spawn marked `repairs_batch` answers of its mark: recorded, or why not. */
-async function batchRepairLine(delegate: CrewDelegate, taskId: string): Promise<string> {
+function batchRepairLine(delegate: CrewDelegate, taskId: string): string {
   const refused = delegate.markBatchRepair
-    ? await delegate.markBatchRepair(taskId)
+    ? delegate.markBatchRepair(taskId)
     : "this app records no batch repair here.";
   return refused
     ? ` Not recorded as a batch repair: ${refused}`

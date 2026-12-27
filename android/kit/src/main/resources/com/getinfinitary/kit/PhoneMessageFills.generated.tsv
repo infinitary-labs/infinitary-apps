@@ -416,7 +416,9 @@ accountsSignInNoAnswer	name
 accountsStopCommand		
 accountsUseSavedResetsSignInFirst	account	
 activityMadeAPicture		
+activityMadeAVideo		
 activityMadePicture	path	
+activityMadeVideo	path	
 activityPanelLinesLabel		
 activitySearchedWebWith	query,source	
 attachCancelled	name	
@@ -485,6 +487,7 @@ batchesControlStopUnconfirmed	label
 batchesControlStopUnread	label	
 batchesPanelAfter	number	
 batchesPanelBatchTitle	count,number	count
+batchesPanelChangeClashesKey	key	
 batchesPanelChangeClashesTrial	number	
 batchesPanelChangeClashesWith	branch	
 batchesPanelChangeFits		
@@ -492,6 +495,8 @@ batchesPanelChangeFix
 batchesPanelChangeMoved		
 batchesPanelChangeRebuilding		
 batchesPanelChangeRebuildingAhead	key	
+batchesPanelChangeRefused	reason	
+batchesPanelChangeTrying		
 batchesPanelChangeUnchecked		
 batchesPanelChangeWaitsBatchCombine	number	
 batchesPanelChangeWaitsBatchRepair	number	
@@ -592,6 +597,7 @@ batchesPanelPausedHeading
 batchesPanelPausedLine	time	
 batchesPanelPracticeCheckedAgo	duration	
 batchesPanelPracticeClashes	count	count
+batchesPanelPracticeClashesKey	count,key	count
 batchesPanelPracticeClashesWith	branch,count	count
 batchesPanelPracticeFits	count	count
 batchesPanelPracticeHeldNote	number	
@@ -599,7 +605,9 @@ batchesPanelPracticeMoved	count	count
 batchesPanelPracticeOnHeld		
 batchesPanelPracticeOnTrial		
 batchesPanelPracticeRebuilding	count	count
+batchesPanelPracticeRefused	count	count
 batchesPanelPracticeTrialNote	number	
+batchesPanelPracticeTrying	count	count
 batchesPanelPracticeUnchecked	count	count
 batchesPanelPracticeWaitingRepair	count	count
 batchesPanelPracticeWaitsBatchCombine	count,number	count
@@ -1218,6 +1226,26 @@ cardRequiredActionTerminalVersion	version
 cardRequiredActionTerminalWhere	computers	
 cardRequiredActionWaits	task	
 cardRequiredActionsLead		
+cardReviewAdvice		
+cardReviewAdviceAgain		
+cardReviewAdviceBlock	model	
+cardReviewAdviceBlocked	reason	
+cardReviewAdviceDone	correct,findings,model,options,picks	
+cardReviewAdviceEarlier	model	
+cardReviewAdviceFailed		
+cardReviewAdviceFindingNo		
+cardReviewAdviceFindingPartly		
+cardReviewAdviceFindingYes		
+cardReviewAdviceNewOption	option	
+cardReviewAdviceNoModel		
+cardReviewAdvicePick	option	
+cardReviewAdvicePickedMiss	model,reason	
+cardReviewAdviceRunning	model	
+cardReviewAdviceStarted		
+cardReviewAdviceStartedWords	words	
+cardReviewAdviceStarting		
+cardReviewAdviceStopped		
+cardReviewAdviceWriteIn		
 cardReviewFinding		
 cardReviewModelAt	button,level	
 cardReviewModelAutoDetail		
@@ -1230,6 +1258,7 @@ cardReviewModelNoMenu
 cardReviewModelNoRouting		
 cardReviewModelNone		
 cardReviewModelPlanned		
+cardReviewModelReviewed		
 cardReviewModelStarted	model,review	
 cardReviewModelWith	button,model	
 cardRevisedPartsNew	count	count
@@ -1308,6 +1337,7 @@ cardShareKindAddress
 cardShareKindComputer		
 cardShareKindEmail		
 cardShareKindKey		
+cardShareKindNamed		
 cardShareKindPath		
 cardShareLead		
 cardShareLinkUntil	date	
@@ -1648,6 +1678,7 @@ commandNoticeTitle
 commandNoticeUnreachable		
 commandNoticeWait		
 commandNoticeWindowCrashed		
+commandNoticeWindowHeld		
 commandNoticeWindowNotAnswering		
 commandNoticeWindowRestarting		
 commandNoticeWindowStartFailed		
@@ -1709,6 +1740,8 @@ commandRegionsRight
 commandRegionsRightWords		
 commandRegionsUp		
 commandRegionsUpWords		
+commandRunUnasked	signal	
+commandRunUnaskedHeld	signal	
 commandRunbooksOpenFolder		
 commandRunbooksOpenFolderWords		
 commandSecretsMove		
@@ -1763,6 +1796,8 @@ commandWhatsNewShowWords
 communityAdd		
 communityAddNamed	name	
 communityAdded		
+communityAddedNoPanels		
+communityAddedNoRunbooks		
 communityBy	author,version	
 communityDoorPanels		
 communityDoorPanelsLine		
@@ -1771,6 +1806,18 @@ communityDoorRunbooksLine
 communityFiles		
 communityFind		
 communityLicense		
+communityMine		
+communityMineFailed		
+communityMineGone		
+communityMineHarmful		
+communityMineNoPanels		
+communityMineNoRunbooks		
+communityMineNotShared		
+communityMineShared	version	
+communityMineSharing		
+communityMineSignedOut		
+communityMineTakenBack		
+communityMineTakingBack		
 communityNoMatch	words	
 communityNoPanels		
 communityNoRunbooks		
@@ -1788,7 +1835,15 @@ communityReportNamed	name
 communityRepository		
 communityRunbooks		
 communityRunbooksPlace		
+communityShareNewVersion		
+communityShareNewVersionNamed	name	
 communityShowMore		
+communityTabFind		
+communityTabMine		
+communityTabsUpdateThere	computer	
+communityTakeBack		
+communityTakeBackFailed		
+communityTakeBackNamed	name	
 communityTryAgain		
 communityUnreadable		
 communityUpdateThere	computer	
@@ -2110,6 +2165,54 @@ devicesAppWhyPolicy
 devicesAppWhyUnpublished	version	
 devicesAwayRestarting		
 devicesAwayUpdating		
+devicesBrowserAdd		
+devicesBrowserCodeLabel		
+devicesBrowserConnected		
+devicesBrowserConnectedTailscale	name	
+devicesBrowserCopy		
+devicesBrowserExpired		
+devicesBrowserMakeFailed		
+devicesBrowserNameOn	browser,system	
+devicesBrowserNotAllowed		
+devicesBrowserNotifyBlocked		
+devicesBrowserNotifyFailed		
+devicesBrowserNotifyHomeScreen		
+devicesBrowserNotifyOff		
+devicesBrowserNotifyOn		
+devicesBrowserNotifySay		
+devicesBrowserNotifyShown	when	
+devicesBrowserNotifyTurnOn		
+devicesBrowserOpen		
+devicesBrowserPageBlocked		
+devicesBrowserPageExpired		
+devicesBrowserPageHomeScreen		
+devicesBrowserPageLinkUnread		
+devicesBrowserPageNoKeys		
+devicesBrowserPageNotPaired		
+devicesBrowserPagePair		
+devicesBrowserPagePairing		
+devicesBrowserPageRemoved		
+devicesBrowserPageUnknown		
+devicesBrowserPageUsed		
+devicesBrowserPaired	date	
+devicesBrowserPanelHere		
+devicesBrowserPanelTailscale		
+devicesBrowserPortHeld		
+devicesBrowserRemove		
+devicesBrowserRemoveFailed		
+devicesBrowserRemoveLabel	browser	
+devicesBrowserTailscaleAsk	name	
+devicesBrowserTailscaleFailed	name	
+devicesBrowserTailscaleFetching	name	
+devicesBrowserTailscaleGet		
+devicesBrowserTailscaleNoCertificates		
+devicesBrowserTailscaleNone		
+devicesBrowserTailscaleOpenConsole		
+devicesBrowserTailscalePublic	name	
+devicesBrowserTryAgain		
+devicesBrowsersLabel		
+devicesBrowsersNone		
+devicesBrowsersSay		
 devicesCarriedOn	to	
 devicesCarryNotRemoved	from,why	
 devicesCarryRunsOn	from,to	
@@ -2729,6 +2832,8 @@ feedServerRestarted	computer,minutes	minutes
 feedServerWoken	computer,minutes	minutes
 feedSignedOff		
 feedStarted		
+feedStopUnasked		
+feedStopUnaskedHeld		
 feedStopped		
 feedTagCheckFinished	count,project	count
 feedTagCheckFinishedMissed	count,missed,project	count
@@ -3449,6 +3554,7 @@ listingStripRepositoryHeld	name
 listingStripRepositoryNew	name	
 listingStripWhere		
 listingTakeBackButton		
+listingTakeBackTitle	name	
 listingTaskTitle	name	
 localYesAllow		
 localYesAllowHelp		
@@ -3595,11 +3701,17 @@ mergedWithBatchOn	change,place
 mergedWithBatchWhereItLives	change	
 mergesNext		
 mergesOnItsOwn		
+modelChoiceAdviceAway	model	
+modelChoiceAdviceKept	floor,model	
+modelChoiceAdviceKeptCredits	model	
 modelChoiceReviewAway	model	
 modelChoiceReviewKept	floor,model	
 modelChoiceReviewKeptCredits	model	
+modelReasonAdviceAway	task	
+modelReasonAdviceKept	task	
 modelReasonReviewKept	task	
 modelReasonReviewKeptUnnamed		
+modelWhyKindAdviceOf	task	
 modelWhyKindBuild		
 modelWhyKindFix		
 modelWhyKindFromPlan		
@@ -3640,6 +3752,7 @@ modelWhyModelUsual
 modelWhyNamedSkips		
 modelWhyNoReading		
 modelWhyNotUsed		
+modelWhyOutcomeAdvice		
 modelWhyOutcomeAllowance	floor	
 modelWhyOutcomeCannotServe		
 modelWhyOutcomeReviewer		
@@ -4373,6 +4486,7 @@ phoneRecordDeliveryInPlace
 phoneRecordDeliveryLocal		
 phoneRecordDeliveryPullRequest		
 phoneRecordDeliveryRigor	care	
+phoneRecordDropOpenCard	title	
 phoneRecordDropPartsPlanned	count,keys	count
 phoneRecordDropPartsStarted	count,keys	count
 phoneRecordDropStarted	key	
@@ -4881,6 +4995,7 @@ placeOnOther
 placeOnThisComputer		
 placeOneTaskWait		
 placeOther		
+placeOtherComputer		
 placePickedAwayWait	computer	
 placePickedChose	computer	
 placePickedChoseBy	computer,model	
@@ -4899,6 +5014,7 @@ placeSpareMemoryWait
 placeTaskChosenComputerWait	title	
 placeTaskWait	title,wait	
 placeThisComputer		
+placeThisComputerLead		
 placeUncomparedWait		
 placeUseOnNoneHere		
 placeUseOnWait	project	
@@ -5278,6 +5394,10 @@ recordClosedProgramDropped
 recordClosedProgramEnded		
 recordClosedProgramRead		
 recordClosedReleased		
+recordClosedReviewAdvice	verdict	
+recordClosedReviewAdviceAdvised		
+recordClosedReviewAdviceAnswered		
+recordClosedReviewAdviceBlocked		
 recordClosedReviewPassed	title	
 recordClosedReviewPlanBlocked		
 recordClosedReviewPlanClear		
@@ -5342,6 +5462,7 @@ recordDeliveryBatched
 recordDeliveryLocalMerge		
 recordDeliveryPullRequest		
 recordDropCancel		
+recordDropOpenCard	title	
 recordDropReviewStale		
 recordDropTask		
 recordEffortKeep	running	
@@ -5506,6 +5627,8 @@ recordNoteCrewPersonalCommitFailed	reason
 recordNoteCrewPersonalRead	computer,version	
 recordNoteCrewPlacedOnRail	placed	
 recordNoteCrewProgramStartedWhileWorking	key,title	
+recordNoteCrewProjectFilesHeld	files	
+recordNoteCrewProjectFilesOutside	files	
 recordNoteCrewQueuedGuidanceDelivered		
 recordNoteCrewQuietFor	minutes	
 recordNoteCrewQuietInsideCall	tool,waited	
@@ -5704,6 +5827,12 @@ recordNoteMergeWriteAnswered	call,place,status
 recordNoteMergeWriteRan	call,place	
 recordNoteMergeWriteRefused	call,why	
 recordNoteMergeWriteUnknown	call,place,why	
+recordNoteQuestionLost	title	
+recordNoteReviewAdviceCloseFailed	error	
+recordNoteReviewAdviceDidNotStart		
+recordNoteReviewAdviceFinished	correct,findings,options,picks	
+recordNoteReviewAdviceNotRun	why	
+recordNoteReviewAdviceStarted	title	
 recordNoteReviewAssessmentCloseFailed	error	
 recordNoteReviewBuildersComputer		
 recordNoteReviewCloseFailed	error	
@@ -6771,6 +6900,7 @@ settingsCommandStopConfirm
 settingsCommandStopDescription		
 settingsCommandStopFailed		
 settingsCommandStopTitle		
+settingsCommandStopUnwritten		
 settingsCommandStopping		
 settingsCommunityDiscord		
 settingsCommunityDiscordLine		
@@ -7737,6 +7867,7 @@ settingsIntegrationsAs	account
 settingsIntegrationsAskerLine	asker	
 settingsIntegrationsCheckNow		
 settingsIntegrationsCliCrewReach		
+settingsIntegrationsCommandExample		
 settingsIntegrationsCommandIntro	computer	
 settingsIntegrationsCommandOffKept		
 settingsIntegrationsCommandReach		
@@ -9440,6 +9571,14 @@ settingsVersionReleaseNotes
 settingsVersionRunning	name	
 settingsVersionShowMore		
 settingsVersionTitle		
+settingsVideoGenerationAllow	source	
+settingsVideoGenerationHeading		
+settingsVideoGenerationIntro		
+settingsVideoGenerationModel		
+settingsVideoGenerationModelNote		
+settingsVideoGenerationModelPrice	name,price	
+settingsVideoGenerationModelStandard	name	
+settingsVideoGenerationSaveFailed		
 settingsWebSearchAdd		
 settingsWebSearchAddExaKey		
 settingsWebSearchAddFailed		
@@ -9616,10 +9755,12 @@ settleProblemHostRefused
 settleProblemHostUnreached		
 settleProblemLocalConflict		
 settleProblemMissingHere		
+settleProblemNotSigned		
 settleProblemNotSignedIn		
 settleProblemProjectNotFound		
 settleProblemSignInAgain		
 settleProblemSignInRefused		
+settleProblemSigningUnanswered	seconds	
 settleProblemStopped		
 settleProblemUncommittedEdits		
 settleProblemUnknown		
@@ -9644,6 +9785,7 @@ settleReviewRestRiskEnd	risk,verdict
 settleReviewUncovered	head	
 settleRunRest	age,head,run	
 settleRunningFor	duration	
+settleSigning		
 settleVerdictBaselineBlocked		
 settleVerdictFailsOnMain		
 settleVerdictMainLine	age,head	
@@ -9763,6 +9905,7 @@ shellCardNotesFirst
 shellCardResize		
 shellCardSearchAside		
 shellCardSearchAway		
+shellCardSearchAwayAdvice		
 shellCardSearchGroup		
 shellCardSearchHeld		
 shellCardSearchLabel		
@@ -10047,6 +10190,12 @@ taskLeftoversEvidenceAnd	count,size	count
 taskLeftoversOthers	count,size	count
 taskMarkersAdded	markers	
 taskMarkersRemoved	markers	
+taskMatchAnswer		
+taskMatchCard		
+taskMatchGoal		
+taskMatchMessage		
+taskMatchReply		
+taskMatchReport		
 taskMoveCrashHeld		
 taskMoveWithFirstmate		
 taskNextMoveCrewStopped	ago,until,why	
@@ -10063,6 +10212,8 @@ taskOverrideDirectionVersion	direction,holds,words
 taskPinPin		
 taskPinUnpin		
 taskPostureAccess		
+taskPostureAdvice	model	
+taskPostureAdviceStarting		
 taskPostureBatchCheck		
 taskPostureCaptain		
 taskPostureChangesRequested	who	
@@ -10086,19 +10237,39 @@ taskPostureSettlement
 taskPostureTimedWait		
 taskPostureUnobserved		
 taskPostureWaitingFor	who	
+taskQueueWaitComputer		
 taskQueueWaitCouldNotStartAlso	reason,wait	
 taskQueueWaitCouldNotStartRetries	reason	
 taskQueueWaitCouldNotStartRetriesAlso	reason,wait	
+taskQueueWaitDecision		
 taskQueueWaitEvent	event	
 taskQueueWaitFilingUnread		
 taskQueueWaitFilingYours		
+taskQueueWaitFirstmateGo		
+taskQueueWaitLevelHigh		
+taskQueueWaitLevelHighAllowance		
+taskQueueWaitLevelHighPictures		
+taskQueueWaitLevelLow		
+taskQueueWaitLevelLowAllowance		
+taskQueueWaitLevelLowPictures		
+taskQueueWaitLevelMedium		
+taskQueueWaitLevelMediumAllowance		
+taskQueueWaitLevelMediumPictures		
+taskQueueWaitLevelPremium		
+taskQueueWaitLevelPremiumAllowance		
+taskQueueWaitLevelPremiumPictures		
+taskQueueWaitParts		
+taskQueueWaitPlanAllowance		
 taskQueueWaitPlanParts		
+taskQueueWaitProviderAllowance	provider	
 taskQueueWaitSince	since,wait	
 taskQueueWaitSinceUnrecorded	wait	
+taskQueueWaitStartTime		
 taskQueueWaitStarts	time	
 taskQueueWaitTag	tasks	
 taskQueueWaitTagApart	apart,project	
 taskQueueWaitTagApartIn	project,tasks	
+taskQueueWaitTasks	tasks	
 taskRecordCrashHeldGuidance		
 taskRecordCrashHeldNote		
 taskRecordCrewRefusedNote	provider	
@@ -10186,6 +10357,9 @@ taskTimeTitle
 taskTimeUnderMinute		
 taskTimeWholeClosed	duration	
 taskTimeWholeOpen	duration	
+taskWaitAllowanceLevel	level	
+taskWaitAllowancePlan		
+taskWaitAllowanceProvider	provider	
 taskWaitBackgroundRunningSince	time	
 taskWaitBackgroundWork		
 taskWaitBacklog		
@@ -10193,12 +10367,15 @@ taskWaitChainUntil	end,on,time
 taskWaitChainUpdate	end,on	
 taskWaitChainVia	end,on	
 taskWaitDecision		
+taskWaitDropped	task	
 taskWaitDueCheckBack	time	
 taskWaitDueEvents	time	
 taskWaitDueRead	time	
 taskWaitDueReset	time	
 taskWaitDueStart	time	
 taskWaitLabelRecorded	label,time	
+taskWaitLevelModel	level	
+taskWaitLevelModelPictures	level	
 taskWaitLine	event,label	
 taskWaitLineRecorded	event,label,time	
 taskWaitNextCheckBack	time	
@@ -10412,6 +10589,7 @@ uiTaskResourceRunPressure
 uiTaskResourceRunProgramEnded	computer,processes	processes
 uiTaskResourceRunProgramEndedHere	processes	processes
 uiTaskResourceRunReadingsUnavailable		
+uiTaskResourceRunRebuild		
 uiTaskResourceRunRunning	computer	
 uiTaskResourceRunRunningHere		
 uiTaskResourceRunUnavailable	computer	

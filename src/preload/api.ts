@@ -157,7 +157,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       startHere: () => invoke("inf:app:start-here"),
       startDetails: (action) => invoke("inf:app:start-details", action),
       restartCommand: () => invoke("inf:app:restart-command"),
-      stopCommand: () => invoke("inf:app:stop-command"),
+      stopCommand: () =>
+        readableRequest("inf:app:stop-command", () => invoke("inf:app:stop-command")),
       quit: () => invoke("inf:app:quit"),
       resetScope: () => invoke("inf:app:reset-scope"),
       reset: () => invoke("inf:app:reset"),
@@ -415,6 +416,16 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
         readableRequest("inf:devices:change-address", () =>
           invoke("inf:devices:change-address", deviceId, address),
         ),
+      browsers: {
+        list: () => invoke("inf:browsers:list"),
+        invite: () => invoke("inf:browsers:invite"),
+        stop: (handle) => invoke("inf:browsers:stop", handle),
+        remove: (browserId) => invoke("inf:browsers:remove", browserId),
+        tailscaleCertificate: () => invoke("inf:browsers:tailscale-certificate"),
+        onBrowsers: (listener) => subscribe("inf:browsers", listener),
+        notificationsHere: () => invoke("inf:browsers:notifications-here"),
+        notifyHere: () => invoke("inf:browsers:notify-here"),
+      },
       onDevices: (listener) => subscribe("inf:devices", listener),
       onResources: (listener) => subscribe("inf:computers:resources", listener),
       resourcesForUse: () => invoke("inf:computers:resources", RESOURCE_TASK_USE_DEMAND),
@@ -722,6 +733,8 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       getImageGeneration: () => invoke("inf:settings:image-generation:get"),
       setImageGeneration: (row, allowed) =>
         invoke("inf:settings:image-generation:set", row, allowed),
+      getVideoGeneration: () => invoke("inf:settings:video-generation:get"),
+      setVideoGeneration: (change) => invoke("inf:settings:video-generation:set", change),
       getWebSearch: () => invoke("inf:settings:web-search:get"),
       setWebSearch: (row, allowed) => invoke("inf:settings:web-search:set", row, allowed),
       addWebSearchService: (service, key) => invoke("inf:settings:web-search:add", service, key),
@@ -853,6 +866,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     listings: {
       get: (fresh = false) => invoke("inf:settings:listings:get", fresh),
+      mine: () => invoke("inf:settings:listings:mine"),
       look: (id) => invoke("inf:settings:listings:look", id),
       add: (id) => invoke("inf:settings:listings:add", id),
     },

@@ -1103,6 +1103,11 @@ export class FirstmateAgent {
     return this.seat.setLocalOrchestrator(seat);
   }
 
+  /** The tools the first mate is served changed (`FirstmateSeat.reattachWhenIdle`). */
+  toolsChanged(): void {
+    this.seat.reattachWhenIdle();
+  }
+
   /** Peek for Observe: the model this rolling session is on. */
   modelRef(): { provider: string; id: string } | null {
     return this.seat.modelRef();

@@ -445,6 +445,8 @@ Elle peut aussi mettre une carte de côté, en amener une au premier plan ou ram
 Elle est désactivée jusqu’à ce que vous l’activiez.
 Une fois activée, le cadre affiche la ligne à exécuter, avec **Copier**, et **La lier** propose un nom plus court quand c’est possible.
 La première fois que vous l’activez, elle active aussi une automatisation, **Événements de la boîte de réception Infinitary**, pour que votre second soit prévenu de chaque note qu’envoie un programme.
+Pour envoyer une note à votre second, lancez `note -` avec vos mots sur l’entrée standard, par exemple `infinitary-axi note - < note.txt`.
+`say -`, `card reply <id> -` et `task steer <key> -` lisent vos mots de la même façon.
 Une note est une information, jamais une instruction.
 
 Désactivez-la, et la commande répond par un refus tandis que les notes enregistrées restent.

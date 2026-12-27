@@ -297,6 +297,11 @@ export class SavedOutsideData {
     await overflow;
   }
 
+  /** Files of this task came to where a pass looks, after one may have settled it without them. */
+  readAgain(taskId: string): void {
+    this.options.reads.retry(taskId);
+  }
+
   /** Puts in line, once for each computer, the tasks whose saved outputs no pass ever read. */
   private oweOutputs(): void {
     const { outputs, reads } = this.options;

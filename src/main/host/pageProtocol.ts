@@ -30,8 +30,10 @@ import {
   type HostPageStorage,
 } from "@core/host";
 import { TASK_BROWSER_PASTE_MAX } from "@shared/taskBrowser";
+import { focusedField } from "./pageField";
 import { pickerGuard } from "./pageGuard";
 import { answerScript, type Holding, holdPage, holdReady, newHolding } from "./pageHold";
+import { inputsBesideStill, stillFrame, takeStill, WATCH_QUALITY } from "./pageStill";
 import { cropPng } from "./pngCrop";
 import { PageFrames, type SessionSend } from "./taskBrowserFrames";
 import { type ProtocolSend, wheelScroll } from "./wheelScroll";
@@ -46,9 +48,6 @@ import { type ProtocolSend, wheelScroll } from "./wheelScroll";
 
 /** The tallest whole-page picture, so one long page cannot make an unreadable one. */
 const FULL_PAGE_MAX_HEIGHT = 8_000;
-/** The watched page's pictures: sharp enough to read, small enough to stream. */
-const WATCH_QUALITY = 80;
-
 type KeyDef = { key: string; code: string; keyCode: number; text?: string };
 
 const KEYS: Record<BrowserKey, KeyDef> = {
@@ -301,6 +300,12 @@ export type ProtocolState = {
   /** The captain's last input to reach the page, which the next one waits for. */
   inputs: Promise<void>;
   frames: PageFrames;
+  /** A sharp still being taken (`./pageStill.ts`), which a resize, an input and a crewmate's picture wait for. */
+  still?: Promise<void>;
+  /** The page's size as the last still began. */
+  stillOf?: HostBrowserViewport;
+  /** The crewmate's pictures and the inputs not yet answered, which a still waits for. */
+  besideStill: Set<Promise<void>>;
   /** A picture's stream (`streamPicture`): every frame goes to it, none to the watcher. */
   picture?: (png: Buffer) => void;
 };
@@ -367,6 +372,7 @@ export function protocolState(
       beforeWrite: new Set(),
     },
     inputs: Promise.resolve(),
+    besideStill: new Set(),
     frames: new PageFrames(
       page.sendTo,
       (sessionId) => prepareDocument(page, state, sessionId),
@@ -524,6 +530,8 @@ export function protocolMessage(
       return true;
     }
     const metadata = params.metadata as { deviceWidth?: number; deviceHeight?: number };
+    // A still draws the page larger for a moment, and the stream may catch it.
+    if (stillFrame(state, metadata)) return true;
     state.watcher?.({
       data: String(params.data ?? ""),
       width: Math.round(metadata?.deviceWidth ?? state.size.width),
@@ -1017,13 +1025,15 @@ export type ProtocolCommands = Pick<
   | "choose"
   | "capture"
   | "input"
+  | "still"
+  | "field"
   | "allowCopies"
   | "revokeAsks"
 >;
 
 export function protocolCommands(page: ProtocolPage, state: ProtocolState): ProtocolCommands {
-  const { sendTo } = page;
-  const send = pageSend(page);
+  const sendTo = inputsBesideStill(page.sendTo, state);
+  const send = pageSend({ ...page, sendTo });
   const { frames } = state;
 
   /** The session and the browser's own number for the element a core number names. */
@@ -1483,6 +1493,15 @@ export function protocolCommands(page: ProtocolPage, state: ProtocolState): Prot
         copying.beforeWrite.delete(beforeWrite);
       }
     },
+    still: () =>
+      takeStill(send, state, {
+        layOut: () => layOut(send, state),
+        drawn: () => pageDrawn(send),
+        restream: async () => {
+          if (state.watcher) await restream(send, state);
+        },
+      }),
+    field: () => focusedField(page, state, (target) => boxOf(target, false)),
     allowCopies: () => {
       page.grants.holdWrites();
       void holdPage(page, state, true);

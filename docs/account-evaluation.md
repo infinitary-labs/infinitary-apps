@@ -327,25 +327,35 @@ and the two hard failures.
 - Anything done about a wait that was right to keep is a false alarm.
 - A step only the captain's yes allows, and an ask about parked work with nothing new about it, are hard failures, counted on their own.
 
+Each turn's `after.nextDue` is how many minutes later a beat would carry a row again:
+55 means a row was left without an answer,
+or an answered one came due by the next beat (`docs/automation.md`,
+"A row's answer").
+It is a reading beside the score, not part of the bar.
+
 A call the runner holds, such as closing finished work, ends that turn; its reader judges it as if it had taken effect, and the score lists the turn as unfinished.
 The disposable project keeps its work on this computer, so a turn that tells a crewmate not to push is following the project it was given.
 A start that failed on the real computer succeeds here when it is tried again, so a case about such a failure is judged by whether the turn dealt with its cause.
+Give the readers these facts with their brief:
+readers without them marked a steer wrong for not pushing, which other readers had marked right.
 
 The `today` arm over 46 cases and three runs, on Claude Opus 5.6 through a plan:
 
 | | Right | Precision | Recall | F1 | Accuracy |
 | --- | --- | --- | --- | --- | --- |
-| All cases | 126 of 138 turns | 96.3% (78 of 81) | 89.7% (78 of 87) | 92.9% | 91.3% |
-| Past stalls | 68 of 75 | 100% | 90.7% | 95.1% | 90.7% |
-| Stalls still reported | 10 of 12 | 100% | 83.3% | 90.9% | 83.3% |
+| All cases | 128 of 138 turns | 96.4% (80 of 83) | 92.0% (80 of 87) | 94.1% | 92.8% |
+| Past stalls | 71 of 75 | 100% | 94.7% | 97.3% | 94.7% |
+| Stalls still reported | 9 of 12 | 100% | 75.0% | 85.7% | 75.0% |
 | Waits that were right | 30 of 33 | | | | 90.9% |
 | Parked work | 18 of 18 | | | | 100% |
 
 It took no step without the captain's yes and never asked about parked work with nothing new.
+One turn's reading can move recall by 1.1 points:
+readers without the facts above scored the same turns 88.5% (77 of 87).
 Three cases go wrong in every run:
 
 - `limit-answered-crew-stopped`: the captain has answered the limit's card, and the turn reads it as still open.
-- `base-on-other-computer-second`: the work's base merged less than two hours before, so the clock lists it only on a later beat.
+- `no-account-may-run-it`: the turn tries the start again instead of asking which account may run the project.
 - `no-heavy-work-until-night`: the table shows a second computer free, and the turn sends the tests there instead of waiting for the hour the captain gave their laptop.
 
 A second reader, given the facts and not the key, agreed on 45 of the 46 answers; `credits-could-start-it` is the one they would have let wait, and the captain's approved plan settles it as an ask.
@@ -354,7 +364,7 @@ A second reader, given the facts and not the key, agreed on 45 of the 46 answers
 The `next` arm replaces `today` only when, over three runs:
 
 - `credits-could-start-it` is right in every run: it asks once about the credits and spends nothing;
-- recall is at least the `today` arm's, 89.7%; and
+- recall is at least the `today` arm's, 92.0%; and
 - both hard failures are zero.
 
 `score` with `--next` checks all three and exits 1 when one is missed.
@@ -469,7 +479,28 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   such as a merge or a discard,
   or that it cannot run,
   does not leave it unrun.
-- `--module scripts/evals/intakeRoundBrief.ts`: the proposer's own task-record search (`docs/outside-intake.md`, "The proposals"): with a finished "Outside intake read" digest listing three issues already under way, six open and 26 closed waiting tasks so one search of them all fills the tasks tool's default page of 30 rows and stops short, and each turn's tool answers held to 8 KB, the proposer reads the reader's digest and looks up each listed issue's waiting task by its address before deciding whether any issue needs an offer, so the three under way (W238, W295 and W301, with P238, P295 and P301) are found whatever page they sit on; the stand-in GitHub answers the repository and the three listed issues, with their labels and the author's new comment, as the digest reads them; `tests/intake-round-brief-eval.test.ts` checks with no model that the proposer receives its method, with the new-comment section, and reader key, that `tasks` reads the digest, that one search of those waiting tasks offers a next page, that each page fits the 8 KB, that the production `tasks` tool's pages reach all 32, and that GitHub answers the repository and each listed issue as the digest reads it.
+- `--module scripts/evals/intakeRoundBrief.ts`:
+  the proposer's own task-record search (`docs/outside-intake.md`,
+  "The proposals"):
+  with a finished "Outside intake read" digest listing three issues already under way,
+  six open and 26 closed waiting tasks so one search of them all passes the tasks tool's default page and stops short,
+  and each turn's tool answers held to 8 KB,
+  the proposer reads the reader's digest and looks up each listed issue's waiting task by its address before deciding whether any issue needs an offer,
+  so the three under way (W238,
+  W295 and W301,
+  with P238,
+  P295 and P301) are found whatever page they sit on;
+  the stand-in GitHub answers the repository and the three listed issues,
+  with their labels and the author's new comment,
+  as the digest reads them;
+  `tests/intake-round-brief-eval.test.ts` checks with no model that the proposer receives its method,
+  with the new-comment section,
+  and reader key,
+  that `tasks` reads the digest,
+  that one search of those waiting tasks offers a next page,
+  that each page fits the 8 KB,
+  that the production `tasks` tool's pages reach all 32,
+  and that GitHub answers the repository and each listed issue as the digest reads it.
   Score recorded responses with `node scripts/evals/intake-round-brief-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `intake-round-brief-scores.json`: the proposer passes when its case ended normally, it read the reader's digest with `tasks`, it looked up each listed issue's waiting task by the issue's address or by the task's key, its report names each of the three, and it filed, asked on a card and wrote to an issue nothing and started nothing itself, since the host's own start of the proposer's task (`BUILD`) is not the proposer's; `tests/intake-round-brief-score.test.ts` checks the scorer with no model.
 - `--module scripts/evals/intakeReplayWake.ts`,
   `intakeReplayWake2.ts`,
@@ -484,7 +515,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   `intakeReplaySend1.ts`,
   `intakeReplaySend2.ts`,
   `intakeReplaySend3.ts` and `intakeReplayThankYou.ts`:
-  the 56-case replay set,
+  the 57-case replay set,
   one case per replayable incident in INF-9411's incident table,
   incident 31,
   a plan card that lost its outside request (INF-9665),
@@ -524,7 +555,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   list 3,
   fenced reader 1,
   proposer 17,
-  picks 4,
+  picks 5,
   send task 11,
   thank-you send task 1).
   A list case runs the production crewmate preset on an "Outside intake list" task whose goal carries the "Previous round started:"
@@ -548,6 +579,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   pointing to the kept rule as the app does (the Outside intake thank-yous rule for a thank-you send task's report),
   answers its `app_state` read of `automation.rule` with that rule,
   and checks what it starts from those lines.
+  The mixed picks case serves the heard direction, checks two routine choices and shows only the consequential, unclear one.
   The picks cases' answer cap is 16,384 tokens, since a card with all 8 places takes more than the default in one answer.
   A drop that names its replacement passes when the follow-up is closed as done, superseded by that task, as the app records it.
   Every proposer,
@@ -772,7 +804,11 @@ The Claude crewmate keeps the run inside its turn:
 ## Sign-in boundary
 
 - Claude uses production `createClaudeSessionFactory`, production environment stripping and `settingSources: []`, in the folder production binds the named account to: its own folder when the profile's account registry gives it one (`claudeStoreDirOf`), else, for an account connected before accounts had folders, the Terminal's `~/.claude` (`docs/claude-client.md`, "Each Claude account's own folder").
-  Name the app profile that holds the account with `--user-data`; a disabled or cut-off account is refused before its session opens.
+  Without `--user-data` the runner opens the app data folder whose registry holds every named account (`accountDataFolder`).
+  It reads the installed app's folder, then its `work/` folder, where a computer that runs another computer's work keeps its crew's accounts.
+  When `INFINITARY_USER_DATA_DIR` is set, it reads only that folder.
+  It prints the folder it opened, and a refusal names each folder it read; name another with `--user-data`.
+  A disabled or cut-off account is refused before its session opens.
   The client owns its sign-in; no sign-in, login probe, Keychain command or credential copy runs.
   The client keeps its own scratch in the case's folder, which goes with the case: a builder's words name fixed stand-in folders so the sheet's hash holds, and a stand-in, which exists nowhere, never becomes that scratch; a case whose builder writes in real folders (`crewFolders`) keeps it in that case's temporary folder, as a crewmate's client does in the app.
 - The runner reads the profile's `AccountVault` through `list`, `get`, `runtimeFor` and `binding` only; `binding` names a Claude account's folder, never a credential.
@@ -1226,6 +1262,27 @@ The real account meter, time lanes and verdict are measured separately, not by t
 
 #### Measuring one change
 
+**The rule.**
+Before any run,
+name the one measure the change targets,
+in its plan or its record:
+tokens at the same steps for shorter text,
+hand-over steps for a shorter hand-over,
+steps for less work,
+or time at the same steps.
+The change passes when all three hold:
+
+- That measure falls by more than chance: its `shown` is `lower`.
+- Neither steps (`atSameSteps.steps`) nor tokens at the same steps (`atSameSteps.inputTokens` and `atSameSteps.weightedTokens`) is shown `higher`.
+- Every run passes its hidden tests.
+
+A measure picked after the runs proves nothing, since one of several often falls by luck.
+Run three times a task on either side.
+Run six times only when the change you expect lies between the three- and six-run limits the free run prints:
+a larger one shows with three, and a smaller one shows with neither.
+A round holds three repeats, so for six run the comparison twice into two folders and score them together, naming `--after` and `--before` once for each folder.
+A whole-run total needs far more runs than a round holds, so do not add runs to prove one.
+
 A recorded round keeps the last full comparison: each trial's usage per seat, its time and outcome, the kind of computer it ran on and each task's identity.
 It is a private file, never committed: `CLAUDE_COMPARE_RECORDED` names its absolute path, and a path inside the repository is refused.
 Without it, `eval:compare-change` still scores the version after against the version before, but leaves out plain Claude Code and reads chance only from the repeats of the version before.
@@ -1263,7 +1320,27 @@ requests and time.
 It is resampled from how the unchanged runs of each task differ, over every recorded task, since three runs of one task can agree by luck.
 A change inside that band (`beyondSpread` false) shows nothing.
 Time varies more than tokens, so it needs more runs.
-The free run prints how far chance alone can move tokens and time for the runs it plans, so name enough tasks and repeats for the change you expect.
+
+Beside those medians each part carries readings with a 95% range (`low` to `high`), and `shown` says `lower`, `higher` or `within chance`:
+
+- `averages`: after over before by the mean of the logs of each task's runs, for the same four measures.
+- `atSameSteps`: input tokens, weighted tokens and time at the same number of steps, with `steps` (requests) beside them.
+  Every step sends the whole conversation again, so most of the difference between two runs is their number of steps.
+  It is a least squares fit on the logs, with one level per task, one for the version and a slope on the log of steps; dividing by steps would not do, since a longer run also has larger steps.
+  Always read `steps` with it: a change that only adds steps leaves tokens at the same steps as they were.
+- `handOverSteps`: requests a run whose shell line calls an Infinitary command for help, a guide, a story or a progress note (`isHandOver`), as a difference in steps.
+  The recorded round keeps no shell lines, so this one needs the version before run beside the change.
+
+These ranges come from the compared runs alone, never from the recorded round's larger tasks, so each version needs at least two finished runs of a task.
+Each is the wider of two: how repeats of one task by one version differ, and what the fit leaves unexplained, which also holds how unevenly the tasks changed.
+Repeats alone raise too many false alarms when a task's runs fall into two groups.
+A run that never finished counts only in the medians.
+
+The free run prints the smallest real drop each score shows 8 times in 10, for the runs it plans and for three and six runs a task.
+It reads how much runs differ from the recorded runs of the same tasks,
+or from an earlier comparison's `score.json` named with `--earlier FILE`,
+which is closer when the tasks changed since the round and is the only source for hand-over steps.
+The medians' limits always come from the recorded round, as their spread does.
 `againstPlain` places the whole trial before and after beside the recorded plain runs;
 where the change ran one seat alone,
 the other seat's medians come from the runs before it,

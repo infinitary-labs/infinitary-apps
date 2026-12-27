@@ -216,8 +216,37 @@ It follows the captain's AXI principles: TOON on stdout, `--json` on every comma
 Bare, it shows `bin`, `description`, the open cards, the task lanes' counts, the working tasks, the crew's counts and each provider's allowance, then the next commands.
 A provider's allowance row, bare and in `allowance`, reads one window of its plan (`planWindowOf`): of the windows that bound the whole account, the one with the least left, and once the plan is spent, the spent one that resets last; a window that bounds nothing, such as Claude's extra usage, never fills it (`boundsNothing`, `src/shared/quotaSignals.ts`), and a provider with no account-wide window reads its narrower ones the same way (`captainCommands.allowance.test.ts`).
 Its nouns are the window's own reads: `card` (list, show one as plain words with its place, buttons and questions, its thread), `task` (list by lane, show, search, the crewmate's record), `activity`, `allowance`, `project`, `automation` and `knowledge`.
-Its changes are the window's own buttons, as the captain: `say <words>` sends the captain's words to the first mate as from the window's input, with `--card`, `--task` and `--project` naming what they look at and `--file` adding a text file, and answers at once; `--wait` waits up to `--for` seconds (45 by default, at most 50) for the first mate's reply line beside those words and prints it with any card the first mate showed or revised meanwhile.
-`card act <id> <button>` presses a card's button; `card show` prints an open card's `version`, and `--version` sends it back as the press's offer and lifecycle, which the app checks exactly as it checks a window's press (`docs/card-evidence.md`), so a button whose answer the app binds to the offer shown, such as an approval of a crewmate's held calls, refuses a press on a card redrawn since; a press with no version sends none, which an approval of a crewmate's held calls refuses; with `--answer name=value` (repeated) answering the body's questions and `anything_else=<words>` the card's own field; a checkbox question takes one `--answer` per box it ticks, and `name=` alone leaves every box unticked, as the window sends a question emptied by hand, so `--answer inf-allow-<ask>=` leaves that row of an approval card unticked; a value the question does not offer, or `name=` beside a tick, exits 2 before anything is sent, except under a question with a Something else row, which takes words of your own; `card reply <id> <words>` writes in its thread, and `card close <id>` closes it.
+Its changes are the window's own buttons,
+as the captain:
+`say -` sends the captain's words,
+read from standard input or typed in its place,
+to the first mate as from the window's input,
+with `--card`,
+`--task` and `--project` naming what they look at and `--file` adding a text file,
+and answers at once;
+`--wait` waits up to `--for` seconds (45 by default,
+at most 50) for the first mate's reply line beside those words and prints it with any card the first mate showed or revised meanwhile.
+`card act <id> <button>` presses a card's button;
+`card show` prints an open card's `version`,
+and `--version` sends it back as the press's offer and lifecycle,
+which the app checks exactly as it checks a window's press (`docs/card-evidence.md`),
+so a button whose answer the app binds to the offer shown,
+such as an approval of a crewmate's held calls,
+refuses a press on a card redrawn since;
+a press with no version sends none,
+which an approval of a crewmate's held calls refuses;
+with `--answer name=value` (repeated) answering the body's questions and `anything_else=<words>` the card's own field;
+a checkbox question takes one `--answer` per box it ticks,
+and `name=` alone leaves every box unticked,
+as the window sends a question emptied by hand,
+so `--answer inf-allow-<ask>=` leaves that row of an approval card unticked;
+a value the question does not offer,
+or `name=` beside a tick,
+exits 2 before anything is sent,
+except under a question with a Something else row,
+which takes words of your own;
+`card reply <id> -` writes in its thread,
+and `card close <id>` closes it.
 `card list` names each card's place - `on_stack`, `aside`, `waiting`, `inside <run card> (<its place>)` for a row of an automation card, listed under it, or `ended` - and `--place` lists one; `card show` prints the place in words and answers for a row's id (`docs/card-threads.md`, "Where a card is"); `card act`, `card reply` and `card close` on a row refuse, naming the automation card that answers it.
 `card aside <id>` puts a card aside and `card forward <id>` brings it forward, to the front of the stack, from aside too, through the requests the window's minus and its show send (`inf:cards:minimize`, `inf:cards:show`), which `api` reaches as well; `card forward --all` brings every put-aside card back (`docs/card-threads.md`, "Moving a card").
 Each prints the card it named, `moved` (that card, the automation card a row is drawn in, or `nothing`), its place in words read after the move and, for a card waiting off the stack, `arrives` (`on_stack` for a card waiting for its author's answer, whose answer clears a put aside, else `aside` or `on_stack` as the move saved it); a card already aside answers `aside: already`, and `--all` lists each card it brought back with its place.
@@ -225,7 +254,9 @@ A card waiting for a story note's merge or its author's answer moves nothing, an
 A move is the captain's from the command, as every change is, though it writes no record of its own to carry the mark.
 A card's kind shows with `--fields`.
 The bare command's cards show the same place in place of their kind.
-`task steer <key> <words>` and `task interrupt <key>` are the Crewmate tab's, and `task start|stop|continue|drop|queue|unqueue <key>` the record's and the board's buttons; a drop sends what the record's review lists and names the tasks waiting on it or underway.
+`task steer <key> -` and `task interrupt <key>` are the Crewmate tab's,
+and `task start|stop|continue|drop|queue|unqueue <key>` the record's and the board's buttons;
+a drop sends what the record's review lists and names the tasks waiting on it or underway.
 Nothing to do is an answer with exit 0 that says so: a closed card closed again answers `closed: already`, a stopped task stopped again `stopped: already`, a running one started again `started: already`.
 A button the card does not have, an unknown question or a verb the noun does not know exits 2 naming the valid ones; the app's own refusal prints its words with exit 1.
 `api` reaches any request of the published contract the command reaches (`docs/contract.json`): `api list` lists them, `api show <channel>` its arguments, and `api <channel> [arg]...` sends one, each argument read as JSON when it parses and else as words (`--string` keeps words, `--input` reads the list from a file); the arguments are checked against the contract before anything is sent, and a refusal names the argument's position with exit 2.
@@ -240,7 +271,16 @@ The window shows "From infinitary-axi" beside the captain's line in the last tur
 `watch` prints the pushes the core sends after a cursor, waiting up to `--for` seconds for the next one; the door keeps the latest pushes numbered from a fresh epoch each run, so a cursor from before answers `reloaded`, and `--only` or `--channel` narrow it.
 `setup` writes a thin skill, `~/.claude/skills/infinitary-axi/SKILL.md` or under `--dir`, that only points a person's own agents at the command (the captain's pick); `setup --check` exits 1 while it is missing or stale.
 The skill stays the person's own: the personal skills a crewmate is given (`personalResources`, `src/core/session/personalResources.ts`) never include `infinitary-axi`, in either skills folder (the captain's answer on its review).
-`note "<words>"` and `receipts --after <cursor>` are the inbox's verbs, word for word: a note records one event and answers its id, whether this drop recorded it, and how many rules listen; `--request-id` makes a repeat record once, and `--source` names where it came from.
+`note -`,
+with the words on standard input,
+or `note "<words>"`,
+and `receipts --after <cursor>` are the inbox's verbs,
+word for word:
+a note records one event and answers its id,
+whether this drop recorded it,
+and how many rules listen;
+`--request-id` makes a repeat record once,
+and `--source` names where it came from.
 A request id or source is one word of letters, digits and `._:@/+-`, at most 128; anything else, or a note with no words, is refused with exit 1.
 `infinitary-inbox-axi`, its old name, answers the same until the captain retires it, each answer opening with the line `notice: infinitary-inbox-axi is now infinitary-axi; the old name still works`; with `--json` the same words are the answer's `notice` field instead, so the answer still parses (`withRenamedNotice`).
 A script written for the old inbox may name the inbox's folder, `<data>/integrations/inbox`, in `INFINITARY_INBOX`; when `INFINITARY_DATA` names no data folder, the launcher takes the one above it.
@@ -373,7 +413,7 @@ With the switch off it is served its typed tools, word for word as before.
 | --- | --- |
 | `infinitary-card-axi` | `emit` (`emit_card`), `close` (`close_card`), `flag-duplicate` (`flag_duplicate`) |
 | `infinitary-crew-axi` | `spawn` (`spawn_crewmate`), `steer` (`steer_crewmate`), `interrupt` (`interrupt_crewmate`), `status` (`crew_status`), `log` (`supervision_log`), `flag-missed` (`flag_missed_escalation`) |
-| `infinitary-task-axi` | `tasks` (`tasks`), `create` (`create_task`), `update` (`update_task`), `link` (`link_tasks`), `move` (`move_task`), `settle` (`settle_task`), `open-work` (`open_work`), `sql` (`sql`) — where the seat serves commands |
+| `infinitary-task-axi` | `tasks` (`tasks`), `create` (`create_task`), `update` (`update_task`), `link` (`link_tasks`), `move` (`move_task`), `settle` (`settle_task`), `open-work` (`open_work`), `let-wait` (`let_wait`), `sql` (`sql`) — where the seat serves commands |
 | `infinitary-knowledge-axi` | `search` (`knowledge`), `record` (`record_knowledge`) |
 | `infinitary-app-axi` | `state` (`app_state`), `change` (`app_change`), `personalize` (`personalize`), `install-plugin` (`install_plugin`), `locate` (`locate_project`), `schedule` (`schedule_prompt`), `cancel-schedule` (`cancel_schedule`), `integrations` (`integrations`), `use-integration` (`use_integration`), `ask-secret` (`ask_secret`), `give-secret` (`give_secret`), `say-on-call` (`say_on_call`), `correction` (`correction_case`) |
 | `infinitary-project-axi` | `read` (`read_project_file`), `search` (`search_project`) |

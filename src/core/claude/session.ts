@@ -10,9 +10,11 @@ import {
   type SessionSpec,
 } from "../session/session";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
-import { assertClaudeWorkSettings } from "./claudeAccess";
+import { accessForClient, assertClaudeWorkSettings } from "./claudeAccess";
+import { claudeEnvFor } from "./claudeCli";
 import { ClaudeCostReports } from "./claudeCostReports";
 import { withCrewShell } from "./claudeCrewShell";
+import { withClaudeNetwork } from "./claudeNetwork";
 import { ClaudeOneShotSession } from "./claudeOneShotSession";
 import {
   CLAUDE_CONTROL_PROFILE,
@@ -35,11 +37,12 @@ import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
  *
  * Every Claude session runs its account's own login, or the token
  * command an organization or the person set up for Claude Code with its
- * address (`claudeAccess.ts`, as flag settings), and nothing ambient
+ * address (`carriedAccess`, in the client's environment), and nothing ambient
  * (`claudeEnvFor`), nothing else of the person's own Claude setup
  * (`settingSources: []`, `strictMcpConfig: true`, and the client's auto
  * memory off: `CLAUDE_SESSION_ENV`) but a gateway's custom headers beside
- * the address and a company's usage reporting, which the app's receiver
+ * the address, the proxy and certificate authority (`claudeNetwork.ts`)
+ * and a company's usage reporting, which the app's receiver
  * passes on (`claudeReporting.ts`), no built-in tool unless the spec asks
  * for the coding set - which also brings its working copy's own instruction
  * file and skills (`claudeProjectResources.ts`) and turns the client's
@@ -263,18 +266,21 @@ export function createClaudeSessionFactory(deps: ClaudeSessionDeps): SessionFact
       // The machine's own client (F14): a session whose client is gone or too
       // old fails its open with the client's sentence, as any attach does.
       await refuseMissingClient(deps, env);
-      await assertClaudeWorkSettings(
-        deps.resolveWorkSettings,
-        configDirFor(deps, binding.accountId),
-      );
+      const configDir = configDirFor(deps, binding.accountId);
+      await assertClaudeWorkSettings(deps.resolveWorkSettings, configDir);
       if (spec.shape.turns === "rolling" && clock) {
         return openRolling(spec, spec.shape.record, binding.accountId, clock, env);
       }
       // Held for the session's life: the client refreshes its own login
       // inside the run, and the refresh token behind it is single use.
-      const release = await acquireSessionLease(configDirFor(deps, binding.accountId));
-      const access = await deps.accessSettings?.().catch(() => undefined);
-      return new ClaudeOneShotSession(spec, binding.accountId, env, deps, release, access);
+      const release = await acquireSessionLease(configDir);
+      const access = await accessForClient(
+        await deps.accessSettings?.().catch(() => undefined),
+        claudeEnvFor(env, configDir),
+      );
+      const network = await deps.network?.().catch(() => undefined);
+      const clientEnv = network ? withClaudeNetwork(env, network) : env;
+      return new ClaudeOneShotSession(spec, binding.accountId, clientEnv, deps, release, access);
     },
   };
 }

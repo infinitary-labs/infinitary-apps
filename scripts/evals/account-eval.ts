@@ -2,7 +2,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { parseArgs } from "node:util";
-import { defaultUserDataDir } from "../dispatch-corpus/userData.ts";
+import { accountDataFolder, defaultUserDataDir } from "../dispatch-corpus/userData.ts";
 import { openModuleRunner, REPO_ROOT } from "../moduleRunner.ts";
 import type * as Eval from "./runner.ts";
 
@@ -28,7 +28,10 @@ const { values } = parseArgs({
 });
 if (values.help) {
   console.log(`Developer account evaluation: default mode writes a free run sheet, never calls a model.
-  --out DIR --user-data DIR --module PATH (optional exported evaluation module)
+  --out DIR --module PATH (optional exported evaluation module)
+  --user-data DIR
+    The app data folder that holds the named accounts. Without it, the installed app's folder,
+    or its work/ folder on a computer that runs another computer's work, whichever holds them.
   --case ID (repeatable)
     Prepare only the named module cases in a fresh output folder.
   --resume-provider-failures PRIOR_DIR
@@ -53,7 +56,13 @@ Review responses.json independently, then use approval-handoff.ts --responses.`)
     const { hostEnv, shellScriptEnv } = await runner.import<typeof import("../../src/core/hostEnv.ts")>(
       join(REPO_ROOT, "src/core/hostEnv.ts"),
     );
-    const userData = resolve(values["user-data"] ?? defaultUserDataDir());
+    const named = [values["firstmate-account"], values["builder-account"]].filter(
+      (id): id is string => Boolean(id),
+    );
+    const userData = resolve(
+      values["user-data"] ?? (named.length ? accountDataFolder(named) : defaultUserDataDir()),
+    );
+    console.error(`App data folder: ${userData}`);
     const ref = (role: "firstmate" | "builder") => {
       const accountId = values[`${role}-account`];
       const provider = values[`${role}-provider`];

@@ -908,8 +908,9 @@ export const INBOX_WORDS = {
     return m.settingsIntegrationsCommandReach();
   },
   toggle: "Infinitary command on",
-  exampleNote:
-    'Run it bare to see what waits on you, or with card, task, say, watch and the rest. Add note "your words" to send your first mate a note.',
+  get exampleNote() {
+    return m.settingsIntegrationsCommandExample();
+  },
   /** The thin skill that points the person's own AI agents at the command, by its short name once linked. */
   setup: (linked: boolean) =>
     linked

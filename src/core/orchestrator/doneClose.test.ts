@@ -32,6 +32,7 @@ import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { combined, hold, repaired, sendBack } from "../batches/line";
 import { type HomeCopiesWorkspace, homeCopies, recordedCopy } from "../computers/homeCopies";
 import type { ForgePull } from "../forge";
+import { currentReceipt } from "../storage/changeProjection";
 import { seedTask } from "../tasks/seedTask";
 
 const EVIDENCE = "The meter reads on time on the bench.";
@@ -546,6 +547,18 @@ describe("why the work is done", () => {
     expect(recorded(world).facts).toContainEqual(
       expect.objectContaining({ kind: "commit", basis: "checked" }),
     );
+  });
+
+  it("merged in a short commit id saves git's full id, which a tag read matches", async () => {
+    const world = settleWorld();
+    const full = "65c07d3ddc910daaa1007cbaadfd68abd31cc406";
+    world.live.pull = { ...merged(PR), merged: false, headSha: HEAD };
+    world.live.onMain = true;
+    world.live.fullCommit = full;
+    const closed = await world.done.close(TASK, { why: "merged", deliveredIn: "65c07d3ddc9" });
+    expect(closed).toMatchObject({ ok: true });
+    const record = world.tasks.get(TASK);
+    expect(record && currentReceipt(record)?.sha).toBe(full);
   });
 
   // Review finding (INF-11366's plan, part copy-shape): a task whose working

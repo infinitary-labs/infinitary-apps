@@ -141,6 +141,15 @@ on:
 permissions:
   contents: read
 
+# A git fetch that stops receiving data never fails on its own, so the
+# checkout's tries never start and the job ends at its time limit. git gives
+# up when its downloads average under 1000 bytes a second for 60 seconds; a
+# healthy fetch from GitHub starts its pack within a second and moves
+# megabytes a second.
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 60
+
 # INF-3380 (the captain's direction A, "the workflow files cancel the older run themselves"):
 # a first-attempt request on a task branch replaces the branch's older request of the same
 # selection, waiting or running. Another selection, such as INF-3205's one-device replacement
@@ -348,6 +357,9 @@ jobs:
           LAST_PASS: ${{ steps.last-pass.outputs.commit }}
           FAILED: ${{ steps.last-pass.outputs.failed }}
           BATCH_RUNS_TOKEN: ${{ github.token }}
+          # INF-19357: the deleted practice version reader counts only another task branch's push, as in the branch check.
+          OWN_BRANCH: ${{ github.ref_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           DEVICE: ${{ inputs.device }}
           AFFECTED: ${{ inputs.affected }}
           REQUESTED_PARTS: ${{ inputs.parts }}
@@ -396,6 +408,39 @@ jobs:
           if [ -n "$passed" ]; then echo 'jobs=[]' >> "$GITHUB_OUTPUT"; exit 0; fi
           node scripts/affected-phone.ts --request --base HEAD --coverage "" > "$RUNNER_TEMP/phone-release-jobs.txt"
           grep '^jobs=' "$RUNNER_TEMP/phone-release-jobs.txt" >> "$GITHUB_OUTPUT"
+  # DOP-543's free fix (the captain's pick "Free fix and a fourth Mac"): the job above keeps a request whose base or
+  # last_pass differs, which on a branch rebuilt on a newer batch version is every older one. This one replaces it once
+  # the newer request's choice shows it runs every part the older one would (scripts/phone-older-version.ts). It waits
+  # for both artifacts it reads, this run's mark and its choice, so whichever run looks last sees both runs' own.
+  replace-older-version:
+    name: Manual request · Replace a covered request for an older version
+    needs: [request, replace-older-request]
+    if: github.workflow == 'phone' && github.ref != 'refs/heads/main' && github.run_attempt == '1' && needs.request.outputs.jobs != '' && needs.request.outputs.jobs != '[]'
+    runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').light_gate || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 10
+    # Replacing is housekeeping: it never decides whether the requested parts passed.
+    continue-on-error: true
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/actions/replace-older-request
+            scripts/phone-older-version.ts
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Cancel the older requests this one covers
+        env:
+          BRANCH: ${{ github.ref_name }}
+          # The replace-older-request job's leave-out.
+          LEAVE_OUT: task reason priority
+          RUNS_TOKEN: ${{ github.token }}
+        run: node scripts/phone-older-version.ts
   # Each job's name leads with the caller's trigger (scripts/ci-job-names.mjs).
   native-phone:
     needs: request
@@ -632,6 +677,9 @@ jobs:
           INFINITARY_STARVE_CHECK: ${{ inputs.starve && '1' || '0' }}
           INFINITARY_PERF_BUDGETS: ${{ inputs.perf && '1' || '0' }}
           PHONE_RECORDING: ${{ inputs.recording && '1' || '' }}
+          # A branch's own request fails a part that passed too near its time limit; a call and main's runs only name it,
+          # and so does a starved request, slow on purpose (INF-19681, docs/testing/near-limit-tests.md).
+          INFINITARY_PHONE_NEAR_LIMIT: ${{ github.workflow == 'phone' && github.ref != 'refs/heads/main' && !inputs.starve && '1' || '0' }}
           INFINITARY_PHONE_GUEST_OBSERVER: ${{ inputs.guest_observer && '1' || '0' }}
           INFINITARY_PHONE_SITE_VISIT: ${{ inputs.site_visit && '1' || '0' }}
           INFINITARY_PHONE_STOP_EARLY: ${{ needs.request.outputs.stop_early == 'true' && '1' || '0' }}

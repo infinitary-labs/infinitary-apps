@@ -92,12 +92,13 @@ import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
 import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
 import { keepCrashFile } from "./crashFile";
 import { watchThroughShippedProgram } from "./folderWatchProgram";
+import { BrowserFrames } from "./frames/browserFrames";
 import { readCardLibrary } from "./frames/cardLibraries";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
 import { FrameMountRegistry } from "./frames/frameMounts";
-import { handleFrameProtocol } from "./frames/frameProtocol";
+import { type FrameHosts, handleFrameProtocol } from "./frames/frameProtocol";
 import { armFreezeRecorder } from "./freezeArming";
 import { handOverProfileDir, runHandOver } from "./handOver";
 import { handOverNames, handOverReach } from "./handOverReach";
@@ -140,6 +141,7 @@ import {
   commandPipe,
   holdCommandPipe,
   keepsStarterBesideGrant,
+  lastUnaskedStop,
   lockHolder,
   ownedRunOf,
   processAlive,
@@ -993,6 +995,7 @@ export async function startApp(
         keychainProcessPath: join(mainDir, "keychainProcessMain.js"),
         sqlProcessPath: join(mainDir, "sqlProcess.js"),
         diskVolumeProcessPath: join(mainDir, "diskVolumeProcess.js"),
+        graphicsProcessPath: join(mainDir, "graphicsProcess.js"),
         recordProcessPath: join(mainDir, "recordProcess.js"),
         axiProcessPath: join(mainDir, "axiProcess.js"),
         programProcessPath: join(mainDir, "programProcess.js"),
@@ -1122,6 +1125,10 @@ export async function startApp(
       let glance: GlanceHost | undefined;
       // Loaded by the core's start alone, so a window that starts no core never evaluates it.
       let coreCode: typeof import("./coreCode") | undefined;
+      // The frame hosts the window draws with, which the browser door also serves its paired
+      // browsers (docs/browser-door.md, "Frames"); made below, after the connection starts.
+      let frameHosts: FrameHosts | null = null;
+      const browserFrames = new BrowserFrames(() => frameHosts);
       const shell: Shell = new Shell({
         keyReminders: () => keyReminders,
         chooseBrowserFiles: host.browser?.chooseFiles,
@@ -1248,6 +1255,8 @@ export async function startApp(
           const coreHost = commandLogin
             ? { ...voiceHost, presence: { ...voiceHost.presence, commandLogin } }
             : voiceHost;
+          // Read before this run's own end replaces that record.
+          const unaskedStop = lastUnaskedStop(dataDir);
           const core = await coreCode.startCore(coreHost, {
             policy,
             startedByCommand: windowless,
@@ -1267,6 +1276,7 @@ export async function startApp(
                 }
               : {}),
             computerLanguage: systemLanguage,
+            ...(unaskedStop ? { unaskedStop } : {}),
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),
             joinWork: {
               version: app.getVersion(),
@@ -1292,6 +1302,7 @@ export async function startApp(
         startConnection: (core) => {
           // The shell opens the connection only on a core startCore returned, so the code is loaded.
           if (!coreCode) throw new Error("The connection opened before its core started.");
+          core.services.pairedBrowsers.attachFrames(browserFrames);
           return coreCode.openHomeConnection(core, () => nameNow, {
             ...(life.ownRun
               ? { localDoorRun: life.ownRun, localDoorOpened: () => life.progress?.("connected") }
@@ -1301,6 +1312,8 @@ export async function startApp(
             ...(changes ? { changes } : {}),
             ...(standInSpelling ? { speaks: standInSpelling } : {}),
             appVersion: app.getVersion(),
+            browserFiles: { renderer: join(mainDir, "../renderer"), web: join(mainDir, "../web") },
+            browserFrames: (path, origin, details) => browserFrames.answer(path, origin, details),
           });
         },
         // The window here reaches its first mate through that door, as a
@@ -1642,13 +1655,14 @@ export async function startApp(
         reset: resets.inApp(shell, secrets?.authentication),
       });
       handleVoiceModelProtocol(voiceModel);
-      handleFrameProtocol({
+      frameHosts = {
         mounts: frameMounts,
         fonts: frameFontFiles,
         pictures: () => shell.pictures(),
         lib: frameLib,
         views: fileViews,
-      });
+      };
+      handleFrameProtocol(frameHosts);
       // A 5-minute setInterval fires once late after a sleep and then drifts,
       // which is exactly when a reading is most likely to be both wrong and
       // fixable. The shell owns this trigger because only the shell can see the

@@ -43,6 +43,10 @@ if [ -r "/proc/$$/winpid" ]; then
   windows=1
 fi
 
+# The person's token command is for the client, not for what a crewmate runs
+# (CLAUDE_TOKEN_COMMAND_ENV, src/core/claude/claudeAccess.ts).
+unset INFINITARY_CLAUDE_TOKEN_COMMAND
+
 address=${INFINITARY_AXI_ADDRESS:-}
 key=${INFINITARY_AXI_KEY:-}
 # Only this Mac's loopback and a port number.

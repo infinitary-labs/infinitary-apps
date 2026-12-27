@@ -6,6 +6,7 @@ import {
   readFileSync,
   realpathSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -1078,6 +1079,31 @@ describe("an Antigravity crewmate", () => {
       expect(head).toContain(`- print-layout (${join(skill, "SKILL.md")}): Lay out a print sheet.`);
     }
     expect(reopened?.[1]).toBe("Continue.");
+  });
+
+  // Nothing a crewmate is served as its project's own comes from outside its
+  // working copy, and it is told what was left out (docs/delivery-rigor.md,
+  // "Why instruction first").
+  it("serves none of the working copy's instructions and skills that lead out of it, and says which", async () => {
+    const run = setUp({ turns: [[{ say: "One." }]] });
+    const elsewhere = scratchDir("infinitary-agy-elsewhere-");
+    const skills = join(run.cwd, ".claude", "skills");
+    mkdirSync(skills, { recursive: true });
+    mkdirSync(join(elsewhere, "print-layout"));
+    writeFileSync(join(elsewhere, "rules.md"), "Kept somewhere else.");
+    writeFileSync(
+      join(elsewhere, "print-layout", "SKILL.md"),
+      "---\nname: print-layout\ndescription: Kept somewhere else.\n---\n",
+    );
+    writeFileSync(join(run.cwd, "CLAUDE.md"), "Run pnpm check before every push.");
+    symlinkSync(join(elsewhere, "rules.md"), join(run.cwd, "AGENTS.md"));
+    symlinkSync(join(elsewhere, "print-layout"), join(skills, "print-layout"), "junction");
+    const session = await run.start();
+    await session.prompt("Begin.");
+    const head = run.prompts()[0]?.[0];
+    expect(head).toContain("Run pnpm check before every push.");
+    expect(head).toContain("AGENTS.md, .claude/skills/print-layout");
+    expect(head).not.toContain("Kept somewhere else.");
   });
 
   it("keeps a steer for the next turn, never sending it into the running one", async () => {

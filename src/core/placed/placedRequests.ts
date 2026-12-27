@@ -106,8 +106,8 @@ export class PlacedRequests {
       return { ok: true } as InvokeResponse<C>;
     }
     if (channel === "inf:work:browser-frame") {
-      const { frame } = request as InvokeRequest<"inf:work:browser-frame">[0];
-      this.options.browsers?.()?.heardFrame(asked.task, frame);
+      const { frame, paced } = request as InvokeRequest<"inf:work:browser-frame">[0];
+      this.options.browsers?.()?.heardFrame(asked.task, frame, paced);
       return { ok: true } as InvokeResponse<C>;
     }
     // An audit event is never kept in the call ledger: each one would cost

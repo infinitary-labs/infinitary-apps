@@ -33,6 +33,13 @@ Nothing else from your project goes with them.
 Turn **Image generation** off in Settings → **Intelligence** and nothing goes.
 See [Image generation](/subscriptions-and-quota/#image-generation).
 
+## Videos your crew makes
+
+When a crewmate makes a video, its prompt and the starting picture it names, if any, leave to xAI through your Grok subscription, and the video comes back.
+Nothing else from your project goes with them.
+Turn **Video generation** off in Settings → **Intelligence** and nothing goes.
+See [Video generation](/subscriptions-and-quota/#video-generation).
+
 ## Your projects go where they live
 
 A crewmate works in a working copy of your project on your computer.
@@ -46,6 +53,9 @@ When a crewmate prepares a working copy or does its task, it may fetch what your
 The computers and phones you add talk to the computer where your first mate lives.
 Settings → **Devices** says how they find it.
 **Over the internet** reads "Never. Infinitary does not open this computer to the internet."
+
+When you turn on notifications in a browser you paired, your computer sends each new card's title and first words to that browser's own push service, run by Google, Mozilla, Microsoft or Apple.
+They are end-to-end encrypted, so only that browser can read them: the service can tell one arrived, but never what it says.
 
 A sign-in you type for another computer goes to that computer once.
 The computer where your first mate lives keeps no copy.

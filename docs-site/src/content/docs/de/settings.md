@@ -180,13 +180,18 @@ Siehe [Leitfäden](/de/runbooks/).
 
 ## Community {#community}
 
-Community listet die Leitfäden und Panels auf, die andere teilen, und enthält die Orte, an denen sich Menschen treffen, die Infinitary nutzen.
+Community hat vier Tabs und öffnet sich auf dem zuletzt genutzten, bis du das Fenster schließt.
 
-Gib etwas in **Leitfaden oder Panel suchen** ein, um beide Listen zu durchsuchen.
-Drück auf einen Eintrag, um die Dateien eines Leitfadens zu lesen oder zu sehen, was ein Panel liest, mit Lizenz, Repository und **Melden**.
-**Hinzufügen** öffnet dieselbe Karte wie eine Bitte an deinen ersten Offizier, und nichts wird hinzugefügt, bevor du dort **Hinzufügen** drückst.
+- **Suchen** listet die Leitfäden und Panels auf, die andere teilen.
+  Gib etwas in **Leitfaden oder Panel suchen** ein, um beide Listen zu durchsuchen.
+  Drück auf einen Eintrag, um die Dateien eines Leitfadens zu lesen oder zu sehen, was ein Panel liest, mit Lizenz, Repository und **Melden**.
+  **Hinzufügen** öffnet dieselbe Karte wie eine Bitte an deinen ersten Offizier, und nichts wird hinzugefügt, bevor du dort **Hinzufügen** drückst.
+- **Hinzugefügt** listet jeden Leitfaden und jedes Panel auf, die du von anderswo hinzugefügt hast, mit **Entfernen** und mit **Aktualisieren**, sobald eine neuere Version gelistet ist.
+- **Von mir** listet jeden Leitfaden und jedes Panel auf, die du gemacht hast, und ob sie geteilt sind.
+  **Teilen**, **Neue Version teilen** und **Zurücknehmen** setzen jeweils ein Crewmitglied an, und nichts wird öffentlich oder zurückgenommen, bevor du die Schaltfläche auf dessen Karte drückst.
+- **GitHub, Discord und X** enthält die Orte, an denen sich Menschen treffen, die Infinitary nutzen.
 
-Jede Schaltfläche unter den Listen öffnet eine Seite in deinem Browser.
+Jede Schaltfläche auf diesem letzten Tab öffnet eine Seite in deinem Browser.
 
 - **Infinitary auf GitHub** öffnet die Seite des Projekts, wo du den Stern selbst vergibst.
   Infinitary vergibt nie einen Stern für dich.

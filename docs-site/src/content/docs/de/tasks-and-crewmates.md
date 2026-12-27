@@ -31,6 +31,16 @@ Eine Aufgabe, die du hinter einer anderen hast warten lassen, kommt zu deinem er
 Klick auf eine Zeile, um die Aufgabe zu öffnen.
 Wenn eine Karte der Aufgabe auf dich wartet, kommt diese Karte zuerst nach vorn.
 
+### Frühere Arbeit finden {#find-earlier-work}
+
+Drück in der Kopfzeile von Aufgaben auf **Aufgaben durchsuchen** und gib ein Kürzel oder ein paar Wörter ein.
+Die Gruppen zeigen dann nur Aufgaben, deren Kürzel oder Titel das Eingegebene enthält.
+Unter **früher** findest du auch fertige und aufgegebene Arbeit über Wörter irgendwo in ihrem Protokoll: im Ziel, in einem Bericht, in einer Karte, in deinen Antworten, deinen Nachrichten und den Antworten auf ihren Karten.
+Eine Zeile unter dem Titel sagt, wo die Wörter standen, etwa „In einem Bericht“, mit den Wörtern darum herum.
+Die Suche findet Wörter, keine Bedeutungen: „Login“ findet also nicht „Anmeldung“.
+Setz Wörter in gerade Anführungszeichen (""), um sie direkt nebeneinander zu finden.
+**Aufgaben durchsuchen** auf deinem Handy findet dieselbe Arbeit.
+
 ### Das Zeichen neben jeder Aufgabe {#the-mark-beside-each-task}
 
 Jede Zeile in Aufgaben beginnt mit einem kleinen Zeichen.
@@ -86,7 +96,7 @@ Das Board zeigt oben „Wartet auf dich“, darunter drei Spalten: Backlog, Eing
 Seine Ansichten listen auch das ganze Backlog, Fertig · 7 T. und die in dieser Woche aufgegebene Arbeit auf.
 **Deine Anfragen** listet jede deiner Nachrichten, die Arbeit auf dem Board gestartet hat, die neueste zuerst, mit den Aufgaben, die sie gestartet hat.
 Eine gemergte Aufgabe sagt, ob deine App sie schon hat, und fertige Aufgaben sind in einer Zeile zusammengefasst, die du öffnen kannst.
-Gib in **Aufgabe suchen** ein Kürzel oder einen Titel ein, um jede Spalte einzugrenzen, auch ältere fertige Arbeit.
+Gib in **Aufgabe suchen** Wörter ein, um jede Spalte nach Kürzel oder Titel einzugrenzen; **Frühere Treffer** listet ältere fertige Arbeit, die die Wörter irgendwo in ihrem Protokoll enthält.
 Hat dein Projekt Tags, zeigt das Board sie in einer Reihe, und wenn du auf eines drückst, zeigt das Board nur noch dessen Aufgaben; siehe [Tags](#tags).
 
 Um eine Aufgabe zu verschieben, zieh ihre Kachel in eine andere Spalte oder nutz ihr Menü ⋯:

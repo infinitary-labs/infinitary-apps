@@ -5,7 +5,7 @@
  */
 import type { Said } from "@shared/i18n/said";
 import type { TaskBrowserHandle } from "@shared/taskBrowser";
-import type { HostBrowserFrame, HostChildSpawner, HostTaskBrowser } from "../host";
+import type { HostChildSpawner, HostTaskBrowser } from "../host";
 import type { BrowserAudit } from "./browserAudit";
 import type { ConnectionGuardHandle, ConnectionGuardOptions, GuardLookup } from "./connectionGuard";
 import type {
@@ -18,6 +18,7 @@ import type {
 } from "./crewmateCommands";
 import type { KeptPages } from "./keptPages";
 import type { AnswerProbe } from "./pageAnswers";
+import type { PagePicture } from "./pagePictures";
 import type { PageStarts } from "./pageStarts";
 import type { ProjectServer } from "./projectServer";
 import type { SignInStore } from "./savedSignInGrants";
@@ -189,5 +190,8 @@ export type BrowserReturned = {
   once: string;
 };
 
-/** A watcher's sink: one picture of the page each time it changes. */
-export type BrowserFrameSink = (frame: HostBrowserFrame) => void;
+/**
+ * A watcher's sink: one picture of the page each time it changes. `paced`
+ * marks one made for the watches that gave options (`BrowserWatchWants`).
+ */
+export type BrowserFrameSink = (picture: PagePicture, paced?: true) => void;

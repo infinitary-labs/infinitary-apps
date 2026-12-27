@@ -467,7 +467,14 @@ A card whose choice went to be sent stays out of the deck (`PhoneSwipeHold.leavi
 A tapped button in deck mode sends the card off the same way before removing it: main choice toward the main side, non-danger no toward the other side, and any other choice or corner put-aside downward.
 Each throw and tapped fly-off carries a token (`PhoneSwipeFlights`): Undo, a chevron, the count's menu, turning the switch off and the shown card closing cancel it, and a flight that lands cancelled neither holds nor sends its choice, nor presses a tapped button.
 A throw on a card that cannot take a press right now resists with words in the reason pill (`PhoneSwipeWait`): still loading, sending, or out of reach; an undrawn note still takes the throw that puts it aside, as its minus does.
-Critique on a ready plan card (#426) answers nothing, as on the Mac: no throw or menu offers it (`PhoneSwipeDecision.isCritique`), and its tap, in either mode, sends it with no choice intent and flies the card off like any tapped button; the computer sends the card away and brings it back once the critique is in (`docs/delivery-rigor.md`, "Critiquing a plan").
+Critique on a ready plan card (#426) and Advise on a Review finding card answer nothing,
+as on the Mac:
+no throw or menu offers either (`PhoneSwipeDecision.asksSecondRead`),
+and the tap,
+in either mode,
+sends the press with no choice intent and flies the card off like any tapped button;
+the computer sends the card away and brings it back once the critique or advice is in (`docs/delivery-rigor.md`,
+"Critiquing a plan" and "Advising on review findings").
 Under Reduce Motion the card stays still and darkens while a side pill chip carries the label and the reason, with no bookmark, and cards trade with a 160 ms fade.
 `PhoneSwipeToDecideTests` holds the pure resolver, real card fixtures and bounded checks for both safety rules, `PhoneCardDeckOrderTests` a bounded check, over stacks of 1 to 7 cards, each shown card and an earlier throw held on any other card or none, that the card that comes up after a throw is the card drawn underneath, never a held or leaving card, and stays shown when the earlier send, the hold's end and the thrown card leaving change the stack, with examples for a close elsewhere, and that a cancelled flight never lands, `PhoneSwipeBookmarkTests` a bounded check that the bookmark stays tucked and on screen through every pose, and `PhoneCardDeckPlaceTests` reads from a window's pixels that a 60-point drag each way, in either layout direction, moves the card's foot with the finger, leans its top the same way and shows the bookmark beyond the edge it moves away from; the `cards-swipe` part (`PhoneJourney+CardsSwipe.swift`) drives the switch, deck, throw, Undo, popover menu, red menu, required question and note, then the card that comes up after the last card, past an unread card elsewhere and after two throws within the hold, a diagram opened during the hold staying open past its end, a tapped choice, a card arriving while a throw's menu is parked, which leaves the card drawn underneath to come up, a held card changed on the computer, which comes back with the not-sent line and sends nothing, a ready plan card's Critique tap, which sends the critique and takes the card off the deck unanswered so the card behind it comes up, then, once the critique ends and the plan is back, a throw to the plan's default, and a note held undrawn, whose button takes no tap and no throw until its body draws, then one whose body stopped, which a throw still closes, on iPhone and iPad.
 The body tells the app where its own sideways controls sit, so a swipe starting on one stays the body's: a script in its own content world, injected into every frame of the card's page and invisible to the body's scripts, reports from the body's own frame the rectangles of sliders, canvases, draggable elements, elements whose `touch-action` keeps sideways panning or whose cursor grabs, and sideways scrollers (`CardClaims`), and the swipe ignores a touch that lands inside one.
@@ -1058,7 +1065,7 @@ the box takes the whole row,
 and the glyph,
 the full placeholder and the last turn come back while the card's pinned foot tucks away,
 the draft kept.
-A send keeps the box focused there, so the message stands as the last turn above it; during a live call the call's words stay above the box at rest too.
+A send keeps the box focused there, so the message stands as the last turn above it; during a live call its newest exchange stays above the box at rest too.
 Reading steps the chrome aside (`PhoneChrome`,
 one pure rule the Android app keeps too):
 40 points of unbroken downward scroll in the shown card hides the top bar with the focus row and the sample's line,
@@ -1333,9 +1340,23 @@ INF-6337):
 the captain's words in a grey bubble on the right,
 each reply beside the first mate's mark on the left,
 the older round at half strength and only the newest while a card is up or the box stands at the top for Apple Pencil;
-on Home's bottom row the box shows its rounds only while focused.
-A round is a message to the first mate, the captain's press of a card's own button, or a line typed under a card; the strip reads the newest two from the computer's paged conversation (`inf:conversation:thread`, limit 2) on reach, after each message or reply, when the cards or a card's thread change, and when the phone's project focus moves, and takes each message's reply line from the last turn, which a live reply reaches first (`PhoneConversation.strip` in the kit, its test `PhoneConversationTests`).
+on Home's bottom row the box shows its rounds only while focused,
+a live call's newest exchange aside (`PhoneConversation.besideCard`).
+A round is a message to the first mate,
+the captain's press of a card's own button,
+or a line typed under a card;
+the strip reads the newest twelve from the computer's paged conversation (`inf:conversation:thread`,
+`PhoneConversation.roundsRead`),
+since one turn of a call can hold several of them,
+on reach,
+after each message or reply,
+when the cards or a card's thread change,
+and when the phone's project focus moves,
+and takes each message's reply line from the last turn,
+which a live reply reaches first (`PhoneConversation.strip` in the kit,
+its test `PhoneConversationTests`).
 A computer from before the conversation refuses that read, and the strip then shows the last turn's two messages as before.
+A turn of a call is one round here and in the Conversation, during the call and later (`docs/live-voice/the-words.md`, "On the phones"; `PhoneCallTurns.swift`, `PhoneCallTurnViews.swift`).
 A card round is one row drawn as the Mac's (INF-8555's plan): at the row's trailing edge the Mac's card mark with two lines, 14 points at the default text size and growing with the text, in the title's secondary colour and silent to VoiceOver, 6 points, the card's title, 8 points, then Chose “…” for a pressed button or the typed words, both in the filled bubble (INF-9586's plan) (`CardRoundRow`, `CardMark`).
 The row's first 24 points are the first mate's logo column and hold only its mark, so the card mark never stands where the logo does; the bubble keeps its words up to 55% of the row, the name takes the room left after the logo column and the gap, and each cuts on a whole word.
 A line typed under the first mate's own card was also a message and keeps its reply line under the row.
@@ -1413,7 +1434,7 @@ shows the home’s dated `queueWait` line below its title (the Mac's `rowWaitLin
 so a Backlog row says why its start failed,
 without deciding readiness on the phone;
 a wait for a set time (`starts`) says when the task starts in the phone’s language,
-a wait the Mac saved with its fact (`said`) is worded in it with when the wait began,
+a wait the Mac saved with its fact (`said`) is worded in it with when the wait began, its date included as on the Mac,
 and any other keeps the Mac’s line.
 The row words come from `src/panels/now/words.ts` through the generated `PhoneTaskRowWords`, and `PhoneTaskListTests` replays the desktop panel's own reading of one board, recorded by `scripts/generate-phone-scene.ts`.
 A card put aside on the Mac lists its task under Waiting on you by the Mac's `presentTask` rule, which `PhoneBoard.presenting` follows; a card with no task gets its own row titled by the card.
@@ -1422,7 +1443,11 @@ Then it shows on Home the first of these: the decision the task waits on; the ca
 A row with none of these opens the task's record.
 While the phone cannot make changes, it brings nothing back and shows again no step put off, so a row shows only a card already on the stack.
 A first mate question is the one exception: its card shows no task key and the phone's cards have no Info tab, so its row opens its record, where Decline is.
-A search keeps the groups, opens every one, matches the title or the key as the Mac's does, and adds Earlier with the Mac's older closed matches, newest closed first.
+A search keeps the groups,
+opens every one,
+matches the title or the key as the Mac's does,
+and adds Earlier with the Mac's older closed matches in the Mac's own order,
+each row found outside its key and title saying under its title where the words matched (`PhoneTaskList.matchLine`).
 Under the field sits the Mac's tag row: the focused project's tags, or with no focus those of the only project with tags that is not archived (`docs/task-tags.md`): All tags, each of its tags with how many open tasks pressing it would list, then No tag (`PhoneTaskList.tagChips`, the Mac's `tagChipsOf`).
 One chip is pressed at a time; it narrows every group, Pinned and Earlier included, opens the folded ones as words do, and keeps the search shown; closing the search, or the project losing that tag, lets go of it.
 `PhoneTaskListTests` replays the Mac panel's own readings of the tag row and of a pressed tag.
@@ -2450,7 +2475,13 @@ SpringBoard decides whether each touch is a system gesture before the app's own 
 The talk-tasks part therefore opens a task row's actions with a slow drag that rests before the lift, which is still touching when SpringBoard decides and opens the row by its distance (INF-6073).
 A list's pull counts only from SpringBoard's decision, so even a handed-over swipe can leave Tasks too little of its 200 points to pass the 48 that open search; the talk-tasks and fold parts pull Tasks down to its search with `pullDownOnPhone`, a slow drag across 40% of the list that rests before the lift (INF-6231).
 The card row's pan gets no action until SpringBoard has decided, so the cards parts swipe the row with `swipeRowLeft`, a fast drag across 55% of the card's title held 1.2 seconds before the lift; the row slides on by the distance it reads from the finger's own samples (INF-12059).
-A switch sends no action for a touch whose touch-down and lift both reach a busy app before SpringBoard has decided, as Tailscale in this app's switch did in the tailscale part, so a journey turns a switch with `toggleOnPhone`, a press held 0.4 seconds, still touching when SpringBoard decides.
+A switch sends no action for a touch whose touch-down and lift a busy app handles one right after the other,
+however soon SpringBoard decides,
+as Tailscale in this app's switch did in the tailscale part and a runbook's switch in the settings-pages part.
+A journey therefore turns a switch with `toggleOnPhone`,
+a press held 0.4 seconds,
+which gives the app that long to come free before the lift.
+A button that XCTest lists as a switch, such as a card's tick row or a call's Mute, takes a plain tap (INF-19731).
 The app's gestures act on a still touch outside a popover only once SpringBoard lets it go,
 on the iPhone 0.1 to 0.2 seconds after the touch-down,
 later than a tap's lift,
@@ -2639,7 +2670,16 @@ A third artifact, `phone-pictures`, holds only the pictures the journeys took, e
 A failed part adds to its command logs what the app, its card pages and Photos logged on its simulator, and names its failing lines in the job log.
 It also keeps, in a log of its own, what the simulator's system logged from the part's first test: SpringBoard, backboardd, the accessibility server, the keyboard and the test runner, which answer XCUITest's check for interrupting elements.
 Its package install also uses a scratch HOME and an empty local-signing directory, so the install-time signature check never reads this Mac's signing material.
-`phone.yml` has no run-level group, so no run waits behind another: its first job, `replace-older-request`, cancels the older run of a newer request on the same task branch with the same selection, and never replaces a request on `main`, a rerun or the phone release's call (INF-3380; `docs/testing.md`, "What a task branch requests").
+`phone.yml` has no run-level group,
+so no run waits behind another:
+its first job,
+`replace-older-request`,
+cancels the older run of a newer request on the same task branch with the same selection,
+its `replace-older-version` job cancels one for an older version that a newer request with another `base` or `last_pass` covers,
+and neither replaces a request on `main`,
+a rerun or the phone release's call (INF-3380;
+`docs/testing.md`,
+"What a task branch requests").
 Each run and attempt waits only for a free phone guest, and a device gate that started finishes and deletes the simulator it started for each device.
 Every native phone job takes a per-run, per-attempt concurrency group, with `queue: max` and cancellation disabled.
 Phone checks run side by side, one per free place serving the phone queues ("A phone check the placement service puts in a virtual Mac").

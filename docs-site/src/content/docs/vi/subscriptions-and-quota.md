@@ -145,6 +145,13 @@ Mỗi khung cần một `id` và một `left_percent` từ 0 đến 100; `resets
 Các id `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` và `monthly` giữ ý nghĩa thông thường của chúng, và mọi id khác được tính cho toàn bộ tài khoản.
 Khi lệnh thất bại hoặc in ra bất cứ thứ gì khác, hàng giữ lần đọc gần nhất kèm độ cũ của nó, không bao giờ hiển thị số không.
 
+### Claude Code sau proxy của công ty {#claude-code-behind-a-company-proxy}
+
+Khi tệp cài đặt Claude Code của chính bạn, `~/.claude/settings.json`, đặt một proxy hoặc một cơ quan cấp chứng chỉ trong `env`, công việc mà Infinitary chạy bằng Claude cũng dùng chúng.
+Infinitary đọc `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` và `NODE_EXTRA_CA_CERTS`, và thay đổi có hiệu lực vào lần tiếp theo Claude khởi động.
+Mỗi máy tính chạy công việc dùng tệp cài đặt trên chính máy tính đó.
+Các yêu cầu của chính Infinitary, như một số lần đọc hạn mức, không đi qua proxy này.
+
 ## Amazon Bedrock qua tổ chức của bạn {#amazon-bedrock-through-your-organization}
 
 Khi bạn thêm Amazon Bedrock, Infinitary hỏi các yêu cầu của nó nên đi đâu: **Trực tiếp đến AWS** hay **Địa chỉ của tổ chức tôi**.
@@ -427,6 +434,21 @@ Gói Codex Free không tạo hình ảnh, và khi hạn mức của một gói �
 Thủy thủ đoàn chỉ tạo hình ảnh bằng Grok khi đồng hồ Grok còn hiển thị tín dụng dùng chung.
 Tắt một công tắc thì thủy thủ đoàn không tạo hình ảnh bằng mục đó nữa.
 Tab tới từng công tắc, và Space bật hoặc tắt nó.
+
+## Tạo video {#video-generation}
+
+Dưới **Trí tuệ**, sau **Tạo hình ảnh**, **Tạo video** cho phép thủy thủ đoàn của bạn tạo video ngắn bằng Grok Imagine của xAI qua gói đăng ký Grok của bạn.
+Mục này hiện khi có một gói đăng ký Grok được kết nối, trên máy tính nơi thuyền phó của bạn sống hoặc trên một máy tính chạy công việc của bạn; một khóa API Grok không bao giờ tạo video.
+
+Ban đầu mục này được bật.
+Thủy thủ chỉ tạo video khi công việc cần, chẳng hạn một clip ra mắt hay một hình nền chuyển động, và lưu nó thành một tệp MP4 mới trong bản sao làm việc hoặc thư mục tác vụ, không bao giờ ghi đè lên một tệp.
+Một video dài từ 1 đến 15 giây: 6 giây ở 720p không có âm thanh, trừ khi công việc cần khác đi.
+**Mô hình** chọn thứ dùng để tạo mọi video, và mỗi lựa chọn hiển thị giá của xAI cho một giây.
+Video tính vào hạn mức Grok của bạn và dùng nhiều hơn hình ảnh rất nhiều.
+Thủy thủ đoàn chỉ bắt đầu một video khi đồng hồ Grok còn hiển thị ít nhất 10%, và mỗi lần chỉ tạo một video trên mỗi gói đăng ký.
+Thủy thủ làm việc trên một máy tính khác của bạn tạo video ở đó, bằng gói đăng ký Grok được kết nối trên máy tính đó.
+Tắt công tắc thì thủy thủ đoàn không tạo video nữa.
+Tab tới công tắc và mô hình, và Space bật hoặc tắt công tắc.
 
 ## Cuộc trò chuyện dài {#long-conversations}
 

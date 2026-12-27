@@ -76,6 +76,11 @@ export class ListingIndex {
     return { state: this.state, readAt: kept?.readAt ?? null, listings: kept?.listings ?? [] };
   }
 
+  /** The listings as last read, asking for nothing, or null when none ever were. */
+  async held(): Promise<readonly Listing[] | null> {
+    return (await this.last())?.listings ?? null;
+  }
+
   /** The newest version an add of `id` takes, by an index asked for now. */
   async newest(id: string): Promise<ListedAnswer> {
     const listing = await this.listed(id);

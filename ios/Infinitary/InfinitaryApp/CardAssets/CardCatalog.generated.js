@@ -958,7 +958,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `لا يستطيع Antigravity على ${here} الوصول إلى أدوات Infinitary. حدّث Antigravity، ثم ابدأ المهمة من جديد.`;
       case "cs":
-        return `Antigravity na ${here} nemá přístup k nástrojům aplikace Infinitary. Aktualizujte Antigravity a pak úkol spusťte znovu.`;
+        return `Antigravity, které používá ${here}, nemá přístup k nástrojům aplikace Infinitary. Aktualizujte Antigravity a pak úkol spusťte znovu.`;
       case "de":
         return `Antigravity auf ${here} erreicht die Werkzeuge von Infinitary nicht. Aktualisiere Antigravity und starte die Aufgabe dann neu.`;
       case "es":
@@ -970,11 +970,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${here}의 Antigravity가 Infinitary 도구에 접근할 수 없어요. Antigravity를 업데이트한 뒤 작업을 다시 시작하세요.`;
       case "pl":
-        return `Antigravity na ${here} nie ma dostępu do narzędzi Infinitary. Zaktualizuj Antigravity, a potem uruchom zadanie ponownie.`;
+        return `Antigravity, którego używa ${here}, nie ma dostępu do narzędzi Infinitary. Zaktualizuj Antigravity, a potem uruchom zadanie ponownie.`;
       case "pt-BR":
-        return `O Antigravity em ${here} não consegue acessar as ferramentas do Infinitary. Atualize o Antigravity e inicie a tarefa de novo.`;
+        return `O Antigravity que ${here} usa não consegue acessar as ferramentas do Infinitary. Atualize o Antigravity e inicie a tarefa de novo.`;
       case "ru":
-        return `Antigravity на ${here} не может обратиться к инструментам Infinitary. Обновите Antigravity, затем снова запустите задачу.`;
+        return `Antigravity, которым пользуется ${here}, не может обратиться к инструментам Infinitary. Обновите Antigravity, затем снова запустите задачу.`;
       case "vi":
         return `Antigravity trên ${here} không thể truy cập các công cụ của Infinitary. Hãy cập nhật Antigravity, rồi khởi chạy lại tác vụ.`;
       case "zh-Hans":
@@ -1100,7 +1100,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `أوقفت مؤسستك مهارات المشروع، وAntigravity يحمّل مهارات المشروع بنفسه، لذا لا يشغّل أي فرد طاقم على ${here}. ما زالت نماذج Claude ونماذج المزوّدين الآخرين تعمل.`;
       case "cs":
-        return `Vaše organizace vypnula dovednosti projektů a Antigravity si vlastní dovednosti projektu načítá samo, a proto na ${here} nespustí žádného člena posádky. Modely Claude a modely ostatních poskytovatelů běží dál.`;
+        return `Vaše organizace vypnula dovednosti projektů a Antigravity si vlastní dovednosti projektu načítá samo, a proto ${here} přes něj nespustí žádného člena posádky. Modely Claude a modely ostatních poskytovatelů běží dál.`;
       case "de":
         return `Deine Organisation hat Projekt-Skills ausgeschaltet, und Antigravity lädt die Skills eines Projekts selbst, deshalb startet es auf ${here} kein Crewmitglied. Claude-Modelle und die Modelle der anderen Anbieter laufen weiter.`;
       case "es":
@@ -1112,11 +1112,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `조직이 프로젝트 스킬을 껐는데 Antigravity는 프로젝트 스킬을 스스로 불러오기 때문에, ${here}에서는 선원을 시작하지 않아요. Claude 모델과 다른 제공자의 모델은 계속 실행돼요.`;
       case "pl":
-        return `Twoja organizacja wyłączyła umiejętności projektu, a Antigravity samo wczytuje własne umiejętności projektu, więc nie uruchamia żadnego członka załogi na ${here}. Modele Claude i modele innych dostawców nadal działają.`;
+        return `Twoja organizacja wyłączyła umiejętności projektu, a Antigravity samo wczytuje własne umiejętności projektu, więc ${here} nie uruchamia przez nie żadnego członka załogi. Modele Claude i modele innych dostawców nadal działają.`;
       case "pt-BR":
-        return `Sua organização desativou as habilidades do projeto, e o Antigravity carrega sozinho as habilidades de um projeto, então ele não inicia nenhum tripulante em ${here}. Os modelos do Claude e os dos outros provedores continuam funcionando.`;
+        return `Sua organização desativou as habilidades do projeto, e o Antigravity carrega sozinho as habilidades de um projeto, então ${here} não inicia nenhum tripulante com ele. Os modelos do Claude e os dos outros provedores continuam funcionando.`;
       case "ru":
-        return `Ваша организация отключила навыки проекта, а Antigravity сам загружает навыки проекта, поэтому на ${here} он не запускает членов экипажа. Модели Claude и модели других провайдеров по-прежнему работают.`;
+        return `Ваша организация отключила навыки проекта, а Antigravity сам загружает навыки проекта, поэтому ${here} не запускает через него членов экипажа. Модели Claude и модели других провайдеров по-прежнему работают.`;
       case "vi":
         return `Tổ chức của bạn đã tắt kỹ năng của dự án, và Antigravity tự nạp kỹ năng của dự án, nên nó không khởi động thủy thủ nào trên ${here}. Các mô hình Claude và mô hình của nhà cung cấp khác vẫn chạy.`;
       case "zh-Hans":
@@ -1171,7 +1171,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `لم يُسجَّل الدخول إلى Antigravity على ${here}. سجّل الدخول إلى Antigravity، ثم ابدأ المهمة من جديد.`;
       case "cs":
-        return `Antigravity není na ${here} přihlášeno. Přihlaste se k Antigravity a pak úkol spusťte znovu.`;
+        return `Antigravity nemá přihlášení, které by mohl použít ${here}. Přihlaste se k Antigravity a pak úkol spusťte znovu.`;
       case "de":
         return `Antigravity ist auf ${here} nicht angemeldet. Melde dich bei Antigravity an und starte die Aufgabe dann neu.`;
       case "es":
@@ -1183,11 +1183,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${here}에서 Antigravity에 로그인하지 않았어요. Antigravity에 로그인한 뒤 작업을 다시 시작하세요.`;
       case "pl":
-        return `Antigravity nie jest zalogowane na ${here}. Zaloguj się do Antigravity, a potem uruchom zadanie ponownie.`;
+        return `Antigravity nie ma logowania, z którego mógłby korzystać ${here}. Zaloguj się do Antigravity, a potem uruchom zadanie ponownie.`;
       case "pt-BR":
-        return `O Antigravity não tem login feito em ${here}. Faça login no Antigravity e inicie a tarefa de novo.`;
+        return `O Antigravity não tem um login que ${here} possa usar. Faça login no Antigravity e inicie a tarefa de novo.`;
       case "ru":
-        return `В Antigravity на ${here} не выполнен вход. Войдите в Antigravity, затем снова запустите задачу.`;
+        return `В Antigravity нет входа, которым мог бы пользоваться ${here}. Войдите в Antigravity, затем снова запустите задачу.`;
       case "vi":
         return `Antigravity chưa đăng nhập trên ${here}. Hãy đăng nhập vào Antigravity, rồi khởi chạy lại tác vụ.`;
       case "zh-Hans":
@@ -1314,7 +1314,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `إصدار Antigravity على ${here} قديم جدًا للعمل مع Infinitary. حدّثه إلى الإصدار ${version} أو أحدث.`;
       case "cs":
-        return `Antigravity na ${here} je příliš staré pro práci s aplikací Infinitary. Aktualizujte ho na verzi ${version} nebo novější.`;
+        return `Antigravity, které používá ${here}, je příliš staré pro práci s aplikací Infinitary. Aktualizujte ho na verzi ${version} nebo novější.`;
       case "de":
         return `Antigravity auf ${here} ist zu alt für Infinitary. Aktualisiere es auf Version ${version} oder neuer.`;
       case "es":
@@ -1326,11 +1326,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${here}의 Antigravity가 너무 오래되어 Infinitary와 함께 쓸 수 없어요. ${version} 이상으로 업데이트하세요.`;
       case "pl":
-        return `Antigravity na ${here} jest zbyt stare, aby działać z Infinitary. Zaktualizuj je do wersji ${version} lub nowszej.`;
+        return `Antigravity, którego używa ${here}, jest zbyt stare, aby działać z Infinitary. Zaktualizuj je do wersji ${version} lub nowszej.`;
       case "pt-BR":
-        return `O Antigravity em ${here} é antigo demais para funcionar com o Infinitary. Atualize para a versão ${version} ou mais recente.`;
+        return `O Antigravity que ${here} usa é antigo demais para funcionar com o Infinitary. Atualize para a versão ${version} ou mais recente.`;
       case "ru":
-        return `Antigravity на ${here} слишком старый для работы с Infinitary. Обновите его до версии ${version} или новее.`;
+        return `Antigravity, которым пользуется ${here}, слишком старый для работы с Infinitary. Обновите его до версии ${version} или новее.`;
       case "vi":
         return `Antigravity trên ${here} quá cũ để hoạt động với Infinitary. Hãy cập nhật lên phiên bản ${version} trở lên.`;
       case "zh-Hans":
@@ -1351,7 +1351,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `استبعد Antigravity على ${here} أداة ${tool} من Infinitary ليبقى ضمن حده للأدوات والمهارات، لذلك أوقف Infinitary الدور. قد تملأ مهارات Antigravity أو مسارات عمله في المشروع هذا الحد: أزل بعضها أو حدّث Infinitary، ثم ابدأ المهمة من جديد.`;
       case "cs":
-        return `Antigravity na ${here} vynechalo nástroj ${tool} aplikace Infinitary, aby se vešlo do svého limitu pro nástroje a dovednosti, a proto aplikace Infinitary kolo zastavila. Tento limit mohou zaplňovat dovednosti nebo workflow Antigravity v projektu: některé odeberte, nebo aktualizujte aplikaci Infinitary, a pak úkol spusťte znovu.`;
+        return `Antigravity, které používá ${here}, vynechalo nástroj ${tool} aplikace Infinitary, aby se vešlo do svého limitu pro nástroje a dovednosti, a proto aplikace Infinitary kolo zastavila. Tento limit mohou zaplňovat dovednosti nebo workflow Antigravity v projektu: některé odeberte, nebo aktualizujte aplikaci Infinitary, a pak úkol spusťte znovu.`;
       case "de":
         return `Antigravity auf ${here} hat das Werkzeug ${tool} von Infinitary weggelassen, um unter seinem Limit für Werkzeuge und Skills zu bleiben, deshalb hat Infinitary den Durchgang beendet. Antigravity-Skills oder -Workflows im Projekt können dieses Limit füllen: Entferne einige oder aktualisiere Infinitary und starte die Aufgabe dann neu.`;
       case "es":
@@ -1363,11 +1363,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${here}의 Antigravity가 도구와 스킬 한도에 맞추려고 Infinitary의 ${tool} 도구를 뺐기 때문에 Infinitary가 이번 턴을 멈췄어요. 프로젝트에 있는 Antigravity 스킬이나 워크플로가 이 한도를 채우고 있을 수 있어요. 일부를 지우거나 Infinitary를 업데이트한 뒤 작업을 다시 시작하세요.`;
       case "pl":
-        return `Antigravity na ${here} pominęło narzędzie ${tool} Infinitary, aby zmieścić się w swoim limicie narzędzi i umiejętności, więc Infinitary zatrzymało turę. Ten limit mogą wypełniać umiejętności lub przepływy pracy Antigravity w projekcie: usuń część z nich albo zaktualizuj Infinitary, a potem uruchom zadanie ponownie.`;
+        return `Antigravity, którego używa ${here}, pominęło narzędzie ${tool} Infinitary, aby zmieścić się w swoim limicie narzędzi i umiejętności, więc Infinitary zatrzymało turę. Ten limit mogą wypełniać umiejętności lub przepływy pracy Antigravity w projekcie: usuń część z nich albo zaktualizuj Infinitary, a potem uruchom zadanie ponownie.`;
       case "pt-BR":
-        return `O Antigravity em ${here} deixou de fora a ferramenta ${tool} do Infinitary para ficar dentro do seu limite de ferramentas e habilidades, então o Infinitary parou o turno. Habilidades ou fluxos de trabalho do Antigravity no projeto podem ocupar esse limite: remova alguns ou atualize o Infinitary e inicie a tarefa de novo.`;
+        return `O Antigravity que ${here} usa deixou de fora a ferramenta ${tool} do Infinitary para ficar dentro do seu limite de ferramentas e habilidades, então o Infinitary parou o turno. Habilidades ou fluxos de trabalho do Antigravity no projeto podem ocupar esse limite: remova alguns ou atualize o Infinitary e inicie a tarefa de novo.`;
       case "ru":
-        return `Antigravity на ${here} не включил инструмент Infinitary ${tool}, чтобы уложиться в свой лимит на инструменты и навыки, поэтому Infinitary остановил ход. Этот лимит могут занимать навыки или рабочие процессы Antigravity в проекте: удалите часть из них или обновите Infinitary, затем снова запустите задачу.`;
+        return `Antigravity, которым пользуется ${here}, не включил инструмент Infinitary ${tool}, чтобы уложиться в свой лимит на инструменты и навыки, поэтому Infinitary остановил ход. Этот лимит могут занимать навыки или рабочие процессы Antigravity в проекте: удалите часть из них или обновите Infinitary, затем снова запустите задачу.`;
       case "vi":
         return `Antigravity trên ${here} đã bỏ bớt công cụ ${tool} của Infinitary để nằm trong giới hạn công cụ và kỹ năng, nên Infinitary đã dừng lượt chạy. Các kỹ năng hoặc quy trình Antigravity trong dự án có thể đã chiếm hết giới hạn đó: hãy gỡ bớt một số, hoặc cập nhật Infinitary, rồi khởi chạy lại tác vụ.`;
       case "zh-Hans":
@@ -2487,7 +2487,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `يستخدم Antigravity تسجيل دخول Antigravity CLI على ${here}`;
       case "cs":
-        return `Antigravity používá přihlášení Antigravity CLI na ${here}`;
+        return `Antigravity používá přihlášení Antigravity CLI, které má ${here}`;
       case "de":
         return `Antigravity nutzt die Anmeldung von Antigravity CLI auf ${here}`;
       case "es":
@@ -2499,11 +2499,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `Antigravity는 ${here}의 Antigravity CLI 로그인을 사용해요`;
       case "pl":
-        return `Antigravity używa logowania Antigravity CLI na ${here}`;
+        return `Antigravity używa logowania Antigravity CLI, z którego korzysta ${here}`;
       case "pt-BR":
-        return `O Antigravity usa o login do Antigravity CLI em ${here}`;
+        return `O Antigravity usa o login do Antigravity CLI que ${here} tem`;
       case "ru":
-        return `Antigravity использует вход Antigravity CLI на ${here}`;
+        return `Antigravity использует вход Antigravity CLI, которым пользуется ${here}`;
       case "vi":
         return `Antigravity dùng đăng nhập của Antigravity CLI trên ${here}`;
       case "zh-Hans":
@@ -3194,7 +3194,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `لم يُسجَّل الدخول إلى ${provider} على ${here} بعد.`;
       case "cs":
-        return `Služba ${provider} ještě není na ${here} přihlášena.`;
+        return `Ke službě ${provider} se ${here} ještě nepřihlásil.`;
       case "de":
         return `${provider} ist auf ${here} noch nicht angemeldet.`;
       case "es":
@@ -3206,11 +3206,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${here}에서 아직 ${provider}에 로그인하지 않았어요.`;
       case "pl":
-        return `${provider} nie ma jeszcze logowania na ${here}.`;
+        return `${provider} nie ma jeszcze logowania, z którego mógłby korzystać ${here}.`;
       case "pt-BR":
-        return `${provider} ainda não tem login feito em ${here}.`;
+        return `${provider} ainda não tem um login que ${here} possa usar.`;
       case "ru":
-        return `На ${here} ещё не выполнен вход в ${provider}.`;
+        return `В ${provider} ещё не вошёл ${here}.`;
       case "vi":
         return `${provider} chưa đăng nhập trên ${here}.`;
       case "zh-Hans":
@@ -5509,7 +5509,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `فُحص على ${home}`;
       case "cs":
-        return `Ověřeno na ${home}`;
+        return `Ověřil ${home}`;
       case "de":
         return `Geprüft auf ${home}`;
       case "es":
@@ -5521,9 +5521,9 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${home}에서 확인됨`;
       case "pl":
-        return `Sprawdzono na ${home}`;
+        return `Sprawdził ${home}`;
       case "pt-BR":
-        return `Verificada em ${home}`;
+        return `Verificada por ${home}`;
       case "ru":
         return `Проверку выполнил ${home}`;
       case "vi":
@@ -5897,7 +5897,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `يعمل على ${who} بصلاحياتك. يطبع رمز الوصول فقط. جدّد تسجيل دخول مؤسستك خارج Infinitary عند الحاجة.`;
       case "cs":
-        return `Běží na ${who} s vašimi oprávněními. Vypíše jen token. Přihlášení vaší organizace podle potřeby obnovujte mimo aplikaci Infinitary.`;
+        return `Spouští ho ${who} s vašimi oprávněními. Vypíše jen token. Přihlášení vaší organizace podle potřeby obnovujte mimo aplikaci Infinitary.`;
       case "de":
         return `Läuft auf ${who} mit deinen Zugriffsrechten. Gibt nur das Token aus. Erneuere die Anmeldung deiner Organisation bei Bedarf außerhalb von Infinitary.`;
       case "es":
@@ -5909,11 +5909,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${who}에서 내 권한으로 실행돼요. 토큰만 출력해야 해요. 필요하면 조직의 로그인은 Infinitary 밖에서 갱신하세요.`;
       case "pl":
-        return `Działa na ${who} z twoimi uprawnieniami. Wypisuje tylko token. W razie potrzeby odnów logowanie swojej organizacji poza Infinitary.`;
+        return `Uruchamia je ${who} z twoimi uprawnieniami. Wypisuje tylko token. W razie potrzeby odnów logowanie swojej organizacji poza Infinitary.`;
       case "pt-BR":
-        return `Roda em ${who} com o seu acesso. Mostra só o token. Renove o login da sua organização fora do Infinitary quando for preciso.`;
+        return `Quem o roda é ${who}, com o seu acesso. Mostra só o token. Renove o login da sua organização fora do Infinitary quando for preciso.`;
       case "ru":
-        return `Выполняется на ${who} с вашими правами доступа. Выводит только токен. При необходимости обновляйте вход в организацию вне Infinitary.`;
+        return `Её запускает ${who} с вашими правами доступа. Выводит только токен. При необходимости обновляйте вход в организацию вне Infinitary.`;
       case "vi":
         return `Chạy trên ${who} bằng quyền truy cập của bạn. Chỉ in ra mã thông báo. Hãy gia hạn đăng nhập của tổ chức bạn bên ngoài Infinitary khi cần.`;
       case "zh-Hans":
@@ -6219,7 +6219,7 @@ var PhoneCardCatalog = (function(exports) {
       case "cs":
         return `Aplikace Infinitary nemůže odesílat na tuto adresu. Odpověď DNS: ${answered}. Tyto odpovědi ukazují do více než jednoho druhu sítě. Aplikace Infinitary nedělá výjimku pro odpověď, která ukazuje na ${here}, na adresu link-local nebo na adresu cloudových metadat.`;
       case "de":
-        return `Infinitary kann nicht an diese Adresse senden. DNS hat mit ${answered} geantwortet. Sie verweisen auf mehr als eine Art von Netzwerk. Infinitary macht keine Ausnahme für eine Antwort, die auf ${here}, eine Link-Local-Adresse oder eine Cloud-Metadatenadresse verweist.`;
+        return `Infinitary kann nicht an diese Adresse senden. DNS hat mit ${answered} geantwortet. Sie verweisen auf mehr als eine Art von Netzwerk. Infinitary macht keine Ausnahme für eine Antwort, die auf eine Adresse von ${here}, eine Link-Local-Adresse oder eine Cloud-Metadatenadresse verweist.`;
       case "es":
         return `Infinitary no puede enviar a esta dirección. El DNS respondió ${answered}. Apuntan a más de un tipo de red. Infinitary no hace excepciones con una respuesta que apunte a ${here}, a una dirección de enlace local o a una dirección de metadatos de la nube.`;
       case "fr":
@@ -6233,7 +6233,7 @@ var PhoneCardCatalog = (function(exports) {
       case "pt-BR":
         return `O Infinitary não pode enviar para este endereço. O DNS respondeu ${answered}. Essas respostas apontam para mais de um tipo de rede. O Infinitary não abre exceção para uma resposta que aponte para ${here}, para um endereço link-local ou para um endereço de metadados de nuvem.`;
       case "ru":
-        return `Infinitary не может отправлять данные на этот адрес. DNS ответил: ${answered}. Эти адреса ведут в сети разных типов. Infinitary не делает исключений для ответа, который указывает на адрес на ${here}, адрес link-local или адрес облачных метаданных.`;
+        return `Infinitary не может отправлять данные на этот адрес. DNS ответил: ${answered}. Эти адреса ведут в сети разных типов. Infinitary не делает исключений для ответа, который указывает на ${here}, на адрес link-local или на адрес облачных метаданных.`;
       case "vi":
         return `Infinitary không thể gửi tới địa chỉ này. DNS trả về ${answered}. Chúng trỏ tới nhiều hơn một loại mạng. Infinitary không tạo ngoại lệ cho kết quả trỏ tới ${here}, địa chỉ link-local hoặc địa chỉ siêu dữ liệu đám mây.`;
       case "zh-Hans":
@@ -6327,7 +6327,7 @@ var PhoneCardCatalog = (function(exports) {
       case "cs":
         return `Aplikace Infinitary nemůže odesílat na tuto adresu. Odpověď DNS: ${answered}. Rezervovaná odpověď často pochází z proxy aplikace nebo z filtru DNS, který odpovídá na každý název. Aplikace Infinitary nedělá výjimku pro odpověď, která ukazuje na ${here}, na adresu link-local nebo na adresu cloudových metadat.`;
       case "de":
-        return `Infinitary kann nicht an diese Adresse senden. DNS hat mit ${answered} geantwortet. Eine reservierte Antwort kommt oft von einer Proxy-App oder einem DNS-Filter, der für jeden Namen antwortet. Infinitary macht keine Ausnahme für eine Antwort, die auf ${here}, eine Link-Local-Adresse oder eine Cloud-Metadatenadresse verweist.`;
+        return `Infinitary kann nicht an diese Adresse senden. DNS hat mit ${answered} geantwortet. Eine reservierte Antwort kommt oft von einer Proxy-App oder einem DNS-Filter, der für jeden Namen antwortet. Infinitary macht keine Ausnahme für eine Antwort, die auf eine Adresse von ${here}, eine Link-Local-Adresse oder eine Cloud-Metadatenadresse verweist.`;
       case "es":
         return `Infinitary no puede enviar a esta dirección. El DNS respondió ${answered}. Una respuesta reservada suele venir de una app de proxy o de un filtro DNS que responde por cualquier nombre. Infinitary no hace excepciones con una respuesta que apunte a ${here}, a una dirección de enlace local o a una dirección de metadatos de la nube.`;
       case "fr":
@@ -6341,7 +6341,7 @@ var PhoneCardCatalog = (function(exports) {
       case "pt-BR":
         return `O Infinitary não pode enviar para este endereço. O DNS respondeu ${answered}. Uma resposta reservada costuma vir de um app de proxy ou de um filtro de DNS que responde por qualquer nome. O Infinitary não abre exceção para uma resposta que aponte para ${here}, para um endereço link-local ou para um endereço de metadados de nuvem.`;
       case "ru":
-        return `Infinitary не может отправлять данные на этот адрес. DNS ответил: ${answered}. Зарезервированный адрес в ответе часто возвращает прокси-приложение или DNS-фильтр, который отвечает на любое имя. Infinitary не делает исключений для ответа, который указывает на адрес на ${here}, адрес link-local или адрес облачных метаданных.`;
+        return `Infinitary не может отправлять данные на этот адрес. DNS ответил: ${answered}. Зарезервированный адрес в ответе часто возвращает прокси-приложение или DNS-фильтр, который отвечает на любое имя. Infinitary не делает исключений для ответа, который указывает на ${here}, на адрес link-local или на адрес облачных метаданных.`;
       case "vi":
         return `Infinitary không thể gửi tới địa chỉ này. DNS trả về ${answered}. Kết quả dành riêng thường đến từ ứng dụng proxy hoặc bộ lọc DNS trả lời cho mọi tên miền. Infinitary không tạo ngoại lệ cho kết quả trỏ tới ${here}, địa chỉ link-local hoặc địa chỉ siêu dữ liệu đám mây.`;
       case "zh-Hans":
@@ -6645,9 +6645,9 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `استثناء ${host}: الإرسال إليه أيًّا كان ما يجيب به DNS، عدا ${who} نفسه وعناوين الربط المحلي والبيانات الوصفية السحابية. لا تفعل ذلك إلا إذا كنت تعرف سبب إجابة DNS بهذه الطريقة، مثل وجود تطبيق وكيل.`;
       case "cs":
-        return `Udělat výjimku pro server ${host}: posílat na cokoli, co DNS vrátí, kromě ${who} samotného, adres link-local a adres cloudových metadat. Dělejte to, jen pokud víte, proč DNS takto odpovídá, například kvůli proxy aplikaci.`;
+        return `Udělat výjimku pro server ${host}: posílat na cokoli, co DNS vrátí, kromě adres, které ukazují na ${who}, adres link-local a adres cloudových metadat. Dělejte to, jen pokud víte, proč DNS takto odpovídá, například kvůli proxy aplikaci.`;
       case "de":
-        return `Ausnahme für ${host} machen: an alles senden, was DNS antwortet, außer an ${who} selbst, Link-Local- und Cloud-Metadatenadressen. Tu das nur, wenn du weißt, warum DNS so antwortet, etwa wegen einer Proxy-App.`;
+        return `Ausnahme für ${host} machen: an alles senden, was DNS antwortet, außer an Adressen von ${who} selbst, an Link-Local- und an Cloud-Metadatenadressen. Tu das nur, wenn du weißt, warum DNS so antwortet, etwa wegen einer Proxy-App.`;
       case "es":
         return `Hacer una excepción para ${host}: enviarle lo que responda el DNS, salvo ${who}, las direcciones de enlace local y las de metadatos de la nube. Hazlo solo si sabes por qué el DNS responde así, por ejemplo por una app de proxy.`;
       case "fr":
@@ -6661,7 +6661,7 @@ var PhoneCardCatalog = (function(exports) {
       case "pt-BR":
         return `Abrir uma exceção para ${host}: enviar para ele o que o DNS responder, exceto ${who}, endereços link-local e endereços de metadados de nuvem. Faça isso só se souber por que o DNS responde assim, como no caso de um app de proxy.`;
       case "ru":
-        return `Сделать исключение для сервера ${host}: отправлять на любой адрес из ответа DNS, кроме адресов на ${who}, адресов link-local и адресов облачных метаданных. Делайте это, только если знаете, почему DNS так отвечает, — например, из-за прокси-приложения.`;
+        return `Сделать исключение для сервера ${host}: отправлять на любой адрес из ответа DNS, кроме адресов, ведущих на ${who}, адресов link-local и адресов облачных метаданных. Делайте это, только если знаете, почему DNS так отвечает, — например, из-за прокси-приложения.`;
       case "vi":
         return `Tạo ngoại lệ cho ${host}: gửi tới bất kỳ địa chỉ nào DNS trả về, ngoại trừ chính ${who}, địa chỉ link-local và địa chỉ siêu dữ liệu đám mây. Chỉ làm điều này nếu bạn biết rõ lý do DNS trả về như vậy, chẳng hạn khi dùng ứng dụng proxy.`;
       case "zh-Hans":
@@ -7974,7 +7974,7 @@ var PhoneCardCatalog = (function(exports) {
       case "cs":
         return `Název, adresu, protokol, hlavičky a modely tohoto připojení určuje váš soubor připojení. Zadejte klíč, tajné hodnoty hlaviček a případné velikosti modelů, které soubor neuvádí – uloží se na ${who}. Pak uložením ověřte každý model.`;
       case "de":
-        return `Deine Verbindungsdatei legt Name, Adresse, Protokoll, Header und Modelle dieser Verbindung fest. Gib den Schlüssel, die geheimen Header-Werte und jede Modellgröße, die die Datei offenlässt, für ${who} ein und speichere, um jedes Modell zu prüfen.`;
+        return `Deine Verbindungsdatei legt Name, Adresse, Protokoll, Header und Modelle dieser Verbindung fest. Gib den Schlüssel, die geheimen Header-Werte und jede Modellgröße, die die Datei offenlässt, zum Speichern auf ${who} ein und speichere, um jedes Modell zu prüfen.`;
       case "es":
         return `Tu archivo de conexiones fija el nombre, la dirección, el protocolo, los encabezados y los modelos de esta conexión. Escribe la clave, los valores secretos de encabezado y cualquier tamaño de modelo que el archivo omita, que se guardan en ${who}, y guarda para comprobar cada modelo.`;
       case "fr":
@@ -7986,9 +7986,9 @@ var PhoneCardCatalog = (function(exports) {
       case "pl":
         return `Twój plik połączeń ustawia nazwę, adres, protokół, nagłówki i modele tego połączenia. Wpisz klucz, wartości tajnych nagłówków i rozmiary modeli, których plik nie podaje – ${who} zachowa je u siebie – a potem zapisz, aby sprawdzić każdy model.`;
       case "pt-BR":
-        return `Seu arquivo de conexões define o nome, o endereço, o protocolo, os cabeçalhos e os modelos desta conexão. Digite a chave, os valores secretos de cabeçalho e qualquer tamanho de modelo que o arquivo omita, que ficam em ${who}, e salve para verificar cada modelo.`;
+        return `Seu arquivo de conexões define o nome, o endereço, o protocolo, os cabeçalhos e os modelos desta conexão. Digite a chave, os valores secretos de cabeçalho e qualquer tamanho de modelo que o arquivo omita, que ${who} guarda, e salve para verificar cada modelo.`;
       case "ru":
-        return `Ваш файл подключений задаёт название, адрес, протокол, заголовки и модели этого подключения. Введите ключ, секретные значения заголовков и размеры моделей, которых нет в файле, чтобы хранить их на ${who}, затем сохраните, чтобы проверить каждую модель.`;
+        return `Ваш файл подключений задаёт название, адрес, протокол, заголовки и модели этого подключения. Введите ключ, секретные значения заголовков и размеры моделей, которых нет в файле, — их сохранит ${who}, — затем сохраните, чтобы проверить каждую модель.`;
       case "vi":
         return `Tệp kết nối của bạn thiết lập tên, địa chỉ, giao thức, tiêu đề (header) và các mô hình của kết nối này. Hãy nhập khóa, giá trị tiêu đề bí mật và kích thước mô hình còn thiếu để lưu trên ${who}, rồi nhấn Lưu để kiểm tra từng mô hình.`;
       case "zh-Hans":
@@ -8682,9 +8682,9 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `يحدد الاتصال على ${home} اسم هذا الاتصال وعنوانه وبروتوكوله وترويساته ونماذجه. اكتب المفتاح وقيم الترويسات السرية وأي حجم نموذج لا يذكره، لتُحفظ على ${who}، ثم احفظ لفحص كل نموذج.`;
       case "cs":
-        return `Název, adresu, protokol, hlavičky a modely tohoto připojení určuje připojení na ${home}. Zadejte klíč, tajné hodnoty hlaviček a případné velikosti modelů, které neuvádí – uloží se na ${who}. Pak uložením ověřte každý model.`;
+        return `Název, adresu, protokol, hlavičky a modely tohoto připojení určuje připojení, které má ${home}. Zadejte klíč, tajné hodnoty hlaviček a případné velikosti modelů, které neuvádí – uloží si je ${who}. Pak uložením ověřte každý model.`;
       case "de":
-        return `Die Verbindung auf ${home} legt Name, Adresse, Protokoll, Header und Modelle dieser Verbindung fest. Gib den Schlüssel, die geheimen Header-Werte und jede Modellgröße, die sie offenlässt, für ${who} ein und speichere, um jedes Modell zu prüfen.`;
+        return `Die Verbindung auf ${home} legt Name, Adresse, Protokoll, Header und Modelle dieser Verbindung fest. Gib den Schlüssel, die geheimen Header-Werte und jede Modellgröße, die sie offenlässt, zum Speichern auf ${who} ein und speichere, um jedes Modell zu prüfen.`;
       case "es":
         return `La conexión en ${home} fija el nombre, la dirección, el protocolo, los encabezados y los modelos de esta conexión. Escribe la clave, los valores secretos de encabezado y cualquier tamaño de modelo que omita, que se guardan en ${who}, y guarda para comprobar cada modelo.`;
       case "fr":
@@ -8694,11 +8694,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `이 연결의 이름, 주소, 프로토콜, 헤더, 모델은 ${home}의 연결에서 정해요. ${who}에 보관할 키, 비밀 헤더 값, 정해지지 않은 모델 크기를 입력하고 저장하면 모델마다 확인해요.`;
       case "pl":
-        return `Połączenie na komputerze ${home} ustawia nazwę, adres, protokół, nagłówki i modele tego połączenia. Wpisz klucz, wartości tajnych nagłówków i rozmiary modeli, których ono nie podaje – ${who} zachowa je u siebie – a potem zapisz, aby sprawdzić każdy model.`;
+        return `Połączenie, które ma ${home}, ustawia nazwę, adres, protokół, nagłówki i modele tego połączenia. Wpisz klucz, wartości tajnych nagłówków i rozmiary modeli, których ono nie podaje – ${who} zachowa je u siebie – a potem zapisz, aby sprawdzić każdy model.`;
       case "pt-BR":
-        return `A conexão em ${home} define o nome, o endereço, o protocolo, os cabeçalhos e os modelos desta conexão. Digite a chave, os valores secretos de cabeçalho e qualquer tamanho de modelo que ela omita, que ficam em ${who}, e salve para verificar cada modelo.`;
+        return `A conexão que ${home} tem define o nome, o endereço, o protocolo, os cabeçalhos e os modelos desta conexão. Digite a chave, os valores secretos de cabeçalho e qualquer tamanho de modelo que ela omita, que ${who} guarda, e salve para verificar cada modelo.`;
       case "ru":
-        return `Подключение на ${home} задаёт название, адрес, протокол, заголовки и модели этого подключения. Введите ключ, секретные значения заголовков и размеры моделей, которых в нём нет, чтобы хранить их на ${who}, затем сохраните, чтобы проверить каждую модель.`;
+        return `Подключение, которым пользуется ${home}, задаёт название, адрес, протокол, заголовки и модели этого подключения. Введите ключ, секретные значения заголовков и размеры моделей, которых в нём нет, — их сохранит ${who}, — затем сохраните, чтобы проверить каждую модель.`;
       case "vi":
         return `Kết nối trên ${home} thiết lập tên, địa chỉ, giao thức, tiêu đề (header) và các mô hình của kết nối này. Hãy nhập khóa, giá trị tiêu đề bí mật và kích thước mô hình còn thiếu để lưu trên ${who}, rồi nhấn Lưu để kiểm tra từng mô hình.`;
       case "zh-Hans":
@@ -8790,7 +8790,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `الإرسال عبر HTTP غير المشفّر. يستطيع أي أحد على مسار الشبكة قراءة المفتاح والتعليمات وشيفرة المشروع والردود، أو تغيير الردود التي توجّه العمل على ${who}.`;
       case "cs":
-        return `Odesílat přes nešifrované HTTP. Kdokoli na síťové cestě může číst klíč, prompty, kód projektu a odpovědi, nebo měnit odpovědi, které řídí práci na ${who}.`;
+        return `Odesílat přes nešifrované HTTP. Kdokoli na síťové cestě může číst klíč, prompty, kód projektu a odpovědi, nebo měnit odpovědi, které řídí práci, kterou dělá ${who}.`;
       case "de":
         return `Über unverschlüsseltes HTTP senden. Jeder auf dem Netzwerkweg kann den Schlüssel, Prompts, Projektcode und Antworten lesen oder Antworten ändern, die die Arbeit auf ${who} steuern.`;
       case "es":
@@ -8802,11 +8802,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `암호화되지 않은 HTTP로 보내기. 네트워크 경로에 있는 누구나 키, 프롬프트, 프로젝트 코드, 답을 읽거나 ${who}의 작업을 지시하는 답을 바꿀 수 있어요.`;
       case "pl":
-        return `Wysyłaj przez nieszyfrowany HTTP. Każdy na trasie sieciowej może odczytać klucz, wiadomości, kod projektu i odpowiedzi albo zmienić odpowiedzi, które kierują pracą na komputerze ${who}.`;
+        return `Wysyłaj przez nieszyfrowany HTTP. Każdy na trasie sieciowej może odczytać klucz, wiadomości, kod projektu i odpowiedzi albo zmienić odpowiedzi, które kierują pracą, którą wykonuje ${who}.`;
       case "pt-BR":
-        return `Enviar por HTTP sem criptografia. Qualquer pessoa no caminho da rede pode ler a chave, os prompts, o código do projeto e as respostas, ou alterar respostas que dirigem o trabalho em ${who}.`;
+        return `Enviar por HTTP sem criptografia. Qualquer pessoa no caminho da rede pode ler a chave, os prompts, o código do projeto e as respostas, ou alterar respostas que dirigem o trabalho que ${who} faz.`;
       case "ru":
-        return `Отправлять по незашифрованному HTTP. Любой на сетевом пути сможет прочитать ключ, сообщения, код проекта и ответы или изменить ответы, которые управляют работой на ${who}.`;
+        return `Отправлять по незашифрованному HTTP. Любой на сетевом пути сможет прочитать ключ, сообщения, код проекта и ответы или изменить ответы, которые управляют работой, которую выполняет ${who}.`;
       case "vi":
         return `Gửi qua HTTP không mã hóa. Bất kỳ ai trên đường mạng đều có thể đọc khóa, yêu cầu, mã dự án và phản hồi, hoặc thay đổi phản hồi điều khiển công việc trên ${who}.`;
       case "zh-Hans":
@@ -8896,7 +8896,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `الإرسال عبر HTTP غير المشفّر. يستطيع أي أحد على مسار الشبكة قراءة المفتاح والتعليمات وشيفرة المشروع والردود، أو تغيير الردود التي توجّه العمل على ${who}. على شبكة Wi-Fi مشتركة، قد يجيب خادم خاص آخر باسم مؤسستك.`;
       case "cs":
-        return `Odesílat přes nešifrované HTTP. Kdokoli na síťové cestě může číst klíč, prompty, kód projektu a odpovědi, nebo měnit odpovědi, které řídí práci na ${who}. Ve sdílené síti Wi-Fi může za název vaší organizace odpovědět jiný soukromý server.`;
+        return `Odesílat přes nešifrované HTTP. Kdokoli na síťové cestě může číst klíč, prompty, kód projektu a odpovědi, nebo měnit odpovědi, které řídí práci, kterou dělá ${who}. Ve sdílené síti Wi-Fi může za název vaší organizace odpovědět jiný soukromý server.`;
       case "de":
         return `Über unverschlüsseltes HTTP senden. Jeder auf dem Netzwerkweg kann den Schlüssel, Prompts, Projektcode und Antworten lesen oder Antworten ändern, die die Arbeit auf ${who} steuern. In einem geteilten WLAN kann ein anderer privater Server für den Namen deiner Organisation antworten.`;
       case "es":
@@ -8908,11 +8908,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `암호화되지 않은 HTTP로 보내기. 네트워크 경로에 있는 누구나 키, 프롬프트, 프로젝트 코드, 답을 읽거나 ${who}의 작업을 지시하는 답을 바꿀 수 있어요. 공유 Wi-Fi에서는 다른 사설 서버가 조직의 이름으로 대신 답할 수 있어요.`;
       case "pl":
-        return `Wysyłaj przez nieszyfrowany HTTP. Każdy na trasie sieciowej może odczytać klucz, wiadomości, kod projektu i odpowiedzi albo zmienić odpowiedzi, które kierują pracą na komputerze ${who}. We współdzielonej sieci Wi-Fi inny prywatny serwer może odpowiadać za nazwę twojej organizacji.`;
+        return `Wysyłaj przez nieszyfrowany HTTP. Każdy na trasie sieciowej może odczytać klucz, wiadomości, kod projektu i odpowiedzi albo zmienić odpowiedzi, które kierują pracą, którą wykonuje ${who}. We współdzielonej sieci Wi-Fi inny prywatny serwer może odpowiadać za nazwę twojej organizacji.`;
       case "pt-BR":
-        return `Enviar por HTTP sem criptografia. Qualquer pessoa no caminho da rede pode ler a chave, os prompts, o código do projeto e as respostas, ou alterar respostas que dirigem o trabalho em ${who}. Em um Wi-Fi compartilhado, outro servidor privado pode responder pelo nome da sua organização.`;
+        return `Enviar por HTTP sem criptografia. Qualquer pessoa no caminho da rede pode ler a chave, os prompts, o código do projeto e as respostas, ou alterar respostas que dirigem o trabalho que ${who} faz. Em um Wi-Fi compartilhado, outro servidor privado pode responder pelo nome da sua organização.`;
       case "ru":
-        return `Отправлять по незашифрованному HTTP. Любой на сетевом пути сможет прочитать ключ, сообщения, код проекта и ответы или изменить ответы, которые управляют работой на ${who}. В общей сети Wi-Fi за имя вашей организации может ответить другой частный сервер.`;
+        return `Отправлять по незашифрованному HTTP. Любой на сетевом пути сможет прочитать ключ, сообщения, код проекта и ответы или изменить ответы, которые управляют работой, которую выполняет ${who}. В общей сети Wi-Fi за имя вашей организации может ответить другой частный сервер.`;
       case "vi":
         return `Gửi qua HTTP không mã hóa. Bất kỳ ai trên đường mạng đều có thể đọc khóa, yêu cầu, mã dự án và phản hồi, hoặc thay đổi phản hồi điều khiển công việc trên ${who}. Trên Wi-Fi dùng chung, một máy chủ riêng khác có thể phản hồi thay cho tên miền của tổ chức bạn.`;
       case "zh-Hans":
@@ -8932,7 +8932,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `الإرسال عبر HTTP غير المشفّر. يستطيع أي أحد على مسار الشبكة قراءة المفتاح والتعليمات وشيفرة المشروع والردود، أو تغيير الردود التي توجّه العمل على ${who}. ويشمل ذلك الإنترنت العام؛ لا تستخدم إلا خادمًا ومسار شبكة تثق بهما.`;
       case "cs":
-        return `Odesílat přes nešifrované HTTP. Kdokoli na síťové cestě může číst klíč, prompty, kód projektu a odpovědi, nebo měnit odpovědi, které řídí práci na ${who}. To zahrnuje i veřejný internet; používejte jen server a síťovou cestu, kterým důvěřujete.`;
+        return `Odesílat přes nešifrované HTTP. Kdokoli na síťové cestě může číst klíč, prompty, kód projektu a odpovědi, nebo měnit odpovědi, které řídí práci, kterou dělá ${who}. To zahrnuje i veřejný internet; používejte jen server a síťovou cestu, kterým důvěřujete.`;
       case "de":
         return `Über unverschlüsseltes HTTP senden. Jeder auf dem Netzwerkweg kann den Schlüssel, Prompts, Projektcode und Antworten lesen oder Antworten ändern, die die Arbeit auf ${who} steuern. Das schließt das öffentliche Internet ein; verwende nur einen Server und einen Netzwerkweg, denen du vertraust.`;
       case "es":
@@ -8944,11 +8944,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `암호화되지 않은 HTTP로 보내기. 네트워크 경로에 있는 누구나 키, 프롬프트, 프로젝트 코드, 답을 읽거나 ${who}의 작업을 지시하는 답을 바꿀 수 있어요. 여기에는 공용 인터넷도 포함돼요. 신뢰하는 서버와 네트워크 경로만 쓰세요.`;
       case "pl":
-        return `Wysyłaj przez nieszyfrowany HTTP. Każdy na trasie sieciowej może odczytać klucz, wiadomości, kod projektu i odpowiedzi albo zmienić odpowiedzi, które kierują pracą na komputerze ${who}. Dotyczy to także publicznego internetu; używaj tylko serwera i trasy sieciowej, którym ufasz.`;
+        return `Wysyłaj przez nieszyfrowany HTTP. Każdy na trasie sieciowej może odczytać klucz, wiadomości, kod projektu i odpowiedzi albo zmienić odpowiedzi, które kierują pracą, którą wykonuje ${who}. Dotyczy to także publicznego internetu; używaj tylko serwera i trasy sieciowej, którym ufasz.`;
       case "pt-BR":
-        return `Enviar por HTTP sem criptografia. Qualquer pessoa no caminho da rede pode ler a chave, os prompts, o código do projeto e as respostas, ou alterar respostas que dirigem o trabalho em ${who}. Isso inclui a internet pública; use só um servidor e um caminho de rede em que você confia.`;
+        return `Enviar por HTTP sem criptografia. Qualquer pessoa no caminho da rede pode ler a chave, os prompts, o código do projeto e as respostas, ou alterar respostas que dirigem o trabalho que ${who} faz. Isso inclui a internet pública; use só um servidor e um caminho de rede em que você confia.`;
       case "ru":
-        return `Отправлять по незашифрованному HTTP. Любой на сетевом пути сможет прочитать ключ, сообщения, код проекта и ответы или изменить ответы, которые управляют работой на ${who}. Это касается и публичного интернета; используйте только сервер и сетевой путь, которым доверяете.`;
+        return `Отправлять по незашифрованному HTTP. Любой на сетевом пути сможет прочитать ключ, сообщения, код проекта и ответы или изменить ответы, которые управляют работой, которую выполняет ${who}. Это касается и публичного интернета; используйте только сервер и сетевой путь, которым доверяете.`;
       case "vi":
         return `Gửi qua HTTP không mã hóa. Bất kỳ ai trên đường mạng đều có thể đọc khóa, yêu cầu, mã dự án và phản hồi, hoặc thay đổi phản hồi điều khiển công việc trên ${who}. Điều này bao gồm cả internet công cộng; chỉ dùng máy chủ và đường mạng bạn tin cậy.`;
       case "zh-Hans":
@@ -13876,7 +13876,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `لا تربط إلا خادمًا تثق به. فهو يتلقى مفتاحك وما يرسله Infinitary، وقد يفرض رسومًا على الطلبات، ويمكن لنموذجه أن يوجّه العمل على ${who}. تُحفظ المفاتيح في ملفات خاصة على ${who}، لا في تخزين مشفّر.`;
       case "cs":
-        return `Připojujte jen server, kterému důvěřujete. Dostane váš klíč a vše, co aplikace Infinitary odešle, může si za požadavky účtovat poplatky a jeho model může řídit práci na ${who}. Klíče se ukládají do soukromých souborů na ${who}, ne do šifrovaného úložiště.`;
+        return `Připojujte jen server, kterému důvěřujete. Dostane váš klíč a vše, co aplikace Infinitary odešle, může si za požadavky účtovat poplatky a jeho model může řídit práci, kterou dělá ${who}. Klíče ukládá ${who} do soukromých souborů, ne do šifrovaného úložiště.`;
       case "de":
         return `Verbinde nur einen Server, dem du vertraust. Er erhält deinen Schlüssel und alles, was Infinitary sendet, kann Anfragen in Rechnung stellen, und sein Modell kann die Arbeit auf ${who} steuern. Schlüssel liegen in privaten Dateien auf ${who}, nicht in verschlüsseltem Speicher.`;
       case "es":
@@ -13888,11 +13888,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `신뢰하는 서버만 연결하세요. 서버는 키와 Infinitary가 보내는 내용을 받고, 요청에 요금을 청구할 수 있으며, 서버의 모델이 ${who}에서 하는 작업을 지시할 수 있어요. 키는 암호화된 저장소가 아니라 ${who}의 비공개 파일에 보관돼요.`;
       case "pl":
-        return `Łącz się tylko z serwerem, któremu ufasz. Otrzymuje on twój klucz i to, co wysyła Infinitary, może pobierać opłaty za żądania, a jego model może kierować pracą na komputerze ${who}. Klucze są przechowywane na komputerze ${who} w prywatnych plikach, a nie w szyfrowanym magazynie.`;
+        return `Łącz się tylko z serwerem, któremu ufasz. Otrzymuje on twój klucz i to, co wysyła Infinitary, może pobierać opłaty za żądania, a jego model może kierować pracą, którą wykonuje ${who}. Klucze przechowuje ${who} w prywatnych plikach, a nie w szyfrowanym magazynie.`;
       case "pt-BR":
-        return `Conecte só um servidor em que você confia. Ele recebe sua chave e o que o Infinitary envia, pode cobrar pelas solicitações, e o modelo dele pode dirigir o trabalho em ${who}. As chaves ficam em arquivos privados em ${who}, não em um armazenamento criptografado.`;
+        return `Conecte só um servidor em que você confia. Ele recebe sua chave e o que o Infinitary envia, pode cobrar pelas solicitações, e o modelo dele pode dirigir o trabalho que ${who} faz. As chaves ficam em arquivos privados que ${who} guarda, não em um armazenamento criptografado.`;
       case "ru":
-        return `Подключайте только сервер, которому доверяете. Он получает ваш ключ и всё, что отправляет Infinitary, может брать плату за запросы, а его модель может управлять работой на ${who}. Ключи хранятся в закрытых файлах на ${who}, а не в зашифрованном хранилище.`;
+        return `Подключайте только сервер, которому доверяете. Он получает ваш ключ и всё, что отправляет Infinitary, может брать плату за запросы, а его модель может управлять работой, которую выполняет ${who}. Ключи ${who} хранит в закрытых файлах, а не в зашифрованном хранилище.`;
       case "vi":
         return `Chỉ kết nối với máy chủ bạn tin cậy. Máy chủ sẽ nhận khóa của bạn và nội dung Infinitary gửi đi, có thể tính phí cho yêu cầu, và mô hình của nó có thể điều khiển công việc trên ${who}. Khóa được lưu trong các tệp riêng tư trên ${who}, không nằm trong kho lưu trữ mã hóa.`;
       case "zh-Hans":
@@ -15676,6 +15676,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Made a picture`;
   }
+  function activityMadeAVideo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `صنع مقطع فيديو`;
+      case "cs":
+        return `Vytvořil video`;
+      case "de":
+        return `Video erstellt`;
+      case "es":
+        return `Creó un vídeo`;
+      case "fr":
+        return `A créé une vidéo`;
+      case "ja":
+        return `動画を作成`;
+      case "ko":
+        return `동영상을 만듦`;
+      case "pl":
+        return `Utworzono film`;
+      case "pt-BR":
+        return `Criou um vídeo`;
+      case "ru":
+        return `Создал видео`;
+      case "vi":
+        return `Đã tạo video`;
+      case "zh-Hans":
+        return `生成了视频`;
+      case "zh-Hant":
+        return `生成了影片`;
+      case "en-XA":
+        return `[Ṁáðé á ṽîðéö ~~~~]`;
+      case "ar-XB":
+        return `‮Made a video‬`;
+    }
+    return `Made a video`;
+  }
   function activityMadePicture(input) {
     const path = input.path;
     switch (currentLanguage()) {
@@ -15711,6 +15746,42 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Made a picture: ‬${path}`;
     }
     return `Made a picture: ${path}`;
+  }
+  function activityMadeVideo(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `صنع مقطع فيديو: ${path}`;
+      case "cs":
+        return `Vytvořil video: ${path}`;
+      case "de":
+        return `Video erstellt: ${path}`;
+      case "es":
+        return `Creó un vídeo: ${path}`;
+      case "fr":
+        return `A créé une vidéo : ${path}`;
+      case "ja":
+        return `動画を作成：${path}`;
+      case "ko":
+        return `동영상을 만듦: ${path}`;
+      case "pl":
+        return `Utworzono film: ${path}`;
+      case "pt-BR":
+        return `Criou um vídeo: ${path}`;
+      case "ru":
+        return `Создал видео: ${path}`;
+      case "vi":
+        return `Đã tạo video: ${path}`;
+      case "zh-Hans":
+        return `生成了视频：${path}`;
+      case "zh-Hant":
+        return `生成了影片：${path}`;
+      case "en-XA":
+        return `[Ṁáðé á ṽîðéö: ${path} ~~~~~]`;
+      case "ar-XB":
+        return `‮Made a video: ‬${path}`;
+    }
+    return `Made a video: ${path}`;
   }
   function activitySearchedWebWith(input) {
     const query = input.query;
@@ -24151,9 +24222,9 @@ var PhoneCardCatalog = (function(exports) {
       case "pl":
         return `To zadanie nie ma przeglądarki w tym miejscu: ${place}.`;
       case "pt-BR":
-        return `Esta tarefa não tem navegador em ${place}.`;
+        return `Esta tarefa não tem navegador aberto por ${place}.`;
       case "ru":
-        return `У этой задачи нет браузера на ${place}.`;
+        return `Для этой задачи ${place} не держит браузер.`;
       case "vi":
         return `Tác vụ này không có trình duyệt trên ${place}.`;
       case "zh-Hans":
@@ -41029,6 +41100,720 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `After merging, you need to…`;
   }
+  function cardReviewAdvice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشورة`;
+      case "cs":
+        return `Poradit`;
+      case "de":
+        return `Beraten`;
+      case "es":
+        return `Aconsejar`;
+      case "fr":
+        return `Conseiller`;
+      case "ja":
+        return `助言`;
+      case "ko":
+        return `조언`;
+      case "pl":
+        return `Doradź`;
+      case "pt-BR":
+        return `Aconselhar`;
+      case "ru":
+        return `Посоветовать`;
+      case "vi":
+        return `Tư vấn`;
+      case "zh-Hans":
+        return `征求意见`;
+      case "zh-Hant":
+        return `徵求意見`;
+      case "en-XA":
+        return `[Åðṽîšé ~~]`;
+      case "ar-XB":
+        return `‮Advise‬`;
+    }
+    return `Advise`;
+  }
+  function cardReviewAdviceAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشورة مرة أخرى`;
+      case "cs":
+        return `Poradit znovu`;
+      case "de":
+        return `Erneut beraten`;
+      case "es":
+        return `Aconsejar de nuevo`;
+      case "fr":
+        return `Conseiller à nouveau`;
+      case "ja":
+        return `もう一度助言`;
+      case "ko":
+        return `다시 조언`;
+      case "pl":
+        return `Doradź ponownie`;
+      case "pt-BR":
+        return `Aconselhar de novo`;
+      case "ru":
+        return `Посоветовать ещё раз`;
+      case "vi":
+        return `Tư vấn lại`;
+      case "zh-Hans":
+        return `再次征求意见`;
+      case "zh-Hant":
+        return `再次徵求意見`;
+      case "en-XA":
+        return `[Åðṽîšé áĝáîñ ~~~~]`;
+      case "ar-XB":
+        return `‮Advise again‬`;
+    }
+    return `Advise again`;
+  }
+  function cardReviewAdviceBlock(input) {
+    const model = input.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشورة من ${model}. أُغلقت المراجعة قبل أن تتمكن من الرد عليها.`;
+      case "cs":
+        return `Rada od modelu ${model}. Posouzení se uzavřelo dřív, než na ni mohlo odpovědět.`;
+      case "de":
+        return `Rat von ${model}. Das Review wurde geschlossen, bevor es antworten konnte.`;
+      case "es":
+        return `Consejo de ${model}. La revisión se cerró antes de poder responderlo.`;
+      case "fr":
+        return `Conseil de ${model}. La revue s’est fermée avant de pouvoir y répondre.`;
+      case "ja":
+        return `${model}からの助言。レビューは答える前に終了しました。`;
+      case "ko":
+        return `${model}의 조언. 검토가 답하기 전에 닫혔습니다.`;
+      case "pl":
+        return `Porada od modelu ${model}. Recenzja zamknęła się, zanim mogła na nią odpowiedzieć.`;
+      case "pt-BR":
+        return `Conselho do ${model}. A revisão foi fechada antes de poder responder.`;
+      case "ru":
+        return `Совет от ${model}. Ревью закрылось раньше, чем смогло на него ответить.`;
+      case "vi":
+        return `Tư vấn từ ${model}. Phần rà soát đã đóng trước khi kịp trả lời.`;
+      case "zh-Hans":
+        return `来自 ${model} 的意见。审查在答复之前已关闭。`;
+      case "zh-Hant":
+        return `來自 ${model} 的意見。審查在答覆之前已關閉。`;
+      case "en-XA":
+        return `[Åðṽîçé ƒŕöɱ ${model}. Ţĥé ŕéṽîéŵ çļöšéð ƀéƒöŕé îţ çöûļð áñšŵéŕ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice from ‬${model}‮. The review closed before it could answer.‬`;
+    }
+    return `Advice from ${model}. The review closed before it could answer.`;
+  }
+  function cardReviewAdviceBlocked(input) {
+    const reason = input.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشورة: لم تجرِ، لأن المستشار لم يستطع قراءة البطاقة أو التغيير: ${reason}`;
+      case "cs":
+        return `Rada: neproběhla, protože poradce nemohl přečíst kartu nebo změnu: ${reason}`;
+      case "de":
+        return `Rat: nicht gelaufen, weil der Berater die Karte oder die Änderung nicht lesen konnte: ${reason}`;
+      case "es":
+        return `Consejo: no se hizo, porque el asesor no pudo leer la tarjeta o el cambio: ${reason}`;
+      case "fr":
+        return `Conseil : pas fait, car le conseiller n’a pas pu lire la carte ou le changement : ${reason}`;
+      case "ja":
+        return `助言：未実行。助言役がカードまたは変更を読めませんでした：${reason}`;
+      case "ko":
+        return `조언: 실행 안 됨. 조언자가 카드나 변경을 읽지 못했습니다: ${reason}`;
+      case "pl":
+        return `Porada: nie uruchomiono, bo doradca nie mógł odczytać karty lub zmiany: ${reason}`;
+      case "pt-BR":
+        return `Conselho: não feito, porque o conselheiro não conseguiu ler o cartão ou a mudança: ${reason}`;
+      case "ru":
+        return `Совет: не получен, потому что советник не смог прочитать карточку или изменение: ${reason}`;
+      case "vi":
+        return `Tư vấn: chưa chạy, vì người tư vấn không đọc được thẻ hoặc thay đổi: ${reason}`;
+      case "zh-Hans":
+        return `意见：未进行，因为顾问无法读取卡片或更改：${reason}`;
+      case "zh-Hant":
+        return `意見：未進行，因為顧問無法讀取卡片或變更：${reason}`;
+      case "en-XA":
+        return `[Åðṽîçé: ñöţ ŕûñ, ƀéçáûšé ţĥé áðṽîšöŕ çöûļð ñöţ ŕéáð ţĥé çáŕð öŕ ţĥé çĥáñĝé: ${reason} ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice: not run, because the advisor could not read the card or the change: ‬${reason}`;
+    }
+    return `Advice: not run, because the advisor could not read the card or the change: ${reason}`;
+  }
+  function cardReviewAdviceDone(input) {
+    const correct = input.correct;
+    const findings = input.findings;
+    const model = input.model;
+    const options = input.options;
+    const picks = input.picks;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشورة: انتهت على ${model}. النتائج: ${findings}. الصحيحة: ${correct}. اختيارات مختلفة: ${picks}. خيارات جديدة: ${options}.`;
+      case "cs":
+        return `Rada: hotová na modelu ${model}. Nálezy: ${findings}. Správné: ${correct}. Jiné volby: ${picks}. Nové možnosti: ${options}.`;
+      case "de":
+        return `Rat: fertig auf ${model}. Befunde: ${findings}. Richtig: ${correct}. Andere Wahl: ${picks}. Neue Optionen: ${options}.`;
+      case "es":
+        return `Consejo: hecho con ${model}. Hallazgos: ${findings}. Correctos: ${correct}. Elecciones distintas: ${picks}. Opciones nuevas: ${options}.`;
+      case "fr":
+        return `Conseil : fait sur ${model}. Constats : ${findings}. Exacts : ${correct}. Choix différents : ${picks}. Nouvelles options : ${options}.`;
+      case "ja":
+        return `助言：${model}で完了。指摘：${findings}。正しい：${correct}。別の選択：${picks}。新しい選択肢：${options}。`;
+      case "ko":
+        return `조언: ${model}에서 완료. 발견한 점: ${findings}. 맞음: ${correct}. 다른 선택: ${picks}. 새 선택지: ${options}.`;
+      case "pl":
+        return `Porada: gotowa, model ${model}. Ustalenia: ${findings}. Trafne: ${correct}. Inne wybory: ${picks}. Nowe opcje: ${options}.`;
+      case "pt-BR":
+        return `Conselho: feito no ${model}. Constatações: ${findings}. Corretas: ${correct}. Escolhas diferentes: ${picks}. Opções novas: ${options}.`;
+      case "ru":
+        return `Совет: готов на ${model}. Замечаний: ${findings}. Верных: ${correct}. Другой выбор: ${picks}. Новых вариантов: ${options}.`;
+      case "vi":
+        return `Tư vấn: xong trên ${model}. Phát hiện: ${findings}. Đúng: ${correct}. Lựa chọn khác: ${picks}. Phương án mới: ${options}.`;
+      case "zh-Hans":
+        return `意见：已在 ${model} 上完成。发现：${findings}。正确：${correct}。不同选择：${picks}。新选项：${options}。`;
+      case "zh-Hant":
+        return `意見：已在 ${model} 上完成。發現：${findings}。正確：${correct}。不同選擇：${picks}。新選項：${options}。`;
+      case "en-XA":
+        return `[Åðṽîçé: ðöñé öñ ${model}. Ƒîñðîñĝš: ${findings}. Çöŕŕéçţ: ${correct}. Ðîƒƒéŕéñţ þîçķš: ${picks}. Ñéŵ öþţîöñš: ${options}. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice: done on ‬${model}‮. Findings: ‬${findings}‮. Correct: ‬${correct}‮. Different picks: ‬${picks}‮. New options: ‬${options}‮.‬`;
+    }
+    return `Advice: done on ${model}. Findings: ${findings}. Correct: ${correct}. Different picks: ${picks}. New options: ${options}.`;
+  }
+  function cardReviewAdviceEarlier(input) {
+    const model = input.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشورة: انتهت على ${model}، على إصدار سابق من هذه البطاقة.`;
+      case "cs":
+        return `Rada: hotová na modelu ${model}, pro dřívější verzi této karty.`;
+      case "de":
+        return `Rat: fertig auf ${model}, für eine frühere Fassung dieser Karte.`;
+      case "es":
+        return `Consejo: hecho con ${model}, sobre una versión anterior de esta tarjeta.`;
+      case "fr":
+        return `Conseil : fait sur ${model}, sur une version antérieure de cette carte.`;
+      case "ja":
+        return `助言：${model}で完了（このカードの以前の版に対して）。`;
+      case "ko":
+        return `조언: ${model}에서 완료, 이 카드의 이전 버전에 대해.`;
+      case "pl":
+        return `Porada: gotowa, model ${model}, dla wcześniejszej wersji tej karty.`;
+      case "pt-BR":
+        return `Conselho: feito no ${model}, sobre uma versão anterior deste cartão.`;
+      case "ru":
+        return `Совет: готов на ${model}, для более ранней версии этой карточки.`;
+      case "vi":
+        return `Tư vấn: xong trên ${model}, cho một phiên bản trước của thẻ này.`;
+      case "zh-Hans":
+        return `意见：已在 ${model} 上完成，针对此卡片的较早版本。`;
+      case "zh-Hant":
+        return `意見：已在 ${model} 上完成，針對此卡片的較早版本。`;
+      case "en-XA":
+        return `[Åðṽîçé: ðöñé öñ ${model}, öñ áñ éáŕļîéŕ ṽéŕšîöñ öƒ ţĥîš çáŕð. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice: done on ‬${model}‮, on an earlier version of this card.‬`;
+    }
+    return `Advice: done on ${model}, on an earlier version of this card.`;
+  }
+  function cardReviewAdviceFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشورة: لم تجرِ، لأن التطبيق لم يستطع بدءها.`;
+      case "cs":
+        return `Rada: neproběhla, protože ji aplikace nemohla spustit.`;
+      case "de":
+        return `Rat: nicht gelaufen, weil die App ihn nicht starten konnte.`;
+      case "es":
+        return `Consejo: no se hizo, porque la app no pudo iniciarlo.`;
+      case "fr":
+        return `Conseil : pas fait, car l’app n’a pas pu le démarrer.`;
+      case "ja":
+        return `助言：未実行。アプリが開始できませんでした。`;
+      case "ko":
+        return `조언: 실행 안 됨. 앱이 시작하지 못했습니다.`;
+      case "pl":
+        return `Porada: nie uruchomiono, bo aplikacja nie mogła jej rozpocząć.`;
+      case "pt-BR":
+        return `Conselho: não feito, porque o app não conseguiu iniciá-lo.`;
+      case "ru":
+        return `Совет: не получен, потому что приложение не смогло его запустить.`;
+      case "vi":
+        return `Tư vấn: chưa chạy, vì ứng dụng không khởi động được.`;
+      case "zh-Hans":
+        return `意见：未进行，因为应用无法启动它。`;
+      case "zh-Hant":
+        return `意見：未進行，因為應用程式無法啟動它。`;
+      case "en-XA":
+        return `[Åðṽîçé: ñöţ ŕûñ, ƀéçáûšé ţĥé áþþ çöûļð ñöţ šţáŕţ îţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice: not run, because the app could not start it.‬`;
+    }
+    return `Advice: not run, because the app could not start it.`;
+  }
+  function cardReviewAdviceFindingNo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النتيجة غير صحيحة.`;
+      case "cs":
+        return `Nález není správný.`;
+      case "de":
+        return `Der Befund stimmt nicht.`;
+      case "es":
+        return `El hallazgo no es correcto.`;
+      case "fr":
+        return `Le constat n’est pas exact.`;
+      case "ja":
+        return `この指摘は正しくありません。`;
+      case "ko":
+        return `발견한 점이 맞지 않습니다.`;
+      case "pl":
+        return `Ustalenie nie jest trafne.`;
+      case "pt-BR":
+        return `A constatação não está correta.`;
+      case "ru":
+        return `Замечание неверно.`;
+      case "vi":
+        return `Phát hiện này không đúng.`;
+      case "zh-Hans":
+        return `这项发现不正确。`;
+      case "zh-Hant":
+        return `這項發現不正確。`;
+      case "en-XA":
+        return `[Ţĥé ƒîñðîñĝ îš ñöţ çöŕŕéçţ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The finding is not correct.‬`;
+    }
+    return `The finding is not correct.`;
+  }
+  function cardReviewAdviceFindingPartly() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النتيجة صحيحة جزئيًا.`;
+      case "cs":
+        return `Nález je správný jen zčásti.`;
+      case "de":
+        return `Der Befund stimmt teilweise.`;
+      case "es":
+        return `El hallazgo es correcto en parte.`;
+      case "fr":
+        return `Le constat est exact en partie.`;
+      case "ja":
+        return `この指摘は一部だけ正しいです。`;
+      case "ko":
+        return `발견한 점이 일부만 맞습니다.`;
+      case "pl":
+        return `Ustalenie jest częściowo trafne.`;
+      case "pt-BR":
+        return `A constatação está correta em parte.`;
+      case "ru":
+        return `Замечание верно частично.`;
+      case "vi":
+        return `Phát hiện này đúng một phần.`;
+      case "zh-Hans":
+        return `这项发现部分正确。`;
+      case "zh-Hant":
+        return `這項發現部分正確。`;
+      case "en-XA":
+        return `[Ţĥé ƒîñðîñĝ îš þáŕţļý çöŕŕéçţ. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The finding is partly correct.‬`;
+    }
+    return `The finding is partly correct.`;
+  }
+  function cardReviewAdviceFindingYes() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النتيجة صحيحة.`;
+      case "cs":
+        return `Nález je správný.`;
+      case "de":
+        return `Der Befund stimmt.`;
+      case "es":
+        return `El hallazgo es correcto.`;
+      case "fr":
+        return `Le constat est exact.`;
+      case "ja":
+        return `この指摘は正しいです。`;
+      case "ko":
+        return `발견한 점이 맞습니다.`;
+      case "pl":
+        return `Ustalenie jest trafne.`;
+      case "pt-BR":
+        return `A constatação está correta.`;
+      case "ru":
+        return `Замечание верно.`;
+      case "vi":
+        return `Phát hiện này đúng.`;
+      case "zh-Hans":
+        return `这项发现正确。`;
+      case "zh-Hant":
+        return `這項發現正確。`;
+      case "en-XA":
+        return `[Ţĥé ƒîñðîñĝ îš çöŕŕéçţ. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The finding is correct.‬`;
+    }
+    return `The finding is correct.`;
+  }
+  function cardReviewAdviceNewOption(input) {
+    const option = input.option;
+    switch (currentLanguage()) {
+      case "ar":
+        return `خيار جديد: ${option}.`;
+      case "cs":
+        return `Nová možnost: ${option}.`;
+      case "de":
+        return `Neue Option: ${option}.`;
+      case "es":
+        return `Opción nueva: ${option}.`;
+      case "fr":
+        return `Nouvelle option : ${option}.`;
+      case "ja":
+        return `新しい選択肢：${option}。`;
+      case "ko":
+        return `새 선택지: ${option}.`;
+      case "pl":
+        return `Nowa opcja: ${option}.`;
+      case "pt-BR":
+        return `Opção nova: ${option}.`;
+      case "ru":
+        return `Новый вариант: ${option}.`;
+      case "vi":
+        return `Phương án mới: ${option}.`;
+      case "zh-Hans":
+        return `新选项：${option}。`;
+      case "zh-Hant":
+        return `新選項：${option}。`;
+      case "en-XA":
+        return `[Ñéŵ öþţîöñ: ${option}. ~~~~~]`;
+      case "ar-XB":
+        return `‮New option: ‬${option}‮.‬`;
+    }
+    return `New option: ${option}.`;
+  }
+  function cardReviewAdviceNoModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشورة: لم تجرِ، لأنه لا يوجد نموذج يمكنه تولّيها الآن.`;
+      case "cs":
+        return `Rada: neproběhla, protože ji teď nemůže převzít žádný model.`;
+      case "de":
+        return `Rat: nicht gelaufen, weil gerade kein Modell ihn übernehmen kann.`;
+      case "es":
+        return `Consejo: no se hizo, porque ningún modelo puede encargarse ahora.`;
+      case "fr":
+        return `Conseil : pas fait, car aucun modèle ne peut le prendre maintenant.`;
+      case "ja":
+        return `助言：未実行。今は引き受けられるモデルがありません。`;
+      case "ko":
+        return `조언: 실행 안 됨. 지금 맡을 수 있는 모델이 없습니다.`;
+      case "pl":
+        return `Porada: nie uruchomiono, bo żaden model nie może jej teraz przyjąć.`;
+      case "pt-BR":
+        return `Conselho: não feito, porque nenhum modelo pode assumi-lo agora.`;
+      case "ru":
+        return `Совет: не получен, потому что сейчас ни одна модель не может его взять.`;
+      case "vi":
+        return `Tư vấn: chưa chạy, vì hiện không mô hình nào nhận được.`;
+      case "zh-Hans":
+        return `意见：未进行，因为现在没有模型能接手。`;
+      case "zh-Hant":
+        return `意見：未進行，因為現在沒有模型能接手。`;
+      case "en-XA":
+        return `[Åðṽîçé: ñöţ ŕûñ, ƀéçáûšé ñö ɱöðéļ çáñ ţáķé îţ ñöŵ. ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice: not run, because no model can take it now.‬`;
+    }
+    return `Advice: not run, because no model can take it now.`;
+  }
+  function cardReviewAdvicePick(input) {
+    const option = input.option;
+    switch (currentLanguage()) {
+      case "ar":
+        return `كان سيختار: ${option}.`;
+      case "cs":
+        return `Zvolil by: ${option}.`;
+      case "de":
+        return `Die Wahl wäre: ${option}.`;
+      case "es":
+        return `Elegiría: ${option}.`;
+      case "fr":
+        return `Son choix serait : ${option}.`;
+      case "ja":
+        return `選ぶなら：${option}。`;
+      case "ko":
+        return `고른다면: ${option}.`;
+      case "pl":
+        return `Wybór doradcy: ${option}.`;
+      case "pt-BR":
+        return `A escolha seria: ${option}.`;
+      case "ru":
+        return `Выбор советника: ${option}.`;
+      case "vi":
+        return `Sẽ chọn: ${option}.`;
+      case "zh-Hans":
+        return `它会选择：${option}。`;
+      case "zh-Hant":
+        return `它會選擇：${option}。`;
+      case "en-XA":
+        return `[Îţ ŵöûļð þîçķ: ${option}. ~~~~~~]`;
+      case "ar-XB":
+        return `‮It would pick: ‬${option}‮.‬`;
+    }
+    return `It would pick: ${option}.`;
+  }
+  function cardReviewAdvicePickedMiss(input) {
+    const model = input.model;
+    const reason = input.reason;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشورة: لم تجرِ على ${model}. ${reason}.`;
+      case "cs":
+        return `Rada: neproběhla na modelu ${model}. ${reason}.`;
+      case "de":
+        return `Rat: nicht auf ${model} gelaufen. ${reason}.`;
+      case "es":
+        return `Consejo: no se hizo con ${model}. ${reason}.`;
+      case "fr":
+        return `Conseil : non lancé sur ${model}. ${reason}.`;
+      case "ja":
+        return `助言：${model}では実行していません。${reason}。`;
+      case "ko":
+        return `조언: ${model}에서 진행하지 않았습니다. ${reason}.`;
+      case "pl":
+        return `Porada: nie uruchomiono na modelu ${model}. ${reason}.`;
+      case "pt-BR":
+        return `Conselho: não rodou no ${model}. ${reason}.`;
+      case "ru":
+        return `Совет: не запускался на ${model}. ${reason}.`;
+      case "vi":
+        return `Tư vấn: chưa chạy trên ${model}. ${reason}.`;
+      case "zh-Hans":
+        return `意见：未在 ${model} 上进行。${reason}。`;
+      case "zh-Hant":
+        return `意見：未在 ${model} 上進行。${reason}。`;
+      case "en-XA":
+        return `[Åðṽîçé: ñöţ ŕûñ öñ ${model}. ${reason}. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice: not run on ‬${model}‮. ‬${reason}‮.‬`;
+    }
+    return `Advice: not run on ${model}. ${reason}.`;
+  }
+  function cardReviewAdviceRunning(input) {
+    const model = input.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشورة: تجري على ${model}.`;
+      case "cs":
+        return `Rada: běží na modelu ${model}.`;
+      case "de":
+        return `Rat: läuft auf ${model}.`;
+      case "es":
+        return `Consejo: en curso con ${model}.`;
+      case "fr":
+        return `Conseil : en cours sur ${model}.`;
+      case "ja":
+        return `助言：${model}で実行中。`;
+      case "ko":
+        return `조언: ${model}에서 진행 중.`;
+      case "pl":
+        return `Porada: trwa, model ${model}.`;
+      case "pt-BR":
+        return `Conselho: em andamento no ${model}.`;
+      case "ru":
+        return `Совет: идёт на ${model}.`;
+      case "vi":
+        return `Tư vấn: đang chạy trên ${model}.`;
+      case "zh-Hans":
+        return `意见：正在 ${model} 上进行。`;
+      case "zh-Hant":
+        return `意見：正在 ${model} 上進行。`;
+      case "en-XA":
+        return `[Åðṽîçé: ŕûññîñĝ öñ ${model}. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice: running on ‬${model}‮.‬`;
+    }
+    return `Advice: running on ${model}.`;
+  }
+  function cardReviewAdviceStarted() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأت المشورة. تعود هذه البطاقة حين تصل المشورة.`;
+      case "cs":
+        return `Rada spuštěna. Tato karta se vrátí, až bude rada hotová.`;
+      case "de":
+        return `Beratung gestartet. Diese Karte kommt zurück, sobald der Rat da ist.`;
+      case "es":
+        return `Consejo iniciado. Esta tarjeta vuelve cuando llegue el consejo.`;
+      case "fr":
+        return `Conseil lancé. Cette carte revient quand le conseil est là.`;
+      case "ja":
+        return `助言を開始しました。助言が届くとこのカードが戻ります。`;
+      case "ko":
+        return `조언을 시작했습니다. 조언이 도착하면 이 카드가 돌아옵니다.`;
+      case "pl":
+        return `Porada uruchomiona. Ta karta wróci, gdy porada będzie gotowa.`;
+      case "pt-BR":
+        return `Conselho iniciado. Este cartão volta quando o conselho chegar.`;
+      case "ru":
+        return `Совет запрошен. Эта карточка вернётся, когда совет будет готов.`;
+      case "vi":
+        return `Đã bắt đầu tư vấn. Thẻ này quay lại khi có kết quả tư vấn.`;
+      case "zh-Hans":
+        return `已开始征求意见。意见出来后，这张卡片会回来。`;
+      case "zh-Hant":
+        return `已開始徵求意見。意見出來後，這張卡片會回來。`;
+      case "en-XA":
+        return `[Åðṽîçé šţáŕţéð. Ţĥîš çáŕð çöɱéš ƀáçķ ŵĥéñ ţĥé áðṽîçé îš îñ. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice started. This card comes back when the advice is in.‬`;
+    }
+    return `Advice started. This card comes back when the advice is in.`;
+  }
+  function cardReviewAdviceStartedWords(input) {
+    const words = input.words;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأت المشورة، مع كلماتك: ${words}. تعود هذه البطاقة حين تصل المشورة.`;
+      case "cs":
+        return `Rada spuštěna s vašimi slovy: ${words}. Tato karta se vrátí, až bude rada hotová.`;
+      case "de":
+        return `Beratung gestartet, mit deinen Worten: ${words}. Diese Karte kommt zurück, sobald der Rat da ist.`;
+      case "es":
+        return `Consejo iniciado, con tus palabras: ${words}. Esta tarjeta vuelve cuando llegue el consejo.`;
+      case "fr":
+        return `Conseil lancé, avec vos mots : ${words}. Cette carte revient quand le conseil est là.`;
+      case "ja":
+        return `助言を開始しました（あなたの言葉：${words}）。助言が届くとこのカードが戻ります。`;
+      case "ko":
+        return `조언을 시작했습니다. 함께 보낸 말: ${words}. 조언이 도착하면 이 카드가 돌아옵니다.`;
+      case "pl":
+        return `Porada uruchomiona, z twoimi słowami: ${words}. Ta karta wróci, gdy porada będzie gotowa.`;
+      case "pt-BR":
+        return `Conselho iniciado, com suas palavras: ${words}. Este cartão volta quando o conselho chegar.`;
+      case "ru":
+        return `Совет запрошен, с вашими словами: ${words}. Эта карточка вернётся, когда совет будет готов.`;
+      case "vi":
+        return `Đã bắt đầu tư vấn, kèm lời của bạn: ${words}. Thẻ này quay lại khi có kết quả tư vấn.`;
+      case "zh-Hans":
+        return `已开始征求意见，附上你的话：${words}。意见出来后，这张卡片会回来。`;
+      case "zh-Hant":
+        return `已開始徵求意見，附上你的話：${words}。意見出來後，這張卡片會回來。`;
+      case "en-XA":
+        return `[Åðṽîçé šţáŕţéð, ŵîţĥ ýöûŕ ŵöŕðš: ${words}. Ţĥîš çáŕð çöɱéš ƀáçķ ŵĥéñ ţĥé áðṽîçé îš îñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice started, with your words: ‬${words}‮. This card comes back when the advice is in.‬`;
+    }
+    return `Advice started, with your words: ${words}. This card comes back when the advice is in.`;
+  }
+  function cardReviewAdviceStarting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشورة: تبدأ.`;
+      case "cs":
+        return `Rada: spouští se.`;
+      case "de":
+        return `Rat: startet.`;
+      case "es":
+        return `Consejo: iniciando.`;
+      case "fr":
+        return `Conseil : démarrage.`;
+      case "ja":
+        return `助言：開始しています。`;
+      case "ko":
+        return `조언: 시작하는 중.`;
+      case "pl":
+        return `Porada: uruchamianie.`;
+      case "pt-BR":
+        return `Conselho: iniciando.`;
+      case "ru":
+        return `Совет: запускается.`;
+      case "vi":
+        return `Tư vấn: đang bắt đầu.`;
+      case "zh-Hans":
+        return `意见：正在开始。`;
+      case "zh-Hant":
+        return `意見：正在開始。`;
+      case "en-XA":
+        return `[Åðṽîçé: šţáŕţîñĝ. ~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice: starting.‬`;
+    }
+    return `Advice: starting.`;
+  }
+  function cardReviewAdviceStopped() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشورة: لم تجرِ، لأنها توقفت قبل أن تقدّم تقريرها.`;
+      case "cs":
+        return `Rada: neproběhla, protože se zastavila dřív, než podala hlášení.`;
+      case "de":
+        return `Rat: nicht gelaufen, weil die Beratung vor ihrem Bericht anhielt.`;
+      case "es":
+        return `Consejo: no se hizo, porque se detuvo antes de informar.`;
+      case "fr":
+        return `Conseil : pas fait, car il s’est arrêté avant son rapport.`;
+      case "ja":
+        return `助言：未実行。報告の前に止まりました。`;
+      case "ko":
+        return `조언: 실행 안 됨. 보고 전에 멈췄습니다.`;
+      case "pl":
+        return `Porada: nie uruchomiono, bo zatrzymała się przed złożeniem raportu.`;
+      case "pt-BR":
+        return `Conselho: não feito, porque parou antes de relatar.`;
+      case "ru":
+        return `Совет: не получен, потому что работа остановилась до отчёта.`;
+      case "vi":
+        return `Tư vấn: chưa chạy, vì nó đã dừng trước khi báo cáo.`;
+      case "zh-Hans":
+        return `意见：未进行，因为它在报告前停止了。`;
+      case "zh-Hant":
+        return `意見：未進行，因為它在報告前停止了。`;
+      case "en-XA":
+        return `[Åðṽîçé: ñöţ ŕûñ, ƀéçáûšé îţ šţöþþéð ƀéƒöŕé îţ ŕéþöŕţéð. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice: not run, because it stopped before it reported.‬`;
+    }
+    return `Advice: not run, because it stopped before it reported.`;
+  }
+  function cardReviewAdviceWriteIn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لاختيار خيار جديد، اكتبه كإجابتك أو رُدّ على هذه البطاقة.`;
+      case "cs":
+        return `Chcete-li zvolit novou možnost, napište ji jako svou odpověď nebo odpovězte na této kartě.`;
+      case "de":
+        return `Um eine neue Option zu wählen, schreib sie als deine Antwort oder antworte auf dieser Karte.`;
+      case "es":
+        return `Para elegir una opción nueva, escríbela como tu respuesta o responde en esta tarjeta.`;
+      case "fr":
+        return `Pour choisir une nouvelle option, écrivez-la comme réponse ou répondez sur cette carte.`;
+      case "ja":
+        return `新しい選択肢を選ぶには、回答として書き込むか、このカードに返信してください。`;
+      case "ko":
+        return `새 선택지를 고르려면 답으로 직접 적거나 이 카드에 답장하세요.`;
+      case "pl":
+        return `Aby wybrać nową opcję, wpisz ją jako odpowiedź lub odpowiedz na tej karcie.`;
+      case "pt-BR":
+        return `Para escolher uma opção nova, escreva-a como sua resposta ou responda neste cartão.`;
+      case "ru":
+        return `Чтобы выбрать новый вариант, впишите его как свой ответ или ответьте на этой карточке.`;
+      case "vi":
+        return `Để chọn một phương án mới, hãy viết nó làm câu trả lời hoặc trả lời trên thẻ này.`;
+      case "zh-Hans":
+        return `要选择新选项，请把它写成你的回答，或在这张卡片上回复。`;
+      case "zh-Hant":
+        return `要選擇新選項，請把它寫成你的回答，或在這張卡片上回覆。`;
+      case "en-XA":
+        return `[Ţö çĥööšé á ñéŵ öþţîöñ, ŵŕîţé îţ îñ áš ýöûŕ áñšŵéŕ öŕ ŕéþļý öñ ţĥîš çáŕð. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To choose a new option, write it in as your answer or reply on this card.‬`;
+    }
+    return `To choose a new option, write it in as your answer or reply on this card.`;
+  }
   function cardReviewFinding() {
     switch (currentLanguage()) {
       case "ar":
@@ -41455,6 +42240,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Planned this‬`;
     }
     return `Planned this`;
+  }
+  function cardReviewModelReviewed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `راجع هذا`;
+      case "cs":
+        return `Posoudil toto`;
+      case "de":
+        return `Hat das geprüft`;
+      case "es":
+        return `Revisó esto`;
+      case "fr":
+        return `A relu ceci`;
+      case "ja":
+        return `これをレビュー`;
+      case "ko":
+        return `이것을 검토함`;
+      case "pl":
+        return `Zrecenzował to`;
+      case "pt-BR":
+        return `Revisou isto`;
+      case "ru":
+        return `Проверила это`;
+      case "vi":
+        return `Đã rà soát việc này`;
+      case "zh-Hans":
+        return `审查了这个`;
+      case "zh-Hant":
+        return `審查了這個`;
+      case "en-XA":
+        return `[Ŕéṽîéŵéð ţĥîš ~~~~~]`;
+      case "ar-XB":
+        return `‮Reviewed this‬`;
+    }
+    return `Reviewed this`;
   }
   function cardReviewModelStarted(input) {
     const model = input.model;
@@ -45673,6 +46493,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Key or token‬`;
     }
     return `Key or token`;
+  }
+  function cardShareKindNamed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `كلمة مرور أو مفتاح محتمل`;
+      case "cs":
+        return `Možné heslo nebo klíč`;
+      case "de":
+        return `Mögliches Passwort oder Schlüssel`;
+      case "es":
+        return `Posible contraseña o clave`;
+      case "fr":
+        return `Mot de passe ou clé possible`;
+      case "ja":
+        return `パスワードまたはキーの可能性`;
+      case "ko":
+        return `비밀번호 또는 키일 수 있음`;
+      case "pl":
+        return `Możliwe hasło lub klucz`;
+      case "pt-BR":
+        return `Possível senha ou chave`;
+      case "ru":
+        return `Возможно, пароль или ключ`;
+      case "vi":
+        return `Có thể là mật khẩu hoặc khóa`;
+      case "zh-Hans":
+        return `可能是密码或密钥`;
+      case "zh-Hant":
+        return `可能是密碼或金鑰`;
+      case "en-XA":
+        return `[Þöššîƀļé þáššŵöŕð öŕ ķéý ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Possible password or key‬`;
+    }
+    return `Possible password or key`;
   }
   function cardShareKindPath() {
     switch (currentLanguage()) {
@@ -53765,37 +54620,37 @@ var PhoneCardCatalog = (function(exports) {
   function commandCardsReviewModelWords() {
     switch (currentLanguage()) {
       case "ar":
-        return `نموذج، انتقاد، مراجعة، بعناية، اختيار، مستوى، قائمة`;
+        return `نموذج، انتقاد، مشورة، مراجعة، بعناية، اختيار، مستوى، قائمة`;
       case "cs":
-        return `model, kritika, kontrola, pečlivě, vybrat, úroveň, nabídka`;
+        return `model, kritika, poradit, kontrola, pečlivě, vybrat, úroveň, nabídka`;
       case "de":
-        return `Modell, Kritik, Prüfung, sorgfältig, wählen, Stufe, Menü`;
+        return `Modell, Kritik, beraten, Prüfung, sorgfältig, wählen, Stufe, Menü`;
       case "es":
-        return `modelo, criticar, revisar, con cuidado, elegir, nivel, menú`;
+        return `modelo, criticar, aconsejar, revisar, con cuidado, elegir, nivel, menú`;
       case "fr":
-        return `modèle, critiquer, relire, attentivement, choisir, niveau, menu`;
+        return `modèle, critiquer, conseiller, relire, attentivement, choisir, niveau, menu`;
       case "ja":
-        return `モデル, 批評, レビュー, 慎重, 選ぶ, レベル, メニュー`;
+        return `モデル, 批評, 助言, レビュー, 慎重, 選ぶ, レベル, メニュー`;
       case "ko":
-        return `모델, 비평, 검토, 신중히, 선택, 수준, 메뉴`;
+        return `모델, 비평, 조언, 검토, 신중히, 선택, 수준, 메뉴`;
       case "pl":
-        return `model, krytyka, przegląd, starannie, wybierz, poziom, menu`;
+        return `model, krytyka, doradź, przegląd, starannie, wybierz, poziom, menu`;
       case "pt-BR":
-        return `modelo, criticar, revisar, com cuidado, escolher, nível, menu`;
+        return `modelo, criticar, aconselhar, revisar, com cuidado, escolher, nível, menu`;
       case "ru":
-        return `модель, критика, проверка, тщательно, выбрать, уровень, меню`;
+        return `модель, критика, совет, проверка, тщательно, выбрать, уровень, меню`;
       case "vi":
-        return `mô hình, phản biện, xem xét, kỹ, chọn, mức, menu`;
+        return `mô hình, phản biện, tư vấn, xem xét, kỹ, chọn, mức, menu`;
       case "zh-Hans":
-        return `模型, 评审, 审查, 仔细, 选择, 级别, 菜单`;
+        return `模型, 评审, 意见, 审查, 仔细, 选择, 级别, 菜单`;
       case "zh-Hant":
-        return `模型, 評審, 審查, 仔細, 選擇, 級別, 選單`;
+        return `模型, 評審, 意見, 審查, 仔細, 選擇, 級別, 選單`;
       case "en-XA":
-        return `[ɱöðéļ, çŕîţîǫûé, ŕéṽîéŵ, çáŕéƒûļļý, çĥööšé, þîçķ, ļéṽéļ, ðŕöþðöŵñ ~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[ɱöðéļ, çŕîţîǫûé, áðṽîšé, ŕéṽîéŵ, çáŕéƒûļļý, çĥööšé, þîçķ, ļéṽéļ, ðŕöþðöŵñ ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮model, critique, review, carefully, choose, pick, level, dropdown‬`;
+        return `‮model, critique, advise, review, carefully, choose, pick, level, dropdown‬`;
     }
-    return `model, critique, review, carefully, choose, pick, level, dropdown`;
+    return `model, critique, advise, review, carefully, choose, pick, level, dropdown`;
   }
   function commandCardsSelectWords() {
     switch (currentLanguage()) {
@@ -58039,6 +58894,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Your first mate stopped without saying why and has not started again. Start it here to start it again.`;
   }
+  function commandNoticeWindowHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أوقف شيء ما على هذا الكمبيوتر Infinitary مرات كثيرة خلال ساعة، لذلك بقي متوقفًا. اكتشف ما يوقفه، ثم ابدأه هنا ليبدأ من جديد.`;
+      case "cs":
+        return `Něco na tomto počítači zastavilo Infinitary během hodiny příliš často, proto aplikace zůstává zastavená. Zjistěte, co ji zastavuje, a pak ji tady znovu spusťte.`;
+      case "de":
+        return `Etwas auf diesem Computer hat Infinitary innerhalb einer Stunde zu oft gestoppt, daher bleibt es gestoppt. Finde heraus, was es stoppt, und starte es dann hier wieder.`;
+      case "es":
+        return `Algo en esta computadora detuvo Infinitary demasiadas veces en una hora, así que sigue detenido. Averigua qué lo detiene y luego inícialo aquí para volver a iniciarlo.`;
+      case "fr":
+        return `Quelque chose sur cet ordinateur a arrêté Infinitary trop souvent en une heure, il reste donc arrêté. Trouvez ce qui l’arrête, puis démarrez-le ici pour le redémarrer.`;
+      case "ja":
+        return `このコンピュータの何かが 1 時間以内に Infinitary を何度も停止させたため、停止したままになっています。原因を確かめてから、ここで開始してください。`;
+      case "ko":
+        return `이 컴퓨터의 무언가가 한 시간 안에 Infinitary를 너무 자주 멈춰서 멈춘 상태로 두었어요. 무엇이 멈추는지 찾은 다음 여기서 다시 시작하세요.`;
+      case "pl":
+        return `Coś na tym komputerze zatrzymywało Infinitary zbyt często w ciągu godziny, dlatego aplikacja pozostaje zatrzymana. Ustal, co ją zatrzymuje, a potem uruchom ją tutaj ponownie.`;
+      case "pt-BR":
+        return `Algo neste computador parou o Infinitary vezes demais em uma hora, então ele continua parado. Descubra o que o para e depois inicie-o aqui para iniciá-lo de novo.`;
+      case "ru":
+        return `Что-то на этом компьютере слишком часто останавливало Infinitary в течение часа, поэтому приложение остаётся остановленным. Выясните, что его останавливает, а затем запустите его здесь снова.`;
+      case "vi":
+        return `Có gì đó trên máy tính này đã dừng Infinitary quá nhiều lần trong một giờ, nên Infinitary vẫn dừng. Hãy tìm nguyên nhân, rồi khởi chạy tại đây để bắt đầu lại.`;
+      case "zh-Hans":
+        return `这台电脑上有程序在一小时内过于频繁地停止 Infinitary，因此它保持停止。请找出是什么停止了它，然后在这里重新开始。`;
+      case "zh-Hant":
+        return `這台電腦上有程式在一小時內過於頻繁地停止 Infinitary，因此它保持停止。請找出是什麼停止了它，然後在這裡重新開始。`;
+      case "en-XA":
+        return `[Šöɱéţĥîñĝ öñ ţĥîš çöɱþûţéŕ šţöþþéð Îñƒîñîţáŕý ţöö öƒţéñ ŵîţĥîñ áñ ĥöûŕ, šö îţ šţáýš šţöþþéð. Ƒîñð ŵĥáţ šţöþš îţ, ţĥéñ šţáŕţ îţ ĥéŕé ţö šţáŕţ îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Something on this computer stopped Infinitary too often within an hour, so it stays stopped. Find what stops it, then start it here to start it again.‬`;
+    }
+    return `Something on this computer stopped Infinitary too often within an hour, so it stays stopped. Find what stops it, then start it here to start it again.`;
+  }
   function commandNoticeWindowNotAnswering() {
     switch (currentLanguage()) {
       case "ar":
@@ -60174,6 +61064,78 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `pane, panel, up`;
   }
+  function commandRunUnasked(input) {
+    const signal = input.signal;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف Infinitary بعد ${signal}، وهي إشارة إيقاف لم يُسجَّل طلب لها. سيبدأ من جديد تلقائيًا ما لم يوقفه هذا الكمبيوتر، كما عند تسجيل الخروج.`;
+      case "cs":
+        return `Infinitary se zastavila po ${signal}, signálu k zastavení, o který nebyla požádána. Sama se znovu spustí, pokud ji nezastavil tento počítač, například při odhlášení.`;
+      case "de":
+        return `Infinitary hat nach ${signal} gestoppt, einem Stoppsignal ohne Aufforderung. Es startet von selbst wieder, außer dieser Computer hat es gestoppt, etwa bei einer Abmeldung.`;
+      case "es":
+        return `Infinitary se detuvo tras ${signal}, una señal de detención que nadie pidió. Se vuelve a iniciar solo, salvo que lo haya detenido esta computadora, como al cerrar sesión.`;
+      case "fr":
+        return `Infinitary s’est arrêté après ${signal}, un signal d’arrêt que personne n’a demandé. Il redémarre de lui-même, sauf si cet ordinateur l’a arrêté, comme à la fermeture de session.`;
+      case "ja":
+        return `Infinitary は、依頼の記録がない停止シグナル ${signal} で停止しました。ログアウトなどでこのコンピュータが停止させた場合を除き、自動的にもう一度開始します。`;
+      case "ko":
+        return `Infinitary가 요청 기록이 없는 중지 신호 ${signal}을(를) 받고 멈췄어요. 로그아웃처럼 이 컴퓨터가 멈춘 경우가 아니면 스스로 다시 시작해요.`;
+      case "pl":
+        return `Aplikacja Infinitary zatrzymała się po ${signal}, sygnale zatrzymania, o który nikt nie prosił. Uruchomi się ponownie sama, chyba że zatrzymał ją ten komputer, na przykład przy wylogowaniu.`;
+      case "pt-BR":
+        return `O Infinitary parou após ${signal}, um sinal de parada que ninguém pediu. Ele inicia de novo sozinho, a menos que este computador o tenha parado, como ao encerrar a sessão.`;
+      case "ru":
+        return `Infinitary остановлен по ${signal}, сигналу остановки, которого никто не запрашивал. Приложение запустится снова само, если только его не остановил этот компьютер, например при выходе из системы.`;
+      case "vi":
+        return `Infinitary đã dừng sau ${signal}, một tín hiệu dừng không có yêu cầu nào. Infinitary sẽ tự khởi chạy lại, trừ khi chính máy tính này đã dừng nó, chẳng hạn khi đăng xuất.`;
+      case "zh-Hans":
+        return `Infinitary 收到没有请求记录的停止信号 ${signal} 后停止。它会自行重新开始，除非是这台电脑停止了它，例如注销时。`;
+      case "zh-Hant":
+        return `Infinitary 收到沒有要求記錄的停止訊號 ${signal} 後停止。它會自行重新開始，除非是這台電腦停止了它，例如登出時。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý šţöþþéð áƒţéŕ ${signal}, á šţöþ šîĝñáļ îţ ĥáš ñö ŕéǫûéšţ ƒöŕ. Îţ šţáŕţš áĝáîñ ƀý îţšéļƒ ûñļéšš ţĥîš çöɱþûţéŕ šţöþþéð îţ, áš áţ á ļöĝ öûţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary stopped after ‬${signal}‮, a stop signal it has no request for. It starts again by itself unless this computer stopped it, as at a log out.‬`;
+    }
+    return `Infinitary stopped after ${signal}, a stop signal it has no request for. It starts again by itself unless this computer stopped it, as at a log out.`;
+  }
+  function commandRunUnaskedHeld(input) {
+    const signal = input.signal;
+    switch (currentLanguage()) {
+      case "ar":
+        return `توقف Infinitary بعد ${signal}، وهي إشارة إيقاف لم يُسجَّل طلب لها. تكرر ذلك كثيرًا خلال ساعة، لذلك سيبقى متوقفًا. اكتشف ما يرسل الإشارة، ثم افتح Infinitary ليبدأ من جديد.`;
+      case "cs":
+        return `Infinitary se zastavila po ${signal}, signálu k zastavení, o který nebyla požádána. Během hodiny se to stalo příliš často, proto zůstává zastavená. Zjistěte, co signál posílá, a pak Infinitary otevřete, aby se znovu spustila.`;
+      case "de":
+        return `Infinitary hat nach ${signal} gestoppt, einem Stoppsignal ohne Aufforderung. Das ist innerhalb einer Stunde zu oft passiert, daher bleibt es gestoppt. Finde heraus, was das Signal sendet, und öffne dann Infinitary, um es wieder zu starten.`;
+      case "es":
+        return `Infinitary se detuvo tras ${signal}, una señal de detención que nadie pidió. Ocurrió demasiadas veces en una hora, así que sigue detenido. Averigua qué envía la señal y luego abre Infinitary para volver a iniciarlo.`;
+      case "fr":
+        return `Infinitary s’est arrêté après ${signal}, un signal d’arrêt que personne n’a demandé. C’est arrivé trop souvent en une heure, il reste donc arrêté. Trouvez ce qui envoie le signal, puis ouvrez Infinitary pour le redémarrer.`;
+      case "ja":
+        return `Infinitary は、依頼の記録がない停止シグナル ${signal} で停止しました。1 時間以内に何度も起きたため、停止したままになります。シグナルの送信元を確かめてから、Infinitary を開いてもう一度開始してください。`;
+      case "ko":
+        return `Infinitary가 요청 기록이 없는 중지 신호 ${signal}을(를) 받고 멈췄어요. 한 시간 안에 너무 자주 일어나서 멈춘 상태로 있어요. 무엇이 신호를 보내는지 찾은 다음 Infinitary를 열어 다시 시작하세요.`;
+      case "pl":
+        return `Aplikacja Infinitary zatrzymała się po ${signal}, sygnale zatrzymania, o który nikt nie prosił. W ciągu godziny zdarzyło się to zbyt często, dlatego pozostaje zatrzymana. Ustal, co wysyła sygnał, a potem otwórz Infinitary, aby uruchomić ją ponownie.`;
+      case "pt-BR":
+        return `O Infinitary parou após ${signal}, um sinal de parada que ninguém pediu. Isso aconteceu vezes demais em uma hora, então ele continua parado. Descubra o que envia o sinal e depois abra o Infinitary para iniciá-lo de novo.`;
+      case "ru":
+        return `Infinitary остановлен по ${signal}, сигналу остановки, которого никто не запрашивал. За час это случилось слишком много раз, поэтому приложение остаётся остановленным. Выясните, что отправляет сигнал, а затем откройте Infinitary, чтобы запустить его снова.`;
+      case "vi":
+        return `Infinitary đã dừng sau ${signal}, một tín hiệu dừng không có yêu cầu nào. Việc này xảy ra quá nhiều lần trong một giờ, nên Infinitary vẫn dừng. Hãy tìm thứ gửi tín hiệu, rồi mở Infinitary để khởi chạy lại.`;
+      case "zh-Hans":
+        return `Infinitary 收到没有请求记录的停止信号 ${signal} 后停止。这在一小时内发生得太频繁，因此它保持停止。请找出是什么发送了该信号，然后打开 Infinitary 重新开始。`;
+      case "zh-Hant":
+        return `Infinitary 收到沒有要求記錄的停止訊號 ${signal} 後停止。這在一小時內發生得太頻繁，因此它保持停止。請找出是什麼傳送了該訊號，然後開啟 Infinitary 重新開始。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý šţöþþéð áƒţéŕ ${signal}, á šţöþ šîĝñáļ îţ ĥáš ñö ŕéǫûéšţ ƒöŕ. Ţĥáţ ĥáþþéñéð ţöö öƒţéñ ŵîţĥîñ áñ ĥöûŕ, šö îţ šţáýš šţöþþéð. Ƒîñð ŵĥáţ šéñðš ţĥé šîĝñáļ, ţĥéñ öþéñ Îñƒîñîţáŕý ţö šţáŕţ îţ áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary stopped after ‬${signal}‮, a stop signal it has no request for. That happened too often within an hour, so it stays stopped. Find what sends the signal, then open Infinitary to start it again.‬`;
+    }
+    return `Infinitary stopped after ${signal}, a stop signal it has no request for. That happened too often within an hour, so it stays stopped. Find what sends the signal, then open Infinitary to start it again.`;
+  }
   function commandRunbooksOpenFolder() {
     switch (currentLanguage()) {
       case "ar":
@@ -62065,6 +63027,76 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Added`;
   }
+  function communityAddedNoPanels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُضف أي لوحات بعد.`;
+      case "cs":
+        return `Zatím jste nepřidali žádné panely.`;
+      case "de":
+        return `Du hast noch keine Panels hinzugefügt.`;
+      case "es":
+        return `Aún no has agregado paneles.`;
+      case "fr":
+        return `Vous n’avez encore ajouté aucun panneau.`;
+      case "ja":
+        return `追加したパネルはまだありません。`;
+      case "ko":
+        return `아직 추가한 패널이 없어요.`;
+      case "pl":
+        return `Nie masz jeszcze dodanych paneli.`;
+      case "pt-BR":
+        return `Você ainda não adicionou painéis.`;
+      case "ru":
+        return `Вы пока не добавили ни одной панели.`;
+      case "vi":
+        return `Bạn chưa thêm bảng nào.`;
+      case "zh-Hans":
+        return `你还没有添加面板。`;
+      case "zh-Hant":
+        return `你還沒有加入面板。`;
+      case "en-XA":
+        return `[Ýöû áððéð ñö þáñéļš ýéţ. ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You added no panels yet.‬`;
+    }
+    return `You added no panels yet.`;
+  }
+  function communityAddedNoRunbooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تُضف أي أدلة تشغيل بعد.`;
+      case "cs":
+        return `Zatím jste nepřidali žádné postupy.`;
+      case "de":
+        return `Du hast noch keine Leitfäden hinzugefügt.`;
+      case "es":
+        return `Aún no has agregado manuales.`;
+      case "fr":
+        return `Vous n’avez encore ajouté aucune procédure.`;
+      case "ja":
+        return `追加したランブックはまだありません。`;
+      case "ko":
+        return `아직 추가한 런북이 없어요.`;
+      case "pl":
+        return `Nie masz jeszcze dodanych procedur.`;
+      case "pt-BR":
+        return `Você ainda não adicionou manuais.`;
+      case "ru":
+        return `Вы пока не добавили ни одного руководства.`;
+      case "vi":
+        return `Bạn chưa thêm quy trình nào.`;
+      case "zh-Hans":
+        return `你还没有添加操作手册。`;
+      case "zh-Hant":
+        return `你還沒有加入作業手冊。`;
+      case "en-XA":
+        return `[Ýöû áððéð ñö ŕûñƀööķš ýéţ. ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You added no runbooks yet.‬`;
+    }
+    return `You added no runbooks yet.`;
+  }
   function communityBy(input) {
     const author = input.author;
     const version = input.version;
@@ -62346,6 +63378,427 @@ var PhoneCardCatalog = (function(exports) {
         return `‮License‬`;
     }
     return `License`;
+  }
+  function communityMine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من صنعي`;
+      case "cs":
+        return `Moje`;
+      case "de":
+        return `Von mir`;
+      case "es":
+        return `Mío`;
+      case "fr":
+        return `De moi`;
+      case "ja":
+        return `自作`;
+      case "ko":
+        return `내가 만듦`;
+      case "pl":
+        return `Moje`;
+      case "pt-BR":
+        return `Meu`;
+      case "ru":
+        return `Моё`;
+      case "vi":
+        return `Của tôi`;
+      case "zh-Hans":
+        return `我的`;
+      case "zh-Hant":
+        return `我的`;
+      case "en-XA":
+        return `[Ṁîñé ~~]`;
+      case "ar-XB":
+        return `‮Mine‬`;
+    }
+    return `Mine`;
+  }
+  function communityMineFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّرت قراءة ما صنعته.`;
+      case "cs":
+        return `Nepodařilo se načíst, co jste vytvořili.`;
+      case "de":
+        return `Was du erstellt hast, konnte nicht gelesen werden.`;
+      case "es":
+        return `No se pudo leer lo que creaste.`;
+      case "fr":
+        return `Impossible de lire ce que vous avez créé.`;
+      case "ja":
+        return `作ったものを読み取れませんでした。`;
+      case "ko":
+        return `직접 만든 항목을 읽지 못했어요.`;
+      case "pl":
+        return `Nie udało się odczytać tego, co masz utworzone.`;
+      case "pt-BR":
+        return `Não foi possível ler o que você criou.`;
+      case "ru":
+        return `Не удалось прочитать, что вы создали.`;
+      case "vi":
+        return `Không thể đọc những gì bạn đã tạo.`;
+      case "zh-Hans":
+        return `无法读取你制作的内容。`;
+      case "zh-Hant":
+        return `無法讀取你製作的內容。`;
+      case "en-XA":
+        return `[Çöûļð ñöţ ŕéáð ŵĥáţ ýöû ɱáðé. ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Could not read what you made.‬`;
+    }
+    return `Could not read what you made.`;
+  }
+  function communityMineGone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تعد ملفاته موجودة في مستودعك، فلم يعد المجتمع يعرضه.`;
+      case "cs":
+        return `Soubory už ve vašem repozitáři nejsou, takže je Komunita nenabízí.`;
+      case "de":
+        return `Die Dateien sind nicht mehr in deinem Repository, daher bietet Community es nicht mehr an.`;
+      case "es":
+        return `Sus archivos ya no están en tu repositorio, así que Comunidad dejó de ofrecerlo.`;
+      case "fr":
+        return `Ses fichiers ne sont plus dans votre dépôt, donc Communauté ne le propose plus.`;
+      case "ja":
+        return `ファイルがあなたのリポジトリからなくなったため、コミュニティでは提供されなくなりました。`;
+      case "ko":
+        return `파일이 내 저장소에서 사라져 커뮤니티에서 더 이상 제공하지 않아요.`;
+      case "pl":
+        return `Plików nie ma już w twoim repozytorium, więc sekcja Społeczność ich nie oferuje.`;
+      case "pt-BR":
+        return `Os arquivos não estão mais no seu repositório, então Comunidade deixou de oferecer.`;
+      case "ru":
+        return `Файлов больше нет в вашем репозитории, поэтому раздел «Сообщество» это не предлагает.`;
+      case "vi":
+        return `Các tệp không còn trong kho lưu trữ của bạn, nên Cộng đồng không cung cấp nữa.`;
+      case "zh-Hans":
+        return `它的文件已不在你的仓库中，因此社区不再提供。`;
+      case "zh-Hant":
+        return `它的檔案已不在你的存放庫中，因此社群不再提供。`;
+      case "en-XA":
+        return `[Îţš ƒîļéš áŕé ĝöñé ƒŕöɱ ýöûŕ ŕéþöšîţöŕý, šö Çöɱɱûñîţý ñö ļöñĝéŕ öƒƒéŕš îţ. ~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its files are gone from your repository, so Community no longer offers it.‬`;
+    }
+    return `Its files are gone from your repository, so Community no longer offers it.`;
+  }
+  function communityMineHarmful() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سُحب من المجتمع لأنه ضار.`;
+      case "cs":
+        return `Staženo z Komunity jako škodlivé.`;
+      case "de":
+        return `Als schädlich aus Community zurückgezogen.`;
+      case "es":
+        return `Se retiró de Comunidad por ser dañino.`;
+      case "fr":
+        return `Élément retiré de Communauté car nuisible.`;
+      case "ja":
+        return `有害なためコミュニティから取り下げられました。`;
+      case "ko":
+        return `해로워서 커뮤니티에서 내려갔어요.`;
+      case "pl":
+        return `Wycofano z sekcji Społeczność jako szkodliwe.`;
+      case "pt-BR":
+        return `Retirado de Comunidade por ser nocivo.`;
+      case "ru":
+        return `Отозвано из раздела «Сообщество» как вредоносное.`;
+      case "vi":
+        return `Đã bị rút khỏi Cộng đồng vì gây hại.`;
+      case "zh-Hans":
+        return `因有害已从社区撤下。`;
+      case "zh-Hant":
+        return `因有害已從社群撤下。`;
+      case "en-XA":
+        return `[Ŵîţĥðŕáŵñ ƒŕöɱ Çöɱɱûñîţý áš ĥáŕɱƒûļ. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Withdrawn from Community as harmful.‬`;
+    }
+    return `Withdrawn from Community as harmful.`;
+  }
+  function communityMineNoPanels() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تصنع أي لوحات بعد. اطلب من نائب القبطان أن يصنع واحدة.`;
+      case "cs":
+        return `Zatím jste nevytvořili žádné panely. Požádejte prvního důstojníka, ať nějaký vytvoří.`;
+      case "de":
+        return `Du hast noch keine Panels erstellt. Bitte deinen ersten Offizier, eines zu erstellen.`;
+      case "es":
+        return `Aún no has creado paneles. Pídele uno al primer oficial.`;
+      case "fr":
+        return `Vous n’avez encore créé aucun panneau. Demandez au second d’en créer un.`;
+      case "ja":
+        return `作ったパネルはまだありません。一等航海士に頼んで作ってもらいましょう。`;
+      case "ko":
+        return `아직 만든 패널이 없어요. 일등항해사에게 만들어 달라고 하세요.`;
+      case "pl":
+        return `Nie masz jeszcze własnych paneli. Poproś pierwszego oficera, aby jakiś utworzył.`;
+      case "pt-BR":
+        return `Você ainda não criou painéis. Peça um ao imediato.`;
+      case "ru":
+        return `Вы пока не создали ни одной панели. Попросите старпома создать её.`;
+      case "vi":
+        return `Bạn chưa tạo bảng nào. Hãy nhờ thuyền phó tạo một bảng.`;
+      case "zh-Hans":
+        return `你还没有制作面板。可以请大副做一个。`;
+      case "zh-Hant":
+        return `你還沒有製作面板。可以請大副做一個。`;
+      case "en-XA":
+        return `[Ýöû ɱáðé ñö þáñéļš ýéţ. Åšķ ţĥé ƒîŕšţ ɱáţé ţö ɱáķé öñé. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You made no panels yet. Ask the first mate to make one.‬`;
+    }
+    return `You made no panels yet. Ask the first mate to make one.`;
+  }
+  function communityMineNoRunbooks() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تصنع أي أدلة تشغيل بعد. اطلب من نائب القبطان أن يصنع واحدًا.`;
+      case "cs":
+        return `Zatím jste nevytvořili žádné postupy. Požádejte prvního důstojníka, ať nějaký vytvoří.`;
+      case "de":
+        return `Du hast noch keine Leitfäden erstellt. Bitte deinen ersten Offizier, einen zu erstellen.`;
+      case "es":
+        return `Aún no has creado manuales. Pídele uno al primer oficial.`;
+      case "fr":
+        return `Vous n’avez encore créé aucune procédure. Demandez au second d’en créer une.`;
+      case "ja":
+        return `作ったランブックはまだありません。一等航海士に頼んで作ってもらいましょう。`;
+      case "ko":
+        return `아직 만든 런북이 없어요. 일등항해사에게 만들어 달라고 하세요.`;
+      case "pl":
+        return `Nie masz jeszcze własnych procedur. Poproś pierwszego oficera, aby jakąś utworzył.`;
+      case "pt-BR":
+        return `Você ainda não criou manuais. Peça um ao imediato.`;
+      case "ru":
+        return `Вы пока не создали ни одного руководства. Попросите старпома создать его.`;
+      case "vi":
+        return `Bạn chưa tạo quy trình nào. Hãy nhờ thuyền phó tạo một quy trình.`;
+      case "zh-Hans":
+        return `你还没有制作操作手册。可以请大副做一个。`;
+      case "zh-Hant":
+        return `你還沒有製作作業手冊。可以請大副做一個。`;
+      case "en-XA":
+        return `[Ýöû ɱáðé ñö ŕûñƀööķš ýéţ. Åšķ ţĥé ƒîŕšţ ɱáţé ţö ɱáķé öñé. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You made no runbooks yet. Ask the first mate to make one.‬`;
+    }
+    return `You made no runbooks yet. Ask the first mate to make one.`;
+  }
+  function communityMineNotShared() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `غير مُشارَك.`;
+      case "cs":
+        return `Nesdíleno.`;
+      case "de":
+        return `Nicht geteilt.`;
+      case "es":
+        return `Sin compartir.`;
+      case "fr":
+        return `Non partagé.`;
+      case "ja":
+        return `共有していません。`;
+      case "ko":
+        return `공유하지 않았어요.`;
+      case "pl":
+        return `Nieudostępnione.`;
+      case "pt-BR":
+        return `Não compartilhado.`;
+      case "ru":
+        return `Не опубликовано.`;
+      case "vi":
+        return `Chưa chia sẻ.`;
+      case "zh-Hans":
+        return `未分享。`;
+      case "zh-Hant":
+        return `未分享。`;
+      case "en-XA":
+        return `[Ñöţ šĥáŕéð. ~~~~]`;
+      case "ar-XB":
+        return `‮Not shared.‬`;
+    }
+    return `Not shared.`;
+  }
+  function communityMineShared(input) {
+    const version = input.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مُشارَك بالنسخة ${version}.`;
+      case "cs":
+        return `Sdíleno jako verze ${version}.`;
+      case "de":
+        return `Als Version ${version} geteilt.`;
+      case "es":
+        return `Compartido como versión ${version}.`;
+      case "fr":
+        return `Partagé en version ${version}.`;
+      case "ja":
+        return `バージョン ${version} として共有中です。`;
+      case "ko":
+        return `버전 ${version}으로 공유했어요.`;
+      case "pl":
+        return `Udostępniono jako wersję ${version}.`;
+      case "pt-BR":
+        return `Compartilhado como versão ${version}.`;
+      case "ru":
+        return `Опубликована версия ${version}.`;
+      case "vi":
+        return `Đã chia sẻ phiên bản ${version}.`;
+      case "zh-Hans":
+        return `已分享，版本 ${version}。`;
+      case "zh-Hant":
+        return `已分享，版本 ${version}。`;
+      case "en-XA":
+        return `[Šĥáŕéð áš ṽéŕšîöñ ${version}. ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Shared as version ‬${version}‮.‬`;
+    }
+    return `Shared as version ${version}.`;
+  }
+  function communityMineSharing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجري مشاركته. ستسألك بطاقة قبل نشر أي شيء.`;
+      case "cs":
+        return `Sdílí se. Než se cokoli zveřejní, zeptá se vás karta.`;
+      case "de":
+        return `Wird geteilt. Eine Karte fragt dich, bevor etwas öffentlich wird.`;
+      case "es":
+        return `Compartiéndose. Una tarjeta te pregunta antes de que algo sea público.`;
+      case "fr":
+        return `Partage en cours. Une carte vous demande avant toute publication.`;
+      case "ja":
+        return `共有の準備中です。公開する前にカードで確認します。`;
+      case "ko":
+        return `공유하는 중이에요. 공개하기 전에 카드로 먼저 물어봐요.`;
+      case "pl":
+        return `Trwa udostępnianie. Zanim cokolwiek będzie publiczne, zapyta cię karta.`;
+      case "pt-BR":
+        return `Sendo compartilhado. Um cartão pergunta antes de qualquer coisa ficar pública.`;
+      case "ru":
+        return `Публикуется. Прежде чем что-либо станет публичным, вас спросит карточка.`;
+      case "vi":
+        return `Đang chia sẻ. Một thẻ sẽ hỏi bạn trước khi có gì được công khai.`;
+      case "zh-Hans":
+        return `正在分享。公开任何内容之前，会有卡片先问你。`;
+      case "zh-Hant":
+        return `正在分享。公開任何內容之前，會有卡片先問你。`;
+      case "en-XA":
+        return `[Ɓéîñĝ šĥáŕéð. Å çáŕð ášķš ýöû ƀéƒöŕé áñýţĥîñĝ îš þûƀļîç. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Being shared. A card asks you before anything is public.‬`;
+    }
+    return `Being shared. A card asks you before anything is public.`;
+  }
+  function communityMineSignedOut() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سجّل الدخول إلى GitHub من الإعدادات لمعرفة ما إذا كان مُشارَكًا.`;
+      case "cs":
+        return `Přihlaste se v Nastavení ke GitHubu, abyste viděli, zda se položka sdílí.`;
+      case "de":
+        return `Melde dich in den Einstellungen bei GitHub an, um zu sehen, ob es geteilt ist.`;
+      case "es":
+        return `Inicia sesión en GitHub en Ajustes para ver si está compartido.`;
+      case "fr":
+        return `Connectez-vous à GitHub dans les réglages pour voir si cet élément est partagé.`;
+      case "ja":
+        return `共有されているかどうかを見るには、設定で GitHub にサインインしてください。`;
+      case "ko":
+        return `공유 여부를 보려면 설정에서 GitHub에 로그인하세요.`;
+      case "pl":
+        return `Zaloguj się do GitHuba w Ustawieniach, aby zobaczyć, czy jest udostępnione.`;
+      case "pt-BR":
+        return `Entre no GitHub nos Ajustes para ver se está compartilhado.`;
+      case "ru":
+        return `Войдите в GitHub в настройках, чтобы узнать, опубликовано ли это.`;
+      case "vi":
+        return `Đăng nhập GitHub trong Cài đặt để xem mục này đã được chia sẻ chưa.`;
+      case "zh-Hans":
+        return `请在设置中登录 GitHub，以查看它是否已分享。`;
+      case "zh-Hant":
+        return `請在設定中登入 GitHub，以查看它是否已分享。`;
+      case "en-XA":
+        return `[Šîĝñ îñ ţö ĜîţĤûƀ îñ Šéţţîñĝš ţö šéé ŵĥéţĥéŕ îţ îš šĥáŕéð. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Sign in to GitHub in Settings to see whether it is shared.‬`;
+    }
+    return `Sign in to GitHub in Settings to see whether it is shared.`;
+  }
+  function communityMineTakenBack() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لقد سحبته. يحتفظ من أضافه بنسخته.`;
+      case "cs":
+        return `Stáhli jste to. Kdo si to přidal, má svou kopii dál.`;
+      case "de":
+        return `Du hast es zurückgenommen. Wer es hinzugefügt hat, behält seine Kopie.`;
+      case "es":
+        return `Lo retiraste. Quienes lo agregaron conservan su copia.`;
+      case "fr":
+        return `Vous l’avez retiré. Ceux qui l’ont ajouté gardent leur copie.`;
+      case "ja":
+        return `あなたが取り下げました。追加した人の手元のコピーは残ります。`;
+      case "ko":
+        return `직접 내렸어요. 추가한 사람의 사본은 그대로 남아요.`;
+      case "pl":
+        return `Wycofano na twoje polecenie. Kto to dodał, zachowuje swoją kopię.`;
+      case "pt-BR":
+        return `Você retirou. Quem adicionou continua com a própria cópia.`;
+      case "ru":
+        return `Вы отозвали публикацию. У тех, кто добавил это, копия остаётся.`;
+      case "vi":
+        return `Bạn đã rút lại. Những người đã thêm vẫn giữ bản của họ.`;
+      case "zh-Hans":
+        return `你已撤回。添加过它的人会保留自己的副本。`;
+      case "zh-Hant":
+        return `你已撤回。加入過它的人會保留自己的副本。`;
+      case "en-XA":
+        return `[Ýöû ţööķ îţ ƀáçķ. Þéöþļé ŵĥö áððéð îţ ķééþ ţĥéîŕ çöþý. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮You took it back. People who added it keep their copy.‬`;
+    }
+    return `You took it back. People who added it keep their copy.`;
+  }
+  function communityMineTakingBack() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجري سحبه. ستسألك بطاقة قبل تغيير أي شيء.`;
+      case "cs":
+        return `Stahuje se. Než se cokoli změní, zeptá se vás karta.`;
+      case "de":
+        return `Wird zurückgenommen. Eine Karte fragt dich, bevor sich etwas ändert.`;
+      case "es":
+        return `Retirándose. Una tarjeta te pregunta antes de que algo cambie.`;
+      case "fr":
+        return `Retrait en cours. Une carte vous demande avant tout changement.`;
+      case "ja":
+        return `取り下げの準備中です。変更する前にカードで確認します。`;
+      case "ko":
+        return `내리는 중이에요. 바꾸기 전에 카드로 먼저 물어봐요.`;
+      case "pl":
+        return `Trwa wycofywanie. Zanim cokolwiek się zmieni, zapyta cię karta.`;
+      case "pt-BR":
+        return `Sendo retirado. Um cartão pergunta antes de qualquer mudança.`;
+      case "ru":
+        return `Отзывается. Прежде чем что-либо изменится, вас спросит карточка.`;
+      case "vi":
+        return `Đang rút lại. Một thẻ sẽ hỏi bạn trước khi có gì thay đổi.`;
+      case "zh-Hans":
+        return `正在撤回。更改任何内容之前，会有卡片先问你。`;
+      case "zh-Hant":
+        return `正在撤回。變更任何內容之前，會有卡片先問你。`;
+      case "en-XA":
+        return `[Ɓéîñĝ ţáķéñ ƀáçķ. Å çáŕð ášķš ýöû ƀéƒöŕé áñýţĥîñĝ çĥáñĝéš. ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Being taken back. A card asks you before anything changes.‬`;
+    }
+    return `Being taken back. A card asks you before anything changes.`;
   }
   function communityNoMatch(input) {
     const words = input.words;
@@ -62946,6 +64399,77 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Shared runbooks`;
   }
+  function communityShareNewVersion() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاركة نسخة جديدة`;
+      case "cs":
+        return `Sdílet novou verzi`;
+      case "de":
+        return `Neue Version teilen`;
+      case "es":
+        return `Compartir versión nueva`;
+      case "fr":
+        return `Partager une nouvelle version`;
+      case "ja":
+        return `新しいバージョンを共有`;
+      case "ko":
+        return `새 버전 공유`;
+      case "pl":
+        return `Udostępnij nową wersję`;
+      case "pt-BR":
+        return `Compartilhar nova versão`;
+      case "ru":
+        return `Опубликовать новую версию`;
+      case "vi":
+        return `Chia sẻ phiên bản mới`;
+      case "zh-Hans":
+        return `分享新版本`;
+      case "zh-Hant":
+        return `分享新版本`;
+      case "en-XA":
+        return `[Šĥáŕé ñéŵ ṽéŕšîöñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Share new version‬`;
+    }
+    return `Share new version`;
+  }
+  function communityShareNewVersionNamed(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشاركة نسخة جديدة من ${name}`;
+      case "cs":
+        return `Sdílet novou verzi: ${name}`;
+      case "de":
+        return `Neue Version von ${name} teilen`;
+      case "es":
+        return `Compartir una versión nueva de ${name}`;
+      case "fr":
+        return `Partager une nouvelle version de ${name}`;
+      case "ja":
+        return `${name} の新しいバージョンを共有`;
+      case "ko":
+        return `${name} 새 버전 공유`;
+      case "pl":
+        return `Udostępnij nową wersję: ${name}`;
+      case "pt-BR":
+        return `Compartilhar uma nova versão de ${name}`;
+      case "ru":
+        return `Опубликовать новую версию: ${name}`;
+      case "vi":
+        return `Chia sẻ phiên bản mới của ${name}`;
+      case "zh-Hans":
+        return `分享 ${name} 的新版本`;
+      case "zh-Hant":
+        return `分享 ${name} 的新版本`;
+      case "en-XA":
+        return `[Šĥáŕé á ñéŵ ṽéŕšîöñ öƒ ${name} ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Share a new version of ‬${name}`;
+    }
+    return `Share a new version of ${name}`;
+  }
   function communityShowMore() {
     switch (currentLanguage()) {
       case "ar":
@@ -62980,6 +64504,218 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Show more‬`;
     }
     return `Show more`;
+  }
+  function communityTabFind() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بحث`;
+      case "cs":
+        return `Najít`;
+      case "de":
+        return `Suchen`;
+      case "es":
+        return `Buscar`;
+      case "fr":
+        return `Rechercher`;
+      case "ja":
+        return `検索`;
+      case "ko":
+        return `찾기`;
+      case "pl":
+        return `Znajdź`;
+      case "pt-BR":
+        return `Buscar`;
+      case "ru":
+        return `Найти`;
+      case "vi":
+        return `Tìm`;
+      case "zh-Hans":
+        return `查找`;
+      case "zh-Hant":
+        return `尋找`;
+      case "en-XA":
+        return `[Ƒîñð ~~]`;
+      case "ar-XB":
+        return `‮Find‬`;
+    }
+    return `Find`;
+  }
+  function communityTabMine() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `من صنعي`;
+      case "cs":
+        return `Moje`;
+      case "de":
+        return `Von mir`;
+      case "es":
+        return `Míos`;
+      case "fr":
+        return `De moi`;
+      case "ja":
+        return `自作`;
+      case "ko":
+        return `만든 항목`;
+      case "pl":
+        return `Moje`;
+      case "pt-BR":
+        return `Meus`;
+      case "ru":
+        return `Мои`;
+      case "vi":
+        return `Của tôi`;
+      case "zh-Hans":
+        return `我的`;
+      case "zh-Hant":
+        return `我的`;
+      case "en-XA":
+        return `[Ṁîñé ~~]`;
+      case "ar-XB":
+        return `‮Mine‬`;
+    }
+    return `Mine`;
+  }
+  function communityTabsUpdateThere(input) {
+    const computer = input.computer;
+    switch (currentLanguage()) {
+      case "ar":
+        return `حدّث Infinitary على ${computer} لرؤية ما أضفته وما صنعته.`;
+      case "cs":
+        return `Aktualizujte Infinitary na počítači ${computer}, abyste viděli, co jste přidali a vytvořili.`;
+      case "de":
+        return `Aktualisiere Infinitary auf ${computer}, um zu sehen, was du hinzugefügt und erstellt hast.`;
+      case "es":
+        return `Actualiza Infinitary en ${computer} para ver lo que agregaste y creaste.`;
+      case "fr":
+        return `Mettez à jour Infinitary sur ${computer} pour voir ce que vous avez ajouté et créé.`;
+      case "ja":
+        return `追加したものと作ったものを見るには、${computer} の Infinitary をアップデートしてください。`;
+      case "ko":
+        return `추가하고 만든 항목을 보려면 ${computer}에서 Infinitary를 업데이트하세요.`;
+      case "pl":
+        return `Zaktualizuj Infinitary na komputerze ${computer}, aby zobaczyć, co masz dodane i utworzone.`;
+      case "pt-BR":
+        return `Atualize o Infinitary em ${computer} para ver o que você adicionou e criou.`;
+      case "ru":
+        return `Обновите Infinitary на компьютере ${computer}, чтобы увидеть, что вы добавили и создали.`;
+      case "vi":
+        return `Cập nhật Infinitary trên ${computer} để xem những gì bạn đã thêm và tạo.`;
+      case "zh-Hans":
+        return `请更新 ${computer} 上的 Infinitary，以查看你添加和制作的内容。`;
+      case "zh-Hant":
+        return `請更新 ${computer} 上的 Infinitary，以查看你加入和製作的內容。`;
+      case "en-XA":
+        return `[Ûþðáţé Îñƒîñîţáŕý öñ ${computer} ţö šéé ŵĥáţ ýöû áððéð áñð ɱáðé. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Update Infinitary on ‬${computer}‮ to see what you added and made.‬`;
+    }
+    return `Update Infinitary on ${computer} to see what you added and made.`;
+  }
+  function communityTakeBack() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `سحب`;
+      case "cs":
+        return `Stáhnout zpět`;
+      case "de":
+        return `Zurücknehmen`;
+      case "es":
+        return `Retirar`;
+      case "fr":
+        return `Retirer`;
+      case "ja":
+        return `取り下げる`;
+      case "ko":
+        return `내리기`;
+      case "pl":
+        return `Wycofaj`;
+      case "pt-BR":
+        return `Retirar`;
+      case "ru":
+        return `Отозвать`;
+      case "vi":
+        return `Rút lại`;
+      case "zh-Hans":
+        return `撤回`;
+      case "zh-Hant":
+        return `撤回`;
+      case "en-XA":
+        return `[Ţáķé ƀáçķ ~~~]`;
+      case "ar-XB":
+        return `‮Take back‬`;
+    }
+    return `Take back`;
+  }
+  function communityTakeBackFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر بدء السحب. أعد المحاولة.`;
+      case "cs":
+        return `Stažení se nepodařilo zahájit. Zkuste to znovu.`;
+      case "de":
+        return `Das Zurücknehmen konnte nicht starten. Versuch es noch einmal.`;
+      case "es":
+        return `No se pudo empezar a retirarlo. Inténtalo de nuevo.`;
+      case "fr":
+        return `Le retrait n’a pas pu commencer. Réessayez.`;
+      case "ja":
+        return `取り下げを始められませんでした。もう一度お試しください。`;
+      case "ko":
+        return `내리기를 시작하지 못했어요. 다시 시도해 주세요.`;
+      case "pl":
+        return `Nie udało się rozpocząć wycofywania. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `Não foi possível começar a retirar. Tente de novo.`;
+      case "ru":
+        return `Не удалось начать отзыв. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không thể bắt đầu rút lại. Hãy thử lại.`;
+      case "zh-Hans":
+        return `无法开始撤回。请重试。`;
+      case "zh-Hant":
+        return `無法開始撤回。請再試一次。`;
+      case "en-XA":
+        return `[Ţáķîñĝ îţ ƀáçķ çöûļð ñöţ šţáŕţ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Taking it back could not start. Try again.‬`;
+    }
+    return `Taking it back could not start. Try again.`;
+  }
+  function communityTakeBackNamed(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سحب ${name}`;
+      case "cs":
+        return `Stáhnout zpět ${name}`;
+      case "de":
+        return `${name} zurücknehmen`;
+      case "es":
+        return `Retirar ${name}`;
+      case "fr":
+        return `Retirer ${name}`;
+      case "ja":
+        return `${name} を取り下げる`;
+      case "ko":
+        return `${name} 내리기`;
+      case "pl":
+        return `Wycofaj ${name}`;
+      case "pt-BR":
+        return `Retirar ${name}`;
+      case "ru":
+        return `Отозвать: ${name}`;
+      case "vi":
+        return `Rút lại ${name}`;
+      case "zh-Hans":
+        return `撤回 ${name}`;
+      case "zh-Hant":
+        return `撤回 ${name}`;
+      case "en-XA":
+        return `[Ţáķé ${name} ƀáçķ ~~~~]`;
+      case "ar-XB":
+        return `‮Take ‬${name}‮ back‬`;
+    }
+    return `Take ${name} back`;
   }
   function communityTryAgain() {
     switch (currentLanguage()) {
@@ -74935,6 +76671,1696 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `updating`;
   }
+  function devicesBrowserAdd() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `التحكم من متصفح ويب`;
+      case "cs":
+        return `Ovládat z webového prohlížeče`;
+      case "de":
+        return `Über einen Webbrowser steuern`;
+      case "es":
+        return `Controlar desde un navegador web`;
+      case "fr":
+        return `Contrôler depuis un navigateur web`;
+      case "ja":
+        return `Webブラウザから操作`;
+      case "ko":
+        return `웹 브라우저에서 조작`;
+      case "pl":
+        return `Steruj z przeglądarki`;
+      case "pt-BR":
+        return `Controlar por um navegador web`;
+      case "ru":
+        return `Управлять из веб-браузера`;
+      case "vi":
+        return `Điều khiển từ trình duyệt web`;
+      case "zh-Hans":
+        return `从网页浏览器控制`;
+      case "zh-Hant":
+        return `從網頁瀏覽器控制`;
+      case "en-XA":
+        return `[Çöñţŕöļ ƒŕöɱ á ŵéƀ ƀŕöŵšéŕ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Control from a web browser‬`;
+    }
+    return `Control from a web browser`;
+  }
+  function devicesBrowserCodeLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رمز رابط المتصفح على اسم هذا الحاسوب في Tailscale`;
+      case "cs":
+        return `Kód odkazu pro prohlížeč na tailscalovém jméně tohoto počítače`;
+      case "de":
+        return `Code für den Browser-Link unter dem Tailscale-Namen dieses Computers`;
+      case "es":
+        return `Código del enlace para navegador con el nombre de Tailscale de esta computadora`;
+      case "fr":
+        return `Code du lien pour navigateur au nom Tailscale de cet ordinateur`;
+      case "ja":
+        return `このコンピューターの Tailscale 名で開くブラウザ用リンクのコード`;
+      case "ko":
+        return `이 컴퓨터의 Tailscale 이름으로 여는 브라우저 링크 코드`;
+      case "pl":
+        return `Kod linku dla przeglądarki pod nazwą Tailscale tego komputera`;
+      case "pt-BR":
+        return `Código do link para navegador no nome Tailscale deste computador`;
+      case "ru":
+        return `Код ссылки для браузера по имени этого компьютера в Tailscale`;
+      case "vi":
+        return `Mã cho liên kết trình duyệt tại tên Tailscale của máy tính này`;
+      case "zh-Hans":
+        return `这台电脑 Tailscale 名称下的浏览器链接二维码`;
+      case "zh-Hant":
+        return `這台電腦 Tailscale 名稱下的瀏覽器連結條碼`;
+      case "en-XA":
+        return `[Çöðé ƒöŕ ţĥé ƀŕöŵšéŕ ļîñķ áţ ţĥîš çöɱþûţéŕ'š Ţáîļšçáļé ñáɱé ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Code for the browser link at this computer's Tailscale name‬`;
+    }
+    return `Code for the browser link at this computer's Tailscale name`;
+  }
+  function devicesBrowserConnected() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتوح الآن`;
+      case "cs":
+        return `Otevřeno teď`;
+      case "de":
+        return `Gerade geöffnet`;
+      case "es":
+        return `Abierto ahora`;
+      case "fr":
+        return `Ouvert en ce moment`;
+      case "ja":
+        return `現在開いています`;
+      case "ko":
+        return `지금 열려 있음`;
+      case "pl":
+        return `Otwarta teraz`;
+      case "pt-BR":
+        return `Aberto agora`;
+      case "ru":
+        return `Открыт сейчас`;
+      case "vi":
+        return `Đang mở`;
+      case "zh-Hans":
+        return `当前已打开`;
+      case "zh-Hant":
+        return `目前已開啟`;
+      case "en-XA":
+        return `[Öþéñ ñöŵ ~~~]`;
+      case "ar-XB":
+        return `‮Open now‬`;
+    }
+    return `Open now`;
+  }
+  function devicesBrowserConnectedTailscale(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مفتوح الآن عبر Tailscale باسم ${name}`;
+      case "cs":
+        return `Otevřeno teď přes Tailscale jako ${name}`;
+      case "de":
+        return `Gerade über Tailscale geöffnet als ${name}`;
+      case "es":
+        return `Abierto ahora por Tailscale como ${name}`;
+      case "fr":
+        return `Ouvert en ce moment via Tailscale en tant que ${name}`;
+      case "ja":
+        return `現在 Tailscale 経由で ${name} として開いています`;
+      case "ko":
+        return `지금 Tailscale에서 ${name}(으)로 열려 있음`;
+      case "pl":
+        return `Otwarta teraz przez Tailscale pod nazwą ${name}`;
+      case "pt-BR":
+        return `Aberto agora via Tailscale como ${name}`;
+      case "ru":
+        return `Открыт сейчас через Tailscale как ${name}`;
+      case "vi":
+        return `Đang mở qua Tailscale với tên ${name}`;
+      case "zh-Hans":
+        return `当前已通过 Tailscale 以 ${name} 打开`;
+      case "zh-Hant":
+        return `目前已透過 Tailscale 以 ${name} 開啟`;
+      case "en-XA":
+        return `[Öþéñ ñöŵ öṽéŕ Ţáîļšçáļé áš ${name} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open now over Tailscale as ‬${name}`;
+    }
+    return `Open now over Tailscale as ${name}`;
+  }
+  function devicesBrowserCopy() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخ الرابط`;
+      case "cs":
+        return `Kopírovat odkaz`;
+      case "de":
+        return `Link kopieren`;
+      case "es":
+        return `Copiar enlace`;
+      case "fr":
+        return `Copier le lien`;
+      case "ja":
+        return `リンクをコピー`;
+      case "ko":
+        return `링크 복사`;
+      case "pl":
+        return `Skopiuj link`;
+      case "pt-BR":
+        return `Copiar link`;
+      case "ru":
+        return `Скопировать ссылку`;
+      case "vi":
+        return `Sao chép liên kết`;
+      case "zh-Hans":
+        return `复制链接`;
+      case "zh-Hant":
+        return `複製連結`;
+      case "en-XA":
+        return `[Çöþý ļîñķ ~~~]`;
+      case "ar-XB":
+        return `‮Copy link‬`;
+    }
+    return `Copy link`;
+  }
+  function devicesBrowserExpired() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهت صلاحية رابط المتصفح قبل أن يستخدمه أي متصفح.`;
+      case "cs":
+        return `Platnost odkazu pro prohlížeč vypršela dřív, než ho nějaký prohlížeč použil.`;
+      case "de":
+        return `Der Browser-Link ist abgelaufen, bevor ein Browser ihn genutzt hat.`;
+      case "es":
+        return `El enlace para navegador caducó antes de que algún navegador lo usara.`;
+      case "fr":
+        return `Le lien pour navigateur a expiré avant qu’un navigateur l’utilise.`;
+      case "ja":
+        return `どのブラウザにも使われないまま、ブラウザ用リンクの期限が切れました。`;
+      case "ko":
+        return `어떤 브라우저도 사용하기 전에 브라우저 링크가 만료됐어요.`;
+      case "pl":
+        return `Link dla przeglądarki wygasł, zanim użyła go jakakolwiek przeglądarka.`;
+      case "pt-BR":
+        return `O link para navegador expirou antes de algum navegador usá-lo.`;
+      case "ru":
+        return `Срок ссылки для браузера истёк раньше, чем ею воспользовался какой-либо браузер.`;
+      case "vi":
+        return `Liên kết trình duyệt đã hết hạn trước khi trình duyệt nào kịp dùng.`;
+      case "zh-Hans":
+        return `浏览器链接在任何浏览器使用前就已过期。`;
+      case "zh-Hant":
+        return `瀏覽器連結在任何瀏覽器使用前就過期了。`;
+      case "en-XA":
+        return `[Ţĥé ƀŕöŵšéŕ ļîñķ éẋþîŕéð ƀéƒöŕé áñý ƀŕöŵšéŕ ûšéð îţ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The browser link expired before any browser used it.‬`;
+    }
+    return `The browser link expired before any browser used it.`;
+  }
+  function devicesBrowserMakeFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary إنشاء رابط للمتصفح. حاول مرة أخرى.`;
+      case "cs":
+        return `Aplikace Infinitary nedokázala vytvořit odkaz pro prohlížeč. Zkuste to znovu.`;
+      case "de":
+        return `Infinitary konnte keinen Browser-Link erstellen. Versuch es noch einmal.`;
+      case "es":
+        return `Infinitary no pudo crear un enlace para navegador. Vuelve a intentarlo.`;
+      case "fr":
+        return `Infinitary n’a pas pu créer de lien pour navigateur. Réessayez.`;
+      case "ja":
+        return `Infinitary はブラウザ用リンクを作成できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `Infinitary가 브라우저 링크를 만들지 못했어요. 다시 시도하세요.`;
+      case "pl":
+        return `Aplikacji Infinitary nie udało się utworzyć linku dla przeglądarki. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu criar um link para navegador. Tente de novo.`;
+      case "ru":
+        return `Приложению Infinitary не удалось создать ссылку для браузера. Попробуйте снова.`;
+      case "vi":
+        return `Infinitary không thể tạo liên kết trình duyệt. Hãy thử lại.`;
+      case "zh-Hans":
+        return `Infinitary 无法生成浏览器链接。请重试。`;
+      case "zh-Hant":
+        return `Infinitary 無法產生瀏覽器連結。請再試一次。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ɱáķé á ƀŕöŵšéŕ ļîñķ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not make a browser link. Try again.‬`;
+    }
+    return `Infinitary could not make a browser link. Try again.`;
+  }
+  function devicesBrowserNameOn(input) {
+    const browser = input.browser;
+    const system = input.system;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${browser} على ${system}`;
+      case "cs":
+        return `${browser} v systému ${system}`;
+      case "de":
+        return `${browser} auf ${system}`;
+      case "es":
+        return `${browser} en ${system}`;
+      case "fr":
+        return `${browser} sur ${system}`;
+      case "ja":
+        return `${system} の ${browser}`;
+      case "ko":
+        return `${system}의 ${browser}`;
+      case "pl":
+        return `${browser} w systemie ${system}`;
+      case "pt-BR":
+        return `${browser} em ${system}`;
+      case "ru":
+        return `${browser} в системе ${system}`;
+      case "vi":
+        return `${browser} trên ${system}`;
+      case "zh-Hans":
+        return `${system} 上的 ${browser}`;
+      case "zh-Hant":
+        return `${system} 上的 ${browser}`;
+      case "en-XA":
+        return `[${browser} öñ ${system} ~~]`;
+      case "ar-XB":
+        return `${browser}‮ on ‬${system}`;
+    }
+    return `${browser} on ${system}`;
+  }
+  function devicesBrowserNotAllowed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تسمح سياسة مؤسستك لأي متصفح بفتح نائب القبطان.`;
+      case "cs":
+        return `Zásady vaší organizace nedovolují žádnému prohlížeči otevřít vašeho prvního důstojníka.`;
+      case "de":
+        return `Die Richtlinie deiner Organisation erlaubt keinem Browser, deinen ersten Offizier zu öffnen.`;
+      case "es":
+        return `La directiva de tu organización no permite que ningún navegador abra a tu primer oficial.`;
+      case "fr":
+        return `La stratégie de votre organisation n’autorise aucun navigateur à ouvrir votre second.`;
+      case "ja":
+        return `組織のポリシーにより、一等航海士を開けるブラウザはありません。`;
+      case "ko":
+        return `조직 정책에 따라 어떤 브라우저도 일등항해사를 열 수 없어요.`;
+      case "pl":
+        return `Zasady twojej organizacji nie pozwalają żadnej przeglądarce otwierać twojego pierwszego oficera.`;
+      case "pt-BR":
+        return `A política da sua organização não permite que nenhum navegador abra seu imediato.`;
+      case "ru":
+        return `Политика вашей организации не разрешает ни одному браузеру открывать вашего старпома.`;
+      case "vi":
+        return `Chính sách của tổ chức bạn không cho trình duyệt nào mở thuyền phó của bạn.`;
+      case "zh-Hans":
+        return `你的组织的策略不允许任何浏览器打开你的大副。`;
+      case "zh-Hant":
+        return `你的組織原則不允許任何瀏覽器開啟你的大副。`;
+      case "en-XA":
+        return `[Ýöûŕ öŕĝáñîžáţîöñ'š þöļîçý áļļöŵš ñö ƀŕöŵšéŕ ţö öþéñ ýöûŕ ƒîŕšţ ɱáţé. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your organization's policy allows no browser to open your first mate.‬`;
+    }
+    return `Your organization's policy allows no browser to open your first mate.`;
+  }
+  function devicesBrowserNotifyBlocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يحظر هذا المتصفح الإشعارات من هذه الصفحة. اسمح بها في إعدادات المتصفح لهذه الصفحة.`;
+      case "cs":
+        return `Tento prohlížeč blokuje oznámení z této stránky. Povolte je v nastavení prohlížeče pro tuto stránku.`;
+      case "de":
+        return `Dieser Browser blockiert Benachrichtigungen dieser Seite. Erlaube sie in den Einstellungen des Browsers für diese Seite.`;
+      case "es":
+        return `Este navegador bloquea las notificaciones de esta página. Permítelas en la configuración del navegador para esta página.`;
+      case "fr":
+        return `Ce navigateur bloque les notifications de cette page. Autorisez-les dans les réglages du navigateur pour cette page.`;
+      case "ja":
+        return `このブラウザはこのページの通知をブロックしています。ブラウザの設定で、このページの通知を許可してください。`;
+      case "ko":
+        return `이 브라우저가 이 페이지의 알림을 차단하고 있어요. 브라우저 설정에서 이 페이지의 알림을 허용하세요.`;
+      case "pl":
+        return `Ta przeglądarka blokuje powiadomienia z tej strony. Zezwól na nie w ustawieniach przeglądarki dla tej strony.`;
+      case "pt-BR":
+        return `Este navegador bloqueia as notificações desta página. Permita-as nos ajustes do navegador para esta página.`;
+      case "ru":
+        return `Этот браузер блокирует уведомления с этой страницы. Разрешите их в настройках браузера для этой страницы.`;
+      case "vi":
+        return `Trình duyệt này chặn thông báo từ trang này. Hãy cho phép thông báo trong cài đặt của trình duyệt dành cho trang này.`;
+      case "zh-Hans":
+        return `此浏览器拦截了本页面的通知。请在浏览器设置中允许本页面发送通知。`;
+      case "zh-Hant":
+        return `這個瀏覽器封鎖了本頁面的通知。請在瀏覽器設定中允許本頁面傳送通知。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ ƀļöçķš ñöţîƒîçáţîöñš ƒŕöɱ ţĥîš þáĝé. Åļļöŵ ţĥéɱ îñ ţĥé ƀŕöŵšéŕ'š šéţţîñĝš ƒöŕ ţĥîš þáĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser blocks notifications from this page. Allow them in the browser's settings for this page.‬`;
+    }
+    return `This browser blocks notifications from this page. Allow them in the browser's settings for this page.`;
+  }
+  function devicesBrowserNotifyFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تستجب خدمة الإشعارات في هذا المتصفح، لذلك لا يمكن للبطاقات إشعارك هنا بعد.`;
+      case "cs":
+        return `Služba push tohoto prohlížeče neodpověděla, takže vás tu karty zatím nemohou upozornit.`;
+      case "de":
+        return `Der Push-Dienst dieses Browsers hat nicht geantwortet, deshalb können Karten dich hier noch nicht benachrichtigen.`;
+      case "es":
+        return `El servicio push de este navegador no respondió, así que las tarjetas todavía no pueden avisarte aquí.`;
+      case "fr":
+        return `Le service push de ce navigateur n’a pas répondu, les cartes ne peuvent donc pas encore vous avertir ici.`;
+      case "ja":
+        return `このブラウザのプッシュサービスが応答しなかったため、ここではまだカードの通知を受け取れません。`;
+      case "ko":
+        return `이 브라우저의 푸시 서비스가 응답하지 않아 아직 여기에서 카드 알림을 받을 수 없어요.`;
+      case "pl":
+        return `Usługa push tej przeglądarki nie odpowiedziała, więc karty nie mogą cię jeszcze tutaj powiadamiać.`;
+      case "pt-BR":
+        return `O serviço de push deste navegador não respondeu, então os cartões ainda não podem avisar você aqui.`;
+      case "ru":
+        return `Служба push-уведомлений этого браузера не ответила, поэтому карточки пока не могут уведомлять вас здесь.`;
+      case "vi":
+        return `Dịch vụ đẩy của trình duyệt này không trả lời, nên thẻ chưa thể thông báo cho bạn ở đây.`;
+      case "zh-Hans":
+        return `此浏览器的推送服务没有响应，所以卡片暂时无法在这里通知你。`;
+      case "zh-Hant":
+        return `這個瀏覽器的推播服務沒有回應，所以卡片暫時無法在這裡通知你。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ'š þûšĥ šéŕṽîçé ðîð ñöţ áñšŵéŕ, šö çáŕðš çáññöţ ñöţîƒý ýöû ĥéŕé ýéţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser's push service did not answer, so cards cannot notify you here yet.‬`;
+    }
+    return `This browser's push service did not answer, so cards cannot notify you here yet.`;
+  }
+  function devicesBrowserNotifyHomeScreen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على iPhone أو iPad، تحتاج الإشعارات إلى وجود صفحة نائب القبطان على الشاشة الرئيسية. في Safari، اضغط على مشاركة، ثم إضافة إلى الشاشة الرئيسية، وأقرن الصفحة هناك برابط جديد.`;
+      case "cs":
+        return `Na iPhonu nebo iPadu potřebují oznámení stránku vašeho prvního důstojníka na ploše. V Safari klepněte na Sdílet, pak na Přidat na plochu a stránku tam spárujte novým odkazem.`;
+      case "de":
+        return `Auf einem iPhone oder iPad muss die Seite deines ersten Offiziers für Benachrichtigungen auf dem Home-Bildschirm liegen. Tippe in Safari auf „Teilen“, dann auf „Zum Home-Bildschirm“, und kopple die Seite dort mit einem neuen Link.`;
+      case "es":
+        return `En un iPhone o iPad, las notificaciones necesitan la página de tu primer oficial en la pantalla de inicio. En Safari, toca Compartir, luego Agregar a inicio, y vincula la página ahí con un enlace nuevo.`;
+      case "fr":
+        return `Sur un iPhone ou un iPad, les notifications exigent la page de votre second sur l’écran d’accueil. Dans Safari, touchez Partager, puis Sur l’écran d’accueil, et associez-y la page avec un nouveau lien.`;
+      case "ja":
+        return `iPhoneやiPadで通知を受け取るには、一等航海士のページをホーム画面に追加する必要があります。Safariで「共有」、「ホーム画面に追加」の順にタップし、そこで新しいリンクを使ってペアリングしてください。`;
+      case "ko":
+        return `iPhone이나 iPad에서 알림을 받으려면 일등항해사의 페이지가 홈 화면에 있어야 해요. Safari에서 공유를 누르고 홈 화면에 추가를 누른 다음, 거기에서 새 링크로 페어링하세요.`;
+      case "pl":
+        return `Na iPhonie lub iPadzie powiadomienia wymagają strony twojego pierwszego oficera na ekranie początkowym. W Safari stuknij „Udostępnij”, potem „Do ekranu początkowego” i sparuj tam stronę nowym linkiem.`;
+      case "pt-BR":
+        return `Em um iPhone ou iPad, as notificações precisam da página do seu imediato na Tela de Início. No Safari, toque em Compartilhar, depois em Adicionar à Tela de Início, e pareie a página ali com um link novo.`;
+      case "ru":
+        return `На iPhone или iPad для уведомлений нужна страница вашего старпома на экране «Домой». В Safari нажмите «Поделиться», затем «На экран „Домой“» и выполните там сопряжение по новой ссылке.`;
+      case "vi":
+        return `Trên iPhone hoặc iPad, cần có trang của thuyền phó trên Màn hình chính để nhận thông báo. Trong Safari, chạm Chia sẻ, rồi Thêm vào MH chính, và ghép nối trang ở đó bằng một liên kết mới.`;
+      case "zh-Hans":
+        return `在 iPhone 或 iPad 上，需要先把大副的页面添加到主屏幕才能收到通知。在 Safari 中轻点“共享”，再轻点“添加到主屏幕”，然后在那里用新链接配对。`;
+      case "zh-Hant":
+        return `在 iPhone 或 iPad 上，需要先把大副的頁面加入主畫面才能收到通知。在 Safari 中點一下「分享」，再點一下「加入主畫面」，然後在那裡用新連結配對。`;
+      case "en-XA":
+        return `[Öñ áñ îÞĥöñé öŕ îÞáð, ñöţîƒîçáţîöñš ñééð ýöûŕ ƒîŕšţ ɱáţé'š þáĝé öñ ţĥé Ĥöɱé Šçŕééñ. Îñ Šáƒáŕî, ţáþ Šĥáŕé, ţĥéñ Åðð ţö Ĥöɱé Šçŕééñ, áñð þáîŕ ţĥé þáĝé ţĥéŕé ŵîţĥ á ñéŵ ļîñķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On an iPhone or iPad, notifications need your first mate's page on the Home Screen. In Safari, tap Share, then Add to Home Screen, and pair the page there with a new link.‬`;
+    }
+    return `On an iPhone or iPad, notifications need your first mate's page on the Home Screen. In Safari, tap Share, then Add to Home Screen, and pair the page there with a new link.`;
+  }
+  function devicesBrowserNotifyOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإشعارات متوقفة`;
+      case "cs":
+        return `Oznámení vypnutá`;
+      case "de":
+        return `Benachrichtigungen aus`;
+      case "es":
+        return `Notificaciones desactivadas`;
+      case "fr":
+        return `Notifications désactivées`;
+      case "ja":
+        return `通知オフ`;
+      case "ko":
+        return `알림 꺼짐`;
+      case "pl":
+        return `Powiadomienia wyłączone`;
+      case "pt-BR":
+        return `Notificações desativadas`;
+      case "ru":
+        return `Уведомления выключены`;
+      case "vi":
+        return `Thông báo đang tắt`;
+      case "zh-Hans":
+        return `通知已关闭`;
+      case "zh-Hant":
+        return `通知已關閉`;
+      case "en-XA":
+        return `[Ñöţîƒîçáţîöñš öƒƒ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Notifications off‬`;
+    }
+    return `Notifications off`;
+  }
+  function devicesBrowserNotifyOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإشعارات مفعّلة، ولم يظهر أي منها بعد`;
+      case "cs":
+        return `Oznámení zapnutá, zatím se žádné nezobrazilo`;
+      case "de":
+        return `Benachrichtigungen an, noch keine angezeigt`;
+      case "es":
+        return `Notificaciones activadas, ninguna mostrada todavía`;
+      case "fr":
+        return `Notifications activées, aucune affichée pour l’instant`;
+      case "ja":
+        return `通知オン、まだ表示なし`;
+      case "ko":
+        return `알림 켜짐, 아직 표시된 알림 없음`;
+      case "pl":
+        return `Powiadomienia włączone, żadnego jeszcze nie pokazano`;
+      case "pt-BR":
+        return `Notificações ativadas, nenhuma exibida ainda`;
+      case "ru":
+        return `Уведомления включены, ещё ни одно не показано`;
+      case "vi":
+        return `Thông báo đang bật, chưa hiển thị thông báo nào`;
+      case "zh-Hans":
+        return `通知已开启，尚未显示过通知`;
+      case "zh-Hant":
+        return `通知已開啟，尚未顯示過通知`;
+      case "en-XA":
+        return `[Ñöţîƒîçáţîöñš öñ, ñöñé šĥöŵñ ýéţ ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Notifications on, none shown yet‬`;
+    }
+    return `Notifications on, none shown yet`;
+  }
+  function devicesBrowserNotifySay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يمكن لهذا المتصفح إشعارك بالبطاقات والردود الجديدة، حتى عندما تكون هذه الصفحة مغلقة.`;
+      case "cs":
+        return `Tento prohlížeč vás může upozornit na nové karty a odpovědi, i když je tato stránka zavřená.`;
+      case "de":
+        return `Dieser Browser kann dich über neue Karten und Antworten benachrichtigen, auch wenn diese Seite geschlossen ist.`;
+      case "es":
+        return `Este navegador puede avisarte de tarjetas y respuestas nuevas, incluso con esta página cerrada.`;
+      case "fr":
+        return `Ce navigateur peut vous avertir des nouvelles cartes et réponses, même quand cette page est fermée.`;
+      case "ja":
+        return `このページを閉じていても、新しいカードと返信をこのブラウザで通知できます。`;
+      case "ko":
+        return `이 페이지를 닫아도 이 브라우저가 새 카드와 답장을 알려 줄 수 있어요.`;
+      case "pl":
+        return `Ta przeglądarka może powiadamiać cię o nowych kartach i odpowiedziach, nawet gdy ta strona jest zamknięta.`;
+      case "pt-BR":
+        return `Este navegador pode avisar você de cartões e respostas novos, mesmo com esta página fechada.`;
+      case "ru":
+        return `Этот браузер может уведомлять вас о новых карточках и ответах, даже когда эта страница закрыта.`;
+      case "vi":
+        return `Trình duyệt này có thể thông báo cho bạn về thẻ và câu trả lời mới, ngay cả khi trang này đã đóng.`;
+      case "zh-Hans":
+        return `即使关闭本页面，此浏览器也可以通知你有新的卡片和回复。`;
+      case "zh-Hant":
+        return `即使關閉本頁面，這個瀏覽器也能通知你有新的卡片和回覆。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ çáñ ñöţîƒý ýöû öƒ ñéŵ çáŕðš áñð áñšŵéŕš, éṽéñ ŵĥîļé ţĥîš þáĝé îš çļöšéð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser can notify you of new cards and answers, even while this page is closed.‬`;
+    }
+    return `This browser can notify you of new cards and answers, even while this page is closed.`;
+  }
+  function devicesBrowserNotifyShown(input) {
+    const when = input.when;
+    switch (currentLanguage()) {
+      case "ar":
+        return `الإشعارات مفعّلة، آخر ظهور: ${when}`;
+      case "cs":
+        return `Oznámení zapnutá, poslední zobrazené: ${when}`;
+      case "de":
+        return `Benachrichtigungen an, zuletzt angezeigt: ${when}`;
+      case "es":
+        return `Notificaciones activadas, la última mostrada: ${when}`;
+      case "fr":
+        return `Notifications activées, dernière affichée : ${when}`;
+      case "ja":
+        return `通知オン、最後の表示：${when}`;
+      case "ko":
+        return `알림 켜짐, 마지막 표시: ${when}`;
+      case "pl":
+        return `Powiadomienia włączone, ostatnie pokazano: ${when}`;
+      case "pt-BR":
+        return `Notificações ativadas, última exibida: ${when}`;
+      case "ru":
+        return `Уведомления включены, последнее показано: ${when}`;
+      case "vi":
+        return `Thông báo đang bật, hiển thị gần nhất: ${when}`;
+      case "zh-Hans":
+        return `通知已开启，上次显示于 ${when}`;
+      case "zh-Hant":
+        return `通知已開啟，上次顯示於 ${when}`;
+      case "en-XA":
+        return `[Ñöţîƒîçáţîöñš öñ, ļášţ šĥöŵñ ${when} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Notifications on, last shown ‬${when}`;
+    }
+    return `Notifications on, last shown ${when}`;
+  }
+  function devicesBrowserNotifyTurnOn() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تفعيل الإشعارات`;
+      case "cs":
+        return `Zapnout oznámení`;
+      case "de":
+        return `Benachrichtigungen einschalten`;
+      case "es":
+        return `Activar notificaciones`;
+      case "fr":
+        return `Activer les notifications`;
+      case "ja":
+        return `通知をオンにする`;
+      case "ko":
+        return `알림 켜기`;
+      case "pl":
+        return `Włącz powiadomienia`;
+      case "pt-BR":
+        return `Ativar notificações`;
+      case "ru":
+        return `Включить уведомления`;
+      case "vi":
+        return `Bật thông báo`;
+      case "zh-Hans":
+        return `开启通知`;
+      case "zh-Hant":
+        return `開啟通知`;
+      case "en-XA":
+        return `[Ţûŕñ öñ ñöţîƒîçáţîöñš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Turn on notifications‬`;
+    }
+    return `Turn on notifications`;
+  }
+  function devicesBrowserOpen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح`;
+      case "cs":
+        return `Otevřít`;
+      case "de":
+        return `Öffnen`;
+      case "es":
+        return `Abrir`;
+      case "fr":
+        return `Ouvrir`;
+      case "ja":
+        return `開く`;
+      case "ko":
+        return `열기`;
+      case "pl":
+        return `Otwórz`;
+      case "pt-BR":
+        return `Abrir`;
+      case "ru":
+        return `Открыть`;
+      case "vi":
+        return `Mở`;
+      case "zh-Hans":
+        return `打开`;
+      case "zh-Hant":
+        return `開啟`;
+      case "en-XA":
+        return `[Öþéñ ~~]`;
+      case "ar-XB":
+        return `‮Open‬`;
+    }
+    return `Open`;
+  }
+  function devicesBrowserPageBlocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حظر متصفحك صفحة فتحها نائب القبطان. افتحها من هنا:`;
+      case "cs":
+        return `Váš prohlížeč zablokoval stránku, kterou otevřel váš první důstojník. Otevřete ji tady:`;
+      case "de":
+        return `Dein Browser hat eine Seite blockiert, die dein erster Offizier geöffnet hat. Öffne sie hier:`;
+      case "es":
+        return `Tu navegador bloqueó una página que abrió tu primer oficial. Ábrela aquí:`;
+      case "fr":
+        return `Votre navigateur a bloqué une page ouverte par votre second. Ouvrez-la ici :`;
+      case "ja":
+        return `一等航海士が開いたページをブラウザがブロックしました。ここから開いてください：`;
+      case "ko":
+        return `일등항해사가 연 페이지를 브라우저가 차단했어요. 여기에서 여세요:`;
+      case "pl":
+        return `Twoja przeglądarka zablokowała stronę otwartą przez twojego pierwszego oficera. Otwórz ją tutaj:`;
+      case "pt-BR":
+        return `Seu navegador bloqueou uma página que seu imediato abriu. Abra-a aqui:`;
+      case "ru":
+        return `Ваш браузер заблокировал страницу, которую открыл ваш старпом. Откройте её здесь:`;
+      case "vi":
+        return `Trình duyệt đã chặn một trang mà thuyền phó của bạn mở. Hãy mở trang đó tại đây:`;
+      case "zh-Hans":
+        return `你的浏览器拦截了大副打开的页面。请在这里打开：`;
+      case "zh-Hant":
+        return `你的瀏覽器封鎖了大副開啟的頁面。請在這裡開啟：`;
+      case "en-XA":
+        return `[Ýöûŕ ƀŕöŵšéŕ ƀļöçķéð á þáĝé ýöûŕ ƒîŕšţ ɱáţé öþéñéð. Öþéñ îţ ĥéŕé: ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your browser blocked a page your first mate opened. Open it here:‬`;
+    }
+    return `Your browser blocked a page your first mate opened. Open it here:`;
+  }
+  function devicesBrowserPageExpired() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهت صلاحية هذا الرابط. على حاسوب نائب القبطان، اضغط «التحكم من متصفح ويب» في الإعدادات ← الأجهزة لإنشاء رابط جديد.`;
+      case "cs":
+        return `Platnost tohoto odkazu vypršela. Na počítači vašeho prvního důstojníka vytvořte nový stisknutím „Ovládat z webového prohlížeče“ v Nastavení → Zařízení.`;
+      case "de":
+        return `Dieser Link ist abgelaufen. Drücke auf dem Computer deines ersten Offiziers „Über einen Webbrowser steuern“ in Einstellungen → Geräte, um einen neuen zu erstellen.`;
+      case "es":
+        return `Este enlace caducó. En la computadora de tu primer oficial, pulsa «Controlar desde un navegador web» en Configuración → Dispositivos para crear uno nuevo.`;
+      case "fr":
+        return `Ce lien a expiré. Sur l’ordinateur de votre second, appuyez sur « Contrôler depuis un navigateur web » dans Réglages → Appareils pour en créer un nouveau.`;
+      case "ja":
+        return `このリンクは期限切れです。一等航海士のコンピューターの「設定 → デバイス」で「Webブラウザから操作」を押して、新しく作成してください。`;
+      case "ko":
+        return `이 링크는 만료됐어요. 일등항해사가 있는 컴퓨터의 설정 → 기기에서 '웹 브라우저에서 조작'을 눌러 새 링크를 만드세요.`;
+      case "pl":
+        return `Ten link wygasł. Na komputerze twojego pierwszego oficera naciśnij „Steruj z przeglądarki” w sekcji Ustawienia → Urządzenia, aby utworzyć nowy.`;
+      case "pt-BR":
+        return `Este link expirou. No computador do seu imediato, pressione “Controlar por um navegador web” em Ajustes → Dispositivos para criar um novo.`;
+      case "ru":
+        return `Срок этой ссылки истёк. На компьютере вашего старпома нажмите «Управлять из веб-браузера» в разделе Настройки → Устройства, чтобы создать новую.`;
+      case "vi":
+        return `Liên kết này đã hết hạn. Trên máy tính của thuyền phó, hãy nhấn “Điều khiển từ trình duyệt web” trong Cài đặt → Thiết bị để tạo liên kết mới.`;
+      case "zh-Hans":
+        return `此链接已过期。请在你的大副所在电脑的“设置 → 设备”中按“从网页浏览器控制”，生成新的链接。`;
+      case "zh-Hant":
+        return `這個連結已過期。請在你的大副所在電腦的「設定 → 裝置」中按「從網頁瀏覽器控制」，產生新的連結。`;
+      case "en-XA":
+        return `[Ţĥîš ļîñķ éẋþîŕéð. Öñ ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ, þŕéšš Çöñţŕöļ ƒŕöɱ á ŵéƀ ƀŕöŵšéŕ îñ Šéţţîñĝš → Ðéṽîçéš ţö ɱáķé á ñéŵ öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This link expired. On your first mate's computer, press Control from a web browser in Settings → Devices to make a new one.‬`;
+    }
+    return `This link expired. On your first mate's computer, press Control from a web browser in Settings → Devices to make a new one.`;
+  }
+  function devicesBrowserPageHomeScreen() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لإقران هذه الصفحة على شاشتك الرئيسية، اضغط «التحكم من متصفح ويب» في الإعدادات ← الأجهزة والصق رابطه هنا.`;
+      case "cs":
+        return `Pokud chcete tuto stránku spárovat na ploše, stiskněte „Ovládat z webového prohlížeče“ v Nastavení → Zařízení a odkaz vložte sem.`;
+      case "de":
+        return `Um diese Seite auf deinem Home-Bildschirm zu koppeln, drücke „Über einen Webbrowser steuern“ in Einstellungen → Geräte und füge den Link hier ein.`;
+      case "es":
+        return `Para vincular esta página en tu pantalla de inicio, pulsa «Controlar desde un navegador web» en Configuración → Dispositivos y pega su enlace aquí.`;
+      case "fr":
+        return `Pour associer cette page sur votre écran d’accueil, appuyez sur « Contrôler depuis un navigateur web » dans Réglages → Appareils et collez son lien ici.`;
+      case "ja":
+        return `ホーム画面のこのページをペアリングするには、「設定 → デバイス」で「Webブラウザから操作」を押し、そのリンクをここに貼り付けてください。`;
+      case "ko":
+        return `홈 화면의 이 페이지를 페어링하려면 설정 → 기기에서 '웹 브라우저에서 조작'을 누르고 그 링크를 여기에 붙여넣으세요.`;
+      case "pl":
+        return `Aby sparować tę stronę na ekranie początkowym, naciśnij „Steruj z przeglądarki” w sekcji Ustawienia → Urządzenia i wklej link tutaj.`;
+      case "pt-BR":
+        return `Para parear esta página na sua Tela de Início, pressione “Controlar por um navegador web” em Ajustes → Dispositivos e cole o link aqui.`;
+      case "ru":
+        return `Чтобы выполнить сопряжение этой страницы на экране «Домой», нажмите «Управлять из веб-браузера» в разделе Настройки → Устройства и вставьте ссылку сюда.`;
+      case "vi":
+        return `Để ghép nối trang này trên Màn hình chính, hãy nhấn “Điều khiển từ trình duyệt web” trong Cài đặt → Thiết bị rồi dán liên kết vào đây.`;
+      case "zh-Hans":
+        return `要配对主屏幕上的本页面，请在“设置 → 设备”中按“从网页浏览器控制”，然后把它的链接粘贴到这里。`;
+      case "zh-Hant":
+        return `要配對主畫面上的本頁面，請在「設定 → 裝置」中按「從網頁瀏覽器控制」，然後把它的連結貼到這裡。`;
+      case "en-XA":
+        return `[Ţö þáîŕ ţĥîš þáĝé öñ ýöûŕ Ĥöɱé Šçŕééñ, þŕéšš Çöñţŕöļ ƒŕöɱ á ŵéƀ ƀŕöŵšéŕ îñ Šéţţîñĝš → Ðéṽîçéš áñð þášţé îţš ļîñķ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To pair this page on your Home Screen, press Control from a web browser in Settings → Devices and paste its link here.‬`;
+    }
+    return `To pair this page on your Home Screen, press Control from a web browser in Settings → Devices and paste its link here.`;
+  }
+  function devicesBrowserPageLinkUnread() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا ليس رابطًا للمتصفح. انسخ الرابط كاملًا والصقه هنا.`;
+      case "cs":
+        return `Tohle není odkaz pro prohlížeč. Zkopírujte celý odkaz a vložte ho sem.`;
+      case "de":
+        return `Das ist kein Browser-Link. Kopiere den ganzen Link und füge ihn hier ein.`;
+      case "es":
+        return `Ese no es un enlace para navegador. Copia el enlace completo y pégalo aquí.`;
+      case "fr":
+        return `Ce n’est pas un lien pour navigateur. Copiez le lien entier et collez-le ici.`;
+      case "ja":
+        return `これはブラウザ用リンクではありません。リンク全体をコピーして、ここに貼り付けてください。`;
+      case "ko":
+        return `브라우저 링크가 아니에요. 링크 전체를 복사해 여기에 붙여넣으세요.`;
+      case "pl":
+        return `To nie jest link dla przeglądarki. Skopiuj cały link i wklej go tutaj.`;
+      case "pt-BR":
+        return `Esse não é um link para navegador. Copie o link inteiro e cole-o aqui.`;
+      case "ru":
+        return `Это не ссылка для браузера. Скопируйте ссылку целиком и вставьте её сюда.`;
+      case "vi":
+        return `Đó không phải là liên kết trình duyệt. Hãy sao chép toàn bộ liên kết rồi dán vào đây.`;
+      case "zh-Hans":
+        return `这不是浏览器链接。请复制完整链接并粘贴到这里。`;
+      case "zh-Hant":
+        return `這不是瀏覽器連結。請複製完整連結並貼到這裡。`;
+      case "en-XA":
+        return `[Ţĥáţ îš ñöţ á ƀŕöŵšéŕ ļîñķ. Çöþý ţĥé ŵĥöļé ļîñķ áñð þášţé îţ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮That is not a browser link. Copy the whole link and paste it here.‬`;
+    }
+    return `That is not a browser link. Copy the whole link and paste it here.`;
+  }
+  function devicesBrowserPageNoKeys() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يستطيع هذا المتصفح الاحتفاظ بمفتاح، لذا لا يمكن إقرانه. افتح الرابط في إصدار حديث من Chrome أو Edge أو Firefox أو Safari، خارج النافذة الخاصة.`;
+      case "cs":
+        return `Tento prohlížeč neumí uchovat klíč, takže se nemůže spárovat. Otevřete odkaz v aktuálním Chromu, Edgi, Firefoxu nebo Safari mimo anonymní okno.`;
+      case "de":
+        return `Dieser Browser kann keinen Schlüssel aufbewahren und sich deshalb nicht koppeln. Öffne den Link in einem aktuellen Chrome, Edge, Firefox oder Safari, außerhalb eines privaten Fensters.`;
+      case "es":
+        return `Este navegador no puede guardar una clave, así que no puede vincularse. Abre el enlace en una versión actual de Chrome, Edge, Firefox o Safari, fuera de una ventana privada.`;
+      case "fr":
+        return `Ce navigateur ne peut pas conserver de clé, il ne peut donc pas être associé. Ouvrez le lien dans une version récente de Chrome, Edge, Firefox ou Safari, hors d’une fenêtre de navigation privée.`;
+      case "ja":
+        return `このブラウザはキーを保存できないため、ペアリングできません。プライベートウインドウ以外で、最新の Chrome、Edge、Firefox、Safari のいずれかでリンクを開いてください。`;
+      case "ko":
+        return `이 브라우저는 키를 보관할 수 없어서 페어링할 수 없어요. 비공개 창이 아닌 최신 Chrome, Edge, Firefox 또는 Safari에서 링크를 여세요.`;
+      case "pl":
+        return `Ta przeglądarka nie może przechować klucza, więc nie da się jej sparować. Otwórz link w aktualnej wersji Chrome, Edge, Firefox lub Safari, poza oknem prywatnym.`;
+      case "pt-BR":
+        return `Este navegador não consegue guardar uma chave, então não pode ser pareado. Abra o link em uma versão atual do Chrome, Edge, Firefox ou Safari, fora de uma janela privada.`;
+      case "ru":
+        return `Этот браузер не может хранить ключ, поэтому сопряжение невозможно. Откройте ссылку в актуальной версии Chrome, Edge, Firefox или Safari, не в приватном окне.`;
+      case "vi":
+        return `Trình duyệt này không thể giữ khóa nên không thể ghép nối. Hãy mở liên kết trong phiên bản mới của Chrome, Edge, Firefox hoặc Safari, ngoài cửa sổ riêng tư.`;
+      case "zh-Hans":
+        return `此浏览器无法保存密钥，因此无法配对。请在隐私窗口之外，用最新版的 Chrome、Edge、Firefox 或 Safari 打开此链接。`;
+      case "zh-Hant":
+        return `這個瀏覽器無法保存金鑰，所以無法配對。請在私密視窗以外，用最新版的 Chrome、Edge、Firefox 或 Safari 開啟這個連結。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ çáññöţ ķééþ á ķéý, šö îţ çáññöţ þáîŕ. Öþéñ ţĥé ļîñķ îñ á çûŕŕéñţ Çĥŕöɱé, Éðĝé, Ƒîŕéƒöẋ öŕ Šáƒáŕî, öûţšîðé á þŕîṽáţé ŵîñðöŵ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser cannot keep a key, so it cannot pair. Open the link in a current Chrome, Edge, Firefox or Safari, outside a private window.‬`;
+    }
+    return `This browser cannot keep a key, so it cannot pair. Open the link in a current Chrome, Edge, Firefox or Safari, outside a private window.`;
+  }
+  function devicesBrowserPageNotPaired() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المتصفح غير مقترن بنائب القبطان. على حاسوب نائب القبطان، اضغط «التحكم من متصفح ويب» في الإعدادات ← الأجهزة وافتح رابطه هنا.`;
+      case "cs":
+        return `Tento prohlížeč není spárovaný s vaším prvním důstojníkem. Na počítači vašeho prvního důstojníka stiskněte „Ovládat z webového prohlížeče“ v Nastavení → Zařízení a odkaz otevřete zde.`;
+      case "de":
+        return `Dieser Browser ist nicht mit deinem ersten Offizier gekoppelt. Drücke auf dem Computer deines ersten Offiziers „Über einen Webbrowser steuern“ in Einstellungen → Geräte und öffne den Link hier.`;
+      case "es":
+        return `Este navegador no está vinculado con tu primer oficial. En la computadora de tu primer oficial, pulsa «Controlar desde un navegador web» en Configuración → Dispositivos y abre su enlace aquí.`;
+      case "fr":
+        return `Ce navigateur n’est pas associé à votre second. Sur l’ordinateur de votre second, appuyez sur « Contrôler depuis un navigateur web » dans Réglages → Appareils et ouvrez son lien ici.`;
+      case "ja":
+        return `このブラウザは一等航海士とペアリングされていません。一等航海士のコンピューターの「設定 → デバイス」で「Webブラウザから操作」を押し、そのリンクをここで開いてください。`;
+      case "ko":
+        return `이 브라우저는 일등항해사와 페어링되지 않았어요. 일등항해사가 있는 컴퓨터의 설정 → 기기에서 '웹 브라우저에서 조작'을 누르고 그 링크를 여기에서 여세요.`;
+      case "pl":
+        return `Ta przeglądarka nie jest sparowana z twoim pierwszym oficerem. Na komputerze twojego pierwszego oficera naciśnij „Steruj z przeglądarki” w sekcji Ustawienia → Urządzenia i otwórz link tutaj.`;
+      case "pt-BR":
+        return `Este navegador não está pareado com seu imediato. No computador do seu imediato, pressione “Controlar por um navegador web” em Ajustes → Dispositivos e abra o link aqui.`;
+      case "ru":
+        return `Этот браузер не сопряжён с вашим старпомом. На компьютере вашего старпома нажмите «Управлять из веб-браузера» в разделе Настройки → Устройства и откройте ссылку здесь.`;
+      case "vi":
+        return `Trình duyệt này chưa được ghép nối với thuyền phó của bạn. Trên máy tính của thuyền phó, hãy nhấn “Điều khiển từ trình duyệt web” trong Cài đặt → Thiết bị rồi mở liên kết ở đây.`;
+      case "zh-Hans":
+        return `此浏览器尚未与你的大副配对。请在你的大副所在电脑的“设置 → 设备”中按“从网页浏览器控制”，然后在这里打开它的链接。`;
+      case "zh-Hant":
+        return `這個瀏覽器尚未與你的大副配對。請在你的大副所在電腦的「設定 → 裝置」中按「從網頁瀏覽器控制」，然後在這裡開啟它的連結。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ îš ñöţ þáîŕéð ŵîţĥ ýöûŕ ƒîŕšţ ɱáţé. Öñ ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ, þŕéšš Çöñţŕöļ ƒŕöɱ á ŵéƀ ƀŕöŵšéŕ îñ Šéţţîñĝš → Ðéṽîçéš áñð öþéñ îţš ļîñķ ĥéŕé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser is not paired with your first mate. On your first mate's computer, press Control from a web browser in Settings → Devices and open its link here.‬`;
+    }
+    return `This browser is not paired with your first mate. On your first mate's computer, press Control from a web browser in Settings → Devices and open its link here.`;
+  }
+  function devicesBrowserPagePair() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إقران`;
+      case "cs":
+        return `Spárovat`;
+      case "de":
+        return `Koppeln`;
+      case "es":
+        return `Vincular`;
+      case "fr":
+        return `Associer`;
+      case "ja":
+        return `ペアリング`;
+      case "ko":
+        return `페어링`;
+      case "pl":
+        return `Sparuj`;
+      case "pt-BR":
+        return `Parear`;
+      case "ru":
+        return `Выполнить сопряжение`;
+      case "vi":
+        return `Ghép nối`;
+      case "zh-Hans":
+        return `配对`;
+      case "zh-Hant":
+        return `配對`;
+      case "en-XA":
+        return `[Þáîŕ ~~]`;
+      case "ar-XB":
+        return `‮Pair‬`;
+    }
+    return `Pair`;
+  }
+  function devicesBrowserPagePairing() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ إقران هذا المتصفح…`;
+      case "cs":
+        return `Párování tohoto prohlížeče…`;
+      case "de":
+        return `Dieser Browser wird gekoppelt…`;
+      case "es":
+        return `Vinculando este navegador…`;
+      case "fr":
+        return `Association de ce navigateur…`;
+      case "ja":
+        return `このブラウザをペアリングしています…`;
+      case "ko":
+        return `이 브라우저를 페어링하는 중…`;
+      case "pl":
+        return `Parowanie tej przeglądarki…`;
+      case "pt-BR":
+        return `Pareando este navegador…`;
+      case "ru":
+        return `Сопряжение этого браузера…`;
+      case "vi":
+        return `Đang ghép nối trình duyệt này…`;
+      case "zh-Hans":
+        return `正在配对此浏览器…`;
+      case "zh-Hant":
+        return `正在配對這個瀏覽器…`;
+      case "en-XA":
+        return `[Þáîŕîñĝ ţĥîš ƀŕöŵšéŕ… ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Pairing this browser…‬`;
+    }
+    return `Pairing this browser…`;
+  }
+  function devicesBrowserPageRemoved() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُزيل هذا المتصفح من نائب القبطان. لإقرانه مجددًا، اضغط «التحكم من متصفح ويب» في الإعدادات ← الأجهزة.`;
+      case "cs":
+        return `Tento prohlížeč byl od vašeho prvního důstojníka odebrán. Znovu ho spárujete stisknutím „Ovládat z webového prohlížeče“ v Nastavení → Zařízení.`;
+      case "de":
+        return `Dieser Browser wurde von deinem ersten Offizier entfernt. Um ihn erneut zu koppeln, drücke „Über einen Webbrowser steuern“ in Einstellungen → Geräte.`;
+      case "es":
+        return `Este navegador se quitó de tu primer oficial. Para volver a vincularlo, pulsa «Controlar desde un navegador web» en Configuración → Dispositivos.`;
+      case "fr":
+        return `Ce navigateur a été retiré de votre second. Pour l’associer de nouveau, appuyez sur « Contrôler depuis un navigateur web » dans Réglages → Appareils.`;
+      case "ja":
+        return `このブラウザは一等航海士から削除されました。もう一度ペアリングするには、「設定 → デバイス」で「Webブラウザから操作」を押してください。`;
+      case "ko":
+        return `이 브라우저는 일등항해사에서 제거됐어요. 다시 페어링하려면 설정 → 기기에서 '웹 브라우저에서 조작'을 누르세요.`;
+      case "pl":
+        return `Tę przeglądarkę usunięto z urządzeń twojego pierwszego oficera. Aby sparować ją ponownie, naciśnij „Steruj z przeglądarki” w sekcji Ustawienia → Urządzenia.`;
+      case "pt-BR":
+        return `Este navegador foi removido do seu imediato. Para pareá-lo de novo, pressione “Controlar por um navegador web” em Ajustes → Dispositivos.`;
+      case "ru":
+        return `Этот браузер удалён из сопряжённых с вашим старпомом. Чтобы выполнить сопряжение снова, нажмите «Управлять из веб-браузера» в разделе Настройки → Устройства.`;
+      case "vi":
+        return `Trình duyệt này đã bị gỡ khỏi thuyền phó của bạn. Để ghép nối lại, hãy nhấn “Điều khiển từ trình duyệt web” trong Cài đặt → Thiết bị.`;
+      case "zh-Hans":
+        return `此浏览器已从你的大副中移除。要重新配对，请在“设置 → 设备”中按“从网页浏览器控制”。`;
+      case "zh-Hant":
+        return `這個瀏覽器已從你的大副移除。要重新配對，請在「設定 → 裝置」中按「從網頁瀏覽器控制」。`;
+      case "en-XA":
+        return `[Ţĥîš ƀŕöŵšéŕ ŵáš ŕéɱöṽéð ƒŕöɱ ýöûŕ ƒîŕšţ ɱáţé. Ţö þáîŕ îţ áĝáîñ, þŕéšš Çöñţŕöļ ƒŕöɱ á ŵéƀ ƀŕöŵšéŕ îñ Šéţţîñĝš → Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This browser was removed from your first mate. To pair it again, press Control from a web browser in Settings → Devices.‬`;
+    }
+    return `This browser was removed from your first mate. To pair it again, press Control from a web browser in Settings → Devices.`;
+  }
+  function devicesBrowserPageUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُنشئ نائب القبطان هذا الرابط. لإنشاء رابط جديد، اضغط «التحكم من متصفح ويب» في الإعدادات ← الأجهزة.`;
+      case "cs":
+        return `Tento odkaz nevytvořil váš první důstojník. Nový vytvoříte stisknutím „Ovládat z webového prohlížeče“ v Nastavení → Zařízení.`;
+      case "de":
+        return `Dieser Link stammt nicht von deinem ersten Offizier. Um einen neuen zu erstellen, drücke „Über einen Webbrowser steuern“ in Einstellungen → Geräte.`;
+      case "es":
+        return `Tu primer oficial no creó este enlace. Para crear uno nuevo, pulsa «Controlar desde un navegador web» en Configuración → Dispositivos.`;
+      case "fr":
+        return `Ce lien n’a pas été créé par votre second. Pour en créer un nouveau, appuyez sur « Contrôler depuis un navigateur web » dans Réglages → Appareils.`;
+      case "ja":
+        return `このリンクは一等航海士が作成したものではありません。新しく作成するには、「設定 → デバイス」で「Webブラウザから操作」を押してください。`;
+      case "ko":
+        return `일등항해사가 만든 링크가 아니에요. 새 링크를 만들려면 설정 → 기기에서 '웹 브라우저에서 조작'을 누르세요.`;
+      case "pl":
+        return `Ten link nie pochodzi od twojego pierwszego oficera. Aby utworzyć nowy, naciśnij „Steruj z przeglądarki” w sekcji Ustawienia → Urządzenia.`;
+      case "pt-BR":
+        return `Seu imediato não criou este link. Para criar um novo, pressione “Controlar por um navegador web” em Ajustes → Dispositivos.`;
+      case "ru":
+        return `Эту ссылку создал не ваш старпом. Чтобы создать новую, нажмите «Управлять из веб-браузера» в разделе Настройки → Устройства.`;
+      case "vi":
+        return `Liên kết này không do thuyền phó của bạn tạo. Để tạo liên kết mới, hãy nhấn “Điều khiển từ trình duyệt web” trong Cài đặt → Thiết bị.`;
+      case "zh-Hans":
+        return `此链接不是你的大副生成的。要生成新的链接，请在“设置 → 设备”中按“从网页浏览器控制”。`;
+      case "zh-Hant":
+        return `這個連結不是你的大副產生的。要產生新的連結，請在「設定 → 裝置」中按「從網頁瀏覽器控制」。`;
+      case "en-XA":
+        return `[Ýöûŕ ƒîŕšţ ɱáţé ðîð ñöţ ɱáķé ţĥîš ļîñķ. Ţö ɱáķé á ñéŵ öñé, þŕéšš Çöñţŕöļ ƒŕöɱ á ŵéƀ ƀŕöŵšéŕ îñ Šéţţîñĝš → Ðéṽîçéš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Your first mate did not make this link. To make a new one, press Control from a web browser in Settings → Devices.‬`;
+    }
+    return `Your first mate did not make this link. To make a new one, press Control from a web browser in Settings → Devices.`;
+  }
+  function devicesBrowserPageUsed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `استُخدم هذا الرابط من قبل. على حاسوب نائب القبطان، اضغط «التحكم من متصفح ويب» في الإعدادات ← الأجهزة لإنشاء رابط جديد.`;
+      case "cs":
+        return `Tento odkaz už byl použit. Na počítači vašeho prvního důstojníka vytvořte nový stisknutím „Ovládat z webového prohlížeče“ v Nastavení → Zařízení.`;
+      case "de":
+        return `Dieser Link wurde schon verwendet. Drücke auf dem Computer deines ersten Offiziers „Über einen Webbrowser steuern“ in Einstellungen → Geräte, um einen neuen zu erstellen.`;
+      case "es":
+        return `Este enlace ya se usó. En la computadora de tu primer oficial, pulsa «Controlar desde un navegador web» en Configuración → Dispositivos para crear uno nuevo.`;
+      case "fr":
+        return `Ce lien a déjà été utilisé. Sur l’ordinateur de votre second, appuyez sur « Contrôler depuis un navigateur web » dans Réglages → Appareils pour en créer un nouveau.`;
+      case "ja":
+        return `このリンクはすでに使われています。一等航海士のコンピューターの「設定 → デバイス」で「Webブラウザから操作」を押して、新しく作成してください。`;
+      case "ko":
+        return `이 링크는 이미 사용됐어요. 일등항해사가 있는 컴퓨터의 설정 → 기기에서 '웹 브라우저에서 조작'을 눌러 새 링크를 만드세요.`;
+      case "pl":
+        return `Ten link został już użyty. Na komputerze twojego pierwszego oficera naciśnij „Steruj z przeglądarki” w sekcji Ustawienia → Urządzenia, aby utworzyć nowy.`;
+      case "pt-BR":
+        return `Este link já foi usado. No computador do seu imediato, pressione “Controlar por um navegador web” em Ajustes → Dispositivos para criar um novo.`;
+      case "ru":
+        return `Эта ссылка уже использована. На компьютере вашего старпома нажмите «Управлять из веб-браузера» в разделе Настройки → Устройства, чтобы создать новую.`;
+      case "vi":
+        return `Liên kết này đã được dùng. Trên máy tính của thuyền phó, hãy nhấn “Điều khiển từ trình duyệt web” trong Cài đặt → Thiết bị để tạo liên kết mới.`;
+      case "zh-Hans":
+        return `此链接已被使用过。请在你的大副所在电脑的“设置 → 设备”中按“从网页浏览器控制”，生成新的链接。`;
+      case "zh-Hant":
+        return `這個連結已經用過了。請在你的大副所在電腦的「設定 → 裝置」中按「從網頁瀏覽器控制」，產生新的連結。`;
+      case "en-XA":
+        return `[Ţĥîš ļîñķ ŵáš áļŕéáðý ûšéð. Öñ ýöûŕ ƒîŕšţ ɱáţé'š çöɱþûţéŕ, þŕéšš Çöñţŕöļ ƒŕöɱ á ŵéƀ ƀŕöŵšéŕ îñ Šéţţîñĝš → Ðéṽîçéš ţö ɱáķé á ñéŵ öñé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮This link was already used. On your first mate's computer, press Control from a web browser in Settings → Devices to make a new one.‬`;
+    }
+    return `This link was already used. On your first mate's computer, press Control from a web browser in Settings → Devices to make a new one.`;
+  }
+  function devicesBrowserPaired(input) {
+    const date = input.date;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مقترن منذ ${date}`;
+      case "cs":
+        return `Spárováno ${date}`;
+      case "de":
+        return `Gekoppelt am ${date}`;
+      case "es":
+        return `Vinculado el ${date}`;
+      case "fr":
+        return `Associé le ${date}`;
+      case "ja":
+        return `${date} にペアリング`;
+      case "ko":
+        return `${date}에 페어링됨`;
+      case "pl":
+        return `Sparowano ${date}`;
+      case "pt-BR":
+        return `Pareado em ${date}`;
+      case "ru":
+        return `Сопряжён ${date}`;
+      case "vi":
+        return `Đã ghép nối ${date}`;
+      case "zh-Hans":
+        return `配对于 ${date}`;
+      case "zh-Hant":
+        return `配對於 ${date}`;
+      case "en-XA":
+        return `[Þáîŕéð ${date} ~~~]`;
+      case "ar-XB":
+        return `‮Paired ‬${date}`;
+    }
+    return `Paired ${date}`;
+  }
+  function devicesBrowserPanelHere() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على هذا الحاسوب، افتح هذا الرابط في متصفح. يعمل مرة واحدة.`;
+      case "cs":
+        return `Na tomto počítači otevřete tento odkaz v prohlížeči. Funguje jen jednou.`;
+      case "de":
+        return `Öffne diesen Link auf diesem Computer in einem Browser. Er funktioniert einmal.`;
+      case "es":
+        return `En esta computadora, abre este enlace en un navegador. Funciona una vez.`;
+      case "fr":
+        return `Sur cet ordinateur, ouvrez ce lien dans un navigateur. Il fonctionne une fois.`;
+      case "ja":
+        return `このコンピューターで、このリンクをブラウザで開いてください。1回だけ有効です。`;
+      case "ko":
+        return `이 컴퓨터에서 브라우저로 이 링크를 여세요. 한 번만 사용할 수 있어요.`;
+      case "pl":
+        return `Na tym komputerze otwórz ten link w przeglądarce. Działa raz.`;
+      case "pt-BR":
+        return `Neste computador, abra este link em um navegador. Ele funciona uma vez.`;
+      case "ru":
+        return `Откройте эту ссылку в браузере на этом компьютере. Она действует один раз.`;
+      case "vi":
+        return `Trên máy tính này, hãy mở liên kết này trong trình duyệt. Liên kết chỉ dùng được một lần.`;
+      case "zh-Hans":
+        return `在这台电脑上，用浏览器打开此链接。它仅可使用一次。`;
+      case "zh-Hant":
+        return `在這台電腦上，用瀏覽器開啟這個連結。它只能用一次。`;
+      case "en-XA":
+        return `[Öñ ţĥîš çöɱþûţéŕ, öþéñ ţĥîš ļîñķ îñ á ƀŕöŵšéŕ. Îţ ŵöŕķš öñçé. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On this computer, open this link in a browser. It works once.‬`;
+    }
+    return `On this computer, open this link in a browser. It works once.`;
+  }
+  function devicesBrowserPanelTailscale() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `على جهاز آخر في شبكة Tailscale الخاصة بك، امسح الرمز أو افتح هذا الرابط.`;
+      case "cs":
+        return `Na jiném zařízení ve vaší síti Tailscale naskenujte kód nebo otevřete tento odkaz.`;
+      case "de":
+        return `Scanne auf einem anderen Gerät in deinem Tailscale-Netzwerk den Code oder öffne diesen Link.`;
+      case "es":
+        return `En otro dispositivo de tu red de Tailscale, escanea el código o abre este enlace.`;
+      case "fr":
+        return `Sur un autre appareil de votre réseau Tailscale, scannez le code ou ouvrez ce lien.`;
+      case "ja":
+        return `Tailscale ネットワーク内の別のデバイスで、コードを読み取るか、このリンクを開いてください。`;
+      case "ko":
+        return `Tailscale 네트워크의 다른 기기에서 코드를 스캔하거나 이 링크를 여세요.`;
+      case "pl":
+        return `Na innym urządzeniu w twojej sieci Tailscale zeskanuj kod lub otwórz ten link.`;
+      case "pt-BR":
+        return `Em outro dispositivo da sua rede Tailscale, escaneie o código ou abra este link.`;
+      case "ru":
+        return `На другом устройстве в вашей сети Tailscale отсканируйте код или откройте эту ссылку.`;
+      case "vi":
+        return `Trên một thiết bị khác trong mạng Tailscale của bạn, hãy quét mã hoặc mở liên kết này.`;
+      case "zh-Hans":
+        return `在你的 Tailscale 网络中的另一台设备上，扫描二维码或打开此链接。`;
+      case "zh-Hant":
+        return `在你 Tailscale 網路中的另一台裝置上，掃描條碼或開啟這個連結。`;
+      case "en-XA":
+        return `[Öñ áñöţĥéŕ ðéṽîçé îñ ýöûŕ Ţáîļšçáļé ñéţŵöŕķ, šçáñ ţĥé çöðé öŕ öþéñ ţĥîš ļîñķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮On another device in your Tailscale network, scan the code or open this link.‬`;
+    }
+    return `On another device in your Tailscale network, scan the code or open this link.`;
+  }
+  function devicesBrowserPortHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يشغل برنامج آخر على هذا الحاسوب المنفذ الذي يفتح عنده المتصفح نائب القبطان، لذا لا يوجد رابط لهذا الحاسوب. أغلق ذلك البرنامج، ثم أنشئ رابطًا جديدًا.`;
+      case "cs":
+        return `Port, na kterém prohlížeč otevírá vašeho prvního důstojníka, drží na tomto počítači jiný program, takže tento počítač nemá žádný odkaz. Ukončete ten program a vytvořte nový odkaz.`;
+      case "de":
+        return `Ein anderes Programm auf diesem Computer belegt den Port, über den ein Browser deinen ersten Offizier öffnet, deshalb gibt es keinen Link für diesen Computer. Beende das Programm und erstelle dann einen neuen Link.`;
+      case "es":
+        return `Otro programa de esta computadora ocupa el puerto en el que un navegador abre a tu primer oficial, así que esta computadora no tiene enlace. Cierra ese programa y crea un enlace nuevo.`;
+      case "fr":
+        return `Un autre programme de cet ordinateur occupe le port où un navigateur ouvre votre second, donc cet ordinateur n’a pas de lien. Quittez ce programme, puis créez un nouveau lien.`;
+      case "ja":
+        return `このコンピューターの別のプログラムが、ブラウザで一等航海士を開くポートを使っているため、このコンピューター用のリンクはありません。そのプログラムを終了してから、新しいリンクを作成してください。`;
+      case "ko":
+        return `이 컴퓨터의 다른 프로그램이 브라우저로 일등항해사를 여는 포트를 쓰고 있어서 이 컴퓨터용 링크가 없어요. 그 프로그램을 종료한 다음 새 링크를 만드세요.`;
+      case "pl":
+        return `Inny program na tym komputerze zajmuje port, przez który przeglądarka otwiera twojego pierwszego oficera, więc ten komputer nie ma linku. Zamknij ten program, a potem utwórz nowy link.`;
+      case "pt-BR":
+        return `Outro programa neste computador ocupa a porta em que um navegador abre seu imediato, então este computador não tem link. Feche esse programa e crie um novo link.`;
+      case "ru":
+        return `Другая программа на этом компьютере занимает порт, по которому браузер открывает вашего старпома, поэтому для этого компьютера ссылки нет. Закройте эту программу и создайте новую ссылку.`;
+      case "vi":
+        return `Một chương trình khác trên máy tính này đang giữ cổng mà trình duyệt dùng để mở thuyền phó của bạn, nên máy tính này không có liên kết. Hãy thoát chương trình đó rồi tạo liên kết mới.`;
+      case "zh-Hans":
+        return `这台电脑上的另一个程序占用了浏览器打开你的大副所用的端口，所以这台电脑没有链接。请退出那个程序，然后生成新的链接。`;
+      case "zh-Hant":
+        return `這台電腦上的另一個程式佔用了瀏覽器開啟你的大副所用的連接埠，所以這台電腦沒有連結。請結束那個程式，然後產生新的連結。`;
+      case "en-XA":
+        return `[Åñöţĥéŕ þŕöĝŕáɱ öñ ţĥîš çöɱþûţéŕ ĥöļðš ţĥé þöŕţ á ƀŕöŵšéŕ öþéñš ýöûŕ ƒîŕšţ ɱáţé áţ, šö ţĥîš çöɱþûţéŕ ĥáš ñö ļîñķ. Ǫûîţ ţĥáţ þŕöĝŕáɱ, ţĥéñ ɱáķé á ñéŵ ļîñķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Another program on this computer holds the port a browser opens your first mate at, so this computer has no link. Quit that program, then make a new link.‬`;
+    }
+    return `Another program on this computer holds the port a browser opens your first mate at, so this computer has no link. Quit that program, then make a new link.`;
+  }
+  function devicesBrowserRemove() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة`;
+      case "cs":
+        return `Odebrat`;
+      case "de":
+        return `Entfernen`;
+      case "es":
+        return `Quitar`;
+      case "fr":
+        return `Retirer`;
+      case "ja":
+        return `削除`;
+      case "ko":
+        return `제거`;
+      case "pl":
+        return `Usuń`;
+      case "pt-BR":
+        return `Remover`;
+      case "ru":
+        return `Удалить`;
+      case "vi":
+        return `Gỡ bỏ`;
+      case "zh-Hans":
+        return `移除`;
+      case "zh-Hant":
+        return `移除`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ~~]`;
+      case "ar-XB":
+        return `‮Remove‬`;
+    }
+    return `Remove`;
+  }
+  function devicesBrowserRemoveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر على Infinitary إزالة ذلك المتصفح. حاول مرة أخرى.`;
+      case "cs":
+        return `Aplikace Infinitary nedokázala ten prohlížeč odebrat. Zkuste to znovu.`;
+      case "de":
+        return `Infinitary konnte diesen Browser nicht entfernen. Versuch es noch einmal.`;
+      case "es":
+        return `Infinitary no pudo quitar ese navegador. Vuelve a intentarlo.`;
+      case "fr":
+        return `Infinitary n’a pas pu retirer ce navigateur. Réessayez.`;
+      case "ja":
+        return `Infinitary はそのブラウザを削除できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `Infinitary가 그 브라우저를 제거하지 못했어요. 다시 시도하세요.`;
+      case "pl":
+        return `Aplikacji Infinitary nie udało się usunąć tej przeglądarki. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu remover esse navegador. Tente de novo.`;
+      case "ru":
+        return `Приложению Infinitary не удалось удалить этот браузер. Попробуйте снова.`;
+      case "vi":
+        return `Infinitary không thể gỡ bỏ trình duyệt đó. Hãy thử lại.`;
+      case "zh-Hans":
+        return `Infinitary 无法移除该浏览器。请重试。`;
+      case "zh-Hant":
+        return `Infinitary 無法移除那個瀏覽器。請再試一次。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ŕéɱöṽé ţĥáţ ƀŕöŵšéŕ. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not remove that browser. Try again.‬`;
+    }
+    return `Infinitary could not remove that browser. Try again.`;
+  }
+  function devicesBrowserRemoveLabel(input) {
+    const browser = input.browser;
+    switch (currentLanguage()) {
+      case "ar":
+        return `إزالة ${browser}`;
+      case "cs":
+        return `Odebrat ${browser}`;
+      case "de":
+        return `${browser} entfernen`;
+      case "es":
+        return `Quitar ${browser}`;
+      case "fr":
+        return `Retirer ${browser}`;
+      case "ja":
+        return `${browser} を削除`;
+      case "ko":
+        return `${browser} 제거`;
+      case "pl":
+        return `Usuń przeglądarkę ${browser}`;
+      case "pt-BR":
+        return `Remover ${browser}`;
+      case "ru":
+        return `Удалить браузер ${browser}`;
+      case "vi":
+        return `Gỡ bỏ ${browser}`;
+      case "zh-Hans":
+        return `移除 ${browser}`;
+      case "zh-Hant":
+        return `移除 ${browser}`;
+      case "en-XA":
+        return `[Ŕéɱöṽé ${browser} ~~~]`;
+      case "ar-XB":
+        return `‮Remove ‬${browser}`;
+    }
+    return `Remove ${browser}`;
+  }
+  function devicesBrowserTailscaleAsk(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لفتحه من جهاز آخر، يحصل هذا الحاسوب من Tailscale على شهادة HTTPS للاسم ${name}.`;
+      case "cs":
+        return `Aby šel otevřít z jiného zařízení, získá tento počítač od Tailscale certifikát HTTPS pro jméno ${name}.`;
+      case "de":
+        return `Damit er sich von einem anderen Gerät aus öffnen lässt, holt dieser Computer bei Tailscale ein HTTPS-Zertifikat für ${name}.`;
+      case "es":
+        return `Para abrirlo desde otro dispositivo, esta computadora obtiene de Tailscale un certificado HTTPS para ${name}.`;
+      case "fr":
+        return `Pour l’ouvrir depuis un autre appareil, cet ordinateur obtient auprès de Tailscale un certificat HTTPS pour ${name}.`;
+      case "ja":
+        return `別のデバイスから開けるように、このコンピューターは Tailscale から ${name} の HTTPS 証明書を取得します。`;
+      case "ko":
+        return `다른 기기에서 열 수 있도록 이 컴퓨터가 Tailscale에서 ${name}의 HTTPS 인증서를 받아요.`;
+      case "pl":
+        return `Aby można go było otworzyć z innego urządzenia, ten komputer pobiera z Tailscale certyfikat HTTPS dla nazwy ${name}.`;
+      case "pt-BR":
+        return `Para abri-lo de outro dispositivo, este computador obtém do Tailscale um certificado HTTPS para ${name}.`;
+      case "ru":
+        return `Чтобы его можно было открыть с другого устройства, этот компьютер получает у Tailscale сертификат HTTPS для имени ${name}.`;
+      case "vi":
+        return `Để mở từ thiết bị khác, máy tính này nhận chứng chỉ HTTPS cho ${name} từ Tailscale.`;
+      case "zh-Hans":
+        return `为了能从另一台设备打开，这台电脑会从 Tailscale 获取 ${name} 的 HTTPS 证书。`;
+      case "zh-Hant":
+        return `為了能從另一台裝置開啟，這台電腦會向 Tailscale 取得 ${name} 的 HTTPS 憑證。`;
+      case "en-XA":
+        return `[Ţö öþéñ îţ ƒŕöɱ áñöţĥéŕ ðéṽîçé, ţĥîš çöɱþûţéŕ ĝéţš áñ ĤŢŢÞŠ çéŕţîƒîçáţé ƒöŕ ${name} ƒŕöɱ Ţáîļšçáļé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To open it from another device, this computer gets an HTTPS certificate for ‬${name}‮ from Tailscale.‬`;
+    }
+    return `To open it from another device, this computer gets an HTTPS certificate for ${name} from Tailscale.`;
+  }
+  function devicesBrowserTailscaleFailed(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يمنح Tailscale أي شهادة للاسم ${name}.`;
+      case "cs":
+        return `Tailscale nevydal žádný certifikát pro jméno ${name}.`;
+      case "de":
+        return `Tailscale hat kein Zertifikat für ${name} ausgestellt.`;
+      case "es":
+        return `Tailscale no dio ningún certificado para ${name}.`;
+      case "fr":
+        return `Tailscale n’a fourni aucun certificat pour ${name}.`;
+      case "ja":
+        return `Tailscale から ${name} の証明書が発行されませんでした。`;
+      case "ko":
+        return `Tailscale에서 ${name}의 인증서를 받지 못했어요.`;
+      case "pl":
+        return `Tailscale nie wydał certyfikatu dla nazwy ${name}.`;
+      case "pt-BR":
+        return `O Tailscale não forneceu nenhum certificado para ${name}.`;
+      case "ru":
+        return `Tailscale не выдал сертификат для имени ${name}.`;
+      case "vi":
+        return `Tailscale không cấp chứng chỉ nào cho ${name}.`;
+      case "zh-Hans":
+        return `Tailscale 没有提供 ${name} 的证书。`;
+      case "zh-Hant":
+        return `Tailscale 沒有提供 ${name} 的憑證。`;
+      case "en-XA":
+        return `[Ţáîļšçáļé ĝáṽé ñö çéŕţîƒîçáţé ƒöŕ ${name}. ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tailscale gave no certificate for ‬${name}‮.‬`;
+    }
+    return `Tailscale gave no certificate for ${name}.`;
+  }
+  function devicesBrowserTailscaleFetching(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ الحصول على الشهادة للاسم ${name}…`;
+      case "cs":
+        return `Získávání certifikátu pro jméno ${name}…`;
+      case "de":
+        return `Zertifikat für ${name} wird abgerufen…`;
+      case "es":
+        return `Obteniendo el certificado para ${name}…`;
+      case "fr":
+        return `Obtention du certificat pour ${name}…`;
+      case "ja":
+        return `${name} の証明書を取得しています…`;
+      case "ko":
+        return `${name}의 인증서를 받는 중…`;
+      case "pl":
+        return `Pobieranie certyfikatu dla nazwy ${name}…`;
+      case "pt-BR":
+        return `Obtendo o certificado para ${name}…`;
+      case "ru":
+        return `Получение сертификата для имени ${name}…`;
+      case "vi":
+        return `Đang lấy chứng chỉ cho ${name}…`;
+      case "zh-Hans":
+        return `正在获取 ${name} 的证书…`;
+      case "zh-Hant":
+        return `正在取得 ${name} 的憑證…`;
+      case "en-XA":
+        return `[Ĝéţţîñĝ ţĥé çéŕţîƒîçáţé ƒöŕ ${name}… ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Getting the certificate for ‬${name}‮…‬`;
+    }
+    return `Getting the certificate for ${name}…`;
+  }
+  function devicesBrowserTailscaleGet() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحصول على الشهادة`;
+      case "cs":
+        return `Získat certifikát`;
+      case "de":
+        return `Zertifikat abrufen`;
+      case "es":
+        return `Obtener el certificado`;
+      case "fr":
+        return `Obtenir le certificat`;
+      case "ja":
+        return `証明書を取得`;
+      case "ko":
+        return `인증서 받기`;
+      case "pl":
+        return `Pobierz certyfikat`;
+      case "pt-BR":
+        return `Obter o certificado`;
+      case "ru":
+        return `Получить сертификат`;
+      case "vi":
+        return `Lấy chứng chỉ`;
+      case "zh-Hans":
+        return `获取证书`;
+      case "zh-Hant":
+        return `取得憑證`;
+      case "en-XA":
+        return `[Ĝéţ ţĥé çéŕţîƒîçáţé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Get the certificate‬`;
+    }
+    return `Get the certificate`;
+  }
+  function devicesBrowserTailscaleNoCertificates() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يعمل Tailscale على هذا الحاسوب، لكن شبكة Tailscale الخاصة بك ليس فيها شهادات HTTPS. فعّل MagicDNS وHTTPS في إعدادات DNS في Tailscale لفتحه من جهاز آخر.`;
+      case "cs":
+        return `Na tomto počítači běží Tailscale, ale vaše síť Tailscale nemá certifikáty HTTPS. Aby šel otevřít z jiného zařízení, zapněte MagicDNS a HTTPS v nastavení DNS služby Tailscale.`;
+      case "de":
+        return `Tailscale läuft auf diesem Computer, aber dein Tailscale-Netzwerk hat keine HTTPS-Zertifikate. Schalte MagicDNS und HTTPS in den DNS-Einstellungen von Tailscale ein, um ihn von einem anderen Gerät aus zu öffnen.`;
+      case "es":
+        return `Tailscale funciona en esta computadora, pero tu red de Tailscale no tiene certificados HTTPS. Activa MagicDNS y HTTPS en los ajustes DNS de Tailscale para abrirlo desde otro dispositivo.`;
+      case "fr":
+        return `Tailscale fonctionne sur cet ordinateur, mais votre réseau Tailscale n’a pas de certificats HTTPS. Activez MagicDNS et HTTPS dans les réglages DNS de Tailscale pour l’ouvrir depuis un autre appareil.`;
+      case "ja":
+        return `このコンピューターでは Tailscale が動いていますが、Tailscale ネットワークに HTTPS 証明書がありません。別のデバイスから開くには、Tailscale の DNS 設定で MagicDNS と HTTPS をオンにしてください。`;
+      case "ko":
+        return `이 컴퓨터에서 Tailscale이 실행 중이지만 Tailscale 네트워크에 HTTPS 인증서가 없어요. 다른 기기에서 열려면 Tailscale의 DNS 설정에서 MagicDNS와 HTTPS를 켜세요.`;
+      case "pl":
+        return `Tailscale działa na tym komputerze, ale twoja sieć Tailscale nie ma certyfikatów HTTPS. Włącz MagicDNS i HTTPS w ustawieniach DNS w Tailscale, aby otwierać go z innego urządzenia.`;
+      case "pt-BR":
+        return `O Tailscale está rodando neste computador, mas sua rede Tailscale não tem certificados HTTPS. Ative MagicDNS e HTTPS nas configurações de DNS do Tailscale para abri-lo de outro dispositivo.`;
+      case "ru":
+        return `Tailscale работает на этом компьютере, но в вашей сети Tailscale нет сертификатов HTTPS. Включите MagicDNS и HTTPS в настройках DNS в Tailscale, чтобы открывать его с другого устройства.`;
+      case "vi":
+        return `Tailscale đang chạy trên máy tính này, nhưng mạng Tailscale của bạn không có chứng chỉ HTTPS. Hãy bật MagicDNS và HTTPS trong cài đặt DNS của Tailscale để mở từ thiết bị khác.`;
+      case "zh-Hans":
+        return `这台电脑上正在运行 Tailscale，但你的 Tailscale 网络没有 HTTPS 证书。要从另一台设备打开，请在 Tailscale 的 DNS 设置中开启 MagicDNS 和 HTTPS。`;
+      case "zh-Hant":
+        return `這台電腦上正在執行 Tailscale，但你的 Tailscale 網路沒有 HTTPS 憑證。若要從另一台裝置開啟，請在 Tailscale 的 DNS 設定中開啟 MagicDNS 與 HTTPS。`;
+      case "en-XA":
+        return `[Ţáîļšçáļé ŕûñš öñ ţĥîš çöɱþûţéŕ, ƀûţ ýöûŕ Ţáîļšçáļé ñéţŵöŕķ ĥáš ñö ĤŢŢÞŠ çéŕţîƒîçáţéš. Ţûŕñ öñ ṀáĝîçÐÑŠ áñð ĤŢŢÞŠ îñ Ţáîļšçáļé'š ÐÑŠ šéţţîñĝš ţö öþéñ îţ ƒŕöɱ áñöţĥéŕ ðéṽîçé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Tailscale runs on this computer, but your Tailscale network has no HTTPS certificates. Turn on MagicDNS and HTTPS in Tailscale's DNS settings to open it from another device.‬`;
+    }
+    return `Tailscale runs on this computer, but your Tailscale network has no HTTPS certificates. Turn on MagicDNS and HTTPS in Tailscale's DNS settings to open it from another device.`;
+  }
+  function devicesBrowserTailscaleNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لفتحه من جهاز آخر، فعّل Tailscale المدمج أو شغّل تطبيق Tailscale على هذا الحاسوب، ثم فعّل شهادات HTTPS في إعدادات DNS في Tailscale.`;
+      case "cs":
+        return `Aby šel otevřít z jiného zařízení, zapněte Vestavěný Tailscale nebo spusťte na tomto počítači aplikaci Tailscale a pak zapněte certifikáty HTTPS v nastavení DNS služby Tailscale.`;
+      case "de":
+        return `Um ihn von einem anderen Gerät aus zu öffnen, schalte Integriertes Tailscale ein oder starte die Tailscale-App auf diesem Computer und schalte dann HTTPS-Zertifikate in den DNS-Einstellungen von Tailscale ein.`;
+      case "es":
+        return `Para abrirlo desde otro dispositivo, activa Tailscale integrado o ejecuta la app de Tailscale en esta computadora y luego activa los certificados HTTPS en los ajustes DNS de Tailscale.`;
+      case "fr":
+        return `Pour l’ouvrir depuis un autre appareil, activez Tailscale intégré ou lancez l’app Tailscale sur cet ordinateur, puis activez les certificats HTTPS dans les réglages DNS de Tailscale.`;
+      case "ja":
+        return `別のデバイスから開くには、このコンピューターで内蔵 Tailscale をオンにするか Tailscale アプリを実行し、Tailscale の DNS 設定で HTTPS 証明書をオンにしてください。`;
+      case "ko":
+        return `다른 기기에서 열려면 이 컴퓨터에서 내장 Tailscale을 켜거나 Tailscale 앱을 실행한 다음 Tailscale의 DNS 설정에서 HTTPS 인증서를 켜세요.`;
+      case "pl":
+        return `Aby otwierać go z innego urządzenia, włącz Wbudowany Tailscale lub uruchom aplikację Tailscale na tym komputerze, a potem włącz certyfikaty HTTPS w ustawieniach DNS w Tailscale.`;
+      case "pt-BR":
+        return `Para abri-lo de outro dispositivo, ative o Tailscale integrado ou rode o app do Tailscale neste computador e depois ative os certificados HTTPS nas configurações de DNS do Tailscale.`;
+      case "ru":
+        return `Чтобы открывать его с другого устройства, включите «Встроенный Tailscale» или запустите приложение Tailscale на этом компьютере, а затем включите сертификаты HTTPS в настройках DNS в Tailscale.`;
+      case "vi":
+        return `Để mở từ thiết bị khác, hãy bật Tailscale tích hợp hoặc chạy ứng dụng Tailscale trên máy tính này, rồi bật chứng chỉ HTTPS trong cài đặt DNS của Tailscale.`;
+      case "zh-Hans":
+        return `要从另一台设备打开，请在这台电脑上开启内置 Tailscale 或运行 Tailscale 应用，然后在 Tailscale 的 DNS 设置中开启 HTTPS 证书。`;
+      case "zh-Hant":
+        return `若要從另一台裝置開啟，請在這台電腦上開啟內建 Tailscale 或執行 Tailscale App，然後在 Tailscale 的 DNS 設定中開啟 HTTPS 憑證。`;
+      case "en-XA":
+        return `[Ţö öþéñ îţ ƒŕöɱ áñöţĥéŕ ðéṽîçé, ţûŕñ öñ Ɓûîļţ-îñ Ţáîļšçáļé öŕ ŕûñ ţĥé Ţáîļšçáļé áþþ öñ ţĥîš çöɱþûţéŕ, ţĥéñ ţûŕñ öñ ĤŢŢÞŠ çéŕţîƒîçáţéš îñ Ţáîļšçáļé'š ÐÑŠ šéţţîñĝš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮To open it from another device, turn on Built-in Tailscale or run the Tailscale app on this computer, then turn on HTTPS certificates in Tailscale's DNS settings.‬`;
+    }
+    return `To open it from another device, turn on Built-in Tailscale or run the Tailscale app on this computer, then turn on HTTPS certificates in Tailscale's DNS settings.`;
+  }
+  function devicesBrowserTailscaleOpenConsole() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `فتح إعدادات DNS في Tailscale`;
+      case "cs":
+        return `Otevřít nastavení DNS služby Tailscale`;
+      case "de":
+        return `Tailscale-DNS-Einstellungen öffnen`;
+      case "es":
+        return `Abrir ajustes DNS de Tailscale`;
+      case "fr":
+        return `Ouvrir les réglages DNS de Tailscale`;
+      case "ja":
+        return `Tailscale の DNS 設定を開く`;
+      case "ko":
+        return `Tailscale DNS 설정 열기`;
+      case "pl":
+        return `Otwórz ustawienia DNS w Tailscale`;
+      case "pt-BR":
+        return `Abrir configurações de DNS do Tailscale`;
+      case "ru":
+        return `Открыть настройки DNS в Tailscale`;
+      case "vi":
+        return `Mở cài đặt DNS của Tailscale`;
+      case "zh-Hans":
+        return `打开 Tailscale 的 DNS 设置`;
+      case "zh-Hant":
+        return `開啟 Tailscale 的 DNS 設定`;
+      case "en-XA":
+        return `[Öþéñ Ţáîļšçáļé'š ÐÑŠ šéţţîñĝš ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Open Tailscale's DNS settings‬`;
+    }
+    return `Open Tailscale's DNS settings`;
+  }
+  function devicesBrowserTailscalePublic(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سيظهر الاسم ${name} في سجلات الشهادات العامة التي يستطيع أي شخص قراءتها.`;
+      case "cs":
+        return `Jméno ${name} se objeví ve veřejných protokolech certifikátů, které si může přečíst kdokoli.`;
+      case "de":
+        return `Der Name ${name} erscheint in öffentlichen Zertifikatsprotokollen, die jeder lesen kann.`;
+      case "es":
+        return `El nombre ${name} aparecerá en registros públicos de certificados, que cualquiera puede leer.`;
+      case "fr":
+        return `Le nom ${name} apparaîtra dans les journaux publics de certificats, que tout le monde peut lire.`;
+      case "ja":
+        return `${name} という名前は公開の証明書ログに記録され、誰でも閲覧できます。`;
+      case "ko":
+        return `${name} 이름은 누구나 볼 수 있는 공개 인증서 로그에 나타나요.`;
+      case "pl":
+        return `Nazwa ${name} pojawi się w publicznych dziennikach certyfikatów, które każdy może przeczytać.`;
+      case "pt-BR":
+        return `O nome ${name} vai aparecer em registros públicos de certificados, que qualquer pessoa pode ler.`;
+      case "ru":
+        return `Имя ${name} появится в публичных журналах сертификатов, которые может прочитать кто угодно.`;
+      case "vi":
+        return `Tên ${name} sẽ xuất hiện trong nhật ký chứng chỉ công khai mà ai cũng đọc được.`;
+      case "zh-Hans":
+        return `${name} 这个名称会出现在公开的证书日志中，任何人都能查看。`;
+      case "zh-Hant":
+        return `${name} 這個名稱會出現在公開的憑證紀錄中，任何人都能讀取。`;
+      case "en-XA":
+        return `[Ţĥé ñáɱé ${name} ŵîļļ áþþéáŕ îñ þûƀļîç çéŕţîƒîçáţé ļöĝš, ŵĥîçĥ áñýöñé çáñ ŕéáð. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The name ‬${name}‮ will appear in public certificate logs, which anyone can read.‬`;
+    }
+    return `The name ${name} will appear in public certificate logs, which anyone can read.`;
+  }
+  function devicesBrowserTryAgain() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المحاولة مجددًا`;
+      case "cs":
+        return `Zkusit znovu`;
+      case "de":
+        return `Erneut versuchen`;
+      case "es":
+        return `Volver a intentar`;
+      case "fr":
+        return `Réessayer`;
+      case "ja":
+        return `再試行`;
+      case "ko":
+        return `다시 시도`;
+      case "pl":
+        return `Spróbuj ponownie`;
+      case "pt-BR":
+        return `Tentar de novo`;
+      case "ru":
+        return `Повторить`;
+      case "vi":
+        return `Thử lại`;
+      case "zh-Hans":
+        return `重试`;
+      case "zh-Hant":
+        return `再試一次`;
+      case "en-XA":
+        return `[Ţŕý áĝáîñ ~~~]`;
+      case "ar-XB":
+        return `‮Try again‬`;
+    }
+    return `Try again`;
+  }
+  function devicesBrowsersLabel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المتصفحات`;
+      case "cs":
+        return `Prohlížeče`;
+      case "de":
+        return `Browser`;
+      case "es":
+        return `Navegadores`;
+      case "fr":
+        return `Navigateurs`;
+      case "ja":
+        return `ブラウザ`;
+      case "ko":
+        return `브라우저`;
+      case "pl":
+        return `Przeglądarki`;
+      case "pt-BR":
+        return `Navegadores`;
+      case "ru":
+        return `Браузеры`;
+      case "vi":
+        return `Trình duyệt`;
+      case "zh-Hans":
+        return `浏览器`;
+      case "zh-Hant":
+        return `瀏覽器`;
+      case "en-XA":
+        return `[Ɓŕöŵšéŕš ~~~]`;
+      case "ar-XB":
+        return `‮Browsers‬`;
+    }
+    return `Browsers`;
+  }
+  function devicesBrowsersNone() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا يوجد متصفح مقترن بعد. اضغط «التحكم من متصفح ويب» لإقران متصفح.`;
+      case "cs":
+        return `Zatím není spárovaný žádný prohlížeč. Spárujete ho stisknutím „Ovládat z webového prohlížeče“.`;
+      case "de":
+        return `Noch ist kein Browser gekoppelt. Drücke „Über einen Webbrowser steuern“, um einen zu koppeln.`;
+      case "es":
+        return `Todavía no hay ningún navegador vinculado. Pulsa «Controlar desde un navegador web» para vincular uno.`;
+      case "fr":
+        return `Aucun navigateur n’est encore associé. Appuyez sur « Contrôler depuis un navigateur web » pour en associer un.`;
+      case "ja":
+        return `ペアリングしたブラウザはまだありません。「Webブラウザから操作」を押してペアリングします。`;
+      case "ko":
+        return `아직 페어링된 브라우저가 없어요. '웹 브라우저에서 조작'을 눌러 페어링하세요.`;
+      case "pl":
+        return `Nie sparowano jeszcze żadnej przeglądarki. Naciśnij „Steruj z przeglądarki”, aby ją sparować.`;
+      case "pt-BR":
+        return `Nenhum navegador pareado ainda. Pressione “Controlar por um navegador web” para parear um.`;
+      case "ru":
+        return `Пока нет сопряжённых браузеров. Нажмите «Управлять из веб-браузера», чтобы выполнить сопряжение.`;
+      case "vi":
+        return `Chưa có trình duyệt nào được ghép nối. Nhấn “Điều khiển từ trình duyệt web” để ghép nối.`;
+      case "zh-Hans":
+        return `还没有配对的浏览器。请按“从网页浏览器控制”进行配对。`;
+      case "zh-Hant":
+        return `還沒有配對的瀏覽器。請按「從網頁瀏覽器控制」進行配對。`;
+      case "en-XA":
+        return `[Ñö ƀŕöŵšéŕ îš þáîŕéð ýéţ. Þŕéšš Çöñţŕöļ ƒŕöɱ á ŵéƀ ƀŕöŵšéŕ ţö þáîŕ öñé. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮No browser is paired yet. Press Control from a web browser to pair one.‬`;
+    }
+    return `No browser is paired yet. Press Control from a web browser to pair one.`;
+  }
+  function devicesBrowsersSay() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يفتح المتصفح الذي تقرنه نائب القبطان كما تفعل هذه النافذة: على هذا الحاسوب، أو على جهاز آخر في شبكة Tailscale الخاصة بك.`;
+      case "cs":
+        return `Spárovaný prohlížeč otevře vašeho prvního důstojníka stejně jako toto okno: na tomto počítači nebo na jiném zařízení ve vaší síti Tailscale.`;
+      case "de":
+        return `Ein Browser, den du koppelst, öffnet deinen ersten Offizier so wie dieses Fenster: auf diesem Computer oder auf einem anderen Gerät in deinem Tailscale-Netzwerk.`;
+      case "es":
+        return `Un navegador que vincules abre a tu primer oficial como lo hace esta ventana: en esta computadora o en otro dispositivo de tu red de Tailscale.`;
+      case "fr":
+        return `Un navigateur que vous associez ouvre votre second comme le fait cette fenêtre : sur cet ordinateur, ou sur un autre appareil de votre réseau Tailscale.`;
+      case "ja":
+        return `ペアリングしたブラウザでは、このウインドウと同じように一等航海士を開けます。このコンピューター上でも、Tailscale ネットワーク内の別のデバイスからでも開けます。`;
+      case "ko":
+        return `페어링한 브라우저는 이 창처럼 일등항해사를 열어요. 이 컴퓨터에서, 또는 Tailscale 네트워크의 다른 기기에서 열 수 있어요.`;
+      case "pl":
+        return `Sparowana przeglądarka otwiera twojego pierwszego oficera tak jak to okno: na tym komputerze lub na innym urządzeniu w twojej sieci Tailscale.`;
+      case "pt-BR":
+        return `Um navegador que você parear abre seu imediato como esta janela faz: neste computador ou em outro dispositivo da sua rede Tailscale.`;
+      case "ru":
+        return `Сопряжённый вами браузер открывает вашего старпома так же, как это окно: на этом компьютере или на другом устройстве в вашей сети Tailscale.`;
+      case "vi":
+        return `Trình duyệt bạn ghép nối sẽ mở thuyền phó của bạn giống như cửa sổ này: trên máy tính này, hoặc trên một thiết bị khác trong mạng Tailscale của bạn.`;
+      case "zh-Hans":
+        return `你配对的浏览器会像这个窗口一样打开你的大副：在这台电脑上，或在你的 Tailscale 网络中的另一台设备上。`;
+      case "zh-Hant":
+        return `你配對的瀏覽器會像這個視窗一樣開啟你的大副：在這台電腦上，或在你 Tailscale 網路中的另一台裝置上。`;
+      case "en-XA":
+        return `[Å ƀŕöŵšéŕ ýöû þáîŕ öþéñš ýöûŕ ƒîŕšţ ɱáţé áš ţĥîš ŵîñðöŵ ðöéš: öñ ţĥîš çöɱþûţéŕ, öŕ öñ áñöţĥéŕ ðéṽîçé îñ ýöûŕ Ţáîļšçáļé ñéţŵöŕķ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮A browser you pair opens your first mate as this window does: on this computer, or on another device in your Tailscale network.‬`;
+    }
+    return `A browser you pair opens your first mate as this window does: on this computer, or on another device in your Tailscale network.`;
+  }
   function devicesCarriedOn(input) {
     const to = input.to;
     switch (currentLanguage()) {
@@ -86884,7 +90310,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `يمكنه التحكم في نائب القبطان من Infinitary المفتوح على ${here}، ولا يأخذ أي عمل.`;
       case "cs":
-        return `Může ovládat vašeho prvního důstojníka z aplikace Infinitary otevřené na ${here} a nepřijímá práci.`;
+        return `Může ovládat vašeho prvního důstojníka z aplikace Infinitary, kterou má ${here}, a nepřijímá práci.`;
       case "de":
         return `Er kann deinen ersten Offizier über das auf ${here} geöffnete Infinitary steuern und übernimmt keine Arbeit.`;
       case "es":
@@ -86896,9 +90322,9 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${here}에서 연 Infinitary에서 일등항해사를 조작할 수 있고, 작업은 맡지 않아요.`;
       case "pl":
-        return `Może sterować twoim pierwszym oficerem z Infinitary otwartego na komputerze ${here} i nie przyjmuje pracy.`;
+        return `Może sterować twoim pierwszym oficerem: wystarczy otworzyć Infinitary, które ma ${here}. Nie przyjmuje pracy.`;
       case "pt-BR":
-        return `Ele pode controlar seu imediato pelo Infinitary aberto em ${here} e não aceita trabalho.`;
+        return `Pelo Infinitary aberto, ${here} pode controlar seu imediato e não aceita trabalho.`;
       case "ru":
         return `Из Infinitary здесь можно будет управлять старпомом, а ${here} не будет брать работу.`;
       case "vi":
@@ -86933,7 +90359,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${here}은(는) 그 명령으로 받은 내용을 저장하지 못했어요. 명령은 이미 사용됐어요. ${home}에서 새로 만드세요.`;
       case "pl":
-        return `Komputer ${here} nie mógł zapisać tego, co dało mu to polecenie, a polecenie zostało już użyte. Utwórz nowe na komputerze ${home}.`;
+        return `${here} nie mógł zapisać tego, co dało mu to polecenie, a polecenie zostało już użyte. Utwórz nowe na komputerze ${home}.`;
       case "pt-BR":
         return `${here} não conseguiu salvar o que esse comando deu a ele, e o comando já foi usado. Crie um novo em ${home}.`;
       case "ru":
@@ -86970,7 +90396,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `참여했어요. ${here}은(는) ${home}의 작업을 맡지 않아요.`;
       case "pl":
-        return `Połączono. Komputer ${here} nie przyjmuje pracy dla komputera ${home}.`;
+        return `Połączono. ${here} nie przyjmuje pracy dla komputera ${home}.`;
       case "pt-BR":
         return `Entrou. ${here} não aceita trabalho para ${home}.`;
       case "ru":
@@ -98410,6 +101836,76 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Started‬`;
     }
     return `Started`;
+  }
+  function feedStopUnasked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُوقف Infinitary دون أن يُطلب منه التوقف، مثلًا بسبب برنامج آخر أو تسجيل خروج، ثم بدأ من جديد.`;
+      case "cs":
+        return `Infinitary byla zastavena, aniž by o to byla požádána, například jiným programem nebo odhlášením, a znovu se spustila.`;
+      case "de":
+        return `Infinitary wurde ohne Aufforderung gestoppt, etwa durch ein anderes Programm oder eine Abmeldung, und ist wieder gestartet.`;
+      case "es":
+        return `Infinitary se detuvo sin que nadie se lo pidiera, por ejemplo por otro programa o un cierre de sesión, y se ha vuelto a iniciar.`;
+      case "fr":
+        return `Infinitary a été arrêté sans qu’on le lui demande, par exemple par un autre programme ou une fermeture de session, et a redémarré.`;
+      case "ja":
+        return `Infinitary は、ほかのプログラムやログアウトなどにより、依頼なしに停止しましたが、もう一度開始しました。`;
+      case "ko":
+        return `다른 프로그램이나 로그아웃 등으로 요청 없이 Infinitary가 멈췄다가 다시 시작했어요.`;
+      case "pl":
+        return `Aplikacja Infinitary została zatrzymana bez takiej prośby, na przykład przez inny program lub wylogowanie, i uruchomiła się ponownie.`;
+      case "pt-BR":
+        return `O Infinitary foi parado sem que ninguém pedisse, por exemplo por outro programa ou pelo fim da sessão, e iniciou de novo.`;
+      case "ru":
+        return `Infinitary остановлен без запроса, например другой программой или при выходе из системы, и снова запустился.`;
+      case "vi":
+        return `Infinitary đã bị dừng dù không có yêu cầu, chẳng hạn do chương trình khác hoặc do đăng xuất, và đã khởi chạy lại.`;
+      case "zh-Hans":
+        return `Infinitary 在没有收到停止请求的情况下被停止，例如被其他程序停止或因注销而停止，现已重新开始。`;
+      case "zh-Hant":
+        return `Infinitary 在沒有收到停止要求的情況下被停止，例如被其他程式停止或因登出而停止，現已重新開始。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ŵáš šţöþþéð ŵîţĥöûţ ƀéîñĝ ášķéð ţö šţöþ, šûçĥ áš ƀý áñöţĥéŕ þŕöĝŕáɱ öŕ á ļöĝ öûţ, áñð ĥáš šţáŕţéð áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary was stopped without being asked to stop, such as by another program or a log out, and has started again.‬`;
+    }
+    return `Infinitary was stopped without being asked to stop, such as by another program or a log out, and has started again.`;
+  }
+  function feedStopUnaskedHeld() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تكرر إيقاف Infinitary دون أن يُطلب منه التوقف، مثلًا بسبب برنامج آخر، لذلك بقي متوقفًا حتى بدأ هنا من جديد.`;
+      case "cs":
+        return `Infinitary byla opakovaně zastavována, aniž by o to byla požádána, například jiným programem, proto zůstala zastavená, dokud tu nebyla znovu spuštěna.`;
+      case "de":
+        return `Infinitary wurde immer wieder ohne Aufforderung gestoppt, etwa durch ein anderes Programm, und blieb daher gestoppt, bis es hier wieder gestartet wurde.`;
+      case "es":
+        return `Infinitary se detuvo una y otra vez sin que nadie se lo pidiera, por ejemplo por otro programa, así que siguió detenido hasta que se volvió a iniciar aquí.`;
+      case "fr":
+        return `Infinitary a été arrêté à plusieurs reprises sans qu’on le lui demande, par exemple par un autre programme, il est donc resté arrêté jusqu’à son redémarrage ici.`;
+      case "ja":
+        return `Infinitary は、ほかのプログラムなどにより、依頼なしに繰り返し停止したため、ここでもう一度開始されるまで停止していました。`;
+      case "ko":
+        return `다른 프로그램 등으로 요청 없이 Infinitary가 계속 멈춰서, 여기서 다시 시작할 때까지 멈춘 상태로 있었어요.`;
+      case "pl":
+        return `Aplikacja Infinitary była wielokrotnie zatrzymywana bez takiej prośby, na przykład przez inny program, dlatego pozostała zatrzymana, aż uruchomiono ją tutaj ponownie.`;
+      case "pt-BR":
+        return `O Infinitary foi parado várias vezes sem que ninguém pedisse, por exemplo por outro programa, então ficou parado até ser iniciado aqui de novo.`;
+      case "ru":
+        return `Infinitary несколько раз останавливали без запроса, например другая программа, поэтому приложение оставалось остановленным, пока его не запустили здесь снова.`;
+      case "vi":
+        return `Infinitary liên tục bị dừng dù không có yêu cầu, chẳng hạn do chương trình khác, nên đã dừng cho đến khi được khởi chạy lại tại đây.`;
+      case "zh-Hans":
+        return `Infinitary 在没有收到停止请求的情况下反复被停止，例如被其他程序停止，因此一直保持停止，直到在这里重新开始。`;
+      case "zh-Hant":
+        return `Infinitary 在沒有收到停止要求的情況下反覆被停止，例如被其他程式停止，因此一直保持停止，直到在這裡重新開始。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý ķéþţ ƀéîñĝ šţöþþéð ŵîţĥöûţ ƀéîñĝ ášķéð ţö šţöþ, šûçĥ áš ƀý áñöţĥéŕ þŕöĝŕáɱ, šö îţ šţáýéð šţöþþéð ûñţîļ îţ ŵáš šţáŕţéð ĥéŕé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary kept being stopped without being asked to stop, such as by another program, so it stayed stopped until it was started here again.‬`;
+    }
+    return `Infinitary kept being stopped without being asked to stop, such as by another program, so it stayed stopped until it was started here again.`;
   }
   function feedStopped() {
     switch (currentLanguage()) {
@@ -116403,6 +119899,42 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Take it back`;
   }
+  function listingTakeBackTitle(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `سحب ${name}`;
+      case "cs":
+        return `Stáhnout zpět ${name}`;
+      case "de":
+        return `${name} zurücknehmen`;
+      case "es":
+        return `Retirar ${name}`;
+      case "fr":
+        return `Retirer ${name}`;
+      case "ja":
+        return `${name} を取り下げる`;
+      case "ko":
+        return `${name} 내리기`;
+      case "pl":
+        return `Wycofaj ${name}`;
+      case "pt-BR":
+        return `Retirar ${name}`;
+      case "ru":
+        return `Отозвать: ${name}`;
+      case "vi":
+        return `Rút lại ${name}`;
+      case "zh-Hans":
+        return `撤回 ${name}`;
+      case "zh-Hant":
+        return `撤回 ${name}`;
+      case "en-XA":
+        return `[Ţáķé ƀáçķ ${name} ~~~~]`;
+      case "ar-XB":
+        return `‮Take back ‬${name}`;
+    }
+    return `Take back ${name}`;
+  }
   function listingTaskTitle(input) {
     const name = input.name;
     switch (currentLanguage()) {
@@ -121690,6 +125222,115 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Merges on its own`;
   }
+  function modelChoiceAdviceAway(input) {
+    const model = input.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تجاوزت المشورة ${model} مع أن رصيده المتبقي كان أكبر، لأن مزوّده أجرى المراجعة أو بنى التغيير.`;
+      case "cs":
+        return `Rada přeskočila model ${model}, kterému zbývalo víc limitu, protože posouzení nebo změna běžely u jeho poskytovatele.`;
+      case "de":
+        return `Der Rat überging ${model}, obwohl es mehr Kontingent übrig hatte, weil das Review oder die Änderung bei seinem Anbieter lief.`;
+      case "es":
+        return `El consejo dejó de lado ${model}, que tenía más asignación de sobra, porque su proveedor hizo la revisión o el cambio.`;
+      case "fr":
+        return `Le conseil a écarté ${model}, qui avait plus d’allocation disponible, car son fournisseur a servi à la revue ou au changement.`;
+      case "ja":
+        return `利用枠に余裕のある ${model} は、そのプロバイダーがレビューか変更を担当したため、助言には選んでいません。`;
+      case "ko":
+        return `사용 한도가 더 남은 ${model}은(는) 그 제공자가 검토나 변경을 맡았기 때문에 조언에 고르지 않았어요.`;
+      case "pl":
+        return `Porada pominęła model ${model}, który miał większy zapas limitu, bo recenzja lub zmiana powstała u jego dostawcy.`;
+      case "pt-BR":
+        return `O conselho deixou de lado ${model}, que tinha mais franquia sobrando, porque o provedor dele fez a revisão ou a mudança.`;
+      case "ru":
+        return `Для совета не выбрана модель ${model}, у которой оставалось больше лимита: её провайдер выполнял ревью или изменение.`;
+      case "vi":
+        return `Lượt tư vấn bỏ qua ${model} dù mô hình đó còn nhiều hạn mức hơn, vì nhà cung cấp của nó đã chạy lượt rà soát hoặc thay đổi.`;
+      case "zh-Hans":
+        return `征求意见时没有选 ${model}，尽管它的剩余额度更多，因为审查或更改用的就是它的服务商。`;
+      case "zh-Hant":
+        return `徵求意見時沒有選 ${model}，儘管它剩餘的額度更多，因為審查或變更用的就是它的供應商。`;
+      case "en-XA":
+        return `[Ţĥé áðṽîçé þáššéð öṽéŕ ${model}, ŵĥîçĥ ĥáð ɱöŕé áļļöŵáñçé ţö šþáŕé, ƀéçáûšé îţš þŕöṽîðéŕ ŕáñ ţĥé ŕéṽîéŵ öŕ ţĥé çĥáñĝé. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The advice passed over ‬${model}‮, which had more allowance to spare, because its provider ran the review or the change.‬`;
+    }
+    return `The advice passed over ${model}, which had more allowance to spare, because its provider ran the review or the change.`;
+  }
+  function modelChoiceAdviceKept(input) {
+    const floor = input.floor;
+    const model = input.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يبقَ لـ ${model}، نموذج المزوّد الآخر في هذا المستوى، إلا ${floor}% أو أقل، لذا بقيت المشورة لدى مزوّد المراجِع.`;
+      case "cs":
+        return `Model ${model}, model druhého poskytovatele na této úrovni, měl už jen ${floor} % limitu nebo méně, takže rada zůstala u poskytovatele posuzovatele.`;
+      case "de":
+        return `${model}, das Modell des anderen Anbieters auf dieser Stufe, hatte noch ${floor} % oder weniger, deshalb blieb der Rat beim Anbieter des Reviewers.`;
+      case "es":
+        return `A ${model}, el modelo del otro proveedor en este nivel, le quedaba un ${floor}% o menos, así que el consejo se quedó en el proveedor del revisor.`;
+      case "fr":
+        return `Il restait ${floor} % ou moins à ${model}, le modèle de l’autre fournisseur à ce niveau, donc le conseil est resté chez le fournisseur du relecteur.`;
+      case "ja":
+        return `このレベルにあるもう一方のプロバイダーのモデル ${model} は残りが ${floor}% 以下だったため、助言はレビュー担当のプロバイダーのままにしました。`;
+      case "ko":
+        return `이 수준에 있는 다른 제공자의 모델 ${model}은(는) 남은 한도가 ${floor}% 이하라서, 조언은 검토자의 제공자에 남았어요.`;
+      case "pl":
+        return `Modelowi ${model}, czyli modelowi drugiego dostawcy na tym poziomie, zostało ${floor}% lub mniej, więc porada została u dostawcy recenzenta.`;
+      case "pt-BR":
+        return `${model}, o modelo do outro provedor neste nível, tinha ${floor}% ou menos restante, então o conselho ficou no provedor do revisor.`;
+      case "ru":
+        return `У модели ${model} — модели другого провайдера на этом уровне — оставалось ${floor} % лимита или меньше, поэтому совет остался у провайдера ревьюера.`;
+      case "vi":
+        return `${model}, mô hình ở mức này của nhà cung cấp kia, chỉ còn ${floor}% hoặc ít hơn, nên lượt tư vấn vẫn ở lại nhà cung cấp của người rà soát.`;
+      case "zh-Hans":
+        return `${model} 是这个级别上另一家服务商的模型，剩余额度只有 ${floor}% 或更少，所以意见留在了审查者的服务商。`;
+      case "zh-Hant":
+        return `${model} 是這個等級上另一家供應商的模型，剩餘額度只有 ${floor}% 或更少，所以意見留在審查者的供應商。`;
+      case "en-XA":
+        return `[${model}, ţĥé öţĥéŕ þŕöṽîðéŕ'š ɱöðéļ áţ ţĥîš ļéṽéļ, ĥáð ${floor}% öŕ ļéšš ļéƒţ, šö ţĥé áðṽîçé šţáýéð öñ ţĥé ŕéṽîéŵéŕ'š þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮, the other provider's model at this level, had ‬${floor}‮% or less left, so the advice stayed on the reviewer's provider.‬`;
+    }
+    return `${model}, the other provider's model at this level, had ${floor}% or less left, so the advice stayed on the reviewer's provider.`;
+  }
+  function modelChoiceAdviceKeptCredits(input) {
+    const model = input.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استنفد ${model}، نموذج المزوّد الآخر في هذا المستوى، رصيده وكان سيستهلك الاعتمادات، لذا بقيت المشورة لدى مزوّد المراجِع.`;
+      case "cs":
+        return `Model ${model}, model druhého poskytovatele na této úrovni, už vyčerpal svůj limit a čerpal by kredity, takže rada zůstala u poskytovatele posuzovatele.`;
+      case "de":
+        return `${model}, das Modell des anderen Anbieters auf dieser Stufe, hatte sein Kontingent aufgebraucht und hätte Guthaben verbraucht, deshalb blieb der Rat beim Anbieter des Reviewers.`;
+      case "es":
+        return `${model}, el modelo del otro proveedor en este nivel, había agotado su asignación y habría gastado créditos, así que el consejo se quedó en el proveedor del revisor.`;
+      case "fr":
+        return `${model}, le modèle de l’autre fournisseur à ce niveau, avait épuisé son allocation et aurait consommé des crédits, donc le conseil est resté chez le fournisseur du relecteur.`;
+      case "ja":
+        return `このレベルにあるもう一方のプロバイダーのモデル ${model} は利用枠を使い切っていてクレジットを消費するため、助言はレビュー担当のプロバイダーのままにしました。`;
+      case "ko":
+        return `이 수준에 있는 다른 제공자의 모델 ${model}은(는) 한도를 다 써서 크레딧을 쓰게 되므로, 조언은 검토자의 제공자에 남았어요.`;
+      case "pl":
+        return `Model ${model}, czyli model drugiego dostawcy na tym poziomie, wyczerpał swój limit i zużywałby kredyty, więc porada została u dostawcy recenzenta.`;
+      case "pt-BR":
+        return `${model}, o modelo do outro provedor neste nível, tinha esgotado a franquia e gastaria créditos, então o conselho ficou no provedor do revisor.`;
+      case "ru":
+        return `Модель ${model} — модель другого провайдера на этом уровне — исчерпала лимит и потратила бы кредиты, поэтому совет остался у провайдера ревьюера.`;
+      case "vi":
+        return `${model}, mô hình ở mức này của nhà cung cấp kia, đã dùng hết hạn mức và sẽ phải dùng đến tín dụng, nên lượt tư vấn vẫn ở lại nhà cung cấp của người rà soát.`;
+      case "zh-Hans":
+        return `${model} 是这个级别上另一家服务商的模型，额度已用完，会消耗点数，所以意见留在了审查者的服务商。`;
+      case "zh-Hant":
+        return `${model} 是這個等級上另一家供應商的模型，額度已用完，會使用點數，所以意見留在審查者的供應商。`;
+      case "en-XA":
+        return `[${model}, ţĥé öţĥéŕ þŕöṽîðéŕ'š ɱöðéļ áţ ţĥîš ļéṽéļ, ĥáð ûšéð ûþ îţš áļļöŵáñçé áñð ŵöûļð ĥáṽé šþéñţ çŕéðîţš, šö ţĥé áðṽîçé šţáýéð öñ ţĥé ŕéṽîéŵéŕ'š þŕöṽîðéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `${model}‮, the other provider's model at this level, had used up its allowance and would have spent credits, so the advice stayed on the reviewer's provider.‬`;
+    }
+    return `${model}, the other provider's model at this level, had used up its allowance and would have spent credits, so the advice stayed on the reviewer's provider.`;
+  }
   function modelChoiceReviewAway(input) {
     const model = input.model;
     switch (currentLanguage()) {
@@ -121799,6 +125440,78 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `${model}, the other provider's model at this level, had used up its allowance and would have spent credits, so the review stayed on the builder's provider.`;
   }
+  function modelReasonAdviceAway(input) {
+    const task = input.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشورة في نتائج ${task}، بعيدًا عن مزوّد المراجِع`;
+      case "cs":
+        return `Rada k nálezům úkolu ${task} mimo poskytovatele posuzovatele`;
+      case "de":
+        return `Rat zu den Befunden von ${task}, nicht beim Anbieter des Reviewers`;
+      case "es":
+        return `Aconsejando sobre los hallazgos de ${task}, fuera del proveedor del revisor`;
+      case "fr":
+        return `Conseil sur les constats de ${task}, hors du fournisseur du relecteur`;
+      case "ja":
+        return `レビュー担当とは別のプロバイダーで ${task} の指摘に助言`;
+      case "ko":
+        return `검토자와 다른 제공자에서 ${task}에서 발견한 점에 조언`;
+      case "pl":
+        return `Porada do ustaleń zadania ${task} poza dostawcą recenzenta`;
+      case "pt-BR":
+        return `Aconselhando sobre as constatações de ${task}, fora do provedor do revisor`;
+      case "ru":
+        return `Совет по замечаниям ${task} не у провайдера ревьюера`;
+      case "vi":
+        return `Đang tư vấn về các phát hiện của ${task}, ngoài nhà cung cấp của người rà soát`;
+      case "zh-Hans":
+        return `在审查者以外的服务商上就 ${task} 的发现提供意见`;
+      case "zh-Hant":
+        return `在審查者以外的供應商上就 ${task} 的發現提供意見`;
+      case "en-XA":
+        return `[Åðṽîšîñĝ öñ ${task}'š ƒîñðîñĝš, áŵáý ƒŕöɱ ţĥé ŕéṽîéŵéŕ'š þŕöṽîðéŕ ~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advising on ‬${task}‮'s findings, away from the reviewer's provider‬`;
+    }
+    return `Advising on ${task}'s findings, away from the reviewer's provider`;
+  }
+  function modelReasonAdviceKept(input) {
+    const task = input.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشورة في نتائج ${task} لدى مزوّد المراجِع`;
+      case "cs":
+        return `Rada k nálezům úkolu ${task} u poskytovatele posuzovatele`;
+      case "de":
+        return `Rat zu den Befunden von ${task} beim Anbieter des Reviewers`;
+      case "es":
+        return `Aconsejando sobre los hallazgos de ${task} en el proveedor del revisor`;
+      case "fr":
+        return `Conseil sur les constats de ${task} chez le fournisseur du relecteur`;
+      case "ja":
+        return `レビュー担当のプロバイダーで ${task} の指摘に助言`;
+      case "ko":
+        return `검토자의 제공자에서 ${task}에서 발견한 점에 조언`;
+      case "pl":
+        return `Porada do ustaleń zadania ${task} u dostawcy recenzenta`;
+      case "pt-BR":
+        return `Aconselhando sobre as constatações de ${task} no provedor do revisor`;
+      case "ru":
+        return `Совет по замечаниям ${task} у провайдера ревьюера`;
+      case "vi":
+        return `Đang tư vấn về các phát hiện của ${task} trên nhà cung cấp của người rà soát`;
+      case "zh-Hans":
+        return `在审查者的服务商上就 ${task} 的发现提供意见`;
+      case "zh-Hant":
+        return `在審查者的供應商上就 ${task} 的發現提供意見`;
+      case "en-XA":
+        return `[Åðṽîšîñĝ öñ ${task}'š ƒîñðîñĝš öñ ţĥé ŕéṽîéŵéŕ'š þŕöṽîðéŕ ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advising on ‬${task}‮'s findings on the reviewer's provider‬`;
+    }
+    return `Advising on ${task}'s findings on the reviewer's provider`;
+  }
   function modelReasonReviewKept(input) {
     const task = input.task;
     switch (currentLanguage()) {
@@ -121869,6 +125582,42 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Reviewing on the builder's provider‬`;
     }
     return `Reviewing on the builder's provider`;
+  }
+  function modelWhyKindAdviceOf(input) {
+    const task = input.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `مشورة في نتائج ${task}`;
+      case "cs":
+        return `Radí k nálezům úkolu ${task}`;
+      case "de":
+        return `Rat zu den Befunden von ${task}`;
+      case "es":
+        return `Aconseja sobre los hallazgos de ${task}`;
+      case "fr":
+        return `Conseil sur les constats de ${task}`;
+      case "ja":
+        return `${task} の指摘に助言`;
+      case "ko":
+        return `${task}에서 발견한 점에 조언`;
+      case "pl":
+        return `Porada do ustaleń zadania ${task}`;
+      case "pt-BR":
+        return `Aconselha sobre as constatações de ${task}`;
+      case "ru":
+        return `Совет по замечаниям ${task}`;
+      case "vi":
+        return `Tư vấn về các phát hiện của ${task}`;
+      case "zh-Hans":
+        return `就 ${task} 的发现提供意见`;
+      case "zh-Hant":
+        return `就 ${task} 的發現提供意見`;
+      case "en-XA":
+        return `[Åðṽîšéš öñ ${task}'š ƒîñðîñĝš ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Advises on ‬${task}‮'s findings‬`;
+    }
+    return `Advises on ${task}'s findings`;
   }
   function modelWhyKindBuild() {
     switch (currentLanguage()) {
@@ -123280,6 +127029,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Not used‬`;
     }
     return `Not used`;
+  }
+  function modelWhyOutcomeAdvice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `مستبعد: مزوّده أجرى المراجعة أو بنى التغيير`;
+      case "cs":
+        return `Vynechán: u jeho poskytovatele běželo posouzení nebo změna`;
+      case "de":
+        return `Ausgelassen: Review oder Änderung lief bei seinem Anbieter`;
+      case "es":
+        return `Dejado de lado: su proveedor hizo la revisión o el cambio`;
+      case "fr":
+        return `Écarté : son fournisseur a servi à la revue ou au changement`;
+      case "ja":
+        return `除外：レビューか変更を担当したプロバイダー`;
+      case "ko":
+        return `제외: 검토나 변경을 맡은 제공자`;
+      case "pl":
+        return `Pominięto: recenzja lub zmiana powstała u jego dostawcy`;
+      case "pt-BR":
+        return `Deixado de lado: o provedor dele fez a revisão ou a mudança`;
+      case "ru":
+        return `Исключена: её провайдер выполнял ревью или изменение`;
+      case "vi":
+        return `Bỏ qua: nhà cung cấp của nó đã chạy lượt rà soát hoặc thay đổi`;
+      case "zh-Hans":
+        return `未选：审查或更改用的是它的服务商`;
+      case "zh-Hant":
+        return `未選：審查或變更用的是它的供應商`;
+      case "en-XA":
+        return `[Ļéƒţ öûţ: îţš þŕöṽîðéŕ ŕáñ ţĥé ŕéṽîéŵ öŕ ţĥé çĥáñĝé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Left out: its provider ran the review or the change‬`;
+    }
+    return `Left out: its provider ran the review or the change`;
   }
   function modelWhyOutcomeAllowance(input) {
     const floor = input.floor;
@@ -128576,37 +132360,37 @@ var PhoneCardCatalog = (function(exports) {
   function panelReadsClosedTasks() {
     switch (currentLanguage()) {
       case "ar":
-        return `مهامك المغلقة، بالبحث عن رمز أو عنوان`;
+        return `مهامك المغلقة، بالبحث عن كلمات فيها، مع الكلمات المطابقة`;
       case "cs":
-        return `vaše uzavřené úkoly, hledané podle zkratky nebo názvu`;
+        return `vaše uzavřené úkoly, hledané podle slov v nich, a slova, která se shodovala`;
       case "de":
-        return `deine geschlossenen Aufgaben, gesucht nach Kürzel oder Titel`;
+        return `deine geschlossenen Aufgaben, gesucht nach Wörtern darin, mit den gefundenen Wörtern`;
       case "es":
-        return `tus tareas cerradas, buscadas por clave o título`;
+        return `tus tareas cerradas, buscadas por las palabras que contienen, con las palabras encontradas`;
       case "fr":
-        return `vos tâches fermées, recherchées par clé ou titre`;
+        return `vos tâches fermées, recherchées par les mots qu’elles contiennent, avec les mots trouvés`;
       case "ja":
-        return `キーやタイトルで検索した、終了したタスク`;
+        return `タスク内の言葉で検索した、終了したタスクと、一致した言葉`;
       case "ko":
-        return `키나 제목으로 찾은 종료된 작업`;
+        return `안에 있는 단어로 찾은 종료된 작업과 일치한 단어`;
       case "pl":
-        return `twoje zamknięte zadania, wyszukiwane po numerze lub tytule`;
+        return `twoje zamknięte zadania, wyszukiwane po słowach w nich, i pasujące słowa`;
       case "pt-BR":
-        return `suas tarefas encerradas, buscadas por chave ou título`;
+        return `suas tarefas encerradas, buscadas pelas palavras que contêm, com as palavras encontradas`;
       case "ru":
-        return `ваши закрытые задачи, найденные по номеру или названию`;
+        return `ваши закрытые задачи, найденные по словам в них, и совпавшие слова`;
       case "vi":
-        return `các tác vụ đã đóng của bạn, tìm theo mã hoặc tiêu đề`;
+        return `các tác vụ đã đóng của bạn, tìm theo từ có trong đó, kèm những từ khớp`;
       case "zh-Hans":
-        return `你已关闭的任务，按编号或标题查找`;
+        return `你已关闭的任务，按其中的字词查找，并附上匹配的字词`;
       case "zh-Hant":
-        return `你已關閉的任務，依編號或標題尋找`;
+        return `你已關閉的任務，依其中的字詞尋找，並附上相符的字詞`;
       case "en-XA":
-        return `[ýöûŕ çļöšéð ţášķš, ƒöûñð ƀý á ķéý öŕ ţîţļé ~~~~~~~~~~~~~~]`;
+        return `[ýöûŕ çļöšéð ţášķš, ƒöûñð ƀý ŵöŕðš îñ ţĥéɱ, ŵîţĥ ţĥé ŵöŕðš ţĥáţ ɱáţçĥéð ~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮your closed tasks, found by a key or title‬`;
+        return `‮your closed tasks, found by words in them, with the words that matched‬`;
     }
-    return `your closed tasks, found by a key or title`;
+    return `your closed tasks, found by words in them, with the words that matched`;
   }
   function panelReadsDirectionHistory() {
     switch (currentLanguage()) {
@@ -132919,6 +136703,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `The other computer`;
   }
+  function placeOtherComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `الحاسوب الآخر`;
+      case "cs":
+        return `druhý počítač`;
+      case "de":
+        return `dem anderen Computer`;
+      case "es":
+        return `la otra computadora`;
+      case "fr":
+        return `l’autre ordinateur`;
+      case "ja":
+        return `もう一方のコンピューター`;
+      case "ko":
+        return `다른 컴퓨터`;
+      case "pl":
+        return `drugi komputer`;
+      case "pt-BR":
+        return `o outro computador`;
+      case "ru":
+        return `другой компьютер`;
+      case "vi":
+        return `máy tính kia`;
+      case "zh-Hans":
+        return `另一台电脑`;
+      case "zh-Hant":
+        return `另一台電腦`;
+      case "en-XA":
+        return `[ţĥé öţĥéŕ çöɱþûţéŕ ~~~~~~]`;
+      case "ar-XB":
+        return `‮the other computer‬`;
+    }
+    return `the other computer`;
+  }
   function placePickedAwayWait(input) {
     const computer = input.computer;
     switch (currentLanguage()) {
@@ -133561,6 +137380,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮this computer‬`;
     }
     return `this computer`;
+  }
+  function placeThisComputerLead() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الحاسوب`;
+      case "cs":
+        return `Tento počítač`;
+      case "de":
+        return `Dieser Computer`;
+      case "es":
+        return `Esta computadora`;
+      case "fr":
+        return `Cet ordinateur`;
+      case "ja":
+        return `このコンピューター`;
+      case "ko":
+        return `이 컴퓨터`;
+      case "pl":
+        return `Ten komputer`;
+      case "pt-BR":
+        return `Este computador`;
+      case "ru":
+        return `Этот компьютер`;
+      case "vi":
+        return `Máy tính này`;
+      case "zh-Hans":
+        return `这台电脑`;
+      case "zh-Hant":
+        return `這台電腦`;
+      case "en-XA":
+        return `[Ţĥîš çöɱþûţéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮This computer‬`;
+    }
+    return `This computer`;
   }
   function placeUncomparedWait() {
     switch (currentLanguage()) {
@@ -149420,6 +153274,147 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `released through an external process`;
   }
+  function recordClosedReviewAdvice(input) {
+    const verdict = input.verdict;
+    switch (currentLanguage()) {
+      case "ar":
+        return `قدّمت مشورة بشأن نتائج المراجعة: ${verdict}`;
+      case "cs":
+        return `rada k nálezům z posouzení: ${verdict}`;
+      case "de":
+        return `zu den Befunden im Review beraten: ${verdict}`;
+      case "es":
+        return `aconsejó sobre los hallazgos de la revisión: ${verdict}`;
+      case "fr":
+        return `conseil sur les constats de la revue : ${verdict}`;
+      case "ja":
+        return `レビューの指摘に助言しました：${verdict}`;
+      case "ko":
+        return `검토에서 발견한 점에 조언함: ${verdict}`;
+      case "pl":
+        return `porada do ustaleń z recenzji: ${verdict}`;
+      case "pt-BR":
+        return `conselho sobre as constatações da revisão: ${verdict}`;
+      case "ru":
+        return `совет по замечаниям ревью: ${verdict}`;
+      case "vi":
+        return `đã tư vấn về các phát hiện khi rà soát: ${verdict}`;
+      case "zh-Hans":
+        return `已就审查发现给出意见：${verdict}`;
+      case "zh-Hant":
+        return `已就審查發現給出意見：${verdict}`;
+      case "en-XA":
+        return `[áðṽîšéð öñ ţĥé ŕéṽîéŵ ƒîñðîñĝš: ${verdict} ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮advised on the review findings: ‬${verdict}`;
+    }
+    return `advised on the review findings: ${verdict}`;
+  }
+  function recordClosedReviewAdviceAdvised() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `قُدّمت المشورة`;
+      case "cs":
+        return `rada podána`;
+      case "de":
+        return `beraten`;
+      case "es":
+        return `aconsejado`;
+      case "fr":
+        return `conseil donné`;
+      case "ja":
+        return `助言済み`;
+      case "ko":
+        return `조언함`;
+      case "pl":
+        return `doradzono`;
+      case "pt-BR":
+        return `aconselhado`;
+      case "ru":
+        return `совет дан`;
+      case "vi":
+        return `đã tư vấn`;
+      case "zh-Hans":
+        return `已给出意见`;
+      case "zh-Hant":
+        return `已給出意見`;
+      case "en-XA":
+        return `[áðṽîšéð ~~~]`;
+      case "ar-XB":
+        return `‮advised‬`;
+    }
+    return `advised`;
+  }
+  function recordClosedReviewAdviceAnswered() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُجيب عن بطاقة نتيجة المراجعة قبل وصول المشورة`;
+      case "cs":
+        return `karta s nálezem z posouzení byla zodpovězena dřív, než byla rada hotová`;
+      case "de":
+        return `die Karte mit dem Befund im Review wurde beantwortet, bevor der Rat da war`;
+      case "es":
+        return `la tarjeta del hallazgo se respondió antes de que llegara el consejo`;
+      case "fr":
+        return `la carte du constat a reçu sa réponse avant l’arrivée du conseil`;
+      case "ja":
+        return `助言が届く前に、レビューの指摘のカードに回答がありました`;
+      case "ko":
+        return `조언이 도착하기 전에 검토에서 발견한 점 카드에 답이 왔습니다`;
+      case "pl":
+        return `na kartę z ustaleniem z recenzji odpowiedziano, zanim porada była gotowa`;
+      case "pt-BR":
+        return `o cartão da constatação foi respondido antes de o conselho chegar`;
+      case "ru":
+        return `на карточку с замечанием ревью ответили раньше, чем был готов совет`;
+      case "vi":
+        return `thẻ phát hiện khi rà soát đã được trả lời trước khi có tư vấn`;
+      case "zh-Hans":
+        return `审查发现卡片在意见出来之前已得到回答`;
+      case "zh-Hant":
+        return `審查發現卡片在意見出來之前已得到回答`;
+      case "en-XA":
+        return `[ţĥé Ŕéṽîéŵ ƒîñðîñĝ çáŕð ŵáš áñšŵéŕéð ƀéƒöŕé ţĥé áðṽîçé ŵáš îñ ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the Review finding card was answered before the advice was in‬`;
+    }
+    return `the Review finding card was answered before the advice was in`;
+  }
+  function recordClosedReviewAdviceBlocked() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `متعذّر`;
+      case "cs":
+        return `nešlo to`;
+      case "de":
+        return `blockiert`;
+      case "es":
+        return `bloqueado`;
+      case "fr":
+        return `bloqué`;
+      case "ja":
+        return `実行できず`;
+      case "ko":
+        return `막힘`;
+      case "pl":
+        return `zablokowane`;
+      case "pt-BR":
+        return `bloqueado`;
+      case "ru":
+        return `заблокировано`;
+      case "vi":
+        return `bị chặn`;
+      case "zh-Hans":
+        return `受阻`;
+      case "zh-Hant":
+        return `受阻`;
+      case "en-XA":
+        return `[ƀļöçķéð ~~~]`;
+      case "ar-XB":
+        return `‮blocked‬`;
+    }
+    return `blocked`;
+  }
   function recordClosedReviewPassed(input) {
     const title = input.title;
     switch (currentLanguage()) {
@@ -152073,6 +156068,42 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Cancel‬`;
     }
     return `Cancel`;
+  }
+  function recordDropOpenCard(input) {
+    const title = input.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لا تزال بطاقتها «${title}» تنتظر إجابتك، وستزول معها.`;
+      case "cs":
+        return `Jeho karta „${title}“ stále čeká na vaši odpověď a zmizí spolu s ním.`;
+      case "de":
+        return `Ihre Karte „${title}“ wartet noch auf deine Antwort und verschwindet mit ihr.`;
+      case "es":
+        return `Su tarjeta «${title}» aún espera tu respuesta y desaparece con ella.`;
+      case "fr":
+        return `Sa carte « ${title} » attend encore votre réponse et disparaîtra avec elle.`;
+      case "ja":
+        return `カード「${title}」はまだあなたの回答を待っており、タスクと一緒になくなります。`;
+      case "ko":
+        return `이 작업의 카드 “${title}”은(는) 아직 답을 기다리고 있고, 작업과 함께 사라져요.`;
+      case "pl":
+        return `Karta „${title}” tego zadania nadal czeka na twoją odpowiedź i zniknie razem z nim.`;
+      case "pt-BR":
+        return `O cartão “${title}” dela ainda aguarda sua resposta e some junto com ela.`;
+      case "ru":
+        return `Её карточка «${title}» всё ещё ждёт вашего ответа и исчезнет вместе с ней.`;
+      case "vi":
+        return `Thẻ “${title}” của tác vụ vẫn đang chờ bạn trả lời và sẽ mất cùng tác vụ.`;
+      case "zh-Hans":
+        return `它的卡片“${title}”仍在等你回答，会随任务一起消失。`;
+      case "zh-Hant":
+        return `它的卡片「${title}」仍在等你回答，會隨任務一起消失。`;
+      case "en-XA":
+        return `[Îţš çáŕð "${title}" šţîļļ ŵáîţš ƒöŕ ýöûŕ áñšŵéŕ áñð ĝöéš áŵáý ŵîţĥ îţ. ~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its card "‬${title}‮" still waits for your answer and goes away with it.‬`;
+    }
+    return `Its card "${title}" still waits for your answer and goes away with it.`;
   }
   function recordDropReviewStale() {
     switch (currentLanguage()) {
@@ -158725,6 +162756,78 @@ var PhoneCardCatalog = (function(exports) {
         return `‮started while working on "‬${title}‮" (‬${key}‮)‬`;
     }
     return `started while working on "${title}" (${key})`;
+  }
+  function recordNoteCrewProjectFilesHeld(input) {
+    const files = input.files;
+    switch (currentLanguage()) {
+      case "ar":
+        return `استغرقت قراءة ${files} وقتًا أطول من اللازم، لذا فُتحت هذه المحادثة دون بعض تعليمات المشروع ومهاراته.`;
+      case "cs":
+        return `Čtení ${files} trvalo příliš dlouho, takže se tato konverzace otevřela bez části vlastních pokynů a dovedností projektu.`;
+      case "de":
+        return `Das Lesen von ${files} hat zu lange gedauert, deshalb wurde diese Unterhaltung ohne einen Teil der eigenen Anweisungen und Skills des Projekts geöffnet.`;
+      case "es":
+        return `Leer ${files} tardó demasiado, así que esta conversación se abrió sin algunas de las instrucciones y habilidades propias del proyecto.`;
+      case "fr":
+        return `La lecture de ${files} a pris trop de temps : cette conversation s’est ouverte sans une partie des instructions et compétences du projet.`;
+      case "ja":
+        return `${files} の読み込みに時間がかかりすぎたため、この会話はプロジェクトの指示とスキルの一部がないまま始まりました。`;
+      case "ko":
+        return `${files} 읽기가 너무 오래 걸려서, 이 대화는 프로젝트의 지침과 스킬 일부 없이 열렸어요.`;
+      case "pl":
+        return `Odczyt ${files} trwał zbyt długo, więc ta rozmowa otworzyła się bez części własnych instrukcji i umiejętności projektu.`;
+      case "pt-BR":
+        return `A leitura de ${files} demorou demais, então esta conversa foi aberta sem algumas das instruções e habilidades do próprio projeto.`;
+      case "ru":
+        return `Чтение ${files} заняло слишком много времени, поэтому этот разговор открылся без части инструкций и навыков самого проекта.`;
+      case "vi":
+        return `Đọc ${files} mất quá nhiều thời gian, nên cuộc trò chuyện này mở ra mà thiếu một số chỉ dẫn và kỹ năng của chính dự án.`;
+      case "zh-Hans":
+        return `读取 ${files} 用时过长，所以这个对话打开时缺少项目自己的部分说明和技能。`;
+      case "zh-Hant":
+        return `讀取 ${files} 花費過久，所以這個對話開啟時缺少專案自己的部分指示和技能。`;
+      case "en-XA":
+        return `[Ŕéáðîñĝ ${files} ţööķ ţöö ļöñĝ, šö ţĥîš çöñṽéŕšáţîöñ öþéñéð ŵîţĥöûţ šöɱé öƒ ţĥé þŕöĵéçţ'š öŵñ îñšţŕûçţîöñš áñð šķîļļš. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Reading ‬${files}‮ took too long, so this conversation opened without some of the project's own instructions and skills.‬`;
+    }
+    return `Reading ${files} took too long, so this conversation opened without some of the project's own instructions and skills.`;
+  }
+  function recordNoteCrewProjectFilesOutside(input) {
+    const files = input.files;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُحمَّل لأن رابطًا يقود إلى خارج المشروع: ${files}. لاستخدامه هنا، ضع نسخة داخل المشروع.`;
+      case "cs":
+        return `Nenačteno, protože odkaz vede mimo projekt: ${files}. Chcete-li to zde použít, vložte kopii do projektu.`;
+      case "de":
+        return `Nicht geladen, weil ein Link aus dem Projekt herausführt: ${files}. Lege eine Kopie im Projekt ab, um den Inhalt hier zu verwenden.`;
+      case "es":
+        return `No se cargó porque un enlace lleva fuera del proyecto: ${files}. Para usarlo aquí, pon una copia dentro del proyecto.`;
+      case "fr":
+        return `Non chargé, car un lien mène hors du projet : ${files}. Pour l’utiliser ici, placez une copie dans le projet.`;
+      case "ja":
+        return `リンク先がプロジェクトの外にあるため、読み込みませんでした：${files}。ここで使うには、プロジェクトの中にコピーを置いてください。`;
+      case "ko":
+        return `링크가 프로젝트 밖으로 이어져서 불러오지 않았어요: ${files}. 여기서 쓰려면 프로젝트 안에 사본을 두세요.`;
+      case "pl":
+        return `Nie wczytano, ponieważ link prowadzi poza projekt: ${files}. Aby użyć tego tutaj, umieść kopię w projekcie.`;
+      case "pt-BR":
+        return `Não carregado, porque um link leva para fora do projeto: ${files}. Para usar aqui, coloque uma cópia dentro do projeto.`;
+      case "ru":
+        return `Не загружено, потому что ссылка ведёт за пределы проекта: ${files}. Чтобы использовать это здесь, поместите копию внутрь проекта.`;
+      case "vi":
+        return `Không tải vì liên kết dẫn ra ngoài dự án: ${files}. Để dùng ở đây, hãy đặt một bản sao bên trong dự án.`;
+      case "zh-Hans":
+        return `未加载，因为链接指向项目之外：${files}。要在这里使用，请在项目内放一份副本。`;
+      case "zh-Hant":
+        return `未載入，因為連結指向專案之外：${files}。要在這裡使用，請在專案內放一份副本。`;
+      case "en-XA":
+        return `[Ñöţ ļöáðéð, ƀéçáûšé á ļîñķ ļéáðš öûţšîðé ţĥé þŕöĵéçţ: ${files}. Ţö ûšé îţ ĥéŕé, þûţ á çöþý îñšîðé ţĥé þŕöĵéçţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Not loaded, because a link leads outside the project: ‬${files}‮. To use it here, put a copy inside the project.‬`;
+    }
+    return `Not loaded, because a link leads outside the project: ${files}. To use it here, put a copy inside the project.`;
   }
   function recordNoteCrewQueuedGuidanceDelivered() {
     switch (currentLanguage()) {
@@ -166377,6 +170480,224 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Sent ‬${call}‮ to ‬${place}‮ once, on the captain's click; what came of it is unknown (‬${why}‮). It is never sent again.‬`;
     }
     return `Sent ${call} to ${place} once, on the captain's click; what came of it is unknown (${why}). It is never sent again.`;
+  }
+  function recordNoteQuestionLost(input) {
+    const title = input.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بقي سؤالها «${title}» دون إجابة عند إغلاق المهمة`;
+      case "cs":
+        return `Otázka úkolu „${title}“ zůstala při jeho uzavření nezodpovězená`;
+      case "de":
+        return `Ihre Frage „${title}“ blieb unbeantwortet, als die Aufgabe geschlossen wurde`;
+      case "es":
+        return `Su pregunta «${title}» quedó sin responder al cerrarse la tarea`;
+      case "fr":
+        return `Sa question « ${title} » est restée sans réponse à la fermeture de la tâche`;
+      case "ja":
+        return `タスクの終了時、質問「${title}」は未回答のままでした`;
+      case "ko":
+        return `작업이 닫힐 때 질문 “${title}”에 답이 없는 상태였어요`;
+      case "pl":
+        return `Pytanie „${title}” pozostało bez odpowiedzi, gdy zadanie zostało zamknięte`;
+      case "pt-BR":
+        return `A pergunta “${title}” ficou sem resposta quando a tarefa foi encerrada`;
+      case "ru":
+        return `Вопрос «${title}» остался без ответа, когда задача была закрыта`;
+      case "vi":
+        return `Câu hỏi “${title}” của tác vụ chưa được trả lời khi tác vụ đóng`;
+      case "zh-Hans":
+        return `任务关闭时，它的问题“${title}”仍未得到回答`;
+      case "zh-Hant":
+        return `任務關閉時，它的問題「${title}」仍未得到回答`;
+      case "en-XA":
+        return `[Îţš ǫûéšţîöñ "${title}" ŵéñţ ûñáñšŵéŕéð ŵĥéñ ţĥé ţášķ çļöšéð ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Its question "‬${title}‮" went unanswered when the task closed‬`;
+    }
+    return `Its question "${title}" went unanswered when the task closed`;
+  }
+  function recordNoteReviewAdviceCloseFailed(input) {
+    const error = input.error;
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر إغلاق المشورة: ${error}`;
+      case "cs":
+        return `radu se nepodařilo uzavřít: ${error}`;
+      case "de":
+        return `die Beratung ließ sich nicht schließen: ${error}`;
+      case "es":
+        return `no se pudo cerrar el consejo: ${error}`;
+      case "fr":
+        return `impossible de fermer le conseil : ${error}`;
+      case "ja":
+        return `助言を終了できませんでした：${error}`;
+      case "ko":
+        return `조언을 닫지 못했습니다: ${error}`;
+      case "pl":
+        return `nie udało się zamknąć porady: ${error}`;
+      case "pt-BR":
+        return `não foi possível fechar o conselho: ${error}`;
+      case "ru":
+        return `не удалось закрыть совет: ${error}`;
+      case "vi":
+        return `không đóng được phần tư vấn: ${error}`;
+      case "zh-Hans":
+        return `无法关闭这次意见：${error}`;
+      case "zh-Hant":
+        return `無法關閉這次意見：${error}`;
+      case "en-XA":
+        return `[çöûļð ñöţ çļöšé ţĥé áðṽîçé: ${error} ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮could not close the advice: ‬${error}`;
+    }
+    return `could not close the advice: ${error}`;
+  }
+  function recordNoteReviewAdviceDidNotStart() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تبدأ المشورة`;
+      case "cs":
+        return `rada se nespustila`;
+      case "de":
+        return `die Beratung ist nicht gestartet`;
+      case "es":
+        return `el consejo no se inició`;
+      case "fr":
+        return `le conseil n’a pas démarré`;
+      case "ja":
+        return `助言は開始しませんでした`;
+      case "ko":
+        return `조언이 시작되지 않았습니다`;
+      case "pl":
+        return `porada nie wystartowała`;
+      case "pt-BR":
+        return `o conselho não começou`;
+      case "ru":
+        return `совет не запустился`;
+      case "vi":
+        return `phần tư vấn không bắt đầu`;
+      case "zh-Hans":
+        return `意见未能开始`;
+      case "zh-Hant":
+        return `意見未能開始`;
+      case "en-XA":
+        return `[ţĥé áðṽîçé ðîð ñöţ šţáŕţ ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the advice did not start‬`;
+    }
+    return `the advice did not start`;
+  }
+  function recordNoteReviewAdviceFinished(input) {
+    const correct = input.correct;
+    const findings = input.findings;
+    const options = input.options;
+    const picks = input.picks;
+    switch (currentLanguage()) {
+      case "ar":
+        return `انتهت المشورة بشأن نتائج المراجعة: النتائج ${findings}، الصحيحة ${correct}، اختيارات مختلفة ${picks}، خيارات جديدة ${options}`;
+      case "cs":
+        return `rada k nálezům z posouzení skončila: nálezy ${findings}, správné ${correct}, jiné volby ${picks}, nové možnosti ${options}`;
+      case "de":
+        return `Beratung zu den Befunden im Review fertig: Befunde ${findings}, richtig ${correct}, andere Wahl ${picks}, neue Optionen ${options}`;
+      case "es":
+        return `el consejo sobre los hallazgos de la revisión terminó: hallazgos ${findings}, correctos ${correct}, elecciones distintas ${picks}, opciones nuevas ${options}`;
+      case "fr":
+        return `le conseil sur les constats de la revue est terminé : constats ${findings}, exacts ${correct}, choix différents ${picks}, nouvelles options ${options}`;
+      case "ja":
+        return `レビューの指摘への助言が終わりました：指摘${findings}、正しい${correct}、別の選択${picks}、新しい選択肢${options}`;
+      case "ko":
+        return `검토에서 발견한 점에 대한 조언이 끝났습니다: 발견한 점 ${findings}, 맞음 ${correct}, 다른 선택 ${picks}, 새 선택지 ${options}`;
+      case "pl":
+        return `porada do ustaleń z recenzji zakończona: ustalenia ${findings}, trafne ${correct}, inne wybory ${picks}, nowe opcje ${options}`;
+      case "pt-BR":
+        return `o conselho sobre as constatações da revisão terminou: constatações ${findings}, corretas ${correct}, escolhas diferentes ${picks}, opções novas ${options}`;
+      case "ru":
+        return `совет по замечаниям ревью готов: замечаний ${findings}, верных ${correct}, другой выбор ${picks}, новых вариантов ${options}`;
+      case "vi":
+        return `tư vấn về các phát hiện khi rà soát đã xong: ${findings} phát hiện, ${correct} đúng, ${picks} lựa chọn khác, ${options} phương án mới`;
+      case "zh-Hans":
+        return `对审查发现的意见已完成：${findings} 项发现，${correct} 项正确，${picks} 个不同选择，${options} 个新选项`;
+      case "zh-Hant":
+        return `對審查發現的意見已完成：${findings} 項發現，${correct} 項正確，${picks} 個不同選擇，${options} 個新選項`;
+      case "en-XA":
+        return `[ţĥé áðṽîçé öñ ţĥé ŕéṽîéŵ ƒîñðîñĝš ƒîñîšĥéð: ${findings} ƒîñðîñĝš, ${correct} çöŕŕéçţ, ${picks} ðîƒƒéŕéñţ þîçķš, ${options} ñéŵ öþţîöñš ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the advice on the review findings finished: ‬${findings}‮ findings, ‬${correct}‮ correct, ‬${picks}‮ different picks, ‬${options}‮ new options‬`;
+    }
+    return `the advice on the review findings finished: ${findings} findings, ${correct} correct, ${picks} different picks, ${options} new options`;
+  }
+  function recordNoteReviewAdviceNotRun(input) {
+    const why = input.why;
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم تجرِ المشورة بشأن نتائج المراجعة: ${why}`;
+      case "cs":
+        return `rada k nálezům z posouzení neproběhla: ${why}`;
+      case "de":
+        return `Beratung zu den Befunden im Review nicht gelaufen: ${why}`;
+      case "es":
+        return `el consejo sobre los hallazgos de la revisión no se hizo: ${why}`;
+      case "fr":
+        return `le conseil sur les constats de la revue n’a pas été fait : ${why}`;
+      case "ja":
+        return `レビューの指摘への助言は実行されませんでした：${why}`;
+      case "ko":
+        return `검토에서 발견한 점에 대한 조언이 실행되지 않았습니다: ${why}`;
+      case "pl":
+        return `porada do ustaleń z recenzji nie została uruchomiona: ${why}`;
+      case "pt-BR":
+        return `o conselho sobre as constatações da revisão não foi feito: ${why}`;
+      case "ru":
+        return `совет по замечаниям ревью не получен: ${why}`;
+      case "vi":
+        return `tư vấn về các phát hiện khi rà soát chưa chạy: ${why}`;
+      case "zh-Hans":
+        return `对审查发现的意见未进行：${why}`;
+      case "zh-Hant":
+        return `對審查發現的意見未進行：${why}`;
+      case "en-XA":
+        return `[ţĥé áðṽîçé öñ ţĥé ŕéṽîéŵ ƒîñðîñĝš ðîð ñöţ ŕûñ: ${why} ~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the advice on the review findings did not run: ‬${why}`;
+    }
+    return `the advice on the review findings did not run: ${why}`;
+  }
+  function recordNoteReviewAdviceStarted(input) {
+    const title = input.title;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بدأت المشورة بشأن نتائج المراجعة: ${title}`;
+      case "cs":
+        return `rada k nálezům z posouzení začala: ${title}`;
+      case "de":
+        return `Beratung zu den Befunden im Review gestartet: ${title}`;
+      case "es":
+        return `el consejo sobre los hallazgos de la revisión se inició: ${title}`;
+      case "fr":
+        return `le conseil sur les constats de la revue a démarré : ${title}`;
+      case "ja":
+        return `レビューの指摘への助言を開始しました：${title}`;
+      case "ko":
+        return `검토에서 발견한 점에 대한 조언을 시작했습니다: ${title}`;
+      case "pl":
+        return `porada do ustaleń z recenzji rozpoczęta: ${title}`;
+      case "pt-BR":
+        return `o conselho sobre as constatações da revisão começou: ${title}`;
+      case "ru":
+        return `совет по замечаниям ревью запущен: ${title}`;
+      case "vi":
+        return `tư vấn về các phát hiện khi rà soát đã bắt đầu: ${title}`;
+      case "zh-Hans":
+        return `已开始就审查发现征求意见：${title}`;
+      case "zh-Hant":
+        return `已開始就審查發現徵求意見：${title}`;
+      case "en-XA":
+        return `[ţĥé áðṽîçé öñ ţĥé ŕéṽîéŵ ƒîñðîñĝš šţáŕţéð: ${title} ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮the advice on the review findings started: ‬${title}`;
+    }
+    return `the advice on the review findings started: ${title}`;
   }
   function recordNoteReviewAssessmentCloseFailed(input) {
     const error = input.error;
@@ -176235,37 +180556,37 @@ var PhoneCardCatalog = (function(exports) {
   function refuseShowACardWithAModelMenu() {
     switch (currentLanguage()) {
       case "ar":
-        return `اعرض أولًا زر انتقاد في بطاقة خطة أو زر المراجعة بعناية في بطاقة دمج`;
+        return `اعرض أولًا زر انتقاد في بطاقة خطة أو زر مشورة في بطاقة نتيجة المراجعة أو زر المراجعة بعناية في بطاقة دمج`;
       case "cs":
-        return `Nejdřív zobrazte tlačítko Kritizovat na kartě plánu nebo Pečlivě zkontrolovat na kartě sloučení`;
+        return `Nejdřív zobrazte tlačítko Kritizovat na kartě plánu, Poradit na kartě s nálezem z posouzení nebo Pečlivě zkontrolovat na kartě sloučení`;
       case "de":
-        return `Zeigen Sie zuerst Kritik auf einer Plankarte oder Sorgfältig prüfen auf einer Merge-Karte`;
+        return `Zeigen Sie zuerst Kritik auf einer Plankarte, Beraten auf einer Karte mit einem Befund im Review oder Sorgfältig prüfen auf einer Merge-Karte`;
       case "es":
-        return `Primero muestra Criticar en una tarjeta de plan o Revisar con cuidado en una tarjeta de fusión`;
+        return `Primero muestra Criticar en una tarjeta de plan, Aconsejar en una tarjeta de hallazgo de la revisión o Revisar con cuidado en una tarjeta de fusión`;
       case "fr":
-        return `Affichez d’abord Critiquer sur une carte de plan ou Relire attentivement sur une carte de fusion`;
+        return `Affichez d’abord Critiquer sur une carte de plan, Conseiller sur une carte de constat de la revue ou Relire attentivement sur une carte de fusion`;
       case "ja":
-        return `先に計画カードの批評か、マージカードの慎重にレビューを表示してください`;
+        return `先に計画カードの批評、レビューの指摘カードの助言、またはマージカードの慎重にレビューを表示してください`;
       case "ko":
-        return `먼저 계획 카드의 비평이나 병합 카드의 신중히 검토를 표시하세요`;
+        return `먼저 계획 카드의 비평, 검토에서 발견한 점 카드의 조언 또는 병합 카드의 신중히 검토를 표시하세요`;
       case "pl":
-        return `Najpierw pokaż Krytykę na karcie planu lub Przejrzyj starannie na karcie scalenia`;
+        return `Najpierw pokaż Krytykę na karcie planu, Doradź na karcie z ustaleniem z recenzji lub Przejrzyj starannie na karcie scalenia`;
       case "pt-BR":
-        return `Mostre primeiro Criticar em um cartão de plano ou Revisar com cuidado em um cartão de merge`;
+        return `Mostre primeiro Criticar em um cartão de plano, Aconselhar em um cartão de constatação da revisão ou Revisar com cuidado em um cartão de merge`;
       case "ru":
-        return `Сначала покажите «Критика» на карточке плана или «Проверить тщательно» на карточке слияния`;
+        return `Сначала покажите «Критика» на карточке плана, «Посоветовать» на карточке с замечанием ревью или «Проверить тщательно» на карточке слияния`;
       case "vi":
-        return `Hãy hiện nút Phản biện trên thẻ kế hoạch hoặc Xem xét kỹ trên thẻ hợp nhất trước`;
+        return `Hãy hiện nút Phản biện trên thẻ kế hoạch, Tư vấn trên thẻ phát hiện khi rà soát hoặc Xem xét kỹ trên thẻ hợp nhất trước`;
       case "zh-Hans":
-        return `请先显示计划卡片的评审或合并卡片的仔细审查`;
+        return `请先显示计划卡片的评审、审查发现卡片的征求意见或合并卡片的仔细审查`;
       case "zh-Hant":
-        return `請先顯示計畫卡片的評審或合併卡片的仔細審查`;
+        return `請先顯示計畫卡片的評審、審查發現卡片的徵求意見或合併卡片的仔細審查`;
       case "en-XA":
-        return `[Šĥöŵ á þļáñ çáŕð'š Çŕîţîǫûé öŕ á ɱéŕĝé çáŕð'š Ŕéṽîéŵ çáŕéƒûļļý ƒîŕšţ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+        return `[Šĥöŵ á þļáñ çáŕð'š Çŕîţîǫûé, á Ŕéṽîéŵ ƒîñðîñĝ çáŕð'š Åðṽîšé öŕ á ɱéŕĝé çáŕð'š Ŕéṽîéŵ çáŕéƒûļļý ƒîŕšţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮Show a plan card's Critique or a merge card's Review carefully first‬`;
+        return `‮Show a plan card's Critique, a Review finding card's Advise or a merge card's Review carefully first‬`;
     }
-    return `Show a plan card's Critique or a merge card's Review carefully first`;
+    return `Show a plan card's Critique, a Review finding card's Advise or a merge card's Review carefully first`;
   }
   function refuseShowAStartedTaskThatCanMove() {
     switch (currentLanguage()) {
@@ -195543,7 +199864,7 @@ var PhoneCardCatalog = (function(exports) {
       case "pl":
         return `Pusty projekt w folderze ${folder}. Komputer, na którym są scalane jego zmiany: ${place}; możesz to zmienić w wierszu projektu.`;
       case "pt-BR":
-        return `Um projeto vazio em ${folder}. As alterações dele são mescladas no ${place}; você pode mudar isso na linha dele.`;
+        return `Um projeto vazio em ${folder}. Quem mescla as alterações dele é ${place}; você pode mudar isso na linha dele.`;
       case "ru":
         return `Пустой проект в папке ${folder}. Компьютер, где сливаются его изменения: ${place}. Это можно поменять в строке проекта.`;
       case "vi":
@@ -197704,7 +202025,7 @@ var PhoneCardCatalog = (function(exports) {
       case "pl":
         return `Ustawione tylko dla jednego komputera: ${place}. Komputer ${computer} zachowuje własny wygląd.`;
       case "pt-BR":
-        return `Definido só em ${place}. ${computer} mantém o próprio.`;
+        return `Só ${place} usa esta definição. ${computer} mantém o próprio.`;
       case "ru":
         return `Задано только для одного компьютера: ${place}. У компьютера ${computer} своё оформление.`;
       case "vi":
@@ -208090,6 +212411,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Your first mate keeps working without this window‬`;
     }
     return `Your first mate keeps working without this window`;
+  }
+  function settingsCommandStopUnwritten() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يتمكن Infinitary من أن يطلب من نائب القبطان التوقف، لذلك ما زال يعمل. تأكد من وجود مساحة قرص خالية على هذا الكمبيوتر، ثم حاول مرة أخرى.`;
+      case "cs":
+        return `Infinitary nemohla požádat vašeho prvního důstojníka o zastavení, takže stále běží. Zkontrolujte, zda je na tomto počítači volné místo na disku, a zkuste to znovu.`;
+      case "de":
+        return `Infinitary konnte deinen ersten Offizier nicht bitten anzuhalten, daher läuft er noch. Prüfe, ob auf diesem Computer Speicherplatz frei ist, und versuche es dann erneut.`;
+      case "es":
+        return `Infinitary no pudo pedirle a tu primer oficial que se detuviera, así que sigue funcionando. Comprueba que esta computadora tenga espacio libre en el disco y vuelve a intentarlo.`;
+      case "fr":
+        return `Infinitary n’a pas pu demander à votre second de s’arrêter, il fonctionne donc toujours. Vérifiez qu’il reste de l’espace disque sur cet ordinateur, puis réessayez.`;
+      case "ja":
+        return `Infinitary は一等航海士に停止を依頼できなかったため、一等航海士はまだ動いています。このコンピュータのディスクに空きがあることを確認して、もう一度お試しください。`;
+      case "ko":
+        return `Infinitary가 일등항해사에게 중지를 요청하지 못해서 아직 실행 중이에요. 이 컴퓨터에 디스크 여유 공간이 있는지 확인한 뒤 다시 시도하세요.`;
+      case "pl":
+        return `Infinitary nie może poprosić twojego pierwszego oficera o zatrzymanie, więc nadal działa. Sprawdź, czy na tym komputerze jest wolne miejsce na dysku, i spróbuj ponownie.`;
+      case "pt-BR":
+        return `O Infinitary não conseguiu pedir ao seu imediato que parasse, então ele continua em execução. Verifique se este computador tem espaço livre em disco e tente de novo.`;
+      case "ru":
+        return `Infinitary не удалось попросить вашего старпома остановиться, поэтому он продолжает работать. Проверьте, есть ли на этом компьютере свободное место на диске, и повторите попытку.`;
+      case "vi":
+        return `Infinitary không thể yêu cầu thuyền phó của bạn dừng, nên thuyền phó vẫn đang chạy. Hãy kiểm tra xem máy tính này còn dung lượng ổ đĩa trống không, rồi thử lại.`;
+      case "zh-Hans":
+        return `Infinitary 无法请求你的大副停止，因此它仍在运行。请检查这台电脑是否有可用的磁盘空间，然后重试。`;
+      case "zh-Hant":
+        return `Infinitary 無法要求你的大副停止，因此它仍在執行。請檢查這台電腦是否有可用的磁碟空間，然後再試一次。`;
+      case "en-XA":
+        return `[Îñƒîñîţáŕý çöûļð ñöţ ášķ ýöûŕ ƒîŕšţ ɱáţé ţö šţöþ, šö îţ šţîļļ ŕûñš. Çĥéçķ ţĥáţ ţĥîš çöɱþûţéŕ ĥáš ƒŕéé ðîšķ šþáçé, ţĥéñ ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Infinitary could not ask your first mate to stop, so it still runs. Check that this computer has free disk space, then try again.‬`;
+    }
+    return `Infinitary could not ask your first mate to stop, so it still runs. Check that this computer has free disk space, then try again.`;
   }
   function settingsCommandStopping() {
     switch (currentLanguage()) {
@@ -227606,7 +231962,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${who}(으)로 한 번만 보내요. ${home}에는 사본이 남지 않아요.`;
       case "pl":
-        return `Trafia jeden raz do: ${who}. Komputer ${home} nie zachowuje kopii.`;
+        return `Trafia jeden raz do: ${who}. ${home} nie zachowuje kopii.`;
       case "pt-BR":
         return `Vai para ${who} uma única vez. ${home} não guarda cópia.`;
       case "ru":
@@ -228215,9 +232571,9 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${who}이(가) 어디에 로그인되어 있는지 알려 주지 않았어요. ${home}의 Infinitary 버전이 필요할 수 있어요.`;
       case "pl":
-        return `${who}: brak informacji o tym, gdzie jest zalogowane. Być może potrzebna jest tam ta sama wersja Infinitary, co na komputerze ${home}.`;
+        return `${who}: brak informacji o tym, gdzie jest zalogowane. Być może potrzebna jest tam ta sama wersja Infinitary, której używa ${home}.`;
       case "pt-BR":
-        return `${who} não disse em que está com login. Talvez precise da versão do Infinitary de ${home}.`;
+        return `${who} não disse em que está com login. Talvez precise da mesma versão do Infinitary que ${home} usa.`;
       case "ru":
         return `${who} не сообщает, куда выполнен вход. Возможно, ему нужна та же версия Infinitary, что у компьютера старпома (${home}).`;
       case "vi":
@@ -236198,7 +240554,7 @@ var PhoneCardCatalog = (function(exports) {
       case "pl":
         return `Naciśnij lub przytrzymaj klawisz, aby mówić. Mowę zamienia na tekst ${place}.`;
       case "pt-BR":
-        return `Pressione ou segure a tecla para falar. Suas palavras são transcritas em ${place}.`;
+        return `Pressione ou segure a tecla para falar. Quem transcreve suas palavras é ${place}.`;
       case "ru":
         return `Нажмите или удерживайте клавишу, чтобы говорить. Речь распознаёт ${place}.`;
       case "vi":
@@ -244727,6 +249083,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Crewmates' commands can still read the sign-in GitHub CLI keeps for your own use.‬`;
     }
     return `Crewmates' commands can still read the sign-in GitHub CLI keeps for your own use.`;
+  }
+  function settingsIntegrationsCommandExample() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `شغّله وحده لترى ما ينتظرك، أو مع card وtask وsay وwatch وغيرها. أضف note - < note.txt لإرسال ملاحظة إلى نائب القبطان بالكلمات الموجودة في note.txt.`;
+      case "cs":
+        return `Spusťte ho samotný a uvidíte, co na vás čeká, nebo s card, task, say, watch a dalšími. Přidejte note - < note.txt a pošlete prvnímu důstojníkovi poznámku s obsahem souboru note.txt.`;
+      case "de":
+        return `Führe ihn allein aus, um zu sehen, was auf dich wartet, oder mit card, task, say, watch und den übrigen. Ergänze note - < note.txt, um deinem ersten Offizier den Text aus note.txt als Notiz zu senden.`;
+      case "es":
+        return `Ejecútalo solo para ver qué te espera, o con card, task, say, watch y los demás. Añade note - < note.txt para enviar a tu primer oficial una nota con el texto de note.txt.`;
+      case "fr":
+        return `Lancez-la seule pour voir ce qui vous attend, ou avec card, task, say, watch et les autres. Ajoutez note - < note.txt pour envoyer à votre second une note avec le texte de note.txt.`;
+      case "ja":
+        return `そのまま実行すると、あなたを待っているものが表示されます。card、task、say、watch などを付けても実行できます。note - < note.txt を付けると、note.txt の内容を一等航海士にメモとして送れます。`;
+      case "ko":
+        return `그대로 실행하면 나를 기다리는 것을 볼 수 있고, card, task, say, watch 등을 붙여 실행할 수도 있어요. note - < note.txt를 붙이면 note.txt에 적힌 말을 일등항해사에게 메모로 보내요.`;
+      case "pl":
+        return `Uruchom je samo, aby zobaczyć, co na ciebie czeka, albo z card, task, say, watch i pozostałymi. Dodaj note - < note.txt, aby wysłać pierwszemu oficerowi notatkę z treścią pliku note.txt.`;
+      case "pt-BR":
+        return `Execute-o sozinho para ver o que espera por você, ou com card, task, say, watch e os demais. Acrescente note - < note.txt para enviar ao seu imediato uma nota com o texto de note.txt.`;
+      case "ru":
+        return `Запустите её без аргументов, чтобы увидеть, что вас ждёт, или с card, task, say, watch и остальными. Добавьте note - < note.txt, чтобы отправить старпому заметку с текстом из note.txt.`;
+      case "vi":
+        return `Chạy riêng lệnh này để xem điều gì đang chờ bạn, hoặc chạy cùng card, task, say, watch và các lệnh còn lại. Thêm note - < note.txt để gửi cho thuyền phó ghi chú có nội dung trong note.txt.`;
+      case "zh-Hans":
+        return `直接运行可查看有什么在等你，也可以加上 card、task、say、watch 等运行。加上 note - < note.txt，就能把 note.txt 里的话作为便条发给大副。`;
+      case "zh-Hant":
+        return `直接執行可查看有什麼在等你，也可以加上 card、task、say、watch 等執行。加上 note - < note.txt，就能把 note.txt 裡的話作為便條傳給大副。`;
+      case "en-XA":
+        return `[Ŕûñ îţ ƀáŕé ţö šéé ŵĥáţ ŵáîţš öñ ýöû, öŕ ŵîţĥ çáŕð, ţášķ, šáý, ŵáţçĥ áñð ţĥé ŕéšţ. Åðð ñöţé - < ñöţé.ţẋţ ţö šéñð ýöûŕ ƒîŕšţ ɱáţé ţĥé ŵöŕðš îñ ñöţé.ţẋţ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Run it bare to see what waits on you, or with card, task, say, watch and the rest. Add note - < note.txt to send your first mate the words in note.txt.‬`;
+    }
+    return `Run it bare to see what waits on you, or with card, task, say, watch and the rest. Add note - < note.txt to send your first mate the words in note.txt.`;
   }
   function settingsIntegrationsCommandIntro(input) {
     const computer = input.computer;
@@ -274472,7 +278863,7 @@ var PhoneCardCatalog = (function(exports) {
       case "cs":
         return `Zadejte adresu, na kterou vaše složka odkazuje, nebo pole nechte prázdné pro ${place}.`;
       case "de":
-        return `Gib die Adresse ein, auf die dein Ordner verweist, oder lass das Feld leer für ${place}.`;
+        return `Gib die Adresse ein, auf die dein Ordner verweist, oder lass das Feld leer, damit er auf ${place} verweist.`;
       case "es":
         return `Escribe la dirección a la que apunta tu carpeta, o déjala vacía para ${place}.`;
       case "fr":
@@ -288561,7 +292952,7 @@ var PhoneCardCatalog = (function(exports) {
       case "cs":
         return `ID instalace je náhodné, nesouvisí s ničím, co by prozradilo vás nebo ${place}, a pokaždé, když se Diagnostika vypne a znovu zapne, nahradí se novým.`;
       case "de":
-        return `Die Installations-ID ist zufällig, mit nichts über dich oder ${place} verknüpft und wird jedes Mal durch eine neue ersetzt, wenn Diagnose aus- und wieder eingeschaltet wird.`;
+        return `Die Installations-ID ist zufällig, hat keinen Bezug zu dir oder zu ${place} und wird jedes Mal durch eine neue ersetzt, wenn Diagnose aus- und wieder eingeschaltet wird.`;
       case "es":
         return `El ID de instalación es aleatorio, no está ligado a nada sobre ti ni sobre ${place}, y se reemplaza por uno nuevo cada vez que Diagnósticos se desactiva y se vuelve a activar.`;
       case "fr":
@@ -288984,7 +293375,7 @@ var PhoneCardCatalog = (function(exports) {
       case "cs":
         return `Co by opustilo ${place}`;
       case "de":
-        return `Was ${place} verlassen würde`;
+        return `Was von ${place} gesendet würde`;
       case "es":
         return `Lo que saldría de ${place}`;
       case "fr":
@@ -288996,7 +293387,7 @@ var PhoneCardCatalog = (function(exports) {
       case "pl":
         return `Co opuściłoby ${place}`;
       case "pt-BR":
-        return `O que sairia de ${place}`;
+        return `O que ${place} enviaria`;
       case "ru":
         return `Что покинет ${place}`;
       case "vi":
@@ -291968,7 +296359,7 @@ var PhoneCardCatalog = (function(exports) {
       case "pl":
         return `Zaloguj się w Claude, aby mógł z niego korzystać ${here}.`;
       case "pt-BR":
-        return `Faça login com o Claude em ${here}.`;
+        return `Faça login com o Claude para que ${here} possa usá-lo.`;
       case "ru":
         return `Войдите в Claude, чтобы им пользовался ${here}.`;
       case "vi":
@@ -308427,6 +312818,290 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Version`;
   }
+  function settingsVideoGenerationAllow(input) {
+    const source = input.source;
+    switch (currentLanguage()) {
+      case "ar":
+        return `السماح بـ ${source} لإنشاء الفيديو`;
+      case "cs":
+        return `Povolit ${source} pro generování videí`;
+      case "de":
+        return `${source} für die Videoerzeugung erlauben`;
+      case "es":
+        return `Permitir ${source} para la generación de vídeos`;
+      case "fr":
+        return `Autoriser ${source} pour la génération de vidéos`;
+      case "ja":
+        return `${source} を動画生成に許可`;
+      case "ko":
+        return `동영상 생성에 ${source} 허용`;
+      case "pl":
+        return `Zezwól na generowanie filmów przez ${source}`;
+      case "pt-BR":
+        return `Permitir ${source} para geração de vídeos`;
+      case "ru":
+        return `Разрешить ${source} для создания видео`;
+      case "vi":
+        return `Cho phép ${source} tạo video`;
+      case "zh-Hans":
+        return `允许 ${source} 用于视频生成`;
+      case "zh-Hant":
+        return `允許 ${source} 用於影片生成`;
+      case "en-XA":
+        return `[Åļļöŵ ${source} ƒöŕ ṽîðéö ĝéñéŕáţîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Allow ‬${source}‮ for video generation‬`;
+    }
+    return `Allow ${source} for video generation`;
+  }
+  function settingsVideoGenerationHeading() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `إنشاء الفيديو`;
+      case "cs":
+        return `Generování videí`;
+      case "de":
+        return `Videoerzeugung`;
+      case "es":
+        return `Generación de vídeos`;
+      case "fr":
+        return `Génération de vidéos`;
+      case "ja":
+        return `動画生成`;
+      case "ko":
+        return `동영상 생성`;
+      case "pl":
+        return `Generowanie filmów`;
+      case "pt-BR":
+        return `Geração de vídeos`;
+      case "ru":
+        return `Создание видео`;
+      case "vi":
+        return `Tạo video`;
+      case "zh-Hans":
+        return `视频生成`;
+      case "zh-Hant":
+        return `影片生成`;
+      case "en-XA":
+        return `[Ṽîðéö ĝéñéŕáţîöñ ~~~~~~]`;
+      case "ar-XB":
+        return `‮Video generation‬`;
+    }
+    return `Video generation`;
+  }
+  function settingsVideoGenerationIntro() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يصنع أفراد الطاقم مقاطع فيديو قصيرة بهذا المصدر عندما يحتاج عملهم إلى مقطع، مثل مقطع إطلاق أو خلفية متحركة.`;
+      case "cs":
+        return `Členové posádky s ním vytvářejí krátká videa, když je jejich práce potřebuje, například klip k uvedení nebo pohyblivé pozadí.`;
+      case "de":
+        return `Crewmitglieder erstellen hiermit kurze Videos, wenn ihre Arbeit eines braucht, etwa einen Clip zum Start oder einen bewegten Hintergrund.`;
+      case "es":
+        return `Los tripulantes crean vídeos cortos con esta fuente cuando su trabajo necesita uno, como un clip de lanzamiento o un fondo en movimiento.`;
+      case "fr":
+        return `Les équipiers créent de courtes vidéos avec cette source quand leur travail en demande une, comme un clip de lancement ou un arrière-plan animé.`;
+      case "ja":
+        return `乗組員は、公開用のクリップや動く背景など、作業に動画が必要なときにこれで短い動画を作ります。`;
+      case "ko":
+        return `선원은 출시 클립이나 움직이는 배경처럼 작업에 동영상이 필요할 때 이 목록으로 짧은 동영상을 만들어요.`;
+      case "pl":
+        return `Członkowie załogi tworzą nim krótkie filmy, gdy wymaga tego ich praca – na przykład klip na premierę albo ruchome tło.`;
+      case "pt-BR":
+        return `Os tripulantes criam vídeos curtos com esta fonte quando o trabalho precisa de um, como um clipe de lançamento ou um fundo em movimento.`;
+      case "ru":
+        return `Члены экипажа создают с его помощью короткие видео, когда этого требует работа, например ролик к запуску или движущийся фон.`;
+      case "vi":
+        return `Thủy thủ tạo video ngắn bằng nguồn này khi công việc cần, chẳng hạn một clip ra mắt hay một hình nền chuyển động.`;
+      case "zh-Hans":
+        return `当工作需要视频时，例如发布短片或动态背景，船员用它生成短视频。`;
+      case "zh-Hant":
+        return `當工作需要影片時，例如發表短片或動態背景，船員用它生成短影片。`;
+      case "en-XA":
+        return `[Çŕéŵɱáţéš ɱáķé šĥöŕţ ṽîðéöš ŵîţĥ ţĥîš ŵĥéñ ţĥéîŕ ŵöŕķ ñééðš öñé, šûçĥ áš á ļáûñçĥ çļîþ öŕ á ɱöṽîñĝ ƀáçķĝŕöûñð. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Crewmates make short videos with this when their work needs one, such as a launch clip or a moving background.‬`;
+    }
+    return `Crewmates make short videos with this when their work needs one, such as a launch clip or a moving background.`;
+  }
+  function settingsVideoGenerationModel() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `النموذج`;
+      case "cs":
+        return `Model`;
+      case "de":
+        return `Modell`;
+      case "es":
+        return `Modelo`;
+      case "fr":
+        return `Modèle`;
+      case "ja":
+        return `モデル`;
+      case "ko":
+        return `모델`;
+      case "pl":
+        return `Model`;
+      case "pt-BR":
+        return `Modelo`;
+      case "ru":
+        return `Модель`;
+      case "vi":
+        return `Mô hình`;
+      case "zh-Hans":
+        return `模型`;
+      case "zh-Hant":
+        return `模型`;
+      case "en-XA":
+        return `[Ṁöðéļ ~~]`;
+      case "ar-XB":
+        return `‮Model‬`;
+    }
+    return `Model`;
+  }
+  function settingsVideoGenerationModelNote() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذه أسعار xAI المعلنة، ويُحتسب كل مقطع فيديو من حصتك في Grok. يسري الاختيار الجديد من مقطع الفيديو التالي.`;
+      case "cs":
+        return `Jde o ceny z ceníku xAI a každé video čerpá váš limit Grok. Nová volba platí od dalšího videa.`;
+      case "de":
+        return `Das sind die Listenpreise von xAI, und jedes Video zählt auf dein Grok-Kontingent. Eine neue Auswahl gilt ab dem nächsten Video.`;
+      case "es":
+        return `Son los precios publicados por xAI, y cada vídeo cuenta para tu asignación de Grok. Una nueva elección se aplica a partir del siguiente vídeo.`;
+      case "fr":
+        return `Ce sont les prix affichés par xAI, et chaque vidéo compte sur votre allocation Grok. Un nouveau choix s’applique dès la vidéo suivante.`;
+      case "ja":
+        return `xAI の公開価格です。動画はどれも Grok の利用枠に数えます。新しい選択は次の動画から使われます。`;
+      case "ko":
+        return `xAI가 공개한 가격이고, 동영상마다 내 Grok 한도에 포함돼요. 새로 고른 모델은 다음 동영상부터 써요.`;
+      case "pl":
+        return `To ceny z cennika xAI, a każdy film liczy się do Twojego limitu Grok. Nowy wybór działa od następnego filmu.`;
+      case "pt-BR":
+        return `Estes são os preços divulgados pela xAI, e cada vídeo conta na sua franquia do Grok. Uma nova escolha vale a partir do próximo vídeo.`;
+      case "ru":
+        return `Это цены из прайс-листа xAI, и каждое видео расходует ваш лимит Grok. Новый выбор действует со следующего видео.`;
+      case "vi":
+        return `Đây là giá xAI niêm yết, và mỗi video tính vào hạn mức Grok của bạn. Lựa chọn mới áp dụng từ video tiếp theo.`;
+      case "zh-Hans":
+        return `这是 xAI 公布的价格，每段视频都计入你的 Grok 额度。新选择从下一段视频开始生效。`;
+      case "zh-Hant":
+        return `這是 xAI 公布的價格，每段影片都計入你的 Grok 額度。新選擇從下一段影片開始生效。`;
+      case "en-XA":
+        return `[Ţĥéšé áŕé ẋÅÎ'š ļîšţéð þŕîçéš, áñð éáçĥ ṽîðéö çöûñţš öñ ýöûŕ Ĝŕöķ áļļöŵáñçé. Å ñéŵ çĥöîçé šţáŕţš ŵîţĥ ţĥé ñéẋţ ṽîðéö. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮These are xAI's listed prices, and each video counts on your Grok allowance. A new choice starts with the next video.‬`;
+    }
+    return `These are xAI's listed prices, and each video counts on your Grok allowance. A new choice starts with the next video.`;
+  }
+  function settingsVideoGenerationModelPrice(input) {
+    const name = input.name;
+    const price = input.price;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name}: ${price} للثانية بدقة 720p`;
+      case "cs":
+        return `${name}: ${price} za sekundu při 720p`;
+      case "de":
+        return `${name}: ${price} pro Sekunde bei 720p`;
+      case "es":
+        return `${name}: ${price} por segundo a 720p`;
+      case "fr":
+        return `${name} : ${price} par seconde en 720p`;
+      case "ja":
+        return `${name}：720p で 1 秒あたり ${price}`;
+      case "ko":
+        return `${name}: 720p에서 1초에 ${price}`;
+      case "pl":
+        return `${name}: ${price} za sekundę przy 720p`;
+      case "pt-BR":
+        return `${name}: ${price} por segundo em 720p`;
+      case "ru":
+        return `${name}: ${price} за секунду при 720p`;
+      case "vi":
+        return `${name}: ${price} mỗi giây ở 720p`;
+      case "zh-Hans":
+        return `${name}：720p 每秒 ${price}`;
+      case "zh-Hant":
+        return `${name}：720p 每秒 ${price}`;
+      case "en-XA":
+        return `[${name}: ${price} á šéçöñð áţ 720þ ~~~~~~~]`;
+      case "ar-XB":
+        return `${name}‮: ‬${price}‮ a second at 720p‬`;
+    }
+    return `${name}: ${price} a second at 720p`;
+  }
+  function settingsVideoGenerationModelStandard(input) {
+    const name = input.name;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${name} (قياسي)`;
+      case "cs":
+        return `${name} (výchozí)`;
+      case "de":
+        return `${name} (Standard)`;
+      case "es":
+        return `${name} (predeterminado)`;
+      case "fr":
+        return `${name} (par défaut)`;
+      case "ja":
+        return `${name}（標準）`;
+      case "ko":
+        return `${name} (기본)`;
+      case "pl":
+        return `${name} (domyślny)`;
+      case "pt-BR":
+        return `${name} (padrão)`;
+      case "ru":
+        return `${name} (по умолчанию)`;
+      case "vi":
+        return `${name} (chuẩn)`;
+      case "zh-Hans":
+        return `${name}（标准）`;
+      case "zh-Hant":
+        return `${name}（標準）`;
+      case "en-XA":
+        return `[${name} (šţáñðáŕð) ~~~~]`;
+      case "ar-XB":
+        return `${name}‮ (standard)‬`;
+    }
+    return `${name} (standard)`;
+  }
+  function settingsVideoGenerationSaveFailed() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تعذّر حفظ قائمة إنشاء الفيديو. حاول مرة أخرى.`;
+      case "cs":
+        return `Seznam „Generování videí“ se nepodařilo uložit. Zkuste to znovu.`;
+      case "de":
+        return `Die Liste für die Videoerzeugung konnte nicht gespeichert werden. Versuch es noch einmal.`;
+      case "es":
+        return `No se pudo guardar la lista de generación de vídeos. Inténtalo de nuevo.`;
+      case "fr":
+        return `La liste de génération de vidéos n’a pas pu être enregistrée. Réessayez.`;
+      case "ja":
+        return `動画生成のリストを保存できませんでした。もう一度お試しください。`;
+      case "ko":
+        return `동영상 생성 목록을 저장하지 못했어요. 다시 시도해 주세요.`;
+      case "pl":
+        return `Nie udało się zapisać listy „Generowanie filmów”. Spróbuj ponownie.`;
+      case "pt-BR":
+        return `Não foi possível salvar a lista de geração de vídeos. Tente de novo.`;
+      case "ru":
+        return `Не удалось сохранить список создания видео. Попробуйте ещё раз.`;
+      case "vi":
+        return `Không lưu được danh sách tạo video. Hãy thử lại.`;
+      case "zh-Hans":
+        return `无法保存视频生成列表。请重试。`;
+      case "zh-Hant":
+        return `無法儲存影片生成清單。請再試一次。`;
+      case "en-XA":
+        return `[Ţĥé Ṽîðéö ĝéñéŕáţîöñ ļîšţ çöûļð ñöţ ƀé šáṽéð. Ţŕý áĝáîñ. ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮The Video generation list could not be saved. Try again.‬`;
+    }
+    return `The Video generation list could not be saved. Try again.`;
+  }
   function settingsWebSearchAdd() {
     switch (currentLanguage()) {
       case "ar":
@@ -315334,6 +320009,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `something it needed is missing on this computer`;
   }
+  function settleProblemNotSigned() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المشروع يوقّع إيداعاته، وتعذّر على git توقيع الدمج. لم يتغيّر شيء. افتح قفل مفتاح التوقيع أو أصلحه، ثم ادمج مجددًا.`;
+      case "cs":
+        return `tento projekt podepisuje své commity a git sloučení nedokázal podepsat. Nic se nezměnilo. Odemkněte nebo opravte svůj podpisový klíč a slučte znovu.`;
+      case "de":
+        return `dieses Projekt signiert seine Commits, und Git konnte die Zusammenführung nicht signieren. Es wurde nichts geändert. Entsperre oder repariere deinen Signaturschlüssel und führe dann erneut zusammen.`;
+      case "es":
+        return `este proyecto firma sus confirmaciones y git no pudo firmar la fusión. No cambió nada. Desbloquea o corrige tu clave de firma y vuelve a fusionar.`;
+      case "fr":
+        return `ce projet signe ses commits, et git n’a pas pu signer la fusion. Rien n’a changé. Déverrouillez ou corrigez votre clé de signature, puis fusionnez à nouveau.`;
+      case "ja":
+        return `このプロジェクトはコミットに署名しますが、git がマージに署名できませんでした。何も変更されていません。署名キーのロックを解除するか修正してから、もう一度マージしてください`;
+      case "ko":
+        return `이 프로젝트는 커밋에 서명하는데, git이 병합에 서명하지 못했어요. 바뀐 것은 없어요. 서명 키의 잠금을 해제하거나 키를 고친 다음 다시 병합하세요`;
+      case "pl":
+        return `ten projekt podpisuje swoje commity, a git nie mógł podpisać scalenia. Nic się nie zmieniło. Odblokuj lub napraw swój klucz do podpisywania, a potem scal ponownie.`;
+      case "pt-BR":
+        return `este projeto assina seus commits, e o git não conseguiu assinar a mesclagem. Nada mudou. Desbloqueie ou corrija sua chave de assinatura e mescle de novo.`;
+      case "ru":
+        return `этот проект подписывает свои коммиты, а git не смог подписать слияние. Ничего не изменилось. Разблокируйте или исправьте ключ для подписи и слейте снова.`;
+      case "vi":
+        return `dự án này ký các commit của mình, và git không ký được lần gộp. Không có gì thay đổi. Hãy mở khóa hoặc sửa khóa ký của bạn, rồi gộp lại.`;
+      case "zh-Hans":
+        return `这个项目会为提交签名，而 git 无法为这次合并签名。没有任何改动。请解锁或修复你的签名密钥，然后重新合并。`;
+      case "zh-Hant":
+        return `這個專案會簽署提交，但 git 無法簽署這次合併。沒有任何變更。請解鎖或修復你的簽署金鑰，然後重新合併。`;
+      case "en-XA":
+        return `[ţĥîš þŕöĵéçţ šîĝñš îţš çöɱɱîţš, áñð ĝîţ çöûļð ñöţ šîĝñ ţĥé ɱéŕĝé. Ñöţĥîñĝ çĥáñĝéð. Ûñļöçķ öŕ ƒîẋ ýöûŕ šîĝñîñĝ ķéý, ţĥéñ ɱéŕĝé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮this project signs its commits, and git could not sign the merge. Nothing changed. Unlock or fix your signing key, then merge again.‬`;
+    }
+    return `this project signs its commits, and git could not sign the merge. Nothing changed. Unlock or fix your signing key, then merge again.`;
+  }
   function settleProblemNotSignedIn() {
     switch (currentLanguage()) {
       case "ar":
@@ -315473,6 +320183,42 @@ var PhoneCardCatalog = (function(exports) {
         return `‮the project's host did not accept the sign-in on this computer‬`;
     }
     return `the project's host did not accept the sign-in on this computer`;
+  }
+  function settleProblemSigningUnanswered(input) {
+    const seconds = input.seconds;
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا المشروع يوقّع إيداعاته، ولم يستجب برنامج التوقيع لديك خلال ${seconds} ثانية. لم يتغيّر شيء. افتح قفله، ثم ادمج مجددًا.`;
+      case "cs":
+        return `tento projekt podepisuje své commity a váš podepisovací program neodpověděl do ${seconds} sekund. Nic se nezměnilo. Odemkněte ho a slučte znovu.`;
+      case "de":
+        return `dieses Projekt signiert seine Commits, und dein Signaturprogramm hat nicht innerhalb von ${seconds} Sekunden geantwortet. Es wurde nichts geändert. Entsperre es und führe dann erneut zusammen.`;
+      case "es":
+        return `este proyecto firma sus confirmaciones y tu programa de firma no respondió en ${seconds} segundos. No cambió nada. Desbloquéalo y vuelve a fusionar.`;
+      case "fr":
+        return `ce projet signe ses commits, et votre programme de signature n’a pas répondu en ${seconds} secondes. Rien n’a changé. Déverrouillez-le, puis fusionnez à nouveau.`;
+      case "ja":
+        return `このプロジェクトはコミットに署名しますが、署名プログラムが ${seconds} 秒以内に応答しませんでした。何も変更されていません。ロックを解除してから、もう一度マージしてください`;
+      case "ko":
+        return `이 프로젝트는 커밋에 서명하는데, 서명 프로그램이 ${seconds}초 안에 응답하지 않았어요. 바뀐 것은 없어요. 잠금을 해제한 다음 다시 병합하세요`;
+      case "pl":
+        return `ten projekt podpisuje swoje commity, a twój program do podpisywania nie odpowiedział w ciągu ${seconds} sekund. Nic się nie zmieniło. Odblokuj go, a potem scal ponownie.`;
+      case "pt-BR":
+        return `este projeto assina seus commits, e o seu programa de assinatura não respondeu em ${seconds} segundos. Nada mudou. Desbloqueie-o e mescle de novo.`;
+      case "ru":
+        return `этот проект подписывает свои коммиты, а программа для подписи не ответила за ${seconds} секунд. Ничего не изменилось. Разблокируйте её и слейте снова.`;
+      case "vi":
+        return `dự án này ký các commit của mình, và chương trình ký của bạn không trả lời trong ${seconds} giây. Không có gì thay đổi. Hãy mở khóa chương trình đó, rồi gộp lại.`;
+      case "zh-Hans":
+        return `这个项目会为提交签名，而你的签名程序没有在 ${seconds} 秒内回应。没有任何改动。请解锁它，然后重新合并。`;
+      case "zh-Hant":
+        return `這個專案會簽署提交，但你的簽署程式沒有在 ${seconds} 秒內回應。沒有任何變更。請解鎖它，然後重新合併。`;
+      case "en-XA":
+        return `[ţĥîš þŕöĵéçţ šîĝñš îţš çöɱɱîţš, áñð ýöûŕ šîĝñîñĝ þŕöĝŕáɱ ðîð ñöţ áñšŵéŕ ŵîţĥîñ ${seconds} šéçöñðš. Ñöţĥîñĝ çĥáñĝéð. Ûñļöçķ îţ, ţĥéñ ɱéŕĝé áĝáîñ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮this project signs its commits, and your signing program did not answer within ‬${seconds}‮ seconds. Nothing changed. Unlock it, then merge again.‬`;
+    }
+    return `this project signs its commits, and your signing program did not answer within ${seconds} seconds. Nothing changed. Unlock it, then merge again.`;
   }
   function settleProblemStopped() {
     switch (currentLanguage()) {
@@ -316342,6 +321088,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮running for ‬${duration}`;
     }
     return `running for ${duration}`;
+  }
+  function settleSigning() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `جارٍ توقيع الدمج. إذا طلب برنامج التوقيع لديك عبارة مرور أو لمسة، فاستجب له على هذا الكمبيوتر.`;
+      case "cs":
+        return `Sloučení se podepisuje. Pokud váš podepisovací program žádá o heslovou frázi nebo dotyk, odpovězte mu na tomto počítači.`;
+      case "de":
+        return `Die Zusammenführung wird signiert. Wenn dein Signaturprogramm nach einer Passphrase oder Berührung fragt, antworte auf diesem Computer.`;
+      case "es":
+        return `Firmando la fusión. Si tu programa de firma pide una frase de contraseña o un toque, respóndele en esta computadora.`;
+      case "fr":
+        return `Signature de la fusion en cours. Si votre programme de signature demande une phrase secrète ou un contact, répondez-lui sur cet ordinateur.`;
+      case "ja":
+        return `マージに署名しています。署名プログラムがパスフレーズやタッチを求めたら、このコンピューターで応じてください。`;
+      case "ko":
+        return `병합에 서명하는 중이에요. 서명 프로그램이 암호 문구나 터치를 요청하면 이 컴퓨터에서 응답하세요.`;
+      case "pl":
+        return `Podpisywanie scalenia. Jeśli twój program do podpisywania prosi o hasło lub dotknięcie, odpowiedz mu na tym komputerze.`;
+      case "pt-BR":
+        return `Assinando a mesclagem. Se o seu programa de assinatura pedir uma frase secreta ou um toque, responda a ele neste computador.`;
+      case "ru":
+        return `Слияние подписывается. Если программа для подписи просит парольную фразу или касание, ответьте ей на этом компьютере.`;
+      case "vi":
+        return `Đang ký lần gộp. Nếu chương trình ký của bạn yêu cầu cụm mật khẩu hoặc một lần chạm, hãy trả lời trên máy tính này.`;
+      case "zh-Hans":
+        return `正在为合并签名。如果你的签名程序要求输入密码短语或触碰，请在这台电脑上回应。`;
+      case "zh-Hant":
+        return `正在為合併簽署。如果你的簽署程式要求輸入密碼短語或觸碰，請在這台電腦上回應。`;
+      case "en-XA":
+        return `[Šîĝñîñĝ ţĥé ɱéŕĝé. Îƒ ýöûŕ šîĝñîñĝ þŕöĝŕáɱ ášķš ƒöŕ á þáššþĥŕášé öŕ á ţöûçĥ, áñšŵéŕ îţ öñ ţĥîš çöɱþûţéŕ. ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Signing the merge. If your signing program asks for a passphrase or a touch, answer it on this computer.‬`;
+    }
+    return `Signing the merge. If your signing program asks for a passphrase or a touch, answer it on this computer.`;
   }
   function settleVerdictBaselineBlocked() {
     switch (currentLanguage()) {
@@ -320914,6 +325695,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Away for its critique‬`;
     }
     return `Away for its critique`;
+  }
+  function shellCardSearchAwayAdvice() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بعيدة ريثما تصل المشورة`;
+      case "cs":
+        return `Pryč kvůli radě`;
+      case "de":
+        return `Weg für die Beratung`;
+      case "es":
+        return `Fuera por el consejo`;
+      case "fr":
+        return `Partie pour le conseil`;
+      case "ja":
+        return `助言待ちで離れています`;
+      case "ko":
+        return `조언을 기다리느라 빠져 있음`;
+      case "pl":
+        return `Odesłana na czas porady`;
+      case "pt-BR":
+        return `Fora durante o conselho`;
+      case "ru":
+        return `Убрана на время совета`;
+      case "vi":
+        return `Đang vắng chờ tư vấn`;
+      case "zh-Hans":
+        return `征求意见中，暂时移开`;
+      case "zh-Hant":
+        return `徵求意見中，暫時移開`;
+      case "en-XA":
+        return `[Åŵáý ƒöŕ îţš áðṽîçé ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Away for its advice‬`;
+    }
+    return `Away for its advice`;
   }
   function shellCardSearchGroup() {
     switch (currentLanguage()) {
@@ -332855,6 +337671,216 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Markers taken off this task: ${markers}.`;
   }
+  function taskMatchAnswer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في إجابتك`;
+      case "cs":
+        return `Ve vaší odpovědi`;
+      case "de":
+        return `In deiner Antwort`;
+      case "es":
+        return `En tu respuesta`;
+      case "fr":
+        return `Dans votre réponse`;
+      case "ja":
+        return `あなたの回答`;
+      case "ko":
+        return `내 답변`;
+      case "pl":
+        return `W Twojej odpowiedzi`;
+      case "pt-BR":
+        return `Na sua resposta`;
+      case "ru":
+        return `В вашем ответе`;
+      case "vi":
+        return `Trong câu trả lời của bạn`;
+      case "zh-Hans":
+        return `在你的回答中`;
+      case "zh-Hant":
+        return `在你的回答中`;
+      case "en-XA":
+        return `[Îñ ýöûŕ áñšŵéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮In your answer‬`;
+    }
+    return `In your answer`;
+  }
+  function taskMatchCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في بطاقة`;
+      case "cs":
+        return `Na kartě`;
+      case "de":
+        return `In einer Karte`;
+      case "es":
+        return `En una tarjeta`;
+      case "fr":
+        return `Dans une carte`;
+      case "ja":
+        return `カード`;
+      case "ko":
+        return `카드`;
+      case "pl":
+        return `Na karcie`;
+      case "pt-BR":
+        return `Em um cartão`;
+      case "ru":
+        return `В карточке`;
+      case "vi":
+        return `Trong một thẻ`;
+      case "zh-Hans":
+        return `在卡片中`;
+      case "zh-Hant":
+        return `在卡片中`;
+      case "en-XA":
+        return `[Îñ á çáŕð ~~~]`;
+      case "ar-XB":
+        return `‮In a card‬`;
+    }
+    return `In a card`;
+  }
+  function taskMatchGoal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في هدفها`;
+      case "cs":
+        return `V cíli úkolu`;
+      case "de":
+        return `Im Ziel`;
+      case "es":
+        return `En su objetivo`;
+      case "fr":
+        return `Dans son objectif`;
+      case "ja":
+        return `目標`;
+      case "ko":
+        return `목표`;
+      case "pl":
+        return `W celu zadania`;
+      case "pt-BR":
+        return `No objetivo`;
+      case "ru":
+        return `В цели задачи`;
+      case "vi":
+        return `Trong mục tiêu`;
+      case "zh-Hans":
+        return `在目标中`;
+      case "zh-Hant":
+        return `在目標中`;
+      case "en-XA":
+        return `[Îñ îţš ĝöáļ ~~~~]`;
+      case "ar-XB":
+        return `‮In its goal‬`;
+    }
+    return `In its goal`;
+  }
+  function taskMatchMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في رسالتك`;
+      case "cs":
+        return `Ve vaší zprávě`;
+      case "de":
+        return `In deiner Nachricht`;
+      case "es":
+        return `En tu mensaje`;
+      case "fr":
+        return `Dans votre message`;
+      case "ja":
+        return `あなたのメッセージ`;
+      case "ko":
+        return `내 메시지`;
+      case "pl":
+        return `W Twojej wiadomości`;
+      case "pt-BR":
+        return `Na sua mensagem`;
+      case "ru":
+        return `В вашем сообщении`;
+      case "vi":
+        return `Trong tin nhắn của bạn`;
+      case "zh-Hans":
+        return `在你的消息中`;
+      case "zh-Hant":
+        return `在你的訊息中`;
+      case "en-XA":
+        return `[Îñ ýöûŕ ɱéššáĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮In your message‬`;
+    }
+    return `In your message`;
+  }
+  function taskMatchReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في رد`;
+      case "cs":
+        return `V odpovědi ve vlákně`;
+      case "de":
+        return `In einer Antwort im Verlauf`;
+      case "es":
+        return `En una respuesta del hilo`;
+      case "fr":
+        return `Dans une réponse du fil`;
+      case "ja":
+        return `返信`;
+      case "ko":
+        return `답장`;
+      case "pl":
+        return `W odpowiedzi w wątku`;
+      case "pt-BR":
+        return `Em uma resposta da conversa`;
+      case "ru":
+        return `В переписке`;
+      case "vi":
+        return `Trong một lời đáp`;
+      case "zh-Hans":
+        return `在讨论中`;
+      case "zh-Hant":
+        return `在討論串中`;
+      case "en-XA":
+        return `[Îñ á ŕéþļý ~~~~]`;
+      case "ar-XB":
+        return `‮In a reply‬`;
+    }
+    return `In a reply`;
+  }
+  function taskMatchReport() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في تقرير`;
+      case "cs":
+        return `V hlášení`;
+      case "de":
+        return `In einem Bericht`;
+      case "es":
+        return `En un informe`;
+      case "fr":
+        return `Dans un rapport`;
+      case "ja":
+        return `報告`;
+      case "ko":
+        return `보고`;
+      case "pl":
+        return `W raporcie`;
+      case "pt-BR":
+        return `Em um relatório`;
+      case "ru":
+        return `В отчёте`;
+      case "vi":
+        return `Trong một báo cáo`;
+      case "zh-Hans":
+        return `在汇报中`;
+      case "zh-Hant":
+        return `在回報中`;
+      case "en-XA":
+        return `[Îñ á ŕéþöŕţ ~~~~]`;
+      case "ar-XB":
+        return `‮In a report‬`;
+    }
+    return `In a report`;
+  }
   function taskMoveCrashHeld() {
     switch (currentLanguage()) {
       case "ar":
@@ -333435,6 +338461,77 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Paused for access‬`;
     }
     return `Paused for access`;
+  }
+  function taskPostureAdvice(input) {
+    const model = input.model;
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشورة تجري على ${model}`;
+      case "cs":
+        return `Rada běží na modelu ${model}`;
+      case "de":
+        return `Beratung läuft auf ${model}`;
+      case "es":
+        return `Consejo en curso con ${model}`;
+      case "fr":
+        return `Conseil en cours sur ${model}`;
+      case "ja":
+        return `${model}で助言を実行中`;
+      case "ko":
+        return `${model}에서 조언 진행 중`;
+      case "pl":
+        return `Porada trwa, model ${model}`;
+      case "pt-BR":
+        return `Conselho em andamento no ${model}`;
+      case "ru":
+        return `Совет идёт на ${model}`;
+      case "vi":
+        return `Tư vấn đang chạy trên ${model}`;
+      case "zh-Hans":
+        return `正在 ${model} 上征求意见`;
+      case "zh-Hant":
+        return `正在 ${model} 上徵求意見`;
+      case "en-XA":
+        return `[Åðṽîçé ŕûññîñĝ öñ ${model} ~~~~~~]`;
+      case "ar-XB":
+        return `‮Advice running on ‬${model}`;
+    }
+    return `Advice running on ${model}`;
+  }
+  function taskPostureAdviceStarting() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `المشورة تبدأ`;
+      case "cs":
+        return `Rada se spouští`;
+      case "de":
+        return `Beratung startet`;
+      case "es":
+        return `Consejo iniciando`;
+      case "fr":
+        return `Conseil au démarrage`;
+      case "ja":
+        return `助言を開始中`;
+      case "ko":
+        return `조언 시작하는 중`;
+      case "pl":
+        return `Porada się uruchamia`;
+      case "pt-BR":
+        return `Conselho iniciando`;
+      case "ru":
+        return `Совет запускается`;
+      case "vi":
+        return `Tư vấn đang bắt đầu`;
+      case "zh-Hans":
+        return `正在开始征求意见`;
+      case "zh-Hant":
+        return `正在開始徵求意見`;
+      case "en-XA":
+        return `[Åðṽîçé šţáŕţîñĝ ~~~~~]`;
+      case "ar-XB":
+        return `‮Advice starting‬`;
+    }
+    return `Advice starting`;
   }
   function taskPostureBatchCheck() {
     switch (currentLanguage()) {
@@ -334246,6 +339343,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Waiting for ${who}`;
   }
+  function taskQueueWaitComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار حاسوب يبدؤها`;
+      case "cs":
+        return `Čeká na počítač, který ho spustí`;
+      case "de":
+        return `Wartet auf einen Computer, der sie startet`;
+      case "es":
+        return `Esperando una computadora que la inicie`;
+      case "fr":
+        return `Attend un ordinateur pour la démarrer`;
+      case "ja":
+        return `開始するコンピューターを待っています`;
+      case "ko":
+        return `시작할 컴퓨터 대기 중`;
+      case "pl":
+        return `Czeka na komputer, który je uruchomi`;
+      case "pt-BR":
+        return `Aguardando um computador para iniciá-la`;
+      case "ru":
+        return `Ждёт компьютер, который её запустит`;
+      case "vi":
+        return `Đang chờ một máy tính để khởi chạy`;
+      case "zh-Hans":
+        return `正在等待一台电脑来启动它`;
+      case "zh-Hant":
+        return `正在等待一台電腦來啟動它`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á çöɱþûţéŕ ţö šţáŕţ îţ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a computer to start it‬`;
+    }
+    return `Waiting for a computer to start it`;
+  }
   function taskQueueWaitCouldNotStartAlso(input) {
     const reason = input.reason;
     const wait = input.wait;
@@ -334356,6 +339488,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Could not start. ${reason} It starts again by itself once a subscription there has room. Also: ${wait}`;
   }
+  function taskQueueWaitDecision() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار قرارك`;
+      case "cs":
+        return `Čeká na vaše rozhodnutí`;
+      case "de":
+        return `Wartet auf deine Entscheidung`;
+      case "es":
+        return `Esperando tu decisión`;
+      case "fr":
+        return `Attend votre décision`;
+      case "ja":
+        return `あなたの判断を待っています`;
+      case "ko":
+        return `결정 대기 중`;
+      case "pl":
+        return `Czeka na twoją decyzję`;
+      case "pt-BR":
+        return `Aguardando sua decisão`;
+      case "ru":
+        return `Ждёт вашего решения`;
+      case "vi":
+        return `Đang chờ quyết định của bạn`;
+      case "zh-Hans":
+        return `正在等待你的决定`;
+      case "zh-Hant":
+        return `正在等待你的決定`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ýöûŕ ðéçîšîöñ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for your decision‬`;
+    }
+    return `Waiting for your decision`;
+  }
   function taskQueueWaitEvent(input) {
     const event = input.event;
     switch (currentLanguage()) {
@@ -334462,6 +339629,531 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Waits for your Start`;
   }
+  function taskQueueWaitFirstmateGo() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار إشارة البدء من نائب القبطان`;
+      case "cs":
+        return `Čeká na pokyn prvního důstojníka ke spuštění`;
+      case "de":
+        return `Wartet auf das Startsignal des ersten Offiziers`;
+      case "es":
+        return `Esperando la señal del primer oficial para empezar`;
+      case "fr":
+        return `Attend le feu vert du second`;
+      case "ja":
+        return `一等航海士の開始の合図を待っています`;
+      case "ko":
+        return `일등항해사의 시작 신호 대기 중`;
+      case "pl":
+        return `Czeka na sygnał startu od pierwszego oficera`;
+      case "pt-BR":
+        return `Aguardando o sinal do imediato para começar`;
+      case "ru":
+        return `Ждёт команды старпома на запуск`;
+      case "vi":
+        return `Đang chờ thuyền phó cho phép bắt đầu`;
+      case "zh-Hans":
+        return `正在等待大副发出开始指令`;
+      case "zh-Hant":
+        return `正在等待大副發出開始指令`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ţĥé ƒîŕšţ ɱáţé’š ĝö ~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for the first mate’s go‬`;
+    }
+    return `Waiting for the first mate’s go`;
+  }
+  function taskQueueWaitLevelHigh() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام الصعبة`;
+      case "cs":
+        return `Čeká na model pro těžké úkoly`;
+      case "de":
+        return `Wartet auf ein Modell für schwere Aufgaben`;
+      case "es":
+        return `Esperando un modelo para tareas difíciles`;
+      case "fr":
+        return `Attend un modèle pour les tâches difficiles`;
+      case "ja":
+        return `難しいタスク向けのモデルを待っています`;
+      case "ko":
+        return `어려운 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do trudnych zadań`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas difíceis`;
+      case "ru":
+        return `Ждёт модель для сложных задач`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ khó`;
+      case "zh-Hans":
+        return `正在等待适合困难任务的模型`;
+      case "zh-Hant":
+        return `正在等待適合困難任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ĥáŕð ţášķš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for hard tasks‬`;
+    }
+    return `Waiting for a model for hard tasks`;
+  }
+  function taskQueueWaitLevelHighAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام الصعبة بقيت له حصة`;
+      case "cs":
+        return `Čeká na model pro těžké úkoly se zbývajícím limitem`;
+      case "de":
+        return `Wartet auf ein Modell für schwere Aufgaben mit Kontingent`;
+      case "es":
+        return `Esperando un modelo para tareas difíciles con asignación disponible`;
+      case "fr":
+        return `Attend un modèle pour les tâches difficiles avec de l’allocation restante`;
+      case "ja":
+        return `利用枠のある難しいタスク向けのモデルを待っています`;
+      case "ko":
+        return `사용 한도가 남은 어려운 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do trudnych zadań z pozostałym limitem`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas difíceis com franquia restante`;
+      case "ru":
+        return `Ждёт модель для сложных задач с оставшимся лимитом`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ khó còn hạn mức`;
+      case "zh-Hans":
+        return `正在等待还有额度的适合困难任务的模型`;
+      case "zh-Hant":
+        return `正在等待還有額度的適合困難任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ĥáŕð ţášķš ŵîţĥ áļļöŵáñçé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for hard tasks with allowance‬`;
+    }
+    return `Waiting for a model for hard tasks with allowance`;
+  }
+  function taskQueueWaitLevelHighPictures() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام الصعبة يقرأ الصور`;
+      case "cs":
+        return `Čeká na model pro těžké úkoly, který umí číst obrázky`;
+      case "de":
+        return `Wartet auf ein Modell für schwere Aufgaben, das Bilder liest`;
+      case "es":
+        return `Esperando un modelo para tareas difíciles que lea imágenes`;
+      case "fr":
+        return `Attend un modèle pour les tâches difficiles qui lit les images`;
+      case "ja":
+        return `画像を読める難しいタスク向けのモデルを待っています`;
+      case "ko":
+        return `사진을 읽는 어려운 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do trudnych zadań, który czyta obrazy`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas difíceis que lê imagens`;
+      case "ru":
+        return `Ждёт модель для сложных задач, которая читает изображения`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ khó đọc được ảnh`;
+      case "zh-Hans":
+        return `正在等待能读取图片的适合困难任务的模型`;
+      case "zh-Hant":
+        return `正在等待能讀取圖片的適合困難任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ĥáŕð ţášķš ţĥáţ ŕéáðš þîçţûŕéš ~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for hard tasks that reads pictures‬`;
+    }
+    return `Waiting for a model for hard tasks that reads pictures`;
+  }
+  function taskQueueWaitLevelLow() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام البسيطة`;
+      case "cs":
+        return `Čeká na model pro jednoduché úkoly`;
+      case "de":
+        return `Wartet auf ein Modell für einfache Aufgaben`;
+      case "es":
+        return `Esperando un modelo para tareas simples`;
+      case "fr":
+        return `Attend un modèle pour les tâches simples`;
+      case "ja":
+        return `簡単なタスク向けのモデルを待っています`;
+      case "ko":
+        return `간단한 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do prostych zadań`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas simples`;
+      case "ru":
+        return `Ждёт модель для простых задач`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ đơn giản`;
+      case "zh-Hans":
+        return `正在等待适合简单任务的模型`;
+      case "zh-Hant":
+        return `正在等待適合簡單任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ šîɱþļé ţášķš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for simple tasks‬`;
+    }
+    return `Waiting for a model for simple tasks`;
+  }
+  function taskQueueWaitLevelLowAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام البسيطة بقيت له حصة`;
+      case "cs":
+        return `Čeká na model pro jednoduché úkoly se zbývajícím limitem`;
+      case "de":
+        return `Wartet auf ein Modell für einfache Aufgaben mit Kontingent`;
+      case "es":
+        return `Esperando un modelo para tareas simples con asignación disponible`;
+      case "fr":
+        return `Attend un modèle pour les tâches simples avec de l’allocation restante`;
+      case "ja":
+        return `利用枠のある簡単なタスク向けのモデルを待っています`;
+      case "ko":
+        return `사용 한도가 남은 간단한 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do prostych zadań z pozostałym limitem`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas simples com franquia restante`;
+      case "ru":
+        return `Ждёт модель для простых задач с оставшимся лимитом`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ đơn giản còn hạn mức`;
+      case "zh-Hans":
+        return `正在等待还有额度的适合简单任务的模型`;
+      case "zh-Hant":
+        return `正在等待還有額度的適合簡單任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ šîɱþļé ţášķš ŵîţĥ áļļöŵáñçé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for simple tasks with allowance‬`;
+    }
+    return `Waiting for a model for simple tasks with allowance`;
+  }
+  function taskQueueWaitLevelLowPictures() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام البسيطة يقرأ الصور`;
+      case "cs":
+        return `Čeká na model pro jednoduché úkoly, který umí číst obrázky`;
+      case "de":
+        return `Wartet auf ein Modell für einfache Aufgaben, das Bilder liest`;
+      case "es":
+        return `Esperando un modelo para tareas simples que lea imágenes`;
+      case "fr":
+        return `Attend un modèle pour les tâches simples qui lit les images`;
+      case "ja":
+        return `画像を読める簡単なタスク向けのモデルを待っています`;
+      case "ko":
+        return `사진을 읽는 간단한 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do prostych zadań, który czyta obrazy`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas simples que lê imagens`;
+      case "ru":
+        return `Ждёт модель для простых задач, которая читает изображения`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ đơn giản đọc được ảnh`;
+      case "zh-Hans":
+        return `正在等待能读取图片的适合简单任务的模型`;
+      case "zh-Hant":
+        return `正在等待能讀取圖片的適合簡單任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ šîɱþļé ţášķš ţĥáţ ŕéáðš þîçţûŕéš ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for simple tasks that reads pictures‬`;
+    }
+    return `Waiting for a model for simple tasks that reads pictures`;
+  }
+  function taskQueueWaitLevelMedium() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام العادية`;
+      case "cs":
+        return `Čeká na model pro běžné úkoly`;
+      case "de":
+        return `Wartet auf ein Modell für normale Aufgaben`;
+      case "es":
+        return `Esperando un modelo para tareas normales`;
+      case "fr":
+        return `Attend un modèle pour les tâches normales`;
+      case "ja":
+        return `普通のタスク向けのモデルを待っています`;
+      case "ko":
+        return `보통 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do zwykłych zadań`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas normais`;
+      case "ru":
+        return `Ждёт модель для обычных задач`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ thường`;
+      case "zh-Hans":
+        return `正在等待适合普通任务的模型`;
+      case "zh-Hant":
+        return `正在等待適合普通任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ñöŕɱáļ ţášķš ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for normal tasks‬`;
+    }
+    return `Waiting for a model for normal tasks`;
+  }
+  function taskQueueWaitLevelMediumAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام العادية بقيت له حصة`;
+      case "cs":
+        return `Čeká na model pro běžné úkoly se zbývajícím limitem`;
+      case "de":
+        return `Wartet auf ein Modell für normale Aufgaben mit Kontingent`;
+      case "es":
+        return `Esperando un modelo para tareas normales con asignación disponible`;
+      case "fr":
+        return `Attend un modèle pour les tâches normales avec de l’allocation restante`;
+      case "ja":
+        return `利用枠のある普通のタスク向けのモデルを待っています`;
+      case "ko":
+        return `사용 한도가 남은 보통 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do zwykłych zadań z pozostałym limitem`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas normais com franquia restante`;
+      case "ru":
+        return `Ждёт модель для обычных задач с оставшимся лимитом`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ thường còn hạn mức`;
+      case "zh-Hans":
+        return `正在等待还有额度的适合普通任务的模型`;
+      case "zh-Hant":
+        return `正在等待還有額度的適合普通任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ñöŕɱáļ ţášķš ŵîţĥ áļļöŵáñçé ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for normal tasks with allowance‬`;
+    }
+    return `Waiting for a model for normal tasks with allowance`;
+  }
+  function taskQueueWaitLevelMediumPictures() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج للمهام العادية يقرأ الصور`;
+      case "cs":
+        return `Čeká na model pro běžné úkoly, který umí číst obrázky`;
+      case "de":
+        return `Wartet auf ein Modell für normale Aufgaben, das Bilder liest`;
+      case "es":
+        return `Esperando un modelo para tareas normales que lea imágenes`;
+      case "fr":
+        return `Attend un modèle pour les tâches normales qui lit les images`;
+      case "ja":
+        return `画像を読める普通のタスク向けのモデルを待っています`;
+      case "ko":
+        return `사진을 읽는 보통 작업용 모델 대기 중`;
+      case "pl":
+        return `Czeka na model do zwykłych zadań, który czyta obrazy`;
+      case "pt-BR":
+        return `Aguardando um modelo para tarefas normais que lê imagens`;
+      case "ru":
+        return `Ждёт модель для обычных задач, которая читает изображения`;
+      case "vi":
+        return `Đang chờ một mô hình cho tác vụ thường đọc được ảnh`;
+      case "zh-Hans":
+        return `正在等待能读取图片的适合普通任务的模型`;
+      case "zh-Hant":
+        return `正在等待能讀取圖片的適合普通任務的模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á ɱöðéļ ƒöŕ ñöŕɱáļ ţášķš ţĥáţ ŕéáðš þîçţûŕéš ~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a model for normal tasks that reads pictures‬`;
+    }
+    return `Waiting for a model for normal tasks that reads pictures`;
+  }
+  function taskQueueWaitLevelPremium() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج عند الطلب`;
+      case "cs":
+        return `Čeká na model na vyžádání`;
+      case "de":
+        return `Wartet auf ein Modell auf Abruf`;
+      case "es":
+        return `Esperando un modelo bajo demanda`;
+      case "fr":
+        return `Attend un modèle à la demande`;
+      case "ja":
+        return `オンデマンドのモデルを待っています`;
+      case "ko":
+        return `온디맨드 모델 대기 중`;
+      case "pl":
+        return `Czeka na model na żądanie`;
+      case "pt-BR":
+        return `Aguardando um modelo sob demanda`;
+      case "ru":
+        return `Ждёт модель по запросу`;
+      case "vi":
+        return `Đang chờ một mô hình theo yêu cầu`;
+      case "zh-Hans":
+        return `正在等待按需模型`;
+      case "zh-Hant":
+        return `正在等待隨需模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ áñ öñ ðéɱáñð ɱöðéļ ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for an on demand model‬`;
+    }
+    return `Waiting for an on demand model`;
+  }
+  function taskQueueWaitLevelPremiumAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج عند الطلب بقيت له حصة`;
+      case "cs":
+        return `Čeká na model na vyžádání se zbývajícím limitem`;
+      case "de":
+        return `Wartet auf ein Modell auf Abruf mit Kontingent`;
+      case "es":
+        return `Esperando un modelo bajo demanda con asignación disponible`;
+      case "fr":
+        return `Attend un modèle à la demande avec de l’allocation restante`;
+      case "ja":
+        return `利用枠のあるオンデマンドのモデルを待っています`;
+      case "ko":
+        return `사용 한도가 남은 온디맨드 모델 대기 중`;
+      case "pl":
+        return `Czeka na model na żądanie z pozostałym limitem`;
+      case "pt-BR":
+        return `Aguardando um modelo sob demanda com franquia restante`;
+      case "ru":
+        return `Ждёт модель по запросу с оставшимся лимитом`;
+      case "vi":
+        return `Đang chờ một mô hình theo yêu cầu còn hạn mức`;
+      case "zh-Hans":
+        return `正在等待还有额度的按需模型`;
+      case "zh-Hant":
+        return `正在等待還有額度的隨需模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ áñ öñ ðéɱáñð ɱöðéļ ŵîţĥ áļļöŵáñçé ~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for an on demand model with allowance‬`;
+    }
+    return `Waiting for an on demand model with allowance`;
+  }
+  function taskQueueWaitLevelPremiumPictures() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار نموذج عند الطلب يقرأ الصور`;
+      case "cs":
+        return `Čeká na model na vyžádání, který umí číst obrázky`;
+      case "de":
+        return `Wartet auf ein Modell auf Abruf, das Bilder liest`;
+      case "es":
+        return `Esperando un modelo bajo demanda que lea imágenes`;
+      case "fr":
+        return `Attend un modèle à la demande qui lit les images`;
+      case "ja":
+        return `画像を読めるオンデマンドのモデルを待っています`;
+      case "ko":
+        return `사진을 읽는 온디맨드 모델 대기 중`;
+      case "pl":
+        return `Czeka na model na żądanie, który czyta obrazy`;
+      case "pt-BR":
+        return `Aguardando um modelo sob demanda que lê imagens`;
+      case "ru":
+        return `Ждёт модель по запросу, которая читает изображения`;
+      case "vi":
+        return `Đang chờ một mô hình theo yêu cầu đọc được ảnh`;
+      case "zh-Hans":
+        return `正在等待能读取图片的按需模型`;
+      case "zh-Hant":
+        return `正在等待能讀取圖片的隨需模型`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ áñ öñ ðéɱáñð ɱöðéļ ţĥáţ ŕéáðš þîçţûŕéš ~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for an on demand model that reads pictures‬`;
+    }
+    return `Waiting for an on demand model that reads pictures`;
+  }
+  function taskQueueWaitParts() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار أجزائها`;
+      case "cs":
+        return `Čeká na své části`;
+      case "de":
+        return `Wartet auf ihre Teile`;
+      case "es":
+        return `Esperando sus partes`;
+      case "fr":
+        return `Attend ses parties`;
+      case "ja":
+        return `このタスクのパートを待っています`;
+      case "ko":
+        return `이 작업의 부분 대기 중`;
+      case "pl":
+        return `Czeka na swoje części`;
+      case "pt-BR":
+        return `Aguardando suas partes`;
+      case "ru":
+        return `Ждёт своих частей`;
+      case "vi":
+        return `Đang chờ các phần của nó`;
+      case "zh-Hans":
+        return `正在等待它的各个部分`;
+      case "zh-Hant":
+        return `正在等待它的各個部分`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ îţš þáŕţš ~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for its parts‬`;
+    }
+    return `Waiting for its parts`;
+  }
+  function taskQueueWaitPlanAllowance() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار رصيد باقة`;
+      case "cs":
+        return `Čeká na limit tarifu`;
+      case "de":
+        return `Wartet auf das Kontingent eines Tarifs`;
+      case "es":
+        return `Esperando la asignación de un plan`;
+      case "fr":
+        return `Attend l’allocation d’un forfait`;
+      case "ja":
+        return `プランの利用枠を待っています`;
+      case "ko":
+        return `요금제 사용 한도 대기 중`;
+      case "pl":
+        return `Czeka na limit planu`;
+      case "pt-BR":
+        return `Aguardando a franquia de um plano`;
+      case "ru":
+        return `Ждёт лимита тарифа`;
+      case "vi":
+        return `Đang chờ hạn mức của một gói`;
+      case "zh-Hans":
+        return `正在等待套餐额度`;
+      case "zh-Hant":
+        return `正在等待方案額度`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ á þļáñ’š áļļöŵáñçé ~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for a plan’s allowance‬`;
+    }
+    return `Waiting for a plan’s allowance`;
+  }
   function taskQueueWaitPlanParts() {
     switch (currentLanguage()) {
       case "ar":
@@ -334496,6 +340188,42 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Waiting for the plan's parts to be filed‬`;
     }
     return `Waiting for the plan's parts to be filed`;
+  }
+  function taskQueueWaitProviderAllowance(input) {
+    const provider = input.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار حصة ${provider}`;
+      case "cs":
+        return `Čeká na limit služby ${provider}`;
+      case "de":
+        return `Wartet auf Kontingent von ${provider}`;
+      case "es":
+        return `Esperando la asignación de ${provider}`;
+      case "fr":
+        return `Attend l’allocation de ${provider}`;
+      case "ja":
+        return `${provider} の利用枠を待っています`;
+      case "ko":
+        return `${provider} 사용 한도 대기 중`;
+      case "pl":
+        return `Czeka na limit usługi ${provider}`;
+      case "pt-BR":
+        return `Aguardando a franquia de ${provider}`;
+      case "ru":
+        return `Ждёт лимита ${provider}`;
+      case "vi":
+        return `Đang chờ hạn mức của ${provider}`;
+      case "zh-Hans":
+        return `正在等待 ${provider} 的额度`;
+      case "zh-Hant":
+        return `正在等待 ${provider} 的額度`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ${provider} áļļöŵáñçé ~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for ‬${provider}‮ allowance‬`;
+    }
+    return `Waiting for ${provider} allowance`;
   }
   function taskQueueWaitSince(input) {
     const since = input.since;
@@ -334569,6 +340297,41 @@ var PhoneCardCatalog = (function(exports) {
         return `${wait}‮ · start of wait not recorded‬`;
     }
     return `${wait} · start of wait not recorded`;
+  }
+  function taskQueueWaitStartTime() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار موعد بدئها`;
+      case "cs":
+        return `Čeká na svůj čas spuštění`;
+      case "de":
+        return `Wartet auf ihre Startzeit`;
+      case "es":
+        return `Esperando su hora de inicio`;
+      case "fr":
+        return `Attend son heure de démarrage`;
+      case "ja":
+        return `開始時刻を待っています`;
+      case "ko":
+        return `시작 시각 대기 중`;
+      case "pl":
+        return `Czeka na swoją godzinę startu`;
+      case "pt-BR":
+        return `Aguardando seu horário de início`;
+      case "ru":
+        return `Ждёт времени запуска`;
+      case "vi":
+        return `Đang chờ đến giờ bắt đầu`;
+      case "zh-Hans":
+        return `正在等待开始时间`;
+      case "zh-Hant":
+        return `正在等待開始時間`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ îţš šţáŕţ ţîɱé ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for its start time‬`;
+    }
+    return `Waiting for its start time`;
   }
   function taskQueueWaitStarts(input) {
     const time = input.time;
@@ -334715,6 +340478,42 @@ var PhoneCardCatalog = (function(exports) {
         return `${tasks}‮ in ‬${project}`;
     }
     return `${tasks} in ${project}`;
+  }
+  function taskQueueWaitTasks(input) {
+    const tasks = input.tasks;
+    switch (currentLanguage()) {
+      case "ar":
+        return `بانتظار ${tasks}`;
+      case "cs":
+        return `Čeká na: ${tasks}`;
+      case "de":
+        return `Wartet auf ${tasks}`;
+      case "es":
+        return `Esperando a ${tasks}`;
+      case "fr":
+        return `Attend ${tasks}`;
+      case "ja":
+        return `${tasks} を待っています`;
+      case "ko":
+        return `${tasks} 대기 중`;
+      case "pl":
+        return `Czeka na: ${tasks}`;
+      case "pt-BR":
+        return `Aguardando ${tasks}`;
+      case "ru":
+        return `Ждёт задач: ${tasks}`;
+      case "vi":
+        return `Đang chờ ${tasks}`;
+      case "zh-Hans":
+        return `正在等待 ${tasks}`;
+      case "zh-Hant":
+        return `正在等待 ${tasks}`;
+      case "en-XA":
+        return `[Ŵáîţîñĝ ƒöŕ ${tasks} ~~~~]`;
+      case "ar-XB":
+        return `‮Waiting for ‬${tasks}`;
+    }
+    return `Waiting for ${tasks}`;
   }
   function taskRecordCrashHeldGuidance() {
     switch (currentLanguage()) {
@@ -337993,6 +343792,113 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `${duration} from created to now, still open`;
   }
+  function taskWaitAllowanceLevel(input) {
+    const level = input.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد نموذج من مستوى ${level}`;
+      case "cs":
+        return `Limit modelu úrovně ${level}`;
+      case "de":
+        return `Kontingent eines Modells der Stufe ${level}`;
+      case "es":
+        return `Asignación de un modelo de nivel ${level}`;
+      case "fr":
+        return `Allocation d’un modèle de niveau ${level}`;
+      case "ja":
+        return `${level} のモデルの利用枠`;
+      case "ko":
+        return `${level} 모델 사용 한도`;
+      case "pl":
+        return `Limit modelu poziomu ${level}`;
+      case "pt-BR":
+        return `Franquia de um modelo de nível ${level}`;
+      case "ru":
+        return `Лимит модели уровня ${level}`;
+      case "vi":
+        return `Hạn mức của mô hình mức ${level}`;
+      case "zh-Hans":
+        return `${level} 级别模型的额度`;
+      case "zh-Hant":
+        return `${level} 級別模型的額度`;
+      case "en-XA":
+        return `[${level} ɱöðéļ áļļöŵáñçé ~~~~~~]`;
+      case "ar-XB":
+        return `${level}‮ model allowance‬`;
+    }
+    return `${level} model allowance`;
+  }
+  function taskWaitAllowancePlan() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد الباقة`;
+      case "cs":
+        return `Limit tarifu`;
+      case "de":
+        return `Kontingent des Tarifs`;
+      case "es":
+        return `Asignación del plan`;
+      case "fr":
+        return `Allocation du forfait`;
+      case "ja":
+        return `プランの利用枠`;
+      case "ko":
+        return `요금제 사용 한도`;
+      case "pl":
+        return `Limit planu`;
+      case "pt-BR":
+        return `Franquia do plano`;
+      case "ru":
+        return `Лимит тарифа`;
+      case "vi":
+        return `Hạn mức của gói`;
+      case "zh-Hans":
+        return `套餐额度`;
+      case "zh-Hant":
+        return `方案額度`;
+      case "en-XA":
+        return `[Þļáñ áļļöŵáñçé ~~~~~]`;
+      case "ar-XB":
+        return `‮Plan allowance‬`;
+    }
+    return `Plan allowance`;
+  }
+  function taskWaitAllowanceProvider(input) {
+    const provider = input.provider;
+    switch (currentLanguage()) {
+      case "ar":
+        return `رصيد ${provider}`;
+      case "cs":
+        return `Limit poskytovatele ${provider}`;
+      case "de":
+        return `Kontingent von ${provider}`;
+      case "es":
+        return `Asignación de ${provider}`;
+      case "fr":
+        return `Allocation de ${provider}`;
+      case "ja":
+        return `${provider} の利用枠`;
+      case "ko":
+        return `${provider} 사용 한도`;
+      case "pl":
+        return `Limit dostawcy ${provider}`;
+      case "pt-BR":
+        return `Franquia de ${provider}`;
+      case "ru":
+        return `Лимит ${provider}`;
+      case "vi":
+        return `Hạn mức của ${provider}`;
+      case "zh-Hans":
+        return `${provider} 额度`;
+      case "zh-Hant":
+        return `${provider} 額度`;
+      case "en-XA":
+        return `[${provider} áļļöŵáñçé ~~~~]`;
+      case "ar-XB":
+        return `${provider}‮ allowance‬`;
+    }
+    return `${provider} allowance`;
+  }
   function taskWaitBackgroundRunningSince(input) {
     const time = input.time;
     switch (currentLanguage()) {
@@ -338246,6 +344152,42 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Waiting for your decision`;
   }
+  function taskWaitDropped(input) {
+    const task = input.task;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${task} (أُسقطت)`;
+      case "cs":
+        return `${task} (vzdáno)`;
+      case "de":
+        return `${task} (aufgegeben)`;
+      case "es":
+        return `${task} (abandonada)`;
+      case "fr":
+        return `${task} (écartée)`;
+      case "ja":
+        return `${task}(取りやめ)`;
+      case "ko":
+        return `${task} (중단됨)`;
+      case "pl":
+        return `${task} (porzucone)`;
+      case "pt-BR":
+        return `${task} (abandonada)`;
+      case "ru":
+        return `${task} (снята)`;
+      case "vi":
+        return `${task} (đã bỏ qua)`;
+      case "zh-Hans":
+        return `${task}（已放弃）`;
+      case "zh-Hant":
+        return `${task}（已放棄）`;
+      case "en-XA":
+        return `[${task} (ðŕöþþéð) ~~~~]`;
+      case "ar-XB":
+        return `${task}‮ (dropped)‬`;
+    }
+    return `${task} (dropped)`;
+  }
   function taskWaitDueCheckBack(input) {
     const time = input.time;
     switch (currentLanguage()) {
@@ -338462,6 +344404,78 @@ var PhoneCardCatalog = (function(exports) {
         return `${label}‮ · wait recorded ‬${time}`;
     }
     return `${label} · wait recorded ${time}`;
+  }
+  function taskWaitLevelModel(input) {
+    const level = input.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج من مستوى ${level}`;
+      case "cs":
+        return `Model úrovně ${level}`;
+      case "de":
+        return `Modell der Stufe ${level}`;
+      case "es":
+        return `Modelo de nivel ${level}`;
+      case "fr":
+        return `Modèle de niveau ${level}`;
+      case "ja":
+        return `${level} のモデル`;
+      case "ko":
+        return `${level} 모델`;
+      case "pl":
+        return `Model poziomu ${level}`;
+      case "pt-BR":
+        return `Modelo de nível ${level}`;
+      case "ru":
+        return `Модель уровня ${level}`;
+      case "vi":
+        return `Mô hình mức ${level}`;
+      case "zh-Hans":
+        return `${level} 级别的模型`;
+      case "zh-Hant":
+        return `${level} 級別的模型`;
+      case "en-XA":
+        return `[${level} ɱöðéļ ~~]`;
+      case "ar-XB":
+        return `${level}‮ model‬`;
+    }
+    return `${level} model`;
+  }
+  function taskWaitLevelModelPictures(input) {
+    const level = input.level;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نموذج من مستوى ${level} يقرأ الصور`;
+      case "cs":
+        return `Model úrovně ${level}, který čte obrázky`;
+      case "de":
+        return `Modell der Stufe ${level}, das Bilder liest`;
+      case "es":
+        return `Modelo de nivel ${level} que lee imágenes`;
+      case "fr":
+        return `Modèle de niveau ${level} qui lit les images`;
+      case "ja":
+        return `画像を読める ${level} のモデル`;
+      case "ko":
+        return `이미지를 읽는 ${level} 모델`;
+      case "pl":
+        return `Model poziomu ${level}, który czyta obrazy`;
+      case "pt-BR":
+        return `Modelo de nível ${level} que lê imagens`;
+      case "ru":
+        return `Модель уровня ${level}, которая читает изображения`;
+      case "vi":
+        return `Mô hình mức ${level} đọc được hình ảnh`;
+      case "zh-Hans":
+        return `能读图片的 ${level} 级别模型`;
+      case "zh-Hant":
+        return `能讀圖片的 ${level} 級別模型`;
+      case "en-XA":
+        return `[${level} ɱöðéļ ţĥáţ ŕéáðš þîçţûŕéš ~~~~~~~~~]`;
+      case "ar-XB":
+        return `${level}‮ model that reads pictures‬`;
+    }
+    return `${level} model that reads pictures`;
   }
   function taskWaitLine(input) {
     const event = input.event;
@@ -346963,6 +352977,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `readings unavailable`;
   }
+  function uiTaskResourceRunRebuild() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `له الأولوية: يعيد بناء تغيير معتمد`;
+      case "cs":
+        return `má přednost: znovu sestavuje schválenou změnu`;
+      case "de":
+        return `hat Vorrang: baut eine freigegebene Änderung neu`;
+      case "es":
+        return `pasa delante: rehace un cambio aprobado`;
+      case "fr":
+        return `passe devant : reconstruit une modification approuvée`;
+      case "ja":
+        return `優先実行: 承認済みの変更の作り直し`;
+      case "ko":
+        return `먼저 실행: 승인된 변경을 다시 만드는 중`;
+      case "pl":
+        return `ma pierwszeństwo: przebudowa zatwierdzonej zmiany`;
+      case "pt-BR":
+        return `passa na frente: refaz uma alteração aprovada`;
+      case "ru":
+        return `вне очереди: пересборка одобренного изменения`;
+      case "vi":
+        return `được ưu tiên: xây dựng lại một thay đổi đã duyệt`;
+      case "zh-Hans":
+        return `优先运行：重建已批准的改动`;
+      case "zh-Hant":
+        return `優先執行：重建已核准的變更`;
+      case "en-XA":
+        return `[ĝöéš áĥéáð: ŕéƀûîļðš áñ áþþŕöṽéð çĥáñĝé ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮goes ahead: rebuilds an approved change‬`;
+    }
+    return `goes ahead: rebuilds an approved change`;
+  }
   function uiTaskResourceRunRunning(input) {
     const computer = input.computer;
     switch (currentLanguage()) {
@@ -351444,7 +357493,7 @@ var PhoneCardCatalog = (function(exports) {
       case "ar":
         return `تنتظر ${handle} تحديث Infinitary على ${name}. ستبدأ من تلقاء نفسها حين يُحدَّث، ولن تعمل على ${here} بدلًا من ذلك أبدًا.`;
       case "cs":
-        return `${handle} čeká na aktualizaci Infinitary na počítači ${name}. Potom se spustí sám a nikdy místo toho nepoběží na ${here}.`;
+        return `${handle} čeká na aktualizaci Infinitary na počítači ${name}. Potom se spustí sám a ${here} ho nikdy nepřevezme.`;
       case "de":
         return `${handle} wartet darauf, dass Infinitary auf ${name} aktualisiert wird. Sie startet von selbst, sobald es aktualisiert ist, und läuft nie stattdessen auf ${here}.`;
       case "es":
@@ -351456,11 +357505,11 @@ var PhoneCardCatalog = (function(exports) {
       case "ko":
         return `${handle}은(는) ${name}의 Infinitary가 업데이트되기를 기다려요. 업데이트되면 알아서 시작하고, 대신 ${here}에서 실행되지는 않아요.`;
       case "pl":
-        return `${handle} czeka na aktualizację Infinitary na komputerze ${name}. Uruchomi się samo, gdy tylko to nastąpi, i nigdy nie uruchomi się zamiast tego na komputerze ${here}.`;
+        return `${handle} czeka na aktualizację Infinitary na komputerze ${name}. Uruchomi się samo, gdy tylko to nastąpi, a ${here} nigdy go nie przejmie.`;
       case "pt-BR":
-        return `${handle} espera o Infinitary em ${name} ser atualizado. Ela começa sozinha assim que ele for atualizado e nunca roda em ${here} no lugar.`;
+        return `${handle} espera o Infinitary em ${name} ser atualizado. Ela começa sozinha assim que ele for atualizado, e ${here} nunca a roda no lugar.`;
       case "ru":
-        return `${handle} ждёт, пока Infinitary на ${name} обновится. Она начнётся сама, как только он обновится, и никогда не запустится вместо этого на ${here}.`;
+        return `${handle} ждёт, пока Infinitary на ${name} обновится. Она начнётся сама, как только он обновится, и ${here} никогда не возьмёт её вместо него.`;
       case "vi":
         return `${handle} chờ Infinitary trên ${name} được cập nhật. Tác vụ tự bắt đầu khi đã cập nhật, và không bao giờ chạy trên ${here} thay vào đó.`;
       case "zh-Hans":
@@ -357410,7 +363459,9 @@ var PhoneCardCatalog = (function(exports) {
     accountsStopCommand,
     accountsUseSavedResetsSignInFirst,
     activityMadeAPicture,
+    activityMadeAVideo,
     activityMadePicture,
+    activityMadeVideo,
     activitySearchedWebWith,
     attachCancelled,
     authorStoryEarlier,
@@ -358032,6 +364083,26 @@ var PhoneCardCatalog = (function(exports) {
     cardRequiredActionTerminalWhere,
     cardRequiredActionWaits,
     cardRequiredActionsLead,
+    cardReviewAdvice,
+    cardReviewAdviceAgain,
+    cardReviewAdviceBlock,
+    cardReviewAdviceBlocked,
+    cardReviewAdviceDone,
+    cardReviewAdviceEarlier,
+    cardReviewAdviceFailed,
+    cardReviewAdviceFindingNo,
+    cardReviewAdviceFindingPartly,
+    cardReviewAdviceFindingYes,
+    cardReviewAdviceNewOption,
+    cardReviewAdviceNoModel,
+    cardReviewAdvicePick,
+    cardReviewAdvicePickedMiss,
+    cardReviewAdviceRunning,
+    cardReviewAdviceStarted,
+    cardReviewAdviceStartedWords,
+    cardReviewAdviceStarting,
+    cardReviewAdviceStopped,
+    cardReviewAdviceWriteIn,
     cardReviewFinding,
     cardReviewModelAt,
     cardReviewModelAutoDetail,
@@ -358044,6 +364115,7 @@ var PhoneCardCatalog = (function(exports) {
     cardReviewModelNoRouting,
     cardReviewModelNone,
     cardReviewModelPlanned,
+    cardReviewModelReviewed,
     cardReviewModelStarted,
     cardReviewModelWith,
     cardRevisedPartsNew,
@@ -358122,6 +364194,7 @@ var PhoneCardCatalog = (function(exports) {
     cardShareKindComputer,
     cardShareKindEmail,
     cardShareKindKey,
+    cardShareKindNamed,
     cardShareKindPath,
     cardShareLead,
     cardShareLinkUntil,
@@ -358462,6 +364535,7 @@ var PhoneCardCatalog = (function(exports) {
     commandNoticeUnreachable,
     commandNoticeWait,
     commandNoticeWindowCrashed,
+    commandNoticeWindowHeld,
     commandNoticeWindowNotAnswering,
     commandNoticeWindowRestarting,
     commandNoticeWindowStartFailed,
@@ -358523,6 +364597,8 @@ var PhoneCardCatalog = (function(exports) {
     commandRegionsRightWords,
     commandRegionsUp,
     commandRegionsUpWords,
+    commandRunUnasked,
+    commandRunUnaskedHeld,
     commandRunbooksOpenFolder,
     commandRunbooksOpenFolderWords,
     commandSecretsMove,
@@ -358577,6 +364653,8 @@ var PhoneCardCatalog = (function(exports) {
     communityAdd,
     communityAddNamed,
     communityAdded,
+    communityAddedNoPanels,
+    communityAddedNoRunbooks,
     communityBy,
     communityDoorPanels,
     communityDoorPanelsLine,
@@ -358585,6 +364663,18 @@ var PhoneCardCatalog = (function(exports) {
     communityFiles,
     communityFind,
     communityLicense,
+    communityMine,
+    communityMineFailed,
+    communityMineGone,
+    communityMineHarmful,
+    communityMineNoPanels,
+    communityMineNoRunbooks,
+    communityMineNotShared,
+    communityMineShared,
+    communityMineSharing,
+    communityMineSignedOut,
+    communityMineTakenBack,
+    communityMineTakingBack,
     communityNoMatch,
     communityNoPanels,
     communityNoRunbooks,
@@ -358602,7 +364692,15 @@ var PhoneCardCatalog = (function(exports) {
     communityRepository,
     communityRunbooks,
     communityRunbooksPlace,
+    communityShareNewVersion,
+    communityShareNewVersionNamed,
     communityShowMore,
+    communityTabFind,
+    communityTabMine,
+    communityTabsUpdateThere,
+    communityTakeBack,
+    communityTakeBackFailed,
+    communityTakeBackNamed,
     communityTryAgain,
     communityUnreadable,
     communityUpdateThere,
@@ -358924,6 +365022,54 @@ var PhoneCardCatalog = (function(exports) {
     devicesAppWhyUnpublished,
     devicesAwayRestarting,
     devicesAwayUpdating,
+    devicesBrowserAdd,
+    devicesBrowserCodeLabel,
+    devicesBrowserConnected,
+    devicesBrowserConnectedTailscale,
+    devicesBrowserCopy,
+    devicesBrowserExpired,
+    devicesBrowserMakeFailed,
+    devicesBrowserNameOn,
+    devicesBrowserNotAllowed,
+    devicesBrowserNotifyBlocked,
+    devicesBrowserNotifyFailed,
+    devicesBrowserNotifyHomeScreen,
+    devicesBrowserNotifyOff,
+    devicesBrowserNotifyOn,
+    devicesBrowserNotifySay,
+    devicesBrowserNotifyShown,
+    devicesBrowserNotifyTurnOn,
+    devicesBrowserOpen,
+    devicesBrowserPageBlocked,
+    devicesBrowserPageExpired,
+    devicesBrowserPageHomeScreen,
+    devicesBrowserPageLinkUnread,
+    devicesBrowserPageNoKeys,
+    devicesBrowserPageNotPaired,
+    devicesBrowserPagePair,
+    devicesBrowserPagePairing,
+    devicesBrowserPageRemoved,
+    devicesBrowserPageUnknown,
+    devicesBrowserPageUsed,
+    devicesBrowserPaired,
+    devicesBrowserPanelHere,
+    devicesBrowserPanelTailscale,
+    devicesBrowserPortHeld,
+    devicesBrowserRemove,
+    devicesBrowserRemoveFailed,
+    devicesBrowserRemoveLabel,
+    devicesBrowserTailscaleAsk,
+    devicesBrowserTailscaleFailed,
+    devicesBrowserTailscaleFetching,
+    devicesBrowserTailscaleGet,
+    devicesBrowserTailscaleNoCertificates,
+    devicesBrowserTailscaleNone,
+    devicesBrowserTailscaleOpenConsole,
+    devicesBrowserTailscalePublic,
+    devicesBrowserTryAgain,
+    devicesBrowsersLabel,
+    devicesBrowsersNone,
+    devicesBrowsersSay,
     devicesCarriedOn,
     devicesCarryNotRemoved,
     devicesCarryRunsOn,
@@ -359543,6 +365689,8 @@ var PhoneCardCatalog = (function(exports) {
     feedServerWoken,
     feedSignedOff,
     feedStarted,
+    feedStopUnasked,
+    feedStopUnaskedHeld,
     feedStopped,
     feedTagCheckFinished,
     feedTagCheckFinishedMissed,
@@ -360029,6 +366177,7 @@ var PhoneCardCatalog = (function(exports) {
     listingStripRepositoryNew,
     listingStripWhere,
     listingTakeBackButton,
+    listingTakeBackTitle,
     listingTaskTitle,
     localYesAllow,
     localYesAllowHelp,
@@ -360175,11 +366324,17 @@ var PhoneCardCatalog = (function(exports) {
     mergedWithBatchWhereItLives,
     mergesNext,
     mergesOnItsOwn,
+    modelChoiceAdviceAway,
+    modelChoiceAdviceKept,
+    modelChoiceAdviceKeptCredits,
     modelChoiceReviewAway,
     modelChoiceReviewKept,
     modelChoiceReviewKeptCredits,
+    modelReasonAdviceAway,
+    modelReasonAdviceKept,
     modelReasonReviewKept,
     modelReasonReviewKeptUnnamed,
+    modelWhyKindAdviceOf,
     modelWhyKindBuild,
     modelWhyKindFix,
     modelWhyKindFromPlan,
@@ -360220,6 +366375,7 @@ var PhoneCardCatalog = (function(exports) {
     modelWhyNamedSkips,
     modelWhyNoReading,
     modelWhyNotUsed,
+    modelWhyOutcomeAdvice,
     modelWhyOutcomeAllowance,
     modelWhyOutcomeCannotServe,
     modelWhyOutcomeReviewer,
@@ -360484,6 +366640,7 @@ var PhoneCardCatalog = (function(exports) {
     placeOnThisComputer,
     placeOneTaskWait,
     placeOther,
+    placeOtherComputer,
     placePickedAwayWait,
     placePickedChose,
     placePickedChoseBy,
@@ -360502,6 +366659,7 @@ var PhoneCardCatalog = (function(exports) {
     placeTaskChosenComputerWait,
     placeTaskWait,
     placeThisComputer,
+    placeThisComputerLead,
     placeUncomparedWait,
     placeUseOnNoneHere,
     placeUseOnWait,
@@ -360881,6 +367039,10 @@ var PhoneCardCatalog = (function(exports) {
     recordClosedProgramEnded,
     recordClosedProgramRead,
     recordClosedReleased,
+    recordClosedReviewAdvice,
+    recordClosedReviewAdviceAdvised,
+    recordClosedReviewAdviceAnswered,
+    recordClosedReviewAdviceBlocked,
     recordClosedReviewPassed,
     recordClosedReviewPlanBlocked,
     recordClosedReviewPlanClear,
@@ -360945,6 +367107,7 @@ var PhoneCardCatalog = (function(exports) {
     recordDeliveryLocalMerge,
     recordDeliveryPullRequest,
     recordDropCancel,
+    recordDropOpenCard,
     recordDropReviewStale,
     recordDropTask,
     recordEffortKeep,
@@ -361109,6 +367272,8 @@ var PhoneCardCatalog = (function(exports) {
     recordNoteCrewPersonalRead,
     recordNoteCrewPlacedOnRail,
     recordNoteCrewProgramStartedWhileWorking,
+    recordNoteCrewProjectFilesHeld,
+    recordNoteCrewProjectFilesOutside,
     recordNoteCrewQueuedGuidanceDelivered,
     recordNoteCrewQuietFor,
     recordNoteCrewQuietInsideCall,
@@ -361307,6 +367472,12 @@ var PhoneCardCatalog = (function(exports) {
     recordNoteMergeWriteRan,
     recordNoteMergeWriteRefused,
     recordNoteMergeWriteUnknown,
+    recordNoteQuestionLost,
+    recordNoteReviewAdviceCloseFailed,
+    recordNoteReviewAdviceDidNotStart,
+    recordNoteReviewAdviceFinished,
+    recordNoteReviewAdviceNotRun,
+    recordNoteReviewAdviceStarted,
     recordNoteReviewAssessmentCloseFailed,
     recordNoteReviewBuildersComputer,
     recordNoteReviewCloseFailed,
@@ -362374,6 +368545,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsCommandStopDescription,
     settingsCommandStopFailed,
     settingsCommandStopTitle,
+    settingsCommandStopUnwritten,
     settingsCommandStopping,
     settingsCommunityDiscord,
     settingsCommunityDiscordLine,
@@ -363340,6 +369512,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsIntegrationsAskerLine,
     settingsIntegrationsCheckNow,
     settingsIntegrationsCliCrewReach,
+    settingsIntegrationsCommandExample,
     settingsIntegrationsCommandIntro,
     settingsIntegrationsCommandOffKept,
     settingsIntegrationsCommandReach,
@@ -365043,6 +371216,14 @@ var PhoneCardCatalog = (function(exports) {
     settingsVersionRunning,
     settingsVersionShowMore,
     settingsVersionTitle,
+    settingsVideoGenerationAllow,
+    settingsVideoGenerationHeading,
+    settingsVideoGenerationIntro,
+    settingsVideoGenerationModel,
+    settingsVideoGenerationModelNote,
+    settingsVideoGenerationModelPrice,
+    settingsVideoGenerationModelStandard,
+    settingsVideoGenerationSaveFailed,
     settingsWebSearchAdd,
     settingsWebSearchAddExaKey,
     settingsWebSearchAddFailed,
@@ -365219,10 +371400,12 @@ var PhoneCardCatalog = (function(exports) {
     settleProblemHostUnreached,
     settleProblemLocalConflict,
     settleProblemMissingHere,
+    settleProblemNotSigned,
     settleProblemNotSignedIn,
     settleProblemProjectNotFound,
     settleProblemSignInAgain,
     settleProblemSignInRefused,
+    settleProblemSigningUnanswered,
     settleProblemStopped,
     settleProblemUncommittedEdits,
     settleProblemUnknown,
@@ -365247,6 +371430,7 @@ var PhoneCardCatalog = (function(exports) {
     settleReviewUncovered,
     settleRunRest,
     settleRunningFor,
+    settleSigning,
     settleVerdictBaselineBlocked,
     settleVerdictFailsOnMain,
     settleVerdictMainLine,
@@ -365366,6 +371550,7 @@ var PhoneCardCatalog = (function(exports) {
     shellCardResize,
     shellCardSearchAside,
     shellCardSearchAway,
+    shellCardSearchAwayAdvice,
     shellCardSearchGroup,
     shellCardSearchHeld,
     shellCardSearchLabel,
@@ -365650,6 +371835,12 @@ var PhoneCardCatalog = (function(exports) {
     taskLeftoversOthers,
     taskMarkersAdded,
     taskMarkersRemoved,
+    taskMatchAnswer,
+    taskMatchCard,
+    taskMatchGoal,
+    taskMatchMessage,
+    taskMatchReply,
+    taskMatchReport,
     taskMoveCrashHeld,
     taskMoveWithFirstmate,
     taskNextMoveCrewStopped,
@@ -365666,6 +371857,8 @@ var PhoneCardCatalog = (function(exports) {
     taskPinPin,
     taskPinUnpin,
     taskPostureAccess,
+    taskPostureAdvice,
+    taskPostureAdviceStarting,
     taskPostureBatchCheck,
     taskPostureCaptain,
     taskPostureChangesRequested,
@@ -365689,19 +371882,39 @@ var PhoneCardCatalog = (function(exports) {
     taskPostureTimedWait,
     taskPostureUnobserved,
     taskPostureWaitingFor,
+    taskQueueWaitComputer,
     taskQueueWaitCouldNotStartAlso,
     taskQueueWaitCouldNotStartRetries,
     taskQueueWaitCouldNotStartRetriesAlso,
+    taskQueueWaitDecision,
     taskQueueWaitEvent,
     taskQueueWaitFilingUnread,
     taskQueueWaitFilingYours,
+    taskQueueWaitFirstmateGo,
+    taskQueueWaitLevelHigh,
+    taskQueueWaitLevelHighAllowance,
+    taskQueueWaitLevelHighPictures,
+    taskQueueWaitLevelLow,
+    taskQueueWaitLevelLowAllowance,
+    taskQueueWaitLevelLowPictures,
+    taskQueueWaitLevelMedium,
+    taskQueueWaitLevelMediumAllowance,
+    taskQueueWaitLevelMediumPictures,
+    taskQueueWaitLevelPremium,
+    taskQueueWaitLevelPremiumAllowance,
+    taskQueueWaitLevelPremiumPictures,
+    taskQueueWaitParts,
+    taskQueueWaitPlanAllowance,
     taskQueueWaitPlanParts,
+    taskQueueWaitProviderAllowance,
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
+    taskQueueWaitStartTime,
     taskQueueWaitStarts,
     taskQueueWaitTag,
     taskQueueWaitTagApart,
     taskQueueWaitTagApartIn,
+    taskQueueWaitTasks,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
     taskRecordCrewRefusedNote,
@@ -365789,6 +372002,9 @@ var PhoneCardCatalog = (function(exports) {
     taskTimeUnderMinute,
     taskTimeWholeClosed,
     taskTimeWholeOpen,
+    taskWaitAllowanceLevel,
+    taskWaitAllowancePlan,
+    taskWaitAllowanceProvider,
     taskWaitBackgroundRunningSince,
     taskWaitBackgroundWork,
     taskWaitBacklog,
@@ -365796,12 +372012,15 @@ var PhoneCardCatalog = (function(exports) {
     taskWaitChainUpdate,
     taskWaitChainVia,
     taskWaitDecision,
+    taskWaitDropped,
     taskWaitDueCheckBack,
     taskWaitDueEvents,
     taskWaitDueRead,
     taskWaitDueReset,
     taskWaitDueStart,
     taskWaitLabelRecorded,
+    taskWaitLevelModel,
+    taskWaitLevelModelPictures,
     taskWaitLine,
     taskWaitLineRecorded,
     taskWaitNextCheckBack,
@@ -366015,6 +372234,7 @@ var PhoneCardCatalog = (function(exports) {
     uiTaskResourceRunProgramEnded,
     uiTaskResourceRunProgramEndedHere,
     uiTaskResourceRunReadingsUnavailable,
+    uiTaskResourceRunRebuild,
     uiTaskResourceRunRunning,
     uiTaskResourceRunRunningHere,
     uiTaskResourceRunUnavailable,
@@ -366699,7 +372919,9 @@ var PhoneCardCatalog = (function(exports) {
     "accountsStopCommand": [],
     "accountsUseSavedResetsSignInFirst": ["account"],
     "activityMadeAPicture": [],
+    "activityMadeAVideo": [],
     "activityMadePicture": ["path"],
+    "activityMadeVideo": ["path"],
     "activitySearchedWebWith": ["query", "source"],
     "attachCancelled": ["name"],
     "authorStoryEarlier": [],
@@ -367321,6 +373543,26 @@ var PhoneCardCatalog = (function(exports) {
     "cardRequiredActionTerminalWhere": ["computers"],
     "cardRequiredActionWaits": ["task"],
     "cardRequiredActionsLead": [],
+    "cardReviewAdvice": [],
+    "cardReviewAdviceAgain": [],
+    "cardReviewAdviceBlock": ["model"],
+    "cardReviewAdviceBlocked": ["reason"],
+    "cardReviewAdviceDone": ["correct", "findings", "model", "options", "picks"],
+    "cardReviewAdviceEarlier": ["model"],
+    "cardReviewAdviceFailed": [],
+    "cardReviewAdviceFindingNo": [],
+    "cardReviewAdviceFindingPartly": [],
+    "cardReviewAdviceFindingYes": [],
+    "cardReviewAdviceNewOption": ["option"],
+    "cardReviewAdviceNoModel": [],
+    "cardReviewAdvicePick": ["option"],
+    "cardReviewAdvicePickedMiss": ["model", "reason"],
+    "cardReviewAdviceRunning": ["model"],
+    "cardReviewAdviceStarted": [],
+    "cardReviewAdviceStartedWords": ["words"],
+    "cardReviewAdviceStarting": [],
+    "cardReviewAdviceStopped": [],
+    "cardReviewAdviceWriteIn": [],
     "cardReviewFinding": [],
     "cardReviewModelAt": ["button", "level"],
     "cardReviewModelAutoDetail": [],
@@ -367333,6 +373575,7 @@ var PhoneCardCatalog = (function(exports) {
     "cardReviewModelNoRouting": [],
     "cardReviewModelNone": [],
     "cardReviewModelPlanned": [],
+    "cardReviewModelReviewed": [],
     "cardReviewModelStarted": ["model", "review"],
     "cardReviewModelWith": ["button", "model"],
     "cardRevisedPartsNew": ["count"],
@@ -367411,6 +373654,7 @@ var PhoneCardCatalog = (function(exports) {
     "cardShareKindComputer": [],
     "cardShareKindEmail": [],
     "cardShareKindKey": [],
+    "cardShareKindNamed": [],
     "cardShareKindPath": [],
     "cardShareLead": [],
     "cardShareLinkUntil": ["date"],
@@ -367751,6 +373995,7 @@ var PhoneCardCatalog = (function(exports) {
     "commandNoticeUnreachable": [],
     "commandNoticeWait": [],
     "commandNoticeWindowCrashed": [],
+    "commandNoticeWindowHeld": [],
     "commandNoticeWindowNotAnswering": [],
     "commandNoticeWindowRestarting": [],
     "commandNoticeWindowStartFailed": [],
@@ -367812,6 +374057,8 @@ var PhoneCardCatalog = (function(exports) {
     "commandRegionsRightWords": [],
     "commandRegionsUp": [],
     "commandRegionsUpWords": [],
+    "commandRunUnasked": ["signal"],
+    "commandRunUnaskedHeld": ["signal"],
     "commandRunbooksOpenFolder": [],
     "commandRunbooksOpenFolderWords": [],
     "commandSecretsMove": [],
@@ -367866,6 +374113,8 @@ var PhoneCardCatalog = (function(exports) {
     "communityAdd": [],
     "communityAddNamed": ["name"],
     "communityAdded": [],
+    "communityAddedNoPanels": [],
+    "communityAddedNoRunbooks": [],
     "communityBy": ["author", "version"],
     "communityDoorPanels": [],
     "communityDoorPanelsLine": [],
@@ -367874,6 +374123,18 @@ var PhoneCardCatalog = (function(exports) {
     "communityFiles": [],
     "communityFind": [],
     "communityLicense": [],
+    "communityMine": [],
+    "communityMineFailed": [],
+    "communityMineGone": [],
+    "communityMineHarmful": [],
+    "communityMineNoPanels": [],
+    "communityMineNoRunbooks": [],
+    "communityMineNotShared": [],
+    "communityMineShared": ["version"],
+    "communityMineSharing": [],
+    "communityMineSignedOut": [],
+    "communityMineTakenBack": [],
+    "communityMineTakingBack": [],
     "communityNoMatch": ["words"],
     "communityNoPanels": [],
     "communityNoRunbooks": [],
@@ -367891,7 +374152,15 @@ var PhoneCardCatalog = (function(exports) {
     "communityRepository": [],
     "communityRunbooks": [],
     "communityRunbooksPlace": [],
+    "communityShareNewVersion": [],
+    "communityShareNewVersionNamed": ["name"],
     "communityShowMore": [],
+    "communityTabFind": [],
+    "communityTabMine": [],
+    "communityTabsUpdateThere": ["computer"],
+    "communityTakeBack": [],
+    "communityTakeBackFailed": [],
+    "communityTakeBackNamed": ["name"],
     "communityTryAgain": [],
     "communityUnreadable": [],
     "communityUpdateThere": ["computer"],
@@ -368213,6 +374482,54 @@ var PhoneCardCatalog = (function(exports) {
     "devicesAppWhyUnpublished": ["version"],
     "devicesAwayRestarting": [],
     "devicesAwayUpdating": [],
+    "devicesBrowserAdd": [],
+    "devicesBrowserCodeLabel": [],
+    "devicesBrowserConnected": [],
+    "devicesBrowserConnectedTailscale": ["name"],
+    "devicesBrowserCopy": [],
+    "devicesBrowserExpired": [],
+    "devicesBrowserMakeFailed": [],
+    "devicesBrowserNameOn": ["browser", "system"],
+    "devicesBrowserNotAllowed": [],
+    "devicesBrowserNotifyBlocked": [],
+    "devicesBrowserNotifyFailed": [],
+    "devicesBrowserNotifyHomeScreen": [],
+    "devicesBrowserNotifyOff": [],
+    "devicesBrowserNotifyOn": [],
+    "devicesBrowserNotifySay": [],
+    "devicesBrowserNotifyShown": ["when"],
+    "devicesBrowserNotifyTurnOn": [],
+    "devicesBrowserOpen": [],
+    "devicesBrowserPageBlocked": [],
+    "devicesBrowserPageExpired": [],
+    "devicesBrowserPageHomeScreen": [],
+    "devicesBrowserPageLinkUnread": [],
+    "devicesBrowserPageNoKeys": [],
+    "devicesBrowserPageNotPaired": [],
+    "devicesBrowserPagePair": [],
+    "devicesBrowserPagePairing": [],
+    "devicesBrowserPageRemoved": [],
+    "devicesBrowserPageUnknown": [],
+    "devicesBrowserPageUsed": [],
+    "devicesBrowserPaired": ["date"],
+    "devicesBrowserPanelHere": [],
+    "devicesBrowserPanelTailscale": [],
+    "devicesBrowserPortHeld": [],
+    "devicesBrowserRemove": [],
+    "devicesBrowserRemoveFailed": [],
+    "devicesBrowserRemoveLabel": ["browser"],
+    "devicesBrowserTailscaleAsk": ["name"],
+    "devicesBrowserTailscaleFailed": ["name"],
+    "devicesBrowserTailscaleFetching": ["name"],
+    "devicesBrowserTailscaleGet": [],
+    "devicesBrowserTailscaleNoCertificates": [],
+    "devicesBrowserTailscaleNone": [],
+    "devicesBrowserTailscaleOpenConsole": [],
+    "devicesBrowserTailscalePublic": ["name"],
+    "devicesBrowserTryAgain": [],
+    "devicesBrowsersLabel": [],
+    "devicesBrowsersNone": [],
+    "devicesBrowsersSay": [],
     "devicesCarriedOn": ["to"],
     "devicesCarryNotRemoved": ["from", "why"],
     "devicesCarryRunsOn": ["from", "to"],
@@ -368832,6 +375149,8 @@ var PhoneCardCatalog = (function(exports) {
     "feedServerWoken": ["computer", "minutes"],
     "feedSignedOff": [],
     "feedStarted": [],
+    "feedStopUnasked": [],
+    "feedStopUnaskedHeld": [],
     "feedStopped": [],
     "feedTagCheckFinished": ["count", "project"],
     "feedTagCheckFinishedMissed": ["count", "missed", "project"],
@@ -369318,6 +375637,7 @@ var PhoneCardCatalog = (function(exports) {
     "listingStripRepositoryNew": ["name"],
     "listingStripWhere": [],
     "listingTakeBackButton": [],
+    "listingTakeBackTitle": ["name"],
     "listingTaskTitle": ["name"],
     "localYesAllow": [],
     "localYesAllowHelp": [],
@@ -369464,11 +375784,17 @@ var PhoneCardCatalog = (function(exports) {
     "mergedWithBatchWhereItLives": ["change"],
     "mergesNext": [],
     "mergesOnItsOwn": [],
+    "modelChoiceAdviceAway": ["model"],
+    "modelChoiceAdviceKept": ["floor", "model"],
+    "modelChoiceAdviceKeptCredits": ["model"],
     "modelChoiceReviewAway": ["model"],
     "modelChoiceReviewKept": ["floor", "model"],
     "modelChoiceReviewKeptCredits": ["model"],
+    "modelReasonAdviceAway": ["task"],
+    "modelReasonAdviceKept": ["task"],
     "modelReasonReviewKept": ["task"],
     "modelReasonReviewKeptUnnamed": [],
+    "modelWhyKindAdviceOf": ["task"],
     "modelWhyKindBuild": [],
     "modelWhyKindFix": [],
     "modelWhyKindFromPlan": [],
@@ -369509,6 +375835,7 @@ var PhoneCardCatalog = (function(exports) {
     "modelWhyNamedSkips": [],
     "modelWhyNoReading": [],
     "modelWhyNotUsed": [],
+    "modelWhyOutcomeAdvice": [],
     "modelWhyOutcomeAllowance": ["floor"],
     "modelWhyOutcomeCannotServe": [],
     "modelWhyOutcomeReviewer": [],
@@ -369773,6 +376100,7 @@ var PhoneCardCatalog = (function(exports) {
     "placeOnThisComputer": [],
     "placeOneTaskWait": [],
     "placeOther": [],
+    "placeOtherComputer": [],
     "placePickedAwayWait": ["computer"],
     "placePickedChose": ["computer"],
     "placePickedChoseBy": ["computer", "model"],
@@ -369791,6 +376119,7 @@ var PhoneCardCatalog = (function(exports) {
     "placeTaskChosenComputerWait": ["title"],
     "placeTaskWait": ["title", "wait"],
     "placeThisComputer": [],
+    "placeThisComputerLead": [],
     "placeUncomparedWait": [],
     "placeUseOnNoneHere": [],
     "placeUseOnWait": ["project"],
@@ -370170,6 +376499,10 @@ var PhoneCardCatalog = (function(exports) {
     "recordClosedProgramEnded": [],
     "recordClosedProgramRead": [],
     "recordClosedReleased": [],
+    "recordClosedReviewAdvice": ["verdict"],
+    "recordClosedReviewAdviceAdvised": [],
+    "recordClosedReviewAdviceAnswered": [],
+    "recordClosedReviewAdviceBlocked": [],
     "recordClosedReviewPassed": ["title"],
     "recordClosedReviewPlanBlocked": [],
     "recordClosedReviewPlanClear": [],
@@ -370234,6 +376567,7 @@ var PhoneCardCatalog = (function(exports) {
     "recordDeliveryLocalMerge": [],
     "recordDeliveryPullRequest": [],
     "recordDropCancel": [],
+    "recordDropOpenCard": ["title"],
     "recordDropReviewStale": [],
     "recordDropTask": [],
     "recordEffortKeep": ["running"],
@@ -370398,6 +376732,8 @@ var PhoneCardCatalog = (function(exports) {
     "recordNoteCrewPersonalRead": ["computer", "version"],
     "recordNoteCrewPlacedOnRail": ["placed"],
     "recordNoteCrewProgramStartedWhileWorking": ["key", "title"],
+    "recordNoteCrewProjectFilesHeld": ["files"],
+    "recordNoteCrewProjectFilesOutside": ["files"],
     "recordNoteCrewQueuedGuidanceDelivered": [],
     "recordNoteCrewQuietFor": ["minutes"],
     "recordNoteCrewQuietInsideCall": ["tool", "waited"],
@@ -370596,6 +376932,12 @@ var PhoneCardCatalog = (function(exports) {
     "recordNoteMergeWriteRan": ["call", "place"],
     "recordNoteMergeWriteRefused": ["call", "why"],
     "recordNoteMergeWriteUnknown": ["call", "place", "why"],
+    "recordNoteQuestionLost": ["title"],
+    "recordNoteReviewAdviceCloseFailed": ["error"],
+    "recordNoteReviewAdviceDidNotStart": [],
+    "recordNoteReviewAdviceFinished": ["correct", "findings", "options", "picks"],
+    "recordNoteReviewAdviceNotRun": ["why"],
+    "recordNoteReviewAdviceStarted": ["title"],
     "recordNoteReviewAssessmentCloseFailed": ["error"],
     "recordNoteReviewBuildersComputer": [],
     "recordNoteReviewCloseFailed": ["error"],
@@ -371663,6 +378005,7 @@ var PhoneCardCatalog = (function(exports) {
     "settingsCommandStopDescription": [],
     "settingsCommandStopFailed": [],
     "settingsCommandStopTitle": [],
+    "settingsCommandStopUnwritten": [],
     "settingsCommandStopping": [],
     "settingsCommunityDiscord": [],
     "settingsCommunityDiscordLine": [],
@@ -372629,6 +378972,7 @@ var PhoneCardCatalog = (function(exports) {
     "settingsIntegrationsAskerLine": ["asker"],
     "settingsIntegrationsCheckNow": [],
     "settingsIntegrationsCliCrewReach": [],
+    "settingsIntegrationsCommandExample": [],
     "settingsIntegrationsCommandIntro": ["computer"],
     "settingsIntegrationsCommandOffKept": [],
     "settingsIntegrationsCommandReach": [],
@@ -374332,6 +380676,14 @@ var PhoneCardCatalog = (function(exports) {
     "settingsVersionRunning": ["name"],
     "settingsVersionShowMore": [],
     "settingsVersionTitle": [],
+    "settingsVideoGenerationAllow": ["source"],
+    "settingsVideoGenerationHeading": [],
+    "settingsVideoGenerationIntro": [],
+    "settingsVideoGenerationModel": [],
+    "settingsVideoGenerationModelNote": [],
+    "settingsVideoGenerationModelPrice": ["name", "price"],
+    "settingsVideoGenerationModelStandard": ["name"],
+    "settingsVideoGenerationSaveFailed": [],
     "settingsWebSearchAdd": [],
     "settingsWebSearchAddExaKey": [],
     "settingsWebSearchAddFailed": [],
@@ -374508,10 +380860,12 @@ var PhoneCardCatalog = (function(exports) {
     "settleProblemHostUnreached": [],
     "settleProblemLocalConflict": [],
     "settleProblemMissingHere": [],
+    "settleProblemNotSigned": [],
     "settleProblemNotSignedIn": [],
     "settleProblemProjectNotFound": [],
     "settleProblemSignInAgain": [],
     "settleProblemSignInRefused": [],
+    "settleProblemSigningUnanswered": ["seconds"],
     "settleProblemStopped": [],
     "settleProblemUncommittedEdits": [],
     "settleProblemUnknown": [],
@@ -374536,6 +380890,7 @@ var PhoneCardCatalog = (function(exports) {
     "settleReviewUncovered": ["head"],
     "settleRunRest": ["age", "head", "run"],
     "settleRunningFor": ["duration"],
+    "settleSigning": [],
     "settleVerdictBaselineBlocked": [],
     "settleVerdictFailsOnMain": [],
     "settleVerdictMainLine": ["age", "head"],
@@ -374655,6 +381010,7 @@ var PhoneCardCatalog = (function(exports) {
     "shellCardResize": [],
     "shellCardSearchAside": [],
     "shellCardSearchAway": [],
+    "shellCardSearchAwayAdvice": [],
     "shellCardSearchGroup": [],
     "shellCardSearchHeld": [],
     "shellCardSearchLabel": [],
@@ -374939,6 +381295,12 @@ var PhoneCardCatalog = (function(exports) {
     "taskLeftoversOthers": ["count", "size"],
     "taskMarkersAdded": ["markers"],
     "taskMarkersRemoved": ["markers"],
+    "taskMatchAnswer": [],
+    "taskMatchCard": [],
+    "taskMatchGoal": [],
+    "taskMatchMessage": [],
+    "taskMatchReply": [],
+    "taskMatchReport": [],
     "taskMoveCrashHeld": [],
     "taskMoveWithFirstmate": [],
     "taskNextMoveCrewStopped": ["ago", "until", "why"],
@@ -374955,6 +381317,8 @@ var PhoneCardCatalog = (function(exports) {
     "taskPinPin": [],
     "taskPinUnpin": [],
     "taskPostureAccess": [],
+    "taskPostureAdvice": ["model"],
+    "taskPostureAdviceStarting": [],
     "taskPostureBatchCheck": [],
     "taskPostureCaptain": [],
     "taskPostureChangesRequested": ["who"],
@@ -374978,19 +381342,39 @@ var PhoneCardCatalog = (function(exports) {
     "taskPostureTimedWait": [],
     "taskPostureUnobserved": [],
     "taskPostureWaitingFor": ["who"],
+    "taskQueueWaitComputer": [],
     "taskQueueWaitCouldNotStartAlso": ["reason", "wait"],
     "taskQueueWaitCouldNotStartRetries": ["reason"],
     "taskQueueWaitCouldNotStartRetriesAlso": ["reason", "wait"],
+    "taskQueueWaitDecision": [],
     "taskQueueWaitEvent": ["event"],
     "taskQueueWaitFilingUnread": [],
     "taskQueueWaitFilingYours": [],
+    "taskQueueWaitFirstmateGo": [],
+    "taskQueueWaitLevelHigh": [],
+    "taskQueueWaitLevelHighAllowance": [],
+    "taskQueueWaitLevelHighPictures": [],
+    "taskQueueWaitLevelLow": [],
+    "taskQueueWaitLevelLowAllowance": [],
+    "taskQueueWaitLevelLowPictures": [],
+    "taskQueueWaitLevelMedium": [],
+    "taskQueueWaitLevelMediumAllowance": [],
+    "taskQueueWaitLevelMediumPictures": [],
+    "taskQueueWaitLevelPremium": [],
+    "taskQueueWaitLevelPremiumAllowance": [],
+    "taskQueueWaitLevelPremiumPictures": [],
+    "taskQueueWaitParts": [],
+    "taskQueueWaitPlanAllowance": [],
     "taskQueueWaitPlanParts": [],
+    "taskQueueWaitProviderAllowance": ["provider"],
     "taskQueueWaitSince": ["since", "wait"],
     "taskQueueWaitSinceUnrecorded": ["wait"],
+    "taskQueueWaitStartTime": [],
     "taskQueueWaitStarts": ["time"],
     "taskQueueWaitTag": ["tasks"],
     "taskQueueWaitTagApart": ["apart", "project"],
     "taskQueueWaitTagApartIn": ["project", "tasks"],
+    "taskQueueWaitTasks": ["tasks"],
     "taskRecordCrashHeldGuidance": [],
     "taskRecordCrashHeldNote": [],
     "taskRecordCrewRefusedNote": ["provider"],
@@ -375078,6 +381462,9 @@ var PhoneCardCatalog = (function(exports) {
     "taskTimeUnderMinute": [],
     "taskTimeWholeClosed": ["duration"],
     "taskTimeWholeOpen": ["duration"],
+    "taskWaitAllowanceLevel": ["level"],
+    "taskWaitAllowancePlan": [],
+    "taskWaitAllowanceProvider": ["provider"],
     "taskWaitBackgroundRunningSince": ["time"],
     "taskWaitBackgroundWork": [],
     "taskWaitBacklog": [],
@@ -375085,12 +381472,15 @@ var PhoneCardCatalog = (function(exports) {
     "taskWaitChainUpdate": ["end", "on"],
     "taskWaitChainVia": ["end", "on"],
     "taskWaitDecision": [],
+    "taskWaitDropped": ["task"],
     "taskWaitDueCheckBack": ["time"],
     "taskWaitDueEvents": ["time"],
     "taskWaitDueRead": ["time"],
     "taskWaitDueReset": ["time"],
     "taskWaitDueStart": ["time"],
     "taskWaitLabelRecorded": ["label", "time"],
+    "taskWaitLevelModel": ["level"],
+    "taskWaitLevelModelPictures": ["level"],
     "taskWaitLine": ["event", "label"],
     "taskWaitLineRecorded": ["event", "label", "time"],
     "taskWaitNextCheckBack": ["time"],
@@ -375304,6 +381694,7 @@ var PhoneCardCatalog = (function(exports) {
     "uiTaskResourceRunProgramEnded": ["computer", "processes"],
     "uiTaskResourceRunProgramEndedHere": ["processes"],
     "uiTaskResourceRunReadingsUnavailable": [],
+    "uiTaskResourceRunRebuild": [],
     "uiTaskResourceRunRunning": ["computer"],
     "uiTaskResourceRunRunningHere": [],
     "uiTaskResourceRunUnavailable": ["computer"],
@@ -375993,7 +382384,9 @@ var PhoneCardCatalog = (function(exports) {
     accountsStopCommand,
     accountsUseSavedResetsSignInFirst,
     activityMadeAPicture,
+    activityMadeAVideo,
     activityMadePicture,
+    activityMadeVideo,
     activitySearchedWebWith,
     attachCancelled,
     authorStoryEarlier,
@@ -376615,6 +383008,26 @@ var PhoneCardCatalog = (function(exports) {
     cardRequiredActionTerminalWhere,
     cardRequiredActionWaits,
     cardRequiredActionsLead,
+    cardReviewAdvice,
+    cardReviewAdviceAgain,
+    cardReviewAdviceBlock,
+    cardReviewAdviceBlocked,
+    cardReviewAdviceDone,
+    cardReviewAdviceEarlier,
+    cardReviewAdviceFailed,
+    cardReviewAdviceFindingNo,
+    cardReviewAdviceFindingPartly,
+    cardReviewAdviceFindingYes,
+    cardReviewAdviceNewOption,
+    cardReviewAdviceNoModel,
+    cardReviewAdvicePick,
+    cardReviewAdvicePickedMiss,
+    cardReviewAdviceRunning,
+    cardReviewAdviceStarted,
+    cardReviewAdviceStartedWords,
+    cardReviewAdviceStarting,
+    cardReviewAdviceStopped,
+    cardReviewAdviceWriteIn,
     cardReviewFinding,
     cardReviewModelAt,
     cardReviewModelAutoDetail,
@@ -376627,6 +383040,7 @@ var PhoneCardCatalog = (function(exports) {
     cardReviewModelNoRouting,
     cardReviewModelNone,
     cardReviewModelPlanned,
+    cardReviewModelReviewed,
     cardReviewModelStarted,
     cardReviewModelWith,
     cardRevisedPartsNew,
@@ -376705,6 +383119,7 @@ var PhoneCardCatalog = (function(exports) {
     cardShareKindComputer,
     cardShareKindEmail,
     cardShareKindKey,
+    cardShareKindNamed,
     cardShareKindPath,
     cardShareLead,
     cardShareLinkUntil,
@@ -377045,6 +383460,7 @@ var PhoneCardCatalog = (function(exports) {
     commandNoticeUnreachable,
     commandNoticeWait,
     commandNoticeWindowCrashed,
+    commandNoticeWindowHeld,
     commandNoticeWindowNotAnswering,
     commandNoticeWindowRestarting,
     commandNoticeWindowStartFailed,
@@ -377106,6 +383522,8 @@ var PhoneCardCatalog = (function(exports) {
     commandRegionsRightWords,
     commandRegionsUp,
     commandRegionsUpWords,
+    commandRunUnasked,
+    commandRunUnaskedHeld,
     commandRunbooksOpenFolder,
     commandRunbooksOpenFolderWords,
     commandSecretsMove,
@@ -377160,6 +383578,8 @@ var PhoneCardCatalog = (function(exports) {
     communityAdd,
     communityAddNamed,
     communityAdded,
+    communityAddedNoPanels,
+    communityAddedNoRunbooks,
     communityBy,
     communityDoorPanels,
     communityDoorPanelsLine,
@@ -377168,6 +383588,18 @@ var PhoneCardCatalog = (function(exports) {
     communityFiles,
     communityFind,
     communityLicense,
+    communityMine,
+    communityMineFailed,
+    communityMineGone,
+    communityMineHarmful,
+    communityMineNoPanels,
+    communityMineNoRunbooks,
+    communityMineNotShared,
+    communityMineShared,
+    communityMineSharing,
+    communityMineSignedOut,
+    communityMineTakenBack,
+    communityMineTakingBack,
     communityNoMatch,
     communityNoPanels,
     communityNoRunbooks,
@@ -377185,7 +383617,15 @@ var PhoneCardCatalog = (function(exports) {
     communityRepository,
     communityRunbooks,
     communityRunbooksPlace,
+    communityShareNewVersion,
+    communityShareNewVersionNamed,
     communityShowMore,
+    communityTabFind,
+    communityTabMine,
+    communityTabsUpdateThere,
+    communityTakeBack,
+    communityTakeBackFailed,
+    communityTakeBackNamed,
     communityTryAgain,
     communityUnreadable,
     communityUpdateThere,
@@ -377507,6 +383947,54 @@ var PhoneCardCatalog = (function(exports) {
     devicesAppWhyUnpublished,
     devicesAwayRestarting,
     devicesAwayUpdating,
+    devicesBrowserAdd,
+    devicesBrowserCodeLabel,
+    devicesBrowserConnected,
+    devicesBrowserConnectedTailscale,
+    devicesBrowserCopy,
+    devicesBrowserExpired,
+    devicesBrowserMakeFailed,
+    devicesBrowserNameOn,
+    devicesBrowserNotAllowed,
+    devicesBrowserNotifyBlocked,
+    devicesBrowserNotifyFailed,
+    devicesBrowserNotifyHomeScreen,
+    devicesBrowserNotifyOff,
+    devicesBrowserNotifyOn,
+    devicesBrowserNotifySay,
+    devicesBrowserNotifyShown,
+    devicesBrowserNotifyTurnOn,
+    devicesBrowserOpen,
+    devicesBrowserPageBlocked,
+    devicesBrowserPageExpired,
+    devicesBrowserPageHomeScreen,
+    devicesBrowserPageLinkUnread,
+    devicesBrowserPageNoKeys,
+    devicesBrowserPageNotPaired,
+    devicesBrowserPagePair,
+    devicesBrowserPagePairing,
+    devicesBrowserPageRemoved,
+    devicesBrowserPageUnknown,
+    devicesBrowserPageUsed,
+    devicesBrowserPaired,
+    devicesBrowserPanelHere,
+    devicesBrowserPanelTailscale,
+    devicesBrowserPortHeld,
+    devicesBrowserRemove,
+    devicesBrowserRemoveFailed,
+    devicesBrowserRemoveLabel,
+    devicesBrowserTailscaleAsk,
+    devicesBrowserTailscaleFailed,
+    devicesBrowserTailscaleFetching,
+    devicesBrowserTailscaleGet,
+    devicesBrowserTailscaleNoCertificates,
+    devicesBrowserTailscaleNone,
+    devicesBrowserTailscaleOpenConsole,
+    devicesBrowserTailscalePublic,
+    devicesBrowserTryAgain,
+    devicesBrowsersLabel,
+    devicesBrowsersNone,
+    devicesBrowsersSay,
     devicesCarriedOn,
     devicesCarryNotRemoved,
     devicesCarryRunsOn,
@@ -378126,6 +384614,8 @@ var PhoneCardCatalog = (function(exports) {
     feedServerWoken,
     feedSignedOff,
     feedStarted,
+    feedStopUnasked,
+    feedStopUnaskedHeld,
     feedStopped,
     feedTagCheckFinished,
     feedTagCheckFinishedMissed,
@@ -378612,6 +385102,7 @@ var PhoneCardCatalog = (function(exports) {
     listingStripRepositoryNew,
     listingStripWhere,
     listingTakeBackButton,
+    listingTakeBackTitle,
     listingTaskTitle,
     localYesAllow,
     localYesAllowHelp,
@@ -378758,11 +385249,17 @@ var PhoneCardCatalog = (function(exports) {
     mergedWithBatchWhereItLives,
     mergesNext,
     mergesOnItsOwn,
+    modelChoiceAdviceAway,
+    modelChoiceAdviceKept,
+    modelChoiceAdviceKeptCredits,
     modelChoiceReviewAway,
     modelChoiceReviewKept,
     modelChoiceReviewKeptCredits,
+    modelReasonAdviceAway,
+    modelReasonAdviceKept,
     modelReasonReviewKept,
     modelReasonReviewKeptUnnamed,
+    modelWhyKindAdviceOf,
     modelWhyKindBuild,
     modelWhyKindFix,
     modelWhyKindFromPlan,
@@ -378803,6 +385300,7 @@ var PhoneCardCatalog = (function(exports) {
     modelWhyNamedSkips,
     modelWhyNoReading,
     modelWhyNotUsed,
+    modelWhyOutcomeAdvice,
     modelWhyOutcomeAllowance,
     modelWhyOutcomeCannotServe,
     modelWhyOutcomeReviewer,
@@ -379067,6 +385565,7 @@ var PhoneCardCatalog = (function(exports) {
     placeOnThisComputer,
     placeOneTaskWait,
     placeOther,
+    placeOtherComputer,
     placePickedAwayWait,
     placePickedChose,
     placePickedChoseBy,
@@ -379085,6 +385584,7 @@ var PhoneCardCatalog = (function(exports) {
     placeTaskChosenComputerWait,
     placeTaskWait,
     placeThisComputer,
+    placeThisComputerLead,
     placeUncomparedWait,
     placeUseOnNoneHere,
     placeUseOnWait,
@@ -379464,6 +385964,10 @@ var PhoneCardCatalog = (function(exports) {
     recordClosedProgramEnded,
     recordClosedProgramRead,
     recordClosedReleased,
+    recordClosedReviewAdvice,
+    recordClosedReviewAdviceAdvised,
+    recordClosedReviewAdviceAnswered,
+    recordClosedReviewAdviceBlocked,
     recordClosedReviewPassed,
     recordClosedReviewPlanBlocked,
     recordClosedReviewPlanClear,
@@ -379528,6 +386032,7 @@ var PhoneCardCatalog = (function(exports) {
     recordDeliveryLocalMerge,
     recordDeliveryPullRequest,
     recordDropCancel,
+    recordDropOpenCard,
     recordDropReviewStale,
     recordDropTask,
     recordEffortKeep,
@@ -379692,6 +386197,8 @@ var PhoneCardCatalog = (function(exports) {
     recordNoteCrewPersonalRead,
     recordNoteCrewPlacedOnRail,
     recordNoteCrewProgramStartedWhileWorking,
+    recordNoteCrewProjectFilesHeld,
+    recordNoteCrewProjectFilesOutside,
     recordNoteCrewQueuedGuidanceDelivered,
     recordNoteCrewQuietFor,
     recordNoteCrewQuietInsideCall,
@@ -379890,6 +386397,12 @@ var PhoneCardCatalog = (function(exports) {
     recordNoteMergeWriteRan,
     recordNoteMergeWriteRefused,
     recordNoteMergeWriteUnknown,
+    recordNoteQuestionLost,
+    recordNoteReviewAdviceCloseFailed,
+    recordNoteReviewAdviceDidNotStart,
+    recordNoteReviewAdviceFinished,
+    recordNoteReviewAdviceNotRun,
+    recordNoteReviewAdviceStarted,
     recordNoteReviewAssessmentCloseFailed,
     recordNoteReviewBuildersComputer,
     recordNoteReviewCloseFailed,
@@ -380957,6 +387470,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsCommandStopDescription,
     settingsCommandStopFailed,
     settingsCommandStopTitle,
+    settingsCommandStopUnwritten,
     settingsCommandStopping,
     settingsCommunityDiscord,
     settingsCommunityDiscordLine,
@@ -381923,6 +388437,7 @@ var PhoneCardCatalog = (function(exports) {
     settingsIntegrationsAskerLine,
     settingsIntegrationsCheckNow,
     settingsIntegrationsCliCrewReach,
+    settingsIntegrationsCommandExample,
     settingsIntegrationsCommandIntro,
     settingsIntegrationsCommandOffKept,
     settingsIntegrationsCommandReach,
@@ -383626,6 +390141,14 @@ var PhoneCardCatalog = (function(exports) {
     settingsVersionRunning,
     settingsVersionShowMore,
     settingsVersionTitle,
+    settingsVideoGenerationAllow,
+    settingsVideoGenerationHeading,
+    settingsVideoGenerationIntro,
+    settingsVideoGenerationModel,
+    settingsVideoGenerationModelNote,
+    settingsVideoGenerationModelPrice,
+    settingsVideoGenerationModelStandard,
+    settingsVideoGenerationSaveFailed,
     settingsWebSearchAdd,
     settingsWebSearchAddExaKey,
     settingsWebSearchAddFailed,
@@ -383802,10 +390325,12 @@ var PhoneCardCatalog = (function(exports) {
     settleProblemHostUnreached,
     settleProblemLocalConflict,
     settleProblemMissingHere,
+    settleProblemNotSigned,
     settleProblemNotSignedIn,
     settleProblemProjectNotFound,
     settleProblemSignInAgain,
     settleProblemSignInRefused,
+    settleProblemSigningUnanswered,
     settleProblemStopped,
     settleProblemUncommittedEdits,
     settleProblemUnknown,
@@ -383830,6 +390355,7 @@ var PhoneCardCatalog = (function(exports) {
     settleReviewUncovered,
     settleRunRest,
     settleRunningFor,
+    settleSigning,
     settleVerdictBaselineBlocked,
     settleVerdictFailsOnMain,
     settleVerdictMainLine,
@@ -383949,6 +390475,7 @@ var PhoneCardCatalog = (function(exports) {
     shellCardResize,
     shellCardSearchAside,
     shellCardSearchAway,
+    shellCardSearchAwayAdvice,
     shellCardSearchGroup,
     shellCardSearchHeld,
     shellCardSearchLabel,
@@ -384233,6 +390760,12 @@ var PhoneCardCatalog = (function(exports) {
     taskLeftoversOthers,
     taskMarkersAdded,
     taskMarkersRemoved,
+    taskMatchAnswer,
+    taskMatchCard,
+    taskMatchGoal,
+    taskMatchMessage,
+    taskMatchReply,
+    taskMatchReport,
     taskMoveCrashHeld,
     taskMoveWithFirstmate,
     taskNextMoveCrewStopped,
@@ -384249,6 +390782,8 @@ var PhoneCardCatalog = (function(exports) {
     taskPinPin,
     taskPinUnpin,
     taskPostureAccess,
+    taskPostureAdvice,
+    taskPostureAdviceStarting,
     taskPostureBatchCheck,
     taskPostureCaptain,
     taskPostureChangesRequested,
@@ -384272,19 +390807,39 @@ var PhoneCardCatalog = (function(exports) {
     taskPostureTimedWait,
     taskPostureUnobserved,
     taskPostureWaitingFor,
+    taskQueueWaitComputer,
     taskQueueWaitCouldNotStartAlso,
     taskQueueWaitCouldNotStartRetries,
     taskQueueWaitCouldNotStartRetriesAlso,
+    taskQueueWaitDecision,
     taskQueueWaitEvent,
     taskQueueWaitFilingUnread,
     taskQueueWaitFilingYours,
+    taskQueueWaitFirstmateGo,
+    taskQueueWaitLevelHigh,
+    taskQueueWaitLevelHighAllowance,
+    taskQueueWaitLevelHighPictures,
+    taskQueueWaitLevelLow,
+    taskQueueWaitLevelLowAllowance,
+    taskQueueWaitLevelLowPictures,
+    taskQueueWaitLevelMedium,
+    taskQueueWaitLevelMediumAllowance,
+    taskQueueWaitLevelMediumPictures,
+    taskQueueWaitLevelPremium,
+    taskQueueWaitLevelPremiumAllowance,
+    taskQueueWaitLevelPremiumPictures,
+    taskQueueWaitParts,
+    taskQueueWaitPlanAllowance,
     taskQueueWaitPlanParts,
+    taskQueueWaitProviderAllowance,
     taskQueueWaitSince,
     taskQueueWaitSinceUnrecorded,
+    taskQueueWaitStartTime,
     taskQueueWaitStarts,
     taskQueueWaitTag,
     taskQueueWaitTagApart,
     taskQueueWaitTagApartIn,
+    taskQueueWaitTasks,
     taskRecordCrashHeldGuidance,
     taskRecordCrashHeldNote,
     taskRecordCrewRefusedNote,
@@ -384372,6 +390927,9 @@ var PhoneCardCatalog = (function(exports) {
     taskTimeUnderMinute,
     taskTimeWholeClosed,
     taskTimeWholeOpen,
+    taskWaitAllowanceLevel,
+    taskWaitAllowancePlan,
+    taskWaitAllowanceProvider,
     taskWaitBackgroundRunningSince,
     taskWaitBackgroundWork,
     taskWaitBacklog,
@@ -384379,12 +390937,15 @@ var PhoneCardCatalog = (function(exports) {
     taskWaitChainUpdate,
     taskWaitChainVia,
     taskWaitDecision,
+    taskWaitDropped,
     taskWaitDueCheckBack,
     taskWaitDueEvents,
     taskWaitDueRead,
     taskWaitDueReset,
     taskWaitDueStart,
     taskWaitLabelRecorded,
+    taskWaitLevelModel,
+    taskWaitLevelModelPictures,
     taskWaitLine,
     taskWaitLineRecorded,
     taskWaitNextCheckBack,
@@ -384598,6 +391159,7 @@ var PhoneCardCatalog = (function(exports) {
     uiTaskResourceRunProgramEnded,
     uiTaskResourceRunProgramEndedHere,
     uiTaskResourceRunReadingsUnavailable,
+    uiTaskResourceRunRebuild,
     uiTaskResourceRunRunning,
     uiTaskResourceRunRunningHere,
     uiTaskResourceRunUnavailable,

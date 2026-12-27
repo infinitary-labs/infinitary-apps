@@ -149,7 +149,7 @@ struct PhoneCrewSummary: View {
             VStack(alignment: .leading, spacing: 0) {
                 factRow(PhoneMessages.crewSummaryParts()) {
                     VStack(alignment: .leading, spacing: 5) {
-                        Text(PhoneMessages.crewPartsCount(finished: String(finished), running: String(running.count), waiting: String(waiting)))
+                        Text(PhoneMessages.crewPartsCount(finished: PhoneCardLinks.number(finished), running: PhoneCardLinks.number(running.count), waiting: PhoneCardLinks.number(waiting)))
                             .accessibilityIdentifier("crew-program-counts")
                         GeometryReader { geometry in
                             let shares = [("finished", finished), ("running", running.count), ("waiting", waiting)].filter { $0.1 > 0 }
@@ -197,8 +197,8 @@ struct PhoneCrewSummary: View {
     }
 
     @ViewBuilder private func rows(_ facts: PhoneTaskFacts, now: Double) -> some View {
-        let project = [session.board?.projects.first { $0.id == task.projectId }?.name, task.place?.wordedWhere].compactMap { $0 }.filter { !$0.isEmpty }
-            .joined(separator: " · ")
+        let project = PhoneWords.row([session.board?.projects.first { $0.id == task.projectId }?.name, task.place?.wordedWhere]
+            .compactMap { $0 }.filter { !$0.isEmpty }).joined()
         let plan = facts.status.mark == "done" || facts.status.mark == "dropped" ? nil : facts.plan.flatMap { $0.items.isEmpty ? nil : $0 }
         VStack(alignment: .leading, spacing: Self.rowGap) {
             factRow(PhoneMessages.uiTaskFactsTask()) {

@@ -145,6 +145,13 @@ Cada ventana necesita un `id` y un `left_percent` de 0 a 100; `resets_at`, `wind
 Los id `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` y `monthly` conservan su significado habitual, y cualquier otro id cuenta para toda la cuenta.
 Cuando el comando falla o imprime otra cosa, la fila conserva su última lectura con su antigüedad, nunca un cero.
 
+### Claude Code detrás de un proxy de empresa {#claude-code-behind-a-company-proxy}
+
+Cuando tu propio archivo de configuración de Claude Code, `~/.claude/settings.json`, define un proxy o una autoridad de certificación en `env`, el trabajo que Infinitary ejecuta con Claude también los usa.
+Infinitary lee `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` y `NODE_EXTRA_CA_CERTS`, y un cambio se aplica la próxima vez que se inicia Claude.
+Cada computadora que ejecuta trabajo usa el archivo de configuración de esa computadora.
+Las solicitudes propias de Infinitary, como algunas lecturas de la asignación, no pasan por este proxy.
+
 ## Amazon Bedrock a través de tu organización {#amazon-bedrock-through-your-organization}
 
 Cuando agregas Amazon Bedrock, Infinitary pregunta adónde deben ir sus solicitudes: **Directo a AWS** o **La dirección de mi organización**.
@@ -427,6 +434,21 @@ Los planes Free de Codex no crean imágenes, y cuando se agota la asignación de
 Tu tripulación crea imágenes con Grok solo mientras el medidor de Grok muestre créditos compartidos disponibles.
 Desactiva un interruptor y tu tripulación no crea imágenes con él.
 Tab llega a cada interruptor y Espacio lo activa o desactiva.
+
+## Generación de vídeos {#video-generation}
+
+En **Inteligencia**, después de **Generación de imágenes**, **Generación de vídeos** permite que tu tripulación cree vídeos cortos con Grok Imagine de xAI a través de tu suscripción de Grok.
+Aparece mientras haya una suscripción de Grok conectada, en la computadora donde vive tu primer oficial o en una que ejecuta tu trabajo; una clave de API de Grok nunca crea vídeos.
+
+Empieza activada.
+Un tripulante crea un vídeo solo cuando su trabajo necesita uno, como un clip de lanzamiento o un fondo en movimiento, y lo guarda como un MP4 nuevo en su copia de trabajo o en la carpeta de su tarea, nunca encima de un archivo.
+Un vídeo dura de 1 a 15 segundos: 6 segundos a 720p sin sonido, salvo que el trabajo pida otra cosa.
+**Modelo** elige con qué se crea cada vídeo, y cada opción muestra el precio de xAI por segundo.
+Los vídeos cuentan para tu asignación de Grok y gastan mucho más que las imágenes.
+Tu tripulación empieza un vídeo solo mientras el medidor de Grok muestre al menos un 10 % disponible, y crea uno a la vez en cada suscripción.
+Un tripulante que trabaja en otra de tus computadoras crea sus vídeos allí, con la suscripción de Grok conectada en esa computadora.
+Desactiva el interruptor y tu tripulación no crea vídeos.
+Tab llega al interruptor y al modelo, y Espacio activa o desactiva el interruptor.
 
 ## Conversaciones largas {#long-conversations}
 

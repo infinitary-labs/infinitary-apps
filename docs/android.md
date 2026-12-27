@@ -51,7 +51,14 @@ The app is native Kotlin with Jetpack Compose screens and Material 3 components 
   The phone's private key stays in Android Keystore, in StrongBox where the phone has it.
   The kit's tests replay the same fixtures the iPhone kit reads, so both phones read the computer alike.
 - **Generated parts.**
-  Each phone generator (`generate-phone-contract.ts`, `generate-phone-theme.ts`, `generate-phone-scene.ts`, `generate-phone-conversation.ts`, `generate-phone-cards.ts`, `generate-phone-settings.ts` and the phone's message files from `generate-messages.ts`) writes an Android output beside its iPhone one, and `pnpm check` holds both fresh.
+  Each phone generator (`generate-phone-contract.ts`,
+  `generate-phone-theme.ts`,
+  `generate-phone-scene.ts`,
+  `generate-phone-conversation.ts`,
+  `generate-phone-call-turns.ts`,
+  `generate-phone-cards.ts`,
+  `generate-phone-settings.ts` and the phone's message files from `generate-messages.ts`) writes an Android output beside its iPhone one,
+  and `pnpm check` holds both fresh.
   Words go to `strings.xml` with plurals in every catalog language, Arabic right to left.
 - **Cards and panels.**
   Card and panel bodies run the generated card runtime in a sandboxed Android System WebView, with a page for the card shown and its neighbours, capped by the phone's memory class.
@@ -200,7 +207,13 @@ A change runs on the session's own scope, so a card that leaves at the tap still
 A card the computer opens again under its id, a new opening with a new lifecycle (`docs/card-evidence.md`), opens at its top, as the iPhone draws it anew: the pager keeps each page's place under the card's id and opening, so a revision in place, a refusal bringing a card back, a page paged back to, a new window, which a new look makes, and a turn, a fold or a resize, which keep the window, keep it.
 The place is the part of the card at its view's top, the head, body or foot, and how far through that part, or the card's end while it rests there (`KeepCardPlace`, the kit's `PhoneCardScroll`).
 A page made again stands its body at the body's last height until the body draws, and follows its place as the card's layout comes in until the card's own scroll or a field taking focus; a page whose window changed size follows the place it showed at the last size the same way, so on its side the phone shows the same part of the body at the top and turned back it shows the place the card was read at (the Android check's `cards-turn-place` part).
-Critique on a ready plan card (#426) answers nothing, as on the Mac: its tap sends the press like any other choice (`PhoneSession.change`), the card leaves the row, and it comes back when the computer returns it once the critique is in (`docs/delivery-rigor.md`, "Critiquing a plan"); a refusal brings it back with the change notice.
+Critique on a ready plan card (#426) and Advise on a Review finding card answer nothing,
+as on the Mac:
+the tap sends the press like any other choice (`PhoneSession.change`),
+the card leaves the row,
+and it comes back when the computer returns it once the critique or advice is in (`docs/delivery-rigor.md`,
+"Critiquing a plan" and "Advising on review findings");
+a refusal brings it back with the change notice.
 Replies keep their drafts per card, and changes are off with the session's words while the computer is out of reach or lets the phone only read.
 A card's field takes photos from the library through Android's Photo Picker, its Add photos button inside the field's leading end, within the pictures the computer takes; they wait as chips above the field, kept per card while the app runs, and open as the message box's do ("The message box and the Conversation").
 On a phone with a camera, Add photos opens a menu of Choose photos and Take photo, which asks for the camera once and adds the photo it takes (`rememberTakePhoto`); a picture pasted into a card's reply or a task's steer joins its photos as one pasted into the message box does.
@@ -318,7 +331,8 @@ On a compact window the strip switches the screen; on a wide one (`PhoneLayout.w
 Tasks draws the kit's `PhoneTaskList` sections with their marks,
 the task's short name or its title without one,
 words and wait lines,
-a search that also reads older closed work from the computer,
+a search that also finds older closed work on the computer by its words,
+each such row saying where they matched,
 and the tag row;
 Backlog and Done fold.
 An urgent, high or low open or active task adds the Mac's priority mark between the status mark and the key (`TaskPriorityMark`, read by `PhoneTaskList.priority` as the Mac's `taskPriorityMarkOf` reads it), and its word ends the row's spoken label.
@@ -380,8 +394,19 @@ or any card round;
 while a card is on the stage only the newest round shows,
 and only while the box is focused,
 as on the iPhone;
-a live call's words stay above the box at rest.
-As on the iPhone (`docs/ios.md`, "Talk and tasks"), a round is a message, the captain's press of a card's own button or a line typed under a card: the session reads the newest two from the computer's paged conversation (`inf:conversation:thread`, limit 2) on reach, when the cards, a card's thread or the last turn change, and when the project focus moves, and takes each message's reply line from the last turn (`PhoneSession.stripRounds`, `PhoneConversation.strip`); a computer that refuses the read gets the last turn's two messages.
+a live call's newest exchange stays above the box at rest (`PhoneConversation.besideCard`).
+As on the iPhone (`docs/ios.md`,
+"Talk and tasks"),
+a round is a message,
+the captain's press of a card's own button or a line typed under a card:
+the session reads the newest twelve from the computer's paged conversation (`inf:conversation:thread`,
+`PhoneConversation.roundsRead`) on reach,
+when the cards,
+a card's thread or the last turn change,
+and when the project focus moves,
+and takes each message's reply line from the last turn (`PhoneSession.stripRounds`,
+`PhoneConversation.strip`);
+a computer that refuses the read gets the last turn's two messages.
 A round's bubble reads as the iPhone's and the Mac's (`docs/composer.md`, "The last turn"): a message that sent only pictures reads "A picture", and one that sent only files names its first file.
 A card round is one row, clear of the first mate's 24 dp mark column: the card mark and title, 8 dp, then Chose “…” or the typed words in the bubble, which keeps up to 55% of the row; while the first mate works on a newest card round that was no message, its ember mark stands in that column with no words.
 Home's stage draws above the message box, so a round's touch area, which Android widens to 48 dp, never takes the bottom of the card pager's own.
@@ -391,7 +416,16 @@ A field a stylus took for writing keeps the box where it is until the writing en
 On Android 14 and later every text field takes handwriting, the message box, a card's reply and fields, the steer box and the Tasks search among them; a stylus stroke over Home's stage no longer puts the keyboard down, so a stroke that starts writing keeps its field (`KeyboardDown.kt`).
 It sends the words and up to the picture budget's photos, from the system Photo Picker or pasted, as JPEG of at most 2,048 px with 12 MB a set (`PhonePictureBudget.SET_BYTES`) rather than the iPhone's 25 MB: a message goes as one frame, and OkHttp closes the socket rather than send more than 16 MiB (`PhoneSocket.MOST_BYTES`), so a longer message is refused before it is sent and stays in the box.
 The app asks for Android's large heap, since encoding such a frame holds several copies of it at once; dictation is the keyboard's own.
-While the box is empty, Send's place holds Call for a computer whose build offers calls, and the call reads and behaves as the iPhone's (`docs/live-voice.md`, "From a phone"; `PhoneCallViews.kt`, `PhoneCallSound.kt`): the app asks for the microphone at the first call, and ends a call when it leaves the screen, but not when Android makes the window again for a turn on its side.
+While the box is empty,
+Send's place holds Call for a computer whose build offers calls,
+and the call reads and behaves as the iPhone's (`docs/live-voice.md`,
+"From a phone";
+`PhoneCallTurnViews.kt`,
+`PhoneCallViews.kt`,
+`PhoneCallSound.kt`):
+the app asks for the microphone at the first call,
+and ends a call when it leaves the screen,
+but not when Android makes the window again for a turn on its side.
 During a call the voice moves through Home's cards and opens a card's record tabs as the person's own chevrons, minus, card turn and tabs do, and lights the button it waits on the person's yes for (`PhoneVoiceMoves.kt`, `CardChoices` in `HomeScreen.kt`; `docs/live-voice.md`, "From a phone").
 On a phone on its side the call's row stands beside the words rather than under them.
 A paste, from the box's menu, Ctrl+V or the keyboard's own clipboard, adds each copied picture that carries no words as one more photo, weighed by the same budget, and pastes the rest as words, as the iPhone's box does; a picture dropped on the box or sent by the keyboard joins the photos the same way, and a computer that lets the phone only read takes words alone.

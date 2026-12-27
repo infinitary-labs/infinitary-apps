@@ -12,6 +12,7 @@ import {
   contractChange,
 } from "../connection/contractChanges";
 import { GENERATE_IMAGE_TOOL_NAME } from "../pi/generateImageTool";
+import { GENERATE_VIDEO_TOOL_NAME } from "../pi/generateVideoTool";
 import { compactionNow } from "../session/compaction";
 import type { SessionBackend, SessionShape, SessionSpec } from "../session/session";
 import { sameNames } from "../session/workRecovery";
@@ -348,9 +349,14 @@ export function askedSpec(backend: SessionBackend, spec: HeldSpec, there: OpenTh
 /**
  * The tools a session is served beside its crewmate's own (`crewHostedTools`),
  * each only where its instructions name it: the routed `web_search`
- * (docs/web-search.md) and `generate_image` (docs/image-generation.md).
+ * (docs/web-search.md), `generate_image` (docs/image-generation.md) and
+ * `generate_video` (docs/video-generation.md).
  */
-const HOSTED_TOOLS: ReadonlySet<string> = new Set([ROUTED_SEARCH.tool, GENERATE_IMAGE_TOOL_NAME]);
+const HOSTED_TOOLS: ReadonlySet<string> = new Set([
+  ROUTED_SEARCH.tool,
+  GENERATE_IMAGE_TOOL_NAME,
+  GENERATE_VIDEO_TOOL_NAME,
+]);
 
 /**
  * The spec to open there again. Instructions stay exactly as the home

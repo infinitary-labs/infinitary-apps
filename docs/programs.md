@@ -158,6 +158,7 @@ Its branch is only the part its script names by label in the returned object's `
 A script that returns no `branch`, or an empty one (`null` or `""`), leaves nothing to ship and keeps its result, and the `program-ended` wake says so; the host never picks a part for it.
 A thrown error, a result that does not fit, or a non-empty `branch` naming no part that finished done closes the program dropped as failed, with the reason.
 Either way the crewmate whose task waits on it hears it once: its end runs the sweep, which ends that wait as the `dependency-closed` steer naming the program and asking it to read the result with `tasks key` (`deliveryWakes.ts`); the first mate hears nothing then, and hears the crewmate's report as usual.
+When the close took down a question nobody answered, the first mate hears the `program-ended` wake too, which names it.
 Every report wake of the starter names each finished program it started that returned a branch, with the branch part's key and that a shipping task names it in `branch_from` (`startedProgramBranches`), so shipping it rests on a typed fact, not the report's words.
 A program with no waiting crewmate, one filed before this rule or one whose starter is no longer active or is back in the backlog, tells the first mate once (the `program-ended` wake, naming the result and the branch).
 

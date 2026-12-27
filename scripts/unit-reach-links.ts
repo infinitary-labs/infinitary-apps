@@ -544,6 +544,23 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
       "src/core/integrations/providers/signInEnded.test.ts",
     ],
   },
+  // Only the panels service imports its workspace watch, so the tests that start the service
+  // reach what the watch alone imports, folderWatch.ts, only through both.
+  {
+    owns: (path, root) => moduleImports(root, WORKSPACE_WATCH).has(path),
+    readers: [
+      "src/core/personal/panelRemoval.test.ts",
+      "src/core/personal/personalExtensions.lostEvent.test.ts",
+      "src/core/personal/personalExtensions.presses.test.ts",
+      "src/core/personal/personalExtensions.projectPanels.test.ts",
+      "src/core/personal/personalExtensions.startAsk.test.ts",
+      "src/core/personal/personalExtensions.stop.bounded.test.ts",
+      "src/core/personal/personalExtensions.test.ts",
+      "src/core/personal/personalExtensions.twoBuilds.test.ts",
+      "src/core/personal/personalExtensionsKeptFiles.test.ts",
+      "src/core/session/refusalSites.test.ts",
+    ],
+  },
   // DevicePairing keeps its records in owners behind its own methods, a hub
   // over TWO_HOP_IMPORTER_CAP, so the tests that drive a record through it
   // reach that record's owner only through it.
@@ -1567,6 +1584,20 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
     owns: (path) => path === "scripts/publish-downloads.ts" || path === "scripts/release-storage.mjs",
     readers: ["tests/release-workflows-handoff.test.ts"],
   },
+  // These two files were one, and both run the Linux recipe renderer in the checkout
+  // tests/helpers/publicationCheckout.ts lays out: the helper names the renderer and the
+  // files it reads, and the reach reads such paths only in a test's own text.
+  {
+    owns: (path) =>
+      path === "scripts/linux-recipes.ts" ||
+      path === "packaging/release-source.json" ||
+      path === "packaging/linux/aur/PKGBUILD.in" ||
+      path === "packaging/linux/nix/package.nix.in",
+    readers: [
+      "tests/release-workflows-fetch-back.test.ts",
+      "tests/release-workflows-handoff.test.ts",
+    ],
+  },
   // The secret task folder and ask status tests build the command process into one bundle and
   // forks it, so every file the bundle inlines is read at run time: a change that
   // pulled SQLite into the bundle failed merge batch #338 (INF-8265, repaired by INF-8390).
@@ -1686,6 +1717,7 @@ export const CONTRACT_DEPENDENCIES: ReadonlyArray<ContractDependency> = [
 const INTEGRATIONS_SERVICE = "src/core/integrations/service.ts";
 const MCP_BINDING = "src/core/integrations/providers/mcp/mcpIntegration.ts";
 const MCP_SIGN_INS = "src/core/integrations/providers/mcp/mcpSignIns.ts";
+const WORKSPACE_WATCH = "src/core/personal/workspaceWatch.ts";
 const ACTION_CATALOG = "src/shared/actions.ts";
 const PLACED_SESSION = "src/core/placed/placedSession.ts";
 const PI_STUB_RUNTIME = "tests/helpers/piStubRuntime.ts";

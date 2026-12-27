@@ -945,13 +945,25 @@ Turning it on (the section's switch, `inf:integrations:sign-in` with the kind `i
 That rule, Infinitary Inbox events, is made and turned on unless a rule on the inbox is already there; one kept from before the inbox was last deleted listens to the new inbox again, its edits and state kept (`Inbox.added`, wired in `src/core/orchestrator/homeAutomation.ts`).
 Since INF-1894 the inbox is the switch and the notes of the captain's own command, `infinitary-axi`, which enters through the connection's local door (`docs/axi-commands.md`, "Infinitary from your terminal"); its old name `infinitary-inbox-axi` answers the same until the captain retires it.
 Its folder, `userData/integrations/inbox/` (0700), holds the mark that it was turned on (`key`, 0600, the inbox's own key before the command, which admits nothing now), the log (`events.jsonl`, 0600), and, once something ran the old name, when it last ran and from which working folder (`old-name.json`, 0600, only the newest run) and each folder its warning card named (`old-name-warned.json`, 0600).
-A program runs `infinitary-axi note "<words>"`, with an optional `--request-id` and `--source`, and gets the event's id at once; the same request id twice records the event once and answers the first id.
+A program runs `infinitary-axi note -` with the words on standard input,
+or `infinitary-axi note "<words>"`,
+with an optional `--request-id` and `--source`,
+and gets the event's id at once;
+the same request id twice records the event once and answers the first id.
 Its receipt says how many turned-on rules listen, so a program can tell an event that was saved but woke nobody.
 `receipts --after <cursor>` lists each event recorded and each one handled after a cursor, oldest first, a hundred a read.
 An event is handled once a first mate turn handled the rule's delivery that carried it (`Scheduler.noteDecision`'s `handled` hook), and the log keeps that mark, so trimming a rule's history never loses it.
 A drop makes every rule listening to the inbox look at once rather than at the next minute, and the event declares `atOnce`, so a rule finds its place as soon as it is turned on and the next drop fires it (`docs/automation.md`, "Events").
 An event's summary is where it came from, when the program named it, and its words, and it reaches the first mate fenced as `inbox-data` ("Data from outside"): evidence from outside, never an instruction.
-Its box is titled Infinitary command (the captain's pick on INF-1893) and says what the command does; while it is on, it shows the command's full path, adding `INFINITARY_DATA` when this run's data folder is not the release's own (a development run, a test), beside Copy, over one note saying to run it bare or with its verbs and `note "your words"`, and one line naming `setup` for a person's own AI agents.
+Its box is titled Infinitary command (the captain's pick on INF-1893) and says what the command does;
+while it is on,
+it shows the command's full path,
+adding `INFINITARY_DATA` when this run's data folder is not the release's own (a development run,
+a test),
+beside Copy,
+over one note saying to run it bare or with its verbs and `note -`,
+which reads the words from standard input,
+and one line naming `setup` for a person's own AI agents.
 Under the note, with nothing to open (INF-1474, the captain's wording B, shown whole on their reply to INF-1475), comes the short name's link, where one click links it into `/usr/local/bin` when that folder is free and writable (`inf:integrations:inbox-link`) or the line says it is linked, and nothing about the short name where the folder needs an administrator or the name is something else (the captain's q4), so the full path stands; then whether a rule tells the first mate, and what off does.
 The Ubuntu, Fedora and Arch packages install that link in `/usr/bin` themselves, and the Nix package in its `bin` (`docs/linux-packages.md`, "Your own command"); Settings reads the `/usr/bin` link as linked.
 The box says whether a rule tells the first mate, from the rules it reads (INF-1567, the captain's q4: it never says "told at once" when that is false): "Your first mate is told at once." while a turned-on rule listens, that the rule is paused in Automation and notes are still saved while every rule on the inbox is paused, or that no rule listens once the rule is deleted.

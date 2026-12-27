@@ -404,12 +404,13 @@ export type DeliveryFacts =
     }
   | {
       /**
-       * A held batch's early run with its declared fix did not start once the
-       * fix's story was confirmed (docs/forge.md, "A held batch"): the combine
+       * A held batch's early run with its declared fix did not start though the
+       * fix's story is confirmed (docs/forge.md, "A held batch"): the combine
        * left nothing out, yet could not carry every held change with the fix as
-       * its own difference from the held version. Nothing was pushed, and the
-       * fix's own crewmate, and the batch's repair where that is another task,
-       * hear why once for each version and reason.
+       * its own difference from the held version, and nothing was pushed; or the
+       * start itself failed (`retry`). The fix's own crewmate, and the batch's
+       * repair where that is another task, hear why once for each version and
+       * reason, a failed start once for each version and held version.
        */
       kind: "batch-trial-not-started";
       /** The fix's confirmed version. */
@@ -417,6 +418,8 @@ export type DeliveryFacts =
       /** The batch's version that held. */
       held: string;
       reason: string;
+      /** The app failed rather than the versions: each later look at the batch tries it again. */
+      retry?: true;
       /** The batch's pull request as its host labels it, and its page. */
       change?: string;
       url?: string;
@@ -705,6 +708,9 @@ function renderBatchTrialNotStarted(
   const batch = facts.change ? ` ${facts.change}${facts.url ? ` (${facts.url})` : ""}` : "";
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   const whose = facts.fix ? `${facts.fix}'s declared fix` : "Your declared fix";
+  if (facts.retry)
+    // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
+    return `${whose} at ${facts.head} has no early run yet in its held batch${batch}: ${facts.reason}. The app tries again each time it looks at the batch, so confirm nothing again for this version. If the batch still has no run with the fix when you next read it, report that reason. An approval of ${facts.head} combines the fix with the held changes, as without an early run.`;
   // i18n-exempt: served to a crewmate, never shown to a person (docs/i18n.md, "What stays English")
   return `${whose} at ${facts.head} started no early run in its held batch${batch}: ${facts.reason}. Nothing was pushed, and the batch stays held at ${facts.held}, so no checks run with the fix before approval. An approval of ${facts.head} combines the fix with the held changes, as without an early run.`;
 }

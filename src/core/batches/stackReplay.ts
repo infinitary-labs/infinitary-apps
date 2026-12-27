@@ -58,54 +58,6 @@ export async function mergedTree(
   }
 }
 
-/**
- * `mergedTree` for each pair, in one git process (`merge-tree --stdin`, git 2.40): each answer is
- * the merge's tree, or null for a clash. Throws when git cannot merge every pair, such as an
- * unreadable commit or two versions with no shared history.
- */
-export async function mergedTrees(
-  repoDir: string,
-  pairs: readonly (readonly [ours: string, theirs: string])[],
-): Promise<(string | null)[]> {
-  if (!pairs.length) return [];
-  const output = await git(repoDir, ["merge-tree", "--stdin", "--name-only", "--no-messages"], {
-    input: pairs.map(([ours, theirs]) => `${ours} ${theirs}\n`).join(""),
-    trim: false,
-  });
-  // Each merge reads `status NUL tree NUL`, the clashing paths each ending in NUL, then one NUL.
-  const fields = output.split("\0");
-  let at = 0;
-  return pairs.map(() => {
-    const [status, tree] = [fields[at], fields[at + 1]];
-    at += 2;
-    while (at < fields.length && fields[at] !== "") at += 1;
-    at += 1;
-    if (at > fields.length || !tree || (status !== "0" && status !== "1"))
-      throw new Error(`git merge-tree --stdin answered ${pairs.length} merges unreadably`);
-    return status === "1" ? tree : null;
-  });
-}
-
-/**
- * `versionsClash` (`combine.ts`) for each pair of versions, each read from its own merge base, in one git
- * process. Undefined where only `versionsClash` can tell: a clash in a project whose batches
- * regenerate, which may lie in generated files alone, and every pair when git could not merge
- * them all, so a pair it cannot read fails its own read, which says why.
- */
-export async function versionsClashEach(
-  repoDir: string,
-  pairs: readonly (readonly [ours: string, theirs: string])[],
-  regenerates?: boolean,
-): Promise<(boolean | undefined)[]> {
-  const trees = await mergedTrees(repoDir, pairs).catch(() => undefined);
-  return pairs.map((_, i) => {
-    const tree = trees?.[i];
-    if (tree === undefined) return undefined;
-    if (tree !== null) return false;
-    return regenerates ? undefined : true;
-  });
-}
-
 /** `mergedTree`, where a clash is no refusal: git's own tree, its clash markers left in the clashing files. */
 export async function markedTree(repoDir: string, ours: string, theirs: string): Promise<string> {
   return (await markedMerge(repoDir, ours, theirs)).tree;

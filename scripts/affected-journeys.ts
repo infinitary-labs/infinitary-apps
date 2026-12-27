@@ -139,6 +139,7 @@ const HOST_CARD_PATHS = [
   "src/core/orchestrator/cardWriteAsks.ts",
   "src/core/orchestrator/crewmateCards.ts",
   "src/core/orchestrator/crewmateCardChecks.ts",
+  "src/core/orchestrator/crewmateCardMerges.ts",
   "src/renderer/src/design/cards/",
 ];
 export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly string[]; request?: true }[] = [
@@ -213,6 +214,14 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
   {
     paths: ["src/renderer/src/app/focusRecovery.ts", "src/renderer/src/plugins/frames/frameFocus.ts"],
     specs: ["frame-focus.spec.ts", "focus-recovery.spec.ts", "card-task-keys.spec.ts"],
+  },
+  {
+    paths: [
+      "src/renderer/src/plugins/frames/frameEntry.ts",
+      "src/renderer/src/plugins/frames/framePress.ts",
+    ],
+    specs: ["browser-door-focus.spec.ts"],
+    request: true,
   },
   {
     paths: ["src/core/devices/"],
@@ -323,7 +332,7 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
   {
     // These journeys' scenarios read the task rows the model's task tools
     // write and look up, through lookUpTask in tests/e2e/providerRequest.ts (INF-9174).
-    paths: ["src/core/pi/taskTools.ts", "src/core/tasks/taskQuery.ts"],
+    paths: ["src/core/pi/taskTools.ts", "src/core/pi/listPages.ts", "src/core/tasks/taskQuery.ts"],
     specs: ["sequences.spec.ts", "filed-task-model.spec.ts", "sequences-claude.spec.ts"],
     request: true,
   },

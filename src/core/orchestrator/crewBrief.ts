@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { AttachmentRef } from "@shared/attachments";
 import { alreadyAllowedWords } from "@shared/captainAllowances";
+import { cardPictureFiles } from "@shared/cardPictures";
 import type { TurnImage } from "@shared/cards";
 import { hasChangeRequests } from "@shared/forge";
 import { inheritedOverrideWords } from "@shared/holds";
@@ -9,6 +10,7 @@ import { NO_POLICY } from "@shared/managedPolicy";
 import { ridingAndMore } from "@shared/pictureSets";
 import { isHostAssessment } from "@shared/planCritique";
 import { deliveryForRecord, opensPullRequest } from "@shared/repos";
+import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { Rigor } from "@shared/rigor";
 import type { RunbookFacts } from "@shared/runbooks";
 import type { EffectiveTaskPolicies } from "@shared/taskPolicies";
@@ -33,7 +35,7 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { alreadyAllowed, inheritedOverride } from "../tasks/alreadyAllowed";
 import { sha256OfFile } from "../tasks/handoverFiles";
 import { TaskGraph } from "../tasks/taskGraph";
-import type { TaskService } from "../tasks/taskService";
+import { TaskService } from "../tasks/taskService";
 import { isAncestor, resolveCommit } from "../workspace/changeReading";
 import { checkedOutRefFor, keptRefFor } from "../workspace/workspaceService";
 import { decisionCardsBriefLine } from "./automaticChoice";
@@ -52,12 +54,14 @@ import {
   basisSectionParts,
   type CodeElsewhere,
   joinParts,
+  type LeftQuestionFacts,
   renderAnswerBasisSection,
   renderAnswerShapeSection,
   renderBranchFromCarriedLine,
   renderBranchFromLine,
   renderBuiltOnLine,
   renderFiledAtLine,
+  renderLeftQuestions,
   renderMergeFromLine,
   renderOperationShapeSection,
   renderPicturesSection,
@@ -70,6 +74,7 @@ import {
   withApprovalWords,
   withoutOriginReadLine,
 } from "./intentBrief";
+import { questionsAtRisk, questionsLostBy } from "./lostQuestions";
 import { lostComputer, SourceOutOfReach } from "./lostStarts";
 import {
   HANDOVER_UPDATE_REFUSAL,
@@ -629,7 +634,7 @@ export class CrewBrief {
             withWords === base ? facts : { ...facts, carried: undefined },
             "basis",
             builder,
-            !builder && !isHostAssessment(record?.shape),
+            !builder && (!isHostAssessment(record?.shape) || isReviewAdvice(record?.shape)),
           ),
         );
         base = withWords;
@@ -695,6 +700,8 @@ export class CrewBrief {
       }
       sections.push(basisSectionParts(facts, "replacement"));
     }
+    const left = await this.leftQuestions(taskId, record);
+    if (left) sections.push([left]);
     // A rule's notes: a file for a crewmate its run led to, words fenced as
     // data for an unsafe data reader, which can read no hand-over file.
     const notes = await this.host.ruleNotesSection?.(taskId);
@@ -910,6 +917,54 @@ export class CrewBrief {
     if (!sourceFile) throw new Error("The source card cannot be copied to that computer.");
     const remoteFile = await sourceFile(machine, taskId, `${name}.html`, file);
     return { ...facts, card: undefined, cardFile: remoteFile };
+  }
+
+  /**
+   * The questions the attempt a stronger model replaces left unanswered,
+   * each with its card saved for this crewmate. The brief can be written
+   * before that attempt's record closes, so its open cards count too.
+   */
+  private async leftQuestions(
+    taskId: string,
+    record: TaskRecord | undefined,
+  ): Promise<string | undefined> {
+    const from = record?.shape?.escalation?.from;
+    const { tasks } = this.options;
+    const previous = from ? tasks.resolve(from) : undefined;
+    if (!previous) return undefined;
+    const { cards } = this.host;
+    const questions = TaskService.isClosed(previous)
+      ? questionsLostBy(tasks, previous.id)
+      : questionsAtRisk(cards.asking, previous.id, tasks);
+    if (questions.length === 0) return undefined;
+    const left: LeftQuestionFacts[] = [];
+    for (const { cardId, title, choices } of questions) {
+      const card = cards.stored(cardId);
+      const words = card && cards.threads.servedCardWords(card, card.body);
+      const body = words ? cardPictureFiles(words, this.options.paths.crewmatesDir) : undefined;
+      const saved = body
+        ? await this.withCardFile(
+            taskId,
+            {
+              key: cardId,
+              title,
+              card: body.body,
+              pictures: body.pictures,
+              recordings: body.recordings,
+            },
+            "context",
+          )
+        : undefined;
+      left.push({
+        title,
+        choices,
+        ...(saved?.cardFile ? { cardFile: saved.cardFile } : {}),
+        ...(saved?.card ? { card: saved.card } : {}),
+        ...(saved?.pictures ? { pictures: saved.pictures } : {}),
+        ...(saved?.recordings ? { recordings: saved.recordings } : {}),
+      });
+    }
+    return renderLeftQuestions(previous.key || previous.id, left);
   }
 
   private codeElsewhere(source: TaskRecord): CodeElsewhere {

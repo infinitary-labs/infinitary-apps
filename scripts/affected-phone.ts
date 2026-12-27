@@ -29,6 +29,8 @@ const INPUTS = [
   "scripts/phone-leftovers.ts",
   // INF-5387 piece 1: the deadline of every command the gate runs.
   "scripts/phone-deadlines.ts",
+  // INF-19681: the line a part that passed too near its time limit fails at on a branch's request.
+  "scripts/near-limit.ts",
   // INF-6039's plan, part 1: the build a check's first job shares with its other jobs, and the gate's check of it.
   "scripts/phone-build.ts",
   // Outside issue #1308: the gate's check that every required @rpath load of the built app reaches a file in it.
@@ -79,6 +81,7 @@ const INPUTS = [
   "tests/helpers/phoneSentRows.ts",
   // The call part's stand-in voice and the live voice model its computer has picked.
   "tests/helpers/phoneCall.ts", "tests/helpers/liveVoiceHome.ts", "src/core/call/voiceStandIn.ts",
+  "tests/e2e/scenarios/callFinished.ts",
   // INF-2820 piece 2: the project-filter part's three projects.
   "tests/helpers/phoneProjectFilter.ts",
   // INF-7399: the new cards "N new" walks and the switch that refuses their sightings.
@@ -1117,6 +1120,33 @@ export function recordedBatchVersions(root: string, env: NodeJS.ProcessEnv = pro
 }
 
 /**
+ * The practice version whose ref the app has deleted that a branch is built on, from the commits of its own
+ * first-parent line under its newest, newest first, each as `<commit> <offset of its commit date>`; none when there is
+ * none or the record cannot be read.
+ */
+export type DeletedPracticeVersion = (line: readonly string[]) => string | undefined;
+
+/**
+ * INF-19357: the branch check's own reader of a deleted practice version, `.github/actions/change-base/other-branches.py
+ * --deleted-practice`, so the phone check measures a change stacked on a rebuild from the version that check measures
+ * it from. It reads `GITHUB_REPOSITORY`, `GITHUB_API_URL`, `BATCH_RUNS_TOKEN`, `OWN_BRANCH` and `DEFAULT_BRANCH` from
+ * `env`, ends its search within its own 20 seconds, and writes its `Branch runs unread` warning to this process's log.
+ */
+export function recordedDeletedPractice(root: string, env: NodeJS.ProcessEnv = process.env): DeletedPracticeVersion {
+  const reader = join(root, ".github/actions/change-base/other-branches.py");
+  return (line) => {
+    try {
+      const found = execFileSync("python3", ["-I", reader, "--deleted-practice"], {
+        input: line.join("\n"), encoding: "utf8", env, stdio: ["pipe", "pipe", "inherit"],
+      }).split(" ")[0]?.trim();
+      return found || undefined;
+    } catch {
+      return undefined;
+    }
+  };
+}
+
+/**
  * A branch rebuilt on an open batch's version, as a held batch's repair is, starts at the newest version of a batch
  * branch, `infinitary-batch/<id>`, or of a practice version, `refs/infinitary/practice/<id>`, the batch line told it
  * to rebuild on, that it holds and that holds its merge point with its base, as `.github/actions/change-base` finds it
@@ -1127,11 +1157,13 @@ export function recordedBatchVersions(root: string, env: NodeJS.ProcessEnv = pro
  * the branch's edits. Each of them ran its own phone check, and the batch runs none (docs/testing.md, "The phone check
  * on request"). A branch no batch version is under, or a clone whose batch branches cannot be read, keeps its base.
  * `listed` adds versions the place the project lives lists that this clone keeps no ref of, as `pnpm check:changed`
- * reads the practice versions there, since the fetch the batch line names leaves none behind.
+ * reads the practice versions there, since the fetch the batch line names leaves none behind. Built on no practice
+ * version a ref still names, it starts at the one `deleted` finds, as that step does once the app deleted the ref
+ * (INF-19357): the check of the rebuild below the branch, or of a change between, named it while the ref stood.
  */
 export function batchBase(
   base: string, head: string, git: (args: string[]) => string, earlier?: EarlierBatchVersions,
-  listed: readonly string[] = [],
+  listed: readonly string[] = [], deleted?: DeletedPracticeVersion,
 ): { base: string; batch?: string } {
   let refs: string[];
   let left: string;
@@ -1141,10 +1173,12 @@ export function batchBase(
   } catch {
     return { base };
   }
+  const practice: string[] = [];
   try {
-    refs.push(...git(["for-each-ref", "--format=%(objectname)", "refs/infinitary/practice/"]).split("\n").filter(Boolean));
+    practice.push(...git(["for-each-ref", "--format=%(objectname)", "refs/infinitary/practice/"]).split("\n").filter(Boolean));
   } catch { /* A clone that cannot list practice versions reads batch branches alone. */ }
-  refs.push(...listed);
+  practice.push(...listed);
+  refs.push(...practice);
   const holds = (older: string, newer: string) => {
     try { git(["merge-base", "--is-ancestor", older, newer]); return true; } catch { return false; }
   };
@@ -1162,6 +1196,15 @@ export function batchBase(
         if (version !== from && line.includes(version) && holds(from, version)) from = version;
       }
     } catch { /* Unread, the branch keeps its base, so its whole change counts. */ }
+  }
+  if (deleted && !practice.includes(from)) {
+    try {
+      // HEAD is never asked about, as in the branch check: whichever branch pushed it, it is this branch's own version.
+      const line = git(["log", "--first-parent", "--date=format:%z", "--format=%H %cd", `${from}..${head}`])
+        .split("\n").filter(Boolean).slice(1);
+      const version = line.length ? deleted(line) : undefined;
+      if (version && version !== from && holds(from, version)) from = version;
+    } catch { /* Unread, the branch keeps the base found so far. */ }
   }
   return from === left ? { base } : { base: from, batch: from };
 }
@@ -1494,7 +1537,8 @@ function main(): void {
   const merged = requestBase(readable.base, values.head, git);
   if (merged.ignored) console.error(`Phone base ${values.base} is behind this branch's merge point with main; comparing with ${merged.base} instead.`);
   const earlier = recordedBatchVersions(root);
-  const onBatch = batchBase(merged.base, values.head, git, earlier);
+  const deleted = recordedDeletedPractice(root);
+  const onBatch = batchBase(merged.base, values.head, git, earlier, [], deleted);
   const base = { base: onBatch.base, ignored: merged.ignored };
   if (onBatch.batch) console.error(`This branch is built on the batch or practice version ${onBatch.batch}; comparing with it.`);
   // Chooses the parts the change reaches, comparing only the change's own edits since `sinceCommit` when it names one;
@@ -1510,7 +1554,7 @@ function main(): void {
     let since: { commit: string; batch?: string } & ReturnType<typeof editsSince> | undefined;
     if (sinceCommit && paths) {
       try {
-        const last = batchBase(requestBase(readable.base, sinceCommit, git).base, sinceCommit, git, earlier);
+        const last = batchBase(requestBase(readable.base, sinceCommit, git).base, sinceCommit, git, earlier, [], deleted);
         if (last.batch) console.error(`The earlier version ${sinceCommit} was built on the batch version ${last.batch}; reading its edit from it.`);
         const version = (from: string, head: string) => ({ point: git(["merge-base", from, head]).trim(), head });
         since = { commit: sinceCommit, ...(last.batch ? { batch: last.batch } : {}),
@@ -1661,7 +1705,7 @@ function main(): void {
   // A request that stops at its first failed pass stops its other jobs too.
   console.log(`stop_early=${requestStopsEarly(selection)}`);
   console.log(`small=${smallPhoneCheck(jobs)}`);
-  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ...(since.batch ? { sinceBatch: since.batch } : {}), ownEdits: since.files } : {}), ...(failed ? { failed: { commit: failed.commit, reachedSince: failed.reached, kept: failed.kept.map(phonePassName) } } : {}), inputs: decision.reasons, ...(quiet.length ? { commentOnly: quiet } : {}), ...(packageOnly ? { packageTests } : {}), parts: placement, coverage: kept, iphoneOnly, screens, repeats, ...(waiting.length ? { waiting } : {}) }, null, 2)}\n`);
+  if (values.placement) writeFileSync(values.placement, `${JSON.stringify({ run, base: base.base, ...(base.ignored ? { ignoredBase: base.ignored } : {}), ...(onBatch.batch ? { batch: onBatch.batch } : {}), ...(since ? { since: since.commit, ...(since.batch ? { sinceBatch: since.batch } : {}), ownEdits: since.files } : {}), ...(failed ? { failed: { commit: failed.commit, reachedSince: failed.reached, kept: failed.kept.map(phonePassName) } } : {}), inputs: decision.reasons, ...(quiet.length ? { commentOnly: quiet } : {}), ...(packageOnly ? { packageTests } : {}), parts: placement, coverage: kept, iphoneOnly, screens, repeats, ...(waiting.length ? { waiting } : {}), jobs }, null, 2)}\n`);
   const row = (each: Placement) =>
     `- ${each.kept ? "Runs" : "Left"}: ${each.part}, distance ${each.distance}, ${each.minutes === undefined ? "no time" : `${each.minutes.toFixed(1)} minutes`}: ${each.reason}; ${each.why}`;
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY,

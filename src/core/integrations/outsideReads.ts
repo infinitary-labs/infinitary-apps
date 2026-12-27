@@ -99,7 +99,8 @@ export class OutsideReads {
   }
 
   /**
-   * A pass could not finish this conversation (it was working): the next
+   * A pass could not finish this conversation (it was working), or settled it
+   * without files that came since (`SavedOutsideData.readAgain`): the next
    * sweep looks at every file of it, whatever their age, and opens those the
    * pass did not already find clear (`ClearedFiles`).
    */

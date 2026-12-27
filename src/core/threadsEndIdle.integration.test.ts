@@ -20,16 +20,17 @@ async function endedOnItsOwn(ran: ReturnType<typeof runAlone>) {
 }
 
 /**
- * The record's thread and the freeze tally, like the storage threads, each
- * hold their process exactly while one of their asks is unanswered. Checked
- * at every step of every order of up to two asks and their answers, each
- * kind of ask in each place. Both threads answer in the order asked, so B
- * is never answered before A. Node lists a worker's hold as one more
- * "MessagePort" among the process's active resources. Each case awaits its
- * closed thread's exit before the next starts, so the count it starts from
- * is its own. The script's interval holds the process between steps, so a
- * thread that lets go early shows as a wrong step, not as a process that
- * ended mid-check.
+ * The record's thread, the freeze tally and the programs' thread, like the
+ * storage threads, each hold their process exactly while one of their asks is
+ * unanswered. Checked at every step of every order of up to two asks and
+ * their answers, each kind of ask in each place. The first two answer in the
+ * order asked, so B is never answered before A. The programs' thread answers
+ * each program as it ends, and B's step there waits for B alone. Node lists a
+ * worker's hold as one more "MessagePort" among the process's active
+ * resources. Each case awaits its closed thread's exit before the next
+ * starts, so the count it starts from is its own. The script's interval holds
+ * the process between steps, so a thread that lets go early shows as a wrong
+ * step, not as a process that ended mid-check.
  */
 function everyOrderOfTwoAsks(kinds: string[], start: string, ask: string, close: string) {
   return `const { subscribe } = await import("node:diagnostics_channel");
@@ -218,6 +219,24 @@ describe("a worker thread's hold on its process, in every order of up to two ask
     await endedOnItsOwn(ran);
     // No asks, then each kind for A alone, then each pair of kinds in each of the two orders.
     expect(JSON.parse(ran.output)).toEqual({ cases: 1 + 3 + 3 * 3 + 3 * 3, wrong: [] });
+  });
+
+  // INF-19722: git runs on the programs' thread, and a command that ends by
+  // itself, such as the helper's, must neither wait on an idle one nor end
+  // while a git it asked for still runs.
+  it("is kept by the programs' thread exactly while a program is unanswered", async () => {
+    const ran = runAlone(
+      "src/core/programThread.ts",
+      everyOrderOfTwoAsks(
+        ["reads to its end", "fails to start"],
+        "new thread.ProgramThread(() => {})",
+        `subject.start({ file: kind === "fails to start" ? "infinitary-no-such-program" : "/bin/sh", args: ["-c", "exit 0"], env: process.env, maxBuffer: 1024 }).ended`,
+        "worker.terminate()",
+      ),
+    );
+    await endedOnItsOwn(ran);
+    // No asks, then each kind for A alone, then each pair of kinds in each of the two orders.
+    expect(JSON.parse(ran.output)).toEqual({ cases: 1 + 2 + 2 * 2 + 2 * 2, wrong: [] });
   });
 
   it("is kept by the freeze tally exactly while an ask for earlier versions is unanswered", async () => {

@@ -33,6 +33,13 @@ Không có gì khác từ dự án của bạn đi kèm.
 Tắt **Tạo hình ảnh** trong Cài đặt → **Trí tuệ** thì không có gì được gửi đi.
 Xem [Tạo hình ảnh](/vi/subscriptions-and-quota/#image-generation).
 
+## Video thủy thủ đoàn tạo ra {#videos-your-crew-makes}
+
+Khi một thủy thủ tạo video, câu lệnh của nó và hình ảnh bắt đầu nó chỉ định, nếu có, được gửi tới xAI qua gói đăng ký Grok của bạn, và video được gửi về.
+Không có gì khác từ dự án của bạn đi kèm.
+Tắt **Tạo video** trong Cài đặt → **Trí tuệ** thì không có gì được gửi đi.
+Xem [Tạo video](/vi/subscriptions-and-quota/#video-generation).
+
 ## Dự án của bạn đến nơi lưu trữ dự án {#your-projects-go-where-they-live}
 
 Thủy thủ làm việc trong một bản sao làm việc của dự án trên máy tính của bạn.
@@ -46,6 +53,9 @@ Khi thủy thủ chuẩn bị bản sao làm việc hoặc làm tác vụ, thủ
 Các máy tính và điện thoại bạn thêm sẽ liên lạc với máy tính nơi thuyền phó của bạn ở.
 Cài đặt → **Thiết bị** cho biết cách chúng tìm thấy máy đó.
 **Qua internet** hiển thị “Không bao giờ. Infinitary không mở máy tính này ra internet.”
+
+Khi bạn bật thông báo trong một trình duyệt đã ghép nối, máy tính của bạn gửi tiêu đề và những từ đầu của mỗi thẻ mới đến dịch vụ thông báo đẩy của chính trình duyệt đó, do Google, Mozilla, Microsoft hoặc Apple vận hành.
+Chúng được mã hóa đầu cuối, nên chỉ trình duyệt đó đọc được: dịch vụ biết có một thông báo đã đến, nhưng không bao giờ biết nội dung.
 
 Thông tin đăng nhập bạn nhập cho một máy tính khác được gửi đến máy tính đó một lần.
 Máy tính nơi thuyền phó của bạn ở không giữ bản sao nào.

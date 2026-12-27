@@ -29,6 +29,7 @@ import { runbookSkillFilesSchema, servedRunbookSchema } from "./runbooks";
 import { outsideDueSchema } from "./savedOutsideData";
 import { sourceIdentitySchema } from "./selfSource";
 import { inputReadEventSchema, SESSION_IMAGES_MAX } from "./sessionOrders";
+import { skippedProjectFileSchema } from "./skippedProjectFiles";
 import { placedCompactionSchema } from "./summaryPoint";
 import {
   heldSignInSchema,
@@ -68,6 +69,8 @@ export {
 export { CHECKED_FILES_MAX_PER_ORDER } from "./workCopyOrders";
 export { placedSecretsSchema } from "./workSecrets";
 export { HANDOVER_FILE_NAME, type HandoverFile, handoverFileSchema } from "./workTools";
+
+import { videoGenerationChoiceSchema } from "./videoGeneration";
 
 /**
  * A crewmate's conversation held on a computer that runs work (piece 8,
@@ -231,6 +234,8 @@ export const placedStateSchema = z.object({
   accountId: z.string().min(1).max(256).optional(),
   /** The home's personal set it read as it opened (`inf:session:personal`); absent when none. */
   personal: personalVersionSchema.optional(),
+  /** What the conversation opened without of the working copy's own files (`project-files-skipped.md`). */
+  skippedProjectFiles: z.array(skippedProjectFileSchema).optional(),
 });
 export type PlacedState = z.infer<typeof placedStateSchema>;
 
@@ -641,6 +646,26 @@ export const workRequests = {
     response: doneSchema,
   },
   /**
+   * The home's Video generation switch and model, asked before each
+   * `generate_video` request the computer sends beside the crewmate
+   * (`video-generation.md`).
+   */
+  "inf:work:video-choice": {
+    effect: "read",
+    request: asked({}),
+    response: videoGenerationChoiceSchema.required(),
+  },
+  /** What a video the computer made beside the crewmate cost, booked at the home as a picture's is. */
+  "inf:work:video-usage": {
+    effect: "change",
+    request: asked({
+      accountId: z.string().min(1).max(256),
+      model: modelRefSchema,
+      usage: usageSchema,
+    }),
+    response: doneSchema,
+  },
+  /**
    * One crewmate call the computer's runtime cannot pass on its own under a
    * mode other than Full access, asked before it runs (`action-gate.md`):
    * the home decides it with the captain's yes and its reviewer, uses up a
@@ -915,7 +940,12 @@ export const workRequests = {
     request: z.tuple([
       z.object({
         task: placedTaskIdSchema,
-        frame: taskBrowserFrameSchema.omit({ taskId: true }),
+        frame: taskBrowserFrameSchema.omit({ taskId: true, sharp: true }).extend({
+          /** The same picture at two pixels per point, once the page rested. */
+          still: taskBrowserFrameSchema.shape.data.optional(),
+        }),
+        /** For the views that watch with options (`paced-browser-pictures`), never the others. */
+        paced: z.literal(true).optional(),
       }),
     ]),
     response: doneSchema,

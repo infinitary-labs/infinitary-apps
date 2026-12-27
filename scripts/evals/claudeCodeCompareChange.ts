@@ -12,6 +12,7 @@ import {
   seededDraws,
   trialMetrics,
 } from "./claudeCodeCompareScore.ts";
+import { changeReadings, type NoisePerScore, repeatNoise, type Readings, scoredNoise, smallestShown } from "./claudeCodeCompareReadings.ts";
 
 export type SeatName = "firstmate" | "infinitary" | "plain";
 /** The part of the round a manifest's or a score's `only` keeps; a field left out keeps everything. */
@@ -161,13 +162,13 @@ const partOf = (trials: ComparisonTrial[], part: Part) => trials.flatMap((trial)
 type Repeats = ComparisonTrial[];
 const SPREAD_RESAMPLES = 4000;
 /**
- * Where the score of an unchanged version lands 95 times in 100, given how many runs of each task stand
+ * What an unchanged version would score by medians, sorted, given how many runs of each task stand
  * on either side. Each draw takes that many run-to-run differences from every repeated task, then scores
  * them as a change is scored: medians first, their geometric mean after. A task's own few runs can agree
  * by luck, so all repeated tasks lend their differences. A run that never finished its part is left out,
  * since how early it ended is no measure of the work.
  */
-export function unchangedSpread(repeated: Repeats[], sizes: { after: number; before: number }[]) {
+function unchangedScores(repeated: Repeats[], sizes: { after: number; before: number }[]) {
   const finished = repeated.map((runs) => runs.filter(({ ending }) => ending === "complete").map((run) => trialMetrics(run)));
   return each((key) => {
     const differences = finished.flatMap((runs) => {
@@ -182,18 +183,55 @@ export function unchangedSpread(repeated: Repeats[], sizes: { after: number; bef
       const drawn = Array.from({ length: runs }, () => differences[Math.floor(draw() * differences.length)]!).sort((a, b) => a - b);
       return (drawn[Math.floor((runs - 1) / 2)]! + drawn[Math.floor(runs / 2)]!) / 2;
     };
-    const scores = Array.from({ length: SPREAD_RESAMPLES }, () =>
-      Math.exp(sizes.reduce((sum, { after, before }) => sum + middle(after) - middle(before), 0) / sizes.length)).sort((a, b) => a - b);
-    return { low: percentile(scores, 0.025), high: percentile(scores, 0.975), runs: differences.length };
+    return { runs: differences.length, scores: Array.from({ length: SPREAD_RESAMPLES }, () =>
+      Math.exp(sizes.reduce((sum, { after, before }) => sum + middle(after) - middle(before), 0) / sizes.length)).sort((a, b) => a - b) };
   });
+}
+/** Where an unchanged version's medians score 95 times in 100. */
+export function unchangedSpread(repeated: Repeats[], sizes: { after: number; before: number }[]) {
+  const drawn = unchangedScores(repeated, sizes);
+  return each((key) => drawn[key] && { low: percentile(drawn[key].scores, 0.025), high: percentile(drawn[key].scores, 0.975), runs: drawn[key].runs });
 }
 const repeatsOf = (trials: ComparisonTrial[], part: Part): Repeats[] => [...groupBy(partOf(trials, part), ({ task }) => task).values()];
 
+const plannedPart = (seats: SeatName[]): Part => (seats.length > 1 ? "whole" : seats[0] === "firstmate" ? "firstmate" : "builder");
+const evenSizes = (tasks: number, repeats: number) => Array.from({ length: tasks }, () => ({ after: repeats, before: repeats }));
+const recordedInfinitary = (round: RecordedRound | undefined) => round ? recordedTrials(round).filter(({ side }) => side === "infinitary") : [];
+
 /** How far apart two unchanged versions would score with these runs of each, read from the recorded round. */
 export function plannedSpread(seats: SeatName[], tasks: number, repeats: number, round = recordedRound()) {
-  const part: Part = seats.length > 1 ? "whole" : seats[0] === "firstmate" ? "firstmate" : "builder";
-  return unchangedSpread(repeatsOf(round ? recordedTrials(round).filter(({ side }) => side === "infinitary") : [], part),
-    Array.from({ length: tasks }, () => ({ after: repeats, before: repeats })));
+  return unchangedSpread(repeatsOf(recordedInfinitary(round), plannedPart(seats)), evenSizes(tasks, repeats));
+}
+
+/**
+ * The smallest real drop each score shows 8 times in 10 with these runs. The medians' limit comes from
+ * the recorded round, as their spread does. The others' comes from `earlier`, a kept score of a
+ * comparison, or else from the recorded runs of these tasks alone, since larger tasks vary differently.
+ */
+export function plannedLimits(seats: SeatName[], tasks: string[], repeats: number, earlier?: Pick<ChangeScore, "parts">, round = recordedRound()) {
+  const part = plannedPart(seats);
+  const recorded = recordedInfinitary(round);
+  const scored = earlier?.parts[part];
+  if (earlier && !scored) throw new Error(`The earlier score did not compare the ${part} part`);
+  const runs: NoisePerScore = scored ? scoredNoise(scored) : repeatNoise(partOf(recorded.filter(({ task }) => tasks.includes(task)), part));
+  const unchanged = unchangedScores(repeatsOf(recorded, part), evenSizes(tasks.length, repeats));
+  return {
+    // A drop moves every score down by its size, and it shows once the score falls below the spread.
+    medians: each((key) => unchanged[key] && 1 - percentile(unchanged[key].scores, 0.025) / percentile(unchanged[key].scores, 0.8)),
+    ...smallestShown(runs, tasks.length, repeats),
+  };
+}
+
+/** `plannedLimits` in words, one line for each measure. */
+export function limitLines({ medians, averages, atSameSteps, handOverSteps }: ReturnType<typeof plannedLimits>): string[] {
+  const percent = (value: number | null) => (value === null ? "unknown" : `${Math.round(value * 100)}%`);
+  const line = (name: string, key: "inputTokens" | "weightedTokens" | "wallMs") =>
+    `${name}: medians ${percent(medians[key])}, averages ${percent(averages[key])}, at the same steps ${percent(atSameSteps[key])}`;
+  return [
+    `steps: medians ${percent(medians.calls)}, averages ${percent(averages.calls)}`,
+    line("input tokens", "inputTokens"), line("weighted tokens", "weightedTokens"), line("time", "wallMs"),
+    `hand-over steps: ${handOverSteps === null ? "unknown" : `${handOverSteps.toFixed(1)} a run`}`,
+  ];
 }
 
 /**
@@ -201,7 +239,9 @@ export function plannedSpread(seats: SeatName[], tasks: number, repeats: number,
  * trial) against the version before, per-task medians first and their geometric mean after, with the
  * spread an unchanged version would score within beside it. The version before is `before` when it ran, or else the recorded
  * round. Tokens come from the provider's own count, so they compare across computers; time compares only
- * between runs of one computer.
+ * between runs of one computer. Beside the medians stand averages, steps, tokens and time at the same
+ * number of steps, and hand-over steps, each with the range these runs' own repeats allow
+ * (`changeReadings`).
  */
 export function scoreChange(after: ComparisonTrial[], run: Round, before: ComparisonTrial[] = [], round: RecordedRound | undefined = recordedRound()) {
   const infinitary = (trials: ComparisonTrial[]) => trials.filter(({ side }) => side === "infinitary");
@@ -247,16 +287,24 @@ export function scoreChange(after: ComparisonTrial[], run: Round, before: Compar
     const repeated = [...repeatsOf(before.length ? reference : [], part), ...repeatsOf(everyRecorded, part)];
     const spread = unchangedSpread(repeated, tasks.map((task) => ({ after: now.get(task)!.length, before: was.get(task)!.length })));
     const change = each((key) => geometricMean(perTask.map(({ ratio }) => ratio[key])));
+    const [nowRuns, wasRuns] = [now, was].map((runs) => tasks.flatMap((task) => runs.get(task)!)) as [ComparisonTrial[], ComparisonTrial[]];
+    const readings: Readings = changeReadings(nowRuns, wasRuns, timed);
+    const cut = both.filter(({ ending }) => ending !== "complete").map(({ task, repeat }) => `${task} repeat ${repeat}`);
+    if (cut.length) notes.push(`${part}: ${cut.join(", ")} did not finish, so only the medians count them.`);
+    if (!readings.handOverSteps) notes.push(`${part}: some of these runs keep no shell lines, so their hand-over steps are not compared.`);
+    if (readings.averages.calls && !readings.averages.calls.noise) notes.push(`${part}: a range needs two finished runs of a task by one version, so these readings have none.`);
     if (!timed) notes.push(`${part}: these runs and the version before ran on different computers, so their times are not compared.`);
     return [[part, { tasks: tasks.length, change, spread,
       beyondSpread: each((key) => change[key] === null || !spread[key] ? null : change[key] < spread[key].low || change[key] > spread[key].high),
-      perTask }] as const];
+      ...readings, perTask }] as const];
   }));
 
   return { reference: before.length ? "the version before" : "the recorded runs", parts,
     againstPlain: plain.length ? againstPlain(changed, reference, past, plain) : null,
     leftOut: left.map(({ task, repeat, ending }) => ({ task, repeat, why: ending === "stopped" ? "stopped by the round's input limit" : "interrupted" })), notes };
 }
+
+export type ChangeScore = ReturnType<typeof scoreChange>;
 
 /**
  * The whole Infinitary trial over plain Claude Code, after the change and before it. Where the change ran

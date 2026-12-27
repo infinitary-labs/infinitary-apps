@@ -115,18 +115,18 @@ struct PhoneShareSheet: View {
             ForEach(preview.details) { detail in
                 HStack(spacing: PhoneTheme.space3) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(PhoneCardLinks.kindWords(detail.kind)) · \(PhoneMessages.cardShareDetailCount(count: detail.count))")
+                        Text("\(PhoneCardLinks.kindWords(detail)) · \(PhoneMessages.cardShareDetailCount(count: detail.count))")
                             .font(PhoneFont.caption).foregroundStyle(PhoneTheme.secondary)
-                        Text(detail.kind == "key" ? PhoneMessages.cardShareKeyNeverShown() : detail.text ?? "")
+                        Text(detail.text ?? PhoneMessages.cardShareKeyNeverShown())
                             .font(PhoneFont.mono).foregroundStyle(PhoneTheme.text).fixedSize(horizontal: false, vertical: true)
                             .accessibilityIdentifier("share-detail")
                     }
                     Spacer(minLength: 0)
-                    if detail.kind != "key" {
+                    if let words = detail.text {
                         Toggle(isOn: Binding(get: { detail.shown }, set: { on in
                             change { $0.show = on ? $0.show + [detail.id] : $0.show.filter { $0 != detail.id } }
-                        })) { Text(PhoneMessages.cardShareDetailShow(text: detail.text ?? "")) }
-                            .labelsHidden().accessibilityLabel(PhoneMessages.cardShareDetailShow(text: detail.text ?? ""))
+                        })) { Text(PhoneMessages.cardShareDetailShow(text: words)) }
+                            .labelsHidden().accessibilityLabel(PhoneMessages.cardShareDetailShow(text: words))
                     }
                 }
             }

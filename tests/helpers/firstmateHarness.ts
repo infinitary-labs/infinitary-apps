@@ -336,6 +336,7 @@ export function setup(
     quotaLine?: () => string;
     quotaState?: ConstructorParameters<typeof FirstmateAgent>[0]["quotaState"];
     supervisionLog?: ConstructorParameters<typeof FirstmateAgent>[0]["supervisionLog"];
+    letRowsWait?: ConstructorParameters<typeof FirstmateAgent>[0]["letRowsWait"];
     slotsOf?: (ref: { provider: string; id: string }) => Slot[];
     listedModels?: () => { provider: string; id: string }[];
     offeredModels?: ConstructorParameters<typeof FirstmateAgent>[0]["offeredModels"];
@@ -518,6 +519,7 @@ export function setup(
       quotaLine: options.quotaLine ?? (() => "codex 62% weekly on_pace"),
       ...(options.quotaState ? { quotaState: options.quotaState } : {}),
       ...(options.supervisionLog ? { supervisionLog: options.supervisionLog } : {}),
+      ...(options.letRowsWait ? { letRowsWait: options.letRowsWait } : {}),
       repos,
       supervisor,
       tasks,

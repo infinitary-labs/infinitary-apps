@@ -99,9 +99,9 @@ export type MockClaudeTurns = (
    * person's Claude login does - it reads the plan-window headers a reply
    * carries and pushes its rate-limit readings, which an API key never
    * sees. Either one only ever reaches `baseUrl` or `proxy`. With `settings` the
-   * client is handed neither a credential nor `baseUrl`: the session's own
-   * settings name the token command and the address, the way Claude Code
-   * set up by an organization or in a person's settings file signs in.
+   * box adds neither a credential nor `baseUrl`: the client keeps the token
+   * command and the address its session handed it, the way Claude Code set up
+   * by an organization or in a person's settings file signs in.
    */
   credential?: "api-key" | "subscription" | "settings";
   /** The client's own retries of a failed request; its default when absent. */
@@ -219,6 +219,7 @@ export function writeMockClaudeClient(dir: string, options: MockClaudeClientOpti
       : options.turns.credential === "settings"
         ? {}
         : { ANTHROPIC_BASE_URL: options.turns.baseUrl },
+    keepsAddress: options.turns.credential === "settings",
     retries:
       options.turns.maxRetries === undefined
         ? {}
@@ -301,7 +302,7 @@ if (turns !== null && runsTurns) {
   for (const name of ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_OAUTH_REFRESH_TOKEN"]) {
     delete env[name];
   }
-  delete env.ANTHROPIC_BASE_URL;
+  if (!turns.keepsAddress) delete env.ANTHROPIC_BASE_URL;
   Object.assign(env, turns.credential, turns.address, turns.retries, {
     CLAUDE_CONFIG_DIR: configDir,
     TMPDIR: tmp,
@@ -491,7 +492,7 @@ if [ "$input" = 1 ] && [ "$turn" = 1 ]; then
   mkdir -p "$CLAUDE_CONFIG_DIR" "$TMPDIR" || exit 2
   chmod 700 "$CLAUDE_CONFIG_DIR" || exit 2
   unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CODE_OAUTH_REFRESH_TOKEN
-  unset ANTHROPIC_BASE_URL
+  if [ "$mock_credential" != settings ]; then unset ANTHROPIC_BASE_URL; fi
   if [ "$mock_credential" = subscription ]; then
     export CLAUDE_CODE_OAUTH_TOKEN=${shellLiteral(MOCK_CLAUDE_OAUTH_TOKEN)}
   elif [ "$mock_credential" != settings ]; then

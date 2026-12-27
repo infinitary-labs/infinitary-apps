@@ -24,13 +24,14 @@ class PhoneSwipeToDecideTest {
 
     private fun action(
         id: String, label: String, default: Boolean = false, declines: Boolean = false, danger: Boolean = false,
-        variant: String? = null, effect: Map<String, Any>? = null, critique: Boolean = false, confirmDiscard: Boolean = false,
+        variant: String? = null, effect: Map<String, Any>? = null, critique: Boolean = false, advise: Boolean = false, confirmDiscard: Boolean = false,
     ): JsonElement = json(buildMap {
         put("id", id); put("label", label)
         if (default) put("default", true)
         if (declines) put("declines", true)
         if (danger) put("danger", true)
         if (critique) put("critique", true)
+        if (advise) put("advise", true)
         if (confirmDiscard) put("confirmDiscard", true)
         variant?.let { put("variant", it) }
         effect?.let { put("effect", it) }
@@ -123,6 +124,21 @@ class PhoneSwipeToDecideTest {
         assertEquals(PhoneSwipeTapDirection.Downward, PhoneSwipeDecision.tapDirection(critique, plan))
         val lone = card(actions = listOf(abandon, critique, approve))
         assertEquals(PhoneSwipeOutcome.PressAction(abandon), PhoneSwipeDecision.resolve(lone, other, PhoneSwipeCardState(showsBack = true)))
+    }
+
+    /**
+     * The ask, an "advise" button on review finding cards "somewhat similar to critique": Advise sits just before the
+     * finding's default, a tap flies the card down, and no throw presses or lists it.
+     */
+    @Test fun adviseIsNeverThrownAndItsTapFliesTheCardDown() {
+        val leave = action("leave", "Leave it")
+        val advise = action("advise", "Advise", advise = true)
+        val fix = action("fix", "Fix it", default = true)
+        val finding = card(actions = listOf(leave, advise, fix))
+        assertEquals(listOf("leave", "advise", "fix"), PhoneSwipeDecision.footerOrder(finding).map { it["id"].text })
+        assertEquals(PhoneSwipeTapDirection.Downward, PhoneSwipeDecision.tapDirection(advise, finding))
+        assertEquals(PhoneSwipeOutcome.PressAction(fix), PhoneSwipeDecision.resolve(finding, main, PhoneSwipeCardState()))
+        assertEquals(PhoneSwipeOutcome.PressAction(leave), PhoneSwipeDecision.resolve(finding, other, PhoneSwipeCardState(showsBack = true)))
     }
 
     @Test fun aNotePressesItsButtonOneWayAndGoesAsideTheOther() {

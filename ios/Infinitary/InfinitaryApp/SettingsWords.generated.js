@@ -5,6 +5,35 @@ var PhoneSettingsWords = (function(exports) {
   function isPseudoLanguage(tag) {
     return PSEUDO_LANGUAGES.includes(tag);
   }
+  const RIGHT_TO_LEFT_SCRIPTS = /* @__PURE__ */ new Set([
+    "Arab",
+    "Hebr",
+    "Thaa",
+    "Syrc",
+    "Nkoo",
+    "Adlm",
+    "Rohg",
+    "Mand",
+    "Samr"
+  ]);
+  function textDirection(tag) {
+    const script = likelySubtags(tag)?.script;
+    return script && RIGHT_TO_LEFT_SCRIPTS.has(script) ? "rtl" : "ltr";
+  }
+  function likelySubtags(tag) {
+    try {
+      const named = new Intl.Locale(tag);
+      const likely = named.maximize();
+      return {
+        language: likely.language,
+        script: likely.script,
+        region: likely.region,
+        namedRegion: named.region
+      };
+    } catch {
+      return void 0;
+    }
+  }
   function languageFormatTag(tag) {
     if (tag === SOURCE_LANGUAGE) return "en-US";
     if (isPseudoLanguage(tag)) return tag.slice(0, 2);
@@ -88,6 +117,15 @@ var PhoneSettingsWords = (function(exports) {
   function ledRightToLeft(line) {
     const turned = !opensRightToLeft(line) && lettersOf(line).some((letter) => RIGHT_TO_LEFT_LETTER.test(letter));
     return turned ? `‏${line}` : line;
+  }
+  function setApart(words) {
+    const letters = lettersOf(words);
+    const bare = letters.length ? letters.every((letter) => RIGHT_TO_LEFT_LETTER.test(letter)) : /^(\d|$)/.test(words);
+    return bare ? words : `⁨${words}⁩`;
+  }
+  function joinedRow(parts) {
+    const turns = textDirection(currentLanguage()) === "rtl" && parts.some((part) => lettersOf(part).some((letter) => RIGHT_TO_LEFT_LETTER.test(letter)));
+    return turns ? `‏${parts.map(setApart).join(" · ")}` : parts.join(" · ");
   }
   function accountsAntigravityLinkFaq() {
     switch (currentLanguage()) {
@@ -2316,6 +2354,41 @@ var PhoneSettingsWords = (function(exports) {
         return `‮Running as ‬${user}`;
     }
     return `Running as ${user}`;
+  }
+  function placeThisComputer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `هذا الحاسوب`;
+      case "cs":
+        return `tento počítač`;
+      case "de":
+        return `diesem Computer`;
+      case "es":
+        return `esta computadora`;
+      case "fr":
+        return `cet ordinateur`;
+      case "ja":
+        return `このコンピューター`;
+      case "ko":
+        return `이 컴퓨터`;
+      case "pl":
+        return `ten komputer`;
+      case "pt-BR":
+        return `este computador`;
+      case "ru":
+        return `этот компьютер`;
+      case "vi":
+        return `máy tính này`;
+      case "zh-Hans":
+        return `这台电脑`;
+      case "zh-Hant":
+        return `這台電腦`;
+      case "en-XA":
+        return `[ţĥîš çöɱþûţéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮this computer‬`;
+    }
+    return `this computer`;
   }
   function projectFilesAfter() {
     switch (currentLanguage()) {
@@ -6858,9 +6931,9 @@ var PhoneSettingsWords = (function(exports) {
       case "ko":
         return `${who}이(가) 어디에 로그인되어 있는지 알려 주지 않았어요. ${home}의 Infinitary 버전이 필요할 수 있어요.`;
       case "pl":
-        return `${who}: brak informacji o tym, gdzie jest zalogowane. Być może potrzebna jest tam ta sama wersja Infinitary, co na komputerze ${home}.`;
+        return `${who}: brak informacji o tym, gdzie jest zalogowane. Być może potrzebna jest tam ta sama wersja Infinitary, której używa ${home}.`;
       case "pt-BR":
-        return `${who} não disse em que está com login. Talvez precise da versão do Infinitary de ${home}.`;
+        return `${who} não disse em que está com login. Talvez precise da mesma versão do Infinitary que ${home} usa.`;
       case "ru":
         return `${who} не сообщает, куда выполнен вход. Возможно, ему нужна та же версия Infinitary, что у компьютера старпома (${home}).`;
       case "vi":
@@ -13621,7 +13694,7 @@ var PhoneSettingsWords = (function(exports) {
       case "pl":
         return `Zaloguj się w Claude, aby mógł z niego korzystać ${here}.`;
       case "pt-BR":
-        return `Faça login com o Claude em ${here}.`;
+        return `Faça login com o Claude para que ${here} possa usá-lo.`;
       case "ru":
         return `Войдите в Claude, чтобы им пользовался ${here}.`;
       case "vi":
@@ -27005,6 +27078,8 @@ ${events}` : prompt;
      * last task whose `check_change` batch declaration answered the hold. Kept
      * while that task is open and the batch is, through a combine on the same
      * pull request, so a later hold names it; the app judges nothing from it.
+     * One just started waits in `BatchAsks.repair`, and a project's row reads it
+     * here already (`withFiledRepair`).
      */
     repair: string().optional(),
     /**
@@ -27198,7 +27273,7 @@ ${events}` : prompt;
     merged: literal(true).optional()
   });
   const batchCheckedSchema = object({
-    /** When the check finished (epoch ms). */
+    /** When it was last read (epoch ms). */
     at: number(),
     /** The open batch's or early run's version it was made on; null on the branch work goes into. */
     onto: string().nullable(),
@@ -27217,7 +27292,9 @@ ${events}` : prompt;
          * at all: a state a newer build saved is only an entry this one does not show.
          */
         state: string(),
-        ahead: string().optional()
+        ahead: string().optional(),
+        /** Why the batch cannot take it, in the English a left-out reason has. */
+        reason: string().optional()
       })
     )
   });
@@ -27338,10 +27415,11 @@ ${events}` : prompt;
     /**
      * The refs, outside the project's branches, where the app published a
      * practice version for a crewmate to rebuild on, until it deletes each
-     * once no told rebuild names it.
+     * once no told rebuild names it, and the one the waiting batch's commits
+     * are sent to ahead of its start, until no change waits.
      */
     practiced: array(string()).optional(),
-    /** The last finished check of the line, replaced by the next. An older app ignores it. */
+    /** What the last check of the line read, written after each change's try. An older app ignores it. */
     checked: batchCheckedSchema.optional(),
     pushing: batchPushingSchema.optional()
   });
@@ -27382,6 +27460,14 @@ ${events}` : prompt;
       reason: string(),
       /** The app's own words for why, which a view says in the captain's language. */
       said: saidSchema.optional()
+    }).optional(),
+    /** The task filed as the open batch's repair, until a turn puts it in that batch's `repair`. */
+    repair: object({
+      taskId: string(),
+      /** The batch it was filed for, whose branch no later batch has. */
+      branch: string(),
+      /** When it was filed (epoch ms). */
+      at: number()
     }).optional()
   });
   object({
@@ -27449,8 +27535,8 @@ ${events}` : prompt;
          */
         practiceOnTrial: boolean().optional(),
         /**
-         * When the check `line` reads from finished (epoch ms), while that is a saved result: no
-         * check of this app run has finished on the batch as it is now.
+         * When what `line` reads was last read (epoch ms), while that is a saved result: this app
+         * run has checked nothing on the batch as it is now.
          */
         practiceAt: number().optional(),
         line: array(
@@ -27476,8 +27562,14 @@ ${events}` : prompt;
              * to count on: it waits for that batch's repair, or for it to combine again.
              */
             practiceWaitsBatch: boolean().optional(),
-            /** The branch work goes into, which this outside pull request clashes with. */
+            /** The branch work goes into, which it clashes with while no crewmate rebuilds it. */
             practiceClashesWith: string().optional(),
+            /** Key of the change ahead it clashes with while no crewmate rebuilds it. */
+            practiceClashesKey: string().optional(),
+            /** Its first try is under way: it has no result to show yet. */
+            practiceTrying: boolean().optional(),
+            /** Why the batch cannot take it as approved, in the words `leftOut` says a reason in. */
+            practiceRefused: string().optional(),
             /** Its pushed branch is no longer at the approved version. */
             practiceMoved: boolean().optional()
           })
@@ -28169,6 +28261,11 @@ ${events}` : prompt;
       repeat: literal(true).optional()
     }).optional(),
     /**
+     * Set on `signal` when it was one stop too many that nobody asked for, so
+     * it stays stopped (docs/run.md, "A stop nobody asked for").
+     */
+    held: literal(true).optional(),
+    /**
      * Set when this window started the program itself (docs/run.md, "The
      * window starts it"): the person never ran a command, so the line speaks
      * of their first mate, and Start it here starts that program again.
@@ -28407,6 +28504,12 @@ ${events}` : prompt;
        * Infinitary there (docs/personal-panels.md, "In Community").
        */
       communityNeedsUpdateThere: literal(true).optional(),
+      /**
+       * The first mate there is too old to answer Community's Added and Mine
+       * (the `community-tabs` contract change), so those two tabs say to
+       * update Infinitary there.
+       */
+      communityTabsNeedUpdateThere: literal(true).optional(),
       /**
        * The first mate there cannot take a sign-in's return from this computer
        * (the `sign-in-return` contract change), so a sign-in whose page comes
@@ -28984,6 +29087,12 @@ ${events}` : prompt;
     ahead: number().int().nonnegative(),
     /** Its task's priority when it is not normal (2); absent from an older computer. */
     priority: loadPrioritySchema.optional(),
+    /**
+     * Its task owes an approved change's rebuild, so it ranks after urgent (0)
+     * runs and before high (1) ones (`load-rebuilds.md`). Absent for an urgent
+     * task, which the rebuild does not move, and from an older computer.
+     */
+    rebuild: literal(true).optional(),
     reason: _enum(["line", "capacity", "pressure", "unavailable"]).optional(),
     /** First in line and waiting for room: what the line had to give when it last compared. */
     free: object({
@@ -29163,6 +29272,12 @@ ${events}` : prompt;
           overrides: array(string().min(1)),
           moving: array(string().min(1)).optional(),
           priorities: record(string().min(1), loadPrioritySchema).optional(),
+          /**
+           * The tasks on that computer that owe an approved change's rebuild
+           * (`load-rebuilds.md`). An older computer reads past it and ranks them
+           * by priority alone; an older home sends none.
+           */
+          rebuilds: array(string().min(1)).optional(),
           /**
            * The ended runs the home kept from that computer's earlier answers
            * (`load-ended-runs.md`), which it then stops answering.
@@ -31940,6 +32055,12 @@ ${events}` : prompt;
      * on once known. Beside the job posture, so older views read background work.
      */
     critique: object({ model: string().min(1).optional() }).optional(),
+    /**
+     * Another model advises on its reviewer's findings while their card waits
+     * off the stack (docs/delivery-rigor.md, "Advising on review findings"),
+     * on the same terms as `critique`.
+     */
+    advice: object({ model: string().min(1).optional() }).optional(),
     /** Pending batch status on the offered version; older views keep their checks look. */
     batch: _enum(["waiting", "in-batch", "paused"]).optional(),
     /**
@@ -32415,6 +32536,12 @@ ${events}` : prompt;
       on: boolean(),
       changedOn: string().optional()
     }),
+    /**
+     * A stop signal nobody asked for ended the first mate's run
+     * (docs/run.md, "A stop nobody asked for"). `held` says it was one too many
+     * within an hour, so the run stayed stopped until someone started it.
+     */
+    object({ type: literal("stop_unasked"), held: boolean() }),
     /**
      * A server the system had paused was woken by its guard, or ended by it
      * and started again (docs/run.md, "When the system pauses it"), after
@@ -33170,7 +33297,7 @@ ${events}` : prompt;
   const SUBSCRIPTIONS_WORDS = {
     /** First-run copy when the machine has no Claude login yet (CD-1=B). */
     get claudeFirstRun() {
-      return settingsSubscriptionsClaudeFirstRun({ here: HERE.this });
+      return settingsSubscriptionsClaudeFirstRun({ here: placeThisComputer() });
     },
     /** The Claude row while a sign-out mark holds the account, allowance or not. */
     get signedOutHoldLabel() {
@@ -34210,7 +34337,8 @@ ${events}` : prompt;
       id: account.id,
       provider,
       name: account.label,
-      sub: view.sub,
+      // The plan or email that opens it is Latin where the words after it are the phone's language.
+      sub: joinedRow(view.sub.split(" · ")),
       dot: view.dot,
       dotLabel: view.dotLabel,
       marks: [
@@ -34433,7 +34561,10 @@ ${events}` : prompt;
     return [
       {
         term: projectFilesAfter(),
-        value: `${pending.name || automationRuleTitle(pending)} · ${automationWhenWords(pending.spec)}`
+        value: joinedRow([
+          pending.name || automationRuleTitle(pending),
+          automationWhenWords(pending.spec)
+        ])
       },
       { term: settingsAutomationPrompt(), value: pending.prompt, prompt: true }
     ];
@@ -34652,7 +34783,10 @@ ${events}` : prompt;
           groupOf.set(repo.id, {
             id: entry.project.id,
             name: entry.project.name,
-            line: `${entry.project.key} · ${settingsProjectsRepositoryCount({ count: entry.repos.length })}`
+            line: joinedRow([
+              entry.project.key,
+              settingsProjectsRepositoryCount({ count: entry.repos.length })
+            ])
           });
     const projectOf = /* @__PURE__ */ new Map();
     for (const entry of entries)

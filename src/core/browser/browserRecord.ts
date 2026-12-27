@@ -28,6 +28,7 @@ import { hidePageKeys } from "./keyShapes";
 import type { OutlineOptions, RefBook } from "./outline";
 import type { PageDialogs } from "./pageDialogs";
 import type { PageNotices } from "./pageNotices";
+import type { PageFeed } from "./pagePictures";
 import type { ProjectServer } from "./projectServer";
 import type { SavedSignInGrants } from "./savedSignInGrants";
 import type { SiteAsks } from "./siteAsks";
@@ -240,8 +241,8 @@ export type Browser = {
   keepAs?: string;
   automaticTried?: Set<string>;
   cancelIdle?: () => void;
-  /** Stops the pictures the captain watches. */
-  stopWatching?: () => void;
+  /** The page's pictures while anyone watches it. */
+  feed?: PageFeed;
   /** The project folder it serves for a page the captain opened; it closes with the browser. */
   server?: ProjectServer;
   /**

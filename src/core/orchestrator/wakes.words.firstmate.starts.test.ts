@@ -69,6 +69,20 @@ const CASES: WordsCases<FirstmateStartWakeKind> = {
         '[fm-op] the program on task INF-2604 "Restructure the wakes file" finished after 29 parts. Its result, as declared: {"files":39,"over":0} Its branch is INF-2760\'s last commit: work that ships it names INF-2760 in branch_from.',
     },
     {
+      name: "finished with a question open",
+      wake: {
+        facts: {
+          kind: "program-ended",
+          task: TASK,
+          key: "INF-2604",
+          parts: 2,
+          questions: [{ cardId: "c1", title: "Cap the gauge too?", choices: ["Yes", "No"] }],
+        },
+      },
+      words:
+        '[fm-op] the program on task INF-2604 "Restructure the wakes file" finished after 2 parts. Its script returned no branch, so there is nothing to ship.\nThis takes down a question the captain had not answered: "Cap the gauge too?" (card c1; choices: "Yes", "No"). If it still matters, ask it again on a card.',
+    },
+    {
       name: "finished with nothing returned",
       wake: { facts: { kind: "program-ended", task: TASK, key: "INF-2604", parts: 2 } },
       words:

@@ -6,7 +6,7 @@ import { appCostLimitViewSchema, costLimitSchema } from "../costLimit";
 import { dictationSettingsSchema } from "../dictation";
 import { hookFileTextSchema, hooksChangeSchema, hooksViewSchema } from "../hooks";
 import { imageGenerationRowSchema, imageGenerationViewSchema } from "../imageGeneration";
-import { shareItemSchema, shareStartSchema } from "../listingShare";
+import { mineItemSchema, shareRequestSchema, shareStartSchema } from "../listingShare";
 import { listedAddAnswerSchema, listedLookSchema, listingsViewSchema } from "../listings";
 import { managedPolicySchema } from "../managedPolicy";
 import {
@@ -51,6 +51,7 @@ import {
   usageConnectionSaveSchema,
   usageConnectionViewSchema,
 } from "../usageConnection";
+import { videoGenerationChoiceSchema, videoGenerationViewSchema } from "../videoGeneration";
 import {
   searchServiceSchema,
   webSearchAddedSchema,
@@ -487,8 +488,19 @@ export const settingsChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([shareItemSchema]),
+    request: z.tuple([shareRequestSchema]),
     response: shareStartSchema,
+  },
+  /**
+   * The captain's own panels and runbooks with how each stands in the public
+   * list as last read; it asks for no newer list (docs/listing-share.md, "Mine").
+   */
+  "inf:settings:listings:mine": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.array(mineItemSchema),
   },
   /** A listing's details by its id, read from its files at the listed commit; nothing is added. */
   "inf:settings:listings:look": {
@@ -591,6 +603,21 @@ export const settingsChannels = {
     reach: "views",
     request: z.tuple([imageGenerationRowSchema, z.boolean()]),
     response: imageGenerationViewSchema,
+  },
+  /** The Video generation list (docs/video-generation.md): its switch and its model. */
+  "inf:settings:video-generation:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: videoGenerationViewSchema,
+  },
+  "inf:settings:video-generation:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([videoGenerationChoiceSchema]),
+    response: videoGenerationViewSchema,
   },
   /**
    * Adds a search service with the person's key, kept in Secrets and never

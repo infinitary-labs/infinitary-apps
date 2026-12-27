@@ -840,6 +840,55 @@ describe("the declared heavy-run line through its native command", () => {
     }
   });
 
+  // INF-19640's approved plan, part rebuild-first-in-line: the line's words say why the run goes
+  // ahead, in the crewmate's own waiting answer too.
+  it("tells the crewmate of an approved change's rebuild why its run goes ahead, and no other", async () => {
+    const dir = scratchDir("infinitary-load-rebuild-");
+    const line = new LoadLine({
+      stateFile: join(dir, "load.json"),
+      now: stillClock,
+      rebuildOwed: (taskId) => taskId === "C",
+    });
+    lines.push(line);
+    // The recorded reading gives 6.16 processors: A takes 4, so neither B's nor C's 4 fits.
+    line.observe(reading, null);
+    const channel = await AxiChannel.open({
+      spawner: forkChildProcess(entry),
+      binDir: bin,
+      version: "9.9.9-test",
+      keysDir: join(dir, "keys"),
+    });
+    channels.push(channel);
+    const program = `console.log('started');process.stdin.resume();process.stdin.on('end',()=>{})`;
+    const started: ReturnType<typeof run>[] = [];
+    const start = (task: string) => {
+      const one = run(
+        channel.grant(task, { load: line.forTask(task) }),
+        dir,
+        [process.execPath, "-e", program],
+        { processors: "4", memoryMiB: "64" },
+      );
+      started.push(one);
+      return one;
+    };
+    try {
+      await expect.poll(start("A").output).toContain("started");
+      const b = start("B");
+      await expect.poll(b.errors).toContain("state: waiting");
+      const c = start("C");
+      await expect
+        .poll(c.errors)
+        .toMatch(
+          /^goesAhead: "?after urgent runs and before high ones, as an approved change's rebuild"?$/m,
+        );
+      expect(b.errors()).not.toContain("goesAhead");
+    } finally {
+      for (const each of started) each.child.stdin.end();
+      channel.close();
+      await Promise.all(started.map((each) => each.ended));
+    }
+  });
+
   // INF-7916 part 1: the waiting wrapper says how long its run has waited, counted on
   // the line's own clock, again at each five minutes, without repeating the whole answer.
   it("tells a waiting crewmate how many minutes its run has waited, every five minutes", async () => {

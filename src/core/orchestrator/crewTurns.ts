@@ -2,7 +2,6 @@ import { randomUUID } from "node:crypto";
 import { fileSizeWords } from "@shared/attachments";
 import type { CutOff } from "@shared/authFailure";
 import type { TurnImage } from "@shared/cards";
-import { isRepairAssessment } from "@shared/checkRepair";
 import { reportSummary } from "@shared/feed";
 import { englishOf, said, saidLine } from "@shared/i18n/said";
 import {
@@ -13,7 +12,6 @@ import {
   type TypedFailure,
   turnRefusalWords,
 } from "@shared/plainProblem";
-import { isPlanCritique } from "@shared/planCritique";
 import type { HandoverFile } from "@shared/work";
 import { seatTool } from "../axi/appToolWords";
 import { computerBehind } from "../connection/contractChanges";
@@ -30,6 +28,7 @@ import type { ReportDeclaration } from "../tasks/taskTurns";
 import { installSaid } from "../workspace/installText";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import { AccountRefusals } from "./accountRefusals";
+import { takeAppReport } from "./appTakenReports";
 import { computerOfTask, openTasksOn, tellConnectionBack } from "./crewConnection";
 import type { CrewCore } from "./crewCore";
 import { servesDirections } from "./crewDirections";
@@ -43,12 +42,10 @@ import { CrewServing } from "./crewServing";
 import { isSignInFailure } from "./crewTurnSignIn";
 import { updatePauseLine } from "./crewUpdates";
 import { HeldWords } from "./heldWords";
-import { JOB_BOUND_MS } from "./idleLadder";
 import { type BriefPart, briefText } from "./intentBrief";
-import { checkBackAsk, checkBackAskOnce, crewJob } from "./jobWakes";
+import { checkBackAskOnce } from "./jobWakes";
 import { outageFailedWake, type SameComputer } from "./outageWakes";
 import { commitLiveTurn } from "./personalCommit";
-import { PlanCritiques } from "./planCritiques";
 import { dropOlderNotices, isPriorityNotice } from "./priorityNotice";
 import {
   composePrompt,
@@ -60,7 +57,7 @@ import {
 import { closingWords } from "./readerData";
 import { implausibleReport } from "./reportPlausibility";
 import type { ReportSortResult } from "./reportSort";
-import { ReportSorting } from "./reportSorting";
+import { filedFacts, ReportSorting } from "./reportSorting";
 import { approvalLeftOut, boundLeftOut, endTurnLeftOut, releaseLeftOut } from "./useOnHold";
 import {
   batchWakeKind,
@@ -1190,9 +1187,24 @@ export class CrewTurns {
       if (declared?.wait) this.core.ladder.syncCaptainGate(task.id, this.core.now());
       return reportEventId;
     };
+    // Ongoing work commits every personal turn without waking the first mate
+    // for routine progress. Coordination, completion and a filing they read
+    // route normally.
+    const personal = this.core.options.personal;
+    const ongoing =
+      personal &&
+      this.core.facts.isPersonalTask(task.id) &&
+      tasks.get(task.id)?.shape?.ongoing === true &&
+      !declared?.needsFirstmate &&
+      !declared?.wait &&
+      declared?.finished !== true &&
+      !(report && filedFacts(filed).filedToRead)
+        ? personal
+        : undefined;
     // One commit for all a turn's end writes: each commit runs every listener
     // to a task change, and none may hear a turn that is half over. What
     // announces the end or acts on it comes after.
+    let leftJob = false;
     const missing = tasks.together(() => {
       const reportEventId = recordEnd();
       let noted: number[] = [];
@@ -1212,6 +1224,14 @@ export class CrewTurns {
       }
       tasks.turns.setActivity(task.id, "idle");
       tasks.turns.markIdle(task.id, { providerFailed: providerError !== undefined });
+      leftJob =
+        !turnError &&
+        !options.interrupted &&
+        !paused &&
+        !quiet &&
+        !ongoing &&
+        this.leavesJobUnsaid(task, declared);
+      if (leftJob) tasks.turns.leaveJobRunning(task.id);
       // A backend that mints its conversation id when the first turn starts
       // only becomes resumable here. Re-reading the token every turn
       // is a no-op for backends whose token was known at creation - and a
@@ -1247,21 +1267,8 @@ export class CrewTurns {
     // completion is the ordinary one, which the first mate closes as
     // finished. A commit that fails keeps the task open and tells the
     // Firstmate instead (`commitFailed`), so it never reads as finished.
-    const personal = this.core.options.personal;
-    // Ongoing work commits every personal turn without waking the first mate
-    // for routine progress. Coordination and completion route normally.
-    if (
-      !turnError &&
-      !options.interrupted &&
-      !quiet &&
-      personal &&
-      this.core.facts.isPersonalTask(task.id) &&
-      this.core.options.tasks.get(task.id)?.shape?.ongoing === true &&
-      !declared?.needsFirstmate &&
-      !declared?.wait &&
-      declared?.finished !== true
-    ) {
-      void commitLiveTurn(this.core, task, report || "ongoing work turn", personal);
+    if (!turnError && !options.interrupted && !quiet && ongoing) {
+      void commitLiveTurn(this.core, task, report || "ongoing work turn", ongoing);
       return;
     }
     // Closing words are written now, after every steer the turn read; the rows it left unread are
@@ -1380,18 +1387,15 @@ export class CrewTurns {
         type: "firstmate_note",
         text: updatePauseLine(task.title, paused.computer, paused.behind, paused.restart),
       });
-    } else if (report && isPlanCritique(this.core.options.tasks.get(task.id)?.shape)) {
-      // A plan critique's one typed verdict goes to its planner once (#426).
-      void new PlanCritiques(this.core).settle(task, declared?.result);
-    } else if (report && isRepairAssessment(this.core.options.tasks.get(task.id)?.shape)) {
-      // An independent repair assessment's one report decides the kept
-      // merge's undecided repair (FI3-663).
-      void this.core.reviews.settleRepairAssessment(task, report);
-    } else if (report && this.core.options.tasks.get(task.id)?.shape?.kind === "review") {
-      // A reviewer's report settles its review (INF-1875): the typed review
-      // record the turn reported is the verdict, recorded on the builder,
-      // and a pass closes the review.
-      void this.core.reviews.settleReview(task, report, turnReview);
+    } else if (
+      report &&
+      takeAppReport(this.core, this.sorting, task, report, {
+        result: declared?.result,
+        review: turnReview,
+        filed,
+      })
+    ) {
+      // Its own owner acts on it, with no sort.
     } else if (report && saved) {
       void saved.then((committed) => {
         const record = this.core.options.tasks.get(task.id);
@@ -1401,8 +1405,8 @@ export class CrewTurns {
     } else if (report) {
       this.sorting.sortReport(task, report, acts, declared);
     }
-    if (!turnError && !options.interrupted && !paused && !quiet)
-      this.askForCheckBack(task, declared);
+    // After the sort: a put-off still holds the report of the turn that heard it.
+    if (leftJob) this.core.cards.putOffs.noteOwnMove(task.id);
     this.afterTurn(task, recoverContext);
   }
 
@@ -1489,28 +1493,18 @@ export class CrewTurns {
   }
 
   /**
-   * A turn ended with a background job running and no check-back named (INF-1244): the crewmate
-   * is asked once per job when it will look again, so a silent stall is read within the time it
-   * names, not at its bound. A turn that hands the task to the captain or ends it asks nothing.
+   * Whether the turn ends with a background job running and nothing said of when its crewmate
+   * looks again (INF-1244): the ladder asks about it later (`TimedWaits.askAboutJob`), once per
+   * job. A turn that hands the task to the captain or ends it leaves nothing to ask.
    */
-  private askForCheckBack(task: TaskRuntime, declared: ReportDeclaration | undefined): void {
-    if (declared?.checkBack || declared?.wait || declared?.finished) return;
-    if (this.core.bypassesSupervision(task.id)) return;
+  private leavesJobUnsaid(task: TaskRuntime, declared: ReportDeclaration | undefined): boolean {
+    if (declared?.checkBack || declared?.wait || declared?.finished) return false;
+    if (this.core.bypassesSupervision(task.id)) return false;
     const running =
       this.core.options.hasRunningJobs?.(task.id) === true ||
       this.core.starts.clientJobStart(task.id) !== undefined;
-    const now = this.core.now();
-    const line = running ? this.core.options.oldestLineJob?.(task.id, now) : undefined;
-    const job = running ? crewJob(this.core.starts.oldestJob(task.id), line) : undefined;
-    if (!job || this.core.options.inbox.woken(task.id, checkBackAskOnce(job))) return;
-    const ask = checkBackAsk(
-      { ...job, command: capWithOverflow(job.command, "check-back-command") },
-      now,
-      JOB_BOUND_MS,
-    );
-    void this.core.steer.steerInternal(task.id, ask, SUPERVISOR_STEER).catch((caught: unknown) => {
-      console.warn("[crew] the check-back ask was not delivered:", caught);
-    });
+    const job = running ? this.core.starts.oldestJob(task.id) : undefined;
+    return job !== undefined && !this.core.options.inbox.woken(task.id, checkBackAskOnce(job));
   }
 
   recordSort(...args: Parameters<ReportSorting["recordSort"]>): void {

@@ -59,9 +59,11 @@ import {
   type TaskReferenceKind,
 } from "../storage/taskReferenceStore";
 import { TaskRepetitionStore } from "../storage/taskRepetitionStore";
+import { openTaskSearchIndex, type TaskSearchIndex } from "../storage/taskSearchIndex";
 import {
   type ClosedTaskSearch,
   type ClosedTaskSearchInput,
+  matchTasks,
   selectClosedTasks,
   selectTasks,
   type TaskSelectionInput,
@@ -365,6 +367,12 @@ export class TaskService {
   /** A crewmate's own progress lines and follow-ups (crewFilings.ts). */
   private readonly filings: CrewFilings;
   readonly projects: ProjectStore;
+  /**
+   * The record's word index (docs/task-record.md, "Searching the record by
+   * its words"), the one writer of it; absent on a record from before it and
+   * while its file cannot be opened.
+   */
+  readonly searchIndex: TaskSearchIndex | undefined;
   private readonly writer: TaskWriter;
   private readonly moves: ProjectMoveContext;
   /** What `keepTimeAtClose` set to read a close's time ahead. */
@@ -385,6 +393,7 @@ export class TaskService {
     this.archive = new TaskArchive(this.writer, this);
     this.closes = new RecordCloses(this.writer, this);
     this.filings = new CrewFilings(this.writer, this);
+    this.searchIndex = openTaskSearchIndex(options.db, { remake: true });
     // Boot: a turn a dead process left streaming is interrupted, not
     // resurrected; an open row keeps waiting. The starts then return a
     // dispatch claimed before its worktree existed to the ready query.
@@ -566,8 +575,19 @@ export class TaskService {
     return this.writer.store.getManyByKey(keys);
   }
 
+  /**
+   * The selection read in this process, on a host with no record process;
+   * there the index is written here too, so a search catches it up first.
+   */
   select(input: TaskSelectionInput) {
+    if (input.text?.trim()) this.searchIndex?.catchUpForSearch();
     return selectTasks(this.options.db, input);
+  }
+
+  /** Where a later page of a kept text search's rows matched. */
+  matches(input: { ids: string[]; text: string }) {
+    this.searchIndex?.catchUpForSearch();
+    return matchTasks(this.options.db, input);
   }
 
   list(): TaskRecord[] {
@@ -704,9 +724,10 @@ export class TaskService {
 
   /**
    * The window's search of earlier work in this process, for a host with no
-   * record process (`TaskProtocol.search`); it returns only the matches' ids.
+   * record process (`TaskProtocol.search`), which also writes the index here.
    */
   searchClosed(input: ClosedTaskSearchInput): ClosedTaskSearch {
+    this.searchIndex?.catchUpForSearch();
     return selectClosedTasks(this.options.db, input);
   }
 

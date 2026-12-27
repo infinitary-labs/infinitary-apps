@@ -55,7 +55,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `running.lock` | The process that works from the folder now |
 | `run-note.json` | That the run working from the folder now has not stopped in order yet, written when it takes `running.lock` and removed when its stop begins; one left behind tells the next run that the last one ended unexpectedly, and either way its run stays named in `last-run.json` (`RunNote`, `src/core/runNote.ts`; `docs/inbox.md`, "A turn the app stops under twice") |
 | `tasks/<task>/` | One crewmate conversation the home opened here (below), written by `PlacedTasks` (`src/core/helper/placedTasks.ts`), the one writer of `tasks/` |
-| `kept-files/<task key>/` | A closed task's working files kept apart while its home keeps them longer than a week, with `index.json` and each task's `.kept.json`, written by `KeptFilesStore` (`src/core/tasks/keptFilesStore.ts`), its one writer (below, "Kept working files") |
+| `kept-files/<task key>/` | A closed task's working files kept apart while its home keeps them longer than a week, with `index.json` and each task's `.kept.json`, written by `KeptFilesStore` (`src/core/tasks/keptFilesStore.ts`) and moved whole by a hand-over (`bringKeptFiles`; below, "Kept working files") |
 | `repos/` | One bare clone per project the home gave it work in, from where the project lives (below, "Its working copies") |
 | `worktrees/<task>/` | One task's working copy, on the task's branch (below, "Its working copies") |
 | `worktree-pool/`, `worktree-seeds/`, `worktree-trash/` | Warm working copies between tasks, the one clean checkout per project new copies are cloned from on a Mac, and retired ones being deleted, as the home keeps its own |
@@ -878,7 +878,7 @@ A process missing from the first reading that was born earlier, or whose birth c
 Processes that ended between the two readings are not counted.
 Resident bytes sum RSS, so shared pages can appear in more than one process; neither they nor held bytes are unique physical memory or the placement memory figure.
 A Mac reads its table with `ps`,
-each program's footprint from the kernel (`src/core/placed/macFootprints.ts`) and its graphics time from the chip's driver (`src/core/placed/macGraphics.ts`),
+each program's footprint from the kernel (`src/core/placed/macFootprints.ts`) and its graphics time from the chip's driver, in a process apart (`src/core/placed/graphicsReader.ts`),
 and Windows with its own process list (`src/core/placed/windowsProcesses.ts`).
 Linux starts no ps: one synchronous pass over `/proc` on a thread of its own reads each process's `stat`, `statm` and `cwd` link (`src/core/placed/linuxProcesses.ts`), so the pass takes as long as the files do, whatever the helper's main thread is doing; a read on the main thread would wait for a turn of that thread at every file, which on a busy helper stretches a listing of 800 processes to tens of seconds.
 It reads one file at a time, so a large process table cannot exhaust open file descriptors, and leaves out a process that exits during the pass or whose `stat` it cannot parse.
@@ -1299,7 +1299,13 @@ Its parts sit beside it in `src/core/placed/`: what the crew reads of the comput
   The task's local state keeps an optional `continuing` boundary across acknowledged outbox trimming, only as the end it still owes the home, never as whether the conversation works; older state without it is recovered from the typed continuation events still in its outbox.
   Letting go of a conversation for any reason records that owed end first, so a home never waits on a continuation whose client is gone.
   The reopen names the tools that computer's contract allows now, not the ones it allowed when the conversation opened, and keeps the instructions as they were, so a version-gated tool such as `prepare_change` arrives without this Mac restarting.
-  The tools served beside the crewmate's own, the routed `web_search` and `generate_image` (`crewHostedTools`), stay as the conversation opened with them, since its instructions name them and the supervisor binds neither, so a reopen never drops one and a Claude conversation never starts over for that alone (`withToolsNow`, `src/core/placed/placedSpecs.ts`).
+  The tools served beside the crewmate's own,
+  the routed `web_search`,
+  `generate_image` and `generate_video` (`crewHostedTools`),
+  stay as the conversation opened with them,
+  since its instructions name them and the supervisor binds neither,
+  so a reopen never drops one and a Claude conversation never starts over for that alone (`withToolsNow`,
+  `src/core/placed/placedSpecs.ts`).
   A reopen first asks that computer to reattach to a conversation it still holds, routing nothing; only when it answers that it holds none does the home route again and open a new conversation there, and prompts and steers wait for that reopen (`PlacedOpens.reopen`), and take none from a reopen that computer did not confirm until the crewmate here lets it go.
   A resume from this Mac reattaches the same way before it routes (`CrewSessions.openResumed`), and a cleanup of words from outside asks the computer to hold its reopen for the home.
   An older computer that lists no `reattach-only-open` is asked for nothing that could open the conversation again on a model that left every level: its reopen waits for a model.
@@ -2615,7 +2621,14 @@ The contract version must support those declarations; the existing same-major wo
 While the home keeps a closed task's working files longer than a week (`docs/task-retention.md`, "Keeping working files longer"), its `inf:session:clean-temp` and `inf:session:clean-files` orders carry a `keep`, and this computer moves what they would delete into `kept-files/<task key>/` in its work folder instead, outside the task's folder (`KeptFilesStore`, `src/core/tasks/keptFilesStore.ts`, the same owner the home's own kept files use).
 The folder and each task's folder in it are owner-only, and each task's folder holds the note the home writes, `ABOUT THESE FILES.txt`, in the language this computer's app speaks.
 Before a move it deletes the hand-over files the `keep` names, the long tool answers in `temp/answers/`, and what the app derives in the task's folder, `jobs.json` and `secret-receipts.json` included; the task folder's own parts never move.
-It keeps `index.json`, each kept task's close, bytes and when the home's clock first kept them, beside each task's `.kept.json`; both writers in its process read and write the index from disk in one step, holding nothing between calls.
+It keeps `index.json`,
+each kept task's close,
+bytes and when the home's clock first kept them,
+beside each task's `.kept.json`;
+each writer in its process,
+the hand-over that takes the folder included,
+reads and writes the index from disk in one step,
+holding nothing between calls.
 It deletes kept files only on the home's `inf:computer:kept-files` order,
 never on its own clock:
 each task's whose close is at or before the order's `closedBy`,
@@ -2625,7 +2638,13 @@ a `keep` that names a later Remove than the files kept for that task first takes
 it answers once those deletes end,
 and why the first that refused stayed (`src/shared/contract-changes/kept-files-refused.md`).
 A computer that does not list `kept-files-there` gets no `keep` and keeps nothing apart.
-A removal, or leaving a home that is gone, deletes `kept-files/` with the rest (above, "Removed"), since no home sends its order after that.
+A removal,
+or leaving a home that is gone,
+deletes `kept-files/` with the rest (above,
+"Removed"),
+since no home sends its order after that;
+a hand-over to a first mate living there moves it into that first mate's own (`docs/task-retention.md`,
+"Kept files a hand-over brings").
 
 ## Source on the executing computer
 

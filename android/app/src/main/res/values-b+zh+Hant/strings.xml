@@ -436,7 +436,9 @@
     <string name="accountsStopCommand">停止指令</string>
     <string name="accountsUseSavedResetsSignInFirst">Codex 尚未登入 %1$s，因此「自動使用已儲存的重設」保持關閉。請在設定中該帳號那一列開啟它，讓 Codex 登入。</string>
     <string name="activityMadeAPicture">生成了圖片</string>
+    <string name="activityMadeAVideo">生成了影片</string>
     <string name="activityMadePicture">生成了圖片：%1$s</string>
+    <string name="activityMadeVideo">生成了影片：%1$s</string>
     <string name="activityPanelLinesLabel">動態項目</string>
     <string name="activitySearchedWebWith">用 %2$s 在網路上搜尋了「%1$s」</string>
     <string name="attachCancelled">已取消 %1$s</string>
@@ -519,6 +521,7 @@
     <plurals name="batchesPanelBatchTitle">
         <item quantity="other">批次 #%2$s · %1$s 項變更</item>
     </plurals>
+    <string name="batchesPanelChangeClashesKey">與 %1$s 衝突</string>
     <string name="batchesPanelChangeClashesTrial">在 #%1$s 的提前執行上衝突</string>
     <string name="batchesPanelChangeClashesWith">與 %1$s 衝突</string>
     <string name="batchesPanelChangeFits">可加入</string>
@@ -526,6 +529,8 @@
     <string name="batchesPanelChangeMoved">核准後有變更</string>
     <string name="batchesPanelChangeRebuilding">正在重建</string>
     <string name="batchesPanelChangeRebuildingAhead">正在重建（與 %1$s 衝突）</string>
+    <string name="batchesPanelChangeRefused">無法加入：%1$s</string>
+    <string name="batchesPanelChangeTrying">正在嘗試</string>
     <string name="batchesPanelChangeUnchecked">尚未檢查</string>
     <string name="batchesPanelChangeWaitsBatchCombine">等待 #%1$s 重新合併</string>
     <string name="batchesPanelChangeWaitsBatchRepair">等待 #%1$s 修復</string>
@@ -634,6 +639,9 @@
     <plurals name="batchesPanelPracticeClashes">
         <item quantity="other">%1$s 項衝突</item>
     </plurals>
+    <plurals name="batchesPanelPracticeClashesKey">
+        <item quantity="other">%1$s 項與 %2$s 衝突</item>
+    </plurals>
     <plurals name="batchesPanelPracticeClashesWith">
         <item quantity="other">%2$s 項與 %1$s 衝突</item>
     </plurals>
@@ -649,7 +657,13 @@
     <plurals name="batchesPanelPracticeRebuilding">
         <item quantity="other">%1$s 項重建中</item>
     </plurals>
+    <plurals name="batchesPanelPracticeRefused">
+        <item quantity="other">%1$s 項無法加入</item>
+    </plurals>
     <string name="batchesPanelPracticeTrialNote">已依暫緩批次 #%1$s 的提前執行預檢。在那裡衝突的變更，要等該執行成為批次的版本後才會被要求重建。</string>
+    <plurals name="batchesPanelPracticeTrying">
+        <item quantity="other">%1$s 項正在嘗試</item>
+    </plurals>
     <plurals name="batchesPanelPracticeUnchecked">
         <item quantity="other">%1$s 項尚未檢查</item>
     </plurals>
@@ -1350,6 +1364,26 @@
     <string name="cardRequiredActionTerminalWhere">在 %1$s 上的 Infinitary 視窗中按「在終端機中執行」。終端機會再次顯示這行指令，只有在你按下 Return 鍵後才會執行。</string>
     <string name="cardRequiredActionWaits">%1$s 正在等待此步驟。</string>
     <string name="cardRequiredActionsLead">合併之後，你需要…</string>
+    <string name="cardReviewAdvice">徵求意見</string>
+    <string name="cardReviewAdviceAgain">再次徵求意見</string>
+    <string name="cardReviewAdviceBlock">來自 %1$s 的意見。審查在答覆之前已關閉。</string>
+    <string name="cardReviewAdviceBlocked">意見：未進行，因為顧問無法讀取卡片或變更：%1$s</string>
+    <string name="cardReviewAdviceDone">意見：已在 %3$s 上完成。發現：%2$s。正確：%1$s。不同選擇：%5$s。新選項：%4$s。</string>
+    <string name="cardReviewAdviceEarlier">意見：已在 %1$s 上完成，針對此卡片的較早版本。</string>
+    <string name="cardReviewAdviceFailed">意見：未進行，因為應用程式無法啟動它。</string>
+    <string name="cardReviewAdviceFindingNo">這項發現不正確。</string>
+    <string name="cardReviewAdviceFindingPartly">這項發現部分正確。</string>
+    <string name="cardReviewAdviceFindingYes">這項發現正確。</string>
+    <string name="cardReviewAdviceNewOption">新選項：%1$s。</string>
+    <string name="cardReviewAdviceNoModel">意見：未進行，因為現在沒有模型能接手。</string>
+    <string name="cardReviewAdvicePick">它會選擇：%1$s。</string>
+    <string name="cardReviewAdvicePickedMiss">意見：未在 %1$s 上進行。%2$s。</string>
+    <string name="cardReviewAdviceRunning">意見：正在 %1$s 上進行。</string>
+    <string name="cardReviewAdviceStarted">已開始徵求意見。意見出來後，這張卡片會回來。</string>
+    <string name="cardReviewAdviceStartedWords">已開始徵求意見，附上你的話：%1$s。意見出來後，這張卡片會回來。</string>
+    <string name="cardReviewAdviceStarting">意見：正在開始。</string>
+    <string name="cardReviewAdviceStopped">意見：未進行，因為它在報告前停止了。</string>
+    <string name="cardReviewAdviceWriteIn">要選擇新選項，請把它寫成你的回答，或在這張卡片上回覆。</string>
     <string name="cardReviewFinding">審查發現</string>
     <string name="cardReviewModelAt">以%2$s%1$s</string>
     <string name="cardReviewModelAutoDetail">由 App 選擇，和現在一樣</string>
@@ -1362,6 +1396,7 @@
     <string name="cardReviewModelNoRouting">無法讀取這次審查將執行之處的模型</string>
     <string name="cardReviewModelNone">此級別目前沒有模型能接這次審查</string>
     <string name="cardReviewModelPlanned">規劃了這個</string>
+    <string name="cardReviewModelReviewed">審查了這個</string>
     <string name="cardReviewModelStarted">審查 %2$s 使用卡片上選的 %1$s 執行</string>
     <string name="cardReviewModelWith">用 %2$s %1$s</string>
     <plurals name="cardRevisedPartsNew">
@@ -1470,6 +1505,7 @@
     <string name="cardShareKindComputer">電腦名稱</string>
     <string name="cardShareKindEmail">電子郵件地址</string>
     <string name="cardShareKindKey">金鑰或權杖</string>
+    <string name="cardShareKindNamed">可能是密碼或金鑰</string>
     <string name="cardShareKindPath">檔案路徑</string>
     <string name="cardShareLead">任何拿到連結的人都能看到下面的頁面。在你按下「建立連結」之前，不會送出任何內容。</string>
     <string name="cardShareLinkUntil">有效至 %1$s。</string>
@@ -1696,7 +1732,7 @@
     <string name="commandCardsPreviousTabWords">任務, 分頁</string>
     <string name="commandCardsQuestionWords">決定, 選擇, 選項, 回答, 跳轉</string>
     <string name="commandCardsReviewModel">為這張卡片的審查選擇模型</string>
-    <string name="commandCardsReviewModelWords">模型, 評審, 審查, 仔細, 選擇, 級別, 選單</string>
+    <string name="commandCardsReviewModelWords">模型, 評審, 意見, 審查, 仔細, 選擇, 級別, 選單</string>
     <string name="commandCardsSelectWords">選取卡片中的文字</string>
     <string name="commandCardsSelectWordsWords">可視, vim, 選取, 醒目, 拷貝, 加註</string>
     <string name="commandCardsShare">以連結分享卡片</string>
@@ -1818,6 +1854,7 @@
     <string name="commandNoticeUnreachable">已完成啟動，但此視窗無法連線。請檢查安全軟體是否允許 Infinitary 在這台電腦上進行本機連線。</string>
     <string name="commandNoticeWait">請稍候。此視窗會自動連線。</string>
     <string name="commandNoticeWindowCrashed">你的大副沒有說明原因就停止了，尚未重新開始。在這裡開始它，即可讓它重新開始。</string>
+    <string name="commandNoticeWindowHeld">這台電腦上有程式在一小時內過於頻繁地停止 Infinitary，因此它保持停止。請找出是什麼停止了它，然後在這裡重新開始。</string>
     <string name="commandNoticeWindowNotAnswering">你的大副正在執行，但沒有回應。重新開始它可以停止它並再次開始，或者等它。</string>
     <string name="commandNoticeWindowRestarting">你的大副停止了，正在重新開始。這個視窗在等它。</string>
     <string name="commandNoticeWindowStartFailed">你的大副無法開始。在這裡開始它，再試一次。</string>
@@ -1879,6 +1916,8 @@
     <string name="commandRegionsRightWords">窗格, 面板, 右</string>
     <string name="commandRegionsUp">前往視窗上方的部分</string>
     <string name="commandRegionsUpWords">窗格, 面板, 上</string>
+    <string name="commandRunUnasked">Infinitary 收到沒有要求記錄的停止訊號 %1$s 後停止。它會自行重新開始，除非是這台電腦停止了它，例如登出時。</string>
+    <string name="commandRunUnaskedHeld">Infinitary 收到沒有要求記錄的停止訊號 %1$s 後停止。這在一小時內發生得太頻繁，因此它保持停止。請找出是什麼傳送了該訊號，然後開啟 Infinitary 重新開始。</string>
     <string name="commandRunbooksOpenFolder">開啟你的作業手冊資料夾</string>
     <string name="commandRunbooksOpenFolderWords">目錄, 指引, 自訂</string>
     <string name="commandSecretsMove">從其他工具移入機密</string>
@@ -1933,6 +1972,8 @@
     <string name="communityAdd">新增</string>
     <string name="communityAddNamed">新增 %1$s</string>
     <string name="communityAdded">已新增</string>
+    <string name="communityAddedNoPanels">你還沒有加入面板。</string>
+    <string name="communityAddedNoRunbooks">你還沒有加入作業手冊。</string>
     <string name="communityBy">作者 %1$s · v%2$s</string>
     <string name="communityDoorPanels">大家分享的面板</string>
     <string name="communityDoorPanelsLine">尋找別人製作的面板並新增。</string>
@@ -1941,6 +1982,18 @@
     <string name="communityFiles">檔案</string>
     <string name="communityFind">尋找作業手冊或面板</string>
     <string name="communityLicense">授權條款</string>
+    <string name="communityMine">我的</string>
+    <string name="communityMineFailed">無法讀取你製作的內容。</string>
+    <string name="communityMineGone">它的檔案已不在你的存放庫中，因此社群不再提供。</string>
+    <string name="communityMineHarmful">因有害已從社群撤下。</string>
+    <string name="communityMineNoPanels">你還沒有製作面板。可以請大副做一個。</string>
+    <string name="communityMineNoRunbooks">你還沒有製作作業手冊。可以請大副做一個。</string>
+    <string name="communityMineNotShared">未分享。</string>
+    <string name="communityMineShared">已分享，版本 %1$s。</string>
+    <string name="communityMineSharing">正在分享。公開任何內容之前，會有卡片先問你。</string>
+    <string name="communityMineSignedOut">請在設定中登入 GitHub，以查看它是否已分享。</string>
+    <string name="communityMineTakenBack">你已撤回。加入過它的人會保留自己的副本。</string>
+    <string name="communityMineTakingBack">正在撤回。變更任何內容之前，會有卡片先問你。</string>
     <string name="communityNoMatch">沒有符合「%1$s」的分享內容。</string>
     <string name="communityNoPanels">還沒有人分享面板。</string>
     <string name="communityNoRunbooks">還沒有人分享作業手冊。</string>
@@ -1958,7 +2011,15 @@
     <string name="communityRepository">存放庫</string>
     <string name="communityRunbooks">作業手冊</string>
     <string name="communityRunbooksPlace">分享的作業手冊</string>
+    <string name="communityShareNewVersion">分享新版本</string>
+    <string name="communityShareNewVersionNamed">分享 %1$s 的新版本</string>
     <string name="communityShowMore">顯示更多</string>
+    <string name="communityTabFind">尋找</string>
+    <string name="communityTabMine">我的</string>
+    <string name="communityTabsUpdateThere">請更新 %1$s 上的 Infinitary，以查看你加入和製作的內容。</string>
+    <string name="communityTakeBack">撤回</string>
+    <string name="communityTakeBackFailed">無法開始撤回。請再試一次。</string>
+    <string name="communityTakeBackNamed">撤回 %1$s</string>
     <string name="communityTryAgain">再試一次</string>
     <string name="communityUnreadable">此版本的 Infinitary 無法讀取最新清單。請更新 Infinitary 後檢視。</string>
     <string name="communityUpdateThere">請更新 %1$s 上的 Infinitary，以檢視大家分享的內容。</string>
@@ -2290,6 +2351,54 @@
     <string name="devicesAppWhyUnpublished">Infinitary %1$s 不是已發布的版本，請在那裡手動安裝。</string>
     <string name="devicesAwayRestarting">正在重新啟動</string>
     <string name="devicesAwayUpdating">正在更新</string>
+    <string name="devicesBrowserAdd">從網頁瀏覽器控制</string>
+    <string name="devicesBrowserCodeLabel">這台電腦 Tailscale 名稱下的瀏覽器連結條碼</string>
+    <string name="devicesBrowserConnected">目前已開啟</string>
+    <string name="devicesBrowserConnectedTailscale">目前已透過 Tailscale 以 %1$s 開啟</string>
+    <string name="devicesBrowserCopy">複製連結</string>
+    <string name="devicesBrowserExpired">瀏覽器連結在任何瀏覽器使用前就過期了。</string>
+    <string name="devicesBrowserMakeFailed">Infinitary 無法產生瀏覽器連結。請再試一次。</string>
+    <string name="devicesBrowserNameOn">%2$s 上的 %1$s</string>
+    <string name="devicesBrowserNotAllowed">你的組織原則不允許任何瀏覽器開啟你的大副。</string>
+    <string name="devicesBrowserNotifyBlocked">這個瀏覽器封鎖了本頁面的通知。請在瀏覽器設定中允許本頁面傳送通知。</string>
+    <string name="devicesBrowserNotifyFailed">這個瀏覽器的推播服務沒有回應，所以卡片暫時無法在這裡通知你。</string>
+    <string name="devicesBrowserNotifyHomeScreen">在 iPhone 或 iPad 上，需要先把大副的頁面加入主畫面才能收到通知。在 Safari 中點一下「分享」，再點一下「加入主畫面」，然後在那裡用新連結配對。</string>
+    <string name="devicesBrowserNotifyOff">通知已關閉</string>
+    <string name="devicesBrowserNotifyOn">通知已開啟，尚未顯示過通知</string>
+    <string name="devicesBrowserNotifySay">即使關閉本頁面，這個瀏覽器也能通知你有新的卡片和回覆。</string>
+    <string name="devicesBrowserNotifyShown">通知已開啟，上次顯示於 %1$s</string>
+    <string name="devicesBrowserNotifyTurnOn">開啟通知</string>
+    <string name="devicesBrowserOpen">開啟</string>
+    <string name="devicesBrowserPageBlocked">你的瀏覽器封鎖了大副開啟的頁面。請在這裡開啟：</string>
+    <string name="devicesBrowserPageExpired">這個連結已過期。請在你的大副所在電腦的「設定 → 裝置」中按「從網頁瀏覽器控制」，產生新的連結。</string>
+    <string name="devicesBrowserPageHomeScreen">要配對主畫面上的本頁面，請在「設定 → 裝置」中按「從網頁瀏覽器控制」，然後把它的連結貼到這裡。</string>
+    <string name="devicesBrowserPageLinkUnread">這不是瀏覽器連結。請複製完整連結並貼到這裡。</string>
+    <string name="devicesBrowserPageNoKeys">這個瀏覽器無法保存金鑰，所以無法配對。請在私密視窗以外，用最新版的 Chrome、Edge、Firefox 或 Safari 開啟這個連結。</string>
+    <string name="devicesBrowserPageNotPaired">這個瀏覽器尚未與你的大副配對。請在你的大副所在電腦的「設定 → 裝置」中按「從網頁瀏覽器控制」，然後在這裡開啟它的連結。</string>
+    <string name="devicesBrowserPagePair">配對</string>
+    <string name="devicesBrowserPagePairing">正在配對這個瀏覽器…</string>
+    <string name="devicesBrowserPageRemoved">這個瀏覽器已從你的大副移除。要重新配對，請在「設定 → 裝置」中按「從網頁瀏覽器控制」。</string>
+    <string name="devicesBrowserPageUnknown">這個連結不是你的大副產生的。要產生新的連結，請在「設定 → 裝置」中按「從網頁瀏覽器控制」。</string>
+    <string name="devicesBrowserPageUsed">這個連結已經用過了。請在你的大副所在電腦的「設定 → 裝置」中按「從網頁瀏覽器控制」，產生新的連結。</string>
+    <string name="devicesBrowserPaired">配對於 %1$s</string>
+    <string name="devicesBrowserPanelHere">在這台電腦上，用瀏覽器開啟這個連結。它只能用一次。</string>
+    <string name="devicesBrowserPanelTailscale">在你 Tailscale 網路中的另一台裝置上，掃描條碼或開啟這個連結。</string>
+    <string name="devicesBrowserPortHeld">這台電腦上的另一個程式佔用了瀏覽器開啟你的大副所用的連接埠，所以這台電腦沒有連結。請結束那個程式，然後產生新的連結。</string>
+    <string name="devicesBrowserRemove">移除</string>
+    <string name="devicesBrowserRemoveFailed">Infinitary 無法移除那個瀏覽器。請再試一次。</string>
+    <string name="devicesBrowserRemoveLabel">移除 %1$s</string>
+    <string name="devicesBrowserTailscaleAsk">為了能從另一台裝置開啟，這台電腦會向 Tailscale 取得 %1$s 的 HTTPS 憑證。</string>
+    <string name="devicesBrowserTailscaleFailed">Tailscale 沒有提供 %1$s 的憑證。</string>
+    <string name="devicesBrowserTailscaleFetching">正在取得 %1$s 的憑證…</string>
+    <string name="devicesBrowserTailscaleGet">取得憑證</string>
+    <string name="devicesBrowserTailscaleNoCertificates">這台電腦上正在執行 Tailscale，但你的 Tailscale 網路沒有 HTTPS 憑證。若要從另一台裝置開啟，請在 Tailscale 的 DNS 設定中開啟 MagicDNS 與 HTTPS。</string>
+    <string name="devicesBrowserTailscaleNone">若要從另一台裝置開啟，請在這台電腦上開啟內建 Tailscale 或執行 Tailscale App，然後在 Tailscale 的 DNS 設定中開啟 HTTPS 憑證。</string>
+    <string name="devicesBrowserTailscaleOpenConsole">開啟 Tailscale 的 DNS 設定</string>
+    <string name="devicesBrowserTailscalePublic">%1$s 這個名稱會出現在公開的憑證紀錄中，任何人都能讀取。</string>
+    <string name="devicesBrowserTryAgain">再試一次</string>
+    <string name="devicesBrowsersLabel">瀏覽器</string>
+    <string name="devicesBrowsersNone">還沒有配對的瀏覽器。請按「從網頁瀏覽器控制」進行配對。</string>
+    <string name="devicesBrowsersSay">你配對的瀏覽器會像這個視窗一樣開啟你的大副：在這台電腦上，或在你 Tailscale 網路中的另一台裝置上。</string>
     <string name="devicesCarriedOn">一台連絡不上的電腦的任務在%1$s上繼續，那個項目已從你的清單中移除。</string>
     <string name="devicesCarryNotRemoved">%1$s的任務已移走，但無法把它從你的清單中移除：%2$s</string>
     <string name="devicesCarryRunsOn">執行於：%2$s，連絡不上的%1$s的任務現在在這裡繼續</string>
@@ -2935,6 +3044,8 @@
     </plurals>
     <string name="feedSignedOff">船員在你的回覆下結束了這份回答</string>
     <string name="feedStarted">已開始</string>
+    <string name="feedStopUnasked">Infinitary 在沒有收到停止要求的情況下被停止，例如被其他程式停止或因登出而停止，現已重新開始。</string>
+    <string name="feedStopUnaskedHeld">Infinitary 在沒有收到停止要求的情況下反覆被停止，例如被其他程式停止，因此一直保持停止，直到在這裡重新開始。</string>
     <string name="feedStopped">已停止</string>
     <plurals name="feedTagCheckFinished">
         <item quantity="other">%2$s：已檢查 %1$s 個任務的標籤。</item>
@@ -3703,6 +3814,7 @@
     <string name="listingStripRepositoryNew">%1$s，全新且公開，由你按下時建立</string>
     <string name="listingStripWhere">收錄於</string>
     <string name="listingTakeBackButton">撤回</string>
+    <string name="listingTakeBackTitle">撤回 %1$s</string>
     <string name="listingTaskTitle">分享 %1$s</string>
     <string name="localYesAllow">允許</string>
     <string name="localYesAllowHelp">需要本機核准時，允許正在等候的電腦存取。</string>
@@ -3851,11 +3963,17 @@
     <string name="mergedWithBatchWhereItLives">已隨批次 %1$s 在專案所在處合併</string>
     <string name="mergesNext">檢查通過後，Infinitary 就會合併它。</string>
     <string name="mergesOnItsOwn">自行合併</string>
+    <string name="modelChoiceAdviceAway">徵求意見時沒有選 %1$s，儘管它剩餘的額度更多，因為審查或變更用的就是它的供應商。</string>
+    <string name="modelChoiceAdviceKept">%2$s 是這個等級上另一家供應商的模型，剩餘額度只有 %1$s%% 或更少，所以意見留在審查者的供應商。</string>
+    <string name="modelChoiceAdviceKeptCredits">%1$s 是這個等級上另一家供應商的模型，額度已用完，會使用點數，所以意見留在審查者的供應商。</string>
     <string name="modelChoiceReviewAway">審查交給了建置者以外的供應商，沒有選 %1$s，儘管它剩餘的額度更多。</string>
     <string name="modelChoiceReviewKept">%2$s 是這個等級上另一家供應商的模型，剩餘額度只有 %1$s%% 或更少，所以審查留在建置者的供應商。</string>
     <string name="modelChoiceReviewKeptCredits">%1$s 是這個等級上另一家供應商的模型，額度已用完，會使用點數，所以審查留在建置者的供應商。</string>
+    <string name="modelReasonAdviceAway">在審查者以外的供應商上就 %1$s 的發現提供意見</string>
+    <string name="modelReasonAdviceKept">在審查者的供應商上就 %1$s 的發現提供意見</string>
     <string name="modelReasonReviewKept">在建置者的供應商上審查 %1$s</string>
     <string name="modelReasonReviewKeptUnnamed">在建置者的供應商上審查</string>
+    <string name="modelWhyKindAdviceOf">就 %1$s 的發現提供意見</string>
     <string name="modelWhyKindBuild">實作</string>
     <string name="modelWhyKindFix">修正</string>
     <string name="modelWhyKindFromPlan">來自已驗證的計畫</string>
@@ -3896,6 +4014,7 @@
     <string name="modelWhyNamedSkips">你指定了模型</string>
     <string name="modelWhyNoReading">沒有讀數</string>
     <string name="modelWhyNotUsed">未使用</string>
+    <string name="modelWhyOutcomeAdvice">未選：審查或變更用的是它的供應商</string>
     <string name="modelWhyOutcomeAllowance">剩餘 %1$s%% 或更少</string>
     <string name="modelWhyOutcomeCannotServe">無法處理這一輪</string>
     <string name="modelWhyOutcomeReviewer">未選：與建置者同一供應商</string>
@@ -3944,7 +4063,7 @@
     <string name="nowPanelBoardDragStarted">拖曳到某一欄。每一欄都會說明放下後會發生什麼。</string>
     <string name="nowPanelBoardDropAsks">「放棄任務」會詢問一次。取消不會寫入任何內容。</string>
     <string name="nowPanelBoardDropChanged">%1$s 已有變動。放下之前請再看一次。</string>
-    <string name="nowPanelBoardEarlierCapped">搜尋只會顯示最新的相符項目。多輸入一些編號或標題來縮小範圍。</string>
+    <string name="nowPanelBoardEarlierCapped">搜尋只會顯示最前面的相符項目。再輸入一個詞來縮小範圍。</string>
     <string name="nowPanelBoardEarlierReading">正在尋找較早的任務…</string>
     <string name="nowPanelBoardEarlierUnavailable">目前無法取得較早的結果。「已完成 · 7 天」仍會列出本週的任務。</string>
     <string name="nowPanelBoardEmptyAsks">你的訊息在看板上都沒有工作</string>
@@ -4228,7 +4347,7 @@
     <string name="panelReadsActivity">活動動態</string>
     <string name="panelReadsAllowance">你的方案額度</string>
     <string name="panelReadsAutomations">你的自動化及其執行時間</string>
-    <string name="panelReadsClosedTasks">你已關閉的任務，依編號或標題尋找</string>
+    <string name="panelReadsClosedTasks">你已關閉的任務，依其中的字詞尋找，並附上相符的字詞</string>
     <string name="panelReadsDirectionHistory">一條長期指引及其修改紀錄</string>
     <string name="panelReadsDirections">你的長期指引</string>
     <string name="panelReadsKeptJobs">任務關閉後仍在執行的工作</string>
@@ -4673,6 +4792,7 @@
     <string name="phoneRecordDeliveryLocal">本機合併</string>
     <string name="phoneRecordDeliveryPullRequest">Pull request</string>
     <string name="phoneRecordDeliveryRigor">謹慎度：%1$s</string>
+    <string name="phoneRecordDropOpenCard">它的卡片「%1$s」仍在等你回答，會隨任務一起消失。</string>
     <plurals name="phoneRecordDropPartsPlanned">
         <item quantity="other">它的 %1$s 個部分（%2$s）仍維持計畫中。</item>
     </plurals>
@@ -5227,6 +5347,7 @@
     <string name="placeOnThisComputer">在 這台電腦 上</string>
     <string name="placeOneTaskWait">等待中，因為另一個任務正在工作：macOS 記憶體不足時，一次只開始一個任務。現有的工作留在開始的地方。</string>
     <string name="placeOther">另一台電腦</string>
+    <string name="placeOtherComputer">另一台電腦</string>
     <string name="placePickedAwayWait">等待 %1$s 恢復連線：決策模型依照你的長期指引選擇了它。現有的工作留在開始的地方。</string>
     <string name="placePickedChose">自動選擇了 %1$s：決策模型依照你的長期指引選擇了它。</string>
     <string name="placePickedChoseBy">自動選擇了 %1$s：決策模型依照你的長期指引選擇了它（由 %2$s 回答）。</string>
@@ -5245,6 +5366,7 @@
     <string name="placeTaskChosenComputerWait">「%1$s」正在等待所選電腦確認準備。它不會在其他地方開始。</string>
     <string name="placeTaskWait">「%1$s」：%2$s</string>
     <string name="placeThisComputer">這台電腦</string>
+    <string name="placeThisComputerLead">這台電腦</string>
     <string name="placeUncomparedWait">等待一台有空間可以開始的相容電腦。現有的工作留在開始的地方。</string>
     <string name="placeUseOnNoneHere">這台電腦上沒有帳號可以執行這個專案的工作。在 設定 → 智慧等級 中把這個專案加入某個帳號的「用於」。</string>
     <string name="placeUseOnWait">等待中：可用的帳號都不能執行 %1$s。在 設定 → 智慧等級 中把 %1$s 加入某個帳號的「用於」。</string>
@@ -5672,6 +5794,10 @@
     <string name="recordClosedProgramEnded">已無需繼續，它的程序沒等它就結束了</string>
     <string name="recordClosedProgramRead">已回答，它的程序已讀取它的結果</string>
     <string name="recordClosedReleased">已透過外部流程發布</string>
+    <string name="recordClosedReviewAdvice">已就審查發現給出意見：%1$s</string>
+    <string name="recordClosedReviewAdviceAdvised">已給出意見</string>
+    <string name="recordClosedReviewAdviceAnswered">審查發現卡片在意見出來之前已得到回答</string>
+    <string name="recordClosedReviewAdviceBlocked">受阻</string>
     <string name="recordClosedReviewPassed">審查已通過：%1$s</string>
     <string name="recordClosedReviewPlanBlocked">受阻</string>
     <string name="recordClosedReviewPlanClear">沒有問題</string>
@@ -5744,6 +5870,7 @@
     <string name="recordDeliveryLocalMerge">本機合併</string>
     <string name="recordDeliveryPullRequest">Pull request</string>
     <string name="recordDropCancel">取消</string>
+    <string name="recordDropOpenCard">它的卡片「%1$s」仍在等你回答，會隨任務一起消失。</string>
     <string name="recordDropReviewStale">這項任務已變更。放棄前請再審查一次。</string>
     <string name="recordDropTask">放棄任務</string>
     <string name="recordEffortKeep">保留 %1$s</string>
@@ -5924,6 +6051,8 @@
     <string name="recordNoteCrewPersonalRead">已在 %1$s 讀取個人指示和技能，版本 %2$s。</string>
     <string name="recordNoteCrewPlacedOnRail">已放到側欄：%1$s</string>
     <string name="recordNoteCrewProgramStartedWhileWorking">在處理「%2$s」（%1$s）時開始</string>
+    <string name="recordNoteCrewProjectFilesHeld">讀取 %1$s 花費過久，所以這個對話開啟時缺少專案自己的部分指示和技能。</string>
+    <string name="recordNoteCrewProjectFilesOutside">未載入，因為連結指向專案之外：%1$s。要在這裡使用，請在專案內放一份副本。</string>
     <string name="recordNoteCrewQueuedGuidanceDelivered">已送出原本等待這一輪結束的引導訊息</string>
     <string name="recordNoteCrewQuietFor">%1$s 分鐘沒有動靜</string>
     <string name="recordNoteCrewQuietInsideCall">已在 %1$s 中停留 %2$s</string>
@@ -6132,6 +6261,12 @@
     <string name="recordNoteMergeWriteRan">依船長的點選，已在 %2$s 上執行一次 %1$s。</string>
     <string name="recordNoteMergeWriteRefused">船長對 %1$s 的點選沒有送出任何內容：%2$s</string>
     <string name="recordNoteMergeWriteUnknown">依船長的點選，已向 %2$s 送出一次 %1$s；結果不明（%3$s）。它不會再次送出。</string>
+    <string name="recordNoteQuestionLost">任務關閉時，它的問題「%1$s」仍未得到回答</string>
+    <string name="recordNoteReviewAdviceCloseFailed">無法關閉這次意見：%1$s</string>
+    <string name="recordNoteReviewAdviceDidNotStart">意見未能開始</string>
+    <string name="recordNoteReviewAdviceFinished">對審查發現的意見已完成：%2$s 項發現，%1$s 項正確，%4$s 個不同選擇，%3$s 個新選項</string>
+    <string name="recordNoteReviewAdviceNotRun">對審查發現的意見未進行：%1$s</string>
+    <string name="recordNoteReviewAdviceStarted">已開始就審查發現徵求意見：%1$s</string>
     <string name="recordNoteReviewAssessmentCloseFailed">無法關閉評估：%1$s</string>
     <string name="recordNoteReviewBuildersComputer">建置者的電腦</string>
     <string name="recordNoteReviewCloseFailed">無法關閉審查：%1$s</string>
@@ -6397,7 +6532,7 @@
     <string name="refuseShowABrowserPageYouControlFirst">請先顯示你正在控制的瀏覽器頁面</string>
     <string name="refuseShowABrowserWithControlAvailableFirst">請先顯示可以控制的瀏覽器</string>
     <string name="refuseShowACardBesideABrowserPageFirst">請先在瀏覽器頁面旁顯示一張卡片</string>
-    <string name="refuseShowACardWithAModelMenu">請先顯示計畫卡片的評審或合併卡片的仔細審查</string>
+    <string name="refuseShowACardWithAModelMenu">請先顯示計畫卡片的評審、審查發現卡片的徵求意見或合併卡片的仔細審查</string>
     <string name="refuseShowAStartedTaskThatCanMove">請先顯示一項已開始且可移到另一台電腦的任務</string>
     <string name="refuseShowAStartedTaskThatCanSwitchModel">請先顯示一項已開始且可以切換模型的任務資訊</string>
     <string name="refuseShowAStartedTasksRecordFirst">請先顯示一項已開始任務的紀錄</string>
@@ -7279,6 +7414,7 @@
     <string name="settingsCommandStopDescription">結束只會關閉這個視窗，你的大副和船員會繼續工作。停止會讓他們停下，直到你再次開始 Infinitary。</string>
     <string name="settingsCommandStopFailed">你的大副已經停止了。</string>
     <string name="settingsCommandStopTitle">沒有這個視窗，你的大副也會繼續工作</string>
+    <string name="settingsCommandStopUnwritten">Infinitary 無法要求你的大副停止，因此它仍在執行。請檢查這台電腦是否有可用的磁碟空間，然後再試一次。</string>
     <string name="settingsCommandStopping">正在停止…</string>
     <string name="settingsCommunityDiscord">Discord</string>
     <string name="settingsCommunityDiscordLine">加入後可以提問，看看大家在做什麼。</string>
@@ -8295,6 +8431,7 @@
     <string name="settingsIntegrationsAskerLine">%1$s 詢問：Infinitary 不再詢問；在讀取或變更他人擁有或可見的內容之前，%1$s 會詢問你。</string>
     <string name="settingsIntegrationsCheckNow">立即檢查</string>
     <string name="settingsIntegrationsCliCrewReach">船員的指令仍然可以讀取 GitHub CLI 為你自己保存的登入。</string>
+    <string name="settingsIntegrationsCommandExample">直接執行可查看有什麼在等你，也可以加上 card、task、say、watch 等執行。加上 note - &lt; note.txt，就能把 note.txt 裡的話作為便條傳給大副。</string>
     <string name="settingsIntegrationsCommandIntro">讓 %1$s 上你自己的程式和 AI 代理程式以你的身分讀取和處理你的卡片與任務。</string>
     <string name="settingsIntegrationsCommandOffKept">已關閉。已儲存的便條會保留，在你開啟之前，這條指令會回傳錯誤。</string>
     <string name="settingsIntegrationsCommandReach">船員永遠拿不到它，而且便條只是資訊，從來不是指令。</string>
@@ -10070,6 +10207,14 @@
     <string name="settingsVersionRunning">%1$s。</string>
     <string name="settingsVersionShowMore">顯示更多</string>
     <string name="settingsVersionTitle">版本</string>
+    <string name="settingsVideoGenerationAllow">允許 %1$s 用於影片生成</string>
+    <string name="settingsVideoGenerationHeading">影片生成</string>
+    <string name="settingsVideoGenerationIntro">當工作需要影片時，例如發表短片或動態背景，船員用它生成短影片。</string>
+    <string name="settingsVideoGenerationModel">模型</string>
+    <string name="settingsVideoGenerationModelNote">這是 xAI 公布的價格，每段影片都計入你的 Grok 額度。新選擇從下一段影片開始生效。</string>
+    <string name="settingsVideoGenerationModelPrice">%1$s：720p 每秒 %2$s</string>
+    <string name="settingsVideoGenerationModelStandard">%1$s（標準）</string>
+    <string name="settingsVideoGenerationSaveFailed">無法儲存影片生成清單。請再試一次。</string>
     <string name="settingsWebSearchAdd">新增</string>
     <string name="settingsWebSearchAddExaKey">使用你的金鑰的 Exa</string>
     <string name="settingsWebSearchAddFailed">無法新增該服務。請再試一次。</string>
@@ -10260,10 +10405,12 @@
     <string name="settleProblemHostUnreached">無法連線到專案的主機，請再試一次</string>
     <string name="settleProblemLocalConflict">無法更新到最新，這項工作和你的專案改動了同一處</string>
     <string name="settleProblemMissingHere">這部電腦上缺少它需要的東西</string>
+    <string name="settleProblemNotSigned">這個專案會簽署提交，但 git 無法簽署這次合併。沒有任何變更。請解鎖或修復你的簽署金鑰，然後重新合併。</string>
     <string name="settleProblemNotSignedIn">應用程式沒有登入專案所在處，請在 設定 → 專案 中登入，或把專案留在這部電腦上</string>
     <string name="settleProblemProjectNotFound">在專案所在處找不到這個專案</string>
     <string name="settleProblemSignInAgain">專案的主機沒有接受這部電腦上的登入，請在 設定 → 專案 中重新登入</string>
     <string name="settleProblemSignInRefused">專案的主機沒有接受這部電腦上的登入</string>
+    <string name="settleProblemSigningUnanswered">這個專案會簽署提交，但你的簽署程式沒有在 %1$s 秒內回應。沒有任何變更。請解鎖它，然後重新合併。</string>
     <string name="settleProblemStopped">它在完成之前被停止了</string>
     <string name="settleProblemUncommittedEdits">你的專案裡有尚未提交的修改，請先提交或把它們擱置</string>
     <string name="settleProblemUnknown">出了點問題，請再試一次</string>
@@ -10288,6 +10435,7 @@
     <string name="settleReviewUncovered">它不涵蓋待合併的版本 %1$s。</string>
     <string name="settleRunRest">在 %2$s 請求的執行 %3$s，Infinitary 正在關注；%1$s讀取</string>
     <string name="settleRunningFor">已執行 %1$s</string>
+    <string name="settleSigning">正在為合併簽署。如果你的簽署程式要求輸入密碼短語或觸碰，請在這台電腦上回應。</string>
     <string name="settleVerdictBaselineBlocked">主分支上也已損壞</string>
     <string name="settleVerdictFailsOnMain">主分支上也未通過</string>
     <string name="settleVerdictMainLine">主分支上這項檢查最新的一次執行也未通過，版本 %2$s，%1$s讀取，所以失敗與這項變更無關；Infinitary 會關注主分支上的這項檢查。</string>
@@ -10415,6 +10563,7 @@
     <string name="shellCardResize">調整卡片大小</string>
     <string name="shellCardSearchAside">已擱置</string>
     <string name="shellCardSearchAway">評審中，暫時移開</string>
+    <string name="shellCardSearchAwayAdvice">徵求意見中，暫時移開</string>
     <string name="shellCardSearchGroup">卡片</string>
     <string name="shellCardSearchHeld">其他專案</string>
     <string name="shellCardSearchLabel">搜尋開啟的卡片</string>
@@ -10739,6 +10888,12 @@
     </plurals>
     <string name="taskMarkersAdded">這項任務加上了標識：%1$s。</string>
     <string name="taskMarkersRemoved">這項任務拿掉了標識：%1$s。</string>
+    <string name="taskMatchAnswer">在你的回答中</string>
+    <string name="taskMatchCard">在卡片中</string>
+    <string name="taskMatchGoal">在目標中</string>
+    <string name="taskMatchMessage">在你的訊息中</string>
+    <string name="taskMatchReply">在討論串中</string>
+    <string name="taskMatchReport">在回報中</string>
     <string name="taskMoveCrashHeld">應用程式在它的回合中意外停止了兩次，所以由你的大副決定如何繼續。</string>
     <string name="taskMoveWithFirstmate">它在你的大副手上。</string>
     <string name="taskNextMoveCrewStopped">它的船員在 %1$s 前停止了它並移到待辦清單：%3$s。它在等待：%2$s。在它開始之前，不會有任何內容回到審查。</string>
@@ -10755,6 +10910,8 @@
     <string name="taskPinPin">釘選</string>
     <string name="taskPinUnpin">取消釘選</string>
     <string name="taskPostureAccess">因存取權限而暫停</string>
+    <string name="taskPostureAdvice">正在 %1$s 上徵求意見</string>
+    <string name="taskPostureAdviceStarting">正在開始徵求意見</string>
     <string name="taskPostureBatchCheck">正在等待批次檢查</string>
     <string name="taskPostureCaptain">工作已暫停</string>
     <string name="taskPostureChangesRequested">%1$s 要求修改</string>
@@ -10778,19 +10935,39 @@
     <string name="taskPostureTimedWait">正在等待自動繼續</string>
     <string name="taskPostureUnobserved">背景工作狀態不明</string>
     <string name="taskPostureWaitingFor">正在等待 %1$s</string>
+    <string name="taskQueueWaitComputer">正在等待一台電腦來啟動它</string>
     <string name="taskQueueWaitCouldNotStartAlso">無法開始。%1$s 另外：%2$s</string>
     <string name="taskQueueWaitCouldNotStartRetries">無法開始。%1$s 那裡的訂閱方案有餘裕後，它會自動重新開始。</string>
     <string name="taskQueueWaitCouldNotStartRetriesAlso">無法開始。%1$s 那裡的訂閱方案有餘裕後，它會自動重新開始。另外：%2$s</string>
+    <string name="taskQueueWaitDecision">正在等待你的決定</string>
     <string name="taskQueueWaitEvent">正在等待 %1$s</string>
     <string name="taskQueueWaitFilingUnread">你的大副還沒看過</string>
     <string name="taskQueueWaitFilingYours">等待你按下開始</string>
+    <string name="taskQueueWaitFirstmateGo">正在等待大副發出開始指令</string>
+    <string name="taskQueueWaitLevelHigh">正在等待適合困難任務的模型</string>
+    <string name="taskQueueWaitLevelHighAllowance">正在等待還有額度的適合困難任務的模型</string>
+    <string name="taskQueueWaitLevelHighPictures">正在等待能讀取圖片的適合困難任務的模型</string>
+    <string name="taskQueueWaitLevelLow">正在等待適合簡單任務的模型</string>
+    <string name="taskQueueWaitLevelLowAllowance">正在等待還有額度的適合簡單任務的模型</string>
+    <string name="taskQueueWaitLevelLowPictures">正在等待能讀取圖片的適合簡單任務的模型</string>
+    <string name="taskQueueWaitLevelMedium">正在等待適合普通任務的模型</string>
+    <string name="taskQueueWaitLevelMediumAllowance">正在等待還有額度的適合普通任務的模型</string>
+    <string name="taskQueueWaitLevelMediumPictures">正在等待能讀取圖片的適合普通任務的模型</string>
+    <string name="taskQueueWaitLevelPremium">正在等待隨需模型</string>
+    <string name="taskQueueWaitLevelPremiumAllowance">正在等待還有額度的隨需模型</string>
+    <string name="taskQueueWaitLevelPremiumPictures">正在等待能讀取圖片的隨需模型</string>
+    <string name="taskQueueWaitParts">正在等待它的各個部分</string>
+    <string name="taskQueueWaitPlanAllowance">正在等待方案額度</string>
     <string name="taskQueueWaitPlanParts">正在等待建立計畫的各個部分</string>
+    <string name="taskQueueWaitProviderAllowance">正在等待 %1$s 的額度</string>
     <string name="taskQueueWaitSince">%2$s · 自 %1$s 起</string>
     <string name="taskQueueWaitSinceUnrecorded">%1$s · 未記錄等待開始時間</string>
+    <string name="taskQueueWaitStartTime">正在等待開始時間</string>
     <string name="taskQueueWaitStarts">%1$s 開始</string>
     <string name="taskQueueWaitTag">正在等待包含 %1$s 的標籤</string>
     <string name="taskQueueWaitTagApart">無法自行開始：沒有一個標籤能包含合併到多個專案中的工作（%1$s；其餘在 %2$s）</string>
     <string name="taskQueueWaitTagApartIn">%2$s 在 %1$s</string>
+    <string name="taskQueueWaitTasks">正在等待 %1$s</string>
     <string name="taskRecordCrashHeldGuidance">可能正是這個回合讓應用程式停止了，所以應用程式不再執行它，並保留它的訊息。你的大副正在選擇是給它指引、在新對話中重新開始，還是換到另一個模型。</string>
     <string name="taskRecordCrashHeldNote">已暫停而未繼續，因為應用程式在它的回合中意外停止了兩次。</string>
     <string name="taskRecordCrewRefusedNote">你的大副把這個任務的報告理解為 %1$s 拒絕了它的帳戶。在你恢復之前，這個帳戶不會開始新的乘組工作，已在其上的乘組工作也會等待。</string>
@@ -10882,6 +11059,9 @@
     <string name="taskTimeUnderMinute">不到 1 分</string>
     <string name="taskTimeWholeClosed">從建立到關閉共 %1$s</string>
     <string name="taskTimeWholeOpen">從建立到現在共 %1$s，仍未關閉</string>
+    <string name="taskWaitAllowanceLevel">%1$s 級別模型的額度</string>
+    <string name="taskWaitAllowancePlan">方案額度</string>
+    <string name="taskWaitAllowanceProvider">%1$s 額度</string>
     <string name="taskWaitBackgroundRunningSince">背景工作 · 自 %1$s 起執行中</string>
     <string name="taskWaitBackgroundWork">背景工作</string>
     <string name="taskWaitBacklog">等待開始</string>
@@ -10889,12 +11069,15 @@
     <string name="taskWaitChainUpdate">正在等待 %2$s · %1$s 在等待應用程式更新</string>
     <string name="taskWaitChainVia">正在等待 %2$s · 它在等待 %1$s</string>
     <string name="taskWaitDecision">等待你的決定</string>
+    <string name="taskWaitDropped">%1$s（已放棄）</string>
     <string name="taskWaitDueCheckBack">回頭查看原定於 %1$s</string>
     <string name="taskWaitDueEvents">下一批事件原定於 %1$s</string>
     <string name="taskWaitDueRead">下次讀取原定於 %1$s</string>
     <string name="taskWaitDueReset">重設原定於 %1$s</string>
     <string name="taskWaitDueStart">開始時間原定於 %1$s</string>
     <string name="taskWaitLabelRecorded">%1$s · 等待記錄於 %2$s</string>
+    <string name="taskWaitLevelModel">%1$s 級別的模型</string>
+    <string name="taskWaitLevelModelPictures">能讀圖片的 %1$s 級別模型</string>
     <string name="taskWaitLine">%2$s · %1$s</string>
     <string name="taskWaitLineRecorded">%2$s · %1$s · 等待記錄於 %3$s</string>
     <string name="taskWaitNextCheckBack">回頭查看 %1$s</string>
@@ -11128,6 +11311,7 @@
         <item quantity="other">這台電腦上的命令已結束 · 剩餘 %1$s 個處理程序</item>
     </plurals>
     <string name="uiTaskResourceRunReadingsUnavailable">沒有讀數</string>
+    <string name="uiTaskResourceRunRebuild">優先執行：重建已核准的變更</string>
     <string name="uiTaskResourceRunRunning">正在 %1$s 上執行</string>
     <string name="uiTaskResourceRunRunningHere">正在這台電腦上執行</string>
     <string name="uiTaskResourceRunUnavailable">無法取得 %1$s 上的執行狀態</string>

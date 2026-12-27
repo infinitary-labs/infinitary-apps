@@ -57,6 +57,9 @@ export const KEPT_KEYS = {
     "rerouted",
     // Why main's checks could not be read for a waiting task (`MainCheckWatcher`).
     "mainCheckReadProblem",
+    // A question a close took down unanswered, one line for each: a stronger
+    // model's restart reads them back for its brief (`questionsLostBy`).
+    "lostQuestion",
     // Where a closed task's unmerged work was saved: each save, since a
     // reopened task can save again (`savedWorkPage`, `keptRefOf`).
     "saved",

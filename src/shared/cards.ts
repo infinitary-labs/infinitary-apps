@@ -194,6 +194,13 @@ export const cardActionSchema = z.object({
    * it, and a body's script cannot press it.
    */
   critique: z.literal(true).optional(),
+  /**
+   * Advise on a reviewer's own Review finding card (docs/delivery-rigor.md
+   * "Advising on review findings"): the press starts another model's advice
+   * on the findings shown and resolves nothing, on the same terms as
+   * `critique`.
+   */
+  advise: z.literal(true).optional(),
   /** Only the host binds this send to a draft observation; it carries no merge effect. */
   sendDraft: z.string().optional(),
   /** The choice says no to every other one (INF-3108); a decision with none gets `withAppDecline`'s. */

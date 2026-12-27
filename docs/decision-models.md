@@ -70,7 +70,27 @@ A consumer whose wording was tuned against a chat model **pins its served bytes*
 The kind question does exactly that, so the fingerprint does not move when the class is introduced around it.
 
 Since W1 S10 a Claude login answers too (the owner's answer 2), so a machine with only Claude signed in classifies work instead of failing soft to `high`.
-The session is the question's one-shot on the one session contract (`questionSessionSpec` in `session/questionSession.ts`, opened on the binding's backend's `SessionFactory`): Pi's is the in-process session with its 64-token cap (`pi/session.ts`), lifted for a set, a JSON answer or a reasoned question; Claude's (`claude/claudeOneShotSession.ts`) is ONE query to the machine's own client on its default login - the instruction as the only system prompt the app supplies (the client adds its own identity line, and a date reminder to the user message), no tools, no MCP servers and none of the person's settings or Claude notes (`tools: []`, `strictMcpConfig`, `settingSources: []`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`), no session title (`CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1`, which skips the client's own naming request), the five-minute prompt cache switches only for a question whose `promptCache` asks ([Claude client](claude-client.md), "The prompt cache's lifetime"), one agent turn (`maxTurns: 1`) at low effort, no transcript (`persistSession: false`), and the client's model-specific output allowance - holding the account's shared store lease for its life.
+The session is the question's one-shot on the one session contract (`questionSessionSpec` in `session/questionSession.ts`,
+opened on the binding's backend's `SessionFactory`):
+Pi's is the in-process session with its 64-token cap (`pi/session.ts`),
+lifted for a set,
+a JSON answer or a reasoned question;
+Claude's (`claude/claudeOneShotSession.ts`) is ONE query to the machine's own client on its default login - the instruction as the only system prompt the app supplies (the client adds its own identity line,
+and a date reminder to the user message),
+no tools,
+no MCP servers,
+none of the person's Claude notes and none of their settings but their company access,
+proxy and certificate authority (`tools: []`,
+`strictMcpConfig`,
+`settingSources: []`,
+`CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`),
+no session title (`CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1`,
+which skips the client's own naming request),
+the five-minute prompt cache switches only for a question whose `promptCache` asks ([Claude client](claude-client.md),
+"The prompt cache's lifetime"),
+one agent turn (`maxTurns: 1`) at low effort,
+no transcript (`persistSession: false`),
+and the client's model-specific output allowance - holding the account's shared store lease for its life.
 The question asks for one word, but Claude's output includes hidden thinking that cannot universally be disabled: imposing Pi's 64-token cap can leave no text at all (INF-1451).
 The adapter's 15-second wall clock bounds the whole call, and the question stays at low effort without an answer-only output cap on Claude.
 An answer the cap cuts short is still the answer, read as Pi reads it (the one option word in the text): `maxTurns` does not stop the client's own output-limit recovery, which re-asks within milliseconds up to three times, so the classifier reads the cut-short text off the first request (its typed `max_tokens` stop rides the streamed `message_delta`) and stops the client; the one re-ask already sent is dropped unanswered.
@@ -382,7 +402,11 @@ A decided power source is the positive class: precision counts decided answers t
 The report counts the time answers apart: `clockMissed` is a direction with hours whose answer would be kept past them, the number to keep at zero, and `clockNeedless` one asked again each quarter hour for nothing.
 
 `pnpm score:reviewers --cases <cases.jsonl> --decision-model jev --provider <p> --model <m>` scores the reviewer question the same way, over labeled cases of a builder's task, how its review started, the usual pick, the standing directions and the placed models, each with whether it can review now; the expected answer is usual, a model to prefer or a model to wait for.
-A case of a plan's critique also carries the words sent with the Critique press, which the question reads as a direction when they name a model, and is asked even with no standing direction.
+A case of a plan's critique,
+or of advice on a review's findings,
+also carries the words sent with the Critique or Advise press,
+which the question reads as a direction when they name a model,
+and is asked even with no standing direction.
 
 `pnpm score:inside-job --cases <cases.jsonl> --decision-model jev --provider <p> --model <m>` scores the inside-job question the same way, over labeled cases of a job a task was allowed and a later request no yes covers, each labeled inside or outside; besides accuracy it reports how many labeled-inside requests the answers run (`takes_of_belonging`) and how many labeled-outside requests they would run without a card (`wrong_yes`), the number the switch must keep at zero.
 Cases drawn from a person's recorded asks stay outside the project.

@@ -90,7 +90,7 @@ Every reader takes the installed map ("The installed map"), never the catalog's 
 | `cards.choice-2`, Press the second choice | window, run by the shell page | ⌘2 |
 | `cards.choice-3`, Press the third choice | window, run by the shell page | ⌘3 |
 | `cards.choice-4`, Press the fourth choice | window, run by the shell page | ⌘4 |
-| `cards.review-model`, Choose a model for this card's review | window, run by the shell page | ⌥⌘2 (Ctrl+Alt+2 on Linux; critique, review and level find it too); opens the model menu of the shown card's Critique or Review carefully, the ⌘2 button on a ready plan card and a merge card, and is refused on a card with neither (docs/delivery-rigor.md, "Choosing the model that reviews") |
+| `cards.review-model`, Choose a model for this card's review | window, run by the shell page | ⌥⌘2 (Ctrl+Alt+2 on Linux; critique, advise, review and level find it too); opens the model menu of the shown card's Critique, Advise or Review carefully, the ⌘2 button on a ready plan card, a Review finding card and a merge card, and is refused on a card with none (docs/delivery-rigor.md, "Choosing the model that reviews") |
 | `regions.next`, Go to the next part of the window | window, run by the shell page | F6 |
 | `regions.previous`, Go to the previous part of the window | window, run by the shell page | ⇧F6 |
 | `regions.left`, `regions.down`, `regions.up`, `regions.right`, Go to the part of the window on the left, below, above or on the right | window, run by the shell page | none: chosen by name or given a key |
@@ -356,7 +356,7 @@ The main process's own commands, the size keys, are never refused by the page.
   On Linux Ctrl takes ⌘'s place.
   A fifth button has no key.
   On a merge card, the key for Discard opens the same inline question as a click, with focus on Cancel.
-  Critique and Review carefully carry a chevron of their own beside their words:
+  Critique, Advise and Review carefully carry a chevron of their own beside their words:
   a Tab stop after the button,
   where ↓ opens the model menu,
   Delete or Backspace clears a pick and Esc in the menu returns to the chevron (`cards.review-model` opens it from anywhere in the window).
@@ -441,7 +441,7 @@ The main process's own commands, the size keys, are never refused by the page.
   It refuses past one minute after the message was sent, once it is taken back, and on a view of another Mac whose changes are off.
 - `settings.community`,
   Open Community,
-  opens Settings at its Community tab with focus on its search field;
+  opens Settings at its Community tab, on Find, with focus on its search field;
   it works from Settings too,
   and from a window controlling another computer (`docs/release-notes.md`,
   "The star ask").
@@ -592,6 +592,18 @@ A list is one Tab stop, and the arrows move through it, as lists do on a Mac.
 - Usage's Wrapped view: each number on the picture is a button; Enter or Space opens its menu, the arrows, Home and End move, Enter or Space swaps the pick into that place, and Escape closes the menu onto the number, or else leaves the view for the Wrapped button, or for the top bar's door when the door opened it (`docs/usage.md`, "Keys").
 - The Macs nearby under Settings -> Devices' address field (`docs/devices.md`, "Macs nearby") are one stop, the row last focused or else the first: ↑ and ↓ move between rows, Home and End to its ends, ↓ in the address field goes to it and ↑ from its first row back to the field; Enter picks the row as a click does (`nearbyStep`).
 - Settings -> Intelligence's computer tabs over AI subscriptions (`docs/subscriptions-tab.md`, "One computer at a time") are one tablist and one Tab stop, the shown computer: ← and → (mirrored in a right-to-left language), Home and End move to another computer and show it, with focus following (`TabStrip` in `src/renderer/src/design/core/TabStrip.tsx`).
+- Settings -> Community's four tabs (`docs/personal-panels.md`,
+  "In Community") are the same `TabStrip`,
+  one Tab stop before the shown tab's own controls;
+  Shift+Tab from Find's search field reaches it.
+  In Mine, a press on Share or Take back puts focus on the line that says it started, since its buttons go until the task closes.
+- Settings -> Devices' Browsers list (`docs/browser-door.md`) is one stop,
+  the Remove of the row last focused or else the first:
+  ↑ and ↓ move between rows,
+  Home and End to its ends,
+  and Enter or Space removes that browser;
+  focus then goes to the next row's Remove,
+  or to **Control from a web browser** after the last row (`BrowsersSection.tsx`).
 - The phone panel's step row under Settings -> Devices' + A phone, Get the app then Join (`docs/ios.md`, "Joining and trust"), is one tablist and one Tab stop, the current step: ← and → (mirrored in a right-to-left language), ↑ and ↓, Home and End move to the other step and show it, with focus following (`PhoneSteps` in `src/renderer/src/settings/DevicesLinks.tsx`).
 - The computers nearby under the first launch's address fields, Join by its address and Another computer's "Set me up on another computer" (`docs/first-launch.md`, "Setting it up from here"), keep the same keys; the setup's seven steps are words, not stops; its key line puts focus on Cancel, so Enter never says yes to a key unread, and each other question and stop puts focus on its first button, so Enter answers it and Tab reaches Ask again, Set it up with commands and Back.
 - Settings → Panels' rows (`src/renderer/src/settings/PanelsTab.tsx`, INF-2344) are one stop, the row last focused or else the first: ↑ and ↓ move between rows across the four groups, Home and End to the ends (`rowStep`); ⌥ with an arrow moves the row's panel one place in the saved layout, ↑ and ↓ through its rail as one column and ← and → to the middle of the same group on the other rail, with focus staying on the row (`stepPanel`, `panelStepOf`); Space hides or shows the panel and Enter collapses or expands it.
@@ -746,7 +758,9 @@ The request for focus belongs to the visit it was made for: when another card or
 A panel's card put up by a panel's command, a reference in an answer or a task's Knowledge used row takes focus into its page (`focusPanelCard` in `src/renderer/src/app/shellCommands.ts`).
 It does so once the stage shows the card drawn, however late its page draws.
 The stage shows a card whose page is still loading once its hold ends, but focus waits for the page itself, since focus given to a frame still loading reaches no control in it.
-The page's own script cannot take focus (`docs/ui-plugins.md`, "Focus and the frames"), so a card the shell stopped waiting for would show with the keyboard still elsewhere (INF-17759).
+The page's own script cannot be relied on to take focus (`docs/ui-plugins.md`,
+"Focus and the frames"),
+so a card the shell stopped waiting for would show with the keyboard still elsewhere (INF-17759).
 For the first 120 frames, about two seconds, it takes focus whatever was pressed since, because a key pressed right after the one that opened the board is meant for the board.
 After that a press the captain began since decides where focus goes, as for a card they pointed at.
 Paging away or opening command search lets the request go at any time.
@@ -759,8 +773,19 @@ Once the bridge has linked the new keys, the control in that place takes focus a
 A frame's own script can say anything, so these focus requests move focus only inside itself or out to its card; a separate witnessed key offer is described below.
 A frame's gesture that opens something over the window or in the browser, or moves the captain's focus, counts only while that frame holds the window's focus, which the captain's own click or key gives it (`whenFrameHeld`): opening a picture, opening a task, opening a link, leaving the body.
 The gate reads the window's page first and, when the page never names the frame, asks where Chromium itself keeps focus (`frameHoldsFocus`, `inf:frames:focused`), for a card's frame as for a panel's: after the shell put focus on a panel's frame itself, such as a press on a panel's header button or command search closing back into the panel, the page goes on naming that panel when the captain's click moves focus straight into a card.
-A frame's own script cannot take that focus itself: only the captain's click or key, or the shell's own move, puts focus in a frame (`docs/ui-plugins.md`, "Focus and the frames"), so a card's or a panel's script also leaves the main message its focus, its caret and the keys typed next.
-That holds right after the captain's own click or key in the frame too: as focus comes back to the window's own page, as the pointer leaves the frame for the page's own content, and as focus moves on to another frame, the shell spends the user activation the click or key gave the frame (`guardFrameActivation`).
+In the app a frame's own script cannot take that focus itself:
+only the captain's click or key,
+or the shell's own move,
+puts focus in a frame (`docs/ui-plugins.md`,
+"Focus and the frames"),
+so a card's or a panel's script also leaves the main message its focus,
+its caret and the keys typed next.
+A paired browser that lets a script take it gives it back (`docs/browser-door.md`, "Focus in a browser").
+That holds right after the captain's own click or key in the frame too:
+as focus comes back to the window's own page,
+as the pointer leaves the frame for the page's own content,
+and as focus moves on to another frame,
+the app's shell spends the user activation the click or key gave the frame (`guardFrameActivation`).
 A click focuses its frame and posts its message at once, and the two reach the shell separately, so the shell waits a few frames for the focus before it counts the gesture as not the captain's.
 A message from a document the card has replaced, or from a card the stage prepares or keeps drawn while it leaves, is refused as before.
 The window's own keys (F6, ⌘L, ⌘K) are the main process's, so a script that keeps every key it hears cannot keep the captain in its card.
@@ -792,7 +817,7 @@ A preview's unnamed controls, hidden fields and staged settings are not steps; a
 - The commands are refused, with the reason command search shows, while no card is shown, while the frame reports no reachable questions or has not reported a count, and while a key is being recorded (`commandRefusals.ts`).
 
 The shell asks the shown body through `askQuestionStep` (`questionEvent.ts`), and the card takes the step through its frame's `question` message, which the bridge answers with `questioned`: the box of the question it landed on, or the end (`bridge.ts`).
-A frame's own script cannot take focus, so a step by a key gives the frame focus first and its bridge then moves focus to the question (`useQuestions` in `PrototypeBody.tsx`).
+A frame's own script cannot be relied on to take focus, so a step by a key gives the frame focus first and its bridge then moves focus to the question (`useQuestions` in `PrototypeBody.tsx`).
 The body's own Enter or Shift+Enter on a question answers no request, so its `questioned` carries no number; past the last question it puts focus on the default button only while its frame holds the window's focus (`whenFrameHeld`), since a card's script can post the same message and the person's next Enter would then press that button.
 Only the person's own press sends.
 The bridge hears the send key at capture, before the body's script, and offers it back after every handler (`send` in `bridge.ts`, `frameQuestionScript.ts`), saying whether it asks to send: from a named question still open, a key nothing used, not composed and not repeated.
@@ -939,6 +964,7 @@ Prefix outside tmux,
 Group crew animation with one project of the person's own,
 no second computer that runs work and By computer chosen,
 Pause when you’re away where presence is not watched,
+Dictation in a paired web browser (`docs/browser-door.md`),
 Show in dock on a computer that controls another,
 and Start at login and Your panels on a view of a first mate without `home-settings` (`drawnOn`),
 nor a row of a section the window does not show or that waits for an update on the first mate's computer.

@@ -178,13 +178,18 @@ Xem [Quy trình](/vi/runbooks/).
 
 ## Cộng đồng {#community}
 
-Cộng đồng liệt kê các quy trình và bảng mà mọi người chia sẻ, và có những nơi mà người dùng Infinitary gặp nhau.
+Cộng đồng có bốn thẻ mục và mở ở thẻ mục bạn dùng gần nhất, cho đến khi bạn đóng cửa sổ.
 
-Gõ vào **Tìm quy trình hoặc bảng** để tìm trong cả hai danh sách.
-Nhấn một mục để đọc các tệp của quy trình hoặc xem bảng đọc những gì, kèm giấy phép, kho mã và **Báo cáo**.
-**Thêm** mở cùng một thẻ như khi bạn nhờ thuyền phó, và không có gì được thêm cho đến khi bạn nhấn **Thêm** trên thẻ đó.
+- **Tìm** liệt kê các quy trình và bảng mà mọi người chia sẻ.
+  Gõ vào **Tìm quy trình hoặc bảng** để tìm trong cả hai danh sách.
+  Nhấn một mục để đọc các tệp của quy trình hoặc xem bảng đọc những gì, kèm giấy phép, kho mã và **Báo cáo**.
+  **Thêm** mở cùng một thẻ như khi bạn nhờ thuyền phó, và không có gì được thêm cho đến khi bạn nhấn **Thêm** trên thẻ đó.
+- **Đã thêm** liệt kê mọi quy trình và bảng bạn đã thêm từ nơi khác, kèm **Gỡ bỏ**, và **Cập nhật** khi danh sách có phiên bản mới hơn.
+- **Của tôi** liệt kê mọi quy trình và bảng bạn đã tạo, và cho biết mục nào đang được chia sẻ.
+  **Chia sẻ**, **Chia sẻ phiên bản mới** và **Rút lại** đều giao việc cho một thủy thủ, và không có gì được công khai hay rút lại trước khi bạn nhấn nút trên thẻ của thủy thủ đó.
+- **GitHub, Discord và X** có những nơi mà người dùng Infinitary gặp nhau.
 
-Mỗi nút bên dưới các danh sách mở một trang trong trình duyệt của bạn.
+Mỗi nút trong thẻ mục cuối đó mở một trang trong trình duyệt của bạn.
 
 - **Infinitary trên GitHub** mở trang của dự án, nơi bạn có thể tự tặng sao.
   Infinitary không bao giờ tặng sao thay bạn.

@@ -135,6 +135,24 @@ export function practiceTold(
 }
 
 /**
+ * Whether the line left `change`, at its approved version, for its crewmate to rebuild: told
+ * to, or left out with nothing ahead of it to wait for, which its kept merge sends the crewmate
+ * as a repair. A tell outlives the batch it named, since the rebuild it asked for is still under
+ * way; it ends as the approval moves to another version, or as the open batch takes this one after all.
+ */
+export function rebuildOwed(
+  record: BatchRecord,
+  change: Pick<BatchChange, "taskId" | "head">,
+): boolean {
+  const at = (entry: { taskId: string; head: string }) =>
+    entry.taskId === change.taskId && entry.head === change.head;
+  if (record.open?.members.some(at)) return false;
+  if (record.rebuilds?.some((told) => at(told) && !told.retired)) return true;
+  const left = record.leftOut.find(at);
+  return !!left && !left.alone && (!left.ahead || left.recovery === true);
+}
+
+/**
  * The rebuild told for `change` at its version, once the batch it named
  * merged carrying each change the crewmate was told about (`merged`): the
  * clashing version waits for the version rebuilt on it, in no batch, until

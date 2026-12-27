@@ -537,7 +537,6 @@ export function ModelLevels({
           <fieldset
             id={`fm-slot-picker-${slot}`}
             aria-label={m.settingsLevelsPickerLabel({ level: levelList([slot]) })}
-            className="fm-subs-scroll"
             style={{
               border: 0,
               borderTop: "1px solid var(--line-1)",

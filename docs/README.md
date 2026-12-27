@@ -138,12 +138,14 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `codex-client.md`: using a saved Codex reset through the Codex CLI the person installed.
 - `web-search.md`: the Web search list, which source a crewmate's search uses, and what each source receives.
 - `image-generation.md`: the Image generation list, which crewmate is served `generate_image`, and what one picture sends to OpenAI through a Codex plan or to xAI through a Grok subscription.
+- `video-generation.md`: the Video generation list, which crewmate is served `generate_video`, when a request may leave, and what one video sends to xAI through a Grok subscription.
 - `account-evaluation.md`: signed-in account evaluations, a developer tool.
 
 ## Devices and other computers
 
 - `devices.md`: pairing, device keys and the threat review.
 - `connection.md`: the connection paired devices use.
+- `browser-door.md`: the browser door, pairing a browser, the window drawn in it, and its card notifications.
 - `view.md`: the app as a view of another Mac.
 - `helper.md`: running work for another computer with no window, and the one writer of each store under `userData/work/`.
 - `harness-policies.md`: Infinitary as the harness, each control it provides beside Claude Code's and Codex's, what Claude Code and Antigravity still enforce, and the Claude permission mode chosen from a Claude Code policy.

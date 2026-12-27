@@ -17,6 +17,7 @@
   "shellCardResize": "调整卡片大小",
   "shellCardSearchAside": "已搁置",
   "shellCardSearchAway": "评审中，暂时移开",
+  "shellCardSearchAwayAdvice": "征求意见中，暂时移开",
   "shellCardSearchGroup": "卡片",
   "shellCardSearchHeld": "其他项目",
   "shellCardSearchLabel": "搜索打开的卡片",

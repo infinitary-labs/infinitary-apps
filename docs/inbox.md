@@ -409,7 +409,7 @@ The rule is `src/core/orchestrator/routineWakes.ts`; `FirstmateLane` reads it fo
   A report on a task that other started work waits on,
   a report made while the task's review stands at findings,
   a report no row of the sort but its last two answered (`stopped`),
-  and a reviewer's note after its verdict on the version it was given (`afterVerdict`).
+  and a reviewer's note after its verdict on the version it was given (`afterVerdict`), unless it lists follow-ups it filed.
 - **What never waits.**
   Everything else.
   A report that may wait goes at once when it also carries filed follow-ups,
@@ -658,9 +658,9 @@ The inbox row is the envelope `{v, origin, ref, facts, ways?, text?}`: `origin` 
   The content dedupe above cannot carry this: it sees only a lane's newest row and one ack for five minutes, and these wakes carry per-emission measurements.
   No record that already existed could either - the task timeline is the captain's history, and the whose-turn ledger names no fact and records no outage wake.
   A task's close purges its names with its rows.
-  Heartbeat updates one `heartbeat-inspection` timestamp per task or shared line in the same table (`docs/automation.md`, "The standstill clock").
+  Heartbeat keeps its looks in the same table, one timestamp per row and per task on each row, with the wait the first mate declared on the row's own (`docs/saved-data/heartbeat-answers.md`).
   An `ask:` or `line:` name is not a task ID, so a task closing does not purge that stamp.
-  It records a look, not resolution.
+  A look alone settles nothing (`docs/automation.md`, "A row's answer").
   Reversible: dropping the table undoes migration 49.
   A host steer on a task lane can name one too (the check watch's, and a browser return's, by its run, browser and count of returns): `enqueueSteerOnce` records it with the row, about the task, and the emitter reads `woken` before it steers.
 - **A captain's Start is a wake (`captain-start`).**
@@ -827,6 +827,7 @@ The inbox row is the envelope `{v, origin, ref, facts, ways?, text?}`: `origin` 
   the card that still waits on the captain;
   a check-back's goes once per check-back),
   the one ask for a check-back while a job runs (`check-back-ask`,
+  15 minutes after the turn that left it running ended,
   once per job),
   a turn the app stopped part way that no other row carries on (`turn-resumed`,
   after a quit or for an update of its computer,

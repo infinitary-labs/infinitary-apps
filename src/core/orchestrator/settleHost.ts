@@ -22,6 +22,7 @@ import type { AskEnding } from "./askEnding";
 import type { CardService } from "./cardService";
 import type { MergeBoundary, MergeGuard, PrOutcome } from "./changeMerge";
 import type { CardStillAsking } from "./keepsOpen";
+import type { AskingCards } from "./lostQuestions";
 import type { MergedStory } from "./mergedStory";
 import type { MergeActor } from "./settleRefusals";
 import type { GuidanceUnfit, TypedWake } from "./wakes";
@@ -64,6 +65,8 @@ export type SettleCards = {
   /** Where a card stands for the captain (`CardService.place`); absent reads every card as theirs. */
   place?(id: string): CardPlace | undefined;
   values(): IterableIterator<Card>;
+  /** Where a task's unanswered questions wait (`openQuestionsOf`). */
+  asking: AskingCards;
   snapshot(): Card[];
   put(next: Card): void;
   reviseBody(id: string, body: string): void;

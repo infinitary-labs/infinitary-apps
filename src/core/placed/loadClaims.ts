@@ -5,12 +5,11 @@ import {
   type LoadRun,
   type LoadSnapshot,
   loadDemandSchema,
-  NORMAL_PRIORITY,
 } from "@shared/load";
 import { NOT_THE_TASKS, neverATasks, taskOfProgram } from "./groupOwners";
 import { callerGone, type LoadJobs } from "./loadGroup";
 import type { LoadJournalEntry, LoadLine } from "./loadLine";
-import { round, shown } from "./loadOrder";
+import { type LineLevel, levelFacts, round, shown } from "./loadOrder";
 import type { Held } from "./loadRunCalls";
 import type { ProcessReading } from "./processResources";
 import { WaitAnswers } from "./waitAnswers";
@@ -110,7 +109,7 @@ export type LoadClaimHost = {
     taskId: string,
     demand: LoadDemand,
   ) => { joined?: number; since?: number } | undefined;
-  priorityOf: (taskId: string) => number;
+  levelOf: (taskId: string) => LineLevel;
   /** How many waiting runs in line start ahead of `run`. */
   aheadOf: (run: Held) => number;
   listeners: Set<LoadListener>;
@@ -357,13 +356,12 @@ export class LoadClaims {
       // Its passing window goes on from where it stopped, never starting again.
       if (place?.since !== undefined) this.host.used.set(held.id, this.host.now() - place.since);
       this.host.commit(at < 0 ? [...others, held] : others.toSpliced(at, 0, held));
-      const priority = this.host.priorityOf(taskId);
       this.host.journal({
         event: "wait",
         taskId,
         hold: held.id,
         demand,
-        ...(priority === NORMAL_PRIORITY ? {} : { priority }),
+        ...levelFacts(this.host.levelOf(taskId)),
         ahead: this.host.aheadOf(held),
         // i18n-exempt: a journal line for reading later, never shown in the window
         ...(place ? { why: "it took back the place its earlier wait kept" } : {}),

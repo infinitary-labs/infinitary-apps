@@ -23,7 +23,8 @@ import {
 } from "./briefLines";
 import { FLEET_STARTED_ANSWER_WORDS, FLEET_STARTED_OPERATION_WORDS } from "./crewStartedWords";
 import { IN_PLACE_OPENING } from "./inPlaceBriefs";
-import { holdsReaderData, READER_DATA_LABEL } from "./readerData";
+import type { LostQuestion } from "./lostQuestions";
+import { holdsReaderData, READER_DATA_LABEL, withReaderDataReminder } from "./readerData";
 
 /**
  * spawn_crewmate v2's structured intent and its fixed rendering (contract
@@ -874,6 +875,42 @@ export function renderProgramPartSection(program: { key: string; title: string }
   ].join(" ");
 }
 
+/** A question an earlier attempt left unanswered, with its card's file or, where none could be saved, its body. */
+export type LeftQuestionFacts = Pick<LostQuestion, "title" | "choices"> &
+  Pick<BasisBriefFacts, "card" | "cardFile" | "pictures" | "recordings">;
+
+/**
+ * The questions the attempt this task replaces had open when it closed
+ * (docs/task-record.md, "A question a close takes down"). Their cards are
+ * gone with it, so only this crewmate can ask them again.
+ */
+export function renderLeftQuestions(
+  previousKey: string,
+  questions: readonly LeftQuestionFacts[],
+): string {
+  const one = questions.length === 1;
+  // i18n-exempt: served to the retry's crewmate in its brief, stays English
+  const opening = `${previousKey} closed with ${one ? "a question" : `${questions.length} questions`} the captain had not answered, and ${one ? "its card" : "their cards"} went down with it. Ask ${one ? "it" : "one"} again, on a card of your own, only if it still applies to your work:`;
+  const lines = questions.flatMap(({ title, choices, card, cardFile, pictures, recordings }) => {
+    const labels = choices.map((choice) => `"${choice}"`).join(", ");
+    // i18n-exempt: served to the retry's crewmate in its brief, stays English
+    const saved = ` Its card is saved whole in ${cardFile}; open it to read what it asked.`;
+    // i18n-exempt: served to the retry's crewmate in its brief, stays English
+    const named = `- "${title}" (choices: ${labels}).${cardFile ? saved : ""}`;
+    // i18n-exempt: served to the retry's crewmate in its brief, stays English
+    const inline = card ? ["  Its card:", card] : [];
+    return [
+      named,
+      ...inline,
+      ...[...(pictures ?? []), ...(recordings ?? [])].map(
+        // i18n-exempt: served to the retry's crewmate in its brief, stays English
+        (file) => `  - A file in that card: ${file}`,
+      ),
+    ];
+  });
+  return withReaderDataReminder([opening, ...lines].join("\n"));
+}
+
 /**
  * Where a task's working copy began when it branches from another task
  * (INF-799 piece 1): that task's last commit, so its work is already on
@@ -1139,7 +1176,8 @@ export function basisSectionParts(
   // assignment carries: the brief names where the rest are, so a conversation
   // that starts over never reads them all again (INF-11899's plan, part b). A
   // repair assessment or a plan critique (`isHostAssessment`) has no review
-  // assignment to carry the builder's report, so it keeps them.
+  // assignment to carry the builder's report, so it keeps them; the advice
+  // on a review's findings carries the newest in its own brief, as a review does.
   const reviewBasis = source === "basis" && reviewer;
   const latest = facts.reports?.at(-1);
   if (reviewBasis && facts.reports?.length) {

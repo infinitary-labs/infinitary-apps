@@ -383,6 +383,26 @@
       <string>%1$ld koliduje</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld koliduje z zadaniem %2$@</string>
+      <key>few</key>
+      <string>%1$ld kolidują z zadaniem %2$@</string>
+      <key>many</key>
+      <string>%1$ld koliduje z zadaniem %2$@</string>
+      <key>other</key>
+      <string>%1$ld koliduje z zadaniem %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeClashesWith</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -461,6 +481,46 @@
       <string>%1$ld w przebudowie</string>
       <key>other</key>
       <string>%1$ld w przebudowie</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRefused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld nie może dołączyć</string>
+      <key>few</key>
+      <string>%1$ld nie mogą dołączyć</string>
+      <key>many</key>
+      <string>%1$ld nie może dołączyć</string>
+      <key>other</key>
+      <string>%1$ld nie może dołączyć</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeTrying</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld właśnie próbowana</string>
+      <key>few</key>
+      <string>%1$ld właśnie próbowane</string>
+      <key>many</key>
+      <string>%1$ld właśnie próbowanych</string>
+      <key>other</key>
+      <string>%1$ld właśnie próbowanej</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeUnchecked</key>

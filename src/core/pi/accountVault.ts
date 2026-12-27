@@ -189,7 +189,7 @@ export class AccountVault {
       accountsDir: paths.accountsDir,
       readerListeners: this.readerListeners,
       liveAccounts: () => this.liveAccounts(),
-      requireAccount: (accountId) => this.requireAccount(accountId),
+      requireAccount: (accountId) => this.requireLiveAccount(accountId),
       refFor: (account) => this.refFor(account),
       saveRegistry: () => this.saveRegistry(),
       status: (accountId, statusOptions) => this.status(accountId, statusOptions),
@@ -1683,6 +1683,13 @@ export class AccountVault {
 
   private requireAccount(accountId: string): AccountRecord {
     const account = this.get(accountId);
+    if (!account) throw new Error(`Unknown account "${accountId}".`);
+    return account;
+  }
+
+  /** The live registry row itself, so a change to it is what `saveRegistry` writes. */
+  private requireLiveAccount(accountId: string): AccountRecord {
+    const account = this.liveAccounts().find((entry) => entry.id === accountId);
     if (!account) throw new Error(`Unknown account "${accountId}".`);
     return account;
   }

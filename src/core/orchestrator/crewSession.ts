@@ -158,6 +158,12 @@ export type CrewmateSpec = CrewmateToolDelegate & {
    * Codex account that may make pictures when the session opens.
    */
   images?: true;
+  /**
+   * It is served `generate_video` and its line (docs/video-generation.md):
+   * set only while the Video generation switch is on and its computer has a
+   * Grok subscription that may make videos when the session opens.
+   */
+  videos?: true;
   /** What its shell carries: its task's commands (docs/axi-commands.md). */
   shell?: TaskShell;
   /**
@@ -534,6 +540,11 @@ function crewmateLanguage(): CrewmateLanguage {
 export const CREWMATE_PICTURES_LINE =
   "You can make pictures with your `generate_image` tool, through the person's Codex plan or Grok subscription and counted on its allowance: use it when your work needs a picture, and look at each one before you use it.";
 
+/** The one line a crewmate served `generate_video` reads (docs/video-generation.md). */
+// i18n-exempt: served to a crewmate model
+export const CREWMATE_VIDEOS_LINE =
+  "You can make short videos with your `generate_video` tool, through the person's Grok subscription and counted on its allowance, where one can cost dozens of times what a picture does: make one only when the work needs a video, and look at its pictures before you use it.";
+
 export function crewmateSessionSpec(
   paths: AppPaths,
   spec: CrewmateSpec,
@@ -557,14 +568,19 @@ function servedCrewmateSpec(
   // the commands it holds; the words mode names them in each description.
   // The routed `web_search` is bound only where its words name it, so the
   // tool and the words a session is served always agree (docs/web-search.md).
-  // `generate_image` likewise, only where its line is served (docs/image-generation.md).
+  // `generate_image` and `generate_video` likewise, only where their lines are
+  // served (docs/image-generation.md, docs/video-generation.md).
   const { onWebSearch: _routed, ...unrouted } = spec;
-  const { onGenerateImage: _pictures, ...searched } =
-    spec.search?.tool === ROUTED_SEARCH.tool ? spec : unrouted;
-  const bound = bindTools(
-    crewmateToolsFor(),
-    spec.images ? { ...searched, onGenerateImage: spec.onGenerateImage } : searched,
-  );
+  const {
+    onGenerateImage: _pictures,
+    onGenerateVideo: _videos,
+    ...searched
+  } = spec.search?.tool === ROUTED_SEARCH.tool ? spec : unrouted;
+  const bound = bindTools(crewmateToolsFor(), {
+    ...searched,
+    ...(spec.images ? { onGenerateImage: spec.onGenerateImage } : {}),
+    ...(spec.videos ? { onGenerateVideo: spec.onGenerateVideo } : {}),
+  });
   const served = spec.openReads ? spec.openReads.serve(bound) : bound;
   // An answer too long to read whole goes to a file beside the crewmate's
   // shell; a computer that runs work saves its own (`SessionHost`).
@@ -655,6 +671,7 @@ function servedCrewmateSpec(
     ) +
     (commandsNote ? `\n\n${commandsNote}` : "") +
     (spec.images && spec.onGenerateImage ? `\n\n${CREWMATE_PICTURES_LINE}` : "") +
+    (spec.videos && spec.onGenerateVideo ? `\n\n${CREWMATE_VIDEOS_LINE}` : "") +
     (spec.machineId === LOCAL_MACHINE_ID
       ? `\n${sourceContext(spec.source, spec.source && sourceIdentity(spec.source))}`
       : "\nThe executing computer supplies its own Infinitary source facts separately. If absent, its source is unknown; never reuse a path from another computer.");

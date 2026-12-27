@@ -152,6 +152,31 @@ describe("a bare task command on a computer that runs work", () => {
     expect(await bare(true)).not.toContain("Fix the footer");
   });
 
+  // Intent: INF-17646's plan, part followup-priority: "an unsafe data reader cannot file high",
+  // so on a computer that runs work too its command's help offers it no priority to set. Only a
+  // reader proposes work on an issue (docs/agents-reach.md, "A reader's offer rows").
+  it("offers a crewmate followup's priority there and a reader its issue and offer", async () => {
+    const help = async (fenced: boolean) => {
+      const at = await placed({ homeChanges: CONTRACT_CHANGES.names });
+      at.spec.appCommandTool = true;
+      if (fenced) at.spec.fenced = true;
+      await at.open();
+      const tool = at.opened[0]?.tools?.find((each) => each.name === "app_command");
+      if (!tool) throw new Error("no command tool");
+      const command = "infinitary-task-axi followup --help";
+      return (await tool.run({ command }, new AbortController().signal)).text;
+    };
+    const crewmate = await help(false);
+    expect(crewmate).toContain("--priority");
+    expect(crewmate).not.toContain("--issue");
+    expect(crewmate).not.toContain("--offer");
+    const reader = await help(true);
+    expect(reader).toContain("--why");
+    expect(reader).toContain("--issue");
+    expect(reader).toContain("--offer");
+    expect(reader).not.toContain("--priority");
+  });
+
   // Intent: INF-16678's approved plan, part review-window-reads: "An unsafe data reader is
   // refused both reads, and the refusal says what passes", at the seat a computer that runs
   // work wires for it.

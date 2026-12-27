@@ -267,15 +267,30 @@ The papercut is closed for every frame, cards included: `frameStylesheet()` (`sr
 
 ### Focus and the frames
 
-A frame's own script cannot take the window's focus.
+In the app, a frame's own script cannot take the window's focus;
+in a paired browser,
+the window gives back focus a script takes (`docs/browser-door.md`,
+"Focus in a browser").
 Every plugin frame, a card body's and a panel's alike, carries `allow="focus-without-user-activation 'none'; autoplay 'none'"` (`FRAME_ALLOW` in `src/shared/plugins/containment.ts`; its `autoplay 'none'` is the sound rule, `docs/live-prototype-security.md` "Sound", and a panel the captain has pressed in once carries `autoplay` instead, `FRAME_ALLOW_WITH_SOUND`), and the main process turns on the Blink feature that makes Chromium honour it, `BlockingFocusWithoutUserActivation`, for every renderer before the app is ready (`src/main/app.ts`).
 A `focus()`, `window.focus()`, `select()`, label click, `showModal()` or `reportValidity()` that a frame's script runs while focus is elsewhere does nothing, so the main message keeps its focus, its caret and the keys typed next.
 The captain's own click or key in the frame, and the shell's own move, still put focus there, and a script may move focus inside a frame that already holds it.
 So when the shell asks a frame to focus something inside it, the shell gives the frame focus first, as a click on it would: a panel's header button pressed into it and F6 into a panel (`FramedPanelBody`, `Rail.tsx`), a card's unanswered question when its waiting default is pressed, and only once the body's fresh reading finds one (`useCollect` in `PrototypeBody.tsx`), and the field a frame held before an overlay took focus (`giveFocusBack`).
 When focus left a panel's frame straight for another frame, the window's page may still name the panel's frame as its active element, and focusing it again would move nothing, so a header button's press lets go of the frame first and then focuses it (`focusFrame` in `frameFocus.ts`).
-It is also what keeps the gesture rule honest (`whenFrameHeld`, "Bridge v2" above): a script cannot take focus first to make its own picture, task, link, Escape or step past a card's last question count.
-The policy counts a frame's own user activation, which lasts about five seconds after the captain's last click or key inside it, so the shell spends it as focus leaves the frame.
-Each time focus comes back to the window's own page, by a press, a window key, Tab or the shell's own move, the shell spends the page's user activation, and Chromium spends it in every frame of the page at once (`guardFrameActivation`, `src/renderer/src/plugins/frames/frameActivation.ts`).
+It is also what keeps the gesture rule honest (`whenFrameHeld`,
+"Bridge v2" above):
+a script cannot take focus first to make its own picture,
+task,
+link,
+Escape or step past a card's last question count.
+The policy counts a frame's own user activation, which lasts about five seconds after the captain's last click or key inside it, so in the app the shell spends it as focus leaves the frame.
+In the app,
+each time focus comes back to the window's own page,
+by a press,
+a window key,
+Tab or the shell's own move,
+the shell spends the page's user activation,
+and Chromium spends it in every frame of the page at once (`guardFrameActivation`,
+`src/renderer/src/plugins/frames/frameActivation.ts`).
 It calls Web Share with empty data: Blink consumes activation before rejecting the data with `TypeError`, without asking the browser or the OS to share anything.
 The app window enables `WebShare` on every desktop platform; task browsers and media probes do not enable it, and sandboxed frames have no web-share grant.
 The guard never calls `window.open` or waits synchronously for the main process, and it handles the expected rejected promise locally.
@@ -757,7 +772,14 @@ It lands on the task's record as the captain's, naming the panel: `inf:task:run`
 The app's own panels name none, as they carry no maker's name: their moves read as the record's own buttons' do (`panelTasks`'s `own`).
 The same grant gives `PanelProps.tasks.pin(taskId, pinned)` (INF-3127): it pins or unpins the task at the top of the Tasks panel through `inf:task:pin`, a fact on the task rather than a move, gated as a move is and naming the panel on the task's timeline line (`data.panel`) the same way.
 `tasks.detail` joins the panel reads with its `{ id }` argument (`reads.subscribe("tasks.detail", { id }, listener)`), so a never-started Drop task can send the `review` its `dropEffects` list.
-`tasks.search` joins them too, with its `{ query }` argument: the app's own search over every task, closed ones included, so a panel's Find lists done and dropped work the board no longer carries.
+`tasks.search` joins them too,
+with its `{ query }` argument:
+the app's own search over every task,
+closed ones included,
+so a panel's Find lists done and dropped work the board no longer carries,
+found by words anywhere in its record,
+each row with where they matched (`match`,
+which `taskMatchLine` in `@infinitary/ui` words).
 Each live or dropped work row of the board says which lifecycle moves it allows now, and why not (`TaskView.moves`, `taskMovesOf` in `src/shared/taskMoves.ts`, from `recordBarOf` and the task service's queue guard), and whether its waiting card settles with a merge (`waitingCardMerges`); `presentTask` recomputes both when the stack shows another card for the task, or none.
 
 ### Changing settings
@@ -927,7 +949,7 @@ actions callable by name;
 background tasks on that process's timers with the cadence clamped up to `MIN_BACKGROUND_INTERVAL_MS` = 60 s,
 a run in flight skipped rather than overlapped,
 a throw logged and the timer kept),
-watches the workspace with `watchFolder` recursive and a 150 ms debounce,
+watches the workspace with `watchFolder` recursive and a 150 ms debounce (`workspaceWatch.ts` beside it),
 scanning source mtimes on a short clock only while no watch holds,
 so a workspace at rest wakes nothing,
 and pushes ONE snapshot (`inf:plugins:personal`,

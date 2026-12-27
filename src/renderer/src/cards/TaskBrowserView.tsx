@@ -1,3 +1,4 @@
+import { HERE } from "@shared/deviceNames";
 import * as m from "@shared/i18n/messages.generated";
 import type { KeySystem } from "@shared/platform";
 import {
@@ -799,6 +800,8 @@ export function TaskBrowserView({
   // The words name the computer the first mate lives on, as every other
   // sentence on a computer that controls it does (docs/view.md).
   const place = firstMatePlace(thisMac);
+  // The sign-in legend and caption are still typed in English, so they name this computer in English.
+  const typedPlace = isView(thisMac) ? place : HERE;
   // Every control here changes the browser on the first mate's computer:
   // while changes are off they are marked off with the reason, as every
   // other card button there is.
@@ -1510,7 +1513,7 @@ export function TaskBrowserView({
                   }}
                 >
                   <legend style={{ ...LINE, float: "inline-start", padding: 0, maxWidth: "100%" }}>
-                    {signInRuleLegend(fact.keepAs ?? fact.site, signInPlace(fact, place))}
+                    {signInRuleLegend(fact.keepAs ?? fact.site, signInPlace(fact, typedPlace))}
                   </legend>
                   {(
                     [
@@ -1722,7 +1725,7 @@ export function TaskBrowserView({
               {m.cardBrowserRecord()}
             </button>
             <span data-browser-sign-ins="" style={{ color: "var(--fg-3)", whiteSpace: "nowrap" }}>
-              · {signInCaption(fact, captain, signInPlace(fact, place), hidePage)}
+              · {signInCaption(fact, captain, signInPlace(fact, typedPlace), hidePage)}
             </span>
           </div>
           {(refusal || saveWarning || (captain && offNote)) && (

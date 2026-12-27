@@ -19,6 +19,11 @@ The exception is allowance (INF-9161, the captain's near-floor answer): while a 
 It then goes to another provider's model above the floor or with no reading, and stays on the builder's provider only when every other provider's model there is at or below the floor or on credits, ranking only the builder's models above the floor.
 With the builder's side at or below the floor too, the review goes to another provider as before.
 A model with no reading counts as unknown, never as nearly spent; a review never drops a level for any of this, premium stays out of automatic picks, and pins, a named model and a review's preferred model still come first.
+Advice on a review's findings (`docs/delivery-rigor.md`,
+"Advising on review findings") prefers a provider other than both the reviewer's and the builder's (`avoidAlso`),
+then one other than the reviewer's;
+every start,
+reopen and move asks `reviewAvoids` for what to avoid.
 A review started on a named model is recorded under that model's rule R0, never R9, so Why this model says the person asked for it; when nothing serves the named model, the ladder that takes over still prefers another provider than the builder's.
 The same rule serves this Mac's pool, a computer's own pool, a reopen's route, an account switch that routes again, the repair assessment and every move of a started review (`TaskMoves.planMove` and the record's model menu, `TaskMoves.switchOptions`): the sign-in card's Move, `update_task unstick move`, a switch to a named level and a carry-on move all prepare the review's route away from the provider its builder's newest routing row chose, so a review moved off its own provider lands on its builder's only by this rule's exception; a switch to a named model keeps rule R0, as a start on one does.
 When the placement changed which model the review got, the routing row saves it as `selection.reviewer` (`kept` on the builder's provider, or `away` from it while a builder-provider model ranked ahead), with the model it passed over, and Why this model names that model.
@@ -412,7 +417,7 @@ which the wait's words read (`docs/helper/one-task-short-on-memory.md`).
 `PlacedWorkScores` (`src/core/routing/placedWork.ts`, INF-443 piece 3) adjusts the spend-priority score for work already placed, without changing the allowance reading.
 The router uses it for the home and each computer's pool, and account selection uses it too.
 One evaluation's `PlacedWorkData` shares the work and finished samples, allowance prices, per-reading window charges and per-task usage totals across model ranking and account binding.
-The app prepares these charges in the read-only record process (`src/core/recordReads/`), apart from the window's main thread.
+The app prepares these charges in the record process (`src/core/recordReads/`), apart from the window's main thread.
 Concurrent requests collected in one event-loop batch share one committed work and finished-sample snapshot, including the per-task usage reads used by every account in that batch.
 The process returns only per-reading window charges; task history never crosses back to the window's process.
 A later batch reads committed usage and routes again, with no timed cache, and the local scoring policy uses the same readings that produced its charges.
@@ -461,6 +466,11 @@ Kind and level are words (`src/shared/modelWhy.ts`), never the rule id or the cl
 A named model draws Kind and Difficulty dashed as Not used; below 560 px the Model step moves under the other two.
 A model read from a spending budget names it beside its allowance, what it spent of the amount this period (`budget` on the candidate fact, `docs/quota.md`, "A spending budget").
 For a review whose provider the reviewer placement changed, the sentence names the model it passed over instead (`ModelChoice.reviewer`, the candidate marked `passedOver`): the other provider's model at the floor or on credits, or the builder's model that ranked ahead; and a pick that beat an avoided model is never called the only model.
+Advice on a review's findings carries `advice` on both `modelReason` and `modelChoice`,
+so every sentence,
+the models left out included,
+names the reviewer's provider or either of the two it avoids,
+never the builder's alone.
 `modelChoiceOf` (`src/core/routing/modelChoice.ts`) builds `TaskDetail.modelChoice` from the same routing row `modelReasonOf` reads, and only while the record's model is the one it chose.
 The routing row's candidate facts carry each model's band, the score it ranked by, the raw score when placed work changed it, the account whose reading it used, when that reading was taken, when its limiting window resets and, for a budget's reading, the budget, and since INF-11730 the levels the model is placed at and its outcome (`chosen`, `could-take`, `used-up`, `cannot-serve`, `not-reached`, `reviewer`, `allowance` or `turns`), for every placed model the router weighed or never reached; its `unplaced` counts the offered models at no level, and its `selection` records the facts version, what decided (`named`, `pinned`, `band`, `spend-priority`, `recency`, `runway-order` or `only-candidate`), the near-floor percent, the computer, when models no allowance is read for took turns, `turns`, and, when the reviewer placement changed a review's pick, `reviewer` (`kept` or `away`, with the model it passed over).
 A model the person named or pinned shows that reason and no comparison; a choice recorded before the bands reads "Comparison not recorded".

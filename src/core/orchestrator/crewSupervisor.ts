@@ -53,7 +53,7 @@ import { CrewToolHooks } from "./crewToolHooks";
 import { CrewTurns } from "./crewTurns";
 import { CrewUpdates } from "./crewUpdates";
 import { CrewWatch } from "./crewWatch";
-import { critiqueHolds } from "./critiqueHold";
+import { secondReadHolds } from "./critiqueHold";
 import { ForgeSignInWaits } from "./forgeSignInWaits";
 import { HoldRules } from "./holdRules";
 import { premiumRetryPossible } from "./holds";
@@ -68,7 +68,7 @@ import { mergeHold, standingAuthorization } from "./mergeAuthorization";
 import { MergeDirections } from "./mergeDirections";
 import { approvalOwner } from "./mergeIssuerWords";
 import { momentsUnsaid } from "./momentsUnsaid";
-import { endCritiqueAway } from "./planCritiques";
+import { endCritiqueAway, PLAN_CRITIQUE } from "./planCritiques";
 import {
   checkPlanDeclaration,
   type PlanStartHost,
@@ -82,10 +82,12 @@ import { RefusedModels } from "./refusedModels";
 import { ReportIntake } from "./reportIntake";
 import { RepositoryMoves } from "./repositoryMoves";
 import { RestartWatch } from "./restartWatch";
+import { endAdviceAway, REVIEW_ADVICE } from "./reviewAdvices";
 import { ReviewReads } from "./reviewReads";
 import { Reviews } from "./reviews";
 import { ownMergeThread, reworkHold } from "./reworkHold";
 import { RuleNotes, type RuleNotesRules } from "./ruleNotes";
+import { endReadsCutOff } from "./secondReads";
 import { SettleFacts } from "./settleCardFacts";
 import { createSettleOwners, type SettleOwners } from "./settleOwners";
 import { CrewStarts } from "./starts";
@@ -472,14 +474,11 @@ export class CrewSupervisor {
       readAfterTurn: (taskId) => {
         if (this.holdReadable) this.watch.readAfterTurn(taskId);
       },
-      critiqueBack: (card) => endCritiqueAway(options.tasks, card),
-      critiqueHold: (card, closeOut) =>
-        critiqueHolds(
-          card.taskId ? options.tasks.get(card.taskId) : undefined,
-          card,
-          closeOut,
-          this.now(),
-        ),
+      critiqueBack: (card) => {
+        endCritiqueAway(options.tasks, card);
+        endAdviceAway(options.tasks, card);
+      },
+      critiqueHold: (card, closeOut) => secondReadHolds(options.tasks, card, closeOut, this.now()),
       mergedLine: (card) => this.storyNotes.mergedLineOf(card),
       otherChangeOpen: (taskId) => this.storyNotes.otherChangeOpen(taskId),
       followupNotice: (taskId) => this.settleFacts.followupNotice(taskId),
@@ -972,6 +971,7 @@ export class CrewSupervisor {
       putOffAwaits: (taskId) => this.cards.putOffs.awaits(taskId),
       cardPutOff: (cardId) => this.cards.putOffs.kept(cardId) !== undefined,
       putOffsOnTasks: () => this.cards.putOffs.onTasks(),
+      putOffCards: () => this.cards.putOffs.cards(),
       ...(options.readCheckWatch || options.readRunWatch
         ? {
             checksWatched: (record: TaskRecord) =>
@@ -992,6 +992,7 @@ export class CrewSupervisor {
     });
     this.holdReadable = true;
     this.starts.spent.withdrawLeftovers();
+    endReadsCutOff(options.tasks, this.cards, [PLAN_CRITIQUE, REVIEW_ADVICE]);
     this.cards.recheckHeld("restart");
   }
 

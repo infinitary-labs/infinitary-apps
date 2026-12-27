@@ -463,6 +463,7 @@ describe("the app as a view of another Mac", () => {
       returnsNeedUpdateThere: true,
       devicesNeedUpdateThere: true,
       communityNeedsUpdateThere: true,
+      communityTabsNeedUpdateThere: true,
     });
 
     // One that answers every view's settings but not yet its devices (INF-1352's plan, piece 2).
@@ -488,6 +489,7 @@ describe("the app as a view of another Mac", () => {
     expect(pro.shell.thisMac()).not.toHaveProperty("devicesNeedUpdateThere");
     expect(pro.shell.thisMac()).not.toHaveProperty("returnsNeedUpdateThere");
     expect(pro.shell.thisMac()).not.toHaveProperty("communityNeedsUpdateThere");
+    expect(pro.shell.thisMac()).not.toHaveProperty("communityTabsNeedUpdateThere");
   });
 
   // INF-3454's plan, the captain's answer direction=catch-here: a sign-in page whose browser

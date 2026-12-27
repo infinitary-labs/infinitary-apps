@@ -109,6 +109,7 @@ export function startHomeFirstmate({
   knowledge,
   agentSql,
   scheduler,
+  letRowsWait,
   keptJobs,
   selfSourceDir,
   source,
@@ -177,6 +178,7 @@ export function startHomeFirstmate({
   knowledge: KnowledgeService;
   agentSql: AgentSql;
   scheduler: Scheduler;
+  letRowsWait: FirstmateAgentOptions["letRowsWait"];
   /** The jobs kept running past their task's close, which keep the Automation panel shown. */
   keptJobs: Pick<KeptJobs, "list">;
   selfSourceDir: string;
@@ -292,6 +294,7 @@ export function startHomeFirstmate({
     knowledge,
     agentSql,
     scheduler,
+    letRowsWait,
     broadcastEvent,
     selfSourceDir,
     selfSourceFacts: source,
@@ -308,7 +311,7 @@ export function startHomeFirstmate({
       return repoId
         ? batches.markRepair(repoId, taskId)
         : // i18n-exempt: an answer served to the first mate's tool, never shown to a person
-          Promise.resolve("this task has no project, so it repairs no batch.");
+          "this task has no project, so it repairs no batch.";
     },
     // Talk-to-personalize Step 1: the preferences writer and the personal
     // surfaces behind `personalize` and the "your surfaces" section.
@@ -327,6 +330,12 @@ export function startHomeFirstmate({
     proposeProject: (value) => projectSetups.propose(value),
     proposeSetting: (action, value) => settingPress.propose(action, value),
     changeProject: (action, value, actor) => projectChanges.request(action, value, actor),
+  });
+  let letsWait = letRowsWait?.() !== undefined;
+  runbooks.subscribe(() => {
+    if (letsWait === (letRowsWait?.() !== undefined)) return;
+    letsWait = !letsWait;
+    firstmate.toolsChanged();
   });
   settingPress.attachFirstmate((facts) => firstmate.notifyOp({ facts }, "agent"));
   askToConfirmDirections({ knowledge, inbox, notify: (wake) => firstmate.notifyOp(wake, "agent") });

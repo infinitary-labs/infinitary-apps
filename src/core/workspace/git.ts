@@ -88,6 +88,8 @@ export async function git(
     signal?: AbortSignal;
     /** Hears git's process number as it starts (`gitProcess.ts`). */
     onStart?: (pid: number) => void;
+    /** Leaves the project's own `commit.gpgsign` standing, for the one read of it (`signedMerge.ts`). */
+    ownSigning?: boolean;
   } = {},
 ): Promise<string> {
   if (args[0] === "worktree")
@@ -518,6 +520,7 @@ async function startGit(
     noCleanup?: boolean;
     ownGroup?: boolean;
     onStart?: (pid: number) => void;
+    ownSigning?: boolean;
   },
   hooksOff: readonly string[],
 ): Promise<string> {
@@ -526,10 +529,11 @@ async function startGit(
   const command = atUtilityQos(app?.binary ?? "git", ["-C", repoDir, ...args]);
   // A push carries a key for itself alone; any other command fetches with the key every child carries.
   const key = gitOperationKey(operationRefs(args), args.join(" ").slice(0, 120));
-  // Worktree/commit plumbing must not stall on user hooks or signing,
+  // Worktree/commit plumbing must not stall on user hooks or signing (a local
+  // merge signs by asking for it, under its own time limit: `signedMerge.ts`),
   // and a host the app signs in to answers only through its git endpoint (`hostEnv.ts`).
   const parameters = [
-    "'commit.gpgsign=false'",
+    ...(options.ownSigning ? [] : ["'commit.gpgsign=false'"]),
     ...HOOKS_OFF,
     ...hooksOff,
     ...(options.noCleanup || cleanups.held ? ["'maintenance.auto=false'"] : []),

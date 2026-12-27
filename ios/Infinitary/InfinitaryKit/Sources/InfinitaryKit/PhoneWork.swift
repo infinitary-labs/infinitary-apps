@@ -14,6 +14,8 @@ public struct PhoneLastTurn: Decodable, Sendable {
     public internal(set) var takenBack: Bool? = nil
     /// Said on a call with the first mate, not typed.
     public internal(set) var spoken: Bool? = nil
+    /// The call's turn it was said in.
+    public internal(set) var callTurn: String? = nil
     /// With `files`: what the captain typed, without the previews `you` holds for the first mate (`sent-files`).
     public internal(set) var words: String? = nil
     public internal(set) var files: [PhoneSentFile]? = nil
@@ -34,7 +36,7 @@ public struct PhoneLastTurn: Decodable, Sendable {
     /// This newest round as the older one, once a newer message is sent.
     public var round: PhoneLastRound {
         var round = PhoneLastRound(you: you, reply: reply, askId: askId, sentAt: sentAt, takenBack: takenBack)
-        round.words = words; round.files = files; round.spoken = spoken
+        round.words = words; round.files = files; round.spoken = spoken; round.callTurn = callTurn
         return round
     }
 }
@@ -47,6 +49,8 @@ public struct PhoneLastRound: Decodable, Sendable {
     public internal(set) var sentAt: Double? = nil
     public internal(set) var takenBack: Bool? = nil
     public internal(set) var spoken: Bool? = nil
+    /// The call's turn it was said in.
+    public internal(set) var callTurn: String? = nil
     public internal(set) var words: String? = nil
     public internal(set) var files: [PhoneSentFile]? = nil
     public init(you: String, reply: PhoneLastTurn.Reply?, askId: String? = nil, sentAt: Double? = nil, takenBack: Bool? = nil) {
@@ -112,6 +116,8 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         /// A plan's critique runs while its card waits off the stack for it (the Mac's `critique`), with its model once known.
         public let critique: Critique?
         public struct Critique: Decodable, Sendable { public let model: String? }
+        /// Advice on its review's findings runs while the finding card waits off the stack for it (the Mac's `advice`).
+        public let advice: Critique?
     }
     /// Only the record's read carries it from a Mac with `board-rows-slim`; its Tasks rows send null.
     public let goal: String?
@@ -119,7 +125,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public internal(set) var moves: [String: PhoneMove]?
     public let outcomeSummary: String?
     public let waitingCardId: String?
-    /// Its plan card away for its critique (the Mac's `awayCardId`): off the stack, though opening the task brings it
+    /// Its plan card away for its critique, or its review's finding card away for its advice (the Mac's `awayCardId`): off the stack, though opening the task brings it
     /// forward now. Absent from a Mac from before.
     public let awayCardId: String?
     public let answerNoteId: String?
@@ -165,6 +171,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let closedAt: Double?
     public let foundOn: String?
     public let filingNew: Bool?
+    /// A crew filing waiting in the backlog: "unread" while the first mate owes it a reading, "yours" when it waits for
+    /// the person's Start; nil on every other task and from an older Mac.
+    public let crewFiling: CrewFiling?
     public let backlogSince: Double?
     /// INF-8452: "assigned" for a task assigned to the first mate, "handed" once its start handed it over
     /// (`taskViewSchema.firstmate`); nil on every other task and from an older Mac.
@@ -175,6 +184,10 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// from an older Mac. The phone shows them and filters by them, and never changes them.
     public let tags: [Tag]?
     public struct Tag: Decodable, Sendable { public let id: String; public let name: String }
+    /// On a row a search of earlier work found, where the typed words matched (`foundTaskViewSchema.match`); absent on
+    /// every other row, and from an older Mac.
+    public let match: Match?
+    public struct Match: Decodable, Sendable { public let `in`: String; public let snippet: String? }
     /// INF-2935, piece 2: what the Mac's task record reads beyond the facts above (src/shared/tasks.ts
     /// `taskDetailSchema`), each optional so an older Mac's record still decodes. The board row carries the first four.
     public let blocks: [String]?
@@ -187,6 +200,9 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     public let policies: Policies?
     public let rigor: String?
     public let dropEffects: DropEffects?
+    /// The cards still asking that a drop takes down unanswered (`taskDetailSchema.openQuestions`); absent when there
+    /// are none, and from an older Mac.
+    public let openQuestions: [OpenQuestion]?
     public let closing: Closing?
     public let hold: Hold?
     public let filing: Filing?
@@ -251,9 +267,12 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
         public struct Part: Decodable, Sendable { public let key: String; public let title: String; public let started: Bool? }
         public struct Named: Decodable, Sendable { public let key: String; public let title: String }
     }
+    /// A card still asking, by its id and title.
+    public struct OpenQuestion: Decodable, Sendable { public let id: String; public let title: String }
     public struct Closing: Sendable { public let at: Double; public let note: String? }
     public struct Hold: Decodable, Sendable { public let title: String; public let text: String }
     public struct Filing: Decodable, Sendable { public let why: String; public let originKey: String; public let verdict: String? }
+    public struct CrewFiling: Decodable, Sendable { public let state: String }
     public struct Ask: Decodable, Identifiable, Sendable { public let id: String; public let at: Double; public let text: String }
     /// The task's own browser on its Mac; the record reads only whether the captain holds it.
     public struct Browser: Decodable, Sendable { public let state: String; public let control: String? }
@@ -381,7 +400,7 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
 public enum PhoneRowOpening: Equatable, Sendable {
     /// This card, on Home.
     case card(String)
-    /// The card of a required step put off, or a plan card away for its critique, which the Mac's `show-card` move puts
+    /// The card of a required step put off, or a card away for its critique or advice, which the Mac's `show-card` move puts
     /// up again.
     case showCard
     case record
@@ -546,7 +565,7 @@ public struct PhoneBoard: Decodable, Sendable {
            let state = task.requiredAction?.state, state == "ready" || state == "deferred" {
             return .showCard
         }
-        // A plan card away for its critique comes forward through the same move, as the Mac's row brings it.
+        // A card away for its critique or advice comes forward through the same move, as the Mac's row brings it.
         if waiting == nil, canChange, task.awayCardId != nil { return .showCard }
         func created(_ card: PhoneCard) -> Double { card.value["createdAt"].numeric ?? 0 }
         let newest = stack.reduce(nil as PhoneCard?) { newest, card in
@@ -759,7 +778,7 @@ extension PhoneTask.QueueWait {
     static func worded(_ line: String, said: PhoneSaid?, since: Double?) -> String {
         guard let said, let wait = PhoneWords.word(said) else { return line }
         guard let since else { return PhoneMessages.taskQueueWaitSinceUnrecorded(wait: wait) }
-        return PhoneMessages.taskQueueWaitSince(since: PhoneFormats.since(Date(timeIntervalSince1970: since / 1000)), wait: wait)
+        return PhoneMessages.taskQueueWaitSince(since: PhoneFormats.monthDayTime(Date(timeIntervalSince1970: since / 1000)), wait: wait)
     }
 }
 

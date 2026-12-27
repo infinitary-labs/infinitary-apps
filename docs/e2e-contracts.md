@@ -168,7 +168,7 @@ A focus move inside a frame tells no other page, so a journey whose next Playwri
 Playwright runs every read inside a frame as a user gesture, which gives that frame user activation for about five seconds: a spec that claims a frame cannot take focus, or that the shell gives it focus, reads only from the window until the claim is checked (`tests/e2e/frame-focus.spec.ts`).
 An iframe fires `load` even for a 404, so a served mount's presence is asserted with Electron's `session.fetch`.
 Every spec that reads a feed line or a now-panel row goes through `tests/e2e/rails.ts`.
-The Checks value on a task record or hover summary uses `taskCheckWords`; `taskFact(scope, "checks")` owns the whole cell, including its state dot, finished age and recorded watch schedules.
+The Checks value on a task record or hover summary uses `taskCheckWords`; `taskFact(scope, "checks")` owns the whole cell, including its state dot, finished age and named watches.
 `expectRecordTaskStatus` reads the record-specific status projection, not the list's status reason, and checks each relocated wait in the record's attention box.
 The native-pointer record fixture reuses the composed template program from the served body's script under its unchanged CSP, not the raw source file that lacks injected shared functions.
 Both docks start collapsed, and a collapsed dock's frame runs out of sight, where it never paints: a wait for its next animation frame never returns.
@@ -205,6 +205,9 @@ and a read in flight then fails with its page's context destroyed,
 which stops `expect.poll` instead of letting it look again.
 A poll that can meet such a moment reads through `unlessReplaced(read, replaced)` (`tests/e2e/replacedPage.ts`), which answers `replaced` for that failure alone and throws any other.
 A journey whose window opens beside a command waits for the command's welcome with `untilWelcomed(page)` in the same file, which allows for that new page.
+A journey that joins another first mate by its link does it with `joinByLink(page, link)` there,
+since the join starts the window over and may replace the page before the call answers;
+the journey then waits for what the joined window shows.
 
 ## Input waits for focus
 
@@ -249,6 +252,7 @@ The check-refresh journey lost an alpha run to "database is locked" that way.
 Playwright's `electronApplication.evaluate` reaches the main process through the Node inspector, which runs the probe as an interrupt inside whatever JavaScript is on the stack when it arrives, not on an event-loop turn of its own.
 Arriving while better-sqlite3 builds a row, such as in the usage summary's fold or the feed's read, a probe that reads or writes the saved data throws "This database connection is busy executing a query".
 A journey launched with `launchSecrets` reads and writes the saved data through `secretsJourney.onTurn(work)` (`tests/e2e/secretsHarness.ts`), which runs `work` with the core on a turn of its own and gives back what it returns.
+The core is reachable only there: `secretsJourney` holds no `core` of its own, in its type or at run time, so a probe that reaches for it directly fails the typecheck.
 That holds because the app keeps no statement open across turns: every `iterate()` over the saved data ends within the call that started it.
 A probe that touches only Electron's own objects, such as a window's size, needs no turn.
 
@@ -348,7 +352,8 @@ A session runs turns when it names a session (`--session-id=`, `--resume=`) or a
   Neither the client nor the app inherits the session that ran the tests: the e2e global setup drops its `CLAUDECODE`, `AI_AGENT`, `CLAUDE_*` and `ANTHROPIC_*`, and `tests/e2e/launch.ts` builds the app's environment without them (`tests/helpers/runnerSession.ts`).
   A run from a Claude crewmate therefore hands the client no messaging socket, token, session id or effort, and the client's entrypoint and SDK version are the SDK's own, as in CI; every `CLAUDE_*` it sees is the app's or the box's.
   The shim records each lookup and answers "not found" (exit 44).
-  With `credential: "settings"` the box hands the client neither the dummy key nor `ANTHROPIC_BASE_URL`, so only the session's own settings can name a token command and an address (`claudeAccess.integration.test.ts`).
+  With `credential: "settings"` the box adds neither the dummy key nor an `ANTHROPIC_BASE_URL` and keeps the one its session handed it,
+  so only the session can name a token command and an address (`claudeAccess.integration.test.ts`).
   A set `CLAUDE_CONFIG_DIR` already suffixes the Keychain service name (`docs/claude-client.md`).
   The spec asserts both: every lookup names a suffixed service (measured on client 2.1.234: `Claude Code-<hash>` and `Claude Code-credentials-<hash>`), and every request carries the dummy key and no `authorization` header.
   The bundled binary runs windowless on macOS, so the plan's hand-written protocol fallback was not needed.

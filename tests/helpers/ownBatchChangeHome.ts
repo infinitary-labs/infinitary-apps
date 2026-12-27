@@ -130,6 +130,11 @@ export function home(
       return approvals.get(taskId) === version;
     },
     live: () => true,
+    // As the app reads it: the task's own branch in its story ledger.
+    confirmedFix: (_repo, taskId) => {
+      const branch = at.tasks.get(taskId)?.branch;
+      return branch ? at.presentations.confirmedOnBranch(taskId, branch) : undefined;
+    },
     ...where.turns,
     story: async (member) => ({ region: `<!-- story of ${member.taskId} -->`, projectText: "" }),
     settle: (taskIds) => heard.settled.push(taskIds),

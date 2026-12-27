@@ -12,6 +12,7 @@ import {
 import { hostEnv } from "../hostEnv";
 import { lstat, mkdir, pathExists, readdir, rename, rm } from "../plainFs";
 import { hostPlatform } from "../platform";
+import { KEPT_FILES_DIR } from "../tasks/keptFilesFolder";
 import { sizeOf } from "../tasks/taskLeftovers";
 import { keptRoot } from "../tasks/taskStops";
 import { atUtilityQos } from "../utilityQos";
@@ -34,11 +35,11 @@ const WORK_DIR = "work";
 /**
  * In a set-aside work folder, what a person asked to keep: working files
  * (docs/task-retention.md, "Keeping working files longer") and background
- * jobs (docs/leftover-programs.md, "A job the captain asked to keep"). A
- * hand-over sets the files aside with the work, and one by an earlier version
- * set the jobs' folders aside too, so a copy here can be the only one.
+ * jobs (docs/leftover-programs.md, "A job the captain asked to keep"). Only a
+ * hand-over by an earlier version set either aside, and a copy here can be
+ * the only one.
  */
-const ASKED_TO_KEEP = ["kept-files", keptRoot("tasks")];
+const ASKED_TO_KEEP = [KEPT_FILES_DIR, keptRoot("tasks")];
 
 /** Whose computer the folder is on, as the process that lists it knows. */
 export type SetAsideHost = {
@@ -95,7 +96,7 @@ const holdsAny = (dir: string): Promise<boolean> =>
  * What a removal takes from `move`'s folder, by place in it: the whole
  * folder, or everything beside what stays, which is the `joined` folder the
  * first mate living here still reads after a takeover and what a person
- * asked to keep that a hand-over set aside with the work.
+ * asked to keep that an earlier version's hand-over set aside with the work.
  */
 async function removable(aside: string, move: string, takeOver: string | null): Promise<string[]> {
   const inside = await names(aside);

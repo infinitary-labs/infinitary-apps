@@ -1053,7 +1053,10 @@ A task has no fixed number of calls: how many it may make follows how many the s
   a kept write,
   and an integration's call from its approval card (`IntegrationBinding.hearsClicks`).
   Merges, opened changes, check readings and workflow logs go through the forge itself and were never held here.
-  A panel's calls, the automation looks and the run and check watches are not held either, but the host counts them, so the tasks' share shrinks by them.
+  A panel's calls and the automation looks are not held either,
+  and the run and check watches keep a pace of their own ("The pace of the watches" below);
+  the host counts them all,
+  so the tasks' share shrinks by them.
   The first mate's own calls share as one caller.
 - **Each host.**
   GitLab counts by the minute, or by the period a server's administrator set, and is shared within it.
@@ -1293,8 +1296,7 @@ The owner's verdict: git is bundled with the app, the GitHub Desktop model, beca
   A command that has to write the index, such as the fast-forward after a merge, still takes the lock, and a crewmate's shell runs git with its usual locks.
 - **A burst never holds the window** (`gitStarts.ts`,
   over `TurnStarts` in `src/core/turnStarts.ts`):
-  each start holds the main thread about a millisecond,
-  building its environment and spawning git,
+  each start builds git's environment on the main thread and hands the run to the programs' thread (`src/core/programThread.ts`; `docs/freeze-recorder.md`, "Waiting to collect an ended program"),
   and a pass can ask for many at once,
   such as the tag look's first look (one per wait) or the project-files step (one per project).
   The runner starts them in the order asked, at most `GIT_START_SLICE_MS` (8 ms) of starts per turn of the main thread, and hands the rest to the turns after; a lone git, or a turn's first, starts at once.
@@ -1319,6 +1321,29 @@ That is evidence about the failure's cause for the crewmate's diagnosis and the 
 The merge card's checks hold does read it (`docs/delivery-rigor.md`, "Check facts and declarations"): when that branch's newest run of every failed check at the offered version failed too, the card goes up at once, says so under its status line and offers Merge anyway, so the crewmate spends no rerun and asks for no reopening; the merge is still the captain's click.
 The evidence is kept while the same checks fail at the same version, read again when the failures change, and cleared by a reading with no failure; a host that cannot read a branch's checks, or a read that fails, records none.
 GitHub check runs retain their reported status, conclusion and available run identity.
+One kind does not hold:
+a failed job its workflow lets fail (`continue-on-error`) reads `neutral` and carries `failureAllowed` once its run ended in success,
+so the checks say it was allowed to fail,
+as GitLab's `allow_failure` jobs do (INF-19710).
+GitHub's check and job both read `failure` for it and name no such setting,
+so the run's own success is what says so:
+while the run goes,
+the check still reads failed,
+and a run that ended any other way excuses no job.
+The check must be a job of that run,
+read by its number (`GET /actions/jobs/{id}`),
+because a token's own check,
+such as a test report's,
+can sit beside a run's jobs;
+one GitHub knows no job for counts as it reads.
+A check the base branch requires still holds,
+because GitHub refuses that merge,
+or lets a sign-in the rule exempts past it ("A merge past the branch rules"):
+one a rule set names,
+or one the branch's own protection names,
+which the branch itself says to anyone who can read it (`GET /branches/{base}`).
+Where GitHub does not say what the branch requires, the check counts as it reads.
+A cancelled or timed-out job its workflow lets fail counts as it reads.
 A check run that finished `neutral`, such as a report or coverage bot's, holds nothing and still reads neutral in the checks cell, since GitHub's required checks pass on success, skipped or neutral (INF-4552).
 A check that waits for a person to start it (`manual`) holds the change; the merge card's checks hold then names it as waiting to be started and promises no wake, since the check watch waits only on a check still queued or running.
 A workflow run that finished `startup_failure` or `action_required` before any job of its own, such as one GitHub could not start or a contributor's run waiting for a maintainer's approval, has no check run, so the reading counts the run itself with that conclusion, unless a later run of the same workflow and event at the version decides it (#1939).
@@ -1329,7 +1354,7 @@ A pull request's reading also asks the active rule sets on its base branch (`GET
 Each check a `required_status_checks` rule names with no check run or status of that name at the version reads `expected`, as GitHub's page shows it waiting for its status, such as when Actions is off and its workflow never runs.
 Each tool a `code_scanning` rule waits on with no check run of its name reads `expected` too, but only while GitHub reads the pull request blocked, since a scan that passed leaves its check and its merge protection shows only in that state.
 An `expected` check is also `manual`: it holds the change, the checks cell words it as required and not reported, and nothing runs for the check watch to wait on, so `check_change` and the merge card's checks hold tell the crewmate to read once more if it may still start, else to report it, and an absence declaration never passes it.
-A branch protection rule's required checks are readable only by an administrator, and a rules list GitHub refuses or cuts short reads as no rules, so a reading can miss what holds a pull request.
+A branch protection rule's required checks are not among those rule sets, and a rules list GitHub refuses or cuts short reads as no rules, so a reading can miss what holds a pull request.
 When GitHub reads the pull request blocked and nothing in the reading explains it - no failed, running or held check, no missing part, no review the host requires still holding it - `check_change` says the reading may be incomplete and asks the crewmate to say so on the merge card, and the merge card's checks hold says the same when it refuses the card.
 A pull request the host reads as conflicting with its base at the version read (`ForgePull.readiness` `conflict`; on GitHub `mergeable_state` `dirty`) never reads passed (#544, #1757).
 GitHub starts no `pull_request` workflow while a pull request conflicts, and `pull_request_target` ones still run, so the checks that passed are not its whole reading and the missing ones will not start.
@@ -1967,7 +1992,13 @@ Merge anyway never stands beside a failed batch check, since no checks override 
 `Batches` (`src/core/batches/batches.ts`) is the one writer of a project's line and its one open batch, kept on the project's row (`RepoRegistry.recordBatch`) and shown as `batch` on the project's view.
 A held batch's record runs to hundreds of kilobytes and the app reads projects many times a minute, so a read parses the saved record again only once its saved text changed, and every reader shares that one frozen copy.
 `line.ts` holds the rules as pure steps over that record, `combine.ts` the git work, and `merge.ts` the end of a batch: its merge, a merge the host did not confirm, and the receipts once it merged (`BatchMerges`).
-A batch forms when the line holds a change, no batch of this home's is open and the project's batch gap has passed (`forms`, "The batch gap"), and takes the whole line in approval order, each rebuilt change behind every one that waited when it came back ("A change rebuilt while it waits").
+A batch forms when the line holds a change,
+no batch of this home's is open and the project's batch gap has passed (`forms`,
+"The batch gap"),
+and takes the changes in line that fit,
+in the order they joined the waiting batch's tip ("The waiting batch's tip");
+one not tried yet waits for the next batch.
+They are tried in approval order, each rebuilt change behind every one that waited when it came back ("A change rebuilt while it waits").
 The order is the approvals' own: each change stands in line at the time its kept approval was given (`MergeGuard.approvedAt`), never at the time its merge run reached the line.
 Each change in line also keeps when its version joined the line (`BatchChange.admitted`), timed inside the line's one writer, so a version repaired under its kept approval that joins hours after that approval, after a batch formed, reads as joined after that batch (INF-16005).
 Putting the same version in line again keeps that time; a new version, or one coming back after it left the line, takes the time it joins; an entry saved before join times were kept has none.
@@ -2504,23 +2535,53 @@ and a change still at its told version told to bring it up to date once its batc
 
 ### A change rebuilt while it waits
 
-While approved changes wait in line, each pass practices the next batch's combine at home, so a clash is answered before the batch forms rather than by leaving the change out (INF-7484; `BatchPractice`, `src/core/batches/practice.ts`).
-The practice combine is the batch's own combine, onto the open batch's version or the freshly fetched default branch, with the line's approved changes in the order the next batch takes them (`carried`), no declared fix and the project's merge setting (`mergeCommits`); it pushes and checks nothing, and keeps what it wrote under its own ref (`CombineInput.onto`, `keep`).
-It repeats when the default branch, open batch, waiting line or its stack evidence changes, including approvals, receipts and the advertised carrier refs.
-Its own rebuild instructions do not trigger another combine.
-A change whose approval does not stand, such as one still being checked, is left out of the practice with the changes that wait for it (`without`, `src/core/batches/lineBehind.ts`), and the rest of the line is practiced as if they were not there; an approved stacked change left out with it reads as waiting, with nothing to recover.
-A write to the line waits for the practice (`Batches.write`), so what moves while git runs is a task: its approval ends or is read again, or its work merges.
-That holds back only what it touches: each change is told only while it and every change its new version carries stand as the practice first read them, approved (`practiceChangeKey`, INF-17168), so a replaced version is never told.
+While approved changes wait in line,
+the app tries each one against the others at home,
+so a clash is answered before the batch forms rather than by leaving the change out (INF-7484,
+INF-19268;
+`BatchPractice`,
+`src/core/batches/practice.ts`).
+Each is tried once,
+when it is approved,
+on the waiting batch's tip ("The waiting batch's tip" below),
+with no declared fix and the project's merge setting (`mergeCommits`);
+a try pushes and checks nothing.
+A change whose approval does not stand,
+such as one still being checked,
+is not tried,
+nor are the changes that wait for it (`without`,
+`src/core/batches/lineBehind.ts`),
+and the rest of the line goes on as if they were not there;
+an approved stacked change left out with it reads as waiting,
+with nothing to recover.
+Each change is told only while it and every change its new version carries stand as they were tried, approved (`BatchPractice.stands`, INF-17168), so a replaced version is never told.
 A change already told keeps that instruction, and is not told again, while the approval of one its new version carries is read again (`practiceTold`).
-A repeated practice asks git again about no two versions it already tried against each other: each answer is kept in memory for the app run by folder, commit pair, base and regenerate setting, since commits never change, up to a bound with the answer asked longest ago dropped first (`BatchPractice.clash`, `CLASH_ANSWERS_KEPT`).
-Whether two changes' own edits clash is kept the same way, by both versions and the versions their own edits start from.
-While the open batch is stale it runs only onto the early run with the held batch's fix, while that run stands (`trialStands`): it combines the waiting line onto the run's commit, after the run's own members, and records which changes fit and which clash there (`clashes`), but tells no rebuild, publishes no practice version and decides no stacked change, since that commit is not the batch's version until `promoted` makes it so; the next pass then practices as usual.
-With no early run it does not run while the open batch is stale.
-While the open batch is held with its hold at its current version and every member still approved, provisional next-batch practice runs against that verified held snapshot without mixing waiting changes into the held batch or its repair trial, and always publishes its repair target under an immutable practice ref rather than the held batch's branch.
+Whether two changes' own edits clash is kept in memory by both versions and the versions their own edits start from (`OwnEdits`), since commits never change.
+While the open batch is stale the line is tried only on the early run with the held batch's fix,
+while that run stands (`trialStands`):
+on the run's commit,
+after the run's own members,
+which records which changes fit and which clash there (`clashes`),
+but tells no rebuild,
+publishes no practice version and decides no stacked change,
+since that commit is not the batch's version until `promoted` makes it so;
+the line is then tried as usual.
+With no early run nothing is tried while the open batch is stale.
+While the open batch is held with its hold at its current version and every member still approved,
+the line is tried on that verified held snapshot without mixing waiting changes into the held batch or its repair trial,
+and its repair target is always published under an immutable practice ref rather than the held batch's branch.
 It needs `rebuild`, as `tryLine` does, and the app turns it on (`BatchesOptions.practice`).
 Practice tells each clashing change's crewmate with the `batch-rebuild` wake, including an approved child whose unmerged parent is already carried ahead of it (and separating a mixed-base child's own parent range from its older-batch carrier constraints when Git proves the older batch precedes that parent and that parent precedes the child), except a stacked pull request (`!after && base`) whose stacked branch's work the default branch does not hold yet, or a clashing child on an unmerged parent without a verified `stackFrom` range.
 Once the default branch holds the stacked branch's version, a rewritten copy of it included, its base merged and practice tries it as an ordinary change (`stackLanded` on its left-out entry, rebuilt or not, so a rebuilt version whose own difference clashes again is told again), so it is not left untried until a batch forms.
-Until then, a stacked pull request practice skips reads as waiting for the change whose branch it is stacked on, while that change is in the open batch or the line and has not merged (`goesBehind`, INF-15989); one stacked on a branch no such change has reads as waiting for the open task whose own branch that is, such as one not approved yet or one whose kept merge stopped (`BatchesOptions.branchTask`, INF-15998), and one stacked on a branch no open task has gets no practice result.
+Until then,
+a stacked pull request practice skips reads as waiting for the change whose branch it is stacked on,
+while that change is in the open batch or the line and has not merged (`goesBehind`,
+INF-15989);
+one stacked on a branch no such change has reads as waiting for the open task whose own branch that is,
+such as one not approved yet or one whose kept merge stopped (`BatchesOptions.branchTask`,
+INF-15998),
+and one stacked on a branch no open task has reads as one that can’t join,
+with the reason (`practiceRefused`).
 Once its base merged:
 
 - a clash with the default branch and with no change that fits, with no batch open and the change built on none: bring it up to date with the default branch at the version the practice read (`waiting` `main`), whatever combined ahead of it, read by trying the change against the default branch alone (`versionsClash`);
@@ -2530,21 +2591,23 @@ Once its base merged:
   It stops before the first waiting change that would wait for this one, such as a part built on it, since each would then wait for the other (`freeOf`, `src/core/batches/lineBehind.ts`).
   A version rebuilt on a batch is told why by the first change ahead it clashes with (`LEFT_OUT_WORDS.aheadInLine`); with none, when the version it is told onto is not the open batch's own, by what it no longer combines with beneath them, the open batch's changes (`LEFT_OUT_WORDS.clashesBatch`) or the branch work goes into (`LEFT_OUT_WORDS.conflict`), rather than by its batch reason, which asks for a rebuild on the batch's version and would send its crewmate onto a version without the changes ahead (INF-10344).
 
-That practice version is published only then, at a ref that is no branch or tag (`refs/infinitary/practice/…`, `PRACTICE_REF_PREFIX`), the captain's choice: a host's push triggers watch branches and tags alone, so it starts no check run on any project and shows in no branch list.
+That practice version is published at its own ref only then,
+one that is no branch or tag (`refs/infinitary/practice/…`,
+`PRACTICE_REF_PREFIX`),
+the captain's choice:
+a host's push triggers watch branches and tags alone,
+so it starts no check run on any project and shows in no branch list.
 The crewmate fetches it by that ref; a host that refuses the push tells nothing, and the change is left out as the batch forms.
 The record keeps each published ref (`BatchRecord.practiced`), and a pass deletes it with a push once no told rebuild names it, a ref already gone counting as deleted, so a task that closes or is told again leaves none behind.
-A change whose own edits also clash with those of an earlier change in line still to be rebuilt is not told yet: it waits for that rebuild, so its crewmate rebuilds once, on a version that carries both.
+Every clashing change is told as soon as its own try ends,
+so several crewmates rebuild at the same time,
+each on the tip as it is;
+one whose rebuilt version clashes with another that came back first is tried and told again (INF-19268,
+which ends INF-7484's rule that the second waits for the first).
+What a clash is with is found by halving over the commits of the open batch and the tip, so naming it among 60 changes takes about six reads (`clashPartner`, `halved`).
+Where the change clashes with what those commits stand on too, or was itself rebuilt on some of them, whole versions name every change alike, so its own edits are read instead.
 Own edits are what a version changed since the newest commit it shares with the branch work goes into, or since the batch or practice version it was rebuilt on (`OwnEdits`, `src/core/batches/ownEdits.ts`), and they clash where both changed the same lines, in a file batches do not write again ("A clash only in generated files").
-Practice reads every pair of whole versions it has not read yet for one clashing change,
-against the changes ahead of it or the earlier changes still to be rebuilt,
-in one git process (`versionsClashEach`,
-`merge-tree --stdin`),
-so a line where a steady share clashes starts git processes in proportion to the line;
-a pair git cannot read that way,
-a clash where batches regenerate and a change tried as its own difference from a merged base are each read alone.
-Their whole versions clashing is not enough (INF-17168): an old change that clashes with newer work on the default branch does so with every later change that carries that work, and one waiting on it would hold them all back.
 A change that settled a clash between the version it was rebuilt on and newer work edited those lines itself.
-Git marks a whole stretch of lines where an old change meets newer work, so an edit of another change's inside that stretch still reads as a clash and waits.
 The told rebuild is kept as any other, marked `practice` (`toldPractice`, `BatchRebuild.practice`), and its crewmate hears once per version of the change while every change its own edits clash with, of those its new version carries, still stands in the open batch, in line or merged at its version (`BatchRebuild.settles`, `settled`, `practiceTold`); one of them leaving or changing tells it once more.
 Another change its version carries leaving or changing does not, since the rebuild never touches that change's lines; with no clash of its own edits recorded, every change its version carries counts.
 The batch ahead merging is no such change: a merged change's receipt stays on the record while a live task's instruction or rebuilt version names it, even once that change's task closed (`pruned`), and a change that now clashes with the default branch alone keeps an instruction whose other changes still wait ahead of it in line, so its crewmate is not told to bring it up to date with the default branch while it rebuilds.
@@ -2563,7 +2626,7 @@ two waiting changes that clash,
 two changes rebuilt on one open batch that clash,
 a clash with the default branch after a merge and one with changes ahead,
 the merge setting,
-a chain of three told one at a time,
+a chain of three told at once, and only the one another overtook told again,
 a version rebuilt on a practice version after a retell on the open batch,
 a part built on another part told only once that part merged,
 a stacked pull request told only once its stacked branch merged,
@@ -2580,7 +2643,7 @@ on a version that carries that change and with no batch reason,
 when it clashes,
 a version rebuilt on a batch that closed unmerged told with no batch reason,
 a practice tell kept once the batch it was told over merged and its task closed,
-and a practice repeated once the default branch moved asking git about no pair of versions it already read),
+and a default branch that moved elsewhere trying no change again),
 `practice.waits.test.ts` (real git:
 a change told past an earlier rebuild it shares only a generated file with,
 a line that grew meanwhile,
@@ -2599,16 +2662,151 @@ one that comes back goes behind every change then waiting and starts no loop),
 whether two changes' own edits clash,
 for every pair of what each edits and what each started from,
 over newer work on the default branch),
-`practice.moves.bounded.test.ts` (every move of the line,
-alone and with any other,
-at every step one practice waits on:
-only versions that stand are told,
-and every change nothing touched is told and keeps its reading),
 `line.test.ts` and `batches.rebuild.test.ts` (a batch forming over a practice tell,
 its rebuild standing,
 earlier versions kept,
 and an approved change's instruction kept once its batch merged),
 `ownBatches.test.ts` (the wake with no pull request) and `wakes.words.batches.test.ts` (the `batch-rebuild` wake's `waiting` words).
+
+### The waiting batch's tip
+
+Per project the app keeps the waiting batch's tip:
+the open batch's version,
+or the default branch's with none,
+and on it each approved waiting change that fits,
+one commit each,
+in the order they joined (`WaitingTip`,
+`src/core/batches/tip.ts`;
+INF-19268).
+An approval tries that one change on the tip with the batch's own combine, outside the project's turn, so approvals, Pause, Start now and a due batch never wait for a try.
+Its answer is taken in a short turn that reads the record again (`BatchPractice.try`): the change and every change on the tip still approved at the versions tried, on the same tip.
+If so, one that fits moves the tip on, and one that clashes is told to rebuild; otherwise the change is tried again on the tip as it then is.
+A told change is tried again only at a new version, or once what it clashes with leaves.
+Every step makes a new tip and never writes to the old one, so a reader tells by identity that the tip moved.
+
+When a change on the tip leaves,
+moves or loses its approval,
+those behind it are carried over the place it had in one git process (`standingTip`,
+`carriedOver`),
+up to the first that no longer goes along.
+That one and those behind it are tried again, one per short turn.
+A carried change that edited a file the move changed (`editedWhereMoved`) is read once more against its own version (`wholeVersions`),
+since two changes that made one same edit hold it once,
+in the first one's commit.
+Only those are read, since that merges each again, which took 8 of 10 seconds for 70 changes of one project.
+One built on another change's version, one whose generated files were left out and an outside pull request are not carried over such a place: their own try reads them.
+When the version beneath moves, `movedOnto` decides:
+
+- a batch that formed from the tip holds its first commits, so the rest stand on it as they are;
+- a default branch with the same files as before, as when that batch merged, has the commits written again on it with nothing merged;
+- any other move carries all of them over the same way (`carriedTrees`, `merge-tree --stdin`).
+  While the new version holds the old one, the kinds named above are carried too.
+
+A batch forms from the tip:
+the tip's changes with approvals that stand,
+combined with nothing again (`BatchPractice.form`),
+so a due time or Start now takes a fetch,
+a push and the pull request,
+and most of what those send went up before ("Sent ahead of a start" below).
+Pressed while a change is tried or the tip is built again, it takes what the tip holds then, and the rest wait for the next batch.
+After the default branch moved it takes the changes up to the first that no longer goes along.
+A change its last try left out for a reason other than a clash,
+such as a branch that moved,
+one that adds nothing or an outside pull request the project no longer merges,
+is read again as the batch forms,
+and the batch says why it stays out,
+as the plain combine does.
+Only while the tip holds nothing are the waiting changes tried as the batch forms, up to 30 seconds once one fits (`FIRST_TRIES_MS`).
+A batch with a declared fix, one combined again, and Try again on a paused project keep the plain combine ("Batches of your own").
+
+The clone keeps the tip under `refs/infinitary/practice/tip` with its commits under `refs/infinitary/practice/head`,
+so a restart tries nothing again ([saved-data note](saved-data/waiting-batch-tip.md)).
+A tip git cannot read is made again, and a batch forming meanwhile combines its line as if there were none.
+
+Evidence:
+`src/core/batches/practice.moves.bounded.test.ts` (every move of the line alone,
+and pairs of the moves that reach the tip,
+at every step a run waits on,
+beside an open batch and before one forms:
+the tip and a formed batch hold only changes whose approval stands and equal their changes combined,
+no approved change is lost,
+and only versions that stand are told),
+`tip.test.ts` (real git:
+a tip read back after a restart,
+the changes behind one that left carried over with none tried again,
+a batch that says why a change that cannot go stays out,
+a batch started from it while another change is tried,
+one started after the default branch moved,
+and an approval, a withdrawal and Pause saved while a change is tried),
+the journey `tests/e2e/batch-start-from-fit.spec.ts` (two clashing changes told together and Start now opening a batch at the waiting batch's own commit),
+`halved.test.ts` (six reads for 60 changes) and `tests/scale-check.test.ts` (one more approval starts no more git processes behind 60 waiting changes than behind 15).
+
+### Sent ahead of a start
+
+While changes wait,
+the app sends where the project lives what their batch will need there,
+so a start sends its branch and its pull request's words and little else (INF-19449).
+Each time the tip moved and every waiting change was tried,
+it sends two things in the background:
+
+- the tip's commits,
+  to one ref a project that is no branch or tag (`refs/infinitary/waiting/…`,
+  `SentAhead`,
+  `src/core/batches/sentAhead.ts`),
+  so it starts no check run;
+- the pictures and recordings of each waiting change's story,
+  one story after another and each file once (`BatchStories.sendAhead`).
+  A story confirmed again while its change waits sends what is new in it.
+
+A start waits for neither.
+Commits not up yet go with the batch's branch,
+as for a change approved just before,
+and pictures not up yet go as its pull request opens,
+which takes those already on their way once they are up.
+A picture the host refused goes again then,
+or with the next change that fits.
+One whose answer never came,
+as when the app closed or the connection dropped meanwhile,
+may be there already,
+so it is never sent again by itself:
+the pull request opens without that change's story and Activity names it,
+until the story is confirmed again without that picture or with it taken anew.
+
+The ref names a kept commit: the tip's version,
+with every commit that version replaced named behind it,
+up to 400.
+What a host holds is read from the commits git is told of,
+so when the tip's commits are written again,
+as when the batch ahead merged,
+their files would all go up again without those names.
+A start whose own commits were just written again sends the kept commit in the same push as the branch,
+and sends the branch alone when that push is refused (`SentAhead.beside`).
+That kept commit is the batch's version,
+which holds none of the changes waiting behind the batch,
+so the next one names again what it named (`replacedBy`).
+
+The record keeps the ref beside the practice versions' (`BatchRecord.practiced`),
+and the pass that finds no change waiting deletes it.
+The clone keeps the same ref at what the host last took ([saved-data note](saved-data/sent-ahead-of-a-start.md)).
+A host that refuses the ref twice in a row is sent nothing more ahead until the app starts again,
+and its batches start as they would without it.
+A waiting change that is withdrawn leaves its pictures where the project lives,
+as one sent back from an open batch does.
+
+A crewmate's own story operation waits for its story's files to be up rather than being refused over them (`ChangePresentations.batchRegion`).
+
+Evidence:
+`src/core/batches/sentAhead.test.ts` (real git,
+the host writing down what each push holds:
+each waiting change's file sent once and a start that sends no object,
+the same after a change ahead left,
+after the default branch moved,
+after the open batch ahead was combined again and after a restart,
+no picture sent once the project's address moved,
+the ref deleted once nothing waits,
+also where the last change left while it was still being sent,
+and a start on a host that refuses the ref) and `src/core/orchestrator/changePresentations.batch.test.ts` (pictures sent once,
+and a crewmate's story that waits for them).
 
 ### Words to a change's crewmate
 
@@ -2688,8 +2886,22 @@ A batch of several reaches the first mate once for each held version, as the `ba
 The first mate starts one repair task with the `batch-repair` skill and no card, unless a task already repairs that batch (`resources/runbooks/batches/skills/batch-repair`).
 It marks that task with `repairs_batch` in `spawn_crewmate`'s shape,
 and the app records it as the hold's repair (`OpenBatch.repair`,
-`Batches.markRepair`);
-a task whose `batch` declaration answers the hold is recorded the same way,
+`Batches.markRepair`).
+The mark is saved in the same write as the task (`alongside`,
+`insertQueuedWork` in `src/core/orchestrator/intake.ts`),
+so a task started with it counts as the repair from the moment it is filed,
+through a pass that runs for minutes and an app that closes meanwhile.
+It waits beside the batch record (`BatchAsks.repair`,
+in the column "Batch controls" describes),
+since a running pass saves the record it read when it started;
+the next turn at the record puts it there first (`settleRepair`,
+`src/core/batches/heldAnswers.ts`),
+and until then every reader of a project's row finds it as `OpenBatch.repair` already (`withFiledRepair`,
+`src/shared/batches.ts`).
+It names its batch by the batch's branch,
+so a filing whose batch ended counts for no later one.
+`src/core/batches/batches.repairMark.bounded.test.ts` checks this in every order of up to three events.
+A task whose `batch` declaration answers the hold is recorded the same way,
 which covers a missed mark (`repaired`,
 `src/core/batches/heldBatch.ts`).
 The app never guesses a repair from a title or from which task watches the batch's checks.
@@ -2707,7 +2919,13 @@ When a batch first holds, its project's batch record gains one repair set (`Batc
 It replaces the earlier scattered fields (`fixes`, `fixHeads`, `fixBases`, `held`, `open.awaits`, `open.trial`, `open.passed` and `line[].fix`), mapping older records in on read (`normalizeBatchRecord`, `docs/saved-data-compatibility.md`), and outlives the batch while a declared fix is outstanding until a batch merges with it or its task closes.
 Every combine of a held batch carries the members still approved, less those sent back, then its approved fixes, each as its own difference from its base, whatever started the combine (a fix approved, Try again, a send-back, checks failing again, changed words, a moved default branch or batch branch); `carried`'s `join` mode stops applying once a batch has held (`src/core/batches/line.ts`).
 If a combine of a batch that is or was held cannot carry an approved declared fix (it conflicts, no longer builds on its base, or its base cannot be read), or if a held member cannot be carried or its approval ended while held for failed checks, nothing is pushed: the batch stays held at its version, the refusal with the combine's words is recorded in `repairSet`, shown on the change's batch check (`BATCH_STATUS_WORDS.refused`) and in Settings' hold box (`BatchHoldPanel`), and its crewmate and the batch's repair each hear it once in the `batch-repair-refused` wake naming the reason and the answers that end it.
-A task recorded as the batch's repair while a held member's approval-ended refusal stands, by declaring a fix, a pass or a send-back, or by marking itself the repair, hears that refusal once then, and the member's own crewmate is not told again (`tellLaterRepair`, `src/core/batches/heldAnswers.ts`).
+A task recorded as the batch's repair while a held member's approval-ended refusal stands,
+by declaring a fix,
+a pass or a send-back,
+or by being filed as the repair,
+hears that refusal once then,
+and the member's own crewmate is not told again (`tellLaterRepair`,
+`src/core/batches/heldAnswers.ts`).
 A combine refusal on a held member stops every later automatic combine until Try again or a send-back of that member; a combine refusal on a joined fix likewise stops every later automatic combine, skips early runs (a confirmed new version starts no early run while the refusal stands), and keeps the hold through a green rerun or declared pass until Try again, an approved new version of the fix, a send-back of the fix, or its withdrawal.
 An approval-ended refusal stops every combine, Try again and a green rerun or declared pass included, until the held version itself is re-approved or sent back (an approval of a refused member's new version waits in line for the next batch while the held version stays answerable by send-back).
 Try again under that stop pushes nothing and is refused in words, in Settings and to the first mate alike, naming the changes whose approval ended, the held version and the two answers that let the batch go on (`BATCH_WORDS.retryApprovalEnded`).
@@ -2774,8 +2992,23 @@ Every combine of an open batch, the one that takes the awaited fix, Try again an
 When the awaited repair's task closes first, the batch stays held with no repair to wait for, and the feed says so once (`BATCH_WORDS.fixClosed`): another repair's approved fix, or Try again, ends the hold.
 For a flake, the repair runs the failed checks again where the project lives, and checks that run again end the hold by the host's own reading; the flaky test still gets an owner.
 A declared fix's checks run with the batch before it is approved (the captain's plan for a held batch's fix).
-Once the fix's story is confirmed on its own branch at a version that builds on the newest held version, the app combines the held members, less any sent back, with the fix's own difference from that version and pushes it to the batch's branch and pull request, which run the batch's checks there (`startTrial`, `src/core/batches/trial.ts`).
+Once the declared fix's story is confirmed on its own branch at a version that builds on the newest held version,
+the app combines the held members,
+less any sent back,
+with the fix's own difference from that version and pushes it to the batch's branch and pull request,
+which run the batch's checks there (`startTrial`,
+`src/core/batches/trial.ts`).
 It is kept as the batch's early run (`repairSet.fixes[].trial`): the batch's version, its members and its hold stay as they were, the fix is no member, and nothing waiting in line joins.
+It starts whichever comes last, the confirmed story or the declaration.
+A confirmation starts it at once, and a declaration starts it with the story already confirmed (`Batches.revise`, `Batches.declareFix`).
+Each pass then starts the run a held batch still owes,
+from the story the app keeps (`startDeclaredTrial`,
+`BatchesOptions.confirmedFix`),
+so a batch that holds again,
+a start that failed and an app that closed in between need no second confirmation.
+A pass starts one only while none stands: the awaited fix's, or else the newest declared first.
+It never tries again a version the last try found cannot be the run on that held version, until its story is confirmed again.
+A fix declared at another commit than its confirmed story's runs only where the confirmed version builds on the held one, since any other is earlier work whose fix is still to confirm.
 A crewmate may build a change on the run's version,
 as on any version the branch shows,
 so once the run is dropped or promoted,
@@ -2804,8 +3037,34 @@ even for a change marked as built on it (`onBatch`) or a held batch's fix built 
 unless the change merged at the version carried there:
 its files are then on the default branch,
 so that version hides none of them.
-It starts only while the batch is held for its checks at its version, with no rerun declared passed and nothing queued or unconfirmed, the fix declared and its task open, the awaited fix after a send-back, and that version not approved yet; otherwise nothing is pushed.
-When its combine leaves nothing out yet cannot be the run, because the fix does not build on the newest held version or a held member would wait for the change it was built on, nothing is pushed and no refusal is recorded, so the fix's approval still combines it with the held changes; its task gets one line saying why (`BATCH_WORDS.trialNotStartedTask`), and the fix's crewmate and the batch's repair, where another task, each hear it in the `batch-trial-not-started` wake, once for each version and reason (`Batches.trialsNotStarted`, kept in memory, so after the app restarts a confirmation tells it once more).
+It starts only while the batch is held for its checks at its version,
+with no rerun declared passed and nothing queued or unconfirmed,
+the fix declared and its task open,
+the awaited fix after a send-back,
+no other approved declared fix joining the next combine (`otherFixWaits`,
+the rule that also ends a run;
+while the batch waits for one fix after a send-back,
+other approved fixes wait in line for it and leave its run be),
+and that version not approved yet and neither carried by the batch nor sent back from it;
+otherwise nothing is pushed.
+Its crewmate hears which of these stops it in the answer to its own call,
+from the one rule the start reads (`trialStartTarget`,
+`BATCH_WORDS.trialBlocked`):
+`open_change` and a merge card that confirms the story say it for a declared fix and for the batch's recorded repair (`BATCH_OPEN_WORDS.noRun`),
+and `check_change` answers a declaration whose story is already confirmed with the run that starts or why none does (`Batches.earlyRun`,
+`BATCH_DECLARATION_WORDS.fixConfirmed`).
+When its combine leaves nothing out yet cannot be the run,
+because the fix does not build on the newest held version or a held member would wait for the change it was built on,
+nothing is pushed and no refusal is recorded,
+so the fix's approval still combines it with the held changes;
+its task gets one line saying why (`BATCH_WORDS.trialNotStartedTask`),
+and the fix's crewmate and the batch's repair,
+where another task,
+each hear it in the `batch-trial-not-started` wake,
+once for each version and reason (`Batches.trialsNotStarted`,
+kept in memory,
+so after the app restarts the next pass tells it once more).
+A start that fails, such as a push the host did not take, reaches the same two crewmates in the same wake, once for each version and held version, and each pass tries it again.
 A new version, a different request title or a different squash message starts a new early run; changes to the description alone do not.
 When confirming the fix's story would replace a passed early run with the same files, `open_change`'s answer names that passed run and says the earlier request title and squash message keep it (`Batches.revise`, `BATCH_OPEN_WORDS.replacesPassedTrial`).
 The batch route reads a story's live validation only once the story carries an accepted verdict (`confirmBranch`, `src/core/orchestrator/changePresentations.ts`), so a Careful fix confirms its story, and starts the run, before its proof is accepted; the Batched pull requests runbook's Careful section has it do so once its code review passes and count the run as its delivery check, never a proof scenario, and its story prepared again once the proof is accepted, with the same request title and squash message, starts no second run (`docs/runbooks.md`, "Built-ins").
@@ -2824,9 +3083,21 @@ and changes waiting in line stay there for the next batch (`promoted`,
 `src/core/batches/heldBatch.ts`).
 Approved at the run's version and words while it still runs, the batch waits for the run: passed, it merges as above, and failed, the batch stays held as for any failed run.
 Approved at another version or in other words, or with the pull request behind or conflicting with the default branch, the run is dropped and the held changes combine with the approved fixes alone, as above.
-A member that left or was reworded, a hold that ended, a declared rerun that passed at the held version, another fix approved, or a batch branch moved by someone else drops the run (`trialStands`); another fix approved combines the held changes with both fixes.
+A member that left or was reworded,
+a hold that ended,
+a declared rerun that passed at the held version,
+another fix approved that the batch has not refused,
+or a batch branch moved by someone else drops the run (`trialStands`,
+`otherFixWaits`);
+another fix approved combines the held changes with both fixes,
+after a send-back only once the awaited fix is approved.
 A dropped run whose commit is still on the batch's branch puts the held version back there only when the batch goes on held as it was, as after a declared rerun passed at the held version (`restoresHeldVersion`).
-When a member left or was reworded, or a send-back left the batch waiting for its fix, the run's commit stays until the next combine, or the fix's, pushes over it, so the held version never runs the checks it failed again first.
+When a member left or was reworded,
+or a send-back left the batch waiting for its fix,
+the run's commit stays until the next combine,
+the fix's,
+or the fix's run without the changes sent back pushes over it,
+so the held version never runs the checks it failed again first.
 When the fix's task closes, the run is left as it is and the batch stays held.
 A pull request merged by hand at the run's commit settles the fix with the members.
 A batch held for its checks reads them before an approved fix joins: a version whose checks pass on a rerun merges as it is, and the fix waits in line for the next batch, still declared, with the version it was built on.
@@ -2919,7 +3190,7 @@ Settings offers at most every 1, 2, 3, 4 or 6 hours (`BATCH_GAP_CHOICES`); the f
 The gap is the project's `batchGap` in minutes (`RepoView`, the `batch_gap_minutes` column), and `RepoRegistry` is its only writer.
 
 The gap counts from when the project's last batch formed from the line, kept as the record's `formed` (`BatchRecord`, set by `combined`).
-A batch still takes the whole line, so every change approved during the gap goes up in the next batch together.
+A batch takes every change in line that fits by then, so those approved during the gap go up in the next batch together, and one not tried yet waits for the batch after it ("The waiting batch's tip").
 The pass on the tick forms it on its first run once the gap has passed (`forms`, `nextBatchAt`), and the first change after a quiet stretch longer than the gap forms one at once.
 A held batch's repair never waits for the gap: a declared fix, Try again and a send-back each combine the open batch again with its held changes and approved fixes alone, which forms no new batch and moves no `formed`.
 A held batch leaves every change waiting in line there, however it merges, and they form the next batch once the gap has passed since the held batch formed ("A held batch").
@@ -2943,7 +3214,10 @@ a batch that ends,
 or a restart,
 drops them,
 and the panel then says the checks are not read yet.
-The last finished practice of the line is also saved on the project's record (`BatchRecord.checked`): when it finished, the version it ran onto, and each change's version and state.
+Each change's result shows as soon as its own try ends (`BatchPractice.try`),
+whatever is still to be tried,
+and while the tip is built again a change keeps its last result until its own next try ends (`BatchPractice.show`).
+The practice of the line is also saved on the project's record after each try (`BatchRecord.checked`): when it was last read, the version it ran onto, and each change's version and state.
 With no snapshot on the batch as it is now,
 the panel reads that saved result for each change still in line at the version it names,
 and its counts line ends with the result's age (`practiceAt`,
@@ -2953,9 +3227,7 @@ and a rebuild told since reads as rebuilding.
 A saved clash on an early run shows only while the line would still go on that run.
 Only the panel reads the saved result: a practice, a rebuild instruction and a stack's disposition never do, and a snapshot still stands only on the exact batch it was made on (`practicedOn`).
 A change that moves while a practice runs drops only its own reading,
-with that of a stacked change carried from it (`BatchPractice.run`);
-a clashing change whose rebuilt version would carry it still reads as rebuilding,
-and the next practice tells it.
+with that of a stacked change carried from it (`BatchPractice.run`).
 The record keeps each batch that merged or closed as `BatchRecord.finished` - its number, link, members, when it formed and ended, its outcome and how many times it held (`finishedWith`, `src/core/batches/line.ts`) - and the view lists only those that ended in the last day (`FINISHED_BATCH_KEPT_MS`, `finishedWithin`).
 A batch that closed also names the changes sent back from it, by the title each send-back keeps (`BatchSendBack.title`), so one that closed once every change was sent back still lists them.
 An older entry stays saved until the next batch ends, which drops it.
@@ -3002,12 +3274,19 @@ Open, it shows:
   or is at a version the part is not yet built on,
   or a pull request stacked on the branch of an open task with no change in the line or the open batch,
   by that task's key),
-  clash with the branch work goes into (`practiceClashesWith`:
-  an outside pull request,
-  which no rebuild is told for),
+  clash with a change ahead or in the open batch,
+  named by its key (`practiceClashesKey`),
+  or with the branch work goes into (`practiceClashesWith`),
+  while no crewmate rebuilds them:
+  the crewmate is told once every waiting change was tried,
+  and none is told for an outside pull request or where the host refuses the version to rebuild on,
   changed since approval (`practiceMoved`:
   the pushed branch is no longer at the approved version),
-  or are not checked yet (no practice result for that version),
+  can’t join as approved (`practiceRefused`,
+  such as a change that adds nothing or one stacked on a branch no open task has,
+  with the reason in its row of the details card),
+  are being tried now for the first time (`practiceTrying`),
+  or are not checked yet (its first try has not started),
   a held batch's declared fix waiting there by its key,
   since practice never checks it,
   and `on held snapshot` when practiced against a verified held batch;
@@ -3023,8 +3302,9 @@ Open, it shows:
   at the next batch's time,
   once checked while practice holds it back,
   once rebuilt after a clash,
-  or once approved again (`waitCells`);
-  an outside pull request that clashes only with the open batch or with a change ahead reads as not checked yet;
+  or once approved again (`waitCells`),
+  and nothing for one that can’t join,
+  whose reason says what it needs;
 - a row for each change left out,
   ending with its next step and who has it,
   in one rule the panel and its details card share (`leftOutNext`,
@@ -3085,7 +3365,11 @@ whatever batch is open and never over a live check),
 `practice.kept.test.ts` (real git:
 the counts through a restart,
 a merged batch and a change replaced during a check,
-and each reason a finished check gives),
+and each reason a check gives),
+`practice.shown.test.ts` (real git,
+every order of three changes:
+each one's result as its own try ends,
+kept while the tip is built again and when the app closes during a try),
 `line.test.ts` ("a batch that ended"),
 `batches.test.ts` ("the open batch's checks reading"),
 `src/shared/batches.test.ts` ("what happens next to a change left out of its batch"),
@@ -3097,6 +3381,7 @@ the browser test `tests/browser/batches-details-waiting-table.test.tsx`,
 which reads each waiting change's state and when it joins under their headings at the wide card's width,
 and the journeys `tests/e2e/batch-panel-restart.spec.ts` (the counts through an app restart,
 with their age),
+`tests/e2e/batch-start-from-fit.spec.ts` (each change's result while git holds the next try),
 `tests/e2e/batch-panel.spec.ts`,
 which walks a held batch in the panel and its details card by keys on a disposable GitHub,
 and `tests/e2e/batch-panel-left-out.spec.ts`,
@@ -3140,7 +3425,7 @@ The captain controls a batched project's batches by hand from the Batches panel 
 An app panel may call the actions its manifest names (`appPanelChangeGrant`), and the Batches panel names `project-batch-control` and `project-batch-answer`, so its controls work from a window on another computer as well (`docs/ui-plugins.md`, "Changing settings").
 Each control's feed line names who did it.
 
-- **Start now** forms the next batch from the waiting line without waiting for the gap, clearing a pause, and moves `formed` to when the batch forms.
+- **Start now** forms the next batch from the changes in line that fit without waiting for the gap, clearing a pause, and moves `formed` to when the batch forms.
   It is refused at once while a batch is open or when nothing in line can go;
   while other work holds the project's record,
   whether the line's changes can go is read at the start's own turn,
@@ -3174,6 +3459,8 @@ The turns at the project's record carry the asks out oldest first,
 before the pass forms anything and again before it reads whether the gap passed,
 and an ask leaves the row only once what it asked for is on the record;
 an app that closed in between carries it out at its next start.
+The repair filed for a held batch waits in the same column and leaves it the same way ("A held batch"),
+and neither kind drops the other.
 At most a Start now and one Pause or Resume wait: a later one replaces a Pause or Resume still waiting ahead of it, and a second Start now joins the first (`asked`, `src/core/batches/asks.ts`).
 Every reader of the pause counts the asks still waiting (`pauseAfter`, `src/shared/batches.ts`), so the panel and the first mate read a Pause as set from the press.
 
@@ -3246,10 +3533,10 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
 - **Durable**: the watch is a delivery fact on the task, `ciWatch { head, since, nextAt, tries, failureSeen, queue }`, so it outlives a restart and ends with the task.
   A reading at the head already watched keeps its start.
   `failureSeen` means the early wake for that head already went, or the crewmate already read a red check, so that wake is not sent again.
-- **Read** on the shared 60 s tick (`CrewWatch.pollCheckWatches`,
+- **Read** in its sign-in's rounds (`CrewWatch.pollRounds` and the minute's `pollCheckWatches`,
   through `ChangeChecks.readWatched`):
-  every minute for 10 minutes,
-  then every 2,
+  every 30 seconds to every 5 minutes,
+  by how much of the host's limit is used ("The pace of the watches" below),
   asked together with the other watches ("Batched watch reads" below),
   up to the two-hour bound,
   which leaves out time held in its CI's queue ("Waiting in its CI's queue" below).
@@ -3259,7 +3546,14 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   The queued time comes from a run's `run_started_at`, which a re-run resets; a GitLab pipeline's from its earliest waiting job, since a retry creates new jobs; a Bitbucket rerun (`run_number` above 1) names none.
   A run waits when every unfinished job of it does, though its first jobs finished: GitHub reads such a run `pending` (confirmed with a two-job workflow on the test repository), GitLab's pipeline row follows its jobs since GitLab reads that pipeline `running` (`pipelineQueue`), and the run watch reads its jobs; a wake says the run or checks have not started only when none of its jobs, or none of the version's own checks (`someFinished`), started or finished.
   When every own pending check waits so (`runNotStarted`), the checks line, the merge card's Checks, `check_change` and the Batches panel say `waiting in its CI's queue for 40m`, timed from the earliest `queuedAt` (`checksSpanOf`).
-  While the watched run waits, each read asks whether another run of the same project is running (`Forge.runsRunning`, one repository-wide read per project shared by every watch for 30 s, `ProjectRuns`; GitHub's reads are conditional), and the watch's `queue` (`WatchQueue`) adds the time since its last read to `waitedMs`, and to `heldMs` when another run was running.
+  While the watched run waits,
+  each read asks whether another run of the same project is running (`Forge.runsRunning`,
+  one repository-wide read per project shared by every watch in a round,
+  `ProjectRuns`;
+  GitHub's reads are conditional),
+  and the watch's `queue` (`WatchQueue`) adds the time since its last read to `waitedMs`,
+  and to `heldMs` when another run was running.
+  A failed read saw no run, so the time up to it is counted by the next read that answers.
   The bound does not count `heldMs`, and a read that finds the run waiting behind another never ends the watch as timed out; with nothing else running a wait counts, so a run no machine takes still ends the watch at two hours, with a wake that says no check started and names the wait (`notStarted`).
   Every watch ends 24 hours after it began (`WATCH_LIMIT_MS`, `watchTimedOut` in `src/core/orchestrator/watchQueue.ts`), and a timed-out wake names the wait apart from the run: `waited 1h 40m in its CI's queue, ran 25m` (`queueWords`).
   A host that cannot list its running runs, or a read of them that fails, counts as nothing else running.
@@ -3342,7 +3636,18 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
 - **A local-only change** (#483), once a merge card offered it (`readsLocal`), has nothing where a project lives to read: on the same ticks as a branch-only change, the watch reads the commit its working copy has checked out (`recordLocalTip`) and records it with the time of the reading as `TaskDelivery.localTip`, writing nothing when that commit is unchanged.
   A failed read holds nothing; what the reading holds back or takes off a merge card is in `docs/card-threads.md`, "A reworked merge card", and `docs/delivery-rigor.md`, "A card behind its change".
 - **Never stuck on one read** (INF-7527 part B): a read of a task that has not settled after five minutes (`REQUEST_QUIET_MS`) is let go and counts as a failed read, so a later pass reads the task again; its GitHub fetches that join the request signal are aborted then, and its late end clears no newer read's mark.
-- **A conflict** (#544, #1757): a reading of finished checks also reads the pull request, and so does one where no check started, on the watch's slow reads and after a crew turn (the same pacing as a draft's read, never every fast tick); when the host reads it as conflicting with its base at the watched version, the watch ends at once with a `conflict` wake naming the checks read, that GitHub starts no `pull_request` workflow while it conflicts, and that the crewmate brings the branch up to date and pushes, rather than waiting out the two-hour bound or reporting the checks finished.
+- **A conflict** (#544,
+  #1757):
+  a reading of finished checks also reads the pull request,
+  and so does one where no check started,
+  once in every two minutes from the watch's tenth minute and after a crew turn (`readsWhole`,
+  the same pacing as a draft's read,
+  never every round);
+  when the host reads it as conflicting with its base at the watched version,
+  the watch ends at once with a `conflict` wake naming the checks read,
+  that GitHub starts no `pull_request` workflow while it conflicts,
+  and that the crewmate brings the branch up to date and pushes,
+  rather than waiting out the two-hour bound or reporting the checks finished.
   At a version a kept approval covers, that wake carries the approval's line, as any wake that is not a pass does.
 - **Bound to the head**: a new head where the project lives re-arms the watch for it, and only the head it last saw is woken about.
   A reading the crewmate takes itself that finds the checks finished ends the watch (it already knows); the merge card gate's does not, so the crewmate still hears.
@@ -3419,7 +3724,7 @@ The inbox records `main-check-finished:<sha>`, so a restart does not send that c
 The named task's close still resumes the crewmate.
 On Bitbucket and Bitbucket Data Center the reading is the build statuses on the main branch's head.
 A host without `branchChecks` — a plain Git host, and GitLab until it can read a branch's checks apart from a merge request — keeps that close as the only resume.
-A failed read waits out the check watch's slow pause and wakes nobody; on GitHub's rate limit it waits until the time GitHub named, when that is later.
+A failed read waits two minutes (`CHECK_WATCH_SLOW_MS`) and wakes nobody; on GitHub's rate limit it waits until the time GitHub named, when that is later.
 The same branch reading answers a crewmate's own failed check at once: a reading of the task's pull request that finds a check red records the default branch's newest run of it as evidence ("Check facts and crew judgment", INF-1915 fix 1), so the diagnosis a `baseline-blocked` classification needs starts from a typed fact rather than a second read.
 
 ## The checks cell's time
@@ -3442,7 +3747,12 @@ Those facts, in `crew_status` and at the end of a crewmate's report wake, word t
 
 A task with no change yet shows the run it started by hand instead, when the app watches one (INF-594, "The run watch" below).
 The run reader keeps the host's times (`WorkflowRun.startedAt`, `finishedAt`): a GitHub run's `run_started_at`, the latest attempt's start, and once completed its `updated_at`, because a run has no `completed_at`; a GitLab pipeline's `started_at` and `finished_at`.
-Every reading of a watched run - the crewmate's short read and the minute reader's - writes `runChecks` on the delivery facts (`runChecksOf` in `src/core/orchestrator/runWatch.ts`): the run, its state (running, passed, failed or cancelled), its times and the reading's time.
+Every reading of a watched run - the crewmate's short read and the watch's - writes `runChecks` on the delivery facts (`runChecksOf` in `src/core/orchestrator/runWatch.ts`):
+the run,
+its state (running,
+passed,
+failed or cancelled),
+its times and the reading's time.
 It stays after the watch ends, so a finished run says `passed in 3h 26m · 5m ago`.
 A reading of another run replaces it only when that run started at or after it, so the newest run shows.
 The run is read by its number, never by its commit, which may carry other checks; a task with a change shows the change's checks.
@@ -3457,7 +3767,7 @@ A run read at another version shows no state, and the state goes when the watch 
 
 A crewmate's short `read_workflow({ runId })` of a run still going saves a watch in the task's `runWatches` delivery facts (`WorkflowEvidenceService`, `RunWatcher`).
 The short read says the app is watching and tells the crewmate to end its turn, never sleep or loop on reads.
-The run and its latest jobs are read on the supervisor's shared 60-second tick,
+The run and its latest jobs are read in its sign-in's rounds ("The pace of the watches" below),
 together with every other watched run ("Batched watch reads" below),
 through the project's forge and app-owned sign-in,
 with no model turn and outside the gateway's sharing.
@@ -3469,7 +3779,7 @@ GitLab has no attempt counter: its pipeline stays the same number, and its jobs 
 The watch queues at most two typed `run-watch` steers on the crewmate's own durable lane: the first failed job while the run still goes, then the run's end.
 Each names the run and attempt, and failures name job numbers, names and the failed step or reason when the host supplies one.
 If the first failure reading also sees the run ended, only the end wake goes.
-GitLab jobs marked `allow_failure` do not send an early wake; GitHub exposes no such flag in its jobs API, and a continue-on-error job reported successful is not a failure.
+GitLab jobs marked `allow_failure` do not send an early wake; GitHub names no such setting on a job, so one that fails can send an early wake, and the end wake then says how the run itself ended.
 The watch never guesses allowed failure from a job's name.
 The end names passed, failed or cancelled; a run still going at three hours (not counting time held in its CI's queue) or 24 hours after its first read, a gone run or an unreadable run sends an end wake too.
 A typed transient host failure reads again within the bound; a sign-in or other permission refusal ends the watch immediately.
@@ -3567,13 +3877,15 @@ The app builds a new client for each call, so the store lives in the home's forg
 
 ## Batched watch reads
 
-Each minute the watches due on the tick ask GitHub about everything they watch together, in place of two or three REST reads each (`WatchRound` in `src/core/orchestrator/watchRound.ts`, INF-18500).
+In each round ("The pace of the watches" below) the watches due ask GitHub about everything they watch together,
+in place of two or three REST reads each (`WatchRound` in `src/core/orchestrator/watchRound.ts`,
+INF-18500).
 One GraphQL request a repository names every watched run (`Forge.watchedRuns`) and another every watched pushed version (`Forge.watchedChecks`),
 up to 50 runs and 30 versions a request (`src/core/forge/providers/github/watchReads.ts`);
 a run or version several tasks watch is asked about once.
 Tasks of one contribution project can publish to its fork or to the project it came from, and each run and version is asked where its own task publishes.
 A run that a contribution's fork hosts is not in that project, so it keeps its REST reads, which try the fork next.
-GraphQL has an hourly limit of its own, so a minute with nothing to say spends almost nothing of the REST limit.
+GraphQL has an hourly limit of its own, so a round with nothing to say spends almost nothing of the REST limit.
 
 - **A batched reading only says that nothing needs a wake.**
   It is taken while the run or a check still runs, no failure is news to the crewmate, and the watch is inside its bound.
@@ -3590,7 +3902,7 @@ GraphQL has an hourly limit of its own, so a minute with nothing to say spends a
   a query it refuses,
   a version whose list of workflow runs it refuses,
   and a host with no batched read (GitLab,
-  Bitbucket) leave each watch to its REST reads on the same tick.
+  Bitbucket) leave each watch to its REST reads in the same round.
 - **A rate limit refusal holds the round**:
   when any of these reads is refused for GitHub's rate limit,
   over GraphQL or REST,
@@ -3607,6 +3919,47 @@ GraphQL has an hourly limit of its own, so a minute with nothing to say spends a
   comments,
   whether another run of the project runs,
   and which newer run replaced a cancelled one stay conditional REST reads.
+
+## The pace of the watches
+
+The run watch and the check watch read in rounds,
+one after another for each sign-in,
+and how often follows how much of the host's limit is used,
+so nothing is set by hand and no fixed pace has to fit every person (INF-18500's approved plan,
+part 4).
+`WatchGate` (`src/core/orchestrator/watchGate.ts`),
+one for the home and shared with the automation looks,
+decides whether a round begins (`joinsRound`);
+`HostCalls` ("Sharing the calls that are left" above) holds the only count it reads.
+
+- **The pace**:
+  a round waits as long as needed for the hour to end at 80% of its limit (`ROUND_AIM`),
+  from the host's own count,
+  what the last rounds cost and what everything else on the account spent over the last ten minutes:
+  every 30 seconds with room (`ROUND_FAST_MS`),
+  up to every 5 minutes near the limit (`ROUND_SLOW_MS`).
+  It is worked out again at every look, so a burst elsewhere slows the next round.
+- **The limit it aims at** is the one the host names; on GitHub never more than 5,000 (`ROUND_LIMIT`), since `gh` on the same account stops there while GitHub may let the app go on.
+- **Held until the reset**:
+  no round begins while what the last one cost no longer fits under the host's limit.
+  The app knows the count from answers alone, so calls others make after its last answer can still leave a round refused, which holds the round as any refusal does ("Batched watch reads" above).
+- **What a round costs** is what its own reads spent (`forRound`):
+  one for each counted answer,
+  a GraphQL request's points as GitHub names them (`rateLimit { cost }`),
+  and nothing for a 304.
+  The dearer of the two newest rounds counts, since the newest may still be reading.
+  What a wake sets off, such as a crewmate's turn, is not the round's (`besideRound`).
+  Each limit a round spends is weighed, and the one with the least room sets the pace.
+- **Each host**:
+  a host with no batched read is paced the same.
+  Bitbucket names only the hour's limit, so the count is the answers the app hears.
+  A host that names no limit gets a round every 30 seconds.
+- **The clock**:
+  the shared tick passes once a minute, so the rounds have a look of their own on the rest clock every 30 seconds (`CrewWatch.pollRounds`), which looks at standing watches alone.
+- **At any pace** the wakes, their words, the bounds and the queue's waiting time stay the same to within one gap: they are counted by the clock, never by the number of reads.
+- **Outside the pace**: the read after a crewmate's turn, the quiet refresh and the reads of the branch work goes into keep their own times.
+
+Evidence: `watchPace.bounded.test.ts`, `watchRound.bounded.test.ts` and `core.wiring.test.ts` ("reads the watches every 30 seconds by its own clock ...").
 
 ## Time limits
 

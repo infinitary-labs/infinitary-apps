@@ -170,10 +170,11 @@ class PhoneSession(
     val call = PhoneCall(scope, callLink, now)
     private val strip = PhoneSessionStrip(scope, { contact }, { generation }, { channel, args -> read(channel, args) },
         call::turned)
+    init { call.recorded = { strip.recordedUntil } }
     private val grouping = PhoneSessionCrewGrouping(scope, { contact }) { read(it) }
     private val sites = PhoneSessionPrivateSites(scope, { contact }) { read(it) }
     /**
-     * INF-6366, the iPhone's `stripRounds`: the message area's rounds, newest first, from the conversation's newest page
+     * INF-6366, the iPhone's `stripRounds`: the newest recorded rounds the message area draws from, newest first, from the conversation's newest page
      * with each message's reply taken from the last turn (`PhoneConversation.strip`); the last turn's two messages alone
      * before the first read and while the computer cannot answer it.
      */

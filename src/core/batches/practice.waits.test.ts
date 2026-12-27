@@ -20,13 +20,11 @@ describe("which changes one practice of the waiting line holds back", () => {
   // Intent: INF-17168's ask, from INF-17152's lab copy of a real line: a clashing change waits
   // for an earlier rebuild only when their own edits clash, generated files left out. The
   // rebuilt change carries the open batch's parser, which the slow one clashes with, and both
-  // edit one generated file, a clash of their own only where batches do not write it again.
-  it.each([
-    [true, ["task-slow", "task-rebuilt"], { state: "rebuilding" }],
-    [false, ["task-slow"], { state: "waiting-repair", ahead: "task-slow" }],
-  ] as const)(
-    "with the batches regenerating %s, tells %j past an earlier rebuild it shares only a generated file with",
-    async (regenerating, toldTasks, reading) => {
+  // edit one generated file. INF-19268's approved plan drops the wait itself: "several rebuild at
+  // once", so a clash of their own, where batches do not write that file again, holds neither.
+  it.each([true, false])(
+    "with the batches regenerating %s, tells a change past an earlier rebuild it shares a generated file with",
+    async (regenerating) => {
       const at = host();
       const built = "src/built.ts";
       write(at.work, ".gitattributes", `${built} linguist-generated\n`);
@@ -79,16 +77,17 @@ describe("which changes one practice of the waiting line holds back", () => {
       });
       await home.run();
       expect(home.toldOpen).toEqual([]);
-      expect(home.told.map(({ taskId }) => taskId)).toEqual(toldTasks);
+      expect(home.told.map(({ taskId }) => taskId)).toEqual(["task-slow", "task-rebuilt"]);
       const entries = home.snapshot()?.entries;
-      expect(entries?.find((entry) => entry.taskId === "task-rebuilt")).toMatchObject(reading);
+      expect(entries?.find((entry) => entry.taskId === "task-rebuilt")).toMatchObject({
+        state: "rebuilding",
+      });
     },
   );
 
   // Intent: INF-17168's ask: a change joining the line during a check no longer discards the
-  // check, and the next one practices the change that joined. The app's own joins wait for the
-  // check (`Batches.write`); this holds for the practice alone.
-  it("tells a clash found while another change joined the line, and practices that change next", async () => {
+  // check, and INF-19268's approved plan: an approval joining tries only that change.
+  it("tells a clash found while another change joined the line, and tries that change in the same run", async () => {
     const at = host();
     const first = report(at, "task-first", "'date', 'total', 'tax'", 1_000);
     const second = report(at, "task-second", "'date', 'total', 'fee'", 2_000);
@@ -105,18 +104,18 @@ describe("which changes one practice of the waiting line holds back", () => {
       join,
     );
     await home.run();
-    expect(home.told.map(({ taskId }) => taskId)).toEqual(["task-second"]);
+    expect(home.told.map(({ taskId }) => taskId)).toEqual(["task-second", "task-joins"]);
     await home.run();
-    expect(reads.map((read) => read.changes.length)).toEqual([2, 3]);
-    expect(home.told).toHaveLength(1);
-    expect(home.snapshot()?.entries.at(-1)).toMatchObject({
-      taskId: "task-joins",
-      state: "waiting-repair",
-      ahead: "task-second",
-    });
+    expect(reads.map((read) => read.changes.map(({ taskId }) => taskId))).toEqual([
+      ["task-first"],
+      ["task-second"],
+      ["task-joins"],
+    ]);
+    expect(home.told).toHaveLength(2);
   });
 
-  // Intent: INF-17168's ask: an unapproved change skips only itself.
+  // Intent: INF-17168's ask: an unapproved change skips only itself. Once approved it is tried on
+  // the tip, behind the change that joined first (INF-19268's approved plan).
   it("practices the line without a change that is not approved, and with it once it is", async () => {
     const at = host();
     const checking = report(at, "task-checking", "'device'", 500);
@@ -134,7 +133,7 @@ describe("which changes one practice of the waiting line holds back", () => {
     approved = true;
     await home.run();
     expect(home.told.slice(1).map(({ told }) => [told.taskId, told.members])).toEqual([
-      ["task-first", [members(checking)]],
+      ["task-checking", [members(first)]],
     ]);
   });
 
@@ -165,7 +164,8 @@ describe("which changes one practice of the waiting line holds back", () => {
     });
     approved = true;
     await home.run();
-    expect(reads.map((read) => read.changes.length)).toEqual([3, 2, 3]);
+    const secondTried = reads.filter(({ changes }) => changes.some((one) => one === second));
+    expect(secondTried).toHaveLength(1);
     expect(home.told.map(({ taskId, carries }) => [taskId, carries])).toEqual([
       ["task-second", ["feat(report): title", "feat(report): task-first"]],
     ]);

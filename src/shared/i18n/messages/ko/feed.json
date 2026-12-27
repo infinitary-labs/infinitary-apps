@@ -261,6 +261,8 @@
   },
   "feedSignedOff": "선원이 선장 답장을 받고 답변을 마무리함",
   "feedStarted": "시작함",
+  "feedStopUnasked": "다른 프로그램이나 로그아웃 등으로 요청 없이 Infinitary가 멈췄다가 다시 시작했어요.",
+  "feedStopUnaskedHeld": "다른 프로그램 등으로 요청 없이 Infinitary가 계속 멈춰서, 여기서 다시 시작할 때까지 멈춘 상태로 있었어요.",
   "feedStopped": "중지됨",
   "feedTagCheckFinished": {
     "plural": "count",

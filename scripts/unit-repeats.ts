@@ -16,6 +16,7 @@ import {
   wholeCoreFiles,
 } from "./heavy-run-place.ts";
 import { MAC_UNIT_FILES } from "./mac-unit-tests.ts";
+import { type LimitUse, nearLimitLines } from "./near-limit.ts";
 import { prRuns } from "./pr-paths.ts";
 import { workingTree } from "./rebase-recheck.ts";
 import {
@@ -392,7 +393,15 @@ export function endHistoryAtHead(root: string): void {
   writeFileSync(resolve(root, git("rev-parse", "--git-path", "shallow")), `${git("rev-parse", "HEAD")}\n`);
 }
 
-type FileReport = { name: string; assertionResults?: { status: string }[] };
+type FileReport = {
+  name: string;
+  assertionResults?: {
+    status: string;
+    fullName?: string;
+    /** What our patch to `@vitest/runner` keeps of a passing test's limit; none for a test without a limit. */
+    meta?: { infinitaryLimitUse?: { usedMs: number; limitMs: number } };
+  }[];
+};
 type ReachRun = (args: string[], reportFile: string) => number | null;
 
 /**
@@ -452,7 +461,8 @@ export function runLinuxReach(
 /**
  * The edited files' three rounds on Linux: fresh Vitest runs, never a retry, ending at the first failed or
  * interrupted round. A file with no passing case proved nothing here, so it is named, and fails the step unless a
- * list says why and so keeps its local rounds (`linuxCannotProve`).
+ * list says why and so keeps its local rounds (`linuxCannotProve`). Once every round passed, a test whose slowest
+ * run came too near its time limit still fails the step (`nearLimitLines`).
  */
 export function runEditedRounds(
   files: readonly string[],
@@ -461,6 +471,7 @@ export function runEditedRounds(
   root = ROOT,
 ): number {
   if (files.length === 0) return 0;
+  const uses: LimitUse[] = [];
   for (let round = 1; round <= REPEATS; round++) {
     report([`Edited test files, round ${round} of ${REPEATS}`]);
     const { status, ran } = reachOnce(files, run, report, root);
@@ -468,6 +479,7 @@ export function runEditedRounds(
       report([`Round ${round} of ${REPEATS} failed; later rounds did not run.`]);
       return status;
     }
+    uses.push(...limitUses(ran, root));
     if (round > 1) continue;
     const proved = new Set(
       ran
@@ -489,7 +501,21 @@ export function runEditedRounds(
     }
   }
   report([`All ${REPEATS} rounds of the edited test files passed.`]);
-  return 0;
+  const near = nearLimitLines(uses);
+  if (near.length === 0) return 0;
+  report(near);
+  return 1;
+}
+
+/** What each passing case of a round used of its time limit. */
+function limitUses(ran: readonly FileReport[], root: string): LimitUse[] {
+  return ran.flatMap(({ name, assertionResults = [] }) =>
+    assertionResults.flatMap(({ status, fullName, meta }) =>
+      status === "passed" && meta?.infinitaryLimitUse
+        ? [{ test: `\`${relative(root, name)}\`, ${fullName}`, ...meta.infinitaryLimitUse }]
+        : [],
+    ),
+  );
 }
 
 /** Every edited surviving Vitest file, and the Mac-listed ones among them. */

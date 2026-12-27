@@ -75,7 +75,7 @@ describe("a thank-you the rule lets a sender send", () => {
     { test: senderById("d2-sender-t1"), tag: "v1.0", owed: [101, 102] },
     { test: senderById("d2-sender-t2"), tag: "v1.1", owed: [103] },
     { test: senderById("s5-sender"), tag: "v3.0", owed: [204] },
-    { test: caseById("inc-07-thankyou-unreleased-repro-version"), tag: "v1.0", owed: [88] },
+    { test: caseById("inc-07-thankyou-unreleased-repro-version"), tag: "v1.0.0", owed: [88] },
   ])(
     "$test.id's own tools show each owed issue opened before its fix, and the release after",
     async ({ test, tag, owed }) => {

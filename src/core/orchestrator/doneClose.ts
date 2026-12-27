@@ -531,7 +531,14 @@ export class DoneClose {
       const commit = named.commit.slice(0, 12);
       if (on === null) add("commit", "unread", said("recordDeliveredCommitNotFound", { commit }));
       else {
-        if (on) read.merged = { commit: named.commit };
+        // Saved as git's full id: tag listings and build histories name only full ids.
+        if (on)
+          read.merged = {
+            commit:
+              (await this.host.workspace
+                .fullCommit(repoDir ?? "", named.commit)
+                .catch(() => null)) ?? named.commit,
+          };
         add(
           "commit",
           "checked",

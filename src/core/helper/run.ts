@@ -92,8 +92,8 @@ import {
   requestAutoRestartOff,
   requestFseventsdRestart,
 } from "../placed/fseventsdRestart";
+import { GraphicsReader } from "../placed/graphicsReader";
 import { workLoadLine } from "../placed/loadLine";
-import { readGraphicsBusy } from "../placed/macGraphics";
 import { answerPlacementFacts } from "../placed/placementFacts";
 import { readProcessPass } from "../placed/processResources";
 import { ResourceSampler } from "../placed/resourceSampler";
@@ -411,7 +411,7 @@ export function startHelper(options: StartHelperOptions): StartHelperOutcome {
             ),
           ),
     processes: readProcessPass,
-    graphics: readGraphicsBusy,
+    ...(options.graphicsProcess ? { graphics: new GraphicsReader(options.graphicsProcess) } : {}),
     disk: {
       pauses: diskPausesAt(dataDir),
       discovery: options.diskDiscovery,

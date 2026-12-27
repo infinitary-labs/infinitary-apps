@@ -31,6 +31,16 @@ Une tâche que vous avez fait attendre derrière une autre revient à votre seco
 Cliquez sur une ligne pour ouvrir la tâche.
 Si une carte de la tâche vous attend, cette carte passe d’abord au premier plan.
 
+### Retrouver un travail antérieur {#find-earlier-work}
+
+Appuyez sur **Rechercher des tâches** dans l’en-tête de Tâches et tapez une clé ou quelques mots.
+Les groupes se limitent aux tâches dont la clé ou le titre contient ce que vous avez tapé.
+Sous **plus tôt**, vous retrouvez aussi le travail terminé ou écarté par des mots situés n’importe où dans sa fiche : son objectif, un rapport, une carte, vos réponses, vos messages et les réponses sur ses cartes.
+Une ligne sous le titre indique où se trouvaient les mots, par exemple « Dans un rapport », avec les mots qui les entourent.
+La recherche trouve des mots, pas des sens : « login » ne trouve donc pas « connexion ».
+Mettez des mots entre guillemets droits ("") pour les trouver côte à côte.
+**Rechercher des tâches** sur votre téléphone retrouve le même travail.
+
 ### La marque à côté de chaque tâche {#the-mark-beside-each-task}
 
 Chaque ligne de Tâches commence par une petite marque.
@@ -86,7 +96,7 @@ Le tableau affiche En attente de vous en haut, puis trois colonnes : Réserve, 
 Ses vues listent aussi toute la réserve, Terminées · 7 j et le travail écarté cette semaine.
 **Vos demandes** liste chacun de vos messages qui a lancé du travail sur le tableau, le plus récent d'abord, avec les tâches qu'il a lancées.
 Une tâche fusionnée dit si votre app l'a déjà, et les tâches terminées se replient en une ligne que vous pouvez ouvrir.
-Tapez une clé ou un titre dans **Rechercher une tâche** pour restreindre chaque colonne, y compris le travail terminé plus ancien.
+Tapez des mots dans **Rechercher une tâche** pour restreindre chaque colonne par clé ou par titre ; **Résultats plus anciens** liste le travail terminé plus ancien qui contient ces mots n’importe où dans sa fiche.
 Quand votre projet a des étiquettes, le tableau en affiche une rangée, et appuyer sur l’une d’elles restreint le tableau à ses tâches ; voir [Étiquettes](#tags).
 
 Pour déplacer une tâche, faites glisser sa vignette vers une autre colonne, ou utilisez son menu ⋯ :

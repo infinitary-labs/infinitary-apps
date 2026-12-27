@@ -12,9 +12,10 @@ import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "nod
 import { join, relative } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { type AppTools, checkPull, checkReport } from "../scripts/registry/check.ts";
+import { markGone } from "../scripts/registry/gone.mjs";
 import { type Content, claudeAsk, review } from "../scripts/registry/review.mjs";
 import { reserve, settlePull, settleReport } from "../scripts/registry/settle.mjs";
-import { appeal, markGone, sweep } from "../scripts/registry/upkeep.mjs";
+import { appeal, sweep } from "../scripts/registry/upkeep.mjs";
 import { checkListing } from "../src/core/plugins/listingCheck";
 import { type Listing, listingIndexSchema, listingSchema } from "../src/shared/listings";
 import { FakeRegistry } from "./helpers/registryGitHub";
@@ -708,12 +709,12 @@ describe("upkeep", () => {
     hub.open(1, octocat, file(listing()));
     await run(hub, 1);
     const gh = hub.client();
-    expect(await markGone({ gh, served: async () => true })).toEqual([]);
-    expect(await markGone({ gh, served: async () => null })).toEqual([]);
-    expect(await markGone({ gh, served: async () => false })).toEqual(["tokyo-clock"]);
+    expect((await markGone({ gh, served: async () => true })).gone).toEqual([]);
+    expect((await markGone({ gh, served: async () => null })).gone).toEqual([]);
+    expect((await markGone({ gh, served: async () => false })).gone).toEqual(["tokyo-clock"]);
     expect(index(hub)[0]?.withdrawn).toEqual({ reason: "gone" });
     hub.repositories.clear();
-    expect(await markGone({ gh, served: async () => true })).toEqual([]);
+    expect((await markGone({ gh, served: async () => true })).gone).toEqual([]);
   });
 
   it("makes the index again from the listing files, so a maintainer's edit reaches it", async () => {
@@ -725,7 +726,7 @@ describe("upkeep", () => {
       "index.json": { content: hub.files()["index.json"] as string, mode: "100644" },
       "listings/tokyo-clock.json": { content: JSON.stringify(edited), mode: "100644" },
     });
-    expect(await markGone({ gh: hub.client(), served: async () => true })).toEqual([]);
+    expect((await markGone({ gh: hub.client(), served: async () => true })).gone).toEqual([]);
     expect(index(hub)).toEqual([edited]);
     const before = hub.refs.registry;
     await markGone({ gh: hub.client(), served: async () => true });

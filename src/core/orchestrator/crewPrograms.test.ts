@@ -917,6 +917,37 @@ describe("programs (INF-799 piece 2)", () => {
     );
   });
 
+  // An outside report of a closed task whose unanswered question vanished
+  // (docs/task-record.md, "A question a close takes down"): a program ends by itself.
+  it.each([
+    ["finishes", "return 1;", "done"],
+    ["stops on an error", 'throw new Error("no meter");', "dropped"],
+  ])("names the question its close takes down when it %s", async (_how, ending, status) => {
+    const h = await programHarness(`await task("Cap the meter."); ${ending}`, 1);
+    await h.part(0);
+    h.supervisor.cards.put({
+      id: "ask",
+      taskId: h.program.id,
+      author: "firstmate",
+      priority: 50,
+      title: "Cap the gauge too?",
+      meta: "",
+      body: "<p>The gauge renders as much.</p>",
+      actions: [{ id: "yes", label: "Yes", default: true }],
+      status: "ready",
+      createdAt: Date.now(),
+    });
+    await h.report(0, "Capped the meter.");
+    await vi.waitFor(() => expect(h.tasks.get(h.program.id)?.status).toBe(status), PROGRAM_WAIT);
+    const ended = h.ops.filter((line) => line.includes(`the program on task ${h.program.key}`));
+    expect(ended).toHaveLength(1);
+    expect(ended[0]).toContain('"Cap the gauge too?" (card ask; choices: "Yes")');
+    expect(
+      h.tasks.timeline(h.program.id).flatMap((event) => event.data?.lostQuestion ?? []),
+    ).toEqual([{ cardId: "ask", title: "Cap the gauge too?", choices: ["Yes"] }]);
+    expect(h.supervisor.cards.get("ask")).toBeUndefined();
+  });
+
   it.each([
     ["a null", null],
     ["an empty", ""],

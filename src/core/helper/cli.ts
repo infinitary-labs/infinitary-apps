@@ -102,7 +102,12 @@ import { helperWords } from "./words";
  */
 export type CliContext = Pick<
   HostCapabilities,
-  "mediaProbe" | "typefaceProbe" | "resourceMemory" | "diskDiscovery" | "setAsideProcess"
+  | "mediaProbe"
+  | "typefaceProbe"
+  | "resourceMemory"
+  | "diskDiscovery"
+  | "graphicsProcess"
+  | "setAsideProcess"
 > &
   Partial<Pick<HostCapabilities, "keychain" | "processesGone" | "someoneUsing">> & {
     /** The guard outside a run (docs/run.md, "When the system pauses it"). */
@@ -813,6 +818,7 @@ async function runCommand(
           ? { browser: { ...context.browser, ...browserLookup(place.packaged) } }
           : {}),
         diskDiscovery: context.diskDiscovery,
+        ...(context.graphicsProcess ? { graphicsProcess: context.graphicsProcess } : {}),
         ...(context.setAsideProcess ? { setAsideProcess: context.setAsideProcess } : {}),
         ...(context.silenceGuard
           ? {

@@ -26,6 +26,8 @@ export type ComparisonCall = {
   output: number | null;
   summaries: number;
   commands: { name: string; refused: boolean }[];
+  /** How many of its requests ran a hand-over command (`isHandOver`); absent where the record keeps no shell lines. */
+  handOver?: number;
 };
 
 export type ComparisonTrial = {
@@ -98,6 +100,7 @@ export function trialMetrics(trial: ComparisonTrial, builderOnly = false) {
     weightedTokens: weighted({ input, cacheRead, cacheWrite5m, cacheWrite1h, output }),
     dollars,
     calls: requests,
+    handOverSteps: sumKnown(calls.map((call) => call.handOver ?? null)),
     summaries: calls.reduce((total, call) => total + call.summaries, 0),
     appCommands: commands.length,
     appRefusals: commands.filter(({ refused }) => refused).length,

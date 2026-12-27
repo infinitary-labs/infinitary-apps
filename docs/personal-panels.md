@@ -132,7 +132,14 @@ The values are physical-system facts rather than process limits or scheduling ca
 A panel declares it like any read; nothing in it asks where the project lives.
 
 `tasks.detail` (FI3-1014 piece 4) reads one task in full by the id the board gave it, `reads.subscribe("tasks.detail", { id }, listener)`: its row, brief, latest report, and while Drop task applies the `dropEffects` a drop sends back as its review.
-`tasks.search` (piece 7) is the app's own search over every task, closed ones included, `reads.subscribe("tasks.search", { query }, listener)`: the rows it found, so a panel's Find reaches done and dropped work the board no longer lists, and the panel may open and point at what it found.
+`tasks.search` (piece 7) is the app's own search over every task,
+closed ones included,
+`reads.subscribe("tasks.search", { query }, listener)`:
+the rows it found by words anywhere in their record,
+best first,
+each with where the words matched (`match`),
+so a panel's Find reaches done and dropped work the board no longer lists,
+and the panel may open and point at what it found.
 A live work row also says which of the six moves it allows now and why not (`PanelTaskRow.moves`), and whether its waiting card merges (`waitingCardMerges`); a panel that asked for `moves` makes one with `tasks.run` on the captain's click or key, and a panel that reads the board points at tasks with `point` and sees what the captain has open in `view` (`docs/ui-plugins.md`, "A panel's cards").
 A row another computer runs says where (`PanelTaskRow.place`): that computer by name, where after its project ("on Mac mini"), and `outOfReach` while open or underway work's computer is out of reach (`docs/helper.md`, "Runs on").
 `connecting` comes with `outOfReach` while that computer's connection is being made, and a panel reads it first.
@@ -635,11 +642,24 @@ The record keeps the listing's id, version, author, repository number and folder
 
 ### In Community
 
-Settings, Community lists what is shared above its GitHub, Discord and X rows (`src/renderer/src/settings/CommunityLists.tsx`):
-one search field over a list of runbooks and a list of panels.
-A row says the item's name, author, version and one line, with Add.
-Settings, Runbooks and Settings, Panels each hold one row that opens Community at its list (`CommunityDoor.tsx`);
-what a person added stays on those two tabs.
+Settings, Community is four tabs (`src/renderer/src/settings/CommunityTab.tsx`):
+
+- **Find** (`CommunityLists.tsx`) is one search field over a list of runbooks and a list of panels.
+  A row says the item's name, author, version and one line, with Add.
+  In place of Add, the person's own listed item says Mine, an added one says Added, and an added one with a newer version listed offers Update.
+- **Added** (`CommunityAdded.tsx`) is every runbook and panel added from elsewhere,
+  with the lines and buttons its row has in Settings,
+  Runbooks and Settings,
+  Panels ("Updates and withdrawals"),
+  which stay.
+  Its address opens the page of the files at the version added while the list names that version, and otherwise the folder as it is now; a source that is not on GitHub is plain text.
+- **Mine** (`CommunityMine.tsx`) is every runbook and panel the person made, shared or not (`docs/listing-share.md`, "Mine").
+- **GitHub, Discord and X** is the project's own pages (`docs/release-notes.md`, "The star ask").
+
+Community opens on Find, and then on the tab last used until the window closes (`communityTabs.ts`); nothing is saved.
+A landing on a row or list shows the tab that draws it first, since a hidden row takes no focus.
+Settings, Runbooks and Settings, Panels each hold one row that opens Community at its list in Find (`CommunityDoor.tsx`).
+Find and Mine draw one reading (`useCommunity.ts`), so an item never stands differently in the two.
 
 `communityLists` (`src/core/plugins/communityLists.ts`) answers the window over three channels, at the first mate's computer whichever window asks:
 
@@ -657,6 +677,7 @@ A place the organization blocks is never fetched, to look or to add: its row rea
 Out of reach, the rows of the last answer stay, with how long ago it was read.
 A window whose first mate's computer is known, from its welcome, to run a version without these answers says to update it there, and draws no list;
 one that has not heard that computer yet says the list is out of reach.
+A computer with these answers and not yet Added's and Mine's keeps Find, and those two tabs say to update it there (`communityTabsNeedUpdateThere`).
 A listing's licence and repository are the index's,
 the repository link opens the listed commit's folder,
 and Report opens the issue form with the item and version filled in (`listingReportPage`,
@@ -697,6 +718,7 @@ Its files and what its owner agreed to stay as they were.
 The stop holds, whatever the list says next, until its owner presses Turn back on, on the card or the row (`inf:settings:added:turn-on`); its switch, the first mate and another add of it are refused.
 Turned back on, it stays on while the list still calls it harmful; once a read no longer does, a later harmful mark stops it again.
 
+Settings, Community's Added holds every one of them together ("In Community").
 Settings,
 Panels lists added panels under Added,
 and Settings,

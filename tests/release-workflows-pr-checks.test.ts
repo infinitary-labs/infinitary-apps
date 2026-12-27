@@ -5,6 +5,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -1262,6 +1263,29 @@ process.exit(spawnSync(process.execPath, args, { stdio: "inherit" }).status ?? 1
     });
     expect(run.stdout).toContain(
       "::notice title=Release notes::This branch does not merge onto origin/main",
+    );
+  });
+
+  it("fails, rather than reading the branch alone, when git cannot write the merge", () => {
+    const { git, commit, step } = scratch();
+    commit({ "lines.txt": "1\n2\n3\n4\n5\n" });
+    // Both sides change lines.txt, so the merge must read its version at the fork.
+    const forked = git("rev-parse", "HEAD:lines.txt");
+    git("checkout", "-q", "-b", "inf/unreadable");
+    commit({ "lines.txt": "branch\n2\n3\n4\n5\n", "release-notes/changes/branch.json": "pages\n" });
+    git("checkout", "-q", "main");
+    commit({ "scripts/release-notes.ts": MAIN_RULES, "lines.txt": "1\n2\n3\n4\nmain\n" });
+    git("checkout", "-q", "inf/unreadable");
+    git("push", "-q", "--all", "origin");
+    // A file the merge could not read, as a refused download of an older file is.
+    rmSync(
+      join(git("rev-parse", "--absolute-git-dir"), "objects", forked.slice(0, 2), forked.slice(2)),
+    );
+    const run = step();
+    expect(run.status).toBe(128);
+    expect(run.stdout).toBe("");
+    expect(run.stderr).toContain(
+      "::error title=Release notes::git merge-tree failed with status 128, so the branch could not be read merged onto main; run the check again.",
     );
   });
 

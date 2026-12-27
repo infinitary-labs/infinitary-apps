@@ -6,6 +6,7 @@ import {
   LEFT_OUT_WORDS,
   type MergedBase,
 } from "../../src/core/batches/combine";
+import type { ConfirmedFix } from "../../src/core/batches/trial";
 import type { BatchUnmerged } from "../../src/core/batches/unmerged";
 import type {
   Forge,
@@ -193,6 +194,10 @@ function standInHost(ways: MergeWays) {
     duringClose: undefined as (() => void) | undefined,
     /** The host does not answer a pull request's reading, as when GitHub answers 502. */
     pullUnreadable: false,
+    /** Every pull request's reading waits for this, so the pass asking keeps the record it read. */
+    pullWaits: undefined as Promise<void> | undefined,
+    /** Something that happens as the host is next asked for a pull request, once. */
+    duringPull: undefined as (() => void) | undefined,
     /** The connection drops as the next pull request opens: its answer is lost, and so is every read after. */
     loseNextOpen: false,
     offline: false,
@@ -346,6 +351,10 @@ function standInHost(ways: MergeWays) {
       host.rewrites.push({ number: pull.number, ...(title ? { title } : {}) });
     },
     pull: async (number: number): Promise<ForgePull> => {
+      if (host.pullWaits) await host.pullWaits;
+      const act = host.duringPull;
+      host.duringPull = undefined;
+      act?.();
       if (host.pullUnreadable) throw new ForgeError("transient", "GitHub answered 502.");
       const pull = synced(host.pulls.get(number) as StandInPull);
       return {
@@ -513,6 +522,8 @@ export function setup(
       land?.();
     }
   };
+  /** The story each task last confirmed on its own branch, which the app keeps across a restart. */
+  const confirmedStories = new Map<string, ConfirmedFix>();
   /** Each task's standing merge approval: the version the captain approved. */
   const approvals = new Map<string, string>();
   const approvedOrigins = new Map<string, string | null>();
@@ -574,7 +585,7 @@ export function setup(
     /** Each failure of a held batch's early run with its fix: the fix's task and the checks that failed. */
     trialFailed: [] as { task: string; failed: string[] | undefined }[],
     /** Each early run with a confirmed fix that did not start, though nothing was left out. */
-    trialNotStarted: [] as { taskId: string; head: string; reason: string }[],
+    trialNotStarted: [] as { taskId: string; head: string; reason: string; retry?: true }[],
     /** Each stop-rule refusal on a held batch's fix or member (INF-5323). */
     repairRefused: [] as {
       kind: "fix" | "member";
@@ -680,8 +691,10 @@ export function setup(
       unmerged: (facts) => heard.unmerged.push(facts),
       trialFailed: ({ trial }) =>
         heard.trialFailed.push({ task: trial.task, failed: trial.failed }),
-      trialNotStarted: ({ taskId, head, reason }) =>
-        heard.trialNotStarted.push({ taskId, head, reason }),
+      trialNotStarted: ({ taskId, head, reason, retry }) =>
+        heard.trialNotStarted.push({ taskId, head, reason, ...(retry ? { retry } : {}) }),
+      confirmedFix: (_repo, taskId) =>
+        closedTasks.has(taskId) ? undefined : confirmedStories.get(taskId),
       repairRefused: ({ open, kind, taskId, head, reason, base, trial, repairOnly }) =>
         heard.repairRefused.push({
           kind,
@@ -959,6 +972,20 @@ export function setup(
       approvedOrigins.set(change.taskId, repos.get(REPO)?.origin ?? null);
       return app.batches.enqueue(REPO, change);
     },
+    /** A crewmate confirms its change's story on its own branch, as `open_change` does: kept, then told to the batch. */
+    confirm(change: BatchChange, sameFiles?: (first: string, second: string) => boolean) {
+      const { taskId, branch, head, title, squashSubject, body } = change;
+      const story = {
+        taskId,
+        branch,
+        head,
+        title,
+        body,
+        ...(squashSubject ? { squashSubject } : {}),
+      };
+      confirmedStories.set(taskId, story);
+      return app.batches.revise(REPO, story, sameFiles);
+    },
     /** The next `times` reads of a merged batch's landed commits cannot fetch the default branch. */
     landedUnreadFor(times: number) {
       landedUnread = times;
@@ -969,6 +996,16 @@ export function setup(
     },
     /** One more pass, after every pass already asked for. */
     pass: () => app.batches.pass(REPO),
+    /** One pass, with `act` run while it reads the open batch's pull request from the host. */
+    async duringPass(act: () => void) {
+      let acted = 0;
+      host.duringPull = () => {
+        acted++;
+        act();
+      };
+      await app.batches.pass(REPO);
+      if (acted === 0) throw new Error("The pass never read the batch's pull request");
+    },
     advance(ms: number) {
       clock += ms;
     },

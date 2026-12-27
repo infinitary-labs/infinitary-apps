@@ -1,13 +1,14 @@
 import { customHomeDefinition } from "@shared/customApiFile";
 import { said, saidLine } from "@shared/i18n/said";
 import { remoteAllowed } from "@shared/remoteAccess";
+import type { UnaskedStop } from "@shared/unaskedStop";
 import { askedFromAView, askingViewHas } from "./askedFromAView";
 import type { CoreServices } from "./coreServices";
 import { ownComputerName } from "./devices/computerName";
 import { type CoreDispatch, createCoreDispatcher } from "./dispatcher";
 import { CoreEventBus } from "./events";
 import { unstepped } from "./freeze/passSteps";
-import { repairHandedOver } from "./homeMove/handOverRepair";
+import { bringKeptAside, repairHandedOver } from "./homeMove/handOverRepair";
 import {
   JoinHeldError,
   type JoinWorkOptions,
@@ -33,6 +34,7 @@ import { giveCacheBackAtRest } from "./storage/cacheAtRest";
 import { foldLogOffThread } from "./storage/logFold";
 import { schedulePendingQueryIndexes } from "./storage/queryIndexes";
 import { recordStartAtLogin } from "./storage/startAtLoginRecord";
+import { scheduleTaskSearchIndex } from "./storage/taskSearchIndex";
 import { withinQuit } from "./usageReport/usageConnection";
 import { homeViewWindows } from "./viewWindows";
 import { holdCleanups } from "./workspace/git";
@@ -90,6 +92,11 @@ export type CoreOptions = {
    * one already stopping throws, so the core starts nothing.
    */
   accepted?: () => void;
+  /**
+   * The stop signal nobody asked for that ended the last run on this folder
+   * (docs/run.md, "A stop nobody asked for"): the first mate hears of it once.
+   */
+  unaskedStop?: UnaskedStop;
   progress?: (step: import("@shared/startStep").StartStep) => void;
   /**
    * This computer's own work service a move put beside the first mate
@@ -218,6 +225,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ...(paused ? { paused } : {}),
     ...(options.progress ? { progress: options.progress } : {}),
     ...(options.accepted ? { accepted: options.accepted } : {}),
+    ...(options.unaskedStop ? { unaskedStop: options.unaskedStop } : {}),
   }).catch((caught: unknown) => {
     letCleanupsRun();
     throw caught;
@@ -359,6 +367,14 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       log(`could not delete the copy left here, tried again at the next start: ${String(error)}`),
     );
   }
+  // The kept working files an earlier version's hand-over set aside come back
+  // to the folder Settings lists, and the hourly pass ends those due.
+  if (!paused)
+    void bringKeptAside(
+      host.app.userDataDir,
+      (taskId) => services.savedOutsideData.readAgain(taskId),
+      (line) => console.warn(`[devices] ${line}`),
+    ).catch(() => {});
   // Saved work whose ref is gone from its project's folder is named again,
   // in the background (docs/task-record.md, "Saved work named again").
   const savedWork = new AbortController();
@@ -405,6 +421,18 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
           : {}),
         log: (line) => console.info(line),
       });
+  // The record's word index fills and catches up in small steps after the
+  // core starts, written in the record process where there is one
+  // (docs/task-record.md, "Searching the record by its words").
+  const searchIndex = services.tasks.searchIndex;
+  const cancelSearchIndex =
+    paused || !searchIndex
+      ? () => {}
+      : scheduleTaskSearchIndex(searchIndex, {
+          log: (line) => console.info(line),
+          open: () => services.recordDatabase.open,
+          reader: services.recordReader,
+        });
   const stopCacheRest = giveCacheBackAtRest(services.recordDatabase, {
     repeat: restClock.every,
     log: (line) => console.info(line),
@@ -419,6 +447,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       // even when the shell's limit ends the process before it finishes.
       services.runNote.end();
       cancelDeferredIndexes();
+      cancelSearchIndex();
       stopCacheRest();
       const logFolded = stopLogFold();
       const startReads = services.stopStartReads();

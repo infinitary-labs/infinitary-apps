@@ -272,6 +272,7 @@ export class SessionHostOpen {
               ...toolCallbacks(this.host.home.asks(held), folders, this.options),
               ...(granted?.browser ? { browser: granted.browser } : {}),
               ...hosted.callbacks,
+              ...(spec.fenced ? { fenced: true as const } : {}),
             },
           ),
         ),
@@ -370,6 +371,9 @@ export class SessionHostOpen {
         ...(personal ? { personalRoot: personal.root } : {}),
         ...(noClaudePluginSkills ? { noClaudePluginSkills: true as const } : {}),
         ...(noRepositorySkills ? { noRepositorySkills: true as const } : {}),
+        projectFilesSkipped: (files) => {
+          held.skippedProjectFiles = files;
+        },
         builtins: "coding",
         // The fence this computer's own factories build, as the home's (`fenced-reader.md`).
         ...(spec.fenced ? { fenced: true as const } : {}),
@@ -403,6 +407,7 @@ export class SessionHostOpen {
           this.host.home.call(held, channel, fields, signal),
         ),
       };
+      held.skippedProjectFiles = undefined;
       let session: ModelSession;
       try {
         session = await factory.open(sessionSpec);

@@ -145,6 +145,13 @@ Cada janela precisa de um `id` e de um `left_percent` de 0 a 100; `resets_at`, `
 Os ids `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet` e `monthly` mantêm o significado de sempre, e qualquer outro id vale para a conta inteira.
 Quando o comando falha ou imprime outra coisa, a linha mantém a última leitura com a idade dela, nunca um zero.
 
+### Claude Code atrás de um proxy da empresa {#claude-code-behind-a-company-proxy}
+
+Quando o seu próprio arquivo de configurações do Claude Code, `~/.claude/settings.json`, define um proxy ou uma autoridade certificadora em `env`, o trabalho que o Infinitary executa com o Claude também os usa.
+O Infinitary lê `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY` e `NODE_EXTRA_CA_CERTS`, e uma mudança vale na próxima vez que o Claude iniciar.
+Cada computador que executa trabalho usa o arquivo de configurações daquele computador.
+As solicitações do próprio Infinitary, como algumas leituras da franquia, não passam por esse proxy.
+
 ## Amazon Bedrock pela sua organização {#amazon-bedrock-through-your-organization}
 
 Quando você adiciona o Amazon Bedrock, o Infinitary pergunta para onde as solicitações devem ir: **Direto para a AWS** ou **O endereço da minha organização**.
@@ -427,6 +434,21 @@ Os planos Free do Codex não criam imagens, e quando a franquia de um plano acab
 Sua tripulação só cria imagens com o Grok enquanto o medidor do Grok mostra créditos compartilhados restantes.
 Desligue um botão e sua tripulação não cria imagens com ele.
 Tab chega a cada botão, e Espaço liga ou desliga.
+
+## Geração de vídeos {#video-generation}
+
+Em **Inteligência**, depois de **Geração de imagens**, **Geração de vídeos** permite que sua tripulação crie vídeos curtos com o Grok Imagine da xAI pela sua assinatura do Grok.
+Ela aparece enquanto uma assinatura do Grok está conectada, no computador onde seu imediato mora ou em um que executa o seu trabalho; uma chave de API do Grok nunca cria vídeos.
+
+Ela começa ligada.
+Um tripulante só cria um vídeo quando o trabalho precisa de um, como um clipe de lançamento ou um fundo em movimento, e o salva como um MP4 novo na cópia de trabalho ou na pasta da tarefa, nunca por cima de um arquivo.
+Um vídeo dura de 1 a 15 segundos: 6 segundos em 720p sem som, a menos que o trabalho peça outra coisa.
+**Modelo** escolhe com o que cada vídeo é criado, e cada opção mostra o preço da xAI por segundo.
+Os vídeos contam na sua franquia do Grok e gastam muito mais dela do que as imagens.
+Sua tripulação só começa um vídeo enquanto o medidor do Grok mostra pelo menos 10% restantes, e cria um de cada vez em cada assinatura.
+Um tripulante que trabalha em outro dos seus computadores cria os vídeos lá, com a assinatura do Grok conectada naquele computador.
+Desligue o botão e sua tripulação não cria vídeos.
+Tab chega ao botão e ao modelo, e Espaço liga ou desliga o botão.
 
 ## Conversas longas {#long-conversations}
 

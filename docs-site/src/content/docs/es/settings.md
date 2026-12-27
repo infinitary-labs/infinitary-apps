@@ -180,13 +180,18 @@ Consulta [Manuales](/es/runbooks/).
 
 ## Comunidad {#community}
 
-Comunidad muestra los manuales y paneles que comparte la gente, y reúne los lugares donde se encuentran quienes usan Infinitary.
+Comunidad tiene cuatro pestañas y se abre en la última que usaste, hasta que cierras la ventana.
 
-Escribe en **Buscar un manual o panel** para buscar en las dos listas.
-Pulsa uno para leer los archivos de un manual o ver lo que lee un panel, con su licencia, su repositorio y **Denunciar**.
-**Agregar** abre la misma tarjeta que pedírselo a tu primer oficial, y no se agrega nada hasta que pulsas **Agregar** en ella.
+- **Buscar** muestra los manuales y paneles que comparte la gente.
+  Escribe en **Buscar un manual o panel** para buscar en las dos listas.
+  Pulsa uno para leer los archivos de un manual o ver lo que lee un panel, con su licencia, su repositorio y **Denunciar**.
+  **Agregar** abre la misma tarjeta que pedírselo a tu primer oficial, y no se agrega nada hasta que pulsas **Agregar** en ella.
+- **Agregados** muestra cada manual y panel que agregaste de otra parte, con **Quitar**, y con **Actualizar** cuando hay una versión más nueva en la lista.
+- **Míos** muestra cada manual y panel que creaste, y si cada uno está compartido.
+  **Compartir**, **Compartir versión nueva** y **Retirar** ponen a trabajar a un tripulante, y nada se hace público ni se retira antes de que pulses el botón de su tarjeta.
+- **GitHub, Discord y X** reúne los lugares donde se encuentran quienes usan Infinitary.
 
-Cada botón debajo de las listas abre una página en tu navegador.
+Cada botón de esa última pestaña abre una página en tu navegador.
 
 - **Infinitary en GitHub** abre la página del proyecto, donde puedes darle la estrella tú.
   Infinitary nunca da estrellas por ti.

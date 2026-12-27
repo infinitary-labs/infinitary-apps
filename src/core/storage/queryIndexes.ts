@@ -39,6 +39,7 @@ export const WARM_TABLE_COLUMNS = {
   card_messages: "rowid",
   task_placement_requests: "value_json",
   task_contracts: "value_json",
+  change_versions: "rowid",
 } as const;
 
 export type WarmableTable = keyof typeof WARM_TABLE_COLUMNS;
@@ -151,6 +152,11 @@ const OBSOLETE_QUERY_INDEXES = ["task_contracts_issue"] as const;
  * task's work was saved as and the tasks that left a copy on another
  * computer, which each launch reads to name again a save whose ref is gone
  * (`savedWorkPage`), instead of every event of the record.
+ *
+ * The version index seeks the changes that recorded a commit, which each
+ * card's line count asks of every commit under its change in the minute
+ * pass (`ChangeStore.recordedAt`), instead of reading every version of
+ * the project once for each card.
  *
  * The reader index holds only the unsafe data readers, which each agent's
  * query over the record's views reads to know whose words to hold
@@ -457,6 +463,11 @@ export const QUERY_INDEXES: readonly QueryIndexDefinition[] = [
     name: "task_placement_requests_away_copies",
     table: "task_placement_requests",
     sql: "CREATE INDEX task_placement_requests_away_copies ON task_placement_requests (json_type(value_json, '$.away_copies'))",
+  },
+  {
+    name: "change_versions_head",
+    table: "change_versions",
+    sql: "CREATE INDEX change_versions_head ON change_versions (head, change_id)",
   },
 ];
 

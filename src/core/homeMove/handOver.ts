@@ -18,6 +18,7 @@ import { STANDBY_DIR } from "../standby/keeper";
 import { STANDBYS_FILE, standbysSchema } from "../standby/named";
 import { HOME_REACH, TAKE_OVER_ANSWER, TAKE_OVER_ASK } from "../standby/takeOver";
 import { openDatabase } from "../storage/db";
+import { bringKeptFiles, KEPT_FILES_DIR } from "../tasks/keptFilesFolder";
 import { keptJobsFile, keptJobsText, readKeptJobs, withComputer } from "../tasks/keptJobs";
 import { TaskPlacement } from "../tasks/taskPlacement";
 import { TaskService } from "../tasks/taskService";
@@ -233,6 +234,12 @@ export async function handOverWork(
     db.close();
   }
   handOverKeptJobs(homeData, deviceId, journal);
+  bringKeptFiles(
+    join(workDir, KEPT_FILES_DIR),
+    join(homeData, KEPT_FILES_DIR),
+    join(aside, KEPT_FILES_DIR),
+    journal,
+  );
   forgetDevice(homeData, deviceId);
   setWorkAside(workDir, homeData, move, clones, journal);
   return { accounts, forges, web, tasks, clones: [...clones] };

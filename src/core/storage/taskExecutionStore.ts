@@ -73,6 +73,7 @@ export const TURN_DECLARATION_FIELDS = [
   "finishedAt",
   "needsFirstmate",
   "checkBack",
+  "jobLeftAt",
   "reportCalls",
   "endedHold",
 ] as const;

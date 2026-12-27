@@ -280,6 +280,7 @@ export class PlacedOpens {
         // Never sent to a computer without the change, which `order` refuses first.
         hooks: () =>
           this.reach.listsChange(deviceId, PERSONAL_HOOKS) ? hooksNow(spec) : undefined,
+        projectFilesSkipped: (files) => spec.projectFilesSkipped?.(files),
         inReach: () => this.options.devices.inReach(deviceId),
         takesIdleLetGo: () => this.reach.listsChange(deviceId, IDLE_LET_GO),
         takesFirstSteer: () => this.reach.listsChange(deviceId, STEER_FIRST),

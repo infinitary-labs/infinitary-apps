@@ -1,4 +1,4 @@
-import type { ListedAddAnswer, ListedLook, ListingsView } from "@shared/listings";
+import type { ListedAddAnswer, ListedLook, Listing, ListingsView } from "@shared/listings";
 import type { ManagedPolicy } from "@shared/managedPolicy";
 import { gitSourceOf, judgeSource, limitsSources } from "./installSources";
 import type { ListingIndex } from "./listingIndex";
@@ -12,6 +12,8 @@ import type { PluginInstaller } from "./pluginInstaller";
  */
 export type CommunityLists = {
   view: (fresh: boolean) => Promise<ListingsView>;
+  /** The listings as last read, asking for nothing, or null when none ever were. */
+  held: () => Promise<readonly Listing[] | null>;
   look: (id: string) => Promise<ListedLook>;
   add: (id: string) => Promise<ListedAddAnswer>;
 };
@@ -21,7 +23,7 @@ export function communityLists({
   installer,
   policy,
 }: {
-  listings: Pick<ListingIndex, "view">;
+  listings: Pick<ListingIndex, "view" | "held">;
   installer: Pick<PluginInstaller, "addListed" | "lookListed" | "holdsListed">;
   policy?: () => ManagedPolicy;
 }): CommunityLists {
@@ -44,6 +46,7 @@ export function communityLists({
           : [],
       };
     },
+    held: () => listings.held(),
     look: (id) => installer.lookListed(id),
     add: (id) => installer.addListed(id),
   };

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LISTING_WITHDRAWN_REASONS } from "./addedItems";
+import type { MineItem } from "./listingShare";
 import { PERSONAL_ID_MAX_LENGTH, PERSONAL_ID_PATTERN } from "./personal/manifest";
 
 /**
@@ -223,6 +224,8 @@ export type ListedAddAnswer = z.infer<typeof listedAddAnswerSchema>;
 /** The window's requests about the public list (`FirstmateApi.listings`). */
 export type ListingsApi = {
   get: (fresh?: boolean) => Promise<ListingsView>;
+  /** The captain's own panels and runbooks, each with how it stands in the list as last read. */
+  mine: () => Promise<MineItem[]>;
   /** What a listed runbook's files say or a listed panel reaches, read there and added nowhere. */
   look: (id: string) => Promise<ListedLook>;
   /** Ask to add a listed item: its consent card comes up, as when asking the first mate. */

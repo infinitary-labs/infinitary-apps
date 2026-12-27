@@ -1,12 +1,14 @@
 import type { PrivateDetailKind } from "./cardLinks";
 import { KEY_FORMATS } from "./keyFormats";
+import { namedValues } from "./namedValues.ts";
 import { plainQuotes } from "./searchText";
 import { AFTER_CODE, TERMINAL_CODE } from "./writtenCodes.ts";
 
 /**
  * The one list of private details the app finds in words (docs/private-details.md): file paths, computer names,
- * email and network addresses, and keys in a format the app knows (`KEY_FORMATS`). An explicit list, never a
- * completeness claim: words in no form here are not found, and text inside a picture never is.
+ * email and network addresses, keys in a format the app knows (`KEY_FORMATS`), and, for a shared card alone, values
+ * that follow a sensitive name (`namedValues`). An explicit list, never a completeness claim: words in no form here are
+ * not found, and text inside a picture never is.
  *
  * Each reader selects its own kinds from it. The Share panel hides every kind in a shared copy
  * (docs/card-links.md, "The Share panel"), /feedback refuses a draft holding emails, network addresses and keys
@@ -220,16 +222,21 @@ const SCREEN_EMAIL = new RegExp(
 export const SSH_ADDRESS = new RegExp(`[${LETTER}._%+-]+@[${LETTER}.-]*${LOCAL_SUFFIX}`, "gu");
 
 /**
- * One detail found. `keys` holds the ranges of any other kind that read as a key, which stay hidden when the detail is
- * shown.
+ * One detail found. `named` marks a key found only by the name before it, such as `API_KEY=`: the words may be ordinary
+ * ones, so its author may show it, as no one may show a key in a known format. `keys` holds the ranges of any other kind
+ * that read as a key, which stay hidden when the detail is shown.
  */
 export type FoundDetail = {
   kind: PrivateDetailKind;
   start: number;
   end: number;
   text: string;
+  named?: true;
   keys?: readonly { start: number; end: number }[];
 };
+
+/** What a find is before it is told: a named value is told as a key (`FoundDetail.named`). */
+type FoundKind = PrivateDetailKind | "named";
 
 type Find<K extends string> = { kind: K; start: number; end: number };
 
@@ -313,8 +320,8 @@ const WRITTEN_BREAKS =
 /**
  * `text` as its paths are read, and where a place in it stands in `text`: a color code is `COLOR`s, a written line
  * break is real ones, and a slash JSON writes as `\/` is a plain one. JSON writes every slash of a word that way, so a
- * word that also holds a plain one is a script's pattern (`/^\/api\/orders/`) and stays as it is, or the card's own
- * script would no longer run.
+ * word that also holds a plain one is a script's pattern (`/^\/api\/orders/`): code a card shows is no path, and stays
+ * readable.
  */
 function asPathsRead(text: string): { read: string; place: (at: number) => number } {
   const coded = text
@@ -369,13 +376,34 @@ function joinOverlaps<K extends string>(
 }
 
 /** The lowest kind names finds hidden as one; a key only when nothing but the key is hidden. */
-const RANK: Record<PrivateDetailKind, number> = {
+const RANK: Record<FoundKind, number> = {
   path: 0,
   email: 1,
   address: 2,
   computer: 3,
   key: 4,
+  named: 5,
 };
+
+/**
+ * The kind of finds hidden as one over `start` to `end`: the lowest rank, or a named value where it holds more than the
+ * others, as a password holds a path's name, and where only an email runs into it, as an address's host does.
+ */
+function kindOf(start: number, end: number, finds: readonly Find<FoundKind>[]): FoundKind {
+  const whole = (find: Find<FoundKind>) => find.start === start && find.end === end;
+  const named = finds.filter(({ kind }) => kind === "named");
+  const others = finds.filter(({ kind }) => kind !== "named");
+  if (
+    named.some(whole)
+      ? !others.some(whole)
+      : named.length > 0 && others.every(({ kind }) => kind === "email")
+  )
+    return "named";
+  return others.reduce(
+    (a, b) => (RANK[b.kind] < RANK[a.kind] ? b : a),
+    others[0] ?? { kind: "named", start, end },
+  ).kind;
+}
 
 function escaped(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -416,9 +444,10 @@ export class PrivateDetailFinder {
    * Every private detail in `text`, in the order they appear; finds that overlap are one, hidden whole. An email and a
    * key that overlap are always a key: the Share panel lets its author show an email again, never a key. Any other kind
    * a key overlaps keeps its kind, its `keys` naming the parts that stay hidden: a folder such as `xai-demo` only looks
-   * like a key, so its author can still show the rest of the path.
+   * like a key, so its author can still show the rest of the path. `style` says the text is a style, where a named
+   * value is hidden only inside a string or a comment.
    */
-  find(text: string): FoundDetail[] {
+  find(text: string, style = false): FoundDetail[] {
     const keysAndEmails = joinOverlaps([
       ...findAll<"key" | "email">(text, "key", Object.values(KEY_FORMATS)),
       ...findRuns<"key" | "email">(text, "email", EMAIL_RUNS),
@@ -426,8 +455,9 @@ export class PrivateDetailFinder {
       const kind = finds.some((find) => find.kind === "key") ? "key" : "email";
       return { kind, start, end };
     });
-    return joinOverlaps<PrivateDetailKind>([
+    return joinOverlaps<FoundKind>([
       ...keysAndEmails,
+      ...namedValues(text, style).map((range) => ({ kind: "named" as const, ...range })),
       ...findPaths(text),
       ...findAll<PrivateDetailKind>(text, "address", WHOLE_ADDRESSES),
       ...findRuns<PrivateDetailKind>(text, "address", V6_SHORT_RUNS),
@@ -440,8 +470,12 @@ export class PrivateDetailFinder {
       const keys = finds.filter(({ kind }) => kind === "key");
       if (keys.some((key) => key.start === start && key.end === end))
         return { kind: "key", ...found };
-      const { kind } = finds.reduce((a, b) => (RANK[b.kind] < RANK[a.kind] ? b : a));
-      return { kind, ...found, ...(keys.length > 0 ? { keys } : {}) };
+      const kind = kindOf(start, end, finds);
+      return {
+        ...(kind === "named" ? { kind: "key", named: true } : { kind }),
+        ...found,
+        ...(keys.length > 0 ? { keys } : {}),
+      };
     });
   }
 }

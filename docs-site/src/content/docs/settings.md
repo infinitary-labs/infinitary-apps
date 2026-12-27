@@ -178,13 +178,18 @@ See [Runbooks](/runbooks/).
 
 ## Community
 
-Community lists the runbooks and panels people share, and has the places where people who use Infinitary meet.
+Community has four tabs, and opens on the one you used last until you close the window.
 
-Type in **Find a runbook or panel** to search both lists.
-Press one to read a runbook's files or see what a panel reads, with its license, its repository and **Report**.
-**Add** opens the same card as asking your first mate, and nothing is added until you press **Add it** there.
+- **Find** lists the runbooks and panels people share.
+  Type in **Find a runbook or panel** to search both lists.
+  Press one to read a runbook's files or see what a panel reads, with its license, its repository and **Report**.
+  **Add** opens the same card as asking your first mate, and nothing is added until you press **Add it** there.
+- **Added** lists every runbook and panel you added from elsewhere, with **Remove**, and **Update** when a newer version is listed.
+- **Mine** lists every runbook and panel you made, and whether each is shared.
+  **Share**, **Share new version** and **Take back** each start a crewmate, and nothing is public or taken back before you press the button on its card.
+- **GitHub, Discord and X** has the places where people who use Infinitary meet.
 
-Each button under the lists opens a page in your browser.
+Each button on that last tab opens a page in your browser.
 
 - **Infinitary on GitHub** opens the project's page, where you can star it yourself.
   Infinitary never stars anything for you.

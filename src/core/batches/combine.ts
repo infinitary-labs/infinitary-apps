@@ -20,6 +20,7 @@ import {
 import { matchRewritten } from "../workspace/landedRange";
 import type { BatchBranchVersion } from "./branchVersions";
 import { droppedWork } from "./droppedWork";
+import { clashAhead } from "./halved";
 import { LEFT_OUT_WORDS } from "./leftOutWords";
 import { type OwnWork, ownWork } from "./ownEarlier";
 import { ownLanding } from "./ownLanding";
@@ -48,10 +49,11 @@ export { LEFT_OUT_WORDS } from "./leftOutWords";
  * `refs/infinitary/practice/` (docs/forge.md, "A change rebuilt while it waits").
  */
 
-const BASE_REF = "refs/infinitary/batch/base";
-const CHANGE_REF = "refs/infinitary/batch/change";
-const HEAD_REF = "refs/infinitary/batch/head";
-const STACK_REF = "refs/infinitary/batch/stack";
+/** Where this computer keeps what the batch's own combine fetched and wrote. */
+const BATCH_REFS = "refs/infinitary/batch/";
+export const BASE_REF = `${BATCH_REFS}base`;
+const CHANGE_REF = `${BATCH_REFS}change`;
+const HEAD_REF = `${BATCH_REFS}head`;
 const BUILT_REF = "refs/infinitary/batch/built-on";
 const BUILT_DEFAULT_REF = "refs/infinitary/batch/built-default";
 const GENERATED_REF = "refs/infinitary/batch/generated";
@@ -166,6 +168,21 @@ export type CombineInput = {
   regenerates?: boolean;
   /** Probe one excluded candidate without changing the published batch or its kept Git ref. */
   probe?: { head: string; members: readonly BatchMember[] };
+  /**
+   * Changes already combined onto `onto`, in order, that this combine goes on from: they lead its
+   * members at their own commits, and none is tried again (docs/forge.md, "The waiting batch's tip").
+   */
+  tip?: readonly BatchMember[];
+  /**
+   * The refs a try beside the batch's own combine fetches each branch into, since the two run at
+   * once and would read each other's branch from a shared one.
+   */
+  scratch?: string;
+  /**
+   * Asked before each change with how many fit so far: true leaves it and every later one untried,
+   * so each waits in line.
+   */
+  enough?: (fitting: number) => boolean;
 };
 
 export type Combined = {
@@ -248,14 +265,16 @@ export async function combine(input: CombineInput): Promise<Combined> {
     "--verify",
     `${input.onto ?? BASE_REF}^{commit}`,
   ]);
-  let head = input.probe?.head ?? base;
-  const members: BatchMember[] = [...(input.probe?.members ?? [])];
+  const changeRef = `${input.scratch ?? BATCH_REFS}change`;
+  let head = input.probe?.head ?? input.tip?.at(-1)?.commit ?? base;
+  const members: BatchMember[] = [...(input.probe?.members ?? input.tip ?? [])];
   const preceding = () => [...(input.priorMembers ?? []), ...members];
   const leftOut: Combined["leftOut"] = [];
   const waiting: BatchChange[] = [];
   const defaultTip = input.defaultTip ?? (input.onto === undefined ? base : undefined);
   const regenerates = input.regenerates;
   for (let change of input.changes) {
+    if (input.enough?.(members.length)) break;
     if (
       change.onBatch &&
       defaultTip &&
@@ -286,7 +305,11 @@ export async function combine(input: CombineInput): Promise<Combined> {
       continue;
     }
     if (change.fork !== undefined) {
-      const outside = await combineOutside(input, base, head, members, change, fetchRef);
+      const outside = await combineOutside(input, base, head, members, change, (from) =>
+        fetchRef(from, changeRef).then(() =>
+          git(input.repoDir, ["rev-parse", "--verify", `${changeRef}^{commit}`]),
+        ),
+      );
       if ("reason" in outside) leftOut.push({ change, ...outside });
       else {
         head = outside.commit;
@@ -294,8 +317,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
       }
       continue;
     }
-    const fetched = await fetch(change.branch, CHANGE_REF)
-      .then(() => git(input.repoDir, ["rev-parse", "--verify", `${CHANGE_REF}^{commit}`]))
+    const fetched = await fetch(change.branch, changeRef)
+      .then(() => git(input.repoDir, ["rev-parse", "--verify", `${changeRef}^{commit}`]))
       .catch(unread);
     if (fetched !== change.head) {
       leftOut.push({ change, reason: LEFT_OUT_WORDS.moved });
@@ -350,7 +373,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
     let stackedOn: string | undefined;
     let stackLanded = false;
     if (!change.after && change.base) {
-      stackedOn = await carries(input.repoDir, head, change.base, fetch);
+      const stackRef = `${input.scratch ?? BATCH_REFS}stack`;
+      stackedOn = await carries(input.repoDir, head, change.base, stackRef, fetch);
       if (!stackedOn) {
         leftOut.push({ change, reason: LEFT_OUT_WORDS.stacked(change.base), stacked: true });
         continue;
@@ -489,13 +513,8 @@ export async function combine(input: CombineInput): Promise<Combined> {
             clash: true,
           });
         } else if (authoredFrom) {
-          const clash = await clashAhead(
-            input.repoDir,
-            base,
-            members,
-            work.theirs,
-            work.from,
-            regenerates,
+          const clash = await clashAhead(base, head, members, (ours) =>
+            ownClash(input.repoDir, ours, work.theirs, work.from, regenerates),
           );
           leftOut.push(
             clash
@@ -644,7 +663,9 @@ export async function combine(input: CombineInput): Promise<Combined> {
     }
     if (settled === null) {
       const theirs = work?.theirs ?? change.head;
-      const clash = await clashAhead(input.repoDir, base, members, theirs, ownFrom, regenerates);
+      const clash = await clashAhead(base, head, members, (ours) =>
+        ownClash(input.repoDir, ours, theirs, ownFrom, regenerates),
+      );
       const own = { ...(ahead && parent ? { stackFrom: parent.head } : {}), ...landed };
       leftOut.push(
         clash
@@ -1141,10 +1162,11 @@ async function carries(
   repoDir: string,
   head: string,
   branch: string,
+  ref: string,
   fetch: (from: string, to: string) => Promise<unknown>,
 ): Promise<string | undefined> {
-  const base = await fetch(branch, STACK_REF)
-    .then(() => git(repoDir, ["rev-parse", "--verify", `${STACK_REF}^{commit}`]))
+  const base = await fetch(branch, ref)
+    .then(() => git(repoDir, ["rev-parse", "--verify", `${ref}^{commit}`]))
     .catch(unread);
   if (base === null) return undefined;
   return (await holds(repoDir, head, base)) ? base : undefined;
@@ -1158,29 +1180,6 @@ async function holds(repoDir: string, head: string, version: string): Promise<bo
   if (!(await sharesHistory(repoDir, head, version))) return false;
   const tree = await mergedTree(repoDir, head, version);
   return tree !== null && tree === (await git(repoDir, ["rev-parse", `${head}^{tree}`]));
-}
-
-/**
- * The approved change ahead in the batch that a change clashes with, where
- * the change still combines with the default branch alone: the first member
- * whose commit, carrying every member before it, it no longer combines with.
- * Undefined when it clashes with the default branch itself, so bringing it
- * up to date is what answers it.
- */
-async function clashAhead(
-  repoDir: string,
-  base: string,
-  members: readonly BatchMember[],
-  theirs: string,
-  /** The version its own difference is carried from, as the combine carried it. */
-  from?: string,
-  regenerates?: boolean,
-): Promise<BatchMember | undefined> {
-  if (members.length === 0 || (await ownClash(repoDir, base, theirs, from, regenerates)))
-    return undefined;
-  for (const member of members)
-    if (await ownClash(repoDir, member.commit, theirs, from, regenerates)) return member;
-  return undefined;
 }
 
 /**
@@ -1229,22 +1228,22 @@ async function combineOutside(
   head: string,
   members: readonly BatchMember[],
   change: BatchChange,
-  fetchRef: (from: string, to: string) => Promise<unknown>,
+  fetched: (from: string) => Promise<string>,
 ): Promise<{ commit: string } | { reason: string; ahead?: string; alone?: true }> {
   if (input.mergeCommits === false)
     return { reason: LEFT_OUT_WORDS.outsideNoMergeCommit, alone: true };
-  const fetched =
+  const pushed =
     change.number === undefined
       ? null
-      : await fetchRef(`refs/pull/${change.number}/head`, CHANGE_REF)
-          .then(() => git(input.repoDir, ["rev-parse", "--verify", `${CHANGE_REF}^{commit}`]))
-          .catch(unread);
-  if (fetched !== change.head) return { reason: LEFT_OUT_WORDS.moved };
+      : await fetched(`refs/pull/${change.number}/head`).catch(unread);
+  if (pushed !== change.head) return { reason: LEFT_OUT_WORDS.moved };
   if (!(await sharesHistory(input.repoDir, base, change.head)))
     return { reason: LEFT_OUT_WORDS.unrelated };
   const tree = await mergedTree(input.repoDir, head, change.head);
   if (tree === null) {
-    const clash = await clashAhead(input.repoDir, base, members, change.head);
+    const clash = await clashAhead(base, head, members, (ours) =>
+      ownClash(input.repoDir, ours, change.head),
+    );
     return clash
       ? { reason: LEFT_OUT_WORDS.ahead(clash.title), ahead: clash.taskId }
       : { reason: LEFT_OUT_WORDS.conflict };
@@ -1262,7 +1261,7 @@ async function combineOutside(
  * the project folder's own git settings, as the host's own merge commits
  * carry their merger's; the app's name where none is set.
  */
-async function outsideMerge(
+export async function outsideMerge(
   repoDir: string,
   tree: string,
   parent: string,
@@ -1293,7 +1292,7 @@ async function outsideMerge(
  * where none of its commits can be credited, under the name its own last
  * commit carries.
  */
-async function commit(
+export async function commit(
   repoDir: string,
   tree: string,
   parent: string,
@@ -1522,9 +1521,12 @@ export async function pushBatch(input: {
   head: string;
   expected: string | null;
   remote?: string;
+  /** What the same push leaves at the project's ref of commits sent ahead (`SentAhead.beside`). */
+  beside?: { ref: string; commit: string };
   /** Bound on the push; a test shortens it. */
   timeoutMs?: number;
 }): Promise<void> {
+  const { beside } = input;
   await git(
     input.repoDir,
     [
@@ -1533,6 +1535,7 @@ export async function pushBatch(input: {
       `--force-with-lease=refs/heads/${input.branch}:${input.expected ?? ""}`,
       input.remote ?? "origin",
       `${input.head}:refs/heads/${input.branch}`,
+      ...(beside ? [`+${beside.commit}:${beside.ref}`] : []),
     ],
     network(input.timeoutMs),
   );
@@ -1563,6 +1566,21 @@ export async function pushRef(input: {
       input.remote ?? "origin",
       `${input.head}:${input.ref}`,
     ],
+    network(input.timeoutMs),
+  );
+}
+
+/** Leave `commit` at `ref` where the project lives, over whatever this home last sent there (`SentAhead`). */
+export async function pushAhead(input: {
+  repoDir: string;
+  ref: string;
+  commit: string;
+  remote?: string;
+  timeoutMs?: number;
+}): Promise<void> {
+  await git(
+    input.repoDir,
+    ["push", "--quiet", input.remote ?? "origin", `+${input.commit}:${input.ref}`],
     network(input.timeoutMs),
   );
 }

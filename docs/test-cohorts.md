@@ -95,7 +95,18 @@ The database guard (`tests/helpers/database.test.ts`, isolated in `vitest.config
 
 A failed or interrupted run is never a timing sample (`compareWorkloads`).
 
-`tests/lint/unit-cohort.grit` refuses, in every `pure` and `unit` test file, an import of `node:child_process`, `node:timers/promises` or a product module whose one job is to spawn (`workspace/git` and any relative `git` module, `sql/forkChildProcess`, `devices/ssh`, `devices/relay`, `devices/dnsSd`), whether static, dynamic, `require` or `vi.importActual`.
+`tests/lint/unit-cohort.grit` refuses,
+in every `pure` and `unit` test file,
+an import of `node:child_process`,
+`node:timers/promises` or a product module whose one job is to spawn (`workspace/git` and any relative `git` module,
+`programThread`,
+`sql/forkChildProcess`,
+`devices/ssh`,
+`devices/relay`,
+`devices/dnsSd`),
+whether static,
+dynamic,
+`require` or `vi.importActual`.
 A new module of that kind joins the plugin's pattern.
 It also refuses an import of a test helper that drives real git (`tests/helpers/crewHarnessGit.ts`,
 `placedWorld.ts`,
@@ -263,7 +274,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/workspace/changeLines.test.ts` | real git: a change rebuilt on a batch, at the run's own priority | 5 s default |
 | `src/core/workspace/workspaceService.test.ts` | real git, at the run's own priority | 15 s |
 | `src/core/workspace/movingTaskBranch.test.ts` | real git: every state of a moving task's branch where it arrives, 50 cases in one repository, at the run's own priority | 55 s for the bounded check (Mac fastest 10.5 s) |
-| `src/core/workspace/takeBackCopy.bounded.test.ts` | real git: every case of the rule that a start takes back a copy at its task's path only when switching it loses nothing, 128 copies in four lanes at once, at the run's own priority | 35 s for the bounded check (Mac fastest 6.6 s) |
+| `src/core/workspace/takeBackCopy.bounded.test.ts` | real git: every case of the rule that a start takes back a copy at its task's path only when switching it loses nothing, 128 copies with an index and 64 without one, each set in four lanes at once, at the run's own priority | 35 s for each of its two bounded checks (Mac fastest 6.6 s with an index) |
 | `src/core/workspace/detachedReviewCopy.bounded.test.ts` | real git: every case of the rule that a review's copy its reviewer left detached on its branch's own commit moves to the next version and any other detached or edited copy is refused, as its files were checked out and once a pass over resting files traded them, 42 copies each in four lanes at once, at the run's own priority | 35 s for each bounded check (Mac fastest 6.0 s) |
 | `src/core/workspace/unmarkedBranch.bounded.test.ts` | real git: every case of the rule that a start takes an unmarked branch as its task's only when a quit left it in the task's own copy, 48 copies in four lanes at once, at the run's own priority | 15 s for the bounded check (Mac fastest 2.8 s) |
 | `src/core/workspace/unmergedWork.bounded.test.ts` | real git on the home's and a computer's working copies: every case of the rule that a copy's unmerged commits are those it made, never those it only checked out, and that its removal keeps both, 84 fresh and pooled copies a side in four lanes at once, at the run's own priority | 305 s for the home's sweep and 390 s for the computer's (busy Mac 61 s and 78 s) |
@@ -567,7 +578,7 @@ A file whose slowest test fits the 5 s default under the rule carries none.
 | `src/core/batches/practice.test.ts` | real git against a bare host, at the run's own priority | 10 s (Mac slowest 1.55 s) |
 | `src/core/batches/practice.waits.test.ts` | real git against a bare host: which changes one practice of the waiting line holds back, at the run's own priority | 10 s (Mac slowest 1.88 s) |
 | `src/core/batches/practice.behind.test.ts` | real git against a bare host: the version a clashing change is told and its place once it comes back, at the run's own priority | 10 s (Mac slowest 2 s) |
-| `src/core/batches/practice.moves.bounded.test.ts` | real git against a bare host once per question, then every move of the line at every step a practice waits on, in memory, at the run's own priority | 60 s (Mac 3.2 s) |
+| `src/core/batches/practice.moves.bounded.test.ts` | real git against a bare host once per question, then every move of the line, and pairs of the ones that reach the tip, at every step a practice waits on, in memory, at the run's own priority | 90 s (Mac 27 s on a loaded host) |
 | `src/core/batches/ownEdits.bounded.test.ts` | real git in a scratch repository: whether two changes' own edits clash, for every pair of edits and starts, at the run's own priority | 90 s per case (Mac slowest 6.91 s) |
 | `src/core/orchestrator/baseFollow.test.ts` | real git in a scratch repository, at the run's own priority | 12 s (Mac slowest 2.4 s) |
 | `src/core/orchestrator/repairLineage.bounded.test.ts` | real git in a scratch repository: every case of the rule that a repair declared none is accepted only when its paths and the approved version's own paths agree, at the run's own priority | 55 s for each approved base, one test of 18 cases (Mac slowest 10.1 s) |

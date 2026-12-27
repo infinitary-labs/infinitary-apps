@@ -33,6 +33,13 @@ Nada más de tu proyecto va con ellas.
 Desactiva **Generación de imágenes** en Ajustes → **Inteligencia** y no sale nada.
 Consulta [Generación de imágenes](/es/subscriptions-and-quota/#image-generation).
 
+## Vídeos que crea tu tripulación {#videos-your-crew-makes}
+
+Cuando un tripulante crea un vídeo, su indicación y la imagen inicial que nombra, si la hay, salen hacia xAI a través de tu suscripción de Grok, y el vídeo vuelve.
+Nada más de tu proyecto va con ellas.
+Desactiva **Generación de vídeos** en Ajustes → **Inteligencia** y no sale nada.
+Consulta [Generación de vídeos](/es/subscriptions-and-quota/#video-generation).
+
 ## Tus proyectos van donde se alojan {#your-projects-go-where-they-live}
 
 Un tripulante trabaja en una copia de trabajo de tu proyecto en tu computadora.
@@ -46,6 +53,9 @@ Cuando un tripulante prepara una copia de trabajo o hace su tarea, puede obtener
 Las computadoras y los teléfonos que agregas hablan con la computadora donde vive tu primer oficial.
 Configuración → **Dispositivos** dice cómo la encuentran.
 **Por internet** dice «Nunca. Infinitary no abre esta computadora a internet».
+
+Cuando activas las notificaciones en un navegador que vinculaste, tu computadora envía el título y las primeras palabras de cada tarjeta nueva al servicio de notificaciones de ese navegador, operado por Google, Mozilla, Microsoft o Apple.
+Van cifradas de extremo a extremo, así que solo ese navegador puede leerlas: el servicio sabe que llegó una, pero nunca lo que dice.
 
 Un inicio de sesión que escribes para otra computadora va a esa computadora una vez.
 La computadora donde vive tu primer oficial no guarda ninguna copia.

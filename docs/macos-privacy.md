@@ -144,6 +144,7 @@ The first mate's `locate_project` lists `~/Documents` among its roots, and proje
 
 Those reads go through Node's thread pool, never the main thread, and their callers wait at most `FOLDER_READ_LIMIT_MS`, 4 seconds, for each step (`src/core/workspace/heldReads.ts`).
 `locate_project` has two steps: listing its roots, then looking inside the candidates it picked.
+A new conversation's reads of its working copy's own instructions and skills keep the same limit, and one of 10 seconds for each set of them (`docs/delivery-rigor.md`, "Why instruction first").
 A folder still being read at the limit is left out of `locate_project`'s candidates and named in its answer; a held folder check refuses the proposal naming it.
 On a Mac the answer says macOS is most likely asking on that Mac's own screen, and that someone there or on Screen Sharing can answer, or Full Disk Access answers it for every folder.
 A path has one read at a time: a later ask joins the held read instead of holding another of the pool's four threads, and once macOS has its answer the next ask reads the folder again.

@@ -319,7 +319,7 @@ extension PhoneJourney {
         let asks = app.switches["project-asks"]
         XCTAssertEqual(asks.value as? String, "1", "It asks before merging")
         waitUntilEnabled(asks)
-        tapOnPhone(asks, repeatDiscarded: false)
+        toggleOnPhone(asks, repeatDiscarded: false)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in asks.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("projects.phone-website.autonomy", "true")
 
@@ -356,7 +356,7 @@ extension PhoneJourney {
         settingsShows(settingsPart("runbooks-foot"), "Test Mac mini")
         waitForSteadyTarget(second)
         picture("settings-runbooks")
-        tapOnPhone(second, repeatDiscarded: false)
+        toggleOnPhone(second, repeatDiscarded: false)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in second.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("runbooks.delivery", "false")
         // Down rests on the first runbook, and Return turns its switch.

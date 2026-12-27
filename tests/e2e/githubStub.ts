@@ -167,6 +167,7 @@ export async function startGitHubStub(
   let evidenceHead: string | undefined;
   let workflowReadFailure: { status: number; message: string } | undefined;
   const pullReadFailures = new Map<number, { status: number; message: string }>();
+  const pullReadHolds = new Map<number, { asked: number; released: Promise<void> }>();
   const measurementZip = readFileSync("tests/fixtures/forge/measurement.zip");
   let rejected = false;
   let device: {
@@ -298,6 +299,15 @@ export async function startGitHubStub(
 
   const server: Server = createServer((req, res) => {
     void read(req)
+      .then(async (bytes) => {
+        const numbered = /\/pulls\/(\d+)$/.exec(req.url ?? "")?.[1];
+        const hold = req.method === "GET" && numbered && pullReadHolds.get(Number(numbered));
+        if (hold) {
+          hold.asked += 1;
+          await hold.released;
+        }
+        return bytes;
+      })
       .then((bytes) => {
         const raw = bytes.toString("utf8");
         const url = new URL(req.url ?? "/", "http://stub");
@@ -1529,6 +1539,18 @@ export async function startGitHubStub(
     setPullReadFailure: (number, failure) => {
       if (failure) pullReadFailures.set(number, failure);
       else pullReadFailures.delete(number);
+    },
+    holdPullReads: (number) => {
+      let release = () => {};
+      const hold = { asked: 0, released: new Promise<void>((resolve) => (release = resolve)) };
+      pullReadHolds.set(number, hold);
+      return {
+        waiting: () => hold.asked,
+        release: () => {
+          pullReadHolds.delete(number);
+          release();
+        },
+      };
     },
     reruns: () => [...reruns],
     cancelledCheckRuns: () => [...cancelledCheckRuns],

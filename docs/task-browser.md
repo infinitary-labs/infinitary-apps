@@ -208,6 +208,7 @@ The core reads those rules before each decision (`rules`, `src/core/browser/task
 - A page that rests on such an address shows the engine's own error, and its open fact carries `policyBlocked`: the view's line says the organization blocked the site (`cardBrowserBlockedPolicy`), and the crewmate's first look after the captain returns control says so too (`pageBlock` kind `policy`, `blockedPageWords`).
 - Each header goes on every request to an address its rule names (`HostBrowserOpen.headers`, `headersOf`): in the built-in engine through `onBeforeSendHeaders` on the browser's session, the kept profile's included, and in Chrome and Edge in `Fetch.continueRequest`'s headers as each paused request goes on.
   A header the page set with the same name, in any case, is replaced; Chrome adds cookies after that stage, so a site's cookies still go with the request.
+  Chrome alone writes `Referer`: one the app set would go on whole to a site the request is redirected to, with the page's full address.
 - With downloads off, `onDownload` answers no folder for each file a page offers, so nothing is saved, and the crewmate's next answer names the site and file and says the organization turned downloads off (`downloadsOffWords`, `src/core/browser/pageNotices.ts`).
 - With Open over http removed, the open fact carries `httpLocked`, the view never offers Open over http, and `captainHttp` refuses a public website over http in the captain's language (`cardBrowserAddressHttpLocked`).
 
@@ -420,14 +421,38 @@ the browser's fact carries it as `reach` (`browser-reach` in `src/shared/contrac
   and nothing waits for it.
   Chrome sends a request it still holds on its way when its page closes,
   so the host answers what waits before it closes a page.
-  A site that closes its own page can still reach a port the guard carries:
-  with a call it makes just before,
-  or with a `no-cors` read that waits,
-  which it can draw out to `MAKER_WAIT_MS` by keeping its script busy.
+  A call that still waited when a site closed its own page is judged once more at Chrome's browser session,
+  as the calls below are.
   A worker made from a `data:` address has no site,
   so it never uses Allow once.
   A frame's own document load is judged by the page the frame was made in.
   A frame's own document load never uses Allow once and never raises its row, on either engine, so a frame cannot move itself or a frame inside it to the port.
+  Chrome sends a call on unasked once the page that made it is gone,
+  so a page's own session is not the last to judge one:
+  Chrome's browser session,
+  which outlives every page,
+  pauses each call to this computer once more (`src/main/host/chrome/computerCalls.ts`).
+  A call goes on there with a mark its page's session put on it when the core let it on,
+  good for that one call and taken off there,
+  so no program and no site hears it.
+  A service worker's call takes no mark and is known there by its worker and address:
+  with a header set on the request for one of its scripts,
+  Chrome installs the worker again at each move to its site and holds the move for a second.
+  A call without a mark,
+  such as one a page sends as it closes,
+  is asked of the core there by the site Chrome says sent it,
+  and one that names no sender is a call from no page.
+  So a page of the allowed site that sends a `no-cors` read,
+  which names no sender,
+  has to stay open until the call is on its way.
+  The second pause takes a millisecond or two,
+  and more than a tenth of a second on a busy computer,
+  so a call that ends with its page, as one without `keepalive` does, needs the page open that much longer.
+  Two kinds of call are no page's,
+  and only the guard judges them:
+  an organization's extension's,
+  and a service worker's own script,
+  which Chrome loads again to see whether it changed.
   A websocket,
   which Chrome's pausing never sees,
   is judged by the guard alone,
@@ -861,6 +886,7 @@ The core keeps each viewer's watches (`BrowserViews`, `src/core/browser/browserV
 The page never enters the app's window, so the app's own menus, More's included, draw over it, and nothing the captain does in the view reaches the page.
 A window that unwatches, loads another document, closes or whose page dies, or a connection that drops, stops its pictures.
 Every window works the same way, wherever the first mate lives; only a view of a first mate too old to send pictures says to update it there (`docs/view.md`, "A task's browser on a view").
+A phone asks for its pictures another way ("Pictures for a small view" below).
 
 The page lays out at 1280 by 800 (`TASK_BROWSER_PAGE`) unless the captain maximizes the view (the design skill's ResponseCard, "Maximize").
 Maximized, the view gives the page its room: the place under its row and the browser's lines, above its foot line, which it asks for on `inf:browser:size`, a core request every view may ask, and asks again when the window's size settles.
@@ -878,6 +904,43 @@ More holds Fit or Actual size, Stop browser, Copy page address, and Report a pro
 Stop browser (`inf:browser:stop`) stops it at once, and unlike the crewmate's own close it also ends the kept sign-ins the task may use ("What a task keeps").
 Open again (`inf:browser:reopen`) starts a fresh browser, signed in only where the task may still use a kept sign-in, at the page the stopped one was on, refused in words past the computer's limit or once the task has closed; the crewmate's next answer says the captain opened it again.
 Both are core requests every view may ask.
+
+### Pictures for a small view
+
+A small view, such as a phone, gives its watch options (`paced-browser-pictures`, `src/shared/contract-changes/`), and its pictures come paced, with the focused field's kind and a sharp still.
+No phone app asks for them yet.
+A watch without options, as every window's is, gets the page's stream as it comes, with neither.
+
+- `everyMs` is the shortest time between two pictures, at least 100 (`TASK_BROWSER_PICTURE_GAP_MIN_MS`), so at most ten a second.
+  It counts from the end of the last picture's write,
+  and the newest picture that came meanwhile goes next,
+  so a slow link never gets two close together (`PicturePace`,
+  `src/core/browser/pagePictures.ts`).
+- `still` asks for one sharp picture once the page has drawn nothing for a quarter second:
+  the visible page at two pixels per point,
+  marked `sharp`,
+  its `width` and `height` still the page's own points.
+  The page's stream always holds one pixel per point,
+  so the browser's screenshot takes the still,
+  scaled as it is drawn (`src/main/host/pageStill.ts`),
+  and the page sees no resize and no other pixel ratio.
+  A resize, a crewmate's picture and every input, the captain's or the crewmate's, wait for a still to end, at most a second:
+  the browser puts back at a still's end the layout it found at its start,
+  and loses most presses sent beside one or before the page is drawn again after it, so a still ends two drawn frames after its picture.
+  A still waits for the pictures and inputs already sent.
+  The page's stream is asked for again after each still, since a change drawn as one began may reach it at the still's size alone.
+  A page whose text cursor blinks rests in two pictures, and each gets one still.
+  Linux and Windows send none, since a hidden window there may leave a screenshot unanswered.
+- `field` on each picture says what the page's focus is in: an editable field by its kind (`TASK_BROWSER_FIELD_KINDS`) and its box on the page, or null when it is in none.
+  It is absent when the page did not answer in time, as one stopped on a dialog.
+  A reading inside a frame that goes away ends with it (`src/main/host/endingWithFrame.ts`), so the next picture is read afresh.
+  The reading follows the focus into frames, from another site too, and into closed shadow roots (`src/main/host/pageField.ts`).
+  It asks the page for the field's type and hints, never its value, name or label, and what leaves it is one of the closed kinds.
+  It goes with that viewer's pictures alone: no fact, record or log holds it.
+
+One page serves every watch: the shortest interval any of them asked for and a still when any wants one, then each viewer's own pace (`BrowserViews`).
+A view that asks again changes its options, keeps the room it gave the page, and is sent the page as it is now.
+A shorter interval counts at once, from the last picture sent.
 
 ## From a card
 
@@ -1211,7 +1274,10 @@ The open-browser action is the captain's own click on the card's chrome, or thei
 Once that page is the captain's and the view has come forward, the page takes the window's focus, so the captain's first keys reach the field the page itself focused, such as a sign-in's first box, with no click first (`browserPageFocus`, read by `useHandedOverFocus` in `TaskBrowserView.tsx`).
 A press begun since the click keeps focus where it put it, and every other way into the view, such as the record's Open, a card's door or Take control, leaves focus where it is.
 It is the one action that does not answer its card: the request stays with the page (`CardBrowserClicks.openBrowserBesideCard`), and its crewmate is told nothing until the captain returns control.
-An app controlling this Mac from another never sends that click: the card stays on both Macs and says to do it on this Mac (`docs/view.md`, "A task's browser on a view").
+An app controlling the first mate from another computer sends that click as a window there does,
+and takes control the same way;
+only one whose first mate is too old for it refuses the click and says so (`docs/view.md`,
+"A task's browser on a view").
 When the browser the card names is gone - it stopped, a newer one followed it, or it ended when the app quit - the click answers the card and opens the view, whose line says so over whatever the task's browser is now ("From a card").
 `CrewSupervisor` reads that off the task's browser fact (`attachmentStanding`) at the click, and again once the take or the signed-in site's grant is refused, never off the refusal's words; a request the click left up leaves then.
 Its crewmate is then steered at once through its task's durable lane with the captain's choice and that its browser was gone (`card-choice` with `browserGone`, `docs/inbox.md`), so it can open the site again and ask anew on a new card, and the feed says so.
@@ -1417,6 +1483,8 @@ The captain reads and drives it from the home as the captain does one here (`Pla
 - Its fact is the one that computer last said (`inf:work:browser`), sent once each time it changes and asked for whole each time that computer comes back into reach (`inf:task-browser:facts`).
   The record's Browser line, a card's door, the view and the idle ladder read it as they read a fact here.
 - While a view watches, that computer sends the page's pictures (`inf:work:browser-frame`), the newest one at a time, and the room a maximized view gives the page goes there.
+  The watch order carries a small view's options (`paced`), and whether another view wants the stream beside them (`plain`), so its paced pictures, the field and the still are made there.
+  A computer without the change sends its stream alone, which the home paces for that view, with no field and no still.
 - Take control, the captain's input, Return control, Stop browser, Open again, a request card's pause and the task's close are orders to that computer (`browserOrders`, `src/shared/workBrowsers.ts`), answered there by the same rules.
   Out of reach, each is refused in words and nothing is done.
 - A page's dialog reaches the home in that computer's fact, and the captain's OK or Cancel is an input order to that computer (`browser-page-dialogs`, `src/shared/contract-changes/`).
@@ -1812,6 +1880,14 @@ closed and Chrome opened zoomed in the Dock again handing the person's own brows
 and a Dock click on it opening it once;
 on Linux it holds a page's window brought out handing that browser nothing and reading as not shown.
 `chromeEngine.integration.test.ts` also holds a page's move to another app in each of the eleven ways a page makes one - a link, a script's move, a form, a refresh tag, a timed move, a frame a script adds, the server's redirect of the page and of a frame, a frame written in the page, a new window and a link to a new tab - refused, told to the core, and leaving the page where it was and taking input; the blank page and back running once until new input and never in a loop, never when no app claims the address but on Linux, where Chrome asks anyway, and never from a form's answer, which is sent once.
+`chromeReach.integration.test.ts`,
+a probe like them,
+holds a program Allow once let one site reach:
+that site's calls arriving,
+and none from another site's page that sends one and closes,
+leaves,
+or has its own server redirect the call on once it has gone.
+`computerCalls.bounded.test.ts` holds which calls go on at Chrome's browser session, for every pairing of an address, a sender, a mark and a frame.
 `chromePictures.windows.integration.test.ts` (`src/main/host/chrome/`, in the Windows check's tests job, `docs/windows.md`) takes six pictures in a row of a fresh page, the third of the whole page, in the machine's own Edge and in Chrome where it is installed, and each comes back at the page's size, the first showing the page's own colour.
 It first reads both browsers' program files once, since a hosted Windows machine reads them slowly the first time and a browser's first start there could pass the engine's 20 s bound.
 `pageProtocol.picture.test.ts` holds the picture stream's pictures against a stand-in engine:
@@ -1942,6 +2018,41 @@ once for an outage and queued while a turn runs,
 and `CardAttachment.test.tsx` that the press opens a stopped browser again only while it may be opened again,
 and a quit's line on the strip.
 It also holds the maximized view's room: the page, its pictures and its photographs at the room and back at 1280 by 800 on restore or when that view stops watching, no size from a view that does not watch, the newest room laid out at once while a command loads, never between a click finding its control and pressing it, and a browser, a second page and Open again opening at the room.
+`browserViews.test.ts` holds a small view beside a window:
+at most ten pictures a second against every one,
+the page as it is now for a view that asks again or joins with a shorter interval,
+that interval counted from the last picture,
+one still of a resting page and two for a blinking text cursor,
+none of a page that moved on,
+the field's kind,
+and a page on a computer that runs work,
+with and without the change.
+`browserViews.bounded.test.ts` holds that a page goes only to who watches it,
+the field and the still only to a watch with options,
+after every three steps two views can take over two tasks,
+and that every spacing of five pictures keeps the interval and ends on the newest.
+`pageField.bounded.test.ts` holds that whatever a page answers of its field, only a closed kind leaves the reading.
+`endingWithFrame.test.ts` holds that a reading ends with the frame it was reading,
+a frame inside another included,
+and sends nothing while Electron takes that frame down.
+`pageStill.test.ts` holds that a press and its release beside a still that never ends go after one second, in order.
+`chromeEngine.integration.test.ts` holds,
+in the installed Chrome,
+stills the page sees no resize from with no resize lost beside one,
+every press sent beside or right after one reaching the page and a frame,
+the focused field in another site's frame,
+a closed shadow root and a frame of the page's own site,
+and the same pictures from a computer that runs work.
+`tests/e2e/task-browser-small-view.spec.ts` pairs two phones with the running app:
+one gets at most ten pictures a second of a page that repaints while the other's plain watch gets its stream,
+and a password pasted in another site's frame is told by its kind and box,
+with its value,
+name and label in no message and in none of the app's files and logs,
+and later pictures keep their field after a frame leaves during a reading.
+Its second test,
+on a Mac,
+holds one sharp still of a page that rests,
+which the page sees no resize from.
 `taskFacts.test.ts`, `TaskFacts.test.tsx` and `stackActions.test.ts` hold who is driving, the record's Browser line and the view's place on the stack.
 `tests/e2e/task-browser.spec.ts` drives a real task page through the hermetic app: a crewmate types and clicks by refs on a local sign-up page that counts only a real click, the page keeps its own site data across a reload, cannot reach the app, and is refused a picture from a public name that leads to this Mac - at the connection, by its guard - one over plain http and data from another server, the picture lands in the evidence folder at 1280 by 800, closing leaves no page behind, and the next task's browser starts empty.
 Its reading journey has a crewmate click a release that opens without a full load, its old ref refused rather than used on the link that took its place, then read the long passage, the exact time and a plain-text feed.

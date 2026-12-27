@@ -818,6 +818,57 @@ describe("the pull request's direct-reader round", () => {
     });
   });
 
+  // INF-19681, the captain: "slow tests get fixed early", his pick "Build it at 85%": an edited test passes only with
+  // room under its time limit, and the check "reads the slowest passing run".
+  describe("an edited test near its time limit", () => {
+    const quietMerge = "src/core/orchestrator/quietMerge.bounded.test.ts";
+    const limitMs = 5_000;
+    // Each round's reading of one test, as our patched runner keeps it in Vitest's report.
+    const outcome = (used: readonly number[], shared: object = {}) => {
+      let ran = 0;
+      const lines: string[] = [];
+      const status = runEditedRounds(
+        [quietMerge],
+        (_, file) => {
+          const result = {
+            status: "passed",
+            fullName: "a quiet merge",
+            meta: { infinitaryLimitUse: { usedMs: used[ran++], limitMs } },
+            ...shared,
+          };
+          const testResults = [{ name: join(root, quietMerge), assertionResults: [result] }];
+          writeFileSync(file, JSON.stringify({ testResults }));
+          return 0;
+        },
+        (said) => lines.push(...said),
+        root,
+      );
+      return { status, lines };
+    };
+
+    // The load time that file's slowest test counted in three rounds on GitHub, before its repair.
+    it("fails after three passing rounds, naming the test, its slowest run and what to do", () => {
+      const { status, lines } = outcome([4_124, 4_421, 4_240]);
+      expect(status).toBe(1);
+      expect(lines.slice(-3)).toEqual([
+        "The slowest passing run of these tests used more than 85% of its time limit:",
+        `- \`${quietMerge}\`, a quiet merge: 4.4 s of 5.0 s (88.4%)`,
+        "Split the test or make it do less work. A test docs/test-cohorts.md covers takes the limit that page’s rule gives.",
+      ]);
+    });
+
+    it("passes at exactly 85%, and fails past it", () => {
+      expect(outcome([4_124, 4_240, 4_250]).status).toBe(0);
+      expect(outcome([4_124, 4_240, 4_251]).status).toBe(1);
+    });
+
+    // resourcePressure.test.ts's rule for every short sequence of readings, on GitHub: it blocks its worker, whose
+    // clock then stands still.
+    it("reads the clock the limit reads, not the report's wall time", () => {
+      expect(outcome([0, 4, 0], { duration: 9_689 }).status).toBe(0);
+    });
+  });
+
   it("runs nothing for an empty selection", () => {
     const run = vi.fn((_args: string[], _file: string) => 0);
     expect(runEditedRounds([], run, () => {}, root)).toBe(0);

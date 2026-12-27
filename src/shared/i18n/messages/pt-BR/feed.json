@@ -275,6 +275,8 @@
   },
   "feedSignedOff": "Seu tripulante encerrou a resposta quando você respondeu abaixo dela",
   "feedStarted": "Iniciada",
+  "feedStopUnasked": "O Infinitary foi parado sem que ninguém pedisse, por exemplo por outro programa ou pelo fim da sessão, e iniciou de novo.",
+  "feedStopUnaskedHeld": "O Infinitary foi parado várias vezes sem que ninguém pedisse, por exemplo por outro programa, então ficou parado até ser iniciado aqui de novo.",
   "feedStopped": "Parada",
   "feedTagCheckFinished": {
     "plural": "count",

@@ -8,8 +8,15 @@ Names, computer names, user names, a user name at a computer's local name (`sam@
 
 `src/shared/privateDetails.ts` is the one list of private details the app finds, read by every part that needs one:
 
-- `PrivateDetailFinder` finds what a shared card's page hides (`docs/card-links.md`, "The Share panel"): paths, emails, network addresses, local network names and the first mate's computers' names, and keys by `KEY_FORMATS` (`src/shared/keyFormats.ts`).
-  A computer's name is found however its apostrophe is written: macOS names a computer `Sam’s MacBook Pro`, a keyboard types `Sam's MacBook Pro`, and a card's script may write `Sam\'s MacBook Pro`.
+- `PrivateDetailFinder` finds what a shared card's page hides (`docs/card-links.md`,
+  "The Share panel"):
+  paths,
+  emails,
+  network addresses,
+  local network names and the first mate's computers' names,
+  keys by `KEY_FORMATS` (`src/shared/keyFormats.ts`),
+  and values that follow a sensitive name ("Values found by their name").
+  A computer's name is found however its apostrophe is written: macOS names a computer `Sam’s MacBook Pro`, a keyboard types `Sam's MacBook Pro`, and code may write `Sam\'s MacBook Pro`.
   Words an author hides in the Share panel are found the same way (`writtenEitherWay`): with `O'Brien` typed, `O’Brien` is hidden too.
   Task search and the `/feedback` guard read apostrophes and quotes by the same rule (`plainQuotes`, `src/shared/searchText.ts`).
   The Share panel lists the name once however often and whichever way the card writes it, and showing it shows each place as written.
@@ -31,7 +38,42 @@ Each ends in a letter, so the word after it would read as the rest of a longer w
 `AFTER_CODE` (`src/shared/writtenCodes.ts`) says where such a code ends, and every reader of a key, a numbered address or a computer's name takes a word there as a start.
 A color code's escape character may stand there as it is, be written out as code writes it (`\u001b[90m`) or be lost (`[90m`).
 
-Every counted kind is found by its form, so the screen needs no list of identifiers from the first mate's computer.
+Every kind the screen hides is found by its form, so the screen needs no list of identifiers from the first mate's computer.
+
+### Values found by their name
+
+A password someone made up has no format to know it by, only the name before it.
+`src/shared/namedValues.ts` is the one owner of those names (`SENSITIVE_NAMES`) and of the forms a value follows one in (`NAMED_FORMS`):
+
+- after `:` or `=`, as in `API_KEY=VALUE`, `token: VALUE` or `"password": "VALUE"`, and after `Bearer`;
+- as a word of its own after a flag such as `--api-key`, as the next entry of a quoted or YAML list, and after `setenv NAME`;
+- as the password inside a connection address.
+
+A crewmate's transcript and the diagnostics hide them (`redactObserveText`, `docs/dev-observe.md`), and so does a shared card, which keeps the name readable.
+The screen's bars and the other readers above do not look for them.
+
+A card is written for people, so there `namedValues` counts less as a value than a transcript does:
+
+- a stand-in such as `$TOKEN`, `${TOKEN}` or `<token>` is none;
+- several words after a colon are none when they open with one of a sentence's common words,
+  as in `password: the one you chose`,
+  or when they follow `session:`,
+  `session id:`,
+  `auth:` or `authentication:` and no word reads as made up,
+  by mixing letters with digits or holding a capital inside it;
+- "token" or "header" after "bearer" is none.
+
+What is left may still be ordinary text,
+as in `credential: reads devices`,
+so the Share panel tells the author what each may be,
+shows its words and lets them show it on the page (`FoundDetail.named`).
+A part of it in a known key format stays hidden even then.
+A whole path, email, address or computer's name after a sensitive name keeps its own kind.
+A name that leads no value does not end the reading: a later name on its line is read too.
+In a card's style a value is hidden only inside a string or a comment, so its rules still draw.
+A card's script is never searched, since its words stay out of the copy (`docs/card-links.md`, "The copy").
+
+A name and a value in separate elements, such as a table's two cells or a label in bold, are not found, and neither is the same value written again without its name.
 
 ### Where a path starts
 
@@ -43,7 +85,7 @@ Every counted kind is found by its form, so the screen needs no list of identifi
 - After a terminal's color code, or a line break or tab written as code writes it: `Saved to\n/Users/sam/notes.md`.
   Before anything but a path's own start, `\n` may open a Windows folder's name (`C:\notes`), so there it is read as written.
 - A color code inside a web address, such as the one before a port a development server prints in bold, starts only a home folder, as a colon does there.
-- A script's pattern after a colon, as in `{ dark:/night/.test(name) }`, is no path, so the script still runs.
+- A script's pattern after a colon, as in `{ dark:/night/.test(name) }`, is no path: code a card shows stays readable.
 - A Windows path starts at its drive, and its slashes may lean either way, be doubled as code writes them, or mix: `C:\Users\sam`, `C:/Users/sam`, `C:\\Users\\sam`.
 - A slash JSON writes as `\/` reads as a plain one, so `\/Users\/sam\/notes.md` is a path and `https:\/\/example.com\/photos\/new` a web address.
   JSON writes every slash that way, so a word holding a plain slash too, such as the script's pattern `/^\/api\/orders/`, is read as it stands.
@@ -98,6 +140,8 @@ A frame born without the attribute, such as a shared card's public page or a pho
 Pointing at a bar shows a label saying what it hides, such as "Hidden email address.
 Click to show it."
 A click shows those words everywhere the window draws them, and does nothing else.
+A click shows them only when its press went down and came up on that bar.
+A bar that moves under the pointer after the release, as a card settles once a press lets go, takes no click from the control that was pressed (`tests/browser/private-detail-press.test.ts`).
 The keyboard's focus on a control holding a hidden detail says what it holds, and Enter shows it before the control acts.
 The control is the focused element, or the row a list lights while it keeps the focus itself (`aria-activedescendant`); with nothing focused, Enter shows nothing.
 Every Esc hides every detail shown again, in the window and in every page.

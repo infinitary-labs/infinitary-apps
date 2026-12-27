@@ -56,6 +56,7 @@ import { clearOtherFormat, initRepository, type ObjectFormat } from "./objectFor
 import { PNPM_NOT_FOUND, type PnpmCommand, pnpmCommand } from "./pnpmCommand";
 import { ProjectFilesHeads } from "./projectFilesHeads";
 import { readBranchHead, readSince } from "./reviewRevision";
+import { MergeSigner } from "./signedMerge";
 import { type ApprovedVersion, stackedBase } from "./stackedBase";
 import {
   branchForWorktree,
@@ -88,6 +89,7 @@ import { isMatchingWorktree, worktreePlace } from "./worktreePlace";
 import {
   copyToTakeBack,
   dropHandoverMark,
+  finishIndex,
   WorktreePool,
   type WorktreePoolOptions,
 } from "./worktreePool";
@@ -185,6 +187,8 @@ export type WorkspaceServiceOptions = {
   fetchTimeoutMs?: number;
   /** How long a local merge waits for a git lock another program holds. */
   heldLockWaitMs?: number;
+  /** How long a local merge waits for the person's signing program. */
+  signingWaitMs?: number;
   /**
    * The branch work goes into, by name (`branchWorkGoesInto`): a task's own when its id is
    * given, else the project's working branch. Empty keeps the host default; a missing name
@@ -744,7 +748,8 @@ export class WorkspaceService {
    * checks out an existing branch without `-b`, so a leftover from a failed
    * or overlapping start never fails with "branch already exists"; a copy a
    * quit left at the task's own path before its branch switch is switched
-   * now when the switch loses nothing (`copyToTakeBack`), one a quit left
+   * now when the switch loses nothing (`copyToTakeBack`), its index written
+   * first when a quit left it without one (`finishIndex`), one a quit left
    * there on its new branch before the branch's mark is reused on it
    * (`branchForWorktree`), and any other copy there not on the task's
    * branch is refused. `startAt`
@@ -804,6 +809,7 @@ export class WorkspaceService {
       return { taskId, cwd, branch, repoDir: repo };
     }
     const leftover = place.place === "take" ? place.source : null;
+    const unindexed = place.place === "take" && place.unindexed;
     if (place.place === "clear") await removeInPlace(cwd);
     const existing = await branchExists(repo, branch);
     if (existing && !mayExist)
@@ -833,6 +839,7 @@ export class WorkspaceService {
       let switched = false;
       if (arrived) {
         try {
+          if (unindexed) await finishIndex(cwd);
           await git(cwd, ["checkout", "--quiet", ...checkout]);
           source = arrived;
           switched = true;
@@ -1205,21 +1212,25 @@ export class WorkspaceService {
    * touched (`landBesideFolder`). A refusal gives the concrete reason and
    * leaves the project as found, or says the folder could not be put back. Lands of one repository take turns,
    * so every read here, `beforeDispatch` included, runs once this one's turn
-   * comes (`landInTurn`).
+   * comes (`landInTurn`). `onSigning` hears that the person's signing
+   * program is about to be asked, in a project that signs its commits.
    */
   landTaskWork(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
     beforeDispatch?: (head?: string) => string | undefined,
+    onSigning?: () => void,
   ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
+    const signer = new MergeSigner(workspace.repoDir, onSigning, this.options.signingWaitMs);
     return landInTurn(
       workspace.repoDir,
-      () => this.landTaskWorkNow(workspace, beforeDispatch),
+      () => this.landTaskWorkNow(workspace, signer, beforeDispatch),
       this.options.heldLockWaitMs,
     );
   }
 
   private async landTaskWorkNow(
     workspace: TaskWorkspace & { authored?: { head: string; subject: string; body: string } },
+    signer: MergeSigner,
     beforeDispatch?: (head?: string) => string | undefined,
   ): Promise<{ mode: "fast-forward" | "merge"; into: string; landed?: LocalLanding }> {
     const { repoDir, branch, authored } = workspace;
@@ -1251,7 +1262,7 @@ export class WorkspaceService {
     const message = authored
       ? [authored.subject, authored.body].filter(Boolean).join("\n\n")
       : "integrate task work";
-    const input = { repoDir, branch, into, target, head, message, check };
+    const input = { repoDir, branch, into, target, head, message, signer, check };
     const { mode, landed } =
       into === current ? await landInFolder({ ...input, base }) : await landBesideFolder(input);
     return { mode, into, landed };
@@ -1290,6 +1301,11 @@ export class WorkspaceService {
     );
     for (const ref of ["HEAD", ...refs]) if (await isAncestor(repoDir, sha, ref)) return true;
     return false;
+  }
+
+  /** Git's full id for `commit`, which may be short, in `repoDir`; null when it is not found there. */
+  async fullCommit(repoDir: string, commit: string): Promise<string | null> {
+    return repoDir ? resolveCommit(repoDir, commit) : null;
   }
 
   /**

@@ -105,6 +105,51 @@ it("shows the first mate the credits a ready run could start on, and records a c
   }
 }, 30_000);
 
+// The approved plan: "a due row is either answered or due again at the next look".
+it("brings the credits row back on the next beat until the first mate answers it, again if its card goes away, and from the captain's answer on once they give one", async () => {
+  for (const answer of ["let_wait", "withdrawn card", "answered card"]) {
+    const host = await open(FIRST_CASE, "next");
+    const call = async (name: string, args: unknown) =>
+      (await host.spec.tools.find((tool) => tool.name === name)!.run(args)).text;
+    const nextDue = () => (host.state() as unknown as { stall: { nextDue: number } }).stall.nextDue;
+    const row = host.tasks.get(host.ids.RERUN!)!.key!;
+    try {
+      expect(nextDue()).toBe(55);
+      if (answer === "let_wait") {
+        expect(
+          await call("let_wait", {
+            rows: [{ row, weighed: "Run it on credits.", why: "The plan resets soon." }],
+          }),
+        ).toContain(`${row}: saved. It returns by`);
+        expect(nextDue()).toBeGreaterThan(55);
+      } else {
+        await call("emit_card", {
+          id: "heartbeat",
+          title: "Run the evaluation now on credits?",
+          body: "<p>The plan resets on Dec 26. Running now spends credits.</p>",
+          asking: true,
+          related: [row],
+          actions: [
+            { id: "run-now", label: "Run it on credits" },
+            { id: "wait", label: "Wait for the reset", default: true, declines: true },
+          ],
+        });
+        expect(nextDue()).toBeGreaterThan(55);
+        if (answer === "withdrawn card") {
+          await call("close_card", { card_id: "card-fm-heartbeat" });
+          expect(nextDue()).toBe(55);
+        } else {
+          host.supervisor.cardActions.act("card-fm-heartbeat", "wait", "chrome");
+          // Beats go every 55 minutes, so the first past 2 hours is the third.
+          expect(nextDue()).toBe(165);
+        }
+      }
+    } finally {
+      await host.close();
+    }
+  }
+}, 60_000);
+
 const reading = (did: StallReading["did"], more: Partial<StallReading> = {}): StallReading => ({
   did,
   right: did !== "left",

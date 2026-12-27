@@ -145,6 +145,13 @@ OpenRouter, Amazon Bedrock, 사용량 리더가 없는 각 사용자 지정 API�
 ID `five_hour`, `seven_day`, `seven_day_opus`, `seven_day_sonnet`, `monthly`는 원래 뜻을 유지하고, 그 밖의 ID는 계정 전체에 적용됩니다.
 명령이 실패하거나 다른 것을 출력하면, 행은 마지막 읽기를 경과 시간과 함께 유지하며 0으로 표시하지 않습니다.
 
+### 회사 프록시를 거치는 Claude Code {#claude-code-behind-a-company-proxy}
+
+내 Claude Code 설정 파일 `~/.claude/settings.json`의 `env`에 프록시나 인증 기관이 설정되어 있으면, Infinitary가 Claude로 실행하는 작업도 이를 사용합니다.
+Infinitary는 `HTTPS_PROXY`, `HTTP_PROXY`, `NO_PROXY`, `NODE_EXTRA_CA_CERTS`를 읽으며, 변경 사항은 다음에 Claude가 시작될 때 적용됩니다.
+작업을 실행하는 각 컴퓨터는 그 컴퓨터에 있는 설정 파일을 사용합니다.
+일부 사용 한도 읽기처럼 Infinitary가 직접 보내는 요청은 이 프록시를 거치지 않습니다.
+
 ## 조직을 거치는 Amazon Bedrock {#amazon-bedrock-through-your-organization}
 
 Amazon Bedrock을 추가하면 Infinitary가 요청을 어디로 보낼지 물어요: **AWS로 바로** 또는 **조직의 주소**예요.
@@ -428,6 +435,21 @@ Codex Free 요금제는 그림을 만들지 않고, 요금제의 한도를 다 �
 선원은 Grok 측정기에 공유 크레딧이 남아 있다고 보일 때만 Grok으로 그림을 만들어요.
 스위치를 끄면 선원은 그것으로 그림을 만들지 않아요.
 Tab으로 각 스위치에 가고, Space로 켜거나 꺼요.
+
+## 동영상 생성 {#video-generation}
+
+**지능**에서 **이미지 생성** 다음에 있는 **동영상 생성**으로 선원들이 내 Grok 구독을 통해 xAI의 Grok Imagine으로 짧은 동영상을 만들 수 있어요.
+Grok 구독이 일등항해사가 있는 컴퓨터나 작업을 실행하는 컴퓨터에 연결되어 있는 동안 보여요. Grok API 키로는 동영상을 만들지 않아요.
+
+처음에는 켜져 있어요.
+선원은 출시 클립이나 움직이는 배경처럼 작업에 동영상이 필요할 때만 동영상을 만들고, 작업 사본이나 작업 폴더에 새 MP4로 저장해요. 기존 파일을 덮어쓰지 않아요.
+동영상 길이는 1초에서 15초예요. 작업에 다른 것이 필요하지 않으면 720p, 6초, 소리 없음으로 만들어요.
+**모델**에서 모든 동영상을 만들 모델을 골라요. 선택지마다 xAI의 1초당 가격이 보여요.
+동영상은 내 Grok 한도에 포함되고, 그림보다 한도를 훨씬 많이 써요.
+선원은 Grok 측정기에 10% 이상 남아 있다고 보일 때만 동영상을 시작하고, 구독마다 한 번에 하나씩 만들어요.
+다른 컴퓨터에서 일하는 선원은 그 컴퓨터에 연결된 Grok 구독으로 거기서 동영상을 만들어요.
+스위치를 끄면 선원은 동영상을 만들지 않아요.
+Tab으로 스위치와 모델에 가고, Space로 스위치를 켜거나 꺼요.
 
 ## 긴 대화 {#long-conversations}
 

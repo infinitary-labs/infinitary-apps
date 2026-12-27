@@ -33,6 +33,13 @@ Nada mais do seu projeto vai junto.
 Desligue **Geração de imagens** em Ajustes → **Inteligência** e nada sai.
 Veja [Geração de imagens](/pt-br/subscriptions-and-quota/#image-generation).
 
+## Vídeos que sua tripulação cria {#videos-your-crew-makes}
+
+Quando um tripulante cria um vídeo, o prompt dele e a imagem inicial que ele indica, se houver, saem para a xAI pela sua assinatura do Grok, e o vídeo volta.
+Nada mais do seu projeto vai junto.
+Desligue **Geração de vídeos** em Ajustes → **Inteligência** e nada sai.
+Veja [Geração de vídeos](/pt-br/subscriptions-and-quota/#video-generation).
+
 ## Seus projetos vão para onde eles ficam {#your-projects-go-where-they-live}
 
 Um tripulante trabalha em uma cópia de trabalho do seu projeto no seu computador.
@@ -46,6 +53,9 @@ Quando um tripulante prepara uma cópia de trabalho ou faz a tarefa dele, ele po
 Os computadores e celulares que você adiciona conversam com o computador onde seu imediato mora.
 Ajustes → **Dispositivos** diz como eles o encontram.
 **Pela internet** diz “Nunca. O Infinitary não abre este computador para a internet.”
+
+Quando você ativa as notificações em um navegador pareado, seu computador envia o título e as primeiras palavras de cada cartão novo ao serviço de notificações desse navegador, operado pelo Google, pela Mozilla, pela Microsoft ou pela Apple.
+Elas são criptografadas de ponta a ponta, então só esse navegador consegue lê-las: o serviço sabe que uma chegou, mas nunca o que ela diz.
 
 Um login que você digita para outro computador vai para esse computador uma vez.
 O computador onde seu imediato mora não guarda nenhuma cópia.

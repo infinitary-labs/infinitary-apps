@@ -33,6 +33,13 @@ Nichts anderes aus deinem Projekt geht mit.
 Schalte **Bilderzeugung** in den Einstellungen → **Intelligenz** aus, und nichts geht raus.
 Siehe [Bilderzeugung](/de/subscriptions-and-quota/#image-generation).
 
+## Videos, die deine Crew erstellt {#videos-your-crew-makes}
+
+Wenn ein Crewmitglied ein Video erstellt, gehen sein Prompt und das Startbild, falls es eines nennt, über dein Grok-Abo an xAI, und das Video kommt zurück.
+Nichts anderes aus deinem Projekt geht mit.
+Schalte **Videoerzeugung** in den Einstellungen → **Intelligenz** aus, und nichts geht raus.
+Siehe [Videoerzeugung](/de/subscriptions-and-quota/#video-generation).
+
 ## Deine Projekte gehen dorthin, wo sie liegen {#your-projects-go-where-they-live}
 
 Ein Crewmitglied arbeitet in einer Arbeitskopie deines Projekts auf deinem Computer.
@@ -46,6 +53,9 @@ Wenn ein Crewmitglied eine Arbeitskopie vorbereitet oder seine Aufgabe erledigt,
 Die Computer und Telefone, die du hinzufügst, sprechen mit dem Computer, auf dem dein erster Offizier lebt.
 Einstellungen → **Geräte** sagt, wie sie ihn finden.
 **Über das Internet** steht auf „Nie. Infinitary öffnet diesen Computer nicht für das Internet.“
+
+Wenn du in einem gekoppelten Browser Benachrichtigungen einschaltest, sendet dein Computer den Titel und die ersten Worte jeder neuen Karte an den Push-Dienst dieses Browsers, den Google, Mozilla, Microsoft oder Apple betreibt.
+Sie sind Ende-zu-Ende-verschlüsselt, sodass nur dieser Browser sie lesen kann: Der Dienst sieht, dass eine angekommen ist, aber nie, was darin steht.
 
 Eine Anmeldung, die du für einen anderen Computer eintippst, geht einmal an diesen Computer.
 Der Computer, auf dem dein erster Offizier lebt, behält keine Kopie.

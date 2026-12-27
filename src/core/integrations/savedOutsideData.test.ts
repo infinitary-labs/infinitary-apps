@@ -7,6 +7,7 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -1414,6 +1415,22 @@ describe("words from outside in saved conversations", () => {
       w.clock.now += 31 * DAY;
       // The pass before this one replaced the conversation's words and took the task for clean.
       w.reads.settle("task-2", w.clock.now);
+      await w.saved.sweep();
+      expect(readFileSync(file, "utf8")).toContain(`${BEFORE}\n${NOTE}\n${AFTER}`);
+    });
+
+    // INF-17255: kept working files a move set aside come back to the folder
+    // Settings lists, where the words above are deleted once past their days.
+    it("go from kept working files that came back after their task was settled without them", async () => {
+      const w = await world();
+      const file = await saveOutput(w, PLACES[3]);
+      const aside = join(w.paths.userData, "aside");
+      renameSync(w.paths.keptFilesDir, aside);
+      w.clock.now += 31 * DAY;
+      await w.saved.sweep();
+      renameSync(aside, w.paths.keptFilesDir);
+
+      w.saved.readAgain("task-2");
       await w.saved.sweep();
       expect(readFileSync(file, "utf8")).toContain(`${BEFORE}\n${NOTE}\n${AFTER}`);
     });

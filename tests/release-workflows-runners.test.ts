@@ -423,10 +423,10 @@ describe("each Mac job's kind", () => {
           ...PARALLEL_GROUPS,
           ...DESKTOP_GROUPS,
         ]);
-        // 21 of GitHub's Macs at once (INF-18909): the organization's
-        // 50 also hold an alpha's run, journey requests and contributors'.
+        // A batch shares the organization's 50 hosted Mac slots
+        // with journey requests and contributors.
         expect(Object.values(placed).filter((runner) => runner === "macos-15").length).toBe(
-          named === compute ? 21 : 22,
+          named === compute ? 22 : 23,
         );
         const { "linux-checks": linux, [PROJECT_MAC_GROUP]: projectMac, ...mac } = placed;
         expect(linux).toBe("ubuntu-24.04");
@@ -445,9 +445,9 @@ describe("each Mac job's kind", () => {
         placeCall(
           file,
           { native: "macos-15", release_split: "mini-mac-release-split" },
-          "parallel-7",
+          "parallel-8",
         ).placed,
-      ).toEqual({ "parallel-7": "macos-15" });
+      ).toEqual({ "parallel-8": "macos-15" });
     },
   );
 
@@ -883,6 +883,7 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     light_gate: [
       "journeys.yml:replace-older-request",
       "phone.yml:replace-older-request",
+      "phone.yml:replace-older-version",
       "journeys.yml:mark-the-change-proved",
       "ci.yml:cancel-journeys",
       "ci.yml:hold-for-journeys",

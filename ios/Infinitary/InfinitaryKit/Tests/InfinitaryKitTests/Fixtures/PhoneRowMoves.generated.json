@@ -4230,6 +4230,7 @@
       "name": "no effects read",
       "key": "INF-3201",
       "effects": null,
+      "questions": [],
       "ask": {
         "kind": "refused",
         "text": "INF-3201 changed. Look at it again before dropping it."
@@ -4243,6 +4244,7 @@
         "waiting": [],
         "underway": []
       },
+      "questions": [],
       "ask": {
         "kind": "ask",
         "sentence": "Drop INF-3201? It won't start, and there is no unfinished work to keep. Its record stays.",
@@ -4275,6 +4277,7 @@
           }
         ]
       },
+      "questions": [],
       "ask": {
         "kind": "ask",
         "sentence": "Drop INF-3201? It won't start, and there is no unfinished work to keep. Its record stays. INF-3202 is still waiting on this work. Dropping this task will not start it. 2 tasks are already working (INF-3204, INF-3203) and will not be stopped.",
@@ -4307,6 +4310,7 @@
         ],
         "underway": []
       },
+      "questions": [],
       "ask": {
         "kind": "ask",
         "sentence": "Drop INF-3201? It won't start, and there is no unfinished work to keep. Its record stays. 2 tasks are still waiting on this work (INF-3206, INF-3205). Dropping this task will not start them.",
@@ -4334,6 +4338,7 @@
         "waiting": [],
         "underway": []
       },
+      "questions": [],
       "ask": {
         "kind": "ask",
         "sentence": "Drop INF-3201? It won't start, and there is no unfinished work to keep. Its record stays. Its part INF-3207 stays planned.",
@@ -4365,6 +4370,7 @@
         "waiting": [],
         "underway": []
       },
+      "questions": [],
       "ask": {
         "kind": "ask",
         "sentence": "Drop INF-3201? It won't start, and there is no unfinished work to keep. Its record stays. Its part INF-3207 stays planned. Its part INF-3208 has started and keeps working.",
@@ -4377,6 +4383,97 @@
           "underway": []
         }
       }
+    },
+    {
+      "name": "a card still asking and a part still open",
+      "key": "INF-3201",
+      "effects": {
+        "parts": [
+          {
+            "key": "INF-3207",
+            "title": "Sound the channel",
+            "started": false
+          }
+        ],
+        "waiting": [],
+        "underway": []
+      },
+      "questions": [
+        {
+          "id": "card-3201",
+          "title": "Make the charts public?"
+        }
+      ],
+      "ask": {
+        "kind": "ask",
+        "sentence": "Drop INF-3201? It won't start, and there is no unfinished work to keep. Its record stays. Its card \"Make the charts public?\" still waits for your answer and goes away with it. Its part INF-3207 stays planned.",
+        "review": {
+          "parts": [
+            "INF-3207"
+          ],
+          "waiting": [],
+          "underway": []
+        }
+      }
+    },
+    {
+      "name": "two cards still asking",
+      "key": "INF-3201",
+      "effects": {
+        "parts": [],
+        "waiting": [],
+        "underway": []
+      },
+      "questions": [
+        {
+          "id": "card-3201",
+          "title": "Make the charts public?"
+        },
+        {
+          "id": "card-3209",
+          "title": "Which harbour first?"
+        }
+      ],
+      "ask": {
+        "kind": "ask",
+        "sentence": "Drop INF-3201? It won't start, and there is no unfinished work to keep. Its record stays. Its card \"Make the charts public?\" still waits for your answer and goes away with it. Its card \"Which harbour first?\" still waits for your answer and goes away with it.",
+        "review": {
+          "parts": [],
+          "waiting": [],
+          "underway": []
+        }
+      }
+    }
+  ],
+  "stops": [
+    {
+      "key": "INF-3201",
+      "questions": [],
+      "sentence": "Drop INF-3201? It ends the task and keeps a copy of its unfinished work."
+    },
+    {
+      "key": "INF-3201",
+      "questions": [
+        {
+          "id": "card-3201",
+          "title": "Make the charts public?"
+        }
+      ],
+      "sentence": "Drop INF-3201? It ends the task and keeps a copy of its unfinished work. Its card \"Make the charts public?\" still waits for your answer and goes away with it."
+    },
+    {
+      "key": "INF-3201",
+      "questions": [
+        {
+          "id": "card-3201",
+          "title": "Make the charts public?"
+        },
+        {
+          "id": "card-3209",
+          "title": "Which harbour first?"
+        }
+      ],
+      "sentence": "Drop INF-3201? It ends the task and keeps a copy of its unfinished work. Its card \"Make the charts public?\" still waits for your answer and goes away with it. Its card \"Which harbour first?\" still waits for your answer and goes away with it."
     }
   ]
 }

@@ -225,6 +225,16 @@ describe("a value after a sensitive flag", () => {
   const HIDDEN = "[redacted credential]";
 
   it.each([
+    [
+      "a flag after one with no value",
+      `srv --token --api-key ${VALUE}`,
+      `srv --token --api-key ${HIDDEN}`,
+    ],
+    [
+      "a YAML flag after one with no value",
+      `- --token\n- --api-key\n- ${VALUE}`,
+      `- --token\n- --api-key\n- ${HIDDEN}`,
+    ],
     ["a flag and a space", `srv --api-key ${VALUE} --port 80`, `srv --api-key ${HIDDEN} --port 80`],
     ["the end of the text", `srv --token ${VALUE}`, `srv --token ${HIDDEN}`],
     ["a prefixed name", `srv --mcp-client-secret ${VALUE}`, `srv --mcp-client-secret ${HIDDEN}`],

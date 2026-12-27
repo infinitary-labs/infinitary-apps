@@ -282,6 +282,8 @@
   },
   "feedSignedOff": "Člen posádky odpověď potvrdil pod vaší odpovědí",
   "feedStarted": "Spuštěno",
+  "feedStopUnasked": "Infinitary byla zastavena, aniž by o to byla požádána, například jiným programem nebo odhlášením, a znovu se spustila.",
+  "feedStopUnaskedHeld": "Infinitary byla opakovaně zastavována, aniž by o to byla požádána, například jiným programem, proto zůstala zastavená, dokud tu nebyla znovu spuštěna.",
   "feedStopped": "Zastaveno",
   "feedTagCheckFinished": {
     "plural": "count",

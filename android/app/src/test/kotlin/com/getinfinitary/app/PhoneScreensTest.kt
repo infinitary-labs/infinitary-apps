@@ -1353,7 +1353,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         fun answerReads(side: JsonElement) {
             val reads = computer.invokes.drop(handled).filter { it["channel"].text == PhoneRequest.`conversation`.raw }
             for (read in reads.drop(answered)) {
-                val reading = if (read["args"].list[0]["limit"].whole == PhoneConversation.roundsAtRest) side["strip"] else side["page"]
+                val reading = if (read["args"].list[0]["limit"].whole == PhoneConversation.roundsRead) side["strip"] else side["page"]
                 computer.frame("t" to "result", "id" to read["id"].whole, "ok" to true, "value" to reading)
             }
             answered = reads.size
@@ -1500,7 +1500,9 @@ class PhoneScreensTest : PhoneScreenFixture() {
         val task = board["tasks"].list.first {
             it["key"].text in keys(search) && it["waitingCardId"].text == null && it["parentId"].text == null
         }
-        inReach(StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task)), dark = dark)
+        val computer = StandInComputer(mapOf(PhoneRequest.`board`.raw to board, PhoneRequest.`detail`.raw to task,
+            PhoneRequest.`search`.raw to search["earlier"]!!))
+        inReach(computer, dark = dark)
         openSide("tab-tasks")
         compose.onNodeWithTag("task-${idOf(board, keys(all).first())}").assertIsDisplayed()
         picture("tasks-$look")
@@ -1508,6 +1510,14 @@ class PhoneScreensTest : PhoneScreenFixture() {
         compose.onNodeWithTag("tasks-search").performTextInput(search["query"].text!!)
         compose.onNodeWithTag("task-${task["id"].text}").assertIsDisplayed()
         picture("tasks-search-$look")
+        // INF-8383 part 2: a row found in earlier work says where the words matched.
+        // Its group comes once the computer answers, past the list's end, where a lazy list composes nothing.
+        until { computer.answer(); runCatching { compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("group-earlier")) }.isSuccess }
+        val found = search["earlier"].list.first { it["match"]["in"].text == "report" }
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-${found["id"].text}"))
+        compose.onNodeWithTag("task-match-${found["id"].text}", useUnmergedTree = true).assertIsDisplayed()
+        picture("tasks-search-earlier-$look")
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-${task["id"].text}"))
         compose.onNodeWithTag("task-${task["id"].text}").performClick()
         compose.onNodeWithTag("task-record-title").assertTextEquals(task["title"].text!!)
         picture("task-record-$look")

@@ -57,6 +57,14 @@ struct PhoneWordsTests {
         #expect(decoded[2].line == "Waiting for a computer to start it · start of wait not recorded")
     }
 
+    /// A start wait that began today keeps its date, as the desktop's line does, so the phone and the desktop read alike.
+    @Test func keepsTheDateOnAWaitThatBeganToday() throws {
+        let now = Date()
+        let wait: [String: Any] = ["line": "Wartet auf ihre Teile · seit heute", "since": now.timeIntervalSince1970 * 1000, "said": ["m": "taskQueueWaitParts"]]
+        let decoded = try JSONDecoder().decode(PhoneTask.QueueWait.self, from: JSONSerialization.data(withJSONObject: wait))
+        #expect(decoded.line == "Waiting for its parts · since \(PhoneFormats.monthDayTime(now))")
+    }
+
     /// The captain's pick of a queued row's words: a wait for a set time says when it starts and nothing else, in the
     /// phone's own language and time zone from the time the Mac sends, whatever language the Mac wrote its line in.
     @Test func wordsAStartTimeFromItsTime() throws {

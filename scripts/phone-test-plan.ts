@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import type { LimitUse } from "./near-limit.ts";
 import { PHONE_DEVICE_START_MS, PHONE_JOB_BUDGET_MS, recordedPartMs } from "./phone-deadlines.ts";
 import type { PhoneHinge } from "./phone-hinge.ts";
 
@@ -271,6 +272,14 @@ export function phoneExecutionArguments(grades: boolean, allowanceSeconds: numbe
     "-default-test-execution-time-allowance", allowance,
     "-maximum-test-execution-time-allowance", allowance,
   ])];
+}
+
+/** INF-19681: what each case that passed used of its time limit, from xcodebuild's own "Test Case" lines. XCTest rounds
+ * an allowance up to whole minutes, so a part's 371 seconds stop its test at 420. */
+export function phoneLimitUses(part: string, output: string, allowanceSeconds: number): LimitUse[] {
+  const limitMs = Math.ceil(allowanceSeconds / 60) * 60_000;
+  return [...output.matchAll(/^Test Case '-\[(\w+\.\w+ \w+)\]' passed \((\d+(?:\.\d+)?) seconds\)/gm)]
+    .map(([, test, seconds]) => ({ test: `${part}, ${test}`, usedMs: Number(seconds) * 1000, limitMs }));
 }
 
 /** INF-1541 piece 1 (the captain's choice "The test code skips Apple's animation wait and checks each target itself"):

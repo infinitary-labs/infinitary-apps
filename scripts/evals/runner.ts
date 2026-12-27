@@ -490,7 +490,9 @@ export function accountModels(
   const choose = (ref: { accountId: string; provider: string; model: string }): AccountModel => {
     const account = vault.get(ref.accountId);
     if (!account || !account.enabled || account.providerId !== ref.provider)
-      throw new Error("Account is missing, disabled, or belongs to another provider");
+      throw new Error(
+        `Account ${ref.accountId} is missing, disabled, or belongs to another provider in ${userData}; name another app data folder with --user-data DIR`,
+      );
     if (account.cutOff) throw new Error("Account has a standing cut-off; run refused");
     return {
       ...ref,

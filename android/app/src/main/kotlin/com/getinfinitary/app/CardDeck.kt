@@ -90,6 +90,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardDeckOrder
+import com.getinfinitary.kit.PhoneCardLinks
 import com.getinfinitary.kit.PhoneChrome
 import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneNewWalk
@@ -696,7 +697,7 @@ internal fun CardDeck(
         // With both, the pill outgrew the row, so the pager moved under the card and the card shrank as each choice landed,
         // and grew back four seconds later.
         val undoInPill = holding != null && chrome?.overRow == true
-        PagerPlace((showable.size > 1 || holding != null) && !pagerAside, PhoneMessages.`phoneCardsPagerPosition`(`position` = (showable.indexOfFirst { it.id == shownId } + 1).toString(), `total` = showable.size.toString()), undoInPill = undoInPill, pager = {
+        PagerPlace((showable.size > 1 || holding != null) && !pagerAside, PhoneMessages.`phoneCardsPagerPosition`(`position` = PhoneCardLinks.number(showable.indexOfFirst { it.id == shownId } + 1), `total` = PhoneCardLinks.number(showable.size)), undoInPill = undoInPill, pager = {
             Row(
                 Modifier.fillMaxHeight().widthIn(min = if (undoInPill) chrome!!.restingPager.dp else 0.dp).testTag("card-pager"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween,
@@ -707,7 +708,7 @@ internal fun CardDeck(
                     var pagerMenu by remember { mutableStateOf(false) }
                     Box {
                         Text(
-                            PhoneMessages.`phoneCardsPagerPosition`(`position` = (showable.indexOfFirst { it.id == shownId } + 1).toString(), `total` = showable.size.toString()),
+                            PhoneMessages.`phoneCardsPagerPosition`(`position` = PhoneCardLinks.number(showable.indexOfFirst { it.id == shownId } + 1), `total` = PhoneCardLinks.number(showable.size)),
                             style = PhoneFonts.mono, color = palette.secondary,
                             modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { pagerMenu = true }
                                 .wrapContentHeight().padding(horizontal = PhoneTheme.space2).testTag("card-pager-count"),

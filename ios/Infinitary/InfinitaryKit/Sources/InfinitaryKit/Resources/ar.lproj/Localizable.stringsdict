@@ -459,6 +459,30 @@
       <string>%1$ld متعارضة</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld متعارضة مع %2$@</string>
+      <key>one</key>
+      <string>%1$ld متعارض مع %2$@</string>
+      <key>two</key>
+      <string>%1$ld متعارضان مع %2$@</string>
+      <key>few</key>
+      <string>%1$ld متعارضة مع %2$@</string>
+      <key>many</key>
+      <string>%1$ld متعارضاً مع %2$@</string>
+      <key>other</key>
+      <string>%1$ld متعارضة مع %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeClashesWith</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -553,6 +577,54 @@
       <string>%1$ld قيد إعادة البناء</string>
       <key>other</key>
       <string>%1$ld قيد إعادة البناء</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRefused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld لا يمكنها الانضمام</string>
+      <key>one</key>
+      <string>%1$ld لا يمكنه الانضمام</string>
+      <key>two</key>
+      <string>%1$ld لا يمكنهما الانضمام</string>
+      <key>few</key>
+      <string>%1$ld لا يمكنها الانضمام</string>
+      <key>many</key>
+      <string>%1$ld لا يمكنه الانضمام</string>
+      <key>other</key>
+      <string>%1$ld لا يمكنها الانضمام</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeTrying</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>%1$ld تُجرَّب الآن</string>
+      <key>one</key>
+      <string>%1$ld يُجرَّب الآن</string>
+      <key>two</key>
+      <string>%1$ld يُجرَّبان الآن</string>
+      <key>few</key>
+      <string>%1$ld تُجرَّب الآن</string>
+      <key>many</key>
+      <string>%1$ld يُجرَّب الآن</string>
+      <key>other</key>
+      <string>%1$ld تُجرَّب الآن</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeUnchecked</key>

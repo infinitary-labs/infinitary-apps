@@ -383,6 +383,26 @@
       <string>%1$ld конфликтуют</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld конфликтует с %2$@</string>
+      <key>few</key>
+      <string>%1$ld конфликтуют с %2$@</string>
+      <key>many</key>
+      <string>%1$ld конфликтуют с %2$@</string>
+      <key>other</key>
+      <string>%1$ld конфликтуют с %2$@</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeClashesWith</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -461,6 +481,46 @@
       <string>%1$ld пересобираются</string>
       <key>other</key>
       <string>%1$ld пересобираются</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRefused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld не может войти</string>
+      <key>few</key>
+      <string>%1$ld не могут войти</string>
+      <key>many</key>
+      <string>%1$ld не могут войти</string>
+      <key>other</key>
+      <string>%1$ld не могут войти</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeTrying</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld пробуется сейчас</string>
+      <key>few</key>
+      <string>%1$ld пробуются сейчас</string>
+      <key>many</key>
+      <string>%1$ld пробуются сейчас</string>
+      <key>other</key>
+      <string>%1$ld пробуются сейчас</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeUnchecked</key>

@@ -39,7 +39,7 @@ A record written by another tool does not count (`docs/public-ci.md`, "The Caref
 
 Open an issue from one of its forms: a problem, an idea or a question.
 Inside the app, `/feedback` in the message box writes a problem or an idea for you, with the app's diagnostics and no personal details.
-An issue opened from a form or with `/feedback`, and a new pull request from your own copy of the project, is labeled `needs triage` until the maintainers' crew answers, usually within two working days. Each answer opens with a line saying an AI agent working for the project's maintainer wrote it; a plain answer goes out under the maintainer's standing direction or, for an issue's first answer while GitHub posts those (`docs/outside-intake.md`, "On GitHub"), once the project's scripted checks pass it, and anything unusual waits for the maintainer.
+An issue opened from a form or with `/feedback`, and a new pull request from your own copy of the project, is labeled `needs triage` until the maintainers' crew answers, usually within two working days. Each answer opens with a line saying an AI agent working for the project's maintainer wrote it; the crew sends its recommended answer under the maintainer's standing direction after checking it against the current item. Only a choice that is very unclear and costly or hard to undo goes to the maintainer. GitHub's own first-reply gate stays narrower (`docs/outside-intake.md`, "On GitHub").
 
 The answer says what happens next, with a label:
 
@@ -74,7 +74,9 @@ Each account without write access to the project may have at most 3 pull request
 
 ## Translations
 
-The maintainers' crew writes every catalog language for each change that adds or rewords English, in the app catalog and on the docs site (`docs/i18n.md`, "Translating").
+The maintainers' crew writes every catalog language for its own changes, in the app catalog and on the docs site (`docs/i18n.md`, "Translating").
+A pull request from outside that adds or rewords English carries every catalog language itself, following that same section and each language's glossary.
+The checks fail while a new message or a docs site page is behind in any of its languages; a reworded message that keeps its old translations can pass them, so the crew asks for those before it reviews the pull request.
 Native speakers are welcome to send corrections as pull requests touching only their language's lines (under `src/shared/i18n/messages/<tag>/` or `docs-site/src/content/docs/<tag>/`) and its glossary (`.claude/skills/infinitary-design/copy/glossary/<tag>.md`).
 When a correction changes a term in the glossary, update every place that uses that term in the same pull request so the wording stays consistent.
 A new language is welcome as one pull request once its issue is accepted: its catalog folder, its docs site pages and words, its phone strings and its glossary (`docs/i18n.md`, "Adding a language").

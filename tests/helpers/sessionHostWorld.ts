@@ -340,6 +340,8 @@ export async function placed(
     webSearch?: SessionHostOptions["webSearch"];
     /** The `generate_image` it runs beside a crewmate (`besideImages`). */
     images?: SessionHostOptions["images"];
+    /** The `generate_video` it runs beside a crewmate (`besideVideos`). */
+    videos?: SessionHostOptions["videos"];
     /** The runtime a binding to one of its Codex accounts gets, in place of the stub model's. */
     codex?: ModelRuntime;
     /** The runtime a binding to one of its Grok accounts gets, in place of the stub model's. */
@@ -418,6 +420,7 @@ export async function placed(
           ...(options.commands ? { commands: options.commands } : {}),
           ...(options.webSearch ? { webSearch: options.webSearch } : {}),
           ...(options.images ? { images: options.images } : {}),
+          ...(options.videos ? { videos: options.videos } : {}),
           ...(options.policy ? { policy: options.policy } : {}),
           ask,
           factories: {

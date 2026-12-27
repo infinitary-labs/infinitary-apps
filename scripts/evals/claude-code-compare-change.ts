@@ -4,13 +4,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { openModuleRunner, REPO_ROOT } from "../moduleRunner.ts";
-import { plannedSpread, type Selection, type SeatName } from "./claudeCodeCompareChange.ts";
+import { type ChangeScore, limitLines, plannedLimits, plannedSpread, type Selection, type SeatName } from "./claudeCodeCompareChange.ts";
 
 const { values } = parseArgs({
   options: {
     manifest: { type: "string" }, out: { type: "string" }, account: { type: "string" }, "user-data": { type: "string" }, before: { type: "string" },
     seats: { type: "string", default: "firstmate,infinitary" }, tasks: { type: "string" }, repeats: { type: "string", default: "1" },
-    ceiling: { type: "string" }, live: { type: "boolean", default: false }, "approved-hash": { type: "string" },
+    ceiling: { type: "string" }, earlier: { type: "string" }, live: { type: "boolean", default: false }, "approved-hash": { type: "string" },
     help: { type: "boolean", default: false },
   },
 });
@@ -22,6 +22,7 @@ const USAGE = `Run this version beside the version before it, on one computer, a
   --before COMMIT     the version before; where this branch left origin/main unless named
   --seats LIST --tasks LIST --repeats LIST    firstmate,infinitary  t01,t05  1,2
   --ceiling TOKENS    the most input each run sheet may read
+  --earlier FILE      an earlier comparison's score.json, whose repeats say how small a drop these runs can show
 CLAUDE_COMPARE_RECORDED names the recorded round, a private file kept outside the repository.
 Without --live it writes every run sheet for free and prints one hash for them all.
   --live --approved-hash HASH    runs those exact sheets from a Claude crewmate's own shell, then scores them`;
@@ -37,24 +38,15 @@ const need = (name: "manifest" | "out" | "account") => {
 };
 const list = (value: string | undefined) => value?.split(",").map((item) => item.trim()).filter(Boolean);
 
-function holdsAccount(folder: string, account: string): boolean {
-  const file = join(folder, "accounts", "registry.json");
-  if (!existsSync(file)) return false;
-  const { accounts } = JSON.parse(readFileSync(file, "utf8")) as { accounts: { id: string }[] };
-  return accounts.some(({ id }) => id === account);
-}
-
 async function main() {
   const runner = await openModuleRunner();
   try {
     const { shellScriptEnv } = await runner.import<typeof import("../../src/core/hostEnv.ts")>(join(REPO_ROOT, "src/core/hostEnv.ts"));
-    const { defaultUserDataDir } = await runner.import<typeof import("../dispatch-corpus/userData.ts")>(join(REPO_ROOT, "scripts/dispatch-corpus/userData.ts"));
+    const { accountDataFolder } = await runner.import<typeof import("../dispatch-corpus/userData.ts")>(join(REPO_ROOT, "scripts/dispatch-corpus/userData.ts"));
     const env = shellScriptEnv();
     const recorded = process.env.CLAUDE_COMPARE_RECORDED ? { CLAUDE_COMPARE_RECORDED: process.env.CLAUDE_COMPARE_RECORDED } : {};
     const account = need("account");
-    // A computer that takes another one's work keeps its accounts under `work/` (docs/helper.md).
-    const userData = values["user-data"] ?? [defaultUserDataDir(), join(defaultUserDataDir(), "work")].find((folder) => holdsAccount(folder, account));
-    if (!userData) throw new Error("This computer has no such account; name its data folder with --user-data");
+    const userData = values["user-data"] ?? accountDataFolder([account]);
     const git = (...args: string[]) => execFileSync("git", args, { cwd: REPO_ROOT, env, encoding: "utf8" }).trim();
     const out = resolve(need("out"));
     const planFile = join(out, "plan.json");
@@ -92,10 +84,11 @@ async function main() {
     }
 
     if (existsSync(planFile)) throw new Error("This folder already holds run sheets; name a new one");
-    const manifest = JSON.parse(readFileSync(resolve(need("manifest")), "utf8")) as { pairs?: unknown; root: string; cases: unknown[] };
+    const manifest = JSON.parse(readFileSync(resolve(need("manifest")), "utf8")) as { pairs?: unknown; root: string; cases: { id: string }[] };
     const before = git("rev-parse", `${values.before ?? git("merge-base", "HEAD", "origin/main")}^{commit}`);
     const after = git("rev-parse", "HEAD");
     const tasks = list(values.tasks);
+    const earlier = values.earlier ? JSON.parse(readFileSync(resolve(values.earlier), "utf8")) as Pick<ChangeScore, "parts"> : undefined;
     mkdirSync(out, { recursive: true });
     try {
       git("worktree", "add", "--quiet", "--detach", trees.before, before);
@@ -119,10 +112,17 @@ async function main() {
           sheets.push({ ...planned, hash: sheet.sheetHash });
         }
       }
-      const band = plannedSpread(list(values.seats) as SeatName[], tasks?.length ?? manifest.cases.length, list(values.repeats)?.length ?? 1);
+      const seats = list(values.seats) as SeatName[];
+      const names = tasks ?? manifest.cases.map(({ id }) => id);
+      const repeats = list(values.repeats)?.length ?? 1;
+      const band = plannedSpread(seats, names.length, repeats);
       const percent = (key: "weightedTokens" | "wallMs") => band[key] ? `${Math.round((1 - band[key].low) * 100)}%` : "an unknown share";
       if (band.weightedTokens) console.log(`With these runs an unchanged version can score ${percent("weightedTokens")} fewer tokens or ${percent("wallMs")} less time by chance; more tasks and repeats show a smaller change.`);
       else console.log("No recorded round tells how far chance can move these runs; name its file in CLAUDE_COMPARE_RECORDED.");
+      console.log(`The smallest real drop each score shows 8 times in 10, from how ${earlier ? "the earlier comparison's" : "these tasks' recorded"} runs differ (medians: the whole recorded round's):`);
+      // Three and six runs a task are the two sizes a change chooses between (docs/account-evaluation.md, "Measuring one change").
+      for (const runs of [...new Set([repeats, 3, 6])].sort((a, b) => a - b))
+        console.log([`  ${runs} ${runs === 1 ? "run" : "runs"} a task on either side${runs === repeats ? ", as planned here" : ""}`, ...limitLines(plannedLimits(seats, names, runs, earlier))].join("\n    "));
       const plan: Plan = { before, after, tree: trees.before, ceiling, sheets };
       writeFileSync(planFile, JSON.stringify(plan, null, 2));
       console.log(`${sheets.length} run sheets, up to ${ceiling * sheets.length} input tokens in all.\nApproved hash: ${hashOf(plan)}`);

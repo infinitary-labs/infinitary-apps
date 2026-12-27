@@ -51,6 +51,7 @@ import {
   type WakeBody,
   withoutFiles,
 } from "./wakes";
+import { ROUND_FAST_MS } from "./watchGate";
 import { mergesInOwnBatch } from "./workShape";
 
 /**
@@ -131,7 +132,7 @@ export class CrewWatch {
           ...(round
             ? {
                 ask: round.askRuns.bind(round),
-                held: round.runsHeld.bind(round),
+                joins: round.runsJoin.bind(round),
               }
             : {}),
           ...(options.othersRunning ? { othersRunning: options.othersRunning } : {}),
@@ -149,6 +150,7 @@ export class CrewWatch {
           ...(round
             ? {
                 ask: round.askVersions.bind(round),
+                joins: round.changeJoins.bind(round),
                 held: round.changeHeld.bind(round),
               }
             : {}),
@@ -498,6 +500,12 @@ export class CrewWatch {
       // clock a waiting client goes within a quarter minute of its time. It
       // reads the supervisor's clock, which stamped the turn's end it compares.
       repeat(IDLE_CLIENT_LOOK_MS, () => this.core.sessions.letGoIdleClients(this.core.now())),
+      // The ticker passes once a minute, and a round with room goes twice as often.
+      repeat(ROUND_FAST_MS, () =>
+        (this.core.options.step ?? unstepped)("watch-rounds", () =>
+          this.pollRounds(this.core.now()),
+        ),
+      ),
       ticker.register("in-place-folders", WATCHDOG_TICK_MS, () =>
         this.core.inPlaceWork.closeCurrentFolders(),
       ),
@@ -1326,12 +1334,30 @@ export class CrewWatch {
         this.mainCheckWake?.poll(now),
       ]),
     );
-    // The work after the reads come back is outside the pass's own step.
+    this.afterWatchReads();
+  }
+
+  /** The cards' work once a look's reads came back, for `read`'s tasks or every one. */
+  private afterWatchReads(read?: readonly string[]): void {
+    // It runs outside the look's own step, so each part is timed as its own.
     const step = this.core.options.step ?? unstepped;
-    step("settle-facts", () => this.core.cards.refreshSettleFacts());
+    step("settle-facts", () => this.core.cards.refreshSettleFacts(read));
     // A hold whose end writes nothing - a failed read, a lane that can no
-    // longer deliver - ends on the tick (INF-6241).
+    // longer deliver - ends here (INF-6241).
     step("held-recheck", () => this.core.cards.recheckHeld());
+  }
+
+  /**
+   * The standing watches' look between the minute's passes: a round whose
+   * time has come reads them (`WatchGate.joinsRound`), and nothing else is
+   * looked at.
+   */
+  async pollRounds(now: number): Promise<void> {
+    const [read] = await this.core.options.tasks.readProjection(() =>
+      Promise.all([this.checkWatch?.poll(now, "standing"), this.runWatch?.poll(now)]),
+    );
+    if (!read?.length) return;
+    this.afterWatchReads(read);
   }
 
   /**

@@ -180,13 +180,18 @@ Veja [Manuais](/pt-br/runbooks/).
 
 ## Comunidade {#community}
 
-Comunidade lista os manuais e painéis que as pessoas compartilham, e reúne os lugares onde se encontra quem usa o Infinitary.
+Comunidade tem quatro abas e abre na última que você usou, até você fechar a janela.
 
-Digite em **Buscar um manual ou painel** para buscar nas duas listas.
-Pressione um item para ler os arquivos de um manual ou ver o que um painel lê, com a licença, o repositório e **Denunciar**.
-**Adicionar** abre o mesmo cartão que um pedido ao seu imediato, e nada é adicionado até você pressionar **Adicionar** nele.
+- **Buscar** lista os manuais e painéis que as pessoas compartilham.
+  Digite em **Buscar um manual ou painel** para buscar nas duas listas.
+  Pressione um item para ler os arquivos de um manual ou ver o que um painel lê, com a licença, o repositório e **Denunciar**.
+  **Adicionar** abre o mesmo cartão que um pedido ao seu imediato, e nada é adicionado até você pressionar **Adicionar** nele.
+- **Adicionados** lista cada manual e painel que você adicionou de outro lugar, com **Remover**, e com **Atualizar** quando há uma versão mais nova na lista.
+- **Meus** lista cada manual e painel que você criou, e se cada um está compartilhado.
+  **Compartilhar**, **Compartilhar nova versão** e **Retirar** colocam um tripulante para trabalhar, e nada fica público nem é retirado antes de você pressionar o botão no cartão dele.
+- **GitHub, Discord e X** reúne os lugares onde se encontra quem usa o Infinitary.
 
-Cada botão abaixo das listas abre uma página no seu navegador.
+Cada botão dessa última aba abre uma página no seu navegador.
 
 - **Infinitary no GitHub** abre a página do projeto, onde você mesmo pode dar a estrela.
   O Infinitary nunca dá estrelas por você.

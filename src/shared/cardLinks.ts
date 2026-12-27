@@ -67,7 +67,10 @@ export const privateDetailSchema = z.strictObject({
   /** Stable across previews of the same words: the kind and a digest of the text. */
   id: z.string().min(1).max(64),
   kind: z.enum(PRIVATE_DETAIL_KINDS),
-  /** The words found; absent for a key, which the panel never shows. */
+  /**
+   * The words found; absent for a key in a known format, which the panel never shows. A key with its words was found
+   * by the name before it, such as `API_KEY=`, and may be shown.
+   */
   text: z.string().max(400).optional(),
   count: z.number().int().positive(),
   shown: z.boolean(),

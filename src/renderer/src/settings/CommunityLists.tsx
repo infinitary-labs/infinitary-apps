@@ -16,14 +16,15 @@ import { agoShown } from "@shared/recordBar";
 import { listingReportPage } from "@shared/releaseTracking";
 import { readsSaid } from "@shared/vocabulary";
 import type React from "react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { readCardsAgain } from "../app/cardsReadAgain";
-import { followPolicyChanges } from "../app/followPolicy";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
 import { Input } from "../design/core/Input";
 import { focusWithRing } from "../design/focus";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
+import { updateAdded } from "./AddedItemRow";
+import { AddressLink, openPage } from "./AddressLink";
 import { PolicyLockedValue } from "./policyLock";
 import { FileButtons } from "./RunbookFiles";
 import {
@@ -33,13 +34,14 @@ import {
   SectionLabel,
   SettingError,
 } from "./settingRows";
+import type { Community } from "./useCommunity";
 import { useFocusThroughSave } from "./useFocusThroughSave";
 import "./communityLists.css";
 
 /**
- * Settings, Community's shared runbooks and panels (docs/personal-panels.md,
- * "In Community"): the public list as the first mate's computer keeps it,
- * searched here, with each item's details and its Add. Add raises the consent
+ * Settings, Community's Find (docs/personal-panels.md, "In Community"): the
+ * public list as the first mate's computer keeps it, searched here, with each
+ * item's details and its Add. Add raises the consent
  * card asking the first mate raises, so nothing here adds anything itself.
  */
 
@@ -49,47 +51,30 @@ type Kind = Listing["kind"];
 const FIRST_ROWS = 6;
 const MORE_ROWS = 20;
 
-/** The last answer this window read, drawn while the tab opened again asks for a newer one. */
-let lastView: ListingsView | null = null;
-
-const openPage = (url: string) => void window.infinitary.app.openExternal(url).catch(() => {});
-
-export function CommunityLists() {
-  const thisMac = useShellStore((s) => s.thisMac);
-  const older = isView(thisMac) && thisMac.communityNeedsUpdateThere === true;
-  const [view, setView] = useState(lastView);
-  const [asking, setAsking] = useState(!older);
-  const [failed, setFailed] = useState(false);
+export function CommunityLists({ community }: { community: Community }) {
+  const {
+    view,
+    mine,
+    asking,
+    read,
+    listsOlder,
+    panels: addedPanels,
+    runbooks: addedBooks,
+  } = community;
   const [words, setWords] = useState("");
   const [open, setOpen] = useState<string | null>(null);
-  const newest = useRef(0);
   const find = useRef<HTMLInputElement>(null);
-
-  const read = useCallback(async (fresh: boolean) => {
-    const mine = ++newest.current;
-    setAsking(true);
-    try {
-      const next = await window.infinitary.listings.get(fresh);
-      if (mine !== newest.current) return;
-      lastView = next;
-      setView(next);
-      setFailed(false);
-    } catch {
-      if (mine === newest.current) setFailed(true);
-    } finally {
-      if (mine === newest.current) setAsking(false);
-    }
-  }, []);
-  useEffect(() => {
-    if (older) return;
-    void read(true);
-    // What is blocked follows the policy, and a link that came back asks again.
-    const stop = followPolicyChanges(() => void read(false));
-    return () => {
-      newest.current += 1;
-      stop();
-    };
-  }, [older, read]);
+  const own = new Set(
+    mine?.filter((one) => one.stands === "shared").map((one) => `${one.kind}:${one.id}`),
+  );
+  const newer = new Map(
+    [
+      ...(addedPanels.value ?? []).map((panel) => panel.added),
+      ...(addedBooks.value ?? []).flatMap((book) => book.added ?? []),
+    ].flatMap((added) =>
+      added.update === undefined || added.stopped ? [] : [[added.id, added.update]],
+    ),
+  );
 
   const asked = words.toLowerCase().split(/\s+/).filter(Boolean);
   const rows = (kind: Kind) =>
@@ -100,6 +85,11 @@ export function CommunityLists() {
   const panels = rows("panel");
   const nothing = asked.length > 0 && runbooks.length + panels.length === 0;
   const never = !view || view.readAt === null;
+  const changed = () => {
+    void read(false);
+    void addedPanels.refresh();
+    void addedBooks.refresh();
+  };
   const list = (kind: Kind, found: Listing[]) => (
     <SharedList
       kind={kind}
@@ -107,7 +97,9 @@ export function CommunityLists() {
       view={view}
       open={open}
       onOpen={setOpen}
-      onChanged={() => void read(false)}
+      own={own}
+      newer={newer}
+      onChanged={changed}
       empty={
         never
           ? asking
@@ -138,18 +130,8 @@ export function CommunityLists() {
           setWords("");
         }}
       />
-      <Notice
-        view={view}
-        failed={failed}
-        older={older && isView(thisMac) ? thisMac.name : null}
-        asking={asking}
-        onRetry={() => {
-          // The notice, and the button in it, go once the list is read.
-          if (find.current) focusWithRing(find.current);
-          void read(true);
-        }}
-      />
-      {older ? null : nothing ? (
+      <CommunityNotice community={community} leavesFocusTo={() => find.current} />
+      {listsOlder !== null ? null : nothing ? (
         <p role="status" data-community-none="" style={LINE}>
           {m.communityNoMatch({ words: words.trim() })}
         </p>
@@ -179,7 +161,7 @@ export function CommunityLists() {
   );
 }
 
-const LINE: React.CSSProperties = {
+export const LINE: React.CSSProperties = {
   margin: `${ROW_GAP} 0 0`,
   color: SETTINGS_QUIET_TEXT,
   fontSize: "var(--text-sm)",
@@ -192,24 +174,19 @@ function matches({ id, name, description, author }: Listing, words: readonly str
 }
 
 /** Why the list may not be the newest, with the way to ask again; nothing while it is. */
-function Notice({
-  view,
-  failed,
-  older,
-  asking,
-  onRetry,
+export function CommunityNotice({
+  community,
+  leavesFocusTo,
 }: {
-  view: ListingsView | null;
-  failed: boolean;
-  /** The first mate's computer's name, when its Infinitary is too old to answer. */
-  older: string | null;
-  asking: boolean;
-  onRetry: () => void;
+  community: Community;
+  /** Where focus goes from Try again: the notice, and the button in it, go once the list is read. */
+  leavesFocusTo: () => HTMLElement | null | undefined;
 }) {
-  if (older !== null)
+  const { view, failed, listsOlder, asking, read } = community;
+  if (listsOlder !== null)
     return (
       <p role="status" data-community-notice="older" style={LINE}>
-        {m.communityUpdateThere({ computer: older })}
+        {m.communityUpdateThere({ computer: listsOlder })}
       </p>
     );
   const state = failed ? "out-of-reach" : view?.state;
@@ -228,7 +205,17 @@ function Notice({
             ? m.communityOutOfReachNever()
             : m.communityOutOfReach({ ago: agoShown(readAt, Date.now()) })}
       </span>
-      <Button size="sm" variant="secondary" pending={asking} disabled={asking} onClick={onRetry}>
+      <Button
+        size="sm"
+        variant="secondary"
+        pending={asking}
+        disabled={asking}
+        onClick={() => {
+          const to = leavesFocusTo();
+          if (to) focusWithRing(to);
+          void read(true);
+        }}
+      >
         {m.communityTryAgain()}
       </Button>
     </div>
@@ -241,6 +228,8 @@ function SharedList({
   view,
   open,
   onOpen,
+  own,
+  newer,
   onChanged,
   empty,
 }: {
@@ -249,6 +238,10 @@ function SharedList({
   view: ListingsView | null;
   open: string | null;
   onOpen: (id: string | null) => void;
+  /** The person's own listings, as `kind:id`. */
+  own: ReadonlySet<string>;
+  /** The newer version listed of each added item that has one, by its id. */
+  newer: ReadonlyMap<string, string>;
   onChanged: () => void;
   /** What stands in for the rows when there are none. */
   empty: string;
@@ -287,6 +280,8 @@ function SharedList({
               listing={listing}
               added={view?.added?.includes(listing.id) === true}
               blocked={view?.blocked?.includes(listing.id) === true}
+              own={own.has(`${listing.kind}:${listing.id}`)}
+              newer={newer.get(listing.id)}
               open={open === listing.id}
               onOpen={(shown) => onOpen(shown ? listing.id : null)}
               onChanged={onChanged}
@@ -315,6 +310,8 @@ function SharedRow({
   listing,
   added,
   blocked,
+  own,
+  newer,
   open,
   onOpen,
   onChanged,
@@ -322,6 +319,8 @@ function SharedRow({
   listing: Listing;
   added: boolean;
   blocked: boolean;
+  own: boolean;
+  newer: string | undefined;
   open: boolean;
   onOpen: (open: boolean) => void;
   onChanged: () => void;
@@ -343,6 +342,18 @@ function SharedRow({
   }, []);
   const { version } = newestListed(listing);
 
+  const update = async () => {
+    setAdding(true);
+    setError(null);
+    try {
+      await updateAdded(listing.id);
+      onChanged();
+    } catch {
+      setError(m.settingsAddedUpdateFailed());
+    } finally {
+      setAdding(false);
+    }
+  };
   const add = async () => {
     setAdding(true);
     setError(null);
@@ -402,8 +413,23 @@ function SharedRow({
         </span>{" "}
         <bdi className="fm-shared-line">{listing.description}</bdi>
       </button>
-      {blocked ? (
+      {own ? (
+        <PolicyLockedValue>{m.communityMine()}</PolicyLockedValue>
+      ) : blocked ? (
         <PolicyLockedValue>{m.settingsPolicyBlocked()}</PolicyLockedValue>
+      ) : added && newer !== undefined ? (
+        <Button
+          size="sm"
+          variant="primary"
+          aria-label={m.settingsAddedUpdateNamed({ name: listing.name, version: newer })}
+          pending={adding}
+          disabled={adding}
+          off={off !== undefined}
+          note={off}
+          onClick={() => void update()}
+        >
+          {m.settingsAddedUpdate()}
+        </Button>
       ) : added ? (
         <PolicyLockedValue>{m.communityAdded()}</PolicyLockedValue>
       ) : (
@@ -536,14 +562,10 @@ function Details({
       <dd>{listing.license}</dd>
       <dt>{m.communityRepository()}</dt>
       <dd>
-        <button
-          type="button"
-          className="fm-shared-link"
-          data-shared-repository=""
-          onClick={() => openPage(listedFilesPage(listing.repository, commit, listing.folder))}
-        >
-          {listing.repository.replace("https://", "")}
-        </button>
+        <AddressLink
+          address={listing.repository}
+          url={listedFilesPage(listing.repository, commit, listing.folder)}
+        />
       </dd>
       <dt />
       <dd>

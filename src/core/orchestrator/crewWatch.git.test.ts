@@ -27,6 +27,7 @@ import {
 } from "../../../tests/helpers/crewHarness";
 import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
+import { removeOnceGitEnds } from "../../../tests/helpers/trackedGit";
 import {
   type Forge,
   type ForgeChange,
@@ -55,6 +56,9 @@ import { renderWake } from "./wakes";
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
 vi.mock("../utilityQos", async (importOriginal) =>
   (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
+vi.mock("../workspace/gitProcess", async (importOriginal) =>
+  (await import("../../../tests/helpers/trackedGit")).trackedGitProcess(importOriginal),
 );
 
 fakeCrewTimersEachTest();
@@ -1051,7 +1055,7 @@ describe("a local-only branch merged by hand (#1074)", () => {
   it("closes the task its open merge card offered once that version is in main, and not before", async () => {
     const crewmate = fakeCrewmate();
     let story: ChangePresentation | undefined;
-    const { supervisor, tasks, repos, specs } = setup(crewmate, {
+    const { supervisor, tasks, repos, specs, realWorkspace } = setup(crewmate, {
       realWorkspace: true,
       completionPresentation: async () => ({
         title: story?.title ?? "",
@@ -1139,6 +1143,9 @@ describe("a local-only branch merged by hand (#1074)", () => {
       text: `Merged in commit ${head.slice(0, 12)}`,
     });
     await supervisor.disposeAll();
-    project.dispose();
+    // The close hands the task's working copy to the warm pool, whose reset
+    // goes on in the project's git folder after the close and the quit end.
+    await realWorkspace?.poolSettled();
+    await removeOnceGitEnds(project.dir);
   });
 });

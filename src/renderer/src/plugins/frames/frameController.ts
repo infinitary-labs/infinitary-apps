@@ -1,3 +1,4 @@
+import { windowFrameMessage } from "@shared/browserFrames";
 import type { CardSection } from "@shared/cardSectionName";
 import type { CardAnswer, CardWidth } from "@shared/cards";
 import type { MoveKey } from "@shared/keyboard";
@@ -128,6 +129,8 @@ export type FrameMountSpec = FrameCaptureSpec & {
   onResize?: (height: number) => void;
   /** Beside each `onResize`: the width a card's facts take on one line, or none when they need more lines. */
   onFactsLine?: (width: number | undefined) => void;
+  /** Whether the page scrolls a list of its own, with each reading of its height. */
+  onScrollsItself?: (scrolls: boolean) => void;
   /**
    * Initialized, positive drawing at the reported viewport width, not
    * document birth. `held` when the page drew held (a card's page before it
@@ -640,7 +643,7 @@ export class FrameController {
       noteDroppedLinkMessage(data, "its frame is gone");
       return;
     }
-    const parsed = frameMessageSchema.safeParse(data);
+    const parsed = frameMessageSchema.safeParse(windowFrameMessage(data));
     if (!parsed.success) {
       // i18n-exempt: not shown (a console line, or an error for the panel's code)
       noteDroppedLinkMessage(data, "its message is not one the bridge sends");
@@ -849,6 +852,7 @@ export class FrameController {
           this.spec.onResize?.(message.height);
           this.spec.onFactsLine?.(message.line);
         }
+        this.spec.onScrollsItself?.(message.scrolls === true);
         if (
           message.initialized &&
           message.height > 0 &&

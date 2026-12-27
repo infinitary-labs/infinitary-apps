@@ -109,6 +109,15 @@ concurrency:
   group: ci-${{ github.ref }}${{ inputs.edited_rounds && format('-rounds-{0}', inputs.edited_rounds) }}
   cancel-in-progress: true
 
+# A git fetch that stops receiving data never fails on its own, so the
+# checkout's tries never start and the job ends at its time limit. git gives
+# up when its downloads average under 1000 bytes a second for 60 seconds; a
+# healthy fetch from GitHub starts its pack within a second and moves
+# megabytes a second.
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 60
+
 # The branch check's four jobs run on every pushed task branch and pull
 # request, including release notes, and on a branch built on a batch's or a
 # practice version each stops after its base step, except that the code
@@ -846,8 +855,23 @@ jobs:
           git archive HEAD scripts src tests/helpers .github/windows-tests | tar -x -C "$RUNNER_TEMP/rounds"
           ln -s "$GITHUB_WORKSPACE/node_modules" "$RUNNER_TEMP/rounds/node_modules"
           git checkout -q --force --detach "$VERSION"
+          base=$(git merge-base origin/main "$VERSION")
+          # unit-repeats.ts lists the files the version changes and reads its
+          # lockfile's patch from the base, and either downloads the older
+          # files this fetch left out, unsigned once the token is gone, which
+          # GitHub refuses at times. They come down here while it still rides.
+          for try in 1 2 3; do
+            if git diff --no-renames "$base" HEAD > /dev/null; then
+              break
+            fi
+            if [ "$try" = 3 ]; then
+              echo "::error title=Older files unread::Could not download the files that differ at $base after three tries; run this request again."
+              exit 1
+            fi
+            sleep $((try * ${ROUNDS_FETCH_PAUSE_SECONDS:-10}))
+          done
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-          echo "CHANGE_BASE=$(git merge-base origin/main "$VERSION")" >> "$GITHUB_ENV"
+          echo "CHANGE_BASE=$base" >> "$GITHUB_ENV"
       - name: Mark the version's rounds as running
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:

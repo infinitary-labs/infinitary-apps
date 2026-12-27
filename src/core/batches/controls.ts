@@ -57,8 +57,8 @@ export class BatchControls {
 
   /**
    * The captain's control of a project's batches (docs/forge.md, "Batch controls"), from the
-   * Batches panel or the first mate (`wake`). Start now forms the next batch from the whole
-   * line, whatever the gap or a pause, and the gap counts from it. Pause holds new batches
+   * Batches panel or the first mate (`wake`). Start now forms the next batch from the
+   * changes in line that fit, whatever the gap or a pause, and the gap counts from it. Pause holds new batches
    * past the gap until Resume or Start now; Resume lets the next pass form one once the gap
    * passed. These three are saved and answered at once (`ask`). Stop closes the open batch's
    * pull request at the version it names, reads it back, deletes its branch and puts its

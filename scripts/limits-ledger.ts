@@ -37,11 +37,26 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a longer command is listed as Not run, shown cut; the person moves it into a script the command names",
     ),
   },
+  "src/shared/reviewAdvice.ts": {
+    // The approved plan for Advise on review findings: up to two new options a question.
+    NEW_OPTIONS_MAX: {
+      rests: "consent",
+      way: "an advisor that sees more than two better options offers its best two; the person still writes any other answer in on the card",
+    },
+  },
   // A folder read macOS holds for a person's answer on a Mac nobody sits at may
   // never answer (docs/macos-privacy.md, "A folder the first mate asks about").
   "src/core/workspace/heldReads.ts": {
     FOLDER_READ_LIMIT_MS: physical(
       "a folder still being read is left out and named in the answer, which says macOS is most likely asking on that Mac's screen; someone answers there, on Screen Sharing or with Full Disk Access, and the first mate asks again",
+    ),
+  },
+  // Links that stay inside a project can lead to more folders than it holds,
+  // so reads that each finish may still never end (docs/delivery-rigor.md,
+  // "Why instruction first").
+  "src/core/session/insideReads.ts": {
+    INSIDE_READS_LIMIT_MS: physical(
+      "the conversation opens with what was read, the crewmate is told to read the rest itself and the task's timeline names where the reads stopped; the next open reads them again",
     ),
   },
   // Windows' process service can hang, and a run that let the work folder go
@@ -251,6 +266,20 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
       way: "a shorter start is answered as no direction, with words to read the directions for the whole d: id; the whole id always names it",
     },
   },
+  // INF-8383 part 1's text search: 16 words and 10 rows are the plan's; a search or a crewmate's start
+  // waits for the index step the record process is on.
+  "src/core/storage/taskSearchIndex.ts": {
+    TASK_SEARCH_STEP_MAX_CHARS: physical("the next step goes on where this one stopped"),
+  },
+  "src/core/storage/taskSearchParts.ts": {
+    TASK_SEARCH_PART_MAX_CHARS: physical("a by-key read serves the whole part; title and goal stay whole"),
+  },
+  "src/core/storage/taskSearchWords.ts": {
+    TASK_SEARCH_MAX_WORDS: { rests: "consent", way: "other words find more; the title and goal match reads every word" },
+  },
+  "src/core/storage/taskSelection.ts": {
+    TASK_SEARCH_MIN_ROWS: { rests: "consent", way: "next reads the later word matches" },
+  },
   // INF-10079's approved plan, part 2: a Codex crewmate's web search answers "up to ten sources".
   "src/core/pi/codexSearch.ts": {
     WEB_SEARCH_MAX_SOURCES: {
@@ -263,6 +292,16 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_REPLY_BYTES: {
       rests: "consent",
       way: "an answer past 16 MB is read as a failed request, which the crewmate reads in fixed words and may ask again",
+    },
+  },
+  "src/core/video/grokVideo.ts": {
+    MAX_REPLY_BYTES: {
+      rests: "consent",
+      way: "an answer past 256 KB, which holds only ids and states, reads as one that could not be read; the wait goes on, and the crewmate collects the video later",
+    },
+    MAX_CLIP_BYTES: {
+      rests: "consent",
+      way: "a file past 256 MB, several times the longest and finest video, is not kept; the crewmate reads that the video is still waiting under its request",
     },
   },
   // A call turn's push crosses the connection to the phone in one message; its schema bounds each text field.
@@ -556,6 +595,19 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/core/connection/journal.ts": {
     DEFAULT_JOURNAL_LIMITS: physical("the oldest pushes drop; a device behind them is told to reload"),
   },
+  // The browser door keeps its open sign-in challenges in memory; a flood of
+  // asks cannot grow them past this.
+  "src/core/connection/browserAdmission.ts": {
+    CHALLENGES_MAX: physical(
+      "the oldest open challenge drops; a browser that asked it asks again, which its page does on its next connect",
+    ),
+  },
+  // Every paired browser's key is read on each connect and kept in one file.
+  "src/core/browsers/browserPairing.ts": {
+    BROWSERS_MAX: physical(
+      "no new browser link is made, and the panel says it could not make one; the person removes a browser they no longer use from the list in Settings, Devices",
+    ),
+  },
   "src/core/connection/outbox.ts": {
     // Holds the longest order PACKAGE_ORDER_PASSWORD_MAX allows, each character written as six bytes.
     SECRET_ORDER_MAX_BYTES: physical(
@@ -649,6 +701,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     CALLS_CEILING: record(
       "past nine tenths of the limit the host names, a task's call is refused in words saying when calls return; the start of the project's checks, merges and what the captain clicks still go",
     ),
+    // The captain approved INF-18500's plan, whose pace aims no higher than the 5,000 an hour `gh` stops at
+    // (docs/forge.md, "The pace of the watches").
+    ROUND_LIMIT: record(
+      "past four fifths of it on GitHub the run and check watches read every 5 minutes; they go on until the host's own limit is spent, then from its reset, and a crewmate's own read is never held by it",
+    ),
   },
   "src/core/forge/storyMap.ts": {
     UNPACKED_MAX: physical(
@@ -726,6 +783,18 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     MAX_GIF_DEMO_SHORT_SIDE: physical("refused in words naming 1280 by 720; scale it down"),
     MAX_GIF_DEMO_BYTES: physical("refused in words naming 8 MB; shorten it or make it smaller"),
     MAX_CODES: outside("none needed: the GIF format's own bound"),
+  },
+  "src/core/helper/unaskedStop.ts": {
+    // The approved plan for unasked stops: "the third within an hour stays stopped".
+    UNASKED_STOP_LIMIT: {
+      rests: "consent",
+      way: "the first mate's run stays stopped, and its window and `infinitary status` say why; opening Infinitary or Start it here starts it, and the count starts anew",
+    },
+  },
+  "src/core/orchestrator/unaskedStopNotice.ts": {
+    NAMED_MAX: physical(
+      "the notice to the first mate says how many more turns or jobs it left out; each owner still hears of its own",
+    ),
   },
   "src/core/helper/route.ts": {
     SOCKET_PATH_MAX_BYTES: outside("refused (no-socket); the folder is made under /tmp to fit"),
@@ -810,6 +879,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   },
   "src/core/notifications.ts": {
     NOTICE_BODY_LIMIT: outside("cut at a whole word with an ellipsis; the whole card stays in the app"),
+  },
+  "src/core/browsers/webPush.ts": {
+    // RFC 8030, section 7.2: a push service need not take a body over 4,096 bytes.
+    PUSH_PLAIN_LIMIT: outside(
+      "the sender cuts the notification's body until it fits; the whole card opens on a press",
+    ),
   },
   "src/core/phonePush.ts": {
     APPLE_PAYLOAD_LIMIT: outside(
@@ -1596,6 +1671,11 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
     SSH_MESSAGE_MAX_BYTES: physical("a longer line ends the SSH session; the app's own lines stay short"),
   },
   "src/shared/taskBrowser.ts": {
+    // The approved plan for pictures on a phone caps them at ten a second.
+    TASK_BROWSER_PICTURE_GAP_MIN_MS: {
+      rests: "consent",
+      way: "a watch asking for less than 100 ms is refused as an invalid request; one that names no options gets every picture of the stream",
+    },
     TASK_BROWSER_PAGE_MIN: physical("the view's room is clamped up to it; the page lays out there"),
     TASK_BROWSER_PAGE_MAX: physical("the view's room is clamped down to it; the page lays out there"),
     TASK_BROWSER_DIALOG_TEXT_MAX: physical("the view shows a message's first 4,000 characters, and its answer field takes no more"),

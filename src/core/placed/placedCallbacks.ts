@@ -199,6 +199,14 @@ async function answerInWords(
       callbacks?.onImageUsage?.({ accountId, model, usage });
       return { ok: true };
     }
+    // The switch as it stands; a session served no video tool here hears it off.
+    case "inf:work:video-choice":
+      return callbacks?.videoChoice?.() ?? { grok: false, model: "full" };
+    case "inf:work:video-usage": {
+      const { accountId, model, usage } = request as InvokeRequest<"inf:work:video-usage">[0];
+      callbacks?.onVideoUsage?.({ accountId, model, usage });
+      return { ok: true };
+    }
     case "inf:work:check-change": {
       if (!reach.takesCheckDeclarations(placed.deviceId))
         return {

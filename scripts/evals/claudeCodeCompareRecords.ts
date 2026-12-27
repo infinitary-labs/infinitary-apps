@@ -7,9 +7,10 @@ import type { GateRequest } from "./inputGate.ts";
 import type { Sheet } from "./runner.ts";
 
 type Interval = [number, number];
+type NativeMessage = { role?: unknown; content?: unknown };
 type Frame = { type: string; at: number; request: number; callId?: string; toolName?: string };
 export type ComparisonReceipt = { messageId?: string; at?: string; summary?: true; tools?: (string | undefined)[] };
-type CaseReading = { ending: string; reason?: string; endedAtStory?: boolean; wallMs: number; frames: Frame[]; backgroundWaits?: BackgroundWait[] };
+type CaseReading = { ending: string; reason?: string; endedAtStory?: boolean; wallMs: number; frames: Frame[]; native?: NativeMessage[]; backgroundWaits?: BackgroundWait[] };
 type GateReading = { requests: GateRequest[]; trialMs: number; totals: { overBound: number; reserved: number; closedBy?: string } };
 const interrupted = new Set([
   "provider failure", "no observed model request", "signed_out", "no_headroom", "refused",
@@ -32,6 +33,32 @@ export function unionMs(intervals: Interval[]): number {
   return total;
 }
 
+const HAND_OVER = [
+  /\binfinitary-[\w-]+[^;&|\n]*\s--help\b/,
+  /\binfinitary-[^;&|\n]*\bguide\b/,
+  /\binfinitary-change-axi\s+(?:prepare|merge-card|open)\b/,
+  /\binfinitary-card-axi\s+emit\b/,
+  /\binfinitary-task-axi\s+progress\b/,
+];
+/** Whether a shell line calls an Infinitary command for help, a guide, a story or a progress note. */
+export function isHandOver(line: string): boolean {
+  // A story, a note or a file written on the line may name a command it does not call.
+  const called = line
+    .replace(/<<-?\s*(['"]?)(\w+)\1([^\n]*)\n[\s\S]*?\n\s*\2(?=\s|\)|$)/g, "$3")
+    .replace(/\\\n/g, " ")
+    .replace(/'[^']*'|"(?:\\[\s\S]|[^"\\])*"/g, "_");
+  return HAND_OVER.some((command) => command.test(called));
+}
+/** The tool calls whose shell line is a hand-over command, by id; nothing where the record keeps no messages. */
+function handOverCalls(native: NativeMessage[] | undefined): Set<string> | undefined {
+  return native && new Set(native.flatMap(({ role, content }) => role === "assistant" && Array.isArray(content)
+    ? (content as { id?: unknown; input?: { command?: unknown }; arguments?: { command?: unknown } }[]).flatMap(({ id, input, arguments: given }) => {
+        const line = (input ?? given)?.command;
+        return typeof id === "string" && typeof line === "string" && isHandOver(line) ? [id] : [];
+      })
+    : []));
+}
+
 function toolsByRequest(frames: Frame[]) {
   const starts = new Map<string, Frame>();
   const spans: { request: number; id: string; interval: Interval }[] = [];
@@ -52,6 +79,7 @@ function phase(reading: CaseReading, gate: GateReading, receipts: ComparisonRece
   const requestByMessage = new Map(requests.filter(({ messageId }) => messageId).map((request) => [request.messageId, request]));
   const knownMessages = [...new Set(receipts.flatMap(({ messageId }) => messageId ? [messageId] : []))];
   const tools = toolsByRequest(reading.frames);
+  const handOver = handOverCalls(reading.native);
   const idsByMessage = new Map<string, Set<string>>();
   for (const { messageId, tools: ids } of receipts) {
     if (!messageId || !ids?.length) continue;
@@ -82,6 +110,7 @@ function phase(reading: CaseReading, gate: GateReading, receipts: ComparisonRece
       summaries: summaries.filter((at) => start !== undefined && start <= at && at < next).length,
       commands: appCalls.filter((call) => call.request !== undefined && indexes.has(call.request))
         .map((call) => ({ name: call.name, refused: call.result !== "success" })),
+      ...(handOver ? { handOver: [...(ids ?? [])].some((id) => handOver.has(id)) ? 1 : 0 } : {}),
     };
   });
   const complete =

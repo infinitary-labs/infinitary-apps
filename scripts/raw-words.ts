@@ -721,7 +721,9 @@ export const RAW_WORDS_LEDGER: Readonly<Record<string, number>> = {
   "src/core/personal/panelLines.ts": 6,
   "src/core/personal/panelLiveBuilds.ts": 1,
   "src/core/personal/panelMounts.ts": 16,
-  "src/core/personal/personalExtensions.ts": 32,
+  "src/core/personal/personalExtensions.ts": 13,
+  // Split out of personalExtensions.ts with the words it held.
+  "src/core/personal/workspaceWatch.ts": 2,
   "src/core/personal/personalStore.ts": 15,
   "src/core/personal/safeMode.ts": 1,
   "src/core/personal/seed/tsconfigJson.ts": 1,

@@ -180,13 +180,18 @@ Voir [Procédures](/fr/runbooks/).
 
 ## Communauté {#community}
 
-Communauté liste les procédures et panneaux que les gens partagent, et réunit les lieux où se retrouvent les personnes qui utilisent Infinitary.
+Communauté a quatre onglets et s’ouvre sur le dernier utilisé, jusqu’à la fermeture de la fenêtre.
 
-Écrivez dans **Rechercher une procédure ou un panneau** pour chercher dans les deux listes.
-Appuyez sur un élément pour lire les fichiers d’une procédure ou voir ce que lit un panneau, avec sa licence, son dépôt et **Signaler**.
-**Ajouter** ouvre la même carte qu’une demande à votre second, et rien n’est ajouté tant que vous n’y avez pas appuyé sur **L’ajouter**.
+- **Rechercher** liste les procédures et panneaux que les gens partagent.
+  Écrivez dans **Rechercher une procédure ou un panneau** pour chercher dans les deux listes.
+  Appuyez sur un élément pour lire les fichiers d’une procédure ou voir ce que lit un panneau, avec sa licence, son dépôt et **Signaler**.
+  **Ajouter** ouvre la même carte qu’une demande à votre second, et rien n’est ajouté tant que vous n’y avez pas appuyé sur **L’ajouter**.
+- **Ajoutés** liste chaque procédure et panneau que vous avez ajoutés d’ailleurs, avec **Retirer**, et **Mettre à jour** quand une version plus récente est listée.
+- **De moi** liste chaque procédure et panneau que vous avez créés, et dit si chacun est partagé.
+  **Partager**, **Partager une nouvelle version** et **Retirer** lancent chacun un équipier, et rien n’est rendu public ni retiré avant que vous appuyiez sur le bouton de sa carte.
+- **GitHub, Discord et X** réunit les lieux où se retrouvent les personnes qui utilisent Infinitary.
 
-Chaque bouton sous les listes ouvre une page dans votre navigateur.
+Chaque bouton de ce dernier onglet ouvre une page dans votre navigateur.
 
 - **Infinitary sur GitHub** ouvre la page du projet, où vous pouvez ajouter l’étoile vous-même.
   Infinitary n’ajoute jamais d’étoile à votre place.

@@ -11817,7 +11817,6 @@
     <string name="validationScopeBodyHash">SHA-256 des Inhalts: %1$s</string>
     <string name="validationScopeCheck">Prüfung</string>
     <string name="validationScopeCleanup">Bereinigung</string>
-    <string name="validationScopeCost">Kosten eines Durchlaufs</string>
     <string name="validationScopeDestination">Ziel</string>
     <string name="validationScopeExactRequest">Genaue Anfrage</string>
     <string name="validationScopeLastingEffects">Bleibende Auswirkungen</string>
@@ -11828,7 +11827,6 @@
     <string name="validationScopeTriedInstead">Stattdessen versucht</string>
     <string name="validationScopeVersion">Version</string>
     <string name="validationScopeWaysToClose">Möglichkeiten zur Behebung</string>
-    <string name="validationScopeWhatUses">Verwendete Ressourcen</string>
     <string name="validationScopeWhoCanSee">Wer es sehen kann</string>
     <string name="validationScopeWhyCannotRun">Warum sie nicht ausgeführt werden kann</string>
     <string name="viewBrowserAddressUpdateThere">Aktualisiere Infinitary auf %1$s, bevor du hier eine Adresse eingibst.</string>

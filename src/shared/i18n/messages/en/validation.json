@@ -4,7 +4,6 @@
   "validationScopeBodyHash": "Body SHA-256: {digest}",
   "validationScopeCheck": "Check",
   "validationScopeCleanup": "Cleanup",
-  "validationScopeCost": "Cost of one run",
   "validationScopeDestination": "Destination",
   "validationScopeExactRequest": "Exact request",
   "validationScopeLastingEffects": "Lasting effects",
@@ -15,7 +14,6 @@
   "validationScopeTriedInstead": "Tried instead",
   "validationScopeVersion": "Version",
   "validationScopeWaysToClose": "Ways to close it",
-  "validationScopeWhatUses": "What it uses",
   "validationScopeWhoCanSee": "Who can see it",
   "validationScopeWhyCannotRun": "Why it cannot run"
 }

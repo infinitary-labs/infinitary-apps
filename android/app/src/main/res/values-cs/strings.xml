@@ -12547,7 +12547,6 @@
     <string name="validationScopeBodyHash">SHA-256 těla: %1$s</string>
     <string name="validationScopeCheck">Kontrola</string>
     <string name="validationScopeCleanup">Úklid</string>
-    <string name="validationScopeCost">Cena jednoho spuštění</string>
     <string name="validationScopeDestination">Cíl</string>
     <string name="validationScopeExactRequest">Přesný požadavek</string>
     <string name="validationScopeLastingEffects">Trvalé dopady</string>
@@ -12558,7 +12557,6 @@
     <string name="validationScopeTriedInstead">Vyzkoušené alternativy</string>
     <string name="validationScopeVersion">Verze</string>
     <string name="validationScopeWaysToClose">Možnosti řešení</string>
-    <string name="validationScopeWhatUses">Co používá</string>
     <string name="validationScopeWhoCanSee">Kdo to uvidí</string>
     <string name="validationScopeWhyCannotRun">Proč nelze spustit</string>
     <string name="viewBrowserAddressUpdateThere">Než sem zadáte adresu, aktualizujte Infinitary na počítači %1$s.</string>

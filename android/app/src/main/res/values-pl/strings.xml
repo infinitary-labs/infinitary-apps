@@ -12547,7 +12547,6 @@
     <string name="validationScopeBodyHash">SHA-256 treści: %1$s</string>
     <string name="validationScopeCheck">Sprawdzenie</string>
     <string name="validationScopeCleanup">Porządkowanie</string>
-    <string name="validationScopeCost">Koszt jednego uruchomienia</string>
     <string name="validationScopeDestination">Miejsce docelowe</string>
     <string name="validationScopeExactRequest">Dokładne żądanie</string>
     <string name="validationScopeLastingEffects">Trwałe skutki</string>
@@ -12558,7 +12557,6 @@
     <string name="validationScopeTriedInstead">Wypróbowane alternatywy</string>
     <string name="validationScopeVersion">Wersja</string>
     <string name="validationScopeWaysToClose">Sposoby rozwiązania</string>
-    <string name="validationScopeWhatUses">Co wykorzystuje</string>
     <string name="validationScopeWhoCanSee">Kto może zobaczyć</string>
     <string name="validationScopeWhyCannotRun">Dlaczego nie można uruchomić</string>
     <string name="viewBrowserAddressUpdateThere">Zaktualizuj Infinitary na komputerze %1$s, zanim wpiszesz tutaj adres.</string>

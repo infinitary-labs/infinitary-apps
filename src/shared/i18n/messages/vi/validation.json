@@ -4,7 +4,6 @@
   "validationScopeBodyHash": "SHA-256 của nội dung: {digest}",
   "validationScopeCheck": "Kiểm tra",
   "validationScopeCleanup": "Dọn dẹp",
-  "validationScopeCost": "Chi phí mỗi lần chạy",
   "validationScopeDestination": "Đích đến",
   "validationScopeExactRequest": "Yêu cầu chính xác",
   "validationScopeLastingEffects": "Ảnh hưởng còn lại",
@@ -15,7 +14,6 @@
   "validationScopeTriedInstead": "Cách đã thử thay thế",
   "validationScopeVersion": "Phiên bản",
   "validationScopeWaysToClose": "Cách khắc phục",
-  "validationScopeWhatUses": "Tài nguyên sử dụng",
   "validationScopeWhoCanSee": "Ai có thể xem",
   "validationScopeWhyCannotRun": "Lý do không thể chạy"
 }

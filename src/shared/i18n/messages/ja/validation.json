@@ -4,7 +4,6 @@
   "validationScopeBodyHash": "本文のSHA-256: {digest}",
   "validationScopeCheck": "チェック",
   "validationScopeCleanup": "後片付け",
-  "validationScopeCost": "1回の実行にかかる費用",
   "validationScopeDestination": "送信先",
   "validationScopeExactRequest": "正確なリクエスト",
   "validationScopeLastingEffects": "残る影響",
@@ -15,7 +14,6 @@
   "validationScopeTriedInstead": "代わりに試したこと",
   "validationScopeVersion": "バージョン",
   "validationScopeWaysToClose": "解消する方法",
-  "validationScopeWhatUses": "使用するもの",
   "validationScopeWhoCanSee": "閲覧できる人",
   "validationScopeWhyCannotRun": "実行できない理由"
 }

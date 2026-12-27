@@ -4,7 +4,6 @@
   "validationScopeBodyHash": "SHA-256 du corps : {digest}",
   "validationScopeCheck": "Vérification",
   "validationScopeCleanup": "Nettoyage",
-  "validationScopeCost": "Coût d’une exécution",
   "validationScopeDestination": "Destination",
   "validationScopeExactRequest": "Requête exacte",
   "validationScopeLastingEffects": "Effets durables",
@@ -15,7 +14,6 @@
   "validationScopeTriedInstead": "Solutions essayées",
   "validationScopeVersion": "Version",
   "validationScopeWaysToClose": "Moyens de le résoudre",
-  "validationScopeWhatUses": "Ressources utilisées",
   "validationScopeWhoCanSee": "Qui peut le voir",
   "validationScopeWhyCannotRun": "Pourquoi elle ne peut pas être exécutée"
 }

@@ -11452,7 +11452,6 @@
     <string name="validationScopeBodyHash">本文のSHA-256: %1$s</string>
     <string name="validationScopeCheck">チェック</string>
     <string name="validationScopeCleanup">後片付け</string>
-    <string name="validationScopeCost">1回の実行にかかる費用</string>
     <string name="validationScopeDestination">送信先</string>
     <string name="validationScopeExactRequest">正確なリクエスト</string>
     <string name="validationScopeLastingEffects">残る影響</string>
@@ -11463,7 +11462,6 @@
     <string name="validationScopeTriedInstead">代わりに試したこと</string>
     <string name="validationScopeVersion">バージョン</string>
     <string name="validationScopeWaysToClose">解消する方法</string>
-    <string name="validationScopeWhatUses">使用するもの</string>
     <string name="validationScopeWhoCanSee">閲覧できる人</string>
     <string name="validationScopeWhyCannotRun">実行できない理由</string>
     <string name="viewBrowserAddressUpdateThere">ここにアドレスを入力するには、%1$s の Infinitary をアップデートしてください。</string>

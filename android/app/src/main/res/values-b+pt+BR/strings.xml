@@ -12182,7 +12182,6 @@
     <string name="validationScopeBodyHash">SHA-256 do corpo: %1$s</string>
     <string name="validationScopeCheck">Verificação</string>
     <string name="validationScopeCleanup">Limpeza</string>
-    <string name="validationScopeCost">Custo de uma execução</string>
     <string name="validationScopeDestination">Destino</string>
     <string name="validationScopeExactRequest">Solicitação exata</string>
     <string name="validationScopeLastingEffects">Efeitos duradouros</string>
@@ -12193,7 +12192,6 @@
     <string name="validationScopeTriedInstead">Alternativas tentadas</string>
     <string name="validationScopeVersion">Versão</string>
     <string name="validationScopeWaysToClose">Formas de resolver</string>
-    <string name="validationScopeWhatUses">O que usa</string>
     <string name="validationScopeWhoCanSee">Quem pode ver</string>
     <string name="validationScopeWhyCannotRun">Por que não pode ser executada</string>
     <string name="viewBrowserAddressUpdateThere">Atualize o Infinitary em %1$s antes de digitar um endereço aqui.</string>

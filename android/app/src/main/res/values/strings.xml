@@ -11817,7 +11817,6 @@
     <string name="validationScopeBodyHash">Body SHA-256: %1$s</string>
     <string name="validationScopeCheck">Check</string>
     <string name="validationScopeCleanup">Cleanup</string>
-    <string name="validationScopeCost">Cost of one run</string>
     <string name="validationScopeDestination">Destination</string>
     <string name="validationScopeExactRequest">Exact request</string>
     <string name="validationScopeLastingEffects">Lasting effects</string>
@@ -11828,7 +11827,6 @@
     <string name="validationScopeTriedInstead">Tried instead</string>
     <string name="validationScopeVersion">Version</string>
     <string name="validationScopeWaysToClose">Ways to close it</string>
-    <string name="validationScopeWhatUses">What it uses</string>
     <string name="validationScopeWhoCanSee">Who can see it</string>
     <string name="validationScopeWhyCannotRun">Why it cannot run</string>
     <string name="viewBrowserAddressUpdateThere">Update Infinitary on %1$s before typing an address here.</string>

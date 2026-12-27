@@ -806,8 +806,8 @@ export function validationScopeRows(permission: ValidationPermission): Validatio
   if (request.kind === "check")
     return [
       { key: "check", label: m.validationScopeCheck(), value: scenario.action },
-      { key: "uses", label: m.validationScopeWhatUses(), value: scenario.resources ?? "" },
-      { key: "cost", label: m.validationScopeCost(), value: scenario.cost ?? "" },
+      { key: "uses", label: m.cardCheckListUses(), value: scenario.resources ?? "" },
+      { key: "cost", label: m.cardCheckListCost(), value: scenario.cost ?? "" },
     ];
   if (request.kind === "gap")
     return [

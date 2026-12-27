@@ -358114,41 +358114,6 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Cleanup`;
   }
-  function validationScopeCost() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `تكلفة تشغيل واحد`;
-      case "cs":
-        return `Cena jednoho spuštění`;
-      case "de":
-        return `Kosten eines Durchlaufs`;
-      case "es":
-        return `Coste de una ejecución`;
-      case "fr":
-        return `Coût d’une exécution`;
-      case "ja":
-        return `1回の実行にかかる費用`;
-      case "ko":
-        return `한 번 실행할 때의 비용`;
-      case "pl":
-        return `Koszt jednego uruchomienia`;
-      case "pt-BR":
-        return `Custo de uma execução`;
-      case "ru":
-        return `Стоимость одного запуска`;
-      case "vi":
-        return `Chi phí mỗi lần chạy`;
-      case "zh-Hans":
-        return `每次运行的费用`;
-      case "zh-Hant":
-        return `每次執行的費用`;
-      case "en-XA":
-        return `[Çöšţ öƒ öñé ŕûñ ~~~~~]`;
-      case "ar-XB":
-        return `‮Cost of one run‬`;
-    }
-    return `Cost of one run`;
-  }
   function validationScopeDestination() {
     switch (currentLanguage()) {
       case "ar":
@@ -358498,41 +358463,6 @@ var PhoneCardCatalog = (function(exports) {
         return `‮Ways to close it‬`;
     }
     return `Ways to close it`;
-  }
-  function validationScopeWhatUses() {
-    switch (currentLanguage()) {
-      case "ar":
-        return `ما يستخدمه`;
-      case "cs":
-        return `Co používá`;
-      case "de":
-        return `Verwendete Ressourcen`;
-      case "es":
-        return `Qué utiliza`;
-      case "fr":
-        return `Ressources utilisées`;
-      case "ja":
-        return `使用するもの`;
-      case "ko":
-        return `사용하는 것`;
-      case "pl":
-        return `Co wykorzystuje`;
-      case "pt-BR":
-        return `O que usa`;
-      case "ru":
-        return `Что используется`;
-      case "vi":
-        return `Tài nguyên sử dụng`;
-      case "zh-Hans":
-        return `使用的资源`;
-      case "zh-Hant":
-        return `使用的資源`;
-      case "en-XA":
-        return `[Ŵĥáţ îţ ûšéš ~~~~]`;
-      case "ar-XB":
-        return `‮What it uses‬`;
-    }
-    return `What it uses`;
   }
   function validationScopeWhoCanSee() {
     switch (currentLanguage()) {
@@ -372890,7 +372820,6 @@ var PhoneCardCatalog = (function(exports) {
     validationScopeBodyHash,
     validationScopeCheck,
     validationScopeCleanup,
-    validationScopeCost,
     validationScopeDestination,
     validationScopeExactRequest,
     validationScopeLastingEffects,
@@ -372901,7 +372830,6 @@ var PhoneCardCatalog = (function(exports) {
     validationScopeTriedInstead,
     validationScopeVersion,
     validationScopeWaysToClose,
-    validationScopeWhatUses,
     validationScopeWhoCanSee,
     validationScopeWhyCannotRun,
     viewBrowserAddressUpdateThere,
@@ -382365,7 +382293,6 @@ var PhoneCardCatalog = (function(exports) {
     "validationScopeBodyHash": ["digest"],
     "validationScopeCheck": [],
     "validationScopeCleanup": [],
-    "validationScopeCost": [],
     "validationScopeDestination": [],
     "validationScopeExactRequest": [],
     "validationScopeLastingEffects": [],
@@ -382376,7 +382303,6 @@ var PhoneCardCatalog = (function(exports) {
     "validationScopeTriedInstead": [],
     "validationScopeVersion": [],
     "validationScopeWaysToClose": [],
-    "validationScopeWhatUses": [],
     "validationScopeWhoCanSee": [],
     "validationScopeWhyCannotRun": [],
     "viewBrowserAddressUpdateThere": ["mac"],
@@ -391845,7 +391771,6 @@ var PhoneCardCatalog = (function(exports) {
     validationScopeBodyHash,
     validationScopeCheck,
     validationScopeCleanup,
-    validationScopeCost,
     validationScopeDestination,
     validationScopeExactRequest,
     validationScopeLastingEffects,
@@ -391856,7 +391781,6 @@ var PhoneCardCatalog = (function(exports) {
     validationScopeTriedInstead,
     validationScopeVersion,
     validationScopeWaysToClose,
-    validationScopeWhatUses,
     validationScopeWhoCanSee,
     validationScopeWhyCannotRun,
     viewBrowserAddressUpdateThere,

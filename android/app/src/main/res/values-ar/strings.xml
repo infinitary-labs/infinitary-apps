@@ -13277,7 +13277,6 @@
     <string name="validationScopeBodyHash">بصمة SHA-256 للنص: %1$s</string>
     <string name="validationScopeCheck">التحقق</string>
     <string name="validationScopeCleanup">التنظيف</string>
-    <string name="validationScopeCost">تكلفة تشغيل واحد</string>
     <string name="validationScopeDestination">الوجهة</string>
     <string name="validationScopeExactRequest">الطلب الدقيق</string>
     <string name="validationScopeLastingEffects">الآثار الباقية</string>
@@ -13288,7 +13287,6 @@
     <string name="validationScopeTriedInstead">البدائل المجربة</string>
     <string name="validationScopeVersion">الإصدار</string>
     <string name="validationScopeWaysToClose">طرق الحل</string>
-    <string name="validationScopeWhatUses">ما يستخدمه</string>
     <string name="validationScopeWhoCanSee">من يمكنه رؤيته</string>
     <string name="validationScopeWhyCannotRun">سبب تعذر تشغيله</string>
     <string name="viewBrowserAddressUpdateThere">حدّث Infinitary على %1$s قبل كتابة عنوان هنا.</string>

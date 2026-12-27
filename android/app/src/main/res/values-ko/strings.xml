@@ -11452,7 +11452,6 @@
     <string name="validationScopeBodyHash">본문 SHA-256: %1$s</string>
     <string name="validationScopeCheck">검사</string>
     <string name="validationScopeCleanup">정리</string>
-    <string name="validationScopeCost">한 번 실행할 때의 비용</string>
     <string name="validationScopeDestination">대상</string>
     <string name="validationScopeExactRequest">정확한 요청</string>
     <string name="validationScopeLastingEffects">남는 영향</string>
@@ -11463,7 +11462,6 @@
     <string name="validationScopeTriedInstead">대신 시도한 방법</string>
     <string name="validationScopeVersion">버전</string>
     <string name="validationScopeWaysToClose">해결 방법</string>
-    <string name="validationScopeWhatUses">사용하는 것</string>
     <string name="validationScopeWhoCanSee">볼 수 있는 사람</string>
     <string name="validationScopeWhyCannotRun">실행할 수 없는 이유</string>
     <string name="viewBrowserAddressUpdateThere">여기에 주소를 입력하려면 %1$s의 Infinitary를 업데이트하세요.</string>

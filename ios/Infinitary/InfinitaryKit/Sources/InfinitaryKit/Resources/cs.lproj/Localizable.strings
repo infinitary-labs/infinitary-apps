@@ -10354,7 +10354,6 @@
 "validationScopeBodyHash" = "SHA-256 těla: %1$@";
 "validationScopeCheck" = "Kontrola";
 "validationScopeCleanup" = "Úklid";
-"validationScopeCost" = "Cena jednoho spuštění";
 "validationScopeDestination" = "Cíl";
 "validationScopeExactRequest" = "Přesný požadavek";
 "validationScopeLastingEffects" = "Trvalé dopady";
@@ -10365,7 +10364,6 @@
 "validationScopeTriedInstead" = "Vyzkoušené alternativy";
 "validationScopeVersion" = "Verze";
 "validationScopeWaysToClose" = "Možnosti řešení";
-"validationScopeWhatUses" = "Co používá";
 "validationScopeWhoCanSee" = "Kdo to uvidí";
 "validationScopeWhyCannotRun" = "Proč nelze spustit";
 "viewBrowserAddressUpdateThere" = "Než sem zadáte adresu, aktualizujte Infinitary na počítači %1$@.";

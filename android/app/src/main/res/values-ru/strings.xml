@@ -12547,7 +12547,6 @@
     <string name="validationScopeBodyHash">SHA-256 тела: %1$s</string>
     <string name="validationScopeCheck">Проверка</string>
     <string name="validationScopeCleanup">Очистка</string>
-    <string name="validationScopeCost">Стоимость одного запуска</string>
     <string name="validationScopeDestination">Назначение</string>
     <string name="validationScopeExactRequest">Точный запрос</string>
     <string name="validationScopeLastingEffects">Сохраняющиеся последствия</string>
@@ -12558,7 +12557,6 @@
     <string name="validationScopeTriedInstead">Что пробовали вместо этого</string>
     <string name="validationScopeVersion">Версия</string>
     <string name="validationScopeWaysToClose">Способы устранения</string>
-    <string name="validationScopeWhatUses">Что используется</string>
     <string name="validationScopeWhoCanSee">Кто может видеть</string>
     <string name="validationScopeWhyCannotRun">Почему нельзя запустить</string>
     <string name="viewBrowserAddressUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы вводить адрес здесь.</string>

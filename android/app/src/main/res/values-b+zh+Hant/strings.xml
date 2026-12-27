@@ -11452,7 +11452,6 @@
     <string name="validationScopeBodyHash">本文 SHA-256：%1$s</string>
     <string name="validationScopeCheck">檢查</string>
     <string name="validationScopeCleanup">清理</string>
-    <string name="validationScopeCost">每次執行的費用</string>
     <string name="validationScopeDestination">目標位置</string>
     <string name="validationScopeExactRequest">確切請求</string>
     <string name="validationScopeLastingEffects">持續影響</string>
@@ -11463,7 +11462,6 @@
     <string name="validationScopeTriedInstead">嘗試過的替代方法</string>
     <string name="validationScopeVersion">版本</string>
     <string name="validationScopeWaysToClose">解決方法</string>
-    <string name="validationScopeWhatUses">使用的資源</string>
     <string name="validationScopeWhoCanSee">可見人員</string>
     <string name="validationScopeWhyCannotRun">無法執行的原因</string>
     <string name="viewBrowserAddressUpdateThere">請先更新 %1$s 上的 Infinitary，才能在這裡輸入位址。</string>

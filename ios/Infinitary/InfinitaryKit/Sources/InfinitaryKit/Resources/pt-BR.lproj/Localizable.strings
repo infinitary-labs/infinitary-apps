@@ -10354,7 +10354,6 @@
 "validationScopeBodyHash" = "SHA-256 do corpo: %1$@";
 "validationScopeCheck" = "Verificação";
 "validationScopeCleanup" = "Limpeza";
-"validationScopeCost" = "Custo de uma execução";
 "validationScopeDestination" = "Destino";
 "validationScopeExactRequest" = "Solicitação exata";
 "validationScopeLastingEffects" = "Efeitos duradouros";
@@ -10365,7 +10364,6 @@
 "validationScopeTriedInstead" = "Alternativas tentadas";
 "validationScopeVersion" = "Versão";
 "validationScopeWaysToClose" = "Formas de resolver";
-"validationScopeWhatUses" = "O que usa";
 "validationScopeWhoCanSee" = "Quem pode ver";
 "validationScopeWhyCannotRun" = "Por que não pode ser executada";
 "viewBrowserAddressUpdateThere" = "Atualize o Infinitary em %1$@ antes de digitar um endereço aqui.";

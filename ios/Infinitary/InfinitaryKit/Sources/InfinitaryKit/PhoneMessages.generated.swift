@@ -10724,7 +10724,6 @@ public enum PhoneMessages {
     public static func `validationScopeBodyHash`(`digest`: String) -> String { PhoneWords.format("validationScopeBodyHash", [`digest`]) }
     public static func `validationScopeCheck`() -> String { PhoneWords.format("validationScopeCheck", []) }
     public static func `validationScopeCleanup`() -> String { PhoneWords.format("validationScopeCleanup", []) }
-    public static func `validationScopeCost`() -> String { PhoneWords.format("validationScopeCost", []) }
     public static func `validationScopeDestination`() -> String { PhoneWords.format("validationScopeDestination", []) }
     public static func `validationScopeExactRequest`() -> String { PhoneWords.format("validationScopeExactRequest", []) }
     public static func `validationScopeLastingEffects`() -> String { PhoneWords.format("validationScopeLastingEffects", []) }
@@ -10735,7 +10734,6 @@ public enum PhoneMessages {
     public static func `validationScopeTriedInstead`() -> String { PhoneWords.format("validationScopeTriedInstead", []) }
     public static func `validationScopeVersion`() -> String { PhoneWords.format("validationScopeVersion", []) }
     public static func `validationScopeWaysToClose`() -> String { PhoneWords.format("validationScopeWaysToClose", []) }
-    public static func `validationScopeWhatUses`() -> String { PhoneWords.format("validationScopeWhatUses", []) }
     public static func `validationScopeWhoCanSee`() -> String { PhoneWords.format("validationScopeWhoCanSee", []) }
     public static func `validationScopeWhyCannotRun`() -> String { PhoneWords.format("validationScopeWhyCannotRun", []) }
     public static func `viewBrowserAddressUpdateThere`(`mac`: String) -> String { PhoneWords.format("viewBrowserAddressUpdateThere", [`mac`]) }
@@ -21600,7 +21598,6 @@ extension PhoneWords {
         "validationScopeBodyHash": ["digest"],
         "validationScopeCheck": [],
         "validationScopeCleanup": [],
-        "validationScopeCost": [],
         "validationScopeDestination": [],
         "validationScopeExactRequest": [],
         "validationScopeLastingEffects": [],
@@ -21611,7 +21608,6 @@ extension PhoneWords {
         "validationScopeTriedInstead": [],
         "validationScopeVersion": [],
         "validationScopeWaysToClose": [],
-        "validationScopeWhatUses": [],
         "validationScopeWhoCanSee": [],
         "validationScopeWhyCannotRun": [],
         "viewBrowserAddressUpdateThere": ["mac"],

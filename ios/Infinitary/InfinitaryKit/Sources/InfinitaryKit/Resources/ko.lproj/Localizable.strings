@@ -10356,7 +10356,6 @@
 "validationScopeBodyHash" = "본문 SHA-256: %1$@";
 "validationScopeCheck" = "검사";
 "validationScopeCleanup" = "정리";
-"validationScopeCost" = "한 번 실행할 때의 비용";
 "validationScopeDestination" = "대상";
 "validationScopeExactRequest" = "정확한 요청";
 "validationScopeLastingEffects" = "남는 영향";
@@ -10367,7 +10366,6 @@
 "validationScopeTriedInstead" = "대신 시도한 방법";
 "validationScopeVersion" = "버전";
 "validationScopeWaysToClose" = "해결 방법";
-"validationScopeWhatUses" = "사용하는 것";
 "validationScopeWhoCanSee" = "볼 수 있는 사람";
 "validationScopeWhyCannotRun" = "실행할 수 없는 이유";
 "viewBrowserAddressUpdateThere" = "여기에 주소를 입력하려면 %1$@의 Infinitary를 업데이트하세요.";

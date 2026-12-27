@@ -10354,7 +10354,6 @@
 "validationScopeBodyHash" = "بصمة SHA-256 للنص: %1$@";
 "validationScopeCheck" = "التحقق";
 "validationScopeCleanup" = "التنظيف";
-"validationScopeCost" = "تكلفة تشغيل واحد";
 "validationScopeDestination" = "الوجهة";
 "validationScopeExactRequest" = "الطلب الدقيق";
 "validationScopeLastingEffects" = "الآثار الباقية";
@@ -10365,7 +10364,6 @@
 "validationScopeTriedInstead" = "البدائل المجربة";
 "validationScopeVersion" = "الإصدار";
 "validationScopeWaysToClose" = "طرق الحل";
-"validationScopeWhatUses" = "ما يستخدمه";
 "validationScopeWhoCanSee" = "من يمكنه رؤيته";
 "validationScopeWhyCannotRun" = "سبب تعذر تشغيله";
 "viewBrowserAddressUpdateThere" = "حدّث Infinitary على %1$@ قبل كتابة عنوان هنا.";

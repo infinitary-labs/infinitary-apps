@@ -10718,7 +10718,6 @@ validationScopeAction
 validationScopeBodyHash	digest	
 validationScopeCheck		
 validationScopeCleanup		
-validationScopeCost		
 validationScopeDestination		
 validationScopeExactRequest		
 validationScopeLastingEffects		
@@ -10729,7 +10728,6 @@ validationScopeScenario
 validationScopeTriedInstead		
 validationScopeVersion		
 validationScopeWaysToClose		
-validationScopeWhatUses		
 validationScopeWhoCanSee		
 validationScopeWhyCannotRun		
 viewBrowserAddressUpdateThere	mac	

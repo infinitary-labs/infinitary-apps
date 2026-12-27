@@ -128542,37 +128542,37 @@ var PhoneCardCatalog = (function(exports) {
   function panelReadsClosedTasks() {
     switch (currentLanguage()) {
       case "ar":
-        return `مهامك المغلقة، بالبحث عن رمز أو عنوان`;
+        return `مهامك المغلقة، بالبحث عن كلمات فيها، مع الكلمات المطابقة`;
       case "cs":
-        return `vaše uzavřené úkoly, hledané podle zkratky nebo názvu`;
+        return `vaše uzavřené úkoly, hledané podle slov v nich, a slova, která se shodovala`;
       case "de":
-        return `deine geschlossenen Aufgaben, gesucht nach Kürzel oder Titel`;
+        return `deine geschlossenen Aufgaben, gesucht nach Wörtern darin, mit den gefundenen Wörtern`;
       case "es":
-        return `tus tareas cerradas, buscadas por clave o título`;
+        return `tus tareas cerradas, buscadas por las palabras que contienen, con las palabras encontradas`;
       case "fr":
-        return `vos tâches fermées, recherchées par clé ou titre`;
+        return `vos tâches fermées, recherchées par les mots qu’elles contiennent, avec les mots trouvés`;
       case "ja":
-        return `キーやタイトルで検索した、終了したタスク`;
+        return `タスク内の言葉で検索した、終了したタスクと、一致した言葉`;
       case "ko":
-        return `키나 제목으로 찾은 종료된 작업`;
+        return `안에 있는 단어로 찾은 종료된 작업과 일치한 단어`;
       case "pl":
-        return `twoje zamknięte zadania, wyszukiwane po numerze lub tytule`;
+        return `twoje zamknięte zadania, wyszukiwane po słowach w nich, i pasujące słowa`;
       case "pt-BR":
-        return `suas tarefas encerradas, buscadas por chave ou título`;
+        return `suas tarefas encerradas, buscadas pelas palavras que contêm, com as palavras encontradas`;
       case "ru":
-        return `ваши закрытые задачи, найденные по номеру или названию`;
+        return `ваши закрытые задачи, найденные по словам в них, и совпавшие слова`;
       case "vi":
-        return `các tác vụ đã đóng của bạn, tìm theo mã hoặc tiêu đề`;
+        return `các tác vụ đã đóng của bạn, tìm theo từ có trong đó, kèm những từ khớp`;
       case "zh-Hans":
-        return `你已关闭的任务，按编号或标题查找`;
+        return `你已关闭的任务，按其中的字词查找，并附上匹配的字词`;
       case "zh-Hant":
-        return `你已關閉的任務，依編號或標題尋找`;
+        return `你已關閉的任務，依其中的字詞尋找，並附上相符的字詞`;
       case "en-XA":
-        return `[ýöûŕ çļöšéð ţášķš, ƒöûñð ƀý á ķéý öŕ ţîţļé ~~~~~~~~~~~~~~]`;
+        return `[ýöûŕ çļöšéð ţášķš, ƒöûñð ƀý ŵöŕðš îñ ţĥéɱ, ŵîţĥ ţĥé ŵöŕðš ţĥáţ ɱáţçĥéð ~~~~~~~~~~~~~~~~~~~~~~~~]`;
       case "ar-XB":
-        return `‮your closed tasks, found by a key or title‬`;
+        return `‮your closed tasks, found by words in them, with the words that matched‬`;
     }
-    return `your closed tasks, found by a key or title`;
+    return `your closed tasks, found by words in them, with the words that matched`;
   }
   function panelReadsDirectionHistory() {
     switch (currentLanguage()) {
@@ -332858,6 +332858,216 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Markers taken off this task: ${markers}.`;
   }
+  function taskMatchAnswer() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في إجابتك`;
+      case "cs":
+        return `Ve vaší odpovědi`;
+      case "de":
+        return `In deiner Antwort`;
+      case "es":
+        return `En tu respuesta`;
+      case "fr":
+        return `Dans votre réponse`;
+      case "ja":
+        return `あなたの回答`;
+      case "ko":
+        return `내 답변`;
+      case "pl":
+        return `W Twojej odpowiedzi`;
+      case "pt-BR":
+        return `Na sua resposta`;
+      case "ru":
+        return `В вашем ответе`;
+      case "vi":
+        return `Trong câu trả lời của bạn`;
+      case "zh-Hans":
+        return `在你的回答中`;
+      case "zh-Hant":
+        return `在你的回答中`;
+      case "en-XA":
+        return `[Îñ ýöûŕ áñšŵéŕ ~~~~~]`;
+      case "ar-XB":
+        return `‮In your answer‬`;
+    }
+    return `In your answer`;
+  }
+  function taskMatchCard() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في بطاقة`;
+      case "cs":
+        return `Na kartě`;
+      case "de":
+        return `In einer Karte`;
+      case "es":
+        return `En una tarjeta`;
+      case "fr":
+        return `Dans une carte`;
+      case "ja":
+        return `カード`;
+      case "ko":
+        return `카드`;
+      case "pl":
+        return `Na karcie`;
+      case "pt-BR":
+        return `Em um cartão`;
+      case "ru":
+        return `В карточке`;
+      case "vi":
+        return `Trong một thẻ`;
+      case "zh-Hans":
+        return `在卡片中`;
+      case "zh-Hant":
+        return `在卡片中`;
+      case "en-XA":
+        return `[Îñ á çáŕð ~~~]`;
+      case "ar-XB":
+        return `‮In a card‬`;
+    }
+    return `In a card`;
+  }
+  function taskMatchGoal() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في هدفها`;
+      case "cs":
+        return `V cíli úkolu`;
+      case "de":
+        return `Im Ziel`;
+      case "es":
+        return `En su objetivo`;
+      case "fr":
+        return `Dans son objectif`;
+      case "ja":
+        return `目標`;
+      case "ko":
+        return `목표`;
+      case "pl":
+        return `W celu zadania`;
+      case "pt-BR":
+        return `No objetivo`;
+      case "ru":
+        return `В цели задачи`;
+      case "vi":
+        return `Trong mục tiêu`;
+      case "zh-Hans":
+        return `在目标中`;
+      case "zh-Hant":
+        return `在目標中`;
+      case "en-XA":
+        return `[Îñ îţš ĝöáļ ~~~~]`;
+      case "ar-XB":
+        return `‮In its goal‬`;
+    }
+    return `In its goal`;
+  }
+  function taskMatchMessage() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في رسالتك`;
+      case "cs":
+        return `Ve vaší zprávě`;
+      case "de":
+        return `In deiner Nachricht`;
+      case "es":
+        return `En tu mensaje`;
+      case "fr":
+        return `Dans votre message`;
+      case "ja":
+        return `あなたのメッセージ`;
+      case "ko":
+        return `내 메시지`;
+      case "pl":
+        return `W Twojej wiadomości`;
+      case "pt-BR":
+        return `Na sua mensagem`;
+      case "ru":
+        return `В вашем сообщении`;
+      case "vi":
+        return `Trong tin nhắn của bạn`;
+      case "zh-Hans":
+        return `在你的消息中`;
+      case "zh-Hant":
+        return `在你的訊息中`;
+      case "en-XA":
+        return `[Îñ ýöûŕ ɱéššáĝé ~~~~~]`;
+      case "ar-XB":
+        return `‮In your message‬`;
+    }
+    return `In your message`;
+  }
+  function taskMatchReply() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في رد`;
+      case "cs":
+        return `V odpovědi ve vlákně`;
+      case "de":
+        return `In einer Antwort im Verlauf`;
+      case "es":
+        return `En una respuesta del hilo`;
+      case "fr":
+        return `Dans une réponse du fil`;
+      case "ja":
+        return `返信`;
+      case "ko":
+        return `답장`;
+      case "pl":
+        return `W odpowiedzi w wątku`;
+      case "pt-BR":
+        return `Em uma resposta da conversa`;
+      case "ru":
+        return `В переписке`;
+      case "vi":
+        return `Trong một lời đáp`;
+      case "zh-Hans":
+        return `在讨论中`;
+      case "zh-Hant":
+        return `在討論串中`;
+      case "en-XA":
+        return `[Îñ á ŕéþļý ~~~~]`;
+      case "ar-XB":
+        return `‮In a reply‬`;
+    }
+    return `In a reply`;
+  }
+  function taskMatchReport() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `في تقرير`;
+      case "cs":
+        return `V hlášení`;
+      case "de":
+        return `In einem Bericht`;
+      case "es":
+        return `En un informe`;
+      case "fr":
+        return `Dans un rapport`;
+      case "ja":
+        return `報告`;
+      case "ko":
+        return `보고`;
+      case "pl":
+        return `W raporcie`;
+      case "pt-BR":
+        return `Em um relatório`;
+      case "ru":
+        return `В отчёте`;
+      case "vi":
+        return `Trong một báo cáo`;
+      case "zh-Hans":
+        return `在汇报中`;
+      case "zh-Hant":
+        return `在回報中`;
+      case "en-XA":
+        return `[Îñ á ŕéþöŕţ ~~~~]`;
+      case "ar-XB":
+        return `‮In a report‬`;
+    }
+    return `In a report`;
+  }
   function taskMoveCrashHeld() {
     switch (currentLanguage()) {
       case "ar":
@@ -365688,6 +365898,12 @@ var PhoneCardCatalog = (function(exports) {
     taskLeftoversOthers,
     taskMarkersAdded,
     taskMarkersRemoved,
+    taskMatchAnswer,
+    taskMatchCard,
+    taskMatchGoal,
+    taskMatchMessage,
+    taskMatchReply,
+    taskMatchReport,
     taskMoveCrashHeld,
     taskMoveWithFirstmate,
     taskNextMoveCrewStopped,
@@ -374978,6 +375194,12 @@ var PhoneCardCatalog = (function(exports) {
     "taskLeftoversOthers": ["count", "size"],
     "taskMarkersAdded": ["markers"],
     "taskMarkersRemoved": ["markers"],
+    "taskMatchAnswer": [],
+    "taskMatchCard": [],
+    "taskMatchGoal": [],
+    "taskMatchMessage": [],
+    "taskMatchReply": [],
+    "taskMatchReport": [],
     "taskMoveCrashHeld": [],
     "taskMoveWithFirstmate": [],
     "taskNextMoveCrewStopped": ["ago", "until", "why"],
@@ -384273,6 +384495,12 @@ var PhoneCardCatalog = (function(exports) {
     taskLeftoversOthers,
     taskMarkersAdded,
     taskMarkersRemoved,
+    taskMatchAnswer,
+    taskMatchCard,
+    taskMatchGoal,
+    taskMatchMessage,
+    taskMatchReply,
+    taskMatchReport,
     taskMoveCrashHeld,
     taskMoveWithFirstmate,
     taskNextMoveCrewStopped,

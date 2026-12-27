@@ -4351,7 +4351,7 @@
     <string name="nowPanelBoardDragStarted">Перетащите в столбец. Каждый подскажет, что произойдёт.</string>
     <string name="nowPanelBoardDropAsks">«Снять задачу» спросит один раз. «Отменить» ничего не записывает.</string>
     <string name="nowPanelBoardDropChanged">Задача %1$s изменилась. Посмотрите на неё ещё раз, прежде чем снимать.</string>
-    <string name="nowPanelBoardEarlierCapped">Поиск показывает только самые новые совпадения. Введите номер или название подробнее, чтобы сузить их.</string>
+    <string name="nowPanelBoardEarlierCapped">Поиск показывает только первые совпадения. Введите ещё одно слово, чтобы сузить их.</string>
     <string name="nowPanelBoardEarlierReading">Поиск более ранних задач…</string>
     <string name="nowPanelBoardEarlierUnavailable">Более ранние результаты сейчас недоступны. В «Готово · 7 д» по-прежнему есть задачи этой недели.</string>
     <string name="nowPanelBoardEmptyAsks">Ни у одного вашего сообщения нет работы на доске</string>
@@ -4671,7 +4671,7 @@
     <string name="panelReadsActivity">ленту активности</string>
     <string name="panelReadsAllowance">лимиты ваших тарифов</string>
     <string name="panelReadsAutomations">ваши автоматизации и время их запуска</string>
-    <string name="panelReadsClosedTasks">ваши закрытые задачи, найденные по номеру или названию</string>
+    <string name="panelReadsClosedTasks">ваши закрытые задачи, найденные по словам в них, и совпавшие слова</string>
     <string name="panelReadsDirectionHistory">постоянное указание и историю его правок</string>
     <string name="panelReadsDirections">ваши постоянные указания</string>
     <string name="panelReadsKeptJobs">процессы, которые продолжают работать после закрытия задачи</string>
@@ -11792,6 +11792,12 @@
     </plurals>
     <string name="taskMarkersAdded">К этой задаче добавлены маркеры: %1$s.</string>
     <string name="taskMarkersRemoved">С этой задачи сняты маркеры: %1$s.</string>
+    <string name="taskMatchAnswer">В вашем ответе</string>
+    <string name="taskMatchCard">В карточке</string>
+    <string name="taskMatchGoal">В цели задачи</string>
+    <string name="taskMatchMessage">В вашем сообщении</string>
+    <string name="taskMatchReply">В переписке</string>
+    <string name="taskMatchReport">В отчёте</string>
     <string name="taskMoveCrashHeld">Приложение дважды неожиданно остановилось во время её хода, поэтому ваш старпом решает, как она продолжится.</string>
     <string name="taskMoveWithFirstmate">Задача у вашего старпома.</string>
     <string name="taskNextMoveCrewStopped">Член экипажа остановил её %1$s назад и перенёс в бэклог: %3$s. Она ждёт, пока %2$s, и ничего не вернётся на ревью, пока её не запустят.</string>

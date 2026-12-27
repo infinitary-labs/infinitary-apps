@@ -4615,7 +4615,7 @@
     <string name="nowPanelBoardDragStarted">اسحب إلى عمود. يوضح كل عمود ما سيفعله الإفلات.</string>
     <string name="nowPanelBoardDropAsks">يسأل «إسقاط المهمة» مرة واحدة. الإلغاء لا يكتب شيئًا.</string>
     <string name="nowPanelBoardDropChanged">تغيّرت %1$s. انظر إليها مجددًا قبل إفلاتها.</string>
-    <string name="nowPanelBoardEarlierCapped">يتوقف البحث عند أحدث نتائجه. اكتب المزيد من معرّف أو عنوان لتضييقها.</string>
+    <string name="nowPanelBoardEarlierCapped">يتوقف البحث عند أولى نتائجه. اكتب كلمة أخرى لتضييقها.</string>
     <string name="nowPanelBoardEarlierReading">جارٍ البحث عن مهام أقدم…</string>
     <string name="nowPanelBoardEarlierUnavailable">النتائج الأقدم غير متاحة الآن. لا تزال «تمّت · 7 أيام» تعرض مهام هذا الأسبوع.</string>
     <string name="nowPanelBoardEmptyAsks">لا توجد لأيٍّ من رسائلك مهام على اللوحة</string>
@@ -4959,7 +4959,7 @@
     <string name="panelReadsActivity">سجل النشاط</string>
     <string name="panelReadsAllowance">رصيد باقاتك</string>
     <string name="panelReadsAutomations">أتمتاتك وأوقات تشغيلها</string>
-    <string name="panelReadsClosedTasks">مهامك المغلقة، بالبحث عن رمز أو عنوان</string>
+    <string name="panelReadsClosedTasks">مهامك المغلقة، بالبحث عن كلمات فيها، مع الكلمات المطابقة</string>
     <string name="panelReadsDirectionHistory">توجيه دائم وسجل تعديلاته</string>
     <string name="panelReadsDirections">توجيهاتك الدائمة</string>
     <string name="panelReadsKeptJobs">الأعمال التي أُبقيت قيد التشغيل بعد إغلاق مهمتها</string>
@@ -12486,6 +12486,12 @@
     </plurals>
     <string name="taskMarkersAdded">أُضيفت علامات إلى هذه المهمة: %1$s.</string>
     <string name="taskMarkersRemoved">أُزيلت علامات عن هذه المهمة: %1$s.</string>
+    <string name="taskMatchAnswer">في إجابتك</string>
+    <string name="taskMatchCard">في بطاقة</string>
+    <string name="taskMatchGoal">في هدفها</string>
+    <string name="taskMatchMessage">في رسالتك</string>
+    <string name="taskMatchReply">في رد</string>
+    <string name="taskMatchReport">في تقرير</string>
     <string name="taskMoveCrashHeld">توقّف التطبيق فجأة مرتين أثناء دورها، لذا يختار نائب القبطان كيف تستمر.</string>
     <string name="taskMoveWithFirstmate">إنها مع نائب القبطان.</string>
     <string name="taskNextMoveCrewStopped">أوقفها فرد الطاقم قبل %1$s ونقلها إلى المهام المؤجلة: %3$s. تنتظر: %2$s، ولا يعود شيء إلى المراجعة حتى تبدأ.</string>

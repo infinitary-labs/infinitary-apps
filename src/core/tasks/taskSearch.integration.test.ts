@@ -695,6 +695,31 @@ describe("the tasks tool's word search (INF-8383 part 1)", () => {
     }
   });
 
+  // INF-8383's approved plan, part 2: the window's search reads the same index.
+  it("takes in a finished task's queued report before the window's search reads, and never lists a live one", async () => {
+    const w = world();
+    const index = w.tasks.searchIndex;
+    if (!index) throw new Error("the record has no word index");
+    const search = (text: string) =>
+      w.reader.closed({ text, recentFrom: Number.MAX_SAFE_INTEGER, limit: 50 });
+    try {
+      for (const id of ["quay", "bar"])
+        seedTask(w.tasks, { id, title: `Survey the ${id}`, status: "running" });
+      index.catchUpAll();
+      for (const id of ["quay", "bar"])
+        w.tasks.turns.recordReport(id, {
+          text: `The ${id} carries a wombat buoy`,
+          summary: "Done",
+        });
+      w.tasks.close("bar", { status: "done", reason: "finished", actor: "host" });
+      const found = await search("wombat");
+      expect(found.ids).toEqual(["bar"]);
+      expect(found.matches.bar).toMatchObject({ in: "report" });
+    } finally {
+      w.db.close();
+    }
+  });
+
   it("takes in the whole queue the background leaves before a search reads, and steps for a longer one", async () => {
     const w = world();
     const index = w.tasks.searchIndex;

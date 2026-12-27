@@ -1111,9 +1111,18 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   which an agent's read of a timeline shares);
   every answer is the record at one moment (`src/core/tasks/detailRead.bounded.test.ts`).
   Each of those reads runs through a statement compiled once per database (`prepared`, `src/core/storage/statements.ts`), as the ready sweep's open-work queries do (`TaskStore.listReady`, `listAwaitingApproval` and `listDeadBlocked`): every open record, panel and phone reads `tasks.detail` again at each board push that moves a row it names, and compiling its statements again took a fifth to three fifths of each read (outside issue #2091, `src/core/core.repeatReads.test.ts`).
-  The one exception is the Tasks filter: typed text also asks `inf:tasks:search` / `tasks.search` (`TaskProtocol.search`) for closed work older than the window, for dropped work, and for questions, decisions and operations closed within the window (the panel never lists those), matched on key, title and goal only, newest closed first, at most 50, empty text finding nothing, with the graph read around the found rows alone; the panel paints them as an `earlier` group and a row opens the record through `tasks.detail` like any row.
+  The one exception is the Tasks filter:
+  typed text also asks `inf:tasks:search` / `tasks.search` (`TaskProtocol.search`) for closed work older than the window,
+  for dropped work,
+  and for questions,
+  decisions and operations closed within the window (the panel never lists those),
+  found by words anywhere in its record ("The window's search of earlier work" below),
+  at most 50,
+  empty text finding nothing,
+  with the graph read around the found rows alone;
+  the panel paints them as an `earlier` group and a row opens the record through `tasks.detail` like any row.
   That search finds its matches in the record process below (`selectClosedTasks`),
-  which returns only their ids,
+  which returns only their ids and where each matched,
   and the main process composes views for those rows alone;
   a key a panel looks up is one such search,
   so a burst of lookups never walks the closed history on the main thread,
@@ -1387,6 +1396,28 @@ or words saved marked as a reader's,
 keep their reader-data fence in the snippet (`src/core/orchestrator/readerData.ts`).
 A captain's message holding a reader card's words is fenced on every task it reached, by the timeline's own rule (`askHoldsReaderWords`, `docs/agents-reach.md`, "An unsafe data reader").
 `taskSearchIndex.property.test.ts` and `taskSearch.integration.test.ts` hold these rules on generated records written through the real writers.
+
+### The window's search of earlier work
+
+The Tasks search,
+the task board's Find,
+the phone's Tasks search and the `tasks.search` panel read ask `inf:tasks:search`,
+which reads the same index for finished work the board does not list (`selectClosedTasks`).
+Its order is the one above: a typed key, then the finished tasks whose key, title, short name or goal holds the text, newest closed first as before the index, then the ranked ones.
+It answers at most 50 rows and has no next page, so tasks holding every word fill it up to that limit, and tasks holding only some of them come only until it has ten (`TASK_SEARCH_MIN_ROWS`).
+The views keep that order.
+Live rows, and work done this week, are the board's: a view narrows them by key and title alone.
+
+Each row carries `match` (`foundTaskViewSchema`): the place, its id where it has one, and a snippet.
+A view draws one muted line from it,
+such as `In a report · …Columnar parquet came out`,
+in the words of `taskMatchLine` (`src/shared/taskMatch.ts`),
+which the panels,
+the board and both phones say alike.
+A match in the key or title draws no line, since the row shows both already.
+When a title holds only some of the typed words, the row names its best part outside the title instead.
+The snippet is on one line and starts at most 16 characters before the match, never on an earlier line of the part, so a narrow row still shows the matched word.
+An unsafe data reader's words come without the fence an agent's list keeps, as the record itself shows them to the captain.
 
 ## Moving a started task to another provider
 

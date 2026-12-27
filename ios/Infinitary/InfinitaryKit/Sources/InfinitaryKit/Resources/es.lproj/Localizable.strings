@@ -3556,7 +3556,7 @@
 "nowPanelBoardDragStarted" = "Arrastra a una columna. Cada una dice qué haría al soltarla ahí.";
 "nowPanelBoardDropAsks" = "Abandonar tarea pregunta una vez. Cancelar no escribe nada.";
 "nowPanelBoardDropChanged" = "%1$@ cambió. Vuelve a mirarla antes de soltarla.";
-"nowPanelBoardEarlierCapped" = "La búsqueda se detiene en sus coincidencias más recientes. Escribe más de una clave o un título para acotarlas.";
+"nowPanelBoardEarlierCapped" = "La búsqueda se detiene en sus primeras coincidencias. Escribe otra palabra para acotarlas.";
 "nowPanelBoardEarlierReading" = "Buscando tareas anteriores…";
 "nowPanelBoardEarlierUnavailable" = "Los resultados anteriores no están disponibles ahora. Terminadas · 7 d sigue listando las de esta semana.";
 "nowPanelBoardEmptyAsks" = "Ninguno de tus mensajes tiene trabajo en el tablero";
@@ -3804,7 +3804,7 @@
 "panelReadsActivity" = "el registro de actividad";
 "panelReadsAllowance" = "la asignación de tus planes";
 "panelReadsAutomations" = "tus automatizaciones y cuándo se ejecutan";
-"panelReadsClosedTasks" = "tus tareas cerradas, buscadas por clave o título";
+"panelReadsClosedTasks" = "tus tareas cerradas, buscadas por las palabras que contienen, con las palabras encontradas";
 "panelReadsDirectionHistory" = "una directriz permanente y su historial de cambios";
 "panelReadsDirections" = "tus directrices permanentes";
 "panelReadsKeptJobs" = "los procesos que siguen en marcha tras cerrarse su tarea";
@@ -9707,6 +9707,12 @@
 "taskLeftoversEvidence" = "la carpeta de pruebas, %1$@";
 "taskMarkersAdded" = "Marcadores añadidos a esta tarea: %1$@.";
 "taskMarkersRemoved" = "Marcadores quitados de esta tarea: %1$@.";
+"taskMatchAnswer" = "En tu respuesta";
+"taskMatchCard" = "En una tarjeta";
+"taskMatchGoal" = "En su objetivo";
+"taskMatchMessage" = "En tu mensaje";
+"taskMatchReply" = "En una respuesta del hilo";
+"taskMatchReport" = "En un informe";
 "taskMoveCrashHeld" = "La app se cerró de forma inesperada dos veces durante su turno, así que tu primer oficial decide cómo sigue.";
 "taskMoveWithFirstmate" = "Está con tu primer oficial.";
 "taskNextMoveCrewStopped" = "Su tripulante la detuvo hace %1$@ y la movió a Pendientes: %3$@. Espera a: %2$@, y nada vuelve a revisión hasta que se inicie.";

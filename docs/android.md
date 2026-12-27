@@ -325,7 +325,8 @@ On a compact window the strip switches the screen; on a wide one (`PhoneLayout.w
 Tasks draws the kit's `PhoneTaskList` sections with their marks,
 the task's short name or its title without one,
 words and wait lines,
-a search that also reads older closed work from the computer,
+a search that also finds older closed work on the computer by its words,
+each such row saying where they matched,
 and the tag row;
 Backlog and Done fold.
 An urgent, high or low open or active task adds the Mac's priority mark between the status mark and the key (`TaskPriorityMark`, read by `PhoneTaskList.priority` as the Mac's `taskPriorityMarkOf` reads it), and its word ends the row's spoken label.

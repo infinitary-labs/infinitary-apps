@@ -27960,6 +27960,24 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** Its latest version's sound clips in body order. */
     sounds: array(taskCardSoundSchema).min(1).optional()
   };
+  const taskMatchPlaceSchema = _enum([
+    "key",
+    "title",
+    "goal",
+    "report",
+    "card",
+    // i18n-exempt: a match's place, a name on the wire
+    "card answer",
+    // i18n-exempt: a match's place, a name on the wire
+    "captain's message",
+    // i18n-exempt: a match's place, a name on the wire
+    "thread reply"
+  ]);
+  const taskMatchSchema = object({
+    in: taskMatchPlaceSchema,
+    ref: string().optional(),
+    snippet: string().optional()
+  });
   const TASK_TIME_LANES = [
     "working",
     "checks",
@@ -28814,6 +28832,7 @@ ${FRAME_KEYBOARD_SCRIPT}
   };
   const TASK_KEYS_PER_READ = 500;
   const taskViewSchema = object(taskViewShape);
+  taskViewSchema.extend({ match: taskMatchSchema.optional() });
   function isUnstartedWork(task) {
     return task.kind === "work" && task.status === "open" && task.startedAt == null && task.activity == null;
   }
@@ -29944,7 +29963,7 @@ ${FRAME_KEYBOARD_SCRIPT}
       args: strictObject({ query: string().max(200) }),
       toRequest: (args) => [args.query],
       invalidate: { pushes: ["inf:tasks", "inf:tasks:delta"] },
-      description: "Closed work older than the board's window, or dropped, matching typed text."
+      description: "Closed work older than the board's window, or dropped, that typed words find anywhere in its record, each with where they matched."
     }),
     // Your asks (docs/task-board.md, "Your asks"): re-read when the board
     // moves, since its rows are the board's, and on `task_asks`, which the

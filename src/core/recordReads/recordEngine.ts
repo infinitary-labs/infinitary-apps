@@ -222,7 +222,8 @@ export class RecordReadEngine {
 function readsWords(request: RecordRead): boolean {
   return (
     (request.kind === "tasks" && Boolean(request.input.text?.trim())) ||
-    request.kind === "taskMatches"
+    request.kind === "taskMatches" ||
+    request.kind === "closed"
   );
 }
 

@@ -4351,7 +4351,7 @@
     <string name="nowPanelBoardDragStarted">Przeciągnij do kolumny. Każda mówi, co się stanie po upuszczeniu.</string>
     <string name="nowPanelBoardDropAsks">„Porzuć zadanie” pyta raz. „Anuluj” niczego nie zapisuje.</string>
     <string name="nowPanelBoardDropChanged">Zadanie %1$s się zmieniło. Przyjrzyj mu się jeszcze raz, zanim je porzucisz.</string>
-    <string name="nowPanelBoardEarlierCapped">Wyszukiwanie kończy się na najnowszych wynikach. Wpisz większą część klucza lub tytułu, aby je zawęzić.</string>
+    <string name="nowPanelBoardEarlierCapped">Wyszukiwanie kończy się na pierwszych wynikach. Wpisz kolejne słowo, aby je zawęzić.</string>
     <string name="nowPanelBoardEarlierReading">Szukanie wcześniejszych zadań…</string>
     <string name="nowPanelBoardEarlierUnavailable">Wcześniejsze wyniki są teraz niedostępne. „Gotowe · 7 dni” nadal pokazuje zadania z tego tygodnia.</string>
     <string name="nowPanelBoardEmptyAsks">Żadna z twoich wiadomości nie ma pracy na tablicy</string>
@@ -4671,7 +4671,7 @@
     <string name="panelReadsActivity">kanał aktywności</string>
     <string name="panelReadsAllowance">limity twoich planów subskrypcji</string>
     <string name="panelReadsAutomations">twoje automatyzacje i to, kiedy działają</string>
-    <string name="panelReadsClosedTasks">twoje zamknięte zadania, wyszukiwane po numerze lub tytule</string>
+    <string name="panelReadsClosedTasks">twoje zamknięte zadania, wyszukiwane po słowach w nich, i pasujące słowa</string>
     <string name="panelReadsDirectionHistory">stałą wytyczną i historię jej zmian</string>
     <string name="panelReadsDirections">twoje stałe wytyczne</string>
     <string name="panelReadsKeptJobs">procesy działające dalej po zamknięciu zadania</string>
@@ -11792,6 +11792,12 @@
     </plurals>
     <string name="taskMarkersAdded">Znaczniki dodane do tego zadania: %1$s.</string>
     <string name="taskMarkersRemoved">Znaczniki zdjęte z tego zadania: %1$s.</string>
+    <string name="taskMatchAnswer">W Twojej odpowiedzi</string>
+    <string name="taskMatchCard">Na karcie</string>
+    <string name="taskMatchGoal">W celu zadania</string>
+    <string name="taskMatchMessage">W Twojej wiadomości</string>
+    <string name="taskMatchReply">W odpowiedzi w wątku</string>
+    <string name="taskMatchReport">W raporcie</string>
     <string name="taskMoveCrashHeld">Aplikacja dwukrotnie nieoczekiwanie przestała działać podczas jego tury, więc o dalszym ciągu decyduje twój pierwszy oficer.</string>
     <string name="taskMoveWithFirstmate">Jest u twojego pierwszego oficera.</string>
     <string name="taskNextMoveCrewStopped">Członek załogi zatrzymał je %1$s temu i przeniósł do backlogu: %3$s. Czeka na: %2$s, a do recenzji nic nie wróci, dopóki się nie uruchomi.</string>

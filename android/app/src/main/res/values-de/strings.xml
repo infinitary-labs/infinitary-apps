@@ -4087,7 +4087,7 @@
     <string name="nowPanelBoardDragStarted">Zieh sie in eine Spalte. Jede sagt, was das Ablegen bewirken würde.</string>
     <string name="nowPanelBoardDropAsks">„Aufgabe aufgeben“ fragt einmal. Abbrechen schreibt nichts.</string>
     <string name="nowPanelBoardDropChanged">%1$s hat sich geändert. Sieh sie dir noch einmal an, bevor du sie ablegst.</string>
-    <string name="nowPanelBoardEarlierCapped">Die Suche endet bei ihren neuesten Treffern. Tipp mehr von einem Schlüssel oder Titel, um sie einzugrenzen.</string>
+    <string name="nowPanelBoardEarlierCapped">Die Suche endet bei ihren ersten Treffern. Tipp ein weiteres Wort, um sie einzugrenzen.</string>
     <string name="nowPanelBoardEarlierReading">Frühere Aufgaben werden gesucht …</string>
     <string name="nowPanelBoardEarlierUnavailable">Frühere Ergebnisse sind gerade nicht verfügbar. „Fertig · 7 T.“ listet weiterhin die dieser Woche.</string>
     <string name="nowPanelBoardEmptyAsks">Keine deiner Nachrichten hat Arbeit auf dem Board</string>
@@ -4383,7 +4383,7 @@
     <string name="panelReadsActivity">den Aktivitätsverlauf</string>
     <string name="panelReadsAllowance">die Kontingente deiner Tarife</string>
     <string name="panelReadsAutomations">deine Automatisierungen und wann sie laufen</string>
-    <string name="panelReadsClosedTasks">deine geschlossenen Aufgaben, gesucht nach Kürzel oder Titel</string>
+    <string name="panelReadsClosedTasks">deine geschlossenen Aufgaben, gesucht nach Wörtern darin, mit den gefundenen Wörtern</string>
     <string name="panelReadsDirectionHistory">eine dauerhafte Vorgabe und ihren Bearbeitungsverlauf</string>
     <string name="panelReadsDirections">deine dauerhaften Vorgaben</string>
     <string name="panelReadsKeptJobs">die Prozesse, die nach dem Schließen ihrer Aufgabe weiterlaufen</string>
@@ -11098,6 +11098,12 @@
     </plurals>
     <string name="taskMarkersAdded">Marker an dieser Aufgabe hinzugefügt: %1$s.</string>
     <string name="taskMarkersRemoved">Marker von dieser Aufgabe entfernt: %1$s.</string>
+    <string name="taskMatchAnswer">In deiner Antwort</string>
+    <string name="taskMatchCard">In einer Karte</string>
+    <string name="taskMatchGoal">Im Ziel</string>
+    <string name="taskMatchMessage">In deiner Nachricht</string>
+    <string name="taskMatchReply">In einer Antwort im Verlauf</string>
+    <string name="taskMatchReport">In einem Bericht</string>
     <string name="taskMoveCrashHeld">Die App wurde während ihres Zugs zweimal unerwartet beendet, deshalb entscheidet dein erster Offizier, wie es weitergeht.</string>
     <string name="taskMoveWithFirstmate">Sie liegt bei deinem ersten Offizier.</string>
     <string name="taskNextMoveCrewStopped">Ihr Crewmitglied hat sie vor %1$s gestoppt und ins Backlog verschoben: %3$s. Sie wartet auf: %2$s, und nichts geht zurück ins Review, bis sie startet.</string>

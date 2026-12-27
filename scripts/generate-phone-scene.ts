@@ -7,7 +7,7 @@ import type { TaskPlanItem } from "../src/shared/taskPlan.ts";
 import type { TaskDetail, TaskView } from "../src/shared/tasks.ts";
 import { BATCH_GATE } from "../src/shared/batchGate.ts";
 import { openModuleRunner, REPO_ROOT } from "./moduleRunner.ts";
-import type { PanelTaskBoard, PanelTaskRow } from "../src/shared/personal/contracts.ts";
+import type { PanelFoundTask, PanelTaskBoard, PanelTaskRow } from "../src/shared/personal/contracts.ts";
 import { staleGeneratedFile } from "./github-errors.ts";
 import { ANDROID_APP_FIXTURES, ANDROID_ASSETS, ANDROID_KIT_FIXTURES, keepGenerated } from "./phone-android.ts";
 
@@ -25,7 +25,7 @@ function androidCopy(file: string): string {
 
 /** The parts of the Mac's Tasks panel (src/panels/now/rows.ts) this reads; that module builds with the renderer, not here. */
 type NowBoard = PanelTaskBoard;
-type NowRow = { task: PanelTaskRow; depth: number; home?: string | null; rest?: string };
+type NowRow = { task: PanelFoundTask; depth: number; home?: string | null; rest?: string };
 type NowFilter = { query: string; projectId: string | null; tag?: string | null };
 type NowRows = {
   NOW_GROUPS: readonly string[];
@@ -81,6 +81,7 @@ try {
   const { FIRSTMATE_SESSION_ID } = await runner.import<typeof import("../src/shared/observe.ts")>(join(REPO_ROOT, "src/shared/observe.ts"));
   const { DEPENDENCY_VISUAL } = await runner.import<typeof import("../src/shared/dependencyVisual.ts")>(join(REPO_ROOT, "src/shared/dependencyVisual.ts"));
   const { taskFactsOf } = await runner.import<typeof import("../src/shared/taskFacts.ts")>(join(REPO_ROOT, "src/shared/taskFacts.ts"));
+  const { taskMatchLine } = await runner.import<typeof import("../src/shared/taskMatch.ts")>(join(REPO_ROOT, "src/shared/taskMatch.ts"));
   const { taskStatusLabel, taskStatusOf } = await runner.import<typeof import("../src/shared/taskPresentation.ts")>(join(REPO_ROOT, "src/shared/taskPresentation.ts"));
   const { checksFinishedAgo, checksSpanWords } = await runner.import<typeof import("../src/shared/checksSpan.ts")>(join(REPO_ROOT, "src/shared/checksSpan.ts"));
   const { reasoningWord } = await runner.import<typeof import("../src/shared/reasoning.ts")>(join(REPO_ROOT, "src/shared/reasoning.ts"));
@@ -787,8 +788,17 @@ try {
       row(2933, "Fit the harbour lights", { ...started(8), ...running, parentId: "t-2932" }),
     ];
     const earlier = [
-      row(2801, "Paint the harbour wall", { ...done(8000), createdAt: now - 9000 * min }),
-      row(2802, "Rope the harbour bell", { status: "dropped", closedReason: "dropped", createdAt: now - 9500 * min, closedAt: now - 7000 * min }),
+      // INF-8383 part 2: found rows keep the computer's order, whenever each closed, and say where the words matched.
+      row(2801, "Paint the harbour wall", { ...done(8000), createdAt: now - 9000 * min, match: { in: "title" } }),
+      row(2802, "Rope the bell", { status: "dropped", closedReason: "dropped", createdAt: now - 9500 * min, closedAt: now - 7000 * min,
+        match: { in: "goal", snippet: "Rope the harbour bell before winter." } }),
+      row(2803, "Order new fenders", { ...done(9200), createdAt: now - 9900 * min,
+        match: { in: "report", ref: "41", snippet: "…along the harbour wall, one every four metres" } }),
+      row(2804, "Choose the paint", { ...done(8100), createdAt: now - 9800 * min,
+        match: { in: "card answer", ref: "card-paint", snippet: "Harbour grey, two coats" } }),
+      // A place a newer computer names and this app cannot: the row lists with no line.
+      row(2805, "Read the tide tables", { ...done(8300), createdAt: now - 9700 * min,
+        match: { in: "somewhere new", snippet: "harbour" } }),
       row(2911, "Survey the harbour floor", { ...done(60), pinnedAt: now - 25 * min }),
     ];
     // The board's read time, which the week's rule (`closedPastWeek`) reads.
@@ -834,7 +844,7 @@ try {
               priority: taskPriorityMarkOf(task) ?? undefined,
               // The group it lists under by its state, where a pinned row would list unpinned: its Start and wait line follow it.
               home: section === "pinned" ? (home ?? undefined) : section === "earlier" ? undefined : section,
-              wait: rowWaitLine(task, section, home) })) };
+              wait: rowWaitLine(task, section, home), match: taskMatchLine(task.match) ?? undefined })) };
         });
       // The phone reads a board with its seq, which a panel reading has no use for.
       return { name, query, tag: asked, project: projectId, now, board: { seq: 1, ...board }, earlier: found, chips, sections };

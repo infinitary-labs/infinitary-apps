@@ -3955,7 +3955,7 @@
     <string name="nowPanelBoardDragStarted">拖到某一列。每一列都会说明放下后会发生什么。</string>
     <string name="nowPanelBoardDropAsks">“放弃任务”会询问一次。取消不会写入任何内容。</string>
     <string name="nowPanelBoardDropChanged">%1$s 已有变化。放下之前请再看一眼。</string>
-    <string name="nowPanelBoardEarlierCapped">搜索只显示最新的匹配。多输入一些编号或标题来缩小范围。</string>
+    <string name="nowPanelBoardEarlierCapped">搜索只显示最前面的匹配。再输入一个词来缩小范围。</string>
     <string name="nowPanelBoardEarlierReading">正在查找更早的任务…</string>
     <string name="nowPanelBoardEarlierUnavailable">目前无法获取更早的结果。“已完成 · 7 天”仍会列出本周的任务。</string>
     <string name="nowPanelBoardEmptyAsks">你的消息在看板上都没有工作</string>
@@ -4239,7 +4239,7 @@
     <string name="panelReadsActivity">活动动态</string>
     <string name="panelReadsAllowance">你的套餐额度</string>
     <string name="panelReadsAutomations">你的自动化及其运行时间</string>
-    <string name="panelReadsClosedTasks">你已关闭的任务，按编号或标题查找</string>
+    <string name="panelReadsClosedTasks">你已关闭的任务，按其中的字词查找，并附上匹配的字词</string>
     <string name="panelReadsDirectionHistory">一条长期指引及其修改历史</string>
     <string name="panelReadsDirections">你的长期指引</string>
     <string name="panelReadsKeptJobs">任务关闭后仍在运行的工作</string>
@@ -10751,6 +10751,12 @@
     </plurals>
     <string name="taskMarkersAdded">这个任务加上了标识：%1$s。</string>
     <string name="taskMarkersRemoved">这个任务去掉了标识：%1$s。</string>
+    <string name="taskMatchAnswer">在你的回答中</string>
+    <string name="taskMatchCard">在卡片中</string>
+    <string name="taskMatchGoal">在目标中</string>
+    <string name="taskMatchMessage">在你的消息中</string>
+    <string name="taskMatchReply">在讨论中</string>
+    <string name="taskMatchReport">在汇报中</string>
     <string name="taskMoveCrashHeld">应用在它的回合中意外停止了两次，所以由你的大副决定如何继续。</string>
     <string name="taskMoveWithFirstmate">它在你的大副手上。</string>
     <string name="taskNextMoveCrewStopped">它的船员在 %1$s 前停止了它并移到待办列表：%3$s。它在等待：%2$s。在它开始之前，不会有任何内容回到审查。</string>

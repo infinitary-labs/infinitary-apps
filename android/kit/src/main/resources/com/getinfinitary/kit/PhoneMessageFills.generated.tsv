@@ -10053,6 +10053,12 @@ taskLeftoversEvidenceAnd	count,size	count
 taskLeftoversOthers	count,size	count
 taskMarkersAdded	markers	
 taskMarkersRemoved	markers	
+taskMatchAnswer		
+taskMatchCard		
+taskMatchGoal		
+taskMatchMessage		
+taskMatchReply		
+taskMatchReport		
 taskMoveCrashHeld		
 taskMoveWithFirstmate		
 taskNextMoveCrewStopped	ago,until,why	

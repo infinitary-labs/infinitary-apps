@@ -1,5 +1,6 @@
 import type {
   PanelDropReview,
+  PanelFoundTask,
   PanelProps,
   PanelReads,
   PanelTaskAsks,
@@ -18,6 +19,7 @@ import {
   type RowMenuItem,
   TaskPriorityMark,
   TaskStatusMark,
+  taskMatchLine,
   taskPriorityLabelPart,
   taskStatusLabel,
   taskStatusOf,
@@ -286,7 +288,7 @@ type PendingMove = BoardAsk & {
 type LiveLine = { text: string; tone: "said" | "refused" };
 
 /** What Find's words found earlier: the answer once it came, or that none came. */
-type Found = { query: string; tasks: PanelTaskRow[] | null; failed: boolean };
+type Found = { query: string; tasks: PanelFoundTask[] | null; failed: boolean };
 
 /** Where the focused tile was: a live change that takes it away puts focus on the nearest one. */
 type FocusedAt = { taskId: string; key: string; lane: BoardLane; index: number };
@@ -1090,7 +1092,7 @@ export default function TaskBoardCard({
       };
     });
 
-  const face = (task: PanelTaskRow, word: string, tileLane: BoardLane, row = false) => {
+  const face = (task: PanelFoundTask, word: string, tileLane: BoardLane, row = false) => {
     const reading = taskStatusOf(task);
     const status = tileStatusOf(task, tileLane, reading);
     const wait = showsKanbanWait(task, tileLane, row);
@@ -1102,6 +1104,7 @@ export default function TaskBoardCard({
         }),
       status.reason,
     ].filter(Boolean);
+    const match = taskMatchLine(task.match);
     return (
       <>
         <span className="fm-board-tile-head">
@@ -1145,6 +1148,12 @@ export default function TaskBoardCard({
               {task.queueWait.line}
             </span>
           )}
+        {match && (
+          <span id={`match-${task.id}`} className="fm-board-tile-match" data-board-match="">
+            {`${match.place} · `}
+            <bdi>{match.snippet}</bdi>
+          </span>
+        )}
         {!row && task.crewFiling?.verdict && (
           // The first mate's verdict on a crew filing left for Start: a kanban
           // tile only, so list rows stay one line. Cut to one line here, it reads
@@ -1208,6 +1217,7 @@ export default function TaskBoardCard({
             [
               waits ? `wait-${task.id}` : "",
               !row && task.crewFiling?.verdict ? `verdict-${task.id}` : "",
+              taskMatchLine(task.match) ? `match-${task.id}` : "",
             ]
               .filter(Boolean)
               .join(" ") || undefined

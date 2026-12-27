@@ -282,9 +282,10 @@ export const TYPECHECK_NEEDS: HeavyRunNeeds = { processors: 2, memoryMib: CHECK_
 export const BUILD_NEEDS: HeavyRunNeeds = { processors: 2, memoryMib: Math.min(8192, oneRunMostMib()) };
 
 /**
- * `scripts/local-mac-journeys.ts` runs `pnpm build` and then the journeys, one after the other, under one hold,
- * so it asks the larger of each step's needs: the build's 8 GiB, not the journeys' 3.5 GiB. One such run of seven
- * files declaring only the journeys' needs peaked at 7837 MiB on a 48 GiB Mac (INF-17773).
+ * `scripts/local-mac-journeys.ts` runs the build (`prebuild`, then `scripts/build.ts`) inside its hold and then the
+ * journeys, one after the other, under one hold, so it asks the larger of each step's needs: the build's 8 GiB, not
+ * the journeys' 3.5 GiB. One such run of seven files declaring only the journeys' needs peaked at 7837 MiB on a
+ * 48 GiB Mac (INF-17773).
  */
 export function localMacJourneyNeeds(workers: number): HeavyRunNeeds {
   const journeys = journeyRunNeeds(workers);

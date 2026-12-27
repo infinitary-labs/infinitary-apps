@@ -256,8 +256,9 @@ export function runAlone(test: AloneTest, out: string, tag: string | undefined):
   const started = Date.now();
   return new Promise((done) => {
     // Run Playwright through Node directly rather than `pnpm exec`: without a
-    // controlling terminal (such as a detached session), pnpm spawns its child
-    // in a new process group, so the load line refuses its nested journeys hold.
+    // controlling terminal (such as a detached session), a global pnpm 12 on
+    // PATH spawns its child in a new process group (even when package.json
+    // pins pnpm 11.1.2), so the load line refuses its nested journeys hold.
     const child = spawn(process.execPath, [PLAYWRIGHT_CLI, ...args], {
       cwd: REPO_ROOT,
       env: childEnv(json),

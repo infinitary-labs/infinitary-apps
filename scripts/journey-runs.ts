@@ -137,8 +137,9 @@ function main(): void {
       const report = destination ? `${destination}.round-${round}-${lane}.json` : undefined;
       console.log(JSON.stringify({ head, platform: process.platform, base, round, lane, files: part }));
       // Run Playwright through Node directly rather than `pnpm exec`: without a
-      // controlling terminal (such as a detached session), pnpm spawns its child
-      // in a new process group, so the load line refuses its nested journeys hold.
+      // controlling terminal (such as a detached session), a global pnpm 12 on
+      // PATH spawns its child in a new process group (even when package.json
+      // pins pnpm 11.1.2), so the load line refuses its nested journeys hold.
       const result = spawnSync(process.execPath, [PLAYWRIGHT_CLI, ...command], {
         stdio: "inherit",
         env: { ...process.env, ...(report ? { PLAYWRIGHT_JSON_OUTPUT_FILE: report } : {}) },

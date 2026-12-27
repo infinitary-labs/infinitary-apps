@@ -81,9 +81,10 @@ const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 /**
  * Invoke Vitest directly through Node rather than `pnpm exec`: without a
- * controlling terminal (such as a detached session), pnpm spawns its child in a
- * new process group, hiding worker CPU and memory from an outer load hold and
- * putting workers out of cancel's reach.
+ * controlling terminal (such as a detached session), a global pnpm 12 on PATH
+ * starts its child in a new process group (even when package.json pins pnpm
+ * 11.1.2), hiding worker CPU and memory from an outer load hold and putting
+ * workers out of cancel's reach.
  */
 export function runVitest(
   command: readonly string[],

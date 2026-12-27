@@ -10,8 +10,9 @@ import { LOCAL_JOURNEY_WORKERS, localMacJourneyNeeds, passHold } from "./heavy-r
 const REPO_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 
 // Avoid `pnpm build` inside the hold: without a controlling terminal (such as a
-// detached session), pnpm starts its child in a new process group, outside this
-// hold's group, hiding build memory from the line and putting it out of cancel's reach.
+// detached session), a global pnpm 12 on PATH starts its child in a new process
+// group (even when package.json pins pnpm 11.1.2), outside this hold's group,
+// hiding build memory from the line and putting it out of cancel's reach.
 function buildInHold(hold: string): number {
   const pkg = JSON.parse(readFileSync(join(REPO_ROOT, "package.json"), "utf8")) as {
     scripts?: { prebuild?: string };

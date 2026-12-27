@@ -1359,10 +1359,11 @@ process.stdin.once("data", () => console.log("runner went on"));
   };
 
   // In a detached session with no controlling terminal (as a crewmate's shell
-  // starts commands), `pnpm exec` spawns its child in a new process group, so
-  // the load line refuses Playwright's nested journeys hold. Calling
-  // Playwright's CLI directly through Node keeps rounds and run-alone in the
-  // outer hold's group.
+  // starts commands), a global pnpm 12 on PATH spawns its child in a new
+  // process group (even when package.json pins pnpm 11.1.2), so the load line
+  // refuses Playwright's nested journeys hold. Calling Playwright's CLI and
+  // Vitest directly through Node keeps rounds, run-alone, and unit-repeats in
+  // the outer hold's group.
   it("journey rounds stay in an outer load hold's group under a detached session", {
     timeout: NESTED_JOURNEY_BUDGET_MS,
   }, async () => {

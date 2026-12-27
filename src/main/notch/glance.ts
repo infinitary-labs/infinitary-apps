@@ -36,6 +36,10 @@ export type GlanceEnv = {
   ): void;
   /** Windows: runs `run` when the window in front may have changed what fills a display, until the answer is called (`watchFront`). */
   watchFront?(run: () => void): () => void;
+  /** Mac: runs `run` when the active Space changes, which is how another app starts or ends full screen; the answer stops it. */
+  watchSpace?(run: () => void): () => void;
+  /** Mac: whether the system hides the menu bar over this display's bounds, which the work area cannot say on a notched display. */
+  menuBarShielded?(bounds: { x: number; y: number; width: number; height: number }): boolean;
   /** The display the call's chip is on, if it is up: the glance keeps off it (docs/glance.md, "Hidden"). */
   chipDisplay?(): number | undefined;
   /** A pop took the place of a notification about this card: the card overlay's key opens it (docs/card-overlay.md, "Which card it shows"). */
@@ -54,13 +58,17 @@ type Panel = {
 
 let popCount = 0;
 
+/** How long after a Space change the displays are read a second time, once the change has settled. */
+const SPACE_SETTLE_MS = 1200;
+
 const EMPTY: PhonePushGlance = { at: 0, waiting: 0, working: 0, open: 0, cards: [], tasks: [] };
 
 /**
  * The glance (docs/glance.md): one frameless window per display at the top
  * centre, drawn only while there is something to say. It redraws on a board
  * or card change, a display change, a switch, a focus change, a lock, a pop
- * or, on Windows, a change of the window in front, and keeps no timer or poll.
+ * or, on Windows, a change of the window in front or, on a Mac, of the active Space, and keeps
+ * no poll: a Space change is read again once, a moment later, as it settles.
  */
 export class NotchGlance {
   private glance: PhonePushGlance = EMPTY;
@@ -71,6 +79,8 @@ export class NotchGlance {
   private panels = new Map<number, Panel>();
   private reading = 0;
   private watching: (() => void) | undefined;
+  private spaceWatch: (() => void) | undefined;
+  private spaceLater: ReturnType<typeof setTimeout> | undefined;
   private disposed = false;
 
   constructor(private readonly env: GlanceEnv) {
@@ -92,6 +102,13 @@ export class NotchGlance {
     screen.on("display-added", place);
     screen.on("display-removed", place);
     screen.on("display-metrics-changed", place);
+    // A Mac says when the active Space changes, which is how another app starts or ends full screen:
+    // the displays are read at once and once more as the Space settles, with no poll between.
+    this.spaceWatch = env.watchSpace?.(() => {
+      this.recheck();
+      clearTimeout(this.spaceLater);
+      this.spaceLater = setTimeout(() => this.recheck(), SPACE_SETTLE_MS);
+    });
     // Quit closes the windows, and what that changes would draw a new one that keeps the app running.
     app.on("before-quit", () => this.dispose());
   }
@@ -170,6 +187,9 @@ export class NotchGlance {
     this.reading += 1;
     this.watching?.();
     this.watching = undefined;
+    this.spaceWatch?.();
+    this.spaceWatch = undefined;
+    clearTimeout(this.spaceLater);
     this.clearPops();
     for (const { win } of this.panels.values()) if (!win.isDestroyed()) win.destroy();
     this.panels.clear();
@@ -223,7 +243,9 @@ export class NotchGlance {
     if (this.env.chipDisplay?.() === displayId) return false;
     // The native read waits until nothing else already hides the glance.
     if (!glanceShows({ ...facts, displayCovered: false })) return false;
-    return !(this.env.platform === "darwin" ? macMenuBarHidden(display) : this.covered(display));
+    return !(this.env.platform === "darwin"
+      ? macMenuBarHidden(display, this.env.menuBarShielded?.(display.bounds) ?? false)
+      : this.covered(display));
   }
 
   private front: { rect: ReturnType<typeof fullScreenWindow> } | undefined;

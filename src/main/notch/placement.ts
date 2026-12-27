@@ -102,10 +102,16 @@ export function placeGlance(
 
 /**
  * Whether this Mac display shows no menu bar now: a full-screen app, or the
- * menu bar set to hide. Electron's work area gives up the menu bar's strip then.
+ * menu bar set to hide. Electron's work area gives up the menu bar's strip then,
+ * except on a notched display, where macOS keeps that strip in full screen: the
+ * system's menu bar agent covering the strip (`shielded`, ../macMenuBarShield.ts)
+ * says it for both.
  */
-export function macMenuBarHidden(display: Pick<DisplayFacts, "bounds" | "workArea">): boolean {
-  return display.workArea.y - display.bounds.y <= 0;
+export function macMenuBarHidden(
+  display: Pick<DisplayFacts, "bounds" | "workArea">,
+  shielded = false,
+): boolean {
+  return shielded || display.workArea.y - display.bounds.y <= 0;
 }
 
 /**

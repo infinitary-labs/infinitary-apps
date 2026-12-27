@@ -580,3 +580,71 @@ describe("a pop's card for the overlay's key", () => {
     glance.dispose();
   });
 });
+
+describe("a full-screen app on a notched Mac hides the glance (docs/glance.md, Hidden)", () => {
+  /** The system's menu bar agent window is over the first display only while it is up. */
+  const shield = { up: false };
+  const spaceRuns: (() => void)[] = [];
+  const mac = () =>
+    make("darwin", {
+      menuBarShielded: () => shield.up,
+      watchSpace: (run) => {
+        spaceRuns.push(run);
+        return () => {
+          spaceRuns.length = 0;
+        };
+      },
+    });
+
+  beforeEach(() => {
+    shield.up = false;
+    spaceRuns.length = 0;
+  });
+
+  it("hides on a Space change into full screen and returns on the change back", async () => {
+    const { glance } = mac();
+    glance.setOn(true);
+    await flush();
+    glance.update(WORKING);
+    await flush();
+    expect(first().visible).toBe(true);
+    shield.up = true;
+    for (const run of spaceRuns) run();
+    expect(first().visible).toBe(false);
+    shield.up = false;
+    for (const run of spaceRuns) run();
+    expect(first().visible).toBe(true);
+    glance.dispose();
+  });
+
+  it("takes no pop on a shielded display, so the system notification posts", async () => {
+    shield.up = true;
+    const { glance } = mac();
+    glance.setOn(true);
+    await flush();
+    expect(glance.pop(NOTICE, vi.fn())).toBe(false);
+    glance.dispose();
+  });
+
+  it("posts a pop still waiting to be drawn when full screen starts", async () => {
+    const { glance } = mac();
+    glance.setOn(true);
+    await flush();
+    const lost = vi.fn();
+    expect(glance.pop(NOTICE, lost)).toBe(true);
+    await flush();
+    shield.up = true;
+    for (const run of spaceRuns) run();
+    expect(lost).toHaveBeenCalledTimes(1);
+    glance.dispose();
+  });
+
+  it("stops listening for Space changes on dispose", async () => {
+    const { glance } = mac();
+    glance.setOn(true);
+    await flush();
+    expect(spaceRuns).toHaveLength(1);
+    glance.dispose();
+    expect(spaceRuns).toHaveLength(0);
+  });
+});

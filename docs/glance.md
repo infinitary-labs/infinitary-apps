@@ -147,7 +147,18 @@ the system notification posts as it always did in those cases.
 The display that shows the call's chip (a 240 by 44 chip at the same top centre and window level,
 `chipDisplayId`) loses its glance while the chip is up,
 and a notification for that display posts as the system notification.
-On a Mac a display with no menu bar strip in its work area counts as covered (`macMenuBarHidden`);
+On a Mac a display counts as covered when its work area has no menu bar strip,
+or when the system's menu bar agent has a window over the top of that display (`macMenuBarHidden`,
+`shieldOver` in `src/main/macMenuBarShield.ts`).
+The second rule is for a notched display,
+where macOS keeps the strip beside the camera housing in the work area during native full screen;
+the agent's window is there only then,
+not with a maximized window or a hidden Dock,
+and the window list says so without any permission (`CGWindowListCopyWindowInfo`, owner and bounds only, no titles).
+A Mac has no poll:
+the glance reads the list when the display set changes and on a Space change,
+and once more a moment later when the Space has settled;
+when the list cannot be read the work area alone decides;
 on Windows a display is covered when the window in front has no title bar,
 is not Windows' own desktop,
 and fills that display's rectangle (`fullScreenWindow`,

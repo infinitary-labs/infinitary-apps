@@ -61,7 +61,16 @@ import { macVersionArgument, majorVersion, platformArgument } from "@shared/plat
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
-import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
+import {
+  app,
+  BrowserWindow,
+  dialog,
+  Menu,
+  nativeTheme,
+  powerMonitor,
+  session,
+  systemPreferences,
+} from "electron";
 import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { relaunchInstalledCopy } from "./appImageRestart";
 import { nameAppMenu } from "./appMenu";
@@ -116,6 +125,7 @@ import { launchMarks } from "./launchMarks";
 import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
+import { menuBarShielded } from "./macMenuBarShield";
 import { openMainWindow } from "./mainWindow";
 import { GlanceHost, glanceAbsent } from "./notch/host";
 import { noteNoticedCard, openGlanceCard } from "./notifiedCard";
@@ -1545,6 +1555,15 @@ export async function startApp(
           onOverlay: (listener) => cardOverlay.controller.onUp(listener),
           chipDisplay: chipDisplayId,
           watchFront,
+          menuBarShielded,
+          watchSpace: (run) => {
+            if (hostPlatform() !== "darwin") return () => {};
+            const id = systemPreferences.subscribeWorkspaceNotification(
+              "NSWorkspaceActiveSpaceDidChangeNotification",
+              run,
+            );
+            return () => systemPreferences.unsubscribeWorkspaceNotification(id);
+          },
           noticed: noteNoticedCard,
           openCard: (cardId, opening) => {
             const open = (restarted: boolean, stays: () => boolean = () => true) =>

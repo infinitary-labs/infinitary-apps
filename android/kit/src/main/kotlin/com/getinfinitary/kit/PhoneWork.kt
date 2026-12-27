@@ -26,6 +26,8 @@ data class PhoneLastTurn(
     val files: List<PhoneSentFile>? = null,
     /** Said on a call with the first mate, not typed. */
     val spoken: Boolean? = null,
+    /** The call's turn it was asked in. */
+    val callTurn: String? = null,
 ) {
     data class Reply(
         val text: String,
@@ -53,7 +55,7 @@ data class PhoneLastTurn(
 
     /** This newest round as the older one, once a newer message is sent. */
     val round: PhoneLastRound
-        get() = PhoneLastRound(you, reply, askId, sentAt, takenBack, words, files, spoken)
+        get() = PhoneLastRound(you, reply, askId, sentAt, takenBack, words, files, spoken, callTurn)
 
     companion object {
         fun read(value: JsonElement): PhoneLastTurn {
@@ -61,7 +63,7 @@ data class PhoneLastTurn(
             return PhoneLastTurn(
                 f.string("you"), f.objOr("reply", Reply::read), f.objOr("previous", PhoneLastRound::read),
                 f.stringOr("askId"), f.doubleOr("sentAt"), f.boolOr("takenBack"), f.stringOr("words"),
-                f.listOr("files", PhoneSentFile::read), f.boolOr("spoken"),
+                f.listOr("files", PhoneSentFile::read), f.boolOr("spoken"), f.stringOr("callTurn"),
             )
         }
     }
@@ -77,6 +79,7 @@ data class PhoneLastRound(
     val words: String? = null,
     val files: List<PhoneSentFile>? = null,
     val spoken: Boolean? = null,
+    val callTurn: String? = null,
 ) {
     /** The strip's line for the message, by the Conversation's rule (`PhoneConversationRound.cue`). */
     val cue: String get() = PhoneConversationRound.cueOf(words ?: you, files.orEmpty())
@@ -87,6 +90,7 @@ data class PhoneLastRound(
             return PhoneLastRound(
                 f.string("you"), f.objOr("reply", PhoneLastTurn.Reply::read), f.stringOr("askId"), f.doubleOr("sentAt"),
                 f.boolOr("takenBack"), f.stringOr("words"), f.listOr("files", PhoneSentFile::read), f.boolOr("spoken"),
+                f.stringOr("callTurn"),
             )
         }
     }

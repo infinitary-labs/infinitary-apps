@@ -1353,7 +1353,7 @@ class PhoneScreensTest : PhoneScreenFixture() {
         fun answerReads(side: JsonElement) {
             val reads = computer.invokes.drop(handled).filter { it["channel"].text == PhoneRequest.`conversation`.raw }
             for (read in reads.drop(answered)) {
-                val reading = if (read["args"].list[0]["limit"].whole == PhoneConversation.roundsAtRest) side["strip"] else side["page"]
+                val reading = if (read["args"].list[0]["limit"].whole == PhoneConversation.roundsRead) side["strip"] else side["page"]
                 computer.frame("t" to "result", "id" to read["id"].whole, "ok" to true, "value" to reading)
             }
             answered = reads.size

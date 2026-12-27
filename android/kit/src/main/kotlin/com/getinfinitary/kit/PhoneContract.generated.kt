@@ -52,6 +52,8 @@ object PhoneContract {
     const val callOutput = "call-output"
     const val callVoiceCardIds = "call-voice-card-ids"
     const val callBetweenParts = "call-between-parts"
+    const val callTurns = "call-turns"
+    const val callTurnsKept = 6
     const val callLive = "inf:call:live"
     const val callAudioInRate = 16000
     const val callAudioOutRate = 24000
@@ -77,6 +79,7 @@ object PhoneContract {
     const val outputReport = "output-report"
     const val cardLinks = "card-links"
     const val cardLinkInput = "card-link-input"
+    val voiceCardActs = listOf("card.pick", "card.type", "card.press", "card.confirm", "card.reply").toSet()
     const val shareLinks = 10
     const val shareDays = 30
     const val shareHiddenWords = 50

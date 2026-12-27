@@ -699,11 +699,6 @@ import Observation
         if revision == threadRevisions[id, default: 0], !waits { syncedThreads[id] = thread; saw(.thread(card: id, thread)) }
     }
 
-    /// INF-6366: the strip's rounds, newest first.
-    public var stripRounds: [PhoneConversationRound] {
-        PhoneConversation.strip(turn: lastTurn, page: stripPage, readAt: stripReadAt)
-    }
-
     /// One page of the conversation, newest first, older than `before` when given; with `projectId`, only the rounds
     /// about that project and those about no project (docs/project-focus.md).
     public func readConversation(before: PhoneConversationRound? = nil, limit: Int,
@@ -724,7 +719,7 @@ import Observation
         stripReading = Task { [weak self] in
             guard let self else { return }
             do {
-                let page = try await self.readConversation(limit: PhoneConversation.roundsAtRest, projectId: focus).rounds
+                let page = try await self.readConversation(limit: PhoneConversation.roundsRead, projectId: focus).rounds
                 // A page read across a message sent meanwhile cannot say which messages it holds, and one read for a
                 // focus since left is about another project; the turn's or the focus's change owes a read after it.
                 if current == self.generation, PhoneConversation.sentSince(turn, self.lastTurn) == 0,
@@ -888,6 +883,7 @@ import Observation
             },
             canSend: { [weak self] in self?.homeKeepsDrafts == true && self?.canChange == true })
         call.link = self
+        call.recorded = { [weak self] in self?.recordedUntil ?? 0 }
         // An initializer's own writes run no observers, so the saved focus holds from the start (`PhoneProjectFocus.held`).
         settleHome()
     }
@@ -1241,7 +1237,7 @@ import Observation
                         PhoneContract.homeMoveReachPhone,
                         PhoneContract.liveVoiceSources, PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses,
                         PhoneContract.callVoiceCardIds,
-                        PhoneContract.callBetweenParts]]
+                        PhoneContract.callBetweenParts, PhoneContract.callTurns]]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.
         if let version = PhoneAppVersion.forHello(Bundle.main.infoDictionary) { hello["appVersion"] = version }

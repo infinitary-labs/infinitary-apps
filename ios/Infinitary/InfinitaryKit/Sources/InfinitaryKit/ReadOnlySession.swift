@@ -129,23 +129,6 @@ import Observation
     private static let settingsEvents: Set<String> = [
         "firstmate_note", "personalized", "repo_setup", "repo_configured", "repo_runs_on", "repo_batch", "repo_queue", "repo_unregistered",
     ]
-    /// The event types that changed Activity when computers began stamping pushes (`feed-push-stamp`), read only for a
-    /// computer from before then. Frozen: a later kind of Activity line comes with the stamp.
-    nonisolated static let feedEventsBeforeStamp: Set<String> = [
-        "task_event", "firstmate_note", "memory_noted", "personalized", "user_turn", "repo_setup", "repo_configured",
-        "repo_runs_on", "repo_unregistered", "device_joined", "device_setup", "device_update", "device_connection",
-        "device_left", "device_ability", "device_scheduler", "device_reset_removal", "device_signed_in", "device_signed_out",
-        "turn_failed",
-    ]
-
-    /// Whether a numbered push makes Activity read again: the computer's stamp, or for a computer from before the
-    /// stamp the event types it changed Activity on.
-    nonisolated static func changesFeed(_ frame: [String: Any], stamped: Bool) -> Bool {
-        if stamped { return frame["changesFeed"] as? Bool == true }
-        guard frame["channel"] as? String == "inf:event", let event = frame["payload"] as? [String: Any],
-              let type = event["type"] as? String, feedEventsBeforeStamp.contains(type) else { return false }
-        return type != "task_event" || event["feed"] as? Bool == true
-    }
 
     public private(set) var access = "read"
     /// The contract the computer's welcome said it speaks, which names the side a reads-only phone updates.
@@ -284,13 +267,13 @@ import Observation
     /// INF-4012's direction 1: the computer answers its own update's requests (`home-update`), said in its welcome or
     /// implied by the major that folded it in; `homeUpdate` is its last answer (docs/ios.md, "Updating the computer").
     public private(set) var homeUpdates = false
-    public private(set) var homeUpdate: PhoneHomeUpdate?
+    public internal(set) var homeUpdate: PhoneHomeUpdate?
     /// INF-14651's plan, part 2: the computer answers Check for updates (`home-update-check`), which reads its release
     /// source now; `homeUpdateChecking` while a pressed check reads there, and `homeUpdateCheckFailed` once one did not
     /// reach that source, until an answer from it comes, keeping the version known before.
     public private(set) var homeUpdateChecks = false
-    public private(set) var homeUpdateChecking = false
-    public private(set) var homeUpdateCheckFailed = false
+    public internal(set) var homeUpdateChecking = false
+    public internal(set) var homeUpdateCheckFailed = false
     /// INF-6888's part 3: the person's own color themes as the computer last worked them out, read from a computer whose
     /// welcome lists `own-themes-worked` and again whenever its look changes; a computer without it leaves the list
     /// this phone last read from it (`PhoneOwnThemes`), which the app's appearance keeps.
@@ -395,7 +378,7 @@ import Observation
     /// catch-up lists its slice over `inf:plugins:db`, which is sent once and refused until then (INF-10410).
     @ObservationIgnored private var resyncOnReach = false
     /// INF-5531 piece 2: each crewmate card's page that reads live (`hearReads`) hears the same pushes and reloads.
-    @ObservationIgnored private var readPages: [UUID: (push: (String, PhoneJSON) -> Void, resync: () -> Void)] = [:]
+    @ObservationIgnored var readPages: [UUID: (push: (String, PhoneJSON) -> Void, resync: () -> Void)] = [:]
     /// The computer's panels, or a page reading as one, hear its pushes now (`PhoneFrame.decode`'s `panels`).
     private var panelsHear: Bool { (onPanelPush != nil || !readPages.isEmpty) && servesPanels }
     @ObservationIgnored private var homeLeavesClosed = false
@@ -452,7 +435,7 @@ import Observation
         await followers.follow(poll: poll, read: read)
     }
 
-    @ObservationIgnored private var reaches = 0
+    @ObservationIgnored private(set) var reaches = 0
     /// When the computer was last heard, on the clock the deadlines use.
     @ObservationIgnored private var heard: ContinuousClock.Instant?
     /// When the computer last sent a frame or a part of one, which a pong is not.
@@ -463,7 +446,7 @@ import Observation
     @ObservationIgnored private var caughtUp = false
     /// Reads that were still out when a connection ended; a replaying welcome sends them again without waiting on them.
     @ObservationIgnored private var owed = Set<String>()
-    @ObservationIgnored private var reachWaiters: [UUID: CheckedContinuation<Void, Error>] = [:]
+    @ObservationIgnored var reachWaiters: [UUID: CheckedContinuation<Void, Error>] = [:]
     /// INF-2773, the captain's pick "keep what they showed, then change once when the catch-up is read": while a
     /// welcome's replay is read, its pushes update the synced copies and this record, and the screens change once.
     @ObservationIgnored private var held: HeldCatchUp?
@@ -510,7 +493,7 @@ import Observation
         }
     }
 
-    private func invoke(_ channel: String, changes: Bool, args: [Any], waits: Bool = true) async throws -> Data {
+    func invoke(_ channel: String, changes: Bool, args: [Any], waits: Bool = true) async throws -> Data {
         if !changes, let round = FollowReads.round, round.owner === followers {
             let key = try JSONSerialization.data(withJSONObject: [channel, args], options: .sortedKeys)
             return try await followers.ask(round, key: key) { try await self.sendCall(channel, changes: false, args: args, waits: waits) }
@@ -558,41 +541,6 @@ import Observation
         homeOffersCalls = answer.shown
     }
 
-    public func readHomeUpdate() async throws {
-        guard homeUpdates else { return }
-        keepHomeUpdate(try await request(.homeUpdate, as: PhoneHomeUpdate.self))
-    }
-
-    /// Keeps an answer; one whose release source answered since ends what a failed check said.
-    private func keepHomeUpdate(_ next: PhoneHomeUpdate) {
-        if PhoneHomeUpdate.answered(next, since: homeUpdate?.checkedAt) { homeUpdateCheckFailed = false }
-        homeUpdate = next
-    }
-
-    /// Check for updates: the computer reads its release source now. A check whose answer is no newer than the one
-    /// before, or that is not answered, failed, and the version known before stays offered.
-    public func checkHomeUpdate() async {
-        guard homeUpdateChecks, !homeUpdateChecking else { return }
-        let before = homeUpdate?.checkedAt
-        homeUpdateChecking = true
-        homeUpdateCheckFailed = false
-        if let answer = try? await request(.homeUpdateCheck, as: PhoneHomeUpdate.self) { homeUpdate = answer }
-        homeUpdateChecking = false
-        homeUpdateCheckFailed = !PhoneHomeUpdate.answered(homeUpdate, since: before)
-    }
-
-    /// Update: the computer saves its crew's work and installs the offered version, as its own Version row does.
-    public func installHomeUpdate() async throws {
-        guard homeUpdates else { throw PhoneError.unavailable }
-        homeUpdate = try await request(.homeUpdateInstall, as: PhoneHomeUpdate.self)
-    }
-
-    /// Update later: the computer keeps its version, as its own update notice's button does.
-    public func laterHomeUpdate() async throws {
-        guard homeUpdates else { throw PhoneError.unavailable }
-        homeUpdate = try await request(.homeUpdateLater, as: PhoneHomeUpdate.self)
-    }
-
     /// A connection that ends while the computer is about to restart is the restart; one that comes back ends it, and
     /// the update is read again, so what the phone says next is what the computer answers.
     private func noteHomeContact(was: String) {
@@ -624,70 +572,6 @@ import Observation
             if channel.changes { throw PhoneError.unconfirmed }
             throw PhoneError.invalidReply
         }
-    }
-
-    /// INF-5531 piece 2: a crewmate card's page whose body reads live hears each push a panel's page hears, and each
-    /// reload, until `stopHearingReads` with the returned id.
-    public func hearReads(push: @escaping (String, PhoneJSON) -> Void, resync: @escaping () -> Void) -> UUID {
-        let id = UUID()
-        readPages[id] = (push, resync)
-        return id
-    }
-    public func stopHearingReads(_ id: UUID) { readPages[id] = nil }
-
-    /// INF-3830 piece 2: one of the asks a panel's page makes, on a channel the generated list allows. A read waits for
-    /// the computer to be in reach and asks again after a reconnect, so a panel out of reach keeps what it last drew; a
-    /// change is sent once and never repeated.
-    public func panelAsk(_ channel: PhonePanelRequest, _ args: [PhoneJSON]) async throws -> PhoneJSON {
-        guard servesPanels else { throw PhoneError.unavailable }
-        let ask = { () async throws -> PhoneJSON in
-            let answer = try await self.invoke(channel.rawValue, changes: channel.changes, args: args.map { try $0.foundation })
-            try Task.checkCancellation()
-            do { return try JSONDecoder().decode(PhoneJSON.self, from: answer) }
-            catch { throw channel.changes ? PhoneError.unconfirmed : PhoneError.invalidReply }
-        }
-        if channel.changes { return try await ask() }
-        var asked = -1
-        while true {
-            try await inReach(after: asked)
-            asked = reaches
-            do { return try await ask() }
-            catch PhoneError.unavailable { continue }
-        }
-    }
-
-    /// INF-1059: a card's own file (a picture, typeface or part of a recording) waits for contact rather than failing
-    /// for good. The stage draws a card from the first cards read while the other first reads are still out, and a
-    /// reconnect or a trip to the background fails every ask in flight; such an ask is sent again once in reach.
-    public func read(_ channel: PhoneCardRequest, _ args: [PhoneJSON]) async throws -> PhoneJSON {
-        guard !channel.changes else { return try await ask(channel, args) }
-        var asked = -1
-        while true {
-            try await inReach(after: asked)
-            asked = reaches
-            do { return try await ask(channel, args) }
-            catch PhoneError.unavailable { continue }
-        }
-    }
-
-    /// Returns once contact is in-reach on a reach other than `asked`; throws if cancelled or this phone was removed.
-    private func inReach(after asked: Int) async throws {
-        while contact != "in-reach" || reaches == asked {
-            if removed { throw PhoneError.unavailable }
-            let id = UUID()
-            try await withTaskCancellationHandler {
-                try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-                    if Task.isCancelled { continuation.resume(throwing: CancellationError()) } else { reachWaiters[id] = continuation }
-                }
-            } onCancel: {
-                Task { @MainActor in self.reachWaiters.removeValue(forKey: id)?.resume(throwing: CancellationError()) }
-            }
-        }
-    }
-
-    private func wakeReachWaiters() {
-        let waiters = reachWaiters; reachWaiters = [:]
-        for continuation in waiters.values { continuation.resume() }
     }
 
     public func readThread(_ id: String) async throws {
@@ -764,32 +648,10 @@ import Observation
         wakeReachWaiters()
     }
 
-    /// A task record's own read, which also settles the intents it speaks about; the record draws `shown(_:)` of it.
-    public func readDetail(_ id: String) async throws -> PhoneTask {
-        let task: PhoneTask = try await request(.detail, args: [id])
-        saw(.task(task))
-        return task
-    }
-
-    /// The Crewmate tab's transcript; nil when `holding`, the transcript the record already draws, still stands. Only a
-    /// home that lists `crewmate-transcript-held` is told its revision, since an older one refuses a second argument; a
-    /// home that lists `crewmate-transcript-tails` answers a moved one with the lines from the first that moved, applied
-    /// here to `holding`, and one that does not fit it is read again whole.
-    public func readCrew(_ id: String, holding: PhoneCrew? = nil) async throws -> PhoneCrew? {
-        let held = holding?.taskId == id ? holding : nil
-        let args: [Any] = if let revision = held?.revision, homeHoldsTranscripts { [id, revision] } else { [id] }
-        let read: PhoneCrewRead = try await request(.crew, args: args)
-        let standing = read.standing(holding: held)
-        if case .tail = read, standing == nil { return try await readCrew(id) }
-        if let standing { saw(.crew(standing)) }
-        if case .unchanged = read { return nil }
-        return standing
-    }
-
     /// A snapshot from the home: retire what it holds, void what changed under it, and take back with today's
     /// unconfirmed words what it contradicts after reconnecting.
     /// A held snapshot (`show` false) is still checked against every pending change, and shows with the catch-up.
-    private func saw(_ snapshot: PhoneSnapshot, replayed: Bool = false, show: Bool = true) {
+    func saw(_ snapshot: PhoneSnapshot, replayed: Bool = false, show: Bool = true) {
         if !show && ledger.intents.isEmpty { return }
         let before = ledger.intents.map(\.id)
         // A push the welcome replays can predate a change whose result was lost, so it settles only what it holds.
@@ -911,9 +773,6 @@ import Observation
         }
     }
 
-    /// INF-2668: the captain's patience, two missed heartbeats. In reach may stay this long on a quiet connection.
-    nonisolated static let patience: Duration = .seconds(20)
-
     /// The words follow `contact`, except that In reach stays until the computer was last heard `patience` ago.
     private func settleReach() {
         reachTimer?.cancel(); reachTimer = nil
@@ -954,23 +813,6 @@ import Observation
         contact = "reaching"
         loop = Task { [weak self] in await self?.run(generation: current) }
     }
-
-    /// INF-2157, INF-2668: the least time a kept connection has to answer the reopen's ping; a slower measured round
-    /// trip gives it `roundTrips` of those instead. Unanswered, it is doubted, never cut: a replacement is dialed and
-    /// the kept connection is cut only once the replacement opened, unless the kept one is heard first.
-    static let reopenAnswer: Duration = .seconds(5)
-    static let roundTrips = 4
-    /// INF-2668: how long the phone waits on an answer before the silence counts. A ping's pong waits behind an answer
-    /// on its way, so while a greeting or read is out the phone gives it twice `patience`.
-    static let answerWait: Duration = .seconds(40)
-    /// How often a quiet connection is pinged: twice in `patience`.
-    nonisolated public static let pingEvery: Duration = .seconds(10)
-    /// INF-2668: the longest wait between failed rounds, so a computer that comes back is found within 15 s.
-    static let longestWait: Double = 14
-    /// INF-2157 (RFC 8305's attempt delay): the private network's lead over the other addresses, so it wins when both answer.
-    static let privateLead: Duration = .milliseconds(250)
-    /// How long a round's addresses have to open before the round fails, as the watchdog allowed one address before.
-    static let dialLimit: Duration = .seconds(10)
 
     /// Whether a greeting or a read is still out, which gives a quiet connection `answerWait` rather than `patience`.
     /// The weak-link tests read it too, to start a silence the captain's 20 s applies to.
@@ -1207,13 +1049,6 @@ import Observation
             attempt += 1
             await waitBetweenRounds(Self.wait(after: attempt))
         }
-    }
-
-    /// INF-2668: 2, 4, 8 s and so on between failed rounds, each up to a quarter longer at random, never past
-    /// `longestWait`. A reopen or a change of network still ends the wait at once.
-    static func wait(after attempt: Int, random: Double = Double.random(in: 1...1.25)) -> Duration {
-        let doubling = pow(2, Double(min(max(attempt, 1), 5)))
-        return .milliseconds(Int(min(longestWait, doubling * random) * 1000))
     }
 
     /// Greets the opened socket and reads it until it ends; true when the computer was in reach on it.

@@ -81,6 +81,8 @@ export function taskProtocolFixture(
     timeline?: boolean;
     /** Whether the board follows a language change, as the home's does (`followLanguage`). */
     followLanguage?: boolean;
+    /** Writes the rows an earlier run of the app left, so none has had a `task_changed` in this one. */
+    earlierRun?: (tasks: TaskService) => void;
   } = {},
 ): TaskProtocolFixture {
   const db = openInMemoryDatabase();
@@ -135,6 +137,7 @@ export function taskProtocolFixture(
     ...(options.timeline ? { timeline: new TaskTimeline({ tasks }) } : {}),
     ...(options.followLanguage ? { followLanguage: true } : {}),
   };
+  options.earlierRun?.(tasks);
   const protocol = new TaskProtocol({
     ...protocolOptions,
     broadcastEvent: (event) => events.push(event),

@@ -782,7 +782,7 @@ export class TaskProtocol {
     }
     if (change.reset || change.removed.length > 0) this.rebase = true;
     for (const id of change.taskIds) {
-      if (change.republish && this.warming && !this.viewedApart(this.warming, id, facts)) continue;
+      if (change.republish && !this.viewedApart(id, facts)) continue;
       this.touched.set(id, recordOf(id));
     }
     for (const id of change.removed) this.touched.set(id, undefined);
@@ -983,20 +983,18 @@ export class TaskProtocol {
   }
 
   /**
-   * Whether a board being built from nothing already viewed this row with facts
-   * other than the presentation pass's. A republish writes no row, and a row
-   * the build has not viewed yet reads its facts as it is viewed; so the
-   * start's first pass, which republishes every live row, re-views none of the
-   * rows the build viewed alike, which on a long record held the main thread
-   * past the freeze line (INF-15928).
+   * Whether the board lacks what the presentation pass read of a row it
+   * republished, so the next update views the row again. A republish writes no
+   * row, so a row the board viewed with the same facts stands; the first pass of
+   * a start republishes every live row, since none has had a `task_changed`, and
+   * viewing them all again held the main thread past the freeze line on a long
+   * record, whether the pass came while the board was built from nothing
+   * (INF-15928) or, on a slower computer, just after. A row that build has not
+   * viewed yet reads its facts as it is viewed.
    */
-  private viewedApart(
-    warming: Warming,
-    id: string,
-    facts: ReadonlyMap<string, LiveFacts> | undefined,
-  ): boolean {
-    const viewed = warming.views.get(id);
-    if (!viewed) return false;
+  private viewedApart(id: string, facts: ReadonlyMap<string, LiveFacts> | undefined): boolean {
+    const viewed = (this.warming ?? this.cache)?.views.get(id);
+    if (!viewed) return !this.warming;
     const read = facts?.get(id);
     return !read || viewed.facts !== factsKey(read);
   }

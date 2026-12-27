@@ -1084,7 +1084,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   It reads those rows and tasks, and builds the views, a page of `BOARD_PAGE_ROWS` (50) at a time, each page on its own turn: it reads the rows' ids first, oldest first, then a page of rows by id.
   One part holding a long record's whole week, thousands of rows and tens of megabytes of saved words, keeps the main thread past the freeze line on a slower Mac (INF-9305).
   Rows written meanwhile reach the pushed board as any change does.
-  A presentation pass meanwhile has no built board to compare with and republishes the live rows whose facts moved since the last pass, at the start every live row; the build views again only the rows it already viewed with other facts than the pass read, since a row it has not viewed reads its facts as it is viewed, and viewing every republished row again held the main thread past the freeze line at the start of a long record on hosted Linux (INF-15928, `taskProtocol.push.test.ts`).
+  A presentation pass republishes the live rows whose facts moved since the last pass,
+  at the start every live row;
+  the board views again only the rows it already viewed with other facts than the pass read,
+  since a republish writes no row.
+  A row a build in parts has not viewed yet reads its facts as it is viewed.
+  Viewing every republished row again held the main thread past the freeze line at the start of a long record on hosted Linux,
+  when the pass came during the build (INF-15928) and when it came just after it on a slower machine (`taskProtocol.push.test.ts`).
   A window's, a phone's or a command's read (`inf:tasks:board`, `TaskProtocol.boardRead`) that comes before the last part waits for it.
   One that finds no board starts this build itself and answers once it is in, pushing nothing unless a push was asked for meanwhile.
   One read finishing the parts at once held the main thread 340 ms at the start of a long record on hosted Linux (INF-15928).

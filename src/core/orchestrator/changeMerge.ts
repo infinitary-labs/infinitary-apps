@@ -2,6 +2,7 @@ import { currentCheckStatus } from "@shared/checkSnapshot";
 import { CONTRIBUTION_MERGE_REFUSAL } from "@shared/contributions";
 import { forgeOf, hasChangeRequests } from "@shared/forge";
 import { overridePasses, softHoldWords } from "@shared/holds";
+import * as m from "@shared/i18n/messages.generated";
 import { englishOf, type Said, said, saidPart, saidPartSchema } from "@shared/i18n/said";
 import {
   isForkReview,
@@ -51,6 +52,7 @@ import {
 import { UNPUSHED_COMMITS_KEPT, unpushedCommits } from "./checkedOutHead";
 import { draftMergeHoldWords, mergeHandoff } from "./draftHandoff";
 import { candidateHead, standingAuthorization } from "./mergeAuthorization";
+import { mergeCommitPin } from "./mergeCommitPin";
 import { type MergedStory, mergedStoryOf } from "./mergedStory";
 import {
   alreadyMerged,
@@ -312,6 +314,10 @@ export class ChangeMerge {
     settle = false,
     previousSend?: string,
   ): Promise<MergeAttempt> {
+    const delivery = this.options.tasks.get(taskId)?.delivery;
+    const selected = delivery?.checkTarget;
+    if (selected && mergeCommitPin(delivery, selected))
+      return { ok: false, stop: "guidance", text: m.mergePinnedReviewRequired() };
     const batched = await this.mergeInBatch(taskId, guard, boundary);
     if (batched) return batched;
     // A reviewed outside pull request its review put in the next batch reads its place there.
@@ -474,6 +480,19 @@ export class ChangeMerge {
       };
     }
     const { change, forge } = checked;
+    const requiresPinnedReview = () => {
+      const record = this.options.tasks.get(taskId);
+      const repoId = checked.project ?? record?.repoId;
+      const repo = repoId ? this.options.repos.get(repoId) : undefined;
+      const number = change.number;
+      if (!record || !repo || number === undefined) return false;
+      const { host, owner, name } = forgeOf(publicationRepo(record, repo).origin);
+      return Boolean(
+        host && owner && name && mergeCommitPin(record.delivery, { host, owner, name, number }),
+      );
+    };
+    if (requiresPinnedReview())
+      return { ok: false, stop: "guidance", text: m.mergePinnedReviewRequired() };
     let send: MergeSend | undefined;
     try {
       const record = this.options.tasks.get(taskId);
@@ -602,6 +621,7 @@ export class ChangeMerge {
             forge,
             guard,
             () =>
+              (requiresPinnedReview() ? m.mergePinnedReviewRequired() : undefined) ??
               draftHold() ??
               guard?.beforeDispatch(change.headSha) ??
               boundary?.beforeDispatch(change.headSha),

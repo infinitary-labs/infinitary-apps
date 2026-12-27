@@ -35,6 +35,7 @@ import {
   standingAuthorization,
   taskPull,
 } from "./mergeAuthorization";
+import { reviewRespectsPin } from "./mergeCommitPin";
 import { approvalOwner } from "./mergeIssuerWords";
 import { retryAfter } from "./mergeWaits";
 import { publicationRepo } from "./publicationRepo";
@@ -669,7 +670,24 @@ export class KeptApproval {
       repo && !review && !pull?.review
         ? originalStackBase(this.host.tasks, record, repo, baseline.headSha)
         : undefined;
-    const boundReview = review ?? (pull?.review?.repoId ? pull.review : undefined);
+    // A plain offer already up when the pin was made does not approve the new method.
+    const pinned = shown?.mergeCommitReview
+      ? record.delivery?.mergeReviews?.find((item) => item.id === shown.mergeCommitReview)
+      : undefined;
+    if (
+      shown?.mergeCommitReview &&
+      !reviewId &&
+      (!pinned?.mergeCommit ||
+        pinned.number !== baseline.prNumber ||
+        pinned.headSha !== baseline.headSha ||
+        pinned.host !== offer.host ||
+        pinned.owner !== offer.owner ||
+        pinned.name !== offer.name ||
+        pinned.branch !== pull?.branch ||
+        !reviewRespectsPin(record.delivery, pinned))
+    )
+      return undefined;
+    const boundReview = review ?? pinned ?? (pull?.review?.repoId ? pull.review : undefined);
     return {
       version: 1,
       id: randomUUID(),
@@ -696,7 +714,7 @@ export class KeptApproval {
         branch:
           review?.branch ?? pull?.branch ?? currentChange(record.delivery, record.branch).branch,
         delivery: "direct-pr",
-        method: "squash",
+        method: boundReview?.mergeCommit ? "merge" : "squash",
       },
       ...(boundReview ? { review: boundReview } : {}),
       ...(declared.after ? { after: declared.after } : {}),

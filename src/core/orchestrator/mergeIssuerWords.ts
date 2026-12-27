@@ -8,7 +8,10 @@ export const NEW_MERGE_OFFER =
 
 export function offerHead(approval: MergeAuthorization | undefined): string | undefined {
   return (
-    approval?.questionHead ?? (approval?.issuer === "direction" ? approval.approvedHead : undefined)
+    approval?.questionHead ??
+    (approval?.issuer === "direction" || approval?.review?.mergeCommit
+      ? approval.approvedHead
+      : undefined)
   );
 }
 

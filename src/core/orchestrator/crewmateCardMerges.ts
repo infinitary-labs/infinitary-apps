@@ -204,7 +204,15 @@ export class CrewmateCardMerges {
     const offers = record.delivery?.completionOffers ?? [];
     const same = (offer: { cardId: string; offerId: string }) =>
       offer.cardId === cardId && offer.offerId === offerId;
-    const ambiguous = offers.some((offer) => same(offer) && offer.headSha !== head);
+    const review = record.delivery?.checkTarget;
+    const pinned =
+      review?.mergeCommit && review.number === prNumber && review.headSha === head
+        ? review.id
+        : undefined;
+    const previous = offers.find(same);
+    const ambiguous =
+      previous !== undefined &&
+      (previous.headSha !== head || Boolean(previous.mergeCommitReview) !== Boolean(pinned));
     const baseline =
       !ambiguous &&
       (checked || presentation !== undefined) &&
@@ -235,6 +243,7 @@ export class CrewmateCardMerges {
       headSha: head,
       ...(prNumber === undefined ? {} : { shownFor: prNumber }),
       ...(baseline && prNumber !== undefined ? { prNumber } : {}),
+      ...(baseline && pinned ? { mergeCommitReview: pinned } : {}),
       ...(continues ? { continues: true as const } : {}),
       ...(baseline && presentation
         ? {

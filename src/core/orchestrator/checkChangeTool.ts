@@ -59,6 +59,7 @@ import {
   standingAuthorization,
   unaccountedPaths,
 } from "./mergeAuthorization";
+import { reviewRespectsPin } from "./mergeCommitPin";
 import type { MergeReviews } from "./mergeReviews";
 import { publicationRepo, savedRequestAtRepo } from "./publicationRepo";
 import { repairBaseRefusal } from "./repairBase";
@@ -378,7 +379,8 @@ export class CheckChangeTool {
             item.number === named.handle?.number &&
             item.branch === named.head.branch &&
             (item.repoId ?? record?.repoId) === named.repoId &&
-            !item.skips,
+            !item.skips &&
+            reviewRespectsPin(record?.delivery, item),
         )
         .sort((a, b) => b.at - a.at)[0];
       if (record && named.head.branch !== record.branch && !review && input.pull === undefined) {

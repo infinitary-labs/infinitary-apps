@@ -425,6 +425,13 @@ export class TaskDeliveries {
     this.writer.writeDeliveryRecords(id, records, event);
   }
 
+  recordMergeReviewSelection(
+    id: string,
+    records: Pick<TaskDelivery, "mergeReviews" | "checkTarget" | "mergeCommitPins">,
+  ): void {
+    this.writer.writeDeliveryRecords(id, records);
+  }
+
   /** Bind the reading to the exact approval and version in the same transaction. */
   recordApprovedChangeReading(
     id: string,

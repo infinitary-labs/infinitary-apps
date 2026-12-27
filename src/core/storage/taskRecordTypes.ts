@@ -7,7 +7,7 @@ import type {
 import type { CheckSnapshot, MainCheckEvidence } from "@shared/checkSnapshot";
 import type { HoldOverride } from "@shared/holds";
 import type { LiveValidation } from "@shared/liveValidation";
-import type { MergeReview } from "@shared/mergeReview";
+import type { MergeCommitPin, MergeReview } from "@shared/mergeReview";
 import type { CommittedPlacement } from "@shared/placement";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import type { RoundLines } from "@shared/provenance";
@@ -145,6 +145,7 @@ export type CompletionOffer = {
   /** The saved story this offer showed, when it uses one. */
   presentationRevision?: number;
   presentationContentHash?: string;
+  mergeCommitReview?: string;
   at: number;
 };
 
@@ -338,7 +339,7 @@ export type MergeAuthorization = {
     prNumber?: number;
     branch: string;
     delivery: "direct-pr";
-    method: "squash";
+    method: "squash" | "merge";
   };
   /** The head the captain approved: the one the merge card's checks read. */
   approvedHead: string;
@@ -925,6 +926,8 @@ export type TaskDelivery = {
    * but only `checkTarget` selects it; the task's own branch remains its own.
    */
   mergeReviews?: MergeReview[];
+  /** A batch keeps its merge method and checked identity after old offers leave review history. */
+  mergeCommitPins?: MergeCommitPin[];
   /** Explicitly selected referenced pull request for status and check watches, never branch ownership. */
   checkTarget?: MergeReview;
   /**

@@ -1427,7 +1427,12 @@ export function decideMergeRepair(
   standInFront(tasks, builderId, (item) => item.undecided?.assessment?.taskId === assessorId);
   const authorization = standingAuthorization(tasks.get(builderId)?.delivery);
   const undecided = authorization?.undecided;
-  if (!authorization || !undecided || undecided.assessment?.taskId !== assessorId) {
+  if (
+    !authorization ||
+    !undecided ||
+    undecided.assessment?.taskId !== assessorId ||
+    (authorization.review?.mergeCommit && undecided.toHead !== authorization.approvedHead)
+  ) {
     return { decided: "stale" };
   }
   const assessment = { ...undecided.assessment, verdict, decidedAt: now };
@@ -1661,7 +1666,7 @@ export function keptNote(
     : `When the crewmate pushes a new version - brought up to date, or a fix for what stopped the merge - it declares the repair with check_change conflictRepair from ${head}: impact none keeps the approval; changed-work ends it and it puts up a new merge card, ${CHANGED_CARD_DECIDER}`;
   // i18n-exempt: the first mate reads the repair instructions at this version
   if (pinned && isRepairStop(wait))
-    return `${kept} The crewmate reads what stopped ${head} and fixes it if needed. ${NEW_MERGE_OFFER}`;
+    return `The merge approval stays with ${head}. The crewmate reads what stopped it and fixes it if needed. ${NEW_MERGE_OFFER}`;
   // i18n-exempt: the first mate reads the red-check recovery instruction
   if (pinned && wait === "checks" && checks === "red")
     return `${kept} The checks failed for ${head}. Diagnose them; when only the captain can pass the hold, return this task to asking first. ${NEW_MERGE_OFFER}`;

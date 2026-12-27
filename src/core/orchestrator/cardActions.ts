@@ -1035,9 +1035,17 @@ export class CardActions {
         });
         return {};
       }
-      if (merge.review) {
+      const approved = standingAuthorization(this.core.options.tasks.get(card.taskId)?.delivery);
+      const bound =
+        approved?.card.id === card.id &&
+        approved.card.offerId === card.offerId &&
+        approved.review?.mergeCommit
+          ? approved.review.id
+          : undefined;
+      const review = merge.review ?? bound;
+      if (review) {
         void this.core.settling.kept
-          .requestMerge(card.taskId, merge.review, false, merge.after)
+          .requestMerge(card.taskId, review, false, merge.after)
           .catch((caught: unknown) => {
             console.warn("[crew] requested merge failed:", caught);
           });

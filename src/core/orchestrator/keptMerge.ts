@@ -103,7 +103,7 @@ export class KeptMerge {
         const outcome = kept
           ? {
               ...result,
-              text: `${result.text}\n\n${keptNote(kept.issuer, kept.wait, kept.head, placeOf(this.host.repos, record), currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)), Boolean(approved?.questionHead))}`,
+              text: `${result.text}\n\n${keptNote(kept.issuer, kept.wait, kept.head, placeOf(this.host.repos, record), currentCheckStatus(this.host.tasks.get(taskId)?.delivery), this.approvals.batchWarning(taskId, kept.wait), result.skip, this.approvals.guidanceHoldOf(taskId, standingAuthorization(this.host.tasks.get(taskId)?.delivery)), Boolean(offerHead(approved)))}`,
             }
           : result;
         if (kept?.changed && unattended)
@@ -195,9 +195,10 @@ export class KeptMerge {
     // An approval the app kept from the merge card passes the one merge gate
     // again on every run (INF-2744): autonomy turned off, a crewmate's
     // asks-first or a hold ends it, and the merge is the captain's.
-    const reading = offerHead(authorization)
-      ? this.host.mergeDecision?.(record, authorization.review?.id, authorization.approvedHead)
-      : undefined;
+    const reading =
+      authorization.questionHead || authorization.issuer === "direction"
+        ? this.host.mergeDecision?.(record, authorization.review?.id, authorization.approvedHead)
+        : undefined;
     if (reading === "checking") return true;
     if (
       authorization.issuer === "direction" &&

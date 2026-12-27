@@ -1,10 +1,22 @@
+import { createHash } from "node:crypto";
+import type { ChangePresentation } from "@shared/changePresentation";
 import { WORK_TOOL_REQUESTS } from "@shared/workTools";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { presentationContentHash, presentationMarkdown } from "../src/core/forge";
 import { GitHubForge } from "../src/core/forge/providers/github/githubForge";
 import { PlacedTasks } from "../src/core/helper/placedTasks";
 import { type TaskAsks, toolCallbacks } from "../src/core/helper/toolCallbacks";
+import { type ChangeDelivery, createChangeDelivery } from "../src/core/orchestrator/changeDelivery";
+import { ChangePresentations } from "../src/core/orchestrator/changePresentations";
 import type { MergeGuard } from "../src/core/orchestrator/mergeOutcome";
 import { type GitHubStub, startGitHubStub } from "./e2e/githubStub";
+import {
+  completionBody,
+  fakeCrewmate,
+  intentOf,
+  METER_RISK,
+  setup as setupCrew,
+} from "./helpers/crewHarness";
 import { type FakeForge, insertDirectPrTask, setup } from "./helpers/prCiHarness";
 import { scratchDir } from "./helpers/scratchDirs";
 
@@ -33,21 +45,28 @@ describe("the merge card for a repository-managed release batch", () => {
   async function onBatch() {
     const stub = await startGitHubStub();
     github = stub;
-    const setHead = (headSha: string) =>
-      stub.serveNumbered({ number: PULL, branch: BRANCH, title: TITLE, headSha });
+    const setHead = (headSha: string, body?: string) =>
+      stub.serveNumbered({ number: PULL, branch: BRANCH, title: TITLE, headSha, body });
     setHead(HEAD);
-    const sent: { path: string; body: unknown }[] = [];
+    const sent: { method: string; path: string; body: unknown }[] = [];
+    let retargeted = false;
     let unavailable:
       | "settings"
       | "rules"
       | "malformed-rules"
+      | "malformed-methods"
+      | "retargeted"
       | "raced-queue"
       | "raced-head"
       | undefined;
     const fetcher: typeof fetch = async (input, init) => {
       const { pathname: path } = new URL(String(input instanceof Request ? input.url : input));
       if (init?.method && init.method !== "GET")
-        sent.push({ path, body: init.body ? JSON.parse(String(init.body)) : undefined });
+        sent.push({
+          method: init.method,
+          path,
+          body: init.body ? JSON.parse(String(init.body)) : undefined,
+        });
       if (init?.method === "PUT" && /\/merge(?:-async)?$/.test(path)) {
         if (unavailable === "raced-head") setHead(LATER);
         if (unavailable === "raced-queue")
@@ -58,7 +77,16 @@ describe("the merge card for a repository-managed release batch", () => {
       }
       if (unavailable === "settings" && path === REPO)
         return Response.json({ default_branch: "main" });
+      if (path === PR && retargeted && init?.method === "GET") {
+        const original = await fetch(input, init);
+        return Response.json({ ...(await original.json()), base: { ref: "maintenance" } });
+      }
       if (path === `${REPO}/rules/branches/main`) {
+        if (unavailable === "retargeted") retargeted = true;
+        if (unavailable === "malformed-methods")
+          return Response.json([
+            { type: "pull_request", parameters: { allowed_merge_methods: "squash" } },
+          ]);
         if (unavailable === "rules")
           return Response.json({ message: "Resource not accessible" }, { status: 403 });
         if (unavailable === "malformed-rules") return Response.json([{}]);
@@ -83,10 +111,19 @@ describe("the merge card for a repository-managed release batch", () => {
       if (!review) throw new Error("the existing batch was not selected");
       return review.id;
     };
-    const click = (guard?: MergeGuard) => service.reviews.mergeReview(taskId, selected(), guard);
+    const click = (
+      guard: MergeGuard = {
+        head: HEAD,
+        prNumber: PULL,
+        unattended: false,
+        beforeDispatch: () => undefined,
+      },
+    ) => service.reviews.mergeReview(taskId, selected(), guard);
     return {
       check,
       click,
+      forge,
+      tasks,
       selected,
       sent,
       stub,
@@ -116,12 +153,238 @@ describe("the merge card for a repository-managed release batch", () => {
     ).toBe(true);
     expect(batch.sent).toEqual([
       {
+        method: "PUT",
         path: `${PR}/merge`,
         body: { sha: HEAD, merge_method: "merge", commit_title: TITLE, commit_message: "" },
       },
     ]);
     expect(batch.stub.merges()).toMatchObject([{ number: PULL, sha: HEAD, method: "merge" }]);
     await annotate(`Outbound GitHub requests: ${JSON.stringify(batch.sent)}`);
+  });
+
+  async function onCard(batch: Awaited<ReturnType<typeof onBatch>>) {
+    const model = fakeCrewmate();
+    let service: ChangeDelivery;
+    const crew = setupCrew(model, {
+      mergePullRequest: (...args) => service.merges.merge(...args),
+      mergeReview: (...args) => service.reviews.mergeReview(...args),
+      reviewGate: (...args) => service.reviews.reviewGate(...args),
+      checkCi: (...args) => service.checks.readForOffer(...args),
+      completionPresentation: (...args) => service.publication.completionPresentation(...args),
+      readPull: (...args) => service.merges.pullState(...args),
+    });
+    const { repo } = await crew.repos.setup({ kind: "init", name: "MeterLab" });
+    crew.repos.configure(repo.id, {
+      delivery: "direct-pr",
+      origin: "https://github.com/octo/meterlab.git",
+    });
+    service = createChangeDelivery({
+      tasks: crew.tasks,
+      repos: crew.repos,
+      forgeFor: () => batch.forge,
+      presentations: new ChangePresentations({
+        tasks: crew.tasks,
+        mediaDir: () => crew.paths.crewmatesDir,
+        head: async () => HEAD,
+      }),
+      validateRange: async () => {},
+    });
+    const { taskId: id } = await crew.supervisor.intake.commission({
+      title: "Release the next meter build",
+      repoId: repo.id,
+      intent: intentOf("Merge the checked release batch with a merge commit"),
+      shape: { rigor_ask: "quick" },
+    });
+    await vi.waitFor(() => expect(crew.specs[0]).toBeDefined());
+    const check = (input: Parameters<typeof service.checkTool.checkForCrew>[1]) =>
+      service.checkTool.checkForCrew(id, input);
+    const card = async (route: "named" | "story" | "current") => {
+      const review = crew.tasks.get(id)?.delivery?.checkTarget;
+      if (!review) throw new Error("The batch was not checked");
+      const offer = `<p>Merge batch 12 with a merge commit at <code>${HEAD}</code>.</p>`;
+      if (route === "story") {
+        const story: ChangePresentation = {
+          version: 1,
+          taskId: id,
+          revision: 1,
+          title: TITLE,
+          destination: await batch.forge.storyDestination(),
+          base: HEAD,
+          head: HEAD,
+          why: ["Publish the checked release batch."],
+          whatChanged: ["Prepare the meter fixes for release."],
+          before: ["The fixes are not published."],
+          after: [`Merge with a merge commit at ${HEAD}.`],
+          verification: ["The batch checks passed."],
+          noPicture: "This is a release operation.",
+          views: [],
+          risk: METER_RISK,
+          requiredActions: [],
+          unfinished: [],
+          projectText: "",
+          assets: [],
+          pictures: [],
+          squash: { subject: TITLE, body: "" },
+        };
+        const region = presentationMarkdown(story, new Map(), "passed");
+        batch.setHead(HEAD, region);
+        const publication = {
+          revision: 1,
+          head: HEAD,
+          number: PULL,
+          region,
+          state: "confirmed" as const,
+          regionHash: createHash("sha256").update(region).digest("hex"),
+          contentHash: presentationContentHash(story),
+        };
+        crew.tasks.delivery.updateChangePresentation(id, () => ({
+          revisions: [story],
+          receipts: [],
+          publication,
+          published: publication,
+        }));
+      }
+      await crew.specs[0]?.onCard?.({
+        id: "release-batch",
+        ...(route === "story"
+          ? { presentationRevision: 1 }
+          : {
+              title: "Merge release batch 12",
+              requiredActions: [],
+              body: completionBody(offer),
+            }),
+        actions: [
+          {
+            id: "merge",
+            label: "Merge",
+            default: true,
+            effect: {
+              kind: "merge",
+              after: "continue",
+              asksFirst: "Approve this release batch",
+              ...(route === "named" ? { review: review.id } : {}),
+            },
+          },
+        ],
+      });
+      const shown = () => crew.cards().find((entry) => entry.id === `card-${id}-release-batch`);
+      await vi.waitFor(() =>
+        expect(shown()?.actions.some((action) => action.id === "merge")).toBe(true),
+      );
+      model.finishPrompt();
+      await vi.waitFor(() => expect(shown()?.status).toBe("ready"));
+      return () => crew.supervisor.cardActions.act(`card-${id}-release-batch`, "merge");
+    };
+    return {
+      card,
+      check,
+      record: () => crew.tasks.get(id),
+      supervisor: crew.supervisor,
+    };
+  }
+
+  it.for(["named", "story"] as const)(
+    "the %s merge card sends one guarded PUT with merge and the checked SHA",
+    async (route, { annotate }) => {
+      const batch = await onBatch();
+      const crew = await onCard(batch);
+      expect(await crew.check({ pull: PULL, mergeCommit: HEAD })).toContain(
+        "Offer only a merge commit",
+      );
+      const click = await crew.card(route);
+      click();
+      await vi.waitFor(() => expect(batch.stub.merges()).toHaveLength(1));
+      expect(batch.sent).toEqual([
+        {
+          method: "PUT",
+          path: `${PR}/merge`,
+          body: {
+            sha: HEAD,
+            merge_method: "merge",
+            commit_title: TITLE,
+            commit_message: "",
+          },
+        },
+      ]);
+      await annotate(`${route} merge card outgoing request: ${JSON.stringify(batch.sent)}`);
+    },
+  );
+
+  it("asks for a fresh check and card when a kept approval's head moves", async ({ annotate }) => {
+    const batch = await onBatch();
+    const crew = await onCard(batch);
+    await crew.check({ pull: PULL, mergeCommit: HEAD });
+    const click = await crew.card("named");
+    const requestMerge = vi.spyOn(crew.supervisor.settling.kept, "requestMerge");
+    batch.setHead(LATER);
+    click();
+    await vi.waitFor(() =>
+      expect(crew.record()?.delivery?.mergeAuthorization?.waiting?.on).toBe("repair"),
+    );
+    const outcome = (await requestMerge.mock.results[0]?.value)?.text;
+    expect(outcome).toContain("Check the new version and offer it again");
+    expect(outcome).not.toContain("conflictRepair");
+    expect(outcome).not.toContain("do not ask the captain to merge again");
+    const repair = await crew.check({
+      conflictRepair: {
+        fromHead: HEAD,
+        toHead: LATER,
+        newBase: HEAD,
+        impact: "none",
+        changedPaths: [],
+        evidence: "The release batch was updated for the protected branch",
+        validation: "Checked the rebuilt batch locally",
+      },
+    });
+    expect(repair).toContain("cannot carry a merge decision to a new commit");
+    expect(crew.record()?.delivery?.mergeAuthorization).toMatchObject({
+      approvedHead: HEAD,
+      lineage: [],
+    });
+    expect(batch.sent).toEqual([]);
+    await annotate(`${outcome} Repair answer: ${repair}; requests: ${JSON.stringify(batch.sent)}`);
+  });
+
+  it("does not send from an ordinary current-change card printed before the pin", async () => {
+    const batch = await onBatch();
+    const crew = await onCard(batch);
+    await crew.check({ pull: PULL });
+    const click = await crew.card("current");
+    await crew.check({ pull: PULL, mergeCommit: HEAD });
+    const settle = vi.spyOn(crew.supervisor.settling.settle, "reportCardSettle");
+    click();
+    expect((await settle.mock.results[0]?.value)?.text).toContain("required merge commit");
+    expect(batch.sent).toEqual([]);
+  });
+
+  it("preserves the required method when unrelated reviews evict the pin", async () => {
+    const batch = await onBatch();
+    await batch.check();
+    const original = batch.selected();
+    for (let number = PULL + 1; number <= PULL + 8; number++) {
+      batch.stub.serveNumbered({
+        number,
+        branch: `maintenance/update-${number}`,
+        title: "Update maintenance release",
+        headSha: LATER,
+      });
+      await batch.service.checkTool.checkForCrew(taskId, { pull: number });
+    }
+    expect(
+      batch.tasks.get(taskId)?.delivery?.mergeReviews?.some((item) => item.id === original),
+    ).toBe(false);
+    expect
+      .soft(
+        await batch.service.checkTool.checkForCrew(taskId, {
+          pull: PULL,
+          skipRules: { headSha: HEAD, method: "squash" },
+        }),
+      )
+      .toContain("requires a merge commit");
+    expect(await batch.service.checkTool.checkForCrew(taskId, { pull: PULL })).toContain(
+      "Offer only a merge commit",
+    );
+    expect(batch.sent).toEqual([]);
   });
 
   it.each(["", HEAD.slice(0, 12), LATER])(
@@ -141,7 +404,7 @@ describe("the merge card for a repository-managed release batch", () => {
     expect(batch.sent).toEqual([]);
   });
 
-  it.each(["settings", "rules", "malformed-rules"] as const)(
+  it.each(["settings", "rules", "malformed-rules", "malformed-methods", "retargeted"] as const)(
     "sends nothing when GitHub does not report the %s",
     async (what) => {
       const batch = await onBatch();
@@ -200,6 +463,7 @@ describe("the merge card for a repository-managed release batch", () => {
       expect(outcome.ok).toBe(false);
       expect(batch.sent).toEqual([
         {
+          method: "PUT",
           path: `${PR}/merge`,
           body: { sha: HEAD, merge_method: "merge", commit_title: TITLE, commit_message: "" },
         },

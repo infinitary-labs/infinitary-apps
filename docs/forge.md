@@ -1561,8 +1561,11 @@ For an existing repository-managed batch on GitHub, `check_change` takes `mergeC
 The shell equivalent is `infinitary-change-axi check --pull <number> --merge-commit <checked-head>`.
 This selects an existing pull request from a branch in the task's repository other than the task's own branch; it opens nothing and grants no approval.
 Name the merge commit and its checked version on the ordinary merge card.
-Reading the same pull request again keeps the requirement; a moved head needs a new explicit request at the newly checked head.
-On approval, the app rereads the same pull request and checks, reads the repository settings and the target branch's rules, and sends only a direct merge commit with GitHub's exact-head guard.
+Reading the same pull request again keeps the requirement, even after older reviews leave the task’s review history.
+Both a named-review card and a saved-story card for the selected batch keep that requirement; an older ordinary card cannot approve it.
+A moved head needs a new explicit request and a new merge-card approval at the newly checked head, not a repair under the previous approval.
+On approval, the app rereads the same pull request and checks, reads the repository settings and the target branch's rules, then confirms the pull request still has the same head and destination.
+It sends only a direct merge commit with GitHub's exact-head guard.
 An unavailable method, unreadable rules or head, or a merge queue holds this route rather than sending a squash, rebase, queue request or rule bypass.
 `putIn` has no way of its own to fall back on: every caller passes the way it read, and GitHub and GitLab refuse one that was not read.
 GitHub's answer to a rebase merge names only the last commit it wrote, so `putIn` then reads the repository's activity (`GET .../activity?activity_type=pr_merge`) for the pull request merge whose new commit is that one, and names the commit the default branch stood at before it (`MergeAnswer.from`, `GitHubForge.rebaseStart`); project files count every commit between the two (docs/project-files.md, "Which text runs").

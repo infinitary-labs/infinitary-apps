@@ -60,6 +60,7 @@ import {
   UNDECIDED_REREAD_MS,
 } from "./changeMerge";
 import { MERGE_CHECKS_HOLD_REASON, standingAuthorization } from "./mergeAuthorization";
+import { mergeCommitPin, reviewRespectsPin } from "./mergeCommitPin";
 import { guardedSend, mergedReceipt } from "./mergeHostState";
 import { approvalOwner } from "./mergeIssuerWords";
 import { reasonOf, withdrawnOutcome } from "./mergeOutcome";
@@ -79,13 +80,6 @@ function selectedChangeWords(): string {
 type Reread =
   | { ok: true; forge: Forge; pull: ForgePull }
   | { ok: false; text: string; stop?: MergeStop };
-
-function pinnedReview(
-  reviews: readonly MergeReview[] | undefined,
-  pull: Pick<MergeReview, "host" | "owner" | "name" | "number">,
-): MergeReview | undefined {
-  return reviews?.find((review) => review.mergeCommit && samePull(review, pull));
-}
 
 /**
  * Merge reviews (`docs/forge.md`, "A requested merge"): a pull request the
@@ -136,7 +130,7 @@ export class MergeReviews {
       return "Merge review refused: where this project lives has no pull requests to read.";
     }
     const pullOf = { host: origin.host, owner: origin.owner, name: origin.name, number };
-    const pinned = pinnedReview(record.delivery?.mergeReviews, pullOf);
+    const pinned = mergeCommitPin(record.delivery, pullOf);
     const pinnedHead = mergeCommit ?? pinned?.headSha;
     if (pinnedHead !== undefined && !isFullCommitId(pinnedHead))
       // i18n-exempt: check_change's refusal is served to the crewmate
@@ -320,7 +314,7 @@ export class MergeReviews {
       return "Merge review refused: a merge that skips the branch rules is available on GitHub, including GitHub Enterprise, only.";
     }
     const pullOf = { host: origin.host, owner: origin.owner, name: origin.name, number };
-    if (pinnedReview(record.delivery?.mergeReviews, pullOf))
+    if (mergeCommitPin(record.delivery, pullOf))
       // i18n-exempt: check_change's refusal is served to the crewmate
       return "Merge review refused: this batch requires a merge commit within the branch rules.";
     const opened = await this.openPull(
@@ -442,7 +436,7 @@ export class MergeReviews {
       return CONTRIBUTION_MERGE_REFUSAL;
     const review = record?.delivery?.mergeReviews?.find((item) => item.id === reviewId);
     if (!review) return `Card refused: merge review ${reviewId} is not on this task.`;
-    if (!review.mergeCommit && pinnedReview(record?.delivery?.mergeReviews, review))
+    if (!reviewRespectsPin(record?.delivery, review))
       // i18n-exempt: the card offer refusal is served to the crewmate
       return "Card refused: offer the pinned merge-commit review for this batch.";
     if (review.skips) {
@@ -485,7 +479,7 @@ export class MergeReviews {
     if (!record || !review) {
       return { ok: false, text: `Cannot merge: merge review ${reviewId} is not on this task.` };
     }
-    if (!review.mergeCommit && pinnedReview(record.delivery?.mergeReviews, review))
+    if (!reviewRespectsPin(record.delivery, review) || (review.mergeCommit && !guard))
       return {
         ok: false,
         stop: "guidance",
@@ -504,7 +498,7 @@ export class MergeReviews {
     // pull request until GitHub decides, and sends only where it may merge.
     let attempt = await this.mergeNamed(taskId, review, guard);
     for (const delay of MERGE_RETRY_DELAYS_MS) {
-      if (!attempt.baseMoved) break;
+      if (review.mergeCommit || !attempt.baseMoved) break;
       await sleep(delay);
       attempt = await this.mergeNamed(taskId, review, guard, true);
     }
@@ -722,6 +716,8 @@ export class MergeReviews {
       const message = caught instanceof Error ? caught.message : String(caught);
       return { ok: false, text: `Cannot merge: ${message}`, problem: message };
     }
+    if (!reviewRespectsPin(this.options.tasks.get(taskId)?.delivery, review))
+      return { ok: false, stop: "guidance", text: m.mergePinnedReviewRequired() };
     // Marked before the send: whatever happens next, it is never sent twice.
     this.markSkipSent(taskId, review.id, {});
     const merged = mergedPastRulesLine(label, place, Boolean(review.skips?.rules.length));
@@ -1025,12 +1021,14 @@ export class MergeReviews {
       return {
         ok: false,
         text:
-          guard && fresh.stop === "moved"
-            ? isForkReview(review)
-              ? // i18n-exempt: served to the crewmate as check_change's answer
-                `Cannot merge: the pull request moved past the approved version. If the crew brought it up to date on the contributor's branch, declare that update with ${appTool("check_change")} conflictRepair; ${approvalOwner(guard.issuer)} approval is kept. A contributor's own later version needs a new review and a new click.`
-              : `Cannot merge: the pull request moved past the approved version. Declare its repair with ${appTool("check_change")} conflictRepair; ${approvalOwner(guard.issuer)} approval is kept.`
-            : `Cannot merge: ${fresh.text}`,
+          review.mergeCommit && fresh.stop === "moved"
+            ? m.mergePinnedHeadChanged()
+            : guard && fresh.stop === "moved"
+              ? isForkReview(review)
+                ? // i18n-exempt: served to the crewmate as check_change's answer
+                  `Cannot merge: the pull request moved past the approved version. If the crew brought it up to date on the contributor's branch, declare that update with ${appTool("check_change")} conflictRepair; ${approvalOwner(guard.issuer)} approval is kept. A contributor's own later version needs a new review and a new click.`
+                : `Cannot merge: the pull request moved past the approved version. Declare its repair with ${appTool("check_change")} conflictRepair; ${approvalOwner(guard.issuer)} approval is kept.`
+              : `Cannot merge: ${fresh.text}`,
         ...(fresh.stop ? { stop: fresh.stop } : {}),
         ...(fresh.stop === "checks" ? { notGreen: true } : {}),
       };
@@ -1114,11 +1112,38 @@ export class MergeReviews {
           ok: false,
           text: m.mergePinnedMethodUnavailable(),
         };
+      if (mergeCommit) {
+        const last = await this.reread(candidate, async () => ({
+          pull: await this.context.pullOf(forge, review.number),
+          waited: 0,
+        }));
+        if (!last.ok)
+          return {
+            ok: false,
+            stop: last.stop,
+            text: last.stop === "moved" ? m.mergePinnedHeadChanged() : `Cannot merge: ${last.text}`,
+          };
+        const stop = readinessStop(
+          forge,
+          last.pull,
+          { head: candidate.headSha },
+          this.options.tasks.get(taskId)?.delivery?.pullReview,
+        );
+        if (stop) return stop;
+      }
       const way = mergeCommit ? "merge" : await wayToSend(forge, change);
       send = await sendMerge(forge, change, candidate.headSha, way, {
         mergeCommit,
         prepare: (sent) =>
-          atDispatch(forge, guard, () => guard?.beforeDispatch(candidate.headSha), sent),
+          atDispatch(
+            forge,
+            guard,
+            () =>
+              !reviewRespectsPin(this.options.tasks.get(taskId)?.delivery, review)
+                ? m.mergePinnedReviewRequired()
+                : guard?.beforeDispatch(candidate.headSha),
+            sent,
+          ),
         markUnbound: guard?.markUnbound,
         markUnconfirmed: guard?.markUnconfirmed,
       });
@@ -1157,7 +1182,10 @@ export class MergeReviews {
       : refusal;
     return {
       ok: false,
-      text: `Cannot merge: ${message}`,
+      text:
+        review.mergeCommit && stop === "moved"
+          ? m.mergePinnedHeadChanged()
+          : `Cannot merge: ${message}`,
       problem: message,
       stop,
       ...(caught instanceof ForgeBaseMoved && (stop === undefined || stop === "computing")

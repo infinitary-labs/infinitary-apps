@@ -40,6 +40,7 @@ import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangePresentations } from "./changePresentations";
 import { carriedReview, type LineageFacts, type LineageQuestion } from "./mergeAuthorization";
+import { samePinPull } from "./mergeCommitPin";
 import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
 import type { TheirStories } from "./theirStory";
@@ -475,13 +476,24 @@ export class ChangeContext {
       review.opened || !openedByTask(record, review.number, review.repoId ?? record.repoId)
         ? review
         : { ...review, opened: true as const };
+    const delivery = this.options.tasks.get(record.id)?.delivery;
     const kept = [
       named,
-      ...(record.delivery?.mergeReviews ?? []).filter((item) => item.id !== review.id),
+      ...(delivery?.mergeReviews ?? []).filter((item) => item.id !== review.id),
     ].slice(0, MERGE_REVIEW_CAP);
+    const { host, owner, name, number, headSha, branch, base, headRepoId } = review;
+    const pin = { host, owner, name, number, headSha, branch, base, headRepoId };
     const own = review.branch === record.branch && !isForkReview(review);
-    this.options.tasks.delivery.recordPermissionRecords(record.id, {
+    this.options.tasks.delivery.recordMergeReviewSelection(record.id, {
       mergeReviews: kept,
+      ...(review.mergeCommit
+        ? {
+            mergeCommitPins: [
+              pin,
+              ...(delivery?.mergeCommitPins ?? []).filter((item) => !samePinPull(item, pin)),
+            ],
+          }
+        : {}),
       ...(own ? {} : { checkTarget: named }),
     });
     if (own) this.options.tasks.delivery.selectOwnChange(record.id, { ...review, url: readURL });

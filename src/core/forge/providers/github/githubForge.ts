@@ -856,7 +856,7 @@ export class GitHubForge implements Forge {
         true,
       );
     const { ways } = await this.mergeSettings();
-    const rules = await this.branchRules(change.base);
+    const rules = await this.branchRules(change.base, true);
     if (
       !waysUnderRules(ways, rules).merge ||
       rules.some((set) => set.rules.includes("merge_queue"))
@@ -1258,7 +1258,7 @@ export class GitHubForge implements Forge {
    * each read once for what this sign-in may skip (`current_user_can_bypass`).
    * A list longer than the app reads is refused, never read as complete.
    */
-  async branchRules(branch: string): Promise<ForgeRuleset[]> {
+  async branchRules(branch: string, requireReadableMethods = false): Promise<ForgeRuleset[]> {
     const found = new Map<number, { rules: Set<string>; mergeMethods?: string[] }>();
     const path = `${this.repoPath()}/rules/branches/${branch.split("/").map(encodeURIComponent).join("/")}`;
     for (let page = 1; ; page++) {
@@ -1280,6 +1280,24 @@ export class GitHubForge implements Forge {
         const entry = found.get(id) ?? { rules: new Set<string>() };
         if (rule.type) entry.rules.add(rule.type);
         const methods = rule.parameters?.allowed_merge_methods;
+        if (
+          requireReadableMethods &&
+          rule.type === "pull_request" &&
+          ((rule.parameters !== undefined &&
+            (rule.parameters === null ||
+              typeof rule.parameters !== "object" ||
+              Array.isArray(rule.parameters))) ||
+            (methods !== undefined &&
+              (!Array.isArray(methods) ||
+                methods.some(
+                  (method) => method !== "merge" && method !== "squash" && method !== "rebase",
+                ))))
+        )
+          throw new ForgeError(
+            "refused",
+            `${this.place} did not report valid merge methods for the branch rules.`,
+            true,
+          );
         // A merge queue merges every pull request its own one way, whatever a request names.
         const queueWay = rule.parameters?.merge_method;
         const named =

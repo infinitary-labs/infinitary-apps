@@ -10,6 +10,11 @@ import * as m from "./i18n/messages.generated.ts";
  */
 
 export const MERGE_REVIEW_METHODS = ["squash"] as const;
+export type MergeCommitPin = Pick<
+  MergeReview,
+  "host" | "owner" | "name" | "number" | "headSha" | "branch" | "base" | "headRepoId"
+>;
+
 export type MergeReviewMethod = (typeof MERGE_REVIEW_METHODS)[number];
 
 /**

@@ -8,4 +8,4 @@ The slowest case of each is its first one,
 at its fastest 2.2 s and 2.1 s on hosted Linux.
 
 `tests/mergeCardCommit.test.ts` also runs in the integration cohort, with the 5 s default budget.
-It runs the change service and GitHub forge against an isolated GitHub stand-in on a local port.
+It drives the crew supervisor’s merge cards, change service and GitHub forge against an isolated GitHub stand-in on a local port.

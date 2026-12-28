@@ -233,6 +233,14 @@ export function openCheckedDatabase(
   registerViewFunctions(db);
   registerTaskSearch(db);
   migrate(db, throughVersion, options?.deferQueryIndexes === true);
+  // A nested write's undo pages stay in memory: past 64 KiB SQLite otherwise
+  // makes a temporary file for them inside the write, on this thread, and
+  // closes it in the commit, both of which macOS holds while it reserves disk
+  // space. The pages are never used for crash recovery. Set after the
+  // migrations, whose large sorts may still spill to disk, and before any
+  // temporary trigger or view, which changing this setting drops.
+  // i18n-exempt: SQL, never shown to a person
+  db.pragma("temp_store = MEMORY");
   // A home that already moved still names the older folder on a task held
   // elsewhere. Each move is repaired once, and a folder with no move record
   // is left alone (folderMove/taskFolders.ts).

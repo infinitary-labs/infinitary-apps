@@ -1,4 +1,5 @@
-import { type FollowerRead, type SessionStep, SessionStepper } from "./sessionReader";
+import type { FollowerRead } from "./sessionReader";
+import { type SessionStep, SessionStepper } from "./sessionStepper";
 
 /** What a session's entries are read into as they are given; it decides what it keeps of them. */
 export type SessionFold = { add(entries: SessionStep["entries"]): unknown };

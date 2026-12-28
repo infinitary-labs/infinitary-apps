@@ -66,7 +66,7 @@ import { bytesBetween, leavePicturesInFile, withPictureOf } from "./savedPicture
  * the offline scripts load this file through Node's type stripping.
  */
 
-type JsonRecord = Record<string, unknown>;
+export type JsonRecord = Record<string, unknown>;
 
 export type SessionDialect = "pi" | "claude";
 
@@ -339,7 +339,7 @@ export function claudeSessionEntries(lines: JsonRecord[], sidecar: JsonRecord[])
  * was appended. A later line of a message the mapper already holds joins
  * that message's entry, as the client writes one line per content block.
  */
-class ClaudeSessionMapper {
+export class ClaudeSessionMapper {
   private readonly contracts: ReturnType<typeof sidecarContracts>;
   private readonly out: JsonRecord[] = [];
   private readonly toolNames = new Map<string, string>();
@@ -541,7 +541,7 @@ export type FollowerRead = {
 };
 
 /** The file as it stands now; null when it cannot be read. */
-function fileLook(path: string): FollowerRead["file"] {
+export function fileLook(path: string): FollowerRead["file"] {
   try {
     const { ino, size } = statSync(path);
     return { ino, size };
@@ -555,7 +555,7 @@ function fileLook(path: string): FollowerRead["file"] {
  * once each, in order. A file shorter than what was read, or one written
  * again whole (`SavedOutsideData`), reads from its start again.
  */
-class SessionTail {
+export class SessionTail {
   dialect: SessionDialect | null = null;
   /** The byte just past the last whole line read. */
   offset = 0;
@@ -566,9 +566,12 @@ class SessionTail {
     this.path = path;
   }
 
-  /** Follows the file at `ino` and `size`; true when it reads from its start again. */
-  follow(ino: number, size: number): boolean {
-    const restarted = size < this.offset || ino !== this.ino || this.dialect === null;
+  /**
+   * Follows the file at `ino` and `size`, from its start again when it is
+   * `rewritten` or cannot hold what was read; true when it does.
+   */
+  follow(ino: number, size: number, rewritten = false): boolean {
+    const restarted = rewritten || size < this.offset || ino !== this.ino || this.dialect === null;
     if (restarted) {
       this.offset = 0;
       this.dialect = sessionDialectAt(this.path);
@@ -734,54 +737,6 @@ export class SessionFollower {
 
   private entries(): readonly JsonRecord[] {
     return this.claude ? this.claude.entries() : this.pi;
-  }
-}
-
-/** One step of a session read a part at a time (`SessionStepper`). */
-export type SessionStep = {
-  /** The session reads from its start again, so what earlier steps gave no longer stands. */
-  restarted: boolean;
-  /** The entries this step gives, in order, each given once but for its `joined` lines (`ClaudeSessionMapper.take`). */
-  entries: readonly JsonRecord[];
-  /** Whether lines this look found are still to be taken. */
-  more: boolean;
-  /** The file as this step found it, null when it could not be read. */
-  file: FollowerRead["file"];
-};
-
-/**
- * A growing session's entries as `SessionFollower` maps them, a bounded
- * step at a time and none of them kept, for a reader that needs only who
- * wrote each and when (`ClaudeSessionMapper.take`). A long session costs
- * the memory of one step, and one that grew costs only its new lines.
- */
-export class SessionStepper {
-  private readonly tail: SessionTail;
-  private claude: ClaudeSessionMapper | null = null;
-  private readonly path: string;
-
-  constructor(path: string) {
-    this.path = path;
-    this.tail = new SessionTail(path);
-  }
-
-  /** The next `max` bytes of whole lines, or one line where a line is longer than that. */
-  next(max: number): SessionStep {
-    const look = fileLook(this.path);
-    if (!look) return { restarted: false, entries: [], more: false, file: null };
-    const restarted = this.tail.follow(look.ino, look.size);
-    if (restarted)
-      this.claude = this.tail.dialect === "claude" ? new ClaudeSessionMapper([]) : null;
-    if (this.tail.dialect === null)
-      return { restarted: true, entries: [], more: false, file: null };
-    const lines = this.tail.take(look.size, max);
-    for (const line of lines ?? []) this.claude?.push(line);
-    return {
-      restarted,
-      entries: this.claude ? this.claude.take() : (lines ?? []),
-      more: lines !== null && this.tail.offset < look.size,
-      file: look,
-    };
   }
 }
 

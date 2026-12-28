@@ -110,11 +110,9 @@ and the next response that asks for a call carries the next `index`.
 The numbers come from the responses the record gives, never from its size,
 and while the app runs they belong to the session, not to what its record holds now.
 A compaction's summary joins the record and leaves the responses before it in place.
-A record written again as another file, or shorter, even at the size it had, is read from its start:
+A record written again, as another file or in place, even at the size it had, is read from its start:
 each response it still holds keeps its number, none is numbered twice,
 and a new response carries the next `index` even when the responses before it are gone.
-A record written again in place at the size it had is not read again:
-a call only in its rewritten part gets no number, and a call after it gets the next.
 After the app restarts, the numbers come again from the responses the record holds,
 so responses a record lost before the restart no longer count.
 A session that goes on under a new id, such as a Claude session the app renews, numbers its own record from 1.

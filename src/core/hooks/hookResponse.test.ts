@@ -169,6 +169,31 @@ describe("the response a call came in", () => {
     expect(await responses.of(path, "call-4")).toEqual({ id: "e8", index: 3 });
   });
 
+  // docs/hooks.md, "The wire": a hook reads the record no longer than its
+  // call runs, even through one line longer than a read step.
+  it("stops inside a line longer than a read step once its time is over, and numbers on after it", async () => {
+    const path = join(scratchDir("infinitary-hook-response-long-"), `${SESSION}.jsonl`);
+    writeFileSync(
+      path,
+      PI_HEADER +
+        piLine("e1", null, { type: "message", message: PI_PROMPT }) +
+        piLine("e2", "e1", { type: "message", message: piAsks({ "call-1": "pnpm test" }) }) +
+        piLine("e3", "e2", {
+          type: "message",
+          message: piResult("call-1", "ok\n".repeat(1_000_000)),
+        }) +
+        piLine("e4", "e3", { type: "message", message: piAsks({ "call-2": "git status" }) }),
+    );
+    expect(await new RecordResponses().of(path, "call-2")).toEqual({ id: "e4", index: 2 });
+
+    const responses = new RecordResponses();
+    let checks = 0;
+    // Over from the third check: after one step up to the long line and one into it.
+    const overInsideTheLine = () => ++checks > 2;
+    expect(await responses.of(path, "call-2", overInsideTheLine)).toBeUndefined();
+    expect(await responses.of(path, "call-2")).toEqual({ id: "e4", index: 2 });
+  });
+
   it("keeps a Claude response's number when its calls land in later lines", async () => {
     const responses = new RecordResponses();
     const path = join(scratchDir("infinitary-hook-response-claude-"), `${SESSION}.jsonl`);
@@ -216,8 +241,8 @@ describe("the response a call came in", () => {
   });
 
   // The same session's copy, read up to its second response, is written
-  // again at its size with only a summary in place of the responses, then a
-  // new response follows.
+  // again at its size with only a summary and a new response in place of the
+  // responses before.
   it.each([
     {
       how: "as another file",
@@ -229,7 +254,7 @@ describe("the response a call came in", () => {
     },
     { how: "in place", newInode: false, write: writeFileSync },
   ])(
-    "numbers on after the copy is written again $how at its size without the responses before it",
+    "numbers the new response in a copy written again $how at its size without the responses before it",
     async ({ newInode, write }) => {
       const responses = new RecordResponses();
       const path = join(scratchDir("infinitary-hook-response-again-"), `${SESSION}.jsonl`);
@@ -237,14 +262,13 @@ describe("the response a call came in", () => {
       expect(await responses.of(path, "toolu_02")).toEqual({ id: "u-b1", index: 2 });
       const { ino, size } = statSync(path);
 
-      const lost = (words: string) => PROMPT + summaryLine("u-prompt", words);
-      write(path, lost("x".repeat(size - Buffer.byteLength(lost("")))));
+      const again = (words: string) =>
+        PROMPT +
+        summaryLine("u-prompt", words) +
+        assistantLine("u-c1", "u-summary", "msg_01C", shellUse("toolu_03", "ls"));
+      write(path, again("x".repeat(size - Buffer.byteLength(again("")))));
       expect(statSync(path).size).toBe(size);
       expect(statSync(path).ino !== ino).toBe(newInode);
-      appendFileSync(
-        path,
-        assistantLine("u-c1", "u-summary", "msg_01C", shellUse("toolu_03", "ls")),
-      );
 
       expect(await responses.of(path, "toolu_03")).toEqual({ id: "u-c1", index: 3 });
       expect(await responses.of(path, "toolu_01")).toEqual({ id: "u-a1", index: 1 });

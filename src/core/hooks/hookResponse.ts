@@ -1,5 +1,5 @@
 import { setImmediate as nextTurn } from "node:timers/promises";
-import { type SessionStep, SessionStepper } from "../storage/sessionReader";
+import { type SessionStep, SessionStepper } from "../storage/sessionStepper";
 
 /**
  * The model response that asked for a call, as an after-call hook reads it
@@ -58,12 +58,11 @@ const STEP_BYTES = 512 * 1024;
 /**
  * One session's record read as it grows, a bounded step at a time, for the
  * responses in it that asked for calls. The numbers belong to the session,
- * not to what its record holds now: a record written again on another inode
- * or shorter (`SessionStepper`) is read from its start into the same
+ * not to what its record holds now: a record written again, as another
+ * file or in place (`SessionStepper`), is read from its start into the same
  * numbers, so a response it lost keeps its number unused and a new one takes
- * the next. One written again in place at the size it had is not read
- * again, and a call only in its rewritten part names no response. A record
- * at another path, the session going on under a new id, numbers from 1.
+ * the next. A record at another path, the session going on under a new id,
+ * numbers from 1.
  */
 export class RecordResponses {
   private place: { path: string; stepper: SessionStepper; numbers: ResponseNumbers } | undefined;

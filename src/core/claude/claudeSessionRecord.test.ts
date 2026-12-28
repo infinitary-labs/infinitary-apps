@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { RecordResponses } from "../hooks/hookResponse";
-import { SessionStepper } from "../storage/sessionReader";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
+import { SessionStepper } from "../storage/sessionStepper";
 import { CALL_LINE_WAIT_MS, ClaudeSessionRecord } from "./claudeSessionRecord";
 import { ClaudeTranscriptLookup } from "./claudeTranscript";
 

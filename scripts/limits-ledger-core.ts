@@ -727,6 +727,10 @@ export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
       "a conversation takes seconds to open, and one that never answered held every later message; the opening ends, the message waits on the lane, and the failure card offers Retry",
     ),
   },
+  "src/core/orchestrator/sharedAnswers.ts": {
+    FILED_ANSWERS_MAX: physical("each past it is saved whole; the message names its file"),
+    UNFILED_ANSWERS_MAX: physical("each past it is left out; the message names the read for it"),
+  },
   "src/core/orchestrator/workflowEvidence.ts": {
     SHORT_READ_MAX_CHARS: physical("jobs past it are left out; the answer counts how many"),
   },

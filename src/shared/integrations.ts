@@ -1405,7 +1405,6 @@ export const ASK_ROW_WORDS = {
   /** The tally under the rows: "2 of 3 ticked to run on your click". */
   of: " of ",
   ticked: " ticked to run on your click",
-  joined: "Joined while this card waited",
 } as const;
 
 /**

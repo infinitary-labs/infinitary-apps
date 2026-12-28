@@ -36,6 +36,7 @@ import {
   type IntegrationAllowance,
   NEVER_SENT_AGAIN,
   refuseWaiting,
+  replacesCallRefusal,
   replacesRefusal,
   type WriteAsk,
   type WriteAskOutcome,
@@ -610,8 +611,8 @@ export class TaskDeliveries {
   }
 
   /**
-   * Keep a write the crewmate asked to send (FI3-1571 piece 4), or a reword
-   * in the place of the waiting write it `replaces` (`withWriteAsk`). A
+   * Keep a write the crewmate asked to send (FI3-1571 piece 4), or a changed
+   * one in the place of the waiting ask it `replaces` (`withWriteAsk`). A
    * closed task keeps none.
    */
   keepWriteAsk(id: string, ask: WriteAsk, replaces?: string): void {
@@ -622,8 +623,11 @@ export class TaskDeliveries {
         throw new TaskGraphRefusal(`Refused: ${keyOrId(record)} is closed.`);
       }
       const writeAsks = withWriteAsk(record.delivery?.writeAsks ?? [], ask, replaces);
-      // i18n-exempt: served to the crewmate as a tool answer
-      if (!writeAsks) throw new TaskGraphRefusal(`Refused: ${replacesRefusal(replaces ?? "")}`);
+      if (!writeAsks) {
+        const why = ask.kind === "integration" ? replacesCallRefusal : replacesRefusal;
+        // i18n-exempt: served to the crewmate as a tool answer
+        throw new TaskGraphRefusal(`Refused: ${why(replaces ?? "")}`);
+      }
       this.writer.patch(id, {
         delivery: this.writer.mergeDelivery(record, { writeAsks }),
         updatedAt: at,
@@ -659,9 +663,10 @@ export class TaskDeliveries {
    * transaction it checks the task is open and the ask was never taken, and
    * marks it taken before anything is sent, so a second click, a restart or
    * a revised card never sends it again. The refusal says why, in the
-   * host's words.
+   * host's words. `press` names the first ask of the press on an approval
+   * card that takes it (`WriteAsk.untold`).
    */
-  takeWriteAsk(id: string, askId: string): { ask: WriteAsk } | { refused: string } {
+  takeWriteAsk(id: string, askId: string, press?: string): { ask: WriteAsk } | { refused: string } {
     const at = this.writer.now();
     let result: { ask: WriteAsk } | { refused: string } = { refused: "" };
     const run = this.writer.write(() => {
@@ -680,7 +685,7 @@ export class TaskDeliveries {
         result = { refused: `ask ${askId} was already sent once and is ${NEVER_SENT_AGAIN}.` };
         return;
       }
-      const taken = { ...ask, sentAt: at };
+      const taken = { ...ask, sentAt: at, ...(press === undefined ? {} : { untold: press }) };
       this.writer.patch(id, {
         delivery: this.writer.mergeDelivery(record, {
           writeAsks: asks.map((kept) => (kept.id === askId ? taken : kept)),
@@ -849,6 +854,31 @@ export class TaskDeliveries {
       this.writer.patch(id, { delivery, updatedAt: at });
     })();
     return refused;
+  }
+
+  /** The asker of a press on an approval card was told what came of it (`WriteAsk.untold`). */
+  pressTold(id: string, press: string): void {
+    const run = this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      const asks = record?.delivery?.writeAsks;
+      if (!record || !asks?.some((kept) => kept.untold === press)) return;
+      const writeAsks = asks.map((kept) => {
+        if (kept.untold !== press) return kept;
+        const { untold: _untold, ...told } = kept;
+        return told;
+      });
+      this.writer.patch(id, {
+        delivery: this.writer.mergeDelivery(record, { writeAsks }),
+        updatedAt: this.writer.now(),
+      });
+    });
+    run();
+  }
+
+  /** The tasks, closed ones included, holding a press whose asker was not told yet. */
+  withUntoldPresses(): TaskRecord[] {
+    const { store } = this.writer;
+    return store.delivery.untoldPressTaskIds().flatMap((id) => store.get(id) ?? []);
   }
 
   /** What came of a taken write: the host's answer, unknown or nothing sent, and a turn-down (`withWriteAskOutcome`). */

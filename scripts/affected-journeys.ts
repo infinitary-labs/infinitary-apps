@@ -174,12 +174,15 @@ const HOST_CARD_PATHS = [
   "src/core/orchestrator/cardService.ts",
   "src/core/orchestrator/hostCardStack.ts",
   "src/core/orchestrator/cardStackTypes.ts",
+  "src/core/orchestrator/cardBroadcast.ts",
   "src/core/orchestrator/cardEmit.ts",
   "src/core/orchestrator/cardEvidence.ts",
   "src/core/orchestrator/cardFactsRefresh.ts",
   "src/core/orchestrator/cardRequiredActions.ts",
   "src/core/orchestrator/cardResolutions.ts",
   "src/core/orchestrator/cardRelease.ts",
+  "src/core/orchestrator/cardStageView.ts",
+  "src/core/orchestrator/cardThreadLines.ts",
   "src/core/orchestrator/cardThreads.ts",
   "src/core/orchestrator/hostCards.ts",
   "src/core/orchestrator/settleCardFacts.ts",
@@ -227,6 +230,40 @@ export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly str
       "secret-bring.spec.ts",
       "secret-bring-page.spec.ts",
       "devices-work-setup.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys reach the card stack through what imports it, and its owners only one
+    // import further than rule 14 reads (docs/testing/card-stack-owners.md).
+    paths: [
+      "src/core/orchestrator/cardBroadcast.ts",
+      "src/core/orchestrator/cardStageView.ts",
+      "src/core/orchestrator/cardThreadLines.ts",
+    ],
+    specs: [
+      "check-list-card.spec.ts",
+      "forge-signin-reads.spec.ts",
+      "older-profile-delivery.spec.ts",
+      "older-profile.spec.ts",
+      "rebuild-first-in-line.spec.ts",
+      "task-move.spec.ts",
+      "tasks-search.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // These journeys seed their record through the card stack, whose stage view reads these.
+    paths: [
+      "src/core/orchestrator/cardProjects.ts",
+      "src/core/orchestrator/sinceSeen.ts",
+      "src/core/tasks/taskOrigin.ts",
+    ],
+    specs: [
+      "plain-history.spec.ts",
+      "task-time-totals.spec.ts",
+      "task-timeline-tab.spec.ts",
+      "timeline-migration.spec.ts",
     ],
     request: true,
   },

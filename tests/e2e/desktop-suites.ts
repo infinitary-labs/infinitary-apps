@@ -162,6 +162,7 @@ export const DESKTOP_SUITES = [
   "installed-update-work.spec.ts",
   "integration-ask-ahead.spec.ts",
   "integration-crew-mode.spec.ts",
+  "integration-joined-asks.spec.ts",
   "integration-place-allow.spec.ts",
   "integration-place-always.spec.ts",
   "integration-use-on.spec.ts",

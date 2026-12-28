@@ -614,7 +614,25 @@ Persistence:
   When a fix makes one reader of a rule match another, move the rule into one owner every reader calls instead of copying it again ([standing build principle](principles.md#standing-build-principle-captain-2026-10-19)).
   Add a check that exercises every reader on the same inputs and fails if they disagree.
   The task record - `tasks`, `task_events`, `task_links`, `captain_asks`, `projects`, `task_board` - is `TaskService` over its stores (`taskRecords`, `taskEventStore`, `taskLinkStore`, `askStore`, `projectStore`); `repos` is `RepoRegistry`.
-  `cards`, `card_revisions`, `card_messages`, `card_contributions`, `card_observations` and `card_capture_epochs` are `CardStore`, which only `CardService` (the card stack, `src/core/orchestrator/cardService.ts`, with the owners it composes beside it, including `hostCardStack.ts` for host-authored cards, `cardRelease.ts` for when a card reaches the stage, `cardResolutions.ts` for what a resolution records, `cardRequiredActions.ts` for a plan step's card and `cardFactsRefresh.ts` for a card's host facts) writes; a task's close - record, lane, cards and worktree - is `TaskClosing` (`taskClose.ts`), one of the settle owners `createSettleOwners` composes (`settleOwners.ts`).
+  `cards`,
+  `card_revisions`,
+  `card_messages`,
+  `card_contributions`,
+  `card_observations` and `card_capture_epochs` are `CardStore`,
+  which only `CardService` (the card stack,
+  `src/core/orchestrator/cardService.ts`,
+  with the owners it composes beside it,
+  including `hostCardStack.ts` for host-authored cards,
+  `cardRelease.ts` for when a card reaches the stage,
+  `cardResolutions.ts` for what a resolution records,
+  `cardRequiredActions.ts` for a plan step's card,
+  `cardFactsRefresh.ts` for a card's host facts,
+  `cardStageView.ts` for the cards as the stage shows them,
+  `cardThreadLines.ts` for one line on a card's thread and `cardBroadcast.ts` for the push to the window) writes;
+  a task's close - record,
+  lane,
+  cards and worktree - is `TaskClosing` (`taskClose.ts`),
+  one of the settle owners `createSettleOwners` composes (`settleOwners.ts`).
   `inbox` is `InboxStore`, `decisions` `DecisionStore` (which `Router`, `AccountSelector` and the crew's `CrewTurns.recordSort` write through), `activity_events` `ActivityStore`, `schedules` `ScheduleStore`, `settings` `SettingsStore`, `usage_events` `UsageStore`, `quota_snapshots` `QuotaSnapshotStore`, `jobs` `JobStore` (all under `src/core/storage/`); `pushed_quota` is `PushedQuotaStore`, `plugins` `PluginRecords`, `plugin_kv` `PersonalStore`.
   Knowledge keeps its own database, `knowledge/knowledge.db`, whose one connection `KnowledgeService` holds through `KnowledgeStore`, in every build (`docs/knowledge.md`).
   The published views' SQL, and the ledger's three read-only views, is `views.ts` alone.

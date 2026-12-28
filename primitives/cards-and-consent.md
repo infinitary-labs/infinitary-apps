@@ -31,7 +31,16 @@ A question that needs a structured answer uses the questions in the body ([decis
 ## Owner and entry points
 
 - [`CardService`](../src/core/orchestrator/cardService.ts) is the one writer of the card stack and its threads, with [`CardStore`](../src/core/storage/cardStore.ts) beneath it (`card_revisions`, `card_messages`, `card_contributions`, `card_observations`).
-  It composes its owners: [`cardEmit.ts`](../src/core/orchestrator/cardEmit.ts) (an emitted card's add or revision), [`cardThreads.ts`](../src/core/orchestrator/cardThreads.ts) (threads, contributions and who owes an answer), [`cardEvidence.ts`](../src/core/orchestrator/cardEvidence.ts) (lifecycles, offers and `card_observations`), [`hostCards.ts`](../src/core/orchestrator/hostCards.ts) (the cards the host builds itself) and [`settleCardFacts.ts`](../src/core/orchestrator/settleCardFacts.ts) (a settle card's facts from the record).
+  It composes its owners:
+  [`cardEmit.ts`](../src/core/orchestrator/cardEmit.ts) (an emitted card's add or revision),
+  [`cardStageView.ts`](../src/core/orchestrator/cardStageView.ts) (the open cards as the stage shows them),
+  [`cardBroadcast.ts`](../src/core/orchestrator/cardBroadcast.ts) (the push to the window),
+  [`cardThreadLines.ts`](../src/core/orchestrator/cardThreadLines.ts) (the one write of a thread line),
+  [`cardThreads.ts`](../src/core/orchestrator/cardThreads.ts) (threads,
+  contributions and who owes an answer),
+  [`cardEvidence.ts`](../src/core/orchestrator/cardEvidence.ts) (lifecycles,
+  offers and `card_observations`),
+  [`hostCards.ts`](../src/core/orchestrator/hostCards.ts) (the cards the host builds itself) and [`settleCardFacts.ts`](../src/core/orchestrator/settleCardFacts.ts) (a settle card's facts from the record).
   A thread line keeps who wrote it when that is not the card's answerer, the captain message it answers, whether it was written after the card closed, and the response it carries (`card_messages.contributor_json`, `answers_message`, `clarification`, `response_id`); `card_contributions` keeps each write on someone else's card with its operation id, writer, task, reason, time and typed result.
 - The wire shape, actions and effects: `cardSchema`, `cardActionSchema`, `cardPresentation` and `isPreviewBody` in [`src/shared/cards.ts`](../src/shared/cards.ts).
 - Agent entry: `emit_card` ([`src/core/pi/cardTool.ts`](../src/core/pi/cardTool.ts)), the crewmate's `reply(card_id, text)`, and `close_card` for an author's own card.

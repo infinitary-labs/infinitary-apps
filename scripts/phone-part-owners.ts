@@ -258,8 +258,11 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["cards-merge", "cards-new"], files: ["tests/helpers/phoneNewCards.ts"] },
   // The typeface the test home holds to keep a body undrawn, in the swipe part's late cards and the new cards walk.
   { parts: ["cards-swipe", "cards-new"], files: ["tests/helpers/phoneLateFontCards.ts"] },
-  // INF-6865: the cards-revised-scroll part's long card on the test home.
-  { parts: ["cards-revised-scroll"], files: ["tests/helpers/phoneRevisedCard.ts"] },
+  // INF-6865 and INF-18817: the cards-revised-scroll part's long card and approval card on the test home.
+  {
+    parts: ["cards-revised-scroll"],
+    files: ["tests/helpers/phoneRevisedCard.ts", "tests/helpers/phoneApprovalCard.ts"],
+  },
   // INF-7472: the scene-drift part's crew and cards on the test home.
   { parts: ["scene-drift"], files: ["tests/helpers/phoneSceneDrift.ts"] },
   // The cards-run part's automation run card on the test home.

@@ -1018,6 +1018,8 @@ export class CrewSupervisor {
     this.hooks = hooks;
     if (this.recoveredPendingSettles) return;
     this.recoveredPendingSettles = true;
+    // Read before the wait below, so a press of this run is never told as cut.
+    const cut = this.options.tasks.delivery.withUntoldPresses();
     // TaskService has already marked a turn left running by a dead process
     // interrupted. Resume the captain's durable intent only after the
     // Firstmate wake path is attached, so its eventual outcome is not lost.
@@ -1027,6 +1029,7 @@ export class CrewSupervisor {
       // up leaves that card down: it comes up now, and a card up is redrawn.
       for (const record of this.options.tasks.listLive())
         this.integrationAsks.showWaiting(record.id, true);
+      this.cardActions.tellCutPresses(cut);
       for (const record of this.options.tasks.listLive())
         this.cardActions.writeAsks.tellCutShares(record.id);
       // Before any approval runs again, so a ban not read yet holds it.

@@ -168,6 +168,9 @@ export const LEDGER: Ledger = {
     "src/core/orchestrator/reworkHold.ts": [stands("link", OUT_OF_REACH, 1)],
     "src/core/orchestrator/settleCardFacts.ts": [stands("one record", BRANCH_HOME, 1)],
     "src/core/orchestrator/settleService.ts": [stands("one record", BRANCH_HOME, 1)],
+    "src/core/orchestrator/sharedAnswers.ts": [
+      stands("owns", "the files that hold long answers are kept on the first mate's computer, so a crewmate on another computer cannot open them", 1),
+    ],
     "src/core/orchestrator/standingWork.ts": [stands("link", OUT_OF_REACH, 1)],
     "src/core/orchestrator/starts.ts": [
       stands("owns", "a task on a computer that runs work has its working copy made there, none here, and its background jobs are named by that computer", 2),

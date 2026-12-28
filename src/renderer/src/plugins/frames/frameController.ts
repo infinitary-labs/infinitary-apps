@@ -1,6 +1,6 @@
 import { windowFrameMessage } from "@shared/browserFrames";
 import type { CardSection } from "@shared/cardSectionName";
-import type { CardAnswer, CardWidth } from "@shared/cards";
+import { type CardAnswer, type CardWidth, questionAnswers } from "@shared/cards";
 import type { MoveKey } from "@shared/keyboard";
 import {
   PERSONAL_STORE_VALUE_MAX_BYTES,
@@ -944,7 +944,8 @@ export class FrameController {
       case "answers": {
         if (!this.spec.form) return;
         const { answered, of, changed, picked, defaults, steps, answers, seq } = message;
-        if (answered > of || changed > of || picked > of || answers.length !== of) return;
+        if (answered > of || changed > of || picked > of) return;
+        if (questionAnswers(answers).length !== of) return;
         if (steps !== undefined && steps > of) return;
         if (defaults !== undefined && defaults > of) return;
         const reading = {

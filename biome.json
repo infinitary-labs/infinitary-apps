@@ -818,6 +818,7 @@
         "!tests/helpers/axiChannelFixture.ts",
         "!tests/helpers/axiProcessBundle.test.ts",
         "!tests/helpers/ownBatchesHome.test.ts",
+        "!tests/helpers/phonePanels.test.ts",
         "!src/core/axi/windowsLauncher.integration.test.ts",
         "!src/core/axi/secretTaskFolder.test.ts",
         "!src/core/axi/secretAskStatus.test.ts",

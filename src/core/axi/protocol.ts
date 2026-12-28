@@ -61,7 +61,13 @@ export type IntegrationOp =
 export type IntegrationOpInput = {
   "integrations.list": Record<string, never>;
   "integrations.show": { name: string };
-  "integrations.call": { name: string; action: string; input: unknown; reason?: string };
+  "integrations.call": {
+    name: string;
+    action: string;
+    input: unknown;
+    reason?: string;
+    replaces?: string;
+  };
   /** Ask ahead (docs/integrations.md, "Asking ahead"): the rows as the crewmate gave them. */
   "integrations.ahead": { rows: unknown };
 };

@@ -117,6 +117,9 @@ each response it still holds keeps its number, none is numbered twice,
 and new responses carry the next indexes in their order, even when the responses before them are gone.
 The app reads the record on a thread of its own,
 so a hook waits for it no longer than its call runs, and on Claude no longer than its 2 seconds.
+That thread takes the records of all sessions in turns, reading at most 8 MiB of a record a turn,
+so one session's long record delays another session's hook by a turn, not by its whole length;
+only a single line longer than that is parsed in one turn.
 After the app restarts, the numbers come again from the responses the record holds,
 so responses a record lost before the restart no longer count.
 A session that goes on under a new id, such as a Claude session the app renews, numbers its own record from 1.

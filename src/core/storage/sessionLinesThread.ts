@@ -24,13 +24,18 @@ const KEPT_CHARS = 1024;
 /**
  * The thread, as plain JavaScript a worker thread evaluates
  * (`new Worker(..., { eval: true })`), like the transcript copy's pass: it
- * needs no built file of its own. A file it cannot open answers null.
+ * needs no built file of its own. A file it cannot open answers null. An
+ * ask longer than a slice gives the other asks a turn before each further
+ * slice, so a long record holds another session's ask up by one slice of
+ * each, never by its whole length; one line's parse is the one part that
+ * cannot be split.
  */
 const THREAD = `
 const { parentPort, workerData } = require("node:worker_threads");
 const fs = require("node:fs");
 const crypto = require("node:crypto");
 const SLICE = 8 * 1024 * 1024;
+const turn = () => new Promise((resolve) => setImmediate(resolve));
 function readAt(fd, position, length) {
   const buffer = Buffer.alloc(length);
   let read = 0;
@@ -51,7 +56,7 @@ function cut(value) {
   }
   return value;
 }
-function opened(path, work) {
+async function opened(path, work) {
   let fd;
   try {
     fd = fs.openSync(path, "r");
@@ -59,18 +64,19 @@ function opened(path, work) {
     return null;
   }
   try {
-    return work(fd);
+    return await work(fd);
   } finally {
     fs.closeSync(fd);
   }
 }
 function lines({ path, from, max }) {
-  return opened(path, (fd) => {
+  return opened(path, async (fd) => {
     const { size } = fs.fstatSync(fd);
     const pieces = [];
     let length = 0;
     let end = -1;
     for (let at = from; at < size && end < 0; ) {
+      if (pieces.length > 0) await turn();
       const piece = readAt(fd, at, Math.min(pieces.length === 0 ? max : SLICE, size - at));
       if (piece.length === 0) break;
       const last = piece.lastIndexOf(10);
@@ -95,12 +101,13 @@ function lines({ path, from, max }) {
   });
 }
 function same({ path, parts }) {
-  return opened(path, (fd) => {
+  return opened(path, async (fd) => {
     const whole = crypto.createHash("sha256");
     let at = 0;
     for (const part of parts) {
       const own = crypto.createHash("sha256");
       while (at < part.to) {
+        if (at > 0) await turn();
         const piece = readAt(fd, at, Math.min(SLICE, part.to - at));
         if (piece.length === 0) return false;
         own.update(piece);
@@ -112,10 +119,10 @@ function same({ path, parts }) {
     return whole.digest("hex");
   });
 }
-parentPort.on("message", (ask) => {
+parentPort.on("message", async (ask) => {
   let answer;
   try {
-    answer = { id: ask.id, value: ask.kind === "lines" ? lines(ask) : same(ask) };
+    answer = { id: ask.id, value: await (ask.kind === "lines" ? lines(ask) : same(ask)) };
   } catch (error) {
     answer = { id: ask.id, error: String((error && error.message) || error) };
   }
@@ -132,9 +139,9 @@ type Asked = { resolve: (value: unknown) => void; reject: (error: Error) => void
 /**
  * A session file read and parsed on a thread of its own, for a reader that
  * must stop waiting at a time of its own while a long line is parsed. One
- * thread answers every ask in order; it keeps the process alive only while
- * an ask is unanswered, and a thread that stops fails its asks and is
- * started again by the next.
+ * thread takes every ask, in turns of a slice each; it keeps the process
+ * alive only while an ask is unanswered, and a thread that stops fails its
+ * asks and is started again by the next.
  */
 export class SessionLinesThread {
   private thread: { worker: Worker; asked: Map<number, Asked> } | undefined;

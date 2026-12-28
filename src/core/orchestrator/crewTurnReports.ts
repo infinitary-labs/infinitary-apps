@@ -40,6 +40,9 @@ export class CrewTurnReports {
    * command outlived the turn that ran it, so no event would ever end the turn
    * opened here, the report would never count and the lane would wait behind it.
    * That turn is the report alone, and ends once the report is recorded or refused.
+   * Claude's client on another computer may have ended its turn before the
+   * report reached this Mac, so its session follows that turn until the
+   * computer says nothing works there (#1852).
    */
   recordReportFromSession(
     task: TaskRuntime,
@@ -51,8 +54,9 @@ export class CrewTurnReports {
     this.turn.startAutonomousTurn(task);
     const endLate = () => {
       const { session } = task;
-      if (session && session.resume()?.backend !== "claude" && !session.isStreaming())
-        this.turn.endAutonomousTurn(task);
+      if (!session || session.isStreaming() || task.turn.stage !== "continuation") return;
+      if (session.resume()?.backend === "claude") session.followLateReport?.();
+      else this.turn.endAutonomousTurn(task);
     };
     let receipt: string | Promise<string>;
     try {

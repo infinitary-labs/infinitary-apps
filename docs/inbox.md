@@ -554,6 +554,11 @@ A crewmate reports through a shell command, and a command that outlasts its shel
 `CrewTurns.recordReportFromSession` opens a turn for it, and who ends that turn depends on the backend.
 
 - **Claude's client begins turns by itself**, so the report belongs to one the host has not heard of yet, and the client's `continuation_ended` ends it.
+  On another computer, that client may have ended its turn before the report reached the home, so no such end comes (#1852).
+  The home's `PlacedSession` then follows the turn (`followLateReport`),
+  and the computer's answer that nothing works there ends it,
+  at the twenty-minute check or right after a stop,
+  with no note that an end was lost.
 - **No other backend does**, here or on another computer, so that turn is the report alone: it ends once the report is recorded, and the report counts.
   A refused report ends it too and leaves the task's outcome as it was.
   The job's exit, and anything else on the lane, then goes as the next turn.

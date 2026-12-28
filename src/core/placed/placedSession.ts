@@ -168,10 +168,11 @@ export class PlacedSession implements ModelSession {
     | undefined;
   /**
    * A client continuation, a replayed report whose prompt's start is before the kept checkpoint,
-   * or work an open found there with no turn named (`found`): a continuation, or a prompt's turn
-   * whose start is still on its way and then stands for it (`started`).
+   * work an open found there with no turn named (`found`): a continuation, or a prompt's turn
+   * whose start is still on its way and then stands for it (`started`), or the turn the
+   * supervisor opened for a report that came after the computer's own turn there had ended (`late`).
    */
-  private continuing: "client" | "report" | "found" | undefined;
+  private continuing: "client" | "report" | "found" | "late" | undefined;
   /** The newest turn that ended there. */
   private lastEnded = 0;
   private undelivered: string[] = [];
@@ -672,8 +673,16 @@ export class PlacedSession implements ModelSession {
       if (this.continuing === continuing) this.continuing = undefined;
     } else if (continuing) {
       this.continuing = undefined;
-      this.emit({ type: "continuation_ended", unheard: true });
+      // A late report's turn lost no end there: the end it came after was taken here.
+      this.emit({
+        type: "continuation_ended",
+        ...(continuing === "late" ? {} : { unheard: true }),
+      });
     }
+  }
+
+  followLateReport(): void {
+    this.continuing = "late";
   }
 
   /**

@@ -830,6 +830,8 @@ such as in an outage,
 in an earlier turn or in this one before a steer's own request,
 the turn fails instead and `late_cut` says `inputLost`,
 so the seat serves its whole state again.
+A turn that already told its own failure, such as the outage's, tells no second one for the refusal,
+and its decision record names the copy, where its messages were read.
 Either way the copy's client is stopped and nothing it says from then on is heard, since it can still hold a steer:
 left to finish, it would answer that steer in the copy, beside the answer in the original, or tell its refusal as a failure of the turn.
 `claudeLeftCopy.bounded.test.ts` runs the orders this can happen in on the session, and `claudeLeftCopy.lean` proves the rules of its states.

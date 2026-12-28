@@ -11,13 +11,15 @@ import {
 } from "../../../tests/helpers/scriptedClaudeQuery";
 import { seatSpec } from "../../../tests/helpers/seatSession";
 import type { SessionEvent } from "../session/session";
+import { sha256 } from "./claudeSessionRecord";
 import { encodeClaudeProjectDir } from "./claudeTranscript";
 
 /**
  * The rules `claudeLeftCopy.lean` proves of its states, held here to the session that ships, in
  * every order up to the bound: once a late turn's cut copy is left, nothing its client says is
  * told, every message goes on exactly once, and the turn ends whether or not that client ever
- * says it is idle.
+ * says it is idle. A turn that had already failed keeps the failure it told, and stays on record
+ * in the copy, which alone read its messages.
  */
 
 afterEach(scriptedRecordsFlushed);
@@ -194,6 +196,7 @@ async function refusedTurn(
   w.attachments.length = 0;
   w.hears(() => {});
   expect(await session.cutForLateTurn?.()).toBe(true);
+  const copy = session.recordPath();
   if (before === "an outage in an earlier turn") {
     w.hears((client) => {
       for (const message of [state("running"), took(client, 0), OUTAGE, state("idle")])
@@ -243,6 +246,7 @@ async function refusedTurn(
     });
   old.end();
   await turn;
+  const served = session.servedState();
   for (const client of w.attachments) client.end();
   const undelivered = session.takeUndeliveredSteers();
   session.dispose();
@@ -251,6 +255,8 @@ async function refusedTurn(
     events,
     stopped,
     undelivered,
+    readInCopy: served?.sessionFile === copy,
+    readWords: [served?.prompt, ...(served?.steers ?? [])].map((message) => message?.textSha256),
     whole: textOf(w.attachments[1]),
     clients: w.attachments.length,
   };
@@ -281,15 +287,17 @@ it("sends every message whole once and tells nothing the refused copy's client s
         expect(result.whole, name).toEqual([PROMPT, SECOND, ...(third ? [THIRD] : [])]);
         expect(result.undelivered, name).toEqual([]);
         expect(result.stopped, name).toBe(true);
+        expect(result.readInCopy, name).toBe(false);
+        expect(result.readWords, name).toEqual(result.whole.map(sha256));
       }
 });
 
 it.each<[Before, string[]]>([
-  ["an outage in this turn", [OUTAGE.result, REFUSED.result]],
-  ["a time limit in this turn", [LIMIT, REFUSED.result]],
+  ["an outage in this turn", [OUTAGE.result]],
+  ["a time limit in this turn", [LIMIT]],
   ["an outage in an earlier turn", [REFUSED.result]],
 ])(
-  "ends the turn at once after %s, and leaves both messages to its owner",
+  "ends the turn at once after %s, with the failure it told, and leaves both messages to its owner",
   async (before, failures) => {
     const w = await world();
     for (const words of sequences)
@@ -306,6 +314,8 @@ it.each<[Before, string[]]>([
         expect(result.clients, name).toBe(1);
         expect(result.undelivered, name).toEqual([SECOND]);
         expect(result.stopped, name).toBe(true);
+        expect(result.readInCopy, name).toBe(true);
+        expect(result.readWords, name).toEqual([sha256(PROMPT)]);
       }
   },
 );

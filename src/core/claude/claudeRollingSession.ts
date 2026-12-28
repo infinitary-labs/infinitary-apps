@@ -195,8 +195,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   private acksSeen = false;
   /** Run once the open turn settles: a dispose or a detach waiting for it. */
   private afterSettle: (() => void)[] = [];
-  /** The last settled prompt's messages, where `servedState` locates them. */
-  private served: Pushed[] | undefined;
+  /**
+   * The last settled prompt's messages and the conversation its client read them in, where
+   * `servedState` locates them: a cut copy the turn ended on, though the session has left it.
+   */
+  private served: { conversation: string; pushed: Pushed[] } | undefined;
   /** The inputs of the turn that settled last, whose acknowledgements can still arrive. */
   private settled: Pushed[] = [];
   /** The session this one started over from, until the owner takes it. */
@@ -207,10 +210,12 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    * The cut copy this session goes on in while its first request is
    * unanswered (`cutForLateTurn`): the conversation it was cut from, what the
    * open prompt sent into the copy, to send there instead if the copy does
-   * not open, and whether a prompt already failed there, such as in an
+   * not open, and the turn a prompt already failed there in, such as in an
    * outage, whose input only the copy holds.
    */
-  private copy: { from: string; sent: Steer[]; failedBefore?: true } | undefined;
+  private copy:
+    | { from: string; sent: Steer[]; failedIn?: "earlier turn" | "this turn" }
+    | undefined;
   private readonly retirement: { promise: Promise<void>; resolve: () => void };
   private readonly record: ClaudeSessionRecord;
   private readonly safeStop = new ClaudeSafeStop(() => void this.interrupt());
@@ -315,7 +320,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     }
     this.served = undefined;
     this.joinedInput = undefined;
-    if (this.copy?.sent.length) this.copy = { from: this.copy.from, sent: [], failedBefore: true };
+    if (this.copy?.sent.length)
+      this.copy = { from: this.copy.from, sent: [], failedIn: "earlier turn" };
     return new Promise<void>((resolve, reject) => {
       const mine: Starting = { kind: "starting", completion: { resolve, reject }, early: [] };
       this.turn = mine;
@@ -511,7 +517,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       connection.left = true;
       this.close(connection, true);
     }
-    if (copy.failedBefore) return false;
+    if (copy.failedIn) return false;
     const mine: Starting = { kind: "starting", completion: turn.completion, early };
     this.turn = mine;
     void this.start(mine, prompt.text, prompt.images, prompt.order);
@@ -530,7 +536,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.emit({
       type: "late_cut",
       outcome: "refused",
-      ...(copy.failedBefore ? { inputLost: true } : {}),
+      ...(copy.failedIn ? { inputLost: true } : {}),
     });
   }
 
@@ -758,8 +764,12 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   servedState(): ServedState | undefined {
     const served = this.served;
     if (!served) return undefined;
-    this.record.mirrorNow(this.id);
-    return this.record.locate(this.sessionId, served);
+    const { conversation, pushed } = served;
+    this.record.mirrorNow(conversation);
+    const state = this.record.locate(conversation, pushed);
+    // This read is a left copy's last (`leaveCopy` let go of its entries before it).
+    if (conversation !== this.id) this.record.release(conversation);
+    return state;
   }
 
   /**
@@ -1245,9 +1255,19 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
 
   protected resultFailed(result: ClaudeNormalizeResult, failure: ClaudeTurnFailure): void {
     const elsewhere = failure.cutOff ?? failure.limitRefused ?? failure.loginMissing;
+    const copy = this.copy;
     if (!elsewhere && (isProviderRefusal(failure.error) || !this.promptAcked())) {
       if (this.backToWhole(failure.error)) return;
     }
+    const left = this.connection?.left;
+    // The turn already told why it failed; the copy's refusal of a later request is no news of it.
+    if (!left || copy?.failedIn !== "this turn") this.tellFailure(failure);
+    this.closeTurn(result, undefined);
+    // The idle message that would settle this turn is one the session no longer hears.
+    if (left) this.settle();
+  }
+
+  private tellFailure(failure: ClaudeTurnFailure): void {
     if (this.turn.kind === "running") this.turn.failed = true;
     if (failure.cutOff?.class === "signed_out" || failure.loginMissing) this.signInRefused = true;
     // An answer that kept running past the spec's output cap is the cap's
@@ -1261,9 +1281,6 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       ...(failure.contextOverflow ? { contextOverflow: true } : {}),
       ...(failure.refused ? { refused: failure.refused } : {}),
     });
-    this.closeTurn(result, undefined);
-    // The idle message that would settle this turn is one the session no longer hears.
-    if (this.connection?.left) this.settle();
   }
 
   /** The client took the running turn's own input: it opened the conversation it was given. */
@@ -1344,7 +1361,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const turn = this.turn;
     if (turn.kind === "running") turn.ran = true;
     // Its owner serves a failed turn again, so a steer refused after it must not send it whole too.
-    if (this.copy && turn.kind === "running" && turn.failed) this.copy.failedBefore = true;
+    if (this.copy && turn.kind === "running" && turn.failed) this.copy.failedIn = "this turn";
     this.emitAll(result.events);
     this.emit({ type: "turn_closed", ...(text ? { text } : {}) });
     if (turn.kind !== "running") return;
@@ -1467,11 +1484,12 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         });
       }
     } else {
-      this.served = pushed;
+      const conversation = this.connection?.left ? this.connection.sessionId : this.id;
+      this.served = { conversation, pushed };
       if (pushed.some((entry) => entry.acked)) {
         this.tookPrompt = true;
         this.opening.tookPrompt(this.id);
-        this.record.stampServed(this.sessionId, pushed, this.opening.personalDigests);
+        this.record.stampServed(conversation, pushed, this.opening.personalDigests);
       }
       if (caught === undefined) turn.completion.resolve();
       else turn.completion.reject(caught instanceof Error ? caught : new Error(String(caught)));

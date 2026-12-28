@@ -229,6 +229,26 @@ const heardFrom = (events: SessionEvent[]) =>
     return [...event.text.matchAll(/Said in request (\d+)\./g)].map(([, n]) => Number(n));
   });
 
+/** The turn that just ended is on record in the copy its client read it in, not in the original. */
+async function readInCopy(
+  b: ClaudeSeatBox,
+  session: ModelSession,
+  { copy, from, messages }: { copy: string; from: string; messages: number },
+) {
+  const state = session.servedState();
+  expect(state?.sessionFile).toBe(b.store.transcriptPath(copy));
+  const read = [state?.prompt, ...(state?.steers ?? [])].map((message) => message?.textSha256);
+  expect(read).toHaveLength(messages);
+  await b.store.flushed();
+  const stamps = (id: string) =>
+    b.store
+      .sidecar(id)
+      .flatMap((record) => (record.kind === "served" ? [record] : []))
+      .map(({ prompt, steers }) => [prompt, ...steers].map((message) => message?.textSha256));
+  expect(stamps(copy).at(-1)).toEqual(read);
+  expect(stamps(from)).not.toContainEqual(read);
+}
+
 async function close(session: ModelSession): Promise<void> {
   session.dispose();
   await session.closed();
@@ -463,11 +483,44 @@ describe("a late first mate turn on the real Claude client", () => {
     expect(cuts(events)).toEqual([{ type: "late_cut", outcome: "refused", inputLost: true }]);
     expect(failures(events)).toHaveLength(2);
     expect(session.sessionId).toBe(from);
+    await readInCopy(b, session, { copy, from, messages: 1 });
     api.answer(works);
     const first = api.requests.length;
     await session.prompt(input(11));
     expect(read(api.requests[first])).toContain("\\nstate 1\\n");
     expect(failures(events)).toHaveLength(2);
+    await close(session);
+  });
+
+  it("keeps the outage a turn failed for when the copy then refuses the message beside it", async () => {
+    const b = box();
+    const { session, events, from } = await cutAfterEight(b);
+    const copy = session.sessionId;
+    const first = api.requests.length;
+    let release!: () => void;
+    const released = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    api.answer((request, res) => {
+      if (read(request).includes(SECOND))
+        writeAnthropicError(res, 400, { type: "invalid_request_error", message: "refused" });
+      else
+        void released.then(() =>
+          writeAnthropicError(res, 529, { type: "overloaded_error", message: "Overloaded" }),
+        );
+    });
+    const turn = session.prompt(input(9));
+    await vi.waitFor(() => expect(api.requests.length).toBeGreaterThan(first));
+    await session.steer(`[user] ${SECOND}`);
+    await secondWaits(b, copy);
+    release();
+    await turn;
+    expect(cuts(events)).toEqual([{ type: "late_cut", outcome: "refused", inputLost: true }]);
+    expect(failures(events)).toEqual([
+      expect.objectContaining({ error: expect.stringContaining("Overloaded") }),
+    ]);
+    expect(session.sessionId).toBe(from);
+    await readInCopy(b, session, { copy, from, messages: 2 });
     await close(session);
   });
 
@@ -515,16 +568,11 @@ describe("a late first mate turn on the real Claude client", () => {
     const id = String(copyFile).replace(".jsonl", "");
     const second = t.agent.converse(SECOND);
     await secondWaits(b, id);
-    const cardsSeen = new Set<string>();
-    const look = setInterval(() => {
-      for (const card of t.cards()) cardsSeen.add(card.id);
-    }, 5);
     copy.release();
     await Promise.all([turn, second]);
     await vi.waitFor(() => expect(t.agent.isBusy()).toBe(false), 10_000);
-    clearInterval(look);
     expect(t.events.filter((event) => event.type === "turn_failed")).toEqual([]);
-    expect(cardsSeen).not.toContain(FIRSTMATE_FAILURE_CARD_ID);
+    expect(t.cardsEverUp).not.toContain(FIRSTMATE_FAILURE_CARD_ID);
     const served = read(api.requests.at(-1));
     expect(served).not.toContain(NOTE);
     // The person's words go as a block of their own; the state beside them lists open messages too.

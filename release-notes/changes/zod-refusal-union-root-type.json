@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "zod-refusal-union-root-type",
+      "reason": "Internal: a refusal for a value that fails a choice between text and an object, such as infinitary-axi say with five files, names the object's own fault (at most 4 files) instead of saying text passes. Nothing a person sees in the app changes."
+    }
+  ]
+}

@@ -14,7 +14,14 @@ import { dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CopyPlaces } from "./copyPlaces";
-import { APP_GIT_IDENTITY, cleanupsSettled, git, holdCleanups, withWorktreeFiles } from "./git";
+import {
+  APP_GIT_IDENTITY,
+  cleanupsSettled,
+  git,
+  holdCleanups,
+  holdWorktreePruning,
+  withWorktreeFiles,
+} from "./git";
 import { tooManyLooseObjects } from "./gitCleanup";
 
 // This file chains real git and is not about the utility-QoS clamp (tests/helpers/unclampedQos.ts).
@@ -90,6 +97,25 @@ function projectDueForCleanup(): string {
     if (message !== "fourth") byHand(project, ...FETCH);
   }
   return project;
+}
+
+/** A project past git's limit of loose objects with what an amended commit or a dropped stash leaves: 1,500 file versions nothing names. */
+function projectWithLooseObjects(): { project: string; versions: string[] } {
+  const root = realpathSync(scratchDir("infinitary-cleanup-"));
+  const [origin, project] = [join(root, "origin"), join(root, "project")];
+  byHand(root, "init", "--quiet", "--initial-branch=main", origin);
+  byHand(origin, "commit", "--quiet", "--allow-empty", "-m", "first");
+  byHand(root, "clone", "--quiet", origin, project);
+  byHand(project, "config", "maintenance.strategy", "gc");
+  byHand(project, "config", "gc.auto", "256");
+  const files = Array.from({ length: 1_500 }, (_, at) => join(root, `version-${at}`));
+  for (const [at, file] of files.entries()) writeFileSync(file, `unnamed ${at}`);
+  const versions = execFileSync("git", ["-C", project, "hash-object", "-w", "--stdin-paths"], {
+    encoding: "utf8",
+    input: files.join("\n"),
+    env: { ...process.env, GIT_TRACE2_EVENT: "0" },
+  });
+  return { project, versions: versions.trim().split("\n") };
 }
 
 /** How many `git maintenance run` programs git's trace saw end. */
@@ -212,9 +238,9 @@ it("starts none from any command while the cleanups are held", async () => {
   await cleaned(project);
 });
 
-// A hold is taken for good once a folder for working copies was chosen: git's
-// own clean-up drops the entry of a worktree that is only away.
-it("prunes no missing worktree when the cleanups are held while a cleanup waits its turn", async () => {
+// Issue #3132: pruning is held for good once a folder for working copies was
+// chosen, since it drops the entry of a worktree that is only away.
+it("prunes no missing worktree once pruning is held, a cleanup that waits its turn included", async () => {
   const project = projectDueForCleanup();
   byHand(project, "config", "maintenance.strategy", "geometric");
   byHand(project, "config", "gc.worktreePruneExpire", "now");
@@ -224,15 +250,27 @@ it("prunes no missing worktree when the cleanups are held while a cleanup waits 
   await withWorktreeFiles(project, async () => {
     await fetched(project);
     await vi.waitFor(() => expect(cleanupsEnded()).toBe(1), { interval: 50 });
-    onTestFinished(holdCleanups());
+    onTestFinished(holdWorktreePruning());
   });
   await cleanupsSettled();
-  await fetched(project);
-  const commit = ["commit", "--quiet", "--allow-empty", "-m", "later"];
-  await git(project, [...APP_GIT_IDENTITY, ...commit]);
   expect(cleanupsEnded()).toBe(1);
+  // The app's own cleanup after a fetch, and the one git starts after a commit, leave out only the pruning.
+  await fetched(project);
+  await cleanupsSettled();
+  const commit = ["commit", "--quiet", "--allow-empty", "-m", "later"];
+  await git(project, ["-c", "maintenance.autoDetach=false", ...APP_GIT_IDENTITY, ...commit]);
+  expect(cleanupsEnded()).toBe(3);
   renameSync(`${theirs}-away`, theirs);
   expect(byHand(theirs, "status", "--porcelain")).toBe("");
+});
+
+it("still packs loose objects while pruning is held", async () => {
+  const { project, versions } = projectWithLooseObjects();
+  onTestFinished(holdWorktreePruning());
+  await fetched(project);
+  await cleanupsSettled();
+  expect(await tooManyLooseObjects(join(project, ".git"), 256)).toBe(false);
+  expect(byHand(project, "cat-file", "-p", versions[1_499] ?? "")).toBe("unnamed 1499");
 });
 
 it("cleans up again once the first choice of a folder for working copies could not be saved", async () => {
@@ -318,23 +356,7 @@ it("removes an empty lock a stopped git left days ago, so the cleanup drops old 
 // INF-17710: a project with more unnamed loose objects than git's limit was
 // cleaned up again at every fetch, each time to no effect, for hours.
 it("does not clean up again at the next fetch when only objects nothing names are left loose", async () => {
-  const root = realpathSync(scratchDir("infinitary-cleanup-"));
-  const [origin, project] = [join(root, "origin"), join(root, "project")];
-  byHand(root, "init", "--quiet", "--initial-branch=main", origin);
-  byHand(origin, "commit", "--quiet", "--allow-empty", "-m", "first");
-  byHand(root, "clone", "--quiet", origin, project);
-  byHand(project, "config", "maintenance.strategy", "gc");
-  byHand(project, "config", "gc.auto", "256");
-  // What an amended commit or a dropped stash leaves: 1,500 file versions nothing names.
-  const files = Array.from({ length: 1_500 }, (_, at) => join(root, `version-${at}`));
-  for (const [at, file] of files.entries()) writeFileSync(file, `unnamed ${at}`);
-  const versions = execFileSync("git", ["-C", project, "hash-object", "-w", "--stdin-paths"], {
-    encoding: "utf8",
-    input: files.join("\n"),
-    env: { ...process.env, GIT_TRACE2_EVENT: "0" },
-  })
-    .trim()
-    .split("\n");
+  const { project, versions } = projectWithLooseObjects();
   expect(await tooManyLooseObjects(join(project, ".git"), 256)).toBe(true);
 
   await fetched(project);

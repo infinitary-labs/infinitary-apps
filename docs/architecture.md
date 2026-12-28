@@ -539,9 +539,10 @@ It belongs to the first mate's own computer: a computer that runs work keeps its
   The log says why, and the task's record keeps naming a copy that stays (`CopyStays`), so its next close or discard tries again.
 - **Copies already made stay put.**
   Changing the folder, or going back to the default, moves nothing, and a restarted task keeps the path its record names, whatever became of the chosen folder.
-- **Git's own cleanup is held for good once a folder has been chosen.**
+- **The pruning in git's cleanup is held for good once a folder has been chosen** (`holdWorktreePruning`).
   `git worktree prune`, and the one `git gc` runs, drop the entry of every worktree whose folder is missing, another tool's on an unplugged disk included.
   The app drops only its own entries instead, one at a time (`forgetMissing`).
+  The rest of each cleanup goes on, such as packing loose objects; `gc` as a whole stays held, since no setting of its own keeps every missing entry.
 
 So once a folder has been chosen, the app deletes nothing outside its data folder except its own git entries.
 

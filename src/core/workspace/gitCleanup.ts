@@ -33,6 +33,7 @@ export class GitCleanups {
   private readonly running = new Set<string>();
   private readonly failed = new Map<string, { inARow: number; nextAt: number }>();
   private readonly holds = new Set<object>();
+  private readonly pruningHolds = new Set<object>();
 
   constructor(
     private readonly options: {
@@ -45,15 +46,20 @@ export class GitCleanups {
 
   /** Starts no cleanup in any project until the release it answers is called. */
   hold(): () => void {
-    const held = {};
-    this.holds.add(held);
-    return () => {
-      this.holds.delete(held);
-    };
+    return heldIn(this.holds);
+  }
+
+  /** Starts no pass able to prune a working copy's folder (`PRUNING_TASKS`) until its release; the rest still runs. */
+  holdPruning(): () => void {
+    return heldIn(this.pruningHolds);
   }
 
   get held(): boolean {
     return this.holds.size > 0;
+  }
+
+  get pruningHeld(): boolean {
+    return this.held || this.pruningHolds.size > 0;
   }
 
   async ask(gitFolder: string): Promise<void> {
@@ -74,6 +80,14 @@ export class GitCleanups {
       this.running.delete(gitFolder);
     }
   }
+}
+
+function heldIn(holds: Set<object>): () => void {
+  const held = {};
+  holds.add(held);
+  return () => {
+    holds.delete(held);
+  };
 }
 
 /**
@@ -100,11 +114,15 @@ const OTHER_TASKS = [
   "rerere-gc",
 ];
 
-const disabled = (tasks: readonly string[]): string[] =>
-  tasks.flatMap((task) => ["-c", `maintenance.${task}.enabled=false`]);
+const off = (task: string): string => `maintenance.${task}.enabled=false`;
+const disabled = (tasks: readonly string[]): string[] => tasks.flatMap((task) => ["-c", off(task)]);
 
 /** Settings before `git maintenance run` that leave out every task able to prune a working copy's folder. */
 export const WITHOUT_WORKTREE_PRUNING: readonly string[] = disabled(PRUNING_TASKS);
+/** The same settings as `GIT_CONFIG_PARAMETERS` spells them, for the cleanup git starts itself after a commit or a merge. */
+export const WORKTREE_PRUNING_OFF: readonly string[] = PRUNING_TASKS.map(
+  (task) => `'${off(task)}'`,
+);
 /** Settings before `git maintenance run` that leave it only the tasks able to prune a working copy's folder. */
 export const ONLY_WORKTREE_PRUNING: readonly string[] = disabled(OTHER_TASKS);
 

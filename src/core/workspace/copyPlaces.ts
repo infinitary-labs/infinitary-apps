@@ -17,7 +17,7 @@ import {
   writeFile,
 } from "../plainFs";
 import { removeAll } from "../removeWhole";
-import { cleanupsSettled, gitFolderOf, holdCleanups, withWorktreeFiles } from "./git";
+import { cleanupsSettled, gitFolderOf, holdWorktreePruning, withWorktreeFiles } from "./git";
 import { gitPath, writeOver } from "./linkFiles";
 import { holdsOtherWork } from "./markedCaches";
 import { sameOrInside } from "./repoFolders";
@@ -78,9 +78,9 @@ export class CopyPlaces {
     return present(this.options.file);
   }
 
-  /** Holds git's own cleanup, which drops every missing worktree's entry, other tools' too. Never released. */
-  async holdCleanupsOnceChosen(): Promise<void> {
-    if (await this.everChosen()) holdCleanups();
+  /** Holds the part of git's cleanup that drops every missing worktree's entry, other tools' too. Never released. */
+  async holdPruningOnceChosen(): Promise<void> {
+    if (await this.everChosen()) holdWorktreePruning();
   }
 
   async view(): Promise<CopiesFolderView> {
@@ -106,7 +106,7 @@ export class CopyPlaces {
     const folder = resolve(trimmed);
     const real = await this.checkFolder(folder);
     for (const { path, name } of this.options.projects()) await this.parentFor(real, path, name);
-    const release = (await this.everChosen()) ? undefined : holdCleanups();
+    const release = (await this.everChosen()) ? undefined : holdWorktreePruning();
     try {
       // A cleanup already running could still prune a worktree that is only away.
       if (release) await cleanupsSettled();

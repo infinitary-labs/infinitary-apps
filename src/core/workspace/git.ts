@@ -15,6 +15,7 @@ import {
   ONLY_WORKTREE_PRUNING,
   packLeftLooseObjects,
   WITHOUT_WORKTREE_PRUNING,
+  WORKTREE_PRUNING_OFF,
 } from "./gitCleanup";
 import { HOOKS_OFF, searchPathHooksOff } from "./gitHooksOff";
 import { removeLeftOverLocks } from "./gitLeftOverLocks";
@@ -158,7 +159,7 @@ const cleanups = new GitCleanups({
     await maintain(WITHOUT_WORKTREE_PRUNING);
     // Asked again at its turn: a hold taken while this waited is for the missing worktrees it would drop.
     await withWorktreeFiles(gitFolder, async () => {
-      if (!cleanups.held) await maintain(ONLY_WORKTREE_PRUNING);
+      if (!cleanups.pruningHeld) await maintain(ONLY_WORKTREE_PRUNING);
     });
     await packLeftLooseObjects(gitFolder, (args) => runGit(gitFolder, args, { ownGroup: true }));
   },
@@ -174,6 +175,13 @@ const cleanups = new GitCleanups({
  * release it answers is called.
  */
 export const holdCleanups = (): (() => void) => cleanups.hold();
+
+/**
+ * Keeps every git the app starts from dropping the entry of a worktree whose
+ * folder is missing, until the release it answers is called. The rest of
+ * each cleanup, such as packing loose objects, goes on.
+ */
+export const holdWorktreePruning = (): (() => void) => cleanups.holdPruning();
 
 /** The cleanups fetches asked for that have not ended, for `cleanupsSettled`. */
 const cleaning = new Set<Promise<void>>();
@@ -539,7 +547,11 @@ async function startGit(
     ...(options.ownSigning ? [] : ["'commit.gpgsign=false'"]),
     ...HOOKS_OFF,
     ...hooksOff,
-    ...(options.noCleanup || cleanups.held ? ["'maintenance.auto=false'"] : []),
+    ...(options.noCleanup || cleanups.held
+      ? ["'maintenance.auto=false'"]
+      : cleanups.pruningHeld
+        ? WORKTREE_PRUNING_OFF
+        : []),
     ...gitRouteParameters(),
   ].join(" ");
   const stdout = await runGitProcess(command.file, command.args, {

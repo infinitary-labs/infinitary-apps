@@ -23,7 +23,7 @@ export async function homeProjectWorkspace(
     projects: () => read.repos().list(),
     defaultRepo: paths.defaultWorkspaceDir,
   });
-  await copyPlaces.holdCleanupsOnceChosen();
+  await copyPlaces.holdPruningOnceChosen();
   const workspace = homeCopyKeeper(
     paths,
     knownHosts,

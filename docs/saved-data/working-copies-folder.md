@@ -15,6 +15,6 @@ An older build ignores both:
 it makes new copies in the data folder,
 reaches the ones already made by the path their task's record names,
 closes them there with git's own removal,
-and lets git's own cleanup run again.
+and lets git's own cleanup prune missing worktrees again.
 So close those tasks before going back to one.
 The format revision stays at 1.

@@ -7,7 +7,8 @@ import { LoadLine } from "./loadLine";
 import { processesFromPs } from "./processResources";
 
 // Issue #2993: an oversized new claim must not block a valid follower.
-// The identities and 14-processor busy reading are also used by loadLineOrder.test.ts.
+// The process identities are from lineWait.test.ts and lineMoveCard.test.ts;
+// the 14-processor busy reading is also used by loadLineOrder.test.ts.
 const rows =
   processesFromPs(`  118 1 118 1:17.87 45040 Tue Oct 27 11:03:36 2026
   119 1 119 0:01.46 6320 Tue Oct 27 11:03:36 2026
@@ -54,6 +55,42 @@ it("refuses a new claim above 80 percent and starts valid claims beside an activ
   expect(await line.forTask("second").claim({ pid: 119, demand: demand(3) })).toMatchObject({
     state: "running",
   });
+});
+
+it("honors a recorded override for an oversized claim with a fresh reading", async () => {
+  const line = new LoadLine({
+    stateFile: join(scratchDir("overridden-processor-claim-"), "holds.json"),
+    now: () => 0,
+    processes: async () => rows,
+    groupExists: () => true,
+    overridden: (taskId) => taskId === "first",
+  });
+  lines.push(line);
+  line.observe(reading, rows);
+  expect(await line.forTask("first").claim({ pid: 118, demand: demand(12) })).toMatchObject({
+    state: "running",
+  });
+  await expect(line.forTask("second").claim({ pid: 119, demand: demand(12) })).rejects.toThrow(
+    "Declare at most 11.2 processors",
+  );
+});
+
+it("honors an override recorded while an oversized claim waits for a reading", async () => {
+  let overridden = false;
+  const line = new LoadLine({
+    stateFile: join(scratchDir("pending-overridden-processor-claim-"), "holds.json"),
+    now: () => 0,
+    processes: async () => rows,
+    groupExists: () => true,
+    overridden: (taskId) => taskId === "first" && overridden,
+  });
+  lines.push(line);
+  const claim = () => line.forTask("first").claim({ pid: 118, demand: demand(12) });
+  const waiting = await claim();
+  expect(waiting).toMatchObject({ state: "waiting", reason: "unavailable" });
+  overridden = true;
+  line.observe(reading, rows);
+  expect(await claim()).toMatchObject({ id: waiting.id, state: "running" });
 });
 
 it("accepts a new claim exactly at the processor limit", async () => {

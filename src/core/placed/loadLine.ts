@@ -1047,7 +1047,12 @@ export class LoadLine {
     if (empty) {
       const refused: Held[] = [];
       for (const held of this.held) {
-        if (held.state !== "waiting" || !held.checkProcessors || held.demand.cpu <= empty.cpu)
+        if (
+          held.state !== "waiting" ||
+          !held.checkProcessors ||
+          held.demand.cpu <= empty.cpu ||
+          overridden(held.taskId)
+        )
           continue;
         refused.push(held);
         this.left.set(`${held.pid}:${held.started}`, processorRefusal(held.demand.cpu, empty.cpu));

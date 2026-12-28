@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "firstmate-custom-messages-warm-effort",
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "The first mate can reuse more of its cached conversation on custom Anthropic connections",
+      "body": "On custom Anthropic Messages connections, eligible background turns can briefly keep the last request’s reasoning level instead of paying to cache the conversation again. Turns that only handle crew reports still use low effort, and replies to you keep your chosen level.",
+      "noPicture": "This changes the reasoning level sent to the connection, not how a view looks.",
+      "noDocsSite": "The docs site does not describe the first mate’s background reasoning level.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

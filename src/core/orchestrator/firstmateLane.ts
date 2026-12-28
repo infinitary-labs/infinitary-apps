@@ -276,15 +276,6 @@ export class FirstmateLane {
     if (batch.length === 0) return;
     // A choice's turn carries only that choice's own pictures (`choice-attachments.md`).
     const batchImages = choice ? this.host.pictures.serve([choice]).images : served.images;
-    // WI-13: a parked captain turn keeps its judgment budget; operational
-    // wakes run at the low default. Only the budget reads the batch as one:
-    // each action's authority is its own source's (`./turnSources`).
-    const thinkingLevel =
-      classifyInboxBatch(batch.filter((row) => !tellsLastStop(row))).origin === "captain-turn" ||
-      retry
-        ? (this.host.options.captainThinking ?? FIRSTMATE_CAPTAIN_THINKING_LEVEL)
-        : FIRSTMATE_OPERATIONAL_THINKING_LEVEL;
-    admitted.setThinkingLevel(thinkingLevel);
     const aboutCardId = batch
       .map((row) =>
         row.facts?.kind === "answer-missing"
@@ -336,6 +327,21 @@ export class FirstmateLane {
       ),
       batch,
     );
+    const wakes = batch.filter((row) => !tellsLastStop(row));
+    // Authority takes the least trusted source, but on custom Messages a
+    // report riding with the person's words must not lower their reply.
+    const captain =
+      retry ||
+      classifyInboxBatch(wakes).origin === "captain-turn" ||
+      (admitted.usesCustomMessages?.() && wakes.some((row) => row.origin === "captain"));
+    const reportsOnly =
+      wakes.length === 0 || wakes.every((row) => row.origin === "crewmate-report");
+    const warm =
+      !captain && !reportsOnly ? admitted.keepWarmThinkingLevel?.(this.host.now()) : undefined;
+    const thinkingLevel = captain
+      ? (this.host.options.captainThinking ?? FIRSTMATE_CAPTAIN_THINKING_LEVEL)
+      : (warm ?? FIRSTMATE_OPERATIONAL_THINKING_LEVEL);
+    if (warm === undefined) admitted.setThinkingLevel(thinkingLevel);
     this.host.options.inbox.markDelivered(batch.map((row) => row.id));
     this.serveSources(batch);
     this.host.delivery.adopt(batch);

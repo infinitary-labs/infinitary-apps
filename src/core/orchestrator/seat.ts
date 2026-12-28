@@ -51,8 +51,9 @@ import type { TurnTimeLimit } from "./turnWakes";
 /**
  * Thinking level per wake kind (interaction P1 WI-13, captain ruling D5):
  * judgment where the captain is watching, speed where nobody is. A captain
- * turn (`inf:converse`) runs at medium; an `[fm-op]` drain stays at low, the
- * seat's own default. Each backend maps the level onto its own effort knob.
+ * turn (`inf:converse`) runs at medium; an `[fm-op]` drain defaults to low.
+ * The lane can retain warm effort for eligible custom Messages requests.
+ * Each backend maps the level onto its own effort knob.
  */
 export const FIRSTMATE_CAPTAIN_THINKING_LEVEL = "medium" as const;
 export const FIRSTMATE_OPERATIONAL_THINKING_LEVEL = "low" as const;

@@ -68,6 +68,10 @@ export function retentionLifetimeMs(
   return model.provider === "openai-codex" ? CHATGPT_SIGN_IN_CACHE_LIFETIME_MS : undefined;
 }
 
+export function isCustomMessagesModel(model: Pick<Model<string>, "api" | "provider">): boolean {
+  return model.api === "anthropic-messages" && isCustomApiProvider(model.provider);
+}
+
 const KEPT_REQUESTS = 32;
 
 /**
@@ -104,6 +108,24 @@ export function observeRequests(
       request.trimmed = true;
     const signals: RefusalSignals = { codes: [] };
     const sentAt = Date.now();
+    const level = options?.reasoning;
+    if (
+      isCustomMessagesModel(model) &&
+      !summary &&
+      request.lifetimeMs !== "off" &&
+      (level === "low" ||
+        level === "medium" ||
+        level === "high" ||
+        level === "xhigh" ||
+        level === "max")
+    ) {
+      request.messagesEffort = {
+        provider: model.provider,
+        model: model.id,
+        level,
+        startedAt: sentAt,
+      };
+    }
     requests.push(request);
     // Only the newest requests are read: the turn that just ended, or the calls of the summary running.
     if (requests.length > KEPT_REQUESTS) requests.shift();

@@ -71,6 +71,14 @@ export const PLACED_SESSION_MEMBERS = {
     stays: "one-record",
     why: "only the first mate's seat, which the home alone holds, cuts a late turn's conversation",
   },
+  usesCustomMessages: {
+    stays: "one-record",
+    why: "only the first mate's home-side lane selects a turn's effort",
+  },
+  keepWarmThinkingLevel: {
+    stays: "one-record",
+    why: "the home alone holds the first mate's seat and its in-memory warm effort window",
+  },
   shellCommands: {
     stays: "owns",
     why: "each computer hears the shell commands of its own sessions for the audit stream (`OrgTelemetry`), and a computer that runs work sends them to the home with its browsers' audit events (docs/helper.md, `inf:work:browser-event`)",

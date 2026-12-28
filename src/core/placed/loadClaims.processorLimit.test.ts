@@ -95,8 +95,8 @@ it("honors an override recorded while an oversized claim waits for a reading", a
 
 it("accepts a new claim exactly at the processor limit", async () => {
   const line = makeLine();
-  line.observe(reading, rows);
-  expect(await line.forTask("first").claim({ pid: 118, demand: demand(11.2) })).toMatchObject({
+  line.observe({ ...reading, cpu: { logicalCpus: 10, idleFraction: 0.9 } }, rows);
+  expect(await line.forTask("first").claim({ pid: 118, demand: demand(8) })).toMatchObject({
     state: "running",
   });
 });

@@ -34,8 +34,8 @@ const MOVING_WHY = "its task is moving to another computer";
 const CLOSED_WHY = "its task closed or is closing";
 const MIB = 1024 ** 2;
 
-// i18n-exempt: a refusal the crewmate's command reads, served to a model in English
 export function processorRefusal(cpu: number, limit: number): string {
+  // i18n-exempt: the crewmate's command serves this refusal to a model in English
   return `This run declares ${cpu} processors, more than the ${round(limit)} processors this computer gives one run beside others. Declare at most ${Math.floor(limit * 100) / 100} processors; nothing started.`;
 }
 /**

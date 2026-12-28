@@ -1055,6 +1055,7 @@ export class LoadLine {
       if (refused.length)
         this.commit(
           this.held.filter((held) => !refused.includes(held)),
+          // i18n-exempt: a journal line for reading later, never shown in the window
           "it declares more processors than this computer gives one run beside others",
           false,
           "refused",

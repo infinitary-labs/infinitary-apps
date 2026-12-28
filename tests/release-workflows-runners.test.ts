@@ -762,6 +762,10 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // A cut's report of the checks that needed a second look, which holds an
     // Actions write token to start the run that names them.
     "release.yml:second-look",
+    // Its readings of which first tries failed, for a second try on a new machine.
+    "linux-packages.yml:read-first-tries",
+    "mac-installer.yml:read-first-tries",
+    "mac-update.yml:read-first-tries",
     // The batch's reading of its Windows-relevant files (INF-4243's pick:
     // "On each combined batch that touches Windows-relevant files").
     "batch-checks.yml:windows-paths",
@@ -874,7 +878,11 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
   ];
   // INF-9050 (arm64-build-check): ARM64 Linux package jobs always run on
   // GitHub's free ubuntu-24.04-arm runner, never on x64 LINUX_RUNNER.
-  const hostedAlwaysArm64 = ["linux-packages.yml:build-arm64", "linux-packages.yml:check-arm64"];
+  const hostedAlwaysArm64 = [
+    "linux-packages.yml:build-arm64",
+    "linux-packages.yml:check-arm64",
+    "linux-packages.yml:check-arm64-again",
+  ];
   // The check images' fill: one matrix job fills each chip's images, x64 and ARM64, on GitHub's free hosted runners
   // (an Actions cache entry is restored only by a runner of the same chip, and the fill must reach main's cache).
   const hostedAlwaysEitherChip = ["check-images.yml:linux"];

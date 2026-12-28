@@ -3,7 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { JOB_CONFIRM_STEPS } from "../scripts/batch-stop.mjs";
+import { JOB_CONFIRM_STEPS, SECOND_TRY } from "../scripts/batch-stop.mjs";
 import {
   confirmedFiles,
   nameSecondLooks,
@@ -26,8 +26,8 @@ import { scratchDir } from "./helpers/scratchDirs";
 import { runWindowsTests } from "./helpers/windowsTestsStep";
 
 // The approved plan for the captain's "how can we get these flakes fixed for
-// good?": a cut whose check passed only on a second look says so in its
-// release record and starts cut-second-look.yml, which names the cut, the test
+// good?": a cut whose check passed only on a second look, or on a second try on
+// a new machine, says so in its release record and starts cut-second-look.yml, which names the cut, the test
 // file, the job and the first failure's log, so the cause gets repaired; a cut
 // that needed none starts nothing (docs/alpha.md, "Failed alpha checks").
 
@@ -38,6 +38,8 @@ const recorded = (file: string) =>
 // group 12 of the one from main run 279.
 const windowsLog = recorded("run-283-windows-only-tests.txt");
 const macLog = recorded("run-279-desktop-journeys.txt");
+// The arm64 Arch package check of the cut from main run 240, up to and past its failure.
+const archLog = recorded("run-240-arm64-arch-package.txt");
 const PANEL = "src/core/plugins/folderPanel.windows.integration.test.ts";
 const HOOKS = "src/core/hooks/hookRunner.integration.test.ts";
 const JOURNEY = "tests/e2e/task-browser-small-view.spec.ts";
@@ -133,7 +135,24 @@ const failedAgain = {
   id: 4,
   steps: [{ name: JOB_CONFIRM_STEPS[0]!, conclusion: "failure" }],
 };
-const logs: Record<number, string> = { 1: windowsPassed, 2: macPassed };
+const ARCH = "Install and run package (ARM64; Arch; latest image)";
+const archJob = {
+  id: 5,
+  name: `${lead}Linux packages / ${lead}${ARCH}`,
+  html_url: "https://github.com/infinitary-labs/infinitary-apps/actions/runs/7/job/5",
+  started_at: first,
+  conclusion: "failure",
+  steps: [{ name: "Install, open and run a crew turn", conclusion: "failure" }],
+};
+const archAgain = {
+  ...archJob,
+  id: 6,
+  name: `${lead}Linux packages / ${lead}${SECOND_TRY}${ARCH}`,
+  html_url: "https://github.com/infinitary-labs/infinitary-apps/actions/runs/7/job/6",
+  conclusion: "success",
+  steps: [{ name: "Install, open and run a crew turn", conclusion: "success" }],
+};
+const logs: Record<number, string> = { 1: windowsPassed, 2: macPassed, 5: archLog };
 
 /** GitHub's answers about one attempt of a cut that started at `started`, and the runs it was asked to start. */
 function gitHub(jobs: object[], { started = first, held = logs, refuses = false } = {}) {
@@ -263,10 +282,20 @@ describe("release.yml's second-look job", () => {
     );
   });
 
+  it("names a check that passed on a second try on a new machine, beside a second look", async () => {
+    const { github, dispatched } = gitHub([windowsJob, archJob, archAgain]);
+    await start(github);
+    expect(dispatched.map((each) => (each.inputs as Record<string, string>).checks)).toEqual([
+      `${PANEL} (Run the Windows-only tests); ${ARCH} on a new machine`,
+    ]);
+  });
+
   it("starts nothing for a cut with no second look, one that failed again, or a rerun that ran none again", async () => {
     for (const [jobs, options] of [
       [[plainJob], {}],
       [[failedAgain], {}],
+      [[archJob, { ...archAgain, conclusion: "failure" }], {}],
+      [[archJob, archAgain], { started: "2026-12-28T08:00:00Z" }],
       // A rerun lists a passed job it did not run again with the time it first ran at.
       [[{ ...windowsJob, id: 9 }], { started: "2026-12-28T08:00:00Z" }],
     ] as const) {
@@ -335,6 +364,27 @@ describe("cut-second-look.yml", () => {
     expect(logged.filter((line) => /^\s*::|##\[/.test(line))).toEqual([]);
   });
 
+  it("names a second try's check, both its jobs and what its first try's log ended with", async () => {
+    const reported = core();
+    const { github } = gitHub([archJob, archAgain]);
+    await nameSecondLooks({ github, context, core: reported, cut: "x", run: 7, attempt: 1 });
+    expect(reported.failures).toEqual([]);
+    for (const text of [reported.summaryText(), reported.said.join("\n")]) {
+      for (const part of [
+        ARCH,
+        archJob.html_url,
+        archAgain.html_url,
+        "second try",
+        "error: failed to commit transaction (failed to retrieve some files)",
+        "Process completed with exit code 1.",
+      ])
+        expect(text).toContain(part);
+      // The steps after the failed one say nothing of it.
+      expect(text).not.toContain("actions/upload-artifact");
+      expect(text).not.toContain("three more rounds");
+    }
+  });
+
   it("fails when the attempt it was given has none", async () => {
     const reported = core();
     const { github } = gitHub([plainJob]);
@@ -366,6 +416,9 @@ describe("the release record's line", () => {
   it("names each second look, is empty with none, and says when it could not be read", async () => {
     const read = async (api: object) => (await runScript(readStep, api, {})).outputs.record;
     expect(await read(gitHub([windowsJob, plainJob]).github)).toBe(LINE);
+    const AGAIN = `Passed only on a second try, on a new machine after one failure: ${ARCH}.`;
+    expect(await read(gitHub([archJob, archAgain]).github)).toBe(AGAIN);
+    expect(await read(gitHub([windowsJob, archJob, archAgain]).github)).toBe(`${LINE} ${AGAIN}`);
     expect(await read(gitHub([plainJob]).github)).toBe("");
     const reported = core();
     const script = String(readStep?.with?.script).replace("/.release-tooling/", "/");

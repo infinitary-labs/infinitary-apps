@@ -1249,7 +1249,17 @@ The newest passing run of `main.yml` is main's green mark: its commit is the new
 An untagged journey that fails fails the alpha cut from that run, which publishes nothing, while main's mark still moves (`docs/alpha.md`, "Failed alpha checks").
 A failed run fails on the version it checked, which can be older than `main`'s head, so a repair reads that run and the range of commits since the newest passing one.
 Merging continues while a run is red.
-A red run reaches the crew through the captain's own Automation rules on GitHub's event "A workflow run fails", for the workflows `main` and `release` on the branch `main` (`docs/integrations.md`, "GitHub's events"): its words start one repair crewmate under the main repair direction, or steer the repair already open, and the app's code names no repair (INF-2146).
+A red run reaches the crew through the captain's own Automation rules on GitHub's events for the branch `main`:
+"A workflow run fails" for the workflow `main`,
+and "A workflow run finishes" for `release`,
+acting only on a run that did not pass,
+since an alpha's failed check can still pass on its second try (`docs/integrations.md`,
+"GitHub's events";
+`docs/alpha.md`,
+"Failed alpha checks"):
+each rule's words start one repair crewmate under the main repair direction,
+or steer the repair already open,
+and the app's code names no repair (INF-2146).
 The repair fixes forward, and a revert is the last resort, on the captain's click.
 A failed journey fails the alpha's run, `release.yml`'s "Alpha from main run N", not main's, so a rule watches `release` too (the captain on INF-2508: "Yes: watch the release workflow on main too").
 A successful completed main run automatically starts an alpha at that exact source, not a newer main head (`docs/alpha.md`, "Cutting an alpha").
@@ -1531,7 +1541,9 @@ Infinitary waits for the verdict instead of holding on an unplaced hosted-runner
 After that attempt ends, it clears only the exact verified cancellation named by a passing `[infinitary-recovery]` job's notice and backed by its own distinct passing replacement job in that same attempt (`docs/forge.md`, "A held batch").
 Every unrelated failure still blocks.
 An alpha cut, a rehearsal's too, makes the same retry in `release.yml` (`planCutMacRetry` in `scripts/batch-mac-retry.mjs`) once its desktop checks end, its reading waiting out GitHub not answering the same way.
-A cut's lane confirms its own failed tests ("Failed alpha checks" in `docs/alpha.md`) and the cut makes this retry only when no job of the cut failed and every desktop check that neither passed nor skipped is a hosted Mac lane GitHub never placed.
+A cut's lane confirms its own failed tests ("Failed alpha checks" in `docs/alpha.md`) and the cut makes this retry only when no job of the cut failed,
+an alpha's check waiting for its second try not counted,
+and every desktop check that neither passed nor skipped is a hosted Mac lane GitHub never placed.
 A passing retry then stands for the desktop checks in the update check's, the upload's and the publication's conditions; a retry GitHub again never places, or one that fails, holds the cut as the first refusal did, and a failed retry lane stops the cut like any failed job.
 GitHub still ends a recovered cut's run failed, though it published.
 `unplaced-jobs.yml` starts when a batch pull request's run of `batch-pull-request.yml` ends without passing, and reads the attempt that ended (`scripts/unplaced-jobs.mjs`).
@@ -3043,9 +3055,9 @@ Other jobs read `fromJSON(vars.MAC_QUEUES || '{}').<kind>` before their old labe
 | `phone_urgent`, `phone_high`, `phone_low`, `phone_small_urgent`, `phone_small_high`, `phone_small_low` | the same jobs as `phone` and `phone_small`, for a request that names that priority | as `phone`, in the order of "A check's place in line" |
 | `windows_11_urgent`, `windows_11_high`, `windows_11_low` | `windows.yml`'s `check` and `update`, for a request that names that priority | on the PC's Windows 11 places, not a Mac; a missing kind keeps `shell-pc-win11` |
 | `testflight` | `ios-release.yml`'s `testflight`, which signs after the separate unsigned phone job succeeds | on the real Mac |
-| `build` | `mac-installer.yml`'s `build`, which also checks the copies it signed | in a virtual Mac only |
+| `build` | `mac-installer.yml`'s `build`, which also checks the copies it signed, and an alpha's second try of it | in a virtual Mac only |
 | `sign` | `release.yml`'s signing job | on the real Mac |
-| `light` | `mac-installer.yml`'s check of reused copies, `mac-update.yml`'s update checks, `release.yml`'s `publish`, `republish-casks.yml` and `phone.yml`'s `scene-evidence` | in a virtual Mac only |
+| `light` | `mac-installer.yml`'s check of reused copies, `mac-update.yml`'s update checks and an alpha's second try of one, `release.yml`'s `publish`, `republish-casks.yml` and `phone.yml`'s `scene-evidence` | in a virtual Mac only |
 | `release_build`, `release_sign`, `release_light` | the same jobs as `build`, `sign` and `light`, in a publishing release; its update check and its `publish` ask for `release_publish` first (`docs/testing/release-publish-queue.md`) | as their ordinary kind |
 | `release_phone` | `phone.yml`'s `native-phone` in the phone release's call, which `ios-release.yml` makes with `release: true` | as `phone`, ahead of every other phone job |
 

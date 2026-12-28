@@ -838,13 +838,14 @@ jobs:
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:
           TRIGGER: ${{ needs.resolve.outputs.trigger }}
+          SECOND_TRIES: ${{ needs.resolve.outputs.channel == 'alpha' }}
         with:
           script: |
             const {pathToFileURL} = require('node:url');
             const {waitOutGitHub} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/github-patience.mjs`).href);
             waitOutGitHub(github, {log: core.info});
             const {planCutMacRetry} = await import(pathToFileURL(`${process.env.GITHUB_WORKSPACE}/scripts/batch-mac-retry.mjs`).href);
-            await planCutMacRetry({github, context, core, attempt: Number(process.env.GITHUB_RUN_ATTEMPT), trigger: process.env.TRIGGER});
+            await planCutMacRetry({github, context, core, attempt: Number(process.env.GITHUB_RUN_ATTEMPT), trigger: process.env.TRIGGER, secondTries: process.env.SECOND_TRIES === 'true'});
 
   # The desktop checks' call once more with only the lanes to retry: each
   # lane keeps its own stop group, so the cut's stop cancels a retry too.
@@ -907,8 +908,9 @@ jobs:
     name: ${{ format('{0} · Linux packages', needs.resolve.outputs.trigger) }}
     # GitHub refuses the whole release at startup unless the call grants what
     # each called job asks, mark-the-change-proved's included, though a release
-    # never runs that job.
+    # never runs that job. Actions reads for an alpha's second tries.
     permissions:
+      actions: read
       contents: read
       statuses: write
     uses: ./.github/workflows/linux-packages.yml
@@ -918,6 +920,10 @@ jobs:
       version: ${{ needs.resolve.outputs.version }}
       hosted: true
       release_runner: ${{ needs.resolve.outputs.dry_run == 'false' && vars.RELEASE_LINUX_PACKAGES_RUNNER || '' }}
+      # An alpha's failed check runs once more on a new machine before the cut
+      # stops; a stable's first failure stops it (docs/alpha.md, "Failed alpha
+      # checks").
+      second_try: &second-try ${{ needs.resolve.outputs.channel == 'alpha' }}
 
   # The page a shared card's link opens (docs/card-links.md), built from the
   # release's source commit as one versioned archive with its sha256. The
@@ -1940,9 +1946,13 @@ jobs:
       zip_name: ${{ needs.resolve.outputs.zip_name }}
       # Asks for release_publish first, as the final copy check does: a Mac that
       # stops its running job when its disk runs low serves release_light too,
-      # and a stopped update check fails the whole release
+      # and a stopped update check says nothing of the release: a stopped first
+      # try costs an alpha its only second one, which asks for the same queue,
+      # and a stopped second try fails the alpha
       # (docs/testing/release-publish-queue.md).
       runner: ${{ needs.resolve.outputs.dry_run == 'false' && (fromJSON(vars.MAC_QUEUES || '{}').release_publish || fromJSON(vars.MAC_QUEUES || '{}').release_light) || '' }}
+      # As the Linux packages' call.
+      second_try: *second-try
 
   signed-installer:
     name: ${{ format('{0} · Signed installer publication gate', needs.resolve.outputs.trigger) }}
@@ -1959,6 +1969,8 @@ jobs:
       # placement service starts before release_sign, once MAC_QUEUES names it
       # (docs/testing.md, "Each Mac job's kind and size").
       runner: ${{ needs.resolve.outputs.dry_run == 'false' && fromJSON(vars.MAC_QUEUES || '{}').release_build || '' }}
+      # As the Linux packages' call.
+      second_try: *second-try
     # A called workflow reads its job environment's credentials only when its
     # caller hands its secrets on; this project keeps none outside environments.
     secrets: inherit
@@ -1973,13 +1985,17 @@ jobs:
   # it says which, the stop jobs cancel every job still queued or running,
   # and the watch then fails itself naming that job and saying whether any
   # job was left running to stop, so the cut's red lines
-  # are the failed job and this one, and GitHub's Re-run failed jobs re-runs
+  # are the failed job and this one, beside any reader of an alpha's first
+  # tries that started after the stops, and GitHub's Re-run failed jobs re-runs
   # the watch beside the jobs it re-runs. A watch that cannot read the run,
   # or its own script, passes and leaves the cut to run on: only a stop
   # fails it. An alpha's job whose tests failed first runs the failed test
   # files three more rounds itself, and it is still running to the watch until
   # they end, so a file that passes them all never stops the cut and one that
-  # fails again does. No other failed job is tried again before the stop.
+  # fails again does. An alpha's failed Linux package check, signed test copies
+  # or update check runs once more on a new machine inside its own workflow, so
+  # the watch waits for that second try and stops at its failure. No other
+  # failed job is tried again before the stop, and none of a stable's is.
   watch:
     needs: resolve
     if: ${{ needs.resolve.outputs.skip != 'true' }}
@@ -2004,6 +2020,8 @@ jobs:
         continue-on-error: true
         timeout-minutes: 330
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        env:
+          SECOND_TRIES: ${{ needs.resolve.outputs.channel == 'alpha' }}
         with:
           script: |
             const {writeFileSync} = require('node:fs');
@@ -2024,8 +2042,8 @@ jobs:
             }
             const file = join(process.env.RUNNER_TEMP, 'batch-stop.mjs');
             writeFileSync(file, source);
-            const {watch, cut} = await import(pathToFileURL(file).href);
-            await watch({github, context, core, rule: cut});
+            const {watch, cut, alphaCut} = await import(pathToFileURL(file).href);
+            await watch({github, context, core, rule: process.env.SECOND_TRIES === 'true' ? alphaCut : cut});
       - name: Name the failed job
         if: ${{ steps.watch.outputs.stop == 'failed' }}
         env:
@@ -2042,7 +2060,8 @@ jobs:
   # queued or running: verify.yml's lanes and test groups,
   # source-journeys.yml's journey groups, the signing job, linux-packages.yml's
   # build and install checks, windows.yml's build, tests and check,
-  # mac-installer.yml's build and mac-update.yml's update. The cut never
+  # mac-installer.yml's build and mac-update.yml's update, with the second
+  # tries of the last three and the jobs that read their first. The cut never
   # requests reused installer copies, so their separate check needs no stop.
   # The resolve, phone and notes jobs end before any of these start, the
   # verification request ends in seconds, the upload, the publication and the
@@ -2128,13 +2147,36 @@ jobs:
           - linux-packages-check-arm64-arch-menci/archlinuxarm:latest
           - linux-packages-check-arm64-appimage-fedora:latest
           - linux-packages-check-arm64-nix-ubuntu-24.04-arm
+          - linux-packages-read-first-tries
+          - linux-packages-check-again-ubuntu-host-ubuntu-24.04
+          - linux-packages-check-again-ubuntu-host-ubuntu-26.04
+          - linux-packages-check-again-ubuntu-ubuntu:24.04
+          - linux-packages-check-again-ubuntu-ubuntu:26.04
+          - linux-packages-check-again-fedora-fedora:latest
+          - linux-packages-check-again-opensuse-opensuse/tumbleweed:latest
+          - linux-packages-check-again-opensuse-opensuse/leap:16.0
+          - linux-packages-check-again-arch-archlinux:latest
+          - linux-packages-check-again-appimage-fedora:latest
+          - linux-packages-check-again-nix-ubuntu-24.04
+          - linux-packages-check-arm64-again-ubuntu-host-ubuntu-24.04-arm
+          - linux-packages-check-arm64-again-ubuntu-ubuntu:24.04
+          - linux-packages-check-arm64-again-ubuntu-ubuntu:26.04
+          - linux-packages-check-arm64-again-fedora-fedora:latest
+          - linux-packages-check-arm64-again-opensuse-opensuse/tumbleweed:latest
+          - linux-packages-check-arm64-again-arch-menci/archlinuxarm:latest
+          - linux-packages-check-arm64-again-appimage-fedora:latest
+          - linux-packages-check-arm64-again-nix-ubuntu-24.04-arm
           - windows-build
           - windows-tests
           - windows-check
           - windows-check-card-overlay-windows
           - mac-installer-build
+          - mac-installer-read-first-try
+          - mac-installer-build-again
           - zip
           - mac-update
+          - mac-update-read-first-try
+          - mac-update-again
           - share-page
     concurrency:
       group: ${{ format('batch-stop-{0}-{1}-{2}', github.run_id, github.run_attempt, matrix.job) }}

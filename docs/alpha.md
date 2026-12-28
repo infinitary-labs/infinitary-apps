@@ -385,7 +385,11 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   The Linux checks are the `linux-checks` lane and every Linux test group's complete set, or, in a run from before INF-2646 split them, the one `linux-checks` job that ran them all (`scripts/main-alpha-proof.mjs`).
   A manual alpha without reusable main proof, including a rehearsal, still runs full verification.
   A stable is refused without its alpha's proof, never verified again on its own.
-  A promoted alpha must also have a passing update check on Apple silicon, or, for an alpha released before the update check, passing five-copy signed installer and updater jobs for both architectures.
+  A promoted alpha must also have a passing update check on Apple silicon,
+  its first or its second try,
+  or,
+  for an alpha released before the update check,
+  passing five-copy signed installer and updater jobs for both architectures.
   An alpha without those results is refused: publish and verify an updater-capable alpha first.
   The resolve and signing summaries name the alpha and link its run, explicitly saying the lanes were omitted, not passed here.
   The conditional reusable-workflow call may show as skipped; its Linux and Mac lane jobs are absent, never green skips.
@@ -490,28 +494,77 @@ The switch lists `alpha` and `stable`; releases of either channel also update th
   which goes on with the next file;
   a file that fails a round fails its job at once.
   A run that did not finish or names no failed file gets none,
-  and neither does any other kind of job,
-  such as a package check or the signing,
-  the Mac lane's Claude client step (`claude-client` in `verify.yml`),
+  and neither does the Mac lane's Claude client step (`claude-client` in `verify.yml`),
   nor a stable release.
+  A Linux package install check,
+  the signed Mac test copies or the published-alpha update check that fails once in an alpha cut or rehearsal gets a second try instead:
+  the whole job runs once more on a new machine,
+  inside its own workflow (`linux-packages.yml`, `mac-installer.yml`, `mac-update.yml`),
+  which `release.yml` asks for with `second_try`.
+  Their first tries end with the failure tolerated,
+  so the workflow's `read-first-tries` job reads how each really ended (`scripts/cut-second-try.mjs`) and starts the second tries of the failed ones,
+  and a second try that fails fails the cut.
+  That reader fails the cut itself when it cannot say how each first try ended,
+  when one was cancelled,
+  or when another job of the cut already failed.
+  A Linux second try fills a new system image and never restores the saved one,
+  which can be what broke the first (`docs/linux-packages.md`, "The images").
+  The signing,
+  the uploads,
+  the Windows installer and Linux package builds and the installed Windows app get no second try,
+  and neither does a stable.
+  A cut publishes only when the last try of every check passed,
+  and no check runs more than twice in one attempt.
+  `tests/cut-second-try.bounded.test.ts` checks that rule through the workflows' own conditions for five of the 20 checks,
+  two Linux ones,
+  one ARM Linux one and both Mac ones,
+  in every mix of six endings;
+  how GitHub reports a job to the ones behind it is the test's own model there.
+  GitHub lists a failed first try as a failed job while the cut goes on,
+  and tells "A workflow run fails" once for a run,
+  at its first failed job (`docs/integrations.md`,
+  "GitHub's events").
+  So a rule that repairs a failed alpha listens for "A workflow run finishes" on `release` and acts only on one that did not pass:
+  on the other event it would start before the second try ended,
+  and would never hear a later stop of the same run.
   Each pass on a second look leaves a warning and a summary,
   `Passed on its confirm`,
   on the run,
-  and the release record and the publication's summary name the test file and its job (`scripts/cut-second-look.mjs`).
+  and the release record and the publication's summary name the test file and its job,
+  and each check that passed on a second try (`scripts/cut-second-look.mjs`).
   The `second-look` job,
   which runs after every other job of the cut,
   then starts `cut-second-look.yml`,
   also when another job stopped the cut:
   that run's name and summary give the cut,
-  each test file,
+  each test file or check tried twice,
   its job and the first failure's log,
   so the cause gets repaired.
-  A cut that needed no second look starts no such run, and a rerun attempt names only the second looks of the jobs it ran again.
-  The cut stops at its first failed job, a rehearsal's too (INF-6038's approved plan): its `watch` job, `<trigger> · Watch for a stop`, reads the run every half minute (`scripts/batch-stop.mjs`, the cut's rule), and once any job before the upload failed or timed out, its `stop` jobs enter the concurrency group of every job that can still be running - the verify lanes, test groups and journey groups, the signing job, the Linux package build and install checks, the Windows build and check, the signed installer build (which also checks the fresh copies), the job finding the signed zip and the update check - with cancel-in-progress, the merge batch's stop ("The swept batch" in `docs/testing.md`).
+  A cut that needed no second look or second try starts no such run, and a rerun attempt names only the second looks of the jobs it ran again.
+  The cut stops at its first failed job,
+  a rehearsal's too (INF-6038's approved plan),
+  except that an alpha's waits for the second try of a check that has one (`SECOND_TRIES` in `scripts/batch-stop.mjs`,
+  the fixed list of their names) and stops when that fails:
+  its `watch` job,
+  `<trigger> · Watch for a stop`,
+  reads the run every half minute (`scripts/batch-stop.mjs`,
+  the cut's rule),
+  and once any job before the upload failed or timed out,
+  its `stop` jobs enter the concurrency group of every job that can still be running - the verify lanes,
+  test groups and journey groups,
+  the signing job,
+  the Linux package build and install checks,
+  the Windows build and check,
+  the signed installer build (which also checks the fresh copies),
+  the job finding the signed zip,
+  the update check,
+  and the second tries with the jobs that read the first - with cancel-in-progress,
+  the merge batch's stop ("The swept batch" in `docs/testing.md`).
   The cut does not request reused installer copies, so their separate check has no stop in the cut.
   Each cancelled job shows as cancelled, each stop passes, and the watch then fails itself, `Stopped the cut after <job> failed`, so the cut's red lines are the failed job and the watch, and the Mac and Windows machines are free about two minutes after the failure.
   Its line says the cut's other jobs show as cancelled only when the reading that found the failure listed a job the stops cancel still queued or running (the watch's `running` output); when the failed job was the last one running, it says no other job was left running to stop.
-  GitHub may end the stopped run cancelled rather than failed; GitHub's "A workflow run fails" event still tells a run that ended cancelled with a failed job in its latest attempt (`docs/integrations.md`, "GitHub's events"), so a stopped cut still reaches its repair.
+  An alpha can show up to three more red lines: a job that reads the first tries can start after the stop passed its group, and it fails, since a stopped cut gets no second try.
+  GitHub may end the stopped run cancelled rather than failed; "A workflow run finishes" tells a run whatever its conclusion, with its failed jobs, so a stopped cut still reaches its repair.
   The signing job's always-run steps still run after a cancel, so its throwaway keychain is removed by the same path the restore step creates it at.
   A watch that cannot read the run passes and leaves the cut to run on; the upload and the publication are never stopped, since neither starts after a failure.
   Automatic journey retries stay zero, and a job whose second look is still running has not ended, so the watch stops the cut only once a file failed again.
@@ -835,7 +888,12 @@ A release crewmate sends `"return_run_details": true` with its GitHub dispatch; 
 It confirms the run's version through `github_read` and ends its turn when the answer says the watch stands.
 If the accepted answer supplies no run number, it finds the run through `github_read`, confirms its version, and calls `read_workflow` with `runId` alone.
 That short read saves the app's minute watch while the run goes on: end the turn, never sleep or loop on run reads.
-The app wakes the crewmate on the first failed job and when the run ends, up to three hours not counting time held in its CI's queue, and never past 24 hours (`docs/forge.md`, "The run watch").
+The app wakes the crewmate on the first failed job,
+which in an alpha can be a first try whose second is still to run ("Failed alpha checks" above),
+and when the run ends,
+up to three hours not counting time held in its CI's queue,
+and never past 24 hours (`docs/forge.md`,
+"The run watch").
 Read the named job's log on a failure wake; a release run outcome is not a pull request green reading or permission to merge.
 
 1. **Pick the highlights.**
@@ -1002,6 +1060,7 @@ It downloads that version's public disk image, checks it against its published c
 It then serves a local copy of the alpha feed that offers the release, under the same private local root, hosts entry and isolation guard as the five-copy check below; no production override enters either app.
 
 The `update` job runs after every check, from the signing job's zip as soon as that job lists it, while the signing job finishes the disk image; publication waits for it.
+In an alpha, one that fails runs once more in a new virtual Mac (`update-again`; "Failed alpha checks" above).
 It is the release's only update check: the rehearsal that ran before signing repeated only its first checks, so INF-2498's plan removed it.
 
 - The handoff's zip must be the one the signing job handed over, and the upload job publishes only the zip the update check tested.
@@ -1052,6 +1111,13 @@ The installed check runs on Apple silicon only: no Intel Mac runs it.
 A fresh build checks its own copies in the build job, on the Mac that built them, after it removes the signing material and returns to the runner's own home without the signing home's variables.
 Handing the copies to a separate check job meant uploading about 3.7 GB over the Mac mini's uplink and downloading them back, about 23 minutes of each check, while the build's place kept a release's signing job waiting.
 The build job keeps the signed copies as an artifact only when that check fails, for one day, so a repair can reuse them (below); the separate installed job runs only for a reuse.
+In an alpha,
+a build job that fails,
+its check included,
+runs once more in a new virtual Mac (`build-again`;
+"Failed alpha checks" above),
+whose artifacts end in `-second-try`;
+a reuse reads only the first try's copies.
 The workflow uses existing Apple credentials only in disposable Actions Macs, under a scratch signing home, and publishes nothing.
 Before installation, signing or trust changes, `scripts/installer-environment.ts` refuses local execution and requires the kernel's virtual-machine reading on a self-hosted runner; the physical Mac cannot substitute for a guest.
 `scripts/installer-signing.mjs` repeats that guard and keeps passwords off command lines.

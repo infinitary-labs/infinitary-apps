@@ -172,9 +172,9 @@ describe("Claude", () => {
       hooks: {
         ...hooks,
         sessionId: () => "s",
-        transcriptPath: (callId) => {
+        record: (callId) => {
           asked.push(callId);
-          return "/t";
+          return { path: "/t" };
         },
       },
     });
@@ -193,6 +193,43 @@ describe("Claude", () => {
       { signal },
     );
     expect(asked).toEqual(["u4"]);
+  });
+
+  // docs/hooks.md, "The wire": a subagent's call is in a transcript of its
+  // own, so the session's record is never waited on for it.
+  it("names no call to bring the record up to for a subagent's call", async () => {
+    const asked: (string | undefined)[] = [];
+    const gate = claudeActionGate({
+      cwd: work,
+      approval: () => ({ mode: "full" }),
+      ask: home().ask,
+      clientMode: () => "bypassPermissions",
+      hooks: {
+        ...hooks,
+        sessionId: () => "s",
+        record: (callId) => {
+          asked.push(callId);
+          return { path: "/t" };
+        },
+      },
+    });
+    await gate.after(
+      {
+        hook_event_name: "PostToolUse",
+        tool_name: "Edit",
+        tool_input: { file_path: join(work, "a.ts"), old_string: "a", new_string: "b" },
+        tool_response: {},
+        tool_use_id: "u5",
+        agent_id: "a7f3c2e1",
+        agent_type: "general-purpose",
+        session_id: "s",
+        transcript_path: "/t",
+        cwd: work,
+      } as never,
+      "u5",
+      { signal },
+    );
+    expect(asked).toEqual([undefined]);
   });
 });
 

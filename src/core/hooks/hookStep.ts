@@ -5,6 +5,7 @@ import {
   type GateRuntime,
 } from "@shared/actionGate";
 import type { HookRun } from "@shared/hooks";
+import type { HookRecord, HookResponse } from "./hookResponse";
 import { type HookRunContext, runHook } from "./hookRunner";
 import { hookInput, matches, postAnswer, preAnswer, type WireCall, wireCall } from "./hookWire";
 
@@ -28,15 +29,13 @@ export type CrewHooks = {
   context: Omit<HookRunContext, "signal" | "cwd">;
   sessionId: () => string;
   /**
-   * The crewmate's own record, a hook's `transcript_path`, read once per
-   * call before its hooks run. After a call it is given the call's id, when
-   * the runtime names one, and the call's signal; a runtime whose record
-   * trails its calls brings it up to that call first, until the signal ends.
+   * The crewmate's own record, read once per call before its hooks run. After
+   * a call it is given the call's id, when the runtime names one, and the
+   * call's signal; a runtime whose record trails its calls brings it up to
+   * that call first, until the signal ends, and names the response in it
+   * that asked for the call (`hookResponse.ts`).
    */
-  transcriptPath?: (
-    callId?: string,
-    signal?: AbortSignal,
-  ) => string | undefined | Promise<string | undefined>;
+  record?: (callId?: string, signal?: AbortSignal) => HookRecord | Promise<HookRecord>;
 };
 
 export type HookStop = {
@@ -73,7 +72,7 @@ export async function beforeCall(
   const call = wireCall(runtime, cwd, tool, input, options.appTools);
   const run = covering(hooks, "PreToolUse", call.tool);
   if (run.length === 0) return NONE;
-  const transcriptPath = await hooks.transcriptPath?.();
+  const transcriptPath = (await hooks.record?.())?.path;
   const runSet = (set: readonly HookRun[]) =>
     Promise.all(
       set.map(async (hook) => ({
@@ -126,7 +125,8 @@ export async function afterCall(
   const call = wireCall(runtime, cwd, tool, input, options.appTools);
   const run = covering(hooks, "PostToolUse", call.tool);
   if (run.length === 0) return none;
-  const transcriptPath = await hooks.transcriptPath?.(options.callId, options.signal);
+  const { path: transcriptPath, askedBy } =
+    (await hooks.record?.(options.callId, options.signal)) ?? {};
   const runSet = (set: readonly HookRun[]) =>
     Promise.all(
       set.map(async (hook) => ({
@@ -134,7 +134,7 @@ export async function afterCall(
         answer: postAnswer(
           await runHook(
             hook,
-            wireInput(hooks, "PostToolUse", call, cwd, transcriptPath, response),
+            wireInput(hooks, "PostToolUse", call, cwd, transcriptPath, { response, askedBy }),
             {
               ...hooks.context,
               cwd,
@@ -187,7 +187,7 @@ function wireInput(
   call: WireCall,
   cwd: string,
   transcriptPath: string | undefined,
-  response?: unknown,
+  after?: { response: unknown; askedBy: HookResponse | undefined },
 ): Record<string, unknown> {
   return hookInput({
     event,
@@ -195,7 +195,8 @@ function wireInput(
     cwd,
     sessionId: hooks.sessionId(),
     ...(transcriptPath ? { transcriptPath } : {}),
-    ...(event === "PostToolUse" ? { response } : {}),
+    ...(after ? { response: after.response } : {}),
+    ...(after?.askedBy ? { askedBy: after.askedBy } : {}),
   });
 }
 

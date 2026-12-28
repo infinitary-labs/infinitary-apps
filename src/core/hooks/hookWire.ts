@@ -2,6 +2,7 @@ import { isAbsolute, resolve } from "node:path";
 import type { GateRuntime } from "@shared/actionGate";
 import type { HookEvent } from "@shared/hooks";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
+import type { HookResponse } from "./hookResponse";
 
 /**
  * Claude Code's hook wire for every model (docs/hooks.md, "The wire"): a
@@ -183,6 +184,8 @@ export function hookInput(input: {
   sessionId: string;
   transcriptPath?: string;
   response?: unknown;
+  /** After a call, the model response in the record that asked for it (`hookResponse.ts`). */
+  askedBy?: HookResponse;
 }): Json {
   return {
     session_id: input.sessionId,
@@ -192,6 +195,9 @@ export function hookInput(input: {
     tool_name: input.call.tool,
     tool_input: input.call.input,
     ...(input.event === "PostToolUse" ? { tool_response: input.response ?? {} } : {}),
+    ...(input.event === "PostToolUse" && input.askedBy
+      ? { infinitary_response: { id: input.askedBy.id, index: input.askedBy.index } }
+      : {}),
   };
 }
 

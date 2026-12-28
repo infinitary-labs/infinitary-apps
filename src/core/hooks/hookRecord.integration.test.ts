@@ -28,9 +28,11 @@ import { shellWord } from "./hookCommand";
  * on every model, and its input names the crewmate's conversation and its
  * record. A hook that reads that record after each call, such as a review
  * that counts a session's tool calls and starts at the tenth, needs the
- * record to hold the call it runs after. Each runtime here runs ten shell
- * calls, `echo 1` to `echo 10`, under a real after-call hook that keeps its
- * input and the record at `transcript_path` as it stood while the hook ran.
+ * record to hold the call it runs after, and one that counts responses
+ * needs each call to name the response that asked for it, numbered once
+ * however many calls it asked for. Each runtime here runs ten shell calls,
+ * `echo 1` to `echo 10`, under a real after-call hook that keeps its input
+ * and the record at `transcript_path` as it stood while the hook ran.
  */
 
 vi.setConfig({ testTimeout: 25_000 });
@@ -50,7 +52,12 @@ writeFileSync(join(process.argv[2], process.pid + ".json"), JSON.stringify({ inp
 `;
 
 type Seen = {
-  input: { session_id?: string; transcript_path?: string; tool_input?: { command?: string } };
+  input: {
+    session_id?: string;
+    transcript_path?: string;
+    tool_input?: { command?: string };
+    infinitary_response?: { id: string; index: number };
+  };
   record: string | null;
 };
 
@@ -77,10 +84,17 @@ function reviewHook(): { hook: HookRun; seen: () => Seen[] } {
   };
 }
 
+type RecordLine = {
+  type?: string;
+  id?: string;
+  uuid?: string;
+  message?: { id?: string; role?: string; content?: unknown };
+};
+
 /** A record read while it grows can end in a half-written line, which holds no whole entry yet. */
-function entry(line: string): { message?: { content?: unknown } } | undefined {
+function entry(line: string): RecordLine | undefined {
   try {
-    return JSON.parse(line) as { message?: { content?: unknown } };
+    return JSON.parse(line) as RecordLine;
   } catch {
     return undefined;
   }
@@ -98,9 +112,34 @@ function callIds(record: string | null): string[] {
 }
 
 /**
+ * The response that asked for each call in a whole record, by the record's
+ * own name for it: on Claude the first line the client wrote of the
+ * message, on Pi's shape the assistant entry.
+ */
+function responseIds(record: string): Map<string, string> {
+  const firstLines = new Map<string, string>();
+  const responses = new Map<string, string>();
+  for (const line of record.split("\n")) {
+    const each = entry(line);
+    const content = each?.message?.content;
+    if (!each || !Array.isArray(content)) continue;
+    let response: string | undefined;
+    if (each.type === "assistant") {
+      const message = String(each.message?.id);
+      if (!firstLines.has(message)) firstLines.set(message, String(each.uuid));
+      response = firstLines.get(message);
+    } else if (each.type === "message" && each.message?.role === "assistant") response = each.id;
+    for (const block of content as { type?: string; id?: string }[])
+      if (response && (block.type === "tool_use" || block.type === "toolCall"))
+        responses.set(String(block.id), response);
+  }
+  return responses;
+}
+
+/**
  * What each hook run read, in the order of the calls it ran after: the
  * call's number from its command, the session and record its input named,
- * and whether that record held the call.
+ * whether that record held the call, and the response it named.
  */
 function readings(seen: Seen[], callId: (call: number) => string) {
   return seen
@@ -111,33 +150,49 @@ function readings(seen: Seen[], callId: (call: number) => string) {
         session: input.session_id,
         record: input.transcript_path,
         holdsCall: callIds(record).includes(callId(call)),
+        response: input.infinitary_response,
       };
     })
     .sort((a, b) => a.call - b.call);
 }
 
-function everyCall(session: ModelSession) {
+/** Each call's reading: its response's id from the session's whole record, numbered by `index`. */
+function everyCall(
+  session: ModelSession,
+  callId: (call: number) => string,
+  index: readonly number[],
+) {
+  const responses = responseIds(readFileSync(String(session.recordPath()), "utf8"));
   return Array.from({ length: CALLS }, (_, at) => ({
     call: at + 1,
     session: session.sessionId,
     record: session.recordPath(),
     holdsCall: true,
+    response: { id: responses.get(callId(at + 1)), index: index[at] },
   }));
 }
 
-/** The model's side: each answer is the next shell call until the tenth has its result. */
+/** The model's first answer asks for `echo 1` and `echo 2` together, each later one for one call. */
+const ONE_THEN_EACH_RESPONSE = [1, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+
+/**
+ * The model's side: the first answer asks for the first two shell calls at
+ * once, and each later answer for the next one, until the tenth has its result.
+ */
 const tenShellCalls: Reply = (request, res) => {
   const results = (request.body.messages ?? [])
     .flatMap((message) => (Array.isArray(message.content) ? message.content : []))
     .filter((block: { type?: string }) => block.type === "tool_result").length;
   if (results >= CALLS) return answerText(request, res, "Reviewed.");
   const shell = request.body.tools?.find((tool) => /^bash$/i.test(tool.name))?.name ?? "Bash";
+  const asked = results === 0 ? [1, 2] : [results + 1];
   beginAnthropicStream(res, 42, request.n);
-  writeAnthropicToolUse(res, 0, {
-    id: `toolu_${results + 1}`,
-    name: shell,
-    args: { command: `echo ${results + 1}` },
-  });
+  for (const [block, call] of asked.entries())
+    writeAnthropicToolUse(res, block, {
+      id: `toolu_${call}`,
+      name: shell,
+      args: { command: `echo ${call}` },
+    });
   finishAnthropicStream(res, "tool_use", 7);
 };
 
@@ -185,7 +240,10 @@ describe("an after-call hook's record holds the call it runs after", () => {
     });
     await session.prompt("Run the ten checks.");
     expect(dirname(String(session.recordPath()))).toBe(recordDir);
-    expect(readings(review.seen(), (call) => `toolu_${call}`)).toEqual(everyCall(session));
+    const callId = (call: number) => `toolu_${call}`;
+    expect(readings(review.seen(), callId)).toEqual(
+      everyCall(session, callId, ONE_THEN_EACH_RESPONSE),
+    );
   });
 
   it("on Pi, the session's own file", async () => {
@@ -209,7 +267,10 @@ describe("an after-call hook's record holds the call it runs after", () => {
     open.push(session);
     await session.prompt("Run the ten checks.");
     expect(dirname(String(session.recordPath()))).toBe(recordDir);
-    expect(readings(review.seen(), (call) => `toolu_${call}`)).toEqual(everyCall(session));
+    const callId = (call: number) => `toolu_${call}`;
+    expect(readings(review.seen(), callId)).toEqual(
+      everyCall(session, callId, ONE_THEN_EACH_RESPONSE),
+    );
   });
 
   it("on Antigravity, the record the app writes from the program's updates", async () => {
@@ -260,6 +321,11 @@ describe("an after-call hook's record holds the call it runs after", () => {
     await vi.waitFor(() => expect(review.seen()).toHaveLength(CALLS), { timeout: 10_000 });
     expect(existsSync(String(session.recordPath()))).toBe(true);
     expect(dirname(String(session.recordPath()))).toBe(recordDir);
-    expect(readings(review.seen(), (call) => `call-1-${call - 1}`)).toEqual(everyCall(session));
+    // The program reports each call's start and end before the next begins,
+    // so the record writes each call in a response of its own.
+    const callId = (call: number) => `call-1-${call - 1}`;
+    expect(readings(review.seen(), callId)).toEqual(
+      everyCall(session, callId, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
+    );
   });
 });

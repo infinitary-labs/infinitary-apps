@@ -318,13 +318,13 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     return this.record.bringUp(this.connection?.sessionId ?? this.id).then(() => path);
   }
 
-  /** The record a person's hook reads, after a call brought up to it while the session runs under this id (docs/hooks.md, "The wire"). */
-  private async hookRecord(callId?: string, signal?: AbortSignal): Promise<string> {
+  /** The record a person's hook reads, after a call brought up to it while the session runs under this id and naming the response that asked for it (docs/hooks.md, "The wire"). */
+  private async hookRecord(callId?: string, signal?: AbortSignal) {
     const sessionId = this.connection?.sessionId ?? this.id;
     const runs = () =>
       this.life !== "retired" && (this.connection?.sessionId ?? this.id) === sessionId;
-    if (callId) await this.record.upToCall(sessionId, callId, runs, signal);
-    return this.recordPath();
+    const askedBy = callId && (await this.record.upToCall(sessionId, callId, runs, signal));
+    return { path: this.recordPath(), ...(askedBy ? { askedBy } : {}) };
   }
 
   isStreaming(): boolean {
@@ -1049,7 +1049,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
                           ...this.spec.hooks,
                           runs: clientRunsOnce(this.spec.hooks.runs, policy.clientHooks),
                           sessionId: () => this.sessionId,
-                          transcriptPath: (callId, signal) => this.hookRecord(callId, signal),
+                          record: (callId, signal) => this.hookRecord(callId, signal),
                         },
                       }
                     : {}),

@@ -83,15 +83,43 @@ both in Pi's session shape.
 An after-call hook's record holds the call it runs after,
 so a hook that counts a session's calls counts each one by the time it runs.
 Claude is the exception when the client has not written the call within 2 seconds,
-the copy cannot be read,
-or the turn or the session ends first:
+or the session retires or goes on under a new id first:
 the hook then reads the copy as it stands, which may not hold that call.
+A call whose turn ends first starts no hook (`src/core/hooks/hookRunner.ts`).
 On Claude the app brings its copy up after a call until the copy holds it,
 since the client writes its transcript on a timer of its own and nothing before an after-call hook (`CALL_LINE_WAIT_MS`,
 `src/core/claude/claudeSessionRecord.ts`).
 A before-call hook's record may not hold its call yet:
 Antigravity's record writes a call only once it ends,
 and on Claude the copy stands as the app last brought it up.
+
+An after-call hook's input also names the model response that asked for the call,
+in a field Claude Code does not send,
+so a hook can tell a new response from one it has seen without reading the record (`src/core/hooks/hookResponse.ts`):
+
+```json
+{ "infinitary_response": { "id": "9f3c2a1b", "index": 7 } }
+```
+
+`id` is the response's entry in the record:
+on Claude the uuid of the first line the client wrote for that message,
+on Pi and Antigravity its entry's `id`.
+`index` numbers the record's responses that asked for calls, from 1 at the record's start.
+Every call one response asked for carries the same `id` and `index`,
+and the next response that asks for a call carries the next `index`.
+The numbers come from the responses the record holds, never from its size,
+and every record a hook reads only grows while its session runs:
+a compaction's summary joins the record and leaves the responses before it in place,
+so after a compaction, a restart of the app or a record read again from its start,
+each response keeps its number and a new one carries a higher `index`,
+even when the record ends up the same size as before.
+A session that goes on under a new id, such as a Claude session the app renews, numbers its own record from 1.
+Antigravity's program does not say where one response ends,
+so the record counts as one response the calls it began before the first of them ended.
+The field is absent before a call,
+on a subagent's call,
+and while the record does not hold the call,
+such as on Claude when the copy does not hold it in time.
 
 ## Answers
 

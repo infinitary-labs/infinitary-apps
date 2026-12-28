@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { type HookResponse, RecordResponses } from "../hooks/hookResponse";
 import type { ServedMessage, ServedState } from "../orchestrator/seat";
 import type { SessionClock } from "../session/bounds";
 import type { PersonalResourceDigests } from "../session/personalResources";
@@ -39,14 +40,25 @@ type ContractRecord = Extract<SessionSidecarRecord, { kind: "contract" }>;
 export const CALL_LINE_WAIT_MS = 2_000;
 const CALL_LINE_POLL_MS = 20;
 
-/** The calls an entry asks for: an assistant message's tool_use blocks. */
-function callIds(entry: SessionRecordEntry): string[] {
-  if (entry.type !== "assistant") return [];
-  const content = (entry.message as { content?: unknown } | undefined)?.content;
-  if (!Array.isArray(content)) return [];
-  return content.flatMap((block: { type?: unknown; id?: unknown } | null) =>
-    block?.type === "tool_use" && typeof block.id === "string" ? [block.id] : [],
-  );
+/**
+ * Whether `work` settled before the monotonic time `until` and before
+ * `signal` ended. Work this stops waiting for goes on, and a rejection it
+ * ends in is taken here.
+ */
+function settlesBy(work: Promise<unknown>, until: number, signal?: AbortSignal): Promise<boolean> {
+  return new Promise((resolve) => {
+    const end = (settled: boolean) => {
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", cut);
+      resolve(settled);
+    };
+    const cut = () => end(false);
+    const timer = setTimeout(cut, Math.max(0, until - performance.now()));
+    signal?.addEventListener("abort", cut, { once: true });
+    if (signal?.aborted) cut();
+    const settled = () => end(true);
+    work.then(settled, settled);
+  });
 }
 
 /**
@@ -62,15 +74,8 @@ export class ClaudeSessionRecord {
   private readonly mirrors = new Set<Promise<void>>();
   /** The client's transcript stopped extending the app's copy, and the log says so. */
   private divergedNoted = false;
-  /**
-   * The calls the copy's entries ask for, as far as `recordsCall` read them.
-   * A copy started over or read again after its release is a new entries
-   * array, which starts the read over.
-   */
-  private calls: { entries?: readonly SessionRecordEntry[]; read: number; ids: Set<string> } = {
-    read: 0,
-    ids: new Set(),
-  };
+  /** The copy as a person's after-call hooks read it, for the response that asked for each call. */
+  private readonly responses = new RecordResponses();
 
   constructor(
     readonly store: SessionRecordStore,
@@ -117,51 +122,33 @@ export class ClaudeSessionRecord {
   /**
    * Bring the copy up until it holds the call `callId`, for a hook after it,
    * while `runs` says the session still runs under this id and `signal` has
-   * not ended the call. No pass starts once either ends, which keeps a
-   * retirement's final copy the last, or once the wait is over
-   * (`CALL_LINE_WAIT_MS`, on the monotonic clock).
+   * not ended the call, and answer the response in it that asked for the
+   * call. No pass starts once either ends, which keeps a retirement's final
+   * copy the last, or once the wait is over (`CALL_LINE_WAIT_MS`, on the
+   * monotonic clock). The hook waits for no pass past either end: a pass
+   * queued behind another session's goes on without it, tracked as every
+   * pass is.
    */
   async upToCall(
     sessionId: string,
     callId: string,
     runs: () => boolean,
     signal?: AbortSignal,
-  ): Promise<void> {
+  ): Promise<HookResponse | undefined> {
     const until = performance.now() + CALL_LINE_WAIT_MS;
     const open = () => runs() && !signal?.aborted;
     for (;;) {
-      if (!open()) return;
+      if (!open()) return undefined;
       if (performance.now() >= until) {
         // i18n-exempt: a log line, never shown to a person.
-        this.note(
-          `a hook after call ${callId} reads the copy without it: the client had not written it`,
-        );
-        return;
+        this.note(`a hook after call ${callId} reads the copy without it`);
+        return undefined;
       }
-      await this.bringUp(sessionId);
-      if (!open()) return;
-      try {
-        await this.store.catchUp(sessionId);
-      } catch (caught) {
-        // i18n-exempt: a log line, never shown to a person.
-        this.note(`the copy could not be read for a hook after call ${callId}: ${String(caught)}`);
-        return;
-      }
-      // A copy released at retirement and read again would be parsed whole and kept.
-      if (!open() || this.recordsCall(sessionId, callId)) return;
+      if (!(await settlesBy(this.bringUp(sessionId), until, signal)) || !open()) continue;
+      const askedBy = await this.responses.of(this.store.transcriptPath(sessionId), callId);
+      if (askedBy) return askedBy;
       await delay(CALL_LINE_POLL_MS);
     }
-  }
-
-  /** Whether the copy holds the call, reading only the entries it gained since the last look. */
-  private recordsCall(sessionId: string, callId: string): boolean {
-    const entries = this.store.entries(sessionId);
-    if (this.calls.entries !== entries) this.calls = { entries, read: 0, ids: new Set() };
-    for (; this.calls.read < entries.length; this.calls.read += 1) {
-      for (const id of callIds(entries[this.calls.read] as SessionRecordEntry))
-        this.calls.ids.add(id);
-    }
-    return this.calls.ids.has(callId);
   }
 
   /**
@@ -203,7 +190,6 @@ export class ClaudeSessionRecord {
   release(sessionId: string): void {
     this.store.release(sessionId);
     this.prefix.release();
-    this.calls = { read: 0, ids: new Set() };
     this.divergedNoted = false;
   }
 

@@ -153,7 +153,8 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
   };
   const after: HookCallback = async (hookInput, toolUseId, options) => {
     if (hookInput.hook_event_name !== "PostToolUse") return {};
-    const callId = toolUseId ?? hookInput.tool_use_id;
+    // A subagent's call is in a transcript of its own, never in the session's record.
+    const callId = hookInput.agent_id ? undefined : (toolUseId ?? hookInput.tool_use_id);
     const ran = await afterCall(
       input.hooks,
       "claude",

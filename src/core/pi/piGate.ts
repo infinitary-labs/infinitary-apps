@@ -1,4 +1,5 @@
 import type { AgentSession } from "@earendil-works/pi-coding-agent";
+import { RecordResponses } from "../hooks/hookResponse";
 import {
   afterCall,
   afterWords,
@@ -33,13 +34,14 @@ export function gatePiCalls(
   const agent = session?.agent;
   if (!agent) return;
   const appTools: ReadonlySet<string> = new Set(piToolsOf(spec.tools).map((tool) => tool.name));
+  const responses = new RecordResponses();
   const hooks: CrewHooks | undefined = spec.hooks
     ? {
         ...spec.hooks,
         sessionId: () => session.sessionId,
         // Pi writes a call's message before the call runs and its result only
         // after the after-call hooks, so the file holds the call they run after.
-        transcriptPath: () => session.sessionFile,
+        record: (callId) => responses.record(session.sessionFile, callId),
       }
     : undefined;
   /** The words of each running call's before-call hooks, read with its result. */
@@ -82,6 +84,7 @@ export function gatePiCalls(
     const { name } = context.toolCall;
     const ran = await afterCall(hooks, "pi", spec.cwd, name, context.args, context.result, {
       appTools,
+      callId: context.toolCall.id,
       ...(signal ? { signal } : {}),
     });
     const said = notes.get(context.toolCall.id) ?? [];

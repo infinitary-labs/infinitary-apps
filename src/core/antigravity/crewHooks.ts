@@ -1,5 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { RecordResponses } from "../hooks/hookResponse";
 import {
   afterCall,
   afterWords,
@@ -122,6 +123,8 @@ export class CrewGate {
   private stopped: string[] = [];
   /** Each call the program began and has not reported done, as it named it, for the after-call hooks. */
   private readonly calls = new Map<string, Json>();
+  /** The app's record as the after-call hooks read it, for the response that asked for each call. */
+  private readonly responses = new RecordResponses();
 
   constructor(
     /**
@@ -144,7 +147,7 @@ export class CrewGate {
       ? {
           ...hooks,
           sessionId: () => this.spec().sessionId ?? "",
-          transcriptPath: () => this.spec().recordPath,
+          record: (callId) => this.responses.record(this.spec().recordPath, callId),
         }
       : undefined;
   }
@@ -196,12 +199,12 @@ export class CrewGate {
    * result, which ends the turn so the crewmate reads them before it goes
    * on.
    */
-  async after(call: Json, result: string): Promise<{ fails: boolean }> {
+  async after(id: string, call: Json, result: string): Promise<{ fails: boolean }> {
     const hooks = this.hooks();
     if (!hooks) return { fails: false };
     const spec = this.spec();
     const tool = toolOf(call);
-    const ran = await afterCall(hooks, "antigravity", spec.cwd, tool, call, result);
+    const ran = await afterCall(hooks, "antigravity", spec.cwd, tool, call, result, { callId: id });
     const words = afterWords(ran);
     if (words) this.stopped.push(words);
     if (ran.fail)
@@ -227,7 +230,7 @@ export class CrewGate {
     const call = this.calls.get(id);
     this.calls.delete(id);
     if (call)
-      void this.after(call, result).then(({ fails }) => {
+      void this.after(id, call, result).then(({ fails }) => {
         if (fails) fail();
       });
   }

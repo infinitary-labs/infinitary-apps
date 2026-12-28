@@ -50,6 +50,7 @@ import {
   preserveMeasuredUsage,
   rewriteTimedOutTurn,
 } from "./failedTurns";
+import { multibyteUserRoom } from "./multibyteInputRoom";
 import { inputTokens, LOCAL_CONTEXT_RESERVE, localInputFits } from "./ollamaStream";
 import { piCardWriter, replyEffort, type WireEffort } from "./piCardWriter";
 import { piSessionEvents } from "./piEvents";
@@ -554,21 +555,32 @@ export class PiRollingSession implements ModelSession {
     parts: PromptParts,
     reserve: number,
   ): Promise<true | { error: string; contextOverflow?: true }> {
-    const window = this.session.model?.contextWindow ?? 0;
+    const model = this.session.model;
+    const window = model?.contextWindow ?? 0;
     if (window <= 0) return true;
+    const measureBytes =
+      model?.api === "openai-codex-responses" ||
+      (model?.api === "openai-completions" && isCustomApiProvider(model.provider));
     const room = window - Math.min(reserve, DEFAULT_COMPACTION_SETTINGS.reserveTokens);
     const measure = async () => {
       const input = await this.nextInput(text, parts);
-      const total = inputTokens(input);
       const prompt = input.messages.at(-1);
-      const conversation = total - (prompt ? estimateTokens(prompt) : 0);
+      const extra = measureBytes ? multibyteUserRoom(prompt) : 0;
+      const total =
+        inputTokens(input) +
+        (measureBytes
+          ? input.messages.reduce((sum, message) => sum + multibyteUserRoom(message), 0)
+          : 0);
+      const incoming = (prompt ? estimateTokens(prompt) : 0) + extra;
+      const conversation = total - incoming;
       // Pi reads the saved branch, so usage from before a summary cannot
       // describe the rewritten prefix. Count new text as Pi's request clamp does.
       const current = this.session.getContextUsage()?.tokens;
-      if (current == null) return { total, conversation };
+      if (current == null) return { total, conversation, incoming };
       return {
-        total: Math.max(total, current + (prompt ? estimateMessageTokens(prompt) : 0)),
+        total: Math.max(total, current + (prompt ? estimateMessageTokens(prompt) : 0) + extra),
         conversation: Math.max(conversation, current),
+        incoming,
       };
     };
     const pastWindow = { error: PAST_WINDOW_TEXT, contextOverflow: true } as const;
@@ -591,7 +603,7 @@ export class PiRollingSession implements ModelSession {
       }
       return true;
     }
-    if (first.conversation > window) return pastWindow;
+    if (first.conversation > window || first.incoming > room) return pastWindow;
     const sentBefore = sentRequests.get(this.session)?.at(-1)?.seq ?? -1;
     try {
       await this.session.compact();

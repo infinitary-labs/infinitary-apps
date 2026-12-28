@@ -12,7 +12,10 @@ import {
 import { streamSimple as streamMessages } from "@earendil-works/pi-ai/api/anthropic-messages";
 import { streamSimple as streamCompletions } from "@earendil-works/pi-ai/api/openai-completions";
 import { streamSimple as streamResponses } from "@earendil-works/pi-ai/api/openai-responses";
-import { calculateContextTokens } from "@earendil-works/pi-ai/utils/estimate";
+import {
+  calculateContextTokens,
+  estimateContextTokens,
+} from "@earendil-works/pi-ai/utils/estimate";
 import { CUSTOM_REMOVED_REQUEST_KEYS, customDefaultCacheRetention } from "@shared/customApi";
 import type { CustomReplyRule } from "@shared/customReplyRules";
 import { CUSTOM_PI_BASE, CUSTOM_PI_MESSAGES_BASE, customPiModel } from "./customApiModels";
@@ -21,6 +24,7 @@ import { type CustomGeneration, callRule, customPictures, usedCallIds } from "./
 import { CustomReplyRefusedError } from "./customApiReplyRefused";
 import type { CustomApiTransport } from "./customApiTransport";
 import { assertUnofferedToolBound } from "./customApiUnofferedTool";
+import { multibyteUserRoom } from "./multibyteInputRoom";
 import { rememberCustomEffort, type WireEffort, wireEffort } from "./piCardWriter";
 import {
   readReportedCounts,
@@ -87,12 +91,12 @@ export async function readCustomApiWithPi(
         (key) => typeof body[key] === "number",
       );
       if (field) sentMax = body[field] as number;
-      // Chat and Messages can send Pi's one-token floor. Refuse before fetch so a
-      // gateway's generic 400 cannot hide the overflow from Pi's compactor.
+      // Steers skip the prompt's preflight. Refuse before fetch so a gateway's
+      // generic 400 cannot hide the overflow from Pi's compactor.
       if (
-        operation !== "responses" &&
         output >= MIN_UNTRIMMED_REPLY_ROOM &&
-        sentMax < MIN_UNTRIMMED_REPLY_ROOM
+        ((operation !== "responses" && sentMax < MIN_UNTRIMMED_REPLY_ROOM) ||
+          (operation === "chat/completions" && multibyteChatOverflow(input)))
       )
         throw remember(new CustomApiError("context-limit"));
       // A gateway that takes the level in its own field gets it from the model's
@@ -175,6 +179,16 @@ export async function readCustomApiWithPi(
     rememberCustomEffort(message, { provider: model.provider, model: model.id, level: sentEffort });
   for (const event of events) onEvent?.(event);
   return message;
+}
+
+function multibyteChatOverflow(input: CustomGeneration): boolean {
+  const { messages } = input.context;
+  const { tokens, lastUsageIndex } = estimateContextTokens(messages);
+  let extra = 0;
+  // The provider count already includes the text before that reply.
+  for (let i = (lastUsageIndex ?? -1) + 1; i < messages.length; i++)
+    extra += multibyteUserRoom(messages[i]);
+  return extra > 0 && tokens + extra > input.limits.context - MIN_UNTRIMMED_REPLY_ROOM;
 }
 
 /**

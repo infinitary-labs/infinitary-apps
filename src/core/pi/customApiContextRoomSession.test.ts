@@ -25,14 +25,19 @@ const earlier = "Review this earlier service incident.\n";
 const recent = "Review the follow-up service incident.\n";
 const checkpoint = "Confirm the operator's checklist before the next log extract.";
 const incoming = "Review the new service log.\n";
+const toolPrompt = "Check whether the worker is now reachable.";
+const japanese = "作業ノードで接続が切れたため、処理を再開します。\n";
 const answer = "The new log shows intermittent worker timeouts.";
 
-function logs(heading: string, length: number): string {
-  const line = "worker 7: retrying lease renewal after upstream request timed out\n";
+function logs(
+  heading: string,
+  length: number,
+  line = "worker 7: retrying lease renewal after upstream request timed out\n",
+): string {
   return (heading + line.repeat(Math.ceil(length / line.length))).slice(0, length);
 }
 
-async function gateway() {
+async function gateway(mode: "english" | "japanese-reported" | "japanese-unreported" = "english") {
   const wire: { kind: string; cap: number; status: number; keptCheckpoint?: boolean }[] = [];
   const server = createServer(async (req, res) => {
     if (req.method === "GET") {
@@ -53,7 +58,7 @@ async function gateway() {
         ? "summary"
         : last?.includes(checkpoint)
           ? "checkpoint"
-          : last?.includes("Check whether the worker is now reachable.")
+          : last?.includes(toolPrompt)
             ? "tool"
             : raw.includes(incoming.trim())
               ? "incoming"
@@ -61,15 +66,37 @@ async function gateway() {
                 ? "recent"
                 : "earlier";
     const cap = body.max_tokens;
+    const fromPreviousReply =
+      kind === "incoming" &&
+      mode === "japanese-reported" &&
+      !raw.includes("The earlier incident affected worker leases.");
+    const serverCount = (text: string) => {
+      const kanaAndKanji =
+        text.match(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/gu)?.length ?? 0;
+      return kanaAndKanji + Math.ceil((text.length - kanaAndKanji) / 4);
+    };
+    const inputSize = fromPreviousReply
+      ? reported.input + reported.output + serverCount(last ?? "")
+      : serverCount(JSON.stringify(body.messages));
+    const rejected = cap === 1 || (mode !== "english" && inputSize >= limits.context);
     wire.push({
       kind,
       cap,
-      status: cap === 1 ? 400 : 200,
+      status: rejected ? 400 : 200,
       ...(kind === "incoming" ? { keptCheckpoint: raw.includes(checkpoint) } : {}),
     });
-    if (cap === 1) {
+    if (rejected) {
       res.writeHead(400, { "content-type": "application/json" });
-      res.end(JSON.stringify({ error: { message: "max_tokens value 1 is not supported" } }));
+      res.end(
+        JSON.stringify({
+          error: {
+            message:
+              cap === 1
+                ? "max_tokens value 1 is not supported"
+                : "Request exceeds the gateway token budget",
+          },
+        }),
+      );
     } else if (kind === "check") {
       sendCustomStream(
         res,
@@ -85,7 +112,9 @@ async function gateway() {
       };
       sendCustomStream(
         res,
-        call.replace("data: [DONE]", `data: ${JSON.stringify(usage)}\n\ndata: [DONE]`),
+        mode === "japanese-unreported"
+          ? call
+          : call.replace("data: [DONE]", `data: ${JSON.stringify(usage)}\n\ndata: [DONE]`),
       );
     } else {
       sendCustomStream(
@@ -96,12 +125,14 @@ async function gateway() {
             : kind === "incoming"
               ? answer
               : "Checklist ready.",
-          kind === "checkpoint"
-            ? reported
-            : {
-                input: kind === "earlier" ? 215_000 : kind === "recent" ? 254_980 : 44_000,
-                output: 20,
-              },
+          mode === "japanese-unreported"
+            ? undefined
+            : kind === "checkpoint"
+              ? reported
+              : {
+                  input: kind === "earlier" ? 215_000 : kind === "recent" ? 254_980 : 44_000,
+                  output: 20,
+                },
         ),
       );
     }
@@ -119,57 +150,69 @@ async function gateway() {
   };
 }
 
-it.each(["prompt", "steer"] as const)(
-  "summarizes and answers the near-window %s without sending a one-token request (#3135)",
-  async (mode) => {
-    const lab = await gateway();
-    const world = vault();
+async function openSession(url: string, checkWorker: () => Promise<void>) {
+  const world = vault();
+  const factory = createPiSessionFactory({ agentDir: join(world.paths.userData, "agent") });
+  const draft = world.vault.customPrepare({
+    ...input(url),
+    models: [{ id: model, ...limits }],
+  });
+  await world.vault.customCheck(draft.draftId ?? "", model);
+  const account = await world.vault.customSave(draft.draftId ?? "", false);
+  const runtime = await world.vault.runtimeFor(account.id);
+  return factory.open({
+    machine: "local",
+    owner: "incident-review",
+    cwd: world.paths.userData,
+    binding: { backend: "pi", accountId: account.id, runtime },
+    model: { provider: account.providerId, id: model },
+    thinking: { level: "off" },
+    instructions: { base: "Help the operator review service incidents." },
+    builtins: "none",
+    tools: [
+      boundTool({
+        name: "worker_status",
+        label: "Worker status",
+        description: "Read the status of the worker being investigated",
+        parameters: Type.Object({}),
+        run: async () => {
+          await checkWorker();
+          return { text: "Worker responds to its health check." };
+        },
+      }),
+    ],
+    shape: { turns: "rolling", record: { dir: join(world.paths.userData, "sessions") } },
+  });
+}
+
+const cases = (["english", "japanese-reported", "japanese-unreported"] as const).flatMap((text) =>
+  (["prompt", "steer"] as const).map((mode) => ({ text, mode })),
+);
+it.each(cases)(
+  "summarizes and answers the near-window $mode with $text (#3135)",
+  async ({ text, mode }) => {
+    const lab = await gateway(text);
     const events: SessionEvent[] = [];
     const entered = Promise.withResolvers<void>();
     const finish = Promise.withResolvers<void>();
-    const factory = createPiSessionFactory({ agentDir: join(world.paths.userData, "agent") });
-    let session: Awaited<ReturnType<typeof factory.open>> | undefined;
+    let session: Awaited<ReturnType<typeof openSession>> | undefined;
     try {
-      const draft = world.vault.customPrepare({
-        ...input(lab.url),
-        models: [{ id: model, ...limits }],
-      });
-      await world.vault.customCheck(draft.draftId ?? "", model);
-      const account = await world.vault.customSave(draft.draftId ?? "", false);
-      const runtime = await world.vault.runtimeFor(account.id);
-      session = await factory.open({
-        machine: "local",
-        owner: "incident-review",
-        cwd: world.paths.userData,
-        binding: { backend: "pi", accountId: account.id, runtime },
-        model: { provider: account.providerId, id: model },
-        thinking: { level: "off" },
-        instructions: { base: "Help the operator review service incidents." },
-        builtins: "none",
-        tools: [
-          boundTool({
-            name: "worker_status",
-            label: "Worker status",
-            description: "Read the status of the worker being investigated",
-            parameters: Type.Object({}),
-            run: async () => {
-              entered.resolve();
-              await finish.promise;
-              return { text: "Worker responds to its health check." };
-            },
-          }),
-        ],
-        shape: { turns: "rolling", record: { dir: join(world.paths.userData, "sessions") } },
+      session = await openSession(lab.url, async () => {
+        entered.resolve();
+        await finish.promise;
       });
       session.subscribe((event) => events.push(event));
-      await session.prompt(logs(earlier, 850_000));
+      await session.prompt(logs(earlier, text === "japanese-unreported" ? 691_000 : 850_000));
       await session.prompt(logs(recent, 120_000));
-      const message = logs(incoming, 46_214);
+      const message =
+        text === "english"
+          ? logs(incoming, 46_214)
+          : logs(incoming, text === "japanese-reported" ? 26_000 : 72_000, japanese);
       if (mode === "prompt") {
         await session.prompt(checkpoint);
         await session.prompt(message);
       } else {
-        const running = session.prompt("Check whether the worker is now reachable.");
+        const running = session.prompt(toolPrompt);
         try {
           await Promise.race([entered.promise, running]);
           await session.steer(message);
@@ -198,7 +241,7 @@ it.each(["prompt", "steer"] as const)(
             : [];
         },
       );
-      console.info("CONTEXT_ROOM", JSON.stringify({ mode, wire, order, turns }));
+      console.info("CONTEXT_ROOM", JSON.stringify({ mode, text, wire, order, turns }));
       expect(wire.map(({ kind, status }) => [kind, status])).toEqual([
         ["earlier", 200],
         ["recent", 200],
@@ -221,6 +264,30 @@ it.each(["prompt", "steer"] as const)(
     }
   },
 );
+
+it("refuses the oversized Japanese first message without attempting a summary (#3135 comment)", async () => {
+  const lab = await gateway("japanese-unreported");
+  let session: Awaited<ReturnType<typeof openSession>> | undefined;
+  const events: SessionEvent[] = [];
+  try {
+    session = await openSession(lab.url, async () => {});
+    session.subscribe((event) => events.push(event));
+    await session.prompt(logs(incoming, 869_000, japanese));
+    const wire = lab.wire.filter(({ kind }) => kind !== "check");
+    const outcomes = events.filter(({ type }) => type === "turn_failed" || type === "tool_start");
+    console.info("CONTEXT_ROOM", JSON.stringify({ mode: "oversized-first", wire, outcomes }));
+    expect(wire).toEqual([]);
+    expect(outcomes).toEqual([
+      expect.objectContaining({ type: "turn_failed", contextOverflow: true }),
+    ]);
+  } finally {
+    if (session) {
+      session.dispose();
+      await session.closed();
+    }
+    await lab.close();
+  }
+});
 
 it.each([
   { protocol: "openai-completions", requested: 1, category: "server", reached: true },

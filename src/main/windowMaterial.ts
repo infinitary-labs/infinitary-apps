@@ -52,3 +52,12 @@ export function windowMaterialOptions(material: WindowMaterial): {
       }
     : { backgroundColor: material.backgroundColor, additionalArguments };
 }
+
+/**
+ * At a 0% wash the person asked for no tint at all, so the window drops the
+ * blur too and the desktop (a live wallpaper included) shows through clearly.
+ * Any wash keeps the system material under the tint.
+ */
+export function vibrancyForWash(washStrength: number): "under-window" | null {
+  return washStrength === 0 ? null : "under-window";
+}

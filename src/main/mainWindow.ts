@@ -21,7 +21,7 @@ import type { RendererSourceOptions } from "./security/rendererSource";
 import type { Shell } from "./shell";
 import { showWhenReady } from "./showWhenReady";
 import { followWindowState } from "./windowControls";
-import { mainWindowMaterial, windowMaterialOptions } from "./windowMaterial";
+import { mainWindowMaterial, vibrancyForWash, windowMaterialOptions } from "./windowMaterial";
 import { followWindowSize } from "./windowSize";
 import {
   appWindows,
@@ -86,6 +86,9 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
     // A shown macOS window is the system material under the renderer's tint
     // (docs/translucent-window.md); every other window is the opaque void.
     ...material,
+    // Clear at a 0% wash needs a window with no backing of its own; vibrancy
+    // is switched by the wash below.
+    ...(windowMaterial.kind === "translucent" ? { transparent: true } : {}),
     show: false,
     // A Mac's window buttons sit inset in the top bar's left, on its line;
     // on any other desktop the window has no system frame or menu bar, and
@@ -109,6 +112,13 @@ function createMainWindow(start: MainWindowStart): BrowserWindow {
   });
 
   launchMarks.mark("windowCreated");
+  if (windowMaterial.kind === "translucent") {
+    const follow = (): void =>
+      win.setVibrancy(vibrancyForWash(shell.preferences.get().appearance.washStrength));
+    follow();
+    const unsubscribe = shell.preferences.subscribe(follow);
+    win.once("closed", () => unsubscribe?.());
+  }
   followRendererRecovery(win.webContents);
   followWindowSize(win, shell.preferences);
   if (desktop.windowControls === "app") followWindowState(win);

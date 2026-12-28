@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "id": "clear-window-at-zero-wash",
+      "kind": "improvement",
+      "area": "settings",
+      "title": "A 0% Window wash now shows your Mac desktop clearly",
+      "body": "At a Window wash of 0%, the window no longer blurs the desktop behind it, so your wallpaper, a live one included, shows through sharply. Any other wash keeps the blur under the tint.",
+      "noPicture": "The change shows only over a live desktop, which the picture capture cannot reproduce.",
+      "noDocsSite": "No docs site page describes the blur at a 0% wash.",
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

@@ -10,8 +10,14 @@ No island surfaces; hairlines at 1.5x, halo at 1.2x, no vignette, no text halo.
 
 - **macOS draws the material.**
   A shown Mac window requests Electron's `under-window` vibrancy with an active visual effect and background `#00000000`, on macOS 26 as well as earlier releases.
-  The material samples behind the window; the window is not marked `transparent`.
+  The material samples behind the window.
   The native blur is system-drawn, not CSS blur.
+  At a 0% wash the main process (`src/main/mainWindow.ts`) removes the vibrancy with `setVibrancy(null)`,
+  so the window is clear and the desktop,
+  a live wallpaper included,
+  shows through sharp;
+  any other wash restores `under-window`.
+  The window is created `transparent` so it has no backing of its own.
   The captain compared a disposable shown material.
   The wash defaults to 40%: at 0% a bright desktop showed through the Dark material as mid-grey, where quiet text and the message box's hint could not be read.
   40% was chosen from a stand-in color for that grey, not a reading of the material itself; the message box's hint takes `--fg-3`, never the browser's own placeholder grey.

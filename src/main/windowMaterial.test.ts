@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { mainWindowMaterial, OPAQUE_VOID, windowMaterialOptions } from "./windowMaterial";
+import {
+  mainWindowMaterial,
+  OPAQUE_VOID,
+  vibrancyForWash,
+  windowMaterialOptions,
+} from "./windowMaterial";
 
 describe("mainWindowMaterial", () => {
   it("makes a shown macOS window the system material, lit while unfocused, and tells the page", () => {
@@ -29,5 +34,13 @@ describe("mainWindowMaterial", () => {
         backgroundColor: OPAQUE_VOID,
       });
     }
+  });
+});
+
+describe("vibrancyForWash", () => {
+  it("drops the blur only at a 0% wash (the captain asked for a clear passthrough)", () => {
+    expect(vibrancyForWash(0)).toBeNull();
+    expect(vibrancyForWash(1)).toBe("under-window");
+    expect(vibrancyForWash(40)).toBe("under-window");
   });
 });

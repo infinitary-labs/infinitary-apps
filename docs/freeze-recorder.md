@@ -449,7 +449,7 @@ So the programs the app runs many times a minute start on a thread of their own 
 It does nothing else, and the main thread hears each program's end as a message:
 
 - every git the app runs and reads once it ended, except one whose caller asks for its process number as it starts (`onStart`);
-- the readings of open files, processes and this computer's hardware and memory: `lsof`, `ps`, `top`, `pgrep`, `ioreg`, `sysctl` and `vm_stat`.
+- the readings of open files, processes and this computer's hardware and memory: `lsof`, `ps`, `top`, `pgrep`, `ioreg`, `sysctl`, `vm_stat` and Linux's `getconf`.
 
 A slow collection there delays the answers of the other programs on that thread, never the window.
 That thread also makes the system call that starts each program, which held the main thread about 0.8 ms for each git.

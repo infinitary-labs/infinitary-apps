@@ -3,7 +3,7 @@
   "exclusions": [
     {
       "id": "getconf-off-main-thread",
-      "reason": "On Linux, the first scan of running programs reads the page size and clock ticks through the program thread instead of the main thread; the pause is a few milliseconds once per start and no wording or screen changes."
+      "reason": "On Linux, the first scan of running programs reads the page size and clock ticks through the program thread instead of the main thread. The report measured that start at 27 to 798 ms on a busy computer, once per app start while it opens; no wording or screen changes."
     }
   ]
 }

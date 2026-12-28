@@ -210,6 +210,8 @@ export function setup(
     bringBranchHome?: (taskId: string) => Promise<string | undefined>;
     /** The branch a placed task's working copy has checked out there, wired as the app wires it. */
     checkedOut?: CheckedOut;
+    /** Whether a task's copy here is in its place, and the commits a copy on another computer holds. */
+    copies?: Pick<ChangeDeliveryOptions, "workspace" | "unpushed">;
     /** The computer's move of a placed task's branch mark (`ChangeDeliveryOptions`' `adoptBranch`). */
     adoptBranch?: (taskId: string, from: string, to: string, restore?: boolean) => Promise<void>;
     /** Enterprise forge hosts registered with the app. */
@@ -247,6 +249,7 @@ export function setup(
     presentations,
     ...(options.prepareContribution ? { prepareContribution: options.prepareContribution } : {}),
     ...(options.checkedOut ? { checkedOut: options.checkedOut } : {}),
+    ...options.copies,
     ...(options.adoptBranch ? { adoptBranch: options.adoptBranch } : {}),
     ...(options.bringBranchHome ? { bringBranchHome: options.bringBranchHome } : {}),
     ...(options.realRange ? {} : { validateRange: async () => {} }),

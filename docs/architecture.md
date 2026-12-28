@@ -550,7 +550,7 @@ It belongs to the first mate's own computer: a computer that runs work keeps its
   and it goes on by itself once the copy is back there (`src/core/orchestrator/copyWait.ts`).
   A turn already running is not stopped, so a copy replaced under it is noticed at the next turn.
   The commit and branch checked out in a lost copy are never read as the task's either (`copyIsLost`, `src/core/orchestrator/checkedOutHead.ts`):
-  a review and a proof read the task's branch, a story waits, and the last saved reading of its commits stands.
+  a review and a proof read the task's branch, a story waits, and the last saved reading of its commits stands, so commits it named as never pushed still hold a merge.
   A task that works in place is not asked: its record names no copy, and its folder, or the one above a missing project it repairs, carries no mark.
 - **Copies already made stay put.**
   Changing the folder, or going back to the default, moves nothing, and a restarted task keeps the path its record names, whatever became of the chosen folder.

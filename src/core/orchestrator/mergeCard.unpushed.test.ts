@@ -15,7 +15,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { realpathSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Card, mergeEffectOf } from "@shared/cards";
 import * as m from "@shared/i18n/messages.generated";
@@ -64,9 +64,10 @@ const merges = (card: Card | undefined) =>
 
 /**
  * A direct-pr task in a real project whose crewmate pushed version A and
- * showed its merge card for it.
+ * showed its merge card for it; `chosen` puts its working copy in a folder
+ * the person picked (#3132).
  */
-async function shownAtA() {
+async function shownAtA({ chosen = false } = {}) {
   const forge = new KeptForge();
   const crewmate = fakeCrewmate();
   const reviewer = fakeCrewmate();
@@ -95,7 +96,9 @@ async function shownAtA() {
     repos: h.repos,
     forgeFor: () => forge,
     validateRange: async () => {},
+    workspace: h.realWorkspace,
   });
+  if (chosen) await h.copyPlaces.choose(realpathSync(scratchDir("infinitary-chosen-merge-")));
 
   const project = gitRepo("meter");
   const bare = scratchDir("infinitary-origin-");
@@ -113,7 +116,8 @@ async function shownAtA() {
     repoId: repo.id,
   });
   await started;
-  await tick();
+  // A copy in a chosen folder is checked with git before its first turn.
+  await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
   const task = h.tasks.get(taskId);
   const worktree = task?.worktreeDir;
   const branch = task?.branch;
@@ -352,6 +356,51 @@ describe("a merge card while its task branch holds unpushed commits (INF-7438)",
     expect(notes.join("\n")).toContain(
       `The pull request is past the version the approval covers (${A}), or the task's branch holds commits past it that were never pushed. Steer the crewmate to push any such commits`,
     );
+    await removeOnceGitEnds(project.dir);
+  });
+
+  // Issue #3132: a copy in a chosen folder can be away, such as on a drive that is not
+  // connected. Nothing can read it then, and what it was last read to hold still holds.
+  it("keeps the merge waiting once the folder that holds the unpushed commits is away", async () => {
+    const { forge, crewmate, h, project, taskId, worktree, git, A, shown } = await shownAtA({
+      chosen: true,
+    });
+    h.supervisor.cardActions.replyFromView(
+      shown.id,
+      "Also make the night reading true.",
+      undefined,
+      null,
+    );
+    await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2));
+    const clicked = h.supervisor.cardActions.act(shown.id, "merge");
+    await tick();
+    writeFileSync(join(worktree, "night.ts"), "export const night = 1;\n");
+    git("add", "night.ts");
+    git("commit", "--quiet", "-m", "fix: night reading");
+    const B = git("rev-parse", "HEAD");
+    await endTurn(crewmate, taskId, "Made the night reading true.");
+    await Promise.resolve(clicked);
+    await vi.waitFor(() =>
+      expect(h.tasks.get(taskId)?.delivery).toMatchObject({
+        unpushed: { pushed: A, head: B },
+        mergeAuthorization: { status: "standing", waiting: { on: "repair", head: A } },
+      }),
+    );
+
+    const away = `${worktree}-away`;
+    renameSync(worktree, away);
+    await h.supervisor.settling.kept.runMergeAuthorization(taskId);
+    expect(forge.merges).toEqual([]);
+    expect(h.tasks.get(taskId)?.delivery?.mergeAuthorization).toMatchObject({
+      status: "standing",
+      waiting: { on: "repair", head: A },
+    });
+
+    // Back, and with nothing left unpushed, it merges.
+    renameSync(away, worktree);
+    git("reset", "--quiet", "--hard", A);
+    await h.supervisor.settling.kept.runMergeAuthorization(taskId);
+    expect(forge.merges).toEqual([A]);
     await removeOnceGitEnds(project.dir);
   });
 

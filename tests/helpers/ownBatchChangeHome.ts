@@ -71,6 +71,8 @@ export function home(
     dir?: string;
     head?: string;
     checkedOut?: CheckedOut;
+    /** What the app reads of the task's working copy, here or on another computer. */
+    copies?: NonNullable<Parameters<typeof setup>[0]>["copies"];
     /** The computer's move of a placed task's branch mark, as the app wires it to that computer. */
     adoptBranch?: (taskId: string, from: string, to: string, restore?: boolean) => Promise<void>;
     /** A declared fix's branch builds on the newest held version, as git reads it (combine.held.test.ts). */
@@ -102,6 +104,7 @@ export function home(
     forge,
     batches: () => batches,
     ...(where.checkedOut ? { checkedOut: where.checkedOut } : {}),
+    ...(where.copies ? { copies: where.copies } : {}),
     ...(where.adoptBranch ? { adoptBranch: where.adoptBranch } : {}),
   });
   seedProject(at.db, {

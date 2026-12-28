@@ -679,22 +679,24 @@ export class ChangeMerge {
    * them out, so it stops, under an approval as a moved version does, so a
    * kept approval waits for the push. Read fresh here, since a click that
    * waits for the turn's end, a kept approval and an autonomy merge all
-   * reach this step long after the card was read.
+   * reach this step long after the card was read. Where the copy cannot be
+   * read now, its last reading of that version holds, as it holds the merge
+   * card (`mergeBehind`); with none, nothing does.
    */
   private async unpushedPast(
     taskId: string,
     head: string,
     guard: MergeGuard | undefined,
   ): Promise<MergeAttempt | undefined> {
-    const record = this.options.tasks.get(taskId);
-    const unpushed = record
-      ? await unpushedCommits(record, head, {
-          machines: { unpushed: this.options.unpushed },
-          workspace: this.options.workspace,
-        })
+    const { tasks, unpushed: there, workspace } = this.options;
+    const record = tasks.get(taskId);
+    const read = record
+      ? await unpushedCommits(record, head, { machines: { unpushed: there }, workspace })
       : undefined;
-    // A computer that cannot say (null) holds no merge, as a missing reading never has.
-    if (!unpushed) return undefined;
+    // Kept, so this hold outlasts a copy that cannot be read (null) at the next look.
+    if (read) tasks.delivery.recordChangeEvidence(taskId, { unpushed: read });
+    const unpushed = read === null ? record?.delivery?.unpushed : read;
+    if (unpushed?.pushed !== head) return undefined;
     const count = unpushed.commits.length;
     const commits =
       count === UNPUSHED_COMMITS_KEPT

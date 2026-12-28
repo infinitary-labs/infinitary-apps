@@ -139,7 +139,7 @@
   "settingsAppearanceThemeYours": "سماتك",
   "settingsAppearanceThemeYoursNote": "سماتك الخاصة موجودة على كل حاسوب. إزالة إحداها تزيلها من جميعها، والحاسوب الذي يستخدمها يعود إلى داكنة أو فاتحة.",
   "settingsAppearanceWash": "تلوين النافذة",
-  "settingsAppearanceWashDescription": "مقدار ما يغطيه لون السمة من الخلفية المموّهة. القيمة الافتراضية 40%.",
+  "settingsAppearanceWashDescription": "مقدار ما يغطيه لون السمة من سطح المكتب خلف النافذة. عند 0% يظهر واضحًا. القيمة الافتراضية 40%.",
   "settingsAppearanceWashValue": "عتامة {percent}%",
   "settingsAutomationAddTime": "إضافة وقت",
   "settingsAutomationBack": "رجوع",

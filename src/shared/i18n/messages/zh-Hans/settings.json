@@ -124,7 +124,7 @@
   "settingsAppearanceThemeYours": "你的",
   "settingsAppearanceThemeYoursNote": "你自己的主题在每台电脑上都有。移除一个会从所有电脑上移除它，正在使用它的电脑会回到深色或浅色。",
   "settingsAppearanceWash": "窗口底色",
-  "settingsAppearanceWashDescription": "主题颜色覆盖模糊背景的程度。默认为 40%。",
+  "settingsAppearanceWashDescription": "主题颜色覆盖窗口后方桌面的程度。0% 时桌面清晰可见。默认为 40%。",
   "settingsAppearanceWashValue": "{percent}% 不透明度",
   "settingsAutomationAddTime": "添加时间",
   "settingsAutomationBack": "返回",

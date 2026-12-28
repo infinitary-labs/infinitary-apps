@@ -124,7 +124,7 @@
   "settingsAppearanceThemeYours": "Của bạn",
   "settingsAppearanceThemeYoursNote": "Các chủ đề của riêng bạn có trên mọi máy tính. Gỡ bỏ một chủ đề sẽ xóa nó khỏi tất cả máy tính, và máy tính đang dùng chủ đề đó sẽ quay lại Tối hoặc Sáng.",
   "settingsAppearanceWash": "Lớp phủ cửa sổ",
-  "settingsAppearanceWashDescription": "Mức độ màu chủ đề phủ lên nền mờ. Mặc định là 40%.",
+  "settingsAppearanceWashDescription": "Mức độ màu chủ đề phủ lên màn hình nền phía sau cửa sổ. Ở 0% màn hình nền hiện rõ nét. Mặc định là 40%.",
   "settingsAppearanceWashValue": "Độ mờ {percent}%",
   "settingsAutomationAddTime": "Thêm giờ",
   "settingsAutomationBack": "Quay lại",

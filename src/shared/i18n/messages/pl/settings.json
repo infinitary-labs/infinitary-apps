@@ -133,7 +133,7 @@
   "settingsAppearanceThemeYours": "Twoje",
   "settingsAppearanceThemeYoursNote": "Twoje własne motywy są dostępne na każdym komputerze. Usunięcie motywu zdejmuje go ze wszystkich komputerów, a komputer, który go używał, wraca do motywu Ciemny lub Jasny.",
   "settingsAppearanceWash": "Zabarwienie okna",
-  "settingsAppearanceWashDescription": "Jak mocno kolor motywu pokrywa rozmyte tło. Domyślnie 40%.",
+  "settingsAppearanceWashDescription": "Jak mocno kolor motywu pokrywa pulpit za oknem. Przy 0% widać go wyraźnie. Domyślnie 40%.",
   "settingsAppearanceWashValue": "Krycie {percent}%",
   "settingsAutomationAddTime": "Dodaj godzinę",
   "settingsAutomationBack": "Wstecz",

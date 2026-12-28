@@ -130,7 +130,7 @@
   "settingsAppearanceThemeYours": "Les vôtres",
   "settingsAppearanceThemeYoursNote": "Vos thèmes à vous sont sur tous vos ordinateurs. En supprimer un le supprime de tous, et un ordinateur qui le porte revient à Sombre ou Clair.",
   "settingsAppearanceWash": "Voile de la fenêtre",
-  "settingsAppearanceWashDescription": "La part de la couleur du thème qui couvre l’arrière-plan flou. 40 % est la valeur par défaut.",
+  "settingsAppearanceWashDescription": "La part de la couleur du thème qui couvre le bureau derrière la fenêtre. À 0 %, il apparaît net. 40 % est la valeur par défaut.",
   "settingsAppearanceWashValue": "{percent} % d’opacité",
   "settingsAutomationAddTime": "Ajouter une heure",
   "settingsAutomationBack": "Retour",

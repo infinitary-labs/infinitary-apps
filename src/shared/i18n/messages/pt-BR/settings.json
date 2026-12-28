@@ -130,7 +130,7 @@
   "settingsAppearanceThemeYours": "Seus",
   "settingsAppearanceThemeYoursNote": "Seus temas próprios estão em todos os computadores. Remover um tira ele de todos, e um computador que o esteja usando volta para Escuro ou Claro.",
   "settingsAppearanceWash": "Véu da janela",
-  "settingsAppearanceWashDescription": "Quanto da cor do tema cobre o fundo desfocado. 40% é o padrão.",
+  "settingsAppearanceWashDescription": "Quanto da cor do tema cobre a área de trabalho atrás da janela. Com 0% ela aparece nítida. 40% é o padrão.",
   "settingsAppearanceWashValue": "{percent}% de opacidade",
   "settingsAutomationAddTime": "Adicionar horário",
   "settingsAutomationBack": "Voltar",

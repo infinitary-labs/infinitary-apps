@@ -127,7 +127,7 @@
   "settingsAppearanceThemeYours": "Deine",
   "settingsAppearanceThemeYoursNote": "Deine eigenen Designs gibt es auf jedem Computer. Wenn du eines entfernst, verschwindet es von allen, und ein Computer, der es trägt, kehrt zu Dunkel oder Hell zurück.",
   "settingsAppearanceWash": "Fenstertönung",
-  "settingsAppearanceWashDescription": "Wie stark die Designfarbe den unscharfen Hintergrund überdeckt. 40 % ist der Standard.",
+  "settingsAppearanceWashDescription": "Wie stark die Designfarbe den Schreibtisch hinter dem Fenster überdeckt. Bei 0 % ist er klar zu sehen. 40 % ist der Standard.",
   "settingsAppearanceWashValue": "{percent} % Deckkraft",
   "settingsAutomationAddTime": "Uhrzeit hinzufügen",
   "settingsAutomationBack": "Zurück",

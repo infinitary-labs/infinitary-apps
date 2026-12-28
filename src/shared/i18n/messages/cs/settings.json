@@ -133,7 +133,7 @@
   "settingsAppearanceThemeYours": "Vaše",
   "settingsAppearanceThemeYoursNote": "Vaše vlastní motivy jsou na všech počítačích. Odebráním motivu zmizí ze všech a počítač, který ho používá, se vrátí k motivu Tmavý nebo Světlý.",
   "settingsAppearanceWash": "Tónování okna",
-  "settingsAppearanceWashDescription": "Jak moc barva motivu překrývá rozmazané pozadí. Výchozí je 40 %.",
+  "settingsAppearanceWashDescription": "Jak moc barva motivu překrývá plochu za oknem. Při 0 % je plocha čistě vidět. Výchozí je 40 %.",
   "settingsAppearanceWashValue": "Krytí {percent} %",
   "settingsAutomationAddTime": "Přidat čas",
   "settingsAutomationBack": "Zpět",

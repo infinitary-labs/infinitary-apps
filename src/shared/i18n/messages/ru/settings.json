@@ -133,7 +133,7 @@
   "settingsAppearanceThemeYours": "Ваши",
   "settingsAppearanceThemeYoursNote": "Ваши собственные темы есть на каждом компьютере. Удалённая тема исчезает со всех, а компьютер, где она выбрана, возвращается к тёмной или светлой.",
   "settingsAppearanceWash": "Тонировка окна",
-  "settingsAppearanceWashDescription": "Насколько цвет темы закрывает размытый фон. По умолчанию — 40 %.",
+  "settingsAppearanceWashDescription": "Насколько цвет темы закрывает рабочий стол за окном. При 0 % он виден чётко. По умолчанию — 40 %.",
   "settingsAppearanceWashValue": "Непрозрачность {percent} %",
   "settingsAutomationAddTime": "Добавить время",
   "settingsAutomationBack": "Назад",

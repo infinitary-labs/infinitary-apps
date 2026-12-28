@@ -130,7 +130,7 @@
   "settingsAppearanceThemeYours": "Tuyos",
   "settingsAppearanceThemeYoursNote": "Tus temas propios están en todos los ordenadores. Al quitar uno, desaparece de todos, y un ordenador que lo use vuelve a Oscuro o Claro.",
   "settingsAppearanceWash": "Velo de la ventana",
-  "settingsAppearanceWashDescription": "Cuánto del color del tema cubre el fondo desenfocado. 40 % es el valor predeterminado.",
+  "settingsAppearanceWashDescription": "Cuánto del color del tema cubre el escritorio detrás de la ventana. Con 0 % se ve nítido. 40 % es el valor predeterminado.",
   "settingsAppearanceWashValue": "{percent} % de opacidad",
   "settingsAutomationAddTime": "Añadir una hora",
   "settingsAutomationBack": "Atrás",

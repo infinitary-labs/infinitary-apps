@@ -127,7 +127,7 @@
   "settingsAppearanceThemeYours": "Yours",
   "settingsAppearanceThemeYoursNote": "Your own themes are on every computer. Removing one takes it off all of them, and a computer wearing it goes back to Dark or Light.",
   "settingsAppearanceWash": "Window wash",
-  "settingsAppearanceWashDescription": "How much of the theme color covers the blurred background. 40% is the default.",
+  "settingsAppearanceWashDescription": "How much of the theme color covers the desktop behind the window. At 0% it shows through clear. 40% is the default.",
   "settingsAppearanceWashValue": "{percent}% opacity",
   "settingsAutomationAddTime": "Add a time",
   "settingsAutomationBack": "Back",

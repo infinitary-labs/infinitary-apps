@@ -1,8 +1,10 @@
 import { dirname, join, resolve } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
+import { CopyStays } from "../computers/copies";
 import { pathExists } from "../plainFs";
 import { type CopyPlaces, HOLDS_OTHER_WORK } from "./copyPlaces";
 import { holdsOtherWork } from "./markedCaches";
+import { sameOrInside } from "./repoFolders";
 import type { DispatchBase, TaskWorkspace } from "./workspaceService";
 
 /**
@@ -41,13 +43,14 @@ export async function startInPlace(
     from = start;
     recorded = copy || recorded;
   }
-  const target = place.target === undefined ? await places.targetFor(repo, taskId) : place.target;
+  // Asked before the chosen folder: a copy already made needs nothing from it.
   const before = await copyMadeBefore(places, worktreesDir, repo, taskId, recorded);
   if (before) {
     if (place.target && before !== place.target)
       throw new Error(m.projectsCopiesTaken({ path: before }));
     return make(from, before);
   }
+  const target = place.target === undefined ? await places.targetFor(repo, taskId) : place.target;
   if (target) await places.refuseTaken(target);
   const made = await make(from);
   if (!target) return made;
@@ -113,13 +116,48 @@ export async function placeForMovingCopy(
 }
 
 /**
- * Where the task's copy is to be removed from, or null when it stays with its
- * files and branch: one that holds another checkout, or one outside the data
- * folder that is not provably the task's. A copy leaves a chosen folder only
- * by coming home first (`CopyPlaces.bringHome`); false when the task's own
- * could not come all the way home yet.
+ * The task's copy for a reading or a save of its work. In a folder the person
+ * chose, what stands in the copy's place may be another tool's worktree of
+ * the same project, which git reads like the copy itself. What is not
+ * provably the task's counts as a folder that is gone, or is refused when
+ * `strict`.
+ */
+export async function onlyTheTasks(
+  places: CopyPlaces | null,
+  copy: TaskWorkspace,
+  { strict }: { strict?: boolean },
+): Promise<TaskWorkspace> {
+  const { cwd, repoDir, taskId } = copy;
+  // A task that works in place has the project's own folder, which carries no mark.
+  if (!places || !cwd || sameOrInside(resolve(repoDir), resolve(cwd))) return copy;
+  if (!(await pathExists(cwd)) || (await places.inDataFolder(cwd))) return copy;
+  if (await places.ownsCopy(cwd, taskId)) return copy;
+  // i18n-exempt: a reason kept in the note's data and the log, never drawn
+  if (strict) throw new Error(`${cwd} is not this task's own working copy.`);
+  return { ...copy, cwd: "" };
+}
+
+/**
+ * Where the task's copy is to be removed from, or null when what is there
+ * stays because it is not provably the task's. The task's own copy that stays
+ * with its files and branch throws `CopyStays`, or is null too when it
+ * `mayStay`: it holds another checkout, or could not come all the way home
+ * yet, the only way a copy leaves a chosen folder (`CopyPlaces.bringHome`).
  */
 export async function copyToRemove(
+  places: CopyPlaces,
+  worktreesDir: string,
+  copy: TaskWorkspace,
+  { mayStay }: { mayStay?: boolean },
+): Promise<string | null> {
+  const from = await removableAt(places, worktreesDir, copy);
+  // i18n-exempt: a reason for the note's data and the log; a purge, whose failures are all in English, says it too
+  if (from === false && !mayStay) throw new CopyStays(`${copy.cwd} could not be removed yet.`);
+  return from || null;
+}
+
+/** `copyToRemove`, with false for the task's own copy that stays. */
+async function removableAt(
   places: CopyPlaces,
   worktreesDir: string,
   { cwd, taskId, repoDir }: TaskWorkspace,
@@ -135,5 +173,5 @@ export async function copyToRemove(
   if (!(await places.inDataFolder(at))) return places.bringHome(at, taskId);
   if (!(await holdsOtherWork(at))) return at;
   console.warn(`[workspace] left ${at} in place: ${HOLDS_OTHER_WORK}`);
-  return null;
+  return false;
 }

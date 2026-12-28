@@ -144,8 +144,11 @@ export type FileCheck = {
   detail: string;
 };
 
+/** A task's own copy that is still there after a removal was asked for: its record keeps naming it. */
+export class CopyStays extends Error {}
+
 /** A copy holding edits or commits that neither merged nor are kept at the home: it stays. */
-export class CopyHoldsUnkeptWork extends Error {
+export class CopyHoldsUnkeptWork extends CopyStays {
   constructor() {
     // i18n-exempt: an error's message, which reaches Error through super
     super("This task's working copy holds unmerged work the home has not kept.");
@@ -163,7 +166,7 @@ export function refuseUnkeptWork(unkept: UnmergedWork): void {
 export type CopyRetirement =
   /** Gone, with what it held saved first when anything never merged. */
   | { outcome: "removed"; kept: KeptWork | null }
-  /** It stays exactly as it was: its save failed, or it holds work the save did not. */
+  /** It stays: its save failed, it holds work the save did not, or it could not be removed yet (`CopyStays`). */
   | { outcome: "kept"; reason: string }
   /** It stays: its work has nowhere at the home to be kept (`retireCopy`'s `home`). */
   | { outcome: "nowhere"; kept: KeptWork };
@@ -204,7 +207,7 @@ export async function retireCopy(
   try {
     await side.retire(taskId, kept?.sha ?? null);
   } catch (caught) {
-    if (caught instanceof CopyHoldsUnkeptWork) return { outcome: "kept", reason: caught.message };
+    if (caught instanceof CopyStays) return { outcome: "kept", reason: caught.message };
     throw caught;
   }
   return { outcome: "removed", kept };

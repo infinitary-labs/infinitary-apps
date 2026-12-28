@@ -30,6 +30,7 @@ import {
   type CopyPlace,
   type CopyStart,
   copyToRemove,
+  onlyTheTasks,
   placeForMovingCopy,
   startInPlace,
 } from "./chosenCopies";
@@ -1328,12 +1329,13 @@ export class WorkspaceService {
    * landed (its repository's checked-out HEAD or a tracked integration
    * ref, `trackedIntegrationRefs`) nor are in `kept`. Without `strict`, a
    * missing worktree or branch counts as nothing to lose, so a discard can
-   * still clean up the bookkeeping.
+   * still clean up the bookkeeping; so does a folder not the task's (`onlyTheTasks`).
    */
   async taskWorkStatus(
     workspace: TaskWorkspace,
     options: { strict?: boolean; kept?: string | null } = {},
   ): Promise<UnmergedWork> {
+    workspace = await onlyTheTasks(await this.chosenPlaces(), workspace, options);
     let mainLine: string[];
     try {
       mainLine = await trackedIntegrationRefs(
@@ -1396,14 +1398,15 @@ export class WorkspaceService {
    * the same commit. Null when nothing is unlanded, unless
    * `keepAlways` asks for the save anyway (an escalation's brief names the
    * ref, so it must exist whatever ancestry says). Throws when
-   * a tree still on disk cannot be read as a checkout: then nothing proves
-   * it holds no work.
+   * a tree still on disk cannot be read as a checkout, or is not the task's
+   * own (`onlyTheTasks`): then nothing proves it holds no work.
    */
   async keepUnlandedWork(
     workspace: TaskWorkspace,
     options: { keepAlways?: boolean } = {},
   ): Promise<KeptWork | null> {
     const { cwd, repoDir, branch, taskId } = workspace;
+    await onlyTheTasks(await this.chosenPlaces(), workspace, { strict: true });
     const tips = await workTips(workspace);
     const tip = tips[0];
     const dirty =
@@ -1548,12 +1551,12 @@ export class WorkspaceService {
    * A tree the rename cannot move is removed in place, as before.
    * `keepBranch` removes only the tree: the branch is the copy this Mac
    * holds of a task that runs on another computer (docs/helper.md,
-   * "Moving a task off a computer that is out of reach"). `mustComeHome`
-   * throws when the task's own copy could not be brought home (`copyToRemove`).
+   * "Moving a task off a computer that is out of reach"). Throws `CopyStays`
+   * when the task's own copy stays (`copyToRemove`), unless it `mayStay`.
    */
   async removeTaskWorktree(
     workspace: TaskWorkspace,
-    options: { keepBranch?: boolean; mustComeHome?: boolean } = {},
+    options: { keepBranch?: boolean; mayStay?: boolean } = {},
   ): Promise<void> {
     // A task that works in place (the personal workspace, a folder repair)
     // has the repository itself, or the folder above a missing one, as its
@@ -1562,10 +1565,7 @@ export class WorkspaceService {
     if (!workspace.cwd || holds(workspace.cwd, workspace.repoDir)) return;
     const places = await this.chosenPlaces();
     if (places) {
-      const cwd = await copyToRemove(places, this.paths.worktreesDir, workspace);
-      if (cwd === false && options.mustComeHome)
-        // i18n-exempt: the reason in the log, never shown to a person
-        throw new Error(`${workspace.cwd} could not be brought home.`);
+      const cwd = await copyToRemove(places, this.paths.worktreesDir, workspace, options);
       if (!cwd) return;
       workspace = { ...workspace, cwd };
     }

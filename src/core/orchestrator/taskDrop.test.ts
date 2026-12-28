@@ -15,6 +15,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { CopyStays } from "../computers/copies";
 import { discardedText } from "./settleWords";
 
 fakeCrewTimersEachTest();
@@ -63,6 +64,28 @@ describe("the one drop", () => {
     await tick();
     expect(workspace.removeTaskWorktree).toHaveBeenCalledWith(expect.objectContaining({ taskId }));
     expect(tasks.get(taskId)).toMatchObject({ status: "dropped", workspaceState: "removed" });
+  });
+
+  // Issue #3132: a copy in a chosen folder that cannot be proved whole and its own is left there.
+  it("keeps the record naming a copy that stays, at the close and at the discard after it", async () => {
+    const crewmate = fakeCrewmate();
+    const harness = setup(crewmate);
+    const { supervisor, tasks, workspace } = harness;
+    const taskId = await idleTask(harness, crewmate);
+    vi.mocked(workspace.retireTaskWorktree).mockResolvedValue({ outcome: "kept", reason: "held" });
+    vi.mocked(workspace.removeTaskWorktree).mockRejectedValue(new CopyStays("held"));
+
+    await supervisor.settling.settle.settleTask(taskId, "discard");
+    await tick();
+    const again = await supervisor.settling.settle.settleTask(taskId, "discard");
+    await tick();
+    expect(workspace.removeTaskWorktree).toHaveBeenCalledOnce();
+    expect(tasks.get(taskId)).toMatchObject({ status: "dropped", workspaceState: "present" });
+    expect(again).toContain("could not be removed");
+
+    vi.mocked(workspace.removeTaskWorktree).mockResolvedValue(undefined);
+    expect(await supervisor.settling.settle.settleTask(taskId, "discard")).toBe(discardedText());
+    expect(tasks.get(taskId)).toMatchObject({ workspaceState: "removed" });
   });
 
   it("closes the task's own open pull request before the captain's Drop task on started work closes it", async () => {

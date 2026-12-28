@@ -209,6 +209,9 @@ describe("a first mate arriving over a computer's work service", () => {
 
       expect(readFileSync(join(old, "draft.txt"), "utf8")).toBe("not saved\n");
       expect(await git(old, ["symbolic-ref", "--short", "HEAD"])).toBe("theirs");
+      expect(await git(old, ["status", "--porcelain"])).toBe("?? draft.txt");
+      // Its files are never kept as the task's work either.
+      expect(await git(at.project, ["for-each-ref", "refs/infinitary/kept"])).toBe("");
       expect(
         await workingCopyOf(
           { repoId: "repo-website", worktreeDir: old },

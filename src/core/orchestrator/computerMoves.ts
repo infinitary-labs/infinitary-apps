@@ -1178,7 +1178,7 @@ export class ComputerMoves {
               branch: record.branch || defaultTaskBranch(taskId),
               repoDir: record.repoDir,
             },
-            { keepBranch: move.from !== RUNS_ON_THIS_MAC, mustComeHome: true },
+            { keepBranch: move.from !== RUNS_ON_THIS_MAC },
           );
         }
       } else {
@@ -1225,12 +1225,15 @@ export class ComputerMoves {
     try {
       if (move.from === RUNS_ON_THIS_MAC) {
         if (move.fromDir && existsSync(move.fromDir))
-          await this.options.workspace.removeTaskWorktree({
-            taskId,
-            cwd: move.fromDir,
-            branch: record.branch || defaultTaskBranch(taskId),
-            repoDir: record.repoDir,
-          });
+          await this.options.workspace.removeTaskWorktree(
+            {
+              taskId,
+              cwd: move.fromDir,
+              branch: record.branch || defaultTaskBranch(taskId),
+              repoDir: record.repoDir,
+            },
+            { mayStay: true },
+          );
       } else {
         if (!this.options.machines?.retireMoved)
           throw new Error(`${this.computerName(move.from)} cannot remove it`);

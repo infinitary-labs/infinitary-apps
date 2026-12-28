@@ -1,7 +1,7 @@
 import { said } from "@shared/i18n/said";
 import type { TaskService } from "../tasks/taskService";
 import { type KeptWork, keptWorkSaid } from "../workspace/workspaceService";
-import type { CopyRetirement } from "./copies";
+import { type CopyRetirement, CopyStays } from "./copies";
 
 /** What a closed task's copy retirement keeps in step on the task record. */
 export type CopyCloseRecord = Pick<TaskService, "get" | "note"> & {
@@ -20,7 +20,8 @@ export type ClosedCopy =
  * `retire`) wherever it is, and the task record follows the same way on
  * every computer: removed, with a quiet note naming what was saved first;
  * kept, with a feed line unless `noteKept` is false. `discard`, the
- * person's own discard, removes a copy the rule kept. `there` names the
+ * person's own discard, removes a copy the rule kept, and one that stays all
+ * the same (`CopyStays`) stays kept on the record. `there` names the
  * computer that runs work holding it, which the note names and whose
  * placement ends with its copy.
  */
@@ -36,16 +37,25 @@ export async function retireClosedCopy(
 ): Promise<ClosedCopy> {
   const retired = await retire();
   if (retired.outcome !== "removed") {
-    const reason =
+    let reason =
       retired.outcome === "kept"
         ? retired.reason
         : // i18n-exempt: a reason kept in the note's data and the log, never drawn
           "its work has nowhere at the home to be kept";
     if (options.discard) {
-      await options.discard();
-      releaseThere(tasks, taskId, options.there);
-      tasks.placement.markWorkspaceRemoved(taskId);
-      return { outcome: "removed" };
+      const stays = await options.discard().then(
+        () => null,
+        (caught: unknown) => {
+          if (caught instanceof CopyStays) return caught.message;
+          throw caught;
+        },
+      );
+      if (stays === null) {
+        releaseThere(tasks, taskId, options.there);
+        tasks.placement.markWorkspaceRemoved(taskId);
+        return { outcome: "removed" };
+      }
+      reason = stays;
     }
     // Git was awaited: a concurrent close may have removed it meanwhile.
     if (tasks.get(taskId)?.workspaceState !== "present") return { outcome: "none" };

@@ -21,6 +21,7 @@ import { basename, dirname, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { CopyStays } from "../computers/copies";
 import { appPathsFor } from "../paths";
 import { COPY_MARK, CopyPlaces } from "./copyPlaces";
 import { git, withWorktreeFiles } from "./git";
@@ -339,12 +340,132 @@ describe("something else in the copy's place", () => {
         rmSync(target, { recursive: true });
         put(repo, target, at);
       });
-      await workspace.removeTaskWorktree(made);
+      await expect(workspace.removeTaskWorktree(made)).rejects.toThrow(CopyStays);
       expect(swapped).toBe(true);
       await intact(target);
       expect(existsSync(home)).toBe(false);
     });
   }
+});
+
+/**
+ * Issue #3132: the app only touches a copy whose mark and links still match.
+ * Each thing that can stand in the copy's place meets everything the app does
+ * with a task's copy, and is as it was after each, with nothing of it saved.
+ */
+describe("what is not the task's, in its copy's place", () => {
+  type World = Awaited<ReturnType<typeof setup>>;
+  const standing: Record<string, (world: World) => unknown> = {
+    "plain files": ({ target }) => mkdirSync(target),
+    "a link to a folder": ({ target, at }) => symlinkSync(at("other"), target),
+    "another tool's worktree": ({ repo, target }) =>
+      git(repo, ["worktree", "add", "--quiet", "-b", "theirs", target]),
+    "another tool's worktree with no branch": ({ repo, target }) =>
+      git(repo, ["worktree", "add", "--quiet", "--detach", target]),
+    "a repository of its own": ({ target }) => repository(target),
+    "another task's copy": async ({ workspace, repo, target }) => {
+      const { cwd } = await workspace.createTaskWorktree("t2", repo);
+      await git(repo, ["worktree", "move", cwd, target]);
+    },
+    "the copy without its mark": async ({ repo, target, entryOf, workspace }) => {
+      await workspace.createTaskWorktree("t1", repo);
+      rmSync(join(entryOf(target), COPY_MARK));
+    },
+  };
+  type Made = Awaited<ReturnType<WorkspaceService["createTaskWorktree"]>>;
+  const acts: Record<string, (workspace: WorkspaceService, made: Made) => Promise<unknown>> = {
+    "a strict reading": (workspace, made) => workspace.taskWorkStatus(made, { strict: true }),
+    "a save": (workspace, made) => workspace.keepUnlandedWork(made, { keepAlways: true }),
+    "a close": (workspace, made) => workspace.retireTaskWorktree(made),
+    "a discard": (workspace, made) => workspace.removeTaskWorktree(made),
+    "a new start": (workspace, made) =>
+      workspace.createTaskWorktree("t1", made.repoDir, undefined, undefined, undefined, undefined, {
+        recorded: made.cwd,
+      }),
+  };
+  const saved = async (repo: string) => {
+    const refs = await git(repo, ["for-each-ref", "--format=%(refname)", "refs/infinitary/kept"]);
+    const files = refs.split("\n").filter(Boolean);
+    return Promise.all(files.map((ref) => git(repo, ["ls-tree", "-r", "--name-only", ref])));
+  };
+
+  it.each(Object.entries(standing))("%s: never saved, changed or removed", async (_what, put) => {
+    const world = await setup();
+    const { workspace, repo, target } = world;
+    const made = await workspace.createTaskWorktree("t1", repo);
+    rmSync(target, { recursive: true });
+    await git(repo, ["worktree", "prune"]);
+    await put(world);
+    writeFileSync(join(target, "untracked.txt"), "only here\n");
+    const link = lstatSync(target).ino;
+    const files = readdirSync(target).sort();
+
+    expect(await workspace.taskWorkStatus(made)).toEqual({ dirty: false, unlandedCommits: 0 });
+    for (const [act, run] of Object.entries(acts)) {
+      await run(workspace, made).catch(() => {});
+      expect(lstatSync(target).ino, act).toBe(link);
+      expect(readdirSync(target).sort(), act).toEqual(files);
+      expect(readFileSync(join(target, "untracked.txt"), "utf8"), act).toBe("only here\n");
+      expect((await saved(repo)).join("\n"), act).not.toContain("untracked.txt");
+    }
+  });
+});
+
+/**
+ * Issue #3132: the choice is for new copies, and those already made stay where
+ * they are until their tasks close. So whatever became of the choice, a task
+ * whose copy is whole starts again in it, and only a new copy asks the folder.
+ */
+describe("a task that has its copy, whatever became of the chosen folder", () => {
+  type World = Awaited<ReturnType<typeof setup>>;
+  const choices: Record<string, { become: (world: World) => unknown; refuses: boolean }> = {
+    "taken away": {
+      become: async ({ places, at }) => {
+        await places.choose(at("other"));
+        renameSync(at("other"), at("away"));
+      },
+      refuses: true,
+    },
+    "not writable": {
+      become: async ({ places, at }) => {
+        await places.choose(at("other"));
+        chmodSync(at("other"), 0o500);
+        onTestFinished(() => chmodSync(at("other"), 0o700));
+      },
+      refuses: true,
+    },
+    "in a choice that cannot be read": {
+      become: ({ paths }) => writeFileSync(paths.workingCopiesFile, "{"),
+      refuses: true,
+    },
+    "back to the default": { become: ({ places }) => places.choose(null), refuses: false },
+  };
+  const cases = Object.entries(choices).flatMap(([what, choice]) =>
+    (["the data folder", "a chosen folder"] as const).map((from) => ({ what, from, ...choice })),
+  );
+  it.each(cases)("$what, with its copy in $from: starts again there", async (one) => {
+    const world = await setup({ chosen: one.from === "a chosen folder" });
+    const { workspace, repo, places, at, listed } = world;
+    const made = await workspace.createTaskWorktree("t1", repo);
+    if (one.from === "the data folder") await places.choose(at("copies"));
+    writeFileSync(join(made.cwd, "mine.txt"), "work\n");
+    await one.become(world);
+    const again = await workspace.createTaskWorktree(
+      "t1",
+      repo,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { recorded: made.cwd },
+    );
+    expect(again).toMatchObject({ cwd: made.cwd, branch: made.branch });
+    expect(readFileSync(join(made.cwd, "mine.txt"), "utf8")).toBe("work\n");
+    if (one.refuses) {
+      await expect(workspace.createTaskWorktree("t2", repo)).rejects.toThrow();
+      expect(await listed()).toEqual([made.cwd]);
+    }
+  });
 });
 
 it("uses no unmarked worktree on the task's branch, though its project's folder is named worktrees", async () => {
@@ -441,7 +562,8 @@ describe("what a close leaves alone", () => {
       expect(made.cwd).toBe(chosen ? target : home);
       const inner = await othersWorktree(repo, join(made.cwd, ".worktrees", "other"));
       expect(await git(made.cwd, ["status", "--porcelain"])).toBe("");
-      await workspace.removeTaskWorktree(made);
+      expect(await workspace.retireTaskWorktree(made)).toMatchObject({ outcome: "kept" });
+      await expect(workspace.removeTaskWorktree(made)).rejects.toThrow(CopyStays);
       await expectWorks(inner);
       expect(await git(repo, ["branch", "--list", made.branch])).toContain(made.branch);
     }
@@ -495,7 +617,8 @@ describe("what a close leaves alone", () => {
     const dir = join(target, ".worktrees", "held");
     mkdirSync(dir, { recursive: true });
     await put(dir);
-    await workspace.removeTaskWorktree(made);
+    expect(await workspace.retireTaskWorktree(made)).toMatchObject({ outcome: "kept" });
+    await expect(workspace.removeTaskWorktree(made)).rejects.toThrow(CopyStays);
     expect(existsSync(dir)).toBe(true);
     expect(readFileSync(join(target, "mine.txt"), "utf8")).toBe("work\n");
     expect(await git(repo, ["branch", "--list", made.branch])).toContain(made.branch);

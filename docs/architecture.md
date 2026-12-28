@@ -526,7 +526,7 @@ It belongs to the first mate's own computer: a computer that runs work keeps its
 
 - **What can be chosen.**
   A folder that is there, can be written to and is on the data folder's disk, but is not a whole disk, a checkout, inside the app's data or inside a managed project.
-  The same checks run at every start, and a folder that no longer passes refuses the start by name; the app never makes the folder again and never falls back to the default.
+  The same checks run at every start that makes a new copy, and a folder that no longer passes refuses the start by name; the app never makes the folder again and never falls back to the default.
 - **Out and home.**
   The chosen folder may hold other tools' worktrees of the same projects, so the app never lists it and never deletes in it.
   A copy is made in the data folder and renamed out (`moveOut`), and closing it renames it back in first (`bringHome`), so the pool, the seeds and the trash all stay in the data folder.
@@ -534,9 +534,11 @@ It belongs to the first mate's own computer: a computer that runs work keeps its
   Each copy's own entry in the project's git holds `infinitary-copy.json`, naming the task, the path and the data folder.
   A copy counts as the app's only while its links and that mark all agree (`ownsCopy`).
   The mark is read before the rename home and again on what arrived, so a folder put in the copy's place goes straight back.
-  A copy that fails the check, or holds another checkout, a mounted disk or a folder that cannot be read, stays where it is, and the log says why.
+  A folder that fails the check is not read as the task's work, saved or removed.
+  It stays where it is, as does a copy that holds another checkout, a mounted disk or a folder that cannot be read.
+  The log says why, and the task's record keeps naming a copy that stays (`CopyStays`), so its next close or discard tries again.
 - **Copies already made stay put.**
-  Changing the folder, or going back to the default, moves nothing, and a restarted task keeps the path its record names.
+  Changing the folder, or going back to the default, moves nothing, and a restarted task keeps the path its record names, whatever became of the chosen folder.
 - **Git's own cleanup is held for good once a folder has been chosen.**
   `git worktree prune`, and the one `git gc` runs, drop the entry of every worktree whose folder is missing, another tool's on an unplugged disk included.
   The app drops only its own entries instead, one at a time (`forgetMissing`).

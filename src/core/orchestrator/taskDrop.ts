@@ -180,9 +180,13 @@ export class TaskDrop {
             return { ok: false, text: caught.message };
           }
         }
+        const after = this.host.tasks.get(taskId);
+        // i18n-exempt: the discard's answer to the first mate, not shown to a person
+        const stays = "Its working copy could not be removed, so its record still names it.";
+        const left = after && keptCopy(after) ? stays : undefined;
         return {
           ok: true,
-          text: discardedText(pull?.text),
+          text: discardedText([pull?.text, left].filter(Boolean).join(" ")),
           ...(pull && "problem" in pull && pull.problem ? { problem: pull.problem } : {}),
           ...(pull && "repair" in pull && pull.repair ? { followup: pull.repair } : {}),
         };

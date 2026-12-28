@@ -10,6 +10,7 @@ import {
   type HostLoadOutcome,
   type HostPageEvents,
 } from "@core/host";
+import { inputThroughFrames } from "../offscreenInput";
 import {
   type AskGrants,
   endAsks,
@@ -30,6 +31,7 @@ import {
   withinCapture,
 } from "../pageProtocol";
 import { besideStill, stillDone } from "../pageStill";
+import type { SessionSend } from "../taskBrowserFrames";
 import type { CdpPipe } from "./cdpPipe";
 import { PageFrameIds } from "./pageFrameIds";
 import { RequestMakers } from "./requestMakers";
@@ -225,12 +227,18 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   const { pipe, sessionId, targetId, events, open } = input;
   // No session is the page's own document, as on the built-in engine; a
   // frame from another site is reached through its own.
+  const reach: SessionSend = <T = Record<string, unknown>>(
+    method: string,
+    params?: Record<string, unknown>,
+    to?: string,
+  ): Promise<T> => pipe.send<T>(method, params ?? {}, to ?? sessionId);
+  // The page is laid out at one device pixel per point, and on a 2x screen
+  // Chrome then sends a pointer event aimed at a frame nested inside another
+  // site's frame to the outer frame (issue 2623). The event goes on the
+  // innermost frame's own session instead, as for an offscreen page.
+  const routed = inputThroughFrames(reach, () => state.frames);
   const shared: ProtocolPage = {
-    sendTo: <T = Record<string, unknown>>(
-      method: string,
-      params?: Record<string, unknown>,
-      to?: string,
-    ): Promise<T> => pipe.send<T>(method, params ?? {}, to ?? sessionId),
+    sendTo: routed,
     events,
     onRefused: open.onRefused,
     allow: open.allow,

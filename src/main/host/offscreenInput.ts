@@ -1,12 +1,14 @@
 import type { FramePoint, PageFrames, SessionSend } from "./taskBrowserFrames";
 
 /**
- * Pointer input to a page drawn offscreen (docs/task-browser.md, "Frames").
- * The browser finds the frame under a pointer event from what its window
- * last showed, and an offscreen page shows no window: an event sent to the
- * page stays in the page's own document, even over a frame from another
- * site. Its search starts at the session an event is sent on, though, so
- * this finds the frame first and sends the event on that frame's session,
+ * Pointer input to a page drawn offscreen, and to a Google Chrome page on a
+ * 2x screen (docs/task-browser.md, "Frames"). The browser finds the frame
+ * under a pointer event from what its window last showed, and an offscreen
+ * page shows no window: an event sent to the page stays in the page's own
+ * document, even over a frame from another site. Chrome with a 1x layout
+ * override on a 2x screen sends an event aimed at a frame nested in another
+ * site's frame to the outer one (issue 2623). Its search starts at the
+ * session an event is sent on, though, so this finds the frame first and sends the event on that frame's session,
  * at the same place in the frame.
  *
  * Finding a frame asks the page, so each input waits until the one before

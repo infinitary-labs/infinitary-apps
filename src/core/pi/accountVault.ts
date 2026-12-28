@@ -117,7 +117,7 @@ const STATUS_TTL_MS = 30_000;
 
 export type { AccountCutOff, AccountRecord, HoldSeen, QuotaWait } from "./accountRecord";
 
-import { CUT_OFF_RANK, withReadableCutOff } from "./accountRecord";
+import { CUT_OFF_RANK, sameQuotaWait, withReadableCutOff } from "./accountRecord";
 
 type Registry = {
   version: number;
@@ -887,13 +887,7 @@ export class AccountVault {
     if (!account) return;
     const saved = account.quotaWait;
     if (!wait && !saved) return;
-    if (
-      wait &&
-      saved?.until === wait.until &&
-      saved.login === wait.login &&
-      saved.reason === wait.reason
-    )
-      return;
+    if (wait && saved && sameQuotaWait(wait, saved)) return;
     if (wait) account.quotaWait = { ...wait };
     else delete account.quotaWait;
     this.saveRegistry();

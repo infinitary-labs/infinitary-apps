@@ -105,6 +105,10 @@ export type AccountRecord = {
  */
 export type QuotaWait = { until: number; login?: string; reason?: "http_403" };
 
+export function sameQuotaWait(a: QuotaWait, b: QuotaWait): boolean {
+  return a.until === b.until && a.login === b.login && a.reason === b.reason;
+}
+
 /**
  * A cut-off recorded on an account (the cut-off contract, docs/quota.md
  * "Typed cut-offs"): the class a session observed, when, and the stamp -

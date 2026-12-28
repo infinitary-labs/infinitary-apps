@@ -24,6 +24,8 @@ export type CodexRequest = {
   inputTokens: number;
   /** The body, decompressed. */
   raw: string;
+  /** The ChatGPT account the client sent it on, as its token names it. */
+  account: string | undefined;
 };
 
 /**
@@ -32,6 +34,8 @@ export type CodexRequest = {
  * reporting `output` tokens written; `silent` sends nothing at all, as a
  * service still reading a long request does, until the client gives up;
  * `refused` fails it with the service's HTTP status and error message;
+ * `streamError` accepts it and then ends the stream with the service's
+ * `error` event, as it refuses a turn of a plan whose usage limit is reached;
  * `call` ends it with one call of the named tool, as the model asks for one.
  */
 export type CodexAnswer =
@@ -39,7 +43,8 @@ export type CodexAnswer =
   | { call: { name: string; arguments: object } }
   | { text: string; stop: "length"; output: number }
   | { silent: true }
-  | { refused: { status: number; message: string } };
+  | { refused: { status: number; message: string } }
+  | { streamError: { type: string; message: string } };
 
 export type CodexStandIn = {
   url: string;
@@ -93,6 +98,11 @@ function writeAnswer(res: ServerResponse, answer: CodexAnswer, inputTokens: numb
   if ("refused" in answer) {
     res.writeHead(answer.refused.status, { "content-type": "application/json" });
     res.end(JSON.stringify({ error: { message: answer.refused.message } }));
+    return;
+  }
+  if ("streamError" in answer) {
+    res.writeHead(200, { "content-type": "text/event-stream" });
+    res.end(frame({ type: "error", status: 429, error: answer.streamError }));
     return;
   }
   const cut = answer.stop === "length";
@@ -161,6 +171,7 @@ export async function startCodexStandIn(
         maxOutputTokens: parsed.max_output_tokens,
         inputTokens: Math.ceil(raw.length / 4),
         raw,
+        account: req.headers["chatgpt-account-id"]?.toString(),
       };
       requests.push(request);
       writeAnswer(res, answer(request), request.inputTokens);

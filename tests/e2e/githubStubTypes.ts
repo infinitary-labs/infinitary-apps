@@ -331,6 +331,8 @@ export type GitHubStub = {
   onPutIn: (apply: (sha: string) => void) => void;
   /** Every pull request the app opened here, in the order opened, as GitHub holds each now. */
   pulls: () => StubOpenedPull[];
+  /** The checks one pushed commit answers with, over `setChecks`. */
+  setCommitChecks: (sha: string, runs: StubCheckRun[]) => void;
   /**
    * The check runs on the head of each pull request the app opens from now
    * on, in place of every head's (`setChecks`): a batch pull request whose

@@ -12,6 +12,7 @@ import {
   type FindToolInput,
   type GrepToolInput,
   type LsToolInput,
+  onSavedEntry,
   type ReadToolInput,
   SessionManager,
   SettingsManager,
@@ -34,6 +35,7 @@ import {
 } from "../session/session";
 import { stagePluginTrees } from "../session/stagedPlugins";
 import { claimStagingFolder } from "../session/stagingFolders";
+import { leaveSavedEntry } from "../storage/savedPictures";
 import { createWebSearchTool, runCodexSearch, servesCodexSearch } from "./codexSearch";
 import { PI_CONTROL_PROFILE } from "./controlProfile";
 import { type PersistentState, persistentRuntime } from "./crewPersistent";
@@ -50,7 +52,9 @@ import { createCrewmateResourceLoader } from "./piResourceLoader";
 import { sentRequests } from "./requestClock";
 import { observeRequests } from "./requestObserver";
 import { PiRollingSession, recordContract } from "./rollingSession";
+import { servedPaidRuntime } from "./servedPaid";
 import { ServedPrefix } from "./servedPrefix";
+import { endSpentRetries } from "./spentRetry";
 import { guardSummaries } from "./summaryLimit";
 import { piToolsOf } from "./toolSpec";
 import type { ModelRuntime } from "./types";
@@ -64,6 +68,9 @@ export {
 } from "./failedTurns";
 export { refuseUnreadablePictures, toImageContents } from "./promptImages";
 export { FIRSTMATE_CONTRACT_ENTRY, NO_HISTORY_ROOM_TEXT, PAST_WINDOW_TEXT } from "./rollingSession";
+
+/** Every session's pictures stay in its file (docs/architecture.md, "Pictures in an open conversation"). */
+onSavedEntry(leaveSavedEntry);
 
 /**
  * Pi's implementation of the one session contract (`src/core/session/`):
@@ -103,6 +110,8 @@ export type PiSessionDeps = {
   ) => boolean | Promise<boolean>;
   /** Keeps what a reply to a faster crew request served, where replies are the provider's availability. */
   onServedSpeed?: (accountId: string, modelId: string, speed: CrewSpeed) => void;
+  /** Hears a request the provider charges for and served (`servedPaidRuntime`). */
+  onServedPaid?: (accountId: string, startedAt: number) => void;
   /**
    * The event-driven bash runner (R2), keyed by the spec's owner. Present,
    * the coding set's bash shadows Pi's blocking builtin: long commands
@@ -229,6 +238,7 @@ async function openOneShot(
     customTools: piToolsOf(spec.tools),
   });
   sentRequests.set(session, observed.requests);
+  endSpentRetries(session);
   return new PiOneShotSession(session, spec.owner);
 }
 
@@ -319,6 +329,7 @@ async function openRolling(
   session.setThinkingLevel(spec.thinking.level);
   recordContract(sessionManager, record.stamp, instructions.current?.sha);
 
+  endSpentRetries(session);
   return new PiRollingSession(session, {
     owner: spec.owner,
     maxModelTurns: request?.maxModelTurns ?? 0,
@@ -475,6 +486,7 @@ async function openCoding(
       "personal-resources",
       digestsFrom(personal.digests, projectNames.partial),
     );
+  endSpentRetries(session);
   return new PiRollingSession(session, {
     owner: spec.owner,
     maxModelTurns: request?.maxModelTurns ?? 0,
@@ -535,8 +547,12 @@ export function createPiSessionFactory(deps: PiSessionDeps): SessionFactory {
           : [];
       const persistent: PersistentState | undefined = spec.persistent ? {} : undefined;
       if (originalBinding.backend === "pi") {
+        const { accountId } = originalBinding;
+        const { onServedPaid } = deps;
         const fast = speedRuntime(
-          originalBinding.runtime,
+          accountId && onServedPaid
+            ? servedPaidRuntime(originalBinding.runtime, (at) => onServedPaid(accountId, at))
+            : originalBinding.runtime,
           spec,
           deps.speedCapabilities ?? (() => undefined),
           deps.onServedSpeed,

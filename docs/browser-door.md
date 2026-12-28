@@ -20,6 +20,11 @@ A browser keeps its key for one origin, so the port never moves.
   on connections that device passes the door ("At the built-in Tailscale device").
 
 It never listens on a wildcard, a public or another private address.
+While it serves the Tailscale app's name,
+a Linux home looks whether its own firewall may keep the port closed,
+which under ufw it may only where Tailscale's own packet rules are turned off,
+and Settings -> Devices then shows the one command that opens it (`docs/devices.md`,
+"A home's firewall").
 A paired browser counts as another computer's window, so an administrator's policy that allows no `computer-windows` (`docs/managed-policy.md`) keeps all of them closed.
 Built-in Tailscale itself follows the policy for phones and computers that run work (`docs/devices.md`, "Built-in Tailscale"), so it can be on while the door stays closed there.
 
@@ -67,6 +72,8 @@ A browser keeps its key for one origin, so one paired at the app's name pairs ag
 and never otherwise (`tailscale status --json`,
 `src/core/browsers/tailscaleApp.ts`).
 It hears where the built-in device stands from its own status (`builtInReading`, `src/core/browsers/builtInTailscale.ts`).
+The look at a Linux home's firewall also asks it whether its own packet rules are off (`tailscale debug prefs`,
+`docs/devices.md`, "A home's firewall").
 Settings -> Devices says where that leaves a browser on another device:
 
 | Tailscale here, built in or its app | Settings says |
@@ -205,6 +212,48 @@ Each field it never says is named with its reason (`BROWSER_NEVER_SAYS`,
 `src/web/thisMac.ts`),
 and `src/web/thisMac.test.ts` fails when a computer's window has one the page neither says nor names.
 
+## On a phone's screen
+
+A paired browser narrower than 960 px, the desktop window's smallest width, draws the phone layout (`PhoneShell`,
+`src/renderer/src/phone/PhoneShell.tsx`):
+the iPhone app's screens as the design skill's `components/devices/PhoneView.prompt.md` describes them, in one column at most 560 px wide.
+`usePhoneLayout` (`src/renderer/src/phone/phoneLayout.ts`) is the one gate, so turning a tablet across 960 px changes the layout in place.
+The desktop app's own window never takes it, whatever its Size does to the page's width.
+
+- **One bar.**
+  Settings, the tabs (Home, Tasks, Activity, and Panels while another panel has something to draw) and Filter while two projects are active.
+  Under it stand the reach line, while the first mate's computer is not simply live, and the focused project.
+- **Home is the window's own.**
+  The stage, the crew's scene and the message box are the ones the desktop layout draws, mounted once and inert behind another tab, so a card's body and the crew run on.
+  Opening the page raises no keyboard: focus starts on the stage, never in the message box.
+- **Tasks and Panels are the rails' panels**, in the column under their own headers (`PanelMount`'s `column`).
+  Tasks is always open and its header keeps Search alone, as the phone apps' Tasks has it.
+- **Settings is one sheet**, whose two sides are the first mate's computer and this phone.
+  This phone holds Notifications, the browser's own ("Notifications", below), by the same reading as Settings -> Devices (`useNotificationsHere`, `src/renderer/src/settings/notificationsHere.ts`).
+  Its pages read the same functions the phone apps' pages do (`src/renderer/src/settings/phonePages.ts`).
+- **The words** are the phone apps' own, from the same catalog (`docs/i18n.md`, "On the phone").
+
+A window command for a part no phone page has does nothing there, and one for a card or the message box shows Home first (`phoneCommand`,
+`src/renderer/src/phone/phoneCommands.ts`; `docs/keyboard.md`, "On a phone's screen").
+No key cap is drawn beside a control.
+
+A finger turns the cards (`src/renderer/src/phone/swipes.ts`): past 35% of the card's width, or on a quick flick, the next or previous card comes, as the pager's arrows do.
+A card's body is a frame, which keeps its touches from the page, so a document a paired browser loads carries a small script that says a sideways drag to the window (`src/shared/browserSwipes.ts`).
+The policy admits it by its hash, and only the first channel it sends counts, so a body's own script gains no more than turning the card it is on.
+The phone apps' and the desktop's documents never carry it.
+
+What the iPhone app has and a browser's page does not:
+dictation,
+scanning a code,
+Face ID,
+widgets and Shortcuts,
+Swipe to decide,
+a text size of its own,
+and approvals the app keeps in the phone's own keychain.
+
+`tests/browser/phone-layout.test.tsx` drives the layout at 393 × 852 and across 960,
+and `tests/e2e/browser-door-phone.spec.ts` a real paired tab.
+
 ## Pages it would open
 
 A page the first mate opens for a request, such as a sign-in's, reaches every tab and computer that controls it, and opens in a new tab here (`HomePages`,
@@ -298,7 +347,7 @@ An open page counts as a computer: it says someone is there while it is in front
 `src/web/pagePresence.ts`).
 
 There is no switch of ours for it.
-In the browser, Settings -> Devices offers Turn on notifications until the person has answered that browser's own question;
+In the browser, Settings -> Devices, or on a phone's screen Settings -> This phone -> Notifications, offers Turn on notifications until the person has answered that browser's own question;
 after that the browser's setting for the page decides,
 and the line says so when it blocks them.
 

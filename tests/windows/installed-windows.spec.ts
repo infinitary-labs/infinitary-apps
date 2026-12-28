@@ -88,6 +88,7 @@ import {
   closeShownWindow,
   consoleText,
   holdLockAsStandIn,
+  keepWorkRunStacks,
   messageWindows,
   openConsole,
   pressDialogButton,
@@ -217,7 +218,8 @@ async function keepMissedStart(page: Page, key: string): Promise<void> {
  * What a failed journey leaves for its diagnosis: the screen, the run's and
  * the work's tasks and programs, and the data folder's records, which say why
  * a run ended and what a removal could not delete. Task Scheduler keeps none
- * of a work run's words, so one more run, last, says them here.
+ * of a work run's words, so one more run says them here. The stacks come last:
+ * ending a held dump can itself be held, and nothing else may wait on it.
  */
 test.afterEach(() => {
   const info = test.info();
@@ -251,6 +253,8 @@ test.afterEach(() => {
         [RUN_MARKER]: read(RUN_MARKER),
         [RUN_LAST_STOP]: read(RUN_LAST_STOP),
         "work/work.log": read(join("work", "work.log")),
+        "work/guard.log": read(join("work", "guard.log")),
+        "work/run-note.json": read(join("work", "run-note.json")),
         "work/left.json": read(join("work", "left.json")),
         "work/installed.json": read(join("work", "installed.json")),
       },
@@ -270,6 +274,7 @@ test.afterEach(() => {
       2,
     ),
   );
+  keep("on-failure-stacks.json", JSON.stringify(keepWorkRunStacks(evidence), null, 2));
 });
 
 /**

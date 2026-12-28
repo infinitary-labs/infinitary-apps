@@ -61,6 +61,7 @@ import { errorText } from "./errorText";
 import {
   checkFramed,
   type FramedGrants,
+  type FramedPanel,
   type InstalledPluginEntry,
   type RunbookPanelEntry,
   runbookRefusal,
@@ -186,7 +187,7 @@ export { PLACE_WAIT_MS };
 type Loaded = {
   id: string;
   source: PluginSource;
-  /** An added plugin's name, or the runbook's a panel comes with; null for the captain's own. */
+  /** An added plugin's maker, or the runbook a panel comes with; null for the captain's own or when it names none. */
   by: string | null;
   /** The runbook it comes with (docs/runbooks.md, "Panels"); null for every other panel. */
   runbook: string | null;
@@ -1322,7 +1323,13 @@ export class PersonalExtensions {
     const installed = this.options.installed;
     if (!installed) return;
     await this.loadFramed(
-      { id: plugin.id, dir: join(installed.dir, plugin.id), by: plugin.name, runbook: null },
+      {
+        id: plugin.id,
+        dir: join(installed.dir, plugin.id),
+        by: plugin.name,
+        runbook: null,
+        fromFolder: plugin.fromFolder,
+      },
       plugin.capabilities,
       generation,
     );
@@ -1335,15 +1342,7 @@ export class PersonalExtensions {
    * nothing.
    */
   private async loadFramed(
-    panel: {
-      id: string;
-      slice?: string;
-      dir: string;
-      by: string;
-      runbook: string | null;
-      project?: { id: string; name: string };
-      asksMore?: true;
-    },
+    panel: FramedPanel,
     grants: FramedGrants,
     generation: number,
   ): Promise<void> {
@@ -1352,7 +1351,7 @@ export class PersonalExtensions {
     const next: Loaded = {
       id: panel.id,
       source: "installed",
-      by: panel.by.slice(0, 40),
+      by: panel.by?.slice(0, 40) ?? null,
       runbook: panel.runbook,
       ...(panel.project ? { project: panel.project } : {}),
       ...(panel.asksMore ? { asksMore: true as const } : {}),
@@ -1369,14 +1368,7 @@ export class PersonalExtensions {
       slice: panel.slice ?? panel.id,
       builder: null,
     };
-    Object.assign(
-      next,
-      await checkFramed(
-        { id: panel.id, dir: panel.dir, runbook: panel.runbook, project: Boolean(panel.project) },
-        grants,
-        installed.cacheRoot,
-      ),
-    );
+    Object.assign(next, await checkFramed(panel, grants, installed.cacheRoot));
     if (!this.enabled || this.disposed || generation !== this.generation) return;
     this.loaded.set(panel.id, next);
   }

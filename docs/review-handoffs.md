@@ -68,6 +68,15 @@ A later turn whose assignment changed is served only the difference (`renderRevi
 A turn whose assignment did not change serves none.
 A handoff the conversation has not read yet is not counted as read: the next turn serves the whole assignment again.
 
+A Claude reviewer that waits for its builder gets a quiet look inside its prompt cache's hour (`docs/report-sort.md`, "The quiet look"),
+so the handoff that ends the wait reads this same conversation from the cache.
+A look's turn reads no assignment and moves none:
+the reviewer's working copy and `heldReview` stay at the version its verdict read,
+and the handoff serves the difference from there.
+A look that opens a new conversation is the exception:
+that conversation has read no assignment,
+so its turn takes the builder's newest version.
+
 ## On another computer
 
 A builder on another computer reads its commits since the read head there: the `inf:working-copy:revision` order carries the read head as `since`, and its answer carries the commits and paths (`src/shared/contract-changes/review-since-read.md`).

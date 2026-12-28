@@ -273,6 +273,7 @@ Nothing else asks: it is never a card, toast or reminder, and it offers no rewar
   Every button reads Open in both states, and the row's description carries the star, join or follow ask.
   It reads the star when it opens (`inf:star:get`), and a window controlling another computer reads that computer's; one that cannot answer leaves the ask.
   The tab has no limits of its own, and showing it counts as no show of the note's ask.
+  The phone apps' Community page has the same rows, and opening the project's page from a phone records nothing (`docs/ios.md`, "Community").
 - **When the note's ask shows** (`starAskDue`).
   Only on a note that lists changes, once the person's crew has finished three tasks (`firstRun.thirdCrewmateDoneAt`), at most three times and 30 or more days after the last.
   It stops for good once the person's github.com sign-in shows a star, or once they opened the project's page.

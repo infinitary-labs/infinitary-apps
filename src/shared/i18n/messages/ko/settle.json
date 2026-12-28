@@ -147,6 +147,7 @@
   "settleProblemHostRefused": "프로젝트 호스트가 허용하지 않았어요. 프로젝트 소유자에게 접근 권한을 요청하세요",
   "settleProblemHostUnreached": "프로젝트 호스트에 연결하지 못했어요. 다시 시도하세요",
   "settleProblemLocalConflict": "최신 상태로 맞추지 못했어요. 작업과 프로젝트가 같은 곳을 바꿨어요",
+  "settleProblemLocalMergeFailed": "git이 프로젝트에 병합하지 못했어요. 프로젝트는 그대로예요. git이 알려 준 이유는 일등항해사가 알고 있어요",
   "settleProblemMissingHere": "필요한 것이 이 컴퓨터에 없어요",
   "settleProblemNotSigned": "이 프로젝트는 커밋에 서명하는데, git이 병합에 서명하지 못했어요. 바뀐 것은 없어요. 서명 키의 잠금을 해제하거나 키를 고친 다음 다시 병합하세요",
   "settleProblemNotSignedIn": "앱이 프로젝트가 있는 곳에 로그인되어 있지 않아요. 설정 → 프로젝트에서 로그인하거나 프로젝트를 이 컴퓨터에 두세요",

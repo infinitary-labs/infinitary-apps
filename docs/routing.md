@@ -118,7 +118,11 @@ The new routing row, the record's model and account, and one timeline and feed l
 The commit reads routing again first, with what the accounts where it opened serve now - a computer that runs work is asked again for its sign-ins, and one that does not answer confirms nothing - and with the levels, pins and standing-in defaults as they are then: when the levels took the old model back meanwhile, or the replacement left them, the open is discarded and the task routes again, keeping the old model or taking the one routing picks now.
 A conversation that opened on another model, or bound to an account that does not serve the model now - on a computer that runs work, the account that computer says it bound, which must list it there with its own allowance there not spent, never one this Mac guessed, and never none - takes no words: it is let go, that model on that account is passed over (the whole model only when no account was asked for it), and the task routes among the rest, another account there that serves the model first, waiting only when none is left.
 When none is left because Use on alone keeps the models there from the task's project (`RouteResult.useOnOnly`; docs/subscriptions-tab.md, "Use on"), that wait says once the Use on wait naming the project and where to allow an account (`limitWaitFor`), on this Mac and on a computer that runs work alike; otherwise it says the model wait.
-There, each model is ranked on the account that would serve it now - its pin, else another that lists it, passing over one whose own allowance there is spent or that failed to open it, as the one account rule passes them over (`AccountSelector.servesNow`, `docs/quota.md`, "Which account serves") - so a model is never dropped for a spent pinned account while a sibling there can serve it, and the open binds that same account.
+There, each model is ranked on the account that would serve it now, and the open binds that same account.
+That is its pin, unless the pin is nearly spent and another crew account there has more.
+Otherwise it is another account that lists the model.
+The one account rule passes over an account whose own allowance there is spent or that failed to open the model (`AccountSelector.servesNow`, `docs/quota.md`, "Which account serves").
+So a model is never dropped for a spent pinned account while a sibling there can serve it.
 A model whose serving account has no reading of its own is left unranked, its allowance unknown, never scored by the provider's whole reading or a spent sibling's.
 A replacement whose conversation surely was not created - its open failed on this Mac, or that computer answered that its open left nothing new held there (`NothingOpenedThere`, `open-not-opened.md`), which an older computer never answers - is passed over the same way, and the words stay unspent for the next one; on this Mac the next pick passes over the account that failed and may take a sibling account on the same model.
 One on a model the task keeps, with nothing to pass over, gives its words back unspent all the same, so a failed restart stays on its lane for the next sweep, and its failure is still said once (`OpenedNothingError`).
@@ -478,7 +482,9 @@ A model the person named or pinned shows that reason and no comparison; a choice
 A row saved before levels and outcomes draws what it holds: the models its saved status marks are dimmed with that outcome (used up, left out as the builder's provider), there is no count at no level, and a level that fell reads "No model at that level could take it".
 The projection reads only what was saved when the choice was made, so a later reading, a refresh or a restart never rewrites it.
 
-The crew account the model ranking reads is the account the task binds: at home `AccountSelector.crewAccount` previews the same model-scoped, pin-first, reserve-respecting choice `selectForSpawn` records, and on a computer that runs work the pool's own binding for that model.
+The crew account the model ranking reads is the account the task binds.
+At home `AccountSelector.crewAccount` previews the same model-scoped choice `selectForSpawn` records, by the one account rule (`docs/quota.md`, "Which account serves").
+On a computer that runs work it is the pool's own binding for that model.
 
 ## Operations
 

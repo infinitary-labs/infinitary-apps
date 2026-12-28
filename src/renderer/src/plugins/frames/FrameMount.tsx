@@ -1,4 +1,5 @@
 import { windowFrameText } from "@shared/browserFrames";
+import { saysSwipes } from "@shared/browserSwipes";
 import * as m from "@shared/i18n/messages.generated";
 import type { FrameEntryRef, HostMessage } from "@shared/plugins/bridge";
 import { FRAME_ALLOW, FRAME_ALLOW_WITH_SOUND, FRAME_SANDBOX } from "@shared/plugins/containment";
@@ -20,6 +21,7 @@ import { railsFolded } from "../../app/shellLayout";
 import { reportFrameTyping } from "../../app/typingMarkState";
 import { Button } from "../../design";
 import { hasShellPainted } from "../../design/reveals";
+import { expectSwipes, hearSwipes } from "../../phone/swipes";
 import { appReadExecutor } from "../reads/appExecutor";
 import { windowReads } from "../reads/oneTime";
 import { onResync } from "../reads/resync";
@@ -317,6 +319,10 @@ export function useFrameController(
     const listener = (event: MessageEvent) => {
       const frame = frameRef.current;
       if (!frame || event.source !== frame.contentWindow) return;
+      if (saysSwipes(event.data)) {
+        if (event.ports[0]) hearSwipes(frame, event.ports[0]);
+        return;
+      }
       if (event.ports[0]) hearPresses(frame, event.ports[0]);
       controller.receive(event.data);
     };
@@ -440,6 +446,7 @@ export function useFrameController(
   // so expecting a birth can never un-ready a document already born.
   useLayoutEffect(() => {
     expectPresses(frameRef);
+    expectSwipes(frameRef);
     if (documentKey !== undefined) controllerRef.current?.expectDocument();
     else specRef.current.form?.onDocumentChange?.();
   }, [documentKey, frameRef]);

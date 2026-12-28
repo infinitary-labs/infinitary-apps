@@ -1,10 +1,5 @@
 import { COMPLETION_CARD_HEADINGS } from "@shared/cardHeadings";
-import {
-  type AppToolWordsMode,
-  appTool,
-  appToolWordsMode,
-  renderAppToolMentions,
-} from "../axi/appToolWords";
+import { appTool, renderAppToolMentions } from "../axi/appToolWords";
 import { careRadarGuide } from "../runbooks/fallback.generated";
 import { CREWMATE_CARD_AUTHORING } from "./cardContract";
 
@@ -90,12 +85,10 @@ export type CrewGuideReader = {
   folders?: CrewFolders;
   /** Whether its cards take files for the captain (`CrewmateComputers.cardFiles`). */
   cardFiles?: boolean;
-  mode?: AppToolWordsMode;
 };
 
 /** A guide's whole text, as the command answers it and as an inline passage carries it. */
 export function crewGuideText(name: CrewGuideName, reader: CrewGuideReader = {}): string {
-  const mode = reader.mode ?? appToolWordsMode();
   const evidence = reader.folders?.evidenceDir ?? "[your evidence folder]";
   switch (name) {
     case "cards":
@@ -118,7 +111,7 @@ export function crewGuideText(name: CrewGuideName, reader: CrewGuideReader = {})
     case "keychain":
       return KEYCHAIN_STAND_INS;
     case "risk-radar":
-      return renderAppToolMentions(careRadarGuide.trim(), mode);
+      return renderAppToolMentions(careRadarGuide.trim());
   }
 }
 
@@ -126,7 +119,7 @@ export function crewGuideText(name: CrewGuideName, reader: CrewGuideReader = {})
 // i18n-exempt: served only to crewmate models
 const MOMENTS: Record<CrewGuideName, (command: string) => string> = {
   cards: (command) =>
-    `CARD AUTHORING Before you write your first card or change story, and again after your conversation was folded into a summary, run \`${command}\` and follow it: how a card is worded, asked, drawn and pictured, and what a finished-work card opens with.`,
+    `CARD AUTHORING Before you write your first card, or a change story with pictures or in its full form, and again after your conversation was folded into a summary, run \`${command}\` and follow it: how a card is worded, asked, drawn and pictured, and what a finished-work card opens with.`,
   demos: (command) =>
     `Before you record a demo or a sound clip, or when a change shows only over time, run \`${command}\` for the formats and markup a card takes.`,
   evidence: (command) =>
@@ -137,9 +130,9 @@ const MOMENTS: Record<CrewGuideName, (command: string) => string> = {
     `When a standing direction names a risk radar reading, run \`${command}\` before your first push or review request and again once a review passed, and follow it.`,
 };
 
-/** The command line a guide is opened with, the same on every runtime and in every words mode. */
+/** The command line a guide is opened with, the same on every runtime. */
 export function crewGuideCommand(name: CrewGuideName): string {
-  return `${appTool(CREW_GUIDE_TOOL_NAME, "commands")} ${name}`;
+  return `${appTool(CREW_GUIDE_TOOL_NAME)} ${name}`;
 }
 
 /** What the prompt carries in a guide's place: its moment where it can be opened, else its text whole. */

@@ -140,13 +140,15 @@ Cette recherche n’envoie aucun de vos contenus et aucun identifiant.
 La première recherche de chaque jour, et la première de chaque mois, indique aussi qu’elle est la première, pour qu’Infinitary Labs puisse compter combien d’ordinateurs utilisent Infinitary.
 Cela se produit quel que soit l’interrupteur **Diagnostics**, et une copie installée avec Homebrew ne l’envoie pas.
 Une nouvelle version n’est téléchargée que lorsque vous choisissez de mettre à jour.
+Si ce téléchargement est lent ou s’interrompt, Infinitary peut récupérer le même fichier sur GitHub, qui voit alors l’adresse internet d’où vient la demande, comme n’importe quel site web.
 Vous pouvez aussi appuyer vous-même sur **Rechercher les mises à jour**.
 Voir [Mettre à jour et supprimer Infinitary](/fr/update-and-remove/).
 
 ## Les panneaux et procédures partagés {#shared-panels-and-runbooks}
 
 Infinitary lit une fois par jour la liste publique des panneaux et procédures que les gens partagent, un seul fichier sur GitHub, et la relit quand vous ouvrez **Communauté** dans les Réglages ou demandez d’en ajouter un.
-La requête est la même depuis chaque ordinateur : elle ne contient ni compte, ni identifiant, ni décompte, et rien sur vous ou votre travail.
+La requête indique la version de la liste déjà reçue, pour qu’une liste inchangée ne soit pas renvoyée.
+Elle ne contient ni compte, ni identifiant, ni décompte, et rien sur vous, votre travail ou ce que vous cherchez.
 GitHub voit l’adresse internet d’où elle vient, comme n’importe quel site web.
 Quand vous ouvrez un élément de la liste ou demandez de l’ajouter, ses fichiers viennent du dépôt public de son auteur sur GitHub.
 

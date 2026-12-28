@@ -33,7 +33,7 @@ A local update, rejoin, restart, removal or home move already under way finishes
   The work mode runs only Infinitary's own code, from the archive the fuses already pin, and joining still needs its person's typed yes.
   On another Mac, the whole app is what the one command gets from the home and keeps in the data folder's `app/` (`docs/devices.md`, "Joining by a command").
 - **Terminal shows only what it says to its person.**
-  The notes its parts leave on the console go to the folder's `work.log`; an error stays on stderr.
+  The notes its parts leave on the console go to the folder's `work.log`; an error goes to both.
 
 ## Where it keeps its data
 
@@ -73,7 +73,7 @@ Until it is made, Infinitary's work is read where it is, in Firstmate 3000's fol
 | `app/` | On another Mac, the copy of Infinitary its command got from the home, which the background starts |
 | `installed.json` | What Infinitary set up outside this folder: the background agent's label and file, and the copy in `app/` (below, "In the background") |
 | `automatic-startup.json` | The last Linux automatic-startup outcome, which an explicit worker reports on reconnect; kept separately so an older app can still read and remove its installed service |
-| `work.log` | Notes about the conversations held here, and every console note, which Terminal never shows |
+| `work.log` | Notes about the conversations held here, and every console note; Terminal shows only errors |
 | `service.log` | What the run the background started says |
 | `logs/` | `claude-renewals.jsonl`, how each Claude sign-in renewal here ended, newest 200, never sent, written by `ClaudeRenewalRecord` (`docs/claude-renew-probe.md`, "The record"); a removal takes it |
 | `display.auth` | On Linux, the key to the work mode's own display (below, "No screen needed"), with `display.auth.<process>.part` beside it where a start ended between writing its key and removing that file; the files command refuses both (`docs/files.md`, "What is refused"), the one-time move leaves both behind, a first mate taking over keeps the key in place and sets the part files aside (`docs/devices.md`, "The work already there") and a removal takes both |
@@ -2094,7 +2094,8 @@ The typecheck fails on a record field about a stay that no row names, and on a f
 | The crewmate's turn under way | **Waits**: its crewmate's current turn ends | **Waits**: its crewmate's current turn ends | **Ends, told**: nothing on a computer out of reach can be waited for; a turn still running there ends when its conversation closes once that computer is back |
 | Running commands and heavy runs | **Waits**: the commands it started finish | **Waits**: the commands it started finish | **Ends, told**: nothing on a computer out of reach can be waited for; what still runs there ends when its conversation closes once that computer is back |
 | Heavy runs waiting in line, and their places | **Crosses**: they leave that computer's line keeping their place, which goes to the destination's line | **Crosses**: they leave this computer's line keeping their place, which goes to the destination's line | **Crosses**: their places go to the destination's line |
-| Registered stops | **Ends, told**: the close of the old copy there runs them; what they could not stop may still run there, with no record a cleanup look finds, since the task's folder there is removed after that close, and the crewmate is told to name it in its report | **Stays behind**: they stay in the task's folder on the first mate's computer and run at the task's close | **Ends, told**: the close of the kept copy runs them once that computer is back |
+| Registered stops | **Ends, told**: the close of the old copy there runs them; what they could not stop may still run there, with no record a cleanup look finds, since the task's folder there is removed after that close, and the crewmate is told to name it in its report | **Stays behind**: they stay in the task's folder on the first mate's computer and run at the task's close, but for those registered in a container, which run in it before the old copy's retire destroys it | **Ends, told**: the close of the kept copy runs them once that computer is back |
+| The container its commands run in | **Made again**: a new one is opened where it lands; the close of the old copy there destroys the old one, and what a command installed outside the task's folders goes with it | **Made again**: a new one is opened where it lands; the old copy's retire on the first mate's computer destroys the old one, and what a command installed outside the task's folders goes with it | **Made again**: a new one is opened where it lands; the close of the kept copy destroys the old one once that computer is back, and what a command installed outside the task's folders goes with it |
 | Jobs the captain asked to keep | **Stays behind**: the captain asked to keep it running; it stays listed under Kept running until the task's own close decides it (docs/leftover-programs.md) | **Stays behind**: the captain asked to keep it running; its keep stays in the task's folder here until the task's own close decides it | **Stays behind**: the captain asked to keep it running; nothing reaches a computer out of reach |
 | Already allowed yeses and policies | **Crosses**: the new conversation's first turn serves the task's current list and policies | **Crosses**: the new conversation's first turn serves the task's current list and policies | **Crosses**: the new conversation's first turn serves the task's current list and policies |
 | Secrets Allow for this task | **Stays behind**: the captain's yes named that computer, so a run where the task lands asks again (docs/secrets.md) | **Stays behind**: the captain's yes named this computer, so a run where the task lands asks again (docs/secrets.md) | **Stays behind**: the captain's yes named that computer, so a run where the task lands asks again (docs/secrets.md) |
@@ -2243,7 +2244,17 @@ The sign-ins a first mate kept on this same computer before it moved away become
   It stays, since Infinitary did not make it.", or the warning "Infinitary stopped using Mac mini's Claude login, but could not sign it out."
   The home's Disconnect of any other account says "Mac mini is signed out of Codex."
 - **Claude work, chosen within this computer's own accounts.**
-  A task placed here binds the account the home's one account rule picks among this computer's own (`docs/quota.md`, "Which account serves"; `AccountSelectors.at`): the Prefer for crew work pin while it has room, then the allowance band, spend priority and headroom of the reading this computer took less what the tasks already running on each account here are expected to spend (`PlacedWorkScores`, read per computer), an account whose allowance is spent passed over, and equal accounts taking turns by when the home last picked each, kept in the home's record across a restart.
+  A task placed here binds the account the home's one account rule picks among this computer's own (`docs/quota.md`,
+  "Which account serves";
+  `AccountSelectors.at`):
+  the Prefer for crew work pin,
+  which gives way at 10% or less left to another account there with more,
+  then the allowance band,
+  spend priority and headroom of the reading this computer took less what the tasks already running on each account here are expected to spend (`PlacedWorkScores`,
+  read per computer),
+  an account whose allowance is spent passed over,
+  and equal accounts taking turns by when the home last picked each,
+  kept in the home's record across a restart.
   This computer's account facts are one shape the home builds its own with too (`AccountFacts`, `ownAccountFacts` in `src/core/computers/accountFacts.ts`): its account rows, its allowance reading with what its sessions said laid over it, and each account's model list; a reading older than 30 minutes reads as unknown on every computer (`readingNow`).
   A model a withheld account here would serve gives the same downgrade words as one at the home, naming this computer (`withheldModelsOf`), and a custom connection this computer no longer lists refuses its task's reopen with the same disconnect words as one removed at the home.
   A conversation reopened here keeps the account it last ran on while that account is on, signed in, still lists the task's model and its Use on still allows the task's project, so a reopened conversation never changes account by itself while it can serve (`reselectForResume`); one that can no longer serve binds the rule's pick instead, and one whose computer has not said its sign-ins since a restart keeps it until it does; a spent allowance moves its tasks only through the home's run-out move below.
@@ -2269,7 +2280,13 @@ The sign-ins a first mate kept on this same computer before it moved away become
   Claude sessions renew themselves here too; an idle rejection asks the client once, and while it stays held again every 30 minutes on this computer's own timer, with no health-tick status poll or renewal wait (`docs/quota.md`, "A rejected sign-in is held").
   The captain's Refresh in Subscriptions asks each computer in reach that lists `computer-account-settings` to read its allowance now (`inf:sign-ins:read-allowance`, a `demand` read here that still never lets macOS ask), then list its sign-ins again (`DeviceSignIns.readAllowance`); an older computer is only listed again.
 - **Keep going on credits, saved here.**
-  A Claude or Codex account here carries its own Keep going on credits switch (`docs/quota.md`, "Keep going on credits"), saved in this computer's own store; the home turns it with the `inf:sign-ins:keep-going` order, sent only to a computer that lists the `computer-keep-going` change (`DeviceSignIns.keepGoing`).
+  A Claude,
+  Codex or OpenCode Go account here carries its own Keep going on credits switch (`docs/quota.md`,
+  "Keep going on credits"),
+  saved in this computer's own store;
+  the home turns it with the `inf:sign-ins:keep-going` order,
+  sent only to a computer that lists the `computer-keep-going` change (`DeviceSignIns.keepGoing`),
+  and for an OpenCode Go account the `opencode-go-credits` change too.
   This computer lays the switch over the allowance it reads (`stampSnapshot`) before it tells the home, so the home's routing sees a spent allowance on credits as it sees its own, and a reading or the switch turned on while credits read `available` ends a spent allowance's cut-off here early.
   A computer without the change shows the item dimmed in its row's menu, with a note to update Infinitary there first.
 - **A saved reset, used here.**
@@ -2606,7 +2623,7 @@ A destination computer on a contract before 8.4 (`INFINITARY_NAMES_SINCE`) takes
 An ordinary handoff names the imported ref to recover from without preloading the new working copy.
 Start again on a dropped change with saved work uses the guarded first step below with that imported ref, after the save reaches the home.
 A task that branches from another (`branch_from`) whose work is kept on the home crosses the same way: its working copy there is made at the branch work goes into, the source's last commit crosses into its private ref, and its brief has the crewmate move its new branch onto that ref once, before anything else and only on a working copy with no edits or commits of its own, stopping to report otherwise (`renderBranchFromCarriedLine`).
-A branch whose name the transfer order does not take, such as `release/1.2`, crosses under a stand-in kept ref made here only for the bundle (`PlacedCopies.sourceRef`).
+Work the transfer order cannot name, such as a branch called `release/1.2` or a commit, crosses under a stand-in kept ref made here only for the bundle (`PlacedCopies.sourceRef`).
 A source whose working copy is on another computer is refused at filing while it is open or running, as on the home; one that has closed there with its work not yet home is filed, and its start waits until `PlacedCopies.retire` has saved that work here, which then runs the ready sweep (`docs/task-record.md`, "A typed result and where a working copy starts").
 The work computer removes these private refs when it retires the destination working copy.
 Missing files and refused transfers fail dispatch rather than handing the crewmate paths or refs it cannot read; a computer that went out of reach meanwhile puts the start back in line (above, "Waiting").

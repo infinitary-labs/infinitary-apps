@@ -9,7 +9,7 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { hostEnv } from "./hostEnv";
 import { execFailure } from "./placed/execFailure";
 import { readLsof } from "./placed/openFiles";
-import { programOutput, startProgram } from "./programThread";
+import { programOutput, programsStarted, startProgram } from "./programThread";
 import { git } from "./workspace/git";
 import { runGitProcess } from "./workspace/gitProcess";
 
@@ -114,6 +114,39 @@ describe("a git or lsof the app runs", () => {
       "could not start (ENOENT)",
       "answered",
     ]);
+  });
+});
+
+// A program that started holds none of the sockets this process has open (`connection/listenPastStarts.ts`).
+describe("the programs handed to the programs' thread", () => {
+  it("have all started once it says so, whether or not they ended", async () => {
+    const marker = scratchDir("infinitary-programs-started-");
+    const runs = Array.from({ length: 8 }, () =>
+      startProgram({
+        file: "/bin/sh",
+        // Its input stays open, so only a stop ends it.
+        args: ["-c", "read go", marker],
+        env: hostEnv(),
+        maxBuffer: 1024,
+      }),
+    );
+    await programsStarted();
+    const listed = spawnSync("pgrep", ["-f", marker], { encoding: "utf8" });
+    for (const run of runs) run.stop();
+    expect(listed.stdout.trim().split("\n")).toHaveLength(runs.length);
+    expect((await Promise.all(runs.map((run) => run.ended))).map((end) => end.stopped)).toEqual(
+      runs.map(() => true),
+    );
+  });
+
+  it("are waited for no longer once the thread ended, and not at all without one", async () => {
+    await programOutput({ file: "true", args: [], env: hostEnv(), maxBuffer: 1024 }, 60_000);
+    const asked = programsStarted();
+    expect(asked).toBeInstanceOf(Promise);
+    const ended = once(thread as Worker, "exit");
+    await thread?.terminate();
+    await Promise.all([asked, ended]);
+    expect(programsStarted()).toBeUndefined();
   });
 });
 

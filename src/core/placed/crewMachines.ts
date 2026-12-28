@@ -133,11 +133,6 @@ export type PlacedHost = {
    */
   toolsNow?(taskId: string): readonly string[] | undefined;
   /**
-   * How the task's conversation names the app's tools, which the home's
-   * answers to its tool calls there speak in (docs/axi-commands.md, "The switch").
-   */
-  appToolWordsOf?(taskId: string): import("../axi/appToolWords").AppToolWordsMode;
-  /**
    * What a bare task command shows of its task (`task-command-facts.md`),
    * read from the record as for a crewmate of this Mac (`CrewToolHooks.appCommandHome`).
    */

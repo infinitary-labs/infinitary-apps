@@ -182,6 +182,9 @@ export const BATCH_WORDS = {
   /** Its crewmate was told, while the change waited in line, to bring it up to date with the branch work goes into. */
   rebuildMain: (reason: string, head: string): Said =>
     said("recordNoteMergeBatchRebuildMain", { reason, head }),
+  /** Its crewmate was told to rebuild it, on any of those versions, while its own checks still ran, before it was in line. */
+  rebuildEarly: (reason: string, head: string): Said =>
+    said("recordNoteMergeBatchRebuildEarly", { reason, head }),
   /** The change ahead that a left-out change clashed with merged with its batch. */
   clashMerged: said("recordNoteMergeBatchClashMerged"),
   /** The change ahead that a left-out change clashed with left its batch. */

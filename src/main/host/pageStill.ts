@@ -16,22 +16,10 @@ import type { ProtocolSend } from "./wheelScroll";
 export const WATCH_QUALITY = 80;
 /** A still's pixels per point. */
 const STILL_SCALE = 2;
-/** How long a resize, an input or a crewmate's picture waits for a still, which takes well under this unless the page is stopped. */
+/** How long a resize, an input or a crewmate's picture waits for a still, and a still for the stream after it: each takes well under this unless the page is stopped. */
 const STILL_WAIT_MS = 1_000;
-
-/** Whether a frame of the page's stream caught the last still being drawn: it is that much larger than the page was. */
-export function stillFrame(
-  state: Pick<ProtocolState, "size" | "stillOf">,
-  frame: { deviceWidth?: number; deviceHeight?: number } | undefined,
-): boolean {
-  const { size, stillOf } = state;
-  if (!stillOf || (frame?.deviceWidth === size.width && frame.deviceHeight === size.height))
-    return false;
-  return (
-    frame?.deviceWidth === stillOf.width * STILL_SCALE &&
-    frame.deviceHeight === stillOf.height * STILL_SCALE
-  );
-}
+/** How long a still keeps the page's stream stopped. Longer than an input waits: a stream started beside a slow still would catch it. */
+const STREAM_HELD_MS = 5_000;
 
 /**
  * Waits until no still runs, but not long: a page stopped on a dialog may
@@ -105,7 +93,8 @@ export async function takeStill(
   after: {
     layOut: () => Promise<unknown>;
     drawn: () => Promise<unknown>;
-    restream: () => Promise<unknown>;
+    /** Asks for the page's stream again and calls `shown` at its first picture, or at once when nobody watches. */
+    restream: (shown?: () => void) => Promise<unknown>;
   },
 ): Promise<string | undefined> {
   // Nothing is awaited when nothing runs, so whatever is asked for next finds this still.
@@ -116,7 +105,16 @@ export async function takeStill(
     done = resolve;
   });
   const size = state.size;
-  state.stillOf = size;
+  // The stream would catch the page drawn at the still's scale, and nothing on
+  // that frame tells: the browser gives it the size the page has once the frame
+  // reaches it, by then often the page's own. A page stopped on a dialog may
+  // never finish its still, so its watchers get the stream back in time.
+  state.streamHeld = true;
+  const release = setTimeout(() => {
+    state.streamHeld = false;
+    void after.restream().catch(() => undefined);
+  }, STREAM_HELD_MS);
+  if (state.watcher) await send("Page.stopScreencast").catch(() => undefined);
   try {
     const { cssVisualViewport: view } = await send<{
       cssVisualViewport: { pageX: number; pageY: number };
@@ -144,8 +142,19 @@ export async function takeStill(
     await after.drawn();
     state.still = undefined;
     done();
-    // What the page drew as the still began may have reached the stream at the
-    // still's size alone, and a page that rests again draws no other frame.
-    await after.restream().catch(() => undefined);
+    clearTimeout(release);
+    state.streamHeld = false;
+    // What the page drew meanwhile reached no stream, and a page that rests
+    // again draws no other frame. The still is answered only after the stream's
+    // next picture, so whoever pairs the two sees a page that changed around
+    // it, such as one just loaded.
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, STILL_WAIT_MS);
+      const shown = (): void => {
+        clearTimeout(timer);
+        resolve();
+      };
+      void after.restream(shown).catch(shown);
+    });
   }
 }

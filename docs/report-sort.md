@@ -442,10 +442,40 @@ While a Claude crewmate waits for a wake the app times, the host sends it one qu
   since the gate sweep may bring that wake a minute late,
   past the hour.
   A wait on an event the app does not time gets no look.
+- A reviewer that waits for its builder gets one too (#2533),
+  since the app itself brings the builder's answer back to it (`docs/review-handoffs.md`).
+  `Reviews.builderWait` is the one owner of that wait:
+  the reviewer's newest verdict is findings or blocked,
+  or it passed the code and the live proof is still owed at that version.
+  There is no look before a first verdict,
+  while a card of either task is up,
+  for a finding only the captain settles,
+  once the merge is approved,
+  or while either task is stopped, in the backlog or closing.
+  A stop of a running turn is read off the task's timeline and counts until the task's next model request.
+  The looks end once the builder hands its work back:
+  the reviewer's assignment moved past what its verdict read,
+  the answer at the same version was returned,
+  or the return waits for the builder's computer.
+  The words name the builder and what it owes.
+  A review keeps no other wait,
+  and its builder gets no look for a review that runs.
 - A look is due on the 60-second tick (`CrewWatch.sendQuietLooks`) from 50 to under 58 minutes after the conversation's last request began, when Claude served that request and the conversation's newest cache write was the one-hour lifetime (`quietLookDue`).
   The usage ledger keeps both per row, `cache_lifetime` from the provider's own split of its cache writes and `request_started_at` from when the home heard the request begin (`docs/claude-client.md`, "The prompt cache's lifetime"), so a task on a computer that runs work is decided at the home from the rows its events record there.
   A decision question asked about the task, such as an action review or Check existing tasks reading its tags, is booked under the task's id too, and can land after the conversation's last request; its row names the question (`question`), so the look reads past it to the conversation's own rows (`UsageStore.cacheReadings`).
-- No look goes after a five-minute write, on any other seat, or while a turn or continuation runs, a steer is parked, a row waits on its lane, or the task is not work, sits in the backlog, bypasses supervision, its lane is held (`CrewFacts.laneHeld`: a cost limit, an account, a move, an update or a computer out of reach), or its approved builder rests (`CrewFacts.laneRest`).
+- No look goes after a five-minute write,
+  on any other seat,
+  or while a turn or continuation runs,
+  a steer is parked,
+  a row waits on its lane,
+  or the task is not work,
+  sits in the backlog,
+  its lane is held (`CrewFacts.laneHeld`:
+  a cost limit,
+  an account,
+  a move,
+  an update or a computer out of reach),
+  or its approved builder rests (`CrewFacts.laneRest`).
 - Looks rest after four in a row with no other turn among them (`LOOKS_IN_A_ROW`), or after a look whose first request read under half its input from the cache or wrote the five-minute lifetime, until a turn of another kind; each ledger row of a look names its lane row (`quiet_look`), so a restart counts the same run.
 - The look goes once per request it keeps (`quietLookOnce`) as the supervisor's steer, which records no `steered` event (`CrewSteer.recordSteer`): nothing shows on the task's timeline and the idle ladder never reads it as the first mate acting.
   The look's one-line answer is no Now line either: the kept session tells a look's prompt by the host's own opening words (`QUIET_LOOK_OPENING`), and `CrewActions.said` reads past its answer.
@@ -479,6 +509,15 @@ a relaunch or a restart that waited for a model delivers the same row later.
 A task that was only idle when it moved carries nothing on,
 so its row says nothing.
 The closing words of a turn that leaves the task as it was are no report: nothing reaches the record, the sort, the first mate or the feed, and no check-back is asked.
+A look leaves a review as it was too.
+A quiet turn does not move the reviewer to its builder's newest commit,
+which may be half done,
+unless the look opens a new conversation (`conversation-restart`),
+which has read no assignment.
+A reviewer that answers a look with a plain report settles nothing and wakes nobody,
+while a verdict it types, a `needs_firstmate` it declares or a high follow-up it files counts as in any turn.
+The builder's idle ladder reads a reviewer in a quiet turn as idle (`IdleLadder.reviewOpen`),
+so a look never holds back the builder's own nudge.
 A look its provider failed,
 or that an update or a stop cut,
 is dropped rather than sent again past the hour,
@@ -491,13 +530,16 @@ A report in a look, or a row its turn read that moves the task, makes it an ordi
 `quietLook.test.ts` holds the due rule over every combination of its facts;
 `quietLook.crew.test.ts` holds the turn under a real supervisor,
 a work computer's included;
+`quietLook.reviewer.test.ts` holds a reviewer's looks under a real supervisor and real git;
+`quietLook.reviewer.bounded.test.ts` holds when one is due over every state of a reviewer and its builder;
 `quietTurn.crew.test.ts` holds it in a new conversation;
 `quietTurn.bounded.test.ts` checks that no wait ends over every order of up to four rows,
 every wait and every way a turn ends;
 `crewActions.test.ts` holds the Now line;
 `claudeTimedWait.live.test.ts` holds,
 on this machine's own login,
-that the wake after a look reads its conversation from the cache.
+that the wake after a look reads its conversation from the cache,
+and the same for a reviewer and its builder's handoff.
 
 ## The priority notice
 

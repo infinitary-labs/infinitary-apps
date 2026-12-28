@@ -1,6 +1,5 @@
 import type { FmEvent } from "@shared/events";
 import type { AntigravityHome } from "../antigravity/antigravityHome";
-import { appToolCommandsOn } from "../axi/appToolSwitch";
 import type { Batches } from "../batches/batches";
 import { afterDueTimers } from "../bootRecovery";
 import type { CoreServices } from "../coreServices";
@@ -42,6 +41,7 @@ import type { SettingsStore } from "../storage/settingsStore";
 import type { UsageStore } from "../storage/usageStore";
 import type { KeptJobs } from "../tasks/keptJobs";
 import type { TaskService } from "../tasks/taskService";
+import type { InstalledUpdateChecker } from "../update/updateChecker";
 import type { ProjectChanges } from "../workspace/projectChanges";
 import type { ProjectSetups } from "../workspace/projectSetups";
 import type { RepoRegistry } from "../workspace/repoRegistry";
@@ -68,9 +68,11 @@ import type { Ticker } from "./ticker";
  */
 export function startHomeFirstmate({
   step,
+  onDisk,
   corrections,
   decisions,
   workDevices,
+  updates,
   computers,
   ownKeyAt,
   homeComputerName,
@@ -129,6 +131,8 @@ export function startHomeFirstmate({
   corrections: Pick<ReturnType<typeof startCorrections>, "cases">;
   decisions: Pick<DecisionModels, "active" | "allowsUse">;
   workDevices: Pick<WorkDevices, "runningVersions">;
+  /** This computer's update checker, for its channel and the version offered on it. */
+  updates: Pick<InstalledUpdateChecker, "known">;
   /** Your devices' computers, for the versions each one runs. */
   computers: Pick<Computers, "list">;
   /** Whether Infinitary let its own key in at an address, which no task's SSH can use. */
@@ -169,7 +173,7 @@ export function startHomeFirstmate({
   localSeat: FirstmateAgentOptions["localOrchestrator"];
   routing: Pick<HomeRouting, "availableModels" | "capabilityFor">;
   slots: Pick<ModelSlots, "listedOf" | "slotsOf" | "nameOf" | "view" | "routable">;
-  homeQuota: Pick<HomeQuota, "contextLine" | "contextState">;
+  homeQuota: Pick<HomeQuota, "contextLine" | "contextState" | "recheckCredits">;
   repos: RepoRegistry;
   supervisor: CrewSupervisor;
   tasks: TaskService;
@@ -197,9 +201,11 @@ export function startHomeFirstmate({
   settingPress: Pick<SettingPressCards, "attachFirstmate" | "propose">;
   /** The freeze recorder's step runner (docs/freeze-recorder.md, "Work outside the pass"). */
   step: StepRunner;
+  onDisk: () => Promise<void>;
 }): FirstmateAgent {
   const firstmate = new FirstmateAgent({
     step,
+    onDisk,
     ownTurn: runOnOwnTurn,
     captainThinking: readFirstmateEffort(paths.userData),
     correctionCase: (request) => corrections.cases.handle(request),
@@ -209,6 +215,7 @@ export function startHomeFirstmate({
           name: homeComputerName(),
           ownName: sourceLocation.computer,
           version: host.app.version,
+          update: updates.known(),
         },
         devices: computers.list(),
         running: workDevices.runningVersions(),
@@ -219,8 +226,6 @@ export function startHomeFirstmate({
     ...(host.mediaProbe ? { mediaProbe: host.mediaProbe } : {}),
     ...(host.typefaceProbe ? { typefaceProbe: host.typefaceProbe } : {}),
     platform: host.app.platform,
-    appToolCommands: (backend) =>
-      appToolCommandsOn("firstmate", backend, { version: host.app.version, env: process.env }),
     ...(host.installedKeys ? { installedKeys: host.installedKeys } : {}),
     inbox,
     now: ticker.now,
@@ -245,7 +250,10 @@ export function startHomeFirstmate({
       ),
     modelRuntime: auth.modelRuntime,
     flagship,
-    recheckAllowance: () => antigravity.press().then(() => quota.refresh("demand")),
+    recheckAllowance: () => {
+      homeQuota.recheckCredits();
+      return antigravity.press().then(() => quota.refresh("demand"));
+    },
     // A run-out card's button names a computer's account by its key (`accountKey`).
     keepGoingOnCredits: (arg) => {
       const there = vault.get(arg) ? undefined : parseAccountKey(arg);

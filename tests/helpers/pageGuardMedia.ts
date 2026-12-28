@@ -89,14 +89,21 @@ async function guardedMediaSite(context: BrowserCommandContext, body: string) {
     const key = randomUUID();
     let allow = false;
     let asked: string[] = [];
+    let withRelease = false;
+    let waiting = "";
     session.on("Runtime.bindingCalled", (event) => {
       if (event.name !== binding) return;
       const [said, n, asking] = event.payload.split(" ");
       if (said !== "ask") return;
       asked.push(asking ?? "");
+      const expression = answerScript(answer, key, Number(n), allow);
+      if (withRelease) {
+        waiting += expression;
+        return;
+      }
       void session
         .send("Runtime.evaluate", {
-          expression: answerScript(answer, key, Number(n), allow),
+          expression,
           contextId: event.executionContextId,
         })
         .catch(() => undefined);
@@ -111,17 +118,25 @@ async function guardedMediaSite(context: BrowserCommandContext, body: string) {
     });
     return {
       page,
-      answers: (yes: boolean): void => {
+      /**
+       * With `atRelease`, each answer waits for the release and runs in one
+       * script with it: a page is handed a device only once a script ends, so
+       * the devices a yes lets open are still opening as the release arrives.
+       */
+      answers: (yes: boolean, atRelease = false): void => {
         allow = yes;
+        withRelease = atRelease;
+        waiting = "";
         asked = [];
       },
       asked: (): string[] => [...asked],
       /** Return control, in every document of the page, as the host releases one (`holdPage`). */
       release: async (): Promise<void> => {
         const { identifier } = await session.send("Page.addScriptToEvaluateOnNewDocument", {
-          source: holdScript(answer, key, false),
+          source: waiting + holdScript(answer, key, false),
           runImmediately: true,
         });
+        waiting = "";
         await session.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
       },
       close: () => browser.close(),
@@ -150,7 +165,7 @@ export async function pageGuardCaptures(
     const readings: GuardCaptureReading[] = [];
     for (const each of cases) {
       await page.goto(`${SITE_ORIGIN}/`);
-      site.answers(true);
+      site.answers(true, each.release === "while opening");
       const opening = page.evaluate(
         (chosen) => (globalThis as unknown as CapturePage).openCase(chosen),
         each,
@@ -176,7 +191,7 @@ type CapturePage = {
   states: () => GuardCaptureStates;
 };
 
-/** The host answers an ask as it hears it, so one heard has its devices opening. */
+/** An answer that waits for the release is ready only once its ask was heard. */
 async function expectAsked(asked: () => string[]): Promise<void> {
   const until = Date.now() + 5_000;
   while (asked().length === 0) {

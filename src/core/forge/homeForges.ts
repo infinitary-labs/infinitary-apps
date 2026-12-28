@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import type { FmEvent } from "@shared/events";
 import { forgeOf, GITHUB_COM, kindOfHost } from "@shared/forge";
 import { accountWaitTarget, hostOfSignInKey } from "@shared/forgeAccounts";
@@ -16,6 +17,7 @@ import type { AppPaths } from "../paths";
 import type { TrackingStore } from "../releaseTracking";
 import type { TaskService } from "../tasks/taskService";
 import type { RepoRegistry } from "../workspace/repoRegistry";
+import { FIRST_READS_FILE, FirstReads } from "./firstReads";
 import { type Forge, ForgeAllowanceSpent, ForgeError, type ForgeLocation } from "./forge";
 import { githubCliFor } from "./githubCli";
 import { forgeHealthNoteLine } from "./healthNote";
@@ -164,6 +166,7 @@ export function startHomeForges(options: {
     },
   });
   const watchFacts = new GitHubWatchFacts();
+  const firstReads = new FirstReads(join(paths.forgesDir, FIRST_READS_FILE));
   let onForgeHealth: (change: ForgeHealthChange) => void = () => {};
   let onForgeRenewed: (key: string) => void = () => {};
   let integrationsChanged: () => void = () => {};
@@ -248,6 +251,7 @@ export function startHomeForges(options: {
       new GitHubForge(location, {
         fetch: hostCalls.hearing("github", signIn, apiBaseUrl, githubReads),
         watchFacts,
+        firstReads,
         ...through(location, forgeHost),
         apiBaseUrl,
       }),

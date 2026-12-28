@@ -16,6 +16,7 @@ import { claudeReportingDeps } from "../claude/claudeCostPolicy";
 import { claudePersonSetupDeps } from "../claude/claudeNetwork";
 import { defaultClaudeConfigDir } from "../claude/claudeQuota";
 import { createClaudeSessionFactory } from "../claude/session";
+import { computerEnvironments } from "../environments/computerEnvironments";
 import { protectedPlaces } from "../files/fileReach";
 import { ForgeSignInStore } from "../forge";
 import { accountCommitNames } from "../forge/commitAs";
@@ -36,6 +37,7 @@ import { placedLeftovers } from "../tasks/leftoverPrograms";
 import { RESTING_PASS_MS, RestingTaskFiles } from "../tasks/restingTaskFiles";
 import { VideoRequests } from "../video/videoRequests";
 import { sessionCommitName } from "../workspace/commitName";
+import { taskCloneAt } from "../workspace/taskCloneFile";
 import type { ComputerAccounts } from "./accounts";
 import { ComputerBrowsers, type ComputerBrowsersOptions } from "./browsers";
 import { claudeFoldersHere } from "./claudeFolders";
@@ -262,6 +264,8 @@ export type ComputerBrowserParts = Pick<
 export async function startConversations(options: {
   source?: import("../selfSource/resolve").SelfSourceReader;
   dataDir: string;
+  /** The folder the app's own shipped scripts are in; absent, no task here runs in a container. */
+  resourcesDir?: string;
   /** Infinitary's own command folders here, which a protected run may never name. */
   commandFolders?: string[];
   /**
@@ -274,6 +278,8 @@ export async function startConversations(options: {
   /** This computer's own session factories, each failed turn heard (`OrgTelemetry.factories`). */
   watchFactories?: (factories: Partial<SessionFactories>) => Partial<SessionFactories>;
   load?: import("../placed/loadLine").LoadLine;
+  /** Takes a resource reading here, for a task container waiting in that line (`computerEnvironments`). */
+  sample?: () => Promise<unknown>;
   /** Where the crew's shells here are kept (`ShellGroups`), which the yes door refuses. */
   shellGroups?: import("../placed/shellGroups").ShellGroups;
   /** What this computer's finished tasks left, which a cleanup look acts on (docs/leftover-programs.md). */
@@ -377,6 +383,18 @@ export async function startConversations(options: {
     // character; on a separate Mac, at the run's own priority.
     belowUi: options.belowUi,
   });
+  const environments = options.resourcesDir
+    ? computerEnvironments({
+        dataDir: options.dataDir,
+        resourcesDir: options.resourcesDir,
+        folderOf: (task) => tasks.folders(task).root,
+        // A clone is made only for a task that runs in one.
+        runsInside: (task) => taskCloneAt(tasks.folders(task).work) !== null,
+        ...(options.load ? { load: options.load } : {}),
+        ...(options.sample ? { sample: options.sample } : {}),
+        log: (line) => log(`environments: ${line}`),
+      })
+    : undefined;
   // Each task's own browser, here beside its shell (docs/task-browser.md,
   // "On another computer"); with no channel, no crewmate here has one.
   const parts = options.browser;
@@ -393,6 +411,7 @@ export async function startConversations(options: {
           // The home's last disableBuiltInBrowserEngine and browser keys answer, kept for when it is out of reach.
           homeKeyFile: join(options.dataDir, "home-browser-engine.json"),
           ...(options.load ? { load: options.load } : {}),
+          ...(environments ? { environments } : {}),
           // Its crewmate stops its own background job here with its load command's cancel.
           stopJob: (task, jobId) => jobs.stopOwned(task, jobId),
           ...(options.leftBehind ? { leftBehind: options.leftBehind } : {}),
@@ -468,6 +487,12 @@ export async function startConversations(options: {
           const until = accountId ? accounts?.persistentUntil?.(accountId, id) : undefined;
           return until !== undefined && until > Date.now();
         },
+        onServedPaid: (accountId, startedAt) =>
+          void options
+            .signedIn?.()
+            ?.then((accounts) => accounts?.noteServedPaid?.(accountId, startedAt))
+            // What served is a display fact; losing one never fails the request.
+            .catch(() => undefined),
         onServedSpeed: (accountId, id, speed) =>
           void options
             .signedIn?.()
@@ -583,7 +608,11 @@ export async function startConversations(options: {
     claudeConfigDirs: claudeFolders.all,
     // What a closed task left running here stops before its folders go
     // (docs/leftover-programs.md, "On a computer that runs work").
-    leftovers: placedLeftovers(tasks, { pauses: diskPausesAt(options.dataDir) }),
+    ...(environments ? { environments } : {}),
+    leftovers: placedLeftovers(tasks, {
+      pauses: diskPausesAt(options.dataDir),
+      ...(environments ? { environments } : {}),
+    }),
     ...(options.leftBehind ? { closing: options.leftBehind.sweep.bind(options.leftBehind) } : {}),
     log,
   });
@@ -600,6 +629,10 @@ export async function startConversations(options: {
     now: ticker.now,
   });
   void restingTaskFiles.settle();
+  // What a closed task's container left here, once the start's own work is done.
+  void environments
+    ?.sweep((task) => tasks.open().includes(task))
+    .catch((error: unknown) => log(`environments: ${messageOf(error)}`));
   ticker.register("resting-task-files", RESTING_PASS_MS, () => restingTaskFiles.sweep());
   return {
     host: held,
@@ -613,6 +646,7 @@ export async function startConversations(options: {
       // a frozen Claude client's kill rides its ticks.
       browsers?.closeAll();
       jobs.disposeAll();
+      environments?.dispose();
       await closing;
       ticker.stop();
     },

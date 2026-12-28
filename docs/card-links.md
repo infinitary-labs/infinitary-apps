@@ -81,6 +81,7 @@ Every browser then clicks only what holds both ends of the press, or nothing, so
 
 - **On the card.**
   A press let go where its option, chart mark or line button stood acts on that one, once, and the browser's own click for it is dropped (`src/share-page/pressKept.ts`).
+  A finger's click can land on the page instead, where a ballot button came to stand under it; the page drops a tap it never heard go down (`src/share-page/strayTap.ts`).
   A press slid off before it is let go stays a change of mind and votes for nothing.
 - **On the page.**
   What others send is drawn once the press is over, at most five seconds after it began (`src/share-page/pressHold.ts`), so the ballot's rows, the note box and the notes stay under it.

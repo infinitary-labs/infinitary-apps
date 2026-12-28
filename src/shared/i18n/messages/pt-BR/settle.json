@@ -161,6 +161,7 @@
   "settleProblemHostRefused": "o host do projeto não permitiu - peça acesso ao dono do projeto",
   "settleProblemHostUnreached": "não foi possível conectar ao host do projeto - tente de novo",
   "settleProblemLocalConflict": "não foi possível atualizá-la - o trabalho e o seu projeto mudaram o mesmo lugar",
+  "settleProblemLocalMergeFailed": "o git não conseguiu mesclá-la no seu projeto, que ficou como estava - seu imediato tem o motivo do git",
   "settleProblemMissingHere": "falta neste computador algo de que ela precisava",
   "settleProblemNotSigned": "este projeto assina seus commits, e o git não conseguiu assinar a mesclagem. Nada mudou. Desbloqueie ou corrija sua chave de assinatura e mescle de novo.",
   "settleProblemNotSignedIn": "o app não fez login onde o projeto fica - faça login em Ajustes → Projetos ou mantenha o projeto neste computador",

@@ -12,7 +12,7 @@ import { askFirstmate } from "./lastTurn";
 import { type LaunchedApp, launchApp } from "./launch";
 import { MOCK_COMPLETION_TEXT, MOCK_FOLLOWUP_TITLE, SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { promptInput } from "./prompt";
-import { latestContext, providerMessages, requestToolNames } from "./providerRequest";
+import { crewmateToolNames, latestContext, providerMessages } from "./providerRequest";
 import {
   expectRecordBody,
   feedLine,
@@ -300,12 +300,12 @@ test("a crewmate's follow-up is its own task, not a child, and the Firstmate hea
 
     // The tools agree with the brief: the change that filed it could open a
     // pull request, the answer cannot, and both can still read checks.
-    const originTools = requestToolNames(
+    const originTools = crewmateToolNames(
       crewRequests().find(
         (body) => body.includes(FILE_FOLLOWUP_PROMPT_MARKER) && !body.includes(filedAs),
       ) ?? "",
     );
-    const followupTools = requestToolNames(served);
+    const followupTools = crewmateToolNames(served);
     await test.info().attach("crewmate tools", {
       body: JSON.stringify({ origin: originTools, followup: followupTools }, null, 2),
       contentType: "application/json",

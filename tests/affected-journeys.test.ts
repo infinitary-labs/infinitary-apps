@@ -1464,6 +1464,47 @@ describe("complete journey selection", () => {
     },
   );
 
+  // INF-21008 split these owners out of cardService.ts with no test lost: each journey an edit
+  // to the card stack requests stays requested for them.
+  it.each(["cardBroadcast.ts", "cardStageView.ts", "cardThreadLines.ts"])(
+    "requests every journey the card stack requests when its owner %s changes",
+    (owner) => {
+      const pick = (file: string) => [
+        ...requested(
+          select({
+            changed: [`src/core/orchestrator/${file}`],
+            sourceDiff: "",
+            specs: actualSpecs,
+            read: readRepository,
+          }),
+        ).keys(),
+      ];
+      const stack = pick("cardService.ts");
+      expect(stack).toContain("tests/e2e/card-threads.spec.ts");
+      expect(pick(owner)).toEqual(expect.arrayContaining(stack));
+    },
+  );
+
+  // The stage view took these imports out of cardService.ts (INF-21008), which these journeys
+  // import to seed their record.
+  it.each([
+    "src/core/orchestrator/cardProjects.ts",
+    "src/core/orchestrator/sinceSeen.ts",
+    "src/core/tasks/taskOrigin.ts",
+  ])("requests the journeys that seed through the card stack when %s changes", (file) => {
+    const chosen = requested(
+      select({ changed: [file], sourceDiff: "", specs: actualSpecs, read: readRepository }),
+    );
+    expect([...chosen.keys()]).toEqual(
+      expect.arrayContaining([
+        "tests/e2e/plain-history.spec.ts",
+        "tests/e2e/task-time-totals.spec.ts",
+        "tests/e2e/task-timeline-tab.spec.ts",
+        "tests/e2e/timeline-migration.spec.ts",
+      ]),
+    );
+  });
+
   // The Batches panel's journeys were one file, which an edit to the batch record requested
   // whole; its split into three keeps every one of them requested.
   it("requests every Batches panel journey file when the batch record's shape changes", () => {
@@ -1480,6 +1521,25 @@ describe("complete journey selection", () => {
         "tests/e2e/batch-panel.spec.ts",
         "tests/e2e/batch-panel-left-out.spec.ts",
         "tests/e2e/batch-panel-controls.spec.ts",
+      ]),
+    );
+  });
+
+  // The computer sign-in journeys were one file that imported the helper's owners itself; their
+  // split put those imports in a shared fixture and keeps both files requested, one import further.
+  it.each([
+    "src/core/helper/forges.ts",
+    "src/core/pi/accountVault.ts",
+    "src/core/quota/quotaService.ts",
+    "src/core/devices/joinedHome.ts",
+  ])("requests both computer sign-in journey files when %s changes", (changed) => {
+    const chosen = requested(
+      select({ changed: [changed], sourceDiff: "", specs: actualSpecs, read: readRepository }),
+    );
+    expect([...chosen.keys()]).toEqual(
+      expect.arrayContaining([
+        "tests/e2e/device-sign-ins.spec.ts",
+        "tests/e2e/device-custom-api.spec.ts",
       ]),
     );
   });

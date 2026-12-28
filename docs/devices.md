@@ -1456,6 +1456,9 @@ It runs inside the arrive, after the record is placed and before the first mate 
    name,
    switches,
    reach records and copy go from the record.
+   The ledger of words from outside that came with the first mate says what was read on this computer,
+   no longer on the one it left (`docs/task-retention.md`,
+   "Words from outside").
 7. The rest of the work folder goes aside in `moved-away/<move>/work/`,
    deleting nothing,
    keeping the app copy the first mate starts from,
@@ -1607,8 +1610,13 @@ so they stay in a set-aside folder only on a computer where no first mate lives.
 Either of the last two stays as well when it cannot be read.
 A folder with nothing else in it is not listed.
 
-Remove renames what goes into the trash folder of working copies on the same disk and deletes it in the background,
-so the click answers at once and a quit part way leaves the rest to the next start's sweep.
+Remove renames what goes into the trash folder of working copies on the same disk and deletes it below the UI,
+so a quit part way leaves the rest to the next start's sweep.
+Remove answers once the deletes end.
+Something that still cannot be deleted,
+such as a folder another account owns,
+stays in the trash for the next start,
+and the row says which computer could not delete it and why, in the words Remove under Keep a closed task's working files uses.
 The size is what `du` counts, run below the UI, and is read once per run of the app; a folder of hundreds of thousands of files takes about a minute, and the row says it is measuring until then.
 It says up to, because files cloned on APFS share blocks with the copies they were made from, and only what no other copy shares is freed.
 
@@ -1621,6 +1629,9 @@ The work folder of another user of the first mate's computer answers for that us
 The Secrets go along, sealed to the new home's own lock, after one confirmation where the captain presses Move now (below, "Secrets in a move").
 They stay on the old home, sealed by its own keychain, when the destination cannot keep a lock, the old home's Secrets are not open or the initiating computer cannot approve; the Ready list says so, and the captain adds them again on the new one.
 The new home uses that computer's own sign-ins, the ones its work service held among them (above, "The work already there"): subscriptions, hosts where projects live and integrations are never copied.
+The sign-in in an Antigravity crewmate's own folder belongs to its computer in the same way (`signInStays`, `src/core/homeMove/record.ts`):
+a move, a full copy and a copy that follows all leave it out, by its place and name whatever kind of file stands there, and the arrive places none a list names.
+The task's conversations beside it cross, and its next run uses the new home's own sign-in (`docs/antigravity-client.md`, "One account on agy's own sign-in").
 The Ready list names only the subscriptions and hosts where projects live that computer does not hold itself, as it last said of its sign-ins (`signInsThere`).
 The move's list of files names each subscription and host where projects live the old home was signed in to, and the new home keeps them in `sign-in-again.json` (`src/core/homeMove/signInAgain.ts`).
 It raises a card for each one not signed in there, once, and takes it down when the captain signs in; the file goes once none is left.
@@ -2495,6 +2506,9 @@ A Linux home looks at its own firewall (`firewallKeepsOut`, `src/core/devices/fi
 - **ufw** (Ubuntu, and Omarchy's own): on while its settings file, `/etc/ufw/ufw.conf`, says `ENABLED=yes`.
   Its rules are an administrator's to read, so while it is on the port may be closed.
 - **firewalld** (Fedora): running while its service is active, unless `firewall-cmd --query-port` answers that the port is open, or, where it will not answer this user, its default zone is Fedora Workstation's own, which lets every port from 1025 in.
+  Under firewalld's server policy, which Ubuntu ships, each query raises the desktop's password prompt,
+  so the home asks polkit first, with `pkcheck`, which raises none, and queries only where this user may read the ports.
+  Where they may not, the warning stays after the port is opened.
 - **NixOS's own firewall** (on a computer that has `/etc/NIXOS`): its rules are Nix store files any user may read, named by its unit's `ExecStart` (`systemctl cat`, or the unit file in `/etc/systemd/system`).
   With the iptables backend, while the `firewall` service is active, the port may be closed unless its start script has an `ip46tables -A nixos-fw -p tcp --dport` line for the port or a range holding it, with no interface; a start script it cannot read keeps the warning.
   With the nftables backend, while the `nftables` service is active, the port may be closed unless the rules file holding `table inet nixos-fw` has a `tcp dport { ... } accept` set taking it, with no interface; an `nftables` service with no such table is no warning.
@@ -2502,12 +2516,40 @@ A Linux home looks at its own firewall (`firewallKeepsOut`, `src/core/devices/fi
 
 Anything else is no warning: a firewall it cannot tell of is never said to keep devices out.
 Pairing looks again at most once every ten seconds - each time Settings -> Devices reads where devices find this computer, and with each new link - and pushes what it found when it changed (`PairingAddresses.checkFirewall`).
+
+A browser on another device dials the browser door's port instead (`docs/browser-door.md`), which a firewall that lets the connection's in may still keep out.
+So a Linux home looks at that port the same way (`ownBrowserFirewallLook`) and says what it found beside the first as `browserFirewall`,
+but only while the door serves the Tailscale app's name (`HomeBrowserDoor.portElsewhere`).
+A door that serves this computer alone is reached over loopback, which no firewall stops, so nobody is asked to open a port nothing dials.
+One that serves only the built-in Tailscale device's name takes its connections from that device, which come to no port of this computer's (`docs/browser-door.md`, "At the built-in Tailscale device").
+Pairing follows the door (`offerBrowserDoor`) and looks again at once when browsers on other devices start or stop dialing its port, whatever the ten seconds say;
+a change during a look is looked at once that look ends.
+Once every look has ended, what the home says of the door's port is what it found with the door as it now is.
+
+Browsers on other devices dial that port at the computer's Tailscale addresses alone.
+Tailscale's own packet rules, on by default on Linux, take that traffic in at the head of the kernel's `INPUT` chain,
+which ufw's rules and NixOS's iptables rules come last in,
+so while Tailscale's are on neither firewall is asked about it.
+Under those two the home names the door's port only where Tailscale's own setting says its rules are off (`tailscale set --netfilter-mode=off`),
+and says nothing of browsers where it cannot read the setting (`tailscaleRulesOff`, `src/core/browsers/tailscaleApp.ts`: `NetfilterMode` 0 in `tailscale debug prefs`, which any user may read).
+Tailscale's third mode, `nodivert`, leaves its rules for the person to put in the chain, so it is not off.
+The rules of firewalld, and NixOS's nftables rules, sit in tables of their own, which judge the traffic whatever Tailscale's took in, so the setting changes nothing there.
+A Windows home does not look at the browser door's port, so it does not follow the door: its one line opens the connection's port alone.
+
 Settings -> Devices then says, in `--warn`, "The firewall on this computer may keep your other computers out." and "To let them in, run this once in a terminal:" over `sudo ufw allow 47623/tcp`, or `sudo firewall-cmd --permanent --add-port=47623/tcp && sudo firewall-cmd --reload`; for NixOS, "To let them in, add this to your NixOS configuration and rebuild it:" over `networking.firewall.allowedTCPPorts = [ 47623 ];` (`firewallWords`, `src/shared/homeAddresses.ts`; design skill `components/devices/DevicesTab`, "A home's firewall").
+Where the browser door's port may be closed too,
+the first line is "The firewall on this computer may keep out your other computers,
+and browsers on your other devices." and the one way names both ports,
+such as `sudo ufw allow 47623,47624/tcp`;
+where it alone may be,
+"The firewall on this computer may keep out browsers on your other devices." over the way for 47624 (`browserFirewallWords`).
 A Windows home reads Windows Defender Firewall's policy through `HNetCfg.FwPolicy2`, which any user may read, with Windows' own PowerShell (`windowsFirewallKeepsOut`): each network profile in use now, and each enabled incoming TCP rule that names this app's program or none (`windowsFirewallSchema`, with the port, the program, the profiles that keep devices out, and whether a rule blocks this app or the profile blocks every incoming connection).
 A profile keeps devices out while it is on and blocks every incoming connection, while a rule blocks this app or the port, or while no rule allows them and it blocks what no rule allows, as it does unless someone changed it.
 Windows asks its person when this app first listens and writes a rule from their answer, so the warning names the profiles the answer left closed.
 Settings -> Devices then says "To let them in, run this once in PowerShell as an administrator:" over one line that lets the profile's rules apply where it blocked every incoming connection, removes the rule that blocks this app where one does, and adds one that allows this app's program at the port on those profiles (`windowsFirewallWay`, `src/shared/homeAddresses.ts`).
 It stands in the open link or command panel while one for another computer is open, and otherwise under the ways box; the command for another user on this computer never takes it, since that user dials loopback.
+What it says of browsers stands in the panel of Control from a web browser while its link at the Tailscale app's name is open, and otherwise under the ways box, so the tab names each port once.
+A link at the built-in device's name carries no such line, since it names no port here.
 A server with no window says it from `<app> link`: under a link it prints the same two lines and the way, read the same way on Linux and Windows (`docs/run.md`, "A link by command").
 A Mac never looks: macOS asks its person before its firewall keeps Infinitary out.
 The new field keeps older windows reading the addresses: one that knows only `firewall` shows no warning for a Windows home.
@@ -3089,6 +3131,25 @@ The connection's `runningVersions` snapshot includes views and computers on inco
 `WorkDevices.runningVersions` forwards that live snapshot without saving an installation claim or using an available update as the running version.
 A disconnected device, or an older client that did not say its app version, has a null version; its contract number is not an app version.
 Distinct live roles or versions on one device keep separate rows rather than picking one as the computer's only running app.
+
+The home's own line also carries `channel`, the update channel its copy follows, and `offered`, the newer version its update checker last found on that channel.
+Both come from `known()` on the home's update checker (`InstalledUpdateChecker`,
+`src/core/update/updateChecker.ts`),
+which reads only what the checker already holds,
+so building a context never asks the release source.
+`offered` is absent when nothing is newer and also before the checker has an answer, such as just after a start or a channel change, so its absence never says the copy is up to date.
+On a Mac whose first mate a command started, the window beside it makes its own checks, so the home keeps the window's last answer for `known()` (`followWindowUpdates`,
+`src/core/update/homeUpdateWiring.ts`).
+It asks the window as it opens, each hour and within a minute of a channel changed there, never while building a context.
+An answer about another channel than the one now followed is not named.
+A copy run from source follows a branch and carries neither.
+`own_build_note` (`OWN_BUILD_NOTE`,
+`src/core/orchestrator/contextComputerRules.ts`) goes with the versions:
+it tells the first mate to answer an ask for something its build does not offer,
+or one naming an Infinitary page,
+release or version,
+from that line,
+naming those facts in its first reply even when a crewmate checks the rest.
 
 ## Built-in Tailscale
 

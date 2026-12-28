@@ -11,6 +11,7 @@ import type { OffPanel, PanelRemoveAnswer } from "@shared/personal/panelRemoval"
 import type { ComputerDirected } from "@shared/placement";
 import type { ProviderView } from "@shared/providers";
 import type { QuotaSnapshotView } from "@shared/quota";
+import type { RuntimeFact } from "@shared/runsIn";
 import type { SavedResetResult } from "@shared/savedResets";
 import type { UnaskedStop } from "@shared/unaskedStop";
 import type {
@@ -125,7 +126,7 @@ import type { TaskProtocol } from "./tasks/taskProtocol";
 import type { TaskService } from "./tasks/taskService";
 import type { TaskTimeline } from "./tasks/taskTimeline";
 import type { HomeAdminSteps } from "./terminalStep/homeAdminSteps";
-import type { UpdateChecker } from "./update/updateChecker";
+import type { HomeUpdateChecker } from "./update/homeUpdateChecker";
 import type { HomeVideos } from "./video/homeVideos";
 import type { ProjectChanges } from "./workspace/projectChanges";
 import type { ProjectContributions } from "./workspace/projectContributions";
@@ -164,6 +165,8 @@ export type CoreServices = {
    * through the stores that own it.
    */
   recordDatabase: AppDatabase;
+  /** Resolves once everything the app saved before it is asked is on the disk (`OnDisk`). */
+  onDisk: () => Promise<void>;
   /** A card's files for the captain, read a piece at a time for a window's Save (docs/card-authoring.md). */
   cardFiles: CardFileReads;
   /** Each open card's unsent draft, which every window follows (docs/card-authoring.md, "Unsent picks follow you"). */
@@ -412,6 +415,8 @@ export type CoreServices = {
   stopCrewWatch: () => void;
   /** What a window shows and does about the questions macOS asks on each Mac (docs/macos-privacy.md). */
   macQuestions: MacQuestions;
+  /** How the container apps of the home (null) or a computer that runs work are now (docs/worker-environments.md). */
+  containerApps: (deviceId: string | null) => Promise<RuntimeFact[] | null>;
   /** The freeze recorder (docs/freeze-recorder.md); null outside an alpha build. Stopped at dispose. */
   freezeRecorder: FreezeRecorder | null;
   /**
@@ -573,6 +578,6 @@ export type CoreServices = {
   activity: ActivityStore;
   /** Knowledge (docs/knowledge.md); present in every home, absent only in a helper or test. */
   knowledge?: KnowledgeService;
-  updateChecker: UpdateChecker;
+  updateChecker: HomeUpdateChecker;
   adminSteps: HomeAdminSteps;
 };

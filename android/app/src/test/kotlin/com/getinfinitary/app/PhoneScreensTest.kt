@@ -222,6 +222,30 @@ class PhoneScreensTest : PhoneScreenFixture() {
     }
 
     /**
+     * docs/android.md: pressing a row brings its waiting card forward on Home, otherwise the task's record opens. The
+     * desktop refuses to show a card inside its answer (`show-card` in src/core/orchestrator/hostOps.ts), in these words.
+     */
+    @Test fun aRowWhoseCardTheComputerRefusesToShowOpensItsRecord() {
+        val task = StandInComputer.recorded("PhoneRowMoves.generated.json")["readings"].list
+            .single { it["name"].text == "a required step ready" }["row"]!!
+        val board = reading("several projects")["board"]!!
+        val computer = StandInComputer(mapOf(
+            PhoneRequest.`board`.raw to JsonObject(board.jsonObject + ("tasks" to JsonArray(board["tasks"].list + task))), PhoneRequest.`detail`.raw to task,
+        ))
+        inReach(computer)
+        compose.onNodeWithTag("tab-tasks").performClick()
+        compose.onNodeWithTag("tasks-list").performScrollToNode(hasTestTag("task-${task["id"].text}"))
+        compose.onNodeWithTag("task-${task["id"].text}").performClick()
+        until { asked(computer, PhoneRequest.`run`).isNotEmpty() }
+        val shown = asked(computer, PhoneRequest.`run`).single()
+        assertEquals(listOf(task["id"].text, "show-card"), shown["args"].list.map { it.text })
+        computer.frame("t" to "result", "id" to shown["id"].whole, "ok" to true,
+            "value" to mapOf("ok" to false, "text" to "This action cannot be shown until its prerequisites finish."))
+        until { computer.answer(only = PhoneRequest.`detail`.raw); showing("task-record") }
+        compose.onNodeWithTag("task-record-title").assertTextEquals(task["title"].text!!)
+    }
+
+    /**
      * INF-15150: Tasks, the way back from a record to the list, starts with an arrow pointing toward the side it goes back
      * to, as an arrow that means back does in a right-to-left language (docs/i18n.md): left in English, and in Arabic right.
      */

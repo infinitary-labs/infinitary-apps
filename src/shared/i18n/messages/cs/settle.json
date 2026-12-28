@@ -168,6 +168,7 @@
   "settleProblemHostRefused": "hostitel projektu to nepovolil – požádejte vlastníka projektu o přístup",
   "settleProblemHostUnreached": "hostitel projektu není dostupný – zkuste to znovu",
   "settleProblemLocalConflict": "nepodařilo se ji aktualizovat – práce i váš projekt změnily stejné místo",
+  "settleProblemLocalMergeFailed": "git ji nemohl sloučit do vašeho projektu, který zůstal beze změny – váš první důstojník zná důvod od gitu",
   "settleProblemMissingHere": "na tomto počítači chybí něco, co potřebuje",
   "settleProblemNotSigned": "tento projekt podepisuje své commity a git sloučení nedokázal podepsat. Nic se nezměnilo. Odemkněte nebo opravte svůj podpisový klíč a slučte znovu.",
   "settleProblemNotSignedIn": "aplikace není přihlášená tam, kde je projekt uložený – přihlaste se v Nastavení → Projekty, nebo projekt ponechte na tomto počítači",

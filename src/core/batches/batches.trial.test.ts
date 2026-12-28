@@ -65,6 +65,9 @@ const OTHER_FIX: BatchChange = {
 const FIX_AGAIN: BatchChange = { ...FIX, head: "b8e1f04a7c2d9e5b3f6a0c8d1e4b7a2f5c9d0e3b" };
 const HOURS_3 = 3 * 60 * 60 * 1000;
 
+/** Lets every turn and read already able to go on reach its next wait. */
+const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
+
 /**
  * Two approved changes held on a failed check, a third waiting in line, and a fix
  * declared and built on the held version, its story not confirmed yet.
@@ -130,6 +133,37 @@ describe("a held batch's early run with its declared fix", () => {
     // The same story confirmed again starts nothing new.
     await confirm(home, FIX);
     expect(home.heard.pushes).toHaveLength(pushes + 1);
+  });
+
+  // INF-19761: a write goes through "while a batch pass runs long", and the run's own turn, asked
+  // beside the passes, combines for as long.
+  it("lets an approval in at once while the run combines, and starts that run once", async () => {
+    const { home, held } = await heldWithFix();
+    const pushes = home.heard.pushes.length;
+    const combines = home.heard.combinedOn.length;
+    const letGo = home.slowRead("combine");
+    const { taskId, branch, head, title, body } = FIX;
+    await home.batches.revise(REPO, { taskId, branch, head, title, body });
+    await settle();
+    expect(home.heard.combinedOn).toHaveLength(combines + 1);
+
+    const axis = { ...LEGEND, taskId: "t-axis", branch: "fm/task-axis", head: id("axis") };
+    let approved = false;
+    void home.approve(axis).then(() => {
+      approved = true;
+    });
+    await settle();
+    expect(approved).toBe(true);
+
+    letGo();
+    await home.pass();
+    const trial = repairTrialOf(home.record());
+    expect(trial).toMatchObject({ task: FIX.taskId, version: FIX.head });
+    expect(home.heard.combinedOn).toHaveLength(combines + 1);
+    expect(home.heard.pushes.slice(pushes)).toEqual([
+      { branch: held.branch, head: trial?.head, expected: held.head },
+    ]);
+    expect(home.record().line.map((change) => change.taskId)).toEqual(["t-legend", "t-axis"]);
   });
 
   // Outside issue #355, INF-10303's plan spec 1: the early run reads an empty reading by the
@@ -561,6 +595,42 @@ describe("a held batch's early run with its declared fix", () => {
     },
   );
 
+  // Intent: the captain's approved plan for the outside request #1080 (INF-19800): a new title
+  // alone writes no new commit, so the early run stands, and the newest titles are the ones its
+  // pull request shows and its batch merges with.
+  it("keeps the run through new titles of a held member and of the fix, and merges its commit under them", async () => {
+    const { home, held } = await heldWithFix();
+    await confirm(home, FIX);
+    const run = repairTrialOf(home.record())?.head;
+    const pushes = home.heard.pushes.length;
+    const exportNow = { title: "Export reports as CSV", squashSubject: EXPORT.title };
+    const fixNow = { title: "Read exported dates correctly", squashSubject: FIX.title };
+
+    const { at: _exported, ...exporting } = EXPORT;
+    const { at: _fixed, ...fixing } = FIX;
+    expect(await home.batches.revise(REPO, { ...exporting, ...exportNow })).toEqual({});
+    expect(await home.batches.revise(REPO, { ...fixing, ...fixNow })).toEqual({});
+    await home.pass();
+
+    expect(repairTrialOf(home.record())?.head).toBe(run);
+    expect(home.open()).toMatchObject({ head: held.head, hold: { head: held.head } });
+    const body = home.host.pulls.get(31)?.body;
+    expect(body).toContain(`- ${PARSER.title}\n- ${exportNow.title}\n- ${fixNow.title}`);
+    expect(body).toContain(BATCH_DESCRIPTION_WORDS.trial(fixNow.title));
+
+    home.host.report([passed("build"), passed("unit-tests")]);
+    await home.approve({ ...FIX, ...fixNow });
+    await home.pass();
+
+    expect(home.open().head).toBe(run);
+    expect(home.open().members.map((member) => member.title)).toEqual([
+      PARSER.title,
+      exportNow.title,
+      fixNow.title,
+    ]);
+    expect(home.heard.pushes).toHaveLength(pushes);
+  });
+
   // Intent: a bug being fixed: a send-back beside the fix during its early run dropped the run
   // and pushed the held version back on the branch, so the batch ran checks it had already
   // failed. The fix's story stays confirmed, so the batch owes it a run without the change sent
@@ -675,6 +745,8 @@ describe("a held batch's early run with its declared fix", () => {
     ).toBeUndefined();
 
     expect(await home.confirm(FIX)).toEqual({});
+    // The confirmation answers while the send-back's pass still reads, so before its run starts.
+    await home.pass();
     const run = repairTrialOf(home.record());
     expect(run).toMatchObject({ task: FIX.taskId, version: FIX.head });
     const pushes = home.heard.pushes.length;

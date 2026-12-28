@@ -154,6 +154,7 @@
   "settleProblemHostRefused": "der Host des Projekts hat es nicht erlaubt – bitte den Eigentümer des Projekts um Zugriff",
   "settleProblemHostUnreached": "der Host des Projekts war nicht erreichbar – versuche es erneut",
   "settleProblemLocalConflict": "sie konnte nicht auf den neuesten Stand gebracht werden – die Arbeit und dein Projekt haben dieselbe Stelle geändert",
+  "settleProblemLocalMergeFailed": "git konnte sie nicht in dein Projekt zusammenführen, das unverändert blieb – dein erster Offizier kennt den Grund von git",
   "settleProblemMissingHere": "auf diesem Computer fehlt etwas, das dafür nötig ist",
   "settleProblemNotSigned": "dieses Projekt signiert seine Commits, und Git konnte die Zusammenführung nicht signieren. Es wurde nichts geändert. Entsperre oder repariere deinen Signaturschlüssel und führe dann erneut zusammen.",
   "settleProblemNotSignedIn": "die App ist dort, wo das Projekt liegt, nicht angemeldet – melde sie unter Einstellungen → Projekte an oder behalte das Projekt auf diesem Computer",

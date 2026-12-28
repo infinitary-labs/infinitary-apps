@@ -54,7 +54,7 @@ Vision and interaction: `.claude/skills/infinitary-design/readme.md`.
 7. This project merges in batches: a change is a task's pushed branch with no pull request of its own (`docs/testing.md`, "The swept batch").
 8. Commit subjects are `type(scope): summary` (`CONTRIBUTING.md`). Final reports carry Intent, What changed, Verified, Risk, Not done (`docs/delivery-rigor.md`).
 9. Label each piece on plans, merge cards and reports: repo rule (our repositories only) or app change (all users).
-   Lead reports, plans and merge cards for outside issues or pull requests with the outside request (`docs/outside-intake.md`, "The outside request first").
+   For outside issues or pull requests, lead those with the outside request; a fix's squash message carries `Outside-issue: #N` (`docs/outside-intake.md`, "The outside request first").
 
 ## Where the ground truth lives
 

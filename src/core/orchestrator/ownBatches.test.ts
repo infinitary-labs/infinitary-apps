@@ -107,6 +107,19 @@ describe("the batches of a person's own, wired to the task record", () => {
     expect(at.members()).toEqual([PARSER.id, EXPORT.id]);
   });
 
+  // The second review of INF-19882: only an approval kept to the version its question was asked at
+  // waited here, so one the project's setting gave could ride a batch past a ban still being read.
+  it("waits for a direction still being read before it carries a merge the project's setting approved", async () => {
+    let reading: "checking" | undefined = "checking";
+    const at = home(undefined, { mergeDecision: () => reading });
+    at.approve(PARSER, approvalOf(PARSER, { issuer: "autonomy" }));
+    await at.pass();
+    expect(at.members()).toBeUndefined();
+    reading = undefined;
+    await at.pass();
+    expect(at.members()).toEqual([PARSER.id]);
+  });
+
   // An outside pull request a review task approved on its saved-story card, put in line.
   function outsideApproved(at: ReturnType<typeof home>) {
     const head = "5d4c3b2a1908f7e6d5c4b3a291807f6e5d4c3b2a";

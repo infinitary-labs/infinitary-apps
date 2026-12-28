@@ -168,6 +168,7 @@
   "settleProblemHostRefused": "hosting projektu na to nie pozwolił – poproś właściciela projektu o dostęp",
   "settleProblemHostUnreached": "nie udało się połączyć z hostingiem projektu – spróbuj ponownie",
   "settleProblemLocalConflict": "nie udało się jej zaktualizować – praca i twój projekt zmieniły to samo miejsce",
+  "settleProblemLocalMergeFailed": "git nie mógł jej scalić z twoim projektem, który pozostał bez zmian – twój pierwszy oficer zna powód podany przez git",
   "settleProblemMissingHere": "na tym komputerze brakuje czegoś, co jest potrzebne",
   "settleProblemNotSigned": "ten projekt podpisuje swoje commity, a git nie mógł podpisać scalenia. Nic się nie zmieniło. Odblokuj lub napraw swój klucz do podpisywania, a potem scal ponownie.",
   "settleProblemNotSignedIn": "aplikacja nie jest zalogowana tam, gdzie znajduje się projekt – zaloguj się w sekcji Ustawienia → Projekty albo zostaw projekt na tym komputerze",

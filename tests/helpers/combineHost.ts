@@ -69,6 +69,21 @@ export function answersInTurn(at: Host, when: string, instead: string): void {
   run(at.home, "remote", "set-url", "origin", `ext::sh ${script.replaceAll(" ", "% ")} %s`);
 }
 
+/** Every set of the first `count` calls' turns, counted from 0, for `dropCalls`. */
+export const everyDrop = (count: number): number[][] =>
+  Array.from({ length: 2 ** count }, (_, bits) =>
+    Array.from({ length: count }, (_call, turn) => turn).filter((turn) => bits & (1 << turn)),
+  );
+
+/** The connection to the place the project lives drops on each call whose turn is in `turns` (`answersInTurn`). */
+export function dropCalls(at: Host, turns: readonly number[]): void {
+  answersInTurn(
+    at,
+    `case " ${turns.join(" ")} " in *" "$((n))" "*) true;; *) false;; esac`,
+    "exit 1",
+  );
+}
+
 export function write(dir: string, path: string, text: string): void {
   mkdirSync(dirname(join(dir, path)), { recursive: true });
   writeFileSync(join(dir, path), text);

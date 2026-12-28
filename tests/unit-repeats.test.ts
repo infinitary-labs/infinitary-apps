@@ -1,5 +1,5 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, posix, resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { PROBE_FILES } from "../scripts/affected-probes.ts";
 import {
@@ -811,12 +811,14 @@ describe("the pull request's direct-reader round", () => {
 
     // INF-19794: edited_rounds runs main's script on a version whose new Windows-only test only that version lists.
     it("reads the Windows-only list of the version it runs, and gives its other files all three rounds", () => {
-      const added = "src/core/plugins/folderPanel.windows.integration.test.ts";
       const checkout = realpathSync(scratchDir("infinitary-windows-list-"));
+      // Named after this run's scratch folder, so no Windows-only list in the repository can ever name it.
+      // Joined, since a template that opens with a folder makes this file a reader of every file in it (scripts/unit-reach.ts).
+      const added = posix.join("src", basename(checkout), "added.windows.integration.test.ts");
       mkdirSync(join(checkout, ".github", "windows-tests"), { recursive: true });
       writeFileSync(
-        join(checkout, ".github", "windows-tests", "folder-panel.yml"),
-        `name: Folder panel\ntest: ${added}\n`,
+        join(checkout, ".github", "windows-tests", "added.yml"),
+        `name: Added\ntest: ${added}\n`,
       );
       mkdirSync(join(checkout, "tests"));
       for (const file of ["tsconfig.node.json", "tsconfig.web.json"])

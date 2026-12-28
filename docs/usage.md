@@ -125,6 +125,7 @@ Rolling Claude sessions use the client's standard OpenTelemetry request-cost exp
 The client keeps its five-second default log batching; the app makes no allowance request or transcript-history scan for these reports.
 With no company setup ("A company's Claude Code setup" below) it disables content, metric and trace exports for this app-owned path.
 It projects only required request-cost fields, and never persists the raw export, prompts, identity metadata or endpoint secret.
+The receiver sets no idle limit on the client's connection: after a main-thread stall such a limit would reset a batch still waiting to be read, and the client never sends a batch again after a reset.
 The last attachment removes its route and stops the receiver; a failed startup or malformed export never fails the model prompt.
 A reporting choice in the host environment other than a company setup's keys, an exporter the receiver cannot carry (one other than OTLP), a managed reporting setting, a policy helper or an unavailable policy read keeps result-only accounting rather than overwriting that configuration (`claudeCostPolicy.ts`).
 The policy read loads no personal settings or credential.

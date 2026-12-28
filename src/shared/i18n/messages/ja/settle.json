@@ -147,6 +147,7 @@
   "settleProblemHostRefused": "プロジェクトのホストが許可しませんでした - プロジェクトの所有者にアクセス権を依頼してください",
   "settleProblemHostUnreached": "プロジェクトのホストに接続できませんでした - もう一度お試しください",
   "settleProblemLocalConflict": "最新の状態にできませんでした - 作業とプロジェクトが同じ箇所を変更しています",
+  "settleProblemLocalMergeFailed": "git がプロジェクトにマージできませんでした。プロジェクトは元のままです - git の理由は一等航海士が把握しています",
   "settleProblemMissingHere": "必要なものがこのコンピューターにありません",
   "settleProblemNotSigned": "このプロジェクトはコミットに署名しますが、git がマージに署名できませんでした。何も変更されていません。署名キーのロックを解除するか修正してから、もう一度マージしてください",
   "settleProblemNotSignedIn": "アプリがプロジェクトの保管先にサインインしていません - 設定 → プロジェクトでサインインするか、プロジェクトをこのコンピューターに置いたままにしてください",

@@ -467,14 +467,14 @@ export type SetupExtras = {
   taskCommands?: CrewSupervisorOptions["taskCommands"];
   /** Each computer's declared-run owner; absent, no crewmate's shell has the load command. */
   load?: CrewSupervisorOptions["load"];
+  /** This computer's task containers; absent, it opens none. */
+  environments?: CrewSupervisorOptions["environments"];
   /** The host's one clock (the ticker's), for the task record, the inbox and the supervisor. */
   now?: () => number;
   /** An account's binding; absent, every account binds to a Pi runtime. */
   bind?: CrewSupervisorOptions["bind"];
   /** The backends besides Pi the fake crewmate opens for (`crewSessions`). */
   alsoServes?: readonly ("claude" | "antigravity")[];
-  /** Each runtime's commands switch on this build (`appToolCommandsOn`). */
-  appToolCommands?: CrewSupervisorOptions["appToolCommands"];
   /** Opens each crewmate session in place of the fake, as a live probe opens a real client. */
   open?: (spec: SessionSpec) => Promise<ModelSession>;
   /** Open cards a previous build saved, there before the supervisor starts. */
@@ -767,7 +767,6 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     jobEnds: crewJobEnds(db, extras.now, () => supervisor),
     ...crewSessions(paths, open, specs, extras.alsoServes),
     ...(extras.bind ? { bind: extras.bind } : {}),
-    ...(extras.appToolCommands ? { appToolCommands: extras.appToolCommands } : {}),
     workspace: realWorkspace ?? workspace,
     repos,
     tasks,
@@ -824,6 +823,7 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     ...(extras.restartingOf ? { restartingOf: extras.restartingOf } : {}),
     ...(extras.oldestRunningJob ? { oldestRunningJob: extras.oldestRunningJob } : {}),
     ...(extras.oldestLineJob ? { oldestLineJob: extras.oldestLineJob } : {}),
+    ...(extras.environments ? { environments: extras.environments } : {}),
     ...(extras.lineRun ? { lineRun: extras.lineRun } : {}),
     ...(extras.killJobs ? { killJobs: extras.killJobs } : {}),
     ...(extras.purgedFolders ? { purgedFolders: extras.purgedFolders(db) } : {}),

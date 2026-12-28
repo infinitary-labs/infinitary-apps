@@ -147,6 +147,7 @@
   "settleProblemHostRefused": "專案的主機不允許這麼做，請向專案擁有者要求存取權限",
   "settleProblemHostUnreached": "無法連線到專案的主機，請再試一次",
   "settleProblemLocalConflict": "無法更新到最新，這項工作和你的專案改動了同一處",
+  "settleProblemLocalMergeFailed": "git 無法把它合併到你的專案，專案維持原樣，你的大副知道 git 給出的原因",
   "settleProblemMissingHere": "這部電腦上缺少它需要的東西",
   "settleProblemNotSigned": "這個專案會簽署提交，但 git 無法簽署這次合併。沒有任何變更。請解鎖或修復你的簽署金鑰，然後重新合併。",
   "settleProblemNotSignedIn": "應用程式沒有登入專案所在處，請在 設定 → 專案 中登入，或把專案留在這部電腦上",

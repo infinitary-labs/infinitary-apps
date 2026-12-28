@@ -7,7 +7,6 @@ import type {
   BrowserNavigateInput,
 } from "../browser/crewmateCommands";
 import type { AppToolOp, AppToolReply, BridgeToolSpec } from "./appToolCommands";
-import type { AppToolWordsMode } from "./appToolWords";
 import type { FeedbackOp, FeedbackReply } from "./feedbackCommands";
 import type { FilesOp, FilesReply } from "./fileCommands";
 import type { LoadOp } from "./loadCommands";
@@ -62,7 +61,13 @@ export type IntegrationOp =
 export type IntegrationOpInput = {
   "integrations.list": Record<string, never>;
   "integrations.show": { name: string };
-  "integrations.call": { name: string; action: string; input: unknown; reason?: string };
+  "integrations.call": {
+    name: string;
+    action: string;
+    input: unknown;
+    reason?: string;
+    replaces?: string;
+  };
   /** Ask ahead (docs/integrations.md, "Asking ahead"): the rows as the crewmate gave them. */
   "integrations.ahead": { rows: unknown };
 };
@@ -131,8 +136,6 @@ export type AxiRunMessage = {
   version: string;
   /** Bound tool specs for bridged app-tool commands (`infinitary-task-axi`, etc.). */
   toolSpecs?: readonly BridgeToolSpec[];
-  /** How served app-tool mentions render inside the command process (`"tools"` when omitted). */
-  appToolWords?: AppToolWordsMode;
 };
 
 export type AxiCallMessage = {

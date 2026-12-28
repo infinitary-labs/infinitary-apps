@@ -219,8 +219,11 @@ public struct PhoneTask: Decodable, Identifiable, Sendable {
     /// Where the task's time went, worked out by the computer at this read (`taskDetailSchema.time`), kept as sent so a
     /// shape the phone cannot read leaves out only the Timeline tab; absent from a computer on an older app.
     public let time: PhoneJSON?
-    /// `time` as the Timeline tab draws it, or nil when there is none the phone can read.
-    public var timeRead: PhoneTaskTime? { time.flatMap(PhoneTaskTime.init) }
+    /// The same clock with the wait before a start split by what held it (`taskDetailSchema.splitTime`); absent from a
+    /// computer on an older app, whose `time` the tab draws instead.
+    public let splitTime: PhoneJSON?
+    /// The clock the Timeline tab draws, or nil when there is none the phone can read.
+    public var timeRead: PhoneTaskTime? { splitTime.flatMap(PhoneTaskTime.init) ?? time.flatMap(PhoneTaskTime.init) }
     /// A standing wait's owner fact (`taskWaitSchema`, src/shared/taskWaits.ts).
     public struct Wait: Decodable, Sendable {
         public let id: String

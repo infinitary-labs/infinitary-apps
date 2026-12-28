@@ -92,6 +92,8 @@ export const LINUX_SKIPS: Readonly<Record<string, string>> = {
   "src/core/claude/claudeLoginProbe.test.ts": "runs only when asked, on a real Claude sign-in",
   "src/core/claude/claudeModelProbe.test.ts": "runs only when asked, on a signed-in Claude",
   "src/core/claude/claudeTimedWait.live.test.ts": "runs only when asked, on a signed-in Claude",
+  "src/core/claude/claudeTurnFreed.integration.test.ts":
+    "needs an installed Claude client from 2.1.354, which the branch check's machines lack",
   "src/main/host/chrome/installedBrowserPolicy.integration.test.ts":
     "needs a policy file only installed-browser-policy.yml writes",
 };

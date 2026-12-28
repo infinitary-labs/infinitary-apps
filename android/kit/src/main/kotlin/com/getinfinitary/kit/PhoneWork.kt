@@ -252,9 +252,14 @@ data class PhoneTask(
      * shape the phone cannot read leaves out only the Timeline tab; absent from a computer on an older app.
      */
     val time: JsonElement? = null,
+    /**
+     * The same clock with the wait before a start split by what held it (`taskDetailSchema.splitTime`); absent from a
+     * computer on an older app, whose `time` the tab draws instead.
+     */
+    val splitTime: JsonElement? = null,
 ) {
-    /** `time` as the Timeline tab draws it, or null when there is none the phone can read. */
-    val timeRead: PhoneTaskTime? get() = PhoneTaskTime.read(time)
+    /** The clock the Timeline tab draws, or null when there is none the phone can read. */
+    val timeRead: PhoneTaskTime? get() = PhoneTaskTime.read(splitTime) ?: PhoneTaskTime.read(time)
 
     data class QueueWait(val line: String, val since: Double?) {
         companion object {
@@ -746,6 +751,7 @@ data class PhoneTask(
                 parts = f.listOr("parts") { read(it, home) },
                 partsUnderFinished = f.listOr("partsUnderFinished") { read(it, home) },
                 time = f.raw("time"),
+                splitTime = f.raw("splitTime"),
             )
         }
     }

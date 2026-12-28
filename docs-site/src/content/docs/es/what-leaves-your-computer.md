@@ -140,13 +140,15 @@ Esa búsqueda no envía ningún contenido tuyo ni ningún identificador.
 La primera búsqueda de cada día, y la primera de cada mes, también dicen que son la primera, para que Infinitary Labs pueda contar cuántas computadoras usan Infinitary.
 Esto ocurre diga lo que diga el interruptor **Diagnósticos**, y una copia instalada con Homebrew no lo envía.
 Solo descarga una versión nueva cuando eliges actualizar.
+Si esa descarga va lenta o se corta, Infinitary puede obtener el mismo archivo de GitHub, que entonces ve la dirección de internet de la que proviene la solicitud, como cualquier sitio web.
 También puedes presionar **Buscar actualizaciones** tú mismo.
 Consulta [Actualizar y quitar Infinitary](/es/update-and-remove/).
 
 ## Paneles y manuales compartidos {#shared-panels-and-runbooks}
 
 Infinitary lee una vez al día la lista pública de paneles y manuales que la gente comparte, un solo archivo en GitHub, y otra vez cuando abres **Comunidad** en Configuración o pides agregar uno.
-La solicitud es igual desde todas las computadoras: no lleva cuenta, ID ni recuento, ni nada sobre ti o tu trabajo.
+La solicitud indica la versión de la lista que ya tiene, así que una lista sin cambios no se envía de nuevo.
+No lleva cuenta, ID ni recuento, ni nada sobre ti, tu trabajo o lo que buscas.
 GitHub ve la dirección de internet de la que proviene, como cualquier sitio web.
 Cuando abres uno en la lista o pides agregarlo, sus archivos vienen del repositorio público de su autor en GitHub.
 

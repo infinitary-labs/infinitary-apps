@@ -1232,6 +1232,12 @@ export type TaskRecord = {
    */
   backlogSince?: number | null;
   /**
+   * The container runtime its commands run in, fixed as it starts; null or
+   * absent in a working copy. Only `task_execution` holds it, and
+   * `savedRunsIn` reads it where a command would run.
+   */
+  runsIn?: string | null;
+  /**
    * When the captain pinned this task to the top of Tasks (INF-3127). Null
    * while it is not pinned, and on rows written before the column.
    */

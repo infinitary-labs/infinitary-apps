@@ -9,10 +9,12 @@ import { type CheckItem, checkSnapshotSummary, isRedCheckState } from "@shared/c
 import type { RepoView } from "@shared/repos";
 import { resolvedWorkBranch } from "@shared/workingBranch";
 import type { Forge, ForgeChange, ForgePull } from "../forge";
+import { awaitingWorkflows } from "../forge/awaitedWorkflows";
 import { gitFailure } from "../workspace/git";
 import type { BatchesOptions } from "./batches";
 import { batchVersionIn, combine as combineChanges, pushBatch } from "./combine";
 import { batchCombineInput } from "./combineInput";
+import { sameCommitWords } from "./commitWords";
 import {
   asChange,
   declarationOf,
@@ -34,7 +36,6 @@ import { batchRunsNoChecks } from "./noChecks";
 import type { RecordTrialBlock } from "./repairSet";
 import { stackReady } from "./stackPractice";
 import { BATCH_WORDS } from "./words";
-import { awaitingWorkflows } from "./workflows";
 
 /**
  * A held batch's early run with its declared fix (docs/forge.md, "A held
@@ -141,9 +142,8 @@ export function trialStartTarget(
   if (
     currentTrial?.task === fix.taskId &&
     currentTrial.version === fix.head &&
-    earlier?.title === fix.title &&
-    earlier.squashSubject === fix.squashSubject &&
-    earlier.body === fix.body
+    earlier &&
+    sameCommitWords(earlier, fix)
   )
     return "stands";
   // Approved already at this version: it joins the held changes as without a run.
@@ -476,7 +476,7 @@ async function runTrial(
  * - The fix approved at the run's version with the run passed: the run's commit becomes the
  *   batch's version and merges as it is, after the same last look as any batch.
  * - Approved at the run's version and words while the run still runs: the batch waits for it.
- * - Approved at another version or in other words, with the pull request behind or
+ * - Approved at another version or with another commit message, with the pull request behind or
  *   conflicting, or another fix approved: the run is dropped and the held changes combine
  *   with the approved fixes alone, as without a run; the line forms the next batch.
  * - Failed: the hold stays at its version, approved or not, and the fix's crewmate and the
@@ -617,13 +617,12 @@ export async function followTrial(
   // Never promote or recombine while a held member's approval ended (promoting would
   // strip the hold and member refusals, letting the merge's last look drop the member).
   if (hasMemberRefusal(record, "approval")) return record;
-  // The approved words are the commit's: a story revised since the run combines again, as
+  // The approved words are the commit's: new commit words since the run combine again, as
   // does a run the host reads behind or conflicting with the default branch. Approved as it
   // runs, the batch waits for the run, since combining again would check the same content.
   if (
-    approved.title === fix?.title &&
-    approved.squashSubject === fix.squashSubject &&
-    approved.body === fix.body &&
+    fix &&
+    sameCommitWords(approved, fix) &&
     pull.readiness !== "behind" &&
     pull.readiness !== "conflict"
   ) {

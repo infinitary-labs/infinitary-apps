@@ -147,6 +147,7 @@
   "settleProblemHostRefused": "máy chủ dự án không cho phép - hãy xin quyền truy cập từ chủ dự án",
   "settleProblemHostUnreached": "không kết nối được với máy chủ dự án - hãy thử lại",
   "settleProblemLocalConflict": "không cập nhật được - phần việc này và dự án của bạn đã sửa cùng một chỗ",
+  "settleProblemLocalMergeFailed": "git không gộp được vào dự án của bạn, dự án vẫn giữ nguyên - thuyền phó của bạn có lý do từ git",
   "settleProblemMissingHere": "máy tính này thiếu thứ mà tác vụ cần",
   "settleProblemNotSigned": "dự án này ký các commit của mình, và git không ký được lần gộp. Không có gì thay đổi. Hãy mở khóa hoặc sửa khóa ký của bạn, rồi gộp lại.",
   "settleProblemNotSignedIn": "ứng dụng chưa đăng nhập vào nơi lưu trữ dự án - hãy đăng nhập trong Cài đặt → Dự án, hoặc giữ dự án trên máy tính này",

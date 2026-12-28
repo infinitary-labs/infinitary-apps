@@ -1764,14 +1764,15 @@ it("hands this computer's own install the window's yes to updates with no passwo
 });
 
 // INF-17153's approved plan, part community-lists ("from a window controlling another computer"), and
-// docs/personal-panels.md, "In Community": only a home known from its welcome to lack the lists needs an update.
-it("asks for an update for the shared lists only of a home it has heard", () => {
+// docs/personal-panels.md, "In Community": only a home known from its welcome to lack Find's own ask,
+// such as one that answers the whole list alone (INF-19239's approved plan), needs an update.
+it("asks for an update for Find only of a home it has heard", () => {
   let changes: HomeLinkState["homeChanges"] = null;
-  const view = pressView("view-community-lists-", () => changes, vi.fn());
+  const view = pressView("view-community-find-", () => changes, vi.fn());
   expect(view.thisMac()).not.toHaveProperty("communityNeedsUpdateThere");
-  changes = ["home-reset"];
+  changes = ["home-reset", "community-lists", "community-tabs"];
   expect(view.thisMac()).toMatchObject({ communityNeedsUpdateThere: true });
-  changes = ["home-reset", "community-lists"];
+  changes = ["home-reset", "community-lists", "community-tabs", "community-find"];
   expect(view.thisMac()).not.toHaveProperty("communityNeedsUpdateThere");
 });
 

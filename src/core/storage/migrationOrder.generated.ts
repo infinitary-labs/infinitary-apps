@@ -12,6 +12,8 @@ import { migration as repoMergeNotesStep } from "./migration-steps/repo-merge-no
 import { migration as pluginListingStateStep } from "./migration-steps/plugin-listing-state";
 import { migration as heartbeatAnswersStep } from "./migration-steps/heartbeat-answers";
 import { migration as taskSearchIndexStep } from "./migration-steps/task-search-index";
+import { migration as placeQuestionsStep } from "./migration-steps/place-questions";
+import { migration as projectRunsInStep } from "./migration-steps/project-runs-in";
 
 export const MIGRATION_STEPS: readonly Migration[] = [
   cardRowEndingsStep,
@@ -26,4 +28,6 @@ export const MIGRATION_STEPS: readonly Migration[] = [
   pluginListingStateStep,
   heartbeatAnswersStep,
   taskSearchIndexStep,
+  placeQuestionsStep,
+  projectRunsInStep,
 ];

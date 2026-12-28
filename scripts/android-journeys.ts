@@ -384,8 +384,17 @@ function keepLinkRecord(record: string, watched: { lists: readonly DeviceList[];
   }
 }
 
-function gradle(args: string[], env: NodeJS.ProcessEnv = process.env): Promise<number> {
-  const child = spawn("./gradlew", ["--stacktrace", ...args], { cwd: join(REPO, "android"), stdio: "inherit", env });
+/**
+ * With no daemon, so Gradle and the Kotlin compiler it starts end with each build: kept, they hold 3 to 4 GB beside an
+ * emulator given 8 GB, and a hosted machine of 16 GB runs out while a later journey's home builds its panels
+ * (docs/testing/android-journeys-memory.md). `gradlew --stop` would also end the builds of anyone else on the computer.
+ */
+export function gradle(
+  args: string[],
+  env: NodeJS.ProcessEnv = process.env,
+  cwd = join(REPO, "android"),
+): Promise<number> {
+  const child = spawn("./gradlew", ["--no-daemon", "--stacktrace", ...args], { cwd, stdio: "inherit", env });
   return new Promise((done) => {
     child.once("error", () => done(1));
     child.once("exit", (code) => done(code ?? 1));

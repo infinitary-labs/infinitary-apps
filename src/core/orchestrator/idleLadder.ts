@@ -23,7 +23,7 @@ import {
   type UnstartedReview,
 } from "./carefulReview";
 import { ComputerOutages } from "./computerOutages";
-import type { TaskRuntime } from "./crewRuntime";
+import { isQuietTurn, type TaskRuntime } from "./crewRuntime";
 import { awayCardOf } from "./critiqueHold";
 import type { HeldMergeFact } from "./heldMergeWake";
 import { crewHoldWays, idleStallWays } from "./holds";
@@ -156,7 +156,17 @@ export type IdleLadderHost = Pick<
   runtime(
     taskId: string,
   ):
-    | Pick<TaskRuntime, "turn" | "crewmate" | "answeredAt" | "failedAt" | "committed" | "workRuns">
+    | Pick<
+        TaskRuntime,
+        | "turn"
+        | "crewmate"
+        | "answeredAt"
+        | "failedAt"
+        | "committed"
+        | "workRuns"
+        | "quietLook"
+        | "priorityTurn"
+      >
     | undefined;
   hasRunningJobs?: (taskId: string) => boolean;
   oldestRunningJob?: (taskId: string) => RunningJob | undefined;
@@ -411,7 +421,8 @@ export class IdleLadder {
   /**
    * A delivery child still has a turn to run. An idle reviewer has handed
    * work back to its builder, including proof after a code pass: keeping
-   * that reader open is not evidence that the builder is moving.
+   * that reader open is not evidence that the builder is moving, and
+   * neither is a turn that leaves the reviewer as it was, such as a quiet look.
    */
   private reviewOpen(record: TaskRecord): boolean {
     return this.host.tasks.graph
@@ -421,8 +432,14 @@ export class IdleLadder {
           TaskService.isDeliveryChild(child) &&
           !TaskService.isClosed(child) &&
           child.activity !== "idle" &&
+          !this.turnIsQuiet(child.id) &&
           refusedReviewStart(child) === undefined,
       );
+  }
+
+  private turnIsQuiet(taskId: string): boolean {
+    const runtime = this.host.runtime(taskId);
+    return runtime !== undefined && isQuietTurn(runtime);
   }
 
   reviewHolds(record: TaskRecord | undefined, now: number) {

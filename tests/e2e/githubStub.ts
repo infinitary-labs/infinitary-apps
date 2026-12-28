@@ -221,6 +221,8 @@ export async function startGitHubStub(
   let onBranchDelete: (branch: string) => void = () => {};
   const deletedBranches: string[] = [];
   let openedChecks: StubCheckRun[] | undefined;
+  /** A pushed branch's own checks, by the commit they run at. */
+  const commitChecks = new Map<string, StubCheckRun[]>();
   let openedReview: StubReview | undefined;
   let openedFiles: string[] | undefined;
   const readied: number[] = [];
@@ -1084,7 +1086,8 @@ export async function startGitHubStub(
           });
           // Checks that finished on an earlier head say nothing of this one: its own start again.
           const moved = own?.checksHead !== undefined && own.checksHead !== sha;
-          const runs = own ? (moved ? (openedChecks ?? checkRuns) : own.checks) : checkRuns;
+          const pushed = own ? openedChecks : commitChecks.get(sha);
+          const runs = own && !moved ? own.checks : pushed;
           const listed = (runs ?? checkRuns).map(({ run, ...check }) =>
             run === undefined ? check : { ...check, check_suite: { id: run } },
           );
@@ -1626,6 +1629,9 @@ export async function startGitHubStub(
         closed: pull.closed === true,
         draft: pull.draft === true,
       })),
+    setCommitChecks: (sha, runs) => {
+      commitChecks.set(sha, runs);
+    },
     setOpenedChecks: (runs) => {
       openedChecks = runs;
     },

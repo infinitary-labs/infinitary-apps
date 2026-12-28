@@ -172,6 +172,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       browserMenu: () => invoke("inf:window:browser-menu"),
       copy: () => invoke("inf:window:copy"),
       onWindowState: (listener) => subscribe("inf:window:state", listener),
+      onSaveUnconfirmed: (listener) => subscribe("inf:save:unconfirmed", () => listener()),
       presence: () => invoke("inf:window:presence"),
       onPresence: (listener) => subscribe("inf:window:presence", listener),
       idle: () => invoke("inf:window:idle"),
@@ -429,6 +430,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       onResources: (listener) => subscribe("inf:computers:resources", listener),
       resourcesForUse: () => invoke("inf:computers:resources", RESOURCE_TASK_USE_DEMAND),
       directions: () => invoke("inf:computers:directions"),
+      containerApps: (deviceId) => invoke("inf:computers:container-apps", deviceId),
       nearby: (watching) => invoke("inf:devices:nearby", watching),
       onNearby: (listener) => subscribe("inf:devices:nearby", listener),
       addresses: () => invoke("inf:devices:addresses"),
@@ -583,6 +585,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
       opened: (taskId) => invoke("inf:tasks:opened", taskId),
       crewmateResult: (taskId, ref) => invoke("inf:tasks:crewmate:result", taskId, ref),
       crewmatePicture: (taskId, ref) => invoke("inf:tasks:crewmate:picture", taskId, ref),
+      secret: (taskId, ask) => invoke("inf:tasks:secret", taskId, ask),
       onBoard: (listener) => subscribe("inf:tasks", listener),
       onBoardJson: (listener) =>
         subscribe("inf:tasks", (board) => listener(serializedBoard(board))),
@@ -864,6 +867,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
     },
     listings: {
       get: (fresh = false) => invoke("inf:settings:listings:get", fresh),
+      find: (ask) => invoke("inf:settings:listings:find", ask),
       mine: () => invoke("inf:settings:listings:mine"),
       look: (id) => invoke("inf:settings:listings:look", id),
       add: (id) => invoke("inf:settings:listings:add", id),
@@ -1169,9 +1173,11 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
           ? invoke("inf:forges:commit-identity", host, identity, revision, deviceId)
           : invoke("inf:forges:commit-identity", host, identity, revision),
       signOut: (host, deviceId) =>
-        deviceId
-          ? invoke("inf:forges:sign-out", host, deviceId)
-          : invoke("inf:forges:sign-out", host),
+        readableRequest("inf:forges:sign-out", () =>
+          deviceId
+            ? invoke("inf:forges:sign-out", host, deviceId)
+            : invoke("inf:forges:sign-out", host),
+        ),
       changes: () => invoke("inf:forges:changes"),
       onChange: (listener) => subscribe("inf:forges", listener),
     },

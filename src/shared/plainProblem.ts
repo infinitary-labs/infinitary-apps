@@ -5,6 +5,7 @@ import {
   isAuthFailureMessage,
 } from "./authFailure";
 import { CLAUDE_ACCESS_REFUSED_LINE, type ClaudeAccessSource } from "./claudeAccess";
+import { type ReplyRefused, replyRefusedOf, replyRuleSaid } from "./customReplyRules";
 import { type HoldKind, holdNamedIn } from "./holds";
 import { formatTime } from "./i18n/format";
 import { englishOf, type Said, type SaidPart, said, saidPart } from "./i18n/said.ts";
@@ -131,6 +132,8 @@ export type TypedFailure = {
    * (`ClientStartShortage`): no model read its words, and the app tries again.
    */
   startShortage?: true;
+  /** The app itself refused a custom connection's reply, by the rule it names (`turn_failed`'s `replyRefused`). */
+  replyRefused?: ReplyRefused;
 };
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
@@ -205,6 +208,11 @@ const GIT_RULES: readonly WordedRule[] = [
   {
     test: (error) => /hit a conflict; resolve it manually/.test(error),
     line: saidPart("settleProblemLocalConflict"),
+  },
+  {
+    test: (error) =>
+      /^Git could not merge \S+ into \S+, and nothing of the merge is left in .+: /m.test(error),
+    line: saidPart("settleProblemLocalMergeFailed"),
   },
   {
     test: (error) =>
@@ -507,6 +515,8 @@ export function plainProblemSaid(
   typed?: TypedFailure,
 ): string | SaidPart {
   if (typed?.bypassWithheld) return saidPart("feedClaudeBypassWithheld");
+  const rule = typed?.replyRefused && replyRuleSaid(typed.replyRefused);
+  if (rule) return rule;
   if (typed?.cutOff?.class === "signed_out" && typed.access)
     return CLAUDE_ACCESS_REFUSED_LINE[typed.access];
   // A model held for usage credits is not the plan running out (docs/quota.md, "A hold on one model").
@@ -721,8 +731,10 @@ export function modelRefusalWords(refused: { category?: string }): string {
  * bypass nor auto mode, which stops every turn alike until someone changes
  * it and so is stuck at once
  * (docs/claude-client.md, "A policy that turns bypass off"); a model's typed
- * refusal; or a request the provider refused, by its 4xx or its words that
- * the model is not available to the account.
+ * refusal; the app's own refusal of a custom connection's reply, by its rule,
+ * so replies that break one rule in different ways count together; or a
+ * request the provider refused, by its 4xx or its words that the model is not
+ * available to the account.
  */
 export function turnRefusalWords(
   error: string,
@@ -730,10 +742,12 @@ export function turnRefusalWords(
     refused?: { category?: string } | undefined;
     bypassWithheld?: true | undefined;
     serverReason?: string | undefined;
+    replyRefused?: ReplyRefused | undefined;
   },
 ): string | undefined {
   if (typed.bypassWithheld) return "permission_mode:bypass_withheld";
   if (typed.refused) return modelRefusalWords(typed.refused);
+  if (typed.replyRefused) return `custom_reply:${typed.replyRefused.rule}`;
   return isProviderRefusal(error) ? refusalWords(error, typed.serverReason) : undefined;
 }
 
@@ -746,8 +760,10 @@ export function typedFailureOf(
 ): TypedFailure | undefined {
   if (data?.failureSignals !== "typed") return undefined;
   const typed = typedClassOf(data);
+  const replyRefused = replyRefusedOf(data.replyRefused);
   return {
     ...typed,
+    ...(replyRefused ? { replyRefused } : {}),
     ...(data.contextOverflow === true ? { contextOverflow: true as const } : {}),
     ...(data.startShortage === true ? { startShortage: true as const } : {}),
   };

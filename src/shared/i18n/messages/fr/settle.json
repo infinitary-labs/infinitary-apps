@@ -161,6 +161,7 @@
   "settleProblemHostRefused": "l’hébergeur du projet ne l’a pas autorisé – demandez l’accès au propriétaire du projet",
   "settleProblemHostUnreached": "impossible de joindre l’hébergeur du projet – réessayez",
   "settleProblemLocalConflict": "impossible de la mettre à jour – le travail et votre projet ont modifié le même endroit",
+  "settleProblemLocalMergeFailed": "git n’a pas pu la fusionner dans votre projet, resté tel quel – votre second a la raison donnée par git",
   "settleProblemMissingHere": "il manque sur cet ordinateur quelque chose de nécessaire",
   "settleProblemNotSigned": "ce projet signe ses commits, et git n’a pas pu signer la fusion. Rien n’a changé. Déverrouillez ou corrigez votre clé de signature, puis fusionnez à nouveau.",
   "settleProblemNotSignedIn": "l’app n’est pas connectée là où se trouve le projet – connectez-la dans Réglages → Projets, ou gardez le projet sur cet ordinateur",

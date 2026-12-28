@@ -28,6 +28,7 @@ import type { BriefPart, SpawnIntent } from "../orchestrator/intentBrief";
 import { isHostRaisedShape } from "../storage/changeStore";
 import type { AppDatabase } from "../storage/db";
 import type { KeptKeyOf, KeptNoteKey } from "../storage/keptLines";
+import type { RowScrub } from "../storage/outsideDataScrub";
 import { withPresentationReads } from "../storage/presentationReads";
 import type { HeldRecords } from "../storage/projectedRecords";
 import type { ProjectRecord, ProjectStore } from "../storage/projectStore";
@@ -309,7 +310,9 @@ export type TaskServiceOptions = {
   readFacts?<T>(read: () => T): T;
   /** Delivery posture lookup for delivery facts; absent means local-only. */
   repos?: {
-    get(id: string): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin">>) | undefined;
+    get(
+      id: string,
+    ): (PolicyRepo & Partial<Pick<RepoView, "name" | "origin" | "kind" | "runsIn">>) | undefined;
   };
   now?: () => number;
   /**
@@ -894,6 +897,20 @@ export class TaskService {
     this.writer.events.resolveLeftovers(eventId);
   }
 
+  /**
+   * The timelines' words from outside written again through `scrub`
+   * (`TaskEventStore.rewriteOutside`), answering the tasks whose lines
+   * changed, whose updated time stays, or undefined while they cannot be
+   * read yet.
+   */
+  rewriteOutsideEvents(scrub: RowScrub): Set<string> | undefined {
+    return this.writer.write(() => {
+      const changed = this.writer.events.rewriteOutside(scrub);
+      for (const id of changed ?? []) this.writer.touch(id);
+      return changed;
+    })();
+  }
+
   /** Latest host-observed recovery fact; no session is opened by this read. */
   restartObservation(id: string): Pick<TaskEvent, "at" | "text"> | undefined {
     const known = this.writer.projection?.restarts;
@@ -1221,6 +1238,7 @@ export class TaskService {
           key,
           kind: record.kind,
           status,
+          startPolicy: record.startPolicy,
           ...(parent ? { parentId: parent.id, parentKey: parent.key } : {}),
         },
         feed: false,

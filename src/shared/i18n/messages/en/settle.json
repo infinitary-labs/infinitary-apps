@@ -154,6 +154,7 @@
   "settleProblemHostRefused": "the project's host did not allow it - ask the project's owner for access",
   "settleProblemHostUnreached": "could not reach the project's host - try again",
   "settleProblemLocalConflict": "could not bring it up to date - the work and your project changed the same place",
+  "settleProblemLocalMergeFailed": "git could not merge it into your project, which was left as it was - your first mate has git's reason",
   "settleProblemMissingHere": "something it needed is missing on this computer",
   "settleProblemNotSigned": "this project signs its commits, and git could not sign the merge. Nothing changed. Unlock or fix your signing key, then merge again.",
   "settleProblemNotSignedIn": "the app is not signed in where the project lives - sign in under Settings, Projects, or keep the project on this computer",

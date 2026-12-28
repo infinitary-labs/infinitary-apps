@@ -12,9 +12,11 @@ import {
   type PlacementFacts,
   type PlacementFactsRequest,
 } from "@shared/placement";
+import { runtimeOfTool } from "@shared/runsIn";
 import type { ComputerSignIns } from "@shared/signIns";
 import { type WorkOrderResponse, workOrders } from "@shared/work";
 import { primeClaudeExecutable } from "../claude/claudeCli";
+import { runtimeFact } from "../environments/runtimeFacts";
 import { gitFound } from "../helper/found";
 import { captureLoginPath, hostEnv } from "../hostEnv";
 import { hostPlatform, thisDeviceSystem } from "../platform";
@@ -125,8 +127,10 @@ export async function readPlacementFacts(
     await Promise.all(
       request.tools.map(async (tool) => {
         try {
-          const found =
-            tool === "git"
+          const runtime = runtimeOfTool(tool);
+          const found = runtime
+            ? (await runtimeFact(runtime)).state === "ready"
+            : tool === "git"
               ? await gitFound(env)
               : tool === "claude"
                 ? (await primeClaudeExecutable(env)) !== undefined

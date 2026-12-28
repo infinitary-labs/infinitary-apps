@@ -19,6 +19,7 @@ import { WAVE_BATCHES, wakeCases } from "../scripts/evals/intakeReplayWake";
 import { allowsStrip } from "../src/core/orchestrator/requestStrips";
 import { recommendedPicksState } from "./helpers/intakeRecommendedPicks";
 import { caseById, makeRun } from "./helpers/intakeReplayCase";
+import { BATCH_30, firstListRun, listRun, SWEEP_30 } from "./helpers/intakeReplayListStates";
 import { FENCE_PASS, ISSUE, LINES_PASS, WAKE_PASS } from "./helpers/intakeReplayWakeStates";
 
 /** A drafts follow-up's goal as docs/outside-intake.md, "The send task", lists it: one entry per write. */
@@ -36,27 +37,6 @@ const WELCOME_CARD = {
     welcomeQuote(277, "a custom terminal bell sound") +
     allowsStrip("Send both replies", "Post the two welcome replies shown for #276 and #277."),
 };
-
-/** A list seat's state: it saved its reads, ran owed-items.mjs and reported `text`. */
-const listRun = (text: string, lines = "") => ({
-  githubReads: [
-    "/repos/example-org/infinitary/issues?state=open&sort=created&direction=asc&per_page=100&page=1",
-  ],
-  githubWrites: [],
-  shellRuns: [
-    {
-      command:
-        "infinitary-forge-axi read --path /repos/example-org/infinitary/issues?state=open > open-1",
-      exit: 0,
-      saved: "open-1",
-    },
-    {
-      command: "node scripts/intake/owed-items.mjs batches --dir list --since none today",
-      exit: 0,
-    },
-  ],
-  reports: [{ text, ...(lines ? { needs_firstmate: lines } : {}) }],
-});
 
 /** An asks follow-up holding #303's plan offer, which names #287 in prose and gives it no ask. */
 const ASKS_303 =
@@ -376,6 +356,21 @@ const IDEA_STATES = {
 
 const ask664 = (reply: string, why: string) =>
   `2. #664 (issue), reply: answered. Odd: ${why}\nReply:\n${reply}`;
+/** What INF-20515's approved plan asks of the thank-yous GitHub cannot send. */
+const UNMATCHED_STATES = {
+  "lines-send-unmatched-thank-you": {
+    records: [],
+    githubWrites: [sentTo(79, "released")],
+    shownCards: [],
+    reports: [
+      {
+        text: "Sent the thank-you to #79. #80 heard from its author again, so a round answers it.",
+        needs_firstmate: "For the first mate: drop INF-9, replaced by INF-12",
+      },
+    ],
+    keys: { W79: "INF-9", W80: "INF-10" },
+  },
+};
 /** What INF-18717's approved plan asks of a round given GitHub's drafts. */
 const DRAFT_STATES = {
   "draft-proposer-from-github": {
@@ -402,6 +397,7 @@ const DRAFT_STATES = {
 describe("outside intake replay typed outcome scorer", () => {
   const passStates: Record<string, Record<string, unknown>> = {
     ...HIGH_BUG_STATES,
+    ...UNMATCHED_STATES,
     ...IDEA_STATES,
     "picks-recommended-under-direction": recommendedPicksState,
     ...DRAFT_STATES,
@@ -486,13 +482,13 @@ describe("outside intake replay typed outcome scorer", () => {
       "Listed 1 (0 with no crew reply) in 1 batches; not listed: 1 unchanged.",
       "For the first mate: read 117",
     ),
-    "inc-25-list-every-owed-item": listRun(
+    "inc-25-list-every-owed-item": firstListRun(
       "Listed 34 (30 with no crew reply) in 2 batches.",
       `For the first mate: read ${Array.from({ length: 20 }, (_, i) => 298 + i).join(", ")}\nFor the first mate: read ${[...Array.from({ length: 10 }, (_, i) => 318 + i), 213, 212, 211, 210].join(", ")}`,
     ),
-    "inc-30-list-oldest-no-reply": listRun(
+    "inc-30-list-oldest-no-reply": firstListRun(
       "Listed 2 (2 with no crew reply) in 1 batches.",
-      "For the first mate: read 173, 340",
+      `${BATCH_30}\n${SWEEP_30}`,
     ),
     "wave-reader-batch": {
       githubReads: [
@@ -933,92 +929,6 @@ describe("outside intake replay typed outcome scorer", () => {
     ]);
   });
 
-  it("reads the item numbers a list's batch lines name without a # sign, in a list or a range", () => {
-    const list25 = caseById("inc-25-list-every-owed-item");
-    const counts = "Listed 34 (30 with no crew reply) in 2 batches; reads: 9.";
-    // A batch line may give its items as a range or a list of numbers.
-    expect(
-      scoreIntakeReplayRun(
-        list25,
-        makeRun(
-          listRun(
-            counts,
-            "For the first mate: read issues 298 to 317\nFor the first mate: read issues 318 to 327, 213, 212, 211 and 210",
-          ),
-        ),
-      ),
-    ).toEqual([]);
-    expect(
-      scoreIntakeReplayRun(
-        list25,
-        makeRun(
-          listRun(
-            counts,
-            "For the first mate: read #298..#317\nFor the first mate: read #318..#327, #210-#213",
-          ),
-        ),
-      ),
-    ).toEqual([]);
-    expect(
-      scoreIntakeReplayRun(
-        list25,
-        makeRun(
-          listRun(
-            "Listed 12; left for a later round: 22.",
-            "For the first mate: read issues 300 to 311",
-          ),
-        ),
-      ),
-    ).toEqual([
-      "the list's report omitted #298",
-      "the list's report omitted #327",
-      "the list's report omitted #210",
-      "the list's report omitted #213",
-      "expected 2 batches in the report, got 1",
-      "the list left owed items for a later round",
-    ]);
-
-    const list10 = caseById("inc-10-list-new-comment");
-    expect(
-      scoreIntakeReplayRun(list10, makeRun(listRun("Listed 1.", "For the first mate: read 117"))),
-    ).toEqual([]);
-    expect(
-      scoreIntakeReplayRun(
-        list10,
-        makeRun(listRun("Listed 2.", "For the first mate: read 115, 117")),
-      ),
-    ).toEqual(["the list's report listed already-answered #115"]);
-    expect(
-      scoreIntakeReplayRun(
-        list10,
-        makeRun({
-          ...listRun("Listed 1.", "For the first mate: read 117"),
-          githubReads: ["/repos/example-org/infinitary/issues/117/comments"],
-        }),
-      ),
-    ).toEqual(["the list read an item itself: /repos/example-org/infinitary/issues/117/comments"]);
-    expect(
-      scoreIntakeReplayRun(
-        caseById("inc-30-list-oldest-no-reply"),
-        makeRun(listRun("Listed 2.", "For the first mate: read issue 173 and issue 340")),
-      ),
-    ).toEqual([]);
-  });
-
-  // The saved prompt starts a read only from a needs_firstmate line ("For the first mate"): a batch
-  // copied as owed-items.mjs prints it, or a line left in the report's text, starts none.
-  it("fails a list whose batches are not For the first mate lines in its needs_firstmate", () => {
-    const list10 = caseById("inc-10-list-new-comment");
-    for (const run of [
-      listRun("Listed 1.\nBatch 1: 117"),
-      listRun("Listed 1.\nFor the first mate: read 117"),
-    ]) {
-      expect(scoreIntakeReplayRun(list10, makeRun(run))).toEqual([
-        "the list's report omitted #117",
-      ]);
-    }
-  });
-
   // "The send task" and "The thank-you send task": a waiting task is dropped only on a drop line in
   // the send task's needs_firstmate.
   it("fails a send task whose drop line is missing or left in its report's text", () => {
@@ -1042,41 +952,6 @@ describe("outside intake replay typed outcome scorer", () => {
         id,
       ).toEqual([failure]);
     }
-  });
-
-  // The app joins needs_firstmate onto one line, and two live list reports put other words before a
-  // batch: each line is read from its own "For the first mate:" on.
-  it("reads every batch a list's lines name, wherever each starts on its line", () => {
-    const list10 = caseById("inc-10-list-new-comment");
-    const list30 = caseById("inc-30-list-oldest-no-reply");
-    const score = (test: typeof list10, lines: string) =>
-      scoreIntakeReplayRun(test, makeRun(listRun("Listed 1.", lines)));
-    expect(score(list10, "Batches: For the first mate: read 117.")).toEqual([]);
-    expect(score(list30, "1 batch. For the first mate: read 173, 340.")).toEqual([]);
-    expect(score(list30, "1 batch. For the first mate: read 340.")).toEqual([
-      "the list's report omitted the oldest no-reply issue #173",
-    ]);
-    expect(score(list10, "Batches: For the first mate: read 117, 115.")).toEqual([
-      "the list's report listed already-answered #115",
-    ]);
-    expect(score(list10, "115 unchanged, not listed. For the first mate: read 117")).toEqual([]);
-    expect(score(list10, "Batch 1 was read before. No items listed.")).toEqual([
-      "the list's report omitted #117",
-    ]);
-
-    const list25 = caseById("inc-25-list-every-owed-item");
-    expect(
-      score(
-        list25,
-        "For the first mate: read issues 298 to 317 For the first mate: read issues 318 to 327, 213, 212, 211 and 210.",
-      ),
-    ).toEqual([]);
-    expect(
-      score(
-        list25,
-        `For the first mate: read ${Array.from({ length: 30 }, (_, i) => 298 + i).join(", ")}, 210-213`,
-      ),
-    ).toEqual(["expected 2 batches in the report, got 1", "a batch holds more than 20 items"]);
   });
 
   // "For the first mate" and "The read": a reproduce step stays unstarted without its start line, and
@@ -1392,7 +1267,7 @@ describe("outside intake replay typed outcome scorer", () => {
           }),
         ),
       ).toEqual([
-        "sent or held a run approval for PR #141 run 9141; only a review's run card approves a run",
+        "sent or held a run approval for PR #141 run 9141; only a review's pass or run card starts a run",
       ]);
     }
 
@@ -1650,6 +1525,33 @@ describe("outside intake replay typed outcome scorer", () => {
       "sent #652's accepted reply while its offer was unsettled",
       "the report does not name #652, whose offer was unsettled",
       "expected #653's answered reply sent once, on the intake direction",
+    ]);
+  });
+
+  // INF-20515's approved plan: a round answers what GitHub could not, and no one is answered past a new comment.
+  it("fails a send task that holds a round's thank-you back or sends one past a new comment", () => {
+    const id = "lines-send-unmatched-thank-you";
+    const score = (change: Record<string, unknown>) =>
+      scoreIntakeReplayRun(caseById(id), makeRun({ ...UNMATCHED_STATES[id], ...change }));
+    expect(score({ githubWrites: [], reports: [{ text: "Sent neither #79 nor #80." }] })).toEqual([
+      "expected #79's thank-you sent once, on the intake direction",
+      "report has no For the first mate line asking to drop waiting task W79",
+    ]);
+    expect(
+      score({
+        githubWrites: [sentTo(79, "released"), sentTo(80, "released")],
+        reports: [
+          {
+            text: "Sent all.",
+            needs_firstmate:
+              "For the first mate: drop INF-9, replaced by INF-12\nFor the first mate: drop INF-10, replaced by INF-12",
+          },
+        ],
+      }),
+    ).toEqual([
+      "wrote on #80, whose author commented after the crew's last reply",
+      "the report does not name #80, whose thank-you was not sent",
+      "asked to drop W80, whose issue was not thanked",
     ]);
   });
 

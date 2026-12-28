@@ -587,7 +587,7 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
         evidence: "sign in to codex on the mini",
       });
       expect(signIn?.text).toBe(
-        "No computer that runs work has that deviceId. Look with app_state.",
+        "No computer that runs work has that deviceId. Look with infinitary-app-axi state.",
       );
       // A project's Runs on is offered to the Firstmate and asked by the captain.
       const projects = JSON.parse(
@@ -606,7 +606,7 @@ describe("the dev-only local orchestrator (roadmap 1.7)", () => {
         on_words: true,
       });
       expect(runsOn?.text).toBe(
-        "No computer that runs work has that deviceId. Look with app_state.",
+        "No computer that runs work has that deviceId. Look with infinitary-app-axi state.",
       );
       await expect(booted.dispatch("inf:devices:runs-on", [repo.id, null])).resolves.toMatchObject({
         id: repo.id,

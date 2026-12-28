@@ -151,6 +151,12 @@ export type ForgeCheck = {
    * its jobs are the checks, so nothing re-runs it by its name.
    */
   summary?: boolean;
+  /**
+   * A `pending` row for a workflow the version is expected to run and has no
+   * run of yet (`awaitedWorkflows.ts`): the app's own marker, never a check
+   * that ran.
+   */
+  awaited?: true;
   ref?: string;
   /** A commit status's description, as the host keeps it; the batch check's words. */
   detail?: string;

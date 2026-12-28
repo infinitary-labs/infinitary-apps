@@ -161,6 +161,7 @@
   "settleProblemHostRefused": "el sitio que aloja el proyecto no lo permitió: pide acceso a quien es dueño del proyecto",
   "settleProblemHostUnreached": "no se pudo conectar con el sitio que aloja el proyecto: inténtalo de nuevo",
   "settleProblemLocalConflict": "no se pudo actualizar: el trabajo y tu proyecto cambiaron el mismo lugar",
+  "settleProblemLocalMergeFailed": "git no pudo fusionarla en tu proyecto, que quedó como estaba: tu primer oficial tiene el motivo de git",
   "settleProblemMissingHere": "falta algo que necesitaba en esta computadora",
   "settleProblemNotSigned": "este proyecto firma sus confirmaciones y git no pudo firmar la fusión. No cambió nada. Desbloquea o corrige tu clave de firma y vuelve a fusionar.",
   "settleProblemNotSignedIn": "la app no ha iniciado sesión donde está el proyecto: inicia sesión en Configuración → Proyectos o deja el proyecto en esta computadora",

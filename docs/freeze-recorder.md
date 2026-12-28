@@ -453,6 +453,10 @@ It does nothing else, and the main thread hears each program's end as a message:
 
 A slow collection there delays the answers of the other programs on that thread, never the window.
 That thread also makes the system call that starts each program, which held the main thread about 0.8 ms for each git.
+Since the main thread goes on meanwhile,
+it can close a port while the new program still holds a copy of it;
+the connection waits that out before it listens there again (`docs/connection.md`,
+"When and where it listens").
 
 Two kinds of program still start on the main thread, so the wait stays possible there:
 

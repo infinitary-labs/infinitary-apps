@@ -311,7 +311,7 @@ describe("a crewmate's standing directions, as its turns carry them", () => {
   // The maintainer's review of the pull request for issue 2178: a withdrawal in a prompt that
   // comes back unread must be said again.
   it("says a withdrawal again when the prompt carrying it comes back unread", async () => {
-    const { crewmate, knowledge, read, steer, h, taskId } = await directedTask();
+    const { crewmate, knowledge, read, h, taskId } = await directedTask();
     await read();
     knowledge.directions.change({ op: "retire", id: "review-once", reason: "captain retired it" });
     // The prompt joins a turn the client started itself, whose request fires, and comes back unread.
@@ -323,10 +323,11 @@ describe("a crewmate's standing directions, as its turns carry them", () => {
       return "unread";
     };
     await h.supervisor.steer.steerCrewmate(taskId, "Count the long presses too.");
-    await tick();
-    crewmate.promptOrJoin = undefined;
+    // The host sends the unread words again on its own: the next turn.
+    await vi.waitFor(() => expect(joined).toHaveLength(2));
     expect(joined[0]).toContain("Withdrawn: d:review-once");
-    expect(await steer("Carry on with the meter.")).toContain("Withdrawn: d:review-once");
+    expect(joined[1]).toContain("Count the long presses too.");
+    expect(joined[1]).toContain("Withdrawn: d:review-once");
   });
 
   // The same review: Antigravity shortens its history near the model's context limit and reports

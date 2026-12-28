@@ -10,6 +10,7 @@
 
 import { describe, expect, it } from "vitest";
 import { renderDirections } from "../knowledge/directions";
+import { PI_CONTROL_PROFILE } from "../pi/controlProfile";
 import type { CrewCore } from "./crewCore";
 import {
   handedDirections,
@@ -69,7 +70,8 @@ describe("a crewmate conversation's standing directions", () => {
       },
       facts: { foldsHeard: () => false },
     } as unknown as CrewCore;
-    const task = { directions: held, session: { sessionId: "conversation-1" } };
+    const session = { sessionId: "conversation-1", controlProfile: PI_CONTROL_PROFILE };
+    const task = { directions: held, session };
 
     const served = directionsFor(core, "task-1", task as unknown as TaskRuntime);
 

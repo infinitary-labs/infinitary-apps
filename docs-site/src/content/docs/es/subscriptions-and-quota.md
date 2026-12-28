@@ -106,7 +106,7 @@ Cuando un grupo se agota, solo se pausan los tripulantes que usan los modelos de
 
 Cada cuenta muestra un pequeño medidor por cada asignación que tiene su proveedor, como una sesión y una semana.
 El número es cuánto queda.
-Al lado está cuándo se renueva la asignación: la fecha y la hora.
+Al lado está cuándo se renueva la asignación, con la fecha y la hora, si el proveedor lo indica.
 
 - La barra se vuelve ámbar cuando vas por delante del reloj: gastas más rápido de lo que un ritmo parejo duraría hasta la renovación.
 - El número se vuelve ámbar por debajo de la mitad, y rojo por debajo de una quinta parte.

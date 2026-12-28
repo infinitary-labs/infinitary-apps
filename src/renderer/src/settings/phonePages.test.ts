@@ -7,6 +7,7 @@ import {
   eventsWords,
 } from "@shared/automation";
 import { inLanguage } from "@shared/i18n/current";
+import { formatDate } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { quotaSnapshotViewSchema } from "@shared/quota";
 import { repoViewSchema } from "@shared/repos";
@@ -41,7 +42,7 @@ import {
  * here.
  */
 const NOW = Date.UTC(2026, 10, 12, 18, 0);
-/** Local clock parts, so its words read the same in every time zone. */
+/** Local clock parts, so its clock time reads the same in every time zone. */
 const WEEKLY_RESET = new Date(2027, 0, 3, 5, 0).getTime();
 
 const account = (id: string, label: string, extra: Partial<AccountView> = {}): AccountView => ({
@@ -198,8 +199,9 @@ describe("the phone's Intelligence page with a computer that runs work", () => {
   it("keeps the last reading of a computer that went out of reach, and says so", () => {
     const [, away] = page("out-of-reach").groups;
     expect(away?.note).toMatch(/^out of reach · as of /);
+    const day = formatDate(WEEKLY_RESET, { month: "short", day: "numeric" });
     expect(away?.rows[0]?.meters).toMatchObject([
-      { label: "weekly", text: "38%", reset: "resets Jan 3, 05:00" },
+      { label: "weekly", text: "38%", reset: `resets ${day}, 05:00` },
     ]);
   });
 

@@ -106,7 +106,7 @@ Ist eine Gruppe aufgebraucht, pausieren nur die Crewmitglieder auf den Modellen 
 
 Jedes Konto zeigt für jedes Kontingent, das sein Anbieter hat, eine kleine Anzeige, etwa für eine Sitzung und eine Woche.
 Die Zahl sagt, wie viel übrig ist.
-Daneben steht, wann das Kontingent zurückgesetzt wird: Datum und Uhrzeit.
+Daneben steht, wann das Kontingent zurückgesetzt wird, mit Datum und Uhrzeit, sofern der Anbieter das angibt.
 
 - Der Balken wird gelb, wenn du der Uhr voraus bist: Du verbrauchst schneller, als es bei gleichmäßigem Tempo bis zum Zurücksetzen reichen würde.
 - Die Zahl wird unter der Hälfte gelb und unter einem Fünftel rot.

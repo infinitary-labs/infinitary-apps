@@ -106,7 +106,7 @@ When one group runs out, only the crewmates on that group's models pause until i
 
 Each account shows a small meter for every allowance its provider has, such as a session and a week.
 The number is how much is left.
-Beside it is when the allowance resets: the date and time.
+Beside it is when the allowance resets, the date and time, when the provider reports one.
 
 - The bar turns amber when you are ahead of the clock: spending faster than an even pace would last until the reset.
 - The number turns amber below half, and red below a fifth.

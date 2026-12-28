@@ -20,3 +20,14 @@ reviewed ru/subscriptions-and-quota.md #read-your-plans-allowance read=465836a28
 reviewed vi/subscriptions-and-quota.md #read-your-plans-allowance read=465836a28c953d6d lines=a11797d3,9e9a5c96
 reviewed zh-hans/subscriptions-and-quota.md #read-your-plans-allowance read=465836a28c953d6d lines=a11797d3,9e9a5c96
 reviewed zh-hant/subscriptions-and-quota.md #read-your-plans-allowance read=465836a28c953d6d lines=a11797d3,9e9a5c96
+reviewed ar/subscriptions-and-quota.md #read-your-plans-allowance read=056e9d29a99f0e03 lines=e9096501,9e9a5c96
+reviewed de/subscriptions-and-quota.md #read-your-plans-allowance read=056e9d29a99f0e03 lines=e9096501,9e9a5c96
+reviewed es/subscriptions-and-quota.md #read-your-plans-allowance read=056e9d29a99f0e03 lines=e9096501,9e9a5c96
+reviewed fr/subscriptions-and-quota.md #read-your-plans-allowance read=056e9d29a99f0e03 lines=e9096501,9e9a5c96
+reviewed ja/subscriptions-and-quota.md #read-your-plans-allowance read=056e9d29a99f0e03 lines=e9096501,9e9a5c96
+reviewed ko/subscriptions-and-quota.md #read-your-plans-allowance read=056e9d29a99f0e03 lines=e9096501,9e9a5c96
+reviewed pt-br/subscriptions-and-quota.md #read-your-plans-allowance read=056e9d29a99f0e03 lines=e9096501,9e9a5c96
+reviewed ru/subscriptions-and-quota.md #read-your-plans-allowance read=056e9d29a99f0e03 lines=e9096501,9e9a5c96
+reviewed vi/subscriptions-and-quota.md #read-your-plans-allowance read=056e9d29a99f0e03 lines=e9096501,9e9a5c96
+reviewed zh-hans/subscriptions-and-quota.md #read-your-plans-allowance read=056e9d29a99f0e03 lines=e9096501,9e9a5c96
+reviewed zh-hant/subscriptions-and-quota.md #read-your-plans-allowance read=056e9d29a99f0e03 lines=e9096501,9e9a5c96

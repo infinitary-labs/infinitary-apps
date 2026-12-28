@@ -106,7 +106,7 @@ Khi một nhóm hết hạn mức, chỉ những thủy thủ đang dùng mô h�
 
 Mỗi tài khoản hiển thị một đồng hồ nhỏ cho mỗi hạn mức mà nhà cung cấp có, chẳng hạn theo phiên và theo tuần.
 Con số là phần còn lại.
-Bên cạnh là lúc hạn mức được đặt lại: ngày và giờ.
+Bên cạnh là lúc hạn mức được đặt lại, gồm ngày và giờ, khi nhà cung cấp cho biết.
 
 - Thanh chuyển sang màu hổ phách khi bạn đi nhanh hơn thời gian: dùng nhanh hơn mức đều đặn đủ kéo dài đến lúc đặt lại.
 - Con số chuyển sang màu hổ phách khi dưới một nửa, và màu đỏ khi dưới một phần năm.

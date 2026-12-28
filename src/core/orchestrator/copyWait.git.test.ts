@@ -250,8 +250,11 @@ describe("a move of a task whose copy is not in its place", { timeout: 30_000 },
     expect(copy.theirs()).toBe("only here\n");
 
     copy.back();
-    await h.supervisor.moves.driveComputerMoves();
-    await vi.waitFor(() => expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI), WAIT);
+    // Asked at every look, as the app's tick does: one asked while the first try still ends is passed over.
+    await vi.waitFor(async () => {
+      await h.supervisor.moves.driveComputerMoves();
+      expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
+    }, WAIT);
     expect(readFileSync(join(h.there, "work", "notes.md"), "utf8")).toBe("untracked notes\n");
     expect(existsSync(join(h.there, "work", "draft.txt"))).toBe(false);
     await h.supervisor.disposeAll();

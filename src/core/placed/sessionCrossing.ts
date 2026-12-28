@@ -146,6 +146,10 @@ export const PLACED_SPEC_FIELDS = {
     stays: "owns",
     why: "only the personal workspace's live panel builds hear it, and the personal workspace, which no other computer could clone, runs only on the home (`runsHereOnly`, docs/personal-panels.md)",
   },
+  refuseOwnTurn: {
+    stays: "owns",
+    why: "only the home keeps copies in a folder the person chose, so only its own can be lost there (`lostCopy`)",
+  },
   hooks: { carries: ["hooks"] },
   needs: { home: "the home admits a role to a factory with it before anything opens (`admits`)" },
   shell: {

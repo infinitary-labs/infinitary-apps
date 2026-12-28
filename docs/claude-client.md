@@ -296,6 +296,15 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
     holds the messages read in it,
     and keeps their reply line and answers as a prompt's turn does.
     What the session says of it while the turn before still closes waits for that close.
+  - **A crewmate's own turn can be refused** (`SessionSpec.refuseOwnTurn`):
+    no message of the app's comes before it,
+    so the client's `UserPromptSubmit` hook,
+    which it runs before the turn's first model request,
+    asks whether the task's working copy is still in its place (`docs/architecture.md`,
+    "Working copies").
+    A refused turn asks its model nothing and ends `refused`,
+    a steer sent to it comes back unread,
+    and the end of the background task that started it goes to the task's lane (measured on the installed 2.1.358 and the SDK's own client).
   - **Effort per turn** is `applyFlagSettings({effortLevel})` before the prompt; it reaches the very next request, mid-turn included.
     A mid-turn instruction change is refused.
     A resumed client serves the system prompt it recorded when the session started (its `prompt_snapshot`, measured on the installed 2.1.283), not the one it is handed, so a seat never resumes on a changed prompt array: at every reattach - an idle-boundary `serveInstructions` and an open with `resume` - the session compares the array it would serve (the prompt, instructions and tool shas) with the contract its client started under (the newest `contract` stamp in `<id>.served.jsonl` before its first `served` one), and when they differ and the client has recorded the session it starts a new session under a new id with the new array rather than resuming.

@@ -2,8 +2,9 @@
  * A task whose copy in a folder the person chose is not in its place, on real
  * git. Issue #3132: before every step the app takes in such a folder it
  * checks that what is there still is the task's copy. So a conversation is
- * not opened, does not go on, and reads and packs nothing in what stands
- * there instead; its words wait, and it goes on once its copy is back.
+ * not opened, does not go on, by itself or for the app, and reads and packs
+ * nothing in what stands there instead; its words wait, and it goes on once
+ * its copy is back.
  */
 
 import { existsSync, readFileSync, realpathSync, renameSync, writeFileSync } from "node:fs";
@@ -164,6 +165,19 @@ describe("a task whose copy is not in its place", { timeout: 30_000 }, () => {
       await supervisor.disposeAll();
     },
   );
+
+  // What the client does with the answer runs on the real one (claudeSession.integration.test.ts).
+  it.each(TAKEN)("%s: refuses a turn the open conversation starts by itself", async (what) => {
+    const { supervisor, copy, sessionSpecs } = await atRest();
+    const refusal = () => sessionSpecs[0]?.refuseOwnTurn?.();
+
+    copy.take(what);
+    expect(await refusal()).toBe(notThere(copy.cwd));
+
+    copy.back();
+    expect(await refusal()).toBeUndefined();
+    await supervisor.disposeAll();
+  });
 
   it("goes on in a copy from before the folder was chosen", async () => {
     const crewmate = fakeCrewmate();

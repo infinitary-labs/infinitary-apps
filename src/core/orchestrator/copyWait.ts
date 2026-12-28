@@ -21,6 +21,11 @@ export class CopyNotThere extends NotAcceptedError {
   }
 }
 
+const copyOf = ({ options }: Pick<CrewCore, "options">, taskId: string) => {
+  const record = options.tasks.get(taskId);
+  return record && workspaceOf(record);
+};
+
 /**
  * Refuses a lost copy with `CopyNotThere`. Its record says whether a task has
  * a copy here: one that works in place, or repairs a missing folder from the
@@ -32,8 +37,7 @@ export function refuseLostCopy(
   core: Pick<CrewCore, "options">,
   taskId: string,
 ): Promise<void> | undefined {
-  const record = core.options.tasks.get(taskId);
-  const copy = record && workspaceOf(record);
+  const copy = copyOf(core, taskId);
   if (!copy?.cwd) return undefined;
   return core.options.workspace.lostCopy(copy)?.then((lost) => {
     if (lost) throw new CopyNotThere(copy.cwd);
@@ -58,6 +62,24 @@ export function readInCopy(
   };
 }
 
+/**
+ * Why a turn the conversation's client is about to begin by itself does not
+ * go on (`SessionSpec.refuseOwnTurn`): no message of the app's comes before
+ * it, so nothing else asked where the copy is. A copy that cannot be checked
+ * refuses it too.
+ */
+export async function refuseOwnTurn(
+  core: Pick<CrewCore, "options">,
+  taskId: string,
+): Promise<string | undefined> {
+  try {
+    await refuseLostCopy(core, taskId);
+    return undefined;
+  } catch (caught) {
+    return caught instanceof Error ? caught.message : String(caught);
+  }
+}
+
 /** Says why the task waits, once until its conversation opens again. */
 export function sayCopyNotThere(core: CrewCore, taskId: string, refusal: CopyNotThere): void {
   if (core.sessions.copyNotThere.has(taskId)) return;
@@ -65,8 +87,16 @@ export function sayCopyNotThere(core: CrewCore, taskId: string, refusal: CopyNot
   core.options.tasks.note(taskId, refusal.said, { news: true, feed: true });
 }
 
-/** Ends a turn no model took, its words unspent, and lets its conversation go. */
-export function endTurnNotInCopy(core: CrewCore, task: TaskRuntime, refusal: CopyNotThere): void {
+/**
+ * Ends a turn no model took, its words unspent, and lets its conversation go.
+ * The end of a background task it was to hear goes to its lane instead
+ * (`JobEnds.clientEnded`).
+ */
+export function endTurnNotInCopy(
+  core: CrewCore,
+  task: TaskRuntime,
+  refusal = new CopyNotThere(copyOf(core, task.id)?.cwd ?? ""),
+): void {
   task.turn.hold({ unstarted: true, notOpen: true });
   core.sessions.releaseSession(task);
   if (core.tasks.get(task.id) === task) core.tasks.delete(task.id);

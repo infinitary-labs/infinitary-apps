@@ -244,6 +244,8 @@ type ClaudeSessionOptionsInput = {
      * its hook before every call, and its answer to the client's prompts.
      */
     actionGate?: { hook: HookCallback; canUseTool: CanUseTool; after?: HookCallback };
+    /** Asked before each prompt the client sends, its own included (`SessionSpec.refuseOwnTurn`). */
+    promptGate?: HookCallback;
   };
 };
 
@@ -306,8 +308,9 @@ function toolServer(
  * serving the app's tools, the full name back for a call
  * of one by its own name (`claudeToolNameHint`), and, while hooks are on
  * beside a staged skill, the gate that refuses a skill declaring hooks
- * (`claudeSkillHooksGate`), and the session's own summary instructions
- * before each fold (`claudeSummaryInstructions`). The client asks the app's
+ * (`claudeSkillHooksGate`), the session's own summary instructions before
+ * each fold (`claudeSummaryInstructions`), and the owner's answer to a turn
+ * the client begins by itself (`SessionSpec.refuseOwnTurn`). The client asks the app's
  * own hooks even with `disableAllHooks`: that switch turns off the hooks
  * settings, plugins and skills declare.
  */
@@ -329,6 +332,7 @@ function sessionHooks(
   actionGate?: HookCallback,
   afterGate?: HookCallback,
   summaryInstructions?: string,
+  promptGate?: HookCallback,
 ): Pick<Options, "hooks"> {
   const gates = [
     ...(fence ? [fence] : []),
@@ -348,6 +352,9 @@ function sessionHooks(
       : {}),
     ...(summaryInstructions
       ? { PreCompact: [{ hooks: [claudeSummaryInstructions(summaryInstructions)] }] }
+      : {}),
+    ...(promptGate
+      ? { UserPromptSubmit: [{ hooks: [promptGate], timeout: GATE_HOOK_TIMEOUT_SECONDS }] }
       : {}),
   };
   return Object.keys(hooks).length > 0 ? { hooks } : {};
@@ -564,6 +571,7 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
         attachment.actionGate?.hook,
         attachment.actionGate?.after,
         spec.summaryInstructions,
+        attachment.promptGate,
       ),
       ...("resume" in attachment.session
         ? { resume: attachment.session.resume }

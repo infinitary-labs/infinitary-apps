@@ -80,6 +80,8 @@ export type CrewmateSpec = CrewmateToolDelegate & {
   hooks?: import("../session/session").SessionSpec["hooks"];
   /** Told each file its own write or edit tools write in the working copy (`SessionSpec.edits`). */
   edits?: (path: string) => void;
+  /** Asked before its conversation goes on by itself (`SessionSpec.refuseOwnTurn`). */
+  refuseOwnTurn?: () => Promise<string | undefined>;
   source?: SelfSourceFacts;
   taskId: string;
   /** The machine it runs on (D-11): "local", or the computer that runs work its task names. */
@@ -720,6 +722,7 @@ function servedCrewmateSpec(
     ...(spec.actionGate ? { actionGate: spec.actionGate } : {}),
     ...(spec.hooks ? { hooks: spec.hooks } : {}),
     ...(spec.edits ? { edits: spec.edits } : {}),
+    ...(spec.refuseOwnTurn ? { refuseOwnTurn: spec.refuseOwnTurn } : {}),
     shape: {
       turns: "rolling",
       record: {

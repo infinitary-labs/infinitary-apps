@@ -93,6 +93,14 @@ import { type HandedSettings, handedSettings } from "./claudeSettingsFile";
 import { folderToRestore, lastRecordedFolder, shellFolderRestore } from "./claudeShellFolder";
 import { acquireSessionLease } from "./claudeStoreLease";
 import { ClaudeTranscriptLookup, carryTranscript } from "./claudeTranscript";
+import {
+  ClaudeOwnTurn,
+  type ClaudeTurn,
+  type Interrupt,
+  type Running,
+  type Starting,
+  type Steer,
+} from "./claudeTurn";
 import { claudeCodingReasoning, claudeReasoningCapabilities } from "./reasoning";
 
 /** The progress a shortening of the conversation reports itself by, as Pi's does. */
@@ -152,9 +160,6 @@ type Connection = {
   exit: ClaudeClientExit;
 };
 
-/** One prompt's caller, owned by its starting or running turn. */
-type Completion = { resolve: () => void; reject: (error: Error) => void };
-type Steer = { text: string; images?: SessionImage[]; order?: string };
 /** A steer waiting for its owner; one already written to a client names it and its input. */
 type Held = { text: string; sent?: { input: Pushed; connection: Connection } };
 /** A steer its owner asked about (`steersInQuestion`), until its client reads it or is gone. */
@@ -164,11 +169,6 @@ type Questioned = {
   since: number;
   answer: (taken: boolean) => void;
 };
-/**
- * `withheld`: the cut is the client's mode refusing a crewmate's work
- * (`notePermissionMode`), because a Claude Code policy left it there.
- */
-type Interrupt = { at: number; cut?: string; withheld?: "policy" };
 /**
  * The mode a client was asked for and why, the one it last reported, once
  * it did, and whether the session moved it to auto mode itself
@@ -181,27 +181,6 @@ type PermissionRead = {
   reported?: string;
   movedToAuto?: true;
 };
-type Starting = {
-  kind: "starting";
-  completion: Completion;
-  early: Steer[];
-  stopAsked?: Interrupt;
-};
-type Running = {
-  kind: "running";
-  pushed: Pushed[];
-  ran: boolean;
-  failed: boolean;
-  interrupt?: Interrupt;
-} & (
-  | { by: "prompt"; completion: Completion }
-  | {
-      by: "continuation";
-      joined?: { input?: Pushed; resolve: (result: undefined | "unread") => void };
-    }
-);
-/** Idle keeps the last inputs only for a replay acknowledgement arriving after the boundary. */
-type Turn = { kind: "idle"; pushed: Pushed[] } | Starting | Running;
 type Life = "open" | "disposing" | "disposed" | "retired";
 
 type OpeningInstructions = {
@@ -248,7 +227,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    */
   private bypassRefused = false;
   private wantedEffort: ThinkingLevel | "off";
-  private turn: Turn = { kind: "idle", pushed: [] };
+  private turn: ClaudeTurn = { kind: "idle", pushed: [] };
+  private readonly ownTurn: ClaudeOwnTurn | undefined;
   private life: Life = "open";
   private joinedInput: { input?: Pushed } | undefined;
   private afterJoined: (() => void)[] | undefined;
@@ -301,6 +281,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       this.note(line),
     );
     this.asked = spec.model?.id;
+    if (spec.refuseOwnTurn) this.ownTurn = new ClaudeOwnTurn(spec.refuseOwnTurn, () => this.turn);
     this.instructions = spec.instructions.served;
     // Coding care is fixed at open; only the seat changes effort per turn.
     this.wantedEffort = spec.thinking.quick ? "off" : spec.thinking.level;
@@ -360,6 +341,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     }
     this.served = undefined;
     this.joinedInput = undefined;
+    this.ownTurn?.over();
     if (this.copy?.sent.length) this.copy = { from: this.copy.from, sent: [], failedBefore: true };
     return new Promise<void>((resolve, reject) => {
       const mine: Starting = { kind: "starting", completion: { resolve, reject }, early: [] };
@@ -1054,6 +1036,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
           ...(project ? { project } : {}),
           toolGate: this.safeStop.toolGate,
           ...(folder ? { shellFolder: shellFolderRestore(folder) } : {}),
+          ...(this.ownTurn ? { promptGate: this.ownTurn.gate } : {}),
           // Every crewmate call passes the action gate (docs/action-gate.md, "Claude").
           ...(role === "crew"
             ? {
@@ -1615,7 +1598,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const turn = this.turn;
     if (turn.kind === "running") turn.ran = true;
     this.emitAll(result.events);
-    this.emit({ type: "turn_closed", ...(text ? { text } : {}) });
+    // A refused turn closes on the hook's words, which no model said.
+    this.emit({ type: "turn_closed", ...(text && !this.ownTurn?.refused ? { text } : {}) });
     if (turn.kind !== "running") return;
     // A result answers the interrupt. A queued steer can have its own
     // result and its own bound before this prompt reaches idle.
@@ -1712,6 +1696,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     }
     this.record.mirror(this.id);
     this.safeStop.turnOver();
+    const refused = this.ownTurn?.refused;
+    this.ownTurn?.over();
     if (turn.kind === "running" && turn.by === "continuation") {
       if (joined && caught !== undefined && !turn.failed)
         this.emit({
@@ -1724,6 +1710,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         ...(caught !== undefined
           ? { error: caught instanceof Error ? caught.message : String(caught) }
           : {}),
+        ...(refused ? { refused } : {}),
       });
       // This prompt owned only the input, not the continuation. Even if the
       // client went idle without reading it, the owner gets the input back.

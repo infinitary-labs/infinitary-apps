@@ -720,6 +720,7 @@ export class CrewTurns {
     promptUnread?: boolean,
     leftOut?: boolean,
     cut?: { unexpected: boolean },
+    refused?: boolean,
   ): void {
     if (task.turn.stage !== "continuation" || this.core.tasks.get(task.id) !== task) return;
     // A stop or crash of the computer that ran it cut it, as the home's own
@@ -737,6 +738,8 @@ export class CrewTurns {
     }
     // A prompt its computer refused for Use on, after this home lost its answer (`UseOnRefusal`).
     if (leftOut && !task.turn.closing) endTurnLeftOut(this.core, task);
+    // Its copy is not in its place, so the conversation did not go on there (`refuseOwnTurn`).
+    if (refused && !task.turn.closing) endTurnNotInCopy(this.core, task);
     if (error && !task.lastTurnError) {
       task.lastTurnError = error;
       task.lastTurnCutOff = cutOff;

@@ -68,7 +68,7 @@ import { withCommitName } from "../workspace/commitName";
 import { cardMutationText } from "./cardMutationText";
 import { declareRunCheck } from "./checkRepair";
 import { servedConversationRounds } from "./conversationWindowRead";
-import { readInCopy } from "./copyWait";
+import { readInCopy, refuseOwnTurn } from "./copyWait";
 import type { CrewCore } from "./crewCore";
 import { CrewmatePrograms } from "./crewmatePrograms";
 import type { TaskRuntime } from "./crewRuntime";
@@ -280,6 +280,7 @@ export class CrewToolHooks {
       ...(workBranch ? { workBranch } : {}),
       ...(workBranch && goesIntoOwnBranch(record, project) ? { ownBranch: true } : {}),
       ...(reader ? { fenced: true as const } : {}),
+      refuseOwnTurn: () => refuseOwnTurn(this.core, task.id),
       onSpeed: (model, selection) => this.noteSpeed(task.id, model, selection),
       persistent: (model) => persistentAskFor(this.core, task.id, model),
       onPersistent: (model, selection) => {
@@ -761,6 +762,7 @@ export class CrewToolHooks {
             event.promptUnread,
             event.leftOut,
             event.cut ? { unexpected: event.unexpected === true } : undefined,
+            event.refused,
           );
           return;
         }

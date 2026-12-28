@@ -423,6 +423,12 @@ export type SessionSpec = {
    * (docs/personal-panels.md, "Build, live").
    */
   edits?: (path: string) => void;
+  /**
+   * Asked when the backend is about to begin a turn no prompt started
+   * (`continuation_started`): the words to refuse it with, else undefined. A
+   * refused turn makes no model request and ends `refused`.
+   */
+  refuseOwnTurn?: () => Promise<string | undefined>;
   needs?: Partial<Pick<ControlProfile, "steer">>;
   /**
    * What the session's shell carries beyond the host's environment: a
@@ -547,6 +553,8 @@ export type SessionEvent =
       cut?: true;
       /** Beside `cut`: that computer ended without its stop, a crash, a kill or a power loss. */
       unexpected?: true;
+      /** Its owner refused it (`SessionSpec.refuseOwnTurn`), so no model took it. */
+      refused?: true;
     }
   /**
    * The model answering for the conversation, as the backend reports it:

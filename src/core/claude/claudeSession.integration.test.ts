@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import type { ServerResponse } from "node:http";
 import { join } from "node:path";
 import { query } from "@anthropic-ai/claude-agent-sdk";
+import { englishOf, said } from "@shared/i18n/said";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { writeMockClaudeClient } from "../../../tests/e2e/mockClaudeClient";
 import {
@@ -83,6 +84,8 @@ import { createClaudeSessionFactory } from "./session";
  * to a foreground command that never ends: its limit cuts the turn, ending
  * the command and keeping its carry-on row. And what becomes of background
  * work when an update pauses, then ends, the client that runs it (#2320).
+ * And that a turn the client starts by itself does not run in a folder that
+ * took the place of the task's working copy (issue #3132).
  */
 
 // Eight-worker Mac remeasurement (docs/test-cohorts.md): continuation
@@ -400,7 +403,13 @@ describe("the client's own turns, measured on the real client", () => {
  * the box's Claude factory in the box's worktree, and the real usage ledger
  * in a fresh database. The workspace is faked; nothing here is about git.
  */
-function crewOn(b: ReturnType<typeof box>, limit?: number, onUsage?: () => void) {
+function crewOn(
+  b: ReturnType<typeof box>,
+  limit?: number,
+  onUsage?: () => void,
+  // No folder was ever chosen for working copies, so none is asked about.
+  lostCopy: WorkspaceService["lostCopy"] = () => undefined,
+) {
   const paths = appPathsFor(scratchDir("infinitary-claude-crew-"));
   const db = freshDatabase();
   const tasks = new TaskService({ db, strict: true });
@@ -434,8 +443,7 @@ function crewOn(b: ReturnType<typeof box>, limit?: number, onUsage?: () => void)
     retireTaskWorktree: async () => ({ outcome: "removed" as const, kept: null }),
     removeTaskWorktree: async () => {},
     taskWorkStatus: async () => ({ dirty: false, unlandedCommits: 0 }),
-    // No folder was ever chosen for working copies, so none is asked about.
-    lostCopy: () => undefined,
+    lostCopy,
   } as unknown as WorkspaceService;
   const jobEnds = () =>
     new JobEnds({
@@ -494,6 +502,158 @@ function crewOn(b: ReturnType<typeof box>, limit?: number, onUsage?: () => void)
   const nextStart = () => jobEnds().recover();
   return { supervisor, tasks, inbox, rows, toolAnnounced, opened, nextStart };
 }
+
+/**
+ * Issue #3132: before every step the app takes in a chosen folder it checks
+ * that what is there still is the task's copy. The client starts a turn with
+ * no message of the app's when its background work ends, so that check has to
+ * reach the turn's own first words, before its model is asked anything.
+ */
+describe("a turn the client starts by itself where another folder took its copy's place", () => {
+  let crewApi: StubApi;
+
+  beforeAll(async () => {
+    crewApi = await startStubApi();
+  });
+
+  afterAll(async () => {
+    await crewApi.close();
+  });
+
+  /** A background command that ends once `release` is there, and one write by whatever turn follows. */
+  function countsUntil(release: string) {
+    let asked = 0;
+    const tool = (request: StubRequest, res: ServerResponse, args: Record<string, unknown>) => {
+      beginAnthropicStream(res, 42, request.n);
+      writeAnthropicToolUse(res, 0, { id: `toolu_${request.n}`, name: "Bash", args });
+      finishAnthropicStream(res, "tool_use", 7);
+    };
+    crewApi.answer((request, res) => {
+      asked += 1;
+      if (asked === 1)
+        tool(request, res, {
+          command: `while [ ! -e '${release}' ]; do sleep 0.1; done; echo forty`,
+          run_in_background: true,
+          description: "Count the rivets",
+        });
+      else if (asked === 3)
+        tool(request, res, { command: "echo mine >> notes.txt", description: "Note the count" });
+      else answerText(request, res, "Noted.");
+    });
+    return { asked: () => asked };
+  }
+
+  it.each([
+    ["the command's end", undefined],
+    ["the command's end and a steer", "and count the starboard hatch too"],
+  ])("sends its model nothing, and hears %s once the copy is back", async (_what, steer) => {
+    const b = box(crewApi);
+    const beside = scratchDir("infinitary-claude-other-tool-");
+    const [release, aside] = [join(beside, "release"), join(beside, "aside")];
+    const notes = join(b.cwd, "notes.txt");
+    writeFileSync(notes, "the task's own line\n");
+    let taken = false;
+    let asked!: () => void;
+    const starting = new Promise<void>((resolve) => {
+      asked = resolve;
+    });
+    let answer!: () => void;
+    const steered = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const model = countsUntil(release);
+    const crew = crewOn(b, undefined, undefined, async () => {
+      if (!taken) return false;
+      asked();
+      await steered;
+      return true;
+    });
+    const { taskId } = await crew.supervisor.intake.commission({
+      title: "Count the rivets",
+      intent: { goal: "Count the rivets on the hatch.", userWords: "count the rivets" },
+    });
+    await vi.waitFor(() => expect(model.asked()).toBe(2), { timeout: 5_000 });
+    await vi.waitFor(() => expect(crew.opened[0]?.isStreaming()).toBe(false), { timeout: 5_000 });
+    renameSync(b.cwd, aside);
+    mkdirSync(b.cwd);
+    writeFileSync(notes, "another tool's line\n");
+    taken = true;
+
+    writeFileSync(release, "");
+    await starting;
+    if (steer) await crew.supervisor.steer.steerCrewmate(taskId, steer);
+    answer();
+    const notThere = englishOf(said("projectsCopiesNotThere", { path: b.cwd }));
+    const waits = () => crew.tasks.timeline(taskId).filter(({ text }) => text === notThere).length;
+    await vi.waitFor(() => expect(waits()).toBe(1), { timeout: 5_000 });
+    await crew.opened[0]?.closed();
+    await crew.supervisor.watch.sweepTaskLane(taskId, Date.now());
+
+    expect(model.asked()).toBe(2);
+    expect(readFileSync(notes, "utf8")).toBe("another tool's line\n");
+    expect(waits()).toBe(1);
+    expect(crew.opened).toHaveLength(1);
+
+    renameSync(b.cwd, join(beside, "theirs"));
+    renameSync(aside, b.cwd);
+    taken = false;
+    await crew.supervisor.watch.sweepTaskLane(taskId, Date.now());
+    await vi.waitFor(() => expect(model.asked()).toBe(4), { timeout: 5_000 });
+    const heard = latestUserTurn(crewApi.requests.at(-2));
+    expect(heard).toContain("Count the rivets");
+    if (steer) expect(heard).toContain(steer);
+    expect(readFileSync(notes, "utf8")).toBe("the task's own line\nmine\n");
+    await crew.supervisor.disposeAll();
+  });
+
+  it("asks about no prompt, and hands back a steer that reached the refused turn", async () => {
+    const b = box(crewApi);
+    const release = join(scratchDir("infinitary-claude-release-"), "release");
+    const model = countsUntil(release);
+    let asked!: () => void;
+    const starting = new Promise<void>((resolve) => {
+      asked = resolve;
+    });
+    let refuse!: (words: string) => void;
+    const session = await b.factory.open({
+      ...b.spec,
+      refuseOwnTurn: () => {
+        asked();
+        return new Promise((resolve) => {
+          refuse = resolve;
+        });
+      },
+    });
+    const events: SessionEvent[] = [];
+    session.subscribe((event) => events.push(event));
+    try {
+      await session.prompt("Count the rivets in the background.");
+      expect(model.asked()).toBe(2);
+      events.length = 0;
+
+      writeFileSync(release, "");
+      await starting;
+      await session.steer("and count the starboard hatch too");
+      refuse("Its working copy is not there.");
+      await vi.waitFor(() => expect(session.isStreaming()).toBe(false), { timeout: 5_000 });
+
+      expect(model.asked()).toBe(2);
+      expect(
+        events.filter(({ type }) => type.startsWith("continuation_") || type === "turn_closed"),
+      ).toEqual([
+        { type: "continuation_started" },
+        { type: "turn_closed" },
+        { type: "turn_closed" },
+        { type: "continuation_ended", refused: true },
+      ]);
+      expect(session.takeUndeliveredSteers()).toEqual(["and count the starboard hatch too"]);
+    } finally {
+      writeFileSync(release, "");
+      session.dispose();
+      await session.closed();
+    }
+  });
+});
 
 /** The text a subagent's prompt carries, which tells its requests from its crewmate's. */
 const SURVEY = "Survey the port hatch and count what you find.";

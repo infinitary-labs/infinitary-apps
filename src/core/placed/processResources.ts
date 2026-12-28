@@ -157,8 +157,9 @@ const linuxConfig = new Map<string, Promise<number | undefined>>();
 export function linuxConfigValue(name: "CLK_TCK" | "PAGESIZE"): Promise<number | undefined> {
   let value = linuxConfig.get(name);
   if (!value) {
-    // The program thread makes the start: on a busy Linux computer it held the
-    // main thread up to 798 ms (`programThread.ts`).
+    // The program thread makes each start, one per name and one more per failed
+    // read: on a busy Linux computer a start held the main thread up to 798 ms
+    // (`programThread.ts`).
     value = programOutput(
       { file: "getconf", args: [name], env: hostEnv(), maxBuffer: 1024 * 1024 },
       RESOURCE_READ_TIMEOUT_MS,

@@ -2,6 +2,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { ChangePresentation } from "@shared/changePresentation";
+import { PASTE_FILES_MAX } from "@shared/composer";
+import { invokeContract } from "@shared/ipc";
 import type { RequiredAction } from "@shared/requiredActions";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -86,6 +88,21 @@ describe("reworded agent-facing schema refusal sites", () => {
     if (parsed.success) throw new Error("expected parse failure");
     expect(commandDoorRefusal(parsed.error, "inf:tasks:list", rawArgs)).toBe(
       "inf:tasks:list: argument 1 is empty, and it needs non-empty text. argument 2.limit is 0, and at least 1 pass.",
+    );
+  });
+
+  // Issue 3142: `infinitary-axi say` with five files said "argument 1 is an
+  // object, and text passes", naming the text branch of the request's union.
+  it("CommandDoor names the files limit when inf:converse carries one file too many", () => {
+    const files = Array.from({ length: PASTE_FILES_MAX + 1 }, (_, index) => ({
+      name: `${index + 1}.txt`,
+      text: "hello\n",
+    }));
+    const rawArgs = [{ text: "test", files }];
+    const parsed = invokeContract["inf:converse"].request.safeParse(rawArgs);
+    if (parsed.success) throw new Error("expected parse failure");
+    expect(commandDoorRefusal(parsed.error, "inf:converse", rawArgs)).toBe(
+      `inf:converse: argument 1.files has ${PASTE_FILES_MAX + 1} items, and at most ${PASTE_FILES_MAX} items pass.`,
     );
   });
 

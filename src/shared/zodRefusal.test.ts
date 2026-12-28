@@ -285,19 +285,6 @@ describe("zodRefusal", () => {
     );
   });
 
-  it("names the object branch's fault when an object fails a union of text or object on a tie", () => {
-    const schema = z.union([
-      z.string(),
-      z.object({ text: z.string().optional(), files: z.array(z.string()).max(4).optional() }),
-    ]);
-    const input = { files: ["a", "b", "c", "d", "e"] };
-    const r = schema.safeParse(input);
-    if (r.success) throw new Error("expected parse failure");
-    const text = zodRefusal(r.error, { input, prefix: "argument 1" });
-    expect(text).toContain("files has 5 items, and at most 4 items pass.");
-    expect(text).not.toContain("text passes");
-  });
-
   it("reports unrecognized keys, respects parameter prefixes, and renames fields", () => {
     const schema = z.strictObject({ requestId: z.string().min(1) });
     const input = { requestId: "", extra: 1 };

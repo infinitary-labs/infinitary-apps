@@ -16,6 +16,11 @@ import { hostEnv } from "./hostEnv";
  * with the window frozen for all of it (INF-19722). A child is collected by
  * the thread that started it, so here only this thread waits.
  *
+ * It also takes one start that runs once: Linux's getconf at the first
+ * program scan (`placed/processResources.ts`). There the cost was the start,
+ * not the end: on a busy Linux computer starting it held the main thread 27
+ * to 798 ms (issue 3167).
+ *
  * - Every program handed over is answered once, with its own end. When the
  *   thread itself ends, the programs it had not answered fail and the next
  *   one starts a new thread; none is run twice.

@@ -10,6 +10,7 @@ import {
 import { awayWord } from "@shared/devices";
 import { formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { resetWhen } from "@shared/modelWhy";
 import {
   API_KEY_LABEL,
   BEDROCK_PROFILE_UNAVAILABLE,
@@ -390,12 +391,17 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
   }
   view.meters = (row?.windows ?? []).map((window) => {
     const signals = windowSignals(window, now);
+    // The date and time where the reading has the instant; its own words, often a day alone, where not.
+    const resetText =
+      window.resetsAtMs !== undefined
+        ? m.uiTaskFactsResets({ when: resetWhen(window.resetsAtMs, now) })
+        : window.resetText;
     return {
       id: window.id,
       label: window.label,
       ...(window.percentRemaining !== undefined ? { percent: window.percentRemaining } : {}),
       pace: window.pace ?? "unknown",
-      ...(window.resetText ? { resetText: window.resetText } : {}),
+      ...(resetText ? { resetText } : {}),
       ...(signals.kind === "measured" ? { clock: signals.timeRemainingPercent } : {}),
     };
   });

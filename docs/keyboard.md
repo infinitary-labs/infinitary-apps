@@ -657,7 +657,13 @@ An icon button the keyboard rests on shows its words and key as the pointer's re
 
 ### Facts shown on rest
 
-A fact the app shows only on rest - a mark's meaning, a quota's reset time, the exact time behind a short age, why a chip, a button or an account cannot be used yet, a page's title and address, words cut short - is reachable from the keyboard and readable by assistive technology too (FI3-864, INF-27).
+A fact the app shows only on rest - a mark's meaning,
+the exact time behind a short age,
+why a chip,
+a button or an account cannot be used yet,
+a page's title and address,
+words cut short - is reachable from the keyboard and readable by assistive technology too (FI3-864,
+INF-27).
 The element that holds it is a Tab stop of its own, and the keyboard's focus on it shows the label the pointer's rest shows: the one the app draws for an icon button (`useRestLabel`, `src/renderer/src/design/core/restLabel.ts`), never the native title.
 Leaving the element or any key lets the label go; Esc while it shows lets it go and nothing else, as a summary's Esc does (`fact`), and with nothing showing Esc means what it always meant, such as closing Settings or the record.
 The label is decoration hidden from assistive technology, so the element's accessible name or description carries the same words.

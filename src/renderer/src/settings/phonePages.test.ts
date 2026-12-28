@@ -41,6 +41,8 @@ import {
  * here.
  */
 const NOW = Date.UTC(2026, 10, 12, 18, 0);
+/** Local clock parts, so its words read the same in every time zone. */
+const WEEKLY_RESET = new Date(2027, 0, 3, 5, 0).getTime();
 
 const account = (id: string, label: string, extra: Partial<AccountView> = {}): AccountView => ({
   id,
@@ -85,7 +87,15 @@ const mini = (reach: "in-reach" | "out-of-reach") =>
             accountId: "acct_m1",
             status: "ok",
             stale: false,
-            windows: [{ id: "weekly", label: "weekly", percentRemaining: 38 }],
+            windows: [
+              {
+                id: "weekly",
+                label: "weekly",
+                percentRemaining: 38,
+                resetText: "resets Sun",
+                resetsAtMs: WEEKLY_RESET,
+              },
+            ],
           },
         ],
       },
@@ -188,7 +198,9 @@ describe("the phone's Intelligence page with a computer that runs work", () => {
   it("keeps the last reading of a computer that went out of reach, and says so", () => {
     const [, away] = page("out-of-reach").groups;
     expect(away?.note).toMatch(/^out of reach · as of /);
-    expect(away?.rows[0]?.meters).toMatchObject([{ label: "weekly", text: "38%" }]);
+    expect(away?.rows[0]?.meters).toMatchObject([
+      { label: "weekly", text: "38%", reset: "resets Jan 3, 05:00" },
+    ]);
   });
 
   // INF-16373's approved plan, part "phone computer tabs", from the captain's "can we create tabs to

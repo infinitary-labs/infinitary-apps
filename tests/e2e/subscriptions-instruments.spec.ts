@@ -398,7 +398,7 @@ test("each row shows the allowance it has, and offers Sign in only where that is
   for (const [accountId, percents] of read) {
     await expect(meters(accountId)).toHaveCount(percents.length, { timeout: 15_000 });
     for (const percent of percents) {
-      await expect(meters(accountId).filter({ hasText: percent })).toBeVisible();
+      await expect(meters(accountId).filter({ hasText: `${percent}%` })).toBeVisible();
     }
     await expect(signIn(accountId)).toHaveCount(0);
   }

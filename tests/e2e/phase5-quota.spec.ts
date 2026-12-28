@@ -336,7 +336,7 @@ test("Claude shows its allowance like any subscription, with no sign of its clie
   const meters = claude.getByTestId("quota-micro-meter");
   await expect(meters).toHaveCount(2, { timeout: 15_000 });
   for (const percent of ["68", "31"]) {
-    await expect(meters.filter({ hasText: percent })).toBeVisible();
+    await expect(meters.filter({ hasText: `${percent}%` })).toBeVisible();
   }
 
   // The standing product rule (AGENTS.md): connecting Claude exposes no client machinery.

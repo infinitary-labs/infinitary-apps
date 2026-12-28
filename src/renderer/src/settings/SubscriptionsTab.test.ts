@@ -556,6 +556,38 @@ describe("Subscriptions rowView: scope forecasts", () => {
   });
 });
 
+describe("Subscriptions rowView: when each allowance resets", () => {
+  // Local clock parts, so the words read the same in every time zone.
+  const now = new Date(2027, 0, 1, 12, 0).getTime();
+  const resetOf = (window: Partial<QuotaProviderView["windows"][number]>) =>
+    rowView(
+      account,
+      {
+        provider: "claude",
+        label: "Claude",
+        status: "ok",
+        stale: false,
+        windows: [{ id: "weekly", label: "weekly", percentRemaining: 41, ...window }],
+      },
+      now,
+    ).meters[0]?.resetText;
+
+  it("names the date and the time, not the day alone", () => {
+    const resetsAtMs = new Date(2027, 0, 3, 5, 0).getTime();
+    expect(resetOf({ resetText: "resets Sun", resetsAtMs })).toBe("resets Jan 3, 05:00");
+  });
+
+  it("names the time alone when it resets today", () => {
+    const resetsAtMs = new Date(2027, 0, 1, 17, 5).getTime();
+    expect(resetOf({ resetText: "resets 5:05pm", resetsAtMs })).toBe("resets 17:05");
+  });
+
+  it("keeps the reading's own words when it carries no instant", () => {
+    expect(resetOf({ resetText: "resets Sun" })).toBe("resets Sun");
+    expect(resetOf({})).toBeUndefined();
+  });
+});
+
 describe("Subscriptions rowView: a withholding cut-off", () => {
   const ok: QuotaProviderView = {
     provider: "claude",

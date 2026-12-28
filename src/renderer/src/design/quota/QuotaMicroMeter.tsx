@@ -12,8 +12,8 @@ export type QuotaMicroMeterProps = {
   percentRemaining?: number;
   pace?: QuotaPace;
   /**
-   * Rides the label the app draws on rest, the pointer's or the keyboard's
-   * focus, and the meter's accessible name; the row has no room for it.
+   * When the window resets, in full ("resets Jan 3, 05:00"): always drawn
+   * after the percent, and in the label on rest and the accessible name.
    */
   resetText?: string;
   /** The linear-pace clock marker (┃), as on QuotaMeter. */
@@ -25,8 +25,8 @@ export type QuotaMicroMeterProps = {
 
 /**
  * The instrument form of QuotaMeter (design skill QuotaMicroMeter): label ·
- * 56px bar · percent on ONE line, so an account's every window sits side by
- * side and the eye reads the low bar. Same tone rules as QuotaMeter - ≤10%
+ * 56px bar · percent · reset on ONE line, so the eye reads the low bar and
+ * when it comes back. Same tone rules as QuotaMeter - ≤10%
  * forces danger, "ahead" (burning faster than the reset clock) warns,
  * "behind" is calm - plus a percent tint below 50 (warn) and 20 (danger). A
  * stale reading keeps its raw number but dims to tertiary: a last-known-good
@@ -60,8 +60,8 @@ export function QuotaMicroMeter({
   const clock = look.clock;
   const percentColor = `var(--${look.figure})`;
   const fill = look.fill;
-  // The reset time is a fact the row has no room for: the meter is a Tab
-  // stop of its own that shows it on rest, as the pointer's rest does
+  // The label on rest names the window and its reset together, for the
+  // pointer and for the keyboard, whose Tab stop the meter is
   // (docs/keyboard.md, "Facts shown on rest").
   const rest = useRestLabel(resetText ? `${label} · ${resetText}` : undefined, { fact: true });
   return (
@@ -73,10 +73,10 @@ export function QuotaMicroMeter({
       tabIndex={resetText ? 0 : undefined}
       {...rest}
       style={{
-        display: "inline-grid",
-        gridTemplateColumns: "auto 56px auto",
+        display: "inline-flex",
+        flexWrap: "wrap",
         alignItems: "center",
-        gap: 7,
+        gap: "2px 7px",
         minWidth: 0,
         borderRadius: "var(--radius-s)",
         ...style,
@@ -98,6 +98,8 @@ export function QuotaMicroMeter({
         style={{
           position: "relative",
           display: "block",
+          flex: "none",
+          width: 56,
           height: 3,
           borderRadius: "calc(2px * var(--corners, 1))",
           background: "var(--bg-3)",
@@ -140,6 +142,18 @@ export function QuotaMicroMeter({
       >
         {look.text}
       </span>
+      {/* Whole, on a line of its own, where the host is too narrow for one line. */}
+      {resetText && (
+        <span
+          style={{
+            fontFamily: "var(--font-mono)",
+            fontSize: "var(--text-xs)",
+            color: "var(--fg-3)",
+          }}
+        >
+          · {resetText}
+        </span>
+      )}
     </span>
   );
 }

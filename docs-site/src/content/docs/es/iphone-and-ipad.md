@@ -115,7 +115,7 @@ Usa **Abrir** con un archivo como en su tarjeta, toca una imagen para recorrer t
 ## Adónde fue el tiempo de una tarea {#where-a-tasks-time-went}
 
 En el registro de una tarea, **Cronología** va después de **Info** y muestra adónde fue el tiempo de la tarea, desde que se creó hasta que se cerró, o hasta ahora.
-Cada carril (Trabajando, Comprobaciones, Revisión, Esperándote, Esperando turno, Fusión y Nada registrado) muestra sus tramos en un mismo reloj con su total; toca un carril para listar sus tramos.
+Cada carril (Trabajando, Comprobaciones, Revisión, Esperándote, Esperando otro trabajo, Esperando a Iniciar, Esperando turno, Fusión y Nada registrado) muestra sus tramos en un mismo reloj con su total; toca un carril para listar sus tramos. Las esperas antes del inicio dicen por qué la tarea no había empezado: necesitaba antes otro trabajo, nadie había pedido aún su inicio o esperaba su turno.
 
 ## El tema propio de tu teléfono {#your-phones-own-theme}
 

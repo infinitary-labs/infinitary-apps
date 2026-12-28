@@ -2,20 +2,42 @@ import { ON_SCREEN_HINT, ON_SCREEN_PATTERNS } from "../privateDetails";
 import { FRAME_PRIVATE_ATTRIBUTE } from "./bridge";
 
 const PATTERNS = JSON.stringify(
-  ON_SCREEN_PATTERNS.map(({ kind, pattern }) => [kind, pattern.source, pattern.flags]),
+  ON_SCREEN_PATTERNS.map(({ kind, pattern, runs }) =>
+    runs
+      ? [kind, pattern.source, pattern.flags, runs.starts.source, runs.reach.source]
+      : [kind, pattern.source, pattern.flags],
+  ),
 );
 
 /**
  * `onScreenDetails` as a page's own script, which cannot import it: the same details for every text, held to it by
- * `privateDetails.test.ts`.
+ * `privateDetails.test.ts`. A pattern sent with its run's `starts` and `reach` is read run by run, as `findRuns` reads
+ * it.
  */
 export const FRAME_PRIVATE_FINDER = `
-  var PRIVATE_PATTERNS = ${PATTERNS}.map(function (each) { return { kind: each[0], pattern: new RegExp(each[1], each[2]) }; });
+  var PRIVATE_PATTERNS = ${PATTERNS}.map(function (each) {
+    return { kind: each[0], pattern: new RegExp(each[1], each[2]), starts: each[3] ? new RegExp(each[3], "gu") : null, reach: each[4] ? new RegExp(each[4], "uy") : null };
+  });
   var PRIVATE_HINT = new RegExp(${JSON.stringify(ON_SCREEN_HINT.source)});
+  function privateRuns(text, each, all) {
+    var next = 0;
+    while (next <= text.length) {
+      each.starts.lastIndex = next;
+      var start = each.starts.exec(text);
+      if (!start) return;
+      each.pattern.lastIndex = start.index;
+      var match = each.pattern.exec(text);
+      if (match) { all.push({ kind: each.kind, start: start.index, end: start.index + match[0].length }); next = start.index + match[0].length; continue; }
+      each.reach.lastIndex = start.index;
+      var reach = each.reach.exec(text);
+      next = start.index + Math.max(1, reach ? reach[0].length : 0);
+    }
+  }
   function privateDetails(text) {
     if (!PRIVATE_HINT.test(text)) return [];
     var all = [];
     PRIVATE_PATTERNS.forEach(function (each) {
+      if (each.starts) { privateRuns(text, each, all); return; }
       each.pattern.lastIndex = 0;
       var match;
       while ((match = each.pattern.exec(text))) {

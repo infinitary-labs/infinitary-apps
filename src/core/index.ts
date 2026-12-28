@@ -488,7 +488,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
       services.deviceSignIns.dispose();
       services.automaticPlacement.dispose();
       services.loadLine.dispose();
-      const lineJournal = services.loadLine.journalLog.written();
+      const lineWritten = services.loadLine.written();
       services.stopCrewWatch();
       services.computerLoads.dispose();
       services.computerResourceFeed.dispose();
@@ -517,7 +517,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
         logFolded,
         startReads,
         panels,
-        lineJournal,
+        lineWritten,
         freezeStopped,
       ])
         .then(() => services.placed.answersWritten())

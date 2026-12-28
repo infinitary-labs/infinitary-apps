@@ -1379,6 +1379,118 @@
       <string>settings · %1$ld values</string>
     </dict>
   </dict>
+  <key>communityPanelsBest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld panel, best match first</string>
+      <key>other</key>
+      <string>%1$ld panels, best match first</string>
+    </dict>
+  </dict>
+  <key>communityPanelsNewest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld panel, newest first</string>
+      <key>other</key>
+      <string>%1$ld panels, newest first</string>
+    </dict>
+  </dict>
+  <key>communityRunbooksBest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld runbook, best match first</string>
+      <key>other</key>
+      <string>%1$ld runbooks, best match first</string>
+    </dict>
+  </dict>
+  <key>communityRunbooksNewest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld runbook, newest first</string>
+      <key>other</key>
+      <string>%1$ld runbooks, newest first</string>
+    </dict>
+  </dict>
+  <key>communityShowAllPanels</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Show %1$ld panel</string>
+      <key>other</key>
+      <string>Show all %1$ld panels</string>
+    </dict>
+  </dict>
+  <key>communityShowAllRunbooks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Show %1$ld runbook</string>
+      <key>other</key>
+      <string>Show all %1$ld runbooks</string>
+    </dict>
+  </dict>
+  <key>communityShowMoreCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Show %1$ld more</string>
+      <key>other</key>
+      <string>Show %1$ld more</string>
+    </dict>
+  </dict>
   <key>composerLines</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

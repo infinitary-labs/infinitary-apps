@@ -885,6 +885,7 @@
 "cardConsentMovesDetail" = "タスクは、パネル内でクリックかキーを押したときだけ1件ずつ扱います。マージや破棄は決してできません。";
 "cardConsentMovesLine" = "クリックしたときにタスクをキューに入れ、開始し、取りやめにできます";
 "cardConsentMovesValue" = "クリックしたときのタスク: キューに入れる、開始、取りやめ";
+"cardConsentNoMaker" = "作者の記載がないため、あなた自身のパネルとして表示されます。";
 "cardConsentNothingOfYours" = "あなたのデータはなし";
 "cardConsentPanelNote" = "アプリ内で独自のコードを実行せず、%1$@の外には何も送りません。";
 "cardConsentPanelNoteThrough" = "アプリ内で独自のコードを実行せず、これらの連携を通す場合を除き、%1$@の外には何も送りません。";
@@ -898,10 +899,15 @@
 "cardConsentTurnBackOn" = "あとでオンに戻せます。";
 "cardConsentTurnsOff" = "オフにする";
 "cardConsentTurnsOffInProject" = "これがオンの間、%1$@ のタスクに限ります。";
+"cardConsentUpdateAsks" = "%1$@ の新しいバージョンは、あなたが同意した内容と異なるものを求めています。";
+"cardConsentUpdateDropsMaker" = "%2$@ の新しいバージョンには、作者 %1$@ の記載がなくなりました。";
 "cardConsentUses" = "使用";
 "cardConsentUsesLine" = "%1$@ を使用: %2$@";
 "cardConsentUsesWhy" = "理由（パネル自身の言葉）:「%1$@」";
 "cardCreditsKeepWaiting" = "このまま待つ";
+"cardCreditsUnknownCrew" = "このアカウントで Use balance がオンかどうかを、OpenCode は知らせません。オンの場合、乗組員は含まれる利用枠をすべて使った後、OpenCode の残高で続けられます。オフの場合、OpenCode は拒否し、作業は待ちます。";
+"cardCreditsUnknownCrewThere" = "このアカウントで Use balance がオンかどうかを、OpenCode は知らせません。オンの場合、乗組員が%1$@行う作業は、含まれる利用枠をすべて使った後、OpenCode の残高で続けられます。オフの場合、OpenCode は拒否し、作業は待ちます。";
+"cardCreditsUnknownFirstmate" = "このアカウントで Use balance がオンかどうかを、OpenCode は知らせません。オンの場合、一等航海士と乗組員は含まれる利用枠をすべて使った後、OpenCode の残高で続けられます。オフの場合、OpenCode は拒否し、メッセージは待ちます。メッセージは保存されています。";
 "cardCrewRefusedHeld" = "再開するまで、このアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。アカウントの一時停止や削除は引き続き設定で行います。";
 "cardCrewRefusedKeep" = "保留のままにする";
 "cardCrewRefusedMoved" = "一等航海士は %2$@ の報告を %1$@ によるこのアカウントの拒否と読み取り、タスクを別のプロバイダーに移しました。報告の内容：";
@@ -1713,6 +1719,7 @@
 "communityAdded" = "追加済み";
 "communityAddedNoPanels" = "追加したパネルはまだありません。";
 "communityAddedNoRunbooks" = "追加したランブックはまだありません。";
+"communityAllKinds" = "すべて";
 "communityBy" = "作者 %1$@ · v%2$@";
 "communityDoorPanels" = "みんなが共有しているパネル";
 "communityDoorPanelsLine" = "誰かが作ったパネルを探して追加できます。";
@@ -1733,7 +1740,11 @@
 "communityMineSignedOut" = "共有されているかどうかを見るには、設定で GitHub にサインインしてください。";
 "communityMineTakenBack" = "あなたが取り下げました。追加した人の手元のコピーは残ります。";
 "communityMineTakingBack" = "取り下げの準備中です。変更する前にカードで確認します。";
+"communityNewestPanels" = "新しいパネル";
+"communityNewestRunbooks" = "新しいランブック";
 "communityNoMatch" = "「%1$@」に一致する共有項目はありません。";
+"communityNoMatchPanels" = "「%1$@」に一致するパネルはありません。";
+"communityNoMatchRunbooks" = "「%1$@」に一致するランブックはありません。";
 "communityNoPanels" = "共有されているパネルはまだありません。";
 "communityNoRunbooks" = "共有されているランブックはまだありません。";
 "communityNotRead" = "まだ読み取っていません。";
@@ -1752,7 +1763,6 @@
 "communityRunbooksPlace" = "共有ランブック";
 "communityShareNewVersion" = "新しいバージョンを共有";
 "communityShareNewVersionNamed" = "%1$@ の新しいバージョンを共有";
-"communityShowMore" = "さらに表示";
 "communityTabFind" = "検索";
 "communityTabMine" = "自作";
 "communityTabsUpdateThere" = "追加したものと作ったものを見るには、%1$@ の Infinitary をアップデートしてください。";
@@ -1762,6 +1772,7 @@
 "communityTryAgain" = "再試行";
 "communityUnreadable" = "このバージョンの Infinitary では最新の一覧を読み取れません。表示するには Infinitary をアップデートしてください。";
 "communityUpdateThere" = "みんなが共有しているものを見るには、%1$@ の Infinitary をアップデートしてください。";
+"communityWhichKind" = "種類";
 "communityWhyGone" = "もう共有されていません。";
 "communityWhyMoved" = "一覧に記載されたこのバージョンのファイルが変わったため、追加できません。";
 "communityWhyTaken" = "同じ名前のものがすでにあります。先にそれを削除してから追加してください。";
@@ -2672,6 +2683,8 @@
 "feedMacosPlaceRemovable" = "外部ドライブのファイル";
 "feedMacosRefused" = "%1$@ の macOS が %2$@ への回答を受け取りました：許可しない";
 "feedMacosSomeProgram" = "プログラム";
+"feedMacosUnanswered" = "Infinitary が %3$@ を終了しました：%1$@ の macOS が%2$@へのアクセスを確認しましたが、そこで誰も回答しませんでした";
+"feedMacosUnansweredAny" = "Infinitary が %2$@ を終了しました：%1$@ の macOS が許可を求めましたが、そこで誰も回答しませんでした";
 "feedMacosUnheard" = "macOS が回答を受け取ったかどうか、Infinitary では確認できなくなりました";
 "feedMerged" = "マージ済み";
 "feedMergesOnItsOwn" = "自動でマージ";
@@ -2685,6 +2698,7 @@
 "feedNoted" = "メモ：%1$@";
 "feedPersonalized" = "一等航海士 · パーソナライズ：%1$@";
 "feedProblem" = "問題：%1$@";
+"feedProblemClientStartShortage" = "コンピューターに乗組員のプログラムを起動する余裕がありませんでした - 少し待ってからもう一度お試しください";
 "feedProblemFirstMateTold" = "問題が発生しました - 一等航海士に伝えました";
 "feedProblemNamedFirstMateTold" = "%1$@ - 一等航海士に伝えました";
 "feedProblemRetriedOnItsOwn" = "%1$@ - アプリが自動的にもう一度試します";
@@ -2878,10 +2892,12 @@
 "integrationsAskWhole" = "リクエスト全体";
 "integrationsAsksAlwaysHereLine" = "同じ内容に加え、これらと同じ場所への以降の呼び出しは、設定で削除するまで、どのタスクからでも確認なしで実行されます。";
 "integrationsClientFileNotTaken" = "このバージョンの Infinitary では、%1$@ はクライアント ファイルを受け付けません。";
+"integrationsConfirmGone" = "質問の本文はもう保存されていません。";
 "integrationsConfirmKeeps" = "「常に」の選択は Infinitary ではなく %1$@ が保持します。";
 "integrationsConfirmNotNow" = "今はしない";
 "integrationsConfirmNothingAsks" = "「%1$@」は Infinitary が確認せずに実行する設定です。ここで「常に」を選ぶと、その選択が及ぶ範囲で %2$@ も確認しなくなり、そこでは何も確認されません。その選択は Infinitary ではなく %2$@ が保持します。";
 "integrationsConfirmSendAsks" = "「%1$@」の設定が「確認する」のあいだ、ほかの方法でまだ許可していないものは Infinitary が毎回確認します。ここで「常に」を選ぶと %2$@ の確認はすべて止まるため、すでに許可したものは確認なしで実行されます。その選択は Infinitary ではなく %2$@ が保持します。";
+"integrationsConfirmShown" = "質問の本文はこのカードにだけ表示されます。";
 "integrationsConfirmStepLine" = "この確認は「%1$@」に必要な読み取り %3$@ についてです。クリックで回答すると「%1$@」が続行し、次の手順の前に %2$@ がもう一度確認することがあります。";
 "integrationsConfirmStepTitle" = "%2$@ が %3$@（「%1$@」の一手順）の前に確認しています";
 "integrationsConfirmTitle" = "%2$@ が「%1$@」の前に確認しています";
@@ -3124,9 +3140,11 @@
 "integrationsXSetupTitle" = "自分のアプリで X を接続";
 "integrationsXSetupTraining" = "X は自社の投稿で基盤モデルを学習させることを禁じています。AI プロバイダーが何を学習に使うかは、そのプロバイダー自身の規約で決まります。";
 "integrationsXSetupWhichApp" = "X アプリ";
+"keptAllowance" = "まだマージできません：タスクはプランの利用枠を待っています。マージの承認はそのまま残り、利用枠が戻ると実行されます。";
 "keptChecks" = "マージは待機中です：チェックがまだすべて合格していません。承認はそのまま残ります。修正で作業が変わる場合は、タスクが自動でマージするか常設の指示のいずれかが該当するのでなければ担当の乗組員が改めて確認し、そうでなければチェックに合格した時点でマージが実行されます。";
 "keptChecksFailed" = "マージは修正待ちです：チェックに失敗しました。修正で新しいバージョンができ、チェックもやり直します：作業が変わった場合は、タスクが自動でマージするか常設の指示のいずれかが該当するのでなければ担当の乗組員が新しいカードで改めて確認し、変わらなければチェックに合格した時点でマージが実行されます。";
 "keptConflict" = "まだマージできません：プロジェクトの新しい作業と食い違いがあります。マージの承認はそのまま残り、担当の乗組員が最新の状態に更新してチェックに合格したら実行されます。";
+"keptContinuation" = "まだマージできません：タスクは予定された再開を待っています。マージの承認はそのまま残り、タスクが再開すると実行されます。";
 "keptDecisionQuestion" = "まだマージできません：質問「%1$@」があなたの返答を待っています。マージの承認はそのまま残り、回答すると実行されます。";
 "keptDecisionWait" = "まだマージできません：担当の乗組員があなたの返答を待っています。マージの承認はそのまま残り、回答すると実行されます。";
 "keptDraft" = "まだマージできません：プルリクエストがドラフトです。マージの承認はそのまま残り、レビューの準備ができたら実行されます。";
@@ -5402,6 +5420,7 @@
 "recordNoteCrewDependenciesFailed" = "プロジェクトの依存関係をインストールできませんでした - %1$@。乗組員が自分でインストールできます";
 "recordNoteCrewDependenciesFetched" = "依存関係をインストールしました。共有の pnpm ストアにないパッケージがあったため、取得しました（%1$@）";
 "recordNoteCrewDependenciesInstalled" = "プロジェクトの依存関係をインストールしました（%1$@）";
+"recordNoteCrewDependenciesLeadOut" = "プロジェクトの依存関係はインストールしませんでした。node_modules がこの作業コピーの外にあるフォルダへのリンクになっていて、インストールするとそのフォルダが変更されるためです";
 "recordNoteCrewEarlierConversationUnopenable" = "以前の会話をもう一度開けなかったため、新しい会話を始めます";
 "recordNoteCrewGuidanceDropped" = "一等航海士が、乗組員に届く前のメッセージを破棄しました：%1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "メッセージは届きませんでした（%2$@）：%1$@";
@@ -6340,6 +6359,8 @@
 "settingsAddRepositoryTitle" = "リポジトリを追加";
 "settingsAddedAsking" = "カードが回答を待っています。";
 "settingsAddedFrom" = "作者 %1$@ · %2$@ · バージョン %3$@";
+"settingsAddedFromFolder" = "%1$@ · バージョン %2$@";
+"settingsAddedFromUnversioned" = "作者 %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "%1$@ を削除しますか？ファイルと保存データも一緒に削除されます。";
 "settingsAddedPanels" = "追加済み";
 "settingsAddedStopped" = "停止中：有害なためコミュニティから取り下げられました。オンに戻すまで何もしません。";
@@ -6982,6 +7003,8 @@
 "settingsDevicesExpiredLink" = "どのコンピューターにも使われないまま、リンクの期限が切れました。";
 "settingsDevicesExpiredPhone" = "どのスマートフォンにも使われないまま、リンクの期限が切れました。";
 "settingsDevicesExpiredPhoneReady" = "スマートフォンの準備ができたら、新しく作成してください。";
+"settingsDevicesFirewallBoth" = "このコンピューターのファイアウォールが、ほかのコンピューターや、ほかのデバイスのブラウザからの接続を拒む可能性があります。";
+"settingsDevicesFirewallBrowsers" = "このコンピューターのファイアウォールが、ほかのデバイスのブラウザからの接続を拒む可能性があります。";
 "settingsDevicesFirewallHere" = "このコンピューターのファイアウォールが、ほかのコンピューターからの接続を拒む可能性があります。";
 "settingsDevicesFirewallNixos" = "許可するには、これを NixOS の設定に追加して再ビルドしてください:";
 "settingsDevicesFirewallRunOnce" = "許可するには、ターミナルでこれを一度実行してください:";
@@ -8032,6 +8055,7 @@
 "settingsOutsideDataDeleteButton" = "削除";
 "settingsOutsideDataDescription" = "%1$@と作業を実行するコンピューター上の保存されたすべての会話で、一等航海士と乗組員が読んだ%3$@をメモに置き換えます。読まれてから %2$@ 日たつと自動的にも消えます。";
 "settingsOutsideDataGoogleContent" = "Google のコンテンツ";
+"settingsOutsideDataOldCopies" = "別のコンピューターへの移動で残ったものなどの古いコピーは、削除されるまで残ります。";
 "settingsOutsideDataXContent" = "X のコンテンツ";
 "settingsPanelsAppOnlyHides" = "アプリ自身のパネルは非表示にしかできません";
 "settingsPanelsBottom" = "下";
@@ -8848,9 +8872,14 @@
 "settingsSubscriptionsCreditsCopilotAvailable" = "有料プレミアムリクエストオン";
 "settingsSubscriptionsCreditsCopilotOff" = "有料プレミアムリクエストオフ";
 "settingsSubscriptionsCreditsKeepsGoing" = "クレジットで続行";
+"settingsSubscriptionsCreditsOpenCodeInUse" = "現在、OpenCode の残高で応答中";
+"settingsSubscriptionsCreditsOpenCodeOff" = "Use balance オフ";
+"settingsSubscriptionsCreditsOpenCodeSpent" = "OpenCode の残高または予算を使い切りました";
+"settingsSubscriptionsCreditsOpenCodeUnknown" = "Use balance の状態は未確認";
 "settingsSubscriptionsCreditsRefusedHoldLabel" = "クレジットが必要";
 "settingsSubscriptionsCreditsRefusedHoldText" = "このサインインのクレジット残高が足りません。";
 "settingsSubscriptionsCreditsWhere" = "%1$@ で変更";
+"settingsSubscriptionsCreditsWhereRefresh" = "%2$@ で変更してから %1$@ を押す";
 "settingsSubscriptionsCrewPreferredMarkTitle" = "乗組員の作業はこのアカウントを優先します";
 "settingsSubscriptionsDotNoReading" = "%1$@ · 利用枠の読み取りなし";
 "settingsSubscriptionsDotNotSignedInYet" = "まだサインインしていません";
@@ -9998,7 +10027,9 @@
 "taskTimeLaneNothingRecorded" = "記録なし";
 "taskTimeLaneRead" = "%2$@、%1$@";
 "taskTimeLaneReview" = "レビュー";
+"taskTimeLaneWaitingForStart" = "開始待ち";
 "taskTimeLaneWaitingInLine" = "順番待ち";
+"taskTimeLaneWaitingOnWork" = "ほかの作業待ち";
 "taskTimeLaneWaitingOnYou" = "あなた待ち";
 "taskTimeLaneWorking" = "作業中";
 "taskTimeMinutes" = "%1$@分";
@@ -10394,7 +10425,9 @@
 "viewPillControlOff" = "このコンピューターは %1$@ の一等航海士のために作業を引き受けています。操作はできません。ここから操作するには、%1$@ の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。";
 "viewPillNewer" = "%1$@ では新しいバージョンの Infinitary が使われています。変更するには、このコンピュータの Infinitary を更新してください。";
 "viewPillNewerHears" = "%1$@ の Infinitary のほうが新しいです。一等航海士はあなたのメッセージを引き続き受け取ります。このコンピューターの Infinitary を更新するとボタンが戻ります。";
+"viewPillNoControl" = "このコンピューターからは %1$@ の一等航海士を操作できません。ここから操作するには、%1$@ の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。";
 "viewPillOlderHears" = "%1$@ の Infinitary のほうが古いです。一等航海士はあなたのメッセージを引き続き受け取ります。そちらの Infinitary を更新するとボタンが戻ります。";
+"viewPillWorkStarting" = "このコンピューターは %1$@ の一等航海士のために作業を引き受ける準備をしています。操作はできません。ここから操作するには、%1$@ の「設定 → デバイス」でこのコンピューターの「一等航海士を操作できる」をオンにしてください。";
 "viewReturnPasteLabel" = "%1$@ のあとブラウザが止まったページのアドレス";
 "viewReturnPasteLead" = "%1$@ のページで承認してください。そのあとブラウザは、表示できないページで止まります。そのページのアドレスをコピーして、ここに貼り付けてください。";
 "viewReturnPastePlaceholder" = "アドレスを貼り付け";

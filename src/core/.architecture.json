@@ -345,7 +345,7 @@
     {
       "name": "privacy",
       "path": "src/core/privacy",
-      "about": "Watches the questions macOS asks about a crewmate's program and stops one that opens the microphone or the camera",
+      "about": "Watches the questions macOS asks about a crewmate's program, ends one held on a Mac nobody is using and stops one that opens the microphone or the camera",
       "group": "The app's upkeep"
     },
     {
@@ -724,6 +724,11 @@
     },
     {
       "from": "devices",
+      "to": "browsers",
+      "why": "reads the browser door's port while it serves other devices, to check a Linux home's firewall there"
+    },
+    {
+      "from": "devices",
       "to": "axi",
       "why": "names the first mate's tools in a pairing refusal"
     },
@@ -901,6 +906,11 @@
       "from": "helper",
       "to": "pi",
       "why": "runs Pi sessions and sign-ins there"
+    },
+    {
+      "from": "helper",
+      "to": "prompts",
+      "why": "tells whether a crewmate there can open its guides"
     },
     {
       "from": "helper",
@@ -1803,6 +1813,11 @@
       "why": "names the browser command"
     },
     {
+      "from": "prompts",
+      "to": "runbooks",
+      "why": "carries the bundled risk radar section into a crewmate's guide"
+    },
+    {
       "from": "quota",
       "to": "prompts",
       "why": "formats local reset times in the first mate’s quota digest"
@@ -2380,7 +2395,7 @@
     {
       "from": "privacy",
       "to": "the system",
-      "why": "reads the Mac privacy log, ends a verified program macOS holds on request and stops a crewmate's program that opens the microphone or the camera"
+      "why": "reads the Mac privacy log, ends a verified program macOS holds, on request or when nobody is there to answer, and stops a crewmate's program that opens the microphone or the camera"
     },
     {
       "from": "homeMove",

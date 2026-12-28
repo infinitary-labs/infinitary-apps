@@ -1197,6 +1197,7 @@ export class FirstmateSeat {
       }`;
       const resets = this.savedResetsWords(accountId, providerName);
       const offer = flagship.creditsOffer(accountId);
+      if (offer?.unknown) return `${spent} ${creditsOfferSentence(offer)}${checked}${resets}`;
       if (offer)
         return `${spent} ${creditsOfferSentence(offer)} Your messages are kept, and your first mate and crew wait until then unless you keep going on credits.${checked}${resets}`;
       if (pause.model)

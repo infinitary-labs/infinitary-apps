@@ -76,6 +76,18 @@ export const WALKS: Record<string, { walks: string[]; reason: string }> = {
     reason:
       "The unsafe data readers an agent's record query hides the words of (TaskOwnedShapeStore.readerTasks, once per query): it reads the partial index task_contracts_reader, which holds one entry per task commissioned as an unsafe data reader and none for any other task",
   },
+  "SELECT id, task_id, at, text, data_json FROM task_events INDEXED BY task_events_outside WHERE ((instr(text, 'google-data fence=') > 0 OR instr(text, 'x-data fence=') > 0) OR (instr(data_json, 'google-data fence=') > 0 OR instr(data_json, 'x-data fence=') > 0))":
+    {
+      walks: ["SCAN task_events USING INDEX task_events_outside"],
+      reason:
+        "The timeline lines that keep Google's or X's words, read when a pass has something due (TaskEventStore.rewriteOutside): it reads the partial index task_events_outside, which holds one entry per line with one of their marks in it and loses it once the words go, so at most the days the words are kept",
+    },
+  "SELECT task_id FROM task_permissions INDEXED BY task_permissions_outside WHERE (instr(write_asks_json, 'google-data fence=') > 0 OR instr(write_asks_json, 'x-data fence=') > 0)":
+    {
+      walks: ["SCAN task_permissions USING INDEX task_permissions_outside"],
+      reason:
+        "The tasks whose kept calls hold Google's or X's words, read when a pass has something due (TaskDeliveryStore.outsideAskTaskIds): it reads the partial index task_permissions_outside, which holds one entry per such task and loses it once the words go, so at most the days the words are kept",
+    },
   "SELECT card_id AS cardId, (SELECT COUNT(*) FROM card_link_votes v WHERE v.card_id = s.card_id) AS votes, (SELECT COUNT(*) FROM card_link_notes n WHERE n.card_id = s.card_id) AS notes FROM card_link_shared s GROUP BY card_id":
     {
       walks: ["SCAN s USING COVERING INDEX card_link_shared_card"],

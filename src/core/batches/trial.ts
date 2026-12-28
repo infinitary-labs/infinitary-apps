@@ -17,19 +17,21 @@ import {
   asChange,
   declarationOf,
   declarationsOf,
-  hasJoinedFixRefusal,
   hasMemberRefusal,
   otherFixWaits,
   promoted,
+  refusedOf,
   restoresHeldVersion,
   setFixRefusal,
   setMemberRefusal,
   setTrial,
+  trialBlock,
   trialStands,
   withBases,
   withoutTrial,
 } from "./line";
 import { batchRunsNoChecks } from "./noChecks";
+import type { RecordTrialBlock } from "./repairSet";
 import { stackReady } from "./stackPractice";
 import { BATCH_WORDS } from "./words";
 import { awaitingWorkflows } from "./workflows";
@@ -88,11 +90,7 @@ export type ConfirmedFix = Pick<
  * or `stands`: the run it would start is already the batch's.
  */
 export type TrialBlock =
-  | "not-held"
-  | "other-hold"
-  | "passed"
-  | "merging"
-  | "refused"
+  | RecordTrialBlock
   | "undeclared"
   | "awaits-another"
   | "another-approved"
@@ -125,13 +123,9 @@ export function trialStartTarget(
   const open = record.open;
   const hold = open?.hold;
   const rs = record.repairSet;
-  if (!repo || !open || !hold || open.number === undefined) return "not-held";
-  if (hold.head !== open.head || !owner.atBatchAddress(repo, open)) return "not-held";
-  if (hold.reason !== "checks") return "other-hold";
-  if (rs?.passed?.head === open.head) return "passed";
-  if (open.unconfirmed || open.queued) return "merging";
-  // Do not start an early run while a held member or joined fix holds an active refusal.
-  if (hasMemberRefusal(record) || hasJoinedFixRefusal(record)) return "refused";
+  if (!repo || !open || !hold || !owner.atBatchAddress(repo, open)) return "not-held";
+  const blocked = trialBlock(record);
+  if (blocked) return blocked;
   const repair = declarationOf(record, fix);
   if (!repair || !options.live(fix.taskId)) return "undeclared";
   if (rs?.awaits && !declarationsOf(record, fix).includes(rs.awaits)) return "awaits-another";
@@ -385,6 +379,11 @@ async function runTrial(
     ...open.members.filter((m) => !sentBack.has(m.taskId)).map(asChange),
     { ...fix, at, ...(heldBase ? { heldBase } : {}) },
   ];
+  // Its branch now holds the next version, so a combine would leave the held one out as moved
+  // and refuse a fix nothing is wrong with.
+  const replaced = changes.slice(0, -1).find((change) => change.taskId === fix.taskId);
+  if (replaced)
+    return notStarted(owner, target, fix, BATCH_WORDS.trialReplaces(hold.head, replaced.head));
   const result = await (options.combine ?? combineChanges)({
     ...(await batchCombineInput(options, repo, record)),
     changes,
@@ -398,52 +397,35 @@ async function runTrial(
   const joined = result.members.at(-1);
   if (result.leftOut.length > 0) {
     const based = withBases(record, result);
-    const fixLeft = result.leftOut.find((entry) => entry.change.taskId === fix.taskId);
-    const memberLeft = result.leftOut.find((entry) => entry.change.taskId !== fix.taskId);
-    if (memberLeft && !fixLeft) {
-      const refused = setMemberRefusal(based, memberLeft.change.taskId, {
-        head: memberLeft.change.head,
-        reason: memberLeft.reason,
-        at,
-        cause: "combine",
-      });
-      if (refused.record !== record) owner.save(repoId, refused.record);
-      if (refused.fresh) {
-        options.repairRefused?.({
+    let next = based;
+    const heard: Parameters<NonNullable<BatchesOptions["repairRefused"]>>[0][] = [];
+    for (const { change, reason } of refusedOf(
+      result.leftOut,
+      open.members,
+      new Set([fix.taskId]),
+    )) {
+      const { taskId, head } = change;
+      const refusal = { head, reason, at, cause: "combine" as const };
+      const isFix = taskId === fix.taskId;
+      const refused = isFix
+        ? setFixRefusal(next, repair, refusal)
+        : setMemberRefusal(next, taskId, refusal);
+      next = refused.record;
+      if (refused.fresh)
+        heard.push({
           repo,
           open,
-          kind: "member",
-          taskId: memberLeft.change.taskId,
-          head: memberLeft.change.head,
-          reason: memberLeft.reason,
+          kind: isFix ? "fix" : "member",
+          taskId,
+          head,
+          reason,
           cause: "combine",
           trial: true,
         });
-        options.settle([memberLeft.change.taskId]);
-      }
-      return;
     }
-    const reason = fixLeft ? fixLeft.reason : BATCH_WORDS.trialNotCarried(hold.head);
-    const refused = setFixRefusal(based, repair, {
-      head: fix.head,
-      reason,
-      at,
-      cause: "combine",
-    });
-    if (refused.record !== record) owner.save(repoId, refused.record);
-    if (refused.fresh) {
-      options.repairRefused?.({
-        repo,
-        open,
-        kind: "fix",
-        taskId: fix.taskId,
-        head: fix.head,
-        reason,
-        cause: "combine",
-        trial: true,
-      });
-      options.settle([fix.taskId]);
-    }
+    if (next !== record) owner.save(repoId, next);
+    for (const each of heard) options.repairRefused?.(each);
+    if (heard.length) options.settle(heard.map((each) => each.taskId));
     return;
   }
   const waiting = result.waiting ?? [];

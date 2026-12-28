@@ -253,9 +253,12 @@ Trên thẻ, bạn có thể chọn **Kiểm tra lại hạn mức**, chuyển t
 Nếu lần kiểm tra lại cho thấy không có gì thay đổi, thẻ cũng đề nghị thử lại nhà cung cấp của bạn, chẳng hạn **Thử lại Claude**, cho trường hợp thuyền phó kết nối được nhà cung cấp đó qua một đăng nhập khác; nếu hạn mức vẫn đã hết, thuyền phó lại tạm dừng.
 
 Một số nhà cung cấp có thể tiếp tục trả lời bằng tín dụng bạn thiết lập với họ.
-Với tài khoản Claude hoặc Codex, menu có **Tiếp tục dùng tín dụng**.
+Với tài khoản Claude, Codex hoặc OpenCode Go, menu có **Tiếp tục dùng tín dụng**.
 Khi đó thủy thủ đoàn chỉ dùng tín dụng sau khi đã dùng hết mọi hạn mức có sẵn trong gói.
 Infinitary không bao giờ mua tín dụng hay đặt giới hạn cho tín dụng; việc đó do trang của chính nhà cung cấp đảm nhận.
+OpenCode Go dùng số dư OpenCode của bạn, khi **Use balance** đang bật trên opencode.ai.
+OpenCode không cho biết nó có đang bật hay không, nên Infinitary biết qua câu trả lời: nếu đang tắt, hoặc số dư hay ngân sách của bạn đã hết, OpenCode từ chối và thủy thủ đoàn ngừng dùng tài khoản đó cho đến khi hạn mức đặt lại.
+Sau khi thay đổi trên opencode.ai, nhấn **Làm mới** trong Cài đặt → **Trí tuệ** để thử lại.
 
 ### Lượt đặt lại Codex đã lưu {#saved-codex-resets}
 

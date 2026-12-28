@@ -473,6 +473,7 @@
   "recordNoteCrewDependenciesFailed": "závislosti projektu se nepodařilo nainstalovat – {error}; člen posádky to může udělat sám",
   "recordNoteCrewDependenciesFetched": "závislosti nainstalovány; ve sdíleném úložišti pnpm chyběly balíčky, takže byly staženy ({seconds})",
   "recordNoteCrewDependenciesInstalled": "závislosti projektu jsou nainstalovány ({seconds})",
+  "recordNoteCrewDependenciesLeadOut": "závislosti projektu se nenainstalovaly: node_modules odkazuje na složku mimo tuto pracovní kopii a instalace by ji změnila",
   "recordNoteCrewEarlierConversationUnopenable": "jeho dřívější konverzaci se nepodařilo znovu otevřít, takže začíná novou",
   "recordNoteCrewGuidanceDropped": "První důstojník zahodil usměrnění čekající na člena posádky: {messages}",
   "recordNoteCrewGuidanceNeverDelivered": "usměrnění nebylo doručeno – {why}: {guidance}",

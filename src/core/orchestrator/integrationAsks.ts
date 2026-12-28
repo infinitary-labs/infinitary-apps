@@ -2,6 +2,7 @@ import type { Card } from "@shared/cards";
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import type { IntegrationApprovalChoice, IntegrationRule } from "@shared/integrations";
 import { SHARE_COMMAND } from "@shared/listingShare";
+import { spansLeftOut } from "@shared/outsideData";
 import {
   type BuildRowAsk,
   type ForgeWriteAsk,
@@ -527,10 +528,15 @@ export function writeSentSaid(sent: WriteAskSent): Said {
       return sent.allowance
         ? said("recordNoteMergeWriteAllowedFor", { call, place, words: sent.allowance.words })
         : said("recordNoteMergeWriteAllowed", { call, place });
+    // A place's own words in the reason stay with whoever asked: the timeline keeps none.
     case "unknown":
-      return said("recordNoteMergeWriteUnknown", { call, place, why: sent.outcome.why });
+      return said("recordNoteMergeWriteUnknown", {
+        call,
+        place,
+        why: spansLeftOut(sent.outcome.why),
+      });
     default:
-      return said("recordNoteMergeWriteRefused", { call, why: sent.outcome.why });
+      return said("recordNoteMergeWriteRefused", { call, why: spansLeftOut(sent.outcome.why) });
   }
 }
 

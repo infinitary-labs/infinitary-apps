@@ -187,7 +187,27 @@ What it says reaches the first mate between `reader-data` marks (`src/core/orche
   Once the follow-up runs, its own crewmate's start, report, idle and delivery wakes name its title as written.
 - A follow-up it files carries no markers: one that gives them is refused with nothing filed, since a marker is served to agents as written (`docs/task-record.md`, "A task's markers").
 - Its progress notes are kept marked, cut before they are marked; a plan with them is refused, since its labels would go unmarked.
-- Its card replies, and its cards' own titles, bodies and button and option labels, stay as written on the captain's screens and are marked where an agent reads them: a card read, the open-work read, the `tasks` query by key with its card, the captain's closing choice and the wake that answers or undoes it, its `decisions` and its `timeline` field (`readerTimeline`), a brief built on its answer, the report's wake with any decision it withdrew, and every card line of the first mate's context (`CardThreads.servedLine`, `CardThreads.servedCardWords`), which ends with one reminder covering them all.
+- Its card replies,
+  and its cards' own titles,
+  bodies,
+  button and option labels and the words in what a button does or waits for,
+  stay as written on the captain's screens and are marked where an agent reads them:
+  a card read,
+  the open-work read,
+  the `tasks` query by key with its card,
+  the captain's closing choice and the wake that answers or undoes it,
+  its `decisions` and its `timeline` field (`readerTimeline`),
+  a brief built on its answer,
+  the report's wake with any decision it withdrew,
+  and every card line of the first mate's context (`CardThreads.servedLine`,
+  `CardThreads.servedCardWords`),
+  which ends with one reminder covering them all.
+  Of what a button does or waits for,
+  every string is marked but the app's own names,
+  such as the effect's kind,
+  and the task it waits on (`choiceWithAuthorWordsMarked`),
+  in the open-work read and in the closing choice of the `tasks` query by key,
+  for the first mate and a crewmate alike.
   In the captain's answers on its cards, the reader's words are marked: each question's name, each option label and the value it labels (an option with no words bound to it is labelled by its value), a value the card proposed and the captain left as it was, and a settings snapshot the card carries; what the captain wrote in or typed stays as written (`answersWithAuthorWordsMarked`).
   That split rests on the frame's own report, so a reader's card carries no script, which could set a field or rewrite the answers the frame sends (`CrewmateCards.crewmateCardWrite`).
 - A reply the captain types under one of its cards carries the card's words beside theirs: the excerpts their notes picked, the line, question, heading or run card row each sits in, and the labels and proposals in the card's settings.

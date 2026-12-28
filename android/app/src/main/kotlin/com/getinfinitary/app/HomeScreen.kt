@@ -117,7 +117,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import com.getinfinitary.kit.PhoneCard
 import com.getinfinitary.kit.PhoneCardDraw
 import com.getinfinitary.kit.PhoneCardDeparture
@@ -1292,11 +1291,10 @@ internal fun CardPage(
                 else if (stopped) CardStopped(saved = reading["of"].numeric != null, enabled = !busy) { reading = null; retries += 1 }
                 // The key wraps the Box holding the body and the note editor, so a body drawn again replaces the whole Box in the
                 // card's scroll, the layout that measures again once the body is released (`MeasuresAgain`).
-                else if (CardBody.supported) key(bodyKey) { Box(placesBody.fillMaxWidth().heightIn(min = bodyPlace)) { AndroidView(
+                else if (CardBody.supported) key(bodyKey) { Box(placesBody.fillMaxWidth().heightIn(min = bodyPlace)) { PressPage(
                     modifier = Modifier.fillMaxWidth().height(bodyHeight).padding(horizontal = PhoneTheme.space4)
                         .onSizeChanged { bodyWidth = it.width / density }.testTag("card-body")
-                        .onGloballyPositioned { placed -> placedIn(placed)?.let { bodyAt = it.top } }
-                        .focusLeavesPageOnPress(inputMode),
+                        .onGloballyPositioned { placed -> placedIn(placed)?.let { bodyAt = it.top } },
                     factory = { viewContext ->
                         // A past card's body shows the answers its closing choice sent.
                         val fill = if (card.isPast) card.value["answers"] ?: JsonArray(emptyList()) else drafts.fill(card.id)
@@ -1362,7 +1360,7 @@ internal fun CardPage(
                         NoteEditor(
                             pick, compact = onItsSide, enabled = refusal == null && !busy,
                             onComment = { words -> notes.pick?.let { notes.pick = it.copy(comment = words) } },
-                            onCancel = { notes.pick = null },
+                            onCancel = notes::cancel,
                             onQueue = { andSend -> notes.queue(); if (andSend) send() },
                             modifier = Modifier.padding(start = PhoneTheme.space3, end = PhoneTheme.space3, top = pick.box.bottom.dp + PhoneTheme.space2)
                                 .onPlaced { placed -> placedIn(placed)?.let { noteAt = it } },

@@ -95,7 +95,18 @@ Each scope includes all its own bounds, excludes extra usage, and warns of proje
 A reading that says what the provider does past the allowance adds one line under the meters, such as "Extra usage on · 12% of your monthly limit used · change it on claude.ai" or "Credits: 15 left · change it on chatgpt.com" (`creditsLine`, `docs/quota.md` "Credits past the allowance").
 An unknown fact, a row that is not a reading and a provider Infinitary reads no credits for say nothing.
 A Codex reading that says the account holds saved resets adds one more line under the meters, such as "1 saved reset · use it on chatgpt.com" (`savedResetsLine`, `docs/quota.md` "Saved resets"); none held, or an unknown count, says nothing.
-A Claude or Codex row's menu holds "Keep going on credits", the account's switch (`docs/quota.md`, "Keep going on credits"), with "Only after every included allowance" under it; while the provider says its credits are off the item is dim and says so, such as "Extra usage is off on claude.ai".
+A Claude,
+Codex or OpenCode Go row's menu holds "Keep going on credits",
+the account's switch (`docs/quota.md`,
+"Keep going on credits"),
+with "Only after every included allowance" under it;
+while the provider says its credits are off the item is dim and says so,
+such as "Extra usage is off on claude.ai".
+An OpenCode Go row's item stays pressable after a refusal,
+since OpenCode's answer is the only word on its balance;
+its line under the meters says "Use balance not known yet" while the switch is on and nothing has answered,
+and after a refusal what OpenCode said and where to change it,
+then to press Refresh while the switch is on, since only that press tries the account again.
 Its switch shows whether it is on, and while it is on the credits line ends "keeps going on credits" in place of where to change it, so the line stays one line.
 The item is reached like every menu item, by Tab to the row's menu and the arrows inside it; it is a setting chosen now and then, so it adds no command.
 While a saved reset applies now, a Codex row's menu also holds "Use a saved reset", with "Codex signs in and uses the one that expires first" under it (`savedResetItem`, `docs/codex-client.md`).
@@ -234,7 +245,7 @@ A computer older than `FORGE_SIGN_INS_SINCE` still ends a Claude sign-in with no
 A Claude row shows the allowance that computer read with its own login, or, when macOS there would have to ask first, why it is not read there, with no Retry: that computer never asks on a screen nobody may be at (`docs/helper.md`, "Claude's allowance, never asking").
 A row's menu holds Prefer for crew work, Rename (not for Claude) and Pause, each saved on that computer (`docs/helper.md`, "Prefer, rename and pause, saved here"), and Disconnect, which signs that computer out, and the feed says so; Sign in again runs on that computer too.
 A computer whose Infinitary predates those orders shows the three dimmed, with a note to update it there first; its saved Custom API connections gain Pause and Resume beside Disconnect on the same terms.
-Refresh asks each computer to read its allowance now.
+Refresh asks each computer to read its allowance now, and shows once any computer's account has a reading.
 For Claude, Disconnect signs the account's own folder there out, leaves that computer's terminal login, and the feed line says which (`docs/helper.md`, "Its own sign-ins").
 A card asking to sign in to an account there lands on its row and starts it there (`accountArrival`; "Landing on a row" in the design skill's `SignInOnAMac`), once the home publishes current `flows`.
 A newer window connected to a home without that view keeps each computer's accounts, allowance, Disconnect and saved Custom API connections.

@@ -1372,7 +1372,7 @@ const actionLines = {
       on: z.boolean(),
       deviceId: z.string().min(1).max(64).optional(),
     }),
-    line: "Turn an account's Keep going on credits on or off by id, only on typed captain words: once its allowance is spent it keeps serving on credits set up with its provider, after every included allowance. Claude and Codex only. For an account on a computer that runs work, also pass its deviceId; device-sign-in's state lists its accounts by id.",
+    line: "Turn an account's Keep going on credits on or off by id, only on typed captain words: once its allowance is spent it keeps serving on credits set up with its provider, after every included allowance. Claude, Codex and OpenCode Go only. For an account on a computer that runs work, also pass its deviceId; device-sign-in's state lists its accounts by id.",
     toRequest: (v) => withOptional([v.accountId, v.on], v.deviceId),
     readValue: (c) => ({
       accounts: (c as AccountView[]).map((a) => ({

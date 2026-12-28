@@ -40,8 +40,13 @@ export type BridgeIpc = {
   off(channel: string, handler: (event: unknown, raw: unknown) => void): void;
 };
 
-/** A dropped file's path on disk, which only Electron's `webUtils` can read. */
-export type BridgeFiles = { pathForFile(file: File): string };
+/** What only Electron's own preload modules can do for the window's page. */
+export type BridgeElectron = {
+  /** A dropped file's path on disk (`webUtils`). */
+  pathForFile(file: File): string;
+  /** `plugins.pressForSound` (`webFrame`). */
+  pressForSound(): void;
+};
 
 /**
  * An answer read against its schema. When this app views a newer home, a
@@ -75,7 +80,7 @@ function serializedBoard(board: PushPayload<"inf:tasks">): string {
  * The one window API (docs/architecture.md section 4) over an IPC. The
  * preload freezes it and exposes it as `window.infinitary`.
  */
-export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
+export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateApi {
   async function invoke<C extends InvokeChannel>(
     channel: C,
     ...args: InvokeRequest<C>
@@ -132,7 +137,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       dropped: async (file) => {
         let path = "";
         try {
-          path = files.pathForFile(file);
+          path = electron.pathForFile(file);
         } catch {
           path = "";
         }
@@ -866,6 +871,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
     },
     listings: {
       get: (fresh = false) => invoke("inf:settings:listings:get", fresh),
+      find: (ask) => invoke("inf:settings:listings:find", ask),
       mine: () => invoke("inf:settings:listings:mine"),
       look: (id) => invoke("inf:settings:listings:look", id),
       add: (id) => invoke("inf:settings:listings:add", id),
@@ -1259,6 +1265,7 @@ export function createApi(ipc: BridgeIpc, files: BridgeFiles): FirstmateApi {
       unmountFrame: (mountId) => invoke("inf:frames:unmount", mountId),
       mainAlive: () => invoke("inf:frames:alive"),
       focusedFrame: () => invoke("inf:frames:focused"),
+      pressForSound: () => electron.pressForSound(),
       read: <N extends ReadName>(name: N, args: ReadArgs<N>, grant?: ReadGrant, held?: string) =>
         invokeRead(name, args, grant, held) as Promise<ReadResult<N>>,
       fetch: (call) => invoke("inf:plugins:fetch", call),

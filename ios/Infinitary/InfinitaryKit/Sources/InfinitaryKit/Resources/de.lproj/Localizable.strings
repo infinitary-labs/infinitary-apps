@@ -885,6 +885,7 @@
 "cardConsentMovesDetail" = "Deine Aufgaben, jede nur, wenn du darin klickst oder eine Taste drückst. Es kann nie zusammenführen oder verwerfen.";
 "cardConsentMovesLine" = "Kann deine Aufgaben auf deinen Klick einreihen, starten und aufgeben";
 "cardConsentMovesValue" = "Deine Aufgaben auf deinen Klick: einreihen, starten und aufgeben";
+"cardConsentNoMaker" = "Es nennt keinen Autor und erscheint deshalb wie eines deiner eigenen Panels.";
 "cardConsentNothingOfYours" = "Nichts von dir";
 "cardConsentPanelNote" = "Es führt keinen eigenen Code in der App aus und sendet nichts von %1$@ weg.";
 "cardConsentPanelNoteThrough" = "Es führt keinen eigenen Code in der App aus und sendet nichts von %1$@ weg, außer über diese Integrationen.";
@@ -898,10 +899,15 @@
 "cardConsentTurnBackOn" = "Du kannst ihn wieder einschalten.";
 "cardConsentTurnsOff" = "Schaltet aus";
 "cardConsentTurnsOffInProject" = "Nur für die Aufgaben von %1$@, solange dieser Leitfaden an ist.";
+"cardConsentUpdateAsks" = "Eine neue Version von %1$@ verlangt etwas anderes, als du erlaubt hast.";
+"cardConsentUpdateDropsMaker" = "Eine neue Version von %2$@ nennt ihren Autor %1$@ nicht mehr.";
 "cardConsentUses" = "Nutzt";
 "cardConsentUsesLine" = "Nutzt %1$@: %2$@";
 "cardConsentUsesWhy" = "Warum, in seinen Worten: „%1$@“";
 "cardCreditsKeepWaiting" = "Weiter warten";
+"cardCreditsUnknownCrew" = "OpenCode teilt nicht mit, ob Use balance für dieses Konto an ist. Wenn ja, kann deine Crew nach jedem enthaltenen Kontingent mit deinem OpenCode-Guthaben weitermachen. Wenn es aus ist, lehnt OpenCode ab und die Arbeit wartet.";
+"cardCreditsUnknownCrewThere" = "OpenCode teilt nicht mit, ob Use balance für dieses Konto an ist. Wenn ja, kann Crew-Arbeit %1$@ nach jedem enthaltenen Kontingent mit deinem OpenCode-Guthaben weitergehen. Wenn es aus ist, lehnt OpenCode ab und die Arbeit wartet.";
+"cardCreditsUnknownFirstmate" = "OpenCode teilt nicht mit, ob Use balance für dieses Konto an ist. Wenn ja, können dein erster Offizier und die Crew nach jedem enthaltenen Kontingent mit deinem OpenCode-Guthaben weitermachen. Wenn es aus ist, lehnt OpenCode ab und deine Nachrichten warten. Deine Nachrichten bleiben gespeichert.";
 "cardCrewRefusedHeld" = "Auf diesem Konto startet keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.";
 "cardCrewRefusedKeep" = "Zurückgehalten lassen";
 "cardCrewRefusedMoved" = "Dein erster Offizier hat den Bericht von %2$@ als Ablehnung dieses Kontos durch %1$@ gelesen und die Aufgabe zu einem anderen Anbieter verschoben. Der Bericht lautete:";
@@ -1713,6 +1719,7 @@
 "communityAdded" = "Hinzugefügt";
 "communityAddedNoPanels" = "Du hast noch keine Panels hinzugefügt.";
 "communityAddedNoRunbooks" = "Du hast noch keine Leitfäden hinzugefügt.";
+"communityAllKinds" = "Alle";
 "communityBy" = "von %1$@ · v%2$@";
 "communityDoorPanels" = "Panels, die andere teilen";
 "communityDoorPanelsLine" = "Finde ein Panel, das jemand erstellt hat, und füge es hinzu.";
@@ -1733,7 +1740,11 @@
 "communityMineSignedOut" = "Melde dich in den Einstellungen bei GitHub an, um zu sehen, ob es geteilt ist.";
 "communityMineTakenBack" = "Du hast es zurückgenommen. Wer es hinzugefügt hat, behält seine Kopie.";
 "communityMineTakingBack" = "Wird zurückgenommen. Eine Karte fragt dich, bevor sich etwas ändert.";
+"communityNewestPanels" = "Neueste Panels";
+"communityNewestRunbooks" = "Neueste Leitfäden";
 "communityNoMatch" = "Nichts Geteiltes passt zu „%1$@“.";
+"communityNoMatchPanels" = "Keine Panels passen zu „%1$@“.";
+"communityNoMatchRunbooks" = "Keine Leitfäden passen zu „%1$@“.";
 "communityNoPanels" = "Noch wurden keine Panels geteilt.";
 "communityNoRunbooks" = "Noch wurden keine Leitfäden geteilt.";
 "communityNotRead" = "Noch nicht gelesen.";
@@ -1752,7 +1763,6 @@
 "communityRunbooksPlace" = "Geteilte Leitfäden";
 "communityShareNewVersion" = "Neue Version teilen";
 "communityShareNewVersionNamed" = "Neue Version von %1$@ teilen";
-"communityShowMore" = "Mehr anzeigen";
 "communityTabFind" = "Suchen";
 "communityTabMine" = "Von mir";
 "communityTabsUpdateThere" = "Aktualisiere Infinitary auf %1$@, um zu sehen, was du hinzugefügt und erstellt hast.";
@@ -1762,6 +1772,7 @@
 "communityTryAgain" = "Erneut versuchen";
 "communityUnreadable" = "Diese Version von Infinitary kann die neueste Liste nicht lesen. Aktualisiere Infinitary, um sie zu sehen.";
 "communityUpdateThere" = "Aktualisiere Infinitary auf %1$@, um zu sehen, was andere teilen.";
+"communityWhichKind" = "Art";
 "communityWhyGone" = "Das wird nicht mehr geteilt.";
 "communityWhyMoved" = "Die Liste nennt für diese Version jetzt andere Dateien, daher lässt sie sich nicht hinzufügen.";
 "communityWhyTaken" = "Etwas mit diesem Namen ist schon hier. Entferne es zuerst und füge dann dieses hinzu.";
@@ -2672,6 +2683,8 @@
 "feedMacosPlaceRemovable" = "Dateien auf einem externen Laufwerk";
 "feedMacosRefused" = "macOS auf %1$@ hat eine Antwort für %2$@: Nicht erlauben";
 "feedMacosSomeProgram" = "ein Programm";
+"feedMacosUnanswered" = "Infinitary hat %3$@ beendet: macOS auf %1$@ fragte nach Zugriff (%2$@), und niemand hat dort geantwortet";
+"feedMacosUnansweredAny" = "Infinitary hat %2$@ beendet: macOS auf %1$@ fragte nach einer Berechtigung, und niemand hat dort geantwortet";
 "feedMacosUnheard" = "Infinitary kann nicht mehr erkennen, ob macOS eine Antwort hat";
 "feedMerged" = "Zusammengeführt";
 "feedMergesOnItsOwn" = "führt selbst zusammen";
@@ -2685,6 +2698,7 @@
 "feedNoted" = "Notiert: %1$@";
 "feedPersonalized" = "Erster Offizier · personalisiert: %1$@";
 "feedProblem" = "Problem: %1$@";
+"feedProblemClientStartShortage" = "auf dem Computer war kein Platz, um das Programm des Crewmitglieds zu starten – versuche es gleich erneut";
 "feedProblemFirstMateTold" = "etwas ist schiefgelaufen – dein erster Offizier ist informiert";
 "feedProblemNamedFirstMateTold" = "%1$@ – dein erster Offizier ist informiert";
 "feedProblemRetriedOnItsOwn" = "%1$@ – die App versucht es automatisch erneut";
@@ -2878,10 +2892,12 @@
 "integrationsAskWhole" = "Die ganze Anfrage";
 "integrationsAsksAlwaysHereLine" = "Dasselbe, und spätere Aufrufe an genau diesen Orten laufen aus jeder Aufgabe ohne Nachfrage, bis du sie in den Einstellungen entfernst.";
 "integrationsClientFileNotTaken" = "%1$@ nimmt in dieser Version von Infinitary keine Client-Datei an.";
+"integrationsConfirmGone" = "Der Wortlaut der Frage ist nicht mehr gespeichert.";
 "integrationsConfirmKeeps" = "Eine Immer-Auswahl speichert %1$@, nicht Infinitary.";
 "integrationsConfirmNotNow" = "Nicht jetzt";
 "integrationsConfirmNothingAsks" = "„%1$@“ ist so eingestellt, dass es ohne Frage von Infinitary läuft. Nach einer Immer-Auswahl hier fragt %2$@ nicht mehr, soweit diese Auswahl reicht, also fragt dort nichts mehr vorher. %2$@ speichert sie, nicht Infinitary.";
 "integrationsConfirmSendAsks" = "Solange deine Einstellung für „%1$@“ „Fragt dich“ ist, fragt dich Infinitary weiterhin vor jedem, den du nicht schon anders erlaubt hast. Eine Immer-Auswahl hier beendet die Frage von %2$@ bei jedem, sodass die schon erlaubten dann ohne Frage gehen. %2$@ speichert sie, nicht Infinitary.";
+"integrationsConfirmShown" = "Der Wortlaut der Frage steht nur auf dieser Karte.";
 "integrationsConfirmStepLine" = "Diese Frage betrifft %3$@, einen Lesezugriff, den „%1$@“ braucht. Dein Klick beantwortet sie, dann geht „%1$@“ weiter, und %2$@ fragt vor dem nächsten Schritt vielleicht noch einmal.";
 "integrationsConfirmStepTitle" = "%2$@ fragt vor %3$@ nach, einem Schritt von „%1$@“";
 "integrationsConfirmTitle" = "%2$@ fragt vor „%1$@“ nach";
@@ -3124,9 +3140,11 @@
 "integrationsXSetupTitle" = "X über eine eigene App verbinden";
 "integrationsXSetupTraining" = "X verbietet, ein Basismodell mit seinen Posts zu trainieren. Womit dein KI-Anbieter trainiert, bestimmen dessen eigene Bedingungen.";
 "integrationsXSetupWhichApp" = "X-App";
+"keptAllowance" = "Noch kein Zusammenführen möglich: Die Aufgabe wartet auf das Kontingent deines Tarifs. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald das Kontingent wieder da ist.";
 "keptChecks" = "Dein Zusammenführen wartet: Noch sind nicht alle Überprüfungen erfolgreich. Deine Bestätigung bleibt bestehen. Verändert eine Korrektur die Arbeit, fragt dich sein Crewmitglied erneut, außer die Aufgabe führt selbst zusammen oder eine deiner dauerhaften Anweisungen gilt dafür; sonst läuft das Zusammenführen, sobald die Überprüfungen erfolgreich sind.";
 "keptChecksFailed" = "Dein Zusammenführen wartet auf eine Korrektur: Die Überprüfungen sind fehlgeschlagen. Eine Korrektur bringt eine neue Version mit neuen Überprüfungen: Hat sie die Arbeit verändert, fragt dich sein Crewmitglied auf einer neuen Karte erneut, außer die Aufgabe führt selbst zusammen oder eine deiner dauerhaften Anweisungen gilt dafür; sonst läuft dein Zusammenführen, sobald sie erfolgreich sind.";
 "keptConflict" = "Noch kein Zusammenführen möglich: Es kollidiert mit neuerer Arbeit im Projekt. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald sein Crewmitglied es auf den neuesten Stand gebracht hat und die Überprüfungen erfolgreich sind.";
+"keptContinuation" = "Noch kein Zusammenführen möglich: Die Aufgabe wartet auf ihre geplante Fortsetzung. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald die Aufgabe weitergeht.";
 "keptDecisionQuestion" = "Noch kein Zusammenführen möglich: Die Frage „%1$@“ wartet auf deine Antwort. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald du sie beantwortet hast.";
 "keptDecisionWait" = "Noch kein Zusammenführen möglich: Ihr Crewmitglied wartet auf deine Antwort. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald du geantwortet hast.";
 "keptDraft" = "Noch kein Zusammenführen möglich: Sein Pull Request ist ein Entwurf. Dein Zusammenführen bleibt vorgemerkt und läuft, sobald er zum Review bereit ist.";
@@ -5402,6 +5420,7 @@
 "recordNoteCrewDependenciesFailed" = "konnte die Abhängigkeiten des Projekts nicht installieren – %1$@; das Crewmitglied kann das selbst tun";
 "recordNoteCrewDependenciesFetched" = "Abhängigkeiten installiert; im gemeinsamen pnpm-Store fehlten Pakete, deshalb wurden sie heruntergeladen (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "die Abhängigkeiten des Projekts sind installiert (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "hat die Abhängigkeiten des Projekts nicht installiert: node_modules verweist auf einen Ordner außerhalb dieser Arbeitskopie, den die Installation ändern würde";
 "recordNoteCrewEarlierConversationUnopenable" = "ihre frühere Unterhaltung ließ sich nicht wieder öffnen, deshalb beginnt sie eine neue";
 "recordNoteCrewGuidanceDropped" = "Der erste Offizier hat wartende Hinweise für ihr Crewmitglied verworfen: %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "Hinweise nie zugestellt – %2$@: %1$@";
@@ -6340,6 +6359,8 @@
 "settingsAddRepositoryTitle" = "Ein Repository hinzufügen";
 "settingsAddedAsking" = "Die Karte wartet auf deine Antwort.";
 "settingsAddedFrom" = "Von %1$@ · %2$@ · Version %3$@";
+"settingsAddedFromFolder" = "%1$@ · Version %2$@";
+"settingsAddedFromUnversioned" = "Von %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "%1$@ entfernen? Die Dateien und gespeicherten Daten werden mit entfernt.";
 "settingsAddedPanels" = "Hinzugefügt";
 "settingsAddedStopped" = "Gestoppt: als schädlich aus Community zurückgezogen. Es passiert nichts, bis du es wieder einschaltest.";
@@ -6982,6 +7003,8 @@
 "settingsDevicesExpiredLink" = "Der Link ist abgelaufen, bevor ein Computer ihn genutzt hat.";
 "settingsDevicesExpiredPhone" = "Der Link ist abgelaufen, bevor ein Telefon ihn genutzt hat.";
 "settingsDevicesExpiredPhoneReady" = "Erstell einen neuen, wenn das Telefon bereit ist.";
+"settingsDevicesFirewallBoth" = "Die Firewall auf diesem Computer kann deine anderen Computer und Browser auf deinen anderen Geräten aussperren.";
+"settingsDevicesFirewallBrowsers" = "Die Firewall auf diesem Computer kann Browser auf deinen anderen Geräten aussperren.";
 "settingsDevicesFirewallHere" = "Die Firewall auf diesem Computer kann deine anderen Computer aussperren.";
 "settingsDevicesFirewallNixos" = "Um sie hereinzulassen, füge dies deiner NixOS-Konfiguration hinzu und baue sie neu:";
 "settingsDevicesFirewallRunOnce" = "Um sie hereinzulassen, führe dies einmal in einem Terminal aus:";
@@ -8032,6 +8055,7 @@
 "settingsOutsideDataDeleteButton" = "Löschen";
 "settingsOutsideDataDescription" = "Ersetzt die %3$@, die dein erster Offizier und deine Crew gelesen haben, in jeder gespeicherten Unterhaltung durch eine Notiz, auf %1$@ und auf den Computern, die deine Arbeit ausführen. Sie verschwinden außerdem von selbst %2$@ Tage, nachdem sie gelesen wurden.";
 "settingsOutsideDataGoogleContent" = "Google-Inhalte";
+"settingsOutsideDataOldCopies" = "Alte Kopien, etwa was ein Umzug auf einen anderen Computer zurückließ, bleiben, bis sie entfernt werden.";
 "settingsOutsideDataXContent" = "X-Inhalte";
 "settingsPanelsAppOnlyHides" = "Die eigenen Panels der App lassen sich nur ausblenden";
 "settingsPanelsBottom" = "Unten";
@@ -8848,9 +8872,14 @@
 "settingsSubscriptionsCreditsCopilotAvailable" = "Bezahlte Premium-Anfragen an";
 "settingsSubscriptionsCreditsCopilotOff" = "Bezahlte Premium-Anfragen aus";
 "settingsSubscriptionsCreditsKeepsGoing" = "macht mit Guthaben weiter";
+"settingsSubscriptionsCreditsOpenCodeInUse" = "Antwortet gerade über dein OpenCode-Guthaben";
+"settingsSubscriptionsCreditsOpenCodeOff" = "Use balance aus";
+"settingsSubscriptionsCreditsOpenCodeSpent" = "OpenCode-Guthaben oder -Budget aufgebraucht";
+"settingsSubscriptionsCreditsOpenCodeUnknown" = "Use balance noch nicht bekannt";
 "settingsSubscriptionsCreditsRefusedHoldLabel" = "braucht Guthaben";
 "settingsSubscriptionsCreditsRefusedHoldText" = "Das Guthaben dieser Anmeldung reicht nicht aus.";
 "settingsSubscriptionsCreditsWhere" = "ändern auf %1$@";
+"settingsSubscriptionsCreditsWhereRefresh" = "auf %2$@ ändern, dann %1$@ drücken";
 "settingsSubscriptionsCrewPreferredMarkTitle" = "Crew-Arbeit bevorzugt dieses Konto";
 "settingsSubscriptionsDotNoReading" = "%1$@ · kein Kontingent gelesen";
 "settingsSubscriptionsDotNotSignedInYet" = "noch nicht angemeldet";
@@ -9998,7 +10027,9 @@
 "taskTimeLaneNothingRecorded" = "Nichts aufgezeichnet";
 "taskTimeLaneRead" = "%2$@: %1$@";
 "taskTimeLaneReview" = "Review";
+"taskTimeLaneWaitingForStart" = "Wartet auf Starten";
 "taskTimeLaneWaitingInLine" = "Wartet in der Schlange";
+"taskTimeLaneWaitingOnWork" = "Wartet auf andere Arbeit";
 "taskTimeLaneWaitingOnYou" = "Wartet auf dich";
 "taskTimeLaneWorking" = "Arbeitet";
 "taskTimeMinutes" = "%1$@ Min";
@@ -10394,7 +10425,9 @@
 "viewPillControlOff" = "Dieser Computer übernimmt Arbeit für deinen ersten Offizier auf %1$@. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf %1$@ unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.";
 "viewPillNewer" = "Auf %1$@ läuft eine neuere Version von Infinitary. Aktualisiere Infinitary auf diesem Computer, um Änderungen vorzunehmen.";
 "viewPillNewerHears" = "%1$@ hat ein neueres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary auf diesem Computer aktualisiert ist.";
+"viewPillNoControl" = "Dieser Computer kann deinen ersten Offizier auf %1$@ nicht steuern. Um ihn von hier zu steuern, schalte auf %1$@ unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.";
 "viewPillOlderHears" = "%1$@ hat ein älteres Infinitary. Dein erster Offizier hört deine Nachrichten weiterhin, und die Schaltflächen kommen zurück, sobald Infinitary dort aktualisiert ist.";
+"viewPillWorkStarting" = "Dieser Computer bereitet sich darauf vor, Arbeit für deinen ersten Offizier auf %1$@ zu übernehmen. Er kann ihn nicht steuern. Um ihn von hier zu steuern, schalte auf %1$@ unter Einstellungen → Geräte für diesen Computer Kann deinen ersten Offizier steuern ein.";
 "viewReturnPasteLabel" = "Die Adresse, auf der dein Browser nach %1$@ gelandet ist";
 "viewReturnPasteLead" = "Bestätige auf der Seite von %1$@. Danach landet dein Browser auf einer Seite, die nicht erreichbar ist. Kopiere die Adresse dieser Seite und füge sie hier ein.";
 "viewReturnPastePlaceholder" = "Adresse einfügen";

@@ -885,6 +885,7 @@
 "cardConsentMovesDetail" = "Các tác vụ của bạn, chỉ khi bạn nhấn chuột hoặc nhấn phím trong đó. Bảng không bao giờ có thể gộp hoặc hủy bỏ.";
 "cardConsentMovesLine" = "Có thể xếp hàng, khởi chạy và bỏ qua tác vụ của bạn khi bạn nhấn";
 "cardConsentMovesValue" = "Tác vụ của bạn khi bạn nhấn: xếp hàng, khởi chạy và bỏ qua";
+"cardConsentNoMaker" = "Bảng không ghi tên người làm, nên hiển thị như một bảng của chính bạn.";
 "cardConsentNothingOfYours" = "Không lưu gì của bạn";
 "cardConsentPanelNote" = "Bảng không chạy mã riêng trong ứng dụng và không gửi gì ra khỏi %1$@.";
 "cardConsentPanelNoteThrough" = "Bảng không chạy mã riêng trong ứng dụng và không gửi gì ra khỏi %1$@, ngoại trừ qua các tích hợp đó.";
@@ -898,10 +899,15 @@
 "cardConsentTurnBackOn" = "Bạn có thể bật lại sau.";
 "cardConsentTurnsOff" = "Tắt";
 "cardConsentTurnsOffInProject" = "Chỉ với các tác vụ của %1$@, khi quy trình này đang bật.";
+"cardConsentUpdateAsks" = "Phiên bản mới của %1$@ yêu cầu điều khác với những gì bạn đã đồng ý.";
+"cardConsentUpdateDropsMaker" = "Phiên bản mới của %2$@ không còn ghi tên người làm là %1$@.";
 "cardConsentUses" = "Sử dụng";
 "cardConsentUsesLine" = "Sử dụng %1$@: %2$@";
 "cardConsentUsesWhy" = "Lý do, theo lời mô tả: “%1$@”";
 "cardCreditsKeepWaiting" = "Tiếp tục chờ";
+"cardCreditsUnknownCrew" = "OpenCode không cho biết Use balance có đang bật cho tài khoản này hay không. Nếu đang bật, thủy thủ đoàn của bạn có thể tiếp tục bằng số dư OpenCode của bạn, sau khi hết mọi hạn mức kèm theo. Nếu đang tắt, OpenCode từ chối và công việc sẽ chờ.";
+"cardCreditsUnknownCrewThere" = "OpenCode không cho biết Use balance có đang bật cho tài khoản này hay không. Nếu đang bật, công việc của thủy thủ đoàn %1$@ có thể tiếp tục bằng số dư OpenCode của bạn, sau khi hết mọi hạn mức kèm theo. Nếu đang tắt, OpenCode từ chối và công việc sẽ chờ.";
+"cardCreditsUnknownFirstmate" = "OpenCode không cho biết Use balance có đang bật cho tài khoản này hay không. Nếu đang bật, thuyền phó và thủy thủ đoàn của bạn có thể tiếp tục bằng số dư OpenCode của bạn, sau khi hết mọi hạn mức kèm theo. Nếu đang tắt, OpenCode từ chối và tin nhắn của bạn sẽ chờ. Tin nhắn của bạn được giữ lại.";
 "cardCrewRefusedHeld" = "Không có công việc mới nào của thủy thủ đoàn bắt đầu trên tài khoản này, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó. Tạm dừng hoặc gỡ tài khoản vẫn ở trong Cài đặt.";
 "cardCrewRefusedKeep" = "Tiếp tục giữ lại";
 "cardCrewRefusedMoved" = "Thuyền phó của bạn đọc báo cáo của %2$@ là %1$@ từ chối tài khoản này, và đã chuyển tác vụ sang nhà cung cấp khác. Báo cáo viết:";
@@ -1713,6 +1719,7 @@
 "communityAdded" = "Đã thêm";
 "communityAddedNoPanels" = "Bạn chưa thêm bảng nào.";
 "communityAddedNoRunbooks" = "Bạn chưa thêm quy trình nào.";
+"communityAllKinds" = "Tất cả";
 "communityBy" = "của %1$@ · v%2$@";
 "communityDoorPanels" = "Bảng mọi người chia sẻ";
 "communityDoorPanelsLine" = "Tìm một bảng người khác đã tạo và thêm vào.";
@@ -1733,7 +1740,11 @@
 "communityMineSignedOut" = "Đăng nhập GitHub trong Cài đặt để xem mục này đã được chia sẻ chưa.";
 "communityMineTakenBack" = "Bạn đã rút lại. Những người đã thêm vẫn giữ bản của họ.";
 "communityMineTakingBack" = "Đang rút lại. Một thẻ sẽ hỏi bạn trước khi có gì thay đổi.";
+"communityNewestPanels" = "Bảng mới nhất";
+"communityNewestRunbooks" = "Quy trình mới nhất";
 "communityNoMatch" = "Không có mục nào được chia sẻ khớp với \"%1$@\".";
+"communityNoMatchPanels" = "Không có bảng nào khớp với \"%1$@\".";
+"communityNoMatchRunbooks" = "Không có quy trình nào khớp với \"%1$@\".";
 "communityNoPanels" = "Chưa có bảng nào được chia sẻ.";
 "communityNoRunbooks" = "Chưa có quy trình nào được chia sẻ.";
 "communityNotRead" = "Chưa đọc.";
@@ -1752,7 +1763,6 @@
 "communityRunbooksPlace" = "Quy trình được chia sẻ";
 "communityShareNewVersion" = "Chia sẻ phiên bản mới";
 "communityShareNewVersionNamed" = "Chia sẻ phiên bản mới của %1$@";
-"communityShowMore" = "Xem thêm";
 "communityTabFind" = "Tìm";
 "communityTabMine" = "Của tôi";
 "communityTabsUpdateThere" = "Cập nhật Infinitary trên %1$@ để xem những gì bạn đã thêm và tạo.";
@@ -1762,6 +1772,7 @@
 "communityTryAgain" = "Thử lại";
 "communityUnreadable" = "Phiên bản Infinitary này không đọc được danh sách mới nhất. Hãy cập nhật Infinitary để xem.";
 "communityUpdateThere" = "Cập nhật Infinitary trên %1$@ để xem những gì mọi người chia sẻ.";
+"communityWhichKind" = "Loại";
 "communityWhyGone" = "Mục này không còn được chia sẻ.";
 "communityWhyMoved" = "Danh sách hiện nêu các tệp khác cho phiên bản này nên không thể thêm.";
 "communityWhyTaken" = "Đã có mục trùng tên ở đây. Hãy xóa mục đó trước rồi thêm mục này.";
@@ -2672,6 +2683,8 @@
 "feedMacosPlaceRemovable" = "tệp trên ổ đĩa ngoài";
 "feedMacosRefused" = "macOS trên %1$@ đã có câu trả lời cho %2$@: Không cho phép";
 "feedMacosSomeProgram" = "một chương trình";
+"feedMacosUnanswered" = "Infinitary đã dừng %3$@: macOS trên %1$@ hỏi về %2$@ và không ai trả lời ở đó";
+"feedMacosUnansweredAny" = "Infinitary đã dừng %2$@: macOS trên %1$@ xin một quyền và không ai trả lời ở đó";
 "feedMacosUnheard" = "Infinitary không còn biết được macOS đã có câu trả lời hay chưa";
 "feedMerged" = "Đã gộp";
 "feedMergesOnItsOwn" = "tự động gộp";
@@ -2685,6 +2698,7 @@
 "feedNoted" = "Đã ghi nhận: %1$@";
 "feedPersonalized" = "Thuyền phó · đã cá nhân hóa: %1$@";
 "feedProblem" = "Sự cố: %1$@";
+"feedProblemClientStartShortage" = "máy tính không còn chỗ để khởi động chương trình của thủy thủ - hãy thử lại sau ít phút";
 "feedProblemFirstMateTold" = "đã có lỗi xảy ra - thuyền phó của bạn đã được báo";
 "feedProblemNamedFirstMateTold" = "%1$@ - thuyền phó của bạn đã được báo";
 "feedProblemRetriedOnItsOwn" = "%1$@ - ứng dụng sẽ tự thử lại";
@@ -2878,10 +2892,12 @@
 "integrationsAskWhole" = "Toàn bộ yêu cầu";
 "integrationsAsksAlwaysHereLine" = "Tương tự, và các lệnh gọi sau đó tại cùng những nơi này sẽ chạy từ bất kỳ tác vụ nào mà không hỏi cho đến khi bạn gỡ bỏ trong Cài đặt.";
 "integrationsClientFileNotTaken" = "%1$@ không nhận tệp ứng dụng khách trong phiên bản Infinitary này.";
+"integrationsConfirmGone" = "Nội dung câu hỏi không còn được lưu giữ.";
 "integrationsConfirmKeeps" = "Lựa chọn Luôn cho phép do %1$@ lưu giữ, không phải Infinitary.";
 "integrationsConfirmNotNow" = "Để sau";
 "integrationsConfirmNothingAsks" = "“%1$@” được đặt để chạy mà Infinitary không hỏi. Sau khi chọn Luôn cho phép tại đây, %2$@ ngừng hỏi trong phạm vi lựa chọn đó, nên ở đó không còn gì hỏi trước nữa. %2$@ lưu giữ lựa chọn này, không phải Infinitary.";
 "integrationsConfirmSendAsks" = "Khi cài đặt cho “%1$@” là Hỏi bạn, Infinitary vẫn hỏi bạn trước mỗi lần chưa được cho phép theo cách khác. Chọn Luôn cho phép tại đây sẽ tắt câu hỏi của %2$@ cho mọi lần, nên những lần bạn đã cho phép sẽ đi qua không cần hỏi. %2$@ lưu giữ lựa chọn này, không phải Infinitary.";
+"integrationsConfirmShown" = "Nội dung câu hỏi chỉ hiện trên thẻ này.";
 "integrationsConfirmStepLine" = "Câu hỏi này dành cho %3$@, một thao tác đọc mà “%1$@” cần. Nhấp của bạn sẽ trả lời câu hỏi này, rồi “%1$@” tiếp tục, và %2$@ có thể hỏi lại trước bước tiếp theo.";
 "integrationsConfirmStepTitle" = "%2$@ hỏi trước bước %3$@ của “%1$@”";
 "integrationsConfirmTitle" = "%2$@ hỏi trước “%1$@”";
@@ -3124,9 +3140,11 @@
 "integrationsXSetupTitle" = "Kết nối X qua ứng dụng của riêng bạn";
 "integrationsXSetupTraining" = "X cấm huấn luyện mô hình nền tảng trên các bài đăng của X. Nhà cung cấp AI của bạn huấn luyện trên dữ liệu nào là do điều khoản riêng của nhà cung cấp đó quyết định.";
 "integrationsXSetupWhichApp" = "Ứng dụng X";
+"keptAllowance" = "Chưa thể gộp: tác vụ đang chờ hạn mức gói của bạn. Lệnh gộp của bạn được giữ lại và sẽ chạy khi hạn mức trở lại.";
 "keptChecks" = "Lệnh gộp của bạn đang chờ: các kiểm tra chưa đạt hết. Phê duyệt của bạn được giữ lại. Nếu một bản sửa làm thay đổi công việc, thủy thủ sẽ hỏi lại bạn, trừ khi tác vụ tự động gộp hoặc một chỉ dẫn thường trực của bạn áp dụng cho nó; nếu không, lệnh gộp sẽ chạy khi các kiểm tra đạt.";
 "keptChecksFailed" = "Lệnh gộp của bạn đang chờ bản sửa: các kiểm tra đã thất bại. Bản sửa sẽ tạo ra phiên bản mới với các kiểm tra mới: nếu công việc thay đổi, thủy thủ sẽ hỏi lại bạn trên một thẻ mới, trừ khi tác vụ tự động gộp hoặc một chỉ dẫn thường trực của bạn áp dụng cho nó; nếu không, lệnh gộp của bạn sẽ chạy ngay khi các kiểm tra đạt.";
 "keptConflict" = "Chưa thể gộp: không khớp với công việc mới hơn trong dự án. Lệnh gộp của bạn được giữ lại và sẽ chạy khi thủy thủ đã cập nhật và các kiểm tra đạt.";
+"keptContinuation" = "Chưa thể gộp: tác vụ đang chờ lần tiếp tục đã lên lịch. Lệnh gộp của bạn được giữ lại và sẽ chạy khi tác vụ tiếp tục.";
 "keptDecisionQuestion" = "Chưa thể gộp: câu hỏi “%1$@” đang chờ bạn trả lời. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi bạn trả lời.";
 "keptDecisionWait" = "Chưa thể gộp: thủy thủ của tác vụ đang chờ bạn trả lời. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi bạn trả lời.";
 "keptDraft" = "Chưa thể gộp: pull request đang ở trạng thái nháp. Lệnh gộp của bạn được giữ lại và sẽ chạy khi sẵn sàng rà soát.";
@@ -5402,6 +5420,7 @@
 "recordNoteCrewDependenciesFailed" = "không thể cài đặt các gói phụ thuộc của dự án - %1$@; thủy thủ có thể tự làm việc này";
 "recordNoteCrewDependenciesFetched" = "đã cài đặt các gói phụ thuộc; kho pnpm dùng chung thiếu một số gói, nên chúng đã được tải về (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "các gói phụ thuộc của dự án đã được cài đặt (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "chưa cài đặt các gói phụ thuộc của dự án: node_modules liên kết tới một thư mục nằm ngoài bản sao làm việc này, và việc cài đặt sẽ thay đổi thư mục đó";
 "recordNoteCrewEarlierConversationUnopenable" = "không thể mở lại cuộc trò chuyện trước đó của nó, nên nó bắt đầu một cuộc trò chuyện mới";
 "recordNoteCrewGuidanceDropped" = "Thuyền phó đã bỏ các hướng dẫn đang chờ gửi cho thủy thủ của nó: %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "hướng dẫn đã không được gửi tới - %2$@: %1$@";
@@ -6340,6 +6359,8 @@
 "settingsAddRepositoryTitle" = "Thêm kho lưu trữ";
 "settingsAddedAsking" = "Thẻ của mục này đang chờ câu trả lời của bạn.";
 "settingsAddedFrom" = "Của %1$@ · %2$@ · phiên bản %3$@";
+"settingsAddedFromFolder" = "%1$@ · phiên bản %2$@";
+"settingsAddedFromUnversioned" = "Của %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "Gỡ bỏ %1$@? Các tệp và dữ liệu đã lưu sẽ bị gỡ cùng.";
 "settingsAddedPanels" = "Đã thêm";
 "settingsAddedStopped" = "Đã dừng: mục này bị rút khỏi Cộng đồng vì gây hại. Nó không làm gì cho đến khi bạn bật lại.";
@@ -6982,6 +7003,8 @@
 "settingsDevicesExpiredLink" = "Liên kết đã hết hạn trước khi máy tính nào kịp dùng.";
 "settingsDevicesExpiredPhone" = "Liên kết đã hết hạn trước khi điện thoại nào kịp dùng.";
 "settingsDevicesExpiredPhoneReady" = "Hãy tạo một liên kết mới khi điện thoại đã sẵn sàng.";
+"settingsDevicesFirewallBoth" = "Tường lửa trên máy tính này có thể chặn các máy tính khác của bạn và trình duyệt trên các thiết bị khác của bạn.";
+"settingsDevicesFirewallBrowsers" = "Tường lửa trên máy tính này có thể chặn trình duyệt trên các thiết bị khác của bạn.";
 "settingsDevicesFirewallHere" = "Tường lửa trên máy tính này có thể chặn các máy tính khác của bạn.";
 "settingsDevicesFirewallNixos" = "Để cho phép chúng vào, hãy thêm dòng này vào cấu hình NixOS của bạn và dựng lại:";
 "settingsDevicesFirewallRunOnce" = "Để cho phép chúng vào, hãy chạy lệnh này một lần trong terminal:";
@@ -8032,6 +8055,7 @@
 "settingsOutsideDataDeleteButton" = "Xóa";
 "settingsOutsideDataDescription" = "Thay thế %3$@ mà thuyền phó và thủy thủ đoàn đã đọc bằng một ghi chú, trong mọi cuộc trò chuyện đã lưu trên %1$@ và trên các máy tính chạy công việc của bạn. Dữ liệu này cũng tự động bị xóa sau %2$@ ngày kể từ khi đọc.";
 "settingsOutsideDataGoogleContent" = "nội dung Google";
+"settingsOutsideDataOldCopies" = "Các bản sao cũ, chẳng hạn những gì còn lại sau khi chuyển sang máy tính khác, vẫn ở lại cho đến khi được gỡ bỏ.";
 "settingsOutsideDataXContent" = "nội dung X";
 "settingsPanelsAppOnlyHides" = "Các bảng sẵn có của ứng dụng chỉ có thể ẩn đi";
 "settingsPanelsBottom" = "Dưới";
@@ -8848,9 +8872,14 @@
 "settingsSubscriptionsCreditsCopilotAvailable" = "Yêu cầu cao cấp trả phí đang bật";
 "settingsSubscriptionsCreditsCopilotOff" = "Yêu cầu cao cấp trả phí đang tắt";
 "settingsSubscriptionsCreditsKeepsGoing" = "tiếp tục dùng tín dụng";
+"settingsSubscriptionsCreditsOpenCodeInUse" = "Hiện đang trả lời bằng số dư OpenCode của bạn";
+"settingsSubscriptionsCreditsOpenCodeOff" = "Use balance đang tắt";
+"settingsSubscriptionsCreditsOpenCodeSpent" = "Đã dùng hết số dư hoặc ngân sách OpenCode";
+"settingsSubscriptionsCreditsOpenCodeUnknown" = "Chưa biết trạng thái Use balance";
 "settingsSubscriptionsCreditsRefusedHoldLabel" = "cần tín dụng";
 "settingsSubscriptionsCreditsRefusedHoldText" = "Số dư tín dụng của tài khoản đăng nhập này quá thấp.";
 "settingsSubscriptionsCreditsWhere" = "thay đổi trên %1$@";
+"settingsSubscriptionsCreditsWhereRefresh" = "thay đổi trên %2$@, rồi nhấn %1$@";
 "settingsSubscriptionsCrewPreferredMarkTitle" = "Công việc của thủy thủ đoàn ưu tiên tài khoản này";
 "settingsSubscriptionsDotNoReading" = "%1$@ · chưa có lần đọc hạn mức";
 "settingsSubscriptionsDotNotSignedInYet" = "chưa đăng nhập";
@@ -9998,7 +10027,9 @@
 "taskTimeLaneNothingRecorded" = "Không có ghi nhận";
 "taskTimeLaneRead" = "%2$@: %1$@";
 "taskTimeLaneReview" = "Rà soát";
+"taskTimeLaneWaitingForStart" = "Đang chờ Bắt đầu";
 "taskTimeLaneWaitingInLine" = "Đang xếp hàng";
+"taskTimeLaneWaitingOnWork" = "Đang chờ công việc khác";
 "taskTimeLaneWaitingOnYou" = "Đang chờ bạn";
 "taskTimeLaneWorking" = "Đang làm";
 "taskTimeMinutes" = "%1$@ phút";
@@ -10394,7 +10425,9 @@
 "viewPillControlOff" = "Máy tính này nhận công việc cho thuyền phó của bạn trên %1$@. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$@.";
 "viewPillNewer" = "%1$@ đang chạy bản Infinitary mới hơn. Hãy cập nhật Infinitary trên máy tính này để thực hiện thay đổi.";
 "viewPillNewerHears" = "%1$@ đang chạy bản Infinitary mới hơn. Thuyền phó của bạn vẫn nhận được tin nhắn, và các nút sẽ hiện lại sau khi bạn cập nhật Infinitary trên máy tính này.";
+"viewPillNoControl" = "Máy tính này không điều khiển được thuyền phó của bạn trên %1$@. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$@.";
 "viewPillOlderHears" = "%1$@ đang chạy bản Infinitary cũ hơn. Thuyền phó của bạn vẫn nhận được tin nhắn, và các nút sẽ hiện lại sau khi bạn cập nhật Infinitary trên máy đó.";
+"viewPillWorkStarting" = "Máy tính này đang chuẩn bị nhận công việc cho thuyền phó của bạn trên %1$@. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$@.";
 "viewReturnPasteLabel" = "Địa chỉ mà trình duyệt của bạn dừng lại sau khi rời %1$@";
 "viewReturnPasteLead" = "Hãy duyệt trên trang của %1$@. Trình duyệt của bạn sẽ dừng ở một trang không thể truy cập được. Hãy sao chép địa chỉ của trang đó và dán vào đây.";
 "viewReturnPastePlaceholder" = "dán địa chỉ vào đây";

@@ -1379,6 +1379,118 @@
       <string>Einstellungen · %1$ld Werte</string>
     </dict>
   </dict>
+  <key>communityPanelsBest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Panel, beste Treffer zuerst</string>
+      <key>other</key>
+      <string>%1$ld Panels, beste Treffer zuerst</string>
+    </dict>
+  </dict>
+  <key>communityPanelsNewest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Panel, neueste zuerst</string>
+      <key>other</key>
+      <string>%1$ld Panels, neueste zuerst</string>
+    </dict>
+  </dict>
+  <key>communityRunbooksBest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Leitfaden, beste Treffer zuerst</string>
+      <key>other</key>
+      <string>%1$ld Leitfäden, beste Treffer zuerst</string>
+    </dict>
+  </dict>
+  <key>communityRunbooksNewest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Leitfaden, neueste zuerst</string>
+      <key>other</key>
+      <string>%1$ld Leitfäden, neueste zuerst</string>
+    </dict>
+  </dict>
+  <key>communityShowAllPanels</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Panel anzeigen</string>
+      <key>other</key>
+      <string>Alle %1$ld Panels anzeigen</string>
+    </dict>
+  </dict>
+  <key>communityShowAllRunbooks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Leitfaden anzeigen</string>
+      <key>other</key>
+      <string>Alle %1$ld Leitfäden anzeigen</string>
+    </dict>
+  </dict>
+  <key>communityShowMoreCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld weitere anzeigen</string>
+      <key>other</key>
+      <string>%1$ld weitere anzeigen</string>
+    </dict>
+  </dict>
   <key>composerLines</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

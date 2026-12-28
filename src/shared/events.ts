@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { machineLoginOutcomeSchema } from "./accounts";
 import { sentLineFields } from "./attachments";
-import { CUT_OFF_CLASSES } from "./authFailure";
+import { CREDITS_REFUSED_STATES, CUT_OFF_CLASSES } from "./authFailure";
 import { deviceAbilitySchema } from "./deviceAbilities";
 import { deviceKindSchema, foundToolsSchema } from "./devices";
 import { emoteWords, FIRSTMATE_EMOTES } from "./emotes";
@@ -174,6 +174,8 @@ export const cutOffSchema = z.object({
   model: z.string().min(1).optional(),
   /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
   limit: z.string().min(1).optional(),
+  /** What the refusal said of the credits past the allowance (`opencode-go-credits.md`). */
+  creditsState: z.enum(CREDITS_REFUSED_STATES).optional(),
 });
 
 /**

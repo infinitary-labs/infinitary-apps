@@ -846,7 +846,9 @@ jobs:
       # serves the tool surface the source declares, and adds to the Firstmate
       # seat only the attachments docs/claude-client.md accepts
       # (claudeToolSurface.test.ts otherwise runs against the SDK's own
-      # copy). A runner that has a client - a self-hosted one is somebody's
+      # copy), and still moves a command that would hold a crewmate's turn
+      # (claudeTurnFreed.integration.test.ts, which that copy skips). A
+      # runner that has a client - a self-hosted one is somebody's
       # own Mac - is captured against that client exactly as installed, never
       # updated or replaced from here; only a runner with none gets one the
       # way a person does, from the vendor's native installer.
@@ -861,7 +863,7 @@ jobs:
           fi
           test -x "$claude_bin" || { echo "::error title=Claude Code missing::no installed client, and the native installer left none at ~/.local/bin/claude"; exit 1; }
           "$claude_bin" --version
-          INFINITARY_CLAUDE_CLI="$claude_bin" pnpm exec vitest run src/core/claude/claudeToolSurface.test.ts
+          INFINITARY_CLAUDE_CLI="$claude_bin" pnpm exec vitest run src/core/claude/claudeToolSurface.test.ts src/core/claude/claudeTurnFreed.integration.test.ts
       # The interaction eval gate (docs/replay-harness.md): replays the
       # committed captain sessions and fails on any metric that regressed
       # from tests/fixtures/replay/baseline.json.

@@ -17,6 +17,12 @@ the client or on Linux the keeper above it (`docs/helper/leftover-parent.md`),
 as its task's process root and releases the root on process exit.
 The resource observer never signals that process; the existing session lifecycle still owns close and cancellation.
 The client's stderr goes to the existing host log callback.
+A client the system refuses to start for want of room is a passing shortage: its error event names `EAGAIN`, `ENOMEM`, `EMFILE` or `ENFILE`, with no pid.
+The hook keeps that code (`ClaudeClientExit.startShortage`), since the SDK's wrapped error may not.
+The session then ends the prompt with `ClientStartShortage`.
+No model read it, so a crewmate's turn takes the honest retry with its task open (`docs/inbox.md`).
+Its Activity line says the computer had no room to start the crewmate's program.
+A missing or refused program (`ENOENT`, `EACCES`) keeps its own handling.
 The SDK's custom-process contract delivers plain process exit, unlike its default local adapter's bounded stderr-close delay and built-in stderr tail in exit errors, so a client's exit error carries its code but no stderr tail; diagnostics remain in the host log.
 Task attribution and its limitations are owned by `docs/helper.md`, "Running tasks’ resource use".
 
@@ -31,7 +37,18 @@ The command's shell runs the person's start-up files first, which may set anothe
 The client stops writing that snapshot after 10 s, before its search path line, when start-up files run slowly, as when many sessions start at once after the app restarts.
 So on a Mac or Linux the session also hands its client its search path in `INFINITARY_CREW_SHELL_PATH`, which start-up files leave alone, and the program sets it ahead of the command, after which a whole snapshot sets its own.
 The program also takes the person's token command out of the command's environment, since only the client needs it ("Access a company set up"); with a prefix of the person's own, it stays in.
+The program gives a shell command an empty input:
+when a command holds a heredoc,
+the client leaves the shell's input open and never writes to it,
+so a program that reads it,
+such as a bare `cat > /dev/null`,
+would never end,
+while a heredoc still feeds its own program.
 With a prefix, the client also runs its command-line tool servers and command hooks through it; a crewmate's session declares neither (`settingSources: []`, `strictMcpConfig: true`, and its hooks are the app's own in-process callbacks), and those would run in the client's group, which neither they nor the client leads, so the channel would keep none of them.
+Those read what the client writes to them,
+so the program leaves the input of a start that carries `CLAUDE_PROJECT_DIR` as it is:
+the client sets that variable on each hook and tool server and on no shell command.
+A client whose own environment holds the variable passes it on to its shell commands, which then keep the open input.
 On Windows the client runs every command in Git Bash, so the app sets only the prefix, and the program runs the command in Git Bash's bash; the app makes the program lead a Windows job in place of a process group (`docs/heavy-runs.md`, "On Windows").
 A prefix the person set for their own client stays theirs, so a command left running from that crewmate's shell is not refused; a command folder whose path the client would split at ` -` gets no prefix.
 `claudeSession.test.ts` (and its record,
@@ -41,7 +58,11 @@ refused after the shell ended,
 and `claudeCrewShell.integration.test.ts` a command started the client's way with a cut snapshot,
 in a zsh or bash whose start-up file sets the system's folders,
 running on the client's search path,
-and one running without the person's token command.
+one running without the person's token command,
+and the input each kind of start gets,
+a hook's,
+a tool server's and `--exec`'s kept,
+on Windows too in the Windows check's tests job.
 
 The client keeps its own scratch,
 a folder per session with its background commands' output and its scratchpad,
@@ -178,7 +199,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `INFINITARY_CLAUDE_CLI` overrides the path (a missing override path is "no client", never a fallback); `tests/e2e/launch.ts` gives EVERY e2e run `tests/e2e/mockClaudeClient.ts` unless the spec names its own, so a developer's real client is never spawned by a test.
   A spec that asks for `claudeTurns` gets the stub's turn mode: a session that runs turns goes to the SDK's own co-released client from `node_modules`, boxed into the run's throwaway HOME with a dummy key and the mock provider's address (`docs/e2e-contracts.md` "Claude turns").
   That copy is the test harness's, never the app's.
-  `verify.yml` installs today's native client and runs `claudeToolSurface.test.ts` against it; on a runner with no client that test lets the SDK spawn its own copy.
+  `verify.yml` installs today's native client and runs `claudeToolSurface.test.ts` and `claudeTurnFreed.integration.test.ts` against it;
+  with no client the first lets the SDK spawn its own copy and the second skips.
   **The client TRUNCATES a tool description at 2,048 characters**.
   It also transliterates non-ASCII in one.
   A tool's schema reaches the model whole, nested descriptions and limits included, because the app serves its tools from its own copy of the MCP server (`claudeToolServer`, `src/core/claude/claudeTaskTools.ts`), never from the SDK's `createSdkMcpServer`.
@@ -377,7 +399,11 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
     Accepted because each goes only to Anthropic, the provider the person signed in to, or to the gateway their own or their organization's Claude Code settings name ("Access a company set up"), which already holds all of it from the login and the request itself, as Claude Code sends it there too; none of it is a credential; and none of it asks the first mate to do anything.
     The switches that would remove it cannot be used: `--bare` (`CLAUDE_CODE_SIMPLE`) is the documented mode that trims them, but it never reads the OAuth login, and the app serves only the person's own login (F14).
-    `excludeDynamicSections` moves the working directory rather than removing it and applies only to the preset prompt, which the seat does not use.
+    `excludeDynamicSections` moves the working directory rather than removing it and applies only to the preset prompt,
+    which the seat does not use;
+    a crewmate's session sets it,
+    so its prompt is the same bytes for every task (`docs/orchestrator-contract.md`,
+    "The start-up text is the same for every task").
     `claudeToolSurface.test.ts` holds the set on the client the product runs (`verify.yml` points it at today's native install): the seat's session on the boxed client, with a made-up account email and a quiet run of tool calls, may carry only the attachment types above, `environment` only the fields above and `session_context` only the email, so a client that adds one fails there instead of reaching the first mate unseen.
   - **Hermetic runs** box the SDK's co-released client with the e2e stub's turn mode and `credential: "subscription"` (a dummy subscription token, with which the client pushes plan readings a key never gets) against a local stub of the Messages API (`tests/helpers/anthropicDialect.ts`): a 401 classifies `signed_out`, a 429 with `rejected` unified headers `no_headroom` with its reset (the client pushes the `rejected` reading before it reports the error), a 403 organisation refusal (`oauth_org_not_allowed`) `refused`.
     `claudeFirstmateSeat.live.test.ts` runs the same seat on the machine's own login, only with `INFINITARY_CLAUDE_SEAT_LIVE=1`, never in CI, and never starts a sign-in.
@@ -399,18 +425,39 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Every coding session also sets the client's documented `BASH_MAX_TIMEOUT_MS` to 3 days (`CLAUDE_CODING_ENV`; the captain, 2026-11-04: "change highest to 3 days, not 24 which is too much"), over any value the host's shell has.
   The client counts a command's limit from its start, so a heavy run waiting in its computer's line ([heavy runs](heavy-runs.md)) spends its limit while it waits, and left to its default the client stops a background command after 2 hours at most.
   The client honors a command's own limit up to that ceiling, so a heavy run started with a 3-day limit outlives its wait; one started without a limit still gets the 30-minute background default.
+  The served words tell a Claude crewmate to start a heavy run with the client's own `run_in_background` and that limit,
+  so messages reach it while the run waits ([heavy runs](heavy-runs.md),
+  "Asking and running").
   `BASH_DEFAULT_TIMEOUT_MS` stays the client's own, since it is also the 2-minute limit of every ordinary command started without one.
-  A foreground command the app moves to the client's background (`ClaudeRollingSession.backgroundCommands`,
+  No command of its own holds a crewmate's turn for more than two minutes on a client from 2.1.354:
+  the app hands each coding session the client's documented `CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS` (`CLAUDE_TURN_FREED_ENV`),
+  and the client moves a foreground command still running then to its background.
+  The command keeps running and is announced when it ends,
+  the turn goes on,
+  and a message sent meanwhile is read (outside request #1246).
+  A moved command keeps the rest of a time limit longer than 30 minutes that it asked for,
+  so a 3-day run keeps its 3 days,
+  and any other gets 30 minutes from the move.
+  A helper agent's commands never move this way.
+  `claudeFreesTurn` reads the version the client gives at each attach and holds back the setting from older clients and from one that names no version,
+  whose commands hold the turn as before.
+  Measured on published clients:
+  every one tried from 2.1.285 to 2.1.353 leaves a moved command 30 minutes whatever it asked for,
+  which would stop a heavy run,
+  and an older one never moves a loop (before 2.1.260) or a command that starts with `sleep` (before 2.1.349).
+  On those clients the heavy-run nudge asks for a move of its own (`ClaudeRollingSession.backgroundCommands`,
   the SDK's `backgroundTasks` for that one call;
   [heavy runs](heavy-runs.md),
-  "A run past its ask") outlives its own limit and the ceiling:
-  measured on 2.1.234 and 2.1.358,
-  a 12-second command with a 6-second limit,
-  moved after 4 seconds,
-  ran to its end,
-  and so it did on 2.1.358 with the ceiling at 8 seconds,
-  where a command started in the background stopped at its 6.
-  `claudeCommandTimeLimit.integration.test.ts` holds it on the client the product would run: the Bash tool the client serves states a 3-day ceiling, for background commands too where the client has a background limit, beside the client's own background default, and a control serves the client's own ceilings once the setting is taken out.
+  "A run past its ask").
+  A command moved that way ignores its own limit and the ceiling,
+  and a client with a background limit (from 2.1.285) stops it 30 minutes after the move.
+  `claudeTurnFreed.integration.test.ts` holds the client's own move on the client the product would run,
+  when it is one that gets the setting.
+  `claudeCommandTimeLimit.integration.test.ts` holds the 3-day ceiling on the client the product would run:
+  the Bash tool the client serves states a 3-day ceiling,
+  for background commands too where the client has a background limit,
+  beside the client's own background default,
+  and a control serves the client's own ceilings once the setting is taken out.
   Of the client's own tools a crewmate is sent only a kept list whole: Bash, Read, Edit, Write, Skill, ToolSearch and Agent (`claudeClientTools.ts`).
   Workflow, ScheduleWakeup, ReportFindings and ListAgents are removed through the query's `disallowedTools`, and so is WebSearch when the session's spec sets `providerSearch: false` (Claude's row of the Web search list off, `docs/web-search.md`): the app's programs replace Workflow, the report tool's check-back replaces ScheduleWakeup, the app has no review view for ReportFindings, and ListAgents' messages between sessions would bypass the task record.
   Every other client tool, a future one included, goes by name only: each attach stages the app's own plugin, `infinitary-tools`, whose hooks module answers the client's `tool.describe` with `isDeferred` for each client tool off the kept list, and the client's ToolSearch loads one when the crewmate asks for it.
@@ -626,7 +673,10 @@ A file that cannot be written leaves the answer whole, since the call has alread
 The first mate’s tools never go through it: it has no file tools.
 Two of the client’s remote switches can still save a shorter result: a limit it sets for a tool by name, and a per-message budget that saves the largest results of one message’s parallel calls once together they pass 200,000 characters.
 The `tasks` tool serves a by-key read as an overview that names each long field, read by field and offset, instead of compressing it (`docs/task-record.md`, “By-key closing resolution”); it never drops distinct content.
-A list, or a by-key record with no field over 1,000 characters, whose original heading and indented JSON fit 50,000 characters stays byte-for-byte unchanged on every provider.
+A list,
+or a crewmate's read of a by-key record with no field over 1,000 characters,
+whose original heading and indented JSON fit one page stays byte-for-byte unchanged on every provider;
+the first mate's overview says each fact once instead.
 That page size remains independent of the first mate’s larger Claude cap.
 It is `ANSWER_WHOLE_MAX_CHARACTERS` itself, so a full page reaches a crewmate’s model whole and never goes to a file.
 Every page of the original accepted-plan fixture and the larger INF-91 design record must fit that unconditional band (`tests/account-eval-accepted-plan.test.ts` and `taskTools.test.ts`, with the verified client limit in `tests/helpers/claudeMcpLimit.ts`).

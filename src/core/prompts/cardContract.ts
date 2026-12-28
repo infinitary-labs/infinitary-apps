@@ -22,10 +22,10 @@ export const ORDINARY_NOTE_READ_GUIDANCE = ordinaryNoteReadGuidance("tools");
  * - `CARD_AUTHORING` - what a card IS and how it should look: orient first,
  *   then the answer and the next step, draw it, one figure per part, `<details>` for evidence, the
  *   design-system vocabulary, the voice rules. It lives in ONE constant every
- *   persona renders exactly once for its reader (`buildCrewmateSystemPrompt` on Pi and
- *   Claude; `buildFirstmateSystemPrompt`), because the system prompt is
- *   the only channel that arrives whole on every backend and it is where the
- *   deliverable is already defined.
+ *   persona is served exactly once for its reader: the first mate in its
+ *   prompt, a crewmate in its `cards` guide (`crewGuides.ts`), or in its
+ *   prompt where it can open none. Both arrive whole on every backend; a
+ *   tool description does not.
  * - `CARD_MECHANICS` - how to CALL the tool: the card's two shapes, actions,
  *   effects and settle semantics, the body's wire format, id reuse. It stays
  *   in the descriptor, under the 2,048-character cap the Claude transport
@@ -62,15 +62,24 @@ export const ORDINARY_NOTE_READ_GUIDANCE = ordinaryNoteReadGuidance("tools");
  * both directions. The captain approved keeping crew-only passages out of
  * the first mate (FI3-566).
  *
- * Who reads a part: the two system prompts, or one of two brief sections a
- * crewmate is served only when its task needs them - the answer-shape
- * section of an answer task (`renderAnswerShapeSection`) and the basis
- * section of a change built on an answer (`basisSectionParts`). A plain
- * string is both prompts' and no brief's. Rendered with no reader, the
+ * Who reads a part: `firstmate` is its prompt. `crewmate` is a crewmate's
+ * `cards` guide for the authoring text and its prompt for the hand-over
+ * text, and `crewmate-writing` is always its prompt. `answer` and `basis`
+ * are brief sections a crewmate is served only when its task needs them -
+ * the answer-shape section of an answer task (`renderAnswerShapeSection`)
+ * and the basis section of a change built on an answer
+ * (`basisSectionParts`). A plain string is `firstmate`'s and `crewmate`'s
+ * and no brief's. Rendered with no reader, the
  * parts are the full approved source the digests in `piResources.test.ts`
  * hold, so moving a part between readers never rewrites it.
  */
-type InstructionReader = "firstmate" | "crewmate" | "answer" | "basis" | FirstmateGuideReader;
+type InstructionReader =
+  | "firstmate"
+  | "crewmate"
+  | "crewmate-writing"
+  | "answer"
+  | "basis"
+  | FirstmateGuideReader;
 /**
  * A first mate guide a part is read in instead of the first mate's prompt
  * (INF-10098, `firstmateGuides.ts`): the first mate reads it whole when its
@@ -90,8 +99,14 @@ const readBy = (readers: readonly InstructionReader[], text: string): Instructio
   text,
 });
 const crewOnly = (text: string): InstructionPart => readBy(["crewmate"], text);
+/**
+ * A rule for a report, a reply, a commit or a comment as much as for a card, so a
+ * crewmate's prompt always carries it: its cards guide opens only before a card.
+ */
+const writing = (text: string, firstmate = true): InstructionPart =>
+  readBy(firstmate ? ["firstmate", "crewmate-writing"] : ["crewmate-writing"], text);
 const plansOnly = (text: string): InstructionPart => readBy(["plans"], text);
-/** A crewmate's prompt and the first mate's composition guide (INF-16652's plan, part cards-take-asked-form). */
+/** A crewmate's cards guide and the first mate's composition guide (INF-16652's plan, part cards-take-asked-form). */
 const composing = (text: string): InstructionPart => readBy(["crewmate", "composition"], text);
 
 function renderInstructions(parts: readonly InstructionPart[], reader?: InstructionReader): string {
@@ -224,31 +239,41 @@ const CARD_AUTHORING_PARTS: readonly InstructionPart[] = [
   // for whatever I want, without us resorting to a few prescribed primitives".
   "The captain's ask for a card's look, layout, motion or interaction overrides core authoring guidance; consent, host effects, footer buttons and frame limits hold.",
   // INF-18915, from the outside report #2349: the captain approved this sentence word for word.
-  "Say they for any person, the captain included, whose pronouns are not stated, in cards, replies, reports and messages to other agents; use the stated ones otherwise, and never guess them from a name.",
+  writing(
+    "Say they for any person, the captain included, whose pronouns are not stated, in cards, replies, reports and messages to other agents; use the stated ones otherwise, and never guess them from a name.",
+  ),
   // INF-3674, the captain's answer: "Your language for anything written to
   // you; the project's own language for commits and pull requests".
-  "Write times on cards, replies and reports in the captain's context-named local time zone (9:05 AM), never UTC alone, and the text in their context-named language unless they ask otherwise; quotes keep theirs.",
+  writing(
+    "Write times on cards, replies and reports in the captain's context-named local time zone (9:05 AM), never UTC alone, and the text in their context-named language unless they ask otherwise; quotes keep theirs.",
+  ),
   // INF-14374's plan, part served-names: the captain may read one card on the
   // first mate's computer, another computer's window and a phone at once.
-  'Name a computer there by its own name, never this computer or here, since every window and the phone show the same words; before a name is known, write "the computer where your first mate lives". The captain\'s own device is the computer or phone whose window they used.',
-  crewOnly(
+  writing(
+    'Name a computer there by its own name, never this computer or here, since every window and the phone show the same words; before a name is known, write "the computer where your first mate lives". The captain\'s own device is the computer or phone whose window they used.',
+  ),
+  writing(
     "A change story is the exception: it is read where the project lives, so it carries no clock time or time zone.",
+    false,
   ),
   // Outside request #660 (INF-17072's plan, question plain-http): a card opens
   // plain http only to loopback and to names on the captain's Private sites list.
   crewOnly(
     "Link a page your computer serves for the captain's other devices as http://<name those devices resolve>:<port>/, listening only where they reach it; a card opens plain http only to loopback and to names on the captain's Private sites list, so name an unlisted one in your report and the first mate offers to allow it. A bare name:port stays words.",
   ),
-  crewOnly(
+  writing(
     "Commits, pull requests, change stories, code, comments and documents keep the project's own language.",
+    false,
   ),
   "A merge or settle card's body never repeats the strip the host adds after it: project, model, rigor level, pull request, checks and any hold.",
 ];
 
 /** The full approved authoring source, every reader's parts. */
 export const CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS);
-/** What both crewmate runtimes' prompts carry: everything but an answer's preview rules. */
+/** A crewmate's cards guide: everything but an answer's preview rules and `CREWMATE_WRITING`. */
 export const CREWMATE_CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS, "crewmate");
+/** The pronoun, language, time and computer-name rules of all a crewmate writes, in its prompt in every setup. */
+export const CREWMATE_WRITING = renderInstructions(CARD_AUTHORING_PARTS, "crewmate-writing");
 /** An answer task's preview rules, served in its answer-shape section. */
 export const ANSWER_CARD_AUTHORING = renderInstructions(CARD_AUTHORING_PARTS, "answer");
 /** What every first mate request carries; its composition guide holds scripts, motion, demos, pictures and previews. */

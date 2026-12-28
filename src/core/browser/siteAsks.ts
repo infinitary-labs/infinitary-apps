@@ -201,7 +201,7 @@ export class SiteAsks {
     ask: HostBrowserAsk,
   ): Promise<boolean> {
     if (this.core.browsers.get(taskId) !== browser) return false;
-    const holds = browser.control === "captain";
+    const holds = browser.control === "captain" && !browser.returning;
     const chrome = entry.page.showWindow !== undefined;
     if (ask.kind === "platform") return holds && chrome && browser.here === true;
     if (!holds) {
@@ -261,6 +261,8 @@ export class SiteAsks {
    * every port Allow once let a page reach included, is taken back.
    */
   async endAsks(browser: Browser): Promise<void> {
+    // A page that hears its camera end may ask again before control moves.
+    browser.returning = true;
     const asking = browser.asking;
     browser.asking = undefined;
     browser.told = undefined;
@@ -277,5 +279,6 @@ export class SiteAsks {
         ]),
       ),
     );
+    browser.returning = undefined;
   }
 }

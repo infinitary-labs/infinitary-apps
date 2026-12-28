@@ -2996,6 +2996,80 @@ var PhoneSettingsWords = (function(exports) {
     }
     return `By ${author} · ${source} · version ${version2}`;
   }
+  function settingsAddedFromFolder(input) {
+    const source = input.source;
+    const version2 = input.version;
+    switch (currentLanguage()) {
+      case "ar":
+        return `${source} · النسخة ${version2}`;
+      case "cs":
+        return `${source} · verze ${version2}`;
+      case "de":
+        return `${source} · Version ${version2}`;
+      case "es":
+        return `${source} · versión ${version2}`;
+      case "fr":
+        return `${source} · version ${version2}`;
+      case "ja":
+        return `${source} · バージョン ${version2}`;
+      case "ko":
+        return `${source} · 버전 ${version2}`;
+      case "pl":
+        return `${source} · wersja ${version2}`;
+      case "pt-BR":
+        return `${source} · versão ${version2}`;
+      case "ru":
+        return `${source} · версия ${version2}`;
+      case "vi":
+        return `${source} · phiên bản ${version2}`;
+      case "zh-Hans":
+        return `${source} · 版本 ${version2}`;
+      case "zh-Hant":
+        return `${source} · 版本 ${version2}`;
+      case "en-XA":
+        return `[${source} · ṽéŕšîöñ ${version2} ~~~~]`;
+      case "ar-XB":
+        return `${source}‮ · version ‬${version2}`;
+    }
+    return `${source} · version ${version2}`;
+  }
+  function settingsAddedFromUnversioned(input) {
+    const author = input.author;
+    const source = input.source;
+    switch (currentLanguage()) {
+      case "ar":
+        return `من ${author} · ${source}`;
+      case "cs":
+        return `Autor ${author} · ${source}`;
+      case "de":
+        return `Von ${author} · ${source}`;
+      case "es":
+        return `De ${author} · ${source}`;
+      case "fr":
+        return `Par ${author} · ${source}`;
+      case "ja":
+        return `作者 ${author} · ${source}`;
+      case "ko":
+        return `제작 ${author} · ${source}`;
+      case "pl":
+        return `Od ${author} · ${source}`;
+      case "pt-BR":
+        return `De ${author} · ${source}`;
+      case "ru":
+        return `Автор: ${author} · ${source}`;
+      case "vi":
+        return `Của ${author} · ${source}`;
+      case "zh-Hans":
+        return `作者 ${author} · ${source}`;
+      case "zh-Hant":
+        return `作者 ${author} · ${source}`;
+      case "en-XA":
+        return `[Ɓý ${author} · ${source} ~~]`;
+      case "ar-XB":
+        return `‮By ‬${author}‮ · ‬${source}`;
+    }
+    return `By ${author} · ${source}`;
+  }
   function settingsAddedStopped() {
     switch (currentLanguage()) {
       case "ar":
@@ -14325,6 +14399,146 @@ var PhoneSettingsWords = (function(exports) {
     }
     return `keeps going on credits`;
   }
+  function settingsSubscriptionsCreditsOpenCodeInUse() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `يجيب الآن على رصيدك المالي في OpenCode`;
+      case "cs":
+        return `Teď odpovídá z vašeho zůstatku OpenCode`;
+      case "de":
+        return `Antwortet gerade über dein OpenCode-Guthaben`;
+      case "es":
+        return `Respondiendo ahora con tu saldo de OpenCode`;
+      case "fr":
+        return `Répond en ce moment sur votre solde OpenCode`;
+      case "ja":
+        return `現在、OpenCode の残高で応答中`;
+      case "ko":
+        return `지금 OpenCode 잔액으로 응답 중`;
+      case "pl":
+        return `Odpowiada teraz z twojego salda OpenCode`;
+      case "pt-BR":
+        return `Respondendo agora com seu saldo do OpenCode`;
+      case "ru":
+        return `Сейчас ответы идут за счёт вашего баланса OpenCode`;
+      case "vi":
+        return `Hiện đang trả lời bằng số dư OpenCode của bạn`;
+      case "zh-Hans":
+        return `正在使用你的 OpenCode 余额回答`;
+      case "zh-Hant":
+        return `正在使用你的 OpenCode 餘額回答`;
+      case "en-XA":
+        return `[Åñšŵéŕîñĝ öñ ýöûŕ ÖþéñÇöðé ƀáļáñçé ñöŵ ~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Answering on your OpenCode balance now‬`;
+    }
+    return `Answering on your OpenCode balance now`;
+  }
+  function settingsSubscriptionsCreditsOpenCodeOff() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `خيار Use balance متوقف`;
+      case "cs":
+        return `Use balance vypnuto`;
+      case "de":
+        return `Use balance aus`;
+      case "es":
+        return `Use balance desactivado`;
+      case "fr":
+        return `Use balance désactivé`;
+      case "ja":
+        return `Use balance オフ`;
+      case "ko":
+        return `Use balance 꺼짐`;
+      case "pl":
+        return `Use balance wyłączone`;
+      case "pt-BR":
+        return `Use balance desativado`;
+      case "ru":
+        return `Use balance выключено`;
+      case "vi":
+        return `Use balance đang tắt`;
+      case "zh-Hans":
+        return `Use balance 已关闭`;
+      case "zh-Hant":
+        return `Use balance 已關閉`;
+      case "en-XA":
+        return `[Ûšé ƀáļáñçé öƒƒ ~~~~~]`;
+      case "ar-XB":
+        return `‮Use balance off‬`;
+    }
+    return `Use balance off`;
+  }
+  function settingsSubscriptionsCreditsOpenCodeSpent() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `نفد رصيدك المالي أو ميزانيتك في OpenCode`;
+      case "cs":
+        return `Zůstatek nebo rozpočet OpenCode vyčerpán`;
+      case "de":
+        return `OpenCode-Guthaben oder -Budget aufgebraucht`;
+      case "es":
+        return `Saldo o presupuesto de OpenCode agotado`;
+      case "fr":
+        return `Solde ou budget OpenCode épuisé`;
+      case "ja":
+        return `OpenCode の残高または予算を使い切りました`;
+      case "ko":
+        return `OpenCode 잔액 또는 예산 소진`;
+      case "pl":
+        return `Saldo lub budżet OpenCode wyczerpane`;
+      case "pt-BR":
+        return `Saldo ou orçamento do OpenCode esgotado`;
+      case "ru":
+        return `Баланс или бюджет OpenCode исчерпан`;
+      case "vi":
+        return `Đã dùng hết số dư hoặc ngân sách OpenCode`;
+      case "zh-Hans":
+        return `OpenCode 余额或预算已用完`;
+      case "zh-Hant":
+        return `OpenCode 餘額或預算已用完`;
+      case "en-XA":
+        return `[ÖþéñÇöðé ƀáļáñçé öŕ ƀûðĝéţ ûšéð ûþ ~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮OpenCode balance or budget used up‬`;
+    }
+    return `OpenCode balance or budget used up`;
+  }
+  function settingsSubscriptionsCreditsOpenCodeUnknown() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `حالة Use balance غير معروفة بعد`;
+      case "cs":
+        return `Stav Use balance zatím není známý`;
+      case "de":
+        return `Use balance noch nicht bekannt`;
+      case "es":
+        return `Use balance aún sin confirmar`;
+      case "fr":
+        return `État de Use balance pas encore connu`;
+      case "ja":
+        return `Use balance の状態は未確認`;
+      case "ko":
+        return `Use balance 상태를 아직 알 수 없음`;
+      case "pl":
+        return `Stan Use balance jeszcze nieznany`;
+      case "pt-BR":
+        return `Use balance ainda não confirmado`;
+      case "ru":
+        return `Состояние Use balance пока неизвестно`;
+      case "vi":
+        return `Chưa biết trạng thái Use balance`;
+      case "zh-Hans":
+        return `Use balance 状态尚不清楚`;
+      case "zh-Hant":
+        return `Use balance 狀態尚不清楚`;
+      case "en-XA":
+        return `[Ûšé ƀáļáñçé ñöţ ķñöŵñ ýéţ ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮Use balance not known yet‬`;
+    }
+    return `Use balance not known yet`;
+  }
   function settingsSubscriptionsCreditsRefusedHoldLabel() {
     switch (currentLanguage()) {
       case "ar":
@@ -14430,6 +14644,43 @@ var PhoneSettingsWords = (function(exports) {
         return `‮change it on ‬${site}`;
     }
     return `change it on ${site}`;
+  }
+  function settingsSubscriptionsCreditsWhereRefresh(input) {
+    const refresh = input.refresh;
+    const site = input.site;
+    switch (currentLanguage()) {
+      case "ar":
+        return `غيّره على ${site}، ثم اضغط ${refresh}`;
+      case "cs":
+        return `změňte to na webu ${site}, pak stiskněte ${refresh}`;
+      case "de":
+        return `auf ${site} ändern, dann ${refresh} drücken`;
+      case "es":
+        return `cámbialo en ${site} y pulsa ${refresh}`;
+      case "fr":
+        return `modifiable sur ${site}, puis appuyez sur ${refresh}`;
+      case "ja":
+        return `${site} で変更してから ${refresh} を押す`;
+      case "ko":
+        return `${site}에서 변경한 뒤 ${refresh} 누르기`;
+      case "pl":
+        return `zmień to na stronie ${site}, potem naciśnij ${refresh}`;
+      case "pt-BR":
+        return `altere em ${site} e pressione ${refresh}`;
+      case "ru":
+        return `измените это на сайте ${site}, затем нажмите ${refresh}`;
+      case "vi":
+        return `thay đổi trên ${site}, rồi nhấn ${refresh}`;
+      case "zh-Hans":
+        return `在 ${site} 更改，然后按 ${refresh}`;
+      case "zh-Hant":
+        return `在 ${site} 變更，然後按 ${refresh}`;
+      case "en-XA":
+        return `[çĥáñĝé îţ öñ ${site}, ţĥéñ þŕéšš ${refresh} ~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮change it on ‬${site}‮, then press ‬${refresh}`;
+    }
+    return `change it on ${site}, then press ${refresh}`;
   }
   function settingsSubscriptionsCrewPreferredMarkTitle() {
     switch (currentLanguage()) {
@@ -15345,6 +15596,41 @@ var PhoneSettingsWords = (function(exports) {
         return `‮reading…‬`;
     }
     return `reading…`;
+  }
+  function settingsSubscriptionsRefresh() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `تحديث`;
+      case "cs":
+        return `Obnovit`;
+      case "de":
+        return `Aktualisieren`;
+      case "es":
+        return `Actualizar`;
+      case "fr":
+        return `Actualiser`;
+      case "ja":
+        return `更新`;
+      case "ko":
+        return `새로 고침`;
+      case "pl":
+        return `Odśwież`;
+      case "pt-BR":
+        return `Atualizar`;
+      case "ru":
+        return `Обновить`;
+      case "vi":
+        return `Làm mới`;
+      case "zh-Hans":
+        return `刷新`;
+      case "zh-Hant":
+        return `重新整理`;
+      case "en-XA":
+        return `[Ŕéƒŕéšĥ ~~~]`;
+      case "ar-XB":
+        return `‮Refresh‬`;
+    }
+    return `Refresh`;
   }
   function settingsSubscriptionsRefusedHoldLabel() {
     switch (currentLanguage()) {
@@ -18218,6 +18504,11 @@ var PhoneSettingsWords = (function(exports) {
         return `‮Infinitary cannot replace this copy. Ask an administrator to install the new disk image, keeping your saved work.‬`;
     }
     return `Infinitary cannot replace this copy. Ask an administrator to install the new disk image, keeping your saved work.`;
+  }
+  function addedFromLine({ author, source, version: version2 }) {
+    if (author && version2) return settingsAddedFrom({ author, source, version: version2 });
+    if (author) return settingsAddedFromUnversioned({ author, source });
+    return version2 ? settingsAddedFromFolder({ source, version: version2 }) : source;
   }
   function addedStateLine(added) {
     if (added.stopped) return settingsAddedStopped();
@@ -24654,10 +24945,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
   const addedItemSchema = object({
     /** Its record's id, which Update, Remove and Turn back on name; an unreadable runbook's row has another. */
     id: string(),
+    /** Empty for a panel from a folder whose manifest names no maker. */
     author: string(),
     /** Where it came from: a repository's address with its folder, a package or a folder. */
     source: string(),
+    /** Empty for a panel from a folder whose manifest gives no version. */
     version: string(),
+    /** The commit its listing named for that version. */
+    commit: string().optional(),
     /** The newer version listed, which Update asks for. */
     update: string().optional(),
     /** A newer version's card waits for its answer. */
@@ -26177,6 +26472,10 @@ ${events}` : prompt;
   const SAVED_RESETS_PAGE = {
     codex: "https://chatgpt.com/settings/usage"
   };
+  const LEARNED_CREDITS_PROVIDERS = ["opencode-go"];
+  function learnsCredits(provider) {
+    return LEARNED_CREDITS_PROVIDERS.includes(provider);
+  }
   const quotaProviderViewSchema = object({
     /** Quota provider id: codex, grok, claude, copilot. */
     provider: string(),
@@ -28180,6 +28479,13 @@ ${events}` : prompt;
     /** This computer's name on the local network, such as `kuns-macbook-pro.local`, when it has one. */
     name: string().min(1).max(253).optional(),
     firewall: deviceFirewallSchema.optional(),
+    /**
+     * On a Linux home whose browser door serves the Tailscale app's name, its
+     * firewall that may keep browsers on other devices out, with the door's
+     * port (docs/browser-door.md); absent when none is known to, and while no
+     * other device dials that port.
+     */
+    browserFirewall: deviceFirewallSchema.optional(),
     /** On a Windows home, its firewall that may keep devices out; absent when none is known to. */
     windowsFirewall: windowsFirewallSchema.optional(),
     /**
@@ -28368,6 +28674,12 @@ ${events}` : prompt;
        */
       controlOff: literal(true).optional(),
       /**
+       * With `controlOff`: this computer's work runs and heard from the first
+       * mate there that it may take work, so the window says it does
+       * (docs/view.md, "A computer that cannot control").
+       */
+      takesWork: literal(true).optional(),
+      /**
        * While `readOnly`, the first mate there still hears this Mac's
        * plain-text messages (the `messages-while-reading` contract change), so
        * the message box stays on (docs/view.md, "Two versions apart").
@@ -28492,8 +28804,8 @@ ${events}` : prompt;
        */
       browserNeedsUpdateThere: literal(true).optional(),
       /**
-       * The first mate there is too old to answer Settings, Community's lists
-       * (the `community-lists` contract change), so they say to update
+       * The first mate there is too old to answer Settings, Community's Find
+       * (the `community-find` contract change), so it says to update
        * Infinitary there (docs/personal-panels.md, "In Community").
        */
       communityNeedsUpdateThere: literal(true).optional(),
@@ -28549,7 +28861,8 @@ ${events}` : prompt;
        * This Mac's own work half is not running, or has not reached the first
        * mate's computer, and why (docs/view.md, "A Mac that runs work"): the
        * window's notice says so with Try again. Absent while it runs and is
-       * in reach, or is still being set up.
+       * in reach. With `controlOff` this Mac's own work folder says it, since
+       * the first mate's list does not come.
        */
       workSetup: deviceWorkSetupSchema.optional(),
       /**
@@ -29866,6 +30179,7 @@ ${events}` : prompt;
     if (useOn === void 0) return true;
     return projectId !== null && useOn.includes(projectId);
   }
+  const CREDITS_REFUSED_STATES = ["off", "spent"];
   const CUT_OFF_CLASSES = ["signed_out", "no_headroom", "refused"];
   const CLAUDE_ACCESS_SOURCES = ["organization", "claude-settings"];
   const CLAUDE_ACCESS_LABEL = {
@@ -30778,9 +31092,11 @@ ${events}` : prompt;
      * Reads every account's allowance there now, rather than at its next
      * tick (`computer-account-settings`); the reading reaches the home as
      * that computer's sign-ins, whole, and this answers once it is read.
+     * `recheck` says the person pressed for it, which also ends a refusal held
+     * on an account that keeps going on credits (`opencode-go-credits`).
      */
     "inf:sign-ins:read-allowance": {
-      request: tuple([])
+      request: union([tuple([]), tuple([object({ recheck: literal(true) })])])
     }
   });
   ({
@@ -30851,6 +31167,12 @@ ${events}` : prompt;
      * `computer-keep-going`). Absent means it does not, so the item stays dim.
      */
     keepGoing: boolean().optional(),
+    /**
+     * It takes that switch for its OpenCode Go accounts too (the contract
+     * change `opencode-go-credits`). Absent means it does not, so the item
+     * stays dim on those.
+     */
+    learnedCredits: boolean().optional(),
     /**
      * It runs an allowance reader for its own accounts (the contract change
      * `allowance-reader`). Absent means it does not, so the item stays dim.
@@ -32175,7 +32497,9 @@ ${events}` : prompt;
     /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
     model: string().min(1).optional(),
     /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
-    limit: string().min(1).optional()
+    limit: string().min(1).optional(),
+    /** What the refusal said of the credits past the allowance (`opencode-go-credits.md`). */
+    creditsState: _enum(CREDITS_REFUSED_STATES).optional()
   });
   const taskStatusSchema = _enum(["completed", "cancelled", "failed"]);
   const feedRunSchema = object({ id: string(), withdrawn: boolean().optional() });
@@ -33346,14 +33670,22 @@ ${events}` : prompt;
   const CREDITS_SITE = {
     claude: "claude.ai",
     codex: "chatgpt.com",
-    copilot: "github.com"
+    copilot: "github.com",
+    "opencode-go": "opencode.ai"
   };
   function creditsLine(provider, credits, keepsGoing = false) {
     const site = CREDITS_SITE[provider];
-    if (!credits || !site || credits.state === "unknown") return void 0;
-    const fact = creditsFact(provider, credits);
+    if (!site) return void 0;
+    const learned = learnsCredits(provider);
+    const known = credits !== void 0 && credits.state !== "unknown";
+    if (!known && !(learned && keepsGoing)) return void 0;
+    const fact = known ? creditsFact(provider, credits) : settingsSubscriptionsCreditsOpenCodeUnknown();
     if (!fact) return void 0;
-    const after = keepsGoing ? settingsSubscriptionsCreditsKeepsGoing() : settingsSubscriptionsCreditsWhere({ site });
+    const refused = learned && (credits?.state === "off" || credits?.state === "spent");
+    const after = !keepsGoing ? settingsSubscriptionsCreditsWhere({ site }) : refused ? settingsSubscriptionsCreditsWhereRefresh({
+      site,
+      refresh: settingsSubscriptionsRefresh()
+    }) : settingsSubscriptionsCreditsKeepsGoing();
     return `${fact} · ${after}`;
   }
   function savedResetsLine(provider, savedResets) {
@@ -33379,6 +33711,11 @@ ${events}` : prompt;
       if (state === "spent") return settingsSubscriptionsCreditsCodexSpent();
       if (credits.unlimited) return settingsSubscriptionsCreditsCodexUnlimited();
       return credits.balance !== void 0 ? settingsSubscriptionsCreditsCodexBalance({ balance: balanceText(credits.balance) }) : settingsSubscriptionsCreditsCodexAvailable();
+    }
+    if (provider === "opencode-go") {
+      if (state === "off") return settingsSubscriptionsCreditsOpenCodeOff();
+      if (state === "spent") return settingsSubscriptionsCreditsOpenCodeSpent();
+      return settingsSubscriptionsCreditsOpenCodeInUse();
     }
     if (provider === "copilot") {
       if (state === "available") return settingsSubscriptionsCreditsCopilotAvailable();
@@ -34910,7 +35247,7 @@ ${file.after}`);
   function addedLines(name, added) {
     const line = addedStateLine(added);
     return {
-      from: settingsAddedFrom(added),
+      from: addedFromLine(added),
       ...line ? added.stopped ? { error: line } : { notes: [line] } : {},
       presses: [
         ...added.stopped ? [{ kind: "turn-on", id: added.id, label: settingsAddedTurnOn() }] : added.update !== void 0 ? [

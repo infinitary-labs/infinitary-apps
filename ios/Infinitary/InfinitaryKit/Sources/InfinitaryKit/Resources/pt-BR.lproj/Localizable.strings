@@ -885,6 +885,7 @@
 "cardConsentMovesDetail" = "Suas tarefas, cada uma só quando você clica ou pressiona uma tecla no painel. Ele nunca pode mesclar nem descartar.";
 "cardConsentMovesLine" = "Pode enfileirar, iniciar e abandonar suas tarefas quando você clica";
 "cardConsentMovesValue" = "Suas tarefas quando você clica: enfileirar, iniciar e abandonar";
+"cardConsentNoMaker" = "Ele não indica autor, por isso aparece como um dos seus próprios painéis.";
 "cardConsentNothingOfYours" = "Nada seu";
 "cardConsentPanelNote" = "Ele não executa código próprio no app e não envia nada para outro lugar: tudo fica com %1$@.";
 "cardConsentPanelNoteThrough" = "Ele não executa código próprio no app e não envia nada para outro lugar: tudo fica com %1$@, exceto o que passa por essas integrações.";
@@ -898,10 +899,15 @@
 "cardConsentTurnBackOn" = "Você pode ativá-lo de novo.";
 "cardConsentTurnsOff" = "Desativa";
 "cardConsentTurnsOffInProject" = "Só nas tarefas de %1$@, enquanto este manual estiver ativado.";
+"cardConsentUpdateAsks" = "Uma nova versão de %1$@ pede algo diferente do que você aceitou.";
+"cardConsentUpdateDropsMaker" = "Uma nova versão de %2$@ não indica mais o autor, %1$@.";
 "cardConsentUses" = "Usa";
 "cardConsentUsesLine" = "Usa %1$@: %2$@";
 "cardConsentUsesWhy" = "Por quê, nas palavras dele: “%1$@”";
 "cardCreditsKeepWaiting" = "Continuar esperando";
+"cardCreditsUnknownCrew" = "O OpenCode não informa se Use balance está ativado nesta conta. Se estiver, sua tripulação pode continuar com seu saldo do OpenCode, depois de toda a franquia incluída. Se estiver desativado, o OpenCode recusa e o trabalho espera.";
+"cardCreditsUnknownCrewThere" = "O OpenCode não informa se Use balance está ativado nesta conta. Se estiver, o trabalho da tripulação %1$@ pode continuar com seu saldo do OpenCode, depois de toda a franquia incluída. Se estiver desativado, o OpenCode recusa e o trabalho espera.";
+"cardCreditsUnknownFirstmate" = "O OpenCode não informa se Use balance está ativado nesta conta. Se estiver, seu imediato e a tripulação podem continuar com seu saldo do OpenCode, depois de toda a franquia incluída. Se estiver desativado, o OpenCode recusa e suas mensagens esperam. Suas mensagens ficam guardadas.";
 "cardCrewRefusedHeld" = "Nenhum trabalho novo da tripulação começa nesta conta, e o que já está nela espera, até você retomá-la. Pausar ou remover a conta continua nos Ajustes.";
 "cardCrewRefusedKeep" = "Manter retida";
 "cardCrewRefusedMoved" = "Seu imediato leu o relatório de %2$@ como uma recusa desta conta pelo %1$@ e moveu a tarefa para outro provedor. O relatório dizia:";
@@ -1713,6 +1719,7 @@
 "communityAdded" = "Adicionado";
 "communityAddedNoPanels" = "Você ainda não adicionou painéis.";
 "communityAddedNoRunbooks" = "Você ainda não adicionou manuais.";
+"communityAllKinds" = "Tudo";
 "communityBy" = "por %1$@ · v%2$@";
 "communityDoorPanels" = "Painéis que as pessoas compartilham";
 "communityDoorPanelsLine" = "Encontre um painel que alguém fez e adicione-o.";
@@ -1733,7 +1740,11 @@
 "communityMineSignedOut" = "Entre no GitHub nos Ajustes para ver se está compartilhado.";
 "communityMineTakenBack" = "Você retirou. Quem adicionou continua com a própria cópia.";
 "communityMineTakingBack" = "Sendo retirado. Um cartão pergunta antes de qualquer mudança.";
+"communityNewestPanels" = "Painéis mais recentes";
+"communityNewestRunbooks" = "Manuais mais recentes";
 "communityNoMatch" = "Nada compartilhado corresponde a \"%1$@\".";
+"communityNoMatchPanels" = "Nenhum painel corresponde a \"%1$@\".";
+"communityNoMatchRunbooks" = "Nenhum manual corresponde a \"%1$@\".";
 "communityNoPanels" = "Ainda não há painéis compartilhados.";
 "communityNoRunbooks" = "Ainda não há manuais compartilhados.";
 "communityNotRead" = "Ainda não lido.";
@@ -1752,7 +1763,6 @@
 "communityRunbooksPlace" = "Manuais compartilhados";
 "communityShareNewVersion" = "Compartilhar nova versão";
 "communityShareNewVersionNamed" = "Compartilhar uma nova versão de %1$@";
-"communityShowMore" = "Mostrar mais";
 "communityTabFind" = "Buscar";
 "communityTabMine" = "Meus";
 "communityTabsUpdateThere" = "Atualize o Infinitary em %1$@ para ver o que você adicionou e criou.";
@@ -1762,6 +1772,7 @@
 "communityTryAgain" = "Tentar de novo";
 "communityUnreadable" = "Esta versão do Infinitary não consegue ler a lista mais recente. Atualize o Infinitary para vê-la.";
 "communityUpdateThere" = "Atualize o Infinitary em %1$@ para ver o que as pessoas compartilham.";
+"communityWhichKind" = "Tipo";
 "communityWhyGone" = "Não está mais compartilhado.";
 "communityWhyMoved" = "A lista agora indica outros arquivos para esta versão, então ela não pode ser adicionada.";
 "communityWhyTaken" = "Já existe algo com este nome aqui. Remova-o primeiro e depois adicione este.";
@@ -2672,6 +2683,8 @@
 "feedMacosPlaceRemovable" = "arquivos de uma unidade externa";
 "feedMacosRefused" = "O macOS já tem uma resposta em %1$@ para %2$@: Não Permitir";
 "feedMacosSomeProgram" = "um programa";
+"feedMacosUnanswered" = "O Infinitary encerrou %3$@: o macOS pediu acesso em %1$@ (%2$@) e ninguém respondeu lá";
+"feedMacosUnansweredAny" = "O Infinitary encerrou %2$@: o macOS pediu uma permissão em %1$@ e ninguém respondeu lá";
 "feedMacosUnheard" = "O Infinitary não consegue mais saber se o macOS tem uma resposta";
 "feedMerged" = "Mesclada";
 "feedMergesOnItsOwn" = "mescla por conta própria";
@@ -2685,6 +2698,7 @@
 "feedNoted" = "Anotado: %1$@";
 "feedPersonalized" = "Imediato · personalizou: %1$@";
 "feedProblem" = "Problema: %1$@";
+"feedProblemClientStartShortage" = "o computador não tinha espaço para iniciar o programa do tripulante - tente de novo em instantes";
 "feedProblemFirstMateTold" = "algo deu errado - seu imediato foi avisado";
 "feedProblemNamedFirstMateTold" = "%1$@ - seu imediato foi avisado";
 "feedProblemRetriedOnItsOwn" = "%1$@ - o app tenta de novo sozinho";
@@ -2878,10 +2892,12 @@
 "integrationsAskWhole" = "A solicitação completa";
 "integrationsAsksAlwaysHereLine" = "O mesmo, e as chamadas seguintes nestes mesmos lugares rodam de qualquer tarefa sem perguntar até você removê-las em Ajustes.";
 "integrationsClientFileNotTaken" = "%1$@ não aceita arquivo de cliente nesta versão do Infinitary.";
+"integrationsConfirmGone" = "O texto da pergunta não é mais mantido.";
 "integrationsConfirmKeeps" = "Uma escolha “sempre” é guardada pelo %1$@, não pelo Infinitary.";
 "integrationsConfirmNotNow" = "Agora não";
 "integrationsConfirmNothingAsks" = "“%1$@” está configurada para seguir sem nenhuma pergunta do Infinitary. Depois de uma escolha “sempre” aqui, o %2$@ para de perguntar até onde essa escolha alcança, então ali nada pergunta antes. Quem a guarda é o %2$@, não o Infinitary.";
 "integrationsConfirmSendAsks" = "Enquanto sua configuração para “%1$@” for “Pergunta a você”, o Infinitary ainda pergunta a você antes de cada um que você não permitiu de outra forma. Uma escolha “sempre” aqui encerra a pergunta do %2$@ em todos, então os já permitidos passam sem pergunta. Quem a guarda é o %2$@, não o Infinitary.";
+"integrationsConfirmShown" = "O texto da pergunta aparece somente neste cartão.";
 "integrationsConfirmStepLine" = "Esta pergunta é sobre %3$@, uma leitura de que “%1$@” precisa. Seu clique responde a ela, depois “%1$@” continua, e o %2$@ pode perguntar de novo antes da próxima etapa.";
 "integrationsConfirmStepTitle" = "%2$@ pergunta antes de %3$@, uma etapa de “%1$@”";
 "integrationsConfirmTitle" = "%2$@ pergunta antes de “%1$@”";
@@ -3124,9 +3140,11 @@
 "integrationsXSetupTitle" = "Conectar o X por um app seu";
 "integrationsXSetupTraining" = "O X proíbe treinar um modelo de base com os posts dele. Com o que o seu provedor de IA treina é decidido pelos termos desse provedor.";
 "integrationsXSetupWhichApp" = "App do X";
+"keptAllowance" = "Ainda não é possível mesclar: a tarefa aguarda a franquia do seu plano. Sua mesclagem está guardada e acontece assim que a franquia voltar.";
 "keptChecks" = "Sua mesclagem aguarda: nem todas as verificações passaram. Sua aprovação está guardada. Se uma correção mudar o trabalho, o tripulante pergunta de novo, a menos que a tarefa mescle por conta própria ou uma das suas diretrizes permanentes a abranja; caso contrário, a mesclagem acontece quando as verificações passarem.";
 "keptChecksFailed" = "Sua mesclagem aguarda uma correção: as verificações falharam. Uma correção traz uma nova versão com novas verificações: se ela mudar o trabalho, o tripulante pergunta de novo em um novo cartão, a menos que a tarefa mescle por conta própria ou uma das suas diretrizes permanentes a abranja; caso contrário, sua mesclagem acontece assim que elas passarem.";
 "keptConflict" = "Ainda não é possível mesclar: há trabalho mais recente no projeto que não combina com ela. Sua mesclagem está guardada e acontece assim que o tripulante a atualizar e as verificações passarem.";
+"keptContinuation" = "Ainda não é possível mesclar: a tarefa aguarda sua continuação agendada. Sua mesclagem está guardada e acontece assim que a tarefa continuar.";
 "keptDecisionQuestion" = "Ainda não é possível mesclar: a pergunta “%1$@” espera sua resposta. Sua mesclagem está guardada e acontece assim que você responder.";
 "keptDecisionWait" = "Ainda não é possível mesclar: o tripulante dela espera sua resposta. Sua mesclagem está guardada e acontece assim que você responder.";
 "keptDraft" = "Ainda não é possível mesclar: a solicitação de pull é um rascunho. Sua mesclagem está guardada e acontece assim que ela estiver pronta para revisão.";
@@ -5402,6 +5420,7 @@
 "recordNoteCrewDependenciesFailed" = "não foi possível instalar as dependências do projeto - %1$@; o tripulante pode fazer isso por conta própria";
 "recordNoteCrewDependenciesFetched" = "dependências instaladas; faltavam pacotes no store compartilhado do pnpm, então eles foram baixados (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "as dependências do projeto estão instaladas (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "as dependências do projeto não foram instaladas: node_modules aponta para uma pasta fora desta cópia de trabalho, e a instalação a alteraria";
 "recordNoteCrewEarlierConversationUnopenable" = "não foi possível reabrir a conversa anterior, então começa uma nova";
 "recordNoteCrewGuidanceDropped" = "O imediato descartou orientações que aguardavam o tripulante: %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "orientação nunca entregue - %2$@: %1$@";
@@ -6340,6 +6359,8 @@
 "settingsAddRepositoryTitle" = "Adicionar um repositório";
 "settingsAddedAsking" = "O cartão dele espera a sua resposta.";
 "settingsAddedFrom" = "De %1$@ · %2$@ · versão %3$@";
+"settingsAddedFromFolder" = "%1$@ · versão %2$@";
+"settingsAddedFromUnversioned" = "De %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "Remover %1$@? Os arquivos e os dados salvos vão junto.";
 "settingsAddedPanels" = "Adicionados";
 "settingsAddedStopped" = "Parado: foi retirado de Comunidade por ser nocivo. Não faz nada até você ativar de novo.";
@@ -6982,6 +7003,8 @@
 "settingsDevicesExpiredLink" = "O link expirou antes de algum computador usá-lo.";
 "settingsDevicesExpiredPhone" = "O link expirou antes de algum celular usá-lo.";
 "settingsDevicesExpiredPhoneReady" = "Crie um novo quando o celular estiver pronto.";
+"settingsDevicesFirewallBoth" = "O firewall deste computador pode barrar seus outros computadores e os navegadores nos seus outros dispositivos.";
+"settingsDevicesFirewallBrowsers" = "O firewall deste computador pode barrar os navegadores nos seus outros dispositivos.";
 "settingsDevicesFirewallHere" = "O firewall deste computador pode barrar seus outros computadores.";
 "settingsDevicesFirewallNixos" = "Para deixá-los entrar, adicione isto à sua configuração do NixOS e a recompile:";
 "settingsDevicesFirewallRunOnce" = "Para deixá-los entrar, execute isto uma vez em um terminal:";
@@ -8032,6 +8055,7 @@
 "settingsOutsideDataDeleteButton" = "Excluir";
 "settingsOutsideDataDescription" = "Substitui por uma nota o %3$@ que seu imediato e sua tripulação leram, em cada conversa salva que %1$@ e os computadores que executam seu trabalho guardam. Ele também some sozinho %2$@ dias depois de ser lido.";
 "settingsOutsideDataGoogleContent" = "conteúdo do Google";
+"settingsOutsideDataOldCopies" = "Cópias antigas, como o que uma mudança para outro computador deixou para trás, ficam até serem removidas.";
 "settingsOutsideDataXContent" = "conteúdo do X";
 "settingsPanelsAppOnlyHides" = "Os painéis do próprio app só podem ser ocultados";
 "settingsPanelsBottom" = "Embaixo";
@@ -8848,9 +8872,14 @@
 "settingsSubscriptionsCreditsCopilotAvailable" = "Solicitações premium pagas ativadas";
 "settingsSubscriptionsCreditsCopilotOff" = "Solicitações premium pagas desativadas";
 "settingsSubscriptionsCreditsKeepsGoing" = "continua com créditos";
+"settingsSubscriptionsCreditsOpenCodeInUse" = "Respondendo agora com seu saldo do OpenCode";
+"settingsSubscriptionsCreditsOpenCodeOff" = "Use balance desativado";
+"settingsSubscriptionsCreditsOpenCodeSpent" = "Saldo ou orçamento do OpenCode esgotado";
+"settingsSubscriptionsCreditsOpenCodeUnknown" = "Use balance ainda não confirmado";
 "settingsSubscriptionsCreditsRefusedHoldLabel" = "precisa de créditos";
 "settingsSubscriptionsCreditsRefusedHoldText" = "O saldo de créditos deste login está baixo demais.";
 "settingsSubscriptionsCreditsWhere" = "altere em %1$@";
+"settingsSubscriptionsCreditsWhereRefresh" = "altere em %2$@ e pressione %1$@";
 "settingsSubscriptionsCrewPreferredMarkTitle" = "O trabalho da tripulação prefere esta conta";
 "settingsSubscriptionsDotNoReading" = "%1$@ · sem leitura da franquia";
 "settingsSubscriptionsDotNotSignedInYet" = "login ainda não feito";
@@ -9998,7 +10027,9 @@
 "taskTimeLaneNothingRecorded" = "Nada registrado";
 "taskTimeLaneRead" = "%2$@: %1$@";
 "taskTimeLaneReview" = "Revisão";
+"taskTimeLaneWaitingForStart" = "Aguardando Iniciar";
 "taskTimeLaneWaitingInLine" = "Esperando na fila";
+"taskTimeLaneWaitingOnWork" = "Aguardando outro trabalho";
 "taskTimeLaneWaitingOnYou" = "Aguardando você";
 "taskTimeLaneWorking" = "Trabalhando";
 "taskTimeMinutes" = "%1$@ min";
@@ -10394,7 +10425,9 @@
 "viewPillControlOff" = "Este computador aceita trabalho para seu imediato em %1$@. Ele não pode controlá-lo. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em %1$@.";
 "viewPillNewer" = "%1$@ tem uma versão mais recente do Infinitary. Atualize o Infinitary neste computador para fazer alterações.";
 "viewPillNewerHears" = "%1$@ tem um Infinitary mais novo. Seu imediato continua ouvindo suas mensagens, e os botões voltam quando o Infinitary deste computador for atualizado.";
+"viewPillNoControl" = "Este computador não pode controlar seu imediato em %1$@. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em %1$@.";
 "viewPillOlderHears" = "%1$@ tem um Infinitary mais antigo. Seu imediato continua ouvindo suas mensagens, e os botões voltam quando o Infinitary de lá for atualizado.";
+"viewPillWorkStarting" = "Este computador está se preparando para aceitar trabalho para seu imediato em %1$@. Ele não pode controlá-lo. Para controlá-lo daqui, ative Pode controlar seu imediato para este computador em Ajustes → Dispositivos em %1$@.";
 "viewReturnPasteLabel" = "O endereço em que o navegador terminou depois do %1$@";
 "viewReturnPasteLead" = "Aprove na página do %1$@. Seu navegador então termina em uma página que não pode ser acessada. Copie o endereço dessa página e cole aqui.";
 "viewReturnPastePlaceholder" = "cole o endereço";

@@ -1428,7 +1428,7 @@ describe("INF-1712: a context carries what changed, and a fold's context brings 
       words: `Message 3: ${"keep the meter steady ".repeat(40)}`,
     });
     const card = jsonOf(textOf(await read?.execute("o3", { card: "card-t1-1" })));
-    expect(card).toMatchObject({ state: "open", body: "<p>Two ways to retry.</p>" });
+    expect(card).toMatchObject({ state: "open", body: "Two ways to retry." });
     expect(card.messages).toEqual([expect.objectContaining({ who: "captain", text: replied })]);
     // INF-1879: put-away keeps the question open; an author withdrawal supplies closed history to this reader.
     supervisor.close("card-t1-1");

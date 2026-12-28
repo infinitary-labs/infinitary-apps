@@ -955,7 +955,11 @@ export class TaskPlacement {
         actor: "host",
         kind: "note",
         text: wait.words,
-        ...(wait.said ? { data: { said: wait.said } } : {}),
+        data: {
+          ...(wait.said ? { said: wait.said } : {}),
+          // A wait that queues the task says when its start was asked for (`requestHolds`).
+          ...(record.startPolicy === "on-request" ? { startAsked: true, journal: true } : {}),
+        },
         feed: false,
       });
     })();

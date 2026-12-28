@@ -184,7 +184,7 @@ function project({ phoneCards = false } = {}): string {
   const i18n = "src/shared/i18n";
   mkdirSync(join(root, i18n), { recursive: true });
   for (const name of readdirSync(join(REPO, i18n)))
-    if (/^[a-z]+\.ts$/.test(name)) copyFileSync(join(REPO, i18n, name), join(root, i18n, name));
+    if (/^[a-z]+\.ts$/i.test(name)) copyFileSync(join(REPO, i18n, name), join(root, i18n, name));
   cpSync(join(REPO, CATALOG_DIR), join(root, CATALOG_DIR), { recursive: true });
   cpSync(join(REPO, GLOSSARY_DIR), join(root, GLOSSARY_DIR), { recursive: true });
   symlinkSync(join(REPO, "node_modules"), join(root, "node_modules"));

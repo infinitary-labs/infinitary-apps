@@ -1080,6 +1080,7 @@
     <string name="cardConsentMovesDetail">Your tasks, each only when you click or press a key in it. It can never merge or discard.</string>
     <string name="cardConsentMovesLine">Can queue, start and drop your tasks when you click</string>
     <string name="cardConsentMovesValue">Your tasks when you click: queue, start and drop</string>
+    <string name="cardConsentNoMaker">It names no maker, so it shows as one of your own panels.</string>
     <string name="cardConsentNothingOfYours">Nothing of yours</string>
     <string name="cardConsentPanelNote">It runs no code of its own in the app and sends nothing off %1$s.</string>
     <string name="cardConsentPanelNoteThrough">It runs no code of its own in the app and sends nothing off %1$s except through those integrations.</string>
@@ -1105,6 +1106,8 @@
     <string name="cardConsentTurnBackOn">You can turn it back on.</string>
     <string name="cardConsentTurnsOff">Turns off</string>
     <string name="cardConsentTurnsOffInProject">Only for the tasks of %1$s, while this is on.</string>
+    <string name="cardConsentUpdateAsks">A new version of %1$s asks for something different from what you agreed to.</string>
+    <string name="cardConsentUpdateDropsMaker">A new version of %2$s no longer names its maker, %1$s.</string>
     <string name="cardConsentUses">Uses</string>
     <plurals name="cardConsentUsesActions">
         <item quantity="one">%2$s, action %3$s, under its rule in Settings → Integrations.</item>
@@ -1121,6 +1124,9 @@
         <item quantity="other">%1$s commits credit nobody: their author or committer address belongs to no person</item>
     </plurals>
     <string name="cardCreditsKeepWaiting">Keep waiting</string>
+    <string name="cardCreditsUnknownCrew">OpenCode does not say whether Use balance is on for this account. If it is, your crew can go on with your OpenCode balance, after every included allowance. If it is off, OpenCode refuses and the work waits.</string>
+    <string name="cardCreditsUnknownCrewThere">OpenCode does not say whether Use balance is on for this account. If it is, crew work %1$s can go on with your OpenCode balance, after every included allowance. If it is off, OpenCode refuses and the work waits.</string>
+    <string name="cardCreditsUnknownFirstmate">OpenCode does not say whether Use balance is on for this account. If it is, your first mate and crew can go on with your OpenCode balance, after every included allowance. If it is off, OpenCode refuses and your messages wait. Your messages are kept.</string>
     <string name="cardCrewRefusedHeld">No new crew work starts on this account, and crew work already on it waits, until you resume it. Pausing or removing the account stays in Settings.</string>
     <string name="cardCrewRefusedKeep">Keep it held</string>
     <string name="cardCrewRefusedMoved">Your first mate read %2$s\'s report as %1$s refusing this account, and moved the task to another provider. The report said:</string>
@@ -2060,6 +2066,7 @@
     <string name="communityAdded">Added</string>
     <string name="communityAddedNoPanels">You added no panels yet.</string>
     <string name="communityAddedNoRunbooks">You added no runbooks yet.</string>
+    <string name="communityAllKinds">All</string>
     <string name="communityBy">by %1$s · v%2$s</string>
     <string name="communityDoorPanels">Panels people share</string>
     <string name="communityDoorPanelsLine">Find a panel someone made and add it.</string>
@@ -2080,7 +2087,11 @@
     <string name="communityMineSignedOut">Sign in to GitHub in Settings to see whether it is shared.</string>
     <string name="communityMineTakenBack">You took it back. People who added it keep their copy.</string>
     <string name="communityMineTakingBack">Being taken back. A card asks you before anything changes.</string>
+    <string name="communityNewestPanels">Newest panels</string>
+    <string name="communityNewestRunbooks">Newest runbooks</string>
     <string name="communityNoMatch">Nothing shared matches “%1$s”.</string>
+    <string name="communityNoMatchPanels">No panels match “%1$s”.</string>
+    <string name="communityNoMatchRunbooks">No runbooks match “%1$s”.</string>
     <string name="communityNoPanels">No panels are shared yet.</string>
     <string name="communityNoRunbooks">No runbooks are shared yet.</string>
     <string name="communityNotRead">Not read yet.</string>
@@ -2088,6 +2099,14 @@
     <string name="communityOutOfReach">Could not reach the list. Last read: %1$s.</string>
     <string name="communityOutOfReachNever">Could not reach the list. Check the internet connection, then try again.</string>
     <string name="communityPanels">Panels</string>
+    <plurals name="communityPanelsBest">
+        <item quantity="one">%1$s panel, best match first</item>
+        <item quantity="other">%1$s panels, best match first</item>
+    </plurals>
+    <plurals name="communityPanelsNewest">
+        <item quantity="one">%1$s panel, newest first</item>
+        <item quantity="other">%1$s panels, newest first</item>
+    </plurals>
     <string name="communityPanelsPlace">Shared panels</string>
     <string name="communityPlaceWords">find, add, browse, other people</string>
     <string name="communityReading">Reading the list…</string>
@@ -2096,10 +2115,29 @@
     <string name="communityReportNamed">Report %1$s</string>
     <string name="communityRepository">Repository</string>
     <string name="communityRunbooks">Runbooks</string>
+    <plurals name="communityRunbooksBest">
+        <item quantity="one">%1$s runbook, best match first</item>
+        <item quantity="other">%1$s runbooks, best match first</item>
+    </plurals>
+    <plurals name="communityRunbooksNewest">
+        <item quantity="one">%1$s runbook, newest first</item>
+        <item quantity="other">%1$s runbooks, newest first</item>
+    </plurals>
     <string name="communityRunbooksPlace">Shared runbooks</string>
     <string name="communityShareNewVersion">Share new version</string>
     <string name="communityShareNewVersionNamed">Share a new version of %1$s</string>
-    <string name="communityShowMore">Show more</string>
+    <plurals name="communityShowAllPanels">
+        <item quantity="one">Show %1$s panel</item>
+        <item quantity="other">Show all %1$s panels</item>
+    </plurals>
+    <plurals name="communityShowAllRunbooks">
+        <item quantity="one">Show %1$s runbook</item>
+        <item quantity="other">Show all %1$s runbooks</item>
+    </plurals>
+    <plurals name="communityShowMoreCount">
+        <item quantity="one">Show %1$s more</item>
+        <item quantity="other">Show %1$s more</item>
+    </plurals>
     <string name="communityTabFind">Find</string>
     <string name="communityTabMine">Mine</string>
     <string name="communityTabsUpdateThere">Update Infinitary on %1$s to see what you added and made.</string>
@@ -2109,6 +2147,7 @@
     <string name="communityTryAgain">Try again</string>
     <string name="communityUnreadable">This version of Infinitary cannot read the newest list. Update Infinitary to see it.</string>
     <string name="communityUpdateThere">Update Infinitary on %1$s to see what people share.</string>
+    <string name="communityWhichKind">Which kind</string>
     <string name="communityWhyGone">It is no longer shared.</string>
     <string name="communityWhyMoved">The list now names other files for this version, so it cannot be added.</string>
     <string name="communityWhyTaken">Something with this name is already here. Remove it first, then add this one.</string>
@@ -3079,6 +3118,8 @@
     <string name="feedMacosPlaceRemovable">files on an external drive</string>
     <string name="feedMacosRefused">macOS on %1$s has an answer for %2$s: Don’t Allow</string>
     <string name="feedMacosSomeProgram">a program</string>
+    <string name="feedMacosUnanswered">Infinitary ended %3$s: macOS on %1$s asked about %2$s, and nobody answered there</string>
+    <string name="feedMacosUnansweredAny">Infinitary ended %2$s: macOS on %1$s asked for a permission, and nobody answered there</string>
     <string name="feedMacosUnheard">Infinitary can no longer tell whether macOS has an answer</string>
     <string name="feedMerged">Merged</string>
     <string name="feedMergesOnItsOwn">merges on its own</string>
@@ -3092,6 +3133,7 @@
     <string name="feedNoted">Noted: %1$s</string>
     <string name="feedPersonalized">First mate · personalized: %1$s</string>
     <string name="feedProblem">Problem: %1$s</string>
+    <string name="feedProblemClientStartShortage">the computer had no room to start the crewmate\'s program - try again shortly</string>
     <string name="feedProblemFirstMateTold">something went wrong - your first mate is told</string>
     <string name="feedProblemNamedFirstMateTold">%1$s - your first mate is told</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s - the app tries again on its own</string>
@@ -3309,10 +3351,12 @@
     <string name="integrationsAskWhole">The whole request</string>
     <string name="integrationsAsksAlwaysHereLine">The same, and later calls in these same places run from any task without asking until you remove them in Settings.</string>
     <string name="integrationsClientFileNotTaken">%1$s takes no client file in this version of Infinitary.</string>
+    <string name="integrationsConfirmGone">The question’s own words are no longer kept.</string>
     <string name="integrationsConfirmKeeps">An Always choice is kept by %1$s, not by Infinitary.</string>
     <string name="integrationsConfirmNotNow">Not now</string>
     <string name="integrationsConfirmNothingAsks">“%1$s” is set to run with no question from Infinitary. After an Always choice here, %2$s stops asking where that choice reaches, so nothing asks before it there. %2$s keeps it, not Infinitary.</string>
     <string name="integrationsConfirmSendAsks">While your setting for “%1$s” is Asks you, Infinitary still asks you before each one you have not allowed another way. An Always choice here stops %2$s’s question on every one, so those you already allowed then go with no question. %2$s keeps it, not Infinitary.</string>
+    <string name="integrationsConfirmShown">The question’s own words show only on this card.</string>
     <string name="integrationsConfirmStepLine">This question is about %3$s, a read that “%1$s” needs. Your click answers it, then “%1$s” goes on, and %2$s may ask again before its next step.</string>
     <string name="integrationsConfirmStepTitle">%2$s asks before %3$s, a step of “%1$s”</string>
     <string name="integrationsConfirmTitle">%2$s asks before “%1$s”</string>
@@ -3571,9 +3615,11 @@
     <string name="integrationsXSetupTitle">Connect X through an app of your own</string>
     <string name="integrationsXSetupTraining">X forbids training a foundation model on its posts. What your AI provider trains on is decided by that provider\'s own terms.</string>
     <string name="integrationsXSetupWhichApp">X app</string>
+    <string name="keptAllowance">Cannot merge yet: the task is waiting for your plan\'s allowance. Your merge is kept and runs once the allowance is back.</string>
     <string name="keptChecks">Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own or one of your standing directions covers it; otherwise the merge runs when its checks pass.</string>
     <string name="keptChecksFailed">Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own or one of your standing directions covers it; otherwise your merge runs once they pass.</string>
     <string name="keptConflict">Cannot merge yet: it conflicts with newer work in the project. Your merge is kept and runs once its crewmate has brought it up to date and its checks pass.</string>
+    <string name="keptContinuation">Cannot merge yet: the task is waiting for its scheduled continuation. Your merge is kept and runs once the task continues.</string>
     <string name="keptDecisionQuestion">Cannot merge yet: the question “%1$s” is waiting for your answer. Your merge is kept and runs once you answer it.</string>
     <string name="keptDecisionWait">Cannot merge yet: its crewmate is waiting for your answer. Your merge is kept and runs once you answer it.</string>
     <string name="keptDraft">Cannot merge yet: its pull request is a draft. Your merge is kept and runs once it is ready for review.</string>
@@ -6241,6 +6287,7 @@
     <string name="recordNoteCrewDependenciesFailed">could not install the project\'s dependencies - %1$s; the crewmate can do it itself</string>
     <string name="recordNoteCrewDependenciesFetched">dependencies installed; the shared pnpm store was missing packages, so they were fetched (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">the project\'s dependencies are installed (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">did not install the project\'s dependencies: node_modules links to a folder outside this working copy, which the install would change</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">its earlier conversation could not be reopened, so it starts a fresh one</string>
     <string name="recordNoteCrewGuidanceDropped">The first mate dropped guidance waiting for its crewmate: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">guidance never delivered - %2$s: %1$s</string>
@@ -7335,6 +7382,8 @@
     <string name="settingsAddRepositoryTitle">Add a repository</string>
     <string name="settingsAddedAsking">Its card is waiting for your answer.</string>
     <string name="settingsAddedFrom">By %1$s · %2$s · version %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · version %2$s</string>
+    <string name="settingsAddedFromUnversioned">By %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">Remove %1$s? Its files and saved data go with it.</string>
     <string name="settingsAddedPanels">Added</string>
     <string name="settingsAddedStopped">Stopped: it was withdrawn from Community as harmful. It does nothing until you turn it back on.</string>
@@ -8025,6 +8074,8 @@
     <string name="settingsDevicesExpiredLink">The link expired before any computer used it.</string>
     <string name="settingsDevicesExpiredPhone">The link expired before any phone used it.</string>
     <string name="settingsDevicesExpiredPhoneReady">Make a new one when the phone is ready.</string>
+    <string name="settingsDevicesFirewallBoth">The firewall on this computer may keep out your other computers, and browsers on your other devices.</string>
+    <string name="settingsDevicesFirewallBrowsers">The firewall on this computer may keep out browsers on your other devices.</string>
     <string name="settingsDevicesFirewallHere">The firewall on this computer may keep your other computers out.</string>
     <string name="settingsDevicesFirewallNixos">To let them in, add this to your NixOS configuration and rebuild it:</string>
     <string name="settingsDevicesFirewallRunOnce">To let them in, run this once in a terminal:</string>
@@ -9171,6 +9222,7 @@
     <string name="settingsOutsideDataDeleteButton">Delete</string>
     <string name="settingsOutsideDataDescription">Replaces the %3$s your first mate and crew read with a note, in every saved conversation, on %1$s and on the computers that run your work. It also goes on its own %2$s days after it was read.</string>
     <string name="settingsOutsideDataGoogleContent">Google content</string>
+    <string name="settingsOutsideDataOldCopies">Old copies, such as what a move to another computer left behind, stay until they are removed.</string>
     <string name="settingsOutsideDataXContent">X content</string>
     <string name="settingsPanelsAppOnlyHides">The app\'s own panels can only be hidden</string>
     <string name="settingsPanelsBottom">Bottom</string>
@@ -10075,9 +10127,14 @@
     <string name="settingsSubscriptionsCreditsCopilotAvailable">Paid premium requests on</string>
     <string name="settingsSubscriptionsCreditsCopilotOff">Paid premium requests off</string>
     <string name="settingsSubscriptionsCreditsKeepsGoing">keeps going on credits</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeInUse">Answering on your OpenCode balance now</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeOff">Use balance off</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeSpent">OpenCode balance or budget used up</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeUnknown">Use balance not known yet</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldLabel">needs credits</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldText">This sign-in\'s credit balance is too low.</string>
     <string name="settingsSubscriptionsCreditsWhere">change it on %1$s</string>
+    <string name="settingsSubscriptionsCreditsWhereRefresh">change it on %2$s, then press %1$s</string>
     <string name="settingsSubscriptionsCrewPreferredMarkTitle">Crew work prefers this account</string>
     <string name="settingsSubscriptionsDotNoReading">%1$s · no allowance reading</string>
     <string name="settingsSubscriptionsDotNotSignedInYet">not signed in yet</string>
@@ -11397,7 +11454,9 @@
     <string name="taskTimeLaneNothingRecorded">Nothing recorded</string>
     <string name="taskTimeLaneRead">%2$s, %1$s</string>
     <string name="taskTimeLaneReview">Review</string>
+    <string name="taskTimeLaneWaitingForStart">Waiting for Start</string>
     <string name="taskTimeLaneWaitingInLine">Waiting in line</string>
+    <string name="taskTimeLaneWaitingOnWork">Waiting on other work</string>
     <string name="taskTimeLaneWaitingOnYou">Waiting on you</string>
     <string name="taskTimeLaneWorking">Working</string>
     <string name="taskTimeMinutes">%1$sm</string>
@@ -11857,7 +11916,9 @@
     <string name="viewPillControlOff">This computer takes work for your first mate on %1$s. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$s.</string>
     <string name="viewPillNewer">%1$s has a newer Infinitary. Update Infinitary on this computer to make changes.</string>
     <string name="viewPillNewerHears">%1$s has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated.</string>
+    <string name="viewPillNoControl">This computer cannot control your first mate on %1$s. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$s.</string>
     <string name="viewPillOlderHears">%1$s has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.</string>
+    <string name="viewPillWorkStarting">This computer is getting ready to take work for your first mate on %1$s. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$s.</string>
     <string name="viewReturnPasteLabel">The address your browser ended on after %1$s</string>
     <string name="viewReturnPasteLead">Approve on %1$s\'s page. Your browser then ends on a page that cannot be reached. Copy that page\'s address and paste it here.</string>
     <string name="viewReturnPastePlaceholder">paste the address</string>

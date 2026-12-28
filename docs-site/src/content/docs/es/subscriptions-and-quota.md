@@ -253,9 +253,12 @@ En la tarjeta puedes elegir **Volver a consultar la asignación**, pasar a tu pr
 Si la consulta no encuentra ningún cambio, la tarjeta también ofrece intentarlo de nuevo con tu proveedor, como **Try Claude again**, para cuando tu primer oficial llegue a él con otro inicio de sesión; si la asignación sigue agotada, se vuelve a pausar.
 
 Algunos proveedores pueden seguir respondiendo con créditos que configuras con ellos.
-Para una cuenta de Claude o de Codex, el menú tiene **Seguir con créditos**.
+Para una cuenta de Claude, Codex u OpenCode Go, el menú tiene **Seguir con créditos**.
 Tu tripulación solo gasta créditos después de toda asignación incluida.
 Infinitary nunca compra créditos ni fija su límite; lo hace el propio sitio del proveedor.
+OpenCode Go gasta tu saldo de OpenCode, una vez que **Use balance** está activado en opencode.ai.
+OpenCode no indica si está activado, así que Infinitary lo averigua por su respuesta: si está desactivado, o tu saldo o presupuesto se ha agotado, OpenCode rechaza la solicitud y tu tripulación deja de usar esa cuenta hasta que se restablezca su asignación.
+Cuando lo hayas cambiado en opencode.ai, pulsa **Actualizar** en Ajustes → **Inteligencia** para volver a intentarlo.
 
 ### Restablecimientos guardados de Codex {#saved-codex-resets}
 

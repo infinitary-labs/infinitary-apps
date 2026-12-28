@@ -268,6 +268,7 @@
   "cardConsentMovesDetail": "Your tasks, each only when you click or press a key in it. It can never merge or discard.",
   "cardConsentMovesLine": "Can queue, start and drop your tasks when you click",
   "cardConsentMovesValue": "Your tasks when you click: queue, start and drop",
+  "cardConsentNoMaker": "It names no maker, so it shows as one of your own panels.",
   "cardConsentNothingOfYours": "Nothing of yours",
   "cardConsentPanelNote": "It runs no code of its own in the app and sends nothing off {here}.",
   "cardConsentPanelNoteThrough": "It runs no code of its own in the app and sends nothing off {here} except through those integrations.",
@@ -296,6 +297,8 @@
   "cardConsentTurnBackOn": "You can turn it back on.",
   "cardConsentTurnsOff": "Turns off",
   "cardConsentTurnsOffInProject": "Only for the tasks of {project}, while this is on.",
+  "cardConsentUpdateAsks": "A new version of {title} asks for something different from what you agreed to.",
+  "cardConsentUpdateDropsMaker": "A new version of {title} no longer names its maker, {maker}.",
   "cardConsentUses": "Uses",
   "cardConsentUsesActions": {
     "plural": "count",
@@ -315,6 +318,9 @@
     "other": "{count} commits credit nobody: their author or committer address belongs to no person"
   },
   "cardCreditsKeepWaiting": "Keep waiting",
+  "cardCreditsUnknownCrew": "OpenCode does not say whether Use balance is on for this account. If it is, your crew can go on with your OpenCode balance, after every included allowance. If it is off, OpenCode refuses and the work waits.",
+  "cardCreditsUnknownCrewThere": "OpenCode does not say whether Use balance is on for this account. If it is, crew work {where} can go on with your OpenCode balance, after every included allowance. If it is off, OpenCode refuses and the work waits.",
+  "cardCreditsUnknownFirstmate": "OpenCode does not say whether Use balance is on for this account. If it is, your first mate and crew can go on with your OpenCode balance, after every included allowance. If it is off, OpenCode refuses and your messages wait. Your messages are kept.",
   "cardCrewRefusedHeld": "No new crew work starts on this account, and crew work already on it waits, until you resume it. Pausing or removing the account stays in Settings.",
   "cardCrewRefusedKeep": "Keep it held",
   "cardCrewRefusedMoved": "Your first mate read {task}'s report as {provider} refusing this account, and moved the task to another provider. The report said:",

@@ -1,15 +1,15 @@
 import { fileSizeWords } from "@shared/attachments";
-import { currentLanguage } from "@shared/i18n/current";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { said, wordSaid, wordSentence } from "@shared/i18n/said";
 import {
+  LISTED_EACH_ROWS,
+  LISTED_ROWS,
+  LISTED_WORDS_MAX,
   type ListedLook,
   type ListedRefusal,
-  type Listing,
-  type ListingsView,
+  type ListedRow,
   listedFilesPage,
-  newestListed,
 } from "@shared/listings";
 import { isPanelChange, panelChangeLabel } from "@shared/panelChanges";
 import { agoShown } from "@shared/recordBar";
@@ -20,6 +20,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { readCardsAgain } from "../app/cardsReadAgain";
 import { useShellStore } from "../app/store";
 import { Button } from "../design/core/Button";
+import { GroupedPills } from "../design/core/GroupedPills";
 import { Input } from "../design/core/Input";
 import { focusWithRing } from "../design/focus";
 import { changesOff, changesOffWords, isView } from "../devices/viewWords";
@@ -40,72 +41,55 @@ import "./communityLists.css";
 
 /**
  * Settings, Community's Find (docs/personal-panels.md, "In Community"): the
- * public list as the first mate's computer keeps it, searched here, with each
- * item's details and its Add. Add raises the consent
- * card asking the first mate raises, so nothing here adds anything itself.
+ * public list as the first mate's computer keeps and searches it, a page at a
+ * time, with each item's details and its Add. Add raises the consent card
+ * asking the first mate raises, so nothing here adds anything itself.
  */
 
-type Kind = Listing["kind"];
-
-/** Rows a list draws first, and how many Show more adds. */
-const FIRST_ROWS = 6;
-const MORE_ROWS = 20;
+type Kind = ListedRow["kind"];
 
 export function CommunityLists({ community }: { community: Community }) {
-  const {
-    view,
-    mine,
-    asking,
-    read,
-    listsOlder,
-    panels: addedPanels,
-    runbooks: addedBooks,
-  } = community;
-  const [words, setWords] = useState("");
+  const { find, listsOlder, panels: addedPanels, runbooks: addedBooks } = community;
+  const { question, answered, asking } = find;
   const [open, setOpen] = useState<string | null>(null);
-  const find = useRef<HTMLInputElement>(null);
-  const own = new Set(
-    mine?.filter((one) => one.stands === "shared").map((one) => `${one.kind}:${one.id}`),
-  );
-  const newer = new Map(
-    [
-      ...(addedPanels.value ?? []).map((panel) => panel.added),
-      ...(addedBooks.value ?? []).flatMap((book) => book.added ?? []),
-    ].flatMap((added) =>
-      added.update === undefined || added.stopped ? [] : [[added.id, added.update]],
-    ),
-  );
-
-  const asked = words.toLowerCase().split(/\s+/).filter(Boolean);
-  const rows = (kind: Kind) =>
-    (view?.listings ?? [])
-      .filter((one) => one.kind === kind && !one.withdrawn && matches(one, asked))
-      .sort((a, b) => a.name.localeCompare(b.name, currentLanguage()));
-  const runbooks = rows("runbook");
-  const panels = rows("panel");
-  const nothing = asked.length > 0 && runbooks.length + panels.length === 0;
-  const never = !view || view.readAt === null;
+  const field = useRef<HTMLInputElement>(null);
+  const pills = useRef<HTMLDivElement>(null);
+  const found = answered?.found;
+  // The rows drawn answer this one, which trails a key just typed by one answer.
+  const words = answered?.question.words.trim() ?? "";
+  const kind = answered?.question.kind;
   const changed = () => {
-    void read(false);
+    void find.look();
     void addedPanels.refresh();
     void addedBooks.refresh();
   };
-  const list = (kind: Kind, found: Listing[]) => (
+  const choose = (next: Kind) => {
+    find.ask({ ...question, kind: next });
+    field.current?.scrollIntoView({ block: "nearest" });
+    const pill = pills.current?.querySelector<HTMLElement>(`input[value="${next}"]`);
+    if (pill) focusWithRing(pill);
+  };
+  const long = found && Math.max(found.shared.runbook, found.shared.panel) > LISTED_EACH_ROWS;
+  const nothing = words !== "" && found && found.found.runbook + found.found.panel === 0;
+  const kinds: Kind[] = kind ? [kind] : ["runbook", "panel"];
+  const listOf = (one: Kind) => (
     <SharedList
-      kind={kind}
-      rows={found}
-      view={view}
+      kind={one}
+      rows={found?.rows.filter((row) => row.kind === one) ?? []}
+      total={found?.found[one] ?? 0}
+      alone={kind !== undefined}
+      searched={words !== ""}
       open={open}
       onOpen={setOpen}
-      own={own}
-      newer={newer}
       onChanged={changed}
+      onAll={() => choose(one)}
+      onMore={() => void find.more()}
       empty={
-        never
+        !found || found.readAt === null
           ? asking
             ? m.communityReading()
             : m.communityNotRead()
-          : kind === "runbook"
+          : one === "runbook"
             ? m.communityNoRunbooks()
             : m.communityNoPanels()
       }
@@ -114,48 +98,74 @@ export function CommunityLists({ community }: { community: Community }) {
   return (
     <div data-community-lists="" aria-busy={asking}>
       <Input
-        ref={find}
+        ref={field}
         type="search"
         aria-label={m.communityFind()}
         placeholder={m.communityFind()}
         autoComplete="off"
         spellCheck={false}
+        maxLength={LISTED_WORDS_MAX}
         data-community-find=""
-        value={words}
-        onChange={(event) => setWords(event.currentTarget.value)}
+        value={question.words}
+        onChange={(event) => {
+          find.ask({ ...question, words: event.currentTarget.value });
+          // Typing after scrolling away brings back only the letters, which cuts the field in half.
+          event.currentTarget.scrollIntoView({ block: "nearest" });
+        }}
         onKeyDown={(event) => {
-          if (event.key !== "Escape" || words === "" || event.nativeEvent.isComposing) return;
+          if (event.key !== "Escape" || question.words === "" || event.nativeEvent.isComposing)
+            return;
           event.preventDefault();
           event.stopPropagation();
-          setWords("");
+          find.ask({ ...question, words: "" });
         }}
       />
-      <CommunityNotice community={community} leavesFocusTo={() => find.current} />
+      {listsOlder === null ? (
+        <CommunityNotice community={community} leavesFocusTo={() => field.current} />
+      ) : (
+        <p role="status" data-community-notice="older" style={LINE}>
+          {m.communityUpdateThere({ computer: listsOlder })}
+        </p>
+      )}
+      {listsOlder === null && (long || question.kind) && (
+        <div ref={pills} style={{ marginTop: ROW_GAP }}>
+          <GroupedPills
+            name={m.communityWhichKind()}
+            htmlName="community-kind"
+            value={question.kind ?? "all"}
+            options={[
+              { value: "all", label: m.communityAllKinds() },
+              { value: "runbook", label: m.communityRunbooks() },
+              { value: "panel", label: m.communityPanels() },
+            ]}
+            onChange={(next) =>
+              find.ask({ words: question.words, ...(next === "all" ? {} : { kind: next }) })
+            }
+          />
+        </div>
+      )}
       {listsOlder !== null ? null : nothing ? (
         <p role="status" data-community-none="" style={LINE}>
-          {m.communityNoMatch({ words: words.trim() })}
+          {kind === undefined
+            ? m.communityNoMatch({ words })
+            : kind === "runbook"
+              ? m.communityNoMatchRunbooks({ words })
+              : m.communityNoMatchPanels({ words })}
         </p>
       ) : (
-        <>
-          {(runbooks.length > 0 || asked.length === 0) && (
-            <div
-              className="fm-shared-list"
-              data-setting="community-runbooks"
-              style={{ marginTop: SECTION_GAP }}
-            >
-              {list("runbook", runbooks)}
+        kinds.map((one) => {
+          if (words !== "" && found?.found[one] === 0) return null;
+          const box = { className: "fm-shared-list", style: { marginTop: SECTION_GAP } };
+          return one === "runbook" ? (
+            <div key={one} data-setting="community-runbooks" {...box}>
+              {listOf(one)}
             </div>
-          )}
-          {(panels.length > 0 || asked.length === 0) && (
-            <div
-              className="fm-shared-list"
-              data-setting="community-panels"
-              style={{ marginTop: SECTION_GAP }}
-            >
-              {list("panel", panels)}
+          ) : (
+            <div key={one} data-setting="community-panels" {...box}>
+              {listOf(one)}
             </div>
-          )}
-        </>
+          );
+        })
       )}
     </div>
   );
@@ -167,12 +177,6 @@ export const LINE: React.CSSProperties = {
   fontSize: "var(--text-sm)",
 };
 
-/** Every word typed is somewhere in the item's name, line, maker or id. */
-function matches({ id, name, description, author }: Listing, words: readonly string[]): boolean {
-  const own = `${id} ${name} ${description} ${author}`.toLowerCase();
-  return words.every((word) => own.includes(word));
-}
-
 /** Why the list may not be the newest, with the way to ask again; nothing while it is. */
 export function CommunityNotice({
   community,
@@ -182,16 +186,12 @@ export function CommunityNotice({
   /** Where focus goes from Try again: the notice, and the button in it, go once the list is read. */
   leavesFocusTo: () => HTMLElement | null | undefined;
 }) {
-  const { view, failed, listsOlder, asking, read } = community;
-  if (listsOlder !== null)
-    return (
-      <p role="status" data-community-notice="older" style={LINE}>
-        {m.communityUpdateThere({ computer: listsOlder })}
-      </p>
-    );
-  const state = failed ? "out-of-reach" : view?.state;
+  const { find, listsOlder, read } = community;
+  if (listsOlder !== null) return null;
+  const { answered, failed, asking } = find;
+  const state = failed ? "out-of-reach" : answered?.found.state;
   if (state !== "out-of-reach" && state !== "unreadable") return null;
-  const readAt = view?.readAt ?? null;
+  const readAt = answered?.found.readAt ?? null;
   return (
     <div
       role="status"
@@ -213,7 +213,7 @@ export function CommunityNotice({
         onClick={() => {
           const to = leavesFocusTo();
           if (to) focusWithRing(to);
-          void read(true);
+          void read();
         }}
       >
         {m.communityTryAgain()}
@@ -225,42 +225,44 @@ export function CommunityNotice({
 function SharedList({
   kind,
   rows,
-  view,
+  total,
+  alone,
+  searched,
   open,
   onOpen,
-  own,
-  newer,
   onChanged,
+  onAll,
+  onMore,
   empty,
 }: {
   kind: Kind;
-  rows: Listing[];
-  view: ListingsView | null;
+  rows: ListedRow[];
+  /** How many of this kind are found, drawn or not. */
+  total: number;
+  /** The one kind the person chose, read a page at a time. */
+  alone: boolean;
+  searched: boolean;
   open: string | null;
   onOpen: (id: string | null) => void;
-  /** The person's own listings, as `kind:id`. */
-  own: ReadonlySet<string>;
-  /** The newer version listed of each added item that has one, by its id. */
-  newer: ReadonlyMap<string, string>;
   onChanged: () => void;
+  onAll: () => void;
+  onMore: () => void;
   /** What stands in for the rows when there are none. */
   empty: string;
 }) {
-  const [limit, setLimit] = useState(FIRST_ROWS);
   const box = useRef<HTMLElement>(null);
-  const next = useRef<string | null>(null);
+  const drawnBefore = useRef<number | null>(null);
   useEffect(() => {
-    if (next.current === null) return;
-    const row = box.current?.querySelector<HTMLElement>(
-      `[data-shared-item="${CSS.escape(next.current)}"] button`,
-    );
-    next.current = null;
-    if (row) focusWithRing(row);
+    if (drawnBefore.current === null || rows.length <= drawnBefore.current) return;
+    const door = box.current?.querySelectorAll<HTMLElement>(".fm-shared-open")[drawnBefore.current];
+    drawnBefore.current = null;
+    if (door) focusWithRing(door);
   });
   const name = kind === "runbook" ? m.communityRunbooks() : m.communityPanels();
+  const left = total - rows.length;
   return (
     <section ref={box} aria-label={name}>
-      <SectionLabel>{name}</SectionLabel>
+      <SectionLabel>{headingOf({ kind, total, alone, searched }) ?? name}</SectionLabel>
       {rows.length === 0 ? (
         <p style={{ ...LINE, margin: 0 }}>{empty}</p>
       ) : (
@@ -274,53 +276,72 @@ function SharedList({
             gap: ROW_GAP,
           }}
         >
-          {rows.slice(0, limit).map((listing) => (
+          {rows.map((row) => (
             <SharedRow
-              key={listing.id}
-              listing={listing}
-              added={view?.added?.includes(listing.id) === true}
-              blocked={view?.blocked?.includes(listing.id) === true}
-              own={own.has(`${listing.kind}:${listing.id}`)}
-              newer={newer.get(listing.id)}
-              open={open === listing.id}
-              onOpen={(shown) => onOpen(shown ? listing.id : null)}
+              key={row.id}
+              listing={row}
+              open={open === row.id}
+              onOpen={(shown) => onOpen(shown ? row.id : null)}
               onChanged={onChanged}
             />
           ))}
         </ul>
       )}
-      {rows.length > limit && (
+      {left > 0 && (
         <Button
           size="sm"
           variant="ghost"
           style={{ marginTop: ROW_GAP }}
           onClick={() => {
-            next.current = rows[limit]?.id ?? null;
-            setLimit(limit + MORE_ROWS);
+            if (!alone) return onAll();
+            drawnBefore.current = rows.length;
+            onMore();
           }}
         >
-          {m.communityShowMore()}
+          {alone
+            ? m.communityShowMoreCount({ count: Math.min(left, LISTED_ROWS) })
+            : kind === "runbook"
+              ? m.communityShowAllRunbooks({ count: total })
+              : m.communityShowAllPanels({ count: total })}
         </Button>
       )}
     </section>
   );
 }
 
+/** What the rows under it are and in which order, or nothing when the kind's name alone says it. */
+function headingOf({
+  kind,
+  total,
+  alone,
+  searched,
+}: {
+  kind: Kind;
+  total: number;
+  alone: boolean;
+  searched: boolean;
+}): string | undefined {
+  if (total === 0 || (searched && !alone)) return undefined;
+  if (kind === "runbook")
+    return !alone
+      ? m.communityNewestRunbooks()
+      : searched
+        ? m.communityRunbooksBest({ count: total })
+        : m.communityRunbooksNewest({ count: total });
+  return !alone
+    ? m.communityNewestPanels()
+    : searched
+      ? m.communityPanelsBest({ count: total })
+      : m.communityPanelsNewest({ count: total });
+}
+
 function SharedRow({
   listing,
-  added,
-  blocked,
-  own,
-  newer,
   open,
   onOpen,
   onChanged,
 }: {
-  listing: Listing;
-  added: boolean;
-  blocked: boolean;
-  own: boolean;
-  newer: string | undefined;
+  listing: ListedRow;
   open: boolean;
   onOpen: (open: boolean) => void;
   onChanged: () => void;
@@ -340,7 +361,7 @@ function SharedRow({
       here.current = false;
     };
   }, []);
-  const { version } = newestListed(listing);
+  const { version, added, blocked, mine, update: newer } = listing;
 
   const update = async () => {
     setAdding(true);
@@ -413,11 +434,11 @@ function SharedRow({
         </span>{" "}
         <bdi className="fm-shared-line">{listing.description}</bdi>
       </button>
-      {own ? (
+      {mine ? (
         <PolicyLockedValue>{m.communityMine()}</PolicyLockedValue>
       ) : blocked ? (
         <PolicyLockedValue>{m.settingsPolicyBlocked()}</PolicyLockedValue>
-      ) : added && newer !== undefined ? (
+      ) : newer !== undefined ? (
         <Button
           size="sm"
           variant="primary"
@@ -455,7 +476,6 @@ function SharedRow({
         <Details
           id={details}
           listing={listing}
-          blocked={blocked}
           onAgain={() => door.current && focusWithRing(door.current)}
         />
       )}
@@ -498,18 +518,16 @@ function refusalWords(why: ListedRefusal): string {
 function Details({
   id,
   listing,
-  blocked,
   onAgain,
 }: {
   id: string;
-  listing: Listing;
-  blocked: boolean;
+  listing: ListedRow;
   /** Try again goes as it is pressed, so its focus needs another place. */
   onAgain: () => void;
 }) {
   const [look, setLook] = useState<ListedLook | null>(null);
   const [asks, setAsks] = useState(0);
-  const { version, commit } = newestListed(listing);
+  const { version, commit, blocked } = listing;
   // biome-ignore lint/correctness/useExhaustiveDependencies: Try again asks once more
   useEffect(() => {
     // A place the organization does not allow is never reached, to look or to add.

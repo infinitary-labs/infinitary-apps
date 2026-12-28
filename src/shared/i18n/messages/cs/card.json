@@ -292,6 +292,7 @@
   "cardConsentMovesDetail": "Vaše úkoly, každý jen po vašem kliknutí nebo stisku klávesy v panelu. Nikdy nemůže slučovat ani zahazovat.",
   "cardConsentMovesLine": "Po kliknutí může vaše úkoly zařadit do fronty, spustit a vzdát",
   "cardConsentMovesValue": "Vaše úkoly po kliknutí: zařadit do fronty, spustit a vzdát",
+  "cardConsentNoMaker": "Neuvádí autora, takže se zobrazuje jako jeden z vašich vlastních panelů.",
   "cardConsentNothingOfYours": "Nic vašeho",
   "cardConsentPanelNote": "Nespouští v aplikaci žádný vlastní kód a nic neposílá mimo {here}.",
   "cardConsentPanelNoteThrough": "Nespouští v aplikaci žádný vlastní kód a nic neposílá mimo {here} jinak než přes tyto integrace.",
@@ -326,6 +327,8 @@
   "cardConsentTurnBackOn": "Můžete to znovu zapnout.",
   "cardConsentTurnsOff": "Vypíná",
   "cardConsentTurnsOffInProject": "Jen pro úkoly projektu {project}, dokud je toto zapnuté.",
+  "cardConsentUpdateAsks": "Nová verze panelu {title} žádá o něco jiného, než s čím jste souhlasili.",
+  "cardConsentUpdateDropsMaker": "Nová verze panelu {title} už neuvádí svého autora: {maker}.",
   "cardConsentUses": "Používá",
   "cardConsentUsesActions": {
     "plural": "count",
@@ -351,6 +354,9 @@
     "other": "{count} commitů není nikomu připsáno: adresa jejich autora nebo commitera nepatří žádné osobě"
   },
   "cardCreditsKeepWaiting": "Čekat dál",
+  "cardCreditsUnknownCrew": "OpenCode neuvádí, zda je u tohoto účtu zapnuté Use balance. Pokud ano, může vaše posádka po vyčerpání všech zahrnutých limitů pokračovat z vašeho zůstatku OpenCode. Pokud je vypnuté, OpenCode požadavek odmítne a práce počká.",
+  "cardCreditsUnknownCrewThere": "OpenCode neuvádí, zda je u tohoto účtu zapnuté Use balance. Pokud ano, může práce posádky {where} po vyčerpání všech zahrnutých limitů pokračovat z vašeho zůstatku OpenCode. Pokud je vypnuté, OpenCode požadavek odmítne a práce počká.",
+  "cardCreditsUnknownFirstmate": "OpenCode neuvádí, zda je u tohoto účtu zapnuté Use balance. Pokud ano, mohou váš první důstojník a posádka po vyčerpání všech zahrnutých limitů pokračovat z vašeho zůstatku OpenCode. Pokud je vypnuté, OpenCode požadavek odmítne a vaše zprávy počkají. Vaše zprávy zůstávají uložené.",
   "cardCrewRefusedHeld": "Na tomto účtu se nespustí žádná nová práce posádky a práce posádky, která už na něm je, počká, dokud ji neobnovíte. Pozastavit nebo odebrat účet můžete i nadále v Nastavení.",
   "cardCrewRefusedKeep": "Nechat zadržené",
   "cardCrewRefusedMoved": "Váš první důstojník pochopil hlášení úkolu {task} tak, že poskytovatel {provider} tento účet odmítá, a přesunul úkol k jinému poskytovateli. Hlášení znělo:",

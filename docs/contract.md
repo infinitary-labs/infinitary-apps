@@ -288,6 +288,9 @@ A phone reads a `malformed` answer to its pair request as a Mac that needs updat
 
 A pairing link may carry optional `also` addresses, and a device its optional `reachedOn`.
 Where devices find this computer (`inf:devices:addresses`) may carry its optional network `name` and an optional `firewall`, a Linux home's firewall that may keep its devices out, or `windowsFirewall`, a Windows home's (`docs/devices.md`, "A home's firewall").
+A Linux home whose browser door serves the Tailscale app's name may add an optional `browserFirewall`,
+the same firewall at the door's port;
+a view whose hello does not list `browser-door-firewall` is never sent it.
 
 `inf:devices:update` takes an optional password and may answer the same password question Add returns.
 A home listing `joined-ubuntu-update` also accepts an optional Remote Login address and confirmation line for a joined Ubuntu package worker and may answer with the host confirmation question.

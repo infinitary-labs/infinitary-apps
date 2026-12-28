@@ -670,6 +670,12 @@ Each inline body script runs by its hash under `default-src 'none'`, opening wit
 A card's code gets no camera or microphone on a phone:
 the page is loaded with no address, so WebKit gives the body no `navigator.mediaDevices` and there is no `getUserMedia` to call (`docs/card-authoring.md`).
 Native WebKit messages are admitted from the trusted main frame alone, never from the body’s child frame.
+A body's own code may reload its frame,
+as a Restart button running `location.reload()` does:
+`CardWebHost.allows` lets the body frame's `about:srcdoc` reload through and refuses every other navigation,
+and the parent page takes the new document as the one that answers,
+as the Mac's frame controller does,
+ending the old document's reads and filling the new one with the picks the body last reported (`tests/browser/phone-card-reload.test.ts`).
 The parent checks source identity, document identity, shared message schemas and declared action ids; native code checks effect-free action ids again and stamps every such request as `frame`, never `chrome`.
 A body's `inf.data(src)` reaches native code only for a data file the body names; native code checks the minted name again and reads the Mac's copy as text (`inf:cards:data`, `docs/card-authoring.md`, "Data by reference").
 A card's code library and binary files (`docs/card-authoring.md`,
@@ -1204,6 +1210,10 @@ The details sheet names the connected view's ability to answer cards, send messa
 The captain's panels show on the phone on a fourth tab, Panels (INF-3830's plan, the captain's answers entry=tab, computer=stay and layout=column).
 The tab shows while the computer serves panels to a phone, which major 16 or later implies and an older welcome says with `panels-on-the-phone`, and has one its rails would draw; with no panel or with an older computer the bar is as it was, and a tab that loses its last panel gives way to Home.
 With panels switched off on the computer the captain's own panels leave, while the app's own it shows stay, as on its rails.
+A new link that joins the computer already joined keeps its workspace and hands it a new connection:
+the panels' run follows the connection,
+not the computer (`PhonePanelsRun`),
+so every panel's page and the shown panel card's page close and draw again on the new one.
 It draws every panel a rail on the computer would draw - present, built and not hidden - one under another in one scrolling column at the reading column's width, in the order the computer's rails hold them read left top, left bottom, right top, right bottom.
 The phone keeps no arrangement of its own, so `PhonePanelOrder` reads the desktop's `arrangePanels` over the computer's layout (`inf:shell:preferences`), and `PhonePanelsTests` replays the desktop's own reading of the same layouts, which `scripts/generate-phone-scene.ts` records.
 The column also draws the app's own panels the computer shows (INF-6295, `PhoneAppPanelList`; `docs/view.md`, "The app's own panels on the phone"): Knowledge, Automation and a built-in runbook's panel such as Batches, each while its gate on the computer is open, from the desktop's own panel code; the Tasks panel and the Activity panel stay out, since the phone draws them as its Tasks and Activity tabs.
@@ -1483,9 +1493,22 @@ wraps inside the row on a line of its own, and the facts after it start a new li
 At the accessibility text sizes the age beside Now and beside a finished plan item goes under its words, which the wider labels leave no room for beside it.
 Cards lists every card the task showed, newest first: an open card shows on Home, one put aside comes back first, and a closed one shows as a past card.
 A closed card's row says how it ended in the phone's language, worded from the fact the Mac saved beside its English (`endingSaid`, read as `PhoneTask.CardRow` decodes it), or in that English from an older Mac.
-Timeline draws the detail read's `time` as the Mac's Timeline tab does (`docs/task-card-tabs.md`, "The Timeline tab"): the whole's length, the clock's two ends, then one row per lane in the Mac's order on one shared track with its total in mono, and the line saying lanes can overlap.
+Timeline draws the detail read's `splitTime`,
+or `time` from a home that sends no split,
+as the Mac's Timeline tab does (`docs/task-card-tabs.md`,
+"The Timeline tab"):
+the whole's length,
+the clock's two ends,
+then one row per lane in the Mac's order on one shared track with its total in mono,
+and the line saying lanes can overlap.
 Each lane is a button that reads its name and total; pressing it picks it and lists its stretches under the lanes, as resting the pointer on a lane does on the Mac.
-A home that sends no `time`, such as an older app's, or one whose `time` the phone cannot read, shows no Timeline tab, and a lane the phone does not know is left out; `PhoneTaskTime` in the shared package reads it, and `PhoneRecordRulesTests` replays the Mac's own words for its lengths and lanes.
+A home that sends neither,
+such as an older app's,
+or one whose clock the phone cannot read,
+shows no Timeline tab,
+and a lane the phone does not know is left out;
+`PhoneTaskTime` in the shared package reads it,
+and `PhoneRecordRulesTests` replays the Mac's own words for its lengths and lanes.
 Files lists what the Mac's Files tab lists, read from the same detail read and in its order (`docs/task-card-tabs.md`, "The Files tab"): one group per card, newest first, under a link with the card's title that shows it as its Cards row does.
 A group's files are the card's own rows with Open ("Files on a card" above), with no Save all; its pictures and recordings are thumbnails read by their served names, and a picture opens the picture viewer, whose arrows step through every picture in the list, while a recording opens playing.
 A sound clip is a row with its caption, its length and Listen, which plays it in a strip under the row; showing another tab or closing the record stops it.
@@ -2496,7 +2519,9 @@ The cards-swipe part drags on the empty stage below the cards,
 since a drag on the tab strip would also open a tab;
 the cards-files and panels-files parts drag down the viewer's page at its top;
 the cards-share part drags across Share's margin,
-since a drag down it on the iPad would also scroll Share.
+since a drag down it on the iPad would also scroll Share;
+the settings-pages part drags across a project page's words,
+since a drag down them would scroll the page.
 On the open Duo the fold part's Tab, Return and Escape go through the test home instead ("The Duo's hinge"), and each must come back with backboardd naming Infinitary's process as its keyboard-focus destination before the journey reads what the app did with it.
 A key-command registration, typed text or a key with no destination does not prove delivery.
 As for crew browsing's unmodified keys, BackBoard publishes no registration to wait for, so the journey reads Show panels' own selection before each press that expects a command and its result on screen after.

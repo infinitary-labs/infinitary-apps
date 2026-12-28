@@ -24,9 +24,10 @@ export function ownListing(
   login: string | undefined,
 ): Listing | undefined {
   if (!login) return undefined;
-  const author = login.toLowerCase();
-  return listings.find((one) => sameItem(one, item) && one.author.toLowerCase() === author);
+  return listings.find((one) => sameItem(one, item) && sameLogin(one.author, login));
 }
+
+export const sameLogin = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 const WITHDRAWN = { author: "taken-back", harmful: "harmful", gone: "gone" } as const;
 

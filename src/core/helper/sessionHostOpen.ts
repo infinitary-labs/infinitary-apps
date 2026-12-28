@@ -14,6 +14,7 @@ import { withTaskGitKey } from "../hostEnv";
 import { crewmateBuild, crewmateContractStamp, crewmateResume } from "../orchestrator/crewSession";
 import { crewmateToolsFor } from "../pi/crewmateTaskTools";
 import { sessionPolicy } from "../policy/sessionPolicy";
+import { CREW_GUIDE_TOOL_NAME } from "../prompts/crewGuides";
 import { sourceContext, sourceIdentity } from "../selfSource/resolve";
 import { serveAnswerFiles } from "../session/answerFiles";
 import { SESSION_COMPACTION } from "../session/compaction";
@@ -265,7 +266,10 @@ export class SessionHostOpen {
             (
               this.options.tools ??
               crewmateToolsFor(words).filter(
-                (tool) => FORWARDED_TOOLS.has(tool.name) || hosted.runsHere(tool.name),
+                (tool) =>
+                  FORWARDED_TOOLS.has(tool.name) ||
+                  hosted.runsHere(tool.name) ||
+                  tool.name === CREW_GUIDE_TOOL_NAME,
               )
             ).filter((tool) => spec.tools.includes(tool.name)),
             {
@@ -273,6 +277,8 @@ export class SessionHostOpen {
               ...(granted?.browser ? { browser: granted.browser } : {}),
               ...hosted.callbacks,
               ...(spec.fenced ? { fenced: true as const } : {}),
+              // Named in `spec.tools` only by a home whose prompt leaves the texts to it.
+              guides: true,
             },
           ),
         ),

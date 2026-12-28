@@ -885,6 +885,7 @@
 "cardConsentMovesDetail" = "Vaše úkoly, každý jen po vašem kliknutí nebo stisku klávesy v panelu. Nikdy nemůže slučovat ani zahazovat.";
 "cardConsentMovesLine" = "Po kliknutí může vaše úkoly zařadit do fronty, spustit a vzdát";
 "cardConsentMovesValue" = "Vaše úkoly po kliknutí: zařadit do fronty, spustit a vzdát";
+"cardConsentNoMaker" = "Neuvádí autora, takže se zobrazuje jako jeden z vašich vlastních panelů.";
 "cardConsentNothingOfYours" = "Nic vašeho";
 "cardConsentPanelNote" = "Nespouští v aplikaci žádný vlastní kód a nic neposílá mimo %1$@.";
 "cardConsentPanelNoteThrough" = "Nespouští v aplikaci žádný vlastní kód a nic neposílá mimo %1$@ jinak než přes tyto integrace.";
@@ -898,10 +899,15 @@
 "cardConsentTurnBackOn" = "Můžete to znovu zapnout.";
 "cardConsentTurnsOff" = "Vypíná";
 "cardConsentTurnsOffInProject" = "Jen pro úkoly projektu %1$@, dokud je toto zapnuté.";
+"cardConsentUpdateAsks" = "Nová verze panelu %1$@ žádá o něco jiného, než s čím jste souhlasili.";
+"cardConsentUpdateDropsMaker" = "Nová verze panelu %2$@ už neuvádí svého autora: %1$@.";
 "cardConsentUses" = "Používá";
 "cardConsentUsesLine" = "Používá integraci %1$@: %2$@";
 "cardConsentUsesWhy" = "Proč, jeho slovy: „%1$@“";
 "cardCreditsKeepWaiting" = "Čekat dál";
+"cardCreditsUnknownCrew" = "OpenCode neuvádí, zda je u tohoto účtu zapnuté Use balance. Pokud ano, může vaše posádka po vyčerpání všech zahrnutých limitů pokračovat z vašeho zůstatku OpenCode. Pokud je vypnuté, OpenCode požadavek odmítne a práce počká.";
+"cardCreditsUnknownCrewThere" = "OpenCode neuvádí, zda je u tohoto účtu zapnuté Use balance. Pokud ano, může práce posádky %1$@ po vyčerpání všech zahrnutých limitů pokračovat z vašeho zůstatku OpenCode. Pokud je vypnuté, OpenCode požadavek odmítne a práce počká.";
+"cardCreditsUnknownFirstmate" = "OpenCode neuvádí, zda je u tohoto účtu zapnuté Use balance. Pokud ano, mohou váš první důstojník a posádka po vyčerpání všech zahrnutých limitů pokračovat z vašeho zůstatku OpenCode. Pokud je vypnuté, OpenCode požadavek odmítne a vaše zprávy počkají. Vaše zprávy zůstávají uložené.";
 "cardCrewRefusedHeld" = "Na tomto účtu se nespustí žádná nová práce posádky a práce posádky, která už na něm je, počká, dokud ji neobnovíte. Pozastavit nebo odebrat účet můžete i nadále v Nastavení.";
 "cardCrewRefusedKeep" = "Nechat zadržené";
 "cardCrewRefusedMoved" = "Váš první důstojník pochopil hlášení úkolu %2$@ tak, že poskytovatel %1$@ tento účet odmítá, a přesunul úkol k jinému poskytovateli. Hlášení znělo:";
@@ -1713,6 +1719,7 @@
 "communityAdded" = "Přidáno";
 "communityAddedNoPanels" = "Zatím jste nepřidali žádné panely.";
 "communityAddedNoRunbooks" = "Zatím jste nepřidali žádné postupy.";
+"communityAllKinds" = "Vše";
 "communityBy" = "od %1$@ · v%2$@";
 "communityDoorPanels" = "Panely, které lidé sdílejí";
 "communityDoorPanelsLine" = "Najděte panel, který někdo vytvořil, a přidejte si ho.";
@@ -1733,7 +1740,11 @@
 "communityMineSignedOut" = "Přihlaste se v Nastavení ke GitHubu, abyste viděli, zda se položka sdílí.";
 "communityMineTakenBack" = "Stáhli jste to. Kdo si to přidal, má svou kopii dál.";
 "communityMineTakingBack" = "Stahuje se. Než se cokoli změní, zeptá se vás karta.";
+"communityNewestPanels" = "Nejnovější panely";
+"communityNewestRunbooks" = "Nejnovější postupy";
 "communityNoMatch" = "Nic sdíleného neodpovídá hledání „%1$@“.";
+"communityNoMatchPanels" = "Žádné panely neodpovídají hledání „%1$@“.";
+"communityNoMatchRunbooks" = "Žádné postupy neodpovídají hledání „%1$@“.";
 "communityNoPanels" = "Zatím nejsou sdíleny žádné panely.";
 "communityNoRunbooks" = "Zatím nejsou sdíleny žádné postupy.";
 "communityNotRead" = "Zatím nenačteno.";
@@ -1752,7 +1763,6 @@
 "communityRunbooksPlace" = "Sdílené postupy";
 "communityShareNewVersion" = "Sdílet novou verzi";
 "communityShareNewVersionNamed" = "Sdílet novou verzi: %1$@";
-"communityShowMore" = "Zobrazit více";
 "communityTabFind" = "Najít";
 "communityTabMine" = "Moje";
 "communityTabsUpdateThere" = "Aktualizujte Infinitary na počítači %1$@, abyste viděli, co jste přidali a vytvořili.";
@@ -1762,6 +1772,7 @@
 "communityTryAgain" = "Zkusit znovu";
 "communityUnreadable" = "Tato verze Infinitary neumí načíst nejnovější seznam. Aktualizujte Infinitary, abyste ho viděli.";
 "communityUpdateThere" = "Aktualizujte Infinitary na počítači %1$@, abyste viděli, co lidé sdílejí.";
+"communityWhichKind" = "Druh";
 "communityWhyGone" = "Už se nesdílí.";
 "communityWhyMoved" = "Seznam teď pro tuto verzi uvádí jiné soubory, takže ji nelze přidat.";
 "communityWhyTaken" = "Něco s tímto názvem tu už je. Nejdřív to odeberte a pak přidejte toto.";
@@ -2672,6 +2683,8 @@
 "feedMacosPlaceRemovable" = "soubory na externím disku";
 "feedMacosRefused" = "macOS na počítači %1$@ má odpověď pro program %2$@: Nepovolovat";
 "feedMacosSomeProgram" = "bez názvu";
+"feedMacosUnanswered" = "Infinitary ukončil program %3$@: macOS na počítači %1$@ se zeptal na přístup (%2$@) a nikdo tam neodpověděl";
+"feedMacosUnansweredAny" = "Infinitary ukončil program %2$@: macOS na počítači %1$@ požádal o oprávnění a nikdo tam neodpověděl";
 "feedMacosUnheard" = "Infinitary už nemůže zjistit, zda má macOS odpověď";
 "feedMerged" = "Sloučeno";
 "feedMergesOnItsOwn" = "slučuje sám";
@@ -2685,6 +2698,7 @@
 "feedNoted" = "Poznamenáno: %1$@";
 "feedPersonalized" = "První důstojník · přizpůsobeno: %1$@";
 "feedProblem" = "Problém: %1$@";
+"feedProblemClientStartShortage" = "počítač neměl místo ke spuštění programu člena posádky – zkuste to za chvíli znovu";
 "feedProblemFirstMateTold" = "něco se pokazilo – váš první důstojník o tom ví";
 "feedProblemNamedFirstMateTold" = "%1$@ – váš první důstojník o tom ví";
 "feedProblemRetriedOnItsOwn" = "%1$@ – aplikace to sama zkouší znovu";
@@ -2878,10 +2892,12 @@
 "integrationsAskWhole" = "Celý požadavek";
 "integrationsAsksAlwaysHereLine" = "Totéž a pozdější volání na stejných místech poběží z jakéhokoli úkolu bez ptaní, dokud je neodeberete v Nastavení.";
 "integrationsClientFileNotTaken" = "%1$@ v této verzi aplikace Infinitary nepřijímá soubor klienta.";
+"integrationsConfirmGone" = "Samotné znění otázky už není uložené.";
 "integrationsConfirmKeeps" = "Volbu „Vždy“ si pamatuje %1$@, ne aplikace Infinitary.";
 "integrationsConfirmNotNow" = "Teď ne";
 "integrationsConfirmNothingAsks" = "Akce „%1$@“ je nastavená tak, aby běžela bez dotazu aplikace Infinitary. Po volbě „Vždy“ zde se %2$@ přestane ptát tam, kam tato volba sahá, takže se tam před ní nic nezeptá. Volbu si pamatuje %2$@, ne aplikace Infinitary.";
 "integrationsConfirmSendAsks" = "Dokud je u akce „%1$@“ nastaveno „Zeptá se vás“, aplikace Infinitary se vás dál ptá před každým odesláním, které není povolené jinak. Volba „Vždy“ zde zruší dotaz, který klade %2$@, u všech odeslání, takže ta už povolená pak proběhnou bez dotazu. Volbu si pamatuje %2$@, ne aplikace Infinitary.";
+"integrationsConfirmShown" = "Samotné znění otázky se zobrazuje jen na této kartě.";
 "integrationsConfirmStepLine" = "Tato otázka se týká kroku %3$@, čtení, které akce „%1$@“ potřebuje. Vaším kliknutím na ni odpovíte, akce „%1$@“ pak pokračuje a %2$@ se může před dalším krokem zeptat znovu.";
 "integrationsConfirmStepTitle" = "%2$@ se ptá před krokem %3$@, který patří k akci „%1$@“";
 "integrationsConfirmTitle" = "%2$@ se ptá před akcí „%1$@“";
@@ -3124,9 +3140,11 @@
 "integrationsXSetupTitle" = "Připojit X přes vlastní aplikaci";
 "integrationsXSetupTraining" = "X zakazuje trénovat na svých příspěvcích základní model. Na čem trénuje váš poskytovatel AI, určují jeho vlastní podmínky.";
 "integrationsXSetupWhichApp" = "Aplikace X";
+"keptAllowance" = "Zatím nelze sloučit: úkol čeká na limit vašeho tarifu. Vaše sloučení zůstává naplánované a proběhne, jakmile bude limit zpět.";
 "keptChecks" = "Vaše sloučení čeká: ne všechny kontroly prošly. Vaše schválení platí dál. Pokud oprava změní práci, člen posádky se vás zeptá znovu, ledaže se úkol slučuje sám nebo se na to vztahuje některá z vašich trvalých zásad; jinak sloučení proběhne, jakmile kontroly projdou.";
 "keptChecksFailed" = "Vaše sloučení čeká na opravu: kontroly selhaly. Oprava přinese novou verzi s novými kontrolami: pokud změnila práci, člen posádky se vás zeptá znovu na nové kartě, ledaže se úkol slučuje sám nebo se na to vztahuje některá z vašich trvalých zásad; jinak vaše sloučení proběhne, jakmile kontroly projdou.";
 "keptConflict" = "Zatím nelze sloučit: změna koliduje s novější prací v projektu. Vaše sloučení zůstává naplánované a proběhne, jakmile ji člen posádky aktualizuje a její kontroly projdou.";
+"keptContinuation" = "Zatím nelze sloučit: úkol čeká na své naplánované pokračování. Vaše sloučení zůstává naplánované a proběhne, jakmile bude úkol pokračovat.";
 "keptDecisionQuestion" = "Zatím nelze sloučit: otázka „%1$@“ čeká na vaši odpověď. Vaše sloučení zůstává naplánované a proběhne, jakmile odpovíte.";
 "keptDecisionWait" = "Zatím nelze sloučit: její člen posádky čeká na vaši odpověď. Vaše sloučení zůstává naplánované a proběhne, jakmile odpovíte.";
 "keptDraft" = "Zatím nelze sloučit: pull request je zatím koncept. Vaše sloučení zůstává naplánované a proběhne, jakmile bude připraven k posouzení.";
@@ -4845,8 +4863,8 @@
 "placeUncomparedWait" = "Ke spuštění čeká na kompatibilní počítač s volnou kapacitou. Rozpracovaná práce zůstává tam, kde začala.";
 "placeUseOnNoneHere" = "Žádný účet na tomto počítači nesmí spouštět práci tohoto projektu. Přidejte projekt do volby „Použít pro“ u některého účtu v Nastavení → Inteligence.";
 "placeUseOnWait" = "Čeká: žádný účet, který by mohl použít, nesmí spouštět projekt %1$@. Přidejte projekt %1$@ do volby „Použít pro“ u některého účtu v Nastavení → Inteligence.";
-"placeWaitMoveAsked" = "Na konci svého kola se přesune z počítače %1$@ na počítač %3$@: jeho náročný běh čeká už %2$@ min ve frontě na počítači %1$@.";
-"placeWaitMoved" = "Přesunut z počítače %1$@ na počítač %3$@: jeho náročný běh čekal %2$@ min ve frontě na počítači %1$@.";
+"placeWaitMoveAsked" = "Na konci svého kola opustí %1$@ a přesune se na %3$@: %1$@ drží jeho náročný běh ve frontě už %2$@ min.";
+"placeWaitMoved" = "Opustil %1$@ a přesunul se na %3$@: %1$@ držel jeho náročný běh ve frontě %2$@ min.";
 "placeWorkHoursMoveAsked" = "Na konci svého kola opustí %1$@ a přesune se na %2$@: doba, kdy %1$@ přijímá práci, kterou mu aplikace posílá, skončila.";
 "placeWorkHoursMoved" = "Opustil %1$@ a přesunul se na %2$@: doba, kdy %1$@ přijímá práci, kterou mu aplikace posílá, skončila.";
 "placeWorkHoursPaused" = "Pozastaven – drží ho %1$@, dokud některému počítači nezačne doba, kdy přijímá práci, kterou mu aplikace posílá. Zprávy pro něj čekají.";
@@ -5402,6 +5420,7 @@
 "recordNoteCrewDependenciesFailed" = "závislosti projektu se nepodařilo nainstalovat – %1$@; člen posádky to může udělat sám";
 "recordNoteCrewDependenciesFetched" = "závislosti nainstalovány; ve sdíleném úložišti pnpm chyběly balíčky, takže byly staženy (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "závislosti projektu jsou nainstalovány (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "závislosti projektu se nenainstalovaly: node_modules odkazuje na složku mimo tuto pracovní kopii a instalace by ji změnila";
 "recordNoteCrewEarlierConversationUnopenable" = "jeho dřívější konverzaci se nepodařilo znovu otevřít, takže začíná novou";
 "recordNoteCrewGuidanceDropped" = "První důstojník zahodil usměrnění čekající na člena posádky: %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "usměrnění nebylo doručeno – %2$@: %1$@";
@@ -6340,6 +6359,8 @@
 "settingsAddRepositoryTitle" = "Přidat repozitář";
 "settingsAddedAsking" = "Jeho karta čeká na vaši odpověď.";
 "settingsAddedFrom" = "Autor %1$@ · %2$@ · verze %3$@";
+"settingsAddedFromFolder" = "%1$@ · verze %2$@";
+"settingsAddedFromUnversioned" = "Autor %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "Odebrat %1$@? Odeberou se i soubory a uložená data.";
 "settingsAddedPanels" = "Přidané";
 "settingsAddedStopped" = "Zastaveno: položka byla stažena z Komunity jako škodlivá. Nic nedělá, dokud ji znovu nezapnete.";
@@ -6982,6 +7003,8 @@
 "settingsDevicesExpiredLink" = "Platnost odkazu vypršela dřív, než ho některý počítač použil.";
 "settingsDevicesExpiredPhone" = "Platnost odkazu vypršela dřív, než ho některý telefon použil.";
 "settingsDevicesExpiredPhoneReady" = "Až bude telefon připravený, vytvořte nový.";
+"settingsDevicesFirewallBoth" = "Firewall na tomto počítači může blokovat vaše ostatní počítače a prohlížeče na vašich ostatních zařízeních.";
+"settingsDevicesFirewallBrowsers" = "Firewall na tomto počítači může blokovat prohlížeče na vašich ostatních zařízeních.";
 "settingsDevicesFirewallHere" = "Firewall na tomto počítači může vaše ostatní počítače blokovat.";
 "settingsDevicesFirewallNixos" = "Chcete-li je povolit, přidejte toto do své konfigurace NixOS a znovu ji sestavte:";
 "settingsDevicesFirewallRunOnce" = "Chcete-li je povolit, spusťte jednou v terminálu:";
@@ -8032,6 +8055,7 @@
 "settingsOutsideDataDeleteButton" = "Smazat";
 "settingsOutsideDataDescription" = "Ve všech uložených konverzacích nahradí poznámkou data, která četli váš první důstojník a posádka: %3$@. Platí to pro %1$@ i pro počítače, na kterých běží vaše práce. Data se navíc smažou sama po uplynutí lhůty od přečtení (počet dní: %2$@).";
 "settingsOutsideDataGoogleContent" = "obsah z Googlu";
+"settingsOutsideDataOldCopies" = "Staré kopie, například to, co zůstalo po přesunu na jiný počítač, zůstávají, dokud nebudou odebrány.";
 "settingsOutsideDataXContent" = "obsah z X";
 "settingsPanelsAppOnlyHides" = "Vlastní panely aplikace lze jen skrýt";
 "settingsPanelsBottom" = "Dole";
@@ -8848,9 +8872,14 @@
 "settingsSubscriptionsCreditsCopilotAvailable" = "Placené prémiové požadavky zapnuty";
 "settingsSubscriptionsCreditsCopilotOff" = "Placené prémiové požadavky vypnuty";
 "settingsSubscriptionsCreditsKeepsGoing" = "pokračuje na kredity";
+"settingsSubscriptionsCreditsOpenCodeInUse" = "Teď odpovídá z vašeho zůstatku OpenCode";
+"settingsSubscriptionsCreditsOpenCodeOff" = "Use balance vypnuto";
+"settingsSubscriptionsCreditsOpenCodeSpent" = "Zůstatek nebo rozpočet OpenCode vyčerpán";
+"settingsSubscriptionsCreditsOpenCodeUnknown" = "Stav Use balance zatím není známý";
 "settingsSubscriptionsCreditsRefusedHoldLabel" = "potřebuje kredity";
 "settingsSubscriptionsCreditsRefusedHoldText" = "Zůstatek kreditů tohoto přihlášení je příliš nízký.";
 "settingsSubscriptionsCreditsWhere" = "změňte to na webu %1$@";
+"settingsSubscriptionsCreditsWhereRefresh" = "změňte to na webu %2$@, pak stiskněte %1$@";
 "settingsSubscriptionsCrewPreferredMarkTitle" = "Práce posádky dává přednost tomuto účtu";
 "settingsSubscriptionsDotNoReading" = "%1$@ · limit nenačten";
 "settingsSubscriptionsDotNotSignedInYet" = "zatím nepřihlášeno";
@@ -9998,7 +10027,9 @@
 "taskTimeLaneNothingRecorded" = "Nic nezaznamenáno";
 "taskTimeLaneRead" = "%2$@, %1$@";
 "taskTimeLaneReview" = "Posouzení";
+"taskTimeLaneWaitingForStart" = "Čeká na „Spustit“";
 "taskTimeLaneWaitingInLine" = "Čeká ve frontě";
+"taskTimeLaneWaitingOnWork" = "Čeká na jinou práci";
 "taskTimeLaneWaitingOnYou" = "Čeká na vás";
 "taskTimeLaneWorking" = "Pracuje";
 "taskTimeMinutes" = "%1$@ min";
@@ -10394,7 +10425,9 @@
 "viewPillControlOff" = "Tento počítač přijímá práci pro vašeho prvního důstojníka na počítači %1$@. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$@.";
 "viewPillNewer" = "Počítač %1$@ má novější Infinitary. Pro provádění změn aktualizujte Infinitary na tomto počítači.";
 "viewPillNewerHears" = "Počítač %1$@ má novější Infinitary. Váš první důstojník vaše zprávy dál slyší a tlačítka se vrátí, jakmile se Infinitary na tomto počítači aktualizuje.";
+"viewPillNoControl" = "Tento počítač nemůže ovládat vašeho prvního důstojníka na počítači %1$@. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$@.";
 "viewPillOlderHears" = "Počítač %1$@ má starší Infinitary. Váš první důstojník vaše zprávy dál slyší a tlačítka se vrátí, jakmile se Infinitary na něm aktualizuje.";
+"viewPillWorkStarting" = "Tento počítač se připravuje přijímat práci pro vašeho prvního důstojníka na počítači %1$@. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$@.";
 "viewReturnPasteLabel" = "Adresa, na které váš prohlížeč skončil po přihlášení ke službě %1$@";
 "viewReturnPasteLead" = "Schvalte přístup na stránce služby %1$@. Váš prohlížeč pak skončí na stránce, která není dostupná. Zkopírujte adresu té stránky a vložte ji sem.";
 "viewReturnPastePlaceholder" = "vložte adresu";

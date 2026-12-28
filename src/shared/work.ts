@@ -143,8 +143,8 @@ export function worktreesDirOf(dataDir: string): string {
 /**
  * Where a computer keeps one task's conversation, under the folder its
  * roster names (`tasksDir`), and its working copy, under the folder the
- * roster names for those (`worktreesDir`). The home writes the crewmate's
- * instructions with these paths, so the crewmate reads the folders it
+ * roster names for those (`worktreesDir`). The home names these paths in
+ * the crewmate's messages, so the crewmate reads the folders it
  * actually has. Both sides are Macs, so the separator is a slash.
  */
 export function placedTaskFolders(tasksDir: string, task: string, worktreesDir?: string) {
@@ -242,8 +242,9 @@ export type PlacedState = z.infer<typeof placedStateSchema>;
 /**
  * What the home opens a conversation with. The binding crosses as a
  * description, and the computer resolves it with its own sign-ins; the
- * instructions are the home's, written with the computer's folders; `tools`
- * names the crewmate tools to bind, each to callbacks that ask the home.
+ * instructions are the home's and name none of the task's folders, which the
+ * crewmate's messages do; `tools` names the crewmate tools to bind, each to
+ * callbacks that ask the home.
  */
 export const placedSpecSchema = z.object({
   /** Home build identity only; each computer resolves its own source path. */

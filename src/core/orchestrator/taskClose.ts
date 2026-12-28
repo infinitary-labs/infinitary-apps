@@ -585,7 +585,10 @@ export class TaskClosing {
         // Every close keeps a copy whose work cannot be saved (INF-3169's one
         // drop); only dropping the closed task again removes it.
         const { retiring } = step("close-worktree", () => ({
-          retiring: this.retireClosedCopyOf(closed, { force: close.removeKept === true }),
+          retiring: this.underWay(
+            taskId,
+            this.retireClosedCopyOf(closed, { force: close.removeKept === true }),
+          ),
         }));
         await retiring;
       }
@@ -819,11 +822,34 @@ export class TaskClosing {
     taskId: string,
     options: { keepAlways?: boolean; noteKept?: boolean } = {},
   ): Promise<"removed" | "kept" | "none"> {
-    const retirement = this.retireClosedWorkspace(taskId, options).finally(() => {
-      if (this.retirements.get(taskId) === retirement) this.retirements.delete(taskId);
-    });
-    this.retirements.set(taskId, retirement);
-    return retirement;
+    return this.underWay(taskId, this.retireClosedWorkspace(taskId, options));
+  }
+
+  /**
+   * Keeps a retire findable by its task until it has settled. One that fails
+   * is found as `kept`, since a start waiting on it goes on either way; only
+   * the close that began it hears the error.
+   */
+  private underWay(
+    taskId: string,
+    retiring: Promise<"removed" | "kept" | "none">,
+  ): Promise<"removed" | "kept" | "none"> {
+    const settled = retiring
+      .catch(() => "kept" as const)
+      .finally(() => {
+        if (this.retirements.get(taskId) === settled) this.retirements.delete(taskId);
+      });
+    this.retirements.set(taskId, settled);
+    return retiring;
+  }
+
+  /**
+   * Resolves once the retire under way for this task has settled, however it
+   * ended, and at once when there is none. It begins none, unlike
+   * `finishWorkspaceRetirement`.
+   */
+  async workspaceRetired(taskId: string): Promise<void> {
+    await this.retirements.get(taskId);
   }
 
   /** A replacement waits for the close's save before reading its predecessor's work. */

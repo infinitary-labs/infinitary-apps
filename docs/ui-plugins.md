@@ -356,7 +356,7 @@ From the first line on, the collapsed header shows the newest line in the title'
 Every line shows there, the captain's own included.
 
 The host's own panels carry no attribution: `registerPlugin(manifest, bindings, { firstParty: true })` marks the built-in plugin, and `SidePanelChrome` renders the title alone for it.
-Every other plugin is attributed by its manifest name, as D5 rule 4 says.
+Every other plugin is attributed by its manifest name, as D5 rule 4 says, except one that names no maker: the captain's own, and one added from their folder without a `name` (`unattributed`).
 
 ### Feed paint work
 
@@ -498,7 +498,12 @@ An additive change keeps the name and bumps `v_version_v1`'s minor (`SQL_VIEWS_M
 A manifest naming a view this version does not publish mounts nothing, with the plain line "this panel was written for an older version of the app's data" (or a newer one, or data the app does not publish).
 `views.test.ts` pins every view's column list.
 1.1 appended `v_tasks_v1.basis`, the task the work builds on as the record names it (`docs/task-record.md`).
-1.3 added `v_task_time_v1`, each finished task's time as its close kept it, one row per task and lane (`docs/task-record.md`, "A finished task's time, kept").
+1.3 added `v_task_time_v1`,
+each finished task's time as its close kept it,
+one row per task and lane (`docs/task-record.md`,
+"A finished task's time,
+kept");
+its lanes include `waiting-on-work` and `waiting-for-start` for a task closed since the clock told them from `waiting-in-line`.
 1.4 added `v_task_links_v1`, the task graph's links with each end's id and key, and `v_task_tags_v1`, each task's tags on or off while the tag belongs to its project.
 1.5 added the captain's cards and words: `v_cards_v1`, one row per card without its body, with what closed it as stored (an action's id, `close`, `host:<id>`, `script:<id>`, or the words some app and agent closes record) and the label of the action it names; `v_card_answers_v1`, one row per value a closing press answered, with its label, whether the captain changed it and any words written in; `v_card_threads_v1`, each thread line and who wrote it; and `v_captain_messages_v1`, each message to the first mate with each task it attached to (`docs/task-capture.md`).
 A panel's consent card names them as the captain's cards, answers, threads and messages to the first mate (`readsSaid`, `src/shared/vocabulary.ts`).
@@ -583,12 +588,12 @@ The security review is `docs/live-prototype-security.md`, "Live reads on a card"
 | where it runs | the frame realm | the frame realm; its `server.ts` in a process of its own | the frame realm |
 | data | declared reads | declared reads, views, integrations, its store slice, its own `server.ts` | the reads, views, integrations and store slice the captain agreed to; no server |
 | can it act? | the host's own gestures (`open`, `point`) and view state | its server's actions, its cards on the stack, pointing, and its moves | its cards on the stack, pointing, and the moves the captain agreed to, nothing else |
-| chrome | no attribution | no attribution, and the host's status mark | the plugin's name |
+| chrome | no attribution | no attribution, and the host's status mark | the maker's name, or nothing when its folder names none |
 | control | `personalize` moves or hides it | the switch, safe mode, `personalize remove` | consent, the switch, safe mode, `personalize remove` |
 
 **One manifest** (items 1 and 5; PR 326): the personal `manifest.json` is the plugin manifest (`personalManifestSchema`); its capability keys `reads`, `sql`, `integrations`, `storage`, `moves` and `actions` are the grant block `manifestCapabilities` reads, and the retired `net` and `secrets` are refused for every source.
 The host stamps `source` (`yours` | `installed`) from the root it found the plugin in.
-`personalPlugins.ts` registers both sources from one snapshot through `registerPlugin`, the captain's own unattributed and an added one by the plugin's name, with the grants it is served.
+`personalPlugins.ts` registers both sources from one snapshot through `registerPlugin`, the captain's own unattributed and an added one by the maker it names, if any, with the grants it is served.
 
 **Two roots, one scan** (item 2): `PersonalExtensions` scans `userData/plugins/<id>` from the `plugins` table (migration 43, `PluginRecords` its one writer: id, source, pinned version, installed-at, the consented capabilities).
 An added plugin is served only what the captain consented to: a tree on disk asking for anything else, or holding a `server.ts`, mounts nothing, with the reason named.
@@ -624,7 +629,12 @@ An added panel whose saved source the policy no longer allows is not mounted (`I
 One a harmful withdrawal stopped is kept from its rail the same way and reads Stopped there (`OffPanel.stopped`; `docs/personal-panels.md`, "Updates and withdrawals").
 The card's body is `panelConsentBody` (`src/core/plugins/consentWords.ts`): rows From, Reads, Uses, Moves and Changes in plain words, one quiet line saying it runs no code of its own and sends nothing off this computer, and a Full details holding the exact names, each integration's rule and reason, the moves and settings fine print and what it keeps; a runbook's add card shows its panels in the same rows.
 A top-level `runbook.json` instead takes guidance admission through the same installer and consent effects, and its card agrees to the panels the runbook lists, shown while it is on; `docs/runbooks.md` ("Panels") owns that contract.
-An added panel's update asks again only on a capability diff, while every runbook update asks again (`docs/runbooks.md`, "Adding from elsewhere"); `personalize remove` uninstalls an added panel, and answers that a runbook's panel goes with its runbook's switch.
+An added panel's update asks again on a capability diff,
+or when it stops naming the maker its title shows,
+while every runbook update asks again (`docs/runbooks.md`,
+"Adding from elsewhere");
+`personalize remove` uninstalls an added panel,
+and answers that a runbook's panel goes with its runbook's switch.
 
 **One switch** (item 5): the `panels` preference and safe mode take back every root, runbook and project panels included, in the same tick.
 
@@ -648,7 +658,20 @@ Four pieces:
   On another version's library the import map's `imports` also sends each `app-frame://lib/<file>` the panel's files may name to that file at the version host, one exact key per file: a single `app-frame://lib/` prefix key does not remap this scheme's URLs in Chromium.
   The `integrity` and the boot script then name the version host, and `app-frame://lib/` appears only as the import map's keys, which load nothing from it.
   Its policy is `panelFrameCsp` (`src/shared/plugins/containment.ts`): the frame policy with `script-src` = the bridge's hash, the import map's hash, the library's host (`app-frame://lib/`, or the version host) and `app-frame://panel-<id>/`.
-- **The runtime** (`src/renderer/src/frameRealm/`): `bootPanel` reads the config, imports the panel module, and renders it with `PanelProps` built over the bridge (`framePanelProps`): `reads.subscribe` is `inf.subscribe` (an undeclared read throws at the call, in the app window's words), `store` is the bridge's `store` verb, `invoke` is the host's `server.invoke` action for a panel with a `server.ts` (the captain's own; an added panel has none, so its `invoke` rejects), `theme` follows `inf.onTheme`.
+- **The runtime** (`src/renderer/src/frameRealm/`):
+  `bootPanel` reads the config,
+  imports the panel module (for a panel the captain has pressed in,
+  once the window's first view state is there;
+  `docs/live-prototype-security.md`,
+  "Sound"),
+  and renders it with `PanelProps` built over the bridge (`framePanelProps`):
+  `reads.subscribe` is `inf.subscribe` (an undeclared read throws at the call,
+  in the app window's words),
+  `store` is the bridge's `store` verb,
+  `invoke` is the host's `server.invoke` action for a panel with a `server.ts` (the captain's own;
+  an added panel has none,
+  so its `invoke` rejects),
+  `theme` follows `inf.onTheme`.
   A module that will not import or a render that throws shows the quiet line (`personal/panelBoundary.tsx`), and a panel's own page tells the host how its body fared (`panel.body`: drawn, or stopped and why), which is what `place_panel` reads back.
 - **The host side**: `FrameMount` given `panel` instead of `template`, with the panel stylesheet (`panelStylesheet()`: the tokens, the typefaces, and exactly the side panel body's context - not `FRAME_BASE_STYLE`, which dresses a card's bare markup).
   The controller binds the store verb to the mount's extension id (`FrameMountSpec.store`, a crewmate's draft to its draft slice) - the frame names a key, never whose slice - and an added panel declares only the card actions every panel has and receives only its header buttons' presses as view state ("A panel's cards" above).
@@ -703,7 +726,7 @@ A name that points at nothing the folder has is the panel's error: the captain's
 A card is a shell-held entry, `OpenRecord`'s `{ panelCard: { panel, id, view, title, width, data } }` (`src/renderer/src/app/stack.ts`), any number per panel, never saved.
 From the captain's own click or key - the app's header button or command, or inside the panel or a card - it comes to the front; otherwise it waits behind the entry the captain is reading, marked new (`emitPanelCard`).
 That is the panel's frame holding the window's focus (`framePanelCardAction`, `frameHoldsFocus`); a header button or command is the window's own gesture (`windowPanelCards`, `windowGesture`).
-The stage draws `PanelCardView`: the app's one row of chrome - the title, an added panel's maker's name, Hide - and the panel binding's `CardBody` under it.
+The stage draws `PanelCardView`: the app's one row of chrome - the title, the maker's name when an added panel names one, Hide - and the panel binding's `CardBody` under it.
 A card runs where its panel runs, in a frame of its own (`framedCardBody`, a `kind: "panel"` mount whose `panel.view` names the card view - the module `cards/<view>.mjs` beside `panel.mjs` - and whose config carries the card's id; its data rides view state).
 Only the shown card runs a page: the stage prepares no held entry, so waiting cards cost nothing and the 16-mount cap is never met by them.
 Hide or an Escape nothing in the card used hides it (the bridge's `escape`), F6 lands on it and gives the card's page focus (`enterCard`), and a panel that leaves the core's snapshot - removed, or every panel taken back by the switch or safe mode - takes its cards with it (`PersonalPlugins.closeCards`).

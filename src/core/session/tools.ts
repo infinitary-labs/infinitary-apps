@@ -1,4 +1,5 @@
 import type { AfterMergeShown } from "@shared/afterMerge";
+import type { AllowsMark } from "@shared/captainAllowances";
 import type { CardFile } from "@shared/cardFiles";
 import type { CardEffect, CardMutation, CardPicture, LiveAttachment } from "@shared/cards";
 import type { CheckChangeInput } from "@shared/checkRepair";
@@ -186,9 +187,9 @@ export type EmittedCardInput = {
    * The ordinary action whose click the app keeps as the captain's yes, and
    * what that yes covers (`allows`, INF-3170 piece 2); `gate` names the
    * action key of a call the action gate stopped, which the yes lets run
-   * once (docs/action-gate.md).
+   * once (docs/action-gate.md), and `when` the answers that mean yes.
    */
-  allows?: { action: string; covers: string; gate?: string };
+  allows?: AllowsMark;
   /**
    * The standing yes the host offers beside a kept write's send, and the
    * project direction's words it asks the first mate to keep (`standing`,
@@ -439,6 +440,12 @@ export type CrewmateToolDelegate = {
   }) => void;
   taskId?: string;
   cwd?: string;
+  /**
+   * Its prompt names the crewmate's guides and leaves their text to the
+   * `guide` command (`crewGuides.ts`). Absent, the prompt carries each text
+   * whole and the command is not bound.
+   */
+  guides?: true;
   /** The task's temporary folder, where a tool may write a file the crewmate asked for (`sql`'s `out`). */
   tempDir?: string;
   /**
@@ -456,7 +463,7 @@ export type CrewmateToolDelegate = {
   cardBodiesDir?: string;
   /**
    * This task's evidence folder (`crewmates/<taskId>/evidence`), named in the
-   * crewmate's instructions; a card may name a picture inside it by absolute
+   * crewmate's messages; a card may name a picture inside it by absolute
    * path.
    */
   evidenceDir?: string;

@@ -146,7 +146,8 @@ Siehe [Infinitary aktualisieren und entfernen](/de/update-and-remove/).
 ## Geteilte Panels und Leitfäden {#shared-panels-and-runbooks}
 
 Infinitary liest einmal am Tag die öffentliche Liste der Panels und Leitfäden, die andere teilen, eine einzige Datei auf GitHub, und noch einmal, wenn du **Community** in den Einstellungen öffnest oder etwas daraus hinzufügen möchtest.
-Die Anfrage ist von jedem Computer gleich: Sie enthält kein Konto, keine ID und keine Zählung und nichts über dich oder deine Arbeit.
+Die Anfrage nennt die Fassung der Liste, die schon da ist, damit eine unveränderte Liste nicht noch einmal gesendet wird.
+Sie enthält kein Konto, keine ID und keine Zählung und nichts über dich, deine Arbeit oder das, wonach du suchst.
 GitHub sieht die Internetadresse, von der sie kommt, wie jede Website.
 Wenn du etwas in der Liste öffnest oder hinzufügen lässt, kommen die Dateien aus dem öffentlichen Repository des Autors auf GitHub.
 

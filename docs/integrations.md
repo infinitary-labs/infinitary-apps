@@ -292,7 +292,16 @@ A line before and after an answer names its fence and says the span is data from
 A shell that cuts a long answer keeps its start or its end, so one of the two lines stays with what it keeps.
 A rule's list of events ends with one such line for each label its lines hold (`eventsWords`, `src/shared/automation.ts`).
 The words are otherwise unchanged, so a reply can still quote them and a summary reads as it did.
-A refusal and an error are the app's own words and stay as they are.
+A refusal and an error are the app's own words,
+with the place's words for it,
+such as what Google answered,
+fenced inside them where the kind keeps its words only for a while (`appWords`,
+`src/shared/outsideData.ts`).
+A reader's answer is fenced for that reader;
+a refusal nobody's conversation receives,
+such as the outcome of a click on a kept ask or why a rule's look failed,
+is saved without the place's words or with their marks,
+so the pass below finds them.
 The opening mark keeps the moment the words were read, and `fencedSpans` finds each span, one cut short included, so a later pass can find what an agent read in saved records.
 That pass is how fenced words leave saved conversations: a kind declares how many days they stay (`IntegrationBinding.kept`, 30 for Google), or one connection of a kind does under a label of its own (`IntegrationConnection.kept`, 30 for X's `x-data`, which the binding also lists in `keptLabels`), then a note takes their place, and Settings → Integrations' Data section deletes them at once ([Task retention](task-retention.md#words-from-outside)).
 The fence carries what the host knows, where the words came from, and never a verdict on them: no rule reads the words to judge whether they try to steer anyone (`docs/principles.md`).
@@ -807,7 +816,11 @@ The access renews when it has less than one request's time left, and once more w
 When a service answers 429, that service waits before its next request, and the others go on, since Google counts each service's daily requests apart (`waits.ts`): as long as Retry-After says; with none, until the next midnight Pacific time when the body names a daily limit (Gmail's `dailyLimitExceeded`, or a Google Cloud quota error whose limit is per day), since Google resets daily limits then; otherwise one minute, doubling on each refusal in a row up to an hour, until the service answers again.
 A request during the wait fails with the wait's words before it leaves, so a rule's look fails with them and tries again at its next look; the sign-in's health stays as it was.
 Removing the row asks Google to revoke the sign-in, as far as Google can be reached, and forgets it here and in Secrets either way; with no access key in memory, one renewal makes one to revoke with.
-It also starts Delete Google content (`IntegrationsServiceOptions.deleteOutside`), since Google's [Workspace API user data and developer policy](https://developers.google.com/workspace/workspace-api-user-data-developer-policy) keeps no user data after the tool is disconnected; the row goes without waiting for a conversation in a turn, which is replaced once it pauses.
+It also starts Delete Google content (`IntegrationsServiceOptions.deleteOutside`),
+since Google's [Workspace API user data and developer policy](https://developers.google.com/workspace/workspace-api-user-data-developer-policy) asks an app to honor a person's request to delete their data,
+and Infinitary takes a removal as one;
+the row goes without waiting for a conversation in a turn,
+which is replaced once it pauses.
 
 Gmail's actions (`gmail.ts`) are `search_mail`, `read_message` and `save_attachment`, which read, `label_message` (removing INBOX archives) and `draft_message`, which change, and `send_message`, which sends; each action follows the per-action rule ("The rules").
 `search_mail` reads `search_threads`, up to 50 conversations a page with up to five messages each; `read_message` reads `get_message` with its whole text and lists each attachment's name, type and part, Gmail's `partId`, since Gmail's MCP server names no size.
@@ -889,6 +902,9 @@ Before Google's sign-in starts, the app shows Google's notice and waits for the 
 Google's [Workspace user data and developer policy](https://developers.google.com/workspace/workspace-api-user-data-developer-policy) asks for an in-app disclosure of the data used and where it goes, never only in a privacy policy, that immediately precedes the consent request, and for no collection before an affirmative consent.
 The notice's words are `INTEGRATION_NOTICES` in `src/shared/integrations.ts`: what Infinitary uses from Gmail, Calendar and Drive, Docs and Sheets included, and where it goes, which is the person's AI provider, another computer that runs the work, and the saved task records.
 For the saved task records it says how long what the agents read stays, 30 days, how to delete it sooner, here and on the computers that run the work, in Settings → Integrations under Data, and what stays until the task is deleted: what the agents wrote themselves.
+It says that old copies Infinitary no longer works from,
+such as what a move to another computer left behind,
+can still hold what was read and stay until they are removed ([Task retention](task-retention.md#old-copies)).
 It says a crewmate can save an attachment or Drive file into its task's folder, that the file stays until the task closes or 30 days pass, and that words read inside it are unmarked and outlast the 30 days (INF-2466).
 It says a crewmate can make Google Docs and Sheets and change their text and cells, that Infinitary asks for all of Drive, which could also move, share or delete files, and that no action of Infinitary's does any of that; and that removing Google deletes what the agents read and saved, not what they wrote.
 Its summary says each message Infinitary sends waits for the person's approval, and that Google asks itself before Infinitary reads or changes what others own or see, while labels, drafts and changes to the person's own events, docs and sheets go with no question unless they set that action to Asks you (INF-10361).

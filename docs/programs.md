@@ -118,6 +118,10 @@ It is filed when each label names a part of the same repository, and refused in 
 
 It starts at the branch work goes into, as it stands at the start, on this Mac or on a computer that runs work, Mac, Linux or Windows alike.
 Its `blocks` links hold the start until every listed part has closed, and the start then reads each listed part in order (`mergeFromSources`): one closed done with saved work is brought in, one dropped or closed with nothing saved is left out and named so, and one closed on a computer that runs work whose work is not home yet makes the start wait for it with the same saved wait a `branch_from` source takes (`sourceHomeWait`).
+A listed part whose branch is gone while its close is still putting its copy away is read again once that close has finished,
+as a `branch_from` source is (`sourceCommitHere`,
+`src/core/orchestrator/sourceCommit.ts`),
+so it is brought in at its saved commit or left out with nothing saved.
 A listed part still open, which only a removed link allows, refuses the start in words.
 A listed part already dropped when the combining part is filed gets no `blocks` link, since it holds nothing to wait for; one dropped after it was filed keeps its link, and a dropped close never clears a `blocks` link (`docs/task-graph.md`), so it holds the combining part until the first mate removes that wait with `link_tasks`, and the start then leaves it out.
 On this Mac its brief names each part's saved commit; on a computer that runs work the home carries each part's commit there once per part, each into its own `refs/infinitary/sources/<task>-<source>` ref through the existing source-ref order (`PlacedCopies.sourceRef`), so no new order or contract change is needed.

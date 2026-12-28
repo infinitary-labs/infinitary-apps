@@ -46,7 +46,15 @@ With `allowRemoteAccess` it admits only the kinds the list allows ("Who gets in"
   WebSocket upgrades go to `CONNECTION_PATH` (`/connection`); a request there that is not an upgrade is answered 426.
   A device uses its link once at `PAIR_PATH` (`/pair`, `docs/devices.md`, "Joining").
   Any other path is 404.
-- A refused address or a failed bind is one log line; the connection stays off and tries again on the next change to what is paired.
+- **A refused address or a failed bind is one log line;** the connection stays off and tries again on the next change to what is paired.
+  A port refused as in use is tried again first,
+  since the app may hold it itself:
+  a program starting on the programs' thread (`docs/freeze-recorder.md`,
+  "Waiting to collect an ended program") is born with a copy of every listener the app has open,
+  and lets go of it only once it runs.
+  So a home that closed its port and listens there again waits until the programs that were starting have started,
+  then tries up to four more times within about 0.3 seconds (`src/core/connection/listenPastStarts.ts`).
+  The browser door does the same.
 
 ## Who gets in
 

@@ -885,6 +885,7 @@
 "cardConsentMovesDetail" = "내 작업은 패널 안에서 클릭하거나 키를 누를 때만 하나씩 다뤄요. 병합하거나 폐기할 수는 없어요.";
 "cardConsentMovesLine" = "클릭할 때 작업을 대기열에 넣고, 시작하고, 중단할 수 있어요";
 "cardConsentMovesValue" = "클릭할 때 내 작업: 대기열에 넣기, 시작, 중단";
+"cardConsentNoMaker" = "만든 사람이 적혀 있지 않아 내 패널로 표시돼요.";
 "cardConsentNothingOfYours" = "내 데이터 없음";
 "cardConsentPanelNote" = "앱에서 자체 코드를 실행하지 않고 %1$@ 밖으로 아무것도 보내지 않아요.";
 "cardConsentPanelNoteThrough" = "앱에서 자체 코드를 실행하지 않고, 이 연동을 통하는 경우를 빼면 %1$@ 밖으로 아무것도 보내지 않아요.";
@@ -898,10 +899,15 @@
 "cardConsentTurnBackOn" = "다시 켤 수 있어요.";
 "cardConsentTurnsOff" = "끄는 항목";
 "cardConsentTurnsOffInProject" = "이 런북이 켜져 있는 동안 %1$@의 작업에서만요.";
+"cardConsentUpdateAsks" = "%1$@의 새 버전이 동의한 내용과 다른 것을 요청해요.";
+"cardConsentUpdateDropsMaker" = "%2$@의 새 버전에는 만든 사람(%1$@)이 더 이상 적혀 있지 않아요.";
 "cardConsentUses" = "사용";
 "cardConsentUsesLine" = "%1$@ 사용: %2$@";
 "cardConsentUsesWhy" = "이유(패널의 말): “%1$@”";
 "cardCreditsKeepWaiting" = "계속 기다리기";
+"cardCreditsUnknownCrew" = "OpenCode는 이 계정에 Use balance가 켜져 있는지 알려 주지 않아요. 켜져 있으면 선원들은 포함된 사용 한도를 모두 쓴 뒤 OpenCode 잔액으로 계속할 수 있어요. 꺼져 있으면 OpenCode가 거부하고 작업은 기다려요.";
+"cardCreditsUnknownCrewThere" = "OpenCode는 이 계정에 Use balance가 켜져 있는지 알려 주지 않아요. 켜져 있으면 선원들이 %1$@ 하는 작업은 포함된 사용 한도를 모두 쓴 뒤 OpenCode 잔액으로 계속할 수 있어요. 꺼져 있으면 OpenCode가 거부하고 작업은 기다려요.";
+"cardCreditsUnknownFirstmate" = "OpenCode는 이 계정에 Use balance가 켜져 있는지 알려 주지 않아요. 켜져 있으면 일등항해사와 선원들은 포함된 사용 한도를 모두 쓴 뒤 OpenCode 잔액으로 계속할 수 있어요. 꺼져 있으면 OpenCode가 거부하고 메시지는 기다려요. 메시지는 저장돼 있어요.";
 "cardCrewRefusedHeld" = "다시 시작할 때까지 이 계정에서는 새 크루 작업이 시작되지 않고, 이미 이 계정에서 진행 중인 크루 작업도 기다립니다. 계정 일시 중지나 제거는 계속 설정에서 합니다.";
 "cardCrewRefusedKeep" = "보류 유지";
 "cardCrewRefusedMoved" = "일등항해사가 %2$@의 보고를 %1$@의 이 계정 거부로 읽고 작업을 다른 제공자로 옮겼습니다. 보고 내용:";
@@ -1713,6 +1719,7 @@
 "communityAdded" = "추가됨";
 "communityAddedNoPanels" = "아직 추가한 패널이 없어요.";
 "communityAddedNoRunbooks" = "아직 추가한 런북이 없어요.";
+"communityAllKinds" = "전체";
 "communityBy" = "%1$@ 제작 · v%2$@";
 "communityDoorPanels" = "사람들이 공유한 패널";
 "communityDoorPanelsLine" = "누군가 만든 패널을 찾아 추가하세요.";
@@ -1733,7 +1740,11 @@
 "communityMineSignedOut" = "공유 여부를 보려면 설정에서 GitHub에 로그인하세요.";
 "communityMineTakenBack" = "직접 내렸어요. 추가한 사람의 사본은 그대로 남아요.";
 "communityMineTakingBack" = "내리는 중이에요. 바꾸기 전에 카드로 먼저 물어봐요.";
+"communityNewestPanels" = "최신 패널";
+"communityNewestRunbooks" = "최신 런북";
 "communityNoMatch" = "“%1$@”와 일치하는 공유 항목이 없어요.";
+"communityNoMatchPanels" = "“%1$@”와 일치하는 패널이 없어요.";
+"communityNoMatchRunbooks" = "“%1$@”와 일치하는 런북이 없어요.";
 "communityNoPanels" = "아직 공유된 패널이 없어요.";
 "communityNoRunbooks" = "아직 공유된 런북이 없어요.";
 "communityNotRead" = "아직 읽지 않았어요.";
@@ -1752,7 +1763,6 @@
 "communityRunbooksPlace" = "공유 런북";
 "communityShareNewVersion" = "새 버전 공유";
 "communityShareNewVersionNamed" = "%1$@ 새 버전 공유";
-"communityShowMore" = "더 보기";
 "communityTabFind" = "찾기";
 "communityTabMine" = "만든 항목";
 "communityTabsUpdateThere" = "추가하고 만든 항목을 보려면 %1$@에서 Infinitary를 업데이트하세요.";
@@ -1762,6 +1772,7 @@
 "communityTryAgain" = "다시 시도";
 "communityUnreadable" = "이 버전의 Infinitary는 최신 목록을 읽을 수 없어요. 보려면 Infinitary를 업데이트하세요.";
 "communityUpdateThere" = "사람들이 공유한 항목을 보려면 %1$@에서 Infinitary를 업데이트하세요.";
+"communityWhichKind" = "종류";
 "communityWhyGone" = "더 이상 공유되지 않아요.";
 "communityWhyMoved" = "목록에 적힌 이 버전의 파일이 바뀌어서 추가할 수 없어요.";
 "communityWhyTaken" = "같은 이름의 항목이 이미 있어요. 먼저 제거한 다음 추가하세요.";
@@ -2672,6 +2683,8 @@
 "feedMacosPlaceRemovable" = "외장 드라이브의 파일";
 "feedMacosRefused" = "%1$@의 macOS가 %2$@ 요청에 대한 응답을 받음: 허용 안 함";
 "feedMacosSomeProgram" = "프로그램";
+"feedMacosUnanswered" = "Infinitary가 %3$@ 종료함: %1$@의 macOS가 접근을 물었지만 그곳에서 아무도 응답하지 않음 (%2$@)";
+"feedMacosUnansweredAny" = "Infinitary가 %2$@ 종료함: %1$@의 macOS가 권한을 요청했지만 그곳에서 아무도 응답하지 않음";
 "feedMacosUnheard" = "macOS가 응답을 받았는지 Infinitary가 더 이상 확인할 수 없음";
 "feedMerged" = "병합됨";
 "feedMergesOnItsOwn" = "알아서 병합";
@@ -2685,6 +2698,7 @@
 "feedNoted" = "기록함: %1$@";
 "feedPersonalized" = "일등항해사 · 맞춤 설정: %1$@";
 "feedProblem" = "문제: %1$@";
+"feedProblemClientStartShortage" = "컴퓨터에 선원의 프로그램을 시작할 여유가 없었어요. 잠시 후 다시 시도하세요";
 "feedProblemFirstMateTold" = "문제가 생겼어요. 일등항해사에게 알렸어요";
 "feedProblemNamedFirstMateTold" = "%1$@. 일등항해사에게 알렸어요";
 "feedProblemRetriedOnItsOwn" = "%1$@. 앱이 자동으로 다시 시도해요";
@@ -2878,10 +2892,12 @@
 "integrationsAskWhole" = "요청 전체";
 "integrationsAsksAlwaysHereLine" = "같은 내용에 더해, 이 같은 위치에 대한 이후 호출은 설정에서 제거할 때까지 어느 작업에서든 묻지 않고 실행됩니다.";
 "integrationsClientFileNotTaken" = "이 버전의 Infinitary에서는 %1$@이(가) 클라이언트 파일을 받지 않습니다.";
+"integrationsConfirmGone" = "질문 내용은 더 이상 보관되지 않아요.";
 "integrationsConfirmKeeps" = "‘항상’ 선택은 Infinitary가 아니라 %1$@에서 보관해요.";
 "integrationsConfirmNotNow" = "나중에";
 "integrationsConfirmNothingAsks" = "“%1$@”은 Infinitary가 묻지 않고 진행하도록 설정되어 있어요. 여기서 ‘항상’을 고르면 그 선택이 닿는 곳에서는 %2$@도 더 이상 묻지 않아서, 그곳에서는 아무것도 묻지 않아요. 그 선택은 Infinitary가 아니라 %2$@에서 보관해요.";
 "integrationsConfirmSendAsks" = "“%1$@” 설정이 “매번 물어봄”인 동안, 다른 방법으로 이미 허용하지 않은 것은 Infinitary가 매번 물어봐요. 여기서 ‘항상’을 고르면 %2$@의 질문이 모두 멈춰서, 이미 허용한 것은 질문 없이 진행돼요. 그 선택은 Infinitary가 아니라 %2$@에서 보관해요.";
+"integrationsConfirmShown" = "질문 내용은 이 카드에만 표시돼요.";
 "integrationsConfirmStepLine" = "이 질문은 “%1$@”에 필요한 읽기인 %3$@에 관한 거예요. 클릭하면 답이 전달되고 “%1$@”이 이어지며, 다음 단계 전에 %2$@에서 다시 물어볼 수 있어요.";
 "integrationsConfirmStepTitle" = "%2$@에서 %3$@ 전에 확인을 요청해요(“%1$@”의 한 단계)";
 "integrationsConfirmTitle" = "%2$@에서 “%1$@” 전에 확인을 요청해요";
@@ -3124,9 +3140,11 @@
 "integrationsXSetupTitle" = "내 앱으로 X 연결";
 "integrationsXSetupTraining" = "X는 자사 게시물로 기반 모델을 학습시키는 것을 금지해요. AI 제공업체가 무엇으로 학습하는지는 그 제공업체의 약관이 정해요.";
 "integrationsXSetupWhichApp" = "X 앱";
+"keptAllowance" = "아직 병합할 수 없어요: 작업이 요금제 사용 한도를 기다리고 있어요. 병합 승인은 유지되며, 사용 한도가 돌아오면 병합해요.";
 "keptChecks" = "병합이 기다려요: 검사가 아직 모두 통과하지 않았어요. 승인은 유지돼요. 수정으로 작업 내용이 바뀌면, 알아서 병합하는 작업이거나 상시 지침에 해당하지 않는 한 선원이 다시 물어보고, 그렇지 않으면 검사를 통과할 때 병합해요.";
 "keptChecksFailed" = "병합이 수정을 기다려요: 검사가 실패했어요. 수정하면 새 버전에서 검사를 다시 해요. 작업 내용이 바뀌었다면, 알아서 병합하는 작업이거나 상시 지침에 해당하지 않는 한 선원이 새 카드로 다시 물어보고, 그렇지 않으면 검사를 통과할 때 병합해요.";
 "keptConflict" = "아직 병합할 수 없어요: 프로젝트의 더 새로운 작업과 겹쳐요. 병합 승인은 유지되며, 선원이 최신 상태로 맞추고 검사를 통과하면 병합해요.";
+"keptContinuation" = "아직 병합할 수 없어요: 작업이 예약된 재개를 기다리고 있어요. 병합 승인은 유지되며, 작업이 다시 시작되면 병합해요.";
 "keptDecisionQuestion" = "아직 병합할 수 없어요: 질문 “%1$@”이 선장님의 답을 기다리고 있어요. 병합 승인은 유지되며, 답하면 병합해요.";
 "keptDecisionWait" = "아직 병합할 수 없어요: 선원이 선장님의 답을 기다리고 있어요. 병합 승인은 유지되며, 답하면 병합해요.";
 "keptDraft" = "아직 병합할 수 없어요: 끌어오기 요청이 초안이에요. 병합 승인은 유지되며, 검토 준비가 되면 병합해요.";
@@ -5402,6 +5420,7 @@
 "recordNoteCrewDependenciesFailed" = "프로젝트의 의존성을 설치하지 못했어요 - %1$@. 선원이 직접 설치할 수 있어요";
 "recordNoteCrewDependenciesFetched" = "의존성을 설치했어요. 공유 pnpm 스토어에 없는 패키지가 있어 내려받았어요 (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "프로젝트의 의존성을 설치했어요 (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "프로젝트의 의존성을 설치하지 않았어요: node_modules가 이 작업 사본 밖의 폴더로 연결되어 있어, 설치하면 그 폴더가 바뀌어요";
 "recordNoteCrewEarlierConversationUnopenable" = "이전 대화를 다시 열 수 없어서 새 대화를 시작해요";
 "recordNoteCrewGuidanceDropped" = "일등항해사가 선원에게 전달되기를 기다리던 안내를 버렸어요: %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "안내가 전달되지 못함 - %2$@: %1$@";
@@ -6340,6 +6359,8 @@
 "settingsAddRepositoryTitle" = "저장소 추가";
 "settingsAddedAsking" = "카드가 답을 기다리고 있어요.";
 "settingsAddedFrom" = "제작 %1$@ · %2$@ · 버전 %3$@";
+"settingsAddedFromFolder" = "%1$@ · 버전 %2$@";
+"settingsAddedFromUnversioned" = "제작 %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "%1$@을(를) 제거할까요? 파일과 저장된 데이터도 함께 제거돼요.";
 "settingsAddedPanels" = "추가한 항목";
 "settingsAddedStopped" = "중지됨: 해로워서 커뮤니티에서 내려갔어요. 다시 켜기 전까지 아무것도 하지 않아요.";
@@ -6982,6 +7003,8 @@
 "settingsDevicesExpiredLink" = "어떤 컴퓨터도 사용하기 전에 링크가 만료됐어요.";
 "settingsDevicesExpiredPhone" = "어떤 휴대폰도 사용하기 전에 링크가 만료됐어요.";
 "settingsDevicesExpiredPhoneReady" = "휴대폰이 준비되면 새로 만드세요.";
+"settingsDevicesFirewallBoth" = "이 컴퓨터의 방화벽이 다른 컴퓨터와 다른 기기의 브라우저가 접근하지 못하게 막을 수 있어요.";
+"settingsDevicesFirewallBrowsers" = "이 컴퓨터의 방화벽이 다른 기기의 브라우저가 접근하지 못하게 막을 수 있어요.";
 "settingsDevicesFirewallHere" = "이 컴퓨터의 방화벽이 다른 컴퓨터의 접근을 막을 수 있어요.";
 "settingsDevicesFirewallNixos" = "들어오게 하려면 이것을 NixOS 구성에 추가하고 다시 빌드하세요:";
 "settingsDevicesFirewallRunOnce" = "들어오게 하려면 터미널에서 이것을 한 번 실행하세요:";
@@ -8032,6 +8055,7 @@
 "settingsOutsideDataDeleteButton" = "삭제";
 "settingsOutsideDataDescription" = "%1$@와 작업을 실행하는 컴퓨터의 저장된 모든 대화에서 일등항해사와 선원들이 읽은 %3$@를 메모로 바꿔요. 읽은 지 %2$@일이 지나면 저절로 지워지기도 해요.";
 "settingsOutsideDataGoogleContent" = "Google 콘텐츠";
+"settingsOutsideDataOldCopies" = "다른 컴퓨터로 옮긴 뒤 남은 것 같은 오래된 사본은 제거될 때까지 남아요.";
 "settingsOutsideDataXContent" = "X 콘텐츠";
 "settingsPanelsAppOnlyHides" = "앱 자체 패널은 숨기기만 할 수 있습니다";
 "settingsPanelsBottom" = "아래";
@@ -8850,9 +8874,14 @@
 "settingsSubscriptionsCreditsCopilotAvailable" = "유료 프리미엄 요청 켜짐";
 "settingsSubscriptionsCreditsCopilotOff" = "유료 프리미엄 요청 꺼짐";
 "settingsSubscriptionsCreditsKeepsGoing" = "크레딧으로 계속함";
+"settingsSubscriptionsCreditsOpenCodeInUse" = "지금 OpenCode 잔액으로 응답 중";
+"settingsSubscriptionsCreditsOpenCodeOff" = "Use balance 꺼짐";
+"settingsSubscriptionsCreditsOpenCodeSpent" = "OpenCode 잔액 또는 예산 소진";
+"settingsSubscriptionsCreditsOpenCodeUnknown" = "Use balance 상태를 아직 알 수 없음";
 "settingsSubscriptionsCreditsRefusedHoldLabel" = "크레딧 필요";
 "settingsSubscriptionsCreditsRefusedHoldText" = "이 로그인의 크레딧 잔액이 부족해요.";
 "settingsSubscriptionsCreditsWhere" = "%1$@에서 변경";
+"settingsSubscriptionsCreditsWhereRefresh" = "%2$@에서 변경한 뒤 %1$@ 누르기";
 "settingsSubscriptionsCrewPreferredMarkTitle" = "선원들의 작업은 이 계정을 우선해요";
 "settingsSubscriptionsDotNoReading" = "%1$@ · 읽은 사용 한도 없음";
 "settingsSubscriptionsDotNotSignedInYet" = "아직 로그인 안 함";
@@ -10000,7 +10029,9 @@
 "taskTimeLaneNothingRecorded" = "기록 없음";
 "taskTimeLaneRead" = "%2$@, %1$@";
 "taskTimeLaneReview" = "검토";
+"taskTimeLaneWaitingForStart" = "시작 대기 중";
 "taskTimeLaneWaitingInLine" = "줄 서서 대기";
+"taskTimeLaneWaitingOnWork" = "다른 작업을 기다림";
 "taskTimeLaneWaitingOnYou" = "선장님을 기다림";
 "taskTimeLaneWorking" = "작업 중";
 "taskTimeMinutes" = "%1$@분";
@@ -10396,7 +10427,9 @@
 "viewPillControlOff" = "이 컴퓨터는 %1$@의 일등항해사를 위해 작업을 맡아요. 조작은 할 수 없어요. 여기서 조작하려면 %1$@의 설정 → 기기에서 이 컴퓨터의 일등항해사를 조작할 수 있음을 켜세요.";
 "viewPillNewer" = "%1$@에서 더 최신 버전의 Infinitary를 사용하고 있습니다. 변경하려면 이 컴퓨터의 Infinitary를 업데이트하세요.";
 "viewPillNewerHears" = "%1$@의 Infinitary가 더 새로워요. 일등항해사는 계속 메시지를 듣고 있고, 이 컴퓨터의 Infinitary를 업데이트하면 버튼이 돌아와요.";
+"viewPillNoControl" = "이 컴퓨터는 %1$@의 일등항해사를 조작할 수 없어요. 여기서 조작하려면 %1$@의 설정 → 기기에서 이 컴퓨터의 일등항해사를 조작할 수 있음을 켜세요.";
 "viewPillOlderHears" = "%1$@의 Infinitary가 더 오래됐어요. 일등항해사는 계속 메시지를 듣고 있고, 그곳의 Infinitary를 업데이트하면 버튼이 돌아와요.";
+"viewPillWorkStarting" = "이 컴퓨터는 %1$@의 일등항해사를 위해 작업을 맡을 준비를 하고 있어요. 조작은 할 수 없어요. 여기서 조작하려면 %1$@의 설정 → 기기에서 이 컴퓨터의 일등항해사를 조작할 수 있음을 켜세요.";
 "viewReturnPasteLabel" = "%1$@ 이후 브라우저가 끝난 주소";
 "viewReturnPasteLead" = "%1$@ 페이지에서 승인하세요. 그러면 브라우저가 열 수 없는 페이지로 끝나요. 그 페이지의 주소를 복사해 여기에 붙여넣으세요.";
 "viewReturnPastePlaceholder" = "주소 붙여넣기";

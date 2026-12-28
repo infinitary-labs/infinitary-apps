@@ -511,7 +511,11 @@ export class PlacedCopies {
     return status.present ? (status.checkedOut ?? null) : null;
   }
 
-  /** Transfer starting work over the paired connection, not through the project's host. */
+  /**
+   * Transfer starting work over the paired connection, not through the
+   * project's host. `ref` is a ref here, or the commit its caller found the
+   * work at: a retire here can delete a branch while that computer is asked.
+   */
   async sourceRef(
     deviceId: string,
     taskId: string,
@@ -521,7 +525,8 @@ export class PlacedCopies {
   ): Promise<string> {
     const repoDir = await this.options.homeRepo(repoId);
     if (!repoDir) throw new Error("The source work has no repository here.");
-    const named = ref.startsWith("refs/") ? ref : `refs/heads/${ref}`;
+    const named =
+      ref.startsWith("refs/") || commitSchema.safeParse(ref).success ? ref : `refs/heads/${ref}`;
     const there = this.options.deviceName(deviceId);
     const whose = this.options.tasks.resolve(sourceId)?.key || sourceId;
     const missing = () =>
@@ -561,7 +566,7 @@ export class PlacedCopies {
         const parents = await git(repoDir, ["rev-parse", `${made.sha}^@`]);
         made = await bundleRef(repoDir, from, parents.split("\n").filter(Boolean), file);
       }
-      // A retire here can delete a branch between the read above and the bundle.
+      // A ref given by name can go between the read above and the bundle.
       if (!made.sha) throw missing();
       if (!made.bundle)
         throw new Error(

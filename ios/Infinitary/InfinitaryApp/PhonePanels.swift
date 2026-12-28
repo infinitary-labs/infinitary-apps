@@ -38,7 +38,7 @@ import SwiftUI
     /// The entry Home shows, when it is one of the panels' cards.
     var shownCard: String? { didSet { if shownCard != oldValue { releaseCardPages() } } }
 
-    private let session: ReadOnlySession
+    private var session: ReadOnlySession
     private let context: PhoneMessageContext
     /// The captain's panels and the app's own the computer shows (INF-6295 piece A), as the column and the cards read them.
     private var all: [PhonePanel] { personal + app }
@@ -65,8 +65,11 @@ import SwiftUI
     private func counts(_ panel: PhonePanel) -> Bool { !panel.ownPresence || hosts[panel.id]?.decidedShown == true }
     private func offForFocus(_ id: String) -> Bool { PhonePanelOrder.offForFocus(id, layout: layout, focus: focus) }
 
-    /// Reads the computer's panels and layout and hears their pushes, for as long as the computer serves them.
-    func run() async {
+    /// Reads the computer's panels and layout and hears their pushes, for as long as the computer serves them, on
+    /// `session`: a join of the same computer again keeps the workspace and hands it a new connection, and every page made
+    /// on the one it stopped would wait on it forever under its title.
+    func run(on session: ReadOnlySession) async {
+        if session !== self.session { serve(session) }
         session.onPanelPush = { [weak self] pushes in self?.heard(pushes) }
         session.onPanelResync = { [weak self] in
             guard let self else { return }
@@ -83,6 +86,16 @@ import SwiftUI
             turn += 1
             for host in pages { host.take(turn: turn) }
         }
+    }
+
+    /// Moves to a new connection to the same computer: every page closes, and the next read draws the panels afresh on
+    /// it. The folds stay, as they do across a relaunch.
+    private func serve(_ next: ReadOnlySession) {
+        for host in pages { host.close() }
+        hosts = [:]; cardHosts = [:]
+        // A read still waiting on the stopped connection never ends: each is asked again on the new one.
+        libraries = [:]; appPanelFiles = [:]
+        session = next
     }
 
     private func read() async {
@@ -154,6 +167,8 @@ import SwiftUI
         // A panel that left the computer's list, or whose code is not built, takes its cards with it (`closeCards`).
         cards.keepOnly(panels: Set(all.filter { $0.frame != nil }.map(\.id)))
         syncCardPages()
+        // The card Home shows asks for its page only as it comes to show; one shown through a new connection gets it here.
+        if let shownCard, cardHosts[shownCard] == nil { _ = cardHost(shownCard) }
         tellStates()
     }
 
@@ -354,6 +369,13 @@ import SwiftUI
             }
         }
     }
+}
+
+/// What the panels model's run is for: one connection, while it serves panels. A join of the same computer again keeps the
+/// computer's id, so the connection itself, not the computer, starts the run afresh.
+struct PhonePanelsRun: Hashable {
+    let session: ObjectIdentifier
+    let serves: Bool
 }
 
 /// The top margin of the Panels column's scroller: the inset the top bar and the lines under it take while they show. The

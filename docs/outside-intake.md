@@ -566,6 +566,15 @@ Because the fenced reader has no `tasks` tool, the proposer also owns every task
 It also reads the project's own code, docs and `STRATEGY.md` in its working copy, and reads GitHub through `github_read` only for structured facts named in `fields` (state, labels, author, comment authors and times, releases, runs, statuses; "The send task"), never an item's body, comments, description or diff.
 From its shell, it runs the closed-check scripts in `scripts/intake/` before putting any draft in a follow-up: `node scripts/intake/release-holds.mjs` for merge-commit tag checks ("The thank-you send task") and `node scripts/intake/draft-check.mjs` on every draft ("The send task"); a failing answer means the draft is not sent.
 
+Before bringing an idea or pull request that adds a model provider or subscription to the maintainer, check that its author says:
+
+- whether it runs through Pi or introduces a new agent program (harness) for the project to support;
+- whether the vendor's terms of service allow the proposed use, with a link to the relevant terms or the vendor's written answer.
+
+If the digest does not establish whether the author supplied both answers, ask for a one-item read ("The read").
+If either answer or the link is missing, the crew asks the author for what is missing with `needs-info`, in place of any GitHub draft that does not ask for it.
+Until the author answers, send no offer to picks, ask for no review and put no question to the maintainer about that item.
+
 From the digest, the task record and the project's files, the proposer:
 
 - checks whether each listed issue already has a waiting task:
@@ -771,7 +780,8 @@ when a digest lacks something asked about ("The read").
 The picks task only answers, so the host keeps every write it makes other than a run start or rerun until a click or a named yes sends it (`docs/forge.md`, "A yes that still stands").
 Its card's send action, the one the maintainer clicks to send their picks, carries `emit_card`'s `allows`, so that click is kept as a yes on the task's Already allowed list, whether the maintainer answers on the card itself or on the run's card (`docs/automation.md`, "A run's card").
 Its `covers` names exactly the writes the card drew word for word, and only those named by the selected choices: each selected non-plain reply and each `declined` or `pr-welcome` reply drawn under a selected offer choice.
-The host checks only that the yes still stands; which writes it covers is the picks task's judgment, read from the card's own picks ("After the click").
+Its `when` names, for each question, the choices that send one of those writes, so a click that holds or skips every one keeps no yes.
+The host checks only that such a choice was picked and that the yes still stands; which writes it covers is the picks task's judgment, read from the card's own picks ("After the click").
 For a flagged item use only its card’s kept yes; for an unflagged recommendation use the heard intake direction.
 Never use one for the other ("After the click").
 Once every card it raised is answered and every write it sent or kept is settled, it reports to the first mate and closes; asks filed meanwhile wait for the next picks task.
@@ -1565,6 +1575,8 @@ otherwise it stops,
 and a later round asks for the review again.
 Use the same task lookup as the proposer, and repeat the GitHub check when the wait clears.
 It reads the code and GitHub's runs, and runs nothing from the change on the project's machines or the maintainer's computers (`docs/public-ci.md`, "How an outside pull request moves").
+If the newest version adds a model provider or subscription but lacks either answer or the link required in "The proposals",
+ask the author by the review reply rule below and show no card for that version.
 When every check already passed on the newest version,
 it reviews the change and shows a merge card with `asks_first` only if the change is ready to merge;
 otherwise it uses the same reply rule as a review before checks.
@@ -2222,7 +2234,9 @@ so it hands each over with its draft and posts nothing.
    a script with no model reads the batch's items as "What a round reads" says,
    and a reader runs Claude Code with no tools at all,
    the items in its prompt,
-   and returns the digest of "The read";
+   and returns the digest of "The read",
+   with an issue whose body is empty read from its title, labels and comments like any other,
+   and each item it cannot read named with its reason;
    `digest.mjs` keeps only the digest's fields,
    and leaves out an item whose fields hold a link or break the schema,
    which is read again after a new outside act or on the next Pacific day.
@@ -2240,7 +2254,8 @@ so it hands each over with its draft and posts nothing.
    Their job holds no draft, so none leads them.
 6. **Gate**,
    with no model:
-   `gate.mjs` decides each draft as the send task would,
+   `gate.mjs` fills each reply's `@author` with the item's author as GitHub gives it,
+   then decides each draft as the send task would,
    from `draft-check.mjs` with the item's kind as GitHub gives it,
    the one-reply rule,
    "What is odd",

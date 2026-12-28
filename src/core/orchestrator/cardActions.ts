@@ -61,6 +61,7 @@ import {
   withoutCarried,
 } from "./cardSubmissionValue";
 import { CardWriteAsks, type TakenCard } from "./cardWriteAsks";
+import { yesSaid } from "./cardYeses";
 import { recordMergeClick } from "./carefulRepair";
 import type { CrewCore } from "./crewCore";
 import { SUPERVISOR_STEER } from "./crewRuntime";
@@ -697,6 +698,9 @@ export class CardActions {
         throw new CardChoiceUnavailableError("action-changed");
       }
     }
+    // The button sends the card's answers too, so the click alone is no yes:
+    // it keeps one only when they hold an answer the card named.
+    const allowed = allowanceOffer && yesSaid(card.body, allowanceOffer.when, answers);
     // A crewmate's approval card lists the asks that joined it while it
     // waited (INF-2993 piece 2): a click answers exactly the asks of the
     // offer it showed, so a click on an older offer, or a yes that names no
@@ -865,9 +869,9 @@ export class CardActions {
             head: associated?.delivery?.validationHead ?? "",
             ticked: tickedRequests(answers),
           });
-        if (allowanceOffer && card.taskId)
+        if (allowanceOffer && allowed && card.taskId)
           this.core.options.tasks.delivery.recordAllowance(card.taskId, {
-            words: choiceWords(chosen.label, card.title, anythingElseOf(answers)),
+            words: choiceWords(chosen.label, card.title, allowed.words),
             covers: allowanceOffer.covers,
             card: card.id,
             at: this.core.now(),
@@ -935,8 +939,7 @@ export class CardActions {
     const stillAsks = stillAskingOf(answered);
     // The yes waits on the crewmate's lane ahead of the choice, as the
     // whole list it now reads; a yes to a check joins that list (INF-4446).
-    if ((allowanceOffer || checkYes) && card.taskId)
-      this.core.overrides.allowedNoticed(card.taskId);
+    if ((allowed || checkYes) && card.taskId) this.core.overrides.allowedNoticed(card.taskId);
     // INF-11899 part G: the first mate's card answered the task's gaps,
     // which its crewmate never saw, so the app tells it what was accepted.
     if (validationDecision && card.author === "firstmate" && card.taskId)

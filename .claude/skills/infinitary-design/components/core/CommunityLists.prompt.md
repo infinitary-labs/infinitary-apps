@@ -7,13 +7,15 @@ A tab carries no count and no mark.
 
 **Find, its head.**
 An `Input` at its default size, the section's full width, its placeholder and name "Find a runbook or panel".
-It narrows both lists by every word typed, over an item's name, line and author; Esc empties it.
+It searches both lists by every word typed, over an item's name, line and author; Esc empties it.
+Once either list holds more than six, `GroupedPills` "All", "Runbooks" and "Panels" stand under it, named "Which kind"; the kind chosen stays while words are typed.
 
 **The lists.**
-"Runbooks", then "Panels", each a `SectionLabel` over its rows, in name order.
+Under All, runbooks then panels, each a `SectionLabel` over six rows at most: "Newest runbooks" and "Newest panels", and with words "Runbooks" and "Panels", best match first.
 Each row is its own `SettingRow` box, `ROW_GAP` apart.
-A list draws six rows, then a ghost `sm` Button "Show more" that adds twenty and moves focus to the first new one.
-While a search has words, a list with no match goes; when both go, one quiet line says "Nothing shared matches “{words}”."
+A list with more ends in a ghost `sm` Button that says its total, "Show all 2,140 runbooks", which chooses that kind's pill and moves focus to it.
+One kind is one list twenty rows at a time, headed "2,140 runbooks, newest first" or "31 runbooks, best match first"; its last button, "Show 20 more", says how many it adds and moves focus to the first new one.
+With words, a list with no match goes; when nothing is left, one quiet line says "Nothing shared matches “{words}”.", or "No runbooks match “{words}”." for one kind.
 
 **A row.**
 Left to right: one button holding a 12 px Lucide chevron-right at `--fg-3`, the name at `--text-base` / 500 over "by {author} · v{version}" in mono `--text-xs`, and the item's line at `--text-sm` / `--fg-2`; then a secondary `sm` Button "Add".

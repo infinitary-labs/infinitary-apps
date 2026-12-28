@@ -108,15 +108,17 @@ A summary of its conversation drops what it read, so the prompt tells it to read
   `decision_cards` and `cost_limit` take,
   when a model override takes effect or clears,
   the `runs_on` automatic placement order,
+  the fields of `placement_requirements`,
   how `update_task` moves a task to another repository in its project,
-  and what `move_task` waits for and keeps;
+  and what `move_task` waits for and keeps and its `from_card` and `keep` take;
   `required-actions`,
-  what only declaring a required action needs beyond the field names `emit_card`'s `required_actions` keeps:
+  what declaring a required action needs beyond the field names `emit_card`'s `required_actions` keeps:
   the check of access,
   tools and the criterion before declaring one,
   the `terminal` and `site` fields,
   a step's wait and its own card (`src/core/prompts/requiredActionWords.ts`,
-  which a crewmate's `required_actions` serves whole);
+  which a crewmate's `required_actions` serves whole),
+  and what `update_task`'s `revise_required_action` takes to correct a step's words;
   `schedules`,
   when a clock is the wrong rule and what hears sooner (`src/core/prompts/scheduleWords.ts`,
   which the refusal of an interval under the floor carries too),
@@ -305,7 +307,11 @@ A rule that the core, a tool description and a parameter each stated is said onc
 The first mate's budget is derived: the 65,536-token floor, minus the 12,288 reserve, minus a promised 31,428-token conversation, is 21,820: the 19,772 its situational guides' move behind a read reached, raised by 2,048 until the AXI change brings the prompt back down.
 A crewmate's budget, for each runtime and kind of work, is derived from the same floor and reserve: the conversation is promised at least as much room as the fixed part takes, so the budget is half of what the floor leaves after the reserve, 26,624, and the captain raised that by 4,096 to 30,720 after per-task notes were counted and by a further 3,072 to 33,792 when the next trim stopped short of 90%, which leaves the conversation 19,456.
 The budget measures the typed tools, the larger of the two ways the first mate is served.
-A crewmate's reading counts what its session on tools is served: the typed tools it holds (`servedAsTools`) and, for a command-only tool such as `sql`, the shell note that names it (`commandOnlyNote`), never that tool's schema.
+A crewmate's reading counts what its session on tools is served:
+the typed tools it holds (`servedAsTools`) and,
+for the command-only tool `sql`,
+the shell note that names it (`commandOnlyNote`),
+never that tool's schema.
 `tests/helpers/promptBudget.ts` is the one measurement both read.
 Those window budgets are in the app's own count, a token for every four characters, which the pre-send guard that keeps the window uses too.
 That count reads the served text low,
@@ -334,7 +340,46 @@ The first mate's ledger is `tests/firstmate-ledger/`, one file per trim: a new t
 A sentence that decides consent, what reaches the captain, merges, tests, private data or deleted files is protected word for word, and only the captain's approval changes one (`docs/testing.md`, "The protected sentences").
 The crewmate prompt follows the same homes: its tools say how `check_change`, `read_workflow`, `github_write` and `report` work, their refusals hold the repair, rerun and baseline limits, and the prompt keeps which move comes when.
 `file_followup` owns filing eligibility, duplicate searches, dependencies and continuations; `note_progress` owns the plan format, `report` owns waiting and finished declarations, and `emit_card` owns completion-card shapes.
-The general validation resource rule owns secret handling on every tier; the core keeps the specific Keychain consent and isolation instructions.
+The general validation resource rule owns secret handling on every tier;
+the core keeps the specific Keychain consent sentence,
+and the `keychain` guide holds the scratch home and stand-in instructions.
+
+### Guides a crewmate opens
+
+Rules only some work needs leave a crewmate's prompt for a guide it reads whole when that work comes (INF-16001's approved plan,
+part 4):
+`infinitary-task-axi guide <name>` answers `cards`,
+`demos`,
+`evidence`,
+`keychain` or `risk-radar`.
+
+- **One author.**
+  `src/core/prompts/crewGuides.ts` holds each text and the one sentence that stands in its place in the prompt, which names the moment and the whole command.
+- **No setup loses a rule.**
+  A crewmate that cannot open a guide reads its text whole where that sentence would stand (`crewPassage`):
+  an unsafe data reader,
+  a session no channel reaches,
+  and one on a computer that does not list the `crew-guides` contract change.
+  `opensGuides` (`src/core/orchestrator/crewAppCommands.ts`) decides it once at the open, for the prompt and the command alike, and `src/core/prompts/crewGuides.test.ts` checks every setup.
+- **What never moves.**
+  A protected sentence stays in the prompt word for word (`docs/testing.md`, "The protected sentences").
+  So do the rules on pronouns, language, times and computer names (`CREWMATE_WRITING`), since they cover reports, replies, commits and comments as well as cards.
+- **After a fold.**
+  The `cards` sentence asks for its guide again once the conversation folds into a summary, since the summary may not hold it.
+
+### The start-up text is the same for every task
+
+A crewmate's prompt is the same bytes for every task of one setup, project and rigor level, so the next task reads it from the provider's cache.
+What belongs to one task rides its messages:
+its evidence,
+temporary and card body folders (`foldersNoteFor`,
+`src/core/orchestrator/promptContext.ts`),
+served on the first turn and again after a fold (with the fold's own line when it lands inside a running turn, `steerFold`),
+a move or a renewed conversation,
+as the computers paragraph is.
+The working copy's instruction file is named without its folder (`projectInstructions`), and Claude's own working-folder block goes in its first message (`excludeDynamicSections`).
+Pi ends its prompt with the working folder and lists each project skill by its path, after the shared text, so a Pi task reuses the text before them.
+`crewPromptStability.test.ts`, `crewTurns.test.ts` and `claudeProjectResources.integration.test.ts` hold it.
 
 ### How a trim works
 
@@ -448,6 +493,7 @@ Each input the first mate is served opens with one context, and a context carrie
   may not.
   A by-key read of `timeline` or `reports` answers whole entries, newest first: `limit` of them, or without one those that fit 8,000 characters, and names the `next` that reads the older ones from the same copy (`docs/task-record.md`; `src/core/pi/taskEntryPages.ts`).
   A closed task's overview keeps the choice, the answers and the closing card's words; the card's markup is in `field: resolution` (`src/core/pi/taskClosingWords.ts`).
+  The overview says each fact once and names each field it shortened or left out (`docs/task-record.md`, "By-key closing resolution").
   `side_effect` true lists only side-effect tasks, such as the ones waiting to act when work ends, and false leaves them out, so finding every waiting task needs no text search over long goals.
   `marker` lists the tasks a whole marker finds and `marker_prefix` those any marker starting with the prefix finds,
   each row naming the markers that found it,
@@ -500,6 +546,13 @@ Each input the first mate is served opens with one context, and a context carrie
   The context carries `recovery` (`FOLD_RECOVERY`): carry on from this context, not from the summary alone, with no list to read first but the unstarted tasks when they matter.
 - **Open work is read on demand.**
   `open_work` with `index` reads one short row for every message of the captain's not yet ended and every open card as the app holds them now, and `ask` or `card` reads a row whole.
+  A `card` read says each fact once:
+  the card's words,
+  what its drawings and pictures say,
+  its fields with the values each may send,
+  its thread,
+  and each choice with what pressing it does (`src/core/orchestrator/cardReadParts.ts`).
+  It leaves the body's markup out and names the read that gives it, `card` with `markup` true, which answers the body exactly as saved.
   A bare `open_work` reads the full overview: each message's first 400 characters and the tasks it lists, and each card's choices and the captain's words it still owes an answer to.
   `open_work` with `search` lists cards open or closed whose title or task's title holds every word, newest first, twenty a page, each with its task, and its place or when it closed; `next` reads the following page.
   The matches come from the record process (`docs/task-record.md`), never the main thread.

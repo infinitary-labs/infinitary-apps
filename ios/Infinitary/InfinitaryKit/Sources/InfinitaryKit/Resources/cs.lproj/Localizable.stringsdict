@@ -1723,6 +1723,146 @@
       <string>nastavení · %1$ld hodnot</string>
     </dict>
   </dict>
+  <key>communityPanelsBest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld panel, od nejlepší shody</string>
+      <key>few</key>
+      <string>%1$ld panely, od nejlepší shody</string>
+      <key>many</key>
+      <string>%1$ld panelu, od nejlepší shody</string>
+      <key>other</key>
+      <string>%1$ld panelů, od nejlepší shody</string>
+    </dict>
+  </dict>
+  <key>communityPanelsNewest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld panel, od nejnovějších</string>
+      <key>few</key>
+      <string>%1$ld panely, od nejnovějších</string>
+      <key>many</key>
+      <string>%1$ld panelu, od nejnovějších</string>
+      <key>other</key>
+      <string>%1$ld panelů, od nejnovějších</string>
+    </dict>
+  </dict>
+  <key>communityRunbooksBest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld postup, od nejlepší shody</string>
+      <key>few</key>
+      <string>%1$ld postupy, od nejlepší shody</string>
+      <key>many</key>
+      <string>%1$ld postupu, od nejlepší shody</string>
+      <key>other</key>
+      <string>%1$ld postupů, od nejlepší shody</string>
+    </dict>
+  </dict>
+  <key>communityRunbooksNewest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld postup, od nejnovějších</string>
+      <key>few</key>
+      <string>%1$ld postupy, od nejnovějších</string>
+      <key>many</key>
+      <string>%1$ld postupu, od nejnovějších</string>
+      <key>other</key>
+      <string>%1$ld postupů, od nejnovějších</string>
+    </dict>
+  </dict>
+  <key>communityShowAllPanels</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zobrazit %1$ld panel</string>
+      <key>few</key>
+      <string>Zobrazit všechny %1$ld panely</string>
+      <key>many</key>
+      <string>Zobrazit všech %1$ld panelu</string>
+      <key>other</key>
+      <string>Zobrazit všech %1$ld panelů</string>
+    </dict>
+  </dict>
+  <key>communityShowAllRunbooks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zobrazit %1$ld postup</string>
+      <key>few</key>
+      <string>Zobrazit všechny %1$ld postupy</string>
+      <key>many</key>
+      <string>Zobrazit všech %1$ld postupu</string>
+      <key>other</key>
+      <string>Zobrazit všech %1$ld postupů</string>
+    </dict>
+  </dict>
+  <key>communityShowMoreCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Zobrazit %1$ld další</string>
+      <key>few</key>
+      <string>Zobrazit %1$ld další</string>
+      <key>many</key>
+      <string>Zobrazit %1$ld dalšího</string>
+      <key>other</key>
+      <string>Zobrazit %1$ld dalších</string>
+    </dict>
+  </dict>
   <key>composerLines</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

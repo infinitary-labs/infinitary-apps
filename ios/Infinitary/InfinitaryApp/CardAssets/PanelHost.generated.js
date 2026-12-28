@@ -9047,7 +9047,8 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
     source: _enum(PLUGIN_SOURCES),
     /**
      * An installed plugin's `name`, or the name of the runbook a panel comes
-     * with: the attribution on its header. Null for the captain's own.
+     * with: the attribution on its header. Null for the captain's own, and
+     * for one added from a folder whose manifest names no maker.
      */
     by: string().min(1).max(40).nullable(),
     /**
@@ -15304,6 +15305,7 @@ ${FRAME_TAG_SCRIPT}
     googleApiKey: keyFormat("AIza", "[A-Za-z0-9_-]{35}(?![A-Za-z0-9_-])")
   };
   const LETTER = String.raw`\p{L}\p{N}`;
+  const EMAIL_NAME = `[${LETTER}._%+-]`;
   const OCTET = String.raw`(?:25[0-5]|2[0-4]\d|[01]?\d?\d)`;
   const V6_BEFORE = String.raw`(?:(?<![\p{L}\p{N}_:])|(?<=[\p{L}\p{N}_]:)|${AFTER_CODE})`;
   const V6_AFTER = String.raw`(?![\p{L}\p{N}_]|:[\p{L}\p{N}_:])`;
@@ -15313,28 +15315,59 @@ ${FRAME_TAG_SCRIPT}
     new RegExp(String.raw`(?<![\d.])${OCTET}(?:\.${OCTET}){3}(?![\d.]*\d)`, "gu"),
     new RegExp(`${V6_BEFORE}(?:[0-9A-Fa-f]{1,4}:){7}[0-9A-Fa-f]{1,4}${V6_AFTER}`, "gu")
   ];
-  const NUMBERED_ADDRESSES = [...WHOLE_ADDRESSES, new RegExp(V6_SHORT, "gu")];
   const LOCAL_SUFFIX = String.raw`\.(?:local|lan|internal|home\.arpa)(?![${LETTER}-]|\.[${LETTER}])`;
-  const SCREEN_EMAIL = new RegExp(
-    String.raw`[${LETTER}._%+-]+@(?![${LETTER}.-]*${LOCAL_SUFFIX})[${LETTER}.-]+\.\p{L}{2,}`,
-    "gu"
+  const SCREEN_EMAIL = String.raw`${EMAIL_NAME}+@(?![${LETTER}.-]*${LOCAL_SUFFIX})[${LETTER}.-]+\.\p{L}{2,}`;
+  const runPattern = (pattern, starts, reach) => ({
+    pattern: new RegExp(pattern, "uy"),
+    starts: new RegExp(starts, "gu"),
+    reach: new RegExp(reach, "uy")
+  });
+  const SCREEN_EMAIL_RUNS = /* @__PURE__ */ runPattern(
+    SCREEN_EMAIL,
+    `(?=${EMAIL_NAME})`,
+    `${EMAIL_NAME}+`
+  );
+  const V6_SHORT_RUNS = /* @__PURE__ */ runPattern(
+    V6_SHORT,
+    `${V6_BEFORE}(?=[0-9A-Fa-f])`,
+    V6_GROUPS
   );
   const ON_SCREEN_PATTERNS = [
     ...Object.values(KEY_FORMATS).map((pattern) => ({ kind: "key", pattern })),
-    { kind: "email", pattern: SCREEN_EMAIL },
-    ...NUMBERED_ADDRESSES.map((pattern) => ({ kind: "address", pattern }))
+    { kind: "email", pattern: SCREEN_EMAIL_RUNS.pattern, runs: SCREEN_EMAIL_RUNS },
+    ...WHOLE_ADDRESSES.map((pattern) => ({ kind: "address", pattern })),
+    { kind: "address", pattern: V6_SHORT_RUNS.pattern, runs: V6_SHORT_RUNS }
   ];
   const ON_SCREEN_HINT = /@|\d\.\d|[0-9A-Fa-f]:[0-9A-Fa-f:]|sk-|xai-|gh[opusr]_|github_pat_|glpat-|ATATT|-----BEGIN|AKIA|xox[abprs]-|GOCSPX-|AIza/;
   const PATTERNS = JSON.stringify(
-    ON_SCREEN_PATTERNS.map(({ kind, pattern }) => [kind, pattern.source, pattern.flags])
+    ON_SCREEN_PATTERNS.map(
+      ({ kind, pattern, runs }) => runs ? [kind, pattern.source, pattern.flags, runs.starts.source, runs.reach.source] : [kind, pattern.source, pattern.flags]
+    )
   );
   const FRAME_PRIVATE_FINDER = `
-  var PRIVATE_PATTERNS = ${PATTERNS}.map(function (each) { return { kind: each[0], pattern: new RegExp(each[1], each[2]) }; });
+  var PRIVATE_PATTERNS = ${PATTERNS}.map(function (each) {
+    return { kind: each[0], pattern: new RegExp(each[1], each[2]), starts: each[3] ? new RegExp(each[3], "gu") : null, reach: each[4] ? new RegExp(each[4], "uy") : null };
+  });
   var PRIVATE_HINT = new RegExp(${JSON.stringify(ON_SCREEN_HINT.source)});
+  function privateRuns(text, each, all) {
+    var next = 0;
+    while (next <= text.length) {
+      each.starts.lastIndex = next;
+      var start = each.starts.exec(text);
+      if (!start) return;
+      each.pattern.lastIndex = start.index;
+      var match = each.pattern.exec(text);
+      if (match) { all.push({ kind: each.kind, start: start.index, end: start.index + match[0].length }); next = start.index + match[0].length; continue; }
+      each.reach.lastIndex = start.index;
+      var reach = each.reach.exec(text);
+      next = start.index + Math.max(1, reach ? reach[0].length : 0);
+    }
+  }
   function privateDetails(text) {
     if (!PRIVATE_HINT.test(text)) return [];
     var all = [];
     PRIVATE_PATTERNS.forEach(function (each) {
+      if (each.starts) { privateRuns(text, each, all); return; }
       each.pattern.lastIndex = 0;
       var match;
       while ((match = each.pattern.exec(text))) {
@@ -17510,7 +17543,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     parent.postMessage({ fm: VERSION, document: documentId, type: "ready", reuseReads: true }, "*", [presses.port2]);
   })();
 })();`;
-  const FRAME_BRIDGE_SHA256 = "sha256-OswJa7y/rIN9z0AGdnjRAQLb7Jsc/BkYrmuQ2m9hI5M=";
+  const FRAME_BRIDGE_SHA256 = "sha256-ImBLtTEGSmTyIbhHHBnvNF5u5b87GPdFkcAH7HBaxc0=";
   const VOTE_QUESTIONS_MAX = 200;
   const VOTE_OPTIONS_MAX = 64;
   const VOTE_WORD_MAX = 200;
@@ -17747,7 +17780,13 @@ ${FRAME_KEYBOARD_SCRIPT}
      * the host's `server.invoke` action, which the host declared for this
      * mount alone. Absent, `invoke` rejects at once.
      */
-    server: boolean().optional()
+    server: boolean().optional(),
+    /**
+     * The window hands its sound down to the document (FRAME_ALLOW_WITH_SOUND):
+     * the runtime loads the panel's module only once the window's first view
+     * state is here, which its press comes ahead of (`pressForSound`).
+     */
+    sound: literal(true).optional()
   });
   const panelFrameMountRequestSchema = frameMountBaseSchema.extend({
     /**
@@ -18719,6 +18758,13 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** This computer's name on the local network, such as `kuns-macbook-pro.local`, when it has one. */
     name: string().min(1).max(253).optional(),
     firewall: deviceFirewallSchema.optional(),
+    /**
+     * On a Linux home whose browser door serves the Tailscale app's name, its
+     * firewall that may keep browsers on other devices out, with the door's
+     * port (docs/browser-door.md); absent when none is known to, and while no
+     * other device dials that port.
+     */
+    browserFirewall: deviceFirewallSchema.optional(),
     /** On a Windows home, its firewall that may keep devices out; absent when none is known to. */
     windowsFirewall: windowsFirewallSchema.optional(),
     /**
@@ -18907,6 +18953,12 @@ ${FRAME_KEYBOARD_SCRIPT}
        */
       controlOff: literal(true).optional(),
       /**
+       * With `controlOff`: this computer's work runs and heard from the first
+       * mate there that it may take work, so the window says it does
+       * (docs/view.md, "A computer that cannot control").
+       */
+      takesWork: literal(true).optional(),
+      /**
        * While `readOnly`, the first mate there still hears this Mac's
        * plain-text messages (the `messages-while-reading` contract change), so
        * the message box stays on (docs/view.md, "Two versions apart").
@@ -19031,8 +19083,8 @@ ${FRAME_KEYBOARD_SCRIPT}
        */
       browserNeedsUpdateThere: literal(true).optional(),
       /**
-       * The first mate there is too old to answer Settings, Community's lists
-       * (the `community-lists` contract change), so they say to update
+       * The first mate there is too old to answer Settings, Community's Find
+       * (the `community-find` contract change), so it says to update
        * Infinitary there (docs/personal-panels.md, "In Community").
        */
       communityNeedsUpdateThere: literal(true).optional(),
@@ -19088,7 +19140,8 @@ ${FRAME_KEYBOARD_SCRIPT}
        * This Mac's own work half is not running, or has not reached the first
        * mate's computer, and why (docs/view.md, "A Mac that runs work"): the
        * window's notice says so with Try again. Absent while it runs and is
-       * in reach, or is still being set up.
+       * in reach. With `controlOff` this Mac's own work folder says it, since
+       * the first mate's list does not come.
        */
       workSetup: deviceWorkSetupSchema.optional(),
       /**
@@ -19667,6 +19720,7 @@ ${FRAME_KEYBOARD_SCRIPT}
     // "401 Unauthorized" / "403 Forbidden" reason-phrase pairs anywhere.
     /\b40[13]\s+(?:unauthorized|forbidden)\b/i
   ];
+  const CREDITS_REFUSED_STATES = ["off", "spent"];
   const REASON_PHRASE_PATTERN = /\b(?:unauthorized|forbidden)\b/i;
   const AUTH_CODE_PATTERN = /\b(?:invalid_api_key|authentication_error|unauthenticated|permission_denied|permission_error|invalid_grant|invalid_token|token_expired|access_denied)\b/i;
   const PI_PREFLIGHT_PATTERNS = [
@@ -23324,9 +23378,11 @@ ${FRAME_KEYBOARD_SCRIPT}
      * Reads every account's allowance there now, rather than at its next
      * tick (`computer-account-settings`); the reading reaches the home as
      * that computer's sign-ins, whole, and this answers once it is read.
+     * `recheck` says the person pressed for it, which also ends a refusal held
+     * on an account that keeps going on credits (`opencode-go-credits`).
      */
     "inf:sign-ins:read-allowance": {
-      request: tuple([])
+      request: union([tuple([]), tuple([object({ recheck: literal(true) })])])
     }
   });
   ({
@@ -23397,6 +23453,12 @@ ${FRAME_KEYBOARD_SCRIPT}
      * `computer-keep-going`). Absent means it does not, so the item stays dim.
      */
     keepGoing: boolean().optional(),
+    /**
+     * It takes that switch for its OpenCode Go accounts too (the contract
+     * change `opencode-go-credits`). Absent means it does not, so the item
+     * stays dim on those.
+     */
+    learnedCredits: boolean().optional(),
     /**
      * It runs an allowance reader for its own accounts (the contract change
      * `allowance-reader`). Absent means it does not, so the item stays dim.
@@ -23703,10 +23765,14 @@ ${FRAME_KEYBOARD_SCRIPT}
   const addedItemSchema = object({
     /** Its record's id, which Update, Remove and Turn back on name; an unreadable runbook's row has another. */
     id: string(),
+    /** Empty for a panel from a folder whose manifest names no maker. */
     author: string(),
     /** Where it came from: a repository's address with its folder, a package or a folder. */
     source: string(),
+    /** Empty for a panel from a folder whose manifest gives no version. */
     version: string(),
+    /** The commit its listing named for that version. */
+    commit: string().optional(),
     /** The newer version listed, which Update asks for. */
     update: string().optional(),
     /** A newer version's card waits for its answer. */
@@ -24706,7 +24772,9 @@ ${FRAME_KEYBOARD_SCRIPT}
     /** The model a refusal for usage credits held, where the plan's allowance did not (`docs/quota.md`, "A hold on one model"). */
     model: string().min(1).optional(),
     /** The model group whose own spent limit holds `model`, as the provider names it (`model-hold-limits.md`). */
-    limit: string().min(1).optional()
+    limit: string().min(1).optional(),
+    /** What the refusal said of the credits past the allowance (`opencode-go-credits.md`). */
+    creditsState: _enum(CREDITS_REFUSED_STATES).optional()
   });
   const taskStatusSchema$1 = _enum(["completed", "cancelled", "failed"]);
   const feedRunSchema = object({ id: string(), withdrawn: boolean().optional() });
@@ -28120,6 +28188,17 @@ ${FRAME_KEYBOARD_SCRIPT}
     "checks",
     "review",
     "waiting-on-you",
+    "waiting-on-work",
+    "waiting-for-start",
+    "waiting-in-line",
+    "merging",
+    "nothing-recorded"
+  ];
+  const UNSPLIT_TIME_LANES = [
+    "working",
+    "checks",
+    "review",
+    "waiting-on-you",
     "waiting-in-line",
     "merging",
     "nothing-recorded"
@@ -28128,22 +28207,33 @@ ${FRAME_KEYBOARD_SCRIPT}
     from: number$1(),
     to: number$1()
   });
-  const taskTimeLaneSchema = strictObject({
-    lane: _enum(TASK_TIME_LANES),
+  const laneShape = {
     /** Its spans, oldest first, each overlap within the lane joined into one. */
     spans: array(taskTimeSpanSchema),
     /** The sum of its spans, in milliseconds. */
     totalMs: number$1().nonnegative()
-  });
-  const taskTimeSchema = strictObject({
+  };
+  const wholeShape = {
     /** When the task was created. */
     from: number$1(),
     /** When it closed, or when the read was taken while it is open. */
     to: number$1(),
     /** Whether `to` is now: the task is still open. */
-    open: boolean(),
+    open: boolean()
+  };
+  const taskTimeLaneSchema = strictObject({
+    lane: _enum(TASK_TIME_LANES),
+    ...laneShape
+  });
+  const taskTimeSchema = strictObject({
+    ...wholeShape,
     /** Every lane, in `TASK_TIME_LANES` order, empty ones included. */
     lanes: array(taskTimeLaneSchema)
+  });
+  const unsplitTimeSchema = strictObject({
+    ...wholeShape,
+    /** Every lane, in `UNSPLIT_TIME_LANES` order, empty ones included. */
+    lanes: array(strictObject({ lane: _enum(UNSPLIT_TIME_LANES), ...laneShape }))
   });
   const words = {
     backlog: m.taskStatusWordBacklog,
@@ -29253,9 +29343,18 @@ ${FRAME_KEYBOARD_SCRIPT}
     /**
      * Where the task's time went, worked out at this read from the records the
      * app keeps (the Timeline tab, docs/task-record.md "Where a task's time
-     * went"). Absent from an older home.
+     * went"), with all of its wait before a start as Waiting in line: the
+     * clock a view that does not know `splitTime` draws. Absent from an older
+     * home.
      */
-    time: taskTimeSchema.optional(),
+    time: unsplitTimeSchema.optional(),
+    /**
+     * The same time with that wait told apart: other work held it, it waited
+     * for Start, or it stood in line. Beside `time` and not in it, since a
+     * view refuses a clock with a lane it does not know. Absent from an older
+     * home, where a view draws `time`.
+     */
+    splitTime: taskTimeSchema.optional(),
     /**
      * The last sentence the crewmate wrote in its session, with its time
      * (`CrewActions.said`): its Now line between its notes (INF-557). Absent
@@ -31063,6 +31162,7 @@ ${FRAME_KEYBOARD_SCRIPT}
           this.ready = true;
           this.reuseReads = message.reuseReads === true;
           this.documentId = message.document;
+          this.spec.onReady?.();
           this.port.post(this.themeMessage());
           if (this.spec.state !== void 0) {
             this.port.post({ fm: V, type: "state", state: this.spec.state });

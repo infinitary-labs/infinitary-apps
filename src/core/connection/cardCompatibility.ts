@@ -109,6 +109,8 @@ export const BROWSER_DOOR_TAILNET = contractChange("browser-door-tailnet");
 export const BROWSER_CALLER_UNREAD = "browserTailscaleCaller";
 /** Addresses a window gave its home, and Remove on one (`home-added-addresses.md`). */
 export const HOME_ADDED_ADDRESSES = contractChange("home-added-addresses");
+/** A Linux home's firewall at the browser door's port, beside where devices find it (`browser-door-firewall.md`). */
+export const BROWSER_DOOR_FIREWALL = contractChange("browser-door-firewall");
 /** A phone's own Tailscale on its device entry (`phone-tailscale.md`). */
 export const PHONE_TAILSCALE = contractChange(PHONE_TAILSCALE_CHANGE);
 /** The answers and push of where devices find a home, which an older desktop reads strictly. */

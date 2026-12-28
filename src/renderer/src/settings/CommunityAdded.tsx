@@ -1,4 +1,3 @@
-import type { AddedItem } from "@shared/addedItems";
 import * as m from "@shared/i18n/messages.generated";
 import { runbookName } from "@shared/runbookWords";
 import { type AddedRow, AddedRows } from "./AddedRows";
@@ -12,14 +11,13 @@ import type { Community } from "./useCommunity";
  * lines and buttons its row has in Settings, Runbooks and Settings, Panels.
  */
 export function CommunityAdded({ community }: { community: Community }) {
-  const { view, tabsOlder, runbooks, panels } = community;
+  const { tabsOlder, runbooks, panels } = community;
   if (tabsOlder !== null)
     return (
       <p role="status" data-community-older="added" style={{ ...LINE, margin: 0 }}>
         {m.communityTabsUpdateThere({ computer: tabsOlder })}
       </p>
     );
-  const pageOf = (added: AddedItem) => addedPage(added, view?.listings ?? []);
   const books = runbooks.value?.flatMap((book): AddedRow[] =>
     book.added
       ? [
@@ -41,7 +39,6 @@ export function CommunityAdded({ community }: { community: Community }) {
         question={(name) => m.settingsRunbooksRemoveAsk({ name })}
         saved={runbooks}
         remove={(id) => window.infinitary.settings.removeRunbook(id)}
-        pageOf={pageOf}
       />
       <div style={{ marginTop: SECTION_GAP }}>
         <AddedKind
@@ -51,7 +48,6 @@ export function CommunityAdded({ community }: { community: Community }) {
           question={(name) => m.settingsAddedPanelRemoveAsk({ name })}
           saved={panels}
           remove={(id) => window.infinitary.settings.removeAddedPanel(id)}
-          pageOf={pageOf}
         />
       </div>
     </>
@@ -65,7 +61,6 @@ function AddedKind({
   question,
   saved,
   remove,
-  pageOf,
 }: {
   kind: "runbook" | "panel";
   /** Undefined until they are read. */
@@ -74,7 +69,6 @@ function AddedKind({
   question: (name: string) => string;
   saved: Pick<Community["panels"], "saving" | "error" | "change">;
   remove: (id: string) => Promise<unknown>;
-  pageOf: (added: AddedItem) => string | undefined;
 }) {
   const name = kind === "runbook" ? m.communityRunbooks() : m.communityPanels();
   return (
@@ -88,7 +82,7 @@ function AddedKind({
         saving={saved.saving}
         save={saved.change}
         remove={remove}
-        pageOf={pageOf}
+        pageOf={addedPage}
       />
       <SettingError error={saved.error} surface={`community-added-${kind}`} />
     </section>

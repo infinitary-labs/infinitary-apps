@@ -256,6 +256,7 @@
   "cardConsentMovesDetail": "タスクは、パネル内でクリックかキーを押したときだけ1件ずつ扱います。マージや破棄は決してできません。",
   "cardConsentMovesLine": "クリックしたときにタスクをキューに入れ、開始し、取りやめにできます",
   "cardConsentMovesValue": "クリックしたときのタスク: キューに入れる、開始、取りやめ",
+  "cardConsentNoMaker": "作者の記載がないため、あなた自身のパネルとして表示されます。",
   "cardConsentNothingOfYours": "あなたのデータはなし",
   "cardConsentPanelNote": "アプリ内で独自のコードを実行せず、{here}の外には何も送りません。",
   "cardConsentPanelNoteThrough": "アプリ内で独自のコードを実行せず、これらの連携を通す場合を除き、{here}の外には何も送りません。",
@@ -281,6 +282,8 @@
   "cardConsentTurnBackOn": "あとでオンに戻せます。",
   "cardConsentTurnsOff": "オフにする",
   "cardConsentTurnsOffInProject": "これがオンの間、{project} のタスクに限ります。",
+  "cardConsentUpdateAsks": "{title} の新しいバージョンは、あなたが同意した内容と異なるものを求めています。",
+  "cardConsentUpdateDropsMaker": "{title} の新しいバージョンには、作者 {maker} の記載がなくなりました。",
   "cardConsentUses": "使用",
   "cardConsentUsesActions": {
     "plural": "count",
@@ -297,6 +300,9 @@
     "other": "{count} 件のコミットは誰の功績にもなりません。作成者またはコミッターのアドレスがどの人にも結び付いていません"
   },
   "cardCreditsKeepWaiting": "このまま待つ",
+  "cardCreditsUnknownCrew": "このアカウントで Use balance がオンかどうかを、OpenCode は知らせません。オンの場合、乗組員は含まれる利用枠をすべて使った後、OpenCode の残高で続けられます。オフの場合、OpenCode は拒否し、作業は待ちます。",
+  "cardCreditsUnknownCrewThere": "このアカウントで Use balance がオンかどうかを、OpenCode は知らせません。オンの場合、乗組員が{where}行う作業は、含まれる利用枠をすべて使った後、OpenCode の残高で続けられます。オフの場合、OpenCode は拒否し、作業は待ちます。",
+  "cardCreditsUnknownFirstmate": "このアカウントで Use balance がオンかどうかを、OpenCode は知らせません。オンの場合、一等航海士と乗組員は含まれる利用枠をすべて使った後、OpenCode の残高で続けられます。オフの場合、OpenCode は拒否し、メッセージは待ちます。メッセージは保存されています。",
   "cardCrewRefusedHeld": "再開するまで、このアカウントでは新しい乗組員の作業は始まらず、すでに動いている乗組員の作業も待機します。アカウントの一時停止や削除は引き続き設定で行います。",
   "cardCrewRefusedKeep": "保留のままにする",
   "cardCrewRefusedMoved": "一等航海士は {task} の報告を {provider} によるこのアカウントの拒否と読み取り、タスクを別のプロバイダーに移しました。報告の内容：",

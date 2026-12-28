@@ -633,8 +633,9 @@ export type ModelSession = {
   /**
    * Moves each shell command the running turn waits on to the client's
    * background, where it goes on and is announced when it ends, so a steer is
-   * read at once. Never a subagent. Answers whether any moved; absent where a
-   * waiting command never holds a steer back.
+   * read at once. Never a subagent. Answers whether any moved, so false from a
+   * client that moves a long one by itself; absent where a waiting command
+   * never holds a steer back.
    */
   backgroundCommands?(): Promise<boolean>;
   /** Steers accepted that no turn took in, taken idle at a turn's end. */
@@ -733,6 +734,23 @@ export class StoppedBeforeStartError extends Error {
   constructor() {
     super("Infinitary stopped this turn to update before it started.");
     this.name = "StoppedBeforeStartError";
+  }
+}
+
+/**
+ * A prompt whose client the system refused to start for want of room for
+ * one more program (a full process table, memory or open files): no client
+ * ran, so no model read its words, and its owner sends them again once
+ * there is room. `code` is the system's code, read from the child's own
+ * error event, since a client library's wrapped error may not keep it.
+ */
+export class ClientStartShortage extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ClientStartShortage";
   }
 }
 

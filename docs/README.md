@@ -85,7 +85,10 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `worker-environments.md`: the draft standard for the places workers run, the app's driver host, the container driver and its check kit.
 - `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.
-- `macos-privacy.md`: the questions macOS asks about a crewmate's program on any Mac that runs work, the watch that shows them, and stopping a crewmate's program that opens the microphone or camera.
+- `macos-privacy.md`:
+  the questions macOS asks about a crewmate's program on any Mac that runs work,
+  the watch that shows them and ends a command nobody is there to answer for,
+  and stopping a crewmate's program that opens the microphone or camera.
 
 ## Tasks and cards
 

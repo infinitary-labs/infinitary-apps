@@ -9,6 +9,7 @@ import {
   AMBIENT_STYLE,
   ANDROID_SYSTEM,
   BROWSER_CALLER_UNREAD,
+  BROWSER_DOOR_FIREWALL,
   BROWSER_DOOR_TAILNET,
   CARD_VIEW,
   COLOR_THEME,
@@ -154,6 +155,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, DEVICE_ADDS_BY_ADDRESS) ? [] : ["addsByAddress"]),
     // The addresses a window gave a home, read as strictly.
     ...(listsChange(hello.changes, HOME_ADDED_ADDRESSES) ? [] : ["added"]),
+    // What the browser door's port found, read as strictly.
+    ...(listsChange(hello.changes, BROWSER_DOOR_FIREWALL) ? [] : ["browserFirewall"]),
     // A computer's work saved before its update, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, WORK_UPDATE_SAVING) ? [] : ["updateWork"]),
     // A computer's update its save's limit let go, which an older view's strict device list cannot read.

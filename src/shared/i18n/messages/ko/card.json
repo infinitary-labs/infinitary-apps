@@ -256,6 +256,7 @@
   "cardConsentMovesDetail": "내 작업은 패널 안에서 클릭하거나 키를 누를 때만 하나씩 다뤄요. 병합하거나 폐기할 수는 없어요.",
   "cardConsentMovesLine": "클릭할 때 작업을 대기열에 넣고, 시작하고, 중단할 수 있어요",
   "cardConsentMovesValue": "클릭할 때 내 작업: 대기열에 넣기, 시작, 중단",
+  "cardConsentNoMaker": "만든 사람이 적혀 있지 않아 내 패널로 표시돼요.",
   "cardConsentNothingOfYours": "내 데이터 없음",
   "cardConsentPanelNote": "앱에서 자체 코드를 실행하지 않고 {here} 밖으로 아무것도 보내지 않아요.",
   "cardConsentPanelNoteThrough": "앱에서 자체 코드를 실행하지 않고, 이 연동을 통하는 경우를 빼면 {here} 밖으로 아무것도 보내지 않아요.",
@@ -281,6 +282,8 @@
   "cardConsentTurnBackOn": "다시 켤 수 있어요.",
   "cardConsentTurnsOff": "끄는 항목",
   "cardConsentTurnsOffInProject": "이 런북이 켜져 있는 동안 {project}의 작업에서만요.",
+  "cardConsentUpdateAsks": "{title}의 새 버전이 동의한 내용과 다른 것을 요청해요.",
+  "cardConsentUpdateDropsMaker": "{title}의 새 버전에는 만든 사람({maker})이 더 이상 적혀 있지 않아요.",
   "cardConsentUses": "사용",
   "cardConsentUsesActions": {
     "plural": "count",
@@ -297,6 +300,9 @@
     "other": "커밋 {count}개가 누구의 기여로도 인정되지 않습니다. 작성자 또는 커미터 주소가 어떤 사람과도 연결되어 있지 않습니다"
   },
   "cardCreditsKeepWaiting": "계속 기다리기",
+  "cardCreditsUnknownCrew": "OpenCode는 이 계정에 Use balance가 켜져 있는지 알려 주지 않아요. 켜져 있으면 선원들은 포함된 사용 한도를 모두 쓴 뒤 OpenCode 잔액으로 계속할 수 있어요. 꺼져 있으면 OpenCode가 거부하고 작업은 기다려요.",
+  "cardCreditsUnknownCrewThere": "OpenCode는 이 계정에 Use balance가 켜져 있는지 알려 주지 않아요. 켜져 있으면 선원들이 {where} 하는 작업은 포함된 사용 한도를 모두 쓴 뒤 OpenCode 잔액으로 계속할 수 있어요. 꺼져 있으면 OpenCode가 거부하고 작업은 기다려요.",
+  "cardCreditsUnknownFirstmate": "OpenCode는 이 계정에 Use balance가 켜져 있는지 알려 주지 않아요. 켜져 있으면 일등항해사와 선원들은 포함된 사용 한도를 모두 쓴 뒤 OpenCode 잔액으로 계속할 수 있어요. 꺼져 있으면 OpenCode가 거부하고 메시지는 기다려요. 메시지는 저장돼 있어요.",
   "cardCrewRefusedHeld": "다시 시작할 때까지 이 계정에서는 새 크루 작업이 시작되지 않고, 이미 이 계정에서 진행 중인 크루 작업도 기다립니다. 계정 일시 중지나 제거는 계속 설정에서 합니다.",
   "cardCrewRefusedKeep": "보류 유지",
   "cardCrewRefusedMoved": "일등항해사가 {task}의 보고를 {provider}의 이 계정 거부로 읽고 작업을 다른 제공자로 옮겼습니다. 보고 내용:",

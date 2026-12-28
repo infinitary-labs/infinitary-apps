@@ -4,6 +4,7 @@
   "communityAdded": "Hinzugefügt",
   "communityAddedNoPanels": "Du hast noch keine Panels hinzugefügt.",
   "communityAddedNoRunbooks": "Du hast noch keine Leitfäden hinzugefügt.",
+  "communityAllKinds": "Alle",
   "communityBy": "von {author} · v{version}",
   "communityDoorPanels": "Panels, die andere teilen",
   "communityDoorPanelsLine": "Finde ein Panel, das jemand erstellt hat, und füge es hinzu.",
@@ -24,7 +25,11 @@
   "communityMineSignedOut": "Melde dich in den Einstellungen bei GitHub an, um zu sehen, ob es geteilt ist.",
   "communityMineTakenBack": "Du hast es zurückgenommen. Wer es hinzugefügt hat, behält seine Kopie.",
   "communityMineTakingBack": "Wird zurückgenommen. Eine Karte fragt dich, bevor sich etwas ändert.",
+  "communityNewestPanels": "Neueste Panels",
+  "communityNewestRunbooks": "Neueste Leitfäden",
   "communityNoMatch": "Nichts Geteiltes passt zu „{words}“.",
+  "communityNoMatchPanels": "Keine Panels passen zu „{words}“.",
+  "communityNoMatchRunbooks": "Keine Leitfäden passen zu „{words}“.",
   "communityNoPanels": "Noch wurden keine Panels geteilt.",
   "communityNoRunbooks": "Noch wurden keine Leitfäden geteilt.",
   "communityNotRead": "Noch nicht gelesen.",
@@ -32,6 +37,16 @@
   "communityOutOfReach": "Die Liste ist nicht erreichbar. Zuletzt gelesen: {ago}.",
   "communityOutOfReachNever": "Die Liste ist nicht erreichbar. Prüfe die Internetverbindung und versuche es noch einmal.",
   "communityPanels": "Panels",
+  "communityPanelsBest": {
+    "plural": "count",
+    "one": "{count} Panel, beste Treffer zuerst",
+    "other": "{count} Panels, beste Treffer zuerst"
+  },
+  "communityPanelsNewest": {
+    "plural": "count",
+    "one": "{count} Panel, neueste zuerst",
+    "other": "{count} Panels, neueste zuerst"
+  },
   "communityPanelsPlace": "Geteilte Panels",
   "communityPlaceWords": "suchen, hinzufügen, stöbern, andere",
   "communityReading": "Die Liste wird gelesen …",
@@ -40,10 +55,34 @@
   "communityReportNamed": "{name} melden",
   "communityRepository": "Repository",
   "communityRunbooks": "Leitfäden",
+  "communityRunbooksBest": {
+    "plural": "count",
+    "one": "{count} Leitfaden, beste Treffer zuerst",
+    "other": "{count} Leitfäden, beste Treffer zuerst"
+  },
+  "communityRunbooksNewest": {
+    "plural": "count",
+    "one": "{count} Leitfaden, neueste zuerst",
+    "other": "{count} Leitfäden, neueste zuerst"
+  },
   "communityRunbooksPlace": "Geteilte Leitfäden",
   "communityShareNewVersion": "Neue Version teilen",
   "communityShareNewVersionNamed": "Neue Version von {name} teilen",
-  "communityShowMore": "Mehr anzeigen",
+  "communityShowAllPanels": {
+    "plural": "count",
+    "one": "{count} Panel anzeigen",
+    "other": "Alle {count} Panels anzeigen"
+  },
+  "communityShowAllRunbooks": {
+    "plural": "count",
+    "one": "{count} Leitfaden anzeigen",
+    "other": "Alle {count} Leitfäden anzeigen"
+  },
+  "communityShowMoreCount": {
+    "plural": "count",
+    "one": "{count} weitere anzeigen",
+    "other": "{count} weitere anzeigen"
+  },
   "communityTabFind": "Suchen",
   "communityTabMine": "Von mir",
   "communityTabsUpdateThere": "Aktualisiere Infinitary auf {computer}, um zu sehen, was du hinzugefügt und erstellt hast.",
@@ -53,6 +92,7 @@
   "communityTryAgain": "Erneut versuchen",
   "communityUnreadable": "Diese Version von Infinitary kann die neueste Liste nicht lesen. Aktualisiere Infinitary, um sie zu sehen.",
   "communityUpdateThere": "Aktualisiere Infinitary auf {computer}, um zu sehen, was andere teilen.",
+  "communityWhichKind": "Art",
   "communityWhyGone": "Das wird nicht mehr geteilt.",
   "communityWhyMoved": "Die Liste nennt für diese Version jetzt andere Dateien, daher lässt sie sich nicht hinzufügen.",
   "communityWhyTaken": "Etwas mit diesem Namen ist schon hier. Entferne es zuerst und füge dann dieses hinzu.",

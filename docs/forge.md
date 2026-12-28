@@ -1898,7 +1898,11 @@ Bitbucket's queue is offered only on paid plans, so the stand-in journey holds i
 A queued answer is no merge.
 The kept approval then waits on `host-queue` (`hostQueued`, `src/core/orchestrator/mergeHostState.ts`) and records on itself the version GitHub took and when (`MergeAuthorization.handed`), apart from the wait, which any later stop replaces.
 Activity says "Waiting for the merge queue" in the kept merge's words (`keptHostQueue`); no card goes up, the first mate takes no turn and the crewmate is not woken, because nothing is needed from any of them, and the crewmate's conversation ends at its next idle boundary, until a removal opens a repair conversation or anyone's words open one of the task's own ("A repair of an approved change"; `docs/report-sort.md`, "The idle ladder").
-The app reads the queue again one minute later, then twice as long each time up to five minutes apart (`waits`, `src/core/orchestrator/mergeAuthorization.ts`), and at every crewmate idle boundary and at start, like any kept approval.
+The app reads the queue again one minute later,
+then twice as long each time up to five minutes apart (`waits`,
+`src/core/orchestrator/mergeWaits.ts`),
+and at every crewmate idle boundary and at start,
+like any kept approval.
 Five minutes bounds how long a task stays open after GitHub merged it; a read sends nothing, so it costs one question to GitHub.
 Each read asks GitHub whether the pull request is in its queue (`GitHubForge.inHostQueue`, GraphQL's `isInMergeQueue`, which the REST pull request does not carry) before any gate (`ChangeMerge.handedOver`), since the checks and the branch's rules are the queue's to hold once it took the version.
 Still queued, the approval keeps waiting.
@@ -2126,8 +2130,16 @@ With no batch left open, the second case says nothing can be done yet, since the
 When the change ahead merges with its batch, `clashesEnded` records a clash with the default branch and runs the kept merge again.
 Its crewmate hears to bring it up to date unless its rebuild on that batch still stands.
 When the change ahead leaves the batch and the line without merging, the exclusion is cleared and the kept merge runs again, except while a changed open batch must recheck the rebuild or the exclusion names a recovery.
-Each fetch and the push wait at most `REMOTE_TIMEOUT_MS` on the place the project lives, because every writer of the project's batch waits behind them.
-A call that limit ends fails the pass, so the next one reads again, and a change is never left out for a branch that could not be read in time.
+Each fetch and the push wait at most `REMOTE_TIMEOUT_MS` on the place the project lives, because a writer of the project's batch can wait behind any of them.
+A call that limit ends fails the pass, so the next one reads again, and a change is never left out for a branch that could not be read.
+A fetch that fails any other way,
+such as a dropped connection,
+is no reading of the branch either:
+git ends it as it ends one for a branch that is gone,
+so the combine asks the host to list the branch,
+leaves the change out only when the list does not hold it,
+and otherwise fetches it once more before the pass fails (`fetchedCommit`,
+`src/core/batches/stackReplay.ts`).
 The combined version is pushed with a lease to a branch the app owns, `infinitary-batch/<id>` (`BATCH_BRANCH_PREFIX`), and opened as one pull request with the captain's sign-in.
 A batch of one carries its change's own title and story, so it reads as that change's pull request would.
 So confirming a story on the pushed branch counts it, the words around it included, against the host's limit on a description, as a pull request of the change's own is counted before publishing, and refuses one the limit cannot hold (`ChangePresentations.confirmBranch`).
@@ -2146,8 +2158,19 @@ Each host refuses a rewrite of a pull request that moved since that read, Bitbuc
 Any other story that cannot be written into the description or a comment, such as one whose picture could not be sent or one with no room left beside the others where the app writes no comments, never keeps the batch from opening: the pull request opens or is rewritten without it, Activity names the missing story once for that version of its change (`BATCH_WORDS.noStory`), and each pass writes the description again until every story is in it.
 
 The host's own reading decides what happens next, on each pass of the tick and after each change of the line (`Batches.follow`).
-A project's record has one writer at a time: a pass keeps the record it read through its work where the project lives, so an approval, a withdrawal and a declared fix each take their turn behind the work running, and none is saved over (`Batches.write`, `BatchTurns` in `src/core/batches/turns.ts`).
-A write goes ahead of each pass and each early run or stacked practice waiting, so it waits only for the work running when it was asked and the writes asked before it.
+A project's record has one writer at a time (`Batches.write`, `BatchTurns` in `src/core/batches/turns.ts`).
+A pass keeps the record it read through its work where the project lives, so an approval, a withdrawal and a declared fix each take a turn of their own.
+None of them is saved over.
+A write goes ahead of each pass, early run and Start now that waits, and one that runs offers it the turn whenever it only reads git or the host, however long that read takes (INF-19761).
+So a write waits only for the writes asked before it and for something a pass sent, such as a push, until its answer is on the record.
+A write that runs git itself also waits for the one git command under way.
+`turnOptions` (`src/core/batches/turnOptions.ts`) says of each call whether it is a read (`turnRead`) or an effect others can see (`turnEffect`).
+Git work that fetches into the refs every combine shares is a read of its own kind (`turnGitRead`), since two of those never run at once.
+Where a write changed the record while a pass read, what the pass carried is out of date, so it starts over from the record as it is now, ahead of every pass asked since.
+It takes each answer it already had, by what it asked, so starting over costs no second combine or read, and writes that keep coming cannot keep it from its end; an effect drops those answers.
+A change approved while a new batch combines waits in line for the next one, since taking it in would combine them all again (`joinedSince`); one withdrawn meanwhile leaves the batch before it forms.
+Replacing a batch whose merge the host waited on keeps its turn throughout (`keepTurn` in `replaceWaited`), since the record does not say yet that it goes up again.
+Try again and a send-back keep theirs too, since their own answer is what their combine did.
 A story confirmed for a change the record names nowhere (in line, in the open batch, left out, sent back, told to rebuild or in a declared fix) has nothing there to revise, so it takes no turn and `open_change` answers while a pass runs, unless a write asked earlier for the same task, such as its approval, still waits or runs (`namesChange`, `BatchTurns.writing`).
 That reading is of the saved record, so a turn never saves the line without a change it only leaves waiting: Try again on a paused project's merge names the rest of the line to its combine instead (`holdBack` in `Batches.recombine`), and those changes stay in line, listed as waiting, while it runs.
 A pass asked while another waits joins it, so a project has at most one pass waiting, and that pass moves behind work asked since (`BatchTurns.pass`).
@@ -2157,7 +2180,9 @@ A story's confirmation whose write was dropped leaves the story unconfirmed, so 
 A declaration that the held batch passed with the repair's own fix withdrawn takes one turn, so the pass it asks for never comes between the two.
 A write the app makes for the captain, such as the approval a merge click records, a withdrawal or a control from Settings, is never dropped.
 Start now, Pause and Resume are answered before their turn comes: each is saved first, outside the record a running pass keeps ("Batch controls").
-A pass that takes a minute or longer logs one line with the time each of its phases took (`passPhases`).
+A pass that takes a minute or longer logs one line with the time each of its phases took, all its starts added up and the phases it left for a write named `restarted` (`passPhases`).
+The order rules are checked over every sequence of up to six events in `turns.bounded.test.ts` and `turns.reads.bounded.test.ts`.
+On `Batches` itself, `batches.offers.bounded.test.ts` and `batches.serial.test.ts` check them.
 Checks all passed or skipped, with the host reading the pull request as mergeable, merge it; a reading where no check ran, none at all or only skipped ones, counts as passed only on a host that runs no checks, or in a project recorded as running none a minute after the batch's push ("A project with no checks"); a member's declaration for its own branch never counts for the batch.
 A held batch's early run reads its run's commit by the same rule, from that run's push.
 On GitHub the batch's checks are the runs its pull request and the push of its own branch started, so a project can check a batch by either, telling it by the branch's `infinitary-batch/` prefix (`GitHubChecks.scopeWorkflows`).
@@ -2336,7 +2361,10 @@ A version the app pushed again over a generated commit waits from that push ("A 
 ### A generated commit
 
 Changes combined in one batch can leave a file a generator writes out of step with the sources they changed together, since each change ran its generators from its own base.
-A project's own checks may then add one commit on top of the batch's version that changes only such files, and the app takes it as the batch's version, so the batch's checks run on it rather than fail on the stale file (`Batches.takeGenerated`, `generatedOnTop` in `combine.ts`).
+A project's own checks may then add one commit on top of the batch's version that changes only such files,
+and the app takes it as the batch's version,
+so the batch's checks run on it rather than fail on the stale file (`BatchBranch.takeGenerated`,
+`generatedOnTop` in `combine.ts`).
 A file counts as generated when the `.gitattributes` of the batch's version, never the pushed commit's own, marks it `linguist-generated`; the app reads that through a temporary index, so no file of the project's folder moves.
 When a pass finds the batch branch at a version the record never kept, it takes that version only when it has exactly one parent, the batch's own version, and every file it changes is so marked.
 It writes that commit again with the same files, author and words on the version it holds, pushes it with a lease on the version just read and records it as both `head` and `generated` on the open batch, so the checks the project runs on the app's own push read it.
@@ -2352,7 +2380,9 @@ the migration order's and the review fingerprints' this way (`docs/testing.md`,
 
 ### A clash only in generated files
 
-A project's batch record keeps when one of its batches last took a generated commit (`BatchRecord.regenerated`), set by `Batches.takeGenerated` and by a held batch's early run taking one (`followTrial`, `src/core/batches/trial.ts`).
+A project's batch record keeps when one of its batches last took a generated commit (`BatchRecord.regenerated`),
+set by `BatchBranch.takeGenerated` and by a held batch's early run taking one (`followTrial`,
+`src/core/batches/trial.ts`).
 From then on, a change whose merge with the batch clashes only in files that both the batch's version so far and the change's own version mark `linguist-generated`, and that both still hold as files, goes into the batch rather than being left out (`settledTree`, `src/core/batches/stackReplay.ts`).
 Those files keep the batch's whole copy and every other file is git's merge; the batch's generated commit then writes them again from the combined sources.
 A clashing file marked on one side alone, deleted on either side or not marked at all, and every clash in a project whose batches never took a generated commit, stays a clash as before, since there nothing would write a kept copy again and the batch could merge it stale.
@@ -2929,7 +2959,25 @@ and the member's own crewmate is not told again (`tellLaterRepair`,
 A combine refusal on a held member stops every later automatic combine until Try again or a send-back of that member; a combine refusal on a joined fix likewise stops every later automatic combine, skips early runs (a confirmed new version starts no early run while the refusal stands), and keeps the hold through a green rerun or declared pass until Try again, an approved new version of the fix, a send-back of the fix, or its withdrawal.
 An approval-ended refusal stops every combine, Try again and a green rerun or declared pass included, until the held version itself is re-approved or sent back (an approval of a refused member's new version waits in line for the next batch while the held version stays answerable by send-back).
 Try again under that stop pushes nothing and is refused in words, in Settings and to the first mate alike, naming the changes whose approval ended, the held version and the two answers that let the batch go on (`BATCH_WORDS.retryApprovalEnded`).
-`startTrial` records the same refusal instead of returning in silence (`src/core/batches/trial.ts`); its combine reads what the batch's own combine reads, the merged-base facts of a member built on a task that merged since and whether the host allows a merge commit among them (`batchCombineInput`, `src/core/batches/combineInput.ts`), so it leaves a held member out exactly where that combine would.
+A combine that leaves out both a held change and a fix refuses the held change alone,
+since the fix builds on what the batch holds and may clash only because that change is missing;
+the fix stays unrefused and is tried again once the held change is answered (`refusedOf`,
+`src/core/batches/repairSet.ts`).
+While a refusal stops the combine, or the batch waits for another task's fix after a send-back,
+the answer to a fix's declaration names each refused change with its reason, or that fix,
+and the answers that end it,
+instead of saying the batch combines now (`combineStops`,
+`otherAwaited`,
+`BATCH_DECLARATION_WORDS.fixStopped`);
+every answer promises an early run only where one would stand:
+nothing in the batch's record stops one (`trialBlock`, which `trialStartTarget` reads too) and no other approved fix joins the next combine first (`otherFixesFirst`,
+`BATCH_DECLARATION_WORDS.noEarlyRun`).
+A fix declared again once the batch carries it hears that nothing combines until a rerun passes or a new version of it is approved (`BATCH_DECLARATION_WORDS.fixCarried`).
+`startTrial` records the same refusals instead of returning in silence (`src/core/batches/trial.ts`);
+its combine reads what the batch's own combine reads,
+the merged-base facts of a member built on a task that merged since and whether the host allows a merge commit among them (`batchCombineInput`,
+`src/core/batches/combineInput.ts`),
+so it leaves a held member out exactly where that combine would.
 Once a batch has held, no later combine of it takes a change from the line, a change rebuilt on its version included, whether it fell behind the default branch, a member was reworded, the last look found an approval gone or its branch moved; the line forms the next batch once the held batch merges or ends, as any batch forms ("The batch gap").
 The order of approval and declaration does not matter: a change already approved and waiting in line has its repair-set fix entry updated as it is declared and joins on the pass the declaration starts, and one approved later updates its repair-set fix entry as it goes in line (`Batches.declareFix`, `Batches.enqueue`).
 An approval of the same version again keeps its place.
@@ -2988,7 +3036,11 @@ A send-back that leaves no change and awaits no fix ends the batch: its pull req
 While it waits, each pass still reads the batch's pull request and its comments, so a pull request merged or closed where the project lives is followed as usual, but it combines nothing and merges nothing, even when its checks pass on a rerun or every member has left.
 It reads the checks at whatever its pull request carries, the held version or the commit of an early run the send-back dropped, only so the panel says whether a check still runs (`Batches.checksReading`).
 Try again ends the wait.
-Every combine of an open batch, the one that takes the awaited fix, Try again and a send-back included, reads the batch branch where the project lives first, so a push whose record was lost is combined over instead of refused every time (`Batches.moved`).
+Every combine of an open batch,
+the one that takes the awaited fix,
+Try again and a send-back included,
+reads the batch branch where the project lives first,
+so a push whose record was lost is combined over instead of refused every time (`BatchBranch.moved`).
 When the awaited repair's task closes first, the batch stays held with no repair to wait for, and the feed says so once (`BATCH_WORDS.fixClosed`): another repair's approved fix, or Try again, ends the hold.
 For a flake, the repair runs the failed checks again where the project lives, and checks that run again end the hold by the host's own reading; the flaky test still gets an owner.
 A declared fix's checks run with the batch before it is approved (the captain's plan for a held batch's fix).
@@ -3041,7 +3093,7 @@ It starts only while the batch is held for its checks at its version,
 with no rerun declared passed and nothing queued or unconfirmed,
 the fix declared and its task open,
 the awaited fix after a send-back,
-no other approved declared fix joining the next combine (`otherFixWaits`,
+no other approved declared fix joining the next combine (`otherFixesFirst`,
 the rule that also ends a run;
 while the batch waits for one fix after a send-back,
 other approved fixes wait in line for it and leave its run be),
@@ -3055,6 +3107,7 @@ and `check_change` answers a declaration whose story is already confirmed with t
 `BATCH_DECLARATION_WORDS.fixConfirmed`).
 When its combine leaves nothing out yet cannot be the run,
 because the fix does not build on the newest held version or a held member would wait for the change it was built on,
+or when the held version already carries an earlier version of the fix,
 nothing is pushed and no refusal is recorded,
 so the fix's approval still combines it with the held changes;
 its task gets one line saying why (`BATCH_WORDS.trialNotStartedTask`),
@@ -3135,7 +3188,22 @@ and `src/shared/batches.test.ts` holds the two equal):
 - no one, while no repair is recorded or the recorded one closed;
 - stalled, drawn as no one, while a repair is recorded and open but nothing moves the batch.
 
-Something moves a held batch while its repair's crewmate is working or starting, or its task waits on something that ends by itself (a watched run or checks, background work, another task, a scheduled continuation or an allowance reset; never the captain's decision or Start), while a review or repair assessment of the repair's task is at work (running or starting), waits on something that ends by itself as above, or has a card up (an idle review kept for proof moves nothing), while a check still runs at the version the app reads (its own, or its declared fix's early run's commit), or while a declared fix joins it at the next pass (`awaitedJoins`), which it never does while a held member's approval-ended refusal stops every combine (`fixJoinsNext`, `src/core/batches/repairSet.ts`).
+Something moves a held batch while its repair's crewmate is working or starting,
+or its task waits on something that ends by itself (a watched run or checks,
+background work,
+another task,
+a scheduled continuation or an allowance reset;
+never the captain's decision or Start),
+while a review or repair assessment of the repair's task is at work (running or starting),
+waits on something that ends by itself as above,
+or has a card up (an idle review kept for proof moves nothing),
+while a check still runs at the version the app reads (its own,
+or its declared fix's early run's commit),
+or while a declared fix joins it at the next pass (`awaitedJoins`),
+which it never does while a refusal stops the combine,
+a held member's or a fix's (`fixJoinsNext`,
+`combineStops`,
+`src/core/batches/repairSet.ts`).
 Checks the app has not read yet, as after a restart, are unknown and count as running, so nothing reads stalled before the app knows.
 Each pass reads a held batch's checks even while it waits for a fix after a send-back or holds an early run whose fix's task closed, so that unknown ends at the first pass and a check counts as running only while it does.
 A rerun declaration that misses a check the hold names now is no pass: the batch reads as the rest of its facts say, so a stopped repair reads stalled.
@@ -3456,9 +3524,15 @@ and answered at once (`BatchControls`,
 `src/core/batches/controls.ts`).
 A running pass saves the batch record it read when it started, so an ask kept there would be lost.
 The turns at the project's record carry the asks out oldest first,
-before the pass forms anything and again before it reads whether the gap passed,
-and an ask leaves the row only once what it asked for is on the record;
+before the pass forms anything and again before it reads whether the gap passed.
+A Pause or Resume also takes a write's turn of its own,
+so it counts while a pass reads or combines,
+and a Start now a job's,
+which offers its turn while it combines as a pass does.
+An ask leaves the row only once what it asked for is on the record;
 an app that closed in between carries it out at its next start.
+A Start now leaves it as its batch opens (`BatchControls.opened`),
+so a Stop pressed while that turn still follows the batch stands.
 The repair filed for a held batch waits in the same column and leaves it the same way ("A held batch"),
 and neither kind drops the other.
 At most a Start now and one Pause or Resume wait: a later one replaces a Pause or Resume still waiting ahead of it, and a second Start now joins the first (`asked`, `src/core/batches/asks.ts`).
@@ -3482,6 +3556,7 @@ Evidence:
 `batches.presses.test.ts` (a press during a running pass,
 a restart and a failed start),
 the bounded check `batches.presses.bounded.test.ts` (every short sequence of presses,
+Stop included,
 slow passes,
 restarts and cut pushes),
 the seeded property test `batches.controls.property.test.ts` (no batch forms while paused,

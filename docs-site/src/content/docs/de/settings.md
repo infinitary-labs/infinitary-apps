@@ -183,7 +183,8 @@ Siehe [Leitfäden](/de/runbooks/).
 Community hat vier Tabs und öffnet sich auf dem zuletzt genutzten, bis du das Fenster schließt.
 
 - **Suchen** listet die Leitfäden und Panels auf, die andere teilen.
-  Gib etwas in **Leitfaden oder Panel suchen** ein, um beide Listen zu durchsuchen.
+  Es öffnet sich mit den neuesten von beiden, und **Alle … anzeigen** öffnet die ganze Liste der Leitfäden oder der Panels.
+  Gib etwas in **Leitfaden oder Panel suchen** ein, um beide Listen zu durchsuchen, beste Treffer zuerst.
   Drück auf einen Eintrag, um die Dateien eines Leitfadens zu lesen oder zu sehen, was ein Panel liest, mit Lizenz, Repository und **Melden**.
   **Hinzufügen** öffnet dieselbe Karte wie eine Bitte an deinen ersten Offizier, und nichts wird hinzugefügt, bevor du dort **Hinzufügen** drückst.
 - **Hinzugefügt** listet jeden Leitfaden und jedes Panel auf, die du von anderswo hinzugefügt hast, mit **Entfernen** und mit **Aktualisieren**, sobald eine neuere Version gelistet ist.

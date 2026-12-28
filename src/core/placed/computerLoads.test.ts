@@ -426,8 +426,9 @@ describe("a computer's line ranked by the home's priorities", () => {
       work.line.forTask(taskId).claim({ pid, demand: { cpu, memoryBytes: gib } });
     const order = () =>
       work.line.snapshot().runs.map((run) => [run.taskId, run.state, run.ahead, run.priority]);
-    const restart = () => {
+    const restart = async () => {
       work.line.dispose();
+      await work.line.written();
       work = start();
     };
     return {
@@ -523,7 +524,7 @@ describe("a computer's line ranked by the home's priorities", () => {
     ];
     expect(f.order()).toEqual(rebuildFirst);
 
-    f.restart();
+    await f.restart();
     await f.home.refresh("mini");
     expect(f.order()).toEqual(rebuildFirst);
 
@@ -574,7 +575,7 @@ describe("a computer's line ranked by the home's priorities", () => {
     ]);
 
     // The computer restarts; until the home's next order every run there reads as normal.
-    f.restart();
+    await f.restart();
     await f.home.refresh("mini");
     // V, urgent too, would fit beside A, but U's window ended with the restart: V waits behind it.
     expect(await f.claim("V", 4603, 1.5)).toMatchObject({
@@ -612,7 +613,7 @@ describe("a computer's line ranked by the home's priorities", () => {
 
     // The computer restarts. A ends before the home's order arrives, so N1, first before
     // the restart, starts, and N2 becomes first in line with a window of its own.
-    f.restart();
+    await f.restart();
     f.end(4302);
     expect(f.order()).toEqual([
       ["N1", "running", 0, undefined],

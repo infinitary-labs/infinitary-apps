@@ -121,9 +121,10 @@ export function splitAppCommands<T extends { name: string }>(
  * Bridged tools served only as commands: a session on tools holds them in its
  * shell alone, never as typed tools (`sql`, docs/ui-plugins.md, "Agents'
  * queries"), following the standing aim of one set of app commands rather than
- * a second typed path.
+ * a second typed path, and `guide`, whose rules the prompt leaves out so that no
+ * request carries them (`crewGuides.ts`).
  */
-export const COMMAND_ONLY_TOOLS: ReadonlySet<string> = new Set(["sql"]);
+export const COMMAND_ONLY_TOOLS: ReadonlySet<string> = new Set(["sql", "guide"]);
 
 /** The tools a session served its tools as tools holds: all but the command-only ones. */
 export function servedAsTools<T extends { name: string }>(tools: readonly T[]): T[] {
@@ -196,7 +197,7 @@ export function appCommandLines(
     const entries: readonly AppToolVerbDef[] = def.verbs;
     const verbs = entries.flatMap((entry) => {
       const tool = byName.get(entry.tool);
-      return tool ? [{ entry, tool }] : [];
+      return tool && !entry.namedInPrompt ? [{ entry, tool }] : [];
     });
     if (verbs.length === 0) return [];
     const description = appCommandDescription(

@@ -31,11 +31,15 @@ const panelDomId = (tab: string) => `community-panel-${tab}`;
 export function CommunityTab() {
   const community = useCommunity();
   const shown = useCommunityTab();
-  const { readMine } = community;
-  // What the person made may have changed since this page opened, with nothing telling the window.
+  const {
+    readMine,
+    find: { look },
+  } = community;
+  // What the person made or added may have changed since this page opened, with nothing telling the window.
   useEffect(() => {
+    if (shown === "find") void look();
     if (shown === "mine") void readMine();
-  }, [shown, readMine]);
+  }, [shown, look, readMine]);
   const tabs = [
     { id: "find", label: m.communityTabFind() },
     { id: "added", label: m.settingsAddedPanels() },

@@ -162,8 +162,9 @@ The published privacy policy should say this in the person's words (a gap those 
 
 The public list of shared panels and runbooks is one static file GitHub serves from this project's `registry` branch (`docs/public-ci.md`, "The registry").
 The first mate's computer asks for it once a day, and when a person opens it in Settings, Community, looks at an item there or adds from it (`docs/personal-panels.md`, "Adding a listed one").
-The request is a plain GET, the same from every install: no account, no sign-in, no identifier, no count and nothing of the search, whose words are matched on this computer.
-Its one header of the app's own is `User-Agent: infinitary`.
+The request is a plain GET: no account, no sign-in, no identifier, no count and nothing of the search, whose words are matched on this computer.
+Its headers of the app's own are `User-Agent: infinitary` and, once a list was read, `If-None-Match` with the version GitHub gave that list, so an unchanged list is not sent again.
+That version is of the file, the same for every install that read it.
 GitHub sees the address it comes from; nothing reaches a service of ours, and no switch covers it.
 `src/core/plugins/listingIndex.test.ts` holds the request to that.
 

@@ -15,17 +15,19 @@ sessionHostHooks();
 
 function channel() {
   const granted: string[][] = [];
+  const tools: (readonly BoundTool[])[] = [];
   const homes: (((command: string) => Promise<Record<string, unknown>>) | undefined)[] = [];
   const commands: NonNullable<SessionHostOptions["commands"]> = {
     grant: () => ({ shell: { env: {}, path: [] } }),
-    grantAppTools: (_task, tools, appHome) => {
-      granted.push(tools.map((tool) => tool.name));
+    grantAppTools: (_task, bound, appHome) => {
+      granted.push(bound.map((tool) => tool.name));
+      tools.push(bound);
       homes.push(appHome);
       return { env: { INFINITARY_AXI_KEY: "/channel/key" }, path: ["/app/axi-bin"] };
     },
     close: () => {},
   };
-  return { commands, granted, homes };
+  return { commands, granted, homes, tools };
 }
 
 describe("a conversation on a computer that runs work", () => {
@@ -65,6 +67,26 @@ describe("a conversation on a computer that runs work", () => {
     const served = at.opened[0]?.tools?.map((tool) => tool.name) ?? [];
     expect(served).not.toContain("sql");
     expect(granted[0]).toContain("sql");
+  });
+
+  // Intent: INF-16001's approved plan, answer `rules`: a builder opens the moved rules on every
+  // computer, so one that runs work answers a guide itself, with the task's folders there.
+  it("answers a guide itself, in its shell alone, with the task's folders there", async () => {
+    const { commands, granted, tools } = channel();
+    const at = await placed({ commands, homeChanges: CONTRACT_CHANGES.names });
+    at.spec.tools = [...at.spec.tools, "guide"];
+    await at.open();
+    const served = at.opened[0]?.tools?.map((tool) => tool.name) ?? [];
+    expect(served).not.toContain("guide");
+    expect(granted[0]).toContain("guide");
+    const asked = at.home.asked.length;
+    const guide = tools[0]?.find((tool) => tool.name === "guide");
+    const answer = await guide?.run({ name: "evidence" }, new AbortController().signal);
+    expect(answer?.text).toContain("A week after your task closes, the app removes this folder");
+    const evidence = answer?.text.match(/Your evidence folder is (.+) \(create if missing\)/)?.[1];
+    expect(evidence?.startsWith(`${at.dataDir}/`), evidence).toBe(true);
+    expect(evidence?.endsWith("/evidence"), evidence).toBe(true);
+    expect(at.home.asked).toHaveLength(asked);
   });
 
   // Intent: INF-15680's goal: under a Claude Code policy whose sandbox lets no command out, a

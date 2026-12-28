@@ -17,6 +17,7 @@ import { configureGitRoute } from "../../src/core/hostEnv";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
 import type { QuotaHttp } from "../../src/core/quota/http";
+import { OPENCODE_GO_USAGE_URL } from "../../src/core/quota/providers/opencodeGo";
 import { DEVICE_FORGE_WORDS } from "../../src/renderer/src/settings/deviceForgeWords";
 import type { ACTIONS } from "../../src/shared/actions";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "../../src/shared/claudeClient";
@@ -67,6 +68,7 @@ import {
   openModelsBoard,
   setLevelInPanel,
 } from "./modelsBoard";
+import * as openCodeGoThere from "./openCodeGoThere";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
 import { latestServedTurn, served } from "./providerRequest";
@@ -220,6 +222,7 @@ const allowance: QuotaHttp = async (url, init) => {
           },
         }
       : { status: 401 };
+  if (url === OPENCODE_GO_USAGE_URL) return openCodeGoThere.monthSpent();
   return { status: 404 };
 };
 
@@ -406,6 +409,8 @@ async function homeAndComputer(
     prepare?: (dataDir: string) => void;
     /** What Claude's client there lists, read in each account's folder; none otherwise. */
     claudeList?: { read: (configDir: string) => Promise<ClaudeModelRow[]>; version: string };
+    /** The contract changes that computer says it takes, as an older version lists fewer; every one otherwise. */
+    changes?: readonly string[];
   } = {},
 ) {
   process.env.PI_OFFLINE = "1";
@@ -443,6 +448,7 @@ async function homeAndComputer(
     log: () => {},
     // Every git it starts reaches GitHub through its own endpoint, with its own sign-in.
     gitHelper: HELPER,
+    ...(options.changes ? { changes: options.changes } : {}),
     ...(options.sameVersion
       ? {
           appVersion: JSON.parse(readFileSync(join(builtAppDir(), "package.json"), "utf8")).version,
@@ -834,6 +840,29 @@ test("a computer's own Claude account keeps going on credits, turned on by keys 
   await expect(item).toHaveAttribute("aria-checked", "true");
   await expect(item).toBeFocused();
   await page.keyboard.press("Escape");
+});
+
+// The approved plan for OpenCode Go's credits: the switch works on every
+// computer, and "older work computers show the item dim", saying to update them.
+test("a computer's own OpenCode Go account keeps going on credits, turned on by keys from its row here", async () => {
+  const { page, deviceId } = await homeAndComputer({ prepare: openCodeGoThere.seedAccount });
+  await openIntelligence(page, deviceId);
+  const { row, item } = await openCodeGoThere.openKeepGoing(page);
+  await expect(item).toHaveAttribute("aria-checked", "false");
+  await focusOn(item);
+  await pressKey(item, "Enter");
+  await expect(item).toHaveAttribute("aria-checked", "true");
+  await expect(row).toContainText(m.settingsSubscriptionsCreditsOpenCodeUnknown());
+  await expect(row).toContainText(m.settingsSubscriptionsCreditsKeepsGoing());
+});
+
+test("an older computer's OpenCode Go account shows Keep going on credits dim, saying to update it", async () => {
+  const older = { prepare: openCodeGoThere.seedAccount, changes: openCodeGoThere.olderChanges };
+  const { page, deviceId } = await homeAndComputer(older);
+  await openIntelligence(page, deviceId);
+  const { item } = await openCodeGoThere.openKeepGoing(page);
+  await expect(item).toHaveAttribute("aria-disabled", "true");
+  await expect(item).toContainText(m.settingsDevicesSignInsKeepGoingUpdate());
 });
 
 // The check-other-computers part of the approved plan for checking new

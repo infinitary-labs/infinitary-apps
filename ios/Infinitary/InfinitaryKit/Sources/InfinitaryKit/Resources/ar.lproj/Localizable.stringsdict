@@ -2067,6 +2067,174 @@
       <string>الإعدادات · %1$ld قيمة</string>
     </dict>
   </dict>
+  <key>communityPanelsBest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>اللوحات: %1$ld، الأكثر تطابقًا أولًا</string>
+      <key>one</key>
+      <string>اللوحات: %1$ld، الأكثر تطابقًا أولًا</string>
+      <key>two</key>
+      <string>اللوحات: %1$ld، الأكثر تطابقًا أولًا</string>
+      <key>few</key>
+      <string>اللوحات: %1$ld، الأكثر تطابقًا أولًا</string>
+      <key>many</key>
+      <string>اللوحات: %1$ld، الأكثر تطابقًا أولًا</string>
+      <key>other</key>
+      <string>اللوحات: %1$ld، الأكثر تطابقًا أولًا</string>
+    </dict>
+  </dict>
+  <key>communityPanelsNewest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>اللوحات: %1$ld، الأحدث أولًا</string>
+      <key>one</key>
+      <string>اللوحات: %1$ld، الأحدث أولًا</string>
+      <key>two</key>
+      <string>اللوحات: %1$ld، الأحدث أولًا</string>
+      <key>few</key>
+      <string>اللوحات: %1$ld، الأحدث أولًا</string>
+      <key>many</key>
+      <string>اللوحات: %1$ld، الأحدث أولًا</string>
+      <key>other</key>
+      <string>اللوحات: %1$ld، الأحدث أولًا</string>
+    </dict>
+  </dict>
+  <key>communityRunbooksBest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أدلة التشغيل: %1$ld، الأكثر تطابقًا أولًا</string>
+      <key>one</key>
+      <string>أدلة التشغيل: %1$ld، الأكثر تطابقًا أولًا</string>
+      <key>two</key>
+      <string>أدلة التشغيل: %1$ld، الأكثر تطابقًا أولًا</string>
+      <key>few</key>
+      <string>أدلة التشغيل: %1$ld، الأكثر تطابقًا أولًا</string>
+      <key>many</key>
+      <string>أدلة التشغيل: %1$ld، الأكثر تطابقًا أولًا</string>
+      <key>other</key>
+      <string>أدلة التشغيل: %1$ld، الأكثر تطابقًا أولًا</string>
+    </dict>
+  </dict>
+  <key>communityRunbooksNewest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>أدلة التشغيل: %1$ld، الأحدث أولًا</string>
+      <key>one</key>
+      <string>أدلة التشغيل: %1$ld، الأحدث أولًا</string>
+      <key>two</key>
+      <string>أدلة التشغيل: %1$ld، الأحدث أولًا</string>
+      <key>few</key>
+      <string>أدلة التشغيل: %1$ld، الأحدث أولًا</string>
+      <key>many</key>
+      <string>أدلة التشغيل: %1$ld، الأحدث أولًا</string>
+      <key>other</key>
+      <string>أدلة التشغيل: %1$ld، الأحدث أولًا</string>
+    </dict>
+  </dict>
+  <key>communityShowAllPanels</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>عرض %1$ld لوحة</string>
+      <key>one</key>
+      <string>عرض %1$ld لوحة</string>
+      <key>two</key>
+      <string>عرض اللوحتين (%1$ld)</string>
+      <key>few</key>
+      <string>عرض كل اللوحات (%1$ld)</string>
+      <key>many</key>
+      <string>عرض كل اللوحات (%1$ld)</string>
+      <key>other</key>
+      <string>عرض كل اللوحات (%1$ld)</string>
+    </dict>
+  </dict>
+  <key>communityShowAllRunbooks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>عرض %1$ld دليل تشغيل</string>
+      <key>one</key>
+      <string>عرض %1$ld دليل تشغيل</string>
+      <key>two</key>
+      <string>عرض دليلَي التشغيل (%1$ld)</string>
+      <key>few</key>
+      <string>عرض كل أدلة التشغيل (%1$ld)</string>
+      <key>many</key>
+      <string>عرض كل أدلة التشغيل (%1$ld)</string>
+      <key>other</key>
+      <string>عرض كل أدلة التشغيل (%1$ld)</string>
+    </dict>
+  </dict>
+  <key>communityShowMoreCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>عرض %1$ld أخرى</string>
+      <key>one</key>
+      <string>عرض %1$ld أخرى</string>
+      <key>two</key>
+      <string>عرض %1$ld أخرى</string>
+      <key>few</key>
+      <string>عرض %1$ld أخرى</string>
+      <key>many</key>
+      <string>عرض %1$ld أخرى</string>
+      <key>other</key>
+      <string>عرض %1$ld أخرى</string>
+    </dict>
+  </dict>
   <key>composerLines</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

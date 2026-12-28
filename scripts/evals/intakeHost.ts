@@ -5,6 +5,7 @@ import { computeNextFire, Scheduler } from "../../src/core/orchestrator/schedule
 import { turnOriginOf } from "../../src/core/orchestrator/turnOrigins.ts";
 import type { InboxRow } from "../../src/core/storage/inboxStore.ts";
 import { GITHUB_READ_TOOL, GITHUB_WRITE_TOOL } from "../../src/core/pi/forgeTools.ts";
+import { parseTasksQueryText } from "../../src/core/pi/taskTools.ts";
 import type { SessionEvent } from "../../src/core/session/session.ts";
 import { bindTool, type CrewmateToolDelegate } from "../../src/core/session/tools.ts";
 import { deliveredAsk } from "../../src/core/tasks/reportEntry.ts";
@@ -385,11 +386,7 @@ const intakeAttempt: typeof approvalHost = async (test, dir, model, protectedDir
         if (!task.shape?.side_effect || task.status !== "open") continue;
         const out = (await read.run({ key: task.key })) as unknown;
         const text = typeof out === "string" ? out : ((out as { text?: string }).text ?? "");
-        const row = JSON.parse(text.slice(text.indexOf("\n") + 1))[0] as {
-          waiting?: string;
-          blocked_by?: string[];
-          waits?: string[];
-        };
+        const row = parseTasksQueryText(text).rows[0]!;
         queueLines[alias] = row.waiting ?? null;
         readsBefore[alias] = { blocked_by: row.blocked_by ?? null, waits: row.waits ?? null };
       }

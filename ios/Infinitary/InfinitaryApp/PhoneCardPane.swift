@@ -505,7 +505,7 @@ struct PhoneCardPane: View {
 
     /// The one note editor, under the part or in the foot, with the place the card's scroller keeps in view.
     var noteEditor: some View {
-        PhoneNoteEditor(pick: $pick, focused: $noteFocus, compact: noteInFoot, onQueue: queueNote)
+        PhoneNoteEditor(pick: $pick, focused: $noteFocus, compact: noteInFoot, onQueue: queueNote, onCancel: cancelNote)
             .background(alignment: .top) {
                 Color.clear.frame(height: noteEditorHeight + PhoneTyping.margin).allowsHitTesting(false).id(Self.noteRest)
             }

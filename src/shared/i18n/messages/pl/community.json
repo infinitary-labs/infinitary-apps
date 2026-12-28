@@ -4,6 +4,7 @@
   "communityAdded": "Dodano",
   "communityAddedNoPanels": "Nie masz jeszcze dodanych paneli.",
   "communityAddedNoRunbooks": "Nie masz jeszcze dodanych procedur.",
+  "communityAllKinds": "Wszystko",
   "communityBy": "od {author} · v{version}",
   "communityDoorPanels": "Panele udostępniane przez innych",
   "communityDoorPanelsLine": "Znajdź panel, który ktoś przygotował, i dodaj go.",
@@ -24,7 +25,11 @@
   "communityMineSignedOut": "Zaloguj się do GitHuba w Ustawieniach, aby zobaczyć, czy jest udostępnione.",
   "communityMineTakenBack": "Wycofano na twoje polecenie. Kto to dodał, zachowuje swoją kopię.",
   "communityMineTakingBack": "Trwa wycofywanie. Zanim cokolwiek się zmieni, zapyta cię karta.",
+  "communityNewestPanels": "Najnowsze panele",
+  "communityNewestRunbooks": "Najnowsze procedury",
   "communityNoMatch": "Nic z udostępnionych nie pasuje do „{words}”.",
+  "communityNoMatchPanels": "Żaden panel nie pasuje do „{words}”.",
+  "communityNoMatchRunbooks": "Żadna procedura nie pasuje do „{words}”.",
   "communityNoPanels": "Nie udostępniono jeszcze żadnych paneli.",
   "communityNoRunbooks": "Nie udostępniono jeszcze żadnych procedur.",
   "communityNotRead": "Jeszcze nie odczytano.",
@@ -32,6 +37,20 @@
   "communityOutOfReach": "Nie można połączyć się z listą. Ostatni odczyt: {ago}.",
   "communityOutOfReachNever": "Nie można połączyć się z listą. Sprawdź połączenie z internetem i spróbuj ponownie.",
   "communityPanels": "Panele",
+  "communityPanelsBest": {
+    "plural": "count",
+    "one": "{count} panel, od najlepiej pasujących",
+    "few": "{count} panele, od najlepiej pasujących",
+    "many": "{count} paneli, od najlepiej pasujących",
+    "other": "{count} panelu, od najlepiej pasujących"
+  },
+  "communityPanelsNewest": {
+    "plural": "count",
+    "one": "{count} panel, od najnowszych",
+    "few": "{count} panele, od najnowszych",
+    "many": "{count} paneli, od najnowszych",
+    "other": "{count} panelu, od najnowszych"
+  },
   "communityPanelsPlace": "Udostępnione panele",
   "communityPlaceWords": "znajdź, dodaj, przeglądaj, inni",
   "communityReading": "Odczytywanie listy…",
@@ -40,10 +59,44 @@
   "communityReportNamed": "Zgłoś {name}",
   "communityRepository": "Repozytorium",
   "communityRunbooks": "Procedury",
+  "communityRunbooksBest": {
+    "plural": "count",
+    "one": "{count} procedura, od najlepiej pasujących",
+    "few": "{count} procedury, od najlepiej pasujących",
+    "many": "{count} procedur, od najlepiej pasujących",
+    "other": "{count} procedury, od najlepiej pasujących"
+  },
+  "communityRunbooksNewest": {
+    "plural": "count",
+    "one": "{count} procedura, od najnowszych",
+    "few": "{count} procedury, od najnowszych",
+    "many": "{count} procedur, od najnowszych",
+    "other": "{count} procedury, od najnowszych"
+  },
   "communityRunbooksPlace": "Udostępnione procedury",
   "communityShareNewVersion": "Udostępnij nową wersję",
   "communityShareNewVersionNamed": "Udostępnij nową wersję: {name}",
-  "communityShowMore": "Pokaż więcej",
+  "communityShowAllPanels": {
+    "plural": "count",
+    "one": "Pokaż {count} panel",
+    "few": "Pokaż wszystkie {count} panele",
+    "many": "Pokaż wszystkie {count} paneli",
+    "other": "Pokaż wszystkie {count} panelu"
+  },
+  "communityShowAllRunbooks": {
+    "plural": "count",
+    "one": "Pokaż {count} procedurę",
+    "few": "Pokaż wszystkie {count} procedury",
+    "many": "Pokaż wszystkie {count} procedur",
+    "other": "Pokaż wszystkie {count} procedury"
+  },
+  "communityShowMoreCount": {
+    "plural": "count",
+    "one": "Pokaż jeszcze {count}",
+    "few": "Pokaż jeszcze {count}",
+    "many": "Pokaż jeszcze {count}",
+    "other": "Pokaż jeszcze {count}"
+  },
   "communityTabFind": "Znajdź",
   "communityTabMine": "Moje",
   "communityTabsUpdateThere": "Zaktualizuj Infinitary na komputerze {computer}, aby zobaczyć, co masz dodane i utworzone.",
@@ -53,6 +106,7 @@
   "communityTryAgain": "Spróbuj ponownie",
   "communityUnreadable": "Ta wersja Infinitary nie może odczytać najnowszej listy. Zaktualizuj Infinitary, aby ją zobaczyć.",
   "communityUpdateThere": "Zaktualizuj Infinitary na komputerze {computer}, aby zobaczyć, co udostępniają inni.",
+  "communityWhichKind": "Rodzaj",
   "communityWhyGone": "Nie jest już udostępniane.",
   "communityWhyMoved": "Lista wskazuje teraz inne pliki dla tej wersji, więc nie można jej dodać.",
   "communityWhyTaken": "Coś o tej nazwie już tu jest. Najpierw to usuń, a potem dodaj tę pozycję.",

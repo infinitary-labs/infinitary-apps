@@ -93,12 +93,15 @@ export function answersPastBound(): { name: string; values: string[]; changed: b
  * backend's does, and the case ends the turn the way that backend would.
  */
 export type FakeCrewmate = FakeSession & {
+  /** What each prompt said, without the lines naming the task's folders, which `servedPrompts` keeps. */
   promptCalls: string[];
+  /** Each prompt whole, as the session was handed it. */
+  servedPrompts: string[];
   promptImageCalls: (Parameters<ModelSession["prompt"]>[1] | undefined)[];
   /** The order each prompt was handed with, which a read the case plays names. */
   promptOrders: (string | undefined)[];
   finishPrompt: () => void;
-  failPrompt: (message: string) => void;
+  failPrompt: (message: string | Error) => void;
   steer: Mock<ModelSession["steer"]>;
   dispose: Mock<ModelSession["dispose"]>;
 };
@@ -125,6 +128,13 @@ export function fakeQueuedSteerCrewmate(): FakeCrewmate {
   };
 }
 
+/**
+ * The lines a turn names its task's folders in (`crewmateFoldersNote`): every conversation's first
+ * turn carries them, and each later one until a turn is read, which a case seldom plays.
+ */
+export const FOLDER_LINES =
+  /\n\nYour evidence folder is .+\nYour temporary folder is .+\nYour card body folder is .+/;
+
 export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
   const session = fakeSession({
     sessionId: "s1",
@@ -135,15 +145,18 @@ export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
     ...options,
   });
   const promptCalls: string[] = [];
+  const servedPrompts: string[] = [];
   const promptImageCalls: (Parameters<ModelSession["prompt"]>[1] | undefined)[] = [];
   const promptOrders: (string | undefined)[] = [];
   const { prompt, steer, dispose } = session;
   return Object.assign(session, {
     promptCalls,
+    servedPrompts,
     promptImageCalls,
     promptOrders,
     prompt: (text: string, images?: Parameters<ModelSession["prompt"]>[1], order?: string) => {
-      promptCalls.push(text);
+      servedPrompts.push(text);
+      promptCalls.push(text.replace(FOLDER_LINES, ""));
       promptImageCalls.push(images);
       promptOrders.push(order);
       return prompt(text, images);
@@ -152,10 +165,32 @@ export function fakeCrewmate(options: FakeSessionOptions = {}): FakeCrewmate {
       session.aborts.push(failure);
     },
     finishPrompt: () => session.settle(),
-    failPrompt: (message: string) => session.rejectPrompt(message),
+    failPrompt: (message: string | Error) => session.rejectPrompt(message),
     steer: vi.fn(steer),
     dispose: vi.fn(dispose),
   });
+}
+
+/**
+ * An `open` that gives each recorded conversation back as itself, as Pi does while its file is
+ * there: a session of its own under the file it was asked for. A session that names another file
+ * reads as a conversation that could not be reopened, and its next turn says so. `prompts` is
+ * what every session it opened was handed, session by session in the order they opened.
+ */
+export function reopensRecorded(): {
+  open: (spec: SessionSpec) => Promise<ModelSession>;
+  prompts: () => string[];
+} {
+  const opened: FakeCrewmate[] = [];
+  return {
+    open: async (spec) => {
+      const resume = spec.shape.turns === "rolling" ? spec.shape.record.resume : undefined;
+      const crewmate = fakeCrewmate(resume ? { resume } : {});
+      opened.push(crewmate);
+      return crewmate;
+    },
+    prompts: () => opened.flatMap((crewmate) => crewmate.promptCalls),
+  };
 }
 
 /**
@@ -223,7 +258,7 @@ function crewJobEnds(
 
 /** The session reads the prompt it was last handed, naming its order, as Pi does once its conversation holds it. */
 export function readPrompt(crewmate: FakeCrewmate): void {
-  const text = crewmate.promptCalls.at(-1) ?? "";
+  const text = crewmate.servedPrompts.at(-1) ?? "";
   const order = crewmate.promptOrders.at(-1);
   crewmate.emit({
     type: "input_read",

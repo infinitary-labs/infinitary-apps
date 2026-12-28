@@ -428,6 +428,7 @@
   "recordNoteCrewDependenciesFailed": "プロジェクトの依存関係をインストールできませんでした - {error}。乗組員が自分でインストールできます",
   "recordNoteCrewDependenciesFetched": "依存関係をインストールしました。共有の pnpm ストアにないパッケージがあったため、取得しました（{seconds}）",
   "recordNoteCrewDependenciesInstalled": "プロジェクトの依存関係をインストールしました（{seconds}）",
+  "recordNoteCrewDependenciesLeadOut": "プロジェクトの依存関係はインストールしませんでした。node_modules がこの作業コピーの外にあるフォルダへのリンクになっていて、インストールするとそのフォルダが変更されるためです",
   "recordNoteCrewEarlierConversationUnopenable": "以前の会話をもう一度開けなかったため、新しい会話を始めます",
   "recordNoteCrewGuidanceDropped": "一等航海士が、乗組員に届く前のメッセージを破棄しました：{messages}",
   "recordNoteCrewGuidanceNeverDelivered": "メッセージは届きませんでした（{why}）：{guidance}",

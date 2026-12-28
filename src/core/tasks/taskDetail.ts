@@ -168,7 +168,7 @@ export function* taskDetailParts(
     ? yield* options.cards.observationsForTask(id)
     : undefined;
   yield;
-  const time = options.time?.(record, timeline, evidence);
+  const clocks = options.time?.(record, timeline, evidence);
   yield;
   const hold = holdOf(record);
   const cards = options.cards.forTask
@@ -307,7 +307,7 @@ export function* taskDetailParts(
     cards,
     events,
     ...(history ? { timeline: history } : {}),
-    ...(time ? { time } : {}),
+    ...clocks,
     activityLog,
     said,
     plan: planOf(timeline),

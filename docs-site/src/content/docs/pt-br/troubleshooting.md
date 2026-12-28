@@ -40,7 +40,7 @@ Para continuar antes:
 - Peça ao seu imediato para passar o trabalho para outro modelo, ou [troque você mesmo o modelo da tarefa](/pt-br/tasks-and-crewmates/#switch-a-tasks-model).
 
 Ajustes → **Inteligência** mostra quanto resta da franquia de cada plano, e quando ela renova.
-Para o Claude e o Codex, **Continuar com créditos** deixa uma conta seguir usando créditos configurados com seu provedor.
+Para o Claude, o Codex e o OpenCode Go, **Continuar com créditos** deixa uma conta seguir usando créditos configurados com seu provedor.
 
 ## Seu imediato não está respondendo {#your-first-mate-is-not-answering}
 
@@ -145,6 +145,8 @@ Isso acontece quando um programa que um tripulante executa alcança arquivos que
 O trabalho do Infinitary raramente precisa de dados de outros apps, então **Não Permitir** costuma ser suficiente para essa pergunta.
 
 O programa espera até que alguém naquele Mac responda.
+Se ninguém estiver usando aquele Mac, o Infinitary encerra o programa depois de dois minutos ou um pouco mais e diz o motivo ao tripulante, para que ele siga por outro caminho.
+O tripulante só pergunta a você em um cartão quando o trabalho dele precisa daquela pasta.
 A tarefa dele diz “Aguardando o macOS”, com o Mac, o programa e o que ele quer ler.
 Na aba **Info** da tarefa, **Parar o comando** encerra esse programa e não permite nada.
 Em outro Mac, **Abrir Compartilhamento de Tela** abre a tela daquele Mac para você responder, se ele permitir o Compartilhamento de Tela.

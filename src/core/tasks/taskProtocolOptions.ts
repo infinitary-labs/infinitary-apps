@@ -15,8 +15,7 @@ import type { KeptPutOff } from "@shared/putOff";
 import type { RepoDelivery } from "@shared/repos";
 import type { TaskBrowserFact } from "@shared/taskBrowser";
 import type { PolicyRepo, TaskRunsOn } from "@shared/taskPolicies";
-import type { TaskActionLine, TaskCardRow, TaskPlace, TaskView } from "@shared/tasks";
-import type { TaskTime } from "@shared/taskTime";
+import type { TaskActionLine, TaskCardRow, TaskDetail, TaskPlace, TaskView } from "@shared/tasks";
 import type { WorkPosture } from "@shared/workPosture";
 import type { CoreEventSink } from "../events";
 import type { TaskEvent } from "../storage/taskEventStore";
@@ -131,13 +130,13 @@ export type TaskProtocolOptions = {
   modelChoice?: (record: TaskRecord) => ModelChoice | undefined;
   /**
    * Where the task's time went, read from its kept records now (docs/task-record.md, "Where a task's time went");
-   * `evidence` is its card observations when the read already holds them.
+   * `evidence` is its card observations when the read already holds them. Both clocks are of one read.
    */
   time?: (
     record: TaskRecord,
     events: readonly TaskEvent[],
     evidence?: readonly CardObservation[],
-  ) => TaskTime | undefined;
+  ) => Required<Pick<TaskDetail, "time" | "splitTime">> | undefined;
   /** Live family spend through the cost-limit owner. */
   cost?: (record: TaskRecord) => TaskCostView | undefined;
   /** Where a task runs (`TaskDetail.runsOn`); absent when no other computer could run it. */

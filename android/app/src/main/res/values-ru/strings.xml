@@ -1176,6 +1176,7 @@
     <string name="cardConsentMovesDetail">Вашими задачами, каждой только по вашему щелчку или нажатию клавиши на панели. Она никогда не сливает и не отбрасывает изменения.</string>
     <string name="cardConsentMovesLine">Может ставить в очередь, запускать и снимать ваши задачи по вашему щелчку</string>
     <string name="cardConsentMovesValue">Вашими задачами по вашему щелчку: ставит в очередь, запускает и снимает</string>
+    <string name="cardConsentNoMaker">Автор не указан, поэтому она отображается как одна из ваших собственных панелей.</string>
     <string name="cardConsentNothingOfYours">Ничего вашего</string>
     <string name="cardConsentPanelNote">Она не запускает в приложении собственный код, и данные не покидают %1$s.</string>
     <string name="cardConsentPanelNoteThrough">Она не запускает в приложении собственный код, и данные не покидают %1$s, кроме как через эти интеграции.</string>
@@ -1207,6 +1208,8 @@
     <string name="cardConsentTurnBackOn">Это можно снова включить.</string>
     <string name="cardConsentTurnsOff">Выключает</string>
     <string name="cardConsentTurnsOffInProject">Только для задач проекта %1$s, пока это руководство включено.</string>
+    <string name="cardConsentUpdateAsks">Новая версия панели %1$s запрашивает не то, на что вы согласились.</string>
+    <string name="cardConsentUpdateDropsMaker">В новой версии панели %2$s больше не указан автор: %1$s.</string>
     <string name="cardConsentUses">Использует</string>
     <plurals name="cardConsentUsesActions">
         <item quantity="one">%2$s, действие %3$s, по её правилу в разделе Настройки → Интеграции.</item>
@@ -1229,6 +1232,9 @@
         <item quantity="other">%1$s коммита никому не засчитаны: их адрес автора или коммитера не принадлежит ни одному человеку</item>
     </plurals>
     <string name="cardCreditsKeepWaiting">Ждать дальше</string>
+    <string name="cardCreditsUnknownCrew">OpenCode не сообщает, включена ли для этого аккаунта настройка Use balance. Если да, ваш экипаж сможет продолжить за счёт вашего баланса OpenCode, когда исчерпаны все включённые лимиты. Если она выключена, OpenCode откажет и работа будет ждать.</string>
+    <string name="cardCreditsUnknownCrewThere">OpenCode не сообщает, включена ли для этого аккаунта настройка Use balance. Если да, работа экипажа %1$s сможет продолжиться за счёт вашего баланса OpenCode, когда исчерпаны все включённые лимиты. Если она выключена, OpenCode откажет и работа будет ждать.</string>
+    <string name="cardCreditsUnknownFirstmate">OpenCode не сообщает, включена ли для этого аккаунта настройка Use balance. Если да, ваш старпом и экипаж смогут продолжить за счёт вашего баланса OpenCode, когда исчерпаны все включённые лимиты. Если она выключена, OpenCode откажет и ваши сообщения будут ждать. Ваши сообщения сохранены.</string>
     <string name="cardCrewRefusedHeld">Пока вы не возобновите этот аккаунт, новая работа команды на нём не начнётся, а уже идущая работа команды будет ждать. Приостановить или удалить аккаунт по-прежнему можно в Настройках.</string>
     <string name="cardCrewRefusedKeep">Оставить удержанным</string>
     <string name="cardCrewRefusedMoved">Ваш старпом прочитал отчёт %2$s как отказ %1$s этому аккаунту и перенёс задачу к другому провайдеру. В отчёте сказано:</string>
@@ -2232,6 +2238,7 @@
     <string name="communityAdded">Добавлено</string>
     <string name="communityAddedNoPanels">Вы пока не добавили ни одной панели.</string>
     <string name="communityAddedNoRunbooks">Вы пока не добавили ни одного руководства.</string>
+    <string name="communityAllKinds">Все</string>
     <string name="communityBy">автор %1$s · v%2$s</string>
     <string name="communityDoorPanels">Панели, которыми делятся люди</string>
     <string name="communityDoorPanelsLine">Найдите панель, которую кто-то сделал, и добавьте её.</string>
@@ -2252,7 +2259,11 @@
     <string name="communityMineSignedOut">Войдите в GitHub в настройках, чтобы узнать, опубликовано ли это.</string>
     <string name="communityMineTakenBack">Вы отозвали публикацию. У тех, кто добавил это, копия остаётся.</string>
     <string name="communityMineTakingBack">Отзывается. Прежде чем что-либо изменится, вас спросит карточка.</string>
+    <string name="communityNewestPanels">Новейшие панели</string>
+    <string name="communityNewestRunbooks">Новейшие руководства</string>
     <string name="communityNoMatch">Среди общего ничего не найдено по запросу «%1$s».</string>
+    <string name="communityNoMatchPanels">Нет панелей по запросу «%1$s».</string>
+    <string name="communityNoMatchRunbooks">Нет руководств по запросу «%1$s».</string>
     <string name="communityNoPanels">Панелями пока никто не поделился.</string>
     <string name="communityNoRunbooks">Руководствами пока никто не поделился.</string>
     <string name="communityNotRead">Ещё не прочитано.</string>
@@ -2260,6 +2271,18 @@
     <string name="communityOutOfReach">Список недоступен. Последнее чтение: %1$s.</string>
     <string name="communityOutOfReachNever">Список недоступен. Проверьте подключение к интернету и повторите попытку.</string>
     <string name="communityPanels">Панели</string>
+    <plurals name="communityPanelsBest">
+        <item quantity="one">%1$s панель, сначала самые подходящие</item>
+        <item quantity="few">%1$s панели, сначала самые подходящие</item>
+        <item quantity="many">%1$s панелей, сначала самые подходящие</item>
+        <item quantity="other">%1$s панели, сначала самые подходящие</item>
+    </plurals>
+    <plurals name="communityPanelsNewest">
+        <item quantity="one">%1$s панель, сначала новые</item>
+        <item quantity="few">%1$s панели, сначала новые</item>
+        <item quantity="many">%1$s панелей, сначала новые</item>
+        <item quantity="other">%1$s панели, сначала новые</item>
+    </plurals>
     <string name="communityPanelsPlace">Общие панели</string>
     <string name="communityPlaceWords">найти, добавить, обзор, другие люди</string>
     <string name="communityReading">Чтение списка…</string>
@@ -2268,10 +2291,39 @@
     <string name="communityReportNamed">Пожаловаться на %1$s</string>
     <string name="communityRepository">Репозиторий</string>
     <string name="communityRunbooks">Руководства</string>
+    <plurals name="communityRunbooksBest">
+        <item quantity="one">%1$s руководство, сначала самые подходящие</item>
+        <item quantity="few">%1$s руководства, сначала самые подходящие</item>
+        <item quantity="many">%1$s руководств, сначала самые подходящие</item>
+        <item quantity="other">%1$s руководства, сначала самые подходящие</item>
+    </plurals>
+    <plurals name="communityRunbooksNewest">
+        <item quantity="one">%1$s руководство, сначала новые</item>
+        <item quantity="few">%1$s руководства, сначала новые</item>
+        <item quantity="many">%1$s руководств, сначала новые</item>
+        <item quantity="other">%1$s руководства, сначала новые</item>
+    </plurals>
     <string name="communityRunbooksPlace">Общие руководства</string>
     <string name="communityShareNewVersion">Опубликовать новую версию</string>
     <string name="communityShareNewVersionNamed">Опубликовать новую версию: %1$s</string>
-    <string name="communityShowMore">Показать больше</string>
+    <plurals name="communityShowAllPanels">
+        <item quantity="one">Показать %1$s панель</item>
+        <item quantity="few">Показать все %1$s панели</item>
+        <item quantity="many">Показать все %1$s панелей</item>
+        <item quantity="other">Показать все %1$s панели</item>
+    </plurals>
+    <plurals name="communityShowAllRunbooks">
+        <item quantity="one">Показать %1$s руководство</item>
+        <item quantity="few">Показать все %1$s руководства</item>
+        <item quantity="many">Показать все %1$s руководств</item>
+        <item quantity="other">Показать все %1$s руководства</item>
+    </plurals>
+    <plurals name="communityShowMoreCount">
+        <item quantity="one">Показать ещё %1$s</item>
+        <item quantity="few">Показать ещё %1$s</item>
+        <item quantity="many">Показать ещё %1$s</item>
+        <item quantity="other">Показать ещё %1$s</item>
+    </plurals>
     <string name="communityTabFind">Найти</string>
     <string name="communityTabMine">Мои</string>
     <string name="communityTabsUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы увидеть, что вы добавили и создали.</string>
@@ -2281,6 +2333,7 @@
     <string name="communityTryAgain">Повторить</string>
     <string name="communityUnreadable">Эта версия Infinitary не может прочитать новейший список. Обновите Infinitary, чтобы увидеть его.</string>
     <string name="communityUpdateThere">Обновите Infinitary на компьютере %1$s, чтобы увидеть, чем делятся люди.</string>
+    <string name="communityWhichKind">Тип</string>
     <string name="communityWhyGone">Этим больше не делятся.</string>
     <string name="communityWhyMoved">Теперь в списке для этой версии указаны другие файлы, поэтому её нельзя добавить.</string>
     <string name="communityWhyTaken">Здесь уже есть что-то с таким названием. Сначала удалите его, затем добавьте это.</string>
@@ -3281,6 +3334,8 @@
     <string name="feedMacosPlaceRemovable">файлы на внешнем диске</string>
     <string name="feedMacosRefused">macOS на компьютере %1$s получила ответ для программы %2$s: Не разрешать</string>
     <string name="feedMacosSomeProgram">без названия</string>
+    <string name="feedMacosUnanswered">Infinitary завершил программу %3$s: macOS на компьютере %1$s запросила доступ (%2$s), и никто там не ответил</string>
+    <string name="feedMacosUnansweredAny">Infinitary завершил программу %2$s: macOS на компьютере %1$s запросила разрешение, и никто там не ответил</string>
     <string name="feedMacosUnheard">Infinitary больше не может узнать, получила ли macOS ответ</string>
     <string name="feedMerged">Слита</string>
     <string name="feedMergesOnItsOwn">сливает сам</string>
@@ -3294,6 +3349,7 @@
     <string name="feedNoted">Заметка: %1$s</string>
     <string name="feedPersonalized">Старпом · персонализация: %1$s</string>
     <string name="feedProblem">Проблема: %1$s</string>
+    <string name="feedProblemClientStartShortage">на компьютере не было места, чтобы запустить программу члена экипажа — попробуйте снова чуть позже</string>
     <string name="feedProblemFirstMateTold">что-то пошло не так — ваш старпом в курсе</string>
     <string name="feedProblemNamedFirstMateTold">%1$s — ваш старпом в курсе</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s — приложение повторит попытку само</string>
@@ -3523,10 +3579,12 @@
     <string name="integrationsAskWhole">Весь запрос</string>
     <string name="integrationsAsksAlwaysHereLine">То же самое, и последующие вызовы в этих же местах выполняются из любой задачи без вопросов, пока вы не удалите их в Настройках.</string>
     <string name="integrationsClientFileNotTaken">%1$s не принимает файл клиента в этой версии Infinitary.</string>
+    <string name="integrationsConfirmGone">Текст вопроса больше не хранится.</string>
     <string name="integrationsConfirmKeeps">Выбор «Всегда» хранит %1$s, а не Infinitary.</string>
     <string name="integrationsConfirmNotNow">Не сейчас</string>
     <string name="integrationsConfirmNothingAsks">Для действия «%1$s» выбрано выполнение без вопроса от Infinitary. После выбора «Всегда» здесь %2$s перестаёт спрашивать там, куда распространяется этот выбор, поэтому перед этим действием там никто не спрашивает. Этот выбор хранит %2$s, а не Infinitary.</string>
     <string name="integrationsConfirmSendAsks">Пока для действия «%1$s» в ваших настройках выбрано «Спрашивает вас», Infinitary всё равно спрашивает вас перед каждым вызовом, который вы не разрешили иначе. Выбор «Всегда» здесь отключает вопрос %2$s для всех вызовов, поэтому уже разрешённые вами вызовы пройдут без вопроса. Этот выбор хранит %2$s, а не Infinitary.</string>
+    <string name="integrationsConfirmShown">Текст вопроса показан только на этой карточке.</string>
     <string name="integrationsConfirmStepLine">Этот вопрос касается шага %3$s — чтения, которое нужно действию «%1$s». Ваше нажатие ответит на него, затем действие «%1$s» продолжится, и %2$s может спросить снова перед следующим шагом.</string>
     <string name="integrationsConfirmStepTitle">%2$s спрашивает перед шагом %3$s действия «%1$s»</string>
     <string name="integrationsConfirmTitle">%2$s спрашивает перед действием «%1$s»</string>
@@ -3793,9 +3851,11 @@
     <string name="integrationsXSetupTitle">Подключить X через своё приложение</string>
     <string name="integrationsXSetupTraining">X запрещает обучать базовую модель на своих постах. На чём обучается ваш поставщик ИИ, решают его собственные условия.</string>
     <string name="integrationsXSetupWhichApp">Приложение X</string>
+    <string name="keptAllowance">Пока нельзя слить: задача ждёт лимита вашего тарифа. Ваше слияние сохранено и выполнится, как только лимит вернётся.</string>
     <string name="keptChecks">Ваше слияние ждёт: не все проверки пройдены. Ваше одобрение сохранено. Если исправление изменит работу, член экипажа спросит вас снова, если только задача не сливается сама и её не охватывает одно из ваших постоянных указаний; иначе слияние выполнится, когда проверки будут пройдены.</string>
     <string name="keptChecksFailed">Ваше слияние ждёт исправления: проверки не пройдены. Исправление приносит новую версию с новыми проверками: если оно изменило работу, член экипажа снова спросит вас на новой карточке, если только задача не сливается сама и её не охватывает одно из ваших постоянных указаний; иначе ваше слияние выполнится, как только они будут пройдены.</string>
     <string name="keptConflict">Пока нельзя слить: изменение расходится с более новой работой в проекте. Ваше слияние сохранено и выполнится, когда член экипажа обновит изменение и проверки будут пройдены.</string>
+    <string name="keptContinuation">Пока нельзя слить: задача ждёт запланированного продолжения. Ваше слияние сохранено и выполнится, как только задача продолжится.</string>
     <string name="keptDecisionQuestion">Пока нельзя слить: вопрос «%1$s» ждёт вашего ответа. Ваше слияние сохранено и выполнится, как только вы ответите.</string>
     <string name="keptDecisionWait">Пока нельзя слить: её член экипажа ждёт вашего ответа. Ваше слияние сохранено и выполнится, как только вы ответите.</string>
     <string name="keptDraft">Пока нельзя слить: его пул-реквест — черновик. Ваше слияние сохранено и выполнится, когда пул-реквест будет готов к ревью.</string>
@@ -6659,6 +6719,7 @@
     <string name="recordNoteCrewDependenciesFailed">не удалось установить зависимости проекта — %1$s; член экипажа может сделать это сам</string>
     <string name="recordNoteCrewDependenciesFetched">зависимости установлены; в общем хранилище pnpm не хватало части зависимостей, поэтому их загрузили (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">зависимости проекта установлены (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">зависимости проекта не установлены: node_modules ведёт в папку за пределами этой рабочей копии, и установка изменила бы её</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">не удалось снова открыть его прежний разговор, поэтому он начинает новый</string>
     <string name="recordNoteCrewGuidanceDropped">Старпом отозвал сообщения, ждавшие члена экипажа: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">сообщения так и не доставлены — %2$s: %1$s</string>
@@ -7831,6 +7892,8 @@
     <string name="settingsAddRepositoryTitle">Добавить репозиторий</string>
     <string name="settingsAddedAsking">Карточка ждёт вашего ответа.</string>
     <string name="settingsAddedFrom">Автор: %1$s · %2$s · версия %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · версия %2$s</string>
+    <string name="settingsAddedFromUnversioned">Автор: %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">Удалить %1$s? Файлы и сохранённые данные тоже удалятся.</string>
     <string name="settingsAddedPanels">Добавленные</string>
     <string name="settingsAddedStopped">Остановлено: публикация отозвана из раздела «Сообщество» как вредоносная. Ничего не делает, пока вы не включите снова.</string>
@@ -8545,6 +8608,8 @@
     <string name="settingsDevicesExpiredLink">Срок ссылки истёк раньше, чем ею воспользовался какой-либо компьютер.</string>
     <string name="settingsDevicesExpiredPhone">Срок ссылки истёк раньше, чем ею воспользовался какой-либо телефон.</string>
     <string name="settingsDevicesExpiredPhoneReady">Создайте новую, когда телефон будет готов.</string>
+    <string name="settingsDevicesFirewallBoth">Брандмауэр на этом компьютере может не пропускать другие ваши компьютеры и браузеры на других ваших устройствах.</string>
+    <string name="settingsDevicesFirewallBrowsers">Брандмауэр на этом компьютере может не пропускать браузеры на других ваших устройствах.</string>
     <string name="settingsDevicesFirewallHere">Брандмауэр на этом компьютере может не пропускать другие ваши компьютеры.</string>
     <string name="settingsDevicesFirewallNixos">Чтобы пропустить их, добавьте это в конфигурацию NixOS и пересоберите её:</string>
     <string name="settingsDevicesFirewallRunOnce">Чтобы пропустить их, один раз выполните это в терминале:</string>
@@ -9739,6 +9804,7 @@
     <string name="settingsOutsideDataDeleteButton">Удалить</string>
     <string name="settingsOutsideDataDescription">Заменяет %3$s, которое прочитали старпом и экипаж, примечанием во всех сохранённых разговорах, которые хранят %1$s и компьютеры, выполняющие вашу работу. Кроме того, оно удаляется само через %2$s дн. после прочтения.</string>
     <string name="settingsOutsideDataGoogleContent">содержимое Google</string>
+    <string name="settingsOutsideDataOldCopies">Старые копии, например то, что осталось после переезда на другой компьютер, хранятся, пока их не удалят.</string>
     <string name="settingsOutsideDataXContent">содержимое X</string>
     <string name="settingsPanelsAppOnlyHides">Собственные панели приложения можно только скрыть</string>
     <string name="settingsPanelsBottom">Внизу</string>
@@ -10687,9 +10753,14 @@
     <string name="settingsSubscriptionsCreditsCopilotAvailable">Платные премиум-запросы включены</string>
     <string name="settingsSubscriptionsCreditsCopilotOff">Платные премиум-запросы выключены</string>
     <string name="settingsSubscriptionsCreditsKeepsGoing">продолжает за счёт кредитов</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeInUse">Сейчас ответы идут за счёт вашего баланса OpenCode</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeOff">Use balance выключено</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeSpent">Баланс или бюджет OpenCode исчерпан</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeUnknown">Состояние Use balance пока неизвестно</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldLabel">нужны кредиты</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldText">На балансе кредитов этого входа слишком мало.</string>
     <string name="settingsSubscriptionsCreditsWhere">изменить можно на сайте %1$s</string>
+    <string name="settingsSubscriptionsCreditsWhereRefresh">измените это на сайте %2$s, затем нажмите %1$s</string>
     <string name="settingsSubscriptionsCrewPreferredMarkTitle">Экипаж предпочитает этот аккаунт</string>
     <string name="settingsSubscriptionsDotNoReading">%1$s · лимит не прочитан</string>
     <string name="settingsSubscriptionsDotNotSignedInYet">вход ещё не выполнен</string>
@@ -12095,7 +12166,9 @@
     <string name="taskTimeLaneNothingRecorded">Ничего не записано</string>
     <string name="taskTimeLaneRead">%2$s: %1$s</string>
     <string name="taskTimeLaneReview">Ревью</string>
+    <string name="taskTimeLaneWaitingForStart">Ждёт «Запустить»</string>
     <string name="taskTimeLaneWaitingInLine">Ждёт в очереди</string>
+    <string name="taskTimeLaneWaitingOnWork">Ждёт другую работу</string>
     <string name="taskTimeLaneWaitingOnYou">Ждёт вас</string>
     <string name="taskTimeLaneWorking">Работает</string>
     <string name="taskTimeMinutes">%1$s мин</string>
@@ -12587,7 +12660,9 @@
     <string name="viewPillControlOff">Этот компьютер берёт задачи для вашего старпома на компьютере %1$s, но не может им управлять. Чтобы управлять им отсюда, включите для этого компьютера «Может управлять вашим старпомом» в разделе Настройки → Устройства на компьютере %1$s.</string>
     <string name="viewPillNewer">На компьютере %1$s более новая версия Infinitary. Обновите Infinitary на этом компьютере, чтобы вносить изменения.</string>
     <string name="viewPillNewerHears">На компьютере %1$s более новая версия Infinitary. Ваш старпом по-прежнему получает ваши сообщения, а кнопки вернутся, когда Infinitary на этом компьютере обновится.</string>
+    <string name="viewPillNoControl">Этот компьютер не может управлять вашим старпомом на компьютере %1$s. Чтобы управлять им отсюда, включите для этого компьютера «Может управлять вашим старпомом» в разделе Настройки → Устройства на компьютере %1$s.</string>
     <string name="viewPillOlderHears">На компьютере %1$s более старая версия Infinitary. Ваш старпом по-прежнему получает ваши сообщения, а кнопки вернутся, когда Infinitary там обновится.</string>
+    <string name="viewPillWorkStarting">Этот компьютер готовится брать задачи для вашего старпома на компьютере %1$s, но не может им управлять. Чтобы управлять им отсюда, включите для этого компьютера «Может управлять вашим старпомом» в разделе Настройки → Устройства на компьютере %1$s.</string>
     <string name="viewReturnPasteLabel">Адрес, на котором остановился браузер после страницы %1$s</string>
     <string name="viewReturnPasteLead">Подтвердите вход на странице %1$s. Затем браузер откроет страницу, которая недоступна. Скопируйте её адрес и вставьте сюда.</string>
     <string name="viewReturnPastePlaceholder">вставьте адрес</string>

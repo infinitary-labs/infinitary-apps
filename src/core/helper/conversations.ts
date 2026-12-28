@@ -468,6 +468,12 @@ export async function startConversations(options: {
           const until = accountId ? accounts?.persistentUntil?.(accountId, id) : undefined;
           return until !== undefined && until > Date.now();
         },
+        onServedPaid: (accountId, startedAt) =>
+          void options
+            .signedIn?.()
+            ?.then((accounts) => accounts?.noteServedPaid?.(accountId, startedAt))
+            // What served is a display fact; losing one never fails the request.
+            .catch(() => undefined),
         onServedSpeed: (accountId, id, speed) =>
           void options
             .signedIn?.()

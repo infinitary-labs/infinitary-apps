@@ -885,6 +885,7 @@
 "cardConsentMovesDetail" = "你的任务，每次仅在你于面板中点击或按键时。它永远不能合并或丢弃。";
 "cardConsentMovesLine" = "在你点击时可将你的任务排队、开始和放弃";
 "cardConsentMovesValue" = "你点击时的任务：排队、开始和放弃";
+"cardConsentNoMaker" = "它没有注明制作者，因此会显示为你自己的面板。";
 "cardConsentNothingOfYours" = "不读取你的内容";
 "cardConsentPanelNote" = "它不在应用中运行自己的代码，也不会把任何内容发出%1$@。";
 "cardConsentPanelNoteThrough" = "它不在应用中运行自己的代码，除通过这些集成外，也不会把任何内容发出%1$@。";
@@ -898,10 +899,15 @@
 "cardConsentTurnBackOn" = "你可以重新开启它。";
 "cardConsentTurnsOff" = "关闭";
 "cardConsentTurnsOffInProject" = "仅限 %1$@ 的任务，且只在此操作手册开启期间。";
+"cardConsentUpdateAsks" = "%1$@ 的新版本请求的内容与你同意的不同。";
+"cardConsentUpdateDropsMaker" = "%2$@ 的新版本不再注明制作者 %1$@。";
 "cardConsentUses" = "使用";
 "cardConsentUsesLine" = "使用 %1$@：%2$@";
 "cardConsentUsesWhy" = "原因，用它自己的话说：“%1$@”";
 "cardCreditsKeepWaiting" = "继续等待";
+"cardCreditsUnknownCrew" = "OpenCode 不会说明此账户是否开启了 Use balance。如果已开启，在所有包含的额度用完之后，你的船员可以用你的 OpenCode 余额继续。如果已关闭，OpenCode 会拒绝，工作会等待。";
+"cardCreditsUnknownCrewThere" = "OpenCode 不会说明此账户是否开启了 Use balance。如果已开启，在所有包含的额度用完之后，船员%1$@进行的工作可以用你的 OpenCode 余额继续。如果已关闭，OpenCode 会拒绝，工作会等待。";
+"cardCreditsUnknownFirstmate" = "OpenCode 不会说明此账户是否开启了 Use balance。如果已开启，在所有包含的额度用完之后，你的大副和船员可以用你的 OpenCode 余额继续。如果已关闭，OpenCode 会拒绝，你的消息会等待。你的消息已保存。";
 "cardCrewRefusedHeld" = "在你恢复之前，这个账户不会开始新的乘组工作，已在其上的乘组工作也会等待。暂停或移除账户仍在设置中进行。";
 "cardCrewRefusedKeep" = "继续保留";
 "cardCrewRefusedMoved" = "你的大副把 %2$@ 的报告理解为 %1$@ 拒绝了这个账户，并把该任务移到了另一家提供方。报告原文：";
@@ -1713,6 +1719,7 @@
 "communityAdded" = "已添加";
 "communityAddedNoPanels" = "你还没有添加面板。";
 "communityAddedNoRunbooks" = "你还没有添加操作手册。";
+"communityAllKinds" = "全部";
 "communityBy" = "作者 %1$@ · v%2$@";
 "communityDoorPanels" = "大家分享的面板";
 "communityDoorPanelsLine" = "查找别人制作的面板并添加。";
@@ -1733,7 +1740,11 @@
 "communityMineSignedOut" = "请在设置中登录 GitHub，以查看它是否已分享。";
 "communityMineTakenBack" = "你已撤回。添加过它的人会保留自己的副本。";
 "communityMineTakingBack" = "正在撤回。更改任何内容之前，会有卡片先问你。";
+"communityNewestPanels" = "最新面板";
+"communityNewestRunbooks" = "最新操作手册";
 "communityNoMatch" = "没有与“%1$@”匹配的分享内容。";
+"communityNoMatchPanels" = "没有与“%1$@”匹配的面板。";
+"communityNoMatchRunbooks" = "没有与“%1$@”匹配的操作手册。";
 "communityNoPanels" = "还没有人分享面板。";
 "communityNoRunbooks" = "还没有人分享操作手册。";
 "communityNotRead" = "尚未读取。";
@@ -1752,7 +1763,6 @@
 "communityRunbooksPlace" = "分享的操作手册";
 "communityShareNewVersion" = "分享新版本";
 "communityShareNewVersionNamed" = "分享 %1$@ 的新版本";
-"communityShowMore" = "显示更多";
 "communityTabFind" = "查找";
 "communityTabMine" = "我的";
 "communityTabsUpdateThere" = "请更新 %1$@ 上的 Infinitary，以查看你添加和制作的内容。";
@@ -1762,6 +1772,7 @@
 "communityTryAgain" = "重试";
 "communityUnreadable" = "此版本的 Infinitary 无法读取最新列表。请更新 Infinitary 后查看。";
 "communityUpdateThere" = "请更新 %1$@ 上的 Infinitary，以查看大家分享的内容。";
+"communityWhichKind" = "类型";
 "communityWhyGone" = "它已不再分享。";
 "communityWhyMoved" = "列表中此版本对应的文件已改变，因此无法添加。";
 "communityWhyTaken" = "这里已有同名的内容。请先移除它，再添加此项。";
@@ -2672,6 +2683,8 @@
 "feedMacosPlaceRemovable" = "外置驱动器上的文件";
 "feedMacosRefused" = "%1$@ 上的 macOS 已收到对 %2$@ 的答复：不允许";
 "feedMacosSomeProgram" = "某个程序";
+"feedMacosUnanswered" = "Infinitary 已结束 %3$@：%1$@ 上的 macOS 询问能否读取%2$@，但那里无人答复";
+"feedMacosUnansweredAny" = "Infinitary 已结束 %2$@：%1$@ 上的 macOS 请求一项权限，但那里无人答复";
 "feedMacosUnheard" = "Infinitary 已无法得知 macOS 是否收到答复";
 "feedMerged" = "已合并";
 "feedMergesOnItsOwn" = "自动合并";
@@ -2685,6 +2698,7 @@
 "feedNoted" = "已记下：%1$@";
 "feedPersonalized" = "大副 · 已个性化：%1$@";
 "feedProblem" = "问题：%1$@";
+"feedProblemClientStartShortage" = "电脑暂时没有余量启动船员的程序——请稍后重试";
 "feedProblemFirstMateTold" = "出了点问题——已告知你的大副";
 "feedProblemNamedFirstMateTold" = "%1$@——已告知你的大副";
 "feedProblemRetriedOnItsOwn" = "%1$@——应用会自动重试";
@@ -2878,10 +2892,12 @@
 "integrationsAskWhole" = "完整请求";
 "integrationsAsksAlwaysHereLine" = "同样如此，之后在这些相同位置的调用会在任何任务中直接运行，不再询问，直到你在设置中移除它们。";
 "integrationsClientFileNotTaken" = "此版本的 Infinitary 中，%1$@ 不接受客户端文件。";
+"integrationsConfirmGone" = "问题的原文已不再保留。";
 "integrationsConfirmKeeps" = "“始终”类选择由 %1$@ 保存，而不是 Infinitary。";
 "integrationsConfirmNotNow" = "暂不";
 "integrationsConfirmNothingAsks" = "“%1$@”已设置为不经 Infinitary 询问直接进行。在这里选择“始终”后，%2$@ 在该选择适用的范围内不再询问，因此那里不会再有任何询问。这个选择由 %2$@ 保存，而不是 Infinitary。";
 "integrationsConfirmSendAsks" = "只要你对“%1$@”的设置是“询问你”，凡是你尚未以其他方式允许的，Infinitary 仍会每次询问你。在这里选择“始终”会停止 %2$@ 对每一次的询问，因此你已允许的那些将不再有任何询问。这个选择由 %2$@ 保存，而不是 Infinitary。";
+"integrationsConfirmShown" = "问题的原文只显示在这张卡片上。";
 "integrationsConfirmStepLine" = "这个问题是关于 %3$@ 的，这是“%1$@”需要的一次读取。你的点击会回答它，然后“%1$@”继续进行，%2$@ 可能会在下一步前再次询问。";
 "integrationsConfirmStepTitle" = "%2$@ 在 %3$@（“%1$@”的一个步骤）前询问你";
 "integrationsConfirmTitle" = "%2$@ 在“%1$@”前询问你";
@@ -3124,9 +3140,11 @@
 "integrationsXSetupTitle" = "通过你自己的应用连接 X";
 "integrationsXSetupTraining" = "X 禁止用其帖子训练基础模型。你的 AI 提供商用什么训练，由该提供商自己的条款决定。";
 "integrationsXSetupWhichApp" = "X 应用";
+"keptAllowance" = "暂时无法合并：任务在等待你的套餐额度。你的合并已保留，额度恢复后就会执行。";
 "keptChecks" = "你的合并在等待：检查尚未全部通过。你的批准已保留。如果修复改变了工作，除非任务会自动合并或你的某条长期指示适用，否则它的船员会再问你一次；如果没有改变，检查通过后就会合并。";
 "keptChecksFailed" = "你的合并在等待修复：检查未通过。修复会带来一个新版本和新的检查：如果修复改变了工作，除非任务会自动合并或你的某条长期指示适用，否则它的船员会用一张新卡片再问你一次；如果没有改变，检查通过后你的合并就会执行。";
 "keptConflict" = "暂时无法合并：它与项目中较新的工作有冲突。你的合并已保留，等它的船员将它更新到最新且检查通过后就会执行。";
+"keptContinuation" = "暂时无法合并：任务在等待预定的继续运行。你的合并已保留，任务继续后就会执行。";
 "keptDecisionQuestion" = "暂时无法合并：问题“%1$@”在等你回答。你的合并已保留，你回答后就会执行。";
 "keptDecisionWait" = "暂时无法合并：它的船员在等你回答。你的合并已保留，你回答后就会执行。";
 "keptDraft" = "暂时无法合并：它的拉取请求还是草稿。你的合并已保留，等它可供审查后就会执行。";
@@ -5402,6 +5420,7 @@
 "recordNoteCrewDependenciesFailed" = "无法安装项目的依赖——%1$@；船员可以自己安装";
 "recordNoteCrewDependenciesFetched" = "依赖已安装；共享的 pnpm 存储缺少一些包，因此已下载它们（%1$@）";
 "recordNoteCrewDependenciesInstalled" = "项目的依赖已安装（%1$@）";
+"recordNoteCrewDependenciesLeadOut" = "未安装项目的依赖：node_modules 链接到此工作副本之外的文件夹，安装会更改该文件夹";
 "recordNoteCrewEarlierConversationUnopenable" = "无法重新打开它之前的对话，因此开始一个新对话";
 "recordNoteCrewGuidanceDropped" = "大副撤回了等待交给其船员的引导：%1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "引导始终未能送达——%2$@：%1$@";
@@ -6340,6 +6359,8 @@
 "settingsAddRepositoryTitle" = "添加仓库";
 "settingsAddedAsking" = "它的卡片正在等你回答。";
 "settingsAddedFrom" = "作者 %1$@ · %2$@ · 版本 %3$@";
+"settingsAddedFromFolder" = "%1$@ · 版本 %2$@";
+"settingsAddedFromUnversioned" = "作者 %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "移除 %1$@？它的文件和保存的数据会一并移除。";
 "settingsAddedPanels" = "已添加";
 "settingsAddedStopped" = "已停止：它因有害已从社区撤下。在你重新开启之前，它不会做任何事。";
@@ -6982,6 +7003,8 @@
 "settingsDevicesExpiredLink" = "链接在任何电脑使用前就已过期。";
 "settingsDevicesExpiredPhone" = "链接在任何手机使用前就已过期。";
 "settingsDevicesExpiredPhoneReady" = "手机准备好后再生成一个新的。";
+"settingsDevicesFirewallBoth" = "这台电脑上的防火墙可能会把你的其他电脑和其他设备上的浏览器挡在外面。";
+"settingsDevicesFirewallBrowsers" = "这台电脑上的防火墙可能会把你其他设备上的浏览器挡在外面。";
 "settingsDevicesFirewallHere" = "这台电脑上的防火墙可能会把你的其他电脑挡在外面。";
 "settingsDevicesFirewallNixos" = "要让它们进来，请把这一行加入你的 NixOS 配置并重新构建：";
 "settingsDevicesFirewallRunOnce" = "要让它们进来，请在终端中运行一次：";
@@ -8032,6 +8055,7 @@
 "settingsOutsideDataDeleteButton" = "删除";
 "settingsOutsideDataDescription" = "在 %1$@ 以及运行你工作的电脑上的每一段已保存的对话中，把你的大副和船员读过的 %3$@替换成一条说明。它在被读取 %2$@ 天后也会自行删除。";
 "settingsOutsideDataGoogleContent" = "Google 内容";
+"settingsOutsideDataOldCopies" = "旧副本（例如搬到另一台电脑后留下的内容）会一直保留，直到被移除。";
 "settingsOutsideDataXContent" = "X 内容";
 "settingsPanelsAppOnlyHides" = "应用自带的面板只能隐藏";
 "settingsPanelsBottom" = "底部";
@@ -8848,9 +8872,14 @@
 "settingsSubscriptionsCreditsCopilotAvailable" = "付费高级请求已开启";
 "settingsSubscriptionsCreditsCopilotOff" = "付费高级请求已关闭";
 "settingsSubscriptionsCreditsKeepsGoing" = "用点数继续";
+"settingsSubscriptionsCreditsOpenCodeInUse" = "正在使用你的 OpenCode 余额回答";
+"settingsSubscriptionsCreditsOpenCodeOff" = "Use balance 已关闭";
+"settingsSubscriptionsCreditsOpenCodeSpent" = "OpenCode 余额或预算已用完";
+"settingsSubscriptionsCreditsOpenCodeUnknown" = "Use balance 状态尚不清楚";
 "settingsSubscriptionsCreditsRefusedHoldLabel" = "需要点数";
 "settingsSubscriptionsCreditsRefusedHoldText" = "这个登录的点数余额不足。";
 "settingsSubscriptionsCreditsWhere" = "在 %1$@ 更改";
+"settingsSubscriptionsCreditsWhereRefresh" = "在 %2$@ 更改，然后按 %1$@";
 "settingsSubscriptionsCrewPreferredMarkTitle" = "船员工作优先使用这个账户";
 "settingsSubscriptionsDotNoReading" = "%1$@ · 没有额度读数";
 "settingsSubscriptionsDotNotSignedInYet" = "尚未登录";
@@ -9998,7 +10027,9 @@
 "taskTimeLaneNothingRecorded" = "无记录";
 "taskTimeLaneRead" = "%2$@，%1$@";
 "taskTimeLaneReview" = "审查";
+"taskTimeLaneWaitingForStart" = "等待开始";
 "taskTimeLaneWaitingInLine" = "排队等候";
+"taskTimeLaneWaitingOnWork" = "等待其他工作";
 "taskTimeLaneWaitingOnYou" = "等你处理";
 "taskTimeLaneWorking" = "工作中";
 "taskTimeMinutes" = "%1$@分";
@@ -10394,7 +10425,9 @@
 "viewPillControlOff" = "这台电脑为 %1$@ 上的大副接工作，但不能控制它。要从这里控制，请在 %1$@ 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。";
 "viewPillNewer" = "%1$@ 上的 Infinitary 版本较新。请更新这台电脑上的 Infinitary 后再进行更改。";
 "viewPillNewerHears" = "%1$@ 上的 Infinitary 更新。你的大副仍能收到你的消息，在这台电脑上更新 Infinitary 后按钮就会回来。";
+"viewPillNoControl" = "这台电脑不能控制 %1$@ 上的大副。要从这里控制，请在 %1$@ 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。";
 "viewPillOlderHears" = "%1$@ 上的 Infinitary 更旧。你的大副仍能收到你的消息，在那里更新 Infinitary 后按钮就会回来。";
+"viewPillWorkStarting" = "这台电脑正在准备为 %1$@ 上的大副接工作，但不能控制它。要从这里控制，请在 %1$@ 的“设置 → 设备”中为这台电脑打开“可以控制你的大副”。";
 "viewReturnPasteLabel" = "%1$@ 之后你的浏览器停留的地址";
 "viewReturnPasteLead" = "请在 %1$@ 的页面上批准。之后你的浏览器会停在一个无法访问的页面。复制该页面的地址，粘贴到这里。";
 "viewReturnPastePlaceholder" = "粘贴地址";

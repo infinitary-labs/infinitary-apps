@@ -72,7 +72,8 @@ export class UnnamedBases {
    * combine, as its own reads do, so no batch forms without the answer; a pass
    * goes on without it, since one waiting change's branch must not hold up the
    * open batch. A branch that cannot be read otherwise is the combine's to
-   * judge, and is read again next time.
+   * judge, and is read again next time. Each mark is saved as it is found, so
+   * a pass that starts over goes on from there.
    */
   async mark(repo: RepoView, record: BatchRecord, by: "pass" | "combine"): Promise<BatchRecord> {
     const read = this.host.options.unnamedBase;
@@ -82,16 +83,16 @@ export class UnnamedBases {
     for (const change of this.toRead(repo, record, by)) {
       const base = await read(change, repo).catch(by === "combine" ? unread : () => null);
       if (base === undefined) alone.add(keyOf(change));
-      if (!base) continue;
-      next = {
+      if (!base || !this.host.stillAt(repo)) continue;
+      next = this.host.save(repo.id, {
         ...next,
         line: next.line.map((entry) =>
           entry.taskId === change.taskId && entry.head === change.head
             ? { ...entry, ...base }
             : entry,
         ),
-      };
+      });
     }
-    return next === record || !this.host.stillAt(repo) ? record : this.host.save(repo.id, next);
+    return next;
   }
 }

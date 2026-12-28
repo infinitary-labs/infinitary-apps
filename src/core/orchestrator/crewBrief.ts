@@ -84,6 +84,7 @@ import {
   handoverHost,
 } from "./pictureHandover";
 import { renderSideEffectSection } from "./sideEffectBrief";
+import { type SourceCommit, sourceCommitHere } from "./sourceCommit";
 import { renderIntoLine } from "./taskInto";
 import {
   basisFacts,
@@ -181,6 +182,8 @@ export type CrewBriefHost = {
   ruleNotesSection?(taskId: string): Promise<string | undefined>;
   /** How the task's conversation names the app's tools, which its brief names them in. */
   wordsOf?(taskId: string): AppToolWordsMode;
+  /** Resolves once the retire under way for a closed task has settled (`TaskClosing.workspaceRetired`). */
+  workspaceRetired(taskId: string): Promise<void>;
 };
 
 /**
@@ -341,19 +344,19 @@ export class CrewBrief {
     const machines = this.options.machines;
     const sources = [];
     const leftOut = [...read.leftOut];
-    const repoDir = here
-      ? record.repoId
-        ? this.options.repos.get(record.repoId)?.path
-        : await this.options.workspace.ensureDefaultRepo()
-      : undefined;
-    for (const source of read.sources) {
+    for (const listed of read.sources) {
+      const source = await this.sourceNow(listed, record);
+      if ("refused" in source) {
+        leftOut.push({ task: listed.task, why: "nothing-saved" });
+        continue;
+      }
       const named = {
         key: source.task.key || source.task.id,
         title: source.task.title,
         ref: source.ref,
       };
       if (here) {
-        const sha = repoDir ? await this.mergeSourceCommit(repoDir, source, record) : null;
+        const { sha } = source;
         if (!sha)
           throw new Error(`${named.key}'s work names no commit here, so it cannot be combined.`);
         // A part closed here whose copy is still being retired names its
@@ -374,7 +377,7 @@ export class CrewBrief {
         taskId,
         record.repoId,
         source.task.id,
-        source.ref,
+        source.sha ?? source.ref,
       );
       sources.push({ ...named, carried });
     }
@@ -391,25 +394,22 @@ export class CrewBrief {
     );
   }
 
-  /**
-   * The commit a listed part's work is at here. Its branch may go between
-   * the read and this one, as its retire saves the work on its kept ref
-   * first and then deletes the branch, so the part is read once more.
-   */
-  private async mergeSourceCommit(
-    repoDir: string,
+  /** Where a source's work is here now, past a retire that is putting it away (`sourceCommitHere`). */
+  private async sourceNow(
     source: MergeSource,
     record: TaskRecord,
-  ): Promise<string | null> {
-    const sha = await resolveCommit(repoDir, source.ref);
-    if (sha) return sha;
-    const again = branchFromSource(
+  ): Promise<SourceCommit | { refused: string }> {
+    const repoDir = record.repoId
+      ? this.options.repos.get(record.repoId)?.path
+      : await this.options.workspace.ensureDefaultRepo();
+    if (!repoDir) return { ...source, sha: null };
+    return sourceCommitHere(
       this.options.tasks,
-      source.task.key || source.task.id,
-      record.repoId,
-      record.id,
+      (taskId) => this.host.workspaceRetired(taskId),
+      repoDir,
+      source,
+      record,
     );
-    return "refused" in again ? null : resolveCommit(repoDir, again.ref);
   }
 
   /**
@@ -547,10 +547,12 @@ export class CrewBrief {
         ? programsWithheld(this.options, record)
         : undefined;
     if (withheld) sections.push([renderProgramsWithheldLine(withheld)]);
-    const branchFrom =
+    const listed =
       fromSource && record?.shape?.branch_from
         ? branchFromSource(this.options.tasks, record.shape.branch_from, record.repoId, record.id)
         : undefined;
+    const branchFrom =
+      record && listed && !("refused" in listed) ? await this.sourceNow(listed, record) : undefined;
     if (branchFrom && !("refused" in branchFrom)) {
       const source = {
         key: branchFrom.task.key || branchFrom.task.id,
@@ -570,7 +572,7 @@ export class CrewBrief {
           taskId,
           record?.repoId ?? null,
           branchFrom.task.id,
-          branchFrom.ref,
+          branchFrom.sha ?? branchFrom.ref,
         );
         sections.push([renderBranchFromCarriedLine({ ...source, carried })]);
       }
@@ -842,7 +844,16 @@ export class CrewBrief {
         );
       const { branch, keptRef, startingRef: home, ...rest } = facts;
       facts = rest;
-      const startingRef = home ?? branch ?? keptRef;
+      let startingRef = home ?? branch ?? keptRef;
+      const asking = this.options.tasks.get(taskId);
+      if (branch && startingRef === branch && source && asking) {
+        const now = await this.sourceNow({ task: source, ref: branch }, asking);
+        if (!("refused" in now)) startingRef = now.sha ?? now.ref;
+        // Put away with nothing saved: there is nothing to carry. A copy still
+        // recorded keeps the branch, so work that went missing stops the start.
+        else if (this.options.tasks.get(source.id)?.workspaceState !== "present")
+          startingRef = undefined;
+      }
       if (startingRef) {
         facts.startingRef = await machines.sourceRef(
           machine,

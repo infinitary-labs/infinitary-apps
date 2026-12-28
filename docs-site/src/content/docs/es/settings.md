@@ -183,7 +183,8 @@ Consulta [Manuales](/es/runbooks/).
 Comunidad tiene cuatro pestañas y se abre en la última que usaste, hasta que cierras la ventana.
 
 - **Buscar** muestra los manuales y paneles que comparte la gente.
-  Escribe en **Buscar un manual o panel** para buscar en las dos listas.
+  Se abre con los más recientes de cada tipo, y **Mostrar los…** abre la lista completa de manuales o de paneles.
+  Escribe en **Buscar un manual o panel** para buscar en las dos listas, con las mejores coincidencias primero.
   Pulsa uno para leer los archivos de un manual o ver lo que lee un panel, con su licencia, su repositorio y **Denunciar**.
   **Agregar** abre la misma tarjeta que pedírselo a tu primer oficial, y no se agrega nada hasta que pulsas **Agregar** en ella.
 - **Agregados** muestra cada manual y panel que agregaste de otra parte, con **Quitar**, y con **Actualizar** cuando hay una versión más nueva en la lista.

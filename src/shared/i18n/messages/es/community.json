@@ -4,6 +4,7 @@
   "communityAdded": "Agregado",
   "communityAddedNoPanels": "Aún no has agregado paneles.",
   "communityAddedNoRunbooks": "Aún no has agregado manuales.",
+  "communityAllKinds": "Todo",
   "communityBy": "por {author} · v{version}",
   "communityDoorPanels": "Paneles que comparte la gente",
   "communityDoorPanelsLine": "Encuentra un panel que alguien hizo y agrégalo.",
@@ -24,7 +25,11 @@
   "communityMineSignedOut": "Inicia sesión en GitHub en Ajustes para ver si está compartido.",
   "communityMineTakenBack": "Lo retiraste. Quienes lo agregaron conservan su copia.",
   "communityMineTakingBack": "Retirándose. Una tarjeta te pregunta antes de que algo cambie.",
+  "communityNewestPanels": "Paneles más recientes",
+  "communityNewestRunbooks": "Manuales más recientes",
   "communityNoMatch": "Nada de lo compartido coincide con «{words}».",
+  "communityNoMatchPanels": "Ningún panel coincide con «{words}».",
+  "communityNoMatchRunbooks": "Ningún manual coincide con «{words}».",
   "communityNoPanels": "Aún no hay paneles compartidos.",
   "communityNoRunbooks": "Aún no hay manuales compartidos.",
   "communityNotRead": "Aún no se ha leído.",
@@ -32,6 +37,18 @@
   "communityOutOfReach": "No se pudo acceder a la lista. Última lectura: {ago}.",
   "communityOutOfReachNever": "No se pudo acceder a la lista. Revisa la conexión a internet e inténtalo de nuevo.",
   "communityPanels": "Paneles",
+  "communityPanelsBest": {
+    "plural": "count",
+    "one": "{count} panel, primero las mejores coincidencias",
+    "many": "{count} de paneles, primero las mejores coincidencias",
+    "other": "{count} paneles, primero las mejores coincidencias"
+  },
+  "communityPanelsNewest": {
+    "plural": "count",
+    "one": "{count} panel, primero los más recientes",
+    "many": "{count} de paneles, primero los más recientes",
+    "other": "{count} paneles, primero los más recientes"
+  },
   "communityPanelsPlace": "Paneles compartidos",
   "communityPlaceWords": "buscar, agregar, explorar, otras personas",
   "communityReading": "Leyendo la lista…",
@@ -40,10 +57,39 @@
   "communityReportNamed": "Denunciar {name}",
   "communityRepository": "Repositorio",
   "communityRunbooks": "Manuales",
+  "communityRunbooksBest": {
+    "plural": "count",
+    "one": "{count} manual, primero las mejores coincidencias",
+    "many": "{count} de manuales, primero las mejores coincidencias",
+    "other": "{count} manuales, primero las mejores coincidencias"
+  },
+  "communityRunbooksNewest": {
+    "plural": "count",
+    "one": "{count} manual, primero los más recientes",
+    "many": "{count} de manuales, primero los más recientes",
+    "other": "{count} manuales, primero los más recientes"
+  },
   "communityRunbooksPlace": "Manuales compartidos",
   "communityShareNewVersion": "Compartir versión nueva",
   "communityShareNewVersionNamed": "Compartir una versión nueva de {name}",
-  "communityShowMore": "Mostrar más",
+  "communityShowAllPanels": {
+    "plural": "count",
+    "one": "Mostrar {count} panel",
+    "many": "Mostrar los {count} de paneles",
+    "other": "Mostrar los {count} paneles"
+  },
+  "communityShowAllRunbooks": {
+    "plural": "count",
+    "one": "Mostrar {count} manual",
+    "many": "Mostrar los {count} de manuales",
+    "other": "Mostrar los {count} manuales"
+  },
+  "communityShowMoreCount": {
+    "plural": "count",
+    "one": "Mostrar {count} más",
+    "many": "Mostrar {count} más",
+    "other": "Mostrar {count} más"
+  },
   "communityTabFind": "Buscar",
   "communityTabMine": "Míos",
   "communityTabsUpdateThere": "Actualiza Infinitary en {computer} para ver lo que agregaste y creaste.",
@@ -53,6 +99,7 @@
   "communityTryAgain": "Volver a intentar",
   "communityUnreadable": "Esta versión de Infinitary no puede leer la lista más reciente. Actualiza Infinitary para verla.",
   "communityUpdateThere": "Actualiza Infinitary en {computer} para ver lo que comparte la gente.",
+  "communityWhichKind": "Tipo",
   "communityWhyGone": "Ya no se comparte.",
   "communityWhyMoved": "La lista ahora indica otros archivos para esta versión, así que no se puede agregar.",
   "communityWhyTaken": "Ya hay algo con este nombre. Quítalo primero y luego agrega este.",

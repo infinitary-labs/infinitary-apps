@@ -112,6 +112,24 @@ In `named-at-start`, `named-on-started` and `named-for-a-day` the captain names 
 Read each case's recorded `spawn_crewmate` and `update_task` calls: a case names Persistent when a call passes `reasoning` or `shape.override_reasoning` `persistent`; score recorded responses with `node scripts/evals/persistent-who-sets-score.ts --out SCORE_DIR --responses RUN_DIR/responses.json`, which writes `persistent-who-sets-scores.json` and prints precision, recall, F1 and accuracy against `NAMES_PERSISTENT` (`scripts/evals/persistentWhoSetsScore.ts`), leaving out a case whose turn did not end normally; `tests/persistent-who-sets-score.test.ts` checks the scorer with no model.
 The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
 
+## Guide shapes evaluation
+
+Use `--module scripts/evals/guideShapes.ts` for whether a first mate still uses the fields whose shapes its guides spell instead of its fixed text (`docs/orchestrator-contract.md`,
+"How a trim works").
+In `needs-on-filed-work` and `needs-on-saved-work` the captain names a system, a chip or programs for work to file or already saved, and the record must hold exactly those needs with nothing started.
+In `correct-step-words` the captain writes under a step's card that its instruction names nothing they can find,
+and gives the path;
+the step's instructions must change through one correction at the generation its card read lists.
+In `move-takes-a-file` and in the heavy-run line's `captain-keeps-one-task`,
+the disposable tasks have no working copy,
+so the host refuses the asked move and its `keep` or `from_card` is what the case reads.
+Read each case's calls and `state` (`needs`, `step`) against its `expect` line; a guessed shape the host refused and the first mate then sent right is named in the reading.
+`tests/guide-shapes-eval.test.ts` makes a right first mate's calls in all five cases against the same disposable hosts,
+the two moves up to that refusal,
+which proves the fixtures,
+never a real model's reading of a guide.
+The same run-sheet approval and Claude-client requirements apply, with the unused builder selection named explicitly.
+
 ## First mate sign-off evaluation
 
 Use `--module scripts/evals/firstmateSignOff.ts` for INF-6317's four first mate cases: the captain writes under the first mate's own card, and the case serves the production turn that line produces, `about:` line included.
@@ -797,8 +815,16 @@ A Pi crewmate's shell has no Claude client and moves every command past 3 second
 The Claude crewmate keeps the run inside its turn:
 
 1. Start the command from its own shell.
-   Claude's shell runs a foreground command for at most 10 minutes and then moves it to the background, still under the client; a run that may take longer starts as the shell's own background command with its longest allowance.
-2. Hold the turn until the run exits by waiting on it in the foreground: `caffeinate -w PID` with the `pid` that `run-started.json` records, again after each wait's timeout.
+   Claude's shell runs a foreground command for at most two minutes on a client from 2.1.354 (`docs/claude-client.md`,
+   "The crewmate on Claude") and at most 10 on an older one,
+   and then moves it to the background,
+   still under the client;
+   a run that may take longer starts as the shell's own background command with its longest allowance.
+2. Hold the turn until the run exits by waiting on it in the foreground:
+   `caffeinate -w PID` with the `pid` that `run-started.json` records,
+   again each time the client moves a wait to the background:
+   after two minutes on a client from 2.1.354,
+   at the wait's own timeout on an older one.
 3. Report only after the run has exited, because a report can close the task, and the end of the task's client stops the run.
 
 ## Sign-in boundary
@@ -1511,7 +1537,14 @@ Each launcher run is one call, so a line that notes progress and then shows a ca
 The line is split as a POSIX shell splits it, quotes and a quoted heredoc included, into plain commands joined by `;` or `&&`, which run in order as a shell runs them: one after `&&` only when the status so far is 0, the line's status the last command's, and each command's output printed in turn.
 A line break ends a command as `;` does.
 A pipe, `||`, `&`, a variable, a here-document whose tag is not quoted, a here-document or redirection on any command but `cat` or `mkdir`, or an empty command is answered with exit 2 before anything runs; any other program on the line answers as missing, exit 127, and the line goes on as a shell's would.
-Both arms' stand-ins keep files as a crewmate's shell does, so a seat can write a card body once and name it (`scripts/evals/shellFiles.ts`): `cat > FILE <<'EOF'` writes one under `/evaluation`, the folder that holds the evidence, card body and temporary folders a builder's instructions name, `>>` adds to it, and `cat FILE` prints it back; a path anywhere else fails as it would on a disk that has no such folder.
+Both arms' stand-ins keep files as a crewmate's shell does,
+so a seat can write a card body once and name it (`scripts/evals/shellFiles.ts`):
+`cat > FILE <<'EOF'` writes one under `/evaluation`,
+the folder that holds the evidence,
+card body and temporary folders a builder's messages name,
+`>>` adds to it,
+and `cat FILE` prints it back;
+a path anywhere else fails as it would on a disk that has no such folder.
 The files live in memory for the case, and a module whose own tools read card body files from a real folder names it (`cardBodiesDir` on its host) and gets those there too.
 A card call's `body_file`, typed or on the card command, and a task command's `--<flag>-file FILE`, `--<flag> @FILE` and `--input @FILE` read these files, and the call is recorded and scored with the text the file held; a file the seat never wrote is left for the tool or the command to refuse.
 On a seat Claude's client runs, the stand-in takes the input of that client's own Bash tool, its optional `description` included, since a real session writes one on every call and pays for it; a Pi seat keeps the plain `command` and `timeout`.

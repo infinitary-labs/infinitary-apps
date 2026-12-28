@@ -157,6 +157,68 @@ export const listingsViewSchema = z.object({
 
 export type ListingsView = z.infer<typeof listingsViewSchema>;
 
+/** The most rows one answer of `inf:settings:listings:find` holds. */
+export const LISTED_ROWS = 20;
+/** The rows of each kind an ask for both answers. */
+export const LISTED_EACH_ROWS = 6;
+export const LISTED_WORDS_MAX = 200;
+
+const LISTED_PLACE = /^\d{1,3}\.[012]\.\d{4}-\d{2}-\d{2}\.[a-z0-9-]+$/;
+
+/** A question to the public list; `listingSearch.ts` in the core says which item comes before which. */
+export const listedAskSchema = z.strictObject({
+  /** What is looked for, as typed; none asks for the newest. */
+  words: z.string().max(LISTED_WORDS_MAX),
+  kind: z.enum(["panel", "runbook"]).optional(),
+  /** An earlier answer's `next`: the rows after its last one. */
+  after: z.string().max(200).regex(LISTED_PLACE).optional(),
+  /** The first few of each kind, judged as one search. */
+  each: z.literal(true).optional(),
+  /**
+   * `newest` asks for the list again first, `daily` only when it is a day old. Without it the
+   * answer is of the list as last read, so no key typed waits on a network.
+   */
+  read: z.enum(["newest", "daily"]).optional(),
+});
+
+export type ListedAsk = z.infer<typeof listedAskSchema>;
+
+const { id, kind, name, description, author, repository, folder, license } = listingSchema.shape;
+
+/** One found item: its newest version alone, and how it stands with this home. */
+export const listedRowSchema = z.object({
+  ...{ id, kind, name, description, author, repository, folder, license },
+  version: listingVersionSchema.shape.version,
+  commit: listingCommitSchema,
+  added: z.literal(true).optional(),
+  /** The organization's install sources do not allow its repository. */
+  blocked: z.literal(true).optional(),
+  /** The captain shared it. */
+  mine: z.literal(true).optional(),
+  /** The newer version Update takes, of an added item. */
+  update: z.string().optional(),
+});
+
+export type ListedRow = z.infer<typeof listedRowSchema>;
+
+const perKindSchema = z.object({ panel: z.number(), runbook: z.number() });
+
+export const listedFoundSchema = z.object({
+  state: z.enum(LISTINGS_STATES),
+  /** When the list was read, or null when it never was. */
+  readAt: z.number().nullable(),
+  /** How many of each kind are shared, whatever was asked. */
+  shared: perKindSchema,
+  /** How many of each kind the question finds. */
+  found: perKindSchema,
+  /** Best first; an ask for each kind answers the runbooks, then the panels. */
+  rows: z.array(listedRowSchema),
+  /** Where to continue from, when more are found than these rows and those before them. */
+  next: z.string().optional(),
+});
+
+export type ListedFound = z.infer<typeof listedFoundSchema>;
+
 /**
  * Why a listed item is not shown or added: how the list was read or what it says of the item
  * (`out-of-reach` to `moved`), `blocked` by the organization's install sources, `unfetched` when its
@@ -223,7 +285,10 @@ export type ListedAddAnswer = z.infer<typeof listedAddAnswerSchema>;
 
 /** The window's requests about the public list (`FirstmateApi.listings`). */
 export type ListingsApi = {
+  /** The whole list, which windows and phones from before `find` read. */
   get: (fresh?: boolean) => Promise<ListingsView>;
+  /** The items a question finds, a page at a time. */
+  find: (ask: ListedAsk) => Promise<ListedFound>;
   /** The captain's own panels and runbooks, each with how it stands in the list as last read. */
   mine: () => Promise<MineItem[]>;
   /** What a listed runbook's files say or a listed panel reaches, read there and added nowhere. */

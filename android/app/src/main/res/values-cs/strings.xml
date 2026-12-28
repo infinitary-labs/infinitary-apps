@@ -1176,6 +1176,7 @@
     <string name="cardConsentMovesDetail">Vaše úkoly, každý jen po vašem kliknutí nebo stisku klávesy v panelu. Nikdy nemůže slučovat ani zahazovat.</string>
     <string name="cardConsentMovesLine">Po kliknutí může vaše úkoly zařadit do fronty, spustit a vzdát</string>
     <string name="cardConsentMovesValue">Vaše úkoly po kliknutí: zařadit do fronty, spustit a vzdát</string>
+    <string name="cardConsentNoMaker">Neuvádí autora, takže se zobrazuje jako jeden z vašich vlastních panelů.</string>
     <string name="cardConsentNothingOfYours">Nic vašeho</string>
     <string name="cardConsentPanelNote">Nespouští v aplikaci žádný vlastní kód a nic neposílá mimo %1$s.</string>
     <string name="cardConsentPanelNoteThrough">Nespouští v aplikaci žádný vlastní kód a nic neposílá mimo %1$s jinak než přes tyto integrace.</string>
@@ -1207,6 +1208,8 @@
     <string name="cardConsentTurnBackOn">Můžete to znovu zapnout.</string>
     <string name="cardConsentTurnsOff">Vypíná</string>
     <string name="cardConsentTurnsOffInProject">Jen pro úkoly projektu %1$s, dokud je toto zapnuté.</string>
+    <string name="cardConsentUpdateAsks">Nová verze panelu %1$s žádá o něco jiného, než s čím jste souhlasili.</string>
+    <string name="cardConsentUpdateDropsMaker">Nová verze panelu %2$s už neuvádí svého autora: %1$s.</string>
     <string name="cardConsentUses">Používá</string>
     <plurals name="cardConsentUsesActions">
         <item quantity="one">%2$s, akce %3$s, podle jejího pravidla v Nastavení → Integrace.</item>
@@ -1229,6 +1232,9 @@
         <item quantity="other">%1$s commitů není nikomu připsáno: adresa jejich autora nebo commitera nepatří žádné osobě</item>
     </plurals>
     <string name="cardCreditsKeepWaiting">Čekat dál</string>
+    <string name="cardCreditsUnknownCrew">OpenCode neuvádí, zda je u tohoto účtu zapnuté Use balance. Pokud ano, může vaše posádka po vyčerpání všech zahrnutých limitů pokračovat z vašeho zůstatku OpenCode. Pokud je vypnuté, OpenCode požadavek odmítne a práce počká.</string>
+    <string name="cardCreditsUnknownCrewThere">OpenCode neuvádí, zda je u tohoto účtu zapnuté Use balance. Pokud ano, může práce posádky %1$s po vyčerpání všech zahrnutých limitů pokračovat z vašeho zůstatku OpenCode. Pokud je vypnuté, OpenCode požadavek odmítne a práce počká.</string>
+    <string name="cardCreditsUnknownFirstmate">OpenCode neuvádí, zda je u tohoto účtu zapnuté Use balance. Pokud ano, mohou váš první důstojník a posádka po vyčerpání všech zahrnutých limitů pokračovat z vašeho zůstatku OpenCode. Pokud je vypnuté, OpenCode požadavek odmítne a vaše zprávy počkají. Vaše zprávy zůstávají uložené.</string>
     <string name="cardCrewRefusedHeld">Na tomto účtu se nespustí žádná nová práce posádky a práce posádky, která už na něm je, počká, dokud ji neobnovíte. Pozastavit nebo odebrat účet můžete i nadále v Nastavení.</string>
     <string name="cardCrewRefusedKeep">Nechat zadržené</string>
     <string name="cardCrewRefusedMoved">Váš první důstojník pochopil hlášení úkolu %2$s tak, že poskytovatel %1$s tento účet odmítá, a přesunul úkol k jinému poskytovateli. Hlášení znělo:</string>
@@ -2232,6 +2238,7 @@
     <string name="communityAdded">Přidáno</string>
     <string name="communityAddedNoPanels">Zatím jste nepřidali žádné panely.</string>
     <string name="communityAddedNoRunbooks">Zatím jste nepřidali žádné postupy.</string>
+    <string name="communityAllKinds">Vše</string>
     <string name="communityBy">od %1$s · v%2$s</string>
     <string name="communityDoorPanels">Panely, které lidé sdílejí</string>
     <string name="communityDoorPanelsLine">Najděte panel, který někdo vytvořil, a přidejte si ho.</string>
@@ -2252,7 +2259,11 @@
     <string name="communityMineSignedOut">Přihlaste se v Nastavení ke GitHubu, abyste viděli, zda se položka sdílí.</string>
     <string name="communityMineTakenBack">Stáhli jste to. Kdo si to přidal, má svou kopii dál.</string>
     <string name="communityMineTakingBack">Stahuje se. Než se cokoli změní, zeptá se vás karta.</string>
+    <string name="communityNewestPanels">Nejnovější panely</string>
+    <string name="communityNewestRunbooks">Nejnovější postupy</string>
     <string name="communityNoMatch">Nic sdíleného neodpovídá hledání „%1$s“.</string>
+    <string name="communityNoMatchPanels">Žádné panely neodpovídají hledání „%1$s“.</string>
+    <string name="communityNoMatchRunbooks">Žádné postupy neodpovídají hledání „%1$s“.</string>
     <string name="communityNoPanels">Zatím nejsou sdíleny žádné panely.</string>
     <string name="communityNoRunbooks">Zatím nejsou sdíleny žádné postupy.</string>
     <string name="communityNotRead">Zatím nenačteno.</string>
@@ -2260,6 +2271,18 @@
     <string name="communityOutOfReach">Seznam není dostupný. Naposledy načteno: %1$s.</string>
     <string name="communityOutOfReachNever">Seznam není dostupný. Zkontrolujte připojení k internetu a zkuste to znovu.</string>
     <string name="communityPanels">Panely</string>
+    <plurals name="communityPanelsBest">
+        <item quantity="one">%1$s panel, od nejlepší shody</item>
+        <item quantity="few">%1$s panely, od nejlepší shody</item>
+        <item quantity="many">%1$s panelu, od nejlepší shody</item>
+        <item quantity="other">%1$s panelů, od nejlepší shody</item>
+    </plurals>
+    <plurals name="communityPanelsNewest">
+        <item quantity="one">%1$s panel, od nejnovějších</item>
+        <item quantity="few">%1$s panely, od nejnovějších</item>
+        <item quantity="many">%1$s panelu, od nejnovějších</item>
+        <item quantity="other">%1$s panelů, od nejnovějších</item>
+    </plurals>
     <string name="communityPanelsPlace">Sdílené panely</string>
     <string name="communityPlaceWords">najít, přidat, procházet, ostatní lidé</string>
     <string name="communityReading">Načítání seznamu…</string>
@@ -2268,10 +2291,39 @@
     <string name="communityReportNamed">Nahlásit %1$s</string>
     <string name="communityRepository">Repozitář</string>
     <string name="communityRunbooks">Postupy</string>
+    <plurals name="communityRunbooksBest">
+        <item quantity="one">%1$s postup, od nejlepší shody</item>
+        <item quantity="few">%1$s postupy, od nejlepší shody</item>
+        <item quantity="many">%1$s postupu, od nejlepší shody</item>
+        <item quantity="other">%1$s postupů, od nejlepší shody</item>
+    </plurals>
+    <plurals name="communityRunbooksNewest">
+        <item quantity="one">%1$s postup, od nejnovějších</item>
+        <item quantity="few">%1$s postupy, od nejnovějších</item>
+        <item quantity="many">%1$s postupu, od nejnovějších</item>
+        <item quantity="other">%1$s postupů, od nejnovějších</item>
+    </plurals>
     <string name="communityRunbooksPlace">Sdílené postupy</string>
     <string name="communityShareNewVersion">Sdílet novou verzi</string>
     <string name="communityShareNewVersionNamed">Sdílet novou verzi: %1$s</string>
-    <string name="communityShowMore">Zobrazit více</string>
+    <plurals name="communityShowAllPanels">
+        <item quantity="one">Zobrazit %1$s panel</item>
+        <item quantity="few">Zobrazit všechny %1$s panely</item>
+        <item quantity="many">Zobrazit všech %1$s panelu</item>
+        <item quantity="other">Zobrazit všech %1$s panelů</item>
+    </plurals>
+    <plurals name="communityShowAllRunbooks">
+        <item quantity="one">Zobrazit %1$s postup</item>
+        <item quantity="few">Zobrazit všechny %1$s postupy</item>
+        <item quantity="many">Zobrazit všech %1$s postupu</item>
+        <item quantity="other">Zobrazit všech %1$s postupů</item>
+    </plurals>
+    <plurals name="communityShowMoreCount">
+        <item quantity="one">Zobrazit %1$s další</item>
+        <item quantity="few">Zobrazit %1$s další</item>
+        <item quantity="many">Zobrazit %1$s dalšího</item>
+        <item quantity="other">Zobrazit %1$s dalších</item>
+    </plurals>
     <string name="communityTabFind">Najít</string>
     <string name="communityTabMine">Moje</string>
     <string name="communityTabsUpdateThere">Aktualizujte Infinitary na počítači %1$s, abyste viděli, co jste přidali a vytvořili.</string>
@@ -2281,6 +2333,7 @@
     <string name="communityTryAgain">Zkusit znovu</string>
     <string name="communityUnreadable">Tato verze Infinitary neumí načíst nejnovější seznam. Aktualizujte Infinitary, abyste ho viděli.</string>
     <string name="communityUpdateThere">Aktualizujte Infinitary na počítači %1$s, abyste viděli, co lidé sdílejí.</string>
+    <string name="communityWhichKind">Druh</string>
     <string name="communityWhyGone">Už se nesdílí.</string>
     <string name="communityWhyMoved">Seznam teď pro tuto verzi uvádí jiné soubory, takže ji nelze přidat.</string>
     <string name="communityWhyTaken">Něco s tímto názvem tu už je. Nejdřív to odeberte a pak přidejte toto.</string>
@@ -3281,6 +3334,8 @@
     <string name="feedMacosPlaceRemovable">soubory na externím disku</string>
     <string name="feedMacosRefused">macOS na počítači %1$s má odpověď pro program %2$s: Nepovolovat</string>
     <string name="feedMacosSomeProgram">bez názvu</string>
+    <string name="feedMacosUnanswered">Infinitary ukončil program %3$s: macOS na počítači %1$s se zeptal na přístup (%2$s) a nikdo tam neodpověděl</string>
+    <string name="feedMacosUnansweredAny">Infinitary ukončil program %2$s: macOS na počítači %1$s požádal o oprávnění a nikdo tam neodpověděl</string>
     <string name="feedMacosUnheard">Infinitary už nemůže zjistit, zda má macOS odpověď</string>
     <string name="feedMerged">Sloučeno</string>
     <string name="feedMergesOnItsOwn">slučuje sám</string>
@@ -3294,6 +3349,7 @@
     <string name="feedNoted">Poznamenáno: %1$s</string>
     <string name="feedPersonalized">První důstojník · přizpůsobeno: %1$s</string>
     <string name="feedProblem">Problém: %1$s</string>
+    <string name="feedProblemClientStartShortage">počítač neměl místo ke spuštění programu člena posádky – zkuste to za chvíli znovu</string>
     <string name="feedProblemFirstMateTold">něco se pokazilo – váš první důstojník o tom ví</string>
     <string name="feedProblemNamedFirstMateTold">%1$s – váš první důstojník o tom ví</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s – aplikace to sama zkouší znovu</string>
@@ -3523,10 +3579,12 @@
     <string name="integrationsAskWhole">Celý požadavek</string>
     <string name="integrationsAsksAlwaysHereLine">Totéž a pozdější volání na stejných místech poběží z jakéhokoli úkolu bez ptaní, dokud je neodeberete v Nastavení.</string>
     <string name="integrationsClientFileNotTaken">%1$s v této verzi aplikace Infinitary nepřijímá soubor klienta.</string>
+    <string name="integrationsConfirmGone">Samotné znění otázky už není uložené.</string>
     <string name="integrationsConfirmKeeps">Volbu „Vždy“ si pamatuje %1$s, ne aplikace Infinitary.</string>
     <string name="integrationsConfirmNotNow">Teď ne</string>
     <string name="integrationsConfirmNothingAsks">Akce „%1$s“ je nastavená tak, aby běžela bez dotazu aplikace Infinitary. Po volbě „Vždy“ zde se %2$s přestane ptát tam, kam tato volba sahá, takže se tam před ní nic nezeptá. Volbu si pamatuje %2$s, ne aplikace Infinitary.</string>
     <string name="integrationsConfirmSendAsks">Dokud je u akce „%1$s“ nastaveno „Zeptá se vás“, aplikace Infinitary se vás dál ptá před každým odesláním, které není povolené jinak. Volba „Vždy“ zde zruší dotaz, který klade %2$s, u všech odeslání, takže ta už povolená pak proběhnou bez dotazu. Volbu si pamatuje %2$s, ne aplikace Infinitary.</string>
+    <string name="integrationsConfirmShown">Samotné znění otázky se zobrazuje jen na této kartě.</string>
     <string name="integrationsConfirmStepLine">Tato otázka se týká kroku %3$s, čtení, které akce „%1$s“ potřebuje. Vaším kliknutím na ni odpovíte, akce „%1$s“ pak pokračuje a %2$s se může před dalším krokem zeptat znovu.</string>
     <string name="integrationsConfirmStepTitle">%2$s se ptá před krokem %3$s, který patří k akci „%1$s“</string>
     <string name="integrationsConfirmTitle">%2$s se ptá před akcí „%1$s“</string>
@@ -3793,9 +3851,11 @@
     <string name="integrationsXSetupTitle">Připojit X přes vlastní aplikaci</string>
     <string name="integrationsXSetupTraining">X zakazuje trénovat na svých příspěvcích základní model. Na čem trénuje váš poskytovatel AI, určují jeho vlastní podmínky.</string>
     <string name="integrationsXSetupWhichApp">Aplikace X</string>
+    <string name="keptAllowance">Zatím nelze sloučit: úkol čeká na limit vašeho tarifu. Vaše sloučení zůstává naplánované a proběhne, jakmile bude limit zpět.</string>
     <string name="keptChecks">Vaše sloučení čeká: ne všechny kontroly prošly. Vaše schválení platí dál. Pokud oprava změní práci, člen posádky se vás zeptá znovu, ledaže se úkol slučuje sám nebo se na to vztahuje některá z vašich trvalých zásad; jinak sloučení proběhne, jakmile kontroly projdou.</string>
     <string name="keptChecksFailed">Vaše sloučení čeká na opravu: kontroly selhaly. Oprava přinese novou verzi s novými kontrolami: pokud změnila práci, člen posádky se vás zeptá znovu na nové kartě, ledaže se úkol slučuje sám nebo se na to vztahuje některá z vašich trvalých zásad; jinak vaše sloučení proběhne, jakmile kontroly projdou.</string>
     <string name="keptConflict">Zatím nelze sloučit: změna koliduje s novější prací v projektu. Vaše sloučení zůstává naplánované a proběhne, jakmile ji člen posádky aktualizuje a její kontroly projdou.</string>
+    <string name="keptContinuation">Zatím nelze sloučit: úkol čeká na své naplánované pokračování. Vaše sloučení zůstává naplánované a proběhne, jakmile bude úkol pokračovat.</string>
     <string name="keptDecisionQuestion">Zatím nelze sloučit: otázka „%1$s“ čeká na vaši odpověď. Vaše sloučení zůstává naplánované a proběhne, jakmile odpovíte.</string>
     <string name="keptDecisionWait">Zatím nelze sloučit: její člen posádky čeká na vaši odpověď. Vaše sloučení zůstává naplánované a proběhne, jakmile odpovíte.</string>
     <string name="keptDraft">Zatím nelze sloučit: pull request je zatím koncept. Vaše sloučení zůstává naplánované a proběhne, jakmile bude připraven k posouzení.</string>
@@ -5892,8 +5952,8 @@
     <string name="placeUncomparedWait">Ke spuštění čeká na kompatibilní počítač s volnou kapacitou. Rozpracovaná práce zůstává tam, kde začala.</string>
     <string name="placeUseOnNoneHere">Žádný účet na tomto počítači nesmí spouštět práci tohoto projektu. Přidejte projekt do volby „Použít pro“ u některého účtu v Nastavení → Inteligence.</string>
     <string name="placeUseOnWait">Čeká: žádný účet, který by mohl použít, nesmí spouštět projekt %1$s. Přidejte projekt %1$s do volby „Použít pro“ u některého účtu v Nastavení → Inteligence.</string>
-    <string name="placeWaitMoveAsked">Na konci svého kola se přesune z počítače %1$s na počítač %3$s: jeho náročný běh čeká už %2$s min ve frontě na počítači %1$s.</string>
-    <string name="placeWaitMoved">Přesunut z počítače %1$s na počítač %3$s: jeho náročný běh čekal %2$s min ve frontě na počítači %1$s.</string>
+    <string name="placeWaitMoveAsked">Na konci svého kola opustí %1$s a přesune se na %3$s: %1$s drží jeho náročný běh ve frontě už %2$s min.</string>
+    <string name="placeWaitMoved">Opustil %1$s a přesunul se na %3$s: %1$s držel jeho náročný běh ve frontě %2$s min.</string>
     <string name="placeWorkHoursMoveAsked">Na konci svého kola opustí %1$s a přesune se na %2$s: doba, kdy %1$s přijímá práci, kterou mu aplikace posílá, skončila.</string>
     <string name="placeWorkHoursMoved">Opustil %1$s a přesunul se na %2$s: doba, kdy %1$s přijímá práci, kterou mu aplikace posílá, skončila.</string>
     <string name="placeWorkHoursPaused">Pozastaven – drží ho %1$s, dokud některému počítači nezačne doba, kdy přijímá práci, kterou mu aplikace posílá. Zprávy pro něj čekají.</string>
@@ -6659,6 +6719,7 @@
     <string name="recordNoteCrewDependenciesFailed">závislosti projektu se nepodařilo nainstalovat – %1$s; člen posádky to může udělat sám</string>
     <string name="recordNoteCrewDependenciesFetched">závislosti nainstalovány; ve sdíleném úložišti pnpm chyběly balíčky, takže byly staženy (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">závislosti projektu jsou nainstalovány (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">závislosti projektu se nenainstalovaly: node_modules odkazuje na složku mimo tuto pracovní kopii a instalace by ji změnila</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">jeho dřívější konverzaci se nepodařilo znovu otevřít, takže začíná novou</string>
     <string name="recordNoteCrewGuidanceDropped">První důstojník zahodil usměrnění čekající na člena posádky: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">usměrnění nebylo doručeno – %2$s: %1$s</string>
@@ -7831,6 +7892,8 @@
     <string name="settingsAddRepositoryTitle">Přidat repozitář</string>
     <string name="settingsAddedAsking">Jeho karta čeká na vaši odpověď.</string>
     <string name="settingsAddedFrom">Autor %1$s · %2$s · verze %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · verze %2$s</string>
+    <string name="settingsAddedFromUnversioned">Autor %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">Odebrat %1$s? Odeberou se i soubory a uložená data.</string>
     <string name="settingsAddedPanels">Přidané</string>
     <string name="settingsAddedStopped">Zastaveno: položka byla stažena z Komunity jako škodlivá. Nic nedělá, dokud ji znovu nezapnete.</string>
@@ -8545,6 +8608,8 @@
     <string name="settingsDevicesExpiredLink">Platnost odkazu vypršela dřív, než ho některý počítač použil.</string>
     <string name="settingsDevicesExpiredPhone">Platnost odkazu vypršela dřív, než ho některý telefon použil.</string>
     <string name="settingsDevicesExpiredPhoneReady">Až bude telefon připravený, vytvořte nový.</string>
+    <string name="settingsDevicesFirewallBoth">Firewall na tomto počítači může blokovat vaše ostatní počítače a prohlížeče na vašich ostatních zařízeních.</string>
+    <string name="settingsDevicesFirewallBrowsers">Firewall na tomto počítači může blokovat prohlížeče na vašich ostatních zařízeních.</string>
     <string name="settingsDevicesFirewallHere">Firewall na tomto počítači může vaše ostatní počítače blokovat.</string>
     <string name="settingsDevicesFirewallNixos">Chcete-li je povolit, přidejte toto do své konfigurace NixOS a znovu ji sestavte:</string>
     <string name="settingsDevicesFirewallRunOnce">Chcete-li je povolit, spusťte jednou v terminálu:</string>
@@ -9739,6 +9804,7 @@
     <string name="settingsOutsideDataDeleteButton">Smazat</string>
     <string name="settingsOutsideDataDescription">Ve všech uložených konverzacích nahradí poznámkou data, která četli váš první důstojník a posádka: %3$s. Platí to pro %1$s i pro počítače, na kterých běží vaše práce. Data se navíc smažou sama po uplynutí lhůty od přečtení (počet dní: %2$s).</string>
     <string name="settingsOutsideDataGoogleContent">obsah z Googlu</string>
+    <string name="settingsOutsideDataOldCopies">Staré kopie, například to, co zůstalo po přesunu na jiný počítač, zůstávají, dokud nebudou odebrány.</string>
     <string name="settingsOutsideDataXContent">obsah z X</string>
     <string name="settingsPanelsAppOnlyHides">Vlastní panely aplikace lze jen skrýt</string>
     <string name="settingsPanelsBottom">Dole</string>
@@ -10687,9 +10753,14 @@
     <string name="settingsSubscriptionsCreditsCopilotAvailable">Placené prémiové požadavky zapnuty</string>
     <string name="settingsSubscriptionsCreditsCopilotOff">Placené prémiové požadavky vypnuty</string>
     <string name="settingsSubscriptionsCreditsKeepsGoing">pokračuje na kredity</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeInUse">Teď odpovídá z vašeho zůstatku OpenCode</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeOff">Use balance vypnuto</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeSpent">Zůstatek nebo rozpočet OpenCode vyčerpán</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeUnknown">Stav Use balance zatím není známý</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldLabel">potřebuje kredity</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldText">Zůstatek kreditů tohoto přihlášení je příliš nízký.</string>
     <string name="settingsSubscriptionsCreditsWhere">změňte to na webu %1$s</string>
+    <string name="settingsSubscriptionsCreditsWhereRefresh">změňte to na webu %2$s, pak stiskněte %1$s</string>
     <string name="settingsSubscriptionsCrewPreferredMarkTitle">Práce posádky dává přednost tomuto účtu</string>
     <string name="settingsSubscriptionsDotNoReading">%1$s · limit nenačten</string>
     <string name="settingsSubscriptionsDotNotSignedInYet">zatím nepřihlášeno</string>
@@ -12095,7 +12166,9 @@
     <string name="taskTimeLaneNothingRecorded">Nic nezaznamenáno</string>
     <string name="taskTimeLaneRead">%2$s, %1$s</string>
     <string name="taskTimeLaneReview">Posouzení</string>
+    <string name="taskTimeLaneWaitingForStart">Čeká na „Spustit“</string>
     <string name="taskTimeLaneWaitingInLine">Čeká ve frontě</string>
+    <string name="taskTimeLaneWaitingOnWork">Čeká na jinou práci</string>
     <string name="taskTimeLaneWaitingOnYou">Čeká na vás</string>
     <string name="taskTimeLaneWorking">Pracuje</string>
     <string name="taskTimeMinutes">%1$s min</string>
@@ -12587,7 +12660,9 @@
     <string name="viewPillControlOff">Tento počítač přijímá práci pro vašeho prvního důstojníka na počítači %1$s. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$s.</string>
     <string name="viewPillNewer">Počítač %1$s má novější Infinitary. Pro provádění změn aktualizujte Infinitary na tomto počítači.</string>
     <string name="viewPillNewerHears">Počítač %1$s má novější Infinitary. Váš první důstojník vaše zprávy dál slyší a tlačítka se vrátí, jakmile se Infinitary na tomto počítači aktualizuje.</string>
+    <string name="viewPillNoControl">Tento počítač nemůže ovládat vašeho prvního důstojníka na počítači %1$s. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$s.</string>
     <string name="viewPillOlderHears">Počítač %1$s má starší Infinitary. Váš první důstojník vaše zprávy dál slyší a tlačítka se vrátí, jakmile se Infinitary na něm aktualizuje.</string>
+    <string name="viewPillWorkStarting">Tento počítač se připravuje přijímat práci pro vašeho prvního důstojníka na počítači %1$s. Ovládat ho nemůže. Chcete-li ho ovládat odsud, zapněte pro tento počítač „Může ovládat vašeho prvního důstojníka“ v Nastavení → Zařízení na počítači %1$s.</string>
     <string name="viewReturnPasteLabel">Adresa, na které váš prohlížeč skončil po přihlášení ke službě %1$s</string>
     <string name="viewReturnPasteLead">Schvalte přístup na stránce služby %1$s. Váš prohlížeč pak skončí na stránce, která není dostupná. Zkopírujte adresu té stránky a vložte ji sem.</string>
     <string name="viewReturnPastePlaceholder">vložte adresu</string>

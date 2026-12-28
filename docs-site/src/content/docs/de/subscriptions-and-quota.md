@@ -253,9 +253,12 @@ Auf der Karte kannst du **Kontingent erneut prüfen** wählen, deinen ersten Off
 Findet die erneute Prüfung keine Änderung, bietet die Karte auch an, es bei deinem Anbieter noch einmal zu versuchen, etwa mit **Try Claude again**, für den Fall, dass dein erster Offizier ihn über eine andere Anmeldung erreicht; ist das Kontingent noch aufgebraucht, pausiert er wieder.
 
 Manche Anbieter können weiter antworten, und zwar mit Guthaben, das du bei ihnen eingerichtet hast.
-Bei einem Claude- oder Codex-Konto enthält das Menü **Mit Guthaben weitermachen**.
+Bei einem Claude-, Codex- oder OpenCode-Go-Konto enthält das Menü **Mit Guthaben weitermachen**.
 Deine Crew gibt Guthaben dann erst nach jedem enthaltenen Kontingent aus.
 Infinitary kauft nie Guthaben und legt auch nie dessen Limit fest; das erledigt die Website des Anbieters.
+OpenCode Go nutzt dein OpenCode-Guthaben, sobald **Use balance** auf opencode.ai an ist.
+OpenCode teilt nicht mit, ob es an ist, also erfährt Infinitary es aus der Antwort: Ist es aus oder ist dein Guthaben oder Budget aufgebraucht, lehnt OpenCode ab, und deine Crew nutzt dieses Konto nicht mehr, bis sein Kontingent zurückgesetzt wird.
+Sobald du das auf opencode.ai geändert hast, drücke in den Einstellungen → **Intelligenz** auf **Aktualisieren**, um es erneut zu versuchen.
 
 ### Gespeicherte Codex-Resets {#saved-codex-resets}
 

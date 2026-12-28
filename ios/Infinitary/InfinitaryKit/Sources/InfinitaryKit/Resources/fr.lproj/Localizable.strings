@@ -885,6 +885,7 @@
 "cardConsentMovesDetail" = "Vos tâches, chacune seulement quand vous cliquez ou appuyez sur une touche dans le panneau. Il ne peut jamais fusionner ni abandonner.";
 "cardConsentMovesLine" = "Peut mettre en file, démarrer et écarter vos tâches quand vous cliquez";
 "cardConsentMovesValue" = "Vos tâches, quand vous cliquez : mettre en file, démarrer et écarter";
+"cardConsentNoMaker" = "Il n’indique aucun auteur, il s’affiche donc comme l’un de vos propres panneaux.";
 "cardConsentNothingOfYours" = "Rien de vos données";
 "cardConsentPanelNote" = "Il n’exécute aucun code à lui dans l’app et n’envoie rien hors de %1$@.";
 "cardConsentPanelNoteThrough" = "Il n’exécute aucun code à lui dans l’app et n’envoie rien hors de %1$@, sauf par ces intégrations.";
@@ -898,10 +899,15 @@
 "cardConsentTurnBackOn" = "Vous pouvez la réactiver.";
 "cardConsentTurnsOff" = "Désactive";
 "cardConsentTurnsOffInProject" = "Seulement pour les tâches de %1$@, tant que cette procédure est activée.";
+"cardConsentUpdateAsks" = "Une nouvelle version de %1$@ demande autre chose que ce que vous avez accepté.";
+"cardConsentUpdateDropsMaker" = "Une nouvelle version de %2$@ n’indique plus son auteur, %1$@.";
 "cardConsentUses" = "Utilise";
 "cardConsentUsesLine" = "Utilise %1$@ : %2$@";
 "cardConsentUsesWhy" = "Pourquoi, selon lui : « %1$@ »";
 "cardCreditsKeepWaiting" = "Continuer d'attendre";
+"cardCreditsUnknownCrew" = "OpenCode n’indique pas si Use balance est activé pour ce compte. Si c’est le cas, votre équipage peut continuer avec votre solde OpenCode, une fois toutes les allocations incluses épuisées. S’il est désactivé, OpenCode refuse et le travail attend.";
+"cardCreditsUnknownCrewThere" = "OpenCode n’indique pas si Use balance est activé pour ce compte. Si c’est le cas, le travail de l’équipage %1$@ peut continuer avec votre solde OpenCode, une fois toutes les allocations incluses épuisées. S’il est désactivé, OpenCode refuse et le travail attend.";
+"cardCreditsUnknownFirstmate" = "OpenCode n’indique pas si Use balance est activé pour ce compte. Si c’est le cas, votre second et l’équipage peuvent continuer avec votre solde OpenCode, une fois toutes les allocations incluses épuisées. S’il est désactivé, OpenCode refuse et vos messages attendent. Vos messages sont conservés.";
 "cardCrewRefusedHeld" = "Aucun nouveau travail de l’équipage ne démarre sur ce compte, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas. Mettre en pause ou retirer le compte reste dans les Réglages.";
 "cardCrewRefusedKeep" = "Le garder en attente";
 "cardCrewRefusedMoved" = "Votre second a lu le rapport de %2$@ comme un refus de ce compte par %1$@ et a déplacé la tâche vers un autre fournisseur. Le rapport disait :";
@@ -1713,6 +1719,7 @@
 "communityAdded" = "Ajouté";
 "communityAddedNoPanels" = "Vous n’avez encore ajouté aucun panneau.";
 "communityAddedNoRunbooks" = "Vous n’avez encore ajouté aucune procédure.";
+"communityAllKinds" = "Tout";
 "communityBy" = "par %1$@ · v%2$@";
 "communityDoorPanels" = "Panneaux partagés par d’autres";
 "communityDoorPanelsLine" = "Trouvez un panneau créé par quelqu’un et ajoutez-le.";
@@ -1733,7 +1740,11 @@
 "communityMineSignedOut" = "Connectez-vous à GitHub dans les réglages pour voir si cet élément est partagé.";
 "communityMineTakenBack" = "Vous l’avez retiré. Ceux qui l’ont ajouté gardent leur copie.";
 "communityMineTakingBack" = "Retrait en cours. Une carte vous demande avant tout changement.";
+"communityNewestPanels" = "Panneaux les plus récents";
+"communityNewestRunbooks" = "Procédures les plus récentes";
 "communityNoMatch" = "Aucun élément partagé ne correspond à « %1$@ ».";
+"communityNoMatchPanels" = "Aucun panneau ne correspond à « %1$@ ».";
+"communityNoMatchRunbooks" = "Aucune procédure ne correspond à « %1$@ ».";
 "communityNoPanels" = "Aucun panneau n’est encore partagé.";
 "communityNoRunbooks" = "Aucune procédure n’est encore partagée.";
 "communityNotRead" = "Pas encore lu.";
@@ -1752,7 +1763,6 @@
 "communityRunbooksPlace" = "Procédures partagées";
 "communityShareNewVersion" = "Partager une nouvelle version";
 "communityShareNewVersionNamed" = "Partager une nouvelle version de %1$@";
-"communityShowMore" = "Afficher plus";
 "communityTabFind" = "Rechercher";
 "communityTabMine" = "De moi";
 "communityTabsUpdateThere" = "Mettez à jour Infinitary sur %1$@ pour voir ce que vous avez ajouté et créé.";
@@ -1762,6 +1772,7 @@
 "communityTryAgain" = "Réessayer";
 "communityUnreadable" = "Cette version d’Infinitary ne peut pas lire la liste la plus récente. Mettez Infinitary à jour pour la voir.";
 "communityUpdateThere" = "Mettez à jour Infinitary sur %1$@ pour voir ce que les autres partagent.";
+"communityWhichKind" = "Type";
 "communityWhyGone" = "Cet élément n’est plus partagé.";
 "communityWhyMoved" = "La liste indique désormais d’autres fichiers pour cette version ; elle ne peut donc pas être ajoutée.";
 "communityWhyTaken" = "Un élément portant ce nom existe déjà ici. Retirez-le d’abord, puis ajoutez celui-ci.";
@@ -2672,6 +2683,8 @@
 "feedMacosPlaceRemovable" = "fichiers d’un disque externe";
 "feedMacosRefused" = "macOS a une réponse sur %1$@ pour %2$@ : Ne pas autoriser";
 "feedMacosSomeProgram" = "un programme";
+"feedMacosUnanswered" = "Infinitary a arrêté %3$@ : macOS a demandé un accès sur %1$@ (%2$@) et personne n’y a répondu";
+"feedMacosUnansweredAny" = "Infinitary a arrêté %2$@ : macOS a demandé une autorisation sur %1$@ et personne n’y a répondu";
 "feedMacosUnheard" = "Infinitary ne peut plus savoir si macOS a une réponse";
 "feedMerged" = "Fusionnée";
 "feedMergesOnItsOwn" = "fusionne seul";
@@ -2685,6 +2698,7 @@
 "feedNoted" = "Noté : %1$@";
 "feedPersonalized" = "Second · personnalisé : %1$@";
 "feedProblem" = "Problème : %1$@";
+"feedProblemClientStartShortage" = "l’ordinateur n’avait pas la place de lancer le programme de l’équipier – réessayez dans un instant";
 "feedProblemFirstMateTold" = "un problème est survenu – votre second est prévenu";
 "feedProblemNamedFirstMateTold" = "%1$@ – votre second est prévenu";
 "feedProblemRetriedOnItsOwn" = "%1$@ – l’app réessaie automatiquement";
@@ -2878,10 +2892,12 @@
 "integrationsAskWhole" = "La requête complète";
 "integrationsAsksAlwaysHereLine" = "La même chose, et les appels suivants dans ces mêmes endroits s’exécutent depuis n’importe quelle tâche sans demander, jusqu’à leur retrait dans les Réglages.";
 "integrationsClientFileNotTaken" = "%1$@ n’accepte pas de fichier de client dans cette version d’Infinitary.";
+"integrationsConfirmGone" = "Le texte de la question n’est plus conservé.";
 "integrationsConfirmKeeps" = "Un choix « toujours » est gardé par %1$@, pas par Infinitary.";
 "integrationsConfirmNotNow" = "Pas maintenant";
 "integrationsConfirmNothingAsks" = "« %1$@ » est réglée pour s’exécuter sans question d’Infinitary. Après un choix « toujours » ici, %2$@ ne demande plus là où ce choix s’applique : rien ne demande alors avant. %2$@ le garde, pas Infinitary.";
 "integrationsConfirmSendAsks" = "Tant que votre réglage pour « %1$@ » est « Vous demande », Infinitary vous demande toujours avant chacun que vous n’avez pas déjà autorisé autrement. Un choix « toujours » ici arrête la question de %2$@ pour chacun : ceux déjà autorisés partent alors sans question. %2$@ le garde, pas Infinitary.";
+"integrationsConfirmShown" = "Le texte de la question ne s’affiche que sur cette carte.";
 "integrationsConfirmStepLine" = "Cette question porte sur %3$@, une lecture dont « %1$@ » a besoin. Votre clic y répond, puis « %1$@ » continue, et %2$@ peut redemander avant son étape suivante.";
 "integrationsConfirmStepTitle" = "%2$@ demande avant %3$@, une étape de « %1$@ »";
 "integrationsConfirmTitle" = "%2$@ demande avant « %1$@ »";
@@ -3124,9 +3140,11 @@
 "integrationsXSetupTitle" = "Connecter X par votre propre app";
 "integrationsXSetupTraining" = "X interdit d'entraîner un modèle de fondation sur ses publications. Ce sur quoi votre fournisseur d'IA s'entraîne dépend de ses propres conditions.";
 "integrationsXSetupWhichApp" = "App X";
+"keptAllowance" = "Fusion impossible pour l’instant : la tâche attend l’allocation de votre forfait. Votre fusion est conservée et s’exécutera dès que l’allocation sera revenue.";
 "keptChecks" = "Votre fusion attend : les vérifications n’ont pas toutes réussi. Votre approbation est conservée. Si une correction change le travail, son équipier vous redemande, sauf si la tâche fusionne seule ou si l’une de vos directives permanentes la couvre ; sinon la fusion s’exécute quand ses vérifications réussissent.";
 "keptChecksFailed" = "Votre fusion attend une correction : ses vérifications ont échoué. Une correction apporte une nouvelle version avec de nouvelles vérifications : si elle a changé le travail, son équipier vous redemande sur une nouvelle carte, sauf si la tâche fusionne seule ou si l’une de vos directives permanentes la couvre ; sinon votre fusion s’exécute dès qu’elles réussissent.";
 "keptConflict" = "Fusion impossible pour l’instant : elle ne s’accorde pas avec un travail plus récent du projet. Votre fusion est conservée et s’exécutera dès que son équipier l’aura mise à jour et que ses vérifications auront réussi.";
+"keptContinuation" = "Fusion impossible pour l’instant : la tâche attend sa reprise planifiée. Votre fusion est conservée et s’exécutera dès que la tâche reprendra.";
 "keptDecisionQuestion" = "Fusion impossible pour l’instant : la question « %1$@ » attend votre réponse. Votre fusion est conservée et s’exécutera dès que vous aurez répondu.";
 "keptDecisionWait" = "Fusion impossible pour l’instant : son équipier attend votre réponse. Votre fusion est conservée et s’exécutera dès que vous aurez répondu.";
 "keptDraft" = "Fusion impossible pour l’instant : sa demande de tirage est un brouillon. Votre fusion est conservée et s’exécutera dès qu’elle sera prête pour la revue.";
@@ -5402,6 +5420,7 @@
 "recordNoteCrewDependenciesFailed" = "impossible d’installer les dépendances du projet – %1$@ ; l’équipier peut s’en charger lui-même";
 "recordNoteCrewDependenciesFetched" = "dépendances installées ; il manquait des paquets dans le store pnpm partagé, ils ont donc été récupérés (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "les dépendances du projet sont installées (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "dépendances du projet non installées : node_modules pointe vers un dossier hors de cette copie de travail, que l’installation modifierait";
 "recordNoteCrewEarlierConversationUnopenable" = "sa conversation précédente n’a pas pu être rouverte, une nouvelle démarre donc";
 "recordNoteCrewGuidanceDropped" = "Le second a écarté des instructions qui attendaient son équipier : %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "instructions jamais remises – %2$@ : %1$@";
@@ -6340,6 +6359,8 @@
 "settingsAddRepositoryTitle" = "Ajouter un dépôt";
 "settingsAddedAsking" = "Sa carte attend votre réponse.";
 "settingsAddedFrom" = "Par %1$@ · %2$@ · version %3$@";
+"settingsAddedFromFolder" = "%1$@ · version %2$@";
+"settingsAddedFromUnversioned" = "Par %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "Retirer %1$@ ? Ses fichiers et ses données enregistrées sont supprimés aussi.";
 "settingsAddedPanels" = "Ajoutés";
 "settingsAddedStopped" = "Arrêt : élément retiré de Communauté car nuisible. Il ne fait rien tant que vous ne le réactivez pas.";
@@ -6982,6 +7003,8 @@
 "settingsDevicesExpiredLink" = "Le lien a expiré avant qu’un ordinateur l’utilise.";
 "settingsDevicesExpiredPhone" = "Le lien a expiré avant qu’un téléphone l’utilise.";
 "settingsDevicesExpiredPhoneReady" = "Créez-en un nouveau quand le téléphone est prêt.";
+"settingsDevicesFirewallBoth" = "Le pare-feu de cet ordinateur peut bloquer vos autres ordinateurs et les navigateurs de vos autres appareils.";
+"settingsDevicesFirewallBrowsers" = "Le pare-feu de cet ordinateur peut bloquer les navigateurs de vos autres appareils.";
 "settingsDevicesFirewallHere" = "Le pare-feu de cet ordinateur peut bloquer vos autres ordinateurs.";
 "settingsDevicesFirewallNixos" = "Pour les laisser entrer, ajoutez ceci à votre configuration NixOS et reconstruisez-la :";
 "settingsDevicesFirewallRunOnce" = "Pour les laisser entrer, exécutez ceci une fois dans un terminal :";
@@ -8032,6 +8055,7 @@
 "settingsOutsideDataDeleteButton" = "Supprimer";
 "settingsOutsideDataDescription" = "Remplace par une note le %3$@ que votre second et votre équipage ont lu, dans chaque conversation enregistrée, sur %1$@ et sur les ordinateurs qui exécutent votre travail. Il disparaît aussi de lui-même %2$@ jours après avoir été lu.";
 "settingsOutsideDataGoogleContent" = "contenu Google";
+"settingsOutsideDataOldCopies" = "Les anciennes copies, comme ce qu’un déplacement vers un autre ordinateur a laissé, restent jusqu’à ce qu’elles soient retirées.";
 "settingsOutsideDataXContent" = "contenu X";
 "settingsPanelsAppOnlyHides" = "Les panneaux de l’app ne peuvent qu’être masqués";
 "settingsPanelsBottom" = "Bas";
@@ -8848,9 +8872,14 @@
 "settingsSubscriptionsCreditsCopilotAvailable" = "Requêtes premium payantes activées";
 "settingsSubscriptionsCreditsCopilotOff" = "Requêtes premium payantes désactivées";
 "settingsSubscriptionsCreditsKeepsGoing" = "continue avec les crédits";
+"settingsSubscriptionsCreditsOpenCodeInUse" = "Répond en ce moment sur votre solde OpenCode";
+"settingsSubscriptionsCreditsOpenCodeOff" = "Use balance désactivé";
+"settingsSubscriptionsCreditsOpenCodeSpent" = "Solde ou budget OpenCode épuisé";
+"settingsSubscriptionsCreditsOpenCodeUnknown" = "État de Use balance pas encore connu";
 "settingsSubscriptionsCreditsRefusedHoldLabel" = "crédits requis";
 "settingsSubscriptionsCreditsRefusedHoldText" = "Le solde de crédits de cette connexion est insuffisant.";
 "settingsSubscriptionsCreditsWhere" = "modifiable sur %1$@";
+"settingsSubscriptionsCreditsWhereRefresh" = "modifiable sur %2$@, puis appuyez sur %1$@";
 "settingsSubscriptionsCrewPreferredMarkTitle" = "Le travail de l’équipage privilégie ce compte";
 "settingsSubscriptionsDotNoReading" = "%1$@ · aucune lecture de l’allocation";
 "settingsSubscriptionsDotNotSignedInYet" = "pas encore connecté";
@@ -9998,7 +10027,9 @@
 "taskTimeLaneNothingRecorded" = "Rien d’enregistré";
 "taskTimeLaneRead" = "%2$@ : %1$@";
 "taskTimeLaneReview" = "Revue";
+"taskTimeLaneWaitingForStart" = "En attente de Démarrer";
 "taskTimeLaneWaitingInLine" = "En file d’attente";
+"taskTimeLaneWaitingOnWork" = "En attente d’autres travaux";
 "taskTimeLaneWaitingOnYou" = "En attente de vous";
 "taskTimeLaneWorking" = "Au travail";
 "taskTimeMinutes" = "%1$@ min";
@@ -10394,7 +10425,9 @@
 "viewPillControlOff" = "Cet ordinateur prend du travail pour votre second sur %1$@. Il ne peut pas le contrôler. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur %1$@.";
 "viewPillNewer" = "%1$@ utilise une version plus récente d’Infinitary. Mettez Infinitary à jour sur cet ordinateur pour apporter des modifications.";
 "viewPillNewerHears" = "%1$@ a un Infinitary plus récent. Votre second entend toujours vos messages, et les boutons reviennent une fois Infinitary mis à jour sur cet ordinateur.";
+"viewPillNoControl" = "Cet ordinateur ne peut pas contrôler votre second sur %1$@. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur %1$@.";
 "viewPillOlderHears" = "%1$@ a un Infinitary plus ancien. Votre second entend toujours vos messages, et les boutons reviennent une fois Infinitary mis à jour là-bas.";
+"viewPillWorkStarting" = "Cet ordinateur se prépare à prendre du travail pour votre second sur %1$@. Il ne peut pas le contrôler. Pour le contrôler d’ici, activez Peut contrôler votre second pour cet ordinateur dans Réglages → Appareils sur %1$@.";
 "viewReturnPasteLabel" = "L’adresse où votre navigateur s’est arrêté après %1$@";
 "viewReturnPasteLead" = "Approuvez sur la page de %1$@. Votre navigateur s’arrête ensuite sur une page inaccessible. Copiez l’adresse de cette page et collez-la ici.";
 "viewReturnPastePlaceholder" = "collez l’adresse";

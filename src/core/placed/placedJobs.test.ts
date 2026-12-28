@@ -24,6 +24,7 @@ import { unnamedBackgroundWork } from "../orchestrator/jobWakes";
 import { crewmateSessionsDir } from "../paths";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { crewmateComputersNote } from "../pi/piResources";
+import { crewmateFoldersNote } from "../prompts/crewGuides";
 import type { CrewmateTool } from "../session/tools";
 
 /**
@@ -398,7 +399,16 @@ describe("a task that runs on a computer that runs work", () => {
       here: "Builder",
       workers: [{ name: "Builder", sameComputer: true }],
     });
-    expect(claude.served().at(-1)?.said).toBe(`${told}\n\nMake it blue too.\n\n${computers}`);
+    // It names the task's folders there too, since the prompt names none.
+    const own = at.folders("t-renew");
+    const folders = crewmateFoldersNote({
+      evidenceDir: own.evidence,
+      tempDir: own.temp,
+      cardBodiesDir: own.cardBodies,
+    });
+    expect(claude.served().at(-1)?.said).toBe(
+      `${told}\n\nMake it blue too.\n\n${folders}\n\n${computers}`,
+    );
     await expect.poll(() => home.tasks.get("t-renew")?.activity).toBe("idle");
 
     const completedSessions = home.tasks.archive.sessions("t-renew");
@@ -534,10 +544,12 @@ describe("a task that runs on a computer that runs work", () => {
       relative(moved.sessions, file),
     );
     await expect.poll(() => readFileSync(copy, "utf8")).toBe(readFileSync(file, "utf8"));
+    // Its next turn names the folders where they are now, and its prompt none of the old ones.
+    const next = said(api.requests[requests]);
+    expect(next).toContain(`Your evidence folder is ${moved.evidence} (`);
+    expect(next).toContain(`Your temporary folder is ${moved.temp} (`);
+    expect(next).toContain(`Your card body folder is ${moved.cardBodies} (`);
     const system = JSON.stringify(api.requests[requests]?.body.system);
-    expect(system).toContain(moved.evidence);
-    expect(system).toContain(moved.cardBodies);
-    expect(system).toContain(moved.temp);
     expect(system).not.toContain(`${join(older.root, "..", "..", "..")}/`);
     expect(said(api.requests[requests])).not.toContain("Your working copy was");
 

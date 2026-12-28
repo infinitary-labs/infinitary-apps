@@ -183,7 +183,8 @@ Veja [Manuais](/pt-br/runbooks/).
 Comunidade tem quatro abas e abre na última que você usou, até você fechar a janela.
 
 - **Buscar** lista os manuais e painéis que as pessoas compartilham.
-  Digite em **Buscar um manual ou painel** para buscar nas duas listas.
+  Ela abre com os mais recentes de cada tipo, e **Mostrar todos** abre a lista completa de manuais ou de painéis.
+  Digite em **Buscar um manual ou painel** para buscar nas duas listas, com os mais relevantes primeiro.
   Pressione um item para ler os arquivos de um manual ou ver o que um painel lê, com a licença, o repositório e **Denunciar**.
   **Adicionar** abre o mesmo cartão que um pedido ao seu imediato, e nada é adicionado até você pressionar **Adicionar** nele.
 - **Adicionados** lista cada manual e painel que você adicionou de outro lugar, com **Remover**, e com **Atualizar** quando há uma versão mais nova na lista.

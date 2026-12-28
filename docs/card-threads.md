@@ -288,7 +288,13 @@ The rules and the click are in `docs/delivery-rigor.md`, "A card behind its chan
 An open decision card can rest on another task's state, such as "this starts only after that merges" (INF-16227; the PR #2043 case, where the task started a day later and nobody told the card's writer).
 When a task the card's title or the body its author wrote names by its exact recorded key (`taskKeysIn`, matched against the task record) starts, goes back to the backlog, starts again from it, is queued to start by itself or moved to wait for a Start before it started, merges, closes as done or is dropped after the card's latest revision, the card's author hears it once: its crewmate through the task's lane, or the first mate for its own card (`NamedTaskWakes`, `src/core/orchestrator/namedTaskWakes.ts`).
 The regions the host draws on a card - the fact strip, the follow-up rows, the held line and the review-questions line - are left out of the scan (`authorWrittenBody`), since the host keeps them current itself.
-A first start is the record's `startedAt`; a move into or out of the backlog, and a start policy set by a board move, an edit that changed it or a start, is a typed line on the task's timeline (`TaskEventStore.startMoves`); a close is the record's status and reason.
+A first start is the record's `startedAt`;
+a move into or out of the backlog,
+and a start policy set by a board move,
+an edit that changed it,
+a start or a merge whose after-merge step names the task,
+is a typed line on the task's timeline (`TaskEventStore.startMoves`);
+a close is the record's status and reason.
 The wake names the task's key and title, the change and its time, and when the card was last revised, and asks the author to re-read the card and revise it under the same id if what it says about that task no longer holds.
 The card's latest revision is its author's newest emitted offer in the current lifecycle (`CardService.authorRevisedAt`); a thread reply is not one.
 A crewmate's card naming its own task, a note, a host card and a closed card wake nothing.
@@ -913,7 +919,7 @@ a write naming `reads`,
 `sql` or `files`,
 a revision or a reply alone,
 from a crewmate or the first mate,
-is refused and writes nothing (`authorOnlyRefusal` in `cardThreads.ts`).
+is refused and writes nothing (`authorOnlyRefusal` in `contributionFields.ts`).
 So is one naming `holds_place` true or `asks_again` (INF-17157):
 `holds_place` is its author's declaration of how the card takes its place,
 and `asks_again` only passes the refusal of a question its own author repeats.
@@ -934,6 +940,18 @@ and each state of the four fields (1,500 cases).
 
 A write that lands as a line names what the line left out (INF-18081).
 `review_task_id` labels the findings a card's own body relays, so a contribution naming it is refused, a line or a revision.
+So is one naming `required_actions`,
+`parts`,
+`risk`,
+`presentation`,
+`since_seen`,
+`validation_request`,
+`allows`,
+`standing` or browser controls,
+which the card's own task and author declare (`taskOwnedRefusal`,
+`contributionFields.ts`);
+`cardService.threads.test.ts` checks each on an open and a closed card,
+with the card's body and a new one.
 A first mate's `task_id` naming a task other than the card's own is refused, as on a line without a body; naming the card's own task is already so.
 The typed result's `leftOut` names the title,
 body or choices the write sent that differ from the card's,
@@ -1031,6 +1049,9 @@ A missing part says “This part is no longer in the card”.
 A home older than notes on blocks cannot find such a note's place and tells the author so, and the note's words and comment still arrive.
 A view without the body bridge says “This part cannot be shown in this view”, rather than declaring the part missing.
 Edit in that view explains that editing is unavailable, rather than silently doing nothing.
+A place's own question, such as Google's before it reads mail, is one part of its card whatever it says.
+A note whose words take it in sits on it whole and quotes the app's line for it (`docs/task-retention.md`, "Words from outside").
+The host makes the same of a note an older window sends.
 The author reads a Pointed at block after the captain's words, with the kind, excerpt, range offsets, body line and optional comment.
 Each note on a card's part also names its place in words, so a reader can tell which of many like words it marks: the label or line holding the picked words, the question legend or else the heading above them, and on a rule's run card (`docs/automation.md`, "A run's card") the row's task, card title and card id, as `body line 1, in "Start a plan now", under question "What happens with #406?", in the row for INF-12 "Plans for this round's issues" (card card-1)`.
 The host reads that place when the note is sent, from the card's body as the captain saw it and as the card's frame draws it (`cardBodyMarkup` over `cardBodyHtml`, whose part text the frame counts a note's characters in), with the app's own words in English or in the app's language, whichever holds the quoted words, and saves it on the note as `where` (`src/shared/cardNoteWhere.ts`), replacing any a view sent.

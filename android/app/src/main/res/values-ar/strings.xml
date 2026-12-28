@@ -1272,6 +1272,7 @@
     <string name="cardConsentMovesDetail">مهامك، كلٌّ منها فقط عند نقرك أو ضغطك مفتاحًا داخل اللوحة. لا يمكنها أبدًا الدمج أو التجاهل.</string>
     <string name="cardConsentMovesLine">يمكنه وضع مهامك في قائمة الانتظار وبدؤها وإسقاطها عند نقرك</string>
     <string name="cardConsentMovesValue">مهامك عند نقرك: وضعها في قائمة الانتظار وبدؤها وإسقاطها</string>
+    <string name="cardConsentNoMaker">لا تذكر صانعًا، لذا تظهر كواحدة من لوحاتك.</string>
     <string name="cardConsentNothingOfYours">لا شيء من بياناتك</string>
     <string name="cardConsentPanelNote">لا تشغّل أي شيفرة خاصة بها في التطبيق ولا ترسل شيئًا خارج %1$s.</string>
     <string name="cardConsentPanelNoteThrough">لا تشغّل أي شيفرة خاصة بها في التطبيق ولا ترسل شيئًا خارج %1$s إلا عبر تلك التكاملات.</string>
@@ -1309,6 +1310,8 @@
     <string name="cardConsentTurnBackOn">يمكنك تشغيله مجددًا.</string>
     <string name="cardConsentTurnsOff">يوقف</string>
     <string name="cardConsentTurnsOffInProject">لمهام %1$s فقط، ما دام دليل التشغيل هذا قيد التشغيل.</string>
+    <string name="cardConsentUpdateAsks">نسخة جديدة من %1$s تطلب شيئًا مختلفًا عما وافقت عليه.</string>
+    <string name="cardConsentUpdateDropsMaker">نسخة جديدة من %2$s لم تعد تذكر صانعها، %1$s.</string>
     <string name="cardConsentUses">يستخدم</string>
     <plurals name="cardConsentUsesActions">
         <item quantity="zero">%2$s، الإجراءات %3$s، وفق قاعدته في الإعدادات → التكاملات.</item>
@@ -1337,6 +1340,9 @@
         <item quantity="other">%1$s إيداع لا يُنسب إلى أحد: عنوان المؤلف أو المُودِع فيها لا يخص أي شخص</item>
     </plurals>
     <string name="cardCreditsKeepWaiting">متابعة الانتظار</string>
+    <string name="cardCreditsUnknownCrew">لا يوضح OpenCode ما إذا كان خيار Use balance مفعّلًا لهذا الحساب. إذا كان مفعّلًا، يمكن لطاقمك مواصلة العمل على رصيدك المالي في OpenCode، بعد نفاد كل رصيد مضمّن في باقاتك. وإذا كان متوقفًا، يرفض OpenCode الطلب وينتظر العمل.</string>
+    <string name="cardCreditsUnknownCrewThere">لا يوضح OpenCode ما إذا كان خيار Use balance مفعّلًا لهذا الحساب. إذا كان مفعّلًا، يمكن لعمل الطاقم %1$s أن يستمر على رصيدك المالي في OpenCode، بعد نفاد كل رصيد مضمّن في باقاتك. وإذا كان متوقفًا، يرفض OpenCode الطلب وينتظر العمل.</string>
+    <string name="cardCreditsUnknownFirstmate">لا يوضح OpenCode ما إذا كان خيار Use balance مفعّلًا لهذا الحساب. إذا كان مفعّلًا، يمكن لنائب القبطان والطاقم مواصلة العمل على رصيدك المالي في OpenCode، بعد نفاد كل رصيد مضمّن في باقاتك. وإذا كان متوقفًا، يرفض OpenCode الطلب وتنتظر رسائلك. رسائلك محفوظة.</string>
     <string name="cardCrewRefusedHeld">لن يبدأ أي عمل جديد للطاقم على هذا الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه. يبقى إيقاف الحساب مؤقتًا أو إزالته في الإعدادات.</string>
     <string name="cardCrewRefusedKeep">إبقاؤه محتجزًا</string>
     <string name="cardCrewRefusedMoved">قرأ نائب القبطان تقرير %2$s على أنه رفض من %1$s لهذا الحساب، ونقل المهمة إلى مزوّد آخر. قال التقرير:</string>
@@ -2404,6 +2410,7 @@
     <string name="communityAdded">مضاف</string>
     <string name="communityAddedNoPanels">لم تُضف أي لوحات بعد.</string>
     <string name="communityAddedNoRunbooks">لم تُضف أي أدلة تشغيل بعد.</string>
+    <string name="communityAllKinds">الكل</string>
     <string name="communityBy">من %1$s · v%2$s</string>
     <string name="communityDoorPanels">لوحات يشاركها الآخرون</string>
     <string name="communityDoorPanelsLine">ابحث عن لوحة صنعها شخص آخر وأضفها.</string>
@@ -2424,7 +2431,11 @@
     <string name="communityMineSignedOut">سجّل الدخول إلى GitHub من الإعدادات لمعرفة ما إذا كان مُشارَكًا.</string>
     <string name="communityMineTakenBack">لقد سحبته. يحتفظ من أضافه بنسخته.</string>
     <string name="communityMineTakingBack">يجري سحبه. ستسألك بطاقة قبل تغيير أي شيء.</string>
+    <string name="communityNewestPanels">أحدث اللوحات</string>
+    <string name="communityNewestRunbooks">أحدث أدلة التشغيل</string>
     <string name="communityNoMatch">لا شيء مما يشاركه الآخرون يطابق «%1$s».</string>
+    <string name="communityNoMatchPanels">لا توجد لوحات تطابق «%1$s».</string>
+    <string name="communityNoMatchRunbooks">لا توجد أدلة تشغيل تطابق «%1$s».</string>
     <string name="communityNoPanels">لم تُشارَك أي لوحات بعد.</string>
     <string name="communityNoRunbooks">لم تُشارَك أي أدلة تشغيل بعد.</string>
     <string name="communityNotRead">لم تُقرأ بعد.</string>
@@ -2432,6 +2443,22 @@
     <string name="communityOutOfReach">تعذّر الوصول إلى القائمة. آخر قراءة: %1$s.</string>
     <string name="communityOutOfReachNever">تعذّر الوصول إلى القائمة. تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.</string>
     <string name="communityPanels">اللوحات</string>
+    <plurals name="communityPanelsBest">
+        <item quantity="zero">اللوحات: %1$s، الأكثر تطابقًا أولًا</item>
+        <item quantity="one">اللوحات: %1$s، الأكثر تطابقًا أولًا</item>
+        <item quantity="two">اللوحات: %1$s، الأكثر تطابقًا أولًا</item>
+        <item quantity="few">اللوحات: %1$s، الأكثر تطابقًا أولًا</item>
+        <item quantity="many">اللوحات: %1$s، الأكثر تطابقًا أولًا</item>
+        <item quantity="other">اللوحات: %1$s، الأكثر تطابقًا أولًا</item>
+    </plurals>
+    <plurals name="communityPanelsNewest">
+        <item quantity="zero">اللوحات: %1$s، الأحدث أولًا</item>
+        <item quantity="one">اللوحات: %1$s، الأحدث أولًا</item>
+        <item quantity="two">اللوحات: %1$s، الأحدث أولًا</item>
+        <item quantity="few">اللوحات: %1$s، الأحدث أولًا</item>
+        <item quantity="many">اللوحات: %1$s، الأحدث أولًا</item>
+        <item quantity="other">اللوحات: %1$s، الأحدث أولًا</item>
+    </plurals>
     <string name="communityPanelsPlace">اللوحات المشتركة</string>
     <string name="communityPlaceWords">بحث, إضافة, تصفح, أشخاص آخرون</string>
     <string name="communityReading">جارٍ قراءة القائمة…</string>
@@ -2440,10 +2467,49 @@
     <string name="communityReportNamed">الإبلاغ عن %1$s</string>
     <string name="communityRepository">المستودع</string>
     <string name="communityRunbooks">أدلة التشغيل</string>
+    <plurals name="communityRunbooksBest">
+        <item quantity="zero">أدلة التشغيل: %1$s، الأكثر تطابقًا أولًا</item>
+        <item quantity="one">أدلة التشغيل: %1$s، الأكثر تطابقًا أولًا</item>
+        <item quantity="two">أدلة التشغيل: %1$s، الأكثر تطابقًا أولًا</item>
+        <item quantity="few">أدلة التشغيل: %1$s، الأكثر تطابقًا أولًا</item>
+        <item quantity="many">أدلة التشغيل: %1$s، الأكثر تطابقًا أولًا</item>
+        <item quantity="other">أدلة التشغيل: %1$s، الأكثر تطابقًا أولًا</item>
+    </plurals>
+    <plurals name="communityRunbooksNewest">
+        <item quantity="zero">أدلة التشغيل: %1$s، الأحدث أولًا</item>
+        <item quantity="one">أدلة التشغيل: %1$s، الأحدث أولًا</item>
+        <item quantity="two">أدلة التشغيل: %1$s، الأحدث أولًا</item>
+        <item quantity="few">أدلة التشغيل: %1$s، الأحدث أولًا</item>
+        <item quantity="many">أدلة التشغيل: %1$s، الأحدث أولًا</item>
+        <item quantity="other">أدلة التشغيل: %1$s، الأحدث أولًا</item>
+    </plurals>
     <string name="communityRunbooksPlace">أدلة التشغيل المشتركة</string>
     <string name="communityShareNewVersion">مشاركة نسخة جديدة</string>
     <string name="communityShareNewVersionNamed">مشاركة نسخة جديدة من %1$s</string>
-    <string name="communityShowMore">عرض المزيد</string>
+    <plurals name="communityShowAllPanels">
+        <item quantity="zero">عرض %1$s لوحة</item>
+        <item quantity="one">عرض %1$s لوحة</item>
+        <item quantity="two">عرض اللوحتين (%1$s)</item>
+        <item quantity="few">عرض كل اللوحات (%1$s)</item>
+        <item quantity="many">عرض كل اللوحات (%1$s)</item>
+        <item quantity="other">عرض كل اللوحات (%1$s)</item>
+    </plurals>
+    <plurals name="communityShowAllRunbooks">
+        <item quantity="zero">عرض %1$s دليل تشغيل</item>
+        <item quantity="one">عرض %1$s دليل تشغيل</item>
+        <item quantity="two">عرض دليلَي التشغيل (%1$s)</item>
+        <item quantity="few">عرض كل أدلة التشغيل (%1$s)</item>
+        <item quantity="many">عرض كل أدلة التشغيل (%1$s)</item>
+        <item quantity="other">عرض كل أدلة التشغيل (%1$s)</item>
+    </plurals>
+    <plurals name="communityShowMoreCount">
+        <item quantity="zero">عرض %1$s أخرى</item>
+        <item quantity="one">عرض %1$s أخرى</item>
+        <item quantity="two">عرض %1$s أخرى</item>
+        <item quantity="few">عرض %1$s أخرى</item>
+        <item quantity="many">عرض %1$s أخرى</item>
+        <item quantity="other">عرض %1$s أخرى</item>
+    </plurals>
     <string name="communityTabFind">بحث</string>
     <string name="communityTabMine">من صنعي</string>
     <string name="communityTabsUpdateThere">حدّث Infinitary على %1$s لرؤية ما أضفته وما صنعته.</string>
@@ -2453,6 +2519,7 @@
     <string name="communityTryAgain">المحاولة مجددًا</string>
     <string name="communityUnreadable">لا تستطيع هذه النسخة من Infinitary قراءة أحدث قائمة. حدّث Infinitary لرؤيتها.</string>
     <string name="communityUpdateThere">حدّث Infinitary على %1$s لرؤية ما يشاركه الآخرون.</string>
+    <string name="communityWhichKind">النوع</string>
     <string name="communityWhyGone">لم يعد مشاركًا.</string>
     <string name="communityWhyMoved">تذكر القائمة الآن ملفات أخرى لهذه النسخة، لذا لا يمكن إضافتها.</string>
     <string name="communityWhyTaken">يوجد هنا عنصر بهذا الاسم. أزله أولًا ثم أضف هذا.</string>
@@ -3483,6 +3550,8 @@
     <string name="feedMacosPlaceRemovable">ملفات على قرص خارجي</string>
     <string name="feedMacosRefused">تلقّى macOS على %1$s ردًا بشأن %2$s: عدم السماح</string>
     <string name="feedMacosSomeProgram">برنامج</string>
+    <string name="feedMacosUnanswered">أنهى Infinitary %3$s: سأل macOS على %1$s عن %2$s ولم يُجب أحد هناك</string>
+    <string name="feedMacosUnansweredAny">أنهى Infinitary %2$s: طلب macOS على %1$s إذنًا ولم يُجب أحد هناك</string>
     <string name="feedMacosUnheard">لم يعد بإمكان Infinitary معرفة هل تلقّى macOS ردًا</string>
     <string name="feedMerged">دُمجت</string>
     <string name="feedMergesOnItsOwn">يدمج تلقائيًا</string>
@@ -3496,6 +3565,7 @@
     <string name="feedNoted">ملاحظة: %1$s</string>
     <string name="feedPersonalized">نائب القبطان · خصّص: %1$s</string>
     <string name="feedProblem">مشكلة: %1$s</string>
+    <string name="feedProblemClientStartShortage">لم يكن في الحاسوب متسع لتشغيل برنامج فرد الطاقم - حاول مرة أخرى بعد قليل</string>
     <string name="feedProblemFirstMateTold">حدث خطأ - أُبلغ نائب القبطان</string>
     <string name="feedProblemNamedFirstMateTold">%1$s - أُبلغ نائب القبطان</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s - يعيد التطبيق المحاولة تلقائيًا</string>
@@ -3737,10 +3807,12 @@
     <string name="integrationsAskWhole">الطلب كاملًا</string>
     <string name="integrationsAsksAlwaysHereLine">الشيء نفسه، وتعمل الطلبات اللاحقة في هذه الأماكن نفسها من أي مهمة دون سؤال حتى تزيلها من الإعدادات.</string>
     <string name="integrationsClientFileNotTaken">لا يقبل %1$s ملف عميل في هذا الإصدار من Infinitary.</string>
+    <string name="integrationsConfirmGone">لم تعد كلمات السؤال نفسها محفوظة.</string>
     <string name="integrationsConfirmKeeps">يحتفظ %1$s بأي خيار «دائمًا»، لا Infinitary.</string>
     <string name="integrationsConfirmNotNow">ليس الآن</string>
     <string name="integrationsConfirmNothingAsks">«%1$s» مضبوط ليعمل دون أي سؤال من Infinitary. بعد خيار «دائمًا» هنا، يتوقف %2$s عن السؤال حيث يصل هذا الخيار، فلا يسأل شيء قبله هناك. يحتفظ %2$s بهذا الخيار، لا Infinitary.</string>
     <string name="integrationsConfirmSendAsks">ما دام إعدادك لـ«%1$s» هو «يسألك»، يظل Infinitary يسألك قبل كل واحدة لم تسمح بها بطريقة أخرى. خيار «دائمًا» هنا يوقف سؤال %2$s عن كل واحدة، فتمضي التي سمحت بها من قبل بلا أي سؤال. يحتفظ %2$s بهذا الخيار، لا Infinitary.</string>
+    <string name="integrationsConfirmShown">لا تظهر كلمات السؤال نفسها إلا على هذه البطاقة.</string>
     <string name="integrationsConfirmStepLine">هذا السؤال عن %3$s، وهي قراءة يحتاجها «%1$s». نقرتك تجيب عنه، ثم يكمل «%1$s»، وقد يسأل %2$s مرة أخرى قبل خطوته التالية.</string>
     <string name="integrationsConfirmStepTitle">يسأل %2$s قبل %3$s، وهي خطوة من «%1$s»</string>
     <string name="integrationsConfirmTitle">يسأل %2$s قبل «%1$s»</string>
@@ -4015,9 +4087,11 @@
     <string name="integrationsXSetupTitle">ربط X عبر تطبيق خاص بك</string>
     <string name="integrationsXSetupTraining">يمنع X تدريب نموذج أساسي على منشوراته. أما ما يتدرب عليه مزوّد الذكاء الاصطناعي لديك فتحدده شروط ذلك المزوّد.</string>
     <string name="integrationsXSetupWhichApp">تطبيق X</string>
+    <string name="keptAllowance">تعذّر الدمج حاليًا: المهمة تنتظر رصيد باقتك. قرار الدمج محفوظ، ويُنفَّذ بعد أن يعود الرصيد.</string>
     <string name="keptChecks">قرار الدمج ينتظر: لم تنجح كل الفحوصات بعد. موافقتك محفوظة. إذا غيّر إصلاحٌ العمل، يسألك فرد الطاقم مجددًا، إلا إذا كانت المهمة تدمج تلقائيًا أو شملها أحد توجيهاتك الدائمة؛ وإلا يُنفَّذ الدمج عند نجاح فحوصاته.</string>
     <string name="keptChecksFailed">قرار الدمج ينتظر إصلاحًا: فشلت فحوصاته. يأتي الإصلاح بنسخة جديدة وفحوصات جديدة: إذا غيّر العمل، يسألك فرد الطاقم مجددًا في بطاقة جديدة، إلا إذا كانت المهمة تدمج تلقائيًا أو شملها أحد توجيهاتك الدائمة؛ وإلا يُنفَّذ الدمج بعد نجاحها.</string>
     <string name="keptConflict">تعذّر الدمج حاليًا: يتعارض مع عمل أحدث في المشروع. قرار الدمج محفوظ، ويُنفَّذ بعد أن يحدّثه فرد الطاقم بآخر التغييرات وتنجح فحوصاته.</string>
+    <string name="keptContinuation">تعذّر الدمج حاليًا: المهمة تنتظر متابعتها المجدولة. قرار الدمج محفوظ، ويُنفَّذ بعد أن تتابع المهمة.</string>
     <string name="keptDecisionQuestion">تعذّر الدمج حاليًا: السؤال «%1$s» ينتظر إجابتك. قرار الدمج محفوظ، ويُنفَّذ بعد أن تجيب.</string>
     <string name="keptDecisionWait">تعذّر الدمج حاليًا: فرد الطاقم الخاص بها ينتظر إجابتك. قرار الدمج محفوظ، ويُنفَّذ بعد أن تجيب.</string>
     <string name="keptDraft">تعذّر الدمج حاليًا: طلب السحب مسودة. قرار الدمج محفوظ، ويُنفَّذ بعد أن يصبح جاهزًا للمراجعة.</string>
@@ -7077,6 +7151,7 @@
     <string name="recordNoteCrewDependenciesFailed">تعذّر تثبيت تبعيات المشروع - %1$s؛ يستطيع فرد الطاقم القيام بذلك بنفسه</string>
     <string name="recordNoteCrewDependenciesFetched">ثُبّتت التبعيات؛ كانت حزم ناقصة في مخزن pnpm المشترك، لذا جُلبت (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">تبعيات المشروع مثبّتة (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">لم تُثبَّت تبعيات المشروع: يشير node_modules إلى مجلد خارج نسخة العمل هذه، وكان التثبيت سيغيّره</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">تعذّرت إعادة فتح محادثتها السابقة، لذا تبدأ محادثة جديدة</string>
     <string name="recordNoteCrewGuidanceDropped">أسقط نائب القبطان إرشادات كانت تنتظر فرد طاقمها: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">إرشادات لم تُسلَّم قط - %2$s: %1$s</string>
@@ -8327,6 +8402,8 @@
     <string name="settingsAddRepositoryTitle">إضافة مستودع</string>
     <string name="settingsAddedAsking">بطاقته بانتظار إجابتك.</string>
     <string name="settingsAddedFrom">من %1$s · %2$s · النسخة %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · النسخة %2$s</string>
+    <string name="settingsAddedFromUnversioned">من %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">إزالة %1$s؟ تُزال معه ملفاته وبياناته المحفوظة.</string>
     <string name="settingsAddedPanels">المُضافة</string>
     <string name="settingsAddedStopped">متوقف: سُحب من المجتمع لأنه ضار. لن يفعل شيئًا حتى تشغّله مجددًا.</string>
@@ -9065,6 +9142,8 @@
     <string name="settingsDevicesExpiredLink">انتهت صلاحية الرابط قبل أن يستخدمه أي حاسوب.</string>
     <string name="settingsDevicesExpiredPhone">انتهت صلاحية الرابط قبل أن يستخدمه أي هاتف.</string>
     <string name="settingsDevicesExpiredPhoneReady">أنشئ واحدًا جديدًا عندما يكون الهاتف جاهزًا.</string>
+    <string name="settingsDevicesFirewallBoth">قد يمنع جدار الحماية على هذا الحاسوب حواسيبك الأخرى والمتصفحات على أجهزتك الأخرى من الوصول.</string>
+    <string name="settingsDevicesFirewallBrowsers">قد يمنع جدار الحماية على هذا الحاسوب المتصفحات على أجهزتك الأخرى من الوصول.</string>
     <string name="settingsDevicesFirewallHere">قد يمنع جدار الحماية على هذا الحاسوب حواسيبك الأخرى من الوصول.</string>
     <string name="settingsDevicesFirewallNixos">للسماح لها بالدخول، أضف هذا إلى إعدادات NixOS لديك وأعد بناءها:</string>
     <string name="settingsDevicesFirewallRunOnce">للسماح لها بالدخول، شغّل هذا مرة واحدة في الطرفية:</string>
@@ -10307,6 +10386,7 @@
     <string name="settingsOutsideDataDeleteButton">حذف</string>
     <string name="settingsOutsideDataDescription">يستبدل بملاحظة %3$s الذي قرأه نائب القبطان وطاقمك، في كل محادثة محفوظة، على %1$s وعلى الحواسيب التي تشغّل عملك. ويُزال أيضًا من تلقاء نفسه بعد %2$s يومًا من قراءته.</string>
     <string name="settingsOutsideDataGoogleContent">محتوى Google</string>
+    <string name="settingsOutsideDataOldCopies">النسخ القديمة، مثل ما تركه نقلٌ إلى حاسوب آخر، تبقى إلى أن تُزال.</string>
     <string name="settingsOutsideDataXContent">محتوى X</string>
     <string name="settingsPanelsAppOnlyHides">لوحات التطبيق نفسه يمكن إخفاؤها فقط</string>
     <string name="settingsPanelsBottom">أسفل</string>
@@ -11299,9 +11379,14 @@
     <string name="settingsSubscriptionsCreditsCopilotAvailable">طلبات مميزة مدفوعة مفعّلة</string>
     <string name="settingsSubscriptionsCreditsCopilotOff">طلبات مميزة مدفوعة متوقفة</string>
     <string name="settingsSubscriptionsCreditsKeepsGoing">يواصل على الاعتمادات</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeInUse">يجيب الآن على رصيدك المالي في OpenCode</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeOff">خيار Use balance متوقف</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeSpent">نفد رصيدك المالي أو ميزانيتك في OpenCode</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeUnknown">حالة Use balance غير معروفة بعد</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldLabel">يحتاج إلى اعتمادات</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldText">رصيد الاعتمادات لتسجيل الدخول هذا غير كافٍ.</string>
     <string name="settingsSubscriptionsCreditsWhere">غيّره على %1$s</string>
+    <string name="settingsSubscriptionsCreditsWhereRefresh">غيّره على %2$s، ثم اضغط %1$s</string>
     <string name="settingsSubscriptionsCrewPreferredMarkTitle">يفضّل عمل الطاقم هذا الحساب</string>
     <string name="settingsSubscriptionsDotNoReading">%1$s · لا قراءة للرصيد</string>
     <string name="settingsSubscriptionsDotNotSignedInYet">لم يُسجَّل الدخول بعد</string>
@@ -12793,7 +12878,9 @@
     <string name="taskTimeLaneNothingRecorded">لا شيء مسجل</string>
     <string name="taskTimeLaneRead">%2$s: %1$s</string>
     <string name="taskTimeLaneReview">المراجعة</string>
+    <string name="taskTimeLaneWaitingForStart">بانتظار «بدء»</string>
     <string name="taskTimeLaneWaitingInLine">ينتظر دوره</string>
+    <string name="taskTimeLaneWaitingOnWork">بانتظار عمل آخر</string>
     <string name="taskTimeLaneWaitingOnYou">بانتظارك</string>
     <string name="taskTimeLaneWorking">يعمل</string>
     <string name="taskTimeMinutes">%1$s د</string>
@@ -13317,7 +13404,9 @@
     <string name="viewPillControlOff">يأخذ هذا الحاسوب العمل لنائب القبطان على %1$s، لكنه لا يستطيع التحكم فيه. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على %1$s.</string>
     <string name="viewPillNewer">يستخدم %1$s إصدارًا أحدث من Infinitary. حدّث Infinitary على هذا الكمبيوتر لإجراء تغييرات.</string>
     <string name="viewPillNewerHears">لدى %1$s إصدار أحدث من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary على هذا الحاسوب.</string>
+    <string name="viewPillNoControl">لا يستطيع هذا الحاسوب التحكم في نائب القبطان على %1$s. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على %1$s.</string>
     <string name="viewPillOlderHears">لدى %1$s إصدار أقدم من Infinitary. لا يزال نائب القبطان يسمع رسائلك، وستعود الأزرار بعد تحديث Infinitary هناك.</string>
+    <string name="viewPillWorkStarting">يستعد هذا الحاسوب لأخذ العمل لنائب القبطان على %1$s، لكنه لا يستطيع التحكم فيه. للتحكم فيه من هنا، فعّل يمكنه التحكم في نائب القبطان لهذا الحاسوب من الإعدادات ← الأجهزة على %1$s.</string>
     <string name="viewReturnPasteLabel">العنوان الذي انتهى عنده متصفحك بعد %1$s</string>
     <string name="viewReturnPasteLead">وافق في صفحة %1$s. سينتهي متصفحك بعدها عند صفحة لا يمكن الوصول إليها. انسخ عنوان تلك الصفحة والصقه هنا.</string>
     <string name="viewReturnPastePlaceholder">الصق العنوان</string>

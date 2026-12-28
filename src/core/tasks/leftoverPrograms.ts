@@ -33,7 +33,8 @@ import { endWindowsTree } from "./windowsTree";
  * that outlives the commands that started it. The close runs each stop the
  * crewmate registered, newest first, then ends the programs that still hold
  * the task's working copy or temporary folder and belong to no live task,
- * before either folder goes. A task carried on by a successor hands its
+ * before either folder goes, leaving a virtual machine or container runtime
+ * other work may share. A task carried on by a successor hands its
  * stops to that task and stops nothing. The same sweep runs on a computer
  * that runs work, inside its close order, and answers its report home.
  */
@@ -220,7 +221,8 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
     ...paused,
     ...(await Promise.all(
       reading.holders
-        .filter(({ pid, started }) => checked.get(pid) !== started)
+        // Ending a machine other work shares would stop that work's containers.
+        .filter(({ pid, started, shared }) => !shared && checked.get(pid) !== started)
         .map((holder) =>
           endHolder(holder, input.graceMs !== undefined ? { graceMs: input.graceMs } : {}),
         ),

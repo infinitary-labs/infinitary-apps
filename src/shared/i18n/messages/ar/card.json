@@ -316,6 +316,7 @@
   "cardConsentMovesDetail": "مهامك، كلٌّ منها فقط عند نقرك أو ضغطك مفتاحًا داخل اللوحة. لا يمكنها أبدًا الدمج أو التجاهل.",
   "cardConsentMovesLine": "يمكنه وضع مهامك في قائمة الانتظار وبدؤها وإسقاطها عند نقرك",
   "cardConsentMovesValue": "مهامك عند نقرك: وضعها في قائمة الانتظار وبدؤها وإسقاطها",
+  "cardConsentNoMaker": "لا تذكر صانعًا، لذا تظهر كواحدة من لوحاتك.",
   "cardConsentNothingOfYours": "لا شيء من بياناتك",
   "cardConsentPanelNote": "لا تشغّل أي شيفرة خاصة بها في التطبيق ولا ترسل شيئًا خارج {here}.",
   "cardConsentPanelNoteThrough": "لا تشغّل أي شيفرة خاصة بها في التطبيق ولا ترسل شيئًا خارج {here} إلا عبر تلك التكاملات.",
@@ -356,6 +357,8 @@
   "cardConsentTurnBackOn": "يمكنك تشغيله مجددًا.",
   "cardConsentTurnsOff": "يوقف",
   "cardConsentTurnsOffInProject": "لمهام {project} فقط، ما دام دليل التشغيل هذا قيد التشغيل.",
+  "cardConsentUpdateAsks": "نسخة جديدة من {title} تطلب شيئًا مختلفًا عما وافقت عليه.",
+  "cardConsentUpdateDropsMaker": "نسخة جديدة من {title} لم تعد تذكر صانعها، {maker}.",
   "cardConsentUses": "يستخدم",
   "cardConsentUsesActions": {
     "plural": "count",
@@ -387,6 +390,9 @@
     "other": "{count} إيداع لا يُنسب إلى أحد: عنوان المؤلف أو المُودِع فيها لا يخص أي شخص"
   },
   "cardCreditsKeepWaiting": "متابعة الانتظار",
+  "cardCreditsUnknownCrew": "لا يوضح OpenCode ما إذا كان خيار Use balance مفعّلًا لهذا الحساب. إذا كان مفعّلًا، يمكن لطاقمك مواصلة العمل على رصيدك المالي في OpenCode، بعد نفاد كل رصيد مضمّن في باقاتك. وإذا كان متوقفًا، يرفض OpenCode الطلب وينتظر العمل.",
+  "cardCreditsUnknownCrewThere": "لا يوضح OpenCode ما إذا كان خيار Use balance مفعّلًا لهذا الحساب. إذا كان مفعّلًا، يمكن لعمل الطاقم {where} أن يستمر على رصيدك المالي في OpenCode، بعد نفاد كل رصيد مضمّن في باقاتك. وإذا كان متوقفًا، يرفض OpenCode الطلب وينتظر العمل.",
+  "cardCreditsUnknownFirstmate": "لا يوضح OpenCode ما إذا كان خيار Use balance مفعّلًا لهذا الحساب. إذا كان مفعّلًا، يمكن لنائب القبطان والطاقم مواصلة العمل على رصيدك المالي في OpenCode، بعد نفاد كل رصيد مضمّن في باقاتك. وإذا كان متوقفًا، يرفض OpenCode الطلب وتنتظر رسائلك. رسائلك محفوظة.",
   "cardCrewRefusedHeld": "لن يبدأ أي عمل جديد للطاقم على هذا الحساب، وسينتظر عمل الطاقم الجاري عليه، حتى تستأنفه. يبقى إيقاف الحساب مؤقتًا أو إزالته في الإعدادات.",
   "cardCrewRefusedKeep": "إبقاؤه محتجزًا",
   "cardCrewRefusedMoved": "قرأ نائب القبطان تقرير {task} على أنه رفض من {provider} لهذا الحساب، ونقل المهمة إلى مزوّد آخر. قال التقرير:",

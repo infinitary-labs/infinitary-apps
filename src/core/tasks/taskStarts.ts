@@ -689,7 +689,19 @@ export class TaskStarts {
     const run = this.writer.write(() => {
       const record = this.writer.store.get(id);
       if (record?.status !== "open" || record.startPolicy !== "on-request") return;
-      this.writer.patch(id, { startPolicy: "when-ready", updatedAt: this.writer.now() });
+      const at = this.writer.now();
+      this.writer.patch(id, { startPolicy: "when-ready", updatedAt: at });
+      // The clock's wait for Start ends here (`requestHolds`). It says so under
+      // a key of its own, since `triedBefore` reads the newest start policy line.
+      this.writer.addEvent({
+        taskId: id,
+        at,
+        actor: "host",
+        kind: "status",
+        text: englishOf(STARTING_SAID),
+        data: { said: STARTING_SAID, startAsked: true, journal: true },
+        feed: false,
+      });
     });
     run();
   }

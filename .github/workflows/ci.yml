@@ -1333,11 +1333,13 @@ jobs:
   # waiting crewmate once, when the journey request is due (INF-10364's
   # review, the captain's picks "Show the status red until the journeys pass"
   # and "Turn it red from a last job once checks pass"). A failed job already
-  # holds the change, and the crewmate's repair pushes a new version. It reads
+  # holds the change, and the crewmate's repair pushes a new version. It skips
+  # when this run's journeys call says it posted the success, so the check
+  # doesn't wait for a machine only to read that; without that word it reads
   # the status again first, so a covering request's success stays.
   hold-for-journeys:
     needs: [code-checks, journeys-list, reached-tests, reached-tests-parts, reached-tests-wide-parts, browser-tests, build, journeys, windows-tests]
-    if: ${{ !cancelled() && needs.journeys-list.outputs.journeys != '' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
+    if: ${{ !cancelled() && needs.journeys-list.outputs.journeys != '' && needs.journeys.outputs.proved != 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     name: ${{ github.event_name == 'push' && 'Branch push · Hold for the journeys the change requests' || 'Manual request · Hold for the journeys the change requests' }}
     # Two API calls with no checkout, as journeys.yml's mark job.
     runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').light_gate || vars.LINUX_RUNNER || 'ubuntu-24.04' }}

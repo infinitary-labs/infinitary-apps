@@ -256,6 +256,7 @@
   "cardConsentMovesDetail": "你的任務，每次僅在你於面板中點按或按鍵時。它永遠不能合併或捨棄。",
   "cardConsentMovesLine": "在你點按時可將你的任務排入佇列、開始和放棄",
   "cardConsentMovesValue": "你點按時的任務：排入佇列、開始和放棄",
+  "cardConsentNoMaker": "它沒有註明製作者，因此會顯示為你自己的面板。",
   "cardConsentNothingOfYours": "不讀取你的內容",
   "cardConsentPanelNote": "它不在應用程式中執行自己的程式碼，也不會把任何內容送出{here}。",
   "cardConsentPanelNoteThrough": "它不在應用程式中執行自己的程式碼，除透過這些整合外，也不會把任何內容送出{here}。",
@@ -281,6 +282,8 @@
   "cardConsentTurnBackOn": "你可以重新開啟它。",
   "cardConsentTurnsOff": "關閉",
   "cardConsentTurnsOffInProject": "僅限 {project} 的任務，且只在這份作業手冊開啟期間。",
+  "cardConsentUpdateAsks": "{title} 的新版本要求的內容與你同意的不同。",
+  "cardConsentUpdateDropsMaker": "{title} 的新版本不再註明製作者 {maker}。",
   "cardConsentUses": "使用",
   "cardConsentUsesActions": {
     "plural": "count",
@@ -297,6 +300,9 @@
     "other": "{count} 個提交未計入任何人名下：其作者或提交者地址不屬於任何人"
   },
   "cardCreditsKeepWaiting": "繼續等待",
+  "cardCreditsUnknownCrew": "OpenCode 不會說明此帳號是否開啟了 Use balance。如果已開啟，在所有包含的額度用完之後，你的船員可以用你的 OpenCode 餘額繼續。如果已關閉，OpenCode 會拒絕，工作會等待。",
+  "cardCreditsUnknownCrewThere": "OpenCode 不會說明此帳號是否開啟了 Use balance。如果已開啟，在所有包含的額度用完之後，船員{where}進行的工作可以用你的 OpenCode 餘額繼續。如果已關閉，OpenCode 會拒絕，工作會等待。",
+  "cardCreditsUnknownFirstmate": "OpenCode 不會說明此帳號是否開啟了 Use balance。如果已開啟，在所有包含的額度用完之後，你的大副和船員可以用你的 OpenCode 餘額繼續。如果已關閉，OpenCode 會拒絕，你的訊息會等待。你的訊息已儲存。",
   "cardCrewRefusedHeld": "在你恢復之前，這個帳戶不會開始新的乘組工作，已在其上的乘組工作也會等待。暫停或移除帳戶仍在設定中進行。",
   "cardCrewRefusedKeep": "繼續保留",
   "cardCrewRefusedMoved": "你的大副把 {task} 的報告理解為 {provider} 拒絕了這個帳戶，並把該任務移到了另一家提供方。報告原文：",

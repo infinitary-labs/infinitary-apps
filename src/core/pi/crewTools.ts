@@ -2,7 +2,7 @@ import { formatUsd } from "@shared/costLimit";
 import { DONE_WHYS, type DoneWhy } from "@shared/deliveryFacts";
 import { softHoldWords } from "@shared/holds";
 import { type ReasoningPick, reasoningPickSchema, savedPick } from "@shared/modelSlots";
-import type { PlacementRequirements } from "@shared/placement";
+import { type PlacementRequirements, placementRequirementsSchema } from "@shared/placement";
 import type { RepoDelivery } from "@shared/repos";
 import type { Rigor } from "@shared/rigor";
 import { CLASSIFIABLE_KINDS, type WorkKind, type WorkShapeAsk } from "@shared/routingPolicy";
@@ -13,25 +13,21 @@ import type { LaneHold, SteerDelivery } from "../orchestrator/crewRuntime";
 import { crewHoldWays, type HoldRefusal, renderHold } from "../orchestrator/holds";
 import { answerKindRefusal, parseSpawnIntent, type SpawnIntent } from "../orchestrator/intentBrief";
 import { formatServedLocalTime } from "../prompts/timeZone";
+import { openedField } from "../session/toolArgs";
 import { boundTool, stringEnum } from "../session/tools";
 import type { CardRefusalReason } from "../storage/taskRecords";
 import type { SettleRefusal } from "../tasks/taskGraph";
 import { crewStatusLines } from "./crewStatusLines";
 import { carriedWords, handOverTitle, type NamedWords } from "./handOver";
 
-export const PLACEMENT_REQUIREMENTS_PARAM = Type.Object(
-  {
-    systems: Type.Optional(
-      Type.Array(stringEnum(["macos", "linux"]), { minItems: 1, maxItems: 2 }),
-    ),
-    chips: Type.Optional(Type.Array(stringEnum(["arm64", "x64"]), { minItems: 1, maxItems: 2 })),
-    tools: Type.Optional(
-      Type.Array(Type.String({ pattern: "^[A-Za-z0-9][A-Za-z0-9._+-]{0,79}$" }), { maxItems: 32 }),
-    ),
-    profile: Type.Optional(stringEnum(["conversation", "standard", "heavy"])),
-  },
-  { additionalProperties: false },
-);
+/**
+ * placement_requirements as create_task, spawn_crewmate and update_task take it. Each serves it
+ * as an open object (the task-settings guide spells its fields), and a new task's record keeps
+ * what it is handed.
+ */
+export function placementAsk(raw: unknown): PlacementRequirements {
+  return openedField(placementRequirementsSchema, raw, "placement_requirements");
+}
 
 /**
  * The Firstmate agent's crew control plane: typed in-process tools
@@ -852,7 +848,7 @@ export function createCrewTools(delegate: CrewDelegate) {
       const shape = shapeAskFrom({
         ...shapeRest,
         ...(params.placement_requirements
-          ? { placement_requirements: params.placement_requirements }
+          ? { placement_requirements: placementAsk(params.placement_requirements) }
           : {}),
         ...(params.result_schema
           ? { result_schema: params.result_schema as Record<string, unknown> }
@@ -1139,23 +1135,15 @@ export function createCrewTools(delegate: CrewDelegate) {
         Type.String({ description: "The computer's name or deviceId from app_state, or this-mac" }),
       ),
       cancel: Type.Optional(Type.Boolean()),
-      from_card: Type.Optional(
-        Type.String({
-          description: "Card id whose captain choice asked this move",
-        }),
-      ),
+      // The task-settings guide, read before any move, says what from_card and keep take.
+      from_card: Type.Optional(Type.String()),
       why: Type.Optional(
         Type.String({
           description:
             "With cancel of a move asked on a card: to the captain, what you cancel and why; the app writes it in that card's thread as your line",
         }),
       ),
-      keep: Type.Optional(
-        Type.Array(Type.String(), {
-          description:
-            "Ignored files or folders to move too, by working-copy path, as the captain or its crewmate named them",
-        }),
-      ),
+      keep: Type.Optional(Type.Array(Type.String())),
       // The description above is the one home of its rule.
       leave_behind: Type.Optional(Type.Boolean()),
       stay_from: Type.Optional(

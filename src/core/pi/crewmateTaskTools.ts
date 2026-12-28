@@ -32,6 +32,7 @@ import {
   untilParamSchema,
 } from "./cardTool";
 import { CONVERSATION_TOOL } from "./conversationTool";
+import { CREW_GUIDE_TOOL } from "./crewGuideTool";
 import {
   CHECK_CHANGE_TOOL,
   downloadArtifactToolFor,
@@ -821,6 +822,7 @@ function buildCrewmateTools(mode: AppToolWordsMode) {
     TASKS_QUERY_TOOL,
     CONVERSATION_TOOL,
     SQL_TOOL,
+    CREW_GUIDE_TOOL,
     KNOWLEDGE_TOOL,
     RECORD_KNOWLEDGE_TOOL,
     LINT_PANEL_TOOL,
@@ -875,6 +877,8 @@ export const RUN_THERE_TOOLS = {
     "a picture is made beside the crewmate on that computer's own Codex accounts and written to its working copy there, asking the home only its Image generation switch",
   generate_video:
     "a video is made beside the crewmate on that computer's own Grok subscriptions and written to its working copy there, asking the home only its Video generation switch and model",
+  guide:
+    "a guide is the app's own words, which that computer's build holds, and its answer names that computer's folders",
 } as const satisfies Partial<Record<CrewmateToolName, string>>;
 
 /** Fails the build when `T` names anything: each name is a tool to declare. */

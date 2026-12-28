@@ -608,7 +608,9 @@ export function RecordCard({
             onPicture={onPicture}
           />
         )}
-        {view === "timeline" && shown?.time && <TaskTimelineView time={shown.time} />}
+        {view === "timeline" && shown?.time && (
+          <TaskTimelineView time={shown.splitTime ?? shown.time} />
+        )}
         {/* The body frame reaches past the card's edges by the room its rows'
             hover tint takes, and pads it back (record.html), so the rows'
             labels start on the card's one left edge with Now and Progress

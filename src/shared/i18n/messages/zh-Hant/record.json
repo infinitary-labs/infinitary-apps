@@ -428,6 +428,7 @@
   "recordNoteCrewDependenciesFailed": "無法安裝專案的相依套件：{error}；船員可以自行安裝",
   "recordNoteCrewDependenciesFetched": "相依套件已安裝；共用的 pnpm store 缺少一些套件，所以已另外下載（{seconds}）",
   "recordNoteCrewDependenciesInstalled": "專案的相依套件已安裝（{seconds}）",
+  "recordNoteCrewDependenciesLeadOut": "未安裝專案的相依套件：node_modules 連結到此工作副本之外的資料夾，安裝會變更該資料夾",
   "recordNoteCrewEarlierConversationUnopenable": "無法重新開啟它先前的對話，所以改用一個新的對話",
   "recordNoteCrewGuidanceDropped": "大副捨棄了排隊等著送給船員的引導訊息：{messages}",
   "recordNoteCrewGuidanceNeverDelivered": "引導訊息始終沒有送達（{why}）：{guidance}",

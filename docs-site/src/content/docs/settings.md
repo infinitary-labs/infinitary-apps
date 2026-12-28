@@ -181,7 +181,8 @@ See [Runbooks](/runbooks/).
 Community has four tabs, and opens on the one you used last until you close the window.
 
 - **Find** lists the runbooks and panels people share.
-  Type in **Find a runbook or panel** to search both lists.
+  It opens on the newest of each, and **Show all** opens the whole list of runbooks or of panels.
+  Type in **Find a runbook or panel** to search both lists, best match first.
   Press one to read a runbook's files or see what a panel reads, with its license, its repository and **Report**.
   **Add** opens the same card as asking your first mate, and nothing is added until you press **Add it** there.
 - **Added** lists every runbook and panel you added from elsewhere, with **Remove**, and **Update** when a newer version is listed.

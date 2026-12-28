@@ -481,9 +481,9 @@
   margin: 0 0 12px;
 }
 
-/* Under the Address row, clear of its box. */
+/* Under the ways, in line with their rows, clear of the box's edge. */
 .fm-devices-firewall[data-under="address"] {
-  margin-top: 10px;
+  margin: 10px 18px 12px;
 }
 
 .fm-devices-firewall-say {

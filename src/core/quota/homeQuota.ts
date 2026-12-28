@@ -73,6 +73,10 @@ export type HomeQuota = {
   recordClaudeRateLimit: (accountId: string, reading: ClaudeRateLimit) => void;
   /** A typed cut-off a session observed, recorded on its account (`recordCutOff`). */
   noteCutOff: (accountId: string, cutOff: CutOff) => void;
+  /** The captain's own Recheck: ends refusals held where the switch is on (`OwnAllowance.recheckCredits`). */
+  recheckCredits: () => void;
+  /** A paid request a provider served (`OwnAllowance.noteServedPaid`), read into the rows at once. */
+  noteServedPaid: (accountId: string, startedAt: number) => void;
   /**
    * A Claude Code access turn failed with a 429 and no typed cut-off, or a
    * custom connection's gateway answered one with a 429 its transport
@@ -188,9 +192,6 @@ export function startHomeQuota(options: {
   const pushedQuota = new PushedQuotaStore(db);
   const usage = new UsageStore(db);
   let signInNames: PanelSignInName[] = [];
-  // The row carries the switch only while the provider has not refused the
-  // account, so a refusal moves work to another account.
-  const keepsGoing = (accountId: string) => vault.servesOnCredits(accountId);
   /**
    * The quota catalog's rows for a client-served provider: the shipped list
    * plus whatever a successful read added, named as the shipped list names
@@ -451,7 +452,7 @@ export function startHomeQuota(options: {
       );
       return {
         ...stampPanelAccountLabels(
-          stampSnapshot(snapshot, keepsGoing),
+          stampSnapshot(snapshot, vault),
           claude.map((account) => account.id),
         ),
         spend: usage.monthlySpend(Date.now()),
@@ -503,6 +504,10 @@ export function startHomeQuota(options: {
         quota.latest(),
         words.refusal(() => void quota.refresh("pushed")),
       ),
+    recheckCredits: () => allowance.recheckCredits(),
+    noteServedPaid: (accountId, startedAt) => {
+      if (allowance.noteServedPaid(accountId, startedAt, quota.latest())) quota.restamp();
+    },
     limitRefused: (accountId) => {
       void allowance.limitRefused(accountId, () => quota.latest(), {
         refuse: () => {},

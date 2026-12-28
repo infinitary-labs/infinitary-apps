@@ -14,9 +14,11 @@ import { placedEventRecordSchema } from "@shared/work";
 import { writePrivate } from "../devices/identity";
 import { DevicePairing } from "../devices/pairing";
 import { readInstalled, writeInstalled } from "../helper/background";
+import { FIRSTMATE_READER, ledgerArrivedOn, outsideReadsFile } from "../integrations/outsideReads";
+import { appPathsFor } from "../paths";
 import { STANDBY_DIR } from "../standby/keeper";
 import { STANDBYS_FILE, standbysSchema } from "../standby/named";
-import { HOME_REACH, TAKE_OVER_ANSWER, TAKE_OVER_ASK } from "../standby/takeOver";
+import { HOME_REACH, readTakeOver, TAKE_OVER_ANSWER, TAKE_OVER_ASK } from "../standby/takeOver";
 import { openDatabase } from "../storage/db";
 import { bringKeptFiles, KEPT_FILES_DIR } from "../tasks/keptFilesFolder";
 import { keptJobsFile, keptJobsText, readKeptJobs, withComputer } from "../tasks/keptJobs";
@@ -155,6 +157,7 @@ export async function handOverWork(
   const db = openDatabase(homeData);
   try {
     const writer = new TaskWriter({ db });
+    handOverOutsideReads(input, () => writer.store.liveOrClosedSinceIds(Number.POSITIVE_INFINITY));
     const placement = new TaskPlacement(writer);
     const ids =
       // i18n-exempt: SQL
@@ -282,6 +285,25 @@ export function handOverKeptJobs(
   const jobs = readKeptJobs(file);
   const here = withComputer(jobs, deviceId, null);
   if (here !== jobs) journal.write(file, keptJobsText(here));
+}
+
+/**
+ * The ledger of words from outside, which came with the first mate, once
+ * this computer's tasks are its own (`ledgerArrivedOn`). Only a takeover
+ * starts from a copy, which may be older than what its tasks read since.
+ */
+function handOverOutsideReads(
+  { homeData, deviceId, move, journal }: HandOverInput,
+  openTasks: () => string[],
+): void {
+  const file = outsideReadsFile(appPathsFor(homeData).integrationsDir);
+  const takeOver = readTakeOver(homeData);
+  const tookOver =
+    takeOver?.id === move
+      ? { at: takeOver.at, readers: [FIRSTMATE_READER, ...openTasks()] }
+      : undefined;
+  const arrived = ledgerArrivedOn(file, deviceId, tookOver);
+  if (arrived) journal.write(file, arrived);
 }
 
 /** The events a task's conversation here made that its home never kept for good, carried into its record (`carryOutbox`). */

@@ -4,6 +4,7 @@
   "communityAdded": "추가됨",
   "communityAddedNoPanels": "아직 추가한 패널이 없어요.",
   "communityAddedNoRunbooks": "아직 추가한 런북이 없어요.",
+  "communityAllKinds": "전체",
   "communityBy": "{author} 제작 · v{version}",
   "communityDoorPanels": "사람들이 공유한 패널",
   "communityDoorPanelsLine": "누군가 만든 패널을 찾아 추가하세요.",
@@ -24,7 +25,11 @@
   "communityMineSignedOut": "공유 여부를 보려면 설정에서 GitHub에 로그인하세요.",
   "communityMineTakenBack": "직접 내렸어요. 추가한 사람의 사본은 그대로 남아요.",
   "communityMineTakingBack": "내리는 중이에요. 바꾸기 전에 카드로 먼저 물어봐요.",
+  "communityNewestPanels": "최신 패널",
+  "communityNewestRunbooks": "최신 런북",
   "communityNoMatch": "“{words}”와 일치하는 공유 항목이 없어요.",
+  "communityNoMatchPanels": "“{words}”와 일치하는 패널이 없어요.",
+  "communityNoMatchRunbooks": "“{words}”와 일치하는 런북이 없어요.",
   "communityNoPanels": "아직 공유된 패널이 없어요.",
   "communityNoRunbooks": "아직 공유된 런북이 없어요.",
   "communityNotRead": "아직 읽지 않았어요.",
@@ -32,6 +37,14 @@
   "communityOutOfReach": "목록에 연결하지 못했어요. 마지막으로 읽은 때: {ago}.",
   "communityOutOfReachNever": "목록에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 보세요.",
   "communityPanels": "패널",
+  "communityPanelsBest": {
+    "plural": "count",
+    "other": "패널 {count}개, 일치도순"
+  },
+  "communityPanelsNewest": {
+    "plural": "count",
+    "other": "패널 {count}개, 최신순"
+  },
   "communityPanelsPlace": "공유 패널",
   "communityPlaceWords": "찾기, 추가, 둘러보기, 다른 사람",
   "communityReading": "목록 읽는 중…",
@@ -40,10 +53,29 @@
   "communityReportNamed": "{name} 신고",
   "communityRepository": "저장소",
   "communityRunbooks": "런북",
+  "communityRunbooksBest": {
+    "plural": "count",
+    "other": "런북 {count}개, 일치도순"
+  },
+  "communityRunbooksNewest": {
+    "plural": "count",
+    "other": "런북 {count}개, 최신순"
+  },
   "communityRunbooksPlace": "공유 런북",
   "communityShareNewVersion": "새 버전 공유",
   "communityShareNewVersionNamed": "{name} 새 버전 공유",
-  "communityShowMore": "더 보기",
+  "communityShowAllPanels": {
+    "plural": "count",
+    "other": "패널 {count}개 모두 보기"
+  },
+  "communityShowAllRunbooks": {
+    "plural": "count",
+    "other": "런북 {count}개 모두 보기"
+  },
+  "communityShowMoreCount": {
+    "plural": "count",
+    "other": "{count}개 더 보기"
+  },
   "communityTabFind": "찾기",
   "communityTabMine": "만든 항목",
   "communityTabsUpdateThere": "추가하고 만든 항목을 보려면 {computer}에서 Infinitary를 업데이트하세요.",
@@ -53,6 +85,7 @@
   "communityTryAgain": "다시 시도",
   "communityUnreadable": "이 버전의 Infinitary는 최신 목록을 읽을 수 없어요. 보려면 Infinitary를 업데이트하세요.",
   "communityUpdateThere": "사람들이 공유한 항목을 보려면 {computer}에서 Infinitary를 업데이트하세요.",
+  "communityWhichKind": "종류",
   "communityWhyGone": "더 이상 공유되지 않아요.",
   "communityWhyMoved": "목록에 적힌 이 버전의 파일이 바뀌어서 추가할 수 없어요.",
   "communityWhyTaken": "같은 이름의 항목이 이미 있어요. 먼저 제거한 다음 추가하세요.",

@@ -148,12 +148,13 @@ export async function resumePush(
   kept: BatchRecord,
 ): Promise<BatchRecord> {
   if (!kept.pushing) return kept;
-  const record = owner.withCurrentApprovals(repo, kept);
+  // Saved before the read below, where a pass can start over: each approval's end is told once.
+  let record = owner.withCurrentApprovals(repo, kept);
+  if (record !== kept) record = owner.save(repo.id, record);
   const { pushing } = record;
   const result = standingPush(record, repo.origin);
   if (!pushing || !result || !(await stackReady(owner.options, repo, result.members)))
     return owner.save(repo.id, withoutPushing(record));
-  if (record !== kept) owner.save(repo.id, record);
   if (record.paused && !record.open) return record;
   const forge = owner.options.forgeFor(repo);
   if ((await owner.pushedHead(forge, pushing.branch)) !== pushing.head)

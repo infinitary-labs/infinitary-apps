@@ -15,11 +15,10 @@ import {
   keptFeedSaid,
   keptNote,
   keptStopSentNote,
-  retryAfter,
   standingAuthorization,
-  wakesFirstmate,
 } from "./mergeAuthorization";
 import { approvalOwner, offerHead } from "./mergeIssuerWords";
+import { retryAfter, wakesFirstmate } from "./mergeWaits";
 import { pinnedRequestRepo } from "./publicationRepo";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";

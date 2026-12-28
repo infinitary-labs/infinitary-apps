@@ -1176,6 +1176,7 @@
     <string name="cardConsentMovesDetail">Twoje zadania, każde tylko wtedy, gdy klikniesz lub naciśniesz w nim klawisz. Nigdy nie może scalać ani odrzucać.</string>
     <string name="cardConsentMovesLine">Może dodawać twoje zadania do kolejki, uruchamiać je i porzucać, gdy klikniesz</string>
     <string name="cardConsentMovesValue">Twoje zadania, gdy klikniesz: dodanie do kolejki, uruchomienie i porzucenie</string>
+    <string name="cardConsentNoMaker">Nie podaje autora, więc wyświetla się jak jeden z twoich własnych paneli.</string>
     <string name="cardConsentNothingOfYours">Nic twojego</string>
     <string name="cardConsentPanelNote">Nie uruchamia w aplikacji własnego kodu i nie wysyła niczego poza %1$s.</string>
     <string name="cardConsentPanelNoteThrough">Nie uruchamia w aplikacji własnego kodu i nie wysyła niczego poza %1$s inaczej niż przez te integracje.</string>
@@ -1207,6 +1208,8 @@
     <string name="cardConsentTurnBackOn">Możesz włączyć to z powrotem.</string>
     <string name="cardConsentTurnsOff">Wyłącza</string>
     <string name="cardConsentTurnsOffInProject">Tylko w zadaniach projektu %1$s, dopóki ta procedura jest włączona.</string>
+    <string name="cardConsentUpdateAsks">Nowa wersja panelu %1$s prosi o coś innego niż to, na co wcześniej wyrażono zgodę.</string>
+    <string name="cardConsentUpdateDropsMaker">Nowa wersja panelu %2$s nie podaje już autora: %1$s.</string>
     <string name="cardConsentUses">Używa</string>
     <plurals name="cardConsentUsesActions">
         <item quantity="one">%2$s, działanie %3$s, zgodnie z regułą tej integracji w sekcji Ustawienia → Integracje.</item>
@@ -1229,6 +1232,9 @@
         <item quantity="other">%1$s commita nie przypisuje zasługi nikomu: ich adres autora lub zatwierdzającego nie należy do żadnej osoby</item>
     </plurals>
     <string name="cardCreditsKeepWaiting">Czekaj dalej</string>
+    <string name="cardCreditsUnknownCrew">OpenCode nie podaje, czy na tym koncie włączono Use balance. Jeśli tak, po wyczerpaniu każdego limitu w planie załoga może pracować dalej z twojego salda OpenCode. Jeśli nie, OpenCode odmawia, a praca czeka.</string>
+    <string name="cardCreditsUnknownCrewThere">OpenCode nie podaje, czy na tym koncie włączono Use balance. Jeśli tak, po wyczerpaniu każdego limitu w planie praca załogi %1$s może iść dalej z twojego salda OpenCode. Jeśli nie, OpenCode odmawia, a praca czeka.</string>
+    <string name="cardCreditsUnknownFirstmate">OpenCode nie podaje, czy na tym koncie włączono Use balance. Jeśli tak, po wyczerpaniu każdego limitu w planie twój pierwszy oficer i załoga mogą pracować dalej z twojego salda OpenCode. Jeśli nie, OpenCode odmawia, a twoje wiadomości czekają. Twoje wiadomości są zachowane.</string>
     <string name="cardCrewRefusedHeld">Na tym koncie nie rusza żadna nowa praca załogi, a ta, która już na nim jest, czeka, dopóki jej nie wznowisz. Zapauzowanie lub usunięcie konta pozostaje w Ustawieniach.</string>
     <string name="cardCrewRefusedKeep">Zostaw zablokowane</string>
     <string name="cardCrewRefusedMoved">Twój pierwszy oficer odczytał raport zadania %2$s jako odmowę dostawcy %1$s dla tego konta i przeniósł zadanie do innego dostawcy. Treść raportu:</string>
@@ -2232,6 +2238,7 @@
     <string name="communityAdded">Dodano</string>
     <string name="communityAddedNoPanels">Nie masz jeszcze dodanych paneli.</string>
     <string name="communityAddedNoRunbooks">Nie masz jeszcze dodanych procedur.</string>
+    <string name="communityAllKinds">Wszystko</string>
     <string name="communityBy">od %1$s · v%2$s</string>
     <string name="communityDoorPanels">Panele udostępniane przez innych</string>
     <string name="communityDoorPanelsLine">Znajdź panel, który ktoś przygotował, i dodaj go.</string>
@@ -2252,7 +2259,11 @@
     <string name="communityMineSignedOut">Zaloguj się do GitHuba w Ustawieniach, aby zobaczyć, czy jest udostępnione.</string>
     <string name="communityMineTakenBack">Wycofano na twoje polecenie. Kto to dodał, zachowuje swoją kopię.</string>
     <string name="communityMineTakingBack">Trwa wycofywanie. Zanim cokolwiek się zmieni, zapyta cię karta.</string>
+    <string name="communityNewestPanels">Najnowsze panele</string>
+    <string name="communityNewestRunbooks">Najnowsze procedury</string>
     <string name="communityNoMatch">Nic z udostępnionych nie pasuje do „%1$s”.</string>
+    <string name="communityNoMatchPanels">Żaden panel nie pasuje do „%1$s”.</string>
+    <string name="communityNoMatchRunbooks">Żadna procedura nie pasuje do „%1$s”.</string>
     <string name="communityNoPanels">Nie udostępniono jeszcze żadnych paneli.</string>
     <string name="communityNoRunbooks">Nie udostępniono jeszcze żadnych procedur.</string>
     <string name="communityNotRead">Jeszcze nie odczytano.</string>
@@ -2260,6 +2271,18 @@
     <string name="communityOutOfReach">Nie można połączyć się z listą. Ostatni odczyt: %1$s.</string>
     <string name="communityOutOfReachNever">Nie można połączyć się z listą. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="communityPanels">Panele</string>
+    <plurals name="communityPanelsBest">
+        <item quantity="one">%1$s panel, od najlepiej pasujących</item>
+        <item quantity="few">%1$s panele, od najlepiej pasujących</item>
+        <item quantity="many">%1$s paneli, od najlepiej pasujących</item>
+        <item quantity="other">%1$s panelu, od najlepiej pasujących</item>
+    </plurals>
+    <plurals name="communityPanelsNewest">
+        <item quantity="one">%1$s panel, od najnowszych</item>
+        <item quantity="few">%1$s panele, od najnowszych</item>
+        <item quantity="many">%1$s paneli, od najnowszych</item>
+        <item quantity="other">%1$s panelu, od najnowszych</item>
+    </plurals>
     <string name="communityPanelsPlace">Udostępnione panele</string>
     <string name="communityPlaceWords">znajdź, dodaj, przeglądaj, inni</string>
     <string name="communityReading">Odczytywanie listy…</string>
@@ -2268,10 +2291,39 @@
     <string name="communityReportNamed">Zgłoś %1$s</string>
     <string name="communityRepository">Repozytorium</string>
     <string name="communityRunbooks">Procedury</string>
+    <plurals name="communityRunbooksBest">
+        <item quantity="one">%1$s procedura, od najlepiej pasujących</item>
+        <item quantity="few">%1$s procedury, od najlepiej pasujących</item>
+        <item quantity="many">%1$s procedur, od najlepiej pasujących</item>
+        <item quantity="other">%1$s procedury, od najlepiej pasujących</item>
+    </plurals>
+    <plurals name="communityRunbooksNewest">
+        <item quantity="one">%1$s procedura, od najnowszych</item>
+        <item quantity="few">%1$s procedury, od najnowszych</item>
+        <item quantity="many">%1$s procedur, od najnowszych</item>
+        <item quantity="other">%1$s procedury, od najnowszych</item>
+    </plurals>
     <string name="communityRunbooksPlace">Udostępnione procedury</string>
     <string name="communityShareNewVersion">Udostępnij nową wersję</string>
     <string name="communityShareNewVersionNamed">Udostępnij nową wersję: %1$s</string>
-    <string name="communityShowMore">Pokaż więcej</string>
+    <plurals name="communityShowAllPanels">
+        <item quantity="one">Pokaż %1$s panel</item>
+        <item quantity="few">Pokaż wszystkie %1$s panele</item>
+        <item quantity="many">Pokaż wszystkie %1$s paneli</item>
+        <item quantity="other">Pokaż wszystkie %1$s panelu</item>
+    </plurals>
+    <plurals name="communityShowAllRunbooks">
+        <item quantity="one">Pokaż %1$s procedurę</item>
+        <item quantity="few">Pokaż wszystkie %1$s procedury</item>
+        <item quantity="many">Pokaż wszystkie %1$s procedur</item>
+        <item quantity="other">Pokaż wszystkie %1$s procedury</item>
+    </plurals>
+    <plurals name="communityShowMoreCount">
+        <item quantity="one">Pokaż jeszcze %1$s</item>
+        <item quantity="few">Pokaż jeszcze %1$s</item>
+        <item quantity="many">Pokaż jeszcze %1$s</item>
+        <item quantity="other">Pokaż jeszcze %1$s</item>
+    </plurals>
     <string name="communityTabFind">Znajdź</string>
     <string name="communityTabMine">Moje</string>
     <string name="communityTabsUpdateThere">Zaktualizuj Infinitary na komputerze %1$s, aby zobaczyć, co masz dodane i utworzone.</string>
@@ -2281,6 +2333,7 @@
     <string name="communityTryAgain">Spróbuj ponownie</string>
     <string name="communityUnreadable">Ta wersja Infinitary nie może odczytać najnowszej listy. Zaktualizuj Infinitary, aby ją zobaczyć.</string>
     <string name="communityUpdateThere">Zaktualizuj Infinitary na komputerze %1$s, aby zobaczyć, co udostępniają inni.</string>
+    <string name="communityWhichKind">Rodzaj</string>
     <string name="communityWhyGone">Nie jest już udostępniane.</string>
     <string name="communityWhyMoved">Lista wskazuje teraz inne pliki dla tej wersji, więc nie można jej dodać.</string>
     <string name="communityWhyTaken">Coś o tej nazwie już tu jest. Najpierw to usuń, a potem dodaj tę pozycję.</string>
@@ -3281,6 +3334,8 @@
     <string name="feedMacosPlaceRemovable">pliki na dysku zewnętrznym</string>
     <string name="feedMacosRefused">macOS na komputerze %1$s ma odpowiedź dla programu %2$s: Nie pozwalaj</string>
     <string name="feedMacosSomeProgram">bez nazwy</string>
+    <string name="feedMacosUnanswered">Infinitary zakończył program %3$s: macOS na komputerze %1$s zapytał o dostęp (%2$s) i nikt tam nie odpowiedział</string>
+    <string name="feedMacosUnansweredAny">Infinitary zakończył program %2$s: macOS na komputerze %1$s poprosił o uprawnienie i nikt tam nie odpowiedział</string>
     <string name="feedMacosUnheard">Infinitary nie może już sprawdzić, czy macOS ma odpowiedź</string>
     <string name="feedMerged">Scalone</string>
     <string name="feedMergesOnItsOwn">scala samodzielnie</string>
@@ -3294,6 +3349,7 @@
     <string name="feedNoted">Odnotowano: %1$s</string>
     <string name="feedPersonalized">Pierwszy oficer · spersonalizowano: %1$s</string>
     <string name="feedProblem">Problem: %1$s</string>
+    <string name="feedProblemClientStartShortage">komputer nie miał miejsca, by uruchomić program członka załogi – spróbuj ponownie za chwilę</string>
     <string name="feedProblemFirstMateTold">coś poszło nie tak – twój pierwszy oficer już wie</string>
     <string name="feedProblemNamedFirstMateTold">%1$s – twój pierwszy oficer już wie</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s – aplikacja sama spróbuje ponownie</string>
@@ -3523,10 +3579,12 @@
     <string name="integrationsAskWhole">Całe żądanie</string>
     <string name="integrationsAsksAlwaysHereLine">To samo, a późniejsze wywołania w tych samych miejscach będą wykonywane z dowolnego zadania bez pytania, dopóki nie usuniesz ich w Ustawieniach.</string>
     <string name="integrationsClientFileNotTaken">%1$s nie przyjmuje pliku klienta w tej wersji Infinitary.</string>
+    <string name="integrationsConfirmGone">Treść pytania nie jest już przechowywana.</string>
     <string name="integrationsConfirmKeeps">Wybór „Zawsze” przechowuje %1$s, a nie Infinitary.</string>
     <string name="integrationsConfirmNotNow">Nie teraz</string>
     <string name="integrationsConfirmNothingAsks">Działanie „%1$s” jest ustawione tak, że Infinitary wykonuje je bez pytania. Po wyborze „Zawsze” tutaj %2$s przestaje pytać tam, dokąd sięga ten wybór, więc nic już tam wcześniej nie zapyta. Wybór przechowuje %2$s, a nie Infinitary.</string>
     <string name="integrationsConfirmSendAsks">Dopóki twoje ustawienie dla działania „%1$s” to „Pyta ciebie”, Infinitary nadal pyta cię przed każdym takim działaniem, na które nie masz zezwolenia udzielonego w inny sposób. Wybór „Zawsze” tutaj wyłącza pytanie od %2$s przy każdym z nich, więc te, na które już zezwolono, będą potem wykonywane bez pytania. Wybór przechowuje %2$s, a nie Infinitary.</string>
+    <string name="integrationsConfirmShown">Treść pytania widać tylko na tej karcie.</string>
     <string name="integrationsConfirmStepLine">To pytanie dotyczy kroku %3$s – odczytu, którego wymaga działanie „%1$s”. Twoje kliknięcie na nie odpowiada, po czym działanie „%1$s” trwa dalej, a %2$s może zapytać ponownie przed jego następnym krokiem.</string>
     <string name="integrationsConfirmStepTitle">%2$s pyta przed krokiem %3$s, częścią działania „%1$s”</string>
     <string name="integrationsConfirmTitle">%2$s pyta przed działaniem „%1$s”</string>
@@ -3793,9 +3851,11 @@
     <string name="integrationsXSetupTitle">Połącz X przez własną aplikację</string>
     <string name="integrationsXSetupTraining">X zabrania trenowania modelu bazowego na swoich postach. Na czym trenuje Twój dostawca AI, decydują jego własne warunki.</string>
     <string name="integrationsXSetupWhichApp">Aplikacja X</string>
+    <string name="keptAllowance">Nie można jeszcze scalić: zadanie czeka na limit twojego planu. Twoje scalenie jest zachowane i zostanie wykonane, gdy limit wróci.</string>
     <string name="keptChecks">Twoje scalenie czeka: nie wszystkie kontrole są zaliczone. Twoje zatwierdzenie jest zachowane. Jeśli poprawka zmieni pracę, członek załogi zapyta cię ponownie, chyba że zadanie scala samodzielnie lub obejmuje je jedna z twoich stałych wytycznych; w przeciwnym razie scalenie zostanie wykonane, gdy kontrole będą zaliczone.</string>
     <string name="keptChecksFailed">Twoje scalenie czeka na poprawkę: kontrole niezaliczone. Poprawka przynosi nową wersję z nowymi kontrolami: jeśli zmieniła pracę, członek załogi zapyta cię ponownie na nowej karcie, chyba że zadanie scala samodzielnie lub obejmuje je jedna z twoich stałych wytycznych; w przeciwnym razie twoje scalenie zostanie wykonane, gdy tylko będą zaliczone.</string>
     <string name="keptConflict">Nie można jeszcze scalić: zmiana rozmija się z nowszą pracą w projekcie. Twoje scalenie jest zachowane i zostanie wykonane, gdy członek załogi zaktualizuje zmianę, a kontrole będą zaliczone.</string>
+    <string name="keptContinuation">Nie można jeszcze scalić: zadanie czeka na zaplanowaną kontynuację. Twoje scalenie jest zachowane i zostanie wykonane, gdy zadanie będzie kontynuowane.</string>
     <string name="keptDecisionQuestion">Nie można jeszcze scalić: pytanie „%1$s” czeka na twoją odpowiedź. Twoje scalenie jest zachowane i zostanie wykonane, gdy na nie odpowiesz.</string>
     <string name="keptDecisionWait">Nie można jeszcze scalić: jej członek załogi czeka na twoją odpowiedź. Twoje scalenie jest zachowane i zostanie wykonane, gdy odpowiesz.</string>
     <string name="keptDraft">Nie można jeszcze scalić: pull request tej zmiany jest wersją roboczą. Twoje scalenie jest zachowane i zostanie wykonane, gdy pull request będzie gotowy do recenzji.</string>
@@ -6659,6 +6719,7 @@
     <string name="recordNoteCrewDependenciesFailed">nie udało się zainstalować zależności projektu – %1$s; członek załogi może zrobić to sam</string>
     <string name="recordNoteCrewDependenciesFetched">zainstalowano zależności; we wspólnym magazynie pnpm brakowało części z nich, więc je pobrano (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">zależności projektu są zainstalowane (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">nie zainstalowano zależności projektu: node_modules prowadzi do folderu poza tą kopią roboczą, a instalacja by go zmieniła</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">nie udało się ponownie otworzyć wcześniejszej rozmowy, więc zaczyna się nowa</string>
     <string name="recordNoteCrewGuidanceDropped">Pierwszy oficer usunął wskazówki czekające na członka załogi: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">wskazówki nie dotarły – %2$s: %1$s</string>
@@ -7831,6 +7892,8 @@
     <string name="settingsAddRepositoryTitle">Dodaj repozytorium</string>
     <string name="settingsAddedAsking">Karta tej pozycji czeka na twoją odpowiedź.</string>
     <string name="settingsAddedFrom">Od %1$s · %2$s · wersja %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · wersja %2$s</string>
+    <string name="settingsAddedFromUnversioned">Od %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">Usunąć %1$s? Znikną też pliki i zapisane dane.</string>
     <string name="settingsAddedPanels">Dodane</string>
     <string name="settingsAddedStopped">Zatrzymano: pozycję wycofano z sekcji Społeczność jako szkodliwą. Nic nie robi, dopóki nie włączysz jej ponownie.</string>
@@ -8545,6 +8608,8 @@
     <string name="settingsDevicesExpiredLink">Link wygasł, zanim użył go jakikolwiek komputer.</string>
     <string name="settingsDevicesExpiredPhone">Link wygasł, zanim użył go jakikolwiek telefon.</string>
     <string name="settingsDevicesExpiredPhoneReady">Utwórz nowy, gdy telefon będzie gotowy.</string>
+    <string name="settingsDevicesFirewallBoth">Zapora na tym komputerze może nie wpuszczać twoich innych komputerów i przeglądarek na twoich innych urządzeniach.</string>
+    <string name="settingsDevicesFirewallBrowsers">Zapora na tym komputerze może nie wpuszczać przeglądarek na twoich innych urządzeniach.</string>
     <string name="settingsDevicesFirewallHere">Zapora na tym komputerze może nie wpuszczać twoich innych komputerów.</string>
     <string name="settingsDevicesFirewallNixos">Aby je wpuścić, dodaj to do konfiguracji NixOS i przebuduj ją:</string>
     <string name="settingsDevicesFirewallRunOnce">Aby je wpuścić, uruchom to raz w terminalu:</string>
@@ -9739,6 +9804,7 @@
     <string name="settingsOutsideDataDeleteButton">Usuń</string>
     <string name="settingsOutsideDataDescription">Zastępuje notatką dane (%3$s) odczytane przez twojego pierwszego oficera i załogę – w każdej zapisanej rozmowie, którą przechowują %1$s i komputery, na których działa twoja praca. Dane znikają też same po %2$s dniach od odczytania.</string>
     <string name="settingsOutsideDataGoogleContent">Treści Google</string>
+    <string name="settingsOutsideDataOldCopies">Stare kopie, na przykład to, co zostało po przeniesieniu na inny komputer, pozostają, dopóki nie zostaną usunięte.</string>
     <string name="settingsOutsideDataXContent">Treści X</string>
     <string name="settingsPanelsAppOnlyHides">Własne panele aplikacji można tylko ukryć</string>
     <string name="settingsPanelsBottom">Dół</string>
@@ -10687,9 +10753,14 @@
     <string name="settingsSubscriptionsCreditsCopilotAvailable">Płatne żądania premium włączone</string>
     <string name="settingsSubscriptionsCreditsCopilotOff">Płatne żądania premium wyłączone</string>
     <string name="settingsSubscriptionsCreditsKeepsGoing">kontynuuje na kredytach</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeInUse">Odpowiada teraz z twojego salda OpenCode</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeOff">Use balance wyłączone</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeSpent">Saldo lub budżet OpenCode wyczerpane</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeUnknown">Stan Use balance jeszcze nieznany</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldLabel">potrzebuje kredytów</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldText">Saldo kredytów tego logowania jest zbyt niskie.</string>
     <string name="settingsSubscriptionsCreditsWhere">zmień to na stronie %1$s</string>
+    <string name="settingsSubscriptionsCreditsWhereRefresh">zmień to na stronie %2$s, potem naciśnij %1$s</string>
     <string name="settingsSubscriptionsCrewPreferredMarkTitle">Praca załogi preferuje to konto</string>
     <string name="settingsSubscriptionsDotNoReading">%1$s · limit nieodczytany</string>
     <string name="settingsSubscriptionsDotNotSignedInYet">jeszcze bez logowania</string>
@@ -12095,7 +12166,9 @@
     <string name="taskTimeLaneNothingRecorded">Nic nie zapisano</string>
     <string name="taskTimeLaneRead">%2$s, %1$s</string>
     <string name="taskTimeLaneReview">Recenzja</string>
+    <string name="taskTimeLaneWaitingForStart">Czeka na „Uruchom”</string>
     <string name="taskTimeLaneWaitingInLine">Oczekiwanie w kolejce</string>
+    <string name="taskTimeLaneWaitingOnWork">Czeka na inną pracę</string>
     <string name="taskTimeLaneWaitingOnYou">Czeka na ciebie</string>
     <string name="taskTimeLaneWorking">W toku</string>
     <string name="taskTimeMinutes">%1$s min</string>
@@ -12587,7 +12660,9 @@
     <string name="viewPillControlOff">Ten komputer przyjmuje pracę dla twojego pierwszego oficera na komputerze %1$s. Nie może nim sterować. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze %1$s.</string>
     <string name="viewPillNewer">Na komputerze %1$s jest nowsza wersja Infinitary. Zaktualizuj Infinitary na tym komputerze, aby wprowadzać zmiany.</string>
     <string name="viewPillNewerHears">Na komputerze %1$s jest nowsza wersja Infinitary. Twój pierwszy oficer nadal odbiera twoje wiadomości, a przyciski wrócą po aktualizacji Infinitary na tym komputerze.</string>
+    <string name="viewPillNoControl">Ten komputer nie może sterować twoim pierwszym oficerem na komputerze %1$s. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze %1$s.</string>
     <string name="viewPillOlderHears">Na komputerze %1$s jest starsza wersja Infinitary. Twój pierwszy oficer nadal odbiera twoje wiadomości, a przyciski wrócą po aktualizacji Infinitary na tamtym komputerze.</string>
+    <string name="viewPillWorkStarting">Ten komputer przygotowuje się do przyjmowania pracy dla twojego pierwszego oficera na komputerze %1$s. Nie może nim sterować. Aby sterować nim stąd, włącz dla tego komputera „Może sterować twoim pierwszym oficerem” w sekcji Ustawienia → Urządzenia na komputerze %1$s.</string>
     <string name="viewReturnPasteLabel">Adres, na którym przeglądarka zatrzymała się po stronie %1$s</string>
     <string name="viewReturnPasteLead">Zatwierdź na stronie %1$s. Przeglądarka zatrzyma się potem na stronie, której nie da się otworzyć. Skopiuj adres tej strony i wklej go tutaj.</string>
     <string name="viewReturnPastePlaceholder">wklej adres</string>

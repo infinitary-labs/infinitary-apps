@@ -83,6 +83,7 @@ import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
 import type { GithubGatewayService } from "./githubGateway";
 import { unreadableDirectionLine } from "./mergeDirections";
 import { runBatchFacts } from "./ownBatches";
+import { withPlaceQuestion } from "./placeQuestion";
 import { PurgedFolderHolds, removeLeftPurgedFolders } from "./purgedFolders";
 import { ReaderWebService } from "./readerWeb";
 import { reviewerChooser } from "./reviewerChoice";
@@ -696,7 +697,10 @@ export function startHomeCrew({
       emit(
         "inf:cards",
         cards.map((card) =>
-          card.taskId && browserDisabled(card.taskId) ? withoutBrowserAttachment(card) : card,
+          withPlaceQuestion(
+            card.taskId && browserDisabled(card.taskId) ? withoutBrowserAttachment(card) : card,
+            tasks,
+          ),
         ),
       );
       onCardsChanged();

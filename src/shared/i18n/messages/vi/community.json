@@ -4,6 +4,7 @@
   "communityAdded": "Đã thêm",
   "communityAddedNoPanels": "Bạn chưa thêm bảng nào.",
   "communityAddedNoRunbooks": "Bạn chưa thêm quy trình nào.",
+  "communityAllKinds": "Tất cả",
   "communityBy": "của {author} · v{version}",
   "communityDoorPanels": "Bảng mọi người chia sẻ",
   "communityDoorPanelsLine": "Tìm một bảng người khác đã tạo và thêm vào.",
@@ -24,7 +25,11 @@
   "communityMineSignedOut": "Đăng nhập GitHub trong Cài đặt để xem mục này đã được chia sẻ chưa.",
   "communityMineTakenBack": "Bạn đã rút lại. Những người đã thêm vẫn giữ bản của họ.",
   "communityMineTakingBack": "Đang rút lại. Một thẻ sẽ hỏi bạn trước khi có gì thay đổi.",
+  "communityNewestPanels": "Bảng mới nhất",
+  "communityNewestRunbooks": "Quy trình mới nhất",
   "communityNoMatch": "Không có mục nào được chia sẻ khớp với \"{words}\".",
+  "communityNoMatchPanels": "Không có bảng nào khớp với \"{words}\".",
+  "communityNoMatchRunbooks": "Không có quy trình nào khớp với \"{words}\".",
   "communityNoPanels": "Chưa có bảng nào được chia sẻ.",
   "communityNoRunbooks": "Chưa có quy trình nào được chia sẻ.",
   "communityNotRead": "Chưa đọc.",
@@ -32,6 +37,14 @@
   "communityOutOfReach": "Không truy cập được danh sách. Lần đọc gần nhất: {ago}.",
   "communityOutOfReachNever": "Không truy cập được danh sách. Hãy kiểm tra kết nối internet rồi thử lại.",
   "communityPanels": "Bảng",
+  "communityPanelsBest": {
+    "plural": "count",
+    "other": "{count} bảng, khớp nhất trước"
+  },
+  "communityPanelsNewest": {
+    "plural": "count",
+    "other": "{count} bảng, mới nhất trước"
+  },
   "communityPanelsPlace": "Bảng được chia sẻ",
   "communityPlaceWords": "tìm, thêm, duyệt, người khác",
   "communityReading": "Đang đọc danh sách…",
@@ -40,10 +53,29 @@
   "communityReportNamed": "Báo cáo {name}",
   "communityRepository": "Kho lưu trữ",
   "communityRunbooks": "Quy trình",
+  "communityRunbooksBest": {
+    "plural": "count",
+    "other": "{count} quy trình, khớp nhất trước"
+  },
+  "communityRunbooksNewest": {
+    "plural": "count",
+    "other": "{count} quy trình, mới nhất trước"
+  },
   "communityRunbooksPlace": "Quy trình được chia sẻ",
   "communityShareNewVersion": "Chia sẻ phiên bản mới",
   "communityShareNewVersionNamed": "Chia sẻ phiên bản mới của {name}",
-  "communityShowMore": "Xem thêm",
+  "communityShowAllPanels": {
+    "plural": "count",
+    "other": "Hiện tất cả {count} bảng"
+  },
+  "communityShowAllRunbooks": {
+    "plural": "count",
+    "other": "Hiện tất cả {count} quy trình"
+  },
+  "communityShowMoreCount": {
+    "plural": "count",
+    "other": "Xem thêm {count}"
+  },
   "communityTabFind": "Tìm",
   "communityTabMine": "Của tôi",
   "communityTabsUpdateThere": "Cập nhật Infinitary trên {computer} để xem những gì bạn đã thêm và tạo.",
@@ -53,6 +85,7 @@
   "communityTryAgain": "Thử lại",
   "communityUnreadable": "Phiên bản Infinitary này không đọc được danh sách mới nhất. Hãy cập nhật Infinitary để xem.",
   "communityUpdateThere": "Cập nhật Infinitary trên {computer} để xem những gì mọi người chia sẻ.",
+  "communityWhichKind": "Loại",
   "communityWhyGone": "Mục này không còn được chia sẻ.",
   "communityWhyMoved": "Danh sách hiện nêu các tệp khác cho phiên bản này nên không thể thêm.",
   "communityWhyTaken": "Đã có mục trùng tên ở đây. Hãy xóa mục đó trước rồi thêm mục này.",

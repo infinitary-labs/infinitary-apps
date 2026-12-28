@@ -280,6 +280,7 @@
   "cardConsentMovesDetail": "Tus tareas, cada una solo cuando haces clic o pulsas una tecla en el panel. Nunca puede fusionar ni descartar.",
   "cardConsentMovesLine": "Puede poner en cola, iniciar y abandonar tus tareas cuando haces clic",
   "cardConsentMovesValue": "Tus tareas cuando haces clic: poner en cola, iniciar y abandonar",
+  "cardConsentNoMaker": "No indica ningún autor, así que aparece como uno de tus propios paneles.",
   "cardConsentNothingOfYours": "Nada tuyo",
   "cardConsentPanelNote": "No ejecuta código propio en la app y no envía nada fuera de {here}.",
   "cardConsentPanelNoteThrough": "No ejecuta código propio en la app y no envía nada fuera de {here}, salvo a través de esas integraciones.",
@@ -311,6 +312,8 @@
   "cardConsentTurnBackOn": "Puedes volver a activarlo.",
   "cardConsentTurnsOff": "Desactiva",
   "cardConsentTurnsOffInProject": "Solo para las tareas de {project}, mientras este manual esté activado.",
+  "cardConsentUpdateAsks": "Una versión nueva de {title} pide algo distinto de lo que aceptaste.",
+  "cardConsentUpdateDropsMaker": "Una versión nueva de {title} ya no indica su autor, {maker}.",
   "cardConsentUses": "Usa",
   "cardConsentUsesActions": {
     "plural": "count",
@@ -333,6 +336,9 @@
     "other": "{count} confirmaciones no acreditan a nadie: su dirección de autor o de confirmación no pertenece a ninguna persona"
   },
   "cardCreditsKeepWaiting": "Seguir esperando",
+  "cardCreditsUnknownCrew": "OpenCode no indica si Use balance está activado en esta cuenta. Si lo está, tu tripulación puede seguir con tu saldo de OpenCode, después de toda la asignación incluida. Si está desactivado, OpenCode rechaza la solicitud y el trabajo espera.",
+  "cardCreditsUnknownCrewThere": "OpenCode no indica si Use balance está activado en esta cuenta. Si lo está, el trabajo de la tripulación {where} puede seguir con tu saldo de OpenCode, después de toda la asignación incluida. Si está desactivado, OpenCode rechaza la solicitud y el trabajo espera.",
+  "cardCreditsUnknownFirstmate": "OpenCode no indica si Use balance está activado en esta cuenta. Si lo está, tu primer oficial y la tripulación pueden seguir con tu saldo de OpenCode, después de toda la asignación incluida. Si está desactivado, OpenCode rechaza la solicitud y tus mensajes esperan. Tus mensajes se guardan.",
   "cardCrewRefusedHeld": "No empieza trabajo nuevo de la tripulación en esta cuenta, y el que ya está en ella espera, hasta que la reanudes. Pausar o quitar la cuenta sigue en Ajustes.",
   "cardCrewRefusedKeep": "Mantenerla retenida",
   "cardCrewRefusedMoved": "Tu primer oficial interpretó el informe de {task} como un rechazo de esta cuenta por parte de {provider} y movió la tarea a otro proveedor. El informe decía:",

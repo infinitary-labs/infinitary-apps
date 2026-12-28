@@ -989,7 +989,7 @@ export class CrewmateCards {
           )
         : "") +
       (input.standing ? standingStrip(input.standing.covers) : "") +
-      (input.allows ? yesStrip(shown.actions, input.allows, stopped) : "");
+      (input.allows ? yesStrip(shown.actions, input.allows, stopped, input.body) : "");
     // What changed since the captain's last merge card (INF-3715): the app
     // hands the crewmate the facts in the answer, and draws its label naming
     // the captain's last act there, with the crewmate's own summary under

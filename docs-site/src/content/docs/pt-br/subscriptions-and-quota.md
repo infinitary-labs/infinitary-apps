@@ -253,9 +253,12 @@ No cartão, você pode escolher **Verificar a franquia de novo**, passar seu ime
 Se a verificação não encontrar mudança, o cartão também oferece tentar seu provedor de novo, como **Try Claude again**, para quando seu imediato chega a ele por outro login; se a franquia ainda estiver esgotada, ele pausa de novo.
 
 Alguns provedores podem continuar respondendo com créditos que você configura com eles.
-Em uma conta do Claude ou do Codex, o menu tem **Continuar com créditos**.
+Em uma conta do Claude, do Codex ou do OpenCode Go, o menu tem **Continuar com créditos**.
 Sua tripulação então só gasta créditos depois de usar todas as franquias incluídas.
 O Infinitary nunca compra créditos nem define o limite deles; quem faz isso é o próprio site do provedor.
+O OpenCode Go gasta seu saldo do OpenCode, desde que **Use balance** esteja ativado em opencode.ai.
+O OpenCode não informa se está ativado, então o Infinitary descobre pela resposta: se estiver desativado, ou se seu saldo ou orçamento acabou, o OpenCode recusa e sua tripulação deixa de usar essa conta até a franquia renovar.
+Depois de mudar isso em opencode.ai, pressione **Atualizar** em Configurações → **Inteligência** para tentar de novo.
 
 ### Redefinições salvas do Codex {#saved-codex-resets}
 

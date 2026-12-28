@@ -268,6 +268,7 @@
   "cardConsentMovesDetail": "Deine Aufgaben, jede nur, wenn du darin klickst oder eine Taste drückst. Es kann nie zusammenführen oder verwerfen.",
   "cardConsentMovesLine": "Kann deine Aufgaben auf deinen Klick einreihen, starten und aufgeben",
   "cardConsentMovesValue": "Deine Aufgaben auf deinen Klick: einreihen, starten und aufgeben",
+  "cardConsentNoMaker": "Es nennt keinen Autor und erscheint deshalb wie eines deiner eigenen Panels.",
   "cardConsentNothingOfYours": "Nichts von dir",
   "cardConsentPanelNote": "Es führt keinen eigenen Code in der App aus und sendet nichts von {here} weg.",
   "cardConsentPanelNoteThrough": "Es führt keinen eigenen Code in der App aus und sendet nichts von {here} weg, außer über diese Integrationen.",
@@ -296,6 +297,8 @@
   "cardConsentTurnBackOn": "Du kannst ihn wieder einschalten.",
   "cardConsentTurnsOff": "Schaltet aus",
   "cardConsentTurnsOffInProject": "Nur für die Aufgaben von {project}, solange dieser Leitfaden an ist.",
+  "cardConsentUpdateAsks": "Eine neue Version von {title} verlangt etwas anderes, als du erlaubt hast.",
+  "cardConsentUpdateDropsMaker": "Eine neue Version von {title} nennt ihren Autor {maker} nicht mehr.",
   "cardConsentUses": "Nutzt",
   "cardConsentUsesActions": {
     "plural": "count",
@@ -315,6 +318,9 @@
     "other": "{count} Commits werden niemandem gutgeschrieben: Ihre Autor- oder Committer-Adresse gehört keiner Person"
   },
   "cardCreditsKeepWaiting": "Weiter warten",
+  "cardCreditsUnknownCrew": "OpenCode teilt nicht mit, ob Use balance für dieses Konto an ist. Wenn ja, kann deine Crew nach jedem enthaltenen Kontingent mit deinem OpenCode-Guthaben weitermachen. Wenn es aus ist, lehnt OpenCode ab und die Arbeit wartet.",
+  "cardCreditsUnknownCrewThere": "OpenCode teilt nicht mit, ob Use balance für dieses Konto an ist. Wenn ja, kann Crew-Arbeit {where} nach jedem enthaltenen Kontingent mit deinem OpenCode-Guthaben weitergehen. Wenn es aus ist, lehnt OpenCode ab und die Arbeit wartet.",
+  "cardCreditsUnknownFirstmate": "OpenCode teilt nicht mit, ob Use balance für dieses Konto an ist. Wenn ja, können dein erster Offizier und die Crew nach jedem enthaltenen Kontingent mit deinem OpenCode-Guthaben weitermachen. Wenn es aus ist, lehnt OpenCode ab und deine Nachrichten warten. Deine Nachrichten bleiben gespeichert.",
   "cardCrewRefusedHeld": "Auf diesem Konto startet keine neue Crew-Arbeit, und Crew-Arbeit, die schon darauf läuft, wartet, bis du es fortsetzt. Pausieren oder Entfernen des Kontos bleibt in den Einstellungen.",
   "cardCrewRefusedKeep": "Zurückgehalten lassen",
   "cardCrewRefusedMoved": "Dein erster Offizier hat den Bericht von {task} als Ablehnung dieses Kontos durch {provider} gelesen und die Aufgabe zu einem anderen Anbieter verschoben. Der Bericht lautete:",

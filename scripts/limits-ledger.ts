@@ -10,6 +10,12 @@ export const LIMITS: Record<string, Record<string, LimitEntry>> = {
   "src/main/notifiedCard.ts": {
     NOTIFIED_OPEN_LIMIT_MS: physical("the next click goes on; clicking the notification again asks again"),
   },
+  // What a person types into Settings, Community's Find (docs/personal-panels.md, "Finding one").
+  "src/shared/listings.ts": {
+    LISTED_WORDS_MAX: physical(
+      "the search field takes no more than 200 characters; the person deletes words to type others",
+    ),
+  },
   // A task browser's guard opens each connection to a local server with one
   // line of a secret, a port and an address, under 100 bytes in all
   // (docs/task-browser.md, "Where a page may go").

@@ -885,6 +885,7 @@
 "cardConsentMovesDetail" = "Your tasks, each only when you click or press a key in it. It can never merge or discard.";
 "cardConsentMovesLine" = "Can queue, start and drop your tasks when you click";
 "cardConsentMovesValue" = "Your tasks when you click: queue, start and drop";
+"cardConsentNoMaker" = "It names no maker, so it shows as one of your own panels.";
 "cardConsentNothingOfYours" = "Nothing of yours";
 "cardConsentPanelNote" = "It runs no code of its own in the app and sends nothing off %1$@.";
 "cardConsentPanelNoteThrough" = "It runs no code of its own in the app and sends nothing off %1$@ except through those integrations.";
@@ -898,10 +899,15 @@
 "cardConsentTurnBackOn" = "You can turn it back on.";
 "cardConsentTurnsOff" = "Turns off";
 "cardConsentTurnsOffInProject" = "Only for the tasks of %1$@, while this is on.";
+"cardConsentUpdateAsks" = "A new version of %1$@ asks for something different from what you agreed to.";
+"cardConsentUpdateDropsMaker" = "A new version of %2$@ no longer names its maker, %1$@.";
 "cardConsentUses" = "Uses";
 "cardConsentUsesLine" = "Uses %1$@: %2$@";
 "cardConsentUsesWhy" = "Why, in its words: “%1$@”";
 "cardCreditsKeepWaiting" = "Keep waiting";
+"cardCreditsUnknownCrew" = "OpenCode does not say whether Use balance is on for this account. If it is, your crew can go on with your OpenCode balance, after every included allowance. If it is off, OpenCode refuses and the work waits.";
+"cardCreditsUnknownCrewThere" = "OpenCode does not say whether Use balance is on for this account. If it is, crew work %1$@ can go on with your OpenCode balance, after every included allowance. If it is off, OpenCode refuses and the work waits.";
+"cardCreditsUnknownFirstmate" = "OpenCode does not say whether Use balance is on for this account. If it is, your first mate and crew can go on with your OpenCode balance, after every included allowance. If it is off, OpenCode refuses and your messages wait. Your messages are kept.";
 "cardCrewRefusedHeld" = "No new crew work starts on this account, and crew work already on it waits, until you resume it. Pausing or removing the account stays in Settings.";
 "cardCrewRefusedKeep" = "Keep it held";
 "cardCrewRefusedMoved" = "Your first mate read %2$@'s report as %1$@ refusing this account, and moved the task to another provider. The report said:";
@@ -1713,6 +1719,7 @@
 "communityAdded" = "Added";
 "communityAddedNoPanels" = "You added no panels yet.";
 "communityAddedNoRunbooks" = "You added no runbooks yet.";
+"communityAllKinds" = "All";
 "communityBy" = "by %1$@ · v%2$@";
 "communityDoorPanels" = "Panels people share";
 "communityDoorPanelsLine" = "Find a panel someone made and add it.";
@@ -1733,7 +1740,11 @@
 "communityMineSignedOut" = "Sign in to GitHub in Settings to see whether it is shared.";
 "communityMineTakenBack" = "You took it back. People who added it keep their copy.";
 "communityMineTakingBack" = "Being taken back. A card asks you before anything changes.";
+"communityNewestPanels" = "Newest panels";
+"communityNewestRunbooks" = "Newest runbooks";
 "communityNoMatch" = "Nothing shared matches “%1$@”.";
+"communityNoMatchPanels" = "No panels match “%1$@”.";
+"communityNoMatchRunbooks" = "No runbooks match “%1$@”.";
 "communityNoPanels" = "No panels are shared yet.";
 "communityNoRunbooks" = "No runbooks are shared yet.";
 "communityNotRead" = "Not read yet.";
@@ -1752,7 +1763,6 @@
 "communityRunbooksPlace" = "Shared runbooks";
 "communityShareNewVersion" = "Share new version";
 "communityShareNewVersionNamed" = "Share a new version of %1$@";
-"communityShowMore" = "Show more";
 "communityTabFind" = "Find";
 "communityTabMine" = "Mine";
 "communityTabsUpdateThere" = "Update Infinitary on %1$@ to see what you added and made.";
@@ -1762,6 +1772,7 @@
 "communityTryAgain" = "Try again";
 "communityUnreadable" = "This version of Infinitary cannot read the newest list. Update Infinitary to see it.";
 "communityUpdateThere" = "Update Infinitary on %1$@ to see what people share.";
+"communityWhichKind" = "Which kind";
 "communityWhyGone" = "It is no longer shared.";
 "communityWhyMoved" = "The list now names other files for this version, so it cannot be added.";
 "communityWhyTaken" = "Something with this name is already here. Remove it first, then add this one.";
@@ -2672,6 +2683,8 @@
 "feedMacosPlaceRemovable" = "files on an external drive";
 "feedMacosRefused" = "macOS on %1$@ has an answer for %2$@: Don’t Allow";
 "feedMacosSomeProgram" = "a program";
+"feedMacosUnanswered" = "Infinitary ended %3$@: macOS on %1$@ asked about %2$@, and nobody answered there";
+"feedMacosUnansweredAny" = "Infinitary ended %2$@: macOS on %1$@ asked for a permission, and nobody answered there";
 "feedMacosUnheard" = "Infinitary can no longer tell whether macOS has an answer";
 "feedMerged" = "Merged";
 "feedMergesOnItsOwn" = "merges on its own";
@@ -2685,6 +2698,7 @@
 "feedNoted" = "Noted: %1$@";
 "feedPersonalized" = "First mate · personalized: %1$@";
 "feedProblem" = "Problem: %1$@";
+"feedProblemClientStartShortage" = "the computer had no room to start the crewmate's program - try again shortly";
 "feedProblemFirstMateTold" = "something went wrong - your first mate is told";
 "feedProblemNamedFirstMateTold" = "%1$@ - your first mate is told";
 "feedProblemRetriedOnItsOwn" = "%1$@ - the app tries again on its own";
@@ -2878,10 +2892,12 @@
 "integrationsAskWhole" = "The whole request";
 "integrationsAsksAlwaysHereLine" = "The same, and later calls in these same places run from any task without asking until you remove them in Settings.";
 "integrationsClientFileNotTaken" = "%1$@ takes no client file in this version of Infinitary.";
+"integrationsConfirmGone" = "The question’s own words are no longer kept.";
 "integrationsConfirmKeeps" = "An Always choice is kept by %1$@, not by Infinitary.";
 "integrationsConfirmNotNow" = "Not now";
 "integrationsConfirmNothingAsks" = "“%1$@” is set to run with no question from Infinitary. After an Always choice here, %2$@ stops asking where that choice reaches, so nothing asks before it there. %2$@ keeps it, not Infinitary.";
 "integrationsConfirmSendAsks" = "While your setting for “%1$@” is Asks you, Infinitary still asks you before each one you have not allowed another way. An Always choice here stops %2$@’s question on every one, so those you already allowed then go with no question. %2$@ keeps it, not Infinitary.";
+"integrationsConfirmShown" = "The question’s own words show only on this card.";
 "integrationsConfirmStepLine" = "This question is about %3$@, a read that “%1$@” needs. Your click answers it, then “%1$@” goes on, and %2$@ may ask again before its next step.";
 "integrationsConfirmStepTitle" = "%2$@ asks before %3$@, a step of “%1$@”";
 "integrationsConfirmTitle" = "%2$@ asks before “%1$@”";
@@ -3124,9 +3140,11 @@
 "integrationsXSetupTitle" = "Connect X through an app of your own";
 "integrationsXSetupTraining" = "X forbids training a foundation model on its posts. What your AI provider trains on is decided by that provider's own terms.";
 "integrationsXSetupWhichApp" = "X app";
+"keptAllowance" = "Cannot merge yet: the task is waiting for your plan's allowance. Your merge is kept and runs once the allowance is back.";
 "keptChecks" = "Your merge waits: the checks have not all passed. Your approval is kept. If a fix changes the work, its crewmate asks you again, unless the task merges on its own or one of your standing directions covers it; otherwise the merge runs when its checks pass.";
 "keptChecksFailed" = "Your merge waits for a fix: its checks failed. A fix brings a new version with fresh checks: when it changed the work, its crewmate asks you again on a new card, unless the task merges on its own or one of your standing directions covers it; otherwise your merge runs once they pass.";
 "keptConflict" = "Cannot merge yet: it conflicts with newer work in the project. Your merge is kept and runs once its crewmate has brought it up to date and its checks pass.";
+"keptContinuation" = "Cannot merge yet: the task is waiting for its scheduled continuation. Your merge is kept and runs once the task continues.";
 "keptDecisionQuestion" = "Cannot merge yet: the question “%1$@” is waiting for your answer. Your merge is kept and runs once you answer it.";
 "keptDecisionWait" = "Cannot merge yet: its crewmate is waiting for your answer. Your merge is kept and runs once you answer it.";
 "keptDraft" = "Cannot merge yet: its pull request is a draft. Your merge is kept and runs once it is ready for review.";
@@ -5402,6 +5420,7 @@
 "recordNoteCrewDependenciesFailed" = "could not install the project's dependencies - %1$@; the crewmate can do it itself";
 "recordNoteCrewDependenciesFetched" = "dependencies installed; the shared pnpm store was missing packages, so they were fetched (%1$@)";
 "recordNoteCrewDependenciesInstalled" = "the project's dependencies are installed (%1$@)";
+"recordNoteCrewDependenciesLeadOut" = "did not install the project's dependencies: node_modules links to a folder outside this working copy, which the install would change";
 "recordNoteCrewEarlierConversationUnopenable" = "its earlier conversation could not be reopened, so it starts a fresh one";
 "recordNoteCrewGuidanceDropped" = "The first mate dropped guidance waiting for its crewmate: %1$@";
 "recordNoteCrewGuidanceNeverDelivered" = "guidance never delivered - %2$@: %1$@";
@@ -6340,6 +6359,8 @@
 "settingsAddRepositoryTitle" = "Add a repository";
 "settingsAddedAsking" = "Its card is waiting for your answer.";
 "settingsAddedFrom" = "By %1$@ · %2$@ · version %3$@";
+"settingsAddedFromFolder" = "%1$@ · version %2$@";
+"settingsAddedFromUnversioned" = "By %1$@ · %2$@";
 "settingsAddedPanelRemoveAsk" = "Remove %1$@? Its files and saved data go with it.";
 "settingsAddedPanels" = "Added";
 "settingsAddedStopped" = "Stopped: it was withdrawn from Community as harmful. It does nothing until you turn it back on.";
@@ -6982,6 +7003,8 @@
 "settingsDevicesExpiredLink" = "The link expired before any computer used it.";
 "settingsDevicesExpiredPhone" = "The link expired before any phone used it.";
 "settingsDevicesExpiredPhoneReady" = "Make a new one when the phone is ready.";
+"settingsDevicesFirewallBoth" = "The firewall on this computer may keep out your other computers, and browsers on your other devices.";
+"settingsDevicesFirewallBrowsers" = "The firewall on this computer may keep out browsers on your other devices.";
 "settingsDevicesFirewallHere" = "The firewall on this computer may keep your other computers out.";
 "settingsDevicesFirewallNixos" = "To let them in, add this to your NixOS configuration and rebuild it:";
 "settingsDevicesFirewallRunOnce" = "To let them in, run this once in a terminal:";
@@ -8032,6 +8055,7 @@
 "settingsOutsideDataDeleteButton" = "Delete";
 "settingsOutsideDataDescription" = "Replaces the %3$@ your first mate and crew read with a note, in every saved conversation, on %1$@ and on the computers that run your work. It also goes on its own %2$@ days after it was read.";
 "settingsOutsideDataGoogleContent" = "Google content";
+"settingsOutsideDataOldCopies" = "Old copies, such as what a move to another computer left behind, stay until they are removed.";
 "settingsOutsideDataXContent" = "X content";
 "settingsPanelsAppOnlyHides" = "The app's own panels can only be hidden";
 "settingsPanelsBottom" = "Bottom";
@@ -8848,9 +8872,14 @@
 "settingsSubscriptionsCreditsCopilotAvailable" = "Paid premium requests on";
 "settingsSubscriptionsCreditsCopilotOff" = "Paid premium requests off";
 "settingsSubscriptionsCreditsKeepsGoing" = "keeps going on credits";
+"settingsSubscriptionsCreditsOpenCodeInUse" = "Answering on your OpenCode balance now";
+"settingsSubscriptionsCreditsOpenCodeOff" = "Use balance off";
+"settingsSubscriptionsCreditsOpenCodeSpent" = "OpenCode balance or budget used up";
+"settingsSubscriptionsCreditsOpenCodeUnknown" = "Use balance not known yet";
 "settingsSubscriptionsCreditsRefusedHoldLabel" = "needs credits";
 "settingsSubscriptionsCreditsRefusedHoldText" = "This sign-in's credit balance is too low.";
 "settingsSubscriptionsCreditsWhere" = "change it on %1$@";
+"settingsSubscriptionsCreditsWhereRefresh" = "change it on %2$@, then press %1$@";
 "settingsSubscriptionsCrewPreferredMarkTitle" = "Crew work prefers this account";
 "settingsSubscriptionsDotNoReading" = "%1$@ · no allowance reading";
 "settingsSubscriptionsDotNotSignedInYet" = "not signed in yet";
@@ -9998,7 +10027,9 @@
 "taskTimeLaneNothingRecorded" = "Nothing recorded";
 "taskTimeLaneRead" = "%2$@, %1$@";
 "taskTimeLaneReview" = "Review";
+"taskTimeLaneWaitingForStart" = "Waiting for Start";
 "taskTimeLaneWaitingInLine" = "Waiting in line";
+"taskTimeLaneWaitingOnWork" = "Waiting on other work";
 "taskTimeLaneWaitingOnYou" = "Waiting on you";
 "taskTimeLaneWorking" = "Working";
 "taskTimeMinutes" = "%1$@m";
@@ -10394,7 +10425,9 @@
 "viewPillControlOff" = "This computer takes work for your first mate on %1$@. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$@.";
 "viewPillNewer" = "%1$@ has a newer Infinitary. Update Infinitary on this computer to make changes.";
 "viewPillNewerHears" = "%1$@ has a newer Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary on this computer is updated.";
+"viewPillNoControl" = "This computer cannot control your first mate on %1$@. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$@.";
 "viewPillOlderHears" = "%1$@ has an older Infinitary. Your first mate still hears your messages, and buttons come back once Infinitary there is updated.";
+"viewPillWorkStarting" = "This computer is getting ready to take work for your first mate on %1$@. It cannot control it. To control it from here, turn on Can control your first mate for this computer in Settings → Devices on %1$@.";
 "viewReturnPasteLabel" = "The address your browser ended on after %1$@";
 "viewReturnPasteLead" = "Approve on %1$@'s page. Your browser then ends on a page that cannot be reached. Copy that page's address and paste it here.";
 "viewReturnPastePlaceholder" = "paste the address";

@@ -526,7 +526,9 @@ export type HostBrowserPage = {
   /**
    * The visible page as a JPEG at two pixels per point, as base64, or
    * nothing where the engine cannot take one safely. The page sees no
-   * resize. One at a time: the caller waits for the last to answer.
+   * resize. A watched page's still is answered only after the page's next
+   * picture was handed to the watcher, so a page that changed around it is
+   * known to have. One at a time: the caller waits for the last to answer.
    */
   still: () => Promise<string | undefined>;
   /**

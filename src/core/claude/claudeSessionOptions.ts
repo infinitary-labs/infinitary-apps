@@ -11,7 +11,7 @@ import type { SessionCompaction, SessionSpec } from "../session/session";
 import type { BoundTool } from "../session/tools";
 import { CLAUDE_SEAT_TOOL_SERVER } from "../storage/sessionReader";
 import { type ClientClaudeAccess, carriedAccess } from "./claudeAccess";
-import { claudeEnvFor } from "./claudeCli";
+import { claudeEnvFor, compareVersions } from "./claudeCli";
 import { type ClaudeClientExit, claudeClientSpawn } from "./claudeClientProcess";
 import {
   CLAUDE_REMOVED_CLIENT_TOOLS,
@@ -115,6 +115,33 @@ export const CLAUDE_CODING_ENV = {
   BASH_MAX_TIMEOUT_MS: String(CLAUDE_COMMAND_TIME_CEILING_MS),
 } as const;
 
+/**
+ * The client's documented time after which it moves a coding session's own
+ * foreground shell command to its background, where the command goes on and
+ * is announced when it ends, so no command holds the turn, and every message
+ * to it, for longer (outside request #1246). A helper agent's command is
+ * never moved by it.
+ */
+export const CLAUDE_TURN_FREED_ENV = {
+  CLAUDE_CODE_AUTO_BACKGROUND_TIMEOUT_MS: "120000",
+} as const;
+
+/**
+ * The first client whose move keeps the rest of a command's own time limit.
+ * Measured on published clients: from it on, every one tried keeps an ask of
+ * 40 minutes, 2 hours or 3 days. 2.1.353 and, back to 2.1.285, every one
+ * tried leaves a moved command 30 minutes whatever it asked for, which
+ * would stop a heavy run that asked for 3 days, and older ones never move a
+ * loop (before 2.1.260) or a command that starts with `sleep` (before
+ * 2.1.349).
+ */
+export const CLAUDE_TURN_FREED_FROM = "2.1.354";
+
+/** Whether the app hands this client `CLAUDE_TURN_FREED_ENV`; one of unknown version is not. */
+export function claudeFreesTurn(version: string | undefined): boolean {
+  return version !== undefined && compareVersions(version, CLAUDE_TURN_FREED_FROM) >= 0;
+}
+
 /** Claude clamps this to its model window, then subtracts output room and a 13k buffer. */
 const CLAUDE_COMPACTION_SETTINGS = claudeCompactionSettings(SESSION_COMPACTION);
 
@@ -198,6 +225,8 @@ type ClaudeSessionOptionsInput = {
   /** The account's config folder, which the client's environment names (`claudeEnvFor`). */
   configDir?: string;
   executable: string | undefined;
+  /** The client's version, where it was read (`claudeFreesTurn`). */
+  clientVersion?: string;
   stderr: (data: string) => void;
   /**
    * Where the session learns when the client this query spawns has exited:
@@ -415,13 +444,15 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       // command, address and gateway headers, none of their Claude notes,
       // plus the session state events the settle rule reads, the output
       // bound, for the seat none of the client's per-turn extras, and for a
-      // coding session the longest command time limit.
+      // coding session the longest command time limit and, on a client that
+      // keeps it, the time a command may hold the turn.
       env: {
         ...claudeSessionEnv(input.env, input.configDir),
         ...access.env,
         ...CLAUDE_SESSION_ENV,
         ...CLAUDE_ROLLING_ENV,
         ...(coding ? CLAUDE_CODING_ENV : CLAUDE_SEAT_ENV),
+        ...(coding && claudeFreesTurn(input.clientVersion) ? CLAUDE_TURN_FREED_ENV : {}),
         ...outputCap,
         // The client keeps its scratch in `<CLAUDE_CODE_TMPDIR>/claude-<uid>`,
         // else in /tmp, and never removes it; it ignores TMPDIR.
@@ -441,13 +472,17 @@ export function claudeSessionOptions(input: ClaudeSessionOptionsInput): Options 
       // instead (`claudeProjectResources.ts`).
       settingSources: [],
       // With the coding set, the client's own coding prompt with the role's
-      // appended, then the working copy's instruction file. Without it, the
+      // appended, then the working copy's instruction file. The client's own
+      // working-folder and git block goes in the first message instead, so
+      // the prompt is the same bytes for every task of a setup and the next
+      // one reads it from the cache. Without the coding set, the
       // byte-stable prompt is the cached static prefix and the captain's own
       // instructions follow the boundary (docs/sequences.md).
       systemPrompt: coding
         ? {
             type: "preset",
             preset: "claude_code",
+            excludeDynamicSections: true,
             append: [
               spec.instructions.base,
               ...(project?.instructions

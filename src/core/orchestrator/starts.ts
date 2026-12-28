@@ -61,6 +61,7 @@ import { ReasoningHolds } from "./reasoningHolds";
 import { RequestedStarts } from "./requestedStarts";
 import { readsVersion } from "./reviewCopy";
 import { RoomRetries } from "./roomRetries";
+import { sourceCommitHere } from "./sourceCommit";
 import { heldForSourceHome, SourceNotHome, stopForSourceHome } from "./sourceHomeHold";
 import { noModelHere, noModelThere, SpentStarts } from "./spentStarts";
 import { StartFailure, StartSettle, startFailureReason } from "./startSettle";
@@ -306,12 +307,21 @@ export class CrewStarts {
     if (!ref) return { fromSource: false };
     // A source closed with its work still on another computer waits for it, never fails.
     stopForSourceHome(this.core, record);
-    const source = branchFromSource(this.core.options.tasks, ref, record.repoId, record.id);
+    const at = await repo();
+    const named = branchFromSource(this.core.options.tasks, ref, record.repoId, record.id);
+    if ("refused" in named) throw new Error(named.refused);
+    const source = await sourceCommitHere(
+      this.core.options.tasks,
+      (taskId) => this.core.settling.closing.workspaceRetired(taskId),
+      at,
+      named,
+      record,
+    );
     if ("refused" in source) throw new Error(source.refused);
-    return {
-      base: await this.core.options.workspace.baseAt(await repo(), source.ref),
-      fromSource: true,
-    };
+    const base: DispatchBase = source.sha
+      ? { sha: source.sha, ref: source.ref, fetch: "none" }
+      : await this.core.options.workspace.baseAt(at, source.ref);
+    return { base, fromSource: true };
   }
 
   /**

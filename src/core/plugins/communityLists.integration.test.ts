@@ -1,4 +1,5 @@
 import { existsSync, readdirSync } from "node:fs";
+import type { ListedFound } from "@shared/listings";
 import { type ManagedPolicy, UNMANAGED } from "@shared/managedPolicy";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -19,17 +20,32 @@ vi.mock("../utilityQos", async (importOriginal) =>
 // INF-17153's approved plan, part "community-lists": rows from the index read, "a runbook's files as
 // text or a panel's reach", Add raising "the same consent card as asking the first mate", "already
 // added" and "Blocked by your organization", through the real installer. Which commit a look shows is
-// listedAdd.bounded.test.ts's.
-async function community(policy: { now: ManagedPolicy } = { now: UNMANAGED }) {
+// listedAdd.bounded.test.ts's. INF-19239's approved plan: Find answers "each with added, blocked, mine
+// and update state".
+async function community(
+  policy: { now: ManagedPolicy } = { now: UNMANAGED },
+  made: Parameters<typeof communityLists>[0]["made"] = {
+    items: async () => [],
+    login: () => undefined,
+  },
+) {
   const desk = authorDesk();
   const h = await listedHarness(desk.dir, { policy: () => policy.now });
   const lists = communityLists({
     listings: h.listings,
     installer: h.installer,
+    records: h.records,
+    made,
     policy: () => policy.now,
   });
   return { desk, h, lists };
 }
+
+/** How each found row stands, as Find draws it. */
+const stands = ({ rows }: ListedFound) =>
+  Object.fromEntries(
+    rows.map(({ id, added, blocked, mine, update }) => [id, { added, blocked, mine, update }]),
+  );
 
 describe("Community's lists", () => {
   it("shows a runbook's files as text and what a panel's files reach, and keeps nothing", async () => {
@@ -101,6 +117,22 @@ describe("Community's lists", () => {
       h.supervisor.cardActions.act(consentCardId("tokyo-clock"), "add");
       await h.settled();
       expect((await lists.view(false)).added).toEqual(["tokyo-clock"]);
+      expect(h.records.view("tokyo-clock")?.commit).toBe(clock);
+      const second = desk.commit("tokyo-clock", itemFiles("panel", "tokyo-clock", "1.1.0", "x"));
+      const both: [string, string][] = [
+        ["1.0.0", clock],
+        ["1.1.0", second],
+      ];
+      expect(stands(await lists.find({ words: "" }))).toEqual({ "tokyo-clock": { added: true } });
+      h.list(listed("panel", "tokyo-clock", both));
+      // A key typed reads the list as it was; opening Find asks for the newest.
+      expect(stands(await lists.find({ words: "" }))).toEqual({ "tokyo-clock": { added: true } });
+      expect(await lists.find({ words: "", read: "newest" })).toMatchObject({
+        shared: { panel: 1, runbook: 0 },
+        rows: [{ version: "1.1.0", commit: second, added: true, update: "1.1.0" }],
+      });
+      h.list(listed("panel", "tokyo-clock", [["1.0.0", clock]]));
+      await lists.view(true);
       expect(await lists.add("tokyo-clock")).toEqual({ state: "added" });
 
       // Another author's listing under the id is not the one added, and says the name is taken.
@@ -137,6 +169,10 @@ describe("Community's lists", () => {
         listed("panel", "sams-clock", [["1.0.0", clock]], own),
       );
       expect((await lists.view(true)).blocked).toEqual(["tokyo-clock"]);
+      expect(stands(await lists.find({ words: "" }))).toEqual({
+        "sams-clock": {},
+        "tokyo-clock": { blocked: true },
+      });
       expect(await lists.look("tokyo-clock")).toEqual({ state: "refused", why: "blocked" });
       expect(await lists.add("tokyo-clock")).toEqual({ state: "refused", why: "blocked" });
       expect(h.state.fetched).toEqual([]);
@@ -144,6 +180,31 @@ describe("Community's lists", () => {
       expect((await lists.view(false)).blocked).toEqual([]);
       expect(await lists.look("tokyo-clock")).toMatchObject({ state: "panel" });
       expect(h.state.fetched[0]?.spec).toBe(`${DESK}#${clock}`);
+    } finally {
+      h.personal.dispose();
+    }
+  });
+
+  it("says which listings are the captain's own, by their sign-in in any letter case", async () => {
+    const item = { kind: "panel" as const, name: "Clock", folder: "/panels/clock" };
+    const { h, lists } = await community(undefined, {
+      items: async () => [
+        { ...item, id: "tokyo-clock" },
+        { ...item, id: "sams-clock" },
+      ],
+      login: () => "Ana-R",
+    });
+    try {
+      h.list(
+        listed("panel", "tokyo-clock", [["1.0.0", "a".repeat(40)]]),
+        listed("runbook", "standup-notes", [["1.0.0", "a".repeat(40)]]),
+        listed("panel", "sams-clock", [["1.0.0", "a".repeat(40)]], { author: "sam-r" }),
+      );
+      expect(stands(await lists.find({ words: "", read: "newest" }))).toEqual({
+        "sams-clock": {},
+        "standup-notes": {},
+        "tokyo-clock": { mine: true },
+      });
     } finally {
       h.personal.dispose();
     }

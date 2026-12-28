@@ -280,6 +280,7 @@
   "cardConsentMovesDetail": "Vos tâches, chacune seulement quand vous cliquez ou appuyez sur une touche dans le panneau. Il ne peut jamais fusionner ni abandonner.",
   "cardConsentMovesLine": "Peut mettre en file, démarrer et écarter vos tâches quand vous cliquez",
   "cardConsentMovesValue": "Vos tâches, quand vous cliquez : mettre en file, démarrer et écarter",
+  "cardConsentNoMaker": "Il n’indique aucun auteur, il s’affiche donc comme l’un de vos propres panneaux.",
   "cardConsentNothingOfYours": "Rien de vos données",
   "cardConsentPanelNote": "Il n’exécute aucun code à lui dans l’app et n’envoie rien hors de {here}.",
   "cardConsentPanelNoteThrough": "Il n’exécute aucun code à lui dans l’app et n’envoie rien hors de {here}, sauf par ces intégrations.",
@@ -311,6 +312,8 @@
   "cardConsentTurnBackOn": "Vous pouvez la réactiver.",
   "cardConsentTurnsOff": "Désactive",
   "cardConsentTurnsOffInProject": "Seulement pour les tâches de {project}, tant que cette procédure est activée.",
+  "cardConsentUpdateAsks": "Une nouvelle version de {title} demande autre chose que ce que vous avez accepté.",
+  "cardConsentUpdateDropsMaker": "Une nouvelle version de {title} n’indique plus son auteur, {maker}.",
   "cardConsentUses": "Utilise",
   "cardConsentUsesActions": {
     "plural": "count",
@@ -333,6 +336,9 @@
     "other": "{count} commits ne créditent personne : leur adresse d'auteur ou de committer n'appartient à aucune personne"
   },
   "cardCreditsKeepWaiting": "Continuer d'attendre",
+  "cardCreditsUnknownCrew": "OpenCode n’indique pas si Use balance est activé pour ce compte. Si c’est le cas, votre équipage peut continuer avec votre solde OpenCode, une fois toutes les allocations incluses épuisées. S’il est désactivé, OpenCode refuse et le travail attend.",
+  "cardCreditsUnknownCrewThere": "OpenCode n’indique pas si Use balance est activé pour ce compte. Si c’est le cas, le travail de l’équipage {where} peut continuer avec votre solde OpenCode, une fois toutes les allocations incluses épuisées. S’il est désactivé, OpenCode refuse et le travail attend.",
+  "cardCreditsUnknownFirstmate": "OpenCode n’indique pas si Use balance est activé pour ce compte. Si c’est le cas, votre second et l’équipage peuvent continuer avec votre solde OpenCode, une fois toutes les allocations incluses épuisées. S’il est désactivé, OpenCode refuse et vos messages attendent. Vos messages sont conservés.",
   "cardCrewRefusedHeld": "Aucun nouveau travail de l’équipage ne démarre sur ce compte, et celui qui y tourne déjà attend, tant que vous ne le reprenez pas. Mettre en pause ou retirer le compte reste dans les Réglages.",
   "cardCrewRefusedKeep": "Le garder en attente",
   "cardCrewRefusedMoved": "Votre second a lu le rapport de {task} comme un refus de ce compte par {provider} et a déplacé la tâche vers un autre fournisseur. Le rapport disait :",

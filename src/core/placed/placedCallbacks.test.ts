@@ -553,7 +553,10 @@ describe("a task that runs on a computer that runs work", () => {
     });
     const brief = api.requests[requests];
     expect(said(brief)).toContain("Fix the footer.");
-    expect(JSON.stringify(brief?.body.system)).toContain(at.folders("t-first").evidence);
+    // The folders there reach it in its first turn, since the prompt is the same for every task.
+    expect(said(brief)).toContain(
+      `Your evidence folder is ${at.folders("t-first").evidence} (create if missing).`,
+    );
     // It is told which computer it is on (INF-567: "hmm this is because we
     // set this up on my macbook?"), so a folder path from the home reads as
     // naming nothing there. It reads them in its first turn, not its stamped

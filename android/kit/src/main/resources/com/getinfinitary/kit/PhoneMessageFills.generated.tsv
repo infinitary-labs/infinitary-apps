@@ -932,6 +932,7 @@ cardConsentMoves
 cardConsentMovesDetail		
 cardConsentMovesLine		
 cardConsentMovesValue		
+cardConsentNoMaker		
 cardConsentNothingOfYours		
 cardConsentPanelNote	here	
 cardConsentPanelNoteThrough	here	
@@ -948,6 +949,8 @@ cardConsentShowsPanels	count	count
 cardConsentTurnBackOn		
 cardConsentTurnsOff		
 cardConsentTurnsOffInProject	project	
+cardConsentUpdateAsks	title	
+cardConsentUpdateDropsMaker	maker,title	
 cardConsentUses		
 cardConsentUsesActions	count,integration,names	count
 cardConsentUsesEvents	count,integration,names	count
@@ -955,6 +958,9 @@ cardConsentUsesLine	integration,names
 cardConsentUsesWhy	why	
 cardContributionUncredited	count	count
 cardCreditsKeepWaiting		
+cardCreditsUnknownCrew		
+cardCreditsUnknownCrewThere	where	
+cardCreditsUnknownFirstmate		
 cardCrewRefusedHeld		
 cardCrewRefusedKeep		
 cardCrewRefusedMoved	provider,task	
@@ -1798,6 +1804,7 @@ communityAddNamed	name
 communityAdded		
 communityAddedNoPanels		
 communityAddedNoRunbooks		
+communityAllKinds		
 communityBy	author,version	
 communityDoorPanels		
 communityDoorPanelsLine		
@@ -1818,7 +1825,11 @@ communityMineSharing
 communityMineSignedOut		
 communityMineTakenBack		
 communityMineTakingBack		
+communityNewestPanels		
+communityNewestRunbooks		
 communityNoMatch	words	
+communityNoMatchPanels	words	
+communityNoMatchRunbooks	words	
 communityNoPanels		
 communityNoRunbooks		
 communityNotRead		
@@ -1826,6 +1837,8 @@ communityOtherFiles	files
 communityOutOfReach	ago	
 communityOutOfReachNever		
 communityPanels		
+communityPanelsBest	count	count
+communityPanelsNewest	count	count
 communityPanelsPlace		
 communityPlaceWords		
 communityReading		
@@ -1834,10 +1847,14 @@ communityReport
 communityReportNamed	name	
 communityRepository		
 communityRunbooks		
+communityRunbooksBest	count	count
+communityRunbooksNewest	count	count
 communityRunbooksPlace		
 communityShareNewVersion		
 communityShareNewVersionNamed	name	
-communityShowMore		
+communityShowAllPanels	count	count
+communityShowAllRunbooks	count	count
+communityShowMoreCount	count	count
 communityTabFind		
 communityTabMine		
 communityTabsUpdateThere	computer	
@@ -1847,6 +1864,7 @@ communityTakeBackNamed	name
 communityTryAgain		
 communityUnreadable		
 communityUpdateThere	computer	
+communityWhichKind		
 communityWhyGone		
 communityWhyMoved		
 communityWhyTaken		
@@ -2772,6 +2790,8 @@ feedMacosPlaceNetwork
 feedMacosPlaceRemovable		
 feedMacosRefused	computer,program	
 feedMacosSomeProgram		
+feedMacosUnanswered	computer,place,program	
+feedMacosUnansweredAny	computer,program	
 feedMacosUnheard		
 feedMerged		
 feedMergesOnItsOwn		
@@ -2785,6 +2805,7 @@ feedNoChecksRecorded	name,task
 feedNoted	text	
 feedPersonalized	text	
 feedProblem	problem	
+feedProblemClientStartShortage		
 feedProblemFirstMateTold		
 feedProblemNamedFirstMateTold	problem	
 feedProblemRetriedOnItsOwn	problem	
@@ -2984,10 +3005,12 @@ integrationsAskTaskWhole
 integrationsAskWhole		
 integrationsAsksAlwaysHereLine		
 integrationsClientFileNotTaken	name	
+integrationsConfirmGone		
 integrationsConfirmKeeps	asker	
 integrationsConfirmNotNow		
 integrationsConfirmNothingAsks	action,asker	
 integrationsConfirmSendAsks	action,asker	
+integrationsConfirmShown		
 integrationsConfirmStepLine	action,asker,step	
 integrationsConfirmStepTitle	action,asker,step	
 integrationsConfirmTitle	action,asker	
@@ -3234,9 +3257,11 @@ integrationsXSetupStepPage
 integrationsXSetupTitle		
 integrationsXSetupTraining		
 integrationsXSetupWhichApp		
+keptAllowance		
 keptChecks		
 keptChecksFailed		
 keptConflict		
+keptContinuation		
 keptDecisionQuestion	title	
 keptDecisionWait		
 keptDraft		
@@ -5610,6 +5635,7 @@ recordNoteCrewCostLimitPassed	limit,spent
 recordNoteCrewDependenciesFailed	error	
 recordNoteCrewDependenciesFetched	seconds	
 recordNoteCrewDependenciesInstalled	seconds	
+recordNoteCrewDependenciesLeadOut		
 recordNoteCrewEarlierConversationUnopenable		
 recordNoteCrewGuidanceDropped	messages	
 recordNoteCrewGuidanceNeverDelivered	guidance,why	
@@ -6587,6 +6613,8 @@ settingsAddRepositoryNext	key,project
 settingsAddRepositoryTitle		
 settingsAddedAsking		
 settingsAddedFrom	author,source,version	
+settingsAddedFromFolder	source,version	
+settingsAddedFromUnversioned	author,source	
 settingsAddedPanelRemoveAsk	name	
 settingsAddedPanels		
 settingsAddedStopped		
@@ -7241,6 +7269,8 @@ settingsDevicesExpiredComputerReady
 settingsDevicesExpiredLink		
 settingsDevicesExpiredPhone		
 settingsDevicesExpiredPhoneReady		
+settingsDevicesFirewallBoth		
+settingsDevicesFirewallBrowsers		
 settingsDevicesFirewallHere		
 settingsDevicesFirewallNixos		
 settingsDevicesFirewallRunOnce		
@@ -8315,6 +8345,7 @@ settingsOutsideDataDelete	what
 settingsOutsideDataDeleteButton		
 settingsOutsideDataDescription	computer,days,what	
 settingsOutsideDataGoogleContent		
+settingsOutsideDataOldCopies		
 settingsOutsideDataXContent		
 settingsPanelsAppOnlyHides		
 settingsPanelsBottom		
@@ -9153,9 +9184,14 @@ settingsSubscriptionsCreditsCodexUnlimited
 settingsSubscriptionsCreditsCopilotAvailable		
 settingsSubscriptionsCreditsCopilotOff		
 settingsSubscriptionsCreditsKeepsGoing		
+settingsSubscriptionsCreditsOpenCodeInUse		
+settingsSubscriptionsCreditsOpenCodeOff		
+settingsSubscriptionsCreditsOpenCodeSpent		
+settingsSubscriptionsCreditsOpenCodeUnknown		
 settingsSubscriptionsCreditsRefusedHoldLabel		
 settingsSubscriptionsCreditsRefusedHoldText		
 settingsSubscriptionsCreditsWhere	site	
+settingsSubscriptionsCreditsWhereRefresh	refresh,site	
 settingsSubscriptionsCrewPreferredMarkTitle		
 settingsSubscriptionsDotNoReading	signedIn	
 settingsSubscriptionsDotNotSignedInYet		
@@ -10346,7 +10382,9 @@ taskTimeLaneMerging
 taskTimeLaneNothingRecorded		
 taskTimeLaneRead	duration,lane	
 taskTimeLaneReview		
+taskTimeLaneWaitingForStart		
 taskTimeLaneWaitingInLine		
+taskTimeLaneWaitingOnWork		
 taskTimeLaneWaitingOnYou		
 taskTimeLaneWorking		
 taskTimeMinutes	minutes	
@@ -10758,7 +10796,9 @@ viewOwnUpdatePastHome	version
 viewPillControlOff	name	
 viewPillNewer	name	
 viewPillNewerHears	name	
+viewPillNoControl	name	
 viewPillOlderHears	name	
+viewPillWorkStarting	name	
 viewReturnPasteLabel	name	
 viewReturnPasteLead	name	
 viewReturnPastePlaceholder		

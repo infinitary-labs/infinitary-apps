@@ -1032,6 +1032,7 @@
     <string name="cardConsentMovesDetail">Các tác vụ của bạn, chỉ khi bạn nhấn chuột hoặc nhấn phím trong đó. Bảng không bao giờ có thể gộp hoặc hủy bỏ.</string>
     <string name="cardConsentMovesLine">Có thể xếp hàng, khởi chạy và bỏ qua tác vụ của bạn khi bạn nhấn</string>
     <string name="cardConsentMovesValue">Tác vụ của bạn khi bạn nhấn: xếp hàng, khởi chạy và bỏ qua</string>
+    <string name="cardConsentNoMaker">Bảng không ghi tên người làm, nên hiển thị như một bảng của chính bạn.</string>
     <string name="cardConsentNothingOfYours">Không lưu gì của bạn</string>
     <string name="cardConsentPanelNote">Bảng không chạy mã riêng trong ứng dụng và không gửi gì ra khỏi %1$s.</string>
     <string name="cardConsentPanelNoteThrough">Bảng không chạy mã riêng trong ứng dụng và không gửi gì ra khỏi %1$s, ngoại trừ qua các tích hợp đó.</string>
@@ -1054,6 +1055,8 @@
     <string name="cardConsentTurnBackOn">Bạn có thể bật lại sau.</string>
     <string name="cardConsentTurnsOff">Tắt</string>
     <string name="cardConsentTurnsOffInProject">Chỉ với các tác vụ của %1$s, khi quy trình này đang bật.</string>
+    <string name="cardConsentUpdateAsks">Phiên bản mới của %1$s yêu cầu điều khác với những gì bạn đã đồng ý.</string>
+    <string name="cardConsentUpdateDropsMaker">Phiên bản mới của %2$s không còn ghi tên người làm là %1$s.</string>
     <string name="cardConsentUses">Sử dụng</string>
     <plurals name="cardConsentUsesActions">
         <item quantity="other">%2$s, hành động %3$s, theo quy tắc trong Cài đặt → Tích hợp.</item>
@@ -1067,6 +1070,9 @@
         <item quantity="other">%1$s commit không ghi công cho ai: địa chỉ tác giả hoặc người commit không thuộc về người nào</item>
     </plurals>
     <string name="cardCreditsKeepWaiting">Tiếp tục chờ</string>
+    <string name="cardCreditsUnknownCrew">OpenCode không cho biết Use balance có đang bật cho tài khoản này hay không. Nếu đang bật, thủy thủ đoàn của bạn có thể tiếp tục bằng số dư OpenCode của bạn, sau khi hết mọi hạn mức kèm theo. Nếu đang tắt, OpenCode từ chối và công việc sẽ chờ.</string>
+    <string name="cardCreditsUnknownCrewThere">OpenCode không cho biết Use balance có đang bật cho tài khoản này hay không. Nếu đang bật, công việc của thủy thủ đoàn %1$s có thể tiếp tục bằng số dư OpenCode của bạn, sau khi hết mọi hạn mức kèm theo. Nếu đang tắt, OpenCode từ chối và công việc sẽ chờ.</string>
+    <string name="cardCreditsUnknownFirstmate">OpenCode không cho biết Use balance có đang bật cho tài khoản này hay không. Nếu đang bật, thuyền phó và thủy thủ đoàn của bạn có thể tiếp tục bằng số dư OpenCode của bạn, sau khi hết mọi hạn mức kèm theo. Nếu đang tắt, OpenCode từ chối và tin nhắn của bạn sẽ chờ. Tin nhắn của bạn được giữ lại.</string>
     <string name="cardCrewRefusedHeld">Không có công việc mới nào của thủy thủ đoàn bắt đầu trên tài khoản này, và công việc đang có trên đó sẽ chờ, cho đến khi bạn tiếp tục nó. Tạm dừng hoặc gỡ tài khoản vẫn ở trong Cài đặt.</string>
     <string name="cardCrewRefusedKeep">Tiếp tục giữ lại</string>
     <string name="cardCrewRefusedMoved">Thuyền phó của bạn đọc báo cáo của %2$s là %1$s từ chối tài khoản này, và đã chuyển tác vụ sang nhà cung cấp khác. Báo cáo viết:</string>
@@ -1974,6 +1980,7 @@
     <string name="communityAdded">Đã thêm</string>
     <string name="communityAddedNoPanels">Bạn chưa thêm bảng nào.</string>
     <string name="communityAddedNoRunbooks">Bạn chưa thêm quy trình nào.</string>
+    <string name="communityAllKinds">Tất cả</string>
     <string name="communityBy">của %1$s · v%2$s</string>
     <string name="communityDoorPanels">Bảng mọi người chia sẻ</string>
     <string name="communityDoorPanelsLine">Tìm một bảng người khác đã tạo và thêm vào.</string>
@@ -1994,7 +2001,11 @@
     <string name="communityMineSignedOut">Đăng nhập GitHub trong Cài đặt để xem mục này đã được chia sẻ chưa.</string>
     <string name="communityMineTakenBack">Bạn đã rút lại. Những người đã thêm vẫn giữ bản của họ.</string>
     <string name="communityMineTakingBack">Đang rút lại. Một thẻ sẽ hỏi bạn trước khi có gì thay đổi.</string>
+    <string name="communityNewestPanels">Bảng mới nhất</string>
+    <string name="communityNewestRunbooks">Quy trình mới nhất</string>
     <string name="communityNoMatch">Không có mục nào được chia sẻ khớp với \"%1$s\".</string>
+    <string name="communityNoMatchPanels">Không có bảng nào khớp với \"%1$s\".</string>
+    <string name="communityNoMatchRunbooks">Không có quy trình nào khớp với \"%1$s\".</string>
     <string name="communityNoPanels">Chưa có bảng nào được chia sẻ.</string>
     <string name="communityNoRunbooks">Chưa có quy trình nào được chia sẻ.</string>
     <string name="communityNotRead">Chưa đọc.</string>
@@ -2002,6 +2013,12 @@
     <string name="communityOutOfReach">Không truy cập được danh sách. Lần đọc gần nhất: %1$s.</string>
     <string name="communityOutOfReachNever">Không truy cập được danh sách. Hãy kiểm tra kết nối internet rồi thử lại.</string>
     <string name="communityPanels">Bảng</string>
+    <plurals name="communityPanelsBest">
+        <item quantity="other">%1$s bảng, khớp nhất trước</item>
+    </plurals>
+    <plurals name="communityPanelsNewest">
+        <item quantity="other">%1$s bảng, mới nhất trước</item>
+    </plurals>
     <string name="communityPanelsPlace">Bảng được chia sẻ</string>
     <string name="communityPlaceWords">tìm, thêm, duyệt, người khác</string>
     <string name="communityReading">Đang đọc danh sách…</string>
@@ -2010,10 +2027,24 @@
     <string name="communityReportNamed">Báo cáo %1$s</string>
     <string name="communityRepository">Kho lưu trữ</string>
     <string name="communityRunbooks">Quy trình</string>
+    <plurals name="communityRunbooksBest">
+        <item quantity="other">%1$s quy trình, khớp nhất trước</item>
+    </plurals>
+    <plurals name="communityRunbooksNewest">
+        <item quantity="other">%1$s quy trình, mới nhất trước</item>
+    </plurals>
     <string name="communityRunbooksPlace">Quy trình được chia sẻ</string>
     <string name="communityShareNewVersion">Chia sẻ phiên bản mới</string>
     <string name="communityShareNewVersionNamed">Chia sẻ phiên bản mới của %1$s</string>
-    <string name="communityShowMore">Xem thêm</string>
+    <plurals name="communityShowAllPanels">
+        <item quantity="other">Hiện tất cả %1$s bảng</item>
+    </plurals>
+    <plurals name="communityShowAllRunbooks">
+        <item quantity="other">Hiện tất cả %1$s quy trình</item>
+    </plurals>
+    <plurals name="communityShowMoreCount">
+        <item quantity="other">Xem thêm %1$s</item>
+    </plurals>
     <string name="communityTabFind">Tìm</string>
     <string name="communityTabMine">Của tôi</string>
     <string name="communityTabsUpdateThere">Cập nhật Infinitary trên %1$s để xem những gì bạn đã thêm và tạo.</string>
@@ -2023,6 +2054,7 @@
     <string name="communityTryAgain">Thử lại</string>
     <string name="communityUnreadable">Phiên bản Infinitary này không đọc được danh sách mới nhất. Hãy cập nhật Infinitary để xem.</string>
     <string name="communityUpdateThere">Cập nhật Infinitary trên %1$s để xem những gì mọi người chia sẻ.</string>
+    <string name="communityWhichKind">Loại</string>
     <string name="communityWhyGone">Mục này không còn được chia sẻ.</string>
     <string name="communityWhyMoved">Danh sách hiện nêu các tệp khác cho phiên bản này nên không thể thêm.</string>
     <string name="communityWhyTaken">Đã có mục trùng tên ở đây. Hãy xóa mục đó trước rồi thêm mục này.</string>
@@ -2978,6 +3010,8 @@
     <string name="feedMacosPlaceRemovable">tệp trên ổ đĩa ngoài</string>
     <string name="feedMacosRefused">macOS trên %1$s đã có câu trả lời cho %2$s: Không cho phép</string>
     <string name="feedMacosSomeProgram">một chương trình</string>
+    <string name="feedMacosUnanswered">Infinitary đã dừng %3$s: macOS trên %1$s hỏi về %2$s và không ai trả lời ở đó</string>
+    <string name="feedMacosUnansweredAny">Infinitary đã dừng %2$s: macOS trên %1$s xin một quyền và không ai trả lời ở đó</string>
     <string name="feedMacosUnheard">Infinitary không còn biết được macOS đã có câu trả lời hay chưa</string>
     <string name="feedMerged">Đã gộp</string>
     <string name="feedMergesOnItsOwn">tự động gộp</string>
@@ -2991,6 +3025,7 @@
     <string name="feedNoted">Đã ghi nhận: %1$s</string>
     <string name="feedPersonalized">Thuyền phó · đã cá nhân hóa: %1$s</string>
     <string name="feedProblem">Sự cố: %1$s</string>
+    <string name="feedProblemClientStartShortage">máy tính không còn chỗ để khởi động chương trình của thủy thủ - hãy thử lại sau ít phút</string>
     <string name="feedProblemFirstMateTold">đã có lỗi xảy ra - thuyền phó của bạn đã được báo</string>
     <string name="feedProblemNamedFirstMateTold">%1$s - thuyền phó của bạn đã được báo</string>
     <string name="feedProblemRetriedOnItsOwn">%1$s - ứng dụng sẽ tự thử lại</string>
@@ -3202,10 +3237,12 @@
     <string name="integrationsAskWhole">Toàn bộ yêu cầu</string>
     <string name="integrationsAsksAlwaysHereLine">Tương tự, và các lệnh gọi sau đó tại cùng những nơi này sẽ chạy từ bất kỳ tác vụ nào mà không hỏi cho đến khi bạn gỡ bỏ trong Cài đặt.</string>
     <string name="integrationsClientFileNotTaken">%1$s không nhận tệp ứng dụng khách trong phiên bản Infinitary này.</string>
+    <string name="integrationsConfirmGone">Nội dung câu hỏi không còn được lưu giữ.</string>
     <string name="integrationsConfirmKeeps">Lựa chọn Luôn cho phép do %1$s lưu giữ, không phải Infinitary.</string>
     <string name="integrationsConfirmNotNow">Để sau</string>
     <string name="integrationsConfirmNothingAsks">“%1$s” được đặt để chạy mà Infinitary không hỏi. Sau khi chọn Luôn cho phép tại đây, %2$s ngừng hỏi trong phạm vi lựa chọn đó, nên ở đó không còn gì hỏi trước nữa. %2$s lưu giữ lựa chọn này, không phải Infinitary.</string>
     <string name="integrationsConfirmSendAsks">Khi cài đặt cho “%1$s” là Hỏi bạn, Infinitary vẫn hỏi bạn trước mỗi lần chưa được cho phép theo cách khác. Chọn Luôn cho phép tại đây sẽ tắt câu hỏi của %2$s cho mọi lần, nên những lần bạn đã cho phép sẽ đi qua không cần hỏi. %2$s lưu giữ lựa chọn này, không phải Infinitary.</string>
+    <string name="integrationsConfirmShown">Nội dung câu hỏi chỉ hiện trên thẻ này.</string>
     <string name="integrationsConfirmStepLine">Câu hỏi này dành cho %3$s, một thao tác đọc mà “%1$s” cần. Nhấp của bạn sẽ trả lời câu hỏi này, rồi “%1$s” tiếp tục, và %2$s có thể hỏi lại trước bước tiếp theo.</string>
     <string name="integrationsConfirmStepTitle">%2$s hỏi trước bước %3$s của “%1$s”</string>
     <string name="integrationsConfirmTitle">%2$s hỏi trước “%1$s”</string>
@@ -3460,9 +3497,11 @@
     <string name="integrationsXSetupTitle">Kết nối X qua ứng dụng của riêng bạn</string>
     <string name="integrationsXSetupTraining">X cấm huấn luyện mô hình nền tảng trên các bài đăng của X. Nhà cung cấp AI của bạn huấn luyện trên dữ liệu nào là do điều khoản riêng của nhà cung cấp đó quyết định.</string>
     <string name="integrationsXSetupWhichApp">Ứng dụng X</string>
+    <string name="keptAllowance">Chưa thể gộp: tác vụ đang chờ hạn mức gói của bạn. Lệnh gộp của bạn được giữ lại và sẽ chạy khi hạn mức trở lại.</string>
     <string name="keptChecks">Lệnh gộp của bạn đang chờ: các kiểm tra chưa đạt hết. Phê duyệt của bạn được giữ lại. Nếu một bản sửa làm thay đổi công việc, thủy thủ sẽ hỏi lại bạn, trừ khi tác vụ tự động gộp hoặc một chỉ dẫn thường trực của bạn áp dụng cho nó; nếu không, lệnh gộp sẽ chạy khi các kiểm tra đạt.</string>
     <string name="keptChecksFailed">Lệnh gộp của bạn đang chờ bản sửa: các kiểm tra đã thất bại. Bản sửa sẽ tạo ra phiên bản mới với các kiểm tra mới: nếu công việc thay đổi, thủy thủ sẽ hỏi lại bạn trên một thẻ mới, trừ khi tác vụ tự động gộp hoặc một chỉ dẫn thường trực của bạn áp dụng cho nó; nếu không, lệnh gộp của bạn sẽ chạy ngay khi các kiểm tra đạt.</string>
     <string name="keptConflict">Chưa thể gộp: không khớp với công việc mới hơn trong dự án. Lệnh gộp của bạn được giữ lại và sẽ chạy khi thủy thủ đã cập nhật và các kiểm tra đạt.</string>
+    <string name="keptContinuation">Chưa thể gộp: tác vụ đang chờ lần tiếp tục đã lên lịch. Lệnh gộp của bạn được giữ lại và sẽ chạy khi tác vụ tiếp tục.</string>
     <string name="keptDecisionQuestion">Chưa thể gộp: câu hỏi “%1$s” đang chờ bạn trả lời. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi bạn trả lời.</string>
     <string name="keptDecisionWait">Chưa thể gộp: thủy thủ của tác vụ đang chờ bạn trả lời. Lệnh gộp của bạn được giữ lại và sẽ chạy ngay khi bạn trả lời.</string>
     <string name="keptDraft">Chưa thể gộp: pull request đang ở trạng thái nháp. Lệnh gộp của bạn được giữ lại và sẽ chạy khi sẵn sàng rà soát.</string>
@@ -6032,6 +6071,7 @@
     <string name="recordNoteCrewDependenciesFailed">không thể cài đặt các gói phụ thuộc của dự án - %1$s; thủy thủ có thể tự làm việc này</string>
     <string name="recordNoteCrewDependenciesFetched">đã cài đặt các gói phụ thuộc; kho pnpm dùng chung thiếu một số gói, nên chúng đã được tải về (%1$s)</string>
     <string name="recordNoteCrewDependenciesInstalled">các gói phụ thuộc của dự án đã được cài đặt (%1$s)</string>
+    <string name="recordNoteCrewDependenciesLeadOut">chưa cài đặt các gói phụ thuộc của dự án: node_modules liên kết tới một thư mục nằm ngoài bản sao làm việc này, và việc cài đặt sẽ thay đổi thư mục đó</string>
     <string name="recordNoteCrewEarlierConversationUnopenable">không thể mở lại cuộc trò chuyện trước đó của nó, nên nó bắt đầu một cuộc trò chuyện mới</string>
     <string name="recordNoteCrewGuidanceDropped">Thuyền phó đã bỏ các hướng dẫn đang chờ gửi cho thủy thủ của nó: %1$s</string>
     <string name="recordNoteCrewGuidanceNeverDelivered">hướng dẫn đã không được gửi tới - %2$s: %1$s</string>
@@ -7087,6 +7127,8 @@
     <string name="settingsAddRepositoryTitle">Thêm kho lưu trữ</string>
     <string name="settingsAddedAsking">Thẻ của mục này đang chờ câu trả lời của bạn.</string>
     <string name="settingsAddedFrom">Của %1$s · %2$s · phiên bản %3$s</string>
+    <string name="settingsAddedFromFolder">%1$s · phiên bản %2$s</string>
+    <string name="settingsAddedFromUnversioned">Của %1$s · %2$s</string>
     <string name="settingsAddedPanelRemoveAsk">Gỡ bỏ %1$s? Các tệp và dữ liệu đã lưu sẽ bị gỡ cùng.</string>
     <string name="settingsAddedPanels">Đã thêm</string>
     <string name="settingsAddedStopped">Đã dừng: mục này bị rút khỏi Cộng đồng vì gây hại. Nó không làm gì cho đến khi bạn bật lại.</string>
@@ -7765,6 +7807,8 @@
     <string name="settingsDevicesExpiredLink">Liên kết đã hết hạn trước khi máy tính nào kịp dùng.</string>
     <string name="settingsDevicesExpiredPhone">Liên kết đã hết hạn trước khi điện thoại nào kịp dùng.</string>
     <string name="settingsDevicesExpiredPhoneReady">Hãy tạo một liên kết mới khi điện thoại đã sẵn sàng.</string>
+    <string name="settingsDevicesFirewallBoth">Tường lửa trên máy tính này có thể chặn các máy tính khác của bạn và trình duyệt trên các thiết bị khác của bạn.</string>
+    <string name="settingsDevicesFirewallBrowsers">Tường lửa trên máy tính này có thể chặn trình duyệt trên các thiết bị khác của bạn.</string>
     <string name="settingsDevicesFirewallHere">Tường lửa trên máy tính này có thể chặn các máy tính khác của bạn.</string>
     <string name="settingsDevicesFirewallNixos">Để cho phép chúng vào, hãy thêm dòng này vào cấu hình NixOS của bạn và dựng lại:</string>
     <string name="settingsDevicesFirewallRunOnce">Để cho phép chúng vào, hãy chạy lệnh này một lần trong terminal:</string>
@@ -8887,6 +8931,7 @@
     <string name="settingsOutsideDataDeleteButton">Xóa</string>
     <string name="settingsOutsideDataDescription">Thay thế %3$s mà thuyền phó và thủy thủ đoàn đã đọc bằng một ghi chú, trong mọi cuộc trò chuyện đã lưu trên %1$s và trên các máy tính chạy công việc của bạn. Dữ liệu này cũng tự động bị xóa sau %2$s ngày kể từ khi đọc.</string>
     <string name="settingsOutsideDataGoogleContent">nội dung Google</string>
+    <string name="settingsOutsideDataOldCopies">Các bản sao cũ, chẳng hạn những gì còn lại sau khi chuyển sang máy tính khác, vẫn ở lại cho đến khi được gỡ bỏ.</string>
     <string name="settingsOutsideDataXContent">nội dung X</string>
     <string name="settingsPanelsAppOnlyHides">Các bảng sẵn có của ứng dụng chỉ có thể ẩn đi</string>
     <string name="settingsPanelsBottom">Dưới</string>
@@ -9769,9 +9814,14 @@
     <string name="settingsSubscriptionsCreditsCopilotAvailable">Yêu cầu cao cấp trả phí đang bật</string>
     <string name="settingsSubscriptionsCreditsCopilotOff">Yêu cầu cao cấp trả phí đang tắt</string>
     <string name="settingsSubscriptionsCreditsKeepsGoing">tiếp tục dùng tín dụng</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeInUse">Hiện đang trả lời bằng số dư OpenCode của bạn</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeOff">Use balance đang tắt</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeSpent">Đã dùng hết số dư hoặc ngân sách OpenCode</string>
+    <string name="settingsSubscriptionsCreditsOpenCodeUnknown">Chưa biết trạng thái Use balance</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldLabel">cần tín dụng</string>
     <string name="settingsSubscriptionsCreditsRefusedHoldText">Số dư tín dụng của tài khoản đăng nhập này quá thấp.</string>
     <string name="settingsSubscriptionsCreditsWhere">thay đổi trên %1$s</string>
+    <string name="settingsSubscriptionsCreditsWhereRefresh">thay đổi trên %2$s, rồi nhấn %1$s</string>
     <string name="settingsSubscriptionsCrewPreferredMarkTitle">Công việc của thủy thủ đoàn ưu tiên tài khoản này</string>
     <string name="settingsSubscriptionsDotNoReading">%1$s · chưa có lần đọc hạn mức</string>
     <string name="settingsSubscriptionsDotNotSignedInYet">chưa đăng nhập</string>
@@ -11048,7 +11098,9 @@
     <string name="taskTimeLaneNothingRecorded">Không có ghi nhận</string>
     <string name="taskTimeLaneRead">%2$s: %1$s</string>
     <string name="taskTimeLaneReview">Rà soát</string>
+    <string name="taskTimeLaneWaitingForStart">Đang chờ Bắt đầu</string>
     <string name="taskTimeLaneWaitingInLine">Đang xếp hàng</string>
+    <string name="taskTimeLaneWaitingOnWork">Đang chờ công việc khác</string>
     <string name="taskTimeLaneWaitingOnYou">Đang chờ bạn</string>
     <string name="taskTimeLaneWorking">Đang làm</string>
     <string name="taskTimeMinutes">%1$s phút</string>
@@ -11492,7 +11544,9 @@
     <string name="viewPillControlOff">Máy tính này nhận công việc cho thuyền phó của bạn trên %1$s. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$s.</string>
     <string name="viewPillNewer">%1$s đang chạy bản Infinitary mới hơn. Hãy cập nhật Infinitary trên máy tính này để thực hiện thay đổi.</string>
     <string name="viewPillNewerHears">%1$s đang chạy bản Infinitary mới hơn. Thuyền phó của bạn vẫn nhận được tin nhắn, và các nút sẽ hiện lại sau khi bạn cập nhật Infinitary trên máy tính này.</string>
+    <string name="viewPillNoControl">Máy tính này không điều khiển được thuyền phó của bạn trên %1$s. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$s.</string>
     <string name="viewPillOlderHears">%1$s đang chạy bản Infinitary cũ hơn. Thuyền phó của bạn vẫn nhận được tin nhắn, và các nút sẽ hiện lại sau khi bạn cập nhật Infinitary trên máy đó.</string>
+    <string name="viewPillWorkStarting">Máy tính này đang chuẩn bị nhận công việc cho thuyền phó của bạn trên %1$s. Máy không điều khiển được thuyền phó. Để điều khiển từ đây, hãy bật Có thể điều khiển thuyền phó của bạn cho máy tính này trong Cài đặt → Thiết bị trên %1$s.</string>
     <string name="viewReturnPasteLabel">Địa chỉ mà trình duyệt của bạn dừng lại sau khi rời %1$s</string>
     <string name="viewReturnPasteLead">Hãy duyệt trên trang của %1$s. Trình duyệt của bạn sẽ dừng ở một trang không thể truy cập được. Hãy sao chép địa chỉ của trang đó và dán vào đây.</string>
     <string name="viewReturnPastePlaceholder">dán địa chỉ vào đây</string>

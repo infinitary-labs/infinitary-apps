@@ -40,7 +40,7 @@ To go on sooner:
 - Ask your first mate to move the work to another model, or [switch the task's model](/tasks-and-crewmates/#switch-a-tasks-model) yourself.
 
 Settings → **Intelligence** shows how much of each plan's allowance is left, and when it resets.
-For Claude and Codex, **Keep going on credits** lets an account carry on with credits set up with your provider.
+For Claude, Codex and OpenCode Go, **Keep going on credits** lets an account carry on with credits set up with your provider.
 
 ## Your first mate is not answering
 
@@ -145,6 +145,8 @@ This happens when a program a crewmate runs reaches files macOS protects.
 Infinitary's work rarely needs other apps' data, so **Don't Allow** is usually fine for that question.
 
 The program waits until someone at that Mac answers.
+If nobody is using that Mac, Infinitary ends the program after two minutes or a little more and tells the crewmate why, so it can go another way.
+The crewmate asks you on a card only when its work needs that folder.
 Its task says "Waiting on macOS", with the Mac, the program and what it wants to read.
 On the task's **Info** tab, **Stop the command** ends that program and allows nothing.
 On another Mac, **Open Screen Sharing** opens that Mac's screen so you can answer, if that Mac allows Screen Sharing.

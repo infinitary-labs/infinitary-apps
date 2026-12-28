@@ -27,6 +27,7 @@ import {
   toldPractice,
   toldRebuild,
 } from "./line";
+import { turnGitRead } from "./turns";
 import { BATCH_WORDS } from "./words";
 
 /**
@@ -135,6 +136,8 @@ export class BatchRebuilds {
    * open batch"), so it goes behind that batch's changes and is carried as
    * its own difference from that version. Each version is read once per set
    * of batch versions; one that cannot be read now is read again next pass.
+   * Each mark is saved as it is found, since a pass that starts over reads no
+   * version in `tried` again.
    */
   async markRebuilt(repo: RepoView, record: BatchRecord): Promise<BatchRecord> {
     // An unprompted build on a held batch's version is its repair's fix, carried from the held
@@ -158,7 +161,7 @@ export class BatchRebuilds {
         return forge.defaultBranch();
       }).catch(() => undefined);
       const defaultBranch = await workBranch;
-      if (!defaultBranch) return record;
+      if (!defaultBranch) return next;
       const on = await (this.host.options.builtOnVersion ?? batchVersionIn)({
         repoDir: repo.path,
         ...(repo.origin ? { remote: repo.origin } : {}),
@@ -170,17 +173,17 @@ export class BatchRebuilds {
       if (on === null) continue;
       tried.add(key);
       const onBatch = on ? builtOnBatch(next, change.taskId, on) : undefined;
-      if (!onBatch) continue;
-      next = {
+      if (!onBatch || !this.host.stillAt(repo)) continue;
+      next = this.host.save(repo.id, {
         ...next,
         line: next.line.map((entry) =>
           entry.taskId === change.taskId && entry.head === change.head
             ? { ...entry, onBatch }
             : entry,
         ),
-      };
+      });
     }
-    return next === record || !this.host.stillAt(repo) ? record : this.host.save(repo.id, next);
+    return next;
   }
 
   /**
@@ -366,20 +369,21 @@ export class BatchRebuilds {
         : undefined;
     };
     const git = { repoDir: repo.path, ...(repo.origin ? { remote: repo.origin } : {}) };
+    const read = <T>(what: string, work: () => Promise<T>) =>
+      turnGitRead(work, () =>
+        JSON.stringify(["excluded", what, repo.origin, left, eligible, stamp]),
+      );
     const same = sameBatch(told, open);
     if (
-      !(await readRebuildBatch({
-        ...git,
-        branch: open.branch,
-        head: open.head,
-        base: open.base,
-      }).catch(() => false))
+      !(await read("batch", () =>
+        readRebuildBatch({ ...git, branch: open.branch, head: open.head, base: open.base }),
+      ).catch(() => false))
     )
       return;
     if (same) {
-      const usable = await rebuildTargetUsable(repo.path, told.on, open.head).catch(
-        () => undefined,
-      );
+      const usable = await read("target", () =>
+        rebuildTargetUsable(repo.path, told.on, open.head),
+      ).catch(() => undefined);
       if (usable !== false) return;
     }
 
@@ -401,43 +405,45 @@ export class BatchRebuilds {
         : undefined;
       if (!branch) return;
       defaultBranch = branch;
-      defaultTip = await fetchDefault({
-        ...git,
-        defaultBranch,
-        ref: "refs/infinitary/batch/excluded-default",
-      }).catch(() => undefined);
+      defaultTip = await read("default-branch", () =>
+        fetchDefault({ ...git, defaultBranch, ref: "refs/infinitary/batch/excluded-default" }),
+      ).catch(() => undefined);
       if (!defaultTip) return;
     }
 
     // The live combiner owns the boundaries, including closed parents and previously verified carriers.
     const result =
       candidate && approval && !same
-        ? await combine({
-            ...git,
-            defaultBranch,
-            defaultTip,
-            onto: open.base,
-            probe: { head: open.head, members: open.members },
-            stackReplay: () => before.replay,
-            changes: [candidate],
-            at: options.now(),
-            merged: () => before.merged,
-            mergedBase: () => before.mergedBase,
-            unmergedBase: () => before.unmergedBase,
-            parentVersions: () => before.parentVersions ?? [],
-            mergedWith: (taskId) => mergedWith(record, taskId, options.merged),
-            versions: recordedVersions(record),
-            ...(record.regenerated !== undefined ? { regenerates: true } : {}),
-          }).catch(() => undefined)
+        ? await read("combine", () =>
+            combine({
+              ...git,
+              defaultBranch,
+              defaultTip,
+              onto: open.base,
+              probe: { head: open.head, members: open.members },
+              stackReplay: () => before.replay,
+              changes: [candidate],
+              at: options.now(),
+              merged: () => before.merged,
+              mergedBase: () => before.mergedBase,
+              unmergedBase: () => before.unmergedBase,
+              parentVersions: () => before.parentVersions ?? [],
+              mergedWith: (taskId) => mergedWith(record, taskId, options.merged),
+              versions: recordedVersions(record),
+              ...(record.regenerated !== undefined ? { regenerates: true } : {}),
+            }),
+          ).catch(() => undefined)
         : undefined;
-    const heads = await readBatchBranches({
-      ...git,
-      branches: [
-        open.branch,
-        ...(candidate ? [candidate.branch] : []),
-        ...(defaultTip ? [defaultBranch] : []),
-      ],
-    }).catch(() => undefined);
+    const heads = await read("branches", () =>
+      readBatchBranches({
+        ...git,
+        branches: [
+          open.branch,
+          ...(candidate ? [candidate.branch] : []),
+          ...(defaultTip ? [defaultBranch] : []),
+        ],
+      }),
+    ).catch(() => undefined);
     const latest = current();
     if (
       !latest ||

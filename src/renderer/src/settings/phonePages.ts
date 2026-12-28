@@ -1,6 +1,6 @@
 import type { AccountView } from "@shared/accounts";
 import type { AddedItem } from "@shared/addedItems";
-import { addedStateLine } from "@shared/addedItemWords";
+import { addedFromLine, addedStateLine } from "@shared/addedItemWords";
 import type {
   AutomationList,
   AutomationRule,
@@ -1245,7 +1245,7 @@ function addedLines(
 ): Pick<PhoneRunbook, "from" | "notes" | "error" | "presses"> {
   const line = addedStateLine(added);
   return {
-    from: m.settingsAddedFrom(added),
+    from: addedFromLine(added),
     ...(line ? (added.stopped ? { error: line } : { notes: [line] }) : {}),
     presses: [
       ...(added.stopped

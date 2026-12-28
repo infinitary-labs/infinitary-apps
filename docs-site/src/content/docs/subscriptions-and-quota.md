@@ -253,9 +253,12 @@ On the card you can choose **Recheck allowance**, move your first mate to anothe
 If a recheck finds nothing changed, the card also offers to try your provider again, such as **Try Claude again**, for when your first mate reaches it on another sign-in; if the allowance is still used up, it pauses again.
 
 Some providers can keep answering on credits you set up with them.
-For a Claude or Codex account, the menu holds **Keep going on credits**.
+For a Claude, Codex or OpenCode Go account, the menu holds **Keep going on credits**.
 Your crew then spends credits only after every included allowance.
 Infinitary never buys credits or sets their limit; the provider's own site does.
+OpenCode Go spends your OpenCode balance, once **Use balance** is on at opencode.ai.
+OpenCode does not say whether it is on, so Infinitary finds out from its answer: if it is off, or your balance or budget is used up, OpenCode refuses and your crew stops using that account until its allowance resets.
+Once you have changed that on opencode.ai, press **Refresh** in Settings → **Intelligence** to try again.
 
 ### Saved Codex resets
 

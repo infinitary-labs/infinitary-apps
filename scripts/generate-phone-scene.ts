@@ -110,7 +110,7 @@ try {
     taskTabsOf: (browser: null, facts: unknown) => Array<{ kind: string; label: string; count?: number }>;
   }>(join(REPO_ROOT, "src/renderer/src/cards/taskTabs.ts"));
   const { taskFilesOf } = await runner.import<typeof import("../src/shared/taskFiles.ts")>(join(REPO_ROOT, "src/shared/taskFiles.ts"));
-  const { TASK_TIME_LANES, taskTimeOf } = await runner.import<typeof import("../src/shared/taskTime.ts")>(join(REPO_ROOT, "src/shared/taskTime.ts"));
+  const { TASK_TIME_LANES, taskTimeOf, UNSPLIT_TIME_LANES } = await runner.import<typeof import("../src/shared/taskTime.ts")>(join(REPO_ROOT, "src/shared/taskTime.ts"));
   const { laneWords, timeWords } = await runner.import<typeof import("../src/renderer/src/cards/taskTimeWords.ts")>(
     join(REPO_ROOT, "src/renderer/src/cards/taskTimeWords.ts"));
   const { crewStateOf } = await runner.import<typeof import("../src/renderer/src/cards/crewmateState.ts")>(join(REPO_ROOT, "src/renderer/src/cards/crewmateState.ts"));
@@ -955,17 +955,26 @@ try {
     const openPart = (seq: number, patch: Record<string, unknown>) => part(seq, "Mark the reef", patch);
     // The plan for outside request #457, part time-on-phones: where the task's time went, as the detail read sends it,
     // with a lane in each kind of span: waiting to start, a turn, a plan's limit inside it, checks still running.
-    const time = taskTimeOf({ from: base.createdAt, to: now, open: true, records: [
-      { record: "waiting-to-start", from: base.createdAt, to: now - 80 * min },
+    const started = [
       { record: "crew-turn", from: now - 80 * min, to: now - 40 * min },
       { record: "plan-limit", from: now - 70 * min, to: now - 60 * min },
       { record: "change-checks", from: now - 30 * min, to: null },
-    ] });
+    ] as const;
+    // The whole wait before the start in one lane, as a computer on an older app sends it alone.
+    const whole = taskTimeOf({ from: base.createdAt, to: now, open: true, records: [
+      { record: "waiting-to-start", from: base.createdAt, to: now - 80 * min }, ...started] });
+    const time = { ...whole, lanes: whole.lanes.filter(({ lane }) => UNSPLIT_TIME_LANES.some((name) => name === lane)) };
+    // The same wait by what held it: other work, then nobody asking for its start beside it, then its place in line.
+    const splitTime = taskTimeOf({ from: base.createdAt, to: now, open: true, records: [
+      { record: "held-by-work", from: base.createdAt, to: now - 85 * min },
+      { record: "start-on-request", from: base.createdAt, to: now - 82 * min },
+      { record: "waiting-to-start", from: now - 82 * min, to: now - 80 * min }, ...started] });
     const cases: Array<[string, Record<string, unknown>, { since: number } | null]> = [
       // A computer on an older app sends no time, so its record shows no Timeline beside its Activity.
       ["working with its cards and activity", { cards, activityLog: log }, null],
-      ["working, its time read", { cards, activityLog: log, time }, null],
-      ["its time read with no Activity line yet", { time }, null],
+      ["working, its time read", { cards, activityLog: log, time, splitTime }, null],
+      ["working, its time read from an older computer", { cards, activityLog: log, time }, null],
+      ["its time read with no Activity line yet", { time, splitTime }, null],
       ["working, its cards holding files, pictures, a recording and clips", { cards: holdingCards, activityLog: log }, null],
       ["working, a newer card holding only a picture", { cards: lateCards }, null],
       ["working between turns, its live words still coming", { activity: "idle", workPosture: { state: "idle", reason: "inactive" } }, { since: now - 2 * min }],

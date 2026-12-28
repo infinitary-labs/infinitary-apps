@@ -2,6 +2,7 @@ import { sentPicturesOf } from "@shared/attachments";
 import { withPictureSizes } from "@shared/cardPictureSizes";
 import {
   type Card,
+  type CardAction,
   type CardAnswer,
   type CardMessage,
   type CardMessageWho,
@@ -237,6 +238,9 @@ function fromRow(row: Row): Card | undefined {
 function refOf(row: Row): DuplicateCardRef {
   return { id: row.id, title: row.title, resolved: row.resolved_at !== null };
 }
+
+/** A closed card with what each choice did, which `PastCard` leaves out so no window can run it. */
+export type AgentPastCard = Omit<PastCard, "actions"> & { actions: CardAction[] };
 
 export class CardStore {
   private readonly threads: CardThreadStore;
@@ -977,6 +981,14 @@ export class CardStore {
    * card, oldest first.
    */
   past(cardId: string, evidence?: readonly CardObservation[]): PastCard | undefined {
+    const past = this.pastForAgent(cardId, evidence);
+    return (
+      past && { ...past, actions: past.actions.map(({ effect: _effect, ...action }) => action) }
+    );
+  }
+
+  /** `past` before it takes off the choices' effects: for an agent's read, never a window's. */
+  pastForAgent(cardId: string, evidence?: readonly CardObservation[]): AgentPastCard | undefined {
     const row = this.row(cardId) as
       | (Row & { chosen_action: string | null; answers_json: string | null })
       | undefined;
@@ -1066,7 +1078,7 @@ export class CardStore {
       ...(model ? { model } : {}),
       ...((offer ?? card).modelEffort ? { modelEffort: (offer ?? card).modelEffort } : {}),
       body: withPictureSizes(offer?.body ?? card.body, offer ? offer.pictures : card.pictures),
-      actions: actions.map(({ effect: _effect, ...action }) => action),
+      actions,
       ...((offer?.width ?? card.width) ? { width: offer?.width ?? card.width } : {}),
       ...(risk ? { risk } : {}),
       ...(requiredActions !== undefined ? { requiredActions } : {}),

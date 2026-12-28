@@ -26,7 +26,7 @@ import { taskCardHoldsShape } from "./taskFiles";
 import { taskMatchSchema } from "./taskMatch";
 import { taskPlanSchema } from "./taskPlan";
 import { effectiveTaskPoliciesSchema, taskRunsOnSchema } from "./taskPolicies";
-import { taskTimeSchema } from "./taskTime";
+import { taskTimeSchema, unsplitTimeSchema } from "./taskTime";
 import { taskWaitSchema } from "./taskWaits";
 import { timelineReadingSchema } from "./timeline";
 import { workPostureSchema } from "./workPosture";
@@ -1188,9 +1188,18 @@ const taskDetailObject = taskViewSchema.extend({
   /**
    * Where the task's time went, worked out at this read from the records the
    * app keeps (the Timeline tab, docs/task-record.md "Where a task's time
-   * went"). Absent from an older home.
+   * went"), with all of its wait before a start as Waiting in line: the
+   * clock a view that does not know `splitTime` draws. Absent from an older
+   * home.
    */
-  time: taskTimeSchema.optional(),
+  time: unsplitTimeSchema.optional(),
+  /**
+   * The same time with that wait told apart: other work held it, it waited
+   * for Start, or it stood in line. Beside `time` and not in it, since a
+   * view refuses a clock with a lane it does not know. Absent from an older
+   * home, where a view draws `time`.
+   */
+  splitTime: taskTimeSchema.optional(),
   /**
    * The last sentence the crewmate wrote in its session, with its time
    * (`CrewActions.said`): its Now line between its notes (INF-557). Absent

@@ -1,3 +1,4 @@
+import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
 import { type ProgramEnd, startProgram, startProgramInline } from "../programThread";
 
@@ -56,6 +57,8 @@ export async function runGitProcess(
   };
   const here = onStart && startProgramInline(program);
   const run = here ?? startProgram(program);
+  // One on the programs' thread needs no mark: that thread says what it runs (`programsRunning`).
+  const unmark = here?.pid === undefined ? undefined : processRoots.addOwnWork(here.pid);
   let asked = false;
   let why: Error | undefined;
   const stop = (reason?: Error): void => {
@@ -73,6 +76,7 @@ export async function runGitProcess(
     stop(caught instanceof Error ? caught : new Error(String(caught)));
   }
   const end = await run.ended;
+  unmark?.();
   if (timer) clearTimeout(timer);
   signal?.removeEventListener("abort", onAbort);
   const failure = gitError(cmd, end, why);

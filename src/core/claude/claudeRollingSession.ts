@@ -19,6 +19,7 @@ import {
 } from "../session/personalResources";
 import { projectSkillNames } from "../session/projectResources";
 import {
+  ClientStartShortage,
   type ContractStamp,
   type ModelSession,
   type SafeStopOptions,
@@ -46,6 +47,7 @@ import { ClaudeBackgroundWork } from "./claudeBackgroundWork";
 import { ClaudeCallUsage, requestTokens } from "./claudeCallUsage";
 import { claudeEnvFor, resolveClaudeExecutable } from "./claudeCli";
 import { ClaudeClientExit } from "./claudeClientProcess";
+import { moveShellCommands } from "./claudeCommandMove";
 import type { ClaudeCostSubscription } from "./claudeCostReports";
 import {
   type ClaudeNormalizeResult,
@@ -85,6 +87,7 @@ import { ClaudeSafeStop } from "./claudeSafeStop";
 import {
   autoModeSettings,
   CLAUDE_STEER_PRIORITY,
+  claudeFreesTurn,
   claudeSessionOptions,
 } from "./claudeSessionOptions";
 import { ClaudeSessionRecord, type Pushed, sha256 } from "./claudeSessionRecord";
@@ -112,23 +115,12 @@ const ENDED_TEXT = "This Claude session has ended.";
 const STOPPED_TEXT = "Claude stopped before the turn finished.";
 
 /**
- * How long the client may take to move a command. A computer that runs work
- * answers a task's orders one after another, so a longer wait would hold the
- * wake and a Stop behind it; under the home's own five seconds, so it hears.
- */
-const MOVE_ANSWER_MS = 3_000;
-
-/**
  * How long a client may take to go once its session is disposed: its
  * background tasks stopped, its turn cut and its transcript written, 0.1 s
  * measured on 2.1.234. Past it the client is stopped outright. It has its own
  * timer because a quit stops the app's ticker first, and waits for the client.
  */
 export const DISPOSE_LIMIT_MS = 5_000;
-
-/** The client's own shells: PowerShell stands in for Bash on a Windows computer without Git Bash. */
-// i18n-exempt: the client's tool names.
-const SHELL_TOOLS: ReadonlySet<string> = new Set(["Bash", "PowerShell"]);
 
 type Connection = {
   /** The session id this client runs, which a renewal can leave behind. */
@@ -138,6 +130,8 @@ type Connection = {
   input: MessageQueue;
   /** The effort the client is serving at right now. */
   effort: ThinkingLevel | "off";
+  /** The client moves a command that holds the turn by itself (`claudeFreesTurn`). */
+  freesTurn: boolean;
   /** The session is ending this attachment itself; its stream's end is expected. */
   closing: boolean;
   /** When the session ended its input; a client still running a tick later is stopped. */
@@ -147,6 +141,8 @@ type Connection = {
   /** Hands this client's lease on the account's store back, and removes its settings file. */
   release: () => void;
   costReports?: ClaudeCostSubscription;
+  /** Watches the clients this attachment spawned, and whether the system refused to start one. */
+  exit: ClaudeClientExit;
 };
 
 /** One prompt's caller, owned by its starting or running turn. */
@@ -635,32 +631,17 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
 
   /**
    * Asks the client for each waiting shell command by its call, since asking
-   * for all of them would move a running subagent too. A command moved this
-   * way outlives its own time limit (measured on 2.1.234 and 2.1.358).
+   * for all of them would move a running subagent too. A client that frees
+   * the turn by itself is never asked: its own move keeps the command's time
+   * limit, and this one leaves it 30 minutes, even of 3 days (measured on
+   * 2.1.358), so a steer waits at most those two minutes for it.
    */
   async backgroundCommands(): Promise<boolean> {
     const connection = this.connection;
     if (this.life !== "open" || !connection || connection.closing) return false;
+    if (connection.freesTurn) return false;
     if (this.turn.kind !== "running" || this.safeStop.stopping) return false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<false>((resolve) => {
-      timer = setTimeout(() => resolve(false), MOVE_ANSWER_MS);
-    });
-    const moved = await Promise.all(
-      this.safeStop.running
-        .filter((call) => SHELL_TOOLS.has(call.toolName))
-        .map(async (call) => {
-          try {
-            return await Promise.race([connection.query.backgroundTasks(call.callId), late]);
-          } catch (caught) {
-            // i18n-exempt: a line in the client's log.
-            this.note(`a waiting command was not moved to the background: ${String(caught)}`);
-            return false;
-          }
-        }),
-    );
-    clearTimeout(timer);
-    return moved.includes(true);
+    return moveShellCommands(connection.query, this.safeStop.running, (line) => this.note(line));
   }
 
   hasUnreadPrompt(): boolean {
@@ -959,7 +940,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     let env = this.config.env;
     // The machine's own client (F14), checked at every attachment: refuse
     // with its sentence, before anything is leased, when it is gone or old.
-    await refuseMissingClient(this.deps, env);
+    const clientVersion = await refuseMissingClient(this.deps, env);
     this.stillServing(mine);
     // This client holds the account's store for as long as it runs: it
     // refreshes its own login inside the run, and the refresh token behind
@@ -1039,6 +1020,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
         env,
         configDir,
         executable: resolveClaudeExecutable(env),
+        ...(clientVersion ? { clientVersion } : {}),
         stderr: (data) => this.note(shown(costReports?.redact(data) ?? data).trimEnd()),
         exit,
         ...(access ? { access } : {}),
@@ -1105,9 +1087,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       query,
       input,
       effort: this.spec.thinking.quick ? "off" : this.spec.thinking.level,
+      freesTurn: claudeFreesTurn(clientVersion),
       closing: false,
       done: Promise.resolve(),
       release,
+      exit,
       ...(costReports ? { costReports } : {}),
     };
     this.connection = connection;
@@ -1576,7 +1560,11 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     const turn = this.turn;
     if (turn.kind === "idle") return;
     if (!this.promptAcked() && this.backToWhole(message)) return;
-    this.settle(turn.kind === "running" && turn.failed ? undefined : caught);
+    // The child's error event came before the SDK's wrapped error, so the
+    // typed fact is already there.
+    const shortage = connection.exit.startShortage();
+    const failure = shortage !== undefined ? new ClientStartShortage(shortage, message) : caught;
+    this.settle(turn.kind === "running" && turn.failed ? undefined : failure);
   }
 
   protected streamEnded(stream: AsyncIterable<unknown>): void {

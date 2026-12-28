@@ -5,6 +5,7 @@ import { panelAddedLine } from "../../src/core/personal/panelLines";
 import { panelConsentTitle } from "../../src/core/plugins/consentWords";
 import { runbookAddedLine, runbookConsentTitle } from "../../src/core/runbooks/words";
 import * as m from "../../src/shared/i18n/messages.generated";
+import { findableListings } from "../helpers/findableListings";
 import { scratchDir } from "../helpers/scratchDirs";
 import { panelBody } from "./frames";
 import { redirectGitClones } from "./homeFixtures";
@@ -29,7 +30,9 @@ import { commandSearch, pressKey, pressWindowKey, runFromSearch } from "./window
  * listed runbook and a listed panel are found, read and added from there by
  * keys alone, from this window and from one on another computer, and the tab
  * says what it can when the list is slow, empty, out of reach or limited by
- * an organization. The index and the author's repository are this
+ * an organization. A list of thousands opens on the newest, is searched and
+ * is read on by pointer and by keys (INF-19239's approved plan, "With
+ * thousands shared"; docs/personal-panels.md, "Finding one"). The index and the author's repository are this
  * computer's own (./listedItems.ts).
  */
 
@@ -298,6 +301,87 @@ test("Community says when the list is slow, empty or out of reach, and Runbooks,
       const [words = ""] = m.communityOutOfReach({ ago: "|" }).split("|");
       await expect(notice).toContainText(words);
       await expect(row(page, NOTES_ID)).toBeVisible();
+    });
+  } finally {
+    await at.close();
+    await index.close();
+  }
+});
+
+test("Find opens a list of thousands on the newest, searches it and reads on, by pointer and by keys", async () => {
+  test.setTimeout(120_000);
+  const listings = findableListings(3000);
+  const newest = (kind: "runbook" | "panel") =>
+    listings
+      .filter((one) => one.kind === kind)
+      .map(({ id, versions }) => ({ id, day: versions[0]?.listedOn ?? "" }))
+      .sort((a, b) => b.day.localeCompare(a.day) || (a.id < b.id ? -1 : 1))
+      .map(({ id }) => id);
+  const index = await standInIndex(listings);
+  const at = await launchApp({ env: { INFINITARY_LISTINGS_URL: index.url } });
+  const { app, page } = at;
+  const drawn = () =>
+    page
+      .locator("[data-shared-item]")
+      .evaluateAll((all) => all.map((one) => (one as HTMLElement).dataset.sharedItem));
+  const kind = (value: "all" | "runbook" | "panel") =>
+    page.locator(`[data-community-lists] input[value="${value}"]`);
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  try {
+    await test.step("it opens on the six newest of each kind", async () => {
+      await openCommunity(app, page);
+      await expect
+        .poll(drawn)
+        .toEqual([...newest("runbook").slice(0, 6), ...newest("panel").slice(0, 6)]);
+      await expect(list(page, "runbooks")).toContainText(m.communityNewestRunbooks());
+      await expect(list(page, "panels")).toContainText(m.communityNewestPanels());
+    });
+
+    await test.step("by keys, Show all opens one kind and Show more continues it", async () => {
+      await pressKey(button(m.communityShowAllRunbooks({ count: 2000 })), "Enter");
+      await expect(kind("runbook")).toBeFocused();
+      await expect.poll(drawn).toEqual(newest("runbook").slice(0, 20));
+      await expect(list(page, "runbooks")).toContainText(
+        m.communityRunbooksNewest({ count: 2000 }),
+      );
+      await pressKey(button(m.communityShowMoreCount({ count: 20 })), "Enter");
+      await expect.poll(drawn).toEqual(newest("runbook").slice(0, 40));
+      await expect(open(page, newest("runbook")[20] ?? "")).toBeFocused();
+      await pressKey(kind("runbook"), "ArrowRight");
+      await expect(kind("panel")).toBeChecked();
+      await expect.poll(drawn).toEqual(newest("panel").slice(0, 20));
+    });
+
+    await test.step("typing finds the items named so first, in the kind chosen", async () => {
+      await find(page).pressSequentially("weekly clock");
+      const named = listings.filter(
+        (one) => one.kind === "panel" && /weekly/i.test(one.name) && /clock/i.test(one.name),
+      );
+      expect(named.length).toBeGreaterThan(0);
+      await expect
+        .poll(async () => (await drawn()).slice(0, named.length).sort())
+        .toEqual(named.map(({ id }) => id).sort());
+      await page.keyboard.press("Escape");
+      await expect.poll(drawn).toEqual(newest("panel").slice(0, 20));
+    });
+
+    await test.step("by pointer, All goes back to the newest of both", async () => {
+      await page
+        .locator("[data-community-lists] label", { hasText: m.communityAllKinds() })
+        .click();
+      await button(m.communityShowAllPanels({ count: 1000 })).click();
+      await expect.poll(drawn).toEqual(newest("panel").slice(0, 20));
+      await button(m.communityShowMoreCount({ count: 20 })).click();
+      await expect.poll(drawn).toEqual(newest("panel").slice(0, 40));
+    });
+
+    await test.step("a landing on a list shows it as Find opens", async () => {
+      await find(page).fill("clock");
+      await runFromSearch(app, page, "settings.runbooks");
+      await pressKey(page.locator('[data-setting="runbooks-community"] button'), "Enter");
+      await expect(open(page, newest("runbook")[0] ?? "")).toBeFocused();
+      await expect(find(page)).toHaveValue("");
+      await expect(kind("all")).toBeChecked();
     });
   } finally {
     await at.close();

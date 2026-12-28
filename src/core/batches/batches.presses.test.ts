@@ -167,6 +167,63 @@ describe("a press while a pass runs", () => {
     expect(home.record().open).toBeUndefined();
     expect(home.heard.combinedOn).toHaveLength(combines);
   });
+
+  // INF-19761: a write goes through "while a batch pass runs long", here the pass the press asked.
+  it("starts the one batch it asked for though an approval joins the line while that batch combines", async () => {
+    const home = await gapRunning();
+    const combines = home.heard.combinedOn.length;
+    const letGo = home.slowRead("combine");
+    const axis = { ...LEGEND, taskId: "t-axis", branch: "inf/chart-axis", head: "3".repeat(40) };
+    await home.batches.control(REPO, { control: "start-now" });
+    await settle();
+    expect(home.heard.combinedOn).toHaveLength(combines + 1);
+    expect(await answeredNow(home.approve(axis))).toBeUndefined();
+
+    letGo();
+    await home.pass();
+    expect(home.heard.combinedOn).toHaveLength(combines + 1);
+    expect(home.open()).toMatchObject({ number: 32, members: [{ taskId: LEGEND.taskId }] });
+    expect(home.record().line).toMatchObject([{ taskId: axis.taskId }]);
+    expect(shown(home).starting).toBeUndefined();
+    expect(shown(home).startFailed).toBeUndefined();
+  });
+
+  // The review of INF-19761 found this Stop undone: its Start now was carried out a second time.
+  it("leaves a batch stopped that its Start now still followed when Stop was pressed", async () => {
+    const home = await gapRunning();
+    const letGo = home.slowRead("checks");
+    await home.batches.control(REPO, { control: "start-now" });
+    await settle();
+    const { number, head } = home.open();
+    expect(number).toBe(32);
+    expect(
+      await answeredNow(home.batches.control(REPO, { control: "stop", head })),
+    ).toBeUndefined();
+
+    letGo();
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(home.record().paused).toBeDefined();
+    expect(home.record().line).toMatchObject([{ taskId: LEGEND.taskId }]);
+    expect(home.host.pulls.size).toBe(2);
+    expect(shown(home).startFailed).toBeUndefined();
+  });
+
+  it("forms no batch from a line it was combining when a Pause was pressed", async () => {
+    const home = setup();
+    const letGo = home.slowRead("combine");
+    void home.approve(PARSER);
+    await settle();
+    expect(home.heard.combinedOn).toHaveLength(1);
+    expect(await answeredNow(home.batches.control(REPO, { control: "pause" }))).toBeUndefined();
+    expect(home.record().paused).toBeDefined();
+
+    letGo();
+    await home.pass();
+    expect(home.record().open).toBeUndefined();
+    expect(home.record().line).toMatchObject([{ taskId: PARSER.taskId }]);
+    expect(home.heard.pushes).toEqual([]);
+  });
 });
 
 describe("a press the app closed on", () => {

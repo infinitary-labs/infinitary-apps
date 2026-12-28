@@ -19,11 +19,11 @@ import {
 } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { appPathsFor } from "../paths";
 import { COPY_MARK, CopyPlaces } from "./copyPlaces";
-import { git } from "./git";
+import { git, withWorktreeFiles } from "./git";
 import { NODE_MODULES_LEADS_OUT } from "./linkOut";
 import { WorkspaceService } from "./workspaceService";
 
@@ -40,6 +40,8 @@ vi.mock("../utilityQos", async (importOriginal) =>
 const before = vi.hoisted(() => ({
   rename: null as null | ((from: string, to: string) => void),
 }));
+/** A folder the app reads as another disk's, since a test cannot mount one. */
+const mounted = vi.hoisted(() => ({ at: "" }));
 vi.mock("../plainFs", async (importOriginal) => {
   const real = await importOriginal<typeof import("../plainFs")>();
   return {
@@ -55,10 +57,16 @@ vi.mock("../plainFs", async (importOriginal) => {
       }
       return real.rename(from, to);
     },
+    lstat: async (path: string) => {
+      const stat = await real.lstat(path);
+      if (path === mounted.at) stat.dev += 1;
+      return stat;
+    },
   };
 });
 afterEach(() => {
   before.rename = null;
+  mounted.at = "";
 });
 
 /** Runs `act` before the app's rename from `path`, whichever renames come first. */
@@ -339,6 +347,23 @@ describe("something else in the copy's place", () => {
   }
 });
 
+it("uses no unmarked worktree on the task's branch, though its project's folder is named worktrees", async () => {
+  const { workspace, at, projects } = await setup();
+  const repo = await repository(at("code", "worktrees"));
+  projects.push({ name: "worktrees", path: repo });
+  const { cwd, branch } = await workspace.createTaskWorktree("t1", repo);
+  expect(cwd).toBe(at("copies", "worktrees", "t1"));
+  await git(repo, ["worktree", "remove", "--force", cwd]);
+  await git(repo, ["worktree", "add", "--quiet", cwd, branch]);
+  writeFileSync(join(cwd, "untracked.txt"), "only here\n");
+  await expect(
+    workspace.createTaskWorktree("t1", repo, undefined, undefined, undefined, undefined, {
+      recorded: cwd,
+    }),
+  ).rejects.toThrow(m.projectsCopiesTaken({ path: cwd }));
+  await expectWorks(cwd);
+});
+
 describe("a start whose place is taken or whose move fails", () => {
   const taken: Record<string, (target: string) => void> = {
     "an empty folder": (target) => mkdirSync(target, { recursive: true }),
@@ -434,6 +459,46 @@ describe("what a close leaves alone", () => {
       expect(await listed()).toEqual([theirs]);
       await expectWorks(theirs);
     }
+  });
+
+  it("another tool's worktree that is away when a folder is first chosen while a prune waits its turn", async () => {
+    const { workspace, repo, at, places, listed } = await setup({ chosen: false });
+    const theirs = await othersWorktree(repo, at("other", "theirs"));
+    renameSync(theirs, at("away"));
+    let pruned: Promise<void> | undefined;
+    await withWorktreeFiles(repo, async () => {
+      pruned = workspace.forgetMissingCopies(repo);
+      await places.choose(at("copies"));
+    });
+    await pruned;
+    renameSync(at("away"), theirs);
+    expect(await listed()).toEqual([theirs]);
+    await expectWorks(theirs);
+  });
+
+  const inside: Record<string, (dir: string) => unknown> = {
+    "a whole repository": (dir) => repository(dir),
+    "a folder that cannot be read": (dir) => {
+      chmodSync(dir, 0o000);
+      onTestFinished(() => {
+        if (existsSync(dir)) chmodSync(dir, 0o700);
+      });
+    },
+    "a mounted volume": (dir) => {
+      mounted.at = dir;
+    },
+  };
+  it.each(Object.entries(inside))("a copy that holds %s", async (_what, put) => {
+    const { workspace, repo, target } = await setup();
+    const made = await workspace.createTaskWorktree("t1", repo);
+    writeFileSync(join(target, "mine.txt"), "work\n");
+    const dir = join(target, ".worktrees", "held");
+    mkdirSync(dir, { recursive: true });
+    await put(dir);
+    await workspace.removeTaskWorktree(made);
+    expect(existsSync(dir)).toBe(true);
+    expect(readFileSync(join(target, "mine.txt"), "utf8")).toBe("work\n");
+    expect(await git(repo, ["branch", "--list", made.branch])).toContain(made.branch);
   });
 
   it("a copy an older version closed: its return is harmless", async () => {

@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -12,6 +13,7 @@ import {
 import { dirname, join } from "node:path";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { CopyPlaces } from "./copyPlaces";
 import { APP_GIT_IDENTITY, cleanupsSettled, git, holdCleanups, withWorktreeFiles } from "./git";
 import { tooManyLooseObjects } from "./gitCleanup";
 
@@ -231,6 +233,26 @@ it("prunes no missing worktree when the cleanups are held while a cleanup waits 
   expect(cleanupsEnded()).toBe(1);
   renameSync(`${theirs}-away`, theirs);
   expect(byHand(theirs, "status", "--porcelain")).toBe("");
+});
+
+it("cleans up again once the first choice of a folder for working copies could not be saved", async () => {
+  const root = realpathSync(scratchDir("infinitary-choice-"));
+  const [dataDir, copies] = [join(root, "data"), join(root, "copies")];
+  for (const dir of [dataDir, copies]) mkdirSync(dir);
+  const places = new CopyPlaces({
+    file: join(dataDir, "working-copies.json"),
+    dataDir,
+    worktreesDir: join(dataDir, "worktrees"),
+    projects: () => [],
+  });
+  chmodSync(dataDir, 0o500);
+  onTestFinished(() => chmodSync(dataDir, 0o700));
+  await expect(places.choose(copies)).rejects.toThrow("EACCES");
+  expect(await places.everChosen()).toBe(false);
+  const project = projectDueForCleanup();
+  await fetched(project);
+  await cleanupsSettled();
+  expect(cleanups()).toHaveLength(2);
 });
 
 it("does not start a cleanup that failed over at the next fetch, whichever working copy fetches", async () => {

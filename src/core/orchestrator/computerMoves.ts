@@ -46,6 +46,7 @@ import {
   refusedNoLonger,
 } from "../placed/moveReasons";
 import { waitMoveLine } from "../placed/waitingMoves";
+import { pathExists } from "../plainFs";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import { conversationOf } from "../session/tokenFile";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -1163,9 +1164,11 @@ export class ComputerMoves {
     this.clearingMoves.add(taskId);
     try {
       if (move.to === RUNS_ON_THIS_MAC) {
-        // Where the move put its copy, never where Settings puts one now.
-        for (const cwd of [move.toDir, join(this.options.paths.worktreesDir, taskId)]) {
-          if (!cwd || !existsSync(cwd) || cwd === record.worktreeDir) continue;
+        // Only where the move put its copy, never where Settings puts one now.
+        const own = join(this.options.paths.worktreesDir, taskId);
+        const cwd = move.toDir ?? own;
+        // A move cut short on its way out left the copy in the app's own folder, marked for `toDir`.
+        if (cwd !== record.worktreeDir && ((await pathExists(cwd)) || (await pathExists(own)))) {
           // The branch here is the copy this Mac holds of a task on another
           // computer, and an away move's only one in reach: only the tree goes.
           await this.options.workspace.removeTaskWorktree(
@@ -1177,6 +1180,9 @@ export class ComputerMoves {
             },
             { keepBranch: move.from !== RUNS_ON_THIS_MAC },
           );
+          if (move.toDir && (await this.options.workspace.ownsCopy(cwd, taskId)))
+            // i18n-exempt: the reason in the log, never shown to a person
+            throw new Error(`${cwd} could not be brought home.`);
         }
       } else {
         await this.options.machines?.retireMoved?.(move.to, taskId, move.at);

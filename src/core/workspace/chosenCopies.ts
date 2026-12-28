@@ -1,4 +1,4 @@
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import { pathExists } from "../plainFs";
 import { type CopyPlaces, HOLDS_OTHER_WORK } from "./copyPlaces";
@@ -75,13 +75,9 @@ async function copyMadeBefore(
   for (const path of new Set([recorded, marked])) {
     if (!path || resolve(path) === own) continue;
     if (await pathExists(path)) {
-      const handedOver =
-        path === recorded &&
-        basename(path) === taskId &&
-        basename(dirname(path)) === basename(worktreesDir);
       if (
         (await places.ownsCopyOf(repo, path, taskId)) ||
-        (handedOver && (await places.linkedCopyOf(repo, path)))
+        (path === recorded && (await places.handedOverCopyOf(repo, path, taskId)))
       )
         return path;
       throw new Error(m.projectsCopiesTaken({ path }));

@@ -106,12 +106,15 @@ export class CopyPlaces {
     const folder = resolve(trimmed);
     const real = await this.checkFolder(folder);
     for (const { path, name } of this.options.projects()) await this.parentFor(real, path, name);
-    if (!(await this.everChosen())) {
+    const release = (await this.everChosen()) ? undefined : holdCleanups();
+    try {
       // A cleanup already running could still prune a worktree that is only away.
-      holdCleanups();
-      await cleanupsSettled();
+      if (release) await cleanupsSettled();
+      await this.save(folder);
+    } catch (caught) {
+      release?.();
+      throw caught;
     }
-    await this.save(folder);
     return this.view();
   }
 
@@ -158,8 +161,14 @@ export class CopyPlaces {
     return (await gitFolderOf(path)) === (await gitFolderOf(repoDir));
   }
 
-  /** Whether the copy at `path`, handed over and so without a mark, is linked both ways with this repository. */
-  async linkedCopyOf(repoDir: string, path: string): Promise<boolean> {
+  /**
+   * Whether `path` is the task's copy that this computer's work handed over
+   * (docs/devices.md, "The work already there"). It has no mark, so only its
+   * one place in the data folder's own `work` folder counts, linked both ways
+   * with this repository.
+   */
+  async handedOverCopyOf(repoDir: string, path: string, taskId: string): Promise<boolean> {
+    if (path !== join(this.options.dataDir, "work", "worktrees", taskId)) return false;
     try {
       const entry = await linkOf(path, path);
       if (!(await lstat(path)).isDirectory() || !entry) return false;

@@ -1,8 +1,15 @@
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { basename, join } from "node:path";
 import { HERE } from "@shared/deviceNames";
 import { RUNS_ON_THIS_MAC } from "@shared/repos";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { computerMoveHome, MINI, REAL_GIT_WAIT } from "../../../tests/helpers/computerMoveHome";
 import { fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -97,7 +104,7 @@ describe("ending a move into a chosen folder (real git)", { timeout: 10_000 }, (
         undefined,
         { target: toDir },
       );
-    const undo = async () => {
+    const tryUndo = async () => {
       h.tasks.placement.setComputerMove(h.taskId, {
         from: MINI,
         to: RUNS_ON_THIS_MAC,
@@ -107,13 +114,16 @@ describe("ending a move into a chosen folder (real git)", { timeout: 10_000 }, (
         toDir,
       });
       await h.supervisor.moves.driveComputerMoves();
+    };
+    const undo = async () => {
+      await tryUndo();
       await vi.waitFor(
         () => expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined(),
         REAL_GIT_WAIT,
       );
       expect(h.tasks.get(h.taskId)?.deviceId).toBe(MINI);
     };
-    return { ...h, toDir, undo };
+    return { ...h, toDir, tryUndo, undo };
   }
 
   /** Something of someone else's at `path`. */
@@ -135,6 +145,39 @@ describe("ending a move into a chosen folder (real git)", { timeout: 10_000 }, (
     expect(existsSync(h.toDir)).toBe(false);
     expect(readFileSync(theirs, "utf8")).toBe("theirs\n");
     expect(await git(h.repo.path, ["branch", "--list", h.branch])).not.toBe("");
+    await h.supervisor.disposeAll();
+  });
+
+  it("touches nothing and keeps the move while its copy cannot come home, then removes the copy", async () => {
+    const said = vi.spyOn(console, "warn").mockImplementation(() => {});
+    onTestFinished(() => said.mockRestore());
+    const h = await cutShort(true);
+    const home = join(h.paths.worktreesDir, h.taskId);
+    const theirs = foreign(home);
+
+    await h.tryUndo();
+    const kept = () =>
+      said.mock.calls.some(([line]) => line === "[crew] a moved copy could not be removed yet:");
+    await vi.waitFor(
+      () => expect(kept() || !h.tasks.get(h.taskId)?.shape?.computer_move).toBe(true),
+      REAL_GIT_WAIT,
+    );
+
+    expect(existsSync(theirs)).toBe(true);
+    expect(kept()).toBe(true);
+    expect(await h.copyPlaces.ownsCopy(h.toDir, h.taskId)).toBe(true);
+    expect(h.tasks.get(h.taskId)?.shape?.computer_move).toMatchObject({
+      phase: "undoing",
+      toDir: h.toDir,
+    });
+
+    renameSync(home, `${home}-theirs`);
+    await h.supervisor.moves.driveComputerMoves();
+    await vi.waitFor(
+      () => expect(h.tasks.get(h.taskId)?.shape?.computer_move).toBeUndefined(),
+      REAL_GIT_WAIT,
+    );
+    expect(existsSync(h.toDir)).toBe(false);
     await h.supervisor.disposeAll();
   });
 

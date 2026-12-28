@@ -307,9 +307,8 @@ export class WorkspaceService {
    * (`CopyPlaces.forgetMissing`), with the task's.
    */
   async forgetMissingCopies(repoDir: string, taskId?: string): Promise<void> {
-    const places = await this.chosenPlaces();
-    if (places) await places.forgetMissing(repoDir, taskId);
-    else await pruneWorktrees(repoDir);
+    if (await pruneWorktrees(repoDir, async () => !(await this.chosenPlaces()))) return;
+    await (await this.chosenPlaces())?.forgetMissing(repoDir, taskId);
   }
 
   /** `installDependencies`, with this service's pnpm, search path and time limit. */

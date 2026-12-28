@@ -747,7 +747,18 @@ export async function generatedPaths(
   }
 }
 
-/** Has git forget every working copy of the repository whose folder is gone. */
-export function pruneWorktrees(repoDir: string): Promise<unknown> {
-  return git(repoDir, ["worktree", "prune"]);
+/**
+ * Has git forget every working copy of the repository whose folder is gone,
+ * and answers whether it did: `wanted` is asked at its turn in the queue, as
+ * a folder for copies may be chosen while it waits.
+ */
+export function pruneWorktrees(
+  repoDir: string,
+  wanted: () => Promise<boolean> = async () => true,
+): Promise<boolean> {
+  return withWorktreeFiles(repoDir, async () => {
+    if (!(await wanted())) return false;
+    await runGit(repoDir, ["worktree", "prune"], {});
+    return true;
+  });
 }

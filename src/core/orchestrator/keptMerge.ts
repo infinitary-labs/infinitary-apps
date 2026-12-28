@@ -102,7 +102,11 @@ export class KeptMerge {
           : undefined;
       const refusal = openWork();
       const result: SettleOutcome = refusal
-        ? { ok: false, text: `Cannot merge: ${refusal.text}`, refusal }
+        ? {
+            ok: false,
+            text: englishOf(said("settleCannotMerge", { problem: refusal.text })),
+            refusal,
+          }
         : await this.host.mergeReview(
             taskId,
             reviewId,

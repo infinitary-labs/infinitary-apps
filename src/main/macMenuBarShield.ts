@@ -1,4 +1,5 @@
 import koffi from "koffi";
+import { hostPlatform } from "../core/platform";
 
 /**
  * Whether a Mac display has no menu bar because another app is full screen
@@ -104,7 +105,7 @@ const NO_DESKTOP_ELEMENTS = 16;
 
 /** The on-screen windows at the menu bar agent's layer and owner, with their bounds, or null when the calls did not load or failed. */
 export function listWindows(): ListedWindow[] | null {
-  if (process.platform !== "darwin") return null;
+  if (hostPlatform() !== "darwin") return null;
   const api = load();
   if (!api) return null;
   const keys: unknown[] = [];

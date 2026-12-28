@@ -251,7 +251,10 @@ export type EmittedCardInput = {
  * is told to declare no labels and its schema asks for none (FI3-249); the
  * host refuses any action it keeps that has no words.
  */
-export type DeclaredAction = Omit<EmittedAction, "label" | "care" | "menu" | "critique" | "advise"> & {
+export type DeclaredAction = Omit<
+  EmittedAction,
+  "label" | "care" | "menu" | "critique" | "advise"
+> & {
   label?: string;
 };
 

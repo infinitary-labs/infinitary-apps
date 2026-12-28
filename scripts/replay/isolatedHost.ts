@@ -28,6 +28,7 @@ export function isolatedWorkspace(paths: AppPaths, allowReplayMerge = false): Wo
     retireTaskWorktree: async () => ({ outcome: "removed" as const, kept: null }),
     listWorktreeDirs: () => [] as string[],
     workspaceAt: async () => null,
+    markedWorkspaces: async () => [],
     removeEmptyWorktreeDir: async () => false,
     landTaskWork: async () => {
       if (!allowReplayMerge) throw new Error("Merge is disconnected in evaluations");

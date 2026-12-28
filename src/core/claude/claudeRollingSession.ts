@@ -195,11 +195,6 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   private acksSeen = false;
   /** Run once the open turn settles: a dispose or a detach waiting for it. */
   private afterSettle: (() => void)[] = [];
-  /**
-   * The last settled prompt's messages and the conversation its client read them in, where
-   * `servedState` locates them: a cut copy the turn ended on, though the session has left it.
-   */
-  private served: { conversation: string; pushed: Pushed[] } | undefined;
   /** The inputs of the turn that settled last, whose acknowledgements can still arrive. */
   private settled: Pushed[] = [];
   /** The session this one started over from, until the owner takes it. */
@@ -318,7 +313,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       // for a running turn belongs in steer().
       return Promise.reject(new Error("This session is still working on its current turn."));
     }
-    this.served = undefined;
+    this.record.forgetServed();
     this.joinedInput = undefined;
     if (this.copy?.sent.length)
       this.copy = { from: this.copy.from, sent: [], failedIn: "earlier turn" };
@@ -487,7 +482,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.record.release(from);
     this.id = to;
     this.tookPrompt = false;
-    this.served = undefined;
+    this.record.forgetServed();
     this.copy = { from, sent: [] };
     // i18n-exempt: a log line, not shown
     this.note(`session ${from} goes on in its cut copy ${to}`);
@@ -557,7 +552,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.copy = undefined;
     this.tookPrompt = false;
     this.reopen = true;
-    this.served = undefined;
+    this.record.forgetServed();
     this.renewal = { from, changed, ...(parts ? { parts } : {}) };
     this.note(
       `the ${changed.join(" and ")} changed since session ${from} started; starting ${this.id}`,
@@ -753,23 +748,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     });
   }
 
-  /**
-   * Where the last prompt and its steers landed in the recorded transcript
-   * (R2 provenance), read from the app's copy as it stands. The client
-   * writes its transcript on its own schedule, so a location it has not
-   * written yet is null here; the sidecar's served stamp keeps the ids to
-   * find it by once it has. Its turn close reads it at once, so this copy
-   * pass is the one the main thread waits for.
-   */
   servedState(): ServedState | undefined {
-    const served = this.served;
-    if (!served) return undefined;
-    const { conversation, pushed } = served;
-    this.record.mirrorNow(conversation);
-    const state = this.record.locate(conversation, pushed);
-    // This read is a left copy's last (`leaveCopy` let go of its entries before it).
-    if (conversation !== this.id) this.record.release(conversation);
-    return state;
+    return this.record.servedState(this.id);
   }
 
   /**
@@ -1485,11 +1465,10 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       }
     } else {
       const conversation = this.connection?.left ? this.connection.sessionId : this.id;
-      this.served = { conversation, pushed };
+      this.record.keepServed(conversation, pushed, this.opening.personalDigests);
       if (pushed.some((entry) => entry.acked)) {
         this.tookPrompt = true;
         this.opening.tookPrompt(this.id);
-        this.record.stampServed(conversation, pushed, this.opening.personalDigests);
       }
       if (caught === undefined) turn.completion.resolve();
       else turn.completion.reject(caught instanceof Error ? caught : new Error(String(caught)));

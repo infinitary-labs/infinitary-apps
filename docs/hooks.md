@@ -82,7 +82,7 @@ and on Antigravity the record the app writes from the program's updates,
 both in Pi's session shape.
 An after-call hook's record holds the call it runs after,
 so a hook that counts a session's calls counts each one by the time it runs.
-Claude is the exception when the client has not written the call within 2 seconds,
+Claude is the exception when the client has not written the call, or the app has not read it, within 2 seconds,
 or the session retires or goes on under a new id first:
 the hook then reads the copy as it stands, which may not hold that call.
 A call whose turn ends first starts no hook (`src/core/hooks/hookRunner.ts`).
@@ -110,10 +110,13 @@ and the next response that asks for a call carries the next `index`.
 The numbers come from the responses the record gives, never from its size,
 and while the app runs they belong to the session, not to what its record holds now.
 A compaction's summary joins the record and leaves the responses before it in place.
-A record written again, as another file or in place, even at the size it had, is read from its start:
+A record written again, as another file or in place, even at the size and change time it had, is read from its start:
 each response it still holds keeps its number, none is numbered twice,
 and a new response carries the next `index` even when the responses before it are gone.
-One written again in place that also grew, keeping the bytes just before where the app had read to, is read on from there instead.
+One written again in place that keeps the bytes just before where the app had read to is read on from there,
+and from its start once a hook's call is in what was read but has no number.
+The app reads the record on a thread of its own,
+so a hook waits for it no longer than its call runs, and on Claude no longer than its 2 seconds.
 After the app restarts, the numbers come again from the responses the record holds,
 so responses a record lost before the restart no longer count.
 A session that goes on under a new id, such as a Claude session the app renews, numbers its own record from 1.

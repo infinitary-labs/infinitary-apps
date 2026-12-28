@@ -126,7 +126,8 @@ export class ClaudeSessionRecord {
    * call. No pass starts once either ends, which keeps a retirement's final
    * copy the last, or once the wait is over (`CALL_LINE_WAIT_MS`, on the
    * monotonic clock). The hook waits for no pass, and no step of reading the
-   * copy, past any of them: a pass queued behind another session's goes on
+   * copy on its own thread (`RecordResponses`), past any of them, and takes
+   * no answer after them: a pass queued behind another session's goes on
    * without it, tracked as every pass is.
    */
   async upToCall(

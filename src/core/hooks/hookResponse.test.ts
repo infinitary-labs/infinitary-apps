@@ -1,7 +1,8 @@
 import { appendFileSync, renameSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { SessionLinesThread } from "../storage/sessionLinesThread";
 import { RecordResponses } from "./hookResponse";
 
 /**
@@ -134,6 +135,21 @@ const TWO_RESPONSES =
   resultLine("u-r1", "u-a1", "toolu_01", "test output ".repeat(400)) +
   assistantLine("u-b1", "u-r1", "msg_01B", shellUse("toolu_02", "git status"));
 
+/** Whether `promise` has settled by the time the microtasks queued now have run: before any thread answers. */
+async function settled(promise: unknown): Promise<boolean> {
+  let done = false;
+  const end = () => {
+    done = true;
+  };
+  void Promise.resolve(promise).then(end, end);
+  for (let turn = 0; turn < 3; turn += 1) await Promise.resolve();
+  return done;
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe("the response a call came in", () => {
   it("numbers a response once however many calls it asked for, and on after a compaction, in Pi's record", async () => {
     const responses = new RecordResponses();
@@ -170,8 +186,8 @@ describe("the response a call came in", () => {
   });
 
   // docs/hooks.md, "The wire": a hook reads the record no longer than its
-  // call runs, even through one line longer than a read step.
-  it("stops inside a line longer than a read step once its time is over, and numbers on after it", async () => {
+  // call runs, even while a line longer than a read step is read.
+  it("stops waiting once its time is over while a line longer than a read step is read, and numbers on after it", async () => {
     const path = join(scratchDir("infinitary-hook-response-long-"), `${SESSION}.jsonl`);
     writeFileSync(
       path,
@@ -187,10 +203,12 @@ describe("the response a call came in", () => {
     expect(await new RecordResponses().of(path, "call-2")).toEqual({ id: "e4", index: 2 });
 
     const responses = new RecordResponses();
-    let checks = 0;
-    // Over from the third check: after one step up to the long line and one into it.
-    const overInsideTheLine = () => ++checks > 2;
-    expect(await responses.of(path, "call-2", overInsideTheLine)).toBeUndefined();
+    const lines = vi.spyOn(SessionLinesThread.prototype, "lines");
+    // Over once the read from the long line's start is asked: every read
+    // before it ends at a line's end within a read step.
+    const overAtTheLongLine = () => lines.mock.calls.some(([, from]) => from > 0);
+    expect(await responses.of(path, "call-2", overAtTheLongLine)).toBeUndefined();
+    expect(await settled(lines.mock.results.at(-1)?.value)).toBe(false);
     expect(await responses.of(path, "call-2")).toEqual({ id: "e4", index: 2 });
   });
 
@@ -240,12 +258,14 @@ describe("the response a call came in", () => {
     expect(await responses.of(path, "toolu_01")).toEqual({ id: "u-a1", index: 1 });
   });
 
-  it("numbers a new response written in place over an earlier one, the copy's size and last bytes kept", async () => {
+  it("numbers a new response written in place over an earlier one, the copy's size, change time and last bytes kept", async () => {
     const responses = new RecordResponses();
     const path = join(scratchDir("infinitary-hook-response-over-"), `${SESSION}.jsonl`);
+    const dated = new Date("2026-12-28T06:00:00.000Z");
     writeFileSync(path, TWO_RESPONSES);
+    utimesSync(path, dated, dated);
     expect(await responses.of(path, "toolu_02")).toEqual({ id: "u-b1", index: 2 });
-    const { ino, size, atime, mtimeMs } = statSync(path);
+    const { ino, size } = statSync(path);
 
     writeFileSync(
       path,
@@ -254,13 +274,73 @@ describe("the response a call came in", () => {
         resultLine("u-r1", "u-c1", "toolu_03", "lint output ".repeat(400)) +
         assistantLine("u-b1", "u-r1", "msg_01B", shellUse("toolu_02", "git status")),
     );
-    // A file system dates a change coarsely, a few milliseconds apart on
-    // Linux, so the rewrite is dated a second after the read it follows.
-    utimesSync(path, atime, new Date(mtimeMs + 1_000));
-    expect(statSync(path)).toMatchObject({ ino, size });
+    // A file system can date a write as it dated the one before: within
+    // its clock's step, or as a copy keeps the time it was given.
+    utimesSync(path, dated, dated);
+    expect(statSync(path)).toMatchObject({ ino, size, mtimeMs: dated.getTime() });
 
     expect(await responses.of(path, "toolu_03")).toEqual({ id: "u-c1", index: 3 });
     expect(await responses.of(path, "toolu_01")).toEqual({ id: "u-a1", index: 1 });
+  });
+
+  it("numbers the responses of a copy written again in place and longer in their order, past where it was read to", async () => {
+    const responses = new RecordResponses();
+    const path = join(scratchDir("infinitary-hook-response-longer-"), `${SESSION}.jsonl`);
+    writeFileSync(path, TWO_RESPONSES);
+    expect(await responses.of(path, "toolu_02")).toEqual({ id: "u-b1", index: 2 });
+    const { ino, size } = statSync(path);
+
+    // The new response's result runs past where the copy was read to, and
+    // a second new response follows it.
+    writeFileSync(
+      path,
+      PROMPT +
+        assistantLine("u-c1", "u-prompt", "msg_01C", shellUse("toolu_03", "pnpm lint")) +
+        resultLine("u-r1", "u-c1", "toolu_03", "lint output ".repeat(800)) +
+        assistantLine("u-d1", "u-r1", "msg_01D", shellUse("toolu_04", "git status")),
+    );
+    expect(statSync(path).ino).toBe(ino);
+    expect(statSync(path).size).toBeGreaterThan(size);
+
+    expect(await responses.of(path, "toolu_04")).toEqual({ id: "u-d1", index: 4 });
+    expect(await responses.of(path, "toolu_03")).toEqual({ id: "u-c1", index: 3 });
+  });
+
+  it("reads a copy written again as another file during a read from its start, numbering its responses in order", async () => {
+    const responses = new RecordResponses();
+    const path = join(scratchDir("infinitary-hook-response-during-"), `${SESSION}.jsonl`);
+    writeFileSync(
+      path,
+      PROMPT + assistantLine("u-a1", "u-prompt", "msg_01A", shellUse("toolu_01", "pnpm test")),
+    );
+    expect(await responses.of(path, "toolu_01")).toEqual({ id: "u-a1", index: 1 });
+    appendFileSync(
+      path,
+      resultLine("u-r1", "u-a1", "toolu_01", "ok") +
+        assistantLine("u-b1", "u-r1", "msg_01B", shellUse("toolu_02", "git status")),
+    );
+    const lines = SessionLinesThread.prototype.lines;
+    // The copy is written again, its first response replaced by one of the
+    // same length, after the step looked at it and before its read.
+    vi.spyOn(SessionLinesThread.prototype, "lines").mockImplementationOnce(function (
+      this: SessionLinesThread,
+      file,
+      from,
+      max,
+    ) {
+      writeFileSync(
+        `${path}.again`,
+        PROMPT +
+          assistantLine("u-c1", "u-prompt", "msg_01C", shellUse("toolu_03", "pnpm lint")) +
+          resultLine("u-r1", "u-c1", "toolu_03", "ok") +
+          assistantLine("u-b1", "u-r1", "msg_01B", shellUse("toolu_02", "git status")),
+      );
+      renameSync(`${path}.again`, path);
+      return lines.call(this, file, from, max);
+    });
+
+    expect(await responses.of(path, "toolu_02")).toEqual({ id: "u-b1", index: 3 });
+    expect(await responses.of(path, "toolu_03")).toEqual({ id: "u-c1", index: 2 });
   });
 
   // The same session's copy, read up to its second response, is written

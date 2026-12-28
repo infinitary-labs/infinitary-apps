@@ -2,9 +2,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { RecordResponses } from "../hooks/hookResponse";
+import { OVER_LOOK_MS, RecordResponses } from "../hooks/hookResponse";
+import { SessionLinesThread } from "../storage/sessionLinesThread";
 import { SessionRecordStore } from "../storage/sessionRecordStore";
-import { SessionStepper } from "../storage/sessionStepper";
 import { CALL_LINE_WAIT_MS, ClaudeSessionRecord } from "./claudeSessionRecord";
 import { ClaudeTranscriptLookup } from "./claudeTranscript";
 
@@ -173,33 +173,24 @@ describe("a hook after a Claude call reads the copy", () => {
       index: 1_501,
     });
     const call = new AbortController();
-    const step = vi.spyOn(SessionStepper.prototype, "next");
+    const read = vi.spyOn(SessionLinesThread.prototype, "lines");
     const wait = record.upToCall(SESSION, "toolu_last", () => true, call.signal);
-    while (step.mock.calls.length === 0) await new Promise((next) => setImmediate(next));
+    while (read.mock.calls.length === 0) await new Promise((next) => setImmediate(next));
 
     ends(call);
     expect(await wait).toBeUndefined();
   });
 
-  it("no longer than its wait when it runs out as a step reaches the end of a line longer than a step", async () => {
+  it("no longer than its wait while a read of the copy is still under way", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
-    const { record, path } = longCopy(1, "✓ passes ".repeat(300_000));
-    expect(await new RecordResponses().of(path, "toolu_last")).toEqual({ id: "u-a1", index: 2 });
-    const next = SessionStepper.prototype.next;
-    // The wait runs out as a step asks whether it is over, which a step asks
-    // once it has found where a long line ends and before it reads it whole.
-    vi.spyOn(SessionStepper.prototype, "next").mockImplementation(function (
-      this: SessionStepper,
-      max,
-      over,
-    ) {
-      return next.call(this, max, () => {
-        vi.advanceTimersByTime(CALL_LINE_WAIT_MS);
-        return over?.() ?? false;
-      });
-    });
+    const { record } = longCopy(1, "✓ passes ".repeat(300_000));
+    // Every read stays under way, as the thread parses a line longer than a
+    // step, past the hook's wait.
+    vi.spyOn(SessionLinesThread.prototype, "lines").mockReturnValue(new Promise(() => {}));
 
     const wait = record.upToCall(SESSION, "toolu_last", () => true, new AbortController().signal);
+    await vi.advanceTimersByTimeAsync(CALL_LINE_WAIT_MS + OVER_LOOK_MS);
+    expect(await settled(wait)).toBe(true);
     expect(await wait).toBeUndefined();
   });
 });

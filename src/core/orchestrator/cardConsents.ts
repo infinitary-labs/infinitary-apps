@@ -11,14 +11,10 @@ export function cardOfferConsents(
   delivery: TaskRecord["delivery"] | undefined,
 ): Card["consents"] {
   if (
-    card.actions.some((action) => action.effect?.kind === "request_write") ||
-    (delivery?.writeAsks ?? []).some(
-      (ask) =>
-        ask.sentAt === undefined &&
-        (ask.card === card.id ||
-          (ask.kind === "integration" &&
-            ask.card === undefined &&
-            card.id === `integration-ask-${ask.id}`)),
+    card.actions.some(
+      ({ effect }) =>
+        effect?.kind === "request_write" ||
+        (effect?.kind === "host" && effect.op === "secrets-decision"),
     )
   )
     return undefined;

@@ -90,8 +90,8 @@ export class CardStageView {
         ? this.host.tasks.get(shown.taskId)
         : this.host.tasks.capture.openCardTaskFor(shown.id);
       const consents =
-        this.cards.get(shown.id)?.offerId === shown.offerId && owner
-          ? cardOfferConsents(shown, owner.delivery)
+        this.cards.get(shown.id)?.offerId === shown.offerId && (owner || shown.actions.length === 0)
+          ? cardOfferConsents(shown, owner?.delivery)
           : undefined;
       return {
         ...shown,

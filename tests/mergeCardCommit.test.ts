@@ -10,8 +10,8 @@ import { PlacedTasks } from "../src/core/helper/placedTasks";
 import { type TaskAsks, toolCallbacks } from "../src/core/helper/toolCallbacks";
 import { type ChangeDelivery, createChangeDelivery } from "../src/core/orchestrator/changeDelivery";
 import { ChangePresentations } from "../src/core/orchestrator/changePresentations";
-import { keptFeedSaid } from "../src/core/orchestrator/keptMergeStatus";
 import type { MergeGuard } from "../src/core/orchestrator/mergeOutcome";
+import { seedTask } from "../src/core/tasks/seedTask";
 import { TaskProtocol } from "../src/core/tasks/taskProtocol";
 import { TaskTimeline } from "../src/core/tasks/taskTimeline";
 import { type GitHubStub, startGitHubStub } from "./e2e/githubStub";
@@ -342,6 +342,22 @@ describe("the merge card for a repository-managed release batch", () => {
       shown,
       readyCard,
       record: () => crew.tasks.get(id),
+      openWork(type: "waits-on" | "children-open") {
+        const part = (partId: string, title: string) =>
+          seedTask(crew.tasks, {
+            id: partId,
+            title,
+            repoId: repo.id,
+            status: "queued",
+            startPolicy: "on-request",
+            ...(type === "children-open" ? { parentId: id } : {}),
+          });
+        const calibration = part("meter-29", "Approve the meter calibration");
+        if (type === "children-open")
+          return [calibration.key, part("meter-30", "Finish the meter field test").key];
+        crew.tasks.graph.link(calibration.id, id, "blocks", "firstmate");
+        return [calibration.key];
+      },
       activityRows(language?: string) {
         const records = new TaskProtocol({
           tasks: crew.tasks,
@@ -497,52 +513,49 @@ describe("the merge card for a repository-managed release batch", () => {
   );
 
   it.for([
-    {
-      checks: "red",
-      type: "waits-on",
-      holdReason: "elle attend d’abord la fin de METER-29",
-    },
-    {
-      checks: "pending",
-      type: "children-open",
-      holdReason: "ses parties METER-29, METER-30 sont encore ouvertes",
-    },
+    { actor: "captain", hold: "waits-on", when: "before the click" },
+    { actor: "automatic", hold: "children-open", when: "before the click" },
+    { actor: "captain", hold: "waits-on", when: "during the settings read" },
   ] as const)(
-    "names only the blocking work in translated Activity when batch checks are $checks",
-    async ({ checks, type, holdReason }, { annotate }) => {
+    "holds the $actor saved-story card when $hold appears $when",
+    async ({ actor, hold, when }, { annotate }) => {
       const batch = await onBatch();
       const crew = await onCard(batch);
-      const task = crew.record();
-      if (!task) throw new Error("The release task is missing");
-      const calibration = {
-        id: "meter-29",
-        key: "METER-29",
-        title: "Approve the meter calibration",
-      };
-      const fieldTest = { id: "meter-30", key: "METER-30", title: "Finish the meter field test" };
-      crew.supervisor.settling.settle.settleLine(
-        task.id,
-        keptFeedSaid(
-          "open-work",
-          "GitHub",
-          checks,
-          undefined,
-          {
-            refused: type,
-            task: { id: task.id, key: task.key, title: task.title },
-            tasks: type === "waits-on" ? [calibration] : [calibration, fieldTest],
-            ways: [],
-            text: "The release still has open work.",
-          },
-          undefined,
-          true,
-        ),
+      crew.setAutonomy(false);
+      await crew.check({ pull: PULL, mergeCommit: HEAD });
+      const click = await crew.card("story", actor === "captain");
+      const request = vi.spyOn(crew.supervisor.settling.kept, "requestMerge");
+      let keys: string[] = [];
+      if (when === "during the settings read") {
+        batch.onSettings(() => {
+          if (!keys.length) keys = crew.openWork(hold);
+        });
+      } else {
+        keys = crew.openWork(hold);
+      }
+      expect(crew.record()?.delivery?.ci).toBe("green");
+      if (actor === "captain") click();
+      else crew.setAutonomy(true);
+      await vi.waitFor(() => expect(request).toHaveBeenCalled());
+      const outcome = await request.mock.results[0]?.value;
+      expect(batch.sent).toEqual([]);
+      expect(outcome?.refusal).toMatchObject({ refused: hold });
+      expect(crew.record()?.delivery?.mergeAuthorization).toMatchObject({
+        status: "standing",
+        approvedHead: HEAD,
+        waiting: { on: "open-work" },
+      });
+      const reason =
+        hold === "waits-on"
+          ? `elle attend d’abord la fin de ${keys.join(", ")}`
+          : `ses parties ${keys.join(", ")} sont encore ouvertes`;
+      expect(crew.activityRows("fr").at(-1)?.text).toBe(
+        `Impossible de fusionner pour le moment : ${reason}. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.`,
       );
       const raw = crew.activityRows().at(-1);
-      expect(crew.activityRows("fr").at(-1)?.text).toBe(
-        `Impossible de fusionner pour le moment : ${holdReason}. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.`,
+      await annotate(
+        `Held Activity row: ${JSON.stringify(raw)}; writes: ${JSON.stringify(batch.sent)}`,
       );
-      await annotate(`Saved Activity row: ${JSON.stringify(raw)}`);
     },
   );
 

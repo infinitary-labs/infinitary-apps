@@ -1366,7 +1366,7 @@ export class SettleService {
    * The task's checks read now and recorded on its record. A reading that
    * fails leaves the one recorded before, which the merge's words then name.
    */
-  private async readChecks(taskId: string): Promise<void> {
+  async readChecks(taskId: string): Promise<void> {
     try {
       await this.host.readChecks?.(taskId);
     } catch (caught) {

@@ -6,7 +6,7 @@ import type { ForgePull } from "../forge";
 import type { MergeAuthorization, MergeWait } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { adoptCarefulHistory, detachedRepairAssessment } from "./carefulRepair";
-import { mergedReceipt, otherMergedFacts } from "./changeMerge";
+import { MergeWithdrawn, mergedReceipt, otherMergedFacts } from "./changeMerge";
 import type { KeptApproval } from "./keptApproval";
 import { keptFeedSaid } from "./keptMergeStatus";
 import {
@@ -22,6 +22,7 @@ import { retryAfter, wakesFirstmate } from "./mergeWaits";
 import { pinnedRequestRepo } from "./publicationRepo";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
+import { closeGateRefusal } from "./settleRefusals";
 import { describeStatus, type SettleService } from "./settleService";
 import { changeName, placeOf } from "./settleWords";
 import type { TaskClosing } from "./taskClose";
@@ -93,12 +94,35 @@ export class KeptMerge {
     const lease = this.locks.claim(taskId, "merge-pr");
     try {
       await this.approvals.queueMarksSettled(taskId);
-      const result = await this.host.mergeReview(
-        taskId,
-        reviewId,
-        approved ? this.approvals.guardOf(taskId, approved, unattended) : undefined,
-      );
+      const guard = approved ? this.approvals.guardOf(taskId, approved, unattended) : undefined;
+      // A pinned current-change card sends through review dispatch, not the ordinary settle gate.
+      const openWork = () =>
+        approved?.review?.mergeCommit
+          ? closeGateRefusal(this.host, taskId, "merge-pr", approved.proceedWithOpen)
+          : undefined;
+      const refusal = openWork();
+      const result: SettleOutcome = refusal
+        ? { ok: false, text: `Cannot merge: ${refusal.text}`, refusal }
+        : await this.host.mergeReview(
+            taskId,
+            reviewId,
+            guard && approved?.review?.mergeCommit
+              ? {
+                  ...guard,
+                  beforeDispatch: (head, mark) => {
+                    const gate = openWork();
+                    if (gate) throw new MergeWithdrawn(gate);
+                    return guard.beforeDispatch(head, mark);
+                  },
+                }
+              : guard,
+          );
       if (!result.ok) {
+        if (
+          approved?.review?.mergeCommit &&
+          (result.refusal?.refused === "waits-on" || result.refusal?.refused === "children-open")
+        )
+          await this.settle.readChecks(taskId);
         const kept = approved ? this.approvals.afterAttempt(taskId, approved, result) : undefined;
         const outcome = kept
           ? {
@@ -116,7 +140,7 @@ export class KeptMerge {
               placeOf(this.host.repos, record, ""),
               currentCheckStatus(this.host.tasks.get(taskId)?.delivery),
               this.host.tasks.get(taskId)?.delivery?.pullReview,
-              undefined,
+              result.refusal,
               result.asked,
               Boolean(offerHead(approved)),
             ),

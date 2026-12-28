@@ -449,6 +449,13 @@ export class AskEnding {
       ),
     );
     if (reacted) return { kind: "accepted", cardId: null };
+    // A card the first mate brought forward answers the message that asked to
+    // see it, whoever wrote the card; on a crewmate's card the first mate's
+    // own line is only a comment, so the reply check above never sees one.
+    const shown = entries.findLast(
+      (entry) => entry.outcome === "action" && entry.kind === "shown" && entry.ref,
+    );
+    if (shown?.ref) return { kind: "accepted", cardId: shown.ref };
     // A reply a live call spoke to the captain answers a message whose own
     // work never ran. Once work ran, the spoken words were only its start,
     // so the first mate is still asked for what that work found.

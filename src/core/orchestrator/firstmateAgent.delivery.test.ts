@@ -1,4 +1,5 @@
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { ACTIONS } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -538,6 +539,58 @@ describe("FirstmateAgent answer delivery", () => {
     expect(f.supervisor.cards.snapshot().map((card) => card.title)).toEqual(
       expect.arrayContaining(["Merge the staging sync fix?", "The protected test has not run"]),
     );
+  });
+
+  // A bug seen on stable 0.8.22: "bring up the card for <PR link>", typed in the
+  // main message box, brought a crewmate's card forward, and seconds later the
+  // app raised "Your first mate may have missed your message". The card brought
+  // forward is the answer the message asked for.
+  it("covers a message typed in the main input that the first mate answered by bringing a crewmate's card forward", async () => {
+    const card = crewCard("card-t915-merge", "t915", "Merge the upload retry fix?", "Merge it?");
+    const f = setup({
+      silent: true,
+      seedTasks: [{ id: "t915", title: "Fix the upload retry", status: "idle" }],
+      seedCards: [card],
+    });
+    // The core's catalog path for show-card (src/core/dispatcher/catalogDispatch.ts):
+    // the card comes forward, its operation is filed, and the trail names the card.
+    f.agent.bindAppDispatch(async (channel, args, actor) => {
+      const { cards } = f.supervisor;
+      if (channel === "inf:cards:places") return cards.places() as never;
+      if (channel !== "inf:cards:show" || actor?.kind !== "firstmate")
+        throw new Error(`Not the first mate's show-card: ${channel}`);
+      const [cardId] = args as [string];
+      cards.showOpenCard(cardId);
+      const shown = cards.shown(cardId);
+      if (!shown) throw new Error(`No card ${cardId}`);
+      const done = ACTIONS["show-card"].done({ title: shown.title });
+      const row = f.tasks.capture.fileOperation({
+        id: "op-show-1",
+        title: done,
+        outcome: done,
+        tool: "app_change",
+        actor: "firstmate",
+      });
+      f.agent.appActionRecorded(row.id, "show-card", { title: shown.title, cardId: shown.id });
+      return shown as never;
+    });
+    vi.advanceTimersByTime(1_000);
+    await f.agent.converse("bring up the card for PR 915");
+    const moved = await toolsOf(f.specs)
+      .get("app_change")
+      ?.execute("c1", {
+        action: "show-card",
+        value: { cardId: card.id },
+        evidence: "bring up the card for PR 915",
+      });
+    expect(JSON.parse(moved?.content[0]?.text ?? "{}").action).toBe("show-card");
+    await finish(f, "Brought it up.");
+
+    expect(states(f)).toEqual(["covered"]);
+    expect(retries(f)).toEqual([]);
+    expect(new InboxStore(f.db).allFor(FIRSTMATE_RECIPIENT)).toEqual([]);
+    expect(noticeOf(f)).toBeUndefined();
+    expect(f.tasks.capture.listAsks()[0]?.answerCardId).toBe(card.id);
   });
 
   it("sends the message again on Ask again as a fresh linked turn with the same hint, and Leave it runs nothing", async () => {

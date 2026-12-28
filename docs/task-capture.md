@@ -125,6 +125,8 @@ What the first mate did is recorded where the call succeeds (a typed result, nev
 - work started, steered, stopped or settled (`spawn_crewmate`, `steer_crewmate` - including a steer the app only saved because the crewmate's account is held, which FI3-592 owns the status of - `interrupt_crewmate`, `settle_task`, a task dropped or started, a link changed);
 - a setting or operation recorded (`create_task`, `update_task`, `schedule_prompt`, `remember`, `forget`, a `record_knowledge` write that changed the collection, `personalize`, `install_plugin`, a flag, an applied `app_change`, which `cancel_schedule` is, a `use_integration` change or send that ran);
 - a card closed (`close_card`), and a reaction (an emote mark in the turn's words, `src/core/orchestrator/emoteMarks.ts`);
+- a card the first mate brought forward (`app_change` show-card, an open card or a closed one), as `shown` with the card's id beside the change's own record:
+  the catalog's trail names the card it showed (`catalogDispatch.ts`), and `FirstmateAgent.appActionRecorded` records it;
 - a reply a live call's voice was handed to speak, recorded for each spoken message it answers (`spoken`, `FirstmateAgent.spokenOnCall`, `docs/live-voice.md` "The bridge"); a reply that reaches no live session, because the call ended or its window's link dropped, records nothing.
 
 Never recorded: a refused or thrown call, a lookup (`crew_status`, `tasks`, `locate_project`, `app_state`, `supervision_log`, `knowledge`, `integrations`, a `use_integration` read), a `record_knowledge` call repeating an earlier request, and a graph refusal returned as text.
@@ -297,6 +299,8 @@ One module owns the walk (`src/core/tasks/askThreads.ts`, `AskThreads`): the thr
   Closing the first mate's own card is never an acceptance; when `close_card` closes the card a message a step has read was waiting on, and leaves it with no answering card up and no work running, its answer says so, and that the retry or the notice follows when the turn ends unless the message gets an answer, as a fact and never a refusal.
   The first mate's answer in a card's thread is accepted: its closing words under the card the message was typed under, or its line alone on someone else's open card, even one shown before the message, when that line ends a question there or the message was typed under that card.
   So is a reaction to a message that asks nothing, the first mate's own judgment.
+  So is a card the first mate brought forward for the message, whoever wrote it, which becomes its answer:
+  the captain asked to see that card, and the first mate's own line on a crewmate's card is only a comment.
   So is a reply the call's voice spoke for a spoken message whose own work never started: the captain heard it, so no output-only retry follows it and holds the next spoken message.
   Once its work has started, the spoken words were only that work's start, and the message is judged by its work's ending as any other.
 - **Seen.**
@@ -379,7 +383,9 @@ The answer names how far the message had got, and the first mate's agent runs ea
 - **Being read** (`stopping`): the running turn is told at once, and from then on every work-changing tool credited to the message is refused, beside the answer-only gate in `firstmateTools.ts`: a call whose `ask_id` names it, alone or in a list, or a call naming no message and no `origin` in a turn that read it.
   A call naming only other messages, alone or in a list, `ask_id` "", or a filing's `origin` with no message goes through, and the message's delivery record leaves it out too (both read `AskCapture.credited`), so the undo below never lists it.
   The steer into the turn is best effort; the refusal holds without it.
-- **Already acted on** (`undoing`): once no turn holds the message, one wake of origin captain, `taken-back`, asks the first mate to undo what the message caused, listed from its delivery record by tool, and each task by the id its tools take and its key, and to close with one line saying what it undid and what it cannot undo.
+- **Already acted on** (`undoing`): once no turn holds the message, one wake of origin captain, `taken-back`, asks the first mate to undo what the message caused,
+  listed from its delivery record by tool (a card brought forward once, by its `app_change` record), and each task by the id its tools take and its key,
+  and to close with one line saying what it undid and what it cannot undo.
   Its once-name, `taken-back:<askId>`, keeps it to one wake per message, across a restart too.
   A replacement's words ride the wake, and the first mate keeps what they still ask for.
 

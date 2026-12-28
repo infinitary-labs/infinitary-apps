@@ -208,10 +208,21 @@ export class FirstmateAgent {
     pausing: false,
   };
 
-  /** A change the first mate made through the catalog: a direction kept tucks, the rest tick. */
+  /**
+   * A change the first mate made through the catalog: a direction kept tucks,
+   * the rest tick. A card it brought forward is also the message's answer,
+   * the one the captain asked to see, so the message ends answered on it.
+   */
   appActionRecorded(id: string, action?: ActionName, value?: Record<string, unknown>): void {
     this.asks.attach(id, "app_change");
     this.noteDelivery({ outcome: "action", kind: "record", tool: "app_change", ref: id });
+    if (action === "show-card" && typeof value?.cardId === "string")
+      this.noteDelivery({
+        outcome: "action",
+        kind: "shown",
+        tool: "app_change",
+        ref: value.cardId,
+      });
     this.replyEmote(action === "direction" && value?.op !== "retire" ? "tuck" : "tick");
   }
 

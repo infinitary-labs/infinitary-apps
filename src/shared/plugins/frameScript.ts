@@ -979,19 +979,34 @@ ${FRAME_FORM_SCRIPT}
   // Laid out at that width for the moment of the reading: a state cut by an
   // ellipsis or wrapped to a second line reads whole. None for facts that say
   // why something needs the captain, which take lines of their own.
+  function horizontalRoom(element, box) {
+    var style = getComputedStyle(element);
+    var total = (parseFloat(style.marginLeft) || 0) + (parseFloat(style.marginRight) || 0);
+    if (box) {
+      total +=
+        (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.borderRightWidth) || 0) +
+        (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+    }
+    return total;
+  }
   function factsLine() {
     var strip = document.querySelector("body > .inf-facts:only-child");
     if (!strip || !strip.querySelector(".inf-foot-line")) return undefined;
     if (strip.querySelector(".inf-foot-line ~ *")) return undefined;
-    var edges = document.documentElement.clientWidth - strip.getBoundingClientRect().width;
+    var edges =
+      horizontalRoom(document.documentElement, true) +
+      horizontalRoom(document.body, true) +
+      horizontalRoom(strip, false);
     var kept = strip.style.width;
     strip.style.width = "max-content";
-    var line = Math.ceil(strip.getBoundingClientRect().width + edges);
+    var content = strip.getBoundingClientRect().width;
     strip.style.width = kept;
     if (!strip.getAttribute("style")) strip.removeAttribute("style");
     // The reading's own two edits are no change of the page.
     sizeWatch.takeRecords();
-    return line;
+    // Chromium snaps an iframe's left and right edges to pixels, which can narrow it by up to 1 device or CSS pixel.
+    var dpr = window.devicePixelRatio > 0 ? window.devicePixelRatio : 1;
+    return Math.ceil(content + edges + Math.max(1, 1 / dpr));
   }
   function resize() {
     if (resizeQueued) return;
@@ -1144,4 +1159,4 @@ ${FRAME_KEYBOARD_SCRIPT}
  * to the script moves it: re-pin it in the same change, or
  * frameBridgeHash.test.ts fails and every frame's CSP blocks the script.
  */
-export const FRAME_BRIDGE_SHA256 = "sha256-0qRNmnHFFysnJebBh4U3GtY1/cqBS+PV9aNZPArTfAI=";
+export const FRAME_BRIDGE_SHA256 = "sha256-xH531ak/QRq0wRkaf5kOTTq8O4ZQ7PqiP9qEXoXmgEk=";

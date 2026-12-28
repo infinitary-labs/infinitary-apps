@@ -14,14 +14,43 @@ import { openSize, openWindow } from "./window";
  * decides is the drawn width, so the same card moves its facts as it narrows,
  * and as the host writes a longer reference into the strip. That the merge
  * closes the task waits on the merge button's rest.
+ *
+ * At fractional window sizes such as 125%, measuring the facts strip
+ * independently of its current width with room for pixel snapping keeps the
+ * reply bar steady across frames instead of wrapping and unwrapping between
+ * frames.
  */
 
 const TITLE = "The meter test reads after the write";
 /** A pushed branch's name, its line counts and those of its generated files, as this project's own merge cards carry. */
 const LONG_REFERENCE =
   '<span data-fact="lines"><span class="inf-foot-v">inf/keep-search-filters-a4c1 +1,530 -214 +6,023 -290 generated</span></span>';
+const COUNT_UPDATES = [
+  { project: "harbor-notes", lines: "+6,538 −2,994" },
+  { project: "harbor-deployments", lines: "+6,538 −2,994" },
+  { project: "harbor-deployments-eu-west1", lines: "+6,538 −2,994" },
+] as const;
 
 const box = (selector: string) => inShown(selector).getBoundingClientRect();
+
+const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+async function sampleSteady(frames = 18): Promise<{ replyDelta: number; flexValues: string[] }> {
+  const layer = document.querySelector<HTMLElement>("[data-card-layer]");
+  if (!layer) throw new Error("The page drew no [data-card-layer]");
+  const tops: number[] = [];
+  const flexValues: string[] = [];
+  for (let i = 0; i < frames; i++) {
+    await nextFrame();
+    const top = box("[data-card-comment-row]").top - layer.getBoundingClientRect().top;
+    tops.push(Math.round(top * 100) / 100);
+    flexValues.push(inShown("[data-card-facts]").style.flex);
+  }
+  return {
+    replyDelta: Math.round((Math.max(...tops) - Math.min(...tops)) * 100) / 100,
+    flexValues: [...new Set(flexValues)],
+  };
+}
 
 /** Where the facts stand against the buttons, once two frames in a row read the same. */
 async function place(): Promise<"beside" | "above" | "crossing"> {
@@ -29,12 +58,14 @@ async function place(): Promise<"beside" | "above" | "crossing"> {
   const facts = box("[data-card-facts]");
   const button = box("[data-card-action-default]");
   const row = inShown("[data-card-actions]");
+  const rowBox = row.getBoundingClientRect();
+  const zoom = row.offsetWidth > 0 ? rowBox.width / row.offsetWidth : 1;
   const style = getComputedStyle(row);
   const room =
-    row.clientWidth -
-    Number.parseFloat(style.paddingInlineStart) -
-    Number.parseFloat(style.paddingInlineEnd);
-  if (facts.bottom <= button.top && Math.abs(facts.width - room) < 1) return "above";
+    rowBox.width -
+    (Number.parseFloat(style.paddingInlineStart) + Number.parseFloat(style.paddingInlineEnd)) *
+      zoom;
+  if (facts.bottom <= button.top && Math.abs(facts.width - room) < zoom) return "above";
   if (facts.right <= button.left && facts.top < button.bottom && facts.bottom > button.top)
     return "beside";
   return "crossing";
@@ -104,5 +135,43 @@ test("a merge card's facts start the buttons' row while every fact fits, and tak
   await expect.poll(place).toBe("above");
   bridge.push("inf:cards", cards);
   await expect.poll(place).toBe("beside");
+
+  const withCounts = (project: string, lines: string) =>
+    rewritten((body) =>
+      body.replace(
+        /<p class="inf-foot-line">[\s\S]*?<\/p>/,
+        `<p class="inf-foot-line"><span class="inf-foot-ref"><span data-fact="project"><span class="inf-foot-v">${project}</span></span><span data-fact="lines"><span class="inf-foot-v">${lines}</span></span></span></p>`,
+      ),
+    );
+  document.documentElement.style.zoom = "1.25";
+  try {
+    await expect.poll(place).toBe("beside");
+    for (const { project, lines } of COUNT_UPDATES) {
+      bridge.push("inf:cards", withCounts(project, lines));
+      await expect
+        .poll(() => inFrameTitled(`${TITLE} facts`, () => document.body.innerText))
+        .toContain(project);
+      await expect.poll(place).toBe("beside");
+      const steady = await sampleSteady();
+      expect(steady.replyDelta).toBe(0);
+      expect(steady.flexValues).toHaveLength(1);
+      expect(await facts()).toEqual({ cut: [], lines: 1 });
+    }
+
+    await page.viewport(440, 800);
+    await expect.poll(place).toBe("above");
+    expect((await facts()).cut).toEqual([]);
+    expect((await sampleSteady()).replyDelta).toBe(0);
+
+    await openSize();
+    await expect.poll(place).toBe("beside");
+    expect(await facts()).toEqual({ cut: [], lines: 1 });
+    expect((await sampleSteady()).replyDelta).toBe(0);
+  } finally {
+    document.documentElement.style.zoom = "";
+    await openSize();
+    bridge.push("inf:cards", cards);
+    await expect.poll(place).toBe("beside");
+  }
   expect([...new Set(bridge.unanswered)]).toEqual([]);
 });

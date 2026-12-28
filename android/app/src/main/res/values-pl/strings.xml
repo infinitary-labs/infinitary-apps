@@ -3225,6 +3225,12 @@
     <string name="feedComputerWorkOn">Komputer %1$s może znów przyjmować pracę.%2$s</string>
     <string name="feedContainerFinished">Gotowe: wszystko pod nim ukończono</string>
     <string name="feedContainerStopped">Zatrzymane: nic pod nim nie ruszyło dalej</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="one">Nie udało się usunąć %1$s kopii roboczej; następne uruchomienie spróbuje ponownie: %2$s.</item>
+        <item quantity="few">Nie udało się usunąć %1$s kopii roboczych; następne uruchomienie spróbuje ponownie: %2$s.</item>
+        <item quantity="many">Nie udało się usunąć %1$s kopii roboczych; następne uruchomienie spróbuje ponownie: %2$s.</item>
+        <item quantity="other">Nie udało się usunąć %1$s kopii roboczej; następne uruchomienie spróbuje ponownie: %2$s.</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">Spowolniono %1$s: osiągnięto limit pamięci</string>
     <string name="feedCrewMemoryHeldAny">Spowolniono programy tego zadania: osiągnięto limit pamięci</string>
     <string name="feedCrewMemoryRefused">Odmówiono %1$s więcej pamięci: osiągnięto limit pamięci</string>
@@ -6061,6 +6067,7 @@
     <string name="projectsCopiesMoveFailed">Nie udało się przenieść kopii roboczej do %1$s i nic się tam nie zmieniło. Uruchom zadanie ponownie.</string>
     <string name="projectsCopiesNotFullPath">Podaj folder jego pełną ścieżką.</string>
     <string name="projectsCopiesNotPlain">Kopie robocze projektu %1$s trafiałyby do %2$s, a to jest plik lub link. Wybierz inny folder.</string>
+    <string name="projectsCopiesNotThere">jego kopii roboczej nie ma w %1$s; przywróć ją tam, a zadanie ruszy dalej</string>
     <string name="projectsCopiesNotWritable">Infinitary nie może nic dodać do %1$s. Wybierz folder, w którym może zapisywać.</string>
     <string name="projectsCopiesOtherDisk">%1$s jest na innym dysku. Wybierz folder na dysku, na którym są dane Infinitary.</string>
     <string name="projectsCopiesProjectThere">Kopie robocze projektu %1$s trafiałyby do %2$s, a to już jest projekt. Wybierz inny folder.</string>
@@ -6762,6 +6769,7 @@
     <string name="recordNoteHostCopyLeftOn">kopia robocza została na komputerze (%1$s) – komputer usunięto, gdy był poza zasięgiem, więc cała niescalona praca zostaje tam</string>
     <string name="recordNoteHostCopyRemoved">usunięto kopię roboczą – najpierw zapisano %1$s</string>
     <string name="recordNoteHostCopyRemovedThere">usunięto kopię roboczą na komputerze %1$s – najpierw zapisano tutaj %2$s</string>
+    <string name="recordNoteHostCopyStays">zachowano kopię roboczą – nie udało się jej usunąć: nie dało się przenieść jej folderu albo zawiera inną kopię git; usuń tę przeszkodę, a potem odrzuć, aby ją usunąć</string>
     <string name="recordNoteHostDraftReadinessHeld">Oznaczenie wersji roboczej jako gotowej do recenzji jest wstrzymane: %1$s</string>
     <string name="recordNoteHostDraftStillReported">Hosting projektu nadal zgłasza wersję roboczą; wcześniejsze żądanie oznaczenia jej jako gotowej nie zostało zastosowane.</string>
     <string name="recordNoteHostFileCopied">skopiowano %2$s z komputera %1$s do folderu przekazywania zadania (%3$s)</string>

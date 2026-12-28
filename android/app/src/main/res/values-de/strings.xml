@@ -3023,6 +3023,10 @@
     <string name="feedComputerWorkOn">%1$s kann wieder Arbeit übernehmen.%2$s</string>
     <string name="feedContainerFinished">Erledigt: Alles darunter ist abgeschlossen</string>
     <string name="feedContainerStopped">Gestoppt: Nichts darunter wurde weitergeführt</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="one">%1$s Arbeitskopie ließ sich nicht entfernen, und der nächste Start versucht es erneut: %2$s.</item>
+        <item quantity="other">%1$s Arbeitskopien ließen sich nicht entfernen, und der nächste Start versucht es erneut: %2$s.</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">%1$s verlangsamt: Speichergrenze erreicht</string>
     <string name="feedCrewMemoryHeldAny">Programme dieser Aufgabe verlangsamt: Speichergrenze erreicht</string>
     <string name="feedCrewMemoryRefused">Mehr Speicher für %1$s abgelehnt: Speichergrenze erreicht</string>
@@ -5703,6 +5707,7 @@
     <string name="projectsCopiesMoveFailed">Die Arbeitskopie konnte nicht nach %1$s verschoben werden, und dort wurde nichts geändert. Starte die Aufgabe erneut.</string>
     <string name="projectsCopiesNotFullPath">Gib den Ordner mit seinem vollständigen Pfad an.</string>
     <string name="projectsCopiesNotPlain">Arbeitskopien für %1$s kämen in %2$s, und das ist eine Datei oder ein Link. Wähle einen anderen Ordner.</string>
+    <string name="projectsCopiesNotThere">ihre Arbeitskopie ist nicht in %1$s; leg sie dorthin zurück, dann geht die Aufgabe weiter</string>
     <string name="projectsCopiesNotWritable">Infinitary kann in %1$s nichts anlegen. Wähle einen Ordner, in den es schreiben kann.</string>
     <string name="projectsCopiesOtherDisk">%1$s liegt auf einem anderen Laufwerk. Wähle einen Ordner auf dem Laufwerk, auf dem die Daten von Infinitary liegen.</string>
     <string name="projectsCopiesProjectThere">Arbeitskopien für %1$s kämen in %2$s, und das ist bereits ein Projekt. Wähle einen anderen Ordner.</string>
@@ -6340,6 +6345,7 @@
     <string name="recordNoteHostCopyLeftOn">Arbeitskopie auf %1$s zurückgelassen – der Computer wurde entfernt, während er außer Reichweite war, deshalb bleibt nicht zusammengeführte Arbeit dort</string>
     <string name="recordNoteHostCopyRemoved">Arbeitskopie entfernt – %1$s vorher gesichert</string>
     <string name="recordNoteHostCopyRemovedThere">Arbeitskopie auf %1$s entfernt – %2$s vorher hier gesichert</string>
+    <string name="recordNoteHostCopyStays">Arbeitskopie behalten – sie ließ sich nicht entfernen: Ihr Ordner ließ sich nicht verschieben, oder sie enthält einen anderen Git-Checkout; behebe das, dann entfernt Verwerfen sie</string>
     <string name="recordNoteHostDraftReadinessHeld">Der Entwurf wird noch nicht als bereit markiert: %1$s</string>
     <string name="recordNoteHostDraftStillReported">Der Host meldet weiterhin einen Entwurf; die frühere Anfrage, ihn als bereit zu markieren, wurde nicht angewendet.</string>
     <string name="recordNoteHostFileCopied">%2$s von %1$s in ihren Übergabeordner kopiert (%3$s)</string>

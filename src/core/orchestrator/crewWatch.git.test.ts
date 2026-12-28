@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { ChangePresentation } from "@shared/changePresentation";
+import { englishOf, said } from "@shared/i18n/said";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   completionBody,
@@ -141,6 +142,7 @@ describe("closed task worktrees always go, work saved first (real git)", {
   const REAL_GIT_WAIT = { timeout: 20_000, interval: 25 };
 
   const kept = (taskId: string) => `refs/infinitary/kept/${taskId}`;
+  const words = (note: "recordNoteHostCopyStays") => englishOf(said(note));
 
   async function refExists(repoDir: string, ref: string): Promise<boolean> {
     try {
@@ -151,9 +153,13 @@ describe("closed task worktrees always go, work saved first (real git)", {
     }
   }
 
-  async function commissionReal(extras: Pick<SetupExtras, "readPull"> = {}) {
+  async function commissionReal({
+    folder,
+    ...extras
+  }: Pick<SetupExtras, "readPull"> & { folder?: string } = {}) {
     const crewmate = fakeCrewmate();
     const harness = setup(crewmate, { realWorkspace: true, ...extras });
+    if (folder) await harness.copyPlaces.choose(folder);
     const { taskId } = await harness.supervisor.intake.commission({
       title: "Tidy the meter test",
       intent: intentOf("go"),
@@ -483,6 +489,40 @@ describe("closed task worktrees always go, work saved first (real git)", {
     expect(await git(repoDir, ["show", `${kept("ghost2")}:ghost.txt`])).toBe("orphaned work");
     expect(readFileSync(join(other, "draft.txt"), "utf8")).toBe("not saved\n");
     expect(await git(repoDir, ["worktree", "list", "--porcelain"])).toContain(`worktree ${other}`);
+  });
+
+  // Issue #3132: nothing leaves a chosen folder but the task's own copy, whole. Its work is saved
+  // all the same, so what is said is that the copy stays, never that the save failed.
+  it("a copy that cannot be removed stays with its work saved, and goes on the discard once that is cleared", async () => {
+    const folder = realpathSync(scratchDir("infinitary-chosen-stays-"));
+    const harness = await commissionReal({ folder });
+    const { cwd, repoDir, taskId, tasks, supervisor, events } = harness;
+    writeFileSync(join(cwd, "meter.txt"), "fixed meter\n");
+    const inside = join(cwd, "node_modules", "other-tool");
+    await git(repoDir, ["worktree", "add", "-b", "other-tool", inside]);
+    const stays = () =>
+      tasks.timeline(taskId).filter((event) => event.text === words("recordNoteHostCopyStays"));
+
+    await supervisor.sessions.interruptCrewmate(taskId, "cancel");
+    await vi.waitFor(() => expect(stays()).toHaveLength(1), REAL_GIT_WAIT);
+
+    expect(tasks.get(taskId)?.workspaceState).toBe("present");
+    expect(await git(repoDir, ["show", `${kept(taskId)}:meter.txt`])).toBe("fixed meter");
+    await supervisor.watch.reconcileFleetHygiene();
+    expect(events.filter((event) => event.type === "firstmate_note")).toEqual([
+      expect.objectContaining({
+        text: '1 working copy could not be removed, and the next start tries again: "Tidy the meter test".',
+      }),
+    ]);
+
+    await supervisor.settling.settle.settleTask(taskId, "discard", true);
+    expect(stays()).toHaveLength(2);
+    expect(existsSync(join(inside, ".git"))).toBe(true);
+
+    await git(repoDir, ["worktree", "remove", "--force", inside]);
+    await supervisor.settling.settle.settleTask(taskId, "discard", true);
+    expect(tasks.get(taskId)?.workspaceState).toBe("removed");
+    expect(existsSync(cwd)).toBe(false);
   });
 
   it("a save that fails keeps the tree and branch, and says so in the feed", async () => {

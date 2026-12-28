@@ -16,6 +16,7 @@
   "projectsCopiesMoveFailed": "Nie udało się przenieść kopii roboczej do {path} i nic się tam nie zmieniło. Uruchom zadanie ponownie.",
   "projectsCopiesNotFullPath": "Podaj folder jego pełną ścieżką.",
   "projectsCopiesNotPlain": "Kopie robocze projektu {name} trafiałyby do {path}, a to jest plik lub link. Wybierz inny folder.",
+  "projectsCopiesNotThere": "jego kopii roboczej nie ma w {path}; przywróć ją tam, a zadanie ruszy dalej",
   "projectsCopiesNotWritable": "Infinitary nie może nic dodać do {path}. Wybierz folder, w którym może zapisywać.",
   "projectsCopiesOtherDisk": "{path} jest na innym dysku. Wybierz folder na dysku, na którym są dane Infinitary.",
   "projectsCopiesProjectThere": "Kopie robocze projektu {name} trafiałyby do {path}, a to już jest projekt. Wybierz inny folder.",

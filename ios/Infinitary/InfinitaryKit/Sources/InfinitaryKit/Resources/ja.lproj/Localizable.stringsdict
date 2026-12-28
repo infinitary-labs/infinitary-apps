@@ -1417,6 +1417,20 @@
       <string>%2$@: 閉じたタスク %1$ld 件は、作業を先に保存できなかったため作業コピーを残しています: %3$@。</string>
     </dict>
   </dict>
+  <key>feedCopiesNotRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld 件の作業コピーを削除できませんでした。次回の起動時にもう一度試します: %2$@</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

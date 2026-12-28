@@ -142,6 +142,11 @@
   "feedComputerWorkOn": "{name} can take work again.{where}",
   "feedContainerFinished": "Done: everything under it is finished",
   "feedContainerStopped": "Stopped: nothing under it went ahead",
+  "feedCopiesNotRemoved": {
+    "plural": "count",
+    "one": "{count} working copy could not be removed, and the next start tries again: {names}.",
+    "other": "{count} working copies could not be removed, and the next start tries again: {names}."
+  },
   "feedCrewMemoryHeld": "Slowed {program}: memory limit reached",
   "feedCrewMemoryHeldAny": "Slowed this task's programs: memory limit reached",
   "feedCrewMemoryRefused": "Refused more memory to {program}: memory limit reached",

@@ -3225,6 +3225,12 @@
     <string name="feedComputerWorkOn">Компьютер %1$s снова может брать задачи.%2$s</string>
     <string name="feedContainerFinished">Готово: всё, что в неё входит, завершено</string>
     <string name="feedContainerStopped">Остановлена: ничего из того, что в неё входит, не выполнено</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="one">Не удалось удалить %1$s рабочую копию; при следующем запуске попытка повторится: %2$s.</item>
+        <item quantity="few">Не удалось удалить %1$s рабочие копии; при следующем запуске попытка повторится: %2$s.</item>
+        <item quantity="many">Не удалось удалить %1$s рабочих копий; при следующем запуске попытка повторится: %2$s.</item>
+        <item quantity="other">Не удалось удалить %1$s рабочей копии; при следующем запуске попытка повторится: %2$s.</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">%1$s замедлена: достигнут предел памяти</string>
     <string name="feedCrewMemoryHeldAny">Программы этой задачи замедлены: достигнут предел памяти</string>
     <string name="feedCrewMemoryRefused">%1$s отказано в памяти: достигнут предел памяти</string>
@@ -6061,6 +6067,7 @@
     <string name="projectsCopiesMoveFailed">Не удалось переместить рабочую копию в %1$s, там ничего не изменилось. Запустите задачу снова.</string>
     <string name="projectsCopiesNotFullPath">Укажите папку полным путём.</string>
     <string name="projectsCopiesNotPlain">Рабочие копии проекта %1$s попали бы в %2$s, а это файл или ссылка. Выберите другую папку.</string>
+    <string name="projectsCopiesNotThere">её рабочей копии нет в %1$s; верните её туда, и задача продолжится</string>
     <string name="projectsCopiesNotWritable">Infinitary не может ничего добавить в %1$s. Выберите папку, в которую можно записывать.</string>
     <string name="projectsCopiesOtherDisk">%1$s находится на другом диске. Выберите папку на диске, где хранятся данные Infinitary.</string>
     <string name="projectsCopiesProjectThere">Рабочие копии проекта %1$s попали бы в %2$s, а это уже проект. Выберите другую папку.</string>
@@ -6762,6 +6769,7 @@
     <string name="recordNoteHostCopyLeftOn">рабочая копия осталась на компьютере (%1$s) — его удалили, пока он был вне досягаемости, поэтому вся неслитая работа остаётся там</string>
     <string name="recordNoteHostCopyRemoved">рабочая копия удалена — сначала сохранено: %1$s</string>
     <string name="recordNoteHostCopyRemovedThere">рабочая копия на компьютере %1$s удалена — сначала здесь сохранено: %2$s</string>
+    <string name="recordNoteHostCopyStays">рабочая копия оставлена — её не удалось удалить: папку не получилось переместить, или в ней есть другая копия git; устраните это, затем отбросьте задачу, чтобы удалить копию</string>
     <string name="recordNoteHostDraftReadinessHeld">Перевод черновика в готовность задержан: %1$s</string>
     <string name="recordNoteHostDraftStillReported">Хостинг проекта по-прежнему показывает черновик: прежний запрос на перевод в готовность не применился.</string>
     <string name="recordNoteHostFileCopied">скопирован %2$s с компьютера %1$s в папку передачи этой задачи (%3$s)</string>

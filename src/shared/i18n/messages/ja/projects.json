@@ -13,6 +13,7 @@
   "projectsCopiesMoveFailed": "作業コピーを {path} に移動できませんでした。そこにあるものは何も変更していません。タスクをもう一度開始してください。",
   "projectsCopiesNotFullPath": "フォルダは完全なパスで指定してください。",
   "projectsCopiesNotPlain": "{name} の作業コピーの保存先は {path} になりますが、それはファイルかリンクです。別のフォルダを選んでください。",
+  "projectsCopiesNotThere": "作業コピーが {path} にありません。そこに戻すと、タスクが続きます",
   "projectsCopiesNotWritable": "Infinitary は {path} に何も追加できません。書き込めるフォルダを選んでください。",
   "projectsCopiesOtherDisk": "{path} は別のディスクにあります。Infinitary のデータがあるディスクのフォルダを選んでください。",
   "projectsCopiesProjectThere": "{name} の作業コピーの保存先は {path} になりますが、そこはすでにプロジェクトです。別のフォルダを選んでください。",

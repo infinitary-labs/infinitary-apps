@@ -68,6 +68,7 @@ import { withCommitName } from "../workspace/commitName";
 import { cardMutationText } from "./cardMutationText";
 import { declareRunCheck } from "./checkRepair";
 import { servedConversationRounds } from "./conversationWindowRead";
+import { readInCopy } from "./copyWait";
 import type { CrewCore } from "./crewCore";
 import { CrewmatePrograms } from "./crewmatePrograms";
 import type { TaskRuntime } from "./crewRuntime";
@@ -624,20 +625,24 @@ export class CrewToolHooks {
     const cwd = machine === LOCAL_MACHINE_ID ? task.workspace?.cwd : undefined;
     const copiesOf = this.core.options.copiesOf;
     return {
-      knowledge: knowledgeBinding(
-        knowledge,
-        () => ({
-          kind: "crewmate",
-          taskId: task.id,
-          repoId: repoId ?? "",
-          ...(cwd ? { cwd } : {}),
-        }),
-        undefined,
-        // A task on another computer has its copy there (`ComputerCopiesSide.checkFiles`);
-        // one here, a task working in place included, is read in its own folder (`cwd`).
-        copiesOf && machine !== LOCAL_MACHINE_ID
-          ? (files) => copiesOf(record?.deviceId ?? machine).checkFiles(task.id, files)
-          : undefined,
+      knowledge: readInCopy(
+        this.core,
+        task,
+        knowledgeBinding(
+          knowledge,
+          () => ({
+            kind: "crewmate",
+            taskId: task.id,
+            repoId: repoId ?? "",
+            ...(cwd ? { cwd } : {}),
+          }),
+          undefined,
+          // A task on another computer has its copy there (`ComputerCopiesSide.checkFiles`);
+          // one here, a task working in place included, is read in its own folder (`cwd`).
+          copiesOf && machine !== LOCAL_MACHINE_ID
+            ? (files) => copiesOf(record?.deviceId ?? machine).checkFiles(task.id, files)
+            : undefined,
+        ),
       ),
     };
   }

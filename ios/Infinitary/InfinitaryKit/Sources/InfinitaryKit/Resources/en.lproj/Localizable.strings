@@ -4984,6 +4984,7 @@
 "projectsCopiesMoveFailed" = "The working copy could not be moved to %1$@, and nothing there was changed. Start the task again.";
 "projectsCopiesNotFullPath" = "Choose a folder by its full path.";
 "projectsCopiesNotPlain" = "Working copies for %1$@ would go in %2$@, which is a file or a link. Choose another folder.";
+"projectsCopiesNotThere" = "its working copy is not at %1$@; put it back there and the task goes on";
 "projectsCopiesNotWritable" = "Infinitary cannot add anything to %1$@. Choose a folder it can write to.";
 "projectsCopiesOtherDisk" = "%1$@ is on another disk. Choose a folder on the disk Infinitary's data is on.";
 "projectsCopiesProjectThere" = "Working copies for %1$@ would go in %2$@, which is already a project. Choose another folder.";
@@ -5493,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "working copy left on %1$@ - it was removed while out of reach, so any unmerged work stays there";
 "recordNoteHostCopyRemoved" = "working copy removed - %1$@ saved first";
 "recordNoteHostCopyRemovedThere" = "working copy on %1$@ removed - %2$@ saved here first";
+"recordNoteHostCopyStays" = "working copy kept - it could not be removed: its folder could not be moved, or it holds another git checkout; clear that, then discard to remove it";
 "recordNoteHostDraftReadinessHeld" = "Draft readiness is held: %1$@";
 "recordNoteHostDraftStillReported" = "The host still reports a draft; the earlier readiness request did not apply.";
 "recordNoteHostFileCopied" = "copied %2$@ from %1$@ into its hand-over folder (%3$@)";

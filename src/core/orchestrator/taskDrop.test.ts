@@ -72,7 +72,11 @@ describe("the one drop", () => {
     const harness = setup(crewmate);
     const { supervisor, tasks, workspace } = harness;
     const taskId = await idleTask(harness, crewmate);
-    vi.mocked(workspace.retireTaskWorktree).mockResolvedValue({ outcome: "kept", reason: "held" });
+    vi.mocked(workspace.retireTaskWorktree).mockResolvedValue({
+      outcome: "kept",
+      reason: "held",
+      blocked: true,
+    });
     vi.mocked(workspace.removeTaskWorktree).mockRejectedValue(new CopyStays("held"));
 
     await supervisor.settling.settle.settleTask(taskId, "discard");

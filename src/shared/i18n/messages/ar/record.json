@@ -601,6 +601,7 @@
   "recordNoteHostCopyLeftOn": "بقيت نسخة العمل على {computer} - أُزيل الحاسوب وهو خارج المتناول، لذا يبقى هناك أي عمل لم يُدمج",
   "recordNoteHostCopyRemoved": "أُزيلت نسخة العمل - بعد حفظ {saved} أولًا",
   "recordNoteHostCopyRemovedThere": "أُزيلت نسخة العمل على {computer} - بعد حفظ {saved} هنا أولًا",
+  "recordNoteHostCopyStays": "أُبقيت نسخة العمل - تعذّرت إزالتها: لم يمكن نقل مجلدها، أو أنها تحتوي على نسخة git أخرى؛ عالج ذلك، ثم اختر «تجاهل» لإزالتها",
   "recordNoteHostDraftReadinessHeld": "طلب جعل المسودة جاهزة معلّق: {problem}",
   "recordNoteHostDraftStillReported": "ما زال مستضيف المشروع يُظهر طلب السحب مسودة؛ لم يسرِ طلب الجاهزية السابق.",
   "recordNoteHostFileCopied": "نُسخ {path} من {computer} إلى مجلد التسليم الخاص بها ({size})",

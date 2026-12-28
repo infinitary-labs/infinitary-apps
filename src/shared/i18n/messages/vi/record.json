@@ -516,6 +516,7 @@
   "recordNoteHostCopyLeftOn": "bản sao làm việc được để lại trên {computer} - máy tính này đã bị gỡ bỏ khi đang ngoài tầm với, nên mọi công việc chưa gộp vẫn ở đó",
   "recordNoteHostCopyRemoved": "bản sao làm việc đã được gỡ bỏ - trước đó đã lưu {saved}",
   "recordNoteHostCopyRemovedThere": "bản sao làm việc trên {computer} đã được gỡ bỏ - trước đó đã lưu {saved} tại đây",
+  "recordNoteHostCopyStays": "bản sao làm việc được giữ lại - không thể gỡ: không chuyển được thư mục của nó, hoặc nó chứa một bản checkout git khác; hãy xử lý việc đó, rồi hủy bỏ để gỡ bản sao này",
   "recordNoteHostDraftReadinessHeld": "Việc đánh dấu bản nháp là sẵn sàng đang bị tạm giữ: {problem}",
   "recordNoteHostDraftStillReported": "Máy chủ dự án vẫn báo đây là bản nháp; yêu cầu đánh dấu sẵn sàng trước đó không có hiệu lực.",
   "recordNoteHostFileCopied": "đã sao chép {path} từ {computer} vào thư mục chuyển giao của nó ({size})",

@@ -2023,6 +2023,26 @@
       <string>%2$@: %1$ld zamkniętego zadania zachowuje kopie robocze, ponieważ ich pracy nie udało się najpierw zapisać: %3$@.</string>
     </dict>
   </dict>
+  <key>feedCopiesNotRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Nie udało się usunąć %1$ld kopii roboczej; następne uruchomienie spróbuje ponownie: %2$@.</string>
+      <key>few</key>
+      <string>Nie udało się usunąć %1$ld kopii roboczych; następne uruchomienie spróbuje ponownie: %2$@.</string>
+      <key>many</key>
+      <string>Nie udało się usunąć %1$ld kopii roboczych; następne uruchomienie spróbuje ponownie: %2$@.</string>
+      <key>other</key>
+      <string>Nie udało się usunąć %1$ld kopii roboczej; następne uruchomienie spróbuje ponownie: %2$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

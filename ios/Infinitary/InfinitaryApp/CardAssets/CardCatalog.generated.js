@@ -97365,6 +97365,139 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Stopped: nothing under it went ahead`;
   }
+  function feedCopiesNotRemoved(input) {
+    const count = formatNumber(input.count);
+    const names = input.names;
+    switch (currentLanguage()) {
+      case "ar":
+        switch (pluralCategory(input.count)) {
+          case "zero":
+            return `تعذّرت إزالة ${count} نسخة عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: ${names}.`;
+          case "one":
+            return `تعذّرت إزالة نسخة عمل واحدة، وسيُحاول مجددًا عند بدء التشغيل التالي: ${names}.`;
+          case "two":
+            return `تعذّرت إزالة نسختي عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: ${names}.`;
+          case "few":
+            return `تعذّرت إزالة ${count} نسخ عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: ${names}.`;
+          case "many":
+            return `تعذّرت إزالة ${count} نسخة عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: ${names}.`;
+          default:
+            return `تعذّرت إزالة ${count} نسخة عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: ${names}.`;
+        }
+      case "cs":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} pracovní kopii se nepodařilo odstranit; příští spuštění to zkusí znovu: ${names}.`;
+          case "few":
+            return `${count} pracovní kopie se nepodařilo odstranit; příští spuštění to zkusí znovu: ${names}.`;
+          case "many":
+            return `${count} pracovní kopie se nepodařilo odstranit; příští spuštění to zkusí znovu: ${names}.`;
+          default:
+            return `${count} pracovních kopií se nepodařilo odstranit; příští spuštění to zkusí znovu: ${names}.`;
+        }
+      case "de":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} Arbeitskopie ließ sich nicht entfernen, und der nächste Start versucht es erneut: ${names}.`;
+          default:
+            return `${count} Arbeitskopien ließen sich nicht entfernen, und der nächste Start versucht es erneut: ${names}.`;
+        }
+      case "es":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `No se pudo quitar ${count} copia de trabajo; el próximo inicio lo intentará de nuevo: ${names}.`;
+          case "many":
+            return `No se pudieron quitar ${count} de copias de trabajo; el próximo inicio lo intentará de nuevo: ${names}.`;
+          default:
+            return `No se pudieron quitar ${count} copias de trabajo; el próximo inicio lo intentará de nuevo: ${names}.`;
+        }
+      case "fr":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `${count} copie de travail n’a pas pu être supprimée ; le prochain démarrage réessaiera : ${names}.`;
+          case "many":
+            return `${count} de copies de travail n’ont pas pu être supprimées ; le prochain démarrage réessaiera : ${names}.`;
+          default:
+            return `${count} copies de travail n’ont pas pu être supprimées ; le prochain démarrage réessaiera : ${names}.`;
+        }
+      case "ja":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 件の作業コピーを削除できませんでした。次回の起動時にもう一度試します: ${names}`;
+        }
+      case "ko":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `작업 사본 ${count}개를 제거하지 못했어요. 다음에 시작할 때 다시 시도해요: ${names}`;
+        }
+      case "pl":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Nie udało się usunąć ${count} kopii roboczej; następne uruchomienie spróbuje ponownie: ${names}.`;
+          case "few":
+            return `Nie udało się usunąć ${count} kopii roboczych; następne uruchomienie spróbuje ponownie: ${names}.`;
+          case "many":
+            return `Nie udało się usunąć ${count} kopii roboczych; następne uruchomienie spróbuje ponownie: ${names}.`;
+          default:
+            return `Nie udało się usunąć ${count} kopii roboczej; następne uruchomienie spróbuje ponownie: ${names}.`;
+        }
+      case "pt-BR":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Não foi possível remover ${count} cópia de trabalho; a próxima inicialização tenta de novo: ${names}.`;
+          case "many":
+            return `Não foi possível remover ${count} de cópias de trabalho; a próxima inicialização tenta de novo: ${names}.`;
+          default:
+            return `Não foi possível remover ${count} cópias de trabalho; a próxima inicialização tenta de novo: ${names}.`;
+        }
+      case "ru":
+        switch (pluralCategory(input.count)) {
+          case "one":
+            return `Не удалось удалить ${count} рабочую копию; при следующем запуске попытка повторится: ${names}.`;
+          case "few":
+            return `Не удалось удалить ${count} рабочие копии; при следующем запуске попытка повторится: ${names}.`;
+          case "many":
+            return `Не удалось удалить ${count} рабочих копий; при следующем запуске попытка повторится: ${names}.`;
+          default:
+            return `Не удалось удалить ${count} рабочей копии; при следующем запуске попытка повторится: ${names}.`;
+        }
+      case "vi":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `Không thể gỡ ${count} bản sao làm việc; lần khởi động tiếp theo sẽ thử lại: ${names}.`;
+        }
+      case "zh-Hans":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 个工作副本无法移除，下次启动时会重试：${names}。`;
+        }
+      case "zh-Hant":
+        switch (pluralCategory(input.count)) {
+          default:
+            return `${count} 個工作副本無法移除，下次啟動時會再試一次：${names}。`;
+        }
+      case "en-XA":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `[${count} ŵöŕķîñĝ çöþý çöûļð ñöţ ƀé ŕéɱöṽéð, áñð ţĥé ñéẋţ šţáŕţ ţŕîéš áĝáîñ: ${names}. ~~~~~~~~~~~~~~~~~~~~~~~]`;
+          default:
+            return `[${count} ŵöŕķîñĝ çöþîéš çöûļð ñöţ ƀé ŕéɱöṽéð, áñð ţĥé ñéẋţ šţáŕţ ţŕîéš áĝáîñ: ${names}. ~~~~~~~~~~~~~~~~~~~~~~~~]`;
+        }
+      case "ar-XB":
+        switch (pluralCategory(input.count, "en")) {
+          case "one":
+            return `${count}‮ working copy could not be removed, and the next start tries again: ‬${names}‮.‬`;
+          default:
+            return `${count}‮ working copies could not be removed, and the next start tries again: ‬${names}‮.‬`;
+        }
+    }
+    switch (pluralCategory(input.count)) {
+      case "one":
+        return `${count} working copy could not be removed, and the next start tries again: ${names}.`;
+      default:
+        return `${count} working copies could not be removed, and the next start tries again: ${names}.`;
+    }
+  }
   function feedCrewMemoryHeld(input) {
     const program = input.program;
     switch (currentLanguage()) {
@@ -143158,6 +143291,42 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `Working copies for ${name} would go in ${path}, which is a file or a link. Choose another folder.`;
   }
+  function projectsCopiesNotThere(input) {
+    const path = input.path;
+    switch (currentLanguage()) {
+      case "ar":
+        return `نسخة عملها ليست في ${path}؛ أعدها إلى هناك لتتابع المهمة`;
+      case "cs":
+        return `jeho pracovní kopie není v ${path}; vraťte ji tam a úkol bude pokračovat`;
+      case "de":
+        return `ihre Arbeitskopie ist nicht in ${path}; leg sie dorthin zurück, dann geht die Aufgabe weiter`;
+      case "es":
+        return `su copia de trabajo no está en ${path}; vuelve a ponerla ahí y la tarea seguirá`;
+      case "fr":
+        return `sa copie de travail n’est pas dans ${path} ; remettez-la à cet endroit et la tâche reprendra`;
+      case "ja":
+        return `作業コピーが ${path} にありません。そこに戻すと、タスクが続きます`;
+      case "ko":
+        return `작업 사본이 ${path}에 없어요. 그곳에 되돌려 놓으면 작업이 계속돼요`;
+      case "pl":
+        return `jego kopii roboczej nie ma w ${path}; przywróć ją tam, a zadanie ruszy dalej`;
+      case "pt-BR":
+        return `a cópia de trabalho dela não está em ${path}; coloque-a de volta lá e a tarefa continua`;
+      case "ru":
+        return `её рабочей копии нет в ${path}; верните её туда, и задача продолжится`;
+      case "vi":
+        return `bản sao làm việc của nó không có ở ${path}; hãy đặt lại vào đó để tác vụ tiếp tục`;
+      case "zh-Hans":
+        return `它的工作副本不在 ${path}；请将它放回那里，任务就会继续`;
+      case "zh-Hant":
+        return `它的工作副本不在 ${path}；請將它放回那裡，任務就會繼續`;
+      case "en-XA":
+        return `[îţš ŵöŕķîñĝ çöþý îš ñöţ áţ ${path}; þûţ îţ ƀáçķ ţĥéŕé áñð ţĥé ţášķ ĝöéš öñ ~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮its working copy is not at ‬${path}‮; put it back there and the task goes on‬`;
+    }
+    return `its working copy is not at ${path}; put it back there and the task goes on`;
+  }
   function projectsCopiesNotWritable(input) {
     const path = input.path;
     switch (currentLanguage()) {
@@ -165588,6 +165757,41 @@ var PhoneCardCatalog = (function(exports) {
         return `‮working copy on ‬${computer}‮ removed - ‬${saved}‮ saved here first‬`;
     }
     return `working copy on ${computer} removed - ${saved} saved here first`;
+  }
+  function recordNoteHostCopyStays() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `أُبقيت نسخة العمل - تعذّرت إزالتها: لم يمكن نقل مجلدها، أو أنها تحتوي على نسخة git أخرى؛ عالج ذلك، ثم اختر «تجاهل» لإزالتها`;
+      case "cs":
+        return `pracovní kopie zachována – nepodařilo se ji odstranit: její složku nešlo přesunout, nebo obsahuje jinou kopii gitu; vyřešte to a pak ji zahozením odstraníte`;
+      case "de":
+        return `Arbeitskopie behalten – sie ließ sich nicht entfernen: Ihr Ordner ließ sich nicht verschieben, oder sie enthält einen anderen Git-Checkout; behebe das, dann entfernt Verwerfen sie`;
+      case "es":
+        return `copia de trabajo conservada - no se pudo quitar: su carpeta no se pudo mover o contiene otra copia de git; resuélvelo y luego descarta la tarea para eliminarla`;
+      case "fr":
+        return `copie de travail conservée – elle n’a pas pu être supprimée : son dossier n’a pas pu être déplacé, ou elle contient une autre copie git ; réglez cela, puis abandonnez la tâche pour la supprimer`;
+      case "ja":
+        return `作業コピーを残しました - 削除できませんでした。フォルダを移動できなかったか、中に別の git チェックアウトがあります。解消してから、破棄すると削除できます`;
+      case "ko":
+        return `작업 사본을 남겨 뒀어요 - 제거하지 못했어요. 폴더를 옮기지 못했거나 안에 다른 git 체크아웃이 있어요. 이를 해결한 다음 폐기하면 제거돼요`;
+      case "pl":
+        return `zachowano kopię roboczą – nie udało się jej usunąć: nie dało się przenieść jej folderu albo zawiera inną kopię git; usuń tę przeszkodę, a potem odrzuć, aby ją usunąć`;
+      case "pt-BR":
+        return `cópia de trabalho mantida - não foi possível removê-la: a pasta dela não pôde ser movida ou contém outra cópia do git; resolva isso e depois descarte a tarefa para removê-la`;
+      case "ru":
+        return `рабочая копия оставлена — её не удалось удалить: папку не получилось переместить, или в ней есть другая копия git; устраните это, затем отбросьте задачу, чтобы удалить копию`;
+      case "vi":
+        return `bản sao làm việc được giữ lại - không thể gỡ: không chuyển được thư mục của nó, hoặc nó chứa một bản checkout git khác; hãy xử lý việc đó, rồi hủy bỏ để gỡ bản sao này`;
+      case "zh-Hans":
+        return `工作副本已保留——无法移除它：它的文件夹无法移动，或其中有另一个 git 检出；请先处理，然后丢弃即可移除它`;
+      case "zh-Hant":
+        return `工作副本已保留：無法移除它，因為它的資料夾無法移動，或其中有另一個 git 簽出；請先處理，然後捨棄即可移除`;
+      case "en-XA":
+        return `[ŵöŕķîñĝ çöþý ķéþţ - îţ çöûļð ñöţ ƀé ŕéɱöṽéð: îţš ƒöļðéŕ çöûļð ñöţ ƀé ɱöṽéð, öŕ îţ ĥöļðš áñöţĥéŕ ĝîţ çĥéçķöûţ; çļéáŕ ţĥáţ, ţĥéñ ðîšçáŕð ţö ŕéɱöṽé îţ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮working copy kept - it could not be removed: its folder could not be moved, or it holds another git checkout; clear that, then discard to remove it‬`;
+    }
+    return `working copy kept - it could not be removed: its folder could not be moved, or it holds another git checkout; clear that, then discard to remove it`;
   }
   function recordNoteHostDraftReadinessHeld(input) {
     const problem = input.problem;
@@ -366115,6 +366319,7 @@ var PhoneCardCatalog = (function(exports) {
     feedComputerWorkOn,
     feedContainerFinished,
     feedContainerStopped,
+    feedCopiesNotRemoved,
     feedCrewMemoryHeld,
     feedCrewMemoryHeldAny,
     feedCrewMemoryRefused,
@@ -367349,6 +367554,7 @@ var PhoneCardCatalog = (function(exports) {
     projectsCopiesMoveFailed,
     projectsCopiesNotFullPath,
     projectsCopiesNotPlain,
+    projectsCopiesNotThere,
     projectsCopiesNotWritable,
     projectsCopiesOtherDisk,
     projectsCopiesProjectThere,
@@ -367890,6 +368096,7 @@ var PhoneCardCatalog = (function(exports) {
     recordNoteHostCopyLeftOn,
     recordNoteHostCopyRemoved,
     recordNoteHostCopyRemovedThere,
+    recordNoteHostCopyStays,
     recordNoteHostDraftReadinessHeld,
     recordNoteHostDraftStillReported,
     recordNoteHostFileCopied,
@@ -375590,6 +375797,7 @@ var PhoneCardCatalog = (function(exports) {
     "feedComputerWorkOn": ["name", "where"],
     "feedContainerFinished": [],
     "feedContainerStopped": [],
+    "feedCopiesNotRemoved": ["count", "names"],
     "feedCrewMemoryHeld": ["program"],
     "feedCrewMemoryHeldAny": [],
     "feedCrewMemoryRefused": ["program"],
@@ -376824,6 +377032,7 @@ var PhoneCardCatalog = (function(exports) {
     "projectsCopiesMoveFailed": ["path"],
     "projectsCopiesNotFullPath": [],
     "projectsCopiesNotPlain": ["name", "path"],
+    "projectsCopiesNotThere": ["path"],
     "projectsCopiesNotWritable": ["path"],
     "projectsCopiesOtherDisk": ["path"],
     "projectsCopiesProjectThere": ["name", "path"],
@@ -377365,6 +377574,7 @@ var PhoneCardCatalog = (function(exports) {
     "recordNoteHostCopyLeftOn": ["computer"],
     "recordNoteHostCopyRemoved": ["saved"],
     "recordNoteHostCopyRemovedThere": ["computer", "saved"],
+    "recordNoteHostCopyStays": [],
     "recordNoteHostDraftReadinessHeld": ["problem"],
     "recordNoteHostDraftStillReported": [],
     "recordNoteHostFileCopied": ["computer", "path", "size"],
@@ -385070,6 +385280,7 @@ var PhoneCardCatalog = (function(exports) {
     feedComputerWorkOn,
     feedContainerFinished,
     feedContainerStopped,
+    feedCopiesNotRemoved,
     feedCrewMemoryHeld,
     feedCrewMemoryHeldAny,
     feedCrewMemoryRefused,
@@ -386304,6 +386515,7 @@ var PhoneCardCatalog = (function(exports) {
     projectsCopiesMoveFailed,
     projectsCopiesNotFullPath,
     projectsCopiesNotPlain,
+    projectsCopiesNotThere,
     projectsCopiesNotWritable,
     projectsCopiesOtherDisk,
     projectsCopiesProjectThere,
@@ -386845,6 +387057,7 @@ var PhoneCardCatalog = (function(exports) {
     recordNoteHostCopyLeftOn,
     recordNoteHostCopyRemoved,
     recordNoteHostCopyRemovedThere,
+    recordNoteHostCopyStays,
     recordNoteHostDraftReadinessHeld,
     recordNoteHostDraftStillReported,
     recordNoteHostFileCopied,

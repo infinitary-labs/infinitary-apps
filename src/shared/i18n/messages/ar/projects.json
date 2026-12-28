@@ -18,6 +18,7 @@
   "projectsCopiesMoveFailed": "تعذّر نقل نسخة العمل إلى {path}، ولم يتغير شيء هناك. ابدأ المهمة مجددًا.",
   "projectsCopiesNotFullPath": "اختر مجلدًا بمساره الكامل.",
   "projectsCopiesNotPlain": "ستوضع نسخ العمل الخاصة بـ {name} في {path}، وهو ملف أو رابط. اختر مجلدًا آخر.",
+  "projectsCopiesNotThere": "نسخة عملها ليست في {path}؛ أعدها إلى هناك لتتابع المهمة",
   "projectsCopiesNotWritable": "لا يستطيع Infinitary إضافة أي شيء إلى {path}. اختر مجلدًا يمكنه الكتابة فيه.",
   "projectsCopiesOtherDisk": "‏{path} على قرص آخر. اختر مجلدًا على القرص الذي توجد عليه بيانات Infinitary.",
   "projectsCopiesProjectThere": "ستوضع نسخ العمل الخاصة بـ {name} في {path}، وهو مشروع قائم بالفعل. اختر مجلدًا آخر.",

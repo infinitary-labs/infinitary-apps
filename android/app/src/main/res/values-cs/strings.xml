@@ -3225,6 +3225,12 @@
     <string name="feedComputerWorkOn">Počítač %1$s může znovu přijímat práci.%2$s</string>
     <string name="feedContainerFinished">Hotovo: vše pod tím je dokončené</string>
     <string name="feedContainerStopped">Zastaveno: nic pod tím nepokračovalo</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="one">%1$s pracovní kopii se nepodařilo odstranit; příští spuštění to zkusí znovu: %2$s.</item>
+        <item quantity="few">%1$s pracovní kopie se nepodařilo odstranit; příští spuštění to zkusí znovu: %2$s.</item>
+        <item quantity="many">%1$s pracovní kopie se nepodařilo odstranit; příští spuštění to zkusí znovu: %2$s.</item>
+        <item quantity="other">%1$s pracovních kopií se nepodařilo odstranit; příští spuštění to zkusí znovu: %2$s.</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">Zpomalen program %1$s: dosažen limit paměti</string>
     <string name="feedCrewMemoryHeldAny">Zpomaleny programy tohoto úkolu: dosažen limit paměti</string>
     <string name="feedCrewMemoryRefused">Program %1$s nedostal další paměť: dosažen limit paměti</string>
@@ -6061,6 +6067,7 @@
     <string name="projectsCopiesMoveFailed">Pracovní kopii se nepodařilo přesunout do %1$s a nic se tam nezměnilo. Spusťte úkol znovu.</string>
     <string name="projectsCopiesNotFullPath">Zadejte složku její úplnou cestou.</string>
     <string name="projectsCopiesNotPlain">Pracovní kopie projektu %1$s by se ukládaly do %2$s, což je soubor nebo odkaz. Vyberte jinou složku.</string>
+    <string name="projectsCopiesNotThere">jeho pracovní kopie není v %1$s; vraťte ji tam a úkol bude pokračovat</string>
     <string name="projectsCopiesNotWritable">Infinitary nemůže do %1$s nic přidat. Vyberte složku, do které může zapisovat.</string>
     <string name="projectsCopiesOtherDisk">%1$s je na jiném disku. Vyberte složku na disku, kde má data Infinitary.</string>
     <string name="projectsCopiesProjectThere">Pracovní kopie projektu %1$s by se ukládaly do %2$s, což už je projekt. Vyberte jinou složku.</string>
@@ -6762,6 +6769,7 @@
     <string name="recordNoteHostCopyLeftOn">pracovní kopie ponechána na počítači %1$s – byla odstraněna, když byl mimo dosah, takže nesloučená práce tam zůstává</string>
     <string name="recordNoteHostCopyRemoved">pracovní kopie odstraněna – nejdřív uloženo: %1$s</string>
     <string name="recordNoteHostCopyRemovedThere">pracovní kopie na počítači %1$s odstraněna – nejdřív uloženo sem: %2$s</string>
+    <string name="recordNoteHostCopyStays">pracovní kopie zachována – nepodařilo se ji odstranit: její složku nešlo přesunout, nebo obsahuje jinou kopii gitu; vyřešte to a pak ji zahozením odstraníte</string>
     <string name="recordNoteHostDraftReadinessHeld">Označení konceptu jako připraveného je zadrženo: %1$s</string>
     <string name="recordNoteHostDraftStillReported">Hostitel stále hlásí koncept; dřívější žádost o označení jako připravený se neuplatnila.</string>
     <string name="recordNoteHostFileCopied">soubor %2$s zkopírován z počítače %1$s do jeho složky pro předání (%3$s)</string>

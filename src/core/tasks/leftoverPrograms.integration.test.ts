@@ -6,6 +6,7 @@ import {
   readdirSync,
   readFileSync,
   realpathSync,
+  renameSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -19,10 +20,11 @@ import { PlacedTasks } from "../helper/placedTasks";
 import { readProcesses } from "../placed/processResources";
 import { processRoots } from "../placed/processRoots";
 import type { TaskRecord } from "../storage/taskRecords";
+import type { WorkspaceService } from "../workspace/workspaceService";
 import { KeptRunning, runKeptJobHere } from "./keptRunning";
 import { KEPT_INDEX_DIR, KEPT_LEFTOVERS_FILE, keepLeftovers } from "./leftBehind";
 import { LeftoverPrograms, leftBehindHere, placedLeftovers } from "./leftoverPrograms";
-import { legacyStateOf } from "./seedTask";
+import { legacyStateOf, seedTask } from "./seedTask";
 import { readStops, taskStopsCommand } from "./taskStops";
 import { TEMP_DIR_NAME } from "./taskTemp";
 
@@ -255,6 +257,50 @@ describe("a closed task's leftover programs", () => {
       expect(await running(owned)).toBe(true);
     } finally {
       world.end();
+    }
+  });
+
+  // Issue #3132: a folder in the place of a task's copy is another tool's, and so are its programs.
+  it("leaves a program in a folder that stands in the copy's place, and ends one in the copy itself", async () => {
+    const h = setup(fakeCrewmate(), { realWorkspace: true });
+    const { crewmatesDir } = h.paths;
+    await h.copyPlaces.choose(realpathSync(scratchDir("infinitary-leftover-chosen-")));
+    const workspace = h.realWorkspace as WorkspaceService;
+    const { cwd, branch, repoDir } = await workspace.createTaskWorktree("t1");
+    seedTask(h.tasks, {
+      id: "t1",
+      title: "Tidy the meter test",
+      status: "cancelled",
+      worktreeDir: cwd,
+      branch,
+      repoDir,
+    });
+    const elsewhere = scratchDir("infinitary-leftover-elsewhere-");
+    const sweep = () =>
+      new LeftoverPrograms({
+        crewmatesDir,
+        tasks: h.tasks,
+        lostCopy: (copy) => workspace.lostCopy(copy),
+        graceMs: 2000,
+      }).begin("t1");
+    const pids: number[] = [];
+    try {
+      renameSync(cwd, join(elsewhere, "aside"));
+      mkdirSync(cwd);
+      const theirs = await detached("exec sleep 307", cwd, join(elsewhere, "theirs.pid"));
+      pids.push(theirs);
+      await sweep();
+      expect(await running(theirs)).toBe(true);
+
+      renameSync(cwd, join(elsewhere, "theirs"));
+      renameSync(join(elsewhere, "aside"), cwd);
+      const own = await detached("exec sleep 308", cwd, join(elsewhere, "own.pid"));
+      pids.push(own);
+      await sweep();
+      await vi.waitFor(async () => expect(await running(own)).toBe(false), WAIT);
+      expect(await running(theirs)).toBe(true);
+    } finally {
+      killAll(pids);
     }
   });
 

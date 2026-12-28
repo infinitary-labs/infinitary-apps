@@ -2722,6 +2722,7 @@ public enum PhoneMessages {
     public static func `feedComputerWorkOn`(`name`: String, `where`: String) -> String { PhoneWords.format("feedComputerWorkOn", [`name`, `where`]) }
     public static func `feedContainerFinished`() -> String { PhoneWords.format("feedContainerFinished", []) }
     public static func `feedContainerStopped`() -> String { PhoneWords.format("feedContainerStopped", []) }
+    public static func `feedCopiesNotRemoved`(`count`: Int, `names`: String) -> String { PhoneWords.format("feedCopiesNotRemoved", [`count`, `names`]) }
     public static func `feedCrewMemoryHeld`(`program`: String) -> String { PhoneWords.format("feedCrewMemoryHeld", [`program`]) }
     public static func `feedCrewMemoryHeldAny`() -> String { PhoneWords.format("feedCrewMemoryHeldAny", []) }
     public static func `feedCrewMemoryRefused`(`program`: String) -> String { PhoneWords.format("feedCrewMemoryRefused", [`program`]) }
@@ -5168,6 +5169,7 @@ public enum PhoneMessages {
     public static func `projectsCopiesMoveFailed`(`path`: String) -> String { PhoneWords.format("projectsCopiesMoveFailed", [`path`]) }
     public static func `projectsCopiesNotFullPath`() -> String { PhoneWords.format("projectsCopiesNotFullPath", []) }
     public static func `projectsCopiesNotPlain`(`name`: String, `path`: String) -> String { PhoneWords.format("projectsCopiesNotPlain", [`name`, `path`]) }
+    public static func `projectsCopiesNotThere`(`path`: String) -> String { PhoneWords.format("projectsCopiesNotThere", [`path`]) }
     public static func `projectsCopiesNotWritable`(`path`: String) -> String { PhoneWords.format("projectsCopiesNotWritable", [`path`]) }
     public static func `projectsCopiesOtherDisk`(`path`: String) -> String { PhoneWords.format("projectsCopiesOtherDisk", [`path`]) }
     public static func `projectsCopiesProjectThere`(`name`: String, `path`: String) -> String { PhoneWords.format("projectsCopiesProjectThere", [`name`, `path`]) }
@@ -5709,6 +5711,7 @@ public enum PhoneMessages {
     public static func `recordNoteHostCopyLeftOn`(`computer`: String) -> String { PhoneWords.format("recordNoteHostCopyLeftOn", [`computer`]) }
     public static func `recordNoteHostCopyRemoved`(`saved`: String) -> String { PhoneWords.format("recordNoteHostCopyRemoved", [`saved`]) }
     public static func `recordNoteHostCopyRemovedThere`(`computer`: String, `saved`: String) -> String { PhoneWords.format("recordNoteHostCopyRemovedThere", [`computer`, `saved`]) }
+    public static func `recordNoteHostCopyStays`() -> String { PhoneWords.format("recordNoteHostCopyStays", []) }
     public static func `recordNoteHostDraftReadinessHeld`(`problem`: String) -> String { PhoneWords.format("recordNoteHostDraftReadinessHeld", [`problem`]) }
     public static func `recordNoteHostDraftStillReported`() -> String { PhoneWords.format("recordNoteHostDraftStillReported", []) }
     public static func `recordNoteHostFileCopied`(`computer`: String, `path`: String, `size`: String) -> String { PhoneWords.format("recordNoteHostFileCopied", [`computer`, `path`, `size`]) }
@@ -13598,6 +13601,7 @@ extension PhoneWords {
         "feedComputerWorkOn": ["name", "where"],
         "feedContainerFinished": [],
         "feedContainerStopped": [],
+        "feedCopiesNotRemoved": ["count", "names"],
         "feedCrewMemoryHeld": ["program"],
         "feedCrewMemoryHeldAny": [],
         "feedCrewMemoryRefused": ["program"],
@@ -16044,6 +16048,7 @@ extension PhoneWords {
         "projectsCopiesMoveFailed": ["path"],
         "projectsCopiesNotFullPath": [],
         "projectsCopiesNotPlain": ["name", "path"],
+        "projectsCopiesNotThere": ["path"],
         "projectsCopiesNotWritable": ["path"],
         "projectsCopiesOtherDisk": ["path"],
         "projectsCopiesProjectThere": ["name", "path"],
@@ -16585,6 +16590,7 @@ extension PhoneWords {
         "recordNoteHostCopyLeftOn": ["computer"],
         "recordNoteHostCopyRemoved": ["saved"],
         "recordNoteHostCopyRemovedThere": ["computer", "saved"],
+        "recordNoteHostCopyStays": [],
         "recordNoteHostDraftReadinessHeld": ["problem"],
         "recordNoteHostDraftStillReported": [],
         "recordNoteHostFileCopied": ["computer", "path", "size"],
@@ -21856,6 +21862,7 @@ extension PhoneWords {
         "feedBatchFormedMany": "count",
         "feedBatchMergedMany": "count",
         "feedComputerCopiesKept": "count",
+        "feedCopiesNotRemoved": "count",
         "feedRepairsCapped": "rounds",
         "feedServerRestarted": "minutes",
         "feedServerWoken": "minutes",

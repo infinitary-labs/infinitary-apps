@@ -16,6 +16,7 @@
   "projectsCopiesMoveFailed": "Pracovní kopii se nepodařilo přesunout do {path} a nic se tam nezměnilo. Spusťte úkol znovu.",
   "projectsCopiesNotFullPath": "Zadejte složku její úplnou cestou.",
   "projectsCopiesNotPlain": "Pracovní kopie projektu {name} by se ukládaly do {path}, což je soubor nebo odkaz. Vyberte jinou složku.",
+  "projectsCopiesNotThere": "jeho pracovní kopie není v {path}; vraťte ji tam a úkol bude pokračovat",
   "projectsCopiesNotWritable": "Infinitary nemůže do {path} nic přidat. Vyberte složku, do které může zapisovat.",
   "projectsCopiesOtherDisk": "{path} je na jiném disku. Vyberte složku na disku, kde má data Infinitary.",
   "projectsCopiesProjectThere": "Pracovní kopie projektu {name} by se ukládaly do {path}, což už je projekt. Vyberte jinou složku.",

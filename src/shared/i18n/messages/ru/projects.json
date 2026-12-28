@@ -16,6 +16,7 @@
   "projectsCopiesMoveFailed": "Не удалось переместить рабочую копию в {path}, там ничего не изменилось. Запустите задачу снова.",
   "projectsCopiesNotFullPath": "Укажите папку полным путём.",
   "projectsCopiesNotPlain": "Рабочие копии проекта {name} попали бы в {path}, а это файл или ссылка. Выберите другую папку.",
+  "projectsCopiesNotThere": "её рабочей копии нет в {path}; верните её туда, и задача продолжится",
   "projectsCopiesNotWritable": "Infinitary не может ничего добавить в {path}. Выберите папку, в которую можно записывать.",
   "projectsCopiesOtherDisk": "{path} находится на другом диске. Выберите папку на диске, где хранятся данные Infinitary.",
   "projectsCopiesProjectThere": "Рабочие копии проекта {name} попали бы в {path}, а это уже проект. Выберите другую папку.",

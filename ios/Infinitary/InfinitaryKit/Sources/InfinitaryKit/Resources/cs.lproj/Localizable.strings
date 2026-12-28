@@ -4984,6 +4984,7 @@
 "projectsCopiesMoveFailed" = "Pracovní kopii se nepodařilo přesunout do %1$@ a nic se tam nezměnilo. Spusťte úkol znovu.";
 "projectsCopiesNotFullPath" = "Zadejte složku její úplnou cestou.";
 "projectsCopiesNotPlain" = "Pracovní kopie projektu %1$@ by se ukládaly do %2$@, což je soubor nebo odkaz. Vyberte jinou složku.";
+"projectsCopiesNotThere" = "jeho pracovní kopie není v %1$@; vraťte ji tam a úkol bude pokračovat";
 "projectsCopiesNotWritable" = "Infinitary nemůže do %1$@ nic přidat. Vyberte složku, do které může zapisovat.";
 "projectsCopiesOtherDisk" = "%1$@ je na jiném disku. Vyberte složku na disku, kde má data Infinitary.";
 "projectsCopiesProjectThere" = "Pracovní kopie projektu %1$@ by se ukládaly do %2$@, což už je projekt. Vyberte jinou složku.";
@@ -5493,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "pracovní kopie ponechána na počítači %1$@ – byla odstraněna, když byl mimo dosah, takže nesloučená práce tam zůstává";
 "recordNoteHostCopyRemoved" = "pracovní kopie odstraněna – nejdřív uloženo: %1$@";
 "recordNoteHostCopyRemovedThere" = "pracovní kopie na počítači %1$@ odstraněna – nejdřív uloženo sem: %2$@";
+"recordNoteHostCopyStays" = "pracovní kopie zachována – nepodařilo se ji odstranit: její složku nešlo přesunout, nebo obsahuje jinou kopii gitu; vyřešte to a pak ji zahozením odstraníte";
 "recordNoteHostDraftReadinessHeld" = "Označení konceptu jako připraveného je zadrženo: %1$@";
 "recordNoteHostDraftStillReported" = "Hostitel stále hlásí koncept; dřívější žádost o označení jako připravený se neuplatnila.";
 "recordNoteHostFileCopied" = "soubor %2$@ zkopírován z počítače %1$@ do jeho složky pro předání (%3$@)";

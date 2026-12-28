@@ -823,6 +823,7 @@ async function buildServices(
     workDevices,
     devices,
     homeName,
+    workspace,
     runs: () => loadLine.snapshot().runs,
   });
   // Where the captain's input comes from, for a crewmate's card that needs

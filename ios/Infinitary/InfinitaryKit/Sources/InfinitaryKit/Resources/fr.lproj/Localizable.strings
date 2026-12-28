@@ -4984,6 +4984,7 @@
 "projectsCopiesMoveFailed" = "La copie de travail n’a pas pu être déplacée vers %1$@, et rien n’y a changé. Relancez la tâche.";
 "projectsCopiesNotFullPath" = "Choisissez un dossier par son chemin complet.";
 "projectsCopiesNotPlain" = "Les copies de travail de %1$@ iraient dans %2$@, qui est un fichier ou un lien. Choisissez un autre dossier.";
+"projectsCopiesNotThere" = "sa copie de travail n’est pas dans %1$@ ; remettez-la à cet endroit et la tâche reprendra";
 "projectsCopiesNotWritable" = "Infinitary ne peut rien ajouter dans %1$@. Choisissez un dossier où il peut écrire.";
 "projectsCopiesOtherDisk" = "%1$@ est sur un autre disque. Choisissez un dossier sur le disque où se trouvent les données d’Infinitary.";
 "projectsCopiesProjectThere" = "Les copies de travail de %1$@ iraient dans %2$@, qui est déjà un projet. Choisissez un autre dossier.";
@@ -5493,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "copie de travail laissée sur %1$@ – l’ordinateur a été retiré alors qu’il était hors de portée, tout travail non fusionné y reste donc";
 "recordNoteHostCopyRemoved" = "copie de travail supprimée, après enregistrement de %1$@";
 "recordNoteHostCopyRemovedThere" = "copie de travail supprimée sur %1$@, après enregistrement ici de %2$@";
+"recordNoteHostCopyStays" = "copie de travail conservée – elle n’a pas pu être supprimée : son dossier n’a pas pu être déplacé, ou elle contient une autre copie git ; réglez cela, puis abandonnez la tâche pour la supprimer";
 "recordNoteHostDraftReadinessHeld" = "Le passage du brouillon en prêt pour la revue est retenu : %1$@";
 "recordNoteHostDraftStillReported" = "L’hébergeur signale toujours un brouillon ; la demande précédente de passage en prêt pour la revue n’a pas pris effet.";
 "recordNoteHostFileCopied" = "a copié %2$@ depuis %1$@ dans son dossier de transmission (%3$@)";

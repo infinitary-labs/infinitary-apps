@@ -4984,6 +4984,7 @@
 "projectsCopiesMoveFailed" = "無法將工作副本移動到 %1$@，那裡沒有任何變更。請重新開始任務。";
 "projectsCopiesNotFullPath" = "請用完整路徑選擇資料夾。";
 "projectsCopiesNotPlain" = "%1$@ 的工作副本會存放在 %2$@，而它是檔案或連結。請選擇其他資料夾。";
+"projectsCopiesNotThere" = "它的工作副本不在 %1$@；請將它放回那裡，任務就會繼續";
 "projectsCopiesNotWritable" = "Infinitary 無法在 %1$@ 加入任何內容。請選擇它可以寫入的資料夾。";
 "projectsCopiesOtherDisk" = "%1$@ 在另一個磁碟上。請選擇 Infinitary 資料所在磁碟上的資料夾。";
 "projectsCopiesProjectThere" = "%1$@ 的工作副本會存放在 %2$@，而那裡已經是一個專案。請選擇其他資料夾。";
@@ -5493,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "工作副本留在 %1$@ 上：它是在連絡不上時被移除的，所以尚未合併的工作仍留在那裡";
 "recordNoteHostCopyRemoved" = "工作副本已移除：先儲存了%1$@";
 "recordNoteHostCopyRemovedThere" = "%1$@ 上的工作副本已移除：先在本機儲存了%2$@";
+"recordNoteHostCopyStays" = "工作副本已保留：無法移除它，因為它的資料夾無法移動，或其中有另一個 git 簽出；請先處理，然後捨棄即可移除";
 "recordNoteHostDraftReadinessHeld" = "草稿轉為可審查已暫緩：%1$@";
 "recordNoteHostDraftStillReported" = "專案的主機仍回報它是草稿；先前轉為可審查的請求沒有生效。";
 "recordNoteHostFileCopied" = "已把 %2$@ 從 %1$@ 複製到它的交接資料夾（%3$@）";

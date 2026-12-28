@@ -2023,6 +2023,26 @@
       <string>%2$@: %1$ld uzavřených úkolů si ponechává pracovní kopie, protože jejich práci nebylo možné nejdřív uložit: %3$@.</string>
     </dict>
   </dict>
+  <key>feedCopiesNotRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld pracovní kopii se nepodařilo odstranit; příští spuštění to zkusí znovu: %2$@.</string>
+      <key>few</key>
+      <string>%1$ld pracovní kopie se nepodařilo odstranit; příští spuštění to zkusí znovu: %2$@.</string>
+      <key>many</key>
+      <string>%1$ld pracovní kopie se nepodařilo odstranit; příští spuštění to zkusí znovu: %2$@.</string>
+      <key>other</key>
+      <string>%1$ld pracovních kopií se nepodařilo odstranit; příští spuštění to zkusí znovu: %2$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

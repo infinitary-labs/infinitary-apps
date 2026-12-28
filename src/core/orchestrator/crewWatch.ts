@@ -24,7 +24,7 @@ import {
 import type { TaskRecord } from "../storage/taskRecords";
 import { carryOnWords } from "../tasks/recordActivity";
 import { TaskService } from "../tasks/taskService";
-import type { TaskWorkspace } from "../workspace/workspaceService";
+import type { TaskWorkspace, WorktreeRetirement } from "../workspace/workspaceService";
 import { recordLocalTip, recordUnpushed } from "./checkedOutHead";
 import { CheckWatcher } from "./checkWatch";
 import type { CrewCore } from "./crewCore";
@@ -252,31 +252,31 @@ export class CrewWatch {
    * Boot-time fleet reconciliation (WI-7). Closed rows still holding a
    * worktree retire it, and so does every directory under the worktrees
    * area that no record explains - the same rule as a close: the work is
-   * saved on a hidden kept ref first, and only a failed save keeps a tree.
+   * saved on a hidden kept ref first, and only a failed save, or a tree that
+   * could not be removed, keeps it.
    * Every task branch (marked as a task's, or `fm/task-*`) that no live row explains - no record at all,
    * or a row that is closed without a worktree, or open and not yet
    * started - is deleted too, its work saved on the kept ref first
    * (`leftoverBranches.ts`); only one that could not be deleted is named.
    */
   async reconcileFleetHygiene(): Promise<void> {
-    const kept: TaskRecord[] = [];
+    const kept: string[] = [];
+    const blocked: string[] = [];
     for (const record of this.core.options.tasks.withPresentWorkspace()) {
       if (record.kind !== "work" || !record.worktreeDir || record.workspaceState !== "present") {
         continue;
       }
       if (record.status !== "done" && record.status !== "dropped") continue;
-      if (
-        (await this.core.settling.closing.retireWorkspace(record.id, { noteKept: false })) ===
-        "kept"
-      )
-        kept.push(record);
+      const end = await this.core.settling.closing.retireWorkspace(record.id, { noteKept: false });
+      if (end === "kept") kept.push(`"${record.title}"`);
+      else if (end === "blocked") blocked.push(`"${record.title}"`);
     }
-    const orphansKept = await this.retireOrphanWorktrees();
+    const orphansKept = await this.retireOrphanWorktrees(blocked);
     const branchesKept = await retireLeftoverBranches(this.core);
     const parts: string[] = [];
     if (kept.length > 0) {
       parts.push(
-        `${kept.length} closed ${kept.length === 1 ? "task keeps its working copy because its work could not be saved first" : "tasks keep their working copies because their work could not be saved first"}: ${listSome(kept.map((record) => `"${record.title}"`))}`,
+        `${kept.length} closed ${kept.length === 1 ? "task keeps its working copy because its work could not be saved first" : "tasks keep their working copies because their work could not be saved first"}: ${listSome(kept)}`,
       );
     }
     if (orphansKept.length > 0) {
@@ -292,6 +292,17 @@ export class CrewWatch {
     if (parts.length > 0) {
       this.core.options.broadcastEvent({ type: "firstmate_note", text: `${parts.join("; ")}.` });
     }
+    if (blocked.length > 0) {
+      const fact = said("feedCopiesNotRemoved", {
+        count: blocked.length,
+        names: blocked.join(", "),
+      });
+      this.core.options.broadcastEvent({
+        type: "firstmate_note",
+        text: englishOf(fact),
+        said: fact,
+      });
+    }
   }
 
   /**
@@ -300,9 +311,10 @@ export class CrewWatch {
    * between creating a tree and recording it - retires like a closed
    * task's: work saved on the kept ref named for the directory, then
    * removed. A tree a live or dispatching row might own is never touched,
-   * and neither is one whose work cannot be saved. Answers the names kept.
+   * and neither is one whose work cannot be saved. Answers the names kept,
+   * and adds to `blocked` those that could not be removed.
    */
-  private async retireOrphanWorktrees(): Promise<string[]> {
+  private async retireOrphanWorktrees(blocked: string[]): Promise<string[]> {
     const explained = (
       name: string,
       dir = resolvePath(this.core.options.paths.worktreesDir, name),
@@ -321,13 +333,13 @@ export class CrewWatch {
     };
     const kept: string[] = [];
     const retire = async (name: string, workspace: TaskWorkspace): Promise<void> => {
-      const retired = await this.core.options.workspace
-        .retireTaskWorktree(workspace)
-        .catch((caught): { outcome: "kept"; reason: string } => ({
+      const retired = await this.core.options.workspace.retireTaskWorktree(workspace).catch(
+        (caught): WorktreeRetirement => ({
           outcome: "kept",
           reason: caught instanceof Error ? caught.message : String(caught),
-        }));
-      if (retired.outcome === "kept") kept.push(name);
+        }),
+      );
+      if (retired.outcome === "kept") (retired.blocked ? blocked : kept).push(name);
       else if (retired.kept) {
         console.info(`[workspace] removed ${name}; its work is saved at ${retired.kept.ref}`);
       }

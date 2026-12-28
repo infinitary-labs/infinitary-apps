@@ -1,4 +1,5 @@
 import type { AppPaths } from "../paths";
+import type { WorkspaceService } from "../workspace/workspaceService";
 import type { KeptJobs } from "./keptJobs";
 import { type KeptRunning, keptJobId, keptRunningAt } from "./keptRunning";
 import type { LeftBehindHere } from "./leftBehind";
@@ -12,6 +13,7 @@ export function startHomeLeftovers({
   workDevices,
   devices,
   homeName,
+  workspace,
   runs,
 }: {
   paths: Pick<AppPaths, "crewmatesDir">;
@@ -20,6 +22,7 @@ export function startHomeLeftovers({
   workDevices: Parameters<typeof keptRunningAt>[1];
   devices: Parameters<typeof keptRunningAt>[2];
   homeName: () => string;
+  workspace: Pick<WorkspaceService, "lostCopy">;
   /** This computer's heavy-run line now. */
   runs: Parameters<LeftoverPrograms["leftBehind"]>[0];
 }): { keptRunning: KeptRunning; leftoverPrograms: LeftoverPrograms; leftBehind: LeftBehindHere } {
@@ -29,8 +32,12 @@ export function startHomeLeftovers({
   // its working copy and temporary folder go (docs/leftover-programs.md);
   // a job it left running on a computer it moved off is removed there when
   // its close removes keeps.
-  const leftoverPrograms = leftoverProgramsAt(paths.crewmatesDir, keptJobs, tasks, (job, say) =>
-    keptRunning.remove(keptJobId(job), { say }),
+  const leftoverPrograms = leftoverProgramsAt(
+    paths.crewmatesDir,
+    keptJobs,
+    tasks,
+    (job, say) => keptRunning.remove(keptJobId(job), { say }),
+    (copy) => workspace.lostCopy(copy),
   );
   // Jobs a closed task left running on a computer it moved off, which a
   // quit kept its close from deciding, are decided once now.

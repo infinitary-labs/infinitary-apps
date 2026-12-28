@@ -2922,6 +2922,9 @@
     <string name="feedComputerWorkOn">%1$s 可以重新接工作了。%2$s</string>
     <string name="feedContainerFinished">完成：其下的所有任务都已结束</string>
     <string name="feedContainerStopped">已停止：其下没有任何任务继续</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="other">%1$s 个工作副本无法移除，下次启动时会重试：%2$s。</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">已减慢 %1$s：达到内存上限</string>
     <string name="feedCrewMemoryHeldAny">已减慢此任务的程序：达到内存上限</string>
     <string name="feedCrewMemoryRefused">已拒绝为 %1$s 分配更多内存：达到内存上限</string>
@@ -5524,6 +5527,7 @@
     <string name="projectsCopiesMoveFailed">无法将工作副本移动到 %1$s，那里没有任何更改。请重新开始任务。</string>
     <string name="projectsCopiesNotFullPath">请用完整路径选择文件夹。</string>
     <string name="projectsCopiesNotPlain">%1$s 的工作副本将存放在 %2$s，而它是文件或链接。请选择其他文件夹。</string>
+    <string name="projectsCopiesNotThere">它的工作副本不在 %1$s；请将它放回那里，任务就会继续</string>
     <string name="projectsCopiesNotWritable">Infinitary 无法向 %1$s 添加任何内容。请选择它可以写入的文件夹。</string>
     <string name="projectsCopiesOtherDisk">%1$s 在另一个磁盘上。请选择 Infinitary 数据所在磁盘上的文件夹。</string>
     <string name="projectsCopiesProjectThere">%1$s 的工作副本将存放在 %2$s，而那里已经是一个项目。请选择其他文件夹。</string>
@@ -6129,6 +6133,7 @@
     <string name="recordNoteHostCopyLeftOn">工作副本留在 %1$s 上——它是在无法联系时移除的，所以任何未合并的工作都留在那里</string>
     <string name="recordNoteHostCopyRemoved">工作副本已移除——已先保存%1$s</string>
     <string name="recordNoteHostCopyRemovedThere">%1$s 上的工作副本已移除——已先在这里保存%2$s</string>
+    <string name="recordNoteHostCopyStays">工作副本已保留——无法移除它：它的文件夹无法移动，或其中有另一个 git 检出；请先处理，然后丢弃即可移除它</string>
     <string name="recordNoteHostDraftReadinessHeld">把草稿标记为可供审查的操作已暂缓：%1$s</string>
     <string name="recordNoteHostDraftStillReported">托管平台仍显示它是草稿；之前把它标记为可供审查的请求没有生效。</string>
     <string name="recordNoteHostFileCopied">已将 %1$s 上的 %2$s 复制到它的交接文件夹（%3$s）</string>

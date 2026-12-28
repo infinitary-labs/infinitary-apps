@@ -49,6 +49,7 @@ import { INBOX_ATTEMPT_MAX, type InboxRow } from "../storage/inboxStore";
 import type { TaskRecord } from "../storage/taskRecords";
 import { TaskService } from "../tasks/taskService";
 import { provisionTaskTemp } from "../tasks/taskTemp";
+import { CopyNotThere, refuseLostCopy, sayCopyNotThere } from "./copyWait";
 import { openInWords } from "./crewAppCommands";
 import type { CrewCore } from "./crewCore";
 import { waitsForItsOpen } from "./crewFacts";
@@ -78,6 +79,7 @@ import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { foldStandingWords, restartStanding, rowsWithStanding } from "./restartStanding";
 import { restBuilder } from "./restingBuilder";
 import { noteSkippedProjectFiles } from "./skippedProjectFiles";
+import { workspaceOf } from "./taskClose";
 import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
 import { accountLeftOut, boundLeftOutWait, openUnderApproval, sayLeftOutOnce } from "./useOnHold";
@@ -134,6 +136,8 @@ export class CrewSessions {
   private readonly carries = new WeakMap<ModelSession, () => void>();
   /** Tasks let go for Use on (`releaseLeftOut`): the wait is said once, if their reopen finds none. */
   readonly leftOutUnsaid = new Set<string>();
+  /** Tasks told their working copy is not there (`sayCopyNotThere`), each until its conversation opens. */
+  readonly copyNotThere = new Set<string>();
 
   private readonly handover: CrewHandover;
   private readonly stops: CrewStops;
@@ -1003,8 +1007,12 @@ export class CrewSessions {
             changed: false,
           });
     const attachment: ResumeAccount = selecting instanceof Promise ? await selecting : selecting;
+    const inCopy = refuseLostCopy(this.core, workspaceOf(record));
+    const lost = inCopy && (await inCopy.then(() => undefined).catch((caught: unknown) => caught));
     if (superseded())
       throw new Error("This task's crewmate was let go while its conversation opened.");
+    if (lost instanceof CopyNotThere) sayCopyNotThere(this.core, record.id, lost);
+    if (lost) throw lost;
     // Use on: a reopen it left with no allowed account waits as a start would (`bindHere` there).
     const leftOut =
       attachment.leftOut || accountLeftOut(this.core, record.id, attachment.accountId);
@@ -1214,6 +1222,7 @@ export class CrewSessions {
     }
     task.session = session;
     this.leftOutUnsaid.delete(record.id);
+    this.copyNotThere.delete(record.id);
     this.core.moves.forgetUseOnWait(record.id);
     // A reopened conversation, not a renewed one, has had turns, and still
     // owes the fold the record says no input told it.

@@ -1417,6 +1417,20 @@
       <string>%2$@: %1$ld tác vụ đã đóng giữ lại bản sao làm việc vì công việc của chúng chưa lưu được trước: %3$@.</string>
     </dict>
   </dict>
+  <key>feedCopiesNotRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>Không thể gỡ %1$ld bản sao làm việc; lần khởi động tiếp theo sẽ thử lại: %2$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

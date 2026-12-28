@@ -1417,6 +1417,20 @@
       <string>%2$@: 닫힌 작업 %1$ld개는 작업을 먼저 저장할 수 없어서 작업 사본을 그대로 두고 있어요: %3$@.</string>
     </dict>
   </dict>
+  <key>feedCopiesNotRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>작업 사본 %1$ld개를 제거하지 못했어요. 다음에 시작할 때 다시 시도해요: %2$@</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

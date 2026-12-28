@@ -13,6 +13,7 @@
   "projectsCopiesMoveFailed": "Không thể chuyển bản sao làm việc đến {path}, và không có gì ở đó thay đổi. Hãy bắt đầu lại tác vụ.",
   "projectsCopiesNotFullPath": "Hãy chọn thư mục bằng đường dẫn đầy đủ.",
   "projectsCopiesNotPlain": "Các bản sao làm việc của {name} sẽ nằm trong {path}, vốn là một tệp hoặc liên kết. Hãy chọn thư mục khác.",
+  "projectsCopiesNotThere": "bản sao làm việc của nó không có ở {path}; hãy đặt lại vào đó để tác vụ tiếp tục",
   "projectsCopiesNotWritable": "Infinitary không thể thêm gì vào {path}. Hãy chọn một thư mục mà ứng dụng ghi được.",
   "projectsCopiesOtherDisk": "{path} nằm trên ổ đĩa khác. Hãy chọn một thư mục trên ổ đĩa chứa dữ liệu của Infinitary.",
   "projectsCopiesProjectThere": "Các bản sao làm việc của {name} sẽ nằm trong {path}, nơi đã là một dự án. Hãy chọn thư mục khác.",

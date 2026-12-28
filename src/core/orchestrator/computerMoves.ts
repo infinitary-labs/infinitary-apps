@@ -64,6 +64,7 @@ import { ModelWaitError } from "./moveErrors";
 import { tellAwayCopies, tellHandedOver, tellLeftComputer } from "./moveTellings";
 import { SourceConfirmations } from "./sourceConfirmations";
 import { whoAsked } from "./switchLines";
+import { workspaceOf } from "./taskClose";
 import type { TaskMovesHost } from "./taskMoves";
 
 /** A move step that threw past its own handling; the next tick tries it again. */
@@ -749,6 +750,9 @@ export class ComputerMoves {
             );
           out = { head: home.head, branch: home.branch, repoDir: home.repoDir };
         } else if (move.from === RUNS_ON_THIS_MAC) {
+          const copy = workspaceOf(record);
+          if (await this.options.workspace.lostCopy(copy))
+            throw new SaidError(saidPart("projectsCopiesNotThere", { path: copy.cwd }));
           const { manifest } = await packWork(
             record.worktreeDir || "",
             record.branch || "",

@@ -81,6 +81,8 @@ export function computerMoveHome() {
    */
   async function startedHere(
     options: {
+      /** The folder chosen for working copies before the task starts. */
+      chosen?: string;
       moveIn?: "fail" | "fail-after-copy" | "wait";
       bootFails?: boolean;
       /** Runs while a conversation opens there, before that computer answers. */
@@ -269,6 +271,7 @@ export function computerMoveHome() {
       workspace: h0.realWorkspace as RealWorkspaceService,
       tasks: h0.tasks,
     });
+    if (options.chosen) await h0.copyPlaces.choose(options.chosen);
     const { repo } = await h0.repos.setup({ kind: "init", name: "meter" });
     writeFileSync(join(repo.path, "meter.ts"), "export const unit = 'kWh';\n");
     await git(repo.path, ["add", "meter.ts"]);

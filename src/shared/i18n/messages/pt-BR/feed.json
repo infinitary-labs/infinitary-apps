@@ -146,6 +146,12 @@
   "feedComputerWorkOn": "{name} pode aceitar trabalho de novo.{where}",
   "feedContainerFinished": "Concluída: tudo o que está dentro dela terminou",
   "feedContainerStopped": "Parada: nada dentro dela foi adiante",
+  "feedCopiesNotRemoved": {
+    "plural": "count",
+    "one": "Não foi possível remover {count} cópia de trabalho; a próxima inicialização tenta de novo: {names}.",
+    "many": "Não foi possível remover {count} de cópias de trabalho; a próxima inicialização tenta de novo: {names}.",
+    "other": "Não foi possível remover {count} cópias de trabalho; a próxima inicialização tenta de novo: {names}."
+  },
   "feedCrewMemoryHeld": "{program} desacelerado: limite de memória atingido",
   "feedCrewMemoryHeldAny": "Programas desta tarefa desacelerados: limite de memória atingido",
   "feedCrewMemoryRefused": "Mais memória negada a {program}: limite de memória atingido",

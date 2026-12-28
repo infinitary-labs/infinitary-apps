@@ -14,6 +14,7 @@
   "projectsCopiesMoveFailed": "The working copy could not be moved to {path}, and nothing there was changed. Start the task again.",
   "projectsCopiesNotFullPath": "Choose a folder by its full path.",
   "projectsCopiesNotPlain": "Working copies for {name} would go in {path}, which is a file or a link. Choose another folder.",
+  "projectsCopiesNotThere": "its working copy is not at {path}; put it back there and the task goes on",
   "projectsCopiesNotWritable": "Infinitary cannot add anything to {path}. Choose a folder it can write to.",
   "projectsCopiesOtherDisk": "{path} is on another disk. Choose a folder on the disk Infinitary's data is on.",
   "projectsCopiesProjectThere": "Working copies for {name} would go in {path}, which is already a project. Choose another folder.",

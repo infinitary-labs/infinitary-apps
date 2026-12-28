@@ -10,8 +10,8 @@ export type CopyCloseRecord = Pick<TaskService, "get" | "note"> & {
 
 export type ClosedCopy =
   | { outcome: "removed" }
-  /** It stays as it was, and `reason` says why; the record still names it. */
-  | { outcome: "kept"; reason: string }
+  /** It stays and `reason` says why, `blocked` when it could not be removed; the record still names it. */
+  | { outcome: "kept"; reason: string; blocked?: true }
   /** The record no longer names a copy: another close removed it meanwhile. */
   | { outcome: "none" };
 
@@ -20,8 +20,8 @@ export type ClosedCopy =
  * `retire`) wherever it is, and the task record follows the same way on
  * every computer: removed, with a quiet note naming what was saved first;
  * kept, with a feed line unless `noteKept` is false. `discard`, the
- * person's own discard, removes a copy the rule kept, and one that stays all
- * the same (`CopyStays`) stays kept on the record. `there` names the
+ * person's own discard, removes a copy the rule kept, and one that cannot be
+ * removed (`CopyStays`) stays kept on the record. `there` names the
  * computer that runs work holding it, which the note names and whose
  * placement ends with its copy.
  */
@@ -37,11 +37,11 @@ export async function retireClosedCopy(
 ): Promise<ClosedCopy> {
   const retired = await retire();
   if (retired.outcome !== "removed") {
-    let reason =
+    let kept: Extract<ClosedCopy, { outcome: "kept" }> =
       retired.outcome === "kept"
-        ? retired.reason
+        ? retired
         : // i18n-exempt: a reason kept in the note's data and the log, never drawn
-          "its work has nowhere at the home to be kept";
+          { outcome: "kept", reason: "its work has nowhere at the home to be kept" };
     if (options.discard) {
       const stays = await options.discard().then(
         () => null,
@@ -55,17 +55,21 @@ export async function retireClosedCopy(
         tasks.placement.markWorkspaceRemoved(taskId);
         return { outcome: "removed" };
       }
-      reason = stays;
+      kept = { outcome: "kept", reason: stays, blocked: true };
     }
     // Git was awaited: a concurrent close may have removed it meanwhile.
     if (tasks.get(taskId)?.workspaceState !== "present") return { outcome: "none" };
     if (options.noteKept !== false)
-      tasks.note(taskId, said("recordNoteHostCopyKept"), {
-        news: true,
-        feed: true,
-        data: { kept: true, reason },
-      });
-    return { outcome: "kept", reason };
+      tasks.note(
+        taskId,
+        said(kept.blocked ? "recordNoteHostCopyStays" : "recordNoteHostCopyKept"),
+        {
+          news: true,
+          feed: true,
+          data: { kept: true, reason: kept.reason },
+        },
+      );
+    return kept;
   }
   releaseThere(tasks, taskId, options.there);
   const record = tasks.get(taskId);

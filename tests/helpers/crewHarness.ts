@@ -606,6 +606,8 @@ export function setup(crewmate: FakeCrewmate, extras: SetupExtras = {}) {
     listWorktreeDirs: vi.fn(() => [] as string[]),
     workspaceAt: vi.fn(async () => null),
     markedWorkspaces: vi.fn(async () => []),
+    // No folder was ever chosen for working copies, so none is asked about.
+    lostCopy: vi.fn(() => undefined),
     placeForMovingCopy: vi.fn(async () => null),
     removeEmptyWorktreeDir: vi.fn(async () => false),
     landTaskWork: vi.fn(async () => ({ mode: "fast-forward" as const, into: "main" })),

@@ -2023,6 +2023,26 @@
       <string>%2$@: %1$ld закрытой задачи сохраняют рабочие копии, потому что их работу не удалось сначала сохранить: %3$@.</string>
     </dict>
   </dict>
+  <key>feedCopiesNotRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>Не удалось удалить %1$ld рабочую копию; при следующем запуске попытка повторится: %2$@.</string>
+      <key>few</key>
+      <string>Не удалось удалить %1$ld рабочие копии; при следующем запуске попытка повторится: %2$@.</string>
+      <key>many</key>
+      <string>Не удалось удалить %1$ld рабочих копий; при следующем запуске попытка повторится: %2$@.</string>
+      <key>other</key>
+      <string>Не удалось удалить %1$ld рабочей копии; при следующем запуске попытка повторится: %2$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

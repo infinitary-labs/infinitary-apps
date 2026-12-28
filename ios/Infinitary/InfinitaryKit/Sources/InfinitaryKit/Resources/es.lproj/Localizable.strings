@@ -4984,6 +4984,7 @@
 "projectsCopiesMoveFailed" = "La copia de trabajo no se pudo mover a %1$@, y nada cambió allí. Vuelve a iniciar la tarea.";
 "projectsCopiesNotFullPath" = "Elige una carpeta por su ruta completa.";
 "projectsCopiesNotPlain" = "Las copias de trabajo de %1$@ irían en %2$@, que es un archivo o un enlace. Elige otra carpeta.";
+"projectsCopiesNotThere" = "su copia de trabajo no está en %1$@; vuelve a ponerla ahí y la tarea seguirá";
 "projectsCopiesNotWritable" = "Infinitary no puede añadir nada a %1$@. Elige una carpeta en la que pueda escribir.";
 "projectsCopiesOtherDisk" = "%1$@ está en otro disco. Elige una carpeta en el disco donde están los datos de Infinitary.";
 "projectsCopiesProjectThere" = "Las copias de trabajo de %1$@ irían en %2$@, que ya es un proyecto. Elige otra carpeta.";
@@ -5493,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "copia de trabajo que quedó en %1$@ - esa computadora se quitó mientras estaba fuera de alcance, así que todo trabajo sin fusionar se queda allí";
 "recordNoteHostCopyRemoved" = "copia de trabajo eliminada - tras guardar primero %1$@";
 "recordNoteHostCopyRemovedThere" = "copia de trabajo en %1$@ eliminada - tras guardar primero aquí %2$@";
+"recordNoteHostCopyStays" = "copia de trabajo conservada - no se pudo quitar: su carpeta no se pudo mover o contiene otra copia de git; resuélvelo y luego descarta la tarea para eliminarla";
 "recordNoteHostDraftReadinessHeld" = "Se retiene marcar el borrador como listo: %1$@";
 "recordNoteHostDraftStillReported" = "El sitio que aloja el proyecto aún indica que es un borrador; la solicitud anterior para marcarlo como listo no se aplicó.";
 "recordNoteHostFileCopied" = "copió %2$@ de %1$@ a su carpeta de entrega (%3$@)";

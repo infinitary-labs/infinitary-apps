@@ -4984,6 +4984,7 @@
 "projectsCopiesMoveFailed" = "Die Arbeitskopie konnte nicht nach %1$@ verschoben werden, und dort wurde nichts geändert. Starte die Aufgabe erneut.";
 "projectsCopiesNotFullPath" = "Gib den Ordner mit seinem vollständigen Pfad an.";
 "projectsCopiesNotPlain" = "Arbeitskopien für %1$@ kämen in %2$@, und das ist eine Datei oder ein Link. Wähle einen anderen Ordner.";
+"projectsCopiesNotThere" = "ihre Arbeitskopie ist nicht in %1$@; leg sie dorthin zurück, dann geht die Aufgabe weiter";
 "projectsCopiesNotWritable" = "Infinitary kann in %1$@ nichts anlegen. Wähle einen Ordner, in den es schreiben kann.";
 "projectsCopiesOtherDisk" = "%1$@ liegt auf einem anderen Laufwerk. Wähle einen Ordner auf dem Laufwerk, auf dem die Daten von Infinitary liegen.";
 "projectsCopiesProjectThere" = "Arbeitskopien für %1$@ kämen in %2$@, und das ist bereits ein Projekt. Wähle einen anderen Ordner.";
@@ -5493,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "Arbeitskopie auf %1$@ zurückgelassen – der Computer wurde entfernt, während er außer Reichweite war, deshalb bleibt nicht zusammengeführte Arbeit dort";
 "recordNoteHostCopyRemoved" = "Arbeitskopie entfernt – %1$@ vorher gesichert";
 "recordNoteHostCopyRemovedThere" = "Arbeitskopie auf %1$@ entfernt – %2$@ vorher hier gesichert";
+"recordNoteHostCopyStays" = "Arbeitskopie behalten – sie ließ sich nicht entfernen: Ihr Ordner ließ sich nicht verschieben, oder sie enthält einen anderen Git-Checkout; behebe das, dann entfernt Verwerfen sie";
 "recordNoteHostDraftReadinessHeld" = "Der Entwurf wird noch nicht als bereit markiert: %1$@";
 "recordNoteHostDraftStillReported" = "Der Host meldet weiterhin einen Entwurf; die frühere Anfrage, ihn als bereit zu markieren, wurde nicht angewendet.";
 "recordNoteHostFileCopied" = "%2$@ von %1$@ in ihren Übergabeordner kopiert (%3$@)";

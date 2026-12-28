@@ -10,7 +10,7 @@ import { isPlanCritique } from "@shared/planCritique";
 import { opensPullRequest } from "@shared/repos";
 import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { TaskDeliveryMode } from "@shared/tasks";
-import { retireClosedCopy } from "../computers/copyClose";
+import { type ClosedCopy, retireClosedCopy } from "../computers/copyClose";
 import { recordsCopy } from "../computers/recordsCopy";
 import { currentReceipt, mergingClose } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
@@ -53,6 +53,9 @@ export function workspaceOf(record: TaskRecord): TaskWorkspace {
     repoDir: record.repoDir,
   };
 }
+
+/** How a closed task's working copy ended: `blocked` is one kept because it could not be removed. */
+type CopyEnd = ClosedCopy["outcome"] | "blocked";
 
 export type TaskClose = {
   status: "done" | "dropped";
@@ -139,7 +142,7 @@ export class TaskClosing {
     private readonly approvals: KeptApproval,
   ) {}
 
-  private readonly retirements = new Map<string, Promise<"removed" | "kept" | "none">>();
+  private readonly retirements = new Map<string, Promise<CopyEnd>>();
 
   /**
    * The first mate's closing sentence for a task it is closing now
@@ -812,13 +815,14 @@ export class TaskClosing {
    * task closes, its worktree gets cleaned up period. no exceptions"): a
    * done or dropped row never keeps `present`. What it holds that never
    * landed is saved on the task's hidden kept ref first
-   * (`WorkspaceService.retireTaskWorktree`), so nothing is destroyed; the
-   * one exception is a save that fails, which keeps the tree and says so.
+   * (`WorkspaceService.retireTaskWorktree`), so nothing is destroyed. Only a
+   * save that fails, or a tree that cannot be removed yet, keeps it, and the
+   * feed says which.
    */
   retireWorkspace(
     taskId: string,
     options: { keepAlways?: boolean; noteKept?: boolean } = {},
-  ): Promise<"removed" | "kept" | "none"> {
+  ): Promise<CopyEnd> {
     const retirement = this.retireClosedWorkspace(taskId, options).finally(() => {
       if (this.retirements.get(taskId) === retirement) this.retirements.delete(taskId);
     });
@@ -827,14 +831,14 @@ export class TaskClosing {
   }
 
   /** A replacement waits for the close's save before reading its predecessor's work. */
-  finishWorkspaceRetirement(taskId: string): Promise<"removed" | "kept" | "none"> {
+  finishWorkspaceRetirement(taskId: string): Promise<CopyEnd> {
     return this.retirements.get(taskId) ?? this.retireWorkspace(taskId);
   }
 
   private async retireClosedWorkspace(
     taskId: string,
     options: { keepAlways?: boolean; noteKept?: boolean },
-  ): Promise<"removed" | "kept" | "none"> {
+  ): Promise<CopyEnd> {
     const record = this.host.tasks.get(taskId);
     if (!record || !recordsCopy(record) || record.workspaceState !== "present") return "none";
     if (record.status !== "done" && record.status !== "dropped") return "none";
@@ -856,11 +860,12 @@ export class TaskClosing {
    * computer's does (`retireClosedCopy`): what never merged is saved first,
    * an answer task's work included, and a copy whose save fails stays and
    * the feed says so, unless `force`, the person's own discard, removes it.
+   * One that cannot be removed yet stays after either.
    */
   private async retireClosedCopyOf(
     record: TaskRecord,
     options: { keepAlways?: boolean; force?: boolean; noteKept?: boolean } = {},
-  ): Promise<"removed" | "kept" | "none"> {
+  ): Promise<CopyEnd> {
     // PlacedSessions observes the closed record and PlacedCopies saves and
     // retires its copy there, at reconnect if necessary. A remote path must
     // never be inspected here or marked removed before that owner confirms it.
@@ -887,7 +892,7 @@ export class TaskClosing {
         ...(options.noteKept === false ? { noteKept: false } : {}),
       },
     );
-    return closed.outcome;
+    return closed.outcome === "kept" && closed.blocked ? "blocked" : closed.outcome;
   }
 
   /**

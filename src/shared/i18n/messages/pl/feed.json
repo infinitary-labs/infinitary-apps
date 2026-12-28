@@ -150,6 +150,13 @@
   "feedComputerWorkOn": "Komputer {name} może znów przyjmować pracę.{where}",
   "feedContainerFinished": "Gotowe: wszystko pod nim ukończono",
   "feedContainerStopped": "Zatrzymane: nic pod nim nie ruszyło dalej",
+  "feedCopiesNotRemoved": {
+    "plural": "count",
+    "one": "Nie udało się usunąć {count} kopii roboczej; następne uruchomienie spróbuje ponownie: {names}.",
+    "few": "Nie udało się usunąć {count} kopii roboczych; następne uruchomienie spróbuje ponownie: {names}.",
+    "many": "Nie udało się usunąć {count} kopii roboczych; następne uruchomienie spróbuje ponownie: {names}.",
+    "other": "Nie udało się usunąć {count} kopii roboczej; następne uruchomienie spróbuje ponownie: {names}."
+  },
   "feedCrewMemoryHeld": "Spowolniono {program}: osiągnięto limit pamięci",
   "feedCrewMemoryHeldAny": "Spowolniono programy tego zadania: osiągnięto limit pamięci",
   "feedCrewMemoryRefused": "Odmówiono {program} więcej pamięci: osiągnięto limit pamięci",

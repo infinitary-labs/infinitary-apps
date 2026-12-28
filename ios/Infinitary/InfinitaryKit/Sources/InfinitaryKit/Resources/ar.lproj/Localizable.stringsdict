@@ -2427,6 +2427,30 @@
       <string>%2$@: %1$ld مهمة مغلقة تحتفظ بنسخ عملها لأن عملها تعذّر حفظه أولًا: %3$@.</string>
     </dict>
   </dict>
+  <key>feedCopiesNotRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>zero</key>
+      <string>تعذّرت إزالة %1$ld نسخة عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$@.</string>
+      <key>one</key>
+      <string>تعذّرت إزالة نسخة عمل واحدة، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$@.</string>
+      <key>two</key>
+      <string>تعذّرت إزالة نسختي عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$@.</string>
+      <key>few</key>
+      <string>تعذّرت إزالة %1$ld نسخ عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$@.</string>
+      <key>many</key>
+      <string>تعذّرت إزالة %1$ld نسخة عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$@.</string>
+      <key>other</key>
+      <string>تعذّرت إزالة %1$ld نسخة عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

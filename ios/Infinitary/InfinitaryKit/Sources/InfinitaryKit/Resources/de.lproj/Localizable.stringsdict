@@ -1619,6 +1619,22 @@
       <string>%2$@: %1$ld geschlossene Aufgaben behalten ihre Arbeitskopien, weil ihre Arbeit nicht zuerst gesichert werden konnte: %3$@.</string>
     </dict>
   </dict>
+  <key>feedCopiesNotRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>%1$ld Arbeitskopie ließ sich nicht entfernen, und der nächste Start versucht es erneut: %2$@.</string>
+      <key>other</key>
+      <string>%1$ld Arbeitskopien ließen sich nicht entfernen, und der nächste Start versucht es erneut: %2$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

@@ -4984,6 +4984,7 @@
 "projectsCopiesMoveFailed" = "无法将工作副本移动到 %1$@，那里没有任何更改。请重新开始任务。";
 "projectsCopiesNotFullPath" = "请用完整路径选择文件夹。";
 "projectsCopiesNotPlain" = "%1$@ 的工作副本将存放在 %2$@，而它是文件或链接。请选择其他文件夹。";
+"projectsCopiesNotThere" = "它的工作副本不在 %1$@；请将它放回那里，任务就会继续";
 "projectsCopiesNotWritable" = "Infinitary 无法向 %1$@ 添加任何内容。请选择它可以写入的文件夹。";
 "projectsCopiesOtherDisk" = "%1$@ 在另一个磁盘上。请选择 Infinitary 数据所在磁盘上的文件夹。";
 "projectsCopiesProjectThere" = "%1$@ 的工作副本将存放在 %2$@，而那里已经是一个项目。请选择其他文件夹。";
@@ -5493,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "工作副本留在 %1$@ 上——它是在无法联系时移除的，所以任何未合并的工作都留在那里";
 "recordNoteHostCopyRemoved" = "工作副本已移除——已先保存%1$@";
 "recordNoteHostCopyRemovedThere" = "%1$@ 上的工作副本已移除——已先在这里保存%2$@";
+"recordNoteHostCopyStays" = "工作副本已保留——无法移除它：它的文件夹无法移动，或其中有另一个 git 检出；请先处理，然后丢弃即可移除它";
 "recordNoteHostDraftReadinessHeld" = "把草稿标记为可供审查的操作已暂缓：%1$@";
 "recordNoteHostDraftStillReported" = "托管平台仍显示它是草稿；之前把它标记为可供审查的请求没有生效。";
 "recordNoteHostFileCopied" = "已将 %1$@ 上的 %2$@ 复制到它的交接文件夹（%3$@）";

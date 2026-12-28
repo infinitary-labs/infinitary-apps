@@ -138,6 +138,10 @@
   "feedComputerWorkOn": "{name} có thể nhận công việc trở lại.{where}",
   "feedContainerFinished": "Xong: mọi mục bên dưới đã hoàn tất",
   "feedContainerStopped": "Đã dừng: không có mục nào bên dưới tiếp tục",
+  "feedCopiesNotRemoved": {
+    "plural": "count",
+    "other": "Không thể gỡ {count} bản sao làm việc; lần khởi động tiếp theo sẽ thử lại: {names}."
+  },
   "feedCrewMemoryHeld": "Đã làm chậm {program}: chạm giới hạn bộ nhớ",
   "feedCrewMemoryHeldAny": "Đã làm chậm các chương trình của tác vụ này: chạm giới hạn bộ nhớ",
   "feedCrewMemoryRefused": "Đã từ chối thêm bộ nhớ cho {program}: chạm giới hạn bộ nhớ",

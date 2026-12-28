@@ -142,6 +142,11 @@
   "feedComputerWorkOn": "{name} kann wieder Arbeit übernehmen.{where}",
   "feedContainerFinished": "Erledigt: Alles darunter ist abgeschlossen",
   "feedContainerStopped": "Gestoppt: Nichts darunter wurde weitergeführt",
+  "feedCopiesNotRemoved": {
+    "plural": "count",
+    "one": "{count} Arbeitskopie ließ sich nicht entfernen, und der nächste Start versucht es erneut: {names}.",
+    "other": "{count} Arbeitskopien ließen sich nicht entfernen, und der nächste Start versucht es erneut: {names}."
+  },
   "feedCrewMemoryHeld": "{program} verlangsamt: Speichergrenze erreicht",
   "feedCrewMemoryHeldAny": "Programme dieser Aufgabe verlangsamt: Speichergrenze erreicht",
   "feedCrewMemoryRefused": "Mehr Speicher für {program} abgelehnt: Speichergrenze erreicht",

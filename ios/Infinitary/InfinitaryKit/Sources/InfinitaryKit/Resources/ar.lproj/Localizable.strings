@@ -4984,6 +4984,7 @@
 "projectsCopiesMoveFailed" = "تعذّر نقل نسخة العمل إلى %1$@، ولم يتغير شيء هناك. ابدأ المهمة مجددًا.";
 "projectsCopiesNotFullPath" = "اختر مجلدًا بمساره الكامل.";
 "projectsCopiesNotPlain" = "ستوضع نسخ العمل الخاصة بـ %1$@ في %2$@، وهو ملف أو رابط. اختر مجلدًا آخر.";
+"projectsCopiesNotThere" = "نسخة عملها ليست في %1$@؛ أعدها إلى هناك لتتابع المهمة";
 "projectsCopiesNotWritable" = "لا يستطيع Infinitary إضافة أي شيء إلى %1$@. اختر مجلدًا يمكنه الكتابة فيه.";
 "projectsCopiesOtherDisk" = "‏%1$@ على قرص آخر. اختر مجلدًا على القرص الذي توجد عليه بيانات Infinitary.";
 "projectsCopiesProjectThere" = "ستوضع نسخ العمل الخاصة بـ %1$@ في %2$@، وهو مشروع قائم بالفعل. اختر مجلدًا آخر.";
@@ -5493,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "بقيت نسخة العمل على %1$@ - أُزيل الحاسوب وهو خارج المتناول، لذا يبقى هناك أي عمل لم يُدمج";
 "recordNoteHostCopyRemoved" = "أُزيلت نسخة العمل - بعد حفظ %1$@ أولًا";
 "recordNoteHostCopyRemovedThere" = "أُزيلت نسخة العمل على %1$@ - بعد حفظ %2$@ هنا أولًا";
+"recordNoteHostCopyStays" = "أُبقيت نسخة العمل - تعذّرت إزالتها: لم يمكن نقل مجلدها، أو أنها تحتوي على نسخة git أخرى؛ عالج ذلك، ثم اختر «تجاهل» لإزالتها";
 "recordNoteHostDraftReadinessHeld" = "طلب جعل المسودة جاهزة معلّق: %1$@";
 "recordNoteHostDraftStillReported" = "ما زال مستضيف المشروع يُظهر طلب السحب مسودة؛ لم يسرِ طلب الجاهزية السابق.";
 "recordNoteHostFileCopied" = "نُسخ %2$@ من %1$@ إلى مجلد التسليم الخاص بها (%3$@)";

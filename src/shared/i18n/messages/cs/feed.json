@@ -150,6 +150,13 @@
   "feedComputerWorkOn": "Počítač {name} může znovu přijímat práci.{where}",
   "feedContainerFinished": "Hotovo: vše pod tím je dokončené",
   "feedContainerStopped": "Zastaveno: nic pod tím nepokračovalo",
+  "feedCopiesNotRemoved": {
+    "plural": "count",
+    "one": "{count} pracovní kopii se nepodařilo odstranit; příští spuštění to zkusí znovu: {names}.",
+    "few": "{count} pracovní kopie se nepodařilo odstranit; příští spuštění to zkusí znovu: {names}.",
+    "many": "{count} pracovní kopie se nepodařilo odstranit; příští spuštění to zkusí znovu: {names}.",
+    "other": "{count} pracovních kopií se nepodařilo odstranit; příští spuštění to zkusí znovu: {names}."
+  },
   "feedCrewMemoryHeld": "Zpomalen program {program}: dosažen limit paměti",
   "feedCrewMemoryHeldAny": "Zpomaleny programy tohoto úkolu: dosažen limit paměti",
   "feedCrewMemoryRefused": "Program {program} nedostal další paměť: dosažen limit paměti",

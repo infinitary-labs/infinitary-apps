@@ -3124,6 +3124,11 @@
     <string name="feedComputerWorkOn">%1$s peut de nouveau prendre du travail.%2$s</string>
     <string name="feedContainerFinished">Terminée : tout ce qu’elle contient est fini</string>
     <string name="feedContainerStopped">Arrêtée : rien de ce qu’elle contient n’a abouti</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="one">%1$s copie de travail n’a pas pu être supprimée ; le prochain démarrage réessaiera : %2$s.</item>
+        <item quantity="many">%1$s de copies de travail n’ont pas pu être supprimées ; le prochain démarrage réessaiera : %2$s.</item>
+        <item quantity="other">%1$s copies de travail n’ont pas pu être supprimées ; le prochain démarrage réessaiera : %2$s.</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">%1$s ralenti : limite de mémoire atteinte</string>
     <string name="feedCrewMemoryHeldAny">Programmes de cette tâche ralentis : limite de mémoire atteinte</string>
     <string name="feedCrewMemoryRefused">Plus de mémoire refusée à %1$s : limite de mémoire atteinte</string>
@@ -5882,6 +5887,7 @@
     <string name="projectsCopiesMoveFailed">La copie de travail n’a pas pu être déplacée vers %1$s, et rien n’y a changé. Relancez la tâche.</string>
     <string name="projectsCopiesNotFullPath">Choisissez un dossier par son chemin complet.</string>
     <string name="projectsCopiesNotPlain">Les copies de travail de %1$s iraient dans %2$s, qui est un fichier ou un lien. Choisissez un autre dossier.</string>
+    <string name="projectsCopiesNotThere">sa copie de travail n’est pas dans %1$s ; remettez-la à cet endroit et la tâche reprendra</string>
     <string name="projectsCopiesNotWritable">Infinitary ne peut rien ajouter dans %1$s. Choisissez un dossier où il peut écrire.</string>
     <string name="projectsCopiesOtherDisk">%1$s est sur un autre disque. Choisissez un dossier sur le disque où se trouvent les données d’Infinitary.</string>
     <string name="projectsCopiesProjectThere">Les copies de travail de %1$s iraient dans %2$s, qui est déjà un projet. Choisissez un autre dossier.</string>
@@ -6551,6 +6557,7 @@
     <string name="recordNoteHostCopyLeftOn">copie de travail laissée sur %1$s – l’ordinateur a été retiré alors qu’il était hors de portée, tout travail non fusionné y reste donc</string>
     <string name="recordNoteHostCopyRemoved">copie de travail supprimée, après enregistrement de %1$s</string>
     <string name="recordNoteHostCopyRemovedThere">copie de travail supprimée sur %1$s, après enregistrement ici de %2$s</string>
+    <string name="recordNoteHostCopyStays">copie de travail conservée – elle n’a pas pu être supprimée : son dossier n’a pas pu être déplacé, ou elle contient une autre copie git ; réglez cela, puis abandonnez la tâche pour la supprimer</string>
     <string name="recordNoteHostDraftReadinessHeld">Le passage du brouillon en prêt pour la revue est retenu : %1$s</string>
     <string name="recordNoteHostDraftStillReported">L’hébergeur signale toujours un brouillon ; la demande précédente de passage en prêt pour la revue n’a pas pris effet.</string>
     <string name="recordNoteHostFileCopied">a copié %2$s depuis %1$s dans son dossier de transmission (%3$s)</string>

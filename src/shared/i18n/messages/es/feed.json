@@ -146,6 +146,12 @@
   "feedComputerWorkOn": "{name} puede volver a aceptar trabajo.{where}",
   "feedContainerFinished": "Hecho: todo lo que contiene está terminado",
   "feedContainerStopped": "Detenida: nada de lo que contiene siguió adelante",
+  "feedCopiesNotRemoved": {
+    "plural": "count",
+    "one": "No se pudo quitar {count} copia de trabajo; el próximo inicio lo intentará de nuevo: {names}.",
+    "many": "No se pudieron quitar {count} de copias de trabajo; el próximo inicio lo intentará de nuevo: {names}.",
+    "other": "No se pudieron quitar {count} copias de trabajo; el próximo inicio lo intentará de nuevo: {names}."
+  },
   "feedCrewMemoryHeld": "{program} ralentizado: límite de memoria alcanzado",
   "feedCrewMemoryHeldAny": "Programas de esta tarea ralentizados: límite de memoria alcanzado",
   "feedCrewMemoryRefused": "Se negó más memoria a {program}: límite de memoria alcanzado",

@@ -536,7 +536,15 @@ It belongs to the first mate's own computer: a computer that runs work keeps its
   The mark is read before the rename home and again on what arrived, so a folder put in the copy's place goes straight back.
   A folder that fails the check is not read as the task's work, saved or removed.
   It stays where it is, as does a copy that holds another checkout, a mounted disk or a folder that cannot be read.
-  The log says why, and the task's record keeps naming a copy that stays (`CopyStays`), so its next close or discard tries again.
+  The log and the task's timeline say why, and its record keeps naming a copy that stays (`CopyStays`), so its next close or discard tries again.
+- **A copy that is not in its place.**
+  A folder that is gone, or that fails the check, is a lost copy (`lostCopy`), and from then on the step works with the task's branch alone, whatever appears at the path meanwhile.
+  The app asks before a conversation reopens and before each turn, before it packs the work for a move, and before a file there is checked for kept knowledge or a program there is ended at a close.
+  No conversation opens or goes on in a lost copy:
+  its words wait on the task's lane,
+  the task says once where its copy belongs,
+  and it goes on by itself once the copy is back there (`src/core/orchestrator/copyWait.ts`).
+  A turn already running is not stopped, so a copy replaced under it is noticed at the next turn.
 - **Copies already made stay put.**
   Changing the folder, or going back to the default, moves nothing, and a restarted task keeps the path its record names, whatever became of the chosen folder.
 - **The pruning in git's cleanup is held for good once a folder has been chosen** (`holdWorktreePruning`).

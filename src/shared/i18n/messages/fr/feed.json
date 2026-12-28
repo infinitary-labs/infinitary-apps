@@ -146,6 +146,12 @@
   "feedComputerWorkOn": "{name} peut de nouveau prendre du travail.{where}",
   "feedContainerFinished": "Terminée : tout ce qu’elle contient est fini",
   "feedContainerStopped": "Arrêtée : rien de ce qu’elle contient n’a abouti",
+  "feedCopiesNotRemoved": {
+    "plural": "count",
+    "one": "{count} copie de travail n’a pas pu être supprimée ; le prochain démarrage réessaiera : {names}.",
+    "many": "{count} de copies de travail n’ont pas pu être supprimées ; le prochain démarrage réessaiera : {names}.",
+    "other": "{count} copies de travail n’ont pas pu être supprimées ; le prochain démarrage réessaiera : {names}."
+  },
   "feedCrewMemoryHeld": "{program} ralenti : limite de mémoire atteinte",
   "feedCrewMemoryHeldAny": "Programmes de cette tâche ralentis : limite de mémoire atteinte",
   "feedCrewMemoryRefused": "Plus de mémoire refusée à {program} : limite de mémoire atteinte",

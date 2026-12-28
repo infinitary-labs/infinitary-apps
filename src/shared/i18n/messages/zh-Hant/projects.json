@@ -13,6 +13,7 @@
   "projectsCopiesMoveFailed": "無法將工作副本移動到 {path}，那裡沒有任何變更。請重新開始任務。",
   "projectsCopiesNotFullPath": "請用完整路徑選擇資料夾。",
   "projectsCopiesNotPlain": "{name} 的工作副本會存放在 {path}，而它是檔案或連結。請選擇其他資料夾。",
+  "projectsCopiesNotThere": "它的工作副本不在 {path}；請將它放回那裡，任務就會繼續",
   "projectsCopiesNotWritable": "Infinitary 無法在 {path} 加入任何內容。請選擇它可以寫入的資料夾。",
   "projectsCopiesOtherDisk": "{path} 在另一個磁碟上。請選擇 Infinitary 資料所在磁碟上的資料夾。",
   "projectsCopiesProjectThere": "{name} 的工作副本會存放在 {path}，而那裡已經是一個專案。請選擇其他資料夾。",

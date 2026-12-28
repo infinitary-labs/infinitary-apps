@@ -15,6 +15,7 @@
   "projectsCopiesMoveFailed": "Não foi possível mover a cópia de trabalho para {path}, e nada mudou lá. Inicie a tarefa de novo.",
   "projectsCopiesNotFullPath": "Escolha uma pasta pelo caminho completo.",
   "projectsCopiesNotPlain": "As cópias de trabalho de {name} iriam para {path}, que é um arquivo ou um link. Escolha outra pasta.",
+  "projectsCopiesNotThere": "a cópia de trabalho dela não está em {path}; coloque-a de volta lá e a tarefa continua",
   "projectsCopiesNotWritable": "O Infinitary não consegue adicionar nada a {path}. Escolha uma pasta em que ele possa gravar.",
   "projectsCopiesOtherDisk": "{path} está em outro disco. Escolha uma pasta no disco em que estão os dados do Infinitary.",
   "projectsCopiesProjectThere": "As cópias de trabalho de {name} iriam para {path}, que já é um projeto. Escolha outra pasta.",

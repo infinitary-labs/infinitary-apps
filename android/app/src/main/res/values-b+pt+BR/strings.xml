@@ -3124,6 +3124,11 @@
     <string name="feedComputerWorkOn">%1$s pode aceitar trabalho de novo.%2$s</string>
     <string name="feedContainerFinished">Concluída: tudo o que está dentro dela terminou</string>
     <string name="feedContainerStopped">Parada: nada dentro dela foi adiante</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="one">Não foi possível remover %1$s cópia de trabalho; a próxima inicialização tenta de novo: %2$s.</item>
+        <item quantity="many">Não foi possível remover %1$s de cópias de trabalho; a próxima inicialização tenta de novo: %2$s.</item>
+        <item quantity="other">Não foi possível remover %1$s cópias de trabalho; a próxima inicialização tenta de novo: %2$s.</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">%1$s desacelerado: limite de memória atingido</string>
     <string name="feedCrewMemoryHeldAny">Programas desta tarefa desacelerados: limite de memória atingido</string>
     <string name="feedCrewMemoryRefused">Mais memória negada a %1$s: limite de memória atingido</string>
@@ -5882,6 +5887,7 @@
     <string name="projectsCopiesMoveFailed">Não foi possível mover a cópia de trabalho para %1$s, e nada mudou lá. Inicie a tarefa de novo.</string>
     <string name="projectsCopiesNotFullPath">Escolha uma pasta pelo caminho completo.</string>
     <string name="projectsCopiesNotPlain">As cópias de trabalho de %1$s iriam para %2$s, que é um arquivo ou um link. Escolha outra pasta.</string>
+    <string name="projectsCopiesNotThere">a cópia de trabalho dela não está em %1$s; coloque-a de volta lá e a tarefa continua</string>
     <string name="projectsCopiesNotWritable">O Infinitary não consegue adicionar nada a %1$s. Escolha uma pasta em que ele possa gravar.</string>
     <string name="projectsCopiesOtherDisk">%1$s está em outro disco. Escolha uma pasta no disco em que estão os dados do Infinitary.</string>
     <string name="projectsCopiesProjectThere">As cópias de trabalho de %1$s iriam para %2$s, que já é um projeto. Escolha outra pasta.</string>
@@ -6551,6 +6557,7 @@
     <string name="recordNoteHostCopyLeftOn">cópia de trabalho deixada em %1$s - o computador foi removido enquanto estava fora de alcance, então todo trabalho não mesclado fica lá</string>
     <string name="recordNoteHostCopyRemoved">cópia de trabalho removida, depois de salvar %1$s</string>
     <string name="recordNoteHostCopyRemovedThere">cópia de trabalho em %1$s removida, depois de salvar aqui %2$s</string>
+    <string name="recordNoteHostCopyStays">cópia de trabalho mantida - não foi possível removê-la: a pasta dela não pôde ser movida ou contém outra cópia do git; resolva isso e depois descarte a tarefa para removê-la</string>
     <string name="recordNoteHostDraftReadinessHeld">A marcação do rascunho como pronto para revisão está retida: %1$s</string>
     <string name="recordNoteHostDraftStillReported">O host ainda informa um rascunho; o pedido anterior para marcá-lo como pronto para revisão não teve efeito.</string>
     <string name="recordNoteHostFileCopied">copiou %2$s de %1$s para a pasta de repasse dela (%3$s)</string>

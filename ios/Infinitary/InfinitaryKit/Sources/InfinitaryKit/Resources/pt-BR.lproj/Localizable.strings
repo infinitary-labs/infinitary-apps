@@ -4984,6 +4984,7 @@
 "projectsCopiesMoveFailed" = "Não foi possível mover a cópia de trabalho para %1$@, e nada mudou lá. Inicie a tarefa de novo.";
 "projectsCopiesNotFullPath" = "Escolha uma pasta pelo caminho completo.";
 "projectsCopiesNotPlain" = "As cópias de trabalho de %1$@ iriam para %2$@, que é um arquivo ou um link. Escolha outra pasta.";
+"projectsCopiesNotThere" = "a cópia de trabalho dela não está em %1$@; coloque-a de volta lá e a tarefa continua";
 "projectsCopiesNotWritable" = "O Infinitary não consegue adicionar nada a %1$@. Escolha uma pasta em que ele possa gravar.";
 "projectsCopiesOtherDisk" = "%1$@ está em outro disco. Escolha uma pasta no disco em que estão os dados do Infinitary.";
 "projectsCopiesProjectThere" = "As cópias de trabalho de %1$@ iriam para %2$@, que já é um projeto. Escolha outra pasta.";
@@ -5493,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "cópia de trabalho deixada em %1$@ - o computador foi removido enquanto estava fora de alcance, então todo trabalho não mesclado fica lá";
 "recordNoteHostCopyRemoved" = "cópia de trabalho removida, depois de salvar %1$@";
 "recordNoteHostCopyRemovedThere" = "cópia de trabalho em %1$@ removida, depois de salvar aqui %2$@";
+"recordNoteHostCopyStays" = "cópia de trabalho mantida - não foi possível removê-la: a pasta dela não pôde ser movida ou contém outra cópia do git; resolva isso e depois descarte a tarefa para removê-la";
 "recordNoteHostDraftReadinessHeld" = "A marcação do rascunho como pronto para revisão está retida: %1$@";
 "recordNoteHostDraftStillReported" = "O host ainda informa um rascunho; o pedido anterior para marcá-lo como pronto para revisão não teve efeito.";
 "recordNoteHostFileCopied" = "copiou %2$@ de %1$@ para a pasta de repasse dela (%3$@)";

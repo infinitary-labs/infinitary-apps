@@ -533,6 +533,7 @@
   "recordNoteHostCopyLeftOn": "working copy left on {computer} - it was removed while out of reach, so any unmerged work stays there",
   "recordNoteHostCopyRemoved": "working copy removed - {saved} saved first",
   "recordNoteHostCopyRemovedThere": "working copy on {computer} removed - {saved} saved here first",
+  "recordNoteHostCopyStays": "working copy kept - it could not be removed: its folder could not be moved, or it holds another git checkout; clear that, then discard to remove it",
   "recordNoteHostDraftReadinessHeld": "Draft readiness is held: {problem}",
   "recordNoteHostDraftStillReported": "The host still reports a draft; the earlier readiness request did not apply.",
   "recordNoteHostFileCopied": "copied {path} from {computer} into its hand-over folder ({size})",

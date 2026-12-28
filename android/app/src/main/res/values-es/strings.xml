@@ -3124,6 +3124,11 @@
     <string name="feedComputerWorkOn">%1$s puede volver a aceptar trabajo.%2$s</string>
     <string name="feedContainerFinished">Hecho: todo lo que contiene está terminado</string>
     <string name="feedContainerStopped">Detenida: nada de lo que contiene siguió adelante</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="one">No se pudo quitar %1$s copia de trabajo; el próximo inicio lo intentará de nuevo: %2$s.</item>
+        <item quantity="many">No se pudieron quitar %1$s de copias de trabajo; el próximo inicio lo intentará de nuevo: %2$s.</item>
+        <item quantity="other">No se pudieron quitar %1$s copias de trabajo; el próximo inicio lo intentará de nuevo: %2$s.</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">%1$s ralentizado: límite de memoria alcanzado</string>
     <string name="feedCrewMemoryHeldAny">Programas de esta tarea ralentizados: límite de memoria alcanzado</string>
     <string name="feedCrewMemoryRefused">Se negó más memoria a %1$s: límite de memoria alcanzado</string>
@@ -5882,6 +5887,7 @@
     <string name="projectsCopiesMoveFailed">La copia de trabajo no se pudo mover a %1$s, y nada cambió allí. Vuelve a iniciar la tarea.</string>
     <string name="projectsCopiesNotFullPath">Elige una carpeta por su ruta completa.</string>
     <string name="projectsCopiesNotPlain">Las copias de trabajo de %1$s irían en %2$s, que es un archivo o un enlace. Elige otra carpeta.</string>
+    <string name="projectsCopiesNotThere">su copia de trabajo no está en %1$s; vuelve a ponerla ahí y la tarea seguirá</string>
     <string name="projectsCopiesNotWritable">Infinitary no puede añadir nada a %1$s. Elige una carpeta en la que pueda escribir.</string>
     <string name="projectsCopiesOtherDisk">%1$s está en otro disco. Elige una carpeta en el disco donde están los datos de Infinitary.</string>
     <string name="projectsCopiesProjectThere">Las copias de trabajo de %1$s irían en %2$s, que ya es un proyecto. Elige otra carpeta.</string>
@@ -6551,6 +6557,7 @@
     <string name="recordNoteHostCopyLeftOn">copia de trabajo que quedó en %1$s - esa computadora se quitó mientras estaba fuera de alcance, así que todo trabajo sin fusionar se queda allí</string>
     <string name="recordNoteHostCopyRemoved">copia de trabajo eliminada - tras guardar primero %1$s</string>
     <string name="recordNoteHostCopyRemovedThere">copia de trabajo en %1$s eliminada - tras guardar primero aquí %2$s</string>
+    <string name="recordNoteHostCopyStays">copia de trabajo conservada - no se pudo quitar: su carpeta no se pudo mover o contiene otra copia de git; resuélvelo y luego descarta la tarea para eliminarla</string>
     <string name="recordNoteHostDraftReadinessHeld">Se retiene marcar el borrador como listo: %1$s</string>
     <string name="recordNoteHostDraftStillReported">El sitio que aloja el proyecto aún indica que es un borrador; la solicitud anterior para marcarlo como listo no se aplicó.</string>
     <string name="recordNoteHostFileCopied">copió %2$s de %1$s a su carpeta de entrega (%3$s)</string>

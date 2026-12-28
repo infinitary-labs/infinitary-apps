@@ -1821,6 +1821,24 @@
       <string>%2$@: %1$ld tareas cerradas conservan sus copias de trabajo porque su trabajo no se pudo guardar antes: %3$@.</string>
     </dict>
   </dict>
+  <key>feedCopiesNotRemoved</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>one</key>
+      <string>No se pudo quitar %1$ld copia de trabajo; el próximo inicio lo intentará de nuevo: %2$@.</string>
+      <key>many</key>
+      <string>No se pudieron quitar %1$ld de copias de trabajo; el próximo inicio lo intentará de nuevo: %2$@.</string>
+      <key>other</key>
+      <string>No se pudieron quitar %1$ld copias de trabajo; el próximo inicio lo intentará de nuevo: %2$@.</string>
+    </dict>
+  </dict>
   <key>feedRepairsCapped</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>

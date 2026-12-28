@@ -2922,6 +2922,9 @@
     <string name="feedComputerWorkOn">%1$s 컴퓨터가 다시 작업을 맡을 수 있어요.%2$s</string>
     <string name="feedContainerFinished">완료: 하위 작업이 모두 끝났어요</string>
     <string name="feedContainerStopped">중지: 하위 작업이 하나도 진행되지 않았어요</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="other">작업 사본 %1$s개를 제거하지 못했어요. 다음에 시작할 때 다시 시도해요: %2$s</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">%1$s 속도 줄임: 메모리 한도 도달</string>
     <string name="feedCrewMemoryHeldAny">이 작업의 프로그램 속도 줄임: 메모리 한도 도달</string>
     <string name="feedCrewMemoryRefused">%1$s의 메모리 추가 요청 거부: 메모리 한도 도달</string>
@@ -5524,6 +5527,7 @@
     <string name="projectsCopiesMoveFailed">작업 사본을 %1$s(으)로 옮기지 못했고, 그곳은 아무것도 바뀌지 않았어요. 작업을 다시 시작하세요.</string>
     <string name="projectsCopiesNotFullPath">폴더를 전체 경로로 선택하세요.</string>
     <string name="projectsCopiesNotPlain">%1$s의 작업 사본이 %2$s에 놓이게 되는데, 파일이거나 링크입니다. 다른 폴더를 선택하세요.</string>
+    <string name="projectsCopiesNotThere">작업 사본이 %1$s에 없어요. 그곳에 되돌려 놓으면 작업이 계속돼요</string>
     <string name="projectsCopiesNotWritable">Infinitary가 %1$s에 아무것도 추가할 수 없어요. 쓸 수 있는 폴더를 선택하세요.</string>
     <string name="projectsCopiesOtherDisk">%1$s은(는) 다른 디스크에 있어요. Infinitary 데이터가 있는 디스크의 폴더를 선택하세요.</string>
     <string name="projectsCopiesProjectThere">%1$s의 작업 사본이 %2$s에 놓이게 되는데, 이미 프로젝트입니다. 다른 폴더를 선택하세요.</string>
@@ -6129,6 +6133,7 @@
     <string name="recordNoteHostCopyLeftOn">%1$s에 작업 사본이 남아 있어요 - 연락이 닿지 않는 동안 컴퓨터가 제거되어 병합되지 않은 작업은 그곳에 남아요</string>
     <string name="recordNoteHostCopyRemoved">작업 사본을 제거했어요 - 먼저 %1$s을(를) 저장했어요</string>
     <string name="recordNoteHostCopyRemovedThere">%1$s의 작업 사본을 제거했어요 - 먼저 %2$s을(를) 여기에 저장했어요</string>
+    <string name="recordNoteHostCopyStays">작업 사본을 남겨 뒀어요 - 제거하지 못했어요. 폴더를 옮기지 못했거나 안에 다른 git 체크아웃이 있어요. 이를 해결한 다음 폐기하면 제거돼요</string>
     <string name="recordNoteHostDraftReadinessHeld">초안을 검토 요청으로 보내는 일이 보류됐어요: %1$s</string>
     <string name="recordNoteHostDraftStillReported">호스트가 아직 초안으로 표시해요. 앞서 보낸 검토 준비 요청이 적용되지 않았어요.</string>
     <string name="recordNoteHostFileCopied">%1$s의 %2$s을(를) 전달 폴더에 복사했어요 (%3$s)</string>

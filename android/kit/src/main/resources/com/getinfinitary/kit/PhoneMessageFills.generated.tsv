@@ -2716,6 +2716,7 @@ feedComputerWorkOff	name,where
 feedComputerWorkOn	name,where	
 feedContainerFinished		
 feedContainerStopped		
+feedCopiesNotRemoved	count,names	count
 feedCrewMemoryHeld	program	
 feedCrewMemoryHeldAny		
 feedCrewMemoryRefused	program	
@@ -5162,6 +5163,7 @@ projectsCopiesMissing	path
 projectsCopiesMoveFailed	path	
 projectsCopiesNotFullPath		
 projectsCopiesNotPlain	name,path	
+projectsCopiesNotThere	path	
 projectsCopiesNotWritable	path	
 projectsCopiesOtherDisk	path	
 projectsCopiesProjectThere	name,path	
@@ -5703,6 +5705,7 @@ recordNoteHostCopyKept
 recordNoteHostCopyLeftOn	computer	
 recordNoteHostCopyRemoved	saved	
 recordNoteHostCopyRemovedThere	computer,saved	
+recordNoteHostCopyStays		
 recordNoteHostDraftReadinessHeld	problem	
 recordNoteHostDraftStillReported		
 recordNoteHostFileCopied	computer,path,size	

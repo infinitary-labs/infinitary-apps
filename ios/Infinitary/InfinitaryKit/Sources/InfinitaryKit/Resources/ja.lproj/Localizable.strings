@@ -4984,6 +4984,7 @@
 "projectsCopiesMoveFailed" = "作業コピーを %1$@ に移動できませんでした。そこにあるものは何も変更していません。タスクをもう一度開始してください。";
 "projectsCopiesNotFullPath" = "フォルダは完全なパスで指定してください。";
 "projectsCopiesNotPlain" = "%1$@ の作業コピーの保存先は %2$@ になりますが、それはファイルかリンクです。別のフォルダを選んでください。";
+"projectsCopiesNotThere" = "作業コピーが %1$@ にありません。そこに戻すと、タスクが続きます";
 "projectsCopiesNotWritable" = "Infinitary は %1$@ に何も追加できません。書き込めるフォルダを選んでください。";
 "projectsCopiesOtherDisk" = "%1$@ は別のディスクにあります。Infinitary のデータがあるディスクのフォルダを選んでください。";
 "projectsCopiesProjectThere" = "%1$@ の作業コピーの保存先は %2$@ になりますが、そこはすでにプロジェクトです。別のフォルダを選んでください。";
@@ -5493,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "作業コピーは %1$@ に残っています - 連絡がつかない間にそのコンピューターが削除されたため、マージされていない作業はそこに残ります";
 "recordNoteHostCopyRemoved" = "作業コピーを削除しました - 先に%1$@を保存しました";
 "recordNoteHostCopyRemovedThere" = "%1$@ の作業コピーを削除しました - 先に%2$@をこちらに保存しました";
+"recordNoteHostCopyStays" = "作業コピーを残しました - 削除できませんでした。フォルダを移動できなかったか、中に別の git チェックアウトがあります。解消してから、破棄すると削除できます";
 "recordNoteHostDraftReadinessHeld" = "ドラフトの準備完了への切り替えを保留しています：%1$@";
 "recordNoteHostDraftStillReported" = "プロジェクトのホストはまだドラフトと報告しています。以前の準備完了の依頼は適用されませんでした。";
 "recordNoteHostFileCopied" = "%1$@ から %2$@ をタスクの受け渡し用フォルダにコピーしました（%3$@）";

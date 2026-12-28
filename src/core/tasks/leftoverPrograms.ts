@@ -22,6 +22,7 @@ import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
 import { removeUnlocking } from "../removePastRefusals";
 import type { TaskRecord } from "../storage/taskRecords";
+import type { WorkspaceService } from "../workspace/workspaceService";
 import { type KeptJob, type KeptJobs, keptJobsAt } from "./keptJobs";
 import { keepLeftovers, LeftBehindHere, type LeftBehindOptions } from "./leftBehind";
 import { handOverStops, takeKeeps, takeStops } from "./taskStops";
@@ -345,6 +346,8 @@ export type LeftoverProgramsOptions = {
   removeKept?: (job: KeptJob, say: (text: string) => void) => Promise<{ removed: boolean }>;
   pauses?: DiskPauses;
   tasks: TasksPart;
+  /** Whether a task's copy is not in its place, where another tool's programs may be running instead. */
+  lostCopy?: WorkspaceService["lostCopy"];
   stopTimeMs?: number;
   graceMs?: number;
   log?: (line: string) => void;
@@ -460,15 +463,15 @@ export class LeftoverPrograms {
       carrier && !carrier.deviceId
         ? { folder: join(crewmatesDir, carrier.id), key: carrier.key || carrier.id }
         : undefined;
+    const { worktreeDir: cwd, branch, repoDir } = record;
+    const ownsCopy =
+      cwd &&
+      record.workspaceState === "present" &&
+      !(await this.options.lostCopy?.({ taskId, cwd, branch, repoDir }));
     // Only a task here has its folders here; one on another computer has them swept there.
     const folders = record.deviceId
       ? []
-      : [
-          ...(record.worktreeDir && record.workspaceState === "present"
-            ? [record.worktreeDir]
-            : []),
-          join(taskFolder, TEMP_DIR_NAME),
-        ];
+      : [...(ownsCopy ? [cwd] : []), join(taskFolder, TEMP_DIR_NAME)];
     const report = await sweepLeftovers({
       taskFolder,
       ...(this.options.pauses
@@ -593,11 +596,13 @@ export function leftoverProgramsAt(
   keptJobs: KeptJobs,
   tasks: LeftoverProgramsOptions["tasks"],
   removeKept: NonNullable<LeftoverProgramsOptions["removeKept"]>,
+  lostCopy: NonNullable<LeftoverProgramsOptions["lostCopy"]>,
 ): LeftoverPrograms {
   return new LeftoverPrograms({
     crewmatesDir,
     keptJobs,
     removeKept,
+    lostCopy,
     pauses: diskPausesAt(dirname(crewmatesDir)),
     tasks,
     log: (line) => console.warn(`[leftovers] ${line}`),

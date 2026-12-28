@@ -138,6 +138,10 @@
   "feedComputerWorkOn": "{name} 컴퓨터가 다시 작업을 맡을 수 있어요.{where}",
   "feedContainerFinished": "완료: 하위 작업이 모두 끝났어요",
   "feedContainerStopped": "중지: 하위 작업이 하나도 진행되지 않았어요",
+  "feedCopiesNotRemoved": {
+    "plural": "count",
+    "other": "작업 사본 {count}개를 제거하지 못했어요. 다음에 시작할 때 다시 시도해요: {names}"
+  },
   "feedCrewMemoryHeld": "{program} 속도 줄임: 메모리 한도 도달",
   "feedCrewMemoryHeldAny": "이 작업의 프로그램 속도 줄임: 메모리 한도 도달",
   "feedCrewMemoryRefused": "{program}의 메모리 추가 요청 거부: 메모리 한도 도달",

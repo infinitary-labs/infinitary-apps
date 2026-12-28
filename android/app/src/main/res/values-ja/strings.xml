@@ -2922,6 +2922,9 @@
     <string name="feedComputerWorkOn">%1$s が再び作業を引き受けられるようになりました。%2$s</string>
     <string name="feedContainerFinished">完了：配下の作業はすべて終わりました</string>
     <string name="feedContainerStopped">停止：配下の作業はどれも進みませんでした</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="other">%1$s 件の作業コピーを削除できませんでした。次回の起動時にもう一度試します: %2$s</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">%1$s を減速：メモリの上限に達しました</string>
     <string name="feedCrewMemoryHeldAny">このタスクのプログラムを減速：メモリの上限に達しました</string>
     <string name="feedCrewMemoryRefused">%1$s のメモリ追加を拒否：メモリの上限に達しました</string>
@@ -5524,6 +5527,7 @@
     <string name="projectsCopiesMoveFailed">作業コピーを %1$s に移動できませんでした。そこにあるものは何も変更していません。タスクをもう一度開始してください。</string>
     <string name="projectsCopiesNotFullPath">フォルダは完全なパスで指定してください。</string>
     <string name="projectsCopiesNotPlain">%1$s の作業コピーの保存先は %2$s になりますが、それはファイルかリンクです。別のフォルダを選んでください。</string>
+    <string name="projectsCopiesNotThere">作業コピーが %1$s にありません。そこに戻すと、タスクが続きます</string>
     <string name="projectsCopiesNotWritable">Infinitary は %1$s に何も追加できません。書き込めるフォルダを選んでください。</string>
     <string name="projectsCopiesOtherDisk">%1$s は別のディスクにあります。Infinitary のデータがあるディスクのフォルダを選んでください。</string>
     <string name="projectsCopiesProjectThere">%1$s の作業コピーの保存先は %2$s になりますが、そこはすでにプロジェクトです。別のフォルダを選んでください。</string>
@@ -6129,6 +6133,7 @@
     <string name="recordNoteHostCopyLeftOn">作業コピーは %1$s に残っています - 連絡がつかない間にそのコンピューターが削除されたため、マージされていない作業はそこに残ります</string>
     <string name="recordNoteHostCopyRemoved">作業コピーを削除しました - 先に%1$sを保存しました</string>
     <string name="recordNoteHostCopyRemovedThere">%1$s の作業コピーを削除しました - 先に%2$sをこちらに保存しました</string>
+    <string name="recordNoteHostCopyStays">作業コピーを残しました - 削除できませんでした。フォルダを移動できなかったか、中に別の git チェックアウトがあります。解消してから、破棄すると削除できます</string>
     <string name="recordNoteHostDraftReadinessHeld">ドラフトの準備完了への切り替えを保留しています：%1$s</string>
     <string name="recordNoteHostDraftStillReported">プロジェクトのホストはまだドラフトと報告しています。以前の準備完了の依頼は適用されませんでした。</string>
     <string name="recordNoteHostFileCopied">%1$s から %2$s をタスクの受け渡し用フォルダにコピーしました（%3$s）</string>

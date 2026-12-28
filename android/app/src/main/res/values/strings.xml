@@ -3023,6 +3023,10 @@
     <string name="feedComputerWorkOn">%1$s can take work again.%2$s</string>
     <string name="feedContainerFinished">Done: everything under it is finished</string>
     <string name="feedContainerStopped">Stopped: nothing under it went ahead</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="one">%1$s working copy could not be removed, and the next start tries again: %2$s.</item>
+        <item quantity="other">%1$s working copies could not be removed, and the next start tries again: %2$s.</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">Slowed %1$s: memory limit reached</string>
     <string name="feedCrewMemoryHeldAny">Slowed this task\'s programs: memory limit reached</string>
     <string name="feedCrewMemoryRefused">Refused more memory to %1$s: memory limit reached</string>
@@ -5703,6 +5707,7 @@
     <string name="projectsCopiesMoveFailed">The working copy could not be moved to %1$s, and nothing there was changed. Start the task again.</string>
     <string name="projectsCopiesNotFullPath">Choose a folder by its full path.</string>
     <string name="projectsCopiesNotPlain">Working copies for %1$s would go in %2$s, which is a file or a link. Choose another folder.</string>
+    <string name="projectsCopiesNotThere">its working copy is not at %1$s; put it back there and the task goes on</string>
     <string name="projectsCopiesNotWritable">Infinitary cannot add anything to %1$s. Choose a folder it can write to.</string>
     <string name="projectsCopiesOtherDisk">%1$s is on another disk. Choose a folder on the disk Infinitary\'s data is on.</string>
     <string name="projectsCopiesProjectThere">Working copies for %1$s would go in %2$s, which is already a project. Choose another folder.</string>
@@ -6340,6 +6345,7 @@
     <string name="recordNoteHostCopyLeftOn">working copy left on %1$s - it was removed while out of reach, so any unmerged work stays there</string>
     <string name="recordNoteHostCopyRemoved">working copy removed - %1$s saved first</string>
     <string name="recordNoteHostCopyRemovedThere">working copy on %1$s removed - %2$s saved here first</string>
+    <string name="recordNoteHostCopyStays">working copy kept - it could not be removed: its folder could not be moved, or it holds another git checkout; clear that, then discard to remove it</string>
     <string name="recordNoteHostDraftReadinessHeld">Draft readiness is held: %1$s</string>
     <string name="recordNoteHostDraftStillReported">The host still reports a draft; the earlier readiness request did not apply.</string>
     <string name="recordNoteHostFileCopied">copied %2$s from %1$s into its hand-over folder (%3$s)</string>

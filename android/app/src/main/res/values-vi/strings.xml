@@ -2922,6 +2922,9 @@
     <string name="feedComputerWorkOn">%1$s có thể nhận công việc trở lại.%2$s</string>
     <string name="feedContainerFinished">Xong: mọi mục bên dưới đã hoàn tất</string>
     <string name="feedContainerStopped">Đã dừng: không có mục nào bên dưới tiếp tục</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="other">Không thể gỡ %1$s bản sao làm việc; lần khởi động tiếp theo sẽ thử lại: %2$s.</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">Đã làm chậm %1$s: chạm giới hạn bộ nhớ</string>
     <string name="feedCrewMemoryHeldAny">Đã làm chậm các chương trình của tác vụ này: chạm giới hạn bộ nhớ</string>
     <string name="feedCrewMemoryRefused">Đã từ chối thêm bộ nhớ cho %1$s: chạm giới hạn bộ nhớ</string>
@@ -5524,6 +5527,7 @@
     <string name="projectsCopiesMoveFailed">Không thể chuyển bản sao làm việc đến %1$s, và không có gì ở đó thay đổi. Hãy bắt đầu lại tác vụ.</string>
     <string name="projectsCopiesNotFullPath">Hãy chọn thư mục bằng đường dẫn đầy đủ.</string>
     <string name="projectsCopiesNotPlain">Các bản sao làm việc của %1$s sẽ nằm trong %2$s, vốn là một tệp hoặc liên kết. Hãy chọn thư mục khác.</string>
+    <string name="projectsCopiesNotThere">bản sao làm việc của nó không có ở %1$s; hãy đặt lại vào đó để tác vụ tiếp tục</string>
     <string name="projectsCopiesNotWritable">Infinitary không thể thêm gì vào %1$s. Hãy chọn một thư mục mà ứng dụng ghi được.</string>
     <string name="projectsCopiesOtherDisk">%1$s nằm trên ổ đĩa khác. Hãy chọn một thư mục trên ổ đĩa chứa dữ liệu của Infinitary.</string>
     <string name="projectsCopiesProjectThere">Các bản sao làm việc của %1$s sẽ nằm trong %2$s, nơi đã là một dự án. Hãy chọn thư mục khác.</string>
@@ -6129,6 +6133,7 @@
     <string name="recordNoteHostCopyLeftOn">bản sao làm việc được để lại trên %1$s - máy tính này đã bị gỡ bỏ khi đang ngoài tầm với, nên mọi công việc chưa gộp vẫn ở đó</string>
     <string name="recordNoteHostCopyRemoved">bản sao làm việc đã được gỡ bỏ - trước đó đã lưu %1$s</string>
     <string name="recordNoteHostCopyRemovedThere">bản sao làm việc trên %1$s đã được gỡ bỏ - trước đó đã lưu %2$s tại đây</string>
+    <string name="recordNoteHostCopyStays">bản sao làm việc được giữ lại - không thể gỡ: không chuyển được thư mục của nó, hoặc nó chứa một bản checkout git khác; hãy xử lý việc đó, rồi hủy bỏ để gỡ bản sao này</string>
     <string name="recordNoteHostDraftReadinessHeld">Việc đánh dấu bản nháp là sẵn sàng đang bị tạm giữ: %1$s</string>
     <string name="recordNoteHostDraftStillReported">Máy chủ dự án vẫn báo đây là bản nháp; yêu cầu đánh dấu sẵn sàng trước đó không có hiệu lực.</string>
     <string name="recordNoteHostFileCopied">đã sao chép %2$s từ %1$s vào thư mục chuyển giao của nó (%3$s)</string>

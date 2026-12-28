@@ -29,6 +29,7 @@ import { installSaid } from "../workspace/installText";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import { AccountRefusals } from "./accountRefusals";
 import { takeAppReport } from "./appTakenReports";
+import { CopyNotThere, endTurnNotInCopy, refuseLostCopy } from "./copyWait";
 import { computerOfTask, openTasksOn, tellConnectionBack } from "./crewConnection";
 import type { CrewCore } from "./crewCore";
 import { servesDirections } from "./crewDirections";
@@ -296,6 +297,7 @@ export class CrewTurns {
       const computers = computersNoteFor(this.core, task.id, task);
       const timeZone = timeZoneNoteFor(this.core, task.id, task);
       const folders = foldersNoteFor(this.core, task.id, task);
+      if (task.workspace) await refuseLostCopy(this.core, task.workspace);
       // What this very conversation read of its assignment, while it still holds it.
       const heldReview =
         foldsHeard &&
@@ -403,6 +405,8 @@ export class CrewTurns {
       // Use on leaves its project out, as read here or there: no model took its words.
       if (caught instanceof UseOnRefusal && !task.turn.pause && !task.turn.closing)
         endTurnLeftOut(this.core, task);
+      if (caught instanceof CopyNotThere && !task.turn.pause && !task.turn.closing)
+        endTurnNotInCopy(this.core, task, caught);
       // Its computer waits for its person's yes, or they said Not now
       // (docs/managed-policy.md, "A yes on this computer"): no model took
       // the words, which wait unspent on the lane for its next sweep. After

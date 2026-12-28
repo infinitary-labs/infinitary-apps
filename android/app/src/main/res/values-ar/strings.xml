@@ -3427,6 +3427,14 @@
     <string name="feedComputerWorkOn">يمكن لـ %1$s أخذ العمل مجددًا.%2$s</string>
     <string name="feedContainerFinished">اكتملت: انتهى كل ما تحتها</string>
     <string name="feedContainerStopped">توقفت: لم يمضِ شيء مما تحتها</string>
+    <plurals name="feedCopiesNotRemoved">
+        <item quantity="zero">تعذّرت إزالة %1$s نسخة عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$s.</item>
+        <item quantity="one">تعذّرت إزالة نسخة عمل واحدة، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$s.</item>
+        <item quantity="two">تعذّرت إزالة نسختي عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$s.</item>
+        <item quantity="few">تعذّرت إزالة %1$s نسخ عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$s.</item>
+        <item quantity="many">تعذّرت إزالة %1$s نسخة عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$s.</item>
+        <item quantity="other">تعذّرت إزالة %1$s نسخة عمل، وسيُحاول مجددًا عند بدء التشغيل التالي: %2$s.</item>
+    </plurals>
     <string name="feedCrewMemoryHeld">تم إبطاء %1$s: بلغ حد الذاكرة</string>
     <string name="feedCrewMemoryHeldAny">تم إبطاء برامج هذه المهمة: بلغ حد الذاكرة</string>
     <string name="feedCrewMemoryRefused">رُفض طلب %1$s لمزيد من الذاكرة: بلغ حد الذاكرة</string>
@@ -6419,6 +6427,7 @@
     <string name="projectsCopiesMoveFailed">تعذّر نقل نسخة العمل إلى %1$s، ولم يتغير شيء هناك. ابدأ المهمة مجددًا.</string>
     <string name="projectsCopiesNotFullPath">اختر مجلدًا بمساره الكامل.</string>
     <string name="projectsCopiesNotPlain">ستوضع نسخ العمل الخاصة بـ %1$s في %2$s، وهو ملف أو رابط. اختر مجلدًا آخر.</string>
+    <string name="projectsCopiesNotThere">نسخة عملها ليست في %1$s؛ أعدها إلى هناك لتتابع المهمة</string>
     <string name="projectsCopiesNotWritable">لا يستطيع Infinitary إضافة أي شيء إلى %1$s. اختر مجلدًا يمكنه الكتابة فيه.</string>
     <string name="projectsCopiesOtherDisk">‏%1$s على قرص آخر. اختر مجلدًا على القرص الذي توجد عليه بيانات Infinitary.</string>
     <string name="projectsCopiesProjectThere">ستوضع نسخ العمل الخاصة بـ %1$s في %2$s، وهو مشروع قائم بالفعل. اختر مجلدًا آخر.</string>
@@ -7184,6 +7193,7 @@
     <string name="recordNoteHostCopyLeftOn">بقيت نسخة العمل على %1$s - أُزيل الحاسوب وهو خارج المتناول، لذا يبقى هناك أي عمل لم يُدمج</string>
     <string name="recordNoteHostCopyRemoved">أُزيلت نسخة العمل - بعد حفظ %1$s أولًا</string>
     <string name="recordNoteHostCopyRemovedThere">أُزيلت نسخة العمل على %1$s - بعد حفظ %2$s هنا أولًا</string>
+    <string name="recordNoteHostCopyStays">أُبقيت نسخة العمل - تعذّرت إزالتها: لم يمكن نقل مجلدها، أو أنها تحتوي على نسخة git أخرى؛ عالج ذلك، ثم اختر «تجاهل» لإزالتها</string>
     <string name="recordNoteHostDraftReadinessHeld">طلب جعل المسودة جاهزة معلّق: %1$s</string>
     <string name="recordNoteHostDraftStillReported">ما زال مستضيف المشروع يُظهر طلب السحب مسودة؛ لم يسرِ طلب الجاهزية السابق.</string>
     <string name="recordNoteHostFileCopied">نُسخ %2$s من %1$s إلى مجلد التسليم الخاص بها (%3$s)</string>

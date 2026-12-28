@@ -933,8 +933,10 @@ export class ChangePublication {
         (!storyPassed || refreshRecord);
       if (refreshRecord) {
         if (input.around !== undefined || input.recovery !== undefined)
+          // i18n-exempt: a tool refusal served to the crewmate
           return "To refresh only the Careful review record in place, pass record without presentation, body, around or recovery.";
         if (!existing)
+          // i18n-exempt: a tool refusal served to the crewmate
           return `No open pull request was found for ${branch}. Open the pull request with a prepared story before refreshing its review record.`;
       }
       if (
@@ -942,7 +944,7 @@ export class ChangePublication {
         !refreshRecord &&
         (input.presentation === undefined || input.body !== undefined)
       )
-        return `Prepare the current change story with ${appTool("prepare_change")}, then pass its presentation revision, not body. Native media hosts confirm every selected attachment before publication; other description hosts receive text only. A plain branch keeps its story on the merge card. To change only the words around a published story, pass around, or pass record alone to refresh only the Careful review record in place. ${softHoldWords("story", "crewmate")}`;
+        return `Prepare the current change story with ${appTool("prepare_change")}, then pass its presentation revision, not body. Native media hosts confirm every selected attachment before publication; other description hosts receive text only. A plain branch keeps its story on the merge card. To change only the words around a published story, pass around; when the published story still describes the change (such as after a rebase), pass record alone to refresh only the Careful review record in place, and otherwise republish the story with presentation. ${softHoldWords("story", "crewmate")}`;
       if (!usesStory && input.presentation !== undefined)
         return "This host or existing pull request does not use saved change stories. Keep its existing delivery.";
       if (input.recovery?.squash && (!usesStory || !existing || input.around || input.record))
@@ -1124,6 +1126,7 @@ export class ChangePublication {
         });
         described = [
           carried,
+          // i18n-exempt: a tool answer served to the crewmate
           "Refreshed the Careful review record in place; the rest of the pull request description was preserved byte for byte.",
         ]
           .filter(Boolean)

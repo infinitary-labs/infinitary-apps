@@ -534,15 +534,21 @@ export class ChangePresentations {
       opening?.beforePublish?.(head);
       const updateLedger = async () => {
         // Keep the saved published region in sync when the live description still carried
-        // the unmodified published story region with an attestation; leave it untouched when
-        // someone edited the PR description manually so later story writes still guard those edits.
-        const regionUnchanged =
-          published.region.includes(NO_MISTAKES_ATTESTATION_PREFIX) &&
-          readPresentationRegion(currentBody, taskId, [published.region]) ===
-            presentationLines(published.region);
-        const nextRegion = regionUnchanged
+        // the unmodified published story region with an attestation (or already holds that
+        // exact region with the refreshed record after a write whose read-back or save failed);
+        // leave it untouched when someone edited the PR description manually so later story
+        // writes still guard those edits.
+        const candidateRegion = published.region.includes(NO_MISTAKES_ATTESTATION_PREFIX)
           ? replacePipelineAttestation(published.region, head, validation)
-          : published.region;
+          : undefined;
+        const liveRegion = candidateRegion
+          ? readPresentationRegion(currentBody, taskId, [published.region, candidateRegion])
+          : undefined;
+        const regionUnchanged =
+          candidateRegion !== undefined &&
+          (liveRegion === presentationLines(published.region) ||
+            liveRegion === presentationLines(candidateRegion));
+        const nextRegion = regionUnchanged ? candidateRegion : published.region;
         if (!recordFlag && nextRegion === published.region) return;
         const nextPublished =
           nextRegion === published.region

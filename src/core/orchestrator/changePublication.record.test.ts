@@ -18,6 +18,7 @@ import {
   readPipelineAttestation,
 } from "../forge";
 import { GithubGatewayService } from "./githubGateway";
+import { storyValidationOf } from "./reviewCarry";
 
 // Integration cohort (docs/test-cohorts.md): real git at the run's own
 // priority, the slowest test (the first, which loads the file's modules)
@@ -600,5 +601,92 @@ describe("refreshing a rebased fork pull request's Careful review record in plac
     expect(
       world.at.tasks.delivery.changePresentation("ab12cd34", world.branch)?.pipelineRecord,
     ).toBe(true);
+  });
+
+  it("converges the saved published region when a retry runs after a landed PATCH whose read-back failed", async () => {
+    const world = await forkWorld({ checksReadRecord: true });
+    const head2 = world.rebase();
+    seedDelivery(world.at.tasks, "ab12cd34", {
+      reviewVerdict: "pass",
+      reviewSha: head2,
+      liveValidation: carriedProof(world.head1, head2),
+    });
+
+    // Simulate a PATCH that lands on the host while read-back observes a transient mismatch,
+    // leaving the live PR holding the refreshed record and the saved ledger still holding head1.
+    let landedBody = "";
+    world.setOnNextReadBack(() => {
+      landedBody = world.getBody();
+      world.setBody(`${landedBody}\n\ntransient read-back mismatch`);
+    });
+    const firstAttempt = await world.at.service.publication.open("ab12cd34", {
+      title: world.prTitle,
+      record: true,
+    });
+    expect(firstAttempt).toContain("did not read back as sent");
+    expect(world.patches).toHaveLength(1);
+    expect(readRecord(landedBody, head2)).toEqual({
+      ok: true,
+      live: { verdict: "go", live: 1, total: 1 },
+    });
+    expect(
+      readPipelineAttestation(
+        world.at.tasks.delivery.changePresentation("ab12cd34", world.branch)?.published?.region ??
+          "",
+      )?.head,
+    ).toBe(world.head1);
+
+    // Retry once the live PR holds the landed refreshed body: no second PATCH is sent and
+    // the saved published region converges so the next story publish needs no manual-edit recovery.
+    world.setBody(landedBody);
+    const retry = await world.at.service.publication.open("ab12cd34", {
+      title: world.prTitle,
+      record: true,
+    });
+    expect(retry).toContain("Refreshed the Careful review record in place");
+    expect(world.patches).toHaveLength(1);
+    const converged = world.at.tasks.delivery.changePresentation(
+      "ab12cd34",
+      world.branch,
+    )?.published;
+    expect(converged?.region).toBe(landedBody);
+    expect(converged?.regionHash).toBe(createHash("sha256").update(landedBody).digest("hex"));
+
+    // Prove the next story publication succeeds without refusing as a manual edit.
+    const nextValidation = storyValidationOf(world.at.tasks.get("ab12cd34")?.delivery, head2, [
+      { id: "decisions-form", scenario: "Decisions form", evidence: "Verified." },
+    ]);
+    world.at.tasks.delivery.updateChangePresentation(
+      "ab12cd34",
+      (current) => {
+        const revision1 = current?.revisions[0];
+        if (!current || !revision1) throw new Error("Expected saved story ledger");
+        return {
+          ...current,
+          revisions: [
+            ...current.revisions,
+            {
+              ...revision1,
+              revision: 2,
+              head: head2,
+              title: "feat: add custom decision providers (v2)",
+              ...(nextValidation ? { liveValidation: nextValidation } : {}),
+            },
+          ],
+        };
+      },
+      world.branch,
+    );
+    const nextPublish = await world.at.service.publication.open("ab12cd34", {
+      title: world.prTitle,
+      presentation: 2,
+    });
+    expect(nextPublish).not.toContain("Someone edited");
+    expect(nextPublish).toContain("is already open");
+    expect(world.patches).toHaveLength(2);
+    expect(readRecord(world.getBody(), head2)).toEqual({
+      ok: true,
+      live: { verdict: "go", live: 1, total: 1 },
+    });
   });
 });

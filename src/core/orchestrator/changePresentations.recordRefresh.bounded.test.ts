@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import { arrange, BRANCH, HEAD, TASK } from "../../../tests/helpers/changePresentationsHarness";
+import { freshDatabase } from "../../../tests/helpers/database";
 import { noSurfaceProof } from "../../../tests/helpers/liveValidation";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { readPipelineAttestation } from "../forge";
+import { RepoRegistry } from "../workspace/repoRegistry";
+import { ChangeContext } from "./changeContext";
 
 // Intent: formal verification of in-place Careful review record refresh (Rule 3, exhaustive bounded check).
 // Rule: ChangePresentations.refreshRecord sends a description-only update
@@ -30,6 +33,11 @@ describe("bounded: ChangePresentations.refreshRecord writes iff every host, stor
     const publishedLedger = at.tasks.delivery.changePresentation(TASK, BRANCH);
     if (!publishedLedger) throw new Error("Expected published story ledger");
     const confirmedLedger = structuredClone(publishedLedger);
+    const context = new ChangeContext({
+      tasks: at.tasks,
+      repos: new RepoRegistry(freshDatabase()),
+      forgeFor: () => at.forge,
+    });
     let total = 0;
     let allowed = 0;
 
@@ -113,26 +121,40 @@ describe("bounded: ChangePresentations.refreshRecord writes iff every host, stor
               };
 
               seedDelivery(at.tasks, TASK, {
-                reviewVerdict: attestation === "attested" ? "pass" : undefined,
-                reviewSha: attestation === "attested" ? NEXT_HEAD : HEAD,
+                reviewVerdict: attestation === "unattested" ? undefined : "pass",
+                reviewSha: attestation === "unattested" ? HEAD : NEXT_HEAD,
                 liveValidation:
                   attestation === "no-validation" ? undefined : noSurfaceProof(NEXT_HEAD),
               });
 
-              const shouldPass =
-                host === "github.com" &&
-                !storyInComment &&
-                storyState === "confirmed" &&
-                headMode === "aligned" &&
-                attestation === "attested";
+              const expectedRefusal = (): string | null => {
+                if (storyInComment)
+                  return "A contributor review keeps the contributor's description unchanged; it has no review record to refresh.";
+                if (host !== "github.com")
+                  return "Only github.com pull requests carry Infinitary's Careful review record.";
+                if (storyState === "uncertain")
+                  return "Resolve the uncertain story publication before refreshing the Careful review record.";
+                if (storyState === "missing")
+                  return "This pull request has no published saved story yet. Prepare and publish its story before refreshing its review record.";
+                if (storyState === "wrong-number")
+                  return "Another pull request is open for this branch. Refusing to update its review record.";
+                if (prHead !== committed)
+                  return `The open pull request is at ${prHead}, not the current committed version ${committed}. Push the committed version before refreshing its review record.`;
+                if (remote !== committed)
+                  return "The pushed code does not match the current committed version. Push the reviewed version before refreshing its review record.";
+                if (attestation !== "attested")
+                  return `The current version ${NEXT_HEAD} needs a passed independent review and accepted live validation before its Careful review record can be refreshed.`;
+                return null;
+              };
 
+              const refusal = expectedRefusal();
               const run = () =>
                 at.service.refreshRecord(TASK, at.forge, BRANCH, {
-                  attests: () => attestation === "attested",
+                  attests: context.attestsAt(TASK),
                   record: true,
                 });
 
-              if (shouldPass) {
+              if (refusal === null) {
                 allowed++;
                 const updated = await run();
                 expect(at.update).toHaveBeenCalledTimes(1);
@@ -140,7 +162,7 @@ describe("bounded: ChangePresentations.refreshRecord writes iff every host, stor
                 expect(at.update.mock.calls[0]?.[2]).toBeUndefined();
                 expect(readPipelineAttestation(updated.body ?? "")?.head).toBe(NEXT_HEAD);
               } else {
-                await expect(run()).rejects.toThrow();
+                await expect(run()).rejects.toThrow(refusal);
                 expect(at.update).not.toHaveBeenCalled();
                 expect(at.change.body).toBe(beforeBody);
               }

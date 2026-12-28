@@ -435,6 +435,7 @@ describe("what is not the task's, in its copy's place", () => {
       expect(workspace.retireTaskWorktree(made)).resolves.toEqual({
         outcome: "kept",
         reason: expect.stringContaining(notItsOwn),
+        why: "replaced",
       }),
     "a discard": (workspace, made) =>
       expect(workspace.removeTaskWorktree(made)).resolves.toBeUndefined(),

@@ -5711,6 +5711,7 @@ object PhoneMessages {
     fun `recordNoteHostCopyLeftOn`(`computer`: String): String = PhoneWords.format("recordNoteHostCopyLeftOn", listOf(`computer`))
     fun `recordNoteHostCopyRemoved`(`saved`: String): String = PhoneWords.format("recordNoteHostCopyRemoved", listOf(`saved`))
     fun `recordNoteHostCopyRemovedThere`(`computer`: String, `saved`: String): String = PhoneWords.format("recordNoteHostCopyRemovedThere", listOf(`computer`, `saved`))
+    fun `recordNoteHostCopyReplaced`(): String = PhoneWords.format("recordNoteHostCopyReplaced", listOf())
     fun `recordNoteHostCopyStays`(): String = PhoneWords.format("recordNoteHostCopyStays", listOf())
     fun `recordNoteHostDraftReadinessHeld`(`problem`: String): String = PhoneWords.format("recordNoteHostDraftReadinessHeld", listOf(`problem`))
     fun `recordNoteHostDraftStillReported`(): String = PhoneWords.format("recordNoteHostDraftStillReported", listOf())

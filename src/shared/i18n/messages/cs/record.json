@@ -567,6 +567,7 @@
   "recordNoteHostCopyLeftOn": "pracovní kopie ponechána na počítači {computer} – byla odstraněna, když byl mimo dosah, takže nesloučená práce tam zůstává",
   "recordNoteHostCopyRemoved": "pracovní kopie odstraněna – nejdřív uloženo: {saved}",
   "recordNoteHostCopyRemovedThere": "pracovní kopie na počítači {computer} odstraněna – nejdřív uloženo sem: {saved}",
+  "recordNoteHostCopyReplaced": "pracovní kopie nenalezena – nelze ověřit, že složka na jejím místě patří tomuto úkolu; vraťte kopii na místo, aby se její práce uložila, nebo na ni zahozením zapomeňte a tu složku nechte být",
   "recordNoteHostCopyStays": "pracovní kopie zachována – nepodařilo se ji odstranit: její složku nešlo přesunout, nebo obsahuje jinou kopii gitu; vyřešte to a pak ji zahozením odstraníte",
   "recordNoteHostDraftReadinessHeld": "Označení konceptu jako připraveného je zadrženo: {problem}",
   "recordNoteHostDraftStillReported": "Hostitel stále hlásí koncept; dřívější žádost o označení jako připravený se neuplatnila.",

@@ -5711,6 +5711,7 @@ public enum PhoneMessages {
     public static func `recordNoteHostCopyLeftOn`(`computer`: String) -> String { PhoneWords.format("recordNoteHostCopyLeftOn", [`computer`]) }
     public static func `recordNoteHostCopyRemoved`(`saved`: String) -> String { PhoneWords.format("recordNoteHostCopyRemoved", [`saved`]) }
     public static func `recordNoteHostCopyRemovedThere`(`computer`: String, `saved`: String) -> String { PhoneWords.format("recordNoteHostCopyRemovedThere", [`computer`, `saved`]) }
+    public static func `recordNoteHostCopyReplaced`() -> String { PhoneWords.format("recordNoteHostCopyReplaced", []) }
     public static func `recordNoteHostCopyStays`() -> String { PhoneWords.format("recordNoteHostCopyStays", []) }
     public static func `recordNoteHostDraftReadinessHeld`(`problem`: String) -> String { PhoneWords.format("recordNoteHostDraftReadinessHeld", [`problem`]) }
     public static func `recordNoteHostDraftStillReported`() -> String { PhoneWords.format("recordNoteHostDraftStillReported", []) }
@@ -16590,6 +16591,7 @@ extension PhoneWords {
         "recordNoteHostCopyLeftOn": ["computer"],
         "recordNoteHostCopyRemoved": ["saved"],
         "recordNoteHostCopyRemovedThere": ["computer", "saved"],
+        "recordNoteHostCopyReplaced": [],
         "recordNoteHostCopyStays": [],
         "recordNoteHostDraftReadinessHeld": ["problem"],
         "recordNoteHostDraftStillReported": [],

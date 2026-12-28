@@ -6769,6 +6769,7 @@
     <string name="recordNoteHostCopyLeftOn">pracovní kopie ponechána na počítači %1$s – byla odstraněna, když byl mimo dosah, takže nesloučená práce tam zůstává</string>
     <string name="recordNoteHostCopyRemoved">pracovní kopie odstraněna – nejdřív uloženo: %1$s</string>
     <string name="recordNoteHostCopyRemovedThere">pracovní kopie na počítači %1$s odstraněna – nejdřív uloženo sem: %2$s</string>
+    <string name="recordNoteHostCopyReplaced">pracovní kopie nenalezena – nelze ověřit, že složka na jejím místě patří tomuto úkolu; vraťte kopii na místo, aby se její práce uložila, nebo na ni zahozením zapomeňte a tu složku nechte být</string>
     <string name="recordNoteHostCopyStays">pracovní kopie zachována – nepodařilo se ji odstranit: její složku nešlo přesunout, nebo obsahuje jinou kopii gitu; vyřešte to a pak ji zahozením odstraníte</string>
     <string name="recordNoteHostDraftReadinessHeld">Označení konceptu jako připraveného je zadrženo: %1$s</string>
     <string name="recordNoteHostDraftStillReported">Hostitel stále hlásí koncept; dřívější žádost o označení jako připravený se neuplatnila.</string>

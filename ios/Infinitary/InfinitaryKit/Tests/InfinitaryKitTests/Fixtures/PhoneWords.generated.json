@@ -4695,6 +4695,7 @@
   {"said":{"m":"recordNoteHostCopyLeftOn","a":{"computer":"‹computer›"}},"words":"working copy left on ‹computer› - it was removed while out of reach, so any unmerged work stays there"},
   {"said":{"m":"recordNoteHostCopyRemoved","a":{"saved":"‹saved›"}},"words":"working copy removed - ‹saved› saved first"},
   {"said":{"m":"recordNoteHostCopyRemovedThere","a":{"computer":"‹computer›","saved":"‹saved›"}},"words":"working copy on ‹computer› removed - ‹saved› saved here first"},
+  {"said":{"m":"recordNoteHostCopyReplaced"},"words":"working copy not found - the folder in its place is not known to be this task's; put the copy back to have its work saved, or discard to forget the copy and leave that folder alone"},
   {"said":{"m":"recordNoteHostCopyStays"},"words":"working copy kept - it could not be removed: its folder could not be moved, or it holds another git checkout; clear that, then discard to remove it"},
   {"said":{"m":"recordNoteHostDraftReadinessHeld","a":{"problem":"‹problem›"}},"words":"Draft readiness is held: ‹problem›"},
   {"said":{"m":"recordNoteHostDraftStillReported"},"words":"The host still reports a draft; the earlier readiness request did not apply."},

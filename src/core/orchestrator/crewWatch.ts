@@ -339,7 +339,7 @@ export class CrewWatch {
           reason: caught instanceof Error ? caught.message : String(caught),
         }),
       );
-      if (retired.outcome === "kept") (retired.blocked ? blocked : kept).push(name);
+      if (retired.outcome === "kept") (retired.why ? blocked : kept).push(name);
       else if (retired.kept) {
         console.info(`[workspace] removed ${name}; its work is saved at ${retired.kept.ref}`);
       }

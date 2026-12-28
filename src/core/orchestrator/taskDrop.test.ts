@@ -75,7 +75,7 @@ describe("the one drop", () => {
     vi.mocked(workspace.retireTaskWorktree).mockResolvedValue({
       outcome: "kept",
       reason: "held",
-      blocked: true,
+      why: "blocked",
     });
     vi.mocked(workspace.removeTaskWorktree).mockRejectedValue(new CopyStays("held"));
 

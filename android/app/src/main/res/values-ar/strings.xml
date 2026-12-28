@@ -7193,6 +7193,7 @@
     <string name="recordNoteHostCopyLeftOn">بقيت نسخة العمل على %1$s - أُزيل الحاسوب وهو خارج المتناول، لذا يبقى هناك أي عمل لم يُدمج</string>
     <string name="recordNoteHostCopyRemoved">أُزيلت نسخة العمل - بعد حفظ %1$s أولًا</string>
     <string name="recordNoteHostCopyRemovedThere">أُزيلت نسخة العمل على %1$s - بعد حفظ %2$s هنا أولًا</string>
+    <string name="recordNoteHostCopyReplaced">لم يُعثر على نسخة العمل - لا يمكن التأكد من أن المجلد الموجود في مكانها يخص هذه المهمة؛ أعد النسخة إلى مكانها ليُحفظ عملها، أو اختر «تجاهل» لنسيان النسخة وترك ذلك المجلد كما هو</string>
     <string name="recordNoteHostCopyStays">أُبقيت نسخة العمل - تعذّرت إزالتها: لم يمكن نقل مجلدها، أو أنها تحتوي على نسخة git أخرى؛ عالج ذلك، ثم اختر «تجاهل» لإزالتها</string>
     <string name="recordNoteHostDraftReadinessHeld">طلب جعل المسودة جاهزة معلّق: %1$s</string>
     <string name="recordNoteHostDraftStillReported">ما زال مستضيف المشروع يُظهر طلب السحب مسودة؛ لم يسرِ طلب الجاهزية السابق.</string>

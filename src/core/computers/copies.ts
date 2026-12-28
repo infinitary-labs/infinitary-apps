@@ -147,6 +147,13 @@ export type FileCheck = {
 /** A task's own copy that is still there after a removal was asked for: its record keeps naming it. */
 export class CopyStays extends Error {}
 
+/**
+ * What stands in the place of a task's copy in a chosen folder is not provably
+ * the task's: nothing there is read, saved or removed, and a discard only ends
+ * the record's naming of it.
+ */
+export class CopyReplaced extends Error {}
+
 /** A copy holding edits or commits that neither merged nor are kept at the home: it stays. */
 export class CopyHoldsUnkeptWork extends CopyStays {
   constructor() {
@@ -166,8 +173,12 @@ export function refuseUnkeptWork(unkept: UnmergedWork): void {
 export type CopyRetirement =
   /** Gone, with what it held saved first when anything never merged. */
   | { outcome: "removed"; kept: KeptWork | null }
-  /** It stays: its save failed or it holds work the save did not, or, `blocked`, it could not be removed yet (`CopyStays`). */
-  | { outcome: "kept"; reason: string; blocked?: true }
+  /**
+   * It stays: its save failed or it holds work the save did not. Or `why`: it
+   * could not be removed yet (`CopyStays`), or what is there is not provably
+   * the task's (`CopyReplaced`).
+   */
+  | { outcome: "kept"; reason: string; why?: "blocked" | "replaced" }
   /** It stays: its work has nowhere at the home to be kept (`retireCopy`'s `home`). */
   | { outcome: "nowhere"; kept: KeptWork };
 
@@ -197,6 +208,8 @@ export async function retireCopy(
   } catch (caught) {
     // A link that went proves nothing about the save: the next contact tries again.
     if (caught instanceof DeviceOutOfReachError) throw caught;
+    if (caught instanceof CopyReplaced)
+      return { outcome: "kept", reason: caught.message, why: "replaced" };
     return { outcome: "kept", reason: messageOf(caught) };
   }
   if (kept) {
@@ -209,7 +222,7 @@ export async function retireCopy(
   } catch (caught) {
     if (caught instanceof CopyHoldsUnkeptWork) return { outcome: "kept", reason: caught.message };
     if (caught instanceof CopyStays)
-      return { outcome: "kept", reason: caught.message, blocked: true };
+      return { outcome: "kept", reason: caught.message, why: "blocked" };
     throw caught;
   }
   return { outcome: "removed", kept };

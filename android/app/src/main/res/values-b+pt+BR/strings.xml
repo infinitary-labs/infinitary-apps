@@ -6557,6 +6557,7 @@
     <string name="recordNoteHostCopyLeftOn">cópia de trabalho deixada em %1$s - o computador foi removido enquanto estava fora de alcance, então todo trabalho não mesclado fica lá</string>
     <string name="recordNoteHostCopyRemoved">cópia de trabalho removida, depois de salvar %1$s</string>
     <string name="recordNoteHostCopyRemovedThere">cópia de trabalho em %1$s removida, depois de salvar aqui %2$s</string>
+    <string name="recordNoteHostCopyReplaced">cópia de trabalho não encontrada - não é possível confirmar que a pasta no lugar dela é desta tarefa; coloque a cópia de volta para que o trabalho dela seja salvo, ou descarte a tarefa para esquecer a cópia e deixar essa pasta como está</string>
     <string name="recordNoteHostCopyStays">cópia de trabalho mantida - não foi possível removê-la: a pasta dela não pôde ser movida ou contém outra cópia do git; resolva isso e depois descarte a tarefa para removê-la</string>
     <string name="recordNoteHostDraftReadinessHeld">A marcação do rascunho como pronto para revisão está retida: %1$s</string>
     <string name="recordNoteHostDraftStillReported">O host ainda informa um rascunho; o pedido anterior para marcá-lo como pronto para revisão não teve efeito.</string>

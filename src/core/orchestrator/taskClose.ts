@@ -892,7 +892,7 @@ export class TaskClosing {
         ...(options.noteKept === false ? { noteKept: false } : {}),
       },
     );
-    return closed.outcome === "kept" && closed.blocked ? "blocked" : closed.outcome;
+    return closed.outcome === "kept" && closed.why ? "blocked" : closed.outcome;
   }
 
   /**

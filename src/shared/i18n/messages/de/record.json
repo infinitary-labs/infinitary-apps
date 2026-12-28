@@ -533,6 +533,7 @@
   "recordNoteHostCopyLeftOn": "Arbeitskopie auf {computer} zurückgelassen – der Computer wurde entfernt, während er außer Reichweite war, deshalb bleibt nicht zusammengeführte Arbeit dort",
   "recordNoteHostCopyRemoved": "Arbeitskopie entfernt – {saved} vorher gesichert",
   "recordNoteHostCopyRemovedThere": "Arbeitskopie auf {computer} entfernt – {saved} vorher hier gesichert",
+  "recordNoteHostCopyReplaced": "Arbeitskopie nicht gefunden – es ist nicht sicher, dass der Ordner an ihrer Stelle zu dieser Aufgabe gehört; leg die Kopie zurück, damit ihre Arbeit gesichert wird, oder verwirf die Aufgabe, um die Kopie zu vergessen und diesen Ordner unberührt zu lassen",
   "recordNoteHostCopyStays": "Arbeitskopie behalten – sie ließ sich nicht entfernen: Ihr Ordner ließ sich nicht verschieben, oder sie enthält einen anderen Git-Checkout; behebe das, dann entfernt Verwerfen sie",
   "recordNoteHostDraftReadinessHeld": "Der Entwurf wird noch nicht als bereit markiert: {problem}",
   "recordNoteHostDraftStillReported": "Der Host meldet weiterhin einen Entwurf; die frühere Anfrage, ihn als bereit zu markieren, wurde nicht angewendet.",

@@ -6133,6 +6133,7 @@
     <string name="recordNoteHostCopyLeftOn">作業コピーは %1$s に残っています - 連絡がつかない間にそのコンピューターが削除されたため、マージされていない作業はそこに残ります</string>
     <string name="recordNoteHostCopyRemoved">作業コピーを削除しました - 先に%1$sを保存しました</string>
     <string name="recordNoteHostCopyRemovedThere">%1$s の作業コピーを削除しました - 先に%2$sをこちらに保存しました</string>
+    <string name="recordNoteHostCopyReplaced">作業コピーが見つかりません - その場所にあるフォルダがこのタスクのものか確認できません。コピーを元に戻すと作業が保存されます。破棄すると、コピーの記録だけがなくなり、そのフォルダはそのまま残ります</string>
     <string name="recordNoteHostCopyStays">作業コピーを残しました - 削除できませんでした。フォルダを移動できなかったか、中に別の git チェックアウトがあります。解消してから、破棄すると削除できます</string>
     <string name="recordNoteHostDraftReadinessHeld">ドラフトの準備完了への切り替えを保留しています：%1$s</string>
     <string name="recordNoteHostDraftStillReported">プロジェクトのホストはまだドラフトと報告しています。以前の準備完了の依頼は適用されませんでした。</string>

@@ -1,6 +1,6 @@
 import { dirname, join, resolve } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
-import { CopyStays } from "../computers/copies";
+import { CopyReplaced, CopyStays } from "../computers/copies";
 import { pathExists } from "../plainFs";
 import { type CopyPlaces, HOLDS_OTHER_WORK } from "./copyPlaces";
 import { holdsOtherWork } from "./markedCaches";
@@ -143,7 +143,7 @@ export async function onlyTheTasks(
   if (!places || !(await lostCopy(places, copy))) return copy;
   if (strict && (await pathExists(copy.cwd)))
     // i18n-exempt: a reason kept in the note's data and the log, never drawn
-    throw new Error(`${copy.cwd} is not this task's own working copy.`);
+    throw new CopyReplaced(`${copy.cwd} is not this task's own working copy.`);
   return { ...copy, cwd: "" };
 }
 

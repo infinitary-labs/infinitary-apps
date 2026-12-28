@@ -5494,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "copie de travail laissée sur %1$@ – l’ordinateur a été retiré alors qu’il était hors de portée, tout travail non fusionné y reste donc";
 "recordNoteHostCopyRemoved" = "copie de travail supprimée, après enregistrement de %1$@";
 "recordNoteHostCopyRemovedThere" = "copie de travail supprimée sur %1$@, après enregistrement ici de %2$@";
+"recordNoteHostCopyReplaced" = "copie de travail introuvable – rien ne confirme que le dossier à sa place appartient à cette tâche ; remettez la copie en place pour que son travail soit enregistré, ou abandonnez la tâche pour oublier la copie et laisser ce dossier tel quel";
 "recordNoteHostCopyStays" = "copie de travail conservée – elle n’a pas pu être supprimée : son dossier n’a pas pu être déplacé, ou elle contient une autre copie git ; réglez cela, puis abandonnez la tâche pour la supprimer";
 "recordNoteHostDraftReadinessHeld" = "Le passage du brouillon en prêt pour la revue est retenu : %1$@";
 "recordNoteHostDraftStillReported" = "L’hébergeur signale toujours un brouillon ; la demande précédente de passage en prêt pour la revue n’a pas pris effet.";

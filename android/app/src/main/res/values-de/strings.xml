@@ -6345,6 +6345,7 @@
     <string name="recordNoteHostCopyLeftOn">Arbeitskopie auf %1$s zurückgelassen – der Computer wurde entfernt, während er außer Reichweite war, deshalb bleibt nicht zusammengeführte Arbeit dort</string>
     <string name="recordNoteHostCopyRemoved">Arbeitskopie entfernt – %1$s vorher gesichert</string>
     <string name="recordNoteHostCopyRemovedThere">Arbeitskopie auf %1$s entfernt – %2$s vorher hier gesichert</string>
+    <string name="recordNoteHostCopyReplaced">Arbeitskopie nicht gefunden – es ist nicht sicher, dass der Ordner an ihrer Stelle zu dieser Aufgabe gehört; leg die Kopie zurück, damit ihre Arbeit gesichert wird, oder verwirf die Aufgabe, um die Kopie zu vergessen und diesen Ordner unberührt zu lassen</string>
     <string name="recordNoteHostCopyStays">Arbeitskopie behalten – sie ließ sich nicht entfernen: Ihr Ordner ließ sich nicht verschieben, oder sie enthält einen anderen Git-Checkout; behebe das, dann entfernt Verwerfen sie</string>
     <string name="recordNoteHostDraftReadinessHeld">Der Entwurf wird noch nicht als bereit markiert: %1$s</string>
     <string name="recordNoteHostDraftStillReported">Der Host meldet weiterhin einen Entwurf; die frühere Anfrage, ihn als bereit zu markieren, wurde nicht angewendet.</string>

@@ -516,6 +516,7 @@
   "recordNoteHostCopyLeftOn": "作業コピーは {computer} に残っています - 連絡がつかない間にそのコンピューターが削除されたため、マージされていない作業はそこに残ります",
   "recordNoteHostCopyRemoved": "作業コピーを削除しました - 先に{saved}を保存しました",
   "recordNoteHostCopyRemovedThere": "{computer} の作業コピーを削除しました - 先に{saved}をこちらに保存しました",
+  "recordNoteHostCopyReplaced": "作業コピーが見つかりません - その場所にあるフォルダがこのタスクのものか確認できません。コピーを元に戻すと作業が保存されます。破棄すると、コピーの記録だけがなくなり、そのフォルダはそのまま残ります",
   "recordNoteHostCopyStays": "作業コピーを残しました - 削除できませんでした。フォルダを移動できなかったか、中に別の git チェックアウトがあります。解消してから、破棄すると削除できます",
   "recordNoteHostDraftReadinessHeld": "ドラフトの準備完了への切り替えを保留しています：{problem}",
   "recordNoteHostDraftStillReported": "プロジェクトのホストはまだドラフトと報告しています。以前の準備完了の依頼は適用されませんでした。",

@@ -5494,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "bản sao làm việc được để lại trên %1$@ - máy tính này đã bị gỡ bỏ khi đang ngoài tầm với, nên mọi công việc chưa gộp vẫn ở đó";
 "recordNoteHostCopyRemoved" = "bản sao làm việc đã được gỡ bỏ - trước đó đã lưu %1$@";
 "recordNoteHostCopyRemovedThere" = "bản sao làm việc trên %1$@ đã được gỡ bỏ - trước đó đã lưu %2$@ tại đây";
+"recordNoteHostCopyReplaced" = "không tìm thấy bản sao làm việc - không thể xác nhận thư mục ở chỗ của nó là của tác vụ này; hãy đặt lại bản sao để công việc của nó được lưu, hoặc hủy bỏ để quên bản sao và giữ nguyên thư mục đó";
 "recordNoteHostCopyStays" = "bản sao làm việc được giữ lại - không thể gỡ: không chuyển được thư mục của nó, hoặc nó chứa một bản checkout git khác; hãy xử lý việc đó, rồi hủy bỏ để gỡ bản sao này";
 "recordNoteHostDraftReadinessHeld" = "Việc đánh dấu bản nháp là sẵn sàng đang bị tạm giữ: %1$@";
 "recordNoteHostDraftStillReported" = "Máy chủ dự án vẫn báo đây là bản nháp; yêu cầu đánh dấu sẵn sàng trước đó không có hiệu lực.";

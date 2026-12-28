@@ -165758,6 +165758,41 @@ var PhoneCardCatalog = (function(exports) {
     }
     return `working copy on ${computer} removed - ${saved} saved here first`;
   }
+  function recordNoteHostCopyReplaced() {
+    switch (currentLanguage()) {
+      case "ar":
+        return `لم يُعثر على نسخة العمل - لا يمكن التأكد من أن المجلد الموجود في مكانها يخص هذه المهمة؛ أعد النسخة إلى مكانها ليُحفظ عملها، أو اختر «تجاهل» لنسيان النسخة وترك ذلك المجلد كما هو`;
+      case "cs":
+        return `pracovní kopie nenalezena – nelze ověřit, že složka na jejím místě patří tomuto úkolu; vraťte kopii na místo, aby se její práce uložila, nebo na ni zahozením zapomeňte a tu složku nechte být`;
+      case "de":
+        return `Arbeitskopie nicht gefunden – es ist nicht sicher, dass der Ordner an ihrer Stelle zu dieser Aufgabe gehört; leg die Kopie zurück, damit ihre Arbeit gesichert wird, oder verwirf die Aufgabe, um die Kopie zu vergessen und diesen Ordner unberührt zu lassen`;
+      case "es":
+        return `copia de trabajo no encontrada - no se puede confirmar que la carpeta que está en su lugar sea de esta tarea; vuelve a poner la copia para que se guarde su trabajo, o descarta la tarea para olvidar la copia y dejar esa carpeta como está`;
+      case "fr":
+        return `copie de travail introuvable – rien ne confirme que le dossier à sa place appartient à cette tâche ; remettez la copie en place pour que son travail soit enregistré, ou abandonnez la tâche pour oublier la copie et laisser ce dossier tel quel`;
+      case "ja":
+        return `作業コピーが見つかりません - その場所にあるフォルダがこのタスクのものか確認できません。コピーを元に戻すと作業が保存されます。破棄すると、コピーの記録だけがなくなり、そのフォルダはそのまま残ります`;
+      case "ko":
+        return `작업 사본을 찾지 못했어요 - 그 자리에 있는 폴더가 이 작업의 것인지 확인할 수 없어요. 사본을 되돌려 놓으면 작업 내용이 저장되고, 폐기하면 사본의 기록만 지우고 그 폴더는 그대로 둬요`;
+      case "pl":
+        return `nie znaleziono kopii roboczej – nie da się potwierdzić, że folder na jej miejscu należy do tego zadania; przywróć kopię, aby jej praca została zapisana, albo odrzuć, aby zapomnieć o kopii i zostawić ten folder bez zmian`;
+      case "pt-BR":
+        return `cópia de trabalho não encontrada - não é possível confirmar que a pasta no lugar dela é desta tarefa; coloque a cópia de volta para que o trabalho dela seja salvo, ou descarte a tarefa para esquecer a cópia e deixar essa pasta como está`;
+      case "ru":
+        return `рабочая копия не найдена — нельзя подтвердить, что папка на её месте относится к этой задаче; верните копию, чтобы её работа была сохранена, или отбросьте задачу, чтобы забыть о копии и не трогать эту папку`;
+      case "vi":
+        return `không tìm thấy bản sao làm việc - không thể xác nhận thư mục ở chỗ của nó là của tác vụ này; hãy đặt lại bản sao để công việc của nó được lưu, hoặc hủy bỏ để quên bản sao và giữ nguyên thư mục đó`;
+      case "zh-Hans":
+        return `未找到工作副本——无法确认它原来位置上的文件夹属于此任务；将副本放回即可保存它的工作，或丢弃以忘记此副本，并让该文件夹保持原样`;
+      case "zh-Hant":
+        return `找不到工作副本：無法確認它原來位置上的資料夾屬於此任務；將副本放回即可儲存它的工作，或捨棄以忘記此副本，並讓該資料夾保持原樣`;
+      case "en-XA":
+        return `[ŵöŕķîñĝ çöþý ñöţ ƒöûñð - ţĥé ƒöļðéŕ îñ îţš þļáçé îš ñöţ ķñöŵñ ţö ƀé ţĥîš ţášķ'š; þûţ ţĥé çöþý ƀáçķ ţö ĥáṽé îţš ŵöŕķ šáṽéð, öŕ ðîšçáŕð ţö ƒöŕĝéţ ţĥé çöþý áñð ļéáṽé ţĥáţ ƒöļðéŕ áļöñé ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~]`;
+      case "ar-XB":
+        return `‮working copy not found - the folder in its place is not known to be this task's; put the copy back to have its work saved, or discard to forget the copy and leave that folder alone‬`;
+    }
+    return `working copy not found - the folder in its place is not known to be this task's; put the copy back to have its work saved, or discard to forget the copy and leave that folder alone`;
+  }
   function recordNoteHostCopyStays() {
     switch (currentLanguage()) {
       case "ar":
@@ -368096,6 +368131,7 @@ var PhoneCardCatalog = (function(exports) {
     recordNoteHostCopyLeftOn,
     recordNoteHostCopyRemoved,
     recordNoteHostCopyRemovedThere,
+    recordNoteHostCopyReplaced,
     recordNoteHostCopyStays,
     recordNoteHostDraftReadinessHeld,
     recordNoteHostDraftStillReported,
@@ -377574,6 +377610,7 @@ var PhoneCardCatalog = (function(exports) {
     "recordNoteHostCopyLeftOn": ["computer"],
     "recordNoteHostCopyRemoved": ["saved"],
     "recordNoteHostCopyRemovedThere": ["computer", "saved"],
+    "recordNoteHostCopyReplaced": [],
     "recordNoteHostCopyStays": [],
     "recordNoteHostDraftReadinessHeld": ["problem"],
     "recordNoteHostDraftStillReported": [],
@@ -387057,6 +387094,7 @@ var PhoneCardCatalog = (function(exports) {
     recordNoteHostCopyLeftOn,
     recordNoteHostCopyRemoved,
     recordNoteHostCopyRemovedThere,
+    recordNoteHostCopyReplaced,
     recordNoteHostCopyStays,
     recordNoteHostDraftReadinessHeld,
     recordNoteHostDraftStillReported,

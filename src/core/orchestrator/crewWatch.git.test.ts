@@ -9,7 +9,14 @@
 
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join } from "node:path";
 import type { ChangePresentation } from "@shared/changePresentation";
 import { englishOf, said } from "@shared/i18n/said";
@@ -142,7 +149,8 @@ describe("closed task worktrees always go, work saved first (real git)", {
   const REAL_GIT_WAIT = { timeout: 20_000, interval: 25 };
 
   const kept = (taskId: string) => `refs/infinitary/kept/${taskId}`;
-  const words = (note: "recordNoteHostCopyStays") => englishOf(said(note));
+  const words = (note: `recordNoteHostCopy${"Kept" | "Stays" | "Replaced"}`) =>
+    englishOf(said(note));
 
   async function refExists(repoDir: string, ref: string): Promise<boolean> {
     try {
@@ -523,6 +531,38 @@ describe("closed task worktrees always go, work saved first (real git)", {
     await supervisor.settling.settle.settleTask(taskId, "discard", true);
     expect(tasks.get(taskId)?.workspaceState).toBe("removed");
     expect(existsSync(cwd)).toBe(false);
+  });
+
+  // Issue #3132: another tool's worktree in the copy's place is never the task's to save or remove.
+  // A discard only ends the record's naming of the copy, and the note says so.
+  it("another tool's worktree in the copy's place at a close stays, and a discard only forgets the copy", async () => {
+    const harness = await commissionReal({
+      folder: realpathSync(scratchDir("infinitary-chosen-replaced-")),
+    });
+    const { cwd, repoDir, taskId, tasks, supervisor, events } = harness;
+    renameSync(cwd, join(scratchDir("infinitary-chosen-aside-"), "aside"));
+    await git(repoDir, ["worktree", "add", "--force", "-b", "other-tool", cwd]);
+    writeFileSync(join(cwd, "draft.txt"), "only here\n");
+
+    await supervisor.sessions.interruptCrewmate(taskId, "cancel");
+    const notes = () => tasks.timeline(taskId).map((event) => event.text);
+    await vi.waitFor(
+      () => expect(notes()).toContain(words("recordNoteHostCopyReplaced")),
+      REAL_GIT_WAIT,
+    );
+    expect(tasks.get(taskId)?.workspaceState).toBe("present");
+    await supervisor.watch.reconcileFleetHygiene();
+    expect(events.filter((event) => event.type === "firstmate_note")).toEqual([
+      expect.objectContaining({
+        text: '1 working copy could not be removed, and the next start tries again: "Tidy the meter test".',
+      }),
+    ]);
+
+    await supervisor.settling.settle.settleTask(taskId, "discard", true);
+    expect(tasks.get(taskId)?.workspaceState).toBe("removed");
+    expect(readFileSync(join(cwd, "draft.txt"), "utf8")).toBe("only here\n");
+    expect(await git(repoDir, ["worktree", "list", "--porcelain"])).toContain(`worktree ${cwd}`);
+    expect(notes()).not.toContain(words("recordNoteHostCopyKept"));
   });
 
   it("a save that fails keeps the tree and branch, and says so in the feed", async () => {

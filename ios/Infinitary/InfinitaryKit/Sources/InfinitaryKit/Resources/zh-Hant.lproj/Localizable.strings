@@ -5494,6 +5494,7 @@
 "recordNoteHostCopyLeftOn" = "工作副本留在 %1$@ 上：它是在連絡不上時被移除的，所以尚未合併的工作仍留在那裡";
 "recordNoteHostCopyRemoved" = "工作副本已移除：先儲存了%1$@";
 "recordNoteHostCopyRemovedThere" = "%1$@ 上的工作副本已移除：先在本機儲存了%2$@";
+"recordNoteHostCopyReplaced" = "找不到工作副本：無法確認它原來位置上的資料夾屬於此任務；將副本放回即可儲存它的工作，或捨棄以忘記此副本，並讓該資料夾保持原樣";
 "recordNoteHostCopyStays" = "工作副本已保留：無法移除它，因為它的資料夾無法移動，或其中有另一個 git 簽出；請先處理，然後捨棄即可移除";
 "recordNoteHostDraftReadinessHeld" = "草稿轉為可審查已暫緩：%1$@";
 "recordNoteHostDraftStillReported" = "專案的主機仍回報它是草稿；先前轉為可審查的請求沒有生效。";

@@ -567,6 +567,7 @@
   "recordNoteHostCopyLeftOn": "kopia robocza została na komputerze ({computer}) – komputer usunięto, gdy był poza zasięgiem, więc cała niescalona praca zostaje tam",
   "recordNoteHostCopyRemoved": "usunięto kopię roboczą – najpierw zapisano {saved}",
   "recordNoteHostCopyRemovedThere": "usunięto kopię roboczą na komputerze {computer} – najpierw zapisano tutaj {saved}",
+  "recordNoteHostCopyReplaced": "nie znaleziono kopii roboczej – nie da się potwierdzić, że folder na jej miejscu należy do tego zadania; przywróć kopię, aby jej praca została zapisana, albo odrzuć, aby zapomnieć o kopii i zostawić ten folder bez zmian",
   "recordNoteHostCopyStays": "zachowano kopię roboczą – nie udało się jej usunąć: nie dało się przenieść jej folderu albo zawiera inną kopię git; usuń tę przeszkodę, a potem odrzuć, aby ją usunąć",
   "recordNoteHostDraftReadinessHeld": "Oznaczenie wersji roboczej jako gotowej do recenzji jest wstrzymane: {problem}",
   "recordNoteHostDraftStillReported": "Hosting projektu nadal zgłasza wersję roboczą; wcześniejsze żądanie oznaczenia jej jako gotowej nie zostało zastosowane.",

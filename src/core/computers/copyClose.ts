@@ -10,10 +10,16 @@ export type CopyCloseRecord = Pick<TaskService, "get" | "note"> & {
 
 export type ClosedCopy =
   | { outcome: "removed" }
-  /** It stays and `reason` says why, `blocked` when it could not be removed; the record still names it. */
-  | { outcome: "kept"; reason: string; blocked?: true }
+  /** It stays and `reason` says why, `why` as in `CopyRetirement`; the record still names it. */
+  | { outcome: "kept"; reason: string; why?: keyof typeof KEPT_NOTES }
   /** The record no longer names a copy: another close removed it meanwhile. */
   | { outcome: "none" };
+
+/** What a copy that stays is told as, beside `recordNoteHostCopyKept` for work that was not saved. */
+const KEPT_NOTES = {
+  blocked: "recordNoteHostCopyStays",
+  replaced: "recordNoteHostCopyReplaced",
+} as const;
 
 /**
  * A closed task's working copy goes by the one rule (`retireCopy`, through
@@ -55,20 +61,16 @@ export async function retireClosedCopy(
         tasks.placement.markWorkspaceRemoved(taskId);
         return { outcome: "removed" };
       }
-      kept = { outcome: "kept", reason: stays, blocked: true };
+      kept = { outcome: "kept", reason: stays, why: "blocked" };
     }
     // Git was awaited: a concurrent close may have removed it meanwhile.
     if (tasks.get(taskId)?.workspaceState !== "present") return { outcome: "none" };
     if (options.noteKept !== false)
-      tasks.note(
-        taskId,
-        said(kept.blocked ? "recordNoteHostCopyStays" : "recordNoteHostCopyKept"),
-        {
-          news: true,
-          feed: true,
-          data: { kept: true, reason: kept.reason },
-        },
-      );
+      tasks.note(taskId, said(kept.why ? KEPT_NOTES[kept.why] : "recordNoteHostCopyKept"), {
+        news: true,
+        feed: true,
+        data: { kept: true, reason: kept.reason },
+      });
     return kept;
   }
   releaseThere(tasks, taskId, options.there);

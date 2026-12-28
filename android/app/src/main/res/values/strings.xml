@@ -6345,6 +6345,7 @@
     <string name="recordNoteHostCopyLeftOn">working copy left on %1$s - it was removed while out of reach, so any unmerged work stays there</string>
     <string name="recordNoteHostCopyRemoved">working copy removed - %1$s saved first</string>
     <string name="recordNoteHostCopyRemovedThere">working copy on %1$s removed - %2$s saved here first</string>
+    <string name="recordNoteHostCopyReplaced">working copy not found - the folder in its place is not known to be this task\'s; put the copy back to have its work saved, or discard to forget the copy and leave that folder alone</string>
     <string name="recordNoteHostCopyStays">working copy kept - it could not be removed: its folder could not be moved, or it holds another git checkout; clear that, then discard to remove it</string>
     <string name="recordNoteHostDraftReadinessHeld">Draft readiness is held: %1$s</string>
     <string name="recordNoteHostDraftStillReported">The host still reports a draft; the earlier readiness request did not apply.</string>

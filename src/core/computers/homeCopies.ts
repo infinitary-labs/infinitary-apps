@@ -3,7 +3,13 @@ import type { TaskRecord } from "../storage/taskRecords";
 import { changeFileStats } from "../workspace/changeFileStats";
 import { git, gitFailure } from "../workspace/git";
 import type { TaskWorkspace, WorkspaceService } from "../workspace/workspaceService";
-import { type ComputerCopiesSide, checkKeptFile, copyShapeOf, refuseUnkeptWork } from "./copies";
+import {
+  type ComputerCopiesSide,
+  CopyReplaced,
+  checkKeptFile,
+  copyShapeOf,
+  refuseUnkeptWork,
+} from "./copies";
 
 /**
  * Finds a task's working copy at the home: its record's, while it runs
@@ -92,6 +98,7 @@ export function homeCopies(
       try {
         return await workspace.keepUnlandedWork(found, options);
       } catch (caught) {
+        if (caught instanceof CopyReplaced) throw caught;
         throw new Error(gitFailure(caught));
       }
     },

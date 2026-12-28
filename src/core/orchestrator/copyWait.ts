@@ -1,9 +1,9 @@
 import { englishOf, type SaidPart, saidPart } from "@shared/i18n/said";
 import type { KnowledgeBinding } from "../session/tools";
-import type { TaskWorkspace } from "../workspace/workspaceService";
 import type { CrewCore } from "./crewCore";
 import type { TaskRuntime } from "./crewRuntime";
 import { NotAcceptedError } from "./moveErrors";
+import { workspaceOf } from "./taskClose";
 
 /**
  * A task's copy in the folder the person chose is not in its place
@@ -22,16 +22,20 @@ export class CopyNotThere extends NotAcceptedError {
 }
 
 /**
- * Refuses a lost copy with `CopyNotThere`. Undefined, with nothing to wait
- * for, for a task with no copy here and while no folder was ever chosen: an
+ * Refuses a lost copy with `CopyNotThere`. Its record says whether a task has
+ * a copy here: one that works in place, or repairs a missing folder from the
+ * one above it, works in a folder that carries no mark. Undefined, with
+ * nothing to wait for, without one and while no folder was ever chosen: an
  * open that must register its crewmate before it returns stays in its own turn.
  */
 export function refuseLostCopy(
   core: Pick<CrewCore, "options">,
-  copy: TaskWorkspace,
+  taskId: string,
 ): Promise<void> | undefined {
-  const asked = copy.cwd ? core.options.workspace.lostCopy(copy) : undefined;
-  return asked?.then((lost) => {
+  const record = core.options.tasks.get(taskId);
+  const copy = record && workspaceOf(record);
+  if (!copy?.cwd) return undefined;
+  return core.options.workspace.lostCopy(copy)?.then((lost) => {
     if (lost) throw new CopyNotThere(copy.cwd);
   });
 }
@@ -42,13 +46,13 @@ export function refuseLostCopy(
  */
 export function readInCopy(
   core: Pick<CrewCore, "options">,
-  task: Pick<TaskRuntime, "workspace">,
+  taskId: string,
   binding: KnowledgeBinding,
 ): KnowledgeBinding {
   return {
     ...binding,
     read: (input) => {
-      const asked = task.workspace && refuseLostCopy(core, task.workspace);
+      const asked = refuseLostCopy(core, taskId);
       return asked ? asked.then(() => binding.read(input)) : binding.read(input);
     },
   };

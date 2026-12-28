@@ -9,7 +9,7 @@
  * The cases drive real git.
  */
 
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, realpathSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { plainProblem } from "@shared/plainProblem";
 import { isFolderRepair } from "@shared/routingPolicy";
@@ -563,12 +563,17 @@ describe("a project folder that is missing or behind (INF-572, real git)", {
   const run = (dir: string, ...args: string[]) =>
     git(dir, ["-c", "user.name=T", "-c", "user.email=t@l", ...args]);
 
-  /** A project with an address, its folder level with origin, and a clone that merges "on the website". */
-  async function project() {
+  /**
+   * A project with an address, its folder level with origin, and a clone that merges "on the website".
+   * The app made its folder, or it is one the person keeps `outside` the app's own.
+   */
+  async function project({ outside = false } = {}) {
     const crewmate = fakeCrewmate();
     const mergePullRequest = vi.fn(async () => ({ ok: true, text: "Change #2 is in on GitHub." }));
     const harness = setup(crewmate, { realWorkspace: true, mergePullRequest });
-    const { repo: created } = await harness.repos.setup({ kind: "init", name: "shop" });
+    const { repo: created } = await harness.repos.setup(
+      outside ? { kind: "adopt", path: gitRepo("shop").dir } : { kind: "init", name: "shop" },
+    );
     const folder = created.path;
     await run(folder, "commit", "--allow-empty", "-m", "chore: start");
     const origins = scratchDir("infinitary-missing-origin-");
@@ -832,6 +837,40 @@ describe("a project folder that is missing or behind (INF-572, real git)", {
     // A resume of this conversation opens where it started, not above the old folder.
     expect(h.tasks.get(repair.id)?.shape?.in_place).not.toHaveProperty("started_in");
     expect(h.tasks.get(repair.id)?.repoDir).toBe(named);
+    await h.supervisor.disposeAll();
+  });
+
+  // Issue #3132: before a task goes on, the app checks its copy in a chosen folder. A repair has no
+  // copy: it works in the folder above the missing one, which carries no mark.
+  it("a repair above its missing folder goes on once a folder for working copies was chosen, the folder named elsewhere meanwhile included", async () => {
+    const h = await project({ outside: true });
+    await h.copyPlaces.choose(realpathSync(scratchDir("infinitary-chosen-repair-")));
+    const parent = dirname(h.folder);
+    seedTask(h.tasks, {
+      id: "header01",
+      title: "Fix the header",
+      status: "queued",
+      repoId: h.repo.id,
+    });
+    const moved = join(scratchDir("infinitary-moved-"), "shop");
+    renameSync(h.folder, moved);
+
+    await h.supervisor.starts.dispatchQueuedTask("header01");
+    const [repair] = h.repairs();
+    if (!repair) throw new Error("no repair task was filed");
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(1), REAL_GIT_WAIT);
+    expect(h.sessionSpecs.at(-1)?.cwd).toBe(parent);
+    h.crewmate.finishPrompt();
+    await vi.waitFor(() => expect(h.tasks.get(repair.id)?.activity).toBe("idle"), REAL_GIT_WAIT);
+
+    const named = h.tasks.followFolder(h.repo.id, h.folder, () =>
+      h.repos.configure(h.repo.id, { path: moved }),
+    ).path;
+    h.supervisor.followFolder([repair.id], h.folder, named);
+    await h.supervisor.steer.steerCrewmate(repair.id, "it is back, look again");
+
+    await vi.waitFor(() => expect(h.crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
+    expect(h.crewmate.promptCalls[1]).toContain("it is back, look again");
     await h.supervisor.disposeAll();
   });
 

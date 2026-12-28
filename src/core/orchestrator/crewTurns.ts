@@ -297,7 +297,7 @@ export class CrewTurns {
       const computers = computersNoteFor(this.core, task.id, task);
       const timeZone = timeZoneNoteFor(this.core, task.id, task);
       const folders = foldersNoteFor(this.core, task.id, task);
-      if (task.workspace) await refuseLostCopy(this.core, task.workspace);
+      await refuseLostCopy(this.core, task.id);
       // What this very conversation read of its assignment, while it still holds it.
       const heldReview =
         foldsHeard &&

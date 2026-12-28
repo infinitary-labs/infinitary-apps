@@ -627,7 +627,7 @@ export class CrewToolHooks {
     return {
       knowledge: readInCopy(
         this.core,
-        task,
+        task.id,
         knowledgeBinding(
           knowledge,
           () => ({

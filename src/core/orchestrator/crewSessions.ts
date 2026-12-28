@@ -79,7 +79,6 @@ import { noteOpenedAt, openOnLane } from "./repairConversations";
 import { foldStandingWords, restartStanding, rowsWithStanding } from "./restartStanding";
 import { restBuilder } from "./restingBuilder";
 import { noteSkippedProjectFiles } from "./skippedProjectFiles";
-import { workspaceOf } from "./taskClose";
 import { ModelWaitError, NotAcceptedError, notAccepted, OpenedNothingError } from "./taskMoves";
 import { conversationRestartWake } from "./turnWakes";
 import { accountLeftOut, boundLeftOutWait, openUnderApproval, sayLeftOutOnce } from "./useOnHold";
@@ -1007,7 +1006,7 @@ export class CrewSessions {
             changed: false,
           });
     const attachment: ResumeAccount = selecting instanceof Promise ? await selecting : selecting;
-    const inCopy = refuseLostCopy(this.core, workspaceOf(record));
+    const inCopy = refuseLostCopy(this.core, record.id);
     const lost = inCopy && (await inCopy.then(() => undefined).catch((caught: unknown) => caught));
     if (superseded())
       throw new Error("This task's crewmate was let go while its conversation opened.");

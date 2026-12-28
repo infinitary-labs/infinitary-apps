@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "activity-limit-newest",
+      "reason": "Internal: the crew's activity command with a small limit now returns the newest matching lines instead of the oldest. Nothing a person sees in the app changes."
+    }
+  ]
+}

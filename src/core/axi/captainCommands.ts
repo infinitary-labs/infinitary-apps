@@ -146,6 +146,7 @@ function listed(
   fields: string[],
   args: AxiArguments,
   empty: string,
+  newestLast = false,
 ): Record<string, unknown> {
   const limitRaw = args.flags["--limit"];
   const limit = typeof limitRaw === "string" ? Number(limitRaw) : ROWS;
@@ -157,9 +158,10 @@ function listed(
     if (all.length > 0 && !known.has(field))
       invalid(`No field ${field} on these rows`, [`Fields: ${[...known].join(", ")}`]);
   const shown = asked.length > 0 ? asked : fields;
-  const rows = all
-    .slice(0, limit)
-    .map((row) => Object.fromEntries(shown.map((field) => [field, row[field] ?? ""])));
+  // A list kept oldest first answers a short --limit with its newest rows, still oldest first.
+  const rows = (newestLast ? all.slice(-limit) : all.slice(0, limit)).map((row) =>
+    Object.fromEntries(shown.map((field) => [field, row[field] ?? ""])),
+  );
   return {
     [name]: rows,
     count: all.length === 0 ? empty : `${rows.length} of ${all.length}`,
@@ -1065,7 +1067,7 @@ async function activity(args: AxiArguments, connection: CaptainConnection): Prom
     }));
   return printed(
     args,
-    listed("activity", rows, ["when", "kind", "text", "task"], args, "0 lines"),
+    listed("activity", rows, ["when", "kind", "text", "task"], args, "0 lines", true),
     [],
   );
 }

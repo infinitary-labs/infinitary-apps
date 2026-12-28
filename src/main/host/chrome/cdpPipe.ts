@@ -30,10 +30,10 @@ export type CdpListener = (
   sessionId: string | undefined,
 ) => void;
 
-/** A command Chrome refused, or one its ended session or the closed pipe left unanswered. */
 /** Why a command fails when the session it was sent to ended before Chrome answered it. */
 export const SESSION_GONE = "the page or frame it was sent to is gone"; // i18n-exempt: a protocol error, matched and never shown
 
+/** A command Chrome refused, or one its ended session or the closed pipe left unanswered. */
 export class CdpError extends Error {
   constructor(
     readonly method: string,

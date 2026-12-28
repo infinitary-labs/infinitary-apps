@@ -42,6 +42,7 @@ import { CardStore } from "../../src/core/storage/cardStore";
 import type { AppDatabase } from "../../src/core/storage/db";
 import { FIRSTMATE_RECIPIENT, InboxStore } from "../../src/core/storage/inboxStore";
 import { SettingsStore } from "../../src/core/storage/settingsStore";
+import type { TaskRecord } from "../../src/core/storage/taskRecords";
 import { seedTask, type TaskSeed } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry";
@@ -836,6 +837,42 @@ export function bindDirections(agent: FirstmateAgent, knowledge: KnowledgeServic
     });
     return changed as never;
   });
+}
+
+/**
+ * The core's catalog path for the `show-card` line, as the dispatcher runs it
+ * for the first mate (src/core/dispatcher.ts, `createCatalogDispatch`): the
+ * card comes forward, its operation is filed, and the trail hands the agent
+ * the card it showed. Returns the operations filed, oldest first.
+ */
+export function bindShowCard(
+  agent: FirstmateAgent,
+  supervisor: CrewSupervisor,
+  tasks: TaskService,
+): TaskRecord[] {
+  const filed: TaskRecord[] = [];
+  agent.bindAppDispatch(async (channel, args, actor) => {
+    const { cards } = supervisor;
+    if (channel === "inf:cards:places") return cards.places() as never;
+    if (channel !== "inf:cards:show" || actor?.kind !== "firstmate")
+      throw new Error(`Not the first mate's show-card: ${channel}`);
+    const [cardId] = args as [string];
+    cards.showOpenCard(cardId);
+    const shown = cards.shown(cardId);
+    if (!shown) throw new Error(`No card ${cardId}`);
+    const done = ACTIONS["show-card"].done({ title: shown.title });
+    const row = tasks.capture.fileOperation({
+      id: `op-show-${filed.length + 1}`,
+      title: done,
+      outcome: done,
+      tool: "app_change",
+      actor: "firstmate",
+    });
+    filed.push(row);
+    agent.appActionRecorded(row.id, "show-card", { title: shown.title, cardId: shown.id });
+    return shown as never;
+  });
+  return filed;
 }
 
 /** The directions app_change answers with, as its current value. */

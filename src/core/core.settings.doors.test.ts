@@ -6,6 +6,7 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import { type Core, startCore } from "./index";
 import { createAppTools } from "./pi/appTools";
 import { catalogRefreshesSettled } from "./pi/modelRuntime";
+import { seedTask } from "./tasks/seedTask";
 
 // This file is not about the utility-QoS clamp, so what the product spawns
 // runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -131,6 +132,44 @@ describe("the doors that bring a card or a release note forward, driven through 
     } finally {
       detach();
       supervisor.pressNote("card-show-open");
+    }
+  });
+
+  // The missed-message notice seen on stable 0.8.22: the first mate brought a
+  // crewmate's card forward for "bring up the card for <PR link>", but the trail
+  // named only the card's title, so the message could not end answered on it.
+  it("hands the first mate the id of the card its show-card brought forward", async () => {
+    const recorded = vi.spyOn(core.services.firstmate, "appActionRecorded");
+    const tools = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+    });
+    const change = tools.find((t) => t.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const { cards } = core.services.supervisor;
+    seedTask(core.services.tasks, { id: "t915", title: "Fix the upload retry", status: "idle" });
+    const cardId = cards.emitCrewmateCard(
+      "t915",
+      {
+        title: "Merge the upload retry fix?",
+        body: "<p>The upload now retries once after a dropped connection.</p>",
+        actions: [],
+      },
+      "crewmate 2",
+    );
+    try {
+      const shown = await change.run({
+        action: "show-card",
+        value: { cardId },
+        evidence: "bring up the card for PR 915",
+      });
+      expect(JSON.parse(shown.text).action).toBe("show-card");
+      expect(recorded.mock.calls.map(([, action, value]) => [action, value])).toEqual([
+        ["show-card", { title: "Merge the upload retry fix?", cardId }],
+      ]);
+    } finally {
+      recorded.mockRestore();
+      core.services.supervisor.pressNote(cardId);
     }
   });
 

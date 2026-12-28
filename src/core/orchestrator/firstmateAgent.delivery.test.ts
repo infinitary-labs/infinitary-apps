@@ -1,5 +1,4 @@
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
-import { ACTIONS } from "@shared/actions";
 import type { AttachmentRef } from "@shared/attachments";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -10,6 +9,7 @@ import {
   states,
 } from "../../../tests/helpers/firstmateDeliveryHarness";
 import {
+  bindShowCard,
   crewCard,
   decodeContext,
   drained,
@@ -552,28 +552,7 @@ describe("FirstmateAgent answer delivery", () => {
       seedTasks: [{ id: "t915", title: "Fix the upload retry", status: "idle" }],
       seedCards: [card],
     });
-    // The core's catalog path for show-card (src/core/dispatcher/catalogDispatch.ts):
-    // the card comes forward, its operation is filed, and the trail names the card.
-    f.agent.bindAppDispatch(async (channel, args, actor) => {
-      const { cards } = f.supervisor;
-      if (channel === "inf:cards:places") return cards.places() as never;
-      if (channel !== "inf:cards:show" || actor?.kind !== "firstmate")
-        throw new Error(`Not the first mate's show-card: ${channel}`);
-      const [cardId] = args as [string];
-      cards.showOpenCard(cardId);
-      const shown = cards.shown(cardId);
-      if (!shown) throw new Error(`No card ${cardId}`);
-      const done = ACTIONS["show-card"].done({ title: shown.title });
-      const row = f.tasks.capture.fileOperation({
-        id: "op-show-1",
-        title: done,
-        outcome: done,
-        tool: "app_change",
-        actor: "firstmate",
-      });
-      f.agent.appActionRecorded(row.id, "show-card", { title: shown.title, cardId: shown.id });
-      return shown as never;
-    });
+    bindShowCard(f.agent, f.supervisor, f.tasks);
     vi.advanceTimersByTime(1_000);
     await f.agent.converse("bring up the card for PR 915");
     const moved = await toolsOf(f.specs)

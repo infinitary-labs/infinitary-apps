@@ -166,8 +166,8 @@ export function refuseUnkeptWork(unkept: UnmergedWork): void {
 export type CopyRetirement =
   /** Gone, with what it held saved first when anything never merged. */
   | { outcome: "removed"; kept: KeptWork | null }
-  /** It stays: its save failed, it holds work the save did not, or it could not be removed yet (`CopyStays`). */
-  | { outcome: "kept"; reason: string }
+  /** It stays: its save failed or it holds work the save did not, or, `blocked`, it could not be removed yet (`CopyStays`). */
+  | { outcome: "kept"; reason: string; blocked?: true }
   /** It stays: its work has nowhere at the home to be kept (`retireCopy`'s `home`). */
   | { outcome: "nowhere"; kept: KeptWork };
 
@@ -207,7 +207,9 @@ export async function retireCopy(
   try {
     await side.retire(taskId, kept?.sha ?? null);
   } catch (caught) {
-    if (caught instanceof CopyStays) return { outcome: "kept", reason: caught.message };
+    if (caught instanceof CopyHoldsUnkeptWork) return { outcome: "kept", reason: caught.message };
+    if (caught instanceof CopyStays)
+      return { outcome: "kept", reason: caught.message, blocked: true };
     throw caught;
   }
   return { outcome: "removed", kept };

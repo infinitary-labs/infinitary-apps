@@ -13,7 +13,7 @@ import { type SaidPart, saidLine, saidPart } from "@shared/i18n/said";
 import type { ProjectFileChange, ProjectSettingChange } from "@shared/projectFiles";
 import { COMMITS_UNDER_READ, type SinceRead } from "@shared/work";
 import type { OwnEarlierAt } from "@shared/workCopies";
-import { retireCopy } from "../computers/copies";
+import { type CopyRetirement, retireCopy } from "../computers/copies";
 import { homeCopies } from "../computers/homeCopies";
 import type { AppPaths } from "../paths";
 import { projectFolderChanges } from "../projectFiles/readFolder";
@@ -30,6 +30,7 @@ import {
   type CopyPlace,
   type CopyStart,
   copyToRemove,
+  lostCopy,
   onlyTheTasks,
   placeForMovingCopy,
   startInPlace,
@@ -223,12 +224,10 @@ export {
 
 /**
  * A retired worktree: removed, with the work it held saved first when any
- * never landed - or, the one exception, left in place because that save
- * failed and removing it would have thrown the work away.
+ * never landed - or left in place, because that save failed and removing it
+ * would have thrown the work away, or because it could not be removed.
  */
-export type WorktreeRetirement =
-  | { outcome: "removed"; kept: KeptWork | null }
-  | { outcome: "kept"; reason: string };
+export type WorktreeRetirement = Exclude<CopyRetirement, { outcome: "nowhere" }>;
 
 /**
  * Where a repair works while its project's folder is missing (INF-572): the
@@ -295,6 +294,12 @@ export class WorkspaceService {
   private async chosenPlaces(): Promise<CopyPlaces | null> {
     const { copyPlaces } = this.options;
     return (await copyPlaces?.everChosen()) ? (copyPlaces ?? null) : null;
+  }
+
+  /** Whether the task's copy is not in its place (`lostCopy`); undefined, with nothing to wait for, while no folder was ever chosen. */
+  lostCopy(workspace: TaskWorkspace): Promise<boolean> | undefined {
+    const { copyPlaces } = this.options;
+    return copyPlaces?.everChosenNow() ? lostCopy(copyPlaces, workspace) : undefined;
   }
 
   /** Whether a folder is the task's copy in the folder the person chose (`CopyPlaces.ownsCopy`). */
@@ -1329,7 +1334,7 @@ export class WorkspaceService {
    * landed (its repository's checked-out HEAD or a tracked integration
    * ref, `trackedIntegrationRefs`) nor are in `kept`. Without `strict`, a
    * missing worktree or branch counts as nothing to lose, so a discard can
-   * still clean up the bookkeeping; so does a folder not the task's (`onlyTheTasks`).
+   * still clean up the bookkeeping; so does a lost copy (`onlyTheTasks`).
    */
   async taskWorkStatus(
     workspace: TaskWorkspace,
@@ -1363,10 +1368,9 @@ export class WorkspaceService {
    * needed; it never decides whether the tree goes, because a squash-merged
    * pull request reads as unlanded to ancestry forever.
    *
-   * The one exception: when the save itself fails, or the tree holds work
-   * the save does not (`retireCopy`, the rule every computer's copies go
-   * by), the tree stays exactly as it was and the outcome says why - never
-   * a removal on a guess.
+   * It stays, and the outcome says why, only when the save fails or the tree
+   * holds work the save does not (`retireCopy`, the rule every computer's
+   * copies go by), never a removal on a guess, or it cannot go yet (`CopyStays`).
    */
   async retireTaskWorktree(
     workspace: TaskWorkspace,
@@ -1379,13 +1383,11 @@ export class WorkspaceService {
       { ...options, home: async () => workspace.repoDir || workspace.cwd },
     );
     if (retired.outcome === "removed") return retired;
-    const reason =
-      retired.outcome === "kept"
-        ? retired.reason
-        : // i18n-exempt: a reason for the log and the caller's own record, never drawn
-          "nowhere to keep its work";
-    console.warn(`[workspace] kept ${workspace.cwd}: its work could not be saved: ${reason}`);
-    return { outcome: "kept", reason };
+    // i18n-exempt: a reason for the log and the caller's own record, never drawn
+    const nowhere = { outcome: "kept" as const, reason: "nowhere to keep its work" };
+    const kept = retired.outcome === "kept" ? retired : nowhere;
+    console.warn(`[workspace] kept ${workspace.cwd}: ${kept.reason}`);
+    return kept;
   }
 
   /**
@@ -1405,8 +1407,8 @@ export class WorkspaceService {
     workspace: TaskWorkspace,
     options: { keepAlways?: boolean } = {},
   ): Promise<KeptWork | null> {
+    workspace = await onlyTheTasks(await this.chosenPlaces(), workspace, { strict: true });
     const { cwd, repoDir, branch, taskId } = workspace;
-    await onlyTheTasks(await this.chosenPlaces(), workspace, { strict: true });
     const tips = await workTips(workspace);
     const tip = tips[0];
     const dirty =
@@ -1498,11 +1500,9 @@ export class WorkspaceService {
     return read.filter((workspace) => workspace !== null);
   }
 
-  /** Brings every copy in a chosen folder back among the app's own, where a reset deletes it. */
+  /** `CopyPlaces.bringAllHome`, once a folder was chosen. */
   async bringCopiesHome(): Promise<void> {
-    const places = await this.chosenPlaces();
-    for (const { path, taskId } of (await places?.markedCopies()) ?? [])
-      await places?.bringHome(path, taskId);
+    await (await this.chosenPlaces())?.bringAllHome();
   }
 
   private async checkoutOf(name: string, cwd: string): Promise<TaskWorkspace | null> {

@@ -177,9 +177,10 @@ const cleanups = new GitCleanups({
 export const holdCleanups = (): (() => void) => cleanups.hold();
 
 /**
- * Keeps every git the app starts from dropping the entry of a worktree whose
- * folder is missing, until the release it answers is called. The rest of
- * each cleanup, such as packing loose objects, goes on.
+ * Keeps git's own cleanup, wherever the app starts one, from dropping the
+ * entry of a worktree whose folder is missing, until the release it answers
+ * is called. The rest of each cleanup, such as packing loose objects, goes
+ * on. An asked-for `git worktree prune` is not held, one under way included.
  */
 export const holdWorktreePruning = (): (() => void) => cleanups.holdPruning();
 

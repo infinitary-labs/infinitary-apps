@@ -116,24 +116,34 @@ export async function placeForMovingCopy(
 }
 
 /**
- * The task's copy for a reading or a save of its work. In a folder the person
- * chose, what stands in the copy's place may be another tool's worktree of
- * the same project, which git reads like the copy itself. What is not
- * provably the task's counts as a folder that is gone, or is refused when
- * `strict`.
+ * Whether the task's copy in a folder the person chose is not in its place:
+ * the folder is gone, or what stands there is not provably the task's. It may
+ * be another tool's worktree of the same project, which git reads like the
+ * copy itself.
+ */
+export async function lostCopy(
+  places: CopyPlaces,
+  { cwd, repoDir, taskId }: TaskWorkspace,
+): Promise<boolean> {
+  // A task that works in place has the project's own folder, which carries no mark.
+  if (!cwd || sameOrInside(resolve(repoDir), resolve(cwd))) return false;
+  return !(await places.inDataFolder(cwd)) && !(await places.ownsCopy(cwd, taskId));
+}
+
+/**
+ * The task's copy for a reading or a save of its work. A lost one (`lostCopy`)
+ * is left with its branch alone, so what appears at its path meanwhile is
+ * never read; `strict` refuses it when something stands there.
  */
 export async function onlyTheTasks(
   places: CopyPlaces | null,
   copy: TaskWorkspace,
   { strict }: { strict?: boolean },
 ): Promise<TaskWorkspace> {
-  const { cwd, repoDir, taskId } = copy;
-  // A task that works in place has the project's own folder, which carries no mark.
-  if (!places || !cwd || sameOrInside(resolve(repoDir), resolve(cwd))) return copy;
-  if (!(await pathExists(cwd)) || (await places.inDataFolder(cwd))) return copy;
-  if (await places.ownsCopy(cwd, taskId)) return copy;
-  // i18n-exempt: a reason kept in the note's data and the log, never drawn
-  if (strict) throw new Error(`${cwd} is not this task's own working copy.`);
+  if (!places || !(await lostCopy(places, copy))) return copy;
+  if (strict && (await pathExists(copy.cwd)))
+    // i18n-exempt: a reason kept in the note's data and the log, never drawn
+    throw new Error(`${copy.cwd} is not this task's own working copy.`);
   return { ...copy, cwd: "" };
 }
 

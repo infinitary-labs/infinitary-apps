@@ -39,6 +39,7 @@ export type HomeCopiesWorkspace = Pick<
   | "forgetMissingCopies"
   | "routedReviewBase"
   | "workingReviewBase"
+  | "lostCopy"
 >;
 
 /**
@@ -110,7 +111,8 @@ export function homeCopies(
     discard: async (taskId) => removeCopy(workspace, await copy(taskId)),
     checkFiles: async (taskId, files) => {
       const found = await workspaceOf(taskId);
-      const root = found?.cwd && existsSync(found.cwd) ? found.cwd : undefined;
+      const there = found?.cwd && existsSync(found.cwd) && !(await workspace.lostCopy(found));
+      const root = there ? found.cwd : undefined;
       return files.map((file) => checkKeptFile(file, root));
     },
   };

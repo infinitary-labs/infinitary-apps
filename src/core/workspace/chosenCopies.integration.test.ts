@@ -4,6 +4,7 @@
  * folder is ever deleted but its own entries in git.
  */
 
+import { createHash } from "node:crypto";
 import {
   chmodSync,
   existsSync,
@@ -22,6 +23,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { CopyStays } from "../computers/copies";
+import { homeCopies } from "../computers/homeCopies";
 import { appPathsFor } from "../paths";
 import { COPY_MARK, CopyPlaces } from "./copyPlaces";
 import { git, withWorktreeFiles } from "./git";
@@ -41,10 +43,28 @@ vi.mock("../utilityQos", async (importOriginal) =>
 const before = vi.hoisted(() => ({
   rename: null as null | ((from: string, to: string) => void),
 }));
+/** What happens just after the app's `left`th look at `at` that finds nothing there. */
+const after = vi.hoisted(() => ({
+  at: "",
+  left: 0,
+  act: () => {},
+}));
 /** A folder the app reads as another disk's, since a test cannot mount one. */
 const mounted = vi.hoisted(() => ({ at: "" }));
 vi.mock("../plainFs", async (importOriginal) => {
   const real = await importOriginal<typeof import("../plainFs")>();
+  const looked = (path: string) => {
+    if (path !== after.at) return;
+    after.left -= 1;
+    if (after.left === 0) after.act();
+  };
+  const thenLooked =
+    <T>(look: (path: string) => Promise<T>) =>
+    (path: string) =>
+      look(path).catch((caught) => {
+        looked(path);
+        throw caught;
+      });
   return {
     ...real,
     rename: async (from: string, to: string) => {
@@ -58,15 +78,22 @@ vi.mock("../plainFs", async (importOriginal) => {
       }
       return real.rename(from, to);
     },
-    lstat: async (path: string) => {
+    lstat: thenLooked(async (path: string) => {
       const stat = await real.lstat(path);
       if (path === mounted.at) stat.dev += 1;
       return stat;
+    }),
+    realpath: thenLooked((path: string) => real.realpath(path)),
+    pathExists: async (path: string) => {
+      const found = await real.pathExists(path);
+      if (!found) looked(path);
+      return found;
     },
   };
 });
 afterEach(() => {
   before.rename = null;
+  after.at = "";
   mounted.at = "";
 });
 
@@ -77,6 +104,8 @@ const beforeRenameOf = (path: string, act: (to: string) => void) => {
     act(to);
   };
 };
+
+const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 
 const quit = () => {
   throw new Error("quit");
@@ -129,6 +158,13 @@ async function othersWorktree(repo: string, path: string) {
   await git(repo, ["worktree", "add", "--quiet", "-b", `other-${basename(path)}`, path]);
   writeFileSync(join(path, "untracked.txt"), "only here\n");
   return path;
+}
+
+/** Puts the other tool's worktree at `path`, as `git worktree move` would, in one step. */
+function putWorktree(theirs: string, path: string) {
+  const entry = readFileSync(join(theirs, ".git"), "utf8").trim().slice("gitdir: ".length);
+  renameSync(theirs, path);
+  writeFileSync(join(entry, "gitdir"), `${join(path, ".git")}\n`);
 }
 
 const expectWorks = async (worktree: string) => {
@@ -311,13 +347,7 @@ describe("something else in the copy's place", () => {
         },
       },
       "another worktree": {
-        // Made beforehand, and put there as `git worktree move` would, in one step.
-        put: (_repo, target, at) => {
-          const theirs = at("other", "theirs");
-          const entry = readFileSync(join(theirs, ".git"), "utf8").trim().slice("gitdir: ".length);
-          renameSync(theirs, target);
-          writeFileSync(join(entry, "gitdir"), `${join(target, ".git")}\n`);
-        },
+        put: (_repo, target, at) => putWorktree(at("other", "theirs"), target),
         intact: expectWorks,
       },
     };
@@ -382,15 +412,44 @@ describe("what is not the task's, in its copy's place", () => {
     },
   };
   type Made = Awaited<ReturnType<WorkspaceService["createTaskWorktree"]>>;
+  const notItsOwn = "is not this task's own working copy";
+  const kept = {
+    path: "untracked.txt",
+    fileDigest: sha256("only here\n"),
+    commit: null,
+    dirty: true,
+  };
+  const checked = (workspace: WorkspaceService, made: Made) =>
+    homeCopies(workspace, async () => made).checkFiles("t1", [kept]);
+  /** Everything the app does with a task's copy, and what each answers of one that is not the task's. */
   const acts: Record<string, (workspace: WorkspaceService, made: Made) => Promise<unknown>> = {
-    "a strict reading": (workspace, made) => workspace.taskWorkStatus(made, { strict: true }),
-    "a save": (workspace, made) => workspace.keepUnlandedWork(made, { keepAlways: true }),
-    "a close": (workspace, made) => workspace.retireTaskWorktree(made),
-    "a discard": (workspace, made) => workspace.removeTaskWorktree(made),
-    "a new start": (workspace, made) =>
-      workspace.createTaskWorktree("t1", made.repoDir, undefined, undefined, undefined, undefined, {
-        recorded: made.cwd,
+    "a reading": (workspace, made) =>
+      expect(workspace.taskWorkStatus(made)).resolves.toEqual({ dirty: false, unlandedCommits: 0 }),
+    "a strict reading": (workspace, made) =>
+      expect(workspace.taskWorkStatus(made, { strict: true })).rejects.toThrow(notItsOwn),
+    "a check of a kept file": (workspace, made) =>
+      expect(checked(workspace, made)).resolves.toMatchObject([{ state: "unknown" }]),
+    "a save": (workspace, made) =>
+      expect(workspace.keepUnlandedWork(made, { keepAlways: true })).rejects.toThrow(notItsOwn),
+    "a close": (workspace, made) =>
+      expect(workspace.retireTaskWorktree(made)).resolves.toEqual({
+        outcome: "kept",
+        reason: expect.stringContaining(notItsOwn),
       }),
+    "a discard": (workspace, made) =>
+      expect(workspace.removeTaskWorktree(made)).resolves.toBeUndefined(),
+    "a new start": (workspace, made) =>
+      expect(
+        workspace.createTaskWorktree(
+          "t1",
+          made.repoDir,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          { recorded: made.cwd },
+        ),
+      ).rejects.toThrow(m.projectsCopiesTaken({ path: made.cwd })),
   };
   const saved = async (repo: string) => {
     const refs = await git(repo, ["for-each-ref", "--format=%(refname)", "refs/infinitary/kept"]);
@@ -398,26 +457,64 @@ describe("what is not the task's, in its copy's place", () => {
     return Promise.all(files.map((ref) => git(repo, ["ls-tree", "-r", "--name-only", ref])));
   };
 
-  it.each(Object.entries(standing))("%s: never saved, changed or removed", async (_what, put) => {
-    const world = await setup();
-    const { workspace, repo, target } = world;
-    const made = await workspace.createTaskWorktree("t1", repo);
-    rmSync(target, { recursive: true });
-    await git(repo, ["worktree", "prune"]);
-    await put(world);
-    writeFileSync(join(target, "untracked.txt"), "only here\n");
-    const link = lstatSync(target).ino;
-    const files = readdirSync(target).sort();
+  it.each(Object.entries(standing))(
+    "%s: never read, saved, changed or removed",
+    async (_what, put) => {
+      const world = await setup();
+      const { workspace, repo, target } = world;
+      const made = await workspace.createTaskWorktree("t1", repo);
+      rmSync(target, { recursive: true });
+      await git(repo, ["worktree", "prune"]);
+      await put(world);
+      writeFileSync(join(target, "untracked.txt"), "only here\n");
+      const link = lstatSync(target).ino;
+      const files = readdirSync(target).sort();
 
-    expect(await workspace.taskWorkStatus(made)).toEqual({ dirty: false, unlandedCommits: 0 });
-    for (const [act, run] of Object.entries(acts)) {
-      await run(workspace, made).catch(() => {});
-      expect(lstatSync(target).ino, act).toBe(link);
-      expect(readdirSync(target).sort(), act).toEqual(files);
-      expect(readFileSync(join(target, "untracked.txt"), "utf8"), act).toBe("only here\n");
-      expect((await saved(repo)).join("\n"), act).not.toContain("untracked.txt");
-    }
-  });
+      for (const [act, run] of Object.entries(acts)) {
+        await run(workspace, made);
+        expect(lstatSync(target).ino, act).toBe(link);
+        expect(readdirSync(target).sort(), act).toEqual(files);
+        expect(readFileSync(join(target, "untracked.txt"), "utf8"), act).toBe("only here\n");
+        expect((await saved(repo)).join("\n"), act).not.toContain("untracked.txt");
+      }
+    },
+  );
+
+  // The copy is gone when the app looks, and another tool's worktree appears before its next step.
+  const readings: Record<string, (workspace: WorkspaceService, made: Made) => Promise<unknown>> = {
+    "a reading": acts["a reading"] as (typeof acts)[string],
+    "a save": (workspace, made) => workspace.keepUnlandedWork(made).catch(() => null),
+    "a close": (workspace, made) => workspace.retireTaskWorktree(made).catch(() => null),
+    "a discard": (workspace, made) => workspace.removeTaskWorktree(made).catch(() => null),
+  };
+  it.each(Object.entries(readings))(
+    "another tool's worktree that appears while %s finds the copy gone: never read, saved or removed",
+    async (_act, run) => {
+      let looks = 0;
+      for (let appeared = true; appeared; looks += 1) {
+        const { workspace, repo, target, at } = await setup();
+        const theirs = await othersWorktree(repo, at("other", "theirs"));
+        const made = await workspace.createTaskWorktree("t1", repo);
+        rmSync(target, { recursive: true });
+        appeared = false;
+        Object.assign(after, {
+          at: target,
+          left: looks + 1,
+          act: () => {
+            appeared = true;
+            putWorktree(theirs, target);
+          },
+        });
+        await run(workspace, made);
+        await workspace.deletionsSettled();
+        after.at = "";
+        await expectWorks(appeared ? target : theirs);
+        expect((await saved(repo)).join("\n"), `look ${looks + 1}`).not.toContain("untracked.txt");
+      }
+      // The last round came after the app's last look.
+      expect(looks).toBeGreaterThan(1);
+    },
+  );
 });
 
 /**

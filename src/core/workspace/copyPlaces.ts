@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { type BigIntStats, constants } from "node:fs";
+import { type BigIntStats, constants, lstatSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
 import type { CopiesFolderView } from "@shared/repos";
@@ -74,8 +74,18 @@ export class CopyPlaces {
   constructor(private readonly options: CopyPlacesOptions) {}
 
   /** Whether a folder was ever chosen here, one put back to the default or a choice that cannot be read included. */
-  everChosen(): Promise<boolean> {
-    return present(this.options.file);
+  async everChosen(): Promise<boolean> {
+    return this.everChosenNow();
+  }
+
+  /** `everChosen` at once, for a caller that must not wait where nothing was ever chosen. */
+  everChosenNow(): boolean {
+    try {
+      lstatSync(this.options.file);
+      return true;
+    } catch (caught) {
+      return !isGone(caught);
+    }
   }
 
   /** Holds the part of git's cleanup that drops every missing worktree's entry, other tools' too. Never released. */
@@ -287,6 +297,11 @@ export class CopyPlaces {
         return false;
       }
     }).catch((caught) => kept(noGit, caught));
+  }
+
+  /** Brings every copy in a chosen folder back among the app's own, where a reset deletes it. */
+  async bringAllHome(): Promise<void> {
+    for (const { path, taskId } of await this.markedCopies()) await this.bringHome(path, taskId);
   }
 
   /**
@@ -510,9 +525,13 @@ async function present(path: string): Promise<boolean> {
     await lstat(path);
     return true;
   } catch (caught) {
-    const { code } = caught as NodeJS.ErrnoException;
-    return code !== "ENOENT" && code !== "ENOTDIR";
+    return !isGone(caught);
   }
+}
+
+function isGone(caught: unknown): boolean {
+  const { code } = caught as NodeJS.ErrnoException;
+  return code === "ENOENT" || code === "ENOTDIR";
 }
 
 function writable(folder: string): Promise<boolean> {

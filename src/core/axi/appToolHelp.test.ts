@@ -437,6 +437,13 @@ describe("task command help gives back what each typed tool's schema gives", () 
     expect(query.match(/v_\w+_v\d+/g)).toEqual([...SQL_AGENT_VIEWS]);
   });
 
+  // Issue #2870: `tasks --card` previously had an empty description in help output.
+  it("describes --card in tasks's concise help", async () => {
+    const help = decode(await helpText("infinitary-task-axi", ["tasks", "--help"])) as VerbHelp;
+    const card = rows(help).find((row) => row.flag === "--card");
+    expect(card?.description).toBe("One card by id, read alone without other filters.");
+  });
+
   it("gives merge-card's story the same shape as prepare's story", async () => {
     const shape = async (verb: string): Promise<string | undefined> =>
       rows(decode(await helpText("infinitary-change-axi", [verb, "--help"])) as VerbHelp).find(

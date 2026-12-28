@@ -31,8 +31,13 @@ export function deliveredAsk(
 ): { delivered: string; whole?: string } {
   if (words.length <= DELIVERED_ASK_LIMIT) return { delivered: words };
   const shown = cutText(words, DELIVERED_ASK_LIMIT);
+  const tasks = appTool("tasks");
+  const read =
+    tasks === "tasks" || tasks.startsWith("{{")
+      ? `${tasks} key ${taskKey} field reports`
+      : `${tasks} --key ${taskKey} --field reports`;
   return {
-    delivered: `${shown} [cut: ${field} shows ${shown.length} of its ${words.length} characters; the whole is on this report: ${appTool("tasks")} key ${taskKey} field reports]`,
+    delivered: `${shown} [cut: ${field} shows ${shown.length} of its ${words.length} characters; the whole is on this report: ${read}]`,
     whole: words,
   };
 }

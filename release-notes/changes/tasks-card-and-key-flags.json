@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "tasks-card-and-key-flags",
+      "reason": "Changes only what a crewmate and the first mate are told about the tasks command's --card, --key and --field flags and adds the missing help description for --card; no person sees a result of it beyond fewer refused task reads."
+    }
+  ]
+}

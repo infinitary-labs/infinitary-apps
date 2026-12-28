@@ -139,9 +139,10 @@ export const SETTLES_DESCRIPTION =
  * "The fixed-context budget").
  */
 export function reviseRequiredActionToolDescription(mode?: AppToolWordsMode): string {
+  const readCard = (mode ?? appToolWordsMode()) === "commands" ? "--card" : "card";
   return [
     "Correct a required action's wrong words once you verified the right ones on its target yourself.",
-    `Read its card first with ${appTool("tasks", mode)} card.`,
+    `Read its card first with ${appTool("tasks", mode)} ${readCard}.`,
     "A different action is a cancellation plus a new declaration, never a correction.",
   ].join(" ");
 }

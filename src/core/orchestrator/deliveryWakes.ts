@@ -15,7 +15,7 @@ import type {
 } from "@shared/afterMerge";
 import { INTEGRATION_APPROVAL_WORDS } from "@shared/integrations";
 import { formatDurationShort } from "@shared/quotaSignals";
-import { appTool, seatTool, seatWords } from "../axi/appToolWords";
+import { appTool, appToolWordsMode, seatTool, seatWords } from "../axi/appToolWords";
 import { behindNotePlain, type LineBehind } from "../batches/lineBehind";
 import { INTEGRATIONS_COMMAND } from "../integrations/commandWords";
 import type { SecretAskEnded } from "../secrets/asks";
@@ -1039,10 +1039,12 @@ function renderDependencyClosed(facts: Extract<WakeFacts, { kind: "dependency-cl
   const { key, title, pullRequest } = facts.dependency;
   const name = `${key} "${title}"${pullRequest ? ` (PR #${pullRequest})` : ""}`;
   // A program the crewmate started (docs/programs.md, "Starting a program"): its end is its answer.
-  if (facts.dependency.program)
+  if (facts.dependency.program) {
+    const read = `${appTool("tasks")} ${appToolWordsMode() === "commands" ? "--key" : "key"} ${key}`;
     return facts.closed === "done"
-      ? `Your program ${name} finished. Read its result with ${appTool("tasks")} key ${key}, then carry on from where you stopped.`
-      : `Your program ${name} stopped. Read why with ${appTool("tasks")} key ${key}, then carry on from where you stopped.`;
+      ? `Your program ${name} finished. Read its result with ${read}, then carry on from where you stopped.`
+      : `Your program ${name} stopped. Read why with ${read}, then carry on from where you stopped.`;
+  }
   if (facts.wait === "baseline") {
     return facts.closed === "done"
       ? `${name}, the separately owned work your failing checks waited on, is done. Bring your change up to date and read the checks again.`

@@ -1436,7 +1436,9 @@ const TASKS_QUERY_PARAMETERS = {
       description: `1-${TASK_QUERY_MAX_LIMIT} list rows (default ${TASK_QUERY_DEFAULT_LIMIT}) or history entries`,
     }),
   ),
-  card: Type.Optional(Type.String()),
+  card: Type.Optional(
+    Type.String({ description: "One card by id, read alone without other filters." }),
+  ),
   since: Type.Optional(
     Type.String({
       description:

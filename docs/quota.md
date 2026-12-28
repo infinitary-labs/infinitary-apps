@@ -105,9 +105,14 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 ### Claude's wait
 
-A 429 or a 403 waits the longer of ten minutes and its Retry-After, read as whole seconds or as an HTTP date and capped at 24 hours (`claudeRateLimitWaitMs`); a missing, past or unreadable Retry-After waits ten minutes.
+A 429 or a 403 waits the longer of ten minutes and its Retry-After,
+read as whole seconds or as an HTTP date and capped at 24 hours (`claudeRateLimitWaitMs`);
+a missing,
+past or unreadable Retry-After waits ten minutes.
 The deadline is saved on the account's own registry row on that computer (`AccountRecord.quotaWait`, with the login it was given under), so an app start reads it and asks nothing before it.
-Until then the row keeps its last windows with their age and the reason `rate_limited`, or `http_403` after a 403, which the saved wait names (`QuotaWait.reason`) so a restart does not call it a rate limit.
+Until then the row keeps its last windows with their age and the reason `rate_limited`,
+or `http_403` after a 403,
+which the saved wait names (`QuotaWait.reason`) so a restart does not call it a rate limit.
 A 403 never shortens a longer wait already standing, such as when a person rechecks inside a 429's hour.
 A changed login ends the wait (`AccountVault`'s login change), a reading Claude answers clears it, the first tick after it ends removes it from the row, and neither a 429 nor a 403 starts a renewal.
 

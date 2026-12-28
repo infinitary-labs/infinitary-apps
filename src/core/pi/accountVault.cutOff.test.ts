@@ -983,6 +983,19 @@ describe("a typed cut-off on the account", () => {
     expect(world.open().quotaWait(id)).toBeUndefined();
   });
 
+  // The review of #2594: a 403 and a 429 can name the same Retry-After date,
+  // and after a restart the row must say which of them the wait came from.
+  it("saves a 429's wait over a 403's with the same end", async () => {
+    const world = claudeWorld();
+    const { vault, id } = await signedInClaude(world);
+    const until = world.facts.now + 3_600_000;
+    vault.setQuotaWait(id, { until, login: "login-a", reason: "http_403" });
+    expect(world.open().quotaWait(id)).toEqual({ until, login: "login-a", reason: "http_403" });
+
+    vault.setQuotaWait(id, { until, login: "login-a" });
+    expect(world.open().quotaWait(id)).toEqual({ until, login: "login-a" });
+  });
+
   it("moves an account's accepted mark on each accepted turn, and only that account's", async () => {
     const world = claudeWorld();
     const { vault, id } = await signedInClaude(world);

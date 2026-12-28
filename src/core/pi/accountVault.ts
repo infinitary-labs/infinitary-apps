@@ -887,7 +887,13 @@ export class AccountVault {
     if (!account) return;
     const saved = account.quotaWait;
     if (!wait && !saved) return;
-    if (wait && saved?.until === wait.until && saved.login === wait.login) return;
+    if (
+      wait &&
+      saved?.until === wait.until &&
+      saved.login === wait.login &&
+      saved.reason === wait.reason
+    )
+      return;
     if (wait) account.quotaWait = { ...wait };
     else delete account.quotaWait;
     this.saveRegistry();

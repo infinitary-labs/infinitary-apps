@@ -59,7 +59,7 @@ import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
 import {
   type GithubCall,
   githubReviewerAccess,
-  outstandingReviewers,
+  requestedReviewersField,
   requestGithubReviewers,
 } from "./reviewerRequests";
 import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
@@ -1025,15 +1025,13 @@ export class GitHubForge implements Forge {
     }
   }
 
-  private readonly call = (...args: Parameters<GithubCall>) => this.request(...args);
-
   requestReviewers(change: ForgeChange, logins: readonly string[], beforeSend: () => void) {
-    const { call } = this;
+    const call: GithubCall = (...args) => this.request(...args);
     return requestGithubReviewers(call, this.repoPath(), API_VERSION, change, logins, beforeSend);
   }
 
   reviewerAccess(logins: readonly string[]): Promise<Record<string, ReviewerAccess>> {
-    return githubReviewerAccess(this.call, this.repoPath(), logins);
+    return githubReviewerAccess((...args) => this.request(...args), this.repoPath(), logins);
   }
 
   async markReady(change: ForgeChange, beforeSend: () => void): Promise<ForgeChange> {
@@ -1124,14 +1122,9 @@ export class GitHubForge implements Forge {
         ? await this.draftAsks(number, pull.base.ref, pull.user?.login, read.waitsOn ?? [])
         : undefined;
     const review = read && asks ? { ...read, asks } : read;
-    const requestedReviewers = outstandingReviewers(
-      pull.requested_reviewers,
-      read?.waitsOn,
-      options?.recipients === true,
-    );
     return {
       number: pull.number,
-      ...(requestedReviewers ? { requestedReviewers } : {}),
+      ...requestedReviewersField(pull.requested_reviewers, read?.waitsOn, !!options?.recipients),
       url: pull.html_url,
       state: pull.state === "open" ? "open" : "closed",
       merged,

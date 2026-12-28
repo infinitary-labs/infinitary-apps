@@ -77,11 +77,11 @@ export async function githubReviewerAccess(
  * With nothing known, a read that names recipients keeps the review's own
  * answer (absent when unread).
  */
-export function outstandingReviewers(
+export function requestedReviewersField(
   rest: readonly { login?: string }[] | undefined,
   waiting: PullReviewer[] | undefined,
   recipients: boolean,
-): PullReviewer[] | undefined {
+): { requestedReviewers?: PullReviewer[] } {
   const known = waiting ?? [];
   const users = (rest ?? []).flatMap((who) =>
     who.login &&
@@ -89,6 +89,6 @@ export function outstandingReviewers(
       ? [{ name: who.login }]
       : [],
   );
-  if (known.length || users.length) return [...known, ...users];
-  return recipients ? waiting : undefined;
+  if (known.length || users.length) return { requestedReviewers: [...known, ...users] };
+  return recipients && waiting ? { requestedReviewers: waiting } : {};
 }

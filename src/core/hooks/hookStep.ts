@@ -30,10 +30,13 @@ export type CrewHooks = {
   /**
    * The crewmate's own record, a hook's `transcript_path`, read once per
    * call before its hooks run. After a call it is given the call's id, when
-   * the runtime names one, and a runtime whose record trails its calls
-   * brings it up to that call first.
+   * the runtime names one, and the call's signal; a runtime whose record
+   * trails its calls brings it up to that call first, until the signal ends.
    */
-  transcriptPath?: (callId?: string) => string | undefined | Promise<string | undefined>;
+  transcriptPath?: (
+    callId?: string,
+    signal?: AbortSignal,
+  ) => string | undefined | Promise<string | undefined>;
 };
 
 export type HookStop = {
@@ -123,7 +126,7 @@ export async function afterCall(
   const call = wireCall(runtime, cwd, tool, input, options.appTools);
   const run = covering(hooks, "PostToolUse", call.tool);
   if (run.length === 0) return none;
-  const transcriptPath = await hooks.transcriptPath?.(options.callId);
+  const transcriptPath = await hooks.transcriptPath?.(options.callId, options.signal);
   const runSet = (set: readonly HookRun[]) =>
     Promise.all(
       set.map(async (hook) => ({

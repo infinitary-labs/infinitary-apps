@@ -39,15 +39,13 @@ type ContractRecord = Extract<SessionSidecarRecord, { kind: "contract" }>;
 export const CALL_LINE_WAIT_MS = 2_000;
 const CALL_LINE_POLL_MS = 20;
 
-function holdsCall(entry: SessionRecordEntry, callId: string): boolean {
-  if (entry.type !== "assistant") return false;
+/** The calls an entry asks for: an assistant message's tool_use blocks. */
+function callIds(entry: SessionRecordEntry): string[] {
+  if (entry.type !== "assistant") return [];
   const content = (entry.message as { content?: unknown } | undefined)?.content;
-  return (
-    Array.isArray(content) &&
-    content.some(
-      (block: { type?: unknown; id?: unknown } | null) =>
-        block?.type === "tool_use" && block.id === callId,
-    )
+  if (!Array.isArray(content)) return [];
+  return content.flatMap((block: { type?: unknown; id?: unknown } | null) =>
+    block?.type === "tool_use" && typeof block.id === "string" ? [block.id] : [],
   );
 }
 
@@ -64,6 +62,15 @@ export class ClaudeSessionRecord {
   private readonly mirrors = new Set<Promise<void>>();
   /** The client's transcript stopped extending the app's copy, and the log says so. */
   private divergedNoted = false;
+  /**
+   * The calls the copy's entries ask for, as far as `recordsCall` read them.
+   * A copy started over or read again after its release is a new entries
+   * array, which starts the read over.
+   */
+  private calls: { entries?: readonly SessionRecordEntry[]; read: number; ids: Set<string> } = {
+    read: 0,
+    ids: new Set(),
+  };
 
   constructor(
     readonly store: SessionRecordStore,
@@ -107,11 +114,32 @@ export class ClaudeSessionRecord {
     return this.tracked(this.copyTranscript(sessionId, source));
   }
 
-  /** Bring the copy up until it holds the call `callId`, for a hook after it (`CALL_LINE_WAIT_MS`). */
-  async upToCall(sessionId: string, callId: string): Promise<void> {
-    const until = this.clock.now() + CALL_LINE_WAIT_MS;
+  /**
+   * Bring the copy up until it holds the call `callId`, for a hook after it,
+   * while `runs` says the session still runs under this id and `signal` has
+   * not ended the call. No pass starts once either ends, which keeps a
+   * retirement's final copy the last, or once the wait is over
+   * (`CALL_LINE_WAIT_MS`, on the monotonic clock).
+   */
+  async upToCall(
+    sessionId: string,
+    callId: string,
+    runs: () => boolean,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    const until = performance.now() + CALL_LINE_WAIT_MS;
+    const open = () => runs() && !signal?.aborted;
     for (;;) {
+      if (!open()) return;
+      if (performance.now() >= until) {
+        // i18n-exempt: a log line, never shown to a person.
+        this.note(
+          `a hook after call ${callId} reads the copy without it: the client had not written it`,
+        );
+        return;
+      }
       await this.bringUp(sessionId);
+      if (!open()) return;
       try {
         await this.store.catchUp(sessionId);
       } catch (caught) {
@@ -119,16 +147,21 @@ export class ClaudeSessionRecord {
         this.note(`the copy could not be read for a hook after call ${callId}: ${String(caught)}`);
         return;
       }
-      if (this.store.entries(sessionId).some((entry) => holdsCall(entry, callId))) return;
-      if (this.clock.now() >= until) {
-        // i18n-exempt: a log line, never shown to a person.
-        this.note(
-          `a hook after call ${callId} reads the copy without it: the client had not written it`,
-        );
-        return;
-      }
+      // A copy released at retirement and read again would be parsed whole and kept.
+      if (!open() || this.recordsCall(sessionId, callId)) return;
       await delay(CALL_LINE_POLL_MS);
     }
+  }
+
+  /** Whether the copy holds the call, reading only the entries it gained since the last look. */
+  private recordsCall(sessionId: string, callId: string): boolean {
+    const entries = this.store.entries(sessionId);
+    if (this.calls.entries !== entries) this.calls = { entries, read: 0, ids: new Set() };
+    for (; this.calls.read < entries.length; this.calls.read += 1) {
+      for (const id of callIds(entries[this.calls.read] as SessionRecordEntry))
+        this.calls.ids.add(id);
+    }
+    return this.calls.ids.has(callId);
   }
 
   /**
@@ -170,6 +203,7 @@ export class ClaudeSessionRecord {
   release(sessionId: string): void {
     this.store.release(sessionId);
     this.prefix.release();
+    this.calls = { read: 0, ids: new Set() };
     this.divergedNoted = false;
   }
 

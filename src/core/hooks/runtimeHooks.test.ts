@@ -158,6 +158,42 @@ describe("Claude", () => {
     expect(out).toMatchObject({ decision: "block" });
     expect(JSON.stringify(out)).toContain("type check failed: 3 errors");
   });
+
+  // docs/hooks.md, "The wire": an after-call hook's record holds the call it
+  // runs after, so the record is brought up to the call the input names when
+  // the client passes no id beside it.
+  it("brings the record up to the call its input names when the client passes no id", async () => {
+    const asked: (string | undefined)[] = [];
+    const gate = claudeActionGate({
+      cwd: work,
+      approval: () => ({ mode: "full" }),
+      ask: home().ask,
+      clientMode: () => "bypassPermissions",
+      hooks: {
+        ...hooks,
+        sessionId: () => "s",
+        transcriptPath: (callId) => {
+          asked.push(callId);
+          return "/t";
+        },
+      },
+    });
+    await gate.after(
+      {
+        hook_event_name: "PostToolUse",
+        tool_name: "Edit",
+        tool_input: { file_path: join(work, "a.ts"), old_string: "a", new_string: "b" },
+        tool_response: {},
+        tool_use_id: "u4",
+        session_id: "s",
+        transcript_path: "/t",
+        cwd: work,
+      } as never,
+      undefined,
+      { signal },
+    );
+    expect(asked).toEqual(["u4"]);
+  });
 });
 
 describe("Pi", () => {

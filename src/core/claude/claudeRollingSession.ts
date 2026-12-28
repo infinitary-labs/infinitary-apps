@@ -318,13 +318,12 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     return this.record.bringUp(this.connection?.sessionId ?? this.id).then(() => path);
   }
 
-  /**
-   * The record a person's hook reads (docs/hooks.md, "The wire"): the copy
-   * brought up to the client's transcript and, after a call, to that call.
-   */
-  private async hookRecord(callId: string | undefined): Promise<string> {
-    if (!callId || this.life === "retired") return this.recordPath({ refresh: true });
-    await this.record.upToCall(this.connection?.sessionId ?? this.id, callId);
+  /** The record a person's hook reads, after a call brought up to it while the session runs under this id (docs/hooks.md, "The wire"). */
+  private async hookRecord(callId?: string, signal?: AbortSignal): Promise<string> {
+    const sessionId = this.connection?.sessionId ?? this.id;
+    const runs = () =>
+      this.life !== "retired" && (this.connection?.sessionId ?? this.id) === sessionId;
+    if (callId) await this.record.upToCall(sessionId, callId, runs, signal);
     return this.recordPath();
   }
 
@@ -1050,7 +1049,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
                           ...this.spec.hooks,
                           runs: clientRunsOnce(this.spec.hooks.runs, policy.clientHooks),
                           sessionId: () => this.sessionId,
-                          transcriptPath: (callId) => this.hookRecord(callId),
+                          transcriptPath: (callId, signal) => this.hookRecord(callId, signal),
                         },
                       }
                     : {}),

@@ -21,6 +21,7 @@ import { resetStoreLeasesForTest } from "../claude/claudeStoreLease";
 import { appPathsFor } from "../paths";
 import { createPiSessionFactory } from "../pi/session";
 import type { ModelSession, SessionSpec } from "../session/session";
+import { shellWord } from "./hookCommand";
 
 /**
  * docs/hooks.md, "The wire": a hook written for Claude Code works unchanged
@@ -66,7 +67,7 @@ function reviewHook(): { hook: HookRun; seen: () => Seen[] } {
       event: "PostToolUse",
       matcher: "Bash",
       timeout: 10,
-      parts: [`'${process.execPath}' '${script}' '${seenDir}'`],
+      parts: [[process.execPath, script, seenDir].map((word) => shellWord(word)).join(" ")],
       files: [],
     },
     seen: () =>

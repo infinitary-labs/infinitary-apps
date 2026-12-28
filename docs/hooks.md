@@ -80,13 +80,18 @@ in Claude Code's shape;
 on Pi the session's own file,
 and on Antigravity the record the app writes from the program's updates,
 both in Pi's session shape.
-An after-call hook's record holds the call it runs after, so a hook that counts a session's calls counts each one by the time it runs.
-On Claude the app brings its copy up to the client's file before a call's hooks run,
-and after a call until the copy holds it,
-since the client writes its transcript on a timer of its own and nothing before an after-call hook;
-a call the client has not written within 2 seconds leaves the copy as it stands (`CALL_LINE_WAIT_MS`,
+An after-call hook's record holds the call it runs after,
+so a hook that counts a session's calls counts each one by the time it runs.
+Claude is the exception when the client has not written the call within 2 seconds,
+the copy cannot be read,
+or the turn or the session ends first:
+the hook then reads the copy as it stands, which may not hold that call.
+On Claude the app brings its copy up after a call until the copy holds it,
+since the client writes its transcript on a timer of its own and nothing before an after-call hook (`CALL_LINE_WAIT_MS`,
 `src/core/claude/claudeSessionRecord.ts`).
-A before-call hook's record may not hold its call yet: Antigravity's record writes a call only once it ends.
+A before-call hook's record may not hold its call yet:
+Antigravity's record writes a call only once it ends,
+and on Claude the copy stands as the app last brought it up.
 
 ## Answers
 

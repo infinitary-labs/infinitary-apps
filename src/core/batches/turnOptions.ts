@@ -39,6 +39,7 @@ const FORGE_CALLS: Record<ForgeCall, "read" | "effect"> = {
   holdsCommit: "read",
   inHostQueue: "read",
   mergeWays: "read",
+  prepareMergeCommit: "read",
   mergeTaskRefused: "read",
   mergeTaskFailed: "read",
   teamQueueLeftovers: "read",

@@ -464,13 +464,13 @@ async function replay(order: string) {
       run(at.work, "commit", "--quiet", "-m", "test: read a zoned date");
     } else if (step === "C")
       seedDelivery(tasks, parent.taskId, { headSha: run(at.bare, "rev-parse", parent.branch) });
-    else if (step === "U") await recordUnpushed(tasks, parent.taskId);
+    else if (step === "U") await recordUnpushed(tasks, parent.taskId, { workspace: undefined });
     else if (step === "D") world.declare(rebased);
     else if (step === "E") current = world.enqueue(rebased);
     else if (step === "F") {
       const record = tasks.get(parent.taskId);
       if (!record) throw new Error("The parent's task is missing");
-      fresh = await unpushedCommits(record, rebased);
+      fresh = await unpushedCommits(record, rebased, { workspace: undefined });
     } else if (step === "K") {
       const result = await combine({
         repoDir: at.home,
@@ -559,7 +559,7 @@ it("holds the stack while the parent's working copy holds a commit past its repa
   run(at.work, "add", "-A");
   run(at.work, "commit", "--quiet", "-m", "test: read a zoned date");
   const local = run(at.work, "rev-parse", "HEAD");
-  await recordUnpushed(tasks, parent.taskId);
+  await recordUnpushed(tasks, parent.taskId, { workspace: undefined });
   expect(tasks.get(parent.taskId)?.delivery?.unpushed).toEqual({
     pushed: moved,
     head: local,

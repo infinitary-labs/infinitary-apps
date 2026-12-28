@@ -182,7 +182,7 @@ export class CrewWatch {
             this.core.options.hasRunningJobs?.(record.id) === true ||
             this.core.starts.clientJobStart(record.id) !== undefined,
           readUnpushed: (taskId) =>
-            recordUnpushed(this.core.options.tasks, taskId, this.core.options.machines),
+            recordUnpushed(this.core.options.tasks, taskId, this.core.options),
           readsLocal: (record) => readsLocalTip(record, this.core),
           readLocalTip: (taskId) => recordLocalTip(this.core.options, taskId, this.core.now()),
         })

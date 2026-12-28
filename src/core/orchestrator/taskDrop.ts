@@ -144,7 +144,12 @@ export class TaskDrop {
           const refusal = unreadableWorkRefusal(record);
           return { ok: false, text: refusal.text, refusal };
         }
-        const held = work ? await ownWork(record, work, this.host.placed) : work;
+        const held = work
+          ? await ownWork(record, work, {
+              machines: this.host.placed,
+              workspace: this.host.workspace,
+            })
+          : work;
         if (held && holdsUnmergedWork(held)) {
           const refusal = unlandedWorkRefusal(this.host, record, held);
           return { ok: false, text: refusal.text, refusal };

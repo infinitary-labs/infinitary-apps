@@ -24,10 +24,15 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { KnowledgeService } from "../knowledge/knowledgeService";
 import { sha256 } from "../knowledge/sources";
 import { KnowledgeStore } from "../storage/knowledgeStore";
+import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import type { CopyPlaces } from "../workspace/copyPlaces";
 import { git } from "../workspace/git";
 import type { WorkspaceService as RealWorkspaceService } from "../workspace/workspaceService";
+import { ChangeContext, type ChangeDeliveryOptions } from "./changeContext";
+import { createChangeDelivery } from "./changeDelivery";
+import { otherCheckedOutBranch, recordLocalTip, recordUnpushed } from "./checkedOutHead";
+import { ownWork } from "./reviewCopy";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -241,6 +246,121 @@ describe("a task whose copy is not in its place", { timeout: 30_000 }, () => {
     await expect(read()).rejects.toThrow(notThere(copy.cwd));
     copy.back();
     crewmate.finishPrompt();
+    await supervisor.disposeAll();
+  });
+});
+
+/**
+ * The task's version while another tool's worktree of the same project, with
+ * a commit of its own checked out, stands where its copy was: git answers for
+ * it as it does for the copy. A review, a proof, a story or a merge that took
+ * that commit for the task's would approve work the task never did.
+ */
+describe("the version of a task whose copy is not in its place", { timeout: 30_000 }, () => {
+  const commit = async (cwd: string, file: string) => {
+    writeFileSync(join(cwd, file), `${file}\n`);
+    await git(cwd, ["add", "--", file]);
+    await git(cwd, [
+      ...["-c", "user.name=T", "-c", "user.email=t@l"],
+      ...["commit", "--quiet", "-m", file, "--", file],
+    ]);
+    return git(cwd, ["rev-parse", "HEAD"]);
+  };
+
+  /** A task that committed on its branch past the version it pushed, at rest. */
+  async function committed() {
+    const h = await atRest();
+    const { tasks, repos, supervisor, taskId, copy } = h;
+    const workspace = h.realWorkspace as RealWorkspaceService;
+    const pushed = await git(copy.cwd, ["rev-parse", "HEAD"]);
+    const own = await commit(copy.cwd, "meter.txt");
+    tasks.delivery.recordChangeEvidence(taskId, { headSha: pushed });
+    const options: ChangeDeliveryOptions = {
+      tasks,
+      repos,
+      forgeFor: () => {
+        throw new Error("No forge is read here.");
+      },
+      workspace,
+    };
+    const record = () => tasks.get(taskId) as TaskRecord;
+    const { publication } = createChangeDelivery(options);
+    /** What each owner takes for the task's version, or the branch it is on. */
+    const read = {
+      "a review": async () => (await supervisor["reviews"].reviewFacts(record())).headSha,
+      "a proof": () => supervisor.reportIntake.validationHead(record()),
+      "a story": () => publication.presentationHead(taskId),
+      "a story's branch": () => publication.presentationBranch(taskId),
+      "the branch handed to a successor": () => otherCheckedOutBranch({ workspace }, record()),
+      "the held batch's fix": () => new ChangeContext(options).ownCommit(record()),
+      "the saved tip": async () => {
+        await recordLocalTip({ tasks, workspace }, taskId, Date.now());
+        return record().delivery?.localTip?.head;
+      },
+      "the commits never pushed": async () => {
+        await recordUnpushed(tasks, taskId, { workspace });
+        return record().delivery?.unpushed?.head;
+      },
+      "the work a close holds": async () => {
+        const started = { ...record(), shape: { built_on: { head: pushed } } } as TaskRecord;
+        const all = { dirty: false, unlandedCommits: 5 };
+        return (await ownWork(started, all, { workspace })).unlandedCommits;
+      },
+    };
+    return { ...h, own, branch: record().branch, read };
+  }
+
+  it("never is what another tool has checked out there", async () => {
+    const { supervisor, copy, own, branch, read } = await committed();
+    const all = async () =>
+      Object.fromEntries(
+        await Promise.all(
+          Object.entries(read).map(async ([name, ask]) => [
+            name,
+            await ask().catch((caught: Error) => caught.message),
+          ]),
+        ),
+      );
+    expect(await all()).toEqual({
+      "a review": own,
+      "a proof": own,
+      "a story": own,
+      "a story's branch": branch,
+      "the branch handed to a successor": undefined,
+      "the held batch's fix": own,
+      "the saved tip": own,
+      "the commits never pushed": own,
+      "the work a close holds": 1,
+    });
+
+    copy.take("another tool's worktree in its place");
+    const theirs = await commit(copy.cwd, "theirs.txt");
+
+    expect(theirs).not.toBe(own);
+    expect(await all()).toEqual({
+      // The task's own branch still names its version.
+      "a review": own,
+      "a proof": own,
+      "a story": "The current code version is unavailable.",
+      "a story's branch": undefined,
+      "the branch handed to a successor": undefined,
+      "the held batch's fix": undefined,
+      "the saved tip": own,
+      "the commits never pushed": own,
+      // Nothing says how much of it is the task's, so it holds the whole.
+      "the work a close holds": 5,
+    });
+    await supervisor.disposeAll();
+  });
+
+  // The held batch's fix is read only on the task's own branch, which another worktree can have too.
+  it("binds nothing as the held batch's fix from another tool's worktree on the task's branch", async () => {
+    const { supervisor, copy, branch, read } = await committed();
+    copy.take("another tool's worktree in its place");
+    await git(copy.cwd, ["clean", "--quiet", "-f"]);
+    await git(copy.cwd, ["checkout", "--quiet", "--ignore-other-worktrees", branch]);
+
+    expect(await read["the held batch's fix"]()).toBeUndefined();
     await supervisor.disposeAll();
   });
 });

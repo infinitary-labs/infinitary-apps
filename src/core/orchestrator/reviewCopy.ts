@@ -1,11 +1,10 @@
 import { isHostAssessment } from "@shared/planCritique";
 import { isReviewAdvice } from "@shared/reviewAdvice";
-import type { CrewMachines } from "../placed/crewMachines";
 import { openedByTask, otherChangeNumbers, otherChangeRepoId } from "../storage/changeProjection";
 import type { TaskRecord } from "../storage/taskRecords";
 import type { TaskService } from "../tasks/taskService";
 import type { UnmergedWork } from "../workspace/unmergedWork";
-import { unpushedCommits } from "./checkedOutHead";
+import { type CopyReads, unpushedCommits } from "./checkedOutHead";
 
 /**
  * Whether a task is an independent review of the builder it is a part of:
@@ -63,18 +62,18 @@ type PullRead = { tasks: Pick<TaskService, "changeFor" | "changesFor">; batch: n
  * The holds on closing and discarding it read this; its close still saves
  * the whole copy. Any other task's reading stands as read, and so does one
  * while nothing can say what lies past its version: a computer on an older
- * contract or out of reach, or no folder here.
+ * contract or out of reach, no folder here, or a lost copy (`copyIsLost`).
  */
 export async function ownWork(
   record: TaskRecord,
   work: UnmergedWork,
-  machines?: Pick<CrewMachines, "unpushed">,
+  reads: CopyReads,
 ): Promise<UnmergedWork> {
   const started = startedVersion(record);
   // While its checks follow a change it selected, `headSha` is that change's
   // version, and the read past a version answers nothing.
   if (!started || record.delivery?.checkTarget || work.unlandedCommits === 0) return work;
-  const past = await unpushedCommits(record, started, machines, null);
+  const past = await unpushedCommits(record, started, reads, null);
   if (past === null) return work;
   // Commits it took in from the main branch also lie past its version, and
   // the reading as read leaves those out, so the smaller count stands.

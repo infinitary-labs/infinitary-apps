@@ -701,6 +701,7 @@ describe("a task that runs on a computer that runs work", () => {
     const project = await gitProject();
     const at = await world(() => project.forge(Buffer.from("")));
     const home = at.home();
+    const reads = { machines: home.placed, workspace: undefined };
     const { repo } = await adoptHere(home.repos, project.home);
     model([{ text: "Started on the units fix." }]);
     await at.start("t-unpushed", "Keep the units with the meter.", repo.id);
@@ -712,12 +713,12 @@ describe("a task that runs on a computer that runs work", () => {
     const head = await commit(work, "fix: scale the units");
     const record = home.tasks.get("t-unpushed");
     if (!record) throw new Error("no task");
-    expect(await unpushedCommits(record, pushed, home.placed)).toEqual({
+    expect(await unpushedCommits(record, pushed, reads)).toEqual({
       pushed,
       head,
       commits: [head],
     });
-    expect(await unpushedCommits(record, head, home.placed)).toBeUndefined();
+    expect(await unpushedCommits(record, head, reads)).toBeUndefined();
   });
 
   // Intent: INF-8206's review: a read taken while that computer is out of reach, as a home
@@ -728,6 +729,7 @@ describe("a task that runs on a computer that runs work", () => {
     const project = await gitProject();
     const at = await world(() => project.forge(Buffer.from("")));
     const home = at.home();
+    const reads = { machines: home.placed, workspace: undefined };
     const { repo } = await adoptHere(home.repos, project.home);
     model([{ text: "Started on the units fix." }]);
     await at.start("t-away", "Keep the units with the meter.", repo.id);
@@ -738,7 +740,7 @@ describe("a task that runs on a computer that runs work", () => {
     writeFileSync(join(work, "scale.ts"), "export const scale = 1000;\n");
     const head = await commit(work, "fix: scale the units");
     seedDelivery(home.tasks, "t-away", { headSha: pushed });
-    await recordUnpushed(home.tasks, "t-away", home.placed);
+    await recordUnpushed(home.tasks, "t-away", reads);
     const saved = { pushed, head, commits: [head] };
     expect(home.tasks.get("t-away")?.delivery?.unpushed).toEqual(saved);
 
@@ -753,16 +755,16 @@ describe("a task that runs on a computer that runs work", () => {
       .toBe(true);
     const onOlder = home.tasks.get("t-away");
     if (!onOlder) throw new Error("no task");
-    expect(await unpushedCommits(onOlder, pushed, home.placed)).toBeNull();
-    await recordUnpushed(home.tasks, "t-away", home.placed);
+    expect(await unpushedCommits(onOlder, pushed, reads)).toBeNull();
+    await recordUnpushed(home.tasks, "t-away", reads);
     expect(home.tasks.get("t-away")?.delivery?.unpushed).toEqual(saved);
 
     await home.drop();
     await expect.poll(() => home.devices.inReach(at.deviceId)).toBe(false);
     const record = home.tasks.get("t-away");
     if (!record) throw new Error("no task");
-    expect(await unpushedCommits(record, pushed, home.placed)).toBeNull();
-    await recordUnpushed(home.tasks, "t-away", home.placed);
+    expect(await unpushedCommits(record, pushed, reads)).toBeNull();
+    await recordUnpushed(home.tasks, "t-away", reads);
     expect(home.tasks.get("t-away")?.delivery?.unpushed).toEqual(saved);
   });
 

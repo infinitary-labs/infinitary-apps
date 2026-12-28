@@ -146,6 +146,8 @@ function world(
     workspace: {
       reviewChangeReading: async () => null,
       taskReviewBase: async () => "refs/remotes/origin/main",
+      // No folder was ever chosen for working copies, so none is asked about.
+      lostCopy: () => undefined,
     },
     lineageFacts: async () => ({
       known: true,

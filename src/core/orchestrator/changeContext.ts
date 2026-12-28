@@ -39,6 +39,7 @@ import { checkoutOf, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangePresentations } from "./changePresentations";
+import { copyIsLost } from "./checkedOutHead";
 import { carriedReview, type LineageFacts, type LineageQuestion } from "./mergeAuthorization";
 import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
@@ -95,7 +96,7 @@ export type ChangeDeliveryOptions = {
    * branch up to date first when it may be stale (`taskChangeReader`);
    * absent in tests, which read as last fetched.
    */
-  workspace?: Pick<WorkspaceService, "reviewChangeReading"> &
+  workspace?: Pick<WorkspaceService, "reviewChangeReading" | "lostCopy"> &
     Partial<Pick<WorkspaceService, "taskReviewBase">>;
   presentations?: ChangePresentations;
   /**
@@ -669,7 +670,7 @@ export class ChangeContext {
     // placed on another answers with the one that computer took.
     const at = task.deviceId
       ? await this.options.checkedOut?.(task.id).catch(() => null)
-      : task.worktreeDir
+      : task.worktreeDir && !(await copyIsLost(this.options.workspace, task))
         ? await checkoutOf(task.worktreeDir)
         : null;
     return at?.branch === task.branch && at.dirty === false ? at.head : undefined;

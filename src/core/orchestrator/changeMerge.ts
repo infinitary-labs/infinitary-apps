@@ -688,7 +688,10 @@ export class ChangeMerge {
   ): Promise<MergeAttempt | undefined> {
     const record = this.options.tasks.get(taskId);
     const unpushed = record
-      ? await unpushedCommits(record, head, { unpushed: this.options.unpushed })
+      ? await unpushedCommits(record, head, {
+          machines: { unpushed: this.options.unpushed },
+          workspace: this.options.workspace,
+        })
       : undefined;
     // A computer that cannot say (null) holds no merge, as a missing reading never has.
     if (!unpushed) return undefined;

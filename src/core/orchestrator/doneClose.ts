@@ -584,7 +584,12 @@ export class DoneClose {
                 strict: true,
               }))().catch(() => null);
       read.work = work;
-      read.held = work ? await ownWork(record, work, this.host.placed) : work;
+      read.held = work
+        ? await ownWork(record, work, {
+            machines: this.host.placed,
+            workspace: this.host.workspace,
+          })
+        : work;
       // No copy there now (undefined) says nothing: no save, and no reading to call clean.
       if (work === null) add("work", "unread", said("recordDeliveredCopyUnread"));
       else if (work) add("work", "checked", copySaid(work));

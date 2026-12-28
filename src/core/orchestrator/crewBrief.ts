@@ -825,14 +825,20 @@ export class CrewBrief {
       };
       // Another branch its crewmate committed on there comes home to the
       // source's own ref for it (INF-2490), never the task's branch it left.
-      const other = await otherCheckedOutBranch({ machines }, source).catch(outOfReach);
+      const other = await otherCheckedOutBranch(
+        { machines, workspace: this.options.workspace },
+        source,
+      ).catch(outOfReach);
       await machines.bringBranchHome(source.id, true, other).catch(outOfReach);
       facts = other
         ? { ...facts, startingRef: checkedOutRefFor(source.id) }
         : { ...facts, branch: source.branch };
     } else if (handoff === "work" && facts.branch && source && !source.deviceId) {
       // Worktrees share refs: another branch its crewmate committed on here is named as it is.
-      const other = await otherCheckedOutBranch({ machines }, source);
+      const other = await otherCheckedOutBranch(
+        { machines, workspace: this.options.workspace },
+        source,
+      );
       if (other) facts = { ...facts, branch: other };
     }
     if (machine !== LOCAL_MACHINE_ID) {

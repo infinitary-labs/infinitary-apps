@@ -540,12 +540,17 @@ It belongs to the first mate's own computer: a computer that runs work keeps its
   Where something else stands in the copy's place (`CopyReplaced`), a close keeps the record's name for the copy too, and a discard only ends that: the folder there is left alone.
 - **A copy that is not in its place.**
   A folder that is gone, or that fails the check, is a lost copy (`lostCopy`), and from then on the step works with the task's branch alone, whatever appears at the path meanwhile.
-  The app asks before a conversation reopens and before each turn, one Claude's client starts by itself included (`refuseOwnTurn`), before it packs the work for a move, and before a file there is checked for kept knowledge or a program there is ended at a close.
+  The app asks before a conversation reopens and before each turn,
+  one Claude's client starts by itself included (`refuseOwnTurn`),
+  before it packs the work for a move,
+  and before a file there is checked for kept knowledge or a program there is ended at a close.
   No conversation opens or goes on in a lost copy:
   its words wait on the task's lane,
   the task says once where its copy belongs,
   and it goes on by itself once the copy is back there (`src/core/orchestrator/copyWait.ts`).
   A turn already running is not stopped, so a copy replaced under it is noticed at the next turn.
+  The commit and branch checked out in a lost copy are never read as the task's either (`copyIsLost`, `src/core/orchestrator/checkedOutHead.ts`):
+  a review and a proof read the task's branch, a story waits, and the last saved reading of its commits stands.
   A task that works in place is not asked: its record names no copy, and its folder, or the one above a missing project it repairs, carries no mark.
 - **Copies already made stay put.**
   Changing the folder, or going back to the default, moves nothing, and a restarted task keeps the path its record names, whatever became of the chosen folder.

@@ -277,7 +277,7 @@ describe("a close and discard hold only on the work a task made past the version
             },
             record: (task, builder, kind, headSha, cwd) =>
               recordOf(task, builder, kind, headSha, { worktreeDir: cwd }),
-            own: (record, work) => ownWork(record, work, undefined),
+            own: (record, work) => ownWork(record, work, { workspace }),
           };
           let n = 0;
           for (const c of lane) await checkCase(c, `h${index}-${++n}`, side);
@@ -327,7 +327,8 @@ describe("a close and discard hold only on the work a task made past the version
               },
               own: (record, work) =>
                 ownWork(record, work, {
-                  unpushed: (taskId, pushed) => there.unpushedThere(taskId, pushed),
+                  machines: { unpushed: (taskId, pushed) => there.unpushedThere(taskId, pushed) },
+                  workspace: undefined,
                 }),
             };
             await checkCase(c, `t${index}-${++n}`, side);

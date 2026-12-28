@@ -92,6 +92,24 @@ The row's verdict reads only the shared `providerScopes` projection, never a sin
 An account-wide scope stays authoritative even when its headroom or runway is unknown; a readable window cannot bypass an unread bounding window.
 When only narrower scopes exist, the row uses the lowest-headroom scope, giving unknown headroom precedence, and never adds the all-models check mark.
 Each scope includes all its own bounds, excludes extra usage, and warns of projected exhaustion only before the limiting window's reset.
+A row that is empty or close to empty ends its verdict with when the limiting window resets,
+such as "empty in 20h 56m · resets Thu 5:00 PM EST" or "empty now · resets Thu 5:00 PM EST";
+a fuller row says no reset.
+Close to empty is what the tab already draws as danger:
+an "empty in" verdict at any percent,
+or a limiting meter at or below 10% (`CREW_NEAR_FLOOR_PERCENT`,
+the meter's danger boundary).
+A nearly empty window with no pace to forecast from, such as OpenCode Go's monthly one, shows its reset alone ("resets Thu 5:00 PM EST").
+With several windows empty the reset is the last of theirs, since the row serves again only then.
+A reset the provider did not give, or one already past, adds nothing, even beside another empty window whose reset is known.
+An empty row with a bounding window whose percentage is unread says no reset either, since that window may be empty too.
+The time is in the time zone of the device drawing the row,
+with the zone named,
+on every computer's tab alike (`resetTimeWords`);
+a phone uses its own zone the same way,
+and a reset seven or more dates ahead there, such as on today's weekday next week, names its date too.
+A meter's own reset words on rest are written from the same instant and zone, never in the words of the computer that read them;
+a window that gives its reset only in words, with no instant, keeps those words.
 A reading that says what the provider does past the allowance adds one line under the meters, such as "Extra usage on · 12% of your monthly limit used · change it on claude.ai" or "Credits: 15 left · change it on chatgpt.com" (`creditsLine`, `docs/quota.md` "Credits past the allowance").
 An unknown fact, a row that is not a reading and a provider Infinitary reads no credits for say nothing.
 A Codex reading that says the account holds saved resets adds one more line under the meters, such as "1 saved reset · use it on chatgpt.com" (`savedResetsLine`, `docs/quota.md` "Saved resets"); none held, or an unknown count, says nothing.

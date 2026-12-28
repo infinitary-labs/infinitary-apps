@@ -10,4 +10,4 @@ A meter with a reset note is a Tab stop of its own: the pointer's rest or the ke
 The meter is one picture to assistive technology, named by its window, what is left and the reset: `weekly 62% left · resets Fri`.
 `stale` dims the bar and number to tertiary - a last-known-good that must not read as current headroom - and the host says the age ("as of 3h ago") in the row's verdict slot.
 An unread window shows "–", never 0.
-Lay several in a wrapping flex flow with `gap: 6px 16px`, and end the flow with the row's one verdict in mono `--text-xs`: `on pace ✓` (ok) / `empty in 4h 45m` (danger) / `as of 3h ago` (warn) / `paused`.
+Lay several in a wrapping flex flow with `gap: 6px 16px`, and end the flow with the row's one verdict in mono `--text-xs`: `on pace ✓` (ok) / `empty in 4h 45m · resets Thu 5:00 PM EST` (danger) / `as of 3h ago` (warn) / `paused`.

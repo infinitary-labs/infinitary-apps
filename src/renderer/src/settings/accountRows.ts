@@ -8,7 +8,7 @@ import {
   CLAUDE_GATEWAY_LABEL,
 } from "@shared/claudeAccess";
 import { awayWord } from "@shared/devices";
-import { formatTime } from "@shared/i18n/format";
+import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import {
   API_KEY_LABEL,
@@ -19,11 +19,19 @@ import {
 import {
   allowanceProviderOf,
   CREDITS_SWITCH_PROVIDERS,
+  formatResetText,
   isKeychainValueFailure,
   isSensedProvider,
   type QuotaProviderView,
+  type QuotaWindowView,
 } from "@shared/quota";
-import { formatDurationShort, providerScopes, windowSignals } from "@shared/quotaSignals";
+import {
+  CREW_NEAR_FLOOR_PERCENT,
+  formatDurationShort,
+  providerScopes,
+  type ScopeSignals,
+  windowSignals,
+} from "@shared/quotaSignals";
 import type { DeviceSignIns } from "@shared/signIns";
 import type { StatusDotTone } from "../design/core/StatusDot";
 import {
@@ -198,6 +206,80 @@ function runwayVerdict(
   return undefined;
 }
 
+/** The date on this device's clock as a count of days, so two dates subtract. */
+function clockDate(at: number): number {
+  const date = new Date(at);
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / (24 * 60 * 60_000);
+}
+
+/**
+ * When a window resets, such as "resets Thu 5:00 PM EST": the weekday and
+ * time in the time zone of the device drawing the row, whichever computer
+ * read the allowance, with the zone named. Seven dates ahead or more it names
+ * the date too, since the weekday alone would read as an earlier day. Dates,
+ * not hours: a clock change makes a week shorter or longer.
+ */
+export function resetTimeWords(resetsAtMs: number, now: number): string {
+  const day = formatDate(resetsAtMs, {
+    weekday: "short",
+    ...(clockDate(resetsAtMs) - clockDate(now) >= 7 ? { month: "short", day: "numeric" } : {}),
+  });
+  const time = formatTime(resetsAtMs, {
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  });
+  return m.uiTaskFactsResets({ when: `${day} ${time}` });
+}
+
+/**
+ * When the limiting window of an empty or nearly empty scope resets, or
+ * nothing. Nearly empty is what the tab already draws as danger: a verdict
+ * that runs out before the reset, or a meter at or below its danger
+ * boundary. With several windows empty, the scope serves again only at the
+ * last of their resets, so an unknown or past one leaves the time unsaid,
+ * and so does a bound with no percentage, which may be empty too.
+ */
+function limitingResetMs(
+  scope: ScopeSignals,
+  windows: readonly QuotaWindowView[],
+  now: number,
+): number | undefined {
+  const { runway, effectivePercentRemaining: left } = scope;
+  if (left === undefined) return undefined;
+  const bounds = windows.filter((window) => scope.boundedBy.includes(window.id));
+  let limiting: QuotaWindowView[] = [];
+  if (runway.status === "exhausted_now") {
+    limiting = bounds.filter((window) => (window.percentRemaining ?? 1) <= 0);
+  } else if (runway.status === "projected_exhaustion") {
+    limiting = bounds.filter((window) => window.id === runway.limitingWindowId);
+  } else if (left <= CREW_NEAR_FLOOR_PERCENT) {
+    limiting = bounds.filter((window) => window.id === scope.limitingWindowId);
+  }
+  const resets = limiting.map((window) => window.resetsAtMs ?? 0);
+  return resets.length > 0 && resets.every((at) => at > now) ? Math.max(...resets) : undefined;
+}
+
+/**
+ * A scope's verdict, with its limiting window's reset once it is empty or
+ * nearly so. A nearly empty window with no cycle length, such as OpenCode
+ * Go's monthly one, has no pace to forecast from, so its reset stands alone.
+ */
+function scopeVerdict(
+  scope: ScopeSignals,
+  windows: readonly QuotaWindowView[],
+  now: number,
+  allModels: boolean,
+): Verdict | undefined {
+  const verdict = runwayVerdict(scope.runway, now, allModels);
+  const resetsAt = limitingResetMs(scope, windows, now);
+  if (resetsAt === undefined) return verdict;
+  const resets = resetTimeWords(resetsAt, now);
+  return verdict
+    ? { ...verdict, text: `${verdict.text} · ${resets}` }
+    : { text: resets, tone: "danger" };
+}
+
 /**
  * The row's one verdict. A combined bound speaks for all models; a stale
  * row says its age and derives nothing (providerScopes already returns
@@ -219,7 +301,7 @@ function verdictFor(kind: RowKind, row: QuotaProviderView | undefined, now: numb
   const { allModels, scopes } = providerScopes(row, now);
   // An account-wide bound remains authoritative even when it is unknown.
   // Never fall back to a readable window and bypass an unread bound.
-  if (allModels) return runwayVerdict(allModels.runway, now, true);
+  if (allModels) return scopeVerdict(allModels, row.windows, now, true);
   // With only narrower bounds, keep the lowest-headroom scope's verdict,
   // without the all-models check mark. Unknown headroom takes precedence.
   const lowest = scopes.reduce<(typeof scopes)[number] | undefined>((a, b) => {
@@ -227,7 +309,7 @@ function verdictFor(kind: RowKind, row: QuotaProviderView | undefined, now: numb
     if (a.effectivePercentRemaining === undefined) return a;
     return b.effectivePercentRemaining < a.effectivePercentRemaining ? b : a;
   }, undefined);
-  return lowest ? runwayVerdict(lowest.runway, now, false) : undefined;
+  return lowest ? scopeVerdict(lowest, row.windows, now, false) : undefined;
 }
 
 export function rowView(
@@ -390,12 +472,16 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
   }
   view.meters = (row?.windows ?? []).map((window) => {
     const signals = windowSignals(window, now);
+    // The reading computer wrote its words in its own time zone; the instant
+    // it sent is worded here, in the zone of the device drawing the row.
+    const resetText =
+      window.resetsAtMs === undefined ? window.resetText : formatResetText(window.resetsAtMs, now);
     return {
       id: window.id,
       label: window.label,
       ...(window.percentRemaining !== undefined ? { percent: window.percentRemaining } : {}),
       pace: window.pace ?? "unknown",
-      ...(window.resetText ? { resetText: window.resetText } : {}),
+      ...(resetText ? { resetText } : {}),
       ...(signals.kind === "measured" ? { clock: signals.timeRemainingPercent } : {}),
     };
   });

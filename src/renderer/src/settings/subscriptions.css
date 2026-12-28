@@ -228,7 +228,6 @@
 .fm-subs-verdict {
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-  white-space: nowrap;
   color: var(--fg-3);
 }
 

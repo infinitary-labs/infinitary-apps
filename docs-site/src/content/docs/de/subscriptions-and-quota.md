@@ -111,6 +111,7 @@ Halt den Zeiger auf eine Anzeige, um zu sehen, wann sie zurückgesetzt wird.
 - Der Balken wird gelb, wenn du der Uhr voraus bist: Du verbrauchst schneller, als es bei gleichmäßigem Tempo bis zum Zurücksetzen reichen würde.
 - Die Zahl wird unter der Hälfte gelb und unter einem Fünftel rot.
 - Neben den Anzeigen fasst ein Wort das Konto zusammen: **im Plan**, **leer in** einer Zeitangabe oder **jetzt leer**.
+  Ist ein Konto leer oder fast leer, nennt die Zeile auch, wann es zurückgesetzt wird, etwa **neu ab Do 17:00 MEZ**, in der Zeitzone des Computers oder Telefons, auf das du gerade schaust.
 - **Stand: vor 3 Std.** heißt, dass die letzte Ablesung alt ist, deshalb sind ihre Zahlen abgedunkelt.
   Eine Ablesung von Claude bleibt alt, solange Claude die gespeicherte Anmeldung ablehnt oder Infinitary bittet zu warten, denn Infinitary liest sie dann nicht mehr ab.
   Sie wird wieder abgelesen, sobald sich die Anmeldung ändert oder Arbeit auf diesem Konto läuft, nach Claudes Wartezeit oder wenn du **Aktualisieren** drückst.

@@ -111,6 +111,7 @@ Deja el puntero sobre un medidor para ver cuándo se renueva.
 - La barra se vuelve ámbar cuando vas por delante del reloj: gastas más rápido de lo que un ritmo parejo duraría hasta la renovación.
 - El número se vuelve ámbar por debajo de la mitad, y rojo por debajo de una quinta parte.
 - Junto a los medidores, una palabra resume la cuenta: **al ritmo**, **se agota en** un tiempo, o **agotada**.
+  Cuando una cuenta está agotada o casi agotada, la línea dice también cuándo se renueva, por ejemplo **se renueva: jue 17:00 CET**, en la zona horaria de la computadora o el teléfono que estás mirando.
 - **hace 3 h** significa que la última lectura es antigua, así que sus números aparecen atenuados.
   Una lectura de Claude sigue siendo antigua mientras Claude rechaza el inicio de sesión guardado o le pide a Infinitary que espere, porque entonces Infinitary deja de leerla.
   Se vuelve a leer cuando cambia el inicio de sesión o hay trabajo en esa cuenta, después de la espera de Claude, o cuando pulsas **Actualizar**.

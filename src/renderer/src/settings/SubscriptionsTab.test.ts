@@ -12,9 +12,9 @@ import { formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { QuotaCreditsView, QuotaProviderView } from "@shared/quota";
 import { KEYCHAIN_VALUE_FAILURE_DETAIL } from "@shared/quota";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { accountSettingItems, keepGoingItem } from "./AccountRow";
-import { offersKeepGoing } from "./accountRows";
+import { offersKeepGoing, resetTimeWords } from "./accountRows";
 import { firstmateAccountChoices, rowView } from "./SubscriptionsTab";
 import { SUBSCRIPTIONS_WORDS } from "./subscriptionsWords";
 
@@ -468,6 +468,7 @@ describe("Subscriptions rowView: scope forecasts", () => {
     resetsAtMs: now + hour / 2,
     windowSeconds: 3600,
   };
+  const resets = resetTimeWords(modelWindow.resetsAtMs, now);
   const view = (windows: QuotaProviderView["windows"], extra: Partial<QuotaProviderView> = {}) =>
     rowView(
       account,
@@ -493,11 +494,11 @@ describe("Subscriptions rowView: scope forecasts", () => {
 
   it("still warns of exhaustion before reset and an already empty model scope", () => {
     expect(view([{ ...modelWindow, percentRemaining: 10 }]).verdict).toEqual({
-      text: "empty in 3m",
+      text: `empty in 3m · ${resets}`,
       tone: "danger",
     });
     expect(view([{ ...modelWindow, percentRemaining: 0 }]).verdict).toEqual({
-      text: "empty now",
+      text: `empty now · ${resets}`,
       tone: "danger",
     });
   });
@@ -517,7 +518,11 @@ describe("Subscriptions rowView: scope forecasts", () => {
       for (const percentRemaining of [90, 10]) {
         const readable = { ...modelWindow, percentRemaining };
         expect(view([missing, readable]).verdict).toBeUndefined();
-        expect(view([missing, { ...readable, id: "weekly" }]).verdict).toBeUndefined();
+        // A nearly empty bound may name its own reset once every percent is read, but never a forecast.
+        const nearlyEmpty = percentRemaining === 10 && missing.percentRemaining !== undefined;
+        expect(view([missing, { ...readable, id: "weekly" }]).verdict).toEqual(
+          nearlyEmpty ? { text: resets, tone: "danger" } : undefined,
+        );
       }
     }
   });
@@ -536,8 +541,14 @@ describe("Subscriptions rowView: scope forecasts", () => {
 
   it("selects the lowest model scope without ignoring its other bounds", () => {
     const lower = { ...modelWindow, id: "model:fable", percentRemaining: 10 };
-    expect(view([modelWindow, lower]).verdict).toEqual({ text: "empty in 3m", tone: "danger" });
-    expect(view([lower, modelWindow]).verdict).toEqual({ text: "empty in 3m", tone: "danger" });
+    expect(view([modelWindow, lower]).verdict).toEqual({
+      text: `empty in 3m · ${resets}`,
+      tone: "danger",
+    });
+    expect(view([lower, modelWindow]).verdict).toEqual({
+      text: `empty in 3m · ${resets}`,
+      tone: "danger",
+    });
     const unread = { id: "model:fable:1h", label: "Fable" };
     expect(view([modelWindow, lower, unread]).verdict).toBeUndefined();
     expect(view([unread, modelWindow, lower]).verdict).toBeUndefined();
@@ -553,6 +564,174 @@ describe("Subscriptions rowView: scope forecasts", () => {
       text: "as of 1h ago",
       tone: "warn",
     });
+  });
+});
+
+describe("Subscriptions rowView: when an empty or nearly empty row resets", () => {
+  const hour = 3600_000;
+  /** Monday, December 28, 2026, 10:00 AM in New York. */
+  const now = Date.UTC(2026, 11, 28, 15);
+  /** Thursday, December 31, 2026, 5:00 PM in New York. */
+  const thursday = Date.UTC(2026, 11, 31, 22);
+  const weekly = { id: "weekly", label: "weekly", resetsAtMs: thursday, windowSeconds: 604_800 };
+  const row = (windows: QuotaProviderView["windows"], extra: Partial<QuotaProviderView> = {}) =>
+    rowView(
+      account,
+      { provider: "claude", label: "Claude", status: "ok", stale: false, windows, ...extra },
+      now,
+    );
+  /** Intl writes a narrow no-break space before AM and PM. */
+  const plain = (text: string | undefined) => text?.replace(/[\u00a0\u202f]/g, " ");
+  const verdict = (windows: QuotaProviderView["windows"]) => plain(row(windows).verdict?.text);
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("ends an empty in or empty now verdict with the limiting window's reset", () => {
+    vi.stubEnv("TZ", "America/New_York");
+    expect(verdict([{ ...weekly, percentRemaining: 30 }])).toBe(
+      "empty in 1d 14h · resets Thu 5:00 PM EST",
+    );
+    expect(verdict([{ ...weekly, percentRemaining: 0 }])).toBe(
+      "empty now · resets Thu 5:00 PM EST",
+    );
+    // The session runs out first, so its reset is the one named.
+    const session = {
+      id: "session",
+      label: "session",
+      percentRemaining: 20,
+      resetsAtMs: now + 2 * hour,
+      windowSeconds: 18_000,
+    };
+    expect(verdict([{ ...weekly, percentRemaining: 30 }, session])).toBe(
+      "empty in 45m · resets Mon 12:00 PM EST",
+    );
+  });
+
+  it("keeps a row with room short, and says the reset from the meter's danger boundary down", () => {
+    vi.stubEnv("TZ", "America/New_York");
+    // One hour of a week left, so any allowance above 1% lasts through the reset.
+    const ending = { ...weekly, resetsAtMs: now + hour };
+    expect(verdict([{ ...ending, percentRemaining: 100 }])).toBe("on pace ✓");
+    expect(verdict([{ ...ending, percentRemaining: 10.5 }])).toBe("on pace ✓");
+    expect(verdict([{ ...ending, percentRemaining: 10 }])).toBe(
+      "on pace ✓ · resets Mon 11:00 AM EST",
+    );
+  });
+
+  it("says the reset alone when a nearly empty window has no pace to forecast from", () => {
+    vi.stubEnv("TZ", "America/New_York");
+    const monthly = { id: "monthly", label: "monthly", resetsAtMs: thursday };
+    const said = row([{ ...monthly, percentRemaining: 8 }]).verdict;
+    expect({ ...said, text: plain(said?.text) }).toEqual({
+      text: "resets Thu 5:00 PM EST",
+      tone: "danger",
+    });
+    expect(verdict([{ ...monthly, percentRemaining: 11 }])).toBeUndefined();
+    expect(verdict([{ ...monthly, percentRemaining: 8, resetsAtMs: undefined }])).toBeUndefined();
+  });
+
+  it("names the last reset when several windows are empty", () => {
+    vi.stubEnv("TZ", "America/New_York");
+    const session = {
+      id: "session",
+      label: "session",
+      percentRemaining: 0,
+      resetsAtMs: now + hour,
+      windowSeconds: 18_000,
+    };
+    const spent = { ...weekly, percentRemaining: 0 };
+    for (const windows of [
+      [session, spent],
+      [spent, session],
+    ])
+      expect(verdict(windows)).toBe("empty now · resets Thu 5:00 PM EST");
+    // A reset already past says nothing of the next one, so the session's alone would be too early.
+    expect(verdict([session, { ...spent, resetsAtMs: now - hour }])).toBe("empty now");
+    // The weekly reset is unknown, so the session's alone would say too early a time.
+    expect(verdict([session, { id: "weekly", label: "weekly", percentRemaining: 0 }])).toBe(
+      "empty now",
+    );
+    // An unread weekly allowance may be empty too, whether or not its reset is known.
+    const unread = { id: "weekly", label: "weekly", windowSeconds: 604_800 };
+    for (const bound of [unread, { ...unread, resetsAtMs: thursday }]) {
+      expect(verdict([session, bound])).toBe("empty now");
+      expect(verdict([bound, session])).toBe("empty now");
+    }
+  });
+
+  it("says nothing of an unknown or past reset, or on a stale or paused row", () => {
+    expect(verdict([{ id: "weekly", label: "weekly", percentRemaining: 0 }])).toBe("empty now");
+    expect(verdict([{ ...weekly, percentRemaining: 0, resetsAtMs: now }])).toBe("empty now");
+    const spent = [{ ...weekly, percentRemaining: 0 }];
+    expect(row(spent, { stale: true, measuredAt: now - hour }).verdict?.text).toBe("as of 1h ago");
+    expect(
+      rowView(
+        { ...account, enabled: false },
+        { provider: "claude", label: "Claude", status: "ok", stale: false, windows: spent },
+        now,
+      ).verdict?.text,
+    ).toBe("paused");
+  });
+
+  it("writes every reset in the time zone of the computer showing the row", () => {
+    // A computer on UTC read this window and worded its reset there: already Friday.
+    const read = {
+      ...weekly,
+      percentRemaining: 0,
+      resetsAtMs: Date.UTC(2027, 0, 1, 1),
+      resetText: "resets Fri",
+    };
+    const shown = () => {
+      const view = row([read]);
+      return [plain(view.verdict?.text), view.meters[0]?.resetText];
+    };
+    vi.stubEnv("TZ", "America/New_York");
+    expect(shown()).toEqual(["empty now · resets Thu 8:00 PM EST", "resets Thu"]);
+    // The same row after its viewer travels.
+    vi.stubEnv("TZ", "America/Los_Angeles");
+    expect(shown()).toEqual(["empty now · resets Thu 5:00 PM PST", "resets Thu"]);
+    vi.stubEnv("TZ", "UTC");
+    expect(shown()).toEqual(["empty now · resets Fri 1:00 AM UTC", "resets Fri"]);
+  });
+
+  it("names the zone in force at the reset, and the date a week or more away", () => {
+    const words = (at: number, from: number, zone: string) => {
+      vi.stubEnv("TZ", zone);
+      return plain(resetTimeWords(at, from));
+    };
+    // New York is on EST on March 13, 2027 and on EDT after March 14.
+    const march = Date.UTC(2027, 2, 13, 15);
+    expect(words(Date.UTC(2027, 2, 15, 21), march, "America/New_York")).toBe(
+      "resets Mon 5:00 PM EDT",
+    );
+    expect(words(thursday, thursday - 6 * 24 * hour, "America/New_York")).toBe(
+      "resets Thu 5:00 PM EST",
+    );
+    // Less than seven days of hours away, yet on this weekday next week.
+    expect(words(thursday, thursday - 7 * 24 * hour + hour, "America/New_York")).toBe(
+      "resets Thu, Dec 31 5:00 PM EST",
+    );
+    // The same across the spring clock change: 167.5 hours.
+    expect(
+      words(Date.UTC(2027, 2, 20, 21), Date.UTC(2027, 2, 13, 21, 30), "America/New_York"),
+    ).toBe("resets Sat, Mar 20 5:00 PM EDT");
+    // Eight dates ahead, yet 167.25 hours across that change.
+    expect(words(Date.UTC(2027, 2, 21, 4), Date.UTC(2027, 2, 14, 4, 45), "America/New_York")).toBe(
+      "resets Sun, Mar 21 12:00 AM EDT",
+    );
+    // A two-hour clock change: eight dates ahead, yet only 166.25 hours.
+    expect(words(Date.UTC(2027, 3, 3, 22), Date.UTC(2027, 2, 27, 23, 45), "Antarctica/Troll")).toBe(
+      "resets Sun, Apr 4 12:00 AM GMT+2",
+    );
+    // A week of hours away as the clocks go back, yet six dates ahead: next Saturday, so no date.
+    expect(
+      words(Date.UTC(2026, 10, 8, 4, 15), Date.UTC(2026, 10, 1, 4, 15), "America/New_York"),
+    ).toBe("resets Sat 11:15 PM EST");
+    // Later today stays short.
+    expect(words(thursday, thursday - 2 * hour, "America/New_York")).toBe("resets Thu 5:00 PM EST");
+    expect(words(thursday, thursday - 7 * 24 * hour, "America/New_York")).toBe(
+      "resets Thu, Dec 31 5:00 PM EST",
+    );
   });
 });
 

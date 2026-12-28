@@ -4,6 +4,7 @@ import vm from "node:vm";
 import { computeNextFire } from "@core/orchestrator/scheduleTimes";
 import type { AutomationList } from "@shared/automation";
 import type { ListedAddAnswer, ListingsView } from "@shared/listings";
+import { formatResetText, type QuotaSnapshotView } from "@shared/quota";
 import type { RunbookView } from "@shared/runbooks";
 import { expect, test, vi } from "vitest";
 import { startPhoneHome } from "./helpers/phoneHome";
@@ -157,6 +158,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       const lost = await read<ListedAddAnswer>("inf:settings:listings:add", [PHONE_SHARED.lost]);
       const recap = await read<ListedAddAnswer>("inf:settings:listings:add", [PHONE_SHARED.recap]);
       const cards = await read<{ id: string; title: string }[]>("inf:cards:list");
+      const snapshot = await read<QuotaSnapshotView>("inf:quota:snapshot");
       const community = (change: Record<string, unknown>) =>
         page<PhoneCommunity>("community", {
           view: shared,
@@ -179,9 +181,11 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
         lost,
         recap,
         cards,
+        snapshot,
+        now,
         intelligence: page<PhoneIntelligence>("intelligence", {
           accounts: await read("inf:accounts:list"),
-          snapshot: await read("inf:quota:snapshot"),
+          snapshot,
           providers: await read("inf:auth:providers"),
           devices: [],
           firstmateAccount: await read("inf:settings:firstmate-account:get"),
@@ -216,9 +220,16 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       dot: "ok",
       verdict: { tone: "ok" },
     });
+    // #3295: each reset is worded from its instant by the phone's own clock, not in the words the computer kept
+    // with its reading ("resets in 2h"). src/shared/quota.test.ts owns the words.
+    const resets = (id: string) => {
+      const reading = pages.snapshot.providers.find((row) => row.accountId === personal?.id);
+      const at = reading?.windows.find((window) => window.id === id)?.resetsAtMs;
+      return at === undefined ? "no reset read" : formatResetText(at, pages.now);
+    };
     expect(personal?.meters.map(({ label, text, reset }) => [label, text, reset])).toEqual([
-      ["session", "74%", "resets in 2h"],
-      ["weekly", "62%", "resets in 3d"],
+      ["session", "74%", resets("session")],
+      ["weekly", "62%", resets("weekly")],
     ]);
     expect(personal?.signIn).toBeUndefined();
     expect(work).toMatchObject({ name: "Work", dot: "danger", meters: [] });

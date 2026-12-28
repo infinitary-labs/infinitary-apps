@@ -111,6 +111,7 @@ Deixe o ponteiro sobre um medidor para ver quando ele renova.
 - A barra fica âmbar quando você está à frente do relógio: gastando mais rápido do que um ritmo constante duraria até a renovação.
 - O número fica âmbar abaixo da metade e vermelho abaixo de um quinto.
 - Ao lado dos medidores, uma palavra resume a conta: **no ritmo**, **esgota em** um certo tempo, ou **esgotada**.
+  Quando uma conta está esgotada ou quase, a linha também diz quando ela renova, como **renova qui. 17:00 BRT**, no fuso horário do computador ou celular que você está olhando.
 - **há 3 h** quer dizer que a última leitura está desatualizada, então os números dela ficam esmaecidos.
   Uma leitura do Claude continua desatualizada enquanto o Claude recusa o login salvo ou pede ao Infinitary que espere, porque o Infinitary para de lê-la nesse período.
   Ela é lida de novo quando o login muda ou algum trabalho roda nessa conta, depois da espera do Claude, ou quando você toca em **Atualizar**.

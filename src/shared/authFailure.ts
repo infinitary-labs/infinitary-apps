@@ -108,7 +108,7 @@ function objectOf(value: unknown): Record<string, unknown> | undefined {
  * without the feature and any 429 too, and holding a healthy account on a
  * rate limit would stop its work for hours.
  */
-const CODEX_USAGE_LIMIT_PATTERNS: readonly RegExp[] = [
+const CODEX_SPENT_PATTERNS: readonly RegExp[] = [
   /\bCodex error: The usage limit has been reached\b/,
   /\busage_limit_reached\b/,
 ];
@@ -123,7 +123,7 @@ const CODEX_USAGE_LIMIT_PATTERNS: readonly RegExp[] = [
  * - OpenCode Go's own error types (`OPENCODE_GO_REFUSALS`), which also say
  *   whether its credits are off or spent, never its words or status alone.
  * - A Codex account's usage limit, in the only shape Pi's client keeps that
- *   means nothing else (`CODEX_USAGE_LIMIT_PATTERNS`).
+ *   means nothing else (`CODEX_SPENT_PATTERNS`).
  *
  * None names a reset the host can use: Pi drops OpenCode's headers and the
  * reset time in Codex's error.
@@ -134,7 +134,7 @@ export function spentRefusalOf(provider: string | undefined, message: string): C
       ? { class: "no_headroom" }
       : undefined;
   if (provider === CODEX_PROVIDER_ID)
-    return CODEX_USAGE_LIMIT_PATTERNS.some((pattern) => pattern.test(message))
+    return CODEX_SPENT_PATTERNS.some((pattern) => pattern.test(message))
       ? { class: "no_headroom" }
       : undefined;
   if (provider !== OPENCODE_GO_PROVIDER_ID) return undefined;

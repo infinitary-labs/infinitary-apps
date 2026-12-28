@@ -1,9 +1,14 @@
 {
-  "entries": [],
-  "exclusions": [
+  "entries": [
     {
       "id": "zod-refusal-union-root-type",
-      "reason": "Internal: a refusal for a value that fails a choice between text and an object, such as infinitary-axi say with five files, names the object's own fault (at most 4 files) instead of saying text passes. Nothing a person sees in the app changes."
+      "kind": "fix",
+      "area": "firstmate",
+      "title": "infinitary-axi say names the file limit when it refuses a message",
+      "body": "A message to your first mate from infinitary-axi say with more than four files was refused with \"argument 1 is an object, and text passes\", which named neither the files nor the limit. The refusal now says how many files came and that at most 4 pass, and also names the length limit when the words are too long.",
+      "noPicture": "Only what the terminal command prints changes; nothing in a window does.",
+      "provenance": { "origin": "change" }
     }
-  ]
+  ],
+  "exclusions": []
 }

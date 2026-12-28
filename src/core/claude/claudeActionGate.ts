@@ -151,7 +151,7 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
       ? { behavior: "allow", updatedInput: toolInput }
       : { behavior: "deny", message: verdict.text ?? "" };
   };
-  const after: HookCallback = async (hookInput, _toolUseId, options) => {
+  const after: HookCallback = async (hookInput, toolUseId, options) => {
     if (hookInput.hook_event_name !== "PostToolUse") return {};
     const ran = await afterCall(
       input.hooks,
@@ -160,7 +160,7 @@ export function claudeActionGate(input: ClaudeActionGateInput): {
       hookInput.tool_name,
       hookInput.tool_input,
       hookInput.tool_response,
-      { signal: options.signal },
+      { signal: options.signal, ...(toolUseId ? { callId: toolUseId } : {}) },
     );
     if (ran.fail)
       void input

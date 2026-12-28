@@ -286,7 +286,11 @@ export class AntigravitySession implements ModelSession {
   private life: "open" | "disposed" = "open";
   private readonly listeners = new Set<(event: SessionEvent) => void>();
   private held: string[] = [];
-  private readonly gate = new CrewGate(() => ({ ...this.spec, sessionId: this.live?.sessionId }));
+  private readonly gate = new CrewGate(() => ({
+    ...this.spec,
+    sessionId: this.live?.sessionId,
+    recordPath: this.record?.path,
+  }));
   private record: AntigravityRecord | undefined;
   private model: OfferedModel | undefined;
   /** The model the owner was last told of. */

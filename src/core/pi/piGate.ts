@@ -25,14 +25,22 @@ import { piToolsOf } from "./toolSpec";
  * A write or edit the gate lets run is told to `spec.edits` before it runs.
  */
 export function gatePiCalls(
-  session: Pick<AgentSession, "agent" | "sessionId"> | undefined,
+  session:
+    | (Pick<AgentSession, "agent" | "sessionId"> & Partial<Pick<AgentSession, "sessionFile">>)
+    | undefined,
   spec: Pick<SessionSpec, "cwd" | "tools" | "approval" | "actionGate" | "hooks" | "edits">,
 ): void {
   const agent = session?.agent;
   if (!agent) return;
   const appTools: ReadonlySet<string> = new Set(piToolsOf(spec.tools).map((tool) => tool.name));
   const hooks: CrewHooks | undefined = spec.hooks
-    ? { ...spec.hooks, sessionId: () => session.sessionId }
+    ? {
+        ...spec.hooks,
+        sessionId: () => session.sessionId,
+        // Pi writes a call's message before the call runs and its result only
+        // after the after-call hooks, so the file holds the call they run after.
+        transcriptPath: () => session.sessionFile,
+      }
     : undefined;
   /** The words of each running call's before-call hooks, read with its result. */
   const notes = new Map<string, string[]>();

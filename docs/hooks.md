@@ -73,6 +73,20 @@ A crewmate served the app's tools as commands (`docs/axi-commands.md`, "The swit
 The exceptions are a Claude crewmate under a Claude Code policy whose sandbox lets no command out, an unsafe data reader and a crewmate whose computer has no task channel: each runs the app's commands through the app's own tool, so a hook sees each such line as `mcp__infinitary__app_command` with the line in its `command` (`docs/axi-commands.md`, "Under a sandbox policy" and "With no task channel").
 A path is absolute, from the working copy when the call named it relative.
 `cwd` and `CLAUDE_PROJECT_DIR` are the task's working copy, and `session_id` is the crewmate's conversation.
+`transcript_path` is the app's record of that conversation,
+beside the task's other sessions:
+on Claude the app's copy of the client's transcript,
+in Claude Code's shape;
+on Pi the session's own file,
+and on Antigravity the record the app writes from the program's updates,
+both in Pi's session shape.
+An after-call hook's record holds the call it runs after, so a hook that counts a session's calls counts each one by the time it runs.
+On Claude the app brings its copy up to the client's file before a call's hooks run,
+and after a call until the copy holds it,
+since the client writes its transcript on a timer of its own and nothing before an after-call hook;
+a call the client has not written within 2 seconds leaves the copy as it stands (`CALL_LINE_WAIT_MS`,
+`src/core/claude/claudeSessionRecord.ts`).
+A before-call hook's record may not hold its call yet: Antigravity's record writes a call only once it ends.
 
 ## Answers
 

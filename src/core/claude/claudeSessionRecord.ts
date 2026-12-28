@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import type { ServedMessage, ServedState } from "../orchestrator/seat";
 import type { SessionClock } from "../session/bounds";
 import type { PersonalResourceDigests } from "../session/personalResources";
@@ -26,6 +27,29 @@ export type Pushed = {
 };
 
 type ContractRecord = Extract<SessionSidecarRecord, { kind: "contract" }>;
+
+/**
+ * How long a hook after a call waits for the copy to hold that call, and how
+ * often the copy is brought up meanwhile (docs/hooks.md, "The wire"). The
+ * client queues each transcript line and writes its queue on a timer, 100 ms
+ * in the SDK's client 0.3.234, and writes nothing before an after-call hook,
+ * so a fast call reaches its hook before its line lands. A line that has not
+ * landed by the end of the wait leaves the copy as it stands.
+ */
+export const CALL_LINE_WAIT_MS = 2_000;
+const CALL_LINE_POLL_MS = 20;
+
+function holdsCall(entry: SessionRecordEntry, callId: string): boolean {
+  if (entry.type !== "assistant") return false;
+  const content = (entry.message as { content?: unknown } | undefined)?.content;
+  return (
+    Array.isArray(content) &&
+    content.some(
+      (block: { type?: unknown; id?: unknown } | null) =>
+        block?.type === "tool_use" && block.id === callId,
+    )
+  );
+}
 
 /**
  * A rolling Claude session's durable record, by session id: the app's copy
@@ -81,6 +105,30 @@ export class ClaudeSessionRecord {
     const source = this.clientTranscript(sessionId);
     if (!source) return this.refreshMirror(sessionId);
     return this.tracked(this.copyTranscript(sessionId, source));
+  }
+
+  /** Bring the copy up until it holds the call `callId`, for a hook after it (`CALL_LINE_WAIT_MS`). */
+  async upToCall(sessionId: string, callId: string): Promise<void> {
+    const until = this.clock.now() + CALL_LINE_WAIT_MS;
+    for (;;) {
+      await this.bringUp(sessionId);
+      try {
+        await this.store.catchUp(sessionId);
+      } catch (caught) {
+        // i18n-exempt: a log line, never shown to a person.
+        this.note(`the copy could not be read for a hook after call ${callId}: ${String(caught)}`);
+        return;
+      }
+      if (this.store.entries(sessionId).some((entry) => holdsCall(entry, callId))) return;
+      if (this.clock.now() >= until) {
+        // i18n-exempt: a log line, never shown to a person.
+        this.note(
+          `a hook after call ${callId} reads the copy without it: the client had not written it`,
+        );
+        return;
+      }
+      await delay(CALL_LINE_POLL_MS);
+    }
   }
 
   /**

@@ -318,6 +318,16 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     return this.record.bringUp(this.connection?.sessionId ?? this.id).then(() => path);
   }
 
+  /**
+   * The record a person's hook reads (docs/hooks.md, "The wire"): the copy
+   * brought up to the client's transcript and, after a call, to that call.
+   */
+  private async hookRecord(callId: string | undefined): Promise<string> {
+    if (!callId || this.life === "retired") return this.recordPath({ refresh: true });
+    await this.record.upToCall(this.connection?.sessionId ?? this.id, callId);
+    return this.recordPath();
+  }
+
   isStreaming(): boolean {
     return this.turn.kind !== "idle";
   }
@@ -1040,7 +1050,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
                           ...this.spec.hooks,
                           runs: clientRunsOnce(this.spec.hooks.runs, policy.clientHooks),
                           sessionId: () => this.sessionId,
-                          transcriptPath: () => this.recordPath(),
+                          transcriptPath: (callId) => this.hookRecord(callId),
                         },
                       }
                     : {}),

@@ -124,18 +124,29 @@ export class CrewGate {
   private readonly calls = new Map<string, Json>();
 
   constructor(
-    /** The session's spec, with the program's conversation id, which a person's hook reads as its session. */
+    /**
+     * The session's spec, with the program's conversation id, which a
+     * person's hook reads as its session, and the app's record of it, which
+     * the hook reads as its transcript.
+     */
     private readonly spec: () => Pick<
       SessionSpec,
       "cwd" | "approval" | "actionGate" | "tools" | "hooks" | "edits"
     > & {
       sessionId?: string;
+      recordPath?: string;
     },
   ) {}
 
   private hooks(): CrewHooks | undefined {
     const hooks = this.spec().hooks;
-    return hooks ? { ...hooks, sessionId: () => this.spec().sessionId ?? "" } : undefined;
+    return hooks
+      ? {
+          ...hooks,
+          sessionId: () => this.spec().sessionId ?? "",
+          transcriptPath: () => this.spec().recordPath,
+        }
+      : undefined;
   }
 
   private actionOf(call: Json, tool: string) {

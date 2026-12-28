@@ -453,6 +453,8 @@ export function setup(
       })),
       removeTaskWorktree: vi.fn(async () => {}),
       retireTaskWorktree: vi.fn(async () => ({ outcome: "removed" as const, kept: null })),
+      // No folder was ever chosen for working copies, so none is asked about.
+      lostCopy: vi.fn(() => undefined),
       installDependencies: vi.fn(async () => ({ outcome: "skipped" as const })),
     } as unknown as WorkspaceService,
     repos,

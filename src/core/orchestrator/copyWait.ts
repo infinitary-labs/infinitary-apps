@@ -23,14 +23,15 @@ export class CopyNotThere extends NotAcceptedError {
 
 /**
  * Refuses a lost copy with `CopyNotThere`. Undefined, with nothing to wait
- * for, while no folder was ever chosen: an open that must register its
- * crewmate before it returns stays in its own turn.
+ * for, for a task with no copy here and while no folder was ever chosen: an
+ * open that must register its crewmate before it returns stays in its own turn.
  */
 export function refuseLostCopy(
   core: Pick<CrewCore, "options">,
   copy: TaskWorkspace,
 ): Promise<void> | undefined {
-  return core.options.workspace.lostCopy(copy)?.then((lost) => {
+  const asked = copy.cwd ? core.options.workspace.lostCopy(copy) : undefined;
+  return asked?.then((lost) => {
     if (lost) throw new CopyNotThere(copy.cwd);
   });
 }

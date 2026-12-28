@@ -434,6 +434,8 @@ function crewOn(b: ReturnType<typeof box>, limit?: number, onUsage?: () => void)
     retireTaskWorktree: async () => ({ outcome: "removed" as const, kept: null }),
     removeTaskWorktree: async () => {},
     taskWorkStatus: async () => ({ dirty: false, unlandedCommits: 0 }),
+    // No folder was ever chosen for working copies, so none is asked about.
+    lostCopy: () => undefined,
   } as unknown as WorkspaceService;
   const jobEnds = () =>
     new JobEnds({

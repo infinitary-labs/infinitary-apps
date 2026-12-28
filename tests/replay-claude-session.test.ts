@@ -150,6 +150,8 @@ function recordingApp(b: ClaudeSeatBox) {
     ensureDefaultRepo: async () => paths.defaultWorkspaceDir,
     installDependencies: async () => ({ outcome: "skipped" as const }),
     listTaskBranches: async () => [] as { branch: string; taskId: string }[],
+    // No folder was ever chosen for working copies, so none is asked about.
+    lostCopy: () => undefined,
   } as unknown as WorkspaceService;
   const supervisor = new CrewSupervisor({
     sessions: { pi: quietCrew() },

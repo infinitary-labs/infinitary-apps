@@ -241,6 +241,8 @@ export const WORK_TOOL_REQUESTS = {
         status: z.enum(["open", "active", "done", "dropped", "live", "closed"]).optional(),
         key: z.string().optional(),
         field: z.string().optional(),
+        // With key and no field: answer the overview's words (`tasks-overview-answer.md`).
+        overview: z.enum(["full", "short"]).optional(),
         text: z.string().optional(),
         parent: z.string().optional(),
         limit: z.number().int().min(1).max(100).optional(),
@@ -287,6 +289,8 @@ export const WORK_TOOL_REQUESTS = {
       order: z.array(z.string()).optional(),
       // A review window's first page (`review-window-reads.md`).
       summary: z.record(z.string(), z.unknown()).optional(),
+      // The asked overview's words, in place of the row (`tasks-overview-answer.md`).
+      overview: z.string().optional(),
     }),
   },
   /** The captain's own rounds in a review window (`review-window-reads.md`); an older home lacks it. */

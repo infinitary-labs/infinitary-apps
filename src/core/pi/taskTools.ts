@@ -40,6 +40,7 @@ import {
   TASK_QUERY_MAX_LIMIT,
   type TaskQueryInput,
   type TaskQueryProject,
+  type TaskQueryResult,
   type TaskQueryRow,
 } from "../tasks/taskQuery";
 import { inTurns } from "../turnParts";
@@ -1188,7 +1189,7 @@ const OVERVIEW_KEEPS = new Set(["resolution", "plan_parts"]);
 /** What a named field holds, said beside its length when its name alone does not. */
 type FieldRoles = Readonly<Record<string, string>>;
 /** `full` is what a crewmate's command parses again; `short` says each fact once (`shortOverview`). */
-type OverviewForm = "full" | "short";
+type OverviewForm = NonNullable<TaskQueryInput["overview"]>;
 
 /**
  * The row with its longest fields named instead of shown: every field over
@@ -1302,6 +1303,27 @@ export function renderTaskOverview(
     offerInCard ? OFFER_IN_CARD : {},
     form,
   );
+}
+
+/**
+ * The home's answer to a crewmate's by-key read, so a long record does not cross to a computer
+ * that runs work for every read: a field read's row holds that field alone (or is whole when it
+ * lacks the field, whose names the refusal lists), and an asked overview is its words.
+ */
+export function servedTaskRead(input: TaskQueryInput, result: TaskQueryResult): TaskQueryResult {
+  const row = result.rows[0];
+  if (!input.key || input.projects || !row) return result;
+  if (input.field) {
+    if (!Object.hasOwn(row, input.field)) return result;
+    const field = {
+      task_id: row.task_id,
+      key: row.key,
+      [input.field]: row[input.field as keyof TaskQueryRow],
+    };
+    return { ...result, rows: [field as TaskQueryRow] };
+  }
+  if (!input.overview) return result;
+  return { rows: [], total: result.total, overview: renderTaskOverview(result, input.overview) };
 }
 
 /**
@@ -1648,6 +1670,7 @@ function tasksQueryRun(
               ...(params.status ? { status: params.status as TaskStatus | "live" | "closed" } : {}),
               ...(params.key ? { key: params.key } : {}),
               ...(params.field ? { field: params.field } : {}),
+              ...(params.key && !params.field ? { overview } : {}),
               ...(params.tag !== undefined ? { tag: params.tag } : {}),
               ...(params.text ? { text: params.text } : {}),
               ...(params.parent ? { parent: params.parent } : {}),
@@ -1660,6 +1683,7 @@ function tasksQueryRun(
           signal,
         );
     if (params.projects) return { text: renderProjectsResult(result.projects ?? []) };
+    if (result.overview !== undefined) return { text: result.overview };
     if (params.field) {
       const row = result.rows[0];
       if (!row) return { text: "No tasks match." };

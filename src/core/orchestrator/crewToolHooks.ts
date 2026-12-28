@@ -32,6 +32,7 @@ import {
 } from "../paths";
 import type { PanelPlaceResult } from "../personal/personalExtensions";
 import { renderPlaceText } from "../pi/panelTools";
+import { servedTaskRead } from "../pi/taskTools";
 import type { CrewFolders } from "../prompts/crewGuides";
 import {
   forOlderComputer,
@@ -1185,8 +1186,9 @@ export class CrewToolHooks {
    * the same query the Firstmate and supervision read, so a crewmate can
    * search the backlog before filing a follow-up.
    */
-  private queryTasks(input: TaskQueryInput): Promise<TaskQueryResult> {
-    return queryTasksAsync(
+  private async queryTasks(input: TaskQueryInput): Promise<TaskQueryResult> {
+    const step = this.core.options.step ?? unstepped;
+    const result = await queryTasksAsync(
       this.core.options.tasks,
       input,
       (repoId) => this.core.options.repos.get(repoId)?.name,
@@ -1196,10 +1198,10 @@ export class CrewToolHooks {
         ...this.taskQueryReach(),
         // INF-14038: crew reads held 44.7 s of alpha.202's stalls, which the
         // pass record could not time; tallied, since crews read many a minute.
-        step: (run) =>
-          (this.core.options.step ?? unstepped)("crew-task-read", run, { tally: true }),
+        step: (run) => step("crew-task-read", run, { tally: true }),
       },
     );
+    return step("crew-task-read", () => servedTaskRead(input, result), { tally: true });
   }
 
   /**

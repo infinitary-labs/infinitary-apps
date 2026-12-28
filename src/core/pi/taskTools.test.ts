@@ -24,6 +24,7 @@ import {
   parseTasksQueryText,
   renderTaskOverview,
   renderTasksFieldPage,
+  servedTaskRead,
   TASK_QUERY_PAGE_CHARACTERS,
   TASKS_QUERY_TOOL,
   type TaskToolsDelegate,
@@ -713,6 +714,33 @@ it("names a key read's long fields and keeps its short ones", async () => {
   const brief = await pageTaskField((args) => tool.run(args), "182c1d82", "brief");
   expect(brief).toHaveLength(1);
   expect(parseTasksFieldPage(brief[0]!)?.text).toBe(rows[0].brief);
+});
+
+// A home and a computer that runs work on different versions still answer each
+// other: an older home drops `overview` and sends the whole row, and an older
+// computer asks for no overview and reads a field from the row it gets.
+it("shows a key read alike whichever side sends only the asked part", async () => {
+  const rows = JSON.parse(readFileSync("tests/fixtures/accepted-plan/inf91.json", "utf8"));
+  const whole = { rows, total: 1 };
+  const asked: TaskQueryInput[] = [];
+  const newer = bindTool(TASKS_QUERY_TOOL, {
+    onQueryTasks: (input) => {
+      asked.push(input);
+      return servedTaskRead(input, whole);
+    },
+  });
+  const olderHome = bindTool(TASKS_QUERY_TOOL, { onQueryTasks: () => whole });
+  const key = "182c1d82";
+  expect((await newer.run({ key })).text).toBe((await olderHome.run({ key })).text);
+  expect(asked[0]).toEqual({ key, overview: "full" });
+  expect(servedTaskRead(asked[0]!, whole).rows).toEqual([]);
+  expect((await newer.run({ key, field: "brief" })).text).toBe(
+    (await olderHome.run({ key, field: "brief" })).text,
+  );
+  expect(servedTaskRead({ key }, whole)).toBe(whole);
+  const field = servedTaskRead({ key, field: "brief" }, whole).rows[0];
+  expect(field).toEqual({ task_id: rows[0].task_id, key: rows[0].key, brief: rows[0].brief });
+  expect(renderTasksFieldPage(field!, "brief", 1)).toBe(renderTasksFieldPage(rows[0], "brief", 1));
 });
 
 // INF-133 F2 narrowed by INF-8684 fix 3: a by-key record whose fields are each 1,000

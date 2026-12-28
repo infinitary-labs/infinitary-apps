@@ -586,6 +586,8 @@ export type CrewmateToolDelegate = {
     order?: string[];
     /** A review window's first page (`TaskQueryInput.since`). */
     summary?: TaskWindowSummary;
+    /** The asked overview's words, in place of the row (`TaskQueryInput.overview`). */
+    overview?: string;
   }>;
   /**
    * The captain's own rounds with the first mate in a review window, from

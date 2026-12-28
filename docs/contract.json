@@ -194744,6 +194744,13 @@
                   "field": {
                     "type": "string"
                   },
+                  "overview": {
+                    "type": "string",
+                    "enum": [
+                      "full",
+                      "short"
+                    ]
+                  },
                   "text": {
                     "type": "string"
                   },
@@ -194898,6 +194905,9 @@
               "type": "string"
             },
             "additionalProperties": {}
+          },
+          "overview": {
+            "type": "string"
           }
         },
         "required": [

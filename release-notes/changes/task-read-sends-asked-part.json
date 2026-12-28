@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "task-read-sends-asked-part",
+      "kind": "fix",
+      "area": "devices",
+      "title": "Crewmates on your other computers no longer pull whole task records over the link",
+      "body": "When a crewmate on a computer that runs work reads one task, the computer where your first mate lives now sends only the part it asked for, or the short overview, instead of the task's whole record. A crewmate that reads a long record again and again no longer fills the link between your computers, so messages and other crewmates' work there wait less. The overview shrinks once both computers run this version; a part asked by name shrinks as soon as the first mate's computer does.",
+      "noPicture": "The change is in what crosses between computers; no screen changes.",
+      "noDocsSite": "The docs site describes running work on another computer; what crosses the link for a task read is not described there.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

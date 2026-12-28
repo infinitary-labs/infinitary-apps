@@ -523,16 +523,80 @@ describe("a task that runs on a computer that runs work", () => {
       .split("\n")
       .map(
         (line) =>
-          JSON.parse(line) as { channel: string; answer?: { rows: Record<string, unknown>[] } },
+          JSON.parse(line) as {
+            channel: string;
+            answer?: { rows: Record<string, unknown>[]; overview?: string };
+          },
       );
     const replies = calls
       .filter((call) => call.channel === "inf:work:tasks")
       .map((call) => call.answer);
     expect(replies).toHaveLength(2);
-    expect(replies[0]?.rows[0]).toMatchObject({ task_id: target.id, key: target.key });
-    expect(replies[0]?.rows[0]).not.toHaveProperty("timeline");
+    expect(replies[0]?.overview).toContain(`"task_id": "${target.id}"`);
+    expect(replies[0]?.overview).not.toContain('"timeline"');
     expect(replies[1]?.rows[0]?.timeline).toEqual(expected);
     console.info("Placed on-ask history replies", JSON.stringify({ task: target.key, replies }));
+  });
+
+  // A day's 4,895 one-row reads from a computer that runs work sent 1,201.5 MB to it,
+  // because the home answered every by-key read with the whole record and the
+  // computer cut it to the asked field or the overview after the bytes crossed.
+  it("sends a by-key read's asked field, or its overview, across the link instead of the whole record", async () => {
+    const at = await world();
+    const home = at.home();
+    const goal = "Pass the nightly build on the Linux runner and keep its report.";
+    const target = seedTask(home.tasks, {
+      id: "long-record",
+      title: "Keep the nightly build green",
+      status: "queued",
+      startPolicy: "on-request",
+      intent: { goal, userWords: "keep the nightly build green" },
+    });
+    // The newest report is the overview's outcome; only the reports field holds the oldest.
+    const oldest = "Pass 1 of the nightly build is green";
+    for (let pass = 1; pass <= 150; pass++)
+      home.tasks.turns.recordReport(target.id, {
+        text: [
+          `Intent\nPass ${pass} of the nightly build is green, as the brief asked.`,
+          "What changed\nThe nightly build ran its checks on the Linux runner. The flaky download step now retries from its own cache, and the cache is cleared after each run.",
+          "Verified\npnpm check:quick passed. The unit files the change touches passed three runs in a row with no retries. The branch check's code checks passed on GitHub.",
+          "Risk\nLow: the change touches only the build's download step, and a failed download still fails the build with its own message.",
+          "Not done\nThe Windows runner was not run; its own nightly run covers it.",
+        ].join("\n\n"),
+      });
+    const outcome = "Read the record.";
+    model([
+      { tools: [{ name: "tasks", args: { key: target.key } }] },
+      { tools: [{ name: "tasks", args: { key: target.key, field: "goal" } }] },
+      { tools: [{ name: "report", args: { text: outcome } }] },
+      { text: "Reported." },
+    ]);
+    await at.start("t-first");
+    await expect.poll(() => home.tasks.get("t-first")?.outcome).toBe(outcome);
+    const answers = readFileSync(
+      join(crewmatePlacedDir(home.paths, "t-first"), "calls.jsonl"),
+      "utf8",
+    )
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as { channel: string; answer?: Record<string, unknown> })
+      .filter((call) => call.channel === "inf:work:tasks")
+      .map((call) => call.answer);
+    const [overview, field] = answers;
+    const crossed = answers.map((answer) => Buffer.byteLength(JSON.stringify(answer)));
+    console.info(
+      "By-key read answers",
+      JSON.stringify({ overview: crossed[0], field: crossed[1] }),
+    );
+    expect(answers).toHaveLength(2);
+    expect(JSON.stringify(overview)).not.toContain(oldest);
+    expect(
+      Object.keys((field?.rows as Record<string, unknown>[] | undefined)?.[0] ?? {}).sort(),
+    ).toEqual(["goal", "key", "task_id"]);
+    const seen = toolResults(api.requests.at(-1));
+    expect(seen[0]).toMatch(/^ {2}reports,json,\d+$/m);
+    expect(seen[0]).not.toContain(oldest);
+    expect(seen[1]).toContain(`length: ${goal.length}\nvalue: ${goal}\n`);
   });
 
   it("starts there, does each callback once here, and keeps its report and a copy of its record", async () => {
@@ -1461,3 +1525,20 @@ describe("a task that runs on a computer that runs work", () => {
     await expect.poll(() => heard.at(-1)).toEqual(["gone", "t-bring", at.deviceId]);
   });
 });
+
+/** Each tool result's words in a model request, oldest first. */
+function toolResults(request: { body: { messages?: { content: unknown }[] } } | undefined) {
+  return (request?.body.messages ?? []).flatMap(({ content }) =>
+    Array.isArray(content)
+      ? content.flatMap((part: { type?: string; content?: unknown }) =>
+          part.type !== "tool_result"
+            ? []
+            : [
+                typeof part.content === "string"
+                  ? part.content
+                  : (part.content as { text?: string }[]).map((item) => item.text ?? "").join(""),
+              ],
+        )
+      : [],
+  );
+}

@@ -64,6 +64,12 @@ export type TaskQueryInput = {
   /** The explicitly requested field; only timeline reads load its retained source bodies. */
   field?: string;
   /**
+   * With key and no field: the crewmate's overview form, which a home
+   * answering a computer that runs work sends as words instead of the row
+   * (`servedTaskRead`, src/core/pi/taskTools.ts).
+   */
+  overview?: "full" | "short";
+  /**
    * Today's case-insensitive substring over title and goal first, then the
    * tasks the record's word index finds across every part of their record,
    * each list row with its `match`.
@@ -936,6 +942,8 @@ export type TaskQueryResult = {
   order?: string[];
   /** A review window's first page (`TaskQueryInput.since`). */
   summary?: TaskWindowSummary;
+  /** The asked overview's words, in place of the row (`TaskQueryInput.overview`). */
+  overview?: string;
 };
 
 function windowSelection(input: TaskQueryInput): Pick<TaskSelectionInput, "since" | "until"> {

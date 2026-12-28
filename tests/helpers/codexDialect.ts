@@ -6,6 +6,7 @@ import { zstdDecompressSync } from "node:zlib";
 import { customCatalog } from "../../src/core/pi/customApiModels";
 import { createModelRuntime } from "../../src/core/pi/modelRuntime";
 import type { ModelRuntime } from "../../src/core/pi/types";
+import { requestToolNames } from "../e2e/providerRequest";
 
 /**
  * A loopback stand-in for the ChatGPT sign-in's Codex service, spoken to by
@@ -70,13 +71,19 @@ function frame(event: object): string {
   return `data: ${JSON.stringify(event)}\n\n`;
 }
 
-function writeAnswer(res: ServerResponse, answer: CodexAnswer, inputTokens: number): void {
+function writeAnswer(
+  res: ServerResponse,
+  answer: CodexAnswer,
+  inputTokens: number,
+  requestNumber: number,
+): void {
   if ("silent" in answer) return;
   if ("call" in answer) {
     const call = {
       type: "function_call",
-      id: "fc_1",
-      call_id: "call_1",
+      // A conversation holds several calls, each paired with its result by this id.
+      id: `fc_${requestNumber}`,
+      call_id: `call_${requestNumber}`,
       name: answer.call.name,
       arguments: JSON.stringify(answer.call.arguments),
       status: "completed",
@@ -165,16 +172,16 @@ export async function startCodexStandIn(
       let body = Buffer.concat(chunks);
       if (req.headers["content-encoding"] === "zstd") body = zstdDecompressSync(body);
       const raw = body.toString("utf8");
-      const parsed = JSON.parse(raw) as { tools?: unknown[]; max_output_tokens?: number };
+      const parsed = JSON.parse(raw) as { max_output_tokens?: number };
       const request: CodexRequest = {
-        summary: !(Array.isArray(parsed.tools) && parsed.tools.length > 0),
+        summary: requestToolNames(raw).length === 0,
         maxOutputTokens: parsed.max_output_tokens,
         inputTokens: Math.ceil(raw.length / 4),
         raw,
         account: req.headers["chatgpt-account-id"]?.toString(),
       };
       requests.push(request);
-      writeAnswer(res, answer(request), request.inputTokens);
+      writeAnswer(res, answer(request), request.inputTokens, requests.length);
     });
   });
   // No WebSocket: Pi falls back to server-sent events, as it does when a socket fails before its stream starts.

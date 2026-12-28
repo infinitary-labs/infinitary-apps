@@ -22,6 +22,7 @@ import { SPAWN_PROMPT_MARKER, STEER_PROMPT_MARKER } from "./mockProvider";
 import { seedQuotaFixture } from "./quotaFixtures";
 import { reportLine, taskKey } from "./rails";
 import { readSavedData } from "./savedData";
+import { asServed } from "./servedCalls";
 
 /**
  * Work on a Codex account that reached its usage limit moves by itself to
@@ -154,6 +155,12 @@ function isCrew(request: CodexRequest): boolean {
   return !request.summary && request.raw.includes(TITLE);
 }
 
+/** The crewmate's report, through the tool its request serves for it. */
+function reporting(request: CodexRequest, text: string): CodexAnswer {
+  const { name, args } = asServed(request.raw, { name: "report", args: { text } }, false);
+  return { call: { name, arguments: args } };
+}
+
 /**
  * The crewmate reports once, then answers the captain's next word. While
  * `limit.by` is set, the first account's requests for that word meet it.
@@ -164,7 +171,7 @@ function crewmate(limit: Limit): (request: CodexRequest) => CodexAnswer {
     if (!request.raw.includes(STEER)) {
       return request.raw.includes('"function_call_output"')
         ? { text: "done", stop: "complete" }
-        : { call: { name: "report", arguments: { text: FIRST_REPORT } } };
+        : reporting(request, FIRST_REPORT);
     }
     if (limit.by && request.account === FIRST.chatgpt) {
       limit.met += 1;
@@ -172,7 +179,7 @@ function crewmate(limit: Limit): (request: CodexRequest) => CodexAnswer {
     }
     return request.raw.includes(MOVED_REPORT)
       ? { text: "done", stop: "complete" }
-      : { call: { name: "report", arguments: { text: MOVED_REPORT } } };
+      : reporting(request, MOVED_REPORT);
   };
 }
 

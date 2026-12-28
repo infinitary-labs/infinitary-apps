@@ -5,7 +5,7 @@
       "kind": "improvement",
       "area": "settings",
       "title": "See when each subscription allowance resets",
-      "body": "In Settings → Intelligence, every allowance meter now shows the date and time it resets beside what is left, with no need to rest the pointer on it. When it resets today, you see the time alone. The phone's Intelligence page shows the same.",
+      "body": "In Settings → Intelligence, every allowance meter now shows the date and time it resets beside what is left, with no need to rest the pointer on it. The phone's Intelligence page shows the same.",
       "picture": {
         "dark": "subscription-reset-times-dark.webp",
         "light": "subscription-reset-times-light.webp",

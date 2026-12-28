@@ -5,7 +5,7 @@ The row form of QuotaMeter, for listing every window of an account side by side.
 <QuotaMicroMeter label="session" percentRemaining={22} pace="ahead" stale/>
 ```
 Same semantics as QuotaMeter: ≤10% forces danger, "ahead" warns, "behind" is calm, `clockPercent` draws the linear-pace marker.
-Differences by design: the label NEVER truncates (it is what tells two bars apart), the reset note is always drawn after the percent in mono `--text-xs` / `--fg-3`, with its date and time (the time alone when that is today), and drops whole to a line of its own where the host is too narrow, and the percent tints warn below 50 and danger below 20.
+Differences by design: the label NEVER truncates (it is what tells two bars apart), the reset note is always drawn after the percent in mono `--text-xs` / `--fg-3`, with its date and time (today's date too), and drops whole to a line of its own where the host is too narrow, and the percent tints warn below 50 and danger below 20.
 A meter with a reset note is a Tab stop of its own: the pointer's rest or the keyboard's focus shows `weekly · resets Jan 3, 05:00` in the icon button's label (readme, "Facts shown on rest").
 The meter is one picture to assistive technology, named by its window, what is left and the reset: `weekly 62% left · resets Jan 3, 05:00`.
 `stale` dims the bar and number to tertiary - a last-known-good that must not read as current headroom - and the host says the age ("as of 3h ago") in the row's verdict slot.

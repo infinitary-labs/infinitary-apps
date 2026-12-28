@@ -106,7 +106,7 @@ Quando um grupo se esgota, só os tripulantes nos modelos desse grupo pausam at�
 
 Cada conta mostra um pequeno medidor para cada franquia que o provedor dela tem, como a de uma sessão e a de uma semana.
 O número é quanto resta.
-Ao lado está quando a franquia renova: a data e a hora, ou só a hora se for hoje.
+Ao lado está quando a franquia renova: a data e a hora.
 
 - A barra fica âmbar quando você está à frente do relógio: gastando mais rápido do que um ritmo constante duraria até a renovação.
 - O número fica âmbar abaixo da metade e vermelho abaixo de um quinto.

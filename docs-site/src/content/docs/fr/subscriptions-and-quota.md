@@ -106,7 +106,7 @@ Quand un groupe est épuisé, seuls les équipiers sur les modèles de ce groupe
 
 Chaque compte affiche une petite jauge pour chaque allocation de son fournisseur, comme une session et une semaine.
 Le nombre indique ce qui reste.
-À côté figure le moment où l’allocation se réinitialise : la date et l’heure, ou l’heure seule si c’est aujourd’hui.
+À côté figure le moment où l’allocation se réinitialise : la date et l’heure.
 
 - La barre devient orange quand vous êtes en avance sur l’horloge : vous dépensez plus vite qu’un rythme régulier qui durerait jusqu’à la réinitialisation.
 - Le nombre devient orange sous la moitié, et rouge sous un cinquième.

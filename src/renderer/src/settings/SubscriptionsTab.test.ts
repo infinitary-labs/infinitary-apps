@@ -577,9 +577,9 @@ describe("Subscriptions rowView: when each allowance resets", () => {
     expect(resetOf({ resetText: "resets Sun", resetsAtMs })).toBe("resets Jan 3, 05:00");
   });
 
-  it("names the time alone when it resets today", () => {
+  it("names the date as well as the time when it resets today", () => {
     const resetsAtMs = new Date(2027, 0, 1, 17, 5).getTime();
-    expect(resetOf({ resetText: "resets 5:05pm", resetsAtMs })).toBe("resets 17:05");
+    expect(resetOf({ resetText: "resets 5:05pm", resetsAtMs })).toBe("resets Jan 1, 17:05");
   });
 
   it("keeps the reading's own words when it carries no instant", () => {

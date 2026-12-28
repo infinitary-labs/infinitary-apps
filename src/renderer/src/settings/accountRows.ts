@@ -391,10 +391,10 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
   }
   view.meters = (row?.windows ?? []).map((window) => {
     const signals = windowSignals(window, now);
-    // The date and time where the reading has the instant; its own words, often a day alone, where not.
+    // The date and time, today's too, where the reading has the instant; its own words, often a day alone, where not.
     const resetText =
       window.resetsAtMs !== undefined
-        ? m.uiTaskFactsResets({ when: resetWhen(window.resetsAtMs, now) })
+        ? m.uiTaskFactsResets({ when: resetWhen(window.resetsAtMs, now, true) })
         : window.resetText;
     return {
       id: window.id,

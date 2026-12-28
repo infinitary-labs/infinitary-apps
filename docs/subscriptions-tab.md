@@ -89,7 +89,7 @@ The phone's Intelligence page picks one computer at a time the same way, read on
 ## Allowance forecasts
 
 Each meter always draws when its window resets, after the percent: "41% · resets Jan 3, 05:00".
-The words are the date and time of the reading's `resetsAtMs` (`resetWhen`), or the time alone when that is today.
+The words are the date and time of the reading's `resetsAtMs` (`resetWhen`), today's date included.
 A reading that carries no instant keeps its own `resetText`.
 The phone's Intelligence page shows the same words (`rowView`, `phonePages.ts`).
 The row's verdict reads only the shared `providerScopes` projection, never a single window's exhaustion timestamp.

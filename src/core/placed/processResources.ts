@@ -1,5 +1,3 @@
-import { execFile } from "node:child_process";
-import { promisify } from "node:util";
 import { RESOURCE_READ_TIMEOUT_MS } from "@shared/resourceReadTimeout";
 import type { ProcessResources } from "@shared/resources";
 import { hostEnv } from "../hostEnv";
@@ -12,8 +10,6 @@ import { addMacFootprints } from "./macFootprints";
 import type { ProcessGroupOwner } from "./processRoots";
 import { SharedPass } from "./sharedPass";
 import { readWindowsProcesses } from "./windowsProcesses";
-
-const exec = promisify(execFile);
 
 export type ProcessReading = {
   pid: number;
@@ -158,15 +154,15 @@ const linuxConfig = new Map<string, Promise<number | undefined>>();
  * a failed read is asked again at the next pass, since PAGESIZE decides
  * whether the table can be read at all.
  */
-function linuxConfigValue(name: "CLK_TCK" | "PAGESIZE"): Promise<number | undefined> {
+export function linuxConfigValue(name: "CLK_TCK" | "PAGESIZE"): Promise<number | undefined> {
   let value = linuxConfig.get(name);
   if (!value) {
-    value = exec("getconf", [name], {
-      env: hostEnv(),
-      encoding: "utf8",
-      timeout: RESOURCE_READ_TIMEOUT_MS,
-    })
-      .then(({ stdout }) => {
+    // The program thread, not the main thread, waits for getconf to end (`programThread.ts`).
+    value = programOutput(
+      { file: "getconf", args: [name], env: hostEnv(), maxBuffer: 1024 * 1024 },
+      RESOURCE_READ_TIMEOUT_MS,
+    )
+      .then((stdout) => {
         const number = Number(stdout.trim());
         return Number.isSafeInteger(number) && number > 0 ? number : undefined;
       })

@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "getconf-off-main-thread",
+      "reason": "On Linux, the first scan of running programs reads the page size and clock ticks through the program thread instead of the main thread; the pause is a few milliseconds once per start and no wording or screen changes."
+    }
+  ]
+}

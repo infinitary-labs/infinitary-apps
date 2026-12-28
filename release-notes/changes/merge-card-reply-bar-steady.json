@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "cards",
       "title": "Merge card reply bars stay still at scaled app sizes",
-      "body": "At app sizes such as 125%, the reply box on a merge card could jump up and down as its footer facts wrapped and unwrapped every frame. The facts strip now measures its own width cleanly so the reply box stays still while facts still wrap when a card is narrow.",
+      "body": "At app sizes such as 125%, the reply box on a merge card could keep jumping up and down by a few pixels. It now stays still.",
       "noPicture": "The merge card layout did not change; the fix stops frame-to-frame vertical jumping that a still picture cannot show.",
       "provenance": { "origin": "change" }
     }

@@ -14,11 +14,6 @@ import { openSize, openWindow } from "./window";
  * decides is the drawn width, so the same card moves its facts as it narrows,
  * and as the host writes a longer reference into the strip. That the merge
  * closes the task waits on the merge button's rest.
- *
- * At fractional window sizes such as 125%, measuring the facts strip
- * independently of its current width with room for pixel snapping keeps the
- * reply bar steady across frames instead of wrapping and unwrapping between
- * frames.
  */
 
 const TITLE = "The meter test reads after the write";

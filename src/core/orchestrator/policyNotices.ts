@@ -1,4 +1,5 @@
-import type { InboxRow } from "../storage/inboxStore";
+import type { InboxRow, InboxStore } from "../storage/inboxStore";
+import type { TaskService } from "../tasks/taskService";
 import type { WakeEnvelope } from "./wakes";
 
 /**
@@ -63,4 +64,17 @@ export function repeatedNotices(lane: readonly InboxRow[]): number[] {
     kept = next;
   }
   return repeats;
+}
+
+/**
+ * Clears every live task's repeated notices. Call it after the start's own
+ * recovery, which queues a notice again when a quit came between it and its
+ * once-name.
+ */
+export function clearRepeatedNotices(
+  inbox: Pick<InboxStore, "allFor" | "withdraw">,
+  tasks: Pick<TaskService, "listLive">,
+): void {
+  for (const record of tasks.listLive())
+    if (record.shape?.policies?.revision) inbox.withdraw(repeatedNotices(inbox.allFor(record.id)));
 }

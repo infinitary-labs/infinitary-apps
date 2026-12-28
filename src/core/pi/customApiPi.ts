@@ -32,6 +32,7 @@ import {
 const AVAILABILITY_KEY = "firstmate-custom-availability-only";
 const FRAME_ALLOWANCE = 16_384;
 const PI_TIMEOUT_MS = 60 * 60_000 + 5_000;
+const MIN_UNTRIMMED_REPLY_ROOM = 16;
 
 type CustomOperation = "chat/completions" | "responses" | "messages";
 function customOperation(protocol: CustomGeneration["protocol"]): CustomOperation {
@@ -82,6 +83,18 @@ export async function readCustomApiWithPi(
     env: {},
     onPayload: (payload) => {
       const body = enforcePolicy(input, payload);
+      const field = ["max_tokens", "max_completion_tokens", "max_output_tokens"].find(
+        (key) => typeof body[key] === "number",
+      );
+      if (field) sentMax = body[field] as number;
+      // Chat and Messages can send Pi's one-token floor. Refuse before fetch so a
+      // gateway's generic 400 cannot hide the overflow from Pi's compactor.
+      if (
+        operation !== "responses" &&
+        output >= MIN_UNTRIMMED_REPLY_ROOM &&
+        sentMax < MIN_UNTRIMMED_REPLY_ROOM
+      )
+        throw remember(new CustomApiError("context-limit"));
       // A gateway that takes the level in its own field gets it from the model's
       // per-level fields (docs/custom-api.md, "Request fields"). Pi merges the
       // chosen level's fields only when it sends that level (`options.reasoning`),
@@ -96,10 +109,6 @@ export async function readCustomApiWithPi(
           ? input.reasoning
           : undefined);
       onSent?.({ reasoning: sendsReasoning(body, model) });
-      const field = ["max_tokens", "max_completion_tokens", "max_output_tokens"].find(
-        (key) => typeof body[key] === "number",
-      );
-      if (field) sentMax = body[field] as number;
       return body;
     },
     onProviderStreamEvent: (event) => {

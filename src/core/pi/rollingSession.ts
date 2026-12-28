@@ -6,6 +6,7 @@ import {
   getCurrentTools,
   isContextOverflow,
 } from "@earendil-works/pi-ai";
+import { estimateMessageTokens } from "@earendil-works/pi-ai/utils/estimate";
 import {
   type AgentSession,
   DEFAULT_COMPACTION_SETTINGS,
@@ -560,7 +561,15 @@ export class PiRollingSession implements ModelSession {
       const input = await this.nextInput(text, parts);
       const total = inputTokens(input);
       const prompt = input.messages.at(-1);
-      return { total, conversation: total - (prompt ? estimateTokens(prompt) : 0) };
+      const conversation = total - (prompt ? estimateTokens(prompt) : 0);
+      // Pi reads the saved branch, so usage from before a summary cannot
+      // describe the rewritten prefix. Count new text as Pi's request clamp does.
+      const current = this.session.getContextUsage()?.tokens;
+      if (current == null) return { total, conversation };
+      return {
+        total: Math.max(total, current + (prompt ? estimateMessageTokens(prompt) : 0)),
+        conversation: Math.max(conversation, current),
+      };
     };
     const pastWindow = { error: PAST_WINDOW_TEXT, contextOverflow: true } as const;
     const first = await measure();

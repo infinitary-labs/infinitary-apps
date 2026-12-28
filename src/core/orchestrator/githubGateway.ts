@@ -1063,7 +1063,7 @@ export class GithubGatewayService {
     )
       throw new ForgeError(
         "refused",
-        `Update this task's description through its saved story with ${appTool("open_change")}; raw writes cannot replace its evidence region. To change only the words around the story, pass around to ${appTool("open_change")}.`,
+        `Update this task's description through its saved story with ${appTool("open_change")}; raw writes cannot replace its evidence region. To change only the words around the story, pass around, or pass record alone to refresh only the Careful review record in place.`,
       );
   }
 

@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "refresh-careful-review-record-in-place",
+      "kind": "improvement",
+      "area": "projects",
+      "title": "Refresh a rebased GitHub pull request's Careful review record in place",
+      "body": "After an independently reviewed rebase of an open GitHub pull request, including a fork contribution, a crewmate can update only the hidden Careful review record without republishing the saved story. Every byte of the live pull request description outside the review record, including manually attached screenshots and line endings, stays untouched.",
+      "noPicture": "The change updates the hidden Careful review record in a GitHub pull request description, not a view of the app.",
+      "noDocsSite": "No docs-site page describes open_change or refreshing a rebased pull request's Careful review record in place.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

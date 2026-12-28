@@ -112,6 +112,8 @@ export {
   NO_MISTAKES_SIGNATURE,
   neutralizePipelineAttestation,
   pipelineAttestationSection,
+  readPipelineAttestation,
+  replacePipelineAttestation,
 } from "./pipelineAttestation";
 export {
   BATCH_STORIES_MARKER,

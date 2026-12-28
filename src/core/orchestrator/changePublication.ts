@@ -917,14 +917,32 @@ export class ChangePublication {
         input.body !== undefined &&
         hasChangeRequests(forge.kind) &&
         (await forge.changeFor(branch)) !== null;
+      const refreshRecord =
+        Boolean(presentations) &&
+        Boolean(forge.storyDestination || forge.attachments) &&
+        hasChangeRequests(forge.kind) &&
+        input.record === true &&
+        input.presentation === undefined &&
+        input.body === undefined &&
+        (!existing || Boolean(ledger));
       const usesStory =
         presentations &&
         (forge.storyDestination || forge.attachments) &&
         (!hasChangeRequests(forge.kind) || !existing || ledger) &&
         !beforeStories &&
-        !storyPassed;
-      if (usesStory && (input.presentation === undefined || input.body !== undefined))
-        return `Prepare the current change story with ${appTool("prepare_change")}, then pass its presentation revision, not body. Native media hosts confirm every selected attachment before publication; other description hosts receive text only. A plain branch keeps its story on the merge card. To change only the words around a published story, pass around. ${softHoldWords("story", "crewmate")}`;
+        (!storyPassed || refreshRecord);
+      if (refreshRecord) {
+        if (input.around !== undefined || input.recovery !== undefined)
+          return "To refresh only the Careful review record in place, pass record without presentation, body, around or recovery.";
+        if (!existing)
+          return `No open pull request was found for ${branch}. Open the pull request with a prepared story before refreshing its review record.`;
+      }
+      if (
+        usesStory &&
+        !refreshRecord &&
+        (input.presentation === undefined || input.body !== undefined)
+      )
+        return `Prepare the current change story with ${appTool("prepare_change")}, then pass its presentation revision, not body. Native media hosts confirm every selected attachment before publication; other description hosts receive text only. A plain branch keeps its story on the merge card. To change only the words around a published story, pass around, or pass record alone to refresh only the Careful review record in place. ${softHoldWords("story", "crewmate")}`;
       if (!usesStory && input.presentation !== undefined)
         return "This host or existing pull request does not use saved change stories. Keep its existing delivery.";
       if (input.recovery?.squash && (!usesStory || !existing || input.around || input.record))
@@ -1088,7 +1106,29 @@ export class ChangePublication {
       let change: ForgeChange;
       let described = "";
       noteStep(usesStory ? OPEN_STEPS.publishing : OPEN_STEPS.opening);
-      if (usesStory) {
+      if (refreshRecord && presentations) {
+        change = await presentations.refreshRecord(taskId, forge, branch, {
+          ...(validationHead
+            ? {
+                beforePublish: beginPublication,
+                attests: this.context.attestsAt(taskId),
+              }
+            : {}),
+          ...(selectedRequest !== undefined ? { selectedRequest } : {}),
+          ...(base ? { onto: { base, number: existing?.number } } : {}),
+          ...(known ? { known: known.number } : {}),
+          base:
+            input.base?.trim() ||
+            (await this.context.workBranch(located.repo, forge, located.record)),
+          record: true,
+        });
+        described = [
+          carried,
+          "Refreshed the Careful review record in place; the rest of the pull request description was preserved byte for byte.",
+        ]
+          .filter(Boolean)
+          .join(" ");
+      } else if (usesStory) {
         change = await presentations.publish(
           taskId,
           input.presentation as number,

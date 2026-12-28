@@ -245,7 +245,7 @@ export const OPEN_CHANGE_TOOL = crewmateTool({
     record: Type.Optional(
       Type.Literal(true, {
         description:
-          "On GitHub, add the review record to the end of the saved story when a failed check asks for it and the project's own workflow files do not name it. It is written only while a passed review and accepted live validation cover the version.",
+          "On GitHub, add the review record to the saved story when a check asks for it, or omit presentation on an open PR to refresh only its Careful review record in place, preserving the rest of the description byte for byte. Written only while a passed review and accepted live validation cover the version.",
       }),
     ),
   }),

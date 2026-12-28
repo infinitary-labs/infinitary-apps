@@ -17,16 +17,7 @@ const ATTESTATION_CLOSING = " -->";
 /** no-mistakes' own escape: readable, but no longer the prefix its check scans for first. */
 const ESCAPED_PREFIX = "<!-- no-mistakes-pipeline-attestation\\:v1 ";
 
-/**
- * The three steps the check requires, each completed from the review and live-proof records at `head`, whatever the care's name (INF-1876).
- * Every line is an HTML comment, so a pull request shows none of it (INF-9545, the captain: "just the hidden
- * attestation ... is sufficient"). The checks find the signature's text anywhere in the description, so a
- * comment still passes them; it stays outside the attestation comment, whose body they parse as JSON.
- */
-export function pipelineAttestationSection(
-  head: string,
-  validation?: LiveValidationSummary,
-): string {
+function pipelineAttestationComment(head: string, validation?: LiveValidationSummary): string {
   const attestation = {
     head_sha: head,
     steps: ["review", "test", "document"].map((step) => ({ step, status: "completed" })),
@@ -41,10 +32,22 @@ export function pipelineAttestationSection(
         }
       : {}),
   };
-  return [
-    `<!-- ${NO_MISTAKES_SIGNATURE} -->`,
-    `${NO_MISTAKES_ATTESTATION_PREFIX}${JSON.stringify(attestation)}${ATTESTATION_CLOSING}`,
-  ].join("\n\n");
+  return `${NO_MISTAKES_ATTESTATION_PREFIX}${JSON.stringify(attestation)}${ATTESTATION_CLOSING}`;
+}
+
+/**
+ * The three steps the check requires, each completed from the review and live-proof records at `head`, whatever the care's name (INF-1876).
+ * Every line is an HTML comment, so a pull request shows none of it (INF-9545, the captain: "just the hidden
+ * attestation ... is sufficient"). The checks find the signature's text anywhere in the description, so a
+ * comment still passes them; it stays outside the attestation comment, whose body they parse as JSON.
+ */
+export function pipelineAttestationSection(
+  head: string,
+  validation?: LiveValidationSummary,
+): string {
+  return [`<!-- ${NO_MISTAKES_SIGNATURE} -->`, pipelineAttestationComment(head, validation)].join(
+    "\n\n",
+  );
 }
 
 /** Make another writer's attestation inert, so the check reads only the app's own. */
@@ -100,4 +103,75 @@ export function readPipelineAttestation(description: string): AuthorCarefulRecor
   const kept = validationVerdictSchema.safeParse(verdict);
   if (!kept.success || !isCount(passed) || !isCount(total) || passed > total) return undefined;
   return { head, liveValidation: { verdict: kept.data, live: passed, total } };
+}
+
+/**
+ * Replace or append Infinitary's Careful review record in a live pull request
+ * description while preserving every byte outside the review record (including
+ * line endings and manually attached native media). Refuses an unclosed,
+ * repeated or non-Infinitary attestation comment rather than guessing or
+ * overwriting surrounding text.
+ */
+export function replacePipelineAttestation(
+  description: string,
+  head: string,
+  validation: LiveValidationSummary,
+): string {
+  if (!FULL_COMMIT.test(head))
+    throw new Error("A Careful review record requires a full 40-character commit SHA.");
+  const live = validation.live ?? 0;
+  const total = validation.total ?? 0;
+  if (
+    !validationVerdictSchema.safeParse(validation.verdict).success ||
+    !isCount(live) ||
+    !isCount(total) ||
+    live > total
+  )
+    throw new Error("A Careful review record requires accepted live validation results.");
+  const comment = pipelineAttestationComment(head, validation);
+  const section = pipelineAttestationSection(head, validation);
+  const start = description.indexOf(NO_MISTAKES_ATTESTATION_PREFIX);
+  if (start < 0) {
+    const addition = description.includes(NO_MISTAKES_SIGNATURE) ? comment : section;
+    if (description.length === 0) return addition;
+    const eol = description.includes("\r\n") ? "\r\n" : "\n";
+    const separator = description.endsWith(`${eol}${eol}`)
+      ? ""
+      : description.endsWith(eol)
+        ? eol
+        : `${eol}${eol}`;
+    return `${description}${separator}${addition}`;
+  }
+  const from = start + NO_MISTAKES_ATTESTATION_PREFIX.length;
+  const end = description.indexOf(ATTESTATION_CLOSING, from);
+  if (end < 0)
+    throw new Error(
+      "The live pull request description holds an unclosed Careful review record comment; nothing was sent.",
+    );
+  if (description.indexOf(NO_MISTAKES_ATTESTATION_PREFIX, from) >= 0)
+    throw new Error(
+      "The live pull request description holds more than one Careful review record comment; nothing was sent.",
+    );
+  let existing: unknown;
+  try {
+    existing = JSON.parse(description.slice(from, end));
+  } catch {
+    throw new Error(
+      "The live pull request description holds a review record comment that could not be parsed as Infinitary's; nothing was sent.",
+    );
+  }
+  if (
+    !existing ||
+    typeof existing !== "object" ||
+    Array.isArray(existing) ||
+    (existing as Record<string, unknown>).producer !== "infinitary"
+  )
+    throw new Error(
+      "The live pull request description holds a review record that was not written by Infinitary; nothing was sent.",
+    );
+  const before = description.slice(0, start);
+  const after = description.slice(end + ATTESTATION_CLOSING.length);
+  const hasSignatureOutside =
+    before.includes(NO_MISTAKES_SIGNATURE) || after.includes(NO_MISTAKES_SIGNATURE);
+  return `${before}${hasSignatureOutside ? comment : section}${after}`;
 }

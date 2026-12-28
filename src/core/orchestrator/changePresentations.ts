@@ -35,6 +35,7 @@ import {
   type Forge,
   type ForgeChange,
   ForgeWriteError,
+  NO_MISTAKES_ATTESTATION_PREFIX,
   neutralizePipelineAttestation,
   PresentationAroundError,
   pipelineAttestationSection,
@@ -47,19 +48,28 @@ import {
   presentationMarkdownText,
   presentationRegionMarkers,
   presentationSizingUrl,
+  readPipelineAttestation,
   readPresentationRegion,
   replaceAroundPresentation,
+  replacePipelineAttestation,
   replacePresentationRegion,
   sameAroundPresentation,
   storyAlone,
+  type WhichChange,
 } from "../forge";
 import { type RecordSectionLookup, recordFallbackWords } from "../forge/recordSections";
 import type { StagedChangePresentation } from "../pi/changePresentation";
-import { type StoryRequest, storyLedgers, storyNumberOf } from "../storage/changeProjection";
+import {
+  type StoryRequest,
+  storyKeptFor,
+  storyLedgers,
+  storyNumberOf,
+} from "../storage/changeProjection";
 import { clickedShownRevision } from "../tasks/taskDeliveries";
 import type { TaskService } from "../tasks/taskService";
 import { releaseClosedStoryPull } from "./closedStoryPull";
 import type { PublicationOpening } from "./publicationOpening";
+import { validationSummaryOf } from "./reviewCarry";
 import { nativeAssets, receiptMatches, StoryAttachments } from "./storyAttachments";
 import { completionWayOut, pushFirst, STORY_SHRINK, storyMergeCard } from "./storyCard";
 import { hostWords } from "./storyHostWords";
@@ -421,6 +431,168 @@ export class ChangePresentations {
         opening,
       ),
     );
+  }
+
+  /**
+   * Refresh only Infinitary's Careful review record in place on an open
+   * github.com pull request whose committed, pushed and pull-request heads
+   * match and carry a passed independent review and accepted live validation.
+   * Preserves every byte of the live description outside the review record
+   * (including manually attached native media and line endings) and leaves the
+   * pull request title untouched.
+   */
+  async refreshRecord(
+    taskId: string,
+    forge: Forge,
+    branch: string,
+    opening?: PublicationOpening,
+  ): Promise<ForgeChange> {
+    return this.serial(taskId, async () => {
+      const words = hostWords(forge);
+      if (forge.storyInComment)
+        throw new Error(
+          "A contributor review keeps the contributor's description unchanged; it has no review record to refresh.",
+        );
+      if (!forge.updateChangeBody)
+        throw new Error("This host cannot update a pull request description.");
+      const destination = await storyDestination(forge);
+      if (destination.host !== "github.com")
+        throw new Error("Only github.com pull requests carry Infinitary's Careful review record.");
+      const onto = opening?.onto;
+      let at: StoryRequest;
+      let which: WhichChange | undefined;
+      if (onto) {
+        const stories = this.options.tasks.delivery.presentationsOn(taskId, branch);
+        const kept = storyKeptFor(stories, onto);
+        const number = kept && storyNumberOf(kept);
+        at = number !== undefined ? { number } : onto;
+        which = { base: onto.base };
+      } else {
+        const kept = this.options.tasks.delivery.presentationFor(taskId, branch);
+        const number = kept && storyNumberOf(kept);
+        const known = number ?? opening?.selectedRequest ?? opening?.known;
+        at = number !== undefined ? { number } : { base: kept?.publication?.base ?? opening?.base };
+        which = known !== undefined ? { number: known } : undefined;
+      }
+      const ledger = this.ledgerAt(taskId, branch, at);
+      if (ledger.publication && ledger.publication.state !== "confirmed")
+        throw new Error(
+          "Resolve the uncertain story publication before refreshing the Careful review record.",
+        );
+      const published = ledger.published;
+      if (!published)
+        throw new Error(
+          `This ${words.change} has no published saved story yet. Prepare and publish its story before refreshing its review record.`,
+        );
+      const publishedStory = ledger.revisions.find(
+        (story) => story.revision === published.revision,
+      );
+      if (
+        publishedStory &&
+        !samePresentationDestination(publishedStory.destination, destination) &&
+        !widenedAudience(publishedStory.destination, destination)
+      )
+        throw new Error("The publication destination or audience changed.");
+      const existing = await forge.changeFor(branch, which);
+      if (opening?.selectedRequest !== undefined && existing?.number !== opening.selectedRequest)
+        throw new Error(
+          `The selected ${words.change} is not open for this branch. No review record was sent.`,
+        );
+      if (!existing)
+        throw new Error(
+          `The published ${words.change} is no longer open. No review record was sent.`,
+        );
+      const knownNumber = published.number ?? ledger.reconciled?.number;
+      if (knownNumber !== undefined && existing.number !== knownNumber)
+        throw new Error(
+          `Another ${words.change} is open for this branch. Refusing to update its review record.`,
+        );
+      const head = await this.options.head(taskId);
+      if (existing.headSha !== head)
+        throw new Error(
+          `The open ${words.change} is at ${existing.headSha}, not the current committed version ${head}. Push the committed version before refreshing its review record.`,
+        );
+      if (!forge.branchHead || (await forge.branchHead(branch)) !== head)
+        throw new Error(
+          "The pushed code does not match the current committed version. Push the reviewed version before refreshing its review record.",
+        );
+      const attests = opening?.attests?.(head) ?? false;
+      const validation = validationSummaryOf(this.options.tasks.get(taskId)?.delivery, head);
+      if (!attests || !validation?.verdict)
+        throw new Error(
+          `The current version ${head} needs a passed independent review and accepted live validation before its Careful review record can be refreshed.`,
+        );
+      const currentBody = existing.body ?? "";
+      const nextBody = replacePipelineAttestation(currentBody, head, validation);
+      const limit = presentationBodyLimit(presentationFormat(destination));
+      if (Array.from(nextBody).length > limit)
+        throw new Error(
+          `The complete ${words.change} description exceeds ${words.place}'s ${servedNumber(limit)}-character limit. Shorten the description before refreshing its review record.`,
+        );
+      const checksRead = (await forge.checksReadRecord?.()) ?? false;
+      const recordFlag = !checksRead && !ledger.pipelineRecord;
+      opening?.beforePublish?.(head);
+      const updateLedger = async () => {
+        // Keep the saved published region in sync when the live description still carried
+        // the unmodified published story region with an attestation; leave it untouched when
+        // someone edited the PR description manually so later story writes still guard those edits.
+        const regionUnchanged =
+          published.region.includes(NO_MISTAKES_ATTESTATION_PREFIX) &&
+          readPresentationRegion(currentBody, taskId, [published.region]) ===
+            presentationLines(published.region);
+        const nextRegion = regionUnchanged
+          ? replacePipelineAttestation(published.region, head, validation)
+          : published.region;
+        if (!recordFlag && nextRegion === published.region) return;
+        const nextPublished =
+          nextRegion === published.region
+            ? published
+            : { ...published, region: nextRegion, regionHash: hash(nextRegion) };
+        await this.save(
+          taskId,
+          branch,
+          (record) => ({
+            ...this.required(record),
+            ...(recordFlag ? { pipelineRecord: true as const } : {}),
+            ...(nextPublished !== published
+              ? {
+                  published: nextPublished,
+                  ...(record?.publication?.state === "confirmed" &&
+                  record.publication.revision === published.revision
+                    ? { publication: nextPublished }
+                    : {}),
+                }
+              : {}),
+          }),
+          { number: existing.number ?? at.number, base: existing.base ?? at.base },
+        );
+      };
+      if (nextBody === currentBody) {
+        await updateLedger();
+        return existing;
+      }
+      await forge.updateChangeBody(existing, nextBody);
+      const read = await forge.changeFor(
+        branch,
+        existing.number !== undefined ? { number: existing.number } : which,
+      );
+      const readAttestation = read ? readPipelineAttestation(read.body ?? "") : undefined;
+      if (
+        !read ||
+        (existing.number !== undefined && read.number !== existing.number) ||
+        read.headSha !== head ||
+        presentationLines(read.body ?? "") !== presentationLines(nextBody) ||
+        readAttestation?.head !== head ||
+        readAttestation.liveValidation.verdict !== validation.verdict ||
+        readAttestation.liveValidation.live !== (validation.live ?? 0) ||
+        readAttestation.liveValidation.total !== (validation.total ?? 0)
+      )
+        throw new Error(
+          "The Careful review record write did not read back as sent; someone may have edited the pull request description at the same time. Read it before trying again.",
+        );
+      await updateLedger();
+      return read;
+    });
   }
 
   private async publishLocked(

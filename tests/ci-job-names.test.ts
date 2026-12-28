@@ -1055,7 +1055,7 @@ describe("CI job names (INF-2410 scheme A, trigger first)", () => {
     (_label, { file, trigger, scenario }) => {
       const names = runJobNames(file, scenario);
       expect(names.length).toBeGreaterThan(0);
-      if (file === "app-store-watch.yml") expect(names).toHaveLength(2);
+      if (file === "app-store-watch.yml") expect(names).toHaveLength(3);
       expect(TRIGGERS).toContain(trigger);
       for (const name of names) {
         for (const level of name.split(" / ")) {

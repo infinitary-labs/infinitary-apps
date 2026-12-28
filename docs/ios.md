@@ -2260,6 +2260,10 @@ It writes nothing to Apple, opens no journal and grants each job only `contents:
 Its first job holds no release secrets and uses only the built-in GitHub token with `issues: read` to read the public submission journals, marked `infinitary-app-store-submission`.
 It trusts only issues and matching events written by the GitHub Actions bot, and picks the highest version number whose last submission event is `submission_completed`.
 A read error fails the first job instead of arming the watch.
+The first job also lists the open records of finished versions, journals and review issues alike, and a second job with no release secrets and only `issues: write` closes them.
+A version is finished once a higher version's submission completed, or once a review issue newer than its last `submission_completed` says it was approved or otherwise left review.
+A rejection does not finish it, since App Review can still approve that submission; the watched version's records stay open until then.
+Records the GitHub Actions bot did not write are never closed, and closing loses nothing, since the tool searches open and closed issues and a resumed submission finds its journal.
 When there is no eligible version, the job that holds the release secrets skips.
 Otherwise that job checks out the same pinned tool with the same read-only deploy key and passes the selected version as `APP_STORE_REVIEW_VERSION`.
 The tool reads Apple's review of that version with GET requests only.

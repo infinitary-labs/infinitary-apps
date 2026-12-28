@@ -704,8 +704,10 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "app-store.yml:prepare",
     "app-store.yml:apple",
     "app-store-watch.yml:watch",
-    // The read-only watch cannot wait on a fleet runner before reaching its hosted job.
+    // The read-only watch cannot wait on a fleet runner before reaching its hosted job,
+    // and the records it finds finished are closed beside it.
     "app-store-watch.yml:submitted-version",
+    "app-store-watch.yml:close-finished",
     "app-store-preflight.yml:tool",
     "app-store-preflight.yml:contact",
     // It writes the computer's own Chrome policy as root, so it runs only on a

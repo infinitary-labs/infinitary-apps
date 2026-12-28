@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "claude-account-keeps-id",
+      "kind": "fix",
+      "area": "subscriptions",
+      "title": "A Claude account you disconnect and add again keeps its settings",
+      "body": "Connecting the same Claude account again now brings it back as it was: its Use on, Prefer for crew work, Paused and Keep going on credits choices, and its place as your first mate's account. This works for accounts disconnected from now on.",
+      "noPicture": "The same account rows show the settings they had before.",
+      "docsSite": ["subscriptions-and-quota"],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

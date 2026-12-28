@@ -41,6 +41,7 @@ export type HomeUpkeep = {
     setRoutingSettings: (settings: RoutingSettings) => void;
     getFirstmateAccount: () => string | null;
     setFirstmateAccount: (accountId: string | null) => void;
+    getFirstmateModel: () => { provider: string } | null;
   };
   slots: { forgetProvider: (providerId: string) => void; reconcile: () => void };
   /** These two end the conversations bound to a custom connection before its account goes. */
@@ -48,6 +49,7 @@ export type HomeUpkeep = {
     disconnectAccount: (accountId: string) => Promise<unknown>;
     boundAccount: () => string | null | undefined;
     isBusy: () => boolean;
+    applyAccountSetting: () => Promise<void>;
   };
   sessions: {
     disconnectAccount: (accountId: string) => Promise<unknown>;
@@ -219,6 +221,14 @@ async function addHere(
   const added = views.find((view) => view.id === record.id);
   if (!added) throw new Error("The account was not registered.");
   options.upkeep.slots.reconcile();
+  // A login that comes back takes the first mate back, unless the first mate
+  // has since moved to another provider's model.
+  const { settings, firstmate } = options.upkeep;
+  const model = settings.getFirstmateModel();
+  if (record.wasFirstMate && (!model || model.provider === record.providerId)) {
+    settings.setFirstmateAccount(record.id);
+    await firstmate.applyAccountSetting();
+  }
   // Its own catalog, in the background: nothing waits on it.
   void options.upkeep.served.refresh(record.id);
   // The gate may just have closed: the first time, that is the welcome.
@@ -335,7 +345,9 @@ async function removeHere(options: HomeComputerOptions, accountId: string): Prom
     await upkeep.firstmate.disconnectAccount(accountId);
     await upkeep.sessions.disconnectAccount(accountId);
   }
-  await vault.remove(accountId);
+  // Read first: the seat may move off the account while it signs out.
+  const firstMate = upkeep.settings.getFirstmateAccount() === accountId;
+  await vault.remove(accountId, { firstMate });
   upkeep.served.forget(accountId);
   if (custom && removed) {
     upkeep.slots.forgetProvider(removed.providerId);

@@ -1178,11 +1178,8 @@ export class ComputerMoves {
               branch: record.branch || defaultTaskBranch(taskId),
               repoDir: record.repoDir,
             },
-            { keepBranch: move.from !== RUNS_ON_THIS_MAC },
+            { keepBranch: move.from !== RUNS_ON_THIS_MAC, mustComeHome: true },
           );
-          if (move.toDir && (await this.options.workspace.ownsCopy(cwd, taskId)))
-            // i18n-exempt: the reason in the log, never shown to a person
-            throw new Error(`${cwd} could not be brought home.`);
         }
       } else {
         await this.options.machines?.retireMoved?.(move.to, taskId, move.at);

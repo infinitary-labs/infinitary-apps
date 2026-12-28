@@ -1548,11 +1548,12 @@ export class WorkspaceService {
    * A tree the rename cannot move is removed in place, as before.
    * `keepBranch` removes only the tree: the branch is the copy this Mac
    * holds of a task that runs on another computer (docs/helper.md,
-   * "Moving a task off a computer that is out of reach").
+   * "Moving a task off a computer that is out of reach"). `mustComeHome`
+   * throws when the task's own copy could not be brought home (`copyToRemove`).
    */
   async removeTaskWorktree(
     workspace: TaskWorkspace,
-    options: { keepBranch?: boolean } = {},
+    options: { keepBranch?: boolean; mustComeHome?: boolean } = {},
   ): Promise<void> {
     // A task that works in place (the personal workspace, a folder repair)
     // has the repository itself, or the folder above a missing one, as its
@@ -1562,7 +1563,10 @@ export class WorkspaceService {
     const places = await this.chosenPlaces();
     if (places) {
       const cwd = await copyToRemove(places, this.paths.worktreesDir, workspace);
-      if (cwd === null) return;
+      if (cwd === false && options.mustComeHome)
+        // i18n-exempt: the reason in the log, never shown to a person
+        throw new Error(`${workspace.cwd} could not be brought home.`);
+      if (!cwd) return;
       workspace = { ...workspace, cwd };
     }
     // Optional metadata cleanup must not prevent retirement when the project moved or vanished.

@@ -241,17 +241,21 @@ export class CopyPlaces {
    * Brings the task's copy at `path` back to the data folder and answers
    * where it is there, the only way the app takes anything out of a chosen
    * folder. The mark is read again on what arrived, so something put in the
-   * copy's place in the meantime goes straight back. Null leaves everything
-   * where it is, and says why in the log.
+   * copy's place in the meantime goes straight back. Null is a folder that is
+   * not the task's copy, left alone; false is the task's copy not brought all
+   * the way home, to be tried again. The log says why.
    */
-  async bringHome(path: string, taskId: string): Promise<string | null> {
-    const kept = (why: string, caught?: unknown): null => {
+  async bringHome(path: string, taskId: string): Promise<string | false | null> {
+    const kept = (why: string, caught?: unknown): false => {
       console.warn(`[workspace] left ${path} in place: ${why}`, ...(caught ? [caught] : []));
-      return null;
+      return false;
     };
     // i18n-exempt: a reason in the log, never shown to a person
     const notOwn = "it is not this task's own working copy";
-    if (!(await this.ownsCopy(path, taskId))) return kept(notOwn);
+    if (!(await this.ownsCopy(path, taskId))) {
+      kept(notOwn);
+      return null;
+    }
     // Its own links would break in the move, and its files would go with the copy.
     if (await holdsOtherWork(path)) return kept(HOLDS_OTHER_WORK);
     // i18n-exempt: a reason in the log, never shown to a person
@@ -280,7 +284,7 @@ export class CopyPlaces {
         return home;
       } catch (caught) {
         console.warn(`[workspace] ${path} is now at ${home}, not finished:`, caught);
-        return null;
+        return false;
       }
     }).catch((caught) => kept(noGit, caught));
   }

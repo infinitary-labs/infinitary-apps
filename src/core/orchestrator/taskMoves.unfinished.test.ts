@@ -1,4 +1,5 @@
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   readFileSync,
@@ -178,6 +179,38 @@ describe("ending a move into a chosen folder (real git)", { timeout: 10_000 }, (
       REAL_GIT_WAIT,
     );
     expect(existsSync(h.toDir)).toBe(false);
+    await h.supervisor.disposeAll();
+  });
+
+  it("keeps the move while its copy is home but git still names the old place, then removes the copy", async () => {
+    const said = vi.spyOn(console, "warn").mockImplementation(() => {});
+    onTestFinished(() => said.mockRestore());
+    const h = await cutShort(true);
+    const home = join(h.paths.worktreesDir, h.taskId);
+    const link = join(await git(h.toDir, ["rev-parse", "--absolute-git-dir"]), "gitdir");
+    const before = readFileSync(link, "utf8");
+    writeFileSync(join(h.toDir, "work.txt"), "work\n");
+    chmodSync(link, 0o400);
+    const move = () => h.tasks.get(h.taskId)?.shape?.computer_move;
+    const timesKept = () =>
+      said.mock.calls.filter(([line]) => line === "[crew] a moved copy could not be removed yet:")
+        .length;
+
+    await h.tryUndo();
+    // The second try finds the copy home already, its links still stale.
+    for (const tries of [1, 2]) {
+      if (tries === 2) await h.supervisor.moves.driveComputerMoves();
+      await vi.waitFor(() => expect(timesKept() >= tries || !move()).toBe(true), REAL_GIT_WAIT);
+      expect(move()).toMatchObject({ phase: "undoing", toDir: h.toDir });
+      expect(existsSync(h.toDir)).toBe(false);
+      expect(readFileSync(join(home, "work.txt"), "utf8")).toBe("work\n");
+      expect(readFileSync(link, "utf8")).toBe(before);
+    }
+
+    chmodSync(link, 0o600);
+    await h.supervisor.moves.driveComputerMoves();
+    await vi.waitFor(() => expect(move()).toBeUndefined(), REAL_GIT_WAIT);
+    expect(existsSync(home)).toBe(false);
     await h.supervisor.disposeAll();
   });
 

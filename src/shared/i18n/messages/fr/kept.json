@@ -18,7 +18,6 @@
   "keptEndedReasonDeclared": "son équipier a dit que sa correction avait changé le travail approuvé",
   "keptEvidence": "Fusion impossible pour l’instant : son équipier n’a pas pu dire si sa dernière modification préservait le travail que vous avez approuvé, alors un autre équipier vérifie. Votre fusion est conservée et s’exécutera si cette vérification confirme que le travail est toujours celui que vous avez approuvé.",
   "keptExactOffer": "Impossible de fusionner pour le moment : {reason}. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.",
-  "keptExactOfferWithChecks": "Impossible de fusionner pour le moment : {hold} et {checks}. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.",
   "keptGuidance": "Fusion impossible pour l’instant : son équipier n’a pas dit si vos derniers mots changent le travail que vous avez approuvé. Votre fusion est conservée et s’exécutera dès qu’il aura dit que non.",
   "keptHostQueue": "En attente de la file de fusion : {place} a placé cette version dans la file de fusion de votre projet. Votre fusion est conservée. {place} la fusionnera une fois les vérifications de la file réussies.",
   "keptHostRemoved": "Fusion impossible pour l’instant : {place} a retiré cette version de la file de fusion de votre projet sans la fusionner. Votre fusion est conservée. Une version corrigée par son équipier retournera dans la file.",

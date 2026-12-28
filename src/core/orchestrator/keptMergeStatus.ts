@@ -8,8 +8,8 @@ import type { SettleRefusal } from "../tasks/taskGraph";
  * shown; `place` empty names the project's host in the app's words. A
  * review wait names who it waits on from the task's kept `review`, and a
  * wait on open work names the tasks its close rule's refusal (`hold`)
- * named, beside the checks when they have not passed too (#2082). A wait
- * on the captain's answer names the open question it waits on (`asked`).
+ * named. Ordinary approvals also say when checks have not passed (#2082).
+ * A wait on the captain's answer names the open question (`asked`).
  */
 export function keptFeedSaid(
   wait: MergeWait,
@@ -73,8 +73,7 @@ export function keptFeedSaid(
       return said("keptAllowance");
     case "open-work": {
       const held = { hold: openWorkPart(hold) };
-      if (exactOffer && (checks === "red" || checks === "pending"))
-        return said("keptExactOfferWithChecks", { ...held, checks: checkHold() });
+      if (exactOffer) return checkedOnly(held.hold);
       if (checks === "red") return said("keptOpenWorkChecksFailed", held);
       if (checks === "pending") return said("keptOpenWorkChecks", held);
       return said("keptOpenWork", held);

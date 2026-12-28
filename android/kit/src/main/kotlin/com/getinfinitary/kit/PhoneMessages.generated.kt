@@ -3275,7 +3275,6 @@ object PhoneMessages {
     fun `keptEndedReasonDeclared`(): String = PhoneWords.format("keptEndedReasonDeclared", listOf())
     fun `keptEvidence`(): String = PhoneWords.format("keptEvidence", listOf())
     fun `keptExactOffer`(`reason`: String): String = PhoneWords.format("keptExactOffer", listOf(`reason`))
-    fun `keptExactOfferWithChecks`(`checks`: String, `hold`: String): String = PhoneWords.format("keptExactOfferWithChecks", listOf(`checks`, `hold`))
     fun `keptGuidance`(): String = PhoneWords.format("keptGuidance", listOf())
     fun `keptHostQueue`(`place`: String): String = PhoneWords.format("keptHostQueue", listOf(`place`))
     fun `keptHostRemoved`(`place`: String): String = PhoneWords.format("keptHostRemoved", listOf(`place`))

@@ -501,17 +501,15 @@ describe("the merge card for a repository-managed release batch", () => {
       checks: "red",
       type: "waits-on",
       holdReason: "elle attend d’abord la fin de METER-29",
-      checkReason: "les vérifications ont échoué",
     },
     {
       checks: "pending",
       type: "children-open",
       holdReason: "ses parties METER-29, METER-30 sont encore ouvertes",
-      checkReason: "les vérifications n’ont pas toutes réussi",
     },
   ] as const)(
-    "translates both Activity hold reasons when batch checks are $checks",
-    async ({ checks, type, holdReason, checkReason }, { annotate }) => {
+    "names only the blocking work in translated Activity when batch checks are $checks",
+    async ({ checks, type, holdReason }, { annotate }) => {
       const batch = await onBatch();
       const crew = await onCard(batch);
       const task = crew.record();
@@ -541,15 +539,8 @@ describe("the merge card for a repository-managed release batch", () => {
         ),
       );
       const raw = crew.activityRows().at(-1);
-      expect(raw?.said?.a).toEqual({
-        hold:
-          type === "waits-on"
-            ? { m: "keptOpenWorkWaits", a: { keys: "METER-29" } }
-            : { m: "keptOpenWorkParts", a: { keys: "METER-29, METER-30", count: 2 } },
-        checks: { m: checks === "red" ? "settleHoldChecksFailed" : "settleHoldChecksUnfinished" },
-      });
       expect(crew.activityRows("fr").at(-1)?.text).toBe(
-        `Impossible de fusionner pour le moment : ${holdReason} et ${checkReason}. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.`,
+        `Impossible de fusionner pour le moment : ${holdReason}. Cette approbation couvre uniquement la version vérifiée. Vérifiez toute nouvelle version et proposez-la à nouveau pour approbation.`,
       );
       await annotate(`Saved Activity row: ${JSON.stringify(raw)}`);
     },

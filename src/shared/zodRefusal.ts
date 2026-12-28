@@ -456,13 +456,11 @@ function expandIssues(
         ).length;
         if (cDisc !== wDisc) return cDisc < wDisc ? candidate : winner;
         // A branch whose own root has the wrong type describes a value the
-        // caller did not mean to send; on a tie in size, name the branch the
-        // value's type matched.
+        // caller did not mean to send: name the branch the value's type
+        // matched, however many faults it has, before counting faults.
         const wRoot = winner.filter((i) => i.code === "invalid_type" && !i.path?.length).length;
         const cRoot = candidate.filter((i) => i.code === "invalid_type" && !i.path?.length).length;
-        if (cRoot !== wRoot && candidate.length === winner.length) {
-          return cRoot < wRoot ? candidate : winner;
-        }
+        if (cRoot !== wRoot) return cRoot < wRoot ? candidate : winner;
         return candidate.length < winner.length ? candidate : winner;
       });
       out.push(...expandIssues(best, inputPath, fullPath, input, hasInput, rename));

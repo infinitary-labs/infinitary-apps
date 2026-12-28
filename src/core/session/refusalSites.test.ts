@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { CONVERSE_TEXT_MAX_CHARS } from "@shared/cards";
 import type { ChangePresentation } from "@shared/changePresentation";
 import { PASTE_FILES_MAX } from "@shared/composer";
 import { invokeContract } from "@shared/ipc";
@@ -103,6 +104,22 @@ describe("reworded agent-facing schema refusal sites", () => {
     if (parsed.success) throw new Error("expected parse failure");
     expect(commandDoorRefusal(parsed.error, "inf:converse", rawArgs)).toBe(
       `inf:converse: argument 1.files has ${PASTE_FILES_MAX + 1} items, and at most ${PASTE_FILES_MAX} items pass.`,
+    );
+  });
+
+  // Issue 3142 with too long a message as well: the text branch's one fault
+  // was fewer than the object branch's two, so the refusal said text passes.
+  it("CommandDoor names both limits when inf:converse carries too long a message and one file too many", () => {
+    const files = Array.from({ length: PASTE_FILES_MAX + 1 }, (_, index) => ({
+      name: `${index + 1}.txt`,
+      text: "hello\n",
+    }));
+    const rawArgs = [{ text: "x".repeat(CONVERSE_TEXT_MAX_CHARS + 1), files }];
+    const parsed = invokeContract["inf:converse"].request.safeParse(rawArgs);
+    if (parsed.success) throw new Error("expected parse failure");
+    const count = new Intl.NumberFormat("en-US");
+    expect(commandDoorRefusal(parsed.error, "inf:converse", rawArgs)).toBe(
+      `inf:converse: argument 1.text is ${count.format(CONVERSE_TEXT_MAX_CHARS + 1)} characters, and at most ${count.format(CONVERSE_TEXT_MAX_CHARS)} characters pass. argument 1.files has ${PASTE_FILES_MAX + 1} items, and at most ${PASTE_FILES_MAX} items pass.`,
     );
   });
 

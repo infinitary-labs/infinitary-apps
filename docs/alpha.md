@@ -1002,7 +1002,12 @@ The alt text is the card's line, then `Thanks to N contributors:` and every draw
 For stable S with previous stable P, the card credits:
 
 - each merged pull request whose merge commit S holds and P does not, by its author;
-- each issue whose first thank-you from the crew, a comment carrying the `released` triage mark (`docs/outside-intake.md`) by an account with write or admin permission, names a release S holds and came no later than S's publication, unless P holds that release and the thank-you came before P's publication, by the issue's own author, never words from a comment.
+- each issue whose first thank-you from the crew,
+  a comment carrying the `released` triage mark (`docs/outside-intake.md`) by an account with write or admin permission or by the workflow that thanks on GitHub,
+  names a release S holds and came no later than S's publication,
+  unless P holds that release and the thank-you came before P's publication,
+  by the issue's own author,
+  never words from a comment.
   A thank-you posted after its stable came out goes on the next stable's card; a thank-you on a pull request credits nothing, since its merge does.
 
 Only outside accounts count: not a bot or dependency updater and without write or admin permission from GitHub's collaborator permission answer.

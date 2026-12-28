@@ -10,5 +10,7 @@ export type InFlight = {
   reads: { file: string; command: string }[];
 };
 export function parseTaskAnswer(text: string, file?: string): TaskAnswer;
+export type TaskRow = { key: string; status: string; title: string; waiting?: string };
+export function waitingRows(answers: Record<string, TaskAnswer | unknown[]>, file: string): { rows: TaskRow[]; read?: { file: string; command: string } };
 export function inFlightFrom(answers: Record<string, TaskAnswer>, options?: { newsSince?: string | null; waitingTasks?: boolean; accepted?: number[] | null }): InFlight;
 export function readTaskAnswers(dir: string): Record<string, TaskAnswer>;

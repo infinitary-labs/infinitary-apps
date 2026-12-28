@@ -45,6 +45,7 @@ export const TRIGGERS = Object.freeze([
   "Hourly",
   "Agreement check",
   "Handed over",
+  "Release run",
 ]);
 
 const LEAD = " · ";

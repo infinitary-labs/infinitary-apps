@@ -553,7 +553,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   `intakeReplaySend1.ts`,
   `intakeReplaySend2.ts`,
   `intakeReplaySend3.ts` and `intakeReplayThankYou.ts`:
-  the 57-case replay set,
+  the 59-case replay set,
   one case per replayable incident in INF-9411's incident table,
   incident 31,
   a plan card that lost its outside request (INF-9665),
@@ -576,6 +576,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   one that judges two turned-down ideas again after their authors answered,
   asks from before asks carried a recommendation,
   and a send check on replies that wait for the pick,
+  one send check on a thank-you for work GitHub could not match ("A round for waiting tasks"),
   and twelve on the saved pointers (`docs/outside-intake.md`,
   "For the first mate"):
   a reader's report carrying lines for the first mate,
@@ -603,7 +604,7 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   "For the first mate" and "What a round lists";
   its shell answers `infinitary-forge-axi read` from the stand-in and `infinitary-task-axi tasks` from the seat's own task record through the command bridge,
   saving each answer to a file in its temporary folder with `> FILE` and recording any it printed instead,
-  and runs `owed-items.mjs` and `rule-text.mjs` from the project folder,
+  and runs `owed-items.mjs`, `rule-text.mjs` and `waiting-sweep.mjs` from the project folder,
   which holds them and the page under test.
   A proposer's goal ends with the "Saved rule:" line, main's own unless a case names a stale one, and a thank-you send task's goal with its rule's.
   A picks case runs it on an "Outside intake picks" task whose goal names the seeded "Outside intake asks" follow-ups,
@@ -644,7 +645,10 @@ A write whose body is not JSON text gets the gateway's own refusal, `body must b
   all but the older asks' welcome replies,
   and each proposer case's own items.
   The seats copy the intake scripts by name (`scripts/evals/intakeScripts.ts`), so a branch check selects it for a change to any file under `scripts/intake/` or any module those scripts import (`scripts/unit-reach-links.ts`): an import a script gained that the lists left out held a batch 61.2 minutes (INF-16142's fix 3).
-  `tests/intake-replay-score.test.ts` checks the typed scorer with no model; no token-spending run starts without the run sheet and the captain's go.
+  `tests/intake-replay-score.test.ts`,
+  with `tests/intake-replay-list-score.test.ts` for the list step,
+  checks the typed scorer with no model;
+  no token-spending run starts without the run sheet and the captain's go.
 
 Each case's recorded `state` carries what the step expects (`expects`), the records' goals, waits, moments and states, each open side-effect task's queue line, `blocked_by` and `waits` before the turn (`queueLines`, `readsBefore`), the starts, every card the turn showed with its words, closed ones included (`shownCards`), and for a crewmate seat the stand-in's reads, writes, each closed-check script it ran (`intakeScripts`) and each report it made with what it asked (`reports`), since an evaluated turn never reaches the turn end where the app counts a report.
 A crewmate seat that made no report keeps its turn's closing words there instead,

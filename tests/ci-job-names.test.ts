@@ -817,6 +817,27 @@ const SCENARIOS: { file: string; trigger: string; scenario: Scenario }[] = [
     trigger,
     scenario: { github: { event_name, ref: "refs/heads/main" } },
   })),
+  // The thank-yous for shipped outside work (intake-thank-yous.yml, docs/public-ci.md "Intake"):
+  // the end of a release run, its timer, and a preview started by hand.
+  ...(
+    [
+      [
+        "Release run",
+        {
+          event_name: "workflow_run",
+          event: { workflow_run: { conclusion: "success", head_branch: "main" } },
+        },
+      ],
+      ["Every four hours", { event_name: "schedule" }],
+      ["Manual request", { event_name: "workflow_dispatch" }],
+    ] as const
+  ).map(([trigger, github]) => ({
+    file: "intake-thank-yous.yml",
+    trigger,
+    scenario: {
+      github: { ...github, repository: releaseConfig.repository, ref: "refs/heads/main" },
+    },
+  })),
   // The start of reviewed outside checks (outside-start.yml, docs/public-ci.md
   // "Starting a reviewed version"): its timer, the end of main's run, a
   // review's pass, and a start by hand.

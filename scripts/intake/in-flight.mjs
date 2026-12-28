@@ -75,6 +75,29 @@ function pastWhole(row, text) {
   return !held.includes(text.toLowerCase());
 }
 
+/**
+ * Every saved row of one list read, or with `text` only those holding it whole, as `{ rows, read }`;
+ * `read` is the next page still to save, absent once all are.
+ */
+function savedRows(answers, file, first, text) {
+  const limit = first.match(/--limit (\d+)$/)[1];
+  const rows = [];
+  let command = first;
+  for (let page = 1; ; page++) {
+    const name = `${file}-${page}`;
+    if (!(name in answers)) return { rows, read: { file: name, command } };
+    const answer = answers[name];
+    const found = rowsOf(answer, name);
+    rows.push(...found.filter((row) => !pastWhole(row, text)));
+    if (!answer.next || pastWhole(found.at(-1), text)) return { rows };
+    if (!/^[A-Za-z0-9_=-]+$/.test(String(answer.next))) throw new Error(`${name} holds a next page this script cannot name`);
+    command = `infinitary-task-axi tasks --next ${answer.next} --limit ${limit}`;
+  }
+}
+
+/** The live waiting tasks among the answers saved as `file`-1 on, as `savedRows` gives them. */
+export const waitingRows = (answers, file) => savedRows(answers, file, WAITING_READ, WAITING_TEXT);
+
 /** A goal answer's text, or null when the record holds no task by that key. */
 function goalOf(answer, file) {
   if (answer.field === "goal" && typeof answer.value === "string") return answer.value;
@@ -94,30 +117,12 @@ function goalOf(answer, file) {
  */
 export function inFlightFrom(answers, { newsSince = null, waitingTasks = false, accepted = null } = {}) {
   const reads = [];
-  /**
-   * Every saved row of one list read, or with `text` only those holding it whole; its first page
-   * still to save is asked for.
-   */
-  const rowsFrom = (file, first, text) => {
-    const limit = first.match(/--limit (\d+)$/)[1];
-    const rows = [];
-    let command = first;
-    for (let page = 1; ; page++) {
-      const name = `${file}-${page}`;
-      if (!(name in answers)) {
-        reads.push({ file: name, command });
-        return rows;
-      }
-      const answer = answers[name];
-      const found = rowsOf(answer, name);
-      rows.push(...found.filter((row) => !pastWhole(row, text)));
-      if (!answer.next || pastWhole(found.at(-1), text)) return rows;
-      if (!/^[A-Za-z0-9_=-]+$/.test(String(answer.next))) throw new Error(`${name} holds a next page this script cannot name`);
-      command = `infinitary-task-axi tasks --next ${answer.next} --limit ${limit}`;
-    }
+  const asked = ({ rows, read }) => {
+    if (read) reads.push(read);
+    return rows;
   };
   const tasks = [];
-  for (const row of rowsFrom("tasks-items", ITEMS_READ)) {
+  for (const row of asked(savedRows(answers, "tasks-items", ITEMS_READ))) {
     if (CLOSED.has(row.status)) continue;
     // A row without them would read as holding nothing, and its items would be listed again.
     if (!Array.isArray(row.matching_markers)) throw new Error(`${row.key}'s row in tasks-items holds no markers: read the list again`);
@@ -127,14 +132,14 @@ export function inFlightFrom(answers, { newsSince = null, waitingTasks = false, 
   const waiting = new Set();
   const unnamed = [];
   if (waitingTasks) {
-    for (const row of rowsFrom("tasks-waiting", WAITING_READ, WAITING_TEXT)) {
+    for (const row of asked(waitingRows(answers, "tasks-waiting"))) {
       if (CLOSED.has(row.status)) continue;
       const numbers = [...String(row.title).matchAll(/#(\d+)\b/g)].map((m) => Number(m[1]));
       if (numbers.length) for (const n of numbers) waiting.add(n);
       else unnamed.push(row.key);
     }
   }
-  const finished = newsSince === null ? [] : rowsFrom("tasks-news", NEWS_READ(newsSince), NEWS_TEXT).filter((row) => row.status !== "dropped" && row.closed_reason !== "merged" && row.closed_reason !== "superseded");
+  const finished = newsSince === null ? [] : asked(savedRows(answers, "tasks-news", NEWS_READ(newsSince), NEWS_TEXT)).filter((row) => row.status !== "dropped" && row.closed_reason !== "merged" && row.closed_reason !== "superseded");
 
   const goal = (key) => {
     const name = `goal-${key}`;

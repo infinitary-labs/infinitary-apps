@@ -107,6 +107,11 @@ type Connection = {
   closing: boolean;
   /** When the session ended its input; a client still running a tick later is stopped. */
   closedAt?: number;
+  /**
+   * The session left the cut copy this client runs (`backToWhole`). It can still work on a steer it
+   * holds, and the SDK hands over what it had read before the stop, so nothing it says is heard.
+   */
+  left?: true;
   /** Resolves once the stream is over, the client has exited and the lease is back. */
   done: Promise<void>;
   /** Hands this client's lease on the account's store back, and removes its settings file. */
@@ -202,7 +207,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    * The cut copy this session goes on in while its first request is
    * unanswered (`cutForLateTurn`): the conversation it was cut from, what the
    * open prompt sent into the copy, to send there instead if the copy does
-   * not open, and whether a prompt before it failed there, such as in an
+   * not open, and whether a prompt already failed there, such as in an
    * outage, whose input only the copy holds.
    */
   private copy: { from: string; sent: Steer[]; failedBefore?: true } | undefined;
@@ -488,7 +493,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
    * prompt starts again in the whole conversation, with every steer sent
    * beside it. False leaves the turn to fail: one that is being stopped, or
    * one whose words build on input only the copy holds, which its owner
-   * serves again whole.
+   * serves again whole. Either way out, the copy's client is stopped: ended
+   * softly it would answer a waiting steer in the copy, tools included.
    */
   private backToWhole(why: string): boolean {
     const copy = this.copy;
@@ -501,7 +507,10 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
     this.note(`the cut copy ${this.id} did not open (${why}); going on in ${copy.from}`);
     this.leaveCopy();
     const connection = this.connection;
-    if (connection) this.close(connection);
+    if (connection) {
+      connection.left = true;
+      this.close(connection, true);
+    }
     if (copy.failedBefore) return false;
     const mine: Starting = { kind: "starting", completion: turn.completion, early };
     this.turn = mine;
@@ -592,6 +601,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   }
 
   protected override apply(message: unknown): void {
+    if (this.connection?.left) return;
     if (this.afterJoined) {
       const event = message as { type?: string; isReplay?: boolean; uuid?: string } | null;
       if (
@@ -1059,7 +1069,7 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   /**
    * End an attachment: its input ends and the client exits on its own,
    * writing the last of its transcript; `hard` stops it outright (a client
-   * that stopped answering). Background tasks it runs are stopped first,
+   * that stopped answering, or whose copy was left). Background tasks it runs are stopped first,
    * since a client whose input ended runs on until each is done.
    */
   private close(connection: Connection, hard = false): void {
@@ -1252,6 +1262,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
       ...(failure.refused ? { refused: failure.refused } : {}),
     });
     this.closeTurn(result, undefined);
+    // The idle message that would settle this turn is one the session no longer hears.
+    if (this.connection?.left) this.settle();
   }
 
   /** The client took the running turn's own input: it opened the conversation it was given. */
@@ -1331,6 +1343,8 @@ export class ClaudeRollingSession extends ClaudeQueryCore<SessionEvent> implemen
   private closeTurn(result: ClaudeNormalizeResult, text: string | undefined): void {
     const turn = this.turn;
     if (turn.kind === "running") turn.ran = true;
+    // Its owner serves a failed turn again, so a steer refused after it must not send it whole too.
+    if (this.copy && turn.kind === "running" && turn.failed) this.copy.failedBefore = true;
     this.emitAll(result.events);
     this.emit({ type: "turn_closed", ...(text ? { text } : {}) });
     if (turn.kind !== "running") return;

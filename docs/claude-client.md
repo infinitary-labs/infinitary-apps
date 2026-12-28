@@ -825,7 +825,14 @@ The client offers no way to shorten a conversation it holds, so the app writes t
 
 Until the model's first answer in the copy, the session keeps what it sent there.
 A result the provider refused, a client that ends before it takes the prompt, or a missing file sends the same prompt and its steers to the original instead, inside the same turn.
-When an earlier prompt had already failed in the copy, such as in an outage, the turn fails instead and `late_cut` says `inputLost`, so the seat serves its whole state again.
+When a prompt had already failed in the copy,
+such as in an outage,
+in an earlier turn or in this one before a steer's own request,
+the turn fails instead and `late_cut` says `inputLost`,
+so the seat serves its whole state again.
+Either way the copy's client is stopped and nothing it says from then on is heard, since it can still hold a steer:
+left to finish, it would answer that steer in the copy, beside the answer in the original, or tell its refusal as a failure of the turn.
+`claudeLeftCopy.bounded.test.ts` runs the orders this can happen in on the session, and `claudeLeftCopy.lean` proves the rules of its states.
 
 ## Complete task reads through the tool-result cap
 

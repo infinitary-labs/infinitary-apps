@@ -151,6 +151,7 @@ function briefFor(dir: string) {
       }),
       knowledgeFor: () => undefined,
       backendOf: () => undefined,
+      workspaceRetired: async () => {},
     },
   );
 }

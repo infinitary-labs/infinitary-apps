@@ -6,8 +6,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { IconButton } from "../design";
 import { useRestLabel } from "../design/core/restLabel";
 import { motionToken } from "../design/motion";
+import { emitNamedCard } from "../plugins/panelCards";
 import { type CommandKeys, useCommandKeys } from "./keyHints";
 import { idleMark, waitingMark, workingMark } from "./projectMarks";
+import { useShellStore } from "./store";
 import "./projectFocus.css";
 import { projectFocus, useProjectFocus } from "./projectFocus";
 
@@ -70,23 +72,25 @@ function arrow(back: boolean) {
 
 type CountsOf = { waiting: number; working: number; idle: number };
 
-function Counts({ waiting, working, idle }: CountsOf) {
+/** `listed` counts open the task board, which the folded pill's press tells apart from the row's. */
+function Counts({ waiting, working, idle, listed }: CountsOf & { listed?: boolean }) {
+  const list = listed ? "" : undefined;
   return (
     <>
       {waiting > 0 && (
-        <span className="fm-pf-n" data-pf-count="waiting">
+        <span className="fm-pf-n" data-pf-count="waiting" data-pf-lists={list}>
           {waitingMark}
           {waiting}
         </span>
       )}
       {working > 0 && (
-        <span className="fm-pf-n" data-pf-count="working">
+        <span className="fm-pf-n" data-pf-count="working" data-pf-lists={list}>
           {workingMark}
           {working}
         </span>
       )}
       {idle > 0 && (
-        <span className="fm-pf-n" data-pf-count="idle">
+        <span className="fm-pf-n" data-pf-count="idle" data-pf-lists={list}>
           {idleMark}
           {idle}
         </span>
@@ -342,6 +346,15 @@ export function ProjectFocusControl({ room }: { room: () => BarRoom | null }) {
   // A press from the keyboard (Enter or Space: a click with no pointer
   // detail) puts focus on the row's pills, as the command does.
   const openRow = (event: React.MouseEvent) => {
+    // A press on a count shows the tasks it counts: the task board, on the
+    // focused project (the board's chip is the window's focus). The board
+    // is also Open task board's key, so the keyboard reaches it too.
+    const count = (event.target as HTMLElement).closest("[data-pf-lists]");
+    if (count) {
+      const shell = useShellStore.getState();
+      if (shell.view !== "home") shell.setView("home");
+      if (emitNamedCard("now", "board") !== null) return;
+    }
     if (event.detail === 0) byKey.current = true;
     projectFocus.setOpen(true);
   };
@@ -553,7 +566,7 @@ function SummaryPill({
       onClick={onOpen}
     >
       {name}
-      <Counts {...counts} />
+      <Counts {...counts} listed />
       <span className="fm-pf-arrow">{arrow(false)}</span>
     </button>
   );

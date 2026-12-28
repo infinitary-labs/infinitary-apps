@@ -70,6 +70,11 @@
   color: var(--fg-2);
 }
 
+/* A count on the folded pill opens the task board: it lights as the pointer rests on it. */
+.fm-pf-n[data-pf-lists]:hover {
+  color: var(--fg-1);
+}
+
 /* The arrow points where the row opens: to the right. */
 .fm-pf-arrow {
   display: inline-flex;

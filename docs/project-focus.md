@@ -36,6 +36,8 @@ Working splits by each row's own mark (INF-9261, the captain's "Split by color: 
 The stage's spoken count still counts a checks wait as working (INF-676); only the counts drawn beside the marks split this way.
 A task resting at Working's end, waiting on others or put off by the captain, counts in neither (`countsAsWorking`), on the phone too.
 A project with nothing waiting, nothing working and nothing idle reads dimmer.
+A press on one of the folded pill's counts puts up the task board (`panel:now/board`, `docs/task-board.md`), narrowed to the pill's project through the focus it already holds, instead of opening the row; a press anywhere else on the pill opens the row.
+The row's own pills and the tail never do this, and the board's key reaches the same view from the keyboard.
 
 ## What the focus does
 

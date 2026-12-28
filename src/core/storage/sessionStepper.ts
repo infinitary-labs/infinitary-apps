@@ -2,7 +2,7 @@ import { bytesBetween } from "./savedPictures";
 import {
   ClaudeSessionMapper,
   type FollowerRead,
-  fileLook,
+  fileStamp,
   type JsonRecord,
   SessionTail,
 } from "./sessionReader";
@@ -21,9 +21,11 @@ export type SessionStep = {
 
 /**
  * How many bytes before where reading stopped a step compares with what it
- * read there: a session written again in place, even at its old size, no
- * longer holds them, while one that only grew still does. A rewrite that
- * keeps these bytes as they were goes unseen.
+ * read there, for a session written again in place at another size: one
+ * that only grew still holds them. One written again at the size it had is
+ * known by its change time alone, since an append changes its size, unless
+ * the file system dates it as it dated the write before; one that grew while
+ * keeping these bytes as they were goes unseen.
  */
 const READ_END_BYTES = 256;
 
@@ -41,6 +43,8 @@ export class SessionStepper {
   private looked = 0;
   /** The bytes just before the tail's offset, as the last step read them. */
   private readEnd = Buffer.alloc(0);
+  /** The file's size and change time as the last step looked at it. */
+  private seen = { size: -1, mtimeMs: -1 };
 
   constructor(path: string) {
     this.path = path;
@@ -49,19 +53,21 @@ export class SessionStepper {
 
   /**
    * The whole lines in the next `max` bytes. A line longer than that is
-   * looked through over several steps that give no entries, so no step reads
-   * much more than `max` bytes but for the line it finds the end of.
+   * looked through over several steps that give no entries, and the step
+   * that finds its end reads it whole unless `over` says the reader waits no
+   * longer, so no step reads much more than `max` bytes past that answer.
    */
-  next(max: number): SessionStep {
-    const look = fileLook(this.path);
+  next(max: number, over: () => boolean = () => false): SessionStep {
+    const look = fileStamp(this.path);
     if (!look) return { restarted: false, entries: [], more: false, file: null };
-    const restarted = this.tail.follow(look.ino, look.size, this.rewritten());
+    const restarted = this.tail.follow(look.ino, look.size, this.rewritten(look));
+    this.seen = { size: look.size, mtimeMs: look.mtimeMs };
     if (restarted)
       this.claude = this.tail.dialect === "claude" ? new ClaudeSessionMapper([]) : null;
     if (restarted || look.size < this.looked) this.looked = this.tail.offset;
     if (this.tail.dialect === null)
       return { restarted: true, entries: [], more: false, file: null };
-    const lines = this.take(look.size, max);
+    const lines = this.take(look.size, max, over);
     const { offset } = this.tail;
     this.readEnd = bytesBetween(this.path, Math.max(0, offset - READ_END_BYTES), offset);
     for (const line of lines ?? []) this.claude?.push(line);
@@ -69,12 +75,13 @@ export class SessionStepper {
       restarted,
       entries: this.claude ? this.claude.take() : (lines ?? []),
       more: lines !== null && offset < look.size,
-      file: look,
+      file: { ino: look.ino, size: look.size },
     };
   }
 
-  /** Whether the bytes before the tail's offset are no longer what the last step read there. */
-  private rewritten(): boolean {
+  /** Whether the file was written again since the last step, as far as `READ_END_BYTES` tells. */
+  private rewritten(look: { size: number; mtimeMs: number }): boolean {
+    if (look.size === this.seen.size && look.mtimeMs !== this.seen.mtimeMs) return true;
     const { offset } = this.tail;
     return !bytesBetween(this.path, offset - this.readEnd.length, offset).equals(this.readEnd);
   }
@@ -82,9 +89,10 @@ export class SessionStepper {
   /**
    * The entries of the whole lines in the next `max` bytes not looked
    * through, before byte `size`: none while a longer line is still looked
-   * through, and null when no whole line is left.
+   * through or `over` stops it being read whole, and null when no whole line
+   * is left.
    */
-  private take(size: number, max: number): JsonRecord[] | null {
+  private take(size: number, max: number, over: () => boolean): JsonRecord[] | null {
     const from = Math.max(this.tail.offset, this.looked);
     if (size <= from) return null;
     const to = Math.min(size, from + max);
@@ -95,8 +103,11 @@ export class SessionStepper {
       return to === size ? null : [];
     }
     const { offset } = this.tail;
-    return this.tail.takeOf(
-      from === offset ? bytes : bytesBetween(this.path, offset, from + end + 1),
-    );
+    if (from === offset) return this.tail.takeOf(bytes);
+    if (over()) {
+      this.looked = from + end;
+      return [];
+    }
+    return this.tail.takeOf(bytesBetween(this.path, offset, from + end + 1));
   }
 }

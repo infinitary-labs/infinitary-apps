@@ -540,14 +540,20 @@ export type FollowerRead = {
   file: { ino: number; size: number } | null;
 };
 
-/** The file as it stands now; null when it cannot be read. */
-export function fileLook(path: string): FollowerRead["file"] {
+/** The file as it stands now and when it last changed; null when it cannot be read. */
+export function fileStamp(path: string): { ino: number; size: number; mtimeMs: number } | null {
   try {
-    const { ino, size } = statSync(path);
-    return { ino, size };
+    const { ino, size, mtimeMs } = statSync(path);
+    return { ino, size, mtimeMs };
   } catch {
     return null;
   }
+}
+
+/** The file as it stands now; null when it cannot be read. */
+function fileLook(path: string): FollowerRead["file"] {
+  const stamp = fileStamp(path);
+  return stamp && { ino: stamp.ino, size: stamp.size };
 }
 
 /**

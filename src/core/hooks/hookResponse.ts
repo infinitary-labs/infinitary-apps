@@ -84,7 +84,7 @@ export class RecordResponses {
     for (;;) {
       const found = numbers.of(callId);
       if (found || over()) return found;
-      const step = stepper.next(STEP_BYTES);
+      const step = stepper.next(STEP_BYTES, over);
       numbers.add(step.entries);
       if (!step.more) return numbers.of(callId);
       await nextTurn();

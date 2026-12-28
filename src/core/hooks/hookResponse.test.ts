@@ -1,4 +1,4 @@
-import { appendFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, renameSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -236,6 +236,29 @@ describe("the response a call came in", () => {
         summaryLine("u-boundary", "This session is being continued from a summary.") +
         assistantLine("u-c1", "u-summary", "msg_01C", shellUse("toolu_03", "pnpm lint")),
     );
+    expect(await responses.of(path, "toolu_03")).toEqual({ id: "u-c1", index: 3 });
+    expect(await responses.of(path, "toolu_01")).toEqual({ id: "u-a1", index: 1 });
+  });
+
+  it("numbers a new response written in place over an earlier one, the copy's size and last bytes kept", async () => {
+    const responses = new RecordResponses();
+    const path = join(scratchDir("infinitary-hook-response-over-"), `${SESSION}.jsonl`);
+    writeFileSync(path, TWO_RESPONSES);
+    expect(await responses.of(path, "toolu_02")).toEqual({ id: "u-b1", index: 2 });
+    const { ino, size, atime, mtimeMs } = statSync(path);
+
+    writeFileSync(
+      path,
+      PROMPT +
+        assistantLine("u-c1", "u-prompt", "msg_01C", shellUse("toolu_03", "pnpm lint")) +
+        resultLine("u-r1", "u-c1", "toolu_03", "lint output ".repeat(400)) +
+        assistantLine("u-b1", "u-r1", "msg_01B", shellUse("toolu_02", "git status")),
+    );
+    // A file system dates a change coarsely, a few milliseconds apart on
+    // Linux, so the rewrite is dated a second after the read it follows.
+    utimesSync(path, atime, new Date(mtimeMs + 1_000));
+    expect(statSync(path)).toMatchObject({ ino, size });
+
     expect(await responses.of(path, "toolu_03")).toEqual({ id: "u-c1", index: 3 });
     expect(await responses.of(path, "toolu_01")).toEqual({ id: "u-a1", index: 1 });
   });

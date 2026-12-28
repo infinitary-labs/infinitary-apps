@@ -113,6 +113,7 @@ A compaction's summary joins the record and leaves the responses before it in pl
 A record written again, as another file or in place, even at the size it had, is read from its start:
 each response it still holds keeps its number, none is numbered twice,
 and a new response carries the next `index` even when the responses before it are gone.
+One written again in place that also grew, keeping the bytes just before where the app had read to, is read on from there instead.
 After the app restarts, the numbers come again from the responses the record holds,
 so responses a record lost before the restart no longer count.
 A session that goes on under a new id, such as a Claude session the app renews, numbers its own record from 1.

@@ -186,6 +186,7 @@ const failures = (events: SessionEvent[]) => events.filter((event) => event.type
 
 const NOTE = "You ran `crew_status`";
 const SECOND = "And the pier lights?";
+const SECOND_INPUT = `[user] ${SECOND}`;
 
 /**
  * Refuses the copy, its first request only once `release` is called, so a
@@ -233,20 +234,21 @@ const heardFrom = (events: SessionEvent[]) =>
 async function readInCopy(
   b: ClaudeSeatBox,
   session: ModelSession,
-  { copy, from, messages }: { copy: string; from: string; messages: number },
+  { copy, from, inputs }: { copy: string; from: string; inputs: string[] },
 ) {
+  const expected = inputs.map((text) => createHash("sha256").update(text).digest("hex"));
   const state = session.servedState();
   expect(state?.sessionFile).toBe(b.store.transcriptPath(copy));
   const read = [state?.prompt, ...(state?.steers ?? [])].map((message) => message?.textSha256);
-  expect(read).toHaveLength(messages);
+  expect(read).toEqual(expected);
   await b.store.flushed();
   const stamps = (id: string) =>
     b.store
       .sidecar(id)
       .flatMap((record) => (record.kind === "served" ? [record] : []))
       .map(({ prompt, steers }) => [prompt, ...steers].map((message) => message?.textSha256));
-  expect(stamps(copy).at(-1)).toEqual(read);
-  expect(stamps(from)).not.toContainEqual(read);
+  expect(stamps(copy).at(-1)).toEqual(expected);
+  for (const digest of expected) expect(stamps(from).flat()).not.toContain(digest);
 }
 
 async function close(session: ModelSession): Promise<void> {
@@ -483,7 +485,7 @@ describe("a late first mate turn on the real Claude client", () => {
     expect(cuts(events)).toEqual([{ type: "late_cut", outcome: "refused", inputLost: true }]);
     expect(failures(events)).toHaveLength(2);
     expect(session.sessionId).toBe(from);
-    await readInCopy(b, session, { copy, from, messages: 1 });
+    await readInCopy(b, session, { copy, from, inputs: [input(10)] });
     api.answer(works);
     const first = api.requests.length;
     await session.prompt(input(11));
@@ -511,7 +513,7 @@ describe("a late first mate turn on the real Claude client", () => {
     });
     const turn = session.prompt(input(9));
     await vi.waitFor(() => expect(api.requests.length).toBeGreaterThan(first));
-    await session.steer(`[user] ${SECOND}`);
+    await session.steer(SECOND_INPUT);
     await secondWaits(b, copy);
     release();
     await turn;
@@ -520,7 +522,7 @@ describe("a late first mate turn on the real Claude client", () => {
       expect.objectContaining({ error: expect.stringContaining("Overloaded") }),
     ]);
     expect(session.sessionId).toBe(from);
-    await readInCopy(b, session, { copy, from, messages: 2 });
+    await readInCopy(b, session, { copy, from, inputs: [input(9), SECOND_INPUT] });
     await close(session);
   });
 

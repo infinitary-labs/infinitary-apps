@@ -771,9 +771,8 @@ On both, the summary point goes on as it was (`docs/firstmate-runaway-hardening.
 
 **When it does not open.**
 A copy that is missing, that the client cannot open or that the provider refuses leaves the same turn to the whole conversation, which is not cut again until the app restarts.
-On Claude a turn whose copy already met another failure, such as an outage, is not sent again in the same turn, since only the copy holds what was read there:
-it fails, and the seat serves its messages and its whole state again in the original (`docs/claude-client.md`,
-"A late turn's cut copy").
+On Claude, if a request already failed in that copy, only the copy holds what its client read before the refusal.
+The session returns to the original without sending the turn again, and the seat retries with the messages and the whole state (`docs/claude-client.md`, "A late turn's cut copy").
 On Pi the session branches back to before the first edit, writes again what failed turns had told the model since, and sends the prompt and its steers again.
 On a custom Claude connection,
 a refusal of the earlier thinking alone is answered first by the same request without that thinking,

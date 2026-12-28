@@ -1,10 +1,12 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import * as m from "@shared/i18n/messages.generated";
 import { ANNOTATION_TITLE } from "../fixtures/cardAnnotations";
 import { scratchDir } from "../helpers/scratchDirs";
 import { DICTATION_KEY, holdPastTheHold, voiceSettled } from "./dictation";
 import { type LaunchedApp, type LaunchOptions, launchApp } from "./launch";
-import { promptInput } from "./prompt";
+import { dropFiles, PASTE_PICTURE_PNG_BASE64, pastePictures, promptInput } from "./prompt";
 import { ANNOTATION_FIRSTMATE_PROMPT, cardAnnotations } from "./scenarios/cardAnnotations";
 import { provideSpeech, waitForSpeechCapture } from "./speech";
 import { noteDone, shownCard } from "./stack";
@@ -58,6 +60,17 @@ function messagesSent(page: Page): Promise<string[]> {
   return page.evaluate(async () => {
     const { rounds } = await window.infinitary.conversation.thread();
     return rounds.flatMap((round) => (round.kind === "message" ? [round.you] : [])).reverse();
+  });
+}
+
+/** What one message to the model held, words, files and pictures alike, for each request sent so far. */
+function modelMessages(launched: LaunchedApp): string[] {
+  return (launched.mockProvider?.requestBodies() ?? []).flatMap((body) => {
+    if (!body.trimStart().startsWith("{")) return [];
+    const { messages = [] } = JSON.parse(body) as { messages?: { role: string }[] };
+    return messages.flatMap((message) =>
+      message.role === "user" ? [JSON.stringify(message)] : [],
+    );
   });
 }
 
@@ -143,6 +156,39 @@ test("Enter while the words come back sends the message once they are in", async
       await page.keyboard.press("Enter");
       await expect.poll(async () => (await messagesSent(page)).slice(3)).toEqual([DRAFT]);
       await expect(unheard).toHaveCount(0);
+    });
+
+    // The maintainer's answer on #3149: "pictures and files added while it waits still go with it".
+    await test.step("a picture and a file added while it waits leave with the words", async () => {
+      const notes = join(scratchDir("infinitary-voice-files-"), "sky-notes.csv");
+      writeFileSync(notes, "star,brightness\nVega,0.03\n");
+      const shell = page.locator("[data-voice-input-shell]");
+      const picture = shell.locator("[data-voice-input-attachment]");
+      const file = shell.locator("[data-voice-input-paste]");
+      await prompt.fill(DRAFT);
+      await dictate(page);
+      await page.keyboard.press("Enter");
+      await pastePictures(prompt, [{ name: "telescope.png" }]);
+      await dropFiles(page, shell, [notes]);
+      await expect(picture).toContainText("telescope.png");
+      await expect(file).toContainText("sky-notes.csv");
+      await expect(queuedHint(page)).toBeVisible();
+      expect(await messagesSent(page)).toHaveLength(4);
+      letWordsGo(wordsHeldIn);
+      await expect.poll(async () => (await messagesSent(page)).slice(4)).toHaveLength(1);
+      await expect(prompt).toHaveValue("");
+      await expect(picture).toHaveCount(0);
+      await expect(file).toHaveCount(0);
+      await expect
+        .poll(() =>
+          modelMessages(launched).some(
+            (message) =>
+              message.includes(`${DRAFT} ${TRANSCRIPT}`) &&
+              message.includes("[attached file: sky-notes.csv]") &&
+              message.includes(PASTE_PICTURE_PNG_BASE64),
+          ),
+        )
+        .toBe(true);
     });
   } finally {
     await launched.close();

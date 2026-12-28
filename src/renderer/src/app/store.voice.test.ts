@@ -2,6 +2,8 @@ import * as m from "@shared/i18n/messages.generated";
 import type { MainDraft } from "@shared/overlayDraft";
 import { RecognizerError } from "@shared/voiceRecognizer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mainDestination } from "../attachments/destinations";
+import { giveFiles } from "../attachments/intake";
 import { offerDictationField } from "../voice/dictationFields";
 import { voiceController } from "../voice/voiceController";
 import { TRANSCRIBE_FAILED } from "./composer";
@@ -409,6 +411,42 @@ describe("Enter while the words come back", () => {
 
     expect(state().inputText).toBe("Look again at the failing check ");
     expect(send).not.toHaveBeenCalled();
+  });
+
+  // The maintainer's answer on #3149: "pictures and files added while it waits still go with it".
+  it("goes once, with a file added while it waited, when that file is read after the words came in", async () => {
+    let read = () => {};
+    const reading = new Promise<void>((resolve) => {
+      read = resolve;
+    });
+    await dictate();
+    state().submit();
+    const given = giveFiles(
+      mainDestination(
+        () => null,
+        () => false,
+      ),
+      [new File(["3 tests failed"], "checks.txt")],
+      {
+        dropped: async () => {
+          await reading;
+          return { kind: "no-path" };
+        },
+      },
+    );
+    await wordsLand(0, "the failing check");
+    expect(send).not.toHaveBeenCalled();
+
+    read();
+    await given;
+    await settle();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: "Look at the failing check",
+        files: [{ text: "3 tests failed", name: "checks.txt" }],
+      }),
+    );
   });
 
   /** The card overlay's box beside this window: what it hands back, and the words kept from it. */

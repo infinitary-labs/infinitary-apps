@@ -530,6 +530,7 @@ The waiting send is `queuedSend` in `src/renderer/src/app/composer.ts`; it lives
 - Submit shows while the words come back even with nothing typed, and dims once the send waits.
   An empty box says "sends once transcribed · Esc keeps it here" as its hint, or "sends once transcribed" where it is narrow; a box with a draft says it in the foot row.
 - One message goes, once: the draft with the words at the caret, after any file still being prepared.
+  Pictures, files and long pastes added while it waits go with it.
   It points at the card, task and project filter that were shown when it was sent off, so paging to another card meanwhile does not change what it is about.
 - Esc in the box takes the send back, before it drops a replacing draft's mark; so does editing the draft, here or in the card overlay's box, recalling the last message or starting a draft with words.
   A click on Submit hands the focus to the box, so Esc reaches it then too.
@@ -773,6 +774,7 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   Esc taking it back after Enter and after a click on Submit,
   words left waiting without Enter,
   a silent recording keeping the draft and saying so,
+  a picture and a file added during the wait going with it,
   and focus leaving a card's button),
   the desktop lane's `voice-fields.spec.ts` (the dictation key writes into a card's reply by a hold and a note's comment by taps,
   at their caret with the focus kept,

@@ -267,6 +267,9 @@ It still needs a fresh reading with a memory figure and normal pressure.
 Where task programs run under the crew's memory ceiling, in groups of their own on Linux or in the crew job on Windows, the most is the lower of that and the crew's memory ceiling, which every task's programs share, and the room for a run beside others is never more than the ceiling less what the running runs hold, each the larger of its declaration and its use (`crewCeiling`, `src/core/crewGroups.ts`); a recorded override still passes it.
 A claim that declares more memory than that, read from a fresh reading, can never start, so the line refuses it at once with words naming the most it may declare in MiB, unless a recorded override passes its task (INF-6381).
 A waiting run that can never fit, such as one saved before this rule or claimed without a fresh reading, leaves the line at the next fresh reading, and its next claim is refused.
+A new claim above 80 percent of the computer's logical processors is refused with the most it may declare, so it cannot block the line while another run is active.
+A new claim without a fresh capacity reading keeps its place until one arrives, when the line refuses it if its processor declaration exceeds the limit, or admits it normally if it fits.
+A run already waiting before this rule keeps its place and is not checked against the new processor limit.
 Further requests need 80 percent of whole-computer observed idle processors, minus the full processor declarations of admitted starts not yet covered by a qualifying aggregate interval.
 There is no admitted-group CPU add-back or persistent maximum-of-declared-and-measured charge after coverage.
 Each admission spends and durably saves its startup declaration before answering, including repeated claims, observation callbacks, timer passes and reconsideration.

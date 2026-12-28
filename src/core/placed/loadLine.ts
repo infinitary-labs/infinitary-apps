@@ -38,6 +38,7 @@ import {
   type LoadListener,
   MOVING_KEEPS_PLACE,
   MOVING_REFUSAL,
+  processorRefusal,
 } from "./loadClaims";
 import { ENDED_FILE, EndedRuns, type LineEnded, type LinePeak, lineEndedOf } from "./loadEnded";
 import { LoadFront } from "./loadFront";
@@ -1042,6 +1043,23 @@ export class LoadLine {
     const overridden = oncePerTask((taskId) => this.options.overridden?.(taskId) === true);
     // Off, the line compares nothing: no capacity, pressure, disk or too-big check.
     const off = !this.scheduled();
+    const empty = off ? undefined : this.empty();
+    if (empty) {
+      const refused: Held[] = [];
+      for (const held of this.held) {
+        if (held.state !== "waiting" || !held.checkProcessors || held.demand.cpu <= empty.cpu)
+          continue;
+        refused.push(held);
+        this.left.set(`${held.pid}:${held.started}`, processorRefusal(held.demand.cpu, empty.cpu));
+      }
+      if (refused.length)
+        this.commit(
+          this.held.filter((held) => !refused.includes(held)),
+          "it declares more processors than this computer gives one run beside others",
+          false,
+          "refused",
+        );
+    }
     const most = off ? undefined : this.most();
     if (most !== undefined) {
       // Saved before refusals existed, or claimed without a fresh reading: it can never start.
@@ -1232,6 +1250,10 @@ export class LoadLine {
     this.commit(
       this.held.map((held): Held => {
         const admitted = started.get(held.id);
+        if ((off || empty) && held.checkProcessors) {
+          const { checkProcessors: _, ...checked } = held;
+          return admitted === undefined ? checked : { ...checked, state: "running", admitted };
+        }
         return admitted === undefined ? held : { ...held, state: "running", admitted };
       }),
     );

@@ -33,6 +33,11 @@ const MOVING_WHY = "its task is moving to another computer";
 // i18n-exempt: a journal line for reading later, never shown in the window
 const CLOSED_WHY = "its task closed or is closing";
 const MIB = 1024 ** 2;
+
+// i18n-exempt: a refusal the crewmate's command reads, served to a model in English
+export function processorRefusal(cpu: number, limit: number): string {
+  return `This run declares ${cpu} processors, more than the ${round(limit)} processors this computer gives one run beside others. Declare at most ${Math.floor(limit * 100) / 100} processors; nothing started.`;
+}
 /**
  * How long the line keeps a waiting run's repeated claim before answering it
  * unchanged (INF-8835). Waiting runs asked every two seconds, and each answer
@@ -297,6 +302,9 @@ export class LoadClaims {
     const existing = this.host
       .held()
       .find((held) => held.pid === row.pid && held.started === row.started);
+    const empty = this.host.scheduled() ? this.host.empty() : undefined;
+    if (!existing && empty && demand.cpu > empty.cpu)
+      throw new Error(processorRefusal(demand.cpu, empty.cpu));
     let joined: string | undefined;
     // Before `lead`, which would put another's program in a job a cancel ends. A hold already in
     // the line is not asked again, since the shell that showed whose it is may have ended.
@@ -355,6 +363,7 @@ export class LoadClaims {
         pid: row.pid,
         started: row.started,
         state: "waiting",
+        ...(this.host.scheduled() && !empty ? { checkProcessors: true as const } : {}),
         ...(caller ? { caller } : {}),
         joined: place?.joined ?? this.host.wallNow(),
         ...(owners ? { owned: true as const } : {}),

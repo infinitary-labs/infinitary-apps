@@ -14,6 +14,8 @@ export const heldSchema = z.object({
   pid: z.number().int().positive(),
   started: z.string().min(1),
   state: z.enum(["waiting", "running"]),
+  /** New claim joined without a fresh reading; older saved waiters have no pending check. */
+  checkProcessors: z.literal(true).optional(),
   launch: z.object({ pid: z.number().int().positive(), started: z.string().min(1) }).optional(),
   /** The process that started the waiting wrapper; its end means nobody reads the run. */
   caller: z.object({ pid: z.number().int().positive(), started: z.string().min(1) }).optional(),

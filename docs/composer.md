@@ -531,7 +531,7 @@ The waiting send is `queuedSend` in `src/renderer/src/app/composer.ts`; it lives
   An empty box says "sends once transcribed · Esc keeps it here" as its hint, or "sends once transcribed" where it is narrow; a box with a draft says it in the foot row.
 - One message goes, once: the draft with the words at the caret, after any file still being prepared.
   It points at the card, task and project filter that were shown when it was sent off, so paging to another card meanwhile does not change what it is about.
-- Esc in the box takes the send back, before it drops a replacing draft's mark; so does editing the draft, recalling the last message or starting a draft with words.
+- Esc in the box takes the send back, before it drops a replacing draft's mark; so does editing the draft, here or in the card overlay's box, recalling the last message or starting a draft with words.
   A click on Submit hands the focus to the box, so Esc reaches it then too.
   The dictated words still land and wait for Enter, and Enter before they land sends it off again.
 - A message never leaves without its words:

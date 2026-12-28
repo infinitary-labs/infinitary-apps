@@ -1,9 +1,11 @@
 import * as m from "@shared/i18n/messages.generated";
+import type { MainDraft } from "@shared/overlayDraft";
 import { RecognizerError } from "@shared/voiceRecognizer";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { offerDictationField } from "../voice/dictationFields";
 import { voiceController } from "../voice/voiceController";
 import { TRANSCRIBE_FAILED } from "./composer";
+import { followOverlayLending, mainDraftOf } from "./lendDraft";
 import { useShellStore } from "./store";
 import { card, resetShell, settle } from "./storeTestKit";
 import { holdsUnsentWords } from "./unsentWords";
@@ -406,6 +408,63 @@ describe("Enter while the words come back", () => {
     await wordsLand(0, "the failing check");
 
     expect(state().inputText).toBe("Look again at the failing check ");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  /** The card overlay's box beside this window: what it hands back, and the words kept from it. */
+  const overlayBox = () => {
+    const box: {
+      ask: (ask: number) => void;
+      handBack: Parameters<typeof window.infinitary.cardOverlay.onHandBack>[0];
+      tellKept: () => void;
+      kept: MainDraft | null;
+    } = { ask: () => {}, handBack: () => {}, tellKept: () => {}, kept: null };
+    vi.stubGlobal("window", {
+      infinitary: {
+        ...window.infinitary,
+        cardOverlay: {
+          onLendAsk: (listener: typeof box.ask) => {
+            box.ask = listener;
+          },
+          onHandBack: (listener: typeof box.handBack) => {
+            box.handBack = listener;
+          },
+          onKept: (listener: typeof box.tellKept) => {
+            box.tellKept = listener;
+          },
+          lend: async () => ({ ok: true }),
+          takeKept: async () => box.kept,
+        },
+      },
+    });
+    followOverlayLending(useShellStore.getState, useShellStore.setState);
+    return box;
+  };
+
+  // The same answer: a waiting message "does not go after Esc, an edit or a failed transcription".
+  it("keeps a message whose draft came back from the card overlay with other words", async () => {
+    const box = overlayBox();
+    await dictate();
+    state().submit();
+    box.ask(1);
+    box.handBack({ ask: 1, draft: { ...mainDraftOf(state()), text: "Look again at" } });
+    await wordsLand(0, "the failing check");
+
+    expect(state().inputText).toBe("Look again at the failing check ");
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("keeps a message that words kept from the card overlay joined in an empty box", async () => {
+    useShellStore.setState({ inputText: "", inputCaret: null });
+    const box = overlayBox();
+    await dictate();
+    state().submit();
+    box.kept = { ...mainDraftOf(state()), text: "Ask about Friday" };
+    box.tellKept();
+    await settle();
+    await wordsLand(0, "the failing check");
+
+    expect(state().inputText).toBe("Ask about Friday the failing check ");
     expect(send).not.toHaveBeenCalled();
   });
 

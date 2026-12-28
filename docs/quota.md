@@ -312,24 +312,24 @@ A backend declares which kind of failure it reports (`ControlProfile.failureSign
 The record keeps the class: `TaskService.turns.recordTurnFailure` stores `failureSignals: "typed"` and the `cutOff` beside the words (a typed backend's fatal close, `TaskClosing.closeRecord`, stores `failureSignals: "typed"` too, with no class: a session that exits is a session failure), and the feed line and the stall card read it back through `typedFailureOf`, so `plainProblem` picks the line by class (`signed_out` the sign-in line, `no_headroom` the allowance line, `refused` the plain fallback until it has its own) and never runs its sign-in, allowance or slow-down word rules over a typed failure.
 A typed `signed_out` takes the crewmate's sign-in path (`CrewTurns.turnComplete`); `no_headroom` and `refused` take the provider-failure path, and the account's fact - or, for a hold on one model, that model's - then holds the lane (`docs/inbox.md`, "A lane on a withheld account").
 A Pi failure is prose,
-with two typed exceptions:
-xAI's `402` (credits spent) is read from where Pi's error puts the status,
+and `spentRefusalOf` (`src/shared/authFailure.ts`,
+with the session's provider) reads the few that mean a spent allowance alone;
+every other one stays an ordinary failed turn.
+For xAI a `402` (credits spent) is read from where Pi's error puts the status,
 `xai API error (402): ...` or `402: ...`,
-never from its words,
-and only for xAI (`isOutOfCreditsRefusal`,
-with the session's provider;
-another provider's 402 can be about one oversized request);
-and a Codex account's usage limit,
-which Pi's Codex client throws as bare words with its error code and reset time dropped,
-read only for Codex and only in the service's own `Codex error: The usage limit has been reached` or the raw `usage_limit_reached` code (`isSpentAllowanceRefusal`);
-Pi's friendlier `You have hit your ChatGPT usage limit` also stands for a rate limit and any 429,
-so it stays an ordinary retry.
-The Codex reset comes from the account's reading (`heldAgainst`):
-the latest reset among its account-wide windows at 0% left,
-else the limiting window's,
-and work on a spent Codex account moves like Claude's (`docs/claude-client.md`,
-"Moving work between Claude accounts").
+never from its words;
+another provider's 402 can be about one oversized request.
+A Codex account's usage limit is read from the service's own words,
+`Codex error: The usage limit has been reached`,
+or its bare `usage_limit_reached` code,
+since Pi's Codex client drops the code and the reset time.
+Pi's friendlier `You have hit your ChatGPT usage limit` stays an ordinary retry: the client writes it for a rate limit and any other 429 too.
+OpenCode Go's refusals are read by their machine error type ("OpenCode Go's balance" below).
 `piEvents` types it as `no_headroom` with no reset, and the protocol's `refusal` stop, which the Antigravity program does not send, would report the same shape; the host fills the reset where the hold is recorded (`recordCutOff` in `src/core/quota/spentAllowance.ts`, through `recordOwnCutOff` in `src/core/accounts/ownAccounts.ts` on every computer), from the limiting window of that sign-in's latest reading on the computer where the refusal happened (for Antigravity, the lowest of its groups' weekly windows).
+For Codex,
+whose limit can mean both its windows are spent,
+`heldAgainst` takes the account-wide window at 0% left that resets last (`latestSpentWindow`),
+and the limiting window (`spentAllowanceOf`) only while the reading shows none at 0% yet.
 A refusal with no reset to hold against stays an ordinary failed turn, retried as before.
 On this Mac the hold also lays a `rejected` reading over that window, the way Claude's refusal is laid over its meter, so the sign-in reads 0% left until the reset and routing skips it; `servesThere` already skips a held sign-in on a computer.
 The hold keeps the lowest percent left the reading showed (`AccountCutOff.leftPercent`), and a later allowance reading that shows more ends it early (`AccountVault.noteReading`, from the sensor's `onAccepted` or, for Antigravity, `AntigravityAllowance`'s `onReading`, which counts every limit of every group the report names), as after a top-up; a lower reading is the sensor catching up with the refusal, so the hold keeps that lower one.

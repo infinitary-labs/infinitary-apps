@@ -365,6 +365,25 @@ describe("a Codex usage limit, from Pi's failed turn to the hold", () => {
     ).toEqual([["hold", "plus", { class: "no_headroom", resetsAt: WEEK }]]);
   });
 
+  it("leaves out a model's own spent window, which says nothing of the account", () => {
+    expect(
+      held([
+        { id: "five_hour", label: "5h", percentRemaining: 0, resetsAtMs: FIVE_HOURS },
+        { id: "weekly", label: "Weekly", percentRemaining: 70, resetsAtMs: WEEK },
+        { id: "model:gpt-6.1-sol", label: "Sol", percentRemaining: 0, resetsAtMs: WEEK },
+      ]),
+    ).toEqual([["hold", "plus", { class: "no_headroom", resetsAt: FIVE_HOURS }]]);
+  });
+
+  it("holds to the limiting window while the reading shows none spent yet", () => {
+    expect(
+      held([
+        { id: "five_hour", label: "5h", percentRemaining: 4, resetsAtMs: FIVE_HOURS },
+        { id: "weekly", label: "Weekly", percentRemaining: 70, resetsAtMs: WEEK },
+      ]),
+    ).toEqual([["hold", "plus", { class: "no_headroom", resetsAt: FIVE_HOURS }]]);
+  });
+
   it("holds nothing when the reading names no reset ahead, leaving an ordinary retry", () => {
     expect(
       held([{ id: "five_hour", label: "5h", percentRemaining: 0, resetsAtMs: NOW - 1 }]),

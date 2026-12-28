@@ -416,6 +416,28 @@ describe("spentRefusalOf", () => {
     ])
       expect(spentRefusalOf("opencode-go", other), other).toBeUndefined();
   });
+
+  // Issue #448: Pi's Codex client keeps the service's words and drops the rest.
+  it("reads a Codex usage limit, by its words or its code, and only for Codex", () => {
+    const limit = "Codex error: The usage limit has been reached";
+    expect(spentRefusalOf("openai-codex", limit)).toEqual({ class: "no_headroom" });
+    expect(spentRefusalOf("openai-codex", "Codex error: usage_limit_reached")).toEqual({
+      class: "no_headroom",
+    });
+    expect(spentRefusalOf("openrouter", limit)).toBeUndefined();
+    expect(spentRefusalOf(undefined, limit)).toBeUndefined();
+  });
+
+  it("leaves every other Codex failure an ordinary one", () => {
+    for (const other of [
+      // Pi writes this line for a rate limit and any other 429 as well.
+      "You have hit your ChatGPT usage limit (plus plan). Try again in ~12 min.",
+      "Codex error: rate_limit_exceeded",
+      "Codex error: The server is overloaded",
+      "Codex SSE response headers timed out after 60000ms",
+    ])
+      expect(spentRefusalOf("openai-codex", other), other).toBeUndefined();
+  });
 });
 
 // INF-560: an old Kimi Code account's row says sign in again once its
@@ -454,34 +476,5 @@ describe("isLapsedRefresh", () => {
       isLapsedRefresh("auth", "Credential store modify failed for kimi-coding: status 401"),
     ).toBe(false);
     expect(isLapsedRefresh(undefined, "fetch failed")).toBe(false);
-  });
-});
-
-// Upstream issue 448: Pi hands a Codex usage limit over as bare words.
-describe("isSpentAllowanceRefusal", () => {
-  it("reads a Codex usage limit in the words Pi's Codex client throws", () => {
-    expect(
-      isSpentAllowanceRefusal("openai-codex", "Codex error: The usage limit has been reached"),
-    ).toBe(true);
-  });
-
-  it("keeps xAI's 402 and leaves other Codex failures, throttles and providers ordinary", () => {
-    // Pi writes this friendly line for rate limits and any 429 as well.
-    expect(
-      isSpentAllowanceRefusal(
-        "openai-codex",
-        "You have hit your ChatGPT usage limit (plus plan). Try again in ~12 min.",
-      ),
-    ).toBe(false);
-    expect(isSpentAllowanceRefusal("openai-codex", "Codex error: rate_limit_exceeded")).toBe(false);
-    expect(isSpentAllowanceRefusal("xai", "402: payment required")).toBe(true);
-    expect(isSpentAllowanceRefusal("openai-codex", "Codex error: The server is overloaded")).toBe(
-      false,
-    );
-    expect(isSpentAllowanceRefusal("openai-codex", "Codex SSE response headers timed out")).toBe(
-      false,
-    );
-    expect(isSpentAllowanceRefusal("openrouter", "The usage limit has been reached")).toBe(false);
-    expect(isSpentAllowanceRefusal(undefined, "The usage limit has been reached")).toBe(false);
   });
 });

@@ -205,3 +205,4 @@ The rules that must hold in every order of events are bounded checks:
 `tests/worker-environments/` drives the real container driver over a runtime kept in memory,
 and `src/core/environments/driverHost.bounded.test.ts` the real host over a careless driver.
 `tests/helpers/everyOrder.ts` lets one waiting step through at a time and tries every choice.
+The driver's checks let the actors run between choices only until their promise jobs are done (`settle: "microtasks"`), since the memory runtime answers through promises alone.

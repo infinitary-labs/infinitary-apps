@@ -174,10 +174,12 @@ test("the phone's Settings pages use its time zone for reset times", async () =>
         `PhoneSettingsWords.page(${JSON.stringify(name)}, ${JSON.stringify(input)})`,
         phoneContext,
       );
-      if (typeof result !== "string") throw new Error("Phone settings page did not return JSON text");
+      if (typeof result !== "string")
+        throw new Error("Phone settings page did not return JSON text");
       return result;
     };
-    const phonePage = <Page>(name: string, input: unknown) => page<Page>(name, input, buildPhonePage);
+    const phonePage = <Page>(name: string, input: unknown) =>
+      page<Page>(name, input, buildPhonePage);
 
     const pages = await home.asPhone(async (ask) => {
       const read = async <Value = unknown>(channel: string, args: unknown[] = []) => {

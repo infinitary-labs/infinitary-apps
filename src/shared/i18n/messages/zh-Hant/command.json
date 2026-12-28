@@ -52,6 +52,8 @@
   "commandCardsFindWords": "搜尋, 尋找, 文字, 文本, 相符, 醒目標示",
   "commandCardsGoTo": "前往卡片",
   "commandCardsGoToWords": "切換, 開啟, 跳轉, 清單",
+  "commandCardsGotItAll": "按下所有筆記的「知道了」",
+  "commandCardsGotItAllWords": "卡片, 清空, 全部, 所有, 筆記, 關閉, 知道了",
   "commandCardsLinkInput": "查看來自連結的內容",
   "commandCardsLinkInputWords": "投票, 筆記, 查看者, 留言, 連結, 網頁",
   "commandCardsMaximize": "放大或還原卡片",

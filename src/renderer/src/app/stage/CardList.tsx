@@ -1,5 +1,5 @@
 import { CARD_LEAVE, wordedNoteDone } from "@shared/cardLeave";
-import { type Card, cardPresentation, firstmateOwnCard } from "@shared/cards";
+import { type Card, type CardPressInput, cardPresentation, firstmateOwnCard } from "@shared/cards";
 import { formatDate, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
@@ -8,12 +8,14 @@ import { HEAD_PROJECTS_SHOWN } from "../../cards/TaskKey";
 import { taskKeyIndex } from "../../cards/taskLinks";
 import { CARD_MAX_HEIGHT, cardKindChip } from "../../design/cards/ResponseCard";
 import { Badge, type BadgeTone } from "../../design/core/Badge";
+import { Button } from "../../design/core/Button";
 import { IconButton } from "../../design/core/IconButton";
 import { useRestLabel } from "../../design/core/restLabel";
 import { StatusDot } from "../../design/core/StatusDot";
 import { TaskPriorityMark } from "../../design/core/TaskPriorityMark";
 import { TaskKeyText } from "../../design/panel/TaskKey";
 import type { CommandKeys } from "../keyHints";
+import { pressInputOf } from "../pressInput";
 import { isHeldEntry, pagedIndex, panelCardTitle, type StackEntry } from "../stack";
 import "./cardList.css";
 
@@ -45,6 +47,9 @@ export type CardListProps = {
   onOpen: (index: number) => void;
   onPutAside: (entry: StackEntry) => void;
   onPutAllAside: () => void;
+  /** How many notes Got it on every note would press now (`notesToGotIt`). */
+  gotItCount: number;
+  onGotItAll: (input?: CardPressInput) => void;
   onDone: (card: Card) => void;
   onBringBack: (card: Card) => void;
 };
@@ -157,6 +162,8 @@ export function CardList({
   onOpen,
   onPutAside,
   onPutAllAside,
+  gotItCount,
+  onGotItAll,
   onDone,
   onBringBack,
 }: CardListProps) {
@@ -255,7 +262,12 @@ export function CardList({
         }}
       >
         <div style={SPAN_ALL}>
-          <CardListHead minimizeAllKeys={minimizeAllKeys} onPutAllAside={onPutAllAside} />
+          <CardListHead
+            minimizeAllKeys={minimizeAllKeys}
+            onPutAllAside={onPutAllAside}
+            gotItCount={gotItCount}
+            onGotItAll={onGotItAll}
+          />
         </div>
         <div
           ref={listRef}
@@ -499,10 +511,9 @@ const ellipsis: React.CSSProperties = {
 export function CardListHead({
   minimizeAllKeys,
   onPutAllAside,
-}: {
-  minimizeAllKeys?: CommandKeys;
-  onPutAllAside: () => void;
-}) {
+  gotItCount,
+  onGotItAll,
+}: Pick<CardListProps, "minimizeAllKeys" | "onPutAllAside" | "gotItCount" | "onGotItAll">) {
   return (
     <div
       data-card-list-head=""
@@ -525,11 +536,23 @@ export function CardListHead({
           fontSize: "var(--text-md)",
           fontWeight: 500,
           color: "var(--fg-1)",
+          flex: 1,
           letterSpacing: "var(--tracking-display)",
         }}
       >
         {m.uiCardListTitle()}
       </span>
+      {gotItCount > 0 && (
+        <Button
+          variant="ghost"
+          size="sm"
+          data-card-list-got-it-all=""
+          note={m.uiCardGotItAllRest()}
+          onClick={(event) => onGotItAll(pressInputOf(event.nativeEvent, event.currentTarget))}
+        >
+          {m.uiCardGotItAll({ count: gotItCount })}
+        </Button>
+      )}
       <IconButton
         data-card-list-put-all-aside=""
         label={m.uiCardPutEveryCardAside()}

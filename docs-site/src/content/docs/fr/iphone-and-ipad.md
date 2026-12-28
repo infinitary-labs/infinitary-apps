@@ -66,6 +66,7 @@ La barre du haut comporte **Accueil**, **Tâches** et **Activité**.
 - **Tâches** liste vos tâches dans les mêmes groupes que votre ordinateur, comme **En attente de vous**, **En cours** et **En attente**.
   Touchez une tâche pour ouvrir sa carte ou sa fiche, où vous pouvez la démarrer ou la poursuivre.
   En haut, **Vos demandes** liste chacun de vos messages qui a lancé du travail, le plus récent d’abord, avec ses tâches en dessous ; touchez une tâche pour ouvrir sa fiche, ou la ligne des tâches terminées pour les voir.
+  À côté de **En attente de vous**, **Compris pour 12 notes** ferme d’un coup toutes les notes qui n’attendent qu’un **Compris** ; les décisions, les réponses enregistrées et les notes avec du texte non envoyé restent.
 - **Activité** montre ce qui s’est passé, le plus récent en bas.
 
 Quand vos panneaux sont activés, un quatrième onglet, **Panneaux**, les affiche les uns sous les autres.

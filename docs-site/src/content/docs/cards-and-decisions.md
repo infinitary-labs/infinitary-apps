@@ -47,6 +47,8 @@ Press a row, or move to it with ↑ and ↓ and press Enter, to open its card.
 Once you answer or put the card aside, the list comes back with the next card selected; Esc or **List** in the switch returns without answering.
 Under the pointer, a row offers **Put aside**, and a note also offers its own check, so you can handle it without opening it.
 The minus at the top right of the list's title bar puts every card aside at once, as ⌥⇧⌘M (Ctrl+Alt+Shift+M on Linux and Windows) does, to clear the middle of the window.
+**Got it on 12 notes**, beside it, closes every note that needs only a **Got it**, the ones you put aside included; decisions, saved answers and notes with words you have not sent stay.
+**Got it on every note** in command search does the same.
 Cards you put aside are folded at the foot of the list.
 Press **Stack** to go back to one card at a time; the app remembers your choice.
 

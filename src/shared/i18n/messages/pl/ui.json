@@ -17,6 +17,14 @@
   "uiCardFindNext": "Następne wystąpienie",
   "uiCardFindNone": "Brak wystąpień",
   "uiCardFindPrevious": "Poprzednie wystąpienie",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "Rozumiem: {count} notatka",
+    "few": "Rozumiem: {count} notatki",
+    "many": "Rozumiem: {count} notatek",
+    "other": "Rozumiem: {count} notatki"
+  },
+  "uiCardGotItAllRest": "Zamyka te notatki, także odłożone na bok. Decyzje, zapisane odpowiedzi i notatki z niewysłanym tekstem zostają.",
   "uiCardKindAttention": "Wymaga uwagi",
   "uiCardKindDecision": "Decyzja",
   "uiCardKindEnded": "Zakończona",

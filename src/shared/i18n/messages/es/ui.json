@@ -17,6 +17,13 @@
   "uiCardFindNext": "Siguiente coincidencia",
   "uiCardFindNone": "Sin coincidencias",
   "uiCardFindPrevious": "Coincidencia anterior",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "Entendido en {count} nota",
+    "many": "Entendido en {count} de notas",
+    "other": "Entendido en {count} notas"
+  },
+  "uiCardGotItAllRest": "Cierra estas notas, incluidas las apartadas. Se quedan las decisiones, las respuestas guardadas y las notas con texto sin enviar.",
   "uiCardKindAttention": "Atención",
   "uiCardKindDecision": "Decisión",
   "uiCardKindEnded": "Terminada",

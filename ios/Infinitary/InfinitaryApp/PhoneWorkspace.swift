@@ -590,7 +590,7 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
             tab(.home) { home }
             // INF-944 item 6: Activity is the last tab.
             // INF-2764: the Tasks list kept while another tab shows reads nothing until it shows again.
-            if let tasks { tab(.tasks) { noticed(tasks.background(PhoneTheme.background)).environment(\.phoneTasksShown, shown == .tasks)
+            if let tasks { tab(.tasks) { noticed(tasks.background(PhoneTheme.background), over: false).environment(\.phoneTasksShown, shown == .tasks)
                 // INF-1208's direction C: with records in the panel's place, the sidebar's list opens them.
                 .environment(\.phoneTasksTakesPoints, !recordInPlace) } }
             tab(.activity) { noticed(activity.background(PhoneTheme.background).accessibilityIdentifier("activity-list")) }
@@ -972,8 +972,9 @@ struct PhoneWorkspace<Tasks: View, Composer: View>: View {
     /// An iPhone on its side gives the card that height, so it shows no pill: a new card's waits until it is upright, and a
     /// change taken back says why on its place's own line instead (`ReadOnlySession.takenBack`), until the pill shows it upright.
     /// INF-1524, the captain's pick: on Home a new card is counted beside the pager instead, so only a reply's pill shows there.
-    private func noticed(_ content: some View, home: Bool = false) -> some View {
-        content.modifier(PhoneNoticed(session: session, messageContext: messageContext, home: home) { selection = .home })
+    /// Issue #3258: over Tasks, whose first group ends in a button, the list starts below the pill (`over` false).
+    private func noticed(_ content: some View, home: Bool = false, over: Bool = true) -> some View {
+        content.modifier(PhoneNoticed(session: session, messageContext: messageContext, home: home, over: over) { selection = .home })
     }
 
     private var activity: some View {
@@ -1029,30 +1030,34 @@ private struct PhoneNoticed: ViewModifier {
     let session: ReadOnlySession
     let messageContext: PhoneMessageContext
     let home: Bool
+    let over: Bool
     let goHome: () -> Void
     @Environment(\.verticalSizeClass) private var verticalSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    func body(content: Content) -> some View {
-        content.overlay(alignment: .top) {
-            ZStack {
-                // INF-2553: a change shown at the tap that the computer refused or could not confirm says why here,
-                // in front of any other notice, since it is about what the captain just did.
-                if let change = session.changeNotice, !phoneOnItsSide(verticalSize) {
-                    PhoneChangePill(notice: change) { if session.changeNotice == change { session.changeNotice = nil } }
-                    .task(id: change.id) { session.noticeShown(change) }
-                    .padding(.top, PhoneTheme.space2).padding(.horizontal, PhoneTheme.space4)
-                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
-                } else if let notice = session.notice, !phoneOnItsSide(verticalSize), !(home && !notice.reply),
-                   !(messageContext.cardsVisible && messageContext.card == .current(notice.cardID)) {
-                    PhoneNoticePill(notice: notice, open: {
-                        goHome(); session.showCardID = notice.cardID; session.notice = nil
-                    }, dismiss: { session.notice = nil })
-                    .padding(.top, PhoneTheme.space2).padding(.horizontal, PhoneTheme.space4)
-                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
-                }
-            }.animation(.snappy, value: session.notice).animation(.snappy, value: session.changeNotice)
-        }
+    @ViewBuilder func body(content: Content) -> some View {
+        if over { content.overlay(alignment: .top) { pill } }
+        else { content.safeAreaInset(edge: .top, spacing: 0) { pill } }
+    }
+
+    private var pill: some View {
+        ZStack {
+            // INF-2553: a change shown at the tap that the computer refused or could not confirm says why here,
+            // in front of any other notice, since it is about what the captain just did.
+            if let change = session.changeNotice, !phoneOnItsSide(verticalSize) {
+                PhoneChangePill(notice: change) { if session.changeNotice == change { session.changeNotice = nil } }
+                .task(id: change.id) { session.noticeShown(change) }
+                .padding(.top, PhoneTheme.space2).padding(.horizontal, PhoneTheme.space4)
+                .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+            } else if let notice = session.notice, !phoneOnItsSide(verticalSize), !(home && !notice.reply),
+               !(messageContext.cardsVisible && messageContext.card == .current(notice.cardID)) {
+                PhoneNoticePill(notice: notice, open: {
+                    goHome(); session.showCardID = notice.cardID; session.notice = nil
+                }, dismiss: { session.notice = nil })
+                .padding(.top, PhoneTheme.space2).padding(.horizontal, PhoneTheme.space4)
+                .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+            }
+        }.animation(.snappy, value: session.notice).animation(.snappy, value: session.changeNotice)
     }
 }
 

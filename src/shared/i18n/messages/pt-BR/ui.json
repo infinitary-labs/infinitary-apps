@@ -17,6 +17,13 @@
   "uiCardFindNext": "Próximo resultado",
   "uiCardFindNone": "Nenhum resultado",
   "uiCardFindPrevious": "Resultado anterior",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "Entendi em {count} nota",
+    "many": "Entendi em {count} de notas",
+    "other": "Entendi em {count} notas"
+  },
+  "uiCardGotItAllRest": "Fecha estas notas, inclusive as deixadas de lado. Decisões, respostas salvas e notas com texto não enviado ficam.",
   "uiCardKindAttention": "Atenção",
   "uiCardKindDecision": "Decisão",
   "uiCardKindEnded": "Encerrado",

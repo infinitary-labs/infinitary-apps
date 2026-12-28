@@ -130,7 +130,7 @@ function draftParts(parts: Parts): DraftParts {
 }
 
 /** An answer worth a draft where the draft holds none for its question: the captain's own. */
-const ownAnswer = (answer: FrameAnswer) =>
+export const ownAnswer = (answer: FrameAnswer) =>
   !answer.skipped && (answer.changed || answer.written !== undefined);
 
 /** The parts a card's page set itself, never the captain's own change. */

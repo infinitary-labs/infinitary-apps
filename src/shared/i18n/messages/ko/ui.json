@@ -17,6 +17,11 @@
   "uiCardFindNext": "다음 일치 항목",
   "uiCardFindNone": "일치 항목 없음",
   "uiCardFindPrevious": "이전 일치 항목",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "other": "알림 {count}개 확인"
+  },
+  "uiCardGotItAllRest": "치워 둔 알림까지 모두 닫아요. 결정, 저장된 답변, 보내지 않은 글이 있는 알림은 남아요.",
   "uiCardKindAttention": "주의",
   "uiCardKindDecision": "결정",
   "uiCardKindEnded": "끝남",

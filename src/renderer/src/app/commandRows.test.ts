@@ -186,6 +186,13 @@ describe("command search's list", () => {
         keys: undefined,
         refusal: null,
       },
+      // Issue #3258: searching for cards finds the way to close every note at once.
+      {
+        id: "cards.got-it-all",
+        label: "Got it on every note",
+        keys: undefined,
+        refusal: null,
+      },
       {
         id: "cards.decline",
         label: "End the card with none of its choices",
@@ -294,6 +301,7 @@ describe("command search's list", () => {
       ["cards.minimize", "⇧⌘M"],
       ["cards.minimize-all", "⌥⇧⌘M"],
       ["cards.done", undefined],
+      ["cards.got-it-all", undefined],
       ["cards.decline", undefined],
       ["cards.maximize", undefined],
       ["cards.share", "⇧⌘S"],

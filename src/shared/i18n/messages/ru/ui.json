@@ -17,6 +17,14 @@
   "uiCardFindNext": "Следующее совпадение",
   "uiCardFindNone": "Нет совпадений",
   "uiCardFindPrevious": "Предыдущее совпадение",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "Понятно: {count} заметка",
+    "few": "Понятно: {count} заметки",
+    "many": "Понятно: {count} заметок",
+    "other": "Понятно: {count} заметки"
+  },
+  "uiCardGotItAllRest": "Закрывает эти заметки, включая убранные в сторону. Решения, сохранённые ответы и заметки с неотправленным текстом останутся.",
   "uiCardKindAttention": "Внимание",
   "uiCardKindDecision": "Решение",
   "uiCardKindEnded": "Завершена",

@@ -26,6 +26,7 @@
   "refuseNoCardThreadIsReadAboveIts": "Không có chuỗi trao đổi nào của thẻ đang được xem phía trên tin nhắn mới nhất",
   "refuseNoCardsAreOpen": "Không có thẻ nào đang mở",
   "refuseNoMessageToRevert": "Không có tin nhắn nào để hoàn tác: tin nhắn đã quá một phút hoặc đã được hoàn tác rồi",
+  "refuseNoNoteIsWaiting": "Không có ghi chú nào chỉ chờ Đã hiểu",
   "refuseNoOtherCardIsNew": "Không có thẻ mới nào khác",
   "refuseNoPageToPointAt": "Không có trang nào đang hiển thị để chỉ vào",
   "refuseNoPictureIsOpen": "Hãy mở một ảnh hoặc tệp trong thẻ trước",

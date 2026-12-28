@@ -487,7 +487,9 @@ When asked, the first mate changes `card-view` on the computer the captain uses 
 In one view after the initial read, a changed view in the core's look takes the same `switchCardView` step as the switch, closing the conversation and revealing the list over a focused card when there are enough entries, without saving again.
 Side by side, the change keeps the choice for a narrower window and leaves the columns in place, except that asking for the list in two columns replaces the conversation when the list fits.
 An unchanged view leaves an open card alone, and the card overlay always keeps the stack.
-The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Open cards" and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder),
+The list (`stage/CardList.tsx`) draws a fixed 48 px head ("Open cards",
+Got it on N notes while a note waits for one,
+and a top-right Put every card aside minus that runs `putEveryCardAside` with `cards.minimize-all`'s key hint and reminder),
 then `listLines`: the entries `stackOf` returns, in its order (scrolling under the head), then the cards put aside (`cardsPutAside`) folded at its foot, newest first,
 scrolling past four rows when open.
 On a surface too short for all of them,
@@ -516,6 +518,17 @@ The resting list is never maximized and folds no rail, and a card opened from it
 Opening a row and Esc back to the list are Depth: the list and the presentation shell trade `--scale-stack` and opacity over `--dur-page`, the shell held at its own width and centre so the card comes forward where it was; nothing waits for a move.
 The switch and its keys slide instead ("The center views").
 When the list returns because its open entry left, the shell already holds the next entry, so it leaves at once instead of fading a card nobody opened over the list.
+
+### Got it on every note
+
+The list's head and the `cards.got-it-all` command press Got it on every waiting note that needs nothing else, in one press (issue #3258).
+`notesToGotIt` (`stackActions.ts`) reads the notes at the press: those on the stack and those put aside, within the project focus, so the count in the button's words is what the press takes.
+`gotItAll.ts` holds the rule for one note.
+It is live, its only button is Got it, and its author owes no answer; a decision, a held view, an ended card and a saved answer another card keeps open all stay.
+So does a note this window holds something unsent for: a typed reply, a comment, a paste, a file or a picture, an answer picked in its body, a reply on its way or a press on its way.
+Each note goes through `pressNote`, the press its own Got it makes, so the computer records each one alone and a refusal brings only that note back.
+The press asks nothing first: it closes no task, sends no words and approves nothing, and each note stays in the conversation.
+`gotItAll.test.ts` runs the rule over every combination of these facts.
 
 ## Long lists
 

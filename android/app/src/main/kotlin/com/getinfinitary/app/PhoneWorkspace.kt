@@ -208,7 +208,7 @@ fun PhoneWorkspace(
     val keeper = remember(session) { CardBodyKeeper() }
     DisposableEffect(keeper) { onDispose { keeper.close() } }
     val typing = remember { CardTyping() }
-    val fieldPhotos = remember(session) { CardFieldPhotos() }
+    val fieldPhotos = remember(session) { CardFieldPhotos(session.drafts) }
     LaunchedEffect(session) { session.cards.collect { cards -> fieldPhotos.keepOnly(cards.filterNot { it.isPast }.mapTo(mutableSetOf()) { it.id }) } }
     val largest by produceState(PhoneGpu.PROMISED_TEXTURE) { value = withContext(Dispatchers.Default) { PhoneGpu.largestTexture } }
     DisposableEffect(scene) { onDispose { scene.release() } }
@@ -645,6 +645,17 @@ fun PhoneWorkspace(
 
         // On a wide window a record takes the whole sidebar's place, whichever list opened it.
         fun recordOver(which: PhoneTab) = record != null && (wide || which == PhoneTab.Tasks || which == PhoneTab.Activity)
+        val newCard = arrival
+        val noticeHere = notice == null && newCard != null &&
+            if (shown == PhoneTab.Home) newCard.reply && homeCard != newCard.cardId else !recordOver(shown)
+        var noticeHeight by remember { mutableStateOf(44.dp) }
+        // How far down the page the notice over it reaches. The change notice sits right under the bar, over the reach line
+        // and the focus row; a card's sits under them.
+        val underNotice = when {
+            notice != null -> (PhoneTheme.space2 + noticeHeight - underBar).coerceAtLeast(0.dp)
+            noticeHere -> PhoneTheme.space2 + noticeHeight
+            else -> 0.dp
+        }
 
         @Composable
         fun side(which: PhoneTab, modifier: Modifier) {
@@ -653,7 +664,9 @@ fun PhoneWorkspace(
                 RecordPane(session, open, focus, onClose = { record = null }, shows = { recordTask = it }, modifier)
             } else when (which) {
                 PhoneTab.Tasks -> panes.SaveableStateProvider(PhoneTab.Tasks.name) {
-                    TasksPane(session, focus, findAsked, { findAsked = false }, ::openTask, modifier)
+                    // Issue #3258: its first group ends in a button, so the list starts below a notice instead of under it.
+                    val below = if (shown == PhoneTab.Tasks) underNotice else 0.dp
+                    TasksPane(session, focus, findAsked, { findAsked = false }, ::openTask, modifier.padding(top = below))
                 }
                 PhoneTab.Activity -> ActivityPane(session, focus, frosted, ::openTask, modifier, homeCleared)
                 PhoneTab.Panels -> PanelsColumn(panels, modifier, readingRoom = TOP_BAR * barFolded + if (barStepsAside) underBar else 0.dp)
@@ -812,6 +825,7 @@ fun PhoneWorkspace(
             Box(
                 Modifier.safeDrawingPadding().padding(top = TOP_BAR + PhoneTheme.space2).align(Alignment.TopCenter)
                     .widthIn(max = 520.dp).padding(horizontal = PhoneTheme.space4)
+                    .onSizeChanged { noticeHeight = with(density) { it.height.toDp() } }
                     .floating(haze, RoundedCornerShape(22.dp), palette, frosted, over("notice", 22.dp)).padding(horizontal = PhoneTheme.space4, vertical = PhoneTheme.space3)
                     .testTag("change-notice"),
             ) {
@@ -825,7 +839,6 @@ fun PhoneWorkspace(
         // record sheet covers its pill, and stays until its card is read or swiped.
         // A reply's pill also shows on Home, unless the stage already shows its card, and on a wide window over the Home
         // column beside the sidebar, as on the iPad; it leaves on its own after five seconds unless TalkBack is reading.
-        val newCard = arrival
         val context = LocalContext.current
         LaunchedEffect(newCard) {
             val reply = newCard?.takeIf { it.reply } ?: return@LaunchedEffect
@@ -833,14 +846,14 @@ fun PhoneWorkspace(
             delay(5_000)
             session.dismissNotice(reply)
         }
-        val noticeHere = if (shown == PhoneTab.Home) newCard?.reply == true && homeCard != newCard.cardId else !recordOver(shown)
-        if (notice == null && newCard != null && noticeHere) {
+        if (newCard != null && noticeHere) {
             NewCardNotice(
                 newCard, haze, frosted,
                 open = { focus.letThrough(newCard.cardId); session.show(newCard.cardId); session.dismissNotice(newCard) },
                 dismiss = { session.dismissNotice(newCard) },
                 modifier = Modifier.safeDrawingPadding().padding(top = TOP_BAR + underBar + PhoneTheme.space2, start = ((pages as? PhonePages.Pages.Beside)?.stage?.takeIf { !folded && !maximized } ?: 0f).dp)
-                    .fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally),
+                    .fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally)
+                    .onSizeChanged { noticeHeight = with(density) { it.height.toDp() } },
             )
         }
         overScene?.let { id ->

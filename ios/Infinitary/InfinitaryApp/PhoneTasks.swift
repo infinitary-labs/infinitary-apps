@@ -104,12 +104,15 @@ struct PhoneTasks: View {
 
     /// One stable lazy item per header, task or card, including when a task moves between groups.
     private enum ListItem: Identifiable {
+        /// Got it on every note, on a row of its own while no card or task waits under Waiting on you.
+        case gotItAll
         case header(PhoneTaskList.Part)
         case task(PhoneTaskList.Row, PhoneTaskList.Part)
         case aside(PhoneCard, last: Bool)
 
         var id: String {
             switch self {
+            case .gotItAll: "got-it-all"
             case .header(let part): "group-\(part.id)"
             case .task(let row, _): "task-\(row.id)"
             case .aside(let card, _): "aside-\(card.id)"
@@ -117,8 +120,9 @@ struct PhoneTasks: View {
         }
     }
 
-    private func listItems(_ list: PhoneTaskList) -> [ListItem] {
+    private func listItems(_ list: PhoneTaskList, gotIt: Int) -> [ListItem] {
         var items: [ListItem] = []
+        if gotIt > 0, !list.parts.contains(where: { $0.section == .group(.waiting) }) { items.append(.gotItAll) }
         for part in list.parts {
             items.append(.header(part))
             if !part.section.folds || searching || expanded.contains(part.section) {
@@ -132,6 +136,8 @@ struct PhoneTasks: View {
     var body: some View {
         let reading = reading()
         let list = reading.list
+        // The count is every note's, so a search, which narrows the rows, hides the button rather than disagree with it.
+        let gotIt = shown && !searching ? session.notesToGotIt.count : 0
         return ScrollView {
             VStack(alignment: .leading, spacing: PhoneTheme.space3) {
                 if searchShown {
@@ -149,10 +155,13 @@ struct PhoneTasks: View {
                             Text(query.isEmpty && list.tag == nil ? PhoneMessages.phoneTasksEmpty() : PhoneMessages.phoneTasksNoMatch()).foregroundStyle(PhoneTheme.secondary)
                         }
                         // INF-2928 piece 1: only the groups with rows show, as on the Mac, and a search opens every one.
-                        ForEach(listItems(list)) { item in
+                        ForEach(listItems(list, gotIt: gotIt)) { item in
                             switch item {
+                            case .gotItAll:
+                                gotItAll(gotIt).frame(maxWidth: .infinity, alignment: .trailing)
                             case .header(let part):
-                                groupHeader(part, open: !part.section.folds || searching || expanded.contains(part.section))
+                                groupHeader(part, open: !part.section.folds || searching || expanded.contains(part.section),
+                                            gotIt: part.section == .group(.waiting) ? gotIt : 0)
                                     .padding(.top, part.id == list.parts.first?.id ? 0 : PhoneTheme.space2)
                             case .task(let row, let part):
                                 // A rest sub-line rides in the item of the row that starts its run, so the item list needs no case for it.
@@ -351,7 +360,7 @@ struct PhoneTasks: View {
 
     // The Mac's micro label: uppercase, tracked, tertiary. Only a folding group is a button, and only it shows its count,
     // with Backlog's new filings and failed starts after it (the Mac's `Group`).
-    @ViewBuilder private func groupHeader(_ part: PhoneTaskList.Part, open: Bool) -> some View {
+    @ViewBuilder private func groupHeader(_ part: PhoneTaskList.Part, open: Bool, gotIt: Int) -> some View {
         let title = Text(part.section.title).font(Self.label).textCase(.uppercase).tracking(PhoneFont.labelTracking)
         if part.section.folds {
             Button {
@@ -370,9 +379,25 @@ struct PhoneTasks: View {
                 .accessibilityLabel("\(part.section.title), \(part.count)")
                 .accessibilityValue(open ? PhoneMessages.phoneTasksGroupExpanded() : PhoneMessages.phoneTasksGroupCollapsed())
         } else {
-            title.foregroundStyle(PhoneTheme.muted).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group-\(part.id)")
+            HStack(spacing: PhoneTheme.space3) {
+                title.foregroundStyle(PhoneTheme.muted).frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader).accessibilityIdentifier("group-\(part.id)")
+                if gotIt > 0 { gotItAll(gotIt) }
+            }
         }
+    }
+
+    /// Issue #3258: Got it on every note that needs nothing else, with how many (`ReadOnlySession.notesToGotIt`), as the
+    /// Mac's list head offers it. Each note closes as its own Got it would.
+    private func gotItAll(_ count: Int) -> some View {
+        Button {
+            for card in session.notesToGotIt { CharacterCues.pressed(card.id) }
+            Task { await session.pressEveryGotIt() }
+        } label: {
+            Text(PhoneMessages.uiCardGotItAll(count: count)).font(PhoneFont.callout).multilineTextAlignment(.trailing)
+                .frame(minHeight: 44).contentShape(Rectangle())
+        }.buttonStyle(.plain).foregroundStyle(PhoneTheme.text)
+            .accessibilityHint(PhoneMessages.uiCardGotItAllRest()).accessibilityIdentifier("got-it-all")
     }
 
     /// The Mac's rest sub-line under Working (`RestSubline`): small, tracked and tertiary, above the trees that rest that way.

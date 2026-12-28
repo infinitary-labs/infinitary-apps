@@ -17,6 +17,12 @@
   "uiCardFindNext": "Next match",
   "uiCardFindNone": "No matches",
   "uiCardFindPrevious": "Previous match",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "Got it on {count} note",
+    "other": "Got it on {count} notes"
+  },
+  "uiCardGotItAllRest": "Closes these notes, put-aside ones included. Decisions, saved answers and notes with unsent words stay.",
   "uiCardKindAttention": "Attention",
   "uiCardKindDecision": "Decision",
   "uiCardKindEnded": "Ended",

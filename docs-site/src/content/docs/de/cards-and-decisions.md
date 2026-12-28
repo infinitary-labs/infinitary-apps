@@ -47,6 +47,8 @@ Drücke eine Zeile oder geh mit ↑ und ↓ zu ihr und drücke Enter, um ihre Ka
 Sobald du die Karte beantwortest oder beiseitelegst, kommt die Liste zurück, mit der nächsten Karte ausgewählt; Esc oder **Liste** im Umschalter kehrt zurück, ohne zu antworten.
 Unter dem Mauszeiger bietet eine Zeile **Beiseitelegen** an, und eine Notiz zusätzlich ihr eigenes Häkchen, sodass du sie erledigen kannst, ohne sie zu öffnen.
 Das Minus oben rechts in der Titelleiste der Liste legt alle Karten auf einmal beiseite, wie ⌥⇧⌘M (Ctrl+Alt+Shift+M unter Linux und Windows), und macht die Fenstermitte frei.
+**12 Notizen verstanden** daneben schließt jede Notiz, die nur ein **Verstanden** braucht, auch die beiseitegelegten; Entscheidungen, gespeicherte Antworten und Notizen mit ungesendetem Text bleiben.
+**„Verstanden“ bei allen Notizen drücken** in der Befehlssuche macht dasselbe.
 Karten, die du beiseitegelegt hast, liegen zusammengeklappt am Ende der Liste.
 Drücke **Stapel**, um wieder eine Karte nach der anderen zu sehen; die App merkt sich deine Wahl.
 

@@ -1158,6 +1158,7 @@ describe("INF-3379's recorded phone requests", () => {
       "project-filter",
       "project-filter-cards",
       "tasks-rest",
+      "tasks-got-it",
       "scene-drift",
       "body-field",
       "card-questions",

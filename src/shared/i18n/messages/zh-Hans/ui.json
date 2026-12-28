@@ -17,6 +17,11 @@
   "uiCardFindNext": "下一个匹配",
   "uiCardFindNone": "无匹配",
   "uiCardFindPrevious": "上一个匹配",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "other": "知道了 {count} 张便笺"
+  },
+  "uiCardGotItAllRest": "关闭这些便笺，包括放到一边的。决定、已保存的回答和有未发送文字的便笺会留下。",
   "uiCardKindAttention": "注意",
   "uiCardKindDecision": "决定",
   "uiCardKindEnded": "已结束",

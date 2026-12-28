@@ -17,6 +17,16 @@
   "uiCardFindNext": "التطابق التالي",
   "uiCardFindNone": "لا توجد تطابقات",
   "uiCardFindPrevious": "التطابق السابق",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "zero": "فهمت {count} ملاحظة",
+    "one": "فهمت ملاحظة واحدة",
+    "two": "فهمت ملاحظتين",
+    "few": "فهمت {count} ملاحظات",
+    "many": "فهمت {count} ملاحظة",
+    "other": "فهمت {count} ملاحظة"
+  },
+  "uiCardGotItAllRest": "يغلق هذه الملاحظات، ومنها الموضوعة جانبًا. تبقى القرارات والإجابات المحفوظة والملاحظات التي فيها كلمات غير مرسلة.",
   "uiCardKindAttention": "تنبيه",
   "uiCardKindDecision": "قرار",
   "uiCardKindEnded": "انتهت",

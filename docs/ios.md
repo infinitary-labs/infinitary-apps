@@ -1715,6 +1715,27 @@ a wait the Mac saved with its fact (`said`) is worded in it with when the wait b
 and any other keeps the Mac’s line.
 The row words come from `src/panels/now/words.ts` through the generated `PhoneTaskRowWords`, and `PhoneTaskListTests` replays the desktop panel's own reading of one board, recorded by `scripts/generate-phone-scene.ts`.
 A card put aside on the Mac lists its task under Waiting on you by the Mac's `presentTask` rule, which `PhoneBoard.presenting` follows; a card with no task gets its own row titled by the card.
+While a note waits for just a Got it,
+the Waiting on you header ends with Got it on N notes (`PhoneGotItAll`,
+issue #3258),
+or the button has a row of its own above the groups when that group has no rows.
+It counts and presses every such note,
+those put aside and those whose task sits under Working included,
+by the rule in `docs/renderer.md`,
+"Got it on every note".
+Each press is its own intent,
+as a note's own Got it is,
+and a note with words,
+photos or an open comment unsent on this phone,
+or a reply on its way,
+stays.
+A card's desk keeps its open comment while another tab shows (`PhoneCardDesk.pick`),
+until it is queued or cancelled,
+another card shows,
+its body changes or its card goes.
+While a notice shows over Tasks the list starts below it,
+so it never covers the button;
+`PhoneGotItAllTests` runs the rule over every combination and the `tasks-got-it` part presses it.
 A tap follows the Mac's order (`openTask`), which `PhoneBoard.opening` holds: a row whose task has cards put aside first brings them all back on every Mac.
 Then it shows on Home the first of these: the decision the task waits on; the card of a required step put off, which the Mac's `show-card` move puts up again; the newest card the task owns or waits on that is on the stack and not ended, a note or a card replied under included.
 A row with none of these opens the task's record.

@@ -568,6 +568,20 @@ export const KEYBOARD_COMMANDS = {
     risk: "close",
     keys: [],
   },
+  // Issue #3258: Got it on every waiting note that needs nothing else, chosen by name.
+  "cards.got-it-all": {
+    get label() {
+      return m.commandCardsGotItAll();
+    },
+    get searchWords() {
+      return searchWords(m.commandCardsGotItAllWords());
+    },
+    scope: "window",
+    runs: "shell",
+    repeat: false,
+    risk: "close",
+    keys: [],
+  },
   // INF-3108: the shown decision's way to say no, the app's Decline or the
   // author's own, chosen by name; ⌘1-⌘4 also reach it by its place.
   "cards.decline": {

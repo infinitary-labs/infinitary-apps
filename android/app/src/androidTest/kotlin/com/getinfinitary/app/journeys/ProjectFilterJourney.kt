@@ -170,8 +170,8 @@ class ProjectFilterJourney : Journey() {
     }
 
     /**
-     * A card that arrived while Tasks was shown floats its notice over the top of the list, where the search button
-     * sits: a tap there opens the card on Home. A person swipes it away first, as it is dismissed by a swipe aside or up.
+     * A card that arrived while Tasks was shown has its notice above the list, which starts below it and moves up once the
+     * notice goes. A person swipes it away first, so the list keeps its place for the steps after.
      */
     private fun dismissNotice() {
         val notice = waitFor(By.res("phone-notice"), 2_000) ?: return

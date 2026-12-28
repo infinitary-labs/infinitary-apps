@@ -52,6 +52,8 @@
   "commandCardsFindWords": "szukaj, wyszukaj, słowa, tekst, wystąpienie, podświetl",
   "commandCardsGoTo": "Przejdź do karty",
   "commandCardsGoToWords": "przełącz, otwórz, skocz, lista",
+  "commandCardsGotItAll": "Naciśnij „Rozumiem” na wszystkich notatkach",
+  "commandCardsGotItAllWords": "karta, wyczyść, wszystkie, każda, notatka, zamknij, odrzuć, rozumiem",
   "commandCardsLinkInput": "Pokaż, co przyszło z linku",
   "commandCardsLinkInputWords": "głosy, notatki, osoby, komentarze, link, sieć, web",
   "commandCardsMaximize": "Zmaksymalizuj lub przywróć kartę",

@@ -1,0 +1,24 @@
+{
+  "entries": [
+    {
+      "id": "got-it-on-every-note",
+      "kind": "feature",
+      "area": "cards",
+      "title": "Clear every note that needs only a Got it in one press",
+      "body": "When notes pile up, the card list and Tasks on iPhone, iPad and Android now show one button that says how many it closes, such as Got it on 12 notes. It takes the notes you put aside too. Decisions, saved answers and notes with words you have not sent stay, no task closes, and every note stays in the conversation. On your computer, Got it on every note in command search does the same.",
+      "picture": {
+        "dark": "got-it-on-every-note-dark.webp",
+        "light": "got-it-on-every-note-light.webp",
+        "alt": "The card list titled Open cards with a decision and nine notes, four more cards put aside at its foot, and Got it on 12 notes at the top right beside the minus."
+      },
+      "docsSite": [
+        "cards-and-decisions",
+        "iphone-and-ipad"
+      ],
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

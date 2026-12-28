@@ -17,6 +17,11 @@
   "uiCardFindNext": "下一個相符項目",
   "uiCardFindNone": "沒有相符項目",
   "uiCardFindPrevious": "上一個相符項目",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "other": "知道了 {count} 則筆記"
+  },
+  "uiCardGotItAllRest": "關閉這些筆記，包括放到一旁的。決定、已儲存的回答和有未送出文字的筆記會留下。",
   "uiCardKindAttention": "注意",
   "uiCardKindDecision": "決定",
   "uiCardKindEnded": "已結束",

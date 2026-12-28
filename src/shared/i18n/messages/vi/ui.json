@@ -17,6 +17,11 @@
   "uiCardFindNext": "Kết quả tiếp theo",
   "uiCardFindNone": "Không có kết quả",
   "uiCardFindPrevious": "Kết quả trước",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "other": "Đã hiểu {count} ghi chú"
+  },
+  "uiCardGotItAllRest": "Đóng các ghi chú này, kể cả ghi chú đã đặt sang một bên. Quyết định, câu trả lời đã lưu và ghi chú có nội dung chưa gửi vẫn ở lại.",
   "uiCardKindAttention": "Cần chú ý",
   "uiCardKindDecision": "Quyết định",
   "uiCardKindEnded": "Đã kết thúc",

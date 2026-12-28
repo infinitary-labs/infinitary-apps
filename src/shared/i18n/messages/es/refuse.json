@@ -28,6 +28,7 @@
   "refuseNoCardThreadIsReadAboveIts": "Ningún hilo de tarjeta está leído por encima de su último mensaje",
   "refuseNoCardsAreOpen": "No hay tarjetas abiertas",
   "refuseNoMessageToRevert": "No hay mensaje que revertir: tiene más de un minuto o ya se revirtió",
+  "refuseNoNoteIsWaiting": "Ninguna nota espera solo un Entendido",
   "refuseNoOtherCardIsNew": "No hay otra tarjeta nueva",
   "refuseNoPageToPointAt": "No se muestra ninguna página que señalar",
   "refuseNoPictureIsOpen": "Abre primero una imagen o un archivo de una tarjeta",

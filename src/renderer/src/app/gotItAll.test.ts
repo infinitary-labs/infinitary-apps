@@ -1,0 +1,247 @@
+import { ANSWER_DONE, heldAnswerDone, noteDoneFrom, noteDoneOf } from "@shared/cardLeave";
+import type { Card } from "@shared/cards";
+import { said } from "@shared/i18n/said";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { useShellStore } from "./store";
+import { card, DECIDE, picture, resetShell } from "./storeTestKit";
+
+/**
+ * Issue #3258, "Clear many waiting note cards at once": the request and its
+ * comments ask that one press never answer a decision, never finish a saved
+ * answer, and never drop a reply on its way or words not sent yet.
+ *
+ * The rule: Got it on every note presses a card if and only if it is a live
+ * note whose one button is Got it, its author owes no answer, it is on the
+ * stage or put aside within the project focus, and nothing in this window
+ * waits unsent or on its way for it. Checked on every combination of the
+ * values below, through the store's own press.
+ */
+
+const focus = vi.hoisted(() => ({ on: null as string | null }));
+vi.mock("./projectFocus", async (importOriginal) => {
+  const { holdsBack } = await import("@shared/projectFocus");
+  const projects = new Map([["task-other", "repo-other"]]);
+  return {
+    ...(await importOriginal<typeof import("./projectFocus")>()),
+    heldProjectFocus: () => focus.on,
+    focusHoldsBack: (shown: { taskId?: string }) => holdsBack(shown, focus.on, projects),
+  };
+});
+
+type Case = { name: string; presses: boolean };
+type CardCase = Case & { is: Partial<Card> };
+type Shell = ReturnType<typeof useShellStore.getState>;
+type HeldCase = Case & { holds: (id: string) => Partial<Shell> };
+
+const GOT_IT = noteDoneOf(undefined, false);
+const { said: _words, ...WORDLESS } = GOT_IT;
+
+const BUTTONS: CardCase[] = [
+  { name: "Got it", presses: true, is: { noteDone: GOT_IT } },
+  { name: "Got it on a task's note", presses: true, is: { noteDone: noteDoneOf("INF-1", false) } },
+  { name: "Done, closing its task", presses: false, is: { noteDone: noteDoneOf("INF-1", true) } },
+  { name: "Done, its task held open", presses: false, is: { noteDone: heldAnswerDone() } },
+  {
+    name: "Done, worded with a rest",
+    presses: false,
+    is: {
+      noteDone: noteDoneFrom({ label: ANSWER_DONE, restWords: said("cardGotItRest") }, false),
+    },
+  },
+  { name: "a button an older core worded", presses: false, is: { noteDone: WORDLESS } },
+  { name: "no button", presses: false, is: {} },
+];
+const CHOICES: CardCase[] = [
+  { name: "no choices", presses: true, is: {} },
+  { name: "choices", presses: false, is: { actions: DECIDE } },
+];
+const ENDINGS: CardCase[] = [
+  { name: "live", presses: true, is: {} },
+  {
+    name: "ended",
+    presses: false,
+    is: { ended: { by: "crewmate", at: 1, line: "Its author closed it" } },
+  },
+];
+const ANSWERS: CardCase[] = [
+  { name: "no answer owed", presses: true, is: {} },
+  { name: "an answer owed", presses: false, is: { awaiting: "answer" } },
+  { name: "replied to and still shown", presses: false, is: { awaiting: "answer", sentBackAt: 1 } },
+  { name: "closing out", presses: false, is: { awaiting: "close-out", sentBackAt: 1 } },
+];
+const PLACES: CardCase[] = [
+  { name: "on the stage", presses: true, is: {} },
+  { name: "put aside", presses: true, is: { minimized: true } },
+  { name: "in another project", presses: false, is: { taskId: "task-other" } },
+  {
+    name: "put aside in another project",
+    presses: false,
+    is: { taskId: "task-other", minimized: true },
+  },
+];
+const reading = (picked: number, changed: boolean) => ({
+  answered: 1,
+  of: 1,
+  changed: picked,
+  picked,
+  answers: [{ name: "when", question: "When", values: ["today"], changed }],
+});
+const HELD: HeldCase[] = [
+  { name: "nothing", presses: true, holds: () => ({}) },
+  { name: "only spaces", presses: true, holds: (id) => ({ replyDrafts: { [id]: "  \n" } }) },
+  {
+    name: "a prefilled answer left as written",
+    presses: true,
+    holds: (id) => ({ cardAnswers: { [id]: reading(0, false) } }) as Partial<Shell>,
+  },
+  { name: "words", presses: false, holds: (id) => ({ replyDrafts: { [id]: "Which one?" } }) },
+  {
+    name: "a queued note",
+    presses: false,
+    holds: (id) => ({ replyNotes: { [id]: [{ id: "n" }] } }) as unknown as Partial<Shell>,
+  },
+  {
+    name: "pasted text",
+    presses: false,
+    holds: (id) => ({ replyPastes: { [id]: [{ id: "p", text: "log" }] } }) as Partial<Shell>,
+  },
+  {
+    name: "a file",
+    presses: false,
+    holds: (id) => ({ replyFiles: { [id]: [{ id: "f" }] } }) as unknown as Partial<Shell>,
+  },
+  { name: "a picture", presses: false, holds: (id) => ({ replyImages: { [id]: [picture("i")] } }) },
+  {
+    name: "a comment being written",
+    presses: false,
+    holds: (id) => ({ annotationPick: { cardId: id } }) as Partial<Shell>,
+  },
+  {
+    name: "a pick",
+    presses: false,
+    holds: (id) => ({ cardAnswers: { [id]: reading(1, true) } }) as Partial<Shell>,
+  },
+  {
+    name: "a pick from another window",
+    presses: false,
+    holds: (id) => ({ cardAnswers: { [id]: reading(0, true) } }) as Partial<Shell>,
+  },
+  {
+    name: "a reply on its way",
+    presses: false,
+    holds: (id) => ({ sendingReplies: { [id]: true } }),
+  },
+  {
+    name: "a press on its way",
+    presses: false,
+    holds: (id) => ({ pendingCardActions: { [id]: { actionId: "note-done" } } }),
+  },
+];
+
+const noteDone = vi.fn(async (_id: string, _submission?: unknown, _words?: unknown) => ({
+  ok: true as const,
+}));
+const shell = () => useShellStore.getState();
+
+describe("Got it on every note (issue #3258)", () => {
+  beforeEach(() => {
+    noteDone.mockClear();
+    vi.stubGlobal("window", { infinitary: { cards: { noteDone, list: async () => [] } } });
+    resetShell();
+  });
+  afterEach(() => {
+    focus.on = null;
+    vi.unstubAllGlobals();
+    resetShell();
+  });
+
+  it("presses exactly the notes that need nothing but a Got it, in every combination", async () => {
+    focus.on = "repo-mine";
+    const wrong: string[] = [];
+    let tried = 0;
+    // One window holds every card of a group, so a press also proves it leaves the others alone.
+    for (const held of HELD) {
+      const cards: Card[] = [];
+      const expected = new Map<string, boolean>();
+      for (const button of BUTTONS)
+        for (const choice of CHOICES)
+          for (const ending of ENDINGS)
+            for (const answer of ANSWERS)
+              for (const place of PLACES) {
+                const parts = [button, choice, ending, answer, place];
+                const id = parts.map((part) => part.name).join(", ");
+                cards.push(
+                  card({
+                    id,
+                    status: "ready",
+                    ...button.is,
+                    ...choice.is,
+                    ...ending.is,
+                    ...answer.is,
+                    ...place.is,
+                  }),
+                );
+                expected.set(id, held.presses && parts.every((part) => part.presses));
+              }
+      resetShell();
+      noteDone.mockClear();
+      shell().applyCards(cards);
+      const holds = cards.map((one) => held.holds(one.id));
+      const merged: Record<string, unknown> = {};
+      for (const [key, value] of holds.flatMap((part) => Object.entries(part)))
+        merged[key] = { ...(merged[key] as object), ...(value as object) };
+      // A comment is written on one card at a time, so each card takes its turn holding it.
+      const rounds = merged.annotationPick ? holds : [merged];
+      for (const round of rounds) {
+        noteDone.mockClear();
+        useShellStore.setState(round as Partial<Shell>);
+        await shell().pressEveryGotIt();
+        const pressed = new Set(noteDone.mock.calls.map(([id]) => id));
+        const judged = merged.annotationPick
+          ? [(round as { annotationPick: { cardId: string } }).annotationPick.cardId]
+          : [...expected.keys()];
+        for (const id of judged) {
+          tried += 1;
+          if (pressed.has(id) !== expected.get(id)) wrong.push(`${held.name}: ${id}`);
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(tried).toBe(13 * 7 * 2 * 2 * 4 * 4);
+  });
+
+  it("sends each note its own press, once, naming the version shown and what pressed it", async () => {
+    let answer: () => void = () => {};
+    noteDone.mockImplementation(
+      () => new Promise((resolve) => (answer = () => resolve({ ok: true }))),
+    );
+    const version = { lifecycleId: "life-1", offerId: "offer-1" };
+    shell().applyCards([card({ id: "note", status: "ready", noteDone: GOT_IT, ...version })]);
+    const first = shell().pressEveryGotIt({ kind: "pointer", pointer: "mouse" });
+    const again = shell().pressEveryGotIt();
+    expect(noteDone.mock.calls).toEqual([
+      [
+        "note",
+        expect.objectContaining({ ...version, input: { kind: "pointer", pointer: "mouse" } }),
+        undefined,
+      ],
+    ]);
+    answer();
+    await Promise.all([first, again]);
+  });
+
+  it("keeps a refused note, saying why on it, and still closes the others", async () => {
+    noteDone.mockImplementation(async (id: string) => {
+      if (id === "changed") throw new Error("This card changed. Look at it again.");
+      return { ok: true };
+    });
+    shell().applyCards([
+      card({ id: "changed", status: "ready", noteDone: GOT_IT }),
+      card({ id: "read", status: "ready", noteDone: GOT_IT }),
+    ]);
+    await shell().pressEveryGotIt();
+    expect(noteDone.mock.calls.map(([id]) => id)).toEqual(["changed", "read"]);
+    expect(shell().cardActionErrors).toEqual({ changed: "This card changed. Look at it again." });
+    expect(shell().pendingCardActions).toEqual({});
+  });
+});

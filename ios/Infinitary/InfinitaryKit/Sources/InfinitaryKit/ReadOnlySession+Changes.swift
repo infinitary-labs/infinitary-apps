@@ -10,7 +10,22 @@ extension ReadOnlySession {
     @discardableResult
     public func change(_ kind: PhoneIntent.Kind, _ channel: PhoneCardRequest, _ args: [PhoneJSON],
                        restore: (@MainActor () -> Void)? = nil) async throws -> PhoneJSON {
-        let id = begin(kind, restore)
+        try await settled(begin(kind, restore), channel, args)
+    }
+
+    /// Got it on every note of `notesToGotIt`, judged at the press rather than from the count drawn before it. They all
+    /// leave at the tap, and each settles alone: one the computer refuses comes back with its words.
+    public func pressEveryGotIt() async {
+        let presses = notesToGotIt.map { card in
+            (id: begin(.close(card: card.id, lifecycle: card.lifecycleID, offer: card.offerID), nil),
+             args: [PhoneJSON.string(card.id), card.submission()])
+        }
+        let sends = presses.map { press in Task { _ = try? await settled(press.id, .noteDone, press.args) } }
+        for send in sends { await send.value }
+    }
+
+    /// Sends the change `id` began, and accepts it, takes it back or leaves it unconfirmed.
+    private func settled(_ id: Int, _ channel: PhoneCardRequest, _ args: [PhoneJSON]) async throws -> PhoneJSON {
         do {
             let result = try await ask(channel, args)
             if let refusal = result["refusal"].text { refuse(id, refusal); throw PhoneRequestError(refusal) }

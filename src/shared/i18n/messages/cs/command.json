@@ -52,6 +52,8 @@
   "commandCardsFindWords": "hledat, najít, slova, text, shoda, zvýraznit",
   "commandCardsGoTo": "Přejít na kartu",
   "commandCardsGoToWords": "přepnout, otevřít, skočit, seznam",
+  "commandCardsGotItAll": "Stisknout „Rozumím“ u všech oznámení",
+  "commandCardsGotItAllWords": "karta, vyčistit, vše, všechna, oznámení, zavřít, skrýt, rozumím",
   "commandCardsLinkInput": "Zobrazit, co přišlo přes odkaz",
   "commandCardsLinkInputWords": "hlasy, připomínky, návštěvníci, komentáře, odkaz, web",
   "commandCardsMaximize": "Maximalizovat nebo obnovit kartu",

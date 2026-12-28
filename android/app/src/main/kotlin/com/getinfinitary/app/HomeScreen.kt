@@ -897,6 +897,10 @@ internal fun CardPage(
         if (!takesNotes) notes.pick = null
         if (!takesNotes || !shown) notes.pointAt = false
     }
+    DisposableEffect(session, card.id, notes.pick != null) {
+        drafts.keep(card.id, PhoneCardDrafts.Kept.Comment, notes.pick != null)
+        onDispose { drafts.keep(card.id, PhoneCardDrafts.Kept.Comment, false) }
+    }
     // INF-4353: a body kept loaded beside the shown card hears how the notes stand once it shows, and on every change since.
     LaunchedEffect(takesNotes, shown, notes.pointAt, notes.pick?.note, queuedNotes) { notes.sync() }
     LaunchedEffect(notes.revealed) {

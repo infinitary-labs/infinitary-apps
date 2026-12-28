@@ -127,6 +127,8 @@ export const PHONE_PARTS = [
   { name: "project-filter-cards", test: "testProjectFilterCards", photos: false },
   // INF-7344: started work only someone outside can move, and the captain's own put-off, list last in Working under sub-lines, and Your asks lists them under the message that started them (INF-16976).
   { name: "tasks-rest", test: "testTasksRestAtWorkingsEnd", photos: false, devices: ["ipad"], why: "the iPad's wider Tasks list lays out each sub-line and its rows at its own width" },
+  // Issue #3258: one press on Tasks takes Got it on every note that needs nothing else.
+  { name: "tasks-got-it", test: "testGotItOnEveryNote", photos: false },
   // INF-7472: the first mate stays where the captain dragged the crew scene as each card closes.
   { name: "scene-drift", test: "testFirstMateStaysWhereDraggedAfterCards", photos: false },
   // INF-7399: "N new" shows each new card once and stops, and a sighting the computer refused goes again once back in reach.

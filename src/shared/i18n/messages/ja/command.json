@@ -52,6 +52,8 @@
   "commandCardsFindWords": "検索, 探す, 言葉, テキスト, 一致, ハイライト",
   "commandCardsGoTo": "カードに移動",
   "commandCardsGoToWords": "切り替え, 開く, ジャンプ, 一覧",
+  "commandCardsGotItAll": "すべてのお知らせの「了解」を押す",
+  "commandCardsGotItAllWords": "カード, 片付け, すべて, 全部, お知らせ, 閉じる, 了解",
   "commandCardsLinkInput": "リンクから届いたものを表示",
   "commandCardsLinkInputWords": "投票, メモ, 閲覧者, コメント, リンク, Web",
   "commandCardsMaximize": "カードを最大化または元に戻す",

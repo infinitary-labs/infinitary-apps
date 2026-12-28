@@ -52,6 +52,8 @@
   "commandCardsFindWords": "بحث, إيجاد, كلمات, نص, تطابق, تمييز",
   "commandCardsGoTo": "الانتقال إلى بطاقة",
   "commandCardsGoToWords": "تبديل, فتح, انتقال, قائمة",
+  "commandCardsGotItAll": "ضغط «فهمت» في كل الملاحظات",
+  "commandCardsGotItAllWords": "بطاقة, إفراغ, كل, جميع, ملاحظة, إغلاق, تجاهل, فهمت",
   "commandCardsLinkInput": "عرض ما وصل من الرابط",
   "commandCardsLinkInputWords": "أصوات, ملاحظات, أشخاص, تعليقات, رابط, ويب",
   "commandCardsMaximize": "تكبير البطاقة أو استعادتها",

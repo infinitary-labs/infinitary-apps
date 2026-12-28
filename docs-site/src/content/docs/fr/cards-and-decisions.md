@@ -47,6 +47,8 @@ Appuie sur une ligne, ou va dessus avec ↑ et ↓ puis appuie sur Entrée, pour
 Une fois la carte répondue ou mise de côté, la liste revient avec la carte suivante sélectionnée ; Échap ou **Liste** dans le sélecteur y retourne sans répondre.
 Sous le pointeur, une ligne propose **Mettre de côté**, et une note propose aussi sa propre coche, pour la traiter sans l’ouvrir.
 Le moins en haut à droite de la barre de titre de la liste met toutes les cartes de côté d’un coup, comme ⌥⇧⌘M (Ctrl+Alt+Shift+M sous Linux et Windows), pour libérer le milieu de la fenêtre.
+À côté, **Compris pour 12 notes** ferme toutes les notes qui n’attendent qu’un **Compris**, y compris celles mises de côté ; les décisions, les réponses enregistrées et les notes avec du texte non envoyé restent.
+**Appuyer sur Compris pour toutes les notes**, dans la recherche de commandes, fait la même chose.
 Les cartes mises de côté sont repliées en bas de la liste.
 Appuie sur **Pile** pour revenir à une carte à la fois ; l’app retient ton choix.
 

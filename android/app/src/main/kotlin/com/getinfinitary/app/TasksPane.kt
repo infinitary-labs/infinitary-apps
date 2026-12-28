@@ -73,6 +73,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.getinfinitary.app.scene.CharacterReactions
 import com.getinfinitary.kit.PhoneAnswer
 import com.getinfinitary.kit.PhoneAskList
 import com.getinfinitary.kit.PhoneBoard
@@ -96,6 +97,8 @@ import kotlinx.serialization.json.JsonPrimitive
 
 /** The longest search the computer takes, in characters, as the iPhone and the Mac limit it. */
 private const val SEARCH_MOST = 200
+
+private val WAITING = PhoneTaskList.Section.group(PhoneTaskGroup.waiting).id
 
 /**
  * Tasks, the iPhone's `PhoneTasks`: the board as the Mac's Tasks panel groups it (`PhoneTaskList`), narrowed by the
@@ -169,6 +172,17 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
             else -> PhoneAskList(read, whole, query, list.tag, focus.focus, asksOpen)
         }.also { lastAsks[0] = it }
     }
+    // The count is every note's, so a search, which narrows the rows, hides the button rather than disagree with it.
+    val intents by session.intents.collectAsState()
+    val words by session.drafts.words.collectAsState()
+    val notes by session.drafts.notes.collectAsState()
+    val answers by session.drafts.answers.collectAsState()
+    val kept by session.drafts.kept.collectAsState()
+    val searching = query.isNotEmpty() || tag != null
+    val gotIt = remember(board, cards, focus.focus, canChange, searching, intents, words, notes, answers, kept) {
+        if (searching) 0 else session.notesToGotIt(focus.focus).size
+    }
+    val pressGotIt = { session.pressEveryGotIt(focus.focus).forEach { CharacterReactions.pressed(it.id) } }
     // Done opened, a search, a tag or Your asks reads the closed rows the first board read left out.
     val wantsClosed = board?.closedLeftOut != null &&
         (searchOpen || tag != null || asksShown || PhoneTaskList.Section.group(PhoneTaskGroup.landed).id in expanded)
@@ -320,6 +334,10 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
             AsksList(asks, query.isNotBlank() || tag != null, { asksOpen = if (it in asksOpen) asksOpen - it else asksOpen + it }, { openTask(it.id) }, Modifier.weight(1f))
             return@Column
         }
+        // On a row of its own while no card or task waits under Waiting on you.
+        if (gotIt > 0 && list.parts.none { it.section.id == WAITING }) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = PhoneTheme.space4), horizontalArrangement = Arrangement.End) { GotItAll(gotIt, pressGotIt) }
+        }
         if (list.isEmpty) {
             Box(Modifier.fillMaxWidth().padding(PhoneTheme.space5), contentAlignment = Alignment.Center) {
                 Text(
@@ -337,7 +355,7 @@ fun TasksPane(session: PhoneSession, focus: ProjectFocus, findAsked: Boolean, fo
                 // A search shows every group's rows, as the Mac's does.
                 val open = !folds || part.id in expanded || query.isNotEmpty() || tag != null
                 item(key = "group-${part.id}") {
-                    GroupHeader(part, open) { expanded = if (part.id in expanded) expanded - part.id else expanded + part.id }
+                    GroupHeader(part, open, if (part.section.id == WAITING) gotIt else 0, pressGotIt) { expanded = if (part.id in expanded) expanded - part.id else expanded + part.id }
                 }
                 if (open) {
                     items(part.rows, key = { "row-${part.id}-${it.id}" }) { row ->
@@ -397,7 +415,7 @@ private fun SearchField(query: String, change: (String) -> Unit, focus: FocusReq
 
 /** The Mac's micro label; only a folding group is a button, and only it shows its count. */
 @Composable
-private fun GroupHeader(part: PhoneTaskList.Part, open: Boolean, toggle: () -> Unit) {
+private fun GroupHeader(part: PhoneTaskList.Part, open: Boolean, gotIt: Int, pressGotIt: () -> Unit, toggle: () -> Unit) {
     val palette = LocalPalette.current
     val title = part.section.title.uppercase()
     if (part.section.folds) {
@@ -414,9 +432,27 @@ private fun GroupHeader(part: PhoneTaskList.Part, open: Boolean, toggle: () -> U
             Icon(if (open) PhoneIcons.chevronDown else PhoneIcons.chevronRight, contentDescription = null, tint = palette.secondary, modifier = Modifier.size(14.dp))
         }
     } else {
-        Box(Modifier.fillMaxWidth().heightIn(min = 44.dp).semantics { heading() }.testTag("group-${part.id}"), contentAlignment = Alignment.CenterStart) {
-            Text(title, style = PhoneFonts.micro, color = palette.muted)
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(PhoneTheme.space3)) {
+            Box(Modifier.weight(1f).heightIn(min = 44.dp).semantics { heading() }.testTag("group-${part.id}"), contentAlignment = Alignment.CenterStart) {
+                Text(title, style = PhoneFonts.micro, color = palette.muted)
+            }
+            if (gotIt > 0) GotItAll(gotIt, pressGotIt)
         }
+    }
+}
+
+/**
+ * Issue #3258: Got it on every note that needs nothing else, with how many (`PhoneSession.notesToGotIt`), as the Mac's
+ * list head offers it. Each note closes as its own Got it would.
+ */
+@Composable
+private fun GotItAll(count: Int, press: () -> Unit) {
+    val rest = PhoneMessages.`uiCardGotItAllRest`()
+    Box(
+        Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = press).testTag("got-it-all").semantics { stateDescription = rest },
+        contentAlignment = Alignment.CenterEnd,
+    ) {
+        Text(PhoneMessages.`uiCardGotItAll`(count), style = PhoneFonts.callout.ownDirectionFromLeading(), color = LocalPalette.current.text)
     }
 }
 

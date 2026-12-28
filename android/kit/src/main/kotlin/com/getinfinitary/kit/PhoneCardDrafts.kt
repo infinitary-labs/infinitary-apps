@@ -400,6 +400,18 @@ class PhoneCardDrafts(
     private val _reviewModels = MutableStateFlow<Map<String, JsonElement>>(emptyMap())
     /** The model picked on each card's review button, as the draft keeps it ([PhoneReviewPick]); none is Auto. */
     val reviewModels: StateFlow<Map<String, JsonElement>> = _reviewModels.asStateFlow()
+    /** What a card's own view holds on this phone alone, which the computer keeps no draft of. */
+    enum class Kept {
+        /** Photos waiting in the field. */
+        Photos,
+        /** A comment being written on the body. */
+        Comment,
+        /** A thrown choice waiting out its Undo. */
+        Choice,
+    }
+    private val _kept = MutableStateFlow<Map<String, Set<Kept>>>(emptyMap())
+    /** The view that holds one says so and lets go of it ([keep]), so a card that comes back with its photos still counts them. */
+    val kept: StateFlow<Map<String, Set<Kept>>> = _kept.asStateFlow()
     private val _takesReviewModels = MutableStateFlow(false)
     /**
      * Whether the computer reads a model pick (`review-model-menu`), as its welcome said: a draft or a press carrying one
@@ -451,6 +463,20 @@ class PhoneCardDrafts(
         _notes.value = _notes.value.with(cardId, value)
         sync.changed(cardId, before, local(cardId))
     }
+
+    /** The card's view holds `what`, or let go of it. */
+    fun keep(cardId: String, what: Kept, holds: Boolean) {
+        val now = _kept.value[cardId].orEmpty().let { if (holds) it + what else it - what }
+        _kept.value = _kept.value.with(cardId, now.ifEmpty { null })
+    }
+
+    /**
+     * Whether the card holds something its author has not received: words, notes, the person's own answers, or what its
+     * view keeps.
+     */
+    fun unsent(cardId: String): Boolean =
+        !_words.value[cardId].isNullOrBlank() || !waitingWords[cardId]?.first.isNullOrBlank() || cardId in _notes.value ||
+            cardId in _kept.value || _answers.value[cardId]?.list.orEmpty().any(PhoneDraftSync::ownAnswer)
 
     /** The person picked a model on the card's review button, or Auto (null). */
     fun pick(cardId: String, picked: PhoneReviewPick?) {

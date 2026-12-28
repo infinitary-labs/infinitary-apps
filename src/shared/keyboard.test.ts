@@ -81,6 +81,7 @@ describe("the command catalog", () => {
       "computers.next",
       "project-focus.clear",
       "cards.done",
+      "cards.got-it-all", // Issue #3258: closing many notes at once is chosen by name, never one stray key.
       "cards.decline",
       "cards.maximize",
       "cards.link-input", // INF-14427's plan: a shared card's From the link view, chosen by name.
@@ -213,6 +214,8 @@ describe("the command catalog", () => {
       "cards.minimize",
       "cards.minimize-all",
       "cards.done",
+      // Issue #3258: Got it on every waiting note, from the window.
+      "cards.got-it-all",
       "cards.decline",
       "cards.maximize",
       // INF-14427's plan: the shell opens the shown card's Share panel.

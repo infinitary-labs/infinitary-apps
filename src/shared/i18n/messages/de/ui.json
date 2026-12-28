@@ -17,6 +17,12 @@
   "uiCardFindNext": "Nächster Treffer",
   "uiCardFindNone": "Keine Treffer",
   "uiCardFindPrevious": "Vorheriger Treffer",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "{count} Notiz verstanden",
+    "other": "{count} Notizen verstanden"
+  },
+  "uiCardGotItAllRest": "Schließt diese Notizen, auch die beiseitegelegten. Entscheidungen, gespeicherte Antworten und Notizen mit ungesendetem Text bleiben.",
   "uiCardKindAttention": "Achtung",
   "uiCardKindDecision": "Entscheidung",
   "uiCardKindEnded": "Beendet",

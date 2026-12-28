@@ -31,6 +31,7 @@
   "refuseNoCardThreadIsReadAboveIts": "لا توجد سلسلة بطاقة مقروءة حتى ما قبل أحدث رسائلها",
   "refuseNoCardsAreOpen": "لا توجد بطاقات مفتوحة",
   "refuseNoMessageToRevert": "لا توجد رسالة للتراجع عنها: مرّت عليها أكثر من دقيقة أو تم التراجع عنها",
+  "refuseNoNoteIsWaiting": "لا توجد ملاحظة تنتظر «فهمت» فقط",
   "refuseNoOtherCardIsNew": "لا توجد بطاقة جديدة أخرى",
   "refuseNoPageToPointAt": "لا توجد صفحة معروضة للإشارة إليها",
   "refuseNoPictureIsOpen": "افتح صورة أو ملفًا في بطاقة أولًا",

@@ -17,6 +17,14 @@
   "uiCardFindNext": "Další shoda",
   "uiCardFindNone": "Žádné shody",
   "uiCardFindPrevious": "Předchozí shoda",
+  "uiCardGotItAll": {
+    "plural": "count",
+    "one": "Rozumím u {count} oznámení",
+    "few": "Rozumím u {count} oznámení",
+    "many": "Rozumím u {count} oznámení",
+    "other": "Rozumím u {count} oznámení"
+  },
+  "uiCardGotItAllRest": "Zavře tato oznámení včetně těch daných stranou. Rozhodnutí, uložené odpovědi a oznámení s neodeslaným textem zůstanou.",
   "uiCardKindAttention": "Pozor",
   "uiCardKindDecision": "Rozhodnutí",
   "uiCardKindEnded": "Ukončeno",

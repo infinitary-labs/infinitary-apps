@@ -52,6 +52,8 @@
   "commandCardsFindWords": "검색, 찾기, 단어, 텍스트, 일치, 강조",
   "commandCardsGoTo": "카드로 이동",
   "commandCardsGoToWords": "전환, 열기, 이동, 목록",
+  "commandCardsGotItAll": "모든 알림의 확인 누르기",
+  "commandCardsGotItAllWords": "카드, 비우기, 모두, 전부, 알림, 닫기, 확인",
   "commandCardsLinkInput": "링크에서 온 내용 보기",
   "commandCardsLinkInputWords": "투표, 메모, 사람, 댓글, 링크, 웹",
   "commandCardsMaximize": "카드 최대화 또는 복원",

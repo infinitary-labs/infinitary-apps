@@ -50,6 +50,8 @@ describe("CardList working and unread dot", () => {
         onOpen={() => {}}
         onPutAside={() => {}}
         onPutAllAside={() => {}}
+        gotItCount={0}
+        onGotItAll={() => {}}
         onDone={() => {}}
         onBringBack={() => {}}
       />,
@@ -112,6 +114,8 @@ describe("CardList title bar", () => {
         onOpen={() => {}}
         onPutAside={() => {}}
         onPutAllAside={() => {}}
+        gotItCount={0}
+        onGotItAll={() => {}}
         onDone={() => {}}
         onBringBack={() => {}}
       />,
@@ -140,10 +144,14 @@ describe("CardList title bar", () => {
         "data-key-command": "cards.minimize-all",
       },
       onPutAllAside,
-    }) as ReactElement<{ children: [ReactElement, ReactElement<{ onClick: () => void }>] }>;
+      gotItCount: 0,
+      onGotItAll: () => {},
+    }) as ReactElement<{ children: ReactElement<{ onClick: () => void }>[] }>;
 
-    const button = head.props.children[1];
-    button.props.onClick();
+    const button = head.props.children.find(
+      (child) => child && "data-card-list-put-all-aside" in child.props,
+    );
+    button?.props.onClick();
     expect(onPutAllAside).toHaveBeenCalledTimes(1);
     expect(onOpen).not.toHaveBeenCalled();
   });

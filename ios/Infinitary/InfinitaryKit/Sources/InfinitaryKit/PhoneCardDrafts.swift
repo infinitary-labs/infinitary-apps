@@ -15,6 +15,17 @@ import Observation
     public private(set) var notes: [String: [PhoneJSON]] = [:]
     /// The model picked on each card's review button, as the draft keeps it (`PhoneReviewPick`); none is Auto.
     public private(set) var reviewModels: [String: PhoneJSON] = [:]
+    /// What a card's own view holds on this phone alone, which the computer keeps no draft of.
+    public enum Kept: Hashable, Sendable {
+        /// Photos waiting in the field.
+        case photos
+        /// A comment being written on the body.
+        case comment
+        /// A thrown choice waiting out its Undo.
+        case choice
+    }
+    /// The view that holds one says so and lets go of it, so a card that comes back with its photos still counts them.
+    private var kept: [String: Set<Kept>] = [:]
     /// Whether the computer reads a model pick (`review-model-menu`), as its welcome said: a draft or a press carrying one
     /// is refused whole by a computer that does not.
     public internal(set) var takesReviewModels = false
@@ -74,6 +85,21 @@ import Observation
         let before = local(cardID)
         notes[cardID] = queued
         sync.changed(cardID, before: before, after: local(cardID))
+    }
+
+    /// The card's view holds `what`, or let go of it.
+    public func keep(_ cardID: String, _ what: Kept, _ holds: Bool) {
+        var now = kept[cardID] ?? []
+        if holds { now.insert(what) } else { now.remove(what) }
+        set(\.kept, cardID, now.isEmpty ? nil : now)
+    }
+
+    /// Whether the card holds something its author has not received: words, notes, the captain's own answers, or what its
+    /// view keeps.
+    public func unsent(_ cardID: String) -> Bool {
+        let blank = { (text: String?) in text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true }
+        return !blank(words[cardID]) || !blank(waitingWords[cardID]?.words) || notes[cardID] != nil || kept[cardID] != nil
+            || (answers[cardID]?.list ?? []).contains(where: PhoneDraftSync.ownAnswer)
     }
 
     /// The captain picked a model on the card's review button, or Auto (nil).

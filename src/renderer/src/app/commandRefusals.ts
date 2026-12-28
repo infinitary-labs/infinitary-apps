@@ -43,7 +43,7 @@ import {
   shownEntry,
   stackOf,
 } from "./stack";
-import { cardsHeldAside, cardsPutAside } from "./stackActions";
+import { cardsHeldAside, cardsPutAside, notesToGotIt } from "./stackActions";
 import type { ShellState } from "./store";
 import { revertible } from "./takeBack";
 
@@ -81,7 +81,13 @@ export type RefusalState = Pick<
     Pick<
       ShellState,
       | "firstmateTurn"
+      | "annotationPick"
+      | "replyDrafts"
+      | "replyFiles"
+      | "replyImages"
       | "replyNotes"
+      | "replyPastes"
+      | "sendingReplies"
       | "letThroughCardIds"
       | "letThroughFocus"
       | "cardAnswers"
@@ -439,6 +445,11 @@ const REFUSALS: Readonly<
   },
   "cards.done": (s, facts) =>
     cardRefusal(s) ?? (facts.answerDoneReady ? null : m.refuseThisCardHasNoDoneOrGot()),
+  "cards.got-it-all": (s) => {
+    if (s.view !== "home") return m.refuseSettingsIsOpen();
+    if (changesOff(s.thisMac) && isView(s.thisMac)) return changesOffWords(s.thisMac);
+    return notesToGotIt(s).length > 0 ? null : m.refuseNoNoteIsWaiting();
+  },
   "cards.decline": (s, facts) =>
     cardRefusal(s) ?? (facts.declineReady ? null : m.refuseThisCardHasNoWayToSay()),
   "cards.maximize": cardRefusal,

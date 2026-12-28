@@ -52,6 +52,8 @@
   "commandCardsFindWords": "chercher, trouver, mots, texte, résultat, surligner",
   "commandCardsGoTo": "Aller à une carte",
   "commandCardsGoToWords": "basculer, ouvrir, atteindre, lister",
+  "commandCardsGotItAll": "Appuyer sur Compris pour toutes les notes",
+  "commandCardsGotItAllWords": "carte, vider, toutes, chaque, note, fermer, ignorer, compris",
   "commandCardsLinkInput": "Afficher ce qui est arrivé par le lien",
   "commandCardsLinkInputWords": "votes, notes, personnes, commentaires, lien, web",
   "commandCardsMaximize": "Agrandir ou restaurer la carte",

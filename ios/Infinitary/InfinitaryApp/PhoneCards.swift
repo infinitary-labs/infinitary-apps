@@ -138,6 +138,10 @@ struct PhoneCards<Content: View>: View {
             session.call.mover = { move in await voiceMove(move) }
         }
         .onChange(of: stack.map(PhoneSwipeCardVersion.init)) { _, _ in reconcileDeckStack() }
+        .onChange(of: deck.heldEntry?.version.cardID) { old, held in
+            if let old { session.cardDrafts.keep(old, .choice, false) }
+            if let held { session.cardDrafts.keep(held, .choice, true) }
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { flushHeld(); dismissDeckMenu(glideBack: false) }
         }

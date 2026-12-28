@@ -350,12 +350,14 @@ Chrome's protocol asks the core about each worker's requests, so that engine att
 Each element inside such a frame gets a number of its own for the core, its frame's place and the browser's own number in one (`PageFrames.targetOf`), so the core's actions stay the same for every element.
 A frame element's box is measured in its frame and moved by where the frame sits on the page, cut to the part of the frame the page shows; a click lands at that point through the page's own input, and typing goes to the element the frame focused.
 
-The browser finds the frame under a click itself,
-except on a page drawn offscreen ("The page itself"),
-where it leaves every pointer input in the page's own document,
-and on a Google Chrome page laid out at one pixel per point on a 2x screen,
-where it sends a click aimed at a frame inside another site's frame to the outer frame (issue 2623).
-In both the host finds the frame and sends the input on that frame's own session, at the same place inside the frame (`inputThroughFrames`, `src/main/host/offscreenInput.ts`).
+The built-in engine's browser finds the frame under a click itself, except on a page drawn offscreen ("The page itself"), where it leaves every pointer input in the page's own document.
+Chrome laid out at one pixel per point misroutes a click aimed at a frame inside another site's frame to the outer frame on a 2x screen (issue 2623).
+So the host finds the frame on an offscreen page and on every Google Chrome and Microsoft Edge page,
+on every screen,
+and sends the input on that frame's own session,
+at the same place inside the frame (`inputThroughFrames`,
+`src/main/host/offscreenInput.ts`).
+A press whose click closes its own frame landed, so an input to a frame that ended resolves as sent in both engines.
 It asks the browser what the page shows at that point, so whatever covers a frame takes the click.
 It reads the frame's own four corners, so a moved, turned or scaled frame gets the point the page shows there (`PageFrames.at`).
 A drag stays with the frame its press landed in until the release, as a real mouse's does, and inputs reach the page in the order they were given.

@@ -31,6 +31,9 @@ export type CdpListener = (
 ) => void;
 
 /** A command Chrome refused, or one its ended session or the closed pipe left unanswered. */
+/** Why a command fails when the session it was sent to ended before Chrome answered it. */
+export const SESSION_GONE = "the page or frame it was sent to is gone"; // i18n-exempt: a protocol error, matched and never shown
+
 export class CdpError extends Error {
   constructor(
     readonly method: string,
@@ -173,7 +176,7 @@ export class CdpPipe {
     for (const [id, wait] of this.waiting) {
       if (wait.sessionId === undefined || !gone.has(wait.sessionId)) continue;
       this.waiting.delete(id);
-      wait.reject(new CdpError(wait.method, "the page or frame it was sent to is gone"));
+      wait.reject(new CdpError(wait.method, SESSION_GONE));
     }
   }
 }

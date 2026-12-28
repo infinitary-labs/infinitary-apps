@@ -4,8 +4,8 @@
       "id": "nested-frame-clicks-chrome-retina",
       "kind": "fix",
       "area": "crewmates",
-      "title": "A task's browser clicks checks nested inside other sites' frames on a Retina screen",
-      "body": "On a Mac with a Retina screen, a click in a task's Google Chrome browser aimed at a frame inside another site's frame, such as a reCAPTCHA box on a sign-in page, went to the outer frame and was lost. The click now reaches the frame it was aimed at.",
+      "title": "Clicks reach a box inside a frame nested in another site's frame",
+      "body": "On a Mac with a Retina screen, a click in a task's Google Chrome browser aimed at a frame inside another site's frame, such as a human check on a sign-in page, went to the outer frame and was lost. A click, yours included, now reaches the frame it was aimed at.",
       "noPicture": "No screen changes: a click that was lost now lands.",
       "noDocsSite": "The browser page already says a click reaches the frame under it; this fix makes that hold on a Retina screen.",
       "provenance": { "origin": "change" }

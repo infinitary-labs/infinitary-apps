@@ -30,9 +30,9 @@ import {
   streamCapture,
   withinCapture,
 } from "../pageProtocol";
-import { besideStill, stillDone } from "../pageStill";
+import { besideStill, isInput, stillDone } from "../pageStill";
 import type { SessionSend } from "../taskBrowserFrames";
-import type { CdpPipe } from "./cdpPipe";
+import { type CdpPipe, SESSION_GONE } from "./cdpPipe";
 import { PageFrameIds } from "./pageFrameIds";
 import { RequestMakers } from "./requestMakers";
 
@@ -227,15 +227,26 @@ export async function driveChromePage(input: ChromePageInput): Promise<ChromePag
   const { pipe, sessionId, targetId, events, open } = input;
   // No session is the page's own document, as on the built-in engine; a
   // frame from another site is reached through its own.
-  const reach: SessionSend = <T = Record<string, unknown>>(
+  const reach: SessionSend = async <T = Record<string, unknown>>(
     method: string,
     params?: Record<string, unknown>,
     to?: string,
-  ): Promise<T> => pipe.send<T>(method, params ?? {}, to ?? sessionId);
-  // The page is laid out at one device pixel per point, and on a 2x screen
-  // Chrome then sends a pointer event aimed at a frame nested inside another
-  // site's frame to the outer frame (issue 2623). The event goes on the
-  // innermost frame's own session instead, as for an offscreen page.
+  ): Promise<T> => {
+    try {
+      return await pipe.send<T>(method, params ?? {}, to ?? sessionId);
+    } catch (error) {
+      // A press whose click closes its own frame landed, so it is no failure
+      // (`endingWithFrame`, as the built-in engine's frames do).
+      if (to && isInput(method) && error instanceof Error && error.message.endsWith(SESSION_GONE)) {
+        return {} as T;
+      }
+      throw error;
+    }
+  };
+  // The page is laid out at one device pixel per point, and Chrome on a 2x
+  // screen then sends a pointer event aimed at a frame nested inside another
+  // site's frame to the outer frame (issue 2623). So the host finds the frame
+  // under every pointer event and sends it on that frame's own session.
   const routed = inputThroughFrames(reach, () => state.frames);
   const shared: ProtocolPage = {
     sendTo: routed,

@@ -35,6 +35,8 @@ export const DESKTOP_BUILD: readonly string[] = [
   "scripts/moduleRunner.ts",
   "scripts/build-load-supervisor.ts",
   "scripts/fseventsd-restart.c",
+  "scripts/folder-watch.c",
+  "scripts/task-keeper.c",
   "scripts/bundled-packages.ts",
   "scripts/ascii-source.ts",
   "scripts/minify-main.ts",
@@ -43,6 +45,7 @@ export const DESKTOP_BUILD: readonly string[] = [
   "scripts/clone-or-copy.ts",
   "scripts/ensure-electron-installed.mjs",
   "scripts/ensure-bundled-git.ts",
+  "scripts/repair-koffi-calls.ts",
   "scripts/build-tailscale.ts",
   "scripts/build-git-launcher.ts",
   "scripts/git-launcher.c",
@@ -51,9 +54,11 @@ export const DESKTOP_BUILD: readonly string[] = [
   "scripts/place-mac-app-launcher.mjs",
   "scripts/mac-app-launcher.m",
   "scripts/mark-mac-installation.mjs",
+  "scripts/place-windows-vc-runtime.mjs",
   "scripts/linux-recipes.ts",
   "scripts/generate-messages.ts",
   "scripts/github-errors.ts",
+  "scripts/web-bridge.ts",
 ];
 
 /**
@@ -121,6 +126,7 @@ export const SIGNED_INSTALLER_FILES: readonly string[] = [
   "scripts/place-mac-app-launcher.mjs",
   "scripts/mac-app-launcher.m",
   "scripts/mark-mac-installation.mjs",
+  "scripts/place-windows-vc-runtime.mjs",
   "packaging/mac-installation.json",
   "packaging/entitlements.plist",
   "packaging/release-identity.json",

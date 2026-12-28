@@ -30,10 +30,10 @@
     "plural": "count",
     "other": "{count} 張卡片"
   },
-  "uiCardListLabel": "等你處理的卡片",
+  "uiCardListLabel": "開啟的卡片",
   "uiCardListShow": "清單",
   "uiCardListStack": "卡片堆",
-  "uiCardListTitle": "等你處理",
+  "uiCardListTitle": "開啟的卡片",
   "uiCardListWorking": "船員正在工作",
   "uiCardMaximize": "放大卡片",
   "uiCardNextQuestion": "下一個問題",
@@ -115,6 +115,10 @@
   "uiTaskFactsBrowser": "瀏覽器",
   "uiTaskFactsBudget": "預算：{spent}",
   "uiTaskFactsChecks": "檢查",
+  "uiTaskFactsChecksAfter": "{duration}後{checks}",
+  "uiTaskFactsChecksFor": "{checks}，持續 {duration}",
+  "uiTaskFactsChecksIn": "{checks}，耗時 {duration}",
+  "uiTaskFactsChecksStarted": "{started} 開始",
   "uiTaskFactsDifficulty": "難度",
   "uiTaskFactsFoldedDone": {
     "plural": "count",
@@ -158,7 +162,15 @@
   "uiTaskPriorityLow": "低",
   "uiTaskPriorityNormal": "普通",
   "uiTaskPriorityUrgent": "緊急",
+  "uiTaskResourceGraphics": "圖形晶片 {percent}%",
+  "uiTaskResourceMemoryGb": "{size} GB 記憶體",
+  "uiTaskResourceMemoryMb": "{size} MB 記憶體",
   "uiTaskResourceRun": "執行",
+  "uiTaskResourceRunAhead": "前面還有 {ahead} 個",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "other": "{processors} 個處理器 · 申報 {memory} GB"
+  },
   "uiTaskResourceRunDisk": "等待磁碟空間 · 閒置 {space} GB",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -166,18 +178,43 @@
   },
   "uiTaskResourceRunHigh": "高優先順序",
   "uiTaskResourceRunLow": "低優先順序",
+  "uiTaskResourceRunPressure": "記憶體吃緊",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "other": "{computer} 上的命令已結束 · 剩餘 {processes} 個處理程序"
   },
+  "uiTaskResourceRunProgramEndedHere": {
+    "plural": "processes",
+    "other": "這台電腦上的命令已結束 · 剩餘 {processes} 個處理程序"
+  },
+  "uiTaskResourceRunReadingsUnavailable": "沒有讀數",
+  "uiTaskResourceRunRebuild": "優先執行：重建已核准的變更",
+  "uiTaskResourceRunRunning": "正在 {computer} 上執行",
+  "uiTaskResourceRunRunningHere": "正在這台電腦上執行",
   "uiTaskResourceRunUnavailable": "無法取得 {computer} 上的執行狀態",
+  "uiTaskResourceRunUnavailableHere": "無法取得這台電腦上的執行狀態",
   "uiTaskResourceRunUrgent": "緊急",
   "uiTaskResourceRunWaited": {
     "plural": "minutes",
     "other": "已等待 {minutes} 分鐘"
   },
   "uiTaskResourceRunWaitedUnderMinute": "已等待不到 1 分鐘",
+  "uiTaskResourceRunWaiting": "正在排隊等待在 {computer} 上執行",
+  "uiTaskResourceRunWaitingHere": "正在排隊等待在這台電腦上執行",
   "uiTaskResourceUse": "使用量",
+  "uiTaskResourceUseEmpty": "這項任務沒有執行中的處理程序",
+  "uiTaskResourceUseGigabytes": "記憶體 {memory} GB",
+  "uiTaskResourceUseMegabytes": "記憶體 {memory} MB",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "other": "{processes} 個處理程序"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "other": "{used} 個處理器"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "無法取得處理器使用量",
+  "uiTaskResourceUseUnavailable": "無法取得使用量",
   "uiVoiceAbandon": "放棄",
   "uiVoiceAccept": "接受",
   "uiVoiceHint": "輸入文字，或按住右側 ⌥ 說話",

@@ -1,5 +1,6 @@
 package com.getinfinitary.app.journeys
 
+import android.os.Build
 import android.view.KeyEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inspector.WindowInspector
@@ -360,7 +361,9 @@ class SettingsPagesJourney : TalkJourney() {
         // Every project starts at Ask me for its decision cards (the approved plan for issue #287). The arrows rest on
         // Decision cards, where the right arrow chooses Recommend defaults, then on Rigor, where it chooses Careful.
         val cards = By.res("project-decision-cards")
+        settingsReveal(cards, "the project's decision cards")
         requireThat(segment(cards, "Ask me").chosen, "Decision cards start at Ask me")
+        settingsToTop()
         fact("The arrows choose a project's decision cards and rigor") {
             keyTo(cards, KeyEvent.KEYCODE_DPAD_DOWN)
             key(KeyEvent.KEYCODE_DPAD_RIGHT)
@@ -382,6 +385,20 @@ class SettingsPagesJourney : TalkJourney() {
         pressWhenOn(asks)
         requireSoon("Ask before merging never turned off", 20_000) { device.findObject(asks)?.isChecked == false }
         keeps("projects.phone-website.autonomy", "true")
+
+        // Issue #1391's approved plan: one switch a project, and what on and off do behind its info mark.
+        val notes = By.res("project-merge-notes")
+        settingsReveal(notes, "the merge notes switch")
+        requireSoon("Merge notes start on") { device.findObject(notes)?.isChecked == true }
+        pressWhenOn(By.res("project-merge-notes-info"))
+        requireWordsIn(By.res("project-merge-notes-info-words"), "Off, it leaves none", whole = false)
+        appearances("settings-project-merge-notes", By.res("project-merge-notes-info-words"), "what the merge notes switch does")
+        takesKeys("project-merge-notes-info-words")
+        device.pressBack()
+        requireThat(waitForGone(By.res("project-merge-notes-info-words")), "Back never closed what the merge notes switch does")
+        pressWhenOn(notes)
+        requireSoon("Merge notes never turned off", 20_000) { device.findObject(notes)?.isChecked == false }
+        keeps("projects.phone-website.mergeNotes", "false")
 
         val local = By.res("project-delivery-local-only")
         pressWhenOn(local)
@@ -425,7 +442,52 @@ class SettingsPagesJourney : TalkJourney() {
             requireSoon("The first runbook never turned on", 20_000) { device.findObject(first)?.isChecked == true }
             keeps("runbooks.sequences", "true")
         }
+        addedRunbook()
         projectRunbooks()
+    }
+
+    /**
+     * INF-17153's approved plan, part "updates-and-withdrawals": a runbook added from Community names its author and
+     * version and says a newer one is listed. Update puts the update's card up on the phone, Update it brings the new
+     * version in, and Remove asks once before the computer removes it.
+     */
+    private fun addedRunbook() {
+        val book = By.res("runbook-standup-notes")
+        val remove = By.res("runbook-remove-standup-notes")
+        settingsReveal(remove, "the added runbook's Remove")
+        requireWordsIn(By.res("runbook-from-standup-notes"), "By ana-r", whole = false)
+        requireWordsIn(By.res("runbook-from-standup-notes"), "version 1.0.0", whole = false)
+        requireSoon("The added runbook's Update never showed", 20_000) { device.findObject(By.res("runbook-update-standup-notes")) != null }
+        appearances("settings-runbooks-added", remove, "the added runbook's Remove")
+        pressWhenOn(By.res("runbook-update-standup-notes"))
+        requireVisible(By.text("Its card is waiting for your answer."), "the row saying its card waits", 20_000)
+        backToList()
+        back()
+        requireThat(waitForGone(By.res("settings-sheet")), "Settings closes on the update's card")
+        val card = "Update Standup notes?"
+        val take = By.res("card-action-add")
+        showCard(card)
+        waitForShownBodyRevealed()
+        picture("settings-runbook-update-card")
+        keeps("runbookVersions.standup-notes", "1.0.0")
+        reveal(take, "Update it")
+        waitUntilEnabled(take, "Update it")
+        reveal(take, "Update it").tapWhenStill()
+        requireThat(waitForGone(By.res("card-title").text(card), 20_000), "The answered card leaves the phone")
+        keeps("runbookVersions.standup-notes", "1.1.0")
+
+        tap(By.res("settings-button"))
+        pressRow("runbooks")
+        settingsReveal(remove, "the added runbook's Remove")
+        requireWordsIn(By.res("runbook-from-standup-notes"), "version 1.1.0", whole = false)
+        requireThat(waitForGone(By.res("runbook-update-standup-notes"), 10_000), "Update goes once the newest version is in")
+        pressWhenOn(remove)
+        requireVisible(By.res("runbook-remove-keep"), "the question's Keep", 20_000).tapWhenStill()
+        keeps("runbooks.standup-notes", "true")
+        pressWhenOn(remove)
+        requireVisible(By.res("runbook-remove-confirm"), "the question's Remove", 20_000).tapWhenStill()
+        requireSoon("The added runbook never left the page", 20_000) { device.findObject(book) == null }
+        keeps("runbooks.standup-notes", null)
     }
 
     /**
@@ -713,14 +775,16 @@ class SettingsPagesJourney : TalkJourney() {
         return null
     }
 
+    private fun settingsTakesKeys() = takesKeys("settings-sheet")
+
     /**
-     * Waits until one window shows Settings and holds the keys. `night` returns once the activity made again is resumed,
+     * Waits until one window shows `id` and holds the keys. `night` returns once the activity made again is resumed,
      * but the sheet is a window of its own that takes the focus a moment later, and the leaving sheet's window can still
      * show the page beside it; a key sent before then is lost.
      */
-    private fun settingsTakesKeys() {
-        requireSoon("The Settings sheet never held the keys alone", 20_000) {
-            instrumentation.uiAutomation.windows.filter { partIn(it.root, "settings-sheet") != null }.singleOrNull()?.isFocused == true
+    private fun takesKeys(id: String) {
+        requireSoon("The window showing $id never held the keys alone", 20_000) {
+            instrumentation.uiAutomation.windows.filter { partIn(it.root, id) != null }.singleOrNull()?.isFocused == true
         }
     }
 
@@ -747,10 +811,10 @@ class SettingsPagesJourney : TalkJourney() {
         settingsReveal(selector, "$selector").tapWhenStill()
     }
 
-    /** What the computer holds at a dotted path of `settings-state`, read once the page showed the change. */
-    private fun keeps(path: String, expected: String) {
+    /** What the computer holds at a dotted path of `settings-state`, null for nothing there, read once the page showed the change. */
+    private fun keeps(path: String, expected: String?) {
         var kept: String? = null
-        requireSoon("The computer keeps $path = $kept, not $expected", 20_000) {
+        val same = soon(20_000) {
             var value: Any? = home("settings-state", method = "GET")
             for (part in path.split(".")) value = (value as? JSONObject)?.opt(part)
             kept = when (value) {
@@ -759,6 +823,7 @@ class SettingsPagesJourney : TalkJourney() {
             }
             kept == expected
         }
+        requireThat(same, "The computer keeps $path = $kept, not $expected")
     }
 
     private fun key(code: Int) {
@@ -768,16 +833,26 @@ class SettingsPagesJourney : TalkJourney() {
 
     /** Presses `code` until `selector` holds the keyboard's focus, as a person steps with the arrows or Tab. */
     private fun keyTo(selector: BySelector, code: Int) {
+        val stops = mutableListOf<String>()
         repeat(MOST_KEYS) {
             if (runCatching { focusedIn(selector) }.getOrNull() == true) return
+            stops += runCatching { focusedStop() }.getOrElse { "a stop redrawn as it was read" }
             key(code)
         }
-        requireThat(focusedIn(selector), "${KeyEvent.keyCodeToString(code)} never reached $selector")
+        requireThat(focusedIn(selector), "${KeyEvent.keyCodeToString(code)} never reached $selector, only ${stops.distinct()}")
     }
 
+    private fun focusedStop(): String = device.findObject(By.focused(true))?.let { stop ->
+        "${stop.resourceName ?: stop.contentDescription ?: stop.findObject(By.desc(Pattern.compile(".+")))?.contentDescription ?: stop.className} at ${stop.visibleBounds.toShortString()}"
+    } ?: "nothing focused"
+
     // A switch's row is tagged around the switch, which is the part that takes the focus.
-    private fun focusedIn(selector: BySelector): Boolean =
-        device.findObject(selector)?.let { it.isFocused || it.findObject(By.focused(true)) != null } == true
+    // Compose need not send a scroll event when instrumentation is the only accessibility listener, so a stop that a key
+    // scrolled into view can be missing from the cached nodes.
+    private fun focusedIn(selector: BySelector): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) instrumentation.uiAutomation.clearCache()
+        return device.findObject(selector)?.let { it.isFocused || it.findObject(By.focused(true)) != null } == true
+    }
 
     // A page's nodes are found once it is laid out, which on an emulator drawing in software can be a frame or more
     // before the screen shows it: a picture taken then caught the page it left. Each picture waits until every window

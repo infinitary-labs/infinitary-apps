@@ -67,7 +67,21 @@ The iPhone and iPad record has the same tab in the same place, with Open in plac
 
 ## The Timeline tab
 
-The Timeline tab (`TaskTimelineView`, `src/renderer/src/cards/TaskTimelineView.tsx`) draws the task detail's `time` (`docs/task-record.md`, "Where a task's time went"): the whole's length from created to closed or to now, the clock's two ends, then one row per lane in a fixed order - Working, Checks, Review, Waiting on you, Waiting in line, Merging, Nothing recorded - each with its stretches as bars on one shared track and its total in mono.
+The Timeline tab (`TaskTimelineView`,
+`src/renderer/src/cards/TaskTimelineView.tsx`) draws the task detail's `splitTime`,
+or `time` from a home that sends no split (`docs/task-record.md`,
+"Where a task's time went"):
+the whole's length from created to closed or to now,
+the clock's two ends,
+then one row per lane in a fixed order - Working,
+Checks,
+Review,
+Waiting on you,
+Waiting on other work,
+Waiting for Start,
+Waiting in line,
+Merging,
+Nothing recorded - each with its stretches as bars on one shared track and its total in mono.
 Lanes may overlap, so the totals can add up to more than the whole, and the tab says so under the lanes.
 Hovering or focusing a lane lists its stretches with their times under the clock.
 A task whose record holds no Activity line, or whose home sends no `time`, draws no Timeline tab.
@@ -87,6 +101,12 @@ The prompt grows to six lines or to the room the card has left (`useFootRoom`), 
 It reads three things and stores nothing:
 
 - `tasks.crewmate` (`inf:tasks:crewmate`) is the transcript: `CrewTranscripts` (`src/core/tasks/crewTranscript.ts`) reads every session in `crewmates/<task>/sessions/` through the one session reader, following each as it grows (`SessionFollower`, `src/core/storage/sessionReader.ts`), with the Claude client's own file standing in for the app's copy while it holds a turn's tail, as Activity does (`docs/task-record.md`, "A crewmate's actions").
+  Each session entry's built lines are kept beside the entry the follower holds (`EntryLines`),
+  so a read of a grown session builds and redacts only the entries that are new or changed (it still walks the older ones,
+  and comparing a tail still scans the lines before it),
+  and an unchanged line is the same one read after read,
+  printed once for the tails below;
+  what is kept goes when the follower lets its entries go.
   A transcript whose sessions and record did not move is the same one, and the read is not delivered again (`revision`); it re-reads on the task's events, on each call's start and end and at each turn's end, and each second while it shows, since a call's result lands in the session after the call's own event.
   Each re-read names the revision it holds, and the core answers a transcript that did not move with `{ taskId, revision, unchanged: true }` and no lines, so a long tab carries its lines across only when they changed (`crewmate-transcript-held.md`); a view on a computer whose welcome does not list that change reads without the revision and drops the whole answer as the same one.
   For each task it follows, the core keeps a print of each line of its latest few transcripts by revision (`TranscriptTails`, `src/core/tasks/crewTranscriptTails.ts`), so a re-read naming one of them after the transcript moved gets `{ taskId, base, earlier, from, lines, revision }`: the index of the first line that differs and the lines from there, and the reader keeps the lines it holds before it (`withTail`, `src/shared/crewTranscript.ts`; `crewmate-transcript-tails.md`).
@@ -94,7 +114,30 @@ It reads three things and stores nothing:
   A reader whose tail does not fit what it holds reads the whole transcript again.
   The revision names each session by its file's name and its follower's generation, which no other follower shares, because the client's own file and the app's copy share a name: when one stands in for the other, the transcript moves too, and never keeps lines from before the swap.
   The merge question reads only the words of the lines the captain sent (`captainSent`), from the task's steer, interrupt and brief events alone (`TaskService.eventsOfKinds`), which the reader keeps per task with each session file's path, inode, size and last write and the record's own part of the revision; while none of them moved, a read takes those words without reading or redacting a session, even after other tasks' reads pushed the task out of the followers and transcripts the reader keeps.
-  A task whose record folder holds a session also keeps them on disk, in `crewmates/<task>/captain-words.json` beside its `sessions/`, written off the main thread after a read that had to read its sessions, so the first read after a start takes them while nothing moved; a file whose revision or format differs, or that does not parse, reads as none, and the read reads the sessions again.
+  The record's part of the revision is read without the events' words (`TaskService.transcriptMarks`):
+  the steers,
+  the newest one's id and the inputs that carried them from the `task_events_steer_reads` index,
+  and the stopped turns,
+  whose rows are short;
+  a steer's or brief's words can run to many pages,
+  which SQLite reads from the file around its cache,
+  so the events themselves are read only when the words are read again.
+  Once a session grew,
+  that read takes only its new lines:
+  `CaptainPrompts` (`src/core/tasks/captainPrompts.ts`) keeps each session's prompts whole and,
+  between them,
+  only times and a count,
+  for up to 512 session files,
+  and the captain's lines come from those through the transcript's own rules.
+  It reads the whole transcript instead when a line it shows has no time of its own, or when the transcript may pass `CREW_TRANSCRIPT_LINES_MAX`, whose earliest lines it leaves out.
+  A task whose record folder holds a session also keeps them on disk,
+  in `crewmates/<task>/captain-words.json` beside its `sessions/`,
+  written off the main thread after a read that had to read its sessions,
+  so the first read after a start takes them while nothing moved;
+  a file whose revision or format differs,
+  or that does not parse,
+  reads as none,
+  and the read reads what it does not hold of the sessions.
   A start reads that file and how each session file stands ahead of the first read, off the main thread (`CrewTranscripts.readAhead`).
 - `tasks.crewmate.live` (`inf:tasks:crewmate:live`) is what the crewmate is writing now that its session does not hold yet, and when its running turn began: `CrewLiveText`, fed at the `broadcastEvent` seam and cleared at each call and each turn's end, and the supervisor's own turn clock.
   It is the product's own buffer, in every build: Observe's stays behind Observe's own gate (`docs/dev-observe.md`).
@@ -110,7 +153,16 @@ The transcript's lines (`CrewLine`, `src/shared/crewTranscript.ts`):
   Nothing inside the brief, the turn's added context or an attached file's preview is read as a steer, even words a later steer repeats, and a message quoting that context's words stays a message.
   A first prompt its receipt kept nothing for, such as one whose receipt was kept before receipts named their row, has no known boundary: it reads whole when no captain's message - the only kind that carries files - opens after the brief (`CAPTAIN_MESSAGE_OPENINGS`), and otherwise as the served brief alone, since neither quoted words nor clocks, which differ between computers, say what rode with it; nothing past the brief is read as delivered, and each steer reads as its own line where its record places it.
   A first prompt the served brief is not found in, such as one from before receipts were kept, ends its brief at the first captain's message opening (`CAPTAIN_MESSAGE_OPENINGS`) or matched steer instead.
-- The crewmate's own words, in the app's face.
+- The crewmate's own words,
+  in the app's face,
+  with the few marks crewmates write drawn as formatting (`readSaid`,
+  `SaidText`):
+  bold,
+  inline code,
+  fenced code blocks,
+  bulleted and numbered lists and headings,
+  in what it said and in the words it is still writing.
+  Every other mark stays the text it was, a pair of `**` closes only on its own line, and words with no mark read exactly as written.
 - Every call to a tool, in two lines: the tool's name, its target - a path in the working copy relative to it, a command, a page - and the line the crewmate wrote with the call, then what it answered, folded to its first line and a count a press opens.
   A task command such as `infinitary-browser-axi`, in the shell or in the tool that carries the app's commands under a sandbox policy, for an unsafe data reader or with no task channel (`app_command`), names only what it was asked to do (`infinitary-browser-axi fill`, `taskCommandShown`), never its other words, which may hold what a crewmate typed into a page (`docs/axi-commands.md`).
   The whole text is read on its own when the fold opens (`inf:tasks:crewmate:result`), so a long session's transcript stays small.

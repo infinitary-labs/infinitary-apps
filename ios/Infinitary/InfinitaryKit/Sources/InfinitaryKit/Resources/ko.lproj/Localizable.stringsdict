@@ -269,6 +269,20 @@
       <string>%1$ld개 충돌</string>
     </dict>
   </dict>
+  <key>batchesPanelPracticeClashesKey</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld개 %2$@와(과) 충돌</string>
+    </dict>
+  </dict>
   <key>batchesPanelPracticeClashesWith</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -323,6 +337,34 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld개 재구성 중</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeRefused</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld개 들어갈 수 없음</string>
+    </dict>
+  </dict>
+  <key>batchesPanelPracticeTrying</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld개 지금 시도 중</string>
     </dict>
   </dict>
   <key>batchesPanelPracticeUnchecked</key>
@@ -885,6 +927,20 @@
       <string>내 메시지 %1$ld개</string>
     </dict>
   </dict>
+  <key>cardRecordSpendUnpriced</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@responses@</string>
+    <key>responses</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>가격 없는 응답 %1$ld개</string>
+    </dict>
+  </dict>
   <key>cardRevisedPartsNew</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1151,6 +1207,104 @@
       <string>설정 · 값 %1$ld개</string>
     </dict>
   </dict>
+  <key>communityPanelsBest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>패널 %1$ld개, 일치도순</string>
+    </dict>
+  </dict>
+  <key>communityPanelsNewest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>패널 %1$ld개, 최신순</string>
+    </dict>
+  </dict>
+  <key>communityRunbooksBest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>런북 %1$ld개, 일치도순</string>
+    </dict>
+  </dict>
+  <key>communityRunbooksNewest</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>런북 %1$ld개, 최신순</string>
+    </dict>
+  </dict>
+  <key>communityShowAllPanels</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>패널 %1$ld개 모두 보기</string>
+    </dict>
+  </dict>
+  <key>communityShowAllRunbooks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>런북 %1$ld개 모두 보기</string>
+    </dict>
+  </dict>
+  <key>communityShowMoreCount</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld개 더 보기</string>
+    </dict>
+  </dict>
   <key>composerLines</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -1373,6 +1527,34 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld번 고쳤지만 검사를 통과하지 못했어요 - 일등항해사가 어떻게 할지 물어볼 거예요</string>
+    </dict>
+  </dict>
+  <key>feedServerRestarted</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@minutes@</string>
+    <key>minutes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$@에서 Infinitary가 %2$ld분 동안 전혀 실행되지 않았고 깨워도 소용이 없어 다시 시작했어요.</string>
+    </dict>
+  </dict>
+  <key>feedServerWoken</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@minutes@</string>
+    <key>minutes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$@에서 시스템이 Infinitary를 %2$ld분 동안 멈춰 두었어요. 다시 깨워서 멈춘 곳부터 이어 가고 있어요.</string>
     </dict>
   </dict>
   <key>feedTagCheckFinished</key>
@@ -1739,7 +1921,7 @@
       <string>제공된 다른 모델 %1$ld개는 수준이 없어요</string>
     </dict>
   </dict>
-  <key>nowPanelBoardDroppedToggle</key>
+  <key>nowPanelBoardAskFold</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
     <string>%1$#@count@</string>
@@ -1750,7 +1932,21 @@
       <key>NSStringFormatValueTypeKey</key>
       <string>ld</string>
       <key>other</key>
-      <string>중단됨 · %1$ld</string>
+      <string>%1$ld개 완료</string>
+    </dict>
+  </dict>
+  <key>nowPanelBoardAsksLabel</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>내 요청, 메시지 %1$ld개</string>
     </dict>
   </dict>
   <key>nowPanelBoardListLabel</key>
@@ -2411,6 +2607,20 @@
       <string>%2$@의 작업 %1$ld개는 이제 끌어오기 요청 없이 로컬에서 진행됩니다.</string>
     </dict>
   </dict>
+  <key>projectsFolderFollowed</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%2$@은(는) 이제 옮긴 폴더를 사용해요. 열린 작업 %1$ld개도 함께 옮겨졌어요.</string>
+    </dict>
+  </dict>
   <key>projectsMoveAsks</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -2647,6 +2857,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld분 전</string>
+    </dict>
+  </dict>
+  <key>recordAttentionPartsDo</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>부분 %1$ld개가 작업을 해요</string>
     </dict>
   </dict>
   <key>recordCompacted</key>
@@ -3111,6 +3335,48 @@
       <string>이 프로젝트에는 치워 둔 카드가 없어요. 다른 프로젝트에 %1$ld장을 치워 뒀어요</string>
     </dict>
   </dict>
+  <key>remoteLoginNeedsToolsNext</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>그곳의 소프트웨어 앱이나 패키지 관리자로 설치한 다음 다시 요청하세요.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedAddLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld분 시간 제한에 도달해서 %2$@용 Infinitary 준비가 멈췄어요.</string>
+    </dict>
+  </dict>
+  <key>remoteLoginStoppedUpdateLimit</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld분 시간 제한에 도달해서 %2$@의 Infinitary 업데이트가 멈췄어요.</string>
+    </dict>
+  </dict>
   <key>secretsAllowShort</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3307,6 +3573,20 @@
       <string>%1$@ · %2$ld개 로그인 필요</string>
     </dict>
   </dict>
+  <key>settingsAppearanceThemeAll</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>테마 %1$ld개 모두 보기</string>
+    </dict>
+  </dict>
   <key>settingsAutomationCostDay</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -3431,6 +3711,20 @@
       <string>ld</string>
       <key>other</key>
       <string>작업 %1$ld개가 %2$@에서 이어집니다. 각각 이 컴퓨터가 가져온 마지막 커밋부터 이어집니다.</string>
+    </dict>
+  </dict>
+  <key>settingsDevicesCarryAskOnThis</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>작업 %1$ld개가 이 컴퓨터에서 이어집니다. 각각 이 컴퓨터가 가져온 마지막 커밋부터 이어집니다.</string>
     </dict>
   </dict>
   <key>settingsDevicesCarryEarlier</key>
@@ -3767,6 +4061,20 @@
       <string>ld</string>
       <key>other</key>
       <string>일등항해사의 컴퓨터예요. 모든 컴퓨터의 일등항해사와 선원들이 이 로그인으로 %2$@에 닿아요.</string>
+    </dict>
+  </dict>
+  <key>settingsKeyboardKeylessShow</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>키 없는 명령 %1$ld개 보기</string>
     </dict>
   </dict>
   <key>settingsPhoneAutomationActive</key>
@@ -4189,6 +4497,104 @@
       <string>%2$@에는 숫자 %1$ld개가 들어가고, 최대 동시 선원이 항상 맨 앞에 와요. 이미지에서 숫자를 누르면 바꿀 수 있어요.</string>
     </dict>
   </dict>
+  <key>settleAgoDays</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld일 전</string>
+    </dict>
+  </dict>
+  <key>settleAgoHours</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld시간 전</string>
+    </dict>
+  </dict>
+  <key>settleAgoMinutes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld분 전</string>
+    </dict>
+  </dict>
+  <key>settleBatchSentBackSummaryTimes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>일괄 끌어오기 요청에서 %1$ld번 돌려보내짐</string>
+    </dict>
+  </dict>
+  <key>settleBatchSentBackTimes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld번 돌려보내짐</string>
+    </dict>
+  </dict>
+  <key>settleDurationHours</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld시간 %2$@분</string>
+    </dict>
+  </dict>
+  <key>settleDurationMinutes</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>%1$ld분</string>
+    </dict>
+  </dict>
   <key>shareNotesCount</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4525,6 +4931,34 @@
       <string>선원이 남긴 항목 %1$ld개, %2$@</string>
     </dict>
   </dict>
+  <key>taskStatusPartsDoWork</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>부분 %1$ld개가 작업을 해요</string>
+    </dict>
+  </dict>
+  <key>taskStatusWaitingOnTasks</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>작업 %1$ld개 기다리는 중</string>
+    </dict>
+  </dict>
   <key>uiCardListAside</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4609,6 +5043,20 @@
       <string>· %1$ld개 건너뜀</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunDeclared</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%2$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>프로세서 %2$ld개 · %1$@GB 선언</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunFree</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4637,6 +5085,20 @@
       <string>%1$@에서 프로그램 종료 · 남은 프로세스 %2$ld개</string>
     </dict>
   </dict>
+  <key>uiTaskResourceRunProgramEndedHere</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>이 컴퓨터에서 프로그램 종료 · 남은 프로세스 %1$ld개</string>
+    </dict>
+  </dict>
   <key>uiTaskResourceRunWaited</key>
   <dict>
     <key>NSStringLocalizedFormatKey</key>
@@ -4649,6 +5111,34 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$ld분째 대기 중</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceUseProcesses</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processes@</string>
+    <key>processes</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>프로세스 %1$ld개</string>
+    </dict>
+  </dict>
+  <key>uiTaskResourceUseProcessors</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@processors@</string>
+    <key>processors</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>프로세서 %2$@개</string>
     </dict>
   </dict>
   <key>updateSourceAvailable</key>
@@ -4677,6 +5167,20 @@
       <string>ld</string>
       <key>other</key>
       <string>%1$@에 아직 새 커밋이 %3$ld개 있어요(%2$@까지).</string>
+    </dict>
+  </dict>
+  <key>updateWorkResuming</key>
+  <dict>
+    <key>NSStringLocalizedFormatKey</key>
+    <string>%1$#@count@</string>
+    <key>count</key>
+    <dict>
+      <key>NSStringFormatSpecTypeKey</key>
+      <string>NSStringPluralRuleType</string>
+      <key>NSStringFormatValueTypeKey</key>
+      <string>ld</string>
+      <key>other</key>
+      <string>업데이트로 멈춘 작업 %1$ld개를 다시 시작하고 있어요.</string>
     </dict>
   </dict>
   <key>wrappedRunUnit</key>

@@ -1,17 +1,21 @@
 import { existsSync } from "node:fs";
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
+import { isDeepStrictEqual } from "node:util";
 import { isAuthFailureMessage } from "@shared/authFailure";
 import { CLAUDE_ACCESS_RENEW_WORDS, claudeAccessRefusedText } from "@shared/claudeAccess";
 import { isCustomApiProvider } from "@shared/customApi";
 import * as m from "@shared/i18n/messages.generated";
 import { saidLine } from "@shared/i18n/said";
 import { FIRSTMATE_SESSION_ID } from "@shared/observe";
-import { isRunawayProviderError } from "@shared/plainProblem";
+import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
 import { backendForProvider, catalogEntry } from "@shared/providers";
 import { clockTime, type QuotaSnapshotView } from "@shared/quota";
 import { type SeatToolHeard, seatServing } from "../axi/seatCommands";
 import type { ServedSequences } from "../personal/sequencesSkill";
+import { FIRSTMATE_CONTRACT_VERSION, firstmatePromptSha } from "../pi/piResources";
 import { createPiSessionFactory } from "../pi/sessionFactory";
+import { removePastRefusals } from "../removePastRefusals";
+import { LATE_TURN_MS } from "../session/lateTurnCut";
 import type {
   ModelSession,
   SessionEvent,
@@ -23,6 +27,7 @@ import type {
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { FirstmatePaused } from "../storage/settingsStore";
 import { QUIT_SETTLE_MS } from "./crewRuntime";
+import type { BeginDecision } from "./decisionCapture";
 import type { FirstmateAgentOptions } from "./firstmateAgent";
 import {
   crewOnlyFirstmate,
@@ -32,6 +37,7 @@ import {
   preflightModel,
   resolveModel,
 } from "./firstmateModelPick";
+import { FirstmateRefusals, type RefusedSeat } from "./firstmateRefusals";
 import type { buildFirstmateTools } from "./firstmateTools";
 import {
   creditsOfferSentence,
@@ -49,6 +55,7 @@ import type { SeatMoveReason, SeatMover, WakeSeat } from "./noticeWakes";
 import {
   ALLOWANCE_CHECKING_WORDS,
   allowanceCheckedWords,
+  type FirstmateThinkingLevel,
   firstmateContractStamp,
   type SeatBackend,
   type SeatBinding,
@@ -58,6 +65,7 @@ import {
   seatSessionSpec,
 } from "./seat";
 import { digestFor, seatBackendOf, seatIdentity } from "./seatDigest";
+import { SeatSummaryPoint } from "./seatSummaryPoint";
 
 /**
  * Consecutive flagship runaways (max_time_limit / token-generation /
@@ -69,17 +77,14 @@ const RUNAWAY_REFUSE_AFTER = 2;
 /** The inbox ref the moved seat's wake rides (W1 S9). */
 const SEAT_MOVED_REF = "seat-moved";
 
-/** Why an attach the quit stopped ended; it reaches no card or feed line. */
-// i18n-exempt: why a stopped attach ended; it reaches no card or feed line
-const QUIT_STOPPED_ATTACH = "The app quit before your first mate attached.";
-
 export function formatFlagshipError(
   model: { provider: string; id: string } | undefined | null,
   error: string,
 ): string {
   const trimmed = error.trim();
   if (!trimmed) return "unknown error";
-  if (!model) return trimmed;
+  // The app's own slowness: naming the model would blame it.
+  if (!model || commandWaitedOn(trimmed) !== undefined) return trimmed;
   const name = catalogEntry(model.provider)?.name ?? model.provider;
   const prefix = `${name} ${model.id}: `;
   if (trimmed.startsWith(prefix)) return trimmed;
@@ -104,7 +109,8 @@ export function seatSiblingLine(to: string, why: string): string {
  * (`FirstmateSeatHost`).
  */
 
-type FirstmateSeatHost = {
+export type FirstmateSeatHost = {
+  now(): number;
   /** A turn is running: a change waits for its idle boundary. */
   running(): boolean;
   /** The tools, paging each answer inside what the seat's client takes whole. */
@@ -114,6 +120,8 @@ type FirstmateSeatHost = {
     commands: boolean,
   ): ReturnType<typeof buildFirstmateTools>;
   sequences(): ServedSequences;
+  /** The app command the running turn waits on, for the line its time limit cuts it with. */
+  waitingOn(): string | undefined;
   /** What the conversation read is no longer vouched for: the next input is complete. */
   contextChanged(): void;
   /**
@@ -121,15 +129,30 @@ type FirstmateSeatHost = {
    * conversation keeps what it read, and another one reads it all again.
    */
   sessionOpened(conversation: string): void;
+  /**
+   * The conversation goes on in a cut copy, `conversation`: the next input is
+   * complete. Settles once what that input reads ahead is read.
+   */
+  conversationCut(conversation: string): Promise<void>;
+  /** The conversation is whole again, under `conversation`; what was read stays read. */
+  conversationWhole(conversation: string): void;
   onSessionEvent(event: SessionEvent): void;
+  /** The attached session is let go: none of its events arrive any more. */
+  sessionReleased(): void;
   /** One delivery attempt of the first mate's inbox lane. */
   drain(): Promise<void>;
 };
 
 export class FirstmateSeat {
   session: ModelSession | undefined;
-  /** The attach in flight, so a second asker shares it. */
-  creating: Promise<ModelSession> | undefined;
+  /** The attach in flight, so a second asker shares it; settles without a session once stopped. */
+  creating: Promise<ModelSession | undefined> | undefined;
+  /** The purge under way, which stops the attach in flight and holds back the next (`forget`). */
+  private purging: Promise<void> | undefined;
+  /** The late turn's cut in flight, so a second asker shares it and no pass writes the files meanwhile. */
+  cutting: Promise<void> | undefined;
+  /** The conversation whose cut copy did not open: it goes on whole. */
+  private wholeOnly: string | undefined;
   private unsubscribe: (() => void) | undefined;
   /** Set by the quit: no attach goes on after it (`dispose`). */
   private disposed = false;
@@ -142,6 +165,8 @@ export class FirstmateSeat {
   /** After RUNAWAY_REFUSE_AFTER, idle turns wait for Retry rather than hang. */
   runawayRefused = false;
   private readonly seats: SessionFactories;
+  /** Where this conversation summarizes. */
+  readonly summaryPoint: SeatSummaryPoint;
   /** The tool surface fingerprint of the bound session (R2 contract stamp). */
   toolsSha: string | null = null;
   /** The bound backend's served prompt sha (R2 contract stamp); it differs on Claude. */
@@ -176,6 +201,13 @@ export class FirstmateSeat {
   /** The attached seat: its session's identity on the digest, provider and model. */
   boundSeat: { identity: string; provider: string; model: string } | undefined;
   /**
+   * The seat a closing turn's digest line names. None during a purge: a turn
+   * it cuts closes after `removeConversation` emptied the digest.
+   */
+  get digestSeat(): FirstmateSeat["boundSeat"] {
+    return this.purging ? undefined : this.boundSeat;
+  }
+  /**
    * A move waiting for the attachment that carries it out: that
    * attachment's first turn gets the `seat-moved` wake, which says who
    * chose it.
@@ -184,11 +216,15 @@ export class FirstmateSeat {
     | { from: WakeSeat; fromIdentity: string | undefined; by: SeatMover; reason?: SeatMoveReason }
     | undefined;
 
+  readonly refusals: FirstmateRefusals;
+
   constructor(
     private readonly options: FirstmateAgentOptions,
     private readonly host: FirstmateSeatHost,
   ) {
     this.localSeat = options.localOrchestrator;
+    this.refusals = new FirstmateRefusals(options, this);
+    this.summaryPoint = new SeatSummaryPoint(options.settings);
     this.seats = options.seats ?? {
       pi: createPiSessionFactory({ agentDir: options.paths.piAgentDir }),
     };
@@ -203,6 +239,14 @@ export class FirstmateSeat {
    */
   async setLocalOrchestrator(seat: LocalOrchestratorSeat | undefined): Promise<void> {
     this.localSeat = seat;
+    this.reattachWhenIdle();
+  }
+
+  /**
+   * What the seat serves changed, such as the tools it holds: open the same conversation again
+   * over it, now when idle, else at the pre-turn admission check.
+   */
+  reattachWhenIdle(): void {
     if (this.creating) {
       this.seatChanged = true;
       return;
@@ -226,6 +270,7 @@ export class FirstmateSeat {
     this.unsubscribe = undefined;
     this.session?.dispose();
     this.session = undefined;
+    this.host.sessionReleased();
   }
 
   /**
@@ -281,11 +326,33 @@ export class FirstmateSeat {
   /**
    * The purge (captain decision Q4): let go of the rolling session, forget
    * every backend's pointer and the digest, and remove the transcripts.
+   * `cleared` empties what else the purge deletes, before an attach that waited
+   * for the purge goes on. An attach already in flight as it began stops, and
+   * whoever asked for it asks again once the purge is done. A folder that
+   * refuses removal leaves the rest to go; the answer is the refusals.
    */
-  async forget(): Promise<void> {
+  async forget(cleared: () => void): Promise<unknown[]> {
+    let done = () => {};
+    const purge = new Promise<void>((resolve) => {
+      done = resolve;
+    });
+    // Before the detach, which hands back a message the client still held and
+    // so drains the lane at once: an attach there would write its session into
+    // the folders being removed, and the removal would fail.
+    this.purging = purge;
+    try {
+      const refusals = await this.removeConversation();
+      cleared();
+      return refusals;
+    } finally {
+      if (this.purging === purge) this.purging = undefined;
+      done();
+    }
+  }
+
+  private async removeConversation(): Promise<unknown[]> {
     const session = this.session;
     this.detach();
-    this.creating = undefined;
     this.runawayStreak = 0;
     this.runawayRefused = false;
     // Every backend keeps its own rolling session; the purge forgets them all.
@@ -294,17 +361,25 @@ export class FirstmateSeat {
     this.options.settings.setFirstmateAntigravitySession(null);
     // The turns the digest carries across belong to the sessions just forgotten.
     this.options.settings.setFirstmateSeatDigest([]);
+    this.options.settings.setFirstmateReload(null);
     // The Claude seat copies its transcript as the client exits. Wait for that
     // last write, then remove every Firstmate transcript directory. The
     // supervision session retired with S7c; a leftover transcripts dir still goes.
-    // The client's own copies under ~/.claude/projects stay.
-    await session?.closed().catch(() => {});
+    // The client's own copies under ~/.claude/projects stay. An attach in flight
+    // writes there too, until it has stopped and what it opened has closed, and
+    // so does a late turn's cut, until it finds its session closed.
     await Promise.all([
-      rm(this.options.paths.firstmateSessionsDir, { recursive: true, force: true }),
-      rm(this.options.paths.firstmateClaudeDir, { recursive: true, force: true }),
-      rm(this.options.paths.firstmateAntigravityDir, { recursive: true, force: true }),
-      rm(this.options.paths.supervisionSessionsDir, { recursive: true, force: true }),
+      session?.closed().catch(() => {}),
+      this.creating?.catch(() => {}),
+      this.cutting,
     ]);
+    const refusals = await Promise.all([
+      removePastRefusals(this.options.paths.firstmateSessionsDir),
+      removePastRefusals(this.options.paths.firstmateClaudeDir),
+      removePastRefusals(this.options.paths.firstmateAntigravityDir),
+      removePastRefusals(this.options.paths.supervisionSessionsDir),
+    ]);
+    return refusals.flat();
   }
 
   /** Peek for Observe: the model this rolling session is on. */
@@ -312,30 +387,59 @@ export class FirstmateSeat {
     return this.session?.modelRef() ?? this.options.settings.getFirstmateModel();
   }
 
+  /** Who decides in a turn this seat serves, and the contract it is served under. */
+  decisionStamp(
+    session: ModelSession,
+    thinkingLevel: FirstmateThinkingLevel,
+  ): Pick<BeginDecision, "producer" | "contract"> {
+    return {
+      producer: {
+        actor: "firstmate",
+        role: "firstmate",
+        model: session.modelRef() ?? null,
+        accountId: this.boundAccountId ?? null,
+        thinkingLevel,
+      },
+      contract: {
+        version: FIRSTMATE_CONTRACT_VERSION,
+        promptSha: this.promptSha ?? firstmatePromptSha(),
+        toolsSha: this.toolsSha,
+      },
+    };
+  }
+
   sessionFile(): string | null {
     return this.session?.recordPath() ?? null;
   }
 
   async ensureSession(): Promise<ModelSession | undefined> {
+    while (this.purging) await this.purging;
     if (this.disposed) return undefined;
     if (this.session) return this.session;
-    if (this.creating) return this.creating.catch(() => undefined);
+    if (this.creating) {
+      try {
+        await this.creating;
+      } catch {
+        return undefined;
+      }
+      return this.session ?? this.ensureSession();
+    }
     this.attaching = undefined;
     this.pausedAtAttach = false;
     this.creating = this.doCreateSession();
-    let failure: string;
+    let failure: string | undefined;
     try {
-      const session = await this.creating;
-      this.session = session;
-      return session;
+      await this.creating;
     } catch (caught) {
-      // A quit stopped the attach: nothing failed that a card should say.
       if (this.disposed) return undefined;
       failure = caught instanceof Error ? caught.message : String(caught);
       this.sessionFailure = failure;
     } finally {
       this.creating = undefined;
     }
+    // A purge stops an attach, or lets go of what it opened before this line
+    // runs: neither is a failure, so it is asked for again.
+    if (failure === undefined) return this.session ?? this.ensureSession();
     // An attach a typed fact on its account explains - no client on this
     // Mac to run the seat - is that account's pause, through the ladder
     // like any other (W1 S12): its card in its class's words, and a move
@@ -362,7 +466,8 @@ export class FirstmateSeat {
   /** Why the last session create failed, for the ask that turn had opened. */
   sessionFailure: string | undefined;
 
-  private async doCreateSession(): Promise<ModelSession> {
+  /** Attaches the session, or stops with none once a quit or a purge began. */
+  private async doCreateSession(): Promise<ModelSession | undefined> {
     const left = this.localSeat ? undefined : crewOnlyFirstmate(this.options);
     const model = resolveModel(this.options, this.localSeat);
     if (!model) {
@@ -378,7 +483,7 @@ export class FirstmateSeat {
       : this.options.flagship
         ? await this.options.flagship.resolveBinding(model.provider)
         : { backend: "pi", runtime: this.options.modelRuntime };
-    if (this.disposed) throw new Error(QUIT_STOPPED_ATTACH);
+    if (this.disposed || this.purging) return undefined;
     const factory = this.seats[binding.backend];
     if (!factory) {
       // No factory seats this backend: the create fails like any other, so
@@ -440,18 +545,30 @@ export class FirstmateSeat {
           : {}),
         instructions: { text: sequences.text, sha: sequences.sha },
         ...(resume ? { resume } : {}),
-        summaryPoint: () => this.options.settings.getSummaryPoint(),
+        summaryRule: (automatic) => this.summaryPoint.rule(automatic),
+        onRequestTokens: (tokens) => {
+          if (writer !== undefined && writer === this.session)
+            this.summaryPoint.requestHeld(tokens);
+        },
+        waitingOn: () => this.host.waitingOn(),
       }),
     );
-    if (this.disposed) {
+    if (this.disposed || this.purging) {
       session.dispose();
-      throw new Error(QUIT_STOPPED_ATTACH);
+      // The purge removes the folders it writes its last copy into next.
+      if (this.purging) await session.closed().catch(() => {});
+      return undefined;
     }
     // A session resumed on the conversation the delivery view was read in
     // keeps that view; a new id (a fresh start, a move, a context recovery,
     // a client with no transcript) reads the whole context again, and a
     // renewal below resets it too.
-    this.host.sessionOpened(seatIdentity(binding.backend, session.sessionId));
+    const conversation = seatIdentity(binding.backend, session.sessionId);
+    this.host.sessionOpened(conversation);
+    this.summaryPoint.opened(
+      conversation,
+      resume !== undefined && isDeepStrictEqual(session.resume(), resume),
+    );
     writer = session;
     this.rememberResume(session);
     this.unsubscribe = session.subscribe((event) => this.host.onSessionEvent(event));
@@ -473,6 +590,9 @@ export class FirstmateSeat {
     };
     this.boundSeat = seat;
     this.announceMove(seat);
+    // With no wait since the look above, so a purge finds this attach still to
+    // stop or its session to let go of.
+    this.session = session;
     return session;
   }
 
@@ -526,6 +646,7 @@ export class FirstmateSeat {
     this.noteRenewal(renewal, backend, seat);
     const renewed = { ...seat, identity: seatIdentity(backend, session.sessionId) };
     this.host.sessionOpened(renewed.identity);
+    this.summaryPoint.opened(renewed.identity, false);
     this.boundSeat = renewed;
     this.announceMove(renewed);
   }
@@ -674,21 +795,28 @@ export class FirstmateSeat {
   /**
    * Apply an explicit flagship pin change now if the session is idle; a
    * busy session picks it up at the next idle boundary (the pre-turn
-   * admission check), never mid-turn.
+   * admission check), never mid-turn. `from` is the account the setting named
+   * before: a seat with no attachment since the app started has no other
+   * record of the account it leaves.
    */
-  async applyAccountSetting(): Promise<void> {
+  async applyAccountSetting(from?: string | null): Promise<void> {
     const flagship = this.options.flagship;
-    if (!flagship || !this.session) return;
-    if (this.localSeat) return;
-    if (this.host.running() || this.session.isStreaming()) return;
+    if (!flagship || this.localSeat) return;
+    if (this.host.running() || this.session?.isStreaming()) return;
     const persisted = this.options.settings.getFirstmateAccount();
-    if (!persisted || persisted === this.boundAccountId) return;
+    if (!persisted || persisted === (this.boundAccountId ?? from)) return;
     if (!flagship.isEligible(persisted)) return;
+    this.refusals.leave();
+    if (!this.session) {
+      void this.host.drain();
+      return;
+    }
     // The same ledger row admission writes when the change waits for idle.
     flagship.record("pinned", persisted, [
       `the setting names ${flagship.labelOf(persisted) ?? persisted}`,
     ]);
     await this.rebind(persisted);
+    void this.host.drain();
   }
 
   /**
@@ -720,6 +848,7 @@ export class FirstmateSeat {
     }
     this.captainChoseWaitingMove();
     this.options.settings.setFirstmateBinding(model, accountId ?? null);
+    this.refusals.leave();
     // The captain chose the seat outright: a pending way back is moot.
     if (this.options.settings.getFirstmateMovedFrom()) {
       this.options.settings.setFirstmateMovedFrom(null);
@@ -735,7 +864,10 @@ export class FirstmateSeat {
       this.modelChanged = true;
       return;
     }
-    if (!this.session) return;
+    if (!this.session) {
+      void this.host.drain();
+      return;
+    }
     if (this.host.running() || this.session.isStreaming()) {
       this.modelChanged = true;
       return;
@@ -752,8 +884,82 @@ export class FirstmateSeat {
    * waits in the durable inbox.
    */
   async admitTurn(initial: ModelSession): Promise<ModelSession | undefined> {
+    const session = await this.admitSession(initial);
+    if (!session || !this.late(session)) return session;
+    this.cutting ??= this.cutLate(session).finally(() => {
+      this.cutting = undefined;
+    });
+    await this.cutting;
+    if (this.disposed || this.session === session) return session;
+    // A model or account change let go of the session meanwhile.
+    const reopened = await this.ensureSession();
+    return reopened && this.admitTurn(reopened);
+  }
+
+  /**
+   * Whether the turn about to start is a late one that could go on in a cut
+   * copy (docs/orchestrator-contract.md, "A late turn's cut"): an hour or
+   * more after the last request began, no provider has its prompt cache.
+   */
+  private late(session: ModelSession): boolean {
+    if (this.cutting) return true;
+    const last = this.options.lastRequestAt?.();
+    return (
+      session.cutForLateTurn !== undefined &&
+      last !== undefined &&
+      this.host.now() - last >= LATE_TURN_MS &&
+      !this.host.running() &&
+      !session.isStreaming() &&
+      this.wholeOnly !== this.boundSeat?.identity
+    );
+  }
+
+  /** A cut that fails leaves the turn to the whole conversation. */
+  private async cutLate(session: ModelSession): Promise<void> {
+    try {
+      // A session that starts over for changed instructions holds nothing to cut.
+      this.serveInstructionsAt(session);
+      const backend = session.resume()?.backend;
+      if (!backend || !(await session.cutForLateTurn?.()) || this.session !== session) return;
+      await this.host.conversationCut(seatIdentity(backend, session.sessionId));
+    } catch (caught) {
+      console.warn("[firstmate] a late turn goes on whole; its cut failed:", caught);
+    }
+  }
+
+  /**
+   * The cut conversation's first request came out. The saved pointer stays on
+   * the original until the model answers in the copy, so a restart before
+   * then opens the original.
+   */
+  lateCutSettled(event: Extract<SessionEvent, { type: "late_cut" }>): void {
+    const { session, boundSeat: seat } = this;
+    const backend = session?.resume()?.backend;
+    if (!session || !seat || !backend) return;
+    const identity = seatIdentity(backend, session.sessionId);
+    if (event.outcome === "refused") {
+      this.wholeOnly = identity;
+      this.host.conversationWhole(identity);
+      if (event.inputLost) this.host.contextChanged();
+      return;
+    }
+    if (identity === seat.identity) return;
+    this.rememberResume(session);
+    this.summaryPoint.carried(identity);
+    // The copy holds the turns its original served, so a move back is not told them again.
+    this.options.settings.setFirstmateSeatDigest(
+      this.options.settings
+        .getFirstmateSeatDigest()
+        .map((entry) => (entry.seat === seat.identity ? { ...entry, seat: identity } : entry)),
+    );
+    this.boundSeat = { ...seat, identity };
+  }
+
+  private async admitSession(initial: ModelSession): Promise<ModelSession | undefined> {
     if (this.runawayRefused) return undefined;
     let session = initial;
+    // The client starts again on the same conversation at the coming prompt.
+    if (this.summaryPoint.moved()) void session.detach();
     // The dev-only local seat (roadmap 1.7) changed while a turn ran: this
     // idle boundary is where the rolling session moves onto it, or off it.
     while (this.seatChanged) {
@@ -991,6 +1197,7 @@ export class FirstmateSeat {
       }`;
       const resets = this.savedResetsWords(accountId, providerName);
       const offer = flagship.creditsOffer(accountId);
+      if (offer?.unknown) return `${spent} ${creditsOfferSentence(offer)}${checked}${resets}`;
       if (offer)
         return `${spent} ${creditsOfferSentence(offer)} Your messages are kept, and your first mate and crew wait until then unless you keep going on credits.${checked}${resets}`;
       if (pause.model)
@@ -1344,8 +1551,15 @@ export class FirstmateSeat {
       return;
     }
     const flagship = this.options.flagship;
-    const accountId = flagship?.deriveForProvider(providerId);
-    const fromAccount = this.boundAccountId;
+    const fromAccount = this.seatAccount();
+    // A named model of the provider it is on is another model of the same
+    // account, so the move never takes a sibling account in its place.
+    const stays =
+      named !== undefined &&
+      fromAccount !== undefined &&
+      flagship?.providerOf(fromAccount) === providerId &&
+      flagship.isEligible(fromAccount);
+    const accountId = stays ? fromAccount : flagship?.deriveForProvider(providerId);
     const fromProvider =
       (fromAccount ? flagship?.providerOf(fromAccount) : undefined) ?? this.boundSeat?.provider;
     const pause = fromAccount ? flagship?.pause(fromAccount) : undefined;
@@ -1383,7 +1597,12 @@ export class FirstmateSeat {
     // Rows held for the account the seat leaves (a spent allowance's reset)
     // are due on the seat it goes to.
     this.options.inbox.endOutage(FIRSTMATE_RECIPIENT);
-    if (this.host.running() || this.session?.isStreaming()) return; // applies at the next idle boundary
+    // A running turn's end, or the turn an attach in flight is for, passes
+    // admission next, which re-opens on this model.
+    if (this.host.running() || this.creating || this.session?.isStreaming()) {
+      this.modelChanged = true;
+      return;
+    }
     this.detach();
     const session = await this.ensureSession();
     if (session) void this.host.drain();
@@ -1413,6 +1632,9 @@ export class FirstmateSeat {
 
   /** Auth-vs-generic dispatch for every failure channel (create, throw, provider). */
   raiseSessionFailureCard(message: string): void {
+    // The lane serves the words again by itself (`releaseAfterProviderFailure`),
+    // so the card would ask the captain for nothing; the feed line tells the cut.
+    if (commandWaitedOn(message) !== undefined) return;
     if (isAuthFailureMessage(message) || message.includes("No signed-in model")) {
       const account = this.seatAccount();
       const access = account ? this.options.flagship?.accessOf(account) : undefined;
@@ -1491,6 +1713,29 @@ export class FirstmateSeat {
     });
   }
 
+  refusalAccount(model: { provider: string }): string {
+    return this.boundAccountId ?? model.provider;
+  }
+
+  choiceWaits(): boolean {
+    if (this.boundLocal) return this.seatChanged;
+    const account = this.options.settings.getFirstmateAccount();
+    return Boolean(
+      this.modelChanged ||
+        this.seatChanged ||
+        (account &&
+          account !== this.boundAccountId &&
+          this.options.flagship?.isEligible(account) === true),
+    );
+  }
+
+  refusedSeat(): RefusedSeat | undefined {
+    const model = this.session?.modelRef() ?? this.options.settings.getFirstmateModel();
+    if (!model) return undefined;
+    const provider = this.providerNameOf(model.provider);
+    return { model, provider, account: this.boundAccountId, local: Boolean(this.boundLocal) };
+  }
+
   withdrawPicturesCard(reason: string): void {
     this.options.supervisor.cards.hostCards.withdrawHostCard(FIRSTMATE_PICTURES_CARD_ID, reason);
   }
@@ -1512,6 +1757,8 @@ export class FirstmateSeat {
    * changes the captain's chosen default flagship.
    */
   noteRunaway(error: string): void {
+    // A turn cut while it waited on the app says nothing about the model.
+    if (commandWaitedOn(error) !== undefined) return;
     if (!isRunawayProviderError(error)) {
       this.runawayStreak = 0;
       return;

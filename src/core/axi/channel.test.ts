@@ -282,6 +282,52 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     expect(browser.calls.filter((call) => call.op === "inspect")).toEqual([]);
   });
 
+  it("keeps the answer of each overlapping command that runs past the shell's limit and reads each back once", async () => {
+    // INF-18683: two commands of one tool that both ran past the limit kept
+    // one answer, so the first's was lost though it had printed running.
+    const channel = await openChannel();
+    const browser = standIn("Sign up");
+    const releases: (() => void)[] = [];
+    browser.act = vi.fn(
+      (input?: unknown) =>
+        new Promise<BrowserAnswer>((done) => {
+          const ref = JSON.stringify(input).includes("e3") ? "g1:e3" : "g1:e2";
+          releases.push(() => done(page("Sign up", `Clicked button [${ref}].`)));
+        }),
+    );
+    const granted = channel.grant("task-a", { browser });
+    // One start for both shells: each counts the same limit, so both reach
+    // the browser before either is kept.
+    const limit = { [SHELL_CAP_ENV]: "3000", [SHELL_STARTED_ENV]: String(Date.now()) };
+
+    const clicks = await Promise.all([
+      shell(granted, ["click", "@g1:e2"], limit),
+      shell(granted, ["click", "@g1:e3"], limit),
+    ]);
+    for (const click of clicks) {
+      expect(click.exitCode).toBe(0);
+      expect(decode(click.stdout)).toMatchObject({ running: "click" });
+    }
+    expect(browser.act).toHaveBeenCalledTimes(2);
+
+    for (const release of releases) release();
+    const first = await shell(granted, []);
+    const second = await shell(granted, []);
+    const readBack = [first, second].map((look) => {
+      expect(look.exitCode).toBe(0);
+      expect(look.stdout).toContain("earlier: Your earlier click finished");
+      return look.stdout.includes("[g1:e3]") ? "g1:e3" : "g1:e2";
+    });
+    expect(readBack.sort()).toEqual(["g1:e2", "g1:e3"]);
+
+    // Both read back, the next command runs afresh.
+    const fresh = await shell(granted, []);
+    expect(fresh.exitCode).toBe(0);
+    expect(fresh.stdout).not.toContain("earlier:");
+    expect(browser.calls.filter((call) => call.op === "inspect")).toHaveLength(1);
+    expect(browser.act).toHaveBeenCalledTimes(2);
+  });
+
   // Outside issue #743: a refusal kept while the captain held the browser must not answer after Return control.
   it("runs the next command afresh instead of serving a kept refusal over who held the browser", async () => {
     const channel = await openChannel();
@@ -537,6 +583,7 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
             peakBytes: 3994 * 1024 ** 2,
             readings: 41,
             ended: true,
+            ...(peaks.length > 1 && { peakFootprint: true as const }),
           };
         },
       },
@@ -604,7 +651,12 @@ describe("the task channel and the infinitary-browser-axi launcher", () => {
     expect(peak.stdout).toBe(
       "peak memory 3994 MiB measured of 512 MiB declared (summed resident memory of the run's processes, highest of 41 readings, one every 2 seconds)\n",
     );
-    expect(peaks).toEqual([4242]);
+    // INF-17878's plan: a peak that counts graphics and compressed memory says so.
+    const heldPeak = await load(["peak", "--caller", "4243"]);
+    expect(heldPeak.stdout).toBe(
+      "peak memory 3994 MiB measured of 512 MiB declared (summed memory, graphics and compressed memory included, of the run's processes, highest of 41 readings, one every 2 seconds)\n",
+    );
+    expect(peaks).toEqual([4242, 4243]);
     expect(spawns).toBe(0);
     // The bare command, its help and anything else still run in a command process.
     const help = await load(["claim", "--help"]);

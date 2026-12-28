@@ -20,7 +20,7 @@ import { type DiskPauses, diskPausesAt } from "../placed/diskPauses";
 import { endHolder, findFolderHolders, type HolderOptions } from "../placed/folderHolders";
 import { processRoots } from "../placed/processRoots";
 import { hostPlatform } from "../platform";
-import { removeAll } from "../removeWhole";
+import { removeUnlocking } from "../removePastRefusals";
 import type { TaskRecord } from "../storage/taskRecords";
 import { type KeptJob, type KeptJobs, keptJobsAt } from "./keptJobs";
 import { keepLeftovers, LeftBehindHere, type LeftBehindOptions } from "./leftBehind";
@@ -33,7 +33,8 @@ import { endWindowsTree } from "./windowsTree";
  * that outlives the commands that started it. The close runs each stop the
  * crewmate registered, newest first, then ends the programs that still hold
  * the task's working copy or temporary folder and belong to no live task,
- * before either folder goes. A task carried on by a successor hands its
+ * before either folder goes, leaving a virtual machine or container runtime
+ * other work may share. A task carried on by a successor hands its
  * stops to that task and stops nothing. The same sweep runs on a computer
  * that runs work, inside its close order, and answers its report home.
  */
@@ -188,7 +189,7 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
         const outcome = await runKeptCommand(keep.label, keep.remove, keep.folder, timeMs);
         // A job removed cleanly takes its kept folder; a failed remove keeps both for a later look.
         // A folder the job left read-only is made writable once; one still not gone stays, never stopping the close.
-        if (outcome.outcome === "ran") removeAll(keep.folder);
+        if (outcome.outcome === "ran") await removeUnlocking(keep.folder);
         removes.push({ stop, outcome });
       }
   }
@@ -220,7 +221,8 @@ export async function sweepLeftovers(input: LeftoverSweep): Promise<LeftoversRep
     ...paused,
     ...(await Promise.all(
       reading.holders
-        .filter(({ pid, started }) => checked.get(pid) !== started)
+        // Ending a machine other work shares would stop that work's containers.
+        .filter(({ pid, started, shared }) => !shared && checked.get(pid) !== started)
         .map((holder) =>
           endHolder(holder, input.graceMs !== undefined ? { graceMs: input.graceMs } : {}),
         ),
@@ -414,6 +416,16 @@ export class LeftoverPrograms {
 
   settled(taskId: string): Promise<void> {
     return this.sweeps.get(taskId) ?? Promise.resolve();
+  }
+
+  /**
+   * Every sweep begun so far, settled, with the jobs it kept recorded: a
+   * first mate's move waits for them at its stop, so each job is named
+   * under the computer it runs on before the record crosses
+   * (docs/leftover-programs.md, "A first mate's move").
+   */
+  async allSettled(): Promise<void> {
+    await Promise.all(this.sweeps.values());
   }
 
   sweeping(taskId: string): boolean {

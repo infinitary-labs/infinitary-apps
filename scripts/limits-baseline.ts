@@ -50,6 +50,11 @@ export const BASELINE: Record<string, Record<string, string>> = {
   "src/core/pi/cardTool.ts": {
     STABLE_CARD_ID_MAX: "refused in words naming 64; choose a shorter kebab-case id",
   },
+  // Three is a judgment: a model that reads its first answers corrects itself by then, and one that
+  // does not would otherwise ask again without end, spending the person's allowance.
+  "src/core/pi/customApiUnofferedTool.ts": {
+    UNOFFERED_TOOL_REPLIES_MAX: "the turn fails in words; a later reply that calls only offered tools, or another model, goes on",
+  },
   "src/core/quota/fetchQuota.ts": {
     CLAUDE_RATE_LIMIT_BACKOFF_MS: "waited out (or a longer retry-after); the last reading serves",
   },
@@ -92,7 +97,7 @@ export const BASELINE: Record<string, Record<string, string>> = {
     SECTION_DATA_MAX: "story refused in words naming 20,000; give less data or split it",
   },
   "src/shared/cardAnswers.ts": {
-    CARD_WRITTEN_MAX: "the field stops typing at 500 (maxlength); a reading is clipped",
+    CARD_WRITTEN_MAX: "a count shows from 400; past 500 the default waits and the words stay whole",
     CARD_REPLY_MAX_CHARS: "refused naming the bound; say it shorter, or paste it as a file",
   },
   "src/shared/cards.ts": {

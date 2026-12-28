@@ -11,6 +11,7 @@ import type {
   SessionImage,
   SessionRenewal,
   SessionResume,
+  SteerInQuestion,
   ThinkingLevel,
 } from "./session";
 
@@ -54,13 +55,15 @@ export function requestTimeoutErrorMessage(timeoutMs: number): string {
   return `Request timed out after ${timeoutMs}ms`;
 }
 
-/** The failure line a turn reports when the whole-turn backstop cut it. */
-export function turnTimeoutErrorMessage(timeoutMs: number): string {
+/**
+ * The failure line a turn reports when the whole-turn backstop cut it, and
+ * the app command it waited on then: `commandWaitedOn` reads the name back.
+ */
+export function turnTimeoutErrorMessage(timeoutMs: number, waitedOn?: string): string {
   const minutes = timeoutMs / 60_000;
-  if (minutes >= 1 && Number.isInteger(minutes)) {
-    return `Turn timed out after ${minutes} minutes`;
-  }
-  return `Turn timed out after ${timeoutMs}ms`;
+  const limit = minutes >= 1 && Number.isInteger(minutes) ? `${minutes} minutes` : `${timeoutMs}ms`;
+  // i18n-exempt: a failure code `plainProblem` puts in the person's words
+  return `Turn timed out after ${limit}${waitedOn ? ` waiting on the app command ${waitedOn}` : ""}`;
 }
 
 /**
@@ -83,9 +86,11 @@ export function outputCapErrorMessage(maxOutputTokens: number): string {
 
 type WatchedBounds = NonNullable<SessionBounds["watched"]>;
 
-/** What one watched session's two clocks read. */
+/** What one watched session's two clocks read, over a prompt's turn and one the client starts by itself. */
 class Watch {
   private promptOpen = false;
+  /** The open turn is one the client started by itself, which can begin before the last prompt settled. */
+  private continuing = false;
   private promptStartedAt = 0;
   private requestStartedAt = 0;
   private toolsInFlight = 0;
@@ -108,10 +113,20 @@ class Watch {
   }
 
   promptEnded(): void {
-    this.promptOpen = false;
+    if (!this.continuing) this.promptOpen = false;
   }
 
   observe(event: SessionEvent): void {
+    if (event.type === "continuation_started") {
+      this.continuing = true;
+      this.promptStarted();
+      return;
+    }
+    if (event.type === "continuation_ended") {
+      this.continuing = false;
+      this.promptOpen = false;
+      return;
+    }
     if (!this.promptOpen) return;
     switch (event.type) {
       case "request_started":
@@ -139,7 +154,7 @@ class Watch {
     if (!this.promptOpen || this.cut) return;
     const { requestTimeoutMs = 0, turnTimeoutMs = 0 } = this.bounds;
     if (turnTimeoutMs > 0 && now - this.promptStartedAt >= turnTimeoutMs) {
-      this.cutWith(turnTimeoutErrorMessage(turnTimeoutMs));
+      this.cutWith(turnTimeoutErrorMessage(turnTimeoutMs, this.bounds.waitingOn?.()));
     } else if (
       requestTimeoutMs > 0 &&
       this.toolsInFlight === 0 &&
@@ -246,12 +261,20 @@ class WatchedSession implements ModelSession {
       : this.inner.steer(text, images);
   }
 
+  async backgroundCommands(): Promise<boolean> {
+    return (await this.inner.backgroundCommands?.()) ?? false;
+  }
+
   hasUnreadPrompt(): boolean {
     return this.inner.hasUnreadPrompt?.() ?? false;
   }
 
   takeUndeliveredSteers(): string[] {
     return this.inner.takeUndeliveredSteers();
+  }
+
+  steersInQuestion(): SteerInQuestion[] {
+    return this.inner.steersInQuestion?.() ?? [];
   }
 
   setThinkingLevel(level: ThinkingLevel): void {

@@ -1,3 +1,4 @@
+import { SHORT_TITLE_MAX, SHORT_TITLE_WORDS } from "@shared/taskTitle";
 import { describe, expect, it } from "vitest";
 import {
   CREWMATE_TOOLS,
@@ -50,24 +51,32 @@ describe("appToolCommandsOn", () => {
   // everything in alpha, but off in release builds"; INF-14533's answer `claude-release` then
   // turned Claude crewmates on in release builds, INF-15568's answer "Start the release change"
   // Antigravity crewmates and INF-15109's answer `release` Pi crewmates; INF-15553's answer
-  // `switch-now`, "Switch Claude now; Pi after its title fix passes a rerun", a Claude first mate:
-  // every crewmate, and a first mate on Claude alone.
-  it("serves commands on every runtime in an alpha build, and in a release build to every crewmate and a Claude first mate", () => {
+  // `switch-now`, "Switch Claude now; Pi after its title fix passes a rerun", a Claude first mate,
+  // and a Pi one once INF-16711's rerun passed. Antigravity seats no first mate.
+  it("serves commands on every runtime in an alpha build, and in a release build to every crewmate and a Claude or Pi first mate", () => {
     for (const seat of ["crewmate", "firstmate"] as const)
       for (const runtime of ["claude", "pi", "antigravity"]) {
         const at = `${seat} ${runtime}`;
         expect(appToolCommandsOn(seat, runtime, { version: ALPHA, env: NO_ENV }), at).toBe(true);
         expect(appToolCommandsOn(seat, runtime, { version: RELEASE, env: NO_ENV }), at).toBe(
-          seat === "crewmate" || runtime === "claude",
+          seat === "crewmate" || runtime !== "antigravity",
         );
       }
   });
 
   it("turns on the runtimes the environment setting names, whatever the build", () => {
-    const env = { INFINITARY_APP_TOOL_COMMANDS: "Claude, antigravity" };
-    expect(appToolCommandsOn("firstmate", "claude", { version: RELEASE, env })).toBe(true);
-    expect(appToolCommandsOn("firstmate", "antigravity", { version: RELEASE, env })).toBe(true);
-    expect(appToolCommandsOn("firstmate", "pi", { version: RELEASE, env })).toBe(false);
+    const off = {
+      claude: { alpha: false, release: false },
+      pi: { alpha: false, release: false },
+      antigravity: { alpha: false, release: false },
+    };
+    const build = {
+      version: RELEASE,
+      env: { INFINITARY_APP_TOOL_COMMANDS: "Claude, antigravity" },
+    };
+    expect(appToolCommandsOn("firstmate", "claude", build, off)).toBe(true);
+    expect(appToolCommandsOn("firstmate", "antigravity", build, off)).toBe(true);
+    expect(appToolCommandsOn("firstmate", "pi", build, off)).toBe(false);
     const all = { INFINITARY_APP_TOOL_COMMANDS: "all" };
     for (const runtime of ["claude", "pi", "antigravity"])
       expect(appToolCommandsOn("firstmate", runtime, { version: RELEASE, env: all })).toBe(true);
@@ -94,8 +103,8 @@ describe("appToolCommandsOn", () => {
   // INF-14533's answer `claude-release`: Claude crewmates get commands in release builds;
   // INF-15568's answer: Antigravity crewmates too; INF-15109's answer `release`: Pi crewmates
   // too; INF-15553's answer `switch-now`: "Switch Claude now; Pi after its title fix passes a
-  // rerun", so a release build serves the first mate commands on Claude alone. A bounded check of
-  // the shipped table over every seat, runtime, build kind and environment setting below
+  // rerun", and INF-16711's rerun passed, so a release build serves the first mate commands on
+  // Claude and on Pi. A bounded check of the shipped table over every seat, runtime, build kind and environment setting below
   // (2 x 3 x 3 x 7 = 126 cases).
   it("serves commands by the shipped table over every seat, runtime, build and setting", () => {
     const builds = [
@@ -120,7 +129,7 @@ describe("appToolCommandsOn", () => {
                 named.includes(runtime) ||
                 alpha ||
                 seat === "crewmate" ||
-                runtime === "claude";
+                runtime !== "antigravity";
             const at = `${seat} ${runtime} ${version} ${JSON.stringify(setting)}`;
             expect(appToolCommandsOn(seat, runtime, { version, env }), at).toBe(expected);
             cases++;
@@ -176,7 +185,7 @@ describe("appCommandLines", () => {
         "  - `infinitary-task-axi progress --text \"<One line, sentence case, factual>\" --plan-json <{label: string; short: string; state: 'done'|'current'|'next'|'skipped'}[]>`",
         `    ${NOTE_PROGRESS_TOOL_DESCRIPTION}`,
         "  - `infinitary-task-axi program`",
-        '  - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--limit <1-100 list rows (default 30) or history entries>]`',
+        '  - `infinitary-task-axi tasks --key "<One task by key or id>" [--field "<field>"] [--text "<Words, ranked across tasks>"] [--limit <1-100 list rows (default 30) or history entries>]`',
       ].join("\n"),
       [
         "- `infinitary-card-axi`: Show cards to the captain.",
@@ -199,7 +208,7 @@ describe("appCommandLines", () => {
         "- `infinitary-forge-axi`: Read where your project lives, write where your project lives, and inspect CI workflow runs and logs.",
         '  - `infinitary-forge-axi read --path "<path>" --fields "<fields>" --fields "<fields>"`',
         '  - `infinitary-forge-axi write --method <POST|PATCH|PUT|DELETE> --path "<path>" [--body "<The request\'s JSON text>"] [--allowance "<allowance>"]`',
-        "  - `infinitary-forge-axi workflow --run-id <runId> [--job-id <Job whose log to read; omit for a short run read.>] [--limit <Log lines per page: 1 to 500, default 200>]`",
+        "  - `infinitary-forge-axi workflow --run-id <runId> [--job-id <Job whose log to read; omit for a short run read.>] [--save] [--limit <Log lines per page: 1 to 500, default 200>]`",
       ].join("\n"),
     ]);
   });
@@ -215,28 +224,31 @@ describe("appCommandLines", () => {
     expect(appCommandLines(held)).toEqual([
       [
         "- `infinitary-forge-axi`: Inspect CI workflow runs and logs and download CI artifacts.",
-        "  - `infinitary-forge-axi workflow --run-id <runId> [--job-id <Job whose log to read; omit for a short run read.>] [--limit <Log lines per page: 1 to 500, default 200>]`",
+        "  - `infinitary-forge-axi workflow --run-id <runId> [--job-id <Job whose log to read; omit for a short run read.>] [--save] [--limit <Log lines per page: 1 to 500, default 200>]`",
         "  - `infinitary-forge-axi artifact --run-id <runId> --artifact-id <From infinitary-forge-axi read of run artifacts; list needs it> [--list]`",
       ].join("\n"),
     ]);
   });
 
-  it("shows a field's description as its placeholder only when it fits in 64 characters and the shell keeps it", () => {
+  // A long description's title is INF-16711's: origin's 346-character rule showed as `<origin>`.
+  it("shows a field's description as its placeholder only when it fits in 64 characters and the shell keeps it, else its title that does", () => {
     const at64 = "x".repeat(63) + ".";
     const parameters = {
       type: "object",
       properties: {
         fits: { type: "string", description: at64 },
         long: { type: "string", description: `${at64}y` },
+        titled: { type: "string", title: "Short words", description: `${at64}y` },
+        longTitle: { type: "string", title: `${at64}y`, description: `${at64}y` },
         quoted: { type: "string", description: 'Say "done"' },
         bare: { type: "string" },
         count: { type: "integer", description: "How many" },
         listed: { type: "array", items: { type: "string" }, description: "One name" },
       },
-      required: ["fits", "long", "quoted", "bare", "count"],
+      required: ["fits", "long", "titled", "longTitle", "quoted", "bare", "count"],
     };
     expect(verbCallTemplate("cmd", "go", parameters, ["listed"])).toBe(
-      `cmd go --fits "<${at64}>" --long "<long>" --quoted "<quoted>" --bare "<bare>" --count <How many> --listed "<One name>" --listed "<One name>"`,
+      `cmd go --fits "<${at64}>" --long "<long>" --titled "<Short words>" --long-title "<longTitle>" --quoted "<quoted>" --bare "<bare>" --count <How many> --listed "<One name>" --listed "<One name>"`,
     );
     expect(verbCallTemplate("cmd", "go", parameters, [], ["listed"])).toContain(
       '[--listed "<One name>" --listed "<One name>"]',
@@ -288,6 +300,39 @@ describe("appCommandLines", () => {
     ).properties;
     const plain = { ...emit, parameters: { ...emit.parameters, properties } };
     expect(rules(appCommandLines([plain]))).toEqual([decision]);
+  });
+
+  // Intent: outside issue #1521's fix: crewmates learned these from refusals, 18 short titles past
+  // their room and 61 task searches by a guessed flag in one week.
+  it("shows the short title's room and the task search", () => {
+    const lines = appCommandLines(
+      crewmateToolsFor("commands").filter((tool) => ["file_followup", "tasks"].includes(tool.name)),
+    );
+    const template = (verb: string) =>
+      lines.find((line) => line.includes(`infinitary-task-axi ${verb} `)) ?? "";
+    expect(template("followup")).toContain(
+      `--short-title "<Max ${SHORT_TITLE_WORDS} words, ${SHORT_TITLE_MAX} chars>"`,
+    );
+    expect(template("tasks")).toContain('[--text "<Words, ranked across tasks>"]');
+  });
+
+  // INF-17646's plan, part followup-priority: "The guidance is served in the tool and in the
+  // followup command", and a crewmate files from the template with no help read. The opening
+  // sentence alone says only that one of these must be true, so the whole test sits there. Its
+  // standing direction adds a finding an open task covers to that task, so the search sits there too.
+  it("shows followup's priority and puts the search and the whole test for high under its template", () => {
+    const [, template, search, rule, ...more] = (
+      appCommandLines(holding("file_followup"))[0] ?? ""
+    ).split("\n");
+    expect(template).toMatch(/ \[--priority <high\|normal>\]`$/);
+    expect(search).toBe(
+      "    Search tasks first (text, project); if matched, report its key instead.",
+    );
+    expect(rule).toMatch(/^ {4}A follow-up is normal unless/);
+    expect(rule).toContain("have no reasonable way around it");
+    expect(rule).toContain("security, privacy or compliance problem");
+    expect(rule).toContain("holding up a release or approved work now");
+    expect(more).toEqual([]);
   });
 
   // INF-13683's baseline: 58 of Claude's 81 failed commands lines were `tasks --key <key> --full`,

@@ -1,3 +1,4 @@
+import { BODY_PART_START } from "@shared/cardNotes";
 import { isInsideOpenFence } from "@shared/enterKeys";
 import { setCurrentLanguage } from "@shared/i18n/current";
 import { formatNumber, formatTime } from "@shared/i18n/format";
@@ -30,6 +31,7 @@ import { linkVerdict } from "./links";
 import { typedName } from "./names";
 import { noteEnter, noteFieldHeight } from "./noteBox";
 import { type NoteThread, noteThreads, type OpenNote, openNote } from "./notes";
+import { pressHold } from "./pressHold";
 import {
   type CardGone,
   Live,
@@ -333,6 +335,8 @@ class SharedPage {
   );
   private viewing: { pictures: FramePicture[]; index: number } | undefined;
   private hearing: Promise<void> = Promise.resolve();
+  /** Resolves once no press on the page is under way; what other people sent is drawn after it. */
+  private readonly pressOver = pressHold(window);
   /**
    * The note this browser is sending, from the press until the service sends it back or refuses it; `sealed` once it
    * is sealed. Its words stay in the box until the service takes it.
@@ -564,6 +568,7 @@ class SharedPage {
         break;
       }
       case "votes": {
+        await this.pressOver();
         const { t: _t, q, ...tally } = message;
         this.tallies.set(q, tally);
         this.drawVotes();
@@ -577,6 +582,7 @@ class SharedPage {
         if (own) this.posted();
         const note = await openNote(this.keys, message.note);
         if (!note) break;
+        await this.pressOver();
         this.notes.set(note.id, note);
         // A new note opens a folded notes column, as a new line opens a card's thread, so nothing written goes
         // unseen; on a narrow screen only this browser's own note turns the card to its notes, since anyone's would
@@ -588,6 +594,7 @@ class SharedPage {
         break;
       }
       case "unnote":
+        await this.pressOver();
         this.notes.delete(message.id);
         this.drawNotes();
         break;
@@ -597,6 +604,7 @@ class SharedPage {
       case "closed":
         this.closed = true;
         if (message.decision) this.decision = await this.openDecision(message.decision);
+        await this.pressOver();
         this.showBanner(this.decidedWords());
         this.drawAll();
         break;
@@ -686,6 +694,7 @@ class SharedPage {
     if ("gone" in read) return this.gone(read.gone);
     const card = await openCard(this.keys, read.sealed);
     if (!card) return this.gone("damaged");
+    await this.pressOver();
     this.card = card;
     this.version = read.version;
     this.draft = {};
@@ -874,9 +883,12 @@ class SharedPage {
         html: this.card.html,
         document: new DOMParser().parseFromString(this.card.html, "text/html"),
       };
-    return (
-      this.parsed.document.querySelector(`[data-inf-target="${start}"]`)?.textContent ?? undefined
-    );
+    const { document } = this.parsed;
+    const part =
+      start === BODY_PART_START
+        ? document.body
+        : document.querySelector(`[data-inf-target="${start}"],[data-inf-words="${start}"]`);
+    return part?.textContent ?? undefined;
   }
 
   private drawNotes(): void {

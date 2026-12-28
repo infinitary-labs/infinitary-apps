@@ -25,15 +25,15 @@ description: 你第一次打开 Infinitary 时会看到什么，如何选择大�
 - “**另一台电脑**”：大副在另一台电脑上运行，你在这台电脑上控制它。
 - “**一台已在运行的电脑**”：你连接到已经在另一台电脑上运行的大副，并在这里控制它。
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项，位于消息框上方。" width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项，位于消息框上方。" width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项。" width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="首次启动：窗口中央是大副，下面是欢迎语、它应该住在哪里的问题，以及“这台电脑”“另一台电脑”“一台已在运行的电脑”三个选项。" width="995" height="650" />
 
 点击一个选项即可打开它。
 用键盘时，按 Tab 可以依次到达每个选项，方向键在选项之间移动，按 Enter 或空格键打开其中一个。
 打开某个选项后，它上方的“**‹ 我住在哪里**”会带你回到全部三个选项。
 在选项下方，大副会告诉你，以后可以在设置 → 设备中把它搬到另一台电脑。
 
-底部的消息框暂时不能输入，写着“请先连接一个订阅”。
+消息框暂时不会显示，连接一个订阅后才会出现。
 在有订阅可以回答你的大副之前，其他功能都无法使用。
 
 ### 在你的组织管理的电脑上 {#on-a-computer-your-organization-manages}
@@ -43,11 +43,11 @@ description: 你第一次打开 Infinitary 时会看到什么，如何选择大�
 如果你的组织关闭了远程访问，“**这台电脑**”就是唯一的选项。
 在它下方，原本说明以后可以搬走大副的那一行，会换成你的组织的这一行：
 
-> 由你的组织设置 · 来自其他设备的连接: 已关闭。
+> 由你的组织设置 · 来自其他设备的连接：已关闭。
 > 只有这台电脑的窗口和命令行能连到你的大副。
 
-<img class="picture-dark" src="/pictures/first-launch-remote-off-dark.webp" alt="受管理电脑上的首次启动：大副、欢迎语和它应该住在哪里的问题，下面只有“这台电脑”一个选项，再下面是“由你的组织设置 · 来自其他设备的连接: 已关闭”这一行。" width="924" height="497" />
-<img class="picture-light" src="/pictures/first-launch-remote-off-light.webp" alt="受管理电脑上的首次启动：大副、欢迎语和它应该住在哪里的问题，下面只有“这台电脑”一个选项，再下面是“由你的组织设置 · 来自其他设备的连接: 已关闭”这一行。" width="924" height="497" />
+<img class="picture-dark" src="/pictures/first-launch-remote-off-dark.webp" alt="受管理电脑上的首次启动：大副、欢迎语和它应该住在哪里的问题，下面只有“这台电脑”一个选项，再下面是“由你的组织设置 · 来自其他设备的连接：已关闭”这一行。" width="924" height="497" />
+<img class="picture-light" src="/pictures/first-launch-remote-off-light.webp" alt="受管理电脑上的首次启动：大副、欢迎语和它应该住在哪里的问题，下面只有“这台电脑”一个选项，再下面是“由你的组织设置 · 来自其他设备的连接：已关闭”这一行。" width="924" height="497" />
 
 如果你的组织只允许部分类型的连接，首次启动时会提供这些类型允许的选项。
 “**这台电脑**”始终会提供。

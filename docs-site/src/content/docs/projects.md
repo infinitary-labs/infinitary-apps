@@ -17,9 +17,9 @@ You can add a project in two ways.
   When your ask names work to do, the setup card leads with that work, folds the suggested settings into one line, and starts when you press **Start**.
   When there is no work to start yet, the card names the project and its settings, and nothing is added until you press **Add project**.
 - **Add it yourself.**
-  Open **Settings → Projects** and use the **Add project** row at the foot of the list.
+  Open **Settings → Projects** and press **Add project** at the foot of the list.
 
-The **Add project** row has four buttons:
+**Add project** opens a row of four buttons:
 
 1. **Folder on this computer** adds a folder you already have on the computer where your first mate lives.
    On a computer that controls your first mate, it names that computer, such as **Folder on Mac mini**, and takes the folder's path there.
@@ -86,7 +86,7 @@ This changes neither your sign-in nor past commits.
 ## Several repositories in one project
 
 A project starts with one repository and can hold more.
-Its page lists them under **Repositories**, with a tab for each.
+Its page has a tab for each, then **Whole project** for what they share.
 
 You can add a repository to a project in two ways.
 
@@ -115,6 +115,18 @@ The repository keeps its name, its folder and its settings.
 Its tasks go with it, and every task keeps its key.
 A project left with no repository leaves the list: the rest of its tasks, its tags and its automations join the other project, and its key is never used again.
 To combine two projects, move the repositories of one into the other.
+
+## Move a project's folder
+
+A project can follow its folder to a new place on the computer where your first mate lives.
+
+1. Move or rename the folder yourself first.
+   Changing it in Settings never moves files.
+2. Open the project in **Settings → Projects** and type the new place in **Folder**.
+3. Press **Save details**.
+
+Its open tasks come with it, with their commits and the edits they have not committed yet, and a crewmate in the middle of its work goes on.
+Name the folder that moved, not another copy of the project: when the folder does not hold a started task's work, Infinitary names that task and changes nothing.
 
 ## Tags
 
@@ -213,7 +225,8 @@ When a batch whose checks passed has still not merged half an hour later, your f
 While a repair is working or a fix waits for your approval, the **Batches** panel shows status only (with **Review the fix** or **Open its card** when a card waits on you), and by-hand overrides stay in **Settings → Projects** under **Step in yourself**.
 The panel says what is happening, such as **repairing 14m** or **needs you 14m**, who has the next step and the repair's latest report, and shows its checks bar only while checks are running.
 Under its changes waiting, one line counts how many fit the next batch, are rebuilding, wait on a repair, wait for another change they are built on (named by its key) or are not checked yet, and names a held batch's fix waiting there, so the counts add up to the changes waiting.
-That line also says how many clash with the branch your work goes into, or changed since you approved them.
+That line also says how many clash with another change or with the branch your work goes into, can't join as approved, are being tried now, or changed since you approved them.
+Each change's result shows as soon as its own try ends, and stays until its next try ends.
 The counts stay through a restart and after a batch merges: the line then ends with how long ago the check ran, such as **checked 8m ago**, until a new check replaces it.
 While a held batch's checks run again with its fix, that line counts the waiting changes against the run's version, marked **on early run**, and asks no change to rebuild until that run becomes the batch's version; with no such run, it says how many wait for the batch's repair.
 Its details card, from the panel's header button or a batch's row, which opens it on that batch, lists each failed check, the fix and the changes in the batch, and how each waiting change fits the next batch, including when checked against a held batch's snapshot without mixing waiting work into its repair.
@@ -232,6 +245,11 @@ When no direction decides, the project setting applies.
 Your first mate can also set a task to merge on its own as it starts, when one of your directions names that kind of work, such as the fix for a held batch; its merge card still waits for your click when that direction says to ask about the change, its risk ratings do not meet that direction, or the decision model has no clear reading of that direction; once the card is up, a later change to that direction does not stop the merge.
 When you add or change a direction while a merge one of them approved still waits, the decision model reads that same version again: the merge goes on if a direction still permits it, and otherwise waits for you, with the task saying which direction changed.
 Turn it off, and work that passes the checks may merge without asking you.
+
+**Show a note when work merges on its own** is on for every project.
+On, work that merges without your click leaves you a note about what changed.
+Off, it leaves none: the merge shows in **Activity**, and its task's record keeps the note.
+Anything that fails or needs you still comes as a card, and so does a note the crewmate says you must read.
 
 **Merges need a review** turns on by itself when the project's rules, or its first pull request, show that a merge waits for a person's review, and you can turn it on or off yourself.
 While it is on, each pull request opens as a draft, and **Send for review** on its merge card marks it ready for review.

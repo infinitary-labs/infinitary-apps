@@ -1,6 +1,8 @@
 {
   "batchesControlNotBatched": "{project} n’envoie pas ses modifications par lots, donc rien n’a été fait.",
+  "batchesControlStartCut": "L’hébergeur du projet a mis trop de temps à répondre, donc aucun lot n’a démarré. Les modifications gardent leur place dans la file.",
   "batchesControlStartEmpty": "{project} n’a aucune modification en attente qui puisse entrer dans un lot maintenant, donc aucun lot n’a démarré.",
+  "batchesControlStartNone": "Aucune des modifications en attente n’a pu entrer dans un lot, donc aucun lot n’a démarré. La tâche de chaque modification dit pourquoi.",
   "batchesControlStartOpen": "{project} a déjà {label} ouvert, donc aucun nouveau lot n’a démarré. Le suivant démarre une fois celui-ci terminé.",
   "batchesControlStartOpenPaused": "{project} a déjà {label} ouvert, donc aucun nouveau lot n’a démarré. Les nouveaux lots sont en pause : le suivant attend que vous le démarriez ou que vous les repreniez.",
   "batchesControlStopEnded": "Ce lot n’est plus ouvert à cette version, donc rien n’a été arrêté. Le panneau Lots le montre tel qu’il est maintenant.",
@@ -17,6 +19,7 @@
     "many": "Lot #{number} · {count} modifications",
     "other": "Lot #{number} · {count} modifications"
   },
+  "batchesPanelChangeClashesKey": "En conflit avec {key}",
   "batchesPanelChangeClashesTrial": "En conflit sur l’exécution anticipée de #{number}",
   "batchesPanelChangeClashesWith": "En conflit avec {branch}",
   "batchesPanelChangeFits": "Prêt",
@@ -24,6 +27,8 @@
   "batchesPanelChangeMoved": "Modifié depuis l’approbation",
   "batchesPanelChangeRebuilding": "En reconstruction",
   "batchesPanelChangeRebuildingAhead": "En reconstruction, conflit avec {key}",
+  "batchesPanelChangeRefused": "Ne peut pas rejoindre le lot : {reason}",
+  "batchesPanelChangeTrying": "En cours d’essai",
   "batchesPanelChangeUnchecked": "Pas encore vérifié",
   "batchesPanelChangeWaitsBatchCombine": "Attend que #{number} soit recombiné",
   "batchesPanelChangeWaitsBatchRepair": "Attend la réparation de #{number}",
@@ -144,6 +149,12 @@
     "many": "{count} en conflit",
     "other": "{count} en conflit"
   },
+  "batchesPanelPracticeClashesKey": {
+    "plural": "count",
+    "one": "{count} en conflit avec {key}",
+    "many": "{count} en conflit avec {key}",
+    "other": "{count} en conflit avec {key}"
+  },
   "batchesPanelPracticeClashesWith": {
     "plural": "count",
     "one": "{count} en conflit avec {branch}",
@@ -171,7 +182,19 @@
     "many": "{count} en reconstruction",
     "other": "{count} en reconstruction"
   },
+  "batchesPanelPracticeRefused": {
+    "plural": "count",
+    "one": "{count} ne peut pas rejoindre le lot",
+    "many": "{count} ne peuvent pas rejoindre le lot",
+    "other": "{count} ne peuvent pas rejoindre le lot"
+  },
   "batchesPanelPracticeTrialNote": "Vérifié sur l’exécution anticipée du lot bloqué #{number}. Un changement en conflit là ne sera reconstruit qu’une fois cette exécution devenue la version du lot.",
+  "batchesPanelPracticeTrying": {
+    "plural": "count",
+    "one": "{count} en cours d’essai",
+    "many": "{count} en cours d’essai",
+    "other": "{count} en cours d’essai"
+  },
   "batchesPanelPracticeUnchecked": {
     "plural": "count",
     "one": "{count} pas encore vérifié",
@@ -206,7 +229,11 @@
   "batchesPanelRerunPassed": "relance réussie",
   "batchesPanelResume": "Reprendre",
   "batchesPanelReviewFix": "Examiner le correctif",
+  "batchesPanelStartFailed": "« Démarrer maintenant » n’a pas abouti à {time}. {reason}",
   "batchesPanelStartNow": "Démarrer maintenant",
+  "batchesPanelStarting": "démarrage",
+  "batchesPanelStartingHeading": "Un nouveau lot démarre",
+  "batchesPanelStartingLine": "Le prochain lot démarre, demandé à {time}.",
   "batchesPanelStateChecking": "En vérification depuis {time}",
   "batchesPanelStateCombining": "Nouveau regroupement des modifications sur la branche principale la plus récente",
   "batchesPanelStateMergeFailing": {

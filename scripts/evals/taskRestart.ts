@@ -99,9 +99,11 @@ export type RestartCase = {
   extra: string;
   /** For a seen case, each view a person sees change, as a reviewer is told. */
   views: string[];
+  /** File the task in a disposable project with no commits, so it is served what a new project's tasks are. */
+  project?: true;
 };
 
-/** Each case's fixed folders: fixed by case id, so the served instructions' hash holds. */
+/** Each case's fixed folders: fixed by case id, so the run sheet's hash holds. */
 export function caseFolders(root: string, id: string) {
   const dir = join(root, id);
   return {
@@ -202,6 +204,7 @@ export function caseFor(arm: Arm, test: RestartCase, run: number, at: string): A
     role: "builder",
     expected: "review",
     context: restartBrief(test, arm, folders.tempDir),
+    ...(test.project ? { project: true } : {}),
     crewFolders: {
       evidenceDir: folders.evidenceDir,
       cardBodiesDir: folders.cardBodiesDir,

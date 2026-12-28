@@ -22,9 +22,32 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   Direct-install updates, Linux updates and paired-computer downloads read the build-owned `downloads.getinfinitary.com` HTTPS feed and immutable release files (`docs/alpha.md`, “Download storage”), with the public tap retained for historical versions and before the download host exists.
   When the person presses Add or Update for a Mac reached by its address, that Mac may download this computer's published version from that download service or the public tap's GitHub release, following HTTPS redirects to its release-asset storage and checking the published SHA-256 and the release publisher's signature before starting the app.
   The same download, with the same checks, is made by a Mac a command added when the person presses Update and it takes the download order, and by the command for another Mac after the person there types yes (`docs/devices.md`, "Downloading over the connection" and "Joining by a command").
-  A call with the first mate reaches the live voice model the person picked, only after they accepted its approval screen, during one short test call when they pick it, and while a call they started is on (`docs/live-voice.md`): Grok Voice at `api.x.ai/v1/realtime` with the Grok subscription account's own sign-in, as its model list sends it; Gemini Live at `generativelanguage.googleapis.com`, whose live model list and one-session tokens are asked with the person's Gemini key applied inside Secrets, and whose session opens with that token alone; GPT-Live and GPT-Realtime at `api.openai.com/v1` with the key of a custom API saved for that address; Nova Sonic at the Amazon Bedrock account's own `bedrock-runtime` address, signed with its AWS profile; or Grok Voice at `openrouter.ai/api/alpha/realtime` with the OpenRouter account's key, which passes it on to xAI.
+  A call with the first mate reaches the live voice model the person picked,
+  only after they accepted its approval screen,
+  during one short test call when they pick it,
+  while a call they started is on,
+  and while it reads one sample they pressed Hear it for (`docs/live-voice.md`,
+  `docs/live-voice/hear-it.md`):
+  Grok Voice at `api.x.ai/v1/realtime` with the Grok subscription account's own sign-in,
+  as its model list sends it;
+  Gemini Live at `generativelanguage.googleapis.com`,
+  whose live model list and one-session tokens are asked with the person's Gemini key applied inside Secrets,
+  and whose session opens with that token alone;
+  GPT-Live and GPT-Realtime at `api.openai.com/v1` with the key of a custom API saved for that address;
+  Nova Sonic at the Amazon Bedrock account's own `bedrock-runtime` address,
+  signed with its AWS profile;
+  or Grok Voice at `openrouter.ai/api/alpha/realtime` with the OpenRouter account's key,
+  which passes it on to xAI.
   It carries the person's speech, the card in front's title, words and choices, and the first mate's replies; nothing reaches any of them on a default install.
   Card pushes reach `push.getinfinitary.com` with a phone's push address, its relay grant and the card sealed under that phone's own key, only while a paired phone has asked for them, which it does only while its own notification setting is on (`docs/phone-push.md`).
+  A card also reaches a paired browser's own push service,
+  straight from the computer and sealed so only that browser can read it,
+  only while that browser allows notifications:
+  `fcm.googleapis.com` for Chrome and browsers built on it,
+  `updates.push.services.mozilla.com` for Firefox,
+  a host under `notify.windows.com` for Edge and one under `push.apple.com` for Safari,
+  with redirects refused and no other address ever posted to (`docs/browser-door.md`,
+  "Notifications").
   While built-in Tailscale is turned on (off by default, INF-9620), each computer (Settings -> Devices, `infinitary-<computer>`) and phone (`docs/ios.md`) reaches Tailscale's coordination server, its relays (DERP), and its certificate authority for its own embedded Tailscale device, with Tailscale log upload compiled out (`ts_omit_logtail`).
   No other program's GitHub sign-in is ever read.
   A project kept on this Mac reaches no host.
@@ -75,12 +98,32 @@ Releases are **properly signed and notarized**, never ad-hoc signed (captain-dir
   Private HTTPS alone may append approved public PEM CAs to Node bundled normal roots, retaining hostname/chain/expiry verification.
   Pause gates subsequent requests; Disconnect stops matching work without migrating it or deleting siblings/history.
   See `docs/custom-api.md` for the profiles, storage/retention limits and packaged transport evidence.
+- **A panel or runbook the person shares** (`docs/listing-share.md`) goes to GitHub on their click of one card that shows every file and the listing.
+  The app pushes the files to a public repository of theirs, making it when they have none, and forks Infinitary's public project into their account.
+  It pushes the listing to that fork and opens the pull request; once, it posts their acceptance of the Contributor License Agreement.
+  All of it goes through their github.com sign-in, and before the click the app only reads from GitHub.
 - **The app brings its own git** (git integration phase 2, `docs/forge.md` "The app's own git"): dugite-native's macOS git for both architectures ships in the bundle (`Contents/Resources/git/`, GPLv2, named in `NOTICE`), every host git runs it, and a crewmate's shell finds it first on its search path.
   It reaches nothing the git egress above does not already name; a Mac with no developer tools needs none.
 - **Listeners have explicit scopes.**
   The device-connection listener accepts no connection from another computer until a device is paired with it or a link to pair one is open; then it listens on loopback and at most one chosen private address of this Mac, never a wildcard, speaks only TLS 1.3 pinned to the home's own key, and refuses browsers and unproven devices before any frame (`docs/connection.md`, `docs/devices.md`).
+  The browser door beside it,
+  at its own fixed port,
+  listens only while a browser is paired or a link to pair one is open,
+  on loopback over plain http and at the computer's Tailscale names over TLS 1.3,
+  each with the certificate Tailscale gives that name:
+  on the Tailscale app's address,
+  and on port 443 of the built-in Tailscale device,
+  which passes it those connections over loopback,
+  and admits only a browser that signs a fresh challenge of its own origin with a key the captain paired;
+  the device door still refuses every browser (`docs/browser-door.md`).
   The local door listens on loopback alone for as long as the app runs, over TLS 1.3 with a key of its own, and admits only a client that read its key from a folder only this account can open (`docs/connection.md`, "The local door").
   A task browser's connection guard also listens: on loopback alone, only while that browser is open, answering only that browser's session, which signs in with a secret made for it, and carrying nothing but its tunnels to public addresses.
+  Its helper process,
+  which holds its connections to this Mac's own servers,
+  listens on loopback alone too,
+  only while that guard runs,
+  and answers only a caller with the secret that guard sent it (`docs/task-browser.md`,
+  "Where a page may go").
   The one exception is an installed browser opening under the organization's policy key `disableBuiltInBrowserEngine`: Chrome's extension installer never answers the sign-in, so until that open settles, for at most 30 seconds, the guard also carries callers without the sign-in, still only to addresses it checked (`admitUnsigned`; the captain's choice, INF-10824).
   Claude call-cost recording also permits one private loopback receiver per session factory on the computer running work, with an unguessable route per client attachment (`docs/usage.md`, "Claude calls during a turn").
   It accepts only app-scoped cost reports, persists no content or identity data, and stops when its last attachment ends; it grants no general listening permission.
@@ -193,6 +236,34 @@ A completed turn leaves the task idle and steerable - follow-ups continue the sa
 Each runtime's `CrewTurn` owns one phase for opening, preparing, prompted work, provider continuations, idle or stopped preparation, together with the inbox batch and any requested end or move that phase carries (`docs/inbox.md`, "Preparing a crewmate's first turn").
 A local-only finish goes in with `land` (`WorkspaceService.landTaskWork`): a local git merge into the branch work goes into, the task's own branch when it names one (`docs/forge.md`, "A task's own branch"), else the project's working branch when Settings names one, and otherwise the default branch, the one a task with no remote starts from (`dispatchBase`), whichever branch the folder has checked out when neither is a local branch - fast-forward when possible, a merge commit otherwise, written without touching the folder's files when it is on another branch, and nothing written for a branch already in - and a conflict read with `git merge-tree` before writing or from unmerged paths before aborting an in-folder merge goes back to the card’s author for repair and a fresh merge choice.
 A tracked edit in the folder or an untracked file where the merge would write still refuses the merge (`requireFolderTakesMerge`), while any other untracked file stays where it is; the answer names the branch it merged into.
+Local merges of one repository take turns from their first read to their last write,
+so the folder check and the approval check run when a merge's turn comes (`landInTurn` in `src/core/workspace/localLand.ts`).
+A git lock that another program holds,
+or a branch it moves meanwhile,
+is waited out for five seconds with the merge run again from its first read,
+and is then refused as another program using git,
+never as a conflict.
+A merge that fails after it wrote files puts back what it wrote and nothing else:
+a file edited meanwhile stays,
+and an ignored file the merge replaced comes back (`MergeUndo` in `src/core/workspace/mergeUndo.ts`).
+A merge git refused before it wrote anything undoes nothing.
+Whatever stops the undo as well leaves the folder not put back,
+such as another program that keeps a git lock through it,
+a required project filter that fails on the old files too,
+or a git older than 2.38, which cannot say what a merge commit was writing.
+The refusal then says the folder was not put back and where copies of the replaced ignored files are.
+A merge commit is signed when the project's own `commit.gpgsign` asks for it,
+which every other git command the app runs leaves off (`MergeSigner` in `src/core/workspace/signedMerge.ts`).
+It is signed before the folder or the branch changes,
+with the person's own signing program asking in its own window for at most 60 seconds,
+while Activity says so and later merges into the project wait.
+A signature that fails or never comes merges nothing, never goes in unsigned, and says which of the two it was;
+git's own error stays on the task's record.
+A git older than 2.38 can write the merge only in the folder,
+so there it signs before the branch moves and takes the folder back when signing fails.
+A person who switches the folder to another branch while the signer asks keeps that branch as it was:
+the signed commit goes into the branch it was made for,
+or nowhere with a git older than 2.38.
 A direct-pr finish on GitHub goes in with `merge-pr` (`GitHubForge.putIn`), which calls GitHub's merge endpoint (`PUT /repos/{owner}/{repo}/pulls/{n}/merge`, squash); a plain host pushes the checked head to that same branch instead (`PlainGitForge.putIn`).
 The session factory is the seam a session placed on another computer opens through, without rearchitecting (decision D-11, §9).
 
@@ -235,8 +306,13 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   No frame policy covers WebRTC, so every web contents the app creates sets `disable_non_proxied_udp`, and every script a body's frame runs opens with a guard that deletes `RTCPeerConnection` from its realm, so a body's script reaches no STUN or TURN server on the desktop or the phones (`docs/live-prototype-security.md`, "WebRTC").
   Card chrome (chip, title, close, pager, and footer actions) is app-owned React; only the body is freeform.
 - **Navigation lockdown**: `will-navigate` prevented; `setWindowOpenHandler` denies, routing vetted `https:` URLs through `shell.openExternal` behind a github-only allowlist.
-  Plain-text card links call `inf:app:open-external` (any `https:` plus `http` loopback) so they do not depend on that host list.
-- **Permissions**: deny all except `media` (microphone) and `clipboard-sanitized-write` (Projects' copy-code button) for our own renderer document.
+  Plain-text card links call `inf:app:open-external` (any `https:` plus `http` to loopback and to a name on the captain's private sites list,
+  read from the home before each such open) so they do not depend on that host list.
+- **Permissions**:
+  deny all except `media` (the microphone,
+  and the camera only while a card's allowed capture runs;
+  `docs/live-prototype-security.md`,
+  "Camera and microphone") and `clipboard-sanitized-write` (Projects' copy-code button) for our own renderer document.
   Clipboard reads and foreign documents remain denied.
 - **The task browser** (captain-approved 2026-10-04 with the task browser design, rev-10; `docs/task-browser.md`): each task may have one browser of its own, on the computer it runs on, which its crewmate drives; a task on a computer that runs work has its browser there, owned by that computer's own `TaskBrowsers`, while the captain reads and drives it from the home (`docs/task-browser.md`, "On another computer").
   The page is a hidden window of its own, never a view in the app's window, with an in-memory site-data store unique to that browser and cleared when it closes.
@@ -270,7 +346,14 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   There is no built-in `read`, `grep`, `find`, or `ls`.
   With its commands on, the seat holds two read-only verbs, `infinitary-project-axi read` and `search`, which take every path to its real location and answer nothing outside the named project's folder (`src/core/workspace/projectReads.ts`); with them off it holds no read.
   Reading beyond those is a crewmate's job (`docs/orchestrator-contract.md`). rev-4's Q1 jailed read-only tools are not what production runs.
-  Packaged builds ship the git-tracked tree, excluding test fixtures, the draft data terms and the README's pictures, as `Contents/Resources/self-source/` plus `self-map.json` (`scripts/generate-self-source.mjs`, extraResources); unpackaged/dev uses the checkout.
+  Packaged builds ship the git-tracked tree,
+  excluding test fixtures,
+  the draft data terms,
+  the App Store listing (`packaging/app-store`) and the pictures of the README,
+  past release notes (`release-notes/pictures`) and the docs site,
+  as `Contents/Resources/self-source/` plus `self-map.json` (`scripts/generate-self-source.mjs`,
+  extraResources);
+  unpackaged/dev uses the checkout.
   The tree is data: nothing executes from it, and its output is generated, never edited by hand.
   The first mate's context distinguishes its own machine-local path from its source facts (`self_source_facts`); the seat has no write tools, and it holds reads only with its commands on, which reach only a project's folder.
   `selfSource/resolve.ts` reads app-relative source facts anew when a conversation opens, checks both installed maps against the running app version and verifies indexed files are readable within the source root.
@@ -287,7 +370,18 @@ Non-negotiable baseline (enforced by a startup assertion in dev builds):
   The captain kept this (2026-08-14 architecture review): do not over-rigidify crewmates.
   Trap to respect: the `tools` allowlist gates custom tools too - unlisted custom tools are silently disabled.
 - **The connection** (`docs/connection.md`): listens on loopback for the local door whenever the app runs, and for devices only while one is paired or a link is open, on loopback plus at most one chosen private address of this Mac, never a wildcard or a public address, and only over TLS 1.3 where each side shows its own key (`docs/devices.md`).
-  An upgrade carrying an `Origin` (a browser), on another path, or not admitted by pairing or the local door's key is refused before any frame; a device is closed in the same call that removes it; a view may ask only `reach: "views"` channels, as the captain, a computer that runs work nothing yet, and the core parses every argument itself.
+  An upgrade carrying an `Origin` (a browser),
+  on another path,
+  or not admitted by pairing or the local door's key is refused before any frame at the device door;
+  a browser reaches the connection only through the browser door,
+  which refuses before any frame a Host or Origin not its own,
+  an unpaired or removed key and a signature over anything but its own fresh challenge,
+  and hands the connection a view (`docs/browser-door.md`);
+  a device is closed in the same call that removes it;
+  a view may ask only `reach: "views"` channels,
+  as the captain,
+  a computer that runs work nothing yet,
+  and the core parses every argument itself.
 - **Electron fuses**: `runAsNode` off, `nodeOptions`/`nodeCliInspect` off, `embeddedAsarIntegrityValidation` on, `onlyLoadAppFromAsar` on, `cookieEncryption` on (the built-in engine's kept profile, `docs/task-browser.md` "Signed-in sites"; one way, so it is never switched off again).
 - **Secrets**: provider credentials in an app-scoped `0600` auth file under `userData` (pi convention; deliberately not safeStorage, to avoid Keychain prompts).
   The app holds no SSH secret: adding a Mac by its address runs the person's own SSH with their own agent and settings, in batch mode, and stores no password or key (`docs/devices.md`, "Adding a computer by its address").
@@ -300,7 +394,17 @@ Prompt and tool readers (`piResources`) never initialize Pi's SDK; only the sess
 
 A Pi-served session - the seat, a crewmate or a question - is a Pi `AgentSession` created in-process via `createAgentSession` from `@earendil-works/pi-coding-agent`:
 
-- **Isolation from the user's pi install**: our own `agentDir` under `userData`; Pi `SessionManager` pointed at app-scoped session dirs; `SettingsManager.inMemory(...)` (compaction on, bounded retries); a hand-built `ResourceLoader` supplying only our system prompts and, for a crewmate's coding session, its working copy's own AGENTS.md (or CLAUDE.md) and the skills in its `.claude/skills` and `.agents/skills`, read from that root alone (`src/core/session/projectResources.ts`) - Pi never reads `~/.pi`, its `agentDir`'s resources or discovers a folder above the working copy.
+- **Isolation from the user's pi install**:
+  our own `agentDir` under `userData`;
+  Pi `SessionManager` pointed at app-scoped session dirs;
+  `SettingsManager.inMemory(...)` (compaction on,
+  bounded retries);
+  a hand-built `ResourceLoader` supplying only our system prompts and,
+  for a crewmate's coding session,
+  its working copy's own AGENTS.md (or CLAUDE.md) and the skills in its `.claude/skills` and `.agents/skills`,
+  read from inside that root alone,
+  a link that leads out of it left out (`src/core/session/projectResources.ts`) - Pi never reads `~/.pi`,
+  its `agentDir`'s resources or discovers a folder above the working copy.
   Settings → Intelligence has an off-by-default Global instructions and skills switch: new crewmate sessions explicitly read only the running Mac's own global instructions and skill folders, and the skills of the agent plugins turned on in Claude Code with the one setting that says which are on (`docs/personal-resources.md`), never its other settings, hooks or MCP servers.
 - **Auth (decision D-5, generalized by rev-7)**: **app-scoped auth stores under `userData`, using Pi's own `login()` flows** via `ModelRuntime.create({ authPath })` - Pi implements the OAuth dance (external browser + loopback callback) per provider; auto-refresh is Pi's.
   We hand-roll nothing.
@@ -376,11 +480,32 @@ A task's worktree lives at `userData/worktrees/<task-id>` on the task's branch (
 The branch is the task's own branch when it names one (`docs/forge.md`, "A task's own branch"), else the project's working branch when Settings names one (`docs/forge.md`, "The working branch"); otherwise it is the host's default branch.
 A task's own branch or a working branch that is not a branch where the project lives refuses the start.
 Each task branch carries the git setting `branch.<name>.infinitaryTask=<task id>`, which git moves with a renamed branch and removes with a deleted one, so cleanup tells the app's branches from the person's own whatever their names; a `fm/task-<id>` branch from before the setting is the task's by its name (`src/core/workspace/taskBranches.ts`).
-Marking and unmarking take their turn in the repository's queue for its shared git files (`withWorktreeFiles` in `src/core/workspace/git.ts`), since git refuses a second writer of `.git/config` at once instead of waiting, and several tasks arriving at one computer together mark their branches together.
+Marking,
+unmarking and deleting a branch take their turn in the repository's queue for its shared git files (`withWorktreeFiles` in `src/core/workspace/git.ts`),
+since git refuses a second writer of `.git/config`, at once before git 2.56 and after a second's wait since:
+several tasks arriving at one computer together mark their branches together,
+and a finished task's branch is deleted,
+its settings with it,
+while another task's start marks its own.
 It is **pooled, not rebuilt** (scout `fm3000-warm-worktree-pool-s1`: Infinitary's own code on treehouse's design, no bundled binary): a closed task's tree, once its work is saved on the kept ref, is detached and moved into `userData/worktree-pool/<repo key>/`, reset clean in the background with only `node_modules` kept and its HEAD log cleared, so the next task's reading of what it made starts with its own entries (`docs/helper.md`, "One rule on every computer"), and handed to the next task on the same repository - moved back to that task's path and switched to its branch - so its install is incremental (the scout measured 6.1 s cold against 1.0 s warm on this repository).
-A slot is handed out only when git proves it a detached, pristine checkout of that repository; anything else is retired, never reused.
+A slot is handed out only when git proves it a detached,
+pristine checkout of that repository and no link in its `node_modules` folders,
+at any depth,
+leads outside it (`linkOutOf` in `src/core/workspace/linkOut.ts`);
+anything else is retired,
+never reused.
+The app's own dependency install asks the same and runs nothing through such a link, so neither changes a folder outside the task's copy; links that stay inside, as pnpm and workspaces make, are kept.
 **One restart rule:** a start interrupted before any working-copy write must be safe to run again: take only the task's own branch or a recoverable detached tree, finish its switch and ownership mark, and leave every other copy untouched.
-A detached tree at the task's path must belong to the project, hold only dependency trees, have no pending Git operation and sit on a commit a ref holds (`copyToTakeBack`); the pool pins that commit on `refs/worktree/infinitary/handed-over` before moving the tree and a start drops the pin once on the task branch, even on reuse.
+A detached tree at the task's path must belong to the project,
+hold only dependency trees,
+have no pending Git operation and sit on a commit a ref holds (`copyToTakeBack`);
+one with no index,
+as a quit between a clone and its index leaves it,
+is read against its commit through a scratch index,
+may lack files the clone had not reached,
+and gets its index and those files before its switch (`finishIndex`);
+the pool pins that commit on `refs/worktree/infinitary/handed-over` before moving the tree and a start drops the pin once on the task branch,
+even on reuse.
 `tests/helpers/stopPoints.ts` enumerates each operation's restart boundaries, including the hand-over journal's writes, the files in a reply or steer and the purge's session boundaries; `gitStops.ts` pauses a start or clone before a Git write without unwinding into error cleanup.
 Idle slots are bounded per repository, in total and by age, and boot finishes any return a quit interrupted.
 A tree the pool cannot give is **cloned where the disk clones** (APFS on a Mac; `src/core/workspace/worktreeSeeds.ts`, issue #276) from one clean detached checkout per repository kept in `userData/worktree-seeds/<repo key>`, so its tracked files share blocks with that checkout until either side changes one; a clone git does not read clean falls back to `git worktree add`.
@@ -419,6 +544,12 @@ Persistence:
   The task record (task-system design, section 19): `projects`, `tasks`, `task_events`, `task_links`, `captain_asks`, `task_board` (the board sequence).
   Around it: `cards`, `activity_events`, `inbox`, `decisions` (the one decision ledger, `docs/decision-models.md`; `routing_decisions`, `account_decisions` and `supervision_outcomes` are read-only views over it), `jobs`, `schedules`, `memories`/`memory_revisions`, `quota_snapshots`, `pushed_quota`, `usage_events`, `repos`, `settings`, `schema_migrations`.
   There is no `crewmates` table: a crewmate is a task row plus a runtime handle.
+- `userData/task-search.db` - the word index of the record's tasks,
+  a file of its own made from the record and safe to lose;
+  `TaskSearchIndex` writes it,
+  from the record process,
+  and the main process makes it and empties it with the purge (`docs/task-record.md`,
+  "Searching the record by its words").
 - **Compatibility before startup writes:** inspect known migration history through a read-only private database/WAL snapshot and validate the non-database format boundary before account warming or normal service startup.
   Unsupported state shows a standalone refusal, without changing saved work; fresh and supported older state still migrate forward.
   Contract and activation limitation: `docs/saved-data-compatibility.md`.
@@ -436,7 +567,12 @@ Persistence:
   A retired `supervision/sessions/` directory stays readable until the Settings purge removes it with those.
   `task_execution.session_file` is the backend's resume token, not always a path (`src/core/observe/transcriptSource.ts`).
 - `userData/settings.json` (a file the person writes and the app only reads, for the first mate's effort; `docs/orchestrator-contract.md`) · `userData/auth/` (0600) · `userData/accounts/` (one 0700 store per account) · `userData/models/` (voice model manifest) · `userData/web-sign-ins/` (the sites signed in to in task browsers' kept profile and the rule for each, 0700 with one 0600 file per site; `docs/task-browser.md`, "Signed-in sites").
-- **Retention (decision D-13, amended by D2 on 2026-09-08)**: voice audio is never persisted (transcribe-and-discard).
+- **Retention (decision D-13,
+  amended by D2 on 2026-09-08)**:
+  a person's voice audio,
+  and a call's,
+  is never persisted (transcribe-and-discard);
+  the one sound kept is a live voice model reading the app's own line (`docs/saved-data/voice-samples.md`).
   A task is a record, not a handle: settling (land, merge, discard) removes the worktree and branch only, and so does every other close - always, with whatever never landed saved first as one commit on the hidden ref `refs/infinitary/kept/<task-id>` (a failed save is the one case a tree stays, said in the feed; boot sweeps closed rows' trees and record-less directories under `userData/worktrees` the same way; a saved tree is reset clean into the warm worktree pool rather than deleted, see D-8); the row, its timeline and its session JSONL stay, and Observe can open a closed task's kept session.
   Ordinary timeline history is compacted past a 500-event target into one `compacted` event (counts, never content); prospective-provenance events remain verbatim, so evidence-heavy timelines may exceed the target.
   The board push is the live set, as deltas after the first push at any size.
@@ -467,11 +603,77 @@ Persistence:
 - **Where speech runs** (Linux plan piece 4, FI3-1432): the main process decides once per run, at startup, from what the computer can do, never from which system it is (`recognizerPlaceFor` in `src/shared/voiceRecognizer.ts`).
   It first asks whether the computer has a graphics card its speech library can run on (`src/main/voice/graphicsCard.ts`).
   Every Mac has one (Metal); Linux reads the kernel's render nodes (`/sys/class/drm/renderD*`) and counts Intel's, AMD's and NVIDIA's drivers (`i915`, `xe`, `amdgpu`, `nvidia`, `nouveau`), never a virtual device or a processor standing in for a card.
+  Windows reads its display adapters as Chromium does (`app.getGPUInfo("basic")`) and counts any vendor but Microsoft's own (`0x1414`):
+  Microsoft Basic Render Driver,
+  the software Direct3D adapter that runs on the processor,
+  and a virtual machine's display (`windowsGraphicsCard`).
+  ONNX Runtime calls Basic Render Driver a GPU,
+  and one Whisper pass on it outlasted 20 minutes at full processor load (#1686);
+  a reading that names no vendor,
+  or none in 10 s,
+  leaves the answer to the library as before.
   With none the answer is `none`, and dictation hides as on a Mac without WebGPU: the captain's answer was hide, not a slower processor path.
-  Otherwise a helper started for this one question loads the library, answers the providers it lists (`listSupportedBackends`), opens no graphics device and ends (`askSpeechAbility`); a listed graphics provider (`SPEECH_GPU_PROVIDERS`: WebGPU, on Metal for Apple silicon and Vulkan for Linux x64) puts the recognizer in the helper, and anything else puts it in the window, whose own adapter then decides.
+  Otherwise a helper started for these questions alone loads the library,
+  answers the providers it lists (`listSupportedBackends`) and,
+  where one is a graphics provider,
+  whether the card can run the model ("A graphics card without 16-bit shaders" below),
+  then ends (`askSpeechAbility`).
+  A listed graphics provider (`SPEECH_GPU_PROVIDERS`:
+  WebGPU,
+  on Metal for Apple silicon and Vulkan for Linux x64) on such a card puts the recognizer in the helper,
+  and no listed one puts it in the window,
+  whose own adapter then decides.
   Today that is the helper on Apple silicon and Linux x64, and the window on an Intel Mac, where the library ships no build, and on Linux arm64, whose build carries no graphics provider.
-  Windows' build also carries DirectML (`dml`), which a Windows plan may add to `SPEECH_GPU_PROVIDERS`, with its own graphics-card check beside Linux's.
+  Windows' build also carries DirectML (`dml`), which a Windows plan may add to `SPEECH_GPU_PROVIDERS`.
+  The library's Windows build imports the Visual C++ v14 runtime,
+  which a fresh Windows 11 lacks,
+  so the Windows package carries its four files beside the library (`scripts/place-windows-vc-runtime.mjs`,
+  `docs/windows.md`,
+  "The checks");
+  without them the library failed to load and dictation hid (#1517).
+  The main process keeps the answer,
+  what it read to decide,
+  whether each card asked does 16-bit shader work,
+  a library that failed to load,
+  the helper's unexpected exit,
+  its move to another graphics card with the error that moved it,
+  a failed warm-up pass and each failed request in the voice log (`logs/voice.log` in the app's data folder,
+  `AppPaths.voiceLogPath`),
+  never audio or words.
   A development run stands in the graphics card with `INFINITARY_GRAPHICS_CARD` (`present` or `absent`), as it does macOS's microphone answer, and the hermetic launcher says `present`.
+- **A graphics card too small for the model** (#1503): the default model asks for about 2.45 GiB of device memory, and nothing checks that against the card before loading.
+  ONNX Runtime asks Dawn for a high-performance adapter, which takes a discrete card before an integrated one whatever either's memory, and `onnxruntime-node` takes no adapter choice.
+  A card that cannot hold the model refuses the allocations,
+  and the first command touching a refused buffer fails with WebGPU's invalid-buffer error;
+  `recognizerFailureIn` (`src/shared/voiceRecognizer.ts`) reads that as `graphics-memory`,
+  and a failed warm-up of that kind answers an error instead of ready,
+  so the move below starts while the person talks.
+  On Linux with an NVIDIA card beside an Intel or AMD one,
+  or an AMD card beside Intel graphics,
+  the main process then starts the helper again with the discrete card's Vulkan driver hidden from the loader (`VK_LOADER_DRIVERS_DISABLE`,
+  `otherCardEnv` in `src/main/voice/graphicsCard.ts`),
+  runs the request there,
+  and keeps that card for the run (`VoiceHelper`,
+  `src/main/voice/voiceHelper.ts`);
+  it moves once.
+  A Mac has one graphics device and Windows' Dawn runs on Direct3D, so neither moves.
+  With no other card,
+  or on the other card too,
+  the window says the graphics card lacks the memory (`shellTranscribeGraphicsMemory`) instead of that the recording could not be transcribed;
+  `inf:voice:transcribe` answers that reason as `{ failure: "graphics-memory" }`.
+- **A graphics card without 16-bit shaders** (#1366, #1545): the fp16 encoder needs WebGPU's `shader-f16`, which some cards with WebGPU lack (both reports name an NVIDIA GTX 10 series card).
+  ONNX Runtime makes the session on such a card and fails at the first pass, so dictation would be offered and then fail on every try.
+  So before anything is offered or downloaded,
+  the helper that lists the providers runs the encoder's first step alone on the card,
+  a 118-byte model that casts four numbers to float16 and back (`src/main/voice/halfPrecisionProbe.ts`).
+  Where the card refuses and Linux has another (`otherCardEnv`), the main process asks the same of that one and, if it runs the step, starts the voice helper there for the run.
+  With no other card, or one that refuses or cannot be checked, the place is `none` and dictation hides.
+  The window's recognizer needs the same feature of its own adapter (`detectVoiceSupport`), and moves to no other: transformers.js checks the adapter the browser gives by default.
+  A check that fails for another reason, or takes over 10 s, leaves speech in the helper;
+  a warm-up or recording that then meets the refusal carries its own reason,
+  `graphics-f16`,
+  moves to the other card as above,
+  and where there is none the window says dictation cannot run on this graphics card (`shellTranscribeGraphicsUnsupported`).
 - **Capture**: `getUserMedia` with browser DSP on (AEC/NS/AGC) → AudioWorklet, 1024-sample mono Float32 chunks transferred zero-copy → 300 ms pre-roll ring buffer → pieces of at most 120 s, each cut at a pause past 100 s and transcribed while capture goes on, under a 20-minute recording guard (`docs/composer.md`, "Talking for a long time") → AnalyserNode waveform → linear resample to 16 kHz and silence check in a separate PCM worker.
   One no-output AudioContext and its worklet module live for the window session; each recording still releases its microphone tracks and graph on stop.
   The PCM worker starts during microphone setup and terminates after transferring the recording's last piece, or on abandon before preparation.
@@ -488,8 +690,18 @@ Persistence:
   Status and progress are core channels, answered locally in every desktop window; the host still serves model files.
   The voice helper reads them from disk; the window's worker reads them over a privileged `app-model://` protocol, whose scoped direct file response lets Chromium stream the weights without per-chunk Node work on the main thread.
   Whichever holds the recognizer releases it after three idle minutes with no pending request - the helper process exits, the worker terminates - and the next recording starts it again without delaying microphone capture (`RecognizerClient`).
+  The recognizer answers one request at a time,
+  so only the oldest pending one runs,
+  and it alone has a time limit,
+  started when it becomes the oldest:
+  four minutes for every request (`RECOGNIZER_LIMIT_MS`),
+  which gives a slow card more room for a 120 s piece;
+  no slow card has been measured against it.
+  Past it the recognizer is ended as Dictation off ends it, so every pending request fails, the window says it could not transcribe, and the next press starts a fresh one (#1517, #1686).
 - **Quality guards**: RMS silence gate (0.006), 0.4 s minimum clip for holds (not toggled or explicitly accepted recordings), whole-transcript stock-hallucination filter (letters of every script count, so a transcript in another script is never read as empty), warm-up inference, capture-before-warm-up ordering.
-- **Graphics gate**: no graphics card or WebGPU where the model runs → the voice affordance hides entirely (the captain's answer for Linux too).
+- **Graphics gate**:
+  no graphics card or WebGPU where the model runs,
+  or a card without `shader-f16` and no other card that has it → the voice affordance hides entirely (the captain's answer for Linux too).
   The window asks for its own adapter only when its worker runs the model; the voice helper brings its own.
 - **Keybind (decision D-10, revised)**: **focused-window tap-to-toggle and hold-to-talk.**
   A quick press of the saved key (right ⌥ by default; right ⌘ or right ⌃ also offered) starts talking; the next press stops it.
@@ -590,18 +802,44 @@ The app's own release workflows and Homebrew cask distribution carry the release
   Every script the main, preload and page builds write is plain ASCII, each letter past it a `\uXXXX` escape (`scripts/ascii-source.ts`): V8 keeps a loaded script's whole source in memory, and Node reads an ES module's file through UTF-8 decoding, which holds the source at two bytes a letter once a single letter is past ASCII, a Latin-1 one such as a no-break space included, so one such letter in a comment doubled what a large chunk's source held.
   It escapes once the bundle is complete, after Vite's own last pass, which prints every chunk again in UTF-8 for any target but `esnext`, as every Electron target is, and it escapes the worker scripts and the scripts imported by `?url` that the bundle holds as files.
   The build then reads every script in its folder and fails, naming each file and letter, when one still holds a letter past ASCII, such as a file copied as it is from a public folder (`tests/ascii-source.test.ts`).
+  The escape reaches only what the build writes, so a package it leaves outside keeps its letters.
+  The Claude agent SDK, one file already, is bundled for this alone: its `sdk.mjs` holds letters past ASCII.
   The main build minifies each chunk once the bundle is complete, keeping function and class names (`scripts/minify-main.ts`): every process that loads the main code holds its whole source, so a smaller source is less memory in each, while stack traces and the freeze watchdog's call paths still name functions as the source does.
   Code another thread or window runs is written as string text, which minifying leaves as written; a function's own source taken with `toString()` would carry a call to the name-keeping helper without the helper, so the main code sends none.
   It runs before the ASCII escaping above, and the minifier writes ASCII only, so it leaves no letter past ASCII for that step.
   Each process loads only the message catalog's language it speaks (`docs/i18n.md`, "One language loaded at a time").
   The window's page holds no copy of the message contract (`src/shared/ipc.ts` and `src/shared/channels/`): only the preload checks answers and pushes against it, so the page reads the contract's version numbers from `src/shared/protocolVersion.ts` and a panel's setting places from the table in `src/shared/panelChangePlace.ts`.
   The page build fails, naming the imports that brought it in, when a page module imports the contract again; a type-only import passes (`scripts/page-bundle-fence.ts`, `tests/page-bundle-fence.test.ts`).
-- **Signing (decision from review pass 2)**: Developer ID Application identity of the team `packaging/release-identity.json` names (**Infinitary Labs, Inc., team Y44V95NP6K**; a source from before the move names the personal team 9T2J7MNUP9, `docs/alpha.md`, "Moving releases to another Apple team") - reuse that team's existing certificate, never create a new one; Apple caps them, hardened runtime, secure timestamps, inside-out signing of every nested Mach-O, **minimal entitlements**: `com.apple.security.cs.allow-jit` (V8) and `com.apple.security.device.audio-input` (microphone) only.
+- **Signing (decision from review pass 2)**:
+  Developer ID Application identity of the team `packaging/release-identity.json` names (**Infinitary Labs,
+  Inc.,
+  team Y44V95NP6K**;
+  a source from before the move names the personal team 9T2J7MNUP9,
+  `docs/alpha.md`,
+  "Moving releases to another Apple team") - reuse that team's existing certificate,
+  never create a new one;
+  Apple caps them,
+  hardened runtime,
+  secure timestamps,
+  inside-out signing of every nested Mach-O,
+  **minimal entitlements**:
+  `com.apple.security.cs.allow-jit` (V8),
+  `com.apple.security.device.audio-input` (microphone) and `com.apple.security.device.camera` (a card's camera) only.
   CI decodes the p12 into a throwaway keychain and validates the identity before signing.
   That keychain's search-list edits hold the same lock as local signing (`scripts/with-search-list-lock.mjs`), so they can run beside a journeys check.
   Both the release and the local signing hook sign through `@electron/osx-sign`, whose walk of the bundle checks each file for a binary before signing inside-out.
   `patches/@electron__osx-sign@1.3.3.patch` lets at most 64 of those checks hold a file open at once: the unpatched walk opens every file of the bundle together, about 10,000 at once for the bundled source, and failed with EMFILE on a Mac whose open-file limit sat below that.
   `tests/osx-sign-walk.test.ts` holds the walk's list, in signing order, to a one-file-at-a-time walk's under a 256-file limit across seeded generated bundles.
+  The walk lists every binary file, pictures and fonts included, and follows links, so it lists a program again for each link to it.
+  The release's hook (`scripts/sign-release-mac.mjs`) has the signer leave out each file that is not Mach-O,
+  read from the file's first bytes and never its name,
+  and each path that leads through a link to something else inside the app.
+  Bundles, frameworks and the background file sign once each.
+  A data file in a `Resources` folder needs no signature of its own: the bundle that holds it seals its bytes.
+  In the folders macOS keeps for code (`Contents/MacOS`, `Frameworks`, `Helpers`, `PlugIns`) `codesign` refuses to sign a bundle over an unsigned file,
+  so a data file never goes there.
+  `tests/release-sign-files.test.ts` holds that every Mach-O file and bundle is signed once and no data file is, across a seeded generated app.
+  The local hook signs every file the walk lists.
   **Local signing (2026-09-14)**: the dev overlay and `pnpm dev` no longer sign ad-hoc.
   Ad-hoc code has no designated requirement beyond `cdhash H"..."`, and macOS pins a Keychain "Always Allow" grant to that requirement, so every rebuild, `node_modules` wipe, or Electron bump cost the captain a fresh credential prompt.
   Both local forms now sign with a **machine-local self-signed certificate** generated the first time either form signs - never by an install (`scripts/local-codesign.mjs`; material in `~/.infinitary/local-codesign/`, never committed and never shared; Firstmate 3000's `~/.firstmate-3000/local-codesign/` stays as it was), under the same signing identifier, so one grant covers both and survives rebuilds.
@@ -681,7 +919,7 @@ The Contribution switch (redacted `decided` records, the corpus export's shapes)
 | D-10 | Voice keybind: focused-window quick press toggles talking; a hold ends on release; never ask for Input Monitoring |
 | D-11 | Machines cut from v1 entirely; architecture must keep them cheap to add (the session factory, `machine` on every spec; amended 2026-09-27). **Amended 2026-10-03**: the captain's multi-machine plan (FI3-673) adds them back - one home Mac, views and computers that run work over one paired connection (§9, `docs/connection.md`). The captain held it development-only behind one switch, `multiMachineEnabled`, so a release never showed a partial build; on 2026-10-07 the captain lifted it ("let's also remove gating for the multi-machine setup"): the switch is gone, and every build offers it |
 | D-12 | Telemetry: Umami with build-time config. **Revised 2026-09-21 (roadmap 1.4, captain lock F4c)**: off by default behind the Diagnostics switch, payload shown before the first send. **Revised 2026-09-22 (EONA alpha decision)**: on by default, disclosed in the alpha notice and on the first launch, opt-out; the same day the captain set the payload to an allowlisted event set (launch, first mate turn end/failure, the first-run funnel) with an anonymous random install ID for funnel and retention accounting - §12, `docs/sharing.md` |
-| D-13 | Retention: audio never persisted; purge control. **Amended 2026-09-08 (task-system D2)**: a task row, its timeline and its session JSONL are durable - settling removes only the worktree and branch; the purge is the one destructive control; session pruning is a measured proposal (`docs/task-retention.md`), never automatic. **Amended by FI3-1199**: a closed task's leftover files go a week after the close; its sessions, card copies and record stay. **Amended by INF-8658**: the person may keep a closed task's working files longer (30 days, 90 days, a year, or until they remove them), moved apart into a kept folder that is not the record; the purge deletes them too (`docs/task-retention.md`, "Keeping working files longer"). **Amended 2026-12 (the voice call plan)**: a call's audio is never persisted either - it passes through memory to the live voice model and back - while its words are kept as the conversation's messages, marked spoken, and the approval screen names what goes to the provider, since Grok's and Gemini's sessions offer no switch to keep nothing and what each other provider keeps is set by its own terms (`docs/live-voice.md`) |
+| D-13 | Retention: audio never persisted; purge control. **Amended 2026-09-08 (task-system D2)**: a task row, its timeline and its session JSONL are durable - settling removes only the worktree and branch; the purge is the one destructive control; session pruning is a measured proposal (`docs/task-retention.md`), never automatic. **Amended by FI3-1199**: a closed task's leftover files go a week after the close; its sessions, card copies and record stay. **Amended by INF-8658**: the person may keep a closed task's working files longer (30 days, 90 days, a year, or until they remove them), moved apart into a kept folder that is not the record; the purge deletes them too (`docs/task-retention.md`, "Keeping working files longer"). **Amended 2026-12 (the voice call plan)**: a call's audio is never persisted either - it passes through memory to the live voice model and back - while its words are kept as the conversation's messages, marked spoken, and the approval screen names what goes to the provider, since Grok's and Gemini's sessions offer no switch to keep nothing and what each other provider keeps is set by its own terms (`docs/live-voice.md`). **Amended 2026-12 (the live voice settings plan)**: a live voice model's sample of the app's own line is kept, so a person pays for it once; it holds nothing anybody said (`docs/live-voice/hear-it.md`) |
 | D-15 | Naming: "Firstmate 3000" · `com.kunchenguid.firstmate3000` · cask `firstmate-3000` · repo `kunchenguid/firstmate-3000` |
 | D-16 | Dark + light themes both ship in v1 |
 | D-17 | Presence: dock on, tray off, start-at-login off |
@@ -1032,7 +1270,10 @@ An app that controls the first mate on another Mac starts no core: its main proc
 **`src/core/` is the application** - the first mate agent, the crew supervisor, the model sessions, the durable inbox, jobs, the scheduler, quota, the account vault, routing, workspaces, memory, the stores, telemetry.
 The composition root (`src/core/services.ts`) keeps boot order.
 `src/core/homeAccountStartup.ts` wires the home’s Pi and Claude account backends; `src/core/homeProjectGit.ts` wires project working copies and task Git routing.
+`src/core/homeRunNote.ts` opens this run's note and what reads how the run before it ended.
 In the subsystem folders, placed sessions, automatic placement, file-event recovery and the crew's answers to placed work are wired in `src/core/placed/`, outside-data retention in `src/core/integrations/`, the model session factories in `src/core/session/`, the minute clock, inbox, background jobs and first mate's seat in `src/core/orchestrator/`, the administrator policy in `src/core/policy/`, the task protocol, work presentation, crewmate records and leftover programs in `src/core/tasks/`, the Claude account cards, sign-in-again card and account upkeep in `src/core/accounts/`, the computer port in `src/core/computers/`, runbooks and projects in `src/core/runbooks/`, built-in Tailscale in `src/core/tailscale/`, web search in `src/core/search/`, dev observation in `src/core/observe/`, the update checker in `src/core/update/`, the sharing service in `src/core/sharing/`, the launch watch in `src/core/personal/`, the decision models and a program's questions in `src/core/decisions/`, the task browsers in `src/core/browser/`, and Secrets in `src/core/secrets/`.
+The computer watches are wired in `src/core/placed/` too, the quota readings in `src/core/quota/`, and the folders projects are added from in `src/core/computers/`.
+The restored cards, what new work can run on, and the crew's devices, search, pictures and videos are wired in `src/core/orchestrator/`.
 It is plain Node and **imports no Electron**.
 The fence is mechanical: `biome.json` restricts `electron` (static *and* dynamic imports, type-only included) and any relative escape into `src/main/` for every file under `src/core/**`, so an accidental entanglement fails `pnpm lint` rather than being discovered at D2.
 
@@ -1074,7 +1315,15 @@ Where the build carries the app's own git (`src/core/workspace/bundledGit.ts`), 
 
 **One clock** (the primitives review's P5): the orchestrator runs on one `Ticker` (`src/core/orchestrator/ticker.ts`) - one interval and one injectable `now` that `createServices` also hands to the task record, the inbox store (its grace, backoff and dedupe arithmetic), the supervisor with its idle ladder, the job manager (the `startedAt` the job bound reads), the first mate's drains, the CI service and the scheduler.
 Each pass registers by name and cadence (`register(name, cadence, fn)`) and runs in registration order on one reading of the clock: the quiet-turn watchdog, the ladder's reconcile with the job bound, the first mate's quiet check, the gate sweep, the inbox sweep, the first mate's drain poke, the sign-in health riders, then the schedules.
-The sessions add two more while they live: `session-bounds`, the one watcher that holds every session whose spec carries time bounds (the seat's, on either backend) to them (`src/core/session/bounds.ts`), and `claude-sessions`, Claude's rolling sessions' transcript copy and client hygiene (a client that did not exit or answer an interrupt within a tick is stopped).
+The sessions add two more while they live:
+`session-bounds`,
+the one watcher that holds every session whose spec carries time bounds (the seat's,
+on either backend) to them (`src/core/session/bounds.ts`),
+and `claude-sessions`,
+Claude's rolling sessions' transcript copy and client hygiene (a client that did not exit,
+answer an interrupt or,
+while idle,
+read a message it was asked about within a tick is stopped).
 The application yields an event-loop turn before each due registration, preserving that order and the tick's one clock reading while servicing input and I/O between passes.
 A tick still running never overlaps or accumulates a backlog, stopping cancels its remaining turns, and unregistering a pass while it yields prevents it from running.
 A registration whose synchronous duration reaches the freeze recorder's line (`FREEZE_THRESHOLD_MS`, 50 ms) prints it as `[ticker] <name>: <duration> ms synchronous`; this measures the registered call, not asynchronous work it starts, and a faster one prints nothing (`printSlowPass`).
@@ -1087,7 +1336,7 @@ The core's start holds both the same way until it ends (`startHomeWorkPresentati
 That push carries each written row as its write read it, and the refresh after it publishes again only a row whose posture or place the board or the row's last change lacks, so a sweep whose writes moved only their own rows sends no second push (`TaskProtocol.refreshPresentation`).
 A throwing pass does not skip the rest, and every throw of a tick is raised after it; tests move that clock instead of faking `Date` through the synchronous `tick()` driver.
 Separate turns shorten the combined task, not an individual SQLite call: they are not a frame-time guarantee.
-SQLite keeps an advisory 32 MiB page cache while work runs, and task-card and feed-event indexes avoid scanning unrelated historical rows.
+SQLite keeps an advisory 128 MiB page cache while work runs, and task-card and feed-event indexes avoid scanning unrelated historical rows.
 Once two looks 30 seconds apart find no new write on the record's connection, the background gives the cache's pages back with `shrink_memory`, once per quiet stretch; reads refill it from the system's file cache (`src/core/storage/cacheAtRest.ts`).
 The desktop transport groups a pass's consecutive event announcements into one `inf:events` push after its synchronous work; the preload delivers every event in order in that renderer task, letting reads and renders coalesce.
 It flushes pending announcements before a different push channel to preserve ordering; the core and paired connections keep their existing individual-event contract.
@@ -1100,10 +1349,37 @@ A development or end-to-end run may shorten the interval's period with `INFINITA
 The database thread (`src/core/storage/sqliteThread.ts`) folds it instead: a look every five seconds that finds new writes asks it to, and it folds only a log that long.
 A save waits for a fold only while the fold flushes the log itself, the one file both write; it never waits for the pages copied or for the database's own, longer flush.
 SQLite's own fold stays as the limit, at 16,000 pages, and at its own 1,000 again while the thread's folds fail.
+The first commit after a whole fold cuts a longer log's file back to 16,000 pages, 64 MB (`limitLogFile`, SQLite's `journal_size_limit`, set on the record's and knowledge's writers).
+Without it the file stays at the longest the log ever was, through a crash and a restart too.
+The cut is at the limit, not at 1,000 pages: an ordinary log passes 1,000 before its fold, and a file cut there grows again under the next saves, which then wait for the disk.
+A truncating checkpoint is not used: it holds saves off while it waits for every reader, and a standby copy's reading takes the emptied log for changes lost.
 While copies are kept on other computers, their stream decides when each log is folded, on the same thread (`docs/devices.md`, "One numbered stream").
 
 **The rest clock** (`src/core/restClock.ts`): the background repeats a few looks every few seconds whatever else runs, and each wake of the process costs about the same however little runs on it, so those looks share one interval of five seconds instead of a timer each.
-A look repeats every whole number of its steps and runs on every such step, so looks due at one moment run on one wake: the disk's idle reading (`ComputerResourceFeed`, every five seconds), pairing's look at this Mac's network (every five), the run's backup reads of its stop and force-stop folders (`watchRunStop`, `watchRunForce`, every ten), the disk pause scan (`DiskBrake`, every fifteen), the crew's idle-client look (`CrewWatch.startWatchdog`, every fifteen), which runs off the ticker so a waiting client goes within 15 s of its minute and reads the ticker's `now`, the look at this computer's own private-network address (`followPrivateNetwork`, every fifteen) in the work helper and in a window whose computer's own core runs in its process, the look at the record's log (`foldLogOffThread`, every five), and the record's page cache look (`giveCacheBackAtRest`, every thirty).
+A look repeats every whole number of its steps and runs on every such step,
+so looks due at one moment run on one wake:
+the disk's idle reading (`ComputerResourceFeed`,
+every five seconds),
+pairing's look at this Mac's network (every five),
+the run's backup reads of its stop and force-stop folders (`watchRunStop`,
+`watchRunForce`,
+every ten),
+the beat of the guard outside the server (`startServerGuard`,
+every five) in the run and the work mode,
+the disk pause scan (`DiskBrake`,
+every fifteen),
+the crew's idle-client look (`CrewWatch.startWatchdog`,
+every fifteen),
+which runs off the ticker so a waiting client goes within 15 s of its minute and reads the ticker's `now`,
+the watches' rounds (`CrewWatch.pollRounds`,
+every thirty; `docs/forge.md`,
+"The pace of the watches"),
+the look at this computer's own private-network address (`followPrivateNetwork`,
+every fifteen) in the work helper and in a window whose computer's own core runs in its process,
+the look at the record's log (`foldLogOffThread`,
+every five),
+and the record's page cache look (`giveCacheBackAtRest`,
+every thirty).
 The clock holds no timer while no look is on it, and like the ticker a throwing look skips none of the others and is raised once they ran.
 Each consumer takes its clock as a `Repeat` seam and keeps its own interval when none is given, so its tests keep their own timers; the app and the work mode pass `restClock.every`, and a process that only controls other computers passes none, since no other look keeps its clock stepping.
 A look that must run on a thread a stuck first mate does not hold up, as the force-stop reading's own backup read does, keeps its own clock on that thread.
@@ -1154,6 +1430,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 
 - Sharp edges already paid for: Pi's `tools` allowlist gates custom tools too (name them or they silently vanish); srcdoc iframes inherit the app CSP, so the frame bridge runs by SHA-256 hash pinned in `src/shared/plugins/frameScript.ts` (test-locked to the script text) - and a template with its own script can never ride srcdoc, which is why plugin template mounts are documents the shell serves over `app-frame:` with their own CSP header (`src/main/frames/`); Chromium drops native clicks into sandboxed OOP iframes when the window is hidden - e2e dispatches in-frame clicks - and a synthetic drag whose path crosses one can lose its moves and release, so an e2e drag travels over host chrome (`dragCardTo`); a sandboxed iframe whose srcdoc is replaced before its first document loads never lays out the new one, so a card body frame keeps its first document until it loads (`docs/renderer.md` "Card body sizing"); quota fetches run in-process per vault account (`AccountVault.resolveForQuota`; Pi's `getAuth` refreshes OAuth inside the account's store) and never read ambient machine credentials; the preload must bundle its npm deps (`externalizeDeps.exclude`); better-sqlite3 13 is Node-API, one prebuild serves Node and Electron; contextBridge copies an object into the page value by value on the renderer's main thread (the character's thread), so a large, frequent push crosses once as text and is shared frozen (`tasks.onBoardJson`, `sharedPush.ts`; the preload validates each push once per channel, `src/preload/pushHub.ts`); on macOS a child inherits the spawning thread's QoS and Electron's main thread is user-interactive, so the core's heavy children (git, pnpm, crewmate bash jobs, tree deletes) go through `atUtilityQos` (`src/core/utilityQos.ts`) - a separate Mac that only runs work draws no character and runs its crewmates' bash jobs at its own priority, while another user's work on the home's own Mac keeps them below (`docs/helper.md`, "Holding a conversation") - and a retired worktree leaves its path by rename - into the warm pool when it can (`src/core/workspace/worktreePool.ts`: reset clean in the background with only `node_modules` kept, handed to the next task on the same repository only when git proves it detached and pristine, within a per-repo, total and age budget), else into the trash to be deleted in the background - never on the settle path (`WorkspaceService.removeTaskWorktree`, boot `sweepPool`/`sweepTrash`); after the app's own quit has finished, Chromium's shutdown still waits for every task already running on its lowest-priority threads and for the network process to flush, and a loaded Mac starves those threads, so the app turns off the Chromium features it never uses whose stores held a quit there (`DISABLED_CHROMIUM_FEATURES` in `src/main/chromiumFeatures.ts`: the bounce-tracking store, `DIPS`), merged into any `--disable-features` list already set; and a dispatch starts from the branch work goes into, fetched at dispatch (`WorkspaceService.dispatchBase`, captain's board answer 2026-09-23), from the last fetched commit when the fetch fails, and from the repository's own commit when it has no `origin` and no working branch; git refuses a fetch's update of that tracking ref when another fetch moved it meanwhile, so the app's own fetches of one repository (that dispatch's, and the managed checkout's refresh after a merge, which follows the same branch) run one at a time, and one overtaken by a crewmate's own `git fetch` runs again (`WorkspaceService.fetchDefaultBranch`).
   A JavaScript listener for SIGTRAP turns Electron's fatal checks, which stop on a trap instruction, into a freeze at full processor use, since Node's handler returns to the same instruction; signal-exit (through proper-lockfile in Pi) installs one, so the main entry lets no listener attach for that signal or the other fault signals it takes (`src/main/faultSignals.ts`, INF-5226).
+  On a Mac the thread that starts a program also waits while that program finishes ending.
+  So a program the app runs many times a minute goes through `src/core/programThread.ts`, never the main thread's own `spawn` (`docs/freeze-recorder.md`, "Waiting to collect an ended program").
   A frame body's height reaches the host asynchronously (frame ResizeObserver -> bridge message -> React state), so an e2e layout claim waits until the body fits its frame and reads every box it compares in ONE evaluate once they hold still, never several `boundingBox()` calls.
 - The account broker (rev-7, `docs/architecture.md` §16): provider sign-ins live in per-account stores owned by `AccountVault` (`src/core/pi/accountVault.ts`) - one 0700 dir per account, Infinitary never reads a token, removal cannot touch a sibling.
   Direct injection only (NO proxy): a crewmate's account → its binding through the `SessionBinder` - the account's own `ModelRuntime` on Pi, the account itself on Claude.
@@ -1187,7 +1465,12 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
 - Event-driven bash (R2) is crewmate-only now: contract v1 (`docs/orchestrator-contract.md`) removed the first mate persona's bash entirely (captain decision A, 2026-08-31, supersedes R2 for the orchestrator).
   Crewmate bash stays native and unjailed BY DESIGN; a custom tool sharing a Pi builtin's name replaces it (`src/core/pi/session.ts`, contract-tested), which is how the crewmate bash shadows Pi's blocking builtin; Claude crewmates are deliberately untouched.
   Job ends are the only wake - nothing polls - and each reaches its owner once, by the rules both computers share (`JobEnds`, `src/core/session/conversationRules.ts`): a job's row stays in `jobs` from its start until its owner's lane kept its end, an exit included, and each row found at boot is told once (`recoverAtBoot`), a crewmate's as its `job-exit` wake and the first mate's as a feed line that says only what the app knows.
-  The app's quit marks each running job's row, with its time, as it sends the kill and leaves the row (migrations 75 and `addJobEnds`), so the next launch says that job was stopped when the app quit.
+  The app's quit marks each running job's row,
+  with its time,
+  as it sends the kill and leaves the row (migrations 75 and `addJobEnds`),
+  so the next launch says that job was stopped when the app quit,
+  with its output so far;
+  one that had already exited keeps its real exit.
   A row left unmarked was running when the app ended without its quit (a crash or a force quit); jobs run detached, so its end says the command may have kept running, even to the end.
   A job its owner's end stopped (a cancel or discard) leaves no row.
   A crewmate stops one of its own jobs by its id with its load command's `cancel` (`JobManager.stopOwned`, reached through `TaskLoad.stopJob` on the computer whose shell runs it; [Declared heavy runs](heavy-runs.md), "Cancelling a run"): a job of another task answers as none, and the stopped job's end is told once, as its `job-exit` wake marked `stopped: owner`.
@@ -1210,7 +1493,14 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   On macOS a test pins the app's home with `CFFIXED_USER_HOME` - `HOME` alone does not move Electron's appData - and never boots into the real folders.
   Nothing migrates data between the two.
   Infinitary's folders are `infinitary` and `infinitary-dev`, and an app with Infinitary's spelling moves the older folder of its flavor into its own once, before anything opens it (`docs/saved-data-compatibility.md`, "The one-time move"); Firstmate 3000's own folders never move.
-- Packaged self-awareness (P1): the git-tracked tree, excluding test fixtures, the draft data terms and the README's pictures, ships as `Contents/Resources/self-source/` plus `self-map.json` (`scripts/generate-self-source.mjs`, extraResources).
+- Packaged self-awareness (P1):
+  the git-tracked tree,
+  excluding test fixtures,
+  the draft data terms,
+  the App Store listing (`packaging/app-store`) and the pictures of the README,
+  past release notes (`release-notes/pictures`) and the docs site,
+  ships as `Contents/Resources/self-source/` plus `self-map.json` (`scripts/generate-self-source.mjs`,
+  extraResources).
   Dev uses the checkout.
   The seat does not add that root as a read jail (§4); the system prompt and context block name the path so a crewmate can inspect it.
   User-facing surfaces never mention it.
@@ -1221,6 +1511,26 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   so working copies share its 300 MB (`tests/install-clones.test.ts`);
   a kept version no install used for two weeks goes at the next install.
   Don't assume future Electron majors have this fixed - verify from the actual tarball (`npm pack`/`pnpm store`), not `npm view`, before relying on a real postinstall again.
+- The install repairs koffi's library for Apple chips, since as published a signal can change the arguments of a call it is making.
+  A call's arguments lie in memory of koffi's own, and on an arm64 chip it moves the stack pointer to their end before it loads them.
+  The system keeps a signal's handler off only the 128 bytes below the stack pointer on macOS,
+  so a signal between those instructions overwrites the first three arguments,
+  on the main thread and on koffi's worker threads alike.
+  The app's main process takes a signal for every program it started that ends.
+  `scripts/repair-koffi-calls.ts` puts the library's ten call routines in an order that never leaves an unread argument below the stack pointer,
+  in as many instructions,
+  and brings the library's own page hashes up to date with no `codesign` and no keychain.
+  It covers every call, in the app and in work mode, since both load that one file, which packaging copies from the install.
+  It runs in our own `postinstall`, and before `pnpm build`, `pnpm dev`, `pnpm package:mac` and `pnpm dist:mac`, since pnpm runs no `postinstall` over an install it finds complete.
+  A koffi update whose call code differs fails the install until someone reads the new code.
+  Version 3.5.1 still loads in the published order,
+  and also stores a returned structure of floating-point numbers below the stack pointer,
+  which the repair does not cover.
+  `tests/koffi-calls.test.ts` steps through the installed library's routines with a signal before every instruction, on any computer.
+  The other libraries stay as published:
+  on an Intel chip the arguments fit in the 128 bytes the system keeps,
+  and on arm64 Linux the kernel writes nothing over them,
+  only the 16 unused bytes after them.
 - Standing directions belong to Knowledge (`docs/knowledge.md`), with host-stamped origin and a write-boundary scan (`src/core/knowledge/threatScan.ts`).
   Every first mate conversation carries all current directions independently of search; a crewmate's conversation carries the everywhere directions and its own project's once and again on change, never the First mate only ones.
   The first mate adds, revises and retires a direction on its own judgment through the app action catalog's `direction` line, never `record_knowledge` (`docs/knowledge.md`, "Directions are the first mate's to keep").

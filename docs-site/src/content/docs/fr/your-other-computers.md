@@ -109,6 +109,38 @@ Pour arrêter, ouvrez Réglages → **Appareils** sur cet ordinateur et appuyez 
 Pour couper un ordinateur de l’ordinateur où vit votre second, ouvrez son menu, les trois points sur sa ligne, et choisissez **Retirer**.
 Un ordinateur qui ne fait que piloter votre second a besoin d’un nouveau lien pour revenir.
 
+## Contrôler depuis un navigateur web {#control-from-a-web-browser}
+
+Un navigateur que vous associez affiche la même fenêtre qu’Infinitary, avec vos cartes, vos tâches et votre conversation.
+Il pilote votre second comme le fait un autre ordinateur.
+
+1. Sur l’ordinateur où vit votre second, ouvrez Réglages → **Appareils**.
+2. Sous **Navigateurs**, appuyez sur **Contrôler depuis un navigateur web**.
+3. Sur cet ordinateur, appuyez sur **Ouvrir**, ou copiez le lien dans une version récente de Chrome, Edge, Firefox ou Safari qui s’y trouve.
+   Sur un autre appareil de votre réseau Tailscale, scannez le code ou ouvrez le deuxième lien.
+
+Chaque lien fonctionne une fois, pendant dix minutes.
+Le navigateur garde une clé qui ne le quitte jamais, il n’a donc plus besoin de lien.
+
+Pour l’ouvrir depuis un autre appareil, activez **Tailscale intégré** dans Réglages → **Appareils** sur l’ordinateur où vit votre second, ou lancez-y l’app Tailscale, et activez MagicDNS et HTTPS dans les réglages DNS de Tailscale.
+Appuyez ensuite sur **Obtenir le certificat**.
+Le certificat de Tailscale inscrit le nom de cet ordinateur dans des journaux publics de certificats, que tout le monde peut lire.
+Tant que Tailscale intégré est activé, le second lien utilise son propre nom, qui commence par `infinitary-`.
+
+Sur un téléphone, ou dans toute fenêtre de navigateur de moins de 960 pixels de large, vous retrouvez les écrans d’Infinitary sur iPhone : **Accueil**, **Tâches**, **Activité** et **Panneaux**, avec Réglages en haut.
+Balayez une carte pour voir la suivante.
+
+Un navigateur n’a ni dictée, ni raccourci qui affiche les cartes par-dessus les autres apps, ni mises à jour propres.
+
+Un navigateur peut vous avertir des nouvelles cartes et des réponses à vos messages, même quand sa page est fermée.
+Dans ce navigateur, ouvrez Réglages → **Appareils**, appuyez sur **Activer les notifications** et autorisez-les quand le navigateur le demande.
+Sur un téléphone, ce bouton se trouve dans Réglages → **Ce téléphone** → **Notifications**.
+La ligne de chaque navigateur indique si ses notifications sont activées et quand la dernière s’est affichée.
+Rien n’est envoyé tant que vous êtes devant un ordinateur ou une page qui montre votre second.
+Sur un iPhone ou un iPad, ajoutez d’abord la page à votre écran d’accueil depuis le menu **Partager** de Safari, puis associez-la là avec un nouveau lien de **Contrôler depuis un navigateur web**.
+
+Pour couper un navigateur, appuyez sur **Retirer** sur sa ligne ; tout onglet qu’il a ouvert s’arrête aussitôt.
+
 ## Garder plusieurs seconds {#keep-several-first-mates}
 
 Un ordinateur peut garder plusieurs seconds, comme le sien et un autre sur un autre ordinateur, et sa fenêtre en montre un à la fois.
@@ -152,6 +184,17 @@ Dans toute fenêtre qui contrôle votre second, un ordinateur qui exécute le tr
 Aucun interrupteur n’attend un autre.
 Sur l’ordinateur qui fait tourner votre second, désactiver **Fait tourner votre second**, **Peut faire tourner votre second** ou **Peut contrôler votre second** demande d’abord vers quel ordinateur votre second se déplace.
 
+### Les horaires où un ordinateur prend du travail {#the-hours-a-computer-takes-work}
+
+Sous **Peut prendre du travail**, chaque ordinateur qui exécute du travail, y compris celui où vit votre second, indique quand il prend le travail que l’app lui envoie d’elle-même : à toute heure, ou seulement aux horaires que vous lui avez donnés.
+**Modifier les horaires** les ouvre sur place : choisissez les jours, une heure **De** et une heure **À** pour chaque plage horaire, puis appuyez sur **Enregistrer les horaires** ; une fin avant le début passe minuit.
+**À toute heure** les efface.
+Vous pouvez aussi dire à votre second, avec vos propres mots, quand un ordinateur doit prendre du travail, et il fixe les mêmes horaires d’après vos mots.
+
+En dehors de ses horaires, l’app n’envoie aucune nouvelle tâche à cet ordinateur : elle choisit un autre ordinateur, ou la tâche attend et indique quand commencent les horaires du premier ordinateur.
+Le travail déjà là-bas quand ses horaires se terminent se déplace vers un autre ordinateur à la fin de son tour, ou se met en pause jusqu’à ce que les horaires recommencent.
+Une tâche que vous envoyez à un ordinateur par son nom, ou que vous lancez avec **Démarrer maintenant**, part toujours à toute heure et continue d’y tourner jusqu’à ce qu’elle se termine.
+
 ### Ajouter un ordinateur qui ne fait que prendre du travail {#add-a-computer-that-only-takes-work}
 
 **+ Un ordinateur** affiche les deux mêmes interrupteurs sous **Ce qu’il peut faire**, tous deux activés, au-dessus de l’adresse, du lien et de la commande.
@@ -178,13 +221,16 @@ Tant que cet ordinateur est hors de portée, les tâches du projet attendent, et
 Un projet qui n’existe que sur l’ordinateur où vit votre second peut aussi s’exécuter sur vos autres ordinateurs.
 Infinitary envoie à cet ordinateur l’historique du projet, et le travail de chaque tâche revient pour être fusionné dans le dossier du projet.
 
-Avec **Automatiquement**, vos consignes permanentes peuvent dire quel ordinateur prend le travail, et quand, comme « utilise le MacBook seulement de 2 h à 8 h du matin » ou « pas pendant que je l’utilise ».
-Ce réglage les confronte à votre heure locale et au fait que quelqu’un utilise ou non chaque ordinateur, et une tâche attend les heures d’un ordinateur quand une consigne en écarte le nouveau travail pour l’instant.
+Quand l’app choisit l’ordinateur d’une tâche, vos consignes permanentes peuvent dire lequel prend le travail, comme « fais le travail de facturation sur l’iMac » ou « pas pendant que je l’utilise ».
+Elle les lit au démarrage de la tâche, et la tâche attend tant qu’une consigne écarte pour l’instant le nouveau travail d’un ordinateur.
+Elle ne suit une consigne sur l’utilisation d’un ordinateur que lorsqu’un de vos propres modèles fait le choix, pas **Jev** ni un autre modèle de décision.
 Un ordinateur Linux ne peut pas savoir si quelqu’un l’utilise.
 Une tâche que vous lancez avec **Démarrer maintenant** démarre quand même.
 Réglages → **Appareils** cite la consigne sur la ligne de chaque ordinateur, et l’**Activité** de la tâche indique quelle consigne elle a suivie.
-Le travail déjà en cours les suit aussi : quand les heures d’un ordinateur se terminent, une tâche qu’Automatiquement y a démarrée passe, à la fin de son tour, sur un ordinateur que vos consignes autorisent, ou se met en pause sur place jusqu’à ce qu’un ordinateur puisse la prendre, et son **Activité** dit pourquoi, en citant la consigne.
-Une consigne peut dire à la place que ce travail se termine sur place, se déplace ou se met en pause, et une tâche que vous avez placée sur un ordinateur, que vous y avez gardée ou dont vous avez annulé le déplacement, reste.
+Les horaires d’un ordinateur sont son propre réglage, décrit plus haut ; une consigne qui cite des heures ne les règle pas.
+Le travail déjà en cours reste où il est quand quelqu’un commence à utiliser son ordinateur.
+Les horaires de l’ordinateur peuvent toujours le déplacer ou le mettre en pause, et une exécution lourde qui attend depuis 30 minutes dans la file peut toujours le déplacer.
+Une tâche que vous avez placée sur un ordinateur ou que vous y avez gardée reste, tout comme celle dont vous avez annulé le déplacement après la fin des horaires de l’ordinateur.
 Quand une consigne demande, au sujet de vos ordinateurs, quelque chose que rien ne peut suivre, comme le nombre de tâches que l’un d’eux prend, votre second vous le dit.
 
 Un ordinateur peut aussi exécuter le travail sous un autre utilisateur de l’ordinateur où vit votre second.
@@ -225,6 +271,10 @@ La fiche de la tâche montre alors une exécution qui attend son tour, et elle d
 Le désactiver pendant que des exécutions attendent demande d’abord confirmation et indique combien démarrent aussitôt.
 Les exécutions déjà en cours continuent dans les deux cas.
 Après la mise à jour qui l’a ajouté, un ordinateur dont l’équipage avait des exécutions en attente ou en cours l’a gardé activé ; les autres commencent avec lui désactivé.
+
+Quand un autre ordinateur peut prendre ce travail maintenant, il n’attend pas des heures.
+Quand une exécution attend depuis 30 minutes, l’app déplace sa tâche vers un ordinateur qui prend du travail, est dans ses horaires, n’a aucune exécution lourde et a de la place pour elle, sauf si vous avez choisi ou gardé l’ordinateur de la tâche ou si vos consignes disent autre chose.
+Elle se déplace à la fin de son tour, son exécution garde sa place dans la file, et l’**Activité** de la tâche dit combien de temps elle a attendu et où elle est allée.
 
 ## Espace disque sur un ordinateur qui exécute des tâches {#disk-space-on-a-computer-that-runs-work}
 
@@ -336,7 +386,8 @@ Vous y trouvez **Prendre le relais** pour chaque ordinateur qui peut faire tourn
 
 Quand l’ordinateur perdu revient, il cesse de faire tourner votre second et garde une copie à la place.
 Sous **Relayé**, ses Réglages → **Appareils** listent ce qu’il a enregistré après la copie, qui n’a jamais atteint votre second.
-Il garde cette fiche de côté, et rien ne l’ouvre de nouveau.
+Il a mis cette fiche de côté, et rien ne l’ouvre de nouveau.
+Pour libérer son espace, retirez-la sous **Anciennes copies d’un déplacement** dans Réglages → **Général**.
 
 Si deux ordinateurs disent tous deux faire tourner votre second, Réglages → **Appareils** demande sous **Deux seconds** : **Garder celui-ci**, ou garder l’autre.
 Dans une autre fenêtre, chaque bouton indique le nom de l’ordinateur que vous garderez.

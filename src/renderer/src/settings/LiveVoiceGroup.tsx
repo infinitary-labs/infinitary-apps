@@ -14,24 +14,27 @@ import {
   type LiveVoiceView,
   liveVoiceCheckLine,
   liveVoiceConsent,
+  liveVoiceListUnread,
   liveVoiceMoves,
   liveVoiceSourceName,
   NOVA_VOICE_REGIONS,
   OPENAI_VOICE_ADDRESS,
 } from "@shared/liveVoice";
+import type { LiveVoiceSample } from "@shared/liveVoiceSample";
 import { BEDROCK_PROVIDER_ID, GROK_PROVIDER_ID } from "@shared/providers";
-import { useCallback, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import { CustomApiDialog, CustomApiForm } from "../accounts/CustomApiForm";
 import { useShellStore } from "../app/store";
 import { Input, RowMenu, type RowMenuItem } from "../design";
 import { ConsentDialog } from "../design/core/ConsentDialog";
 import { arrivalOf } from "./accountArrival";
+import { LiveVoiceStyle } from "./LiveVoiceStyle";
 import { MODELS_WORDS } from "./modelsWords";
 import {
-  CHOICE_LABEL_STYLE,
   CHOICE_NOTE_STYLE,
   ChoiceProvider,
   ChoiceRow,
+  ChoiceSection,
   LockedChoice,
 } from "./SupportedChoices";
 
@@ -42,7 +45,6 @@ const GEMINI_KEYS_URL = "aistudio.google.com/apikey";
 // i18n-exempt: a product's own name
 const OPENAI_CONNECTION_NAME = "OpenAI";
 
-const LABEL_STYLE = CHOICE_LABEL_STYLE;
 const NOTE_STYLE = CHOICE_NOTE_STYLE;
 
 /** Where a locked source's sign-in starts: its provider's Add account in Intelligence. */
@@ -52,7 +54,11 @@ const SIGN_IN_PROVIDER: Record<"xai" | "bedrock" | "openrouter", string> = {
   openrouter: OPENROUTER_PROVIDER_ID,
 };
 
-type Dialog = { kind: "approve"; model: LiveVoiceModel } | { kind: "key" } | { kind: "openai" };
+type Dialog =
+  /** `answer` hears whether the person agreed, for Hear it, which asks for its sample then. */
+  | { kind: "approve"; model: LiveVoiceModel; answer?: (agreed: boolean) => void }
+  | { kind: "key" }
+  | { kind: "openai" };
 
 /** Read at each use: a window drawn without the app's bridge, as a test draws it, reads nothing. */
 function modelsApi() {
@@ -138,6 +144,14 @@ function whyOf(source: LiveVoiceSource, reason: LiveVoiceLock): string | undefin
         : m.settingsLiveVoiceWhyOpenaiAddress({ address: OPENAI_VOICE_ADDRESS });
     case "key-command":
       return m.settingsLiveVoiceWhyOpenaiCommand();
+    case "list-region":
+      return m.settingsLiveVoiceWhyListRegion();
+    case "list-limited":
+      return m.settingsLiveVoiceWhyListLimited();
+    case "list-unreachable":
+      return m.settingsLiveVoiceWhyListUnreachable();
+    case "list-failed":
+      return m.settingsLiveVoiceWhyListFailed();
   }
 }
 
@@ -147,7 +161,7 @@ function unlockWords(source: LiveVoiceSource, reason: LiveVoiceLock): string | u
     case "xai":
       return m.settingsLiveVoiceUnlockGrok();
     case "gemini":
-      if (reason === "no-storage") return undefined;
+      if (reason === "no-storage" || liveVoiceListUnread(reason)) return undefined;
       return reason === "key-rejected"
         ? m.settingsLiveVoiceReplaceKey()
         : m.settingsLiveVoiceAddKey();
@@ -256,25 +270,13 @@ export function LiveVoiceGroup({
   );
 
   const shell = (children: React.ReactNode) => (
-    <div
-      data-slot-group="live-voice"
-      style={{
-        background: "var(--bg-2)",
-        border: "1px solid var(--line-1)",
-        borderRadius: "var(--radius-m)",
-        padding: "10px 12px",
-        display: "flex",
-        flexDirection: "column",
-        gap: 8,
-        minWidth: 0,
-      }}
+    <ChoiceSection
+      group="live-voice"
+      heading={m.settingsLiveVoiceHeading()}
+      intro={m.settingsLiveVoiceSubtitle()}
     >
-      <div style={{ display: "flex", alignItems: "baseline", gap: 10, minWidth: 0 }}>
-        <span style={LABEL_STYLE}>{m.settingsLiveVoiceHeading()}</span>
-        <span style={{ ...NOTE_STYLE, minWidth: 0, flex: 1 }}>{m.settingsLiveVoiceSubtitle()}</span>
-      </div>
       {children}
-    </div>
+    </ChoiceSection>
   );
 
   if (!callsShown)
@@ -325,7 +327,29 @@ export function LiveVoiceGroup({
       });
   };
 
+  /** Hear it on the pick; a source with no current approval shows its approval screen first. */
+  const hear = async (model: LiveVoiceModel): Promise<LiveVoiceSample | null> => {
+    const pick = { source: model.source, model: model.model };
+    const ask = async () => {
+      const sample = await modelsApi().hearLiveVoice(pick);
+      // A provider that refused the style is named beside the settings from now on.
+      if (sample.outcome !== "approve") read();
+      return sample;
+    };
+    if (approved(model.source)) {
+      const sample = await ask();
+      if (sample.outcome !== "approve") return sample;
+    }
+    const agreed = await new Promise<boolean>((answer) =>
+      setDialog({ kind: "approve", model, answer }),
+    );
+    if (!agreed) return null;
+    setView(await modelsApi().setLiveVoice({ pick, approve: LIVE_VOICE_APPROVAL_VERSION }));
+    return ask();
+  };
+
   const closeDialog = () => {
+    if (dialog?.kind === "approve") dialog.answer?.(false);
     setKeyDraft("");
     setKeyProblem(null);
     setDialog(null);
@@ -377,7 +401,7 @@ export function LiveVoiceGroup({
       entry.state === "ready"
         ? entry.source === view.pick?.source &&
           entry.voices.some((voice) => voice.model === view.pick?.model)
-        : entry.source === view.pick?.source,
+        : entry.source === view.pick?.source && !liveVoiceListUnread(entry.reason),
     );
   const pickName =
     view.models.find((row) => row.source === view.pick?.source && row.model === view.pick?.model)
@@ -389,7 +413,7 @@ export function LiveVoiceGroup({
         role="radiogroup"
         aria-label={m.settingsLiveVoiceHeading()}
         data-live-voice-list=""
-        style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}
+        className="fm-choices-list"
       >
         <ChoiceRow
           checked={!view.pick}
@@ -418,7 +442,9 @@ export function LiveVoiceGroup({
               }
               tone={entry.state === "ready" ? "ok" : "muted"}
               menu={
-                entry.source === "gemini" && geminiKept
+                entry.source === "gemini" &&
+                geminiKept &&
+                (entry.state === "ready" || liveVoiceListUnread(entry.reason))
                   ? keyMenu([
                       {
                         id: "key",
@@ -440,34 +466,69 @@ export function LiveVoiceGroup({
                       model: voice.model,
                       name: voice.name,
                     };
+                    const styled =
+                      pickKey === key &&
+                      (view.state === "ready" || !approved(entry.source)) &&
+                      view.style?.pick
+                        ? { ...view.style, pick: view.style.pick }
+                        : undefined;
                     return (
-                      <ChoiceRow
-                        key={key}
-                        checked={pickKey === key}
-                        disabled={checking !== null}
-                        name={nameOf(entry.source, voice)}
-                        label={lineOf(model)}
-                        about={m.settingsLiveVoiceAbout({
-                          moves: MOVES[voice.moves](),
-                          price: PRICE[entry.source](),
-                        })}
-                        {...(voice.refused ? { warning: m.settingsLiveVoiceCannotCall() } : {})}
-                        status={statusOf(entry.source, voice)}
-                        data={{
-                          "data-live-voice-voice": key,
-                          ...(landing === `voice:${key}` ? { "data-live-voice-land": "" } : {}),
-                        }}
-                        onPick={() => {
-                          if (pickKey === key && view.state === "ready") return;
-                          if (approved(entry.source)) choose(model, false);
-                          else setDialog({ kind: "approve", model });
-                        }}
-                      />
+                      <Fragment key={key}>
+                        <ChoiceRow
+                          checked={pickKey === key}
+                          disabled={checking !== null}
+                          name={nameOf(entry.source, voice)}
+                          label={lineOf(model)}
+                          about={m.settingsLiveVoiceAbout({
+                            moves: MOVES[voice.moves](),
+                            price: PRICE[entry.source](),
+                          })}
+                          {...(voice.refused ? { warning: m.settingsLiveVoiceCannotCall() } : {})}
+                          status={statusOf(entry.source, voice)}
+                          data={{
+                            "data-live-voice-voice": key,
+                            ...(landing === `voice:${key}` ? { "data-live-voice-land": "" } : {}),
+                          }}
+                          onPick={() => {
+                            if (pickKey === key && view.state === "ready") return;
+                            if (approved(entry.source)) choose(model, false);
+                            else setDialog({ kind: "approve", model });
+                          }}
+                        />
+                        {styled && (
+                          <LiveVoiceStyle
+                            style={styled}
+                            modelName={voice.name}
+                            disabled={checking !== null}
+                            onSet={(sent) => {
+                              const answer = modelsApi().setLiveVoiceStyle(sent);
+                              void answer.then(setView, () => {});
+                              return answer;
+                            }}
+                            onHear={() => hear(model)}
+                          />
+                        )}
+                      </Fragment>
                     );
                   })
                 ) : (
-                  <span style={NOTE_STYLE}>{m.settingsLiveVoiceGeminiNone()}</span>
+                  <span style={NOTE_STYLE}>
+                    {view.geminiLeftOut
+                      ? m.settingsLiveVoiceGeminiLeftOut({
+                          names: formatList(view.geminiLeftOut.names),
+                          supported: formatList(view.geminiLeftOut.supported),
+                        })
+                      : m.settingsLiveVoiceGeminiNone()}
+                  </span>
                 )
+              ) : liveVoiceListUnread(entry.reason) ? (
+                // Its key is kept, so what a key would unlock is left unsaid.
+                <span
+                  data-live-voice-locked={entry.reason}
+                  style={{ ...NOTE_STYLE, color: "var(--warn)" }}
+                >
+                  {whyOf(entry.source, entry.reason)}
+                </span>
               ) : (
                 <LockedChoice
                   names={
@@ -516,7 +577,8 @@ export function LiveVoiceGroup({
           act={m.settingsLiveVoiceTurnOn()}
           onClose={closeDialog}
           onAct={() => {
-            choose(dialog.model, true);
+            if (dialog.answer) dialog.answer(true);
+            else choose(dialog.model, true);
             closeDialog();
           }}
         />

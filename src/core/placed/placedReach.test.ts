@@ -22,6 +22,7 @@ import {
   model,
   placedWorldHooks,
   said,
+  savedPlaceAtHome,
   stops,
   updatingNow,
   world,
@@ -42,6 +43,7 @@ import { RESTART_REPLAY_NOTE, renderWake } from "../orchestrator/wakes";
 import { crewmatePlacedDir } from "../paths";
 import { CREWMATE_TOOLS } from "../pi/crewmateTaskTools";
 import { crewmateComputersNote } from "../pi/piResources";
+import { crewmateFoldersNote } from "../prompts/crewGuides";
 import { answeredReadText } from "../session/openReads";
 import { createOrgTelemetry } from "../usageReport/createOrgTelemetry";
 import type { OrgTelemetry } from "../usageReport/orgTelemetry";
@@ -565,9 +567,15 @@ describe("a task that runs on a computer that runs work", () => {
         // on by itself, as the home's own quit cuts one, so the home ends it
         // with no failure and carries the crewmate on.
         // Its computer reopened, so the conversation there may have started
-        // over or folded: the computers paragraph rides the turn again.
+        // over or folded: the folders and computers paragraphs ride the turn again.
+        const own = at.folders(taskId);
+        const folders = crewmateFoldersNote({
+          evidenceDir: own.evidence,
+          tempDir: own.temp,
+          cardBodiesDir: own.cardBodies,
+        });
         await claude.receivedInput(
-          `${renderWake({ facts: { kind: "turn-resumed", stopped: "quit" } })}\n\n${crewmateComputersNote(
+          `${renderWake({ facts: { kind: "turn-resumed", stopped: "quit" } })}\n\n${folders}\n\n${crewmateComputersNote(
             { here: "Builder", workers: [{ name: "Builder", sameComputer: true }] },
           )}`,
         );
@@ -928,7 +936,7 @@ describe("a task that runs on a computer that runs work", () => {
       await expect.poll(() => home.tasks.get(taskId)?.activity).toBe("idle");
 
       const ledger = new PlacedLedger(crewmatePlacedDir(home.paths, taskId));
-      const lastEnd = ledger.place().ended;
+      const lastEnd = (await savedPlaceAtHome(home, at.deviceId, taskId)).ended;
       let terminalSeq: number | undefined;
       let firstStarted: number | undefined;
       let nextStarted: number | undefined;
@@ -1085,6 +1093,9 @@ describe("a task that runs on a computer that runs work", () => {
           await expect.poll(() => ledger.place().ended).toBeGreaterThanOrEqual(terminalSeq ?? 0);
         }
 
+        // The continuation's end leaves the task idle until its place is saved, and only
+        // then does the guidance it missed go again: the idle below is that prompt's own end.
+        if (!reads) await expect.poll(() => claude.served().length).toBeGreaterThan(before);
         await expect
           .poll(() => at.home().tasks.get(taskId))
           .toMatchObject({
@@ -1592,6 +1603,53 @@ describe("a task that runs on a computer that runs work", () => {
     await expect(home.placed.copies.followProject(at.deviceId, "t-gone")).rejects.toBeInstanceOf(
       ComputerBehindError,
     );
+  });
+
+  // INF-17850: a computer out of reach says nothing of its version, so a first mate message
+  // asking for a tracked answer waits for it as any message does; only one connected on
+  // another major is refused, naming the update it needs.
+  it("keeps a tracked first mate message for a computer out of reach and gives it once it is back, and refuses one connected on another major (INF-17850)", async () => {
+    const at = await world();
+    const home = at.home();
+    model([{ text: "Started the footer." }, { text: "The footer counts long presses." }]);
+    await at.start("t-away");
+    await expect.poll(() => home.tasks.get("t-away")?.outcome).toBe("Started the footer.");
+
+    await at.stopComputer();
+    await expect.poll(() => home.devices.version(at.deviceId)).toBeUndefined();
+    const requests = api.requests.length;
+    expect(
+      await home.supervisor.steer.steerCrewmate(
+        "t-away",
+        "Does it count long presses?",
+        "firstmate",
+        {
+          response: { mode: "expected" },
+        },
+      ),
+    ).toBe("recorded-held");
+    const [request] = home.inbox.pendingResponses("t-away");
+    expect(request?.body).toBe("Does it count long presses?");
+    expect(api.requests.length).toBe(requests);
+
+    await at.restartComputer();
+    await expect
+      .poll(() => home.tasks.get("t-away")?.outcome)
+      .toBe("The footer counts long presses.");
+    expect(api.requests.length - requests).toBe(1);
+    expect(said(api.requests.at(-1))).toContain("Does it count long presses?");
+    expect(home.inbox.responseRequest(request?.id ?? "")?.state).toBe("pending");
+
+    await at.restartComputer({ protocolVersion: "1.0.0" });
+    await expect.poll(() => home.devices.version(at.deviceId)?.contract).toBe("1.0.0");
+    await expect(
+      home.supervisor.steer.steerCrewmate("t-away", "Is the header done?", "firstmate", {
+        response: { mode: "expected" },
+      }),
+    ).rejects.toThrow(
+      "Update Infinitary on the work computer before requesting a tracked response. Nothing was sent.",
+    );
+    expect(home.inbox.pendingResponses("t-away")).toHaveLength(1);
   });
 
   // INF-721 friction 9: the turns that failed were Claude clients' own

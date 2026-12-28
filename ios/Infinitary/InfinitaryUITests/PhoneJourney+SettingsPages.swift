@@ -277,13 +277,31 @@ extension PhoneJourney {
         picture("settings-project")
 
         // Every project starts at Ask me for its decision cards (the approved plan for issue #287). Down rests on each
-        // place changes can go, then on Ask before merging, then on Decision cards, where the right arrow chooses
+        // place changes can go, on Ask before merging, on the merge notes' info mark and their switch, which Return
+        // turns off (the approved plan for issue #1391), then on Decision cards, where the right arrow chooses
         // Recommend defaults; one more Down rests on Rigor, where it chooses Careful. The places are counted from the
         // page, since the computer offers batched pull requests only while that runbook is on.
         let cards = app.segmentedControls["project-decision-cards"]
         XCTAssertTrue(cards.buttons["Ask me"].isSelected, app.debugDescription)
         let places = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "project-delivery-")).count
-        for _ in 0..<(places + 2) { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        let notes = app.switches["project-merge-notes"]
+        XCTAssertEqual(notes.value as? String, "1", "Merge notes start on")
+        for _ in 0..<(places + 3) { app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: []) }
+        app.typeKey("\n", modifierFlags: [])
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in notes.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
+        try await settingsKeeps("projects.phone-website.mergeNotes", "false")
+        let explains = app.buttons["project-merge-notes-info"]
+        tapOnPhone(explains, repeatDiscarded: false)
+        let explained = app.staticTexts["project-merge-notes-words"]
+        XCTAssertTrue(explained.waitForPresence(timeout: 10), app.debugDescription)
+        XCTAssertTrue(explained.label.contains("On, work that merges on its own"), explained.label)
+        XCTAssertTrue(explained.label.contains("Off, it leaves none"), explained.label)
+        picture("settings-project-merge-notes")
+        // Across the words under Decision cards, clear of the explanation on both devices: a drag down would scroll the page.
+        dragOutsidePopoverOnPhone(cards.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 1.5)), by: CGVector(dx: -20, dy: 0))
+        XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in !explained.exists }, object: nil, timeout: 10), .completed, app.debugDescription)
+        waitUntilEnabled(cards)
+        app.typeKey(XCUIKeyboardKey.downArrow.rawValue, modifierFlags: [])
         app.typeKey(XCUIKeyboardKey.rightArrow.rawValue, modifierFlags: [])
         let recommend = cards.buttons["Recommend defaults"]
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in recommend.isSelected }, object: nil, timeout: 20), .completed, app.debugDescription)
@@ -302,7 +320,7 @@ extension PhoneJourney {
         let asks = app.switches["project-asks"]
         XCTAssertEqual(asks.value as? String, "1", "It asks before merging")
         waitUntilEnabled(asks)
-        tapOnPhone(asks, repeatDiscarded: false)
+        toggleOnPhone(asks, repeatDiscarded: false)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in asks.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("projects.phone-website.autonomy", "true")
 
@@ -339,7 +357,7 @@ extension PhoneJourney {
         settingsShows(settingsPart("runbooks-foot"), "Test Mac mini")
         waitForSteadyTarget(second)
         picture("settings-runbooks")
-        tapOnPhone(second, repeatDiscarded: false)
+        toggleOnPhone(second, repeatDiscarded: false)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in second.value as? String == "0" }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("runbooks.delivery", "false")
         // Down rests on the first runbook, and Return turns its switch.
@@ -352,8 +370,68 @@ extension PhoneJourney {
         app.typeKey("\n", modifierFlags: [])
         XCTAssertEqual(waitForPhonePredicate(NSPredicate { _, _ in first.value as? String == "1" }, object: nil, timeout: 20), .completed, app.debugDescription)
         try await settingsKeeps("runbooks.sequences", "true")
+        try await settingsAddedRunbook()
         try await settingsProjectRunbooks()
         try await settingsBackToList()
+    }
+
+    /// INF-17153's approved plan, part "updates-and-withdrawals": a runbook added from Community names its author and
+    /// version and says a newer one is listed. Update puts the update's card up on the phone, Update it brings the new
+    /// version in, and Remove asks once before the computer removes it.
+    private func settingsAddedRunbook() async throws {
+        let book = app.switches["runbook-standup-notes"], remove = app.buttons["runbook-remove-standup-notes"]
+        let update = app.buttons["runbook-update-standup-notes"]
+        settingsScroll(to: remove)
+        settingsShows(settingsPart("runbook-from-standup-notes"), "By ana-r")
+        settingsShows(settingsPart("runbook-from-standup-notes"), "version 1.0.0")
+        XCTAssertTrue(update.exists, app.debugDescription)
+        waitForSteadyTarget(remove)
+        picture("settings-runbooks-added")
+        tapOnPhone(update, repeatDiscarded: false)
+        XCTAssertTrue(app.staticTexts["Its card is waiting for your answer."].waitForPresence(timeout: 20), app.debugDescription)
+        tapOnPhone(app.buttons["close-phone-settings"])
+        XCTAssertTrue(app.buttons["close-phone-settings"].waitForAbsence(timeout: 10))
+        let card = "Update Standup notes?", take = app.buttons["card-action-add"]
+        XCTAssertTrue(app.staticTexts["card-title"].waitForPresence(timeout: 20), app.debugDescription)
+        showCard(card)
+        waitForShownBodyRevealed()
+        picture("settings-runbook-update-card")
+        try await settingsKeeps("runbookVersions.standup-notes", "1.0.0")
+        reveal(take)
+        waitUntilEnabled(take)
+        tapOnPhone(take, repeatDiscarded: false)
+        XCTAssertTrue(cardHeading(card).waitForAbsence(timeout: 20), app.debugDescription)
+        let version = try await readPhoneUntil(20, read: {
+            (try await home("settings-state", method: "GET")["runbookVersions"] as? [String: String])?["standup-notes"]
+        }) { $0 == "1.1.0" }
+        XCTAssertEqual(version, "1.1.0")
+
+        tapOnPhone(app.buttons["phone-settings"], repeatDiscarded: false)
+        let books = app.buttons["phone-settings-runbooks"]
+        XCTAssertTrue(books.waitForPresence(timeout: 20), app.debugDescription)
+        waitForSteadyTarget(books)
+        tapOnPhone(books, repeatDiscarded: false)
+        settingsScroll(to: remove)
+        settingsShows(settingsPart("runbook-from-standup-notes"), "version 1.1.0")
+        XCTAssertTrue(update.waitForAbsence(timeout: 10), app.debugDescription)
+        waitForSteadyTarget(remove)
+        tapOnPhone(remove, repeatDiscarded: false)
+        let question = app.alerts.firstMatch
+        XCTAssertTrue(question.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(question.buttons["Keep"], repeatDiscarded: false)
+        XCTAssertTrue(question.waitForAbsence(timeout: 10), app.debugDescription)
+        try await settingsKeeps("runbooks.standup-notes", "true")
+        waitForSteadyTarget(remove)
+        tapOnPhone(remove, repeatDiscarded: false)
+        XCTAssertTrue(question.waitForPresence(timeout: 10), app.debugDescription)
+        tapOnPhone(question.buttons["Remove"], repeatDiscarded: false)
+        XCTAssertTrue(book.waitForAbsence(timeout: 20), app.debugDescription)
+        try await settingsKeeps("runbooks.standup-notes", "nil")
+    }
+
+    private func settingsScroll(to element: XCUIElement) {
+        for _ in 0..<12 where !element.exists || element.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
+        XCTAssertTrue(element.waitForPresence(timeout: 10), app.debugDescription)
     }
 
     /// INF-14675's approved plan, part 1, done-when 7: From your projects lists the runbooks the website's own files
@@ -361,8 +439,7 @@ extension PhoneJourney {
     private func settingsProjectRunbooks() async throws {
         let release = "release@phone-website", review = "review@phone-website"
         let apply = app.buttons["runbook-apply-\(release)"], offered = app.switches["runbook-\(review)"]
-        for _ in 0..<12 where !offered.exists || offered.frame.maxY > app.frame.maxY - 40 { app.swipeUp(velocity: .slow) }
-        XCTAssertTrue(offered.waitForPresence(timeout: 10), app.debugDescription)
+        settingsScroll(to: offered)
         XCTAssertEqual(offered.value as? String, "0")
         XCTAssertEqual(app.switches["runbook-\(release)"].value as? String, "1")
         settingsShows(settingsPart("runbook-from-\(release)"), "From Website at")

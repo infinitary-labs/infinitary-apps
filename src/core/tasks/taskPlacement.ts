@@ -1,4 +1,5 @@
 import { englishOf, type Said, said, saidLine } from "@shared/i18n/said";
+import type { LoadDemand } from "@shared/load";
 import type { ReasoningChoice } from "@shared/modelSlots";
 import type { EffortSwitch, ModelSwitch } from "@shared/modelSwitch";
 import {
@@ -18,7 +19,9 @@ import {
 } from "@shared/placement";
 import type { Reasoning } from "@shared/reasoning";
 import { type HostStamp, stampOnto, type WorkShape } from "@shared/routingPolicy";
+import type { MoveEnding, StayHold, StayTaker } from "@shared/workStay";
 import type { TaskGate, TaskRecord } from "../storage/taskRecords";
+import { keptWorkSaid } from "../workspace/workspaceRefs";
 import { TaskGraphRefusal } from "./taskGraph";
 import { TaskService } from "./taskService";
 import { type TaskWriter, withShapeKey } from "./taskWriter";
@@ -32,6 +35,12 @@ export type TaskStay = { stay: number; on: string | null };
  * its gate and its working copy. Reached as `tasks.placement`.
  */
 export class TaskPlacement {
+  /**
+   * Told after a write that may have given back or ended a task's stay, so
+   * what waits behind it goes on (`StayHolder.settle`).
+   */
+  stayChanged: (id: string) => void = () => {};
+
   constructor(private readonly writer: TaskWriter) {}
 
   /**
@@ -42,8 +51,147 @@ export class TaskPlacement {
   stayOf(id: string): TaskStay {
     const execution = this.writer.store.execution;
     if (!execution.exists()) return { stay: 0, on: null };
-    const { stay, stayOn } = execution.get(id);
+    const { stay, stayOn } = execution.stayOf(id);
     return { stay, on: stayOn };
+  }
+
+  /**
+   * Where the task's stay stands (docs/helper/stay-holder.md): its
+   * number, `open`, `ending` with what took it, or `ended`. A home without
+   * the state columns reads every stay as open.
+   */
+  stayHold(id: string): StayHold {
+    const execution = this.writer.store.execution;
+    if (!execution.exists()) return { stay: 0, state: "open" };
+    return execution.stayHold(id);
+  }
+
+  /** The tasks whose stay `taker` holds now, by id. */
+  staysTakenBy(taker: StayTaker): string[] {
+    const execution = this.writer.store.execution;
+    return execution.exists() ? execution.takenBy(taker) : [];
+  }
+
+  /**
+   * `taker` takes the task's stay, which then accepts no other work until it
+   * is given back or ended; true when it was open and is taken now. A move
+   * takes it at its safe pause, a close or a discard as it begins.
+   */
+  takeStay(id: string, taker: StayTaker): boolean {
+    let taken = false;
+    this.writer.write(() => {
+      const execution = this.writer.store.execution;
+      if (!execution.exists() || execution.stayHold(id).state !== "open") return;
+      execution.setStayState(id, "ending", taker);
+      taken = execution.stayHold(id).state === "ending";
+    })();
+    return taken;
+  }
+
+  /**
+   * Gives the stay `taker` took back open, the same stay, as a move that
+   * ended before its commit or a close that did not close does; true when it
+   * was `taker`'s. A stay another took, or one already open, is left as it is.
+   */
+  giveStayBack(id: string, taker: StayTaker): boolean {
+    let given = false;
+    this.writer.write(() => {
+      const execution = this.writer.store.execution;
+      if (!execution.exists()) return;
+      const hold = execution.stayHold(id);
+      if (hold.state !== "ending" || hold.taker !== taker) return;
+      execution.setStayState(id, "open", null);
+      given = true;
+    })();
+    if (given) this.stayChanged(id);
+    return given;
+  }
+
+  /**
+   * At boot: a close or a discard lives only in the process that ran it, so
+   * a stay one holds was left by a quit or a crash mid-close. Its task's
+   * record says how far the close got: a closed task's stay ends, any other
+   * opens again, the same stay. A move's stay is the move's own recovery's
+   * (`ComputerMoves.driveComputerMoves`).
+   */
+  recoverInterruptedCloses(): void {
+    const execution = this.writer.store.execution;
+    if (!execution.exists()) return;
+    for (const taker of ["close", "discard"] as const)
+      for (const id of execution.takenBy(taker)) {
+        const record = this.writer.store.get(id);
+        if (record && TaskService.isClosed(record)) this.endStay(id);
+        else this.giveStayBack(id, taker);
+      }
+  }
+
+  /**
+   * The task closed: its stay ended. Until a start opens it again only the
+   * close's own working copy orders go in it (`STAY_ACTORS`, `afterEnd`).
+   */
+  endStay(id: string): void {
+    this.writer.write(() => {
+      const execution = this.writer.store.execution;
+      if (!execution.exists()) return;
+      // A task that never started has no stay to end.
+      const hold = execution.stayHold(id);
+      if (hold.stay === 0 && hold.state === "open") return;
+      execution.setStayState(id, "ended", null);
+    })();
+    this.stayChanged(id);
+  }
+
+  /** The task's last move's one ending, or undefined before one was written. */
+  moveEnding(id: string): MoveEnding | undefined {
+    const execution = this.writer.store.execution;
+    if (!execution.exists()) return undefined;
+    return execution.get(id).moveEnding ?? undefined;
+  }
+
+  /**
+   * Ends a move that did not cross (docs/helper/move-ending.md):
+   * in one write, the record's move becomes `next` (null when nothing is
+   * left of it, `undoing` while what it made on its destination goes) with
+   * its timeline line, the stay the move took is given back open, and the
+   * move's one ending is written. Answers whether this call wrote the ending:
+   * false when the same move already has one, which it then keeps.
+   */
+  endMoveStaying(
+    id: string,
+    input: {
+      next: ComputerMove | null;
+      ending: MoveEnding;
+      line?: { text: string; said?: Said; actor: "captain" | "firstmate" | "host"; feed?: boolean };
+      cancel?: MoveCancel;
+      cancelled?: boolean;
+    },
+  ): boolean {
+    let wrote = false;
+    this.writer.write(() => {
+      this.setComputerMove(id, input.next, input.line, input.cancel, input.cancelled);
+      this.giveStayBack(id, "move");
+      wrote = this.writeMoveEnding(id, input.ending);
+    })();
+    return wrote;
+  }
+
+  /**
+   * Writes `ending` unless the same move already has one; true when written,
+   * and for a record that keeps no execution row, where nothing can be
+   * compared.
+   */
+  writeMoveEnding(id: string, ending: MoveEnding): boolean {
+    let wrote = true;
+    this.writer.write(() => {
+      const execution = this.writer.store.execution;
+      if (!execution.exists()) return;
+      if (execution.get(id).moveEnding?.move === ending.move) {
+        wrote = false;
+        return;
+      }
+      execution.setMoveEnding(id, ending);
+    })();
+    return wrote;
   }
 
   /** `stayOf` for each of `ids` in one read; a task with no number yet reads stay 0. */
@@ -158,9 +306,16 @@ export class TaskPlacement {
       let shape = withShapeKey(record.shape, "computer_move", move ?? undefined);
       if (move || cancel) shape = withShapeKey(shape, "move_cancel", cancel);
       // Cancelling a move the app asked for the hours keeps the task where it
-      // is, as the captain's keep does: the hours never move or pause it again.
-      if (cancelled && record.shape?.computer_move?.hours)
-        shape = withShapeKey(shape, "hours_watch", undefined);
+      // is until it closes, as Start now does: without this mark the next look
+      // at its computer's hours would ask the same move again.
+      const cancelledMove = cancelled ? record.shape?.computer_move : undefined;
+      if (cancelledMove?.hours) shape = withShapeKey(shape, "hours_watch", { startNow: true });
+      // The same for a wait: no later wait moves it off the computer it was kept on.
+      if (cancelledMove?.hours || cancelledMove?.waited !== undefined)
+        shape = withShapeKey(shape, "wait_move", {
+          ...record.shape?.wait_move,
+          stays: record.deviceId ?? null,
+        });
       this.writer.patch(id, { shape, updatedAt: at });
       if (line)
         this.writer.addEvent({
@@ -374,7 +529,8 @@ export class TaskPlacement {
    * here, or none here for a computer that runs work - and the move turns
    * to removing the copy it left. Its start's placement ends: it describes
    * where the task started. Refused for a closed task or one that already
-   * runs on `deviceId`. It begins the task's next stay (`stayOf`). Its line
+   * runs on `deviceId`. It begins the task's next stay (`stayOf`), open,
+   * and writes the move's one ending (`endMoveStaying`). Its line
    * is a quiet timeline row, never news or a feed line: a landed move is the
    * app's own step (INF-14952, part C).
    */
@@ -392,6 +548,8 @@ export class TaskPlacement {
       said?: Said;
       /** What it leaves on a computer out of reach, kept with the commit so a restart finds it. */
       awayCopy?: AwayCopy;
+      /** The move's one ending, `landed`, written with the commit. */
+      ending?: MoveEnding;
     },
   ): void {
     const at = this.writer.now();
@@ -408,11 +566,20 @@ export class TaskPlacement {
         ]);
       // What this Mac brought home was the computer it left: the next one's starts afresh.
       shape = withShapeKey(shape, "home_copy", undefined);
-      // A move the app asked for the hours keeps watching, unpaused there;
-      // one the captain asked names the computer, so the hours never move it.
+      // A move the app asked keeps its hours mark, unpaused there; one the
+      // captain asked names the computer, so neither the hours nor a wait
+      // moves it on.
+      const byApp = input.move.hours !== undefined || input.move.waited !== undefined;
       const watch = record.shape?.hours_watch;
-      const { paused: _left, ...unpaused } = watch ?? {};
-      shape = withShapeKey(shape, "hours_watch", input.move.hours && watch ? unpaused : undefined);
+      // Start now named no computer, so where the app moves the task its hours hold again.
+      const { paused: _left, startNow: _began, ...unpaused } = watch ?? {};
+      shape = withShapeKey(shape, "hours_watch", byApp && watch ? unpaused : undefined);
+      const { stays: _stays, ...waits } = record.shape?.wait_move ?? {};
+      shape = withShapeKey(shape, "wait_move", {
+        ...waits,
+        landed: at,
+        ...(byApp ? {} : { stays: input.deviceId }),
+      });
       this.writer.patch(id, {
         deviceId: input.deviceId,
         placement: null,
@@ -423,9 +590,11 @@ export class TaskPlacement {
         shape,
         updatedAt: at,
       });
-      // The move's one commit begins the task's next stay, on the computer it lands on.
+      // The move's one commit begins the task's next stay, open, on the
+      // computer it lands on, and writes the move's one ending.
       if (this.writer.store.execution.exists())
         this.writer.store.execution.advanceStay(id, input.deviceId);
+      if (input.ending) this.writeMoveEnding(id, input.ending);
       this.writer.addEvent({
         taskId: id,
         at,
@@ -440,13 +609,14 @@ export class TaskPlacement {
         feed: false,
       });
     })();
+    this.stayChanged(id);
   }
 
   /**
-   * The end of a direction's hours watched for a started Automatic task
-   * (`WorkShape.hours_watch`, docs/helper.md, "When the hours in a
-   * direction end"), null to stop watching, with one Activity and feed
-   * line in the app's words when given.
+   * What the app keeps of a started Automatic task for its computer's own
+   * work hours (`WorkShape.hours_watch`, docs/helper/computer-work-hours.md),
+   * null for nothing, with one Activity and feed line in the app's words
+   * when given.
    */
   setHoursWatch(id: string, watch: HoursWatch | null, line?: { text: string; said: Said }): void {
     const at = this.writer.now();
@@ -466,6 +636,26 @@ export class TaskPlacement {
           data: { news: true, said: line.said },
           feed: true,
         });
+    })();
+  }
+
+  /**
+   * The app asks a move for the task's waiting heavy run
+   * (`WorkShape.wait_move`): written before the ask, so a refused or lost ask
+   * still counts and it asks at most once in `WAIT_MOVE_GAP_MS`. Quiet: the
+   * ask itself writes the line.
+   */
+  waitMoveAsked(id: string, demand: LoadDemand): void {
+    const asked = this.writer.now();
+    this.writer.write(() => {
+      const record = this.writer.mustGet(id);
+      this.writer.patch(id, {
+        shape: withShapeKey(record.shape, "wait_move", {
+          ...record.shape?.wait_move,
+          asked,
+          demand,
+        }),
+      });
     })();
   }
 
@@ -765,7 +955,11 @@ export class TaskPlacement {
         actor: "host",
         kind: "note",
         text: wait.words,
-        ...(wait.said ? { data: { said: wait.said } } : {}),
+        data: {
+          ...(wait.said ? { said: wait.said } : {}),
+          // A wait that queues the task says when its start was asked for (`requestHolds`).
+          ...(record.startPolicy === "on-request" ? { startAsked: true, journal: true } : {}),
+        },
         feed: false,
       });
     })();
@@ -921,6 +1115,31 @@ export class TaskPlacement {
       }
     });
     run();
+  }
+
+  /**
+   * Puts back the note of where a closed task's work was saved, found again
+   * by its ref (`findLostSaves`), dated at the close it belongs to. Nothing
+   * when the task was opened again or says it by now.
+   */
+  nameLostSave(id: string, save: { ref: string; sha: string }): void {
+    this.writer.write(() => {
+      const record = this.writer.store.get(id);
+      if (!record?.closedAt || !TaskService.isClosed(record)) return;
+      if (this.writer.events.latestWithObject(id, "note", "saved")) return;
+      // What the save held beside its commit went with the first note.
+      const saved = keptWorkSaid({ ...save, dirty: false, unlandedCommits: 0 });
+      const line = saidLine(said("recordNoteHostCopyRemoved", { saved }));
+      this.writer.addEvent({
+        taskId: id,
+        at: record.closedAt,
+        actor: "host",
+        kind: "note",
+        text: line.text,
+        data: { saved: save, news: false, said: line.said },
+        feed: false,
+      });
+    })();
   }
 
   /** The worktree is gone; the record and its session stay (D2). */

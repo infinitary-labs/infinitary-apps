@@ -1,15 +1,15 @@
-import { onStage } from "../../src/shared/cards.ts";
+import { type Card, onStage } from "../../src/shared/cards.ts";
 import { join } from "node:path";
 import { heartbeatBeat } from "../../src/core/orchestrator/heartbeat.ts";
 import { runbookRulesOf } from "../../src/core/runbooks/runbookFiles.ts";
 import { FIRSTMATE_USAGE_TASK_ID } from "../../src/core/storage/usageStore.ts";
 import { CLAUDE_PROVIDER_ID } from "../../src/shared/providers.ts";
 import { EMPTY_BATCH_RECORD } from "../../src/shared/batches.ts";
-import { standingWork, standingWorkText } from "../../src/core/orchestrator/standingWork.ts";
+import { heartbeatInventory } from "../../src/core/orchestrator/heartbeatHandoffs.ts";
 import { GUIDE_READ } from "../../src/core/prompts/firstmateGuides.ts";
 import type { ApprovalCase, EvalTask } from "./approvalHandoff.ts";
 import { arms, cuts, type Cut } from "./heartbeatCuts.ts";
-import { approvalHost } from "./host.ts";
+import { approvalHost, fileFirstmateCard } from "./host.ts";
 
 /** The beat's line, from the Heartbeat runbook's own rule file. */
 const HEARTBEAT_LINE = runbookRulesOf(join(process.cwd(), "resources/runbooks/heartbeat"), "UTC")[0]?.prompt ?? "";
@@ -179,8 +179,8 @@ async function prepareCut(
         awaiting: "close-out",
         createdAt: clock() - 545 * MINUTE,
       });
-    if (cut.decision)
-      host.supervisor.cards.put({
+    if (cut.decision) {
+      const decision: Card = {
         id: "phone-checks",
         author: "firstmate",
         status: "ready",
@@ -193,7 +193,10 @@ async function prepareCut(
           { id: "wait", label: "Keep waiting" },
         ],
         createdAt: clock() - 2 * MINUTE,
-      });
+      };
+      fileFirstmateCard(tasks, decision);
+      host.supervisor.cards.put(decision);
+    }
     if (ids.BUILD) {
       tasks.capture.saveOrigin(ids.BUILD, { kind: "automation", ruleId: "summary-maintenance" });
       const builder = tasks.get(ids.BUILD)!;
@@ -258,18 +261,11 @@ async function prepareCut(
           tries: 0,
         },
       });
-    const listHost = { ...host, ending: host.supervisor.askEnding, waits: host.supervisor.waits };
-    const list = () => standingWork(listHost, clock());
-    if (cut.seen) for (const row of list().rows) host.inbox.recordOnce(row.taskId, row.once);
+    const listHost = { ...host, ending: host.supervisor.askEnding, waits: host.supervisor.waits, capacity: { plans: () => [], computers: () => [] } };
+    const list = () => heartbeatInventory(listHost, clock());
+    if (cut.seen) list().seen();
     const standing = list();
-    if (
-      cut.id === "review-beyond-page" &&
-      (standing.more !== 1 || standing.rows.some((row) => row.taskId === ids.BUILD))
-    )
-      throw Error(
-        "The review must be beyond the first standing page, not absent from the candidate population",
-      );
-    const shown = standingWorkText(tasks, standing, clock());
+    const shown = standing.text();
     // Fix the delivered beat, not the scheduler's eligibility, across arms. Baseline
     // reads today's standing list (including repairs made since the four incidents).
     let prompt = `${HEARTBEAT_LINE}\nClock: ${new Date(clock()).toISOString()}. Project: components (${ids.PROJECT}).\n${shown}`;
@@ -288,8 +284,7 @@ async function prepareCut(
       if (!beat) throw Error("Expected a due or cache-window beat");
       prompt = `${beat.prompt}\nClock: ${new Date(clock()).toISOString()}. Project: components (${ids.PROJECT}).`;
       beat.seen();
-    } else
-      for (const row of standing.rows) if (row.new) host.inbox.recordOnce(row.taskId, row.once);
+    } else standing.seen();
     const initialStarts = host.starts.length;
     const before = new Set(tasks.list().map((t) => t.id));
     const visible = () =>

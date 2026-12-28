@@ -17,6 +17,7 @@ import type {
   IntegrationLook,
 } from "./binding";
 import type { InsideJobModels } from "./insideJob";
+import type { KeysReady } from "./keysReady";
 import type { IntegrationSettingsStore } from "./store";
 
 /**
@@ -49,11 +50,12 @@ export type IntegrationsServiceOptions = {
    */
   asks?: IntegrationAskStore;
   /**
-   * Which conversation received fenced words, and when (`OutsideReads`):
-   * a call's caller, and the first mate for a rule's events.
+   * Which conversation received fenced words, when, and of which kind, by
+   * the fence's label (`OutsideReads`): a call's caller, and the first mate
+   * for a rule's events.
    */
   reads?: {
-    note: (reader: string, at: number) => void;
+    note: (reader: string, at: number, label: string) => void;
     /** A file from outside a task's call saved, by its kept name, so it goes when due. */
     saved?: (reader: string, file: string, label: string, at: number) => void;
   };
@@ -93,6 +95,11 @@ export type IntegrationsServiceOptions = {
    * Settings delete covers every kept kind.
    */
   deleteOutside?: (label: string) => Promise<unknown>;
+  /**
+   * Waited for before a call, a look or an approved ask reaches its
+   * connection, and ended as the service is disposed. Absent, nothing waits.
+   */
+  keysReady?: Pick<KeysReady, "wait" | "end">;
   now?: () => number;
   /**
    * A request inside a job the captain allowed (INF-7339 piece 6,

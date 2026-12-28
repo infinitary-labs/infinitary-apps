@@ -197,6 +197,42 @@ describe("FirstmateAgent", () => {
     expect(session.prompts).toHaveLength(1);
   });
 
+  // Outside request #1748, the approved plan of INF-18611, part 1.
+  it("holds a routine report that comes after a turn, and the captain's next message carries it once", async () => {
+    const { agent, session } = setup({
+      reportHold: { afterTurnMs: 120_000, atMostMs: 300_000, count: 3 },
+    });
+    const stopped = (id: string): TypedWake => ({
+      facts: {
+        kind: "report",
+        task: { id, title: "Fix the meter" },
+        crewmate: "crewmate 1",
+        excerpt: "Stopped with the draft saved.",
+        filed: [],
+        cards: [],
+        stopped: true,
+      },
+    });
+    agent.notifyOp(stopped("aa11"), "crewmate-report", "aa11");
+    await tick();
+    // No turn has run yet, so nothing waits.
+    expect(session.prompts).toHaveLength(1);
+    session.emitTurnEnd("Noted.");
+    session.resolveNextPrompt();
+    await tick();
+    agent.notifyOp(stopped("bb22"), "crewmate-report", "bb22");
+    await tick();
+    expect(session.prompts).toHaveLength(1);
+    await agent.converse("what changed?");
+    expect(session.prompts).toHaveLength(2);
+    expect(session.prompts[1]).toContain("bb22");
+    expect(session.prompts[1]).toContain("Stopped with the draft saved.");
+    session.emitTurnEnd("The draft is saved.");
+    session.resolveNextPrompt();
+    await vi.advanceTimersByTimeAsync(300_000);
+    expect(session.prompts).toHaveLength(2);
+  });
+
   it("reads the coalescing window on the host's clock: a wake already past it drains at once", async () => {
     // The window is long, but on the host's clock the wake was written a
     // full window ago, so the drain does not hold it.
@@ -804,6 +840,8 @@ describe("FirstmateAgent", () => {
           "inf:shell:preferences": { panels: { enabled: true } },
           "inf:settings:dictation:get": { enabled: true, key: "AltRight" },
           "inf:devices:list": [],
+          // This computer with no hours of its own and no other computer, as the app answers it.
+          "inf:devices:hours": { devices: [] },
           "inf:release-notes:list": { version: "0.1.28", name: "stable 0.1.28", notes: [] },
           // General's lines include ending a secret read and stopping a copy, which list theirs.
           "inf:secrets:view": { reads: [] },

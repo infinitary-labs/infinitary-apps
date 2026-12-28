@@ -343,8 +343,8 @@ export class TaskStore {
   /**
    * What `read` answers, kept under `key` until any task's write or another
    * connection's commit (`KeptTaskRecords.stamp`), and read afresh inside a
-   * transaction. Only for an answer drawn from task records alone, since no
-   * other change moves the stamp.
+   * transaction. Only for an answer drawn from task records and
+   * stays (`TaskExecutionStore.setStayState`), since no other change moves the stamp.
    */
   keptUntilWrite<T>(key: string, read: () => T): T {
     const kept = this.keeping();
@@ -1368,16 +1368,16 @@ export class TaskStore {
   }
 
   /**
-   * Whether a task of the project other than `exceptId` has saved this
-   * branch, closed ones included, answered without composing a row.
+   * The id of the project's task other than `exceptId` that saved this
+   * branch, a closed one included, answered without composing a row.
    */
-  holdsBranch(repoId: string | null, branch: string, exceptId: string): boolean {
-    return (
-      prepared(
-        this.db,
-        "SELECT 1 FROM tasks WHERE branch = ? AND repo_id IS ? AND id <> ? LIMIT 1",
-      ).get(branch, repoId, exceptId) !== undefined
-    );
+  savedBranch(repoId: string | null, branch: string, exceptId: string): string | undefined {
+    return prepared(
+      this.db,
+      "SELECT id FROM tasks WHERE branch = ? AND repo_id IS ? AND id <> ? LIMIT 1",
+    )
+      .pluck()
+      .get(branch, repoId, exceptId) as string | undefined;
   }
 
   /** Whether any row is of this kind, answered without reading or composing one. */

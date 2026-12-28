@@ -8,8 +8,10 @@ import { englishOf, type Said, type SaidPart, said } from "@shared/i18n/said";
 import { plainProblemSaid, type TypedFailure } from "@shared/plainProblem";
 import { isPlanCritique } from "@shared/planCritique";
 import { opensPullRequest } from "@shared/repos";
+import { isReviewAdvice } from "@shared/reviewAdvice";
 import type { TaskDeliveryMode } from "@shared/tasks";
-import { recordsCopy, retireClosedCopy } from "../computers/copyClose";
+import { retireClosedCopy } from "../computers/copyClose";
+import { recordsCopy } from "../computers/recordsCopy";
 import { currentReceipt, mergingClose } from "../storage/changeProjection";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { TaskDelivery, TaskRecord } from "../storage/taskRecords";
@@ -20,10 +22,13 @@ import { clickedMergeCards, writeCancelledLines } from "./cancelledOnCard";
 import type { AnswerTaskClosedPayload } from "./captainWakes";
 import { escapeCardText } from "./cardText";
 import type { PrOutcome } from "./changeMerge";
+import { liveAdviceUnder } from "./intakeAdvice";
 import { PULL_REPAIR_TITLE } from "./intentBrief";
 import type { KeptApproval } from "./keptApproval";
+import { keepLostQuestions, openQuestionsOf } from "./lostQuestions";
 import { endedAuthorization, standingAuthorization } from "./mergeAuthorization";
 import { refreshPlanCard } from "./planCritiques";
+import { adviceAfterClose } from "./reviewAdvices";
 import type { SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
 import {
@@ -275,6 +280,9 @@ export class TaskClosing {
       this.host.cards.closedByCaptain(record.id).some(toldOutcome)
     )
       return;
+    // Its repository's merge notes are off (docs/card-authoring.md, "Merge
+    // notes turned off"): the sentence stays on the task's record.
+    if (outcome === "merged" && this.host.askEnding.leavesNoNote(record.id)) return;
     const closed = this.host.tasks.get(record.id) ?? record;
     const prUrl = closed.delivery?.prUrl;
     const prNumber = closed.delivery?.prNumber;
@@ -407,8 +415,8 @@ export class TaskClosing {
    * recorder tags a stall with the part running and times each part
    * (docs/freeze-recorder.md, "A task's close").
    *
-   * A close waits for its read ahead (`readAhead`) before it changes
-   * anything, as if it had been called a moment later. One that must record
+   * A close takes the task's stay, then waits for its read ahead
+   * (`readAhead`) before it changes anything else. One that must record
    * before anything yields (`recordBeforeStop`) does not: its caller awaits
    * the read ahead before its own last checks.
    */
@@ -416,6 +424,33 @@ export class TaskClosing {
     taskId: string,
     close: TaskClose,
     options: { recordBeforeStop?: boolean } = {},
+  ): Promise<void> {
+    // The close door (docs/helper/stay-holder.md): a close waits
+    // behind a move that holds the task's stay, then takes the stay itself,
+    // so no move or other actor starts on the task while it closes; the
+    // stay ends with the close. A stay that already ended, as when a task
+    // already done is discarded, is closed again without one.
+    const stays = this.host.tasks.stays;
+    // An open stay passes in this turn: a close that records before anything yields relies on it.
+    const met = stays.door(taskId, "close");
+    const door = met.kind === "wait" ? await stays.enter(taskId, "close") : met;
+    const taker = close.status === "dropped" ? "discard" : "close";
+    const took = door.kind === "pass" && stays.hold(taskId).stay > 0 && stays.take(taskId, taker);
+    try {
+      await stays.asHolder(taskId, () => this.closeHeld(taskId, close, options));
+    } finally {
+      if (took) {
+        const record = this.host.tasks.get(taskId);
+        if (record && TaskService.isClosed(record)) this.host.tasks.placement.endStay(taskId);
+        else this.host.tasks.placement.giveStayBack(taskId, taker);
+      }
+    }
+  }
+
+  private async closeHeld(
+    taskId: string,
+    close: TaskClose,
+    options: { recordBeforeStop?: boolean },
   ): Promise<void> {
     const ahead = options.recordBeforeStop ? undefined : this.host.tasks.readAheadOfClose(taskId);
     // Nothing left to read costs no turn of the event loop.
@@ -526,6 +561,9 @@ export class TaskClosing {
     const planner = record && isPlanCritique(record.shape) ? record.parentId : undefined;
     if (planner)
       step("close-critique", () => refreshPlanCard(this.host.tasks, this.host.cards, planner));
+    // So does advice on a review's findings, and a closed reviewer leaves its advice to the card.
+    if (record?.shape?.kind === "review")
+      step("close-advice", () => adviceAfterClose(this.host.tasks, this.host.cards, record));
     step("close-asks", () => this.host.asksMoved?.());
     step("close-broadcast", () => {
       this.host.cards.scheduleBroadcast();
@@ -547,7 +585,10 @@ export class TaskClosing {
         // Every close keeps a copy whose work cannot be saved (INF-3169's one
         // drop); only dropping the closed task again removes it.
         const { retiring } = step("close-worktree", () => ({
-          retiring: this.retireClosedCopyOf(closed, { force: close.removeKept === true }),
+          retiring: this.underWay(
+            taskId,
+            this.retireClosedCopyOf(closed, { force: close.removeKept === true }),
+          ),
         }));
         await retiring;
       }
@@ -635,9 +676,20 @@ export class TaskClosing {
    * idling against a closed builder was the bug this exists to end.
    */
   async retireDeliveryChildren(parentId: string, parentTitle?: string): Promise<void> {
-    const live = this.host.tasks.graph
+    const { graph } = this.host.tasks;
+    // Advice on a reviewer's findings outlives its review's passing close, as
+    // the card it reads does, and goes when the builder that card asks about does.
+    const passed = this.host.tasks.get(parentId);
+    const keepsAdvice = passed?.shape?.kind === "review" && passed.status === "done";
+    const live = graph
       .children(parentId)
-      .filter((child) => !TaskService.isClosed(child) && TaskService.isDeliveryChild(child));
+      .flatMap((child) =>
+        child.shape?.kind === "review" && TaskService.isClosed(child)
+          ? liveAdviceUnder(this.host.tasks, child.id)
+          : [child],
+      )
+      .filter((child) => !TaskService.isClosed(child) && TaskService.isDeliveryChild(child))
+      .filter((child) => !keepsAdvice || !isReviewAdvice(child.shape));
     for (const child of live) {
       await this.closeTask(child.id, {
         status: "dropped",
@@ -667,6 +719,11 @@ export class TaskClosing {
    * launch on the turn that hears the merge (#574), closes the record done as
    * that merge, since the merge is what the task delivered; the failure stays
    * on its timeline as a problem.
+   *
+   * `closed` runs once the record is closed, by this close or by one that came
+   * first: before this returns, or later when the close waits behind a move.
+   * What tells of the close belongs in it, since the close purges every wake
+   * queued about the task.
    */
   closeRecord(
     taskId: string,
@@ -674,12 +731,30 @@ export class TaskClosing {
     error: string | undefined,
     actor: "captain" | "firstmate" | "host",
     typed?: TypedFailure,
+    closed?: () => void,
   ): void {
+    // A record another close already ended keeps its own reason and the wakes
+    // that close queued: one can end it while this close waits below.
     const record = this.host.tasks.get(taskId);
-    const merged =
-      status === "failed" && record && !TaskService.isClosed(record)
-        ? mergedClose(record)
-        : undefined;
+    if (record && TaskService.isClosed(record)) {
+      closed?.();
+      return;
+    }
+    // The close door: a cancel or a failure asked while a move holds the
+    // task's stay closes once the move landed or stayed, where the task is then.
+    const stays = this.host.tasks.stays;
+    if (stays.door(taskId, "close").kind === "wait") {
+      void stays
+        .enter(taskId, "close")
+        .then(async () => {
+          // The move opened its conversation again meanwhile.
+          await this.host.stopRuntime(taskId);
+          this.closeRecord(taskId, status, error, actor, typed, closed);
+        })
+        .catch((caught: unknown) => console.warn(`[close] ${taskId}: ${String(caught)}`));
+      return;
+    }
+    const merged = status === "failed" && record ? mergedClose(record) : undefined;
     // A record closed with no crewmate running - its conversation let go
     // between turns - ends its build in the personal workspace here, or
     // later edits there keep naming a closed task (INF-3307 row 16).
@@ -732,6 +807,7 @@ export class TaskClosing {
     this.host.asksMoved?.();
     void this.retireDeliveryChildren(taskId, this.host.tasks.get(taskId)?.title);
     void this.retireWorkspace(taskId);
+    closed?.();
   }
 
   /**
@@ -746,11 +822,34 @@ export class TaskClosing {
     taskId: string,
     options: { keepAlways?: boolean; noteKept?: boolean } = {},
   ): Promise<"removed" | "kept" | "none"> {
-    const retirement = this.retireClosedWorkspace(taskId, options).finally(() => {
-      if (this.retirements.get(taskId) === retirement) this.retirements.delete(taskId);
-    });
-    this.retirements.set(taskId, retirement);
-    return retirement;
+    return this.underWay(taskId, this.retireClosedWorkspace(taskId, options));
+  }
+
+  /**
+   * Keeps a retire findable by its task until it has settled. One that fails
+   * is found as `kept`, since a start waiting on it goes on either way; only
+   * the close that began it hears the error.
+   */
+  private underWay(
+    taskId: string,
+    retiring: Promise<"removed" | "kept" | "none">,
+  ): Promise<"removed" | "kept" | "none"> {
+    const settled = retiring
+      .catch(() => "kept" as const)
+      .finally(() => {
+        if (this.retirements.get(taskId) === settled) this.retirements.delete(taskId);
+      });
+    this.retirements.set(taskId, settled);
+    return retiring;
+  }
+
+  /**
+   * Resolves once the retire under way for this task has settled, however it
+   * ended, and at once when there is none. It begins none, unlike
+   * `finishWorkspaceRetirement`.
+   */
+  async workspaceRetired(taskId: string): Promise<void> {
+    await this.retirements.get(taskId);
   }
 
   /** A replacement waits for the close's save before reading its predecessor's work. */
@@ -823,7 +922,8 @@ export class TaskClosing {
    * queued wake about it, so no reader ever sees a closed task with a live
    * wake. Background jobs are killed right before, synchronously - a
    * process is not a row - and a job that still exits later becomes a feed
-   * line, never a wake (deliverJobResult).
+   * line, never a wake (deliverJobResult). A question the close takes down
+   * unanswered keeps its line in the same commit (`keepLostQuestions`).
    */
   closeAndPurge<T>(taskIds: string[], close: () => T, stopping?: Promise<unknown>): T {
     for (const id of taskIds) this.host.killJobs?.(id);
@@ -833,8 +933,16 @@ export class TaskClosing {
     for (const id of taskIds)
       this.host.cards.hostCards.withdrawHostCard(mergePendingCardId(id), "task-closed");
     const closed = this.host.inbox.transaction(() => {
+      const { tasks, cards } = this.host;
+      const asking = taskIds.flatMap((id) => {
+        const record = tasks.get(id);
+        if (!record || TaskService.isClosed(record)) return [];
+        return [{ id, open: openQuestionsOf(cards.asking, id, tasks) }];
+      });
       for (const id of taskIds) this.host.inbox.purgeTask(id);
-      return close();
+      const result = close();
+      for (const { id, open } of asking) keepLostQuestions(tasks, id, open);
+      return result;
     });
     // What each closed task left running stops once its crewmate has: begun
     // as the record closes, so its working copy's retirement and its

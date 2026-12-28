@@ -24,16 +24,19 @@ import {
   servedAwayWord,
   wordedDeviceLabel,
 } from "@shared/devices";
-import { refusalLines } from "@shared/deviceUpdateNudge";
 import * as m from "@shared/i18n/messages.generated";
-import { englishOf, type Said, said } from "@shared/i18n/said";
+import { englishOf, said } from "@shared/i18n/said";
 import { parseInvokeRequest } from "@shared/ipc";
 import {
+  englishRemoteLoginLine,
   type PackageUpdateAddressQuestion,
   parseRemoteLoginAddress,
   type RemoteLoginConfirmQuestion,
+  type RemoteLoginLine,
   type RemoteLoginPasswordQuestion,
   type RemoteLoginUpdateOptions,
+  remoteLoginLineFacts,
+  remoteLoginSaid,
   remoteLoginWords,
 } from "@shared/remoteLogin";
 import { type RepoView, RUNS_ON_THIS_MAC } from "@shared/repos";
@@ -372,7 +375,7 @@ export class Computers {
         // Connected on another version, it found this Mac where it is now.
         ...(stranded ? { addressChanged: true } : {}),
         // A new address strands it first: that is the way back to say.
-        ...(!inReach && !version && !stranded && pairing.heldOnLocalNetwork(device.id)
+        ...(!inReach && !version && !stranded && this.heldByMacOs(device)
           ? { heldOnLocalNetwork: true }
           : {}),
         tasks: running.get(device.id) ?? 0,
@@ -469,7 +472,7 @@ export class Computers {
       throw new Error(installItThereWords(deviceLabel(device)));
     const homeApp = this.options.home?.app;
     if (homeApp && !isStableVersion(homeApp) && this.options.keepsStable?.(deviceId))
-      throw new Error(remoteLoginWords.policyStable(deviceLabel(device), homeApp).join(" "));
+      throw new Error(remoteLoginWords.policyStable(wordedDeviceLabel(device), homeApp).join(" "));
     if (this.failedHere(deviceId))
       throw new Error(
         sourceCommitOf(this.options.home?.build)
@@ -603,9 +606,14 @@ export class Computers {
         lines: this.packageLines,
         countEveryMs: this.options.countEveryMs ?? COUNT_EVERY_MS,
         sayUpdate: (event) => this.sayUpdate(event),
-        refused: (refusal, lines, facts, uncertain = false) => {
-          this.sayRefusal(device, lines, facts);
-          throw new RemoteLoginRefusedError(refusal, lines, lines.join(" "), uncertain);
+        refused: (refusal, lines, uncertain = false) => {
+          this.sayRefusal(device, lines);
+          throw new RemoteLoginRefusedError(
+            refusal,
+            lines,
+            lines.map(englishRemoteLoginLine).join(" "),
+            uncertain,
+          );
         },
         current,
         ranThisVersion: () => this.updates.ranThisVersion(device),
@@ -886,8 +894,14 @@ export class Computers {
       this.changed();
       // Off the list: cut off at once, it removes what Firstmate set up
       // there; one this Mac reaches over its own SSH is also cleaned up over
-      // it, in case it never heard.
-      const gone = this.options.pairing.remove(device.id, { cleanUpThere: true });
+      // it, in case it never heard. Its farewell keeps the home listening
+      // until it heard, since a connection lost as it was removed tells it
+      // nothing, and the last device gone would otherwise close the port it
+      // dials again.
+      const gone = this.options.pairing.remove(device.id, {
+        farewell: true,
+        cleanUpThere: true,
+      });
       return { ...gone, runs };
     } catch (caught) {
       const why = caught instanceof Error ? caught.message : String(caught);
@@ -984,7 +998,7 @@ export class Computers {
     if (!device) return;
     const lines = COMMIT.test(failed)
       ? [m.devicesSourceWentBack({ device: wordedDeviceLabel(device) })]
-      : remoteLoginWords.wentBack(device, failed);
+      : remoteLoginSaid.wentBack(device, failed);
     for (const line of lines) this.sayDone(device, line, "warn");
   }
 
@@ -1114,8 +1128,18 @@ export class Computers {
       return { workSetup: { state: "blocked", reason: report.reason ?? "not-reached" } };
     if (this.updatingOf(deviceId)) return {};
     if (this.options.now() - at < WORK_REACH_GRACE_MS) return { workSetup: { state: "starting" } };
-    const held = mayBeHeld && this.options.pairing.heldOnLocalNetwork(deviceId);
+    const device = this.options.pairing.list().find((entry) => entry.id === deviceId);
+    // Its window found no run and Windows took the start: the row never says that work runs, nor
+    // that Windows did not start it, which only a window that read the task held back can say.
+    if (report.state === "starting" && device?.system === "windows")
+      return { workSetup: { state: "blocked", reason: "not-running" } };
+    const held = mayBeHeld && device !== undefined && this.heldByMacOs(device);
     return { workSetup: { state: "blocked", reason: held ? "local-network" : "not-reached" } };
+  }
+
+  /** Held on the local network is macOS's alone, so never read of a Windows PC. */
+  private heldByMacOs(device: DeviceView): boolean {
+    return device.system !== "windows" && this.options.pairing.heldOnLocalNetwork(device.id);
   }
 
   /**
@@ -1231,8 +1255,8 @@ export class Computers {
   }
 
   /** A refusal's lines on the feed, each in English, then whole to its card (`refused`). */
-  private sayRefusal(device: DeviceView, lines: readonly string[], facts?: readonly Said[]): void {
-    const refusal = refusalLines(lines, facts);
+  private sayRefusal(device: DeviceView, lines: readonly RemoteLoginLine[]): void {
+    const refusal = lines.map(remoteLoginLineFacts);
     const name = deviceLabel(device);
     for (const { text, said } of refusal)
       this.sayUpdate({
@@ -1242,9 +1266,12 @@ export class Computers {
     this.options.refused?.(device.id, refusal);
   }
 
-  private sayDone(device: DeviceView, text: string, tone: "info" | "warn" = "info"): void {
+  private sayDone(device: DeviceView, line: RemoteLoginLine, tone: "info" | "warn" = "info"): void {
     const name = deviceLabel(device);
-    this.sayUpdate({ type: "device_update", deviceId: device.id, name, stage: "done", text, tone });
+    this.sayUpdate({
+      ...{ type: "device_update", deviceId: device.id, name, stage: "done" },
+      ...{ ...remoteLoginLineFacts(line), tone },
+    });
   }
 
   /**
@@ -1262,6 +1289,10 @@ export class Computers {
     followed.cancel();
     this.followed.delete(deviceId);
     this.updatingMoved();
+    // A Windows PC whose work did not come back: its window finds whether Windows started it.
+    const device = this.options.pairing.list().find((entry) => entry.id === deviceId);
+    if (device?.system === "windows" && !this.options.work.inReach(deviceId))
+      this.fixWork(deviceId);
   }
 
   private updatingMoved(): void {

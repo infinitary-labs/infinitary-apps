@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import type { Core } from "@core/index";
+import { PluginRecords } from "@core/plugins/pluginRecords";
 import { PROJECT_RUNBOOK_CONSENT } from "@core/projectFiles/projectRunbooks";
 import { openDatabase } from "@core/storage/db";
 import { repoProjectId } from "@core/storage/projectStore";
@@ -19,6 +20,8 @@ import {
   seedAccountRoot,
   seedAccountStore,
 } from "../e2e/accountFixtures";
+import { redirectGitClones } from "../e2e/homeFixtures";
+import { AUTHOR, authorRepository, listing, standInIndex } from "../e2e/listedItems";
 import { seedHostedOrigins, seedProject } from "../e2e/projectSeed";
 import { seedQuotaFixture } from "../e2e/quotaFixtures";
 import { starterFor } from "../e2e/starters";
@@ -301,15 +304,97 @@ function seedWork(userData: string, now: number): void {
 
 const allowanceDir = (root: string) => join(root, "allowance");
 
-/** Before the computer starts: its accounts, their readings, its projects and its recorded usage. */
-export function seedPhoneSettings(root: string, userData: string): void {
+/**
+ * Before the computer starts: its accounts, their readings, its projects, its
+ * recorded usage and a runbook added from Community. The answer ends what it
+ * started and named in the environment.
+ */
+export async function seedPhoneSettings(
+  root: string,
+  userData: string,
+): Promise<{ close(): Promise<void> }> {
   const now = Date.now();
   mkdirSync(userData, { recursive: true });
   seedAccounts(userData, now);
   // Read once the computer's allowance reader starts, in place of every provider's own address.
   process.env.INFINITARY_QUOTA_FIXTURE_DIR = seedAllowance(allowanceDir(root), now);
   seedWork(userData, now);
+  const list = await seedAddedRunbook(root, userData, now);
   seedOtherComputer(userData, now);
+  return {
+    close: async () => {
+      for (const name of ["INFINITARY_QUOTA_FIXTURE_DIR", ...Object.keys(list.env)])
+        delete process.env[name];
+      await list.close();
+    },
+  };
+}
+
+/**
+ * A runbook added from Community at 1.0.0, whose list holds a newer version
+ * (INF-17153's approved plan, part "updates-and-withdrawals"). The list and
+ * the author's repository are this computer's own, so a phone's Update
+ * fetches a real commit. The list's last answer is kept as the computer keeps
+ * it, so the row has its mark from the start.
+ */
+export const PHONE_ADDED_RUNBOOK = "standup-notes";
+
+async function seedAddedRunbook(root: string, userData: string, now: number) {
+  const id = PHONE_ADDED_RUNBOOK;
+  const author = authorRepository();
+  const kept = join(userData, "plugins", id);
+  cpSync(join(author.local, id), kept, { recursive: true });
+  const manifest = JSON.parse(readFileSync(join(kept, "runbook.json"), "utf8"));
+  writeFileSync(
+    join(author.local, id, "runbook.json"),
+    JSON.stringify({ ...manifest, version: "1.1.0" }),
+  );
+  writeFileSync(join(author.local, id, "guide.md"), "Name each blocker first.\n");
+  const newer = author.commit("Name blockers first");
+  const listed = listing({
+    id,
+    kind: "runbook",
+    name: manifest.name,
+    description: manifest.description,
+    versions: [
+      { version: "1.0.0", commit: author.listed, listedOn: "2026-12-20" },
+      { version: "1.1.0", commit: newer, listedOn: "2026-12-21" },
+    ],
+  });
+  mkdirSync(join(userData, "cache"), { recursive: true });
+  writeFileSync(
+    join(userData, "cache", "listings.json"),
+    JSON.stringify({ readAt: now, index: { version: 1, listings: [listed] } }),
+  );
+  const index = await standInIndex([listed]);
+  redirectGitClones(root, [{ origin: author.address, local: author.local }]);
+  const env = {
+    INFINITARY_LISTINGS_URL: index.url,
+    GIT_CONFIG_GLOBAL: join(root, ".gitconfig"),
+    GIT_CONFIG_NOSYSTEM: "1",
+  };
+  Object.assign(process.env, env);
+  const db = openDatabase(userData);
+  new PluginRecords(db).commit(id, {
+    kind: "runbook",
+    source: "git",
+    spec: `${author.address}#${author.listed}`,
+    pinned: author.listed,
+    name: AUTHOR,
+    version: "1.0.0",
+    title: manifest.name,
+    capabilities: {},
+    listing: {
+      id,
+      version: "1.0.0",
+      author: AUTHOR,
+      repositoryId: listed.repositoryId,
+      folder: id,
+    },
+    stagedAt: now,
+  });
+  db.close();
+  return { env, close: index.close };
 }
 
 /** The computer that runs work beside the phone check's computer, by its id and name. */
@@ -529,12 +614,17 @@ export async function phoneSettingsState(core: Core, rules: Record<string, strin
           delivery: repo.delivery,
           autonomy: repo.autonomy,
           decisionCards: repo.decisionCards ?? null,
+          mergeNotes: repo.mergeNotes ?? null,
           rigor: repo.rigor ?? null,
           costLimit: repo.costLimit ?? null,
         },
       ]),
     ),
     runbooks: Object.fromEntries(books.map((book) => [book.id, book.enabled])),
+    /** The version kept of each runbook added from elsewhere. */
+    runbookVersions: Object.fromEntries(
+      books.flatMap(({ id, added }) => (added ? [[id, added.version]] : [])),
+    ),
     /** Whether each project runbook has a change waiting for Apply, by its folder's name. */
     runbookChanges: Object.fromEntries(
       books.flatMap(({ project }) =>

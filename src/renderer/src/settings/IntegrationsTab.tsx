@@ -29,6 +29,7 @@ import type { KeptOutsideData } from "@shared/savedOutsideData";
 import { SLACK_NAME } from "@shared/slack";
 import { isXAddress, X_CONNECTED_APPS_PAGE, X_CONSOLE_PAGE, X_NAME } from "@shared/x";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { ChipLead } from "../accounts/BrandMark";
 import { choicesForUseOn, UseOnPanel, useUseOnProjects } from "../accounts/UseOnPanel";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
@@ -115,7 +116,8 @@ const NO_FORGES: ForgesView = { signIns: [], hosts: [], flow: null, ended: null 
 const NO_PLACES: IntegrationPlacesView = { places: [], tasks: [] };
 const NO_PRESSES: ReadonlyMap<string, IntegrationRule> = new Map();
 
-export function IntegrationsTab() {
+/** `googleOnly` draws Google's rows, chip and asides alone, as the phone layout's Integrations does. */
+export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean } = {}) {
   const thisMac = useShellStore((s) => s.thisMac);
   const [view, setView] = useState<IntegrationsView>(EMPTY);
   const [forges, setForges] = useState<ForgesView>(NO_FORGES);
@@ -715,7 +717,10 @@ export function IntegrationsTab() {
   const { codeHosts, connections: others, inbox } = splitIntegrations(view.integrations);
   // The first mate's computer as its group and its rows name it: this computer here, its name on a computer that controls it.
   const homeName = firstMateName ?? m.placeThisComputer();
-  const homeWhere = m.placeOn({ computer: homeName });
+  // This computer takes its own phrase: a language bends it where it leaves a name alone.
+  const homeWhere = firstMateName
+    ? m.placeOn({ computer: firstMateName })
+    : m.placeOnThisComputer();
   const hostNames = [...new Set(codeHosts.map((integration) => integration.name))];
   const githubAddable = view.addable.find((entry) => entry.kind === "github");
 
@@ -1051,6 +1056,51 @@ export function IntegrationsTab() {
     (notice !== null && inFoot(notice)) ||
     (browser !== null && inFoot(browser));
 
+  const googleKind = connectionKinds.find((entry) => entry.kind === "google");
+  const googleChip = googleKind && needsSetup(googleAddClient) && (
+    <button
+      type="button"
+      className="fm-connect-chip"
+      data-forge-chip="google"
+      aria-expanded={setup && googleAt.place === null}
+      disabled={browser === "google"}
+      onClick={() => {
+        aimGoogle(googleAdd());
+        openSetup();
+      }}
+    >
+      {plusIcon}
+      <span>{googleKind.name}</span>
+    </button>
+  );
+
+  if (googleOnly)
+    return (
+      <section
+        data-integrations=""
+        style={{ display: "flex", flexDirection: "column", gap: ROW_GAP }}
+      >
+        <SettingError error={error} />
+        {others
+          .filter((integration) => integration.kind === "google")
+          .map((integration) => connectionBlock(integration, { where: homeWhere }))}
+        {googleKind && (
+          <div className="fm-connect-chips" data-connect-chips="connections">
+            {googleChip || (
+              <HostChip
+                host={{ host: "google", name: googleKind.name }}
+                busy={browser === "google" && googleHere("google", null)}
+                onConnect={() => beginSignIn("google", googleAdd())}
+              />
+            )}
+          </div>
+        )}
+        {googleAt.place === null && setupAside}
+        {notice === "google" && inFoot(notice) && noticeAside}
+        {browser === "google" && inFoot(browser) && browserAside}
+      </section>
+    );
+
   return (
     <section
       data-integrations=""
@@ -1060,9 +1110,11 @@ export function IntegrationsTab() {
         <div style={{ fontSize: "var(--text-md)", color: "var(--fg-1)", fontWeight: 500 }}>
           {INTEGRATIONS_WORDS.title}
         </div>
-        <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)", marginTop: LABEL_GAP }}>
-          {INTEGRATIONS_WORDS.intro}
-        </div>
+        {codeHosts.length + others.length > 0 && (
+          <div style={{ fontSize: "var(--text-sm)", color: "var(--fg-3)", marginTop: LABEL_GAP }}>
+            {INTEGRATIONS_WORDS.intro}
+          </div>
+        )}
       </div>
       <SettingError error={error} />
       {/* Each computer's own sign-ins where projects live, the first mate's computer first (docs/forge.md, "A computer's own sign-in"). */}
@@ -1076,10 +1128,13 @@ export function IntegrationsTab() {
           <div id={`${ids}-places`} className="fm-integrations-inbox-title">
             {m.settingsIntegrationsPlacesTitle()}
           </div>
-          <p className="fm-integrations-door-lead">{m.settingsIntegrationsPlacesLead()}</p>
+          {codeHosts.length > 0 && (
+            <p className="fm-integrations-door-lead">{m.settingsIntegrationsPlacesLead()}</p>
+          )}
         </div>
         <ComputerGroup
           id="home"
+          quiet={codeHosts.length === 0}
           label={homeName}
           line={
             hostNames.length > 0
@@ -1106,13 +1161,10 @@ export function IntegrationsTab() {
           <div id={`${ids}-connections`} className="fm-integrations-inbox-title">
             {m.settingsIntegrationsConnectionsTitle()}
           </div>
-          <p className="fm-integrations-door-lead">{m.settingsIntegrationsConnectionsLead()}</p>
+          {others.length > 0 && (
+            <p className="fm-integrations-door-lead">{m.settingsIntegrationsConnectionsLead()}</p>
+          )}
         </div>
-        {loaded && codeHosts.length === 0 && others.length === 0 && (
-          <div className="fm-forges-quiet" data-integrations-quiet="">
-            {INTEGRATIONS_WORDS.quiet}
-          </div>
-        )}
         {others.map((integration) => connectionBlock(integration, { where: homeWhere }))}
         {discordRemoved && (
           <p className="fm-integrations-renamed" role="status" data-integration-discord-removed="">
@@ -1164,21 +1216,8 @@ export function IntegrationsTab() {
                         {plusIcon}
                         <span>{INTEGRATIONS_MCP_WORDS.add}</span>
                       </button>
-                    ) : kind.kind === "google" && needsSetup(googleAddClient) ? (
-                      <button
-                        type="button"
-                        className="fm-connect-chip"
-                        data-forge-chip={kind.kind}
-                        aria-expanded={setup && googleAt.place === null}
-                        disabled={browser === kind.kind}
-                        onClick={() => {
-                          aimGoogle(googleAdd());
-                          openSetup();
-                        }}
-                      >
-                        {plusIcon}
-                        <span>{kind.name}</span>
-                      </button>
+                    ) : kind.kind === "google" && googleChip ? (
+                      googleChip
                     ) : (
                       <HostChip
                         host={{ host: kind.kind, name: kind.name }}
@@ -1209,7 +1248,7 @@ export function IntegrationsTab() {
                         )
                       }
                     >
-                      {plusIcon}
+                      <ChipLead name={pick.name} plus={plusIcon} />
                       <span>{pick.name}</span>
                     </button>
                   ))}

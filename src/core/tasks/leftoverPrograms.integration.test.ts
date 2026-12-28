@@ -1,6 +1,8 @@
 import { execFile } from "node:child_process";
 import {
   chmodSync,
+  constants,
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -259,6 +261,69 @@ describe("a closed task's leftover programs", () => {
   });
 
   /**
+   * INF-19949's goal, after a close ended Docker Desktop's virtual machine
+   * and every container in it: closing or moving a task never ends a machine
+   * other work shares, while each other holder still ends whoever started it
+   * (the captain's answer on the review of INF-3447's piece 1).
+   */
+  it("leaves a shared virtual machine running at a close, and ends the task's own", async () => {
+    const root = scratchDir("infinitary-leftover-shared-");
+    const crewmatesDir = join(root, "crewmates");
+    const temp = join(crewmatesDir, "task-closed", TEMP_DIR_NAME);
+    mkdirSync(temp, { recursive: true });
+    const world = new MachineWorld(temp, root);
+    try {
+      const { startedAt, stay, end } = await world.start();
+      const record = {
+        id: "task-closed",
+        key: "INF-1",
+        status: "done",
+        closedReason: "merged",
+        startedAt,
+        worktreeDir: "",
+        workspaceState: "removed",
+        deviceId: null,
+      } as unknown as TaskRecord;
+      const notes: (Record<string, unknown> | undefined)[] = [];
+      const sweeps = new LeftoverPrograms({
+        crewmatesDir,
+        graceMs: 2000,
+        tasks: {
+          get: (id) => (id === record.id ? record : undefined),
+          note: (_id, _text, options) => notes.push(options.data),
+          graph: { carrierOf: () => undefined, escalatedTo: () => [] },
+        },
+      });
+      await sweeps.begin("task-closed");
+
+      expect(await alive(stay)).toEqual(stay);
+      expect(await alive(end)).toEqual({});
+      expect(endedPids(leftoversOf(notes[0])?.programs)).toEqual(Object.values(end).sort());
+    } finally {
+      world.end();
+    }
+  });
+
+  it("leaves a shared virtual machine running when an open task moves off a computer", async () => {
+    const root = scratchDir("infinitary-leftover-shared-move-");
+    const tasks = new PlacedTasks(join(root, "work"), join(root, "worktrees"));
+    const world = new MachineWorld(tasks.ensure("task-moved").temp, root);
+    try {
+      const { startedAt, stay, end } = await world.start();
+      const report = await placedLeftovers(tasks, { graceMs: 2000 })("task-moved", {
+        startedAt,
+        keeps: "keep",
+      });
+
+      expect(await alive(stay)).toEqual(stay);
+      expect(await alive(end)).toEqual({});
+      expect(endedPids(report.programs)).toEqual(Object.values(end).sort());
+    } finally {
+      world.end();
+    }
+  });
+
+  /**
    * The captain's answer on the review of piece 1: a task carried on by
    * another still loses its folders, so what holds them ends, while its
    * registered stops go to the task that carries the work on, here and on
@@ -458,6 +523,94 @@ class GuardWorld {
   private async program(script: string, name: string, ownGroup = false): Promise<number> {
     const pid = await detached(script, this.folder, join(this.root, `${name}.pid`), ownGroup);
     this.pids.push(pid);
+    return pid;
+  }
+}
+
+/** Those of the programs still running, by the name the test gave them. */
+async function alive(pids: Record<string, number>): Promise<Record<string, number>> {
+  const still: Record<string, number> = {};
+  for (const [name, pid] of Object.entries(pids)) if (await running(pid)) still[name] = pid;
+  return still;
+}
+
+const endedPids = (programs: readonly { pid: number; outcome: string }[] = []): number[] =>
+  programs
+    .filter(({ outcome }) => outcome === "ended")
+    .map(({ pid }) => pid)
+    .sort();
+
+/** Apple's program for a virtual machine, which Docker Desktop's, Colima's and tart's run as; qemu on Linux. */
+const MACHINE =
+  process.platform === "darwin" ? "com.apple.Virtualization.VirtualMachine" : "qemu-system-x86_64";
+
+/**
+ * Stand-in machines around one task, holding files as a real one does: its
+ * disk open for writing, and a file of the task's folder a container mounts.
+ * Each is a copy of Node under the machine's name, since a Mac refuses to run
+ * a copy of its own programs and names a linked one by its target. Setting
+ * the title names it on Linux, where Node renames its main thread.
+ */
+class MachineWorld {
+  private readonly pids: number[] = [];
+  private readonly outside: string;
+
+  constructor(
+    private readonly folder: string,
+    root: string,
+  ) {
+    this.outside = join(root, "outside");
+    mkdirSync(this.outside);
+    writeFileSync(join(folder, "mounted.txt"), "a file a container reads");
+    copyFileSync(process.execPath, join(this.outside, MACHINE), constants.COPYFILE_FICLONE);
+    chmodSync(join(this.outside, MACHINE), 0o755);
+  }
+
+  async start() {
+    // Keeps its disk in the folder, so only its age keeps it.
+    const older = await this.machine("older", this.folder);
+    // Birth stamps count whole seconds: the task starts two seconds later.
+    await new Promise((resolve) => setTimeout(resolve, 2_100));
+    const startedAt = Date.now();
+    const shared = await this.machine("shared", this.outside);
+    const own = await this.machine("own", this.folder);
+    const ordinary = await detached(
+      `exec sleep 306 3<"${join(this.folder, "mounted.txt")}"`,
+      this.outside,
+      join(this.outside, "ordinary.pid"),
+    );
+    this.pids.push(ordinary);
+    return { startedAt, stay: { older, shared }, end: { own, ordinary } };
+  }
+
+  end(): void {
+    killAll(this.pids);
+  }
+
+  private async machine(name: string, diskFolder: string): Promise<number> {
+    const ready = join(this.outside, `${name}.ready`);
+    const pidFile = join(this.outside, `${name}.pid`);
+    const script = `const fs = require("node:fs"); process.title = process.argv[1]; fs.openSync(process.argv[2], "a+"); fs.openSync(process.argv[3], "r"); fs.writeFileSync(process.argv[4], ""); setTimeout(() => {}, 300_000);`;
+    const start = `(exec "$1" -e "$2" "$3" "$4" "$5" "$6" </dev/null >/dev/null 2>&1 & echo $! > "$7")`;
+    await exec(
+      "/bin/sh",
+      [
+        "-c",
+        start,
+        "sh",
+        join(this.outside, MACHINE),
+        script,
+        MACHINE,
+        join(diskFolder, `${name}.img`),
+        join(this.folder, "mounted.txt"),
+        ready,
+        pidFile,
+      ],
+      { cwd: this.outside, timeout: 2_000 },
+    );
+    const pid = Number(readFileSync(pidFile, "utf8").trim());
+    this.pids.push(pid);
+    await vi.waitFor(() => expect(existsSync(ready)).toBe(true), WAIT);
     return pid;
   }
 }
@@ -862,9 +1015,10 @@ describe("a job the captain asked to keep", () => {
     const merged = await placedLeftovers(tasks)("task-kept-there", { keeps: "keep" });
     const job = merged.kept?.[0];
     expect(
-      await runKeptJobHere(join(root, "work", "kept"), [
-        { action: "remove", label: job?.label, command: job?.remove, folder: job?.folder },
-      ]),
+      await runKeptJobHere(
+        [join(root, "work", "kept")],
+        [{ action: "remove", label: job?.label, command: job?.remove, folder: job?.folder }],
+      ),
     ).toEqual({ outcome: "ran" });
 
     expect(readFileSync(where, "utf8").trim().split("\n")).toEqual([
@@ -876,5 +1030,61 @@ describe("a job the captain asked to keep", () => {
     expect(notes[0]).toBe('Leftovers at close: job "nightly photo backup" was removed.');
     expect(discarded.removed).toEqual([{ label: "nightly photo backup", outcome: "ran" }]);
     expect(copies.filter((copy) => !existsSync(join(copy, "backup.timer")))).toEqual([]);
+  });
+
+  /**
+   * docs/leftover-programs.md, "A first mate's move": the move's stop waits
+   * for the closes' sweeps already begun, so the job a merged close keeps is
+   * recorded before the stop names this computer's jobs under its new entry.
+   */
+  it("answers every begun sweep settled only once the job it kept is recorded", async () => {
+    const root = scratchDir("infinitary-kept-settled-");
+    const crewmatesDir = join(root, "crewmates");
+    taskStopsCommand(join(crewmatesDir, "task-merged"), Date.now).keep({
+      label: "nightly photo backup",
+      check: "true",
+      remove: "false",
+    });
+    const record = {
+      id: "task-merged",
+      key: "INF-11",
+      status: "done",
+      closedReason: "merged",
+      startedAt: Date.now() - 60_000,
+      worktreeDir: "",
+      workspaceState: "removed",
+      deviceId: null,
+    } as unknown as TaskRecord;
+    const sweeps = new LeftoverPrograms({
+      crewmatesDir,
+      graceMs: 2000,
+      tasks: {
+        get: (id) => (id === record.id ? record : undefined),
+        note: () => {},
+        graph: { carrierOf: () => undefined, escalatedTo: () => [] },
+      },
+    });
+    let crewmateStopped = () => {};
+    void sweeps.begin(
+      "task-merged",
+      new Promise<void>((resolve) => {
+        crewmateStopped = resolve;
+      }),
+    );
+    let settled = false;
+    const all = sweeps.allSettled().then(() => {
+      settled = true;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(settled).toBe(false);
+    crewmateStopped();
+    await all;
+    expect(sweeps.keptJobs.list()).toEqual([
+      expect.objectContaining({
+        computer: null,
+        label: "nightly photo backup",
+        task: "task-merged",
+      }),
+    ]);
   });
 });

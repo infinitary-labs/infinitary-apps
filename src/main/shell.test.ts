@@ -462,6 +462,8 @@ describe("the app as a view of another Mac", () => {
       needsUpdateThere: true,
       returnsNeedUpdateThere: true,
       devicesNeedUpdateThere: true,
+      communityNeedsUpdateThere: true,
+      communityTabsNeedUpdateThere: true,
     });
 
     // One that answers every view's settings but not yet its devices (INF-1352's plan, piece 2).
@@ -486,6 +488,8 @@ describe("the app as a view of another Mac", () => {
     expect(pro.shell.thisMac()).not.toHaveProperty("needsUpdateThere");
     expect(pro.shell.thisMac()).not.toHaveProperty("devicesNeedUpdateThere");
     expect(pro.shell.thisMac()).not.toHaveProperty("returnsNeedUpdateThere");
+    expect(pro.shell.thisMac()).not.toHaveProperty("communityNeedsUpdateThere");
+    expect(pro.shell.thisMac()).not.toHaveProperty("communityTabsNeedUpdateThere");
   });
 
   // INF-3454's plan, the captain's answer direction=catch-here: a sign-in page whose browser
@@ -854,6 +858,23 @@ describe("a Mac that controls another and runs its work", () => {
       .toEqual({ view: deviceId, report: { state: "blocked", reason: "not-reached" } });
     expect(background).not.toHaveBeenCalled();
     expect(readFileSync(join(dataDir, "home.json"), "utf8")).toBe('{"version":2}\n');
+  });
+
+  // Outside request #2404: the PC's own notice says Windows has not started the work, and a home
+  // from before that reason hears that the work cannot start, never that it runs.
+  it("names work Windows has not started, and tells a home from before that reason that it cannot start", async () => {
+    const pro = await otherMac(
+      { changes: CONTRACT_CHANGES.names.filter((name) => name !== "work-setup-not-started") },
+      { joinsFromAnotherMac: true },
+    );
+    const background = vi.fn(async () => "held" as const);
+    const air = shell(undefined, { dataDir: workDir(), background });
+    await air.shell.start();
+    expect(await air.shell.join(await pro.link("mac"))).toEqual({ ok: true });
+    await air.until(() => air.view().workSetup?.reason === "not-started");
+    await expect
+      .poll(() => pro.workSetups.at(-1)?.report)
+      .toEqual({ state: "blocked", reason: "background-off" });
   });
 
   it("sets its work up again at launch when the work folder lost its grant", async () => {

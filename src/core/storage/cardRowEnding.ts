@@ -67,9 +67,18 @@ export function rowEnding(
   row: CardRowEndingColumns,
   declared: readonly { id: string }[],
 ): CardRowEnding {
+  return typedRowEnding(row) ?? legacyEnding(row.chosen_action, declared);
+}
+
+/**
+ * The ending a row's own columns saved, or undefined on a row saved before
+ * them, whose readers fall back to its spelling: an exported profile from
+ * before the migration has no such columns at all.
+ */
+export function typedRowEnding(row: CardRowEndingColumns): CardRowEnding | undefined {
   const how = CARD_ROW_HOWS.find((entry) => entry === row.resolved_how);
   const by = CARD_ROW_ACTORS.find((entry) => entry === row.resolved_by);
-  if (!how || !by) return legacyEnding(row.chosen_action, declared);
+  if (!how || !by) return undefined;
   if (how !== "chose") return { how, by };
   const prefix = CHOICE_PREFIX[by];
   const spelled = row.chosen_action;
@@ -93,6 +102,15 @@ function legacyEnding(spelled: string, declared: readonly { id: string }[]): Car
   if (spelled.startsWith(CHOICE_PREFIX.crewmate))
     return { how: "chose", choice: spelled.slice(CHOICE_PREFIX.crewmate.length) };
   return { how: "unknown" };
+}
+
+/**
+ * The action id a row's closing observation is saved under: the app's own
+ * choice under the id it chose, every other ending under the row's spelling,
+ * an agent's `script:` mark included.
+ */
+export function closingActionId(ending: CardRowEnding, spelled: string): string {
+  return ending.how === "chose" && ending.by === "host" ? ending.choice : spelled;
 }
 
 /**

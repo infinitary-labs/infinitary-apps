@@ -8,12 +8,16 @@ import {
   AMBIENT_PAUSE,
   AMBIENT_STYLE,
   ANDROID_SYSTEM,
+  BROWSER_CALLER_UNREAD,
+  BROWSER_DOOR_FIREWALL,
+  BROWSER_DOOR_TAILNET,
   CARD_VIEW,
   COLOR_THEME,
   COMPUTER_AWAKE,
   COMPUTER_RESTARTING,
   COMPUTER_TAILNET,
   COMPUTER_UPDATING,
+  COMPUTER_WORK_HOURS,
   CREW_GROUPING,
   CREW_GROUPING_NONE,
   CREW_GROUPING_NONE_UNREAD,
@@ -151,6 +155,8 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, DEVICE_ADDS_BY_ADDRESS) ? [] : ["addsByAddress"]),
     // The addresses a window gave a home, read as strictly.
     ...(listsChange(hello.changes, HOME_ADDED_ADDRESSES) ? [] : ["added"]),
+    // What the browser door's port found, read as strictly.
+    ...(listsChange(hello.changes, BROWSER_DOOR_FIREWALL) ? [] : ["browserFirewall"]),
     // A computer's work saved before its update, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, WORK_UPDATE_SAVING) ? [] : ["updateWork"]),
     // A computer's update its save's limit let go, which an older view's strict device list cannot read.
@@ -163,11 +169,15 @@ export function unreadLook(hello: ViewHello): string[] {
     ...(listsChange(hello.changes, COMPUTER_AWAKE) ? [] : ["awake"]),
     // A computer's scheduler switch, which an older view's strict device list and own names cannot read.
     ...(listsChange(hello.changes, LOAD_SCHEDULER) ? [] : ["scheduler"]),
+    // A computer's work hours, which an older view's strict device list and own names cannot read.
+    ...(listsChange(hello.changes, COMPUTER_WORK_HOURS) ? [] : ["workHours"]),
     // A work service that could not join its home, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, WORK_JOINS_HOME) ? [] : ["joinFailed"]),
     // A device's own name under the one the person chose, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, DEVICE_SAVED_NAMES) ? [] : ["ownName"]),
     ...(listsChange(hello.changes, COMPUTER_TAILNET) ? [] : ["tailscaleCaller"]),
+    // The Tailscale device a browser is open from, which an older view's strict browsers list cannot read.
+    ...(listsChange(hello.changes, BROWSER_DOOR_TAILNET) ? [] : [BROWSER_CALLER_UNREAD]),
     // A phone's own Tailscale, which an older view's strict device list cannot read.
     ...(listsChange(hello.changes, PHONE_TAILSCALE) ? [] : ["phoneTailscale"]),
     ...(listsChange(hello.changes, PACKAGE_KEPT_COPY) ? [] : ["keepsOwnCopy"]),

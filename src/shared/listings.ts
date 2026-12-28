@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { LISTING_WITHDRAWN_REASONS } from "./addedItems";
+import type { MineItem } from "./listingShare";
 import { PERSONAL_ID_MAX_LENGTH, PERSONAL_ID_PATTERN } from "./personal/manifest";
 
 /**
@@ -54,12 +56,6 @@ const listingVersionSchema = z.strictObject({
   listedOn: z.iso.date(),
 });
 
-/**
- * Why a listing was withdrawn: it did harm, its author took it back, or its
- * repository or commit is gone.
- */
-export const LISTING_WITHDRAWN_REASONS = ["harmful", "author", "gone"] as const;
-
 export const listingSchema = z.strictObject({
   id: z
     .string()
@@ -97,3 +93,213 @@ export const listingSchema = z.strictObject({
 });
 
 export type Listing = z.infer<typeof listingSchema>;
+
+/**
+ * The registry branch's `index.json`: every listing, withdrawn ones included, so a reader learns of
+ * a withdrawal. The registry's workflow writes it (scripts/registry/rules.mjs, `indexText`).
+ */
+export const listingIndexSchema = z.strictObject({
+  version: z.literal(1),
+  listings: z.array(listingSchema),
+});
+
+/**
+ * What an index holds for this version of the app: each listing it can read, or null for an index
+ * of a version it does not know. One listing written some later way hides no other, and an id two
+ * listings claim names neither, since nothing says which was meant.
+ */
+export function readListingIndex(value: unknown): Listing[] | null {
+  const index = z
+    .looseObject({ version: z.literal(1), listings: z.array(z.unknown()) })
+    .safeParse(value);
+  if (!index.success) return null;
+  const read = index.data.listings.flatMap((one) => {
+    const listing = listingSchema.safeParse(one);
+    return listing.success ? [listing.data] : [];
+  });
+  const claims = new Map<string, number>();
+  for (const { id } of read) claims.set(id, (claims.get(id) ?? 0) + 1);
+  return read.filter(({ id }) => claims.get(id) === 1);
+}
+
+/** The version an add takes: the registry only ever adds one after the last (scripts/registry/rules.mjs). */
+export function newestListed(listing: Listing): Listing["versions"][number] {
+  return listing.versions[listing.versions.length - 1] as Listing["versions"][number];
+}
+
+/**
+ * The newest version listed after `version`, or undefined when that is the newest. An index that
+ * does not hold `version` is older than the add that took it, so nothing in it is newer.
+ */
+export function newerListed(listing: Listing, version: string): string | undefined {
+  const newest = newestListed(listing).version;
+  return newest !== version && listing.versions.some((one) => one.version === version)
+    ? newest
+    : undefined;
+}
+
+/**
+ * How the last ask of the public index went: `ready`; `out-of-reach`, no answer; `unreadable`, an
+ * answer this version of the app cannot read. Either of the last two keeps the listings read before.
+ */
+export const LISTINGS_STATES = ["ready", "out-of-reach", "unreadable"] as const;
+
+export const listingsViewSchema = z.object({
+  state: z.enum(LISTINGS_STATES),
+  /** When the listings here were read, or null when none ever were. */
+  readAt: z.number().nullable(),
+  listings: z.array(listingSchema),
+  /** The ids of listings added on the first mate's computer. */
+  added: z.array(z.string()).optional(),
+  /** The ids of listings whose repository the organization's install sources do not allow. */
+  blocked: z.array(z.string()).optional(),
+});
+
+export type ListingsView = z.infer<typeof listingsViewSchema>;
+
+/** The most rows one answer of `inf:settings:listings:find` holds. */
+export const LISTED_ROWS = 20;
+/** The rows of each kind an ask for both answers. */
+export const LISTED_EACH_ROWS = 6;
+export const LISTED_WORDS_MAX = 200;
+
+const LISTED_PLACE = /^\d{1,3}\.[012]\.\d{4}-\d{2}-\d{2}\.[a-z0-9-]+$/;
+
+/** A question to the public list; `listingSearch.ts` in the core says which item comes before which. */
+export const listedAskSchema = z.strictObject({
+  /** What is looked for, as typed; none asks for the newest. */
+  words: z.string().max(LISTED_WORDS_MAX),
+  kind: z.enum(["panel", "runbook"]).optional(),
+  /** An earlier answer's `next`: the rows after its last one. */
+  after: z.string().max(200).regex(LISTED_PLACE).optional(),
+  /** The first few of each kind, judged as one search. */
+  each: z.literal(true).optional(),
+  /**
+   * `newest` asks for the list again first, `daily` only when it is a day old. Without it the
+   * answer is of the list as last read, so no key typed waits on a network.
+   */
+  read: z.enum(["newest", "daily"]).optional(),
+});
+
+export type ListedAsk = z.infer<typeof listedAskSchema>;
+
+const { id, kind, name, description, author, repository, folder, license } = listingSchema.shape;
+
+/** One found item: its newest version alone, and how it stands with this home. */
+export const listedRowSchema = z.object({
+  ...{ id, kind, name, description, author, repository, folder, license },
+  version: listingVersionSchema.shape.version,
+  commit: listingCommitSchema,
+  added: z.literal(true).optional(),
+  /** The organization's install sources do not allow its repository. */
+  blocked: z.literal(true).optional(),
+  /** The captain shared it. */
+  mine: z.literal(true).optional(),
+  /** The newer version Update takes, of an added item. */
+  update: z.string().optional(),
+});
+
+export type ListedRow = z.infer<typeof listedRowSchema>;
+
+const perKindSchema = z.object({ panel: z.number(), runbook: z.number() });
+
+export const listedFoundSchema = z.object({
+  state: z.enum(LISTINGS_STATES),
+  /** When the list was read, or null when it never was. */
+  readAt: z.number().nullable(),
+  /** How many of each kind are shared, whatever was asked. */
+  shared: perKindSchema,
+  /** How many of each kind the question finds. */
+  found: perKindSchema,
+  /** Best first; an ask for each kind answers the runbooks, then the panels. */
+  rows: z.array(listedRowSchema),
+  /** Where to continue from, when more are found than these rows and those before them. */
+  next: z.string().optional(),
+});
+
+export type ListedFound = z.infer<typeof listedFoundSchema>;
+
+/**
+ * Why a listed item is not shown or added: how the list was read or what it says of the item
+ * (`out-of-reach` to `moved`), `blocked` by the organization's install sources, `unfetched` when its
+ * files did not come, `taken` when its id is already something else's here, and `unusable` when its
+ * files are not what this version of the app adds.
+ */
+export const LISTED_REFUSALS = [
+  "out-of-reach",
+  "unreadable",
+  "unlisted",
+  "withdrawn",
+  "moved",
+  "blocked",
+  "unfetched",
+  "taken",
+  "unusable",
+] as const;
+
+export type ListedRefusal = (typeof LISTED_REFUSALS)[number];
+
+const refusedSchema = z.object({ state: z.literal("refused"), why: z.enum(LISTED_REFUSALS) });
+
+/** What a panel's files ask for, as its consent card words it (`consentSummary`). */
+export const listedReachSchema = z.object({
+  reads: z.array(z.string()),
+  views: z.array(z.string()),
+  integrations: z.array(
+    z.object({
+      integration: z.string(),
+      actions: z.array(z.string()).optional(),
+      events: z.array(z.string()).optional(),
+      why: z.string(),
+    }),
+  ),
+  storageBytes: z.number().nullable(),
+  moves: z.boolean(),
+  actions: z.array(z.string()),
+});
+
+/** One file of a listed runbook; `text` is absent for a file that is not text, such as a picture. */
+export const listedFileSchema = z.object({
+  name: z.string(),
+  size: z.number(),
+  text: z.string().optional(),
+});
+
+/** A listed item's details, read from its files at the commit its listing names. Looking adds nothing. */
+export const listedLookSchema = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("runbook"), files: z.array(listedFileSchema) }),
+  z.object({ state: z.literal("panel"), reach: listedReachSchema }),
+  refusedSchema,
+]);
+
+export type ListedLook = z.infer<typeof listedLookSchema>;
+
+/** What pressing Add came to: `asking` names the consent card that now waits, `added` needed none. */
+export const listedAddAnswerSchema = z.discriminatedUnion("state", [
+  z.object({ state: z.literal("asking"), cardId: z.string() }),
+  z.object({ state: z.literal("added") }),
+  refusedSchema,
+]);
+
+export type ListedAddAnswer = z.infer<typeof listedAddAnswerSchema>;
+
+/** The window's requests about the public list (`FirstmateApi.listings`). */
+export type ListingsApi = {
+  /** The whole list, which windows and phones from before `find` read. */
+  get: (fresh?: boolean) => Promise<ListingsView>;
+  /** The items a question finds, a page at a time. */
+  find: (ask: ListedAsk) => Promise<ListedFound>;
+  /** The captain's own panels and runbooks, each with how it stands in the list as last read. */
+  mine: () => Promise<MineItem[]>;
+  /** What a listed runbook's files say or a listed panel reaches, read there and added nowhere. */
+  look: (id: string) => Promise<ListedLook>;
+  /** Ask to add a listed item: its consent card comes up, as when asking the first mate. */
+  add: (id: string) => Promise<ListedAddAnswer>;
+};
+
+/** GitHub's page of exactly the files a version lists. */
+export function listedFilesPage(repository: string, commit: string, folder?: string): string {
+  // Its author names the folder, so "%2e%2e" in one is a name, never a way to another page.
+  const parts = folder?.split("/").map(encodeURIComponent) ?? [];
+  return [`${repository}/tree/${commit}`, ...parts].join("/");
+}

@@ -89,9 +89,10 @@ describe("the jobs that ask for the real Mac", () => {
  * placement service's release-only queues, which MAC_QUEUES names as the
  * release_split, release_sign, release_light and release_publish kinds
  * (INF-2112; INF-2779's three Mac lanes replaced release_check with
- * release_split; the final copy check alone asks for release_publish). Each keeps
- * its place - signing real, update and publication virtual, verification
- * any - and a dry run or an unset kind keeps today's label.
+ * release_split; the update check and the final copy check ask for
+ * release_publish first). Each keeps its place - signing real, update and
+ * publication virtual, verification any - and a dry run or an unset kind
+ * keeps today's label.
  */
 describe("a release's own queues", () => {
   type Job = { "runs-on"?: string; uses?: string; with?: Record<string, string> };
@@ -154,7 +155,7 @@ describe("a release's own queues", () => {
       verify: "macos-15",
       projectMac: "mini-mac-release-any",
       sign: "mini-mac-release-real",
-      update: "mini-mac-release-virtual",
+      update: "mini-mac-release-publish",
       publish: "mini-mac-release-publish",
     });
     // TestFlight runs only for a release, so its own kind is its release queue.
@@ -422,11 +423,11 @@ describe("each Mac job's kind", () => {
           ...PARALLEL_GROUPS,
           ...DESKTOP_GROUPS,
         ]);
-        // At most 18 of GitHub's Macs at once (INF-10880): the organization's
-        // 50 also hold an alpha's run, journey requests and contributors'.
-        expect(
-          Object.values(placed).filter((runner) => runner === "macos-15").length,
-        ).toBeLessThanOrEqual(named === compute ? 18 : 19);
+        // A batch shares the organization's 50 hosted Mac slots
+        // with journey requests and contributors.
+        expect(Object.values(placed).filter((runner) => runner === "macos-15").length).toBe(
+          named === compute ? 22 : 23,
+        );
         const { "linux-checks": linux, [PROJECT_MAC_GROUP]: projectMac, ...mac } = placed;
         expect(linux).toBe("ubuntu-24.04");
         expect(projectMac).toBe(project);
@@ -444,9 +445,9 @@ describe("each Mac job's kind", () => {
         placeCall(
           file,
           { native: "macos-15", release_split: "mini-mac-release-split" },
-          "parallel-7",
+          "parallel-8",
         ).placed,
-      ).toEqual({ "parallel-7": "macos-15" });
+      ).toEqual({ "parallel-8": "macos-15" });
     },
   );
 
@@ -475,37 +476,55 @@ describe("each Mac job's kind", () => {
   });
 
   // The final copy check fills more disk than any other light job, so its own
-  // queue starts it only where that disk is free. Every set of the kinds it may
-  // ask for is tried, since MAC_QUEUES may name any of them or none.
-  it("the final copy check's queue is the first one named, and never a release's in a dry run", () => {
-    const publish = jobs("release.yml").publish?.["runs-on"] ?? "";
-    const inOrder = {
-      release_publish: "q-release-publish",
-      release_light: "q-release-light",
-      light: "q-light",
-    };
-    const { release_publish: _publish, release_light: _light, light: _ordinary, ...rest } = queues;
-    const placed: Record<string, [publishing: unknown, dryRun: unknown]> = {};
-    for (let set = 0; set < 8; set++) {
-      const named = Object.entries(inOrder).filter((_, place) => set & (1 << place));
-      const vars = {
-        ...today,
-        MAC_QUEUES: JSON.stringify({ ...rest, ...Object.fromEntries(named) }),
+  // queue starts it only where that disk is free. The update check asks for the
+  // same queue (INF-19143): a Mac that serves release_light stopped it when that
+  // Mac's disk ran low, which failed the release. Every set of the kinds they
+  // may ask for is tried, since MAC_QUEUES may name any of them or none.
+  it.each(["update", "publish"] as const)(
+    "a release's %s job asks for the first queue named, and never a release's in a dry run",
+    (id) => {
+      const inOrder = {
+        release_publish: "q-release-publish",
+        release_light: "q-release-light",
+        light: "q-light",
       };
-      const at = (dryRun: boolean) => workflowValue(publish, { needs: publishing(dryRun), vars });
-      placed[named.map(([kind]) => kind).join(" ")] = [at(false), at(true)];
-    }
-    expect(placed).toEqual({
-      "": ["mini-mac-virtual", "mini-mac-virtual"],
-      light: ["q-light", "q-light"],
-      release_light: ["q-release-light", "mini-mac-virtual"],
-      "release_light light": ["q-release-light", "q-light"],
-      release_publish: ["q-release-publish", "mini-mac-virtual"],
-      "release_publish light": ["q-release-publish", "q-light"],
-      "release_publish release_light": ["q-release-publish", "mini-mac-virtual"],
-      "release_publish release_light light": ["q-release-publish", "q-light"],
-    });
-  });
+      const {
+        release_publish: _publish,
+        release_light: _light,
+        light: _ordinary,
+        ...rest
+      } = queues;
+      const job = jobs("release.yml")[id];
+      const placed: Record<string, [publishing: unknown, dryRun: unknown]> = {};
+      for (let set = 0; set < 8; set++) {
+        const named = Object.entries(inOrder).filter((_, place) => set & (1 << place));
+        const vars = {
+          ...today,
+          MAC_QUEUES: JSON.stringify({ ...rest, ...Object.fromEntries(named) }),
+        };
+        const at = (dryRun: boolean) => {
+          const needs = publishing(dryRun);
+          if (id === "publish") return workflowValue(job?.["runs-on"] ?? "", { needs, vars });
+          const runner = workflowValue(job?.with?.runner ?? "", { needs, vars });
+          return workflowValue(jobs("mac-update.yml").update?.["runs-on"] ?? "", {
+            inputs: { runner },
+            vars,
+          });
+        };
+        placed[named.map(([kind]) => kind).join(" ")] = [at(false), at(true)];
+      }
+      expect(placed).toEqual({
+        "": ["mini-mac-virtual", "mini-mac-virtual"],
+        light: ["q-light", "q-light"],
+        release_light: ["q-release-light", "mini-mac-virtual"],
+        "release_light light": ["q-release-light", "q-light"],
+        release_publish: ["q-release-publish", "mini-mac-virtual"],
+        "release_publish light": ["q-release-publish", "q-light"],
+        "release_publish release_light": ["q-release-publish", "mini-mac-virtual"],
+        "release_publish release_light light": ["q-release-publish", "q-light"],
+      });
+    },
+  );
 
   it("leaves no Mac job without a kind", () => {
     const labels = new Set(Object.values(queues));
@@ -647,6 +666,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
   // INF-5387's plan, piece 1: the phone request's chooser takes the journeys' chooser's fast line.
   const gate = ["journeys.yml:choose-journeys", "phone.yml:request"];
   const hostedAlways = [
+    // A request waiting on a batch takes no place on the project’s runners.
+    "windows.yml:wait-for-batch",
     "release.yml:resolve",
     "release.yml:notes",
     "release.yml:play",
@@ -658,6 +679,8 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "release.yml:share-page",
     // Its browsers run in a container, and some of the project's own Linux machines are containers themselves.
     "share-page.yml:browsers",
+    // It starts containers, for the same reason.
+    "worker-environments.yml:kit",
     "ios-release.yml:resolve",
     // The Apple readiness job must not bring its credentials onto the fleet.
     "ios-release.yml:preflight",
@@ -793,6 +816,13 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     // The rerun of a batch's jobs GitHub never placed, which holds an Actions
     // write token (docs/testing.md, "A job GitHub never placed").
     "unplaced-jobs.yml:rerun",
+    // The daily phone check's reading and the ask for it, which hold an Actions
+    // write token (docs/testing/daily-phone-run.md).
+    "phone-daily.yml:result",
+    "phone-daily-result.yml:read",
+    // The end of a merged change's waiting requests, which holds an Actions
+    // write token (docs/testing/ended-requests.md).
+    "ended-requests.yml:end",
     // The Mac placement probe's Linux jobs, which keep the disposable probe
     // on GitHub's own machines and off the project's (docs/testing.md, "A
     // probe of a job GitHub never placed").
@@ -808,8 +838,23 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
     "intake-shadow.yml:read",
     "intake-shadow.yml:draft",
     "intake-shadow.yml:check",
+    "intake-shadow.yml:judge",
     "intake-shadow.yml:gate",
     "intake-shadow.yml:keep-cursor",
+    // The registry's jobs, which read strangers' submissions, some beside the
+    // review's sign-in or a write token (docs/public-ci.md, "The registry").
+    "registry.yml:check",
+    "registry.yml:reserve",
+    "registry.yml:review",
+    "registry.yml:settle",
+    "registry-upkeep.yml:report",
+    "registry-upkeep.yml:appeal",
+    "registry-upkeep.yml:sweep",
+    "registry-upkeep.yml:gone",
+    "intake-shadow.yml:post",
+    "intake-shadow.yml:hand-off",
+    "intake-handoff.yml:hand-off",
+    "intake-lab.yml:read-lab",
   ];
   // INF-9050 (arm64-build-check): ARM64 Linux package jobs always run on
   // GitHub's free ubuntu-24.04-arm runner, never on x64 LINUX_RUNNER.
@@ -832,13 +877,18 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
       "phone.yml:part-times",
       // The measured test times' daily refresh rebuilds two JSON records with plain Node.
       "test-times.yml:refresh",
+      // The daily phone check's choice reads run records and git history with plain Node.
+      "phone-daily.yml:choose",
     ],
     light_gate: [
       "journeys.yml:replace-older-request",
       "phone.yml:replace-older-request",
+      "phone.yml:replace-older-version",
       "journeys.yml:mark-the-change-proved",
       "ci.yml:cancel-journeys",
       "ci.yml:hold-for-journeys",
+      "ci.yml:hold-for-packages",
+      "linux-packages.yml:mark-the-change-proved",
       "ci.yml:edited-rounds-mark",
     ],
     // The batch's watch polls its run for about 40 minutes, so the project's
@@ -873,6 +923,19 @@ it("sends every Linux job to LINUX_RUNNER, and hosted Ubuntu when it is unset, u
       "ci.yml:edited-rounds",
       // The batch's regeneration of the phone's generated files, which installs as the code checks do.
       "batch-checks.yml:regenerate",
+      // INF-17868: the job order stand-ins and their comparison run where the
+      // branch check's jobs do. Their jobs are their source workflows', so
+      // they are read from the generated files.
+      "ci.yml:job-order",
+      ...["release-job-order", "batch-job-order", "job-order-called"].flatMap((name) => {
+        const file = `${name}.generated.yml`;
+        const { jobs } = loadYamlFile(`.github/workflows/${file}`) as {
+          jobs: Record<string, { "runs-on"?: string }>;
+        };
+        return Object.keys(jobs)
+          .filter((id) => jobs[id]?.["runs-on"])
+          .map((id) => `${file}:${id}`);
+      }),
     ],
   };
   const queued = new Set<string>();

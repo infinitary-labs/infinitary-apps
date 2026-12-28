@@ -635,20 +635,21 @@ describe("shared cards", () => {
 
   /**
    * Formal verification, bounded check. The rule, from the goal of the
-   * follow-up a review of the first mate's card reach filed: a write on
-   * another author's card that names reads, sql or files is refused in
-   * words, as the card's other owned fields are, for both authors, and the
-   * card keeps its own. Before, the write took only the card's words and
-   * dropped the rest with no word.
+   * follow-up a review of the first mate's card reach filed, and INF-17157's
+   * for the last two: a write on another author's card that names reads,
+   * sql, files, holds_place or asks_again is refused in words, as the card's
+   * other owned fields are, for both authors, and the card keeps its own.
+   * Before, the write took only the card's words and dropped the rest with
+   * no word.
    *
    * Every case: three writer and author pairs (another task's crewmate on a
    * crewmate's card, the first mate on a crewmate's card, a crewmate on the
    * first mate's card), a revision or a reply alone, the card open or
-   * closed, and each of the eight subsets of reads, sql and files the write
-   * names - 96 cases through `CardService.contribute`, the door the
-   * crewmate's emit_card and the first mate's both write through.
+   * closed, and each of the 32 subsets of the five fields the write names -
+   * 384 cases through `CardService.contribute`, the door the crewmate's
+   * emit_card and the first mate's both write through.
    */
-  it("refuses reads, views and files on another author's card for every writer, write and card state, and the card keeps its own", () => {
+  it("refuses reads, views, files, holds_place and asks_again on another author's card for every writer, write and card state, and the card keeps its own", () => {
     const LOG = "run 1: 12 passed, 0 failed\n";
     const fileOf = (taskId: string, name: string, text: string) => {
       const sha256 = createHash("sha256").update(text).digest("hex");
@@ -665,13 +666,22 @@ describe("shared cards", () => {
       reads: ["quota.snapshot"],
       sql: ["v_usage_v1"] as SqlViewName[],
       files: [fileOf("t2", "rows.json", '{"rows":[{"week":"Dec 15","tasks":14}]}')],
+      holdsPlace: true,
+      asksAgain: { card: "card-t1-board", why: "The board gained a column." },
     };
     const PAIRS = [
       { writer: t2, author: "crewmate" },
       { writer: firstmate, author: "crewmate" },
       { writer: t2, author: "firstmate" },
     ] as const;
-    const FIELDS = ["reads", "sql", "files"] as const;
+    const FIELDS = ["reads", "sql", "files", "holdsPlace", "asksAgain"] as const;
+    const SERVED = {
+      reads: "reads",
+      sql: "sql",
+      files: "files",
+      holdsPlace: "holds_place",
+      asksAgain: "asks_again",
+    };
     const subsets = FIELDS.reduce<(typeof FIELDS)[number][][]>(
       (all, field) => [...all, ...all.map((set) => [...set, field])],
       [[]],
@@ -679,9 +689,11 @@ describe("shared cards", () => {
     let cases = 0;
     for (const { writer, author } of PAIRS)
       for (const write of ["revision", "reply"] as const)
-        for (const state of ["open", "closed"] as const)
+        for (const state of ["open", "closed"] as const) {
+          // One app for the 32 subsets, each on a card of its own: building one
+          // runs every migration, and one for each case never finished in CI.
+          const f = setup();
           for (const fields of subsets) {
-            const f = setup();
             const words = { title: "Tasks on the record, live", body: "<p>Tasks: -</p>" };
             const id =
               author === "crewmate"
@@ -705,16 +717,18 @@ describe("shared cards", () => {
               write === "revision" ? { expectedRevision: read?.revision } : {},
             );
             const after = (f.cards.get(id) ?? f.cardStore.get(id)) as Card;
-            const where = `${writer.actor} on a ${author}'s ${state} card, ${write}, naming [${fields}]`;
+            const names = fields.map((field) => SERVED[field]);
+            const where = `${writer.actor} on a ${author}'s ${state} card, ${write}, naming [${names}]`;
             expect(
               { reads: after.reads, sql: after.sql, files: after.files },
               `${where}: the card keeps its own`,
             ).toEqual(own);
+            expect(after.holdsPlace, `${where}: the card's own place`).toBeUndefined();
             if (fields.length > 0) {
               expect(result, where).toMatchObject({
                 effect: "refused",
                 refusal: [
-                  `${fields.join(", ")} belong to the card's own author; leave them out of a contribution.`,
+                  `${names.join(", ")} belong to the card's own author; leave them out of a contribution.`,
                   fields.includes("reads") || fields.includes("sql")
                     ? "Its body may use the reads and views the card declares: tasks.board, v_tasks_v1."
                     : "",
@@ -737,10 +751,88 @@ describe("shared cards", () => {
               if (write === "revision" && state === "closed")
                 expect(result.refusal, where).toContain("the card is closed");
             }
-            f.cards.dispose();
             cases += 1;
           }
-    expect(cases).toBe(96);
+          f.cards.dispose();
+          f.db.close();
+        }
+    expect(cases).toBe(384);
+  });
+
+  /**
+   * INF-18081 (filed by INF-17157's crewmate): a crewmate's write on another
+   * task's card without expected_revision adds its line alone. Its receipt
+   * names each part the line left out - a title, body or choices that differ
+   * from the card's, and answering true on a line that answers no captain
+   * message - and the same operation identity answers the same words. Before,
+   * it said only that the card was unchanged and never named the mark.
+   *
+   * A bounded check through `CardService.contribute`, the door the crewmate's
+   * emit_card writes through: each state of the five fields, 32 cases, each
+   * under a fresh captain message nobody has answered.
+   */
+  it("names each part a crewmate's line on another task's card left out, answering included", () => {
+    const f = setup();
+    const id = noteOnT1(f.cards);
+    const card = f.cards.get(id) as Card;
+    let cases = 0;
+    for (const title of ["same", "new"] as const)
+      for (const body of ["same", "new"] as const)
+        for (const choices of ["none", "new"] as const)
+          for (const answering of [false, true])
+            for (const answers of [false, true]) {
+              const asked = f.cards.addMessage(id, "captain", "Which PC is it on?").id;
+              const where = `title ${title}, body ${body}, choices ${choices}, answering ${answering}, answers_message ${answers}`;
+              const leftOut = [
+                ...(title === "new" ? ["title"] : []),
+                ...(body === "new" ? ["body"] : []),
+                ...(choices === "new" ? ["choices"] : []),
+                ...(answering && !answers ? ["answering"] : []),
+              ];
+              const raw = {
+                id,
+                title: title === "same" ? card.title : `Changed ${cases}`,
+                body: body === "same" ? card.body : `<p>Step ${cases}.</p>`,
+                actions:
+                  choices === "none"
+                    ? []
+                    : [
+                        { id: "run", label: "Run it", default: true },
+                        { id: "wait", label: "Wait" },
+                      ],
+                reply: "It is the shell PC.",
+                ...(answering ? { answering: true } : {}),
+              };
+              const facts = {
+                operationId: `op-${cases}`,
+                ...(answers ? { answersMessage: asked } : {}),
+              };
+              const result = f.cards.contribute(t2, raw, facts);
+              expect(result.effect, where).toBe("reply-only");
+              expect(result.answered, where).toBe(answers ? asked : undefined);
+              expect(result.leftOut, where).toEqual(leftOut.length ? leftOut : undefined);
+              const said = cardMutationText(result);
+              const parts = leftOut.filter((part) => part !== "answering");
+              expect(said.includes("you sent were left out"), `${where}: ${said}`).toBe(
+                parts.length > 0,
+              );
+              if (parts.length)
+                expect(said, where).toContain(`so the ${parts.join(", ")} you sent were left out`);
+              expect(said.includes("Your answering true did nothing"), `${where}: ${said}`).toBe(
+                leftOut.includes("answering"),
+              );
+              expect(f.cards.get(id), where).toMatchObject({
+                title: card.title,
+                body: card.body,
+                actions: card.actions,
+                taskId: "t1",
+              });
+              const again = f.cards.contribute(t2, raw, facts);
+              expect(again, where).toMatchObject({ repeated: true, replyId: result.replyId });
+              expect(again.leftOut, where).toEqual(result.leftOut);
+              cases += 1;
+            }
+    expect(cases).toBe(32);
   });
 
   it("corrects the DOP-217 remover path on its required action, keeping the filing and moving the generation", () => {

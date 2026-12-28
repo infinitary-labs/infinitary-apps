@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { englishOf, said } from "@shared/i18n/said";
+import { saidLine, saidPart } from "@shared/i18n/said";
 import { cutText } from "@shared/textCut";
 import type { WorkOrderChannel, WorkOrderRequest, WorkOrderResponse } from "@shared/work";
 import type { ModelSession } from "../session/session";
@@ -67,6 +67,8 @@ export async function workingCopyOrder<H extends CopyingConversation>(
           since,
           fileStats,
           countFrom,
+          landed,
+          ownEarlier,
         },
       ] = request as WorkOrderRequest<"inf:working-copy:revision">;
       return copies.revision(
@@ -78,7 +80,11 @@ export async function workingCopyOrder<H extends CopyingConversation>(
         workingBranch,
         since,
         fileStats,
-        countFrom,
+        countFrom?.map((head) => ({
+          head,
+          landed: landed?.find(({ version }) => version === head)?.merge,
+        })),
+        ownEarlier,
       );
     }
     case "inf:working-copy:status": {
@@ -116,7 +122,7 @@ export async function workingCopyOrder<H extends CopyingConversation>(
         return {
           outcome: "refused",
           kind: "closed",
-          text: englishOf(said("crewmateMoveRefusedClosed")),
+          ...saidLine(saidPart("crewmateMoveRefusedClosed")),
         } satisfies WorkOrderResponse<"inf:working-copy:move-check">;
       return copies.rehearseMoveIn(check);
     }

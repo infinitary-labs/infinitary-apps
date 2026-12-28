@@ -37,8 +37,8 @@ export type SqliteStatement = readonly [sql: string, ...params: SqliteValue[]];
 export type SqliteRow = Record<string, SqliteValue>;
 
 export type SqliteThread = {
-  /** Opens the database at `path`, runs `setup` on it and answers its handle. */
-  open(path: string, setup: string): Promise<number>;
+  /** Opens the database at `path`, made when it is absent unless it `mustExist`, runs `setup` on it and answers its handle. */
+  open(path: string, setup: string, options?: { mustExist?: boolean }): Promise<number>;
   /** Every row one statement answers. */
   all(handle: number, sql: string, params?: readonly SqliteValue[]): Promise<SqliteRow[]>;
   /**
@@ -70,7 +70,7 @@ export type LogFolding = {
 export type FoldedLog = { frames: number; folded: number };
 
 type Ask =
-  | { kind: "open"; path: string; setup: string }
+  | { kind: "open"; path: string; setup: string; mustExist: boolean }
   | { kind: "all"; handle: number; sql: string; params: readonly SqliteValue[] }
   | { kind: "through"; handle: number; sql: string; params: readonly SqliteValue[] }
   | { kind: "write"; handle: number; statements: readonly SqliteStatement[] }
@@ -108,7 +108,7 @@ function prepared(database, sql) {
 function answer(ask) {
   switch (ask.kind) {
     case "open": {
-      const db = new Database(ask.path);
+      const db = new Database(ask.path, { fileMustExist: ask.mustExist });
       db.exec(ask.setup);
       databases.set(++next, { db, statements: new Map() });
       return next;
@@ -202,8 +202,8 @@ class SqliteWorker implements SqliteThread, LogFolding {
     { resolve: (value: unknown) => void; reject: (error: Error) => void }
   >();
 
-  open(path: string, setup: string): Promise<number> {
-    return this.ask({ kind: "open", path, setup }) as Promise<number>;
+  open(path: string, setup: string, { mustExist = false } = {}): Promise<number> {
+    return this.ask({ kind: "open", path, setup, mustExist }) as Promise<number>;
   }
 
   all(handle: number, sql: string, params: readonly SqliteValue[] = []): Promise<SqliteRow[]> {

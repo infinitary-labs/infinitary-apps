@@ -23,7 +23,7 @@ Cuando Google Chrome o Microsoft Edge está instalado en esa computadora, el nav
 Google rechaza el inicio de sesión en un navegador integrado en una app, así que iniciar sesión en Google en el navegador de una tarea necesita Google Chrome en esa computadora; sin él, la línea bajo el campo de dirección lo dice.
 En una computadora que administra tu organización, su administrador puede exigir Chrome o Edge: entonces cada navegador empieza con un perfil nuevo bajo la política de navegador de la organización y, si ninguno se puede usar, el navegador no se abre, y el tripulante y la pestaña Navegador dicen por qué.
 Su ventana sigue minimizada, y las fotos que el tripulante toma de la página nunca la traen a tu pantalla.
-Puede aparecer un instante cuando un sitio abre una segunda página, y en Linux también cuando se abre el navegador.
+Puede aparecer un instante cuando un sitio abre una segunda página; en Linux, Chrome y Edge funcionan sin ventana, así que no aparece nada.
 Nada de lo que pide una página se abre por sí solo en tu propio navegador ni en otra app.
 Un inicio de sesión que intenta llegar a una app de tu computadora, como un autenticador, se rechaza mientras conduce el tripulante.
 Mientras tienes el control, la línea sobre la página te pregunta primero, o dice que la página intentó abrir otra app.
@@ -36,6 +36,7 @@ El navegador de un tripulante puede abrir:
 
 Mientras el tripulante lo maneja, el navegador rechaza una página que pide tu cámara, tu micrófono, tu portapapeles o tus notificaciones.
 A un sitio que pide una llave de acceso se le dice que no hay ninguna, así que ofrece otra forma, como una contraseña o un código.
+En Linux esto también vale mientras tienes el control, así que un sitio en el que inicias sesión con una llave de seguridad necesita allí su otra forma.
 Cuando una página necesita un inicio de sesión, un código o un pago, el tripulante te pregunta ([más abajo](#when-a-page-needs-you)).
 
 El navegador se detiene cuando el tripulante lo cierra, cuando presionas **Detener el navegador**, cuando se cierra su tarea, tras 30 minutos sin uso mientras nadie lo mira, o cuando se cierra Infinitary.
@@ -95,7 +96,11 @@ Mientras tienes el control:
 
 Después de que se lo devuelves, el tripulante vuelve a mirar la página.
 No lee lo que escribiste en los campos de la página: aparecen como llenos, con sus palabras ocultas.
-Solo toma una foto de la página con una razón que da, que queda en la Actividad de la tarea, y nunca de una página que contiene lo que escribiste.
+Solo toma una foto de la página con una razón que da, que queda en la Actividad de la tarea, y nunca de una página que contiene lo que escribiste o que muestra una clave, como una clave de API nueva o códigos de recuperación.
+
+Si la página muestra una clave o un código nuevos, marca **Ocultar esta página al tripulante** en la línea debajo de la dirección antes de presionar **Devolver el control**.
+Así el tripulante no lee nada de esa página hasta que la recarga, aunque abra otra página y vuelva.
+La casilla empieza sin marcar cada vez que tomas el control.
 
 ## Señalar un lugar de la página {#point-at-a-place-on-the-page}
 
@@ -173,6 +178,7 @@ La lista está en **Sitios privados**, en Configuración → **Integraciones**, 
 
 Un sitio de la lista se abre por https o http, desde cualquier página, como en un navegador normal.
 Nunca alcanza un programa que solo escucha dentro de la propia computadora.
+Un enlace a un sitio de la lista en una tarjeta o en su hilo también se abre en tu navegador predeterminado, por https o http ([Enlaces en una tarjeta](/es/cards-and-decisions/#links-in-a-card)).
 
 ## Las compras y las reservas son tuyas {#purchases-and-bookings-are-yours}
 

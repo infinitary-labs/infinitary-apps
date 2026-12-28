@@ -1,6 +1,8 @@
 {
   "batchesControlNotBatched": "{project} 不以批次送出變更，所以沒有做任何事。",
+  "batchesControlStartCut": "專案所在的代管方太久沒有回應，所以沒有開始批次。這些變更仍留在原來的位置等待。",
   "batchesControlStartEmpty": "{project} 現在沒有可以放進批次的等待中變更，所以沒有開始批次。",
+  "batchesControlStartNone": "等待中的變更都不能放進批次，所以沒有開始批次。每個變更的任務裡寫明了原因。",
   "batchesControlStartOpen": "{project} 已經有 {label} 開著，所以沒有開始新的批次。它結束後下一個批次才會開始。",
   "batchesControlStartOpenPaused": "{project} 已經有 {label} 開著，所以沒有開始新的批次。新的批次已暫停，下一個批次會等到你開始或繼續。",
   "batchesControlStopEnded": "那個批次在那個版本已不再開著，所以沒有停止任何東西。批次面板會顯示它現在的樣子。",
@@ -15,6 +17,7 @@
     "plural": "count",
     "other": "批次 #{number} · {count} 項變更"
   },
+  "batchesPanelChangeClashesKey": "與 {key} 衝突",
   "batchesPanelChangeClashesTrial": "在 #{number} 的提前執行上衝突",
   "batchesPanelChangeClashesWith": "與 {branch} 衝突",
   "batchesPanelChangeFits": "可加入",
@@ -22,6 +25,8 @@
   "batchesPanelChangeMoved": "核准後有變更",
   "batchesPanelChangeRebuilding": "正在重建",
   "batchesPanelChangeRebuildingAhead": "正在重建（與 {key} 衝突）",
+  "batchesPanelChangeRefused": "無法加入：{reason}",
+  "batchesPanelChangeTrying": "正在嘗試",
   "batchesPanelChangeUnchecked": "尚未檢查",
   "batchesPanelChangeWaitsBatchCombine": "等待 #{number} 重新合併",
   "batchesPanelChangeWaitsBatchRepair": "等待 #{number} 修復",
@@ -134,6 +139,10 @@
     "plural": "count",
     "other": "{count} 項衝突"
   },
+  "batchesPanelPracticeClashesKey": {
+    "plural": "count",
+    "other": "{count} 項與 {key} 衝突"
+  },
   "batchesPanelPracticeClashesWith": {
     "plural": "count",
     "other": "{count} 項與 {branch} 衝突"
@@ -153,7 +162,15 @@
     "plural": "count",
     "other": "{count} 項重建中"
   },
+  "batchesPanelPracticeRefused": {
+    "plural": "count",
+    "other": "{count} 項無法加入"
+  },
   "batchesPanelPracticeTrialNote": "已依暫緩批次 #{number} 的提前執行預檢。在那裡衝突的變更，要等該執行成為批次的版本後才會被要求重建。",
+  "batchesPanelPracticeTrying": {
+    "plural": "count",
+    "other": "{count} 項正在嘗試"
+  },
   "batchesPanelPracticeUnchecked": {
     "plural": "count",
     "other": "{count} 項尚未檢查"
@@ -178,7 +195,11 @@
   "batchesPanelRerunPassed": "重新執行已通過",
   "batchesPanelResume": "繼續",
   "batchesPanelReviewFix": "檢視修正",
+  "batchesPanelStartFailed": "{time} 的「立即開始」沒有成功。{reason}",
   "batchesPanelStartNow": "立即開始",
+  "batchesPanelStarting": "正在開始",
+  "batchesPanelStartingHeading": "新批次正在開始",
+  "batchesPanelStartingLine": "下一個批次正在開始，要求時間為 {time}。",
   "batchesPanelStateChecking": "從 {time} 起檢查中",
   "batchesPanelStateCombining": "正在最新的主分支上重新合成這些變更",
   "batchesPanelStateMergeFailing": {

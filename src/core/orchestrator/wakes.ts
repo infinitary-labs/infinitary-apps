@@ -43,6 +43,7 @@ import {
   type ReplyFilesCrossing,
   threadReplyLead,
 } from "./captainWakes";
+import { COMMAND_WORDS, type CommandAnsweredFacts } from "./commandWakes";
 import { DELIVERY_WORDS, type DeliveryFacts } from "./deliveryWakes";
 import {
   briefedFilesLine,
@@ -71,6 +72,7 @@ import { REPORT_WORDS, type ReportFacts } from "./reportWakes";
 import { START_WORDS, type StartFacts } from "./startWakes";
 import { type TagSuggestionFacts, tagSuggestionNote } from "./tagSuggestionNote";
 import { TURN_WORDS, type TurnFacts } from "./turnWakes";
+import { type UnaskedStopFacts, unaskedStopWords } from "./unaskedStopNotice";
 
 /**
  * The words that name a guidance mark on the captain's steer while his kept
@@ -233,12 +235,14 @@ export type WakeFacts =
   | IdleFacts
   | OutageFacts
   | JobFacts
+  | CommandAnsweredFacts
   | ReportFacts
   | DeliveryFacts
   | CaptainFacts
   | TurnFacts
   | StartFacts
   | NoticeFacts
+  | UnaskedStopFacts
   | NamedTaskFacts
   | QuietLookFactsKind
   | PriorityNoticeFacts;
@@ -431,6 +435,7 @@ const WAKE_WORDS: KindWords<WakeFacts> = {
   ...IDLE_WORDS,
   ...OUTAGE_WORDS,
   ...JOB_WORDS,
+  ...COMMAND_WORDS,
   ...REPORT_WORDS,
   ...DELIVERY_WORDS,
   ...CAPTAIN_WORDS,
@@ -440,6 +445,7 @@ const WAKE_WORDS: KindWords<WakeFacts> = {
   ...NAMED_TASK_WORDS,
   ...QUIET_LOOK_WORDS,
   ...PRIORITY_NOTICE_WORDS,
+  "unasked-stop": unaskedStopWords,
 };
 
 /** Every wake kind, read off the map the compiler holds complete (`WAKE_WORDS`). */
@@ -902,7 +908,8 @@ export function rowAttachments(rows: readonly InboxRow[]): AttachmentRef[] {
     // crewmate's steer keeps its copies on the `attachments-kept` wrapper above.
     if (facts?.kind === "card-choice" && facts.to === "firstmate")
       return ridingAndMore(facts.choice.carried?.pictures ?? []).riding;
-    if (facts?.kind === "answer-closed") return ridingAndMore(facts.carried?.pictures ?? []).riding;
+    if (facts?.kind === "answer-closed" || facts?.kind === "answer-chosen")
+      return ridingAndMore(facts.carried?.pictures ?? []).riding;
     return [];
   });
 }

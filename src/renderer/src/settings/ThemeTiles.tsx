@@ -7,10 +7,13 @@ import {
   themeOf,
 } from "@shared/colorThemes";
 import * as m from "@shared/i18n/messages.generated";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useState } from "react";
 import { mainMessageRefusal } from "../app/composer";
 import { useShellStore } from "../app/store";
 import { Button } from "../design";
+
+/** How many tiles fill one row of the widest Settings page. */
+const ONE_ROW = 7;
 
 type Tile = { value: string; label: string; tokens: Record<string, string> };
 
@@ -103,9 +106,10 @@ function describeOwnTheme(): void {
  * under the name they gave it. They are native radios of one name, so the
  * arrow keys move the pick and every pick applies at once. Below them,
  * Remove takes away the own theme the window wears, and Describe your own
- * starts the ask to the first mate.
+ * starts the ask to the first mate. `picksOnly`, as on the phone layout,
+ * shows every tile and leaves those buttons out.
  */
-export function ThemeTiles() {
+export function ThemeTiles({ picksOnly = false }: { picksOnly?: boolean } = {}) {
   const theme = useShellStore((s) => s.theme);
   const colorTheme = useShellStore((s) => s.colorTheme);
   const own = useShellStore((s) => s.ownColorThemes);
@@ -127,6 +131,13 @@ export function ThemeTiles() {
       tokens: builtInTheme(id).tokens,
     })),
   ];
+  const [all, setAll] = useState(false);
+  // One row at the page's full width: Dark, Light, the worn theme, then the maker's order.
+  const capped = !all && !picksOnly;
+  const worn = tiles.findIndex((tile) => tile.value === value);
+  const shown = capped
+    ? tiles.filter((_, index) => index < ONE_ROW - (worn >= ONE_ROW ? 1 : 0) || index === worn)
+    : tiles;
   const tile = (tile: Tile) => {
     const checked = tile.value === value;
     return (
@@ -171,7 +182,7 @@ export function ThemeTiles() {
           marginTop: "var(--space-3)",
         }}
       >
-        {tiles.map(tile)}
+        {shown.map(tile)}
         {ownTiles.length > 0 && (
           <span
             data-theme-yours=""
@@ -202,24 +213,36 @@ export function ThemeTiles() {
         )}
         {ownTiles.map(tile)}
       </div>
-      <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
-        {ownChosen && (
-          <span data-theme-own-remove="">
-            <Button
-              variant="secondary"
-              aria-description={m.settingsAppearanceThemeOwnRemoveNamed({ name: ownChosen.name })}
-              onClick={() => removeOwn(ownChosen.id)}
-            >
-              {m.settingsAppearanceThemeOwnRemove()}
+      {!picksOnly && (
+        <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
+          {ownChosen && (
+            <span data-theme-own-remove="">
+              <Button
+                variant="secondary"
+                aria-description={m.settingsAppearanceThemeOwnRemoveNamed({ name: ownChosen.name })}
+                onClick={() => removeOwn(ownChosen.id)}
+              >
+                {m.settingsAppearanceThemeOwnRemove()}
+              </Button>
+            </span>
+          )}
+          <Button
+            variant="secondary"
+            aria-expanded={all}
+            data-theme-all=""
+            onClick={() => setAll(!all)}
+          >
+            {all
+              ? m.settingsAppearanceThemeFewer()
+              : m.settingsAppearanceThemeAll({ count: tiles.length })}
+          </Button>
+          <span data-theme-own-describe="">
+            <Button variant="secondary" onClick={describeOwnTheme}>
+              {m.settingsAppearanceThemeOwnDescribe()}
             </Button>
           </span>
-        )}
-        <span data-theme-own-describe="">
-          <Button variant="secondary" onClick={describeOwnTheme}>
-            {m.settingsAppearanceThemeOwnDescribe()}
-          </Button>
-        </span>
-      </div>
+        </div>
+      )}
     </>
   );
 }

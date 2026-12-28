@@ -2,7 +2,7 @@ import { type Dirent, readdirSync, rmSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { speaksRecordRefresh } from "@shared/contractFeatures";
 import { SESSION_COPY_FROM_MAX, type WorkOrderResponse } from "@shared/work";
-import { isCrewSignIn } from "../antigravity/antigravityHomes";
+import { CREW_HOME_NAME, isCrewSignIn } from "../antigravity/antigravityHomes";
 import { contractChange, listsChange } from "../connection/contractChanges";
 import { moveInside, plainFiles, writeInside } from "../files/noFollow";
 import { dueIn, rewriteOutsideData, textFilesUnder } from "../integrations";
@@ -243,11 +243,30 @@ export class RecordCopy {
   }
 
   /**
+   * Brings this Mac's copy up to that computer's where neither copy is a
+   * longer piece of the other, since words were replaced in each apart: every
+   * text file held here is copied whole first, and one that computer does not
+   * hold stays as it is. The Antigravity program's own store keeps one name
+   * in every conversation, so the one here may be another conversation's.
+   */
+  async copyAgain(): Promise<void> {
+    const names = textFilesUnder(this.dir)
+      .map((file) => relative(this.dir, file).split(sep).join("/"))
+      .filter((name) => ![STAGED_FOLDER, CREW_HOME_NAME].includes(name.split("/")[0] ?? ""));
+    if (names.length > 0) {
+      const { short } = await this.copyWhole(names);
+      // i18n-exempt: kept in this Mac's log until the next contact tries again
+      if (short.length > 0) throw new Error("its record did not come home whole");
+    }
+    await this.copy();
+  }
+
+  /**
    * Replaces the words from outside due under `rule` in this copy: each file
    * that computer replaced (`changed`), and any file of this copy that still
-   * holds some, from a pass a drop cut short, is copied whole; one that
-   * computer no longer holds is replaced here. Answers whether any file was
-   * due here, and whether a drop cut the copy short.
+   * holds some, from a pass a drop cut short, or cannot be read, is copied
+   * whole; one that computer no longer holds is replaced here. Answers
+   * whether any file was due here, and whether a drop cut the copy short.
    */
   async replaceDue(
     changed: readonly string[],
@@ -257,7 +276,7 @@ export class RecordCopy {
     const names = new Set(changed);
     const recordDir = this.dir;
     for (const file of textFilesUnder(recordDir))
-      if (await dueIn(file, rule, legacy, undefined))
+      if (await dueIn(file, rule, legacy, undefined).catch(() => true))
         names.add(relative(recordDir, file).split(sep).join("/"));
     if (names.size === 0) return { any: false, short: false };
     const copied = await this.copyWhole([...names]);

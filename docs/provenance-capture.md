@@ -110,7 +110,7 @@ The seat preset sets one (`firstmateContractStamp` in `src/core/orchestrator/sea
 The crewmate preset sets one too (`crewmateContractStamp` in `src/core/orchestrator/crewSession.ts`: the version `crewmate`, the sha of the prompt exactly as served, the tool surface's sha, `tools`, each tool's own sha, and `build`, the app builds that wrote them when known), so a Claude crewmate's conversation starts over when an upgrade changed what it was started under (`docs/claude-client.md`).
 The backend adds `instructions_sha` when captain-served instructions are on the session (`docs/sequences.md`) and writes the stamp in its own dialect, again whenever any field changes, never when it is the session's newest one already:
 
-- **Pi**: an `fm-contract` custom entry in the session JSONL, `{version, prompt_sha, instructions_sha?, tools_sha}` (`src/core/pi/session.ts`).
+- **Pi**: an `fm-contract` custom entry in the session JSONL, `{version, prompt_sha, instructions_sha?, tools_sha}` (`recordContract`, `src/core/pi/rollingSession.ts`).
   The dispatch extractor carries `version`, `prompt_sha` and `instructions_sha` into its records, not `tools_sha` (`docs/dispatch-extractor.md`).
 - **Claude**: a `contract` line in the record's sidecar, the same fields (below).
 
@@ -123,6 +123,11 @@ Its record is the app's copy of the client's own transcript in the spec's record
 - `{kind: "contract", at, version, prompt_sha, instructions_sha?, tools_sha, tool_shas?, build?}` - written at attach and at each instructions change, only when it differs from the session's newest one (the `fm-contract` entry's job); `tool_shas` when the stamp names each tool's sha, and `build` when it names the app builds, so a conversation that starts over says whether the app was updated (`docs/claude-client.md`).
 - `{kind: "served", at, prompt: {textSha256, uuid} | null, steers: [{textSha256, uuid}]}` - written as each prompt settles, with the uuid the client acknowledged each message by.
   The client's transcript records the prompt as its own entry under that uuid and a steer folded into a running turn as an `attachment` (`queued_command`) whose `source_uuid` is that uuid, so a reader joins the two whenever the copy holds them.
+- `{kind: "cut", at, from, lines}` - written once,
+  as the app makes the cut copy a late first mate turn goes on in,
+  right after the copy's `contract` line (`docs/claude-client.md`,
+  "A late turn's cut copy").
+  `from` is the conversation it was cut from and `lines` how many of the copy's first lines came from there; `readSession` passes over those, so a reader of both conversations counts each turn once.
 
 The seat's `servedState()` reads the copy as it stands: the prompt's entry, the entry it follows and the chain before it (the prefix), and each steer's attachment.
 The prefix's sha256 is that of the chain's JSON, `JSON.stringify(chain)`, and the seat keeps it as the chain grows (`PrefixDigest`, `src/core/claude/prefixDigest.ts`): it hashes only the entries added since the last chain it read, and a chain that does not continue that one is read whole again.

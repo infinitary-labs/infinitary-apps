@@ -1,7 +1,9 @@
 import type { AgentEmote } from "@shared/emotes";
 import { PROGRESS_TOOL_NAMES } from "@shared/events";
+import { turnRefusalWords } from "@shared/plainProblem";
 import { SEAT_COMMAND_TOOL_NAME } from "../axi/seatCommands";
 import type { SessionEvent } from "../session/session";
+import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import type { AskCapture } from "./askCapture";
 import type { DecisionCapture, ServedInput } from "./decisionCapture";
 import { EmoteMarkReader, withoutEmoteMarks, wordsSoFar } from "./emoteMarks";
@@ -32,6 +34,8 @@ export type FirstmateSessionEventsHost = {
   contextRecoveryAttempted(): boolean;
   servedSources(): ReadonlyMap<number, HeldRead>;
   appSteer(input: ServedInput, first?: boolean): void;
+  /** The session read this text; the running turn holds it, or none runs. */
+  steerRead(textSha256: string): void;
   /** Play an emote the first mate's words marked (`./emoteMarks`), as an action of the turn. */
   emote(emote: AgentEmote): void;
 };
@@ -60,8 +64,27 @@ export class FirstmateSessionEvents {
   private writingFrom = 0;
   /** The words so far last sent to the windows, so an unchanged read is not sent again. */
   private written = "";
+  private requestStartedAt: number | undefined;
 
   constructor(private readonly host: FirstmateSessionEventsHost) {}
+
+  /**
+   * The turn about to be served opens with why the last one stopped, when
+   * the seat's own time limit cut it: the row is queued here, not at the
+   * cut, so it rides that turn instead of draining as a turn of its own.
+   */
+  announceLimitCut(): void {
+    const limit = this.limitCut;
+    if (!limit) return;
+    this.limitCut = undefined;
+    // Always a new row: a second cut soon after the first is a fact of its own.
+    this.host.options.inbox.enqueue(
+      FIRSTMATE_RECIPIENT,
+      { facts: { kind: "turn-resumed", stopped: "time-limit", limit } },
+      undefined,
+      "agent",
+    );
+  }
 
   onSessionEvent(event: SessionEvent): void {
     if (event.type === "context_compacted") {
@@ -69,7 +92,9 @@ export class FirstmateSessionEvents {
       return;
     }
     if (event.type === "input_read") {
-      this.host.context.delivery.read(event.textSha256);
+      if (this.host.context.delivery.read(event.textSha256))
+        this.host.seat.summaryPoint.wholeContextRead();
+      this.host.steerRead(event.textSha256);
       const index = this.host.turn.pendingReads.findIndex(
         (input) => input.sha === event.textSha256,
       );
@@ -89,7 +114,12 @@ export class FirstmateSessionEvents {
       }
       return;
     }
+    if (event.type === "late_cut") {
+      this.host.seat.lateCutSettled(event);
+      return;
+    }
     if (event.type === "request_started") {
+      this.requestStartedAt = this.host.options.now?.() ?? Date.now();
       this.marks.restart();
       this.writingFrom = 0;
       this.written = "";
@@ -103,6 +133,7 @@ export class FirstmateSessionEvents {
     if (
       event.type === "background_work_changed" ||
       event.type === "request_started" ||
+      // The boundaries of the client's own turns are the agent's (`FirstmateOwnTurns`).
       event.type === "continuation_started" ||
       event.type === "continuation_ended" ||
       event.type === "model_served" ||
@@ -172,6 +203,12 @@ export class FirstmateSessionEvents {
       this.host.options.broadcastEvent(labeled);
       this.host.turn.error = labeled.error;
       this.host.turn.failureKind ??= turnFailureReason(event.error, true);
+      // A policy that withholds bypass holds every model of the client alike,
+      // so its card's own words are the way out, never another model.
+      const words = event.bypassWithheld ? undefined : turnRefusalWords(event.error, event);
+      this.host.turn.refusal = words
+        ? this.host.seat.refusals.met(words, event.refused !== undefined)
+        : undefined;
       this.host.seat.noteRunaway(event.error);
       if (event.cutOff) this.host.turn.cutOff = event.cutOff;
       if (event.cutOff && this.host.seat.pausesOnCutOff()) {
@@ -200,6 +237,9 @@ export class FirstmateSessionEvents {
           ...(wokenBy !== undefined ? { wokenBy } : {}),
           ...(event.usage ? {} : { observed: true as const }),
           ...(session ? { sessionId: session.sessionId } : {}),
+          ...(this.requestStartedAt !== undefined
+            ? { requestStartedAt: this.requestStartedAt }
+            : {}),
         });
       }
     }
@@ -225,12 +265,13 @@ export class FirstmateSessionEvents {
   /**
    * The backend folded the conversation into a summary (INF-1712): what the
    * model read of the saved facts may be gone, so the next input is
-   * complete and tells it to re-read the open messages and cards. Inside a
+   * complete, its quiet rows as lines (INF-16820). Inside a
    * running turn that input is steered in at once, so the turn does not go
    * on from the summary alone; an unread steer leaves it for the next input.
    */
   private afterFold(turn: "goes-on" | "unknown" | undefined): void {
     this.host.context.noteFold();
+    this.host.seat.summaryPoint.folded();
     const session = this.host.seat.session;
     if (!this.host.running() || !session) return;
     // A fold after the turn's last request, with its input read, is the

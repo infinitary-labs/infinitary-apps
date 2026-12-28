@@ -8,9 +8,10 @@ import { HERE } from "@shared/deviceNames";
 import { computerForgeName } from "@shared/deviceSetup";
 import type { FmEvent } from "@shared/events";
 import { forgeOf, withoutSignIn } from "@shared/forge";
-import * as m from "@shared/i18n/messages.generated";
-import { said, saidLine } from "@shared/i18n/said";
+import { said, saidLine, saidPart } from "@shared/i18n/said";
+import { SaidError } from "@shared/i18n/saidError";
 import type { AwayCopy } from "@shared/placement";
+import { moveOutOfReachSaid } from "@shared/recordBar";
 import {
   CHECKED_FILES_MAX_PER_ORDER,
   SOURCE_REF_FROM,
@@ -19,7 +20,13 @@ import {
   type WorkOrderResponse,
   workOrders,
 } from "@shared/work";
-import type { BundledRef, CheckedOut, ReadableRef, Unpushed } from "@shared/workCopies";
+import type {
+  BundledRef,
+  CheckedOut,
+  OwnEarlierAt,
+  ReadableRef,
+  Unpushed,
+} from "@shared/workCopies";
 import { commitSchema } from "@shared/workIdentity";
 import {
   type CheckedFile,
@@ -39,6 +46,7 @@ import { bundleRef, commitOf, takeBundle } from "../workspace/bundles";
 import { ForgeAuthRequiredError } from "../workspace/forgeAuth";
 import { git } from "../workspace/git";
 import { arrivingBranchTaken, type LandingCheck } from "../workspace/landingRehearsal";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import {
   defaultTaskBranch,
   markTaskBranch,
@@ -154,6 +162,10 @@ const WORKING_COPY_ADOPT_BRANCH = contractChange("working-copy-adopt-branch");
 /** A review handoff reads the commits and paths since the reviewer's last read there (`review-since-read.md`). */
 const REVIEW_SINCE_READ = contractChange("review-since-read");
 const MERGE_FILE_STATS = contractChange("merge-file-stats");
+/** Approved versions a rebase replayed under a change, left out of its line count (`replayed-line-count.md`). */
+const REPLAYED_LINE_COUNT = contractChange("replayed-line-count");
+/** A batch version's own earlier versions of a change, counted as its own (`own-earlier-line-count.md`). */
+const OWN_EARLIER_LINE_COUNT = contractChange("own-earlier-line-count");
 /** A keep there saves always, a retire there discards, and files are checked there (`working-copy-shape.md`). */
 const WORKING_COPY_SHAPE = contractChange("working-copy-shape");
 /** A computer takes a task of a project the home keeps on itself, from a seed (`local-project-seed.md`). */
@@ -398,6 +410,10 @@ export class PlacedCopies {
     return listsChange(this.options.devices.version(deviceId)?.changes, FOLLOWS_PROJECT_ADDRESS);
   }
 
+  findsReplays(deviceId: string): boolean {
+    return listsChange(this.options.devices.version(deviceId)?.changes, REPLAYED_LINE_COUNT);
+  }
+
   /** Reads on the selected computer; never falls back to a stale branch at home. */
   async revision(
     deviceId: string,
@@ -409,8 +425,16 @@ export class PlacedCopies {
     /** The version a reviewer conversation last read; a computer without the change is not asked. */
     since?: string,
     fileStats?: true | { base: string },
-    /** Approved versions among this computer's last `commitsUnder`; one that answered none is never sent them. */
-    countFrom?: readonly string[],
+    /**
+     * Approved versions among this computer's last `commitsUnder`, and others
+     * of the project where it `findsReplays`; one that answered no
+     * `commitsUnder` is never sent any. Only one that `findsReplays` hears
+     * which of them merged; an older one counts from no version that lacks
+     * the default branch as the change took it.
+     */
+    countFrom?: readonly ApprovedVersion[],
+    /** Sent only to a computer that lists `own-earlier-line-count.md`. */
+    ownEarlier?: readonly OwnEarlierAt[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">> {
     const repoId = this.options.tasks.get(taskId)?.repoId;
     const working =
@@ -429,13 +453,23 @@ export class PlacedCopies {
         MERGE_FILE_STATS,
       );
     needWorkingBranch(this.options, deviceId, working, this.options.deviceName(deviceId));
+    const landed = this.findsReplays(deviceId)
+      ? (countFrom ?? []).flatMap(({ head, landed: merge }) =>
+          merge ? [{ version: head, merge }] : [],
+        )
+      : [];
     return this.ask(deviceId, "inf:working-copy:revision", [
       {
         task: taskId,
         ...(headSha ? { headSha } : {}),
         ...(builtOn ? { builtOn } : {}),
         ...(batchBases?.length ? { batchBases: [...batchBases] } : {}),
-        ...(countFrom?.length ? { countFrom: [...countFrom] } : {}),
+        ...(countFrom?.length ? { countFrom: countFrom.map(({ head }) => head) } : {}),
+        ...(landed.length ? { landed } : {}),
+        ...(ownEarlier?.length &&
+        listsChange(this.options.devices.version(deviceId)?.changes, OWN_EARLIER_LINE_COUNT)
+          ? { ownEarlier: [...ownEarlier] }
+          : {}),
         ...(freshReading ? { freshReading } : {}),
         ...(working ? { workingBranch: working } : {}),
         ...(fileStats ? { fileStats: true as const } : {}),
@@ -477,7 +511,11 @@ export class PlacedCopies {
     return status.present ? (status.checkedOut ?? null) : null;
   }
 
-  /** Transfer starting work over the paired connection, not through the project's host. */
+  /**
+   * Transfer starting work over the paired connection, not through the
+   * project's host. `ref` is a ref here, or the commit its caller found the
+   * work at: a retire here can delete a branch while that computer is asked.
+   */
   async sourceRef(
     deviceId: string,
     taskId: string,
@@ -487,7 +525,8 @@ export class PlacedCopies {
   ): Promise<string> {
     const repoDir = await this.options.homeRepo(repoId);
     if (!repoDir) throw new Error("The source work has no repository here.");
-    const named = ref.startsWith("refs/") ? ref : `refs/heads/${ref}`;
+    const named =
+      ref.startsWith("refs/") || commitSchema.safeParse(ref).success ? ref : `refs/heads/${ref}`;
     const there = this.options.deviceName(deviceId);
     const whose = this.options.tasks.resolve(sourceId)?.key || sourceId;
     const missing = () =>
@@ -527,7 +566,7 @@ export class PlacedCopies {
         const parents = await git(repoDir, ["rev-parse", `${made.sha}^@`]);
         made = await bundleRef(repoDir, from, parents.split("\n").filter(Boolean), file);
       }
-      // A retire here can delete a branch between the read above and the bundle.
+      // A ref given by name can go between the read above and the bundle.
       if (!made.sha) throw missing();
       if (!made.bundle)
         throw new Error(
@@ -1146,7 +1185,7 @@ export class PlacedCopies {
   removeAwayCopy(deviceId: string, taskId: string, folder?: string): Promise<void> {
     return this.serial(taskId, async () => {
       if (!this.options.devices.inReach(deviceId))
-        throw new Error(`${this.options.deviceName(deviceId)} is out of reach.`);
+        throw new SaidError(moveOutOfReachSaid(this.options.deviceName(deviceId)));
       await this.dropAwayCopy(deviceId, taskId, folder);
     });
   }
@@ -1211,8 +1250,8 @@ export class PlacedCopies {
           )
         : undefined);
     if (prepared?.pushOrigin && !this.options.devices.takesCurrentWork(deviceId))
-      throw new PreparationFailed(
-        `${this.options.deviceName(deviceId)} must be updated before it can push contributions through your fork.`,
+      throw new SaidError(
+        saidPart("crewmateMoveForkNeedsUpdate", { computer: this.options.deviceName(deviceId) }),
       );
     return { prepared, origin };
   }

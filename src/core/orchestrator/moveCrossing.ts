@@ -141,6 +141,22 @@ export const MOVE_CROSSING = {
     home: { madeAgain: "installed again where it lands before its first turn there" },
     away: { madeAgain: "installed again where it lands before its first turn there" },
   },
+  createdBranches: {
+    store: "Branches the task created through the computer's git endpoint",
+    where: { computerFolders: ["git-endpoint"] },
+    computer: {
+      crosses:
+        "carried in the pack's manifest, so the task may still push to and delete them where it lands",
+    },
+    home: {
+      crosses:
+        "carried in the pack's manifest, so the task may still push to and delete them where it lands",
+    },
+    away: {
+      staysBehind:
+        "nothing on a computer out of reach can be read; where it lands, a push to one of them is refused until the task opens its change from it",
+    },
+  },
   taskFolders: {
     store: "Task folders: evidence, card bodies, source cards, conversations, handed files",
     where: {
@@ -169,6 +185,22 @@ export const MOVE_CROSSING = {
     away: {
       staysBehind: "they stay in the task's folder kept there",
       told: "the files in your temporary folder there",
+    },
+  },
+  share: {
+    store: "A panel or runbook drafted to share",
+    where: { taskFolder: ["share"] },
+    computer: {
+      madeAgain:
+        "only the first mate's computer drafts one, so a task leaving another computer holds none there",
+    },
+    home: {
+      staysBehind:
+        "its files, its card and what its click sends stay with the first mate's computer (docs/listing-share.md)",
+      told: "the files of a share you drafted, which stay on the first mate's computer, where its card's click still publishes them, though following or drafting one needs this task there",
+    },
+    away: {
+      madeAgain: "only the first mate's computer drafts one, so a computer out of reach holds none",
     },
   },
   conversation: {
@@ -229,18 +261,18 @@ export const MOVE_CROSSING = {
   },
   stay: {
     store: "The task's stay",
-    where: { record: ["stay", "stayOn"] },
+    where: { record: ["stay", "stayOn", "stayState", "stayTaker"] },
     computer: {
       madeAgain:
-        "the move's commit begins the task's next stay where it lands; an order, event or report of the stay that ended is refused or dropped",
+        "the move takes the stay at its pause and its commit begins the task's next open stay where it lands, or gives the same one back open when the work did not cross; an order, event or report of the stay that ended is refused or dropped",
     },
     home: {
       madeAgain:
-        "the move's commit begins the task's next stay where it lands; an order, event or report of the stay that ended is refused or dropped",
+        "the move takes the stay at its pause and its commit begins the task's next open stay where it lands, or gives the same one back open when the work did not cross; an order, event or report of the stay that ended is refused or dropped",
     },
     away: {
       madeAgain:
-        "the move's commit begins the task's next stay where it lands; an order, event or report of the stay that ended is refused or dropped",
+        "the move takes the stay at its pause and its commit begins the task's next open stay where it lands, or gives the same one back open when the work did not cross; an order, event or report of the stay that ended is refused or dropped",
     },
   },
   modelAccount: {
@@ -405,20 +437,20 @@ export const MOVE_CROSSING = {
   moveRecord: {
     store: "The move's own record",
     where: {
-      record: ["computer_move", "move_cancel", "deviceId", "placement"],
+      record: ["computer_move", "move_cancel", "moveEnding", "deviceId", "placement"],
       taskFolder: ["move"],
     },
     computer: {
       madeAgain:
-        "the commit names the destination once, and the move's record goes when the old copy is retired",
+        "the commit names the destination once, the step that ends the move writes its one ending, and the move's record goes when the old copy is retired",
     },
     home: {
       madeAgain:
-        "the commit names the destination once, and the move's record goes when the old copy is retired",
+        "the commit names the destination once, the step that ends the move writes its one ending, and the move's record goes when the old copy is retired",
     },
     away: {
       madeAgain:
-        "the commit names the destination once, and the move's record goes once the new conversation opens",
+        "the commit names the destination once, the step that ends the move writes its one ending, and the move's record goes once the new conversation opens",
     },
   },
   homeCopy: {
@@ -473,19 +505,35 @@ export const MOVE_CROSSING = {
     },
   },
   computerChoice: {
-    store: "The captain's keep in line, and the hours a direction gives the computer",
+    store: "The captain's keep in line, and what the app keeps for the computer's work hours",
     where: { record: ["line_kept", "hours_watch"] },
     computer: {
       staysBehind:
-        "each names the computer it was given for, so it no longer applies where the task lands; a move asked for the hours keeps its watch",
+        "each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold",
     },
     home: {
       staysBehind:
-        "each names the computer it was given for, so it no longer applies where the task lands; a move asked for the hours keeps its watch",
+        "each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold",
     },
     away: {
       staysBehind:
-        "each names the computer it was given for, so it no longer applies where the task lands; a move asked for the hours keeps its watch",
+        "each names the computer it was given for, so it no longer applies where the task lands; a move the app asked keeps its hours watch but not Start now's hold",
+    },
+  },
+  waitMoves: {
+    store: "What the app's moves for a wait in line remember",
+    where: { record: ["wait_move"] },
+    computer: {
+      crosses:
+        "when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer",
+    },
+    home: {
+      crosses:
+        "when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer",
+    },
+    away: {
+      crosses:
+        "when the app last asked, the room that run declares and when it landed are read where the task lands; a stay the captain chose names one computer",
     },
   },
 } as const satisfies Record<string, CrossingRow>;

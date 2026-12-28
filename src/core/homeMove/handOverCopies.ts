@@ -1,10 +1,12 @@
-import { copyFileSync, cpSync, existsSync, readFileSync, statSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync } from "node:fs";
 import { rm } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { kindAt, walk } from "../files/noFollow";
 import { git } from "../workspace/git";
+import { gitPath } from "../workspace/linkFiles";
 import { OPERATION_UNDER_WAY } from "../workspace/operationUnderWay";
 import { packWork, unpackWork } from "../workspace/workMove";
+import { worktreeAdmin } from "../workspace/worktreeLink";
 import type { HandOverJournal } from "./handOverJournal";
 import { carryNamed } from "./handOverObjects";
 
@@ -20,19 +22,6 @@ import { carryNamed } from "./handOverObjects";
 
 /** How a copy was handed over: re-linked in place, packed and unpacked anew, or left on the service's clone. */
 export type CopyHandOver = "linked" | "unpacked" | "clone";
-
-/** The worktree's own folder in the repository it belongs to, from its `.git` file; null for anything else. */
-export function worktreeAdmin(copy: string): string | null {
-  const file = join(copy, ".git");
-  try {
-    if (!statSync(file).isFile()) return null;
-    const line = /^gitdir: (.+)$/m.exec(readFileSync(file, "utf8"))?.[1]?.trim();
-    if (!line) return null;
-    return isAbsolute(line) ? line : resolve(copy, line);
-  } catch {
-    return null;
-  }
-}
 
 type Reading = { head: string; branch: string; indexTree: string; workTree: string };
 
@@ -191,7 +180,7 @@ async function relink(
   before: Reading,
   journal: HandOverJournal,
 ): Promise<void> {
-  const admin = worktreeAdmin(copy);
+  const admin = await worktreeAdmin(copy);
   if (!admin || !existsSync(admin)) throw new Error("it is not a worktree of a clone here");
   if (OPERATION_UNDER_WAY.some((name) => existsSync(join(admin, name))))
     throw new Error("it is in the middle of a merge, rebase or similar");
@@ -212,9 +201,9 @@ async function relink(
     recursive: true,
     filter: (from) => !["gitdir", "commondir", "locked"].includes(basename(from)) || from === admin,
   });
-  journal.write(join(own, "gitdir"), `${join(copy, ".git")}\n`);
+  journal.write(join(own, "gitdir"), `${gitPath(join(copy, ".git"))}\n`);
   journal.write(join(own, "commondir"), "../..\n");
-  journal.write(join(copy, ".git"), `gitdir: ${own}\n`);
+  journal.write(join(copy, ".git"), `gitdir: ${gitPath(own)}\n`);
   const after = await readCopy(copy);
   if (!same(before, after)) throw new Error("it did not read the same after the re-link");
 }

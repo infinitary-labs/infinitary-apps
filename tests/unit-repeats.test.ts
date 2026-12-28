@@ -1,13 +1,13 @@
-import { cpSync, existsSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { cpSync, existsSync, mkdirSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, posix, resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { PROBE_FILES } from "../scripts/affected-probes.ts";
 import {
   cgroupMemoryLimitBytes,
   HEAVY_RUN_NEEDS,
   oneRunMostMib,
-  unitRepeatsNeeds,
   VITEST_RUN_MAX_PROCESSORS,
+  vitestRunNeeds,
 } from "../scripts/heavy-run-place.ts";
 import { MAC_UNIT_FILES } from "../scripts/mac-unit-tests.ts";
 import { unitFiles } from "../scripts/unit-files.ts";
@@ -15,6 +15,7 @@ import { directUnitReach } from "../scripts/unit-reach.ts";
 import {
   LINUX_SKIPS,
   laterParts,
+  linuxCannotProve,
   localRunNeeds,
   needsPart,
   owedRounds,
@@ -204,10 +205,10 @@ describe("the local rounds' place in the load line", () => {
 
   it("asks for the widest round: the direct readers' or the edited files'", () => {
     const readers = { repeat: files(3, "edited"), once: files(40, "readers"), onMac: [] };
-    expect(localRunNeeds(readers)).toEqual(unitRepeatsNeeds(40));
+    expect(localRunNeeds(readers)).toEqual(vitestRunNeeds(40));
     const edited = { repeat: files(12, "edited"), once: files(5, "readers"), onMac: [] };
-    expect(localRunNeeds(edited)).toEqual(unitRepeatsNeeds(12));
-    expect(localRunNeeds(readers, 1)).toEqual(unitRepeatsNeeds(40, 1));
+    expect(localRunNeeds(edited)).toEqual(vitestRunNeeds(12));
+    expect(localRunNeeds(readers, 1)).toEqual(vitestRunNeeds(40, 1));
   });
 
   // INF-17598: a run of INF-17716's on the Mac mini on Dec 24 held two files that start the whole core among its 7
@@ -231,30 +232,26 @@ describe("the local rounds' place in the load line", () => {
     }
   });
 
-  // Peaks on the Mac mini beside the widest round's files and workers: whole runs as the line's end line named them
-  // (INF-15404's own runs, INF-11910's five proof runs and INF-15350's run of 323 direct readers), and one round of one
-  // file that a sampler read the same way. The same 30 files measured 9,802 and 14,300 MiB on two runs, so the band
-  // is as wide as runs of one selection spread.
+  // Peaks on the Mac mini since each start runs the test config once, beside the widest round's files and workers, none
+  // of which starts a whole core: whole runs as the line's end line named them on Dec 24, and INF-17803's rounds of files
+  // drawn at random, two of 32, one of 128 and one of 320 quick ones, that a sampler read the same way.
   const measured = [
-    { files: 1, workers: 1, peakMib: 4323 },
-    { files: 1, workers: 1, peakMib: 5010 },
-    { files: 1, workers: 1, peakMib: 5079 },
-    { files: 1, workers: 1, peakMib: 7274 },
-    { files: 7, workers: 2, peakMib: 7723 },
-    { files: 8, workers: 2, peakMib: 8975 },
-    { files: 8, workers: 2, peakMib: 9513 },
-    { files: 19, workers: 2, peakMib: 10012 },
-    { files: 30, workers: 2, peakMib: 9802 },
-    { files: 30, workers: 2, peakMib: 14300 },
-    { files: 64, workers: 2, peakMib: 12593 },
-    { files: 323, workers: 2, peakMib: 12898 },
-    { files: 323, workers: 2, peakMib: 15462 },
+    { files: 3, workers: 2, peakMib: 4750 },
+    { files: 9, workers: 1, peakMib: 4009 },
+    { files: 12, workers: 2, peakMib: 5905 },
+    { files: 26, workers: 1, peakMib: 4220 },
+    { files: 31, workers: 1, peakMib: 4627 },
+    { files: 32, workers: 2, peakMib: 5612 },
+    { files: 32, workers: 2, peakMib: 5869 },
+    { files: 33, workers: 1, peakMib: 6150 },
+    { files: 128, workers: 2, peakMib: 6895 },
+    { files: 320, workers: 2, peakMib: 6141 },
   ];
 
   it.each(measured)(
     "declares close to the $peakMib MiB a run whose widest round held $files files on $workers workers measured",
     ({ files, workers, peakMib }) => {
-      const { needs } = unitRepeatsNeeds(files, workers);
+      const { needs } = vitestRunNeeds(files, workers);
       expect(needs.processors).toBe(workers);
       expect(needs.memoryMib).toBeGreaterThanOrEqual(peakMib * 0.7);
       expect(needs.memoryMib).toBeLessThanOrEqual(peakMib * 1.5);
@@ -267,18 +264,18 @@ describe("the local rounds' place in the load line", () => {
     for (const workers of [1, 2, 8]) {
       let last = 0;
       for (let count = 1; count <= 2000; count++) {
-        const { needs } = unitRepeatsNeeds(count, workers);
+        const { needs } = vitestRunNeeds(count, workers);
         expect(needs.memoryMib).toBeGreaterThanOrEqual(last);
         expect(needs.processors).toBeLessThanOrEqual(most.processors);
         expect(needs.memoryMib).toBeLessThanOrEqual(most.memoryMib);
         last = needs.memoryMib;
       }
     }
-    expect(unitRepeatsNeeds(2000).needs).toEqual(most);
+    expect(vitestRunNeeds(2000, undefined, undefined, 2).needs).toEqual(most);
   });
 
   // INF-16199: the line refuses at once a run that declares more memory than its computer can ever give one run, so
-  // the widest round's 15 GiB could never start on a 16 GiB computer.
+  // the widest round's 8 GiB could never start on an 8 GiB computer.
   describe("on a computer whose line gives one run less than the widest round asks", () => {
     const GIB = 1024 ** 3;
     const MIB = 1024 ** 2;
@@ -304,8 +301,8 @@ describe("the local rounds' place in the load line", () => {
     const lineMostBytes = (totalBytes: number, ceilingBytes?: number) =>
       Math.min(emptyCapacity(8, totalBytes).memoryBytes, ceilingBytes ?? Number.POSITIVE_INFINITY);
 
-    it("asks no more than a 16 GiB Mac or Linux computer's line gives one run, as much of it as fits", () => {
-      const total = 16 * GIB;
+    it("asks no more than an 8 GiB Mac or Linux computer's line gives one run, as much of it as fits", () => {
+      const total = 8 * GIB;
       // An app that peaked at 3 GiB raises the crew's reserve past a fifth of memory.
       const ceiling = crewCeiling(total, 3 * GIB).ceilingBytes;
       for (const [read, most] of [
@@ -347,9 +344,9 @@ describe("the local rounds' place in the load line", () => {
             for (const workers of [1, 2]) {
               for (let count = 1; count <= 2000; count++) {
                 const fewer = Math.max(0, cores - 1);
-                const less = unitRepeatsNeeds(count, workers, undefined, fewer).needs.memoryMib;
-                const whole = unitRepeatsNeeds(count, workers, undefined, cores).needs.memoryMib;
-                const { needs } = unitRepeatsNeeds(count, workers, mostMib, cores);
+                const less = vitestRunNeeds(count, workers, undefined, fewer).needs.memoryMib;
+                const whole = vitestRunNeeds(count, workers, undefined, cores).needs.memoryMib;
+                const { needs } = vitestRunNeeds(count, workers, mostMib, cores);
                 const asks = needs.memoryMib;
                 if (
                   whole < less ||
@@ -812,6 +809,44 @@ describe("the pull request's direct-reader round", () => {
       expect(lines).toContain(`- \`${portable}\` (no list says why)`);
     });
 
+    // INF-19794: edited_rounds runs main's script on a version whose new Windows-only test only that version lists.
+    it("reads the Windows-only list of the version it runs, and gives its other files all three rounds", () => {
+      const checkout = realpathSync(scratchDir("infinitary-windows-list-"));
+      // Named after this run's scratch folder, so no Windows-only list in the repository can ever name it.
+      // Joined, since a template that opens with a folder makes this file a reader of every file in it (scripts/unit-reach.ts).
+      const added = posix.join("src", basename(checkout), "added.windows.integration.test.ts");
+      mkdirSync(join(checkout, ".github", "windows-tests"), { recursive: true });
+      writeFileSync(
+        join(checkout, ".github", "windows-tests", "added.yml"),
+        `name: Added\ntest: ${added}\n`,
+      );
+      mkdirSync(join(checkout, "tests"));
+      for (const file of ["tsconfig.node.json", "tsconfig.web.json"])
+        cpSync(resolve(import.meta.dirname, "..", file), join(checkout, file));
+      for (const file of [added, portable]) {
+        mkdirSync(dirname(join(checkout, file)), { recursive: true });
+        writeFileSync(join(checkout, file), "");
+      }
+      expect(linuxCannotProve(added)).toBeUndefined();
+      expect(selectLinuxReach([added, portable], checkout).windows).toEqual([added]);
+      const run = vi.fn((_: string[], file: string) => {
+        const testResults = [
+          { name: join(checkout, added), assertionResults: [{ status: "skipped" }] },
+          { name: join(checkout, portable), assertionResults: [{ status: "passed" }] },
+        ];
+        writeFileSync(file, JSON.stringify({ testResults }));
+        return 0;
+      });
+      const lines: string[] = [];
+      expect(runEditedRounds([added, portable], run, (said) => lines.push(...said), checkout)).toBe(
+        0,
+      );
+      expect(run).toHaveBeenCalledTimes(3);
+      expect(lines).toContain(`- \`${added}\` (${linuxCannotProve(added, checkout)})`);
+      expect(linuxCannotProve(added, checkout)).toMatch(/Windows job/);
+      expect(lines).toContain(`All ${REPEATS} rounds of the edited test files passed.`);
+    });
+
     it("passes a listed file whose every case skips, and says these rounds do not prove it", () => {
       const [listed = ""] = Object.keys(LINUX_SKIPS);
       const lines: string[] = [];
@@ -819,6 +854,57 @@ describe("the pull request's direct-reader round", () => {
       expect(runEditedRounds([listed, portable], run, (said) => lines.push(...said), root)).toBe(0);
       expect(lines).toContain(`- \`${listed}\` (${LINUX_SKIPS[listed]})`);
       expect(lines.filter((line) => line.includes(portable))).toEqual([]);
+    });
+  });
+
+  // INF-19681, the captain: "slow tests get fixed early", his pick "Build it at 85%": an edited test passes only with
+  // room under its time limit, and the check "reads the slowest passing run".
+  describe("an edited test near its time limit", () => {
+    const quietMerge = "src/core/orchestrator/quietMerge.bounded.test.ts";
+    const limitMs = 5_000;
+    // Each round's reading of one test, as our patched runner keeps it in Vitest's report.
+    const outcome = (used: readonly number[], shared: object = {}) => {
+      let ran = 0;
+      const lines: string[] = [];
+      const status = runEditedRounds(
+        [quietMerge],
+        (_, file) => {
+          const result = {
+            status: "passed",
+            fullName: "a quiet merge",
+            meta: { infinitaryLimitUse: { usedMs: used[ran++], limitMs } },
+            ...shared,
+          };
+          const testResults = [{ name: join(root, quietMerge), assertionResults: [result] }];
+          writeFileSync(file, JSON.stringify({ testResults }));
+          return 0;
+        },
+        (said) => lines.push(...said),
+        root,
+      );
+      return { status, lines };
+    };
+
+    // The load time that file's slowest test counted in three rounds on GitHub, before its repair.
+    it("fails after three passing rounds, naming the test, its slowest run and what to do", () => {
+      const { status, lines } = outcome([4_124, 4_421, 4_240]);
+      expect(status).toBe(1);
+      expect(lines.slice(-3)).toEqual([
+        "The slowest passing run of these tests used more than 85% of its time limit:",
+        `- \`${quietMerge}\`, a quiet merge: 4.4 s of 5.0 s (88.4%)`,
+        "Split the test or make it do less work. A test docs/test-cohorts.md covers takes the limit that page’s rule gives.",
+      ]);
+    });
+
+    it("passes at exactly 85%, and fails past it", () => {
+      expect(outcome([4_124, 4_240, 4_250]).status).toBe(0);
+      expect(outcome([4_124, 4_240, 4_251]).status).toBe(1);
+    });
+
+    // resourcePressure.test.ts's rule for every short sequence of readings, on GitHub: it blocks its worker, whose
+    // clock then stands still.
+    it("reads the clock the limit reads, not the report's wall time", () => {
+      expect(outcome([0, 4, 0], { duration: 9_689 }).status).toBe(0);
     });
   });
 
@@ -854,13 +940,6 @@ describe("the pull request's direct-reader round", () => {
       expect(reachParts(files.toReversed(), timings)).toEqual(reachParts(files, timings));
     });
 
-    it("keeps a selection too light for two parts of REACH_PART_FLOOR whole", () => {
-      const { run } = selectLinuxReach(["src/shared/ambient.ts"]);
-      expect(run.length).toBeGreaterThan(0);
-      expect(seconds(run)).toBeLessThan(2 * REACH_PART_FLOOR);
-      expect(reachParts(run, timings)).toEqual([run]);
-    });
-
     // INF-8949's velocity review, the captain's pick "Split a branch check's
     // reached tests across the four part machines it already starts, with a
     // floor per part, instead of up to 900 seconds in part 1 alone": parts 2
@@ -880,6 +959,13 @@ describe("the pull request's direct-reader round", () => {
         }
         return picked;
       };
+
+      it("keeps a selection too light for two parts of REACH_PART_FLOOR whole", () => {
+        const selection = upTo(REACH_PART_FLOOR, REACH_PART_FLOOR / 2);
+        expect(seconds(selection)).toBeGreaterThanOrEqual(REACH_PART_FLOOR);
+        expect(seconds(selection)).toBeLessThan(2 * REACH_PART_FLOOR);
+        expect(reachParts(selection, timings)).toEqual([selection]);
+      });
 
       it("spreads 800 measured seconds over the four parts the floor fills, each file in exactly one", () => {
         const selection = upTo(800, 60);

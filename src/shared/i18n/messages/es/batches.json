@@ -1,6 +1,8 @@
 {
   "batchesControlNotBatched": "{project} no envía sus cambios en lotes, así que no se hizo nada.",
+  "batchesControlStartCut": "El servicio donde vive el proyecto tardó demasiado en responder, así que no se inició ningún lote. Los cambios conservan su lugar en la fila.",
   "batchesControlStartEmpty": "{project} no tiene ningún cambio en espera que pueda entrar ahora en un lote, así que no se inició ningún lote.",
+  "batchesControlStartNone": "Ninguno de los cambios en espera pudo entrar en un lote, así que no se inició ningún lote. La tarea de cada cambio dice por qué.",
   "batchesControlStartOpen": "{project} ya tiene {label} abierto, así que no se inició ningún lote nuevo. El siguiente empieza cuando termine.",
   "batchesControlStartOpenPaused": "{project} ya tiene {label} abierto, así que no se inició ningún lote nuevo. Los lotes nuevos están en pausa, así que el siguiente espera a que lo empieces o los reanudes.",
   "batchesControlStopEnded": "Ese lote ya no está abierto en esa versión, así que no se detuvo nada. El panel Lotes lo muestra como está ahora.",
@@ -17,6 +19,7 @@
     "many": "Lote #{number} · {count} cambios",
     "other": "Lote #{number} · {count} cambios"
   },
+  "batchesPanelChangeClashesKey": "Choca con {key}",
   "batchesPanelChangeClashesTrial": "Choca en la ejecución anticipada de #{number}",
   "batchesPanelChangeClashesWith": "Choca con {branch}",
   "batchesPanelChangeFits": "Encaja",
@@ -24,6 +27,8 @@
   "batchesPanelChangeMoved": "Cambió desde la aprobación",
   "batchesPanelChangeRebuilding": "Reconstruyendo",
   "batchesPanelChangeRebuildingAhead": "Reconstruyendo, conflicto con {key}",
+  "batchesPanelChangeRefused": "No puede entrar: {reason}",
+  "batchesPanelChangeTrying": "Probándose ahora",
   "batchesPanelChangeUnchecked": "Sin comprobar aún",
   "batchesPanelChangeWaitsBatchCombine": "Espera a que #{number} se combine de nuevo",
   "batchesPanelChangeWaitsBatchRepair": "Espera la reparación de #{number}",
@@ -144,6 +149,12 @@
     "many": "{count} chocan",
     "other": "{count} chocan"
   },
+  "batchesPanelPracticeClashesKey": {
+    "plural": "count",
+    "one": "{count} choca con {key}",
+    "many": "{count} chocan con {key}",
+    "other": "{count} chocan con {key}"
+  },
   "batchesPanelPracticeClashesWith": {
     "plural": "count",
     "one": "{count} choca con {branch}",
@@ -171,7 +182,19 @@
     "many": "{count} reconstruyendo",
     "other": "{count} reconstruyendo"
   },
+  "batchesPanelPracticeRefused": {
+    "plural": "count",
+    "one": "{count} no puede entrar",
+    "many": "{count} no pueden entrar",
+    "other": "{count} no pueden entrar"
+  },
   "batchesPanelPracticeTrialNote": "Comprobado en la ejecución anticipada del lote detenido #{number}. Un cambio que choca ahí debe reconstruirse solo cuando esa ejecución pase a ser la versión del lote.",
+  "batchesPanelPracticeTrying": {
+    "plural": "count",
+    "one": "{count} probándose ahora",
+    "many": "{count} probándose ahora",
+    "other": "{count} probándose ahora"
+  },
   "batchesPanelPracticeUnchecked": {
     "plural": "count",
     "one": "{count} sin comprobar aún",
@@ -206,7 +229,11 @@
   "batchesPanelRerunPassed": "repetición superada",
   "batchesPanelResume": "Reanudar",
   "batchesPanelReviewFix": "Revisar la corrección",
+  "batchesPanelStartFailed": "«Empezar ahora» no funcionó a las {time}. {reason}",
   "batchesPanelStartNow": "Empezar ahora",
+  "batchesPanelStarting": "iniciando",
+  "batchesPanelStartingHeading": "Se está iniciando un lote nuevo",
+  "batchesPanelStartingLine": "El siguiente lote se está iniciando, pedido a las {time}.",
   "batchesPanelStateChecking": "Comprobando desde las {time}",
   "batchesPanelStateCombining": "Combinando los cambios de nuevo sobre la rama principal más reciente",
   "batchesPanelStateMergeFailing": {

@@ -30,10 +30,10 @@
     "plural": "count",
     "other": "{count}枚のカード"
   },
-  "uiCardListLabel": "対応を待つカード",
+  "uiCardListLabel": "開いているカード",
   "uiCardListShow": "リスト",
   "uiCardListStack": "スタック",
-  "uiCardListTitle": "あなた待ち",
+  "uiCardListTitle": "開いているカード",
   "uiCardListWorking": "乗組員が作業中",
   "uiCardMaximize": "カードを最大化",
   "uiCardNextQuestion": "次の質問",
@@ -115,6 +115,10 @@
   "uiTaskFactsBrowser": "ブラウザ",
   "uiTaskFactsBudget": "予算：{spent}",
   "uiTaskFactsChecks": "チェック",
+  "uiTaskFactsChecksAfter": "{checks}（{duration}後）",
+  "uiTaskFactsChecksFor": "{checks}（{duration}経過）",
+  "uiTaskFactsChecksIn": "{checks}（{duration}）",
+  "uiTaskFactsChecksStarted": "開始 {started}",
   "uiTaskFactsDifficulty": "難易度",
   "uiTaskFactsFoldedDone": {
     "plural": "count",
@@ -158,7 +162,15 @@
   "uiTaskPriorityLow": "低",
   "uiTaskPriorityNormal": "通常",
   "uiTaskPriorityUrgent": "緊急",
+  "uiTaskResourceGraphics": "グラフィックチップ {percent}%",
+  "uiTaskResourceMemoryGb": "メモリ {size} GB",
+  "uiTaskResourceMemoryMb": "メモリ {size} MB",
   "uiTaskResourceRun": "実行",
+  "uiTaskResourceRunAhead": "前に {ahead} 件",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "other": "{processors} プロセッサ・{memory} GB を申告"
+  },
   "uiTaskResourceRunDisk": "ディスクの空き待ち · 空き {space} GB",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -166,18 +178,43 @@
   },
   "uiTaskResourceRunHigh": "優先度高",
   "uiTaskResourceRunLow": "優先度低",
+  "uiTaskResourceRunPressure": "メモリ逼迫",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "other": "{computer} でプログラム終了 · 残りのプロセス {processes} 個"
   },
+  "uiTaskResourceRunProgramEndedHere": {
+    "plural": "processes",
+    "other": "このコンピューターでプログラム終了 · 残りのプロセス {processes} 個"
+  },
+  "uiTaskResourceRunReadingsUnavailable": "読み取りなし",
+  "uiTaskResourceRunRebuild": "優先実行: 承認済みの変更の作り直し",
+  "uiTaskResourceRunRunning": "{computer} で実行中",
+  "uiTaskResourceRunRunningHere": "このコンピューターで実行中",
   "uiTaskResourceRunUnavailable": "{computer} の実行状況を取得できません",
+  "uiTaskResourceRunUnavailableHere": "このコンピューターの実行状況を取得できません",
   "uiTaskResourceRunUrgent": "緊急",
   "uiTaskResourceRunWaited": {
     "plural": "minutes",
     "other": "{minutes} 分待機中"
   },
   "uiTaskResourceRunWaitedUnderMinute": "待機 1 分未満",
+  "uiTaskResourceRunWaiting": "{computer} で順番待ち",
+  "uiTaskResourceRunWaitingHere": "このコンピューターで順番待ち",
   "uiTaskResourceUse": "使用",
+  "uiTaskResourceUseEmpty": "このタスクで実行中のプロセスはありません",
+  "uiTaskResourceUseGigabytes": "メモリ {memory} GB",
+  "uiTaskResourceUseMegabytes": "メモリ {memory} MB",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "other": "プロセス {processes} 個"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "other": "{used} プロセッサ"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "プロセッサの使用状況を取得できません",
+  "uiTaskResourceUseUnavailable": "使用状況を取得できません",
   "uiVoiceAbandon": "破棄",
   "uiVoiceAccept": "確定",
   "uiVoiceHint": "入力するか、右 ⌥ を押す/長押しして話す",

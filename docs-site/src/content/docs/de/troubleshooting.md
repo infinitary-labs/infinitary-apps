@@ -40,7 +40,7 @@ Um früher weiterzumachen:
 - Bitte deinen ersten Offizier, die Arbeit auf ein anderes Modell zu verlegen, oder [wechsle das Modell der Aufgabe](/de/tasks-and-crewmates/#switch-a-tasks-model) selbst.
 
 Einstellungen → **Intelligenz** zeigt, wie viel vom Kontingent jedes Tarifs übrig ist und wann es zurückgesetzt wird.
-Bei Claude und Codex lässt **Mit Guthaben weitermachen** ein Konto mit Guthaben weitermachen, das du bei deinem Anbieter eingerichtet hast.
+Bei Claude, Codex und OpenCode Go lässt **Mit Guthaben weitermachen** ein Konto mit Guthaben weitermachen, das du bei deinem Anbieter eingerichtet hast.
 
 ## Dein erster Offizier antwortet nicht {#your-first-mate-is-not-answering}
 
@@ -50,6 +50,10 @@ Drück **Erneut fragen**, um sie noch einmal zu senden, oder **Lassen**.
 Wenn der Anbieter selbst nicht antwortet, steht auf einer Karte, dass er „deinem ersten Offizier gerade nicht antwortet“.
 Drück **Claude erneut versuchen**, oder dieselbe Schaltfläche mit dem Namen deines Anbieters, oder **Einstellungen öffnen**, um ein anderes Abo zu wählen.
 Wenn ein Anbieter ein kurzes Problem hat, sagt die Aktivität das, und die App versucht es von selbst erneut.
+
+Wenn dein Anbieter das Modell deines ersten Offiziers dreimal auf dieselbe Weise ablehnt, versucht er es nicht weiter, und die Karte sagt das.
+Drück **Zu … wechseln** mit dem Namen eines anderen Modells desselben Kontos, oder **Einstellungen öffnen**, um selbst eines zu wählen.
+Deine Nachrichten bleiben gespeichert und werden nach dem Wechsel beantwortet, und das Modell ändert sich nur, wenn du drückst.
 
 ## Ein Crewmitglied wartet {#a-crewmate-is-waiting}
 
@@ -62,6 +66,7 @@ Andere Worte bei einer Aufgabe sagen, was sie aufhält:
 - „Neuer Versuch beim Anbieter“: Der Anbieter ist fehlgeschlagen, und die App versucht es von selbst erneut.
 - „Hängt beim Anbieter fest“: Der Anbieter hat dieselbe Anfrage dreimal abgelehnt, und dein erster Offizier wählt, was zu tun ist.
 - „Von einer anderen Aufgabe blockiert“: Sie startet, sobald diese Aufgabe fertig ist.
+- „Wartet, solange eine andere Aufgabe arbeitet“: Dieser Mac hat wenig Arbeitsspeicher und startet immer nur eine Aufgabe, daher startet diese von selbst, sobald die Aufgabe, die dort arbeitet, pausiert oder fertig ist.
 - „Wartet auf“ und etwas außerhalb der App, etwa das Release eines anderen Projekts: Ein Teil eines genehmigten Plans startet, sobald das eintrifft.
 
 ## Die Überprüfungen eines Pull Requests sind fehlgeschlagen {#the-checks-failed-on-a-pull-request}
@@ -133,12 +138,21 @@ Auf einem Mac tippst du `/Applications/Infinitary.app/Contents/MacOS/Infinitary`
 Dein Computer bestätigt, dass du es bist, und der Befehl antwortet: „Infinitary ist zurückgesetzt. Beim nächsten Mal öffnet es sich mit dem Willkommensbildschirm.“
 Solange Infinitary auf dem Computer geöffnet ist oder wenn du nicht bestätigst, sagt der Befehl, dass nichts zurückgesetzt wurde.
 
-## macOS fragt nach Daten anderer Apps {#macos-asks-about-other-apps-data}
+## macOS fragt nach Dateien oder Ordnern {#macos-asks-about-files-or-folders}
 
-macOS fragt vielleicht: „Infinitary möchte auf Daten anderer Apps zugreifen.“
-Das passiert, wenn die Suche eines Crewmitglieds Dateien erreicht, die eine andere App verwaltet.
-Die Arbeit von Infinitary braucht sie selten, deshalb ist **Nicht erlauben** meist in Ordnung.
-Das Protokoll der Aufgabe sagt „Wartet auf macOS“, bis du antwortest, und die Suche geht dann weiter.
+macOS fragt vielleicht auf dem Bildschirm eines Mac, ob Infinitary Daten anderer Apps oder einen Ordner wie „Dokumente“ öffnen darf.
+Das passiert, wenn ein Programm eines Crewmitglieds Dateien erreicht, die macOS schützt.
+Die Arbeit von Infinitary braucht Daten anderer Apps selten, deshalb ist **Nicht erlauben** bei dieser Frage meist in Ordnung.
+
+Das Programm wartet, bis jemand an diesem Mac antwortet.
+Wenn niemand diesen Mac benutzt, beendet Infinitary das Programm nach zwei Minuten oder etwas mehr und sagt dem Crewmitglied, warum, damit es einen anderen Weg gehen kann.
+Das Crewmitglied fragt dich nur dann auf einer Karte, wenn seine Arbeit diesen Ordner braucht.
+Seine Aufgabe sagt „Wartet auf macOS“ und nennt den Mac, das Programm und was es lesen will.
+Im Tab **Info** der Aufgabe beendet **Befehl stoppen** dieses Programm und erlaubt nichts.
+Auf einem anderen Mac öffnet **Bildschirmfreigabe öffnen** den Bildschirm dieses Mac, damit du antworten kannst, sofern er die Bildschirmfreigabe erlaubt.
+Einstellungen → **Geräte** nennt jeden Mac, dessen Frage noch auf eine Antwort wartet.
+
+Infinitary sieht diese Fragen nur in einem Administratoraccount.
 
 ## Claude Code fehlt {#claude-code-is-missing}
 

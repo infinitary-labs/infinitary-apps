@@ -60,8 +60,20 @@ export function isMergeConflict(error: string | undefined): boolean {
   );
 }
 
+/**
+ * The app command a turn waited on when its time limit cut it, read from the
+ * line `turnTimeoutErrorMessage` (src/core/session/bounds.ts) words. Such a
+ * cut is the app's slowness, never the model running out of time.
+ */
+export function commandWaitedOn(error: string): string | undefined {
+  return /\bTurn timed out after \S+(?: minutes)? waiting on the app command (.+)$/.exec(
+    error,
+  )?.[1];
+}
+
 /** True when the provider error is the grok thinking-runaway class. */
 export function isRunawayProviderError(error: string): boolean {
+  if (commandWaitedOn(error) !== undefined) return false;
   return (
     /max_time_limit/i.test(error) ||
     /internal error during token generation/i.test(error) ||
@@ -88,7 +100,7 @@ type Rule = {
    * language, kept as a fact so a saved line is worded where it is shown
    * (docs/i18n.md, "Saved facts").
    */
-  line: string | SaidPart;
+  line: string | SaidPart | ((error: string) => SaidPart);
   /** The rule reads a cut-off class out of words; a typed failure never uses it. */
   readsClass?: true;
 };
@@ -114,6 +126,11 @@ export type TypedFailure = {
    * words the provider used.
    */
   contextOverflow?: true;
+  /**
+   * The system had no room to start the crewmate's client for now
+   * (`ClientStartShortage`): no model read its words, and the app tries again.
+   */
+  startShortage?: true;
 };
 
 const PROVIDER_REFUSED_LINE = "the provider refused the crewmate's request";
@@ -365,6 +382,11 @@ const RULES: readonly Rule[] = [
     line: SIGN_IN_LINE,
     readsClass: true,
   },
+  {
+    test: (error) => commandWaitedOn(error) !== undefined,
+    line: (error) =>
+      saidPart("feedFirstmateWaitedOnCommand", { command: commandWaitedOn(error) ?? "" }),
+  },
   { test: isRunawayProviderError, line: "the model ran out of time on its answer - try again" },
   {
     // Checked before the rate limit: a 429 that says the allowance is spent
@@ -494,7 +516,8 @@ export function plainProblemSaid(
   const raw = error?.trim() ?? "";
   if (!raw) return PLAIN_PROBLEM_FALLBACK;
   const rules = typed ? WORD_RULES : RULES;
-  return rules.find((rule) => rule.test(raw))?.line ?? PLAIN_PROBLEM_FALLBACK;
+  const line = rules.find((rule) => rule.test(raw))?.line ?? PLAIN_PROBLEM_FALLBACK;
+  return typeof line === "function" ? line(raw) : line;
 }
 
 /**
@@ -564,6 +587,7 @@ export function crewProblemSaid(
   // Many providers word the limit in ways no rule below names (Pi's
   // `isContextOverflow` reads dozens), and a 400 beside them would read as a refusal.
   if (typed?.contextOverflow) return CREW_CONVERSATION_FULL_LINE;
+  if (typed?.startShortage) return saidPart("feedProblemClientStartShortage");
   if (typed?.refused && !typed.cutOff && !typed.bypassWithheld) return PROVIDER_REFUSED_LINE;
   const line = plainProblemSaid(error, typed);
   if (line === CONVERSATION_FULL_LINE) return CREW_CONVERSATION_FULL_LINE;
@@ -624,17 +648,26 @@ export function failureProblem(
   text: string,
   crewmate: boolean,
 ): string {
+  const line = failureProblemSaid(data, text, crewmate);
+  return typeof line === "string" ? line : englishOf(line);
+}
+
+/** `failureProblem` as a fact a reader words in its own language; a line no rule names stays as written. */
+export function failureProblemSaid(
+  data: Record<string, unknown> | null | undefined,
+  text: string,
+  crewmate: boolean,
+): string | SaidPart {
   const error = typeof data?.error === "string" ? data.error : text;
   const typed = typedFailureOf(data ?? {});
   const retry = failureRetryOf(data?.retry);
   if (retry) {
     const problem = withoutTryAgain(crewProblem(error, typed));
-    return englishOf(
-      saidPart(retry.stuck ? "feedProblemRetryStopped" : "feedProblemRetriedOnItsOwn", { problem }),
-    );
+    return saidPart(retry.stuck ? "feedProblemRetryStopped" : "feedProblemRetriedOnItsOwn", {
+      problem,
+    });
   }
-  const line = unretriedProblemSaid(error, typed, crewmate);
-  return typeof line === "string" ? line : englishOf(line);
+  return unretriedProblemSaid(error, typed, crewmate);
 }
 
 /**
@@ -682,7 +715,7 @@ export function modelRefusalWords(refused: { category?: string }): string {
 }
 
 /**
- * The words a crewmate's failed turn counts toward its lane being stuck
+ * The words a failed turn counts toward its lane being stuck
  * (docs/inbox.md, "Stuck at its provider"), or none for a failure that keeps
  * the honest retry: a policy that leaves the client in neither permission
  * bypass nor auto mode, which stops every turn alike until someone changes
@@ -713,7 +746,11 @@ export function typedFailureOf(
 ): TypedFailure | undefined {
   if (data?.failureSignals !== "typed") return undefined;
   const typed = typedClassOf(data);
-  return data.contextOverflow === true ? { ...typed, contextOverflow: true } : typed;
+  return {
+    ...typed,
+    ...(data.contextOverflow === true ? { contextOverflow: true as const } : {}),
+    ...(data.startShortage === true ? { startShortage: true as const } : {}),
+  };
 }
 
 function typedClassOf(data: Record<string, unknown>): TypedFailure {

@@ -192,7 +192,12 @@ The voice level is 24 px tall and shows one speaker: the captain's bars, which t
 "Connecting…" or "Muted · right ⌥ opens the microphone" stands in its place in `--text-xs --fg-3`; the second names the dictation key and leaves it out where there is none.
 Mute keeps its name, and `aria-pressed` with `--bg-3` and a `--line-2` ring says it is on.
 
-**The words**: what was heard and what the first mate says stand in the last turn's newest round as they come, in its bubble and reply line.
+**The words**: each exchange of a call is one round of the last turn, one bubble and one line, from the first sound to the answer and after the call; nothing swaps when it is recorded.
+The bubble opens with the voice mark alone, its bars following the microphone, and fills as the words arrive.
+Words are `--fg-3` while they may still change or no request took them, and the round's own ink once a request did; words added after a request join the same bubble in `--fg-3`.
+While words arrive a line keeps its newest in sight and fades over 24 px at its start; once settled it shows its start with the usual ellipsis, one cross-fade over `--dur-med`.
+The line shows the first mate's answer, else Working while a request is open, else the voice's words in step with its sound, which stop at the last word heard when the captain cuts in.
+A button pressed by voice has its card row under the bubble that asked for it, 2 px below, in the same round.
 The voice mark, Lucide's `audio-lines` at 11 px in `--fg-3`, stands before words the captain spoke, there and in the conversation, and reads "Said on a call".
 
 **The chip**: while Settings or a maximized card covers the pill, the top bar holds the call in a 26 px pill (`--line-2`, `--glow-accent`): a 7 px dot, the time, four bars that follow whoever speaks, Mute and End at 22 px.
@@ -207,4 +212,29 @@ It is never drawn beside the row.
 
 **Keys**: every control is a Tab stop with the focus ring and is in command search; Esc never ends a call.
 When a control goes away while it holds focus, focus goes to the field, or in the top bar to the control beside the chip.
-**Reduced motion**: the bars rest and the working dot stands at the line's middle; only the time changes.
+**Reduced motion**: the bars rest, the voice mark's among them, a settling line is a cut and the working dot stands at the line's middle; only the time changes.
+
+## A card's camera and microphone
+
+The captain approved this look and its words with INF-17658's plan.
+A card's own code asks for them, so the row is the app's and never the card's: it stands between the card's title and its body, outside the frame the body draws in (`CaptureControls.tsx`, `captureControls.css`).
+
+**The ask**: one row on `--bg-2` with a `--line-2` edge and `--radius-m`: a camera and a microphone mark (Lucide's `video` and `mic`, 14 px, `--fg-2`), whichever the card asked for, "This card asks to use your camera and microphone", a ghost Not now and a primary Allow.
+The marks never blink and nothing counts down.
+In a card too short to show the row, the card scrolls to it as it asks.
+Allow takes no press in the row's first half second, so a press meant for the card allows nothing.
+
+**While it runs**: the edge turns `--accent`, and a 7 px `--accent` dot, "Camera and microphone on", the level bars of a call at the microphone's own loudness, the time in mono and a secondary Stop stand in the row.
+A select for the camera and one for the microphone, 26 px, are drawn only when there is more than one to pick from.
+The row shows no picture of the captain: the card draws that itself.
+
+**During a call or dictation**: the words say who has the microphone, "Camera on.
+Microphone off: your call has it", and afterwards a secondary Turn on microphone waits for a press.
+
+**When the computer keeps a device off**: the words say where to turn it on, with Close; the row wraps rather than cutting them.
+
+**The chip**: while less than half the row shows, as in the smallest window at a large Size, the top bar holds the dot, the marks, the time, the bars and Stop in the call's own 26 px pill.
+A call's chip and this one stand side by side.
+
+**Keys**: Allow, Not now and Stop are Tab stops with their keys in the tooltip and in command search; Esc never allows or stops.
+**Reduced motion**: the bars rest, and the words, the dot and the time carry the state.

@@ -1,7 +1,7 @@
 import type { AttachmentRef } from "@shared/attachments";
 import { type CutOff, isAuthFailureMessage } from "@shared/authFailure";
 import type { TurnFailureReason } from "@shared/diagnostics";
-import { isRunawayProviderError } from "@shared/plainProblem";
+import { commandWaitedOn, isRunawayProviderError } from "@shared/plainProblem";
 import type { CaptainInputPlace } from "../devices/captainPlaces";
 import type { TurnOrigin } from "./askCapture";
 import type { ReplyFacts } from "./replyLine";
@@ -54,6 +54,8 @@ export type FirstmateTurn = {
   /** The tools the running turn called, for the digest. */
   tools: string[];
   cutOff?: CutOff;
+  /** The provider refused the request, in the words the stuck count compares (`turnRefusalWords`), and how many in a row that makes. `ofConversation`: the model's typed refusal, which says nothing of its account. */
+  refusal?: { words: string; inARow: number; ofConversation: boolean };
   /** That cut-off paused the seat: the ladder's card speaks for it. */
   pausing: boolean;
   /** The captain's live words the running turn carries on no inbox row. */
@@ -75,9 +77,38 @@ export function beginTurn(turn: FirstmateTurn): void {
     toldChoices: [],
     tools: [],
     cutOff: undefined,
+    refusal: undefined,
     pausing: false,
   } satisfies Partial<FirstmateTurn>);
   turn.read.clear();
+}
+
+/** What a command that outlives its turn keeps of it: the turn, and the captain's messages it held. */
+export type LateTurn = { turn: FirstmateTurn; messages: readonly string[] };
+
+/** The turn as it stands, for a command that outlives it: nothing written here reaches a later turn. */
+export function keptTurn(turn: FirstmateTurn, messages: readonly string[]): LateTurn {
+  return {
+    messages,
+    turn: {
+      ...turn,
+      read: new Set(turn.read),
+      sourcesRead: [...turn.sourcesRead],
+      toldChoices: [...turn.toldChoices],
+      pendingReads: [],
+      tools: [],
+      replyFacts: {},
+    },
+  };
+}
+
+/** The captain's messages accepted as steers that the session has not marked read, each once. */
+export function unreadSteerAsks(
+  steers: readonly { askId?: string }[],
+  read: ReadonlySet<string>,
+): string[] {
+  const unread = steers.flatMap(({ askId }) => (askId && !read.has(askId) ? [askId] : []));
+  return [...new Set(unread)];
 }
 
 /** One conclusion for every owner settling a running turn. */
@@ -89,6 +120,8 @@ export type TurnEnd =
         reason: TurnFailureReason;
         error: string | undefined;
         cutOff: CutOff | undefined;
+        /** Absent when something else explains the failure, such as a cut-off or a full conversation. */
+        refusal: FirstmateTurn["refusal"];
         pausing: boolean;
         recoverContext: boolean;
       };
@@ -106,6 +139,7 @@ export function endedTurn(
       reason: turn.failureKind ?? turnFailureReason(turn.error, turn.failed),
       error: turn.error,
       cutOff: turn.cutOff,
+      refusal: threw || turn.cutOff || turn.contextOverflow ? undefined : turn.refusal,
       pausing: turn.cutOff !== undefined && turn.pausing,
       recoverContext: turn.contextOverflow && !recoveryAttempted && !threw,
     },
@@ -125,7 +159,8 @@ export function turnFailureReason(
   // code out of the position the auth classifier reads.
   const message = error ?? "";
   if (isAuthFailureMessage(message) || message.includes("No signed-in model")) return "sign_in";
-  if (isRunawayProviderError(message)) return "time_limit";
+  if (isRunawayProviderError(message) || commandWaitedOn(message) !== undefined)
+    return "time_limit";
   return providerFailed ? "provider" : "error";
 }
 

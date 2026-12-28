@@ -247,10 +247,11 @@ public enum PhoneSwipeDecision {
         return nil
     }
 
-    /// A plan card's Critique (#426): its press starts a critique and sends the card off the stage until the critique is
-    /// in, as the Mac does, so its tap flies the card off like any other while no throw presses it.
-    public static func isCritique(_ action: PhoneJSON) -> Bool {
-        action["critique"].flag
+    /// A plan card's Critique (#426) or a Review finding card's Advise: its press starts a second read and sends the card
+    /// off the stage until that read is in, as the Mac does (`asksSecondRead`, src/shared/reviewAdvice.ts), so its tap
+    /// flies the card off like any other while no throw presses it.
+    public static func asksSecondRead(_ action: PhoneJSON) -> Bool {
+        action["critique"].flag || action["advise"].flag
     }
 
     /// Which way a tapped footer button flies a card off the deck in Swipe to decide mode.
@@ -312,8 +313,8 @@ public enum PhoneSwipeDecision {
         let hiddenOnBack: Set<String> = state.showsBack
             ? Set([PhoneSecretAsk.of(card)?.pass, PhoneSecretBring.of(card)?.pass].compactMap { $0 })
             : []
-        // A throw only decides: Critique takes a tap, so neither side nor the menu ever offers it.
-        let ordered = footerOrder(of: card).filter { !hiddenOnBack.contains($0["id"].text ?? "") && !isCritique($0) }
+        // A throw only decides: Critique and Advise take a tap, so neither side nor the menu ever offers it.
+        let ordered = footerOrder(of: card).filter { !hiddenOnBack.contains($0["id"].text ?? "") && !asksSecondRead($0) }
 
         switch side {
         case .towardMain:

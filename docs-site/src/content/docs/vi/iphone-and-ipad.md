@@ -14,7 +14,6 @@ Thuyền phó của bạn, các tác vụ của nó và công việc của chún
 ## Tải ứng dụng {#getting-it}
 
 Tải Infinitary cho iPhone và iPad trên [App Store](https://apps.apple.com/app/infinitary/id6838484382).
-Để dùng thử sớm các phiên bản mới, [gửi email tới help@getinfinitary.com để tham gia TestFlight](mailto:help@getinfinitary.com?subject=Infinitary%20TestFlight%20request).
 
 ## Tham gia máy tính của bạn {#join-your-computer}
 
@@ -72,6 +71,17 @@ Các nút của bảng cũng hoạt động ở đó, chẳng hạn **Bắt đ�
 Từ điện thoại, bảng không thể thay đổi giao diện riêng của máy tính, chẳng hạn chủ đề của nó.
 Khi **Lọc** đang giúp điện thoại tập trung vào một dự án, bảng bạn đặt chỉ hiện trong các dự án khác sẽ rời **Bảng**, và **Tất cả dự án** đưa nó về đúng chỗ cũ; xem [Chỉ hiện một bảng trong vài dự án](/vi/panels/#show-a-panel-only-in-some-projects).
 
+## Đọc thẻ với nhiều chỗ hơn {#read-a-card-with-more-room}
+
+Trên iPhone cầm dọc hoặc xoay ngang, khi **Trang chủ** hiện một thẻ, nút chuyển thẻ nằm ở góc dưới bên trái, cạnh ô tin nhắn ngắn hơn ghi **Hỏi thuyền phó**; trên iPad cũng vậy khi cửa sổ Infinitary hẹp.
+Chạm vào ô để gõ: ô chiếm cả hàng, và nút ảnh cùng các tin nhắn gần nhất quay lại.
+Cuộn xuống trong một thẻ dài, thanh trên cùng, nút chuyển thẻ, ô tin nhắn và các nút ở chân thẻ tránh sang một bên, để thẻ lấp đầy màn hình trong khi chữ bạn đang đọc vẫn ở nguyên chỗ.
+Gần cuối thẻ, các nút và ô tin nhắn trượt vào lại theo lần cuộn của bạn.
+Cuộn lên một chút, chạm vào hàng tiêu đề của thẻ, di chuyển tiêu điểm bàn phím hoặc tới cuối thẻ, và chúng quay lại.
+Khi chúng tránh đi, hàng tiêu đề của thẻ cho biết bạn đang ở thẻ nào.
+Khi bật VoiceOver hoặc Điều khiển bằng công tắc, hoặc trong cuộc gọi, chúng ở yên chỗ.
+**Bảng** cũng tránh thanh trên cùng như vậy khi bạn cuộn; **Tác vụ** và **Hoạt động** giữ nguyên thanh.
+
 ## Vuốt để quyết định {#swipe-to-decide}
 
 Bật **Vuốt để quyết định** trong Cài đặt → **Giao diện** để biến **Trang chủ** thành bộ thẻ bạn trả lời bằng cách vuốt.
@@ -105,7 +115,7 @@ Chúng nằm dưới thẻ mà chúng đến từ đó, thẻ mới nhất trư�
 ## Thời gian của một tác vụ đã đi đâu {#where-a-tasks-time-went}
 
 Trong thẻ của một tác vụ, **Dòng thời gian** đứng sau **Thông tin** và cho thấy thời gian của tác vụ đã đi đâu, từ lúc được tạo đến lúc đóng, hoặc đến bây giờ.
-Mỗi làn (Đang làm, Các kiểm tra, Rà soát, Đang chờ bạn, Đang xếp hàng, Gộp và Không có ghi nhận) hiện các khoảng của nó trên cùng một đồng hồ kèm tổng; chạm vào một làn để liệt kê các khoảng của nó.
+Mỗi làn (Đang làm, Các kiểm tra, Rà soát, Đang chờ bạn, Đang chờ công việc khác, Đang chờ Bắt đầu, Đang xếp hàng, Gộp và Không có ghi nhận) hiện các khoảng của nó trên cùng một đồng hồ kèm tổng; chạm vào một làn để liệt kê các khoảng của nó. Các khoảng chờ trước khi bắt đầu cho biết vì sao tác vụ chưa bắt đầu: nó cần công việc khác xong trước, chưa ai yêu cầu bắt đầu nó, hoặc nó đang xếp hàng đợi đến lượt.
 
 ## Chủ đề riêng của điện thoại {#your-phones-own-theme}
 

@@ -5,10 +5,12 @@ import {
   KEPT_FILES_MS,
   type KeptFilesComputers,
   type KeptFilesLength,
+  type KeptFilesSaved,
 } from "@shared/keptFiles";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "../design";
 import { focusWithRing } from "../design/focus";
+import { InfoMark } from "./InfoMark";
 import { SettingRow } from "./settingRows";
 import { useSettingSave } from "./useSettingSave";
 
@@ -39,7 +41,7 @@ type Asking = { kind: "shorter"; length: KeptFilesLength; count: number } | { ki
  * with the choice that keeps them focused so Enter never deletes.
  */
 export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?: number }) {
-  const save = useSettingSave(() => window.infinitary.retention.keptFiles());
+  const save = useSettingSave<KeptFilesSaved>(() => window.infinitary.retention.keptFiles());
   const view = save.value;
   // Each computer's share, read beside the view; a home without
   // `kept-files-there` refuses it, and the row then shows this computer's alone.
@@ -136,18 +138,14 @@ export function KeptFilesRow({ remote, purges = 0 }: { remote: boolean; purges?:
   return (
     <SettingRow
       id="kept-working-files"
-      error={save.error ?? opening}
+      error={save.error ?? view?.refused ?? opening}
       title={m.settingsGeneralKeptFiles()}
-      description={
-        <>
-          {m.settingsGeneralKeptFilesDescription()}
-          {held.map((line) => (
-            <span key={line} data-kept-files-held="" style={{ display: "block" }}>
-              {line}
-            </span>
-          ))}
-        </>
-      }
+      titleTag={<InfoMark words={m.settingsGeneralKeptFilesDescription()} />}
+      description={held.map((line) => (
+        <span key={line} data-kept-files-held="" style={{ display: "block" }}>
+          {line}
+        </span>
+      ))}
       detail={
         asking ? (
           <div

@@ -105,6 +105,9 @@ export const BATCH_OPEN_WORDS = {
     cause === "version"
       ? `Note: this restarts the passed early run at ${head} with the same files, because it confirms a new commit instead of ${version ?? "the earlier version"}. Keeping the earlier commit keeps that passed run.`
       : `Note: this restarts the passed early run at ${head} with the same files, because the request title or squash message changed. Keeping the earlier title and squash message keeps that passed run.`,
+  /** A confirm of a held batch's fix that starts no early run, with why (`Batches.revise`). */
+  // i18n-exempt: served to the crewmate in open_change's answer, never shown to a person
+  noRun: (why: string) => `Note: the held batch starts no early run with this version: ${why}.`,
   /** A branch renamed from the task's own, which would open a pull request that merges alone (INF-7081). */
   // i18n-exempt: served to the crewmate in open_change's and show_merge_card's answers, never shown to a person
   renamed: (own: string, renamed: string) =>
@@ -118,6 +121,15 @@ export const BATCH_OPEN_WORDS = {
   workBranchUnread: (base: string, why: string) =>
     `Nothing was published: this project merges approved changes together, as one batch pull request, and only a stacked change onto a branch other than the one work goes into opens a pull request of its own. The branch work goes into could not be read to compare with base ${base}: ${why}. Call ${appTool("open_change")} again once it can be read.`,
 } as const;
+
+/**
+ * What `open_change`'s answer to a story confirmed on `branch` adds about the held batch's early
+ * run, for a merge card that confirms the story itself and says so in its own words.
+ */
+export function batchConfirmNotes(answer: string, branch: string): string | undefined {
+  const confirmed = `${BATCH_OPEN_WORDS.confirmed(branch)}\n\n`;
+  return answer.startsWith(confirmed) ? answer.slice(confirmed.length) : undefined;
+}
 
 /**
  * What a task that merges locally is told when its working copy has another
@@ -500,9 +512,9 @@ export class ChangePublication {
       // i18n-exempt: a tool refusal served to the crewmate
       throw new Error("The checkout names a different pull request now. No merge card was shown.");
     if (!change) {
-      if (fork) throw new Error("The story's pull request is not open.");
-      // The story's pull request merged outside the app (INF-3799): its
-      // merge card shows the story it merged with, and closes the task.
+      // The story's pull request merged outside the app (INF-3799), a
+      // reviewed fork's too (INF-18750): its merge card shows the story it
+      // merged with, and closes the task.
       const merged = await mergedStory(this.options.tasks, taskId, forge, branch);
       if (merged && "refused" in merged) throw new Error(merged.refused);
       if (merged) {
@@ -520,6 +532,7 @@ export class ChangePublication {
         );
         return { ...completion, revision: merged.revision };
       }
+      if (fork) throw new Error("The story's pull request is not open.");
       const elsewhere = this.currentStoryWords(taskId, checkedOut);
       throw new Error(
         `The story's pull request is not open: no open pull request was found for ${branch}${checkedOut ? ", the branch the working copy has checked out" : ""}. ${elsewhere ?? `Publish its story with ${appTool("open_change")}, which opens one.`}`,
@@ -917,9 +930,20 @@ export class ChangePublication {
               await presentations.unconfirmBranch(taskId, branch, before);
             throw caught;
           });
-        return revised?.replacedPassedTrial
-          ? `${BATCH_OPEN_WORDS.confirmed(branch)}\n\n${BATCH_OPEN_WORDS.replacesPassedTrial(revised.replacedPassedTrial.head, revised.replacedPassedTrial.cause, revised.replacedPassedTrial.version)}`
-          : BATCH_OPEN_WORDS.confirmed(branch);
+        const replaced = revised?.replacedPassedTrial;
+        return [
+          BATCH_OPEN_WORDS.confirmed(branch),
+          ...(replaced
+            ? [
+                BATCH_OPEN_WORDS.replacesPassedTrial(
+                  replaced.head,
+                  replaced.cause,
+                  replaced.version,
+                ),
+              ]
+            : []),
+          ...(revised?.noRun ? [BATCH_OPEN_WORDS.noRun(revised.noRun)] : []),
+        ].join("\n\n");
       }
       // A project whose merges need a review gets the crew's own pull request
       // as a draft, so no teammate is asked before the captain's click

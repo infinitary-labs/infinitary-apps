@@ -55,11 +55,14 @@ import {
   servedInArm,
   type ToolArm,
 } from "./toolArm.ts";
+import { ceilingReading } from "./claudeCodeCompareCeiling.ts";
+import { type Computer, computerWords, type Selection, thisComputer } from "./claudeCodeCompareChange.ts";
 import type { ComparisonReceipt } from "./claudeCodeCompareRecords.ts";
 import { type CompareCase, type MeteredPhase, checkCompareRoles, comparedSignIn, comparisonMeter } from "./claudeCodeCompareRuntime.ts";
 import { COMPARE_CLIENT_CHANGED, COMPARE_LIMITS } from "./claudeCodeCompareScore.ts";
 import { infinitaryClaudeQuery, plainClaudeQuery, refusePlainAccount, stoppableClient } from "./claudeCodeCompareClient.ts";
 import { BackgroundWork } from "./backgroundWork.ts";
+import { query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 import { sumUsage, type TokenUsage, tokenUsage, turnUsage } from "./usage.ts";
 
 export const hash = (value: unknown): string =>
@@ -162,6 +165,14 @@ export type Sheet = {
     cases: CompareCase[];
     design: string;
     expectedPairs: number;
+    /** The seats, tasks and repeats a filtered sheet keeps; such a sheet alone gives no verdict. */
+    only?: Selection;
+    /** Whether the version was in main's history; a change under test is not yet. */
+    mergedVersion: boolean;
+    /** What every run on this sheet is timed on. */
+    computer: Computer;
+    timing: string;
+    ceiling: ReturnType<typeof ceilingReading>;
   };
 };
 export type EvalHost = Awaited<ReturnType<typeof approvalHost>>;
@@ -212,6 +223,11 @@ export type EvaluationModule = {
    * grows never shortens a case below what its module states.
    */
   wholeAllowances?: boolean;
+  /**
+   * A refused or failed call ends only its own case. For a module whose right answer may be a call
+   * the runner holds, such as closing finished work, which would otherwise leave the rest unrun.
+   */
+  refusalsEndCase?: boolean;
   /** A module whose cases must not run again on a provider failure sets 0; at most 2. */
   providerReruns?: number;
   /** Whole-task cases: coding tools in a working copy, under these limits instead of byte reservations. */
@@ -222,6 +238,9 @@ export type EvaluationModule = {
     roundInput: number;
     design: string;
     expectedPairs: number;
+    only?: Selection;
+    /** Read by the launcher from the repository; the full round is refused without it. */
+    mergedVersion?: boolean;
     continuation: boolean;
   };
 };
@@ -244,7 +263,10 @@ export type Options = {
   /** Tools unless named: the arm every case's host is prepared in. */
   arm?: ToolArm;
 };
-/** Where a seat's sessions open; a paired seat's also stops its client (`stoppableClient`). */
+/**
+ * Where a seat's sessions open, and what stops a Claude seat's client (`stoppableClient`) when a
+ * limit comes while it waits for background work.
+ */
 export type SeatConnection = { factory: SessionFactory; binding: SessionBinding; stop?: () => void };
 export type Deps = {
   module?: EvaluationModule;
@@ -367,6 +389,7 @@ const CASE_CUTS = new Set([
   "case call limit",
   "input token limit",
   "trial time limit",
+  "case time limit",
 ]);
 /**
  * The provider's own failures, which a case runs again on: a failed turn the runner did not cut, and
@@ -467,7 +490,9 @@ export function accountModels(
   const choose = (ref: { accountId: string; provider: string; model: string }): AccountModel => {
     const account = vault.get(ref.accountId);
     if (!account || !account.enabled || account.providerId !== ref.provider)
-      throw new Error("Account is missing, disabled, or belongs to another provider");
+      throw new Error(
+        `Account ${ref.accountId} is missing, disabled, or belongs to another provider in ${userData}; name another app data folder with --user-data DIR`,
+      );
     if (account.cutOff) throw new Error("Account has a standing cut-off; run refused");
     return {
       ...ref,
@@ -779,8 +804,9 @@ export async function runEvaluation(
     !Number.isSafeInteger(limits.builderCalls) ||
     limits.builderCalls < 1 ||
     // A builder that looks at each picture it captures, as the picture evaluation's do, needs more
-    // requests than one that only reads and reports.
-    limits.builderCalls > 16
+    // requests than one that only reads and reports, and an intake sender that owes two thank-yous
+    // more again (`TWO_THANK_YOUS_CALLS`).
+    limits.builderCalls > 24
   )
     throw new Error("Invalid builder call allowance");
   if (
@@ -912,6 +938,11 @@ export async function runEvaluation(
             cases: comparison.cases,
             design: comparison.design,
             expectedPairs: comparison.expectedPairs,
+            ...(comparison.only ? { only: comparison.only } : {}),
+            mergedVersion: comparison.mergedVersion ?? true,
+            computer: thisComputer(),
+            timing: `Times on this sheet compare only with runs on ${computerWords(thisComputer())}. Tokens compare across computers, since the provider counts them.`,
+            ceiling: ceilingReading(comparison.roundInput, comparison.cases.map(({ group, seat }) => ({ task: group.split("-")[0]!, seat }))),
           },
         }
       : {}),
@@ -927,7 +958,7 @@ export async function runEvaluation(
     options.live && claude
       ? claudeRoleFolders(userData, options.roles, deps.crewFolder ?? claudeCrewFolder())
       : {};
-  if (comparison && folders.builder) refusePlainAccount(folders.builder);
+  if (comparison?.cases.some(({ seat }) => seat === "plain") && folders.builder) refusePlainAccount(folders.builder);
   mkdirSync(out, { recursive: true });
   if (existsSync(join(out, "run-started.json")))
     throw new Error(
@@ -1018,6 +1049,7 @@ export async function runEvaluation(
         const cut = (reason: string) => {
           bounded = reason;
           if (reason === "case call limit" || (workspace && CASE_CUTS.has(reason))) return;
+          if (evaluation.refusalsEndCase && reason === "tool refusal or failure") return;
           stop = reason;
         };
         /**
@@ -1288,9 +1320,12 @@ export async function runEvaluation(
                 },
               },
             });
-            if (comparison) background = new BackgroundWork(session);
+            // A whole task waits for its builder's background work as a paired trial does.
+            if (comparison || workspace) background = new BackgroundWork(session);
+            const observe = host.observe;
             unsubscribe = session.subscribe((event) => {
               background?.observe(event);
+              observe?.(event);
               if (event.type === "turn_end") turnUsages.push(turnUsage(event.usage));
               if (event.type === "request_started") {
                 requestsBegun++;
@@ -1339,10 +1374,14 @@ export async function runEvaluation(
             const images = (host as WorkspaceHost).promptImages;
             if (!clientEnded) {
               startedTurn = Date.now();
+              // The client's own turn clock stops between turns, so a whole task's limit spans its waits.
               const timer = phase ? setTimeout(() => {
                 bounded ??= "trial time limit";
                 abort("Evaluation trial time limit reached");
-              }, phase.remainingMs) : undefined;
+              }, phase.remainingMs) : workspace && !comparison ? setTimeout(() => {
+                if (!bounded && !endedAtStory) cut("case time limit");
+                abort("Evaluation case time limit reached");
+              }, workspace.caseMs) : undefined;
               try {
                 await session.prompt(host.prompt, images?.length ? images : undefined);
                 // A client left with its work would take one more paid turn when that work ends.
@@ -1609,11 +1648,11 @@ export function claudeConnection(
   plain = false,
   comparison = false,
 ): SeatConnection {
-  const seat = plain || comparison ? stoppableClient(plain ? plainClaudeQuery : infinitaryClaudeQuery) : undefined;
+  const seat = stoppableClient(plain ? plainClaudeQuery : comparison ? infinitaryClaudeQuery : sdkQuery);
   return {
-    factory: createClaudeSessionFactory({ configDir: folder, clock, env, ...(seat ? { query: seat.query } : {}), ...(comparison ? { log: () => {} } : {}) }),
+    factory: createClaudeSessionFactory({ configDir: folder, clock, env, query: seat.query, ...(comparison ? { log: () => {} } : {}) }),
     binding: { backend: "claude", accountId: role.accountId },
-    ...(seat ? { stop: seat.stop } : {}),
+    stop: seat.stop,
   };
 }
 

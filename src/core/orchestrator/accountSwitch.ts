@@ -5,10 +5,12 @@ import { accountKeyOn, parseAccountKey } from "../placed/placedAccounts";
 import type { ServedPool } from "../routing/computerPool";
 import { LOCAL_MACHINE_ID } from "../session/session";
 import type { TaskRecord } from "../storage/taskRecords";
+import { moveHoldsLane } from "./computerMoveEligibility";
 import { briefCarriesPictures } from "./crewBrief";
 import type { MoveAsk, TaskRuntime } from "./crewRuntime";
 import type { CrewmateSpec } from "./crewSession";
 import type { CrewSupervisorOptions } from "./crewSupervisorOptions";
+import { reviewAvoids } from "./reviewAvoids";
 import { spentMoveLine } from "./switchLines";
 import type { TaskMovesHost } from "./taskMoves";
 
@@ -32,13 +34,6 @@ export type AccountSwitchDeps = {
   >;
   /** Tasks moving now (`TaskMoves.isMoving`), shared with every other move. */
   moving: Set<string>;
-  /**
-   * Whether the task's work is crossing to another computer now
-   * (`TaskMoves.isCrossing`). The move has let go of the conversation there,
-   * and opening it again on the new account would hold it on the computer the
-   * move leaves, so the move could not finish.
-   */
-  crossing(taskId: string): boolean;
   effortFor(
     record: TaskRecord,
     model: { provider: string; id: string },
@@ -92,7 +87,15 @@ export async function switchTaskAccount(
   if (record?.status !== "active") return { ok: false, said: said("crewmateSwitchNotRunning") };
   const task = `${record.key || record.id} "${record.title}"`;
   // First, before any reading of where it runs: those readings are of the computer it leaves.
-  if (deps.crossing(taskId)) return { ok: false, said: said("crewmateSwitchMoving", { task }) };
+  // The `account-switch` door: a move that holds the stay let go of the
+  // conversation, and opening it again on the new account would hold it on
+  // the computer the move leaves; one that landed opens its new
+  // conversation first (docs/helper/stay-holder.md).
+  if (
+    options.tasks.stays.door(taskId, "account-switch").kind !== "pass" ||
+    moveHoldsLane(record.shape?.computer_move, false)
+  )
+    return { ok: false, said: said("crewmateSwitchMoving", { task }) };
   const machine = host.machineOf(taskId);
   const there = parseAccountKey(accountId);
   if (machine !== (there?.deviceId ?? LOCAL_MACHINE_ID))
@@ -154,12 +157,11 @@ export async function switchTaskAccount(
       const pool = there ? await deps.servedThere(machine, taskId) : undefined;
       const images = briefCarriesPictures(options.tasks, taskId, record.shape ?? undefined);
       const { override_model_id: _named, ...shape } = host.queuedShape(record);
-      const builder = shape.kind === "review" ? shape.basis : undefined;
-      const avoidProvider = builder ? router.servedProvider(builder) : undefined;
+      const avoids = reviewAvoids(router, { shape, parentId: record.parentId });
       const rerouted = await router.inOrder(async () => {
         const prepared = await router.prepare({
           ...(pool ? { pool } : {}),
-          ...(avoidProvider ? { avoidProvider } : {}),
+          ...avoids,
           images,
         });
         const preview = router.preview(record.prompt, shape, { ...prepared, taskId });
@@ -225,7 +227,7 @@ export async function switchTaskAccount(
     // account way included) answers it.
     const keepCrashHold = ranOut?.asked ? ranOut.asked.keepCrashHold === true : true;
     options.inbox.movedProvider(taskId, { keepCrashHold });
-    const resumed = await host.resumeTask(taskId, {
+    const resumed = await host.resumeTask(taskId, "switch-reopen", {
       model: targetModel,
       accountId: there?.accountId ?? accountId,
       thinkingLevel: deps.effortFor(record, targetModel, targetSlot),

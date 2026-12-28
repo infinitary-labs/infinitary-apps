@@ -28,7 +28,13 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
     }
 
     data class Now(val text: String, val at: Double)
-    data class Change(val noun: String, val label: String?, val url: String?)
+    data class Change(
+        val noun: String,
+        val label: String?,
+        val url: String?,
+        /** A pull request, whose label is its number; otherwise a branch, whose label is its name. */
+        val pullRequest: Boolean,
+    )
     data class Span(val startedAt: Double, val finishedAt: Double?, val joint: String)
 
     /** A fact cell's state dot (src/shared/factDot.ts): ok, warn, failed, running or idle. */
@@ -76,7 +82,13 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
     val priority: String? = PhoneTaskList.Priority.of(task.priority)?.word
 
     data class CheckSummary(val overall: String, val words: String, val dot: String, val problem: String?)
-    data class PlanCounts(val done: Int, val total: Int, val skipped: Int, val current: String?)
+    data class PlanCounts(val done: Int, val total: Int, val skipped: Int, val current: String?) {
+        /**
+         * `2 of 4` in the summary. The message takes both numbers as text, so they are written in the region's digits
+         * here, as the skipped count and the folded ends beside them are: in Egypt's Arabic ٨ من ٢٣, never 8 من 23.
+         */
+        val countWords: String get() = PhoneMessages.uiTaskFactsPlanCount(done = PhoneCardLinks.number(done), total = PhoneCardLinks.number(total))
+    }
 
     /** One dot on the summary's plan line: an item, or a counted fold of finished or later items. */
     data class PlanNode(val label: String, val short: String, val state: String, val group: Int?)
@@ -111,6 +123,9 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
         internal fun restWords(posture: PhoneTask.WorkPosture): String? {
             posture.critique?.let { critique ->
                 return critique.model?.let { PhoneMessages.taskPostureCritique(model = it) } ?: PhoneMessages.taskPostureCritiqueStarting()
+            }
+            posture.advice?.let { advice ->
+                return advice.model?.let { PhoneMessages.taskPostureAdvice(model = it) } ?: PhoneMessages.taskPostureAdviceStarting()
             }
             if (posture.maintainers == true) return PhoneMessages.taskPostureMaintainers()
             if (posture.putOff == "event" && posture.outside != null) return PhoneMessages.taskPosturePutOffEvent(source = posture.outside)
@@ -161,7 +176,7 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             if (task.status == "dropped") {
                 return reading("dropped", task.requiredAction?.result ?: (if (task.closedReason == "failed") PhoneMessages.phoneTaskFactsClosedFailed() else ""))
             }
-            task.requiredAction?.let { required ->
+            task.requiredAction?.takeIf(::stepAsksCaptain)?.let { required ->
                 return reading("waiting", stepStatusWords(required))
             }
             // A note's answer waits on the captain, with how long (`answerWaitWords`, src/shared/cardLeave.ts).
@@ -171,6 +186,10 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             }
             if (task.waitingCardId != null) {
                 return reading("waiting", if (task.waitingCardMerges == true) PhoneMessages.phoneTaskFactsWaitingMerge() else PhoneMessages.phoneTaskFactsDecisionReady())
+            }
+            // A step whose card is held on its waits comes up by itself: Queued, with what brings it up.
+            task.requiredAction?.let { required ->
+                return reading("queued", stepStatusWords(required))
             }
             if (task.startAttempt?.phase == "preparing" || task.startAttempt?.phase == "checking" ||
                 (task.status == "active" && task.activity == "starting")) {
@@ -313,8 +332,9 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
             val number = facts.prNumber?.takeIf { it != 0 }
             val label = facts.changeLabel ?: number?.let { "#$it" }
             if (facts.prUrl == null && label == null) return null
-            val noun = if (number != null || label?.startsWith("#") == true) PhoneMessages.phoneTaskFactsChangePull() else PhoneMessages.phoneTaskFactsChangeBranch()
-            return Change(noun, label, facts.prUrl)
+            val pullRequest = number != null || label?.startsWith("#") == true
+            val noun = if (pullRequest) PhoneMessages.phoneTaskFactsChangePull() else PhoneMessages.phoneTaskFactsChangeBranch()
+            return Change(noun, label, facts.prUrl, pullRequest)
         }
 
         /**
@@ -537,7 +557,11 @@ class PhoneTaskFacts(task: PhoneTask, modelName: (String) -> String, unreadable:
     }
 }
 
-/** A step's reason beside Waiting on you, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts). */
+/** Whether an open step asks the captain now, as the Mac's `stepAsksCaptain` reads it (src/shared/requiredActions.ts). */
+fun stepAsksCaptain(required: PhoneTask.RequiredAction): Boolean =
+    required.state != "blocked"
+
+/** A step's reason beside Queued or Waiting on you, as the Mac's `stepStatusWords` reads it (src/shared/taskPresentation.ts). */
 internal fun stepStatusWords(required: PhoneTask.RequiredAction): String {
     val back = required.wayBack?.let { stepWayBackWords(it) }
     return when (required.state) {

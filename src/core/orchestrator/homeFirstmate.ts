@@ -20,7 +20,6 @@ import type { HomePersonal } from "../personal/homePersonal";
 import type { PersonalExtensions } from "../personal/personalExtensions";
 import type { AccountVault } from "../pi/accountVault";
 import type { PiAuthService } from "../pi/piAuth";
-import { readsHours } from "../placed/computerChoice";
 import { parseAccountKey } from "../placed/placedAccounts";
 import type { WorkDevices } from "../placed/workDevices";
 import type { PluginInstaller } from "../plugins/pluginInstaller";
@@ -35,10 +34,12 @@ import { readSelfSourceAsync, type SelfSourceFacts, selfSourceStamp } from "../s
 import type { SessionFactories } from "../session/session";
 import type { SharingService } from "../sharing/sharingService";
 import type { AgentSql } from "../sql/agentSql";
+import type { StandIns } from "../standIns";
 import type { DecisionStore } from "../storage/decisionStore";
 import type { HomeUsage } from "../storage/homeUsage";
 import type { InboxStore } from "../storage/inboxStore";
 import type { SettingsStore } from "../storage/settingsStore";
+import type { UsageStore } from "../storage/usageStore";
 import type { KeptJobs } from "../tasks/keptJobs";
 import type { TaskService } from "../tasks/taskService";
 import type { ProjectChanges } from "../workspace/projectChanges";
@@ -50,9 +51,12 @@ import { askToConfirmDirections } from "./directionsToConfirm";
 import { DirectionsUntilTask } from "./directionsUntilTask";
 import { FirstmateAgent, type FirstmateAgentOptions } from "./firstmateAgent";
 import { readFirstmateEffort } from "./firstmateEffort";
+import { firstmateUsage } from "./firstmateUsage";
 import type { Flagship } from "./flagship";
 import { HoldsBehind } from "./holdsBehind";
+import { reportHoldOf } from "./routineWakes";
 import type { Scheduler } from "./scheduler";
+import type { SettingPressCards } from "./settingPressCards";
 import type { Ticker } from "./ticker";
 
 /**
@@ -71,6 +75,7 @@ export function startHomeFirstmate({
   ownKeyAt,
   homeComputerName,
   host,
+  standIns,
   runbooks,
   paths,
   inbox,
@@ -104,12 +109,14 @@ export function startHomeFirstmate({
   knowledge,
   agentSql,
   scheduler,
+  letRowsWait,
   keptJobs,
   selfSourceDir,
   source,
   sourceLocation,
   noteCutOff,
   recordUsage,
+  usageStore,
   ledger,
   preferences,
   personal,
@@ -117,6 +124,7 @@ export function startHomeFirstmate({
   panelMounts,
   projectSetups,
   projectChanges,
+  settingPress,
 }: {
   corrections: Pick<ReturnType<typeof startCorrections>, "cases">;
   decisions: Pick<DecisionModels, "active" | "allowsUse">;
@@ -128,6 +136,7 @@ export function startHomeFirstmate({
   /** This computer as every place names it: the name the person chose, or its own. */
   homeComputerName: () => string;
   host: HostCapabilities;
+  standIns: Pick<StandIns, "reportHoldMs">;
   runbooks: Runbooks;
   paths: AppPaths;
   inbox: InboxStore;
@@ -160,7 +169,7 @@ export function startHomeFirstmate({
   localSeat: FirstmateAgentOptions["localOrchestrator"];
   routing: Pick<HomeRouting, "availableModels" | "capabilityFor">;
   slots: Pick<ModelSlots, "listedOf" | "slotsOf" | "nameOf" | "view" | "routable">;
-  homeQuota: Pick<HomeQuota, "contextLine" | "contextState">;
+  homeQuota: Pick<HomeQuota, "contextLine" | "contextState" | "recheckCredits">;
   repos: RepoRegistry;
   supervisor: CrewSupervisor;
   tasks: TaskService;
@@ -169,6 +178,7 @@ export function startHomeFirstmate({
   knowledge: KnowledgeService;
   agentSql: AgentSql;
   scheduler: Scheduler;
+  letRowsWait: FirstmateAgentOptions["letRowsWait"];
   /** The jobs kept running past their task's close, which keep the Automation panel shown. */
   keptJobs: Pick<KeptJobs, "list">;
   selfSourceDir: string;
@@ -176,6 +186,7 @@ export function startHomeFirstmate({
   sourceLocation: Parameters<typeof readSelfSourceAsync>[0];
   noteCutOff: HomeQuota["noteCutOff"];
   recordUsage: HomeUsage["recordUsage"];
+  usageStore: Pick<UsageStore, "cacheReadings">;
   ledger: Pick<DecisionStore, "recent" | "flagMissedEscalation">;
   preferences: ShellPreferencesService;
   personal: Pick<PersonalExtensions, "snapshot" | "remove" | "forgetPressed">;
@@ -183,6 +194,7 @@ export function startHomeFirstmate({
   panelMounts: HomePersonal["panelMounts"];
   projectSetups: Pick<ProjectSetups, "propose">;
   projectChanges: Pick<ProjectChanges, "request">;
+  settingPress: Pick<SettingPressCards, "attachFirstmate" | "propose">;
   /** The freeze recorder's step runner (docs/freeze-recorder.md, "Work outside the pass"). */
   step: StepRunner;
 }): FirstmateAgent {
@@ -212,6 +224,9 @@ export function startHomeFirstmate({
     ...(host.installedKeys ? { installedKeys: host.installedKeys } : {}),
     inbox,
     now: ticker.now,
+    ...(standIns.reportHoldMs !== undefined
+      ? { reportHold: reportHoldOf(standIns.reportHoldMs) }
+      : {}),
     settings,
     onCaptainTurnAccepted: () => onCaptainTurnAccepted(),
     sayOnCall: (askId, words) => sayOnCall(askId, words),
@@ -230,7 +245,10 @@ export function startHomeFirstmate({
       ),
     modelRuntime: auth.modelRuntime,
     flagship,
-    recheckAllowance: () => antigravity.press().then(() => quota.refresh("demand")),
+    recheckAllowance: () => {
+      homeQuota.recheckCredits();
+      return antigravity.press().then(() => quota.refresh("demand"));
+    },
     // A run-out card's button names a computer's account by its key (`accountKey`).
     keepGoingOnCredits: (arg) => {
       const there = vault.get(arg) ? undefined : parseAccountKey(arg);
@@ -268,7 +286,6 @@ export function startHomeFirstmate({
     slotsOf: (ref) => slots.slotsOf(ref),
     offeredModels: () => slots.view(),
     routingRung: () => slots.routable(routing.availableModels()).rung,
-    automaticReadsHours: () => readsHours(decisions),
     readsPictures: (ref) => routing.capabilityFor(ref)?.input.includes("image"),
     modelName: (ref) => slots.nameOf(ref),
     quotaModels: () => quota.latestModels(),
@@ -280,6 +297,7 @@ export function startHomeFirstmate({
     knowledge,
     agentSql,
     scheduler,
+    letRowsWait,
     broadcastEvent,
     selfSourceDir,
     selfSourceFacts: source,
@@ -287,17 +305,7 @@ export function startHomeFirstmate({
     selfSourceStamp: () => selfSourceStamp(sourceLocation),
     mainThreadTurn: afterDueTimers,
     noteCutOff,
-    // The orchestrator's own burn is tracked under the conversation surface.
-    recordUsage: ({ accountId, model, usage, wokenBy, observed, sessionId }) =>
-      recordUsage({
-        taskId: "firstmate",
-        ...(accountId ? { accountId } : {}),
-        ...(model ? { model } : {}),
-        usage,
-        ...(wokenBy !== undefined ? { wokenBy } : {}),
-        ...(observed ? { observed } : {}),
-        ...(sessionId ? { sessionId } : {}),
-      }),
+    ...firstmateUsage({ usageStore, recordUsage }),
     supervisionLog: (limit) => ledger.recent(limit),
     flagMissedEscalation: (input) => ledger.flagMissedEscalation(input),
     flagDuplicate: (input) => supervisor.flagDuplicate(input),
@@ -306,7 +314,7 @@ export function startHomeFirstmate({
       return repoId
         ? batches.markRepair(repoId, taskId)
         : // i18n-exempt: an answer served to the first mate's tool, never shown to a person
-          Promise.resolve("this task has no project, so it repairs no batch.");
+          "this task has no project, so it repairs no batch.";
     },
     // Talk-to-personalize Step 1: the preferences writer and the personal
     // surfaces behind `personalize` and the "your surfaces" section.
@@ -323,8 +331,16 @@ export function startHomeFirstmate({
     },
     installPlugin: (request) => pluginInstaller.install(request),
     proposeProject: (value) => projectSetups.propose(value),
+    proposeSetting: (action, value) => settingPress.propose(action, value),
     changeProject: (action, value, actor) => projectChanges.request(action, value, actor),
   });
+  let letsWait = letRowsWait?.() !== undefined;
+  runbooks.subscribe(() => {
+    if (letsWait === (letRowsWait?.() !== undefined)) return;
+    letsWait = !letsWait;
+    firstmate.toolsChanged();
+  });
+  settingPress.attachFirstmate((facts) => firstmate.notifyOp({ facts }, "agent"));
   askToConfirmDirections({ knowledge, inbox, notify: (wake) => firstmate.notifyOp(wake, "agent") });
   const untilTask = new DirectionsUntilTask({
     directions: knowledge.directions,

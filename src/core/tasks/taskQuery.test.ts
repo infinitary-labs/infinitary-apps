@@ -11,6 +11,7 @@ import { CardStore } from "../storage/cardStore";
 import { openInMemoryDatabase } from "../storage/db";
 import type { TaskRecord } from "../storage/taskRecords";
 import { seedTask } from "./seedTask";
+import { startHoldsOf } from "./startWaits";
 import { queryTasks, queryTasksAsync, taskResolutionBody } from "./taskQuery";
 import { TaskService } from "./taskService";
 import { taskTimeFrom } from "./taskTimeRead";
@@ -539,6 +540,7 @@ describe("the tasks query's steps", () => {
           taskTimeFrom({
             record,
             events: read?.events ?? [],
+            startHolds: () => ({ work: [], parts: [] }),
             children: [],
             observations: [],
             turns: read?.turns ?? [],
@@ -631,12 +633,51 @@ describe("a crew filing's wait in the tasks reader (#690)", () => {
       prompt: "p",
       repoId: null,
       startPolicy: "on-request",
+      priority: 1,
     });
     tasks.graph.link("filed", "origin", "discovered-from", "crewmate");
     const waiting = () => query({ text: "Keep the search" }).rows[0]?.waiting?.split(" · ")[0];
     expect(waiting()).toBe("Your first mate has not looked at it yet");
     tasks.updateFields("filed", { verdict: "Leave planned: it waits for your call." }, "firstmate");
     expect(waiting()).toBe("Waits for your Start");
+  });
+});
+
+// INF-17075: a step whose card still waits on other work read to the first
+// mate as waiting on the captain, so it could tell them so.
+describe("a step's wait in the tasks reader", () => {
+  it("names what brings a held step's card up, and waiting on you once its card is up", () => {
+    const { tasks, query } = setup();
+    tasks.create({ id: "build", title: "Build the scheduler", prompt: "p", repoId: null });
+    tasks.create({ id: "release", title: "Release the scheduler", prompt: "p", repoId: null });
+    tasks.delivery.declareRequiredActions(
+      "release",
+      {
+        cardId: "card-release",
+        offerId: "offer-release",
+        actions: [
+          {
+            id: "scheduler",
+            target: "your two computers",
+            title: "Set System resource scheduler on your two computers",
+            consequence: "The scheduler stays off.",
+            instructions: ["Open Settings, Computers and turn the scheduler on."],
+            criterion: "Both computers run the scheduler.",
+            prerequisites: ["build"],
+            completion: { kind: "manual", label: "Done" },
+          },
+        ],
+      },
+      true,
+    );
+    const step = tasks.listOpen().find((row) => row.delivery?.captainAction);
+    if (!step) throw new Error("The step filed no row");
+    const waiting = () => query({ text: "Set System resource scheduler" }).rows[0]?.waiting;
+    expect(waiting()).toBe(`Its card comes up once this work is done: ${tasks.get("build")?.key}`);
+    seedDelivery(tasks, "build", { mergedSha: "a".repeat(40) });
+    tasks.close("build", { status: "done", reason: "merged", actor: "host" });
+    expect(tasks.delivery.presentCaptainAction(step.id)?.state).toBe("ready");
+    expect(waiting()).toBe("waiting on you");
   });
 });
 
@@ -661,6 +702,7 @@ describe("the tasks query's time field", () => {
         taskTimeFrom({
           record,
           events: tasks.timeline(record.id),
+          startHolds: startHoldsOf(tasks, record, tasks.timeline(record.id)),
           children: tasks.graph.children(record.id),
           observations: cards.observationsForTask(record.id),
           turns: [],
@@ -681,6 +723,8 @@ describe("the tasks query's time field", () => {
         { lane: "checks", ...empty },
         { lane: "review", ...empty },
         { lane: "waiting-on-you", ...empty },
+        { lane: "waiting-on-work", ...empty },
+        { lane: "waiting-for-start", ...empty },
         { lane: "waiting-in-line", spans: [{ from: created, to: now }], totalMs: 10 * 60_000 },
         { lane: "merging", ...empty },
         { lane: "nothing-recorded", ...empty },

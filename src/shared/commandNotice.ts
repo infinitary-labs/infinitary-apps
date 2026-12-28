@@ -51,6 +51,11 @@ export const commandNoticeSchema = z.strictObject({
     })
     .optional(),
   /**
+   * Set on `signal` when it was one stop too many that nobody asked for, so
+   * it stays stopped (docs/run.md, "A stop nobody asked for").
+   */
+  held: z.literal(true).optional(),
+  /**
    * Set when this window started the program itself (docs/run.md, "The
    * window starts it"): the person never ran a command, so the line speaks
    * of their first mate, and Start it here starts that program again.
@@ -90,6 +95,7 @@ function byWindowLine(notice: CommandNotice): string {
       ? m.commandNoticeWindowUpdating()
       : m.commandNoticeWindowRestarting();
   if (notice.macStartDiagnostic?.kind === "never-ran") return m.commandNoticeMacNeverRan();
+  if (notice.held) return m.commandNoticeWindowHeld();
   switch (notice.ending) {
     case "updated":
       return m.commandNoticeWindowUpdated();
@@ -134,6 +140,7 @@ export const COMMAND_NOTICE_WORDS = {
       return notice.ending === "updated"
         ? "Infinitary started by a command is starting again on its new version. This window waits for it."
         : "Infinitary started by a command stopped and is starting again. This window waits for it.";
+    if (notice.held) return m.commandNoticeWindowHeld();
     switch (notice.ending) {
       case "updated":
         return "Infinitary started by a command ended for its update and has not started again. Start it here to carry on in this window.";

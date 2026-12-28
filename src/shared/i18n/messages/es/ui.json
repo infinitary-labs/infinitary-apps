@@ -34,10 +34,10 @@
     "many": "{count} tarjetas",
     "other": "{count} tarjetas"
   },
-  "uiCardListLabel": "Tarjetas que te esperan",
+  "uiCardListLabel": "Tarjetas abiertas",
   "uiCardListShow": "Lista",
   "uiCardListStack": "Pila",
-  "uiCardListTitle": "Esperándote",
+  "uiCardListTitle": "Tarjetas abiertas",
   "uiCardListWorking": "Tripulante trabajando",
   "uiCardMaximize": "Maximizar la tarjeta",
   "uiCardNextQuestion": "Pregunta siguiente",
@@ -121,6 +121,10 @@
   "uiTaskFactsBrowser": "Navegador",
   "uiTaskFactsBudget": "Presupuesto: {spent}",
   "uiTaskFactsChecks": "Comprobaciones",
+  "uiTaskFactsChecksAfter": "{checks} tras {duration}",
+  "uiTaskFactsChecksFor": "{checks} durante {duration}",
+  "uiTaskFactsChecksIn": "{checks} en {duration}",
+  "uiTaskFactsChecksStarted": "Inicio {started}",
   "uiTaskFactsDifficulty": "Dificultad",
   "uiTaskFactsFoldedDone": {
     "plural": "count",
@@ -170,7 +174,17 @@
   "uiTaskPriorityLow": "Baja",
   "uiTaskPriorityNormal": "Normal",
   "uiTaskPriorityUrgent": "Urgente",
+  "uiTaskResourceGraphics": "{percent} % del chip gráfico",
+  "uiTaskResourceMemoryGb": "{size} GB de memoria",
+  "uiTaskResourceMemoryMb": "{size} MB de memoria",
   "uiTaskResourceRun": "Ejecución",
+  "uiTaskResourceRunAhead": "{ahead} por delante",
+  "uiTaskResourceRunDeclared": {
+    "plural": "processors",
+    "one": "{processors} procesador · {memory} GB declarados",
+    "many": "{processors} procesadores · {memory} GB declarados",
+    "other": "{processors} procesadores · {memory} GB declarados"
+  },
   "uiTaskResourceRunDisk": "esperando espacio en disco · {space} GB libres",
   "uiTaskResourceRunFree": {
     "plural": "processors",
@@ -180,13 +194,25 @@
   },
   "uiTaskResourceRunHigh": "prioridad alta",
   "uiTaskResourceRunLow": "prioridad baja",
+  "uiTaskResourceRunPressure": "presión de memoria",
   "uiTaskResourceRunProgramEnded": {
     "plural": "processes",
     "one": "Programa terminado en {computer} · queda {processes} proceso",
     "many": "Programa terminado en {computer} · quedan {processes} procesos",
     "other": "Programa terminado en {computer} · quedan {processes} procesos"
   },
+  "uiTaskResourceRunProgramEndedHere": {
+    "plural": "processes",
+    "one": "Programa terminado en esta computadora · queda {processes} proceso",
+    "many": "Programa terminado en esta computadora · quedan {processes} procesos",
+    "other": "Programa terminado en esta computadora · quedan {processes} procesos"
+  },
+  "uiTaskResourceRunReadingsUnavailable": "sin lecturas",
+  "uiTaskResourceRunRebuild": "pasa delante: rehace un cambio aprobado",
+  "uiTaskResourceRunRunning": "Ejecutándose en {computer}",
+  "uiTaskResourceRunRunningHere": "Ejecutándose en esta computadora",
   "uiTaskResourceRunUnavailable": "Estado de ejecución no disponible en {computer}",
+  "uiTaskResourceRunUnavailableHere": "Estado de ejecución no disponible en esta computadora",
   "uiTaskResourceRunUrgent": "urgente",
   "uiTaskResourceRunWaited": {
     "plural": "minutes",
@@ -195,7 +221,26 @@
     "other": "lleva {minutes} minutos esperando"
   },
   "uiTaskResourceRunWaitedUnderMinute": "lleva menos de un minuto esperando",
+  "uiTaskResourceRunWaiting": "Esperando en la cola para ejecutarse en {computer}",
+  "uiTaskResourceRunWaitingHere": "Esperando en la cola para ejecutarse en esta computadora",
   "uiTaskResourceUse": "Uso",
+  "uiTaskResourceUseEmpty": "No hay procesos en ejecución para esta tarea",
+  "uiTaskResourceUseGigabytes": "{memory} GB en memoria",
+  "uiTaskResourceUseMegabytes": "{memory} MB en memoria",
+  "uiTaskResourceUseProcesses": {
+    "plural": "processes",
+    "one": "{processes} proceso",
+    "many": "{processes} procesos",
+    "other": "{processes} procesos"
+  },
+  "uiTaskResourceUseProcessors": {
+    "plural": "processors",
+    "one": "{used} procesador",
+    "many": "{used} procesadores",
+    "other": "{used} procesadores"
+  },
+  "uiTaskResourceUseProcessorsUnavailable": "Uso del procesador no disponible",
+  "uiTaskResourceUseUnavailable": "Uso no disponible",
   "uiVoiceAbandon": "Abandonar",
   "uiVoiceAccept": "Aceptar",
   "uiVoiceHint": "escribe, o presiona o mantén ⌥ derecha para hablar",

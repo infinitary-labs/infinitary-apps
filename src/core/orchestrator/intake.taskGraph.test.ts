@@ -15,10 +15,12 @@ import {
   SETTLE_FACTS_OPEN,
 } from "@shared/cards";
 import { softHoldWords } from "@shared/holds";
+import { saidTitle } from "@shared/i18n/said";
 import { CLAUDE_PROVIDER_ID } from "@shared/providers";
 import { DROP_REVIEW_STALE, dropReviewKeys, NO_LONGER_WANTED } from "@shared/recordDrop";
 import type { WorkShape } from "@shared/routingPolicy";
 import {
+  changeLinesSaid,
   changeLinesShortWords,
   changeLinesWords,
   DEFAULT_WORKSPACE_WORD,
@@ -339,7 +341,8 @@ describe("the task graph (task-system P2)", () => {
       status: "dropped",
       closedReason: "cancelled",
     });
-    expect(tasks.timeline(planned.id).at(-1)).toMatchObject({
+    // The line for its card's unanswered question follows the drop's own.
+    expect(tasks.timeline(planned.id).findLast((event) => event.kind !== "note")).toMatchObject({
       actor: "captain",
       text: `dropped - ${NO_LONGER_WANTED}`,
     });
@@ -668,8 +671,10 @@ describe("the task graph (task-system P2)", () => {
       // A readable version: the signed counts in the open, their words on rest.
       seedDelivery(tasks, taskId, { headSha: first, ci: "green", ciAt: Date.now() });
       await tick();
+      const title = saidTitle([changeLinesSaid(128, 42)]);
+      expect(title).toContain(` title="${changeLinesWords(128, 42)}" `);
       expect(lines()).toBe(
-        `<span data-fact="lines" title="${changeLinesWords(128, 42)}"><span class="${SETTLE_FACT_VALUE_CLASS}">${changeLinesShortWords(128, 42)}</span></span>`,
+        `<span data-fact="lines"${title}><span class="${SETTLE_FACT_VALUE_CLASS}">${changeLinesShortWords(128, 42)}</span></span>`,
       );
       expect(tasks.get(taskId)?.delivery?.changeLines).toMatchObject({
         base,
@@ -902,7 +907,7 @@ describe("the task graph (task-system P2)", () => {
       why: "it failed twice in the suite while I was working",
     });
     expect(text).toBe(
-      'Filed follow-up SCR-2 "Flaky meter test", discovered from your task and not holding it up. The first mate hears about it with your report and decides when it runs; keep going on your own task.',
+      'Filed follow-up SCR-2 "Flaky meter test", discovered from your task and not holding it up. It waits in the backlog at normal priority, and the first mate is not woken for it; keep going on your own task.',
     );
     const followup = tasks.byKey("SCR-2");
     expect(followup).toMatchObject({
@@ -945,7 +950,7 @@ describe("the task graph (task-system P2)", () => {
     expect(ops).toHaveLength(1);
     expect(ops[0]).toContain(`[fm-op] crewmate 1 reported on task ${taskId} "Fix the meter"`);
     expect(ops[0]).toContain(
-      'Filed this turn: SCR-2 "Flaky meter test" (not blocking), SCR-3 "Unblock" (blocks this task).',
+      'Filed this turn: SCR-2 "Flaky meter test" (normal priority, not blocking), SCR-3 "Unblock" (high priority, blocks this task).',
     );
     // Facts only (v2.0): the wake says what waits and on what, not which tool starts it.
     expect(ops[0]).toContain("Each waits on request, discovered from this task.");

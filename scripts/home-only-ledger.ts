@@ -82,7 +82,6 @@ export const LEDGER: Ledger = {
   "inf:app:reset-prepare": windowOnly,
 
   "arrival:home-move": olderHandover,
-  "arrival:standby-keep": olderHandover,
   "arrival:keep-home": olderHandover,
   "arrival:secrets-page": [
     {
@@ -94,7 +93,9 @@ export const LEDGER: Ledger = {
 
   "settings/DevicesTabView.tsx": [
     ...olderHandover,
-    { count: 6, kind: "window" },
+    { count: 7, kind: "window" },
   ],
+  // The localhost link names the computer the browser runs on, so only a window on the first mate's own computer shows it.
+  "settings/BrowsersSection.tsx": [{ count: 3, kind: "window" }],
   "settings/ownComputerNames.ts": [{ count: 2, kind: "window" }],
 };

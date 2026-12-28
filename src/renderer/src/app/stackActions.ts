@@ -40,6 +40,7 @@ import {
   type NewPass,
   NO_NEW_PASS,
   newCardIndex,
+  newCardOrigin,
   newPassAfter,
   newPassDrawn,
   type OpenRecord,
@@ -561,7 +562,8 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
           !current ||
           (current.computer === lock.computer &&
             current.takesPassword === lock.takesPassword &&
-            current.seal === lock.seal)
+            current.seal === lock.seal &&
+            JSON.stringify(current.setup) === JSON.stringify(lock.setup))
         )
           return s;
         return {
@@ -968,6 +970,9 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
           cardAnswers: Object.fromEntries(
             Object.entries(s.cardAnswers).filter(([id]) => present.has(id)),
           ),
+          reviewModelPicks: Object.fromEntries(
+            Object.entries(s.reviewModelPicks).filter(([id]) => present.has(id)),
+          ),
           cardDrags: Object.fromEntries(
             Object.entries(s.cardDrags).filter(
               ([id]) => present.has(id) || s.records.some((r) => id === heldEntryId(r)),
@@ -1063,11 +1068,12 @@ export function stackSlice(set: ShellSet, get: ShellGet): StackSlice {
       set((s) => {
         const shown = stackOf(s);
         const visible = shown.findIndex((entry) => entry.id === visibleId);
-        const at = visible >= 0 ? visible : Math.min(Math.max(0, s.cardIndex), shown.length - 1);
+        const selected = Math.min(Math.max(0, s.cardIndex), shown.length - 1);
+        const leaving = conversationShown(s);
+        const at = newCardOrigin(leaving, visible >= 0 ? visible : selected);
         const cardIndex = newCardIndex(shown, at, s.unreadCardIds, s.newPass);
         const entry = shown[cardIndex];
         if (!entry) return {};
-        const leaving = conversationShown(s);
         if (leaving) forgetConversationVisit();
         return {
           cardIndex,

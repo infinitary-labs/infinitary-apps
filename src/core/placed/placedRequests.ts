@@ -106,8 +106,8 @@ export class PlacedRequests {
       return { ok: true } as InvokeResponse<C>;
     }
     if (channel === "inf:work:browser-frame") {
-      const { frame } = request as InvokeRequest<"inf:work:browser-frame">[0];
-      this.options.browsers?.()?.heardFrame(asked.task, frame);
+      const { frame, paced } = request as InvokeRequest<"inf:work:browser-frame">[0];
+      this.options.browsers?.()?.heardFrame(asked.task, frame, paced);
       return { ok: true } as InvokeResponse<C>;
     }
     // An audit event is never kept in the call ledger: each one would cost
@@ -214,8 +214,8 @@ export class PlacedRequests {
       channel,
       request as Record<string, unknown>,
     );
-    // One asked again meanwhile waits for the answer's keep too, whose sync
-    // waits off the main thread, so it is never answered before it is kept.
+    // One asked again meanwhile waits for the answer's keep too, which waits
+    // on the disk off the main thread, so it is never answered before it is kept.
     const answering = (async () => {
       try {
         const answer = await work;
@@ -224,7 +224,7 @@ export class PlacedRequests {
           channel,
           after: placed.through,
           answer,
-          ...reportOf(channel, request),
+          ...reportOf(channel, request, () => this.reach.host()?.reportHeard?.(placed.task)),
         });
         return answer as InvokeResponse<C>;
       } catch (caught) {
@@ -304,6 +304,11 @@ export class PlacedRequests {
     const session = await this.live(placed);
     await placed.replaying;
     await placed.taking;
+    // A callback asked before these events starts before they are taken, though it waits for its mark.
+    await placed.ledger.allBegun();
+    // The first event taken clears the mark that stands in for this place
+    // while it is being saved (`keepCounted`).
+    if (placed.placeFrom === "count") await placed.ledger.written();
     const keptBefore = placed.kept;
     for (const record of records) {
       if (record.seq <= placed.through) continue;
@@ -330,16 +335,13 @@ export class PlacedRequests {
         // A continuation still needs its final tail, even when its client exited.
         if (type !== "continuation_ended") placed.record.cancelLive();
       }
-      if (type === "tool_observation" && placed.observationsLost)
+      if (type === "tool_observation" && placed.resumeObservations)
         this.options.tasks.resumeObservations(placed.task, event.stream, event.sequence);
       await session.take(event);
       placed.through = record.seq;
       if (placed.placeFrom === "count") placed.ledger.keepCounted(false);
       placed.placeFrom = "events";
-      if (type === "tool_observation" && placed.observationsLost) {
-        placed.observationsLost = false;
-        placed.ledger.keepObservationsLost(false);
-      }
+      if (type === "tool_observation") placed.resumeObservations = false;
       await this.reach.settleSaid(placed);
       if (type === "turn_ended" || type === "continuation_ended") this.reach.reopenIfOwed(placed);
       if (
@@ -351,15 +353,14 @@ export class PlacedRequests {
       )
         placed.record.duringTurn();
       if (type === "turn_end" || type === "turn_ended") {
-        placed.kept = placed.through;
         if (type === "turn_ended") {
           placed.ended = placed.through;
           placed.replays = [];
         }
-        this.writeKept(placed);
+        await this.savePlace(placed);
       }
       for (const line of placed.replays.filter((replay) => replay.after === placed.through))
-        await replayReport(session, line);
+        await replayReport(session, line, placed.task, this.reach.host());
     }
     if (!placed.released) this.reach.release(placed.deviceId);
     // What the computer forgets once told it was kept is in every copy in reach first.
@@ -376,9 +377,16 @@ export class PlacedRequests {
     this.secretUses.get(taskId)?.gone({ id: deviceId, label: this.reach.nameOf(deviceId) });
   }
 
-  private writeKept(placed: Placed): void {
+  /**
+   * The place counts as kept only once it is in the file: that computer is told
+   * so and lets go of the events, which a restart here would then never hear.
+   * After a save that failed they stay there until a later one works.
+   */
+  private async savePlace(placed: Placed): Promise<void> {
+    const { through } = placed;
     try {
-      placed.ledger.keepPlace(placed.kept, placed.ended);
+      await placed.ledger.keepPlace(through, placed.ended);
+      placed.kept = through;
     } catch (caught) {
       this.reach.log(`could not keep ${placed.task}'s place: ${errorText(caught)}`);
     }

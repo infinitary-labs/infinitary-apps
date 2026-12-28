@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { git } from "./review-records.ts";
 
@@ -49,6 +49,7 @@ export const BATCH_GENERATORS = [
   "scripts/generate-phone-contract.ts",
   "scripts/generate-phone-theme.ts",
   "scripts/generate-phone-scene.ts",
+  "scripts/generate-phone-call-turns.ts",
   "scripts/generate-phone-cards.ts",
   "scripts/generate-phone-settings.ts",
   "scripts/generate-seat-templates.ts",
@@ -129,6 +130,20 @@ export function commitMessage(files: readonly string[]): string {
   ].join("\n");
 }
 
+/**
+ * Stages the regenerated files and writes what the job after this one commits
+ * into `out`: their difference from the batch's version and the commit's words.
+ * Git writes the difference to its file itself, since `git` here reads at most
+ * 64 MB into memory and a layout change to the phone's card pages is larger.
+ * The next job's `git apply` refuses a patch only from about 1 GB.
+ */
+export function handOver(root: string, files: readonly string[], out: string): void {
+  mkdirSync(out, { recursive: true });
+  git(root, ["add", "--", ...files]);
+  git(root, ["diff", "--cached", "--binary", `--output=${resolve(out, "regenerated.patch")}`]);
+  writeFileSync(join(out, "message.txt"), commitMessage(files));
+}
+
 function output(changed: boolean): void {
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
 }
@@ -163,10 +178,7 @@ function main(): void {
     );
     process.exit(1);
   }
-  mkdirSync(out, { recursive: true });
-  git(ROOT, ["add", "--", ...files]);
-  writeFileSync(join(out, "regenerated.patch"), git(ROOT, ["diff", "--cached", "--binary"]));
-  writeFileSync(join(out, "message.txt"), commitMessage(files));
+  handOver(ROOT, files, out);
   console.log(`The generators changed ${files.length} file(s) on the batch: ${files.join(", ")}`);
   output(true);
 }

@@ -109,6 +109,38 @@ Para dejar de hacerlo, abre Configuración → **Dispositivos** en esa computado
 Para desconectar una computadora de la computadora donde vive tu primer oficial, abre su menú, los tres puntos de su fila, y elige **Quitar**.
 Una computadora que solo controla a tu primer oficial necesita un enlace nuevo para volver.
 
+## Controlar desde un navegador web {#control-from-a-web-browser}
+
+Un navegador que vinculas muestra la misma ventana que Infinitary, con tus tarjetas, tareas y conversación.
+Controla a tu primer oficial como lo hace otra computadora.
+
+1. En la computadora donde vive tu primer oficial, abre Configuración → **Dispositivos**.
+2. En **Navegadores**, presiona **Controlar desde un navegador web**.
+3. En esa computadora, presiona **Abrir**, o copia el enlace en una versión actual de Chrome, Edge, Firefox o Safari ahí.
+   En otro dispositivo de tu red de Tailscale, escanea el código o abre el segundo enlace.
+
+Cada enlace funciona una vez, durante diez minutos.
+El navegador guarda una clave que nunca sale de él, así que no vuelve a necesitar un enlace.
+
+Para abrirlo desde otro dispositivo, activa **Tailscale integrado** en Configuración → **Dispositivos** en la computadora donde vive tu primer oficial, o ejecuta allí la app de Tailscale, y activa MagicDNS y HTTPS en los ajustes de DNS de Tailscale.
+Luego presiona **Obtener el certificado**.
+El certificado de Tailscale pone el nombre de esa computadora en registros públicos de certificados, que cualquiera puede leer.
+Mientras Tailscale integrado está activado, el segundo enlace usa su propio nombre, que empieza por `infinitary-`.
+
+En un teléfono, o en cualquier ventana de navegador de menos de 960 píxeles de ancho, ves las pantallas de Infinitary en el iPhone: **Inicio**, **Tareas**, **Actividad** y **Paneles**, con Configuración arriba.
+Desliza una tarjeta para ver la siguiente.
+
+Un navegador no tiene dictado, tecla que muestre tarjetas sobre otras apps ni actualizaciones propias.
+
+Un navegador puede avisarte de tarjetas nuevas y de respuestas a tus mensajes, incluso con su página cerrada.
+En ese navegador, abre Configuración → **Dispositivos**, presiona **Activar notificaciones** y permítelas cuando el navegador pregunte.
+En un teléfono, ese botón está en Configuración → **Este teléfono** → **Notificaciones**.
+La fila de cada navegador dice si sus notificaciones están activadas y cuándo se mostró la última.
+No se envía nada mientras estás en una computadora o página que muestra a tu primer oficial.
+En un iPhone o iPad, primero agrega la página a tu pantalla de inicio desde el menú **Compartir** de Safari y luego vincúlala ahí con un enlace nuevo de **Controlar desde un navegador web**.
+
+Para desconectar un navegador, presiona **Quitar** en su fila; cualquier pestaña que tenga abierta se detiene de inmediato.
+
 ## Mantener varios primeros oficiales {#keep-several-first-mates}
 
 Una computadora puede mantener varios primeros oficiales, como el suyo y uno en otra computadora, y su ventana muestra uno a la vez.
@@ -152,6 +184,17 @@ En cualquier ventana que controle a tu primer oficial, una computadora que hace 
 Ningún interruptor espera a otro.
 En la computadora que ejecuta a tu primer oficial, desactivar **Ejecuta a tu primer oficial**, **Puede ejecutar a tu primer oficial** o **Puede controlar a tu primer oficial** pregunta primero a qué computadora se muda tu primer oficial.
 
+### El horario en que una computadora acepta trabajo {#the-hours-a-computer-takes-work}
+
+En **Puede aceptar trabajo**, cada computadora que hace trabajo, incluida la computadora donde vive tu primer oficial, dice cuándo acepta el trabajo que la app le envía por su cuenta: en cualquier momento, o solo en el horario que le diste.
+**Cambiar horario** lo abre ahí mismo: elige los días, una hora en **Desde** y otra en **Hasta** para cada horario, y presiona **Guardar horario**; un final antes del inicio pasa de la medianoche.
+**En cualquier momento** lo borra.
+También puedes decirle a tu primer oficial, con tus propias palabras, cuándo debe aceptar trabajo una computadora, y fija el mismo horario a partir de tus palabras.
+
+Fuera de su horario, la app no le envía ninguna tarea nueva a esa computadora: elige otra computadora, o la tarea espera y dice cuándo empieza el horario de la primera computadora.
+El trabajo que ya está allí cuando termina su horario se muda a otra computadora al final de su turno, o se pausa hasta que el horario vuelva a empezar.
+Una tarea que envías a una computadora por su nombre, o que empiezas con **Empezar ahora**, sigue saliendo en cualquier momento y se sigue ejecutando allí hasta que termina.
+
 ### Agrega una computadora que solo acepte trabajo {#add-a-computer-that-only-takes-work}
 
 **+ Una computadora** muestra los mismos dos interruptores en **Qué puede hacer**, ambos activados, encima de la dirección, el enlace y el comando.
@@ -178,13 +221,16 @@ Mientras esa computadora está fuera de alcance, las tareas del proyecto esperan
 Un proyecto que vive solo en la computadora donde vive tu primer oficial también puede ejecutarse en tus otras computadoras.
 Infinitary le envía a esa computadora el historial del proyecto, y el trabajo de cada tarea vuelve para fusionarse en la carpeta del proyecto.
 
-Con **Automático**, tus directrices permanentes pueden decir qué computadora toma trabajo, y cuándo, como «usa la MacBook solo de 2 a 8 de la mañana» o «no mientras la estoy usando».
-Automático las contrasta con tu hora local y con si alguien está usando cada computadora, y una tarea espera al horario de una computadora cuando una directriz mantiene el trabajo nuevo fuera de ella por ahora.
+Cuando la app elige la computadora para una tarea, tus directrices permanentes pueden decir cuál toma trabajo, como «haz el trabajo de facturación en la iMac» o «no mientras la estoy usando».
+Las lee cuando empieza la tarea, y la tarea espera mientras una directriz mantiene el trabajo nuevo fuera de una computadora por ahora.
+Solo sigue una directriz sobre si alguien usa una computadora cuando elige uno de tus propios modelos, no **Jev** ni otro modelo de decisión.
 Una computadora con Linux no puede saber si alguien la está usando.
 Una tarea que inicias con **Empezar ahora** empieza de todos modos.
 Configuración → **Dispositivos** cita la directriz en la fila de cada computadora, y la **Actividad** de la tarea dice qué directriz siguió.
-El trabajo que ya está en marcha también las sigue: cuando termina el horario de una computadora, una tarea que Automático empezó allí pasa a una computadora que tus directrices permiten al terminar su turno, o se pausa donde está hasta que una pueda tomarla, y su **Actividad** dice por qué, citando la directriz.
-Una directriz puede decir en cambio que ese trabajo termina donde está, se mueve o se pausa, y una tarea que pusiste en una computadora, que mantuviste allí o cuya mudanza cancelaste, se queda.
+El horario de una computadora es un ajuste propio, descrito arriba; una directriz que menciona horas no lo cambia.
+El trabajo que ya está en marcha se queda donde está cuando alguien empieza a usar su computadora.
+El horario de la computadora todavía puede moverlo o pausarlo, y una ejecución pesada que lleva 30 minutos en la cola todavía puede moverlo.
+Una tarea que pusiste en una computadora o que mantuviste allí se queda, y también una cuya mudanza cancelaste después de que terminó el horario de la computadora.
 Cuando una directriz pide algo sobre tus computadoras que nada puede seguir, como cuántas tareas toma una, tu primer oficial te lo dice.
 
 Una computadora también puede hacer trabajo como otro usuario en la computadora donde vive tu primer oficial.
@@ -225,6 +271,10 @@ El registro de la tarea muestra entonces una ejecución que espera su turno, y e
 Desactivarlo mientras hay ejecuciones en espera pregunta primero y dice cuántas empiezan de inmediato.
 Las ejecuciones que ya están en marcha siguen en marcha en ambos casos.
 Tras la actualización que lo añadió, una computadora cuya tripulación tenía ejecuciones en espera o en marcha lo mantuvo activado; las demás empiezan con él desactivado.
+
+Cuando otra computadora puede tomar ese trabajo ahora, no espera durante horas.
+Cuando una ejecución lleva 30 minutos esperando, la app pasa su tarea a una computadora que acepta trabajo, está dentro de su horario, no tiene ninguna ejecución pesada y tiene espacio para ella, salvo que hayas elegido o mantenido la computadora de la tarea o que tus directrices digan otra cosa.
+Se muda al final de su turno, su ejecución conserva su lugar en la cola, y la **Actividad** de la tarea dice cuánto esperó y adónde fue.
 
 ## Espacio en disco en un equipo que ejecuta tareas {#disk-space-on-a-computer-that-runs-work}
 
@@ -336,7 +386,8 @@ Ahí se ofrece **Tomar el relevo** para cada computadora que puede ejecutar a tu
 
 Cuando la computadora que se perdió vuelve, deja de ejecutar a tu primer oficial y guarda una copia en su lugar.
 En **Relevado**, su Configuración → **Dispositivos** enumera lo que guardó después de la copia, que nunca llegó a tu primer oficial.
-Guarda ese registro aparte, y nada vuelve a abrirlo.
+Apartó ese registro, y nada vuelve a abrirlo.
+Para liberar su espacio, elimínalo en **Copias antiguas de una mudanza**, en Configuración → **General**.
 
 Si dos computadoras dicen que ejecutan a tu primer oficial, Configuración → **Dispositivos** pregunta en **Dos primeros oficiales**: **Conservar este**, o conservar el otro.
 En otra ventana, cada botón indica el nombre de la computadora que conservarás.

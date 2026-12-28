@@ -16,8 +16,25 @@ export const WAITING = "waiting on author";
 export const ACCEPTED = "accepted";
 /** On an issue whose work a release holds, once its reporter was thanked; its mark closes the issue if still open. */
 export const RELEASED = "released";
-/** On an issue the maintainer's crew will not plan, whose change a pull request from anyone is welcome to make. */
+/** On a bug the maintainer's crew does not take or an issue it will not plan, whose change a pull request from anyone is welcome to make. */
 export const PR_WELCOME = "pr-welcome";
+/** On a high priority bug from GitHub's side of intake, with or without its first reply; the local round sends the reply it lacks and files its reproduce step. */
+export const NEEDS_REPRODUCE = "needs reproduce";
+/** On an issue GitHub's side of intake left to the local round, for a decision or a reply it will not send. */
+export const NEEDS_MAINTAINER = "needs maintainer";
+/** The labels that hand an issue to the local round: GitHub's side posts nothing on an issue that carries one. */
+export const HANDOFF_LABELS = Object.freeze([NEEDS_REPRODUCE, NEEDS_MAINTAINER]);
+
+/**
+ * A listing pull request targets this branch and carries REGISTRY_LISTING, and a report of a listing
+ * carries LISTING_REPORT: the registry's own workflows answer both (docs/public-ci.md, "The
+ * registry"), so the other pull request checks and outside intake leave them alone.
+ */
+export const REGISTRY_BRANCH = "registry";
+export const REGISTRY_LISTING = "registry listing";
+export const LISTING_REPORT = "listing report";
+/** Whether an item with these label names is the registry's, which can carry NEEDS_MAINTAINER too. */
+export const isRegistryItem = (labels) => labels.some((name) => name === REGISTRY_LISTING || name === LISTING_REPORT);
 
 /** The commit statuses main's branch rule requires of an outside pull request. */
 export const REQUIRED = Object.freeze([
@@ -145,6 +162,7 @@ export async function syncWaiting({ github, context, pullNumber }) {
   if (!Number.isInteger(number) || number <= 0) return "no pull request";
   const pull = (await github.rest.pulls.get({ owner, repo, pull_number: number })).data;
   if (pull.head.repo?.full_name === `${owner}/${repo}`) return "own branch";
+  if (pull.base?.ref === REGISTRY_BRANCH) return "registry listing";
   if (pull.state !== "open") return "closed";
 
   const states = await requiredStates({ github, owner, repo, sha: pull.head.sha });

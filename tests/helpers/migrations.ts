@@ -1,6 +1,7 @@
 import type { AppDatabase } from "@core/storage/db";
 import { DATABASE_VERSION } from "@core/storage/db";
 import { PERMISSION_COLUMNS } from "@core/storage/taskDeliveryFields";
+import { TASK_SEARCH_TRIGGER_NAMES } from "@core/storage/taskSearchIndex";
 import { scratchDir } from "./scratchDirs";
 import { taskRecordRetirementReverseSql } from "./taskRecordRetirement";
 
@@ -14,10 +15,19 @@ import { taskRecordRetirementReverseSql } from "./taskRecordRetirement";
 
 export const ALL_VERSIONS = Array.from({ length: DATABASE_VERSION }, (_, index) => index + 1);
 /**
+ * The record's word index, undone, before any reversal: its triggers name
+ * columns of the record's tables, which SQLite refuses to drop under them.
+ */
+export const REVERSE_TASK_SEARCH_INDEX = `${TASK_SEARCH_TRIGGER_NAMES.map((name) => `DROP TRIGGER ${name};`).join(" ")}
+DROP TABLE task_search_queue; DROP TABLE task_search_record;
+`;
+/**
  * INF-1610 piece 2's ending of each captain message, undone, with the
  * optional query indexes over its columns (INF-2061's statement check).
  */
 export const REVERSE_MIGRATION_102 =
+  // Your asks' index (docs/task-board.md) reads followed and taken_back_at, so it goes before either column.
+  "DROP INDEX IF EXISTS captain_asks_followed_newest; " +
   // Taking back a message (docs/task-capture.md) is newer than both historical schemas.
   "DROP INDEX IF EXISTS captain_asks_correction_of; ALTER TABLE captain_asks DROP COLUMN correction_of; ALTER TABLE captain_asks DROP COLUMN taken_back_at; " +
   // Neither historical schema has the later reply attribution columns.
@@ -159,9 +169,10 @@ export const REVERSE_CARD_DRAFTS =
 export const REVERSE_SCHEDULE_NOTES = `${REVERSE_CARD_DRAFTS}DROP TABLE IF EXISTS schedule_notes;\n`;
 /** INF-3108's record of the close controls it gave back, undone: its one table. */
 export const REVERSE_CLOSE_CONTROL_RESTORE = "DROP TABLE IF EXISTS card_close_control_restore;\n";
-/** How a card's row ended (docs/saved-data/card-row-endings.md), the newest card columns, undone first. */
-export const REVERSE_CARD_ROW_ENDINGS =
-  "ALTER TABLE cards DROP COLUMN resolved_by;\nALTER TABLE cards DROP COLUMN resolved_how;\n";
+/** The mark on Infinitary's own notes (docs/saved-data/card-app-note.md), the newest card column, undone first. */
+export const REVERSE_APP_NOTE = "ALTER TABLE cards DROP COLUMN app_note;\n";
+/** How a card's row ended (docs/saved-data/card-row-endings.md), with the newer card column undone. */
+export const REVERSE_CARD_ROW_ENDINGS = `${REVERSE_APP_NOTE}ALTER TABLE cards DROP COLUMN resolved_by;\nALTER TABLE cards DROP COLUMN resolved_how;\n`;
 /** Undo the revision fields before any earlier migration drops the revision table, after the newer card columns. */
 export const REVERSE_CARD_WRITER = `${REVERSE_CARD_ROW_ENDINGS}ALTER TABLE card_revisions DROP COLUMN model_effort;
 ALTER TABLE card_revisions DROP COLUMN model;
@@ -227,8 +238,12 @@ export const REVERSE_MIGRATION_66 = `${REVERSE_USAGE_REQUEST_FACTS}
 `;
 /** Migration 65's live attachment, undone: the `cards` column. */
 export const REVERSE_MIGRATION_65 = "ALTER TABLE cards DROP COLUMN attachment_json;\n";
-/** The code-host account a project uses (docs/forge.md, "Several accounts on one host"), the newest project column, undone first. */
-export const REVERSE_PROJECT_FORGE_ACCOUNT = "ALTER TABLE repos DROP COLUMN forge_account;\n";
+/** Whether a repository leaves merge notes (docs/card-authoring.md, "Merge notes turned off"), the newest project column, undone first. */
+export const REVERSE_PROJECT_MERGE_NOTES = "ALTER TABLE repos DROP COLUMN merge_notes;\n";
+/** A project's saved batch controls (docs/forge.md, "Batch controls"), undone after the later merge notes. */
+export const REVERSE_PROJECT_BATCH_ASKS = `${REVERSE_PROJECT_MERGE_NOTES}ALTER TABLE repos DROP COLUMN batch_asks_json;\n`;
+/** The code-host account a project uses (docs/forge.md, "Several accounts on one host"), undone after the later batch controls. */
+export const REVERSE_PROJECT_FORGE_ACCOUNT = `${REVERSE_PROJECT_BATCH_ASKS}ALTER TABLE repos DROP COLUMN forge_account;\n`;
 /** A project's working branch, undone after the later code-host account. */
 export const REVERSE_PROJECT_WORKING_BRANCH = `${REVERSE_PROJECT_FORGE_ACCOUNT}ALTER TABLE repos DROP COLUMN working_branch;\n`;
 /** Who answers a repository's decision cards (docs/fleet.md, "Decision cards"), undone after the later working branch. */

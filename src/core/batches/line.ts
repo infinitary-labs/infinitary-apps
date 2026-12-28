@@ -17,7 +17,13 @@ import {
   repairTrialOf,
 } from "@shared/batches";
 import { BATCH_WAITING_WORDS } from "../forge";
-import { carriedBy, carriedVersions, versionsCarryingOwn } from "./branchVersions";
+import {
+  carriedBy,
+  carriedVersions,
+  openBatchVersions,
+  recordedVersions,
+  versionsCarryingOwn,
+} from "./branchVersions";
 import { type Combined, LEFT_OUT_WORDS } from "./combine";
 import {
   mainTold,
@@ -34,6 +40,7 @@ import {
   approvalRefused,
   awaitedJoins,
   clearMemberRefusal,
+  combineStops,
   declarationOf,
   declarationsOf,
   declared,
@@ -44,11 +51,17 @@ import {
   heldVersions,
   keepsHeldVersion,
   markFix,
+  otherAwaited,
+  otherFixesFirst,
+  otherFixesInLine,
+  otherFixWaits,
+  refusedOf,
   repairUnanswered,
   restoresHeldVersion,
   setFixRefusal,
   setMemberRefusal,
   setTrial,
+  trialBlock,
   trialStands,
   unfixed,
   withdrawnFix,
@@ -61,6 +74,7 @@ export {
   approvalRefused,
   awaitedJoins,
   clearMemberRefusal,
+  combineStops,
   declarationOf,
   declarationsOf,
   declared,
@@ -74,16 +88,22 @@ export {
   lineLoops,
   mainTold,
   markFix,
+  otherAwaited,
+  otherFixesFirst,
+  otherFixesInLine,
+  otherFixWaits,
   practiceCovers,
   practiceStands,
   practiceTold,
   rebuildStands,
+  refusedOf,
   repairUnanswered,
   restoresHeldVersion,
   setFixRefusal,
   setMemberRefusal,
   setTrial,
   settled,
+  trialBlock,
   trialStands,
   unfixed,
   withdrawnFix,
@@ -693,7 +713,7 @@ export function resumed(record: BatchRecord): BatchRecord {
 }
 
 /**
- * The changes the next combine carries, in order. A new batch takes the
+ * The changes the next combine carries, in order. A new batch is offered the
  * whole line in approval order, each rebuilt change behind every one that
  * waited when it came back (`placed`). An open batch that has never held
  * combines its own members again (`none`), or with the line (`line`). Once a batch has held, `join`
@@ -740,10 +760,12 @@ export function carried(
     return [...members, ...inTurn(fixes, memberIds, closed)].map(based);
   }
   const behindOpen = (entry: BatchChange) =>
-    entry.onBatch?.members.every((carried) =>
-      open.members.some(
-        (member) => member.taskId === carried.taskId && member.head === carried.head,
-      ),
+    entry.onBatch?.members.every(
+      (carried) =>
+        carried.taskId === entry.taskId ||
+        open.members.some(
+          (member) => member.taskId === carried.taskId && member.head === carried.head,
+        ),
     );
   const fixes = line.filter(isFix);
   const joining =
@@ -758,6 +780,24 @@ export function carried(
     ...inTurn(joining, new Set(members.map((entry) => entry.taskId)), closed),
   ].map(based);
 }
+
+/**
+ * The changes that joined the line since a combine began at `at`, while others waited. They
+ * wait for the next batch: taking them in would combine every change again each time another is
+ * approved. A declared fix is none of them, since a batch never forms again without its fix.
+ */
+export function joinedSince(record: BatchRecord, at: number): BatchChange[] {
+  const late = record.line.filter(
+    (change) => (change.admitted ?? 0) > at && declarationsOf(record, change).length === 0,
+  );
+  return late.length < record.line.length ? late : [];
+}
+
+/** Whether a change is one of `changes`, at the same version. */
+export const versionIn =
+  (changes: readonly BatchChange[]) =>
+  ({ taskId, head }: BatchChange): boolean =>
+    changes.some((entry) => entry.taskId === taskId && entry.head === head);
 
 /** Whether a version in line came back from a rebuild, or was built on a batch unprompted. */
 const wasRebuilt = (entry: BatchChange) => entry.onBatch !== undefined || entry.rebuilt === true;
@@ -916,7 +956,7 @@ export function combined(
     ...result.leftOut.map((entry) => entry.change.taskId),
   ]);
   const cleanMembers: BatchMember[] = result.members.map(({ fix: _fix, ...member }) => member);
-  const { open: previous, ...rest } = record;
+  const { open: previous, pushing: _pushing, ...rest } = record;
   const open: OpenBatch | undefined = cleanMembers.length
     ? {
         branch: batch.branch,
@@ -1326,7 +1366,11 @@ export function offeredRebuildBases(record: BatchRecord, taskId: string): string
   );
 }
 
-/** A tell with no carried changes is an instruction to update from default, not a batch mark. */
+/**
+ * The versions a pass offers a waiting change as the one it was rebuilt on; the combine reads
+ * every other version the record names (`recordedVersions`, `./branchVersions`). A tell with no
+ * carried changes is an instruction to update from default, not a batch mark.
+ */
 export function rebuildVersions(record: BatchRecord, taskId: string): string[] {
   return recordedRebuildVersions(record, taskId, (entry) => entry.members.length > 0);
 }
@@ -1348,8 +1392,6 @@ export function builtOnVersions(record: BatchRecord, taskId: string): string[] {
   const entries = [...record.line, ...(record.open?.members ?? [])].filter(
     (entry) => entry.taskId === taskId,
   );
-  // An `onBatch` mark leaves the change itself out of its members (`builtOnBatch`) and a fix's
-  // held version names none, so neither says whether a marked version carried the change.
   const carryingIt = versionsCarryingOwn(record, taskId);
   return [
     ...new Set([
@@ -1360,6 +1402,41 @@ export function builtOnVersions(record: BatchRecord, taskId: string): string[] {
       ...entries.flatMap((entry) => (entry.heldBase ? [entry.heldBase] : [])),
     ]),
   ].filter((head) => !carryingIt.has(head));
+}
+
+/**
+ * The other changes under `on`, a batch or practice version, that must go in
+ * by themselves for an approval of `taskId`'s change to move there, or
+ * undefined when the record names no such version for it or cannot say what
+ * that version carried. None must on a version the app itself named to its
+ * crewmate, to rebuild on or to build a held batch's fix on. On any other,
+ * every other change that version carried must, at the version it had there.
+ * The combine brings none of their work back with this change
+ * (`readFrom`, `./versionsUnder`): it takes the change's own difference, or
+ * leaves the change out. An approval still stays off work nobody approves, as
+ * one that has left the batch or a fix not approved yet in an early run.
+ */
+export function batchBaseCarries(
+  record: BatchRecord,
+  taskId: string,
+  on: string,
+): BatchRebuild["members"] | undefined {
+  const own = [...record.line, ...(record.open?.members ?? [])].filter(
+    (entry) => entry.taskId === taskId,
+  );
+  const fixes = record.repairSet?.fixes.filter((fix) => fix.taskId === taskId) ?? [];
+  const carriedFrom = [
+    ...instructedVersions(record, taskId, ({ members }) => members.length > 0),
+    ...[...own.map((entry) => entry.heldBase), ...fixes.map((fix) => fix.base)],
+    ...(fixes.length ? heldVersions(record) : []),
+  ];
+  if (carriedFrom.includes(on)) return [];
+  const members = [
+    ...recordedVersions(record),
+    ...own.flatMap((entry) => (entry.onBatch ? [entry.onBatch] : [])),
+  ].find(({ head }) => head === on)?.members;
+  // A version recorded with no changes is one whose work nobody can name, never one with none.
+  return members?.length ? members.filter((member) => member.taskId !== taskId) : undefined;
 }
 
 /** The pending or already verified batch boundaries for the count at an offered version. */
@@ -1409,10 +1486,11 @@ export function readingBatchBases(record: BatchRecord, taskId: string): string[]
 
 /**
  * The batch version a repair declared as its new base, as the line carries
- * it (`BatchChange.onBatch`): the version its crewmate was told to rebuild
- * on, or the open batch's version as it is now, with the changes that
- * version carries other than the task's own. Undefined for any other
- * version, such as a commit of the default branch.
+ * it (`BatchChange.onBatch`): one its crewmate was told to rebuild on or the
+ * open batch's branch carried, with every change it carried, in commit order.
+ * The change's own earlier version stays among them, since the combine reads
+ * that version's files from there (`ownWork`, `./ownEarlier`). Undefined for
+ * any other version, and for one that carried no other change.
  */
 export function builtOnBatch(
   record: BatchRecord,
@@ -1421,10 +1499,42 @@ export function builtOnBatch(
 ): BatchChange["onBatch"] | undefined {
   const told = record.rebuilds?.find((entry) => entry.taskId === taskId);
   const members =
-    (told?.on === on ? told.members : told?.earlier?.find((entry) => entry.on === on)?.members) ??
-    (record.open?.head === on ? carriedBy(record.open) : undefined);
-  const others = members?.filter((entry) => entry.taskId !== taskId);
-  return others?.length ? { head: on, members: others } : undefined;
+    openBatchVersions(record).find((version) => version.head === on)?.members ??
+    (told?.on === on ? told.members : told?.earlier?.find((entry) => entry.on === on)?.members);
+  return members?.some((entry) => entry.taskId !== taskId) ? { head: on, members } : undefined;
+}
+
+/**
+ * The record with each mark an earlier build saved (`BatchChange.onBatch`)
+ * without a change its version carried made again, while the record still
+ * names them all: the combine leaves a change out when its version holds a
+ * commit its mark does not name (`ownWork`). A change the open batch already
+ * carries whose mark named no earlier version of its own went in without that
+ * version's files, so the batch is combined again.
+ */
+export function remarked(record: BatchRecord): BatchRecord {
+  const again = <Entry extends BatchChange>(entry: Entry): Entry => {
+    const mark = entry.onBatch;
+    if (!mark) return entry;
+    const onBatch = builtOnBatch(record, entry.taskId, mark.head);
+    return onBatch && onBatch.members.length > mark.members.length ? { ...entry, onBatch } : entry;
+  };
+  const line = record.line.map(again);
+  const open = record.open;
+  const carried = open?.members ?? [];
+  const members = carried.map(again);
+  const was = [...record.line, ...carried];
+  if ([...line, ...members].every((entry, at) => entry === was[at])) return record;
+  const namingOwn = (entries: readonly BatchChange[]) =>
+    entries.filter(({ taskId, onBatch }) =>
+      onBatch?.members.some((change) => change.taskId === taskId),
+    ).length;
+  const lost = namingOwn(members) > namingOwn(carried);
+  return {
+    ...record,
+    line,
+    ...(open ? { open: { ...open, members, ...(lost ? { stale: true as const } : {}) } } : {}),
+  };
 }
 
 /**

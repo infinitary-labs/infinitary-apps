@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { browserFrameKeySchema } from "./browserFrames";
 import {
   automaticStartupSchema,
   deviceChipSchema,
@@ -614,6 +615,13 @@ export const homeFrameSchema = z.union([
      */
     takesWork: z.boolean().optional(),
     /**
+     * For a paired browser: the key its frame paths carry on the browser door
+     * (docs/browser-door.md, "Frames"), said before any push so a card it
+     * draws already loads from them. Absent for a device, and where the home
+     * serves no frames.
+     */
+    frameKey: browserFrameKeySchema.optional(),
+    /**
      * For a computer that runs work: the home's own app version, which an
      * update that waits for a yes there names beside its own (`local-yes`).
      * Absent for a view, and on a home from before.
@@ -649,6 +657,12 @@ export const homeFrameSchema = z.union([
     seq: z.number().int().positive(),
     channel: z.string(),
     payload: z.unknown(),
+    /**
+     * On an `inf:event` push whose event changes what Activity holds
+     * (`changesFeed`, `src/shared/feed.ts`), from a home with
+     * `feed-push-stamp`; absent on every other push.
+     */
+    changesFeed: z.literal(true).optional(),
   }),
   /**
    * A push for this connection alone, such as a picture of a task's page it

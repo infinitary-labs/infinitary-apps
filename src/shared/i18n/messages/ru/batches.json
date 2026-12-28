@@ -1,6 +1,8 @@
 {
   "batchesControlNotBatched": "{project}: изменения не отправляются пакетами, поэтому ничего не сделано.",
+  "batchesControlStartCut": "Сервис, где размещён проект, слишком долго не отвечал, поэтому пакет не запущен. Изменения сохраняют своё место в очереди.",
   "batchesControlStartEmpty": "{project}: в очереди нет изменений, которые сейчас могут войти в пакет, поэтому пакет не запущен.",
+  "batchesControlStartNone": "Ни одно из ожидающих изменений не смогло войти в пакет, поэтому пакет не запущен. Причина указана в задаче каждого изменения.",
   "batchesControlStartOpen": "{project}: пакет {label} уже открыт, поэтому новый пакет не запущен. Следующий запустится, когда этот завершится.",
   "batchesControlStartOpenPaused": "{project}: пакет {label} уже открыт, поэтому новый пакет не запущен. Новые пакеты на паузе, поэтому следующий подождёт, пока вы его не запустите или не возобновите новые пакеты.",
   "batchesControlStopEnded": "Этот пакет в этой версии уже не открыт, поэтому ничего не остановлено. Панель «Пакеты» показывает его текущее состояние.",
@@ -18,6 +20,7 @@
     "many": "Пакет #{number} · {count} изменений",
     "other": "Пакет #{number} · {count} изменения"
   },
+  "batchesPanelChangeClashesKey": "Конфликтует с {key}",
   "batchesPanelChangeClashesTrial": "Конфликтует на раннем прогоне #{number}",
   "batchesPanelChangeClashesWith": "Конфликтует с {branch}",
   "batchesPanelChangeFits": "Подходит",
@@ -25,6 +28,8 @@
   "batchesPanelChangeMoved": "Изменено после одобрения",
   "batchesPanelChangeRebuilding": "Пересобирается",
   "batchesPanelChangeRebuildingAhead": "Пересобирается, конфликт с {key}",
+  "batchesPanelChangeRefused": "Не может войти: {reason}",
+  "batchesPanelChangeTrying": "Пробуется сейчас",
   "batchesPanelChangeUnchecked": "Ещё не проверено",
   "batchesPanelChangeWaitsBatchCombine": "Ждёт повторной сборки #{number}",
   "batchesPanelChangeWaitsBatchRepair": "Ждёт починки #{number}",
@@ -149,6 +154,13 @@
     "many": "{count} конфликтуют",
     "other": "{count} конфликтуют"
   },
+  "batchesPanelPracticeClashesKey": {
+    "plural": "count",
+    "one": "{count} конфликтует с {key}",
+    "few": "{count} конфликтуют с {key}",
+    "many": "{count} конфликтуют с {key}",
+    "other": "{count} конфликтуют с {key}"
+  },
   "batchesPanelPracticeClashesWith": {
     "plural": "count",
     "one": "{count} конфликтует с {branch}",
@@ -180,7 +192,21 @@
     "many": "{count} пересобираются",
     "other": "{count} пересобираются"
   },
+  "batchesPanelPracticeRefused": {
+    "plural": "count",
+    "one": "{count} не может войти",
+    "few": "{count} не могут войти",
+    "many": "{count} не могут войти",
+    "other": "{count} не могут войти"
+  },
   "batchesPanelPracticeTrialNote": "Проверено на раннем прогоне приостановленного пакета #{number}. Изменение с конфликтом получит просьбу пересобраться, только когда этот прогон станет версией пакета.",
+  "batchesPanelPracticeTrying": {
+    "plural": "count",
+    "one": "{count} пробуется сейчас",
+    "few": "{count} пробуются сейчас",
+    "many": "{count} пробуются сейчас",
+    "other": "{count} пробуются сейчас"
+  },
   "batchesPanelPracticeUnchecked": {
     "plural": "count",
     "one": "{count} ещё не проверено",
@@ -220,7 +246,11 @@
   "batchesPanelRerunPassed": "повторный запуск пройден",
   "batchesPanelResume": "Возобновить",
   "batchesPanelReviewFix": "Посмотреть исправление",
+  "batchesPanelStartFailed": "«Запустить сейчас» в {time} не сработало. {reason}",
   "batchesPanelStartNow": "Запустить сейчас",
+  "batchesPanelStarting": "запускается",
+  "batchesPanelStartingHeading": "Запускается новый пакет",
+  "batchesPanelStartingLine": "Запускается следующий пакет, запрошенный в {time}.",
   "batchesPanelStateChecking": "Проверяется с {time}",
   "batchesPanelStateCombining": "Изменения заново объединяются на самой новой основной ветке",
   "batchesPanelStateMergeFailing": {

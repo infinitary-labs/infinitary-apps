@@ -1,6 +1,8 @@
 {
   "batchesControlNotBatched": "{project} không gửi thay đổi theo lô nên không có gì được thực hiện.",
+  "batchesControlStartCut": "Nơi lưu trữ dự án phản hồi quá lâu nên không có lô nào khởi chạy. Các thay đổi vẫn giữ chỗ trong hàng chờ.",
   "batchesControlStartEmpty": "{project} không có thay đổi nào trong hàng chờ có thể vào lô lúc này nên không có lô nào khởi chạy.",
+  "batchesControlStartNone": "Không thay đổi nào trong hàng chờ vào được lô nên không có lô nào khởi chạy. Tác vụ của từng thay đổi nêu lý do.",
   "batchesControlStartOpen": "{project} đã có {label} đang mở nên không có lô mới nào khởi chạy. Lô tiếp theo sẽ bắt đầu sau khi lô này kết thúc.",
   "batchesControlStartOpenPaused": "{project} đã có {label} đang mở nên không có lô mới nào khởi chạy. Các lô mới đang tạm dừng, nên lô tiếp theo sẽ chờ đến khi bạn bắt đầu hoặc tiếp tục các lô mới.",
   "batchesControlStopEnded": "Lô đó không còn mở ở phiên bản ấy nữa nên không có gì bị dừng. Bảng Lô hiển thị trạng thái hiện tại của lô.",
@@ -15,6 +17,7 @@
     "plural": "count",
     "other": "Lô #{number} · {count} thay đổi"
   },
+  "batchesPanelChangeClashesKey": "Xung đột với {key}",
   "batchesPanelChangeClashesTrial": "Xung đột trên lượt chạy sớm của #{number}",
   "batchesPanelChangeClashesWith": "Xung đột với {branch}",
   "batchesPanelChangeFits": "Khớp",
@@ -22,6 +25,8 @@
   "batchesPanelChangeMoved": "Đã thay đổi sau khi phê duyệt",
   "batchesPanelChangeRebuilding": "Đang xây dựng lại",
   "batchesPanelChangeRebuildingAhead": "Đang xây dựng lại, xung đột với {key}",
+  "batchesPanelChangeRefused": "Không thể vào lô: {reason}",
+  "batchesPanelChangeTrying": "Đang được thử",
   "batchesPanelChangeUnchecked": "Chưa kiểm tra",
   "batchesPanelChangeWaitsBatchCombine": "Chờ #{number} được kết hợp lại",
   "batchesPanelChangeWaitsBatchRepair": "Chờ lượt sửa chữa của #{number}",
@@ -134,6 +139,10 @@
     "plural": "count",
     "other": "{count} xung đột"
   },
+  "batchesPanelPracticeClashesKey": {
+    "plural": "count",
+    "other": "{count} xung đột với {key}"
+  },
   "batchesPanelPracticeClashesWith": {
     "plural": "count",
     "other": "{count} xung đột với {branch}"
@@ -153,7 +162,15 @@
     "plural": "count",
     "other": "{count} đang xây dựng lại"
   },
+  "batchesPanelPracticeRefused": {
+    "plural": "count",
+    "other": "{count} không thể vào lô"
+  },
   "batchesPanelPracticeTrialNote": "Đã kiểm tra trên lượt chạy sớm của lô đang tạm giữ #{number}. Thay đổi xung đột ở đó chỉ được yêu cầu xây dựng lại khi lượt chạy đó trở thành phiên bản của lô.",
+  "batchesPanelPracticeTrying": {
+    "plural": "count",
+    "other": "{count} đang được thử"
+  },
   "batchesPanelPracticeUnchecked": {
     "plural": "count",
     "other": "{count} chưa kiểm tra"
@@ -178,7 +195,11 @@
   "batchesPanelRerunPassed": "chạy lại đã đạt",
   "batchesPanelResume": "Tiếp tục",
   "batchesPanelReviewFix": "Xem bản sửa",
+  "batchesPanelStartFailed": "“Bắt đầu ngay” lúc {time} không thành công. {reason}",
   "batchesPanelStartNow": "Bắt đầu ngay",
+  "batchesPanelStarting": "đang bắt đầu",
+  "batchesPanelStartingHeading": "Lô mới đang bắt đầu",
+  "batchesPanelStartingLine": "Lô tiếp theo đang bắt đầu, được yêu cầu lúc {time}.",
   "batchesPanelStateChecking": "Đang kiểm tra từ {time}",
   "batchesPanelStateCombining": "Đang kết hợp lại các thay đổi trên nhánh chính mới nhất",
   "batchesPanelStateMergeFailing": {

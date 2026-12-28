@@ -25,6 +25,7 @@ import type { IdleLadder } from "./idleLadder";
 import type { InPlaceWork } from "./inPlaceWork";
 import type { TaskIntake } from "./intake";
 import type { IntegrationAsks } from "./integrationAsks";
+import type { RefusedModels } from "./refusedModels";
 import type { ReportIntake } from "./reportIntake";
 import type { WakeOpenReview } from "./reportWakes";
 import type { RestartWatch } from "./restartWatch";
@@ -83,6 +84,7 @@ export type CrewCore = {
   readonly integrationAsks: IntegrationAsks;
   readonly ladder: IdleLadder;
   readonly moves: TaskMoves;
+  readonly refusedModels: RefusedModels;
   readonly hoursEnd: HoursEnd | undefined;
   readonly overrides: CaptainOverrides;
   readonly placement: TaskPlacement;
@@ -122,6 +124,10 @@ export type CrewCore = {
   ): Promise<ReviewServed | undefined>;
   /** The builder a review task reads: its parent, the one stored join. */
   reviewBuilderOf(record: PlacementRecord | undefined): TaskRecord | undefined;
+  /** A review whose turn must wait for its builder (`ReviewReads.awaitsBuilder`). */
+  reviewAwaitsBuilder(record: TaskRecord | undefined): boolean;
+  /** A review's lane is swept, which ends its wait after a turn that lost its computer. */
+  reviewSwept(taskId: string): void;
   /** A builder's open review whose last verdict was findings or blocked, while no cap holds its re-reviews. */
   reviewToReread(builder: TaskRecord, currentHead?: string): WakeOpenReview | undefined;
   /** The one router for crew lifecycle events. */

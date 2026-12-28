@@ -15,11 +15,10 @@ import {
   keptFeedSaid,
   keptNote,
   keptStopSentNote,
-  retryAfter,
   standingAuthorization,
-  wakesFirstmate,
 } from "./mergeAuthorization";
 import { approvalOwner, offerHead } from "./mergeIssuerWords";
+import { retryAfter, wakesFirstmate } from "./mergeWaits";
 import { pinnedRequestRepo } from "./publicationRepo";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
@@ -117,6 +116,8 @@ export class KeptMerge {
               placeOf(this.host.repos, record, ""),
               currentCheckStatus(this.host.tasks.get(taskId)?.delivery),
               this.host.tasks.get(taskId)?.delivery?.pullReview,
+              undefined,
+              result.asked,
             ),
           );
         }
@@ -379,6 +380,7 @@ export class KeptMerge {
         currentCheckStatus(record?.delivery),
         record?.delivery?.pullReview,
         result.refusal,
+        result.asked,
       ),
     );
     this.settle.wakeOnSettle(

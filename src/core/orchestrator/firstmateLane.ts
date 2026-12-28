@@ -13,6 +13,14 @@ import type { FirstmatePictures } from "./firstmatePictures";
 import type { FirstmateSeat } from "./firstmateSeat";
 import type { FirstmateTurn } from "./firstmateTurn";
 import {
+  laneDue,
+  mayWait,
+  REPORT_HOLD,
+  type ReportHold,
+  type RowStanding,
+  turnRows,
+} from "./routineWakes";
+import {
   FIRSTMATE_CAPTAIN_THINKING_LEVEL,
   FIRSTMATE_OPERATIONAL_THINKING_LEVEL,
   type FirstmateThinkingLevel,
@@ -92,14 +100,19 @@ export type FirstmateLaneHost = {
 export class FirstmateLane {
   private directionsBlocked = false;
   /**
-   * The coalescing window's re-poke timer (WI-13): armed while the first
-   * pending wake waits out `WAKE_COALESCE_MS` for its siblings, so a lone
-   * operational wake still drains without waiting for the next tick. Unref'd
-   * so it never keeps the process alive; the clock, not this timer, decides
-   * drainability, so a replay coalesces from its own clock alone.
+   * The re-poke timer (WI-13): armed while every pending wake still waits,
+   * for `WAKE_COALESCE_MS` or as a routine report, so a lone wake drains
+   * without waiting for the next tick. Unref'd so it never keeps the process
+   * alive; the clock, not this timer, decides drainability, so a replay
+   * coalesces from its own clock alone.
    */
   private coalesceTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly coalesceMs: number;
+  private readonly reportHold: ReportHold | null;
+  /** When this process last ended a turn; undefined before its first, so nothing waits then. */
+  private lastTurnEnd: number | undefined;
+  /** Rows older than this process waited through a restart and go at once. */
+  private readonly startedAt: number;
   /**
    * The source each served row is once read, by inbox row, with the origin
    * a task filed from it keeps (INF-2326).
@@ -108,6 +121,48 @@ export class FirstmateLane {
 
   constructor(private readonly host: FirstmateLaneHost) {
     this.coalesceMs = host.options.coalesceMs ?? WAKE_COALESCE_MS;
+    this.reportHold = host.options.reportHold === undefined ? REPORT_HOLD : host.options.reportHold;
+    this.startedAt = host.now();
+  }
+
+  /** A turn of any kind ended: routine reports wait from here (`./routineWakes`). */
+  turnEnded(): void {
+    this.lastTurnEnd = this.host.now();
+  }
+
+  /**
+   * How a pending row stands. A captain's words never wait out the window,
+   * nor does the one retry for a message nothing took effect after, an
+   * answer a message of his waits on, how his setup click or the add his
+   * click began came out, an Update panel or Look for space to free press,
+   * or a Start held for this turn. A queued task's directions can still batch.
+   */
+  private standing(row: InboxRow): RowStanding {
+    if (
+      row.origin === "captain" ||
+      row.facts?.kind === "answer-missing" ||
+      this.host.delivery.waitingOn(row).length > 0 ||
+      row.facts?.kind === "project-setup" ||
+      row.facts?.kind === "device-add" ||
+      row.facts?.kind === "terminal-step" ||
+      row.facts?.kind === "panel-update-asked" ||
+      row.facts?.kind === "move-space-asked" ||
+      (row.facts?.kind === "captain-start" && row.facts.move === "start") ||
+      (row.facts?.kind === "firstmate-task-handed" && row.facts.by === "captain")
+    )
+      return "now";
+    // A row a turn already took and gave back has had its wait.
+    const taken = row.attempts > 0 || row.failures > 0 || row.cuts > 0;
+    return !taken && row.createdAt >= this.startedAt && mayWait(row.facts) ? "waits" : "at-once";
+  }
+
+  /** The due rows one turn takes; a captain's live message carries the same ones. */
+  rowsForTurn(): InboxRow[] {
+    // SQLite reads a negative limit as none: a row behind any number of waiting ones is found.
+    const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, this.host.now(), {
+      limit: -1,
+    });
+    return turnRows(rows, (row) => this.standing(row) === "waits", this.reportHold?.count);
   }
 
   /**
@@ -120,10 +175,11 @@ export class FirstmateLane {
    *
    * The wake diet (WI-13): the first pending wake waits `WAKE_COALESCE_MS`
    * for its siblings, then everything pending drains as ONE turn - so a burst
-   * of crew reports or escalations is one interruption, not one each. The
-   * window is anchored to the oldest pending row's `createdAt` and read from
-   * the clock, so a stranded row from a past session (long aged) drains at
-   * once and a replay's frozen clock coalesces identically. The first mate's
+   * of crew reports or escalations is one interruption, not one each. While
+   * the first mate is busy, a routine report starts no turn of its own and
+   * rides the next one (`./routineWakes`). Both are read from the rows'
+   * `createdAt` and the clock, so a stranded row from a past session (long
+   * aged) drains at once and a replay's frozen clock coalesces identically. The first mate's
    * text names the app's tools in its own seat's words, whatever call chain
    * drains it.
    */
@@ -137,30 +193,31 @@ export class FirstmateLane {
   private async drainInWords(): Promise<void> {
     if (this.host.disposed() || this.host.running()) return;
     const now = this.host.now();
-    const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: 20 });
-    const oldest = rows[0];
-    if (!oldest) return;
-    const waited = now - oldest.createdAt;
-    // A captain's words never wait out the window, nor does the one retry
-    // for a message nothing took effect after, an answer a message of his
-    // waits on, how his setup click or the add his click began came out,
-    // an Update panel or Look for space to free press, or a Start held for
-    // this turn. A queued task's directions can still batch.
-    const waiting = rows.some(
-      (row) =>
-        row.origin === "captain" ||
-        row.facts?.kind === "answer-missing" ||
-        this.host.delivery.waitingOn(row).length > 0 ||
-        row.facts?.kind === "project-setup" ||
-        row.facts?.kind === "device-add" ||
-        row.facts?.kind === "terminal-step" ||
-        row.facts?.kind === "panel-update-asked" ||
-        row.facts?.kind === "move-space-asked" ||
-        (row.facts?.kind === "captain-start" && row.facts.move === "start") ||
-        (row.facts?.kind === "firstmate-task-handed" && row.facts.by === "captain"),
+    const rows = this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, now, { limit: -1 });
+    if (rows.length === 0) return;
+    // Stuck at its provider, the lane waits for the captain (docs/inbox.md,
+    // "Stuck at its provider"): their words that came since answer it, and
+    // any other wake joins the rows it keeps rather than asking again.
+    const stuck = this.host.options.inbox.stuck(FIRSTMATE_RECIPIENT);
+    if (stuck && stuck.crashes === undefined) {
+      if (!rows.some((row) => row.origin === "captain")) {
+        this.host.options.inbox.holdStuck(FIRSTMATE_RECIPIENT);
+        return;
+      }
+      this.host.options.inbox.unstick(FIRSTMATE_RECIPIENT);
+    }
+    const due = laneDue(
+      rows.map((row) => ({ row, standing: this.standing(row) })),
+      {
+        now,
+        windowMs: this.coalesceMs,
+        hold: this.reportHold,
+        lastTurnEnd: this.lastTurnEnd,
+      },
     );
-    if (waited < this.coalesceMs && !waiting) {
-      this.scheduleCoalesceDrain(this.coalesceMs - waited);
+    if (due === undefined) return;
+    if (due > now) {
+      this.scheduleDrain(due - now);
       return;
     }
     this.clearCoalesceTimer();
@@ -186,10 +243,7 @@ export class FirstmateLane {
     this.host.announceLimitCut();
     // Admission, the instructions served or a cut turn may have queued a
     // wake of their own: the batch is read after it.
-    const served = this.host.pictures.serve(
-      this.host.options.inbox.pending(FIRSTMATE_RECIPIENT, this.host.now(), { limit: 20 }),
-      admitted,
-    );
+    const served = this.host.pictures.serve(this.rowsForTurn(), admitted);
     const pending = served.rows;
     // A card click has its own turn: no operational report can borrow its
     // authority. Ordinary parked captain words retain their prior co-batching.
@@ -314,19 +368,27 @@ export class FirstmateLane {
   }
 
   /**
-   * Arm the coalescing window's re-poke (WI-13). One timer only - the window
-   * stays anchored to the first pending wake, so a later wake does not push
-   * the drain out. Unref'd so a quiet app can still exit; the clock decides
-   * drainability, so this is only the nudge that a lone wake needs when no
-   * later wake or tick would otherwise re-drain within the window.
+   * Arm the re-poke (WI-13) for when the lane is next due. One timer, always
+   * moved to the newest reading: a wake that goes at once must not wait
+   * behind the time a routine report set. Unref'd so a quiet app can still exit.
    */
-  private scheduleCoalesceDrain(ms: number): void {
-    if (this.coalesceTimer) return;
+  private scheduleDrain(ms: number): void {
+    this.clearCoalesceTimer();
     this.coalesceTimer = setTimeout(() => {
       this.coalesceTimer = undefined;
       void this.host.drain();
     }, ms);
     this.coalesceTimer.unref?.();
+  }
+
+  /**
+   * A turn of the captain's words starts, carrying what the lane holds: its
+   * own drain is moot, and the words answer a lane stuck at its provider, so
+   * what it kept rides this one try with them.
+   */
+  takeCaptainTurn(): void {
+    this.clearCoalesceTimer();
+    this.host.options.inbox.unstick(FIRSTMATE_RECIPIENT);
   }
 
   clearCoalesceTimer(): void {

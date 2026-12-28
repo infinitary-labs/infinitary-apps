@@ -11,7 +11,9 @@ import {
   journeyReach,
   readAndroidPartTimes,
 } from "./android-test-plan.ts";
-import { androidSource, androidWordsFile, androidWordsReach } from "./android-words.ts";
+import { ANDROID_CATALOG, androidSource, androidWordsFile, androidWordsReach } from "./android-words.ts";
+import { catalogHosts, HOST_MODULES } from "./phone-card-modules.ts";
+import { commentOnly } from "./source-comments.ts";
 
 /**
  * The Android check's chooser (docs/testing.md, "The Android check on request"), plain Node with no install.
@@ -63,13 +65,25 @@ function wordsReached(from: string, paths: readonly string[]): Map<string, strin
   } catch {
     return placed;
   }
+  let hostModules: Record<string, string[]> | undefined;
+  try { hostModules = JSON.parse(read(HOST_MODULES) ?? "null") ?? undefined; } catch { /* The catalog file keeps its own reach. */ }
+  const hosts = catalogHosts(ANDROID_CATALOG, hostModules, read);
   for (const path of changed) {
     let diff: string | undefined;
     try { diff = git("diff", "-U0", "--no-renames", from, "HEAD", "--", path); } catch { /* It keeps its own reach. */ }
-    const reach = androidWordsReach(diff, read(path), sources, path);
+    const reach = androidWordsReach(diff, read(path), sources, path, hosts);
     if (reach) placed.set(path, reach);
   }
   return placed;
+}
+
+/**
+ * INF-17036: the changed Kotlin files whose change since `from` touches only comments, which build the same app and
+ * tests and so reach no part; a side that cannot be read keeps its file.
+ */
+function commentOnlySince(from: string, paths: readonly string[]): string[] {
+  const show = (commit: string, path: string) => { try { return git("show", `${commit}:${path}`); } catch { return undefined; } };
+  return paths.filter((path) => commentOnly(path, show(from, path), show("HEAD", path)));
 }
 
 /** Whether a batch's change needs the Android check; an unreadable change does. */
@@ -121,10 +135,13 @@ function main(): void {
     summary.push(`The request names ${parts.join(", ")}.`);
   } else if (values.affected) {
     const from = leftAt(values.base);
-    const paths = changedSince(from);
+    const changed = changedSince(from);
+    const quiet = from && changed ? commentOnlySince(from, changed) : [];
+    const paths = changed?.filter((path) => !quiet.includes(path));
     const reach = journeyReach(paths, ANDROID_PARTS, from && paths ? wordsReached(from, paths) : undefined);
     parts = reach.parts;
     summary.push(parts.length ? `The change reaches ${parts.join(", ")}.` : "The change reaches no journey part.", ...reach.why);
+    if (quiet.length) summary.push(`These files change only comments, so they reach no part: ${quiet.join(", ")}.`);
   } else {
     parts = onDefault().map((part) => part.name);
     summary.push("The request runs every journey part.");

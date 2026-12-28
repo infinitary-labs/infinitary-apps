@@ -479,6 +479,35 @@ describe("a past card's task key", () => {
 });
 
 /**
+ * Turning off notes for work that merges on its own (`quiet-merge-notes.md`): a note closed
+ * unshown says so on its past card; an older desktop reads a card's ending strictly, so it
+ * gets the ending without the mark when its hello does not list the change.
+ */
+describe("a past card of a merge note never shown", () => {
+  const past = pastCardSchema.parse({
+    id: "meter-story",
+    taskId: "t1",
+    author: "crewmate",
+    title: "The upload survives restart",
+    meta: "crewmate",
+    body: "<p>Merged on its own at 9:30 AM</p>",
+    actions: [],
+    ending: { how: "host-withdrawal", at: 1, quietMerge: true },
+    answers: [],
+    messages: [],
+  });
+
+  it("says so to a reader that lists the change, and to an older one only that the app took it down", () => {
+    expect(pastCardFor("inf:cards:past", past, ["quiet-merge-notes"])).toEqual(past);
+    for (const channel of ["inf:cards:show", "inf:cards:past", "inf:cards:show-past"])
+      expect(pastCardFor(channel, past, ["past-card-files"])).toEqual({
+        ...past,
+        ending: { how: "host-withdrawal", at: 1 },
+      });
+  });
+});
+
+/**
  * INF-9315 part 1 (`past-card-files.md`): a past card carries its latest version's files for the
  * captain; an older desktop reads past cards strictly, so it gets the card without `files` when
  * its hello does not list `past-card-files`.
@@ -1165,5 +1194,53 @@ describe("what a card file's bytes said it is", () => {
   it("touches nothing else named kind, and hands back a value with no card file as it was", () => {
     const thread = { notes: [{ kind: "paragraph", excerpt: "The gauge reads 1.2 bar." }] };
     expect(withoutFileKinds(thread)).toBe(thread);
+  });
+});
+
+// #656 (`card-app-note.md`): Infinitary's own notes carry `appNote` so no
+// notifier shows their arrival, and an older desktop view reads a card strictly, so a
+// home sends it such a note without the mark rather than a card it refuses.
+describe("app note compatibility", () => {
+  const note = cardSchema.parse({
+    id: "firstmate-card-12-4f9a2c",
+    author: "firstmate",
+    priority: 31,
+    title: "What’s new in stable 9.9.9",
+    meta: "now",
+    body: "<p>Stable 9.9.8 → Stable 9.9.9</p>",
+    actions: [{ id: "done", label: "Got it", variant: "primary", default: true }],
+    status: "ready",
+    createdAt: 1,
+    appNote: true,
+  });
+  const reads = {
+    updates: true,
+    ended: true,
+    annotations: true,
+    files: true,
+    fileOrigins: true,
+    through: true,
+    skipped: true,
+    places: true,
+    liveReads: true,
+    answeredByCrewmate: true,
+    sent: true,
+    planSteps: true,
+  };
+
+  it("#656 leaves the mark out of a listed or pushed card for a view without the change, and keeps it for one with it", () => {
+    const { appNote: _mark, ...unmarked } = note;
+    const [listed] = legacyCardSnapshot([note], { ...reads, appNote: false }) as unknown[];
+    expect(cardSchema.omit({ appNote: true }).parse(listed)).toEqual(unmarked);
+    expect(legacyCardSnapshot([note], { ...reads, appNote: true })).toEqual([note]);
+    const entry = {
+      seq: 1,
+      channel: "inf:cards",
+      frame: JSON.stringify({ t: "push", seq: 1, channel: "inf:cards", payload: [note] }),
+    };
+    const pushed = (appNote: boolean) =>
+      JSON.parse(cardPushFor(entry, OWN_SPELLING, { ...reads, appNote })).payload;
+    expect(pushed(false)).toEqual([unmarked]);
+    expect(pushed(true)).toEqual([note]);
   });
 });

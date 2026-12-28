@@ -1,4 +1,5 @@
 import type { BatchRebuild, BatchRecord, OpenBatch } from "@shared/batches";
+import { heldVersions } from "./repairSet";
 
 /** The changes, by task and approved version, the open batch's version carries. */
 export function carriedBy(open: OpenBatch): BatchRebuild["members"] {
@@ -8,7 +9,11 @@ export function carriedBy(open: OpenBatch): BatchRebuild["members"] {
 /** A version of the open batch's branch and the changes, by task and version, it carried. */
 export type BatchBranchVersion = NonNullable<OpenBatch["earlier"]>[number];
 
-/** The versions of the open batch's branch `record` names now: the batch's own and each early run's. */
+/**
+ * The versions of the open batch's branch `record` names now: the batch's own and each early
+ * run's. While the batch holds, its repair set lists what its version carries: the batch's own
+ * list loses a change sent back, and a record saved before `OpenBatch.earlier` keeps it nowhere else.
+ */
 function namedBatchVersions(record: Pick<BatchRecord, "open" | "repairSet">): BatchBranchVersion[] {
   const open = record.open;
   if (!open) return [];
@@ -22,7 +27,11 @@ function namedBatchVersions(record: Pick<BatchRecord, "open" | "repairSet">): Ba
         ]
       : [],
   );
-  return [{ head: open.head, members: carriedBy(open) }, ...runs];
+  const held = open.hold?.head === open.head ? record.repairSet?.members : undefined;
+  const members = held?.length
+    ? held.map(({ taskId, head }) => ({ taskId, head }))
+    : carriedBy(open);
+  return [{ head: open.head, members }, ...runs];
 }
 
 /**
@@ -50,10 +59,12 @@ export function openBatchVersions(
  * crewmate may build its change on any version the branch showed, and the
  * record is all that later says which one its approved head sat on and
  * whether that one carried the change itself (`builtOnVersions`, `./line`).
- * A batch on another branch is another batch and starts with none. The same
- * record when nothing is to be kept.
+ * A batch on another branch is another batch and starts with none; what a
+ * version that held carried stays with the record (`withHeldCarried`). The
+ * same record when nothing is to be kept.
  */
-export function keptBatchVersions(previous: BatchRecord, next: BatchRecord): BatchRecord {
+export function keptBatchVersions(previous: BatchRecord, saved: BatchRecord): BatchRecord {
+  const next = withHeldCarried(previous, saved);
   const open = next.open;
   if (!open || previous.open?.branch !== open.branch) return next;
   // The first entry for a version wins, so the changes it was first saved with stand.
@@ -81,14 +92,16 @@ export const ENDED_VERSIONS_KEPT_MS = 14 * 24 * 60 * 60 * 1000;
  * `next`, as the record is about to be saved over `previous` at `now`, with
  * the versions a batch's branch carried kept on it: on the batch while it
  * stays open (`keptBatchVersions`), and on the record once it has ended
- * (`keptEndedVersions`). `Batches.save` writes nothing else.
+ * (`keptEndedVersions`), which comes first because an ended version may be
+ * one whose changes the record then keeps (`withHeldCarried`).
+ * `Batches.save` writes nothing else.
  */
 export function withBatchVersions(
   previous: BatchRecord,
   next: BatchRecord,
   now: number,
 ): BatchRecord {
-  return keptEndedVersions(previous, keptBatchVersions(previous, next), now);
+  return keptBatchVersions(previous, keptEndedVersions(previous, next, now));
 }
 
 /**
@@ -115,20 +128,23 @@ function keptEndedVersions(previous: BatchRecord, next: BatchRecord, now: number
       .map(({ head, members }) => ({
         head,
         at: now,
-        // What merged at the version carried here is on the default branch, so it hides nothing.
-        tasks: members
-          .filter(
-            (member) =>
-              !next.receipts.some(
-                (entry) => entry.taskId === member.taskId && entry.head === member.head,
-              ),
-          )
-          .map((member) => member.taskId),
+        tasks: members.filter((member) => !mergedAt(next, member)).map((member) => member.taskId),
       })),
   ];
   if (JSON.stringify(endedVersions) === JSON.stringify(next.endedVersions ?? [])) return next;
   const { endedVersions: _stale, ...rest } = next;
   return endedVersions.length ? { ...rest, endedVersions } : rest;
+}
+
+/**
+ * Whether a change a batch version carried has merged at the version it had
+ * there: its files are then on the default branch, so that batch version
+ * hides none of them from a later version of the change built on it.
+ */
+export function mergedAt(record: BatchRecord, carried: BatchRebuild["members"][number]): boolean {
+  return record.receipts.some(
+    (entry) => entry.taskId === carried.taskId && entry.head === carried.head,
+  );
 }
 
 /**
@@ -147,11 +163,19 @@ export function carriedVersions(record: BatchRecord, taskId: string): BatchBranc
   ];
 }
 
-/** The versions the record knows carried `taskId`'s own change, which are never that change's base. */
+/**
+ * The versions the record knows carried `taskId`'s own change at a version
+ * that has not merged (`mergedAt`), which are never that change's base.
+ */
 export function versionsCarryingOwn(record: BatchRecord, taskId: string): Set<string> {
+  const marked = [...record.line, ...(record.open?.members ?? [])].flatMap((entry) =>
+    entry.taskId === taskId && entry.onBatch ? [entry.onBatch] : [],
+  );
   return new Set([
-    ...carriedVersions(record, taskId)
-      .filter((version) => version.members.some((member) => member.taskId === taskId))
+    ...[...carriedVersions(record, taskId), ...marked, ...(record.heldCarried ?? [])]
+      .filter((version) =>
+        version.members.some((member) => member.taskId === taskId && !mergedAt(record, member)),
+      )
       .map((version) => version.head),
     ...(record.endedVersions ?? [])
       .filter((version) => version.tasks.includes(taskId))
@@ -170,4 +194,67 @@ export function endedBuiltOnVersions(record: BatchRecord, taskId: string): strin
   return (record.endedVersions ?? [])
     .map((version) => version.head)
     .filter((head) => !carryingIt.has(head));
+}
+
+/**
+ * Every batch or practice version a change's branch may hold other changes'
+ * work from, with the changes each carried: those the record keeps apart
+ * (`BatchRecord.heldCarried`), those the open batch's branch carried
+ * (`openBatchVersions`), those any crewmate was told to rebuild on, and those
+ * of ended batches that a change left. One of these an earlier build saved
+ * without its changes is among them with none, so a change built on it is
+ * left out rather than carried with work nobody can name (`ownWork`, `./ownEarlier`).
+ */
+export function recordedVersions(record: BatchRecord): BatchBranchVersion[] {
+  const told = (record.rebuilds ?? [])
+    .flatMap((entry) => [entry, ...(entry.earlier ?? [])])
+    .filter((entry) => entry.members.length > 0)
+    .map(({ on, members }) => ({ head: on, members }));
+  const first = new Map<string, BatchBranchVersion>();
+  for (const version of [
+    ...(record.heldCarried ?? []),
+    ...openBatchVersions(record),
+    ...told,
+    ...endedWithDepartures(record).map((head) => ({ head, members: [] })),
+  ])
+    if (!first.has(version.head)) first.set(version.head, version);
+  return [...first.values()];
+}
+
+/**
+ * The versions of ended batches that carried a change which has not merged at
+ * its version there: work that must not come back with a change built on one.
+ * On any other, all of that work is on the default branch.
+ */
+function endedWithDepartures(record: BatchRecord): string[] {
+  return (record.endedVersions ?? [])
+    .filter((version) => version.tasks.length > 0)
+    .map((version) => version.head);
+}
+
+/**
+ * `next` with what each version it names outside the open batch carried. A
+ * declared fix, its held versions and the base verified for it outlive the
+ * batch (`repairSet`), as an ended batch's version does (`endedVersions`),
+ * while `openBatchVersions` ends with it, and only these lists say which of a
+ * version's commits is whose. A version neither record can name is left
+ * without an entry; an ended one whose changes neither can say is kept with
+ * none, which still names it as a version nobody can read (`recordedVersions`).
+ */
+function withHeldCarried(previous: BatchRecord, next: BatchRecord): BatchRecord {
+  const known = [...recordedVersions(previous), ...recordedVersions(next)];
+  const named = new Set([
+    ...heldVersions(next),
+    ...endedWithDepartures(next),
+    ...(next.repairSet?.fixes ?? []).flatMap((fix) => (fix.base ? [fix.base] : [])),
+    ...[...next.line, ...(next.open?.members ?? [])].flatMap((entry) =>
+      entry.heldBase ? [entry.heldBase] : [],
+    ),
+  ]);
+  const heldCarried = [...named].flatMap(
+    (head) => known.find((version) => version.head === head) ?? [],
+  );
+  if (JSON.stringify(heldCarried) === JSON.stringify(next.heldCarried ?? [])) return next;
+  const { heldCarried: _was, ...rest } = next;
+  return heldCarried.length ? { ...rest, heldCarried } : rest;
 }

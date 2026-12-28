@@ -14,7 +14,7 @@ import {
   FSEVENTSD_RESTART_OP,
 } from "@shared/hostOps";
 import * as m from "@shared/i18n/messages.generated";
-import { type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
+import { type Said, type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import { slotSchema } from "@shared/modelSlots";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import {
@@ -29,6 +29,7 @@ import {
   dropStartedRefusal,
 } from "@shared/recordDrop";
 import { assignedToFirstmate } from "@shared/routingPolicy";
+import { CHANGE_SETTING_OP } from "@shared/settingPress";
 import type { BacklogStart } from "@shared/taskQueue";
 import {
   queueMissingRefusal,
@@ -54,6 +55,7 @@ import { stallCardId } from "./idleLadder";
 import { awaitsGo } from "./readyGo";
 import { crewRefusedOf } from "./refusedAccounts";
 import { REQUIRED_ACTION_TERMINAL } from "./requiredActionCard";
+import type { SettingPressCards } from "./settingPressCards";
 import { describeStatus } from "./settleService";
 import { planUnfiledWake } from "./startWakes";
 import type { ChoiceSource } from "./voiceClickOnly";
@@ -233,6 +235,27 @@ export class HostOps {
     this.fseventsdOff.check(id);
   }
 
+  private settingPress: Pick<SettingPressCards, "check" | "start"> | undefined;
+
+  setSettingPress(handler: Pick<SettingPressCards, "check" | "start">): void {
+    this.settingPress = handler;
+  }
+
+  /**
+   * A setting's card changes it only from the captain's own press on the app's
+   * card: never a body's script or a call's voice, nor a card another author wrote.
+   */
+  checkSettingPress(
+    card: { id: string; author: string },
+    effect: HostEffect,
+    source: ChoiceSource,
+  ): void {
+    if (effect.op !== CHANGE_SETTING_OP) return;
+    if (source !== "chrome" || card.author !== "host" || !this.settingPress)
+      throw new CardChoiceUnavailableError("undeclared");
+    this.settingPress.check(effect.arg, card.id);
+  }
+
   private terminalSteps: Pick<TerminalSteps, "check" | "start"> | undefined;
 
   /** Run in Terminal on a step's card (docs/required-actions.md, "A step that runs in your terminal"). */
@@ -305,6 +328,9 @@ export class HostOps {
         return {};
       case "turn-on-event-screen":
         this.eventScreen?.(effect.arg);
+        return {};
+      case CHANGE_SETTING_OP:
+        void this.settingPress?.start(effect.arg);
         return {};
       case "answer-run-card":
         // Answered in `CardActions`, which holds the clicked card's offer.
@@ -612,16 +638,16 @@ export class HostOps {
    * press passes every soft hold, so only the real limits refuse it; a
    * refusal is text for the record's inline line.
    */
-  async closeDoneFromRecord(taskId: string): Promise<{ ok: boolean; text: string }> {
+  async closeDoneFromRecord(taskId: string): Promise<{ ok: boolean; text: string; said?: Said }> {
     const record = this.core.options.tasks.get(taskId);
     const key = record?.key || taskId;
-    if (!record) return { ok: false, text: closeDoneMissingRefusal(key) };
+    if (!record) return { ok: false, ...closeDoneMissingRefusal(key) };
     if (record.status === "done" || record.status === "dropped")
-      return { ok: false, text: closeDoneClosedRefusal(key) };
+      return { ok: false, ...closeDoneClosedRefusal(key) };
     if (record.kind !== "work" || record.status !== "active")
-      return { ok: false, text: closeDoneNotStartedRefusal(key) };
+      return { ok: false, ...closeDoneNotStartedRefusal(key) };
     const done = await this.core.settling.done.close(taskId, { fromRecord: true });
-    return { ok: done.ok, text: done.text };
+    return { ok: done.ok, text: done.text, ...(done.said ? { said: done.said } : {}) };
   }
 
   /**
@@ -832,6 +858,27 @@ export class HostOps {
     };
   }
 
+  /** A started task with no crewmate and no saved conversation, which a Start opens a new one for. */
+  startsUnsaved(record: TaskRecord): boolean {
+    return TaskService.opensUnsaved(record) && !this.core.tasks.has(record.id);
+  }
+
+  /** Start on such a task (#1083): it opens a new conversation and reads what waits on its lane. */
+  async startUnsaved(record: TaskRecord, handle: string): Promise<string> {
+    // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
+    if (this.core.facts.laneHeld(record.id))
+      return `${handle} opens a new conversation once what holds its messages ends.`;
+    try {
+      const opened = await this.core.sessions.resumeTask(record.id, "lane-resume");
+      this.core.turns.carryOn(opened);
+    } catch (caught) {
+      // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
+      return `Could not start ${handle}: ${caught instanceof Error ? caught.message : String(caught)}`;
+    }
+    // i18n-exempt: served to the first mate's start tools; the captain's Start reads nothing back
+    return `Started ${handle}. Its crewmate carries on in a new conversation.`;
+  }
+
   /**
    * Start on a started task in the backlog (INF-2062): it leaves the
    * backlog, and its crewmate hears everything that waited on its lane,
@@ -867,14 +914,9 @@ export class HostOps {
       this.core.turns.deliverPendingToTask(task);
     } else {
       const now = this.core.options.tasks.get(record.id);
-      if (
-        now &&
-        TaskService.isResumable(now) &&
-        now.sessionFile &&
-        !this.core.facts.laneHeld(record.id)
-      )
+      if (now && TaskService.canOpen(now) && !this.core.facts.laneHeld(record.id))
         void this.core.sessions
-          .resumeTask(record.id)
+          .resumeTask(record.id, "lane-resume")
           .then((resumed) => this.core.turns.deliverPendingToTask(resumed))
           .catch(() => {
             // The row is durable; the tick sweep retries the resume.
@@ -917,6 +959,7 @@ export class HostOps {
         ? m.taskStartWithFirstmate({ task: handle })
         : // i18n-exempt: served to the first mate's start tools, never shown to a person
           `${handle} is assigned to you and was handed to you already; no crewmate starts on it. ${seatWords(FIRSTMATE_TASK_CLOSE_WORDS)}`;
+    if (this.startsUnsaved(record)) return undefined;
     if (record.status !== "open" || record.kind !== "work") {
       return `Cannot start ${handle} now: it is ${describeStatus(record)}, not queued work.${record.status === "dropped" ? (audience === "tool" ? ` On the captain’s request, use ${seatTool("update_task")} start_again to create a replacement.` : " Use Start again on its record to create a replacement.") : ""}`;
     }
@@ -932,10 +975,6 @@ export class HostOps {
       return startWaitRefusal(record, handle, blockers, audience, false, chainHead(graph, record));
     if (holds.some((hold) => hold.reason === "tag")) return tagWaitRefusal(handle, audience);
     return undefined;
-  }
-
-  private automaticReadsHours(): { automaticReadsHours?: true } {
-    return this.core.options.automaticReadsHours?.() ? { automaticReadsHours: true } : {};
   }
 
   private tellFirstmate(
@@ -962,7 +1001,6 @@ export class HostOps {
             : {}),
           ...(from ? { from } : {}),
           ...(panel ? { panel } : {}),
-          ...this.automaticReadsHours(),
         },
       },
       "agent",
@@ -1009,7 +1047,6 @@ export class HostOps {
           task: { id: record.id, key: record.key || record.id, title: record.title },
           at: this.core.now(),
           waits,
-          ...this.automaticReadsHours(),
         },
       },
       "agent",

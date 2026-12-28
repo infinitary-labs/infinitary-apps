@@ -9,6 +9,7 @@ import {
 } from "./appToolCommands";
 import {
   APP_TOOL_COMMANDS,
+  type AppToolRule,
   type AppToolVerbDef,
   appCommandDescription,
   isBridgedAppTool,
@@ -36,11 +37,10 @@ import type { AppToolWordsMode } from "./appToolWords";
  * mate: it passed the first mate evaluation, which runs the same cases on
  * tools and on commands, and the captain chose to switch it although 3.0% of
  * its command lines on a day of alpha work were refused and retried
- * (INF-15553, `switch-now`). A Pi first mate stays on tools in release
- * builds: on commands it failed two sign-off cases of that evaluation, each
- * opening with a card reply that named no title (INF-16278). Antigravity
- * seats no first mate (docs/antigravity-client.md), so its first mate row is
- * never read.
+ * (INF-15553, `switch-now`). They serve commands to a Pi first mate too: that
+ * choice held it back until a rerun passed, and it passed 235 of 300 runs on
+ * commands against 224 on tools (INF-16711). Antigravity seats no first mate
+ * (docs/antigravity-client.md), so its first mate row is never read.
  */
 
 /** The runtimes a crewmate or the first mate runs on, each with its own switch. */
@@ -61,7 +61,7 @@ export const APP_TOOL_COMMANDS_SWITCH: Readonly<Record<AppToolSeat, AppToolSwitc
   },
   firstmate: {
     claude: { alpha: true, release: true },
-    pi: { alpha: true, release: false },
+    pi: { alpha: true, release: true },
     antigravity: { alpha: true, release: false },
   },
 };
@@ -121,9 +121,10 @@ export function splitAppCommands<T extends { name: string }>(
  * Bridged tools served only as commands: a session on tools holds them in its
  * shell alone, never as typed tools (`sql`, docs/ui-plugins.md, "Agents'
  * queries"), following the standing aim of one set of app commands rather than
- * a second typed path.
+ * a second typed path, and `guide`, whose rules the prompt leaves out so that no
+ * request carries them (`crewGuides.ts`).
  */
-export const COMMAND_ONLY_TOOLS: ReadonlySet<string> = new Set(["sql"]);
+export const COMMAND_ONLY_TOOLS: ReadonlySet<string> = new Set(["sql", "guide"]);
 
 /** The tools a session served its tools as tools holds: all but the command-only ones. */
 export function servedAsTools<T extends { name: string }>(tools: readonly T[]): T[] {
@@ -196,7 +197,7 @@ export function appCommandLines(
     const entries: readonly AppToolVerbDef[] = def.verbs;
     const verbs = entries.flatMap((entry) => {
       const tool = byName.get(entry.tool);
-      return tool ? [{ entry, tool }] : [];
+      return tool && !entry.namedInPrompt ? [{ entry, tool }] : [];
     });
     if (verbs.length === 0) return [];
     const description = appCommandDescription(
@@ -217,18 +218,17 @@ export function appCommandLines(
 }
 
 /**
- * The sentence of a held tool's own text that opens with `rule.opens`, in its description or in
- * the named field's: the rule's one home stays the tool, so both modes read the same words.
+ * A rule's words in a held tool's own text: the sentence that opens with `rule.opens`, in its
+ * description or in the named field's, with all that follows it when the rule is `whole`. The
+ * rule's one home stays the tool, so both modes read the same words.
  */
-export function ruleSentence(
-  tool: HeldAppTool,
-  rule: NonNullable<AppToolVerbDef["rulesUnder"]>[number],
-): string | undefined {
+export function ruleSentence(tool: HeldAppTool, rule: AppToolRule): string | undefined {
   const parameters = tool.parameters as { properties?: Record<string, { description?: unknown }> };
   const text = rule.field ? parameters.properties?.[rule.field]?.description : tool.description;
   if (typeof text !== "string") return undefined;
   const at = text.indexOf(rule.opens);
-  return at < 0 ? undefined : firstSentence(text.slice(at));
+  if (at < 0) return undefined;
+  return rule.whole ? text.slice(at) : firstSentence(text.slice(at));
 }
 
 /**

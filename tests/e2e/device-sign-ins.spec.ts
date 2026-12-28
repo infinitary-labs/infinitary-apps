@@ -5,7 +5,10 @@ import { join } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import type { ClaudeAuthBackendOptions } from "../../src/core/claude/claudeAuth";
 import { NO_BROWSER } from "../../src/core/claude/claudeCli";
+import type { ClaudeModelRow } from "../../src/core/claude/claudeModelCatalog";
+import { CLAUDE_MODELS } from "../../src/core/claude/claudeModels";
 import { keychainServiceFor } from "../../src/core/claude/claudeQuota";
+import { acquireSessionLease } from "../../src/core/claude/claudeStoreLease";
 import { startComputerAccounts } from "../../src/core/helper/accounts";
 import { joinHome } from "../../src/core/helper/join";
 import { startSignIns } from "../../src/core/helper/signIns";
@@ -14,6 +17,7 @@ import { configureGitRoute } from "../../src/core/hostEnv";
 import { captainTurn, renderWake } from "../../src/core/orchestrator/wakes";
 import { catalogRefreshesSettled } from "../../src/core/pi/modelRuntime";
 import type { QuotaHttp } from "../../src/core/quota/http";
+import { OPENCODE_GO_USAGE_URL } from "../../src/core/quota/providers/opencodeGo";
 import { DEVICE_FORGE_WORDS } from "../../src/renderer/src/settings/deviceForgeWords";
 import type { ACTIONS } from "../../src/shared/actions";
 import { CLAUDE_CLIENT_MISSING_TEXT } from "../../src/shared/claudeClient";
@@ -64,9 +68,10 @@ import {
   openModelsBoard,
   setLevelInPanel,
 } from "./modelsBoard";
+import * as openCodeGoThere from "./openCodeGoThere";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
-import { served } from "./providerRequest";
+import { latestServedTurn, served } from "./providerRequest";
 import { feedLineOf } from "./rails";
 import { savedText } from "./savedText";
 import { expectNoCard, showCard, shownCard, shownCardFrame } from "./stack";
@@ -217,6 +222,7 @@ const allowance: QuotaHttp = async (url, init) => {
           },
         }
       : { status: 401 };
+  if (url === OPENCODE_GO_USAGE_URL) return openCodeGoThere.monthSpent();
   return { status: 404 };
 };
 
@@ -401,6 +407,10 @@ async function homeAndComputer(
     sameVersion?: true;
     /** Lays out that computer's data folder before it starts, such as its saved accounts. */
     prepare?: (dataDir: string) => void;
+    /** What Claude's client there lists, read in each account's folder; none otherwise. */
+    claudeList?: { read: (configDir: string) => Promise<ClaudeModelRow[]>; version: string };
+    /** The contract changes that computer says it takes, as an older version lists fewer; every one otherwise. */
+    changes?: readonly string[];
   } = {},
 ) {
   process.env.PI_OFFLINE = "1";
@@ -438,6 +448,7 @@ async function homeAndComputer(
     log: () => {},
     // Every git it starts reaches GitHub through its own endpoint, with its own sign-in.
     gitHelper: HELPER,
+    ...(options.changes ? { changes: options.changes } : {}),
     ...(options.sameVersion
       ? {
           appVersion: JSON.parse(readFileSync(join(builtAppDir(), "package.json"), "utf8")).version,
@@ -457,11 +468,16 @@ async function homeAndComputer(
             claude: options.claude ?? { available: () => false },
             // Its model list is never this Mac's own client's: the script answers
             // none, so a Claude account there lists Claude's shipped catalog.
-            claudeList: {
-              read: async () => {
-                throw new Error(CLAUDE_CLIENT_MISSING_TEXT);
-              },
-            },
+            claudeList: options.claudeList
+              ? {
+                  read: options.claudeList.read,
+                  clientVersion: async () => options.claudeList?.version,
+                }
+              : {
+                  read: async () => {
+                    throw new Error(CLAUDE_CLIENT_MISSING_TEXT);
+                  },
+                },
           }),
       }),
   });
@@ -579,7 +595,7 @@ test("a computer signs in to its own subscriptions from Settings here, and nothi
   await recordOpens(app);
   await group.locator('[data-connect-provider="openai-codex"]').click();
   const codex = group.locator('[data-sign-in-step="openai-codex"]');
-  await codex.getByRole("button", { name: /^Browser login/ }).click();
+  await codex.getByRole("button", { name: m.accountsConnectBrowser(), exact: true }).click();
   await codex.getByRole("button", { name: "Open the link", exact: true }).click();
   await expect.poll(() => opened(app)).toHaveLength(1);
   const [link = ""] = await opened(app);
@@ -826,6 +842,124 @@ test("a computer's own Claude account keeps going on credits, turned on by keys 
   await page.keyboard.press("Escape");
 });
 
+// The approved plan for OpenCode Go's credits: the switch works on every
+// computer, and "older work computers show the item dim", saying to update them.
+test("a computer's own OpenCode Go account keeps going on credits, turned on by keys from its row here", async () => {
+  const { page, deviceId } = await homeAndComputer({ prepare: openCodeGoThere.seedAccount });
+  await openIntelligence(page, deviceId);
+  const { row, item } = await openCodeGoThere.openKeepGoing(page);
+  await expect(item).toHaveAttribute("aria-checked", "false");
+  await focusOn(item);
+  await pressKey(item, "Enter");
+  await expect(item).toHaveAttribute("aria-checked", "true");
+  await expect(row).toContainText(m.settingsSubscriptionsCreditsOpenCodeUnknown());
+  await expect(row).toContainText(m.settingsSubscriptionsCreditsKeepsGoing());
+});
+
+test("an older computer's OpenCode Go account shows Keep going on credits dim, saying to update it", async () => {
+  const older = { prepare: openCodeGoThere.seedAccount, changes: openCodeGoThere.olderChanges };
+  const { page, deviceId } = await homeAndComputer(older);
+  await openIntelligence(page, deviceId);
+  const { item } = await openCodeGoThere.openKeepGoing(page);
+  await expect(item).toHaveAttribute("aria-disabled", "true");
+  await expect(item).toContainText(m.settingsDevicesSignInsKeepGoingUpdate());
+});
+
+// The check-other-computers part of the approved plan for checking new
+// models while the fleet works ("allow model catalog update to happen even
+// if the account is being used ... a consistent experience across all
+// providers"): a Claude row on a computer that runs work offers Check for
+// new models as this Mac's rows do, its client there is asked while a
+// session there holds the account's store, and the row names the model it
+// gained; the first mate's models-check reaches that row the same way.
+test("a computer's Claude row checks for new models there while a session uses the account, from its menu here or the first mate", async () => {
+  const claude = scriptedClaude();
+  const saved = savedPasswords(true, claude.holds);
+  // The client there before and after a new Sonnet shipped: the shipped
+  // catalog, by id alone as model-lists.spec.ts's stand-in answers.
+  const current: ClaudeModelRow[] = CLAUDE_MODELS.map((model) => ({ value: model.id }));
+  // The next Sonnet after the catalog's newest, which the catalog cannot
+  // name yet, so the row names it by its id as a home row does.
+  const sonnet = CLAUDE_MODELS.find((model) => model.id.includes("sonnet"));
+  const [major, minor] = (sonnet?.id.match(/(\d+)-(\d+)$/) ?? []).slice(1).map(Number);
+  if (!sonnet || major === undefined || minor === undefined)
+    throw new Error("the shipped catalog names no Sonnet");
+  const gained = { id: sonnet.id.replace(/\d+-\d+$/, `${major}-${minor + 1}`) };
+  const listed = { rows: current, folders: [] as string[] };
+  const { app, page, deviceId } = await homeAndComputer({
+    claude: claude.options,
+    keychain: saved.keychain,
+    claudeList: {
+      read: async (configDir) => {
+        listed.folders.push(configDir);
+        return listed.rows;
+      },
+      version: "2.1.356",
+    },
+  });
+  await openIntelligence(page, deviceId);
+  const claudeRow = await signInClaudeThere(page, deviceId);
+  await expect.poll(() => listed.folders.length, { timeout: 25_000 }).toBeGreaterThanOrEqual(1);
+  const accountId = await claudeRow.getAttribute("data-account-row");
+  if (!accountId) throw new Error("the Claude row there names no account");
+  const folder = listed.folders[0];
+  if (!folder) throw new Error("the client there read no list");
+  listed.rows = [{ value: gained.id }, ...current];
+  // A crewmate's session there holds the account's store for the whole press.
+  const release = await acquireSessionLease(folder);
+  try {
+    const before = listed.folders.length;
+    const kebab = claudeRow.getByRole("button", { name: /actions$/ });
+    await pressKey(kebab, "Enter");
+    const item = page.getByRole("menuitem", {
+      name: new RegExp(m.settingsSubscriptionsMenuCheckModels()),
+    });
+    await expect(item).toContainText(m.settingsSubscriptionsMenuCheckModelsDetail());
+    const group = page.locator(`[data-device-sign-ins="${deviceId}"]`);
+    await regionShot(group, test.info().outputPath("evidence", "computer-row-menu.png"));
+    await focusOn(item);
+    await pressKey(item, "Enter");
+    const line = group.locator(`[data-model-check="${accountId}"]`);
+    await expect(line).toContainText(
+      m.settingsSubscriptionsModelCheckDoneClaude({ version: "2.1.356" }),
+      { timeout: 25_000 },
+    );
+    await expect(line).toContainText(
+      m.settingsSubscriptionsModelCheckNewNotInUse({ model: gained.id }),
+    );
+    expect(listed.folders.length).toBeGreaterThan(before);
+    // Focus returns to the row's menu button when the menu closes, and its
+    // label on rest would hang over the hero picture's edge.
+    await kebab.evaluate((button) => button.blur());
+    await expect(page.locator("[data-icon-label]")).toBeHidden();
+    await heroShot(app.app, page, {
+      region: group.locator(`[data-account-block="${accountId}"]`),
+      anchors: [page.locator(`[data-computer-tab="${deviceId}"]`)],
+      name: "model-check-on-computers",
+      dir: test.info().outputPath("evidence"),
+    });
+
+    const pressed = listed.folders.length;
+    // The first mate's prompt is behind Settings, which Escape closes.
+    await page.keyboard.press("Escape");
+    await ask(page, "models-check", { accountId, deviceId });
+    await expect.poll(() => listed.folders.length, { timeout: 25_000 }).toBeGreaterThan(pressed);
+    // The first mate is told what the row was: the read there landed, asked as Claude Code 2.1.356.
+    const answered = () =>
+      (app.mockProvider?.requestBodies() ?? [])
+        .flatMap((body) => latestServedTurn(body)?.toolResults ?? [])
+        .some(
+          (text) =>
+            /"outcome":\s*"checked"/.test(text) &&
+            /"client":\s*"claude-code"/.test(text) &&
+            /"clientVersion":\s*"2\.1\.356"/.test(text),
+        );
+    await expect.poll(answered, { timeout: 25_000 }).toBe(true);
+  } finally {
+    release();
+  }
+});
+
 test("a computer's own account is preferred, renamed and paused by keys from its row here, and saved only there", async () => {
   const { app, page, deviceId, dataDir } = await homeAndComputer();
   await openIntelligence(page, deviceId);
@@ -960,28 +1094,26 @@ test("the first mate's cards for a computer open its row or its GitHub sign-in, 
     await expect(page.locator("[data-settings-column]")).toHaveCount(0);
   });
 
-  for (const action of ["home-move", "standby-keep"] as const)
-    await test.step(`the ${action} card chooses its row, where the captain's own button is, and starts nothing`, async () => {
-      const offer = offeredCard(action, { deviceId }, devices, { standbys: [] });
-      await askFor(action, { deviceId });
-      const card = await handoverCard(page, offer);
-      await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
-      const row = page.locator(`[data-device-row="${deviceId}"]`);
-      // The captain's own choice is that row's switch: Runs your first mate for a move, Can run your first mate for a copy.
-      await expect(
-        row
-          .locator(`[data-ability="${action === "home-move" ? "runs" : "run"}"]`)
-          .getByRole("switch"),
-      ).toHaveAttribute("aria-checked", "false");
-      // Nothing started: no move's Ready list, and no copy kept.
-      await expect(page.locator(`[data-home-move="${deviceId}"]`)).toHaveCount(0);
-      expect(
-        (await page.evaluate(() => window.infinitary.devices.standby.list())).standbys.map(
-          (view) => view.deviceId,
-        ),
-      ).toEqual([]);
-      await leaveSettings(page);
-    });
+  await test.step("the home-move card chooses its row, where the captain's own button is, and starts nothing", async () => {
+    const offer = offeredCard("home-move", { deviceId }, devices);
+    await askFor("home-move", { deviceId });
+    const card = await handoverCard(page, offer);
+    await pressKey(card.getByRole("button", { name: offer.label, exact: true }), "Enter");
+    const row = page.locator(`[data-device-row="${deviceId}"]`);
+    // The captain's own choice is that row's switch, Runs your first mate.
+    await expect(row.locator('[data-ability="runs"]').getByRole("switch")).toHaveAttribute(
+      "aria-checked",
+      "false",
+    );
+    // Nothing started: no move's Ready list, and no copy kept.
+    await expect(page.locator(`[data-home-move="${deviceId}"]`)).toHaveCount(0);
+    expect(
+      (await page.evaluate(() => window.infinitary.devices.standby.list())).standbys.map(
+        (view) => view.deviceId,
+      ),
+    ).toEqual([]);
+    await leaveSettings(page);
+  });
 
   await test.step("the GitHub card opens Integrations with that computer's code started", async () => {
     const signIns = async () =>

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { belowTaskScore } from "../../../tests/helpers/belowTaskScore";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { processRoots } from "../placed/processRoots";
 import { TASK_OOM_SCORE_ADJ } from "../taskPrograms";
 import { answerTarget, probeLoopback } from "./pageAnswers";
 import { PAGE_START_FILE_NAME, PAGE_START_LOG, type PageStart, PageStarts } from "./pageStarts";
@@ -103,6 +104,10 @@ describe("a page's saved start", () => {
     expect(outcome).toEqual({ kind: "answered", log: join(folders, "t1", PAGE_START_LOG) });
     expect(starts.starting("t1")).toBe(false);
     expect(await probeLoopback("127.0.0.1", port)).toBe("answered");
+    // INF-18541's approved plan ends a held command, which a start is, unlike its crewmate's session.
+    const [pid] = [...processRoots.read()].find(([, owner]) => owner === "t1") ?? [];
+    expect(pid).toEqual(expect.any(Number));
+    expect(processRoots.sessions().has(pid ?? 0)).toBe(false);
     const log = readFileSync(join(folders, "t1", PAGE_START_LOG), "utf8");
     expect(log).toContain("building");
     expect(log).toContain("listening");

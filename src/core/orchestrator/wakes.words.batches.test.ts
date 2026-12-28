@@ -157,6 +157,23 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
         "[fm-op] no check has started on a batch of the captain's approved changes in project \"meter\" (repo_id p-7a21): #31 (https://github.com/acme/meter/pull/31) at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, carrying MTR-12, MTR-14, has waited 2h since the app pushed it, and nothing counts its empty reading as no checks, so it never merges as it stands. A change's absentChecks declaration covers only its own pushed branch: the batch pull request runs the project's pull request checks. Offer the captain on one card the way that fits what you can find out: 1. if the project's pull requests run no checks, the captain turns off Require pull request checks for it (app_change's project-settings requireChecks false, on their words), and the batch merges at the app's next look; 2. if a change's crewmate holds evidence that the project's pull requests run none, steer it to declare that with check_change absentChecks project true; 3. if the project's pull request checks exist and the host never started them, as in a host outage, stop the batch with app_change's project-batch-control stop once the host runs again, which closes this pull request and puts its changes back in line, then start-now. You hear this once for this version.",
     },
   ],
+  "batch-start-failed": [
+    {
+      // INF-17435: a start-now is answered before its batch forms, so the first mate that asked
+      // for it hears here that it started none, and why.
+      name: "a start-now none of whose changes could go in a batch",
+      wake: {
+        facts: {
+          kind: "batch-start-failed",
+          project: { id: "p-7a21", name: "meter" },
+          reason:
+            "None of the changes in line could go in a batch, so no batch started. Each change's task says why.",
+        },
+      },
+      words:
+        "[fm-op] your start-now started no batch in project \"meter\" (repo_id p-7a21): None of the changes in line could go in a batch, so no batch started. Each change's task says why. The Batches panel shows this too. Every change still approved and in line keeps its place, and the next batch forms from them once the project's gap passed. Ask start-now again only once that reason is gone.",
+    },
+  ],
   "batch-unmerged": [
     {
       // Outside issue #1941: a batch whose checks passed kept failing to merge for hours with
@@ -446,6 +463,24 @@ const CASES: WordsCases<OwnBatchWakeKind> = {
       },
       words:
         "Your declared fix at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c started no early run in its held batch #31 (https://github.com/acme/meter/pull/31): the fix does not build on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, the version the batch holds, so an early run cannot carry it as its own difference from that version; build the fix on 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0 and confirm its story again for the batch's checks to run with it before approval. Nothing was pushed, and the batch stays held at 5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0, so no checks run with the fix before approval. An approval of 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c combines the fix with the held changes, as without an early run.",
+    },
+    {
+      // A start that failed is tried again, so nothing says that no checks will run with the fix.
+      name: "the fix's own crewmate hears the app could not push the run",
+      wake: {
+        facts: {
+          kind: "batch-trial-not-started",
+          head: "7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c",
+          held: "5f0c2a9e41b7d3c8a6e2f9b0d4c1a7e3b8f6d2c0",
+          reason:
+            "the app could not combine or push it: Command failed: git push --quiet: ssh: connect to host github.com port 22: Operation timed out",
+          retry: true,
+          change: "#31",
+          url: "https://github.com/acme/meter/pull/31",
+        },
+      },
+      words:
+        "Your declared fix at 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c has no early run yet in its held batch #31 (https://github.com/acme/meter/pull/31): the app could not combine or push it: Command failed: git push --quiet: ssh: connect to host github.com port 22: Operation timed out. The app tries again each time it looks at the batch, so confirm nothing again for this version. If the batch still has no run with the fix when you next read it, report that reason. An approval of 7c3e9a1f5b2d8c4a0e6f1b9d3a7c5e2f8b4d0a6c combines the fix with the held changes, as without an early run.",
     },
     {
       // The held batch's repair, another task, hears the same.

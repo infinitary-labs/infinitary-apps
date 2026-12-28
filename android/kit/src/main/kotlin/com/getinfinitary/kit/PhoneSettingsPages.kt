@@ -238,6 +238,9 @@ data class PhoneProjectsPage(
     data class Asks(val title: String, val label: String, val description: String, val fixed: Boolean, val asksFirst: Boolean)
     @Serializable
     data class Rigor(val title: String, val description: String, val fixed: String? = null, val value: String, val choices: List<PhoneChoice>)
+    /** Whether work that merges on its own leaves a note, and what on and off do behind the row's info mark; absent as [DecisionCards] is. */
+    @Serializable
+    data class MergeNotes(val title: String, val info: String, val on: Boolean)
     /** Who answers its crewmates' decision cards; absent for the personal workspace and from an older computer. */
     @Serializable
     data class DecisionCards(val title: String, val description: String, val consents: String, val value: String, val choices: List<PhoneChoice>)
@@ -265,6 +268,7 @@ data class PhoneProjectsPage(
         val personal: Boolean,
         val delivery: Delivery,
         val asks: Asks,
+        val mergeNotes: MergeNotes? = null,
         val decisionCards: DecisionCards? = null,
         val rigor: Rigor,
         val cost: Cost? = null,
@@ -280,11 +284,24 @@ data class PhoneRunbooksPage(
     val groups: List<Group>,
     val foot: String,
 ) {
-    /** `from`, `notes` and `apply` belong to a project's runbook: its repository and commit, what waits, and Apply. */
+    /**
+     * `from` is where an added or a project's runbook comes from and `notes` what waits; `apply` belongs to a project's
+     * runbook, and `presses` to an added one: its Update or Turn back on, and its Remove.
+     */
     @Serializable data class Book(
         val id: String, val name: String, val description: String, val enabled: Boolean, val error: String? = null,
         val from: String? = null, val notes: List<String>? = null, val apply: Apply? = null,
+        val presses: List<Press>? = null,
     )
+
+    /**
+     * A press on an added runbook's row, by its record's id; `ask` is the question that comes first, and `refused` what
+     * an Update that changed nothing says.
+     */
+    @Serializable data class Press(
+        val kind: String, val id: String, val label: String, val ask: Ask? = null, val refused: String? = null,
+    )
+    @Serializable data class Ask(val question: String, val confirm: String, val keep: String)
     @Serializable data class Apply(val commit: String, val label: String)
     @Serializable data class Group(val id: String, val label: String, val empty: String? = null, val books: List<Book>)
 }

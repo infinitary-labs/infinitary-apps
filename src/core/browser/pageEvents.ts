@@ -11,6 +11,7 @@ import {
   signedIn,
   siteOf,
   toldApp,
+  withoutFragment,
 } from "./browserRecord";
 import { attachPick } from "./captainFiles";
 import { browserCommand } from "./commandWords";
@@ -82,7 +83,15 @@ export class PageEvents {
     const live = (): boolean => this.core.browsers.get(taskId) === browser;
     const notices = browser.notices;
     return {
-      onNavigated: (url) => {
+      onNavigated: (url, sameDocument) => {
+        const address = withoutFragment(url);
+        if (sameDocument) {
+          // The hidden key may still be on the page, now at this address.
+          if (entry.hidden) browser.hiddenAddresses.add(address);
+        } else {
+          if (entry.reloading) browser.hiddenAddresses.delete(address);
+          entry.hidden = browser.hiddenAddresses.has(address) || undefined;
+        }
         entry.refs = this.core.newBook(taskId);
         entry.answered = undefined;
         // A new document has none of the old one's file fields.
@@ -190,10 +199,15 @@ export class PageEvents {
       ...(url && url !== "about:blank" ? { lastUrl: url } : {}),
     };
     const viewport = { ...browser.size };
+    const held = browser.control === "captain";
     return {
       events: this.pageEvents(taskId, browser, entry),
       viewport,
-      opened: (page) => {
+      opened: async (page) => {
+        // The return that ran while it opened reached only the pages it found.
+        if (held && (browser.returning || browser.control !== "captain")) {
+          await page.revokeAsks().catch(() => undefined);
+        }
         if (
           this.core.browsers.get(taskId) !== browser ||
           browser.pages.length >= TASK_BROWSER_PAGES_MAX
@@ -204,7 +218,7 @@ export class PageEvents {
         entry.page = page;
         browser.pages.push(entry);
         // Opened while the captain holds the browser, its sites may copy for the captain too.
-        if (browser.control === "captain") page.allowCopies();
+        if (browser.control === "captain" && !browser.returning) page.allowCopies();
         // A resize while it opened went to the pages it found; this one follows.
         if (!sameSize(viewport, browser.size)) {
           void page.resize({ ...browser.size }).catch(() => undefined);

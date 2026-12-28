@@ -176,7 +176,10 @@ describe("when a task's files may be freed", () => {
       "has a program in its folders",
       { holders: async () => ({ status: "checked", holders: [holder] }) },
     ],
-    ["cannot be checked for programs", { holders: async () => ({ status: "unreadable" }) }],
+    [
+      "cannot be checked for programs",
+      { holders: async () => ({ status: "unreadable", why: "lsof exited 1" }) },
+    ],
   ])("leaves a task that %s", async (_, options) => {
     const { temp, files } = await setup(options);
     const built = cache(join(temp, "swift-build"));
@@ -355,8 +358,8 @@ describe.runIf(process.platform === "darwin")("a resting task's files on a Mac",
     const copies = [model, join(work, "assets", "voice.bin")].concat(
       names.map((name) => join(second, "assets", name)),
     );
-    const own = () => copies.map((file) => unsharedBytes(file));
-    expect(own()).toEqual(copies.map(() => 256 * KIB));
+    const own = () => Promise.all(copies.map((file) => unsharedBytes(file)));
+    expect(await own()).toEqual(copies.map(() => 256 * KIB));
     const before = [...copies, edited].map(seen);
     const status = await git(work, ["status", "--porcelain"]);
 
@@ -372,8 +375,8 @@ describe.runIf(process.platform === "darwin")("a resting task's files on a Mac",
     });
     await files.sweep();
 
-    expect(own()).toEqual(copies.map(() => 0));
-    expect(unsharedBytes(outside)).toBe(256 * KIB);
+    expect(await own()).toEqual(copies.map(() => 0));
+    expect(await unsharedBytes(outside)).toBe(256 * KIB);
     expect([...copies, edited].map(seen)).toEqual(before);
     expect(await git(work, ["status", "--porcelain"])).toBe(status);
     expect(await git(second, ["status", "--porcelain"])).toBe("");

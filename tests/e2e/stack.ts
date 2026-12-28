@@ -115,6 +115,28 @@ export const pager = (page: Page, count: number) =>
 export const pagerAt = (page: Page, position: number, count: number) =>
   page.locator(`[data-card-pager][data-pager-position="${position}"][data-pager-count="${count}"]`);
 
+/**
+ * Returns once the crewmate writing the card titled `title` has put it up and
+ * closed out, so the stage may draw it (docs/card-threads.md, "When a card
+ * reaches the stage"). A journey that waits for a scripted crewmate's card
+ * waits here first: the crewmate's start, each of its commands and its
+ * close-out are processes of their own, which a slow computer stretches past
+ * the ordinary limit. The read of the card that follows keeps that limit, so
+ * it holds the window to drawing a card that is ready.
+ */
+export async function crewCardReady(page: Page, title: string): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(async (wanted) => {
+          const card = (await window.infinitary.cards.list()).find((open) => open.title === wanted);
+          return card ? (card.awaiting ?? "ready") : "not up";
+        }, title),
+      { message: `the crewmate's card titled "${title}" is ready to draw`, timeout: 45_000 },
+    )
+    .toBe("ready");
+}
+
 /** Pages forward from the shown card until the requested card draws or the stack wraps. */
 export async function showCard(page: Page, title: string): Promise<void> {
   const heading = shownCard(page, title);

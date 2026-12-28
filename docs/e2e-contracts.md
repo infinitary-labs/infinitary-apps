@@ -308,7 +308,13 @@ A card's title shows in more than one place: on the card, in the last turn's rep
 A page-wide lookup by those words matches whichever of them is there, so a journey that waited for a card by its title passed on the reply while the card had not come up, or failed on two matches once the card had: the reply bubbles alone broke several journeys in a day (FI3-1113).
 So a spec finds a thing by its place, and reads words only inside it.
 
-- **A card** is `shownCard(page, title)` (`tests/e2e/stack.ts`), the shown entry's region named by its title; `showCard` pages to it, and `expectNoCard(page, title)` returns once no open card has that title, read from the core's stack (`cards.list`) and the stage.
+- **A card** is `shownCard(page, title)` (`tests/e2e/stack.ts`),
+  the shown entry's region named by its title;
+  `showCard` pages to it,
+  `crewCardReady(page, title)` first gives a scripted crewmate its own time to start,
+  put the card up and close out,
+  and `expectNoCard(page, title)` returns once no open card has that title,
+  read from the core's stack (`cards.list`) and the stage.
 - **The pager** is `pager(page, count)` and `pagerAt(page, position, count)`, over `data-card-pager`, never its words.
 - **A feed line** is a task's line by its event and key (`reportLine`, `startedLine`, `putInLine`, `statusLine`, `taskLine` in `tests/e2e/rails.ts`), or a task-less line by its writer's own words, imported: `feedLineOf(page, event)`, an action's `done` words, or the composer the product calls, with the spec's own data.
 - **Other words** come from their owner (above) and are looked up inside the region that shows them: a row, a card's body, a dialog, a section through its helper (`modelsSection`, `dockRegion`).

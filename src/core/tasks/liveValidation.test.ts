@@ -93,7 +93,17 @@ describe("Careful's accepted live-validation contract", () => {
     expect(acceptedValidation(review(passed, head, { verdict: "inconclusive" }), head).ready).toBe(
       false,
     );
-    expect(() => review(failed, later)).toThrow("Request a fresh review turn");
+    const codeOnly = review(planned, later).reviews[0];
+    if (!codeOnly) throw new Error("The fixture must record code clearance.");
+    // An assignment that still names the other commit's failure is refused.
+    const naming = { ...validationAssignment(failed, later), revision: 2 };
+    expect(() =>
+      recordValidation(
+        failed,
+        { ...codeOnly, revision: 2 },
+        { ...ctx, head: later, reviewer: "reviewer", assignment: naming },
+      ),
+    ).toThrow("Request a fresh review turn");
     const sameFiles = () => true;
     expect(acceptedValidation(failed, later, sameFiles)).toMatchObject({
       ready: false,
@@ -102,8 +112,6 @@ describe("Careful's accepted live-validation contract", () => {
     expect(proofAwaitingReader(failed, later, sameFiles)).toBeUndefined();
     expect(proofAwaitingReader(failed, head)).toEqual({ run: 2, head });
 
-    const codeOnly = review(planned, later).reviews[0];
-    if (!codeOnly) throw new Error("The fixture must record code clearance.");
     const assigned = validationAssignment(failed, later);
     const nextFailure = recordValidation(
       failed,

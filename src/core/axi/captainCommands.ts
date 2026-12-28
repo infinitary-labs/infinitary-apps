@@ -158,7 +158,8 @@ function listed(
     if (all.length > 0 && !known.has(field))
       invalid(`No field ${field} on these rows`, [`Fields: ${[...known].join(", ")}`]);
   const shown = asked.length > 0 ? asked : fields;
-  // A list kept oldest first answers a short --limit with its newest rows, still oldest first.
+  // Only activity sets newestLast: its feed arrives oldest first and a short --limit keeps its
+  // newest rows, still oldest first. Every other list, card thread replies included, keeps its first.
   const rows = (newestLast ? all.slice(-limit) : all.slice(0, limit)).map((row) =>
     Object.fromEntries(shown.map((field) => [field, row[field] ?? ""])),
   );

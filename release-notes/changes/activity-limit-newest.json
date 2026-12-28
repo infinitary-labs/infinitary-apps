@@ -1,9 +1,14 @@
 {
-  "entries": [],
-  "exclusions": [
+  "entries": [
     {
       "id": "activity-limit-newest",
-      "reason": "Internal: the crew's activity command with a small limit now returns the newest matching lines instead of the oldest. Nothing a person sees in the app changes."
+      "kind": "fix",
+      "area": "tasks",
+      "title": "Activity from infinitary-axi shows the newest lines when you limit it",
+      "body": "When you asked infinitary-axi for a task's activity and limited how many lines it shows, it gave the task's oldest lines, so asking for one line showed when the task started instead of what happened last. It now gives the newest lines, still listed oldest first.",
+      "noPicture": "Only what the terminal command prints changes; nothing in a window does.",
+      "provenance": { "origin": "change" }
     }
-  ]
+  ],
+  "exclusions": []
 }

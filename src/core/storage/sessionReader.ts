@@ -566,12 +566,9 @@ export class SessionTail {
     this.path = path;
   }
 
-  /**
-   * Follows the file at `ino` and `size`, from its start again when it is
-   * `rewritten` or cannot hold what was read; true when it does.
-   */
-  follow(ino: number, size: number, rewritten = false): boolean {
-    const restarted = rewritten || size < this.offset || ino !== this.ino || this.dialect === null;
+  /** Follows the file at `ino` and `size`; true when it reads from its start again. */
+  follow(ino: number, size: number): boolean {
+    const restarted = size < this.offset || ino !== this.ino || this.dialect === null;
     if (restarted) {
       this.offset = 0;
       this.dialect = sessionDialectAt(this.path);

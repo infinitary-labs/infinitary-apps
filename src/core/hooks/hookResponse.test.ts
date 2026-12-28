@@ -258,13 +258,16 @@ describe("the response a call came in", () => {
     expect(await responses.of(path, "toolu_01")).toEqual({ id: "u-a1", index: 1 });
   });
 
-  it("numbers a new response written in place over an earlier one, the copy's size, change time and last bytes kept", async () => {
+  it("numbers a new response written in place over an earlier one after missing it, the copy's size, change time and last bytes kept", async () => {
     const responses = new RecordResponses();
     const path = join(scratchDir("infinitary-hook-response-over-"), `${SESSION}.jsonl`);
     const dated = new Date("2026-12-28T06:00:00.000Z");
     writeFileSync(path, TWO_RESPONSES);
     utimesSync(path, dated, dated);
     expect(await responses.of(path, "toolu_02")).toEqual({ id: "u-b1", index: 2 });
+    // Asked before the write, as a hook on Claude asks while the client has
+    // not written its call yet.
+    expect(await responses.of(path, "toolu_03")).toBeUndefined();
     const { ino, size } = statSync(path);
 
     writeFileSync(
@@ -283,24 +286,29 @@ describe("the response a call came in", () => {
     expect(await responses.of(path, "toolu_01")).toEqual({ id: "u-a1", index: 1 });
   });
 
-  it("numbers the responses of a copy written again in place and longer in their order, past where it was read to", async () => {
+  it("numbers the responses of a copy written again in place and longer in their order, the later asked first", async () => {
     const responses = new RecordResponses();
     const path = join(scratchDir("infinitary-hook-response-longer-"), `${SESSION}.jsonl`);
     writeFileSync(path, TWO_RESPONSES);
     expect(await responses.of(path, "toolu_02")).toEqual({ id: "u-b1", index: 2 });
     const { ino, size } = statSync(path);
 
-    // The new response's result runs past where the copy was read to, and
-    // a second new response follows it.
+    // A new response of the first one's length takes its place before where
+    // the copy was read to, the bytes up to there otherwise as they were,
+    // and a second new response follows.
+    const before =
+      PROMPT +
+      assistantLine("u-c1", "u-prompt", "msg_01C", shellUse("toolu_03", "pnpm lint")) +
+      resultLine("u-r1", "u-c1", "toolu_03", "lint output ".repeat(400)) +
+      assistantLine("u-b1", "u-r1", "msg_01B", shellUse("toolu_02", "git status"));
     writeFileSync(
       path,
-      PROMPT +
-        assistantLine("u-c1", "u-prompt", "msg_01C", shellUse("toolu_03", "pnpm lint")) +
-        resultLine("u-r1", "u-c1", "toolu_03", "lint output ".repeat(800)) +
-        assistantLine("u-d1", "u-r1", "msg_01D", shellUse("toolu_04", "git status")),
+      before + assistantLine("u-d1", "u-b1", "msg_01D", shellUse("toolu_04", "git diff")),
     );
     expect(statSync(path).ino).toBe(ino);
-    expect(statSync(path).size).toBeGreaterThan(size);
+    expect(Buffer.byteLength(before)).toBe(size);
+    const lastLine = (text: string) => text.slice(text.lastIndexOf("\n", text.length - 2) + 1);
+    expect(lastLine(before)).toBe(lastLine(TWO_RESPONSES));
 
     expect(await responses.of(path, "toolu_04")).toEqual({ id: "u-d1", index: 4 });
     expect(await responses.of(path, "toolu_03")).toEqual({ id: "u-c1", index: 3 });

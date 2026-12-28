@@ -24,15 +24,6 @@ export type SessionStep = {
 export type SessionLook = Pick<SessionStep, "restarted" | "file">;
 
 /**
- * How many bytes before where reading stopped a step compares with what it
- * read there, for a session written again in place: one that only grew
- * still holds them. One written again that keeps them, at its size or
- * longer, goes unseen here, and a reader that misses a line it knows is
- * there reads it again from its start (`RecordResponses`).
- */
-const READ_END_BYTES = 256;
-
-/**
  * A growing session's entries as `SessionFollower` maps them, a bounded
  * step at a time and none of them kept, for a reader that needs only who
  * wrote each and when (`ClaudeSessionMapper.take`). A long session costs
@@ -44,8 +35,6 @@ export class SessionStepper {
   private readonly path: string;
   /** The byte up to which no line's end was found past the tail's offset. */
   private looked = 0;
-  /** The bytes just before the tail's offset, as the last step read them. */
-  private readEnd: Buffer = Buffer.alloc(0);
 
   constructor(path: string) {
     this.path = path;
@@ -77,7 +66,7 @@ export class SessionStepper {
   look(): SessionLook {
     const file = fileLook(this.path);
     if (!file) return { restarted: false, file: null };
-    const restarted = this.tail.follow(file.ino, file.size, this.rewritten());
+    const restarted = this.tail.follow(file.ino, file.size);
     if (restarted)
       this.claude = this.tail.dialect === "claude" ? new ClaudeSessionMapper([]) : null;
     if (restarted || file.size < this.looked) this.looked = this.tail.offset;
@@ -85,17 +74,11 @@ export class SessionStepper {
     return { restarted, file };
   }
 
-  /**
-   * The step that takes the lines `read` from `offset` on after `look`,
-   * none where they were read from another file than it found, which the
-   * next step reads from its start.
-   */
-  join(look: SessionLook, read: LinesApart | null): SessionStep {
+  /** The step that takes the lines `read` from `offset` on after `look`. */
+  join(look: SessionLook, read: Pick<LinesApart, "through" | "entries"> | null): SessionStep {
     if (!look.file) return { ...look, entries: [], more: false };
-    if (read?.ino !== look.file.ino)
-      return { restarted: look.restarted, entries: [], more: read !== null, file: look.file };
-    const lines = read.through > this.tail.offset ? read.entries : null;
-    if (lines) this.tail.offset = read.through;
+    const lines = read && read.through > this.tail.offset ? read.entries : null;
+    if (read && lines) this.tail.offset = read.through;
     return this.give(look.file, look.restarted, lines);
   }
 
@@ -105,7 +88,6 @@ export class SessionStepper {
     lines: JsonRecord[] | null,
   ): SessionStep {
     const { offset } = this.tail;
-    this.readEnd = bytesBetween(this.path, Math.max(0, offset - READ_END_BYTES), offset);
     for (const line of lines ?? []) this.claude?.push(line);
     return {
       restarted,
@@ -113,12 +95,6 @@ export class SessionStepper {
       more: lines !== null && offset < file.size,
       file,
     };
-  }
-
-  /** Whether the bytes before the tail's offset are no longer what the last step read there. */
-  private rewritten(): boolean {
-    const { offset } = this.tail;
-    return !bytesBetween(this.path, offset - this.readEnd.length, offset).equals(this.readEnd);
   }
 
   /**

@@ -110,11 +110,11 @@ and the next response that asks for a call carries the next `index`.
 The numbers come from the responses the record gives, never from its size,
 and while the app runs they belong to the session, not to what its record holds now.
 A compaction's summary joins the record and leaves the responses before it in place.
-A record written again, as another file or in place, even at the size and change time it had, is read from its start:
+Before a response takes a number, and when a hook's call is not in the record by its end,
+the app confirms that the record still holds every byte it read.
+A record written again, as another file or in place, however much of it stayed as it was, is read from its start:
 each response it still holds keeps its number, none is numbered twice,
-and a new response carries the next `index` even when the responses before it are gone.
-One written again in place that keeps the bytes just before where the app had read to is read on from there,
-and from its start once a hook's call is in what was read but has no number.
+and new responses carry the next indexes in their order, even when the responses before them are gone.
 The app reads the record on a thread of its own,
 so a hook waits for it no longer than its call runs, and on Claude no longer than its 2 seconds.
 After the app restarts, the numbers come again from the responses the record holds,

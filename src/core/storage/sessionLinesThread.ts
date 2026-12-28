@@ -2,11 +2,17 @@ import { Worker } from "node:worker_threads";
 import type { JsonRecord } from "./sessionReader";
 
 /**
- * The whole lines a read apart took (`SessionLinesThread.lines`): the inode
- * of the file it read, the byte just past the last whole line, and each
- * line's entry with its strings cut to `KEPT_CHARS`.
+ * The whole lines a read apart took (`SessionLinesThread.lines`): the byte
+ * just past the last of them, the digest of their bytes (`ReadPart`), and
+ * each line's entry with its strings cut to `KEPT_CHARS`.
  */
-export type LinesApart = { ino: number; through: number; entries: JsonRecord[] };
+export type LinesApart = { through: number; digest: string; entries: JsonRecord[] };
+
+/**
+ * A part of a file as it was read: the SHA-256 of its bytes, in hex, from
+ * where the part before it ends, or the file's start, to byte `to`.
+ */
+export type ReadPart = { to: number; digest: string };
 
 /**
  * How many characters of each string an entry read apart keeps: enough for
@@ -23,6 +29,7 @@ const KEPT_CHARS = 1024;
 const THREAD = `
 const { parentPort, workerData } = require("node:worker_threads");
 const fs = require("node:fs");
+const crypto = require("node:crypto");
 const SLICE = 8 * 1024 * 1024;
 function readAt(fd, position, length) {
   const buffer = Buffer.alloc(length);
@@ -59,7 +66,7 @@ function opened(path, work) {
 }
 function lines({ path, from, max }) {
   return opened(path, (fd) => {
-    const { ino, size } = fs.fstatSync(fd);
+    const { size } = fs.fstatSync(fd);
     const pieces = [];
     let length = 0;
     let end = -1;
@@ -72,8 +79,9 @@ function lines({ path, from, max }) {
       length += piece.length;
       at += piece.length;
     }
-    if (end < 0) return { ino, through: from, entries: [] };
+    if (end < 0) return { through: from, digest: "", entries: [] };
     const bytes = Buffer.concat(pieces, length);
+    const digest = crypto.createHash("sha256").update(bytes.subarray(0, end + 1)).digest("hex");
     const entries = [];
     for (let start = 0, stop = bytes.indexOf(10); stop >= 0; start = stop + 1, stop = bytes.indexOf(10, start)) {
       const text = bytes.toString("utf8", start, stop).trim();
@@ -83,25 +91,31 @@ function lines({ path, from, max }) {
         if (entry && typeof entry === "object" && !Array.isArray(entry)) entries.push(cut(entry));
       } catch {}
     }
-    return { ino, through: from + end + 1, entries };
+    return { through: from + end + 1, digest, entries };
   });
 }
-function holds({ path, to, text }) {
-  const sought = Buffer.from(text);
+function same({ path, parts }) {
   return opened(path, (fd) => {
-    let carried = Buffer.alloc(0);
-    for (let at = 0; at < to; at += SLICE) {
-      const piece = Buffer.concat([carried, readAt(fd, at, Math.min(SLICE, to - at))]);
-      if (piece.includes(sought)) return true;
-      carried = piece.subarray(Math.max(0, piece.length - sought.length + 1));
+    const whole = crypto.createHash("sha256");
+    let at = 0;
+    for (const part of parts) {
+      const own = crypto.createHash("sha256");
+      while (at < part.to) {
+        const piece = readAt(fd, at, Math.min(SLICE, part.to - at));
+        if (piece.length === 0) return false;
+        own.update(piece);
+        whole.update(piece);
+        at += piece.length;
+      }
+      if (own.digest("hex") !== part.digest) return false;
     }
-    return false;
-  }) === true;
+    return whole.digest("hex");
+  });
 }
 parentPort.on("message", (ask) => {
   let answer;
   try {
-    answer = { id: ask.id, value: ask.kind === "lines" ? lines(ask) : holds(ask) };
+    answer = { id: ask.id, value: ask.kind === "lines" ? lines(ask) : same(ask) };
   } catch (error) {
     answer = { id: ask.id, error: String((error && error.message) || error) };
   }
@@ -111,7 +125,7 @@ parentPort.on("message", (ask) => {
 
 type Ask =
   | { kind: "lines"; path: string; from: number; max: number }
-  | { kind: "holds"; path: string; to: number; text: string };
+  | { kind: "same"; path: string; parts: readonly ReadPart[] };
 type Answer = { id: number; value?: unknown; error?: string };
 type Asked = { resolve: (value: unknown) => void; reject: (error: Error) => void };
 
@@ -135,9 +149,13 @@ export class SessionLinesThread {
     return this.ask({ kind: "lines", path, from, max }) as Promise<LinesApart | null>;
   }
 
-  /** Whether the bytes of the file at `path` before byte `to` hold `text`. */
-  holds(path: string, to: number, text: string): Promise<boolean> {
-    return this.ask({ kind: "holds", path, to, text }) as Promise<boolean>;
+  /**
+   * Whether the file at `path` still holds `parts` as they were read: the
+   * digest of all of them as one part when it does, false when it does not,
+   * and null when the file cannot be opened.
+   */
+  same(path: string, parts: readonly ReadPart[]): Promise<string | false | null> {
+    return this.ask({ kind: "same", path, parts }) as Promise<string | false | null>;
   }
 
   private ask(ask: Ask): Promise<unknown> {

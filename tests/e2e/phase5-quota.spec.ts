@@ -57,6 +57,15 @@ const LEFTOVER_CURSOR_LABEL = "Personal Pro";
  */
 function buildQuotaFixture(now: number): QuotaFixtureSnapshot {
   const HOUR = 3600 * 1000;
+  const day = 24 * HOUR;
+  const tomorrow = new Date(now);
+  const crossingMidnight = Date.UTC(
+    tomorrow.getUTCFullYear(),
+    tomorrow.getUTCMonth(),
+    tomorrow.getUTCDate() + 1,
+    1,
+    30,
+  );
   return {
     generatedAt: new Date(now).toISOString(),
     fetchedAt: now,
@@ -89,8 +98,17 @@ function buildQuotaFixture(now: number): QuotaFixtureSnapshot {
             // 5 of 7 days left with 91% burned: cycle-average burn exhausts
             // this window long before its reset - the "empty in" verdict.
             pace: "ahead",
-            resetsAtMs: now + 5 * 24 * HOUR,
+            resetsAtMs: now + 5 * day,
             windowSeconds: 604_800,
+          },
+          {
+            id: "monthly",
+            label: "monthly",
+            percentRemaining: 63,
+            resetText: "resets Jan",
+            pace: "behind",
+            resetsAtMs: now + 12 * day,
+            windowSeconds: 30 * day,
           },
         ],
       },
@@ -109,6 +127,13 @@ function buildQuotaFixture(now: number): QuotaFixtureSnapshot {
             percentRemaining: 46,
             resetText: "resets Wed",
             pace: "ahead",
+          },
+          {
+            id: "monthly",
+            label: "monthly",
+            percentRemaining: 54,
+            resetText: "resets Sat",
+            resetsAtMs: Number.MAX_VALUE,
           },
         ],
       },
@@ -130,7 +155,7 @@ function buildQuotaFixture(now: number): QuotaFixtureSnapshot {
             percentRemaining: 68,
             pace: "behind",
             resetText: "resets 6pm",
-            resetsAtMs: now + 2 * HOUR,
+            resetsAtMs: crossingMidnight,
             windowSeconds: 18_000,
           },
           {
@@ -289,13 +314,13 @@ function seedAccounts(userDataDir: string): void {
 }
 
 let launched: LaunchedApp;
+let quotaFixtureDir: string;
+let quotaNow: number;
 
-test.beforeAll(async () => {
-  const fixtureDir = seedQuotaFixture(
-    scratchDir("infinitary-quota-fixture-"),
-    buildQuotaFixture(Date.now()),
-    MODELS_FIXTURE,
-  );
+async function launchQuotaApp(
+  fixtureDir: string,
+  timeZone: "America/New_York" | "Asia/Tokyo",
+): Promise<LaunchedApp> {
   const userDataDir = scratchDir("infinitary-e2e-");
   seedAccounts(userDataDir);
   const claudeClient = writeMockClaudeClient(scratchDir("infinitary-claude-stub-"));
@@ -305,23 +330,34 @@ test.beforeAll(async () => {
     available: 0,
     credits: [],
   });
-  launched = await launchSignedInClaude(CLAUDE_PERSONAL, {
+  const app = await launchSignedInClaude(CLAUDE_PERSONAL, {
     withMockProvider: true,
     userDataDir,
     env: {
       INFINITARY_QUOTA_FIXTURE_DIR: fixtureDir,
       INFINITARY_CLAUDE_CLI: claudeClient,
       INFINITARY_CODEX_CLI: codex.path,
+      TZ: timeZone,
     },
   });
   // The flagship pin is a persisted setting; mark Personal as Firstmate's.
-  await launched.page.evaluate(
+  await app.page.evaluate(
     (accountId) => window.infinitary.settings.setFirstmateAccount(accountId),
     CODEX_PERSONAL,
   );
-  await expectClaudeConnected(launched.page, CLAUDE_PERSONAL);
-  await launched.page.getByRole("button", { name: "Settings" }).click();
-  await launched.page.getByRole("tab", { name: "Intelligence" }).click();
+  await app.page.getByRole("button", { name: "Settings" }).click();
+  await app.page.getByRole("tab", { name: "Intelligence" }).click();
+  return app;
+}
+
+test.beforeAll(async () => {
+  quotaNow = Date.now();
+  quotaFixtureDir = seedQuotaFixture(
+    scratchDir("infinitary-quota-fixture-"),
+    buildQuotaFixture(quotaNow),
+    MODELS_FIXTURE,
+  );
+  launched = await launchQuotaApp(quotaFixtureDir, "America/New_York");
 });
 
 test.afterAll(async () => {
@@ -359,6 +395,72 @@ test("Claude shows its allowance like any subscription, with no sign of its clie
     /acct_/,
   ]) {
     await expect(page.getByText(machinery)).toHaveCount(0);
+  }
+});
+
+test("reset-time request: allowance dates and times use the local zone and omit readings without a valid instant", async () => {
+  const { page } = launched;
+  const { locale, timeZone } = await page.evaluate(() =>
+    new Intl.DateTimeFormat().resolvedOptions(),
+  );
+  expect(timeZone).toBe("America/New_York");
+  const resetText = (at: number, zone: string) =>
+    `resets ${new Intl.DateTimeFormat(locale, {
+      timeZone: zone,
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(at)}`;
+  const codex = page.locator(`[data-account-row="${CODEX_PERSONAL}"]`);
+  const codexMeters = codex.getByTestId("quota-micro-meter");
+  await expect(codexMeters).toHaveCount(3);
+  await expect(codexMeters.nth(0)).toContainText(resetText(quotaNow + 2 * 3_600_000, timeZone));
+  await expect(codexMeters.nth(1)).toContainText(
+    resetText(quotaNow + 5 * 24 * 3_600_000, timeZone),
+  );
+  await expect(codexMeters.nth(2)).toContainText(
+    resetText(quotaNow + 12 * 24 * 3_600_000, timeZone),
+  );
+
+  const claude = page.locator(`[data-account-row="${CLAUDE_PERSONAL}"]`);
+  const crossingMidnight = Date.UTC(
+    new Date(quotaNow).getUTCFullYear(),
+    new Date(quotaNow).getUTCMonth(),
+    new Date(quotaNow).getUTCDate() + 1,
+    1,
+    30,
+  );
+  await expect(claude.getByTestId("quota-micro-meter").nth(0)).toContainText(
+    resetText(crossingMidnight, timeZone),
+  );
+
+  const workMeters = page
+    .locator(`[data-account-row="${CODEX_WORK}"]`)
+    .getByTestId("quota-micro-meter");
+  await expect(workMeters).toHaveCount(2);
+  await expect(workMeters.nth(0)).not.toContainText("resets");
+  await expect(workMeters.nth(1)).not.toContainText("resets");
+  const noResetFields = page
+    .locator(`[data-account-row="${GROK_PERSONAL}"]`)
+    .getByTestId("quota-micro-meter");
+  await expect(noResetFields).toHaveCount(1);
+  await expect(noResetFields).not.toContainText("resets");
+
+  const tokyo = await launchQuotaApp(quotaFixtureDir, "Asia/Tokyo");
+  try {
+    const tokyoZone = await tokyo.page.evaluate(
+      () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+    );
+    expect(tokyoZone).toBe("Asia/Tokyo");
+    await expect(
+      tokyo.page
+        .locator(`[data-account-row="${CLAUDE_PERSONAL}"]`)
+        .getByTestId("quota-micro-meter")
+        .nth(0),
+    ).toContainText(resetText(crossingMidnight, tokyoZone));
+  } finally {
+    await tokyo.close();
   }
 });
 

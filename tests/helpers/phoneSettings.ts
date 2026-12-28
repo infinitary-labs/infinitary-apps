@@ -314,7 +314,9 @@ export async function seedPhoneSettings(
   root: string,
   userData: string,
 ): Promise<{ close(): Promise<void> }> {
-  const now = Date.now();
+  // Pin fixture timestamps without freezing the home's startup timers.
+  const fixtureNow = Number(process.env.INFINITARY_TEST_PHONE_SETTINGS_NOW);
+  const now = Number.isFinite(fixtureNow) ? fixtureNow : Date.now();
   mkdirSync(userData, { recursive: true });
   seedAccounts(userData, now);
   // Read once the computer's allowance reader starts, in place of every provider's own address.

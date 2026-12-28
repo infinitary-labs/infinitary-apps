@@ -8,11 +8,12 @@ import {
   CLAUDE_GATEWAY_LABEL,
 } from "@shared/claudeAccess";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
+import { inLanguage, setComputerLocale } from "@shared/i18n/current";
 import { formatDate, formatNumber } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { QuotaCreditsView, QuotaProviderView } from "@shared/quota";
 import { KEYCHAIN_VALUE_FAILURE_DETAIL } from "@shared/quota";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { accountSettingItems, keepGoingItem } from "./AccountRow";
 import { offersKeepGoing } from "./accountRows";
 import { firstmateAccountChoices, rowView } from "./SubscriptionsTab";
@@ -556,10 +557,8 @@ describe("Subscriptions rowView: scope forecasts", () => {
   });
 });
 
-describe("Subscriptions rowView: when each allowance resets", () => {
-  // Local clock parts and the computer's own date order, so these pass in every time zone and region.
-  const now = new Date(2027, 0, 1, 12, 0).getTime();
-  const dayOf = (at: number) => formatDate(at, { month: "short", day: "numeric" });
+describe("Reset-time request: subscription allowance row reset display", () => {
+  const now = Date.parse("2027-01-01T00:00:00.000Z");
   const resetOf = (window: Partial<QuotaProviderView["windows"][number]>) =>
     rowView(
       account,
@@ -572,24 +571,73 @@ describe("Subscriptions rowView: when each allowance resets", () => {
       },
       now,
     ).meters[0]?.resetText;
+  const expectedReset = (at: number, locale: string, timeZone: string) =>
+    m.uiTaskFactsResets({
+      when: new Intl.DateTimeFormat(locale, {
+        timeZone,
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+      }).format(at),
+    });
 
-  it("names the date and the time, not the day alone", () => {
-    const resetsAtMs = new Date(2027, 0, 3, 5, 0).getTime();
-    expect(resetOf({ resetText: "resets Sun", resetsAtMs })).toBe(
-      `resets ${dayOf(resetsAtMs)}, 05:00`,
-    );
+  it("uses the viewer's local date, time and locale", () => {
+    const resetsAtMs = Date.parse("2027-01-01T01:30:00.000Z");
+    setComputerLocale("en-US");
+    try {
+      vi.stubEnv("TZ", "America/New_York");
+      expect(resetOf({ resetText: "resets Fri", resetsAtMs })).toBe(
+        expectedReset(resetsAtMs, "en-US", "America/New_York"),
+      );
+      vi.stubEnv("TZ", "Asia/Tokyo");
+      expect(resetOf({ resetText: "resets Fri", resetsAtMs })).toBe(
+        expectedReset(resetsAtMs, "en-US", "Asia/Tokyo"),
+      );
+      const arabic = inLanguage("ar", () => resetOf({ resetsAtMs }));
+      const arabicExpected = inLanguage("ar", () => expectedReset(resetsAtMs, "ar", "Asia/Tokyo"));
+      expect(arabic).toBe(arabicExpected);
+    } finally {
+      vi.unstubAllEnvs();
+      setComputerLocale(null);
+    }
   });
 
-  it("names the date as well as the time when it resets today", () => {
-    const resetsAtMs = new Date(2027, 0, 1, 17, 5).getTime();
-    expect(resetOf({ resetText: "resets 5:05pm", resetsAtMs })).toBe(
-      `resets ${dayOf(resetsAtMs)}, 17:05`,
-    );
-  });
-
-  it("keeps the reading's own words when it carries no instant", () => {
-    expect(resetOf({ resetText: "resets Sun" })).toBe("resets Sun");
+  it("shows no reset without a valid instant", () => {
+    expect(resetOf({ resetText: "resets Sun" })).toBeUndefined();
     expect(resetOf({})).toBeUndefined();
+    for (const resetsAtMs of [8_640_000_000_000_001, -8_640_000_000_000_001, Number.MAX_VALUE])
+      expect(resetOf({ resetText: "resets Sun", resetsAtMs })).toBeUndefined();
+  });
+
+  it("formats generated valid instants and omits generated out-of-range instants", () => {
+    setComputerLocale("en-US");
+    try {
+      const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      let seed = 0x5eed1;
+      const next = () => {
+        seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0;
+        return seed;
+      };
+      for (const validAt of [-8_640_000_000_000_000, 0, 8_640_000_000_000_000])
+        expect(resetOf({ resetsAtMs: validAt })).toBe(expectedReset(validAt, "en-US", timeZone));
+
+      const first = Date.UTC(2026, 0, 1);
+      const span = Date.UTC(2028, 0, 1) - first;
+      for (let index = 0; index < 20_000; index += 1) {
+        const validAt = first + Math.floor((next() / 0x1_0000_0000) * span);
+        expect(resetOf({ resetsAtMs: validAt })).toBe(expectedReset(validAt, "en-US", timeZone));
+
+        const invalidOffset = next() % 1000;
+        const invalidAt =
+          index % 2 === 0
+            ? 8_640_000_000_000_001 + invalidOffset
+            : -8_640_000_000_000_001 - invalidOffset;
+        expect(resetOf({ resetText: "resets Sun", resetsAtMs: invalidAt })).toBeUndefined();
+      }
+    } finally {
+      setComputerLocale(null);
+    }
   });
 });
 

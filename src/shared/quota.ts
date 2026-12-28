@@ -47,10 +47,8 @@ export function clockDay(at: number, now: number): string {
 }
 
 /**
- * When an allowance comes back, in the words every reader shows it: the
- * time on the same day ("resets 1:10pm"), else the day ("resets Fri"). The
- * one formatter, shared by the usage readings the core builds and the
- * waiting line a card thread derives (docs/card-threads.md).
+ * Served usage and card waiting lines keep the provider's compact English
+ * reset words; Settings rows reformat the instant in the viewer's locale.
  */
 export function formatResetText(resetsAtMs: number, now: number): string | undefined {
   return resetText(resetsAtMs, now, false);

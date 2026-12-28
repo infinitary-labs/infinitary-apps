@@ -7,7 +7,6 @@ import {
   eventsWords,
 } from "@shared/automation";
 import { inLanguage } from "@shared/i18n/current";
-import { formatDate } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { quotaSnapshotViewSchema } from "@shared/quota";
 import { repoViewSchema } from "@shared/repos";
@@ -199,9 +198,14 @@ describe("the phone's Intelligence page with a computer that runs work", () => {
   it("keeps the last reading of a computer that went out of reach, and says so", () => {
     const [, away] = page("out-of-reach").groups;
     expect(away?.note).toMatch(/^out of reach · as of /);
-    const day = formatDate(WEEKLY_RESET, { month: "short", day: "numeric" });
+    const reset = new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(WEEKLY_RESET);
     expect(away?.rows[0]?.meters).toMatchObject([
-      { label: "weekly", text: "38%", reset: `resets ${day}, 05:00` },
+      { label: "weekly", text: "38%", reset: `resets ${reset}` },
     ]);
   });
 

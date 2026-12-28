@@ -8,9 +8,8 @@ import {
   CLAUDE_GATEWAY_LABEL,
 } from "@shared/claudeAccess";
 import { awayWord } from "@shared/devices";
-import { formatTime } from "@shared/i18n/format";
+import { formatDateTime, formatTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { resetWhen } from "@shared/modelWhy";
 import {
   API_KEY_LABEL,
   BEDROCK_PROFILE_UNAVAILABLE,
@@ -391,11 +390,21 @@ function readRow(account: AccountView, row: QuotaProviderView | undefined, now: 
   }
   view.meters = (row?.windows ?? []).map((window) => {
     const signals = windowSignals(window, now);
-    // The date and time, today's too, where the reading has the instant; its own words, often a day alone, where not.
+    // Only an instant can anchor a local date and time; weekday-only text cannot be translated across zones.
+    const resetAtMs = window.resetsAtMs;
     const resetText =
-      window.resetsAtMs !== undefined
-        ? m.uiTaskFactsResets({ when: resetWhen(window.resetsAtMs, now, true) })
-        : window.resetText;
+      resetAtMs !== undefined &&
+      Number.isFinite(resetAtMs) &&
+      Number.isFinite(new Date(resetAtMs).getTime())
+        ? m.uiTaskFactsResets({
+            when: formatDateTime(resetAtMs, {
+              month: "short",
+              day: "numeric",
+              hour: "numeric",
+              minute: "2-digit",
+            }),
+          })
+        : undefined;
     return {
       id: window.id,
       label: window.label,

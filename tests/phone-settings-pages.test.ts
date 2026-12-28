@@ -24,8 +24,8 @@ import { scratchDir } from "./helpers/scratchDirs";
 // as they travel, become the pages the plan describes.
 // Fixture: the phone check's own stand-in computer (tests/helpers/phoneSettings.ts), every answer read
 // as a paired phone reads it, over the published contract, so an answer a phone may not ask refuses
-// here. The script is the written file the phone ships, run with nothing but the language itself,
-// as the phone runs it.
+// here. The generated script runs in a minimal JavaScript context; the phone-page context supplies
+// the phone's own local zone.
 // Budget: one local TLS home with two small git folders and a paired client, and the first mate's turn
 // on the reminder, which starts only after the inbox's fixed 3 s gathering window; the Mac's fastest
 // of ten runs took 5.8 s and its slowest 10.0 s.
@@ -104,28 +104,80 @@ type PhoneCommunity = {
   links: { rows: { id: string; line: string; url: string }[] };
 };
 
-test("the phone's Settings pages say what the computer holds, in the computer's words", async () => {
-  vi.stubEnv("PI_OFFLINE", "1");
-  for (const name of ["INFINITARY_CONNECTION_LOOPBACK_PORT", "INFINITARY_DNS_SD"])
-    vi.stubEnv(name, process.env[name]);
-  const home = await startPhoneHome(scratchDir("infinitary-phone-settings-"), undefined, {
-    settings: true,
-  });
+test("the phone's Settings pages use its time zone for reset times", async () => {
+  // The zones differ by 25 hours, so this reset crosses a local date in every run.
+  const computerZone = "Pacific/Pago_Pago";
+  const phoneZone = "Pacific/Kiritimati";
+  let closeHome: (() => Promise<void>) | undefined;
   try {
-    const context = vm.createContext({});
-    vm.runInContext(
-      readFileSync(
-        join(import.meta.dirname, "../ios/Infinitary/InfinitaryApp/SettingsWords.generated.js"),
-        "utf8",
-      ),
-      context,
+    vi.stubEnv("TZ", computerZone);
+    vi.stubEnv("PI_OFFLINE", "1");
+    for (const name of ["INFINITARY_CONNECTION_LOOPBACK_PORT", "INFINITARY_DNS_SD"])
+      vi.stubEnv(name, process.env[name]);
+    const settingsNow = Date.now();
+    vi.stubEnv("INFINITARY_TEST_PHONE_SETTINGS_NOW", String(settingsNow));
+    const home = await startPhoneHome(scratchDir("infinitary-phone-settings-"), undefined, {
+      settings: true,
+    });
+    closeHome = () => home.close();
+    // The VM otherwise shares the computer's zone, so this second context supplies the phone's zone.
+    class PhoneDate extends Date {
+      override toLocaleString(
+        locales?: Intl.LocalesArgument,
+        options?: Intl.DateTimeFormatOptions,
+      ): string {
+        return super.toLocaleString(locales, {
+          ...options,
+          timeZone: options?.timeZone ?? phoneZone,
+        });
+      }
+
+      override toLocaleDateString(
+        locales?: Intl.LocalesArgument,
+        options?: Intl.DateTimeFormatOptions,
+      ): string {
+        return super.toLocaleDateString(locales, {
+          ...options,
+          timeZone: options?.timeZone ?? phoneZone,
+        });
+      }
+
+      override toLocaleTimeString(
+        locales?: Intl.LocalesArgument,
+        options?: Intl.DateTimeFormatOptions,
+      ): string {
+        return super.toLocaleTimeString(locales, {
+          ...options,
+          timeZone: options?.timeZone ?? phoneZone,
+        });
+      }
+    }
+    const script = readFileSync(
+      join(import.meta.dirname, "../ios/Infinitary/InfinitaryApp/SettingsWords.generated.js"),
+      "utf8",
     );
+    const context = vm.createContext({});
+    vm.runInContext(script, context);
     const build = vm.runInContext("PhoneSettingsWords.page", context) as (
       name: string,
       input: string,
     ) => string;
-    const page = <Page>(name: string, input: unknown) =>
-      JSON.parse(build(name, JSON.stringify(input))) as Page;
+    const page = <Page>(
+      name: string,
+      input: unknown,
+      buildPage: (name: string, input: string) => string = build,
+    ) => JSON.parse(buildPage(name, JSON.stringify(input))) as Page;
+    const phoneContext = vm.createContext({ Date: PhoneDate });
+    vm.runInContext(script, phoneContext);
+    const buildPhonePage = (name: string, input: string): string => {
+      const result: unknown = vm.runInContext(
+        `PhoneSettingsWords.page(${JSON.stringify(name)}, ${JSON.stringify(input)})`,
+        phoneContext,
+      );
+      if (typeof result !== "string") throw new Error("Phone settings page did not return JSON text");
+      return result;
+    };
+    const phonePage = <Page>(name: string, input: unknown) => page<Page>(name, input, buildPhonePage);
 
     const pages = await home.asPhone(async (ask) => {
       const read = async <Value = unknown>(channel: string, args: unknown[] = []) => {
@@ -179,7 +231,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
         lost,
         recap,
         cards,
-        intelligence: page<PhoneIntelligence>("intelligence", {
+        intelligence: phonePage<PhoneIntelligence>("intelligence", {
           accounts: await read("inf:accounts:list"),
           snapshot: await read("inf:quota:snapshot"),
           providers: await read("inf:auth:providers"),
@@ -216,15 +268,30 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
       dot: "ok",
       verdict: { tone: "ok" },
     });
+    const resetDate = (zone: string, at: number) =>
+      new Intl.DateTimeFormat(undefined, { month: "short", day: "numeric", timeZone: zone }).format(
+        at,
+      );
+    const resetText = (at: number) =>
+      `resets ${new Intl.DateTimeFormat(undefined, {
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZone: phoneZone,
+      }).format(at)}`;
+    const sessionReset = settingsNow + 2 * 3_600_000;
+    expect(resetDate(computerZone, sessionReset)).not.toBe(resetDate(phoneZone, sessionReset));
     expect(personal?.meters.map(({ label, text, reset }) => [label, text, reset])).toEqual([
-      ["session", "74%", "resets in 2h"],
-      ["weekly", "62%", "resets in 3d"],
+      ["session", "74%", resetText(settingsNow + 2 * 3_600_000)],
+      ["weekly", "62%", resetText(settingsNow + 3 * 24 * 3_600_000)],
     ]);
     expect(personal?.signIn).toBeUndefined();
     expect(work).toMatchObject({ name: "Work", dot: "danger", meters: [] });
     expect(work?.signIn).toBe(`Sign in on ${HOME}.`);
     expect(team).toMatchObject({ provider: "Grok", dot: "warn", verdict: { tone: "warn" } });
     expect(team?.meters).toMatchObject([{ text: "57%", stale: true }]);
+    expect(team?.meters[0]?.reset).toBeUndefined();
     // INF-10022: a pay-per-use account with no allowance reader says its month, its replies with no price counted.
     expect(metered?.state?.text).toBe(
       "API key set · Infinitary doesn't read the allowance for this provider. About $0.0036 this month, estimated · 1 reply had no price",
@@ -422,7 +489,7 @@ test("the phone's Settings pages say what the computer holds, in the computer's 
     expect(arabic.summary).toBe("\u200F19.00M رمز · آخر 30 يومًا");
     expect(arabic.readouts[0]?.value).toBe("19.00M");
   } finally {
-    await home.close();
+    await closeHome?.();
     vi.unstubAllEnvs();
   }
 }, 20_000);

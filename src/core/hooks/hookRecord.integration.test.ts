@@ -30,9 +30,10 @@ import { shellWord } from "./hookCommand";
  * that counts a session's tool calls and starts at the tenth, needs the
  * record to hold the call it runs after, and one that counts responses
  * needs each call to name the response that asked for it, numbered once
- * however many calls it asked for. Each runtime here runs ten shell calls,
- * `echo 1` to `echo 10`, under a real after-call hook that keeps its input
- * and the record at `transcript_path` as it stood while the hook ran.
+ * however many calls it asked for, which Claude and Pi do. Each runtime
+ * here runs ten shell calls, `echo 1` to `echo 10`, under a real after-call
+ * hook that keeps its input and the record at `transcript_path` as it stood
+ * while the hook ran.
  */
 
 vi.setConfig({ testTimeout: 25_000 });
@@ -156,11 +157,14 @@ function readings(seen: Seen[], callId: (call: number) => string) {
     .sort((a, b) => a.call - b.call);
 }
 
-/** Each call's reading: its response's id from the session's whole record, numbered by `index`. */
+/**
+ * Each call's reading: its response's id from the session's whole record,
+ * numbered by `index`, or no response where the runtime names none.
+ */
 function everyCall(
   session: ModelSession,
   callId: (call: number) => string,
-  index: readonly number[],
+  index?: readonly number[],
 ) {
   const responses = responseIds(readFileSync(String(session.recordPath()), "utf8"));
   return Array.from({ length: CALLS }, (_, at) => ({
@@ -168,7 +172,7 @@ function everyCall(
     session: session.sessionId,
     record: session.recordPath(),
     holdsCall: true,
-    response: { id: responses.get(callId(at + 1)), index: index[at] },
+    response: index && { id: responses.get(callId(at + 1)), index: index[at] },
   }));
 }
 
@@ -284,11 +288,17 @@ describe("an after-call hook's record holds the call it runs after", () => {
       models: [{ id: "gemini-3-pro", name: "Gemini 3 Pro" }],
       currentModel: "gemini-3-pro",
       turns: [
+        // As agy 1.5.23 answers (docs/antigravity-client.md): a context
+        // report in each model request, the first asking for two calls.
         [
-          ...Array.from({ length: CALLS }, (_, at) => ({
-            shell: { command: `echo ${at + 1}`, output: `${at + 1}` },
-          })),
+          { think: "Two checks first." },
+          { contextUsed: 25_039 },
+          ...Array.from({ length: CALLS }, (_, at) => [
+            ...(at < 2 ? [] : [{ contextUsed: 25_039 + 400 * at }]),
+            { shell: { command: `echo ${at + 1}`, output: `${at + 1}` } },
+          ]).flat(),
           { say: "Reviewed." },
+          { contextUsed: 29_385 },
         ],
       ],
     };
@@ -321,11 +331,10 @@ describe("an after-call hook's record holds the call it runs after", () => {
     await vi.waitFor(() => expect(review.seen()).toHaveLength(CALLS), { timeout: 10_000 });
     expect(existsSync(String(session.recordPath()))).toBe(true);
     expect(dirname(String(session.recordPath()))).toBe(recordDir);
-    // The program reports each call's start and end before the next begins,
-    // so the record writes each call in a response of its own.
+    // The first request names echo 1 and echo 2 one by one, each answered
+    // before the next, so the record writes them as two entries and no call
+    // names the response that asked for it.
     const callId = (call: number) => `call-1-${call - 1}`;
-    expect(readings(review.seen(), callId)).toEqual(
-      everyCall(session, callId, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]),
-    );
+    expect(readings(review.seen(), callId)).toEqual(everyCall(session, callId));
   });
 });

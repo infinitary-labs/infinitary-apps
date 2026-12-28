@@ -125,9 +125,9 @@ export class ClaudeSessionRecord {
    * not ended the call, and answer the response in it that asked for the
    * call. No pass starts once either ends, which keeps a retirement's final
    * copy the last, or once the wait is over (`CALL_LINE_WAIT_MS`, on the
-   * monotonic clock). The hook waits for no pass past either end: a pass
-   * queued behind another session's goes on without it, tracked as every
-   * pass is.
+   * monotonic clock). The hook waits for no pass, and no step of reading the
+   * copy, past any of them: a pass queued behind another session's goes on
+   * without it, tracked as every pass is.
    */
   async upToCall(
     sessionId: string,
@@ -137,6 +137,7 @@ export class ClaudeSessionRecord {
   ): Promise<HookResponse | undefined> {
     const until = performance.now() + CALL_LINE_WAIT_MS;
     const open = () => runs() && !signal?.aborted;
+    const over = () => !open() || performance.now() >= until;
     for (;;) {
       if (!open()) return undefined;
       if (performance.now() >= until) {
@@ -144,10 +145,11 @@ export class ClaudeSessionRecord {
         this.note(`a hook after call ${callId} reads the copy without it`);
         return undefined;
       }
-      if (!(await settlesBy(this.bringUp(sessionId), until, signal)) || !open()) continue;
-      const askedBy = await this.responses.of(this.store.transcriptPath(sessionId), callId);
+      if (!(await settlesBy(this.bringUp(sessionId), until, signal))) continue;
+      const path = this.store.transcriptPath(sessionId);
+      const askedBy = await this.responses.of(path, callId, over);
       if (askedBy) return askedBy;
-      await delay(CALL_LINE_POLL_MS);
+      if (!over()) await delay(CALL_LINE_POLL_MS);
     }
   }
 

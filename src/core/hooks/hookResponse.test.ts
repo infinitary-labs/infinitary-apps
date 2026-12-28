@@ -1,8 +1,7 @@
-import { appendFileSync, readFileSync, renameSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
-import { AntigravityRecord } from "../antigravity/antigravityRecord";
 import { RecordResponses } from "./hookResponse";
 
 /**
@@ -10,19 +9,60 @@ import { RecordResponses } from "./hookResponse";
  * names the response that asked for the call and numbers it, so a hook that
  * reviews a session every few responses counts each response once, however
  * many calls it asked for, and tells a new response from the ones before a
- * compaction or a record written again, even one of the same size.
+ * compaction or a record written again, even one of the same size that lost
+ * the responses before it.
  */
 
 const SESSION = "6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b";
 const CWD = "/work/project";
 
-/** The ids of a Pi-shaped record's assistant entries, in the order it holds them. */
-function assistantIds(path: string): string[] {
-  return readFileSync(path, "utf8")
-    .split("\n")
-    .filter(Boolean)
-    .map((line) => JSON.parse(line) as { id?: string; message?: { role?: string } })
-    .flatMap((entry) => (entry.message?.role === "assistant" ? [String(entry.id)] : []));
+const USAGE = {
+  input: 812,
+  output: 64,
+  totalTokens: 876,
+  cacheRead: 0,
+  cacheWrite: 0,
+  cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+};
+
+/** A Pi session file's first line, as Pi's `SessionManager` writes it. */
+const PI_HEADER = `${JSON.stringify({ type: "session", version: 3, id: SESSION, timestamp: "2026-12-28T06:00:00.000Z", cwd: CWD })}\n`;
+
+/** One entry of a Pi session file after its header. */
+function piLine(id: string, parentId: string | null, fields: Record<string, unknown>) {
+  return `${JSON.stringify({ ...fields, id, parentId, timestamp: "2026-12-28T06:00:00.000Z" })}\n`;
+}
+
+const PI_PROMPT = { role: "user", content: "Run the checks.", timestamp: 1_798_437_600_000 };
+
+/** A Pi assistant message asking for one shell call per command, by its call id. */
+function piAsks(calls: Record<string, string>) {
+  return {
+    role: "assistant",
+    content: Object.entries(calls).map(([id, command]) => ({
+      type: "toolCall",
+      id,
+      name: "bash",
+      arguments: { command },
+    })),
+    api: "openai-responses",
+    provider: "openai-codex",
+    model: "gpt-6-astra",
+    stopReason: "toolUse",
+    timestamp: 1_798_437_600_000,
+    usage: USAGE,
+  };
+}
+
+function piResult(toolCallId: string, text: string) {
+  return {
+    role: "toolResult",
+    toolCallId,
+    toolName: "bash",
+    content: [{ type: "text", text }],
+    isError: false,
+    timestamp: 1_798_437_600_000,
+  };
 }
 
 /** One line of a Claude Code transcript, as the client writes it. */
@@ -76,25 +116,57 @@ const PROMPT = claudeLine({
   message: { role: "user", content: "Run the checks." },
 });
 
+/** A compaction's summary, as the client writes it after the boundary it follows. */
+function summaryLine(parentUuid: string, words: string) {
+  return claudeLine({
+    uuid: "u-summary",
+    parentUuid,
+    type: "user",
+    isCompactSummary: true,
+    message: { role: "user", content: words },
+  });
+}
+
+/** Two responses, a long test run's then a status check's, each asking for one call. */
+const TWO_RESPONSES =
+  PROMPT +
+  assistantLine("u-a1", "u-prompt", "msg_01A", shellUse("toolu_01", "pnpm test")) +
+  resultLine("u-r1", "u-a1", "toolu_01", "test output ".repeat(400)) +
+  assistantLine("u-b1", "u-r1", "msg_01B", shellUse("toolu_02", "git status"));
+
 describe("the response a call came in", () => {
-  it("numbers a response once however many calls it asked for, in Pi's shape", async () => {
+  it("numbers a response once however many calls it asked for, and on after a compaction, in Pi's record", async () => {
     const responses = new RecordResponses();
     const path = join(scratchDir("infinitary-hook-response-pi-"), `${SESSION}.jsonl`);
-    const record = new AntigravityRecord(path, SESSION, CWD);
-    record.user("Run the checks.");
-    record.toolCall("call-1", "run_command", { CommandLine: "echo 1" });
-    record.toolCall("call-2", "run_command", { CommandLine: "echo 2" });
-    record.toolResult("call-1", "1", false);
-    record.toolResult("call-2", "2", false);
-    record.text("Both passed. One more.");
-    record.toolCall("call-3", "run_command", { CommandLine: "echo 3" });
-    record.toolResult("call-3", "3", false);
-    const [first, second] = assistantIds(path);
+    writeFileSync(
+      path,
+      PI_HEADER +
+        piLine("e1", null, { type: "message", message: PI_PROMPT }) +
+        piLine("e2", "e1", {
+          type: "message",
+          message: piAsks({ "call-1": "echo 1", "call-2": "echo 2" }),
+        }) +
+        piLine("e3", "e2", { type: "message", message: piResult("call-1", "1") }) +
+        piLine("e4", "e3", { type: "message", message: piResult("call-2", "2") }) +
+        piLine("e5", "e4", { type: "message", message: piAsks({ "call-3": "echo 3" }) }) +
+        piLine("e6", "e5", { type: "message", message: piResult("call-3", "3") }),
+    );
 
-    expect(await responses.of(path, "call-1")).toEqual({ id: first, index: 1 });
-    expect(await responses.of(path, "call-2")).toEqual({ id: first, index: 1 });
-    expect(await responses.of(path, "call-3")).toEqual({ id: second, index: 2 });
+    expect(await responses.of(path, "call-1")).toEqual({ id: "e2", index: 1 });
+    expect(await responses.of(path, "call-2")).toEqual({ id: "e2", index: 1 });
+    expect(await responses.of(path, "call-3")).toEqual({ id: "e5", index: 2 });
     expect(await responses.of(path, "call-4")).toBeUndefined();
+
+    appendFileSync(
+      path,
+      piLine("e7", "e6", {
+        type: "compaction",
+        summary: "Ran three checks; all passed.",
+        firstKeptEntryId: "e5",
+        tokensBefore: 151_204,
+      }) + piLine("e8", "e7", { type: "message", message: piAsks({ "call-4": "echo 4" }) }),
+    );
+    expect(await responses.of(path, "call-4")).toEqual({ id: "e8", index: 3 });
   });
 
   it("keeps a Claude response's number when its calls land in later lines", async () => {
@@ -120,18 +192,14 @@ describe("the response a call came in", () => {
     expect(await responses.of(path, "toolu_03")).toEqual({ id: "u-b1", index: 2 });
   });
 
-  it("gives a new response the next number after a compaction and a copy written again at the same size", async () => {
+  it("gives a new Claude response the next number after a compaction", async () => {
     const responses = new RecordResponses();
-    const dir = scratchDir("infinitary-hook-response-copy-");
-    const path = join(dir, `${SESSION}.jsonl`);
-    const long = "test output ".repeat(400);
-    const before =
-      PROMPT +
-      assistantLine("u-a1", "u-prompt", "msg_01A", shellUse("toolu_01", "pnpm test")) +
-      resultLine("u-r1", "u-a1", "toolu_01", long) +
-      assistantLine("u-b1", "u-r1", "msg_01B", shellUse("toolu_02", "git status"));
-    const compacted =
-      before +
+    const path = join(scratchDir("infinitary-hook-response-compact-"), `${SESSION}.jsonl`);
+    writeFileSync(path, TWO_RESPONSES);
+    expect(await responses.of(path, "toolu_02")).toEqual({ id: "u-b1", index: 2 });
+
+    appendFileSync(
+      path,
       claudeLine({
         uuid: "u-boundary",
         parentUuid: null,
@@ -140,29 +208,46 @@ describe("the response a call came in", () => {
         content: "Conversation compacted",
         compactMetadata: { trigger: "auto", preTokens: 151_204 },
       }) +
-      claudeLine({
-        uuid: "u-summary",
-        parentUuid: "u-boundary",
-        type: "user",
-        isCompactSummary: true,
-        message: { role: "user", content: "This session is being continued from a summary." },
-      }) +
-      assistantLine("u-c1", "u-summary", "msg_01C", shellUse("toolu_03", "pnpm lint"));
-    writeFileSync(path, compacted);
-    expect(await responses.of(path, "toolu_02")).toEqual({ id: "u-b1", index: 2 });
+        summaryLine("u-boundary", "This session is being continued from a summary.") +
+        assistantLine("u-c1", "u-summary", "msg_01C", shellUse("toolu_03", "pnpm lint")),
+    );
     expect(await responses.of(path, "toolu_03")).toEqual({ id: "u-c1", index: 3 });
-
-    // The copy written again with a result's words cut and a new response
-    // after them, at the size the copy had: a reader of its size alone sees no change.
-    const newResponse = assistantLine("u-d1", "u-c1", "msg_01D", shellUse("toolu_04", "ls"));
-    const cut = (words: string) => compacted.replace(long, words) + newResponse;
-    const again = cut("x".repeat(compacted.length - cut("").length));
-    expect(Buffer.byteLength(again)).toBe(statSync(path).size);
-    writeFileSync(join(dir, "again.jsonl"), again);
-    renameSync(join(dir, "again.jsonl"), path);
-
     expect(await responses.of(path, "toolu_01")).toEqual({ id: "u-a1", index: 1 });
-    expect(await responses.of(path, "toolu_03")).toEqual({ id: "u-c1", index: 3 });
-    expect(await responses.of(path, "toolu_04")).toEqual({ id: "u-d1", index: 4 });
   });
+
+  // The same session's copy, read up to its second response, is written
+  // again at its size with only a summary in place of the responses, then a
+  // new response follows.
+  it.each([
+    {
+      how: "as another file",
+      newInode: true,
+      write: (path: string, text: string) => {
+        writeFileSync(`${path}.again`, text);
+        renameSync(`${path}.again`, path);
+      },
+    },
+    { how: "in place", newInode: false, write: writeFileSync },
+  ])(
+    "numbers on after the copy is written again $how at its size without the responses before it",
+    async ({ newInode, write }) => {
+      const responses = new RecordResponses();
+      const path = join(scratchDir("infinitary-hook-response-again-"), `${SESSION}.jsonl`);
+      writeFileSync(path, TWO_RESPONSES);
+      expect(await responses.of(path, "toolu_02")).toEqual({ id: "u-b1", index: 2 });
+      const { ino, size } = statSync(path);
+
+      const lost = (words: string) => PROMPT + summaryLine("u-prompt", words);
+      write(path, lost("x".repeat(size - Buffer.byteLength(lost("")))));
+      expect(statSync(path).size).toBe(size);
+      expect(statSync(path).ino !== ino).toBe(newInode);
+      appendFileSync(
+        path,
+        assistantLine("u-c1", "u-summary", "msg_01C", shellUse("toolu_03", "ls")),
+      );
+
+      expect(await responses.of(path, "toolu_03")).toEqual({ id: "u-c1", index: 3 });
+      expect(await responses.of(path, "toolu_01")).toEqual({ id: "u-a1", index: 1 });
+    },
+  );
 });

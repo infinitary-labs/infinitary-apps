@@ -41,7 +41,7 @@ export function gatePiCalls(
         sessionId: () => session.sessionId,
         // Pi writes a call's message before the call runs and its result only
         // after the after-call hooks, so the file holds the call they run after.
-        record: (callId) => responses.record(session.sessionFile, callId),
+        record: (callId, signal) => responses.record(session.sessionFile, callId, signal),
       }
     : undefined;
   /** The words of each running call's before-call hooks, read with its result. */

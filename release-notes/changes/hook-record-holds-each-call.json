@@ -5,7 +5,7 @@
       "kind": "fix",
       "area": "settings",
       "title": "Your hooks read the crewmate's record up to the call on every model",
-      "body": "A hook you turned on in Settings, Hooks now gets the crewmate's record on Claude, Antigravity and every other model, and a hook that runs after a call finds that call already in the record. Its input also numbers the model response that asked for the call, so a hook that starts a review every tenth response counts each one once, however many calls it made, without reading the record. On Claude a call the client has not written within 2 seconds can still be missing when the hook reads the record, and the hook then gets no number for it.",
+      "body": "A hook you turned on in Settings, Hooks now gets the crewmate's record on every model, and a hook that runs after a call finds that call already in the record. Except on Antigravity, its input also numbers the model response that asked for the call, so a hook that reviews every tenth response counts each once without reading the record. On Claude a call not written within 2 seconds can still be missing, and then has no number.",
       "noPicture": "A hook reads the record outside the window, so nothing on screen changes.",
       "provenance": { "origin": "change" }
     }

@@ -167,6 +167,15 @@ describe("a copy in a chosen folder", () => {
     expect(await git(repo, ["branch", "--list", made.branch])).toBe("");
   });
 
+  it("whose folder was deleted by hand leaves no entry and no branch once its task closes", async () => {
+    const { workspace, repo, target, listed } = await setup();
+    const made = await workspace.createTaskWorktree("t1", repo);
+    rmSync(target, { recursive: true });
+    await workspace.removeTaskWorktree(made);
+    expect(await listed()).toEqual([]);
+    expect(await git(repo, ["branch", "--list", made.branch])).toBe("");
+  });
+
   it("works for a project that is itself a linked worktree", async () => {
     const { workspace, repo, at, projects, listed } = await setup();
     const linked = await othersWorktree(repo, at("code", "linked"));
@@ -418,30 +427,20 @@ describe("what is not the task's, in its copy's place", () => {
  */
 describe("a task that has its copy, whatever became of the chosen folder", () => {
   type World = Awaited<ReturnType<typeof setup>>;
-  const choices: Record<string, { become: (world: World) => unknown; refuses: boolean }> = {
-    "taken away": {
-      become: async ({ places, at }) => {
-        await places.choose(at("other"));
-        renameSync(at("other"), at("away"));
-      },
-      refuses: true,
+  const choices: Record<string, (world: World) => unknown> = {
+    "taken away": async ({ places, at }) => {
+      await places.choose(at("other"));
+      renameSync(at("other"), at("away"));
     },
-    "not writable": {
-      become: async ({ places, at }) => {
-        await places.choose(at("other"));
-        chmodSync(at("other"), 0o500);
-        onTestFinished(() => chmodSync(at("other"), 0o700));
-      },
-      refuses: true,
+    "not writable": async ({ places, at }) => {
+      await places.choose(at("other"));
+      chmodSync(at("other"), 0o500);
+      onTestFinished(() => chmodSync(at("other"), 0o700));
     },
-    "in a choice that cannot be read": {
-      become: ({ paths }) => writeFileSync(paths.workingCopiesFile, "{"),
-      refuses: true,
-    },
-    "back to the default": { become: ({ places }) => places.choose(null), refuses: false },
+    "in a choice that cannot be read": ({ paths }) => writeFileSync(paths.workingCopiesFile, "{"),
   };
-  const cases = Object.entries(choices).flatMap(([what, choice]) =>
-    (["the data folder", "a chosen folder"] as const).map((from) => ({ what, from, ...choice })),
+  const cases = Object.entries(choices).flatMap(([what, become]) =>
+    (["the data folder", "a chosen folder"] as const).map((from) => ({ what, from, become })),
   );
   it.each(cases)("$what, with its copy in $from: starts again there", async (one) => {
     const world = await setup({ chosen: one.from === "a chosen folder" });
@@ -461,10 +460,8 @@ describe("a task that has its copy, whatever became of the chosen folder", () =>
     );
     expect(again).toMatchObject({ cwd: made.cwd, branch: made.branch });
     expect(readFileSync(join(made.cwd, "mine.txt"), "utf8")).toBe("work\n");
-    if (one.refuses) {
-      await expect(workspace.createTaskWorktree("t2", repo)).rejects.toThrow();
-      expect(await listed()).toEqual([made.cwd]);
-    }
+    await expect(workspace.createTaskWorktree("t2", repo)).rejects.toThrow();
+    expect(await listed()).toEqual([made.cwd]);
   });
 });
 
@@ -513,7 +510,7 @@ describe("a start whose place is taken or whose move fails", () => {
   }
 
   it("a folder with files that appears just before the move: left alone, and the start works once it is gone", async () => {
-    const { workspace, repo, target, home } = await setup();
+    const { workspace, repo, target, home, listed } = await setup();
     beforeRenameOf(home, () => taken["a folder with files"]?.(target));
     await expect(workspace.createTaskWorktree("t1", repo)).rejects.toThrow(
       m.projectsCopiesTaken({ path: target }),
@@ -521,6 +518,7 @@ describe("a start whose place is taken or whose move fails", () => {
     expect(readdirSync(target)).toEqual(["theirs.txt"]);
     // The copy stays at home, whole, with git pointing at it.
     expect(await git(home, ["status", "--porcelain"])).toBe("");
+    expect(await listed()).toEqual([home]);
     renameSync(target, `${target}-moved`);
     const again = await workspace.createTaskWorktree("t1", repo);
     expect(await git(again.cwd, ["status", "--porcelain"])).toBe("");

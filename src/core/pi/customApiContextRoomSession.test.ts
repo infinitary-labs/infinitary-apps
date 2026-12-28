@@ -9,7 +9,7 @@ import {
   customChatText,
   sendCustomStream,
 } from "../../../tests/helpers/customApiDialect";
-import type { SessionEvent } from "../session/session";
+import type { SessionEvent, SessionResume } from "../session/session";
 import { boundTool } from "../session/tools";
 import { input, vault } from "./customApiAccountsFixture";
 import { generateCustomApi } from "./customApiProtocol";
@@ -150,12 +150,17 @@ async function gateway(mode: "english" | "japanese-reported" | "japanese-unrepor
   };
 }
 
-async function openSession(url: string, checkWorker: () => Promise<void>) {
+async function openSession(
+  url: string,
+  checkWorker: () => Promise<void>,
+  selectedLimits = limits,
+  resume?: SessionResume,
+) {
   const world = vault();
   const factory = createPiSessionFactory({ agentDir: join(world.paths.userData, "agent") });
   const draft = world.vault.customPrepare({
     ...input(url),
-    models: [{ id: model, ...limits }],
+    models: [{ id: model, ...selectedLimits }],
   });
   await world.vault.customCheck(draft.draftId ?? "", model);
   const account = await world.vault.customSave(draft.draftId ?? "", false);
@@ -181,7 +186,7 @@ async function openSession(url: string, checkWorker: () => Promise<void>) {
         },
       }),
     ],
-    shape: { turns: "rolling", record: { dir: join(world.paths.userData, "sessions") } },
+    shape: { turns: "rolling", record: { dir: join(world.paths.userData, "sessions"), resume } },
   });
 }
 
@@ -202,7 +207,7 @@ it.each(cases)(
         await finish.promise;
       });
       session.subscribe((event) => events.push(event));
-      await session.prompt(logs(earlier, text === "japanese-unreported" ? 691_000 : 850_000));
+      await session.prompt(logs(earlier, text === "japanese-unreported" ? 696_000 : 850_000));
       await session.prompt(logs(recent, 120_000));
       const message =
         text === "english"
@@ -264,6 +269,41 @@ it.each(cases)(
     }
   },
 );
+
+it("summarizes when reopening on a smaller model despite the old reported count (#3135)", async () => {
+  const lab = await gateway();
+  let session: Awaited<ReturnType<typeof openSession>> | undefined;
+  const events: SessionEvent[] = [];
+  try {
+    session = await openSession(lab.url, async () => {});
+    await session.prompt(logs(earlier, 850_000));
+    await session.prompt(logs(recent, 120_000));
+    await session.prompt(checkpoint);
+    const resume = session.resume();
+    session.dispose();
+    await session.closed();
+    lab.wire.length = 0;
+    // 255,029 measured tokens exceed the new window, but the history that
+    // goes to the summary still fits. The old count cannot forbid the summary.
+    session = await openSession(lab.url, async () => {}, { ...limits, context: 252_000 }, resume);
+    session.subscribe((event) => events.push(event));
+    await session.prompt(incoming);
+    const wire = lab.wire.filter(({ kind }) => kind !== "check");
+    const closed = events.filter(({ type }) => type === "turn_closed" || type === "turn_failed");
+    console.info("CONTEXT_ROOM", JSON.stringify({ mode: "smaller-window", wire, closed }));
+    expect(wire.map(({ kind, status }) => [kind, status])).toEqual([
+      ["summary", 200],
+      ["incoming", 200],
+    ]);
+    expect(closed).toEqual([{ type: "turn_closed", text: answer }]);
+  } finally {
+    if (session) {
+      session.dispose();
+      await session.closed();
+    }
+    await lab.close();
+  }
+});
 
 it("refuses the oversized Japanese first message without attempting a summary (#3135 comment)", async () => {
   const lab = await gateway("japanese-unreported");

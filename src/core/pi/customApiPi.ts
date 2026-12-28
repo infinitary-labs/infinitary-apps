@@ -95,7 +95,9 @@ export async function readCustomApiWithPi(
       // generic 400 cannot hide the overflow from Pi's compactor.
       if (
         output >= MIN_UNTRIMMED_REPLY_ROOM &&
-        ((operation !== "responses" && sentMax < MIN_UNTRIMMED_REPLY_ROOM) ||
+        ((operation !== "responses" &&
+          sentMax < MIN_UNTRIMMED_REPLY_ROOM &&
+          trimsRecoverableHistory(input)) ||
           (operation === "chat/completions" && multibyteChatOverflow(input)))
       )
         throw remember(new CustomApiError("context-limit"));
@@ -179,6 +181,16 @@ export async function readCustomApiWithPi(
     rememberCustomEffort(message, { provider: model.provider, model: model.id, level: sentEffort });
   for (const event of events) onEvent?.(event);
   return message;
+}
+
+function trimsRecoverableHistory(input: CustomGeneration): boolean {
+  const { messages } = input.context;
+  if (!messages.some((message) => message.role === "assistant")) return false;
+  // Pi's fixed picture estimate can exhaust the reply allowance even for a
+  // few small crops. Without a measured count, the server decides if these fit.
+  return (
+    customPictures(input).length === 0 || estimateContextTokens(messages).lastUsageIndex !== null
+  );
 }
 
 function multibyteChatOverflow(input: CustomGeneration): boolean {

@@ -3,8 +3,8 @@
     {
       "id": "custom-api-reply-room",
       "kind": "fix",
-      "title": "Long messages on custom connections can recover when there is no room to reply",
-      "body": "When a long message leaves almost no room for a reply on a custom Chat Completions or Anthropic Messages connection, Infinitary can summarize and try again instead of sending a request the server may refuse.",
+      "title": "Long messages can summarize sooner when there is not enough room to reply",
+      "body": "Infinitary uses the model’s reported size as well as the message estimate when deciding whether to summarize a conversation. Custom Chat Completions and Anthropic Messages can also summarize and retry if a request would leave almost no room for a reply.",
       "area": "subscriptions",
       "noPicture": "The existing conversation view stays the same; the connection summarizes and continues instead of showing a provider error.",
       "provenance": { "origin": "change" }

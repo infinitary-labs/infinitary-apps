@@ -11,6 +11,7 @@ import {
   type AgentSession,
   DEFAULT_COMPACTION_SETTINGS,
   estimateTokens,
+  getLastAssistantUsage,
   type SessionManager,
 } from "@earendil-works/pi-coding-agent";
 import type { ShellAuditBody } from "@shared/auditEvents";
@@ -573,14 +574,22 @@ export class PiRollingSession implements ModelSession {
           : 0);
       const incoming = (prompt ? estimateTokens(prompt) : 0) + extra;
       const conversation = total - incoming;
-      // Pi reads the saved branch, so usage from before a summary cannot
-      // describe the rewritten prefix. Count new text as Pi's request clamp does.
-      const current = this.session.getContextUsage()?.tokens;
-      if (current == null) return { total, conversation, incoming };
+      // Pi can return a character estimate from getContextUsage(). Only a
+      // measured reply from the current prefix can trigger the second check.
+      const branch = this.session.sessionManager.getBranch();
+      const boundary = branch.findLastIndex(
+        (entry) => entry.type === "compaction" || entry.type === "context_edit",
+      );
+      const current = getLastAssistantUsage(branch.slice(boundary + 1))
+        ? this.session.getContextUsage()?.tokens
+        : undefined;
       return {
-        total: Math.max(total, current + (prompt ? estimateMessageTokens(prompt) : 0) + extra),
-        conversation: Math.max(conversation, current),
-        incoming,
+        total:
+          current == null
+            ? total
+            : Math.max(total, current + (prompt ? estimateMessageTokens(prompt) : 0) + extra),
+        conversation,
+        oversizedInput: extra > 0 && incoming > room,
       };
     };
     const pastWindow = { error: PAST_WINDOW_TEXT, contextOverflow: true } as const;
@@ -603,7 +612,7 @@ export class PiRollingSession implements ModelSession {
       }
       return true;
     }
-    if (first.conversation > window || first.incoming > room) return pastWindow;
+    if (first.conversation > window || first.oversizedInput) return pastWindow;
     const sentBefore = sentRequests.get(this.session)?.at(-1)?.seq ?? -1;
     try {
       await this.session.compact();

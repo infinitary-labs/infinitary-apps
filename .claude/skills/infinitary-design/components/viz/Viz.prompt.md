@@ -4,7 +4,7 @@ A drawing of a project's screens is the one exception: it takes that project's o
 Each part of an explanation gets its own figure, never one crowded drawing, and a figure carries its own names and numbers, the deciding one at display size, with one sentence beside it.
 
 A figure is inline SVG, written by hand.
-There is no helper to call: a card body loads nothing but the host's own copies of what it names - its pictures, and a preview's project fonts - and every mark below is ordinary SVG that any body - scripted or not - can carry.
+There is no helper to call: a card body loads nothing but the host's own copies of what it names - its pictures, its data files, its code libraries and binary files, and a preview's project fonts (`docs/card-authoring.md`) - and every mark below is ordinary SVG that any body - scripted or not - can carry.
 
 ## Scaling
 
@@ -108,7 +108,7 @@ The script sits inside the `<figure>` it drives, one script per figure in its ow
 </figure>
 ```
 
-A script outside every figure, a `<style>` sheet or a `<canvas>` makes the whole card a preview, which loses the shape lint, the change bars and the first mate's excerpt; style a moving figure through its attributes.
+A script or a `<canvas>` outside every figure makes the whole card a playable preview, which loses the change bars and the first mate's excerpt; a moving figure keeps its script and any canvas it draws on inside its `<figure>`.
 
 Its controls are plain `<button type="button">` and `<input type="range">` inside the figure, worded by their own text or a `<label>` around the range, and carry no `name`, so the footer never sends them as answers.
 Pick the control by what moves:

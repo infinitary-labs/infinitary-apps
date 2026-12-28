@@ -95,12 +95,16 @@ export const WORK_TOOL_REQUESTS = {
         goal: z.string(),
         why: z.string(),
         blocksMe: z.boolean().optional(),
+        // `followup-priority.md`
+        priority: z.enum(["high", "normal"]).optional(),
         testFailure: z.boolean().optional(),
         testPath: z.string().optional(),
         // An unsafe data reader's offer row (`followup-build-rows.md`, `followup-offer.md`).
         issue: z.number().int().optional(),
         offer: z.string().optional(),
         startAs: z.enum(["reproduce", "plan"]).optional(),
+        // Strings later work finds it by (`task-markers.md`).
+        markers: z.array(z.string()).optional(),
       }),
     }),
     response: toolTextSchema,
@@ -252,6 +256,9 @@ export const WORK_TOOL_REQUESTS = {
         // A review window, in milliseconds (`review-window-reads.md`).
         since: z.number().optional(),
         until: z.number().optional(),
+        // Only tasks a marker or a marker prefix finds (`task-markers.md`).
+        marker: z.string().optional(),
+        marker_prefix: z.string().optional(),
       }),
     }),
     response: z.object({
@@ -325,6 +332,8 @@ export const WORK_TOOL_REQUESTS = {
         jobId: z.number().int().positive().optional(),
         offset: z.number().int().positive().optional(),
         limit: z.number().int().min(1).max(500).optional(),
+        // Saves the job's whole log into task evidence (`save-job-log.md`).
+        save: z.boolean().optional(),
       }),
     }),
     response: toolTextSchema,

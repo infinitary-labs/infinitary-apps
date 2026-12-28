@@ -25,16 +25,35 @@ Suivent trois choix, chacun disant ce qu’il fait :
 - **Un autre ordinateur** : votre second tourne sur un autre ordinateur, et vous le contrôlez depuis celui-ci.
 - **Un qui tourne déjà** : vous vous connectez à un second qui tourne déjà sur un autre ordinateur, et vous le pilotez d’ici.
 
-<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà au-dessus de la zone de message." width="995" height="560" />
-<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà au-dessus de la zone de message." width="995" height="560" />
+<img class="picture-dark" src="/pictures/first-launch-dark.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà." width="995" height="650" />
+<img class="picture-light" src="/pictures/first-launch-light.webp" alt="Le premier lancement : le second au milieu de la fenêtre, les mots de bienvenue, la question de l’endroit où il doit vivre, et les trois choix Cet ordinateur, Un autre ordinateur et Un qui tourne déjà." width="995" height="650" />
 
 Appuyez sur un choix pour l’ouvrir.
 Au clavier, Tab atteint chaque choix, les flèches passent de l’un à l’autre, et Entrée ou Espace en ouvre un.
 **‹ Où je vis**, au-dessus d’un choix ouvert, vous ramène aux trois.
 Sous les choix, votre second indique que vous pourrez le déplacer sur un autre ordinateur plus tard, dans Réglages → Appareils.
 
-La zone de message en bas n’accepte pas encore de saisie et indique « Connectez d’abord un abonnement ».
+La zone de message n’est pas encore affichée ; elle apparaît dès que vous avez connecté un abonnement.
 Rien d’autre ne fonctionne tant qu’aucun abonnement ne peut répondre à votre second.
+
+### Sur un ordinateur que gère votre organisation {#on-a-computer-your-organization-manages}
+
+Sur un ordinateur que gère votre organisation, le premier lancement peut proposer moins de trois choix.
+
+Si votre organisation a désactivé l’accès à distance, **Cet ordinateur** est le seul choix.
+En dessous, à la place de la ligne sur le déplacement de votre second plus tard, la ligne de votre organisation indique :
+
+> Défini par votre organisation · Connexions depuis d’autres appareils : Désactivées.
+> Seules la fenêtre et la ligne de commande de cet ordinateur atteignent votre second.
+
+<img class="picture-dark" src="/pictures/first-launch-remote-off-dark.webp" alt="Le premier lancement sur un ordinateur géré : le second, ses mots de bienvenue et la question de l’endroit où il doit vivre, au-dessus d’un seul choix, Cet ordinateur, avec en dessous la ligne Défini par votre organisation · Connexions depuis d’autres appareils : Désactivées." width="924" height="497" />
+<img class="picture-light" src="/pictures/first-launch-remote-off-light.webp" alt="Le premier lancement sur un ordinateur géré : le second, ses mots de bienvenue et la question de l’endroit où il doit vivre, au-dessus d’un seul choix, Cet ordinateur, avec en dessous la ligne Défini par votre organisation · Connexions depuis d’autres appareils : Désactivées." width="924" height="497" />
+
+Si votre organisation n’autorise que certains types de connexion, le premier lancement propose les choix que ces types permettent.
+**Cet ordinateur** est toujours proposé.
+**Un autre ordinateur** et **Un qui tourne déjà** ne sont proposés que si votre organisation autorise les fenêtres d’autres ordinateurs.
+La ligne sur le déplacement de votre second plus tard ne s’affiche que si votre organisation autorise le travail sur d’autres ordinateurs.
+Quand un choix ou cette ligne manque, la ligne de votre organisation nomme les types autorisés.
 
 ## Connecter un abonnement {#connect-a-subscription}
 

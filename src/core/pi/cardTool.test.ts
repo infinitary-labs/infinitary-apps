@@ -413,7 +413,7 @@ describe("createEmitCardTool", () => {
         actions: [{ id: "merge", default: true, effect: { kind: "merge", after: "close" } }],
       }),
     ).rejects.toThrow(
-      "Card refused: give exactly one of body or body_file. A saved-story merge card gives presentation: the newest revision prepare_change returned at the committed version. Publish it with open_change before the card, except on local-only work, which skips publication. After a push the host republishes the published story; a story whose words changed needs a new revision.",
+      "Card refused: give exactly one of body or body_file. A saved-story merge card gives presentation: the newest revision infinitary-change-axi prepare returned at the committed version. Publish it with infinitary-change-axi open before the card, except on local-only work, which skips publication. After a push the host republishes the published story; a story whose words changed needs a new revision.",
     );
     expect(onCard).not.toHaveBeenCalled();
   });
@@ -1036,7 +1036,7 @@ it("carries a Settings row on a crewmate's and the first mate's open effect, and
     await expect(
       tool.execute("t3", card({ kind: "open", target: "settings", section: "inbox" })),
     ).rejects.toThrow(
-      'section "inbox" names no Settings section: give one of general, appearance, panels, keyboard, projects, subscriptions, runbooks, usage, automation, integrations, secrets, devices, observe.',
+      'section "inbox" names no Settings section: give one of general, appearance, panels, keyboard, projects, subscriptions, runbooks, usage, automation, integrations, secrets, devices, community, observe.',
     );
     await expect(
       tool.execute(

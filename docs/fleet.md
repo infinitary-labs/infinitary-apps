@@ -36,6 +36,8 @@ With none added there, both refuse it with the words a changed project folder ge
 An `adopt` path reads from the home folder unless it is absolute, and `~` is the home folder, so "projects/meter" means the folder the captain would say.
 A proposal for a folder that is not there is refused before anything is checked or carded.
 The refusal names the folders `locateProject` finds for the path's last part (`src/core/workspace/projectLocator.ts`), each already a project with its id, and tells the first mate to ask on one decision card offering each folder the captain may have meant and a Choose folder action.
+A folder whose read macOS holds for a person's answer is named in the refusal instead of a candidate.
+A proposed folder whose own check macOS holds is refused naming it (`docs/macos-privacy.md`, "A folder the first mate asks about").
 A Choose folder action is an open effect with target `projects` and `folder: true` (`openEffectSchema`, `src/shared/cards.ts`).
 In a window on the first mate's own computer its click opens the system's folder picker and adds the folder picked as Settings -> Projects does (`pickProjectFolder`, `src/renderer/src/app/projectFolder.ts`), and only then sends the click, so the first mate hears it once the project is on the list.
 Cancel keeps the card up and sends nothing, and a refusal shows on the card.
@@ -77,11 +79,16 @@ A project may hold several repositories, and each task works in one of them (`do
 A repository joins a project when it is added, or later by a move ("Moving a repository to another project" below): setup's `project` names the project by its task key, and the repository's tasks take that key.
 `project` and `key` are never both given, and Scratch, the personal workspace and an unknown key are refused in words before anything is cloned, created or linked (`RepoRegistry.joining`).
 The first mate passes `project` to `project-setup`; the setup card then asks "Add {repository} to {project}?", shows a Project fact instead of Task key, and its button reads Add repository.
-Settings' Add a repository button adds to a project at once: it follows the last repository tab on every project's page, a project of one or several, and its form opens inside the page's Repositories panel.
+Settings' Add a repository button adds to a project at once:
+it ends the heading's line of a project of one and follows the last tab of a project of several,
+and its form opens in the page's one panel.
 A repository already added moves to another project with `project-move`, below.
 Delivery, autonomy, rigor, scope and Runs on stay with each repository, and the project's directions reach every repository in it.
 A repository's own `.infinitary/settings.json` may set its scope, standing rigor and Require pull request checks, over the app's saved values and for that repository alone (`docs/project-files.md`, "Settings").
-A project of several has a name of its own, which the Name field in its page's Project box and the first mate's `project-name` action change through `inf:projects:rename` (`RepoRegistry.renameProject`), with one feed line and operation; a project of one is named with its repository and renamed with it.
+A project of several has a name of its own,
+which the Name field in its page's Whole project tab and the first mate's `project-name` action change through `inf:projects:rename` (`RepoRegistry.renameProject`),
+with one feed line and operation;
+a project of one is named with its repository and renamed with it.
 A project that shrinks back to one repository takes that repository's name again, in the same transaction that removes the other (`RepoRegistry.unregister`).
 
 ## Moving a repository to another project
@@ -119,7 +126,12 @@ The setup card names the folder and says it is linked where it is, with no fresh
 ## Choosing a task key
 
 A project's key prefixes every task key it mints, such as `INF` in `INF-12`, and it is chosen once, when the project is added (FI3-1787, step 4 of the Infinitary rename).
-Settings' Add project row has an optional Task key field that the next folder, repository or new project added there takes; `project-setup`'s `key` does the same through the setup card, whose Add project and fresh-clone choice both keep it.
+Settings' Add project,
+one button that opens its choices in place,
+has an optional Task key field that the next folder,
+repository or new project added there takes;
+`project-setup`'s `key` does the same through the setup card,
+whose Add project and fresh-clone choice both keep it.
 With no key, the app derives one from the name (`deriveProjectKey`, `src/core/tasks/projectKey.ts`), as it always has.
 A chosen key is normalized to capitals and refused in words when it is not 2-4 letters or digits, or when any project has it, Scratch and a removed project included, because a closed task's key still names one project (`freeProjectKey`, `src/core/storage/projectStore.ts`).
 The refusal comes before anything is cloned, created or linked, and for a clone it is never turned into a sign-in refusal.
@@ -128,7 +140,7 @@ A project already on the list is answered as it is, with the key it has.
 ## Changing a project
 
 Settings and the first mate use the same action catalog and dispatcher for every project change.
-`project-settings` changes scope, delivery, autonomy, Decision cards, rigor, display name, folder and approved hosting address; `project-runs-on` changes where its next task runs.
+`project-settings` changes scope, delivery, autonomy, merge notes, Decision cards, rigor, display name, folder and approved hosting address; `project-runs-on` changes where its next task runs.
 It refuses a change to a value the repository's own settings file sets, naming the file; that value changes only in the file, and a change to it the captain did not merge applies on their Apply (`project-file-apply`).
 The global `projects-folder` setting still changes where new projects go on typed captain words.
 The first mate applies an exact change the captain named in the captain's words, quoting them as evidence, wherever they reach it: the captain's message, one the captain sends while a turn runs, the captain's reply a crewmate relays, or a schedule the captain set (INF-751).
@@ -150,8 +162,8 @@ The first mate sees every project scope on attachment, after successful compacti
 Only the first mate judges scope fit; an explicit project wins and follow-ups stay with their work.
 
 Name changes keep the project's id, key, sequence and task history, and update its fleet index without moving its files.
-Folder changes point at an already moved, existing git folder, are refused while tasks are planned or working, and never move files.
-The app refuses a folder belonging to another managed project, or a new folder while the old one still exists.
+Folder changes point at an already moved, existing git folder and never move files; the project's open tasks come along ("Following a moved folder").
+The app refuses a folder belonging to another managed project, or a new folder while the old one still exists, whose only words are to move the folder first.
 Where it lives is the approved address, not whatever git currently says.
 The app notices a changed origin at startup and before starting a task, and proposes the exact address on the same card; no detection writes the registry or moves its API write fence.
 The address must still match git when the captain approves it, and a read failure never clears an address.
@@ -161,9 +173,56 @@ A project with no approved address cannot choose Pull requests in Settings or th
 The expanded Settings row offers Name, Scope, Folder and Where it lives with Save details, using the same dispatcher; its hosting field accepts the address the folder already points at rather than editing git configuration.
 How a project joined, its key and its workspace kind are provenance, not editable settings.
 
+### Following a moved folder
+
+Naming the place a project's folder moved to takes its tasks along (`saveFollowingFolder`, `src/core/dispatcher/projectFolder.ts`; #1808).
+Settings, the first mate's proposal and its card all save through it.
+
+- **Who stands in the way.**
+  Only a started task whose working copy is on the computer that keeps the record and whose work the new folder does not hold.
+  A task that waits, one whose copy is gone and one that works on another computer have nothing here to link, so they never do.
+- **What the folder must hold.**
+  Its git keeps the entry the copy's `.git` file names, and that entry is no other copy's.
+  The task's branch is there, and git reads the copy's commit and index through the entry (`heldLink`, `src/core/workspace/folderFollow.ts`).
+  When one copy fails, the change is refused naming each such task, and nothing on disk or in the record changes.
+- **What else comes along.**
+  A copy a closed task still keeps, because its work could not be saved at the close, is linked again too, so the next start can save it.
+  So is one left by a start cut short before the record named it.
+  One the folder does not hold stays as it is and holds nothing up.
+- **What changes on disk.**
+  Only links: `git worktree repair` in the new folder, then both ends of each copy's submodules, which git leaves alone.
+  A copy keeps its place, commit, branch, index, files and any rebase or merge under way.
+  Git also repairs copies the repository lists that have become another project's, so those links are put back.
+  Every started task's copy is then read from its own folder, and one that does not read puts every link file back byte for byte.
+- **What changes in the record.**
+  The project's folder and the folder on every task that names the old one, open and closed, in one write and in the project's own spelling (`TaskService.followFolder`).
+  When that write fails, the links are put back too.
+  A stop between the links and the write leaves links that already work, and naming the folder again does both.
+- **Crewmates at work.**
+  One in a working copy of its own goes on, a running turn included, since its folder never moved.
+  One that works in the project's folder itself lets its session go after the turn it is in (`CrewSessionPlacement.followFolder`).
+  Its next message opens the same conversation in the new place; `docs/claude-client.md` says how Claude's client finds it there.
+- **What it says.**
+  One Activity line with the project and how many open tasks came along, in place of the line a folder change otherwise writes (`src/core/dispatcher/catalogDispatch.ts`).
+  A project with no open task keeps that ordinary line.
+  The missing folder's own repair is one of the tasks that come along, and closes itself at the minute's next read that finds the new folder clean and current.
+
+A folder put back from an older backup holds the same links with older commits, so it cannot be told from the folder that moved unless it lacks a commit a copy is on.
+A start that finds the task's copy naming a repository that is gone refuses in words naming both (`worktreePlace`'s `stranded`).
+It never clears that copy: git reads it as no repository while its work is all there.
+
+## Merge notes
+
+Each repository's page in Settings → Projects has a Show a note when work merges on its own switch under Ask before merging, and the phone's project page has the same row.
+Its info mark says what on and off each do.
+It is on until a person turns it off: the `repos.merge_notes` column is null on every existing row, and only 0 reads off.
+The personal workspace has no row.
+Only Settings and `app_change` project-settings on the captain's exact words write it (`mergeNotes`); a repository's `.infinitary/settings.json` never sets it (`docs/project-files.md`).
+What off does is in `docs/card-authoring.md`, "Merge notes turned off".
+
 ## Decision cards
 
-Each repository's page in Settings → Projects has a Decision cards row under Ask before merging, and the phone's project page has the same row.
+Each repository's page in Settings → Projects has a Decision cards row under the merge notes switch, and the phone's project page has the same row.
 It says who answers a crewmate's decision card in that repository: Ask me (`ask`), Recommend defaults (`recommend`) or Decide automatically (`choose`) (`src/shared/decisionCards.ts`).
 Every repository reads Ask me until a person picks another value: the `repos.decision_cards` column is null on every existing row, and an unknown or missing value reads `ask`.
 The personal workspace has no row and always asks; so does a task with no repository, which covers lessons, since they run in the personal workspace.
@@ -220,4 +279,5 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   The autonomy row reads "Ask before merging" (`AUTONOMY_SWITCH_NAME`); its right-anchored switch is on and says "Asks first" when autonomy is false, and off and says "Merges on its own" when autonomy is true (`AUTONOMY_WORDS` in `src/shared/vocabulary.ts`).
   Its click writes the inverse flag; the locked personal workspace reads "Merges on its own" without a switch.
   A project's line in the Settings list says "merges on its own" when the stored flag is on and nothing when it asks first, the default (`projectRowWords` in `src/renderer/src/settings/projectsWords.ts`), and the feed uses the same words in lowercase mid-sentence.
+  The merge notes switch ("Merge notes") stands under it.
   Settings may add, move and remove projects through `app_change`'s dispatcher.

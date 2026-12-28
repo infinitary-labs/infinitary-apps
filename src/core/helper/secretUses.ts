@@ -15,7 +15,15 @@ import {
   validSecretAsk,
 } from "../secrets/asks";
 import type { SecretBringCommand } from "../secrets/bring";
+import type { TaskPageKeys } from "../secrets/bringSource";
+import { SECRET_BRING_WORDS, SECRET_GIVE_COMMAND_WORDS } from "../secrets/commandWords";
 import { canonical } from "../secrets/custody";
+import {
+  type SecretGiveAnswer,
+  type SecretGiveCommand,
+  type SecretGiveStatus,
+  validSecretGive,
+} from "../secrets/give";
 import {
   copiedSlots,
   type LaunchResult,
@@ -103,6 +111,11 @@ export class SecretUsesThere implements SecretsCommand {
   /** Reads this task's ask by its id, present only while the home answers it (`secret-ask-status`). */
   askStatus?: (id: string) => Promise<SecretAskStatus | undefined>;
 
+  /** Hands a kept secret to one of the home's connections, present only while the home takes it (`secret-gives-elsewhere`). */
+  give?: SecretGiveCommand["give"];
+  giveStatus?: SecretGiveCommand["giveStatus"];
+  cancelGive?: SecretGiveCommand["cancelGive"];
+
   /**
    * Brings secrets from another tool here into the home's Secrets
    * (docs/secrets.md, "Bringing secrets from another tool"), present only
@@ -114,6 +127,7 @@ export class SecretUsesThere implements SecretsCommand {
   /** The home's brings for this task while it takes them; one follower, so a press runs once. */
   private bringsHome: SecretBringsHome | undefined;
   private bringsTakeKeys = false;
+  private bringsPages: (() => TaskPageKeys | { refused: string }) | undefined;
   private brings: SecretBringsThere | undefined;
 
   constructor(private readonly options: SecretUsesThereOptions) {
@@ -125,11 +139,17 @@ export class SecretUsesThere implements SecretsCommand {
   /**
    * The home takes brings from here, or no longer does (a conversation opened
    * again without them). `takesKeys` says whether it lists
-   * `secret-bring-uses-elsewhere`, so a bring may hand kept keys to a program here.
+   * `secret-bring-uses-elsewhere`, so a bring may hand kept keys to a program here,
+   * and `pages` answers the keys the task's own browser here hides.
    */
-  offerBrings(home: SecretBringsHome | undefined, takesKeys = false): void {
+  offerBrings(
+    home: SecretBringsHome | undefined,
+    takesKeys = false,
+    pages?: () => TaskPageKeys | { refused: string },
+  ): void {
     this.bringsHome = home;
     this.bringsTakeKeys = takesKeys;
+    this.bringsPages = pages;
     if (!home) {
       this.bring = undefined;
       this.bringStatus = undefined;
@@ -145,6 +165,7 @@ export class SecretUsesThere implements SecretsCommand {
         },
         environment: this.options.environment,
         keysRunsDir: () => (this.bringsTakeKeys ? this.options.runsDir : undefined),
+        pageKeys: () => this.bringsPages?.() ?? { refused: SECRET_BRING_WORDS.pagesNotHere },
         ...(this.options.log ? { log: this.options.log } : {}),
       });
     this.brings = brings;
@@ -190,6 +211,40 @@ export class SecretUsesThere implements SecretsCommand {
           return answer.status ?? undefined;
         }
       : undefined;
+  }
+
+  /** The home hands kept secrets to its connections for a task here, or does not (`secret-gives-elsewhere.md`); `takesPlaces`: to its other key fields too (`secret-give-places.md`). */
+  offerGives(home: SecretAsksHome | undefined, takesPlaces = false): void {
+    if (!home) {
+      this.give = undefined;
+      this.giveStatus = undefined;
+      this.cancelGive = undefined;
+      return;
+    }
+    const other = () => new Error("The home answered a give with something else.");
+    this.give = async (input) => {
+      const copied = structuredClone(input);
+      if (!validSecretGive(copied)) throw new Error("Invalid give request.");
+      if ("place" in copied.to && !takesPlaces)
+        return {
+          give: copied.id,
+          state: "unavailable",
+          refused: "not-offered",
+          help: SECRET_GIVE_COMMAND_WORDS.placesNotThere,
+        };
+      const answer = await home({ op: "give", ...copied });
+      if (!("give" in answer)) throw other();
+      return answer.give as SecretGiveAnswer;
+    };
+    this.giveStatus = async (id) => {
+      const answer = await home({ op: "give-status", id });
+      if (!("giveStatus" in answer)) throw other();
+      return (answer.giveStatus as SecretGiveStatus | null) ?? undefined;
+    };
+    this.cancelGive = async (id) => {
+      const answer = await home({ op: "give-cancel", id });
+      return "withdrawn" in answer && answer.withdrawn;
+    };
   }
 
   list(): Promise<SecretReference[]> {

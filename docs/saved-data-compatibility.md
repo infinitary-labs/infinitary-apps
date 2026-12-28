@@ -21,7 +21,7 @@ The migration history guard refuses a build that predates the new column before 
 
 `createServices` first calls `assertSavedDataCompatible` in `src/core/storage/db.ts`, before overflow initialization, shell probes, account vault warming, database writes, launch/crash counters, agents or derived views.
 `openDatabase` also guards its own writable boundary, protecting other callers.
-`createServices` opens through `openCheckedDatabase`, which skips that second guard: nothing writes the folder between its first check and the open, so a start reads the history once.
+`createServices` opens through `openDatabaseForStart`, which skips that second guard: nothing writes the folder between its first check and the open, so a start reads the history once.
 
 The guard checks `saved-data-format.json` and the database migration history.
 Every recorded migration must be an integer in this build's embedded migration list.
@@ -115,7 +115,18 @@ The move runs in this order, and writes its record, `folder-move.json`, before e
    Each attempt builds in a folder of its own, because a Mac's copier outlives an app that was stopped hard and keeps writing where it was told.
    Chromium's locks and caches, `worktree-trash`, `task-channel` and the key a run with no window keeps to its own display on Linux stay behind (`LEFT_BEHIND`, `src/core/folderMove/tree.ts`), and so do sockets and pipes.
    So do the profile a refused launch's word uses and its record (`isWordState`, `src/shared/wordProfiles.ts`, `docs/run.md`), which belong to the folder they are in.
-   In `work/`, what a live run, its service manager or a controller may still write while the copy is made stays behind too: Electron's own `chromium/`, `service.log`, `work.log`, the route and its lock, `running.lock`, the display's key, `worktree-trash` and `task-channel` (`WORK_LEFT_BEHIND`); the next run makes each again.
+   In `work/`,
+   what a live run,
+   its service manager or a controller may still write while the copy is made stays behind too:
+   Electron's own `chromium/`,
+   `service.log`,
+   `work.log`,
+   the guard's `guard.log` and `silence-guard.json`,
+   the route and its lock,
+   `running.lock`,
+   the display's key,
+   `worktree-trash` and `task-channel` (`WORK_LEFT_BEHIND`);
+   the next run makes each again.
    Beside either display key, a part file a start left (`display.auth.<process>.part`, `isDisplayKeyPart`) stays behind too, and neither the key nor its part file counts as saved work.
 5. It checks the copy file by file: the same names, kinds, sizes, permissions and link targets.
    A file the disk cloned shares its source's bytes, so the same modification time, to the nanosecond, proves it unchanged since the clone.
@@ -123,7 +134,7 @@ The move runs in this order, and writes its record, `folder-move.json`, before e
 6. It rewrites the app's own paths in the copy, only where a whole value is a path into the older folder, by either name of it (as the app named it, and as the disk resolves it): the projects' and tasks' folders, a Pi crewmate's session file and the settings' JSON in the database, `work/installed.json` and `work/left.json`, links whose target is absolute, and git's links between working copies and repositories in the folder.
    A task held on another computer keeps its conversation file, which names that computer's file.
    Its project folder and working copy name this Mac's, and the move rewrites them with every other task's.
-   A home that already moved, and so still names the older folder on those rows, is repaired the next time it opens, from the move's record.
+   A home that already moved, and so still names the older folder on those rows, is repaired once, the next time it opens, from the move's record (`docs/saved-data/moved-folder-repair.md`).
    A home moved from another kind of computer before the arrive read the old home's paths in their own form, such as a Windows home on Linux, still names the old data folder on its personal workspace, its tasks' working copies and its settings; it is repaired the next time it opens, from the old data folder its personal workspace's record names (`repairForeignHomePaths`).
    Projects that landed in a folder named after their whole old path keep that folder, which their records already name.
    That computer's own move leaves its conversation naming the older folder until the next turn there ends, and the computer names its new folder in its place each time the home opens the conversation there (`docs/helper.md`, "Holding a conversation").
@@ -854,7 +865,10 @@ When the moved look cannot be saved, `JoinedHome.look` still answers it at 40% a
 ## When a version joined the batch line
 
 A project's `repos.batch_json` keeps, on each change in its batch line, when that version joined the line (`BatchChange.admitted`, `docs/forge.md`, "Batches of your own"), beside the approval time that orders the line.
-An entry saved by an earlier build has none and is never given one: the standing list judges it by its approval time, as before, and names no time it joined (`docs/report-sort.md`, "A change passed over").
+An entry saved by an earlier build has none and is never given one:
+whether a batch formed without it is judged by its approval time,
+the earliest it could have joined (`batchPlaces`,
+`src/core/orchestrator/standingWork.ts`).
 An older build's schema strips the field on read, so a line it saves loses its join times and reads here as entries saved before them.
 No database migration or saved-data format revision is needed.
 
@@ -923,7 +937,7 @@ The first mate never runs on Antigravity (`docs/antigravity-client.md`, "Crewmat
 A saved first mate model on an Antigravity model moves to the Auto pick at the next start: the new model is saved in place of the old, and one host card row (`card-fm-crew-only`) names it; with nothing else connected the connect screen asks for a subscription.
 An older build that still seats the first mate on Antigravity reads the new model as any other choice.
 Earlier builds kept the seat's conversation id in a settings row of its own, `firstmate-antigravity-session`, and the program's agent file, tool server entry and conversation store in the app's `firstmate/antigravity` folder (`firstmateAntigravityDir`).
-This build writes neither; it keeps both as saved data, so Forget removes them and the move leaves them in place, and an older build that still seats the first mate there finds them as it left them.
+This build writes neither, and removes the folder at its next start (`docs/saved-data/antigravity-store-goes.md`).
 
 Each Antigravity account signed in after per-account folders landed keeps its agy folder at `accounts/google-antigravity/<id>/home/.gemini` (mode `0700`) and writes `antigravity-folder.json` (`{ "version": 1 }`) in its vault directory; crewmates (`<task>/sessions/antigravity/antigravity-cli`), and on an earlier build the first mate seat (`firstmate/antigravity/antigravity-cli`), keep their own real `antigravity-cli` folders and conversations, linking only `antigravity-oauth-token` to `<account>/home/.gemini/antigravity-cli/antigravity-oauth-token` (symlink on macOS/Linux, hard link on Windows) and running with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`.
 Removing the account empties the shared token inode (clearing any Windows hard links left in task or seat folders even if ACP logout fails or unlinks the account's copy) and deletes its `home` folder without touching any task's or the seat's `antigravity-cli` conversations, and forgetting the first mate removes `firstmate/antigravity` (including its `agy` conversation copy) while leaving the account's token file intact.
@@ -1329,9 +1343,22 @@ A merge question's answer row in `decisions.facts_json` may carry an optional `c
 Both are optional keys in JSON the column already holds, so no migration adds them, and an answer saved before them asks again with nothing to compare: an approval the app took under a direction on such an answer ends when its facts change, in words saying its directions could not be read again (`MergeDirections.recheck`).
 An older build's receipt schema strips both on read and reads the row as before; the hash over all the facts that decides whether an answer is current is unchanged, so neither build asks again for an answer the other recorded at the same facts.
 The `card` may also carry `risk`, the risk radar the crewmate declared on that card, so a question asked again at the same version reads the same reading (INF-11293); an older build strips it, and a reading in a shape this build cannot read drops alone, leaving the rest of the row readable.
-An answer recorded before the question read the radar names the earlier question version, `merge1`, so it is never reused; the current version names the merge question's and the reading question's versions, such as `merge14+reading11`, the merge question's served-bytes hash beside the first, so a change to either asks again; raising the reading version from `reading5` leaves earlier kept readings unread, so each direction is read again.
+An answer recorded before the question read the radar names the earlier question version,
+`merge1`,
+so it is never reused;
+the current version names each question's version,
+such as `merge15+reading11+words1`,
+the merge question's served-bytes hash beside the first,
+so a change to either asks again;
+raising the reading version from `reading5` leaves earlier kept readings unread,
+so each direction is read again.
 The row may also carry an optional `answer`, the model's own option, outcome, source, failure word and detail before the readings were applied, and `stoppedBy`, the direction whose unclear or missing reading stopped a merge answer; an older build strips both on read, and a shape this build cannot read drops alone.
-A direction's kept risk radar reading is a `decisions` row of the new kind `merge-reading`: `wake` holds the direction's id, `rule` a hash of its words and the reading question's version, and `verdict` the reading (`MergeReadings`, `docs/decision-models.md`, "merge").
+A direction's kept reading is a `decisions` row of the new kind `merge-reading`:
+`wake` holds the direction's id,
+`rule` a hash of its words and the reading question's version,
+and `verdict` the reading (`MergeReadings`,
+`docs/decision-models.md`,
+"merge").
 It uses columns the table already has, so no migration adds it; an older build never reads that kind, and its own merge offers ask the reading question as before.
 That the person was told a direction could not be read is a `decisions` row of kind `merge-reading-told`, keyed the same way in `wake` and `rule`; an older build never reads it.
 A question's optional `reasoned` field, which lets the model reason before its option, is served only by this build and never saved.
@@ -1422,7 +1449,13 @@ The format revision therefore stays at 1.
 
 ## A kept job its task's close decides
 
-A job a task left running on a computer that runs work while still open, as after a move off it, is saved in `kept/jobs.json` beside the task folders with the optional `untilClose: true` (`KeptJobs`, `src/core/tasks/keptJobs.ts`, its one writer; docs/leftover-programs.md, "A job the captain asked to keep").
+A job a task left running on a computer that runs work while still open,
+as after a move off it,
+is saved in `kept/jobs.json` beside the task folders with the optional `untilClose: true` (`KeptJobs`,
+`src/core/tasks/keptJobs.ts`,
+its one writer while a first mate runs;
+docs/leftover-programs.md,
+"A job the captain asked to keep").
 The task's close takes the field off, hands the job to the task that carries its work on, or removes the job; a job saved before it has none and reads as before.
 An older build's schema strips the field on read, so it lists the job under Kept running as any kept job, its Remove still works, and its task's close leaves it running; its next write of the file drops the field.
 The format revision stays at 1.

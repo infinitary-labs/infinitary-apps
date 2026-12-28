@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import Database from "better-sqlite3";
 import { afterAll, expect, it } from "vitest";
 import {
@@ -13,6 +14,7 @@ import type { Repeat } from "../restClock";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
 import { type AppDatabase, openDatabase } from "./db";
+import { KnowledgeStore } from "./knowledgeStore";
 import { FOLDS_IN_A_ROW, foldLogOffThread, LOG_FOLD_FRAMES, LOG_LIMIT_FRAMES } from "./logFold";
 import { type FoldedLog, type LogFolding, sqliteThread } from "./sqliteThread";
 
@@ -237,6 +239,46 @@ it("a log a reader holds is folded at the next look, not asked for again at once
   await thread.end("answer");
   await stop();
 });
+
+// INF-12795: SQLite kept the record's log file at the longest it ever was, through restarts too.
+// INF-18792: a cut at SQLite's own threshold made the next commits past it grow
+// the file again, and saves on the main thread stalled while it grew.
+it.each([
+  ["the record's", () => openDatabase(scratchDir("infinitary-log-file-record-"))],
+  [
+    "knowledge's",
+    () => KnowledgeStore.open(scratchDir("infinitary-log-file-knowledge-")).connection(),
+  ],
+])(
+  "keeps %s ordinary log file and cuts a runaway one back to 64 MB after a whole fold",
+  async (_whose, opened) => {
+    const db = opened();
+    open.push(db);
+    const size = () => statSync(`${db.name}-wal`).size;
+    db.exec("CREATE TABLE lab_notes (id INTEGER PRIMARY KEY, text TEXT NOT NULL)");
+    const insert = db.prepare("INSERT INTO lab_notes (text) VALUES (?)");
+    const writeLog = async (rows: number) => {
+      db.transaction(() => {
+        for (let row = 0; row < rows; row++) insert.run("x".repeat(3_900));
+      })();
+      const grown = size();
+      await sqliteThread().foldLog(db.name, 0);
+      expect(isWhole(logOf(db))).toBe(true);
+      insert.run("the first note after the fold");
+      return grown;
+    };
+
+    const ordinary = await writeLog(3 * LOG_FOLD_FRAMES);
+    expect(ordinary).toBeGreaterThan(12_000_000);
+    expect(size()).toBe(ordinary);
+
+    expect(await writeLog(LOG_LIMIT_FRAMES + 4_000)).toBeGreaterThan(80_000_000);
+    expect(size()).toBe(65_536_000);
+    expect(db.prepare("SELECT count(*) FROM lab_notes").pluck().get()).toBe(
+      3 * LOG_FOLD_FRAMES + LOG_LIMIT_FRAMES + 4_000 + 2,
+    );
+  },
+);
 
 it("keeps every note of a record written while its real thread folds", async () => {
   const db = openDatabase(scratchDir("infinitary-log-fold-record-"));

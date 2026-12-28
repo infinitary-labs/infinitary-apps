@@ -12,7 +12,13 @@ import {
   unlinkSync,
 } from "node:fs";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
-import { type BatchRecord, batchRecordSchema, normalizeBatchRecord } from "@shared/batches";
+import {
+  type BatchAsks,
+  type BatchRecord,
+  batchAsksSchema,
+  batchRecordSchema,
+  normalizeBatchRecord,
+} from "@shared/batches";
 import {
   type ContributionRoute,
   contributionOriginMatches,
@@ -70,6 +76,7 @@ import { branchWhereProjectLives } from "./branchWhereProjectLives";
 import { cloneProject } from "./clone";
 import { FolderArrivals } from "./folderArrivals";
 import { APP_GIT_IDENTITY, git, isGitRepo } from "./git";
+import { HELD, heldFoldersWords, pathKindWithin } from "./heldReads";
 import { RepoAccounts } from "./repoAccounts";
 import { forgetBatch, readBatch, saveBatchText } from "./repoBatches";
 import {
@@ -214,6 +221,8 @@ export class RepoRegistry {
   private readonly arrivals = new FolderArrivals();
   /** Who hears a project's Runs on change (`onRunsOn`). */
   private readonly runsOnListeners = new Set<(repo: RepoView) => void>();
+  /** Who hears a project renamed or removed (`onNames`). */
+  private readonly nameListeners = new Set<() => void>();
   private readonly addressListeners = new Set<(former: RepoView, origin: string | null) => void>();
   /** Who hears a project's line of approved changes or its open batch change (`onBatch`). */
   private readonly batchListeners = new Set<(repo: RepoView) => void>();
@@ -693,13 +702,9 @@ export class RepoRegistry {
     }
     if (spec.computer !== undefined) return this.checkThere(spec.computer, spec, lives);
     const abs = resolve(spec.path.trim());
-    let isDirectory = false;
-    try {
-      isDirectory = statSync(abs).isDirectory();
-    } catch {
-      isDirectory = false;
-    }
-    if (!isDirectory) throw new Error(`No folder exists at ${abs}.`);
+    const kind = await pathKindWithin(abs);
+    if (kind === HELD) throw new Error(heldFoldersWords([abs]));
+    if (kind !== "folder") throw new Error(`No folder exists at ${abs}.`);
     const left = this.inFleetRoot(abs);
     const here = left ? this.ownerOf(left) : this.atPath(abs);
     if (here) return { existing: here };
@@ -932,6 +937,16 @@ export class RepoRegistry {
             // i18n-exempt: SQL, never shown
             .prepare("UPDATE repos SET decision_cards = ? WHERE id = ?")
             .run(changes.decisionCards, id);
+        if (changes.mergeNotes !== undefined)
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET merge_notes = ? WHERE id = ?")
+            .run(changes.mergeNotes ? 1 : 0, id);
+        if (changes.runsIn !== undefined)
+          this.db
+            // i18n-exempt: SQL, never shown
+            .prepare("UPDATE repos SET runs_in = ? WHERE id = ?")
+            .run(changes.runsIn, id);
         // An account belongs to its host: a project that moves to another host leaves its own
         // behind and takes the one chosen for the new host with the move, if any.
         const account =
@@ -959,6 +974,7 @@ export class RepoRegistry {
     const next = this.get(id) as RepoView;
     if (next.runsOn !== repo.runsOn)
       for (const listener of [...this.runsOnListeners]) listener(next);
+    if (next.name !== repo.name) this.namesMoved();
     return next;
   }
 
@@ -1011,8 +1027,7 @@ export class RepoRegistry {
       ownFolder = path;
       if (this.list().some((other) => other.id !== id && other.path === path))
         throw new Error("That folder already belongs to another project.");
-      if (path !== repo.path && existsSync(repo.path))
-        throw new Error("Move the project's folder first; changing its folder never moves files.");
+      if (path !== repo.path && existsSync(repo.path)) throw new Error(m.projectsFolderMoveFirst());
     }
     // The delivery the project would have, against the host it would live on:
     // a new address can move a queue-pr project off GitHub too.
@@ -1128,15 +1143,39 @@ export class RepoRegistry {
       !normalized.rebuilds?.length &&
       // The batches that ended in the last day stay for the Batches panel (docs/forge.md, "The Batches panel").
       !normalized.finished?.length &&
+      // An ended batch's versions stay for a repair declared after it (docs/delivery-rigor.md, "Repairs").
+      !normalized.endedVersions?.length &&
+      // A push under way is read back though its changes left the line meanwhile.
+      !normalized.pushing &&
       // The captain's pause holds with nothing in line, so the next approval waits too.
       !normalized.paused;
     const json = empty ? null : JSON.stringify(batchRecordSchema.parse(normalized));
-    if (json === (repo.batch ? JSON.stringify(repo.batch) : null)) return repo;
+    // The saved record, never the row's: the row reads a filed repair the record may still lack.
+    const { batch: saved } = readBatch(this.db, id);
+    if (json === (saved ? JSON.stringify(saved) : null)) return repo;
     saveBatchText(this.db, id, json);
     this.projection?.delete(id);
     const next = this.get(id) as RepoView;
     for (const listener of [...this.batchListeners]) listener(next);
     return next;
+  }
+
+  /**
+   * A project's saved batch controls (docs/forge.md, "Batch controls") and the repair filed for
+   * its held batch, written by `Batches` alone and apart from its batch record, which a running
+   * pass saves whole. The batch listeners hear a change.
+   */
+  recordBatchAsks(id: string, asks: BatchAsks): void {
+    const repo = this.get(id);
+    if (!repo) return;
+    const empty = asks.waiting.length === 0 && !asks.failed && !asks.repair;
+    const json = empty ? null : JSON.stringify(batchAsksSchema.parse(asks));
+    if (json === (repo.batchAsks ? JSON.stringify(repo.batchAsks) : null)) return;
+    // i18n-exempt: SQL, never shown
+    this.db.prepare("UPDATE repos SET batch_asks_json = ? WHERE id = ?").run(json, id);
+    this.projection?.delete(id);
+    const next = this.get(id) as RepoView;
+    for (const listener of [...this.batchListeners]) listener(next);
   }
 
   /**
@@ -1244,6 +1283,18 @@ export class RepoRegistry {
     };
   }
 
+  /** Hears a project renamed or removed, after it is written; answers its own unsubscribe. */
+  onNames(listener: () => void): () => void {
+    this.nameListeners.add(listener);
+    return () => {
+      this.nameListeners.delete(listener);
+    };
+  }
+
+  private namesMoved(): void {
+    for (const listener of [...this.nameListeners]) listener();
+  }
+
   /**
    * Drop the registration. Never deletes repo data: a repo outside the
    * fleet root - adopted, or cloned or created in a chosen projects folder -
@@ -1282,6 +1333,7 @@ export class RepoRegistry {
       if (left.length === 1 && left[0]) this.projects.renameForRepo(left[0].id, left[0].name);
     });
     drop();
+    this.namesMoved();
   }
 
   /**

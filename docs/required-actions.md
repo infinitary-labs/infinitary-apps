@@ -2,6 +2,7 @@
 
 A code merge finishes the code task, not a captain-only contribution.
 Declare only a part the captain alone can give, following the fleet-work principle in `docs/principles.md`.
+A mechanical step is not such a part: the same principle makes a missing way for the crew a gap in the app to fix, and until then the step asks for the smallest one left.
 Work the fleet can carry out after the merge is an after-merge step on the change's story instead, not a required captain action ("After-merge steps", `docs/task-graph.md`).
 Website work a task's browser can do is such a step too: that task's browser asks the captain for the sign-in, so the sign-in is not declared.
 Crew work an open task already does is not declared either: the author names that task's key in its report, so the same work does not reach the captain on a second card; a captain step another change also needs is still declared, with an explicit `sharedId`.
@@ -114,7 +115,28 @@ The step's gate waits with no time and the event's words while its card is held,
 A merge card's, a step filed now or the first mate's step takes `waits_for` too, whatever else it waits on: filing it holds its gate with the event's words, and the ready sweep watches for the event once the write that filed it is done (`HoldRules.watchDeclaredSteps`).
 
 A cleared wait only raises the step's card: a step never starts a crewmate.
-While it waits the step stays under Waiting on you in Tasks.
+While a wait holds its card,
+nothing asks the captain yet,
+so the step lists under Queued in Tasks,
+with what brings its card up,
+and moves to Waiting on you once its card is up (`stepAsksCaptain`,
+`nowGroupOf`,
+`taskStatusOf`);
+the project's waiting count,
+the crew's beacon,
+the widget and both phone apps read the same,
+the phones through their generated group table.
+Its own captain gate still holds it,
+but no reader counts that gate as asking until the card is up (`askingDecision`):
+the record names no decision wait and no attention,
+and the first mate's index lists the step as open,
+not waiting on you,
+while its task read names what brings the card up.
+The step's record never says it waits for Start,
+since it has none,
+and its clock reads Waiting on other work until the card is up and Waiting on you from there,
+put off included (`docs/task-record.md`,
+"Why a task waited to start").
 
 ## A step's moment
 
@@ -208,7 +230,13 @@ Only the exit status comes back, never SSH output; zero completes a terminal ste
 A lost result never counts as success or starts another run.
 The outstanding and completed receipts mark an SSH run with `ssh: true`; a receipt without that marker is a local terminal run.
 The thread and completion record name SSH, and a nonzero exit tells the first mate that output is not returned, not that the command was silent.
-The one-time Mac file service restart, Linux boot permission and password-free update permission use the same review, each with its own current offer (`docs/fseventsd.md`, `docs/run.md`, `docs/linux-packages.md`).
+The one-time Mac file service restart,
+Linux boot permission,
+password-free update permission and Linux TPM group membership use the same review,
+each with its own current offer (`docs/fseventsd.md`,
+`docs/run.md`,
+`docs/linux-packages.md`,
+`docs/secrets.md`).
 
 ### Opening it
 
@@ -284,7 +312,16 @@ The captain's Not now and Decline are never refused.
 
 A wait recorded after Not now ends the deferral, a link as a tag or an event already does (`holdRequiredAction`), so the line below never names a wait that would not bring the card back; an outstanding local or SSH run keeps its deferral until its result.
 After Not now, the step's timeline gets the app's own line saying what brings its card back, or that nothing is set to and Show the card puts it up again (`TaskDeliveries.deferCaptainAction`).
-The task's row says the same beside Waiting on you (`requiredAction.wayBack`, `taskStatusOf`), on the desktop and both phone apps: "Its card comes up once a tag matching … holds its work", "… after …" an event, "… once this work is done: …", or "Put off · nothing is set to bring its card back"; an older home sends no way back and keeps "Waiting for prerequisites".
+The task's row says the same (`requiredAction.wayBack`,
+`taskStatusOf`),
+on the desktop and both phone apps:
+beside Queued while a wait holds its card,
+"Its card comes up once a tag matching … holds its work",
+"… after …" an event or "… once this work is done:
+…",
+and beside Waiting on you once put off with nothing set,
+"Put off · nothing is set to bring its card back";
+an older home sends no way back and keeps "Waiting for prerequisites".
 The wait clears to the same card: no second step and no automation rule.
 
 ## Correcting the words

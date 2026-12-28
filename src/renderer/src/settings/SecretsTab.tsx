@@ -39,6 +39,7 @@ import {
 } from "react";
 import { useCommandKeys } from "../app/keyHints";
 import {
+  openCustomApis,
   openDecisionModels,
   openIntegrations,
   openLiveVoiceKey,
@@ -51,7 +52,6 @@ import { thisDesktop } from "../design/core/desktop";
 import { useFirstMatePlace } from "../devices/useFirstMatePlace";
 import { isView } from "../devices/viewWords";
 import { ReadRound, windowReads } from "../plugins/reads/oneTime";
-import { ActionRule } from "./IntegrationRule";
 import {
   KeyringNotice,
   KeyringPasswordForm,
@@ -59,6 +59,7 @@ import {
   sealNotice,
 } from "./KeyringPasswordForm";
 import { PolicyLockedLine, useManagedPolicy } from "./policyLock";
+import { alwaysAddRefusal, CrewUseChoice } from "./SecretCrewUse";
 import { SecretQuestion } from "./SecretQuestion";
 import { startSecretsMove } from "./secretsMove";
 import { secretsTabOf } from "./secretsTabOf";
@@ -305,7 +306,7 @@ function SecretsPage() {
       : () =>
           (asks
             ? root.current?.querySelector<HTMLElement>(
-                `[data-secret-asks="${CSS.escape(asks)}"] button`,
+                `[data-secret-asks="${CSS.escape(asks)}"] :is(button, input:checked)`,
               )
             : null) ?? root.current?.querySelector<HTMLElement>("[data-secrets-heading]");
     void act({ kind: "answer", pass });
@@ -991,9 +992,8 @@ function OwnSecret({
 }
 
 /**
- * A secret's crew use (docs/secrets.md, "Always allowed"): Asks you, or Always
- * allowed with no card. Turning it on confirms you in the approving window; turning it off asks on this row first and then
- * confirms, as Remove does.
+ * A secret's crew use. Either choice asks on this row first, Always allowed
+ * saying what it gives away, and then confirms you in the approving window.
  */
 function CrewUse({ entry, asking }: { entry: Entry; asking: Asking }) {
   const { view, busy } = asking;
@@ -1015,29 +1015,19 @@ function CrewUse({ entry, asking }: { entry: Entry; asking: Asking }) {
             : SECRETS_CREW_OFF_WORDS.note;
   const asks = `always:${entry.ref}`;
   return (
-    <div className="fm-secrets-crew-use" data-secret-crew-use={entry.ref}>
-      <div className="fm-secrets-row">
-        <span>{m.settingsSecretsAlwaysLabel()}</span>
-        <span data-secret-asks={asks}>
-          <ActionRule
-            action={{
-              name: entry.ref,
-              label: m.settingsSecretsAlwaysLabel(),
-              rule: on ? "allow" : "ask",
-              enabled: refusal === undefined && !busy,
-            }}
-            offNote={refusal ?? m.settingsSecretsWaitForChange()}
-            onRule={(ref, allowed) =>
-              asking.ask(
-                allowed ? { kind: "always-on", ref } : { kind: "always-off", ref },
-                asks,
-                `row:${ref}`,
-              )
-            }
-          />
-        </span>
-      </div>
-      <p className="fm-secrets-muted fm-secrets-kept-note">{m.settingsSecretsAlwaysNote()}</p>
+    <div className="fm-secrets-crew-use" data-secret-crew-use={entry.ref} data-secret-asks={asks}>
+      <CrewUseChoice
+        always={on}
+        policyOff={view.alwaysOff}
+        refusal={refusal ?? (busy ? m.settingsSecretsWaitForChange() : undefined)}
+        onChoose={(always) =>
+          asking.ask(
+            { kind: always ? "always-on" : "always-off", ref: entry.ref },
+            asks,
+            `row:${entry.ref}`,
+          )
+        }
+      />
       {view.alwaysOff && (
         <PolicyLockedLine policy={policy} policyKey="disableSecretsWithoutAsking" />
       )}
@@ -1074,13 +1064,15 @@ const KEPT_FOR: Record<SecretConsumer, { note: () => string; open: () => void }>
   "web-search": { note: m.settingsSecretsKeptWebSearch, open: openWebSearchServices },
   "decision-models": { note: m.settingsSecretsKeptDecisionModels, open: openDecisionModels },
   "live-voice": { note: m.settingsSecretsKeptLiveVoice, open: openLiveVoiceKey },
+  "custom-api": { note: m.settingsSecretsKeptCustomApi, open: openCustomApis },
 };
 
 /**
- * A reporting connection's header, a search service's key or a decision
- * model's key (docs/secrets.md, "App sign-ins"): saving the connection,
- * adding the service or turning the model on with its key in Settings →
- * Intelligence was the consent, and it is changed or removed there.
+ * A reporting connection's header, a search service's key, a decision
+ * model's key or a custom API's key given from Secrets (docs/secrets.md,
+ * "App sign-ins"): saving the connection, adding the service, turning the
+ * model on with its key in Settings → Intelligence or pressing Allow on the
+ * give's card was the consent, and it is changed or removed there.
  */
 function KeptForConnection({ consumer }: { consumer: SecretConsumer }) {
   const kept = KEPT_FOR[consumer];
@@ -1326,17 +1318,6 @@ function Decisions({ rules, at, asking }: { rules: readonly Rule[]; at: string; 
   );
 }
 
-/**
- * Why Add secret's crew-use choice cannot set Always allowed, or undefined
- * when it can confirm the change locally or sign the new key’s setting.
- */
-function alwaysAddRefusal(view: SecretsView, there: string | null): string | undefined {
-  if (view.alwaysOff) return m.settingsSecretsAlwaysPolicyOff();
-  if (there !== null)
-    return view.signedSettingsHere ? undefined : m.settingsSecretsAlwaysOnlyThere({ mac: there });
-  return (view.allows ?? "here") === "here" ? undefined : SECRETS_CREW_OFF_WORDS.note;
-}
-
 function SecureEntry({
   entry,
   alwaysOffered,
@@ -1452,20 +1433,11 @@ function SecureEntry({
       </label>
       {!entry && alwaysOffered && (
         <div className="fm-secrets-crew-use" data-secret-crew-use="">
-          <div className="fm-secrets-row">
-            <span>{m.settingsSecretsAlwaysLabel()}</span>
-            <ActionRule
-              action={{
-                name: "new",
-                label: m.settingsSecretsAlwaysLabel(),
-                rule: always && alwaysRefusal === undefined ? "allow" : "ask",
-                enabled: !busy && alwaysRefusal === undefined,
-              }}
-              offNote={alwaysRefusal ?? m.settingsSecretsWaitForSaving()}
-              onRule={(_, allowed) => setAlways(allowed)}
-            />
-          </div>
-          <p className="fm-secrets-muted fm-secrets-kept-note">{m.settingsSecretsAlwaysNote()}</p>
+          <CrewUseChoice
+            always={always && alwaysRefusal === undefined}
+            refusal={alwaysRefusal ?? (busy ? m.settingsSecretsWaitForSaving() : undefined)}
+            onChoose={setAlways}
+          />
         </div>
       )}
       <SettingError error={error} surface="secret-entry" />

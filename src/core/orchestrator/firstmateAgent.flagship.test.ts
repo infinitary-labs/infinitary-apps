@@ -32,6 +32,7 @@ import {
 } from "../../../tests/helpers/firstmateHarness";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { SDKUserMessage } from "../../../tests/helpers/scriptedClaudeQuery";
+import { inSeatCommands } from "../axi/appToolWords";
 import { parseCodexUsage } from "../quota/providers/codex";
 import type { SessionSpec } from "../session/session";
 import { DELIVERY_COMPLETE } from "./contextDelivery";
@@ -592,6 +593,27 @@ describe("FirstmateAgent flagship binding (broker phase 6)", () => {
     });
   });
 
+  // The approved plan for OpenCode Go's credits: both run-out cards offer the
+  // switch while OpenCode has not said, and the wait is said once.
+  it("says the wait once on a spent OpenCode Go seat's card, whose offer already names it", async () => {
+    const t = setupWithFlagship({
+      accounts: [
+        { id: "acct_opencode", providerId: "opencode-go", label: "Personal", enabled: true },
+      ],
+      availableModels: [{ provider: "opencode-go", id: "kimi-k3" }],
+      catalog: [{ provider: "opencode-go", id: "kimi-k3", label: "Kimi K3" }],
+    });
+    t.setHeadroom("acct_opencode", 0);
+    await t.agent.converse("first");
+    await tick();
+    const card = t
+      .cards()
+      .find((entry) => entry.title === "Your first mate has used up its allowance") as Card;
+    expect(card.body.replace(/<[^>]+>/g, "")).toBe(
+      `Personal has used up its allowance (resets Fri). OpenCode does not say whether Use balance is on for this account. If it is, your first mate and crew can go on with your OpenCode balance, after every included allowance. If it is off, OpenCode refuses and your messages wait. Your messages are kept. Checked at ${clockTime(0)}.`,
+    );
+  });
+
   it("offers a cross-provider move as a decision card (rung 2) and applies it on the user's word", async () => {
     const t = setupWithFlagship({
       accounts: [
@@ -738,6 +760,7 @@ describe("the seat seam: the factory comes from the binding (W1 S4)", () => {
       accountId: CLAUDE_ACCOUNT,
       model: { provider: "anthropic-claude", id: "claude-opus" },
       usage: { input: 12, output: 3 },
+      sessionId: claudeSession.sessionId,
     });
     expect(events).toContainEqual({
       type: "turn_end",
@@ -941,6 +964,7 @@ describe("the Claude seat under the agent (W1 S6)", () => {
       accountId: CLAUDE_ACCOUNT,
       model: { provider: "anthropic-claude", id: "claude-opus" },
       usage,
+      sessionId: seat.scripted.harness().options.sessionId,
     });
     expect(events).toContainEqual({ type: "turn_end", taskId: "firstmate", usage });
     await seat.closed();
@@ -1099,8 +1123,8 @@ describe("the Claude seat starts over when its instructions change (docs/claude-
     );
     expect(seat.prompts[1]).toContain("which word?");
     // INF-1746 R1: the new conversation read no context, so this one is complete.
-    expect(seat.prompts[0]).toContain(DELIVERY_COMPLETE);
-    expect(seat.prompts[1]).toContain(DELIVERY_COMPLETE);
+    expect(seat.prompts[0]).toContain(inSeatCommands(DELIVERY_COMPLETE));
+    expect(seat.prompts[1]).toContain(inSeatCommands(DELIVERY_COMPLETE));
     seat.emitTurnEnd("Cobalt.");
     seat.resolveNextPrompt();
     await tick();
@@ -1257,9 +1281,40 @@ describe("a first mate saved on Antigravity", () => {
     });
     const prompt = (t.sessions[0] as FakeSession).prompts[0];
     expect(prompt).toContain(
-      "you now answer on Codex (gpt-5.5); before, you answered on Antigravity (gemini-3-pro), which was no longer available.",
+      "The app moved your seat by itself, not on the captain's word: you now answer on Codex (gpt-5.5); before, you answered on Antigravity (gemini-3-pro), which now runs crewmates only.",
     );
     expect(prompt).toContain('- the captain said "Draft the harbour notice"');
+  });
+
+  // INF-11448: the wake says the captain's word only when the captain changed
+  // the model.
+  it("says the captain moved it when their Settings pick replaces an Auto pick that could not open", async () => {
+    let opens = false;
+    const t = setupWithFlagship({
+      accounts: [
+        { id: "acct_codex", providerId: "openai-codex", label: "Codex", enabled: true },
+        { id: "acct_grok", providerId: "xai", label: "Grok", enabled: true },
+      ],
+      availableModels: [SAVED, CODEX_MODEL, { provider: "xai", id: "grok-4.6" }],
+      attachReady: async () => {
+        if (!opens) throw new Error("The model list could not be read.");
+      },
+    });
+    t.setHeadroom("acct_codex", 60);
+    t.setHeadroom("acct_grok", 60);
+    t.settings.setFirstmateModel(SAVED);
+    await t.agent.converse("are you there?");
+    await tick();
+    expect(t.settings.getFirstmateModel()).toEqual(CODEX_MODEL);
+    expect(t.sessions).toHaveLength(0);
+
+    opens = true;
+    await t.agent.applyModelSetting({ provider: "xai", id: "grok-4.6" });
+    await t.agent.converse("and now?");
+    await tick();
+    expect((t.sessions[0] as FakeSession).prompts[0]).toContain(
+      "Your seat moved on the captain's word: you now answer on Grok (grok-4.6); before, you answered on Antigravity (gemini-3-pro), which now runs crewmates only.",
+    );
   });
 
   it("stays moved: the next start opens on the saved pick and moves nothing", async () => {

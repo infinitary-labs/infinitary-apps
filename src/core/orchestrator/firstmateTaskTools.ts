@@ -6,7 +6,7 @@ import { effectiveTaskPolicies } from "@shared/taskPolicies";
 import type { BacklogStart } from "@shared/taskQueue";
 import type { CaptainGives } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
-import { seatTool, seatWords } from "../axi/appToolWords";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import type { TaskToolsDelegate } from "../pi/taskTools";
 import { START_DIRECTION_REFUSED, START_DIRECTION_STARTED } from "../prompts/startDirection";
 import type { TaskRecord } from "../storage/taskRecords";
@@ -14,10 +14,12 @@ import { tagWaitWords } from "../tasks/planChain";
 import { eventStartWait } from "../tasks/queueWait";
 import { addedWaitRefusal } from "../tasks/sideEffectMoment";
 import { TaskGraph, TaskGraphRefusal } from "../tasks/taskGraph";
+import { TaskMarkerRefusal } from "../tasks/taskMarkers";
 import { queryTasksAsync } from "../tasks/taskQuery";
 import { TaskService } from "../tasks/taskService";
 import { TaskTagRefusal } from "../tasks/taskTags";
 import type { DeliveryNote } from "./answerDelivery";
+import type { HeldSources } from "./askAttribution";
 import type { AskCapture } from "./askCapture";
 import { cancelWhyRefusal, clickedMergeCards, writeCancelledLines } from "./cancelledOnCard";
 import { captainWordsIn, SCHEDULED_CITES_DIRECTION } from "./captainOverrides";
@@ -44,6 +46,8 @@ export type FirstmateTaskToolsHost = {
    * when the action left its source to a turn where the host would pick.
    */
   authority(): ActionAuthority;
+  /** The captain's messages the running turn holds and the other sources it read. */
+  heldSources(): HeldSources;
   /**
    * Save one action that took effect for the messages the turn has read;
    * with `under`, only for those typed under that card; `answers` adds the
@@ -107,12 +111,27 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
       ? ` These open parts carry an override of their own: ${named(parts)}. Where the captain's words take it back there too, take it back on each with ${seatTool("update_task")} override, empty holds.`
       : "";
   };
+  /**
+   * The head of a part's work stream, for a pin's answer. A closed part lists
+   * in Done, not under its pinned head (`pinnedRowsOf`, src/panels/now/rows.ts),
+   * so only open parts are counted.
+   */
+  const headWords = (record: TaskRecord): string => {
+    const head = tasks.graph.ancestors(record.id).at(-1);
+    if (!head) return "";
+    const count = openParts(head.id).length;
+    const lists =
+      count === 0
+        ? ""
+        : `, which lists ${count === 1 ? "its 1 open part" : `all ${count} open parts`} when pinned`;
+    return ` ${record.key} is a part of ${head.key}${lists}.`;
+  };
   const resolve = (ref: string): TaskRecord => {
     const record = tasks.resolve(ref);
     if (!record) {
       throw new Error(
         // i18n-exempt: served to the first mate in English
-        `Unknown task "${ref}". Use a task id or key from the context's crew, ${seatTool("crew_status")}, or ${seatWords("the tasks tool")}.`,
+        `Unknown task "${ref}". Use a task id or key from the context's crew, ${seatTool("crew_status")}, or ${inSeatCommands("the tasks tool")}.`,
       );
     }
     return record;
@@ -178,6 +197,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
   };
   return {
     checkInto: intoChecker({ repos: host.options.repos, tasks }),
+    namedWords: () => host.asks.namedWords(host.heldSources().messages),
     plan: ({ captainStop, waitsFor, ...input }) => {
       let record: TaskRecord;
       // A side-effect task's outside event is watched as a plan part's is: filed waiting with
@@ -663,6 +683,7 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         host.asks.attach(record.id, "update_task", undefined, "tie");
         const text = supervisor.intake.dropTask(record.id, {
           reason: input.reason,
+          own: true,
           ...(input.confirm ? { confirm: true } : {}),
           ...(input.replacedBy ? { replacedBy: input.replacedBy } : {}),
         });
@@ -804,10 +825,11 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         const words = input.pinned
           ? `Pinned ${record.key} to the top of Tasks: ${record.title}`
           : `Unpinned ${record.key}: ${record.title}`;
+        const head = input.pinned ? headWords(record) : "";
         if (!pinned.changed)
-          return `${record.key} is already ${input.pinned ? "pinned" : "not pinned"}; nothing changed.`;
+          return `${record.key} is already ${input.pinned ? "pinned" : "not pinned"}; nothing changed.${head}`;
         tookEffect(record.id, words);
-        return `${words}.`;
+        return `${words}.${head}`;
       }),
     tags: (input) =>
       asText(() => {
@@ -823,6 +845,21 @@ export function firstmateTaskTools(host: FirstmateTaskToolsHost): TaskToolsDeleg
         return now.length > 0
           ? `${record.key}'s tags: ${now.join(", ")}.`
           : `${record.key} carries no tags.`;
+      }),
+    markers: (input) =>
+      asText(() => {
+        const record = resolve(input.task);
+        try {
+          const set = tasks.replaceMarkers(record.id, input.markers, "firstmate");
+          if (set.added.length + set.removed.length > 0) tookEffect(record.id);
+        } catch (caught) {
+          if (caught instanceof TaskMarkerRefusal) return caught.message;
+          throw caught;
+        }
+        const now = tasks.markersOf(record.id);
+        return now.length > 0
+          ? `${record.key}'s markers: ${now.join(", ")}.`
+          : `${record.key} carries no markers.`;
       }),
     override: (input) =>
       asText(() => {

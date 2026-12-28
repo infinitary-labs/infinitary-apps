@@ -7,6 +7,7 @@ import { openDatabase } from "@core/storage/db";
 import { seedTask } from "@core/tasks/seedTask";
 import { seedProject } from "@core/workspace/seedProject";
 import { englishOf, said } from "@shared/i18n/said";
+import type { StoreValue } from "@shared/personal/contracts";
 import type { PersonalExtensionView, PersonalSnapshot } from "@shared/personal/manifest";
 import batchesManifest from "../../resources/runbooks/batches/panel/manifest.json" with {
   type: "json",
@@ -42,8 +43,16 @@ export const PHONE_SHY_ID = "phone-shy";
  * notifications setting and task moves, which tries a change as it opens and queues a task on a tap.
  */
 export const PHONE_DESK_ID = "phone-desk";
+/**
+ * The panels the panels-folded part folds (INF-19387): one like a survey panel, which decides for itself whether it
+ * shows, and one like a build machines panel, which does nothing out of sight (tests/fixtures/phone-panels).
+ */
+export const PHONE_SURVEY_ID = "phone-survey";
+export const PHONE_RUNNERS_ID = "phone-runners";
 /** The task the desk queues: waiting for the captain's word. */
 export const PHONE_DESK_TASK = "phone-desk-task";
+/** The task the computer makes while the desk is out of sight. */
+export const PHONE_DESK_LATER = "phone-desk-later";
 /** The batched project whose waiting change the Batches panel shows on the phone. */
 export const PHONE_BATCHED_REPO = "repo-meterlab";
 
@@ -174,13 +183,16 @@ export function phonePanelControls(
     });
     return built;
   };
+  /** Writes a panel's store on the computer, as its own background work would. */
+  const keep = (extensionId: string, key: string, value: StoreValue) =>
+    core.dispatch("inf:plugins:db", [{ op: "set", extensionId, key, value }]);
   let automationRule: string | undefined;
   return {
     /**
      * The controls a route names (`POST panel-runbook-on`): a runbook of the captain's own shows its panel while it is
      * on (docs/runbooks.md, "Panels"), the app's own Automation panel shows while a rule is saved, and the Batches
-     * panel's controls and a panel's granted change and moves on the phone (docs/ios.md, "Panels"); undefined for
-     * any other route.
+     * panel's controls, a panel's granted change and moves on the phone and what a collapsed panel's header says
+     * (docs/ios.md, "Panels"); undefined for any other route.
      */
     async command(route: string): Promise<unknown> {
       const controls: Record<string, () => Promise<unknown>> = {
@@ -189,8 +201,12 @@ export function phonePanelControls(
         "POST panel-automation-on": () => this.automationOn(),
         "POST panel-automation-off": () => this.automationOff(),
         "POST panel-desk-seed": () => this.deskSeed(),
+        "POST panel-desk-later": async () => this.deskLater(),
         "POST panel-desk-remove": () => this.deskRemove(),
         "GET panel-desk-state": () => this.deskState(),
+        "POST panel-folded-seed": () => this.foldedSeed(),
+        "POST panel-folded-later": () => this.foldedLater(),
+        "POST panel-folded-ended": () => this.foldedEnded(),
         "POST panel-batches-seed": () => this.batchesSeed(),
         "POST panel-batches-remove": () => this.batchesRemove(),
         "GET panel-batches-state": () => this.batchesState(),
@@ -389,6 +405,16 @@ export function phonePanelControls(
         panel: moved?.data?.panel ?? null,
       };
     },
+    /** Work the desk's board read shows, made on the computer while the phone shows another tab. */
+    deskLater() {
+      seedTask(core.services.tasks, {
+        id: PHONE_DESK_LATER,
+        title: "Chart the spring tide",
+        status: "queued",
+        startPolicy: "on-request",
+      });
+      return { ok: true };
+    },
     async deskRemove() {
       rmSync(join(core.paths.personalWorkspaceDir, PHONE_DESK_ID), {
         recursive: true,
@@ -399,6 +425,46 @@ export function phonePanelControls(
         "The desk panel was not forgotten",
         PHONE_DESK_ID,
       );
+      return { ok: true };
+    },
+    /** The survey and runners stand-ins, each with something for its collapsed header to say. */
+    async foldedSeed() {
+      await library();
+      for (const id of [PHONE_SURVEY_ID, PHONE_RUNNERS_ID]) {
+        cpSync(
+          join(process.cwd(), "tests", "fixtures", "phone-panels", id),
+          join(core.paths.personalWorkspaceDir, id),
+          { recursive: true },
+        );
+        await until((panel) => Boolean(panel?.frame), `The ${id} panel was not built`, id);
+      }
+      await keep(PHONE_SURVEY_ID, "answers", { toReview: 2, answers: 14, score: 61 });
+      await keep(PHONE_RUNNERS_ID, "load", {
+        cpu: "5/12",
+        ram: "40/64",
+        queued: 3,
+        resting: "mini",
+      });
+      return { ok: true };
+    },
+    /** An answer comes in and the queue grows while the phone shows both panels collapsed. */
+    async foldedLater() {
+      await keep(PHONE_SURVEY_ID, "answers", { toReview: 3, answers: 15, score: 58 });
+      await keep(PHONE_RUNNERS_ID, "load", {
+        cpu: "9/12",
+        ram: "52/64",
+        queued: 4,
+        resting: "mini",
+      });
+      return { ok: true };
+    },
+    /** The machines stop: the runners' header has a line in place of its title, and the line's age. */
+    async foldedEnded() {
+      await keep(PHONE_RUNNERS_ID, "load", {
+        ended: "Every check passed on main",
+        // Between 7 and 8 minutes old, clear of both edges for a phone whose clock is a little off.
+        at: Date.now() - 7 * 60_000 - 20_000,
+      });
       return { ok: true };
     },
     /**
@@ -518,7 +584,9 @@ export function phonePanelControls(
     /**
      * The Batches panel's own words for the seeded waiting change, in every catalog language, from the catalog its
      * compiled messages word them from, English where a language lacks one as there: its Start now and Pause, and the
-     * Change column of the card its Show button puts up on Home (INF-16933's goal, docs/i18n.md, "The app's own panels").
+     * Change column of the card its Show button puts up on Home (INF-16933's goal, docs/i18n.md, "The app's own panels");
+     * its title, which the phone words by the panel's id (INF-16922's goal) and which that card reads too, being the
+     * panel opened wide; and the Show button's name, which the phone words by the button's id (INF-16928's goal).
      */
     batchesWords() {
       const catalogs = Object.fromEntries(
@@ -536,6 +604,8 @@ export function phonePanelControls(
         Object.keys(catalogs).map((tag) => [
           tag,
           {
+            title: word(tag, "panelTitleBatches"),
+            show: word(tag, "commandPanelBatchesPanelOpen"),
             startNow: word(tag, "batchesPanelStartNow"),
             pause: word(tag, "batchesPanelPause"),
             change: word(tag, "batchesPanelColumnChange"),

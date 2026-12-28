@@ -2,7 +2,7 @@ import { z } from "zod";
 import { BATCH_CHECK } from "./batches";
 import type { FactDotState } from "./factDot";
 import * as m from "./i18n/messages.generated.ts";
-import { type SaidPart, saidPart, saidTally } from "./i18n/said.ts";
+import { englishOf, type SaidPart, saidPart, saidTally } from "./i18n/said.ts";
 
 /** Reported check states, shared by the forge reader and every displayed fact. */
 export const checkStateSchema = z.enum([
@@ -49,7 +49,9 @@ export function isRedCheckState(state: ForgeCheckState): boolean {
  * not started: it waits in the CI's own queue, such as a GitHub Actions run
  * held by a concurrency group or a GitLab job waiting for a runner, since
  * `queuedAt`, the time the host created it (epoch ms). It is the host's
- * typed state, never a guess from how long the check took.
+ * typed state, never a guess from how long the check took. `awaited` marks
+ * a `pending` row for a workflow the version is expected to run and has no
+ * run of yet: the app's own marker, never a check that ran.
  */
 export const checkItemSchema = z.object({
   name: z.string(),
@@ -59,6 +61,7 @@ export const checkItemSchema = z.object({
   failureAllowed: z.boolean().optional(),
   queued: z.literal(true).optional(),
   queuedAt: z.number().optional(),
+  awaited: z.literal(true).optional(),
 });
 export type CheckItem = z.infer<typeof checkItemSchema>;
 
@@ -136,6 +139,13 @@ export const checkSnapshotSchema = z.object({
   /** Why part of this reading could not be obtained, not a sign-out inference. */
   problem: z.string().optional(),
   absenceDeclared: z.boolean(),
+  /**
+   * The host read the pull request as conflicting with its base at this
+   * version (#544, #1757): it cannot merge, and GitHub starts no
+   * `pull_request` workflow while it conflicts, so checks that passed are
+   * not the pull request's whole reading and none may be coming.
+   */
+  conflict: z.literal(true).optional(),
 });
 export type CheckSnapshot = z.infer<typeof checkSnapshotSchema>;
 
@@ -199,6 +209,9 @@ export const CHECKS_ABSENT_WORDS = "no checks";
 export const CHECKS_UNREADABLE_WORDS = "cannot read all checks";
 /** What the checks say when the reading came back incomplete with no reason. */
 export const CHECKS_INCOMPLETE_WORDS = "reading incomplete";
+/** What the checks say of a pull request its host reads as conflicting with its base. */
+// i18n-exempt: the crew's words for a reading; a person reads taskChecksConflict
+export const CHECKS_CONFLICT_WORDS = "conflicts with newer work";
 
 /**
  * Whether a reading shows no check that ran (INF-3915): no check at all, or
@@ -215,19 +228,32 @@ export function noCheckRan(items: readonly { state: ForgeCheckState }[]): boolea
  * The checks of a reading that ran where the project lives, any one of which
  * ends the project's record that it runs no pull request checks
  * (docs/forge.md, "A project with no checks"): a skipped check did not run,
- * a required check that has not reported (`expected`) did not either, and
- * the batch check is the app's own, by its name or an earlier queue's.
+ * a required check that has not reported (`expected`) did not either, nor
+ * did a workflow still waited for (`awaited`), and the batch check is the app's own, by its name or an earlier queue's.
  */
 export function checksThatRan<
-  T extends { name: string; state: ForgeCheckState; expected?: boolean },
+  T extends { name: string; state: ForgeCheckState; expected?: boolean; awaited?: boolean },
 >(items: readonly T[]): T[] {
   return items.filter(
     (item) =>
       item.state !== "skipped" &&
       item.expected !== true &&
+      item.awaited !== true &&
       item.name !== BATCH_CHECK &&
       !item.name.startsWith(`${BATCH_CHECK} [`),
   );
+}
+
+/**
+ * Whether all a reading still waits for is a workflow run its host has not
+ * created (`awaited`): nothing at the version is running, so a conflict there
+ * is why none will come (#544).
+ */
+export function waitsOnlyForRuns(
+  items: readonly { state: ForgeCheckState; awaited?: boolean }[],
+): boolean {
+  const pending = items.filter((item) => item.state === "pending");
+  return pending.length > 0 && pending.every((item) => item.awaited === true);
 }
 
 /** Display-only tally of reported facts; never a readiness or merge decision. */
@@ -243,6 +269,7 @@ export function checkSnapshotSummary(reading: CheckSnapshot): {
     .map((item) => item.words)
     .join(" · ");
   if (reading.items.length === 0) {
+    if (reading.conflict) return { ...problem, overall: "pending", words, dot: "warn" };
     const absent = reading.absenceDeclared && !incomplete;
     return {
       ...problem,
@@ -253,6 +280,9 @@ export function checkSnapshotSummary(reading: CheckSnapshot): {
   }
   if (reading.items.some((check) => isRedCheckState(check.state)))
     return { ...problem, overall: "red", words, dot: "failed" };
+  // A conflict never reads passed (#544): the checks GitHub could not start
+  // are missing from the reading, and the host would refuse the merge.
+  if (reading.conflict) return { ...problem, overall: "pending", words, dot: "warn" };
   if (incomplete || reading.items.some((check) => check.state === "pending"))
     return {
       ...problem,
@@ -286,7 +316,12 @@ function tallyOf(reading: CheckSnapshot): { words: string; said: SaidPart }[] {
         said: saidPart("taskChecksUnreadable", { problem: reading.problem }),
       }
     : { words: CHECKS_INCOMPLETE_WORDS, said: saidPart("taskChecksIncomplete") };
+  // The conflict leads: it is what holds the change, whatever the checks read.
+  const conflict = reading.conflict
+    ? [{ words: CHECKS_CONFLICT_WORDS, said: saidPart("taskChecksConflict") }]
+    : [];
   if (reading.items.length === 0) {
+    if (conflict.length > 0) return incomplete ? [...conflict, unknown] : conflict;
     if (reading.absenceDeclared && !incomplete)
       return [{ words: CHECKS_ABSENT_WORDS, said: saidPart("taskChecksNone") }];
     if (incomplete) return [unknown];
@@ -307,6 +342,7 @@ function tallyOf(reading: CheckSnapshot): { words: string; said: SaidPart }[] {
     counts.set(word, { count: (known?.count ?? 0) + 1, said: known?.said ?? itemSaid(check) });
   }
   return [
+    ...conflict,
     ...(waiting
       ? [{ words: checksWaitingForBatchWords(), said: saidPart("taskChecksWaitingForBatch") }]
       : []),
@@ -444,6 +480,8 @@ function stateOf(reading: CheckSnapshot): { words: string; said: SaidPart } {
     said: STATE_SAID[state].one(),
   });
   if (overall === "red") return of("failure");
+  if (reading.conflict)
+    return { words: m.taskChecksConflict(), said: saidPart("taskChecksConflict") };
   if (reading.problem)
     return { words: CHECKS_UNREADABLE_WORDS, said: saidPart("taskChecksCannotReadAll") };
   if (reading.items.length === 0) {
@@ -504,7 +542,8 @@ export function failedBatch(
   };
 }
 
-export const CHECKS_OTHER_VERSION_WORDS = "not read for this version";
+const CHECKS_OTHER_VERSION_SAID = saidPart("taskChecksOtherVersion");
+export const CHECKS_OTHER_VERSION_WORDS = englishOf(CHECKS_OTHER_VERSION_SAID);
 
 /** A cached reading never describes a different version. */
 export function currentCheckSummary(delivery: {
@@ -516,6 +555,20 @@ export function currentCheckSummary(delivery: {
   if (delivery.headSha && delivery.headSha !== reading.headSha)
     return { overall: "pending", words: CHECKS_OTHER_VERSION_WORDS, dot: "idle" };
   return checkSnapshotSummary(reading);
+}
+
+/**
+ * `currentCheckSummary`'s words as a fact a person's window words in its own
+ * language: the reading's tally, or that it is of another version.
+ */
+export function currentCheckTally(delivery: {
+  checks?: CheckSnapshot;
+  headSha?: string;
+}): SaidPart | undefined {
+  const reading = delivery.checks;
+  if (!reading) return undefined;
+  if (delivery.headSha && delivery.headSha !== reading.headSha) return CHECKS_OTHER_VERSION_SAID;
+  return checkSnapshotTally(reading);
 }
 
 /**
@@ -532,6 +585,18 @@ export function currentCheckState(delivery: {
   if (delivery.headSha && delivery.headSha !== reading.headSha) return CHECKS_OTHER_VERSION_WORDS;
   return checkSnapshotState(reading);
 }
+
+/** `currentCheckState` as a fact a person's window words in its own language. */
+export function currentCheckStateSaid(delivery: {
+  checks?: CheckSnapshot;
+  headSha?: string;
+}): SaidPart | undefined {
+  const reading = delivery.checks;
+  if (!reading) return undefined;
+  if (delivery.headSha && delivery.headSha !== reading.headSha) return CHECKS_OTHER_VERSION_SAID;
+  return checkSnapshotStateSaid(reading);
+}
+
 /** Existing merge-check status from facts, not a separate judgment of the work. */
 export function currentCheckStatus(
   delivery:

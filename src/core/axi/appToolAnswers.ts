@@ -1,4 +1,6 @@
 import { type ForgeCheckState, isRedCheckState } from "@shared/checkSnapshot";
+import { WINDOW_SEARCH_ORDER } from "@shared/reviewWindow";
+import { TASK_LIST_ROW_KEYS } from "@shared/taskListRow";
 import { decode, encode } from "@toon-format/toon";
 
 /**
@@ -40,7 +42,8 @@ type OmittedFieldEntry = {
   role?: string;
 };
 
-const TASK_LIST_ONLY_KEYS = new Set(["key", "status", "title", "waiting", "closed_reason"]);
+/** A list row's fields, from the one owner `taskListRow` writes them by; any other field marks a by-key overview. */
+const TASK_LIST_ONLY_KEYS = new Set<string>(TASK_LIST_ROW_KEYS);
 
 function cardFieldRole(field: "card" | "card_words", offerInCard: boolean): string {
   if (field === "card_words") {
@@ -115,6 +118,12 @@ export function taskEntriesPagePrintsWhole(
 ): boolean {
   const shaped = shapeTaskEntries(commandName, rawText);
   return shaped !== undefined && fitsShellWhole(shaped) && printedLength(shaped) <= most;
+}
+
+/** Whether a tasks list prints whole through the shell once shaped, as a wide search page is packed to (src/core/pi/listPages.ts). */
+export function tasksListPrintsWhole(commandName: string, rawText: string): boolean {
+  const shaped = shapeTasksList(commandName, rawText);
+  return shaped !== undefined && fitsShellWhole(shaped);
 }
 
 function countBy(values: Iterable<string>): Record<string, number> {
@@ -275,8 +284,8 @@ function shapeTasksList(commandName: string, rawText: string): ShapedAppAnswer |
   const parsed = tryParseJson(jsonSlice);
   if (!parsed.ok || !Array.isArray(parsed.value)) return undefined;
 
-  // taskListRow already emits only the five list fields; keep rows as produced so
-  // nothing unexpected is silently dropped.
+  // taskListRow already emits only the list fields (TASK_LIST_ROW_KEYS); keep rows
+  // as produced so nothing unexpected is silently dropped.
   const rows = parsed.value.filter(isRecord);
 
   if (rows.length === 0) {
@@ -463,8 +472,10 @@ function shapeTasksAnswer(
 }
 
 // A review window's page (`renderWindowTasks`, `renderConversationWindow`).
-const WINDOW_TASKS_HEADING =
-  /^(\d+) tasks? updated from (\S+) to (\S+)(?:, rows (\d+) to (\d+))?, newest first:\n/;
+const WINDOW_TASKS_HEADING = new RegExp(
+  // i18n-exempt: matches the heading served to the crew in English
+  `^(\\d+) tasks? updated from (\\S+) to (\\S+)(?:, rows (\\d+) to (\\d+))?, (?:newest first|${WINDOW_SEARCH_ORDER}):\\n`,
+);
 const WINDOW_ROUNDS_HEADING =
   /^Your messages, presses and card lines from (\S+) to (\S+), newest first:\n/;
 
@@ -555,7 +566,8 @@ function shapeReadWorkflowAnswer(
   params: Record<string, unknown>,
   rawText: string,
 ): ShapedAppAnswer | undefined {
-  // Job log read: JSON `{ run, job, offset, nextOffset, totalLines, longLinesClipped, lines }`.
+  // Job log read: JSON `{ run, job, offset, nextOffset, totalLines, longLinesClipped, lines }`,
+  // or `{ run, job, path, bytes, sha256, totalLines }` for a log saved whole.
   const parsed = tryParseJson(rawText);
   if (
     parsed.ok &&
@@ -595,7 +607,7 @@ function shapeReadWorkflowAnswer(
 
     const runId = run.id ?? params.runId;
     const jobId = job.id ?? params.jobId;
-    const data: Record<string, unknown> = {
+    const read: Record<string, unknown> = {
       run: {
         id: run.id,
         name: run.name,
@@ -616,6 +628,16 @@ function shapeReadWorkflowAnswer(
         : notableSteps.length > 0
           ? { notable_steps: notableSteps }
           : {}),
+    };
+    if (typeof o.path === "string") {
+      return {
+        data: { ...read, path: o.path, totalLines, bytes: o.bytes },
+        // i18n-exempt: served to the crew in English
+        help: ["Search the file at path in your shell; it holds the whole log"],
+      };
+    }
+    const data: Record<string, unknown> = {
+      ...read,
       // i18n-exempt: served to the crew in English
       window:
         lines.length === 0 ? `0 lines of ${totalLines}` : `${offset}-${endLine} of ${totalLines}`,
@@ -630,6 +652,8 @@ function shapeReadWorkflowAnswer(
     const help: string[] = [];
     if (nextOffset !== null) {
       help.push(
+        // i18n-exempt: served to the crew in English
+        `Run \`${commandName} workflow --run-id ${runId} --job-id ${jobId} --save\` to save the whole log and search it, rather than paging`,
         // i18n-exempt: served to the crew in English
         `Run \`${commandName} workflow --run-id ${runId} --job-id ${jobId} --offset ${nextOffset}\` for the next log page`,
       );
@@ -694,12 +718,12 @@ function shapeReadWorkflowAnswer(
     if (failedJob && runId !== undefined) {
       help.push(
         // i18n-exempt: served to the crew in English
-        `Run \`${commandName} workflow --run-id ${runId} --job-id ${failedJob.id}\` to read the failed job's log`,
+        `Run \`${commandName} workflow --run-id ${runId} --job-id ${failedJob.id} --save\` to save the failed job's whole log and search it; without --save it answers a page`,
       );
     } else if (jobs.length > 0 && runId !== undefined) {
       help.push(
         // i18n-exempt: served to the crew in English
-        `Run \`${commandName} workflow --run-id ${runId} --job-id <id>\` to read a job's log`,
+        `Run \`${commandName} workflow --run-id ${runId} --job-id <id> --save\` to save a job's whole log and search it; without --save it answers a page`,
       );
     }
     return { data, help };
@@ -757,6 +781,7 @@ function shapeCheckChangeAnswer(rawText: string): ShapedAppAnswer | undefined {
     ...(c.expected === true ? { expected: true } : {}),
     ...(c.failureAllowed === true ? { failureAllowed: true } : {}),
     ...(c.queued === true ? { queued: true } : {}),
+    ...(c.awaited === true ? { awaited: true } : {}),
     ...(c.queued === true && typeof c.queuedAt === "number" ? { queuedAt: c.queuedAt } : {}),
   }));
 

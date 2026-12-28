@@ -484,6 +484,12 @@ export const integrationViewSchema = z
      */
     signIn: z.literal(true).optional(),
     /**
+     * With `signIn`: it has never signed in here, and a request it refused
+     * for want of a key asked for its first sign-in, so its row says Sign in
+     * rather than Sign in again (#1613); absent otherwise.
+     */
+    firstSignIn: z.literal(true).optional(),
+    /**
      * Listed but never started, and why: `loopback-policy`, an MCP server on
      * this computer at an address the administrator's `restrictLoopbackMcp`
      * refuses (docs/managed-policy.md). Absent on a row that may start.
@@ -822,9 +828,6 @@ export const INTEGRATIONS_WORDS = {
   get intro() {
     return m.settingsIntegrationsIntro();
   },
-  get quiet() {
-    return m.settingsIntegrationsQuiet();
-  },
   open: "Open Integrations",
   /** The section at the tab's foot that deletes what the crew read (the captain: a "Data" section at the bottom). */
   get data() {
@@ -896,16 +899,18 @@ export const INBOX_WORDS = {
   get intro() {
     return m.settingsIntegrationsCommandIntro({ computer: m.placeThisComputer() });
   },
-  get off() {
-    return m.settingsIntegrationsCommandOff();
-  },
   /** Switched off after it was on: the notes and the key are kept. */
   get offKept() {
     return m.settingsIntegrationsCommandOffKept();
   },
+  /** Said once it is on, when a note can arrive. */
+  get reach() {
+    return m.settingsIntegrationsCommandReach();
+  },
   toggle: "Infinitary command on",
-  exampleNote:
-    'Run it bare to see what waits on you, or with card, task, say, watch and the rest. Add note "your words" to send your first mate a note.',
+  get exampleNote() {
+    return m.settingsIntegrationsCommandExample();
+  },
   /** The thin skill that points the person's own AI agents at the command, by its short name once linked. */
   setup: (linked: boolean) =>
     linked
@@ -1143,7 +1148,7 @@ const GOOGLE_NOTICE: IntegrationNotice = {
         },
         {
           name: "Saved task records",
-          text: `What your first mate and crew read stays in their saved conversations for ${GOOGLE_DATA_KEPT.days} days, then a note takes its place. To delete it sooner, here and on the computers that run your work, use Delete Google content in Settings → Integrations, under Data. A saved attachment or file stays in its task's folder until the task closes or ${GOOGLE_DATA_KEPT.days} days pass, and the same delete removes it sooner. Words a crewmate reads inside a saved file are not marked as information from outside, and stay in its conversation after the ${GOOGLE_DATA_KEPT.days} days. What they wrote themselves, in cards, notes and files, stays until you delete the task. Removing Google deletes what they read and saved, not what they wrote. Purge task data deletes every saved task on this computer.`,
+          text: `What your first mate and crew read stays in their saved conversations for ${GOOGLE_DATA_KEPT.days} days, then a note takes its place. To delete it sooner, here and on the computers that run your work, use Delete Google content in Settings → Integrations, under Data. A saved attachment or file stays in its task's folder until the task closes or ${GOOGLE_DATA_KEPT.days} days pass, and the same delete removes it sooner. Words a crewmate reads inside a saved file are not marked as information from outside, and stay in its conversation after the ${GOOGLE_DATA_KEPT.days} days. What they wrote themselves, in cards, notes and files, stays until you delete the task. Removing Google deletes what they read and saved, not what they wrote. Old copies Infinitary no longer works from, such as what a move to another computer left behind, can still hold what was read, and stay until they are removed. Purge task data deletes every saved task on this computer.`,
         },
       ],
     },

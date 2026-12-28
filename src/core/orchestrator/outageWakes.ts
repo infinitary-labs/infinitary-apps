@@ -8,9 +8,26 @@
  */
 
 import type { CutOffClass } from "@shared/authFailure";
+import type { ReplyRefused } from "@shared/customReplyRules";
+import type { Slot } from "@shared/modelSlots";
+import { formatDurationShort } from "@shared/quotaSignals";
 import { seatTool } from "../axi/appToolWords";
 import { formatServedLocalTime } from "../prompts/timeZone";
 import type { KindWords, TypedWake, WakeFacts, WakeTask } from "./wakes";
+
+/** What a spent allowance's wake says of one task it pauses (`CrewRenewals.spentMove`). */
+export type SpentMove = {
+  /** The task's key, which update_task takes. */
+  key: string;
+  /** The level it runs at, which the move keeps; absent when its record names none. */
+  level?: Slot;
+  /** The model `unstick` move carries it on with now; absent when no model at its level can take it. */
+  moveTo?: string;
+  /** The captain chose Wait on the card for this allowance at the task's level. */
+  captainWaits?: true;
+  /** The model the captain named for the task, which a move leaves. */
+  captainModel?: string;
+};
 
 /** The facts of the honest retry's and the cut-off wakes. */
 export type OutageFacts =
@@ -66,6 +83,8 @@ export type OutageFacts =
       error: string;
       /** The server's own reason beside `error` (`serverReasonWords`). */
       serverReason?: string;
+      /** The app itself refused what the model sent, by this rule; absent when the provider refused the request. */
+      replyRefused?: ReplyRefused;
       /** When its outage began. */
       since: number;
       refusals: number;
@@ -117,6 +136,8 @@ export type OutageFacts =
       since: number;
       /** When a spent allowance returns, epoch ms (`no_headroom` only). */
       resetsAt?: number;
+      /** How long that was away when the wake went out, in ms. */
+      waitMs?: number;
       /**
        * The one model held for usage credits, while the plan serves the
        * account's others (docs/quota.md, "A hold on one model").
@@ -127,8 +148,11 @@ export type OutageFacts =
        * names it, when that and not usage credits is what is spent.
        */
       limit?: string;
-      /** The open tasks on the account, or on the held model, that wait. */
-      tasks: WakeTask[];
+      /**
+       * The open tasks on the account, or on the held model, that wait; for
+       * a spent allowance each with the move it can make.
+       */
+      tasks: (WakeTask & Partial<SpentMove>)[];
       /**
        * The open tasks on the account that move by themselves, between
        * turns, to another account its project may use (docs/claude-client.md,
@@ -304,6 +328,7 @@ export function stuckWake(
   stuck: {
     error: string;
     serverReason?: string;
+    replyRefused?: ReplyRefused;
     since: number;
     refusals: number;
     moveTo?: string;
@@ -318,6 +343,7 @@ export function stuckWake(
       key: task.key,
       error: stuck.error,
       ...(stuck.serverReason ? { serverReason: stuck.serverReason } : {}),
+      ...(stuck.replyRefused ? { replyRefused: stuck.replyRefused } : {}),
       since: stuck.since,
       refusals: stuck.refusals,
       ...(stuck.moveTo ? { moveTo: stuck.moveTo } : {}),
@@ -404,9 +430,15 @@ export function providerCutOffWake(
   account: { id: string; provider: string; model?: string; limit?: string },
   cutOff: { class: CutOffClass; since: number; resetsAt?: number },
   tasks: readonly WakeTask[],
-  /** Whether a task moves by itself to another account: named as moving, not waiting. */
-  moves: (task: WakeTask) => boolean = () => false,
+  options: {
+    /** Whether a task moves by itself to another account: named as moving, not waiting. */
+    movesByItself?: (task: WakeTask) => boolean;
+    /** The move each waiting task can make, by task id. */
+    spentMoves?: ReadonlyMap<string, SpentMove>;
+    now?: number;
+  } = {},
 ): TypedWake {
+  const { movesByItself: moves = () => false, spentMoves, now } = options;
   const moving = tasks.filter(moves);
   return {
     facts: {
@@ -415,13 +447,16 @@ export function providerCutOffWake(
       class: cutOff.class,
       since: cutOff.since,
       ...(cutOff.class === "no_headroom" && cutOff.resetsAt !== undefined
-        ? { resetsAt: cutOff.resetsAt }
+        ? {
+            resetsAt: cutOff.resetsAt,
+            ...(now !== undefined ? { waitMs: Math.max(0, cutOff.resetsAt - now) } : {}),
+          }
         : {}),
       ...(account.model ? { model: account.model } : {}),
       ...(account.model && account.limit !== undefined ? { limit: account.limit } : {}),
       tasks: tasks
         .filter((task) => !moves(task))
-        .map((task) => ({ id: task.id, title: task.title })),
+        .map((task) => ({ id: task.id, title: task.title, ...spentMoves?.get(task.id) })),
       ...(moving.length > 0
         ? { moving: moving.map((task) => ({ id: task.id, title: task.title })) }
         : {}),
@@ -469,6 +504,38 @@ function tasksText(tasks: readonly WakeTask[]): string {
   return tasks.map((task) => `task ${task.id} "${task.title}"`).join(", ");
 }
 
+/** The tasks a cut-off pauses, each with the move it can make when a spent allowance read one. */
+function pausedText(tasks: CutOffFacts["tasks"]): string {
+  return tasks
+    .map((task) => {
+      if (!task.key) return tasksText([task]);
+      // i18n-exempt: served to the first mate, never shown to a person
+      const notes = [
+        `${task.key}${task.level ? `, ${task.level} work` : ""}`,
+        task.moveTo
+          ? `unstick move carries it on with ${task.moveTo}`
+          : "no model found that can take it now",
+        ...(task.captainWaits ? ["the captain chose Wait on this allowance's card"] : []),
+        ...(task.captainModel ? [`the captain named its model, ${task.captainModel}`] : []),
+      ];
+      return `${tasksText([task])} (${notes.join("; ")})`;
+    })
+    .join(", ");
+}
+
+/**
+ * What the first mate can do for the crewmates a cut-off pauses. A spent
+ * allowance comes back by itself, so its words give the goal and what weighs
+ * on it, and leave to the first mate how long a wait is too long.
+ */
+function pausedWays(cutOff: CutOffClass): string {
+  if (cutOff !== "no_headroom")
+    // i18n-exempt: served to the first mate, never shown to a person
+    return "Nothing moves a crewmate to another model on its own: to go on sooner, spawn a follow-up on another model.";
+  // i18n-exempt: served to the first mate, never shown to a person
+  return `Nothing moves a crewmate to another model on its own; that is yours to weigh, task by task, and the goal is that its work goes on. When the wait is long for that work and a model is named for it, ${seatTool("update_task")} its key unstick move carries it on in place, at its level, with its branch, working copy and record. When the reset is near, waiting can cost less than a change of model, which may start its conversation over. The captain's own choices come first: a standing direction to wait, or their Wait on the card for this allowance, already answers for the task, so it waits and you do not ask them again. Ask them first when a direction says to ask, or when the wait is long and they named the task's model. A task with no model named here waits for the reset.`;
+}
+
 type CutOffFacts = Extract<WakeFacts, { kind: "provider-cut-off" }>;
 
 export function cutOffOpening(
@@ -506,6 +573,15 @@ function cutOffCause(facts: Pick<CutOffFacts, "class" | "provider">): string {
   }
 }
 
+/** When a spent allowance resets, and how long that was away when the wake went out. */
+function resetText(facts: Pick<CutOffFacts, "resetsAt" | "waitMs">, timeZone?: string): string {
+  if (facts.resetsAt === undefined) return "";
+  const away =
+    facts.waitMs !== undefined ? `, ${formatDurationShort(facts.waitMs)} after this notice` : "";
+  // i18n-exempt: served to the first mate, never shown to a person
+  return ` at ${formatServedLocalTime(facts.resetsAt, timeZone)}${away}`;
+}
+
 /**
  * When the host asks the account again: only when a fact changes, never on
  * a timer (the cut-off contract). A fresh sign-in into the same account is
@@ -520,15 +596,26 @@ function cutOffWayBack(facts: CutOffFacts, timeZone?: string): string {
     case "no_headroom":
       if (facts.model)
         // i18n-exempt: served to the first mate, never shown to a person
-        return `until a reading shows ${facts.limit !== undefined ? "room in that limit" : "usage credits"} again or it resets${
-          facts.resetsAt !== undefined
-            ? ` at ${formatServedLocalTime(facts.resetsAt, timeZone)}`
-            : ""
-        }`;
-      return facts.resetsAt !== undefined
-        ? `before it resets at ${formatServedLocalTime(facts.resetsAt, timeZone)}`
-        : "before it resets";
+        return `until a reading shows ${facts.limit !== undefined ? "room in that limit" : "usage credits"} again or it resets${resetText(facts, timeZone)}`;
+      return `before it resets${resetText(facts, timeZone)}`;
   }
+}
+
+/** Who refused a stuck lane's turn, how often and in which words. A custom reply's words name the app's own rule, so they never blame the provider. */
+function stuckCause(facts: Extract<OutageFacts, { kind: "provider-stuck" }>): string {
+  const since = new Date(facts.since).toISOString();
+  if (facts.replyRefused?.conversation)
+    // i18n-exempt: served to the first mate, never shown to a person
+    return `on its custom connection: the app itself refuses to send its conversation, since ${since}: ${facts.error} No later try in that conversation can pass, so new words would meet it too.`;
+  if (facts.replyRefused) {
+    // i18n-exempt: served to the first mate, never shown to a person
+    const often =
+      facts.refusals > 1 ? `${facts.refusals} times in a row since ${since}` : `at ${since}`;
+    // i18n-exempt: served to the first mate, never shown to a person
+    return `on its custom connection: the app itself refused its model's reply by one rule, ${often}: ${facts.error}`;
+  }
+  // i18n-exempt: served to the first mate, never shown to a person
+  return `at its provider: the provider refused its request the same way ${facts.refusals} times in a row since ${since}: ${facts.error}.${serverReasonWords(facts.serverReason)}`;
 }
 
 export const OUTAGE_WORDS: KindWords<OutageFacts> = {
@@ -546,8 +633,9 @@ export const OUTAGE_WORDS: KindWords<OutageFacts> = {
     `[fm-op] ${facts.crewmate}'s turn on task ${facts.task.id} "${facts.task.title}" failed at the provider: ${facts.error}.${serverReasonWords(facts.serverReason)}${keptReportWords(facts.keptReport)}${sameAccountWords(facts.sameAccount)}${sameComputerWords(facts.sameComputer)} Nothing was set aside: the host keeps its guidance and retries it on its own, backing off to every 15 minutes, so do not resend it. ${facts.spentAllowance ? "Its plan's allowance ran out and comes back when it resets, so you will hear when it answers again, not while it waits." : "You will hear when it answers again, and if it is still failing in 15 minutes."} You can still steer or interrupt it.`,
   "outage-still-down": (facts) =>
     `[fm-op] ${facts.crewmate ?? `the crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is still failing at the provider after ${Math.round(facts.downMs / 60_000)} minutes and ${facts.failures} tries. Its guidance is kept and retried every 15 minutes until the provider answers; nothing is lost. You can steer or interrupt it, or wait.`,
+  // i18n-exempt: served to the first mate, never shown to a person
   "provider-stuck": (facts) =>
-    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is stuck at its provider: the provider refused its request the same way ${facts.refusals} times in a row since ${new Date(facts.since).toISOString()}: ${facts.error}.${serverReasonWords(facts.serverReason)} The host stopped retrying and keeps its guidance; nothing is lost. Answer it one way: ${seatTool("steer_crewmate")} with new words; ${seatTool("update_task")} task ${facts.key} unstick restart, to continue in a fresh conversation from its brief and record${facts.moveTo ? `; or ${seatTool("update_task")} task ${facts.key} unstick move, to move it to ${facts.moveTo}${facts.provider ? ` off ${facts.provider}` : ""}` : ""}. If the answer meets the same refusal, you hear at once. Until you answer it counts as idle.`,
+    `[fm-op] ${facts.crewmate} on task ${facts.task.id} "${facts.task.title}" is stuck ${stuckCause(facts)} The host stopped retrying and keeps its guidance; nothing is lost. Answer it one way: ${facts.replyRefused?.conversation ? "" : `${seatTool("steer_crewmate")} with new words; `}${seatTool("update_task")} task ${facts.key} unstick restart, to continue in a fresh conversation from its brief and record${facts.moveTo ? `; or ${seatTool("update_task")} task ${facts.key} unstick move, to move it to ${facts.moveTo}${facts.provider ? ` off ${facts.provider}` : ""}` : ""}. If the answer meets the same refusal, you hear at once. Until you answer it counts as idle.`,
   // i18n-exempt: served to the first mate, never shown to a person
   "crash-held": (facts) =>
     `[fm-op] ${facts.crewmate ?? `The crewmate on ${facts.key}`} on task ${facts.task.id} "${facts.task.title}" is held: ${facts.computer ?? "the app"} ${CRASH_HELD_WORDS}, so its turn may be what takes it down, such as a build or test that uses up the computer's memory. The host stopped running that turn and keeps its guidance; nothing is lost, and the other crewmates carry on. Answer it one way: ${seatTool("steer_crewmate")} with new words that avoid what brought it down; ${seatTool("update_task")} task ${facts.key} unstick restart, to continue in a fresh conversation from its brief and record${facts.moveTo ? `; or ${seatTool("update_task")} task ${facts.key} unstick move, to move it to ${facts.moveTo}${facts.provider ? ` off ${facts.provider}` : ""}` : ""}. If ${facts.computer ?? "the app"} stops under its turn again before a turn ends, you hear again. Until you answer it counts as idle.`,
@@ -563,7 +651,7 @@ export const OUTAGE_WORDS: KindWords<OutageFacts> = {
     }${facts.wentOn.length > 0 ? " Their own recoveries wake you no more." : ""} A failure to reach the provider there wakes you again.`,
   "provider-cut-off": (facts, _wake, options) =>
     (facts.tasks.length > 0 || !facts.moving?.length
-      ? `[fm-op] ${cutOffOpening(facts)}: ${tasksText(facts.tasks)}. Their guidance is kept, and nothing is sent to ${facts.model ?? facts.provider} ${cutOffWayBack(facts, options?.timeZone)}; you will hear when it answers again. Nothing moves a crewmate to another model on its own: to go on sooner, spawn a follow-up on another model.`
+      ? `[fm-op] ${cutOffOpening(facts)}: ${pausedText(facts.tasks)}. Their guidance is kept, and nothing is sent to ${facts.model ?? facts.provider} ${cutOffWayBack(facts, options?.timeZone)}; you will hear when it answers again. ${pausedWays(facts.class)}`
       : `[fm-op] ${cutOffCause(facts)}.`) + movingWords(facts),
   "provider-back": (facts) =>
     facts.tasks.length > 0

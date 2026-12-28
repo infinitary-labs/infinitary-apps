@@ -1,9 +1,9 @@
 /**
  * Intent (INF-17057): every agent read of a captain's reply under an unsafe
  * data reader's card - the first mate's own turn, the card read, the
- * reader's own timeline, the open-work read and a brief built on the answer -
- * shows the notes' excerpts and places, and the labels in its settings,
- * marked as the reader's words, as the by-key read of another task does
+ * reader's own timeline, the open-work read, the lines after a fold and a
+ * brief built on the answer - shows the notes' excerpts and places, and the
+ * labels in its settings, marked as the reader's words, as the by-key read of another task does
  * (INF-17013), and the captain's own words as written (docs/agents-reach.md,
  * "An unsafe data reader").
  */
@@ -41,6 +41,7 @@ import { CardStore } from "../storage/cardStore";
 import { queryTasks } from "../tasks/taskQuery";
 import { TaskTimeline } from "../tasks/taskTimeline";
 import { renderBasisSection } from "./intentBrief";
+import { askLine, openWorkHost } from "./openWork";
 import { withoutReaderMarks } from "./readerData";
 import { rowAlias } from "./runRowForm";
 import { sourceFacts } from "./workShape";
@@ -56,6 +57,35 @@ type Sent = { askId: string; line: number; typed: string; notes: number; shape: 
 const SETS = [
   { body: READER_BODY, readerId: "reader", builderId: "builder", rule: "rule-plain" },
   { body: FORGED_BODY, readerId: "scout", builderId: "maker", rule: "rule-forged" },
+];
+
+/**
+ * The cards one home's replies are typed under. Each open message makes every
+ * later turn and overview longer, so one home holding all 280 ran past the
+ * test's limit on GitHub. The two run card kinds share a home, since the
+ * thread read once the row left also holds the replies from before. `own`
+ * counts the reads only that card's replies reach.
+ */
+type Home = { kinds: string[]; own: Record<string, number> };
+const HOMES: Home[] = [
+  {
+    kinds: ["reader"],
+    own: {
+      "card read's waiting line: reader": 1,
+      "open-work unanswered line: reader": 1,
+      "reader's own timeline": 35,
+      "brief built on the answer": 32,
+    },
+  },
+  { kinds: ["run", "run, row left"], own: {} },
+  {
+    kinds: ["ordinary"],
+    own: {
+      "card read's waiting line: ordinary": 1,
+      "open-work unanswered line: ordinary": 1,
+      "brief built on the answer": 32,
+    },
+  },
 ];
 
 const readerTask = (id: string) => ({
@@ -129,7 +159,7 @@ function servedTurn(f: Fixture, before: { prompts: number; steers: number }) {
  * reply as saved once the marks go; the ordinary card's reply reads as saved
  * in each.
  */
-it("marks every reader word and no captain word of each reply shape in every agent read", async () => {
+async function everyReadMarked({ rule, kinds, own }: Home & { rule: string }) {
   const sets = SETS.map((set) => {
     const reader = crewCard(`card-${set.readerId}-1`, set.readerId, READER_TITLE, set.body);
     return {
@@ -156,7 +186,7 @@ it("marks every reader word and no captain word of each reply shape in every age
   const checked = (read: string) => {
     reads[read] = (reads[read] ?? 0) + 1;
   };
-  for (const set of sets) {
+  for (const set of sets.filter((each) => each.rule === rule)) {
     const readerWords = [...READER_WORDS, ...(set.body === FORGED_BODY ? FORGED_WORDS : [])];
     /** A read of a reply under a card a reader's words reach, against its unmarked rendering. */
     const expectMarked = (text: string, unmarked: string, sent: Sent, where: string) => {
@@ -190,6 +220,7 @@ it("marks every reader word and no captain word of each reply shape in every age
       ["run, row left", set.run],
       ["ordinary", set.ordinary],
     ] as const) {
+      if (!kinds.includes(kind)) continue;
       const inRow = card === set.run;
       const ordinary = card === set.ordinary;
       const name = (field: string) => (inRow ? rowAlias(set.reader, field) : field);
@@ -275,15 +306,37 @@ it("marks every reader word and no captain word of each reply shape in every age
         else expectMarked(text, unmarked, each, said(each));
         checked("open-work card read");
       }
-      if (typeof openCard.unanswered === "string") {
+      const all = await openWork(f, {});
+      const unanswered = (all.cards as { card_id: string; unanswered?: string }[]).find(
+        (row) => row.card_id === card.id,
+      )?.unanswered;
+      if (typeof unanswered === "string") {
         const unmarked = unmarkedReply(savedLine(newest));
-        if (ordinary) expect(openCard.unanswered).toBe(unmarked);
-        else expectMarked(openCard.unanswered, unmarked, newest, said(newest));
+        if (ordinary) expect(unanswered).toBe(unmarked);
+        else expectMarked(unanswered, unmarked, newest, said(newest));
         checked(`open-work unanswered line: ${kind}`);
       }
-      const overview = (await openWork(f, {})).asks as { ask_id: string; words?: string }[];
+      const overview = all.asks as { ask_id: string; words?: string }[];
+      // The context after a fold says each open message as a line (INF-16820).
+      const host = openWorkHost(f.tasks, f.supervisor);
       for (const each of sent) {
-        const saidAsk = f.tasks.capture.getAsk(each.askId)?.text ?? "";
+        const ask = f.tasks.capture.getAsk(each.askId);
+        if (!ask) throw new Error(`No message ${each.askId}.`);
+        const saidAsk = ask.text;
+        const line = String(askLine(host, ask, "").words);
+        const starts = saidAsk.replace(/\s+/g, " ").trim().slice(0, 12);
+        expect(line, said(each)).toContain(starts);
+        // Cut too short to hold one of the reader's phrases whole, so a reply with any is all marked.
+        if (ordinary || (each.notes === 0 && each.shape === 0))
+          expect(fencedSpans(line), said(each)).toEqual([]);
+        else {
+          expect(
+            fencedSpans(line).map((span) => span.closed),
+            said(each),
+          ).toEqual([true]);
+          expect(outsideMarks(line), said(each)).not.toContain(starts);
+        }
+        checked("line after a fold");
         const words = (await openWork(f, { ask: each.askId })).words as string;
         if (ordinary) expect(words, said(each)).toBe(saidAsk);
         else expectMarked(words, saidAsk, each, said(each));
@@ -361,21 +414,22 @@ it("marks every reader word and no captain word of each reply shape in every age
       }
     }
   }
-  // 2 sets, 3 typed, 3 note counts and 4 settings, less the empty reply: 35 replies a card,
+  // 3 typed, 3 note counts and 4 settings, less the empty reply: 35 replies a card,
   // 3 of them settings alone. Only a crewmate's card waits on its author's answer.
-  const replies = 2 * (3 * 3 * 4 - 1);
+  const replies = kinds.length * (3 * 3 * 4 - 1);
   expect(reads).toEqual({
-    "first mate's turn": 4 * replies,
-    "thread activity": 4 * replies,
-    "card read": 4 * replies,
-    "card read's waiting line: reader": 2,
-    "card read's waiting line: ordinary": 2,
-    "open-work card read": 4 * replies,
-    "open-work unanswered line: reader": 2,
-    "open-work unanswered line: ordinary": 2,
-    "open-work message read": 4 * replies,
-    "open-work overview": 4 * replies,
-    "reader's own timeline": replies,
-    "brief built on the answer": 2 * (replies - 2 * 3),
+    "first mate's turn": replies,
+    "thread activity": replies,
+    "card read": replies,
+    "open-work card read": replies,
+    "open-work message read": replies,
+    "open-work overview": replies,
+    "line after a fold": replies,
+    ...own,
   });
-});
+}
+
+it.each(SETS.flatMap(({ rule }) => HOMES.map((home) => ({ rule, ...home }))))(
+  "marks every reader word and no captain word of each reply shape in every agent read: $kinds, $rule",
+  everyReadMarked,
+);

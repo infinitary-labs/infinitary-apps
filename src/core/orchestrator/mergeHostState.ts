@@ -5,14 +5,15 @@ import { appTool } from "../axi/appToolWords";
 import type { Forge, ForgeChange, ForgePull, ForgeReadiness } from "../forge";
 import { type MergeAttemptSource, mergeResult } from "../storage/mergeReceipt";
 import { numberLabel, placeWords } from "./changeContext";
-import type { MergeGuard, MergeStop, PrOutcome } from "./mergeOutcome";
+import { type MergeGuard, type MergeStop, type PrOutcome, reasonOf } from "./mergeOutcome";
 import { heldPullReview } from "./pullReviews";
 
 export const sleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
 /** What a merge handed to the host's own merge queue says while the host holds it there. */
-export const HOST_QUEUE_WAITING_WORDS = "waiting for the merge queue";
+const HOST_QUEUE_WAITING = saidPart("settleHoldMergeQueue");
+export const HOST_QUEUE_WAITING_WORDS = englishOf(HOST_QUEUE_WAITING);
 
 /** The host's own merge queue took the change: nothing merged yet, and the host merges or removes it. */
 export function hostQueued(forge: Forge, change: ForgeChange): PrOutcome {
@@ -20,7 +21,7 @@ export function hostQueued(forge: Forge, change: ForgeChange): PrOutcome {
   return {
     ok: false,
     text: `Cannot merge yet - ${HOST_QUEUE_WAITING_WORDS}: ${place} took ${forge.label(change)} into the branch's merge queue at ${change.headSha}. It is queued, not merged: ${place} merges it once the queue's own checks pass, or removes it.`,
-    plain: HOST_QUEUE_WAITING_WORDS,
+    ...reasonOf(HOST_QUEUE_WAITING),
     stop: "host-queue",
     ...(change.number !== undefined
       ? { queued: { number: change.number, head: change.headSha } }
@@ -34,7 +35,7 @@ export function hostRemoved(forge: Forge, change: ForgeChange): PrOutcome {
   return {
     ok: false,
     text: `Cannot merge: ${place} removed ${forge.label(change)} from the branch's merge queue without merging it, and its page there says why. Nothing is sent again at ${change.headSha} unasked: a new version goes to the queue once its repair is declared with ${appTool("check_change")} conflictRepair, and this one goes once more on its crewmate's answer to the removal (${appTool("check_change")}'s answered verdict at this version) when nothing in it is left to change.`,
-    plain: "it was removed from the merge queue without merging",
+    ...reasonOf(saidPart("settleHoldMergeQueueRemoved")),
     stop: "host-removed",
   };
 }
@@ -43,7 +44,7 @@ export function closedUnmerged(forge: Forge, pull: ForgePull): PrOutcome {
   return {
     ok: false,
     text: `Cannot merge: ${numberLabel(forge, pull.number)} was closed without merging.`,
-    plain: "its pull request was closed without merging",
+    ...reasonOf(saidPart("settleHoldPullClosed")),
     stop: "closed",
   };
 }
@@ -174,19 +175,20 @@ export function branchInProject(pull: ForgePull, project: string): boolean {
 
 export function readinessStops(
   place: string,
-): Record<Exclude<ForgeReadiness, "clean">, { stop: MergeStop; plain: string }> {
+): Record<
+  Exclude<ForgeReadiness, "clean">,
+  { stop: MergeStop; plain: string; plainSaid: SaidPart }
+> {
+  const held = (stop: MergeStop, plainSaid: SaidPart) => ({
+    stop,
+    ...reasonOf(plainSaid),
+  });
   return {
-    conflict: { stop: "conflict", plain: "it conflicts with newer work in the project" },
-    behind: {
-      stop: "behind",
-      plain: "it is behind the main branch and must be brought up to date",
-    },
-    blocked: {
-      stop: "protected",
-      plain: `${place} holds it for a required review or another rule on the main branch`,
-    },
-    computing: { stop: "computing", plain: `${place} has not worked out whether it can merge yet` },
-    draft: { stop: "draft", plain: "its pull request is a draft" },
+    conflict: held("conflict", saidPart("settleHoldHostConflict")),
+    behind: held("behind", saidPart("settleHoldHostBehind")),
+    blocked: held("protected", saidPart("settleHoldHostRules", { place })),
+    computing: held("computing", saidPart("settleHoldHostComputing", { place })),
+    draft: held("draft", saidPart("settleHoldHostDraft")),
   };
 }
 
@@ -204,7 +206,7 @@ export function readinessStop(
     return {
       ok: false,
       text: `Cannot merge: ${label} is no longer open.`,
-      plain: "its pull request is no longer open",
+      ...reasonOf(saidPart("settleHoldPullNotOpen")),
       stop: "closed",
     };
   }
@@ -212,12 +214,12 @@ export function readinessStop(
     return {
       ok: false,
       text: `Cannot merge yet: ${label} moved to ${pull.headSha}; the approval covers ${guard.head}.`,
-      plain: "it changed after the version you approved",
+      ...reasonOf(saidPart("settleHoldMoved")),
       stop: "moved",
     };
   }
   if (pull.readiness === "clean") return undefined;
-  const { stop, plain } = readinessStops(place)[pull.readiness];
+  const { stop, plain, plainSaid } = readinessStops(place)[pull.readiness];
   // A blocked pull request whose review still holds it waits for the
   // reviewers (docs/forge.md, "A review the host requires"); the captain
   // reads who in the kept merge's catalog words, the first mate here. A read
@@ -231,12 +233,19 @@ export function readinessStop(
     const who = reviewWho(review);
     // i18n-exempt: tool text the first mate reads, never shown to a person
     const waits = `Cannot merge yet: ${place} holds ${label} for a review (${review.state}${who ? `: ${who}` : ""}).`;
-    return { ok: false, text: `${waits} ${fixedHoldWords("host-rules")}`, plain, stop: "review" };
+    return {
+      ok: false,
+      text: `${waits} ${fixedHoldWords("host-rules")}`,
+      plain,
+      plainSaid,
+      stop: "review",
+    };
   }
   return {
     ok: false,
     text: `Cannot merge yet: ${place} reads ${label} as ${pull.readiness}. ${fixedHoldWords("host-rules")}`,
     plain,
+    plainSaid,
     stop,
   };
 }

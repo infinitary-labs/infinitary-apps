@@ -128,7 +128,10 @@ This holds only where the part's delivery is batched pull requests, since the ba
 While that approval holds, the wait and the waits it carries neither hold the part's start nor its close; once an approval ends, the wait on that part holds again.
 The part starts in a working copy built on the approved version, fetched from the prerequisite's pushed branch (`WorkspaceService.approvedBaseAt`), and records it as `built_on`; a part placed on a computer that runs work starts only where its prerequisite's working copy is, so Automatic places it only on that computer or on this one, which fetches the version, and otherwise waits in line (`docs/helper.md`, "Automatic starts").
 Its brief names that version, says it is not merged yet, and tells it not to bring its branch up to date onto the branch work goes into while the prerequisite waits.
-Its review, its line count and its story read its difference against that version while the part's version builds on it and has taken in nothing newer from the default branch, whether or not the prerequisite merged since, since a squash merge never puts that version on the default branch (`TaskGraph.startedOn`, `WorkspaceService.builtOnAt`).
+Its review and its story read its difference against that version while the part's version builds on it and has taken in nothing newer from the default branch,
+whether or not the prerequisite merged since,
+since a squash merge never puts that version on the default branch (`TaskGraph.startedOn`, `WorkspaceService.builtOnAt`).
+Its merge card's line count leaves that version out even after the part took in newer commits or was rebased (`docs/card-authoring.md`, "The host's settle facts").
 A part on a computer that runs work is read there the same way: the revision read carries the approved version and answers the one it read from, and a computer without that change reads from the default branch, so its review brief names no approved version.
 If the prerequisite loses its approval before it merges, the idle ladder tells the part's crewmate once for each approval that ends (`base-approval-ended`), unless the prerequisite closed: a closed prerequisite is never approved again, and the batch line leaves the part out in words while its branch carries that unmerged work.
 The part then follows the part under it ("Following the part under it" below).
@@ -179,6 +182,11 @@ A change that leaves a cycle or an unresolved need refuses the call, and nothing
 
 In that write each part is filed in an order where its part needs come first, when-ready, with the plan as basis, the plan's user words, its parent, and a constraint naming the part and what it needs, with each merged need's `why`.
 Its parent is the plan's parent; when the plan has none and files two or more parts, it is the plan itself, so the stream keeps one head and no container task is added: pinning the plan lists its parts under it in Tasks' Pinned (`pinnedRowsOf` in `src/panels/now/rows.ts`), and a by-key read of the plan counts them.
+When the first mate pins a part,
+the answer names its head (the topmost parent) and how many open parts the head lists when pinned,
+and `update_task`'s `pinned` tells the first mate to pin a stream's head,
+never each part;
+a part the captain names still pins.
 Once the plan closed more than seven days ago, Tasks and the board list it in no Done group or lane unless it is pinned; its parts still read part of its key (`closedPastWeek`, `docs/task-board.md`).
 The plan keeps its answered close while its parts carry the work on ("The close rules" below), and the next-move check reads each part on its own, as it reads any part under a task that delivers an answer, so begun work still always has a next move (INF-3846).
 Under a plan with no parent, a part in a project other than the plan's stays without a parent, since a child lives in its parent's project; a plan of one part files it with none.
@@ -313,7 +321,11 @@ The task view carries `firstmate`, `assigned` before the hand-off and `handed` a
 A second start from any other path is refused (`HostOps.startRefusal`), answering that the task is with the first mate already; a start that reaches a task handed already, such as one dragged to Queued, puts it back on request, so the sweep never reads it as ready again.
 Once handed, nothing waits for its start (`TaskGraph.awaitsStart`): work linked to wait on it waits on the first mate, so it gets no wake or Heartbeat row about work nobody has started, and a crewmate whose checks wait on it is told it is with the first mate.
 
-Every first mate context lists each live task assigned to it in `firstmate_tasks` (`docs/orchestrator-contract.md`, "What a context carries"), and the standing inventory offers each as a `firstmate-task` row for Heartbeat to include when its cause is due (`docs/report-sort.md`, "The standing list"), until it closes; the `backlog` count leaves them out.
+Every first mate context lists each live task assigned to it in `firstmate_tasks` (`docs/orchestrator-contract.md`,
+"What a context carries"),
+and Heartbeat lists each on the standstill clock (`docs/automation.md`,
+"The standstill clock") until it closes;
+the `backlog` count leaves them out.
 The first mate closes one with `settle_task` done, why `finished`, evidence of what it changed and what shows it, and a closing sentence naming it, or drops it with `update_task` `drop` and a reason; `settle_task` refuses any other why, and finished with no evidence (`DoneClose.closeFirstmateTask`), and no host code judges whether the work is done.
 The captain's own words, or Close as done on its record, close it with no evidence asked.
 An earlier build reads no `doer` and treats the task as crew work (`docs/saved-data-compatibility.md`).
@@ -323,7 +335,12 @@ An earlier build reads no `doer` and treats the task as crew work (`docs/saved-d
 A started part follows the part its `built_on` names while that part's work has not merged (`IdleLadder.followBase`, `newestBase`).
 The part under it's newest approved version is the newest head its standing approval covers: the approved version, or the last repair a kept approval accepted (`TaskGraph.newestApproved`).
 A part that starts at its prerequisite's approval starts on that version, and a prerequisite that merged counts as merged at the version its merge's receipt names (`TaskGraph.mergedAt`), so a part replayed onto a repaired version is not left behind once that version merges first.
-When that version is newer than the part's `built_on.head`, unless the approved batch can carry the part as described below, the idle ladder tells the part's crewmate once for each such version (`base-moved`), naming the old and the new version so it replays only its own commits onto the new one.
+When that version is newer than the part's `built_on.head`,
+unless the approved batch can carry the part as described below,
+the idle ladder tells the part's crewmate once for each such version (`base-moved`),
+naming the old and the new version so it brings its branch onto the new one:
+by replaying only its own commits,
+or by a merge where the project's rules ask for one.
 For a child already approved for the same project's batch, the approval can bind its exact head to the earlier parent's standing approval and admitted base.
 The batch tests whether the parent's own difference replays unchanged and the child's own difference fits after every preceding member (`docs/forge.md`, “Batches of your own”).
 A parent not yet carried waits; a child that fits keeps its branch, review, approval and recorded build base unchanged.
@@ -331,10 +348,19 @@ The idle ladder reads the batch's version-bound decision rather than running Git
 Without the original boundary or the same standing approvals, the usual recovery applies.
 If the parent merges separately, the batch checks its receipt; a child still on the earlier parent receives one instruction to rebuild only its own commits on the fetched default branch, even across restarts.
 When the part under it closes without merging, the idle ladder tells the part's crewmate once (`base-closed-unmerged`), naming the version it was built on and the newest version that part's approval covered, to report to the first mate, which decides whether the part is rebuilt without that work, waits for the work that replaces it, or is dropped; the steer the closed wait would send otherwise is not sent, since this one says more.
+A contributor's pull request the part reviews (`checkTarget`) whose branch,
+at the version its review read,
+holds no version of the part under it hears none of these three steers,
+as its merge card follows no part (`reviewHoldsNoPart`,
+below).
 Each steer rides the durable inbox under a name of its own, so it is queued once, even across a restart, and the parts above follow one level at a time: a part hears only when the part directly under it has a newer approved version.
 Where the host reads the part's version - its review commission, its merge card and its kept approval's repair, declared or accepted by an assessment - `followBase` moves `built_on.head` to the newest approved version under it once that version is in the part's version, through the one writer (`TaskPlacement.setBuiltOn`).
 Its review, line count and story then read its own difference against the moved version, and a re-review after a passed review lines up its own commits against that version.
 A merge card, whether shown with `show_merge_card` or `emit_card`, at a version that does not hold the newest approved version under it is refused in the batch line's own words (`LEFT_OUT_WORDS.behindBase`), since the batch would leave it out; a version this computer cannot read is left to the batch line.
+A contributor's pull request the part reviews (`checkTarget`) is refused only while its branch holds some version of the part under it (`reviewHoldsNoPart`):
+a branch that holds none was never built on it,
+and its click puts it in line with no part to go behind (docs/forge.md,
+"An outside pull request in a batch").
 A version rebuilt on a batch version that carries the part's newest approved version holds that version through the batch and is not refused (`versionsCarrying`, docs/forge.md, "A change rebuilt on an open batch"); a part whose current tell names such a batch version while that batch stands as told, open on its branch with the same changes at the same versions or, for a practice version, with those changes still ahead, or whose version in line is marked as rebuilt on one, is not also told that the part under it moved, while an earlier tell or one whose batch closed silences nothing (`rebuiltOnCarrier`).
 A kept approval's repair onto that version names it as `newBase`; whatever `newBase` a repair names, its approved paths are read from the version of the part under it that the approved head was built on, the newest of that part's pushed versions the approved head holds, or from another approved task's version it was moved onto with no record of it (docs/delivery-rigor.md, "A kept merge approval").
 That version is stored with an unknown repair when it is declared, and the repair's assessment or the review that settles it is briefed from it.
@@ -354,7 +380,20 @@ A wait on another task ends the same way when that task closes: one `dependency-
 A baseline wait also resumes sooner, when the own run of the check it names on the branch work goes into passes (`docs/forge.md`, "A main failure's wake").
 A wait the first mate recorded can end sooner: a report from the task it waits on wakes the first mate, which passes on a finding the waiter was held for and removes the link (`docs/report-sort.md`, "A hold on a task's finding ends when that task reports it").
 The wait's end opens a new idle episode, so the turn it starts is the task's own.
-It has two writers on an active row: a crewmate's report that names `check_back` (`TaskService.turns.recordReport`, `docs/report-sort.md` "A check-back on a running job"), and the first mate's hold, `update_task` `hold` (`TaskService.turns.hold`, `docs/report-sort.md` "Holding a started task until a time").
+A captain gate keeps the slot over a check-back reported while it stands;
+the sweep reads that check-back's time beside the gate from `delivery.checkBack` and ends it with the same steer,
+once,
+leaving the gate and its card as they are,
+and a captain gate that leaves first gives the slot back to a check-back still owed (`docs/report-sort.md`,
+"A check-back on a running job").
+The `at-time` gate has three writers on an active row:
+a crewmate's report that names `check_back` (`TaskService.turns.recordReport`,
+`docs/report-sort.md` "A check-back on a running job"),
+the idle ladder giving the slot back to a check-back still owed when a captain gate leaves (`IdleLadder.syncCaptainGate`,
+same section),
+and the first mate's hold,
+`update_task` `hold` (`TaskService.turns.hold`,
+`docs/report-sort.md` "Holding a started task until a time").
 Any turn's start clears it (`TaskService.turns.clearDeclaration`), with the rest of a report's declaration: the task is moving again, so its idle reminders count from that turn.
 A hold that ends sooner on an event names its Automation rule in the gate's `ref`, and that rule's run ends it as its time would (`docs/automation.md`, "A rule that ends a hold").
 A crewmate declares a wait with `waiting_on_captain` (`docs/report-sort.md`); the host does not parse a free-text wait.
@@ -381,7 +420,11 @@ Migration 26 detaches the redundant parent edge from every live row whose parent
 
 A detached follow-up must stay findable, so its origin is shown wherever the parent used to place it: `found on SCR-1` in the context-block index (`indexGraphNote`), `discovered_from` and `follow_ups` on a by-key `tasks` read, and rows under the settle card's strip, labelled "Filed while working on this", one per open follow-up with its key, title and one word (must close first, starts once this merges, “after this merges, waits for your Start”, working, queued, backlog) chosen from the links, status and start policy, never the title (`followupNotice`) - the one moment those follow-ups bear on the decision to land.
 A follow-up waiting for this merge reads its start policy first: on request it reads “after this merges, waits for your Start”, since the merge frees it for the captain's Start and never starts it; when ready it reads starts once this merges.
-Each row's hover sentence adds a crew filing's standing with the first mate, as its Backlog wait reads it (`crewFilingStateOf`): the first mate's verdict, or that the first mate has not looked at it yet.
+Each row's hover sentence adds a crew filing's standing with the first mate,
+as its Backlog wait reads it (`crewFilingStateOf`):
+the first mate's verdict,
+or that the first mate has not looked at it yet;
+a normal filing with no verdict adds nothing.
 The word must close first marks a follow-up whose wait holds this merge until it closes, read as the close gate reads it (`holdingClose`); a wait the captain's words passed reads free and takes one of the other words.
 
 ## The close rules
@@ -486,11 +529,27 @@ On-request creation and updates still need no declaration, so the first mate can
 This is a generic input requirement, not a rule over plans, titles, parents or sequence labels; automatic scheduling and explicit independent work otherwise behave as before.
 `spawn_crewmate` gained `parent`, `blocked_by`, and `priority`; `after_task` stays as an alias of `blocked_by`.
 `spawn_crewmate`, `create_task` and `update_task` take `result_schema`, the JSON Schema a task's report `result` must fit, `branch_from`, the task whose last commit its working copy starts at, and `merge_from`, two or more tasks whose saved work it combines, each listed task still open or running added as a `blocks` wait; the schema and `merge_from` live on the shape and `branch_from` is a `branch-source` relationship, all change only before the task starts, `merge_from` never beside `branch_from`, and are refused as tool text when they do not hold (`docs/task-record.md`, "A typed result and where a working copy starts").
+`create_task` and `update_task` also take `markers`,
+the strings later work finds the task by,
+which `update_task` sets to exactly the list given,
+and which a closed task carries on through a `replaced-by` link or a stronger-model move's `retry-of` (`docs/task-record.md`,
+"A task's markers").
 A parent still says only what a task is part of and moves no code; `branch_from` and `merge_from`, the first mate's or a program part's (`docs/programs.md`, "Parts that combine"), are the relations that move code, and each task they name is a sibling, never the parent.
 Every write attaches the turn's ask to the task it acts on (P1's attach-first).
 The prompt's class 4 is "spawn or plan"; the C5 dispatch extractor sorts `create_task` with spawn, the graph edits with operate, and `tasks` with the reads.
 
-Crewmates (`src/core/pi/crewmateTaskTools.ts`, the same pair over Claude's tool server in `src/core/claude/claudeTaskTools.ts`): `file_followup` (title, `short_title`, goal, why, `blocks_me`, and for a test failure `test_failure` plus `test_path`) files an on-request task of its own - never a child - joined to the crewmate's task by a `discovered-from` edge and placed in its project and repo, and the first mate hears one `[fm-op]` that names the key, whether it holds the origin up, and the choices.
+Crewmates (`src/core/pi/crewmateTaskTools.ts`,
+the same pair over Claude's tool server in `src/core/claude/claudeTaskTools.ts`):
+`file_followup` (title,
+`short_title`,
+goal,
+why,
+`priority`,
+`blocks_me`,
+`markers`,
+and for a test failure `test_failure` plus `test_path`) files an on-request task of its own - never a child - joined to the crewmate's task by a `discovered-from` edge and placed in its project and repo,
+and any wake of the crewmate's report names the key,
+its priority and whether it holds the origin up.
 An unsafe data reader's `file_followup` that also names an open `issue` and an `offer` a runbook declares, such as `reproduce` or `plan`, files nothing: the host keeps it as an offer row on the reader's approval card, and the captain's pick files it as that offer's step, which keeps no link to the issue, or files nothing (`docs/agents-reach.md`, "A reader's offer rows").
 The host stores `test_path` and answers with the existing key instead of filing a second open or active row for the same path; a test failure with no path is refused.
 A test that fails outside the crewmate's change is a follow-up only when it also fails on the untouched main line, otherwise one line in the report.
@@ -503,8 +562,15 @@ The quiet ledger (FI3-152, direction A) is how the captain hears about those fil
 Charted's header counts crew-filed rows not yet opened (`captain_opened_at`; opening the record clears it).
 The row's word is `found on <origin key>`.
 The record card shows the filing's why and the first mate's `verdict` (one line, `update_task verdict` when leaving it for the captain's Start: why it waits for their Start and what waiting costs).
-A crew filing - open, unstarted work on request with a crewmate's `discovered-from` edge, which the captain did not stop, the first mate was not assigned and no merge waits on as a side-effect task - carries a filing state worked out at every read and never stored (`crewFilingStateOf`, `src/core/tasks/queueWait.ts`): `unread` while it has no verdict, `yours` once it has one.
+A crew filing - open,
+unstarted work on request with a crewmate's `discovered-from` edge,
+which the captain did not stop,
+the first mate was not assigned and no merge waits on as a side-effect task - carries a filing state worked out at every read and never stored (`crewFilingStateOf`,
+`src/core/tasks/queueWait.ts`):
+`unread` while the first mate reads it unasked (`firstmateReadsFiling`) and has left no verdict,
+`yours` once it has one or when it is a normal filing.
 Its wait, on hover, on the board tile, in the record's header and in the first mate's `tasks` reader, reads "Your first mate has not looked at it yet" or "Waits for your Start" instead of the first mate's go, and the view's `crewFiling` carries the state and the verdict, which the hover summary and the board tile show.
+A normal filing's record leaves out the line saying the first mate has not said yet, on the desktop, the iPhone, the iPad and Android.
 Every other on-request row keeps its wait.
 Hide removes the shown record entry from the stack, without dropping the task.
 Drop task on never-started work drops that one record as cancelled ("No longer wanted", captain-attributed), and its open parts stay planned, which its question names; on started work the same button is the captain's drop of started work, `stop-task`; both run the one drop (`docs/task-record.md`, "One drop").
@@ -527,10 +593,40 @@ What counts is a judgment, so it lives in the crewmate's and the first mate's in
 - A finding that matches an existing task is not filed: the report names that key and what the finding adds to it.
 - A change that meets another open task's whole goal names that key and the evidence in its report.
 
-On the report the first mate triages each filing.
+### A filing's priority
+
+A crewmate sets `priority` to `high` or `normal` as it files, and leaving it out files at normal; urgent and low stay with the captain and the first mate.
+`FOLLOWUP_PRIORITY_RULE` (`src/core/pi/crewmateTaskTools.ts`) is the one place that says how to choose,
+served on the tool's `priority` field, under the followup command's call template and in its help:
+high when the person is stopped with no reasonable way around it,
+when it is a security,
+privacy or compliance problem,
+or when it holds up a release or approved work now.
+The host keeps typed facts only and reads none of the crewmate's words; `filedPriority` (`src/core/tasks/filingPriority.ts`) decides what is saved:
+
+- a `blocks_me` filing is high whatever was asked, or urgent when its origin is urgent, since it holds the origin up;
+- an unsafe data reader's filing is always normal,
+  a `blocks_me` one included,
+  and one that asks for high is refused with nothing filed,
+  because a stranger's words must not raise a task,
+  so the tool and command it is served name no priority (`fileFollowupToolFor`);
+- any other filing takes what its crewmate asked for; and
+- an offer row the captain files is normal.
+
+A second filing of the same failing test answers with the existing key; when it asked for high and the existing one is lower, the answer says to ask with `needs_firstmate` to raise it.
+
+A high filing,
+and every filing an unsafe data reader makes,
+wakes the first mate with its report;
+a normal one waits in the backlog for a Start (`docs/report-sort.md`,
+"A filing the first mate reads").
+
+### What the first mate does with it
+
+On the report the first mate triages each filing they read unasked, and leaves normal ones alone.
 A repeat is dropped as covered (`update_task drop`, its reason naming the covering key) once anything it adds is in the kept task's goal.
 The rest get one of four outcomes: one the first mate would start itself starts now or is queued when-ready behind the work it waits on; one only the captain's call starts stays planned at the priority it deserves, with a verdict saying why it waits for their Start and what waiting costs; or it is dropped.
-A filing that gets none of them after its report was handled brings the first mate back once (`docs/report-sort.md`, "A crew filing nobody judged").
+A high filing, or a reader's, that gets none of them after its report was handled brings the first mate back once (`docs/report-sort.md`, "A crew filing nobody judged").
 Optional ideas reach the captain only when they merit the captain's choice: together, in one decision card after the report that names them, and only the ones the captain picks become tasks.
 
 When a report says its change covers open tasks nobody started, the first mate links each to wait on the reporting task (`link_tasks blocks`) and leaves it on request.
@@ -580,7 +676,13 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A dropped blocker is a dead wait: one deduped `[fm-op]` wake to the first mate (`wakeDeadGate`), no card and no hold; `link_tasks remove` on the dead edge lets the sweep start it, `update_task drop` drops it too, and `update_task start_now` refuses while the edge stands.
   That refusal marks a dropped blocker and names its dead edge to remove with `link_tasks remove`; it never suggests dropping a blocker, because a dropped blocker's edge still blocks (`startWaitRefusal`).
   The parent close rule (`closeRefusal`) guards settle/land/merge and `update_task drop` (confirm cascades open children as superseded); host closes stay unguarded.
-  Crewmate follow-ups (`file_followup`) are on-request rows with a `discovered-from` edge and a feed line, and the filing itself sends no wake: the report names what the turn filed (`filedThisTurn`); a reader's offer row is the exception, filed only on the captain's pick on its card.
+  Crewmate follow-ups (`file_followup`) are on-request rows with a `discovered-from` edge and a feed line,
+  and the filing itself sends no wake:
+  a report's wake names what the turn filed with its priority (`filedThisTurn`),
+  and a normal filing alone causes none (`docs/report-sort.md`,
+  "A filing the first mate reads");
+  a reader's offer row is the exception,
+  filed only on the captain's pick on its card.
   While nobody has started a follow-up that holds the origin, a later report from the origin wakes the first mate and names it (`docs/report-sort.md`, row 2a).
   Every crewmate (Pi and Claude) holds the read-only `tasks` query to search first (cards/tasks/agents P0, WI-4); `note_progress` is a `feed=0` timeline event.
   A first mate decision row (`kind=decision`, gate ref = card id) lives exactly as long as its card is on the stack, and the sweep closes one whose card is gone.

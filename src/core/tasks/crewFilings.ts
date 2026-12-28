@@ -4,6 +4,8 @@ import type { WorkShape } from "@shared/routingPolicy";
 import type { PlanItem } from "@shared/taskPlan";
 import type { TaskEventActor } from "../storage/taskEventStore";
 import type { TaskRecord } from "../storage/taskRecords";
+import { type FilingPriority, filedPriority } from "./filingPriority";
+import { markersRefusal, TaskMarkerRefusal } from "./taskMarkers";
 import { RUN_NOTE_KEY } from "./taskOrigin";
 import type { TaskService } from "./taskService";
 import { keyOrId, type TaskWriter } from "./taskWriter";
@@ -30,6 +32,8 @@ export type FileFollowupInput = {
   prompt: string;
   /** The discovered work must land before the origin can finish. */
   blocksOrigin?: boolean;
+  /** What its crewmate asked for; `filedPriority` decides what is saved. */
+  priority?: FilingPriority;
   actor?: TaskEventActor;
   /** The follow-up is a test failure, so `testPath` is required. */
   testFailure?: boolean;
@@ -37,6 +41,8 @@ export type FileFollowupInput = {
   testPath?: string;
   /** The shape it is filed with, such as a reader's Build row's (docs/agents-reach.md, "A reader's offer rows"); absent, it is sorted when it starts. */
   shape?: WorkShape;
+  /** Strings later work finds it by, checked by `markersRefusal` (docs/task-record.md, "A task's markers"). */
+  markers?: readonly string[];
 };
 
 export type FileFollowupResult = {
@@ -134,6 +140,9 @@ export class CrewFilings {
     if (input.testFailure && !testPath) {
       throw new Error("test_path is required when the follow-up is a test failure.");
     }
+    const markersRefused = input.markers ? markersRefusal(input.markers) : undefined;
+    // i18n-exempt: served to the model as a tool answer
+    if (markersRefused) throw new TaskMarkerRefusal(`Nothing was filed. ${markersRefused}`);
     const run = this.writer.write((): FileFollowupResult => {
       if (testPath) {
         const existing = this.writer.store.openByTestPath(testPath);
@@ -166,6 +175,10 @@ export class CrewFilings {
         // relationship. A child would gate the origin's close.
         projectId: origin.projectId,
         startPolicy: "on-request",
+        priority: filedPriority(origin, {
+          ...(input.priority ? { asked: input.priority } : {}),
+          ...(input.blocksOrigin ? { blocksOrigin: true } : {}),
+        }),
         actor,
         createdAt: at,
         ...(shape ? { shape } : {}),
@@ -198,6 +211,12 @@ export class CrewFilings {
       });
       if (input.blocksOrigin)
         this.tasks.graph.insertLink(record.id, origin.id, "blocks", actor, at, true);
+      if (input.markers?.length)
+        this.tasks.replaceMarkers(
+          record.id,
+          input.markers,
+          actor === "firstmate" ? "firstmate" : "crewmate",
+        );
       return { record: this.writer.mustGet(record.id), duplicate: false };
     });
     return run();

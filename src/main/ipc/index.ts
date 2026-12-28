@@ -1,5 +1,4 @@
 import { writeFile } from "node:fs/promises";
-import { isIP } from "node:net";
 import { basename, join } from "node:path";
 import { importChosenFile, inspectPath } from "@core/attachments";
 import type { BrowserViewer } from "@core/browser/browserViews";
@@ -12,9 +11,8 @@ import {
   saveIntoDownloads,
 } from "@core/files/downloadsSave";
 import type { HostCapabilities } from "@core/index";
-import { isAllowedOpenExternalUrl } from "@core/openExternal";
+import { opensFromCard } from "@core/openExternal";
 import { hostPlatform, hostSystemVersion } from "@core/platform";
-import { recordStarPageOpened } from "@core/releaseNotes/starAsk";
 import { writePrivateFile } from "@core/secrets/custody";
 import { readStandIns } from "@core/standIns";
 import { CHOSEN_FILES_MAX } from "@shared/attachments";
@@ -29,8 +27,7 @@ import {
 import { isMoveCommand } from "@shared/keyboard";
 import { STAR_PAGE_URL } from "@shared/releaseTracking";
 import type { ResetAnswer } from "@shared/reset";
-import { screenSharingHost } from "@shared/thisMac";
-import type { RecognizerClient, RecognizerPlace } from "@shared/voiceRecognizer";
+import { RecognizerError, type RecognizerPlace } from "@shared/voiceRecognizer";
 import {
   app,
   BrowserWindow,
@@ -42,6 +39,8 @@ import {
 } from "electron";
 import { copyInWindow, showBrowserMenu } from "../browserMenu";
 import { callsHere } from "../callsHere";
+import { callShare, followCallPage } from "../callsShared";
+import { captorOf, captures } from "../capture";
 import type { CardOverlayHost } from "../cardOverlayWindow";
 import type { FileViews } from "../frames/fileViews";
 import type { FrameMountRegistry } from "../frames/frameMounts";
@@ -55,6 +54,7 @@ import {
 import type { KeyReminderStore } from "../keyReminders";
 import type { WorkLocalYes } from "../localYesWork";
 import { noticedCard, takeNotifiedCard } from "../notifiedCard";
+import { onPageLeft } from "../pageLeft";
 import { presenceWatch } from "../presence";
 import type { ResetAsk } from "../reset/inApp";
 import type { RendererSourceOptions } from "../security/rendererSource";
@@ -62,6 +62,7 @@ import type { Shell } from "../shell";
 import { runLogTail, startDetails } from "../startDetails";
 import { readAdminStep, runAdminStep } from "../view/adminSteps";
 import { micAccess, micSettingsUrl } from "../voice/micAccess";
+import type { VoiceHelper } from "../voice/voiceHelper";
 import { controlWindow, windowState } from "../windowControls";
 import { pushWindows } from "../windows";
 import { markDownload } from "./downloadMark";
@@ -69,6 +70,7 @@ import { eventBatch } from "./eventBatch";
 import { pictureFile } from "./pictureSave";
 import { forwardInvoke, handleInvoke } from "./registry";
 import { SavedCardFileStore } from "./savedCardFiles";
+import { openScreenSharing } from "./screenSharing";
 
 /**
  * The Electron transport adapter (daemon study D1). Core-surface channels
@@ -80,6 +82,9 @@ import { SavedCardFileStore } from "./savedCardFiles";
 
 /** A Mac's Sharing settings, where Remote Login is turned on. */
 const SHARING_SETTINGS_URL = "x-apple.systempreferences:com.apple.Sharing-Settings.extension";
+
+/** The desktop app's own window runs in no browser (docs/browser-door.md, "Notifications"). */
+const NO_BROWSER_HERE = { state: "unsupported" } as const;
 
 const announcements = eventBatch((events) => send("inf:events", events));
 
@@ -110,7 +115,12 @@ export type IpcOptions = {
   /** The file viewer's open views (`../frames/fileViews`). */
   fileViews: FileViews;
   /** Where this computer transcribes, asked once per run, and the voice helper that does it there. */
-  voice: { place: () => Promise<RecognizerPlace>; helper: RecognizerClient };
+  voice: {
+    place: () => Promise<RecognizerPlace>;
+    helper: Pick<VoiceHelper, "warmUp" | "transcribe">;
+    /** Keeps a line in the app's voice log. */
+    log: (line: string) => void;
+  };
   /** Reset Infinitary, once the person confirmed it in Settings (./reset/running.ts). */
   reset: (ask?: ResetAsk) => Promise<ResetAnswer>;
   /** The yes of the work this computer runs for another first mate (docs/managed-policy.md, "A yes on this computer"). */
@@ -153,6 +163,9 @@ export function registerIpc(options: IpcOptions): void {
     // A page that died is gone as well, even one the app never loads again
     // (../rendererRecovery.ts): it watches no browser and holds no call.
     sender.on("render-process-gone", gone);
+    // The overlay's panel leaves as it hides, before it is destroyed: a call it started ends then
+    // (docs/live-voice/in-the-card-overlay.md).
+    onPageLeft(sender, gone);
     const viewer: BrowserViewer = {
       show: (frame) => {
         if (!sender.isDestroyed()) sender.send("inf:browser:frame", frame);
@@ -187,16 +200,14 @@ export function registerIpc(options: IpcOptions): void {
   // What this app is on its Mac, joining another with a pasted link, and
   // leaving it (docs/view.md).
   handleInvoke("inf:devices:this-mac", rendererSource, () => shell.thisMac());
-  // Never accept a URL from the page or widen the general external-link gate to VNC.
-  handleInvoke("inf:devices:screen-sharing", rendererSource, async () => {
-    const target = screenSharingHost(shell.thisMac(), hostPlatform() === "darwin");
-    if (!target) return false;
-    const ip = isIP(target);
-    if (!ip && !/^[a-z0-9-]+(?:\.[a-z0-9-]+)+\.?$/i.test(target)) return false;
-    const address = ip === 6 ? `[${target}]` : target;
-    await host.openExternal(`vnc://${address}`);
-    return true;
-  });
+  handleInvoke("inf:devices:screen-sharing", rendererSource, (_event, computerId) =>
+    openScreenSharing(computerId, {
+      mac: hostPlatform() === "darwin",
+      thisMac: () => shell.thisMac(),
+      addressOf: async (id) => shell.dispatch("inf:devices:screen-address", [id]),
+      open: (url) => host.openExternal(url),
+    }),
+  );
   handleInvoke("inf:devices:local-tailscale:get", rendererSource, () => shell.tailscale.status());
   handleInvoke("inf:devices:local-tailscale:set", rendererSource, (_event, args) =>
     shell.tailscale.setEnabled(args.enabled),
@@ -214,6 +225,9 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:devices:show-first-mate", rendererSource, (_event, id) =>
     shell.showFirstMate(id),
   );
+  // Only a browser's page asks its browser; the desktop app has its own notifications.
+  handleInvoke("inf:browsers:notifications-here", rendererSource, () => NO_BROWSER_HERE);
+  handleInvoke("inf:browsers:notify-here", rendererSource, () => NO_BROWSER_HERE);
   handleInvoke("inf:devices:leave", rendererSource, async (_event, id) => {
     await shell.leave(id);
     return { ok: true as const };
@@ -335,6 +349,21 @@ export function registerIpc(options: IpcOptions): void {
     cardOverlay.pointer(event.sender, over);
     return { ok: true as const };
   });
+  // One call in every page of this program (../callShare.ts, docs/live-voice.md).
+  handleInvoke("inf:call:shared", rendererSource, (event) => {
+    followCallPage(event.sender);
+    return callShare.shownTo(event.sender);
+  });
+  handleInvoke("inf:call:share", rendererSource, (event, call) => {
+    followCallPage(event.sender);
+    callShare.tell(event.sender, call);
+    return { ok: true as const };
+  });
+  handleInvoke("inf:call:ask", rendererSource, (event, ask) => {
+    followCallPage(event.sender);
+    callShare.ask(event.sender, ask);
+    return { ok: true as const };
+  });
   handleInvoke("inf:overlay:shape", rendererSource, (event, boxes) => {
     cardOverlay.shape(event.sender, boxes);
     return { ok: true as const };
@@ -361,9 +390,14 @@ export function registerIpc(options: IpcOptions): void {
 
   // A refusal or a failure leaves a quiet line (docs/ui-plugins.md, "A
   // frame's links"); refusal returns `{ ok: false, refused: true }` so the
-  // window can surface it.
-  handleInvoke("inf:app:open-external", rendererSource, async (_event, url) => {
-    if (!isAllowedOpenExternalUrl(url)) {
+  // window can surface it. Plain http to a name off this computer opens only
+  // when the home's Private sites list covers it (`opensFromCard`).
+  handleInvoke("inf:app:open-external", rendererSource, async (event, url) => {
+    const opens = await opensFromCard(url, async () => {
+      const view = await shell.dispatch("inf:browser:private-sites", [], viewerOf(event.sender));
+      return view.sites;
+    });
+    if (!opens) {
       console.warn(`[infinitary] link ${url}: not opened, it is not an address the app opens`);
       return { ok: false as const, refused: true as const };
     }
@@ -373,14 +407,14 @@ export function registerIpc(options: IpcOptions): void {
       console.warn(`[infinitary] link ${url}: not opened, the system could not open it:`, caught);
       throw caught;
     }
-    // The What's new note's star ask links here: once the person opened the
-    // page, later notes leave the ask out (docs/release-notes.md "The star
-    // ask"). Only this computer's own core keeps it; a window controlling
-    // another computer records nothing there.
-    if (url === STAR_PAGE_URL) {
-      const settings = shell.core()?.services.settings;
-      if (settings) recordStarPageOpened(settings, Date.now());
-    }
+    // The What's new note's star ask and Settings' Community tab link here:
+    // once the person opened the page, later notes leave the ask out
+    // (docs/release-notes.md "The star ask"). The first mate's computer keeps
+    // it; one too old to take it from here, or out of reach, records nothing.
+    if (url === STAR_PAGE_URL)
+      shell.dispatch("inf:star:opened", []).catch((caught: unknown) => {
+        console.warn("[infinitary] the star page's visit was not recorded:", caught);
+      });
     return { ok: true as const };
   });
 
@@ -701,7 +735,11 @@ export function registerIpc(options: IpcOptions): void {
   };
   handleInvoke("inf:frames:mount", rendererSource, async (event, request) => {
     const mount =
-      request.kind === "panel" ? await frameMounts.mountPanel(request) : frameMounts.mount(request);
+      request.kind === "panel"
+        ? await frameMounts.mountPanel(request)
+        : request.kind === "card"
+          ? await frameMounts.mountCard(request)
+          : frameMounts.mount(request);
     if ("mountId" in mount) heldBy(event.sender, mount.mountId);
     return mount;
   });
@@ -716,12 +754,19 @@ export function registerIpc(options: IpcOptions): void {
 
   handleInvoke("inf:frames:focused", rendererSource, (event) => focusedFrameName(event.sender));
 
+  // A card's camera and microphone, opened by the window whose Allow was pressed (../capture.ts).
+  handleInvoke("inf:capture:begin", rendererSource, (event, kinds) =>
+    captures.begin(event.sender, captorOf(event.sender), kinds),
+  );
+  handleInvoke("inf:capture:end", rendererSource, (event) => {
+    captures.end(event.sender);
+    return { ok: true as const };
+  });
+
   // Whether macOS lets this app use the microphone, for the line under the
-  // input (docs/composer.md, "Voice"); reading it never asks. Voice stays
-  // on the Mac that holds Firstmate (docs/view.md), whose first ask with
-  // dictation on records the first hold to talk.
+  // input (docs/composer.md, "Voice"); reading it never asks. Only the
+  // speaking computer remembers the first hold with dictation on.
   handleInvoke("inf:voice:mic-access", rendererSource, () => {
-    // The first mate records it, for its own window and the one opened beside it.
     if (shell.dictationEnabled())
       void shell.dispatch("inf:voice:primed", []).catch(() => {
         // Asked again with the next reading.
@@ -741,11 +786,23 @@ export function registerIpc(options: IpcOptions): void {
   handleInvoke("inf:voice:recognizer", rendererSource, async () => ({
     where: await voice.place(),
   }));
+  handleInvoke("inf:voice:window-failure", rendererSource, (_event, failure) => {
+    // i18n-exempt: a voice log line, never shown to a person
+    voice.log(`The window's ${failure.request} failed: ${failure.message}`);
+    return { ok: true as const };
+  });
   handleInvoke("inf:voice:warm-up", rendererSource, async () => {
     await voice.helper.warmUp();
     return { ok: true as const };
   });
-  handleInvoke("inf:voice:transcribe", rendererSource, async (_event, audio) => ({
-    text: await voice.helper.transcribe(audio),
-  }));
+  handleInvoke("inf:voice:transcribe", rendererSource, async (_event, audio) => {
+    try {
+      return { text: await voice.helper.transcribe(audio) };
+    } catch (error) {
+      // A reason the window words itself crosses as a typed answer, since an
+      // invoke's rejection reaches the window as words alone.
+      if (error instanceof RecognizerError && error.failure) return { failure: error.failure };
+      throw error;
+    }
+  });
 }

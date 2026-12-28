@@ -20,6 +20,7 @@ import {
   projectOtherChange,
 } from "./changeProjection";
 import type { AppDatabase } from "./db";
+import { hasQueryIndex } from "./indexReadiness";
 import { changeOutcome, type MergeEvent } from "./mergeReceipt";
 import { prepared } from "./statements";
 import type { TaskRecord } from "./taskRecords";
@@ -192,6 +193,11 @@ function record(row: ChangeRow, versions: VersionRow[]): ChangeRecord {
   };
 }
 
+// i18n-exempt: SQL, never shown to a person
+export const RECEIPTS_OF_TASKS = `SELECT changes.task_id,changes.receipt_json FROM tasks JOIN changes ON changes.rowid = (
+        SELECT MIN(c.rowid) FROM changes c WHERE c.task_id = tasks.id AND c.head_branch IS tasks.branch
+      ) WHERE tasks.id IN (SELECT value FROM json_each(?)) AND changes.receipt_json IS NOT NULL`;
+
 /**
  * The host's change record (INF-1868 piece 1, `docs/task-record.md` "A
  * task's change"): the change a task carries on its own branch, and one
@@ -230,13 +236,10 @@ export class ChangeStore {
   receiptsFor(ids: readonly string[]): Map<string, ChangeReceipt> {
     const receipts = new Map<string, ChangeReceipt>();
     if (!ids.length || !this.exists()) return receipts;
-    const rows = prepared(
-      this.db,
-      // i18n-exempt: SQL, never shown to a person
-      `SELECT changes.task_id,changes.receipt_json FROM tasks JOIN changes ON changes.rowid = (
-        SELECT MIN(c.rowid) FROM changes c WHERE c.task_id = tasks.id AND c.head_branch IS tasks.branch
-      ) WHERE tasks.id IN (SELECT value FROM json_each(?)) AND changes.receipt_json IS NOT NULL`,
-    ).all(JSON.stringify(ids)) as { task_id: string; receipt_json: string }[];
+    const rows = prepared(this.db, RECEIPTS_OF_TASKS).all(JSON.stringify(ids)) as {
+      task_id: string;
+      receipt_json: string;
+    }[];
     for (const row of rows) receipts.set(row.task_id, JSON.parse(row.receipt_json));
     return receipts;
   }
@@ -272,15 +275,31 @@ export class ChangeStore {
     return rows.map((row) => record(row, this.versionsOf(row.id)));
   }
 
-  /** The tasks whose change in a project recorded any of these commits as a version, each with that commit. */
+  /**
+   * The tasks whose change in a project recorded any of these commits as a
+   * version, each with that commit. The minute pass asks this on the main
+   * thread once for every open card with its task's facts, so its cost must
+   * follow the commits asked about, never the project's changes: the index
+   * finds each commit's versions. While that index waits to be built, the
+   * `CROSS JOIN` and the `+` hold SQLite to reading each change's versions
+   * once, where it would search every change once for each commit. Both read
+   * a commit that several tasks recorded in one order, since the first task
+   * approved at it is the one `TaskGraph.approvedAmong` takes.
+   */
   recordedAt(repoId: string, commits: readonly string[]): { taskId: string; head: string }[] {
     if (!commits.length || !this.exists()) return [];
+    // i18n-exempt: SQL, never shown to a person
+    const from = hasQueryIndex(this.db, "change_versions_head")
+      ? `change_versions v INDEXED BY change_versions_head
+         CROSS JOIN changes c ON c.id = v.change_id
+         WHERE v.head IN (SELECT value FROM json_each(?))`
+      : `changes c CROSS JOIN change_versions v ON v.change_id = c.id
+         WHERE +v.head IN (SELECT value FROM json_each(?))`;
     return prepared(
       this.db,
       // i18n-exempt: SQL, never shown to a person
-      `SELECT DISTINCT c.task_id AS taskId, v.head AS head
-       FROM change_versions v JOIN changes c ON c.id = v.change_id
-       WHERE v.head IN (SELECT value FROM json_each(?)) AND c.repo_id = ? AND c.task_id IS NOT NULL`,
+      `SELECT DISTINCT c.task_id AS taskId, v.head AS head FROM ${from}
+       AND c.repo_id = ? AND c.task_id IS NOT NULL ORDER BY c.handle_number, c.rowid`,
     ).all(JSON.stringify(commits), repoId) as { taskId: string; head: string }[];
   }
 

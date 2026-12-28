@@ -16,6 +16,9 @@ Every build keeps them, stable and alpha, on every system.
 
 The newest five stay (`CRASH_FILES_KEPT`, `src/main/crashFiles.ts`).
 The app sweeps the folder at each start and whenever a file lands in it.
+Windows refuses to delete a folder while a program watches one inside it, the program deleting it included.
+A work run whose home removed its computer therefore ends the watch before it deletes its folder (`letGoOfFolder`, `src/core/helper/cli.ts`; `docs/helper.md`, "Removed").
+`src/main/crashFile.windows.integration.test.ts` holds this on Windows.
 
 On a Mac, a program the app starts inherits its crash handler, so a crewmate's own program that crashes, or a window's page, leaves a file in the same folder.
 The sweep removes each of those, since it holds another program's memory and would push the main process's files out.
@@ -28,6 +31,7 @@ The app adds four named values (`src/main/crashFile.ts`):
 
 - `answering`: the channel of the answer to another computer or phone the process was making, such as `inf:session:roster`, and absent when it was making none.
   It covers a home's answers to its devices and a work computer's answers to its home (`whileAnswering`, `src/core/connection/answerNote.ts`).
+  A task's record is written over several turns of the main thread, and each of them names it; between two of them nothing does.
   A channel the other end made up is never noted, since its words would ride the file.
 - `main-heap-used` and `main-heap-total`: the main thread's JavaScript heap in bytes, noted every five seconds and as each answer begins.
 - `main-heap-read-at`: when those two were read.

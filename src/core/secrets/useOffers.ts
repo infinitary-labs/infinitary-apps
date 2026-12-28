@@ -1,4 +1,5 @@
 import type { Card } from "@shared/cards";
+import { SECRET_GIVE_WORDS } from "@shared/secretGive";
 import { secretName as nameOf } from "@shared/secretNames";
 import {
   SECRET_APPROVAL_CARD_WORDS,
@@ -18,6 +19,7 @@ import {
   secretAskOf,
   secretRowsBody,
 } from "./approvalCard";
+import { secretGiveBody } from "./giveCard";
 import type { SecretOffers } from "./offers";
 import type { ProtectedSecrets } from "./protected";
 import { receiptView } from "./receiptView";
@@ -46,8 +48,8 @@ export type UseOffersHost = {
   now: () => number;
   /** The owner open now, without opening one. */
   owner: () => Owner | undefined;
-  /** Says a line in the status line of the window that asked. */
-  say: (line: string) => void;
+  /** Says a line in the status line of the window that asked; null clears it. */
+  say: (line: string | null) => void;
   /** The passes a card's answers are, which a click spends. */
   offers: SecretOffers;
   /** Which tasks asked for each use. */
@@ -221,13 +223,15 @@ export class SecretUseOffers {
    * one-use card, its title naming the secrets and the program, or who asks
    * for a service's use, with its answers in `answersForUse`; several draw the
    * rows card (`secretRowsBody`, `answersForRows`). `joined` marks the row that
-   * joined in this drawing.
+   * joined in this drawing. `pressing` draws only Not now, while an allow
+   * pressed on the card is still being answered.
    */
   private async drawCard(
     owner: Owner,
     card: string,
     notice?: string,
     joined?: string,
+    pressing = false,
   ): Promise<void> {
     const { now, options, requesters, say } = this.host;
     const rows = this.cards.on(card).filter((one) => owner.requests.pending(one));
@@ -269,6 +273,7 @@ export class SecretUseOffers {
         now,
         say,
         settle: (message) => this.settleCard(owner, card, rows, message),
+        pressing: (message) => this.drawCard(owner, card, message, undefined, true),
         offers,
       });
       this.raise(
@@ -283,7 +288,7 @@ export class SecretUseOffers {
           { task: offers.forTask, always: offers.always },
           noPassword,
         ),
-        actions,
+        pressing ? actions.filter(({ kind }) => kind === "deny") : actions,
         taskId,
       );
       return;
@@ -301,6 +306,7 @@ export class SecretUseOffers {
     // use as eligible: a task's ask, here or on a computer that runs a covered
     // run in place, under no saved rule.
     const forTask = owner.protected.describe(request)?.forTask !== undefined;
+    const give = owner.protected.describeBrokered(request)?.facts.give;
     const actions = answersForUse({
       owner,
       request,
@@ -310,8 +316,36 @@ export class SecretUseOffers {
       now,
       say,
       reoffer: (message) => this.drawCard(owner, card, message),
-      offers: { where, short: use.shortReadEligible, forTask, always: !options.alwaysOff?.() },
+      pressing: (message) => this.drawCard(owner, card, message, undefined, true),
+      settle: () => this.settleCard(owner, card, [request]),
+      offers: {
+        where,
+        short: use.shortReadEligible,
+        forTask,
+        always: !options.alwaysOff?.(),
+        give: !!give,
+      },
     });
+    const offered = pressing ? actions.filter(({ kind }) => kind === "deny") : actions;
+    if (give) {
+      this.raise(
+        card,
+        SECRET_GIVE_WORDS.title(names[0] ?? "", give.connection),
+        secretGiveBody(
+          use,
+          give,
+          ask,
+          identities,
+          notice,
+          where,
+          secretApprovers(owner.protected),
+          noPassword,
+        ),
+        offered,
+        requesters.first(request),
+      );
+      return;
+    }
     this.raise(
       card,
       ask.run.kind === "program"
@@ -328,7 +362,7 @@ export class SecretUseOffers {
         noPassword,
         !options.alwaysOff?.(),
       ),
-      actions,
+      offered,
       requesters.first(request),
     );
   }

@@ -6,14 +6,17 @@ import {
   emptyDraft,
 } from "@shared/cardDrafts";
 import type { CardNote } from "@shared/cardNotes";
+import { withoutQuestionWords } from "@shared/cardNoteTargets";
 import { CARD_ANSWERS_MAX_BYTES, CARD_MAX_ANSWERS, cardAnswersBytes } from "@shared/cards";
 import type { FrameAnswer } from "@shared/plugins/bridge";
 import type { KeptCardDraft } from "@shared/putOff";
+import type { StoredReviewModelPick } from "@shared/reviewModelPick";
 import type { AppDatabase } from "../storage/db";
 
 /**
  * Each open card's unsent draft (docs/card-authoring.md, "Unsent picks
- * follow you"): the one writer of `card_drafts`. Every window that shows a
+ * follow you"): the one writer of `card_drafts`, the review button's model
+ * pick among its parts. Every window that shows a
  * card reads its draft at each welcome and sends what it changed, and the
  * app writes Recommend defaults' picks as a card arrives, is revised or
  * comes back (`prefill`) and empties the field's words and notes with a
@@ -34,6 +37,8 @@ type Card = { resolved_at: number | null; lifecycle_id: string | null };
 const ANSWER = "answer:";
 const WORDS = "words";
 const NOTES = "notes";
+/** The review button's pick, JSON null once it went back to Auto. */
+const REVIEW_MODEL = "review-model";
 /** The app's own last pick of a question (`prefill`), which no draft carries. */
 const APP = "app:";
 
@@ -45,6 +50,8 @@ function draftOf(cardId: string, lifecycle: string | null, rows: readonly Row[])
     if (row.part.startsWith(ANSWER)) draft.answers.push(value as FrameAnswer);
     else if (row.part === WORDS) draft.words = value as string;
     else if (row.part === NOTES) draft.notes = value as CardNote[];
+    else if (row.part === REVIEW_MODEL && value !== null)
+      draft.reviewModel = value as StoredReviewModelPick;
   }
   return draft;
 }
@@ -55,6 +62,7 @@ function partsOf(change: CardDraftChange): Map<string, string> {
     parts.set(ANSWER + answer.name, JSON.stringify(answer));
   if (change.words !== undefined) parts.set(WORDS, JSON.stringify(change.words));
   if (change.notes !== undefined) parts.set(NOTES, JSON.stringify(change.notes));
+  if (change.reviewModel !== undefined) parts.set(REVIEW_MODEL, JSON.stringify(change.reviewModel));
   return parts;
 }
 
@@ -120,7 +128,14 @@ export class CardDrafts {
    * may send in size or count.
    */
   change(cardId: string, change: CardDraftChange): CardDraftChanged {
-    return this.write(cardId, change, true);
+    if (!change.notes?.length) return this.write(cardId, change, true);
+    const body =
+      this.db
+        // i18n-exempt: SQL, never shown
+        .prepare<[string], { body: string }>("SELECT body FROM cards WHERE id = ?")
+        .get(cardId)?.body ?? "";
+    const notes = change.notes.map((note) => withoutQuestionWords(body, note));
+    return this.write(cardId, { ...change, notes }, true);
   }
 
   /**
@@ -167,8 +182,14 @@ export class CardDrafts {
     const draft = this.of(cardId);
     const words = draft.words.trim().length > 0 ? draft.words : undefined;
     const notes = draft.notes.length > 0 ? draft.notes : undefined;
-    if (draft.answers.length === 0 && !words && !notes) return undefined;
-    return { answers: draft.answers, ...(words ? { words } : {}), ...(notes ? { notes } : {}) };
+    const { reviewModel } = draft;
+    if (draft.answers.length === 0 && !words && !notes && !reviewModel) return undefined;
+    return {
+      answers: draft.answers,
+      ...(words ? { words } : {}),
+      ...(notes ? { notes } : {}),
+      ...(reviewModel ? { reviewModel } : {}),
+    };
   }
 
   /**
@@ -191,6 +212,7 @@ export class CardDrafts {
           answers: kept.answers,
           ...(kept.words !== undefined ? { words: kept.words } : {}),
           ...(kept.notes !== undefined ? { notes: kept.notes } : {}),
+          ...(kept.reviewModel ? { reviewModel: kept.reviewModel } : {}),
         },
         true,
       );
@@ -289,6 +311,7 @@ export class CardDrafts {
         if (now && now.revision > change.since) {
           if (part === WORDS) passed.words = true;
           else if (part === NOTES) passed.notes = true;
+          else if (part === REVIEW_MODEL) passed.reviewModel = true;
           else passed.answers = [...(passed.answers ?? []), part.slice(ANSWER.length)];
           continue;
         }

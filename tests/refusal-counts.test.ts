@@ -285,7 +285,7 @@ describe("refusal-counts", () => {
 });
 
 // Intent: INF-16067 - since crewmates call the app's tools as shell commands
-// (docs/axi-commands.md, "The switch"), a refused command, one answering code
+// (docs/axi-commands.md, "Served as commands"), a refused command, one answering code
 // REFUSED (exit 1) or VALIDATION_ERROR (exit 2), counts as a refusal of the tool
 // its verb calls, in both formats, paired with the next call of the same verb.
 // The command answers below are a real crewmate session's, copied from Claude's
@@ -485,7 +485,83 @@ describe("refusal-counts on the app's commands", () => {
       ).commands.map((command) => command.tool),
     ).toEqual(["emit_card"]);
   });
+
+  // Intent: INF-16915 - the browser's and the other task commands print refusals in the app's
+  // commands' shape, so a line that runs one beside a single app command leaves out a refusal its
+  // output shows that app command did not print, and counts one it cannot tell under both. The
+  // first two lines and the refusal's opening words follow a real crewmate's Pi session, with its
+  // paths and run left out.
+  it("leaves out a refusal the browser printed on a line with one app command", () => {
+    const screenshot = `infinitary-browser-axi screenshot "$E/run.png"`;
+    const workflow = "infinitary-forge-axi workflow --run-id 4242";
+    const workflowAnswer = 'run: "4242 Branch push · Code checks (Linux): success"';
+    const lines = [
+      // The app command ran last and exited 0, so the browser printed the refusal.
+      piShellCall("b1", `${screenshot}; ${workflow}`, "2026-12-16T18:15:50Z"),
+      piToolResult(
+        "b1",
+        `exit 0\n${SCREENSHOT_ANSWER}\n${workflowAnswer}`,
+        false,
+        "2026-12-16T18:15:51Z",
+      ),
+      // A pipe's last program decided the exit status, so the output does not say who printed it.
+      piShellCall(
+        "b2",
+        `${screenshot}; ${workflow} | grep -iE 'exempt|bypass'`,
+        "2026-12-16T18:16:00Z",
+      ),
+      piToolResult("b2", `exit 1\n${SCREENSHOT_ANSWER}`, false, "2026-12-16T18:16:01Z"),
+      // The app's command tool heads each answer with the command that printed it.
+      claudeShellCall(
+        "b3",
+        `${screenshot}; ${TASK_TITLE}`,
+        "2026-12-16T18:17:00Z",
+        "mcp__infinitary__app_command",
+      ),
+      claudeToolResult(
+        "b3",
+        `[infinitary-browser-axi screenshot, exit 1]\n${SCREENSHOT_ANSWER}\n\n[infinitary-task-axi tasks]\n${TASK_TITLE_ANSWER}\n`,
+        false,
+        "2026-12-16T18:17:01Z",
+      ),
+      // The line exited with its last app command's code, so that command printed the last refusal.
+      piShellCall("b4", `${screenshot}; ${CLOSE_UNKNOWN}`, "2026-12-16T18:18:00Z"),
+      piToolResult(
+        "b4",
+        `exit 1\n${SCREENSHOT_ANSWER}\n${CLOSE_UNKNOWN_ANSWER}`,
+        false,
+        "2026-12-16T18:18:01Z",
+      ),
+      // A program that prints no refusals of this shape leaves the line's one call its owner.
+      piShellCall(
+        "b5",
+        `git status --short && ${CLOSE_UNKNOWN} 2>&1 | tail -5`,
+        "2026-12-16T18:19:00Z",
+      ),
+      piToolResult("b5", `exit 0\n${CLOSE_UNKNOWN_ANSWER}`, false, "2026-12-16T18:19:01Z"),
+    ].join("\n");
+
+    const events = scanSessionText(lines, { task: "task-b", file: "b.jsonl" });
+
+    expect(events.map(({ tool, response, retried }) => ({ tool, response, retried }))).toEqual([
+      {
+        tool: "read_workflow or infinitary-browser-axi",
+        response: SCREENSHOT_WORDS,
+        retried: false,
+      },
+      { tool: "close_card", response: CLOSE_UNKNOWN_WORDS, retried: true },
+      { tool: "close_card", response: CLOSE_UNKNOWN_WORDS, retried: false },
+    ]);
+    expect(appCommandsOfLine(`${screenshot}; ${workflow}`).others).toEqual([
+      "infinitary-browser-axi",
+    ]);
+    expect(appCommandsOfLine(`git status; ${workflow}`).others).toEqual([]);
+  });
 });
+
+const SCREENSHOT_WORDS =
+  "This browser uses a sign-in the captain saved, so its pages may show the captain's account: a picture of a page is not taken. Read the page with infinitary-browser-axi instead.";
+const SCREENSHOT_ANSWER = [`error: "${SCREENSHOT_WORDS}"`, "code: REFUSED"].join("\n");
 
 // Intent: INF-16124 - a refusal that reaches a Pi session only in a background job's later exit
 // wake counts on the call whose line became the job, and an earlier verb's refusal that its
@@ -729,6 +805,68 @@ describe("refusal-counts on answers that come after their call", () => {
 
     expect(events.map(({ tool, timestamp, response }) => ({ tool, timestamp, response }))).toEqual([
       { tool: "report", timestamp: "2026-12-19T01:41:31.000Z", response: ONCE_WORDS },
+    ]);
+  });
+});
+
+// Intent: INF-18569 - the Claude client records its own requests on lines like
+// `api-request-blob`, which repeat calls and answers the session already holds; each
+// call counts once. And refusals of one limit group together whichever field they name.
+describe("refusal-counts on copied lines and one limit's fields", () => {
+  const REPORT_REFUSED = "infinitary-task-axi report --text hi";
+  const REPORT_REFUSED_ANSWER =
+    'Exit code 1\nerror: "Report refused: it has fewer than 2 words."\ncode: REFUSED';
+
+  it("counts a call once when the client's api-request-blob lines repeat it and its answer", () => {
+    const call = JSON.parse(claudeShellCall("r1", REPORT_REFUSED, "2026-12-25T00:00:00Z"));
+    const answer = JSON.parse(
+      claudeToolResult("r1", REPORT_REFUSED_ANSWER, true, "2026-12-25T00:00:01Z"),
+    );
+    const lines = [
+      JSON.stringify({ type: "assistant", ...call }),
+      JSON.stringify({ type: "user", ...answer }),
+      JSON.stringify({ type: "api-request-blob", hash: "a", message: call.message }),
+      JSON.stringify({ type: "api-request-blob", hash: "b", message: answer.message }),
+    ].join("\n");
+
+    const events = scanSessionText(lines, { task: "task-blob", file: "blob.jsonl" });
+
+    expect(
+      events.map(({ tool, retried, refusedAgain }) => ({ tool, retried, refusedAgain })),
+    ).toEqual([{ tool: "report", retried: false, refusedAgain: false }]);
+  });
+
+  it("groups refusals of one limit together whichever fields they name", () => {
+    const event = (response: string) => ({
+      task: "task-limit",
+      file: "limit.jsonl",
+      tool: "prepare_change",
+      via: "command" as const,
+      timestamp: null,
+      response,
+      retried: false,
+      refusedAgain: false,
+      readBeforeRetry: false,
+      between: [],
+    });
+    const report = summarizeRefusals([
+      event(
+        "Story refused: story.risk.evidence.why is 101 characters, and at most 100 characters pass.",
+      ),
+      event(
+        "Story refused: story.risk.behavior.why is 104 characters, and at most 100 characters pass.",
+      ),
+      event(
+        "Story refused: story.risk.blast.why is 110 characters, and at most 100 characters pass. story.risk.evidence.why is 101 characters, and at most 100 characters pass.",
+      ),
+      event("Story refused: story.title is 90 characters, and at most 80 characters pass."),
+      event("Story part refused: file not found in docs/agents-reach.md or your evidence folder."),
+    ]);
+
+    expect(report.top.map((group) => [group.refusal, group.refusals])).toEqual([
+      ["Story refused: <field>.why is <n> characters, and at most <n> characters pass.", 3],
+      ["Story part refused: file not found in docs/agents-reach.md or your evidence folder.", 1],
+      ["Story refused: <field>.title is <n> characters, and at most <n> characters pass.", 1],
     ]);
   });
 });

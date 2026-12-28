@@ -198,8 +198,8 @@ describe("the cut's watch", () => {
     ]);
   });
 
-  it("ends the watch on a cut that skipped its publication once its last job is listed, never stopping for it", async () => {
-    // Run 247 ran before release.yml's last job, which fails such a run, so
+  it("ends the watch on a cut that skipped its publication once its published job is listed, never stopping for it", async () => {
+    // Run 247 ran before release.yml's published job, which fails such a run, so
     // that job joins it as release.yml names it, created with the skipped
     // publication and failing seconds later, as its one step does.
     const publication = run247.find((job) => job.name.includes(" · Check every copy"))!;

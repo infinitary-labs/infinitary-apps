@@ -208,6 +208,9 @@ object PhoneCardLinks {
     private val CONTROLS = Regex("[\\p{Cc}\\p{Cf}\\u2028\\u2029]+")
     private val SPACES = Regex(" {2,}")
 
+    /** The marks that order a right-to-left language's line on the screen (`PhoneWords`), which a typed name never holds (`plainName`). */
+    private const val MARKS = "\u200F\u2068\u2069"
+
     /**
      * A typed name with its control and format characters - line breaks, direction overrides and isolates - made spaces,
      * so a name cannot start a line of its own or turn "(name not checked)" around.
@@ -234,7 +237,7 @@ object PhoneCardLinks {
      * behind "> ", so no line break in the note can end the marking.
      */
     fun noteQuote(note: Note): String =
-        (listOf(PhoneMessages.`cardLinkNoteQuote`(`who` = voterWords(note.voter, onScreen = false))) + note.text.split(LINES).map { "> $it" })
+        (listOf(PhoneMessages.`cardLinkNoteQuote`(`who` = voterWords(note.voter, onScreen = false)).filterNot { it in MARKS }) + note.text.split(LINES).map { "> $it" })
             .joinToString("\n")
 
     /** The quote after what is already typed, a blank line between them. */
@@ -301,11 +304,12 @@ object PhoneCardLinks {
         else -> PhoneMessages.`cardShareRefusedUnavailable`()
     }
 
-    fun kindWords(kind: String): String = when (kind) {
+    /** A key with its words was found by the name before it, such as `API_KEY=`, and may be ordinary text. */
+    fun kindWords(detail: Detail): String = when (detail.kind) {
         "computer" -> PhoneMessages.`cardShareKindComputer`()
         "email" -> PhoneMessages.`cardShareKindEmail`()
         "address" -> PhoneMessages.`cardShareKindAddress`()
-        "key" -> PhoneMessages.`cardShareKindKey`()
+        "key" -> if (detail.text == null) PhoneMessages.`cardShareKindKey`() else PhoneMessages.`cardShareKindNamed`()
         else -> PhoneMessages.`cardShareKindPath`()
     }
 

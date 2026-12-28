@@ -10,6 +10,7 @@ import {
 } from "node:fs";
 import { type FileHandle, open } from "node:fs/promises";
 import { join } from "node:path";
+import { bytesBetween, leavePicturesInFile, withPictureOf } from "./savedPictures.ts";
 
 /**
  * The one reader of a rolling session's record (W1 S11; the session
@@ -61,8 +62,8 @@ import { join } from "node:path";
  * sidechains, its own injected lines) is not the conversation and is left
  * out.
  *
- * No imports beyond Node's own: the offline scripts load this file through
- * Node's type stripping.
+ * No imports beyond Node's own and `savedPictures.ts`, which has none either:
+ * the offline scripts load this file through Node's type stripping.
  */
 
 type JsonRecord = Record<string, unknown>;
@@ -179,7 +180,13 @@ export function readSession(path: string): SessionRead {
   const sidecar = sidecarPathOf(path);
   const served =
     sidecar !== path && existsSync(sidecar) ? parseLines(readFileSync(sidecar, "utf8")) : [];
-  const entries = claudeSessionEntries(parseLines(raw), served);
+  // A session that goes on from a cut copy opens with the lines of the one it
+  // was cut from, whose own record holds them (`SessionSidecarRecord`, `cut`).
+  const carried = served.find((record) => record.kind === "cut")?.lines;
+  const entries = claudeSessionEntries(
+    parseLines(raw).slice(typeof carried === "number" ? carried : 0),
+    served,
+  );
   const header = entries[0];
   return {
     path,
@@ -292,9 +299,10 @@ export function sessionAssistantLines(
  * rather than a session of its own.
  */
 export function sessionFilesIn(dir: string): string[] {
-  return jsonlFilesIn(dir).filter(
-    (file) => statSync(file).isFile() && !isSidecarLine(firstLineAt(file) ?? ""),
-  );
+  return jsonlFilesIn(dir).filter((file) => {
+    const at = statSync(file);
+    return at.isFile() && !opensAsSidecar(file, at.ino);
+  });
 }
 
 /**
@@ -336,6 +344,8 @@ class ClaudeSessionMapper {
   private readonly out: JsonRecord[] = [];
   private readonly toolNames = new Map<string, string>();
   private readonly assistants = new Map<string, JsonRecord>();
+  /** Which entry each message `take` gave out was, by the message's id; null until the first take. */
+  private taken: Map<string, JsonRecord> | null = null;
   private sessionId: string | null = null;
   private startedAt: unknown;
   private stamped: string | null = null;
@@ -355,6 +365,26 @@ class ClaudeSessionMapper {
       },
       ...this.out,
     ];
+  }
+
+  /**
+   * The entries mapped since the last take, which the mapper then lets go,
+   * the header first. A later line of a message already taken still joins
+   * it, so it gives that entry again, marked `joined`, under the same id and
+   * time with only the line's own blocks, its usage dropped: a reader of
+   * takes counts an entry once by passing the joined ones over. Nothing is
+   * taken before a line has named the session's start, since every entry
+   * reads after the header that carries it.
+   */
+  take(): JsonRecord[] {
+    if (this.sessionId === null || this.startedAt === undefined) return [];
+    const taken = this.taken ? this.out.slice() : this.entries();
+    this.taken ??= new Map();
+    for (const [id, { type, id: entryId, timestamp }] of this.assistants)
+      this.taken.set(id, { type, id: entryId, timestamp });
+    this.assistants.clear();
+    this.out.length = 0;
+    return taken;
   }
 
   private openTurn(entry: JsonRecord, servedUuid: unknown, content: unknown, commandMode?: string) {
@@ -441,6 +471,21 @@ class ClaudeSessionMapper {
       if (block.type === "toolCall") this.toolNames.set(String(block.id), String(block.name));
     }
     const messageId = typeof body.id === "string" && body.id ? body.id : String(entry.uuid ?? "");
+    const taken = this.taken?.get(messageId);
+    if (taken) {
+      this.out.push({
+        ...taken,
+        joined: true,
+        message: {
+          role: "assistant",
+          content: blocks,
+          ...(typeof body.stop_reason === "string"
+            ? { stopReason: stopReasonOf(body.stop_reason) }
+            : {}),
+        },
+      });
+      return;
+    }
     const failed = entry.isApiErrorMessage === true;
     const usage = failed ? undefined : claudeMessageUsage(body.usage);
     const existing = this.assistants.get(messageId);
@@ -495,6 +540,79 @@ export type FollowerRead = {
   file: { ino: number; size: number } | null;
 };
 
+/** The file as it stands now; null when it cannot be read. */
+function fileLook(path: string): FollowerRead["file"] {
+  try {
+    const { ino, size } = statSync(path);
+    return { ino, size };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * How far a growing session file has been read: its whole lines are taken
+ * once each, in order. A file shorter than what was read, or one written
+ * again whole (`SavedOutsideData`), reads from its start again.
+ */
+class SessionTail {
+  dialect: SessionDialect | null = null;
+  /** The byte just past the last whole line read. */
+  offset = 0;
+  ino = 0;
+  private readonly path: string;
+
+  constructor(path: string) {
+    this.path = path;
+  }
+
+  /** Follows the file at `ino` and `size`; true when it reads from its start again. */
+  follow(ino: number, size: number): boolean {
+    const restarted = size < this.offset || ino !== this.ino || this.dialect === null;
+    if (restarted) {
+      this.offset = 0;
+      this.dialect = sessionDialectAt(this.path);
+    }
+    this.ino = ino;
+    return restarted;
+  }
+
+  /**
+   * The entries of the whole lines not yet taken before byte `size`, null
+   * when there are none. At most `max` bytes of lines at a time, or one line
+   * where a line is longer than that.
+   */
+  take(size: number, max = Number.POSITIVE_INFINITY): JsonRecord[] | null {
+    for (let step = max; size > this.offset; step *= 2) {
+      const to = Math.min(size, this.offset + step);
+      const taken = this.takeOf(bytesBetween(this.path, this.offset, to));
+      if (taken || to === size) return taken;
+    }
+    return null;
+  }
+
+  /**
+   * The entries of the whole lines in `bytes`, read from `offset` on, their
+   * pictures left in the file; null when there are none.
+   */
+  takeOf(bytes: Buffer): JsonRecord[] | null {
+    const entries: JsonRecord[] = [];
+    let start = 0;
+    for (let end = bytes.indexOf(0x0a); end >= 0; end = bytes.indexOf(0x0a, start)) {
+      const line = bytes.subarray(start, end);
+      const entry = parseLine(line.toString("utf8"));
+      if (entry) {
+        leavePicturesInFile(entry, this.path, line, this.offset + start);
+        entries.push(entry);
+      }
+      start = end + 1;
+    }
+    if (start === 0) return null;
+    this.offset += start;
+    return entries;
+  }
+}
+
 /**
  * How many bytes of a session a read ahead takes in at a time: a few
  * milliseconds of parsing. A line longer than this is read whole, in one
@@ -502,21 +620,20 @@ export type FollowerRead = {
  */
 const AHEAD_SLICE = 512 * 1024;
 
+/** How much a read takes in at a time: a long session's bytes make no one string or buffer. */
+const READ_SLICE = 8 * 1024 * 1024;
+
 /**
  * A session followed as it grows, whichever backend writes it: each `read`
  * parses only the whole lines appended since the last, and answers the
  * session's entries in the Pi dialect as `readSession` maps them (a Claude
  * session's several lines of one message are one entry), leaving out the
  * served sidecar's contract stamps, which say nothing about the
- * conversation. A file shorter than what was read, or one written again
- * whole (`SavedOutsideData`), is read again from its start. The task card's Crewmate tab reads a crewmate's sessions through
+ * conversation. The task card's Crewmate tab reads a crewmate's sessions through
  * this (docs/task-card-tabs.md, "The Crewmate tab").
  */
 export class SessionFollower {
-  private dialect: SessionDialect | null = null;
-  /** The byte just past the last whole line read. */
-  private offset = 0;
-  private ino = 0;
+  private readonly tail: SessionTail;
   private pi: JsonRecord[] = [];
   private claude: ClaudeSessionMapper | null = null;
   /**
@@ -532,6 +649,7 @@ export class SessionFollower {
   // load this file through Node's type stripping, which has none.
   constructor(path: string) {
     this.path = path;
+    this.tail = new SessionTail(path);
   }
 
   /**
@@ -539,16 +657,20 @@ export class SessionFollower {
    * change, which no other follower's entries ever carry.
    */
   read(): FollowerRead {
-    let size: number;
-    let ino: number;
-    try {
-      ({ size, ino } = statSync(this.path));
-    } catch {
-      return { entries: this.entries(), generation: this.generation, file: null };
+    const look = fileLook(this.path);
+    if (!look) return { entries: this.entries(), generation: this.generation, file: null };
+    this.follow(look.ino, look.size);
+    if (this.tail.dialect === null) return { entries: [], generation: this.generation, file: null };
+    for (;;) {
+      const taken = this.tail.take(look.size, READ_SLICE);
+      if (!taken) break;
+      this.push(taken);
     }
-    if (!this.follows(ino, size)) return { entries: [], generation: this.generation, file: null };
-    if (size > this.offset) this.take(wholeLinesBetween(this.path, this.offset, size));
-    return { entries: this.entries(), generation: this.generation, file: { ino, size } };
+    return {
+      entries: this.entries(),
+      generation: this.generation,
+      file: look,
+    };
   }
 
   /**
@@ -566,19 +688,21 @@ export class SessionFollower {
     }
     try {
       const { ino, size } = await file.stat();
-      if (!this.follows(ino, size)) return;
+      this.follow(ino, size);
+      if (this.tail.dialect === null) return;
       let span = slice;
-      while (this.offset < size) {
-        const { offset, generation } = this;
+      while (this.tail.offset < size) {
+        const { generation } = this;
+        const { offset } = this.tail;
         const buffer = Buffer.alloc(Math.min(span, size - offset));
         const { bytesRead } = await file.read(buffer, 0, buffer.length, offset);
         // A `read` during the wait may have followed another file in this
         // one's place, or taken these same lines in.
-        if (this.ino !== ino) return;
+        if (this.tail.ino !== ino) return;
         if (this.generation !== generation) continue;
-        const lines = wholeLinesOf(buffer.subarray(0, bytesRead));
-        if (lines.bytes > 0) {
-          this.take(lines);
+        const appended = this.tail.takeOf(buffer.subarray(0, bytesRead));
+        if (appended) {
+          this.push(appended);
           span = slice;
         } else if (offset + span >= size) return;
         else span *= 2;
@@ -590,22 +714,19 @@ export class SessionFollower {
     }
   }
 
-  /** Whether the file at `ino` and `size` can be followed on, from its start when it is another or shorter one. */
-  private follows(ino: number, size: number): boolean {
-    if (size < this.offset || ino !== this.ino || this.dialect === null) this.reset();
-    this.ino = ino;
-    if (this.dialect === null) {
-      this.dialect = sessionDialectAt(this.path);
-      if (this.dialect === "claude") this.claude = new ClaudeSessionMapper([]);
-    }
-    return this.dialect !== null;
+  /** Follows the file at `ino` and `size`, dropping the entries held when it reads from its start again. */
+  private follow(ino: number, size: number): void {
+    const held = this.tail.offset > 0;
+    if (!this.tail.follow(ino, size)) return;
+    if (held) this.generation = ++lastGeneration;
+    this.pi = [];
+    this.claude = this.tail.dialect === "claude" ? new ClaudeSessionMapper([]) : null;
   }
 
-  private take(lines: WholeLines): void {
-    if (lines.bytes === 0) return;
-    this.offset += lines.bytes;
+  private push(appended: readonly JsonRecord[] | null): void {
+    if (!appended) return;
     this.generation = ++lastGeneration;
-    for (const entry of parseLines(lines.text)) {
+    for (const entry of appended) {
       if (this.claude) this.claude.push(entry);
       else this.pi.push(entry);
     }
@@ -614,13 +735,53 @@ export class SessionFollower {
   private entries(): readonly JsonRecord[] {
     return this.claude ? this.claude.entries() : this.pi;
   }
+}
 
-  private reset(): void {
-    if (this.offset > 0) this.generation = ++lastGeneration;
-    this.dialect = null;
-    this.offset = 0;
-    this.pi = [];
-    this.claude = null;
+/** One step of a session read a part at a time (`SessionStepper`). */
+export type SessionStep = {
+  /** The session reads from its start again, so what earlier steps gave no longer stands. */
+  restarted: boolean;
+  /** The entries this step gives, in order, each given once but for its `joined` lines (`ClaudeSessionMapper.take`). */
+  entries: readonly JsonRecord[];
+  /** Whether lines this look found are still to be taken. */
+  more: boolean;
+  /** The file as this step found it, null when it could not be read. */
+  file: FollowerRead["file"];
+};
+
+/**
+ * A growing session's entries as `SessionFollower` maps them, a bounded
+ * step at a time and none of them kept, for a reader that needs only who
+ * wrote each and when (`ClaudeSessionMapper.take`). A long session costs
+ * the memory of one step, and one that grew costs only its new lines.
+ */
+export class SessionStepper {
+  private readonly tail: SessionTail;
+  private claude: ClaudeSessionMapper | null = null;
+  private readonly path: string;
+
+  constructor(path: string) {
+    this.path = path;
+    this.tail = new SessionTail(path);
+  }
+
+  /** The next `max` bytes of whole lines, or one line where a line is longer than that. */
+  next(max: number): SessionStep {
+    const look = fileLook(this.path);
+    if (!look) return { restarted: false, entries: [], more: false, file: null };
+    const restarted = this.tail.follow(look.ino, look.size);
+    if (restarted)
+      this.claude = this.tail.dialect === "claude" ? new ClaudeSessionMapper([]) : null;
+    if (this.tail.dialect === null)
+      return { restarted: true, entries: [], more: false, file: null };
+    const lines = this.tail.take(look.size, max);
+    for (const line of lines ?? []) this.claude?.push(line);
+    return {
+      restarted,
+      entries: this.claude ? this.claude.take() : (lines ?? []),
+      more: lines !== null && this.tail.offset < look.size,
+      file: look,
+    };
   }
 }
 
@@ -634,22 +795,27 @@ function wholeLinesOf(bytes: Buffer): WholeLines {
   return end === 0 ? NO_LINES : { text: bytes.toString("utf8", 0, end), bytes: end };
 }
 
+/**
+ * The next whole lines of a session read up to `from`, `AHEAD_SLICE` of it at
+ * a time, for a reader that keeps its own place in the file and rests between
+ * them (`CrewActions`); none when no whole line is left before `size`.
+ */
+export function nextLines(path: string, from: number, size: number): WholeLines {
+  for (let span = AHEAD_SLICE; from < size; span *= 2) {
+    const to = Math.min(size, from + span);
+    const lines = wholeLinesBetween(path, from, to);
+    if (lines.bytes > 0 || to === size) return lines;
+  }
+  return NO_LINES;
+}
+
 /** The whole lines between byte `from` and `to`. */
 function wholeLinesBetween(path: string, from: number, to: number): WholeLines {
-  let fd: number;
   try {
-    fd = openSync(path, "r");
+    return wholeLinesOf(bytesBetween(path, from, to));
   } catch {
+    // More lines than one string can hold.
     return NO_LINES;
-  }
-  try {
-    const buffer = Buffer.alloc(to - from);
-    const read = readSync(fd, buffer, 0, buffer.length, from);
-    return wholeLinesOf(buffer.subarray(0, read));
-  } catch {
-    return NO_LINES;
-  } finally {
-    closeSync(fd);
   }
 }
 
@@ -873,7 +1039,9 @@ function userContent(content: unknown): unknown {
     }
     if (typed.type === "image") {
       const source = typed.source as JsonRecord | undefined;
-      return [{ type: "image", data: source?.data ?? "", mimeType: source?.media_type ?? "" }];
+      return [
+        withPictureOf(source, { type: "image", data: "", mimeType: source?.media_type ?? "" }),
+      ];
     }
     return [];
   });
@@ -960,10 +1128,30 @@ export function timeOf(entry: JsonRecord): number | null {
   return null;
 }
 
-/** A served sidecar opens on one of its own records, never on a conversation line. */
-function isSidecarLine(line: string): boolean {
-  const first = parseLine(line);
-  return first?.kind === "contract" || first?.kind === "served";
+/** How many files' openings are remembered, the one remembered longest let go first. */
+const OPENINGS_MAX = 4096;
+
+/** Whether each file read opened as a sidecar, by its path, at the inode it was read at. */
+const openings = new Map<string, { ino: number; sidecar: boolean }>();
+
+/**
+ * Whether a file is a served sidecar, which opens on one of its own records,
+ * never on a conversation line. A file only grows, so its first line is read
+ * once it is whole and remembered after that: a folder is listed at every
+ * read of its task, and each opening read again is a wait for the disk.
+ */
+function opensAsSidecar(path: string, ino: number): boolean {
+  const known = openings.get(path);
+  if (known?.ino === ino) return known.sidecar;
+  const first = parseLine(firstLineAt(path) ?? "");
+  if (!first) return false;
+  const sidecar = first.kind === "contract" || first.kind === "served";
+  openings.set(path, { ino, sidecar });
+  if (openings.size > OPENINGS_MAX) {
+    const oldest = openings.keys().next().value;
+    if (oldest !== undefined) openings.delete(oldest);
+  }
+  return sidecar;
 }
 
 /** A file's first non-blank line, read only as far as it goes; null when unreadable. */

@@ -27,7 +27,7 @@ import type { ProjectView } from "@shared/tasks";
 import { isWindowChannel, WINDOW_ONLY_CHANNELS } from "@shared/windowAsks";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { Type } from "typebox";
-import { seatTool, seatWords } from "../axi/appToolWords";
+import { inSeatCommands, seatTool } from "../axi/appToolWords";
 import { LOCAL_CLIENT } from "../connection/connection";
 import type { CoreDispatch } from "../dispatcher";
 import { renderSignInRefusal, SignInRequiredError } from "../forge";
@@ -172,6 +172,11 @@ export async function windowOf(
     : undefined;
 }
 
+/** The value app_change was given, checked by the line's own schema. */
+function checkedValue(line: ActionLine, raw: unknown): Record<string, unknown> {
+  return parseWithZodRefusal(line.value, raw, { prefix: "value" }) as Record<string, unknown>;
+}
+
 /** Each request preserves unrelated values on the existing whole-value channels. */
 export async function actionRequest(
   dispatch: CoreDispatch,
@@ -180,10 +185,7 @@ export async function actionRequest(
   evidence?: string,
 ): Promise<unknown[]> {
   const line: ActionLine = ACTIONS[action];
-  const value = parseWithZodRefusal(line.value, raw, { prefix: "value" }) as Record<
-    string,
-    unknown
-  >;
+  const value = checkedValue(line, raw);
   let current: unknown = line.current
     ? await dispatch(line.current as CoreInvokeChannel, [])
     : null;
@@ -352,6 +354,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
       ...actionActors(line),
       allowedNow:
         line.proposes === true ||
+        (line.proposes === "when-asked" && delegate.actor().wake !== "other") ||
         isProjectChange(name) ||
         !actionRefusal(line, { ...delegate.actor(), evidence: "permission preview" }),
       valueSchema: line.value.toJSONSchema(),
@@ -368,7 +371,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
       name: "app_state",
       label: "App actions",
       description:
-        "App actions. Bare: each area's action names; area answers them in full: schemas, current values, who may act (captainAllowed, firstmateAllowed); action answers one's schema, current value and who may act; asked: the captain asked in any form, own-words: their typed words, judgment: your own reason, each at any wake. area reads lists reads, a runbook's crew part among them, which your runbook text leaves out.",
+        "App actions. Bare: each area's action names; area answers them in full: schemas, current values, who may act (captainAllowed, firstmateAllowed); action answers one's schema, current value and who may act; asked: the captain asked in any form, own-words: their typed words, judgment: your own reason, each at any wake. area reads lists reads, among them a runbook's crew part your text leaves out.",
       parameters: Type.Object({
         area: Type.Optional(
           stringEnum([
@@ -406,13 +409,13 @@ export function createAppTools(delegate: AppToolsDelegate) {
             );
           if (!APP_READ_NAMES.includes(params.read as AppReadName))
             return {
-              text: `${seatWords(await runAppRead(delegate.dispatch, params.read, undefined))} ${oneActionPointer()}`,
+              text: `${inSeatCommands(await runAppRead(delegate.dispatch, params.read, undefined))} ${oneActionPointer()}`,
             };
           return {
             text: await runAppRead(delegate.dispatch, params.read, params.args, delegate),
           };
         }
-        if (params.area === "reads") return { text: seatWords(appReadList()) };
+        if (params.area === "reads") return { text: inSeatCommands(appReadList()) };
         const named = params.action as string | undefined;
         if (named !== undefined && !ACTION_NAMES.includes(named as ActionName))
           return { text: `No such app action "${named}". ${actionIndexNext()}` };
@@ -426,7 +429,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
                 : undefined;
             return { text: JSON.stringify(await actionReading(named as ActionName, namedWindow)) };
           } catch (error) {
-            return { text: seatWords(error instanceof Error ? error.message : String(error)) };
+            return { text: inSeatCommands(error instanceof Error ? error.message : String(error)) };
           }
         }
         try {
@@ -444,7 +447,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
                   action,
                   area: line.area,
                   tier: line.tier,
-                  line: seatWords(line.lineOn?.(delegate.platform ?? "darwin") ?? line.line),
+                  line: inSeatCommands(line.lineOn?.(delegate.platform ?? "darwin") ?? line.line),
                   ...reading,
                 };
               },
@@ -452,7 +455,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
           );
           return { text: JSON.stringify(lines) };
         } catch (error) {
-          return { text: seatWords(error instanceof Error ? error.message : String(error)) };
+          return { text: inSeatCommands(error instanceof Error ? error.message : String(error)) };
         }
       },
     }),
@@ -477,13 +480,15 @@ export function createAppTools(delegate: AppToolsDelegate) {
         try {
           const action = params.action as ActionName;
           if (!ACTION_NAMES.includes(action)) return { text: "No such app action." };
-          // A proposal changes nothing, so any wake may make one: only the
-          // captain's click on the host's card runs the change.
-          if (ACTIONS[action].proposes)
+          // A proposal changes nothing: only the captain's click on the host's
+          // card runs the change. One that asks consent to a setting still
+          // waits for the captain's ask (`when-asked`).
+          const { proposes } = ACTIONS[action];
+          if (proposes === true || (proposes && delegate.actor().wake !== "other"))
             return {
               text: delegate.propose
                 ? await delegate.propose(action, params.value)
-                : seatWords(ACTIONS[action].line),
+                : inSeatCommands(ACTIONS[action].line),
             };
           const named = (params.value as { surface?: unknown } | undefined)?.surface;
           const window = await windowOf(
@@ -519,8 +524,8 @@ export function createAppTools(delegate: AppToolsDelegate) {
               if (!delegate.handover)
                 return {
                   text: isMultiMachineLine(line)
-                    ? seatWords(line.line)
-                    : `${seatWords(line.line)} Use ${seatTool("emit_card")} with an open ${line.handover} button.`,
+                    ? inSeatCommands(line.line)
+                    : `${inSeatCommands(line.line)} Use ${seatTool("emit_card")} with an open ${line.handover} button.`,
                 };
               const offer = await handoverOffer(
                 delegate.dispatch,
@@ -530,10 +535,10 @@ export function createAppTools(delegate: AppToolsDelegate) {
               );
               return { text: delegate.handover(line.handover, offer) };
             }
-            return { text: seatWords(`${refusal} ${line.line}`) };
+            return { text: inSeatCommands(`${refusal} ${line.line}`) };
           }
-          const line = ACTIONS[action];
-          if (!line.change || !line.current) return { text: seatWords(line.line) };
+          const line: ActionLine = ACTIONS[action];
+          if (!line.change || !line.current) return { text: inSeatCommands(line.line) };
           // A window's request is built from one reading of its value, which
           // the change carries so the window changes only what it changes.
           const read = window ? await asked(line.current as CoreInvokeChannel, []) : undefined;
@@ -557,11 +562,7 @@ export function createAppTools(delegate: AppToolsDelegate) {
                   read,
                   ...(line.sets
                     ? {
-                        sets: line.sets(
-                          parseWithZodRefusal(line.value, params.value, {
-                            prefix: "value",
-                          }) as Record<string, unknown>,
-                        ),
+                        sets: line.sets(checkedValue(line, params.value)),
                       }
                     : {}),
                 },
@@ -583,13 +584,17 @@ export function createAppTools(delegate: AppToolsDelegate) {
               ...(line.answers ? { answer: line.answers(answer) } : {}),
               ...(action === "integration-settings" && (result as IntegrationsView).refreshPending
                 ? {}
-                : { current: actionValue(action, result) }),
+                : {
+                    current: line.changedValue
+                      ? line.changedValue(result, checkedValue(line, params.value))
+                      : actionValue(action, result),
+                  }),
             }),
           };
         } catch (error) {
           if (error instanceof SignInRequiredError)
             return { text: renderSignInRefusal(error.refusal) };
-          return { text: seatWords(error instanceof Error ? error.message : String(error)) };
+          return { text: inSeatCommands(error instanceof Error ? error.message : String(error)) };
         }
       },
     }),

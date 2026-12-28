@@ -637,10 +637,12 @@ export class TaskCapture {
    * The captain's pictures, in message order, each copy once: each message's,
    * and those a choice on the task's card carried (`choice-attachments.md`).
    */
-  pictures(id: string): AttachmentRef[] {
+  pictures(
+    id: string,
+    events: readonly TaskEvent[] = this.writer.events.listFor(id),
+  ): AttachmentRef[] {
     const seen = new Set<string>();
-    return this.writer.events
-      .listFor(id)
+    return events
       .flatMap((event) => {
         if (event.kind === "card_resolved") {
           const carried = choiceCarriedRecordSchema.safeParse(event.data?.carried);
@@ -657,6 +659,19 @@ export class TaskCapture {
         seen.add(ref.id);
         return true;
       });
+  }
+
+  /** A page of the followed messages not taken back, newest first, with their ids and times (`AskStore.listFollowedPage`). */
+  followedAsksPage(
+    after: Pick<AskRecord, "id" | "at"> | null,
+    limit: number,
+  ): Pick<AskRecord, "id" | "at">[] {
+    return this.writer.asks.listFollowedPage(after, limit);
+  }
+
+  /** One message's words (`AskStore.textOf`). */
+  askTextOf(id: string): string | undefined {
+    return this.writer.asks.textOf(id);
   }
 
   listAsks(): AskRecord[] {
@@ -693,8 +708,8 @@ export class TaskCapture {
     return readSentPicture(this.writer.db, owner, number);
   }
 
-  /** The Firstmate's reply line beside a message, kept for the next launch. */
-  setAskReply(askId: string, reply: LastTurnReply): void {
+  /** The Firstmate's reply line beside a message, kept for the next launch; null takes it away. */
+  setAskReply(askId: string, reply: LastTurnReply | null): void {
     this.writer.write(() => this.writer.asks.setReply(askId, reply))();
   }
 

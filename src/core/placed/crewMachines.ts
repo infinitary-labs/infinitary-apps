@@ -4,7 +4,7 @@ import type { LeftoversReport } from "@shared/leftoverPrograms";
 import type { BrowserRuleValues } from "@shared/managedPolicy";
 import type { ComputerSignIns, signInPlace } from "@shared/signIns";
 import type { placedTaskFolders, WorkingCopyBase, WorkOrderResponse } from "@shared/work";
-import type { CheckedOut, Unpushed } from "@shared/workCopies";
+import type { CheckedOut, OwnEarlierAt, Unpushed } from "@shared/workCopies";
 import { type ContractChangeName, contractChange } from "../connection/contractChanges";
 import type { JobExit } from "../jobs/jobManager";
 import type { SaveThere } from "../orchestrator/crewUpdates";
@@ -12,6 +12,7 @@ import type { ServedPool } from "../routing/computerPool";
 import type { PersonalVersion } from "../session/personalSet";
 import type { ModelSession, SessionFactories } from "../session/session";
 import type { LandingCheck } from "../workspace/landingRehearsal";
+import type { ApprovedVersion } from "../workspace/stackedBase";
 import type { DependencyInstall } from "../workspace/workspaceService";
 import type { PlacedCopy } from "./placedCopies";
 import type { MoveCheckInput } from "./placedRehearsal";
@@ -132,15 +133,17 @@ export type PlacedHost = {
    */
   toolsNow?(taskId: string): readonly string[] | undefined;
   /**
-   * How the task's conversation names the app's tools, which the home's
-   * answers to its tool calls there speak in (docs/axi-commands.md, "The switch").
-   */
-  appToolWordsOf?(taskId: string): import("../axi/appToolWords").AppToolWordsMode;
-  /**
    * What a bare task command shows of its task (`task-command-facts.md`),
    * read from the record as for a crewmate of this Mac (`CrewToolHooks.appCommandHome`).
    */
   taskCommandFacts?(taskId: string, command: string): Record<string, unknown>;
+  /** The review verdict the task's crewmate knew at its newest report (`TaskRuntime.explicitHeard`). */
+  reportHeard?(taskId: string): number | undefined;
+  /**
+   * A report kept before this Mac restarted was taken again: it keeps the verdict its crewmate
+   * knew when it made it, never the one it knows at the replay (docs/report-sort.md).
+   */
+  reportReplayed?(taskId: string, heard: number | undefined): void;
   /**
    * The model a conversation that opens on `machine` again - after that
    * computer restarted, or a turn ended that an open found running there -
@@ -315,7 +318,10 @@ export type CrewMachines = {
    * false while it is not connected (`ComputerBehindError`).
    */
   listsChange?(machine: string, change: ContractChangeName): boolean;
-  /** Individually correlated responses, saved immediately at home. */
+  /**
+   * Individually correlated responses, saved immediately at home; true while the computer is
+   * out of reach, whose turns wait for any update it needs once it is back.
+   */
   takesResponses?(machine: string): boolean;
   /**
    * Whether the computer's crewmates read a shared-card write's typed result
@@ -390,7 +396,18 @@ export type CrewMachines = {
     freshReading?: boolean,
     /** The version a reviewer conversation last read: the answer names the commits and paths since. */
     since?: string,
+    /** Approved versions the change may be built on, for the line count alone (`findsReplays`). */
+    countFrom?: readonly ApprovedVersion[],
+    /** Batch versions' own earlier versions of the change, for the line count alone. */
+    ownEarlier?: readonly OwnEarlierAt[],
   ): Promise<WorkOrderResponse<"inf:working-copy:revision">>;
+  /**
+   * Whether the computer finds approved versions a rebase replayed under a
+   * change (`replayed-line-count.md`), so `revision`'s `countFrom` may name
+   * versions beyond a last answer's `commitsUnder`; false while the home
+   * cannot tell.
+   */
+  findsReplays?(machine: string): boolean;
   /**
    * Whether the computer takes a task with no project (`speaksSeed`); absent
    * where the home cannot tell.
@@ -674,7 +691,11 @@ export type PlacedBrowserSink = {
     fact: InvokeRequest<"inf:work:browser">[0]["fact"],
     unstarted?: true,
   ) => void;
-  heardFrame: (task: string, frame: InvokeRequest<"inf:work:browser-frame">[0]["frame"]) => void;
+  heardFrame: (
+    task: string,
+    frame: InvokeRequest<"inf:work:browser-frame">[0]["frame"],
+    paced?: true,
+  ) => void;
   heardEvent: (
     deviceId: string,
     task: string,

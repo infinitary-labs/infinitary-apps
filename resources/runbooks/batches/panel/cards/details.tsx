@@ -23,6 +23,7 @@ import {
   nextTone,
   practiceSummary,
   showsAny,
+  startFailedLine,
   stateFull,
   taskName,
   toneOf,
@@ -55,7 +56,7 @@ export default function BatchesDetails({ reads, point, view, card }: PanelProps)
     kept.marked?.startsWith("done:") ? kept.marked : null,
   );
   const rootRef = useRef<HTMLDivElement>(null);
-  useMinute();
+  const now = useMinute();
   const answered = useRef(kept.answered);
   const [marked, setMarked] = useState<string | null>(kept.marked);
   const [reveal, setReveal] = useState<{ mark: string; stop: string | null } | null>(null);
@@ -306,6 +307,14 @@ export default function BatchesDetails({ reads, point, view, card }: PanelProps)
             </div>
             );
           })()}
+          {(repo.starting !== undefined || repo.startFailed) && (
+            <div className="fm-batches-details-group" data-batches-details-start="">
+              {repo.starting !== undefined && (
+                <p>{m.batchesPanelStartingLine({ time: clock(repo.starting) })}</p>
+              )}
+              {repo.startFailed && <p>{startFailedLine(repo.startFailed)}</p>}
+            </div>
+          )}
           {repo.paused != null && (
             <div className="fm-batches-details-group" data-batches-details-paused="">
               <h3>
@@ -321,7 +330,7 @@ export default function BatchesDetails({ reads, point, view, card }: PanelProps)
                 {m.batchesPanelWaiting({ count: repo.line.length })}
               </h3>
               <p className="fm-batches-details-said" data-batches-details-line-practice="">
-                {practiceSummary(repo, false).join(" · ")}
+                {practiceSummary(repo, false, now).join(" · ")}
               </p>
               {repo.practiceOnTrial && repo.open?.number != null && (
                 <p className="fm-batches-details-said" data-batches-details-trial-practice="">
@@ -359,11 +368,17 @@ export default function BatchesDetails({ reads, point, view, card }: PanelProps)
                           {taskButton(`line:${change.taskId}`, change)}
                         </td>
                         <td className="fm-batches-details-title">{change.title}</td>
-                        <td className="fm-batches-details-state">
+                        <td
+                          className={
+                            cells.kind === "refused"
+                              ? "fm-batches-details-state fm-batches-details-sentence"
+                              : "fm-batches-details-state"
+                          }
+                        >
                           <StateMark tone={cells.tone} words={cells.state} />
-                          {keepKeys(cells.state, change)}
+                          {keepWhole(cells.state, change)}
                         </td>
-                        <td className="fm-batches-details-joins">{keepKeys(cells.joins, change)}</td>
+                        <td className="fm-batches-details-joins">{keepWhole(cells.joins, change)}</td>
                       </tr>
                     );
                   })}
@@ -477,23 +492,41 @@ function StateMark({ tone, words }: { tone: StatusDotTone; words: string }) {
   );
 }
 
+/** A clock time's digits, in any numbering system: `9:25`, `21.25`, `٩:٢٥`. */
+const CLOCK_DIGITS = /\p{Nd}+(?:[:.]\p{Nd}+)+/gu;
+
 /**
- * `words` with the change key it names kept on one line: a column that wraps on a narrow card
- * would otherwise break a key after its hyphen, which then no longer reads as one key.
+ * `words` with the change key it names and each clock time's digits kept on one line: a column
+ * that wraps on a narrow card would otherwise break a key after its hyphen, which then no longer
+ * reads as one key, and the iPhone's WebKit breaks a time after its colon under the narrow card's
+ * `word-break: keep-all` (9: / 25 م), where Chromium keeps it whole.
  */
-function keepKeys(words: string, change: PanelBatchRepo["line"][number]): ReactNode {
-  const key = [change.practiceAheadKey, change.practiceWaitsKey, change.afterKey].find(
-    (each): each is string => typeof each === "string" && each !== "" && words.includes(each),
-  );
-  if (!key) return words;
-  const at = words.indexOf(key);
-  return (
-    <>
-      {words.slice(0, at)}
-      <span className="fm-batches-details-key-words">{key}</span>
-      {words.slice(at + key.length)}
-    </>
-  );
+function keepWhole(words: string, change: PanelBatchRepo["line"][number]): ReactNode {
+  const key = [
+    change.practiceAheadKey,
+    change.practiceWaitsKey,
+    change.practiceClashesKey,
+    change.afterKey,
+  ].find((each): each is string => typeof each === "string" && each !== "" && words.includes(each));
+  const pieces = [
+    ...(key ? [{ at: words.indexOf(key), text: key }] : []),
+    ...[...words.matchAll(CLOCK_DIGITS)].map((match) => ({ at: match.index, text: match[0] })),
+  ].sort((a, b) => a.at - b.at);
+  if (pieces.length === 0) return words;
+  const parts: ReactNode[] = [];
+  let from = 0;
+  for (const piece of pieces) {
+    if (piece.at < from) continue;
+    parts.push(words.slice(from, piece.at));
+    parts.push(
+      <span key={piece.at} className="fm-batches-details-whole">
+        {piece.text}
+      </span>,
+    );
+    from = piece.at + piece.text.length;
+  }
+  parts.push(words.slice(from));
+  return <>{parts}</>;
 }
 
 /** What `card.keep` holds: the revision the card answered and the batch it marked. */

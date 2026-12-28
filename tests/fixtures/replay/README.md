@@ -72,6 +72,21 @@ The third reads high on Sensitivity with no direction naming a reading, and the 
 `tests/replay-captain-session.test.ts` checks both care edits with their directions, the one review, and that the third wake stays unacted.
 Its cards carry no plain-language labels, so it adds nothing to the copy rows.
 
+## The spent allowance recording: `spent-allowance`
+
+`spent-allowance/` is an independently authored recording about a fictional orchard app, written by hand for outside request #657 (INF-17088).
+Its `tables.json` carries an `allowances` table: the account each crewmate runs on, the level its one model serves, the share left, and for some the moment it runs out and when it resets (`scripts/replay/allowances.ts`).
+The real router, level board and cut-off contract read those rows, so each spent allowance pauses its crewmates and wakes the first mate as it does live.
+Four crewmates start, and four allowances run out in turn:
+
+- Grok, for 7 days, with room at its level elsewhere: the recorded answer carries the work on with `update_task` `unstick` `move`.
+- Kimi Code, for 20 minutes: the recorded answer lets it wait.
+- GitHub Copilot, for 7 days, under a standing direction to wait for it: the recorded answer lets it wait.
+- ChatGPT, for 7 days, once every other model that takes Hard work has run out: the wake names no model, and the recorded answer lets both its tasks wait.
+
+`tests/replay-captain-session.test.ts` checks the reset and the model each wake names, and that the one recorded move is accepted and the only one.
+The recorded answers are written by hand, so they show the host carries each choice out, never that a model makes it (`docs/account-evaluation.md`, "Spent allowance evaluation").
+
 ## The closed-choice recording: `closed-choice`
 
 `closed-choice/` is an independently authored recording about a fictional orchard app, written by hand for INF-17284.
@@ -117,6 +132,14 @@ pnpm replay:captain --user-data /path/to/exported/userData \
 ```
 
 copies the evening's window (the trim rule in `docs/replay-harness.md`) through the scrub pass (Observe's redaction on every string, image payloads dropped). Keep exports from private user data out of the repository; to add a fixture, use independently authored or hermetic inputs and review the result by hand - then run `pnpm replay:gate --write-baseline` and explain every new or moved baseline number in the PR.
+
+## The recording with a fold: `after-fold`
+
+`after-fold/` is an independently authored recording about a fictional tide-chart project, written by hand for INF-16820.
+The captain asks for a chart, whose crewmate puts up a color question; then the first mate's older turns are folded into a summary (a `compaction` entry), and the captain asks for a change to the chart, a new name for its task, and a second task.
+After the fold the recorded first mate reads the chart's task whole by its id and steers its crewmate, and never reads the open work list.
+`tests/replay-captain-session.test.ts` checks that the context after the fold says the waiting chart and its card as one line each, that the chart's row comes whole once it changes, and that the steer and the start land.
+Its cards carry no plain-language labels, so it adds nothing to the copy rows.
 
 ## The asked-form recording: `asked-form`
 

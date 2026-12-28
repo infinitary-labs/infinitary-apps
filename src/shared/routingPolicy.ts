@@ -22,6 +22,7 @@ import {
   moveCancelSchema,
   placementRequirementsSchema,
   placementWaitSchema,
+  waitMoveSchema,
 } from "./placement";
 import { repoDeliverySchema } from "./repos";
 import { rigorSchema } from "./rigor";
@@ -281,8 +282,10 @@ export const workShapeSchema = z.object({
   computer_move: computerMoveSchema.optional(),
   /** The captain's keep of the task in its computer's heavy-run line, written only by the host (`lineKeepSchema`). */
   line_kept: lineKeepSchema.optional(),
-  /** The end of a direction's hours watched for a started Automatic task, written only by the host (`hoursWatchSchema`). */
+  /** What the app keeps of a started Automatic task for its computer's own work hours, written only by the host (`hoursWatchSchema`). */
   hours_watch: hoursWatchSchema.optional(),
+  /** What the app's own moves of its waiting heavy runs read, written only by the host (`waitMoveSchema`). */
+  wait_move: waitMoveSchema.optional(),
   /** A switch to another model waiting for its crewmate's turn to end, written only by the host (`modelSwitchSchema`). */
   model_switch: modelSwitchSchema.optional(),
   /** A change of effort waiting for its crewmate's turn to end, written only by the host (`effortSwitchSchema`). */
@@ -631,6 +634,7 @@ export const HOST_KEPT_SHAPE_FIELDS = [
   "computer_move",
   "line_kept",
   "hours_watch",
+  "wait_move",
   "line_places",
   "model_switch",
   "effort_switch",

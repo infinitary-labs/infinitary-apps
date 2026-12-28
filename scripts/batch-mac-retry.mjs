@@ -75,8 +75,9 @@ export async function planMacRetry({ github, context, core, attempt }) {
 
 /**
  * An alpha cut's plan, a rehearsal's too, once its desktop checks ended:
- * the cut confirms no failed test (docs/alpha.md, "Failed alpha checks"), so
- * it retries only when no job of the cut failed and every desktop check that
+ * a failed test's lane confirms it in its own job, and one that fails again
+ * stops the cut (docs/alpha.md, "Failed alpha checks"), so it retries only
+ * when no job of the cut failed and every desktop check that
  * neither passed nor skipped is a hosted Mac lane GitHub never placed. A
  * passing retry then stands for the whole of the desktop checks.
  */

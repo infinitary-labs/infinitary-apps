@@ -1,11 +1,13 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import type { ChangeRecord } from "@shared/change";
+import { contributorDisclosureLine } from "@shared/contributorDisclosure";
 import { sameRequestLink } from "@shared/forge";
+import type { HeldAccount } from "@shared/forgeAccounts";
 import { type ChangeRequestKind, changeRequestKind } from "@shared/forgeKinds";
 import { notSignedInText } from "@shared/forges";
 import { acceptedValidation } from "@shared/liveValidation";
-import { MERGE_REVIEW_CAP, type MergeReview } from "@shared/mergeReview";
+import { MERGE_REVIEW_CAP, type MergeReview, type PullAuthor } from "@shared/mergeReview";
 import type { PullReview } from "@shared/pullReview";
 import { deliveryForRecord, opensPullRequest, type RepoView } from "@shared/repos";
 import type { CheckedOut, Unpushed } from "@shared/workCopies";
@@ -26,6 +28,7 @@ import {
   ForgeError,
   type ForgePull,
   type ForgeRepo,
+  forkStoryForge,
   isForkReview,
 } from "../forge";
 import type { StepRunner } from "../freeze/passSteps";
@@ -36,9 +39,10 @@ import { checkoutOf, git, REMOTE_TIMEOUT_MS } from "../workspace/git";
 import type { RepoRegistry } from "../workspace/repoRegistry";
 import type { WorkspaceService } from "../workspace/workspaceService";
 import type { ChangePresentations } from "./changePresentations";
-import type { LineageFacts, LineageQuestion } from "./mergeAuthorization";
+import { carriedReview, type LineageFacts, type LineageQuestion } from "./mergeAuthorization";
 import { publicationRepo, requestAtRepo, savedRequestAtRepo } from "./publicationRepo";
 import { reviewCoversHead, sameFilesOf } from "./reviewCarry";
+import type { TheirStories } from "./theirStory";
 import type { TypedWake } from "./wakes";
 import { mergesInOwnBatch } from "./workShape";
 
@@ -91,7 +95,8 @@ export type ChangeDeliveryOptions = {
    * branch up to date first when it may be stale (`taskChangeReader`);
    * absent in tests, which read as last fetched.
    */
-  workspace?: Pick<WorkspaceService, "reviewChangeReading">;
+  workspace?: Pick<WorkspaceService, "reviewChangeReading"> &
+    Partial<Pick<WorkspaceService, "taskReviewBase">>;
   presentations?: ChangePresentations;
   /**
    * The line and open batch of projects whose approved changes combine in
@@ -112,6 +117,10 @@ export type ChangeDeliveryOptions = {
    * that use it; absent, it reads as off.
    */
   mergeQuestionOn?: () => boolean;
+  /** The app's sign-ins on a host, which decide whether a pull request is someone else's (`pullIsTheirs`). */
+  forgeAccounts?: (host: string) => readonly HeldAccount[];
+  /** Keeps the story someone else's description holds; absent, none is read. */
+  theirStories?: Pick<TheirStories, "keep">;
   /** The forge for a task's repository (`createForgeResolver` in `src/core/forge/`). */
   forgeFor: (repo: ForgeRepo | undefined, fallbackDir?: string) => Forge;
   now?: () => number;
@@ -189,6 +198,8 @@ export type CheckedChange = {
   project?: string;
   /** The review the pull request read with these checks carried, when it carried one. */
   review?: PullReview;
+  /** The pull request read with these checks was open and conflicting at their version (#544). */
+  conflict?: true;
 };
 
 /** The managed project a located change is in, as `CheckedChange.project` names it. */
@@ -234,6 +245,31 @@ export class ChangeContext {
 
   get batches(): Batches | undefined {
     return this.options.batches?.();
+  }
+
+  /** A reviewed pull request at the version its kept approval covers now (`carriedReview`). */
+  carriedReview(taskId: string, review: MergeReview): MergeReview {
+    return carriedReview(this.options.tasks.get(taskId)?.delivery, review);
+  }
+
+  /**
+   * The forge a contributor review's story is read, published and merged
+   * through (`forkStoryForge`), held to the version `carriedReview` names. A
+   * story it republishes keeps the project's disclosure line (docs/forge.md,
+   * "Disclosing AI assistance").
+   */
+  contributorForge(
+    taskId: string,
+    forge: Forge,
+    review: MergeReview,
+    repo: RepoView | undefined,
+  ): Forge {
+    return forkStoryForge(
+      forge,
+      this.carriedReview(taskId, review),
+      taskId,
+      contributorDisclosureLine(repo),
+    );
   }
 
   /**
@@ -640,6 +676,25 @@ export class ChangeContext {
   }
 
   /**
+   * Where `commit` leaves the branch `into`, read from that branch's tip where
+   * the project lives now: `commit` itself when the branch holds it, undefined
+   * when they share no history. Throws when that cannot be read.
+   */
+  async forkPoint(
+    dir: string,
+    task: TaskRecord | undefined,
+    forge: Forge,
+    into: string,
+    commit: string,
+  ): Promise<string | undefined> {
+    return this.defaultRangeBase(dir, task, forge, commit, into).catch((caught: unknown) => {
+      // `git merge-base` ends with 1 for a commit that shares no history with the branch.
+      if ((caught as { code?: unknown }).code === 1) return undefined;
+      throw caught;
+    });
+  }
+
+  /**
    * Where a change's commit range starts: its merge base with the branch it
    * goes onto - the branch it names (`onto`), else the task's own, else the
    * project's working branch, else the host default. Read the name and tip
@@ -763,9 +818,15 @@ export function reviewOf(
     title?: string;
     headRepo?: string;
     headRepoId?: number;
+    author?: PullAuthor;
   },
   at: number,
-  more: Partial<Pick<MergeReview, "repoId" | "absentChecks" | "skips" | "batch" | "opened">> = {},
+  more: Partial<
+    Pick<
+      MergeReview,
+      "repoId" | "absentChecks" | "skips" | "batch" | "opened" | "authorRecord" | "authorStory"
+    >
+  > = {},
 ): MergeReview {
   const { repoId, ...added } = more;
   return {
@@ -781,6 +842,7 @@ export function reviewOf(
     ...(pull.headRepoId !== undefined ? { headRepoId: pull.headRepoId } : {}),
     base: pull.base,
     branch: pull.branch,
+    ...(pull.author ? { author: pull.author } : {}),
     method: "squash",
     title: pull.title ?? "",
     ...added,

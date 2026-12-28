@@ -63,6 +63,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `routing.md`: how a crewmate's model is chosen.
 - `kind-classifier.md`: the kind classifier behind model levels.
 - `decision-models.md`: the models that make the first mate's decisions.
+- `merge-model-study.md`: the offline merge model comparison, training recipe and results page.
 - `live-voice.md`: a call with the first mate: the live voice models, the bridge to the first mate's turn, the card in front and the call's audio.
 - `task-tags-eval.md`: the tagging question and the eval that scores it.
 - `sequences.md`: how the first mate works an ask through opinionated steps without a workflow engine.
@@ -81,9 +82,19 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `task-browser.md`: a task's own browser, which its crewmate drives.
 - `files.md`: files on another computer, the files command and how a copy travels.
 - `leftover-programs.md`: programs a task leaves running, registered stops and ending them at a task's close.
+- `worker-environments.md`:
+  the draft standard for the places workers run,
+  the app's driver host,
+  the container driver and its check kit,
+  and a project's Runs in:
+  a task's container,
+  its clone and what crosses.
 - `fseventsd.md`: Mac file change service readings, consent to restart, the opt-in automatic restart and session recovery.
 - `heavy-runs.md`: declared heavy runs and the load line on the computer that runs them.
-- `macos-privacy.md`: macOS's question about other apps' data and the privacy watch.
+- `macos-privacy.md`:
+  the questions macOS asks about a crewmate's program on any Mac that runs work,
+  the watch that shows them and ends a command nobody is there to answer for,
+  and stopping a crewmate's program that opens the microphone or camera.
 
 ## Tasks and cards
 
@@ -113,7 +124,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `fonts.md`: the font choice and how it reaches every view and frame.
 - `themes.md`: color themes, how six colors become every token with readability floors, and how a theme reaches the window and its frames.
 - `ambient-music.md`: the ambient music, its composer and player.
-- `private-details.md`: the emails, network addresses and keys the window hides on screen, the one list of private details, and the switch.
+- `private-details.md`: the emails, network addresses, keys and secrets the window hides on screen, the one list of private details, and the switch.
 - `ui-plugins.md`: the UI plugin system and the app's own panels.
 - `personal-panels.md`: writing panels: the library, skills, lint, build loop and switch.
 - `subscriptions-tab.md`: the Subscriptions tab and the honesty rules its rows keep.
@@ -135,12 +146,14 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `codex-client.md`: using a saved Codex reset through the Codex CLI the person installed.
 - `web-search.md`: the Web search list, which source a crewmate's search uses, and what each source receives.
 - `image-generation.md`: the Image generation list, which crewmate is served `generate_image`, and what one picture sends to OpenAI through a Codex plan or to xAI through a Grok subscription.
+- `video-generation.md`: the Video generation list, which crewmate is served `generate_video`, when a request may leave, and what one video sends to xAI through a Grok subscription.
 - `account-evaluation.md`: signed-in account evaluations, a developer tool.
 
 ## Devices and other computers
 
 - `devices.md`: pairing, device keys and the threat review.
 - `connection.md`: the connection paired devices use.
+- `browser-door.md`: the browser door, pairing a browser, the window drawn in it, and its card notifications.
 - `view.md`: the app as a view of another Mac.
 - `helper.md`: running work for another computer with no window, and the one writer of each store under `userData/work/`.
 - `harness-policies.md`: Infinitary as the harness, each control it provides beside Claude Code's and Codex's, what Claude Code and Antigravity still enforce, and the Claude permission mode chosen from a Claude Code policy.
@@ -158,7 +171,15 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 - `fleet.md`: how projects are set up, configured and removed, and how delivery and autonomy are enforced.
 - `forge.md`: where a project lives, pull requests, saved change stories, batches and verification requests.
 - `public-ci.md`: public CI admission and release credential boundaries.
-- `outside-intake.md`: the daily intake rounds that answer outside issues and pull requests, the method each round's list, reader, proposer and picks task follow, how a large wave is paced, and how an accepted pull request's review starts.
+- `outside-intake.md`:
+  the daily intake rounds that answer outside issues and pull requests,
+  the method each round's list,
+  reader,
+  proposer and picks task follow,
+  what GitHub's own side answers and hands over,
+  how a large wave is paced,
+  and how an accepted pull request's review starts.
+- `discord-feedback.md`: how posts in the three Discord feedback forums are acknowledged, asked about, filed as issues and answered, the check before each write, and the trial.
 
 ## Tests, checks and releases
 
@@ -180,6 +201,7 @@ New migrations grow the same way (`src/core/storage/migration-steps/README.md`).
 ## Sharing and data
 
 - `sharing.md`: Diagnostics and contribution, and what leaves the computer.
+- `listing-share.md`: sharing a panel or runbook of one's own for others to add, from Share to the live listing.
 - `feedback.md`: `/feedback`, the issue a person reviews and publishes on Infinitary's own project.
 - `dev-observe.md`: Observe, development observability in development and alpha builds.
 - `provenance-capture.md`: prospective provenance capture on the task record.

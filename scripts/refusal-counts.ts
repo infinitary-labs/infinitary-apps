@@ -24,6 +24,10 @@
  * (`docs/axi-commands.md`, "A shell's limit"). Each counts on the call that
  * made it.
  *
+ * The Claude client also records its own requests in a session, on lines whose `type` names
+ * them (`api-request-blob` and its kin). They repeat calls and answers the conversation's own
+ * lines already hold, so they are skipped and each call counts once.
+ *
  * Read-only: writes nothing to user data. Plain Node 24 type stripping.
  *
  *   node scripts/refusal-counts.ts --since 2026-12-01
@@ -41,6 +45,17 @@ const APP_TOOL_PREFIX = "mcp__infinitary__";
 /** Tools whose input is a line that may run the app's commands: a shell, and the app's command tool. */
 const COMMAND_CARRIERS = new Set(["Bash", "bash", "app_command"]);
 const RETRY_LOOKAHEAD = 40;
+/**
+ * What the Claude client records of its own requests and queue, as `claudeCutCopy.ts` leaves out
+ * of a cut copy: never the conversation, though they repeat its calls and answers.
+ */
+const CLIENT_OWN_RECORDS = new Set([
+  "api-request",
+  "api-request-blob",
+  "api-request-shape",
+  "queue-operation",
+  "last-prompt",
+]);
 const DEFAULT_DAYS = 7;
 const DEFAULT_TOP = 10;
 
@@ -168,7 +183,7 @@ type ParsedCall = {
 /** The calls one tool call made, and the app commands it ran when it carried a line of them. */
 type AnsweredBy = {
   calls: ParsedCall[];
-  line?: { commands: AppCommandOnLine[]; lastDecidesExit: boolean };
+  line?: { commands: AppCommandOnLine[]; lastDecidesExit: boolean; others: string[] };
   /**
    * What a Pi shell's background job printed before its receipt: its exit wake's tail goes on
    * from here, or holds it again.
@@ -355,15 +370,20 @@ export function commandWordsOf(line: string): { commands: string[][]; sequential
  * The app's bridged commands a shell line or a command tool's line runs, in order, each with the
  * tool its verb calls. The browser's, the integrations' and the other task commands call no app
  * tool, so they are left out. `lastDecidesExit` says the line's exit status is its last app
- * command's: every command runs, and that call is the line's last command.
+ * command's: every command runs, and that call is the line's last command. `others` names the
+ * line's other `-axi` programs run with a verb, such as `infinitary-browser-axi screenshot`, which
+ * print their refusals in the same `error`/`code` shape (`docs/axi-commands.md`, "The runtime");
+ * a bare or help read of one is left out, like the app's own, which take no refusal.
  */
 export function appCommandsOfLine(line: string): {
   commands: AppCommandOnLine[];
   lastDecidesExit: boolean;
+  others: string[];
 } {
   const found: AppCommandOnLine[] = [];
   const read = commandWordsOf(line);
   let lastIsCall = false;
+  const others = new Set<string>();
   for (const words of read.commands) {
     lastIsCall = false;
     const start = words.findIndex((item) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(item));
@@ -371,13 +391,17 @@ export function appCommandsOfLine(line: string): {
     const rest = words.slice(start);
     const first = rest[0] ?? "";
     const base = first.slice(Math.max(first.lastIndexOf("/"), first.lastIndexOf("\\")) + 1);
-    const spec = appToolCommandSpec(base.toLowerCase().endsWith(".cmd") ? base.slice(0, -4) : base);
-    if (!spec) continue;
+    const name = base.toLowerCase().endsWith(".cmd") ? base.slice(0, -4) : base;
+    const spec = appToolCommandSpec(name);
     const verbWord = rest[1];
     const flags = rest.slice(1, rest.includes("--") ? rest.indexOf("--") : undefined);
-    const verb = spec.verbs.find((entry) => entry.verb === verbWord);
     const help = verbWord === "-v" || flags.includes("--help") || flags.includes("-h");
     const helpRead = verbWord === undefined || help;
+    if (!spec) {
+      if (name.endsWith("-axi") && !helpRead) others.add(name);
+      continue;
+    }
+    const verb = spec.verbs.find((entry) => entry.verb === verbWord);
     found.push({
       command: spec.command,
       ...(verb ? { verb: verb.verb } : {}),
@@ -388,7 +412,7 @@ export function appCommandsOfLine(line: string): {
     });
     lastIsCall = !helpRead;
   }
-  return { commands: found, lastDecidesExit: read.sequential && lastIsCall };
+  return { commands: found, lastDecidesExit: read.sequential && lastIsCall, others: [...others] };
 }
 
 /** A TOON value as text: a quoted one takes JSON's escapes, which TOON's quoting shares. */
@@ -556,7 +580,10 @@ type KeptAnswers = {
  * tool's head, or to the line's one call; on a line whose last call decides its exit status, the
  * last refusal to that call when the status is its code's and nothing failed after it; and the
  * rest one each when calls and refusals match in number. Any other refusal stays unplaced on the
- * line's first call, since a shell's output does not say which command printed what.
+ * line's first call, since a shell's output does not say which command printed what. On a line
+ * that also runs another program printing refusals in the same shape, a refusal under that
+ * program's head, or one the exit status shows no app command printed, is left out; any other
+ * is counted under the line's app tools and that program together, never as one call's.
  *
  * A verb that printed `running:` is the one its program keeps an answer for, unless a later line
  * of that program was already answered, which took the answer. A command that printed an earlier
@@ -661,45 +688,63 @@ function placeCommandRefusals(
 
   const callable = calls.filter((call) => !call.read);
   const unplaced: CommandRefusal[] = [];
+  /** Refusals an app call or another program on the line may have printed, under both names. */
+  const doubtful: { tool: string; response: string }[] = [];
   if (refusals.some((refusal) => refusal.under !== undefined)) {
     const open = [...callable];
     for (const refusal of refusals) {
       const at = open.findIndex((call) => call.on?.shown === refusal.under);
       const owner = at >= 0 ? open.splice(at, 1)[0] : undefined;
       if (owner) own(owner, refusal);
-      else unplaced.push(refusal);
+      else if (!isOthersHead(refusal.under)) unplaced.push(refusal);
     }
   } else if (refusals.length > 0) {
     const open = [...callable];
     const left = [...refusals];
     const lastRefusal = left.at(-1);
     const lastCall = open.at(-1);
-    if (open.length === 1 && lastCall && left[0]) {
-      own(lastCall, left[0]);
-      open.length = 0;
-      left.shift();
-    } else if (
-      line.lastDecidesExit &&
-      lastCall &&
-      lastCall === calls.at(-1) &&
-      lastRefusal?.last &&
-      exitStatus === EXIT_OF_CODE[lastRefusal.code]
-    ) {
-      own(lastCall, lastRefusal);
-      open.pop();
-      left.pop();
-    }
-    if (open.length === left.length) {
-      open.forEach((call, index) => {
-        const refusal = left[index];
-        if (refusal) own(call, refusal);
-      });
+    const lastDecides = line.lastDecidesExit && lastCall !== undefined && lastCall === calls.at(-1);
+    const decided =
+      lastDecides && lastRefusal?.last === true && exitStatus === EXIT_OF_CODE[lastRefusal.code];
+    if (line.others.length > 0) {
+      // Another program prints refusals in the same shape, so neither the line's one call nor
+      // matching numbers say who printed one; only the exit status of a last app command does,
+      // and a refusing app command exits 1 or 2.
+      if (decided && lastCall && lastRefusal) {
+        own(lastCall, lastRefusal);
+        open.pop();
+        left.pop();
+      } else if (lastDecides && exitStatus !== undefined && exitStatus !== 1 && exitStatus !== 2) {
+        open.pop();
+      }
+      const names = [...new Set([...open.map((call) => call.tool), ...line.others])].join(" or ");
+      if (open.length > 0) {
+        doubtful.push(...left.map((refusal) => ({ tool: names, response: refusal.words })));
+      }
     } else {
-      unplaced.push(...left);
+      if (open.length === 1 && lastCall && left[0]) {
+        own(lastCall, left[0]);
+        open.length = 0;
+        left.shift();
+      } else if (decided && lastCall && lastRefusal) {
+        own(lastCall, lastRefusal);
+        open.pop();
+        left.pop();
+      }
+      if (open.length === left.length) {
+        open.forEach((call, index) => {
+          const refusal = left[index];
+          if (refusal) own(call, refusal);
+        });
+      } else {
+        unplaced.push(...left);
+      }
     }
   }
   const first = calls[0];
-  if ((unplaced.length === 0 && unplacedTools.length === 0) || !first) return;
+  if ((unplaced.length === 0 && unplacedTools.length === 0 && doubtful.length === 0) || !first) {
+    return;
+  }
   const tools = [...new Set(callable.map((call) => call.tool))];
   change(first, {
     unplaced: [
@@ -708,8 +753,15 @@ function placeCommandRefusals(
         tool: tools.length > 0 ? tools.join(" or ") : (line.commands[0]?.command ?? "app command"),
         response: refusal.words,
       })),
+      ...doubtful,
     ],
   });
+}
+
+/** Whether a command tool's head names another `-axi` program, such as the browser's. */
+function isOthersHead(under: string | undefined): boolean {
+  const program = under?.split(" ")[0];
+  return program !== undefined && program.endsWith("-axi") && !appToolCommandSpec(program);
 }
 
 export function isAppTool(rawName: string): boolean {
@@ -820,7 +872,8 @@ export function scanSessionText(
       continue;
     }
     if (!parsed || typeof parsed !== "object") continue;
-    const entry = parsed as { timestamp?: unknown; message?: unknown };
+    const entry = parsed as { type?: unknown; timestamp?: unknown; message?: unknown };
+    if (typeof entry.type === "string" && CLIENT_OWN_RECORDS.has(entry.type)) continue;
     const message = entry.message;
     if (!message || typeof message !== "object") continue;
     const msg = message as {
@@ -971,8 +1024,17 @@ export function scanSessionText(
 }
 
 /**
+ * A field path a refusal names, such as `story.risk.evidence.why` or `parts[0].short_title`, up to
+ * its last name: one limit holds for each field ending in that name, such as a risk reason's 100
+ * characters for every risk dimension.
+ */
+const FIELD_PATH = /(?<![\w./-])(?:[A-Za-z_]\w*(?:\[[^\]\s]*\])*\.)+(?=[A-Za-z_])/g;
+
+/**
  * Normalizes a refusal's text into a grouping key so calls that hit the same
- * refusal with different ids, numbers or quoted values count together.
+ * refusal with different ids, numbers, quoted values or fields count together.
+ * A refusal naming several fields over one limit repeats a sentence once the
+ * fields are gone, so a sentence an earlier one ends with is dropped.
  */
 export function normalizeRefusal(text: string): string {
   const trimmed = text.trim();
@@ -1000,15 +1062,20 @@ export function normalizeRefusal(text: string): string {
   }
 
   const firstLine = trimmed.split(/\r?\n/).find((line) => line.trim()) ?? trimmed;
-  return firstLine
+  const sentences = firstLine
     .replace(/"[^"]{0,200}"/g, '"<val>"')
     .replace(/\bINF-\d+\b/g, "<task>")
     .replace(/\bcard-[a-z0-9-]+\b/gi, "<card>")
     .replace(/\b[0-9a-f]{7,64}\b/g, "<sha>")
+    .replace(FIELD_PATH, "<field>.")
     .replace(/\b\d+\b/g, "<n>")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 140);
+    .split(/(?<=\.) /);
+  const kept = sentences.filter(
+    (sentence, index) => !sentences.slice(0, index).some((earlier) => earlier.endsWith(sentence)),
+  );
+  return kept.join(" ").slice(0, 140);
 }
 
 /**

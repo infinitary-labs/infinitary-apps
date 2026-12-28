@@ -5,7 +5,9 @@ import {
   type ServerApi,
   serverFactsAt,
 } from "@shared/forgeKinds";
+import { sentForgePath } from "@shared/liveValidation";
 import { ForgeError } from "./forge";
+import type { HostCallShare } from "./hostCalls";
 
 /**
  * The JSON gateway's contract (`docs/forge.md`, "The gateway"): what a
@@ -30,8 +32,6 @@ export const API_PER_PAGE_MAX = 100;
  * the cap, so no smaller page of it would fit.
  */
 export const API_OVERSIZE_HOLD_BYTES = API_PER_PAGE_MAX * API_RESPONSE_MAX_BYTES;
-/** Calls a task may make through the gateway in one run of the app. */
-export const API_CALLS_PER_TASK = 200;
 
 /** The kinds whose REST API the crew reaches through the app's sign-in: every change-request kind. */
 export type RawApiKind = ChangeRequestKind;
@@ -164,6 +164,8 @@ export interface ForgeApi {
   releaseUpload?(rawPath: string, filename: string): ApiRoute;
   /** Stream a release file to the route `releaseUpload` returned. */
   upload?(route: ApiRoute, file: ReleaseUpload): Promise<ForgeApiResponse>;
+  /** What the sign-in has left on this host, which the gateway asks before each call (`HostCalls`); set by the home's wiring. */
+  calls?: HostCallShare;
 }
 
 export type ApiRoute = {
@@ -182,7 +184,11 @@ export type ApiRoute = {
 const READS = new Set(["GET", "HEAD"]);
 const WRITES = new Set(["POST", "PATCH", "PUT", "DELETE"]);
 
-const RERUN = /^actions\/(?:runs\/\d+\/rerun(?:-failed-jobs)?|jobs\/\d+\/rerun)$/;
+/** A repository's path as the served words write it. */
+const REPOSITORY_PATH = "/repos/{owner}/{repo}";
+
+/** A workflow run or job run again, by its path under the project. */
+export const GITHUB_RERUN = /^actions\/(?:runs\/\d+\/rerun(?:-failed-jobs)?|jobs\/\d+\/rerun)$/;
 
 const SCOPE =
   "A read reaches whatever the sign-in may read through the REST API; a write to this task's own project goes at once, and any other waits on the captain's click.";
@@ -531,7 +537,7 @@ export function apiShapeOf(
   // without its leading slash. Each host's policy rebuilds the path it sends
   // from the segments after that slash, and a client sends its API base
   // followed by that path, so the request stays on the API's host.
-  const raw = given.startsWith("/") ? given : `/${given}`;
+  const raw = sentForgePath(given);
   // biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what this refuses
   if (/[\u0000- \u007f\\#]/.test(raw))
     refuse("The path holds a space, control character, backslash or fragment.");
@@ -573,6 +579,50 @@ export function apiShapeOf(
     }
   }
   return { method: verb as ApiRoute["method"], write, segments, query: params.toString() };
+}
+
+/** A path refused because its project's name is still a placeholder, so no host could take it. */
+export class PlaceholderPathError extends ForgeError {
+  constructor(message: string) {
+    super("refused", message);
+    this.name = "PlaceholderPathError";
+  }
+}
+
+/** A segment left as a placeholder; Bitbucket's `{uuid}` ids are never one, since they hold hyphens. */
+const PLACEHOLDER = /^\{[a-z_]+\}$/i;
+
+/**
+ * Whether a path names its project by the placeholders its host's served
+ * words write (`template`, such as `/repos/{owner}/{repo}`), which then
+ * stand for the task's own project. Crewmates copy paths from those words
+ * and from a project's documents and send them unfilled; read as another
+ * project, each one asked the captain to allow a write no host could take.
+ * A path that fills only part of the name, or has no project to stand for,
+ * is refused wherever it is routed.
+ */
+export function standsForOwnProject(
+  /** The path's raw segments that name its project, in the template's order. */
+  named: readonly string[],
+  template: string,
+  hasProject: boolean,
+): boolean {
+  const names = named.map((segment) => decodeURIComponent(segment));
+  // GitLab names a project by its whole path in one segment, so each part of a name is read apart.
+  const left = names.flatMap((name) => name.split("/")).filter((part) => PLACEHOLDER.test(part));
+  if (left.length === 0) return false;
+  const placeholders = template.match(/\{[^}]+\}/g) ?? [];
+  const whole = placeholders.every((part, at) => names[at]?.toLowerCase() === part.toLowerCase());
+  if (whole && hasProject) return true;
+  const passes = hasProject
+    ? // i18n-exempt: served to the crewmate in the gateway's answer
+      `Write the project's real name, or ${template} whole for this task's own project.`
+    : // i18n-exempt: served to the crewmate in the gateway's answer
+      "This call has no project of its own for it to stand for, so write the project's real name.";
+  throw new PlaceholderPathError(
+    // i18n-exempt: served to the crewmate in the gateway's answer
+    `The path leaves the placeholder ${left.join(" and ")} where a project's name goes. ${passes}`,
+  );
 }
 
 /**
@@ -621,14 +671,17 @@ export function parseApiRequest(
   if (lead === "graphql") refuse("GraphQL is not available: the gateway sends REST calls only.");
   const inRepos = lead === "repos";
   if (inRepos && (segments[1] === undefined || segments[2] === undefined)) {
-    refuse("A repository path is /repos/{owner}/{repo}/....");
+    refuse(`A repository path is ${REPOSITORY_PATH}/....`);
   }
   const [, owner = "", name = "", ...restSegments] = segments;
+  const placeholder =
+    inRepos && standsForOwnProject([owner, name], REPOSITORY_PATH, project !== null);
   const isProject =
-    inRepos &&
-    project !== null &&
-    owner.toLowerCase() === project.owner.toLowerCase() &&
-    name.toLowerCase() === project.name.toLowerCase();
+    placeholder ||
+    (inRepos &&
+      project !== null &&
+      owner.toLowerCase() === project.owner.toLowerCase() &&
+      name.toLowerCase() === project.name.toLowerCase());
   const rest = inRepos ? restSegments.join("/") : "";
   // Decode only to recognize a rerun for its check reading; project operations
   // are not filtered by endpoint names. Scope and transport checks are above.
@@ -642,7 +695,7 @@ export function parseApiRequest(
     write,
     path: `${base}${query ? `?${query}` : ""}`,
     rest,
-    rerun: isProject && write && verb === "POST" && RERUN.test(decoded.join("/")),
+    rerun: isProject && write && verb === "POST" && GITHUB_RERUN.test(decoded.join("/")),
     own: isProject,
   };
 }

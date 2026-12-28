@@ -1,3 +1,4 @@
+import type { ForgeSignInOn } from "@shared/cardEffects";
 import type { StripPage } from "@shared/conversation";
 import type { DeviceArrival } from "@shared/deviceArrival";
 import type { ThisMac } from "@shared/devices";
@@ -30,18 +31,21 @@ import { readSecretsOffer } from "../settings/secretsTabOf";
 import { detectVoiceSupport } from "../voice/voiceInput";
 import { recognizerPlace } from "../voice/whisperClient";
 import { type AppearanceSlice, appearanceSlice } from "./appearance";
+import { askThread } from "./askThread";
 import { type CardSlice, cardSlice } from "./cardActions";
 import { startCardDrafts } from "./cardDrafts";
 import { readCardsAgain } from "./cardsReadAgain";
 import { type ComposerSlice, composerSlice, mainInputHeld, mainSendWaits } from "./composer";
 import { keepWordsByFirstMate } from "./firstMateWords";
+import { followPolicy } from "./followPolicy";
 import { followOverlayLending } from "./lendDraft";
 import { conversationFocus, projectFocus } from "./projectFocus";
+import { mirrorReviewModelPicks } from "./reviewModelPicks";
 import { mirrorCardAnswers } from "./savedCardAnswers";
 import { shownEntry, withoutKey } from "./stack";
 import { openNotifiedCard, type StackSlice, stackSlice } from "./stackActions";
 import { followStageBoard } from "./stageBoard";
-import { STRIP_ROUNDS } from "./strip";
+import { STRIP_READ } from "./strip";
 import { type VoiceSlice, voiceSlice } from "./voice";
 
 /**
@@ -56,8 +60,8 @@ import { type VoiceSlice, voiceSlice } from "./voice";
  */
 export type ShellView = "home" | "settings";
 
-/** What command search lists alone: open cards (Go to a card) or Settings' rows (Find a setting). */
-export type CommandSearchOnly = "cards" | "settings" | null;
+/** What command search lists alone: open cards (Go to a card), the shown card's sections (Go to a section) or Settings' rows (Find a setting). */
+export type CommandSearchOnly = "cards" | "sections" | "settings" | null;
 
 /** The window's own state: where it is, what it read from the core, and its boot. */
 type ShellCore = {
@@ -187,7 +191,7 @@ type ShellCore = {
    */
   pendingPrivateSite: string | null;
   /** A computer's own sign-in where projects live that Settings -> Projects starts on arrival. */
-  pendingDeviceForgeSignIn: { deviceId: string; host: string } | null;
+  pendingDeviceForgeSignIn: ForgeSignInOn | null;
   /**
    * What this app is on its Mac (docs/view.md): the one holding Firstmate,
    * or one controlling Firstmate on another Mac, with how well it hears it.
@@ -269,6 +273,8 @@ type ShellCore = {
   markFirstTurn: () => void;
   /** Read the last turn from the core; a message seen sent meanwhile is newer and wins. */
   loadLastTurn: () => Promise<void>;
+  /** Ask the home whether the first mate works now; a push heard meanwhile is newer. */
+  loadFirstmateBusy: () => Promise<void>;
   /** Read the strip's page of the conversation again; a message sent meanwhile reads it once more. */
   loadStripPage: () => Promise<void>;
   noteCrewWord: (word: CrewWord) => void;
@@ -355,18 +361,6 @@ function readCallsShown(round = new ReadRound()): Promise<void> {
     .catch(() => {});
 }
 
-function setBrowserPolicy(policy: import("@shared/managedPolicy").ManagedPolicy): void {
-  useShellStore.setState({ browserDisabled: policy.effective.disableBrowser });
-}
-
-function readBrowserPolicy(round = new ReadRound()): Promise<void> {
-  if (!window.infinitary.policy) return Promise.resolve();
-  return round
-    .ask("inf:policy:get", [], () => window.infinitary.policy.get())
-    .then(setBrowserPolicy)
-    .catch(() => {});
-}
-
 /**
  * Reads the cards and sets what `loaded` gives once they are applied, and
  * resolves to whether they were read. A read that fails is remembered (`cardsReadFailed`) rather than only swallowed, as
@@ -391,7 +385,6 @@ windowReads.follow(readReleaseNotes);
 windowReads.follow(readDevicesShown);
 windowReads.follow(readSecretsShown);
 windowReads.follow(readCallsShown);
-windowReads.follow(readBrowserPolicy);
 windowReads.follow(readBoard);
 windowReads.follow((round, reload) => {
   const { getState, setState } = useShellStore;
@@ -424,6 +417,9 @@ function seatCrew(board: TaskBoard): void {
  */
 let firstRunReads = 0;
 let firstRunApplied = 0;
+
+/** The first mate's state pushes heard, so an answer read before one never overwrites it. */
+let firstmateStatesHeard = 0;
 
 /** The newest round as the older one once a new message is sent: everything but its own older round. */
 function olderRound({ previous: _previous, ...round }: LastTurn): LastRound {
@@ -529,14 +525,11 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     const reads: Promise<unknown>[] = [windowReads.welcome(true)];
     for (const cardId of Object.keys(get().threads))
       reads.push(
-        window.infinitary.cards
-          .thread(cardId)
-          .then((thread) => get().applyThread(thread.cardId, thread.messages))
-          .catch(() => {}),
+        askThread(get, cardId, () => window.infinitary.cards.thread(cardId)).catch(() => {}),
       );
-    // A turn that ended while this Mac was away said so to nobody here.
-    set({ firstmateBusy: false, firstmateFolding: false, firstmateWriting: null });
-    reads.push(get().loadFirstRun(), get().loadLastTurn());
+    // A turn that began or ended while this Mac was away said so to nobody here.
+    set({ firstmateFolding: false, firstmateWriting: null });
+    reads.push(get().loadFirstmateBusy(), get().loadFirstRun(), get().loadLastTurn());
     await Promise.allSettled(reads);
   },
   init: () => {
@@ -565,8 +558,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // The first status read also covers a lock already present at startup.
     readSecretsShown();
     readCallsShown();
-    window.infinitary.policy?.onChange(setBrowserPolicy);
-    readBrowserPolicy();
+    if (window.infinitary.policy)
+      followPolicy((policy) => set({ browserDisabled: policy.effective.disableBrowser }));
     window.infinitary.cards.onCards((cards) => get().applyCards(cards));
     // The project focus holds other projects' cards back (docs/project-focus.md "The card stack").
     projectFocus.subscribe(() => get().applyHold());
@@ -628,6 +621,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     // push, which follows each account change (docs/first-launch.md).
     void get().loadFirstRun();
     void get().loadLastTurn();
+    void get().loadFirstmateBusy();
     window.infinitary.quota.onSnapshot(() => {
       void get().loadFirstRun();
     });
@@ -635,6 +629,8 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       void get().loadFirstRun();
     });
     window.infinitary.voice.onProgress((progress) => {
+      // A panel or the first mate can start the download outside this page.
+      if (progress.fraction === 1) set({ voiceModelReady: true });
       const notice = get().voiceNotice;
       if (notice?.kind === "download") {
         set({ voiceNotice: { kind: "download", fraction: progress.fraction } });
@@ -677,6 +673,16 @@ export const useShellStore = create<ShellState>()((set, get) => ({
         ? { firstRun: { ...s.firstRun, firstTurnAt: Date.now() } }
         : {},
     ),
+  loadFirstmateBusy: async () => {
+    const heard = firstmateStatesHeard;
+    let busy = false;
+    try {
+      ({ busy } = await window.infinitary.conversation.state());
+    } catch {
+      // Out of reach, or an older home: rest, since no push may ever say a turn ended.
+    }
+    if (heard === firstmateStatesHeard) set({ firstmateBusy: busy });
+  },
   loadLastTurn: async () => {
     const seq = get().lastTurnSeq;
     try {
@@ -691,7 +697,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
     const focus = conversationFocus();
     try {
       const page = await window.infinitary.conversation.thread({
-        limit: STRIP_ROUNDS,
+        limit: STRIP_READ,
         ...(focus ? { projectId: focus } : {}),
       });
       // A page read across a message sent meanwhile cannot say which
@@ -802,6 +808,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
           reply: null,
           ...(event.through ? { through: event.through } : {}),
           ...(event.spoken ? { spoken: true as const } : {}),
+          ...(event.callTurn ? { callTurn: event.callTurn } : {}),
           ...(event.askId !== undefined ? { askId: event.askId } : {}),
           ...(event.sentAt !== undefined ? { sentAt: event.sentAt } : {}),
           ...(event.files && event.words !== undefined
@@ -826,6 +833,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
         ...(event.eligibility ? { eligibility: event.eligibility } : {}),
         ...(event.words ? { words: event.words } : {}),
         ...(event.withdrawn ? { withdrawn: true as const } : {}),
+        ...(event.interrupted ? { interrupted: true as const } : {}),
       };
       set((s) => {
         const turn = s.lastTurn;
@@ -857,6 +865,7 @@ export const useShellStore = create<ShellState>()((set, get) => ({
       }));
     }
     if (event.type === "firstmate_state") {
+      firstmateStatesHeard += 1;
       const folding = event.folding === true;
       set((s) => ({
         firstmateBusy: event.busy,
@@ -872,6 +881,9 @@ export const useShellStore = create<ShellState>()((set, get) => ({
 // every retirement the shell makes (./savedCardAnswers.ts, INF-2710).
 useShellStore.subscribe((state, previous) =>
   mirrorCardAnswers(state.cardAnswers, previous.cardAnswers),
+);
+useShellStore.subscribe((state, previous) =>
+  mirrorReviewModelPicks(state.reviewModelPicks, previous.reviewModelPicks),
 );
 
 // A card's landed sign-in lives only while Settings stays open (INF-8749):

@@ -12,6 +12,7 @@ import {
   type AccountSelectorOptions,
 } from "../routing/accountRouter";
 import type { PoolChoice } from "../routing/computerPool";
+import type { CrewPick } from "../routing/preferredSwitches";
 import { type AccountFacts, readingNow } from "./accountFacts";
 
 /**
@@ -63,7 +64,8 @@ export type ReportedAccounts = AccountPool &
  * work's: each row's on switch, sign-in, pin and Use on; a missing or
  * outdated client (the row's `detail`) and a standing refusal or lost
  * sign-in withhold it; a standing spent allowance reads as no room
- * (`heldSpent`), whatever the reading says; its allowance reading is read
+ * (`heldSpent`), whatever the reading says, and the models one holds are
+ * named (`heldModels`) for each pick to weigh; its allowance reading is read
  * by the one staleness rule (`readingNow`) and each account's model list
  * is the facts' own. An account the facts do not list is none of its own.
  */
@@ -104,6 +106,10 @@ export function reportedAccountPool(
       const account = row(accountId);
       return account !== undefined && standingCutOff(account, now())?.class === "no_headroom";
     },
+    heldModels: (accountId) =>
+      (row(accountId)?.modelHolds ?? [])
+        .filter((hold) => hold.resetsAt > now())
+        .map((hold) => hold.model),
     markSelected: (accountId) => marks.mark(accountKeyOn(deviceId, accountId)),
     limitedToSync: (accountId) => row(accountId)?.useOn,
     quota: { latest: () => readingNow(facts()?.quota, now()) },
@@ -172,6 +178,8 @@ export type AccountSelectorsOptions = {
   marks: SelectionMarks;
   /** The work running on each account, from the home's record, for every computer's picks. */
   placedWork?: AccountSelectorOptions["placedWork"];
+  /** Hears each crew pick bound on a computer, null the home (`PreferredSwitches.heard`). */
+  onCrewPick?: (deviceId: string | null, pick: CrewPick) => void;
   /** The first mate's account to protect, which lives only on the home. */
   flagshipAccountId?: () => string | null;
   now: () => number;
@@ -234,7 +242,7 @@ export class AccountSelectors {
       this.options.marks,
       this.options.now,
     );
-    const placedWork = this.options.placedWork;
+    const { placedWork, onCrewPick } = this.options;
     return new AccountSelector({
       pool,
       quota,
@@ -247,6 +255,7 @@ export class AccountSelectors {
       flagshipAccountId:
         deviceId === null ? (this.options.flagshipAccountId ?? (() => null)) : () => null,
       decisions: this.options.decisions,
+      ...(onCrewPick ? { onCrewPick: (pick: CrewPick) => onCrewPick(deviceId, pick) } : {}),
       projectOf: this.options.projectOf,
       now: this.options.now,
       ...(deviceId !== null
@@ -283,6 +292,7 @@ export function selectorsAttachment(
   | "activeAccount"
   | "signInHold"
   | "runOutTarget"
+  | "onlyHeld"
 > {
   const home = selectors.at(null);
   return {
@@ -301,6 +311,8 @@ export function selectorsAttachment(
     activeAccount: (providerId, deviceId) =>
       selectors.at(deviceId ?? null).activeAccount(providerId),
     signInHold: (deviceId) => selectors.signInHold(deviceId ?? null),
+    onlyHeld: (taskId, provider, model, deviceId) =>
+      selectors.at(deviceId ?? null).onlyHeld(provider, model, taskId),
     runOutTarget: (taskId, provider, fromKey, model) => {
       const { deviceId, accountId } = accountOnKey(fromKey);
       const selector = selectors.at(deviceId);

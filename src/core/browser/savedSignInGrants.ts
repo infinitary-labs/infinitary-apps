@@ -1,4 +1,5 @@
 import { HERE } from "@shared/deviceNames";
+import * as m from "@shared/i18n/messages.generated";
 import { englishOf, type Said, said } from "@shared/i18n/said";
 import {
   type OfferedSignIn,
@@ -14,6 +15,7 @@ import {
   addressOf,
   type Browser,
   type BrowsersCore,
+  insideOnly,
   loadOwn,
   siteNamed,
   siteOf,
@@ -21,6 +23,7 @@ import {
 import { browserCommand } from "./commandWords";
 import {
   cookiesOfSite,
+  coversSite,
   namesPage,
   type SignedInSite,
   sameSignInSite,
@@ -193,6 +196,16 @@ export class SavedSignInGrants {
     }
   }
 
+  /** The entry a card's button named, while this computer keeps it and it still covers the page at `site`. */
+  private offeredEntry(offered: string, site: string): SignedInSite | undefined {
+    try {
+      const record = this.core.options.signIns?.get(offered);
+      return record && coversSite(record, site) ? record : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
   offerFor(taskId: string, site: string): OfferedSignIn | undefined {
     const browser = this.core.browsers.get(taskId);
     const offer = browser ? this.offerOf(browser).offer : undefined;
@@ -243,6 +256,7 @@ export class SavedSignInGrants {
 
   /** Whether the browser may open this address in the kept profile. */
   allows(browser: Browser, url: string): boolean {
+    if (insideOnly(browser, url)) return false;
     if (browser.control === "captain" || browser.control === "taking") return true;
     if (!isWebAddress(url)) return true;
     const site = siteOf(url);
@@ -361,7 +375,10 @@ export class SavedSignInGrants {
   async openForSignIn(taskId: string, browser: Browser): Promise<void> {
     const url = addressOf(browser, browser.current);
     if (!isWebAddress(url) || browser.captains || !this.core.options.signIns) return;
-    if (!(await this.move(taskId, browser, true, url))) {
+    if (insideOnly(browser, url)) return;
+    const moved = await this.move(taskId, browser, true, url);
+    // A stop ends the move too, and says nothing of the kept profile.
+    if (!moved && this.core.browsers.get(taskId) === browser) {
       this.core.options.note?.(taskId, said("recordNoteHostBrowserKeptProfileFailed"));
     }
   }
@@ -407,8 +424,15 @@ export class SavedSignInGrants {
    * to its crewmate, woken once to take a fresh look. It grants the task
    * that site, never authority to spend. Refused in words unless that
    * browser still waits for the captain on a site the computer keeps.
+   * `offered` is the entry the card's button named: a page that moved or a
+   * sign-in kept since never puts another in its place. A home without
+   * `saved-sign-in-offered` names none, and gets the page's own.
    */
-  async grant(taskId: string, handle: TaskBrowserHandle): Promise<TaskBrowserCommandResult> {
+  async grant(
+    taskId: string,
+    handle: TaskBrowserHandle,
+    offered?: string,
+  ): Promise<TaskBrowserCommandResult> {
     const browser = this.core.browsers.get(taskId);
     if (!browser || !this.core.isHandled(browser, handle)) {
       return {
@@ -422,7 +446,10 @@ export class SavedSignInGrants {
       }
       const address = addressOf(browser, browser.current);
       const site = siteOf(address);
-      const record = this.find(browser, site);
+      const record =
+        offered === undefined ? this.find(browser, site) : this.offeredEntry(offered, site);
+      if (!record && offered !== undefined)
+        return { ok: false, text: m.cardBrowserSignInChanged() };
       if (!record) return { ok: false, text: `No sign-in for ${site} is kept on ${HERE.this}.` };
       const request = browser.request;
       const after = request?.after;

@@ -53,7 +53,10 @@ function run(shell: TaskShell, dir: string, program: string): Run {
   const child = spawn(
     join(bin, "infinitary-load-axi"),
     ["run", "--processors", "4", "--memory-mib", "4096", "--", process.execPath, "-e", program],
-    { cwd: dir, env: hostEnv({ ...shell.env }), stdio: ["pipe", "pipe", "pipe"] },
+    // A run killed outright cannot remove the two files its launch receipt keeps in TMPDIR
+    // (infinitary-load-run, infinitary-load-axi), and Linux's mktemp puts them in the unit run's
+    // own temp root, which must end empty: here they go with the test's folder.
+    { cwd: dir, env: hostEnv({ ...shell.env, TMPDIR: dir }), stdio: ["pipe", "pipe", "pipe"] },
   );
   children.push(child);
   let output = "";
@@ -126,6 +129,7 @@ it("keeps queued runs' order across an app restart when their tasks ask again 3 
   // wrapper ends (docs/heavy-runs.md, "Asking and running"), and the line goes with the app.
   first.channel.close();
   first.line.dispose();
+  await first.line.written();
   const ends = await Promise.all(waiting.map(({ child }) => once(child, "exit")));
   expect(ends.every(([code]) => code !== 0)).toBe(true);
   expect(running.child.exitCode).toBeNull();
@@ -187,6 +191,7 @@ it("gives a started run the app's end killed its place back, and a finished one 
   // The app ends and takes the run with it: its wrapper and its whole group are killed outright.
   first.channel.close();
   first.line.dispose();
+  await first.line.written();
   killed.child.kill("SIGKILL");
   process.kill(-group.pid, "SIGKILL");
   await once(killed.child, "exit");

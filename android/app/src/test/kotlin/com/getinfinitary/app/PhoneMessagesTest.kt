@@ -2,10 +2,14 @@ package com.getinfinitary.app
 
 import android.content.Context
 import android.content.pm.ApplicationInfo
+import android.icu.text.Bidi
 import android.icu.text.NumberFormat
 import android.icu.text.PluralRules
+import android.text.TextDirectionHeuristics
 import android.util.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
+import com.getinfinitary.kit.PhoneMessages
+import com.getinfinitary.kit.PhoneSaid
 import com.getinfinitary.kit.PhoneTask
 import com.getinfinitary.kit.PhoneTaskFacts
 import com.getinfinitary.kit.PhoneWords
@@ -68,7 +72,9 @@ class PhoneMessagesTest {
 
     /**
      * Every message in every catalog language, each blank filled apart and each plural at counts that pick each of the
-     * language's forms, worded from that language's resources exactly as its catalog file writes it.
+     * language's forms, worded from that language's resources exactly as its catalog file writes it. A right-to-left
+     * language sets the words in a blank between U+2068 and U+2069, as the iPhone does (INF-17452), and a count bare, and
+     * leads its own sentence that opens with a Latin name with U+200F.
      */
     @Test
     fun wordsEveryMessageInEveryLanguageAsTheCatalogWritesIt() {
@@ -79,13 +85,15 @@ class PhoneMessagesTest {
             val rules = PluralRules.forLocale(locale)
             val digits = NumberFormat.getIntegerInstance(locale)
             val messages = catalogMessages(tag)
+            val (open, close) = if (tag == "ar") "\u2068" to "\u2069" else "" to ""
             for ((name, source) in english) {
                 val message = messages[name] ?: source
                 val fills = PhoneWords.fills(name)!!
                 val count = PhoneWords.count(name)
                 for (n in if (count == null) listOf(0) else listOf(0, 1, 2, 3, 11, 100)) {
                     val template = if (message is JSONObject) message.optString(rules.select(n.toDouble()), message.getString("other")) else message as String
-                    val expected = filled(template) { blank -> if (blank == count) digits.format(n) else "‹$blank›" }
+                    val turns = tag == "ar" && Regex("^\\P{L}*\\p{IsLatin}.*\\p{IsArabic}", RegexOption.DOT_MATCHES_ALL).containsMatchIn(filled(template) { "" })
+                    val expected = (if (turns) "\u200F" else "") + filled(template) { blank -> if (blank == count) digits.format(n) else "$open‹$blank›$close" }
                     val values = fills.map { blank -> if (blank == count) n else "‹$blank›" }
                     assertEquals("$tag $name $n", expected, PhoneWords.format(name, values, count?.let { n }))
                 }
@@ -242,6 +250,64 @@ class PhoneMessagesTest {
                 assertTrue("en-XA $name $n reads \"$words\"", words.startsWith("[") && words.endsWith("]"))
             }
         }
+    }
+
+    /**
+     * INF-17452: an Arabic line that takes its direction from its own letters, as a refusal does beside words the crew
+     * wrote, still reads right to left when it opens with a computer's English name or Infinitary's own, and when its
+     * message only joins other Arabic words, as a discarded task's record does.
+     */
+    @Test
+    fun anArabicLineReadsRightToLeftWhateverItOpensWith() {
+        speak("ar")
+        for (line in listOf(
+            PhoneMessages.`phoneSessionOutOfReach`(`computer` = "MacBook Pro (2)"),
+            PhoneMessages.`phoneSshJoinNotOpen`(`host` = "studio.local"),
+            PhoneMessages.`recordClosedLineAt`(`age` = PhoneTaskFacts.checksFinishedAgo(0.0, 120_000.0), `status` = PhoneMessages.`recordClosedWordDiscarded`()),
+        )) assertTrue("\"$line\" reads left to right", TextDirectionHeuristics.FIRSTSTRONG_LTR.isRtl(line, 0, line.length))
+    }
+
+    /**
+     * A file's row while it downloads, its English name and how much arrived joined, reads right to left in Arabic with
+     * the name at the right, as the iPhone lays it out; read as the row's text reads it, from its first letter. The old
+     * plain join, which laid the name at the left, shows the reading tells the two apart. At rest, and in English, the
+     * row is the plain join.
+     */
+    @Test
+    fun anArabicFileRowStandsTheNameFirstWhileItDownloads() {
+        val name = "harbour-survey.pdf"
+        speak("ar")
+        val size = PhoneMessages.`phoneCardFileProgress`("1.0 MB", "2.4 MB")
+        assertTrue("\"$name · $size\" already stood the name first", !nameStandsFirst("$name · $size", name))
+        val line = PhoneWords.row(listOf(name, size)).joinToString("")
+        assertTrue("\"$line\" stands the name after the size", nameStandsFirst(line, name))
+        assertEquals("$name · 1.2 MB", PhoneWords.row(listOf(name, "1.2 MB")).joinToString(""))
+        speak("en")
+        val english = PhoneMessages.`phoneCardFileProgress`("1.0 MB", "2.4 MB")
+        assertEquals(listOf(name, " · $english"), PhoneWords.row(listOf(name, english)))
+    }
+
+    /** Whether [line], its direction taken from its first letter, reads right to left with every letter of [name] right of every other letter. */
+    private fun nameStandsFirst(line: String, name: String): Boolean {
+        val bidi = Bidi(line, Bidi.DIRECTION_DEFAULT_LEFT_TO_RIGHT)
+        val at = line.indexOf(name)
+        val named = (at until at + name.length).map(bidi::getVisualIndex)
+        val others = line.indices.filter { (it < at || it >= at + name.length) && line[it].isLetter() }.map(bidi::getVisualIndex)
+        return bidi.paraLevel.toInt() == 1 && others.isNotEmpty() && named.min() > others.max()
+    }
+
+    /**
+     * INF-17639: a note Activity opens with "Noted:" reads in the app's language, its reason a message of its own
+     * included. The whole note is the app's own wording, so in Arabic no part of it is set apart as a name is.
+     */
+    @Test
+    fun wordsANotedLineAndItsReasonInArabic() {
+        speak("ar")
+        val note = PhoneSaid("[noted]", mapOf(
+            "0" to PhoneSaid.Fill.words("restartNotCarriedOn"),
+            "0.reason" to PhoneSaid.Fill.part(PhoneSaid("recordNoteCrewWhySubscriptionGone")),
+        ))
+        assertEquals("ملاحظة: لم يتابع بعد إعادة فتح التطبيق. كانت تعمل باشتراك لم يعد Infinitary يقدّمه", PhoneWords.word(note))
     }
 
     /** The languages the app offers Android's own language setting, its `locales_config`, are the catalog's, and Arabic lays the app out right to left. */

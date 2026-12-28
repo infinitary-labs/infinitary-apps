@@ -7,9 +7,10 @@ import type { SessionFileLook, SessionFileRead } from "./sessionReader";
  * SQLite databases, and the transcripts they index, on a thread of their
  * own, for disk work the main thread must never wait on: the completion
  * journal (`SessionCompletionStore`), which reads a crewmate's transcript as
- * it grows and commits what it found, and the folding of the record's
- * write-ahead log (`foldLogOffThread`). Each waits for the disk, and on a
- * busy disk those waits held the whole app (the alpha.205 freeze record).
+ * it grows and commits what it found, the start's read of the live tasks
+ * (`readLiveTasksAhead`), and the folding of the record's write-ahead log
+ * (`foldLogOffThread`). Each waits for the disk, and on a busy disk those
+ * waits held the whole app (the alpha.205 freeze record).
  *
  * - One thread runs every database's work and every read, one ask at a
  *   time, in the order asked, so a write asked before another is kept
@@ -36,10 +37,16 @@ export type SqliteStatement = readonly [sql: string, ...params: SqliteValue[]];
 export type SqliteRow = Record<string, SqliteValue>;
 
 export type SqliteThread = {
-  /** Opens the database at `path`, runs `setup` on it and answers its handle. */
-  open(path: string, setup: string): Promise<number>;
+  /** Opens the database at `path`, made when it is absent unless it `mustExist`, runs `setup` on it and answers its handle. */
+  open(path: string, setup: string, options?: { mustExist?: boolean }): Promise<number>;
   /** Every row one statement answers. */
   all(handle: number, sql: string, params?: readonly SqliteValue[]): Promise<SqliteRow[]>;
+  /**
+   * Reads every row one statement answers, one at a time, and answers only
+   * how many: for a caller that wants the rows' pages in the system's file
+   * cache (`readLiveTasksAhead`), not the rows.
+   */
+  through(handle: number, sql: string, params?: readonly SqliteValue[]): Promise<number>;
   /** The statements, in order, in one transaction. */
   write(handle: number, statements: readonly SqliteStatement[]): Promise<void>;
   close(handle: number): Promise<void>;
@@ -63,14 +70,26 @@ export type LogFolding = {
 export type FoldedLog = { frames: number; folded: number };
 
 type Ask =
-  | { kind: "open"; path: string; setup: string }
+  | { kind: "open"; path: string; setup: string; mustExist: boolean }
   | { kind: "all"; handle: number; sql: string; params: readonly SqliteValue[] }
+  | { kind: "through"; handle: number; sql: string; params: readonly SqliteValue[] }
   | { kind: "write"; handle: number; statements: readonly SqliteStatement[] }
   | { kind: "close"; handle: number }
   | { kind: "read"; path: string; from: number; max: number }
   | { kind: "foldLog"; path: string; from: number };
 
 type Answer = { id: number; value?: unknown; error?: string };
+
+/**
+ * The setting with which SQLite's own folds on a connection reach the drive
+ * itself on a Mac, where its plain sync leaves them in caches a power cut
+ * empties. A folded log starts over and is written over, so pages the file then
+ * loses are nowhere: a staged power cut left a record 110 pages short, which no
+ * longer opened. It lasts as long as its connection, so every one that folds sets
+ * it: the writers' (`syncFoldsFully`) and the thread's own.
+ */
+// i18n-exempt: a database setting, never shown to a person
+export const FOLDS_REACH_THE_DRIVE = "checkpoint_fullfsync = ON";
 
 /**
  * The thread, as plain JavaScript it evaluates (`new Worker(..., { eval: true })`),
@@ -100,13 +119,18 @@ function prepared(database, sql) {
 function answer(ask) {
   switch (ask.kind) {
     case "open": {
-      const db = new Database(ask.path);
+      const db = new Database(ask.path, { fileMustExist: ask.mustExist });
       db.exec(ask.setup);
       databases.set(++next, { db, statements: new Map() });
       return next;
     }
     case "all":
       return prepared(opened(ask.handle), ask.sql).all(...ask.params);
+    case "through": {
+      let rows = 0;
+      for (const _row of prepared(opened(ask.handle), ask.sql).iterate(...ask.params)) rows += 1;
+      return rows;
+    }
     case "write": {
       const database = opened(ask.handle);
       database.db.transaction(() => {
@@ -147,6 +171,7 @@ function answer(ask) {
     case "foldLog": {
       const db = new Database(ask.path, { fileMustExist: true });
       try {
+        db.pragma(${JSON.stringify(FOLDS_REACH_THE_DRIVE)});
         const checkpoint = (mode) => {
           const [{ log, checkpointed }] = db.pragma("wal_checkpoint(" + mode + ")");
           return { frames: log, folded: checkpointed };
@@ -176,7 +201,7 @@ parentPort.on("message", ({ id, ask }) => {
  * app.asar, which a thread's `require` cannot load a native module from, so
  * the thread takes the unpacked copy the package ships beside it.
  */
-function sqliteEntry(): string {
+export function sqliteEntry(): string {
   const resolved = createRequire(import.meta.url).resolve("better-sqlite3");
   return unpackedAsarPath(resolved) ?? resolved;
 }
@@ -189,12 +214,16 @@ class SqliteWorker implements SqliteThread, LogFolding {
     { resolve: (value: unknown) => void; reject: (error: Error) => void }
   >();
 
-  open(path: string, setup: string): Promise<number> {
-    return this.ask({ kind: "open", path, setup }) as Promise<number>;
+  open(path: string, setup: string, { mustExist = false } = {}): Promise<number> {
+    return this.ask({ kind: "open", path, setup, mustExist }) as Promise<number>;
   }
 
   all(handle: number, sql: string, params: readonly SqliteValue[] = []): Promise<SqliteRow[]> {
     return this.ask({ kind: "all", handle, sql, params }) as Promise<SqliteRow[]>;
+  }
+
+  through(handle: number, sql: string, params: readonly SqliteValue[] = []): Promise<number> {
+    return this.ask({ kind: "through", handle, sql, params }) as Promise<number>;
   }
 
   async write(handle: number, statements: readonly SqliteStatement[]): Promise<void> {

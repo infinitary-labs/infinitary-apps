@@ -73,6 +73,7 @@ import { seedTask } from "../../src/core/tasks/seedTask.ts";
 import { TaskProtocol } from "../../src/core/tasks/taskProtocol.ts";
 import { TaskService } from "../../src/core/tasks/taskService.ts";
 import { TaskTimeline } from "../../src/core/tasks/taskTimeline.ts";
+import { CopyPlaces } from "../../src/core/workspace/copyPlaces.ts";
 import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git.ts";
 import { RepoRegistry } from "../../src/core/workspace/repoRegistry.ts";
 import { WorkspaceService } from "../../src/core/workspace/workspaceService.ts";
@@ -669,11 +670,18 @@ export async function approvalHost(
       } as unknown as DecisionModels,
     });
   const appActions = test.appActions ?? [];
-  // The projects area reads the registry, the record's projects and the forge sign-ins, which an
-  // empty store in the case's own folder keeps none of.
+  // The projects area reads the registry, the folder for working copies, the record's projects and
+  // the forge sign-ins, which an empty store in the case's own folder keeps none of.
   const projectServices = test.projectReads
     ? {
         repos,
+        copyPlaces: new CopyPlaces({
+          file: paths.workingCopiesFile,
+          dataDir: paths.userData,
+          worktreesDir: paths.worktreesDir,
+          projects: () => repos.list(),
+          defaultRepo: paths.defaultWorkspaceDir,
+        }),
         taskProtocol: new TaskProtocol({
           tasks,
           repos,

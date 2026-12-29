@@ -1,19 +1,19 @@
+import { GitLabForge } from "@core/forge/providers/gitlab/gitlabForge";
+import { createChangeDelivery } from "@core/orchestrator/changeDelivery";
+import { GithubGatewayService } from "@core/orchestrator/githubGateway";
+import type { TypedWake } from "@core/orchestrator/wakes";
+import { GITHUB_READ_TOOL, GITHUB_WRITE_TOOL } from "@core/pi/forgeTools";
+import { bindTool } from "@core/session/tools";
+import { openInMemoryDatabase } from "@core/storage/db";
+import { InboxStore } from "@core/storage/inboxStore";
+import { seedTask } from "@core/tasks/seedTask";
+import { TaskService } from "@core/tasks/taskService";
+import { RepoRegistry } from "@core/workspace/repoRegistry";
+import { seedProject } from "@core/workspace/seedProject";
 import { PULL_REQUEST_COMMENTS_WAKE } from "@shared/pullComments";
 import { vi } from "vitest";
-import { scratchDir } from "../../../../../tests/helpers/scratchDirs";
-import { seedDelivery } from "../../../../../tests/helpers/taskDelivery";
-import { createChangeDelivery } from "../../../orchestrator/changeDelivery";
-import { GithubGatewayService } from "../../../orchestrator/githubGateway";
-import type { TypedWake } from "../../../orchestrator/wakes";
-import { GITHUB_READ_TOOL, GITHUB_WRITE_TOOL } from "../../../pi/forgeTools";
-import { bindTool } from "../../../session/tools";
-import { openInMemoryDatabase } from "../../../storage/db";
-import { InboxStore } from "../../../storage/inboxStore";
-import { seedTask } from "../../../tasks/seedTask";
-import { TaskService } from "../../../tasks/taskService";
-import { RepoRegistry } from "../../../workspace/repoRegistry";
-import { seedProject } from "../../../workspace/seedProject";
-import { GitLabForge } from "./gitlabForge";
+import { scratchDir } from "./scratchDirs";
+import { seedDelivery } from "./taskDelivery";
 
 /**
  * One GitLab stand-in for the comment wake's tests: a merge request whose

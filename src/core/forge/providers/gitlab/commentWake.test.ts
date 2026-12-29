@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { setup, WRITER } from "./commentWake.fixture";
+import { setup, WRITER } from "../../../../../tests/helpers/gitlabCommentWake";
 
 // The task's intent (the captain's "i get the feeling that gh is fully
 // integrated but that glab is not", filed as: wake the crewmate on new merge

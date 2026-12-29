@@ -43,10 +43,10 @@ import type { TaskService } from "./taskService";
 import { taskStopsCommand } from "./taskStops";
 import { TEMP_DIR_NAME } from "./taskTemp";
 
-// Each case starts its programs, a let-go or close reads every program's
-// open files once, and the stand-in machines take two seconds to start
-// from their command; a case starting four of them states its own budget.
-vi.setConfig({ testTimeout: 10_000 });
+// Each budget is five times its case's fastest of three runs on a Mac,
+// rounded up to 5 s (docs/test-cohorts/command-leftovers.md); a case that
+// takes longer than the file's states its own.
+vi.setConfig({ testTimeout: 20_000 });
 
 /** A let-go reads every program's open files once, which a busy Mac takes seconds over. */
 const LONG_WAIT = { timeout: 20_000, interval: 200 };
@@ -232,7 +232,7 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
       here.end();
       there.end();
     }
-  }, 40_000);
+  }, 35_000);
 
   /** The review of this change on #2154, at the close. */
   it("leaves a shared machine a command left in its group running at the close, here and on a computer that runs work", async () => {
@@ -272,7 +272,7 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
       here.end();
       there.end();
     }
-  }, 40_000);
+  }, 35_000);
 
   /**
    * The review of this change on #2154: where a task's commands run in a
@@ -356,7 +356,7 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
     } finally {
       for (const pid of left) killIfRunning(pid);
     }
-  }, 20_000);
+  }, 25_000);
 
   /**
    * The review of this change on #2154: a task carried on by another hands
@@ -493,7 +493,7 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
     } finally {
       for (const pid of left) killIfRunning(pid);
     }
-  }, 30_000);
+  }, 50_000);
 
   it("ends at its close though it holds none of the task's folders, here and on a computer that runs work", async () => {
     const crewmate = fakeCrewmate();
@@ -567,7 +567,7 @@ describe.skipIf(process.platform === "win32")("what a task's commands left runni
     } finally {
       for (const pid of left) killIfRunning(pid);
     }
-  });
+  }, 30_000);
 });
 
 /**

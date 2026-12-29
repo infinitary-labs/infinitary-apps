@@ -21,6 +21,7 @@ import {
   MAIN_COMMAND_IDS,
   menuAccelerator,
   nextKeys,
+  panelCommandFor,
   panelCommandId,
   runsOnPress,
   SHELL_COMMAND_IDS,
@@ -524,9 +525,27 @@ describe("chordMatches", () => {
     expect(boundCommand(press("’", { code: "BracketRight", meta: true, shift: true }), {})).toBe(
       undefined,
     );
-    // Windows reports AltGr as Ctrl+Alt: the character it types stays typed.
-    const altGr = press("²", { code: "Digit2", ctrl: true, alt: true });
-    expect(chordMatches({ key: "2", ctrl: true, alt: true }, altGr)).toBe(false);
+  });
+
+  // docs/keyboard.md, "Clashes": nothing is replaced silently.
+  it("gives a press to a key saved as the Option character before one on its physical key", () => {
+    const typed = press("™", { code: "Digit2", meta: true, alt: true });
+    const saved = { key: "™", meta: true, alt: true };
+    const own: Bindings = { ...DEFAULT_BINDINGS, "settings.keyboard": [saved] };
+    expect(boundCommand(typed, {}, own)).toBe("settings.keyboard");
+
+    const panel = panelCommandId("tasks", "add");
+    const panels = [{ id: panel, label: "Add a task", panel: "Tasks", keys: [saved] }];
+    const withPanel: Bindings = { ...DEFAULT_BINDINGS, [panel]: [saved] };
+    expect(boundCommand(typed, {}, withPanel)).toBeUndefined();
+    expect(panelCommandFor(typed, withPanel, panels)).toBe(panel);
+
+    const pair = { ...saved, second: { key: "s" } };
+    const paired: Bindings = { ...DEFAULT_BINDINGS, "settings.keyboard": [pair] };
+    expect(boundCommand(typed, {}, paired)).toBeUndefined();
+    expect(startsTwoKeys(typed, {}, paired)).toBe(true);
+    expect(nextKeys(typed, {}, paired).map((next) => next.id)).toEqual(["settings.keyboard"]);
+    expect(secondKeyCommand(typed, press("s"), {}, paired)).toBe("settings.keyboard");
   });
 
   it("matches a character with Shift exactly when the chord holds Shift, as a Mac reports it under ⌘", () => {

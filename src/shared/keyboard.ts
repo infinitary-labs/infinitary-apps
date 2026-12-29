@@ -382,21 +382,16 @@ const US_CHARACTERS: Readonly<Record<string, readonly [plain: string, shifted: s
 };
 
 /**
- * Whether a press under Option is a digit or punctuation chord's physical key:
- * a Mac then types another character (’ for ⌥⇧], ™ for ⌥2), as `letterOf`
- * handles for letters. Ctrl+Alt without ⌘ is left out, because Windows reports
- * AltGr that way and what it types must reach the field.
+ * The U.S. characters of the digit or punctuation key a press under Option is
+ * on. A Mac types another character there (’ for ⌥⇧], ™ for ⌥2), so the
+ * matcher and the recorder read the key, as `letterOf` does for letters.
  */
-function optionKeyMatches(chord: KeyChord, press: KeyPress): boolean {
-  if (!press.alt || (press.ctrl && !press.meta)) return false;
-  const characters = US_CHARACTERS[press.code];
-  if (!characters) return false;
-  const [plain, shifted] = characters;
-  if (chord.shift === true) return press.shift && (chord.key === plain || chord.key === shifted);
-  return chord.key === (press.shift ? shifted : plain);
+export function optionKeyCharacters(press: KeyPress) {
+  return press.alt ? US_CHARACTERS[press.code] : undefined;
 }
 
-export function chordMatches(chord: KeyChord, press: KeyPress): boolean {
+/** Whether a press is a chord by what it typed, a letter's physical key included. */
+function typedMatches(chord: KeyChord, press: KeyPress): boolean {
   if (
     press.meta !== (chord.meta === true) ||
     press.ctrl !== (chord.ctrl === true) ||
@@ -405,10 +400,61 @@ export function chordMatches(chord: KeyChord, press: KeyPress): boolean {
     return false;
   if (/^[a-z]$/.test(chord.key))
     return letterOf(press) === chord.key && press.shift === (chord.shift === true);
-  if (optionKeyMatches(chord, press)) return true;
   if (chord.key.length > 1 || chord.shift === true)
     return press.key === chord.key && press.shift === (chord.shift === true);
   return press.key === chord.key;
+}
+
+function optionKeyMatches(chord: KeyChord, press: KeyPress): boolean {
+  const characters = optionKeyCharacters(press);
+  if (!characters || chord.alt !== true) return false;
+  if (press.meta !== (chord.meta === true) || press.ctrl !== (chord.ctrl === true)) return false;
+  const [plain, shifted] = characters;
+  if (chord.shift === true) return press.shift && (chord.key === plain || chord.key === shifted);
+  return chord.key === (press.shift ? shifted : plain);
+}
+
+export function chordMatches(chord: KeyChord, press: KeyPress): boolean {
+  return typedMatches(chord, press) || optionKeyMatches(chord, press);
+}
+
+/**
+ * How `press` is matched among `keys`, every key it could be: one saved as the
+ * character it typed (a person's ’ or ™) takes the press from one that only
+ * shares its physical key.
+ */
+function matcherFor(press: KeyPress, keys: readonly KeyChord[]) {
+  return keys.some((key) => typedMatches(key, press)) ? typedMatches : chordMatches;
+}
+
+/** Every catalog and panel key that works where the press was. */
+function activeKeys(bindings: Bindings, context: KeyContext): KeyBinding[] {
+  const catalog: Partial<Record<string, KeyboardCommand>> = KEYBOARD_COMMANDS;
+  return Object.keys(bindings).flatMap((id) =>
+    scopeIsActive(catalog[id]?.scope ?? "window", context)
+      ? keysOf(bindings, id as AnyCommandId).filter((binding) => bindingIsActive(binding, context))
+      : [],
+  );
+}
+
+/** Whether a two-key binding is these two presses, among all that could be. */
+function pairMatcher(
+  first: KeyPress,
+  second: KeyPress,
+  bindings: Bindings,
+  context: KeyContext,
+): (binding: KeyBinding) => boolean {
+  const keys = activeKeys(bindings, context);
+  const starts = matcherFor(first, keys);
+  const follows = matcherFor(
+    second,
+    keys.flatMap((key) => (key.second && starts(key, first) ? [key.second] : [])),
+  );
+  return (binding) =>
+    binding.second !== undefined &&
+    bindingIsActive(binding, context) &&
+    starts(binding, first) &&
+    follows(binding.second, second);
 }
 
 /**
@@ -422,12 +468,13 @@ export function boundCommand(
   bindings: Bindings = DEFAULT_BINDINGS,
 ): CommandId | undefined {
   if (press.composing) return undefined;
+  const matches = matcherFor(press, activeKeys(bindings, context));
   return COMMAND_IDS.find(
     (candidate) =>
       scopeIsActive(KEYBOARD_COMMANDS[candidate].scope, context) &&
       bindings[candidate].some(
         (binding) =>
-          !binding.second && bindingIsActive(binding, context) && chordMatches(binding, press),
+          !binding.second && bindingIsActive(binding, context) && matches(binding, press),
       ),
   );
 }
@@ -444,10 +491,10 @@ export function panelCommandFor(
   context: KeyContext = {},
 ): PanelCommandId | undefined {
   if (press.composing || press.repeat) return undefined;
+  const matches = matcherFor(press, activeKeys(bindings, context));
   return panels.find((command) =>
     keysOf(bindings, command.id).some(
-      (binding) =>
-        !binding.second && bindingIsActive(binding, context) && chordMatches(binding, press),
+      (binding) => !binding.second && bindingIsActive(binding, context) && matches(binding, press),
     ),
   )?.id;
 }
@@ -459,10 +506,10 @@ export function startsTwoKeys(
   panels: readonly PanelCommand[] = [],
 ): boolean {
   if (press.composing) return false;
+  const matches = matcherFor(press, activeKeys(bindings, context));
   const starts = (keys: readonly KeyBinding[]) =>
     keys.some(
-      (binding) =>
-        binding.second && bindingIsActive(binding, context) && chordMatches(binding, press),
+      (binding) => binding.second && bindingIsActive(binding, context) && matches(binding, press),
     );
   return (
     COMMAND_IDS.some(
@@ -481,15 +528,8 @@ export function secondKeyPanelCommand(
   context: KeyContext = {},
 ): PanelCommandId | undefined {
   if (first.composing || second.composing) return undefined;
-  return panels.find((command) =>
-    keysOf(bindings, command.id).some(
-      (binding) =>
-        binding.second !== undefined &&
-        bindingIsActive(binding, context) &&
-        chordMatches(binding, first) &&
-        chordMatches(binding.second, second),
-    ),
-  )?.id;
+  const matches = pairMatcher(first, second, bindings, context);
+  return panels.find((command) => keysOf(bindings, command.id).some(matches))?.id;
 }
 
 /**
@@ -503,16 +543,11 @@ export function secondKeyCommand(
   bindings: Bindings = DEFAULT_BINDINGS,
 ): CommandId | undefined {
   if (first.composing || second.composing) return undefined;
+  const matches = pairMatcher(first, second, bindings, context);
   return COMMAND_IDS.find(
     (candidate) =>
       scopeIsActive(KEYBOARD_COMMANDS[candidate].scope, context) &&
-      bindings[candidate].some(
-        (binding) =>
-          binding.second !== undefined &&
-          bindingIsActive(binding, context) &&
-          chordMatches(binding, first) &&
-          chordMatches(binding.second, second),
-      ),
+      bindings[candidate].some(matches),
   );
 }
 
@@ -531,11 +566,10 @@ export function nextKeys(
   panels: readonly PanelCommand[] = [],
 ): NextKey[] {
   if (first.composing) return [];
+  const matches = matcherFor(first, activeKeys(bindings, context));
   const following = (id: AnyCommandId): NextKey[] =>
     keysOf(bindings, id).flatMap((binding) =>
-      binding.second !== undefined &&
-      bindingIsActive(binding, context) &&
-      chordMatches(binding, first)
+      binding.second !== undefined && bindingIsActive(binding, context) && matches(binding, first)
         ? [{ id, binding: { ...binding, second: binding.second } }]
         : [],
     );

@@ -302,6 +302,15 @@ describe("the keys a command may take", () => {
     expect(chordOfPress(press("F6"))).toEqual({ key: "F6" });
   });
 
+  // docs/keyboard.md, "Clashes": the recorder names the command a key already runs.
+  it("records an Option digit as its key, so the clash with the command there is named", () => {
+    const chord = chordOfPress(press("™", { meta: true, alt: true, code: "Digit2" }));
+    expect(chord).toEqual({ key: "2", meta: true, alt: true });
+    expect(clashesWith(DEFAULT_BINDINGS, "settings.keyboard", chord).map((c) => c.id)).toEqual([
+      "cards.review-model",
+    ]);
+  });
+
   it("finds two chords the same press would run", () => {
     expect(chordsOverlap({ key: "k", meta: true }, { key: "K", meta: true })).toBe(true);
     expect(chordsOverlap({ key: "k", meta: true }, { key: "k", meta: true, shift: true })).toBe(

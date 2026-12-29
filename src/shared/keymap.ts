@@ -21,6 +21,7 @@ import {
   type KeyPress,
   keysOf,
   type NextKey,
+  optionKeyCharacters,
   type PanelCommand,
   type PanelCommandId,
   scopeIsActive,
@@ -473,12 +474,16 @@ export function reservedKeys(system: KeySystem): readonly ReservedKey[] {
   ];
 }
 
-/** A chord as the recorder makes it from a press: the letter in lower case, Shift as held. */
+/**
+ * A chord as the recorder makes it from a press: the letter in lower case, the
+ * U.S. key's own character for a digit or punctuation key held with Option, so
+ * the clash check sees the keys the matcher reads, and Shift as held.
+ */
 export function chordOfPress(press: KeyPress): KeyChord {
   const letter = /^[a-z]$/i.test(press.key)
     ? press.key.toLowerCase()
     : /^Key([A-Z])$/.exec(press.code)?.[1]?.toLowerCase();
-  const key = letter ?? press.key;
+  const key = letter ?? optionKeyCharacters(press)?.[0] ?? press.key;
   return {
     key,
     ...(press.meta ? { meta: true } : {}),

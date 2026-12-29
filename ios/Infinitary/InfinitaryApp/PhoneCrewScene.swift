@@ -36,12 +36,13 @@ struct PhoneCrewScene: View {
                                                                     homeGroupsCrew: session.homeGroupsCrew),
                                   focus: session.projectFocus)
         let still = reduceMotion || phase != .active || !messageContext.cardsVisible || !visible || record != nil
+        let figure = figureDrawn
         GeometryReader { geometry in
             let viewport = PhoneSceneViewport(scene: CGSize(width: roster.width, height: roster.height),
                                               home: CGPoint(x: roster.homeX, y: roster.height / 2),
                                               size: geometry.size, generation: roster.generation, scale: scale)
             ScrollView([.horizontal, .vertical]) {
-                PhoneSceneControls(roster: roster, crew: renderer.crew, state: .of(onCall: session.call.on, busy: session.firstmateBusy), observed: session.firstmateObserved,
+                PhoneSceneControls(roster: roster, crew: renderer.crew, state: .of(onCall: session.call.on, busy: session.firstmateBusy), figure: figure, observed: session.firstmateObserved,
                                    offset: viewport.offset, scale: viewport.scale, preview: $preview, computerPreview: $computerPreview,
                                    previewComputer: $previewComputer, selection: selectedCrew, magnifying: pinching)
                     .frame(width: viewport.content.width, height: viewport.content.height)
@@ -69,7 +70,7 @@ struct PhoneCrewScene: View {
             // the scene under everything else across its whole window (`PhoneSceneBackdrop`), lined up with this frame.
             .anchorPreference(key: PhoneSceneBackdrop.Key.self, value: .bounds) { stage in
                 PhoneSceneBackdrop(stage: stage, renderer: renderer, roster: roster, state: .of(onCall: session.call.on, busy: session.firstmateBusy),
-                                   fold: CharacterFold(folding: session.firstmateFolding, starts: session.firstmateFoldStarts), still: still,
+                                   figure: figure, fold: CharacterFold(folding: session.firstmateFolding, starts: session.firstmateFoldStarts), still: still,
                                    running: !still && preview == nil, offset: viewport.offset, scale: viewport.scale, selection: selectedCrew,
                                    bracketed: preview.map { ($0.id, previewComputer ?? roster.groupID($0)) },
                                    lit: PhoneFocusLight.project(held: session.projectFocus, rested: rested(roster)
@@ -113,6 +114,7 @@ struct PhoneCrewScene: View {
         .onDisappear { visible = false; stopBrowsing(); syncClock(); CharacterCues.left(renderer.character) }
         .onChange(of: phase) { _, _ in if phase != .active { stopBrowsing() }; syncClock() }
         .onChange(of: reduceMotion) { _, _ in syncClock() }
+        .onChange(of: figureDrawn) { _, _ in syncClock() }
         .onChange(of: messageContext.cardsVisible) { _, _ in if !messageContext.cardsVisible { stopBrowsing() }; syncClock() }
         .onChange(of: record?.id) { _, _ in if record != nil { stopBrowsing() }; syncClock() }
         .onChange(of: preview?.id) { _, _ in if preview != nil { stopBrowsing() }; syncClock() }
@@ -253,12 +255,13 @@ struct PhoneCrewScene: View {
     private func syncClock() {
         // The captain's pick: the scene stands still where it is while a summary is open, so its brackets stay put.
         let running = visible && messageContext.cardsVisible && record == nil && preview == nil && !reduceMotion && phase == .active
-        if running { CharacterCues.shown.add(renderer.character); CharacterCues.crews.add(renderer.crew) }
-        else {
-            CharacterCues.shown.remove(renderer.character); CharacterCues.crews.remove(renderer.crew)
-            renderer.character.discardReactions(); renderer.crew.discardEffects()
-        }
+        // A hidden figure takes no cues, so showing it again replays nothing.
+        if running && figureDrawn { CharacterCues.shown.add(renderer.character) }
+        else { CharacterCues.shown.remove(renderer.character); renderer.character.discardReactions() }
+        if running { CharacterCues.crews.add(renderer.crew) }
+        else { CharacterCues.crews.remove(renderer.crew); renderer.crew.discardEffects() }
     }
+    private var figureDrawn: Bool { PhoneHomeFigure.drawn(saved: appearance?.homeFigure, heard: session.homeFigure) }
     private func computerCard(_ computer: PhoneSceneRoster.Computer) -> some View {
         VStack(alignment: .leading, spacing: PhoneTheme.space2) {
             HStack {
@@ -289,6 +292,7 @@ struct PhoneSceneControls: View {
     let roster: PhoneSceneRoster
     let crew: PhoneSceneMotion
     let state: PhoneCharacter.State
+    let figure: Bool
     let observed: Bool
     let offset: CGSize
     let scale: CGFloat
@@ -303,11 +307,13 @@ struct PhoneSceneControls: View {
             PhoneSceneTouches(crew: crew, roster: roster, offset: offset, scale: scale, selection: selection) { task, computer in
                 preview = task; previewComputer = computer; computerPreview = nil
             }
-            Color.clear.frame(width: 280 * scale, height: 280 * scale)
-                .accessibilityElement(children: .ignore).accessibilityLabel(PhoneMessages.phoneCharacterFirstMate())
-                .accessibilityValue(observed ? state.rawValue : PhoneMessages.phoneSceneActivityUnknown()).accessibilityIdentifier("phone-character")
-                .position(x: roster.homeX * scale + offset.width, y: roster.height / 2 * scale + offset.height)
-                .allowsHitTesting(false)
+            if figure {
+                Color.clear.frame(width: 280 * scale, height: 280 * scale)
+                    .accessibilityElement(children: .ignore).accessibilityLabel(PhoneMessages.phoneCharacterFirstMate())
+                    .accessibilityValue(observed ? state.rawValue : PhoneMessages.phoneSceneActivityUnknown()).accessibilityIdentifier("phone-character")
+                    .position(x: roster.homeX * scale + offset.width, y: roster.height / 2 * scale + offset.height)
+                    .allowsHitTesting(false)
+            }
             if roster.computers.count > 1 {
                 // An unnamed group, the first mate's ring with no project of its own, shows no name to press.
                 ForEach(roster.computers.filter { !$0.name.isEmpty }) { computer in

@@ -31,6 +31,9 @@ import UIKit
     /// INF-14053: Group crew animation (`PhoneCrewGrouping`), saved on this device only; nil until this device chooses
     /// or first hears the computer's own choice.
     var crewGrouping: String? { didSet { if let crewGrouping { PhoneCrewGrouping.save(crewGrouping) } } }
+    /// #1196: First mate on Home (`PhoneHomeFigure`), saved on this device only; nil until this device chooses or first
+    /// hears the computer's own choice.
+    var homeFigure: Bool? { didSet { if let homeFigure { PhoneHomeFigure.save(homeFigure) } } }
 
     init() {
         look = PhoneLook.saved()
@@ -45,6 +48,7 @@ import UIKit
         pencilSeen = PhonePencilTop.pencilSeen()
         swipeToDecide = PhoneSwipeToDecide.saved()
         crewGrouping = PhoneCrewGrouping.saved()
+        homeFigure = PhoneHomeFigure.saved()
         duoPanelsShown = UserDefaults.standard.bool(forKey: Self.duoPanelsKey)
     }
 
@@ -59,6 +63,12 @@ import UIKit
     func heardCrewGrouping(_ grouping: String?) {
         guard crewGrouping == nil, let seeded = PhoneCrewGrouping.seed(heard: grouping) else { return }
         crewGrouping = seeded
+    }
+
+    /// A computer's own choice was heard: a device that has not chosen starts from it, once, and keeps it.
+    func heardHomeFigure(_ drawn: Bool?) {
+        guard homeFigure == nil, let seeded = PhoneHomeFigure.seed(heard: drawn) else { return }
+        homeFigure = seeded
     }
 
     /// The window saw an Apple Pencil touch or hover, or iPadOS expects Pencil input.

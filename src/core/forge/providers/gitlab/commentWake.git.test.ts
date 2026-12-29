@@ -10,10 +10,9 @@ vi.mock("../../../utilityQos", async (importOriginal) =>
   (await import("../../../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
 );
 
-// The task's intent (the captain's "i get the feeling that gh is fully
-// integrated but that glab is not", filed as: wake the crewmate on new merge
-// request comments): a batch's merge request note goes to the change whose
-// commit touches the file it is on, read from the project's own copy.
+// Intent: issue #2170, waking the crewmate on new merge request comments: a
+// batch's merge request note goes to the change whose commit touches the file
+// it is on, read from the project's own copy.
 
 /** Git in a scratch copy that reads none of the person's signing or hook settings. */
 function gitIn(dir: string) {

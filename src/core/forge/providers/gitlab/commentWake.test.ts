@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { setup, WRITER } from "../../../../../tests/helpers/gitlabCommentWake";
 
-// The task's intent (the captain's "i get the feeling that gh is fully
-// integrated but that glab is not", filed as: wake the crewmate on new merge
-// request comments, reply to and resolve a discussion): the wake path through
-// the real GitLab forge, watcher and gateway against one GitLab stand-in whose
-// merge request time stands still.
+// Intent: issue #2170, waking the crewmate on new merge request comments and
+// replying to and resolving a discussion: the wake path through the real
+// GitLab forge, watcher and gateway against one GitLab stand-in whose merge
+// request time stands still.
 describe("comments on a GitLab merge request", () => {
   it("wakes with the note's discussion, reads it, replies and resolves through the gateway, and wakes on the reviewer's next note but never on its own reply", async () => {
     const h = setup();

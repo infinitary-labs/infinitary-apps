@@ -3,10 +3,9 @@ import { ForgeError } from "../../forge";
 import { OversizedRead } from "./client";
 import { readGitLabMergeRequestComments } from "./comments";
 
-// The task's intent (the captain's "i get the feeling that gh is fully
-// integrated but that glab is not", filed as: read a merge request's review
-// discussions and wake the crewmate on new comments): the comment wake reads
-// GitLab's discussions - who wrote each note and where, never its words.
+// Intent: issue #2170, reading a merge request's review discussions and waking
+// the crewmate on new comments: the comment wake reads GitLab's discussions -
+// who wrote each note and where, never its words.
 // Answers follow GitLab's published shape for
 // GET /projects/:id/merge_requests/:iid/discussions.
 const MR = "/projects/field-team%2Ffield-notes/merge_requests/413";

@@ -27,14 +27,16 @@ One pure function decides every Enter, `enterAction`, and the field calls `preve
 - an input method's Enter (`isComposing`, or keyCode 229) is `ignore` - it neither sends nor adds a line (the Korean 2-Set trap: a guard that only skips the send lets the textarea insert one);
 - Enter while recording, or while the field's host holds it read-only (a reply that is sending), is `ignore`;
 - Cmd or Ctrl + Enter always sends;
-- Shift or Option + Enter adds a line;
-- inside an open ``` code block Enter adds a line;
-- otherwise Enter sends;
+- with Ctrl+Enter or Alt+Enter chosen as the send key, every other Enter adds a line, except that Alt (Option) + Enter without Shift sends where it is the chosen key, inside a code block too;
+- with Enter as the send key, the default:
+  - Shift or Option + Enter adds a line;
+  - inside an open ``` code block Enter adds a line;
+  - otherwise Enter sends;
 - a held Enter sends once: its repeats are `ignore`, so an Enter held on a card's button that closes the card never sends the message focus goes back to (`docs/keyboard.md`, "Cards and frames"), while a held Shift+Enter adds a line per repeat.
 
 An Enter keydown cannot tell left Option from right.
 The chosen dictation key starts recording (`dictationKey.ts`, "Voice"), and Enter while recording is `ignore`.
-Otherwise Option+Enter adds a line and Command/Control+Enter sends, including while dictation is off.
+Otherwise Option+Enter and Command/Control+Enter do what the send key says, including while dictation is off.
 
 `isInsideOpenFence(text, caret)` counts the lines before the caret that open with ``` (indentation allowed), the caret's own line up to the caret; an odd count is inside. `~~~` and a ``` in the middle of a line are not fences.
 It is typed state, never a guess about the words.
@@ -48,7 +50,11 @@ Page Up and Page Down scroll the shown card body a screen from either field with
 With no eligible body, `ComposerField` leaves the key to the platform; the thread and panel-owned pages never take it from the field.
 Keyboard settings can change the message-field commands’ keys (`docs/keyboard.md`, "Cards and frames").
 Tab is never captured.
-There is no setting for the Enter key (the captain chose none).
+The send key is one of three choices in Settings → Keyboard (`docs/keyboard.md`, "What is saved"): Enter, the default, Ctrl+Enter (⌘Enter on a Mac) or Alt+Enter.
+No other key can be recorded for it.
+The message box, a card's reply, a task's Crewmate tab and a card note's comment follow it; in a note's comment the send key queues the note, and Cmd or Ctrl + Enter queues and sends.
+The hint under the message box and the key on Chat show the chosen key.
+A card body's questions, a panel's and Settings' own fields, a shared card's page and the iPhone, iPad and Android apps keep their own Enter.
 
 ### Shell keys
 
@@ -79,7 +85,7 @@ Each message field keeps its own undo history (`composerHistory.ts`), and Cmd+Z 
 
 - A run is the typing since the caret last moved: moving the caret, a click, or typing over a selection starts a new one.
   Deleting with Delete or Ctrl+H runs on the same way, apart from the typing around it.
-- A line the field adds (Shift+Enter, Option+Enter, Enter in a code block) ends its line's run, so Cmd+Z takes back one line at a time, its line break with it.
+- A line the field adds (any Enter that adds one) ends its line's run, so Cmd+Z takes back one line at a time, its line break with it.
 - Every other edit is a step of its own: a paste, a cut, a drop, file paths, Option+Delete, and each shell key's removal or Ctrl+Y.
 - Cmd+Z restores the words and the selection from before the step; Cmd+Shift+Z goes forward again until the next edit.
 - A draft replaced from outside (sent, recalled, a transcript) starts a new history, so a sent message never comes back through Cmd+Z; Up brings it back.

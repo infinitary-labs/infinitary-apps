@@ -8,6 +8,8 @@ The Preset row comes first, a `SettingRow` "Preset" with "A whole set of keys to
 Each keeps the keys you change in it." and `GroupedPills` at its end: Vim, Emacs, VS Code and Tmux, then Legacy only for a profile updated from a version before presets.
 The pills take Tab once and the arrows between them, and are disabled while a row records or saves.
 Picking one installs its keys at once; the keys a person changed in each preset come back when it is picked again.
+Under it a `SettingRow` "Send key" says which key sends a message and what the others then do, with `GroupedPills` Enter, ⌘Enter and ⌥Enter (Ctrl+Enter and Alt+Enter off the Mac) at its end.
+Picking one saves at once, and Reset all keys brings Enter back.
 While Tmux is chosen, the Prefix row follows: a `SettingRow` "Prefix" with "The key every Tmux key starts with, such as ⌃B then N for the next card.
 It works anywhere, while typing too.
 Changing it here moves every key that starts with it." and at its end the prefix as one `KeyCap`, a secondary `Button` sm "Record" and a ghost `Button` sm "Reset" (disabled while the prefix is ⌃B), named "Record a key for the prefix" and "Reset the prefix to its own key" for assistive technology.

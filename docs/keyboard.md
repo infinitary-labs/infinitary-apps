@@ -196,7 +196,7 @@ These keys are not commands and keep their own owners:
   and Escape while a shown one is still drawn,
   which the window and each page take before any other owner (`docs/private-details.md`,
   "Showing a detail" and "Hidden secrets");
-- Enter, which `enterAction` decides and which has no setting (`docs/composer.md`);
+- Enter, which `enterAction` decides; the one setting is the send key, a choice of three and no recorded key (`docs/composer.md`, "Keys");
 - ⌘Z and ⇧⌘Z in a message field, which `historyKey` reads and the field answers from its own undo history, with no setting (`docs/composer.md`, "Undo");
 - Tab and Shift+Tab, which move focus the platform's way;
 - the Mac's own editing keys (Cmd+C, Option+Delete, Ctrl+A, ...);
@@ -1123,6 +1123,7 @@ A preset's keys pass the rules a person's key does ("Which keys a command may ta
 ### What is saved
 
 `SavedKeymap` is versioned (`version: 2`) and holds the chosen preset, the commands a person changed in it, each with the keys that replace the preset's, and the changes kept for each other preset (`kept`), so picking a preset again brings its changes back (`withPreset`); an empty list is no key at all, which is not the same as a command missing, which keeps the preset's keys.
+A send key other than Enter is kept as the `send-key` entry of `kept`, which builds without the setting keep as they find it, so they still read the rest; Reset all keys removes it.
 It also holds tmux's prefix (`prefix`) once a person changed it from ⌃B, kept whichever preset is chosen; Reset all keys on tmux puts ⌃B back.
 A saved `version: 1` value, from before presets, reads as Legacy with its changes; nothing saved reads as a new profile's preset.
 An updated profile's first launch saves an empty `version: 1` value when it has none (the last migration in `src/core/storage/migrations.ts`, which a new profile's fresh database skips), so it reads as Legacy too.

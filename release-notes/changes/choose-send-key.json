@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "choose-send-key",
+      "kind": "feature",
+      "area": "message-box",
+      "title": "Choose the key that sends a message",
+      "body": "In Settings, Keyboard, set Send key to Ctrl+Enter (⌘Enter on a Mac) or Alt+Enter, and Enter alone adds a new line. Enter still sends unless you change it.",
+      "picture": {
+        "dark": "choose-send-key-dark.webp",
+        "light": "choose-send-key-light.webp",
+        "alt": "Keyboard settings with the Send key row offering Enter, Ctrl+Enter and Alt+Enter"
+      },
+      "docsSite": ["the-first-mate"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

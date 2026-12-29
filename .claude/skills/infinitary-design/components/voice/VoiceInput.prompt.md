@@ -88,8 +88,8 @@ On desktop, for one minute after the newest message was sent, a revert icon stan
 A taken-back message draws Reverted in `--text-xs --fg-3` 8 px before its bubble, which drops to 4% `--fg-1` with its words struck in `--fg-3`; its reply line says what the first mate undid, or Reverted before your first mate read it.
 Up inside that minute marks the recalled draft: Replaces your last message in `--text-xs --fg-3` over the field, and the hint ⏎ replaces · Esc sends as new; Esc drops the mark and keeps the words (`docs/composer.md` "Recall and a failed send").
 
-Keys: Enter sends.
-Shift+Enter or Option+Enter adds a line (right Option is the default voice key; Enter while recording is ignored).
+Keys: Enter sends, unless the person chose Ctrl+Enter or Alt+Enter as the send key in Settings → Keyboard; then every other Enter adds a line, and the hint reads that key for send and ⏎ for new line.
+With Enter as the send key, Shift+Enter or Option+Enter adds a line (right Option is the default voice key; Enter while recording is ignored).
 Cmd+Enter (Ctrl+Enter) always sends.
 Inside an open ``` code block - an odd number of fence lines before the caret; `~~~` and a mid-line ``` do not count - Enter adds a line.
 An Enter that confirms an input-method candidate (Japanese, Chinese, Korean) neither sends nor adds a line.
@@ -99,7 +99,7 @@ Keyboard settings can change these keys.
 Shell keys work beside the Mac's own: Ctrl+U removes to the line's start, Ctrl+K to its end, Ctrl+W the word before the caret, and Ctrl+Y types back what they removed.
 The Mac's other Control keys (Ctrl+A, Ctrl+E and the rest) and every Cmd and Option key keep their usual meaning.
 Tab is never captured.
-There is no setting for the Enter key.
+The send key is a choice of three; no other key is recorded for it.
 
 Chips live in the chip row inside the shell, never above it.
 Every paste over 20 lines or 2,000 characters becomes a file chip: mono thumbnail, first non-blank line, “file · N lines · N KB”, and Remove (“Remove file, N lines”).

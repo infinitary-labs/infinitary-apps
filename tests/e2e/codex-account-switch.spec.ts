@@ -107,7 +107,11 @@ function seedAccounts(userDataDir: string, secondUseOn?: string[]): void {
   seedAccountRegistry(userDataDir, accounts, { "openai-codex": FIRST.id });
 }
 
-/** Both allowances as last read: the first account's session window is the one that runs out. */
+/**
+ * Both allowances as last read: the first account's session window is the one
+ * that runs out. It reads above `CREW_NEAR_FLOOR_PERCENT`, below which a new
+ * task leaves the preferred account for the fuller one before any limit.
+ */
 function allowances(resetsAt: number): string {
   const row = (accountId: string, accountLabel: string, session: number) => ({
     provider: "codex",
@@ -140,7 +144,7 @@ function allowances(resetsAt: number): string {
   return seedQuotaFixture(scratchDir("infinitary-codex-switch-quota-"), {
     generatedAt: new Date().toISOString(),
     fetchedAt: Date.now(),
-    providers: [row(FIRST.id, FIRST.label, 5), row(SECOND.id, SECOND.label, 90)],
+    providers: [row(FIRST.id, FIRST.label, 30), row(SECOND.id, SECOND.label, 90)],
   });
 }
 

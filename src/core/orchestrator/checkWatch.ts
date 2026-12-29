@@ -646,14 +646,7 @@ export class CheckWatcher {
     const conflict = conflictFacts(read);
     if (conflict) {
       if (observation && observation.id === conflict.observationId && !observation.forwarded)
-        this.notifyObservation(
-          taskId,
-          {
-            facts: { kind: "checks-settled", ...conflict.facts },
-            once: conflictOnce(conflict.facts.head),
-          },
-          observation.id,
-        );
+        this.notifyConflict(taskId, conflict, before, after.delivery, false);
       return;
     }
     const checks = after.delivery?.checks;
@@ -831,6 +824,41 @@ export class CheckWatcher {
     besideRound(() => this.host.runKept?.(taskId));
   }
 
+  private notifyConflict(
+    taskId: string,
+    { facts, observationId }: NonNullable<ReturnType<typeof conflictFacts>>,
+    before: TaskRecord["delivery"],
+    after: TaskRecord["delivery"],
+    endingWatch: boolean,
+  ): void {
+    const conflictReceipt = conflictOnce(facts.head);
+    const observation = after?.ciObservation;
+    let once = conflictReceipt;
+    let notice: SettledFacts = facts;
+    if (observation && observation.id === observationId && this.host.inbox.woken(taskId, once)) {
+      const heard =
+        before?.ciObservation?.forwarded && before.checks?.headSha === facts.head
+          ? before.checks.items
+          : [];
+      const newFailure = after?.checks?.items.some(
+        (check) =>
+          isRedCheckState(check.state) &&
+          !heard.some((item) => item.name === check.name && item.state === check.state),
+      );
+      // Keep the receipt chosen before enqueue if this is a retry of that reading.
+      once =
+        observation.notice ??
+        (newFailure ? `check-observation:${observation.id}` : conflictReceipt);
+      if (once !== conflictReceipt) notice = { ...facts, outcome: "observed" };
+    }
+    if (endingWatch && !this.host.inbox.woken(taskId, once)) this.host.tasks.turns.endIdle(taskId);
+    this.notifyObservation(
+      taskId,
+      { facts: { kind: "checks-settled", ...notice }, once },
+      observationId,
+    );
+  }
+
   private steer(taskId: string, wake: TypedWake): Promise<unknown> {
     return besideRound(() => this.host.steer(taskId, wake));
   }
@@ -856,6 +884,7 @@ export class CheckWatcher {
       this.clear(taskId);
       return;
     }
+    const before = this.host.tasks.get(taskId)?.delivery;
     let read: WatchedReading;
     try {
       read = await this.host.read(taskId, afterTurn, asked);
@@ -900,7 +929,11 @@ export class CheckWatcher {
     });
     // The missing checks will not start while the pull request conflicts (#1757).
     const conflict = conflictFacts(read);
-    if (conflict) return this.end(taskId, current, conflict.facts, conflict.observationId);
+    if (conflict) {
+      this.notifyConflict(taskId, conflict, before, after.delivery, true);
+      this.clear(taskId);
+      return;
+    }
     // A rate limit says nothing of the checks, so it is waited out, past the
     // bound too, before anything is told or recorded as told.
     if (read.kind === "failed" && read.retryAt !== undefined && waitsOutRefusal(current.since, now))
@@ -1060,7 +1093,7 @@ export class CheckWatcher {
    * The wait's end opens a new idle episode, as a timed wait's does.
    */
   private end(taskId: string, watch: CiWatch, facts: SettledFacts, observationId?: string): void {
-    const once = facts.outcome === "conflict" ? conflictOnce(watch.head) : checkWatchOnce(watch);
+    const once = checkWatchOnce(watch);
     if (!this.host.inbox.woken(taskId, once)) this.host.tasks.turns.endIdle(taskId);
     this.notifyObservation(
       taskId,

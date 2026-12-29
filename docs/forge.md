@@ -5324,6 +5324,8 @@ The design follows the firstmate repo's PR poll: a watcher that is not a model, 
   a rate limit refusal or a merge confirmation alone) backs off from when it ran.
   Changed raw readings retain a durable `ciObservation` identity until a crew tool response or the existing inbox forwards them.
   The quiet reader forwards changed observations once, including across a restart; only the crew's declaration changes readiness.
+  A standing watch and the quiet refresh share one conflict alert per head commit.
+  Later check failures at that head still get a check notice, even while the pull request conflicts.
   If a pull request no longer reads as conflicting, the quiet reader does not forward the same checks again just because the conflict is no longer reported.
   Unchanged readings start no model turn.
   A reading of finished checks also carries how GitHub reads the open pull request at that version (`WatchedReading.readiness`); when it reads clean at the version a kept approval waits on GitHub's branch rules (`protected`), the reader runs that approval at once, with no turn of the crewmate's (issue #1170, `waitsOnRulesAt`).

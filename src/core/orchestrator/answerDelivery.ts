@@ -59,6 +59,13 @@ export type DeliveryFacts = {
   retryOf?: string;
   /** The readable receipt when the saved turn text also carries model-only detail. */
   receipt?: string;
+  /**
+   * When a later turn last read an answer the message waited on: a
+   * crewmate's answer to a question passed on for it, or a command's that
+   * outlived its turn (`AnswerDeliveryCheck.adopt`). A card brought forward
+   * before then stops counting as the message's answer.
+   */
+  answerReadAt?: number;
 };
 
 /** An entry as the recorder takes it: the check stamps `at`. */
@@ -112,7 +119,12 @@ function entryOf(value: unknown): DeliveryEntry | undefined {
 export function parseDeliveryFacts(json: string | null | undefined): DeliveryFacts {
   if (!json) return { entries: [] };
   try {
-    const parsed = JSON.parse(json) as { entries?: unknown; retryOf?: unknown; receipt?: unknown };
+    const parsed = JSON.parse(json) as {
+      entries?: unknown;
+      retryOf?: unknown;
+      receipt?: unknown;
+      answerReadAt?: unknown;
+    };
     const entries = Array.isArray(parsed.entries)
       ? parsed.entries.flatMap((value) => entryOf(value) ?? [])
       : [];
@@ -120,6 +132,7 @@ export function parseDeliveryFacts(json: string | null | undefined): DeliveryFac
       entries,
       ...(typeof parsed.retryOf === "string" ? { retryOf: parsed.retryOf } : {}),
       ...(typeof parsed.receipt === "string" ? { receipt: parsed.receipt } : {}),
+      ...(typeof parsed.answerReadAt === "number" ? { answerReadAt: parsed.answerReadAt } : {}),
     };
   } catch {
     return { entries: [] };

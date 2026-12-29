@@ -108,6 +108,26 @@ function fixture() {
     check.note({ outcome: "action", kind: "card", tool: "emit_card", ref: id }, read);
     return card;
   };
+  /** A crewmate's card already up on the task, from before the message. */
+  const crewCard = (id: string, taskId: string, title: string) => {
+    const card: Card = {
+      id,
+      taskId,
+      author: "crewmate",
+      priority: 30,
+      title,
+      meta: "crewmate 2",
+      body: "<p>Merge it?</p>",
+      actions: [],
+      status: "ready",
+      createdAt: later(),
+    };
+    up.push(card);
+    return card;
+  };
+  /** The first mate brings a card forward with `app_change` show-card, as `FirstmateAgent.appActionRecorded` records it. */
+  const bringForward = (id: string, read: readonly string[]) =>
+    check.note({ outcome: "action", kind: "shown", tool: "app_change", ref: id }, read);
   const retries = () =>
     inbox
       .allFor(FIRSTMATE_RECIPIENT)
@@ -135,6 +155,8 @@ function fixture() {
     crewmateAnswers,
     wakeTurn,
     showCard,
+    crewCard,
+    bringForward,
     retries,
     delivery,
     state,
@@ -296,6 +318,44 @@ describe("a request asked for a captain's message", () => {
     f.check.sweep();
     expect(f.retries()).toEqual([]);
     expect(f.delivery("m1")).toBe("covered");
+  });
+});
+
+// The maintainers' review of the fix that counts a card brought forward as the
+// message's answer: "bring up the card for PR 915 and ask whether its tests
+// ran" brings the card forward and asks its crewmate, which only ties the task
+// to the message. The card answers only the first half.
+describe("a card brought forward for a message that also asked a crewmate", () => {
+  it("keeps the one retry when the turn reading the crewmate's answer leaves it in closing words", () => {
+    const f = fixture();
+    f.longTask("t915", "Fix the upload retry");
+    const card = f.crewCard("card-t915-merge", "t915", "Merge the upload retry fix?");
+    let request = "";
+    f.captainTurn("m1", "bring up the card for PR 915 and ask whether its tests ran", () => {
+      f.bringForward(card.id, ["m1"]);
+      request = f.askTask("m1", "t915", "Did the tests run on PR 915?");
+    });
+    expect(f.state("m1")).toEqual({ kind: "working" });
+    expect(f.retries()).toEqual([]);
+
+    f.crewmateAnswers("t915", request);
+    f.wakeTurn();
+    expect(f.retries()).toEqual(["m1"]);
+  });
+
+  it("counts a card brought forward in the turn that read the crewmate's answer", () => {
+    const f = fixture();
+    f.longTask("t915", "Fix the upload retry");
+    const card = f.crewCard("card-t915-merge", "t915", "Merge the upload retry fix?");
+    let request = "";
+    f.captainTurn("m1", "bring up the card for PR 915 and ask whether its tests ran", () => {
+      f.bringForward(card.id, ["m1"]);
+      request = f.askTask("m1", "t915", "Did the tests run on PR 915?");
+    });
+    f.crewmateAnswers("t915", request);
+    f.wakeTurn((read) => f.bringForward(card.id, read));
+    expect(f.retries()).toEqual([]);
+    expect(f.state("m1")).toEqual({ kind: "answered", cardId: card.id });
   });
 });
 

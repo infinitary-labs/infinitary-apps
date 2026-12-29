@@ -454,9 +454,13 @@ export class AskEnding {
     // see it, whoever wrote the card; on a crewmate's card the first mate's
     // own line is only a comment, so the reply check above never sees one.
     // Once the message's own work started, the card was only that work's
-    // start, as spoken words are below.
+    // start, as spoken words are below. One brought forward before a later
+    // turn read an answer the message waited on was only that wait's start
+    // too; one brought forward in that turn still counts.
+    const answerRead = ask.deliveryFacts.answerReadAt ?? Number.NEGATIVE_INFINITY;
     const shown = entries.findLast(
-      (entry) => entry.outcome === "action" && entry.kind === "shown" && entry.ref,
+      (entry) =>
+        entry.outcome === "action" && entry.kind === "shown" && entry.ref && entry.at >= answerRead,
     );
     if (shown?.ref && !workStarted()) return { kind: "accepted", cardId: shown.ref };
     // A reply a live call spoke to the captain answers a message whose own

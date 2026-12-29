@@ -314,7 +314,7 @@ describe('a work computer\'s browser stop, heard at the home (docs/task-browser.
 // that computer, stands, and only a home that never answered counts as on.
 describe("a work computer's browser under the home's policy key (docs/task-browser.md, \"Under the organization's policy\")", () => {
   /** What the home says, changed between opens; null changes is a computer that has not heard them since its start. */
-  type Home = { changes: string[] | null; key: boolean; answers: boolean };
+  type Home = { changes: string[] | null; key: boolean; answers: boolean; hidden?: boolean };
 
   /** A computer that runs work beside its home; each `open` opens one task's browser there and returns what the host was asked. */
   async function computerThere(
@@ -334,16 +334,19 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
       deviceOf: () => "work",
       nameOf: () => "Work computer",
       installedOnly: () => home.key,
+      hidden: () => home.hidden === true,
       note: () => {},
       onChange: () => {},
       onReturned: () => {},
       log: () => {},
     });
     const asked: (true | undefined)[] = [];
+    const hidden: (true | undefined)[] = [];
     const computer = await ComputerBrowsers.open({
       host: {
         open: async (input) => {
           asked.push(input.installedOnly);
+          hidden.push(input.hidden);
           return new FakePage(input);
         },
       },
@@ -364,7 +367,11 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
         // HomeLink.invoke refuses at once while the home is out of reach.
         if (!home.answers) throw new Error("The home is out of reach.");
         workRequests["inf:work:browser-policy"].request.parse(args);
-        return { installedOnly: placed.installedOnly() };
+        return {
+          installedOnly: placed.installedOnly(),
+          // A home older than Hide task browsers says nothing of it.
+          ...(home.hidden !== undefined ? { hidden: placed.hidden() } : {}),
+        };
       },
       ask: async () => undefined,
       homeChanges: () => home.changes,
@@ -381,6 +388,8 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
         await computer.browsers.forTask(task).close();
         return asked.at(-1);
       },
+      /** Whether the last browser opened there was asked to start with no window. */
+      hidden: () => hidden.at(-1),
       /** What a crewmate reads on opening a page, with no engine asked when it is refused. */
       go: async () =>
         (await computer.browsers.forTask("t9").navigate({ url: "https://example.com/" })).text,
@@ -456,6 +465,35 @@ describe("a work computer's browser under the home's policy key (docs/task-brows
     // A home never heard keeps every page from opening (docs/managed-policy.md,
     // "The crew's browser"), which holds more than its engine key alone.
     expect(await after.go()).toContain("Your organization");
+  });
+
+  // Outside issue #2122 and its approved plan: Hide task browsers holds on every computer.
+  it("starts a browser with no window while the home hides task browsers, its last answer standing out of reach and across a restart", async () => {
+    const file = join(scratchDir("infinitary-work-engine-kept-"), "home-browser-engine.json");
+    const home: Home = { changes: NEWER, key: false, answers: true, hidden: true };
+    const there = await computerThere(home, false, file);
+    await there.open();
+    expect(there.hidden()).toBe(true);
+    home.answers = false;
+    home.hidden = false;
+    await there.open();
+    expect(there.hidden()).toBe(true);
+    const restarted = await computerThere(
+      { changes: null, key: false, answers: false },
+      false,
+      file,
+    );
+    await restarted.open();
+    expect(restarted.hidden()).toBe(true);
+    home.answers = true;
+    await there.open();
+    expect(there.hidden()).toBeUndefined();
+  });
+
+  it("keeps a browser's window under a home older than Hide task browsers", async () => {
+    const there = await computerThere({ changes: NEWER, key: false, answers: true });
+    await there.open();
+    expect(there.hidden()).toBeUndefined();
   });
 
   it("asks an older home nothing, since it has no such key", async () => {

@@ -168,7 +168,12 @@ const MANAGED_BROWSER_ENGINE = contractChange("managed-browser-engine");
 const HOME_BROWSER_RULES = contractChange("home-browser-rules");
 
 /** The home's last answer to `inf:work:browser-policy`, saved here. */
-type HomeKey = { installedOnly: boolean; rules?: BrowserRuleValues | null };
+type HomeKey = {
+  installedOnly: boolean;
+  rules?: BrowserRuleValues | null;
+  /** The person's Hide task browsers at the home; an older home's is off. */
+  hidden: boolean;
+};
 /** A home that takes a browser's audit events (`audit-events.md`). */
 const AUDIT_EVENTS = contractChange("audit-events");
 /** A home that takes the shell commands' audit events too (`audit-shell-commands.md`). */
@@ -206,6 +211,8 @@ export class ComputerBrowsers {
       disabled,
       installedOnly: (task) => this.installedOnly(task),
       inside: async (task) => options.environments?.loopback(task),
+      // Read after `installedOnly` asked the home, whose answer carries it.
+      hidden: () => this.homeKey()?.hidden === true,
       // The organization's browser rules here are the strictest of this
       // computer's own and its home's (docs/managed-policy.md).
       rules: () =>
@@ -351,7 +358,7 @@ export class ComputerBrowsers {
     if (changes === null) return undefined;
     if (!listsChange(changes, MANAGED_BROWSER_ENGINE)) {
       // An older home has no such key: kept as its answer, so a restart while it is away is not a home never heard.
-      this.keepHomeKey({ installedOnly: false, rules: null });
+      this.keepHomeKey({ installedOnly: false, rules: null, hidden: false });
       return false;
     }
     const said = await this.options
@@ -362,7 +369,11 @@ export class ComputerBrowsers {
     const rules = listsChange(changes, HOME_BROWSER_RULES)
       ? (said.rules ?? UNKNOWN_HOME_BROWSER_RULES)
       : null;
-    this.keepHomeKey({ installedOnly: said.installedOnly, rules });
+    this.keepHomeKey({
+      installedOnly: said.installedOnly,
+      rules,
+      hidden: said.hidden === true,
+    });
     return said.installedOnly;
   }
 
@@ -405,12 +416,14 @@ export class ComputerBrowsers {
         device?: unknown;
         installedOnly?: unknown;
         rules?: unknown;
+        hidden?: unknown;
       };
       if (kept.device !== device || typeof kept.installedOnly !== "boolean") return undefined;
       const rules = kept.rules === null ? null : browserRuleValuesSchema.safeParse(kept.rules).data;
       this.homeKeyHeld = {
         installedOnly: kept.installedOnly,
         ...(rules !== undefined ? { rules } : {}),
+        hidden: kept.hidden === true,
       };
     } catch {
       // No saved answer: the home never answered.

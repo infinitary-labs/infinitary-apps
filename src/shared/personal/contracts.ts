@@ -1117,6 +1117,7 @@ export type PanelChangeSetting =
   | "firstmate-account"
   | "firstmate-model"
   | "font"
+  | "hidden-browsers"
   | "home-move-cancel"
   | "inbox-link"
   | "integration-check"
@@ -1158,11 +1159,10 @@ export type PanelChangeSetting =
 /**
  * The settings a panel that names them (`manifest.json` `"actions"`) changes,
  * and for one from elsewhere that the captain agreed to. A change counts only
- * while their own click or key is in this panel or card, as a task move does;
- * it runs as theirs, through the same checks as Settings, and
- * Activity names the panel it came from. `value` is what the setting's
- * catalog line takes, such as `{ theme: "light" }` for `theme`; a refusal
- * comes back as the app's words, with nothing changed.
+ * while their own click or key is in this panel or card, as a task move does; it
+ * runs as theirs, through the same checks as Settings, and Activity names the panel
+ * it came from. `value` is what the setting's catalog line takes, such as
+ * `{ theme: "light" }` for `theme`; a refusal comes back as the app's words, with nothing changed.
  */
 export type PanelSettingChanges = {
   change: (action: PanelChangeSetting, value: Record<string, unknown>) => Promise<PanelMoveResult>;

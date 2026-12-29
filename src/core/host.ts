@@ -410,6 +410,13 @@ export type HostBrowserOpen = HostPageEvents & {
    * opens it in the built-in engine; it throws `HostEngineRefused` instead.
    */
   installedOnly?: true;
+  /**
+   * The person's Hide task browsers is on (docs/task-browser.md, "Hidden task
+   * browsers"): an installed Chrome or Edge that starts for this browser
+   * starts with no window. One already running with browsers open is joined
+   * as it is. The built-in engine never has a window, so it reads nothing.
+   */
+  hidden?: true;
 };
 
 /**
@@ -440,11 +447,12 @@ export type HostKeptProfiles = {
    * In each kept profile, remove the cookies `pick` chooses from all it
    * holds, and clear the local storage, page databases and caches of each
    * of `origins`. A profile whose engine is not on this computer is left
-   * alone.
+   * alone. An engine started only for this has no window when `hidden`.
    */
   forget: (
     pick: (cookies: readonly HostCookie[]) => HostCookie[],
     origins: readonly string[],
+    hidden?: boolean,
   ) => Promise<void>;
   /**
    * Empty each kept profile: every cookie and every origin's site data,
@@ -594,8 +602,8 @@ export type HostBrowserPage = {
    * Bring the engine's own window of this page forward on the computer it
    * runs on, or put it away again (docs/task-browser.md, "A passkey in
    * Chrome"): only an engine that draws a passkey's prompt in a window of
-   * its own has it. Absent on the built-in engine and on Chrome on Linux,
-   * whose page has no window to show a passkey's prompt in.
+   * its own has it. Absent on the built-in engine, and on a Chrome with no
+   * window to show a passkey's prompt in: a hidden one, and any on Linux.
    */
   showWindow?: (shown: boolean) => Promise<void>;
   /**
@@ -630,7 +638,12 @@ export const FRESH_PROFILES_FOLDER = "task-browser-profiles";
 
 /** The selected engine, or the built-in engine with the last typed refusal if any. */
 export type HostBrowserEngine =
-  | { kind: InstalledBrowser; version: string }
+  | {
+      kind: InstalledBrowser;
+      version: string;
+      /** Started with no window for Hide task browsers, which a site can tell from its user agent. */
+      hidden?: true;
+    }
   | { kind: "built-in"; fallback?: HostChromeFallback };
 
 /**

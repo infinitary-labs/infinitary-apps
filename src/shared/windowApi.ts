@@ -1159,6 +1159,9 @@ export type FirstmateApi = SignInsApi & {
     turnAddedOn: (id: string) => Promise<{ ok: true }>;
     getPersonalResources: () => Promise<boolean>;
     setPersonalResources: (enabled: boolean) => Promise<boolean>;
+    /** Whether task browsers in Chrome and Edge start with no window, on every computer. */
+    getHiddenBrowsers: () => Promise<boolean>;
+    setHiddenBrowsers: (hidden: boolean) => Promise<boolean>;
     /** The app's own cost limit for each task (docs/usage.md, "The cost limit"). */
     getCostLimit: () => Promise<AppCostLimitView>;
     setCostLimit: (limit: CostLimit) => Promise<AppCostLimitView>;

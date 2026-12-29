@@ -24,6 +24,7 @@ O Google recusa o login em um navegador embutido em um app, então entrar no Goo
 Em um computador que sua organização gerencia, o administrador pode exigir o Chrome ou o Edge: então cada navegador começa com um perfil novo sob a política de navegador da organização e, se nenhum puder ser usado, o navegador não abre, e o tripulante e a aba Navegador dizem por quê.
 A janela dele continua minimizada, e as imagens que o tripulante tira da página nunca a trazem para a sua tela.
 Ela pode aparecer por um instante quando um site abre uma segunda página; no Linux, o Chrome e o Edge funcionam sem janela, então nada aparece.
+Você pode [ocultá-la](#hide-task-browsers) para que nunca apareça.
 Nada que uma página peça se abre sozinho no seu próprio navegador ou em outro app.
 Um login que tenta chegar a um app do seu computador, como um autenticador, é recusado enquanto o tripulante conduz.
 Enquanto você tem o controle, a linha acima da página pergunta a você antes, ou diz que a página tentou abrir outro app.
@@ -179,6 +180,20 @@ A lista fica em **Sites privados**, em Ajustes → **Integrações**, e vale em 
 Um site da lista abre por https ou http, a partir de qualquer página, como em um navegador comum.
 Ele nunca alcança um programa que escuta apenas dentro do próprio computador.
 Um link para um site da lista em um cartão ou na conversa dele também abre no seu navegador padrão, por https ou http ([Links em um cartão](/pt-br/cards-and-decisions/#links-in-a-card)).
+
+## Ocultar os navegadores das tarefas {#hide-task-browsers}
+
+**Ocultar os navegadores das tarefas**, em Ajustes → **Integrações**, abaixo de Sites privados, faz os navegadores das tarefas no Chrome e no Edge funcionarem sem janela nenhuma.
+Fica desativado até você ativar, e vale em todos os seus computadores.
+No Linux eles já funcionam sem janela, então ali a opção não muda nada.
+Uma mudança vale na próxima vez que o navegador iniciar, e um navegador aberto continua como está.
+Você continua podendo assistir e assumir o controle na aba Navegador da tarefa.
+
+Enquanto os navegadores das tarefas estão ocultos:
+
+- o Google recusa um novo login, então desative a opção antes de entrar no Google; um login do Google que você já guardou permanece;
+- outros sites podem recusar o navegador;
+- as chaves de acesso não ficam disponíveis, mesmo enquanto você tem o controle.
 
 ## Compras e reservas são decisão sua {#purchases-and-bookings-are-yours}
 

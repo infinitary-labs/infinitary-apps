@@ -134,6 +134,8 @@
   },
   "cardBrowserGoogleRefused": "Google từ chối đăng nhập trong trình duyệt tích hợp vào ứng dụng. Khi máy tính chạy trình duyệt có Google Chrome, trình duyệt tác vụ sẽ dùng Chrome.",
   "cardBrowserGoogleRefusedHeld": "Google từ chối đăng nhập trong trình duyệt tích hợp vào ứng dụng. Hãy cài Google Chrome trên máy tính chạy trình duyệt, rồi trả lại quyền điều khiển.",
+  "cardBrowserGoogleRefusedHidden": "Google từ chối đăng nhập ở đây. Khi tắt Ẩn trình duyệt tác vụ và các trình duyệt bị ẩn đã đóng, trình duyệt mới sẽ có cửa sổ.",
+  "cardBrowserGoogleRefusedHiddenHeld": "Google từ chối đăng nhập trong trình duyệt bị ẩn. Hãy tắt Ẩn trình duyệt tác vụ, rồi trả lại quyền điều khiển.",
   "cardBrowserHandFailed": "{place} không thể bàn giao trình duyệt ngay lúc này.",
   "cardBrowserHidePage": "Ẩn trang này với thủy thủ · dành cho trang hiển thị khóa hoặc mã mới",
   "cardBrowserHttpUpdate": "Infinitary trên máy tính chạy trình duyệt này cần được cập nhật trước khi có thể mở trang qua http.",

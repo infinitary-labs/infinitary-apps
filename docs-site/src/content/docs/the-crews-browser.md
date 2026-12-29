@@ -24,6 +24,7 @@ Google refuses sign-in in a browser built into an app, so a Google sign-in in a 
 On a computer your organization manages, its administrator can require Chrome or Edge: then each browser starts with a fresh profile under the organization's browser policy, and with neither usable the browser does not open, and the crewmate and the Browser tab say why.
 Its window stays minimized, and the crewmate's pictures of the page never bring it onto your screen.
 It can appear for an instant when a site opens a second page; on Linux, Chrome and Edge run with no window, so nothing appears.
+You can [hide it](#hide-task-browsers) so it never appears.
 Nothing a page asks for opens in your own browser or in another app by itself.
 A sign-in that tries to reach an app on your computer, such as an authenticator, is refused while the crewmate drives.
 While you have control, the line above the page asks you first, or says the page tried to open another app.
@@ -179,6 +180,20 @@ The list is under **Private sites** in Settings → **Integrations**, and applie
 A listed site opens over https or http, from any page, as in an ordinary browser.
 It never reaches a program that listens only inside the computer itself.
 A link to a listed site in a card or its thread opens in your default browser too, over https or http ([Links in a card](/cards-and-decisions/#links-in-a-card)).
+
+## Hide task browsers
+
+**Hide task browsers** in Settings → **Integrations**, under Private sites, runs task browsers in Chrome and Edge with no window at all.
+It is off until you turn it on, and applies on all your computers.
+On Linux they already run with no window, so it changes nothing there.
+A change applies when the browser next starts, and an open browser stays as it is.
+You still watch it and take control in the task's Browser tab.
+
+While task browsers are hidden:
+
+- Google refuses a new sign-in, so turn the setting off before you sign in to Google; a Google sign-in you already kept stays;
+- other sites may refuse the browser;
+- passkeys are unavailable, even while you have control.
 
 ## Purchases and bookings are yours
 

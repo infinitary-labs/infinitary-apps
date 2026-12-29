@@ -24,6 +24,7 @@ const STEPS: readonly Step[] = ["click", "second page", "refused page", "passkey
 /** Longer than a Dock click's own 3 s, and than a window's way back to the Dock. */
 const STEP_MS = 6_000;
 
+const PID = 4093;
 const running = new Map<string, Mac>();
 
 class Mac {
@@ -33,12 +34,15 @@ class Mac {
   private readonly windows: ("minimized" | "normal" | "closed")[] = [];
   private readonly out = new EventEmitter();
   private pages: HostBrowserPage[] = [];
+  /** Who hears that macOS made this Chrome the active app. */
+  private activated: (() => void) | undefined;
   readonly engine;
 
   constructor(
     dir: string,
     private stage: boolean,
     private readonly canHide: boolean,
+    private readonly hidden = false,
   ) {
     running.set(dir, this);
     this.engine = createChromeEngine({
@@ -64,6 +68,13 @@ class Mac {
         if (!this.canHide) throw new Error("no such process");
         this.appHidden = true;
       },
+      onAppActivated: (pid, heard) => {
+        if (pid !== PID) throw new Error(`${pid} is not this Chrome`);
+        this.activated = heard;
+        return () => {
+          this.activated = undefined;
+        };
+      },
     });
   }
 
@@ -76,7 +87,7 @@ class Mac {
       },
     });
     return Object.assign(new EventEmitter(), {
-      pid: 4093,
+      pid: PID,
       exitCode: 0,
       signalCode: null,
       stdio: [null, null, null, input, this.out],
@@ -135,10 +146,12 @@ class Mac {
   }
 
   async open(): Promise<void> {
-    this.pages.push(await this.engine.open(browserOpen()));
+    this.pages.push(await this.engine.open(browserOpen(this.hidden)));
   }
 
   click(): void {
+    this.activated?.();
+    if (this.hidden) return;
     const at = this.windows.indexOf("minimized");
     if (at >= 0) this.bringOut(at);
     this.appHidden = false;
@@ -170,12 +183,22 @@ class Mac {
     if (step === "stage") this.stage = !this.stage;
   }
 
+  /** Another app opens a link in this Chrome, which macOS makes the active app for it. */
+  link(url: string): void {
+    this.activated?.();
+    setTimeout(() => this.attach("9-outside", { url }), 200);
+  }
+
+  watched(): boolean {
+    return this.activated !== undefined;
+  }
+
   inDock(): boolean {
     return this.windows.every((state) => state !== "normal");
   }
 }
 
-function browserOpen(): HostBrowserOpen {
+function browserOpen(hidden: boolean): HostBrowserOpen {
   const events: HostPageEvents = {
     onNavigated: () => undefined,
     onLoadFailed: () => undefined,
@@ -195,6 +218,7 @@ function browserOpen(): HostBrowserOpen {
   };
   return {
     ...events,
+    ...(hidden ? { hidden: true as const } : {}),
     viewport: { width: 800, height: 600 },
     proxy: { host: "127.0.0.1", port: 9, username: "user", password: "password" },
     allow: () => true,
@@ -299,6 +323,58 @@ it.each([
     expect(mac.inDock()).toBe(true);
   },
 );
+
+// The maintainers' ask on outside request #2122: a hidden Chrome took the
+// person's Dock click, showed nothing, and their own Chrome never opened. That
+// macOS makes a hidden Chrome the active app, and brings no window out, is
+// their reading of a real Dock click.
+describe("a hidden Chrome, which has no window for a Dock click to bring out", () => {
+  const hiddenMac = async (): Promise<Mac> => {
+    const mac = new Mac(join(scratchDir("chrome-dock-"), "0"), false, true, true);
+    await mac.open();
+    await pass(STEP_MS);
+    return mac;
+  };
+
+  it("opens the person's own browser once for each Dock click, and hides again after", async () => {
+    const mac = await hiddenMac();
+    expect(mac.handed).toBe(0);
+    mac.click();
+    await pass(STEP_MS);
+    expect([mac.handed, mac.hides]).toEqual([1, 1]);
+    mac.click();
+    await pass(STEP_MS);
+    expect([mac.handed, mac.hides]).toEqual([2, 2]);
+  });
+
+  it("hands over nothing as pages open and time passes", async () => {
+    const mac = await hiddenMac();
+    mac.secondPage();
+    await mac.open();
+    await pass(12_000);
+    expect(mac.handed).toBe(0);
+  });
+
+  it("hands over once for a link that made it the active app", async () => {
+    const mac = await hiddenMac();
+    mac.link("https://linked.example/");
+    await pass(STEP_MS);
+    expect(mac.handed).toBe(1);
+  });
+
+  it("stops listening once its Chrome ends", async () => {
+    const mac = await hiddenMac();
+    expect(mac.watched()).toBe(true);
+    void mac.engine.stop();
+    await pass(LOOK_MS);
+    expect(mac.watched()).toBe(false);
+  });
+
+  it("is the only kind that listens: a Chrome with windows shows a click by its window", async () => {
+    const [mac] = await macs([{ stage: false, canHide: true }]);
+    expect(mac?.watched()).toBe(false);
+  });
+});
 
 // The rule (docs/task-browser.md, "The person's own browser on a Mac"): each
 // Dock click opens the person's own browser once, and nothing else opens it.

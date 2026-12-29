@@ -150,6 +150,8 @@
   },
   "cardBrowserGoogleRefused": "Google refuse la connexion dans les navigateurs intégrés aux apps. Avec Google Chrome sur l’ordinateur du navigateur, les navigateurs de tâche l’utilisent.",
   "cardBrowserGoogleRefusedHeld": "Google refuse la connexion dans les navigateurs intégrés aux apps. Installez Google Chrome sur l’ordinateur du navigateur, puis rendez le contrôle.",
+  "cardBrowserGoogleRefusedHidden": "Google refuse la connexion ici. Avec Masquer les navigateurs des tâches désactivé et ceux masqués fermés, un nouveau a une fenêtre.",
+  "cardBrowserGoogleRefusedHiddenHeld": "Google refuse la connexion dans les navigateurs masqués. Désactivez Masquer les navigateurs des tâches, puis rendez le contrôle.",
   "cardBrowserHandFailed": "{place} n’a pas pu céder le navigateur pour l’instant.",
   "cardBrowserHidePage": "Masquer cette page à l’équipier · pour une page qui affiche une nouvelle clé ou un nouveau code",
   "cardBrowserHttpUpdate": "Infinitary sur l’ordinateur où tourne ce navigateur doit être mis à jour avant de pouvoir ouvrir un site en http.",

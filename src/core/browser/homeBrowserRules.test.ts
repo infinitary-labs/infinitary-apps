@@ -48,7 +48,7 @@ const RULES = {
 };
 
 describe("the home's answer to a computer that runs its work", () => {
-  it("carries the home's own browser keys, read from its policy", async () => {
+  it("carries the home's own browser keys, read from its policy, and the person's Hide task browsers", async () => {
     const dir = scratchDir("infinitary-home-browser-rules-");
     const policy = homePolicy(RULES);
     const stores = createHomeBrowserStores({
@@ -80,6 +80,7 @@ describe("the home's answer to a computer that runs its work", () => {
       cardStack: () => undefined,
       broadcastEvent: () => undefined,
       policy: () => policy.effective,
+      hidden: () => true,
     });
     const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => 1 });
     seedTask(tasks, {
@@ -96,7 +97,7 @@ describe("the home's answer to a computer that runs its work", () => {
       {} as never,
     );
     const answer = await requests.answer("work", "inf:work:browser-policy", { task: "t1" });
-    expect(answer).toEqual({ installedOnly: false, rules: RULES });
+    expect(answer).toEqual({ installedOnly: false, rules: RULES, hidden: true });
     stores?.closeAll();
   });
 });

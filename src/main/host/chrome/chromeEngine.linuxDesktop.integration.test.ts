@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
 import {
   captainPress,
+  computerClipboard,
   engines,
   installed,
   local,
@@ -15,11 +16,12 @@ import {
   press,
   secondPages,
   serveChromeEngineSite,
+  shortcut,
   textOf,
   until,
 } from "../../../../tests/helpers/chromeEngineSite";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
-import { type ClipboardForms, type ComputerClipboard, pngSize } from "../pageProtocol";
+import { type ComputerClipboard, pngSize } from "../pageProtocol";
 import { type ChromeEngine, createChromeEngine } from "./chromeEngine";
 
 /**
@@ -94,36 +96,6 @@ function started(
   });
   engines.push(engine);
   return engine;
-}
-
-/** A computer's clipboard as a person's programs fill and read it. */
-function computerClipboard(held: ClipboardForms) {
-  const clipboard: ComputerClipboard = {
-    readText: () => held.text,
-    keep: () => undefined,
-    clear: () => Object.assign(held, { text: "", html: "", png: "" }),
-    empty: () => !held.text && !held.html && !held.png,
-    read: () => ({ ...held }),
-    write: (forms) => Object.assign(held, forms),
-  };
-  return { held, clipboard };
-}
-
-/** The captain's shortcut as the view sends it: Ctrl with a letter, and what it does. */
-async function shortcut(
-  page: HostBrowserPage,
-  letter: string,
-  command?: "copy" | "paste" | "selectAll",
-): Promise<void> {
-  const key = {
-    kind: "key",
-    key: letter,
-    code: `Key${letter.toUpperCase()}`,
-    keyCode: letter.toUpperCase().charCodeAt(0),
-    modifiers: 2,
-  } as const;
-  await page.input({ ...key, type: "down", ...(command ? { command } : {}) });
-  await page.input({ ...key, type: "up" });
 }
 
 /** Where Mesa's driver tells a system of itself. */

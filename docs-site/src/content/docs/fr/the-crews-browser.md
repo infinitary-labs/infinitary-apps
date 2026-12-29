@@ -24,6 +24,7 @@ Google refuse la connexion dans un navigateur intégré à une app : une connexi
 Sur un ordinateur géré par votre organisation, son administrateur peut imposer Chrome ou Edge : chaque navigateur démarre alors avec un profil neuf, sous la stratégie de navigateur de l’organisation, et si aucun n’est utilisable, le navigateur ne s’ouvre pas, et l’équipier et l’onglet Navigateur disent pourquoi.
 Sa fenêtre reste réduite, et les images que l’équipier prend de la page ne l’amènent jamais sur votre écran.
 Elle peut apparaître un instant quand un site ouvre une deuxième page ; sous Linux, Chrome et Edge fonctionnent sans fenêtre, donc rien n’apparaît.
+Vous pouvez [la masquer](#hide-task-browsers) pour qu’elle n’apparaisse jamais.
 Rien de ce que demande une page ne s’ouvre de lui-même dans votre propre navigateur ni dans une autre app.
 Une connexion qui tente d’atteindre une app de votre ordinateur, comme un authentificateur, est refusée pendant que l’équipier pilote.
 Quand vous avez le contrôle, la ligne au-dessus de la page vous le demande d’abord, ou dit que la page a tenté d’ouvrir une autre app.
@@ -179,6 +180,20 @@ La liste se trouve sous **Sites privés** dans Réglages → **Intégrations**, 
 Un site listé s’ouvre en https ou en http, depuis n’importe quelle page, comme dans un navigateur ordinaire.
 Il n’atteint jamais un programme qui n’écoute qu’à l’intérieur de l’ordinateur lui-même.
 Un lien vers un site listé dans une carte ou dans son fil s’ouvre aussi dans votre navigateur par défaut, en https ou en http ([Liens dans une carte](/fr/cards-and-decisions/#links-in-a-card)).
+
+## Masquer les navigateurs des tâches {#hide-task-browsers}
+
+**Masquer les navigateurs des tâches**, dans Réglages → **Intégrations**, sous Sites privés, fait fonctionner les navigateurs des tâches dans Chrome et Edge sans aucune fenêtre.
+Le réglage est désactivé tant que vous ne l’activez pas, et s’applique sur tous vos ordinateurs.
+Sous Linux, ils fonctionnent déjà sans fenêtre, le réglage n’y change donc rien.
+Un changement s’applique au prochain démarrage du navigateur, et un navigateur ouvert reste tel quel.
+Vous pouvez toujours le regarder et prendre le contrôle dans l’onglet Navigateur de la tâche.
+
+Tant que les navigateurs des tâches sont masqués :
+
+- Google refuse toute nouvelle connexion, donc désactivez le réglage avant de vous connecter à Google ; une connexion Google déjà conservée reste ;
+- d’autres sites peuvent refuser le navigateur ;
+- les clés d’accès ne sont pas disponibles, même quand vous avez le contrôle.
 
 ## Les achats et les réservations vous reviennent {#purchases-and-bookings-are-yours}
 

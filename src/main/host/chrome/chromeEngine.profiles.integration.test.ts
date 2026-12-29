@@ -11,18 +11,24 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { chromiumTempEnv } from "../../../../tests/helpers/browserChromiumTemp";
 import {
+  captainPress,
   chrome,
+  computerClipboard,
+  engine,
   engines,
   local,
   NO_CLIPBOARD,
   opening,
   press,
+  secondPages,
   serveChromeEngineSite,
+  shortcut,
   textOf,
   until,
 } from "../../../../tests/helpers/chromeEngineSite";
 import { writeNodeStandIn } from "../../../../tests/helpers/nodeStandIn";
 import { scratchDir } from "../../../../tests/helpers/scratchDirs";
+import type { HostBrowserPage } from "../../../core/host";
 import { type ChromeEngine, ChromeUnavailable, createChromeEngine } from "./chromeEngine";
 import type { InstalledBrowserPolicy } from "./chromePolicy";
 
@@ -401,5 +407,93 @@ describe.skipIf(!chrome)("the disk cache of a profile under the app data folder"
     expect(existsSync(profileDir)).toBe(false);
     expect(existsSync(join(caches, "task-browser-profiles", "chrome-1"))).toBe(false);
     expect(filesUnder(caches)).toEqual([]);
+  });
+});
+
+/**
+ * Outside issue #2122: with Hide task browsers on, Chrome starts with no
+ * window and a task's browser works as before (docs/task-browser.md, "Hidden
+ * task browsers"). Chrome itself says which way it started, in its user agent.
+ * On Linux it has no window either way (chromeEngine.linuxDesktop.integration.test.ts).
+ */
+describe.skipIf(!chrome || process.platform === "linux")("a hidden task browser", () => {
+  const started = async (page: HostBrowserPage): Promise<"hidden" | "with a window"> => {
+    await page.load(local("/facts"));
+    const facts = JSON.parse((await until(() => textOf(page, "webdriver"))) ?? "{}");
+    return String(facts.ua).includes("HeadlessChrome/") ? "hidden" : "with a window";
+  };
+
+  it("draws its pictures and its live view, opens a site's second page and offers no passkey", async () => {
+    secondPages.length = 0;
+    const { open } = await opening({ popups: true });
+    const page = await engine().open({ ...open, hidden: true });
+    expect(await started(page)).toBe("hidden");
+    // With no window to bring forward, the core answers that no passkey is available.
+    expect(page.showWindow).toBeUndefined();
+    expect(await page.capture({ fullPage: false })).toMatchObject({ width: 1280, height: 800 });
+    await page.load(local("/ticking"));
+    const frames: { width: number; height: number }[] = [];
+    const stop = page.watch((frame) => frames.push({ width: frame.width, height: frame.height }));
+    await until(() => frames[2]);
+    stop();
+    expect(frames[2]).toEqual({ width: 1280, height: 800 });
+    await page.load(local("/opens"));
+    await press(page, "Open");
+    const second = await until(() => secondPages[0]);
+    await until(() => second.title() === "Second" || undefined);
+    page.close();
+  });
+
+  // The maintainers' review of #3121 measured 800 by 600, smaller than the page.
+  it("tells sites a screen its page and window fit on", async () => {
+    const running = engine();
+    const page = await running.open({ ...(await opening()).open, hidden: true });
+    expect(await started(page)).toBe("hidden");
+    const sizes = await running
+      .pages()[0]
+      ?.evaluate("[screen.width, screen.height, outerWidth, outerHeight, innerWidth, innerHeight]");
+    expect(sizes).toEqual([1920, 1080, 1280, 900, 1280, 800]);
+    page.close();
+  });
+
+  it("pastes what the person copied elsewhere and copies back out", async () => {
+    const { held, clipboard } = computerClipboard({ text: "Friday at nine", html: "", png: "" });
+    const { open } = await opening();
+    const page = await engine(undefined, undefined, undefined, undefined, clipboard).open({
+      ...open,
+      hidden: true,
+    });
+    await page.load(local("/clip"));
+    page.allowCopies();
+    await press(page, "Notes", "textbox");
+    await shortcut(page, "v", "paste");
+    expect(await until(() => textOf(page, "pasted text"))).toContain("Friday at nine");
+    held.text = "";
+    await captainPress(page, "Copy the link");
+    await until(() => held.text === "from the button" || undefined);
+    page.close();
+  });
+
+  it("keeps a sign-in as the kept profile's Chrome starts again each time the setting changes, once no page is open", async () => {
+    const kept = engine(undefined, { kept: true });
+    const { open } = await opening();
+    const shown = await kept.open(open);
+    expect(await started(shown)).toBe("with a window");
+    await shown.load(local("/kept-sign-in"));
+    // Hidden while a page is open: the page stays, and the next browser joins its Chrome.
+    const beside = await kept.open({ ...open, hidden: true });
+    expect(await started(beside)).toBe("with a window");
+    beside.close();
+    shown.close();
+    const signedIn = async (page: HostBrowserPage) =>
+      (await page.cookies.all()).map((cookie) => cookie.name);
+    const hidden = await kept.open({ ...open, hidden: true });
+    expect(await started(hidden)).toBe("hidden");
+    expect(await signedIn(hidden)).toContain("member");
+    hidden.close();
+    const again = await kept.open(open);
+    expect(await started(again)).toBe("with a window");
+    expect(await signedIn(again)).toContain("member");
+    again.close();
   });
 });

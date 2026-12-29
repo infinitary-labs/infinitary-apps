@@ -24,6 +24,7 @@ Google rechaza el inicio de sesión en un navegador integrado en una app, así q
 En una computadora que administra tu organización, su administrador puede exigir Chrome o Edge: entonces cada navegador empieza con un perfil nuevo bajo la política de navegador de la organización y, si ninguno se puede usar, el navegador no se abre, y el tripulante y la pestaña Navegador dicen por qué.
 Su ventana sigue minimizada, y las fotos que el tripulante toma de la página nunca la traen a tu pantalla.
 Puede aparecer un instante cuando un sitio abre una segunda página; en Linux, Chrome y Edge funcionan sin ventana, así que no aparece nada.
+Puedes [ocultarla](#hide-task-browsers) para que nunca aparezca.
 Nada de lo que pide una página se abre por sí solo en tu propio navegador ni en otra app.
 Un inicio de sesión que intenta llegar a una app de tu computadora, como un autenticador, se rechaza mientras conduce el tripulante.
 Mientras tienes el control, la línea sobre la página te pregunta primero, o dice que la página intentó abrir otra app.
@@ -179,6 +180,20 @@ La lista está en **Sitios privados**, en Configuración → **Integraciones**, 
 Un sitio de la lista se abre por https o http, desde cualquier página, como en un navegador normal.
 Nunca alcanza un programa que solo escucha dentro de la propia computadora.
 Un enlace a un sitio de la lista en una tarjeta o en su hilo también se abre en tu navegador predeterminado, por https o http ([Enlaces en una tarjeta](/es/cards-and-decisions/#links-in-a-card)).
+
+## Ocultar los navegadores de tareas {#hide-task-browsers}
+
+**Ocultar los navegadores de tareas**, en Configuración → **Integraciones**, debajo de Sitios privados, hace que los navegadores de tareas en Chrome y Edge funcionen sin ninguna ventana.
+Está desactivado hasta que lo actives, y se aplica en todas tus computadoras.
+En Linux ya funcionan sin ventana, así que ahí no cambia nada.
+Un cambio se aplica la próxima vez que se inicia el navegador, y un navegador abierto sigue como está.
+Puedes seguir viéndolo y tomar el control en la pestaña Navegador de la tarea.
+
+Mientras los navegadores de tareas están ocultos:
+
+- Google rechaza un nuevo inicio de sesión, así que desactiva la opción antes de iniciar sesión en Google; un inicio de sesión de Google que ya guardaste se conserva;
+- otros sitios pueden rechazar el navegador;
+- las llaves de acceso no están disponibles, ni siquiera mientras tienes el control.
 
 ## Las compras y las reservas son tuyas {#purchases-and-bookings-are-yours}
 

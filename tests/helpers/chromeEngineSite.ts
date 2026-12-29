@@ -20,6 +20,7 @@ import type {
 } from "../../src/core/host";
 import { type ChromeEngine, createChromeEngine } from "../../src/main/host/chrome/chromeEngine";
 import { findInstalledBrowser } from "../../src/main/host/chrome/findChrome";
+import type { ClipboardForms, ComputerClipboard } from "../../src/main/host/pageProtocol";
 import { chromiumTempEnv } from "./browserChromiumTemp";
 import { scratchDir } from "./scratchDirs";
 
@@ -59,6 +60,36 @@ export const NO_CLIPBOARD = {
   read: () => ({ text: "", html: "", png: "" }),
   write: () => undefined,
 };
+
+/** A computer's clipboard as a person's programs fill and read it. */
+export function computerClipboard(held: ClipboardForms) {
+  const clipboard: ComputerClipboard = {
+    readText: () => held.text,
+    keep: () => undefined,
+    clear: () => Object.assign(held, { text: "", html: "", png: "" }),
+    empty: () => !held.text && !held.html && !held.png,
+    read: () => ({ ...held }),
+    write: (forms) => Object.assign(held, forms),
+  };
+  return { held, clipboard };
+}
+
+/** The captain's shortcut as the view sends it: Ctrl with a letter, and what it does. */
+export async function shortcut(
+  page: HostBrowserPage,
+  letter: string,
+  command?: "copy" | "paste" | "selectAll",
+): Promise<void> {
+  const key = {
+    kind: "key",
+    key: letter,
+    code: `Key${letter.toUpperCase()}`,
+    keyCode: letter.toUpperCase().charCodeAt(0),
+    modifiers: 2,
+  } as const;
+  await page.input({ ...key, type: "down", ...(command ? { command } : {}) });
+  await page.input({ ...key, type: "up" });
+}
 
 /** Each clipboard call a site makes, by where it takes the call from. */
 export const CLIPBOARD_CASES = ["readText", "read", "writeText", "write"].flatMap((call) =>
@@ -137,6 +168,7 @@ document.getElementById('facts').textContent = JSON.stringify({
   "/rules-frames": `<!doctype html><title>Rules</title><img src="/blocked/logo.png"><iframe src="/blocked/frame"></iframe>`,
   "/rules-hop": `<!doctype html><title>Hop</title><img src="/hop-elsewhere">`,
   "/cookie": `<!doctype html><title>Cookie</title><script>document.cookie = "club=member; path=/"</script>`,
+  "/kept-sign-in": `<!doctype html><title>Kept sign-in</title><script>document.cookie = "member=sam; path=/; max-age=86400"</script>`,
   "/stored": `<!doctype html><title>Stored</title><script>localStorage.setItem("session", "sam")</script>`,
   "/long": `<!doctype html><title>Long</title><style>body{margin:0} .band{height:1000px;border-bottom:4px solid #000}</style><div class="band" style="background:#e5484d">top</div>${Array.from({ length: 11 }, (_, at) => `<div class="band">band ${at}</div>`).join("")}<div role="button" aria-label="Green" style="width:300px;height:120px;background:#30a46c"></div>`,
   "/ticking": `<!doctype html><title>Ticking</title><p id="tick"></p><script>let n = 0; (function tick() { document.getElementById("tick").textContent = String(n++); requestAnimationFrame(tick); })();</script>`,
@@ -366,6 +398,7 @@ export function engine(
   kept?: { kept: true },
   claims?: (url: string) => boolean,
   ownBrowser?: (url: string | undefined) => void,
+  clipboard: ComputerClipboard = NO_CLIPBOARD,
 ): ChromeEngine {
   const made = createChromeEngine({
     ...kept,
@@ -378,7 +411,7 @@ export function engine(
     // What Chrome leaves in its own temporary folder goes with the run's
     // Chromium folder (tests/helpers/browserChromiumTemp.ts).
     env: chromiumTempEnv,
-    clipboard: NO_CLIPBOARD,
+    clipboard,
     log: () => undefined,
   });
   engines.push(made);

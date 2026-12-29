@@ -7,6 +7,7 @@ import type { AppPaths } from "../paths";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { SaidPolicies } from "../policy/computerPolicies";
 import type { ManagedPolicyOwner } from "../policy/managedPolicy";
+import type { SettingsStore } from "../storage/settingsStore";
 import type { LateTaskFacts } from "../tasks/homeTaskProtocol";
 import type { TaskService } from "../tasks/taskService";
 import {
@@ -33,6 +34,7 @@ export function startHomeBrowsers({
   saidPolicies,
   placed,
   emit,
+  settings,
   audit,
   environments,
 }: {
@@ -47,6 +49,7 @@ export function startHomeBrowsers({
   saidPolicies: SaidPolicies;
   placed: Pick<PlacedSessions, "browserCapability" | "legacyBrowserGrant">;
   emit: CoreEventSink;
+  settings: Pick<SettingsStore, "getTaskBrowsersHidden">;
   /** The audit stream's sender (docs/audit-stream.md). */
   audit?: HomeBrowserAudit;
   environments: HomeBrowserOptions["environments"];
@@ -67,6 +70,7 @@ export function startHomeBrowsers({
     cardStack: () => taskFacts.cardStack,
     broadcastEvent,
     policy: () => policy.current().effective,
+    hidden: () => settings.getTaskBrowsersHidden(),
     taskDisabled: browserDisabled,
     browserCapability: (device: string) => placed.browserCapability(device),
     computerDisabled: (device: string) => saidPolicies.of(device)?.effective.disableBrowser,

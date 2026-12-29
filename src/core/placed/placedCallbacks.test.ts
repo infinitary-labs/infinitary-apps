@@ -1183,7 +1183,7 @@ describe("a task that runs on a computer that runs work", () => {
     // and so do its browser keys (the captain's answer to INF-10825's review).
     await expect(
       home.placed.answer(at.deviceId, "inf:work:browser-policy", { task: "t-browse" }),
-    ).resolves.toEqual({ installedOnly: true, rules: homeRules });
+    ).resolves.toEqual({ installedOnly: true, rules: homeRules, hidden: false });
     const note = { kind: "note" as const, text: "Signed in to the club." };
     for (let repeat = 0; repeat < 2; repeat++)
       await expect(

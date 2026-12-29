@@ -1491,6 +1491,19 @@ const actionLines = {
     readValue: enabledValue,
     done: (v) => `global instructions and skills ${v.enabled ? "on" : "off"}`,
   },
+  "hidden-browsers": {
+    area: "integrations",
+    tier: "asked",
+    change: "inf:settings:hidden-browsers:set",
+    current: "inf:settings:hidden-browsers:get",
+    value: z.strictObject({ enabled: z.boolean() }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: `Hide task browsers when asked: on every ${COMPUTER.one}, Chrome and Edge run them with no window from their next start. While hidden, Google refuses a new sign-in and passkeys are unavailable.`,
+    toRequest: (v) => [v.enabled],
+    readValue: enabledValue,
+    // i18n-exempt: the record's own English, as every line's
+    done: (v) => `task browsers ${v.enabled ? "hidden" : "shown"}`,
+  },
   ...appearanceLines,
   ...themeLines,
   "panel-collapse": {

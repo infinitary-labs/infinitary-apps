@@ -900,9 +900,7 @@ export function TaskBrowserView({
       : fact?.state === "open" && fact.blocked
         ? blockedWords(fact.site, fact.blocked, driver)
         : undefined;
-  // Google's own refusal of a sign-in in the built-in engine: the line says why and what helps.
-  const googleRefused =
-    fact?.state === "open" && fact.googleRefused ? googleRefusedWords(driver) : undefined;
+  const googleRefused = fact?.state === "open" ? googleRefusedWords(fact, driver) : undefined;
   const noticeWords =
     addressRefusal?.text ??
     unanswered ??

@@ -149,6 +149,7 @@ export const DESKTOP_SUITES = [
   "formal-verification-story.spec.ts",
   "gitlab-own-batches.spec.ts",
   "hidden-secrets.spec.ts",
+  "hidden-task-browsers.spec.ts",
   "home-move-command.spec.ts",
   "home-move-devices.spec.ts",
   "home-move-existing-work.spec.ts",

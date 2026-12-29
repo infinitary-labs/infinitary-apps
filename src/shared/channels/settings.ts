@@ -667,6 +667,21 @@ export const settingsChannels = {
     request: z.tuple([z.boolean()]),
     response: z.boolean(),
   },
+  // Whether task browsers in Chrome and Edge start with no window, on every computer (docs/task-browser.md, "Hidden task browsers").
+  "inf:settings:hidden-browsers:get": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: z.boolean(),
+  },
+  "inf:settings:hidden-browsers:set": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.boolean()]),
+    response: z.boolean(),
+  },
   // The app's own cost limit for each task, and how many recent tasks it would have asked about (docs/usage.md, "The cost limit").
   "inf:settings:cost-limit:get": {
     effect: "read",

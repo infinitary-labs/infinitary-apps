@@ -742,11 +742,14 @@ export const browserRuleValuesSchema = policySchemasFor(BROWSER_RULE_KEYS).effec
  * disableBuiltInBrowserEngine, and from a home that lists
  * `home-browser-rules` its five browser keys, which the computer that runs
  * work joins with its own, the strictest winning (docs/managed-policy.md,
- * "The crew's browser").
+ * "The crew's browser"). `hidden` is no policy: it is the person's Hide task
+ * browsers (docs/task-browser.md, "Hidden task browsers"), asked for at the
+ * same moment, and an older home leaves it out.
  */
 export const browserPolicyAnswerSchema = z.object({
   installedOnly: z.boolean(),
   rules: browserRuleValuesSchema.optional(),
+  hidden: z.boolean().optional(),
 });
 
 /** A policy's five browser keys, as a home answers them. */

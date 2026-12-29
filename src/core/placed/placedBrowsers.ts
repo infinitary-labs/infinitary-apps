@@ -127,6 +127,8 @@ export type PlacedBrowsersOptions = {
   privateSites?: Pick<PrivateSites, "list">;
   /** Whether this Mac's administrator turned off the built-in engine, which a browser there also follows. */
   installedOnly?: () => boolean;
+  /** The person's Hide task browsers, which a browser there also follows. */
+  hidden?: () => boolean;
   /** This Mac's administrator's browser keys, which a browser there also follows. */
   browserRules?: () => BrowserRuleValues;
   /** One line on the task's own timeline. */
@@ -643,6 +645,10 @@ export class PlacedBrowsers implements PlacedBrowserSink {
 
   installedOnly(): boolean {
     return this.options.installedOnly?.() === true;
+  }
+
+  hidden(): boolean {
+    return this.options.hidden?.() === true;
   }
 
   browserRules(): BrowserRuleValues {

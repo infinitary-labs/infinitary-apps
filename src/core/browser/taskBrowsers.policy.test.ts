@@ -156,3 +156,18 @@ describe("the organization's rules in a task's browser", () => {
     expect(page.effects).not.toContain("load http://neverssl.com/");
   });
 });
+
+// Outside issue #2122's approved plan: the person's switch, off until they turn it on.
+describe("Hide task browsers", () => {
+  it("asks for no window from the next browser that opens, and leaves one already open as it is", async () => {
+    let hide = false;
+    const h = harness({ hidden: () => hide });
+    const open = (task: string) =>
+      h.browsers.forTask(task).navigate({ url: "https://example.com/" });
+    await open("t1");
+    hide = true;
+    await open("t2");
+    await open("t1");
+    expect(h.pages.map((page) => page.opened.hidden)).toEqual([undefined, true]);
+  });
+});

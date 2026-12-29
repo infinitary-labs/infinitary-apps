@@ -229,6 +229,7 @@ function homeWith(paired: typeof PAIRED) {
     cardStack: () => undefined,
     broadcastEvent: () => undefined,
     policy: () => policy,
+    hidden: () => false,
   });
   if (!stores) throw new Error("This host keeps task browsers, so the home has its stores.");
   return {

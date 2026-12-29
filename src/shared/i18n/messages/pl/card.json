@@ -158,6 +158,8 @@
   },
   "cardBrowserGoogleRefused": "Google odmawia logowania w przeglądarkach wbudowanych w aplikacje. Gdy na komputerze przeglądarki jest Google Chrome, przeglądarki zadań go używają.",
   "cardBrowserGoogleRefusedHeld": "Google odmawia logowania w przeglądarkach wbudowanych w aplikacje. Zainstaluj Google Chrome na komputerze przeglądarki, a potem oddaj sterowanie.",
+  "cardBrowserGoogleRefusedHidden": "Google odmawia tu logowania. Gdy opcja Ukryj przeglądarki zadań jest wyłączona, nowa ma okno po zamknięciu ukrytych.",
+  "cardBrowserGoogleRefusedHiddenHeld": "Google odmawia logowania w ukrytych przeglądarkach. Wyłącz opcję Ukryj przeglądarki zadań, a potem oddaj sterowanie.",
   "cardBrowserHandFailed": "{place} nie może teraz przekazać przeglądarki.",
   "cardBrowserHidePage": "Ukryj tę stronę przed członkiem załogi · dla strony, która pokazuje nowy klucz lub kod",
   "cardBrowserHttpUpdate": "Infinitary na komputerze, na którym działa ta przeglądarka, wymaga aktualizacji, zanim będzie mogło otworzyć stronę przez http.",

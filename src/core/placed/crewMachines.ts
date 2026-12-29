@@ -684,6 +684,8 @@ export type PlacedBrowserSink = {
   installedOnly?: () => boolean;
   /** This Mac's own managed policy's browser keys, which a browser there also follows. */
   browserRules?: () => BrowserRuleValues;
+  /** The person's Hide task browsers, which a browser there also follows. */
+  hidden?: () => boolean;
   automaticSignIn?: (
     task: string,
     site: string,

@@ -18,7 +18,7 @@ import type {
 import { processRoots } from "@core/placed/processRoots";
 import { AskGrants, type ComputerClipboard, cookieUrl, type OwnClipboard } from "../pageProtocol";
 import { CdpPipe } from "./cdpPipe";
-import { chromeArguments, windowless } from "./chromeArguments";
+import { chromeArguments, startsHidden, windowless } from "./chromeArguments";
 import { type ChromeDock, createChromeDock } from "./chromeDock";
 import { type ChromePage, type ChromePageInput, driveChromePage } from "./chromePage";
 import type { InstalledBrowserPolicy } from "./chromePolicy";
@@ -299,6 +299,12 @@ export type ChromeEngineOptions = {
    * only while its app is hidden. A Dock click shows the app again.
    */
   hideApp?: (pid: number) => Promise<void>;
+  /**
+   * With `ownBrowser`, hear each time macOS makes one running app the active
+   * one, by its process, until the answer is called: all a Dock click does to
+   * a hidden Chrome.
+   */
+  onAppActivated?: (pid: number, heard: () => void) => () => void;
 };
 
 /**
@@ -320,11 +326,13 @@ export type ChromeEngine = {
   pages: () => ChromePageReading[];
   /**
    * In the kept profile, remove the cookies `pick` chooses and clear each
-   * origin's own site data, starting Chrome for it when no browser is open.
+   * origin's own site data, starting Chrome for it when no browser is open,
+   * with no window when `hidden`.
    */
   forget?: (
     pick: (cookies: readonly HostCookie[]) => HostCookie[],
     origins: readonly string[],
+    hidden?: boolean,
   ) => Promise<void>;
   /**
    * Empty the kept profile: stop its Chrome and delete its folder, every
@@ -375,6 +383,8 @@ type Running = {
    * its browsers wait for the extensions its policy force-installs.
    */
   managed: boolean;
+  /** Started with no window, for the person's Hide task browsers. */
+  hidden: boolean;
   /** The extensions its policy force-installs, read before it started. */
   extensions: readonly string[];
   /** The wait for them, once per Chrome. */
@@ -457,10 +467,14 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     void gone.then(() => exiting.delete(gone));
   };
 
-  const start = async (proxy: string | undefined, managed: boolean): Promise<Running> => {
+  const start = async (
+    proxy: string | undefined,
+    managed: boolean,
+    hidden: boolean,
+  ): Promise<Running> => {
     const spawned: { child?: ChildProcess } = {};
     try {
-      return await startChrome(proxy, managed, spawned);
+      return await startChrome(proxy, managed, hidden, spawned);
     } catch (error) {
       startFailed(spawned.child);
       throw error;
@@ -470,6 +484,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   const startChrome = async (
     proxy: string | undefined,
     managed: boolean,
+    hidden: boolean,
     spawned: { child?: ChildProcess },
   ): Promise<Running> => {
     const executable = options.executable();
@@ -492,7 +507,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     try {
       child = spawn(
         executable,
-        chromeArguments(options.profileDir, options.platform, proxy, browser),
+        chromeArguments(options.profileDir, options.platform, proxy, browser, hidden),
         {
           // Chrome starts in its own folder, so nothing it starts that outlives
           // it keeps the app's folder as its own.
@@ -566,6 +581,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       child,
       version: product.replace(/^(?:Chrome|Edg)\//, ""),
       managed,
+      hidden,
       extensions: policy?.extensions ?? [],
       ...(proxy ? { proxy } : {}),
       awaitingFirst: [],
@@ -583,9 +599,10 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         log: options.log,
         ownBrowser: options.ownBrowser,
         hideApp: options.hideApp,
+        onActivated: hidden ? options.onAppActivated : undefined,
       }),
     };
-    if (windowless(options.platform)) {
+    if (noWindow(state)) {
       state.ownClipboard = ownClipboard(options.clipboard, () => clipboardPage(state));
     }
     pipe.on((method, params, sessionId) => event(state, method, params, sessionId));
@@ -1012,16 +1029,19 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       .catch(() => undefined);
   };
 
+  /** Whether this Chrome has no window on the desktop, and so a clipboard of its own. */
+  const noWindow = (state: Running): boolean => state.hidden || windowless(options.platform);
+
   /**
-   * How a page's window opens. A windowless Chrome's is never minimized: it is
-   * on no screen already, and there Chrome draws a minimized page's first
+   * How a page's window opens. A Chrome with no window never minimizes one: it
+   * is on no screen already, and on Linux Chrome draws a minimized page's first
    * frame only sometimes, without which a press is lost and no picture comes.
    */
-  const hidden = windowless(options.platform) ? {} : { windowState: "minimized" };
+  const windowState = (state: Running) => (noWindow(state) ? {} : { windowState: "minimized" });
 
   /** Chrome's window for a page goes to the Dock: the page keeps drawing, nobody sees it there. */
   const minimize = async (state: Running, targetId: string): Promise<void> => {
-    if (windowless(options.platform)) return;
+    if (noWindow(state)) return;
     try {
       const { windowId } = await state.pipe.send<{ windowId: number }>(
         "Browser.getWindowForTarget",
@@ -1066,9 +1086,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     targetId: string,
     sessionId: string,
   ): Pick<ChromePageInput, "showWindow"> =>
-    windowless(options.platform)
-      ? {}
-      : { showWindow: (shown) => showWindow(state, targetId, sessionId, shown) };
+    noWindow(state) ? {} : { showWindow: (shown) => showWindow(state, targetId, sessionId, shown) };
 
   const grantsOf = (state: Running, context: () => Context | undefined): AskGrants =>
     new AskGrants(async (permission, origin, granted) => {
@@ -1130,15 +1148,18 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     }
   };
 
-  const ensure = async (proxy?: string, managed = false): Promise<Running> => {
+  const ensure = async (hidden: boolean, proxy?: string, managed = false): Promise<Running> => {
     // The kept profile's Chrome started without the kept guard, only to
     // sign out of a site, or without the managed key, starts again with
-    // them once nothing is open in it.
+    // them once nothing is open in it, as it does once the person changed
+    // Hide task browsers. Another open under way keeps the Chrome it joined.
     if (options.kept && proxy && running) {
       const state = await running.catch(() => undefined);
       if (
         state &&
-        (state.proxy !== proxy || (managed && !state.managed)) &&
+        (state.proxy !== proxy ||
+          (managed && !state.managed) ||
+          (state.hidden !== hidden && opening === 1)) &&
         state.contexts.size === 0 &&
         current === state
       ) {
@@ -1148,7 +1169,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
       }
     }
     if (!running) {
-      const starting = start(options.kept ? (proxy ?? NOWHERE_PROXY) : undefined, managed);
+      const starting = start(options.kept ? (proxy ?? NOWHERE_PROXY) : undefined, managed, hidden);
       running = starting;
       starting.then(
         (state) => {
@@ -1164,12 +1185,13 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
 
   const open = async (input: HostBrowserOpen): Promise<HostBrowserPage> => {
     opening += 1;
+    const hidden = startsHidden(input.hidden, options.platform);
     let state: Running | undefined;
     let context: Context | undefined;
     const opened = (async (): Promise<ChromePage> => {
       if (options.kept) {
         const managed = input.installedOnly === true;
-        const running = await ensure(`${input.proxy.host}:${input.proxy.port}`, managed);
+        const running = await ensure(hidden, `${input.proxy.host}:${input.proxy.port}`, managed);
         state = running;
         if (running.proxy !== `${input.proxy.host}:${input.proxy.port}`) {
           throw new ChromeUnavailable(
@@ -1207,13 +1229,13 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
           url: "about:blank",
           newWindow: true,
           background: true,
-          ...hidden,
+          ...windowState(running),
         });
         const page = await ready;
         await minimize(running, targetId);
         return page;
       }
-      const running = await ensure();
+      const running = await ensure(hidden);
       state = running;
       const { browserContextId } = await running.pipe.send<{ browserContextId: string }>(
         "Target.createBrowserContext",
@@ -1262,7 +1284,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         browserContextId,
         newWindow: true,
         background: true,
-        ...hidden,
+        ...windowState(running),
       });
       const page = await ready;
       await minimize(running, targetId);
@@ -1284,7 +1306,11 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
     });
     try {
       const page = await Promise.race([opened, late]);
-      page.page.engine = { kind: browser, version: (state as Running | undefined)?.version ?? "" };
+      page.page.engine = {
+        kind: browser,
+        version: (state as Running | undefined)?.version ?? "",
+        ...((state as Running | undefined)?.hidden ? { hidden: true } : {}),
+      };
       return page.page;
     } catch (error) {
       // What the open still makes after it gave up goes as soon as it is made.
@@ -1442,7 +1468,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
         url: address,
         newWindow: true,
         background: true,
-        ...hidden,
+        ...windowState(state),
       }));
       const sessionId = await Promise.race([
         lent,
@@ -1497,13 +1523,14 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
   const forget = async (
     pick: (cookies: readonly HostCookie[]) => HostCookie[],
     origins: readonly string[],
+    hidden = false,
   ): Promise<void> => {
     // A profile never made holds nothing to sign out of.
     if (!options.executable() || !existsSync(options.profileDir)) return;
     opening += 1;
     let state: Running | undefined;
     try {
-      state = await ensure();
+      state = await ensure(startsHidden(hidden, options.platform));
       const cookies = contextCookies(state.pipe, undefined);
       await cookies.remove(pick(await cookies.all()));
       if (origins.length > 0) await clearOrigins(state, origins);
@@ -1556,7 +1583,7 @@ export function createChromeEngine(options: ChromeEngineOptions): ChromeEngine {
           evaluate: (expression: string) =>
             page ? page.evaluate(expression) : Promise.resolve(null),
           shown: async () =>
-            (await state.dock.isOut(await windowOf())) === true && !windowless(options.platform),
+            (await state.dock.isOut(await windowOf())) === true && !noWindow(state),
           windowState: async () =>
             (
               await state.pipe.send<{ bounds: { windowState?: string } }>(

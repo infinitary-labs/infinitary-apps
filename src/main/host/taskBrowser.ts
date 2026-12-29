@@ -39,6 +39,7 @@ import {
   webFrameMain,
 } from "electron";
 import { deferCoreDisposal } from "../lifecycle";
+import { onAppActivated } from "./chrome/appActivations";
 import {
   type ChromeEngine,
   ChromeUnavailable,
@@ -1177,9 +1178,9 @@ export function createTaskBrowserHost(
     ...(openApp ? { openApp } : {}),
     kept: {
       // Each engine keeps separate sign-ins, even after the preferred engine changes.
-      forget: async (pick, origins) => {
+      forget: async (pick, origins, hidden) => {
         await forgetInKeptProfile(pick, origins);
-        for (const { kept } of installed) await kept.forget?.(pick, origins);
+        for (const { kept } of installed) await kept.forget?.(pick, origins, hidden);
       },
       forgetAll: async () => {
         await forgetAllInKeptProfile();
@@ -1318,7 +1319,12 @@ function chromeEngine(
     log: (line) => console.info(line),
     claims: (url) => app.getApplicationNameForProtocol(url) !== "",
     ...(hostPlatform() === "darwin"
-      ? { ownBrowser: (url) => openOwnBrowser(executable(), url), hideApp }
+      ? {
+          ownBrowser: (url) => openOwnBrowser(executable(), url),
+          hideApp,
+          onAppActivated: (pid, heard) =>
+            onAppActivated(pid, heard, { env: hostEnv(), log: (line) => console.info(line) }),
+        }
       : {}),
     ...(options.kept ? { kept: true as const } : {}),
     ...(options.fresh ? { fresh: options.fresh } : {}),

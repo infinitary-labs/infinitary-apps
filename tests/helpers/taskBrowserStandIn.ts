@@ -403,6 +403,7 @@ export function harness(
     holdOpen?: () => Promise<void>;
     /** Whether the organization's policy keeps the browser in an installed Chrome or Edge. */
     installedOnly?: TaskBrowsersOptions["installedOnly"];
+    hidden?: TaskBrowsersOptions["hidden"];
     /** The organization's rules for the browser (docs/task-browser.md, "An organization's rules"); none when absent. */
     rules?: TaskBrowsersOptions["rules"];
     /** Why no installed browser opens, as the host refuses an open that may use only one; one opens when absent. */
@@ -504,6 +505,7 @@ export function harness(
     ...(options.serve ? { serve: options.serve } : {}),
     ...(options.privateSites ? { privateSites: options.privateSites } : {}),
     ...(options.installedOnly ? { installedOnly: options.installedOnly } : {}),
+    ...(options.hidden ? { hidden: options.hidden } : {}),
     ...(options.rules ? { rules: options.rules } : {}),
     ...(options.audit ? { audit: options.audit } : {}),
     ...(options.auditing ? { auditing: options.auditing } : {}),

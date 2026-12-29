@@ -389,6 +389,17 @@ describe("action permissions and channel parity", () => {
     }
     expect(action.value.safeParse({ enabled: "yes" }).success).toBe(false);
   });
+  // Outside issue #2122's approved plan: a person can ask the first mate for the switch.
+  it("hides task browsers only when asked, and maps the saved switch both ways", () => {
+    const action = ACTIONS["hidden-browsers"];
+    expect(action.tier).toBe("asked");
+    for (const enabled of [true, false]) {
+      const value = { enabled };
+      expect(action.toRequest(value, !enabled, (path) => path)).toEqual([enabled]);
+      expect(action.readValue(enabled)).toEqual(value);
+      expect(action.done(value)).toBe(`task browsers ${enabled ? "hidden" : "shown"}`);
+    }
+  });
   it("composes the accepted notification trail wording", () => {
     expect(ACTIONS.notifications.done({ enabled: false })).toBe("notifications off");
     expect(ACTIONS.notifications.done({ enabled: true })).toBe("notifications on");

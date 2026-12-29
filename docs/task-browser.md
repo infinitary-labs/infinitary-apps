@@ -1642,7 +1642,7 @@ These windows are not the app's.
 ## Installed browser engines
 
 When a task opens a browser, the computer running the task tries its own Google Chrome first, then Microsoft Edge, then the built-in engine.
-Neither browser is downloaded by Infinitary, and no app setting chooses one.
+Neither browser is downloaded by Infinitary, and no app setting chooses one; "Hidden task browsers" says how one starts with no window.
 An installed browser is skipped if it is missing, too old, or cannot start or answer, including when a company policy prevents it.
 Too old is older than 135, the first version that draws the in-page dropdown, and on a Mac older than 156, the first version that draws a window created minimized, as every task browser's window is: an older one there runs the page but answers no picture and streams no frame.
 The app logs each refusal and the built-in page records the last reason as a typed fact (`HostBrowserEngine`, `src/core/host.ts`).
@@ -1755,13 +1755,31 @@ It uses its installed browser identity and does not suppress its automation indi
 ### Google's sign-in
 
 Google refuses a sign-in from a browser built into an app, at the address step, with its own page "Couldn't sign you in: This browser or app may not be secure" (`/v3/signin/rejected` on accounts.google.com).
-It refuses the built-in engine there, whatever the page's identity says, and accepts the installed Google Chrome.
+It refuses the built-in engine there,
+whatever the page's identity says,
+and accepts the installed Google Chrome with a window;
+while Hide task browsers starts that one without,
+Google refuses it too ("Hidden task browsers").
 The built-in engine never poses as Google Chrome: Google's rule is against embedded browsers, and sites see the engine that runs the page.
 So a Google sign-in in a task browser needs Google Chrome on the computer the browser runs on.
 
-While a page rests on that refusal and the browser's first page runs the built-in engine (`onGoogleRefusal`, `src/core/browser/googleRefusal.ts`), its fact carries `googleRefused` (`browser-google-refused` in `src/shared/contract-changes/`), and the view's line under the row says Google refuses browsers built into apps and that task browsers use Google Chrome once it is on the browser's computer; while the captain holds the page, it says to install Chrome there and return control.
+While a page rests on that refusal and the browser's first page runs the built-in engine (`googleRefusalIn`,
+`src/core/browser/googleRefusal.ts`),
+its fact carries `googleRefused` (`browser-google-refused` in `src/shared/contract-changes/`),
+and the view's line under the row says Google refuses browsers built into apps and that task browsers use Google Chrome once it is on the browser's computer;
+while the captain holds the page,
+it says to install Chrome there and return control.
 The crewmate's first look after the return says the same in its words: asking the captain again in this browser cannot help, its report names installing or updating Chrome, and once Chrome is there a stopped and reopened browser uses it.
-An installed engine on that page shows no line, since nothing has shown Google refusing one.
+An installed browser with a window shows no line on that page.
+In a hidden one (`hidden` on `HostBrowserEngine`) the fact carries `googleRefusedHidden` instead (`browser-google-refused-hidden`),
+and the line says that with Hide task browsers off a new browser has a window once the hidden ones close,
+since one opened beside another joins the other's Chrome ("Hidden task browsers");
+while the captain holds the page,
+it says only to turn off Hide task browsers and return control.
+The crewmate's first look after the return says the same:
+its report names turning the setting off,
+and it stops and opens its browser again once every other hidden one on that computer has closed too.
+Nothing has shown Google refusing any other installed browser, so nothing is said there.
 
 ### The person's own browser on a Mac
 
@@ -1802,6 +1820,58 @@ The person's own copy starts as a new instance of its app (`open -n -a`, `ownBro
 A Dock click within 3 s of anything handed on is the same click's (`HANDED_MS`), so the person's copy opens once.
 The link's own request still reaches its site from the engine's copy before the engine hears of the page, with whatever that context holds for the site, since Chrome loads an address it was sent before it shows the page; the page itself never runs there.
 Windows and Linux send a link to the copy of the person's own profile, never to the engine's, so the engine hands on nothing there.
+
+### Hidden task browsers
+
+Settings › Integrations › Hide task browsers,
+off by default,
+starts an installed Chrome or Edge on a Mac or Windows with no window at all (`--headless=new`, `startsHidden` in `src/main/host/chrome/chromeArguments.ts`),
+in an empty profile,
+a fresh one and the kept one alike (outside request #2122).
+A minimized window still shows for an instant when a site opens a second page; a hidden browser shows nothing on the screen,
+and nothing in the Dock until a Dock click reaches it (below).
+On Linux they have no window already ("Installed browser engines"), so the setting changes nothing there: headless mode would hide nothing more and have Google refuse its sign-ins.
+A hidden browser's clipboard is its own, as on Linux, so the host carries the captain's paste and copy the same way (`ownClipboard.ts`).
+Everything else on this page holds: the guard, the pictures, the view, taking control, a site's second page and the kept sign-ins.
+The built-in engine never shows its window, so the setting changes nothing there.
+Headless mode tells sites a screen of 800 by 600,
+smaller than the page,
+so the engine gives it a screen of 1920 by 1080 and a window of 1280 by 900 (`--screen-info`,
+`--window-size`),
+the sizes sites read on Linux.
+
+The home keeps the choice (`getTaskBrowsersHidden`,
+`src/core/storage/settingsStore.ts`;
+`inf:settings:hidden-browsers:get` and `:set`),
+and the first mate changes it when asked (`hidden-browsers`,
+`src/shared/actions.ts`).
+It is one for every computer:
+a computer that runs work reads it with the home's browser keys before each open (`hidden` on the answer of `inf:work:browser-policy`),
+and keeps the last answer while the home is out of reach and across a restart.
+A computer or a home without the change (`hidden-task-browsers`, `src/shared/contract-changes/`) keeps the window.
+
+A change holds from the browser's next start, never for a browser that is running.
+A Chrome that is running takes every new browser as it started, so one opened beside another joins the other's way.
+The kept profile's Chrome, which stays up with no page open, starts again for the next browser once the setting changed and no page is open in it.
+Its sign-ins on disk stay, and one a site keeps only for the browser's session ends there, as when the app quits.
+
+A hidden browser gives up three things:
+
+- Google refuses a new sign-in there, at the address step, with the page "Google's sign-in" describes, because Chrome's own user agent then reads `HeadlessChrome`.
+  The host sets no user agent, so sites see the browser that is running; another site that reads it may refuse the browser too.
+  A Google sign-in is made with the setting off, as the view and the crewmate are told on the refused page, and one already kept stays in the profile.
+- A passkey request is answered as unavailable while the captain holds the page too, since the system's prompt needs a window to show in (`showWindow` is absent, `src/main/host/chrome/chromePage.ts`).
+- An organization's Chrome policy that turns headless mode off keeps the browser from starting, so the next engine opens instead ("Installed browser engines").
+
+On a Mac, macOS still sends a hidden Chrome the click on that browser's own Dock icon while the person's copy is not running.
+It has no window to bring out, so the click only makes it the active app, with a Dock icon from then on.
+The engine hears that from macOS (`onAppActivated`,
+`src/main/host/chrome/appActivations.ts`,
+through `lsappinfo`),
+waits 0.5 s for a link that may come with it (`ACTIVATED_MS`),
+and opens the person's own copy once.
+Then it hides its Chrome, which would otherwise stay the active app and take the person's typing with no window to show it.
+A page another app opens in a hidden browser is handed to the person's own copy as from any other.
 
 ### Under the organization's policy
 
@@ -2067,6 +2137,13 @@ every try ended when the browser lets go or the guard closes,
 and a Remove or the end of Open over http that lands mid-dial refused whichever address answers.
 It also holds a listed name and a name under a listed suffix tunnelling to their private answers while the suffix's bare name is refused, a listed name whose answers no task browser reaches refused, a plain http request for a listed name forwarded to its checked address without the guard's sign-in, a plain request without the sign-in refused before any lookup, a listed name's open tunnel ended once the name is removed while a public one stays, and a Remove that lands mid-dial refused.
 `privateSites.test.ts` holds the list's file, what an entry may be and each change being heard, `destinations.test.ts` a listed site opening over http and https from any page and never by its address, and `taskBrowsers.reading.test.ts` a crewmate opening a listed site, its pages reaching it, an unreadable list keeping the last read, and a Remove refusing its pages at once and asking the guard to end its connections; `placedCallbacks.test.ts` holds the home's answer to a computer that runs work, `placedBrowsers.test.ts` the home sending each change to a computer with an open browser, and again when one is back in reach, and only logging an older one's refusal, and whether the captain's window is on that computer with each take and input, and an ask's answer refused for an older one, `actions.test.ts` the Allow card, and `cardActions.test.ts` its click landing on Integrations.
+`tests/e2e/hidden-task-browsers.spec.ts` turns Hide task browsers on by keys and finds it on after a restart;
+`chromeEngine.profiles.integration.test.ts` holds a hidden Chrome's pictures,
+live view, second page and paste and copy,
+and a kept sign-in as the profile's Chrome starts hidden and with its window by turns;
+`browsers.test.ts` (`src/core/helper/`) holds the home's choice on a computer that runs work,
+out of reach and across a restart included.
+`chromeEngine.openPages.bounded.test.ts` holds that a change never closes an open page, in every order of up to three opens and sign-outs, and that a page says truly whether its Chrome is hidden.
 `tests/e2e/private-sites.spec.ts` has the first mate offer the Allow card, the captain's key on Allow add the site and land on Integrations with the box in focus, and the captain open the field with + Site, add a suffix with Enter, be refused an address with its reason, close the field with Escape, and remove the first site by key, each change saved.
 `taskBrowsers.reading.test.ts` also holds public websites through the guard and its refusals' words, each kind of answer's lead among them, and the certificate, sign-in box and client certificate refusals.
 `taskBrowsers.view.test.ts` holds a second page opening, taking the crewmate's commands, each page's refs refused on the other, switching back and closing itself, the two-page cap and a refused popup, the captain's pick of a page and the view following the current page.

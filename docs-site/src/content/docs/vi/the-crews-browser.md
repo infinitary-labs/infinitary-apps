@@ -24,6 +24,7 @@ Google từ chối đăng nhập trong trình duyệt tích hợp vào ứng d�
 Trên máy tính do tổ chức của bạn quản lý, quản trị viên có thể yêu cầu dùng Chrome hoặc Edge: khi đó mỗi trình duyệt khởi động với một hồ sơ mới theo chính sách trình duyệt của tổ chức, và nếu không dùng được cái nào, trình duyệt không mở, đồng thời thủy thủ và thẻ Trình duyệt cho biết lý do.
 Cửa sổ của nó luôn được thu nhỏ, và việc thủy thủ chụp ảnh trang không bao giờ đưa nó lên màn hình của bạn.
 Nó có thể hiện ra trong chốc lát khi một trang web mở trang thứ hai; trên Linux, Chrome và Edge chạy không có cửa sổ, nên không có gì hiện ra.
+Bạn có thể [ẩn nó](#hide-task-browsers) để nó không bao giờ hiện ra.
 Không có gì mà một trang yêu cầu tự mở trong trình duyệt của bạn hay trong ứng dụng khác.
 Một lần đăng nhập cố truy cập ứng dụng trên máy tính của bạn, chẳng hạn ứng dụng xác thực, bị từ chối khi thủy thủ đang điều khiển.
 Khi bạn đang điều khiển, dòng phía trên trang sẽ hỏi bạn trước, hoặc cho biết trang đã cố mở ứng dụng khác.
@@ -179,6 +180,20 @@ Danh sách nằm dưới **Trang riêng tư** trong Cài đặt → **Tích hợ
 Một trang đã liệt kê mở qua https hoặc http, từ bất kỳ trang nào, như trong một trình duyệt thông thường.
 Nó không bao giờ đến được một chương trình chỉ lắng nghe bên trong chính máy tính đó.
 Một liên kết đến trang đã liệt kê trong thẻ hoặc trong chuỗi trao đổi của thẻ cũng mở trong trình duyệt mặc định của bạn, qua https hoặc http ([Liên kết trong thẻ](/vi/cards-and-decisions/#links-in-a-card)).
+
+## Ẩn trình duyệt tác vụ {#hide-task-browsers}
+
+**Ẩn trình duyệt tác vụ** trong Cài đặt → **Tích hợp**, dưới Trang riêng tư, cho trình duyệt tác vụ trong Chrome và Edge chạy hoàn toàn không có cửa sổ.
+Tùy chọn này tắt cho đến khi bạn bật, và áp dụng trên mọi máy tính của bạn.
+Trên Linux, chúng vốn đã chạy không có cửa sổ, nên tùy chọn này không thay đổi gì ở đó.
+Thay đổi áp dụng khi trình duyệt khởi động lần tới, còn trình duyệt đang mở vẫn giữ nguyên.
+Bạn vẫn xem và điều khiển nó trong thẻ Trình duyệt của tác vụ.
+
+Khi trình duyệt tác vụ bị ẩn:
+
+- Google từ chối lần đăng nhập mới, nên hãy tắt tùy chọn này trước khi đăng nhập Google; lần đăng nhập Google bạn đã giữ vẫn còn;
+- các trang khác có thể từ chối trình duyệt;
+- không dùng được passkey, kể cả khi bạn đang điều khiển.
 
 ## Mua hàng và đặt chỗ là việc của bạn {#purchases-and-bookings-are-yours}
 

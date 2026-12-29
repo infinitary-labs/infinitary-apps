@@ -51,6 +51,12 @@ export type TaskBrowsersOptions = {
    */
   installedOnly?: (taskId: string) => boolean | Promise<boolean>;
   /**
+   * The person's Hide task browsers (docs/task-browser.md, "Hidden task
+   * browsers"), read as each browser opens, after `installedOnly`, whose
+   * read on a computer that runs work brings the home's answer. Off when absent.
+   */
+  hidden?: () => boolean;
+  /**
    * The organization's rules for the crew's browser on this computer
    * (docs/task-browser.md, "An organization's rules"): its own effective
    * policy, and on a computer that runs work the strictest of that and its

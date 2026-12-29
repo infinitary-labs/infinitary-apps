@@ -60,6 +60,7 @@ const PLACES: Readonly<Record<PanelChangeName, PanelChangePlace>> = {
   runbook: "shared",
   "runbook-copy": "shared",
   "personal-resources": "shared",
+  "hidden-browsers": "shared",
   "window-wash": "window",
   "window-size": "window",
   "crew-model-names": "window",

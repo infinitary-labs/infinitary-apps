@@ -166,6 +166,7 @@ export class PlacedRequests {
       return {
         installedOnly: browsers?.installedOnly?.() === true,
         rules: browsers?.browserRules?.() ?? browserRuleValues(NO_POLICY),
+        hidden: browsers?.hidden?.() === true,
       } as InvokeResponse<C>;
     }
     if (channel === "inf:work:private-sites") {

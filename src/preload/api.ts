@@ -724,6 +724,11 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
         readableRequest("inf:settings:personal-resources:set", () =>
           invoke("inf:settings:personal-resources:set", enabled),
         ),
+      getHiddenBrowsers: () => invoke("inf:settings:hidden-browsers:get"),
+      setHiddenBrowsers: (hidden) =>
+        readableRequest("inf:settings:hidden-browsers:set", () =>
+          invoke("inf:settings:hidden-browsers:set", hidden),
+        ),
       getCrewActions: () => invoke("inf:settings:crew-actions:get"),
       setCrewActions: (pick) => invoke("inf:settings:crew-actions:set", pick),
       getHooks: () => invoke("inf:settings:hooks:get"),

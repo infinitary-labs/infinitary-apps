@@ -1109,6 +1109,15 @@ export class SettingsStore {
     this.set("personal-resources", enabled);
   }
 
+  /** Hide task browsers (docs/task-browser.md, "Hidden task browsers"), off by default. */
+  getTaskBrowsersHidden(): boolean {
+    return this.get("task-browsers-hidden") === true;
+  }
+
+  setTaskBrowsersHidden(hidden: boolean): void {
+    this.set("task-browsers-hidden", hidden);
+  }
+
   /**
    * The person's Crew actions pick (Settings → General; docs/managed-policy.md,
    * "Approval modes"), Full access until they pick another. A value this

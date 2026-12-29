@@ -13,6 +13,22 @@ export function windowless(platform: NodeJS.Platform): boolean {
 }
 
 /**
+ * Whether Chrome starts headless for the person's Hide task browsers
+ * (docs/task-browser.md, "Hidden task browsers"): never where it is
+ * windowless already, since there headless mode would hide nothing more and
+ * have Google refuse its sign-ins.
+ */
+export function startsHidden(asked: boolean | undefined, platform: NodeJS.Platform): boolean {
+  return asked === true && !windowless(platform);
+}
+
+/**
+ * Headless mode tells sites a screen of 800 by 600, smaller than the page
+ * itself, unless it is given a screen and window size.
+ */
+const HEADLESS = ["--headless=new", "--screen-info={1920x1080}", "--window-size=1280,900"];
+
+/**
  * How Chrome starts: its own profile folder, the private pipe, no first
  * window, no first-run page, and pages that keep drawing and running while
  * its window is minimized. On Linux Chrome draws to no desktop at all
@@ -43,8 +59,10 @@ export function chromeArguments(
   platform: NodeJS.Platform,
   proxy?: string,
   browser: InstalledBrowser = "chrome",
+  hidden = false,
 ): string[] {
   return [
+    ...(startsHidden(hidden, platform) ? HEADLESS : []),
     // The kept profile's own pages use its default context, whose one proxy
     // is the kept guard, loopback included, as an empty context's is.
     ...(proxy ? [`--proxy-server=${proxy}`, "--proxy-bypass-list=<-loopback>"] : []),

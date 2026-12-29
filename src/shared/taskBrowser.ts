@@ -389,6 +389,12 @@ export const taskBrowserFactSchema = z.discriminatedUnion("state", [
      */
     googleRefused: z.literal(true).optional(),
     /**
+     * The same refusal in an installed browser Hide task browsers started
+     * with no window. Its own field, so a view that knows only
+     * `googleRefused` never says to install a Chrome that is already there.
+     */
+    googleRefusedHidden: z.literal(true).optional(),
+    /**
      * The organization turned Open over http off on the browser's computer
      * (`disableBrowserHttpOverride`): the view never offers it.
      */
@@ -901,14 +907,22 @@ export function blockedWords(
 }
 
 /**
- * The view's line while its page is Google's refusal of a sign-in in the
- * built-in engine (docs/task-browser.md, "Google's sign-in"): why, and that
- * Google Chrome on the browser's computer is the way, which takes the
- * captain's return while he holds the page, since only a browser opened
- * afterwards uses it.
+ * The view's line while its page is Google's refusal of a sign-in
+ * (docs/task-browser.md, "Google's sign-in"), or nothing: why, and what helps.
+ * For the built-in engine that is Google Chrome on the browser's computer, for
+ * a hidden one a window. Either takes the captain's return while they hold the
+ * page, since only a browser opened afterwards has it.
  */
-export function googleRefusedWords(driver: TaskBrowserDriver): string {
-  return driver === "captain" ? m.cardBrowserGoogleRefusedHeld() : m.cardBrowserGoogleRefused();
+export function googleRefusedWords(
+  fact: Extract<TaskBrowserFact, { state: "open" }>,
+  driver: TaskBrowserDriver,
+): string | undefined {
+  const held = driver === "captain";
+  if (fact.googleRefusedHidden) {
+    return held ? m.cardBrowserGoogleRefusedHiddenHeld() : m.cardBrowserGoogleRefusedHidden();
+  }
+  if (!fact.googleRefused) return undefined;
+  return held ? m.cardBrowserGoogleRefusedHeld() : m.cardBrowserGoogleRefused();
 }
 
 /**

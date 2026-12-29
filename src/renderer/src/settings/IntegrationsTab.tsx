@@ -60,6 +60,7 @@ import {
   needsSetup,
   useGoogleAim,
 } from "./GoogleRowAsides";
+import { HiddenBrowsersRow } from "./HiddenBrowsersRow";
 import { McpAddForm, type McpFormWait, McpSignInWait, takeMcpFormAttempt } from "./McpAddForm";
 import { McpCommandEditor } from "./McpCommandEditor";
 import { OutsideDataRow } from "./OutsideDataRow";
@@ -1381,6 +1382,7 @@ export function IntegrationsTab({ googleOnly = false }: { googleOnly?: boolean }
       />
       {/* What task browsers may reach beyond public websites (docs/task-browser.md). */}
       <PrivateSitesSection />
+      <HiddenBrowsersRow />
       {(kept.length > 0 || inbox) && (
         // A section is 32 above, and the tab's column already spaces each child by 12.
         <div data-integrations-data="" style={{ marginTop: `calc(${SECTION_GAP} - ${ROW_GAP})` }}>

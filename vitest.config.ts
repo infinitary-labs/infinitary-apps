@@ -100,6 +100,9 @@ const isolatedUnit = [
   // Stands in for node:fs and node:net under the display claim, which a shared worker may already
   // hold with the computer's own /tmp through work.test.ts's import.
   "src/main/ownDisplay.bounded.test.ts",
+  // Stands in for Chrome by mocking node:child_process and node:fs/promises, which a shared
+  // worker may already hold through chromeEngine.ts's other importers.
+  "src/main/host/chrome/chromeEngine.openPages.bounded.test.ts",
   // Stands in for a sandbox probe that passes by mocking node:child_process,
   // which a shared worker may already hold through packageCopy's other importers.
   "src/core/helper/packageCopy.test.ts",

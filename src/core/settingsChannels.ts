@@ -122,6 +122,11 @@ export function plainSettingsChannels(
       if (enabled) void services.placed?.bringPersonal?.();
       return !personalOff() && services.settings.getPersonalResourcesEnabled();
     },
+    "inf:settings:hidden-browsers:get": () => services.settings.getTaskBrowsersHidden(),
+    "inf:settings:hidden-browsers:set": (hidden: boolean) => {
+      services.settings.setTaskBrowsersHidden(hidden);
+      return services.settings.getTaskBrowsersHidden();
+    },
     "inf:settings:cost-limit:get": () => services.costLimit.view(),
     "inf:settings:cost-limit:set": (limit: Parameters<CoreServices["costLimit"]["set"]>[0]) =>
       services.costLimit.set(limit),

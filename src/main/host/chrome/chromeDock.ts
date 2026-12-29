@@ -19,6 +19,8 @@ const OPENING_QUIET_MS = 1_500;
 const LANDING_MS = 1_000;
 /** How long after the person's own browser was handed something a reopen hands it nothing more. */
 const HANDED_MS = 3_000;
+/** How long a link or a new tab page may follow the click that activated a hidden Chrome. */
+const ACTIVATED_MS = 500;
 
 export type ChromeDockOptions = {
   send: CdpPipe["send"];
@@ -31,6 +33,8 @@ export type ChromeDockOptions = {
   ownBrowser: ((url: string | undefined) => void) | undefined;
   /** `ChromeEngineOptions.hideApp`. */
   hideApp: ((pid: number) => Promise<void>) | undefined;
+  /** `ChromeEngineOptions.onAppActivated`, for a Chrome with no window to come out of the Dock. */
+  onActivated: ((pid: number, heard: () => void) => () => void) | undefined;
 };
 
 export type ChromeDock = {
@@ -60,7 +64,7 @@ type Docking = {
 };
 
 export function createChromeDock(options: ChromeDockOptions): ChromeDock {
-  const { send, pid, name, log, ownBrowser, hideApp } = options;
+  const { send, pid, name, log, ownBrowser, hideApp, onActivated } = options;
   /**
    * The windows the host put in the Dock, by Chrome's window id. Each time
    * puts a new entry, so a reading asked for before never counts for it.
@@ -129,22 +133,26 @@ export function createChromeDock(options: ChromeDockOptions): ChromeDock {
     ownBrowser?.(url);
   };
 
+  const hideChrome = async (): Promise<void> => {
+    if (!hideApp || pid === undefined) return;
+    await hideApp(pid).catch((error) => {
+      // i18n-exempt: a line in the app's log, which no window shows
+      log(`[task-browser] could not hide ${name}: ${String(error)}`);
+    });
+  };
+
   /**
    * Hide Chrome for the windows Stage Manager holds out of the Dock, once for
    * each time the host put one there. Never while the captain has one of its
    * windows, which would hide too.
    */
   const hide = async (held: Docking[]): Promise<void> => {
-    if (!hideApp || pid === undefined) return;
     for (const windowId of [...broughtOut]) {
       if ((await isOut(windowId)) === undefined) broughtOut.delete(windowId);
     }
     if (broughtOut.size > 0 || held.every((docking) => docking.hid)) return;
     for (const docking of held) docking.hid = true;
-    hiding = hideApp(pid).catch((error) => {
-      // i18n-exempt: a line in the app's log, which no window shows
-      log(`[task-browser] could not hide ${name}: ${String(error)}`);
-    });
+    hiding = hideChrome();
   };
 
   const opening = (): boolean => settling > 0 || Date.now() < quietUntil;
@@ -187,6 +195,23 @@ export function createChromeDock(options: ChromeDockOptions): ChromeDock {
     if (held.length > 0) await hide(held);
   };
 
+  /**
+   * A Chrome with no window brings none out: a Dock click only makes it the
+   * active app, which no window shows the engine. It hides after, or it would
+   * stay the active app, taking the person's typing with no window to show it.
+   */
+  let activated: NodeJS.Timeout | undefined;
+  const unwatch =
+    ownBrowser && pid !== undefined
+      ? onActivated?.(pid, () => {
+          clearTimeout(activated);
+          activated = setTimeout(() => {
+            handOff(undefined);
+            void hideChrome();
+          }, ACTIVATED_MS);
+        })
+      : undefined;
+
   const watch = ownBrowser ? setInterval(() => void look(), DOCK_WATCH_MS) : undefined;
   watch?.unref();
 
@@ -210,6 +235,10 @@ export function createChromeDock(options: ChromeDockOptions): ChromeDock {
       }
     },
     handOff,
-    stop: () => clearInterval(watch),
+    stop: () => {
+      clearInterval(watch);
+      clearTimeout(activated);
+      unwatch?.();
+    },
   };
 }

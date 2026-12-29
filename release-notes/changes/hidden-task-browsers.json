@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "hidden-task-browsers",
+      "kind": "feature",
+      "area": "crewmates",
+      "title": "Hide the browsers your crew works in",
+      "body": "Settings → Integrations → Hide task browsers runs task browsers in Chrome and Edge with no window at all, on all your computers, so nothing appears on your screen while a crewmate works. It is off until you turn it on, and a change applies when the browser next starts. You still watch and take control in the task's Browser tab. While it is on, Google refuses a new sign-in, other sites may refuse the browser, and passkeys are unavailable.",
+      "picture": {
+        "dark": "hidden-task-browsers-dark.webp",
+        "light": "hidden-task-browsers-light.webp",
+        "alt": "Settings, Integrations: the Hide task browsers switch, turned on, under the Private sites box, with a line saying what a hidden browser gives up"
+      },
+      "docsSite": ["the-crews-browser"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

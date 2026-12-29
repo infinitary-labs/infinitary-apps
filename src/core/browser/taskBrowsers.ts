@@ -62,7 +62,7 @@ import { checkOpenable, decidePageRequest, headersOf, originKey, pageBlock } fro
 import { PageDiagnostics } from "./diagnostics";
 import { captainEngineRefusal } from "./engineRefusal";
 import { saveDownload } from "./evidenceFiles";
-import { onGoogleRefusal } from "./googleRefusal";
+import { googleRefusalFact } from "./googleRefusal";
 import { HiddenKeys } from "./hiddenKeys";
 import { RefBook } from "./outline";
 import { PageActions } from "./pageActions";
@@ -489,9 +489,7 @@ export class TaskBrowsers {
           }
         : {}),
       ...this.blockOf(browser),
-      ...(onGoogleRefusal(addressOf(browser, browser.current), browser.pages[0]?.page.engine)
-        ? { googleRefused: true as const }
-        : {}),
+      ...googleRefusalFact(addressOf(browser, browser.current), browser.pages[0]?.page.engine),
       ...(this.rules().httpLocked ? { httpLocked: true as const } : {}),
       session: this.session,
       generation: browser.generation,
@@ -1275,6 +1273,7 @@ export class TaskBrowsers {
         ...(kept ? { kept: true as const } : {}),
         ...(!kept && browser.contained ? { guardsLoopback: true as const } : {}),
         ...(installedOnly ? { installedOnly: true as const } : {}),
+        ...(this.options.hidden?.() ? { hidden: true as const } : {}),
         allow: (request) => {
           if (cancelled()) return false;
           const decision = decidePageRequest(

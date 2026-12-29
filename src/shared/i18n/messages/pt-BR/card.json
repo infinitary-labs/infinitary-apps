@@ -150,6 +150,8 @@
   },
   "cardBrowserGoogleRefused": "O Google recusa o login em navegadores embutidos em apps. Com o Google Chrome no computador do navegador, os navegadores de tarefa usam ele.",
   "cardBrowserGoogleRefusedHeld": "O Google recusa o login em navegadores embutidos em apps. Instale o Google Chrome no computador do navegador e devolva o controle.",
+  "cardBrowserGoogleRefusedHidden": "O Google recusa o login aqui. Com Ocultar os navegadores das tarefas desativado e os ocultos fechados, um novo tem janela.",
+  "cardBrowserGoogleRefusedHiddenHeld": "O Google recusa o login em navegadores ocultos. Desative Ocultar os navegadores das tarefas e devolva o controle.",
   "cardBrowserHandFailed": "{place} não conseguiu passar o navegador agora.",
   "cardBrowserHidePage": "Ocultar esta página do tripulante · para uma página que mostra uma chave ou um código novo",
   "cardBrowserHttpUpdate": "O Infinitary no computador em que este navegador roda precisa de uma atualização antes de poder abrir um site por http.",

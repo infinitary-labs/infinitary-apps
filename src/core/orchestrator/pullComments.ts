@@ -199,5 +199,6 @@ function factOf(comment: ForgePullComment): PullCommentFact {
     ...(comment.path !== undefined ? { path: comment.path } : {}),
     ...(comment.line !== undefined ? { line: comment.line } : {}),
     ...(comment.replyTo !== undefined ? { replyTo: comment.replyTo } : {}),
+    ...(comment.discussion !== undefined ? { discussion: comment.discussion } : {}),
   };
 }

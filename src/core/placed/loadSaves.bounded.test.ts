@@ -164,11 +164,12 @@ it("goes on, and tells a claim nothing, while the disk holds a save; the main th
 
 // Review of PR #3454: the admission must land, but its optional commit need not.
 it.each([
-  { outcome: "finish", result: "finishes" },
-  { outcome: "refuse", result: "fails" },
+  { outcome: "finish", result: "finishes", anotherClaim: false },
+  { outcome: "refuse", result: "fails", anotherClaim: false },
+  { outcome: "refuse", result: "fails while another claim is waiting to save", anotherClaim: true },
 ] as const)(
   "starts while the commit write is held, even if it later $result",
-  async ({ outcome }) => {
+  async ({ outcome, anotherClaim }) => {
     const f = setup();
     f.pass();
     const commit = "96c639ed2070d9488d68382db34e63b58afc18e7";
@@ -177,6 +178,7 @@ it.each([
     let told: LoadClaimAnswer | undefined;
     let toldAgain: LoadClaimAnswer | undefined;
     let repeat: Promise<void> | undefined;
+    let queued: Promise<LoadClaimAnswer> | undefined;
     const claim = f.line
       .forTask("A")
       .claim(
@@ -205,15 +207,29 @@ it.each([
       });
       await quiet();
       expect(toldAgain).toMatchObject({ state: "running", commit });
+      if (anotherClaim) {
+        queued = f.claim("B");
+        await quiet();
+        expect(f.line.snapshot().runs).toMatchObject([
+          { taskId: "A", state: "running" },
+          { taskId: "B", state: "waiting" },
+        ]);
+        expect(f.saved()).toHaveLength(1);
+      }
     } finally {
       disk.hold = undefined;
       finishCommit.resolve(outcome);
-      await claim.catch(() => {});
-      await repeat?.catch(() => {});
+      await Promise.allSettled([claim, repeat, queued]);
       await f.line.written();
     }
-    expect(f.line.snapshot().runs).toMatchObject([{ taskId: "A", state: "running", commit }]);
-    if (outcome === "finish") expect(f.saved()).toMatchObject([{ commit }]);
+    expect(f.line.snapshot().runs[0]).toMatchObject({ taskId: "A", state: "running", commit });
+    if (queued) {
+      expect(await queued).toMatchObject({ taskId: "B", state: "waiting", reason: "capacity" });
+      expect(f.saved()).toMatchObject([
+        { taskId: "A", state: "running", commit },
+        { taskId: "B", state: "waiting" },
+      ]);
+    } else if (outcome === "finish") expect(f.saved()).toMatchObject([{ commit }]);
     else expect(f.saved()[0]).not.toHaveProperty("commit");
   },
 );

@@ -346,7 +346,7 @@ export class ChangeChecks {
           ? await inTurn(this.context.readPull(taskId, forge, change.number).catch(() => undefined))
           : undefined;
       const outside =
-        refresh && reviewed && (await inTurn(provesOutsideDraft(this.context, record, reviewed)));
+        reviewed && (await inTurn(provesOutsideDraft(this.context, record, reviewed)));
       this.assertCheckTarget(record, change);
       const conflict = conflictsAt(reviewed, change.headSha);
       return shared((): WatchedReading => {

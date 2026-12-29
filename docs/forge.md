@@ -2308,7 +2308,7 @@ A check reading takes it as the task's own only while the task's working copy ha
 on whichever computer it runs (`keepOutsideDraft`);
 that match is kept for that request and commit, so a later reading or press does not look at the working copy again,
 and a newer commit needs a match of its own.
-An explicit check looks for it each time, and the check watch on its slow reads and the read after a crew turn, never on a fast poll.
+An explicit check looks for it each time; the check watch looks on its slow reads, after a crew turn and once the checks finish, never on a fast poll of running checks.
 Without that, its card would offer a merge the host refuses, since it is a draft.
 A branch name alone never shows whose draft it is, so until that first match, any other checkout, or one that cannot be read, offers no send.
 Validation drafts, selected requests, upstream contributions and branch-only changes do not qualify.

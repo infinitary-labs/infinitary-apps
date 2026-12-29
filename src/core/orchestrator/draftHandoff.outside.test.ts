@@ -173,6 +173,17 @@ describe("a draft opened on the task's branch outside the app", () => {
     expect(h.delivery().draftHandoff?.draft).toBe(true);
   });
 
+  it("is recognized by the fast watch read that finds its checks finished", async () => {
+    const h = fixture();
+    h.forge.states = ["success"];
+    const now = Date.now();
+    h.tasks.delivery.recordChangeEvidence(id, {
+      ciWatch: { head, since: now, nextAt: now, tries: 0 },
+    });
+    await h.service.checks.readWatched(id);
+    expect(h.delivery().draftHandoff?.draft).toBe(true);
+  });
+
   const reads = {
     "an explicit check": (h: Fixture) => h.service.checks.run(id),
     "a watch read": (h: Fixture) => h.service.checks.readWatched(id, true),

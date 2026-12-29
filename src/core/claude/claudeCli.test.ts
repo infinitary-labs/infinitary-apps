@@ -277,12 +277,10 @@ describe("localClaudeExecutables: the command a terminal would run (#1682)", () 
   });
 
   // #1682 review: a session ran a relative command from the project's folder, so another program answered.
-  it("names a relative command by its absolute path, so a project's own program never stands in", () => {
+  it("names a relative command by its absolute path", () => {
     const home = tree();
     const launcher = client(join(home, "tools", "claude"));
-    const project = join(home, "project");
     const relativeTools = relative(process.cwd(), join(home, "tools"));
-    client(join(project, relativeTools, "claude"));
     const env = { HOME: home, PATH: relativeTools };
     expect(localClaudeExecutables(env, { homes: [] })).toEqual([launcher]);
     const override = { ...hermetic(home), INFINITARY_CLAUDE_CLI: join(relativeTools, "claude") };

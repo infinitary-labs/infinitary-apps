@@ -6,7 +6,7 @@ A crewmate that started a program with `&` or nohup and registered its stop in a
 
 What a crewmate is now told:
 
-- A Claude crewmate's backend note, in both its tools and commands forms, adds after the background command sentence: "A program your bash leaves running with & or nohup ends once you have waited about a minute with no background command of yours running, unless the same command registered its stop with `infinitary-stops-axi add`; at task close it ends either way."
+- A Claude crewmate's backend note adds after the background command sentence: "A program your bash leaves running with & or nohup ends once you have waited about a minute with no background command of yours running, unless the same command registered its stop with `infinitary-stops-axi add`; at task close it ends either way."
   The app learns of a stop from the command group its launcher runs in, so only a stop registered in the same command keeps that command's programs.
 
 Home: the Claude case of `crewmateBackendNote` (`src/core/pi/piResources.ts`), since only a Claude client lets go while its crewmate waits; the stops line every crewmate reads, Pi's and Antigravity's notes, and the first mate's text are unchanged.

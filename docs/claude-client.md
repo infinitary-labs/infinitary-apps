@@ -682,7 +682,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   Once the client has exited,
   every program its commands left running in their own process groups ends,
   wherever it works now,
-  apart from the programs of a command that registered its stop,
+  apart from the programs of a command that registered its stop and a machine other work may share,
   and the task's timeline names what ended and any other program still holding its working copy or temporary folder (`docs/leftover-programs.md`,
   "When a waiting crewmate's client lets go").
   A conversation held on a computer that runs work is asked with the idle form of the detach order, and that computer decides from its live session (`letGoIdle`; `docs/helper.md`, "Whether a turn works there"); a computer whose contract does not list `idle-let-go` reads the order as a plain detach, which can cut its client's background work, so it is never asked and keeps its client.

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { join } from "node:path";
+import { normalizeContext } from "@earendil-works/pi-ai/utils/transcript";
 import { parseSessionEntries } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { expect, it } from "vitest";
@@ -9,6 +10,7 @@ import {
   customChatText,
   sendCustomStream,
 } from "../../../tests/helpers/customApiDialect";
+import { deferred } from "../../../tests/helpers/deferred";
 import type { SessionEvent, SessionResume } from "../session/session";
 import { boundTool } from "../session/tools";
 import { input, vault } from "./customApiAccountsFixture";
@@ -170,8 +172,8 @@ it.each(["prompt", "steer"] as const)(
   async (mode) => {
     const lab = await gateway();
     const events: SessionEvent[] = [];
-    const entered = Promise.withResolvers<void>();
-    const finish = Promise.withResolvers<void>();
+    const entered = deferred<void>();
+    const finish = deferred<void>();
     let session: Awaited<ReturnType<typeof openSession>> | undefined;
     try {
       session = await openSession(lab.url, async () => {
@@ -204,7 +206,7 @@ it.each(["prompt", "steer"] as const)(
       );
       const wire = lab.wire.filter(({ kind }) => kind !== "check");
       const resume = session.resume();
-      if (resume.backend !== "pi") throw new Error("Expected a persisted Pi session");
+      if (resume?.backend !== "pi") throw new Error("Expected a persisted Pi session");
       const order = parseSessionEntries(readFileSync(resume.sessionFile, "utf8")).flatMap(
         (entry) => {
           if (entry.type === "compaction") return ["summary"];
@@ -323,19 +325,21 @@ it.each([
       } as const;
       const reply = await generateCustomApi(transport, {
         ...generation,
-        context: { messages: [{ role: "user", content: checkpoint, timestamp: 1 }] },
+        context: normalizeContext({
+          messages: [{ role: "user", content: checkpoint, timestamp: 1 }],
+        }),
       });
       lab.wire.length = 0;
       const failure = await generateCustomApi(transport, {
         ...generation,
         protocol,
         maxOutput: requested,
-        context: {
+        context: normalizeContext({
           messages: [
             reply,
             { role: "user", content: logs(incoming, 46_214), timestamp: Date.now() },
           ],
-        },
+        }),
       }).catch((error: unknown) => error);
       console.info(
         "CONTEXT_ROOM",

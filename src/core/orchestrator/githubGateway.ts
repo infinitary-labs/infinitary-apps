@@ -476,6 +476,8 @@ export class GithubGatewayService {
     let served: number | undefined;
     const pageParam = api.pageParam ?? "per_page";
     const bound = most ?? API_RESPONSE_MAX_BYTES;
+    const cutsNote =
+      !!fields && most === undefined && !!forge && route.own && isNoteRead(forge, route);
     // i18n-exempt: served to the crewmate as a tool answer
     const limit =
       most === undefined
@@ -491,10 +493,11 @@ export class GithubGatewayService {
             ];
       // The served answer, or what held it past its bound. The fields a read
       // names are kept before it is measured, so the bound holds what reaches
-      // the task, not the words it left out.
+      // the task, not the words it left out. Rendering can push a note read
+      // within the wire cap past it, so one that may be cut is always measured.
       const serve = (response: ForgeApiResponse, pastCap = false) => {
         const answer = rendered(response, api, paged, fields);
-        if (!pastCap && most === undefined) return answer.text;
+        if (!pastCap && most === undefined && !cutsNote) return answer.text;
         // The JSON cap counts bytes; a reader's bound counts characters.
         const size = most === undefined ? Buffer.byteLength(answer.text) : answer.text.length;
         if (size <= bound) return answer.text;
@@ -506,7 +509,8 @@ export class GithubGatewayService {
       let outcome: string | OversizedAnswer;
       let heldResponse: ForgeApiResponse | null = null;
       try {
-        outcome = serve(await this.send(caller, api, route.method, path));
+        heldResponse = await this.send(caller, api, route.method, path);
+        outcome = serve(heldResponse);
       } catch (caught) {
         if (!(caught instanceof OversizedAnswer)) throw caught;
         heldResponse = caught.answer;
@@ -527,15 +531,7 @@ export class GithubGatewayService {
       // items, so the tries end.
       if ("refused" in smaller || (served !== undefined && smaller.perPage >= served)) {
         // One object past the limit whose fields a read names is returned with its longest texts cut.
-        if (
-          fields &&
-          most === undefined &&
-          forge &&
-          route.own &&
-          isNoteRead(forge, route) &&
-          heldResponse &&
-          heldResponse.status < 300
-        )
+        if (cutsNote && heldResponse && heldResponse.status < 300)
           for (let cut = 200_000; cut >= 1000; cut = Math.floor(cut / 2)) {
             const text = rendered(heldResponse, api, paged, fields, cut).text;
             if (Buffer.byteLength(text) <= API_RESPONSE_MAX_BYTES) return text;
@@ -635,15 +631,9 @@ export class GithubGatewayService {
             integrationAllowed,
           );
         } catch (caught) {
-          // The host acted: a GitLab resolve's success too long to read is a receipt, never a refusal.
-          if (
-            !(caught instanceof OversizedAnswer) ||
-            !route.own ||
-            !isDiscussionResolve(forge, route) ||
-            (caught.status ?? caught.answer?.status ?? 500) >= 300
-          )
-            throw caught;
-          response = receiptOf(caught.answer, caught.status ?? 200);
+          const receipt = resolveReceipt(caught, forge, route);
+          if (!receipt) throw caught;
+          response = receipt;
         }
         if (integrationAllowed && response.status >= 500)
           throw new IntegrationOutcomeUnknown(render(response, api));
@@ -891,11 +881,15 @@ export class GithubGatewayService {
         ? await this.sendFile(taskId, target.api, route, located, { spent: true })
         : await target.api.call(route.method, route.path, ask.body);
     } catch (caught) {
-      // beforeSend is set only when nothing was sent. A later refusal may already have reached the host.
-      const beforeSend = caught instanceof ForgeError && caught.beforeSend;
-      return isSignInForgeFailure(caught) || beforeSend
-        ? done({ kind: "refused", why: messageOf(caught) })
-        : done({ kind: "unknown", why: messageOf(caught) });
+      const receipt = resolveReceipt(caught, target.forge, route);
+      if (receipt) response = receipt;
+      else {
+        // beforeSend is set only when nothing was sent. A later refusal may already have reached the host.
+        const beforeSend = caught instanceof ForgeError && caught.beforeSend;
+        return isSignInForgeFailure(caught) || beforeSend
+          ? done({ kind: "refused", why: messageOf(caught) })
+          : done({ kind: "unknown", why: messageOf(caught) });
+      }
     }
     const answer = `${render(response, target.api)}${await this.afterWrite(taskId, target, route, response)}`;
     // A reader's sent write answers with words strangers wrote, such as an
@@ -1761,6 +1755,18 @@ function isDiscussionResolve(forge: Forge, route: ApiRoute): boolean {
       restOf(route).split("?")[0]?.replace(/\/+$/, "") ?? "",
     )
   );
+}
+
+/** An own-project GitLab resolve the host accepted with an answer past the read limit: the host acted, so a receipt. */
+function resolveReceipt(
+  caught: unknown,
+  forge: Forge,
+  route: ApiRoute,
+): ForgeApiResponse | undefined {
+  if (!(caught instanceof OversizedAnswer) || !route.own || !isDiscussionResolve(forge, route))
+    return undefined;
+  const status = caught.status ?? caught.answer?.status;
+  return typeof status === "number" && status < 300 ? receiptOf(caught.answer, status) : undefined;
 }
 
 function restOf(route: ApiRoute): string {

@@ -113,8 +113,9 @@ type List = (path: string) => Promise<{ body: unknown; next: number | null }>;
  * the signed-in account's id, and `roleOf` an author's effective access
  * level in the project (undefined when none); both are asked only when a
  * note is left to describe, so a reading with nothing new costs the
- * discussion list alone. A refused or failed role lookup counts that author
- * as one who cannot write.
+ * discussion list alone. A refused role lookup counts that author as one who
+ * cannot write; one that failed for now leaves that author's notes out, for
+ * the next reading, and marks this one incomplete.
  */
 export async function readGitLabMergeRequestComments(
   list: List,
@@ -174,13 +175,20 @@ export async function readGitLabMergeRequestComments(
     incomplete === undefined ? comments : Object.assign(comments, { incomplete });
   if (fresh.length === 0) return tag([]);
   const me = await viewer();
-  const roles = await writeRoles(
+  const { roles, unread } = await writeRoles(
     roleOf,
     fresh.map(({ note }) => note.author),
     me,
   );
+  // The caller keeps every note it is handed as seen, so a note whose author's relation is unknown is not handed over.
+  const described = fresh.filter(
+    ({ note }) => note.author?.id === undefined || !unread.has(note.author.id),
+  );
+  // i18n-exempt: a log line for the watcher
+  if (described.length < fresh.length)
+    incomplete ??= "a note author's project access could not be read";
   return tag(
-    fresh.map(({ note, discussion, first, story }) => {
+    described.map(({ note, discussion, first, story }) => {
       const position = note.position;
       // A note on a line only the old side has is on the old file, which a rename gives another name.
       const oldSide = position?.new_line == null && position?.old_line != null;
@@ -205,8 +213,8 @@ export async function readGitLabMergeRequestComments(
 
 /** A body that opens as the app's own story note or a batch's continuation note; only the signed-in account's counts. */
 function isStoryBody(text: string | undefined): boolean {
-  const body = text ?? "";
-  return body.includes(STORY_MARKER) || body.trimStart().startsWith(BATCH_STORIES_MARKER);
+  const opening = (text ?? "").trimStart();
+  return opening.startsWith(STORY_MARKER) || opening.startsWith(BATCH_STORIES_MARKER);
 }
 
 function relationOf(
@@ -218,25 +226,29 @@ function relationOf(
   return author?.id !== undefined && roles.get(author.id) ? "can-write" : "cannot-write";
 }
 
+/** Whether each author other than the viewer may push, and the authors whose access could not be read for now. */
 async function writeRoles(
   roleOf: (userId: number) => Promise<number | undefined>,
   authors: (Author | undefined)[],
   viewer: number | undefined,
-): Promise<Map<number, boolean>> {
+): Promise<{ roles: Map<number, boolean>; unread: Set<number> }> {
   const ids = new Set<number>();
   for (const author of authors)
     if (author?.id !== undefined && author.id !== viewer) ids.add(author.id);
   const roles = new Map<number, boolean>();
+  const unread = new Set<number>();
   await Promise.all(
     [...ids].map(async (id) => {
       try {
         const level = await roleOf(id);
         roles.set(id, level !== undefined && level >= DEVELOPER);
       } catch (caught) {
-        // A person with no membership is a 404; any other failure leaves them as one who cannot write.
         if (!(caught instanceof ForgeError)) throw caught;
+        // A refusal answers the same on every reading, so it leaves them as one who
+        // cannot write; an unreachable host or a lapsed sign-in says nothing of them.
+        if (caught.failure === "transient" || caught.failure === "sign-in") unread.add(id);
       }
     }),
   );
-  return roles;
+  return { roles, unread };
 }

@@ -160,5 +160,5 @@ export function setup(tasks_ = ["invite", "docs"]) {
   });
   const read = bindTool(GITHUB_READ_TOOL, { onGithubRead: (i) => gateway.read("invite", i) });
   const write = bindTool(GITHUB_WRITE_TOOL, { onGithubWrite: (i) => gateway.write("invite", i) });
-  return { tasks, dir, discussions, answers, delivery, wakes, forge, read, write };
+  return { tasks, dir, discussions, answers, delivery, wakes, forge, gateway, read, write };
 }

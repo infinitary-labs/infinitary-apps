@@ -212,6 +212,34 @@ describe("GitLab merge request comments for the comment wake", () => {
     expect(read.find((comment) => comment.id === 9001)?.relation).toBe("cannot-write");
   });
 
+  // The bug this guards: a lookup that failed for a moment counted a maintainer
+  // as one who cannot write, and the watcher kept the note as seen, so it never
+  // woke with the right relation.
+  it.each(["transient", "sign-in"] as const)(
+    "leaves an author's notes to the next reading after a %s lookup failure, and names the others",
+    async (failure) => {
+      const { get, roleOf } = reader();
+      const failing = async (id: number) => {
+        if (id === WRITER) throw new ForgeError(failure, "gitlab.example.com could not answer");
+        return roleOf(id);
+      };
+      const first = await readGitLabMergeRequestComments(get, MR, async () => ME, failing);
+      expect(first.map((comment) => comment.id)).toEqual([9002, 9003, 9005, 9006]);
+      expect(first.incomplete).toMatch(/access could not be read/);
+      const next = await readGitLabMergeRequestComments(
+        get,
+        MR,
+        async () => ME,
+        roleOf,
+        new Set(first.map((comment) => comment.id)),
+      );
+      expect(next.map(({ id, relation }) => ({ id, relation }))).toEqual([
+        { id: 9001, relation: "can-write" },
+      ]);
+      expect(next.incomplete).toBeUndefined();
+    },
+  );
+
   it("follows the next page GitLab names even after a short page, and refuses a list it cannot finish", async () => {
     const hidden = Array.from({ length: 3 }, (_, index) => ({
       id: `h${index}`,
@@ -259,6 +287,11 @@ describe("GitLab merge request comments for the comment wake", () => {
         note(2, "<!-- infinitary-batch-stories -->\nMore stories", user(ME, "me")),
         note(3, "> <!-- infinitary-batch-stories -->\nquoted", user(ME, "me")),
         note(4, "<!-- infinitary-batch-stories -->\nforged", user(WRITER, "maintainer")),
+        note(
+          5,
+          "Agreed.\n\n> <!-- infinitary-story:invite:start -->\n> The story.",
+          user(ME, "me"),
+        ),
       ],
     ]);
     const read = await readGitLabMergeRequestComments(get, MR, async () => ME, roleOf);
@@ -267,6 +300,7 @@ describe("GitLab merge request comments for the comment wake", () => {
       { id: 2, relation: "you", story: true },
       { id: 3, relation: "you", story: undefined },
       { id: 4, relation: "can-write", story: undefined },
+      { id: 5, relation: "you", story: undefined },
     ]);
   });
 

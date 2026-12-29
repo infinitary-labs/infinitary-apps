@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { setup, WRITER } from "../../../../../tests/helpers/gitlabCommentWake";
+import { seedTask } from "../../../tasks/seedTask";
 
 // Intent: issue #2170, waking the crewmate on new merge request comments and
 // replying to and resolving a discussion: the wake path through the real
@@ -170,6 +171,64 @@ describe("comments on a GitLab merge request", () => {
     });
     expect(resolved.body.notes).toBeUndefined();
     expect(resolved.body.noteIds).toBeUndefined();
+    expect(h.discussions[0]?.resolved).toBe(true);
+  });
+
+  // The bug this guards: a note within the read limit as GitLab sent it passed
+  // the limit once the gateway rendered it, and was served whole past it.
+  it("cuts a note whose answer fits the read limit as GitLab sent it but not as served", async () => {
+    const h = setup();
+    const maintainer = { id: WRITER, username: "maintainer" };
+    // GitLab's answer is the note's JSON: this body makes it exactly the 256 KiB limit.
+    const empty = Buffer.byteLength(JSON.stringify({ id: 901, body: "", author: maintainer }));
+    const body = "x".repeat(256 * 1024 - empty);
+    h.discussions.push({ id: "edge", notes: [{ id: 901, body, author: maintainer }] });
+    const text = (
+      await h.read.run({
+        path: "/projects/group%2Fapp/merge_requests/4/notes/901",
+        fields: ["body"],
+      })
+    ).text;
+    expect(Buffer.byteLength(text)).toBeLessThanOrEqual(256 * 1024);
+    const words = JSON.parse(text);
+    expect(body.startsWith(words.body.body)).toBe(true);
+    expect(words.note).toContain("is cut at");
+  });
+
+  // The bug this guards: a resolve kept for the captain's click reached GitLab
+  // when they sent it, but its answer too long to read came back as an unknown
+  // outcome instead of the receipt a resolve sent at once gets.
+  it("answers a resolve sent on the captain's click with the receipt a resolve sent at once gets", async () => {
+    const h = setup();
+    // A task that only answers keeps even its own project's writes for the captain.
+    seedTask(h.tasks, {
+      id: "ask",
+      title: "ask",
+      status: "idle",
+      repoId: "project",
+      repoDir: h.dir,
+      worktreeDir: h.dir,
+      branch: "inf/ask",
+      shape: { kind: "research", deliverable: "answer" },
+    });
+    h.discussions.push({
+      id: "small",
+      notes: [{ id: 806, body: "short", author: { id: WRITER, username: "maintainer" } }],
+    });
+    h.answers.resolvePadding = 1024 * 1024;
+    await h.gateway.write("ask", {
+      method: "PUT",
+      path: "/projects/group%2Fapp/merge_requests/4/discussions/small?resolved=true",
+    });
+    expect(h.discussions[0]?.resolved).toBeUndefined();
+    const [ask] = h.tasks.get("ask")?.delivery?.writeAsks ?? [];
+    const sent = await h.gateway.sendAsk("ask", ask?.id ?? "");
+    expect(sent).toMatchObject({ ok: true, outcome: { kind: "answered", status: 200 } });
+    expect(JSON.parse(sent.answer ?? "").body).toMatchObject({
+      id: "small",
+      resolved: true,
+      noteIds: { kept: 1, of: 1 },
+    });
     expect(h.discussions[0]?.resolved).toBe(true);
   });
 

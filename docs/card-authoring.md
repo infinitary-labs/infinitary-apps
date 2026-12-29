@@ -1674,8 +1674,8 @@ When the sentence names an issue,
 pull request or other page,
 the first mate writes the page's full address from a tool's answer or the task's evidence,
 never a guessed one;
-the card frame links a full address wherever the sentence lands,
-a new closing note or the close line on the task's own open card (`src/shared/plugins/frameLinkScript.ts`,
+the card frame links a full address in two card bodies,
+a new closing note and the close line on the task's own open card (`src/shared/plugins/frameLinkScript.ts`,
 INF-7045),
 where a closing quotation mark the line puts around the sentence ends the address, as a sentence's stop does (`URL_TRAILING_PUNCTUATION`,
 `src/shared/linkify.ts`).

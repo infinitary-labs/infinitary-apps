@@ -10,6 +10,7 @@ import {
   type CommandScope,
   catalogKeys,
   chordLabel,
+  chordMatches,
   commandEntry,
   DEFAULT_BINDINGS,
   DESKTOP_ARROW_CHORDS,
@@ -21,7 +22,7 @@ import {
   type KeyPress,
   keysOf,
   type NextKey,
-  optionKeyCharacters,
+  optionPress,
   type PanelCommand,
   type PanelCommandId,
   scopeIsActive,
@@ -474,16 +475,12 @@ export function reservedKeys(system: KeySystem): readonly ReservedKey[] {
   ];
 }
 
-/**
- * A chord as the recorder makes it from a press: the letter in lower case, the
- * U.S. key's own character for a digit or punctuation key held with Option, so
- * the clash check sees the keys the matcher reads, and Shift as held.
- */
+/** A chord as the recorder makes it from a press: the letter in lower case, Shift as held. */
 export function chordOfPress(press: KeyPress): KeyChord {
   const letter = /^[a-z]$/i.test(press.key)
     ? press.key.toLowerCase()
     : /^Key([A-Z])$/.exec(press.code)?.[1]?.toLowerCase();
-  const key = letter ?? optionKeyCharacters(press)?.[0] ?? press.key;
+  const key = letter ?? press.key;
   return {
     key,
     ...(press.meta ? { meta: true } : {}),
@@ -495,6 +492,9 @@ export function chordOfPress(press: KeyPress): KeyChord {
 
 /** Whether some press is both chords. */
 export function chordsOverlap(a: KeyChord, b: KeyChord): boolean {
+  // A key saved as an Option character and the key it is typed on are one press.
+  const [typedA, typedB] = [optionPress(a), optionPress(b)];
+  if ((typedA && chordMatches(b, typedA)) || (typedB && chordMatches(a, typedB))) return true;
   if (
     (a.meta === true) !== (b.meta === true) ||
     (a.ctrl === true) !== (b.ctrl === true) ||

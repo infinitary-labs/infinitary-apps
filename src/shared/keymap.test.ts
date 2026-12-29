@@ -302,13 +302,39 @@ describe("the keys a command may take", () => {
     expect(chordOfPress(press("F6"))).toEqual({ key: "F6" });
   });
 
-  // docs/keyboard.md, "Clashes": the recorder names the command a key already runs.
-  it("records an Option digit as its key, so the clash with the command there is named", () => {
-    const chord = chordOfPress(press("™", { meta: true, alt: true, code: "Digit2" }));
-    expect(chord).toEqual({ key: "2", meta: true, alt: true });
-    expect(clashesWith(DEFAULT_BINDINGS, "settings.keyboard", chord).map((c) => c.id)).toEqual([
-      "cards.review-model",
+  // docs/keyboard.md, "Clashes": nothing is replaced silently. The characters
+  // are what macOS's U.S. layout types with these keys held.
+  it("counts a saved Option character and the key it is typed on as one key", () => {
+    const held = { meta: true, alt: true };
+    const shown = { ...held, shift: true };
+    const clashes = (key: string, shift?: boolean) =>
+      clashesWith(
+        DEFAULT_BINDINGS,
+        "settings.keyboard",
+        shift ? { key, ...shown } : { key, ...held },
+      );
+    expect(clashes("™").map((clash) => clash.id)).toEqual(["cards.review-model"]);
+    expect(clashes("’", true).map((clash) => clash.binding.key)).toEqual(["]", "}"]);
+    // ⌥⇧⌘2 types €, another press than the review model menu's ⌥⌘2.
+    expect(clashes("€", true)).toEqual([]);
+    expect(chordsOverlap({ key: "£", ...held }, { key: "‹", ...shown })).toBe(false);
+  });
+
+  // docs/keyboard.md, "The installed map": a key a newer version gives a command
+  // stays with the person's command that already holds it.
+  it("leaves a key saved as an Option character with the person's command", () => {
+    const saved = { key: "™", meta: true, alt: true };
+    for (const id of ["settings.keyboard", "message.recall"] as const) {
+      const bindings = resolveBindings({ ...DEFAULT_SAVED_KEYMAP, keys: { [id]: [saved] } });
+      expect(bindings[id]).toEqual([saved]);
+      expect(bindings["cards.review-model"]).toEqual([]);
+    }
+    const panel = panelCommandId("tasks", "add");
+    const bindings = resolveBindings({ ...DEFAULT_SAVED_KEYMAP, keys: { [panel]: [saved] } }, [
+      { id: panel, label: "Add a task", panel: "Tasks", keys: [] },
     ]);
+    expect(bindings[panel]).toEqual([saved]);
+    expect(bindings["cards.review-model"]).toEqual([]);
   });
 
   it("finds two chords the same press would run", () => {

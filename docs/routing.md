@@ -41,8 +41,7 @@ A brief with no such picture but a video that can be framed (`docs/task-capture.
 "Videos ride as frames") sets `frames` instead,
 a preference and never a need,
 so a video never stops,
-holds,
-lowers or redirects a start or a move.
+holds or lowers a start or a move.
 `framesCanRide` answers that: the first mate's computer still holds the video at the size its message recorded and has an FFmpeg.
 `Router.evaluate` then routes twice,
 once as if there were no video and once for models known to read pictures,

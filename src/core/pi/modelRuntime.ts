@@ -7,6 +7,8 @@ import { BEDROCK_PROVIDER_ID, PROVIDER_CATALOG } from "@shared/providers";
 import type { BedrockClaudeSetup } from "../claude/claudeAccess";
 import { bedrockAccountProvider } from "./bedrock";
 import type { BedrockResolver } from "./bedrockConnection";
+import { DSH_PROVIDER_ID, dshProviderConfig } from "./dshBridge";
+import { dshPiModels } from "./dshCatalog";
 import { googleAiPlanGuards } from "./googleAiPlanGuard";
 import { storedKeyOnly } from "./storedKeyOnly";
 
@@ -198,6 +200,14 @@ export async function createModelRuntime(options: ModelRuntimeOptions): Promise<
   await settleRegistrations(() => {
     for (const guard of googleAiPlanGuards()) runtime.registerNativeProvider(guard);
   });
+  // The DSH provider: every model request on it is served by a DeepSeek
+  // Harness SDK runtime, so the provider catalog and models originate from DSH.
+  if (!options.connectionProvider && !options.bedrockAccount && "registerProvider" in runtime) {
+    const dshModels = await dshPiModels();
+    await settleRegistrations(() =>
+      runtime.registerProvider(DSH_PROVIDER_ID, dshProviderConfig(() => dshModels) as never),
+    );
+  }
   if (options.bedrockAccount) {
     const stock = runtime.getProvider(BEDROCK_PROVIDER_ID);
     if (!stock) throw new Error("Amazon Bedrock models could not be loaded.");

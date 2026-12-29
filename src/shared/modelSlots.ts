@@ -246,6 +246,8 @@ export const TRACKED_FAMILIES: Readonly<
 > = {
   "anthropic-claude": "every",
   "amazon-bedrock": "every",
+  // DSH's own catalog: every model the DSH profile serves is listed.
+  dsh: "every",
   "openai-codex": "every",
   xai: "every",
   // Kimi Code lists only its two starter rows; k3-256k and the highspeed

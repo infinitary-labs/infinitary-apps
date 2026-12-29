@@ -1,0 +1,9 @@
+{
+  "entries": [],
+  "exclusions": [
+    {
+      "id": "dsh-provider-bridge",
+      "reason": "Internal: the DSH provider row and model bridge are groundwork for the Infinitary–DeepSeek Harness integration; the provider appears in Settings as DeepSeek Harness and serves the DSH profile's models."
+    }
+  ]
+}

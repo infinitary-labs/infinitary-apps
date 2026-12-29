@@ -20,6 +20,7 @@ import { type AccountStoreOptions, CATALOG_REFRESH_EVERY_MS } from "../models/ac
 import { servedStartersFile } from "../models/servedStarters";
 import { appPathsFor } from "../paths";
 import type { AccountVault } from "../pi/accountVault";
+import { DshAccountBackend } from "../pi/dshAccountBackend";
 import { PiAccountBackend } from "../pi/piAccountBackend";
 import { PiAuthService } from "../pi/piAuth";
 import { quotaEntryForPiProvider } from "../quota/auth";
@@ -247,7 +248,8 @@ export async function startComputerAccounts(
     antigravity,
     servedStarters,
   } = own;
-  const providers = () => providerViewsOf(vault, base, [claude, antigravity.backend]);
+  const dshBackend = new DshAccountBackend();
+  const providers = () => providerViewsOf(vault, base, [claude, antigravity.backend, dshBackend]);
   const pushed = new PushedQuotaStore();
   // What sessions here said of each account's windows, laid over every
   // reading here as the home lays its own (`OwnAllowance.pushedWords`), so

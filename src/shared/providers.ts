@@ -121,7 +121,7 @@ export type AuthNotice = z.infer<typeof authNoticeSchema>;
  * each have a Firstmate seat of their own (`src/core/orchestrator/seat.ts`);
  * Antigravity runs crewmates only (docs/antigravity-client.md).
  */
-export const backendIdSchema = z.enum(["pi", "claude", "antigravity"]);
+export const backendIdSchema = z.enum(["pi", "claude", "antigravity", "dsh"]);
 export type BackendId = z.infer<typeof backendIdSchema>;
 
 export type ProviderRole = "firstmate" | "crewmate";
@@ -244,6 +244,9 @@ export type SignInWarning = {
 /** Claude Max: a subscription Pi cannot reach, hence its own backend. */
 export const CLAUDE_PROVIDER_ID = "anthropic-claude";
 export const BEDROCK_PROVIDER_ID = "amazon-bedrock";
+
+/** The provider row whose models and sessions come from DeepSeek Harness. */
+export const DSH_PROVIDER_ID = "dsh";
 export const OPENCODE_GO_PROVIDER_ID = "opencode-go";
 export const BEDROCK_PROFILE_UNAVAILABLE = "bedrock_profile_unavailable";
 export const BEDROCK_SIGN_IN = {
@@ -389,6 +392,18 @@ export const PROVIDER_CATALOG: ReadonlyArray<ProviderCatalogEntry> = [
     name: "Amazon Bedrock",
     tier: "key",
     backend: "pi",
+    roles: ["firstmate", "crewmate"],
+    accountMode: "spread",
+    crewSearch: null,
+  },
+  {
+    // DeepSeek Harness: models, auth and sessions come from the DSH runtime.
+    // The DSH profile decides which model providers it serves; the row
+    // exists so Settings and the model pickers can show them.
+    id: DSH_PROVIDER_ID,
+    name: "DeepSeek Harness", // i18n-exempt: a product's own name
+    tier: "key",
+    backend: "dsh",
     roles: ["firstmate", "crewmate"],
     accountMode: "spread",
     crewSearch: null,

@@ -3,6 +3,13 @@ import { outside, physical, record } from "./limits-ledger.ts";
 
 /** The part of LIMITS for `src/core`. */
 export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // DSH's own config dump is read once per runtime, off the main thread; a
+  // model's DSH-declared context/max tokens win, these fill a missing field.
+  "src/core/pi/dshCatalog.ts": {
+    DEFAULT_MAX_TOKENS: physical(
+      "a DSH model whose config omits maxTokens gets 16k; the person's DSH config names the real cap when it has one",
+    ),
+  },
   // A task browser's guard opens each connection to a local server with one
   // line of a secret, a port and an address, under 100 bytes in all
   // (docs/task-browser.md, "Where a page may go").

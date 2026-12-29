@@ -8,6 +8,7 @@ import type { FirstRunService } from "../firstRun";
 import type { ForgeSignIns } from "../forge/signIns";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { FirstmateAgent } from "../orchestrator/firstmateAgent";
+import { DshAccountBackend } from "../pi/dshAccountBackend";
 import type { PiAuthService } from "../pi/piAuth";
 import type { PlacedSessions } from "../placed/placedSessions";
 import type { SaidPolicies } from "../policy/computerPolicies";
@@ -73,7 +74,9 @@ export function startHomeComputerPort({
 }) {
   const { vault, served, antigravity } = own;
   const { quota } = homeQuota;
-  const providerViews = () => providerViewsOf(vault, auth, [claudeBackend, antigravity.backend]);
+  const dshBackend = new DshAccountBackend();
+  const providerViews = () =>
+    providerViewsOf(vault, auth, [claudeBackend, antigravity.backend, dshBackend]);
   const computerPort = computerPortOf(
     {
       providers: providerViews,

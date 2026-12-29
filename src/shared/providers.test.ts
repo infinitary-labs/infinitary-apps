@@ -26,6 +26,7 @@ describe("PROVIDER_CATALOG", () => {
       ANTIGRAVITY_PROVIDER_ID,
       "openrouter",
       BEDROCK_PROVIDER_ID,
+      "dsh",
     ]);
     // INF-560: the chip's name is "Kimi Code", after Claude.
     expect(PROVIDER_CATALOG.map((entry) => entry.name)).toEqual([
@@ -38,6 +39,7 @@ describe("PROVIDER_CATALOG", () => {
       "Antigravity",
       "OpenRouter",
       "Amazon Bedrock",
+      "DeepSeek Harness",
     ]);
     expect(PROVIDER_CATALOG.find((entry) => entry.id === "kimi-coding")?.tier).toBe("subscription");
     expect(PROVIDER_CATALOG.find((entry) => entry.id === "openrouter")?.tier).toBe("key");
@@ -55,6 +57,7 @@ describe("PROVIDER_CATALOG", () => {
     expect(PROVIDER_CATALOG.filter((entry) => entry.backend !== "pi").map((e) => e.id)).toEqual([
       CLAUDE_PROVIDER_ID,
       ANTIGRAVITY_PROVIDER_ID,
+      "dsh",
     ]);
     // Cursor left: not offered, and a stored account for it is
     // retired rather than read as a Pi provider. Kimi Code and Copilot came back (INF-560).

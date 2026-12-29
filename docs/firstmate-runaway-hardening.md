@@ -29,7 +29,9 @@ A busy multi-tool turn of short requests is allowed.
 
 1. `FIRSTMATE_OPERATIONAL_THINKING_LEVEL = "low"` is the seat preset (`seatSessionSpec`) on create and resume, and the default for background turns.
    On custom Anthropic Messages only, a background turn other than a report-only turn can reuse a recent request's effort in the same open session (`keepWarmThinkingLevel`).
-   A new turn may start borrowing only before the original request is five minutes old, or its cache expires sooner. Borrowing does not restart that window. A turn that starts within it keeps its level until it ends, subject to the same request and turn limits.
+   A new turn may start borrowing only before the original request is five minutes old, or its cache expires sooner.
+   Borrowing does not restart that window.
+   A turn that starts within it keeps its level until it ends, subject to the same request and turn limits.
    This does not change the request or whole-turn limits.
 2. `FIRSTMATE_REQUEST_TIMEOUT_MS` (300 seconds) cuts the turn internally when a single uninterrupted inference stays open.
    Reset at every request and tool boundary.

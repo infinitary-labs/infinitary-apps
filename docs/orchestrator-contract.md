@@ -45,7 +45,8 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   On a custom Anthropic Messages connection, a batch that includes the captain's words uses their level even when it includes reports.
   A report-only turn stays low.
   Other background turns can start at the last successful cache-enabled request's level in the open session if the request is less than five minutes old and its cache has not expired.
-  The turn keeps that level until it ends, without extending the window for later turns. A resumed session starts at low.
+  The turn keeps that level until it ends, without extending the window for later turns.
+  A resumed session starts at low.
   The app has no control for it; a file it cannot use keeps medium and says why in the app's log.
   An emote is visual only and motion only: it takes no words (INF-772), and it is a mark in the first mate's words, never a tool call, so it costs no model request of its own; the host plays each mark as it streams and strips every mark from the words the captain reads (`src/core/orchestrator/emoteMarks.ts`).
   A turn ends with one plain sentence of about 40 characters saying what took effect, never the answer; on a captain turn it is the reply line beside the captain's message, and the typed line fills in when it is empty (`docs/composer.md` "The last turn").

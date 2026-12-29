@@ -519,6 +519,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   A spec that acts while words are still being transcribed passes `voiceWordsHeldIn`,
   a scratch folder,
   and lets each recording's words go with `letWordsGo`,
+  the oldest recording's first,
   which can answer with other words,
   or with none for a recording with nothing to hear.
   `INFINITARY_GRAPHICS_CARD=present` stands in a graphics card for speech,

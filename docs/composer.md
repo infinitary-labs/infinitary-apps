@@ -541,6 +541,10 @@ The waiting send is `queuedSend` in `src/renderer/src/app/composer.ts`; it lives
   a newer recording and dictation turned off each drop the waiting send and keep the draft.
   With nothing heard, a line under the box says so and that the message was not sent (`shellVoiceNothingHeard`); it goes with Close, the next recording or the message being sent.
   A long recording whose earlier pieces brought words still sends when its last piece is silent, and a silent recording nobody pressed Enter for says nothing.
+- A newer recording keeps the words a send waited for (`wordsOwed` in `src/renderer/src/app/voice.ts`): they still land in the message box, ahead of the newer one's own, and wait there for Enter.
+  That holds when the newer recording writes into another field too, such as a card's reply, which keeps the focus as they land.
+  Until they land the box says it is transcribing, and Enter in it waits for them again.
+  Without that Enter, a recording's words still coming back are dropped when a newer one starts.
 - A card's reply, a note's comment and the crewmate's message box wait for their words as before.
 
 ### Talking for a long time
@@ -553,7 +557,7 @@ Each piece is decoded in the language Whisper hears in its first 30 seconds, so 
 A piece that cannot be transcribed says so under the field, and listening goes on.
 A recording guard ends a recording left on by mistake after 20 minutes, about the main message's 20,000 characters at 150 words a minute: the last piece's words still land, and a line under the field says it stopped, with Close.
 In tap mode the next press of the key is the stop the person meant, so it opens nothing and drops nothing; a hold that runs into the guard ends at its release, and the press after either starts talking again.
-Abandoning a recording, or a newer one replacing it, drops its pieces still coming back.
+Abandoning a recording drops its pieces still coming back, and so does a newer one unless a send waited for them ("Enter while the words come back").
 
 ### Where the words go
 
@@ -564,6 +568,7 @@ The voice store keeps that field as `voiceField`, an opaque handle, and names no
 The words go in at that field's caret with the same `insertVoiceTranscript` spacing, the field keeps focus and the caret goes after them.
 While it records, that field keeps its draft read-only and dimmed, and a mark row under it draws abandon · waveform · accept, with no submit (`DictationMark`, `src/renderer/src/design/voice/VoiceInput.tsx`); "transcribing what you said" takes that row while the words come back.
 Microphone lines and voice errors draw under the field that records (`VoiceNotice`'s `field`), and the main message keeps its own pill and hint.
+A line about words the main message waited for draws under the main message, whatever field a newer recording writes into (`voiceNoticeField`).
 Enter in a field that records sends nothing, and Esc there abandons the recording and keeps the draft, before the field's own Escape.
 A field that leaves the page before its words come back hands the recording, its words and its lines to the main message, so nothing said is lost.
 Each field keeps its own limit: dictated words are never cut, and a field past its limit says so and sends nothing until trimmed ("The card reply row"; `docs/card-threads.md`, "Pointing at a card"; `docs/task-card-tabs.md`, "Typing").
@@ -775,7 +780,10 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   words left waiting without Enter,
   a silent recording keeping the draft and saying so,
   a picture and a file added during the wait going with it,
-  and focus leaving a card's button),
+  focus leaving a card's button,
+  and a newer recording,
+  into the box or a card's reply,
+  keeping the first one's words),
   the desktop lane's `voice-fields.spec.ts` (the dictation key writes into a card's reply by a hold and a note's comment by taps,
   at their caret with the focus kept,
   and Esc while the reply records abandons it and keeps the draft;
@@ -783,7 +791,8 @@ Thread messages render with `white-space: pre-wrap`, so a multi-line reply keeps
   `src/renderer/src/app/store.voice.test.ts` (a recording into the focused field never touches the main message,
   a field that leaves first hands its words to the main message,
   what drops a send waiting for its words,
-  and a silent last piece that does not),
+  a silent last piece that does not,
+  and the words it waited for once a newer recording starts),
   `tests/browser/stage-reveals-reply-focus.test.tsx` (after a reply by Enter or by Chat,
   the next reply is typed straight into the field),
   `tests/browser/waiting-pictures.test.tsx` (a waiting picture's thumbnail at its shape,

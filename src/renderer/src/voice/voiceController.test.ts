@@ -42,7 +42,12 @@ vi.mock("./liveVoiceLevel", () => ({
 
 import { voiceController } from "./voiceController";
 
-const listening = () => ({ onPiece: vi.fn(), onPieceFailed: vi.fn(), onLimit: vi.fn() });
+const listening = () => ({
+  wanted: () => true,
+  onPiece: vi.fn(),
+  onPieceFailed: vi.fn(),
+  onLimit: vi.fn(),
+});
 
 describe("voice capture duration", () => {
   beforeEach(() => {
@@ -155,6 +160,57 @@ describe("a recording in pieces", () => {
     expect(await voiceController.finish()).toBe("last piece");
     expect(opened.onPieceFailed).toHaveBeenCalledOnce();
     expect(opened.onPiece).toHaveBeenCalledExactlyOnceWith("second piece");
+  });
+});
+
+// The maintainer's review of #3149: the words a send waited for are kept when
+// another recording starts, and "a recording nobody pressed Enter for can stay as it is".
+describe("a recording started while an earlier one's words come back", () => {
+  let first: (text: string) => void;
+
+  beforeEach(() => {
+    fixture.transcribe.mockReset();
+    fixture.transcribe
+      .mockImplementationOnce(() => new Promise<string>((done) => (first = done)))
+      .mockResolvedValueOnce("newer words");
+    vi.stubGlobal("requestAnimationFrame", () => 1);
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+  });
+
+  it("gives the earlier words first while they are wanted", async () => {
+    const landed: (string | null)[] = [];
+    await voiceController.start(listening());
+    const earlier = voiceController.finish().then((text) => landed.push(text));
+    await voiceController.start(listening());
+    const newer = voiceController.finish().then((text) => landed.push(text));
+    await new Promise((settled) => setTimeout(settled, 0));
+    expect(landed).toEqual([]);
+    first("earlier words");
+    await Promise.all([earlier, newer]);
+
+    expect(landed).toEqual(["earlier words", "newer words"]);
+  });
+
+  it("gives the earlier words when the newer recording is abandoned", async () => {
+    await voiceController.start(listening());
+    const earlier = voiceController.finish();
+    await voiceController.start(listening());
+    voiceController.abandon();
+    first("earlier words");
+
+    expect(await earlier).toBe("earlier words");
+  });
+
+  it("drops the earlier words once they are not wanted", async () => {
+    let wanted = true;
+    await voiceController.start({ ...listening(), wanted: () => wanted });
+    const earlier = voiceController.finish();
+    await voiceController.start(listening());
+    wanted = false;
+    first("earlier words");
+
+    expect(await earlier).toBeNull();
+    expect(await voiceController.finish()).toBe("newer words");
   });
 });
 

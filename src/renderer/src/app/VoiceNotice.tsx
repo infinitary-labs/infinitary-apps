@@ -5,6 +5,7 @@ import { thisDesktop } from "../design/core/desktop";
 import type { DictationField } from "../voice/dictationFields";
 import { NoticeStrip } from "./NoticeStrip";
 import { useShellStore } from "./store";
+import { voiceNoticeField } from "./voice";
 
 const TEXT = { fontSize: "var(--text-sm)", color: "var(--fg-2)" } as const;
 
@@ -17,8 +18,8 @@ const SIZE_MARK = "\u0000";
  * the recording guard's stop, a message kept because nothing was heard, and capture/transcription
  * errors. Hidden when there is nothing to say.
  * It draws under the field the latest press of the dictation key writes
- * into (`voiceField`): under the main input without `field`, under that
- * field with it.
+ * into, or under the main input when it is about the main message's words
+ * (`voiceNoticeField`): the main input without `field`, that field with it.
  */
 export function VoiceNotice({
   width,
@@ -27,7 +28,7 @@ export function VoiceNotice({
   width: string;
   field?: DictationField | null;
 }) {
-  const notice = useShellStore((s) => (s.voiceField === field ? s.voiceNotice : null));
+  const notice = useShellStore((s) => (voiceNoticeField(s) === field ? s.voiceNotice : null));
   const startVoiceDownload = useShellStore((s) => s.startVoiceDownload);
   const dismissVoiceNotice = useShellStore((s) => s.dismissVoiceNotice);
   const recheckMicAccess = useShellStore((s) => s.recheckMicAccess);

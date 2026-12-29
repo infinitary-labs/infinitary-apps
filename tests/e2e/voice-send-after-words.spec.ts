@@ -9,7 +9,7 @@ import { type LaunchedApp, type LaunchOptions, launchApp } from "./launch";
 import { dropFiles, PASTE_PICTURE_PNG_BASE64, pastePictures, promptInput } from "./prompt";
 import { ANNOTATION_FIRSTMATE_PROMPT, cardAnnotations } from "./scenarios/cardAnnotations";
 import { provideSpeech, waitForSpeechCapture } from "./speech";
-import { noteDone, shownCard } from "./stack";
+import { cardReply, noteDone, shownCard } from "./stack";
 import { letWordsGo } from "./voiceHelperStandIn";
 import { focusOn, pressKey } from "./windowKeys";
 
@@ -23,6 +23,7 @@ import { focusOn, pressKey } from "./windowKeys";
  * box while it waits. Voice stays in the serial desktop lane.
  */
 const TRANSCRIPT = "an ocean of stars";
+const SECOND_TRANSCRIPT = "and one bright moon";
 const DRAFT = "Look at";
 
 async function launchHoldingWords(
@@ -190,6 +191,26 @@ test("Enter while the words come back sends the message once they are in", async
         )
         .toBe(true);
     });
+
+    // The maintainer's review of #3149: the words of a recording Enter was pressed for are
+    // kept when another starts; "they still land in the message box and wait there for Enter".
+    await test.step("another recording keeps the first one's words, and both wait for Enter", async () => {
+      await prompt.fill(DRAFT);
+      await dictate(page);
+      await page.keyboard.press("Enter");
+      await expect(queuedHint(page)).toBeVisible();
+      await dictate(page);
+      await expect(queuedHint(page)).toHaveCount(0);
+      letWordsGo(wordsHeldIn);
+      await expect(prompt).toHaveValue(`${DRAFT} ${TRANSCRIPT} `);
+      letWordsGo(wordsHeldIn, SECOND_TRANSCRIPT);
+      await expect(prompt).toHaveValue(`${DRAFT} ${TRANSCRIPT} ${SECOND_TRANSCRIPT} `);
+      expect(await messagesSent(page)).toHaveLength(5);
+      await page.keyboard.press("Enter");
+      await expect
+        .poll(async () => (await messagesSent(page)).slice(5))
+        .toEqual([`${DRAFT} ${TRANSCRIPT} ${SECOND_TRANSCRIPT}`]);
+    });
   } finally {
     await launched.close();
   }
@@ -211,6 +232,49 @@ test("Enter after dictating from a card's button sends the message, not the butt
     letWordsGo(wordsHeldIn);
     await expect.poll(() => messagesSent(page)).toEqual([ANNOTATION_FIRSTMATE_PROMPT, TRANSCRIPT]);
     await expect(shownCard(page, ANNOTATION_TITLE)).toBeVisible();
+  } finally {
+    await launched.close();
+  }
+});
+
+// The same review: "also when the new recording is in a card's reply".
+test("dictating into a card's reply keeps the words a message still waited for", async () => {
+  const { launched, page, wordsHeldIn } = await launchHoldingWords({
+    scenarios: [cardAnnotations([])],
+  });
+  try {
+    const prompt = promptInput(page);
+    await prompt.fill(ANNOTATION_FIRSTMATE_PROMPT);
+    await pressKey(prompt, "Enter");
+    await expect(shownCard(page, ANNOTATION_TITLE)).toBeVisible();
+    const reply = cardReply(page);
+    const replyMark = reply.row.locator("[data-dictation-mark]");
+
+    await focusOn(prompt);
+    await dictate(page);
+    await page.keyboard.press("Enter");
+    await expect(prompt).toHaveAttribute("placeholder", /sends once transcribed/i);
+    await focusOn(reply.field);
+    await page.keyboard.down(DICTATION_KEY);
+    await expect(replyMark).toHaveAttribute("data-dictation-mark", "recording");
+    await waitForSpeechCapture(page);
+    await holdPastTheHold(page);
+    await page.keyboard.up(DICTATION_KEY);
+    await expect(replyMark).toHaveAttribute("data-dictation-mark", "transcribing");
+
+    letWordsGo(wordsHeldIn);
+    await expect(prompt).toHaveValue(`${TRANSCRIPT} `);
+    await expect(reply.field).toBeFocused();
+    await expect(reply.field).toHaveValue("");
+    letWordsGo(wordsHeldIn, SECOND_TRANSCRIPT);
+    await expect(reply.field).toHaveValue(`${SECOND_TRANSCRIPT} `);
+    await expect(prompt).toHaveValue(`${TRANSCRIPT} `);
+    expect(await messagesSent(page)).toEqual([ANNOTATION_FIRSTMATE_PROMPT]);
+
+    await focusOn(prompt);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => messagesSent(page)).toEqual([ANNOTATION_FIRSTMATE_PROMPT, TRANSCRIPT]);
+    await expect(reply.field).toHaveValue(`${SECOND_TRANSCRIPT} `);
   } finally {
     await launched.close();
   }

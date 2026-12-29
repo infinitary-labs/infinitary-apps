@@ -11,7 +11,7 @@ import { followOverlayLending, mainDraftOf } from "./lendDraft";
 import { useShellStore } from "./store";
 import { card, resetShell, settle } from "./storeTestKit";
 import { holdsUnsentWords } from "./unsentWords";
-import { VOICE_MODEL_DOWNLOAD_FAILED } from "./voice";
+import { VOICE_MODEL_DOWNLOAD_FAILED, voiceNoticeField } from "./voice";
 
 /**
  * Talking to the first mate (docs/composer.md, "Voice"): the voice model's
@@ -506,15 +506,142 @@ describe("Enter while the words come back", () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("keeps a message a newer recording talks on in", async () => {
-    await dictate();
-    state().submit();
-    await dictate();
-    await wordsLand(0, "words the newer recording replaced");
-    await wordsLand(1, "the failing check");
+  // The maintainer's review of #3149: the words of a recording Enter was pressed
+  // for are kept when another starts. "They still land in the message box and wait
+  // there for Enter, also when the new recording is in a card's reply."
+  describe("and another recording starts first", () => {
+    const insert = vi.fn();
+    let withdraw: () => void;
+    let focusReply: () => void;
 
-    expect(state().inputText).toBe("Look at the failing check ");
-    expect(send).not.toHaveBeenCalled();
+    beforeEach(() => {
+      const reply = { tagName: "TEXTAREA" };
+      insert.mockReset();
+      withdraw = offerDictationField({ element: () => reply as unknown as HTMLElement, insert });
+      vi.stubGlobal("document", { activeElement: null });
+      focusReply = () => vi.stubGlobal("document", { activeElement: reply });
+    });
+
+    afterEach(() => withdraw());
+
+    it("keeps a message a newer recording talks on in", async () => {
+      await dictate();
+      state().submit();
+      await dictate();
+      await wordsLand(0, "the failing check");
+      await wordsLand(1, "and the docs");
+
+      expect(state().inputText).toBe("Look at the failing check and the docs ");
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it("sends both recordings' words as one message when Enter comes again", async () => {
+      await dictate();
+      state().submit();
+      await dictate();
+      state().submit();
+      await wordsLand(0, "the failing check");
+      expect(send).not.toHaveBeenCalled();
+      await wordsLand(1, "and the docs");
+
+      expect(send).toHaveBeenCalledExactlyOnceWith("Look at the failing check and the docs");
+    });
+
+    it("sends the first recording's words when Enter comes again after the newer one is abandoned", async () => {
+      await dictate();
+      state().submit();
+      state().startRecording();
+      await settle();
+      state().abandonRecording();
+      state().submit();
+      await wordsLand(0, "the failing check");
+
+      expect(send).toHaveBeenCalledExactlyOnceWith("Look at the failing check");
+    });
+
+    it("leaves the first recording alone when the newer one is abandoned before its microphone opens", async () => {
+      await dictate();
+      state().submit();
+      state().startRecording();
+      state().abandonRecording();
+      await settle();
+
+      expect(voiceController.abandon).not.toHaveBeenCalled();
+      expect(state().recording).toBe(false);
+    });
+
+    it("lands the words in the message box while a card's reply takes the newer ones", async () => {
+      await dictate();
+      state().submit();
+      focusReply();
+      await dictate();
+      const { focusRequest } = state();
+      await wordsLand(0, "the failing check");
+      // The reply keeps the focus, so its own Enter never sends the message.
+      expect(state()).toMatchObject({ inputText: "Look at the failing check ", focusRequest });
+      expect(insert).not.toHaveBeenCalled();
+      await wordsLand(1, "keep the queue");
+
+      expect(insert).toHaveBeenCalledExactlyOnceWith("keep the queue");
+      expect(state().inputText).toBe("Look at the failing check ");
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it("waits for the words again when Enter comes back to the box, and lets the reply's recording go on", async () => {
+      await dictate();
+      state().submit();
+      focusReply();
+      state().startRecording();
+      await settle();
+      state().submit();
+      expect(state().recording).toBe(true);
+      expect(send).not.toHaveBeenCalled();
+      await wordsLand(0, "the failing check");
+
+      expect(send).toHaveBeenCalledExactlyOnceWith("Look at the failing check");
+      expect(state().recording).toBe(true);
+    });
+
+    it("still sends when the reply's recording heard nothing", async () => {
+      await dictate();
+      state().submit();
+      focusReply();
+      await dictate();
+      state().submit();
+      await wordsLand(1, null);
+      expect(state().voiceNotice).toBeNull();
+      await wordsLand(0, "the failing check");
+
+      expect(send).toHaveBeenCalledExactlyOnceWith("Look at the failing check");
+    });
+
+    it("keeps the message when the card leaves and its recording goes on in the box", async () => {
+      await dictate();
+      state().submit();
+      focusReply();
+      state().startRecording();
+      await settle();
+      state().submit();
+      const { voiceField } = state();
+      if (voiceField) state().dropVoiceField(voiceField);
+      await wordsLand(0, "the failing check");
+
+      expect(state()).toMatchObject({ recording: true, inputText: "Look at the failing check " });
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it("says under the message box that its words could not be transcribed, not under the reply", async () => {
+      await dictate();
+      state().submit();
+      focusReply();
+      await dictate();
+      recordings[0]?.reject(new Error("whisper failed"));
+      await settle();
+
+      expect(state().voiceNotice).toMatchObject({ kind: "error", message: TRANSCRIBE_FAILED });
+      expect(voiceNoticeField(state())).toBeNull();
+      expect(state().inputText).toBe("Look at");
+    });
   });
 
   it("sends nothing once dictation is turned off", async () => {

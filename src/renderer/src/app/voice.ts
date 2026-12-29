@@ -7,7 +7,12 @@ import { RECORDING_LIMIT_SECONDS } from "../voice/recordingPieces";
 import { voiceController } from "../voice/voiceController";
 import { insertVoiceTranscript } from "../voice/voiceInput";
 import { releaseWhisper } from "../voice/whisperClient";
-import { mainInputHeld, transcribeFailedWords } from "./composer";
+import {
+  mainInputHeld,
+  recordingIntoMain,
+  transcribeFailedWords,
+  transcribingIntoMain,
+} from "./composer";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 
 /**
@@ -40,13 +45,22 @@ export type VoiceSlice = {
     | null
     | { kind: "consent" }
     | { kind: "download"; fraction: number }
-    | { kind: "error"; message: string }
+    /** `ofMain`: it is about the main message's words, whatever field a newer recording writes into. */
+    | { kind: "error"; message: string; ofMain?: boolean }
     | { kind: "mic"; line: MicLine }
     /** The recording guard ended a recording; its words still land. */
     | { kind: "limit"; minutes: number }
     /** A message waited for words that never came, so it stayed; it goes once the message does. */
     | { kind: "nothing-heard" };
+  /** The newest recording's words are still coming back. */
   transcribing: boolean;
+  /**
+   * The recordings of the main message that a send waited for and whose words
+   * are still coming back, each by its `voiceGeneration`: their words land
+   * even once a newer recording starts, which drops any other's
+   * (docs/composer.md, "Enter while the words come back").
+   */
+  wordsOwed: readonly number[];
   /**
    * The recording guard ended a tapped recording, so the next press of the
    * dictation key is the stop the person meant: it opens nothing. A press
@@ -64,6 +78,8 @@ export type VoiceSlice = {
   recheckMicAccess: () => void;
   startRecording: () => void;
   acceptRecording: (held?: boolean) => void;
+  /** A send waits for the main message's words: a recording still open there ends, and its words are owed. */
+  finishForSend: () => void;
   abandonRecording: () => void;
   /**
    * A field leaving the page: if the dictation key writes into it, its
@@ -73,13 +89,51 @@ export type VoiceSlice = {
   dropVoiceField: (field: DictationField) => void;
 };
 
+/** The field a voice line draws under: a line about the main message's words never draws under another. */
+export function voiceNoticeField(
+  s: Pick<ShellState, "voiceNotice" | "voiceField">,
+): DictationField | null {
+  const notice = s.voiceNotice;
+  const ofMain = notice?.kind === "nothing-heard" || (notice?.kind === "error" && notice.ofMain);
+  return ofMain ? null : s.voiceField;
+}
+
 export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
-  // Whether the newest recording has put any words in: a long one's earlier
-  // pieces land before its end, which can be silent.
-  let wordsLanded = false;
-  const land = (text: string) => {
-    wordsLanded = true;
-    insertWords(set, get, text);
+  // The recordings, by generation, that have put any words in: a long one's
+  // earlier pieces land before its end, which can be silent.
+  const heard = new Set<number>();
+  // The newest recording, by generation, that the controller was asked to open.
+  let opened = 0;
+  /** Whether a recording's words still land: the newest's, and any a send waited for. */
+  const wanted = (generation: number) => {
+    const { dictation, voiceGeneration, wordsOwed } = get();
+    return (
+      dictation?.enabled === true &&
+      (generation === voiceGeneration || wordsOwed.includes(generation))
+    );
+  };
+  /** The field a recording writes into; an earlier one still wanted writes into the main message. */
+  const fieldOf = (generation: number) =>
+    generation === get().voiceGeneration ? get().voiceField : null;
+  const land = (generation: number, text: string) => {
+    heard.add(generation);
+    insertWords(set, text, fieldOf(generation));
+  };
+  /** Says why words are missing. The main message never leaves by itself without words it lost. */
+  const lost = (generation: number, error: unknown) => {
+    const ofMain = fieldOf(generation) === null;
+    set({
+      voiceNotice: { kind: "error", message: transcribeFailedWords(error), ofMain },
+      ...(ofMain ? { queuedSend: null } : {}),
+    });
+  };
+  /** A recording's words are in, or will never be. */
+  const settle = (generation: number) => {
+    heard.delete(generation);
+    set((s) => ({
+      wordsOwed: s.wordsOwed.filter((owed) => owed !== generation),
+      ...(generation === s.voiceGeneration ? { transcribing: false } : {}),
+    }));
   };
   return {
     recording: false,
@@ -95,6 +149,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
           voiceGeneration: s.voiceGeneration + 1,
           recording: false,
           transcribing: false,
+          wordsOwed: [],
           queuedSend: null,
           voiceNotice: null,
           voiceLimitStop: false,
@@ -106,6 +161,7 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
     voiceModelReady: null,
     voiceNotice: null,
     transcribing: false,
+    wordsOwed: [],
     voiceLimitStop: false,
     endVoiceLimitStop: () => {
       if (get().voiceLimitStop) set({ voiceLimitStop: false });
@@ -160,16 +216,17 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
       set((s) => ({
         voiceField,
         // A newer recording replaces one still transcribing: its words are
-        // dropped, and only this generation could have cleared Transcribing.
+        // dropped unless they are owed, and only this generation could have
+        // cleared Transcribing.
         voiceGeneration: s.voiceGeneration + 1,
         recording: true,
         transcribing: false,
+        // The words a send waited for still land; the message waits for Enter.
         queuedSend: null,
         voiceLimitStop: false,
         // A line about microphone access stays until a hold works.
         voiceNotice: s.voiceNotice?.kind === "mic" ? s.voiceNotice : null,
       }));
-      wordsLanded = false;
       const generation = get().voiceGeneration;
       const current = () => generation === get().voiceGeneration && get().dictation?.enabled;
       const stopWith = (voiceNotice: ShellState["voiceNotice"]) =>
@@ -184,18 +241,15 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
         // Stopped before the answer came: nothing opens.
         if (!get().recording) return;
         if (access === "not-determined") set({ voiceNotice: { kind: "mic", line: "asking" } });
+        opened = generation;
         try {
           await voiceController.start({
+            wanted: () => wanted(generation),
             onPiece: (text) => {
-              if (current()) land(text);
+              if (wanted(generation)) land(generation, text);
             },
-            // The message never leaves by itself without words it lost.
             onPieceFailed: (error) => {
-              if (current())
-                set({
-                  queuedSend: null,
-                  voiceNotice: { kind: "error", message: transcribeFailedWords(error) },
-                });
+              if (wanted(generation)) lost(generation, error);
             },
             // The guard finishes the capture like a release, and says so.
             onLimit: () => {
@@ -225,7 +279,6 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
     acceptRecording: (held = false) => {
       if (!get().recording) return;
       const generation = get().voiceGeneration;
-      const current = () => generation === get().voiceGeneration;
       set((s) => ({
         recording: false,
         transcribing: true,
@@ -236,52 +289,62 @@ export function voiceSlice(set: ShellSet, get: ShellGet): VoiceSlice {
       void voiceController
         .finish(held)
         .then(async (text) => {
-          if (!get().dictation?.enabled || !current()) return;
-          if (text) land(text);
-          if (!get().queuedSend) return;
-          if (!wordsLanded) {
+          if (!wanted(generation)) return;
+          if (text) land(generation, text);
+          // Another field's words are none of the waiting message's.
+          if (!get().queuedSend || fieldOf(generation)) return;
+          if (!heard.has(generation)) {
             set({ queuedSend: null, voiceNotice: { kind: "nothing-heard" } });
             return;
           }
           // A queued send still waits for every file to be ready.
           await whenPrepared(MAIN_FILES_KEY);
-          if (!current() || !get().queuedSend) return;
-          // The words are in, so this send leaves instead of waiting again.
-          set({ transcribing: false });
-          get().submit();
+          if (!wanted(generation) || !get().queuedSend) return;
+          settle(generation);
+          // With another recording's words still to come, the last one in sends.
+          if (!transcribingIntoMain(get())) get().submit();
         })
         .catch((error: unknown) => {
-          if (!get().dictation?.enabled || !current()) return;
-          set({ voiceNotice: { kind: "error", message: transcribeFailedWords(error) } });
+          if (wanted(generation)) lost(generation, error);
         })
-        .finally(() => {
-          // A send still waiting here has no words to go with.
-          if (current()) set({ transcribing: false, queuedSend: null });
-        });
+        .finally(() => settle(generation));
+    },
+    finishForSend: () => {
+      const { recording, transcribing, voiceField, voiceGeneration, wordsOwed } = get();
+      // Any earlier recording this send waits for is owed already.
+      const newestInMain = voiceField === null && (recording || transcribing);
+      if (newestInMain && !wordsOwed.includes(voiceGeneration))
+        set({ wordsOwed: [...wordsOwed, voiceGeneration] });
+      if (recordingIntoMain(get())) get().acceptRecording();
     },
     abandonRecording: () => {
       if (!get().recording) return;
-      voiceController.abandon();
+      // Before the microphone's answer the controller still holds the recording
+      // before this one, whose words may be owed.
+      if (opened === get().voiceGeneration) voiceController.abandon();
       set({ recording: false });
     },
     dropVoiceField: (field) => {
-      if (get().voiceField === field) set({ voiceField: null });
+      if (get().voiceField !== field) return;
+      // One still open talks on in the main message, so a send waiting there stops, as for a newer recording.
+      set((s) => ({ voiceField: null, queuedSend: s.recording ? null : s.queuedSend }));
     },
   };
 }
 
-/** Puts dictated words at the caret of the field the recording writes into. */
-function insertWords(set: ShellSet, get: ShellGet, text: string): void {
-  const field = get().voiceField;
+/** Puts dictated words at the caret of `field`, or of the main message for null. */
+function insertWords(set: ShellSet, text: string, field: DictationField | null): void {
   if (field) {
     field.insert(text);
     return;
   }
   set((s) => {
     const next = insertVoiceTranscript(s.inputText, s.inputCaret, text);
+    const landed = { inputText: next.text, inputCaret: next.caret };
+    // A newer recording's own field keeps the focus.
+    if (s.voiceField) return landed;
     return {
-      inputText: next.text,
-      inputCaret: next.caret,
+      ...landed,
       focusRequest: s.focusRequest + 1,
       focusCaret: { request: s.focusRequest + 1, at: next.caret },
     };

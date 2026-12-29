@@ -247,9 +247,16 @@ export function recordingIntoMain(s: Pick<ShellState, "recording" | "voiceField"
   return s.recording && s.voiceField === null;
 }
 
-/** The main message's dictated words are still coming back, so a send waits for them. */
-export function transcribingIntoMain(s: Pick<ShellState, "transcribing" | "voiceField">): boolean {
-  return s.transcribing && s.voiceField === null;
+/**
+ * The main message's dictated words are still coming back, so a send waits
+ * for them: the newest recording's, or those of an earlier one a send waited
+ * for, while a newer one goes into another field.
+ */
+export function transcribingIntoMain(
+  s: Pick<ShellState, "recording" | "transcribing" | "voiceField" | "wordsOwed">,
+): boolean {
+  if (recordingIntoMain(s)) return false;
+  return s.wordsOwed.length > 0 || (s.transcribing && s.voiceField === null);
 }
 
 function messageAim(s: ShellState): MessageAim {
@@ -520,7 +527,7 @@ export function composerSlice(set: ShellSet, get: ShellGet): ComposerSlice {
         // The box takes the focus from the button that was clicked, so the
         // Esc its hint names reaches it.
         set((s) => ({ queuedSend: aim, focusRequest: s.focusRequest + 1 }));
-        get().acceptRecording();
+        get().finishForSend();
         return;
       }
       set({ queuedSend: null });

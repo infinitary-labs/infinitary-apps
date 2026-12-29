@@ -37,7 +37,8 @@ export function letWordsGo(folder: string, words?: string): void {
  *
  * With `wordsHeldIn`, a folder, each recording's words wait there until the
  * journey lets them go (`letWordsGo`), as a slow computer keeps a person
- * waiting: one release answers one recording.
+ * waiting: one release answers one recording, the oldest first, as the real
+ * helper takes its recordings.
  */
 export function writeVoiceHelperStandIn(
   text: string,
@@ -52,6 +53,14 @@ const text = ${JSON.stringify(text)};
 const stuckOnce = ${JSON.stringify(stuckOnce ?? null)};
 const release = ${JSON.stringify(wordsHeldIn ? join(wordsHeldIn, WORDS_LET_GO) : null)};
 const port = process.parentPort;
+const waiting = [];
+if (release)
+  setInterval(() => {
+    if (waiting.length === 0 || !existsSync(release)) return;
+    const words = JSON.parse(readFileSync(release, "utf8"));
+    rmSync(release);
+    port.postMessage({ id: waiting.shift(), type: "result", text: words ?? text });
+  }, 10);
 if (stuckOnce) appendFileSync(join(stuckOnce, "pids"), process.pid + "\\n");
 port.on("message", ({ data }) => {
   if (data.type === "transcribe" && stuckOnce && !existsSync(join(stuckOnce, "stuck"))) {
@@ -65,17 +74,8 @@ port.on("message", ({ data }) => {
   } else if (data.type === "init") {
     port.postMessage({ id: data.id, type: "ready" });
   } else if (data.audio instanceof Float32Array && data.audio.length > 0) {
-    if (!release) {
-      port.postMessage({ id: data.id, type: "result", text });
-      return;
-    }
-    const waiting = setInterval(() => {
-      if (!existsSync(release)) return;
-      clearInterval(waiting);
-      const words = JSON.parse(readFileSync(release, "utf8"));
-      rmSync(release);
-      port.postMessage({ id: data.id, type: "result", text: words ?? text });
-    }, 10);
+    if (release) waiting.push(data.id);
+    else port.postMessage({ id: data.id, type: "result", text });
   } else {
     port.postMessage({ id: data.id, type: "error", message: "No recording arrived." });
   }

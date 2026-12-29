@@ -542,6 +542,29 @@ describe("JobManager (R2: the exit is the wake)", () => {
     }
   });
 
+  // The review of #2737: quitting during Claude's abort must not report a second interruption.
+  it("kills an already abandoned foreground command on quit without keeping a recovery row", async () => {
+    const { jobs, db, exits } = manager();
+    const controller = new AbortController();
+    const running = jobs.run({
+      ownerId: "t1",
+      command: "printf 'Compiling tests\\n'; exec sleep 60",
+      cwd: "/tmp",
+      capMs: 60_000,
+      signal: controller.signal,
+    });
+    try {
+      await expect.poll(() => jobs.runningOutputs("t1")).toEqual([{ text: "Compiling tests\n" }]);
+      controller.abort();
+      jobs.disposeAll();
+      expect(await running).toMatchObject({ kind: "done", exitCode: null });
+      expect(new JobStore(db).rows()).toEqual([]);
+      expect(exits).toEqual([]);
+    } finally {
+      jobs.disposeAll();
+    }
+  });
+
   it("starts immediately as a job with the explicit background flag", async () => {
     const { jobs, exits } = manager();
     const outcome = await jobs.run({

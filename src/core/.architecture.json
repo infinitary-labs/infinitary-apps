@@ -1120,7 +1120,7 @@
     {
       "from": "orchestrator",
       "to": "jobs",
-      "why": "wakes a crewmate when its job exits"
+      "why": "releases Pi shell waits after queuing guidance and wakes a crewmate when its job exits"
     },
     {
       "from": "orchestrator",

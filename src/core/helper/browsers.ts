@@ -98,7 +98,6 @@ export type ComputerBrowsersOptions = {
   environments?: Pick<TaskEnvironments, "enterOf" | "loopback">;
   /** Stops one of a task's own background jobs here by its id, through its load command's cancel (`JobManager.stopOwned`). */
   stopJob?: (task: string, jobId: string) => Promise<JobStop | undefined>;
-  /** Told the shell a command came from once it reached this computer (`AxiChannelOptions.answering`). */
   /** Where a crewmate's shell that names itself is kept (`AxiChannelOptions.shellGroups`). */
   shellGroups?: Pick<import("../placed/shellGroups").ShellGroups, "add">;
   /** Where a task's pictures go: its evidence folder here. */

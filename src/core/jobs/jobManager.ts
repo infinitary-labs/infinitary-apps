@@ -256,7 +256,7 @@ export class JobManager {
   private readonly jobs = new Map<string, RunningJob>();
   private readonly limited = new Map<
     string,
-    { job: RunningJob; promote: () => boolean; clear: () => boolean }
+    { job: RunningJob; promote: () => boolean; clear: () => boolean; abandoning: boolean }
   >();
   private readonly now: () => number;
   /** The rows that outlive the process; absent with neither (tests). */
@@ -424,7 +424,6 @@ export class JobManager {
 
     return new Promise<BashOutcome>((resolve) => {
       let becameJob = false;
-      let abandoning = false;
       let timer: ReturnType<typeof setTimeout> | undefined;
 
       const file = () =>
@@ -436,7 +435,7 @@ export class JobManager {
         return true;
       };
       const becomeJob = () => {
-        if (abandoning || !clear()) return false;
+        if (limited.abandoning || !clear()) return false;
         becameJob = true;
         this.jobs.set(id, job);
         if (job.stoppedBy !== "owner")
@@ -450,7 +449,7 @@ export class JobManager {
         if (input.backgroundOnAbort) {
           becomeJob();
         } else {
-          abandoning = true;
+          limited.abandoning = true;
           clearTimeout(timer);
           void this.endInLimit(job);
         }
@@ -504,7 +503,8 @@ export class JobManager {
         input.jobEnded?.({ jobId: id, exitCode: code, durationMs, ...file() });
       });
 
-      this.limited.set(id, { job, promote: becomeJob, clear });
+      const limited = { job, promote: becomeJob, clear, abandoning: false };
+      this.limited.set(id, limited);
       if (input.background) {
         becomeJob();
       } else {
@@ -785,9 +785,10 @@ export class JobManager {
       ...this.jobs.values(),
       ...[...this.limited.values()].map(({ job }) => job),
     ]) {
-      this.limited.get(job.id)?.clear();
+      const limited = this.limited.get(job.id);
+      limited?.clear();
       if (job.stoppedBy === "quit") continue;
-      if (job.stoppedBy === "owner") {
+      if (limited?.abandoning || job.stoppedBy === "owner") {
         killGroup(job, "SIGKILL");
         continue;
       }

@@ -97,6 +97,11 @@ const SUPERVISION = {
   cardId: null,
 } as const;
 
+function runsPi(task: TaskRuntime | undefined): boolean {
+  // Placed Pi reports client background work to the home; the registry does not identify the backend.
+  return (task?.session?.resume()?.backend ?? task?.backend) === "pi";
+}
+
 export class CrewSteer {
   /**
    * The lane rows that carry the captain's guidance (`isCaptainGuidance`):
@@ -232,7 +237,10 @@ export class CrewSteer {
    */
   async heavyRunOverAsk(taskId: string, wake: TypedWake & { facts: LiveRunFacts }): Promise<void> {
     if (wake.once && this.core.options.inbox.woken(taskId, wake.once)) return;
-    const moved = await moveWaitingCommands(this.core, taskId);
+    // Pi needs the warning on its steer queue before its shell stops waiting.
+    const moved = runsPi(this.core.tasks.get(taskId))
+      ? undefined
+      : await moveWaitingCommands(this.core, taskId);
     await this.steerRun(taskId, moved ? { ...wake, facts: { ...wake.facts, moved } } : wake);
   }
 
@@ -1451,12 +1459,15 @@ export class CrewSteer {
     } finally {
       for (const id of ids) this.steeringRows.delete(id);
     }
-    // Pi checks its steer queue as the tool returns. Placed Pi reports client
-    // background work to the home, so identify the backend rather than the registry owner.
+    // Pi checks its steer queue as the tool returns.
     if (
       task.session === session &&
-      (session.resume()?.backend ?? task.backend) === "pi" &&
-      ids.some((id) => this.captainRows.has(id))
+      runsPi(task) &&
+      ids.some((id) => {
+        if (this.captainRows.has(id)) return true;
+        const kind = this.core.options.inbox.get(id)?.facts?.kind;
+        return kind === "heavy-run-over-ask" || kind === "heavy-run-graphics";
+      })
     )
       void moveWaitingCommands(this.core, task.id).catch((caught: unknown) => {
         console.warn("[crew] Could not release a command after steering:", caught);

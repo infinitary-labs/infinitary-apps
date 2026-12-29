@@ -6,6 +6,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import { CLAUDE_CONTROL_PROFILE } from "../claude/claudeQueryCore";
 import type { GraphicsRunFacts } from "../placed/graphicsRunNotice";
 import type { OverAskFacts } from "../placed/overAskNotice";
 import { renderWake, type TypedWake } from "./wakes";
@@ -29,8 +30,18 @@ const wake: TypedWake & { facts: OverAskFacts } = {
 };
 
 /** A crewmate whose turn runs, with what its client answers when asked to move its commands. */
-async function working(backgroundCommands?: () => Promise<boolean>) {
-  const crewmate = fakeCrewmate();
+async function working(
+  backgroundCommands?: () => Promise<boolean>,
+  backend: "pi" | "claude" = "claude",
+) {
+  const crewmate = fakeCrewmate(
+    backend === "pi"
+      ? {}
+      : {
+          controlProfile: CLAUDE_CONTROL_PROFILE,
+          resume: { backend, sessionId: "s1" },
+        },
+  );
   const did: string[] = [];
   const steer = crewmate.steer.getMockImplementation();
   crewmate.steer.mockImplementation(async (text, images, order) => {
@@ -52,6 +63,13 @@ async function working(backgroundCommands?: () => Promise<boolean>) {
 }
 
 describe("a run past its ask reaches its crewmate", () => {
+  // Outside issue #2737: Pi checks the steer queue as the waiting shell returns.
+  it("queues Pi's warning before releasing the waiting command", async () => {
+    const { h, taskId, did } = await working(async () => true, "pi");
+    await h.supervisor.steer.heavyRunOverAsk(taskId, wake);
+    expect(did).toEqual([renderWake({ facts }), "moved"]);
+  });
+
   it("moves the command its turn waits on first, and the wake says so", async () => {
     const { h, taskId, did } = await working(async () => true);
     await h.supervisor.steer.heavyRunOverAsk(taskId, wake);

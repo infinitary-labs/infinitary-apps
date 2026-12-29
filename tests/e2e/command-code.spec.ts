@@ -260,10 +260,14 @@ test.describe("Command Code", () => {
   test("a Command Code turn carries one stable CommandCode-Session-Id for the conversation", async () => {
     test.setTimeout(180_000);
     usage = await standInUsage();
+    const turnText = "Hello Command Code";
     const seen: (string | string[] | undefined)[] = [];
     const modelLists: (string | string[] | undefined)[] = [];
     const server = createServer((request, response) => {
-      request.resume();
+      let body = "";
+      request.on("data", (chunk) => {
+        body += String(chunk);
+      });
       request.on("end", () => {
         const path = request.url ?? "";
         if (request.method === "GET" && path.includes("/provider/v1/models")) {
@@ -279,7 +283,12 @@ test.describe("Command Code", () => {
           response.end();
           return;
         }
-        seen.push(request.headers["commandcode-session-id"]);
+        // The correction decision opens a one-shot Pi question session of its own,
+        // so its session ID differs from the conversation's; judge only requests
+        // carrying the conversation's turn text and not that question's facts.
+        if (body.includes(turnText) && !body.includes("latest_captain_reply")) {
+          seen.push(request.headers["commandcode-session-id"]);
+        }
         if (!path.includes("/messages")) {
           response.writeHead(500, { "content-type": "application/json" });
           response.end(JSON.stringify({ error: { type: "server_error", message: "stub" } }));
@@ -310,9 +319,10 @@ test.describe("Command Code", () => {
       await openIntelligence(app);
       await expect.poll(() => modelLists.length, { timeout: 30_000 }).toBeGreaterThan(0);
       for (const authorization of modelLists) expect(authorization).toBe(`Bearer ${LIVE_KEY}`);
-      await app.page.evaluate(() => {
-        void window.infinitary.conversation.send("Hello").catch(() => {});
-      });
+      seen.length = 0;
+      await app.page.evaluate((text) => {
+        void window.infinitary.conversation.send(text).catch(() => {});
+      }, turnText);
       await expect.poll(() => seen.length, { timeout: 30_000 }).toBeGreaterThan(0);
       const first = seen[0];
       expect(typeof first === "string" && first.length > 0).toBe(true);

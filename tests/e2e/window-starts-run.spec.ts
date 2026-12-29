@@ -1051,6 +1051,7 @@ test("a computer that left the first mate it joined first opens as a view of the
     // Also with a start entry left in place and a command killed before it noted its end: the
     // window waits for no next one.
     const entry = join(homeDir, "start-entry");
+    // e2e-fixture: mutation -- a start entry left on this computer, which the window reads.
     writeFileSync(entry, "a stand-in start entry\n");
     const killed = RunMarkerSchema.parse({ pid, startedAt: new Date().toISOString() });
     // e2e-fixture: mutation -- the record a killed command leaves: its marker, and no stop.

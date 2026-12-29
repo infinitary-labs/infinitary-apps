@@ -617,6 +617,17 @@ export type ModelSession = {
   /** The request executing a tool on this attachment, where the backend can identify it. */
   writingModel?(): WritingModel | undefined;
   isStreaming(): boolean;
+  /**
+   * A session on another computer: whether it streams only by following a
+   * report boundary (`PlacedSession.followingOnlyReport`), which the record's
+   * immediate end of a late report's turn may stop.
+   */
+  followingOnlyReport?(): boolean;
+  /**
+   * Stops following a report boundary a late report opened when the record
+   * ended that turn at once (`PlacedSession.stopFollowingReport`).
+   */
+  stopFollowingReport?(): void;
   subscribe(listener: (event: SessionEvent) => void): () => void;
   /**
    * The shell commands its agent asks for, read from the harness's own view

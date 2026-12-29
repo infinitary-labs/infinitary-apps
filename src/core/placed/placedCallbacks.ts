@@ -45,6 +45,12 @@ export type CallingTask = {
   readonly ledger: PlacedLedger;
   /** Its conversation, open on this Mac: opened by the supervisor when nothing holds it. */
   live(): Promise<PlacedSession>;
+  /**
+   * A late report's turn ended at once as its report callback returned
+   * (`PlacedHost.reportLeftOpen` false): the answer is kept only after the
+   * callback returns, so `PlacedRequests` spends it once kept.
+   */
+  reportEnded?: boolean;
 };
 
 export async function answerCall(
@@ -277,8 +283,9 @@ export async function answerCall(
   // immediate end and leaves the turn open until an interrupt or the quiet
   // check (docs/inbox.md, "A report that comes after its turn").
   const leftOpen = () => {
-    if (channel === "inf:work:report" && reach.host()?.reportLeftOpen?.(placed.task) === true)
-      session.followLateReport();
+    if (channel !== "inf:work:report") return;
+    if (reach.host()?.reportLeftOpen?.(placed.task) === true) session.followLateReport();
+    else placed.reportEnded = true;
   };
   try {
     const answer = await callback(...argumentsOf(channel, request));
@@ -295,10 +302,9 @@ export async function replayReport(
   session: PlacedSession,
   line: CallLine,
   task: string,
-  host: Pick<PlacedHost, "reportReplayed"> | undefined,
+  host: Pick<PlacedHost, "reportReplayed" | "reportLeftOpen"> | undefined,
 ): Promise<void> {
   if (!line.report) return;
-  session.followReport();
   const { text, summary, declared, heard } = line.report;
   try {
     await session.callbacks?.onReport?.(
@@ -310,6 +316,11 @@ export async function replayReport(
     // Refused again now: it was refused or answered then, and the crewmate read that.
     return;
   }
+  // A replayed report whose turn the record ended at once stays ended, as a
+  // fresh late report's does; only a turn left open is followed, so its
+  // terminal event or the computer's idle answer ends it. A host that does
+  // not answer the question keeps following, as it did before.
+  if (host?.reportLeftOpen?.(task) !== false) session.followReport();
   // Taken again, the report read the verdict known now, which may be one written after it.
   host?.reportReplayed?.(task, heard ?? undefined);
 }

@@ -700,6 +700,24 @@ export class PlacedSession implements ModelSession {
     this.follow("report");
   }
 
+  /**
+   * The session streams only because it follows a report boundary: the
+   * immediate end of a late report's turn may stop that, while a turn that
+   * works there still keeps the session streaming.
+   */
+  followingOnlyReport(): boolean {
+    return (
+      this.running === undefined &&
+      this.prompts.size === 0 &&
+      (this.continuing === "report" || this.continuing === "late")
+    );
+  }
+
+  /** Stops following a report boundary the record ended at once: no terminal event is waited for. */
+  stopFollowingReport(): void {
+    if (this.continuing === "report" || this.continuing === "late") this.continuing = undefined;
+  }
+
   private follow(kind: "report" | "late"): void {
     if (this.isStreaming()) return;
     this.continuing = kind;

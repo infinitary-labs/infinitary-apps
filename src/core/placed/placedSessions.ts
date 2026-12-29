@@ -949,6 +949,23 @@ export class PlacedSessions implements PlacedWork, CrewMachines {
     return held.through >= there.seq;
   }
 
+  /**
+   * The turn a late report opened ended at once (`CrewTurns.recordReportFromSession`):
+   * the session stops following a report boundary still open, and the reports
+   * kept since the place ended are spent so a restart gives them to no later
+   * turn. The answer just taken is kept only after its callback returns, so
+   * `PlacedRequests` spends it once kept.
+   */
+  reportEnded(taskId: string): void {
+    const placed = this.current(taskId);
+    if (!placed) return;
+    heldSession(placed)?.stopFollowingReport?.();
+    void placed.ledger.spendReports(placed.ended).catch((caught: unknown) =>
+      // i18n-exempt: a line of this Mac's log, read by developers, never shown in the window
+      this.log(`could not mark ${placed.task}'s reports spent: ${errorText(caught)}`),
+    );
+  }
+
   conversationOpen(machine: string, taskId: string): boolean {
     const roster = this.devices.get(machine)?.roster;
     if (!roster || this.current(taskId)?.adopting) return true;

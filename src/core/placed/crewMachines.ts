@@ -288,6 +288,13 @@ export type CrewMachines = {
   /** The task's computer is in reach and caught up, so its lane may go on. */
   ready(machine: string, taskId: string): boolean;
   /**
+   * The turn a late report opened ended at once here (`CrewTurns.recordReportFromSession`):
+   * the stand-in for that computer's session stops following a report still
+   * open, and the reports kept since the place ended are spent so no restart
+   * gives them to a later turn.
+   */
+  reportEnded?(taskId: string): void;
+  /**
    * The save that computer does itself before its home updates it, while it
    * is in reach and lists `work-update-saving` (`saveThereFor`); undefined
    * for any other.

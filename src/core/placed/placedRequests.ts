@@ -7,7 +7,13 @@ import { errorText } from "../personal/errorText";
 import type { SecretUsesElsewhere } from "../session/tools";
 import { TaskService } from "../tasks/taskService";
 import type { PlacedHost } from "./crewMachines";
-import { answerCall, type CallbackReach, NotHeldHere, replayReport } from "./placedCallbacks";
+import {
+  answerCall,
+  type CallbackReach,
+  type CallingTask,
+  NotHeldHere,
+  replayReport,
+} from "./placedCallbacks";
 import { reportOf } from "./placedLedger";
 import { metCutOff, type PlacedSession } from "./placedSession";
 import type { PlacedSessionsOptions } from "./placedSessions";
@@ -200,14 +206,15 @@ export class PlacedRequests {
     // Asked again while the first is still being done: one effect, one answer.
     const running = placed.calling.get(callId);
     if (running) return running as Promise<InvokeResponse<C>>;
+    const calling: CallingTask = {
+      task: placed.task,
+      deviceId: placed.deviceId,
+      ledger: placed.ledger,
+      live: () => this.live(placed),
+    };
     const work = answerCall(
       this.reach.callbackReach,
-      {
-        task: placed.task,
-        deviceId: placed.deviceId,
-        ledger: placed.ledger,
-        live: () => this.live(placed),
-      },
+      calling,
       channel,
       request as Record<string, unknown>,
     );
@@ -226,6 +233,11 @@ export class PlacedRequests {
           answer,
           ...reportOf(channel, request, () => this.reach.host()?.reportHeard?.(placed.task)),
         });
+        if (calling.reportEnded)
+          await placed.ledger.spendReports(placed.ended).catch((caught: unknown) =>
+            // i18n-exempt: a line of this Mac's log, read by developers, never shown in the window
+            this.reach.log(`could not mark ${placed.task}'s reports spent: ${errorText(caught)}`),
+          );
         return answer as InvokeResponse<C>;
       } catch (caught) {
         // Not held here yet is asked again; every other refusal is the callback's answer.

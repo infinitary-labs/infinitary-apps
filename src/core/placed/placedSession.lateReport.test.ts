@@ -8,6 +8,7 @@
 
 import { expect, it } from "vitest";
 import { CLAUDE_CONTROL_PROFILE } from "../claude/claudeQueryCore";
+import { replayReport } from "./placedCallbacks";
 import { PlacedSession, type PlacedSessionLink } from "./placedSession";
 
 const STEPS = [
@@ -31,6 +32,7 @@ const link: PlacedSessionLink = {
   inReach: () => true,
   takesIdleLetGo: () => true,
   takesFirstSteer: () => false,
+  takesBackgroundCommands: () => false,
   copy: async () => {},
   interrupted: () => "interrupted",
   unheard: () => "unheard",
@@ -96,4 +98,49 @@ it(`leaves no turn open after an idle answer, in every order of up to ${LONGEST}
     if (failures.length) break;
   }
   expect(failures).toEqual([]);
+});
+
+// The replay's question settled by a test: a report replayed after a home
+// restart follows its boundary only when the turn it opened is still open
+// (Claude with background work). One ended at once stays ended, so neither a
+// terminal event nor an idle answer is waited for and isStreaming() is false.
+it("follows a replayed report only when its turn is still left open", async () => {
+  for (const leftOpen of [false, true]) {
+    let busy = false;
+    const session = new PlacedSession(
+      {
+        ...link,
+        callbacks: {
+          onReport: () => {
+            busy = leftOpen;
+            return "Reported.";
+          },
+        },
+      },
+      CLAUDE_CONTROL_PROFILE,
+      {
+        sessionId: "0f3a2c1e-5b6d-4e7f-8a9b-0c1d2e3f4a5b",
+        backend: "pi",
+        controlProfile: CLAUDE_CONTROL_PROFILE,
+        streaming: false,
+      },
+    );
+    await session.take({ type: "turn_started", turn: 1, orderId: "order:1" });
+    await session.take({ type: "turn_ended", turn: 1, outcome: "done", undelivered: [] });
+    expect(session.isStreaming()).toBe(false);
+    const replayed: (number | undefined)[] = [];
+    await replayReport(
+      session,
+      {
+        callId: "report-1",
+        channel: "inf:work:report",
+        after: 2,
+        report: { text: "Finished.", heard: 3 },
+      },
+      "t-1",
+      { reportLeftOpen: () => busy, reportReplayed: (_task, heard) => replayed.push(heard) },
+    );
+    expect(session.isStreaming()).toBe(leftOpen);
+    expect(replayed).toEqual([3]);
+  }
 });

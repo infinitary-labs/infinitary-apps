@@ -51,11 +51,18 @@ export class CrewTurnReports {
     this.turn.startAutonomousTurn(task);
     const endLate = () => {
       const { session } = task;
-      if (!session || session.isStreaming()) return;
+      if (!session) return;
+      // A session that streams only by following the report boundary is still
+      // the turn this end closes: stop following, so neither the session nor
+      // the record leaves the turn open after the end.
+      const followingReport = session.followingOnlyReport?.() === true;
+      if (session.isStreaming() && !followingReport) return;
       // Claude's client begins a turn by itself only while it runs background
       // work, which the client's `continuation_ended` ends here.
       if (session.resume()?.backend === "claude" && (task.clientJobs ?? 0) > 0) return;
+      if (followingReport) session.stopFollowingReport?.();
       this.turn.endAutonomousTurn(task);
+      this.core.options.machines?.reportEnded?.(task.id);
     };
     let receipt: string | Promise<string>;
     try {

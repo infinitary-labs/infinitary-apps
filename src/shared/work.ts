@@ -1301,9 +1301,9 @@ export const workOrders = {
    * no client runs for it now (`idle-let-go.md`). `moved`: the task moves
    * to another account or model, so what its client ran says the move ended
    * it, and its waiting heavy runs keep their places (`moved-client-jobs.md`).
-   * Once a client went, what its commands left running ends there, and
-   * `leftovers` reports it, which the home writes on the task's timeline
-   * (`let-go-leftovers.md`).
+   * Once an idle form's client went, what its commands left running ends
+   * there, and `leftovers` reports it, which the home writes on the task's
+   * timeline (`let-go-leftovers.md`).
    */
   "inf:session:detach": {
     effect: "change",

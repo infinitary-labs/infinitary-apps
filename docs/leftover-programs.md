@@ -304,12 +304,12 @@ When a waiting crewmate's Claude client lets go (`docs/claude-client.md`, "A wai
    A program that survived, or one still holding the folders, makes the line news; a let-go with nothing to say, or whose programs had all ended by themselves, writes nothing.
 
 On a computer that runs work,
-every detach order does the same there once the client has exited:
-the idle let-go's,
-and the plain one the home sends whenever it lets go of the conversation there,
+the idle let-go's detach order does the same there once the client has exited,
+and its answer carries the report (`leftovers`, `let-go-leftovers.md`), which the home writes on the task's timeline.
+The plain detach order the home sends whenever it lets go of the conversation there,
 such as when it quits,
-switches the task's account or renews the conversation.
-Its answer carries the report (`leftovers`, `let-go-leftovers.md`), which the home writes on the task's timeline.
+switches the task's account or renews the conversation,
+ends none of them.
 
 A program the crewmate keeps for rework past a wait, such as a dev server, lasts through it when the command that started it also registered its stop with `infinitary-stops-axi add`.
 The stops launcher sends its own process number with the request,
@@ -325,8 +325,7 @@ A program a command left running inside a task's container is in no group on the
 A Claude client's own background command keeps the client, so nothing ends while it runs.
 A Pi crewmate's commands run in groups the app keeps too (`JobManager`),
 but a Pi conversation has no client that lets go while it waits:
-what they leave running ends at the close wherever it works,
-and on a computer that runs work also at each plain detach order there.
+what they leave running ends at the close wherever it works.
 
 ## On a computer that runs work
 

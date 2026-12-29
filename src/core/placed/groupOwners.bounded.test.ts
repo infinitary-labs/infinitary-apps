@@ -392,7 +392,7 @@ describe("whose process group a run is", () => {
             ...(owned ? { owned } : {}),
             ...(read ? { launch: read } : {}),
           };
-          const jobs = { lead: (_pid: number, started: string) => started, adopt: () => true };
+          const jobs: LoadJobs = { lead: (_pid, started) => started, adopt: () => true };
           const { line, holds, signals, saved: kept } = open([saved], rows, jobs);
           if (cancelled === "after it") {
             line.observe(reading, rows);

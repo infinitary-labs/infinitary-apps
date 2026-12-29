@@ -168,7 +168,8 @@ export class LoadHostAdmission {
     const minSuffix = new Array<number>(waitingHeld.length);
     let min = Number.MAX_SAFE_INTEGER;
     for (let i = waitingHeld.length - 1; i >= 0; i--) {
-      const a = this.arrival.get(waitingHeld[i].id) ?? Number.MAX_SAFE_INTEGER;
+      const entry = waitingHeld[i];
+      const a = entry ? (this.arrival.get(entry.id) ?? Number.MAX_SAFE_INTEGER) : min;
       if (a < min) min = a;
       minSuffix[i] = min;
     }
@@ -179,8 +180,10 @@ export class LoadHostAdmission {
     while (i < waitingHeld.length && j < waitingRes.length) {
       const h = waitingHeld[i];
       const r = waitingRes[j];
+      if (!h || !r) break;
       const rArrival = this.arrival.get(r.id) ?? Number.MAX_SAFE_INTEGER;
-      const takeH = (h.joined !== undefined && h.joined < r.joined) || minSuffix[i] < rArrival;
+      const suffix = minSuffix[i] ?? Number.MAX_SAFE_INTEGER;
+      const takeH = (h.joined !== undefined && h.joined < r.joined) || suffix < rArrival;
       if (takeH) {
         positions.set(h.id, pos++);
         i++;
@@ -189,8 +192,14 @@ export class LoadHostAdmission {
         j++;
       }
     }
-    while (i < waitingHeld.length) positions.set(waitingHeld[i++].id, pos++);
-    while (j < waitingRes.length) positions.set(waitingRes[j++].id, pos++);
+    while (i < waitingHeld.length) {
+      const h = waitingHeld[i++];
+      if (h) positions.set(h.id, pos++);
+    }
+    while (j < waitingRes.length) {
+      const r = waitingRes[j++];
+      if (r) positions.set(r.id, pos++);
+    }
     return positions;
   }
 

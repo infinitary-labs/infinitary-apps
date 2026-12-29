@@ -87,7 +87,8 @@ Its output goes to the app alone, never to the app's log.
 
 ## A shell's limit
 
-Pi waits up to 15 seconds for a shell command. See [Pi's foreground shell wait](axi-commands/pi-shell-limit.md) for guidance, Interrupt, updates and app replies.
+Pi waits up to 15 seconds for a shell command.
+See [Pi's foreground shell wait](axi-commands/pi-shell-limit.md) for guidance, Interrupt, updates and app replies.
 
 The listener still honors a deadline from older launchers that send one, with 750 milliseconds left for the answer to travel back.
 When an operation parks, the command prints `running: <command>` and how to read its answer.

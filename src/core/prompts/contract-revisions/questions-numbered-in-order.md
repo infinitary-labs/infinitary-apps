@@ -11,6 +11,6 @@ The first mate and every crewmate are now told, in the card authoring rules besi
 Its home is the card contract's decision rule (`CARD_AUTHORING_PARTS`); no other text says it.
 An answer is keyed by the question's control name, never its number, so a renumbered question keeps its pick.
 
-It alters no served sentence: `node scripts/served-sentences.ts` lists one added sentence and nothing removed or altered, for the first mate and the crewmate alike.
+It alters no served sentence: `node scripts/served-sentences.ts` lists one added sentence for the first mate and nothing removed or altered for either; a crewmate reads the same sentence in its cards guide, which that list does not cover.
 
 The new sentence costs the first mate 37 tokens by the tokenizer count its budget uses.

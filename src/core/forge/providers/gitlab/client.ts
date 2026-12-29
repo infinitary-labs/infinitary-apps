@@ -109,8 +109,9 @@ export class GitLabClient {
   }
 
   /**
-   * A JSON list plus GitLab's `X-Total`, for a page of jobs.
-   * `total` is null when the header is absent.
+   * A JSON list, GitLab's `X-Total`, and the next page it names.
+   * Job pages use the total. The discussion reading follows the next page.
+   * `total` and `next` are null when that header is absent.
    */
   async list<T>(
     path: string,

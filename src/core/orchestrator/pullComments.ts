@@ -18,7 +18,8 @@ import { observePullReview } from "./pullReviews";
  * Comments on a pull request (docs/forge.md, "Comments on a pull request"):
  * while a runbook that asks for the comment wake is on, the quiet refresh
  * reads new comments on each live task's pull request, and each pass of a
- * batch reads its batch's, only when the host's last-changed time moved.
+ * batch reads its batch's, when the host's last-changed time moved, or at
+ * every pass on a host whose time can stand still while a comment arrives.
  * New comments by others reach the crewmate as one wake per reading,
  * naming each one's id, kind, author, the author's relation and place,
  * never its words. Every judgment about them is the runbook's.

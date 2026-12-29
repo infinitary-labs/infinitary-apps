@@ -366,7 +366,8 @@ export class GithubGatewayService {
    * One read, and an answer past the JSON cap read again at the largest page
    * of it that fits (`smallerPage`), each try one of the task's
    * calls. Every try asks for fewer items than the last, so the tries
-   * end; an answer no smaller page would shrink is refused, saying why.
+   * end; an answer no smaller page would shrink is refused, saying why,
+   * except a GitLab note read that names its fields, which is cut and served.
    */
   read(
     taskId: string,

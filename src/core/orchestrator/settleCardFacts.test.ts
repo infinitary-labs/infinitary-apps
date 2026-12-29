@@ -616,6 +616,8 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
   const line = (delivery: {
     reviewDraft?: { number: number; draft: boolean };
     pullReview?: Parameters<typeof seedDelivery>[2]["pullReview"];
+    draftHandoff?: Parameters<typeof seedDelivery>[2]["draftHandoff"];
+    prUrl?: string;
   }) => {
     const tasks = new TaskService({ db: openInMemoryDatabase(), strict: true, now: () => now });
     seedTask(tasks, {
@@ -709,6 +711,28 @@ describe("a merge card's review draft (INF-8759 piece 2)", () => {
       }).approval,
     ).toBe(
       "Approval your click marks it ready and merges at once; your sign-in may merge without a review",
+    );
+  });
+
+  it("names who opened a draft and who the click asks before a review-only send", () => {
+    const url = "https://github.com/x/y/pull/412";
+    const handoff = {
+      origin: "https://github.com/x/y.git",
+      branch: "fix",
+      number: 412,
+      head: HEAD,
+      url,
+      draft: true,
+      round: "round",
+      asks: [{ name: "alice" }],
+    };
+    const author = { id: "7", handle: "bob" };
+    expect(line({ prUrl: url, draftHandoff: { ...handoff, author } })).toEqual({
+      change: "#412\u2003draft opened by @bob, your click marks it ready",
+      approval: "Approval Your click asks @alice for review.",
+    });
+    expect(line({ prUrl: url, draftHandoff: handoff }).change).toBe(
+      "#412\u2003draft, your click marks it ready",
     );
   });
 

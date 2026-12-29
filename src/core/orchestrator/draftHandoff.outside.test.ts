@@ -1,18 +1,19 @@
 import type { CheckedOut } from "@shared/workCopies";
 import { describe, expect, it } from "vitest";
 import { FakeForge, insertTask, setup } from "../../../tests/helpers/prCiHarness";
-import type { ForgePull } from "../forge";
+import type { Forge, ForgePull } from "../forge";
 import { seedProject } from "../workspace/seedProject";
 import { CHECK_WATCH_SLOW_MS, CHECK_WATCH_WHOLE_AFTER_MS } from "./checkWatch";
 
 const id = "ab12cd34";
-const origin = "https://github.com/x/y.git";
+const githubOrigin = "https://github.com/x/y.git";
 const branch = "fm/task-ab12cd34";
 const head = "1".repeat(40);
 const newer = "2".repeat(40);
 
 class HostedDraft extends FakeForge {
   headRepo = "x/y";
+  author = { id: "7", handle: "bob" };
   async pull(): Promise<ForgePull> {
     const change = this.change!;
     return {
@@ -24,17 +25,19 @@ class HostedDraft extends FakeForge {
       base: "main",
       headRepo: this.headRepo,
       url: change.url!,
+      author: this.author,
       readiness: change.draft ? "draft" : "clean",
     };
   }
 }
 
 /** A draft on the task's branch that the app neither opened nor published a story to. */
-function fixture() {
-  const forge = new HostedDraft();
+function fixture(kind: Forge["kind"] = "github", origin = githubOrigin) {
+  const forge = new HostedDraft({ kind });
+  const url = origin.replace(/\.git$/, kind === "gitlab" ? "/-/merge_requests/23" : "/pull/23");
   forge.change = {
     number: 23,
-    url: "https://github.com/x/y/pull/23",
+    url,
     headSha: head,
     branch,
     title: "fix: ship it",
@@ -73,13 +76,10 @@ function fixture() {
 }
 
 describe("a draft opened on the task's branch outside the app", () => {
-  it("is sent for review once from its card, and sends no merge the host would refuse", async () => {
-    const h = fixture();
-    expect(await h.service.merges.merge(id)).toMatchObject({ ok: false, stop: "draft" });
-    expect(h.merges()).toEqual([]);
-
-    const { round, ...handoff } = h.delivery().draftHandoff!;
-    expect(handoff).toMatchObject({ head, number: 23, draft: true });
+  /** A card's offer of the draft as the last check reading left it, and its press. */
+  async function offered(h: ReturnType<typeof fixture>, origin = githubOrigin) {
+    await h.service.checks.run(id);
+    const { round } = h.delivery().draftHandoff!;
     h.tasks.delivery.recordPermissionRecords(id, {
       completionOffers: [
         {
@@ -93,12 +93,58 @@ describe("a draft opened on the task's branch outside the app", () => {
         },
       ],
     });
-    const press = () => h.service.sendDraftOnly(id, "card", "offer", round);
+    return () => h.service.sendDraftOnly(id, "card", "offer", round);
+  }
+
+  it.each<[Forge["kind"], string]>([
+    ["github", githubOrigin],
+    ["gitlab", "https://gitlab.com/x/y.git"],
+    ["bitbucket", "https://bitbucket.org/x/y.git"],
+  ])(
+    "on %s is sent for review once from its card, and sends no merge the host would refuse",
+    async (kind, origin) => {
+      const h = fixture(kind, origin);
+      expect(await h.service.merges.merge(id)).toMatchObject({ ok: false, stop: "draft" });
+      expect(h.merges()).toEqual([]);
+
+      const press = await offered(h, origin);
+      expect(h.delivery().draftHandoff).toMatchObject({
+        head,
+        number: 23,
+        draft: true,
+        author: { id: "7", handle: "bob" },
+      });
+      await press();
+      await press();
+      expect(h.ready()).toEqual([`markReady ${head}`]);
+      expect(h.delivery().draftHandoff?.attempt).toEqual({ offer: "offer", confirmed: true });
+      expect(h.delivery().mergeAuthorization).toBeUndefined();
+      expect(h.merges()).toEqual([]);
+    },
+  );
+
+  it.each<[string, (h: ReturnType<typeof fixture>) => void | Promise<unknown>]>([
+    [
+      "a push",
+      (h) => {
+        h.forge.change!.headSha = newer;
+      },
+    ],
+    [
+      "its return to draft",
+      async (h) => {
+        h.forge.change!.draft = false;
+        await h.service.checks.run(id);
+        h.forge.change!.draft = true;
+        await h.service.checks.run(id);
+      },
+    ],
+  ])("sends nothing from a card shown before %s", async (_event, happen) => {
+    const h = fixture();
+    const press = await offered(h);
+    await happen(h);
     await press();
-    await press();
-    expect(h.ready()).toEqual([`markReady ${head}`]);
-    expect(h.delivery().draftHandoff?.attempt).toEqual({ offer: "offer", confirmed: true });
-    expect(h.delivery().mergeAuthorization).toBeUndefined();
+    expect(h.ready()).toEqual([]);
     expect(h.merges()).toEqual([]);
   });
 
@@ -136,7 +182,7 @@ describe("a draft opened on the task's branch outside the app", () => {
           prNumber: 23,
           headSha: head,
           at: 100,
-          destination: { origin, repoId: "meter", branch },
+          destination: { origin: githubOrigin, repoId: "meter", branch },
         },
       ],
     });
@@ -236,6 +282,18 @@ describe("a draft opened on the task's branch outside the app", () => {
       "a draft the project's review rule opened",
       (h) =>
         h.tasks.delivery.recordChangeEvidence(id, { reviewDraft: { number: 23, draft: true } }),
+    ],
+    [
+      "a contribution to another project",
+      (h) => {
+        h.tasks.delivery.recordChangeEvidence(id, {
+          contribution: {
+            upstream: { id: 1, fullName: "x/y", origin: githubOrigin },
+            fork: { id: 2, fullName: "bob/y", origin: "https://github.com/bob/y.git" },
+            destination: "upstream",
+          },
+        });
+      },
     ],
     [
       "the task closed while its working copy was read",

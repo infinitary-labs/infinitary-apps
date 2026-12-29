@@ -624,6 +624,8 @@ export type TaskDelivery = {
     earlierSends?: { number: number; url: string; round: string }[];
     /** A merge card already on offer when a refresh first discovered this draft. */
     existingOffer?: { cardId: string; offerId: string };
+    /** Who opened the draft: a draft can be its author's own signal to wait. */
+    author?: import("@shared/mergeReview").PullAuthor;
     asks?: import("@shared/pullReview").PullReviewer[];
     eligible?: true;
     attempt?: { offer: string; confirmed: boolean };

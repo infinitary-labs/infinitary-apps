@@ -247,7 +247,11 @@ export function observeHandoff(context: ChangeContext, taskId: string, pull: For
       tasks.delivery.recordChangeEvidence(taskId, { draftHandoff: { ...old, draft: false } });
     return;
   }
-  const reviewers = { asks: pull.review?.asks, eligible: pull.review?.asksEligible };
+  const people = {
+    author: pull.author,
+    asks: pull.review?.asks,
+    eligible: pull.review?.asksEligible,
+  };
   if (
     old?.draft &&
     old.origin === origin &&
@@ -257,10 +261,11 @@ export function observeHandoff(context: ChangeContext, taskId: string, pull: For
     sameRequestLink(old.url, pull.url)
   ) {
     if (
-      JSON.stringify(old.asks) !== JSON.stringify(reviewers.asks) ||
-      old.eligible !== reviewers.eligible
+      JSON.stringify(old.asks) !== JSON.stringify(people.asks) ||
+      old.eligible !== people.eligible ||
+      JSON.stringify(old.author) !== JSON.stringify(people.author)
     )
-      tasks.delivery.recordChangeEvidence(taskId, { draftHandoff: { ...old, ...reviewers } });
+      tasks.delivery.recordChangeEvidence(taskId, { draftHandoff: { ...old, ...people } });
     return;
   }
   const lastOffer = record.delivery?.completionOffers?.findLast(
@@ -286,7 +291,7 @@ export function observeHandoff(context: ChangeContext, taskId: string, pull: For
       draft: true,
       round: randomUUID(),
       earlierSends: earlierSends(old),
-      ...reviewers,
+      ...people,
     },
   });
 }

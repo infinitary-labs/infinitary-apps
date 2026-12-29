@@ -2301,6 +2301,7 @@ A task may publish its change into an existing draft, or someone may return its 
 If the project did not open it under the review rule above, its card offers **Send for review only** instead of a merge.
 A check reading with no checks run still reads pending.
 The card uses the same reviewer information and reply as a recorded draft.
+Beside the pull request it also names who opened the draft, where the host says, since a draft can be its author's own signal to wait.
 
 The task matches its publication to the open request, repository, source branch and commit.
 A draft opened on the task's own branch outside the app, such as with the host's own command line, has no publication to match.

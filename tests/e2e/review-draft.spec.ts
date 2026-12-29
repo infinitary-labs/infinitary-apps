@@ -591,7 +591,12 @@ test("a draft opened outside the app on the task's branch sends for review from 
   seedGitHubSignIn(userDataDir);
   const github = await startGitHubStub();
   github.headOf(project.head);
-  const draft = { number: 100, title: "fix: the meter reads on time", draft: true };
+  const draft = {
+    number: 100,
+    title: "fix: the meter reads on time",
+    draft: true,
+    author: { login: "bob", id: 7 },
+  };
   const launched = await launchApp({
     withMockProvider: true,
     scenarios: [outsideDraft(() => github.serveNext(draft))],
@@ -604,6 +609,9 @@ test("a draft opened outside the app on the task's branch sends for review from 
     await send(page, `${SPAWN_PROMPT_MARKER} ${title}`);
     const card = shownCard(page, OUTSIDE_DRAFT_CARD_TITLE);
     await expect(card).toBeVisible({ timeout: 45_000 });
+    await expect(factsStrip(cardBody(page, OUTSIDE_DRAFT_CARD_TITLE)).cell("change")).toContainText(
+      m.settleChangeDraftBy({ who: "@bob" }),
+    );
     await regionShot(card, test.info().outputPath("evidence", "outside-draft.png"));
     const button = shownEntry(page).getByRole("button", { name: m.draftOnlyButton(), exact: true });
     await expect(button).toBeVisible();

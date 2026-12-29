@@ -14,8 +14,9 @@ const connection = {
 } as unknown as CaptainConnection;
 
 async function activity(flags: Record<string, string | boolean>) {
-  const cli = captainAxi("0.0.0", async () => connection);
-  const out = await cli.commands.activity.run(
+  const command = captainAxi("0.0.0", async () => connection).commands.activity;
+  if (!command) throw new Error("the command has no activity noun");
+  const out = await command.run(
     { positional: [], flags: { "--json": true, ...flags } },
     connection,
   );

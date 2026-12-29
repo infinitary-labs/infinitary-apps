@@ -547,11 +547,12 @@ export async function startApp(
   // beside nothing yet and asks whoever holds the lock to answer (`lockHolderKind`), starting again
   // once a run is known to hold it.
   const unknownHolder = holding.running && !holding.known;
-  // One reading for both: a window that starts no command because this computer only keeps others'
-  // first mates waits for no next one either.
-  const onlyOthers =
-    !windowless &&
-    (await keepsOnlyOthers(holding, joinedHere.folder(), {
+  // Asked once for both, and only where it decides: before a start, or before a wait for the next
+  // command. A window that starts none because this computer only keeps others' first mates waits
+  // for none either.
+  let othersOnly: Promise<boolean> | undefined;
+  const keepsOthersOnly = () =>
+    (othersOnly ??= keepsOnlyOthers(holding, joinedHere.folder(), {
       standIns: readStandIns(app.isPackaged, process.env),
     }));
   const starter =
@@ -561,7 +562,7 @@ export async function startApp(
     ownStartEntry(dataDir) === "mac-daemon" ||
     dataFolderRefusal(dataDir, privacy) ||
     joinedHere.read() ||
-    onlyOthers ||
+    (await keepsOthersOnly()) ||
     !keepsStarterBesideGrant(holding, grantFollowed(work.place.dataDir, joinedHere))
       ? null
       : commandStarter(starterOptions);
@@ -597,12 +598,16 @@ export async function startApp(
       besideRun = true;
       commandStart = starter.start();
     }
-  } else if (!besideRun && !windowless && !startsHere && !onlyOthers)
+  } else if (!besideRun && !windowless && !startsHere) {
     besideRun = betweenStops(readRunStatus(dataDir), ownStartEntry(dataDir), {
       now: Date.now(),
       waitMs: entryWaitMs(restartWaitMs),
       startedHere: startedHere(dataDir),
     });
+    // Never read for a folder a move or a refusal keeps this launch out of.
+    if (besideRun && !move && !dataFolderRefusal(dataDir, privacy))
+      besideRun = !(await keepsOthersOnly());
+  }
   if (besideRun) app.setPath("userData", windowProfileDir(dataDir));
   // A window launch on the folder's own lock that opens beside no run asks a window that holds the
   // lock to answer, which a run never does (`lockHolderKind`), so a refused launch knows a window is

@@ -1043,6 +1043,8 @@ test("a computer that left the first mate it joined first opens as a view of the
     await expect
       .poll(() => saved(choosing.page))
       .toMatchObject({ theme: "light", crewGrouping: "project" });
+    // Names no process once the window closed, as a killed command's number does not.
+    const { pid } = choosing.app.process();
     await choosing.close();
     opened.pop();
 
@@ -1050,8 +1052,7 @@ test("a computer that left the first mate it joined first opens as a view of the
     // window waits for no next one.
     const entry = join(homeDir, "start-entry");
     writeFileSync(entry, "a stand-in start entry\n");
-    const { pid } = spawnSync(process.execPath, ["-e", ""]);
-    const killed = { pid, startedAt: new Date().toISOString() };
+    const killed = RunMarkerSchema.parse({ pid, startedAt: new Date().toISOString() });
     // e2e-fixture: mutation -- the record a killed command leaves: its marker, and no stop.
     writeFileSync(join(userDataDir, RUN_MARKER), JSON.stringify(killed));
     const left = { ...again, env: { ...again.env, INFINITARY_RUN_START_ENTRY: entry } };

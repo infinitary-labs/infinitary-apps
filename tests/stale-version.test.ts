@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, cpSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { BATCH_GENERATORS } from "../scripts/batch-regenerate.ts";
@@ -8,6 +8,7 @@ import { generatedJson, recordLine, textFingerprint } from "../scripts/review-re
 import { LEFT_MAIN_REF } from "../scripts/stale-version.ts";
 import { loadYamlFile } from "./helpers/releaseWorkflows";
 import { scratchDir } from "./helpers/scratchDirs";
+import { provideSetsid, stepCommand } from "./helpers/stepShell";
 
 /**
  * The first mate's follow-up to INF-16989: a test step that a version's stale
@@ -29,7 +30,8 @@ describe("a test step on a branch built on a version with a stale generated file
     generatedJson({ CARD_AUTHORING: textFingerprint(text) }).trimEnd();
 
   function branch({ brokenToo = false } = {}) {
-    const dir = scratchDir("infinitary-stale-version-");
+    // A Mac reaches its temp folder through a link, and a run's report is matched by its files' real paths.
+    const dir = realpathSync(scratchDir("infinitary-stale-version-"));
     const root = join(dir, "work");
     const gitEnv = {
       PATH: [join(dir, "bin"), process.env.PATH].join(delimiter),
@@ -113,11 +115,16 @@ process.exit(passed ? 0 : 1);
 `,
     );
     chmodSync(join(dir, "bin/pnpm"), 0o755);
+    provideSetsid(join(dir, "bin"));
 
     /** A job's test step after its base step, which keeps where a branch built on a version left main. */
-    const ran = (base: string, command: string[], env: Record<string, string> = {}) => {
+    const ran = (
+      base: string,
+      [program = "", ...args]: string[],
+      env: Record<string, string> = {},
+    ) => {
       if (base !== left) git("update-ref", LEFT_MAIN_REF, left);
-      const { status, stdout, stderr } = spawnSync(process.execPath, command, {
+      const { status, stdout, stderr } = spawnSync(program, args, {
         cwd: root,
         env: { ...gitEnv, CHANGE_BASE: base, ...env },
         encoding: "utf8",
@@ -134,6 +141,7 @@ process.exit(passed ? 0 : 1);
     // Its job hides main's ref first, so the fixture has none.
     const reached = (base: string) =>
       ran(base, [
+        process.execPath,
         resolve("scripts/unit-repeats.ts"),
         ...["--reach", "--root", root, "--base", base, "--end-history", "--run"],
       ]);
@@ -145,16 +153,11 @@ process.exit(passed ? 0 : 1);
       const step = jobs["browser-tests"]?.steps.find(({ name }) => name === "Browser tests");
       write(dir, "step.sh", String(step?.run));
       git("update-ref", "refs/remotes/origin/main", left);
-      const [node, script, ...shell] = String(step?.shell).split(" ");
-      expect(node).toBe("node");
-      return ran(
-        base,
-        [
-          resolve(String(script)),
-          ...shell.map((word) => (word === "{0}" ? join(dir, "step.sh") : word)),
-        ],
-        { GROUP: "1", GROUPS: "3", ...env },
+      // The step names its shell's script from the project's folder, which this checkout stands in for.
+      const command = stepCommand(step?.shell, join(dir, "step.sh")).map((word) =>
+        word === "scripts/stale-version.ts" ? resolve(word) : word,
       );
+      return ran(base, command, { GROUP: "1", GROUPS: "3", ...env });
     };
     return { left, version, head, reached, browser };
   }

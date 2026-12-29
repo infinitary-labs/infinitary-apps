@@ -17,7 +17,7 @@ Three steps do so:
 - `pnpm check` (`scripts/check.ts`) runs its failed steps again (INF-16989).
 - The tests a change reaches (`runReach` in `scripts/unit-repeats.ts`) run each failed Vitest run again, whole, since its report leaves out an error no test caught.
   Edited test files start their three rounds over when the first round failed; a later round's failure gets no second try, since the first passed on the same files.
-- The browser tests name `node scripts/stale-version.ts bash -e {0}` as their step's shell, as any other step can.
+- The browser tests name `setsid --wait node scripts/stale-version.ts bash -e {0}` as their step's shell, as any other step can; `setsid` gives the tests [a session of their own](step-own-session.md).
 
 The rest holds for all three:
 

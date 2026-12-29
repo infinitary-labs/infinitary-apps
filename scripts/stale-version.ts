@@ -12,7 +12,9 @@ import { changeBase, git } from "./review-records.ts";
  * the tests a change reaches (unit-repeats.ts) call it, and any other step,
  * such as the browser tests, runs its script through it as its shell:
  *
- *   shell: node scripts/stale-version.ts bash -e {0}
+ *   shell: setsid --wait node scripts/stale-version.ts bash -e {0}
+ *
+ * `setsid` gives a step that runs tests its own session (docs/testing/step-own-session.md).
  */
 
 /**

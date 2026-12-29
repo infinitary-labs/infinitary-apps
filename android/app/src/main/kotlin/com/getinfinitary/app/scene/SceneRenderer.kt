@@ -1,6 +1,5 @@
 package com.getinfinitary.app.scene
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.opengl.EGL14
@@ -18,6 +17,7 @@ import android.os.PowerManager
 import android.os.Process
 import android.os.SystemClock
 import android.os.Trace
+import android.provider.Settings
 import android.util.Log
 import android.view.Choreographer
 import android.view.Display
@@ -88,6 +88,8 @@ class SceneRenderer(
     private var hintTarget = 0L
     private var moving = false
     private var renderTid = 0
+    private val tally = FrameTally()
+    private var tallyStartNanos = 0L
 
     // Written on the main thread, read on the render thread.
     @Volatile private var background = SceneBackground(0.0, 0.0, 0.0)
@@ -174,7 +176,12 @@ class SceneRenderer(
     private fun attach(surface: Surface) {
         val e = egl ?: Egl().also { egl = it }
         e.attach(surface)
-        if (gles == null) gles = ScenePenGles().also { it.init() }
+        if (gles == null) {
+            // The programs build on the window: with nothing current, as where the driver refuses a context with no
+            // surface, every shader fails to compile and closes the app.
+            e.current()
+            gles = ScenePenGles().also { it.init() }
+        }
         votedRate = -1f
         attachedNanos = System.nanoTime()
         this.surface = surface
@@ -205,7 +212,11 @@ class SceneRenderer(
         read(frameNanos)
         val drawn = governor.level
         level = drawn
-        if (governor.kept != kept) { kept = governor.kept; onKept(kept) }
+        if (governor.kept != kept) {
+            kept = governor.kept
+            Log.i(TAG, "kept ${kept.wire}")
+            onKept(kept)
+        }
         vote(surface, drawn)
         val still = drawn == SceneLevel.STILL
         val interval = if (still) 0L else (1_000_000_000L / drawn.rate(topRate)).toLong()
@@ -236,6 +247,7 @@ class SceneRenderer(
             val late = !warming && FrameSlot.late(work, gap, interval, deliveredNanos)
             governor.frame(seconds(), late)
             lastDrawnNanos = frameNanos
+            note(frameNanos, work, late)
         } else {
             lastDrawnNanos = 0L
         }
@@ -253,7 +265,7 @@ class SceneRenderer(
 
     /** Draws again only when animations came back on; a still scene otherwise keeps its one settled frame. */
     private val stillCheck: Runnable = Runnable {
-        if (ValueAnimator.areAnimatorsEnabled() && visible) { lastReadingNanos = 0L; schedule() }
+        if (animationsOn() && visible) { lastReadingNanos = 0L; schedule() }
         else if (visible && surface != null) lookAgainLater()
     }
 
@@ -284,7 +296,7 @@ class SceneRenderer(
         if (lastReadingNanos != 0L && frameNanos - lastReadingNanos < 1_000_000_000L) return
         lastReadingNanos = frameNanos
         governor.batterySaver = power.isPowerSaveMode
-        governor.animatorsOn = ValueAnimator.areAnimatorsEnabled()
+        governor.animatorsOn = animationsOn()
         displays.getDisplay(Display.DEFAULT_DISPLAY)?.refreshRate?.takeIf { it > 0f }?.let { deliveredNanos = (1e9 / it).toLong() }
         val now = seconds()
         // A phone whose thermal service gives no forecast answers NaN; its status still tells heat, so the scene steps
@@ -293,6 +305,16 @@ class SceneRenderer(
         val headroom = if (forecast.isNaN()) SceneGovernor.headroomOfStatus(power.currentThermalStatus) else forecast.toDouble()
         governor.headroom(now, headroom)
     }
+
+    /**
+     * Whether the system's animator duration scale lets the scene move, read from the setting itself rather than
+     * `ValueAnimator`'s copy in this process. Android fills that copy when the process first reaches the window manager
+     * and later corrects it only for a process with a window open, or at a first window whose session opened before the
+     * change: a process that reached the window manager before the setting changed and opened its first window after
+     * keeps the old scale until it ends, and the scene would stand still with animations on.
+     */
+    private fun animationsOn(): Boolean =
+        Settings.Global.getFloat(appContext.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
 
     private fun vote(surface: Surface, level: SceneLevel) {
         val rate = level.rate(topRate)
@@ -315,6 +337,17 @@ class SceneRenderer(
             session.updateTargetWorkDuration(interval); hintTarget = interval
         }
         session.reportActualWorkDuration(work.coerceAtLeast(1L))
+    }
+
+    /** Logs each five seconds of drawn frames, the reading the emulator tiers hold the scene's frame budget by. */
+    private fun note(frameNanos: Long, work: Long, late: Boolean) {
+        if (tallyStartNanos == 0L) tallyStartNanos = frameNanos
+        tally.add(work, late)
+        if (frameNanos - tallyStartNanos < TALLY_NANOS) return
+        val window = tally.take()
+        Log.i(TAG, "frames level=${kept.wire} hz=${displays.getDisplay(Display.DEFAULT_DISPLAY)?.refreshRate} drawn=${window.drawn} late=${window.late} " +
+            "workP50Us=${window.workP50Us} workP95Us=${window.workP95Us} workMaxUs=${window.workMaxUs}")
+        tallyStartNanos = frameNanos
     }
 
     /** Keeps and reports the steady level once it has held for the calm period. */
@@ -349,8 +382,18 @@ class SceneRenderer(
             config = configs[0]!!
             context = EGL14.eglCreateContext(display, config, EGL14.EGL_NO_CONTEXT, intArrayOf(EGL14.EGL_CONTEXT_CLIENT_VERSION, 3, EGL14.EGL_NONE), 0)
             check(context != EGL14.EGL_NO_CONTEXT)
-            // A context with no surface is current with none, so the pen's programs build before the first window.
-            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, context)
+            leaveWindow()
+        }
+
+        /**
+         * Keeps the context current with no surface, so the pen can still build or free what it holds. The driver of
+         * Android 10's emulator refuses that (EGL_BAD_MATCH), and then nothing stays current: a window left current
+         * would hold on to the surface Android takes back.
+         */
+        private fun leaveWindow() {
+            if (!EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, context)) {
+                EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)
+            }
         }
 
         fun attach(surface: Surface) {
@@ -364,7 +407,7 @@ class SceneRenderer(
 
         fun detach() {
             if (window == EGL14.EGL_NO_SURFACE) return
-            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, context)
+            leaveWindow()
             EGL14.eglDestroySurface(display, window)
             window = EGL14.EGL_NO_SURFACE
         }
@@ -386,5 +429,6 @@ class SceneRenderer(
         private const val SLACK_NANOS = 2_000_000L
         /** How long after the surface arrives frames are not judged, while the pen builds its programs and textures. */
         private const val WARM_UP_NANOS = 1_000_000_000L
+        private const val TALLY_NANOS = 5_000_000_000L
     }
 }

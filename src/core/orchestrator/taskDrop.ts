@@ -1,18 +1,19 @@
-import type { DropTaskReview } from "@shared/cards";
 import { TASK_CARD_VIA } from "@shared/provenance";
 import {
-  DROP_REVIEW_STALE,
+  DROP_WORDS,
   dropMissingRefusal,
   dropReviewKeys,
   NO_LONGER_WANTED,
   sameDropReview,
 } from "@shared/recordDrop";
-import { recordsCopy } from "../computers/copyClose";
+import type { DropTaskReview } from "@shared/taskLifecycleOps";
+import { recordsCopy } from "../computers/recordsCopy";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError } from "../connection/contractChanges";
 import type { TaskRecord } from "../storage/taskRecords";
 import { holdsUnmergedWork } from "../workspace/unmergedWork";
-import { reviewOwnWork } from "./reviewCopy";
+import { dropHeldByCard } from "./keepsOpen";
+import { ownWork } from "./reviewCopy";
 import type { SettleOutcome, SettleServiceHost } from "./settleHost";
 import type { SettleLocks } from "./settleLocks";
 import { closeGateRefusal, unlandedWorkRefusal, unreadableWorkRefusal } from "./settleRefusals";
@@ -28,7 +29,7 @@ export type DropInput = {
   actor: "captain" | "firstmate";
   /** The surface's word, which the record reads: Discard as discarded, Drop task as cancelled. */
   reason: "discarded" | "cancelled";
-  /** The first mate's drop after the captain chose it: passes the work holds. */
+  /** The first mate's drop after the captain chose it: passes the open question and the work holds. */
   confirm?: boolean;
   /** The first mate's drop keeping its open parts planned, after the captain chose. */
   proceedWithOpen?: boolean;
@@ -63,15 +64,18 @@ function neverStarted(record: TaskRecord): boolean {
  * record that changed since the captain reviewed it. A drop stops a working
  * crewmate, closes the task's own open pull request and waits for that close
  * (filing the task that closes it when the host refuses), and saves its
- * commits and edits as every close saves them. A copy whose work cannot be
- * saved stays on disk and the record says so; dropping the closed task again
- * removes it. A failure leaves its pull request open, and discarding the
+ * commits and edits as every close saves them, behind its answer. A copy
+ * whose work cannot be saved stays on disk, and the record and the first
+ * mate are told; dropping the closed task again removes it, which it can
+ * only once that save has settled, so nobody throws away work still being
+ * saved. A failure leaves its pull request open, and discarding the
  * failed task closes it, unless an open task, such as its retry, now
  * delivers through it. Open parts stay planned and a started part keeps
  * working.
  *
  * The captain's own drop passes every hold. The first mate dropping on its
- * own meets the open parts (`proceed_with_open` or the captain's recorded override
+ * own meets a card that still asks the captain (`confirm` or the captain's
+ * recorded override passes it, `dropHeldByCard`), the open parts (`proceed_with_open` or the captain's recorded override
  * passes them), a crewmate still working, and work that is not merged or
  * cannot be read (`confirm`, after the captain chose, passes those).
  */
@@ -99,17 +103,28 @@ export class TaskDrop {
         text: `Cannot drop task ${taskId}: ${pending} is already in progress. Wait for its outcome.`,
       };
     const closed = record.status === "done" || record.status === "dropped";
-    if (closed && !keptCopy(record) && !failedWithPullRequest(record))
-      return {
-        ok: false,
-        text: `Task ${taskId} "${record.title}" is already ${describeStatus(record)}; there is nothing to discard.`,
-      };
+    if (closed && !failedWithPullRequest(record)) {
+      if (!keptCopy(record))
+        return {
+          ok: false,
+          text: `Task ${taskId} "${record.title}" is already ${describeStatus(record)}; there is nothing to discard.`,
+        };
+      if (this.closing.puttingAway(taskId))
+        return {
+          ok: false,
+          contention: true,
+          // i18n-exempt: served to the first mate's tool, never shown to a person
+          text: `Task ${taskId} "${record.title}" is already ${describeStatus(record)}, and its working copy is still being saved and removed. If the copy has to stay, you are told.`,
+        };
+    }
     if (
       input.review &&
       !sameDropReview(dropReviewKeys(this.host.tasks.dropEffects(taskId)), input.review)
     )
-      return { ok: false, text: DROP_REVIEW_STALE };
+      return { ok: false, text: DROP_WORDS.stale };
     if (closed || input.actor === "captain") return undefined;
+    const asking = dropHeldByCard(this.host.cards.snapshot(), record, input.confirm);
+    if (asking) return { ok: false, text: asking };
     // The first mate alone meets the open parts, which the captain's own drop keeps planned.
     const parts = closeGateRefusal(this.host, taskId, "discard", input.proceedWithOpen ?? false);
     if (parts) return { ok: false, text: parts.text, refusal: parts };
@@ -128,9 +143,12 @@ export class TaskDrop {
     const closed = record.status === "done" || record.status === "dropped";
     if (!closed && neverStarted(record) && this.host.runtimeState(taskId) === undefined)
       return this.dropNeverStarted(record, input);
+    // Read before anything here waits: a copy still being saved goes by its
+    // own close, and this drop settles only the failure's pull request.
+    const copyGoesAlready = closed && this.closing.puttingAway(taskId);
     const lease = this.locks.claim(taskId, "a drop");
     try {
-      if (input.actor === "firstmate" && !input.confirm) {
+      if (input.actor === "firstmate" && !input.confirm && !copyGoesAlready) {
         // On a computer that runs work, that computer reads its own working
         // copy; while it is out of reach nobody can say it holds nothing.
         const work = record.deviceId
@@ -140,14 +158,14 @@ export class TaskDrop {
           const refusal = unreadableWorkRefusal(record);
           return { ok: false, text: refusal.text, refusal };
         }
-        const held = work ? await reviewOwnWork(record, work, this.host.placed) : work;
+        const held = work ? await ownWork(record, work, this.host.placed) : work;
         if (held && holdsUnmergedWork(held)) {
           const refusal = unlandedWorkRefusal(this.host, record, held);
           return { ok: false, text: refusal.text, refusal };
         }
       }
-      // A closed task's kept copy, whose work could not be saved when it
-      // closed: dropping it again is the choice to remove it. A failure
+      // A closed task's copy that stayed after its close: dropping the task
+      // again is the choice to remove it. A failure
       // leaves its pull request open for a retry to build on; discarding the
       // failed task is the choice to close it.
       if (closed) {
@@ -160,7 +178,7 @@ export class TaskDrop {
           : failedWithPullRequest(record)
             ? await this.closing.closeOpenPullRequest(taskId, { line: input.actor === "firstmate" })
             : undefined;
-        if (keptCopy(record)) {
+        if (keptCopy(record) && !copyGoesAlready) {
           try {
             await this.closing.closeTask(taskId, {
               status: "dropped",
@@ -264,8 +282,9 @@ export class TaskDrop {
 }
 
 /**
- * A closed task whose work could not be saved when it closed keeps its
- * copy, here or on the computer that ran it.
+ * A closed task whose copy is still there, here or on the computer that ran
+ * it: its work could not be saved, the copy could not be removed, or it is
+ * still being put away (`TaskClosing.puttingAway`).
  */
 function keptCopy(record: TaskRecord): boolean {
   return recordsCopy(record) && record.workspaceState === "present";

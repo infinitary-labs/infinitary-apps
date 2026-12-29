@@ -1,5 +1,6 @@
 package com.getinfinitary.kit
 
+import java.text.NumberFormat
 import java.time.Instant
 import java.time.ZoneId
 import java.time.chrono.IsoChronology
@@ -59,8 +60,9 @@ object PhoneFormats {
         return if (name.isEmpty()) tag else name.replaceFirstChar { it.titlecase(own) }
     }
 
-    /** A whole number with no grouping, as the Mac writes one inside an age or a duration. */
-    internal fun whole(number: Long): String = number.toString()
+    /** A whole number with no grouping, as the Mac writes one inside an age or a duration, padded with zeros to `digits`. */
+    internal fun whole(number: Long, digits: Int = 1): String =
+        NumberFormat.getIntegerInstance(locale).apply { isGroupingUsed = false; minimumIntegerDigits = digits }.format(number)
 
     /** A short age beside a fact, as the feed writes it: `now`, `5m`, `2h`, `3d` (`feedRelativeAge`, src/shared/relativeAge.ts). */
     fun relativeAge(at: Double, now: Double): String {
@@ -72,7 +74,7 @@ object PhoneFormats {
         return if (hours < 24) PhoneMessages.phoneFormatHours(hours = whole(hours)) else PhoneMessages.phoneFormatDays(days = whole(hours / 24))
     }
 
-    /** Whole minutes as 2d 3h, 1h 35m or 4m (`formatDurationShort`, src/shared/quotaSignals.ts). */
+    /** Whole minutes as 2d 3h, 1h 35m or 4m (`formatDurationShort`, src/shared/durationWords.ts). */
     fun durationShort(ms: Double): String {
         // Half a minute rounds away from zero, as Swift's `.toNearestOrAwayFromZero` and JavaScript's Math.round agree on.
         val total = max(0L, (ms / 60_000).let { if (it >= 0) floor(it + 0.5) else -floor(-it + 0.5) }.toLong())
@@ -90,7 +92,7 @@ object PhoneFormats {
         val minutes = floor(max(0.0, ms) / 60_000).toLong()
         if (minutes < 1) return PhoneMessages.phoneFormatUnderMinute()
         if (minutes < 60) return PhoneMessages.phoneFormatMinutes(minutes = whole(minutes))
-        return PhoneMessages.phoneFormatHoursMinutes(hours = whole(minutes / 60), minutes = (minutes % 60).toString().padStart(2, '0'))
+        return PhoneMessages.phoneFormatHoursMinutes(hours = whole(minutes / 60), minutes = whole(minutes % 60, digits = 2))
     }
 
     /**
@@ -123,6 +125,10 @@ object PhoneFormats {
 
     private fun monthDayTime(): String = best("MMMdjmm", FormatStyle.MEDIUM, FormatStyle.SHORT)
 
+    /** The month in full and the day, as the Mac's `formatDate(at, { month: "long", day: "numeric" })`: `October 5`. */
+    fun monthLongDay(at: Double, zone: ZoneId = ZoneId.systemDefault()): String =
+        pattern(best("MMMMd", FormatStyle.LONG, null), at, zone)
+
     /** The month, the day and the time of day: `Oct 5, 3:12 PM`. */
     fun monthDayTime(at: Double, zone: ZoneId = ZoneId.systemDefault()): String = pattern(monthDayTime(), at, zone)
 
@@ -136,6 +142,6 @@ object PhoneFormats {
 
     private fun instant(at: Double): Instant = Instant.ofEpochMilli(at.roundToLong())
 
-    private fun sameDay(a: Double, b: Double, zone: ZoneId): Boolean =
+    fun sameDay(a: Double, b: Double, zone: ZoneId): Boolean =
         instant(a).atZone(zone).toLocalDate() == instant(b).atZone(zone).toLocalDate()
 }

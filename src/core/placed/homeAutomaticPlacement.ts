@@ -1,5 +1,8 @@
+import type { ComputerDirected } from "@shared/placement";
 import type { ComputerSignIns } from "@shared/signIns";
 import type { HomeDevices } from "../devices/homeDevices";
+import type { TaskEnvironments } from "../environments/taskEnvironments";
+import type { HomeForges } from "../forge/homeForges";
 import type { ForgeSignIns } from "../forge/signIns";
 import type { startHomeKnowledge } from "../knowledge/homeKnowledge";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
@@ -26,9 +29,11 @@ export function startHomeAutomaticPlacement({
   homeRouting,
   supervisor,
   forgeSignIns,
+  projectReading,
   homeName,
   decisions,
   knowledge,
+  environments,
 }: {
   homeDevices: Pick<
     HomeDevices,
@@ -49,11 +54,14 @@ export function startHomeAutomaticPlacement({
   homeRouting: Pick<HomeRouting, "selectors">;
   supervisor: () => Pick<CrewSupervisor, "placement">;
   forgeSignIns: Pick<ForgeSignIns, "view" | "knownHosts">;
+  projectReading: HomeForges["projectReading"];
   homeName: () => string;
   decisions: Parameters<typeof computerChooser>[0];
   knowledge: Pick<ReturnType<typeof startHomeKnowledge>, "directions">;
-}): AutomaticPlacement {
-  return new AutomaticPlacement({
+  environments: Pick<TaskEnvironments, "fact">;
+}): { placement: AutomaticPlacement; directed: () => ComputerDirected[] } {
+  const chooser = computerChooser(decisions, knowledge.directions);
+  const placement = new AutomaticPlacement({
     takesNoWorkUntilUpdated: homeDevices.takesNoWorkUntilUpdated,
     reachOf: homeDevices.reachOf,
     updatingOf: homeDevices.updatingOf,
@@ -72,7 +80,11 @@ export function startHomeAutomaticPlacement({
     eligible: (record): boolean => supervisor().placement.automaticFor(record),
     forgeSignIns: () => forgeSignIns.view().signIns,
     knownForgeHosts: () => forgeSignIns.knownHosts(),
+    projectReading,
+    runtimeFact: (runtime) => environments.fact(runtime),
     homeName,
-    chooser: computerChooser(decisions, knowledge.directions),
+    hoursOf: (computerId) => homeDevices.pairing.hours.of(computerId),
+    chooser,
   });
+  return { placement, directed: chooser.directed };
 }

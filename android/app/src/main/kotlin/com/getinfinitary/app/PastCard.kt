@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -23,6 +22,7 @@ import com.getinfinitary.kit.PhoneMessages
 import com.getinfinitary.kit.PhoneSentFile
 import com.getinfinitary.kit.PhoneSentPictures
 import com.getinfinitary.kit.PhoneSession
+import com.getinfinitary.kit.PhoneWords
 import com.getinfinitary.kit.get
 import com.getinfinitary.kit.list
 import com.getinfinitary.kit.numeric
@@ -31,17 +31,6 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 
 // A closed card the computer opened again (docs/android.md, "Home"), read-only as the iPhone's past card is.
-
-/** The past card's kind, in the iPhone's chip: Past, in mono on the window's background. */
-@Composable
-internal fun PastMark() {
-    val palette = LocalPalette.current
-    Text(
-        PhoneMessages.`cardPastMark`(), style = PhoneFonts.micro, color = palette.secondary,
-        modifier = Modifier.padding(bottom = 4.dp).background(palette.background, RoundedCornerShape(PhoneTheme.controlRadius))
-            .padding(horizontal = PhoneTheme.space2, vertical = 4.dp).testTag("card-kind"),
-    )
-}
 
 /** How the card ended and who ended it, then when. */
 @Composable
@@ -76,7 +65,7 @@ internal fun PastCarried(session: PhoneSession, card: PhoneCard) {
         verticalArrangement = Arrangement.spacedBy(PhoneTheme.space2),
     ) {
         if (words != null || carried != JsonNull) {
-            Text(words?.let { "${PhoneCardWords.sentWithChoice} $it" } ?: PhoneCardWords.sentWithChoice,
+            Text(words?.let { "${PhoneCardWords.sentWithChoice} ${PhoneWords.apart(it)}" } ?: PhoneCardWords.sentWithChoice,
                 style = PhoneFonts.caption, color = palette.secondary, modifier = Modifier.testTag("past-sent-words"))
         }
         val notes = carried["notes"].list
@@ -100,10 +89,10 @@ internal fun PastCarried(session: PhoneSession, card: PhoneCard) {
 private fun PastNote(note: JsonElement) {
     val palette = LocalPalette.current
     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-        Box(Modifier.width(2.dp).fillMaxHeight().background(palette.lineStrong, RoundedCornerShape(1.dp)))
+        Box(Modifier.width(2.dp).fillMaxHeight().background(palette.lineStrong))
         Column(Modifier.padding(start = PhoneTheme.space3), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(PhoneCardWords.noteLabel(note["kind"].text.orEmpty(), note["excerpt"].text.orEmpty()), style = PhoneFonts.caption, color = palette.secondary)
-            Text(note["comment"].text?.takeIf { it.isNotEmpty() } ?: PhoneCardWords.emptyNote, style = PhoneFonts.caption, color = palette.text)
+            Text(note["comment"].text?.takeIf { it.isNotEmpty() } ?: PhoneCardWords.emptyNote, style = PhoneFonts.caption.ownDirectionFromLeading(), color = palette.text)
         }
     }
 }

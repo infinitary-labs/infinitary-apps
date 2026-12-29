@@ -168,6 +168,14 @@ export function SharingSectionView({
         >
           {m.settingsSharingUpdateCheck()}
         </p>
+        {view && view.diagnosticsDestination !== null && !view.diagnosticsLocked && (
+          <p
+            data-sharing-add-count
+            style={{ margin: 0, fontSize: "var(--text-sm)", color: SETTINGS_QUIET_TEXT }}
+          >
+            {m.settingsSharingAddCount()}
+          </p>
+        )}
         <div data-sharing-privacy>
           <Button
             variant="secondary"
@@ -313,7 +321,9 @@ function InstallId({ installId }: { installId: string | null }) {
  * ("Words still typed in the code", `docs/i18n.md`).
  */
 const CATALOG_DESCRIPTIONS: Partial<Record<DiagnosticEventName, () => string>> = {
+  card_link_created: m.settingsSharingEventCardLinkCreated,
   ios_scene_level: m.settingsSharingEventIosSceneLevel,
+  output_reported: m.settingsSharingEventOutputReported,
 };
 
 /**

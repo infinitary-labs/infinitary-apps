@@ -1,15 +1,4 @@
 ---
-source:
-  start:
-    "0f902e32a5ab69d0"
-  "#how-a-move-works":
-    "62a27c54262907d7"
-  "#what-comes-over":
-    "0829cfda17c5cae8"
-  "#what-stays-behind":
-    "4eed20695967ace0"
-  "#turning-the-runbook-off":
-    "d002a2c2bec3efe5"
 title: kunchenguid/firstmate からの移行
 description: kunchenguid/firstmate のフォルダーを変更せずに、プロジェクト、待機中のタスク、常時の設定、シークレットファイルを Infinitary へ移します。
 ---
@@ -48,6 +37,35 @@ description: kunchenguid/firstmate のフォルダーを変更せずに、プロ
 - **別のコンピューター上のホーム**: SSH 越しにしか届かないリモートのセカンドメイトホームは読み取らずに名前だけ挙げます。そのコンピューターも移行するには [他のコンピューター](/ja/your-other-computers/) に追加してください。
 
 進行中の作業が落ち着いた後に `kunchenguid/firstmate` を終了したりフォルダーを削除したりするのは、常にあなた自身の操作です。
+
+## 以前のコマンドの代わりになるもの {#what-replaces-your-old-commands}
+
+Infinitary は `kunchenguid/firstmate` のコマンドを実行しません。
+ほとんどはここでは必要なく、残りは一等航海士にふつうの言葉で頼みます。
+習慣でコマンドを送ったときは、代わりにどうすればよいかを一等航海士が伝えます。
+
+| 以前のコマンド | Infinitary では |
+| --- | --- |
+| `/bearings` | **タスク**を開くと、実行中のもの、あなたを待っているもの、次に来るものがわかります。一等航海士に状況を尋ねることもできます。 |
+| `/ahoy` | 必要ありません。カードのスタックが、決めることを 1 つずつ見せます。 |
+| `/afk` | 必要ありません。離れているあいだも作業は進み、カードは[スマートフォンのアプリ](/ja/iphone-and-ipad/)に届きます。 |
+| `/quiet` | 必要ありません。届くのは、あなたが必要なカードだけです。 |
+| `/stow` | 必要ありません。会話もタスクも残ります。残しておきたい好みは、一等航海士にふつうの言葉で伝えてください。 |
+| `/lavish-url` | 必要ありません。どの[カード](/ja/cards-and-decisions/)も、すでに Lavish のアーティファクトに相当します。 |
+| `/updatefirstmate` | 必要ありません。Infinitary は自分でアップデートを確認し、設定 → **一般** に[表示します](/ja/update-and-remove/)。 |
+
+## アプリを制限する組織のプロジェクト {#projects-in-an-organization-that-limits-apps}
+
+GitHub の組織は、非公開プロジェクトを開けるアプリを制限できます。組織が承認するまで、GitHub はそのプロジェクトを Infinitary から隠します。
+移行のカードはこうしたプロジェクトを組織ごとにまとめるので、プロジェクトがいくつあっても、尋ねられるのは組織ごとに 1 回だけです。
+先へ進む方法は 2 つあります。
+
+- 組織のオーナーが、GitHub の Infinitary のページで承認します。
+  メンバーは同じページから承認を依頼できます。
+- プロジェクトを実行するコンピューターの設定 → **連携** で、**GitHub CLI を使う** を選びます。
+
+GitHub でプロジェクトを開けるようになるまで、その作業は `kunchenguid/firstmate` に残り、そちらはそのまま動き続けます。
+シングルサインオンと、開始できないタスクについては、[Infinitary をブロックする組織](/ja/projects/#an-organization-that-blocks-infinitary)を参照してください。
 
 ## ランブックをオフにする {#turning-the-runbook-off}
 

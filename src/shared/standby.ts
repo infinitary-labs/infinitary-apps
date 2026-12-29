@@ -5,6 +5,8 @@ import {
   homeMoveGapSchema,
   homeMoveManifestSchema,
   LOCK_HALF_KEY_CHARS,
+  MOVED_PROJECT_REMOTES,
+  movedProjectSchema,
   recordPathSchema,
   signInsMissingSchema,
 } from "./homeMove";
@@ -41,6 +43,13 @@ export const STANDBY_TAKE_OVER_CHANGE = "standby-take-over";
  * computer whose hello lists it; one from before takes `inf:standby:piece`.
  */
 export const STANDBY_COPY_PACKS_CHANGE = "standby-copy-packs";
+
+/**
+ * The record of kept jobs crossing in a copy (`src/shared/contract-changes/standby-kept-jobs.md`):
+ * sent only to a computer whose hello lists it, since one from before
+ * would take the old home's jobs for its own on a takeover.
+ */
+export const STANDBY_KEPT_JOBS_CHANGE = "standby-kept-jobs";
 
 /** Where a first mate on one computer would answer: its own addresses, at most as many as a link names. */
 export const standbyAddressesSchema = z.array(dialAddressSchema).max(PAIRING_LINK_ALSO_MAX + 1);
@@ -214,9 +223,21 @@ export const standbyHomeSchema = z.object({
       z.object({
         id: z.string().min(1).max(200),
         path: z.string().min(1).max(4096),
+        /**
+         * Each remote as a move carries it, push addresses included, so a
+         * project set to push to a fork still does once taken over; never
+         * `head`, since the clone from where it lives names its own.
+         */
         remotes: z
-          .array(z.object({ name: z.string().min(1).max(200), url: z.string().min(1).max(4096) }))
-          .max(32),
+          .array(
+            movedProjectSchema.shape.remotes.element.pick({
+              name: true,
+              url: true,
+              pushUrls: true,
+              managedPush: true,
+            }),
+          )
+          .max(MOVED_PROJECT_REMOTES),
       }),
     )
     .max(512),

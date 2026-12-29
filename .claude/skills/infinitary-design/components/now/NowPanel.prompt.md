@@ -3,13 +3,14 @@ When expanded, it has no waiting/working counts line: the host title row carries
 Their accessible names and tooltips are "Search tasks", "Group tasks" and "Open task board".
 The list starts below that row with rows for "waiting on you", "working" and "queued", and two collapsed groups that show only their count until clicked: "backlog", "done · 7d".
 The order is nearest to happening first: waiting on you, working, queued, backlog, done · 7d.
-Queued is open work that starts by itself when nothing holds it (start policy when ready), and a task that is starting until its crewmate begins; backlog is open work that waits for the captain's word (start policy on request).
+Queued is open work that starts by itself when nothing holds it (start policy when ready), a task that is starting until its crewmate begins, and a step only the captain can do whose card is still held on its waits, since that card comes up by itself once they clear; backlog is open work that waits for the captain's word (start policy on request).
 A blocker or a hold never moves a row between them: it is the row's one dim word and its status reason.
 The task board opened from the panel (`TaskBoard.prompt.md`) names its row and columns with the same five words.
 Empty groups are absent.
 When collapsed, the host header draws what the panel says it holds, in order of who moves next, `N waiting · N could not start · N working`, the middle part only while a task could not start and `0 waiting` then said only on rest, so "1 could not start" shows whole on the narrowest rail (`Panel.prompt.md`, "The collapsed summary"), and Open task board beside the chevron; Search tasks and Group tasks are drawn only while the panel is expanded.
 
-Waiting on you means a live task has a reachable ready decision: `waitingCardId`, not the broader `flags.needsYou` attention flag.
+Waiting on you means a live task has a reachable ready decision: `waitingCardId`, not the broader `flags.needsYou` attention flag, or a step only the captain can do whose card is up or that they put off (`stepAsksCaptain`).
+A merge card whose Merge the host holds behind its change asks nothing (`mergeHeldOn`), put aside or not.
 Hidden replies, Working cards, ordinary notes, no-card holds, dead dependencies and closed tasks do not create a waiting row or compact count unless they have a minimized card.
 A ready decision behind another card counts because its task can bring it forward.
 Count each task once.
@@ -19,12 +20,14 @@ A finished part - a done review, plan or piece of work - stays under done · 7d,
 Working lists last the started tasks that rest: those only someone outside can move under a "waiting on others" sub-line, then the captain's own put-offs under "put off by you", each sub-line in `--text-xs`, `--tracking-label`, `--fg-3`, lowercase, unlike the uppercase group titles, above its first row.
 A resting row's one dim word names who holds it: "maintainers", the declared owner's own words, or "put off"; a tree rests only when every live row in it rests the same way, and resting rows leave the `N working` count; the board's Working column still counts every tile it shows.
 
-A row is a shared task status mark, the task key in dim mono at the start of the title, and the title (one line, ellipsized); the row names neither its project nor the computer that runs it, so the title has the row's width (the captain: the right side was noisy, and the computer's name is not important there).
+A row is a shared task status mark, the task key in dim mono at the start of the title, and the task's short name on one line; a task with no short name shows its title, on two lines at most, its mark level with the first.
+The names read whole at the rail's width: the full title is in the row's accessible label, its summary on rest and its record, and search finds a task by either.
+The row names neither its project nor the computer that runs it, so the name has the row's width (the captain: the right side was noisy, and the computer's name is not important there).
 The key's prefix says the project, and the row's summary names both.
 Only while the task's computer cannot take work does the row end with why, in dim mono: `out of reach` or `takes no new work` in `--warn`, `connecting` in `--fg-3` with no warn mark while its connection is being made, `updating` in `--fg-3` with no warn mark while Infinitary there is updated, and `catching up` in `--fg-3` with no warn mark while it is connected and the app is still catching up with the task, its time left to the status reason the row's summary shows (`../devices/RunsOn.prompt.md`).
 Those words name no computer; their track is `auto`, as wide as they are, so a long title gives way and never cuts them, at every panel width.
 Count from the full board, not the visible-task filter.
-Only an unstarted row in the Queued section adds one quiet mono line below its title: what it waits for and since when, supplied by the home and shared with the first mate.
+Only an unstarted row in the Queued section adds one quiet mono line below its title: what it waits for and since when, or, for a set start time, only when it starts ("Starts Dec 29, 5:00 PM"), supplied by the home and shared with the first mate.
 Backlog keeps its compact row without that extra line, since it normally waits for an explicit go; the task's record and first-mate reads retain the wait fact.
 The Queued line wraps without ellipsis, and carries no control or new status.
 The row keeps the full project name and where it runs in its accessible label; the preview shows them, and the row has no hover title.
@@ -69,7 +72,8 @@ In the app this is a Tier-2 frame template (`src/renderer/src/plugins/builtin/no
 
 The captain's words: "allow parent tasks that have children nodes in the tasks panel to be "collapsed". ideally, after collapsing, we can see the progress of the overall parent like how many steps are done, not losing visibility", with direction B, count and bar.
 A task with parts ends its row with how many are finished and how many there are, in dim mono on its first line, `3/7`, collapsed or expanded; it is the one place the panel shows a task's finished parts beside it, since finished parts list under done · 7d.
-The count reads every task filed under it, reviews and dropped ones included, a dropped one counted as finished, as the app counts a task's parts everywhere (the captain's answer "Every task filed under it, reviews and dropped ones included, as the app counts today"); only its direct parts count, never the parts of its parts.
+The count reads every task filed under it, reviews and dropped ones included, a dropped one counted as finished, as the app counts a task's parts everywhere (the captain's answer "Every task filed under it, reviews and dropped ones included, as the app counts today").
+It counts its whole tree, the parts of its parts at every depth included (INF-13436, the captain's choice "Count and bar read the whole tree"), so work filed under a finished part, such as a plan's builds under the answered plan, still counts and shows; an older home that sends no tree counts the direct parts alone.
 A row with rows listed under it in its group adds the host panel expand chevron after the count, the same 14px stroke as a folding group's header, in `--fg-2`, pointing down while expanded and up while collapsed.
 The count and the chevron are one button, 2px in from the row's right end, with a `--bg-2` surface on hover; a press collapses or expands the task, and its accessible name and rest label say what a press does, `Collapse FI3-12's parts` or `Expand FI3-12's parts`, with its state as expanded or not.
 A row with a count and nothing listed under it shows the count alone, with no button.
@@ -77,10 +81,11 @@ The row's words keep clear of it, and the row's Start and pin show to its left o
 The row's accessible label adds the count in words, `3 of 7 parts finished`, and `parts collapsed` while it is collapsed.
 
 Collapsing hides every row listed under the task in its group, at any depth, except a part that waits on you, which is never hidden: it keeps its row and its indentation under the collapsed task (in Pinned, where parts list under their parent whatever their state).
-A collapsed row adds a bar under its title, 3px tall, 2px below the title and 1px above the row's edge, from the title's left edge to the row's right: one segment per part, 2px apart (1px past 30 parts), each with a 2px radius - finished parts first in `--fg-3`, then each open part in its order, working now in `--warn`, waiting on you in `--accent`, and the rest as a `--line-2` outline.
+A collapsed row adds a bar under its title, 3px tall, 2px below the title and 1px above the row's edge, from the title's left edge to the row's right: one segment per task the count reads, 2px apart (1px past 30), each with a 2px radius - finished ones first in `--fg-3`, then each open one, working now in `--warn`, waiting on you in `--accent`, and the rest as a `--line-2` outline.
+The open ones go in tree order: each open part by priority then age, followed by the open work under it, then the open work under each finished part in the order those parts finished.
 A part the board does not list reads finished when the count says so, otherwise not finished.
 Resting on a segment rests on the part it names (INF-4147, the captain's words: "when my mouse hover onto the segments in the progress bar, it should count as hovering over the task that segment represents"): after the row's usual beat that part's crew summary opens level with the row, and the part is lit everywhere a rest lights a task, its crewmate on the stage included.
-Every segment names its part, the finished ones in the order they closed, oldest first, and the open ones as the board lists them; a segment that names none (an older home that sends no finished parts, or a count the board cannot match) keeps the task's own summary.
+Every segment names its task, the finished ones in the order they closed, oldest first, and the open ones in tree order; a segment that names none (an older home that sends no finished parts, or a count the board cannot match) keeps the task's own summary.
 Each segment's rest target is its own width plus half of each gap, from 2px above the bar down to the row's bottom edge; moving to another segment moves the summary at once, and moving onto the rest of the row brings back the task's own.
 The rested segment grows from 3px to 5px tall, its bottom edge where it was, and nothing else moves.
 A click on a segment that names a part opens that part exactly as a click on its own row does (INF-4172, the captain's words: "clicking on a hoverered segment in this progress bar should behave just like a click on a task row that's the task the segment represents"): its waiting decision, deferred required action, newest showable card or record, by the same pointing gesture.
@@ -184,9 +189,11 @@ The first mate pins and unpins a task on the captain's words (`update_task` `pin
 ## Earlier work in the filter (FI3-579, piece 3)
 
 Typing in the filter also searches work the panel does not list: closed work older than seven days, and dropped work of any age.
-Matches are by key, title and goal, never by card or report text.
+Matches are by key, title and goal first, then by words in its reports, cards, card answers, the captain's messages and thread replies.
 Nothing earlier is listed until text is typed; clearing the field removes the group at once, and the normal groups (and their seven-day window) are unchanged.
-Matches appear as one more group labelled `earlier` after `done · 7d`, open (it exists only while text is typed), with the same row, status mark and accessible label as any row, newest closed first, at most 50.
+Matches appear as one more group labelled `earlier` after `done · 7d`, open (it exists only while text is typed), with the same row, status mark and accessible label as any row, in the search's own order, best first, at most 50.
+A row found outside its key and title adds one line under the title: where the words matched, ` · `, then the words around them ("In a report · …Columnar parquet came out"), `--text-xs` `--fg-3`, cut with an ellipsis at the row's end, and said at the end of the row's accessible label.
+A match in the key or title adds no line, since the row shows it.
 A row follows the same card-first rule as any row, including an answer or decision record the first mate owns.
 The project chips narrow earlier matches like any others; a query matching nothing shows no group.
 The panel stays read-only: this is a pointing gesture, never a write.
@@ -202,6 +209,7 @@ A confirmed start that did not begin, whether you started it or the queue did, r
 Open work reads by its start policy, as the panel groups it: Backlog waits for Start, Queued starts by itself.
 A blocker or a hold is the reason beside the word, never another word: `Queued · Blocked by another task`, `Queued · Held`; so are a queued parent's or a program's parts, `Queued · Its 2 parts do the work`.
 A backlog parent that runs no program and nothing blocks never runs itself, so its word follows its open parts: the most pressing among them, in the order Waiting on you, Interrupted, Working, Starting, Idle, Queued, Backlog, with its own reason beside it, as `Working · Waiting for its parts · since Nov 17, 4:44 PM` (INF-6805, the captain's "Working while a part works, Waiting on you while a part's card waits").
+A finished part lends it the open work under it, so a plan answered with its builds filed under it still passes their word up (INF-13436, the captain's answer "the mark reads the same work as the bar").
 Its Tasks group and its board column still follow its own state, and its record's buttons stay its own: a part's card is shown and a part continued from that part's record.
 Open, working or idle work whose computer is out of reach keeps its mark's shape in `--warn` and reads `Idle · Mac mini is out of reach`; while its connection is being made it keeps its mark as it was and reads `Idle · Mac mini is connecting`, with no warn mark; while Infinitary there is updated it keeps its mark as it was and reads `Idle · Mac mini is updating`; while it is connected and catching up it keeps its mark as it was and reads `Idle · Catching up with Mac mini since 12:57 PM`; in each case, unless a blocker, a hold or its parts give the reason (`../devices/RunsOn.prompt.md`); Interrupted, Starting and Waiting on you keep their own.
 Keep rows otherwise minimal.
@@ -238,8 +246,8 @@ The action bar follows in a separate piece.
 The crew summary and the task record read one set of task facts: status, task, Now, Progress, then the fact strip - model, intelligence, reasoning, the change, its checks, its priority, a review - with the model's reason under it, and the browser.
 The summary draws them in that order, leaves the browser out, and adds a Project row under Task from the Tasks row's own project name, followed by where another computer runs it (`website · on Mac mini`).
 Its fact strip is one row (INF-2528, the captain's direction B: "the preview should remain concise and only the most critical information"): MODEL, the name alone, DIFFICULTY, the task's own level as its `SlotBadge`, then PULL REQUEST, the change's label with its checks as one state and its time (`#813 ○ running for 11m`, `passed in 14m`, `failed after 9m`); with no change the second cell is CHECKS.
-The row never wraps: a long model name gives way first, down to its label's width, then a long branch name, each ending in an ellipsis with the whole name on hover; a second row holds PRIORITY, the record's word for a priority other than normal (`Urgent`, `High`, `Low`), then a review's verdict.
-Reasoning, the footnote, the check counts, a refusal's reason, how long ago the checks finished and each watch's next read are the record's alone; a check the app cannot read keeps the warning dot and says `cannot read all checks`.
+The row never wraps, and a pull request's number and the checks' time are never cut; what gives way, and in which order, is `components/mate/Crewmate`'s; a second row holds PRIORITY, the record's word for a priority other than normal (`Urgent`, `High`, `Low`), then a review's verdict.
+Reasoning, the footnote, the check counts, a refusal's reason, how long ago the checks finished and each named watch are the record's alone; a check the app cannot read keeps the warning dot and says `cannot read all checks`.
 The status, the task title, the project and the tags wrap in full; other summary facts stay one line.
 The task record's Info tab is shaped like the summary (INF-2261): its relations as rows of keys and the goal with the captain's words folded under it lead, then Project, Now, Progress and the browser line, then the same one row of facts the summary ends with, grown by what the record adds - REASONING and REVIEW cells, DELIVERY, RUNS ON, a dim mono USE and a RUN cell - with the footnote under it, then a closed More row (`../cards/TaskRecord.prompt.md`, "The Info tab").
 The summary itself does not change.
@@ -250,12 +258,14 @@ A smaller surface shows fewer of them, never different ones; the Tasks row stays
   Where its words name the task's pull request, the record links them (`../cards/TaskRecord.prompt.md`, "Pull request links"); the summary keeps them plain.
   Absent when the record has no row; a crewmate that did nothing since a message reads its last doing at its true age.
 - **Progress** (FI3-734, the captain's Build it on the steps-view preview) is the plan the crewmate reported last with a progress note: a short, high-level list of what the task takes, each item done, current, next or skipped, as declared.
-  Its label is `Progress`, so the side label column is 66px on both surfaces.
+  Its label is `Progress`, so the side label column is at least 66px on both surfaces.
+  A panel has one label column, as wide as the longest word of its labels in the language on screen (German `Fortschritt`): a label breaks between words and never inside one, so it shows whole, and every value starts at one edge.
+  The width of `Progress` is held before the plan arrives, so no value moves sideways when it does.
   A note that carries a list replaces it whole; one that omits it leaves the last list standing.
   The words are the crewmate's, of any length and count: the surfaces cut what they cannot hold, and the record lists every item whole.
   The line’s right edge shows the newest list note’s short age, in Now’s mono `--text-xs` / `--fg-3` style, with its absolute time on hover.
-  On the summary it is one line - the count in mono (`2 of 4`, then `· 1 skipped` when any item was) and the full name of the current item (`All done` once none is left), cut with an ellipsis at the line's end with the full name on hover - and under it, 8px lower, one dot per item on a line across the panel: filled `--fg-2` when done, an `--accent` ring on `--accent-dim` when current, a hollow `--idle` ring when next, a `--fg-3` dash when skipped, the line `--line-2` and filled in `--fg-3` behind a finished dot, and the item's short label (`--text-xs`, the current one `--fg-1` medium, finished ones `--fg-2`, the rest `--fg-3`) centered under its dot, cut with an ellipsis, the full name on hover.
-  Past eight items the finished ones before the newest finished one fold into one filled dot labelled `6 done`, their names on hover; a line that still holds more than eight dots staggers its labels above and below the line, each allowed two slots.
+  On the summary it is one line - the count in mono (`2 of 4`, then `· 1 skipped` when any item was) and the full name of the current item (`All done` once none is left), cut with an ellipsis at the line's end with the full name on hover - and under it, 8px lower, one dot per item on a line across the panel: filled `--fg-2` when done, an `--accent` ring on `--accent-dim` when current, a hollow `--idle` ring when next, a `--fg-3` dash when skipped, the line `--line-2` and filled in `--fg-3` behind a finished dot, running from each dot's edge to the next and never inside a dot, and the item's short label (`--text-xs`, the current one `--fg-1` medium, finished ones `--fg-2`, the rest `--fg-3`) centered under its dot, cut with an ellipsis, the full name on hover.
+  Past eight items the finished ones before the newest finished one fold into one filled dot labelled `6 done`, their names on hover; a line that still holds more than eight dots staggers its labels above and below the line, each allowed two slots; the first and last begin and end with the line, half a slot off their dots, so each stops 6px short of the words beside it in its row.
   The line holds twelve dots: past that, the items after the current one fold into one last dot labelled `4 more`, a hollow ring (filled when every one of them is done), their names on hover; the current item always keeps its own dot (`clipPlanLine`).
   On the record it is the same line, then the whole list under it, always open: one row per item with the list marks (a check, a lit ring, a hollow ring, a dash), a `--line-1` hairline behind the marks, the current item in `--fg-1` medium, a finished one with the short age of when it finished at the right edge, a skipped one followed by the dim word `skipped`; past eight items the same finished ones wait behind `Show earlier · N`, as Activity's do.
   Absent when the crewmate never sent a plan; a closed task keeps its list on the record and its summary draws none.
@@ -347,7 +357,7 @@ Click or Enter brings back that task’s minimized cards with keyboard focus at 
 ## Recorded wait details
 
 Only desktop task cards enrich their existing fields with the optional structured wait projection; the hover preview keeps its short status and blocker keys (INF-2528), its status naming where a lone wait's line stops (INF-5578).
-Checks owns every named watch schedule; Blocked by or the existing hold explanation owns dependencies and their recorded dates.
+Checks owns every named watch; Blocked by or the existing hold explanation owns dependencies and their recorded dates.
 Remaining check-backs and holds replace the existing header reason; no generic Wait section or extra badge repeats them.
 Suppress a generic reason only when its typed source has another owner in that view; keep failure, interruption and access guidance.
 A wait with no recorded event shows no time, never a guessed or unknown one, except background work, whose task record and phone record say `running since` when it started - only when that start is known and no check-back owns the line, and never an estimate of its end; a past event says was due rather than resumed.

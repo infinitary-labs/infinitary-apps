@@ -24,7 +24,60 @@ export type ClaudeModePolicy = {
    * hook Infinitary would run as well is left to the client, so it runs once.
    */
   clientHooks?: readonly string[];
+  /**
+   * `sandbox.enabled: true` with `sandbox.allowUnsandboxedCommands: false`:
+   * the policy requires every command to run in the client's sandbox with no
+   * way out, and the sandbox refuses a command's call to the task channel on
+   * 127.0.0.1, so a crewmate's commands reach the app only through its
+   * command tool (`crewCommandTool`, docs/axi-commands.md, "Under a sandbox
+   * policy"). Where the sandbox cannot start (no bubblewrap on Linux, an
+   * unsupported platform) and `sandbox.failIfUnavailable` is unset, its
+   * default, the client warns and runs commands unsandboxed: the shell then
+   * reaches the app too, and the tool is served alike.
+   */
+  sandboxesCommands?: true;
+  /**
+   * `env.CLAUDE_CODE_SHELL_PREFIX`: the client puts a tier's `env` over the
+   * one it was started with, so its commands go through the policy's program
+   * and never the app's, which is a container's only way in.
+   */
+  shellPrefix?: true;
+  /**
+   * A rule about single calls of the client's file or command tools, a hook
+   * asked about its calls, or a sandbox it runs every command in. For a call
+   * it sends on to a tool of the app's (`toolAliases`), the client applies no
+   * rule or hook condition with content and no sandbox, and runs every other
+   * hook but names it the app's tool, `mcp__inside__Bash`, which a hook that
+   * reads the name does not know (measured on 2.1.234 and 2.1.358; the
+   * sandbox follows from the command running elsewhere).
+   */
+  judgesCalls?: true;
 };
+
+/** The client's file and command tools a rule can name with content, such as `Bash(rm:*)`. */
+const CALL_RULE = /^(?:Bash|Read|Edit|Write|MultiEdit|Glob|Grep)\(/;
+const ASKED_TOOL = /^(?:Bash|Read|Edit|Write)(?:\(|$)/;
+// i18n-exempt: the client's own names of the hook events about one call
+const CALL_EVENTS = ["PreToolUse", "PermissionRequest", "PostToolUse", "PostToolUseFailure"];
+
+function judgesCalls(
+  settings: Record<string, unknown>,
+  permissions: Record<string, unknown>,
+): boolean {
+  const names = (list: unknown, rule: RegExp) =>
+    Array.isArray(list) && list.some((one) => typeof one === "string" && rule.test(one));
+  if (names(permissions.deny, CALL_RULE) || names(permissions.ask, ASKED_TOOL)) return true;
+  if (settings.disableAllHooks === true) return false;
+  const hooks = settings.hooks;
+  return (
+    typeof hooks === "object" &&
+    hooks !== null &&
+    CALL_EVENTS.some((event) => {
+      const groups = (hooks as Record<string, unknown>)[event];
+      return Array.isArray(groups) && groups.length > 0;
+    })
+  );
+}
 
 /** One command hook as the managed tier and an organization's policy both name it. */
 export function clientHookKey(event: string, matcher: string, command: string): string {
@@ -85,6 +138,19 @@ export type ClaudeRequestedMode = "bypassPermissions" | "auto" | "default";
 export type ClaudeModeRole = "crew" | "app-tools";
 
 /**
+ * The mode a client was asked for and why, the one it last reported, once
+ * it did, and whether the session moved it to auto mode itself
+ * (`bypassTurnedOff`, `claudeSessionMode.ts`).
+ */
+export type ClaudePermissionRead = {
+  requested: ClaudeRequestedMode;
+  role: ClaudeModeRole;
+  policy: ClaudeModePolicy;
+  reported?: string;
+  movedToAuto?: true;
+};
+
+/**
  * The keys from the effective managed tier (`resolveSettings` with no
  * filesystem source, so only the policy tier is merged). The client turns a
  * mode off only on the exact value `"disable"` (read from the 0.3.234 SDK's
@@ -95,11 +161,25 @@ export function claudeModePolicy(effective: Settings | undefined): ClaudeModePol
   const permissions = (
     settings.permissions && typeof settings.permissions === "object" ? settings.permissions : {}
   ) as Record<string, unknown>;
+  const sandbox = (
+    settings.sandbox && typeof settings.sandbox === "object" ? settings.sandbox : {}
+  ) as Record<string, unknown>;
+  const env = (settings.env && typeof settings.env === "object" ? settings.env : {}) as Record<
+    string,
+    unknown
+  >;
+  const sandboxes = sandbox.enabled === true;
   return {
     bypassOff: permissions.disableBypassPermissionsMode === "disable",
     autoOff: permissions.disableAutoMode === "disable" || settings.disableAutoMode === "disable",
     managedRulesOnly: settings.allowManagedPermissionRulesOnly === true,
     clientHooks: managedHooks(settings),
+    // The client's own defaults: no sandbox, and unsandboxed commands allowed.
+    ...(sandboxes && sandbox.allowUnsandboxedCommands === false
+      ? { sandboxesCommands: true as const }
+      : {}),
+    ...(env.CLAUDE_CODE_SHELL_PREFIX ? { shellPrefix: true as const } : {}),
+    ...(sandboxes || judgesCalls(settings, permissions) ? { judgesCalls: true as const } : {}),
   };
 }
 
@@ -148,7 +228,7 @@ export function claudeModeWorks(
 
 /**
  * What a session does with the mode its client reports, at start or when
- * the client moves (`ClaudeRollingSession.notePermissionMode`): it goes on
+ * the client moves (`ClaudeSessionMode.notePermissionMode`): it goes on
  * where that mode works. A session that asked for bypass and runs in
  * another mode met a policy its read before the start did not hold, such
  * as a server-managed one the client fetched as it started, which turned

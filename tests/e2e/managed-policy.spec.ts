@@ -11,7 +11,7 @@ import { SPAWN_PROMPT_MARKER } from "./mockProvider";
 import { seedRunbookCopy } from "./personalFixtures";
 import { heroShot, regionShot } from "./pictures";
 import { promptInput } from "./prompt";
-import { requestToolNames } from "./providerRequest";
+import { crewmateToolNames } from "./providerRequest";
 import { settingRow, settingsSection } from "./settings";
 import { focusOn, pressKey, pressWindowKey } from "./windowKeys";
 
@@ -160,9 +160,15 @@ test("Administrator policy: read-only rows on a managed computer, the strictest 
             values: {},
             unknownKeys: [],
             unknownValues: [],
+            problem: "not-policy",
+            problemKey: "disableBrowser",
+            unreadableSince: expect.any(String),
           },
         ]);
-      await expect(settingRow(page, "policy-unreadable")).toBeVisible();
+      // INF-15837's plan, part policy-read-reason (#2124): the row says why.
+      await expect(settingRow(page, "policy-unreadable")).toContainText(
+        m.settingsPolicyUnreadableNotPolicyKey({ key: "disableBrowser" }),
+      );
       for (const key of ["disableBrowser", "disableRemoteAccess", "disableBuiltInBrowserEngine"])
         await expect(
           settingRow(page, `policy-${key}`).locator("[data-policy-value]"),
@@ -253,7 +259,7 @@ test("Administrator policy: turning off personal resources holds the switch, the
     const crewRequests = () =>
       app.mockProvider
         ?.requestBodies()
-        .filter((body) => requestToolNames(body).includes("report")) ?? [];
+        .filter((body) => crewmateToolNames(body).includes("report")) ?? [];
     seedRunbookCopy(userDataDir, "sequences", "my-workflows", "My workflows");
     await page.evaluate(() => window.infinitary.settings.setRunbook("my-workflows", true));
     await page.evaluate(() => window.infinitary.settings.setPersonalResources(true));
@@ -318,7 +324,8 @@ test("Administrator policy: turning off personal resources holds the switch, the
       const field = promptInput(page);
       await field.fill(`${SPAWN_PROMPT_MARKER} Policy crew example`);
       await pressKey(field, "Enter");
-      await expect.poll(() => crewRequests().length).toBeGreaterThan(0);
+      // The crewmate starts inside this wait.
+      await expect.poll(() => crewRequests().length, { timeout: 45_000 }).toBeGreaterThan(0);
       expect(
         crewRequests().every(
           (body) => !body.includes(PERSONAL_MARKER) && !body.includes(SKILL_NAME),

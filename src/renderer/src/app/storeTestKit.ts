@@ -1,6 +1,13 @@
 import type { Card } from "@shared/cards";
+import type { InvokeChannel } from "@shared/ipc";
 import { expect } from "vitest";
+import { createChangeDoor } from "../../../preload/changeDoor";
 import { useShellStore } from "./store";
+
+// The store loads first: it and the look import each other, and reached through the look
+// it would build itself from slices that have not loaded yet.
+
+import { appearanceSlice } from "./appearance";
 
 /**
  * What the window store's test files share (store.test.ts and one file per
@@ -55,9 +62,51 @@ export const viewOfOlderHome = {
   },
 };
 
-/** Puts the whole store back as it was created: every slice's state and actions. */
+/**
+ * Puts the whole store back as it was created: every slice's state and actions. The look's
+ * slice is made anew, since its saver holds the last saved look outside the store's state,
+ * and unit files share a worker: a kept saver hands one file's look to the next.
+ */
 export function resetShell(): void {
-  useShellStore.setState(useShellStore.getInitialState(), true);
+  useShellStore.setState(
+    {
+      ...useShellStore.getInitialState(),
+      ...appearanceSlice(useShellStore.setState, useShellStore.getState),
+    },
+    true,
+  );
+}
+
+/** The card requests a stand-in answers, by the channel each one leaves on (src/preload/api.ts). */
+const CARD_CHANNELS: Record<string, InvokeChannel> = {
+  act: "inf:cards:act",
+  minimize: "inf:cards:minimize",
+  close: "inf:cards:close",
+  noteDone: "inf:cards:note-done",
+  seenUpdate: "inf:cards:seen-update",
+  reply: "inf:cards:reply",
+};
+
+/**
+ * A stand-in window API whose card requests leave through the app's own change
+ * door, with this store following it as the window's does (`init`).
+ */
+export function throughDoor<T extends { cards: object }>(infinitary: T) {
+  const door = createChangeDoor();
+  const follow = (listener: Parameters<typeof door.follow>[0]) => door.follow(listener);
+  follow((event) => useShellStore.getState().followChange(event));
+  const cards = Object.fromEntries(
+    Object.entries(infinitary.cards).map(([name, answer]) => {
+      const channel = CARD_CHANNELS[name];
+      return [
+        name,
+        channel
+          ? (...args: unknown[]) => door.send(channel, args, async () => answer(...args))
+          : answer,
+      ];
+    }),
+  ) as T["cards"];
+  return { ...infinitary, cards, changes: { follow } };
 }
 
 /** Lets every answer the store waits on, and what it does with each, run through. */

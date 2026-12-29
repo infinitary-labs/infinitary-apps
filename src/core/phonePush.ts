@@ -1,5 +1,6 @@
 import { createCipheriv, randomBytes } from "node:crypto";
 import { type Card, onStage } from "@shared/cards";
+import { hereAs } from "@shared/deviceNames";
 import {
   type PhonePushCard,
   type PhonePushGlance,
@@ -11,6 +12,7 @@ import {
 } from "@shared/phonePush";
 import type { TaskBoard } from "@shared/tasks";
 import { cutText } from "@shared/textCut";
+import type { BrowserPushes } from "./browsers/browserPushes";
 import type { DevicePairing } from "./devices/pairing";
 import type { HostNotifications } from "./host";
 import {
@@ -50,10 +52,10 @@ export type PhonePushesOptions = {
    * registration, so the refused card goes once more.
    */
   refused?: (deviceId: string) => Promise<boolean>;
+  /** Whether a card still waits to be read, asked before the refused card goes once more; absent, it always goes. */
+  unread?: (cardId: string) => boolean;
   /** Where to post: Infinitary's relay, or a development run's stand-in. */
   relay: string;
-  /** The Notifications switch (Settings -> General); no withdrawal goes while it is off. */
-  switchedOn?: () => boolean;
   /**
    * What the phone's Home Screen widget shows of this computer now, read as
    * each card push and withdrawal goes and fitted into it (`fittedGlance`).
@@ -276,17 +278,18 @@ export class PhonePushes {
     if (sent && registration.withdrawals) this.pushedTo(target, card.cardId, card.push ?? "");
   }
 
-  /** The card the relay refused goes once more, to the registration a letter renewed. */
+  /** The card the relay refused goes once more, to the registration a letter renewed, unless it was read meanwhile. */
   private pushAgain(deviceId: string, card: PhonePushCard): void {
     const target = this.options.targets().find((entry) => entry.deviceId === deviceId);
     if (!target || this.now() < this.relayWaitsUntil) return;
+    if (this.options.unread?.(card.cardId) === false) return;
     this.track(this.pushCard(target, card, false));
   }
 
   /**
    * Reads one cards broadcast for withdrawals: a card pushed to a phone that
    * takes them is withdrawn once its newest version was seen, or once it
-   * left the stage (gone, ended, or waiting on its author's answer). The
+   * left the stage (gone, ended with no closing note to stand in for, or waiting on its author's answer). The
    * first withdrawal to a phone goes at once, a later one
    * `WITHDRAW_SPACING_MS` after the one before, or `FCM_WITHDRAW_SPACING_MS`
    * to an Android phone.
@@ -305,14 +308,6 @@ export class PhonePushes {
       this.renewList(phone, targets.get(deviceId));
       this.withdrawDue(deviceId, phone, byId);
     }
-  }
-
-  /**
-   * The Notifications switch turned on: a withdrawal held while it was off
-   * goes now, or once its spacing is over.
-   */
-  switched(): void {
-    for (const deviceId of this.withdrawals.keys()) this.sendWithdrawal(deviceId);
   }
 
   /** Waits for every post in flight; tests and shutdown read what was sent. */
@@ -406,14 +401,12 @@ export class PhonePushes {
 
   /**
    * Posts a phone's withdrawal now, or once its spacing and any wait the
-   * relay asked for are over. It goes only while the switch is on, to a
-   * phone that still takes withdrawals, and only when a card was withdrawn
-   * since the last one went.
+   * relay asked for are over. It goes only to a phone that still takes
+   * withdrawals, and only when a card was withdrawn since the last one went.
    */
   private sendWithdrawal(deviceId: string): void {
     const phone = this.withdrawals.get(deviceId);
     if (!phone?.fresh.size || phone.waitingToSend) return;
-    if (!(this.options.switchedOn?.() ?? true)) return;
     const now = this.now();
     const spacing =
       this.options.targets().find((entry) => entry.deviceId === deviceId)?.registration.service ===
@@ -541,8 +534,10 @@ export class PhonePushes {
  * The home's notifiers on the cards broadcast seam: the Mac's own
  * Notification Center, which needs a host that can show them and stays
  * quiet while a window of this computer is in front, and beside it the
- * phone sender, which needs only the switch and a phone that asked, so a
- * computer with no window still sends (docs/phone-push.md). The phone
+ * phone sender, which needs only a phone that asked, so a computer with no
+ * window still sends (docs/phone-push.md). The Notifications switch covers
+ * only the computer's own: a phone follows its own notification setting,
+ * which hands no registration while it is off. The phone
  * sender holds each moment while someone is at a computer that shows this
  * first mate and sends it once nobody is (`PhoneHold`).
  */
@@ -551,30 +546,46 @@ export function cardNotifiers(options: {
   notifications: HostNotifications;
   /** Whether someone is at a computer that shows this first mate, and when the last word of it ends. */
   someoneHere: Pick<SomeoneHere, "any" | "readsOwn" | "onLeft">;
-  /** The Notifications switch (Settings -> General). */
+  /** The Notifications switch (Settings -> General), which only the computer's own notifications follow. */
   switchedOn: () => boolean;
   phones: Pick<
     DevicePairing,
     "pushTargets" | "forgetPush" | "letterBoxes" | "noteLetterRead" | "takeLetter"
   >;
   relay: string;
+  /**
+   * The paired browsers (docs/browser-door.md, "Notifications"), sent the
+   * same moments as the phones, held by the same rule; absent, none.
+   */
+  browsers?: Pick<BrowserPushes, "any" | "send">;
+  /**
+   * The stack the views draw, as it stands now (`EndedCards.stack`). Whether a card still waits to be
+   * read is asked of it each time a notice goes, never of the last broadcast, which follows a read by up to 60 ms.
+   */
+  stack: () => readonly Card[];
   /** What the record knows about a card, for both notifiers' words. */
   facts?: CardNotifierOptions["facts"];
   /**
    * The task board as a phone reads it, for the widget's facts each push
-   * carries (`glanceOf`); without it a push carries none.
+   * carries (`glanceOf`); without it, or before it is built, a push carries none.
    */
-  board?: () => TaskBoard;
+  board?: () => TaskBoard | undefined;
   /** Runs `run` every `ms` until the answer is called: the pass that reads boxes due. */
   every?: (run: () => void, ms: number) => () => void;
+  /**
+   * This computer's name as its devices show it, which a push names it by
+   * where a card it wrote itself says this computer: a phone is never this
+   * computer (`namedCard`). Without it a push carries the words as written.
+   */
+  homeName?: () => string;
 }): {
   observe: (cards: Card[]) => void;
-  switched: () => void;
   /** Starts reading each phone's box: once now, then from the hourly pass. */
   start: () => void;
+  /** The first mate ends: no box is read and no card goes after it. */
   stop: () => void;
 } {
-  const { notifications, switchedOn, phones, facts } = options;
+  const { notifications, switchedOn, phones, facts, browsers } = options;
   const mac = new CardNotifier({
     enabled: () => notifications.supported() && switchedOn(),
     focused: () => notifications.focused(),
@@ -602,7 +613,8 @@ export function cardNotifiers(options: {
   const glance = board
     ? () => {
         try {
-          return glanceOf(board(), latest, Date.now());
+          const read = board();
+          return read ? glanceOf(read, latest, Date.now()) : undefined;
         } catch (error) {
           // The push still goes with its card's words; only the widget's facts stay behind.
           // i18n-exempt: a log line for whoever reads the computer's logs
@@ -611,27 +623,44 @@ export function cardNotifiers(options: {
         }
       }
     : undefined;
+  // The stack is read from the record, which closes once the first mate ends, while a later try or a
+  // window's last word can still come: it reads as empty then, so no card goes.
+  let stopped = false;
+  const stack = () => (stopped ? [] : options.stack());
+  const unread = (cardId: string) => !withdrawable(stack().find((card) => card.id === cardId));
   const pushes = new PhonePushes({
     ...relayAccess,
     targets: () => phones.pushTargets(),
     forget: (deviceId, grant) => phones.forgetPush(deviceId, grant),
     refused: (deviceId) => letters.readNow(deviceId),
+    unread,
     relay: options.relay,
-    switchedOn,
     ...(glance ? { glance } : {}),
     onProblem,
   });
   const { someoneHere } = options;
+  const { homeName } = options;
+  // The words of a card this computer wrote itself, as a phone shows them: named, as a window on another computer names them.
+  const named = (notice: CardNotice): CardNotice => {
+    const card = homeName && latest.find((one) => one.id === notice.cardId);
+    if (!homeName || !card || card.author !== "host") return notice;
+    const name = homeName();
+    return { ...notice, title: hereAs(notice.title, name), body: hereAs(notice.body, name) };
+  };
   const hold = new PhoneHold({
     someoneHere: () => someoneHere.any(),
-    send: (notice) => pushes.send(notice),
-    switchedOn,
+    send: (notice) => {
+      const said = named(notice);
+      pushes.send(said);
+      browsers?.send(said, () => unread(said.cardId));
+    },
+    stack,
     words: (card, kind) => noticeFor(card, kind, facts),
     done: withdrawable,
   });
   someoneHere.onLeft(() => hold.left());
   const phone = new CardNotifier({
-    enabled: () => switchedOn() && pushes.any(),
+    enabled: () => pushes.any() || (browsers?.any() ?? false),
     // A program with no window of its own and none in another program to
     // read it, as a core run alone, keeps the rule before presence: quiet
     // while a window of this computer has the focus.
@@ -649,10 +678,6 @@ export function cardNotifiers(options: {
       // where the captain sees the cards whose notifications the phone removes.
       pushes.observe(cards);
     },
-    switched: () => {
-      hold.switched();
-      if (switchedOn()) pushes.switched();
-    },
     // A home paused mid-move starts no pass, so nothing writes the record it hands on.
     start: () => {
       if (stopReading) return;
@@ -660,6 +685,7 @@ export function cardNotifiers(options: {
       readLetters();
     },
     stop: () => {
+      stopped = true;
       stopReading?.();
       stopReading = undefined;
     },
@@ -690,10 +716,14 @@ function seal(key: string, what: PhonePushCard | PhonePushWithdrawal): string {
 
 /**
  * Whether a card pushed to a phone is withdrawn: its newest version was
- * seen, or it is no longer on the stage.
+ * seen, or it is no longer on the stage. An ended card is done too, but one
+ * standing in for its task's closing note is the news itself until it is read
+ * or closed.
  */
 export function withdrawable(card: Card | undefined): boolean {
-  return !card || card.ended !== undefined || !onStage(card) || card.currentUpdateSeen === true;
+  if (!card) return true;
+  if (card.currentUpdateSeen === true) return true;
+  return card.ended ? card.ended.note !== true : !onStage(card);
 }
 
 /**

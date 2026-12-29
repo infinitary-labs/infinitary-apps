@@ -36,17 +36,13 @@ Ainda sem computador? Toque em Conhecer um exemplo para experimentar o app com t
 
 ## What's New
 
-- Em Ajustes → Aparência, ative “Deslizar para decidir” para responder cartões deslizando-os. Um marcador mostra a sua escolha antes de você soltar, e por 4 segundos Desfazer volta atrás em um deslize.
-- Em Ajustes → Dispositivos, ative “Tailscale neste app” para entrar na sua rede Tailscale sem o app do Tailscale, mesmo com outra VPN ativa.
-- A nova aba “Arquivos” de uma tarefa reúne cada arquivo, imagem, gravação e clipe de som dos cartões dela.
-- Um painel que mostra a você um PDF ou um vídeo agora o abre no seu iPhone e iPad.
-- Cole uma imagem copiada na caixa de mensagem, na resposta a um cartão ou na aba “Tripulante” de uma tarefa.
-- Ao focar em um projeto, a sua conversa agora também se limita a esse projeto.
-- Quando mais de 48 tripulantes estão trabalhando ao mesmo tempo, eles se reúnem em uma galáxia que gira devagar.
-- O app agora fala russo e vietnamita, e mostra as letras do vietnamita, polonês, tcheco e turco na sua própria fonte.
-- Abas “Tripulante” longas abrem na hora, e tarefas e cartões continuam rápidos em uma conexão lenta.
+- Corrigimos um travamento que podia acontecer cerca de uma vez por minuto enquanto o app estava ocioso.
+- Encontre e adicione guias de trabalho e painéis compartilhados na seção Comunidade dos Ajustes.
+- Encontre tarefas anteriores buscando palavras nas mensagens, nos cartões e nos relatórios.
+- Ao deslizar para responder a um cartão de mesclagem, sua escolha é mantida se apenas o status das verificações mudar.
+- Cancelar uma nota agora limpa a seleção de texto no cartão.
 
-Algumas dessas novidades precisam da versão mais recente do Infinitary no seu computador.
+Algumas dessas mudanças precisam da versão mais recente do Infinitary no seu computador.
 
 ## URLs
 

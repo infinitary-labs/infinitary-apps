@@ -16,6 +16,8 @@ class PhoneFrame private constructor(
     private val cards: Result<List<PhoneCard>>?,
     private val board: Result<PhoneBoard>? = null,
     private val delta: Result<PhoneBoardDelta>? = null,
+    /** A picture of a task's browser, read here so its bytes never cross the session's thread as text. */
+    val browserPicture: PhoneBrowserPicture? = null,
 ) {
     val kind: String? get() = frame["t"].text
 
@@ -28,11 +30,15 @@ class PhoneFrame private constructor(
 
     companion object {
         /** Parses `text` on a worker thread, so a long frame never stalls a swipe; `reads` maps each read the session waits for to its channel. */
-        suspend fun decode(text: String, reads: Map<Int, String>, on: CoroutineDispatcher = Dispatchers.Default, home: String? = null): PhoneFrame =
-            withContext(on) { read(text, reads, home) }
+        suspend fun decode(text: String, reads: Map<Int, String>, on: CoroutineDispatcher = Dispatchers.Default, home: String? = null, held: List<PhoneCard> = emptyList()): PhoneFrame =
+            withContext(on) { read(text, reads, home, held) }
 
-        /** `home` is the computer's name, which the board's activity lines say in the phone's words. */
-        fun read(text: String, reads: Map<Int, String>, home: String? = null): PhoneFrame {
+        /**
+         * `home` is the computer's name, which the board's activity lines and the cards it wrote itself say in the phone's words.
+         * `held` is the card list the session holds: a card the computer sent again unchanged stays the one held, with the
+         * words worked out for it, so a page drawing it has nothing to draw again.
+         */
+        fun read(text: String, reads: Map<Int, String>, home: String? = null, held: List<PhoneCard> = emptyList()): PhoneFrame {
             val parsed = try { PhoneJson.parse(text) } catch (_: Exception) { throw PhoneError.InvalidReply }
             val obj = parsed as? JsonObject ?: throw PhoneError.InvalidReply
             val channel = when (obj["t"].text) {
@@ -42,20 +48,25 @@ class PhoneFrame private constructor(
             }
             val value: JsonElement? = if (obj["t"].text == "push") obj["payload"] else obj["value"]
             val cards = if (value != null && (channel == "inf:cards" || channel == PhoneContract.cards)) {
-                runCatching { PhoneCard.list(value) }
+                runCatching {
+                    val known = held.associateBy { it.id }
+                    PhoneCard.list(value, home).map { card -> known[card.id]?.takeIf { it == card } ?: card.also { it.wordAhead() } }
+                }
             } else null
             val board = if (value != null && (channel == "inf:tasks" || channel == PhoneRequest.`board`.raw)) {
                 runCatching { PhoneBoard.read(value, home) }
             } else null
             val delta = if (value != null && channel == "inf:tasks:delta") runCatching { PhoneBoardDelta.read(value, home) } else null
-            return PhoneFrame(obj, cards, board, delta)
+            val picture = if (obj["t"].text == "live" && obj["channel"].text == PhoneContract.browserFrame) PhoneBrowserPicture.read(obj["payload"]) else null
+            return PhoneFrame(obj, cards, board, delta, picture)
         }
     }
 }
 
 /**
  * `frame-parts`: a frame longer than one piece comes as `{"t":"parts","bytes":N}`, then whole text messages that add up
- * to its N UTF-8 bytes with nothing between them. Each part is heard as it arrives, so an answer still arriving is never
+ * to its N UTF-8 bytes. Only a call's frame comes between them (`call-between-parts`): whole, and starting with a line
+ * feed, which no part does. Each part is heard as it arrives, so an answer still arriving is never
  * taken for one that is stuck.
  */
 class PhoneParts {
@@ -63,12 +74,13 @@ class PhoneParts {
     private var have = 0
     private val gathered = StringBuilder()
 
-    /** The frame `text` is or completes, or null while a frame's parts are still arriving. */
+    /** The frame `text` is or completes, a call's between another's parts included, or null while a frame's parts are still arriving. */
     fun read(text: String): String? {
         if (owed == 0) {
             owed = header(text) ?: return text
             return null
         }
+        if (isCall(text)) return text
         gathered.append(text)
         have += text.toByteArray(Charsets.UTF_8).size
         if (have < owed) return null
@@ -86,5 +98,10 @@ class PhoneParts {
         val bytes = obj["bytes"].whole
         if (bytes == null || bytes <= 0 || bytes > PhoneContract.maxFrameBytes) throw PhoneError.InvalidReply
         return bytes
+    }
+
+    companion object {
+        /** Whether `text` is a frame of a call, which the computer sends ahead of everything else it has for this phone. */
+        fun isCall(text: String): Boolean = text.startsWith('\n')
     }
 }

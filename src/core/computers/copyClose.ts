@@ -1,6 +1,6 @@
-import type { TaskRecord } from "../storage/taskRecords";
+import { said } from "@shared/i18n/said";
 import type { TaskService } from "../tasks/taskService";
-import { type KeptWork, keptWorkWords } from "../workspace/workspaceService";
+import { type KeptWork, keptWorkSaid } from "../workspace/workspaceService";
 import type { CopyRetirement } from "./copies";
 
 /** What a closed task's copy retirement keeps in step on the task record. */
@@ -9,12 +9,18 @@ export type CopyCloseRecord = Pick<TaskService, "get" | "note"> & {
 };
 
 /**
- * The record names a working copy of its task's: here by its folder, or on
- * the computer that runs it, where its folder is that computer's own.
+ * Why a closed task's working copy is still there: its work could not be
+ * saved, so nothing was deleted, or its work is saved and the copy itself
+ * could not be removed.
  */
-export function recordsCopy(record: Pick<TaskRecord, "worktreeDir" | "deviceId">): boolean {
-  return Boolean(record.worktreeDir || record.deviceId);
-}
+export type StayingCopy = {
+  why: "unsaved" | "not-removed";
+  reason: string;
+  /** The computer that runs work holding it, as Devices names it; absent for the home's own. */
+  computer?: string;
+  /** The copy's folder, on the home. */
+  folder?: string;
+};
 
 export type ClosedCopy =
   | { outcome: "removed" }
@@ -26,11 +32,11 @@ export type ClosedCopy =
 /**
  * A closed task's working copy goes by the one rule (`retireCopy`, through
  * `retire`) wherever it is, and the task record follows the same way on
- * every computer: removed, with a quiet note naming what was saved first;
- * kept, with a feed line unless `noteKept` is false. `discard`, the
- * person's own discard, removes a copy the rule kept. `there` names the
- * computer that runs work holding it, which the note names and whose
- * placement ends with its copy.
+ * every computer: removed, with a quiet note naming what was saved first, or
+ * kept, which `stays` tells (`tellCopyStays`). `discard`, the person's own
+ * discard, removes a copy the rule kept. `there` names the computer that runs
+ * work holding it, which the note names and whose placement ends with its
+ * copy.
  */
 export async function retireClosedCopy(
   tasks: CopyCloseRecord,
@@ -38,7 +44,7 @@ export async function retireClosedCopy(
   retire: () => Promise<CopyRetirement>,
   options: {
     discard?: () => Promise<void>;
-    noteKept?: boolean;
+    stays?: (copy: StayingCopy) => void;
     there?: { deviceId: string; name: string };
   } = {},
 ): Promise<ClosedCopy> {
@@ -57,16 +63,11 @@ export async function retireClosedCopy(
     }
     // Git was awaited: a concurrent close may have removed it meanwhile.
     if (tasks.get(taskId)?.workspaceState !== "present") return { outcome: "none" };
-    if (options.noteKept !== false)
-      tasks.note(
-        taskId,
-        "working copy kept - its work could not be saved first; discard to remove it",
-        {
-          news: true,
-          feed: true,
-          data: { kept: true, reason },
-        },
-      );
+    options.stays?.({
+      why: "unsaved",
+      reason,
+      ...(options.there ? { computer: options.there.name } : {}),
+    });
     return { outcome: "kept", reason };
   }
   releaseThere(tasks, taskId, options.there);
@@ -93,11 +94,12 @@ function noteSaved(
   kept: KeptWork,
   there: { deviceId: string; name: string } | undefined,
 ): void {
+  const saved = keptWorkSaid(kept);
   tasks.note(
     taskId,
     there
-      ? `working copy on ${there.name} removed - ${keptWorkWords(kept)} saved here first`
-      : `working copy removed - ${keptWorkWords(kept)} saved first`,
+      ? said("recordNoteHostCopyRemovedThere", { computer: there.name, saved })
+      : said("recordNoteHostCopyRemoved", { saved }),
     { news: false, data: { saved: kept, ...(there ? { device: there.deviceId } : {}) } },
   );
 }

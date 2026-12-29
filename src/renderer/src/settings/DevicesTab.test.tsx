@@ -1,10 +1,5 @@
-import {
-  type DeviceAddresses,
-  type DeviceView,
-  deviceJoinedLine,
-  deviceLabel,
-  deviceWords,
-} from "@shared/devices";
+import { deviceJoinedLine } from "@shared/deviceJoined";
+import { type DeviceAddresses, type DeviceView, deviceLabel, deviceWords } from "@shared/devices";
 import { feedLineFrom } from "@shared/feed";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
@@ -674,6 +669,22 @@ describe("Settings -> Devices", () => {
     const heldHtml = render({ devices: [held] });
     expect(heldHtml).toContain('data-device-held=""');
     expect(heldHtml.indexOf(">Fix it<")).toBeLessThan(heldHtml.indexOf("Add it by its address<"));
+    // Outside request #2404: a PC whose work Windows has not started.
+    const queued: DeviceView = {
+      ...imac,
+      name: "WINPC",
+      system: "windows",
+      workSetup: { state: "blocked", reason: "not-started" },
+    };
+    expect(workSetupLine(queued)).toBe(
+      "Windows on WINPC has not started its work. Press Fix it to try again, or restart WINPC and sign in there.",
+    );
+    expect(render({ devices: [queued] })).toContain(">Fix it<");
+    const slow: DeviceView = { ...queued, workSetup: { state: "blocked", reason: "not-running" } };
+    expect(workSetupLine(slow)).toBe(
+      "The work on WINPC has not started yet. Press Fix it to try again, or restart WINPC and sign in there.",
+    );
+    expect(render({ devices: [slow] })).toContain(">Fix it<");
     const starting: DeviceView = { ...imac, workSetup: { state: "starting" } };
     expect(deviceState(starting)).toEqual({ text: "setting up", tone: "idle" });
     expect(render({ devices: [starting] })).not.toContain(">Fix it<");
@@ -1351,10 +1362,10 @@ describe("Settings -> Devices", () => {
   });
 
   // INF-4260's plan, piece 10, and review INF-4743 (the captain's pick: say
-  // to install the newer Infinitary on that PC): a Windows PC updates itself
-  // only from its own Version row (INF-4258), and the home sends it no build
-  // over the connection, so its row says to install the newer Infinitary
-  // there, with no Update button.
+  // to install the newer Infinitary on that PC): a Windows PC from before
+  // `windows-work-copy` updates itself only from its own Version row
+  // (INF-4258), and the home sends it no build over the connection, so its
+  // row says to install the newer Infinitary there, with no Update button.
   it("says to install the newer Infinitary on a Windows PC on another version, with no Update", () => {
     const pc: DeviceView = {
       ...MINI,
@@ -1368,6 +1379,27 @@ describe("Settings -> Devices", () => {
     );
     expect(html).not.toContain(`>${m.settingsDevicesMatch()}<`);
     expect(acts(html)).toContain("remove");
+  });
+
+  // INF-12171's plan, part 2 ("Give the Windows work its own copy, as on a
+  // Mac"): a PC whose work keeps its own copy is updated over the connection
+  // as a Mac is, so its row offers Match rather than an install there.
+  it("offers Match for a Windows PC whose work keeps its own copy", () => {
+    const pc: DeviceView = {
+      ...MINI,
+      system: "windows",
+      inReach: true,
+      otherVersion: {
+        app: "0.1.20",
+        than: "older",
+        takesWork: false,
+        updateBy: "connection",
+        downloads: true,
+      },
+    };
+    const html = render({ devices: [pc] });
+    expect(html).toContain(`>${m.settingsDevicesMatch()}<`);
+    expect(html).not.toContain("Install the newer Infinitary on that computer.");
   });
 
   it("says a Mac added by its address runs work for another Firstmate now, and asks only to remove it here now", () => {

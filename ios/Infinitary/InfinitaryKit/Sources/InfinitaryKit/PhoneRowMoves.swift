@@ -119,7 +119,12 @@ public enum PhoneRowMoves {
         }
         if task.flags?.held == true { return .refused(PhoneMessages.phoneRowMoveHeldNoDrag()) }
         if hasParts(task) { return .refused(PhoneMessages.phoneRowMovePartsStart()) }
-        if task.startPolicy == "when-ready" { return .refused(PhoneMessages.phoneRowMoveAlreadyQueued()) }
+        if task.startPolicy == "when-ready" {
+            if let room = task.queueWait?.startNow, task.moves?["start-anyway"]?.ok == true {
+                return .ask(op: "start-anyway", sentence: PhoneRecord.startAnywayAsk(room), confirm: PhoneRowMoveWords.startNow)
+            }
+            return .refused(PhoneMessages.phoneRowMoveAlreadyQueued())
+        }
         return .ask(op: "start-task", sentence: PhoneMessages.phoneRowMoveStartAsk(key: key),
                     confirm: PhoneRowMoveWords.start)
     }
@@ -154,20 +159,25 @@ public enum PhoneRowMoves {
     }
 
     /// The record's own question for never-started work, from the effects its record lists (`dropAskOf`): the sentence,
-    /// saying its open parts stay planned, and the review the host checks again, or that the record changed.
+    /// naming the cards it takes down unanswered and saying its open parts stay planned, and the review the host checks again, or that the record changed.
     public enum DropAsk: Equatable, Sendable {
         case ask(sentence: String, review: [String: [String]])
         case refused(String)
     }
 
-    public static func dropAsk(_ key: String, effects: PhoneTask.DropEffects?) -> DropAsk {
+    public static func dropAsk(_ key: String, effects: PhoneTask.DropEffects?, questions: [PhoneTask.OpenQuestion]? = nil) -> DropAsk {
         guard let effects else { return .refused(PhoneMessages.phoneRowMoveDropChanged(key: key)) }
-        let sentence = [PhoneRecord.dropLead(key, started: false), PhoneRecord.dropParts(effects.parts),
+        let sentence = [PhoneRecord.dropLead(key, started: false), PhoneRecord.dropOpenCards(questions), PhoneRecord.dropParts(effects.parts),
                         PhoneRecord.dropWaiting(effects.waiting.map(\.key)),
                         PhoneRecord.dropUnderway(effects.underway.map(\.key))].compactMap(\.self).joined(separator: " ")
         return .ask(sentence: sentence, review: ["parts": effects.parts.map(\.key).sorted(),
                                                  "waiting": effects.waiting.map(\.key).sorted(),
                                                  "underway": effects.underway.map(\.key).sorted()])
+    }
+
+    /// The question for started work, naming the cards its stop takes down unanswered (`stopSentenceOf`).
+    public static func stopSentence(_ key: String, questions: [PhoneTask.OpenQuestion]?) -> String {
+        [PhoneRecord.dropLead(key, started: true), PhoneRecord.dropOpenCards(questions)].compactMap(\.self).joined(separator: " ")
     }
 
     /// The menu (`boardMenuOf`): Open record; Show the card while a decision waits; Continue on interrupted work not held; Queue it

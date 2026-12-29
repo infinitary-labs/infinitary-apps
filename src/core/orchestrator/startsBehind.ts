@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { capWithOverflow } from "../overflow";
 import type { CrewCore } from "./crewCore";
 import { namedModelDiffers, namedModelFor } from "./namedModel";
@@ -42,6 +43,7 @@ export class StartsBehind {
   ): Promise<void> {
     if (!this.core.options.tasks.starts.startAttemptOf(taskId))
       this.core.options.tasks.starts.beginStartAttempt(taskId);
+    const attempt = randomUUID();
     const record = this.core.options.tasks.get(taskId);
     const audience = options.requested?.by === "captain" ? "captain" : "tool";
     // A backlog task is queued while it starts, so a quit leaves it for the
@@ -76,6 +78,7 @@ export class StartsBehind {
                 kind: "asked-start-waits",
                 task: { id: record.id, title: record.title },
                 words: outcome.text,
+                attempt,
               },
             },
             "agent",
@@ -93,6 +96,11 @@ export class StartsBehind {
    */
   startingBehind(taskId: string): Promise<void> | undefined {
     return this.behind.get(taskId);
+  }
+
+  /** Starts running behind an answer now: the quit waits for them. */
+  running(): Iterable<Promise<void>> {
+    return this.behind.values();
   }
 
   private runBehind(taskId: string, start: () => Promise<void>): Promise<void> {
@@ -166,15 +174,15 @@ export class StartsBehind {
           const open = this.core.options.tasks.get(taskId)?.status === "open";
           this.core.routeCrewEvent(
             taskId,
-            {
-              facts: {
-                kind: "queued-start-failed",
+            this.settle.failedWake(
+              {
                 task: { id: taskId, title },
                 error: capWithOverflow(reason, "queue-start-failure"),
                 asked: true,
-                ...(open ? { open: true as const } : {}),
+                ...(open ? { open: true } : {}),
               },
-            },
+              caught,
+            ),
             "agent",
           );
         },

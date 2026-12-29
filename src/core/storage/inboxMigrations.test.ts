@@ -21,6 +21,7 @@ import {
   REVERSE_RUNNING_WORK,
   REVERSE_SCHEDULE_NOTES,
   REVERSE_TASK_REFERENCES,
+  REVERSE_TASK_SEARCH_INDEX,
   REVERSE_TASK_SESSIONS,
   tableNames,
   tmpUserData,
@@ -270,7 +271,7 @@ describe("migration 49 (a wake's durable once-identity, the primitives review P3
 
     const upgraded = openDatabase(dir);
     expect(appliedVersions(upgraded)).toEqual(ALL_VERSIONS);
-    expect(columnNames(upgraded, "inbox_once")).toEqual(["ref", "once_key", "at"]);
+    expect(columnNames(upgraded, "inbox_once")).toEqual(["ref", "once_key", "at", "answer"]);
     const wake = stillDownWake(
       { id: "t1", title: "Fix", key: "SCR-1" },
       { since: 5, failures: 4 },
@@ -290,7 +291,8 @@ describe("migration 49 (a wake's durable once-identity, the primitives review P3
     // is the head: undoing it comes first.
     dropViews(reopened);
     reopened.exec(
-      REVERSE_SCHEDULE_NOTES +
+      REVERSE_TASK_SEARCH_INDEX +
+        REVERSE_SCHEDULE_NOTES +
         REVERSE_CLOSE_CONTROL_RESTORE +
         REVERSE_RUNNING_WORK +
         REVERSE_TASK_REFERENCES +
@@ -332,7 +334,7 @@ describe("migration 74 (a turn a quit or crash cut)", () => {
     const inbox = new InboxStore(upgraded);
     expect(inbox.inFlight("t1")).toEqual([expect.objectContaining({ id, attempts: 1, cuts: 0 })]);
     // The boot reset of this build gives that attempt back and counts the cut.
-    expect(inbox.resetInFlight()).toBe(1);
+    expect(inbox.holds.resetInFlight()).toBe(1);
     expect(inbox.allFor("t1")).toEqual([expect.objectContaining({ id, attempts: 0, cuts: 1 })]);
 
     upgraded.exec(REVERSE_MIGRATION_74);

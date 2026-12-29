@@ -3,12 +3,13 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  statSync,
   symlinkSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { delimiter, dirname, join } from "node:path";
 import { CLAUDE_CLIENT_MISSING_TEXT, claudeClientOutdatedText } from "@shared/claudeClient";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -29,7 +30,18 @@ import {
   runClaude,
 } from "./claudeCli";
 
+// The system the locator believes it runs on: this computer's own unless a
+// case pretends to be Windows, where it looks for claude.exe.
+const on = vi.hoisted(() => ({ platform: undefined as NodeJS.Platform | undefined }));
+vi.mock("../platform", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../platform")>();
+  return { ...actual, hostPlatform: () => on.platform ?? actual.hostPlatform() };
+});
+
 beforeEach(() => resetClaudeClientCache());
+afterEach(() => {
+  on.platform = undefined;
+});
 
 function tree(): string {
   return scratchDir("infinitary-claude-cli-");
@@ -156,6 +168,77 @@ describe("resolveClaudeExecutable: the installed client (F14)", () => {
     chmodSync(join(home, "plain", "claude"), 0o644);
     const homes = [join(home, "dir"), join(home, "plain")];
     expect(resolveClaudeExecutable(hermetic(home), { homes })).toBe(undefined);
+  });
+});
+
+/**
+ * Outside issue #2133: on stable 0.8.19 for Windows, Claude Code installed
+ * after Infinitary started stayed disabled in Settings → Intelligence. Its
+ * reproduction found WinGet, one of the three ways Anthropic's setup page
+ * names for Windows, adds its folder only to the PATH of programs started
+ * later, while closing the window leaves the app running. The layout
+ * is what `winget install Anthropic.ClaudeCode` makes: a portable package
+ * whose manifest downloads claude.exe, copied into a folder named for the
+ * package and its source, with a claude.exe link to it in WinGet's Links
+ * folder, or no link where WinGet cannot make one (WinGet's portable package
+ * spec, microsoft/winget-cli #182).
+ */
+describe("resolveClaudeExecutable: Claude Code installed with WinGet while the app runs (#2133)", () => {
+  const PACKAGE = "Anthropic.ClaudeCode_Microsoft.Winget.Source_8wekyb3d8bbwe";
+
+  beforeEach(() => {
+    on.platform = "win32";
+  });
+
+  /** A Windows profile, and the app started on it before WinGet named any folder of its own. */
+  function windowsProfile() {
+    const root = tree();
+    const profile = join(root, "Users", "sam");
+    const localAppData = join(profile, "AppData", "Local");
+    const programFiles = join(root, "Program Files");
+    const env: NodeJS.ProcessEnv = {
+      // Node reads the profile from USERPROFILE on Windows and from HOME on this system.
+      HOME: profile,
+      USERPROFILE: profile,
+      APPDATA: join(profile, "AppData", "Roaming"),
+      LOCALAPPDATA: localAppData,
+      ProgramFiles: programFiles,
+      PATH: [
+        join(root, "Windows", "System32"),
+        join(root, "Windows"),
+        join(localAppData, "Microsoft", "WindowsApps"),
+      ].join(delimiter),
+    };
+    return { env, localAppData, programFiles };
+  }
+
+  it("finds the client through WinGet's link on the next read, with the PATH the app started with", () => {
+    const { env, localAppData } = windowsProfile();
+    expect(resolveClaudeExecutable(env)).toBe(undefined);
+
+    const winget = join(localAppData, "Microsoft", "WinGet");
+    const installed = client(join(winget, "Packages", PACKAGE, "claude.exe"));
+    mkdirSync(join(winget, "Links"), { recursive: true });
+    symlinkSync(installed, join(winget, "Links", "claude.exe"));
+
+    expect(resolveClaudeExecutable(env)).toBe(join(winget, "Links", "claude.exe"));
+  });
+
+  it("finds it in the package's own folder where WinGet could make no link", () => {
+    const { env, localAppData } = windowsProfile();
+    const installed = client(
+      join(localAppData, "Microsoft", "WinGet", "Packages", PACKAGE, "claude.exe"),
+    );
+    expect(resolveClaudeExecutable(env)).toBe(installed);
+  });
+
+  it("finds an install made for every account of the PC (--scope machine), under Program Files", () => {
+    const { env, programFiles } = windowsProfile();
+    const winget = join(programFiles, "WinGet");
+    const installed = client(join(winget, "Packages", PACKAGE, "claude.exe"));
+    mkdirSync(join(winget, "Links"), { recursive: true });
+    symlinkSync(installed, join(winget, "Links", "claude.exe"));
+    expect(resolveClaudeExecutable(env)).toBe(join(winget, "Links", "claude.exe"));
   });
 });
 
@@ -292,6 +375,43 @@ describe("checkClaudeClient", () => {
     // file clock can leave that file's identity unchanged (INF-482).
     unlinkSync(executable);
     symlinkSync(client(join(versions, "2.1.300"), "2.1.300"), executable);
+    await checkClaudeClient(hermetic(home), options);
+    expect(reads).toBe(2);
+  });
+
+  it("sees a client updated behind a version manager's shim whose own file does not change", async () => {
+    const home = tree();
+    // Volta's layout: a shim in `~/.volta/bin` that runs whichever client
+    // the manager points it at. Updating the client leaves the shim's own
+    // file, and so its identity, as it was.
+    const shim = client(join(home, ".volta", "bin", "claude"), "0.0.0");
+    const identity = statSync(shim);
+    let installed = "2.0.1";
+    let reads = 0;
+    const read = async () => {
+      reads += 1;
+      return installed;
+    };
+    const options = { homes: [join(home, ".volta", "bin")], floor: "2.1.234", read };
+    expect(await checkClaudeClient(hermetic(home), options)).toEqual({
+      state: "outdated",
+      executable: shim,
+      version: "2.0.1",
+      floor: "2.1.234",
+    });
+    installed = "2.1.300";
+    expect(await checkClaudeClient(hermetic(home), options)).toEqual({
+      state: "ready",
+      executable: shim,
+      version: "2.1.300",
+    });
+    const after = statSync(shim);
+    expect([after.ino, after.size, after.mtimeMs]).toEqual([
+      identity.ino,
+      identity.size,
+      identity.mtimeMs,
+    ]);
+    // A client new enough is remembered again, so a ready check stays one read.
     await checkClaudeClient(hermetic(home), options);
     expect(reads).toBe(2);
   });

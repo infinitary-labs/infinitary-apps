@@ -1,4 +1,4 @@
-import { KNOWLEDGE_ID_EXACT } from "@shared/knowledge";
+import { KNOWLEDGE_ID_EXACT } from "@shared/knowledgeReadArgs";
 import { z } from "zod";
 import { panelCardEntryId } from "../../app/stack";
 import { useShellStore } from "../../app/store";
@@ -68,6 +68,26 @@ export function openKnowledgeEntry(
     scope,
     entry: id,
     ...(revision !== undefined ? { revision } : {}),
+  });
+  if (cardId === null) return false;
+  focus(panelCardEntryId(KNOWLEDGE_PANEL, cardId));
+  return true;
+}
+
+/**
+ * Puts the Knowledge browser up on its Directions tab filtered to one
+ * project, or Everywhere, from the home screen: Settings -> Integrations'
+ * lines of directions that can let a write go (INF-8232 part 3). Answers
+ * whether the browser was there to put up.
+ */
+export function openKnowledgeDirections(scope: string, focus: (entryId: string) => void): boolean {
+  if (!knowledgeHere()) return false;
+  const shell = useShellStore.getState();
+  if (shell.view !== "home") shell.setView("home");
+  const cardId = emitNamedCard(KNOWLEDGE_PANEL, BROWSER_CARD, {
+    tab: "directions",
+    scope,
+    focus: "pane",
   });
   if (cardId === null) return false;
   focus(panelCardEntryId(KNOWLEDGE_PANEL, cardId));

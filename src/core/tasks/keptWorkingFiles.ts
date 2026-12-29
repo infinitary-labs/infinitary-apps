@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
 import { type SaidPart, said, saidLine, saidPart } from "@shared/i18n/said";
 import {
@@ -7,7 +8,10 @@ import {
   type KeptFilesView,
   keepsLonger,
 } from "@shared/keptFiles";
+import { kindAt } from "../files/noFollow";
+import type { OutsideReads } from "../integrations/outsideReads";
 import type { AppPaths } from "../paths";
+import { HANDOVER_IN_DIR_NAME } from "./handoverFiles";
 import { KeptFilesStore, keptFilesRequest, keptGoes, noteKeptRemoved } from "./keptFilesStore";
 import type { TaskService } from "./taskService";
 import { TEMP_DIR_NAME } from "./taskTemp";
@@ -26,12 +30,15 @@ import { TEMP_DIR_NAME } from "./taskTemp";
  * hand them over), what the app derives (`NEVER_KEPT_PARTS`), and anything
  * Google's clock owns - the hand-over files the outside-data ledger names
  * and the long tool answers in `temp/answers/` - which go at the moment the
- * files would have gone today, so no pass has to reach this folder.
+ * files would have gone today. The Claude client's background command output
+ * moves here, and the outside-data pass replaces the words due in it
+ * (`keptOutputs`).
  *
  * This class decides when and what is kept on the first mate's computer;
- * the folder itself has one owner on every computer, `KeptFilesStore`, and
- * the pass that ends kept files here is the same order the home sends the
- * computers that run work, on the same clock.
+ * `KeptFilesStore` keeps the folder itself on every computer, a hand-over
+ * brings another computer's into it (`bringKeptFiles`), and the pass that
+ * ends kept files here is the same order the home sends the computers that
+ * run work, on the same clock.
  */
 
 type TasksReader = Pick<TaskService, "get" | "note">;
@@ -42,17 +49,21 @@ export type KeptWorkingFilesOptions = {
   /** The person's chosen length, read at each decision so a change applies at once. */
   length: () => KeptFilesLength;
   /** The files from outside the ledger names in a task's hand-over folder, and their removal from it. */
-  outside: {
-    filesOf: (taskId: string) => readonly { file: string }[];
-    removed: (taskId: string, files: readonly string[]) => void;
-  };
+  outside: Pick<
+    OutsideReads,
+    | "filesOf"
+    | "removed"
+    | "filesDueOnReturn"
+    | "rememberFilesDueOnReturn"
+    | "clearFilesDueOnReturn"
+  >;
   /**
    * When the person last pressed Remove or purged, on the home's clock, so
    * a computer that runs work deletes what it kept before (`keptBy`);
    * absent before the first.
    */
   removals?: { last: () => number | undefined; record: (at: number) => void };
-  deleteInBackground: (dir: string) => void;
+  deleteInBackground: (dir: string) => Promise<unknown[]>;
   now: () => number;
 };
 
@@ -96,7 +107,7 @@ export function keptTempNote(until: number, bytes: number) {
 
 export class KeptWorkingFiles {
   private readonly store: KeptFilesStore;
-  private running: Promise<void> | undefined;
+  private running: Promise<unknown[]> | undefined;
   private again = false;
 
   constructor(private readonly options: KeptWorkingFilesOptions) {
@@ -138,17 +149,32 @@ export class KeptWorkingFiles {
    */
   keepThere(taskId: string, closedAt: number): KeptFilesKeep | null {
     if (this.keptUntil(closedAt) === null) return null;
-    return this.keepOf(taskId, closedAt, this.outsideOf(taskId));
+    return this.keepOf(
+      taskId,
+      closedAt,
+      this.options.outside.filesOf(taskId).map(({ file }) => file),
+    );
   }
 
   /**
    * A computer that runs work answered that it kept these parts of a task's
    * folder under `keep`: when the temporary folder is among them, the files
-   * from outside it named went first, so the ledger forgets them.
+   * from outside it named went first. Their counterparts here still need to go before the home folder is kept.
    */
-  keptThere(taskId: string, keep: KeptFilesKeep, kept: readonly string[]): void {
-    if (keep.outside && keep.outside.length > 0 && kept.includes(TEMP_DIR_NAME))
-      this.options.outside.removed(taskId, keep.outside);
+  async keptThere(taskId: string, keep: KeptFilesKeep, kept: readonly string[]): Promise<void> {
+    if (!keep.outside?.length || !kept.includes(TEMP_DIR_NAME)) return;
+    const { outside } = this.options;
+    await outside.rememberFilesDueOnReturn(taskId, this.handoverHere(taskId), keep.outside);
+    outside.removed(taskId, keep.outside);
+  }
+
+  async homeTempWent(taskId: string): Promise<void> {
+    if ((await kindAt(this.handoverHere(taskId))) === undefined)
+      this.options.outside.clearFilesDueOnReturn(taskId);
+  }
+
+  private handoverHere(taskId: string): string {
+    return join(this.options.paths.crewmatesDir, taskId, TEMP_DIR_NAME, HANDOVER_IN_DIR_NAME);
   }
 
   /**
@@ -184,28 +210,33 @@ export class KeptWorkingFiles {
     const moved = await this.store.keepTemp(taskId, temp, this.keepOf(taskId, closedAt, outside));
     // Gone from the hand-over folder whether or not the rest moved.
     if (outside.length > 0) this.options.outside.removed(taskId, outside);
+    if (moved) await this.homeTempWent(taskId);
     return moved;
   }
 
   /**
    * One pass: the kept-files order the home sends every computer that runs
    * work, run on this one's folder, with a quiet note on each task whose
-   * files went. Never throws; a folder that cannot move is tried again.
+   * files went. Never throws; a folder that cannot move is tried again, and
+   * the answer is what refused, for a shorter time the person chose.
    */
-  sweep(): Promise<void> {
+  sweep(): Promise<unknown[]> {
     if (this.running) {
       this.again = true;
       return this.running;
     }
     this.running = (async () => {
+      const refusals: unknown[] = [];
       try {
         do {
           await Promise.resolve();
           this.again = false;
           await this.expire(this.options.removals?.last()).catch((caught) => {
             console.warn("[tasks] the pass over kept working files failed:", caught);
+            refusals.push(caught);
           });
         } while (this.again);
+        return refusals;
       } finally {
         this.running = undefined;
       }
@@ -235,7 +266,8 @@ export class KeptWorkingFiles {
   /**
    * Deletes every kept file for good, on the person's Remove or a purge: the
    * same pass with the Remove's time, which every computer that runs work
-   * also hears at its next pass.
+   * also hears at its next pass. Throws the first refusal once everything
+   * else is gone, from the trash included.
    */
   async removeAll(): Promise<void> {
     await this.running;
@@ -245,10 +277,13 @@ export class KeptWorkingFiles {
   }
 
   private async expire(keptBy: number | undefined): Promise<void> {
-    const { removed } = await this.store.pass([
-      keptFilesRequest(this.options.length(), this.options.now(), keptBy),
-    ]);
+    const refusals: unknown[] = [];
+    const { removed } = await this.store.pass(
+      [keptFilesRequest(this.options.length(), this.options.now(), keptBy)],
+      (caught) => refusals.push(caught),
+    );
     noteKeptRemoved(this.options.tasks, removed);
+    if (refusals.length > 0) throw refusals[0];
   }
 
   /** The `keep` for a task closed at `closedAt`, as a computer that runs work is sent it. */
@@ -268,6 +303,12 @@ export class KeptWorkingFiles {
   }
 
   private outsideOf(taskId: string): string[] {
-    return this.options.outside.filesOf(taskId).map((entry) => entry.file);
+    const { outside } = this.options;
+    return [
+      ...new Set([
+        ...outside.filesOf(taskId).map(({ file }) => file),
+        ...outside.filesDueOnReturn(taskId),
+      ]),
+    ];
   }
 }

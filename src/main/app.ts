@@ -16,13 +16,16 @@ import {
   startInBackground,
 } from "@core/helper/background";
 import { grantFollowed } from "@core/helper/fromWindow";
-import { JoinHeldError } from "@core/homeMove/joinHere";
+import { workForUpdate } from "@core/helper/workForUpdate";
+import { JoinHeldError } from "@core/homeMove/joinHeld";
 import { hostEnv, hostPath } from "@core/hostEnv";
-import { type Core, startCore } from "@core/index";
+import type { Core } from "@core/index";
 import { isAllowedOpenExternalUrl } from "@core/openExternal";
+import { PanelLog } from "@core/panels/panelLog";
 import { appPathsFor } from "@core/paths";
 import { createManagedPolicy } from "@core/policy/managedPolicy";
 import { POLICY_ADDRESS_FOLDER, policyUserAgent } from "@core/policy/policyAddress";
+import { policyChangeRecordPath } from "@core/policy/policyChangeRecord";
 import { readStandIns } from "@core/standIns";
 import { dataFolderRefusal } from "@core/storage/dataFolderRefusal";
 import { clearPrivateTemp, keepDataFolderPrivate } from "@core/storage/ownerOnly";
@@ -30,7 +33,6 @@ import {
   SAVED_DATA_REFUSAL_TITLE,
   UnsupportedSavedDataError,
 } from "@core/storage/savedDataCompatibility";
-import { keepRecordBeforeSourceRun } from "@core/storage/sourceRunCopy";
 import { viewTailscale } from "@core/tailscale/privateNetwork";
 import { computerTrustSettled, trustComputerRootsInBackground } from "@core/trustedRoots";
 import { channelPolicyOf } from "@core/update/channelLock";
@@ -56,12 +58,12 @@ import {
   languageOverride,
   startLanguage,
 } from "@shared/i18n/start";
-import { platformArgument } from "@shared/platform";
+import { macVersionArgument, majorVersion, platformArgument } from "@shared/platform";
 import { FRAME_FOCUS_BLINK_FEATURE } from "@shared/plugins/containment";
 import type { ReleaseNotesView } from "@shared/releaseTracking";
 import { remoteAllowed } from "@shared/remoteAccess";
 import { app, BrowserWindow, dialog, Menu, nativeTheme, powerMonitor, session } from "electron";
-import { hostDesktop, hostPlatform } from "../core/platform";
+import { hostDesktop, hostPlatform, hostSystemVersion } from "../core/platform";
 import { relaunchInstalledCopy } from "./appImageRestart";
 import { nameAppMenu } from "./appMenu";
 import {
@@ -72,17 +74,26 @@ import {
   START_HERE_ARG,
   startedHere,
 } from "./besideRun";
+import { startCallChip } from "./callChipWindow";
+import { callsHere } from "./callsHere";
+import { callShare } from "./callsShared";
+import { captures, followLock } from "./capture";
 import { type CardOverlayHost, cardOverlayAbsence, startCardOverlay } from "./cardOverlayWindow";
 import { disableChromiumFeatures } from "./chromiumFeatures";
+import { chooseChromiumPasswordStore } from "./chromiumPasswordStore";
 import { commandStarter, letViewAgentGo, moveLoginToCommand } from "./commandStarter";
+import { keepCrashFile } from "./crashFile";
+import { watchThroughShippedProgram } from "./folderWatchProgram";
+import { BrowserFrames } from "./frames/browserFrames";
+import { readCardLibrary } from "./frames/cardLibraries";
 import { windowFileViews } from "./frames/fileViews";
 import { frameFontFiles } from "./frames/fontFiles";
 import { frameLibPins } from "./frames/frameLibFiles";
 import { FrameMountRegistry } from "./frames/frameMounts";
-import { handleFrameProtocol } from "./frames/frameProtocol";
+import { type FrameHosts, handleFrameProtocol } from "./frames/frameProtocol";
+import { armFreezeRecorder } from "./freezeArming";
 import { handOverProfileDir, runHandOver } from "./handOver";
 import { handOverNames, handOverReach } from "./handOverReach";
-import { openHomeConnection } from "./homeConnection";
 import {
   createElectronHost,
   type ElectronHostOptions,
@@ -92,12 +103,16 @@ import {
 import { createElectronKeychainFile } from "./host/electronKeychain";
 import {
   approverCustodyForMoves,
+  type NativeApprover,
   nativeApproverForView,
   nativeSecrets,
   nativeStandbyLock,
 } from "./host/nativeSecrets";
 import { openWindowStandIn } from "./host/openWindowStandIn";
+import { followWindowHiding } from "./host/outsideWords";
+import { chooseSecretRecoveryPaths } from "./host/secretRecoveryDialogs";
 import { sessionScreen } from "./host/sessionScreen";
+import { followInstall, startInstalledCopy } from "./installedCopy";
 import { broadcast, registerIpc } from "./ipc";
 import { KeyReminderStore } from "./keyReminders";
 import { launchMarks } from "./launchMarks";
@@ -105,6 +120,7 @@ import { deferCoreDisposal } from "./lifecycle";
 import { answerStartupAsks, STARTUP_ASK_BUTTONS, startupAsks } from "./linuxStartup";
 import { WorkLocalYes } from "./localYesWork";
 import { openMainWindow } from "./mainWindow";
+import { removeOldCompileCache } from "./oldCompileCache";
 import { startOwnDisplay, xvfbFailedWords } from "./ownDisplay";
 import { choosePresenceReading, presenceWatch } from "./presence";
 import { followSecondLaunches, watchRefusedLaunch } from "./refusedLaunch";
@@ -115,6 +131,7 @@ import {
   commandPipe,
   holdCommandPipe,
   keepsStarterBesideGrant,
+  lastUnaskedStop,
   lockHolder,
   ownedRunOf,
   processAlive,
@@ -136,20 +153,34 @@ import { configurePermissions } from "./security/permissions";
 import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
+import { keepThroughShippedProgram } from "./taskKeeper";
 import { showTrayIcon } from "./trayIcon";
 import {
   chooseUserDataDir,
   folderSpellingFor,
   packagedFlavor,
   readPackageJsonAt,
+  windowStaysHidden,
 } from "./userDataDir";
-import { createVoiceHelper, speechPlace } from "./voice/voiceHelper";
+import { otherCardEnv } from "./voice/graphicsCard";
+import {
+  createVoiceHelper,
+  endsOnDictationOff,
+  speechPlace,
+  withFailuresLogged,
+} from "./voice/voiceHelper";
 import { VoiceModelService } from "./voice/voiceModelService";
 import { handleVoiceModelProtocol } from "./voice/voiceProtocol";
-import { appWindows, confirmationWindow, mainWindowOpen, startWindowsOver } from "./windows";
+import {
+  appWindows,
+  confirmationWindow,
+  lentConfirmationWindow,
+  mainWindowOpen,
+  startWindowsOver,
+} from "./windows";
 import { ensureWindowsGit, GIT_SETUP_WORDS, windowsGitDeps } from "./windowsGitSetup";
 import { windowsAppUserModelId } from "./windowsStartup";
-import { workContext } from "./workContext";
+import { workContext, workEntryStart, workKeepsOwnCopy } from "./workContext";
 
 /**
  * The Electron host (daemon study D1): the window, the security lockdown,
@@ -220,14 +251,18 @@ let computerLanguages: readonly string[] = [];
 /** The key reminder's switch and the keys pressed, made once userData is decided (./keyReminders.ts). */
 let keyReminders: KeyReminderStore | null = null;
 
+/** The Mac's macOS major version, read once; null on another desktop or when Electron reads none. */
+const macVersion = hostPlatform() === "darwin" ? majorVersion(hostSystemVersion()) : null;
+
 /**
  * What every app page learns from its preload's argv before its first paint:
- * its desktop (src/shared/platform.ts), its language (docs/i18n.md) and the
- * computer's languages (docs/fonts.md).
+ * its desktop and a Mac's macOS version (src/shared/platform.ts), its
+ * language (docs/i18n.md) and the computer's languages (docs/fonts.md).
  */
 function pageArguments(): string[] {
   return [
     platformArgument(hostPlatform()),
+    ...(macVersion !== null ? [macVersionArgument(macVersion)] : []),
     languageArgument(defaultLanguage(systemLanguage)),
     ...(computerLocale ? [localeArgument(computerLocale)] : []),
     computerLanguagesArgument(computerLanguages),
@@ -252,7 +287,10 @@ const RUN_START_STOPPED = "stop asked before start";
 export async function startApp(
   mainDir: string,
   run: RunStart | null = null,
-  capabilities: Pick<ElectronHostOptions, "secrets"> & { started?: (core: Core) => void } = {},
+  capabilities: Pick<ElectronHostOptions, "secrets"> & {
+    started?: (core: Core) => void;
+    viewApprover?: NativeApprover;
+  } = {},
 ): Promise<void> {
   const windowless = run !== null;
   const options = run ? runOptions(run.args) : {};
@@ -290,6 +328,11 @@ export async function startApp(
   // Chromium features the app never uses, off before Chromium reads its
   // feature list, so a quit never waits on one of them (./chromiumFeatures.ts).
   disableChromiumFeatures(app.commandLine);
+
+  // On Linux, a locked keyring's prompt can hold the task browser's kept
+  // profile forever; Chromium reads the store it uses before it is ready
+  // (./chromiumPasswordStore.ts).
+  chooseChromiumPasswordStore(app.commandLine);
 
   // userData is decided before anything reads it - above all before the
   // single-instance lock, which lives inside it (./userDataDir.ts). The
@@ -377,10 +420,11 @@ export async function startApp(
       },
     });
   };
-  // The e2e that launches from source without an isolated dir still keeps
-  // its window hidden (captain directive: e2e runs are windowless).
-  const hideWindow =
-    Boolean(isolatedUserDataDir) || (isDev && settingFrom(process.env, "HIDE_WINDOW") === "1");
+  const hideWindow = windowStaysHidden({
+    packaged: app.isPackaged,
+    env: process.env,
+    choice: userDataChoice,
+  });
 
   const desktopScreen = sessionScreen(process.env); // Before a run's own display, which no one sees.
   let ownDisplay = false;
@@ -608,6 +652,10 @@ export async function startApp(
       app.quit();
     }
   } else {
+    watchThroughShippedProgram();
+    keepThroughShippedProgram();
+    // A folder move's profile is thrown away, its crash files with it.
+    if (!move) keepCrashFile();
     // On a Windows PC, whose lock names no holder, a command holds a pipe of its own from once it
     // holds the lock until it ends, so a window launch refused the lock tells it from a window
     // (`commandPipe`); a command refused the lock holds none, so it is never taken for the holder.
@@ -634,17 +682,22 @@ export async function startApp(
     // the same reason a quit from here on waits for the read to settle.
     void trustComputerRootsInBackground();
     deferCoreDisposal(app, () => computerTrustSettled().then(() => {}));
+    // The folder's own start, never a window beside a run, which holds it, or a folder move's
+    // throwaway profile.
+    if (!besideRun && !move) void removeOldCompileCache(dataDir);
     // What a launch on an accepted folder recovers once it is known to open its own first mate there
     // (`recover`, below).
     const recoveries: (() => void)[] = [];
     // The stop and force stop a run reads once its folder and saved data are accepted, before its
     // first mate finishes starting (`read`, below).
     const readers: (() => void)[] = [];
-    // Start it here over a run that did not answer ended that run alone and asked its service
-    // manager nothing, so its job may start the run again (`stopRunAgent`'s force). Now that this
+    // Start it here over a run that did not answer ended that run by force (`stopRunAgent`'s
+    // force), and asked its service manager nothing unless that run was stuck on a startup step,
+    // and over a background start that did not last its service manager may have refused to let
+    // the job go: either job may start a run again. Now that this
     // window holds the folder, whatever that job runs is a start the folder refuses, so the job is
     // let go and stops starting one; the agent stays in place for the next login.
-    // Only after a force stop of the agent's own run, and only on the folder's own lock: never during
+    // Only after that force stop or that refusal, and only on the folder's own lock: never during
     // a folder move, whose lock is a throwaway profile's. A job that refuses to let go is reported;
     // the window goes on as this computer's first mate either way.
     // Only once the folder was accepted, saved data included, which a refused launch opens nothing
@@ -684,6 +737,9 @@ export async function startApp(
       }))
     )
       return;
+    // On Linux, a run its own unit started brings that unit up to this version, so a setting a
+    // newer version adds reaches the running service without a restart (`refreshRunAgentUnit`).
+    if (windowless && life.startedByAgent) void commandStarter(starterOptions)?.refresh?.();
     // A Start it here launch refused the lock asks whether a window holds it (`lockHolderKind`).
     const asked = new Set<string>();
     // The answers this window wrote, with the launch that asked: as it quits, it takes away those
@@ -706,6 +762,11 @@ export async function startApp(
     app.on("web-contents-created", (_event, contents) => {
       contents.on("will-attach-webview", (event) => event.preventDefault());
       contents.setWindowOpenHandler(() => ({ action: "deny" }));
+      // No frame policy covers WebRTC, so a card's or panel's script could
+      // send UDP to a STUN or TURN server it names. This stops WebRTC's UDP in
+      // every frame of every window; a call never uses WebRTC, and TURN over
+      // TCP still connects (docs/live-prototype-security.md, "WebRTC").
+      contents.setWebRTCIPHandlingPolicy("disable_non_proxied_udp");
     });
 
     const starting = app.whenReady().then(async () => {
@@ -807,6 +868,7 @@ export async function startApp(
       await computerTrustSettled();
       const policy = await createManagedPolicy({
         standIns: readStandIns(app.isPackaged, process.env),
+        changes: policyChangeRecordPath(dataDir),
         address: {
           folder: join(dataDir, POLICY_ADDRESS_FOLDER),
           userAgent: policyUserAgent(app.getVersion()),
@@ -863,6 +925,7 @@ export async function startApp(
           platform: hostPlatform(),
           flavor: userDataChoice.kind === "flavor" ? userDataChoice.flavor : undefined,
           window: confirmationWindow,
+          screen: desktopScreen,
         });
       // This Mac's own approval key, which a move carries to the new home
       // so this computer approves there once it is its window
@@ -879,11 +942,11 @@ export async function startApp(
         });
       const host = createElectronHost({
         resetForController: resets.forController,
-        // Beside a command's first mate, that first mate ends first, with its
-        // crew's work saved, before this window's update replaces the copy.
-        prepareUpdateRestart: async () => {
-          await shell.updateReplacing();
-          await shell.dispose();
+        // What else runs from this copy ends first, with its work saved,
+        // before this window's update replaces it.
+        updateRestart: {
+          prepare: (stillWanted) => shell.quitForUpdate(stillWanted),
+          notReplaced: () => shell.updateNotReplaced(),
         },
         // A run has no window to reopen: it ends for its starter to start the new copy.
         ...(windowless ? { relaunch: life.endUpdated } : {}),
@@ -922,11 +985,13 @@ export async function startApp(
         keychainProcessPath: join(mainDir, "keychainProcessMain.js"),
         sqlProcessPath: join(mainDir, "sqlProcess.js"),
         diskVolumeProcessPath: join(mainDir, "diskVolumeProcess.js"),
+        graphicsProcessPath: join(mainDir, "graphicsProcess.js"),
         recordProcessPath: join(mainDir, "recordProcess.js"),
         axiProcessPath: join(mainDir, "axiProcess.js"),
         programProcessPath: join(mainDir, "programProcess.js"),
         panelProcessPath: join(mainDir, "panelProcess.js"),
         setAsideProcessPath: join(mainDir, "setAsideProcess.js"),
+        localDialProcessPath: join(mainDir, "localDialProcess.js"),
         ...(desktop.closeToIcon ? { openWindow: () => reopen() } : {}),
       });
       // Voice models live in the data folder, which the window beside a run reads too.
@@ -935,18 +1000,22 @@ export async function startApp(
       // process of its own, started on the first recording. A development
       // run may name another entry that speaks its messages, as the
       // end-to-end suite does in place of the 1.6 GB model.
+      const voiceLog = new PanelLog(appPathsFor(dataDir).voiceLogPath);
       const voiceHelperOptions = {
         entryPath:
           (isDev && settingFrom(process.env, "VOICE_HELPER_ENTRY")) ||
           join(mainDir, "voiceHelper.js"),
         modelsDir: join(dataDir, "models"),
+        otherCard: () => otherCardEnv(),
+        log: (line: string) => voiceLog.write(line),
       };
       const voiceHelper = createVoiceHelper(voiceHelperOptions);
       app.once("will-quit", () => voiceHelper.release());
+      const voiceOnDictation = endsOnDictationOff(voiceHelper);
       // Where this computer transcribes, asked now so the answer is ready
       // when the window first asks (docs/architecture.md section 8, "Where
       // speech runs").
-      const voicePlace = speechPlace(voiceHelperOptions);
+      const voicePlace = speechPlace(voiceHelperOptions, (cardEnv) => voiceHelper.startOn(cardEnv));
       // A run has nobody to speak to it.
       if (!windowless) void voicePlace();
       const voiceHost = {
@@ -1005,21 +1074,24 @@ export async function startApp(
         isDev ? settingFrom(process.env, "DNS_SD")?.trim() || undefined : undefined,
       );
       const { serviceManager } = work;
+      const workBackground = serviceManager
+        ? {
+            flavor: work.place.flavor,
+            dataDir: work.place.dataDir,
+            spelling: work.place.folderSpelling,
+            homeDir: homedir(),
+            uid: process.getuid?.() ?? userInfo().uid,
+            ...serviceManager,
+          }
+        : null;
       // This user's own work service, as an update pauses and resumes it
       // (`pauseInBackground`), for a first mate that joins its work at its
       // start (docs/devices.md, "Work a move left beside the first mate"). None
       // where its folder is not the first mate's own `work` folder, which is
       // where a move put it beside the first mate.
       const ownWorkService = () => {
-        if (!serviceManager || work.place.dataDir !== join(dataDir, "work")) return null;
-        const background = {
-          flavor: work.place.flavor,
-          dataDir: work.place.dataDir,
-          spelling: work.place.folderSpelling,
-          homeDir: homedir(),
-          uid: process.getuid?.() ?? userInfo().uid,
-          ...serviceManager,
-        };
+        const background = workBackground;
+        if (!background || work.place.dataDir !== join(dataDir, "work")) return null;
         return {
           pause: async () => {
             const { service } = readInstalled(background.dataDir);
@@ -1042,9 +1114,22 @@ export async function startApp(
         const now = programIdentity(programPath);
         return programAtStart !== null && now !== null && now !== programAtStart;
       };
+      // Loaded by the core's start alone, so a window that starts no core never evaluates it.
+      let coreCode: typeof import("./coreCode") | undefined;
+      // The frame hosts the window draws with, which the browser door also serves its paired
+      // browsers (docs/browser-door.md, "Frames"); made below, after the connection starts.
+      let frameHosts: FrameHosts | null = null;
+      const browserFrames = new BrowserFrames(() => frameHosts);
       const shell: Shell = new Shell({
         keyReminders: () => keyReminders,
+        chooseBrowserFiles: host.browser?.chooseFiles,
         keySystem: desktop.keys,
+        speech: {
+          userData: dataDir,
+          key: desktop.dictationKey,
+          packaged: app.isPackaged,
+          voice: voiceModel,
+        },
         policy,
         ...viewTailscale(dataDir, app.isPackaged, process.resourcesPath, remoteAccessDisabled),
         joined: new JoinedHome(join(dataDir, "joined")),
@@ -1074,7 +1159,12 @@ export async function startApp(
                 ...(answerWaitMs === undefined ? {} : { answerWaitMs }),
                 presence: host.presence,
                 chooseFiles: async (choice) => (await host.browser?.chooseFiles?.(choice)) ?? [],
+                chooseRecoveryPaths: chooseSecretRecoveryPaths,
+                ...(hostPlatform() === "win32"
+                  ? { confirmationWindow: lentConfirmationWindow }
+                  : {}),
                 ...(host.capture ? { capturePanel: host.capture.capturePanel } : {}),
+                ...(host.secrets?.clipboard ? { secretClipboard: host.secrets.clipboard } : {}),
                 // Only a window installs an update on a Mac that updates itself.
                 installsUpdates: Boolean(host.macUpdates),
                 programReplaced,
@@ -1090,20 +1180,18 @@ export async function startApp(
           dataDir: work.place.dataDir,
           // A disk image or a copy macOS moved aside cannot be started later (`placeDoesNotLast`).
           appPath: process.execPath,
-          ...(serviceManager
+          ...(workBackground
             ? {
                 background: ({ launcher, app: kept }) =>
-                  startInBackground(
-                    {
-                      flavor: work.place.flavor,
-                      dataDir: work.place.dataDir,
-                      spelling: work.place.folderSpelling,
-                      homeDir: homedir(),
-                      uid: process.getuid?.() ?? userInfo().uid,
-                      ...serviceManager,
-                    },
-                    { launcher: launcher ?? work.launcher, env: work.backgroundEnv, app: kept },
-                  ),
+                  startInBackground(workBackground, {
+                    launcher: launcher ?? work.launcher,
+                    env: work.backgroundEnv,
+                    app: kept,
+                  }),
+                // Only a Mac's installer refuses an app that still runs.
+                ...("launchctl" in workBackground
+                  ? { forUpdate: workForUpdate(workBackground) }
+                  : {}),
               }
             : {}),
         },
@@ -1148,13 +1236,24 @@ export async function startApp(
           await devHold("RUN_START_HOLD");
           // The core's first request trusts this computer's certificates (above).
           await computerTrustSettled();
-          const core = await startCore(voiceHost, {
+          // A run armed its watchdog at its entry (./index.ts); a window arms one only here, as it
+          // starts its own core.
+          if (!windowless) armFreezeRecorder();
+          coreCode = await import("./coreCode");
+          const commandLogin = windowless ? commandStarter(starterOptions)?.atLogin : undefined;
+          const coreHost = commandLogin
+            ? { ...voiceHost, presence: { ...voiceHost.presence, commandLogin } }
+            : voiceHost;
+          // Read before this run's own end replaces that record.
+          const unaskedStop = lastUnaskedStop(dataDir);
+          const core = await coreCode.startCore(coreHost, {
             policy,
             startedByCommand: windowless,
             // A run reads the stops asked of it once its saved data is accepted, before its first
             // mate starts; one a stop already reached starts nothing.
             ...(windowless
               ? {
+                  ...(life.progress ? { progress: life.progress } : {}),
                   accepted: () => {
                     // A stop the first reader found sets nothing more up, a force watch included.
                     for (const read of readers.splice(0)) {
@@ -1166,6 +1265,7 @@ export async function startApp(
                 }
               : {}),
             computerLanguage: systemLanguage,
+            ...(unaskedStop ? { unaskedStop } : {}),
             ...(hooks?.onHomeMoved ? { onHomeMoved: hooks.onHomeMoved } : {}),
             joinWork: {
               version: app.getVersion(),
@@ -1179,6 +1279,7 @@ export async function startApp(
           // accepted (tests/e2e/run-command.spec.ts), marked reached as the start's hold is.
           await devHold("RUN_STARTED_HOLD");
           capabilities.started?.(core);
+          life.guardTells(core.services.broadcastEvent);
           // A window that runs its own first mate is connected to it once its core started.
           if (!windowless) launchMarks.mark("firstMateConnected");
           return core;
@@ -1187,21 +1288,30 @@ export async function startApp(
         // for them only while a device is paired or a link to pair one is
         // open (docs/devices.md), and on its local door for as long as it
         // runs, windowed or started by a command.
-        startConnection: (core) =>
-          openHomeConnection(core, () => nameNow, {
-            ...(life.ownRun ? { localDoorRun: life.ownRun } : {}),
+        startConnection: (core) => {
+          // The shell opens the connection only on a core startCore returned, so the code is loaded.
+          if (!coreCode) throw new Error("The connection opened before its core started.");
+          core.services.pairedBrowsers.attachFrames(browserFrames);
+          return coreCode.openHomeConnection(core, () => nameNow, {
+            ...(life.ownRun
+              ? { localDoorRun: life.ownRun, localDoorOpened: () => life.progress?.("connected") }
+              : {}),
             ...(standInContract ? { protocolVersion: standInContract } : {}),
             ...(Number.isInteger(standInViewFloor) ? { viewFloor: standInViewFloor } : {}),
             ...(changes ? { changes } : {}),
             ...(standInSpelling ? { speaks: standInSpelling } : {}),
             appVersion: app.getVersion(),
-          }),
+            browserFiles: { renderer: join(mainDir, "../renderer"), web: join(mainDir, "../web") },
+            browserFrames: (path, origin, details) => browserFrames.answer(path, origin, details),
+          });
+        },
         // The window here reaches its first mate through that door, as a
         // view of it (docs/view.md); a command's run has no window to.
         ...(windowless ? {} : { localDoor: (core: Core) => core.paths.localDoorDir }),
         broadcast: (channel, payload) => {
           broadcast(channel, payload as never);
           if (channel === "inf:release-notes") followReleaseNotes(payload as ReleaseNotesView);
+          voiceOnDictation(channel, payload);
         },
         notifications: host.notifications,
         // Whether someone is at this computer, which the phone sender follows.
@@ -1231,15 +1341,17 @@ export async function startApp(
           if (isAllowedOpenExternalUrl(url)) await host.openExternal(url);
         },
         ...(standInReturnHost ? { returnHost: standInReturnHost } : {}),
-        approver: () => nativeApproverForView(capabilities.secrets, userDataChoice),
+        approver: () =>
+          capabilities.viewApprover ?? nativeApproverForView(capabilities.secrets, userDataChoice),
         ...(host.secrets?.clipboard ? { secretClipboard: host.secrets.clipboard } : {}),
+        ...(host.secrets?.recovery ? { secretRecovery: host.secrets.recovery } : {}),
         // This computer's own system confirmation, as its Secrets confirm a use:
-        // it confirms setting up an approver on a home that cannot confirm the
-        // person, and on a Windows PC also Take over (docs/devices.md, "Taking over").
+        // it confirms the first approving device, and on a Windows PC also Take over (docs/devices.md, "Taking over").
         ownAuthentication: () => secrets?.authentication,
-        ...(findHome
-          ? { findHome: () => findHome(policy.remoteAccessSignal(["computer-windows"])) }
-          : {}),
+        // The view's dial hands the look its own signal, which ends with the
+        // policy's remote access and with the view's connection, so a look
+        // never outlives the window that started it.
+        ...(findHome ? { findHome } : {}),
         // A view runs no core, and still tells this Mac when its own app has an update.
         // Its update channel is kept in the data folder, beside a run too.
         updates: createInstalledUpdateChecker({
@@ -1247,6 +1359,19 @@ export async function startApp(
           ...(host.macUpdates ? { macDriver: host.macUpdates } : {}),
           openExternal: (url) => host.openExternal(url),
           ...(host.relaunch ? { relaunch: host.relaunch } : {}),
+          // A Windows window follows its home's version by its installer once
+          // the work here keeps its own copy, which the installer never ends
+          // (docs/view.md, "Following the home's version").
+          ...(hostPlatform() === "win32" && host.endForInstaller
+            ? {
+                followWindows: {
+                  end: host.endForInstaller,
+                  keepsOwnCopy: () => workKeepsOwnCopy(work),
+                  workDataDir: work.place.dataDir,
+                  startWork: () => workEntryStart(work),
+                },
+              }
+            : {}),
           // Beside a command's first mate, an update this window installs waits for
           // that first mate to save its crew's work, and holds it saved meanwhile.
           ...(besideRun && host.macUpdates
@@ -1259,9 +1384,16 @@ export async function startApp(
           policy: channelPolicyOf(policy),
         }),
       });
+      // Notifications and confirmation reasons hide what this window's look hides (docs/private-details.md).
+      followWindowHiding(() => shell.preferences.get().appearance.privateDetailsShown !== true);
       if (besideRun && starter)
         void moveLoginToCommand(starter, host.presence, commandStart ?? Promise.resolve(true));
-      configurePermissions(session.defaultSession, rendererSource, () => shell.dictationEnabled());
+      configurePermissions(session.defaultSession, rendererSource, () => ({
+        // A call hears the microphone too, wherever the first mate lives (docs/live-voice.md),
+        // and so does a card the captain allowed (docs/live-prototype-security.md).
+        microphone: shell.dictationEnabled() || callsHere.live || captures.allows("microphone"),
+        camera: captures.allows("camera"),
+      }));
       // A folder that moved to Infinitary, or one a move holds, is never opened
       // here: nothing is started on it (./savedDataRefusal.ts).
       const startOver = resets.withoutFirstMate(secrets?.authentication);
@@ -1285,6 +1417,8 @@ export async function startApp(
       // the command's first mate holds the record and this window opens none.
       if (sourceOnOwnData && !besideRun) {
         try {
+          // Loaded here alone: it opens the record, which a window beside a run never does.
+          const { keepRecordBeforeSourceRun } = await import("@core/storage/sourceRunCopy");
           const kept = keepRecordBeforeSourceRun(dataDir);
           if (kept)
             console.warn(
@@ -1357,6 +1491,7 @@ export async function startApp(
           panelFiles: (request) => shell.panelFiles(request),
           panelLibrary: (version) => shell.panelLibrary(version),
         },
+        library: (name) => readCardLibrary(shell.pictures(), name),
       });
       const fileViews = windowFileViews(shell, frameLib.pins);
       const reminders = new KeyReminderStore(join(app.getPath("userData"), "key-reminders.json"));
@@ -1381,6 +1516,22 @@ export async function startApp(
         ...(overlayMarks ? { mark: (line: string) => console.info(`[card overlay] ${line}`) } : {}),
       });
       cardOverlay.controller.subscribe((value) => broadcast("inf:overlay:settings", value));
+      // The call's chip over other apps (docs/live-voice/chip-over-other-apps.md).
+      const callChip = startCallChip({
+        mainDir,
+        rendererSource,
+        pageArguments,
+        isDev,
+        devTools: !isRelease,
+        overlayOn: () => cardOverlay.controller.current().on,
+        hush: (on) => callShare.ask(null, { kind: "hush", on }),
+      });
+      cardOverlay.controller.subscribe(() => callChip.update());
+      // The call's mute key and its chip are held only while a call is on in a page of this program.
+      callShare.onChange((on) => {
+        cardOverlay.controller.calling(on);
+        callChip.calling(on);
+      });
       // The yes of the work this computer runs for another first mate, read and answered here.
       const workLocalYes = new WorkLocalYes({
         workDir: work.place.dataDir,
@@ -1397,17 +1548,22 @@ export async function startApp(
         host,
         frameMounts,
         fileViews,
-        voice: { place: voicePlace, helper: voiceHelper },
+        voice: {
+          place: voicePlace,
+          helper: withFailuresLogged(voiceHelper, voiceHelperOptions.log),
+          log: voiceHelperOptions.log,
+        },
         reset: resets.inApp(shell, secrets?.authentication),
       });
       handleVoiceModelProtocol(voiceModel);
-      handleFrameProtocol({
+      frameHosts = {
         mounts: frameMounts,
         fonts: frameFontFiles,
         pictures: () => shell.pictures(),
         lib: frameLib,
         views: fileViews,
-      });
+      };
+      handleFrameProtocol(frameHosts);
       // A 5-minute setInterval fires once late after a sleep and then drifts,
       // which is exactly when a reading is most likely to be both wrong and
       // fixable. The shell owns this trigger because only the shell can see the
@@ -1415,6 +1571,7 @@ export async function startApp(
       // renderer's own `online` event, which already has a refresh channel.)
       powerMonitor.on("resume", () => shell.resumed());
       powerMonitor.on("suspend", () => shell.suspended());
+      followLock();
       if (windowless) {
         life.started(isDev);
         return;
@@ -1451,6 +1608,12 @@ export async function startApp(
       if (desktop.closeToIcon && !quitsWithWindow) showTrayIcon(reopen);
 
       deferCoreDisposal(app, () => shell.dispose());
+      // Only once a quit stops the first mate in order: an earlier restart would read as a crash
+      // to the next start. An install that already moved this copy away is seen just the same.
+      followInstall(() => {
+        startInstalledCopy(process.argv.slice(1));
+        app.quit();
+      });
     });
     // The window's start leaves a failure to the process's own handlers
     // (./processErrors.ts); a run that could not start ends with its reason,

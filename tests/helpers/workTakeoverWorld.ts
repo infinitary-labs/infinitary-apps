@@ -12,12 +12,17 @@ import {
 } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { handOverWork, madeSinceOf } from "../../src/core/homeMove/handOver";
-import { HandOverJournal, type HandOverStep } from "../../src/core/homeMove/handOverJournal";
+import {
+  HandOverJournal,
+  type HandOverSave,
+  type HandOverStep,
+} from "../../src/core/homeMove/handOverJournal";
 import { MOVED_AWAY_DIR } from "../../src/core/homeMove/record";
 import { openDatabase } from "../../src/core/storage/db";
 import { seedTask } from "../../src/core/tasks/seedTask";
 import { TaskService } from "../../src/core/tasks/taskService";
 import { APP_GIT_IDENTITY, git } from "../../src/core/workspace/git";
+import { seedKeptFiles } from "../e2e/keptFilesFixtures";
 import { scratchDir } from "./scratchDirs";
 
 /**
@@ -29,6 +34,14 @@ export const DEVICE = "service-device";
 export const MOVE = "move-1";
 export const CLAUDE = "anthropic-claude";
 export const CODEX = "openai-codex";
+/** Closed tasks' working files the person chose to keep: what the service kept, and what the first mate already kept of one of them. */
+export const KEPT = {
+  service: [
+    { key: "SITE-4", closedAt: 500, evidenceBytes: 40, keptAt: 510 },
+    { key: "SITE-5", closedAt: 600, evidenceBytes: 50, keptAt: 610 },
+  ],
+  home: [{ key: "SITE-4", closedAt: 100, evidenceBytes: 10, keptAt: 110 }],
+};
 
 /** An account row as `AccountVault` writes it (`AccountRecord`). */
 export function row(id: string, providerId: string, login: string) {
@@ -134,6 +147,8 @@ export async function world(options: { submodules?: boolean; detached?: boolean 
   writeJson(join(workDir, "forges", "github.com", "sign-in.json"), { from: "service" });
   writeJson(join(workDir, "forges", "gitlab.com", "sign-in.json"), { from: "service" });
   writeJson(join(homeData, "forges", "github.com", "sign-in.json"), { from: "first mate" });
+  seedKeptFiles(workDir, KEPT.service);
+  seedKeptFiles(homeData, KEPT.home);
   // What the running service keeps for itself and the first mate starts from.
   writeJson(join(workDir, "installed.json"), { version: 1, service: null, app: "app/1" });
   writeJson(join(workDir, "app", "1", "launcher.json"), {});
@@ -162,7 +177,7 @@ export async function world(options: { submodules?: boolean; detached?: boolean 
 export async function handOver(
   at: Awaited<ReturnType<typeof world>>,
   beforeStep?: (index: number, step: HandOverStep) => void,
-  save: (steps: readonly HandOverStep[]) => void = () => {},
+  save: HandOverSave = () => {},
 ) {
   const journal = new HandOverJournal([], save, madeSinceOf(at.homeData, MOVE), beforeStep);
   const lines: string[] = [];

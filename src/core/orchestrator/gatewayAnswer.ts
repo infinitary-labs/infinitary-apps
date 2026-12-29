@@ -32,7 +32,8 @@ export const CLONE_TOKEN_NOTE = "Temporary clone tokens were removed.";
  * Status, ids and the bounded answer; a next page only as a path a read may
  * reach. A read that names `fields` gets only those of a successful answer's
  * body; a refusal's body is the host's own words, kept whole so the caller
- * learns why.
+ * learns why. A picked answer is written without indentation, which is
+ * about a quarter of a long list of short facts.
  */
 export function render(
   response: ForgeApiResponse,
@@ -43,12 +44,16 @@ export function render(
   return rendered(response, api, said, fields).text;
 }
 
-/** `render`'s text, and the body it serves, for a read to measure what it keeps. */
+/**
+ * `render`'s text, and the body it serves, for a read to measure what it
+ * keeps. `from` is the path the read sent, which the next page continues.
+ */
 export function rendered(
   response: ForgeApiResponse,
   api: ForgeApi,
   said: string[] = [],
   fields?: readonly string[],
+  from?: string,
   cutAt?: number,
 ): { text: string; body: unknown } {
   let body: unknown = response.body;
@@ -62,7 +67,8 @@ export function rendered(
   const removed = { links: false, fields: false };
   let cleaned = stripCredentials(body, removed);
   let unmatched: string[] = [];
-  if (fields && response.status < 300) {
+  const picked = fields !== undefined && response.status < 300;
+  if (picked) {
     const kept = keepFields(cleaned, fields);
     cleaned = kept.kept ?? null;
     unmatched = kept.unmatched;
@@ -99,12 +105,16 @@ export function rendered(
       requestId: response.requestId,
       ...(response.rateLimit ? { rateLimit: response.rateLimit } : {}),
       ...(response.retryAfterSeconds ? { retryAfterSeconds: response.retryAfterSeconds } : {}),
-      nextPath: api.nextPath(response.link),
+      ...(response.nearLimit ? { nearLimit: true } : {}),
+      ...(response.pollIntervalSeconds
+        ? { pollIntervalSeconds: response.pollIntervalSeconds }
+        : {}),
+      nextPath: api.nextPath(response.link, from),
       ...(notes.length > 0 ? { note: notes.join(" ") } : {}),
       body: cleaned,
     },
     null,
-    2,
+    picked ? undefined : 2,
   );
   return { text, body: cleaned };
 }

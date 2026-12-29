@@ -36,15 +36,11 @@ Chưa có máy tính? Chạm Xem thử bản mẫu để dùng thử ứng dụn
 
 ## What's New
 
-- Bật Vuốt để quyết định trong Cài đặt → Giao diện rồi vuốt thẻ để trả lời. Một dấu trang hiện lựa chọn của bạn trước khi bạn thả tay, và trong 4 giây, Hoàn tác lấy lại lần vuốt đó.
-- Bật Tailscale trong ứng dụng này ở Cài đặt → Thiết bị để tham gia mạng Tailscale của bạn mà không cần ứng dụng Tailscale, kể cả khi một VPN khác đang bật.
-- Tab Tệp mới của tác vụ gom mọi tệp, ảnh, bản ghi hình và đoạn âm thanh trên các thẻ của tác vụ đó.
-- Bảng hiển thị cho bạn tệp PDF hoặc video giờ mở được tệp đó trên iPhone và iPad.
-- Dán ảnh đã sao chép vào ô tin nhắn, vào câu trả lời của thẻ hoặc vào tab Thủy thủ của tác vụ.
-- Khi bạn tập trung vào một dự án, cuộc trò chuyện giờ cũng thu hẹp theo dự án đó.
-- Khi có hơn 48 thủy thủ cùng làm việc, họ tụ lại thành một thiên hà xoay chậm.
-- Ứng dụng giờ nói tiếng Nga và tiếng Việt, và hiển thị chữ tiếng Việt, tiếng Ba Lan, tiếng Séc và tiếng Thổ Nhĩ Kỳ bằng phông chữ riêng của ứng dụng.
-- Các tab Thủy thủ dài mở ngay lập tức, và tác vụ cùng thẻ vẫn nhanh khi kết nối chậm.
+- Đã sửa lỗi khiến ứng dụng có thể bị đơ khoảng một lần mỗi phút khi không thao tác.
+- Tìm và thêm sổ tay quy trình và bảng điều khiển được chia sẻ trong mục Cộng đồng của Cài đặt.
+- Tìm các tác vụ trước đây bằng từ ngữ trong tin nhắn, thẻ và báo cáo của chúng.
+- Khi bạn vuốt để trả lời thẻ hợp nhất, lựa chọn của bạn được giữ nguyên nếu chỉ trạng thái kiểm tra thay đổi.
+- Khi hủy ghi chú, phần văn bản được chọn trên thẻ sẽ không còn được tô sáng.
 
 Một số thay đổi cần phiên bản Infinitary mới nhất trên máy tính của bạn.
 

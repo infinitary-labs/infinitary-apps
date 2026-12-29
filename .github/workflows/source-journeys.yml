@@ -80,15 +80,32 @@ on:
         description: With suite full, a JSON array of the full suite's groups to run alone, each as its matrix entry; empty runs all sixteen
         type: string
         default: ""
-      # Only verify.yml's call takes it, from contributors.yml's call
-      # (docs/testing.md, "An outside contributor's pull request").
+      # Only verify.yml's call takes it, from contributors.yml's call or an
+      # alpha cut's (docs/testing.md, "An outside contributor's pull request";
+      # docs/alpha.md, "Failed alpha checks").
       confirm_in_group:
         description: With suite full, confirm a failed group's failed journey files, three rounds, in the group's own job, which passes when they pass
+        type: boolean
+        default: false
+      # Only verify.yml's call takes it, from the swept batch's call
+      # (docs/testing.md, "The swept batch").
+      confirm:
+        description: With suite full, confirm a failed group's failed journey files, three rounds, in the group's own job, which stays failed
         type: boolean
         default: false
 
 permissions:
   contents: read
+
+# A git fetch that stops receiving data never fails on its own. git gives up
+# when its downloads average under 1000 bytes a second for 60 seconds, so the
+# checkout's own next try starts; a healthy fetch from GitHub starts its pack
+# within a second and moves megabytes a second. A connection still being set
+# up and a trickle over that rate pass this limit, so each checkout has a time
+# limit of its own too.
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 60
 
 jobs:
   source-desktop:
@@ -124,6 +141,7 @@ jobs:
       # tests/requested-version.test.ts holds them equal and runs it.
       - name: Check a branch of this project holds the requested version
         if: github.event_name == 'workflow_dispatch' && github.workflow == 'Source desktop journeys'
+        timeout-minutes: 5
         working-directory: ${{ runner.temp }}
         env:
           VERSION: ${{ inputs.ref }}
@@ -169,11 +187,13 @@ jobs:
             exit 1
           fi
           echo "Branch $holder holds $VERSION."
-      # A refused checkout waits until GitHub takes the job's token again,
-      # then runs once more (docs/testing.md, "GitHub refusing a job's token").
+      # A checkout GitHub refuses or leaves hanging ends here, waits until
+      # GitHub takes the job's token, then runs once more (docs/testing.md,
+      # "A checkout GitHub refuses or leaves hanging").
       - id: checkout
         name: Check out the source with main, the batches and the comparison base
         continue-on-error: true
+        timeout-minutes: 5
         working-directory: ${{ runner.temp }}
         env: &source-desktop-checkout-env
           TOKEN: ${{ github.token }}
@@ -251,10 +271,21 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: &wait-for-token |
+          # A checkout stopped at its time limit leaves its git running on Linux and
+          # a Mac, where the runner ends only the program it started. End that git
+          # first, or it writes into the folder the next checkout fills.
+          for pid in $(pgrep '^git' 2> /dev/null || true); do
+            folder="$({ readlink "/proc/$pid/cwd" || lsof -a -p "$pid" -d cwd -Fn | sed -n 's/^n//p'; } 2> /dev/null || true)"
+            if [[ "$folder/" == "$(cd "$GITHUB_WORKSPACE" && pwd -P)/"* ]]; then
+              echo "Ending git process $pid, which the stopped checkout left running"
+              kill "$pid" 2> /dev/null || true
+            fi
+          done
           # Asks the address the checkout's fetch reads, with the job's token
           # as the checkout sends it, every 15 seconds for up to 10 minutes,
-          # then lets the checkout try once more. A failure GitHub's token
-          # did not cause, such as a missing commit, is tried again at once.
+          # then lets the checkout try once more. A failure GitHub's token did
+          # not cause, such as a hung fetch or a missing commit, is tried again
+          # at once.
           url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/info/refs?service=git-upload-pack"
           patience="${CHECKOUT_PATIENCE_SECONDS:-600}"
           pause="${CHECKOUT_PAUSE_SECONDS:-15}"
@@ -275,6 +306,7 @@ jobs:
           done
       - name: Check out again
         if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        timeout-minutes: 5
         working-directory: ${{ runner.temp }}
         env: *source-desktop-checkout-env
         run: *source-desktop-checkout
@@ -313,6 +345,12 @@ jobs:
       - uses: ./Application Support/firstmate/.github/actions/linux-desktop
         with:
           working-directory: Application Support/firstmate
+      # The browser door's journey opens the app in a plain headless Chromium
+      # beside the Electron window (docs/browser-door.md); Electron's own
+      # Chromium cannot stand in, since Playwright launches only its own build.
+      - uses: ./Application Support/firstmate/.github/actions/browser-chromium
+        with:
+          working-directory: Application Support/firstmate
       # The pinned encoder a demo journey records with, from the Actions cache.
       - uses: ./Application Support/firstmate/.github/actions/demo-encoder
         with:
@@ -344,8 +382,9 @@ jobs:
       - name: Run the journeys with the sandbox on
         id: journeys
         # Affected journeys end at 75 minutes and their command at 90
-        # (INF-1083, the captain's check limits, as journeys.yml).
-        timeout-minutes: ${{ inputs.suite == 'affected' && 90 || 360 }}
+        # (INF-1083, the captain's check limits, as journeys.yml). A group of
+        # the full suite takes 15 to 31 minutes, a fresh-start one no longer.
+        timeout-minutes: ${{ inputs.suite == 'affected' && 90 || 60 }}
         continue-on-error: ${{ inputs.confirm_in_group == true && inputs.suite == 'full' }}
         # pipefail: the step fails when the journeys do, not when the tee
         # that keeps the log for the confirm below does.
@@ -381,23 +420,28 @@ jobs:
           SHARD: ${{ matrix.shard }}
           GROUP_COUNT: ${{ matrix.groups }}
           SCREEN: 2560x1600x24
-      # An outside pull request's confirm of this group (inputs.confirm_in_group;
-      # docs/testing.md, "An outside contributor's pull request"): once its
-      # journeys failed, the journey files the log names as failed
+      # This group's own confirm, for the swept batch (inputs.confirm;
+      # docs/testing.md, "The swept batch"), and for an outside pull request
+      # and an alpha cut (inputs.confirm_in_group; "An outside contributor's
+      # pull request"; docs/alpha.md, "Failed alpha checks"): once its journeys failed, the journey files the log names as failed
       # (scripts/group-confirm.mjs) run three more rounds on the same machine
       # and version on the virtual screen, as the swept batch's confirm runs
-      # a failed Linux journey's files (scripts/batch-confirm.ts), so the
-      # group passes only when every round passes. A run that never printed
-      # its closing summary, left journeys unrun, or named no failed file
-      # failed for something no rerun answers, so the group stays failed.
+      # a failed Linux journey's files (scripts/batch-confirm.ts). An outside
+      # pull request's or a cut's group passes when every round passes; a batch's stays
+      # failed whatever they answer. A run that never printed its closing
+      # summary, left journeys unrun, or named no failed file runs nothing
+      # again here.
       - id: confirm-read
         name: Read the failed journey files
-        if: ${{ !cancelled() && inputs.confirm_in_group && inputs.suite == 'full' && steps.journeys.outcome == 'failure' }}
+        if: ${{ !cancelled() && (inputs.confirm_in_group || inputs.confirm == true) && inputs.suite == 'full' && steps.journeys.outcome == 'failure' }}
         env:
           LOG: ${{ runner.temp }}/journeys.log
         run: node scripts/group-confirm.mjs
-      - name: Confirm the failed journey files, three rounds
-        if: ${{ !cancelled() && inputs.confirm_in_group && inputs.suite == 'full' && steps.journeys.outcome == 'failure' && steps.confirm-read.outcome == 'success' }}
+      # The watch and the failures job read this step by its name
+      # (scripts/batch-stop.mjs, JOB_CONFIRM_STEPS).
+      - id: confirm
+        name: Confirm the failed journey files, three rounds
+        if: ${{ !cancelled() && (inputs.confirm_in_group || inputs.confirm == true) && inputs.suite == 'full' && steps.journeys.outcome == 'failure' && steps.confirm-read.outcome == 'success' }}
         timeout-minutes: 60
         env:
           FILES: ${{ steps.confirm-read.outputs.files }}
@@ -406,6 +450,14 @@ jobs:
           scripts/on-screen.sh node scripts/batch-confirm.ts --files "$FILES"
           echo "::warning title=Passed on its confirm::$FILES failed once and passed three more rounds on the same version."
           printf '### Passed on its confirm\n\n%s failed once and passed three more rounds on the same version.\n' "$FILES" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the failed confirm's evidence
+        if: ${{ always() && inputs.confirm && steps.confirm.outcome == 'failure' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ format('confirm-failures-linux-journeys-{0}-{1}', matrix.lane, matrix.shard) }}
+          path: Application Support/firstmate/test-results/
+          if-no-files-found: ignore
+          retention-days: 7
       # Linux runs every test it can (docs/testing.md, "Tests that need a
       # Mac"): a test that skipped here without MAC_ONLY_TAG runs on no Mac
       # either, so the job fails on it, whether its journeys passed or failed.
@@ -423,6 +475,7 @@ jobs:
         if: always() && matrix.lane != 'alone'
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         continue-on-error: true
+        timeout-minutes: 5
         with: &source-desktop-timing-checkout
           ref: ${{ github.workflow_sha }}
           path: workflow-timing
@@ -438,6 +491,7 @@ jobs:
       - name: Checkout the workflow's timing exporter again
         if: ${{ !cancelled() && steps.timing-checkout.outcome == 'failure' }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        timeout-minutes: 5
         with: *source-desktop-timing-checkout
       - name: Export compact Linux timing
         if: always() && matrix.lane != 'alone'

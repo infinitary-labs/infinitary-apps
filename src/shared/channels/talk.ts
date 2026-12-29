@@ -2,15 +2,18 @@ import { z } from "zod";
 import { sentPictureOwnerSchema, sentPictureReadSchema } from "../attachments";
 import { batchAnswerSchema, batchControlSchema, batchesViewSchema } from "../batches";
 import { cardNotesSchema } from "../cardNotes";
-import {
-  CARD_REPLY_MAX_CHARS,
-  CONVERSE_TEXT_MAX_CHARS,
-  dropTaskReviewSchema,
-  taskLifecycleOpSchema,
-  taskMoveFromSchema,
-} from "../cards";
+import { CARD_REPLY_MAX_CHARS, CONVERSE_TEXT_MAX_CHARS, taskMoveFromSchema } from "../cards";
+import { pastedFilesSchema } from "../composer";
 import { conversationPageRequestSchema, conversationPageSchema } from "../conversation";
 import { crewSendResultSchema } from "../crewTranscript";
+import {
+  firstmateTurnSchema,
+  interruptFirstmateRequestSchema,
+  interruptFirstmateResultSchema,
+  tryAgainRequestSchema,
+  tryAgainResultSchema,
+} from "../firstmateTurn";
+import { saidSchema } from "../i18n/said";
 import { lastTurnSchema } from "../lastTurn";
 import { slotSchema } from "../modelSlots";
 import { switchOptionsSchema } from "../modelSwitch";
@@ -28,8 +31,10 @@ import {
   repoViewSchema,
 } from "../repos";
 import { takeBackRequestSchema, takeBackResultSchema } from "../takeBack";
-import { moveOptionsSchema } from "../tasks";
-import { type ChannelDeclaration, okSchema, pastedFilesSchema } from "./common";
+import { dropTaskReviewSchema, taskLifecycleOpSchema } from "../taskLifecycleOps";
+import { moveAnswerSchema, moveOptionsSchema } from "../tasks";
+import { commitSchema } from "../workIdentity";
+import { type ChannelDeclaration, okSchema } from "./common";
 
 /** Talking to the first mate, a task's own controls and the projects it works in. */
 export const talkChannels = {
@@ -109,7 +114,25 @@ export const talkChannels = {
     surface: "core",
     reach: "views",
     request: z.tuple([]),
-    response: z.object({ busy: z.boolean() }),
+    // `turn` is what a window can interrupt, null while there is nothing; a
+    // home from before `interrupt-first-mate.md` sends none, and offers none.
+    response: z.object({ busy: z.boolean(), turn: firstmateTurnSchema.nullable().optional() }),
+  },
+  // The captain's own stop of the first mate's turn, and Try again on the
+  // message it was on (docs/composer.md, "Interrupting your first mate").
+  "inf:firstmate:interrupt": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([interruptFirstmateRequestSchema]),
+    response: interruptFirstmateResultSchema,
+  },
+  "inf:firstmate:try-again": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([tryAgainRequestSchema]),
+    response: tryAgainResultSchema,
   },
   // The last turn above the input (docs/composer.md "The last turn"): the
   // captain's newest message and the Firstmate's reply line kept beside it,
@@ -218,13 +241,18 @@ export const talkChannels = {
   // The task record's Close as done (INF-3169's plan, piece 3;
   // docs/task-record.md, "One close as done"): the captain's own word that
   // started work is done. The answer is the close's own words, or a refusal
-  // at a real limit as text, which writes nothing.
+  // at a real limit as text, which writes nothing, with the fact that text
+  // was worded from.
   "inf:task:close-done": {
     effect: "change",
     surface: "core",
     reach: "views",
     request: z.tuple([z.string().min(1).max(64)]),
-    response: z.object({ ok: z.boolean(), text: z.string().min(1) }),
+    response: z.object({
+      ok: z.boolean(),
+      text: z.string().min(1),
+      said: saidSchema.optional(),
+    }),
   },
   // Pin a task to the top of Tasks, or unpin it (INF-3127): the Tasks
   // panel's row button, the task board's tile menu and the task record, on
@@ -277,10 +305,7 @@ export const talkChannels = {
       z.string().min(1).max(128).nullable(),
       z.object({ leaveBehind: z.literal(true).optional() }).optional(),
     ]),
-    response: z.discriminatedUnion("ok", [
-      z.object({ ok: z.literal(true), text: z.string() }),
-      z.object({ ok: z.literal(false), text: z.string().min(1) }),
-    ]),
+    response: moveAnswerSchema,
   },
   // What the task record's model menu lists (docs/task-record.md, "The
   // model menu"): each Difficulty level with the app's pick there and the
@@ -313,6 +338,23 @@ export const talkChannels = {
         ])
         .nullable(),
     ]),
+    response: z.discriminatedUnion("ok", [
+      z.object({ ok: z.literal(true), text: z.string() }),
+      z.object({ ok: z.literal(false), text: z.string().min(1) }),
+    ]),
+  },
+  // The task record's footer for a change of a started task's reasoning
+  // effort that waits for the running turn to end (docs/task-record.md,
+  // "Changing a started task's effort"): "now" for Change now, which ends
+  // that turn and carries the work on at the new effort, or null for Keep,
+  // which ends the change and puts back the effort before. The first mate
+  // names the effort with update_task. A refusal comes back as text and
+  // writes nothing.
+  "inf:task:switch-effort": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([z.string().min(1).max(64), z.literal("now").nullable()]),
     response: z.discriminatedUnion("ok", [
       z.object({ ok: z.literal(true), text: z.string() }),
       z.object({ ok: z.literal(false), text: z.string().min(1) }),
@@ -390,7 +432,7 @@ export const talkChannels = {
     effect: "change",
     surface: "core",
     reach: "views",
-    request: z.tuple([z.string().min(1), z.string().regex(/^[0-9a-f]{40}$/)]),
+    request: z.tuple([z.string().min(1), commitSchema]),
     response: repoViewSchema,
   },
   // A by-hand answer to a held batch of the captain's own approved changes

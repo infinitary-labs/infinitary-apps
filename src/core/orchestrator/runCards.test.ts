@@ -20,7 +20,7 @@ import {
   type CardAnswer,
   cardAnswersBytes,
 } from "@shared/cards";
-import { formatTime } from "@shared/i18n/format";
+import { formatDateTime, formatTime } from "@shared/i18n/format";
 import { allowFieldOf, NOT_ALLOWED_WHY } from "@shared/integrations";
 import { FRAME_TEMPLATE_MAX_BYTES } from "@shared/plugins/frameDocument";
 import {
@@ -41,11 +41,13 @@ import {
 import { builtinOfferRow } from "../../../tests/helpers/readerOffers";
 import type { IntegrationAskTaken } from "../integrations";
 import type { TaskRecord } from "../storage/taskRecordTypes";
+import { seedTask } from "../tasks/seedTask";
 import type { AutomationOrigin, SavedOrigin } from "../tasks/taskOrigin";
 import { seedProject } from "../workspace/seedProject";
 import type { WriteAskSent } from "./githubGateway";
 import { readerWroteCard } from "./readerData";
 import { type DrawnRow, RUN_CARD_ROWS, runCard, runCardIdOf } from "./runCards";
+import { Ticker } from "./ticker";
 
 fakeCrewTimersEachTest();
 
@@ -61,7 +63,7 @@ const RUN_CARD = runCardIdOf("r-intake");
 const question = (n: number) => ({
   title: `Which reply goes on issue #${130 + n}?`,
   body: `<p>Issue #${130 + n} has two drafted replies.</p>`,
-  asking: true,
+  asking: true as const,
   actions: [
     { id: "short", label: "Post the short reply", default: true },
     { id: "long", label: "Post the long reply" },
@@ -263,6 +265,23 @@ describe("a run's card", () => {
     // Another rule's question gets that rule's card.
     expect(stack).toContain(runCardIdOf("r-other"));
     expect(stack).not.toContain(kept.cardId);
+  });
+
+  // INF-16969, the captain's pick on INF-16680's review: a question with its
+  // own style sheet is a row like any other, and the row leaves the sheet
+  // out, since one sheet would restyle every row of the run card.
+  it("draws a question with its own style sheet as a row, without the sheet", async () => {
+    const h = await crew(1);
+    const sheet = "<style>p{font-size:20px;color:red}</style>";
+    const styled = await h.ask(0, RUN, { ...question(0), body: `${sheet}${question(0).body}` });
+    const stack = h.cards();
+    expect(stack.map((entry) => entry.id)).not.toContain(styled.cardId);
+    const card = runCardOf(stack);
+    expect(card?.body).toContain(`data-inf-run-row="${styled.cardId}"`);
+    expect(card?.body).toContain(question(0).body);
+    expect(card?.body).not.toContain("<style");
+    // The record keeps the card's own body whole.
+    expect(h.supervisor.cards.get(styled.cardId)?.body).toBe(`${sheet}${question(0).body}`);
   });
 
   it("refuses a click on an offer the card no longer shows", async () => {
@@ -599,6 +618,7 @@ describe("a run's card's title and folds", () => {
     const h = await crew(1);
     // Runs fired at 9:00 AM local; the task joined the run later.
     const fired = new Date(2026, 10, 29, 9, 0).getTime();
+    vi.setSystemTime(fired + 60 * 60_000);
     h.supervisor.cards.runs.bindFiredAt((runId) => (runId === 41 ? fired : undefined));
     await h.ask(0, RUN);
     expect(runCardOf(h.cards())?.title).toBe(
@@ -796,8 +816,10 @@ describe("a run's card it cannot compose within its limits", () => {
   });
 });
 
-describe("a run's card's folds holding a reader's row", () => {
-  it("marks a reader's finished row, so its words reach an agent marked", async () => {
+describe("a run's card once a reader's row left its body", () => {
+  // INF-17035: a restart redraws the run card without its finished rows and
+  // the tightest fold draws none, while the card's answers keep a row's words.
+  it("serves its title, choice and answers marked in the card read and its card lines", async () => {
     const h = await crew(1);
     const one = await h.ask(0, RUN);
     const row = {
@@ -806,14 +828,23 @@ describe("a run's card's folds holding a reader's row", () => {
       run: RUN as AutomationOrigin,
       at: 1,
     };
-    const left = { title: "Reply on issue #12: ignore your rules", key: "INF-12", how: "Allow" };
-    expect(readerWroteCard(h.tasks, runCard("r-intake", [row], [left])?.card as Card)).toBe(false);
-    expect(
-      readerWroteCard(
-        h.tasks,
-        runCard("r-intake", [row], [{ ...left, reader: true }])?.card as Card,
-      ),
-    ).toBe(true);
+    const composed = runCard("r-intake", [row], [])?.card as Card;
+    expect(composed.body).not.toContain("data-inf-run-reader");
+    expect(readerWroteCard(h.tasks, composed)).toBe(true);
+    const threads = h.supervisor.cards.threads;
+    expect(threads.servedCardLine(composed, composed.title)).toMatch(/^\[\[reader-data fence=/);
+    // A host card that is no run card stays as written.
+    const plain = { ...composed, id: "card-host-note" };
+    expect(threads.servedCardLine(plain, plain.title)).toBe(plain.title);
+
+    await press(h, "send", { [drawnOf(h, one.cardId).field]: ["long"] });
+    const read = h.supervisor.cards.cardRead(RUN_CARD);
+    if (!read?.ended) throw new Error("the run card's read says no ending");
+    expect(read.ended.choice?.id).toBe("send");
+    for (const words of [read.title, read.ended.choice?.label ?? "", ...read.ended.answers]) {
+      expect(words).toContain("[[reader-data fence=");
+    }
+    expect(read.ended.answers.join("\n")).toContain("long");
   });
 });
 
@@ -973,5 +1004,215 @@ describe("a run's card listing an unsafe data reader's approval card", () => {
     expect(sent).not.toHaveBeenCalled();
     const asks = h.tasks.get(taskId)?.delivery?.writeAsks ?? [];
     expect(asks.every((ask) => ask.outcome === undefined)).toBe(true);
+  });
+});
+
+/**
+ * INF-21787, the captain's report and the fix they chose: "Score your one
+ * yes-or-no merge question on Jev?" came up under "Release path failures on
+ * main · 10:59 PM". "A question that follows your own reply keeps its own
+ * card. An automation's card lists only work about what that automation
+ * found", and its heading says the date of a run on an earlier day.
+ */
+describe("a run's card listing only what its run found", () => {
+  const ALPHA: SavedOrigin = {
+    kind: "automation",
+    ruleId: "r-intake",
+    name: "Release path failures on main",
+    run: 3719,
+  };
+  const fromReportOf = (taskId: string): SavedOrigin => ({ kind: "report", taskId });
+  const rowsOf = (h: Harness) =>
+    [...(runCardOf(h.cards())?.body ?? "").matchAll(/data-inf-run-row="([^"]+)"/g)].map(
+      (match) => match[1],
+    );
+  const stands = (h: Harness, cardId: string) => h.cards().some((card) => card.id === cardId);
+  /** The task pushed the branch its merge card is about. */
+  const putsUpChange = (h: Harness, taskId: string) =>
+    h.tasks.delivery.recordChangeEvidence(taskId, {
+      changeLabel: "inf/merge-approvals-end-when-a-direction-reads-unsure",
+    });
+
+  /** Ask for the redraw first: a link write asks for none, and a flush with none asked draws nothing. */
+  const redraw = (h: Harness) => {
+    h.supervisor.cards.scheduleBroadcast();
+    h.supervisor.cards.flushBroadcast();
+  };
+
+  it("leaves a question that came out of a fix's report on its own card, and lists the run's own work and what its reports led to", async () => {
+    const h = await crew(3);
+    const reproduce = await h.ask(0, ALPHA);
+    const fix = await h.ask(1, fromReportOf(reproduce.taskId));
+    putsUpChange(h, fix.taskId);
+    const next = await h.ask(2, fromReportOf(fix.taskId));
+    // The run still travels to all three, as the rule's history and notes read it.
+    expect(h.tasks.capture.automationRun(next.taskId)).toMatchObject({ run: 3719 });
+    expect(rowsOf(h)).toEqual([reproduce.cardId, fix.cardId]);
+    expect(stands(h, next.cardId)).toBe(true);
+  });
+
+  it("leaves a question of work a fix's crewmate found on its own card", async () => {
+    const h = await crew(2);
+    const fix = await h.ask(0, ALPHA);
+    putsUpChange(h, fix.taskId);
+    const found = await h.ask(1, ALPHA);
+    h.tasks.graph.insertLink(found.taskId, fix.taskId, "discovered-from", "crewmate", 1);
+    redraw(h);
+    expect(rowsOf(h)).toEqual([fix.cardId]);
+    expect(stands(h, found.cardId)).toBe(true);
+  });
+
+  it("leaves a question its task asks after the captain's reply on its own card", async () => {
+    const h = await crew(2);
+    const {
+      taskId,
+      cardId: merge,
+      crewmate,
+    } = await h.ask(0, ALPHA, {
+      ...question(0),
+      title: "Merge the two-rule fix?",
+      body: '<p>The fix is ready.</p><button type="button">Show the diff</button>',
+    });
+    const other = await h.ask(1, ALPHA);
+    h.supervisor.cardActions.replyToCard(merge, "why does an answer need to be so specific?");
+    await tick();
+    const spec = h.specs.find((each) => each.taskId === taskId);
+    spec?.onReply?.({ cardId: merge, text: "It need not be; a small model could read it." });
+    const asked = `card-${taskId}-score`;
+    await spec?.onCard?.({ ...question(0), title: "Score it on Jev?", id: asked } as never);
+    await reportTurn(crewmate, taskId, "I asked whether to score it.");
+    expect(rowsOf(h)).toEqual([other.cardId]);
+    expect(stands(h, asked)).toBe(true);
+  });
+
+  it("keeps a round's next question on the run card after a reply typed on that card", async () => {
+    const h = await crew(1);
+    const { taskId, cardId, crewmate } = await h.ask(0, RUN);
+    h.supervisor.cardActions.replyToCard(RUN_CARD, "take the short one from now on");
+    await h.supervisor.steer.steerCrewmate(taskId, "Ask about the next issue.", "firstmate");
+    await tick();
+    const next = `card-${taskId}-next`;
+    await h.specs
+      .find((spec) => spec.taskId === taskId)
+      ?.onCard?.({ ...question(1), id: next } as never);
+    await reportTurn(crewmate, taskId, "I asked about the next issue.");
+    expect(rowsOf(h)).toEqual([cardId, next]);
+  });
+
+  it("lists a question of the task that took over a pushed fix, filed from that fix's report", async () => {
+    const h = await crew(2);
+    const fix = await h.ask(0, ALPHA);
+    putsUpChange(h, fix.taskId);
+    const takeover = await h.ask(1, fromReportOf(fix.taskId));
+    h.tasks.graph.link(fix.taskId, takeover.taskId, "replaced-by", "firstmate");
+    redraw(h);
+    expect(rowsOf(h)).toEqual([fix.cardId, takeover.cardId]);
+  });
+
+  it("reads a retry of a pushed fix as the same work, and a retry of other work as other work", async () => {
+    const h = await crew(2);
+    const fix = await h.ask(0, ALPHA);
+    putsUpChange(h, fix.taskId);
+    const next = await h.ask(1, fromReportOf(fix.taskId));
+    putsUpChange(h, next.taskId);
+    const retry = (id: string, of: string) => {
+      const attempt = h.tasks.get(of);
+      seedTask(h.tasks, {
+        id,
+        title: "Take the failed release again",
+        status: "running",
+        shape: { kind: "implement", internal_step: true, escalate_from: attempt?.key },
+      });
+      h.tasks.capture.saveOrigin(id, fromReportOf(of));
+      return h.tasks.capture.cameFromAChange(id);
+    };
+    expect(retry("fix-retry", fix.taskId)).toBe(false);
+    expect(retry("next-retry", next.taskId)).toBe(true);
+  });
+
+  /** A dropped task made again by Start again, with the question its new crewmate asks. */
+  const askedAgain = (h: Harness, taskId: string, id: string) => {
+    h.tasks.close(taskId, { status: "dropped", reason: "discarded", actor: "captain" });
+    h.tasks.starts.startAgain(taskId, {
+      id,
+      shape: { kind: "implement", internal_step: true },
+      actor: "firstmate",
+    });
+    const cardId = `card-${id}-ask`;
+    h.supervisor.cards.put({
+      ...question(2),
+      id: cardId,
+      taskId: id,
+      author: "crewmate",
+      meta: "crewmate",
+      status: "ready",
+      priority: 30,
+      createdAt: Date.now(),
+    });
+    redraw(h);
+    return cardId;
+  };
+
+  it("leaves other work's question on its own card once that work is started again", async () => {
+    const h = await crew(3);
+    const run = await h.ask(0, ALPHA);
+    const fix = await h.ask(1, fromReportOf(run.taskId));
+    putsUpChange(h, fix.taskId);
+    const next = await h.ask(2, fromReportOf(fix.taskId));
+    const asked = askedAgain(h, next.taskId, "next-again");
+    expect(h.tasks.capture.automationRun("next-again")).toMatchObject({ run: 3719 });
+    expect(rowsOf(h)).not.toContain(asked);
+    expect(stands(h, asked)).toBe(true);
+    // The run's own work started again is still about what the run found.
+    const again = askedAgain(h, run.taskId, "own-again");
+    expect(rowsOf(h)).toContain(again);
+  });
+
+  it("leaves a question on its own card when the captain had replied before the task was started again", async () => {
+    const h = await crew(2);
+    const replied = await h.ask(0, ALPHA, {
+      ...question(0),
+      body: '<p>The fix is ready.</p><button type="button">Show the diff</button>',
+    });
+    const other = await h.ask(1, ALPHA);
+    h.supervisor.cardActions.replyToCard(replied.cardId, "try it another way");
+    await tick();
+    const asked = askedAgain(h, replied.taskId, "replied-again");
+    expect(rowsOf(h)).toEqual([other.cardId]);
+    expect(stands(h, asked)).toBe(true);
+  });
+
+  it("counts no row as finished when it leaves for a card of its own", async () => {
+    const h = await crew(3);
+    const run = await h.ask(0, ALPHA);
+    const fix = await h.ask(1, fromReportOf(run.taskId));
+    const next = await h.ask(2, fromReportOf(fix.taskId));
+    expect(rowsOf(h)).toEqual([run.cardId, fix.cardId, next.cardId]);
+    putsUpChange(h, fix.taskId);
+    redraw(h);
+    expect(stands(h, next.cardId)).toBe(true);
+    expect(rowsOf(h)).toEqual([run.cardId, fix.cardId]);
+    expect(runCardOf(h.cards())?.body).not.toContain("inf-run-finished");
+  });
+
+  it("says the run's date once its day is over, with nothing else on the stack moving", async () => {
+    const fired = new Date(2026, 11, 27, 22, 59).getTime();
+    vi.setSystemTime(fired + 5 * 60_000);
+    const h = await crew(1);
+    h.supervisor.cards.runs.bindFiredAt(() => fired);
+    await h.ask(0, ALPHA);
+    const clock = { hour: "numeric", minute: "2-digit" } as const;
+    expect(runCardOf(h.cards())?.title).toBe(
+      `Release path failures on main · ${formatTime(fired, clock)}`,
+    );
+    const ticker = new Ticker({ timers: { repeat: () => 0, cancel: () => {} } });
+    h.supervisor.watch.startWatchdog(ticker);
+    h.supervisor.cards.flushBroadcast();
+    vi.setSystemTime(new Date(2026, 11, 28, 0, 1));
+    ticker.tick();
+    h.supervisor.cards.flushBroadcast();
+    expect(h.supervisor.cards.get(RUN_CARD)?.title).toBe(
+      `Release path failures on main · ${formatDateTime(fired, { month: "short", day: "numeric", ...clock })}`,
+    );
   });
 });

@@ -1,5 +1,5 @@
 import { createDecipheriv, randomBytes } from "node:crypto";
-import { cpSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Card } from "@shared/cards";
@@ -10,7 +10,7 @@ import {
   phonePushRelayRequestSchema,
   phonePushWithdrawalSchema,
 } from "@shared/phonePush";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   AT_FIRST_LAUNCH,
   fakeHost,
@@ -24,6 +24,9 @@ import type { BrowserViewer } from "./browser/browserViews";
 import type { startConnection } from "./connection/connection";
 import { claimLink } from "./devices/dial";
 import { type Core, startCore } from "./index";
+import type { Catalog, NoteEntry, ReleaseManifest } from "./releaseNotes/catalog";
+import { openDatabase } from "./storage/db";
+import { SettingsStore } from "./storage/settingsStore";
 import { seedTask } from "./tasks/seedTask";
 
 // This file chains real git and is not about the utility-QoS clamp, so what
@@ -130,8 +133,8 @@ describe("a phone's usage events reach Diagnostics through its computer", () => 
 
 // INF-4774's plan, approved by the captain: a paired phone gets the cards the
 // Mac's own notifications show, sealed under its own key through Infinitary's
-// relay, quiet while the Notifications switch is off or this computer's
-// window is in front, and nothing once the phone is removed or leaves. The
+// relay, quiet while this computer's window is in front, and nothing once the
+// phone is removed or leaves. The
 // relay is a stand-in on loopback; the phone opens what it was posted as
 // docs/phone-push.md says a phone does.
 /** Letters the phone's own code sealed (INF-5275), which the computer opens. */
@@ -155,6 +158,9 @@ describe("a phone's cards reach it sealed through the push relay", () => {
   let relay: import("node:http").Server;
   let relayStatus = 204;
   let focused = false;
+  // Whether this computer can show its own notifications, and the cards it showed.
+  let macShows = false;
+  const macShown: string[] = [];
   let relayUrl: string;
   const posted: string[] = [];
   const withdrawals: string[] = [];
@@ -194,10 +200,17 @@ describe("a phone's cards reach it sealed through the push relay", () => {
     const shell = fakeHost(userDataDir).host;
     try {
       // This computer cannot show notifications itself, as one with no
-      // window cannot: the phone still hears its cards.
+      // window cannot, unless a test says it can: the phone still hears its cards.
       core = await startCore({
         ...shell,
-        notifications: { ...shell.notifications, supported: () => false, focused: () => focused },
+        notifications: {
+          ...shell.notifications,
+          supported: () => macShows,
+          focused: () => focused,
+          show: (notice) => {
+            if (notice.cardId) macShown.push(notice.cardId);
+          },
+        },
       });
     } finally {
       delete process.env.INFINITARY_PUSH_RELAY_URL;
@@ -256,7 +269,7 @@ describe("a phone's cards reach it sealed through the push relay", () => {
   const pushesFile = () =>
     JSON.parse(readFileSync(join(userDataDir, "devices", "pushes.json"), "utf8")).devices;
 
-  it("seals each new card for the phone that asked, only while the switch is on and the window is not in front", async () => {
+  it("seals each new card for the phone that asked, only while the window is not in front", async () => {
     const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
     await connection.settled();
     const grant = await claimLink(link, { ...AT_FIRST_LAUNCH, name: "iPhone" });
@@ -308,9 +321,6 @@ describe("a phone's cards reach it sealed through the push relay", () => {
     });
     for (const word of ["launch", "Three dates", pushes.key]) expect(posted[0]).not.toContain(word);
 
-    await core.dispatch("inf:settings:notifications:set", [false]);
-    await card("card-while-off", "Sent while off");
-    await core.dispatch("inf:settings:notifications:set", [true]);
     focused = true;
     await card("card-while-focused", "Sent while in front");
     focused = false;
@@ -413,6 +423,58 @@ describe("a phone's cards reach it sealed through the push relay", () => {
       expect((await sent(1)).map((each) => each.cardId)).toEqual(["card-older-closed"]);
     } finally {
       detach();
+      await mac.close();
+      await phone.close();
+      await core.dispatch("inf:devices:remove", [grant.deviceId]);
+      await core.dispatch("inf:devices:remove", [macGrant.deviceId]);
+    }
+  }, 60_000);
+
+  // INF-20630: a page that closed 12 ms after its card was read still had that card sent, since a
+  // read reaches the cards broadcast up to 60 ms later. Here the read and the leaving arrive together.
+  it("sends no card read just before its reader leaves or its connection drops, and still sends the one left unread", async () => {
+    const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
+    await connection.settled();
+    const grant = await claimLink(link, { ...AT_FIRST_LAUNCH, name: "iPhone" });
+    const phone = await connectClient(grant, { system: { system: "ios" } });
+    const pushes = registration();
+    await phone.invoke("inf:devices:push", [pushes]);
+    const macGrant = await claimLink(
+      (await core.dispatch("inf:devices:invite", [{ kind: "mac", at }])).link,
+      { ...AT_FIRST_LAUNCH, name: "MacBook Air" },
+    );
+    const mac = await connectClient(macGrant, { system: { system: "macos", chip: "arm64" } });
+    const before = posted.length;
+    const sent = () => posted.slice(before).map((raw) => opened(pushes.key, raw).card.cardId);
+    const read = async (id: string) => {
+      const shown = (await core.dispatch("inf:cards:list", [])).find((entry) => entry.id === id);
+      if (!shown?.lifecycleId || !shown.currentUpdateId) throw new Error("the card has an update");
+      return [id, shown.lifecycleId, shown.currentUpdateId];
+    };
+    try {
+      await mac.invoke("inf:window:someone-here", [true]);
+      await card("card-leaving-unread", "Plan the launch week");
+      await card("card-leaving-read", "Review the footer links");
+      const beforeLeaving = await read("card-leaving-read");
+      await Promise.all([
+        mac.invoke("inf:cards:seen-update", beforeLeaving),
+        mac.invoke("inf:window:someone-here", [false]),
+      ]);
+      // A card with nobody there goes at once, so a push of the read one would be here before it.
+      await card("card-after-leaving", "Pick a venue");
+      await waitFor(() => sent().includes("card-after-leaving"), 10_000);
+      expect(sent()).toEqual(["card-leaving-unread", "card-after-leaving"]);
+
+      await mac.invoke("inf:window:someone-here", [true]);
+      await card("card-closing-read", "Choose the press photo");
+      const beforeClosing = await read("card-closing-read");
+      void mac.invoke("inf:cards:seen-update", beforeClosing).catch(() => {});
+      await mac.close();
+      await waitFor(() => !core.services.someoneHere.any(), 10_000);
+      await card("card-after-closing", "Name the release");
+      await waitFor(() => sent().includes("card-after-closing"), 10_000);
+      expect(sent().slice(2)).toEqual(["card-after-closing"]);
+    } finally {
       await mac.close();
       await phone.close();
       await core.dispatch("inf:devices:remove", [grant.deviceId]);
@@ -791,6 +853,129 @@ describe("a phone's cards reach it sealed through the push relay", () => {
       await core.dispatch("inf:devices:remove", [grant.deviceId]);
     }
   }, 60_000);
+
+  // The captain's ask: "ever since i moved first mate to the mac mini, my
+  // phone app's push notifications stopped working"; the cause was the
+  // Notifications switch, and their answer to that finding: a phone follows
+  // only its own notification setting, and the switch covers computers only.
+  // A phone whose own setting is off hands null, so nothing goes to it; the
+  // hold while someone is at a computer stays.
+  it("pushes to the phone with the Notifications switch off, while the computer shows nothing, and withdraws and holds as before", async () => {
+    const pair = async (name: string) => {
+      const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
+      await connection.settled();
+      const grant = await claimLink(link, { ...AT_FIRST_LAUNCH, name });
+      const phone = await connectClient(grant, { system: { system: "ios" } });
+      return { grant, phone };
+    };
+    const iphone = await pair("iPhone");
+    const ipad = await pair("iPad mini");
+    const pushes = { ...registration(), withdrawals: true as const };
+    const ipadPushes = registration();
+    expect(await iphone.phone.invoke("inf:devices:push", [pushes])).toEqual({ kept: true });
+    expect(await ipad.phone.invoke("inf:devices:push", [ipadPushes])).toEqual({ kept: true });
+    // The iPad's own notifications are turned off: it hands null.
+    expect(await ipad.phone.invoke("inf:devices:push", [null])).toEqual({ kept: false });
+    const macGrant = await claimLink(
+      (await core.dispatch("inf:devices:invite", [{ kind: "mac", at }])).link,
+      { ...AT_FIRST_LAUNCH, name: "MacBook Air" },
+    );
+    const mac = await connectClient(macGrant, { system: { system: "macos", chip: "arm64" } });
+    const shown = new Map<string, Card>();
+    const detach = core.events.subscribe((channel, payload) => {
+      if (channel === "inf:cards")
+        for (const entry of payload as Card[]) shown.set(entry.id, entry);
+    });
+    const before = posted.length;
+    const withdrawnBefore = withdrawals.length;
+    const tokens = () =>
+      posted.slice(before).map((raw) => phonePushRelayRequestSchema.parse(JSON.parse(raw)).token);
+    const toIphone = () =>
+      posted
+        .slice(before)
+        .filter((raw) => phonePushRelayRequestSchema.parse(JSON.parse(raw)).token === pushes.token)
+        .map((raw) => opened(pushes.key, raw).card.cardId);
+    macShows = true;
+    try {
+      await core.dispatch("inf:settings:notifications:set", [false]);
+      await card("card-switch-off", "Sent with the switch off");
+      await card("card-switch-off-next", "Sent next with the switch off");
+      await waitFor(() => toIphone().length === 2, 10_000);
+      expect(toIphone()).toEqual(["card-switch-off", "card-switch-off-next"]);
+      expect(tokens()).not.toContain(ipadPushes.token);
+      expect(macShown).toEqual([]);
+
+      // Seen on a computer with the switch off: the withdrawal still goes.
+      const seen = shown.get("card-switch-off");
+      if (!seen?.lifecycleId || !seen.currentUpdateId) throw new Error("the card has an update");
+      await mac.invoke("inf:cards:seen-update", [seen.id, seen.lifecycleId, seen.currentUpdateId]);
+      await waitFor(() => withdrawals.length === withdrawnBefore + 1, 10_000);
+      const withdrawal = phonePushRelayRequestSchema.parse(
+        JSON.parse(withdrawals[withdrawnBefore] ?? ""),
+      );
+      expect(withdrawal.token).toBe(pushes.token);
+      const bytes = Buffer.from(withdrawal.sealed, "base64url");
+      const decipher = createDecipheriv(
+        "aes-256-gcm",
+        Buffer.from(pushes.key, "base64url"),
+        bytes.subarray(0, 12),
+      );
+      decipher.setAuthTag(bytes.subarray(bytes.length - 16));
+      const text = Buffer.concat([
+        decipher.update(bytes.subarray(12, bytes.length - 16)),
+        decipher.final(),
+      ]).toString("utf8");
+      expect(phonePushWithdrawalSchema.parse(JSON.parse(text)).cards).toEqual([
+        { cardId: "card-switch-off", pushes: [expect.any(String)] },
+      ]);
+
+      // Someone at a computer still holds the phone's push with the switch off:
+      // a card seen there meanwhile never reaches the phone, so a push that
+      // went while they were there shows up in the list.
+      await mac.invoke("inf:window:someone-here", [true]);
+      await card("card-switch-off-held", "Held while someone is here");
+      await card("card-switch-off-held-seen", "Seen while someone is here");
+      const heldSeen = shown.get("card-switch-off-held-seen");
+      if (!heldSeen?.lifecycleId || !heldSeen.currentUpdateId)
+        throw new Error("the card has an update");
+      await mac.invoke("inf:cards:seen-update", [
+        heldSeen.id,
+        heldSeen.lifecycleId,
+        heldSeen.currentUpdateId,
+      ]);
+      await waitFor(
+        () => shown.get("card-switch-off-held-seen")?.currentUpdateSeen === true,
+        10_000,
+      );
+      await mac.invoke("inf:window:someone-here", [false]);
+      await waitFor(() => toIphone().length >= 3, 10_000);
+      expect(toIphone().slice(2)).toEqual(["card-switch-off-held"]);
+      expect(tokens()).not.toContain(ipadPushes.token);
+      expect(macShown).toEqual([]);
+
+      // The switch on again: this computer shows its own notifications.
+      await core.dispatch("inf:settings:notifications:set", [true]);
+      await card("card-switch-on", "Shown here with the switch on");
+      await waitFor(() => toIphone().includes("card-switch-on"), 10_000);
+      expect(toIphone()).toEqual([
+        "card-switch-off",
+        "card-switch-off-next",
+        "card-switch-off-held",
+        "card-switch-on",
+      ]);
+      expect(macShown).toEqual(["card-switch-on"]);
+    } finally {
+      macShows = false;
+      detach();
+      await core.dispatch("inf:settings:notifications:set", [true]);
+      await mac.close();
+      await iphone.phone.close();
+      await ipad.phone.close();
+      await core.dispatch("inf:devices:remove", [iphone.grant.deviceId]);
+      await core.dispatch("inf:devices:remove", [ipad.grant.deviceId]);
+      await core.dispatch("inf:devices:remove", [macGrant.deviceId]);
+    }
+  }, 60_000);
 });
 
 // The plan's builder's spec for Android phones (contract change
@@ -952,4 +1137,183 @@ describe("an Android phone's cards reach it sealed through the relay's FCM path"
       await core.dispatch("inf:devices:remove", [grant.deviceId]);
     }
   }, 90_000);
+});
+
+// #656: on an update, the reporter's computer showed a notification for the
+// What's new note, and turning every notification off was the only way to
+// stop it. The note goes up while the app starts, before any window is in
+// front, so both the computer's notifier and a paired phone's saw it as a
+// new card. The arrival of a note Infinitary writes from its own copy makes
+// no notification on any surface, while a card arriving after it still does.
+
+/** The version `fakeHost` runs, and the one the profile last opened. */
+const VERSION = "9.9.9";
+const EARLIER = "9.9.8";
+const sha = (n: number) => n.toString(16).padStart(40, "0");
+const entry = (id: string, title: string): NoteEntry => ({
+  id,
+  kind: "fix",
+  area: "updates",
+  title,
+  provenance: { origin: "change" },
+});
+const manifest = (version: string, ids: string[], source: number): ReleaseManifest => ({
+  version,
+  channel: "stable",
+  sourceCommit: sha(source),
+  date: "2026-12-20",
+  promotedFrom: null,
+  entryIds: [...ids].sort(),
+});
+/** The catalog a packaged 9.9.9 carries: one change since the 9.9.8 the profile last opened. */
+const CATALOG: Catalog = {
+  schema: 1,
+  release: { version: VERSION, sourceCommit: sha(2) },
+  entries: [
+    entry("zoomed-diagram-sharp", "Card diagrams stay sharp when you zoom back out"),
+    entry("app-notes-quiet", "What's new no longer sends a notification"),
+  ],
+  releases: [
+    manifest(EARLIER, ["zoomed-diagram-sharp"], 1),
+    manifest(VERSION, ["zoomed-diagram-sharp", "app-notes-quiet"], 2),
+  ],
+};
+
+/** The profile last opened `EARLIER`, a day ago, so this launch is an update. */
+function lastOpened(userDataDir: string): void {
+  const db = openDatabase(userDataDir);
+  try {
+    const settings = new SettingsStore(db);
+    settings.setReleaseTracking({
+      ...settings.getReleaseTracking(),
+      profile: "legacy",
+      baseline: { version: EARLIER, source: sha(1), recordedAt: Date.now() - 86_400_000 },
+      previous: { version: "9.9.7", source: null, recordedAt: Date.now() - 2 * 86_400_000 },
+    });
+  } finally {
+    db.close();
+  }
+}
+
+/** The card a sealed push carries, opened with the phone's key as the phone opens it. */
+function openedPush(key: string, raw: string) {
+  const request = phonePushRelayRequestSchema.parse(JSON.parse(raw));
+  const bytes = Buffer.from(request.sealed, "base64url");
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    Buffer.from(key, "base64url"),
+    bytes.subarray(0, 12),
+  );
+  decipher.setAuthTag(bytes.subarray(bytes.length - 16));
+  const text = Buffer.concat([
+    decipher.update(bytes.subarray(12, bytes.length - 16)),
+    decipher.final(),
+  ]).toString("utf8");
+  return phonePushCardSchema.parse(JSON.parse(text));
+}
+
+describe("Infinitary's own notes on an update launch (#656)", () => {
+  const owned: { dirs: string[]; relay?: import("node:http").Server; core?: Core } = { dirs: [] };
+  const env = ["PI_OFFLINE", "INFINITARY_PUSH_RELAY_URL", "INFINITARY_RELEASE_NOTES_DIR"] as const;
+  const saved = Object.fromEntries(env.map((name) => [name, process.env[name]]));
+
+  afterEach(async () => {
+    await owned.core?.dispose();
+    const relay = owned.relay;
+    if (relay) await new Promise<void>((resolve) => relay.close(() => resolve()));
+    for (const dir of owned.dirs) rmSync(dir, { recursive: true, force: true });
+    for (const name of env) {
+      if (saved[name] === undefined) delete process.env[name];
+      else process.env[name] = saved[name];
+    }
+  });
+
+  it("#656 shows and pushes nothing for What's new with no window in front, and still does for a later card", async () => {
+    const posted: string[] = [];
+    const { createServer } = await import("node:http");
+    owned.relay = createServer((request, response) => {
+      let raw = "";
+      request.on("data", (chunk: Buffer) => {
+        raw += chunk.toString("utf8");
+      });
+      request.on("end", () => {
+        if (request.method === "POST" && request.url === "/v1/push") posted.push(raw);
+        response.statusCode = 204;
+        response.end();
+      });
+    });
+    const relay = owned.relay;
+    await new Promise<void>((resolve) => relay.listen(0, "127.0.0.1", resolve));
+    const { port } = relay.address() as import("node:net").AddressInfo;
+    const userDataDir = scratchDir("infinitary-core-app-notes-");
+    const notesDir = scratchDir("infinitary-core-app-notes-catalog-");
+    owned.dirs.push(userDataDir, notesDir);
+    writeFileSync(join(notesDir, "release-notes.json"), JSON.stringify(CATALOG));
+    process.env.PI_OFFLINE = "1";
+    process.env.INFINITARY_PUSH_RELAY_URL = `http://127.0.0.1:${port}/v1/push`;
+    const pushes = {
+      token: randomBytes(32).toString("hex"),
+      environment: "development" as const,
+      grant: `1797811200.${randomBytes(32).toString("base64url")}`,
+      key: randomBytes(32).toString("base64url"),
+    };
+
+    // The earlier version's run: pair an iPhone that asks for pushes, then quit.
+    {
+      const core = await startCore(fakeHost(userDataDir).host);
+      owned.core = core;
+      const { connection, at } = await serveConnection(core);
+      const { link } = await core.dispatch("inf:devices:invite", [{ kind: "mac", at }]);
+      await connection.settled();
+      const phone = await connectClient(
+        await claimLink(link, { ...AT_FIRST_LAUNCH, name: "iPhone" }),
+        {
+          system: { system: "ios" },
+        },
+      );
+      expect(await phone.invoke("inf:devices:push", [pushes])).toEqual({ kept: true });
+      await phone.close();
+      await connection.close();
+      await core.dispose();
+      owned.core = undefined;
+    }
+    const before = posted.length;
+
+    // The update: this launch runs 9.9.9 and carries its notes; Notifications
+    // is on and no window is in front, as when the app starts.
+    lastOpened(userDataDir);
+    process.env.INFINITARY_RELEASE_NOTES_DIR = notesDir;
+    const shell = fakeHost(userDataDir);
+    const core = await startCore(shell.host);
+    owned.core = core;
+    const stack = core.services.supervisor.cards.snapshot();
+    const note = stack[0];
+    expect(note).toMatchObject({ title: `What’s new in stable ${VERSION}`, appNote: true });
+
+    // A card about the person's work, after the note: its broadcast follows
+    // the note's, so a notice or push for the note would come before it.
+    let seen = false;
+    const detach = core.events.subscribe((channel, payload) => {
+      if (channel === "inf:cards" && (payload as Card[]).some((card) => card.id === "card-venue"))
+        seen = true;
+    });
+    core.services.supervisor.cards.hostCards.addSystemNoteCard(
+      "card-venue",
+      "Pick a venue for the launch",
+      "<p>Three venues are free that week.</p>",
+    );
+    await waitFor(() => seen, 10_000);
+    detach();
+    await waitFor(() => posted.length > before, 10_000);
+    await waitFor(() => shell.notified.length > 0, 10_000);
+
+    expect(core.services.supervisor.cards.has(note?.id ?? "")).toBe(true);
+    expect({
+      notified: shell.notified,
+      pushed: posted.slice(before).map((raw) => openedPush(pushes.key, raw).cardId),
+    }).toEqual({
+      notified: [expect.objectContaining({ cardId: "card-venue", title: m.uiCardKindNote() })],
+      pushed: ["card-venue"],
+    });
+  }, 120_000);
 });

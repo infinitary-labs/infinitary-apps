@@ -2,9 +2,12 @@ import { randomUUID } from "node:crypto";
 import { lstatSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileSizeWords } from "@shared/attachments";
+import { said } from "@shared/i18n/said";
 import type { KeptFilesKeep } from "@shared/keptFiles";
-import type { AppPaths } from "../paths";
-import { lstat, mkdir, readdir, readFile, rename, rm } from "../plainFs";
+import { crewStore, removeStore } from "../antigravity/antigravityHomes";
+import { type AppPaths, crewmateSessionsDir } from "../paths";
+import { lstat, mkdir, readdir, readFile, rm } from "../plainFs";
+import { renameUnlocking } from "../removePastRefusals";
 import type { TaskRetentionFields } from "../storage/taskRecords";
 import { type KeptWorkingFiles, keptTempNote } from "./keptWorkingFiles";
 import { TaskService } from "./taskService";
@@ -199,7 +202,7 @@ export async function removeOwnedTempFolder(
     ? await keepApart(temp)
     : await mkdir(trashDir, { recursive: true })
         .catch(() => undefined)
-        .then(() => rename(temp, aside))
+        .then(() => renameUnlocking(temp, aside))
         .then(
           () => true,
           () => false,
@@ -243,7 +246,10 @@ export type TaskTempFilesOptions = {
    * files from outside, which go at the close whatever the setting, and
    * only clean-temp reaches them there.
    */
-  keep?: Pick<KeptWorkingFiles, "keptUntil" | "keepTemp" | "keepThere" | "keptThere">;
+  keep?: Pick<
+    KeptWorkingFiles,
+    "keptUntil" | "keepTemp" | "keepThere" | "keptThere" | "homeTempWent"
+  >;
 };
 
 /**
@@ -251,7 +257,11 @@ export type TaskTempFilesOptions = {
  * then retries a removal that could not finish. Live work does not hold
  * the folder: a successor reads evidence, not this temporary folder.
  * Open and active tasks, including a failure that can resume, are never
- * touched, because their records are not closed.
+ * touched, because their records are not closed. The same close removes
+ * the Antigravity program's own folder from the task's record here, its
+ * conversations and sign-in with it (`removeStore`): a closed task resumes
+ * none. The first pass after a start, which reads every closed task, removes
+ * what earlier versions left.
  */
 export class TaskTempFiles {
   private readonly cleared = new Set<string>();
@@ -328,6 +338,8 @@ export class TaskTempFiles {
       if (this.cleared.has(key)) continue;
       this.retry.add(record.id);
       try {
+        await this.options.leftoversSettled?.(record.id);
+        const storeWent = await this.removeProgramStore(record.id);
         const result = await this.remove(record);
         if (result.status === "pending") {
           this.notePending(record.id, result.reason);
@@ -336,6 +348,7 @@ export class TaskTempFiles {
         if (result.status === "removed" && result.bytes > 0)
           this.noteRemoved(record.id, record.closedAt, result.bytes);
         if (result.status === "kept") this.noteKept(record.id, record.closedAt, result.bytes);
+        if (!storeWent) continue;
         this.cleared.add(key);
         this.retry.delete(record.id);
       } catch (caught) {
@@ -344,8 +357,18 @@ export class TaskTempFiles {
     }
   }
 
+  /** Whether the task's record here holds no program folder now; one still in use stays for the next pass. */
+  private async removeProgramStore(taskId: string): Promise<boolean> {
+    try {
+      await removeStore(crewStore(crewmateSessionsDir(this.options.paths, taskId)));
+      return true;
+    } catch (caught) {
+      console.warn(`[tasks] ${taskId}'s Antigravity folder stays for now:`, caught);
+      return false;
+    }
+  }
+
   private async remove(record: TaskRetentionFields): Promise<TempRemoval> {
-    await this.options.leftoversSettled?.(record.id);
     // The files its reports handed on stay: a steer after the close still
     // hands them, and they go with its other leftover files a week on, or
     // later while live work builds on it (`closedTaskFiles.ts`).
@@ -358,29 +381,35 @@ export class TaskTempFiles {
           : undefined;
       const result = await this.options.removePlaced(record, keep);
       if (keep && result.status === "kept")
-        this.options.keep?.keptThere(record.id, keep, [TEMP_DIR_NAME]);
+        await this.options.keep?.keptThere(record.id, keep, [TEMP_DIR_NAME]);
       return result;
     }
     const keep = this.options.keep;
     const closedAt = record.closedAt;
     const keeping = keep && closedAt !== null && keep.keptUntil(closedAt) !== null;
-    return removeOwnedTempFolder(
+    const result = await removeOwnedTempFolder(
       join(this.options.paths.crewmatesDir, record.id),
       this.options.paths.worktreeTrashDir,
       record.id,
       this.options.deleteInBackground,
       keeping ? (temp) => keep.keepTemp(record.id, closedAt, temp) : undefined,
     );
+    if (result.status !== "pending") await keep?.homeTempWent(record.id);
+    return result;
   }
 
   // Each note is written once: the pass tries every task it could not clear
   // again, so its check reads the task's notes alone, never its history.
   private noteRemoved(taskId: string, closedAt: number, bytes: number): void {
     if (this.options.tasks.hasNoteWith(taskId, "tempRemoved", closedAt)) return;
-    this.options.tasks.note(taskId, `temporary files removed, ${fileSizeWords(bytes)}`, {
-      news: false,
-      data: { tempRemoved: closedAt, bytes },
-    });
+    this.options.tasks.note(
+      taskId,
+      said("recordNoteTaskTempRemoved", { size: fileSizeWords(bytes) }),
+      {
+        news: false,
+        data: { tempRemoved: closedAt, bytes },
+      },
+    );
   }
 
   private noteKept(taskId: string, closedAt: number, bytes: number): void {
@@ -400,7 +429,7 @@ export class TaskTempFiles {
 
   private notePending(taskId: string, reason: string): void {
     if (this.options.tasks.hasNoteWith(taskId, "tempPending", reason)) return;
-    this.options.tasks.note(taskId, `temporary files kept: ${reason}`, {
+    this.options.tasks.note(taskId, said("recordNoteTaskTempPending", { reason }), {
       news: false,
       data: { tempPending: reason },
     });

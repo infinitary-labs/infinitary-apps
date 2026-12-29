@@ -1,7 +1,10 @@
 import { CARD_DRAFTS } from "@shared/cardDrafts";
 import { fillShownBodies } from "../cards/draftFill";
 import { changesOff, isView } from "../devices/viewWords";
+import { ReadRound, windowReads } from "../plugins/reads/oneTime";
 import { type DraftBase, type DraftLocal, DraftSync, withDraftAnswers } from "./draftSync";
+import { homeCardsOf } from "./predictedCards";
+import { homeTakesReviewModels } from "./reviewModelPicks";
 import { withoutKey } from "./stack";
 import type { ShellGet, ShellSet, ShellState } from "./store";
 import { forgetTaken, markTaken } from "./takenDrafts";
@@ -42,8 +45,12 @@ function typingReply(cardId: string): boolean {
 
 const localOf = (state: ShellState, cardId: string): DraftLocal => ({
   answers: state.cardAnswers[cardId]?.answers ?? null,
+  pageSet: state.cardAnswers[cardId]?.pageSet,
   words: state.replyDrafts[cardId] ?? null,
   notes: state.replyNotes[cardId] ?? null,
+  reviewModel: homeTakesReviewModels(state.thisMac)
+    ? (state.reviewModelPicks[cardId] ?? null)
+    : undefined,
 });
 
 /**
@@ -67,7 +74,7 @@ export function startCardDrafts(
   const sync = new DraftSync({
     local: (cardId) => localOf(get(), cardId),
     lifecycle: (cardId) => {
-      const card = get().cards.find((shown) => shown.id === cardId);
+      const card = homeCardsOf(get()).find((shown) => shown.id === cardId);
       return card ? (card.lifecycleId ?? null) : undefined;
     },
     apply: (cardId, parts) => {
@@ -107,6 +114,14 @@ export function startCardDrafts(
                 : withoutKey(s.replyNotes, cardId),
             }
           : {}),
+        // A window whose home reads no pick draws no menu, so it keeps none.
+        ...(parts.reviewModel !== undefined && homeTakesReviewModels(s.thisMac)
+          ? {
+              reviewModelPicks: parts.reviewModel
+                ? { ...s.reviewModelPicks, [cardId]: parts.reviewModel }
+                : withoutKey(s.reviewModelPicks, cardId),
+            }
+          : {}),
       }));
     },
     send: (cardId, change) => send(cardId, change),
@@ -138,17 +153,18 @@ export function startCardDrafts(
     return (await window.infinitary.app.healthcheck()).changes?.includes(CARD_DRAFTS) ?? false;
   };
   // Read only over a loaded stack, so each card's opening is known when its draft is taken.
-  const readAll = async () => {
+  const readAll = async (round = new ReadRound()) => {
     if (!get().cardsSnapshotLoaded) return;
     try {
       if (!(await homeKeepsDrafts())) return;
-      const drafts = await read();
+      const drafts = await round.ask("inf:cards:drafts", [], read);
       const s = get();
       sync.welcome(drafts, [
-        ...s.cards.map((card) => card.id),
+        ...homeCardsOf(s).map((card) => card.id),
         ...Object.keys(s.cardAnswers),
         ...Object.keys(s.replyDrafts),
         ...Object.keys(s.replyNotes),
+        ...Object.keys(s.reviewModelPicks),
       ]);
     } catch {
       // Out of reach: read again at the next welcome.
@@ -190,31 +206,36 @@ export function startCardDrafts(
       ...Object.keys(previous.replyDrafts),
       ...Object.keys(state.replyNotes),
       ...Object.keys(previous.replyNotes),
+      ...Object.keys(state.reviewModelPicks),
+      ...Object.keys(previous.reviewModelPicks),
     ])) {
       if (
         state.cardAnswers[cardId] === previous.cardAnswers[cardId] &&
         state.replyDrafts[cardId] === previous.replyDrafts[cardId] &&
-        state.replyNotes[cardId] === previous.replyNotes[cardId]
+        state.replyNotes[cardId] === previous.replyNotes[cardId] &&
+        state.reviewModelPicks[cardId] === previous.reviewModelPicks[cardId]
       )
         continue;
       sync.changed(cardId, localOf(previous, cardId), localOf(state, cardId));
     }
-    if (state.cards !== previous.cards) {
+    // The home's list, not the drawn one: a card pressed away keeps its draft until the home has it.
+    const [listed, listedBefore] = [homeCardsOf(state), homeCardsOf(previous)];
+    if (listed !== listedBefore) {
       // A card that left lets its draft here go; one opened anew under the
       // same id, now or before this window started, also drops the picks,
       // words and notes this window held for its earlier opening, before
       // its body draws.
-      const present = new Set(state.cards.map((card) => card.id));
-      for (const card of previous.cards)
+      const present = new Set(listed.map((card) => card.id));
+      for (const card of listedBefore)
         if (!present.has(card.id)) {
           sync.forget(card.id);
           waitingWords.delete(card.id);
           forgetTaken(card.id);
         }
       const anew: string[] = [];
-      const before = new Map(previous.cards.map((card) => [card.id, card.lifecycleId ?? null]));
+      const before = new Map(listedBefore.map((card) => [card.id, card.lifecycleId ?? null]));
       let arrived = false;
-      for (const card of state.cards) {
+      for (const card of listed) {
         const opening = card.lifecycleId ?? null;
         const known = knownOpening(card.id);
         openings.set(card.id, opening);
@@ -231,26 +252,16 @@ export function startCardDrafts(
           cardAnswers: anew.reduce((left, id) => withoutKey(left, id), s.cardAnswers),
           replyDrafts: anew.reduce((left, id) => withoutKey(left, id), s.replyDrafts),
           replyNotes: anew.reduce((left, id) => withoutKey(left, id), s.replyNotes),
+          reviewModelPicks: anew.reduce((left, id) => withoutKey(left, id), s.reviewModelPicks),
         }));
       // A card or opening the stack now holds may have a draft this window
       // heard before it knew the card, or never read.
       if (arrived) reread = true;
     }
-    // Each welcome: the link to the first mate came back, replayed or not,
-    // or a Mac this one controls came back in reach; live frames and changes
-    // sent meanwhile went nowhere.
-    const before = previous.thisMac;
-    const now = state.thisMac;
-    if (before !== now && now && before?.role === now.role) {
-      const back =
-        (now.linkBack ?? 0) > (before.linkBack ?? 0) ||
-        (now.caughtUp ?? 0) > (before.caughtUp ?? 0) ||
-        (now.role === "view" && changesOff(before) && !changesOff(now));
-      if (back) reread = true;
-    }
     if (state.cardsSnapshotLoaded && !previous.cardsSnapshotLoaded) reread = true;
     if (reread) void readAll();
   });
+  windowReads.follow(readAll);
   void readAll();
   return sync;
 }

@@ -1,3 +1,4 @@
+import { CHANGE_SETTING_OP } from "./settingPress.ts";
 import { TERMINAL_STEP_OP } from "./terminalStep.ts";
 
 /**
@@ -37,7 +38,9 @@ import { TERMINAL_STEP_OP } from "./terminalStep.ts";
  * same way with the ticked rows on `inf:secrets:bring`. The offer of
  * the event screen turns Screen automation events on with
  * `turn-on-event-screen` (`arg` = the disclosure version the card showed;
- * docs/automation.md, "Offering the screen"). A rule's run card answers
+ * docs/automation.md, "Offering the screen"). A setting's own card changes it
+ * with `change-setting` (`arg` = `SettingPressArg` as JSON;
+ * primitives/app-actions.md, "A card whose press changes the setting"). A rule's run card answers
  * its rows with `answer-run-card` (`arg` = `send` or `decline` and the
  * rule's id, joined by a colon; docs/automation.md, "A run's card"). `plan-queue`
  * and `keep-delivery` are retired: a card saved by an earlier version may
@@ -56,6 +59,9 @@ export const FSEVENTSD_AUTO_RESTART_OP = "restart-fseventsd-automatic" as const;
 /** Removes a Mac's automatic restart job once Computer cleanup is off. */
 export const FSEVENTSD_AUTO_OFF_OP = "turn-off-fseventsd-automatic" as const;
 
+/** Interrupts the first mate's turn from its quiet card (`arg` = the turn's id, so a late press ends no later one). */
+export const INTERRUPT_FIRSTMATE_OP = "interrupt-firstmate" as const;
+
 export const HOST_OPS = [
   FSEVENTSD_RESTART_OP,
   FSEVENTSD_AUTO_RESTART_OP,
@@ -65,6 +71,7 @@ export const HOST_OPS = [
   "decline-move-back",
   "decline-offer",
   "retry-firstmate",
+  INTERRUPT_FIRSTMATE_OP,
   "try-again",
   "keep-going-on-credits",
   "use-saved-reset",
@@ -94,6 +101,7 @@ export const HOST_OPS = [
   "secrets-keep",
   "turn-on-event-screen",
   "secrets-bring",
+  CHANGE_SETTING_OP,
   "answer-run-card",
   // Run in Terminal on a step's card (`arg` = `TerminalStepPress` as JSON; docs/required-actions.md).
   TERMINAL_STEP_OP,

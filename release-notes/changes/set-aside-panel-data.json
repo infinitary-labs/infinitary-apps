@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "id": "set-aside-panel-data",
+      "kind": "fix",
+      "area": "devices",
+      "title": "A move leaves old panel data intact",
+      "body": "When your first mate moves to another computer, the old record on the computer it left includes the data your panels saved. The 30-day clean-up and Delete Google content and Delete X content still cover panels in use. They leave the old copy of panel data untouched.",
+      "noPicture": "The settings and Delete controls look the same.",
+      "noDocsSite": "The integrations page already explains that old copies stay until removed.",
+      "provenance": {
+        "origin": "change"
+      }
+    }
+  ],
+  "exclusions": []
+}

@@ -1,5 +1,4 @@
 import {
-  chmodSync,
   cpSync,
   existsSync,
   mkdirSync,
@@ -9,6 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { writeNodeStandIn } from "../helpers/nodeStandIn";
 import { scratchDir } from "../helpers/scratchDirs";
 
 /**
@@ -17,8 +17,8 @@ import { scratchDir } from "../helpers/scratchDirs";
  * is given, as the window that starts the command asks it to (docs/run.md,
  * "The window starts it"), so no journey loads a real agent or starts a
  * real service. A job runs under a small supervisor that starts it again
- * after a failed exit and never after a clean one, as the agent and the
- * unit the window writes ask (`bootPlist`, `bootUnit`). It writes down
+ * after a failed exit and never after a clean one or a stop, as the agent and
+ * the unit the window writes ask (`bootPlist`, `bootUnit`). It writes down
  * each run it started, by its process number, and each start or stop it
  * was asked for, and ends its supervisors when the journey ends. A run is
  * signalled only by the supervisor that started it, named by its run number
@@ -26,6 +26,9 @@ import { scratchDir } from "../helpers/scratchDirs";
  * signal reaches a process that took an ended run's number; a stop goes
  * through the supervisor too, and is said done only once it exited.
  */
+
+/** How long a supervisor waits before it starts a failed job again. */
+export const RESTART_MS = 1_000;
 
 /** The supervisor and its job, in the stand-in's own program; `__STATE__` is its folder. */
 const PROGRAM = String.raw`
@@ -127,14 +130,17 @@ function running(label) {
 // Stopping a job takes it away, as launchd's bootout unloads it, until it is started again.
 const goneFile = (label) => join(STATE, label + ".gone");
 // A stop the journey asked to race: the job's run fails just before the stop takes effect, and
-// the stop waits until its supervisor has started it again as another process.
+// the stop waits until its supervisor has started it again as another process. The app asks its run
+// to stop before it asks here, so that run may have ended cleanly by now: the file holds the run
+// number the race is for, and that run's end counts as a failure whatever its exit.
+const raceFile = (label) => join(STATE, label + ".restart-on-stop");
+const racedRun = (label) => existsSync(raceFile(label)) ? Number(readFileSync(raceFile(label), "utf8")) : null;
 function restartFirst(label) {
-  const file = join(STATE, label + ".restart-on-stop");
-  if (!existsSync(file) || !running(label)) return;
-  rmSync(file, { force: true });
-  const before = runsOf(label);
-  signalRun(label, "SIGKILL", before.length);
-  for (let i = 0; i < 600 && !(runsOf(label).length > before.length && alive(Number(runsOf(label)[before.length]))); i++) spawnSync("sleep", ["0.05"]);
+  const raced = racedRun(label);
+  if (raced === null || !running(label)) return;
+  signalRun(label, "SIGKILL", raced);
+  for (let i = 0; i < 600 && !(runsOf(label).length > raced && alive(Number(runsOf(label)[raced]))); i++) spawnSync("sleep", ["0.05"]);
+  rmSync(raceFile(label), { force: true });
 }
 // Stops the job through its supervisor, as bootout and systemctl stop do, and says it is unloaded
 // only once that supervisor has exited: a stop that did not end it in time fails (code 1), as does
@@ -194,16 +200,25 @@ function supervise(label) {
   let gen = runsOf(label).length;
   let stopping = false;
   let kicked = false;
+  // Switches of the journey's own, before the app's words, as a command takes them.
+  const switchFile = join(STATE, label + ".switches");
+  const switches = existsSync(switchFile) ? JSON.parse(readFileSync(switchFile, "utf8")) : [];
+  const at = switches.length ? job.words.indexOf("run") : job.words.length;
   const start = () => {
+    // A restart can come due in the turn that took a stop, before the exit that stop queued: a run
+    // started then would outlive this supervisor, with nothing left to end it.
+    if (stopping) return;
     // Its own process group, as launchd and systemd start a job's program in a session of its own.
-    child = spawn(job.words[0], job.words.slice(1), { stdio: "inherit", detached: true, env: { ...process.env, ...job.env } });
+    // A launch that fails, as launchd counts one: a run of its own that exits 78 (INF-7226's macOS reading).
+    if (existsSync(join(STATE, "fail-launches"))) child = spawn(process.execPath, ["-e", "process.exit(78)"], { stdio: "inherit", detached: true });
+    else child = spawn(job.words[0], [...job.words.slice(1, at), ...switches, ...job.words.slice(at)], { stdio: "inherit", detached: true, env: { ...process.env, ...job.env } });
     appendFileSync(join(STATE, label + ".runs"), child.pid + "\n");
     gen += 1;
     child.on("exit", (code) => {
       appendFileSync(join(STATE, label + ".exits"), String(code) + "\n");
-      if (stopping || (code === 0 && !kicked)) { rmSync(pidFile(label), { force: true }); process.exit(0); }
+      if (stopping || (code === 0 && !kicked && racedRun(label) !== gen)) { rmSync(pidFile(label), { force: true }); process.exit(0); }
       kicked = false;
-      setTimeout(start, 1000);
+      setTimeout(start, ${RESTART_MS});
     });
   };
   const live = () => child !== null && child.exitCode === null && child.signalCode === null;
@@ -300,11 +315,17 @@ export type ServiceManagerStandIn = {
   /** Each run's exit code, in order; null for a signal. */
   exits: (label: string) => (number | null)[];
   running: (label: string) => boolean;
+  /** Starts each run of the job with these switches too, such as `--inspect=0`; set before its first. */
+  switches: (label: string, switches: string[]) => void;
+  /** What the job's runs said, on both outputs, in order. */
+  said: (label: string) => string;
   /** Refuses the next `count` starts it is asked for, as launchd refuses an agent whose background item is off. */
   refuseStarts: (count: number) => void;
+  /** Fails every launch of a run from now on, as where launchd cannot run the job's program. */
+  failLaunches: () => void;
   /** On Linux, fails every `--user` ask, as where this user's systemd does not run. */
   noUserManager: () => void;
-  /** At the job's next stop, its run fails first and the job starts it again as another process before the stop takes effect. */
+  /** At the job's next stop, its run now fails first, even one that ended by itself as the app asked it to, and the job starts it again as another process before the stop takes effect. */
   restartOnStop: (label: string) => void;
   /** At the job's next stop, its supervisor dies before it stops its run, which it leaves running. */
   crashOnStop: (label: string) => void;
@@ -315,6 +336,11 @@ export type ServiceManagerStandIn = {
    * when the supervisor did not answer, the ask then taken back unless it was already taken.
    */
   signal: (label: string, signal: NodeJS.Signals, pid: number) => Promise<SupervisorAnswer>;
+  /**
+   * Stops that run as the service manager itself stops its job, which it never starts again: its
+   * supervisor ends with it.
+   */
+  stop: (label: string, pid: number) => Promise<SupervisorAnswer>;
   /** Whether that run is "stopped" (suspended) or "running", as its supervisor reads it, or "gone". */
   state: (label: string, pid: number) => Promise<SupervisorAnswer>;
   /** Every start or stop it was asked for, by its words, in order; readings are left out. */
@@ -334,14 +360,13 @@ export function serviceManagerStandIn(homeDir: string): ServiceManagerStandIn {
   const program = join(dir, process.platform === "linux" ? "systemctl" : "launchctl");
   const state = join(dir, "state");
   mkdirSync(state, { recursive: true });
-  writeFileSync(
+  writeNodeStandIn(
     program,
-    `#!${process.execPath}\n${PROGRAM.replace("__STATE__", JSON.stringify(state)).replaceAll(
+    PROGRAM.replace("__STATE__", JSON.stringify(state)).replaceAll(
       "__UNITS__",
       JSON.stringify(join(homeDir, ".config", "systemd", "user")),
-    )}`,
+    ),
   );
-  chmodSync(program, 0o755);
   const lines = (label: string, kind: "runs" | "exits") => {
     const file = join(state, `${label}.${kind}`);
     return existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean) : [];
@@ -408,11 +433,20 @@ export function serviceManagerStandIn(homeDir: string): ServiceManagerStandIn {
     runs: (label) => lines(label, "runs").map(Number),
     exits: (label) => lines(label, "exits").map((code) => (code === "null" ? null : Number(code))),
     running,
+    switches: (label, switches) =>
+      writeFileSync(join(state, `${label}.switches`), JSON.stringify(switches)),
+    said: (label) => {
+      const file = join(state, `${label}.log`);
+      return existsSync(file) ? readFileSync(file, "utf8") : "";
+    },
+    failLaunches: () => writeFileSync(join(state, "fail-launches"), ""),
     refuseStarts: (count) => writeFileSync(join(state, "refuse"), String(count)),
     noUserManager: () => writeFileSync(join(state, "no-user-manager"), ""),
-    restartOnStop: (label) => writeFileSync(join(state, `${label}.restart-on-stop`), ""),
+    restartOnStop: (label) =>
+      writeFileSync(join(state, `${label}.restart-on-stop`), String(lines(label, "runs").length)),
     crashOnStop: (label) => writeFileSync(join(state, `${label}.crash-on-stop`), ""),
     signal: (label, signal, pid) => request(label, signal, pid),
+    stop: (label, pid) => request(label, "stop", pid),
     state: (label, pid) => request(label, "state", pid),
     asks: () => {
       const file = join(state, "asks");

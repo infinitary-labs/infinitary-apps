@@ -4,6 +4,7 @@ import { openInMemoryDatabase } from "../storage/db";
 import { InboxStore } from "../storage/inboxStore";
 import { seedTask } from "../tasks/seedTask";
 import { TaskService } from "../tasks/taskService";
+import { TIMELINE_CAP } from "../tasks/timelineCompaction";
 import { declareCheckAction, observeCheckRepair } from "./checkRepair";
 import { CHECK_WATCH_SLOW_MS } from "./checkWatch";
 import { type MainBranchReading, MainCheckWatcher } from "./mainCheckWake";
@@ -105,8 +106,8 @@ function setup() {
 }
 
 describe("a main failure's wake (INF-833 Fix 4)", () => {
-  // INF-2149: on a spent hourly allowance the read waits for GitHub's reset, not the usual pause.
-  it("reads the default branch again only at the reset GitHub named for a spent allowance", async () => {
+  // INF-2149: after reaching the hourly rate limit the read waits for GitHub's reset, not the usual pause.
+  it("reads the default branch again only at the reset GitHub named for a rate limit refusal", async () => {
     const { db, answer, poll, reads } = setup();
     try {
       const at = 1_700_000_060_000;
@@ -123,6 +124,28 @@ describe("a main failure's wake (INF-833 Fix 4)", () => {
       expect(reads).toHaveLength(1);
       await poll(resetAt);
       expect(reads).toHaveLength(2);
+    } finally {
+      db.close();
+    }
+  });
+
+  // The captain's ask after #1784, "check other hasNoteWith guards for the
+  // same fault": past the cap the reason folded as it was written, so each
+  // later read put it on the timeline again.
+  it("records a refusal reason once on a timeline past the compaction cap", async () => {
+    const { db, tasks, waiters, answer, poll, restart } = setup();
+    try {
+      const [waiter] = waiters;
+      if (!waiter) throw new Error("No task waits on main");
+      for (let pass = 1; pass <= TIMELINE_CAP + 1; pass += 1)
+        tasks.turns.recordReport(waiter.id, { text: `Pass ${pass} still waits on main.` });
+      answer({ kind: "failed", problem: "GitHub answered 403 to the check list" });
+      await poll();
+      restart();
+      await poll();
+      expect(
+        tasks.timeline(waiter.id).filter((event) => event.data?.mainCheckReadProblem),
+      ).toHaveLength(1);
     } finally {
       db.close();
     }

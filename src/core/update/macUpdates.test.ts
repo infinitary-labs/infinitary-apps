@@ -2,15 +2,18 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import { setCurrentLanguage } from "../../shared/i18n/current";
 import { type ManagedPolicy, PolicyLocked, policyOf, UNMANAGED } from "../../shared/managedPolicy";
 import type { UpdateChannel } from "../../shared/update";
 import { UPDATE_LATER, UPDATE_NOTICES, UPDATE_PROBLEMS } from "../../shared/updateWords";
+import { appPathsFor } from "../paths";
 import { type ChannelPolicy, channelPolicyOf } from "./channelLock";
 import {
   DIRECT_MAC_INSTALLATION,
   homebrewInstallationReceipt,
   parseMacInstallation,
 } from "./macInstallation";
+import { updateFailureRecordAt } from "./macUpdateFailures";
 import {
   createMacUpdateChecker,
   type MacUpdateDriver,
@@ -115,6 +118,29 @@ describe("INF-640 Mac update consent and channel ownership", () => {
       expect(f.driver.install).not.toHaveBeenCalled();
     },
   );
+
+  // Intent: the approved plan for outside request #679. The first mate's facts
+  // carry the channel and its offer every turn, "with no network read per turn".
+  it("tells the followed channel and its found offer without asking the release source", async () => {
+    const f = fixture("0.5.0-alpha.9");
+    expect(f.checker.known()).toEqual({ channel: "alpha", offered: null });
+    expect(f.driver.check).not.toHaveBeenCalled();
+    await f.checker.getStatus();
+    expect(f.checker.known()).toEqual({ channel: "alpha", offered: "0.5.0-alpha.10" });
+    // The window beside a first mate that a command started saves the choice from its own process.
+    writeFileSync(
+      join(f.dataRoot, UPDATE_CHANNEL_MARKER),
+      JSON.stringify({ schemaVersion: 1, channel: "stable" }),
+    );
+    expect(f.checker.known()).toEqual({ channel: "stable", offered: null });
+    expect(f.driver.check).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers no version that is not newer than the running one", async () => {
+    const f = fixture("0.5.0-alpha.10");
+    await f.checker.getStatus();
+    expect(f.checker.known()).toEqual({ channel: "alpha", offered: null });
+  });
 
   it("keeps the explicit channel and saved work during the old-cask handover", async () => {
     const root = scratchDir("inf-mac-old-cask-");
@@ -548,6 +574,25 @@ describe("an offered update on a direct Mac copy", () => {
     });
   });
 
+  // The ask: the update's problems read in the app's language. The window recognizes a failed
+  // check by its sentence, so that one leaves here as it is in every language.
+  it("words a failed install in the app's language, and keeps a failed check recognizable", async () => {
+    setCurrentLanguage("de");
+    try {
+      const f = clocked();
+      f.driver.check.mockRejectedValueOnce(new Error("offline"));
+      expect((await f.checker.checkNow()).problem).toBe("Updates could not be checked.");
+      f.driver.download.mockRejectedValueOnce(new Error("no such archive"));
+      expect(await f.checker.install()).toEqual({
+        ok: false,
+        problem:
+          "Das Update konnte nicht installiert werden. Versuche es erneut oder lade das Disk-Image von der Release-Seite herunter.",
+      });
+    } finally {
+      setCurrentLanguage("en");
+    }
+  });
+
   it("installs the newest version, read when Update and restart is pressed", async () => {
     const f = clocked();
     await f.checker.getStatus();
@@ -804,6 +849,24 @@ describe("following the version of the computer this copy controls", () => {
     expect(f.driver.install).toHaveBeenCalledTimes(2);
   });
 
+  // The captain's "why would it not go through by itself?": the app tries a failed update again,
+  // and a try after an install that staged nothing must not reinstall an archive that may be gone.
+  it("downloads the version again when followed after an install that failed with nothing staged", async () => {
+    const f = following("0.8.3");
+    f.driver.install.mockRejectedValueOnce(
+      new Error("The operation couldn’t be completed. (SQRLZipArchiverErrorDomain error -1.)"),
+    );
+    expect(await f.follow("0.8.4")).toEqual({ ok: true });
+    expect((await f.installFollowed("0.8.4", () => true)).ok).toBe(false);
+    // The failed install's own error is written after it answers; reading the record
+    // waits for that write, so it lands before this test's scratch folder goes.
+    await updateFailureRecordAt(appPathsFor(f.dataRoot).updateFailureRecordPath).read();
+    expect(await f.follow("0.8.4")).toEqual({ ok: true });
+    expect(f.driver.download.mock.calls.map((call) => call[0].version)).toEqual(["0.8.4", "0.8.4"]);
+    expect(await f.installFollowed("0.8.4", () => true)).toEqual({ ok: true });
+    expect(f.driver.install).toHaveBeenCalledTimes(2);
+  });
+
   it("offers the channel's own newest again once it stops following", async () => {
     const f = following("0.8.3");
     expect(await f.follow("0.8.4-alpha.649")).toEqual({ ok: true });
@@ -919,6 +982,7 @@ describe("a Mac copy whose organization locks the update channel", () => {
     });
     expect((await f.checker.getStatus()).channelLock).toBeUndefined();
     admin.lock("stable");
+    expect(f.checker.known()).toEqual({ channel: "stable", offered: null });
     expect(await f.checker.getStatus()).toMatchObject({
       channel: "stable",
       latestVersion: "0.4.1",

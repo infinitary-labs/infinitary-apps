@@ -18,7 +18,9 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
+import type { TaskRecord } from "../storage/taskRecords";
 import { legacyStateOf } from "../tasks/seedTask";
+import { taskFeedLine } from "../tasks/taskFeed";
 
 fakeCrewTimersEachTest();
 
@@ -26,8 +28,8 @@ fakeCrewTimersEachTest();
 const OVERFLOW = "This request exceeds the context window. Shorten it before trying again.";
 
 /** One turn ending as Pi ends it after its own overflow compact-and-retry failed. */
-async function overflow(crewmate: FakeCrewmate, taskId: string): Promise<void> {
-  crewmate.emit({ type: "turn_failed", taskId, error: OVERFLOW, contextOverflow: true });
+async function overflow(crewmate: FakeCrewmate, taskId: string, error = OVERFLOW): Promise<void> {
+  crewmate.emit({ type: "turn_failed", taskId, error, contextOverflow: true });
   crewmate.emit({ type: "turn_end", taskId });
   crewmate.finishPrompt();
   await tick();
@@ -70,7 +72,7 @@ it("continues a crewmate whose turn overflowed in one fresh conversation that ke
   expect(told.split("include the second log folder too")).toHaveLength(2);
   expect(legacyStateOf(tasks.get(taskId))).toBe("running");
   // The recovery is not an outage of the provider, and nobody is woken for it.
-  expect(inbox.outage(taskId).failures).toBe(0);
+  expect(inbox.holds.outage(taskId).failures).toBe(0);
   expect(ops.filter((line) => line.includes(OVERFLOW))).toHaveLength(0);
   await waitOutRetries(supervisor);
   expect(crewmate.promptCalls).toHaveLength(1);
@@ -103,10 +105,50 @@ it("stops retrying and tells the first mate when the fresh conversation overflow
   for (let round = 0; round < 4; round++) await waitOutRetries(supervisor);
   expect(sessionSpecs).toHaveLength(2);
   expect(fresh.promptCalls).toHaveLength(1);
-  expect(inbox.outage(taskId).failures).toBe(0);
+  expect(inbox.holds.outage(taskId).failures).toBe(0);
   // The first mate hears it once, as a failed turn it must act on.
   const told = ops.filter((line) => line.includes(OVERFLOW));
   expect(told).toHaveLength(1);
   expect(told[0]).not.toMatch(/still failing at the provider/);
   expect(legacyStateOf(tasks.get(taskId))).toBe("idle");
+});
+
+// INF-14709: Activity says what happens next even when the provider words the
+// limit in a way no rule names, as xAI's does (Pi's `isContextOverflow` reads it).
+it("says what happens next to a crewmate's full conversation, whatever words the provider used", async () => {
+  const words =
+    "This model's maximum prompt length is 131072 but the request contains 140213 tokens.";
+  const crewmate = fakeCrewmate();
+  const fresh = fakeCrewmate({
+    sessionId: "s2",
+    resume: { backend: "pi", sessionFile: "/tmp/s2.jsonl" },
+  });
+  const { supervisor, tasks } = setup(crewmate, { crewmates: [fresh] });
+  const { taskId } = await supervisor.intake.commission({
+    title: "Read the big logs",
+    intent: intentOf("read every log part and report"),
+  });
+  await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
+  await overflow(crewmate, taskId, words);
+  await vi.waitFor(() => expect(fresh.promptCalls).toHaveLength(1));
+  await overflow(fresh, taskId, words);
+
+  const record = tasks.get(taskId) as TaskRecord;
+  const lines = tasks
+    .timeline(taskId)
+    .filter((event) => event.kind === "failed")
+    .map((event) => [event.data?.error, taskFeedLine(record, event)?.text]);
+  // The first opens a fresh conversation now; the second leaves the next
+  // wake to open one, so it says the crewmate stopped and what starts it
+  // (outside issue #529, the wording the captain chose).
+  expect(lines).toEqual([
+    [
+      words,
+      "Problem: the conversation grew too long for the model - it goes on in a new conversation",
+    ],
+    [
+      words,
+      "Problem: the conversation grew too long for the model, so it stopped - a message or Nudge starts a new one",
+    ],
+  ]);
 });

@@ -1,8 +1,9 @@
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
+import { applyTaskBoardDelta } from "@shared/boardDelta";
 import type { FmEvent } from "@shared/events";
 import { SETUP_CARD_WORDS } from "@shared/projectSetup";
-import { applyTaskBoardDelta, type TaskBoard, type TaskBoardDelta } from "@shared/tasks";
+import type { TaskBoard, TaskBoardDelta } from "@shared/tasks";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { mockModelsJson } from "../../tests/e2e/mockModels";
 import {
@@ -376,7 +377,7 @@ describe("capture: every captain ask lands in a task", () => {
         const feed = await core.dispatch("inf:feed:recent", []);
         const keyed = feed.filter((line) => line.taskKey === key).map((line) => line.text);
         expect(keyed).toContain("Started");
-        expect(keyed.some((text) => text.startsWith("Reported"))).toBe(true);
+        expect(feed.some((line) => line.taskKey === key && line.event === "report")).toBe(true);
         // WI-11 retired `finish`: the idle crewmate was settled by a land, so its
         // close reads as the landing, not a decommission.
         expect(keyed.some((text) => text === "Merged")).toBe(true);

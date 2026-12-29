@@ -1,11 +1,14 @@
 import { parseServedInput } from "@shared/servedFrame";
 import { expect, it } from "vitest";
+import { freshDatabase } from "../../../tests/helpers/database";
+import { heldTools } from "../../../tests/helpers/fakeSession";
 import { fakeClockEachTest, setup, tick, toolsOf } from "../../../tests/helpers/firstmateHarness";
 import { publishedStory, repaired, storyFixture } from "../../../tests/helpers/savedStory";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { standingApproval } from "../../../tests/helpers/settleHarness";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { presentationCardBody } from "../forge/presentation";
+import { DecisionStore } from "../storage/decisionStore";
 import { seedTask } from "../tasks/seedTask";
 import { IDLE_IGNORED_MS, IDLE_WAKE_MS, STALL_WAKE_MS } from "./idleLadder";
 import { coveredNextStep, keptApprovalLine, keptNote } from "./mergeAuthorization";
@@ -80,7 +83,15 @@ const shape = { autonomy_ask: true, rigor_ask: "quick" as const, kind: "fix" as 
 
 function project() {
   const story = storyFixture();
+  const db = freshDatabase();
   const f = setup({
+    db,
+    mergeDecision: {
+      models: { allowsUse: () => true, switchMark: () => 0, decide: async () => ({}) },
+      words: () => "",
+      directions: () => [],
+      ledger: new DecisionStore(db),
+    },
     checkCi: async () => "red",
     completionPresentation: async () => ({
       title: story.title,
@@ -222,7 +233,7 @@ it("replays the crewmate's report and the first mate setting the held self-merge
   });
   await tick();
   const { card, head } = failedStory(f, taskId);
-  const report = f.crewSpecs[0]?.tools.find((tool) => tool.name === "report");
+  const report = heldTools(f.crewSpecs[0]).find((tool) => tool.name === "report");
   if (!report) throw new Error("Missing crewmate report tool");
   await report.run({
     text: evidence,
@@ -230,7 +241,7 @@ it("replays the crewmate's report and the first mate setting the held self-merge
       "Only the captain can decide whether to proceed with the failed integration check.",
   });
   await tick();
-  expect(f.supervisor.cards.threads.stackHold(card)).toEqual({ why: "merge" });
+  expect(f.supervisor.cards.place(card)).toEqual({ place: "waiting", wait: { for: "merge" } });
   const heldMerge = heldFact(f, taskId);
   expect(heldMerge).toEqual({ issuer: "autonomy", heldNote: card, head, checks: "red" });
   const wake = awake(f).find((line) =>
@@ -251,6 +262,13 @@ it("replays the crewmate's report and the first mate setting the held self-merge
   expect(f.supervisor.facts.taskAutonomy(taskId)).toBe(false);
   expect(heldFact(f, taskId)).toBeUndefined();
   expect(f.tasks.get(taskId)?.delivery?.ci).toBe("red");
+  const enable = await toolsOf(f.specs)
+    .get("update_task")
+    ?.execute("enable-without-captain-words", { task: taskId, autonomy: "on" });
+  expect(enable?.content[0]?.text).toContain(
+    "Enable autonomy only on the captain's explicit words",
+  );
+  expect(f.supervisor.facts.taskAutonomy(taskId)).toBe(false);
   const steer = `Revise your held story note ${card} as the usual Merge card. Keep its id.`;
   await toolsOf(f.specs)
     .get("steer_crewmate")
@@ -261,7 +279,7 @@ it("replays the crewmate's report and the first mate setting the held self-merge
       .flatMap((session) => [...session.prompts, ...session.steers])
       .some((message) => message.text.includes(steer)),
   ).toBe(true);
-  const emit = f.crewSpecs[0]?.tools.find((tool) => tool.name === "emit_card");
+  const emit = heldTools(f.crewSpecs[0]).find((tool) => tool.name === "emit_card");
   if (!emit) throw new Error("Missing crewmate card tool");
   const answer = await emit.run({
     id: "merge-meter",
@@ -274,7 +292,7 @@ it("replays the crewmate's report and the first mate setting the held self-merge
   const shown = f.cards().filter((entry) => entry.id === card);
   expect(shown, JSON.stringify(answer)).toHaveLength(1);
   expect(shown[0]?.actions.some((action) => action.effect?.kind === "merge")).toBe(true);
-  expect(f.supervisor.cards.threads.stackHold(card)).toBeUndefined();
+  expect(f.supervisor.cards.place(card)).toEqual({ place: "on_stack" });
   expect(f.tasks.get(taskId)?.delivery?.ci).toBe("red");
   f.session.emitTurnEnd("The task now asks first.");
   f.session.resolveNextPrompt();

@@ -3,20 +3,23 @@ import * as m from "@shared/i18n/messages.generated";
 import {
   AHEAD_CARD_WORDS,
   ALLOW_VALUE,
-  ASK_ROW_WORDS,
   allowFieldOf,
   INTEGRATION_ASK_WORDS,
   integrationApprovalLabel,
 } from "@shared/integrations";
+import { placeOf } from "@shared/placeFacts";
 import type { IntegrationAsk } from "@shared/writeAsk";
 import { WHOLE_ACTION } from "../integrations/scopes";
+import { inputLines } from "./callInput";
 import { escapeCardText } from "./cardText";
 import { HOST_CARD_PRIORITY } from "./hostCards";
 import {
   type ApprovalCardOptions,
-  inputLines,
+  askKey,
   moreWaitingFold,
+  rowTag,
   screenedWords,
+  warningLine,
   withMono,
 } from "./integrationApprovalCard";
 
@@ -43,19 +46,18 @@ export function integrationAheadCard(
   const shared = reasons.length === 1 ? reasons[0] : undefined;
   const rows = listed.map((ask, index) =>
     [
-      `<li class="inf-ask${removes(ask) ? " inf-ask-removes" : ""}" data-inf-ask-row="${text(ask.id)}">`,
+      `<li class="inf-ask${removes(ask) ? " inf-ask-removes" : ""}" data-inf-ask-row="${text(askKey(ask))}">`,
       '<div class="inf-ask-head">',
       `<span class="inf-ask-n">${index + 1}</span>`,
       `<span class="inf-ask-name inf-ask-call">${aheadLine(ask)}</span>`,
-      options.joined?.has(ask.id)
-        ? `<span class="inf-ask-joined">${ASK_ROW_WORDS.joined}</span>`
-        : "",
+      rowTag(ask, options.joined),
       `<label class="inf-ask-out"><input type="checkbox" name="${text(allowFieldOf(ask.id))}" value="${ALLOW_VALUE}" checked> ${text(AHEAD_CARD_WORDS.allow)}</label>`,
       "</div>",
       !shared && ask.reason ? `<p class="inf-ask-why">${text(ask.reason)}</p>` : "",
+      warningLine(ask),
       `<details class="inf-grants-more" data-inf-ask-whole><summary>${text(AHEAD_CARD_WORDS.example)}</summary>`,
       ask.description ? `<p>${text(ask.description)}</p>` : "",
-      `<div data-inf-call>${inputLines(ask.input)}</div>`,
+      `<div data-inf-call>${inputLines(ask.input, listed.length > 1 ? askKey(ask) : undefined)}</div>`,
       "</details>",
       "</li>",
     ].join(""),
@@ -95,26 +97,26 @@ export function integrationAheadCard(
 }
 
 function removes(ask: IntegrationAsk): boolean {
-  return ask.scope?.forge?.removes === true;
+  return placeOf(ask.scope)?.removes === true;
 }
 
 /**
  * What one row's yes covers, in the words its card's task yes uses, its
- * project or path in mono. A row whose scope is not a forge place names its
+ * container or path in mono. A row whose scope declares no place names its
  * action and the scope's own words.
  */
 function aheadLine(ask: IntegrationAsk): string {
   const text = escapeCardText;
   const scope = ask.scope;
-  const forge = scope?.forge;
+  const place = placeOf(scope);
   const mono = (value: string) => `<span class="inf-mono">${text(value)}</span>`;
-  if (forge?.project && forge.size === "changes")
-    return withMono((project) => m.integrationsPlaceChanges({ project }), forge.project);
-  if (forge?.project && forge.size === "removals")
-    return withMono((project) => m.integrationsPlaceRemovals({ project }), forge.project);
-  if (forge?.project && forge.size === "project")
-    return `${text(forge.removes ? INTEGRATION_ASK_WORDS.removeProject : INTEGRATION_ASK_WORDS.changeProject)} ${mono(forge.project)}`;
-  if (forge) return withMono(AHEAD_CARD_WORDS.exact, forge.path);
+  if (place?.container && place.size === "changes")
+    return withMono((project) => m.integrationsPlaceChanges({ project }), place.container);
+  if (place?.container && place.size === "removals")
+    return withMono((project) => m.integrationsPlaceRemovals({ project }), place.container);
+  if (place?.container && place.size === "container")
+    return `${text(place.removes ? INTEGRATION_ASK_WORDS.removeProject : INTEGRATION_ASK_WORDS.changeProject)} ${mono(place.container)}`;
+  if (place) return withMono(AHEAD_CARD_WORDS.exact, place.path);
   const label = text(ask.label ?? ask.action);
   if (!scope || (scope.key === WHOLE_ACTION.key && scope.words === WHOLE_ACTION.words))
     return `${label}: ${text(INTEGRATION_ASK_WORDS.taskWhole)}`;

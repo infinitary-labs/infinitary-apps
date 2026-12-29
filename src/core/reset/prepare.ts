@@ -34,7 +34,7 @@ export type ResetPrepareDeps = {
   discardTask: (id: string) => Promise<unknown>;
   /** Waits until a closed task's stops and keeps have run. */
   leftoversSettled: (id: string) => Promise<unknown>;
-  /** Waits until every working copy a close handed back to the worktree pool is parked (`WorktreePool.settled`). */
+  /** Waits until every closed task's working copy is saved, then parked in the pool (`TaskClosing.workspacesRetired`, `WorktreePool.settled`). */
   worktreesSettled: () => Promise<unknown>;
   /** Jobs kept running past their task, by id. */
   keptJobs: () => readonly { id: string }[];
@@ -44,17 +44,22 @@ export type ResetPrepareDeps = {
   projects: () => readonly string[];
   /** Undoes the settings Infinitary wrote into one (`undoProjectSettings`). */
   undoProject: (folder: string) => Promise<unknown>;
+  /** Open card links: how many, and ending each on the share service (docs/card-links.md). */
+  cardLinks?: { openCount: () => number; endAll: () => Promise<unknown> };
   /** Waits up to `ms` for `work`, then goes on; a step never holds the reset longer. */
   within?: <T>(work: Promise<T>, ms: number) => Promise<T | "timed-out">;
 };
 
 /** How long one remote step may take: a sign-out, an integration's revoke. */
 export const RESET_STEP_MS = 5_000;
+/** How long ending every open card link may take: up to the allowance's ten, one request each. */
+export const RESET_LINKS_MS = 30_000;
 /** How long a closed task's stops and keeps, and a kept job's remove, may take together. */
 export const RESET_PROGRAMS_MS = 60_000;
 
 export function resetScope(deps: ResetPrepareDeps): ResetScope {
-  return { tasks: deps.openTasks().length };
+  const links = deps.cardLinks?.openCount() ?? 0;
+  return { tasks: deps.openTasks().length, ...(links > 0 ? { links } : {}) };
 }
 
 /**
@@ -77,7 +82,11 @@ export async function prepareReset(
     }
   };
 
-  // Devices first, while the connection still runs: a phone or computer
+  // Open card links first, while their owner keys are still kept: a link the reset leaves would stay readable to
+  // whoever holds it until it expires, with nobody left who could end it.
+  if (deps.cardLinks) await attempt(() => deps.cardLinks?.endAll(), RESET_LINKS_MS);
+
+  // Devices next, while the connection still runs: a phone or computer
   // that hears it was removed stops dialing a first mate that is going. The
   // record of those out of reach is read before any is taken off the list.
   if (deps.keepOutOfReach) await attempt(() => deps.keepOutOfReach?.(options.keep), RESET_STEP_MS);
@@ -91,8 +100,8 @@ export async function prepareReset(
   const tasks = deps.openTasks().map((task) => task.id);
   await Promise.all(tasks.map((id) => attempt(() => deps.discardTask(id), RESET_PROGRAMS_MS)));
   await attempt(() => Promise.all(tasks.map((id) => deps.leftoversSettled(id))), RESET_PROGRAMS_MS);
-  // A close hands its working copy back to the pool, which finishes the
-  // return after the close resolves: it cleans the copy, then renames it
+  // A close saves its working copy and hands it back to the pool after the
+  // close resolves, and the pool cleans the copy, then renames it
   // with `git worktree move`, rewriting the project's link to it. Git
   // truncates that link before writing it, so an undo reading it then sees
   // an empty path and keeps a link that points into the folder the reset

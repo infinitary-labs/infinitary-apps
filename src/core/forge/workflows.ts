@@ -66,6 +66,55 @@ export type WorkflowJobList = {
   complete: boolean;
 };
 
+/**
+ * How long before a cancelled run ended its replacement may have started.
+ * A newer run cancels an older one as it starts, and the older one ends once
+ * its jobs stop: within 71 seconds in 28 real cancelled runs. A newer run that
+ * went on beside it for longer than this did not cancel it.
+ */
+export const REPLACED_WITHIN_MS = 10 * 60_000;
+
+/** How many of the newest runs a host is asked for to find a replacement. */
+export const REPLACEMENT_PAGE = 20;
+
+/**
+ * The newest of `runs`, all of the cancelled run's own workflow and branch,
+ * that took its place. A time the host does not give answers none, so the
+ * cancel is told rather than passed over.
+ */
+export function replacementOf<T>(
+  cancelled: { id: number; endedAt: number | undefined },
+  runs: readonly T[],
+  factsOf: (run: T) => { id: number | undefined; createdAt: number | undefined },
+): T | undefined {
+  const { id, endedAt } = cancelled;
+  if (endedAt === undefined) return undefined;
+  let newest: { run: T; id: number } | undefined;
+  for (const run of runs) {
+    const next = factsOf(run);
+    if (next.id === undefined || next.id <= id || next.id <= (newest?.id ?? id)) continue;
+    if (next.createdAt === undefined || next.createdAt < endedAt - REPLACED_WITHIN_MS) continue;
+    newest = { run, id: next.id };
+  }
+  return newest?.run;
+}
+
+/**
+ * Whether a cancelled run may have been replaced at all. Runs started by hand
+ * on the default branch share it with every other request started there, by
+ * any task, and no host's run reading names what each one asked for (GitHub
+ * leaves a dispatch's inputs out of it), so a newer one there may be another
+ * request's run and never this one's replacement: such a cancel is told. A run
+ * started by hand on any other branch, and one started by a push, can be.
+ * A default branch the host does not name fails the read, which tells the cancel.
+ */
+export async function mayBeReplaced(
+  cancelled: { branch: string; byHand: boolean },
+  defaultBranch: () => Promise<string>,
+): Promise<boolean> {
+  return !cancelled.byHand || cancelled.branch !== (await defaultBranch());
+}
+
 /** Both hosts list 100 jobs a page; ten pages is the read, and a remainder is named. */
 export const WORKFLOW_JOB_PAGES = 10;
 export const WORKFLOW_JOBS_PER_PAGE = 100;
@@ -77,10 +126,42 @@ export const WORKFLOW_JOBS_PER_PAGE = 100;
  * runs and artifacts is `github_read`'s job. A named run's jobs are `jobs`.
  */
 export interface ForgeWorkflows {
+  /**
+   * A rerun keeps each job's number, as Bitbucket's does with a step's place;
+   * absent where a rerun's jobs get numbers of their own (GitHub, GitLab).
+   */
+  readonly rerunKeepsJobIds?: true;
   run(id: number): Promise<WorkflowRun>;
+  /**
+   * The newest run of the same workflow on the same branch that took the
+   * place of cancelled run `id` (`replacementOf`), none when there is none
+   * or the run may not have been replaced (`mayBeReplaced`).
+   * What one workflow is differs by host: GitHub's workflow, GitLab's
+   * pipelines of one source, Bitbucket's pipelines of one selector.
+   */
+  newerRun(id: number): Promise<WorkflowRun | undefined>;
   /** Latest-attempt jobs: GitHub `?filter=latest`, GitLab's list with retried jobs left out. */
   jobs(runId: number): Promise<WorkflowJobList>;
-  jobLog(runId: number, jobId: number): Promise<{ job: WorkflowJob; text: string }>;
+  /** `known` is the job as `knownJob` gave it, which leaves only the log to read. */
+  jobLog(
+    runId: number,
+    jobId: number,
+    known?: WorkflowJob,
+  ): Promise<{ job: WorkflowJob; text: string }>;
+  /**
+   * Finished runs read together, each as `run` and `jobs` read it; one still
+   * going, or not answered whole, is not in the answer and takes those reads.
+   * Absent on a host that answers one run at a time.
+   */
+  runs?(ids: readonly number[]): Promise<Map<number, { run: WorkflowRun; list: WorkflowJobList }>>;
+  /**
+   * A finished job this sign-in read lately in run `runId`'s own list, with
+   * its run; none where the job was not in that list, or the run is not known.
+   */
+  knownJob?(
+    runId: number,
+    jobId: number,
+  ): Promise<{ run: WorkflowRun; job: WorkflowJob } | undefined>;
   download(
     runId: number,
     artifactId: number,
@@ -104,11 +185,16 @@ export type ArchiveRanges = {
 };
 
 export type ReadWorkflowInput = {
-  runId: number;
+  /** Several only for a short read. */
+  runId: number | number[];
+  /** Every run of a read of several, `runId` the first, as a computer that runs work sends them (`read-many-runs.md`). */
+  runIds?: number[];
   /** Omit for the short read of the run and its jobs. */
   jobId?: number;
   offset?: number;
   limit?: number;
+  /** Save the job's whole log into task evidence instead of answering a page of it. */
+  save?: boolean;
 };
 
 export type DownloadArtifactInput = {

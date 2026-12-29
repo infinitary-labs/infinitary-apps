@@ -4,12 +4,7 @@ import {
   showsCreatePanelSlot,
 } from "@shared/createPanelSlot";
 import { offForFocus, panelProjectsOf } from "@shared/panelProjects";
-import {
-  INSTALLED_PLUGIN_PREFIX,
-  PERSONAL_PLUGIN_PREFIX,
-  type PersonalExtensionView,
-  type PersonalSnapshot,
-} from "@shared/personal/manifest";
+import type { PersonalExtensionView, PersonalSnapshot } from "@shared/personal/manifest";
 import {
   mountKindOf,
   ON_RAIL_STATES,
@@ -20,6 +15,7 @@ import {
   type PanelMounts,
   type RailsAway,
 } from "@shared/personal/mounts";
+import { INSTALLED_PLUGIN_PREFIX, PERSONAL_PLUGIN_PREFIX } from "@shared/personal/storeRequest";
 import type { RailSide } from "@shared/plugins/manifest";
 import { effectivePlacement, isPanelHidden, type Layout } from "@shared/preferences";
 import { cutText } from "@shared/textCut";
@@ -222,7 +218,7 @@ export function readPanelMounts(facts: MountFacts): PanelMount[] {
   return mounts.map((mount) => (ON_RAIL_STATES.has(mount.state) ? { ...mount, away } : mount));
 }
 
-/** Settings draws no rails (App.tsx); otherwise they are away while folded. */
+/** Settings folds the rails away (App.tsx), which the answer names apart from the other folds. */
 function awayNow(): RailsAway | null {
   if (useShellStore.getState().view === "settings") return "settings";
   return railsFolded() ? "folded" : null;

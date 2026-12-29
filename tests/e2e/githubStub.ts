@@ -354,6 +354,10 @@ export async function startGitHubStub(
           if (asked.query?.includes("reviewDecision")) {
             const number = asked.variables?.number ?? -1;
             const review = reviewsHeld.get(number);
+            if (review?.readFails) {
+              send(502, { message: "Bad Gateway" });
+              return;
+            }
             const pull =
               [...opened.values()].find((entry) => entry.number === number) ??
               (anyPull?.number === number ? anyPull : undefined);

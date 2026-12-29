@@ -2365,7 +2365,7 @@ whatever the host requires").
 
 | Host | Read from |
 | --- | --- |
-| GitHub | one GraphQL read of `reviewDecision`, the open `reviewRequests` (`asCodeOwner` marks a code owner), `latestOpinionatedReviews` (with approval commit IDs), the same list of only people who can write to the repository (`writersOnly`, the approvals the project's own rule counts) and `viewerCanMergeAsAdmin` (the sign-in may merge without the review); a failed read is unknown |
+| GitHub | one GraphQL read of `reviewDecision`, the open `reviewRequests` (`asCodeOwner` marks a code owner), `latestOpinionatedReviews` (with approval commit IDs), the same list of only people who can write to the repository (`writersOnly`, the approvals the project's own rule counts) and `viewerCanMergeAsAdmin` (the sign-in may merge without the review); a failed hold read is unknown, and a failed approval-only read on a clean pull request returns no review fact |
 | GitLab | `detailed_merge_status` (`not_approved` is required, `requested_changes` a changes request, any other hold unknown, since GitLab shows one hold at a time and another can stand in front of an approval), with `.../approvals` for who has approved and `.../reviewers` for who asked for changes |
 | Bitbucket Cloud | the blocking mergeability checks (`minimum_approvals`, `minimum_default_reviewer_approvals`, `no_changes_requested`) and the pull request's participants |
 | Bitbucket Data Center | a vetoed merge's reviewers by their typed status (`NEEDS_WORK`, `UNAPPROVED`); no reviewer to name is unknown, since the veto's words are never parsed |
@@ -2373,7 +2373,7 @@ whatever the host requires").
 Every reading of the task's own pull request keeps the fact on its delivery (`delivery.pullReview`, `observePullReview`, `src/core/orchestrator/pullReviews.ts`), keyed by number and version: the check watch's read, `check_change`, the quiet comments read and every merge read.
 A pull request the task opened as a draft remains its own for later review reads after its task branch is renamed; selecting another request does not transfer ownership.
 A clean reading drops the review hold; otherwise, a reading with no review fact keeps the last one.
-A clean reading that did not ask for approval commits keeps the last ones for the same pull request at the same head, and drops them at a new head.
+A clean reading that does not ask for approval commits, or cannot read them because the request fails, keeps the last ones for the same pull request at the same head. A new head or a successful read with no verifiable approval commits clears them.
 GitHub checks for the merge card also read approvals on clean pull requests.
 The card warns when all reported approvals cover earlier commits and the full list is known for the offered version.
 The warning does not block merges or change the button.

@@ -344,17 +344,20 @@ async function seedReviewedOffer(
 }
 
 test("the merge card warns when GitHub approvals cover only earlier commits (#3334)", async () => {
-  const { userDataDir, repo, github, change, title } = await seedReviewedOffer("older-approval", {
-    decision: "APPROVED",
-  });
+  const { userDataDir, taskId, repo, github, change, title } = await seedReviewedOffer(
+    "older-approval",
+    { decision: "APPROVED" },
+  );
   const earlier = execFileSync("git", ["-C", repo.worktreeDir, "rev-parse", "HEAD^"], {
     encoding: "utf8",
   }).trim();
-  github.setReview(change.number, {
+  const approved: StubReview = {
     decision: "APPROVED",
     approvals: [{ login: "alice", oid: earlier }],
-  });
-  const launched = await launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
+  };
+  github.setReview(change.number, approved);
+  const launch = () => launchApp({ userDataDir, env: { ...github.env, ...SHORT_TICK } });
+  let launched = await launch();
   try {
     const { app, page } = launched;
     await resizeWindow(app, page, { width: 1280, height: 800 });
@@ -372,6 +375,25 @@ test("the merge card warns when GitHub approvals cover only earlier commits (#33
     });
 
     await expect(button).toBeEnabled();
+
+    // The review of #3455 requires a failed refresh to keep the warning for this commit.
+    await launched.close();
+    github.setReview(change.number, { ...approved, readFails: true });
+    github.setChecks([{ name: "linux-checks", status: "completed", conclusion: "skipped" }]);
+    const db = openDatabase(userDataDir);
+    try {
+      const tasks = new TaskService({ db, strict: true });
+      tasks.delivery.recordChangeEvidence(taskId, { ciAt: 0 });
+    } finally {
+      db.close();
+    }
+    launched = await launch();
+    await resizeWindow(launched.app, launched.page, { width: 1280, height: 800 });
+    const refreshed = factsStrip(cardBody(launched.page, title));
+    await expect(refreshed.checks).toContainText(m.taskChecksSkipped());
+    await regionShot(refreshed.strip, test.info().outputPath("approval-after-failed-read.png"));
+    await expect(refreshed.cell("approval")).toHaveText(m.settleApprovalOlderCommits());
+    await expect(launched.page.getByRole("button", { name: MERGE, exact: true })).toBeEnabled();
   } finally {
     await launched.close();
     await github.close();

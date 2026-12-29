@@ -758,7 +758,7 @@ export class GitHubForge implements Forge {
   }
 
   /** The pull request's review fact and who approved it (`./reviews.ts`). */
-  private review(number: number, head: string, displayOnly: boolean): Promise<ReviewReading> {
+  private review(number: number, head: string, displayOnly: boolean): Promise<ReviewReading | undefined> {
     const variables = { owner: this.owner(), name: this.location.name as string, number };
     const url = githubGraphqlUrl(this.base);
     const body = { query: REVIEW_QUERY, variables };
@@ -839,7 +839,13 @@ export class GitHubForge implements Forge {
       options?.approvals,
       options?.approvalCommits,
     ];
-    return this.unlessKept(number, call, () => this.readPull(number, options), keepsPull);
+    return this.unlessKept(
+      number,
+      call,
+      () => this.readPull(number, options),
+      // An empty advisory read leaves no fact to reuse on a later quiet refresh.
+      (pull) => keepsPull(pull) && (!options?.approvalCommits || pull.readiness !== "clean" || !!pull.review),
+    );
   }
 
   private async readPull(number: number, options?: ForgePullOptions): Promise<ForgePull> {

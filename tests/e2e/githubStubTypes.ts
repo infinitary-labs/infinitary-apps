@@ -98,6 +98,7 @@ export type StubReview = {
   changesBy?: string[];
   /** Which commit each approving review covers. */
   approvals?: { login: string; oid?: string }[];
+  readFails?: boolean;
   /** The signed-in account may merge past the rules, as an administrator. */
   adminMayMerge?: boolean;
 };

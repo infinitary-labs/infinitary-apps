@@ -528,14 +528,15 @@ describe("GitHubForge", () => {
       expect(read.review).toEqual({ state: "none", approvalCommits: [earlier] });
     });
 
-    it("keeps the clean result when GitHub refuses the display-only review read", async () => {
+    // The review of #3455 distinguishes a refused read from a successful read with no approvals.
+    it("returns a clean pull without a review fact when GitHub refuses the display-only read", async () => {
       const { forge, seen } = await answering("clean", () => ({
         status: 401,
         json: { message: "Bad credentials" },
       }));
       const read = await forge.pull(23, { approvalCommits: true });
       expect(read.readiness).toBe("clean");
-      expect(read.review).toEqual({ state: "none" });
+      expect(read).not.toHaveProperty("review");
       expect(seen.map((call) => call.url)).toEqual(["/repos/octo/meter/pulls/23", "/graphql"]);
     });
   });

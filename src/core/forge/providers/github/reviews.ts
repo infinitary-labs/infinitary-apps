@@ -150,7 +150,7 @@ export async function readReview(
   number: number,
   head: string,
   displayOnly: boolean,
-): Promise<ReviewReading> {
+): Promise<ReviewReading | undefined> {
   try {
     const answer = await ask();
     const review = reviewOfAnswer(answer, place, number, head);
@@ -165,7 +165,12 @@ export async function readReview(
     const approvals = approvalsOfAnswer(answer, review.waitsOn);
     return { review, ...(approvals ? { approvals } : {}) };
   } catch (caught) {
-    if (!displayOnly && isSignInForgeFailure(caught)) throw caught;
-    return { review: { state: displayOnly ? "none" : "unknown" } };
+    if (displayOnly) {
+      console.count("[forge] GitHub approval refresh failed");
+      // No new fact leaves same-head evidence intact; a successful empty read clears it.
+      return undefined;
+    }
+    if (isSignInForgeFailure(caught)) throw caught;
+    return { review: { state: "unknown" } };
   }
 }

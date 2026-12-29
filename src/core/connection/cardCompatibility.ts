@@ -53,6 +53,8 @@ export const CREW_LABELS = contractChange("crew-labels");
 export const CARD_VIEW = contractChange("card-view");
 /** Side-by-side views on wide windows in the look (`side-by-side-views.md`). */
 export const SIDE_BY_SIDE_VIEWS = contractChange("side-by-side-views");
+/** Whether Home draws the first mate's figure, in the look (`home-figure.md`). */
+export const HOME_FIGURE = contractChange("home-figure");
 /** Personal details drawn in the open, in the look (`private-details-shown.md`). */
 export const PRIVATE_DETAILS_SHOWN = contractChange("private-details-shown");
 /** Sizes below 100 in the look (`smaller-sizes.md`). */

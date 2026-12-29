@@ -195,6 +195,19 @@ export function Firstmate({
     };
   }, []);
 
+  // Gone mid-fidget (the figure switched off, docs/crew-orbits.md), the crew it
+  // was leading settle back.
+  useEffect(
+    () => () => {
+      const now = stageNow();
+      crewRush.stopped(now);
+      crewWarp.stopped(now);
+      crewSupernova.stopped(now);
+      crewMeteors.stopped(now);
+    },
+    [],
+  );
+
   const step = useAnimationLoop(
     (real, paint) => {
       window.clearTimeout(nextChangeRef.current);

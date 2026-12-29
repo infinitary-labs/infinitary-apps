@@ -238,6 +238,14 @@ export const appearanceSchema = z.strictObject({
    */
   sideBySideViews: z.boolean().optional(),
   /**
+   * Whether Home draws the first mate's figure in the middle of the crew
+   * animation (docs/crew-orbits.md, "Hiding the first mate's figure").
+   * Missing means on. The core keeps it in a row of its own, written only
+   * while off, so an older build never meets it, and each computer keeps its
+   * own.
+   */
+  homeFigure: z.boolean().optional(),
+  /**
    * Whether this window draws emails, network addresses and keys in the open
    * (docs/private-details.md); missing means they are hidden until pressed, as
    * on a fresh install. The core keeps it in a row of its own, written only

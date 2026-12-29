@@ -140,6 +140,12 @@ const crewGroupingFileSchema = z.strictObject({
   version: z.literal(1),
   grouping: z.literal("none"),
 });
+/**
+ * A hidden first mate figure, beside the look for the same reason. It exists
+ * only while the figure is hidden.
+ */
+const HOME_FIGURE_FILE = "home-figure.json";
+const homeFigureFileSchema = z.strictObject({ version: z.literal(1), shown: z.literal(false) });
 /** The person's own color themes, beside the look for the same reason (docs/themes.md, "Your own themes"). */
 const OWN_THEMES_FILE = "own-color-themes.json";
 const ownThemesFileSchema = z.strictObject({
@@ -676,6 +682,7 @@ export class JoinedHome {
         ...(size === undefined ? {} : { size }),
         ...(crewLabels === null ? {} : { crewLabels }),
         ...(notGrouped ? { crewGrouping: "none" as const } : {}),
+        ...(this.saved(HOME_FIGURE_FILE, homeFigureFileSchema) ? { homeFigure: false } : {}),
         ...(colorTheme === null ? {} : { colorTheme }),
         ...(ownColorThemes.length === 0 ? {} : { ownColorThemes }),
       };
@@ -691,6 +698,7 @@ export class JoinedHome {
       ownColorThemes,
       crewLabels: _crewLabels,
       crewGrouping,
+      homeFigure,
       size: chosenSize,
       ...rest
     } = look.appearance;
@@ -708,6 +716,8 @@ export class JoinedHome {
       this.write(CREW_LABELS_MOVED_FILE, { version: 1 });
     if (crewGrouping === "none") this.write(CREW_GROUPING_FILE, { version: 1, grouping: "none" });
     else rmSync(join(this.dir, CREW_GROUPING_FILE), { force: true });
+    if (homeFigure === false) this.write(HOME_FIGURE_FILE, { version: 1, shown: false });
+    else rmSync(join(this.dir, HOME_FIGURE_FILE), { force: true });
     if (labels === "key" || labels === "short")
       this.write(CREW_LABELS_FILE, { version: 1, labels });
     else rmSync(join(this.dir, CREW_LABELS_FILE), { force: true });

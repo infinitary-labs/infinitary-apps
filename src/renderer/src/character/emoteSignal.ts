@@ -113,3 +113,12 @@ export function takeStageClearedFidget(): boolean {
   stageClearedPending = false;
   return requested;
 }
+
+/** Drops every request waiting for the character. */
+export function discardCharacterRequests(): void {
+  pending.length = 0;
+  noticePending = false;
+  sendoffPending = null;
+  receivePending = false;
+  stageClearedPending = false;
+}

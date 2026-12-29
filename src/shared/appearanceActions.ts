@@ -21,6 +21,7 @@ import {
   crewGroupingValue,
   crewLabelsValue,
   crewModelNamesValue,
+  homeFigureValue,
   sideBySideValue,
   sizeValue,
   washValue,
@@ -168,6 +169,19 @@ export const appearanceLines = {
         : v.grouping === "none"
           ? m.settingsAppearanceCrewNotGrouped()
           : m.settingsAppearanceCrewGroupedByComputer(),
+  },
+  "home-figure": {
+    fields: ["homeFigure"],
+    area: "appearance",
+    tier: "asked",
+    change: "inf:settings:appearance:set",
+    current: "inf:settings:appearance:get",
+    value: z.strictObject({ on: z.boolean() }),
+    // i18n-exempt: served to the first mate, a model, never shown
+    line: "Show the first mate's figure in the middle of Home, when asked: on (the default) draws it; off leaves the middle empty, with the crew around it and the working mark above the message box as they are. It changes only what this computer draws, never the choice another computer or a phone keeps for itself.",
+    toRequest: (v, current) => [{ ...(current as Appearance), homeFigure: v.on }],
+    readValue: homeFigureValue,
+    done: (v) => `first mate on Home ${v.on ? "shown" : "hidden"}`,
   },
   "ambient-away": {
     fields: ["ambientPlaysWhenAway"],

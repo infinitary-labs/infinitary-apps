@@ -400,7 +400,7 @@ A command's `--help` is an index: one usage line per verb and how to read a verb
 The first mate's examples send only required fields wherever a verb has one, since its optional fields are routing facts, such as the card and message a steer answers, that a copied example would assert without holding.
 Each row gives back its schema whole: a scalar's type names its limits (`integer, 1 to 500`), an enum's type is its allowed values (`open|closed`), and a JSON flag's type is its whole shape TypeScript style (`{label: string; state: 'done'|'current'|'next'|'skipped'}[]`, `?` marking an optional field) with its limits.
 A first sentence is cut from the description's own words at the first `.`, `!` or `?` followed by a space and anything but an opening bracket, as the served-sentence check splits them, and never reworded (`firstSentence`); the stop of `e.g.` or `i.e.` ends no sentence, so a description that opens with an example, such as forge read's `--path`, keeps it.
-When a cut shortened any description, the answer ends with one `help` line naming `--full`.
+When a cut shortened any description, the answer ends with a `help` line naming `--full`, and the first mate's with a second naming `--help <option>`.
 `<command> <verb> --help --full` gives the same rows with every description word for word, and its `forms` also says how `--input` reads, how to read a shape and a nested field's path (`APP_TOOL_FLAG_FORMS`).
 The 28 verbs' concise help totals at most 0.6 times the text the same tools' schemas and descriptions carry (`appToolHelp.test.ts`).
 `show_merge_card`'s `story` carries `prepare_change`'s story schema, since a command's schema reaches the crewmate only as its help.

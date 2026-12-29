@@ -7,6 +7,7 @@ import type { BuildFlavor } from "@shared/userDataFolders";
 import type { VoiceDownloadProgress } from "@shared/voice";
 import type { BrowserKey } from "./browser/keys";
 import type { BrowserNode } from "./browser/outline";
+import type { LinkPreviewDrawer } from "./cardLinks/linkPreview";
 import type { MediaProbe, TypefaceProbe } from "./pi/cardImages";
 import type { FreshAuthentication } from "./secrets/approvals";
 import type { SecretCustody } from "./secrets/custody";
@@ -637,7 +638,10 @@ export type HostBrowserEngine =
  * a saved website sign-in is made of (docs/task-browser.md, "Saved
  * sign-ins"). `domain` is the browser's own (a leading dot for a cookie its
  * site shares with every name under it); `hostOnly` is a cookie for that
- * one name. A session cookie has no `expirationDate`.
+ * one name. A session cookie has no `expirationDate`. `partitionKey` names
+ * the page an installed browser keeps the cookie apart under, for one its
+ * site set inside another site's page: that browser finds it by nothing
+ * less. The built-in engine tells of none, and needs none to remove one.
  */
 export type HostCookie = {
   name: string;
@@ -649,6 +653,7 @@ export type HostCookie = {
   httpOnly: boolean;
   expirationDate?: number;
   sameSite: "unspecified" | "no_restriction" | "lax" | "strict";
+  partitionKey?: { topLevelSite: string; hasCrossSiteAncestor: boolean };
 };
 
 /**
@@ -906,6 +911,11 @@ export type HostCapabilities = {
    * is refused.
    */
   readonly typefaceProbe?: TypefaceProbe;
+  /**
+   * The drawer of a shared link's own preview (docs/card-links.md "Preview in posts and chats"); absent on a host that
+   * cannot draw one, where every link shows the picture all links share.
+   */
+  readonly linkPreview?: LinkPreviewDrawer;
   /**
    * Physical memory facts in bytes; absent or unreadable is unknown, never zero.
    * A Mac read awaits the system. On Windows, `gate` is this computer's heavy-run

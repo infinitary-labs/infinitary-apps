@@ -1,4 +1,5 @@
-import { type Card, mergeEffectOf, requestWriteEffectOf, settleEffectOf } from "@shared/cards";
+import { mergeEffectOf, settleEffectOf } from "@shared/cardActionEffects";
+import { type Card, requestWriteEffectOf } from "@shared/cards";
 import { inLanguage } from "@shared/i18n/current";
 import * as m from "@shared/i18n/messages.generated";
 import {
